@@ -6,7 +6,7 @@ import { useEffect, useRef } from "react";
 import {
   AmbientLight, BoxGeometry, CanvasTexture, Color, ConeGeometry, DirectionalLight, DoubleSide, Group, HemisphereLight,
   LatheGeometry, Mesh, RingGeometry, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, PointLight, Raycaster,
-  Scene, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, Vector2, WebGLRenderer,
+  Scene, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, Vector2, WebGLRenderer, AdditiveBlending,
 } from "three";
 import type { Item } from "../../../../../Assets/Scripts/Core/PurnaTypes";
 
@@ -21,6 +21,8 @@ export interface GlassesViewProps {
   neglect: boolean;
   sizeCm: number;
   onPinch: (it: Item) => void;
+  /** Turn the head by this many centimetres along the table (negative = left). */
+  onTurn: (dxCm: number) => void;
 }
 
 /** Field of view of the room camera, and of the glasses' display inside it (degrees). */
@@ -37,6 +39,36 @@ export function arRect(w: number, h: number) {
   const rw = Math.min(w, (w * Math.tan(((AR_W / 2) * Math.PI) / 180)) / th);
   const rh = Math.min(h, (h * Math.tan(((AR_H / 2) * Math.PI) / 180)) / tv);
   return { x: (w - rw) / 2, y: (h - rh) / 2, w: rw, h: rh };
+}
+
+/** A soft round shadow that sits each diya on the table. */
+function shadowTexture(): CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = c.height = 64;
+  const g = c.getContext("2d")!;
+  const r = g.createRadialGradient(32, 32, 4, 32, 32, 32);
+  r.addColorStop(0, "rgba(40,20,8,0.55)");
+  r.addColorStop(1, "rgba(40,20,8,0)");
+  g.fillStyle = r;
+  g.fillRect(0, 0, 64, 64);
+  return new CanvasTexture(c);
+}
+
+/** A soft vertical glow for the beam: bright at the table, fading upward. */
+function beamTexture(): CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = 8;
+  c.height = 128;
+  const g = c.getContext("2d")!;
+  const r = g.createLinearGradient(0, 128, 0, 0);
+  r.addColorStop(0, "rgba(255,190,90,0.95)");
+  r.addColorStop(0.35, "rgba(255,170,70,0.45)");
+  r.addColorStop(1, "rgba(255,160,60,0)");
+  g.fillStyle = r;
+  g.fillRect(0, 0, 8, 128);
+  const t = new CanvasTexture(c);
+  t.colorSpace = SRGBColorSpace;
+  return t;
 }
 
 function glowTexture(): CanvasTexture {
@@ -135,10 +167,12 @@ export default function GlassesView(props: GlassesViewProps) {
     const chipMat = new MeshStandardMaterial({ color: "#e2b48a", roughness: 0.6, side: DoubleSide });
     const flameMat = new MeshBasicMaterial({ color: "#ffc04d" });
     const hitMat = new MeshBasicMaterial({ visible: false });
-    const beamMat = new MeshBasicMaterial({ color: "#ffb347", transparent: true, opacity: 0, side: DoubleSide, depthWrite: false });
+    const beamTex = beamTexture();
+    const beamMat = new MeshBasicMaterial({ map: beamTex, transparent: true, opacity: 0, side: DoubleSide, depthWrite: false, blending: AdditiveBlending });
     const beam = new Mesh(new PlaneGeometry(45, 22), beamMat);
     beam.rotation.y = Math.PI / 2;
     beam.position.set(-35, -19, -65);
+    const shadowMat = new MeshBasicMaterial({ map: shadowTexture(), transparent: true, depthWrite: false });
     ar.add(beam);
 
     const ring = new Mesh(new RingGeometry(1, 1.25, 40), new MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.9, side: DoubleSide, depthWrite: false }));
@@ -158,8 +192,13 @@ export default function GlassesView(props: GlassesViewProps) {
       for (const it of items) {
         const g = new Group();
         g.position.set(it.x, -30, -65 + it.u);
+        const shadow = new Mesh(new PlaneGeometry(sizeCm * 1.5, sizeCm * 1.5), shadowMat);
+        shadow.rotation.x = -Math.PI / 2;
+        shadow.position.y = 0.05;
+        g.add(shadow);
         const body = new Mesh(bowl(sizeCm / 2, it.kind === "chipped" ? it.chip : null), it.kind === "chipped" ? chipMat : clay);
         g.add(body);
+
         const flame = new Group();
         const cone = new Mesh(new ConeGeometry(0.75, 2.6, 16), flameMat);
         cone.position.y = 2.9;
@@ -181,9 +220,9 @@ export default function GlassesView(props: GlassesViewProps) {
     }
 
     const ray = new Raycaster();
-    function onDown(e: PointerEvent) {
+    function pinchAt(clientX: number, clientY: number) {
       const r = renderer.domElement.getBoundingClientRect();
-      const px = e.clientX - r.left, py = e.clientY - r.top;
+      const px = clientX - r.left, py = clientY - r.top;
       const a = arRect(r.width, r.height);
       if (px < a.x || px > a.x + a.w || py < a.y || py > a.y + a.h) return; // the glasses can't draw there
       ray.setFromCamera(new Vector2((px / r.width) * 2 - 1, -(py / r.height) * 2 + 1), camera);
@@ -192,7 +231,38 @@ export default function GlassesView(props: GlassesViewProps) {
       const it = latest.current.items.find((i) => i.id === hit.object.userData.id);
       if (it) latest.current.onPinch(it);
     }
-    renderer.domElement.addEventListener("pointerdown", onDown);
+    // Drag to look around (like turning your head), tap or click to pinch. Resting the pointer near an edge also turns.
+    let down: { x: number; y: number; last: number; moved: number } | null = null;
+    let hoverEdge = 0; // −1 left edge, +1 right edge, 0 none
+    const CM_PER_PX = 0.09;
+    function onDown(e: PointerEvent) {
+      down = { x: e.clientX, y: e.clientY, last: e.clientX, moved: 0 };
+      renderer.domElement.setPointerCapture?.(e.pointerId);
+    }
+    function onMove(e: PointerEvent) {
+      const r = renderer.domElement.getBoundingClientRect();
+      const fx = (e.clientX - r.left) / r.width;
+      hoverEdge = !down && e.pointerType === "mouse" ? (fx < 0.12 ? -1 : fx > 0.88 ? 1 : 0) : 0;
+      if (!down) return;
+      const dx = e.clientX - down.last;
+      down.last = e.clientX;
+      down.moved += Math.abs(dx) + 0;
+      // Drag the room: drag right to look left, as when you turn your head.
+      if (down.moved > 6) latest.current.onTurn(-dx * CM_PER_PX);
+    }
+    function onUp(e: PointerEvent) {
+      if (down && down.moved <= 6 && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 10) pinchAt(e.clientX, e.clientY);
+      down = null;
+    }
+    function onLeave() { hoverEdge = 0; }
+    const cv = renderer.domElement;
+    cv.style.touchAction = "none";
+    cv.style.cursor = "grab";
+    cv.addEventListener("pointerdown", onDown);
+    cv.addEventListener("pointermove", onMove);
+    cv.addEventListener("pointerup", onUp);
+    cv.addEventListener("pointercancel", onUp);
+    cv.addEventListener("pointerleave", onLeave);
 
     let w = 0, h = 0;
     function resize() {
@@ -216,8 +286,12 @@ export default function GlassesView(props: GlassesViewProps) {
     let yaw = 0;
     let raf = 0;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let lastT = 0;
     function frame(t: number) {
       const p = latest.current;
+      const dt = lastT ? Math.min(0.05, (t - lastT) / 1000) : 0;
+      lastT = t;
+      if (hoverEdge) p.onTurn(hoverEdge * 22 * dt); // about 22 cm a second along the table
       if (builtFor !== p.items) { build(p.items, p.sizeCm); builtFor = p.items; }
       // Ease the head toward the target, like a real head turn.
       const target = (p.yawDeg * Math.PI) / 180;
@@ -262,7 +336,12 @@ export default function GlassesView(props: GlassesViewProps) {
     return () => {
       cancelAnimationFrame(raf);
       ro?.disconnect();
-      renderer.domElement.removeEventListener("pointerdown", onDown);
+      cv.removeEventListener("pointerdown", onDown);
+      cv.removeEventListener("pointermove", onMove);
+      cv.removeEventListener("pointerup", onUp);
+      cv.removeEventListener("pointercancel", onUp);
+      cv.removeEventListener("pointerleave", onLeave);
+      beamTex.dispose();
       renderer.dispose();
       glow.dispose();
       renderer.domElement.remove();
@@ -276,6 +355,9 @@ export default function GlassesView(props: GlassesViewProps) {
         {props.neglect && <span className="ar-neglect" />}
       </div>
       <div className="ar-vignette pointer-events-none" aria-hidden="true" />
+      <span className="look-edge look-left pointer-events-none" aria-hidden="true">‹</span>
+      <span className="look-edge look-right pointer-events-none" aria-hidden="true">›</span>
+      <p className="look-help pointer-events-none" aria-hidden="true"><span className="hidden sm:inline">Drag, or rest at an edge, to turn your head. Click a diya to light it.</span><span className="sm:hidden">Drag to turn. Tap a diya to light it.</span></p>
     </div>
   );
 }
