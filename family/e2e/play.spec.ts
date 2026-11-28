@@ -138,6 +138,14 @@ test("the 3D glasses view draws the room, and the keyboard picks and lights diya
     await page.keyboard.press("Enter");
   }
   expect(Number(await table.getAttribute("data-lit"))).toBeGreaterThan(0);
+  // Dragging the room turns the head: drag right to look left.
+  const box = (await table.locator("canvas").boundingBox())!;
+  const y = box.y + box.height * 0.85;
+  await page.mouse.move(box.x + box.width * 0.3, y);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.7, y, { steps: 8 });
+  await page.mouse.up();
+  await expect(page.locator("#head-yaw")).toContainText("left");
   // Switch to the top-down view mid-task; the same session carries on.
   await page.getByRole("radiogroup", { name: "View" }).getByRole("radio", { name: "Top-down" }).check();
   await expect(table).toHaveAttribute("data-view", "top");

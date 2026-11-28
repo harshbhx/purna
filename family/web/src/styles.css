@@ -274,3 +274,15 @@ a.term:hover, a.term:focus-visible { text-decoration-style: solid; text-decorati
 @keyframes term-in { from { opacity: 0; } to { opacity: 1; } }
 .glossary-term:target, .glossary-term:focus { border-color: var(--flame); box-shadow: 0 0 0 3px color-mix(in srgb, var(--flame) 22%, transparent); }
 @media print { a.term { text-decoration: none; } }
+
+.look-edge { position: absolute; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 34px; height: 64px; border-radius: 999px; font-size: 26px; line-height: 1; color: rgb(255 230 200 / .7); background: rgb(0 0 0 / .28); }
+.look-left { left: 10px; } .look-right { right: 10px; }
+.look-help { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); margin: 0; white-space: nowrap; font-size: 12px; color: #f3d9bd; background: rgb(0 0 0 / .45); padding: 3px 12px; border-radius: 999px; max-width: calc(100% - 20px); overflow: hidden; text-overflow: ellipsis; }
+.glasses-view canvas:active { cursor: grabbing; }
+@media (pointer: coarse) { .look-edge { display: none; } }
+
+/* Docs sidebar: the current page gets a soft tint and a bar on the left. */
+.doc-nav-on { background: color-mix(in oklab, var(--link) 12%, transparent); }
+.doc-nav-on::before { content: ""; position: absolute; left: -2px; top: 9px; bottom: 9px; width: 3px; border-radius: 3px; background: var(--link); }
+.doc-side-card { background: linear-gradient(160deg, color-mix(in oklab, var(--flame) 12%, var(--card)), var(--card) 70%); }
+@media (min-width: 1024px) { .doc-group + .doc-group { padding-top: 2px; } }

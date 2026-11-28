@@ -167,6 +167,8 @@ export function Play() {
   };
 
   function onPointer(ev: PointerEvent<HTMLDivElement>) {
+    // The glasses view handles its own pointer: drag or point at an edge to look around, click to pinch.
+    if (view === "glasses") return;
     if (stage !== "task" || (ev.pointerType !== "mouse" && ev.buttons === 0)) return;
     const r = ev.currentTarget.getBoundingClientRect();
     turnTo(((ev.clientX - r.left) / r.width - 0.5) * 2 * REACH * 1.15);
@@ -254,7 +256,7 @@ export function Play() {
                 <span><span className="font-medium">Feel neglect.</span> Fades the left part of whatever you look at, roughly how left spatial neglect feels from the inside: nothing seems missing, you just don't notice it. Turn further left to find what's there.</span>
               </label>
               <ul className="m-0 flex flex-col gap-1 pl-5 text-[14px] text-muted-foreground">
-                <li>Move the mouse over the table, drag on a phone, or use the arrow keys to turn your head.</li>
+                <li>Through the glasses: drag, or rest the pointer near the left or right edge, to turn your head; the arrow keys work too. Top-down: move the mouse over the table.</li>
                 <li>Click or tap a diya to pinch it. In the top-down view, Tab moves between the diyas in view; in the glasses view, the up and down arrows pick one and Enter pinches it.</li>
                 <li>Stuck for 6 seconds with diyas still dark on the left? Listen.</li>
               </ul>
@@ -285,11 +287,11 @@ export function Play() {
               onPointerMove={onPointer}
               onPointerDown={onPointer}
               onKeyDown={onKey}
-              className={`relative touch-none overflow-hidden rounded-2xl bg-night outline-none focus-visible:ring-2 focus-visible:ring-flame ${view === "glasses" ? "aspect-[16/10] max-h-[68vh] w-full" : ""}`}
+              className={`relative touch-none overflow-hidden rounded-2xl bg-night outline-none focus-visible:ring-2 focus-visible:ring-flame ${view === "glasses" ? "aspect-[4/5] max-h-[78vh] w-full sm:aspect-[16/10] sm:max-h-[70vh]" : ""}`}
             >
               {view === "glasses" ? (
                 <Suspense fallback={<p className="m-0 p-6 text-night-muted">Putting the glasses on…</p>}>
-                  <GlassesView items={items} lit={lit} selected={sel} yawDeg={yawFor(cx)} beam={beam} cue={cue} neglect={neglect} sizeCm={SIZE[preset]} onPinch={pinch} />
+                  <GlassesView items={items} lit={lit} selected={sel} onTurn={(dx) => turnTo(cxRef.current + dx)} yawDeg={yawFor(cx)} beam={beam} cue={cue} neglect={neglect} sizeCm={SIZE[preset]} onPinch={pinch} />
                 </Suspense>
               ) : (
               <svg viewBox={`${-W / 2 - 5} ${-D / 2 - 3} ${W + 10} ${D + 9}`} className="mx-auto block h-auto max-h-[62vh] w-full select-none">
