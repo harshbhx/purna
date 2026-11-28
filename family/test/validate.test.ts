@@ -41,6 +41,25 @@ describe("validateSession", () => {
     expect(reason(s)).toBe("ok");
   });
 
+  it("accepts sessions with or without the neglected side and theme, and rejects other values", () => {
+    const s = fresh();
+    delete s.settings.side;
+    delete s.settings.theme;
+    expect(reason(s)).toBe("ok"); // older builds
+    for (const side of ["L", "R"]) for (const theme of ["lamps", "cups", "apples"]) {
+      const t = fresh();
+      t.settings.side = side;
+      t.settings.theme = theme;
+      expect(reason(t)).toBe("ok");
+    }
+    const bad1 = fresh();
+    bad1.settings.side = "C";
+    expect(reason(bad1)).toContain("session.settings.side");
+    const bad2 = fresh();
+    bad2.settings.theme = "pizza";
+    expect(reason(bad2)).toContain("session.settings.theme");
+  });
+
   it("names the exact field that failed", () => {
     const s = fresh();
     s.near.events[0].yaw = 400;

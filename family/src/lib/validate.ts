@@ -130,6 +130,9 @@ export function validateSession(v: unknown): SessionJson {
   bool(st, "drift", "session.settings");
   bool(st, "far", "session.settings");
   int(st, "seed", "session.settings", 0, 2 ** 32);
+  // Optional (older builds leave them out): the neglected side and what sits on the table.
+  if (st.side !== undefined) oneOf(st, "side", "session.settings", ["L", "R"]);
+  if (st.theme !== undefined) oneOf(st, "theme", "session.settings", ["lamps", "cups", "apples"]);
   field(s.near, "session.near");
   if (s.far !== null) field(s.far, "session.far");
   if (s.drift !== null) {

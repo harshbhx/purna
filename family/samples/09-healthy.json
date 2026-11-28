@@ -10,7 +10,9 @@
     "beamStart": 3,
     "drift": false,
     "far": false,
-    "seed": 19
+    "seed": 19,
+    "side": "L",
+    "theme": "lamps"
   },
   "near": {
     "endedBy": "complete",
