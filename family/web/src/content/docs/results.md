@@ -36,9 +36,9 @@ The checks run on every change: for example, on every layout the left-neglect se
 | The engine (the logic the glasses run) | 79 | Table layouts on 500 random seeds at every level, hint timing to the frame, beam fading, every measure, the attention map, the next-session choice, and each sound against its design. 99% of the engine's lines run under test |
 | The server and database | 84 | Every route and error, field-by-field checks on every session, the engine-to-server contract over every level and add-on, rate limits, data clean-up, and the therapist's next-session plan |
 | The website's components | 72 | Charts and replays, the family and therapist views, the browser table on the real engine, the docs, Hindi, light and dark |
-| The website end to end | 51 on a phone and a desktop | Real Chrome against the real build: pairing, sharing with a doctor, notes, the next-session plan, deleting everything, the browser table, a keyboard-only walk |
+| The website end to end | 52 on a phone and a desktop | Real Chrome against the real build: pairing, sharing with a doctor, notes, the next-session plan, deleting everything, the browser table, a keyboard-only walk |
 
-Every change runs all 286 tests on GitHub before it can be merged, and the live site is checked after each release and once a day.
+Every change runs all 287 tests on GitHub before it can be merged, and the live site is checked after each release and once a day.
 
 ## Accessibility checks
 
