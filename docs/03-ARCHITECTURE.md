@@ -219,7 +219,7 @@ Printed to the Logger as one line `PURNA_SESSION {json}` and POSTed to Purna Fam
   "lensVersion": "0.1.0",
   "startedAt": "2026-12-03T09:30:12.000Z",
   "durationS": 131.4,
-  "settings": { "preset": "standard", "hintDelayS": 6, "beamStart": 3, "drift": false, "far": false, "seed": 4127 },
+  "settings": { "preset": "standard", "hintDelayS": 6, "beamStart": 3, "drift": false, "far": false, "seed": 4127, "side": "L", "theme": "lamps" },
   "near": {
     "endedBy": "complete",
     "items": [ { "id": 0, "x": -24.6, "u": 8.2, "kind": "whole", "chip": null, "side": "L" } ],
@@ -240,6 +240,8 @@ Printed to the Logger as one line `PURNA_SESSION {json}` and POSTed to Purna Fam
 ```
 
 Field definitions:
+- `settings.side` (optional; older builds leave it out, meaning `"L"`): the neglected side, `"L"` | `"R"`. Hints, the beam and the warm-up point there; every measure below is the same either way, so left and right sessions compare directly. The summary's last clause names the turn toward that side.
+- `settings.theme` (optional; absent means `"lamps"`): what sits on the table, `"lamps"` | `"cups"` | `"apples"`. Only the look changes: whole vs chipped lamps, whole vs chipped cups, whole vs bitten apples, with the gap on the left or right exactly as before.
 - `events[].r`: `lit` | `chipped` | `revisit`. `t` = seconds since that task started.
 - `leftHits/rightHits`: lit whole diyas per side; `*Total`: whole diyas per side.
 - `fpChipLeft/Right`: chipped diyas pinched, by the side the **gap** is on (object-centred).
@@ -295,14 +297,14 @@ Auth: `Authorization: Bearer <familyKey>` for `/me/*`; `Bearer <shareToken>` for
 | `DELETE /me` | family | `{ confirm: <display name> }` | `204` (everything removed) |
 | `GET /doctor` | share | – | `{ patient: { name }, sessions: [full JSON], notes }` · `410` expired/revoked |
 | `POST /doctor/notes` | share | `{ text }` (1–1000 chars) | `201 { id, createdAt }` |
-| `POST /doctor/plan` | share | `{ preset, hintDelayS }` (easy/standard/hard; 4, 6 or 10) | `201 { plan: { preset, hintDelayS, setAt } }`; replaces any earlier plan |
+| `POST /doctor/plan` | share | `{ preset, hintDelayS, side? }` (easy/standard/hard; 4, 6 or 10; side "L" or "R", default "L") | `201 { plan: { preset, hintDelayS, setAt, side } }`; replaces any earlier plan |
 | `DELETE /doctor/plan` | share | – | `204` |
 | `GET /devices/:deviceId/next` | none (from the Lens) | – | `{ plan }` or `{ plan: null }`; CORS `*`; 20/min per device |
 | `GET /health` | none | – | `{ ok: true, version }` |
 
 `SessionCard` = `{ id, startedAt, preset, summary, leftPct, rightPct, coc, hints, maxLeftDeg, endedBy }`. `GET /me` and `GET /doctor` also return `plan` (or `null`).
 
-**Therapist plan:** the doctor link can set the next session's level and hint delay. The Lens asks `GET /devices/:deviceId/next` when its setup panel opens and preselects it with Core `chooseNext(briefs, plan)` ("Set by your therapist on 3 Dec: Easy, hint after 4 s."); without a plan, or offline, it falls back to `suggestNext`. The next session stored from that patient's glasses deletes the plan, so it applies once. One row per patient in `plans` (`migrations/0002_plans.sql`), removed by Delete everything.
+**Therapist plan:** the doctor link can set the next session's level, hint delay and neglected side (`side`, added in `migrations/0003_plan_side.sql`; existing plans are left). The Lens asks `GET /devices/:deviceId/next` when its setup panel opens and preselects it with Core `chooseNext(briefs, plan)` ("Set by your therapist on 3 Dec: Easy, hint after 4 s." or "…, right side."); without a plan, or offline, it falls back to `suggestNext`. The next session stored from that patient's glasses deletes the plan, so it applies once. One row per patient in `plans` (`migrations/0002_plans.sql`), removed by Delete everything.
 
 **Pairing flow:** a session from an unknown `deviceId` is stored unlinked; the device gets a code `DIYA-XXXX` (alphabet `23456789ABCDEFGHJKMNPQRSTUVWXYZ`, 72 h). Later sends from the same unpaired device get the same code until it expires, then a fresh one. `POST /pair` accepts the code typed loosely (`diya 7k3p`, `7K3P`), creates the patient, links the device and all its earlier sessions. The code is **kept** on the paired device so a second attempt gets `409 Already paired` rather than `404`. Later sessions from that device link automatically. A resend of the same `sessionId` from the same device is a no-op `200`.
 

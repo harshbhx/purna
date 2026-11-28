@@ -10,10 +10,12 @@ describe("patient bench (simulated)", () => {
   const healthy = [] as ReturnType<typeof runPlayer>[];
   const neglect = [] as ReturnType<typeof runPlayer>[];
   const object = [] as ReturnType<typeof runPlayer>[];
+  const rightN = [] as ReturnType<typeof runPlayer>[];
   for (let s = 1; s <= SEEDS; s++) {
     healthy.push(runPlayer("healthy", s));
     neglect.push(runPlayer("leftNeglect", s));
     object.push(runPlayer("objectNeglect", s));
+    rightN.push(runPlayer("rightNeglect", s));
   }
 
   it("healthy: finds everything, no chipped mistakes, no hints, orderly", () => {
@@ -44,6 +46,30 @@ describe("patient bench (simulated)", () => {
     expect(missedLeft / SEEDS).toBeGreaterThanOrEqual(0.95);
     expect(dCoc / SEEDS).toBeGreaterThan(0.15);
     expect(ego / SEEDS).toBeGreaterThan(0.15);
+  });
+
+  it("right neglect (session set to the right side): the mirror image, and hints point right", () => {
+    let missedRight = 0;
+    let turnRight = 0;
+    let dCoc = 0;
+    let ego = 0;
+    for (let i = 0; i < SEEDS; i++) {
+      const h = healthy[i];
+      const n = rightN[i];
+      expect(n.settings.side).toBe("R");
+      expect(n.near.coc!).toBeLessThanOrEqual(h.near.coc! + 1e-9);
+      turnRight += h.head.maxRightDeg - n.head.maxRightDeg;
+      expect(n.cues.hint1).toBeGreaterThanOrEqual(1);
+      expect(n.near.leftHits).toBe(n.near.leftTotal);
+      if (n.near.rightHits < n.near.rightTotal) missedRight++;
+      dCoc += n.near.coc! - h.near.coc!;
+      ego += n.near.egoAsym;
+    }
+    expect(missedRight / SEEDS).toBeGreaterThanOrEqual(0.95);
+    expect(turnRight / SEEDS).toBeGreaterThan(2); // turns right less far, on average, than a typical search
+    expect(dCoc / SEEDS).toBeLessThan(-0.15);
+    expect(ego / SEEDS).toBeLessThan(-0.15);
+    expect(rightN[0].summary).toMatch(/° right\.$/);
   });
 
   it("object neglect: finds every whole diya but lights chipped-on-left ones, never chipped-on-right", () => {

@@ -2,7 +2,7 @@
 // (purna.session.v1, docs/03-ARCHITECTURE.md §5), plus the plain-language summary.
 
 import { FieldResult, HeadStats } from "./Metrics";
-import { Preset } from "./PurnaTypes";
+import { Preset, Side, Theme } from "./PurnaTypes";
 
 export const SESSION_SCHEMA = "purna.session.v1";
 export const LENS_VERSION = "0.1.0";
@@ -20,7 +20,8 @@ export interface SessionJson {
   lensVersion: string;
   startedAt: string;
   durationS: number;
-  settings: { preset: Preset; hintDelayS: number; beamStart: number; drift: boolean; far: boolean; seed: number };
+  /** `side` and `theme` arrived after the first sessions: absent means "L" and "lamps". */
+  settings: { preset: Preset; hintDelayS: number; beamStart: number; drift: boolean; far: boolean; seed: number; side?: Side; theme?: Theme };
   near: FieldResult;
   far: FieldResult | null;
   drift: DriftResult | null;
@@ -60,7 +61,8 @@ export function summarySentence(s: SessionJson): string {
       " right. ";
   }
   out += hintsText(s.cues.hint1 + s.cues.hint2);
-  out += " Turned up to " + Math.round(s.head.maxLeftDeg) + "° left.";
+  if (s.settings.side === "R") out += " Turned up to " + Math.round(s.head.maxRightDeg) + "° right.";
+  else out += " Turned up to " + Math.round(s.head.maxLeftDeg) + "° left.";
   return out;
 }
 

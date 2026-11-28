@@ -10,6 +10,14 @@ export type Cue = "none" | "hint1" | "hint2";
 export type PinchKind = "lit" | "chipped" | "revisit" | "drift-hit" | "drift-miss" | "ignored";
 export type EndedBy = "complete" | "timeout" | "finish";
 export type Preset = "easy" | "standard" | "hard";
+/** What sits on the table. The task and every measure are identical; only the look changes. */
+export type Theme = "lamps" | "cups" | "apples";
+export const THEMES: Theme[] = ["lamps", "cups", "apples"];
+
+/** The other side. */
+export function otherSide(s: Side): Side {
+  return s === "L" ? "R" : "L";
+}
 
 /** One diya on a field, in field-relative coordinates (docs/03-ARCHITECTURE.md §2). */
 export interface Item {
@@ -87,6 +95,9 @@ export interface Settings {
   driftS: number;
   nearS: number;
   farS: number;
+  /** The side that's harder to notice (the neglected side). Hints, the beam and the warm-up all point there. */
+  side: Side;
+  theme: Theme;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -100,6 +111,8 @@ export const DEFAULT_SETTINGS: Settings = {
   driftS: 45,
   nearS: 90,
   farS: 60,
+  side: "L",
+  theme: "lamps",
 };
 
 export function clamp(v: number, lo: number, hi: number): number {
@@ -118,6 +131,8 @@ export function withDefaults(s?: Partial<Settings>): Settings {
     driftS: DEFAULT_SETTINGS.driftS,
     nearS: DEFAULT_SETTINGS.nearS,
     farS: DEFAULT_SETTINGS.farS,
+    side: DEFAULT_SETTINGS.side,
+    theme: DEFAULT_SETTINGS.theme,
   };
   if (s) {
     if (typeof s.seed === "number" && isFinite(s.seed)) out.seed = Math.floor(s.seed);
@@ -130,6 +145,8 @@ export function withDefaults(s?: Partial<Settings>): Settings {
     if (typeof s.driftS === "number" && isFinite(s.driftS)) out.driftS = s.driftS;
     if (typeof s.nearS === "number" && isFinite(s.nearS)) out.nearS = s.nearS;
     if (typeof s.farS === "number" && isFinite(s.farS)) out.farS = s.farS;
+    if (s.side === "L" || s.side === "R") out.side = s.side;
+    if (s.theme === "lamps" || s.theme === "cups" || s.theme === "apples") out.theme = s.theme;
   }
   out.hintDelayS = clamp(out.hintDelayS, 0.5, 30);
   out.beamStart = Math.round(clamp(out.beamStart, 0, 3));

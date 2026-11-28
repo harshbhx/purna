@@ -16,7 +16,7 @@ describe("suggestNext", () => {
   it("steps up the table after two clean sessions on the same setting, keeping the hint delay", () => {
     expect(suggestNext([b(), b()])).toMatchObject({ preset: "hard", hintDelayS: 6, change: "harder" });
     expect(suggestNext([b({ preset: "easy", hintDelayS: 4 }), b({ preset: "easy", hintDelayS: 4 })])).toMatchObject({ preset: "standard", hintDelayS: 4 });
-    expect(suggestNext([b(), b()]).reason).toBe("Every diya found without hints, twice in a row. Try Hard.");
+    expect(suggestNext([b(), b()]).reason).toBe("Everything found without hints, twice in a row. Try Hard.");
   });
 
   it("on Hard, makes the hint wait longer instead, and stops at the hardest setting", () => {
@@ -78,6 +78,14 @@ describe("chooseNext with a therapist plan", () => {
     const n = chooseNext([], { preset: "hard", hintDelayS: 9, setAt: "not a date" });
     expect(n.hintDelayS).toBe(10);
     expect(n.reason).toBe("Set by your therapist: Hard, hint after 10 s.");
+  });
+
+  it("carries the neglected side: the therapist's if set, else the last session's, else left", () => {
+    expect(chooseNext([]).side).toBe("L");
+    expect(chooseNext([{ ...brief, side: "R" }]).side).toBe("R");
+    const n = chooseNext([brief], { preset: "easy", hintDelayS: 4, setAt: "2026-12-03T10:00:00.000Z", side: "R" });
+    expect(n.side).toBe("R");
+    expect(n.reason).toBe("Set by your therapist on 3 Dec: Easy, hint after 4 s, right side.");
   });
 
   it("ignores a plan with an unknown level", () => {
