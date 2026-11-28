@@ -6,9 +6,9 @@ import { useEffect, useRef } from "react";
 import {
   AmbientLight, BoxGeometry, CanvasTexture, Color, ConeGeometry, DirectionalLight, DoubleSide, Group, HemisphereLight,
   LatheGeometry, Mesh, RingGeometry, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, PointLight, Raycaster,
-  Scene, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, Vector2, WebGLRenderer, AdditiveBlending,
+  Scene, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, Vector2, WebGLRenderer, AdditiveBlending, CylinderGeometry,
 } from "three";
-import type { Item } from "../../../../../Assets/Scripts/Core/PurnaTypes";
+import type { Item, Side, Theme } from "../../../../../Assets/Scripts/Core/PurnaTypes";
 
 export interface GlassesViewProps {
   items: Item[];
@@ -23,7 +23,14 @@ export interface GlassesViewProps {
   onPinch: (it: Item) => void;
   /** Turn the head by this many centimetres along the table (negative = left). */
   onTurn: (dxCm: number) => void;
+  /** What sits on the table: lamps (diyas), cups or apples. */
+  theme?: Theme;
+  /** The neglected side: the beam glows on this edge and "feel neglect" fades this side. */
+  side?: Side;
 }
+
+const NOUN: Record<Theme, string> = { lamps: "a diya", cups: "a cup", apples: "an apple" };
+const VERB: Record<Theme, string> = { lamps: "light", cups: "fill", apples: "pick" };
 
 /** Field of view of the room camera, and of the glasses' display inside it (degrees). */
 const ROOM_FOV = 58;
@@ -71,6 +78,21 @@ function beamTexture(): CanvasTexture {
   return t;
 }
 
+/** A pale, soft puff for steam over a filled cup. */
+function steamTexture(): CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = c.height = 64;
+  const g = c.getContext("2d")!;
+  const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, "rgba(255,250,240,0.75)");
+  r.addColorStop(1, "rgba(255,250,240,0)");
+  g.fillStyle = r;
+  g.fillRect(0, 0, 64, 64);
+  const t = new CanvasTexture(c);
+  t.colorSpace = SRGBColorSpace;
+  return t;
+}
+
 function glowTexture(): CanvasTexture {
   const c = document.createElement("canvas");
   c.width = c.height = 64;
@@ -95,6 +117,26 @@ function bowl(radius: number, side: "L" | "R" | null): LatheGeometry {
   const gap = 1.25;
   const centre = side === "L" ? (3 * Math.PI) / 2 : Math.PI / 2; // sin(φ) = −1 points to −x (left)
   return new LatheGeometry(pts, 36, centre + gap / 2, 2 * Math.PI - gap);
+}
+
+/** A handleless tea cup as a lathe (no handle, so nothing but the chip points left or right). */
+function cup(radius: number, side: "L" | "R" | null): LatheGeometry {
+  const s = radius / 3;
+  const pts = [[0.01, 0], [2.0, 0], [2.15, 0.15], [2.75, 3.3], [2.55, 3.35], [1.95, 0.4], [0.01, 0.35]].map(([x, y]) => new Vector2(x * s, y * s));
+  if (!side) return new LatheGeometry(pts, 40);
+  const gap = 1.05;
+  const centre = side === "L" ? (3 * Math.PI) / 2 : Math.PI / 2;
+  return new LatheGeometry(pts, 36, centre + gap / 2, 2 * Math.PI - gap);
+}
+
+/** An apple; a bitten one has a wedge missing on the left or the right, showing the pale flesh inside. */
+function apple(radius: number, side: "L" | "R" | null): SphereGeometry {
+  const r = radius * 0.92;
+  if (!side) return new SphereGeometry(r, 32, 20);
+  const gap = 1.15;
+  // SphereGeometry puts phi = 0 at −x (left) and phi = π at +x (right).
+  const centre = side === "L" ? 0 : Math.PI;
+  return new SphereGeometry(r, 32, 20, centre + gap / 2, 2 * Math.PI - gap);
 }
 
 export default function GlassesView(props: GlassesViewProps) {
@@ -166,6 +208,14 @@ export default function GlassesView(props: GlassesViewProps) {
     const clayLit = new MeshStandardMaterial({ color: "#d9853f", roughness: 0.55, emissive: new Color("#7a3208"), emissiveIntensity: 0.55, side: DoubleSide });
     const chipMat = new MeshStandardMaterial({ color: "#e2b48a", roughness: 0.6, side: DoubleSide });
     const flameMat = new MeshBasicMaterial({ color: "#ffc04d" });
+    const ceramic = new MeshStandardMaterial({ color: "#ece6dc", roughness: 0.35, side: DoubleSide });
+    const ceramicLit = new MeshStandardMaterial({ color: "#f6efe4", roughness: 0.3, emissive: new Color("#6a4a20"), emissiveIntensity: 0.35, side: DoubleSide });
+    const tea = new MeshStandardMaterial({ color: "#a8561f", roughness: 0.2, emissive: new Color("#3a1604"), emissiveIntensity: 0.4 });
+    const skin = new MeshStandardMaterial({ color: "#b3332b", roughness: 0.45, side: DoubleSide });
+    const skinLit = new MeshStandardMaterial({ color: "#e0a83a", roughness: 0.35, emissive: new Color("#7a4a08"), emissiveIntensity: 0.5, side: DoubleSide });
+    const flesh = new MeshStandardMaterial({ color: "#f1e2b8", roughness: 0.8 });
+    const stem = new MeshStandardMaterial({ color: "#5b3a1e", roughness: 0.8 });
+    const steamTex = steamTexture();
     const hitMat = new MeshBasicMaterial({ visible: false });
     const beamTex = beamTexture();
     const beamMat = new MeshBasicMaterial({ map: beamTex, transparent: true, opacity: 0, side: DoubleSide, depthWrite: false, blending: AdditiveBlending });
@@ -180,12 +230,13 @@ export default function GlassesView(props: GlassesViewProps) {
     ring.visible = false;
     ar.add(ring);
 
-    interface DiyaObj { group: Group; body: Mesh; flame: Group; hit: Mesh; id: number; phase: number }
+    interface DiyaObj { group: Group; body: Mesh; flame: Group; hit: Mesh; id: number; phase: number; base: MeshStandardMaterial; litMat: MeshStandardMaterial }
     let diyas: DiyaObj[] = [];
     let builtFor: Item[] | null = null;
+    let builtTheme: Theme | undefined;
     const pickables: Mesh[] = [];
 
-    function build(items: Item[], sizeCm: number) {
+    function build(items: Item[], sizeCm: number, theme: Theme = "lamps") {
       for (const d of diyas) ar.remove(d.group);
       diyas = [];
       pickables.length = 0;
@@ -196,17 +247,53 @@ export default function GlassesView(props: GlassesViewProps) {
         shadow.rotation.x = -Math.PI / 2;
         shadow.position.y = 0.05;
         g.add(shadow);
-        const body = new Mesh(bowl(sizeCm / 2, it.kind === "chipped" ? it.chip : null), it.kind === "chipped" ? chipMat : clay);
-        g.add(body);
-
+        const chip = it.kind === "chipped" ? it.chip : null;
+        let base: MeshStandardMaterial, litMat: MeshStandardMaterial, body: Mesh;
         const flame = new Group();
-        const cone = new Mesh(new ConeGeometry(0.75, 2.6, 16), flameMat);
-        cone.position.y = 2.9;
-        flame.add(cone);
-        const sp = new Sprite(new SpriteMaterial({ map: glow, transparent: true, depthWrite: false, opacity: 0.9 }));
-        sp.scale.set(9, 9, 1);
-        sp.position.y = 2.8;
-        flame.add(sp);
+        if (theme === "cups") {
+          base = ceramic; litMat = ceramicLit;
+          body = new Mesh(cup(sizeCm / 2, chip), base);
+          // Filled: tea inside and a little steam (a slow drift, never a flicker).
+          const k6 = sizeCm / 6; // the cup's lathe is 3.35 units tall at size 6
+          const t = new Mesh(new CylinderGeometry(2.55 * k6, 2.55 * k6, 0.15, 24), tea);
+          t.position.y = 2.95 * k6;
+          flame.add(t);
+          for (let k = 0; k < 2; k++) {
+            const puff = new Sprite(new SpriteMaterial({ map: steamTex, transparent: true, depthWrite: false, opacity: 0.55 }));
+            puff.scale.set(3.4, 4.2, 1);
+            puff.position.set((k - 0.5) * 1.2, 4.6 * k6 + k * 1.6, 0);
+            flame.add(puff);
+          }
+        } else if (theme === "apples") {
+          base = skin; litMat = skinLit;
+          body = new Mesh(apple(sizeCm / 2, chip), base);
+          body.scale.set(1, 0.9, 1);
+          body.position.y = sizeCm * 0.42;
+          if (chip) {
+            const inner = new Mesh(new SphereGeometry(sizeCm * 0.44, 24, 16), flesh);
+            inner.scale.set(1, 0.9, 1);
+            inner.position.y = sizeCm * 0.42;
+            g.add(inner);
+          }
+          const st = new Mesh(new CylinderGeometry(0.12, 0.16, 1.2, 8), stem);
+          st.position.y = sizeCm * 0.85 + 0.4;
+          g.add(st);
+          const sp = new Sprite(new SpriteMaterial({ map: glow, transparent: true, depthWrite: false, opacity: 0.7 }));
+          sp.scale.set(9, 9, 1);
+          sp.position.y = sizeCm * 0.5;
+          flame.add(sp);
+        } else {
+          base = it.kind === "chipped" ? chipMat : clay; litMat = clayLit;
+          body = new Mesh(bowl(sizeCm / 2, chip), base);
+          const cone = new Mesh(new ConeGeometry(0.75, 2.6, 16), flameMat);
+          cone.position.y = 2.9;
+          flame.add(cone);
+          const sp = new Sprite(new SpriteMaterial({ map: glow, transparent: true, depthWrite: false, opacity: 0.9 }));
+          sp.scale.set(9, 9, 1);
+          sp.position.y = 2.8;
+          flame.add(sp);
+        }
+        g.add(body);
         flame.visible = false;
         g.add(flame);
         const hit = new Mesh(new SphereGeometry(sizeCm / 2 + 1.2, 10, 8), hitMat);
@@ -215,7 +302,7 @@ export default function GlassesView(props: GlassesViewProps) {
         g.add(hit);
         pickables.push(hit);
         ar.add(g);
-        diyas.push({ group: g, body, flame, hit, id: it.id, phase: Math.random() * 6 });
+        diyas.push({ group: g, body, flame, hit, id: it.id, phase: Math.random() * 6, base, litMat });
       }
     }
 
@@ -292,7 +379,8 @@ export default function GlassesView(props: GlassesViewProps) {
       const dt = lastT ? Math.min(0.05, (t - lastT) / 1000) : 0;
       lastT = t;
       if (hoverEdge) p.onTurn(hoverEdge * 22 * dt); // about 22 cm a second along the table
-      if (builtFor !== p.items) { build(p.items, p.sizeCm); builtFor = p.items; }
+      if (builtFor !== p.items || builtTheme !== p.theme) { build(p.items, p.sizeCm, p.theme); builtFor = p.items; builtTheme = p.theme; }
+      beam.position.x = p.side === "R" ? 35 : -35;
       // Ease the head toward the target, like a real head turn.
       const target = (p.yawDeg * Math.PI) / 180;
       yaw += (target - yaw) * (reduce ? 1 : 0.18);
@@ -301,12 +389,12 @@ export default function GlassesView(props: GlassesViewProps) {
       for (const d of diyas) {
         const on = p.lit.has(d.id);
         d.flame.visible = on;
-        d.body.material = on ? clayLit : d.body.material === clayLit ? clay : d.body.material;
+        d.body.material = on ? d.litMat : d.base;
         if (on) {
           litCount++;
           // A slow sway, never a flicker of brightness (the Lens's flash rule).
           const s = reduce ? 1 : 1 + 0.06 * Math.sin(t / 380 + d.phase);
-          d.flame.scale.set(1, s, 1);
+          if (p.theme !== "apples") d.flame.scale.set(1, s, 1);
         }
       }
       flameLight.intensity = Math.min(3, litCount * 0.35);
@@ -344,6 +432,7 @@ export default function GlassesView(props: GlassesViewProps) {
       beamTex.dispose();
       renderer.dispose();
       glow.dispose();
+      steamTex.dispose();
       renderer.domElement.remove();
     };
   }, []);
@@ -352,12 +441,12 @@ export default function GlassesView(props: GlassesViewProps) {
     <div ref={host} className="glasses-view relative h-full w-full">
       <div className="ar-frame pointer-events-none" aria-hidden="true">
         <span className="ar-label">What the glasses can draw</span>
-        {props.neglect && <span className="ar-neglect" />}
+        {props.neglect && <span className={props.side === "R" ? "ar-neglect ar-neglect-right" : "ar-neglect"} />}
       </div>
       <div className="ar-vignette pointer-events-none" aria-hidden="true" />
       <span className="look-edge look-left pointer-events-none" aria-hidden="true">‹</span>
       <span className="look-edge look-right pointer-events-none" aria-hidden="true">›</span>
-      <p className="look-help pointer-events-none" aria-hidden="true"><span className="hidden sm:inline">Drag, or rest at an edge, to turn your head. Click a diya to light it.</span><span className="sm:hidden">Drag to turn. Tap a diya to light it.</span></p>
+      <p className="look-help pointer-events-none" aria-hidden="true"><span className="hidden sm:inline">Drag, or rest at an edge, to turn your head. Click {NOUN[props.theme ?? "lamps"]} to {VERB[props.theme ?? "lamps"]} it.</span><span className="sm:hidden">Drag to turn. Tap {NOUN[props.theme ?? "lamps"]} to {VERB[props.theme ?? "lamps"]} it.</span></p>
     </div>
   );
 }

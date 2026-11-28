@@ -286,3 +286,20 @@ a.term:hover, a.term:focus-visible { text-decoration-style: solid; text-decorati
 .doc-nav-on::before { content: ""; position: absolute; left: -2px; top: 9px; bottom: 9px; width: 3px; border-radius: 3px; background: var(--link); }
 .doc-side-card { background: linear-gradient(160deg, color-mix(in oklab, var(--flame) 12%, var(--card)), var(--card) 70%); }
 @media (min-width: 1024px) { .doc-group + .doc-group { padding-top: 2px; } }
+.ar-neglect-right { background: linear-gradient(270deg, #120c08 0%, rgb(18 12 8 / .96) 40%, transparent 62%); }
+.nt-steam { fill: none; stroke: #fff8ee; stroke-width: .35; stroke-linecap: round; opacity: 0; transition: opacity .5s; }
+.nt-lamp.lit .nt-steam { opacity: .9; }
+.nt-cup .nt-bowl { fill: #b9b1a6; }
+.diya-btn .nt-cup .nt-bowl { fill: #d9d1c4; }
+.nt-lamp.nt-cup.lit .nt-bowl, .diya-btn .nt-lamp.nt-cup.lit .nt-bowl { fill: #f3ece2; }
+.nt-tea { fill: #a8561f; opacity: 0; transition: opacity .4s; }
+.nt-lamp.lit .nt-tea { opacity: 1; }
+.nt-apple .nt-bowl { fill: #8f2a24; }
+.diya-btn .nt-apple .nt-bowl { fill: #b3332b; }
+.nt-lamp.nt-apple.lit .nt-bowl, .diya-btn .nt-lamp.nt-apple.lit .nt-bowl { fill: #e3ac3c; }
+.nt-stem { stroke: #6b4426; stroke-width: .4; stroke-linecap: round; fill: none; }
+.diya-btn .nt-chip.nt-cup .nt-bowl, .diya-btn .nt-chip.nt-apple .nt-bowl { fill: none; stroke: #e3d4c4; stroke-width: .7; }
+@media (prefers-reduced-motion: reduce) { .nt-steam, .nt-tea { transition: none; } }
+@keyframes beam-sweep-right { 0% { transform: translateX(0); } 50% { transform: translateX(-30px); } 100% { transform: translateX(0); } }
+.beam-sweep-right { animation-name: beam-sweep-right; }
+@media (prefers-reduced-motion: reduce) { .beam-sweep-right { animation: none; } }

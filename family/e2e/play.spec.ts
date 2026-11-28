@@ -152,3 +152,40 @@ test("the 3D glasses view draws the room, and the keyboard picks and lights diya
   await expect(page.locator('#play-table [aria-label="Lit diya"]').first()).toBeAttached();
   expect(problems).toEqual([]);
 });
+
+test("right-side neglect and other objects: the bell comes from the right, apples replace diyas, the session records both", async ({ page }) => {
+  test.setTimeout(60_000);
+  const problems = watchConsole(page);
+  await page.goto("/play");
+  await page.getByRole("radio", { name: "Right" }).check();
+  await page.getByRole("radio", { name: "Apples" }).check();
+  await page.getByRole("radio", { name: "Top-down" }).check();
+  await expect(page.getByText(/the hint is a bell in your right ear/)).toBeVisible();
+  await page.getByRole("button", { name: "Start" }).click();
+  const table = page.locator("#play-table");
+  await expect(table).toHaveAttribute("data-side", "R");
+  await expect(table).toHaveAttribute("data-theme", "apples");
+  await expect(table.locator('[aria-label="Whole apple"]').first()).toBeAttached();
+  expect(await table.locator('[aria-label^="Bitten apple, bite on the"]').count()).toBe(8);
+  // Light only what's on the left: the right stays dark, so after 6 s the bell rings from the right.
+  for (const k of ["ArrowLeft", "ArrowLeft", "ArrowLeft", "ArrowLeft", "ArrowLeft"]) {
+    await table.focus();
+    await page.keyboard.press(k);
+  }
+  // Light with the keyboard: on a phone a tap on the table also turns the head toward it.
+  const dark = table.locator('[role=button][tabindex="0"][aria-label="Whole apple"]');
+  while ((await dark.count()) > 0) {
+    await dark.first().focus();
+    await page.keyboard.press("Enter");
+  }
+  await expect(table.locator('[aria-label="Picked apple"]').first()).toBeAttached();
+  // The bell's caption shows for a moment, then the sweep's: either one says the hint came from the right.
+  await expect(table.getByText(/(A bell rings from your|The beam sweeps from the) right\./)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/from (your|the) left/)).toHaveCount(0);
+  await page.getByRole("button", { name: "Finish" }).click();
+  await expect(page.getByRole("heading", { name: "Your search" })).toBeVisible();
+  await expect(page.locator("#play-measures")).toContainText("° right");
+  const saved = await page.evaluate(() => JSON.parse(sessionStorage.getItem("purna.played") || "[]")[0]);
+  expect(saved.settings).toMatchObject({ side: "R", theme: "apples" });
+  expect(problems).toEqual([]);
+});
