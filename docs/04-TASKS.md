@@ -48,6 +48,8 @@ Priority: **P0** ships or we don't submit · **P1** makes it win · **P2** only 
 | T28 | PurnaDemoDirector (scripted session for recording) | C | P1 | 1 h | Plays the video's main take hands-free |
 | T29 | Design round 1 (Harsh walks it, writes design notes) | H | P0 | 1 h | `devpost/design-changes-1.md` written and applied; LEAF still green |
 | T30 | Design round 2 | H | P1 | 45 min | `devpost/design-changes-2.md` applied |
+| T31 | Side (left/right) and Objects (lamps/cups/apples) on the setup panel; cup and apple prefabs | C | P1 | 1.5 h | LEAF c1 passes for each theme; LEAF c6 (right side: beam and bell on the right) passes |
+| T37 | "Place on my table" with SIK surface placement (add-on, device only) | C | P2 | 1.5 h | Toggle off by default; preview keeps the stand-in; marked "feel unproven" |
 | T35 | Drift warm-up (add-on) | C | P2 | 1.5 h | LEAF a1: no drift diya moves right; flicker pinch counts |
 | T36 | Far board (add-on) | C | P2 | 2 h | LEAF a2: far numbers separate on the report |
 

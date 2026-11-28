@@ -26,8 +26,8 @@ Ramesh, 64, had a right-side stroke in March and now misses the left half of his
 - Where the user is looking during the main task: down at the table in front of him, turning his head left and right. Seated; the head starts at the origin looking down −z.
 - Table (stand-in): flat, centre 65 cm ahead and 30 cm below eye level; 70 × 45 cm.
 - Diyas on the table: spread over the table, half left of centre and half right, never inside a 3 cm band on either side of the centre line. 6 cm wide, at least 8 cm apart (Hard: 5 cm wide (default), 7 cm apart). Whole diyas are complete clay lamps; chipped diyas have a visible piece missing on their left or right side (a cut-out, not dark paint).
-- Anchor beam: upright strip along the table's left edge, 2 cm wide, 25 cm tall, warm amber.
-- Bell: spatial sound placed at the table's left edge.
+- Anchor beam: upright strip along the table's edge on the neglected side (left by default; right when the setup says Right), 2 cm wide, 25 cm tall, warm amber. The engine says which edge on every frame (`frame.cueSide`).
+- Bell: spatial sound placed at that same edge.
 - Setup panel: 50 cm ahead, just above the table, facing him; 30 × 20 cm. Hidden after Start.
 - Drift row (add-on): a line of 6 cm diyas floating across the middle of the table.
 - Far board (add-on): standing 2 m ahead at eye height, 200 × 90 cm, diyas 18 cm wide (same apparent size as the table diyas).
@@ -40,7 +40,7 @@ Ramesh, 64, had a right-side stroke in March and now misses the left half of his
 - Pinch a chipped diya: a quiet neutral tick, nothing else. No red flash, no error buzz.
 - Pinch a lit diya: nothing visible; logged as a revisit.
 - No reaching: every diya on the table can be pinched with SIK's ray from a hand resting in his lap, as well as by touch. A right-hemisphere stroke often weakens the left arm, so lighting a left diya must never mean reaching across the body.
-- Setup panel (used by the carer): a one-line reminder above Start, "Sit down, with someone nearby. Stop if you feel dizzy, sick or unwell." Difficulty (Easy 8+8 / Standard 12+12 / Hard 16+16) and Hint delay (4 / 6 / 10 s) arrive preselected with what the glasses suggest from the last sessions, with a one-line reason under them ("Every diya found without hints, twice in a row. Try Hard."); the carer can change either. Then Beam starts on/off, Drift warm-up on/off, Far board on/off, Share with family on/off (off by default), and a big Start button.
+- Setup panel (used by the carer): a one-line reminder above Start, "Sit down, with someone nearby. Stop if you feel dizzy, sick or unwell." Difficulty (Easy 8+8 / Standard 12+12 / Hard 16+16), Hint delay (4 / 6 / 10 s) and Side (Left / Right) arrive preselected with what the glasses suggest from the last sessions or the therapist's plan, with a one-line reason under them ("Everything found without hints, twice in a row. Try Hard."); the carer can change any of them. Then Objects (Lamps / Cups / Apples, default Lamps), Beam starts on/off, Drift warm-up on/off, Far board on/off, Share with family on/off (off by default), and a big Start button.
 - Report card: Replay, Send to family (only shown if sharing is on), Done.
 - Far board: far pinch with SIK's ray, so he never stands or reaches.
 - Targets are big (5 cm or more) and highlight when aimed at.
@@ -49,17 +49,19 @@ Ramesh, 64, had a right-side stroke in March and now misses the left half of his
 
 ## When things show
 - During a task: only the diyas and the beam. No score, timer, text or progress bar.
-- Hint 1: 6 s with no diya lit while at least one whole diya on the left is still dark → bell from the left and the beam pulses twice.
-- Hint 2: 6 s more with nothing → the beam sweeps slowly from the left edge to the centre and back, like a lighthouse.
+- Hint 1: 6 s with no diya lit while at least one whole diya on the neglected side is still dark → bell from that side and the beam pulses twice.
+- Hint 2: 6 s more with nothing → the beam sweeps slowly from that edge to the centre and back, like a lighthouse.
 - Never an arrow, glow or highlight on a particular diya. The hint points to the side, never to the answer.
-- No hint once every whole diya on the left is lit, even if the right isn't finished.
-- Beam fading: one step dimmer after every 4 left-side finds made without a hint; one step brighter whenever a hint fires (4 levels, full to off).
-- Drift (add-on): diyas only ever move leftward. The one to pinch glows softly once a second; it never flashes.
+- No hint once every whole diya on the neglected side is lit, even if the other side isn't finished.
+- Beam fading: one step dimmer after every 4 neglected-side finds made without a hint; one step brighter whenever a hint fires (4 levels, full to off).
+- Drift (add-on): diyas only ever move toward the neglected side (leftward by default). The one to pinch glows softly once a second; it never flashes.
 - A task ends when every whole diya is lit or its time runs out: Drift 45 s, table 90 s, far board 60 s. Session about 4 minutes.
 - Replay: right after the last task, the thread draws through the lit table diyas in the order they were lit, about 0.4 s per step, while missed whole diyas pulse. Table only (default); the far board shows as its own numbers on the report.
 - Attention map: when the thread finishes, warm light fades up across the table (over about a second) where his head pointed during the task, brighter where he looked longest; the half he never looked at stays dark. It stays, dimmer, under the report card. A slow fade, never a pulse.
 - Report card: after the replay. Four tiles: Left vs right; Chipped-diya test; Search order (with path crossings and revisits); Head turn. One line underneath: "Practice result, not a diagnosis. Share it with your therapist."
-- If something needs attention out of view: the bell from the left.
+- If something needs attention out of view: the bell from the neglected side.
+- Right side: everything above mirrors when Side is Right; the engine already does the mirroring (hints, beam fading, drift direction, the summary). The Lens only places the beam and bell at `frame.cueSide`.
+- Objects: Lamps are clay diyas (flame when lit). Cups are handleless tea cups, white glaze; whole cups fill with tea and a slow wisp of steam when pinched; chipped cups have a clean piece missing from the rim on the left or right. Apples are red; whole apples turn warm gold with a soft glow when pinched; bitten apples have a clear bite out of the left or right side, showing pale flesh. Same sizes, positions, sounds and rules for every set; only the meshes change.
 
 ## Done criteria
 Each one can be checked in Lens Studio's preview.
@@ -69,13 +71,14 @@ Each one can be checked in Lens Studio's preview.
 4. When the task ends, the thread draws through the lit diyas in the exact order they were lit, and every missed whole diya pulses.
 5. The report card shows left vs right, the chipped-diya result, search order and head turn, and the full session data prints to the Logger. With sharing on, Send to family posts it to Purna Family and shows a short pairing code; with no network, the data is still in the Logger.
 
-Add-on criteria (only if built): Drift diyas only ever move left; the far board gets its own left/right numbers on the report.
+6. With Side set to Right on the setup panel, the beam sits on the table's right edge, and after 6 s with a whole diya still dark on the right the bell plays from the right; with Objects set to Cups or Apples, the same layout shows cups or apples, and pinching a whole one fills or picks it.
+
+Add-on criteria (only if built): Drift diyas only ever move toward the neglected side; the far board gets its own left/right numbers on the report; "Place on my table" snaps the table onto a real surface on device (stand-in in the preview).
 
 ## Out of scope
 - Recognising the real table (the stand-in table is used).
 - Remembering sessions inside the Lens; Purna Family keeps the history.
 - Diagnosis or any medical claim. Practice plus measurement only.
-- Right-side neglect mode.
 - Voice and custom gestures.
 
 ## Risks and open questions
@@ -96,6 +99,8 @@ Add-on criteria (only if built): Drift diyas only ever move left; the far board 
 - Don't record, identify, or follow people.
 - Safety: nothing in the Lens may flash or change brightness more than three times a second, and nothing switches fully on and off; use smooth fades. Seizures are a common complication after stroke.
 - The logic already exists as plain TypeScript in `Assets/Scripts/Core/` (PurnaEngine, Layout, CueEngine, Metrics, Drift, Report) with Node tests in `tools/`. Do not reimplement it. Write one component, `PurnaController`, that calls `engine.start()`, feeds `engine.tick(t, yawDeg)` every frame, calls `engine.pinch(t, itemId, yawDeg)` on a SIK pinch, draws what the engine returns, plays the bell and pulses/sweeps the beam on `frame.cue`, and calls `engine.report()` at the end. See `docs/03-ARCHITECTURE.md`.
+- Side and objects: pass `side` ("L" | "R") and `theme` ("lamps" | "cups" | "apples") from the setup panel into `new PurnaEngine({...})`; preselect side with `chooseNext(...).side`. Place the beam and the bell's audio source at x = −35 cm for `frame.cueSide === "L"`, +35 cm for "R". Build three prefab sets (lamp, cup, apple) with a whole, chipped-left and chipped-right variant each, and pick by `settings.theme`. The report and Logger line already carry `settings.side` and `settings.theme`.
+- Add-on, only after every done criterion passes: "Place on my table". On device, use SIK's surface placement (World Query hit test) so the carer looks at the real table and pinches once to put the play area there; in the preview keep the stand-in table. This is the step toward "on your own dining table" and needs no camera frames.
 - Head yaw: compute it from the camera's forward vector with `yawFromForward()` (positive = turned left). Give `PurnaController` a yaw-override input that tests can set; when set, it's used instead of the camera.
 - Remove the template's `SIKExamples` object; keep `SpectaclesInteractionKit`.
 - The diyas are the product: make them look good. Warm clay bodies, a small flickering flame when lit, chipped diyas with a clean cut-out on one side that reads clearly at 65 cm. Sounds: use the files in `Assets/Audio` (`light.wav` on light, `tick.wav` for chipped, `bell.wav` for the hint, `ui.wav` for buttons, `replay.wav` optional for the thread); don't generate new ones.
