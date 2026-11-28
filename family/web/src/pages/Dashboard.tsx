@@ -16,10 +16,10 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { api, parseImport } from "@/lib/api";
 import { daysSince, fmtDate, fmtWhen } from "@/lib/format";
-import { dayToDay, measures, therapistRows } from "@/lib/session";
+import { dayToDay, measures, patientSide, therapistRows } from "@/lib/session";
 import type { Me, SessionJson, Share } from "@/lib/types";
 import { SkipLink } from "@/components/purna/skip-link";
-import { getLang, LangContext, measuresIn, presetName, saveLang, STRINGS, summaryOf, numbersOf, type Lang } from "@/lib/i18n";
+import { getLang, LangContext, measuresIn, presetName, saveLang, STRINGS, summaryOf, numbersOf, type Lang, LANGS, locale } from "@/lib/i18n";
 
 type Msg = { kind: "success" | "danger" | "warn"; text: string } | null;
 type Panel = null | "share" | "invite" | "import" | "delete";
@@ -48,7 +48,7 @@ export function Dashboard(props: {
 }) {
   const [lang, setLang] = useState<Lang>(getLang);
   const t = STRINGS[lang];
-  useEffect(() => { document.documentElement.lang = lang === "hi" ? "hi" : "en"; return () => { document.documentElement.lang = "en"; }; }, [lang]);
+  useEffect(() => { document.documentElement.lang = lang; return () => { document.documentElement.lang = "en"; }; }, [lang]);
   const { me, demo, familyKey, sessionsById } = props;
   const [open, setOpen] = useState<SessionJson | null>(null);
   const [panel, setPanel] = useState<Panel>(null);
@@ -73,7 +73,8 @@ export function Dashboard(props: {
   const newest = me.sessions[0];
   const earlier = me.sessions.slice(1);
   const points = useMemo(() => me.sessions.slice().reverse().map((c) => ({ date: c.startedAt, left: c.leftPct, right: c.rightPct })), [me.sessions]);
-  const band = useMemo(() => dayToDay(points.map((p) => p.left)), [points]);
+  const side = patientSide(me.sessions);
+  const band = useMemo(() => dayToDay(points.map((p) => (side === "R" ? p.right : p.left))), [points, side]);
   const name = me.patient.name;
 
   async function openSession(id: string) {
@@ -133,10 +134,16 @@ export function Dashboard(props: {
 
   return (
     <LangContext.Provider value={lang}>
-    <div id="dash" lang={lang === "hi" ? "hi" : "en"} className="flex min-h-dvh flex-col bg-surface">
+    <div id="dash" lang={lang} className="flex min-h-dvh flex-col bg-surface">
       <SkipLink />
       <AppHeader>
-        <Button id="lang-toggle" variant="ghost" size="sm" onClick={() => { const next = lang === "hi" ? "en" : "hi"; saveLang(next); setLang(next); }}><Languages /><span lang={lang === "hi" ? "en" : "hi"}>{t.switchTo}</span><span className="sr-only"> ({t.switchToLabel})</span></Button>
+        <label className="lang-select inline-flex h-9 items-center gap-1.5 rounded-lg px-2 text-[14px] hover:bg-muted">
+          <Languages className="size-4 text-muted-foreground" aria-hidden="true" />
+          <span className="sr-only">{t.language}</span>
+          <select id="lang-select" value={lang} onChange={(ev) => { const next = ev.target.value as Lang; saveLang(next); setLang(next); }} className="cursor-pointer bg-transparent outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            {LANGS.map((l) => <option key={l.code} value={l.code} lang={l.code}>{l.name}</option>)}
+          </select>
+        </label>
         {demo && <Badge id="demo-badge" variant="warn" className="hidden sm:inline-flex">{t.example}</Badge>}
         {!demo && <Button variant="ghost" size="sm" onClick={props.onSignOut}><LogOut />{t.signOut}</Button>}
         {demo && <Button variant="outline" size="sm" asChild><a href="/#code" className="no-underline">{t.pairGlasses}</a></Button>}
@@ -145,7 +152,7 @@ export function Dashboard(props: {
       <main id="main" tabIndex={-1} className="outline-none mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-8 sm:px-5 md:py-10">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="m-0 text-sm text-muted-foreground">{new Date().toLocaleDateString(lang === "hi" ? "hi-IN" : undefined, { weekday: "long", day: "numeric", month: "long" })}</p>
+            <p className="m-0 text-sm text-muted-foreground">{new Date().toLocaleDateString(locale(lang), { weekday: "long", day: "numeric", month: "long" })}</p>
             <h1 className="m-0 mt-1 text-[32px] font-semibold tracking-[-0.03em] md:text-[40px]">{t.practiceOf(name)}</h1>
           </div>
           {!demo && (
@@ -178,7 +185,7 @@ export function Dashboard(props: {
             <Card>
               <CardHeader><CardTitle>{t.overTime}</CardTitle><CardDescription>{t.overTimeHelp}</CardDescription></CardHeader>
               <CardContent id="trend" className="pt-3">
-                {points.length ? <TrendChart points={points} band={band} /> : <p className="m-0 text-muted-foreground">{t.chartLater}</p>}
+                {points.length ? <TrendChart points={points} band={band} bandSide={side} /> : <p className="m-0 text-muted-foreground">{t.chartLater}</p>}
                 {band && <p id="band-note" className="m-0 mt-2 text-[13px] text-muted-foreground">{t.band(me.patient.name)}</p>}
               </CardContent>
             </Card>
@@ -222,7 +229,7 @@ export function Dashboard(props: {
               </div>
             </div>
             <div className="grid grid-cols-2 gap-2.5">
-              {(lang === "hi" ? measuresIn(open, lang) : measures(open)).map((m) => (
+              {(lang !== "en" ? measuresIn(open, lang) : measures(open)).map((m) => (
                 <div key={m.label} className="measure rounded-xl border border-border p-3">
                   <p className="m-0 text-[12px] text-muted-foreground">{m.label}</p>
                   <p className="m-0 mt-1 text-[15px] leading-snug font-medium">{m.value}</p>
