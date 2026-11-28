@@ -2,13 +2,23 @@
 import { fix, pct, titleCase } from "./format";
 import type { SessionCard, SessionJson } from "./types";
 
+/** The neglected side a session was set for; sessions from before the setting are left. */
+export const sessionSide = (s: SessionJson): "L" | "R" => (s.settings?.side === "R" ? "R" : "L");
+/** The patient's side: the newest session's. */
+export const patientSide = (newestFirst: { side?: "L" | "R" }[] | SessionJson[]): "L" | "R" => {
+  const first = newestFirst[0] as SessionJson | { side?: "L" | "R" } | undefined;
+  if (!first) return "L";
+  if ("settings" in first) return sessionSide(first as SessionJson);
+  return (first as { side?: "L" | "R" }).side === "R" ? "R" : "L";
+};
+
 export function toCard(s: SessionJson): SessionCard {
   const n = s.near;
   return {
     id: s.sessionId, startedAt: s.startedAt, preset: s.settings.preset, summary: s.summary,
     leftHits: n.leftHits, leftTotal: n.leftTotal, rightHits: n.rightHits, rightTotal: n.rightTotal,
     leftPct: n.leftTotal ? n.leftHits / n.leftTotal : null, rightPct: n.rightTotal ? n.rightHits / n.rightTotal : null,
-    coc: n.coc, hints: s.cues.hint1 + s.cues.hint2, maxLeftDeg: s.head.maxLeftDeg, endedBy: n.endedBy,
+    coc: n.coc, hints: s.cues.hint1 + s.cues.hint2, maxLeftDeg: s.head.maxLeftDeg, endedBy: n.endedBy, side: sessionSide(s), maxRightDeg: s.head.maxRightDeg,
   };
 }
 
@@ -21,7 +31,7 @@ export function measures(s: SessionJson): { label: string; value: string }[] {
     { label: "Left vs right", value: `Left ${n.leftHits}/${n.leftTotal}, right ${n.rightHits}/${n.rightTotal}` },
     { label: "Chipped diyas", value: chipped },
     { label: "Search order", value: order },
-    { label: "Head turn", value: `Up to ${Math.round(s.head.maxLeftDeg)}° left` },
+    { label: "Head turn", value: sessionSide(s) === "R" ? `Up to ${Math.round(s.head.maxRightDeg)}° right` : `Up to ${Math.round(s.head.maxLeftDeg)}° left` },
   ];
 }
 
@@ -33,6 +43,7 @@ export function therapistRows(s: SessionJson): [string, string][] {
     ["Started", new Date(s.startedAt).toLocaleString()],
     ["Duration", s.durationS.toFixed(0) + " s"],
     ["Difficulty", titleCase(s.settings.preset)],
+    ["Neglected side", sessionSide(s) === "R" ? "Right" : "Left"],
     ["Hint after", s.settings.hintDelayS + " s"],
     ["Beam start / end", `${s.settings.beamStart} / ${s.cues.beamEnd}`],
     ["Hints (bell / sweep)", `${s.cues.hint1} / ${s.cues.hint2}`],
@@ -62,10 +73,14 @@ export function progress(sessionsNewestFirst: SessionJson[]) {
   const k = Math.min(3, Math.floor(sessionsNewestFirst.length / 2));
   const last = sessionsNewestFirst.slice(0, k);
   const first = sessionsNewestFirst.slice(-k);
-  const leftPct = (ss: SessionJson[]) => ss.reduce((a, s) => a + s.near.leftHits, 0) / Math.max(1, ss.reduce((a, s) => a + s.near.leftTotal, 0));
+  // The share found on the neglected side (the newest session's side).
+  const right = patientSide(sessionsNewestFirst) === "R";
+  const leftPct = (ss: SessionJson[]) =>
+    ss.reduce((a, s) => a + (right ? s.near.rightHits : s.near.leftHits), 0) / Math.max(1, ss.reduce((a, s) => a + (right ? s.near.rightTotal : s.near.leftTotal), 0));
   const mean = (ss: SessionJson[], f: (s: SessionJson) => number) => ss.reduce((a, s) => a + f(s), 0) / ss.length;
   return {
     k,
+    side: right ? ("R" as const) : ("L" as const),
     left: [leftPct(first), leftPct(last)] as const,
     coc: [mean(first, (s) => s.near.coc ?? 0), mean(last, (s) => s.near.coc ?? 0)] as const,
     hints: [mean(first, (s) => s.cues.hint1 + s.cues.hint2), mean(last, (s) => s.cues.hint1 + s.cues.hint2)] as const,

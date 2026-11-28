@@ -10,6 +10,7 @@ export function SessionStatus({ c }: { c: Card }) {
   const t = useT();
   if (c.leftHits === c.leftTotal && c.rightHits === c.rightTotal) return <Badge variant="success">{t.wholeTable}</Badge>;
   if (c.hints > 0) return <Badge variant="warn">{t.hints(c.hints)}</Badge>;
+  if (c.side === "R") return <Badge>{c.rightHits}/{c.rightTotal} {t.right.toLowerCase()}</Badge>;
   return <Badge>{c.leftHits}/{c.leftTotal} {t.left.toLowerCase()}</Badge>;
 }
 

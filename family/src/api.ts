@@ -49,6 +49,8 @@ interface SessionRow {
   max_left_deg: number;
   ended_by: string;
   json: string;
+  side?: string | null;
+  max_right_deg?: number | null;
 }
 
 function pct(hits: number, total: number): number | null {
@@ -71,6 +73,8 @@ function card(r: SessionRow) {
     hints: r.hints,
     maxLeftDeg: r.max_left_deg,
     endedBy: r.ended_by,
+    side: r.side === "R" ? "R" : "L",
+    maxRightDeg: r.max_right_deg ?? 0,
   };
 }
 
@@ -213,7 +217,8 @@ async function getMe(p: PatientRow, env: Env): Promise<Response> {
   const now = Date.now();
   const [sessions, notes, shares] = await env.DB.batch([
     env.DB.prepare(
-      `SELECT id, started_at, preset, summary, left_hits, left_total, right_hits, right_total, coc, hints, max_left_deg, ended_by
+      `SELECT id, started_at, preset, summary, left_hits, left_total, right_hits, right_total, coc, hints, max_left_deg, ended_by,
+         json_extract(json, '$.settings.side') AS side, json_extract(json, '$.head.maxRightDeg') AS max_right_deg
        FROM sessions WHERE patient_id = ? ORDER BY started_at DESC LIMIT ${MAX_SESSIONS_LISTED}`,
     ).bind(p.id),
     env.DB.prepare("SELECT id, text, created_at FROM notes WHERE patient_id = ? ORDER BY created_at DESC LIMIT 100").bind(p.id),
@@ -357,12 +362,13 @@ interface PlanRow {
   preset: string;
   hint_delay_s: number;
   set_at: number;
+  side: string;
 }
 
 /** The plan still waiting for its session (a new session from the glasses deletes it), or null. */
 async function activePlan(env: Env, patientId: string) {
-  const r = await env.DB.prepare("SELECT preset, hint_delay_s, set_at FROM plans WHERE patient_id = ?").bind(patientId).first<PlanRow>();
-  return r ? { preset: r.preset, hintDelayS: r.hint_delay_s, setAt: new Date(r.set_at).toISOString() } : null;
+  const r = await env.DB.prepare("SELECT preset, hint_delay_s, set_at, side FROM plans WHERE patient_id = ?").bind(patientId).first<PlanRow>();
+  return r ? { preset: r.preset, hintDelayS: r.hint_delay_s, setAt: new Date(r.set_at).toISOString(), side: r.side === "R" ? "R" : "L" } : null;
 }
 
 async function postDoctorPlan(req: Request, env: Env): Promise<Response> {
@@ -375,15 +381,19 @@ async function postDoctorPlan(req: Request, env: Env): Promise<Response> {
   if (typeof body.hintDelayS !== "number" || PLAN_DELAYS.indexOf(body.hintDelayS) < 0) {
     throw new HttpError(400, "bad_delay", "hintDelayS must be 4, 6 or 10.");
   }
+  if (body.side !== undefined && body.side !== "L" && body.side !== "R") {
+    throw new HttpError(400, "bad_side", "side must be L or R.");
+  }
+  const side = body.side === "R" ? "R" : "L";
   const now = Date.now();
   await env.DB.prepare(
-    `INSERT INTO plans (patient_id, preset, hint_delay_s, share_id, set_at) VALUES (?, ?, ?, ?, ?)
+    `INSERT INTO plans (patient_id, preset, hint_delay_s, share_id, set_at, side) VALUES (?, ?, ?, ?, ?, ?)
      ON CONFLICT(patient_id) DO UPDATE SET preset = excluded.preset, hint_delay_s = excluded.hint_delay_s,
-       share_id = excluded.share_id, set_at = excluded.set_at`,
+       share_id = excluded.share_id, set_at = excluded.set_at, side = excluded.side`,
   )
-    .bind(patient.id, body.preset, body.hintDelayS, share.id, now)
+    .bind(patient.id, body.preset, body.hintDelayS, share.id, now, side)
     .run();
-  return json(201, { plan: { preset: body.preset, hintDelayS: body.hintDelayS, setAt: new Date(now).toISOString() } });
+  return json(201, { plan: { preset: body.preset, hintDelayS: body.hintDelayS, setAt: new Date(now).toISOString(), side } });
 }
 
 async function deleteDoctorPlan(req: Request, env: Env): Promise<Response> {

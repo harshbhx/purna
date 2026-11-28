@@ -172,7 +172,20 @@ describe("family routes", () => {
     expect(c.summary).toMatch(/^Found \d+ of \d+ on the left/);
     expect(c.leftPct).toBeCloseTo(c.leftHits / c.leftTotal, 3);
     expect(c).toHaveProperty("maxLeftDeg");
+    expect(typeof c.maxRightDeg).toBe("number");
+    expect(c.side).toBe("L");
     expect(c).not.toHaveProperty("json");
+  });
+
+  it("cards say which side a session was set for, read from the stored session", async () => {
+    const { dev, key } = await paired();
+    const s = session();
+    s.sessionId = "s_right_side_1";
+    s.settings.side = "R";
+    expect((await call("/api/v1/sessions", { body: { deviceId: dev, session: s } })).status).toBeLessThan(300);
+    const me = await body(await call("/api/v1/me", { auth: key }));
+    const c = me.sessions.find((x: { id: string }) => x.id === "s_right_side_1");
+    expect(c.side).toBe("R");
   });
 
   it("returns the full session JSON, only for the family's own sessions", async () => {
@@ -294,7 +307,7 @@ describe("therapist sets the next session", () => {
     const set = await call("/api/v1/doctor/plan", { auth: sh.token, body: { preset: "easy", hintDelayS: 4 } });
     expect(set.status).toBe(201);
     const plan = (await body(set)).plan;
-    expect(plan).toMatchObject({ preset: "easy", hintDelayS: 4 });
+    expect(plan).toMatchObject({ preset: "easy", hintDelayS: 4, side: "L" }); // left unless the therapist says otherwise
 
     const glasses = await call(`/api/v1/devices/${dev}/next`);
     expect(glasses.headers.get("access-control-allow-origin")).toBe("*");
@@ -302,9 +315,9 @@ describe("therapist sets the next session", () => {
     expect((await body(await call("/api/v1/me", { auth: key }))).plan).toEqual(plan);
     expect((await body(await call("/api/v1/doctor", { auth: sh.token }))).plan).toEqual(plan);
 
-    // Changing it replaces it.
-    await call("/api/v1/doctor/plan", { auth: sh.token, body: { preset: "hard", hintDelayS: 10 } });
-    expect((await body(await call(`/api/v1/devices/${dev}/next`))).plan).toMatchObject({ preset: "hard", hintDelayS: 10 });
+    // Changing it replaces it, including the neglected side.
+    await call("/api/v1/doctor/plan", { auth: sh.token, body: { preset: "hard", hintDelayS: 10, side: "R" } });
+    expect((await body(await call(`/api/v1/devices/${dev}/next`))).plan).toMatchObject({ preset: "hard", hintDelayS: 10, side: "R" });
 
     await call("/api/v1/sessions", { body: { deviceId: dev, session: session() } });
     expect((await body(await call(`/api/v1/devices/${dev}/next`))).plan).toBeNull();
@@ -314,7 +327,7 @@ describe("therapist sets the next session", () => {
   it("can be cleared, validates its fields, and needs a live doctor link", async () => {
     const { dev, key } = await paired("Papa");
     const sh = await body(await call("/api/v1/me/shares", { auth: key, body: {} }));
-    for (const bad of [{ preset: "extreme", hintDelayS: 6 }, { preset: "easy", hintDelayS: 5 }, { preset: "easy" }, {}]) {
+    for (const bad of [{ preset: "extreme", hintDelayS: 6 }, { preset: "easy", hintDelayS: 5 }, { preset: "easy" }, {}, { preset: "easy", hintDelayS: 4, side: "both" }]) {
       expect((await call("/api/v1/doctor/plan", { auth: sh.token, body: bad })).status).toBe(400);
     }
     await call("/api/v1/doctor/plan", { auth: sh.token, body: { preset: "standard", hintDelayS: 6 } });
