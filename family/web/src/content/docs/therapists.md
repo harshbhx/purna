@@ -59,7 +59,7 @@ Purna hasn't been used with patients yet, and it shouldn't be judged until it ha
 
 **What we bring:** the Lens and the site, set up for your patients; help in person or on a call; the data exported as CSV at any time; and no cost. **What we won't do:** claim results that a study hasn't shown, or use anyone's data for anything else.
 
-Write to [harshbhx@gmail.com](mailto:harshbhx@gmail.com). The numbers so far are on [Results so far](#results), and the reasoning behind every design choice is on [Evidence and limits](#evidence).
+Write to [harshbhx@gmail.com](mailto:harshbhx@gmail.com). The numbers so far are on [Results so far](#results), the reasoning behind every design choice is on [Evidence and limits](#evidence), and the pilot outline is on [Research](#research). New to Purna? The [briefing for clinicians](#clinicians) takes five minutes.
 
 Sources: [Rorden & Karnath 2010](https://pmc.ncbi.nlm.nih.gov/articles/PMC3129646) · [Fixed cut-offs and false positives, J Int Neuropsychol Soc 2020](https://www.psy.ox.ac.uk/publications/1098321) · [Apples Test standardisation, Mancuso et al. 2015](https://iris.uniroma1.it/bitstream/11573/780999/1/Mancuso_Italian_2015.pdf) · [Full research notes](https://github.com/harshbhx/purna/blob/main/docs/10-RESEARCH.md)
 

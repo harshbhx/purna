@@ -11,7 +11,7 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/ci.yml?branch=main&style=flat-square&label=CI&logo=githubactions&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/ci.yml)
 [![Live](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/live.yml?branch=main&style=flat-square&label=live%20site&logo=cloudflare&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/live.yml)
 [![Uptime](https://img.shields.io/website?url=https%3A%2F%2Fpurna.dualmindlab.tech%2Fapi%2Fv1%2Fhealth&style=flat-square&label=purna.dualmindlab.tech&labelColor=17140f&up_message=online)](https://purna.dualmindlab.tech)
-![Tests](https://img.shields.io/badge/tests-286%20passing-047857?style=flat-square&labelColor=17140f)
+![Tests](https://img.shields.io/badge/tests-287%20passing-047857?style=flat-square&labelColor=17140f)
 ![Coverage](https://img.shields.io/badge/engine%20coverage-99%25-047857?style=flat-square&labelColor=17140f)
 [![WCAG 2.1 AA](https://img.shields.io/badge/WCAG%202.1-AA%20checked-1f6feb?style=flat-square&labelColor=17140f)](ACCESSIBILITY.md)
 [![MIT](https://img.shields.io/badge/license-MIT-c2410c?style=flat-square&labelColor=17140f)](LICENSE)
@@ -130,7 +130,7 @@ sequenceDiagram
 <td align="center" width="25%"><h3>4.4%</h3><sub>of the time the simulated <b>left-neglect</b> searcher's head pointed at the left half of the table, against <b>49.9%</b> for the healthy one</sub></td>
 <td align="center" width="25%"><h3>196 / 200</h3><sub>layouts where it missed at least one left diya; on the other 4, hints and head turn still gave it away</sub></td>
 <td align="center" width="25%"><h3>5.6</h3><sub>chipped-on-left diyas lit per session by the <b>object-neglect</b> searcher, against 0 for the others</sub></td>
-<td align="center" width="25%"><h3>286</h3><sub>automated tests on every change, 99% of the engine's lines covered, axe-checked in light and dark</sub></td>
+<td align="center" width="25%"><h3>287</h3><sub>automated tests on every change, 99% of the engine's lines covered, axe-checked in light and dark</sub></td>
 </tr>
 </table>
 
@@ -160,10 +160,10 @@ Every design choice traces to a finding we opened and read. A few of them:
 | About 10% of people develop epilepsy after a stroke | Nothing flashes faster than 3 times a second | [Nandan et al. 2023](https://doaj.org/article/61eb6837ea194f9a896517436d04e9a0) |
 | Whether neglect therapy improves daily life is very uncertain | "Practice", never "treatment" | [Cochrane review](https://pmc.ncbi.nlm.nih.gov/articles/PMC8247630/) |
 
-More: [Evidence and limits](https://purna.dualmindlab.tech/docs#evidence) on the site, and every source in [`docs/10-RESEARCH.md`](docs/10-RESEARCH.md). Words you don't know? The [glossary](https://purna.dualmindlab.tech/docs#glossary).
+More: [Evidence and limits](https://purna.dualmindlab.tech/docs#evidence) and the full [Research](https://purna.dualmindlab.tech/docs#research) library on the site (every source, how Purna compares, the pilot we'd like to run), with notes in [`docs/10-RESEARCH.md`](docs/10-RESEARCH.md). Words you don't know? The [glossary](https://purna.dualmindlab.tech/docs#glossary).
 
 > [!TIP]
-> **Clinicians:** Purna hasn't been used with patients yet. If you treat neglect and would look at it, review the measures or run a small, ethics-approved pilot, see [pilot Purna with us](https://purna.dualmindlab.tech/docs#therapists) or write to [harshbhx@gmail.com](mailto:harshbhx@gmail.com).
+> **Clinicians:** Purna hasn't been used with patients yet. If you treat neglect and would look at it, review the measures or run a small, ethics-approved pilot, start with the five-minute [briefing for clinicians](https://purna.dualmindlab.tech/docs#clinicians), see [pilot Purna with us](https://purna.dualmindlab.tech/docs#therapists), or write to [harshbhx@gmail.com](mailto:harshbhx@gmail.com).
 
 ## ✦ How it's built
 
@@ -228,7 +228,7 @@ Three scripted searchers play the real engine on 200 layouts each. The left-negl
 | 🧠 Engine + bench | `cd tools && npm test` | 79 | Layout on 500 seeds × 3 levels, hint timing, metrics, attention map, next session, sounds. 99% line coverage |
 | ☁️ Worker + D1 | `cd family && npm test` | 84 | Every API route and error, field-by-field validation, the engine → server contract, rate limits, retention, the therapist plan |
 | ⚛️ Web app | `npm run test:web` | 72 | Components in jsdom, the browser table on the real engine, the plan form, theme switch, docs, Hindi |
-| 🌐 End to end | `npm run test:e2e` | 51 × 2 | Real Chrome on phone and desktop: every flow, keyboard only, axe in light and dark |
+| 🌐 End to end | `npm run test:e2e` | 52 × 2 | Real Chrome on phone and desktop: every flow, keyboard only, axe in light and dark |
 
 <details>
 <summary><b>Run it yourself</b></summary>

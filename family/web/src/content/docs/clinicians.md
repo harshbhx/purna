@@ -1,0 +1,81 @@
+# For clinicians
+
+A short briefing for stroke physicians, occupational therapists, physiotherapists and neuropsychologists. It takes about five minutes to read and five more to try.
+
+> **Purna is a practice tool, not a medical device.** It isn't a diagnosis or a treatment, and it hasn't been tried with patients yet. We're asking for your judgement before anyone else's.
+
+## Purna in one minute
+
+People with left spatial neglect stop attending to the left side of space, usually without knowing it. Scanning practice helps scanning, but it mostly happens on paper, in a clinic, a few times a month.
+
+Purna puts a cancellation task on the patient's own table. Through Snap Spectacles, a lightweight pair of see-through AR glasses, they see clay diyas (small oil lamps): they light the whole ones with a pinch and leave the chipped ones. The glasses can only draw in a narrow window, so finding the left diyas takes a real head turn, which the glasses measure. After each session the patient sees a replay of their own search, and the family can send you a read-only link to the results.
+
+## What we're asking of you
+
+Any one of these helps:
+
+1. **Ten minutes:** try the table and the example therapist view below, then tell us what's useful, what's misleading and what's missing.
+2. **A conversation:** a 20-minute call about how you assess and follow neglect, and whether these numbers would help between visits.
+3. **A pilot:** if you see patients with neglect and would consider a small, ethics-approved study, the outline is on the [Research](#research) page.
+
+We don't ask you to endorse Purna, recommend it to patients or share any patient data.
+
+## Try it in five minutes
+
+| Step | Where | What to look at |
+|---|---|---|
+| 1 | [Try the table](https://purna.dualmindlab.tech/play) | Play one round through the glasses view. Drag to turn your head; tap whole diyas. Turn on "feel neglect" to see what a patient misses. |
+| 2 | Your result on the same page | The replay of your search, the left and right counts, and the attention map: where your head pointed during the task. |
+| 3 | [Example therapist view](https://purna.dualmindlab.tech/doctor#demo) | Eight weeks of example sessions: trends, the latest replay, and every measure explained. |
+| 4 | "Set the next session" on that page | Choose the level and hint delay; the glasses pick it up once. Nothing is saved in the example. |
+| 5 | [What the numbers mean](#measures) | How each measure is worked out, with the published test it follows. |
+
+## What you'd see for a patient
+
+| Measure | What it tells you |
+|---|---|
+| Left and right found | Whole diyas lit on each side, out of the same number |
+| Egocentric asymmetry | Right found minus left found, as a share of all found: a bias against the patient's own left |
+| Allocentric asymmetry | Chipped diyas lit with the gap on the left minus on the right: neglect of each object's left side |
+| Centre of Cancellation | Where the lit diyas sit on average, from −1 (far left) to +1 (far right); paper-test values shown only as context |
+| Search organisation | Path crossings, revisits and time to find a diya in each third of the table |
+| Hints | How often the bell and the left beam were needed |
+| Attention map | How much of the task the head pointed at each part of the table |
+
+Every number comes with a plain-language line, and nothing is shown as a pass or a fail. Purna's 12 whole and 12 chipped diyas aren't a validated test, so published cut-offs don't carry over. The point is change over time in someone you've already assessed.
+
+## What's proven, and what isn't
+
+| Proven so far | Not yet known |
+|---|---|
+| The scoring follows published cancellation-test methods, and 287 automated tests check it on every change | How comfortable a four-minute session is for a stroke survivor |
+| On a bench of simulated players (not patients), the measures separate a typical search, a left-neglect search and a disorganised search on 200 layouts each | Whether people with a weaker hand can pinch reliably |
+| Nothing flashes more than three times a second; the warm-up only moves left | Whether Purna's numbers agree with the Bells Test, the Apples Test or the Catherine Bergego Scale |
+| The family site passes automated accessibility checks on every screen | Whether head direction is a fair stand-in for gaze |
+
+The full numbers are on [Results so far](#results), and every source is on [Research](#research).
+
+## Safety and who it isn't for
+
+Purna is for adults whose neglect has already been assessed by a clinician. Anyone who has had a seizure asks their doctor first, and it isn't for anyone who gets dizzy or nauseous with head-worn displays, or anyone not under a clinician's care. A carer sits nearby; the session stops at any discomfort. The [safety guide](#safety) is what families read first.
+
+## Privacy, in short
+
+- No camera, microphone or location: the Lens never uses them.
+- No real names needed: sessions are linked by a random device ID, and the family picks a display name such as "Papa".
+- The family chooses to share. Your link is read-only, works for 7 days, and the family can stop it at any time.
+- "Delete everything" removes all of it at once. Details are on the [privacy page](#privacy).
+
+## Questions we'd most like your view on
+
+1. Which of these measures would you actually look at between visits, and which would you ignore?
+2. Is the attention map meaningful to you, given that it tracks the head and not the eyes?
+3. What would make you stop a patient's home practice, and how should Purna tell the family?
+4. What's the right first session: Easy with a 4-second hint, or something else?
+5. Which standard assessment would you want Purna compared with first?
+
+## Get in touch
+
+Write to [harshbhx@gmail.com](mailto:harshbhx@gmail.com). Harsh Bhanushali builds Purna and answers every message. The code is open at [github.com/harshbhx/purna](https://github.com/harshbhx/purna).
+
+Last reviewed: 28 November 2026.

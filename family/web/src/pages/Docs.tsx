@@ -3,7 +3,7 @@
 // Layout: the menu and search on the left, the page in the middle, "On this page" on the right (wide screens).
 import {
   Accessibility, ArrowLeft, ArrowRight, BarChart3, BookOpen, Clock, FileText, Flag, FlaskConical, Glasses, HeartHandshake,
-  BookA, Boxes, Check, ClipboardCheck, Gavel, Link2, Lock, Pencil, Phone, Search, ShieldAlert, Stethoscope, TriangleAlert, type LucideIcon,
+  BookA, Boxes, Check, ChevronDown, HeartPulse, Mail, Microscope, Play, ClipboardCheck, Gavel, Link2, Lock, Pencil, Phone, Search, ShieldAlert, Stethoscope, TriangleAlert, type LucideIcon,
 } from "lucide-react";
 import { Children, isValidElement, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Markdown, { type Components } from "react-markdown";
@@ -30,6 +30,8 @@ import results from "@/content/docs/results.md?raw";
 import glossary from "@/content/docs/glossary.md?raw";
 import judges from "@/content/docs/judges.md?raw";
 import architecture from "@/content/docs/architecture.md?raw";
+import research from "@/content/docs/research.md?raw";
+import clinicians from "@/content/docs/clinicians.md?raw";
 
 export interface DocPage { id: string; title: string; group: string; body: string; desc: string; icon: LucideIcon; summary?: string[]; related?: string[] }
 
@@ -37,6 +39,8 @@ export const DOCS: DocPage[] = [
   { id: "overview", title: "Overview", group: "Start", body: overview, icon: BookOpen, desc: "What Purna is, who it's for, and where to begin.", related: ["judges", "safety", "results"] },
   { id: "judges", title: "For judges", group: "Start", body: judges, icon: Gavel, desc: "Purna in one minute, a five-minute tour, every criterion, the numbers, honest status.",
     summary: ["Try the 3D table at /play first, with headphones", "Every criterion mapped to evidence", "Simulated players, not patients: all numbers say so"], related: ["results", "architecture", "evidence"] },
+  { id: "clinicians", title: "For clinicians", group: "Start", body: clinicians, icon: HeartPulse, desc: "A five-minute briefing: what Purna is, what we ask of you, what's proven and what isn't.",
+    summary: ["A practice tool, not a medical device; not yet tried with patients", "Try the table and the example therapist view in five minutes", "We ask for your judgement, not an endorsement"], related: ["therapists", "research", "measures"] },
   { id: "safety", title: "Safety", group: "Start", body: safety, icon: ShieldAlert, desc: "Read before the first session: who shouldn't use it, a safe space, when to stop.",
     summary: ["Purna can't detect a stroke: know the warning signs and call your local emergency number", "Ask a doctor first about seizures, serious conditions or implants; adults only", "Sit down, with someone nearby; stop at dizziness, headache or any new symptom"], related: ["setup", "carers", "report"] },
   { id: "setup", title: "Setting up the glasses", group: "Start", body: setup, icon: Glasses, desc: "Get the Lens onto Spectacles, run a session, link it to the family site.",
@@ -47,12 +51,14 @@ export const DOCS: DocPage[] = [
     summary: ["A 7-day read-only link shows every session and measure; you can set the next session", "Published cut-offs don't carry over: watch change over time", "Not yet used with patients: we'd value your review or a small pilot"], related: ["measures", "results", "evidence"] },
   { id: "measures", title: "What the numbers mean", group: "Reference", body: measures, icon: BarChart3, desc: "Each result in plain words, then exactly how it's worked out.",
     summary: ["Four results on the report: left vs right, chipped diyas, search order, head turn", "Plus the attention map: where the head pointed on the table", "Definitions and formulas for therapists"], related: ["results", "glossary", "therapists"] },
-  { id: "results", title: "Results so far", group: "Reference", body: results, icon: ClipboardCheck, desc: "What we tested and the numbers: the patient bench, 286 tests, accessibility.",
-    summary: ["The measures separate three simulated search styles on 200 layouts each", "286 automated tests run on every change", "Nothing yet from patients or real glasses"], related: ["evidence", "measures", "architecture"] },
+  { id: "results", title: "Results so far", group: "Reference", body: results, icon: ClipboardCheck, desc: "What we tested and the numbers: the patient bench, 287 tests, accessibility.",
+    summary: ["The measures separate three simulated search styles on 200 layouts each", "287 automated tests run on every change", "Nothing yet from patients or real glasses"], related: ["evidence", "measures", "architecture"] },
   { id: "evidence", title: "Evidence and limits", group: "Reference", body: evidence, icon: FlaskConical, desc: "The research behind every design choice, with sources, and what isn't known.",
     summary: ["Every design choice traces to a published finding, linked here", "Whether neglect training helps daily life is uncertain, so Purna claims nothing", "Next: clinician review, then an ethics-approved pilot"], related: ["results", "glossary", "judges"] },
+  { id: "research", title: "Research", group: "Reference", body: research, icon: Microscope, desc: "The question Purna asks, every source we read, how it compares, and the pilot we'd like to run.",
+    summary: ["Almost 12 million strokes a year; rehab is out of reach for many", "Every source opened and read, with what Purna took from it", "A pilot proposal: supervised first, then two weeks at home"], related: ["evidence", "clinicians", "results"] },
   { id: "architecture", title: "How it's built", group: "Reference", body: architecture, icon: Boxes, desc: "One engine in three places, the data contract, the server, security, tests and releases.",
-    summary: ["One TypeScript engine runs on the glasses, in the tests and in the browser", "Every session is one checked, versioned JSON document", "286 tests gate every change; Cloudflare deploys from main"], related: ["results", "privacy", "judges"] },
+    summary: ["One TypeScript engine runs on the glasses, in the tests and in the browser", "Every session is one checked, versioned JSON document", "287 tests gate every change; Cloudflare deploys from main"], related: ["results", "privacy", "judges"] },
   { id: "glossary", title: "Glossary", group: "Reference", body: glossary, icon: BookA, desc: "Every term used here, from allocentric neglect to WCAG, in plain words.", related: ["measures", "evidence"] },
   { id: "privacy", title: "Privacy", group: "Policies", body: privacy, icon: Lock, desc: "What's stored, where, for how long, and your rights wherever you live.",
     summary: ["No names, faces, camera images or location from the glasses", "Keys stored only as hashes; doctor links expire; unpaired data deleted after 30 days", "Delete everything removes it all, any time"], related: ["terms", "architecture", "report"] },
@@ -152,6 +158,7 @@ function useActiveSection(ids: string[]) {
 export function Docs() {
   const [page, setPage] = useState<DocPage>(pageFromHash);
   const [q, setQ] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   async function copyLink() {
     const url = `${location.origin}/docs#${page.id}`;
@@ -161,6 +168,7 @@ export function Docs() {
     const on = () => {
       setPage(pageFromHash());
       setQ("");
+      setMenuOpen(false);
       const t = termFromHash();
       if (t) { requestAnimationFrame(() => { const el = document.getElementById(`term-${t}`); el?.scrollIntoView({ block: "center" }); el?.focus({ preventScroll: true }); }); return; }
       window.scrollTo({ top: 0, behavior: "instant" });
@@ -170,6 +178,19 @@ export function Docs() {
     return () => window.removeEventListener("hashchange", on);
   }, []);
   useEffect(() => { document.title = `${page.title}: Purna docs`; }, [page]);
+  useEffect(() => {
+    // "/" jumps to the search box, as on most docs sites.
+    const on = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey || t?.closest("input, textarea, select, [contenteditable]")) return;
+      e.preventDefault();
+      setMenuOpen(true);
+      // On a phone the search sits in the folded menu, so focus it once the menu has opened.
+      requestAnimationFrame(() => document.getElementById("doc-search")?.focus());
+    };
+    window.addEventListener("keydown", on);
+    return () => window.removeEventListener("keydown", on);
+  }, []);
   useEffect(() => {
     const t = termFromHash();
     if (t) requestAnimationFrame(() => document.getElementById(`term-${t}`)?.scrollIntoView({ block: "center" }));
@@ -212,58 +233,94 @@ export function Docs() {
       </div>
 
       <main id="main" tabIndex={-1} className="mx-auto grid w-full max-w-[1240px] flex-1 gap-8 px-4 py-8 outline-none sm:px-5 md:py-10 lg:grid-cols-[250px_minmax(0,1fr)] xl:grid-cols-[250px_minmax(0,1fr)_210px] [&>*]:min-w-0">
-        <aside className="no-print lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto lg:pr-1">
-          <label className="relative block">
-            <span className="sr-only">Search the docs</span>
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-            <input
-              id="doc-search"
-              type="search"
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="Search the docs"
-              className="h-10 w-full rounded-xl border border-input bg-card pr-3 pl-9 text-[15px] outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
-            />
-          </label>
-          {q.trim().length >= 2 && (
-            <div className="mt-3 rounded-xl border border-border bg-card p-2" aria-live="polite">
-              <p className="m-0 px-2 py-1 text-[12.5px] text-muted-foreground">{results.length ? `${results.length} page${results.length > 1 ? "s" : ""} mention “${q.trim()}”` : `Nothing mentions “${q.trim()}”`}</p>
-              <ul aria-label="Search results" className="m-0 list-none p-0">
-                {results.map((d) => (
-                  <li key={d.id}><a href={`#${d.id}`} className="block rounded-lg px-2 py-1.5 text-[14.5px] no-underline hover:bg-muted">{d.title}</a></li>
-                ))}
-              </ul>
+        <aside className="doc-side no-print lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto lg:pr-2">
+          <button
+            type="button"
+            id="doc-menu"
+            aria-expanded={menuOpen}
+            aria-controls="doc-menu-panel"
+            onClick={() => setMenuOpen((o) => !o)}
+            className="flex h-12 w-full items-center gap-3 rounded-xl border border-border bg-card px-4 text-left text-[15px] lg:hidden"
+          >
+            <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <span className="min-w-0 flex-1 truncate"><span className="text-muted-foreground">{page.group} / </span><span className="font-medium">{page.title}</span></span>
+            <span className="text-[13px] text-muted-foreground">All pages</span>
+            <ChevronDown className={cn("size-4 shrink-0 transition-transform", menuOpen && "rotate-180")} aria-hidden="true" />
+          </button>
+
+          <div id="doc-menu-panel" className={cn("mt-3 lg:mt-0 lg:block", menuOpen ? "block" : "hidden")}>
+            <label className="relative block">
+              <span className="sr-only">Search the docs</span>
+              <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+              <input
+                id="doc-search"
+                type="search"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder="Search the docs"
+                aria-keyshortcuts="/"
+                className="h-10 w-full rounded-xl border border-input bg-card pr-10 pl-9 text-[15px] outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
+              />
+              {!q && <kbd aria-hidden="true" className="pointer-events-none absolute top-1/2 right-2.5 hidden -translate-y-1/2 rounded-md border border-border bg-muted px-1.5 text-[12px] leading-5 text-muted-foreground lg:block">/</kbd>}
+            </label>
+            {q.trim().length >= 2 && (
+              <div className="mt-3 rounded-xl border border-border bg-card p-2" aria-live="polite">
+                <p className="m-0 px-2 py-1 text-[12.5px] text-muted-foreground">{results.length ? `${results.length} page${results.length > 1 ? "s" : ""} mention “${q.trim()}”` : `Nothing mentions “${q.trim()}”`}</p>
+                <ul aria-label="Search results" className="m-0 list-none p-0">
+                  {results.map((d) => (
+                    <li key={d.id}>
+                      <a href={`#${d.id}`} className="block rounded-lg px-2 py-1.5 no-underline hover:bg-muted">
+                        <span className="block text-[14.5px] text-foreground">{d.title}</span>
+                        <span className="block text-[12.5px] leading-snug text-muted-foreground">{d.desc}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <nav aria-label="Documentation" className="mt-5">
+              {groups.map((g) => {
+                const pages = DOCS.filter((d) => d.group === g);
+                return (
+                  <div key={g} className="doc-group mb-5">
+                    <h2 className="m-0 mb-1.5 flex items-center justify-between px-3 text-[12.5px] font-semibold text-muted-foreground">
+                      <span>{g}</span><span className="font-normal tabular-nums opacity-70" aria-hidden="true">{pages.length}</span>
+                    </h2>
+                    <ul className="m-0 list-none p-0">
+                      {pages.map((d) => {
+                        const I = d.icon;
+                        const on = d.id === page.id;
+                        return (
+                          <li key={d.id}>
+                            <a
+                              href={`#${d.id}`}
+                              aria-current={on ? "page" : undefined}
+                              className={cn("doc-nav group relative flex items-center gap-2.5 rounded-lg py-2 pr-3 pl-3 text-[14.5px] no-underline", on ? "doc-nav-on font-medium text-foreground" : "text-foreground/85 hover:bg-muted hover:text-foreground")}
+                            >
+                              <span className={cn("grid size-7 shrink-0 place-items-center rounded-md", on ? "bg-[var(--link)] text-background" : "bg-muted text-muted-foreground group-hover:text-foreground")}>
+                                <I className="size-[15px]" aria-hidden="true" />
+                              </span>
+                              <span className="min-w-0 flex-1 truncate">{d.title}</span>
+                            </a>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                );
+              })}
+            </nav>
+
+            <div className="doc-side-card mt-2 rounded-2xl border border-border p-4">
+              <p className="m-0 text-[14px] font-medium">See it working</p>
+              <p className="m-0 mt-1 text-[13px] leading-snug text-muted-foreground">Play the table through the glasses, in your browser. About two minutes.</p>
+              <div className="mt-3 flex flex-col gap-2">
+                <Button size="sm" asChild><a href="/play" className="no-underline"><Play className="size-3.5" aria-hidden="true" />Try the table</a></Button>
+                <Button size="sm" variant="outline" asChild><a href="mailto:harshbhx@gmail.com" className="no-underline"><Mail className="size-3.5" aria-hidden="true" />Write to us</a></Button>
+              </div>
             </div>
-          )}
-
-          <nav aria-label="Documentation" className="mt-5 -mx-4 overflow-x-auto px-4 lg:mx-0 lg:overflow-visible lg:px-0">
-            <div className="flex gap-5 lg:block">
-              {groups.map((g) => (
-                <div key={g} className="shrink-0 lg:mb-6">
-                  <h2 className="m-0 mb-2 px-3 text-[12px] font-semibold tracking-[0.02em] text-muted-foreground">{g}</h2>
-                  <ul className="m-0 flex list-none gap-1 p-0 lg:flex-col">
-                    {DOCS.filter((d) => d.group === g).map((d) => {
-                      const I = d.icon;
-                      const on = d.id === page.id;
-                      return (
-                        <li key={d.id}>
-                          <a
-                            href={`#${d.id}`}
-                            aria-current={on ? "page" : undefined}
-                            className={cn("doc-nav flex items-center gap-2.5 rounded-lg px-3 py-2 text-[14.5px] whitespace-nowrap no-underline", on ? "bg-foreground font-medium text-background" : "text-foreground hover:bg-muted")}
-                          >
-                            <I className={cn("size-4 shrink-0", on ? "opacity-100" : "text-muted-foreground")} aria-hidden="true" />{d.title}
-                          </a>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </nav>
-
-
+          </div>
         </aside>
 
         <article id="doc-body" tabIndex={-1} className="doc outline-none" aria-labelledby="doc-title">
