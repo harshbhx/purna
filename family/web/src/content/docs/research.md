@@ -40,6 +40,16 @@ The pattern is the same in many countries: therapy time is scarce, clinics are f
 | Neurorehabilitation lacks skilled professionals and has a wide rural–urban divide | [Gandhi et al. 2025](https://e-space.mmu.ac.uk/640396/1/Unmet%20needs%20of%20neurorehab_IRJ.pdf) | The read-only therapist link lets one therapist follow many patients |
 | Family-led rehabilitation in a 14-hospital trial did not reduce death or dependency; the authors don't support moving rehab tasks to family | [ATTEND, Lancet 2017](https://researchonline.lshtm.ac.uk/4052645) | The family watches and encourages; the therapist sets the therapy |
 
+### Left and right
+
+| Finding | Source | What Purna does with it |
+|---|---|---|
+| Both left- and right-sided neglect occur, but left-sided neglect is much more frequent, more severe and more often persists to the chronic stage | [NCT04273620 protocol](https://cdn.clinicaltrials.gov/large-docs/20/NCT04273620/Prot_SAP_000.pdf) | Left is the default; right is one setting away |
+| Right neglect after left-hemisphere stroke occurs much less often than left neglect on the same test battery | [Beis et al., Neurology 2004](https://hal.archives-ouvertes.fr/hal-00271980) | The same task, mirrored, rather than a separate product |
+| After acute left-hemisphere stroke, allocentric (object-centred) neglect was more frequent than egocentric | [Kleinman et al. 2007](https://pmc.ncbi.nlm.nih.gov/articles/PMC1949495) | Chipped and bitten objects matter even more on right-side sessions |
+| Right neglect in left-brain stroke survivors with aphasia is under-studied; functional neglect assessments are needed for them | [Chronic left-brain stroke study](https://pmc.ncbi.nlm.nih.gov/articles/PMC5173432) | The Lens needs no reading or speech during the task |
+| Neglect recovered more in studies that included patients with left-hemisphere lesions | [Recovery meta-analysis](https://pmc.ncbi.nlm.nih.gov/articles/PMC11346719) | Right-side trends may move faster; the therapist reads change over time |
+
 ### What the therapy research says
 
 | Finding | Source | What Purna does with it |
@@ -96,6 +106,7 @@ Negami showed that patients like neglect practice on a tablet. Purna's bet is th
 | Is the bell's direction clear on real glasses? | Ask after each hint; compare the next head turn with the cue side |
 | Do Purna's measures agree with standard tests? | Run Purna alongside the Bells Test, the Apples Test and the Catherine Bergego Scale |
 | Is head direction a fair stand-in for gaze? | Compare with eye tracking where available; people can look left with their eyes alone |
+| Do lamps, cups and apples feel equally hard? | Compare the same layouts across objects in supervised sessions; until then, keep one object per person so trends stay comparable |
 | Do therapists find the report useful? | Interviews and a short usability questionnaire after reading real reports |
 
 ## A pilot we'd like to run
@@ -109,4 +120,4 @@ This is a proposal, not a study that has started. It would need ethics approval 
 
 If you can help design or host this, please read [For clinicians](#clinicians) or write to [harshbhx@gmail.com](mailto:harshbhx@gmail.com).
 
-Last reviewed: 28 November 2026.
+Last reviewed: 29 November 2026.

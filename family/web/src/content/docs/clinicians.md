@@ -8,7 +8,7 @@ A short briefing for stroke physicians, occupational therapists, physiotherapist
 
 People with left spatial neglect stop attending to the left side of space, usually without knowing it. Scanning practice helps scanning, but it mostly happens on paper, in a clinic, a few times a month.
 
-Purna puts a cancellation task on the patient's own table. Through Snap Spectacles, a lightweight pair of see-through AR glasses, they see clay diyas (small oil lamps): they light the whole ones with a pinch and leave the chipped ones. The glasses can only draw in a narrow window, so finding the left diyas takes a real head turn, which the glasses measure. After each session the patient sees a replay of their own search, and the family can send you a read-only link to the results.
+Purna puts a cancellation task on the patient's own table. Through Snap Spectacles, a lightweight pair of see-through AR glasses, they see clay diyas (small oil lamps): they light the whole ones with a pinch and leave the chipped ones. The glasses can only draw in a narrow window, so finding the left diyas takes a real head turn, which the glasses measure. After each session the patient sees a replay of their own search, and the family can send you a read-only link to the results. Left is the default; for right neglect, one setting (or your next-session plan) mirrors the hints. The task uses no words, so aphasia doesn't get in the way, and families can show tea cups or apples instead of lamps.
 
 ## What we're asking of you
 
@@ -48,7 +48,7 @@ Every number comes with a plain-language line, and nothing is shown as a pass or
 
 | Proven so far | Not yet known |
 |---|---|
-| The scoring follows published cancellation-test methods, and 287 automated tests check it on every change | How comfortable a four-minute session is for a stroke survivor |
+| The scoring follows published cancellation-test methods, and 303 automated tests check it on every change | How comfortable a four-minute session is for a stroke survivor |
 | On a bench of simulated players (not patients), the measures separate a typical search, a left-neglect search and a disorganised search on 200 layouts each | Whether people with a weaker hand can pinch reliably |
 | Nothing flashes more than three times a second; the warm-up only moves left | Whether Purna's numbers agree with the Bells Test, the Apples Test or the Catherine Bergego Scale |
 | The family site passes automated accessibility checks on every screen | Whether head direction is a fair stand-in for gaze |
@@ -73,9 +73,10 @@ Purna is for adults whose neglect has already been assessed by a clinician. Anyo
 3. What would make you stop a patient's home practice, and how should Purna tell the family?
 4. What's the right first session: Easy with a 4-second hint, or something else?
 5. Which standard assessment would you want Purna compared with first?
+6. For right neglect after a left-hemisphere stroke, often with aphasia, is a wordless task like this useful to you?
 
 ## Get in touch
 
 Write to [harshbhx@gmail.com](mailto:harshbhx@gmail.com). Harsh Bhanushali builds Purna and answers every message. The code is open at [github.com/harshbhx/purna](https://github.com/harshbhx/purna).
 
-Last reviewed: 28 November 2026.
+Last reviewed: 29 November 2026.

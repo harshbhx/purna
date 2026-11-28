@@ -29,7 +29,7 @@ We wanted that exercise at home, on the person's own dining table, in something 
 1. A carer puts the glasses on and picks a level: Easy, Standard or Hard. Sharing is off unless they turn it on.
 2. Small clay **diyas** appear across the real table, split exactly half left, half right. Some are **whole**; some are **chipped**, with a gap on their left or right side.
 3. Pinch a whole diya and it lights with a warm tone. Pinch a chipped one and nothing happens but a soft tick. There is no score, no timer and no failure sound.
-4. Stuck on the right for 6 seconds with dark diyas still on the left? A **temple bell rings from the left** and a soft beam pulses there. Six seconds more, the beam sweeps left. **The hint points to the side, never to the answer.** The beam fades as the person starts finding left diyas on their own.
+4. Stuck on the right for 6 seconds with dark diyas still on the left? A **bell rings from the left** and a soft beam pulses there. Six seconds more, the beam sweeps left. **The hint points to the side, never to the answer.** The beam fades as the person starts finding left diyas on their own.
 5. When the table is done, a glowing **thread replays the search path**. The numbers show the order the diyas were found; the ones missed pulse where they were. The person sees their own blind half.
    Then warm light fades up across the table where the head pointed during the task: an **attention map**. The half never looked at stays dark.
 6. A report card shows four measures in plain words, labelled "Practice result, not a diagnosis". One pinch sends it home.
@@ -60,7 +60,7 @@ Every diya can be pinched with a ray from a hand resting in the lap, so nobody h
 
 **Purna Family** is a Cloudflare Worker with D1. Family keys and doctor tokens are 32 random bytes and stored only as SHA-256 hashes. The web app is React with shadcn/ui, React Bits and Aceternity-style effects, behind a strict Content Security Policy (no third-party scripts). A **contract test** runs the real engine through every level, add-on and searcher and checks that each session passes the server's validator, so the glasses and the server can't drift apart.
 
-**Tested like a product.** 287 automated tests: Core, bench and sounds 79, Worker and local D1 84, web components 72, and 52 end-to-end tests in real Chrome at phone and desktop sizes. The end-to-end suite runs axe accessibility checks (WCAG 2.1 AA) on every screen in light and dark mode, walks the keyboard path, and plays the whole family loop: pair, share with the doctor, note back, delete everything. GitHub Actions runs it all on every pull request and deploys after green CI on main.
+**Tested like a product.** 303 automated tests: Core, bench and sounds 90, Worker and local D1 86, web components 74, and 53 end-to-end tests in real Chrome at phone and desktop sizes. The end-to-end suite runs axe accessibility checks (WCAG 2.1 AA) on every screen in light and dark mode, walks the keyboard path, and plays the whole family loop: pair, share with the doctor, note back, delete everything. GitHub Actions runs it all on every pull request and deploys after green CI on main.
 
 **Safety and documentation, because it's health-adjacent.** The site has a [docs section](https://purna.dualmindlab.tech/docs): safety first (who shouldn't use it, when to stop, stroke warning signs and calling a local emergency number anywhere in the world), setting up the glasses, guides for carers and therapists, what the numbers mean, privacy (what's stored, for how long, and everyone's rights wherever they live), terms, accessibility, evidence and limits, and how to report a problem. Writing it found a real issue: the design had the warm-up flame flicker at 4 Hz, above the 3-flashes-a-second seizure limit, and seizures are common after stroke. It's now a smooth 1 Hz glow, and the brief forbids anything faster than three changes a second. Unpaired data is deleted automatically after 30 days.
 
@@ -115,7 +115,7 @@ Every diya can be pinched with a ray from a hand resting in the lap, so nobody h
 - **Third-party code in the family site:** React Bits components (BlurText, CountUp, Magnet, ShinyText, SpotlightCard; MIT + Commons Clause), components following shadcn/ui's patterns over Radix UI (MIT), and effects written for Purna after Aceternity UI's patterns. Credits and licences in `family/THIRD_PARTY.md`.
 - **Fonts:** Mukta by Ek Type and Geist by Vercel, both SIL Open Font License, self-hosted.
 - **Research:** the clinical findings behind each design choice are cited in `docs/10-RESEARCH.md`. No patient data was used; every session shown is from simulated players.
-- **Sound and music:** the light tone, tick, temple bell, click and shimmer are original, synthesised in code by `tools/scripts/sounds.ts` and tested against the design spec. The video uses no music beyond these sounds.
+- **Sound and music:** the light tone, tick, bell, click and shimmer are original, synthesised in code by `tools/scripts/sounds.ts` and tested against the design spec. The video uses no music beyond these sounds.
 
 ## Testing instructions for judges
 

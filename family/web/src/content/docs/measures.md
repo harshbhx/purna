@@ -9,7 +9,7 @@ Each session gives a few numbers. Here they are in plain words first, then exact
 | **Left vs right** | How many whole diyas were found on each half of the table, for example "Left 4/6, right 6/6" |
 | **Chipped diyas** | How many chipped diyas were lit by mistake, split by which side their gap was on |
 | **Search order** | How tidy the search was: a number from 0 (scattered) to 1 (row by row), how often the path crossed itself, and how often a lit diya was pinched again |
-| **Head turn** | How far the head turned to the left at most, in degrees |
+| **Head turn** | How far the head turned toward the neglected side at most, in degrees (to the left, or to the right on a right-side session) |
 
 Every report also says: "Practice result, not a diagnosis."
 
@@ -44,10 +44,14 @@ All positions are in centimetres on the table, with x negative to the left. A di
 
 The scoring follows published cancellation tests: the Ota test and the Apples Test separate egocentric from allocentric neglect with targets that have a gap on one side, and the Centre of Cancellation summarises spatial bias (Rorden & Karnath). Published cut-offs for those tests **don't** apply to Purna; see [Guide for therapists](#therapists).
 
+## Left and right sessions
+
+Every measure is computed the same way whichever side the session is set for, so a right-side session reads as the mirror image: Centre of Cancellation and egocentric asymmetry go negative, and the count to watch is right found rather than left found. Only the hints, the beam, the warm-up's direction and the summary's head-turn clause change with the side. The objects (lamps, cups or apples) never change a number.
+
 ## How we checked the measures
 
-Three scripted searchers played the real Purna engine on 200 table layouts each: one who searches the whole table, one who misses the left of the table, and one who misses the left of each diya. The measures told them apart on every layout. **These are simulated players, not patients.** It shows the arithmetic separates search styles; it says nothing yet about real people.
+Four scripted searchers played the real Purna engine on 200 table layouts each: one who searches the whole table, one who misses the left of the table, one who misses the left of each diya, and one who misses the right of the table on a session set for the right side. The measures told them apart on every layout. **These are simulated players, not patients.** It shows the arithmetic separates search styles; it says nothing yet about real people.
 
 Sources: [Ota test via Rorden et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC3358702) · [Apples Test scoring](https://pmc.ncbi.nlm.nih.gov/articles/PMC3486857/figure/pone-0047821-g001) · [Rorden & Karnath 2010](https://pmc.ncbi.nlm.nih.gov/articles/PMC3129646) · [Search organisation measures](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4636511/)
 
-Last reviewed: 28 November 2026.
+Last reviewed: 29 November 2026.

@@ -80,7 +80,7 @@ The files are ready in `Assets/Audio/` (mono, 48 kHz, 16-bit WAV). They are orig
 |---|---|---|---|
 | light | `light.wav` | Warm, soft tone (like a small brass bowl, 660 Hz), 0.4 s, 15 ms attack, −6 dBFS | At the diya |
 | tick | `tick.wav` | Quiet wooden tick, 0.08 s, −14 dBFS | At the diya |
-| bell | `bell.wav` | Soft temple bell over 784 Hz, one strike, about 40 dB down by 1.5 s, −3 dBFS | HintSpeaker at the table's left edge |
+| bell | `bell.wav` | Soft bell over 784 Hz, one strike, about 40 dB down by 1.5 s, −3 dBFS | HintSpeaker at the table's left edge |
 | ui | `ui.wav` | Soft click, 0.05 s, −16 dBFS | UI |
 | replay | `replay.wav` | Very soft high shimmer per segment (optional), 0.35 s, −20 dBFS | Thread head |
 

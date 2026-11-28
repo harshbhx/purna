@@ -51,6 +51,7 @@ All use `PurnaController.seed = 4127`, `autoStart = true`, and the yaw override;
 | c3 | Hints | Light 2 right whole; wait 1.1 s → hint1; wait 1.1 s → hint2; light all left whole; wait 3 s | `hint1Count` 1 then `hint2Count` 1; bell AudioComponent played; no further hints after left complete |
 | c4 | Replay | Light 5 diyas in a known order, finish | Replay segment count = 4; segment order matches; missed whole ids pulsing |
 | c5 | Report + send | Finish; endpoint = `https://invalid.example/api` | Tiles show the engine's numbers; Logger contains one `PURNA_SESSION ` line that parses; "Couldn't send. Saved to the Logger." visible |
+| c6 | Right side + objects | Setup Side = Right, Objects = Apples; `fastHints`; light every left whole item only | Beam and bell at the table's right edge; a hint fires while a right whole apple is dark; Logger session has `settings.side = "R"` and `settings.theme = "apples"` |
 | a1 | Drift (add-on) | Run drift 5 s at fixed timestep | Every drift item's x decreases each frame; a pinch during a flicker counts |
 | a2 | Far board (add-on) | Enable far; light 2 board diyas with far pinch | Report JSON `far` present; Left vs right tile shows Table and Board rows |
 
@@ -62,10 +63,10 @@ Status 28 Nov, all in CI:
 
 | Suite | Command | Count |
 |---|---|---|
-| Core + patient bench + sounds | `cd tools && npm test` | 79 tests (47 Core and bench, 7 attention map, 12 next-session choice incl. the therapist plan, 13 sounds), 99.0% Core lines |
-| Worker + local D1 (API, validator incl. the attention map, crypto, engine contract, rate limits, retention clean-up, the therapist plan from doctor link to glasses) | `cd family && npm test` | 84 tests |
-| React web app in jsdom (night table, replay, trend, app shell, therapist view, CSV, API client; the three-searcher explainer; every dashboard tool against a fake server; the plan form, the attention map, the theme switch, the browser table on the real engine) | `npm run test:web` | 72 tests |
-| End-to-end, real Chrome vs the production build on `wrangler dev` (phone + desktop) | `npm run test:e2e` | 52 tests on 2 viewports: the 3D glasses view (drag, edge-look, tap to light), explained words leading to the glossary, the docs menu and the / search shortcut, the browser table (keyboard turns, pinches, report, the therapist view of your own play, Feel neglect), the therapist plan end to end, the theme switch across pages, landing animation, reduced motion, no sideways scroll from 320 to 1440 px, phone menu, every family and doctor flow, stopping a doctor link, print layout, dead links, a keyboard-only walk, and axe WCAG 2.1 A/AA scans of every screen and dialog in light and dark (`e2e/a11y.spec.ts`) |
+| Core + patient bench + sounds | `cd tools && npm test` | 90 tests (49 Core and bench, 8 left/right and objects, 7 attention map, 13 next-session choice incl. the therapist plan, 13 sounds), 99.0% Core lines |
+| Worker + local D1 (API, validator incl. the attention map, crypto, engine contract, rate limits, retention clean-up, the therapist plan from doctor link to glasses, the neglected side on cards and plans) | `cd family && npm test` | 86 tests |
+| React web app in jsdom (night table, replay, trend, app shell, therapist view, CSV, API client; the three-searcher explainer; every dashboard tool against a fake server; the plan form, the attention map, the theme switch, the browser table on the real engine, Hindi and Spanish) | `npm run test:web` | 74 tests |
+| End-to-end, real Chrome vs the production build on `wrangler dev` (phone + desktop) | `npm run test:e2e` | 53 tests on 2 viewports: right-side neglect with apples, the 3D glasses view (drag, edge-look, tap to light), explained words leading to the glossary, the docs menu and the / search shortcut, the browser table (keyboard turns, pinches, report, the therapist view of your own play, Feel neglect), the therapist plan end to end, the theme switch across pages, landing animation, reduced motion, no sideways scroll from 320 to 1440 px, phone menu, every family and doctor flow, stopping a doctor link, print layout, dead links, a keyboard-only walk, and axe WCAG 2.1 A/AA scans of every screen and dialog in light and dark (`e2e/a11y.spec.ts`) |
 
 The **contract test** runs the real engine with the simulated players through every preset × far board × warm-up and checks each session passes the server's validator and fits in 64 KB, so the Lens and Purna Family can't drift apart.
 

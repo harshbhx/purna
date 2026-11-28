@@ -10,7 +10,7 @@
 
 ## 1. Problem
 
-After a right-hemisphere stroke, many people stop attending to the left half of space. They eat half the plate, miss half the page, bump the left door frame, and don't notice. Therapists train scanning with paper cancellation sheets in a clinic, but in India only a small share of stroke survivors ever see an occupational therapist, and paper can't see how a person moves their head.
+After a right-hemisphere stroke, many people stop attending to the left half of space (and, less often, after a left-hemisphere stroke, the right half). They eat half the plate, miss half the page, bump the left door frame, and don't notice. Therapists train scanning with paper cancellation sheets in a clinic, but in India only a small share of stroke survivors ever see an occupational therapist, and paper can't see how a person moves their head.
 
 ## 2. Users
 
@@ -32,7 +32,9 @@ After a right-hemisphere stroke, many people stop attending to the left half of 
 - G6. Everything in the done criteria checkable in the Lens Studio preview, with LEAF tests.
 
 **Non-goals**
-- Diagnosis or medical claims. Recognising the real table. Memory inside the Lens. Right-side neglect mode. Voice. Custom gestures. Any camera, mic or location use.
+- Diagnosis or medical claims. Recognising the real table (beyond the optional surface placement add-on). Memory inside the Lens. Voice. Custom gestures. Any camera, mic or location use.
+
+**Added 29 Nov:** a Side setting (left default, right mirrors hints, beam and warm-up; carried in `settings.side` and the therapist's plan) and an Objects setting (lamps, cups or apples; `settings.theme`). Core, the web table, the family site and the therapist view support both; the Lens adds them on the setup panel (T31). The family site also offers Spanish.
 
 ## 4. Scope
 
@@ -41,7 +43,7 @@ After a right-hemisphere stroke, many people stop attending to the left half of 
 | **Must (submission)** | Setup panel; table task (whole + chipped diyas); hints + beam + fading; head-yaw tracking with test override; replay; report card + Logger JSON; Send to family + pairing code; Purna Family (pair, sessions, trends, 2D replay, doctor link, delete-all) | C1–C5 |
 | Add-on 1 | Drift warm-up (leftward only) | A1 |
 | Add-on 2 | Far board at 2 m (far pinch) | A2 |
-| Later (not in this hackathon) | Real table placement, right-side mode, therapist accounts, reminders by SMS/WhatsApp, Hindi/Gujarati UI | – |
+| Later (not in this hackathon) | Therapist accounts, reminders, more languages on the glasses and the family site | – |
 
 **Cut rule:** add-ons start only if C1–C5 pass in LEAF by **Fri 4 Dec 21:00 IST**.
 

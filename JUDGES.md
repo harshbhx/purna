@@ -5,7 +5,7 @@ Everything you need to judge Purna in a few minutes, with links to the evidence.
 ## In one minute
 
 - **Who it's for:** people who miss the left half of the world after a right-hemisphere stroke (left spatial neglect), practising at home with a carer. Their family follows along; their therapist gets the numbers.
-- **The one spatial moment:** you light clay diyas on your own dining table, stall on the right, and a temple bell rings **from your left**. Your head turns. The hint points to the side, never to the answer.
+- **The one spatial moment:** you light clay diyas on your own dining table, stall on the right, and a soft bell rings **from your left**. Your head turns. The hint points to the side, never to the answer.
 - **Why glasses:** at the table the view is about 45 cm wide and the table is 70 cm, so finding every diya needs the head turn the therapist is retraining, and the glasses can measure how far it went. Paper and tablets only see where you tapped.
 - **Try it without glasses:** [purna.dualmindlab.tech/play](https://purna.dualmindlab.tech/play) runs the Lens's own engine in your browser, with a view as narrow as the glasses'. Thirty seconds, no install.
 - **Honest status:** the logic, the family site and the measures are built and tested; the Lens is built by CLAD in Lens Studio and runs in the preview; nothing has been tried with patients yet.
@@ -23,7 +23,7 @@ Everything you need to judge Purna in a few minutes, with links to the evidence.
 
 **Running the Lens:** open the repo folder in Lens Studio 5.x and press Preview. Pick **Standard**, then **Start**. Light the right-side diyas and wait 6 s for the bell from the left. Light everything, watch the replay, read the report. In Interactive Preview, right-drag turns your head and a click is a pinch.
 
-**Numbers and research:** [Results so far](https://purna.dualmindlab.tech/docs#results) has every number we've measured (the patient bench, 287 tests, accessibility); [Research](https://purna.dualmindlab.tech/docs#research) has every source and a pilot proposal; [Evidence and limits](https://purna.dualmindlab.tech/docs#evidence) has the research behind each choice; the [glossary](https://purna.dualmindlab.tech/docs#glossary) explains the terms.
+**Numbers and research:** [Results so far](https://purna.dualmindlab.tech/docs#results) has every number we've measured (the patient bench, 303 tests, accessibility); [Research](https://purna.dualmindlab.tech/docs#research) has every source and a pilot proposal; [Evidence and limits](https://purna.dualmindlab.tech/docs#evidence) has the research behind each choice; the [glossary](https://purna.dualmindlab.tech/docs#glossary) explains the terms.
 
 ## Where each criterion is answered
 
@@ -32,7 +32,7 @@ Everything you need to judge Purna in a few minutes, with links to the evidence.
 | **Stage One: planned with plan-lens** | [`devpost/plan-lens-answers.md`](devpost/plan-lens-answers.md) and the brief it produced, [`devpost/design-brief.md`](devpost/design-brief.md) |
 | **Stage One: built with CLAD and the Lens Studio MCP, runs in the preview** | The Lens Studio project at the repo root; CLAD's prompts in [`docs/05-PROMPTS.md`](docs/05-PROMPTS.md); LEAF scenarios in `Assets/Tests` |
 | **Design** | One moment done well; layout in centimetres for a seated person; colours for an additive display; no score, timer or failure sound during the task; sounds made for it ([design](docs/02-DESIGN.md)) |
-| **Technical** | Logic in plain TypeScript shared by the Lens and Node, tested before Lens Studio opened; a contract test proves every session the engine can produce passes the server; the same engine runs in the browser at /play; rate limits, hashed keys, a strict CSP; 287 automated tests on every pull request ([testing](docs/06-TESTING.md)) |
+| **Technical** | Logic in plain TypeScript shared by the Lens and Node, tested before Lens Studio opened; a contract test proves every session the engine can produce passes the server; the same engine runs in the browser at /play; rate limits, hashed keys, a strict CSP; 303 automated tests on every pull request ([testing](docs/06-TESTING.md)) |
 | **Innovation** | Cancellation-test measures from a pinch log and head yaw on real furniture; chipped diyas that separate "my left" from "each object's left"; a replay and an **attention map** that show a person their own blind half; the **therapist sets the next session** from a read-only link; anyone can **play the table in a browser** and **feel neglect** ([research](docs/10-RESEARCH.md)) |
 | **Presentation** | This page, the [README](README.md), the [Devpost story](devpost/STORY.md), the video, and a live site with labelled examples |
 
@@ -56,7 +56,9 @@ Purna is a practice tool, not a medical device. It doesn't diagnose or treat. Th
 
 **How do you know the measures mean anything?** They follow published cancellation-test scoring: Centre of Cancellation (Rorden and Karnath) and the Apples Test's egocentric and allocentric asymmetry (Bickerton and colleagues). The patient bench shows the report separates three scripted search styles on every seed. Published cut-offs are shown only as context, because they come from paper tests with more targets.
 
-**Why diyas?** Lighting lamps is a calm, familiar act in Indian homes, nothing like a test. The chipped ones let the same task measure whether someone misses the left of each object.
+**Why diyas?** Lighting a lamp is a calm act in many homes and cultures, nothing like a test. Families who'd rather see something else can pick tea cups or apples (the Apples Test's own object); the task and every number stay the same. The chipped ones let the same task measure whether someone misses one side of each object.
+
+**Only the left?** No. Neglect of the left after a right-hemisphere stroke is more common, more severe and lasts longer, so left is the default. Right neglect after a left-hemisphere stroke is real and under-studied, partly because those patients often have aphasia and can't do word-based tests. Purna needs no reading or speech, and a single setting (or the therapist's plan) mirrors the hints, the beam and the warm-up to the right. Tests run a simulated right-neglect player on 200 layouts.
 
 **Why do hints never point at a diya?** The searching is the exercise. A hint that points at the answer would do the work for them.
 

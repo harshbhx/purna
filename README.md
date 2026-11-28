@@ -11,7 +11,7 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/ci.yml?branch=main&style=flat-square&label=CI&logo=githubactions&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/ci.yml)
 [![Live](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/live.yml?branch=main&style=flat-square&label=live%20site&logo=cloudflare&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/live.yml)
 [![Uptime](https://img.shields.io/website?url=https%3A%2F%2Fpurna.dualmindlab.tech%2Fapi%2Fv1%2Fhealth&style=flat-square&label=purna.dualmindlab.tech&labelColor=17140f&up_message=online)](https://purna.dualmindlab.tech)
-![Tests](https://img.shields.io/badge/tests-287%20passing-047857?style=flat-square&labelColor=17140f)
+![Tests](https://img.shields.io/badge/tests-303%20passing-047857?style=flat-square&labelColor=17140f)
 ![Coverage](https://img.shields.io/badge/engine%20coverage-99%25-047857?style=flat-square&labelColor=17140f)
 [![WCAG 2.1 AA](https://img.shields.io/badge/WCAG%202.1-AA%20checked-1f6feb?style=flat-square&labelColor=17140f)](ACCESSIBILITY.md)
 [![MIT](https://img.shields.io/badge/license-MIT-c2410c?style=flat-square&labelColor=17140f)](LICENSE)
@@ -22,7 +22,7 @@
 
 <br>
 
-After a stroke on the right side of the brain, many people stop noticing the left half of the world. They eat half the plate and bump the left door frame, and don't know it. **Purna** (पूर्ण, *whole*) turns the therapist's paper exercise into lighting clay diyas on your own dining table through Snap Spectacles. Stall on the right and a temple bell rings **from your left**: the hint points to the side, never to the answer. Then your search is replayed on the table, and the half you skipped lights up.
+After a stroke on the right side of the brain, many people stop noticing the left half of the world. They eat half the plate and bump the left door frame, and don't know it. **Purna** (पूर्ण, *whole*) turns the therapist's paper exercise into lighting clay diyas on your own dining table through Snap Spectacles. Stall on the right and a soft bell rings **from your left**: the hint points to the side, never to the answer. Then your search is replayed on the table, and the half you skipped lights up. Neglect of the right, after a stroke on the left of the brain, gets the same task mirrored with one setting, and families can pick lamps, tea cups or apples.
 
 > [!IMPORTANT]
 > Purna is a practice tool, not a medical device. It doesn't diagnose or treat, and no regulator anywhere has reviewed it. Read the **[safety guide](https://purna.dualmindlab.tech/docs#safety)** first. If you think someone is having a stroke, call your local emergency number now.
@@ -80,12 +80,28 @@ From a 7-day read-only link, the therapist picks the next level and hint delay. 
 
 ### 📖 Docs that explain themselves
 
-[Safety, setup, guides, results and research](https://purna.dualmindlab.tech/docs), searchable, in light and dark. Every medical or technical word has a dotted underline: point at it for its meaning, follow it to a [42-term glossary](https://purna.dualmindlab.tech/docs#glossary).
+[Safety, setup, guides, results and research](https://purna.dualmindlab.tech/docs), searchable, in light and dark. Every medical or technical word has a dotted underline: point at it for its meaning, follow it to a [46-term glossary](https://purna.dualmindlab.tech/docs#glossary).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/readme/docs-dark.png">
   <img src="docs/img/readme/docs-light.png" alt="The docs: a menu with search, the Safety page with its header, a stroke warning-signs table, and an On this page list.">
 </picture>
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### ↔️ Left or right, for anyone
+
+Left neglect is the default; one setting, or the therapist's plan, mirrors the bell, the beam and the warm-up to the **right**. The task needs no reading or speech, which matters after a left-hemisphere stroke, when aphasia is common. Tests run a simulated right-neglect player on 200 layouts.
+
+</td>
+<td width="50%" valign="top">
+
+### 🍎 Lamps, cups or apples, in three languages
+
+Clay diyas, handleless tea cups, or apples like the Apples Test: only the look changes, never a number. The family's screens are in English, Español and हिन्दी.
 
 </td>
 </tr>
@@ -130,7 +146,7 @@ sequenceDiagram
 <td align="center" width="25%"><h3>4.4%</h3><sub>of the time the simulated <b>left-neglect</b> searcher's head pointed at the left half of the table, against <b>49.9%</b> for the healthy one</sub></td>
 <td align="center" width="25%"><h3>196 / 200</h3><sub>layouts where it missed at least one left diya; on the other 4, hints and head turn still gave it away</sub></td>
 <td align="center" width="25%"><h3>5.6</h3><sub>chipped-on-left diyas lit per session by the <b>object-neglect</b> searcher, against 0 for the others</sub></td>
-<td align="center" width="25%"><h3>287</h3><sub>automated tests on every change, 99% of the engine's lines covered, axe-checked in light and dark</sub></td>
+<td align="center" width="25%"><h3>303</h3><sub>automated tests on every change, 99% of the engine's lines covered, axe-checked in light and dark</sub></td>
 </tr>
 </table>
 
@@ -212,7 +228,7 @@ The attention map splits the 70 cm table into 14 strips; a head yaw $\theta$ (po
 <summary><b>Does it measure what it should?</b> The patient bench</summary>
 <br>
 
-Three scripted searchers play the real engine on 200 layouts each. The left-neglect searcher finds fewer left diyas, needs hints and turns left less; the object-neglect searcher finds every whole diya but lights chipped-on-left ones.
+Four scripted searchers play the real engine on 200 layouts each. The left-neglect searcher finds fewer left diyas, needs hints and turns left less; the object-neglect searcher finds every whole diya but lights chipped-on-left ones; a right-neglect searcher, on sessions set for the right, is the exact mirror (64.8% of right diyas, Centre of Cancellation −0.198, every hint from the right).
 
 <img src="docs/img/bench.svg" alt="Bar charts over 200 simulated sessions per player. Left diyas found: healthy 100%, left neglect 65%, object neglect 100%. Hints needed: 0, 2.9, 0. Chipped-on-left diyas lit: 0, 0, 5.6. Head turned left: 27°, 16°, 29°.">
 
@@ -225,10 +241,10 @@ Three scripted searchers play the real engine on 200 layouts each. The left-negl
 
 | Suite | Command | Tests | Proves |
 |---|---|:-:|---|
-| 🧠 Engine + bench | `cd tools && npm test` | 79 | Layout on 500 seeds × 3 levels, hint timing, metrics, attention map, next session, sounds. 99% line coverage |
-| ☁️ Worker + D1 | `cd family && npm test` | 84 | Every API route and error, field-by-field validation, the engine → server contract, rate limits, retention, the therapist plan |
-| ⚛️ Web app | `npm run test:web` | 72 | Components in jsdom, the browser table on the real engine, the plan form, theme switch, docs, Hindi |
-| 🌐 End to end | `npm run test:e2e` | 52 × 2 | Real Chrome on phone and desktop: every flow, keyboard only, axe in light and dark |
+| 🧠 Engine + bench | `cd tools && npm test` | 90 | Layout on 500 seeds × 3 levels, hint timing, metrics, attention map, next session, left and right sides, sounds. 99% line coverage |
+| ☁️ Worker + D1 | `cd family && npm test` | 86 | Every API route and error, field-by-field validation, the engine → server contract, rate limits, retention, the therapist plan |
+| ⚛️ Web app | `npm run test:web` | 74 | Components in jsdom, the browser table on the real engine, the plan form, theme switch, docs, Hindi and Spanish |
+| 🌐 End to end | `npm run test:e2e` | 53 × 2 | Real Chrome on phone and desktop: every flow, keyboard only, axe in light and dark |
 
 <details>
 <summary><b>Run it yourself</b></summary>
