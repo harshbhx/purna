@@ -17,7 +17,7 @@ Purna: lighting lamps to find the left side after a stroke (Snap SPECS)
 ```
 After a stroke on the right side of the brain, many people stop noticing the left half of the world. It's called left spatial neglect. Purna is a Snap SPECS Lens that turns the therapist's paper exercise into lighting clay diyas on your own dining table.
 
-Light the whole diyas, leave the chipped ones. Stuck on the right? A temple bell rings from the left. It points to the side, never to the answer. When you finish, a glowing thread replays your own search, so the half you skipped becomes visible. One pinch sends the session to the family, and a 7-day link gives the therapist every number.
+Light the whole diyas, leave the chipped ones. Stuck on the right? A soft bell rings from the left. It points to the side, never to the answer. When you finish, a glowing thread replays your own search, so the half you skipped becomes visible. One pinch sends the session to the family, and a 7-day link gives the therapist every number.
 
 Built for Learn AR with SPECS (Round 2), planned with the Devpost skill pack and built with CLAD, Lens Studio and the Lens Studio MCP.
 

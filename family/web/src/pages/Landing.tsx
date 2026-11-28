@@ -1,4 +1,4 @@
-import { BellRing, Clock, Glasses, Hand, Lock, Route, Send, ShieldCheck, Trash2 } from "lucide-react";
+import { ArrowLeftRight, BellRing, Clock, Glasses, Hand, Languages, Lock, MessageSquareOff, Route, Send, Shapes, ShieldCheck, Trash2 } from "lucide-react";
 import { useMemo, useState, type FormEvent } from "react";
 import { DotBackground } from "@/components/aceternity/dot-background";
 import { LampContainer } from "@/components/aceternity/lamp";
@@ -73,16 +73,16 @@ export function Landing({ demo, onPaired, onExample }: { demo: SessionJson[]; on
 
   const steps = [
     { title: "Put the glasses on", icon: <Glasses />, content: "Someone at home starts it in ten seconds and picks Easy, Standard or Hard. Nothing is shared unless they turn sharing on." },
-    { title: "Light the whole diyas", icon: <Hand />, content: "Clay diyas appear across the real dining table. A pinch lights a whole one. Chipped ones are left alone." },
-    { title: "A hint from the left, never the answer", icon: <BellRing />, content: "Stuck on the right for six seconds? A temple bell rings from the left and a soft beam sweeps there. It points to the side, not to a diya, so the searching stays theirs." },
+    { title: "Light the whole diyas", icon: <Hand />, content: "Clay diyas appear across the real dining table (or tea cups, or apples). A pinch lights a whole one. Chipped ones are left alone." },
+    { title: "A hint from the quiet side, never the answer", icon: <BellRing />, content: "Stuck for six seconds? A soft bell rings from the side they miss, usually the left, and a gentle beam sweeps there. It points to the side, not to a diya, so the searching stays theirs." },
     { title: "See their own search", icon: <Route />, content: "A glowing thread replays the order they found the diyas. The ones they missed show where they were." },
     { title: "Send it home", icon: <Send />, content: "One pinch sends the session to the family page. New glasses show a code like DIYA-7K3P, typed in once." },
   ];
 
   const reasons = [
     { t: "They see their own search", b: "People with neglect often don’t know what they missed. Showing patients where they looked during search improved neglect and self-awareness in a crossover study.", src: "Kobe University", href: "https://da.lib.kobe-u.ac.jp/da/kernel/D1008330/D1008330.pdf" },
-    { t: "Movement only drifts left", b: "Following motion to the left reduces neglect; motion to the right may make it worse. Purna’s warm-up never moves anything rightward, and a test checks it.", src: "Review", href: "https://www.elsevier.es/es-revista-international-journal-clinical-health-psychology-355-articulo-virtual-reality-eye-movement-training-S1697260025000870" },
-    { t: "Some diyas are chipped", b: "Neglect can be about the left side of each object, not only your own left. Shapes with a gap on one side tell the two apart, as in the Ota test.", src: "Ota et al.", href: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3358702" },
+    { t: "Movement only drifts toward the quiet side", b: "Following motion toward the neglected side reduces neglect; motion away from it may make it worse. Purna’s warm-up only ever moves that way, and tests check it for both sides.", src: "Review", href: "https://www.elsevier.es/es-revista-international-journal-clinical-health-psychology-355-articulo-virtual-reality-eye-movement-training-S1697260025000870" },
+    { t: "Some diyas are chipped", b: "Neglect can be about one side of each object, not only one side of your space. Shapes with a gap on one side tell the two apart, as in the Ota and Apples tests.", src: "Ota et al.", href: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3358702" },
     { t: "The family watches, the therapist decides", b: "Family-led rehabilitation didn’t reduce death or dependency in India’s ATTEND trial. Purna gives families visibility and leaves therapy to the therapist.", src: "Lancet, 2017", href: "https://researchonline.lshtm.ac.uk/4052645" },
   ];
 
@@ -106,7 +106,7 @@ export function Landing({ demo, onPaired, onExample }: { demo: SessionJson[]; on
             <div>
               <p className="m-0 inline-flex items-center gap-2 rounded-full border border-border bg-card/80 px-3 py-1 text-sm shadow-sm backdrop-blur">
                 <span className="size-1.5 rounded-full bg-flame" aria-hidden="true" />
-                <ShinyText text="For people with left neglect after a stroke" color="#6b6760" shineColor="#17140f" speed={3} />
+                <ShinyText text="For people with spatial neglect after a stroke" color="#6b6760" shineColor="#17140f" speed={3} />
               </p>
               <h1 id="hero-h" aria-label={HEADLINE} className="mt-6 mb-0 text-[44px] leading-[1.02] font-semibold tracking-[-0.04em] text-balance sm:text-[56px] lg:text-[64px]">
                 {reduce ? HEADLINE : <BlurText text={HEADLINE} animateBy="words" delay={90} direction="top" className="inline" />}
@@ -141,27 +141,40 @@ export function Landing({ demo, onPaired, onExample }: { demo: SessionJson[]; on
           <div className="grid gap-12 lg:grid-cols-[1fr_1.3fr]">
             <H2 id="problem-h">After a stroke, half the world can go quiet.</H2>
             <div className="flex flex-col gap-5 text-lg leading-relaxed text-foreground/85">
-              <p className="m-0">Many people who have a stroke on the right side of the brain stop noticing things on their left. They leave half the plate, miss the first words of a line, bump the left door frame. Their eyes work. Their attention doesn’t, and they usually don’t know it.</p>
-              <p className="m-0">It’s called left spatial neglect. Therapists train it with paper scanning sheets in the clinic. Purna brings that practice home, and measures it.</p>
+              <p className="m-0">Many people who have a stroke on the right side of the brain stop noticing things on their left. They leave half the plate, miss the first words of a line, bump the left door frame. Their eyes work. Their attention doesn’t, and they usually don’t know it. Less often, a stroke on the left side does the same to the right.</p>
+              <p className="m-0">It’s called spatial neglect. Therapists train it with paper scanning sheets in the clinic, a few times a month. Purna brings that practice home, for either side, and measures it.</p>
             </div>
           </div>
           <dl className="mt-14 grid gap-4 sm:grid-cols-3">
             {[
-              { n: 40, suffix: "%", label: "of right-hemisphere strokes are followed by neglect, roughly", src: "UEA review", href: "https://ueaeprints.uea.ac.uk/id/eprint/78250/1/Accepted_Manuscript.pdf" },
-              { n: 7.6, suffix: "%", decimals: 1, label: "of stroke survivors got occupational therapy in a multicentre Indian study", src: "INSPIRE", href: "https://pubmed.ncbi.nlm.nih.gov/37114983/" },
+              { n: 12, suffix: " million", label: "new strokes a year worldwide; one in four adults will have one", src: "World Stroke Organization", href: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11786524/" },
+              { n: 40, suffix: "%", label: "of right-hemisphere strokes are followed by neglect, roughly, and about 20% of left-hemisphere ones", src: "UEA review", href: "https://ueaeprints.uea.ac.uk/id/eprint/78250/1/Accepted_Manuscript.pdf" },
               { n: 4, suffix: " min", label: "a day of practice at the dining table, started by the family in ten seconds", src: "Purna", href: "#how" },
             ].map((f) => (
               <div key={f.src} className="rounded-2xl border border-border bg-surface p-6">
                 <dt className="sr-only">{f.src}</dt>
                 <dd className="m-0">
                   <span className="block text-[44px] leading-none font-semibold tracking-[-0.04em] tabular-nums">
-                    {reduce ? `${f.n}${f.suffix}` : <CountUp to={f.n} decimals={f.decimals ?? 0} suffix={f.suffix} duration={1.6} />}
+                    {reduce ? `${f.n}${f.suffix}` : <CountUp to={f.n} decimals={0} suffix={f.suffix} duration={1.6} />}
                   </span>
                   <span className="mt-3 block text-[15px] leading-relaxed text-muted-foreground">{f.label} (<a href={f.href}>{f.src}</a>)</span>
                 </dd>
               </div>
             ))}
           </dl>
+          <ul aria-label="Made for more people" className="mt-6 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { icon: <ArrowLeftRight />, t: "Left or right", b: "Set for the side that’s harder to notice. Hints, the beam and the warm-up follow." },
+              { icon: <Shapes />, t: "Lamps, cups or apples", b: "Pick what feels familiar at home. The task and every number stay the same." },
+              { icon: <MessageSquareOff />, t: "No reading, no speech", b: "Nothing in the Lens needs words, so it suits people with aphasia, in any language." },
+              { icon: <Languages />, t: "Family site in three languages", b: "English, Español and हिन्दी for the family’s screens." },
+            ].map((x) => (
+              <li key={x.t} className="flex gap-3 rounded-2xl border border-border bg-card p-4 [&_svg]:size-5 [&_svg]:shrink-0 [&_svg]:text-flame">
+                {x.icon}
+                <span><span className="block text-[15px] font-medium">{x.t}</span><span className="mt-1 block text-[14px] leading-snug text-muted-foreground">{x.b}</span></span>
+              </li>
+            ))}
+          </ul>
         </Section>
 
         {/* Session */}
@@ -169,7 +182,7 @@ export function Landing({ demo, onPaired, onExample }: { demo: SessionJson[]; on
           <div className="grid gap-14 lg:grid-cols-[1.1fr_1fr] [&>*]:min-w-0">
             <div>
               <H2 id="how-h">A session at the table</H2>
-              <p className="mt-4 mb-12 max-w-[46ch] text-lg leading-relaxed text-muted-foreground">No score, no timer, no failure sounds. Just lamps to light, and a hint from the left when they need one.</p>
+              <p className="mt-4 mb-12 max-w-[46ch] text-lg leading-relaxed text-muted-foreground">No score, no timer, no failure sounds. Just lamps to light, and a hint from the quiet side when they need one.</p>
               <div className="steps"><Timeline data={steps} /></div>
             </div>
             <figure className="m-0 self-start lg:sticky lg:top-24">

@@ -5,7 +5,7 @@ Everything you need to judge Purna, on one page: what it is, how to try it in fi
 ## Purna in one minute
 
 - **Who it's for:** People who miss the left side of the world after a stroke on the right side of the brain (left spatial neglect), practising at home with a carer. Their family follows along; their therapist gets the numbers.
-- **The one spatial moment:** You light clay diyas on your own dining table, stall on the right, and a temple bell rings **from your left**. Your head turns. The hint points to the side, never to the answer.
+- **The one spatial moment:** You light clay diyas on your own dining table, stall on the right, and a soft bell rings **from your left**. Your head turns. The hint points to the side, never to the answer.
 - **Why glasses:** At the table the glasses' display covers about 37 cm of a 70 cm table, so finding every diya needs the head turn therapists retrain, and the glasses can measure it. Paper and tablets only see where you tapped.
 - **What comes back:** A replay of the search, warm light where the head pointed (the attention map), and a plain-words report that goes to the family and, through a 7-day link, to the therapist, who can set the next session.
 - **Honest status:** The engine, the measures and the family site are built, tested and live. The Lens is built in Lens Studio with CLAD. Nobody with neglect has tried it yet.
@@ -24,13 +24,13 @@ Everything you need to judge Purna, on one page: what it is, how to try it in fi
 |---|---|
 | **Stage One** | Planned with plan-lens ([answers](https://github.com/harshbhx/purna/blob/main/devpost/plan-lens-answers.md), [design brief](https://github.com/harshbhx/purna/blob/main/devpost/design-brief.md)); built with CLAD and the Lens Studio MCP ([prompts](https://github.com/harshbhx/purna/blob/main/docs/05-PROMPTS.md)); runs in the preview |
 | **Design** | One moment done well; layout in centimetres for a seated person; warm, bright colours for an additive display; no score, timer or failure sound; nothing flashes more than three times a second; every diya reachable with a ray from a resting hand |
-| **Technical** | One engine in plain TypeScript for the glasses, the tests and the browser; a versioned data contract checked against everything the engine can produce; hashed keys, a strict content security policy, rate limits, automatic data clean-up; 287 automated tests on every change ([how it's built](#architecture)) |
+| **Technical** | One engine in plain TypeScript for the glasses, the tests and the browser; a versioned data contract checked against everything the engine can produce; hashed keys, a strict content security policy, rate limits, automatic data clean-up; 303 automated tests on every change ([how it's built](#architecture)) |
 | **Innovation** | The attention map; the therapist setting the next session; the table in 3D in any browser; chipped diyas that separate neglect of "my left" from "each object's left" ([evidence](#evidence)) |
 | **Presentation** | This page, the [README](https://github.com/harshbhx/purna), the Devpost story, the video, and these docs |
 
 ## The numbers
 
-Three scripted searchers played the real engine on the same 200 table layouts. **They're simulated players, not patients.**
+Four scripted searchers (healthy, left neglect, object neglect and right neglect) played the real engine on the same 200 table layouts. **They're simulated players, not patients.**
 
 | Average over 200 layouts | Healthy | Left neglect | Object neglect |
 |---|---|---|---|
@@ -40,7 +40,7 @@ Three scripted searchers played the real engine on the same 200 table layouts. *
 | Chipped-on-left diyas lit | 0 | 0 | 5.63 |
 | Head on the left half of the table | 49.9% | 4.4% | 51.9% |
 
-The software runs **287 automated tests** on every change: 79 for the engine (99% of its lines), 84 for the server, 72 for the site's components and 52 in a real browser on a phone and a desktop, including accessibility scans in light and dark. Everything is on [Results so far](#results).
+The software runs **303 automated tests** on every change: 90 for the engine (99% of its lines), 86 for the server, 74 for the site's components and 53 in a real browser on a phone and a desktop, including accessibility scans in light and dark. Everything is on [Results so far](#results).
 
 ## What's built and what isn't
 

@@ -28,7 +28,7 @@ To try Purna without glasses, press **Preview** in Lens Studio instead: right-dr
 
 ## Running a session
 
-1. **Setup panel.** Purna suggests a level and hint delay based on the last sessions; change them if the therapist asked for something else. Leave **Share with family** off unless the family uses Purna Family.
+1. **Setup panel.** Purna suggests a level, hint delay and side (left or right) based on the last sessions or the therapist's plan, and you choose the objects (lamps, cups or apples); change them if the therapist asked for something else. Leave **Share with family** off unless the family uses Purna Family.
 2. Press **Start**. Clay diyas appear across the table. Light the whole ones with a pinch; leave the chipped ones alone. A pinch works from a hand resting in the lap; there's no need to reach.
 3. If the person stays on the right, a soft bell rings from the left and a glow appears on the left edge. That's the hint. **Don't point to diyas for them**; the searching is the exercise.
 4. After about 90 seconds, or when every whole diya is lit, a glowing thread replays the search and the missed diyas pulse. Then the report card shows four results in plain words.
@@ -53,4 +53,4 @@ To try Purna without glasses, press **Preview** in Lens Studio instead: right-dr
 
 Sources: [Snap: Testing your Lens on Spectacles](https://developers.snap.com/spectacles/get-started/start-buiding/test-lens-on-spectacles) · [Snap: Connecting Lens Studio to Spectacles](https://developers.snap.com/spectacles/get-started/start-building/connecting-lens-studio-to-spectacles)
 
-Last reviewed: 28 November 2026.
+Last reviewed: 29 November 2026.

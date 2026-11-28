@@ -6,7 +6,7 @@ Purna is a home practice tool built around a cancellation task, for patients wit
 
 ## What the patient does
 
-Seated at a table wearing Snap Spectacles, the patient sees 8, 12 or 16 whole clay diyas and the same number of chipped ones, split exactly half left and half right (Easy, Standard, Hard). They light the whole ones with a pinch and leave the chipped ones; chipped diyas have their gap on the left or the right. If no diya is lit for the hint delay (4, 6 or 10 s) while a left whole diya is still dark, a bell sounds from the left and a beam pulses on the left edge; after the same delay again, the beam sweeps. The beam dims as the patient finds left diyas without help. A table task lasts up to 90 s, then a replay shows their search path and missed targets.
+Seated at a table wearing Snap Spectacles, the patient sees 8, 12 or 16 whole clay diyas and the same number of chipped ones, split exactly half left and half right (Easy, Standard, Hard). They light the whole ones with a pinch and leave the chipped ones; chipped diyas have their gap on the left or the right. Families can show tea cups or apples instead of diyas; the layout, rules and numbers don't change. If no diya is lit for the hint delay (4, 6 or 10 s) while a whole diya on the neglected side (left by default; right if you set it) is still dark, a bell sounds from that side and a beam pulses on that edge; after the same delay again, the beam sweeps. The beam dims as the patient finds left diyas without help. A table task lasts up to 90 s, then a replay shows their search path and missed targets.
 
 ## Suggested use
 
@@ -26,7 +26,7 @@ The view shows:
 - **Context from published tests** (see below).
 - **Each session's replay.**
 - **Where the head pointed:** each replay is painted with warm light where the head pointed during the table task, so a half that was never looked at stays dark.
-- **Set the next session:** choose the level and the hint delay for the next session. The glasses load it on their setup panel once, with the line "Set by your therapist", and the family sees it on their dashboard. The carer can still change it on the day. Clear it to let the glasses suggest the next step themselves.
+- **Set the next session:** choose the level, the hint delay and the neglected side (left or right) for the next session. The glasses load it on their setup panel once, with the line "Set by your therapist", and the family sees it on their dashboard. The carer can still change it on the day. Clear it to let the glasses suggest the next step themselves.
 - **A note box:** your note appears on the family's dashboard. Up to 50 notes per link.
 
 ## The measures
@@ -63,4 +63,4 @@ Write to [harshbhx@gmail.com](mailto:harshbhx@gmail.com). The numbers so far are
 
 Sources: [Rorden & Karnath 2010](https://pmc.ncbi.nlm.nih.gov/articles/PMC3129646) · [Fixed cut-offs and false positives, J Int Neuropsychol Soc 2020](https://www.psy.ox.ac.uk/publications/1098321) · [Apples Test standardisation, Mancuso et al. 2015](https://iris.uniroma1.it/bitstream/11573/780999/1/Mancuso_Italian_2015.pdf) · [Full research notes](https://github.com/harshbhx/purna/blob/main/docs/10-RESEARCH.md)
 
-Last reviewed: 28 November 2026.
+Last reviewed: 29 November 2026.

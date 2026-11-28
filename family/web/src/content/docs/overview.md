@@ -1,6 +1,6 @@
 # Purna documentation
 
-Purna is a practice tool for people who miss the left side of the world after a stroke (left spatial neglect). It has two parts: a Lens for Snap Spectacles that turns a cancellation exercise into lighting clay diyas on your own dining table, and **Purna Family**, this website, where the family follows along and the therapist sees the numbers.
+Purna is a practice tool for people who miss one side of the world after a stroke (spatial neglect), most often the left. It has two parts: a Lens for Snap Spectacles that turns a cancellation exercise into lighting clay diyas (or filling tea cups, or picking apples) on your own dining table, and **Purna Family**, this website, where the family follows along and the therapist sees the numbers.
 
 > **Purna is a practice tool, not a medical device.** It doesn't diagnose, treat or monitor any condition, and no regulator anywhere has reviewed, cleared or approved it. Use it only as part of the plan your doctor or therapist agrees with.
 
@@ -18,9 +18,18 @@ Purna is a practice tool for people who miss the left side of the world after a 
 
 ## Who it's for
 
-- Adults (18 and over) with left spatial neglect after a stroke, who can sit at a table for a few minutes and whose doctor or therapist agrees that home practice is right for them.
+- Adults (18 and over) with spatial neglect after a stroke, on the left or the right, who can sit at a table for a few minutes and whose doctor or therapist agrees that home practice is right for them.
 - Their carers, who set up each session and sit nearby.
 - Their therapist, who decides the level and reads the results.
+
+## Made for more people
+
+| Question | Answer |
+|---|---|
+| Only the left side? | No. Left is the default because it's more common after a stroke on the right of the brain. For neglect of the right (after a stroke on the left), set **Side: right** on the glasses, or the therapist sets it in the next-session plan. Hints, the beam and the warm-up then come from the right; every number is measured the same way. |
+| Does it need reading or speech? | No. The Lens uses no words during the task: a pinch, a soft bell and a beam. That matters after a stroke on the left side of the brain, which often affects language (aphasia). |
+| Diyas only? | No. Choose **lamps** (clay diyas), **cups** (handleless tea cups) or **apples** (as in the Apples Test). Only the look changes: whole versus chipped or bitten, with the gap on the left or the right. |
+| Which languages? | The family's screens on this site are in English, Español and हिन्दी. The therapist view is in English. |
 
 ## Who it's not for
 
@@ -38,4 +47,4 @@ Purna is a practice tool for people who miss the left side of the world after a 
 | The Lens on Spectacles | Being built in Lens Studio; see [Setting up the glasses](#setup) |
 | Use with patients | **Not yet tried.** Nothing about how it feels or helps has been tested with stroke survivors |
 
-Last reviewed: 28 November 2026.
+Last reviewed: 29 November 2026.

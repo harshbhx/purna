@@ -44,12 +44,12 @@ React 18, Vite and Tailwind, with components after shadcn/ui, motion from React 
 
 | Suite | Tests | What it proves |
 |---|---|---|
-| Engine and patient bench | 79 | Layout rules, hint timing, beam fading, every measure, the attention map, the next-session choice, the sounds |
-| Server and database | 84 | Every route and error, field-by-field checks, the engine-to-server contract, rate limits, clean-up, the therapist plan |
-| Website components | 72 | Charts, replays, dashboards, the therapist view, the browser table, docs, Hindi, themes |
+| Engine and patient bench | 90 | Layout rules, hint timing, beam fading, every measure, the attention map, the next-session choice, the sounds |
+| Server and database | 86 | Every route and error, field-by-field checks, the engine-to-server contract, rate limits, clean-up, the therapist plan |
+| Website components | 74 | Charts, replays, dashboards, the therapist view, the browser table, docs, Hindi and Spanish, themes |
 | End to end, phone and desktop | 51 | Every family and therapist flow in real Chrome, a keyboard-only walk, accessibility scans in light and dark |
 
-Every change goes through an issue and a pull request; GitHub runs all 287 tests before it can merge. Cloudflare then builds and deploys the site from the main branch, and a check confirms the live site after each release and once a day.
+Every change goes through an issue and a pull request; GitHub runs all 303 tests before it can merge. Cloudflare then builds and deploys the site from the main branch, and a check confirms the live site after each release and once a day.
 
 ## Tools we used
 

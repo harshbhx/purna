@@ -13,6 +13,8 @@ You make Purna work: you set it up, sit nearby, and keep it gentle. This page is
 Ask the therapist, before you start:
 - Is home practice right for them now?
 - Which level (Easy, Standard or Hard) and which hint delay?
+- Which side is harder to notice: left (the usual) or right? Hints come from that side.
+- Lamps, cups or apples? Pick what feels familiar; keep the same one so the trend stays comparable.
 - How often, and for how long?
 - What should make you stop and call them?
 
@@ -43,4 +45,4 @@ Caring is tiring. Purna is meant to take a few minutes, not add a chore. If it s
 
 See [Privacy](#privacy) for what's stored and for how long.
 
-Last reviewed: 28 November 2026.
+Last reviewed: 29 November 2026.
