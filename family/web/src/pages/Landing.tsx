@@ -200,6 +200,7 @@ export function Landing({ demo, onPaired, onExample }: { demo: SessionJson[]; on
                   <li key={t} className="flex items-start gap-3"><span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-flame" />{t}</li>
                 ))}
               </ul>
+              <p className="mt-8 mb-0 text-[16px]">A clinician? <a id="clinicians-link" href="/docs#clinicians">Read the five-minute briefing</a>: what Purna is, what's proven, and what we'd value your view on.</p>
             </div>
             <div className="flex justify-center">
               <div id="family-preview" aria-label="Example of the family page" className="w-full max-w-[360px] rounded-[40px] border-[10px] border-[#17140f] bg-background p-5 shadow-[0_40px_80px_-40px_rgba(23,20,15,0.5)]">
@@ -265,6 +266,7 @@ export function Landing({ demo, onPaired, onExample }: { demo: SessionJson[]; on
                   <li key={t} className="flex items-start gap-3"><span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-flame" />{t}</li>
                 ))}
               </ul>
+              <p className="mt-8 mb-0 text-[16px]">A clinician? <a id="clinicians-link" href="/docs#clinicians">Read the five-minute briefing</a>: what Purna is, what's proven, and what we'd value your view on.</p>
             </div>
           </div>
         </Section>
@@ -272,7 +274,7 @@ export function Landing({ demo, onPaired, onExample }: { demo: SessionJson[]; on
         {/* Research */}
         <Section id="research" labelledBy="res-h" className="border-t border-border">
           <H2 id="res-h">Why it’s built this way</H2>
-          <p className="mt-4 mb-12 text-lg text-muted-foreground">Every choice traces to a published finding. <a href="https://github.com/harshbhx/purna/blob/main/docs/10-RESEARCH.md">Read all the research</a></p>
+          <p className="mt-4 mb-12 text-lg text-muted-foreground">Every choice traces to a published finding. <a href="/docs#research">Read all the research</a></p>
           <div className="grid gap-4 md:grid-cols-2">
             {reasons.map((r) => (
               <SpotlightCard key={r.t} theme={theme} spotlightColor="rgba(245, 158, 11, 0.22)" className="rounded-3xl p-7">
