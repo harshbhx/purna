@@ -86,7 +86,7 @@ for (const scheme of ["light", "dark"] as const) {
     test("the example dashboard in Hindi", async ({ page }) => {
       await page.goto("/");
       await page.getByRole("button", { name: "See an example" }).first().click();
-      await page.getByRole("button", { name: /Show this page in Hindi/ }).click();
+      await page.getByRole("combobox", { name: "Language" }).selectOption("hi");
       await expect(page.getByRole("heading", { name: "Papa का अभ्यास" })).toBeVisible();
       await scan(page, "example dashboard in Hindi");
     });

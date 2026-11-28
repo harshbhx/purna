@@ -34,6 +34,34 @@ describe("Hindi sentences", () => {
   });
 });
 
+describe("Spanish", () => {
+  beforeEach(() => { localStorage.clear(); setReducedMotion(true); history.replaceState(null, "", "/"); });
+  afterEach(() => { setReducedMotion(false); localStorage.clear(); document.documentElement.lang = "en"; });
+
+  it("has every English string, builds sentences from the numbers, and names levels", () => {
+    const missing = Object.keys(STRINGS.en).filter((k) => !(k in STRINGS.es));
+    expect(missing).toEqual([]);
+    const s = demo[0];
+    const es = summaryOf(numbersOf(s), "es");
+    expect(es).toContain(`Encontró ${s.near.leftHits} de ${s.near.leftTotal} a la izquierda`);
+    expect(es).toContain(`a la izquierda.`);
+    expect(summaryOf({ ...numbersOf(s), side: "R", maxRightDeg: 31 }, "es")).toContain("Giró hasta 31° a la derecha.");
+    expect(presetName("easy", "es")).toBe("Fácil");
+    expect(measuresIn(s, "es").map((x) => x.label)).toEqual(["Izquierda frente a derecha", "Defectuosos", "Orden de búsqueda", "Giro de la cabeza"]);
+  });
+
+  it("the dashboard switches to Spanish and marks the page", async () => {
+    render(<App demo={demo} />);
+    fireEvent.click(screen.getAllByRole("button", { name: "See an example" })[0]);
+    await screen.findByRole("heading", { name: "Papa’s practice" });
+    fireEvent.change(screen.getByRole("combobox", { name: "Language" }), { target: { value: "es" } });
+    expect(await screen.findByRole("heading", { name: "Práctica de Papa" })).toBeTruthy();
+    expect(document.documentElement.lang).toBe("es");
+    expect(localStorage.getItem("purna.lang")).toBe("es");
+    expect(screen.getByText("Última sesión")).toBeTruthy();
+  });
+});
+
 describe("The dashboard in Hindi", () => {
   beforeEach(() => { localStorage.clear(); setReducedMotion(true); history.replaceState(null, "", "/"); });
   afterEach(() => { setReducedMotion(false); localStorage.clear(); document.documentElement.lang = "en"; vi.unstubAllGlobals(); });
@@ -44,11 +72,12 @@ describe("The dashboard in Hindi", () => {
     return await screen.findByRole("heading", { name: "Papa’s practice" });
   }
 
-  it("switches with one button, remembers the choice, and marks the page as Hindi", async () => {
+  it("switches from the language menu, remembers the choice, and marks the page as Hindi", async () => {
     await example();
-    const toggle = screen.getByRole("button", { name: /Show this page in Hindi/ });
-    expect(toggle.textContent).toContain("हिन्दी");
-    fireEvent.click(toggle);
+    const menu = screen.getByRole("combobox", { name: "Language" });
+    expect(menu.textContent).toContain("हिन्दी");
+    expect(menu.textContent).toContain("Español");
+    fireEvent.change(menu, { target: { value: "hi" } });
     expect(await screen.findByRole("heading", { name: "Papa का अभ्यास" })).toBeTruthy();
     expect(localStorage.getItem("purna.lang")).toBe("hi");
     expect(document.documentElement.lang).toBe("hi");
@@ -56,7 +85,7 @@ describe("The dashboard in Hindi", () => {
     expect(screen.getByText("पिछले सत्र")).toBeTruthy();
     const latest = document.querySelector("#latest .session-card")!;
     expect(latest.textContent).toMatch(/बाईं ओर \d+ में से \d+/);
-    fireEvent.click(screen.getByRole("button", { name: /Show this page in English/ }));
+    fireEvent.change(screen.getByRole("combobox", { name: "भाषा" }), { target: { value: "en" } });
     expect(await screen.findByRole("heading", { name: "Papa’s practice" })).toBeTruthy();
     expect(localStorage.getItem("purna.lang")).toBe("en");
   });

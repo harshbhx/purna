@@ -6,7 +6,8 @@
 import { Bell, Eye, Play as PlayIcon, RotateCcw, Stethoscope, Volume2 } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { AppHeader } from "@/components/purna/app-header";
-import { Lamp } from "@/components/purna/night-table";
+import { TableItem } from "@/components/purna/night-table";
+import { OBJECTS, sideWord } from "@/lib/objects";
 import { Replay } from "@/components/purna/replay";
 import { SkipLink } from "@/components/purna/skip-link";
 import { Alert } from "@/components/ui/alert";
@@ -15,7 +16,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { measures } from "@/lib/session";
 import type { SessionJson } from "@/lib/types";
 import { makeSessionId, PurnaEngine } from "../../../../Assets/Scripts/Core/PurnaEngine";
-import type { Item, Preset } from "../../../../Assets/Scripts/Core/PurnaTypes";
+import type { Item, Preset, Side, Theme } from "../../../../Assets/Scripts/Core/PurnaTypes";
 import bellUrl from "../../../../Assets/Audio/bell.wav?url";
 import lightUrl from "../../../../Assets/Audio/light.wav?url";
 import tickUrl from "../../../../Assets/Audio/tick.wav?url";
@@ -80,6 +81,10 @@ export function Play() {
   const [stage, setStage] = useState<Stage>("setup");
   const [preset, setPreset] = useState<Preset>("easy");
   const [neglect, setNeglect] = useState(false);
+  const [side, setSide] = useState<Side>("L");
+  const [theme, setTheme] = useState<Theme>("lamps");
+  const ob = OBJECTS[theme];
+  const sw = sideWord(side);
   const [has3d] = useState(canDraw3d);
   const [view, setView] = useState<View>(() => (canDraw3d() ? "glasses" : "top"));
   const [cx, setCx] = useState(0);
@@ -112,7 +117,7 @@ export function Play() {
 
   function start() {
     void unlock(); // sounds load in the background; the table never waits for them
-    const e = new PurnaEngine({ seed: Math.floor(Math.random() * 1e6), preset, hintDelayS: 6, drift: false, far: false });
+    const e = new PurnaEngine({ seed: Math.floor(Math.random() * 1e6), preset, hintDelayS: 6, drift: false, far: false, side, theme });
     engine.current = e;
     t0.current = performance.now();
     started.current = new Date().toISOString();
@@ -140,15 +145,16 @@ export function Play() {
       const e = engine.current!;
       const f = e.tick(now(), yawFor(cxRef.current));
       setBeam(f.beamLevel);
+      const hs = f.cueSide === "R" ? "right" : "left";
       if (f.cue === "hint1") {
-        play("bell", -1);
+        play("bell", f.cueSide === "R" ? 1 : -1);
         setCue("hint1");
-        setCaption("A bell rings from your left.");
+        setCaption(`A bell rings from your ${hs}.`);
         window.clearTimeout(hintTimer);
         hintTimer = window.setTimeout(() => setCue("none"), 1400);
       } else if (f.cue === "hint2") {
         setCue("hint2");
-        setCaption("The beam sweeps from the left.");
+        setCaption(`The beam sweeps from the ${hs}.`);
         window.clearTimeout(hintTimer);
         hintTimer = window.setTimeout(() => setCue("none"), 3000);
       }
@@ -226,19 +232,35 @@ export function Play() {
         <div>
           <h1 className="m-0 text-[32px] font-semibold tracking-[-0.03em] md:text-[40px]">Try the table yourself</h1>
           <p className="m-0 mt-2 max-w-[62ch] text-muted-foreground">
-            This runs the same engine as the Lens. Like the glasses, it only shows the diyas inside a window about as wide as your view at the table, so you have to turn your head to find them all. Light every whole diya; leave the chipped ones.
+            This runs the same engine as the Lens. Like the glasses, it only shows what's on the table inside a window about as wide as your view, so you have to turn your head to find it all. {ob.verb[0].toUpperCase() + ob.verb.slice(1)} every whole {ob.one}; leave the {ob.flawed}.
           </p>
         </div>
 
         {stage === "setup" && (
           <Card id="play-setup">
-            <CardHeader><CardTitle>Set up</CardTitle><CardDescription>Headphones help: the hint is a bell in your left ear.</CardDescription></CardHeader>
+            <CardHeader><CardTitle>Set up</CardTitle><CardDescription>Headphones help: the hint is a bell in your {sw} ear.</CardDescription></CardHeader>
             <CardContent className="flex flex-col gap-5 pt-3">
               <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
                 <legend className="mb-2 text-[14px] font-medium">Level</legend>
                 <div className="seg">
                   {(["easy", "standard", "hard"] as Preset[]).map((p) => (
                     <label key={p}><input type="radio" name="play-preset" value={p} checked={preset === p} onChange={() => setPreset(p)} /><span>{p[0].toUpperCase() + p.slice(1)}</span></label>
+                  ))}
+                </div>
+              </fieldset>
+              <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+                <legend className="mb-1 text-[14px] font-medium">Which side is harder to notice?</legend>
+                <p className="m-0 mb-1.5 max-w-[62ch] text-[13px] text-muted-foreground">Left after a stroke on the right side of the brain (more common); right after a stroke on the left side. Hints, the beam and Feel neglect follow your choice.</p>
+                <div className="seg">
+                  <label><input type="radio" name="play-side" value="L" checked={side === "L"} onChange={() => setSide("L")} /><span>Left</span></label>
+                  <label><input type="radio" name="play-side" value="R" checked={side === "R"} onChange={() => setSide("R")} /><span>Right</span></label>
+                </div>
+              </fieldset>
+              <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+                <legend className="mb-2 text-[14px] font-medium">On the table</legend>
+                <div className="seg">
+                  {(["lamps", "cups", "apples"] as Theme[]).map((t) => (
+                    <label key={t}><input type="radio" name="play-theme" value={t} checked={theme === t} onChange={() => setTheme(t)} /><span>{OBJECTS[t].label}</span></label>
                   ))}
                 </div>
               </fieldset>
@@ -253,12 +275,12 @@ export function Play() {
               )}
               <label className="flex max-w-[60ch] items-start gap-3 text-[14.5px] leading-relaxed">
                 <input id="feel-neglect" type="checkbox" className="mt-1 size-4 accent-[var(--left)]" checked={neglect} onChange={(ev) => setNeglect(ev.target.checked)} />
-                <span><span className="font-medium">Feel neglect.</span> Fades the left part of whatever you look at, roughly how left spatial neglect feels from the inside: nothing seems missing, you just don't notice it. Turn further left to find what's there.</span>
+                <span><span className="font-medium">Feel neglect.</span> Fades the {sw} part of whatever you look at, roughly how spatial neglect feels from the inside: nothing seems missing, you just don't notice it. Turn further {sw} to find what's there.</span>
               </label>
               <ul className="m-0 flex flex-col gap-1 pl-5 text-[14px] text-muted-foreground">
                 <li>Through the glasses: drag, or rest the pointer near the left or right edge, to turn your head; the arrow keys work too. Top-down: move the mouse over the table.</li>
-                <li>Click or tap a diya to pinch it. In the top-down view, Tab moves between the diyas in view; in the glasses view, the up and down arrows pick one and Enter pinches it.</li>
-                <li>Stuck for 6 seconds with diyas still dark on the left? Listen.</li>
+                <li>Click or tap a {ob.one} to pinch it. In the top-down view, Tab moves between the {ob.many} in view; in the glasses view, the up and down arrows pick one and Enter pinches it.</li>
+                <li>Stuck for 6 seconds with whole {ob.many} still waiting on the {sw}? Listen.</li>
               </ul>
               <div><Button id="play-start" size="lg" onClick={start}><PlayIcon />Start</Button></div>
             </CardContent>
@@ -280,9 +302,11 @@ export function Play() {
               role="application"
               aria-roledescription="practice table"
               aria-label={view === "glasses"
-                ? `Practice table, seen through the glasses. Left and right arrows turn your head; up and down pick a diya in view; Enter pinches it. Head turned ${Math.abs(yaw)} degrees ${yaw >= 0 ? "left" : "right"}.`
-                : `Practice table. Arrow keys turn your head; Tab moves between the diyas in view; Enter lights one. Head turned ${Math.abs(yaw)} degrees ${yaw >= 0 ? "left" : "right"}.`}
+                ? `Practice table, seen through the glasses. Left and right arrows turn your head; up and down pick a ${ob.one} in view; Enter pinches it. Head turned ${Math.abs(yaw)} degrees ${yaw >= 0 ? "left" : "right"}.`
+                : `Practice table. Arrow keys turn your head; Tab moves between the ${ob.many} in view; Enter pinches one. Head turned ${Math.abs(yaw)} degrees ${yaw >= 0 ? "left" : "right"}.`}
               data-view={view}
+              data-side={side}
+              data-theme={theme}
               data-lit={lit.size}
               onPointerMove={onPointer}
               onPointerDown={onPointer}
@@ -291,13 +315,13 @@ export function Play() {
             >
               {view === "glasses" ? (
                 <Suspense fallback={<p className="m-0 p-6 text-night-muted">Putting the glasses on…</p>}>
-                  <GlassesView items={items} lit={lit} selected={sel} onTurn={(dx) => turnTo(cxRef.current + dx)} yawDeg={yawFor(cx)} beam={beam} cue={cue} neglect={neglect} sizeCm={SIZE[preset]} onPinch={pinch} />
+                  <GlassesView items={items} lit={lit} selected={sel} onTurn={(dx) => turnTo(cxRef.current + dx)} theme={theme} side={side} yawDeg={yawFor(cx)} beam={beam} cue={cue} neglect={neglect} sizeCm={SIZE[preset]} onPinch={pinch} />
                 </Suspense>
               ) : (
               <svg viewBox={`${-W / 2 - 5} ${-D / 2 - 3} ${W + 10} ${D + 9}`} className="mx-auto block h-auto max-h-[62vh] w-full select-none">
                 <defs>
                   <radialGradient id="nt-glow"><stop offset="0" stopColor="#ffb23f" stopOpacity=".55" /><stop offset="1" stopColor="#ffb23f" stopOpacity="0" /></radialGradient>
-                  <linearGradient id="neglect-fade" x1="0" x2="1" y1="0" y2="0">
+                  <linearGradient id="neglect-fade" x1={side === "R" ? "1" : "0"} x2={side === "R" ? "0" : "1"} y1="0" y2="0">
                     <stop offset="0" stopColor="#1c1611" stopOpacity="1" />
                     <stop offset="0.42" stopColor="#1c1611" stopOpacity="0.96" />
                     <stop offset="0.62" stopColor="#1c1611" stopOpacity="0" />
@@ -307,12 +331,12 @@ export function Play() {
                 <rect x={-W / 2} y={-D / 2} width={W} height={D} rx="2" fill="#3a2a20" opacity=".55" />
                 <rect x={viewL} y={-D / 2} width={VIEW} height={D} fill="#f6ede1" opacity=".05" />
                 <g clipPath="url(#view-clip)">
-                  <rect x={-W / 2} y={-D / 2} width="2.2" height={D} fill="#ffb347" opacity={cue === "hint1" ? 1 : BEAM_OPACITY[beam] ?? 0} className={cue === "hint1" ? "beam-pulse" : undefined} />
-                  {cue === "hint2" && <rect x={-W / 2} y={-D / 2} width="8" height={D} fill="#ffb347" opacity=".35" className="beam-sweep" />}
+                  <rect x={side === "R" ? W / 2 - 2.2 : -W / 2} y={-D / 2} width="2.2" height={D} fill="#ffb347" opacity={cue === "hint1" ? 1 : BEAM_OPACITY[beam] ?? 0} className={cue === "hint1" ? "beam-pulse" : undefined} />
+                  {cue === "hint2" && <rect x={side === "R" ? W / 2 - 8 : -W / 2} y={-D / 2} width="8" height={D} fill="#ffb347" opacity=".35" className={side === "R" ? "beam-sweep beam-sweep-right" : "beam-sweep"} />}
                   {items.map((it) => {
                     const on = lit.has(it.id);
                     const visible = inView(it.x);
-                    const label = it.kind === "whole" ? (on ? "Lit diya" : "Whole diya") : `Chipped diya, gap on the ${it.chip === "L" ? "left" : "right"}`;
+                    const label = it.kind === "whole" ? (on ? ob.done : `Whole ${ob.one}`) : ob.flawedLabel(it.chip);
                     return (
                       <g
                         key={it.id}
@@ -325,7 +349,7 @@ export function Play() {
                         onKeyDown={(ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); pinch(it); } }}
                       >
                         <circle className="hit" cx={it.x} cy={it.u - 0.8} r={r + 1.4} fill="transparent" />
-                        <Lamp it={it} lit={on} />
+                        <TableItem it={it} lit={on} theme={theme} />
                       </g>
                     );
                   })}
@@ -361,7 +385,7 @@ export function Play() {
               <Card>
                 <CardHeader>
                   <CardTitle>Replay and attention map</CardTitle>
-                  <CardDescription>Numbers are the order you found the diyas; dashed circles were missed. The warm light is where your head pointed{leftAttention !== null ? `: ${leftAttention}% of the time on the left half` : ""}.</CardDescription>
+                  <CardDescription>Numbers are the order you found the {ob.many}; dashed circles were missed. The warm light is where your head pointed{leftAttention !== null ? `: ${leftAttention}% of the time on the left half` : ""}.</CardDescription>
                 </CardHeader>
                 <CardContent className="pt-3">
                   <div id="play-replay"><Replay session={session} replayKey={replayKey} /></div>
@@ -386,7 +410,7 @@ export function Play() {
             </div>
             {neglect && (
               <Alert variant="warn">
-                <Eye className="size-4" aria-hidden="true" /> With Feel neglect on, the left of everything you looked at faded out. For many people after a right-hemisphere stroke, that is every day, and they don't know it's happening. The replay is how Purna shows them.
+                <Eye className="size-4" aria-hidden="true" /> With Feel neglect on, the {sw} of everything you looked at faded out. For many people after a stroke on the {side === "R" ? "left" : "right"} side of the brain, that is every day, and they don't know it's happening. The replay is how Purna shows them.
               </Alert>
             )}
             <div className="flex flex-wrap gap-2">

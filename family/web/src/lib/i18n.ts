@@ -1,23 +1,32 @@
-// English and Hindi for the family's own screens (dashboard, its dialogs, a session, join and sign-in messages).
+// English, Hindi and Spanish for the family's own screens (dashboard, its dialogs, a session, join and sign-in messages).
 // The therapist view stays in English. Sentences built from numbers have their own functions, so Hindi word
-// order is right rather than translated word by word.
+// and Spanish word order is right rather than translated word by word.
 import { createContext, useContext } from "react";
 import type { SessionJson } from "./types";
 
-export type Lang = "en" | "hi";
+export type Lang = "en" | "hi" | "es";
+/** The languages offered, each named in its own language. */
+export const LANGS: { code: Lang; name: string }[] = [
+  { code: "en", name: "English" },
+  { code: "es", name: "Español" },
+  { code: "hi", name: "हिन्दी" },
+];
 const KEY = "purna.lang";
 
 export function getLang(): Lang {
-  try { return localStorage.getItem(KEY) === "hi" ? "hi" : "en"; } catch { return "en"; }
+  try {
+    const v = localStorage.getItem(KEY);
+    return v === "hi" || v === "es" ? v : "en";
+  } catch { return "en"; }
 }
 export function saveLang(l: Lang): void {
   try { localStorage.setItem(KEY, l); } catch { /* private mode: the choice lasts this visit */ }
-  if (typeof document !== "undefined") document.documentElement.lang = l === "hi" ? "hi" : "en";
+  if (typeof document !== "undefined") document.documentElement.lang = l;
 }
 
 export const LangContext = createContext<Lang>("en");
 export const useLang = () => useContext(LangContext);
-export const locale = (l: Lang) => (l === "hi" ? "hi-IN" : undefined);
+export const locale = (l: Lang) => (l === "hi" ? "hi-IN" : l === "es" ? "es" : undefined);
 
 const EN = {
   example: "Example",
@@ -88,6 +97,12 @@ const EN = {
   replaySeat: "they sit here",
   attentionAria: (leftPct: number) => ` Warm light on the table shows where the head pointed: ${leftPct}% of the time on the left half.`,
   planSet: (level: string, delay: number, date: string) => `The therapist set the next session on ${date}: ${level}, hint after ${delay} s. The glasses will load it.`,
+  language: "Language",
+  noSessions: "No sessions yet",
+  trendAria: (n: number, l0: string, l1: string, r0: string, r1: string) => `Trend over ${n} session${n === 1 ? "" : "s"}: left found went from ${l0} to ${l1}; right found went from ${r0} to ${r1}.`,
+  foundOf: (label: string, h: number, t: number) => `${label}: ${h} of ${t} found`,
+  today: "Today",
+  yesterday: "Yesterday",
 };
 
 type Dict = typeof EN;
@@ -161,27 +176,118 @@ const HI: Dict = {
   attentionAria: (leftPct: number) => ` मेज़ पर गर्म रोशनी दिखाती है कि सिर किधर था: ${leftPct}% समय बाएँ आधे हिस्से पर।`,
   planSet: (level: string, delay: number, date: string) => `थेरेपिस्ट ने ${date} को अगला सत्र तय किया: ${level}, ${delay} सेकंड बाद संकेत। चश्मा इसे अपने आप चुन लेगा।`,
   measures: { sides: "बायाँ बनाम दायाँ", chipped: "टूटे दीये", order: "खोजने का क्रम", head: "सिर का घुमाव" },
+  language: "भाषा",
+  noSessions: "अभी कोई सत्र नहीं",
+  trendAria: (n, l0, l1, r0, r1) => `${n} सत्रों का रुझान: बाईं ओर मिले दीये ${l0} से ${l1} हुए; दाईं ओर ${r0} से ${r1}।`,
+  foundOf: (label, h, t) => `${label}: ${t} में से ${h} मिले`,
+  today: "आज",
+  yesterday: "कल",
 };
 
-export const STRINGS: Record<Lang, Dict> = { en: EN, hi: HI };
+const ES: Dict = {
+  example: "Ejemplo",
+  pairGlasses: "Vincular gafas",
+  signOut: "Cerrar sesión aquí",
+  switchTo: "Español",
+  switchToLabel: "Mostrar esta página en español",
+  practiceOf: (name) => `Práctica de ${name}`,
+  shareDoctor: "Compartir con el médico",
+  inviteFamily: "Invitar a la familia",
+  demoAlert: "Este es un ejemplo con datos simulados. Vincula las gafas con un código para ver una práctica real.",
+  noPractice: "Aún no hay prácticas. Empieza una en las gafas y luego pellizca Send to family.",
+  since: (weekday) => `Sin práctica desde el ${weekday}. Unos minutos hoy ayudan.`,
+  latest: "Última sesión",
+  earlier: "Sesiones anteriores",
+  noneYet: "Las sesiones aparecen aquí después de la primera práctica.",
+  overTime: "Con el tiempo",
+  overTimeHelp: "Parte de lo encontrado en cada lado. La línea continua es el lado izquierdo.",
+  chartLater: "El gráfico aparece después de la primera sesión.",
+  band: (name) => `Sombreado: el cambio habitual de ${name} de una sesión a la siguiente. Un cambio dentro de esa franja puede ser casualidad.`,
+  notesTitle: "Notas del terapeuta",
+  notesEmpty: "Cuando el terapeuta escriba una nota en el enlace del médico, aparecerá aquí.",
+  manage: "Gestionar",
+  importLogger: "Importar desde Logger",
+  deleteAll: "Borrar todo",
+  openSession: "Abrir la sesión del",
+  wholeTable: "Mesa completa",
+  hints: (n) => (n === 1 ? "1 pista" : `${n} pistas`),
+  left: "Izquierda",
+  right: "Derecha",
+  replay: "Repetir",
+  replayLegend: "Números: orden en que se encontraron. Discontinuo: no encontrados.",
+  notDiagnosis: "Resultado de práctica, no un diagnóstico. Compártelo con tu terapeuta.",
+  detailsTherapist: "Detalles para el terapeuta",
+  shareTitle: "Compartir con el médico",
+  shareHelp: "Crea un enlace de solo lectura a todas las sesiones. Deja de funcionar a los 7 días, o cuando lo detengas aquí.",
+  makeLink: "Crear un enlace de 7 días",
+  shareOnce: "Envía esto al terapeuta. Solo lo verás una vez, así que cópialo ahora.",
+  copyLink: "Copiar enlace",
+  copyInvite: "Copiar enlace de invitación",
+  copied: "Copiado ✓",
+  copyThis: "Copia esto:",
+  activeLinks: "Enlaces activos",
+  noLinks: "Ninguno todavía.",
+  madeUntil: (made, until) => `Creado el ${made}, funciona hasta el ${until}`,
+  stopSharing: "Dejar de compartir",
+  stopped: "Detenido. Ese enlace ya no funciona.",
+  inviteTitle: "Invitar a la familia",
+  inviteHelp: "Envía este enlace a un hermano, una hermana o un cuidador. Cualquiera que lo tenga puede ver esta práctica, así que compártelo solo con la familia.",
+  importTitle: "Importar desde Logger",
+  importHelp: "Si las gafas no pudieron enviar, copia la línea que empieza por PURNA_SESSION en el Logger de Lens Studio y pégala aquí.",
+  sessionLine: "Línea de la sesión",
+  importBtn: "Importar",
+  imported: "Importado ✓",
+  alreadyHere: "Ya estaba aquí. No cambió nada.",
+  notASession: "Eso no parece una sesión de Purna. Copia la línea completa que empieza por PURNA_SESSION.",
+  deleteTitle: "¿Borrar todo?",
+  deleteHelp: "Elimina todas las sesiones, notas, enlaces del médico y las gafas vinculadas. No se puede deshacer.",
+  typeToConfirm: (name) => `Escribe “${name}” para confirmar`,
+  cancel: "Cancelar",
+  signedOut: "Sesión cerrada en este dispositivo. Usa tu enlace de invitación para volver.",
+  deleted: "Todo está borrado. Para empezar de nuevo, envía una sesión desde las gafas y obtendrás un código nuevo.",
+  keyGone: "Este enlace familiar ya no es válido. Pide a tu familia un enlace de invitación nuevo, o vuelve a vincular con un código de las gafas.",
+  replayAria: (lit, mL, mR, cL, cR) => `Mesa vista desde arriba. ${lit} encontrados, numerados en el orden en que se encontraron. No encontrados: ${mL} a la izquierda, ${mR} a la derecha. Defectuosos tocados por error: ${cL} con el hueco a la izquierda, ${cR} con el hueco a la derecha.`,
+  replayLeft: "← Izquierda",
+  replayRight: "Derecha →",
+  replaySeat: "aquí se sienta",
+  attentionAria: (leftPct) => ` La luz cálida sobre la mesa muestra hacia dónde apuntaba la cabeza: el ${leftPct}% del tiempo en la mitad izquierda.`,
+  planSet: (level, delay, date) => `El terapeuta fijó la próxima sesión el ${date}: ${level}, pista a los ${delay} s. Las gafas la cargarán.`,
+  measures: { sides: "Izquierda frente a derecha", chipped: "Defectuosos", order: "Orden de búsqueda", head: "Giro de la cabeza" },
+  language: "Idioma",
+  noSessions: "Aún no hay sesiones",
+  trendAria: (n, l0, l1, r0, r1) => `Tendencia en ${n} ${n === 1 ? "sesión" : "sesiones"}: lo encontrado a la izquierda pasó de ${l0} a ${l1}; a la derecha, de ${r0} a ${r1}.`,
+  foundOf: (label, h, t) => `${label}: ${h} de ${t} encontrados`,
+  today: "Hoy",
+  yesterday: "Ayer",
+};
+
+export const STRINGS: Record<Lang, Dict> = { en: EN, hi: HI, es: ES };
 export const useT = () => STRINGS[useLang()];
 
-export interface SummaryNumbers { summary: string; leftHits: number; leftTotal: number; rightHits: number; rightTotal: number; hints: number; maxLeftDeg: number }
+export interface SummaryNumbers { summary: string; leftHits: number; leftTotal: number; rightHits: number; rightTotal: number; hints: number; maxLeftDeg: number; maxRightDeg?: number; side?: "L" | "R" }
 
 /** The one-line summary. English is Core's sentence (Report.summarySentence); Hindi is built from the same numbers. */
 export function summaryOf(c: SummaryNumbers, l: Lang): string {
   if (l === "en") return c.summary;
+  const right = c.side === "R";
+  const turn = Math.round(right ? c.maxRightDeg ?? 0 : c.maxLeftDeg);
+  if (l === "es") {
+    const hintsEs = c.hints === 0 ? "Sin pistas." : c.hints === 1 ? "1 pista." : `${c.hints} pistas.`;
+    return `Encontró ${c.leftHits} de ${c.leftTotal} a la izquierda y ${c.rightHits} de ${c.rightTotal} a la derecha. ${hintsEs} Giró hasta ${turn}° a la ${right ? "derecha" : "izquierda"}.`;
+  }
   const hints = c.hints === 0 ? "कोई संकेत नहीं।" : `${c.hints} संकेत।`;
-  return `बाईं ओर ${c.leftTotal} में से ${c.leftHits} और दाईं ओर ${c.rightTotal} में से ${c.rightHits} मिले। ${hints} बाईं ओर ${Math.round(c.maxLeftDeg)}° तक मुड़े।`;
+  return `बाईं ओर ${c.leftTotal} में से ${c.leftHits} और दाईं ओर ${c.rightTotal} में से ${c.rightHits} मिले। ${hints} ${right ? "दाईं" : "बाईं"} ओर ${turn}° तक मुड़े।`;
 }
 
 export const numbersOf = (s: SessionJson): SummaryNumbers => ({
   summary: s.summary, leftHits: s.near.leftHits, leftTotal: s.near.leftTotal, rightHits: s.near.rightHits, rightTotal: s.near.rightTotal,
-  hints: s.cues.hint1 + s.cues.hint2, maxLeftDeg: s.head.maxLeftDeg,
+  hints: s.cues.hint1 + s.cues.hint2, maxLeftDeg: s.head.maxLeftDeg, maxRightDeg: s.head.maxRightDeg, side: s.settings?.side === "R" ? "R" : "L",
 });
 
 const PRESET_HI: Record<string, string> = { easy: "आसान", standard: "सामान्य", hard: "कठिन" };
-export const presetName = (p: string, l: Lang) => (l === "hi" ? PRESET_HI[p] ?? p : p.charAt(0).toUpperCase() + p.slice(1));
+const PRESET_ES: Record<string, string> = { easy: "Fácil", standard: "Normal", hard: "Difícil" };
+export const presetName = (p: string, l: Lang) =>
+  l === "hi" ? PRESET_HI[p] ?? p : l === "es" ? PRESET_ES[p] ?? p : p.charAt(0).toUpperCase() + p.slice(1);
 
 /** The four plain-language measures in the session dialog. */
 export function measuresIn(s: SessionJson, l: Lang): { label: string; value: string }[] {
@@ -189,10 +295,19 @@ export function measuresIn(s: SessionJson, l: Lang): { label: string; value: str
   const m = STRINGS[l].measures;
   if (l === "en") return [];
   const chips = n.fpChipLeft + n.fpChipRight;
+  const right = s.settings?.side === "R";
+  if (l === "es") {
+    return [
+      { label: m.sides, value: `Izquierda ${n.leftHits}/${n.leftTotal}, derecha ${n.rightHits}/${n.rightTotal}` },
+      { label: m.chipped, value: chips === 0 ? "Ninguno tocado por error" : `Hueco a la izquierda: ${n.fpChipLeft}, hueco a la derecha: ${n.fpChipRight}` },
+      { label: m.order, value: n.bestR === null ? "Muy pocos para saberlo" : `Orden ${n.bestR.toFixed(2)}, ${n.crossings} cruce${n.crossings === 1 ? "" : "s"}, ${n.revisits} repetido${n.revisits === 1 ? "" : "s"}` },
+      { label: m.head, value: `Hasta ${Math.round(right ? s.head.maxRightDeg : s.head.maxLeftDeg)}° a la ${right ? "derecha" : "izquierda"}` },
+    ];
+  }
   return [
     { label: m.sides, value: `बायाँ ${n.leftHits}/${n.leftTotal}, दायाँ ${n.rightHits}/${n.rightTotal}` },
     { label: m.chipped, value: chips === 0 ? "कोई ग़लती से नहीं जला" : `ग़लती से जले: बाईं दरार ${n.fpChipLeft}, दाईं दरार ${n.fpChipRight}` },
     { label: m.order, value: n.bestR === null ? "–" : `क्रम ${n.bestR.toFixed(2)}, ${n.crossings} बार रास्ता कटा, ${n.revisits} बार दोबारा` },
-    { label: m.head, value: `बाईं ओर ${Math.round(s.head.maxLeftDeg)}° तक` },
+    { label: m.head, value: `${right ? "दाईं" : "बाईं"} ओर ${Math.round(right ? s.head.maxRightDeg : s.head.maxLeftDeg)}° तक` },
   ];
 }

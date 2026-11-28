@@ -15,7 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { api, takeFragment } from "@/lib/api";
 import { toCsv } from "@/lib/csv";
 import { fix, fmtDate, titleCase } from "@/lib/format";
-import { dayToDay, measures, progress, therapistRows } from "@/lib/session";
+import { dayToDay, measures, patientSide, progress, sessionSide, therapistRows } from "@/lib/session";
 import { LookChart } from "@/components/purna/look-chart";
 import { briefOf, chooseNext, HINT_DELAYS, PRESET_ORDER, suggestNext } from "../../../../Assets/Scripts/Core/Next";
 import { ReferenceCard } from "@/components/purna/reference-card";
@@ -46,6 +46,7 @@ function readToken(): string | null {
 const COLS: [string, (s: SessionJson) => string][] = [
   ["Date", (s) => new Date(s.startedAt).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })],
   ["Level", (s) => titleCase(s.settings.preset)],
+  ["Side", (s) => (sessionSide(s) === "R" ? "Right" : "Left")],
   ["Left", (s) => `${s.near.leftHits}/${s.near.leftTotal}`],
   ["Right", (s) => `${s.near.rightHits}/${s.near.rightTotal}`],
   ["CoC", (s) => fix(s.near.coc)],
@@ -62,8 +63,8 @@ const COLS: [string, (s: SessionJson) => string][] = [
 
 const GLOSSARY: [string, string][] = [
   ["CoC", "Centre of Cancellation, −1 to +1. Positive means the finds sat mostly on the right."],
-  ["Ego asym", "Right minus left hits over all hits: neglect of the person’s own left."],
-  ["Allo asym", "Chipped diyas lit with the gap on the left, minus on the right: neglect of each object’s left."],
+  ["Ego asym", "Right minus left hits over all hits. Positive: the left of the person’s own space is missed; negative: the right."],
+  ["Allo asym", "Chipped diyas lit with the gap on the left, minus on the right. Positive: the left of each object is missed; negative: the right."],
   ["Best r", "How orderly the search was, from 0 to 1."],
 ];
 
@@ -79,7 +80,7 @@ export function Doctor() {
   const [openIds, setOpenIds] = useState<Set<string>>(new Set());
   const [plan, setPlan] = useState<Plan | null>(null);
   const explain = termLinker(new Set<string>(["centre-of-cancellation"]));
-  const [planForm, setPlanForm] = useState<{ preset: Plan["preset"]; hintDelayS: number } | null>(null);
+  const [planForm, setPlanForm] = useState<{ preset: Plan["preset"]; hintDelayS: number; side: "L" | "R" } | null>(null);
   const [planMsg, setPlanMsg] = useState<{ kind: "success" | "danger"; text: string } | null>(null);
 
   useEffect(() => {
@@ -120,12 +121,14 @@ export function Doctor() {
 
   const PRESET_LABEL: Record<string, string> = { easy: "Easy", standard: "Standard", hard: "Hard" };
   const suggested = data && data.sessions.length ? suggestNext(data.sessions.slice(0, 3).map(briefOf)) : null;
-  const form = planForm ?? (plan ? { preset: plan.preset, hintDelayS: plan.hintDelayS } : { preset: (suggested?.preset ?? "standard") as Plan["preset"], hintDelayS: suggested?.hintDelayS ?? 6 });
+  const form = planForm ?? (plan
+    ? { preset: plan.preset, hintDelayS: plan.hintDelayS, side: plan.side === "R" ? ("R" as const) : ("L" as const) }
+    : { preset: (suggested?.preset ?? "standard") as Plan["preset"], hintDelayS: suggested?.hintDelayS ?? 6, side: (data ? patientSide(data.sessions) : "L") as "L" | "R" });
 
   async function savePlan(e: FormEvent) {
     e.preventDefault();
     setPlanMsg(null);
-    const words = `${PRESET_LABEL[form.preset]}, hint after ${form.hintDelayS} s`;
+    const words = `${PRESET_LABEL[form.preset]}, hint after ${form.hintDelayS} s, ${form.side === "R" ? "right" : "left"} side`;
     if (demo) {
       setPlan({ ...form, setAt: new Date().toISOString() });
       setPlanMsg({ kind: "success", text: `Example only, not saved: the glasses would load ${words} next time.` });
@@ -161,7 +164,8 @@ export function Doctor() {
   }
 
   const points = data ? data.sessions.slice().reverse().map((s) => ({ date: s.startedAt, left: s.near.leftTotal ? s.near.leftHits / s.near.leftTotal : null, right: s.near.rightTotal ? s.near.rightHits / s.near.rightTotal : null })) : [];
-  const band = dayToDay(points.map((p) => p.left));
+  const side = data ? patientSide(data.sessions) : "L";
+  const band = dayToDay(points.map((p) => (side === "R" ? p.right : p.left)));
   const cocs = data ? data.sessions.map((s) => s.near.coc) : [];
   const earlierCocs = cocs.slice(1).filter((c): c is number => c !== null);
 
@@ -197,7 +201,7 @@ export function Doctor() {
             {prog && (
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {[
-                  { l: "Left side found", a: Math.round(prog.left[0] * 100), b: Math.round(prog.left[1] * 100), suf: "%", d: 0, sub: `first ${prog.k} sessions vs last ${prog.k}` },
+                  { l: `${prog.side === "R" ? "Right" : "Left"} side found`, a: Math.round(prog.left[0] * 100), b: Math.round(prog.left[1] * 100), suf: "%", d: 0, sub: `first ${prog.k} sessions vs last ${prog.k}` },
                   { l: "Centre of Cancellation", a: prog.coc[0], b: prog.coc[1], suf: "", d: 2, sub: "0 is balanced; positive leans right" },
                   { l: "Hints per session", a: prog.hints[0], b: prog.hints[1], suf: "", d: 1, sub: `first ${prog.k} vs last ${prog.k}` },
                   { l: "Sessions", a: null, b: data.sessions.length, suf: "", d: 0, sub: `${fmtDate(data.sessions[data.sessions.length - 1].startedAt)} to ${fmtDate(data.sessions[0].startedAt)}` },
@@ -229,9 +233,9 @@ export function Doctor() {
             <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
               <div className="flex min-w-0 flex-col gap-6">
                 <Card>
-                  <CardHeader><CardTitle>Share of diyas found, per side</CardTitle><CardDescription>Solid: left. Dashed: right.</CardDescription></CardHeader>
+                  <CardHeader><CardTitle>Share of diyas found, per side</CardTitle><CardDescription>Solid: left. Dashed: right.{side === "R" ? " This person practises for the right side." : ""}</CardDescription></CardHeader>
                   <CardContent id="trend" className="pt-3">
-                    {points.length ? <TrendChart points={points} band={band} /> : <p className="m-0 text-muted-foreground">No sessions yet.</p>}
+                    {points.length ? <TrendChart points={points} band={band} bandSide={side} /> : <p className="m-0 text-muted-foreground">No sessions yet.</p>}
                     {band && <p id="band-note" className="m-0 mt-2 text-[13px] text-muted-foreground">Shaded: {data!.patient.name}’s usual change from one session to the next (±{Math.round(band.spread * 100)} points). A change inside it may be chance.</p>}
                   </CardContent>
                 </Card>
@@ -285,6 +289,14 @@ export function Doctor() {
                         <div className="seg">
                           {HINT_DELAYS.map((d) => (
                             <label key={d}><input type="radio" name="plan-delay" value={d} checked={form.hintDelayS === d} onChange={() => setPlanForm({ ...form, hintDelayS: d })} /><span>{d} s</span></label>
+                          ))}
+                        </div>
+                      </fieldset>
+                      <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+                        <legend className="mb-2 text-[14px] font-medium">Neglected side</legend>
+                        <div className="seg">
+                          {(["L", "R"] as const).map((sd) => (
+                            <label key={sd}><input type="radio" name="plan-side" value={sd} checked={form.side === sd} onChange={() => setPlanForm({ ...form, side: sd })} /><span>{sd === "L" ? "Left" : "Right"}</span></label>
                           ))}
                         </div>
                       </fieldset>
