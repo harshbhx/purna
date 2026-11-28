@@ -92,13 +92,19 @@ for (const scheme of ["light", "dark"] as const) {
     });
 
     test("every docs page", async ({ page }) => {
-      test.setTimeout(120_000); // 11 pages, each scanned
-      for (const id of ["overview", "safety", "setup", "carers", "therapists", "measures", "privacy", "terms", "accessibility", "evidence", "report"]) {
+      test.setTimeout(150_000); // 13 pages, each scanned
+      for (const id of ["overview", "clinicians", "safety", "setup", "carers", "therapists", "measures", "privacy", "terms", "accessibility", "evidence", "research", "report"]) {
         await page.goto(`/docs#${id}`);
         await expect(page.locator("#doc-title")).toBeVisible();
-        await expect(page.getByRole("navigation", { name: "Documentation" }).locator(`a[href="#${id}"]`)).toHaveAttribute("aria-current", "page");
+        // On a phone the menu is folded away, so check the link without needing it on screen.
+        await expect(page.locator(`nav[aria-label="Documentation"] a[href="#${id}"]`)).toHaveAttribute("aria-current", "page");
         await scan(page, `docs: ${id}`);
       }
+      // The open menu (on a phone) or the sidebar (on a desktop) passes too.
+      const menu = page.locator("#doc-menu");
+      if (await menu.isVisible()) await menu.click();
+      await expect(page.getByRole("navigation", { name: "Documentation" })).toBeVisible();
+      await scan(page, "docs: menu open");
     });
 
     test("the error pages", async ({ page }) => {

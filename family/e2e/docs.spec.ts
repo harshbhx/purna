@@ -2,7 +2,7 @@
 import { expect, test } from "@playwright/test";
 import { watchConsole } from "./helpers";
 
-const PAGES = ["overview", "judges", "safety", "setup", "carers", "therapists", "measures", "results", "evidence", "architecture", "glossary", "privacy", "terms", "accessibility", "report"];
+const PAGES = ["overview", "judges", "clinicians", "safety", "setup", "carers", "therapists", "measures", "results", "evidence", "research", "architecture", "glossary", "privacy", "terms", "accessibility", "report"];
 
 test("the footer's Safety link opens the safety page", async ({ page }) => {
   await page.goto("/");
@@ -23,18 +23,40 @@ test("every page loads without errors and without sideways scroll on a small pho
   expect(problems).toEqual([]);
 });
 
-test("moving between pages updates the menu, the title and the page", async ({ page }) => {
+test("moving between pages updates the menu, the title and the page", async ({ page, isMobile }) => {
   await page.goto("/docs");
   await expect(page.getByRole("heading", { level: 1, name: "Purna documentation" })).toBeVisible();
   const menu = page.getByRole("navigation", { name: "Documentation" });
+  if (isMobile) {
+    // On a phone the pages fold into one button that says where you are.
+    await expect(menu).toBeHidden();
+    await page.getByRole("button", { name: /All pages/ }).click();
+  }
   await menu.getByRole("link", { name: "Guide for therapists" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Guide for therapists" })).toBeVisible();
   await expect(page).toHaveTitle("Guide for therapists: Purna docs");
-  await expect(menu.getByRole("link", { name: "Guide for therapists" })).toHaveAttribute("aria-current", "page");
+  if (isMobile) {
+    await expect(menu).toBeHidden();
+    await expect(page.getByRole("button", { name: /Guide for therapists/ })).toHaveAttribute("aria-expanded", "false");
+  } else await expect(menu.getByRole("link", { name: "Guide for therapists" })).toHaveAttribute("aria-current", "page");
   await page.getByRole("navigation", { name: "Previous and next page" }).getByRole("link", { name: /What the numbers mean/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "What the numbers mean" })).toBeVisible();
   await page.goBack();
   await expect(page.getByRole("heading", { level: 1, name: "Guide for therapists" })).toBeVisible();
+});
+
+test("the / key jumps to search, and clinicians find their briefing and the research", async ({ page }) => {
+  await page.goto("/docs#overview");
+  await page.locator("#doc-body").focus();
+  await page.keyboard.press("/");
+  await expect(page.locator("#doc-search")).toBeFocused();
+  await page.keyboard.type("pilot");
+  const results = page.getByRole("list", { name: "Search results" });
+  await expect(results.getByRole("link", { name: /Research/ })).toBeVisible();
+  await results.getByRole("link", { name: /For clinicians/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "For clinicians" })).toBeVisible();
+  await expect(page.locator("#doc-body")).toContainText("not a medical device");
+  await page.getByRole("link", { name: "Example therapist view" }).first().isVisible();
 });
 
 test("printing keeps the page and drops the menus", async ({ page, isMobile }) => {

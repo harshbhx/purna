@@ -1,0 +1,112 @@
+# Research
+
+The question Purna asks, every source we read, how Purna compares with what already exists, and the study we'd like to run next. [Evidence and limits](#evidence) is the short argument; this page is the full library behind it.
+
+## The question
+
+**Can a short table task on lightweight glasses give a stroke survivor useful home practice, and give their therapist an honest view of left-side search between visits?**
+
+Purna doesn't ask whether glasses treat neglect. The evidence that any neglect therapy changes daily life is very uncertain, so we start smaller: is the practice acceptable at home, and are the numbers useful to the person who already treats the patient?
+
+## Why it matters, worldwide
+
+| Finding | Source |
+|---|---|
+| There are almost 12 million new strokes each year; one in four people over 25 will have a stroke in their lifetime | [World Stroke Organization fact sheet 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC11786524/) |
+| An estimated 2.4 billion people live with a condition that could benefit from rehabilitation | [WHO, Rehabilitation](https://www.who.int/news-room/fact-sheets/detail/rehabilitation) |
+| In low- and middle-income countries, more than half of the people who need rehabilitation don't receive it | [WHO, Bulletin 2022](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9589387/) |
+| Neglect follows roughly 40% of right-hemisphere and 20% of left-hemisphere strokes | [UEA review](https://ueaeprints.uea.ac.uk/id/eprint/78250/1/Accepted_Manuscript.pdf) |
+| One example of the gap: in a multicentre study in India, 76% of survivors got physiotherapy but only 7.6% got occupational therapy, the discipline that usually treats neglect | [INSPIRE](https://pubmed.ncbi.nlm.nih.gov/37114983/) |
+| Another: India has about 1,000 rehabilitation physicians for a population of over a billion | [WHO STARS review](https://bvbvf1.bib-bvb.de/vufind/PrimoRecord/cdi_proquest_journals_2921226767) |
+
+The pattern is the same in many countries: therapy time is scarce, clinics are far from home, and the weeks between visits are when practice happens or doesn't.
+
+## How we research
+
+1. **Open the source.** Every row on this site links to a page we opened and read. We never cite a search snippet.
+2. **Paraphrase, and say what we took from it.** Each row ends with what Purna does because of it.
+3. **Change the claim, not the source.** When a source disagrees with something we say, we change what we say.
+4. **Label what's proven.** Software we've tested is "logic proven". How it feels on real glasses to a stroke survivor is "feel unproven" until someone tries it.
+
+## The library
+
+### The problem
+
+| Finding | Source | What Purna does with it |
+|---|---|---|
+| Daily life breaks on the affected side: food left on the plate, words missed, the door frame bumped | [StrokEngine](https://strokengine.ca/en/?p=3486) | The dining table is the setting |
+| People unaware of their deficit struggle with strategy training; awareness problems and neglect often occur together | [Kortte & Hillis](https://pmc.ncbi.nlm.nih.gov/articles/PMC3039433) | The replay shows the person their own search instead of telling them |
+| Showing patients where they looked during search improved neglect and self-awareness more than usual occupational therapy in a crossover study | [Kobe University thesis](https://da.lib.kobe-u.ac.jp/da/kernel/D1008330/D1008330.pdf) | The replay, the missed diyas and the attention map |
+| Neurorehabilitation lacks skilled professionals and has a wide rural–urban divide | [Gandhi et al. 2025](https://e-space.mmu.ac.uk/640396/1/Unmet%20needs%20of%20neurorehab_IRJ.pdf) | The read-only therapist link lets one therapist follow many patients |
+| Family-led rehabilitation in a 14-hospital trial did not reduce death or dependency; the authors don't support moving rehab tasks to family | [ATTEND, Lancet 2017](https://researchonline.lshtm.ac.uk/4052645) | The family watches and encourages; the therapist sets the therapy |
+
+### What the therapy research says
+
+| Finding | Source | What Purna does with it |
+|---|---|---|
+| Visual scanning training improves visual scanning | [NCBI Bookshelf](https://www.ncbi.nlm.nih.gov/books/NBK585577/) | The core task is a scanning search |
+| Whether neglect therapies improve independence in daily life is very uncertain | [Cochrane review](https://pmc.ncbi.nlm.nih.gov/articles/PMC8247630/) | "Practice", never "treatment"; every result says "not a diagnosis" |
+| Leftward smooth pursuit reduces neglect; rightward may make it worse | [VR eye-movement training review](https://www.elsevier.es/es-revista-international-journal-clinical-health-psychology-355-articulo-virtual-reality-eye-movement-training-S1697260025000870) | The warm-up only moves left, and a test fails the build if that changes |
+| Optokinetic stimulation on a see-through head-mounted display improved hemispatial neglect | [Choi et al. 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4678567) | The closest precedent for glasses |
+| Home visuomotor training: two supervised sessions, then ten self-run | [Rossit et al. 2017](https://research-portal.uea.ac.uk/en/publications/efficacy-of-home-based-visuomotor-feedback-training-in-stroke-pat/) | The therapist can run session one; the patient practises at home |
+| Prism adaptation was delivered at home with help from family | [Fortis et al. 2018](https://archive-ouverte.unige.ch/unige:114458) | The carer starts the session; the therapist designs the plan |
+| Survivors, carers and clinicians were positive about self-administered VR telerehabilitation for neglect | [UEA end-user study](https://ueaeprints.uea.ac.uk/id/eprint/76987/1/Accepted_Manuscript.pdf) | Self-run sessions with a family site |
+| Home computerised neglect therapy is being trialled as telerehabilitation | [NCT04752982](https://clinicaltrials.gov/study/NCT04752982) | Home neglect practice is an active research direction |
+
+### How the measures are scored
+
+| Finding | Source | In Purna |
+|---|---|---|
+| Targets with a gap on the left or right separate neglect of "my left" from neglect of "each object's left" | [Ota test](https://pmc.ncbi.nlm.nih.gov/articles/PMC3358702) | Whole and chipped diyas, with chips on both sides |
+| Egocentric asymmetry from missed targets by side; allocentric asymmetry from false positives by gap side | [Apples Test](https://pmc.ncbi.nlm.nih.gov/articles/PMC3486857/figure/pone-0047821-g001), [scoring](https://pmc.ncbi.nlm.nih.gov/articles/PMC6487998/figure/fig3) | The first two report tiles |
+| The Apples Test has its own cut-offs (omission difference ≥ 3, commission difference ≥ 2 in Italian norms) | [Mancuso et al. 2015](https://iris.uniroma1.it/bitstream/11573/780999/1/Mancuso_Italian_2015.pdf) | The therapist view says those don't carry over to Purna's diyas |
+| Centre of Cancellation summarises spatial bias; above 0.081 on the Bells Test indicated acute neglect, not validated for chronic patients | [Rorden & Karnath 2010](https://pmc.ncbi.nlm.nih.gov/articles/PMC3129646) | Shown as context only, as a dashed line |
+| Fixed cut-offs give false positives that depend on how many targets were found | [J Int Neuropsychol Soc 2020](https://www.psy.ox.ac.uk/publications/1098321) | No pass or fail; watch change over weeks |
+| Search organisation (order, crossings) measures more than counts | [CancellationTools](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4636511/) | Search order, path crossings, revisits |
+| A VR cancellation task correlated with paper tests | [VR cancellation pilot](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7263018/) | Why a head-worn cancellation task is worth testing |
+| Neglect can be worse in far space; VR batteries can test near and far | [Guilbert et al. 2024](https://hal-universite-paris-saclay.archives-ouvertes.fr/LISN/hal-04356042), [EPFL](https://link.springer.com/article/10.1186/s12984-023-01156-1) | A far board 2 m away (add-on) |
+
+### Safety and platform
+
+| Finding | Source | In Purna |
+|---|---|---|
+| Content shouldn't flash more than three times a second | [W3C, WCAG 2.3.1](https://www.w3.org/WAI/WCAG20/Understanding/three-flashes-or-below-threshold) | Nothing in the Lens changes brightness faster; the glow is a smooth 1 Hz |
+| About 7% of people have early seizures after a stroke and about 10% develop epilepsy | [Nandan et al. 2023](https://doaj.org/article/61eb6837ea194f9a896517436d04e9a0) | The flash limit and the seizure warning |
+| Snap asks people prone to seizures or with serious conditions to consult a doctor, and to use Spectacles in a clear space away from open flames | [Spectacles safety warnings](https://support.spectacles.com/hc/en-us/articles/26661227553300-Safety-Warnings-Spectacles-24) | The [safety guide](#safety) and the setup reminder |
+| Spectacles are for people 18 and over | [Spectacles age restrictions](https://support.spectacles.com/hc/en-us/articles/30247528956052-Age-Restrictions) | Adults only |
+| A Lens that uses the internet loses camera frames, location and audio input; hand tracking still works | [Snap: Internet access](https://developers.snap.com/spectacles/about-spectacles-features/apis/internet-access), [Permissions](https://developers.snap.com/spectacles/permission-privacy/overview?lang=en-US) | Purna needs none of those: no camera, no microphone, no location |
+
+## How Purna compares
+
+| | Paper cancellation | Tablet AR (Negami) | VR batteries | Purna |
+|---|---|---|---|---|
+| What you look at | A sheet on the desk | The table through a tablet screen | A virtual room | The real table through clear lenses |
+| Hands | A pen | Touching the screen | Controllers | A pinch in the air |
+| Measures head turns | No | No | Yes | Yes: the attention map |
+| Tested with patients | Decades of use | Yes, including a randomised trial ([JMIR 2023](https://games.jmir.org/2023/1/e40651), [RCT](https://homepage.uni-tuebingen.de/karnath/pdfs_Pub/Stammler%20et%20al_Arch%20Phys%20Med%20Rehabil_2023.pdf)) | Yes ([EPFL](https://link.springer.com/article/10.1186/s12984-023-01156-1)) | **Not yet** |
+
+Negami showed that patients like neglect practice on a tablet. Purna's bet is that glasses turn "look to the left" into a real head turn, which is both the exercise and something the glasses can measure.
+
+## Open questions
+
+| Question | How we'd answer it |
+|---|---|
+| Is a 4-minute session comfortable for a stroke survivor wearing Spectacles? | Supervised sessions with a therapist present; comfort and fatigue ratings after each |
+| Can people with a weaker hand pinch reliably? | Count missed and accidental pinches in supervised sessions |
+| Is the bell's direction clear on real glasses? | Ask after each hint; compare the next head turn with the cue side |
+| Do Purna's measures agree with standard tests? | Run Purna alongside the Bells Test, the Apples Test and the Catherine Bergego Scale |
+| Is head direction a fair stand-in for gaze? | Compare with eye tracking where available; people can look left with their eyes alone |
+| Do therapists find the report useful? | Interviews and a short usability questionnaire after reading real reports |
+
+## A pilot we'd like to run
+
+This is a proposal, not a study that has started. It would need ethics approval and a clinical partner.
+
+- **Who:** adults with left spatial neglect after a stroke who are already under a therapist's care, can sit at a table for ten minutes, and have no history of seizures.
+- **Design:** two supervised sessions with the therapist, then two weeks of home sessions with a carer nearby, following the pattern of [Rossit et al.](https://research-portal.uea.ac.uk/en/publications/efficacy-of-home-based-visuomotor-feedback-training-in-stroke-pat/).
+- **Measures:** comfort and fatigue, sessions completed, pinch accuracy, Purna's own results, and standard assessments at the start and the end.
+- **What we'd learn:** whether people can use it at home, whether therapists find it useful, and how Purna's numbers relate to standard tests. Not whether it improves daily life; that needs a larger trial.
+
+If you can help design or host this, please read [For clinicians](#clinicians) or write to [harshbhx@gmail.com](mailto:harshbhx@gmail.com).
+
+Last reviewed: 28 November 2026.
