@@ -19,6 +19,7 @@ import {
   Phase,
   PinchKind,
   Settings,
+  Side,
   Space,
   withDefaults,
 } from "./PurnaTypes";
@@ -35,6 +36,8 @@ export interface EngineFrame {
   phase: Phase;
   phaseChanged: boolean;
   cue: Cue;
+  /** Where hints come from: the neglected side. The bell plays and the beam glows on this edge. */
+  cueSide: Side;
   beamLevel: number;
   drift?: DriftFrameItem[];
 }
@@ -80,10 +83,10 @@ export class PurnaEngine {
       near: this.makeField(NEAR_FIELD, generateLayout(NEAR_FIELD, p.near, p.near, s, p.nearSizeCm, p.nearGapCm)),
       far: this.makeField(FAR_FIELD, this.settings.far ? generateLayout(FAR_FIELD, p.far, p.far, s, FAR_SIZE_CM, FAR_GAP_CM) : []),
     };
-    this.cues = new CueTracker(this.settings.hintDelayS, this.settings.beamStart);
+    this.cues = new CueTracker(this.settings.hintDelayS, this.settings.beamStart, this.settings.side);
     if (this.settings.drift) {
       this.tasks.push("drift");
-      this.driftPlan = planDrift(s, this.settings.driftS);
+      this.driftPlan = planDrift(s, this.settings.driftS, this.settings.side);
     }
     this.tasks.push("near");
     if (this.settings.far) this.tasks.push("far");
@@ -126,7 +129,7 @@ export class PurnaEngine {
   }
 
   private frame(changed: boolean, cue: Cue): EngineFrame {
-    const f: EngineFrame = { phase: this._phase, phaseChanged: changed, cue, beamLevel: this.cues.beamLevel };
+    const f: EngineFrame = { phase: this._phase, phaseChanged: changed, cue, cueSide: this.settings.side, beamLevel: this.cues.beamLevel };
     return f;
   }
 
@@ -160,10 +163,12 @@ export class PurnaEngine {
     }
   }
 
-  private darkLeftWhole(space: Space): number {
+  /** Whole diyas still dark on the neglected side: hints only fire while there are some. */
+  private darkSideWhole(space: Space): number {
     const st = this.fields[space];
+    const side = this.settings.side;
     let n = 0;
-    for (const it of st.items) if (it.kind === "whole" && it.side === "L" && st.lit.indexOf(it.id) < 0) n++;
+    for (const it of st.items) if (it.kind === "whole" && it.side === side && st.lit.indexOf(it.id) < 0) n++;
     return n;
   }
 
@@ -197,7 +202,7 @@ export class PurnaEngine {
       f.drift = this.driftFrame(elapsed);
       return f;
     }
-    const cue = this.cues.update(t, this.darkLeftWhole(p));
+    const cue = this.cues.update(t, this.darkSideWhole(p));
     return this.frame(false, cue);
   }
 
@@ -293,7 +298,7 @@ export class PurnaEngine {
       lensVersion: LENS_VERSION,
       startedAt: startedAtIso,
       durationS: Math.round((end - this.sessionStartT) * 10) / 10,
-      settings: { preset: s.preset, hintDelayS: s.hintDelayS, beamStart: s.beamStart, drift: s.drift, far: s.far, seed: s.seed },
+      settings: { preset: s.preset, hintDelayS: s.hintDelayS, beamStart: s.beamStart, drift: s.drift, far: s.far, seed: s.seed, side: s.side, theme: s.theme },
       near: this.result("near"),
       far: s.far ? this.result("far") : null,
       drift: s.drift ? { flickers: this.driftPlan ? this.driftPlan.flickers.length : 0, hits: this.driftHits, misses: this.driftMisses } : null,

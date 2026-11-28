@@ -1,19 +1,20 @@
 // Hint timing and beam fading (docs/01-PRD.md L4-L6).
-// A "stuck spell" starts at task start or at the last lit diya. While whole diyas on the left are
-// still dark: Hint 1 after `delay` seconds, Hint 2 after 2 x `delay`, then silence until a diya is lit.
+// A "stuck spell" starts at task start or at the last lit diya. While whole diyas on the neglected side
+// (left by default, right when the setup says so) are still dark: Hint 1 after `delay` seconds, Hint 2
+// after 2 x `delay`, then silence until a diya is lit.
 // Hints only point to the side; nothing here knows which diya is missing, on purpose.
 
 import { Cue, Side, clamp } from "./PurnaTypes";
 
 /** 0 = no hint due, 1 = Hint 1 due, 2 = Hint 2 due. Pure function of the stuck time. */
-export function cueLevel(idleS: number, darkLeftWhole: number, delayS: number): 0 | 1 | 2 {
-  if (darkLeftWhole <= 0) return 0;
+export function cueLevel(idleS: number, darkSideWhole: number, delayS: number): 0 | 1 | 2 {
+  if (darkSideWhole <= 0) return 0;
   if (idleS >= 2 * delayS) return 2;
   if (idleS >= delayS) return 1;
   return 0;
 }
 
-/** Left finds without a hint needed before the beam dims one step. */
+/** Finds on the neglected side without a hint needed before the beam dims one step. */
 export const UNCUED_LEFT_FINDS_PER_STEP = 4;
 
 export class CueTracker {
@@ -24,9 +25,11 @@ export class CueTracker {
   private beam: number;
   private h1 = 0;
   private h2 = 0;
+  private side: Side;
 
-  constructor(delayS: number, beamStart: number) {
+  constructor(delayS: number, beamStart: number, side: Side = "L") {
     this.delayS = delayS;
+    this.side = side;
     this.beam = Math.round(clamp(beamStart, 0, 3));
   }
 
@@ -53,7 +56,7 @@ export class CueTracker {
 
   /** A whole diya was lit. Ends the stuck spell; may dim the beam. */
   onLit(t: number, side: Side): void {
-    if (side === "L") {
+    if (side === this.side) {
       if (this.spellLevel === 0) {
         this.uncuedLeftStreak++;
         if (this.uncuedLeftStreak >= UNCUED_LEFT_FINDS_PER_STEP) {
@@ -69,8 +72,8 @@ export class CueTracker {
   }
 
   /** Call every frame. Returns "hint1"/"hint2" only on the frame the hint fires. */
-  update(t: number, darkLeftWhole: number): Cue {
-    const due = cueLevel(t - this.lastLitT, darkLeftWhole, this.delayS);
+  update(t: number, darkSideWhole: number): Cue {
+    const due = cueLevel(t - this.lastLitT, darkSideWhole, this.delayS);
     if (due <= this.spellLevel) return "none";
     if (this.spellLevel === 0) {
       this.spellLevel = 1;

@@ -1,8 +1,8 @@
 // What to try next time, from the last few sessions. The setup panel preselects it; the carer can always change it.
 // Rules are deliberately simple and explainable: two clean sessions in a row → a step harder; a hard session
-// (under half the left found and 3+ hints) → a step easier; otherwise stay. "Harder" means a bigger table, then
+// (under half the neglected side found and 3+ hints) → a step easier; otherwise stay. "Harder" means a bigger table, then
 // less help (a longer wait before the hint). Pure: no Lens globals, ES2019.
-import { Preset } from "./PurnaTypes";
+import { Preset, Side } from "./PurnaTypes";
 import { SessionJson } from "./Report";
 
 /** The few numbers the Lens needs to keep from each session (small enough for persistent storage). */
@@ -14,6 +14,8 @@ export interface SessionBrief {
   rightHits: number;
   rightTotal: number;
   hints: number;
+  /** The neglected side the session was set for; absent means left. */
+  side?: Side;
 }
 
 export interface NextStep {
@@ -22,6 +24,8 @@ export interface NextStep {
   change: "harder" | "easier" | "same" | "start" | "therapist";
   /** One short sentence for the setup panel, in the same plain words as the report card. */
   reason: string;
+  /** The neglected side to preselect: the therapist's choice, else the last session's, else left. */
+  side?: Side;
 }
 
 export const PRESET_ORDER: Preset[] = ["easy", "standard", "hard"];
@@ -37,6 +41,7 @@ export function briefOf(s: SessionJson): SessionBrief {
     rightHits: s.near.rightHits,
     rightTotal: s.near.rightTotal,
     hints: s.cues.hint1 + s.cues.hint2,
+    side: s.settings.side === "R" ? "R" : "L",
   };
 }
 
@@ -45,7 +50,9 @@ function clean(b: SessionBrief): boolean {
 }
 
 function hard(b: SessionBrief): boolean {
-  return b.leftTotal > 0 && b.leftHits / b.leftTotal < 0.5 && b.hints >= 3;
+  const hits = b.side === "R" ? b.rightHits : b.leftHits;
+  const total = b.side === "R" ? b.rightTotal : b.leftTotal;
+  return total > 0 && hits / total < 0.5 && b.hints >= 3;
 }
 
 /** Nearest offered hint delay, so an odd stored value still steps sensibly. */
@@ -59,6 +66,13 @@ const NAME: { [k in Preset]: string } = { easy: "Easy", standard: "Standard", ha
 
 /** Suggests the next session's level and hint delay. `recentNewestFirst` may be empty. */
 export function suggestNext(recentNewestFirst: SessionBrief[]): NextStep {
+  const out = suggestLevel(recentNewestFirst);
+  const last = recentNewestFirst[0];
+  out.side = last && last.side === "R" ? "R" : "L";
+  return out;
+}
+
+function suggestLevel(recentNewestFirst: SessionBrief[]): NextStep {
   const last = recentNewestFirst[0];
   if (!last) return { preset: "standard", hintDelayS: 6, change: "start", reason: "First practice: Standard, hint after 6 s." };
   const p = PRESET_ORDER.indexOf(last.preset);
@@ -69,12 +83,12 @@ export function suggestNext(recentNewestFirst: SessionBrief[]): NextStep {
   if (sameSetup && clean(last) && clean(prev)) {
     if (p < PRESET_ORDER.length - 1) {
       const next = PRESET_ORDER[p + 1];
-      return { preset: next, hintDelayS: HINT_DELAYS[d], change: "harder", reason: `Every diya found without hints, twice in a row. Try ${NAME[next]}.` };
+      return { preset: next, hintDelayS: HINT_DELAYS[d], change: "harder", reason: `Everything found without hints, twice in a row. Try ${NAME[next]}.` };
     }
     if (d < HINT_DELAYS.length - 1) {
-      return { preset: last.preset, hintDelayS: HINT_DELAYS[d + 1], change: "harder", reason: `Every diya found without hints, twice in a row. Try the hint after ${HINT_DELAYS[d + 1]} s.` };
+      return { preset: last.preset, hintDelayS: HINT_DELAYS[d + 1], change: "harder", reason: `Everything found without hints, twice in a row. Try the hint after ${HINT_DELAYS[d + 1]} s.` };
     }
-    return { preset: last.preset, hintDelayS: HINT_DELAYS[d], change: "same", reason: "Every diya found on the hardest setting. Keep going." };
+    return { preset: last.preset, hintDelayS: HINT_DELAYS[d], change: "same", reason: "Everything found on the hardest setting. Keep going." };
   }
 
   if (hard(last)) {
@@ -97,6 +111,8 @@ export interface TherapistPlan {
   hintDelayS: number;
   /** When the therapist set it, ISO 8601. */
   setAt: string;
+  /** The neglected side; absent means left. */
+  side?: Side;
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -114,10 +130,12 @@ export function chooseNext(recentNewestFirst: SessionBrief[], plan?: TherapistPl
   const delay = HINT_DELAYS[delayIndex(plan.hintDelayS)];
   const d = new Date(plan.setAt);
   const when = isNaN(d.getTime()) ? "" : " on " + d.getUTCDate() + " " + MONTHS[d.getUTCMonth()];
+  const side: Side = plan.side === "R" ? "R" : "L";
   return {
     preset: plan.preset,
     hintDelayS: delay,
     change: "therapist",
-    reason: "Set by your therapist" + when + ": " + NAME[plan.preset] + ", hint after " + delay + " s.",
+    reason: "Set by your therapist" + when + ": " + NAME[plan.preset] + ", hint after " + delay + " s" + (side === "R" ? ", right side." : "."),
+    side,
   };
 }

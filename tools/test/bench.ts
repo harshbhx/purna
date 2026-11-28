@@ -6,7 +6,7 @@ import { Item, NEAR_FIELD, Settings, yawFromForward } from "../../Assets/Scripts
 import { SessionJson } from "../../Assets/Scripts/Core/Report";
 import { rng, shuffled } from "../../Assets/Scripts/Core/Rng";
 
-export type Player = "healthy" | "leftNeglect" | "objectNeglect";
+export type Player = "healthy" | "leftNeglect" | "objectNeglect" | "rightNeglect";
 
 const DT = 0.1; // simulation step, seconds
 const FIND_EVERY = 1.0; // a find takes about a second
@@ -27,7 +27,11 @@ function sweepOrder(items: Item[]): Item[] {
 }
 
 export function runPlayer(player: Player, seed: number, settings?: Partial<Settings>): SessionJson {
-  const e = new PurnaEngine({ seed, ...settings });
+  // A right-neglect player is the left-neglect player mirrored, on a session set up for the right side.
+  const right = player === "rightNeglect";
+  const neglect = player === "leftNeglect" || right;
+  const m = right ? -1 : 1; // mirror x: a right-neglect player ignores the right of +12 cm
+  const e = new PurnaEngine({ seed, ...(right ? { side: "R" as const } : {}), ...settings });
   const r = rng(seed * 31 + 7);
   e.start(0);
   let t0 = 0;
@@ -59,7 +63,7 @@ export function runPlayer(player: Player, seed: number, settings?: Partial<Setti
   let queue: Item[];
   if (player === "healthy") queue = sweepOrder(wholes);
   else if (player === "objectNeglect") queue = sweepOrder(wholes.concat(chippedLeftGap));
-  else queue = shuffled(wholes.filter((i) => i.x > NEGLECT_EDGE), r);
+  else queue = shuffled(wholes.filter((i) => m * i.x > NEGLECT_EDGE), r);
 
   let next = t0 + FIND_EVERY;
   let lastHintT = -Infinity;
@@ -75,20 +79,21 @@ export function runPlayer(player: Player, seed: number, settings?: Partial<Setti
     let target: Item | undefined;
     if (queue.length > 0) {
       target = queue.shift();
-    } else if (player === "leftNeglect" && t - lastHintT < 3) {
+    } else if (neglect && t - lastHintT < 3) {
       // Cueing helps a little: the nearest unlit left diya that's still within reach.
       const lit = e.litIds("near");
       const reachable = wholes
-        .filter((i) => i.x <= NEGLECT_EDGE && i.x > CUED_REACH && lit.indexOf(i.id) < 0)
-        .sort((a, b) => b.x - a.x);
+        .filter((i) => m * i.x <= NEGLECT_EDGE && m * i.x > CUED_REACH && lit.indexOf(i.id) < 0)
+        .sort((a, b) => m * b.x - m * a.x);
       target = reachable[0];
     }
     if (target) {
-      yaw = player === "leftNeglect" && t - lastHintT >= 3 ? Math.min(yawTo(target), 8) : yawTo(target);
+      // Yaw is positive to the left, so mirroring x mirrors yaw too.
+      yaw = neglect && t - lastHintT >= 3 ? m * Math.min(m * yawTo(target), 8) : yawTo(target);
       e.pinch(t, target.id, yaw);
       next = t + FIND_EVERY;
     } else {
-      yaw = player === "leftNeglect" ? -5 : 0;
+      yaw = neglect ? -5 * m : 0;
     }
   }
   if (e.phase === "near") {
