@@ -1,5 +1,5 @@
 // PurnaSelfTest: runs the done-criteria checks inside the Lens and prints PASS / FAIL lines to the Logger.
-// Off by default and never referenced by PurnaController. Covers c1, c2 (slice 1), the yaw sign and c3, c6 (slice 2), c4 (slice 3).
+// Off by default and never referenced by PurnaController. Covers c1, c2 (slice 1), the yaw sign and c3, c6 (slice 2), c4 (slice 3), c5 (slice 4), c10 (feel-neglect view).
 // Each check is written so it can be ported to a LEAF scenario (docs/06-TESTING.md §3).
 //
 // Steps wait for a condition (with a timeout) instead of a fixed time, because the Preview can stall
@@ -19,6 +19,10 @@ export class PurnaSelfTest extends BaseScriptComponent {
   @input controller: PurnaController;
   @input camera: SceneObject;
   @input delayS: number = 0.5;
+  /** Off by default: when on, one test sends a real session to the live Purna Family site (https is required; http is blocked). */
+  @input liveSend: boolean = false;
+  /** Off by default: when on, the run ends with a realistic session left on screen (report card showing) for screenshots. */
+  @input showcase: boolean = false;
 
   private results: string[] = [];
   private queue: Wait[] = [];
@@ -165,6 +169,9 @@ export class PurnaSelfTest extends BaseScriptComponent {
       },
     });
     this.queueC4();
+    this.queueC5();
+    this.queueC10();
+    if (this.showcase) this.queueShowcase();
   }
 
   /** c4: replay. Light three whole diyas in a known order, finish, and check the thread, pulses and attention map. */
@@ -236,6 +243,260 @@ export class PurnaSelfTest extends BaseScriptComponent {
       end: (ok) => this.check("c4", "Replay button hook plays it again", ok, "not playing"),
     });
     this.step({ until: () => c.getState().replayDone, timeoutS: 15, end: () => {} });
+  }
+
+  /** c5: the comfort question, the report card, the Logger record and Send to family. */
+  private queueC5() {
+    const c = this.controller;
+    const LIVE = "https://purna.dualmindlab.tech/api/v1/sessions";
+    const UNREACHABLE = "https://127.0.0.1:9/api/v1/sessions";
+    let sawComfortBeforeReplayDone = false;
+
+    // A short session with sharing on: light three whole diyas, finish, wait for the comfort question.
+    this.step({
+      begin: () => {
+        c.fastHints = false;
+        c.endpoint = UNREACHABLE;
+        c.start({ share: true });
+        const s = c.getState();
+        s.items.filter((i) => i.kind === "whole").slice(0, 3).forEach((i) => c.pinchItem(i.id));
+        c.finishTask();
+      },
+      until: () => {
+        const s = c.getState();
+        if (s.cardMode === "comfort" && !s.replayDone) sawComfortBeforeReplayDone = true;
+        return s.cardMode === "comfort";
+      },
+      timeoutS: 15,
+      end: (ok) => {
+        const s = c.getState();
+        const labels = s.cardButtons.slice().sort().join(",");
+        this.check("c5", "after the replay: How did that feel? with Fine, Tired, Dizzy", ok && s.cardText.title === "How did that feel?" && labels === "Dizzy,Fine,Tired", "mode " + s.cardMode + ", text " + JSON.stringify(s.cardText) + ", buttons " + labels);
+        this.check("c5", "the question waits for the replay to end", ok && !sawComfortBeforeReplayDone, "it appeared during the replay");
+      },
+    });
+
+    // Dizzy: the stop advice, comfort recorded, the Logger line written.
+    this.step({
+      begin: () => c.pressCard("Dizzy"),
+      until: () => c.getState().cardMode === "report",
+      timeoutS: 5,
+      end: (ok) => {
+        const s = c.getState();
+        const j = s.session;
+        const t = s.cardText;
+        this.check("c5", "Dizzy shows the report card with the stop advice", ok && !!t.dizzy && t.dizzy.indexOf("Stop for today.") === 0, JSON.stringify(t));
+        this.check("c5", "the session JSON is valid and carries comfort: dizzy", !!j && j.schema === "purna.session.v1" && j.comfort === "dizzy", "session " + (j ? j.schema + " comfort " + j.comfort : "null"));
+        this.check("c5", "the full session was printed to the Logger", s.logged && !!j && JSON.stringify(j).length < 65536, "logged " + s.logged);
+        if (j) {
+          const n = j.near;
+          const expect = { t1l: n.leftHits + " / " + n.leftTotal + " left", t1r: n.rightHits + " / " + n.rightTotal + " right", t2l: "Gap on left   " + n.fpChipLeft, t2r: "Gap on right   " + n.fpChipRight };
+          const same = t.t1l === expect.t1l && t.t1r === expect.t1r && t.t2l === expect.t2l && t.t2r === expect.t2r;
+          this.check("c5", "the four tiles match the session numbers", same, JSON.stringify(t) + " vs " + JSON.stringify(expect));
+          this.check("c5", "tile titles and the disclaimer use the exact strings", t.t1 === "Left vs right" && t.t2 === "Chipped diyas" && t.t3 === "Search order" && t.t4 === "Head turn" && t.disc === "Practice result, not a diagnosis. Share it with your therapist.", JSON.stringify(t));
+          this.check("c5", "head turn reads degrees toward the neglected side", /^[0-9]+° left$/.test(t.t4a || ""), "t4a " + t.t4a);
+        }
+        const labels = s.cardButtons.slice().sort().join(",");
+        this.check("c5", "sharing on: Replay, Send to family, Done", labels === "Done,Replay,Send to family", labels);
+      },
+    });
+
+    // No network: the fallback message, and the data is still in the Logger.
+    this.step({
+      begin: () => c.pressCard("Send to family"),
+      until: () => c.getState().sendStatus === "failed",
+      timeoutS: 14,
+      end: (ok) => {
+        const s = c.getState();
+        this.check("c5", "no network: Couldn't send. Saved to the Logger.", ok && s.cardText.fail === "Couldn't send. Saved to the Logger." && s.logged, "status " + s.sendStatus + ", text " + JSON.stringify(s.cardText.fail));
+      },
+    });
+
+    // A reachable endpoint (the live Purna Family site, opt-in): the pairing code appears in large letters.
+    if (!this.liveSend) print("[SelfTest] SKIP c5 reachable send (turn on liveSend to post one session to the live site)");
+    else this.step({
+      begin: () => {
+        c.endpoint = LIVE;
+        c.pressCard("Send to family");
+      },
+      until: () => c.getState().sendStatus === "pair" || c.getState().sendStatus === "failed",
+      timeoutS: 14,
+      end: (ok) => {
+        const s = c.getState();
+        this.check("c5", "reachable: the pairing code is shown with the web address", ok && s.sendStatus === "pair" && /^DIYA-[A-Z0-9]{4}$/.test(s.cardText.code || "") && s.cardText.pairline === "Ask your family to enter this code at purna.dualmindlab.tech", "status " + s.sendStatus + ", text " + JSON.stringify(s.cardText));
+      },
+    });
+
+    // Done hides the card.
+    this.step({
+      begin: () => c.pressCard("Done"),
+      until: () => c.getState().cardMode === "hidden",
+      timeoutS: 3,
+      end: (ok) => this.check("c5", "Done hides the card", ok, "mode " + c.getState().cardMode),
+    });
+
+    // Sharing off: no Send to family button.
+    this.step({
+      begin: () => {
+        c.endpoint = UNREACHABLE;
+        c.start({ share: false });
+        const s = c.getState();
+        s.items.filter((i) => i.kind === "whole").slice(0, 2).forEach((i) => c.pinchItem(i.id));
+        c.finishTask();
+      },
+      until: () => c.getState().cardMode === "comfort",
+      timeoutS: 15,
+      end: () => c.pressCard("Fine"),
+    });
+    this.step({
+      until: () => c.getState().cardMode === "report",
+      timeoutS: 5,
+      end: (ok) => {
+        const s = c.getState();
+        const labels = s.cardButtons.slice().sort().join(",");
+        this.check("c5", "sharing off: only Replay and Done (no Send to family)", ok && labels === "Done,Replay", labels);
+        this.check("c5", "Fine shows no stop advice", !s.cardText.dizzy, JSON.stringify(s.cardText));
+      },
+    });
+  }
+
+  /** Showcase: a believable session, left on screen on the report card (for screenshots and the video). */
+  private queueShowcase() {
+    const c = this.controller;
+    this.step({
+      begin: () => {
+        this.controller.camera = this.realCamera;
+        c.endpoint = "https://127.0.0.1:9/api/v1/sessions";
+        c.start({ share: true, side: "L" });
+        c.setNeglect(0);
+        const s = c.getState();
+        const whole = s.items.filter((i) => i.kind === "whole");
+        const right = whole.filter((i) => i.side === "R");
+        const left = whole.filter((i) => i.side === "L");
+        // The right half first, then most of the left, in a believable order; a chipped one ticks on the way.
+        right.forEach((i) => c.pinchItem(i.id));
+        c.pinchItem(s.items.filter((i) => i.kind === "chipped" && i.side === "R")[0].id);
+        left.slice(0, 4).forEach((i) => c.pinchItem(i.id));
+        c.finishTask();
+      },
+      until: () => c.getState().cardMode === "comfort",
+      timeoutS: 20,
+      end: () => c.pressCard("Tired"),
+    });
+    this.step({ until: () => c.getState().cardMode === "report", timeoutS: 5, end: () => print("[SelfTest] showcase: report card is on screen") });
+  }
+
+  /** Aim the head by turning the probe (the real camera is driven by the preview) and point the controller at it. */
+  private aimProbe(deg: number) {
+    this.probe.getTransform().setWorldRotation(quat.fromEulerVec(new vec3(0, (deg * Math.PI) / 180, 0)));
+    this.controller.camera = this.probe;
+  }
+
+  /** c10: feel-neglect mode, what a person with neglect sees. */
+  private queueC10() {
+    const c = this.controller;
+    const farLeft = () => c.getState().items.filter((i) => i.x <= -14);
+    const farRight = () => c.getState().items.filter((i) => i.x >= 14);
+    const midRight = () => c.getState().items.filter((i) => i.x >= 3);
+    const settled = (want: number) => () => {
+      const s = c.getState();
+      return s.neglect === want && Object.keys(s.seenById).length === 24;
+    };
+
+    // Strong, head straight ahead: the left of the view is gone, the left half of every diya too.
+    this.step({
+      begin: () => {
+        c.start({});
+        c.setNeglect(2);
+        this.aimProbe(0);
+      },
+      until: () => settled(2)() && c.getState().halfHidden,
+      timeoutS: 5,
+      end: (ok) => {
+        const s = c.getState();
+        const goneLeft = farLeft().every((i) => s.seenById[i.id] < 0.05);
+        const seenRight = midRight().every((i) => s.seenById[i.id] > 0.99);
+        this.check("c10", "strong, looking ahead: the diyas on the left are gone", ok && goneLeft && farLeft().length > 3, "left seen " + JSON.stringify(farLeft().map((i) => Math.round(s.seenById[i.id] * 100) / 100)));
+        this.check("c10", "strong: everything right of the gaze stays fully seen", seenRight, "right seen " + JSON.stringify(midRight().map((i) => Math.round(s.seenById[i.id] * 100) / 100)));
+        this.check("c10", "strong: the left half of each diya is dropped", s.halfHidden, "halfHidden " + s.halfHidden);
+        this.check("c10", "strong: the beam on the left edge is unseen until the head turns", s.beamSeen < 0.05, "beamSeen " + s.beamSeen.toFixed(2));
+      },
+    });
+
+    // Turning the head left brings the left side back into view.
+    this.step({
+      begin: () => this.aimProbe(45),
+      until: () => farLeft().every((i) => c.getState().seenById[i.id] > 0.99),
+      timeoutS: 5,
+      end: (ok) => {
+        const s = c.getState();
+        this.check("c10", "turning the head left brings the left diyas back", ok, "left seen " + JSON.stringify(farLeft().map((i) => Math.round(s.seenById[i.id] * 100) / 100)));
+        this.check("c10", "turning left also reveals the beam", s.beamSeen > 0.99, "beamSeen " + s.beamSeen.toFixed(2));
+      },
+    });
+
+    // Mild: fades, never fully gone, whole diyas.
+    this.step({
+      begin: () => {
+        this.aimProbe(0);
+        c.setNeglect(1);
+      },
+      until: () => settled(1)() && !c.getState().halfHidden,
+      timeoutS: 5,
+      end: (ok) => {
+        const s = c.getState();
+        const vals = farLeft().map((i) => s.seenById[i.id]);
+        this.check("c10", "mild: the left fades but is never fully gone, and no half is dropped", ok && vals.every((v) => v >= 0.15 && v < 0.95) && !s.halfHidden, "left seen " + JSON.stringify(vals.map((v) => Math.round(v * 100) / 100)));
+      },
+    });
+
+    // Off: everything back to fully seen.
+    this.step({
+      begin: () => c.setNeglect(0),
+      until: () => settled(0)() && Object.keys(c.getState().seenById).every((k) => c.getState().seenById[Number(k)] > 0.999),
+      timeoutS: 5,
+      end: (ok) => this.check("c10", "off: every diya and the beam are fully seen again", ok && c.getState().beamSeen > 0.999 && !c.getState().halfHidden, "beamSeen " + c.getState().beamSeen),
+    });
+
+    // Family view: what the patient misses stays on screen as a faint ghost; what the patient sees is unchanged.
+    this.step({
+      begin: () => {
+        c.start({});
+        c.setNeglect(2);
+        c.setFamilyView(true);
+        this.aimProbe(0);
+      },
+      until: () => settled(2)() && c.getState().familyView && farLeft().every((i) => c.getState().seenById[i.id] > 0.15),
+      timeoutS: 5,
+      end: (ok) => {
+        const s = c.getState();
+        const ghosts = farLeft().map((i) => s.seenById[i.id]);
+        const ghostOk = ghosts.length > 3 && ghosts.every((v) => v >= 0.2 && v <= 0.26);
+        this.check("c10", "family view: the missed side is a faint ghost (about 22%), not gone", ok && ghostOk, "left seen " + JSON.stringify(ghosts.map((v) => Math.round(v * 100) / 100)));
+        this.check("c10", "family view: what the patient sees is unchanged (full)", midRight().every((i) => s.seenById[i.id] > 0.99), "right seen " + JSON.stringify(midRight().map((i) => Math.round(s.seenById[i.id] * 100) / 100)));
+        c.setFamilyView(false);
+        c.setNeglect(0);
+      },
+    });
+
+    // Neglect on the right (Side = R): the mirror image.
+    this.step({
+      begin: () => {
+        c.start({ side: "R" });
+        c.setNeglect(2);
+        this.aimProbe(0);
+      },
+      until: () => settled(2)() && c.getState().cueSide === "R",
+      timeoutS: 5,
+      end: (ok) => {
+        const s = c.getState();
+        const goneRight = farRight().every((i) => s.seenById[i.id] < 0.05);
+        const seenLeft = c.getState().items.filter((i) => i.x <= -3).every((i) => s.seenById[i.id] > 0.99);
+        this.check("c10", "right-side neglect mirrors it: the right is gone, the left stays", ok && goneRight && seenLeft && farRight().length > 3, "right seen " + JSON.stringify(farRight().map((i) => Math.round(s.seenById[i.id] * 100) / 100)));
+        c.setNeglect(0);
+        this.aimProbe(0);
+      },
+    });
   }
 
   private setCameraYaw(deg: number) {

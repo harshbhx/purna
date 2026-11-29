@@ -1088,6 +1088,8 @@
   ScriptAsset: !<reference> de13e93b-c340-4acd-9206-5ea8ab901eb3
   ScriptInputsDefault:
     delayS: true
+    liveSend: true
+    showcase: true
   ScriptTypesDefault:
     {}
   ScriptInputs:
@@ -1095,6 +1097,8 @@
       controller: !<MappingBased.AssignableType_1> ad0c5daf-be6e-4b0f-9209-a08146a29444
       camera: !<reference.SceneObject> 00000000-0000-0065-0000-000000000064
       delayS: 0.500000
+      liveSend: false
+      showcase: false
   ScriptTypes:
     "":
       {}
@@ -1102,7 +1106,7 @@
   PrefabRemaps:
     []
   Name: Guide
-  Enabled: true
+  Enabled: false
   Layers: 1
   LocalTransform: !<TransformEntity>
     Position: {x: 0.000000, y: 0.000000, z: -100.000000}
@@ -1737,7 +1741,7 @@
   PrefabRemaps:
     []
   Name: Guide
-  Enabled: true
+  Enabled: false
   Layers: 1
   LocalTransform: !<TransformEntity>
     Position: {x: 0.000000, y: 0.000000, z: -100.000000}
@@ -3053,6 +3057,10 @@
     fastHints: true
     preset: true
     side: true
+    endpoint: true
+    share: true
+    neglect: true
+    familyView: true
   ScriptTypesDefault:
     {}
   ScriptInputs:
@@ -3074,6 +3082,12 @@
       tickSound: !<reference.AudioTrackAsset> 1008f28d-ccac-4865-abae-3338c87e95a1
       bellSound: !<reference.AudioTrackAsset> 7ec31137-a98b-4ca6-926b-aee60c77504f
       beamMaterial: !<reference.Material> 59c17af4-5bf4-4ec0-9329-14f218ff153c
+      buttonPrefab: !<reference.ObjectPrefab> c6634e37-b185-4112-aecd-b47a832c89d1
+      textMaterial: !<reference.Material> b7768f04-ce8d-4cc0-ad8e-e42117ca5223
+      endpoint: ""
+      share: false
+      neglect: !<float> 0.000000
+      familyView: false
   ScriptTypes:
     "":
       {}

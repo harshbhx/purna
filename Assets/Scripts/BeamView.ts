@@ -26,6 +26,7 @@ export class BeamView {
   private sweepT = -1; // < 0 = not sweeping
   private sweepTotal = 0;
   private visible = true;
+  private vis = 1; // feel-neglect mode scales the beam too
 
   constructor(parent: SceneObject, box: RenderMesh, material: Material) {
     this.root = global.scene.createSceneObject("Beam");
@@ -34,6 +35,7 @@ export class BeamView {
     v.mesh = box;
     this.mat = material.clone();
     this.mat.mainPass.blendMode = BlendMode.Normal;
+    this.mat.mainPass.depthWrite = false;
     this.mat.mainPass.baseColor = new vec4(BEAM.x, BEAM.y, BEAM.z, 0);
     v.mainMaterial = this.mat;
     this.root.getTransform().setLocalScale(new vec3(BEAM_WIDTH_CM, BEAM_HEIGHT_CM, BEAM_DEPTH_CM));
@@ -58,6 +60,16 @@ export class BeamView {
   setVisible(v: boolean) {
     this.visible = v;
     this.root.enabled = v;
+  }
+
+  /** Feel-neglect mode: scale how much of the beam is seen (1 = all). */
+  setVisibility(a: number) {
+    this.vis = Math.max(0, Math.min(1, a));
+  }
+
+  /** Where the beam stands now, in field-relative cm. */
+  currentX(): number {
+    return this.root.getTransform().getLocalPosition().x;
   }
 
   /** Beam level 0..3 from the engine (3 = full). */
@@ -103,7 +115,7 @@ export class BeamView {
     if (this.sweepT >= 0 || this.pulseLeft > 0) target = Math.max(target, 0.6);
     const step = Math.min(1, dt * BASE_FADE_PER_S);
     this.opacity += (target - this.opacity) * step;
-    const shown = Math.min(1, this.opacity + 0.3 * swell);
+    const shown = Math.min(1, this.opacity + 0.3 * swell) * this.vis;
     this.mat.mainPass.baseColor = new vec4(BEAM.x, BEAM.y, BEAM.z, shown);
 
     // Sweep: edge -> centre -> edge, eased.
