@@ -193,7 +193,7 @@ test("right-side neglect and other objects: the bell comes from the right, apple
   await expect(page.getByText(/from (your|the) left/)).toHaveCount(0);
   await page.getByRole("button", { name: "Finish" }).click();
   await expect(page.getByRole("heading", { name: "Your search" })).toBeVisible();
-  await expect(page.locator("#play-measures")).toContainText("° right");
+  await expect(page.locator("#play-measures")).toContainText(/\d+° right|Didn't turn right/);
   const saved = await page.evaluate(() => JSON.parse(sessionStorage.getItem("purna.played") || "[]")[0]);
   expect(saved.settings).toMatchObject({ side: "R", theme: "apples" });
   expect(problems).toEqual([]);

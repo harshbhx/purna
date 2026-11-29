@@ -10,7 +10,7 @@ describe("summary sentence", () => {
     e.start(0);
     e.finish(1);
     const r = e.report("x", "s");
-    expect(r.summary).toBe("Found 0 of 6 on the left and 0 of 6 on the right. No hints. Turned up to 0° left.");
+    expect(r.summary).toBe("Found 0 of 6 on the left and 0 of 6 on the right. No hints. Didn't turn left.");
     r.cues.hint1 = 1;
     expect(summarySentence(r)).toContain("1 hint.");
     r.cues.hint2 = 1;

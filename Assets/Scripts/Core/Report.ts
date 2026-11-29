@@ -71,8 +71,10 @@ export function summarySentence(s: SessionJson): string {
       " right. ";
   }
   out += hintsText(s.cues.hint1 + s.cues.hint2);
-  if (s.settings.side === "R") out += " Turned up to " + Math.round(s.head.maxRightDeg) + "° right.";
-  else out += " Turned up to " + Math.round(s.head.maxLeftDeg) + "° left.";
+  const right = s.settings.side === "R";
+  const deg = Math.round(right ? s.head.maxRightDeg : s.head.maxLeftDeg);
+  const way = right ? "right" : "left";
+  out += deg > 0 ? " Turned up to " + deg + "° " + way + "." : " Didn't turn " + way + ".";
   const b = s.bisection;
   if (b && b.meanDevPct !== null) {
     const d = Math.round(Math.abs(b.meanDevPct));
