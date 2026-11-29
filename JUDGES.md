@@ -21,7 +21,7 @@ Everything you need to judge Purna in a few minutes, with links to the evidence.
 | 5 | [The example therapist view](https://purna.dualmindlab.tech/doctor#demo) | Every session's numbers, the trend with its day-to-day band, where the time went, published references as context, and **Set the next session** (try it: it isn't saved in the example) |
 | 6 | The Lens in Lens Studio (below) | The table, the pinch, the bell from the left, the replay, the report |
 
-**Running the Lens:** open the repo folder in Lens Studio 5.x and press Preview. Pick **Standard**, then **Start**. Light the right-side diyas and wait 6 s for the bell from the left. Light everything, watch the replay, read the report. In Interactive Preview, right-drag turns your head and a click is a pinch.
+**Running the Lens:** open the repo folder in Lens Studio and press Preview. The project was saved with Lens Studio 5.25.0; an older version asks to upgrade it, and if it will not open, the demo video shows the whole session. Pick **Standard**, then **Start**. Light the right-side diyas and wait 6 s for the bell from the left. Light everything, watch the replay, read the report. In Interactive Preview, right-drag turns your head and a click is a pinch.
 
 **Numbers and research:** [Results so far](https://purna.dualmindlab.tech/docs#results) has every number we've measured (the patient bench, 324 tests, accessibility); [Research](https://purna.dualmindlab.tech/docs#research) has every source and a pilot proposal; [Evidence and limits](https://purna.dualmindlab.tech/docs#evidence) has the research behind each choice; the [glossary](https://purna.dualmindlab.tech/docs#glossary) explains the terms.
 

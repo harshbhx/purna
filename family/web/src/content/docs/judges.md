@@ -16,7 +16,7 @@ Everything you need to judge Purna, on one page: what it is, how to try it in fi
 2. **[The home page](https://purna.dualmindlab.tech)**: the night table, then **Three ways to search the same table**, where one layout is played by three simulated searchers and the measures that give each away light up.
 3. **See an example** on the home page: a family's dashboard from nine simulated sessions. Open any session for its replay.
 4. **[The example therapist view](https://purna.dualmindlab.tech/doctor#demo)**: every session's numbers, the trend with its day-to-day band, where the time went, published references as context, and **Set the next session** (try it; the example doesn't save).
-5. **The Lens** in Lens Studio 5.23: open the repository, press Preview, pick Standard, then Start.
+5. **The Lens** in Lens Studio (saved with 5.25.0; the demo video shows the whole session if your version cannot open it): open the repository, press Preview, pick Standard, then Start.
 
 ## Where each criterion is answered
 

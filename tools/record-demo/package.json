@@ -1,0 +1,9 @@
+{
+  "name": "purna-record-demo",
+  "private": true,
+  "type": "module",
+  "description": "Renders the Lens Studio Preview to video, one exact frame at a time",
+  "dependencies": {
+    "ffmpeg-static": "^5.2.0"
+  }
+}
