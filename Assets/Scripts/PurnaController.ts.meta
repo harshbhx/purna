@@ -36,6 +36,7 @@
     buttonPrefab: false
     camera: false
     clayMaterial: false
+    diyaMaterial: false
     endpoint: false
     familyView: false
     fastHints: false
@@ -78,6 +79,7 @@
       tickSound: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
       bellSound: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
       beamMaterial: !<reference.Material> 00000000-0000-0000-0000-000000000000
+      diyaMaterial: !<reference.Material> 00000000-0000-0000-0000-000000000000
       buttonPrefab: !<reference.ObjectPrefab> 00000000-0000-0000-0000-000000000000
       textMaterial: !<reference.Material> 00000000-0000-0000-0000-000000000000
       endpoint: ""
@@ -105,6 +107,7 @@
     - // @input Asset.AudioTrackAsset tickSound
     - // @input Asset.AudioTrackAsset bellSound
     - // @input Asset.Material beamMaterial
+    - // @input Asset.Material diyaMaterial
     - // @input Asset.ObjectPrefab buttonPrefab
     - // @input Asset.Material textMaterial
     - // @input string endpoint

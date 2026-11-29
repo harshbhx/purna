@@ -36,7 +36,7 @@ export class BeamView {
     this.mat = material.clone();
     this.mat.mainPass.blendMode = BlendMode.Normal;
     this.mat.mainPass.depthWrite = false;
-    this.mat.mainPass.baseColor = new vec4(BEAM.x, BEAM.y, BEAM.z, 0);
+    this.mat.mainPass.baseColor = new vec4(1, 1, 1, 0); // the amber and the fade are in the mesh's vertex colours
     v.mainMaterial = this.mat;
     this.root.getTransform().setLocalScale(new vec3(BEAM_WIDTH_CM, BEAM_HEIGHT_CM, BEAM_DEPTH_CM));
     this.place("L");
@@ -116,7 +116,7 @@ export class BeamView {
     const step = Math.min(1, dt * BASE_FADE_PER_S);
     this.opacity += (target - this.opacity) * step;
     const shown = Math.min(1, this.opacity + 0.3 * swell) * this.vis;
-    this.mat.mainPass.baseColor = new vec4(BEAM.x, BEAM.y, BEAM.z, shown);
+    this.mat.mainPass.baseColor = new vec4(1, 1, 1, shown);
 
     // Sweep: edge -> centre -> edge, eased.
     if (this.sweepT >= 0) {
