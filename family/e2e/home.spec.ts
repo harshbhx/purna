@@ -61,7 +61,7 @@ test("See an example opens a labelled demo dashboard and a session replay", asyn
   await page.locator("#latest .session-card").click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
-  await expect(dialog.locator(".measure")).toHaveCount(4);
+  await expect(dialog.locator(".measure").nth(4)).toBeVisible(); // the four measures, plus how it felt
   await expect(dialog.locator("#detail-replay svg")).toBeVisible();
   await dialog.getByRole("button", { name: "Close" }).click();
   await expect(dialog).toBeHidden();

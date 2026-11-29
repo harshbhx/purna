@@ -23,6 +23,8 @@ export interface SessionCard {
   /** The neglected side the session was set for (older sessions: left). */
   side?: "L" | "R";
   maxRightDeg?: number;
+  /** How it felt (the check after the session), if answered. */
+  comfort?: "fine" | "tired" | "dizzy" | null;
 }
 export interface Note { id: string; text: string; createdAt: string }
 export interface Share { id: string; expiresAt: string; createdAt: string }

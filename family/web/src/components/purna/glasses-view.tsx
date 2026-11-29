@@ -5,7 +5,7 @@
 import { useEffect, useRef } from "react";
 import {
   AmbientLight, BoxGeometry, CanvasTexture, Color, ConeGeometry, DirectionalLight, DoubleSide, Group, HemisphereLight,
-  LatheGeometry, Mesh, RingGeometry, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, PointLight, Raycaster,
+  LatheGeometry, Mesh, Plane, Vector3, RingGeometry, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, PointLight, Raycaster,
   Scene, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, Vector2, WebGLRenderer, AdditiveBlending, CylinderGeometry,
 } from "three";
 import type { Item, Side, Theme } from "../../../../../Assets/Scripts/Core/PurnaTypes";
@@ -27,6 +27,14 @@ export interface GlassesViewProps {
   theme?: Theme;
   /** The neglected side: the beam glows on this edge and "feel neglect" fades this side. */
   side?: Side;
+  /** Strong Feel neglect also cuts away the neglected half of every object (object-centred neglect). */
+  neglectLevel?: "off" | "mild" | "strong";
+  /** Large and clear: brighter light and lighter, higher-contrast materials. */
+  large?: boolean;
+  /** Look to light: called with the item under the pointer (the "gaze" here), or null. */
+  onHover?: (id: number | null) => void;
+  /** Look to light progress, 0..1, drawn on the ring. */
+  dwell?: number;
 }
 
 const NOUN: Record<Theme, string> = { lamps: "a diya", cups: "a cup", apples: "an apple" };
@@ -148,6 +156,7 @@ export default function GlassesView(props: GlassesViewProps) {
     const el = host.current!;
     const renderer = new WebGLRenderer({ antialias: true });
     renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    renderer.localClippingEnabled = true;
     renderer.outputColorSpace = SRGBColorSpace;
     renderer.autoClear = false;
     renderer.domElement.setAttribute("aria-hidden", "true");
@@ -196,7 +205,8 @@ export default function GlassesView(props: GlassesViewProps) {
 
     // What the glasses draw: diyas, flames, the beam. Rendered only inside the display rectangle.
     const ar = new Scene();
-    ar.add(new HemisphereLight("#fff1dd", "#3a2516", 1.1));
+    const arHemi = new HemisphereLight("#fff1dd", "#3a2516", 1.1);
+    ar.add(arHemi);
     const arSun = new DirectionalLight("#ffe2bd", 1.2);
     arSun.position.set(40, 120, 60);
     ar.add(arSun);
@@ -234,6 +244,7 @@ export default function GlassesView(props: GlassesViewProps) {
     let diyas: DiyaObj[] = [];
     let builtFor: Item[] | null = null;
     let builtTheme: Theme | undefined;
+    let builtCut = "";
     const pickables: Mesh[] = [];
 
     function build(items: Item[], sizeCm: number, theme: Theme = "lamps") {
@@ -293,6 +304,18 @@ export default function GlassesView(props: GlassesViewProps) {
           sp.position.y = 2.8;
           flame.add(sp);
         }
+        // Strong Feel neglect: everything on the neglected side of this object's middle is cut away.
+        const cut = latest.current.neglectLevel === "strong";
+        if (cut) {
+          const left = (latest.current.side ?? "L") === "L";
+          const edge = it.x + (left ? -1 : 1) * sizeCm * 0.06;
+          const plane = left ? new Plane(new Vector3(1, 0, 0), -edge) : new Plane(new Vector3(-1, 0, 0), edge);
+          const clip = (m: MeshStandardMaterial) => { const c = m.clone(); c.clippingPlanes = [plane]; return c; };
+          base = clip(base);
+          litMat = clip(litMat);
+          body.material = base;
+          g.traverse((o) => { if (o !== body && (o as Mesh).isMesh && (o as Mesh).material instanceof MeshStandardMaterial) (o as Mesh).material = clip((o as Mesh).material as MeshStandardMaterial); });
+        }
         g.add(body);
         flame.visible = false;
         g.add(flame);
@@ -326,9 +349,25 @@ export default function GlassesView(props: GlassesViewProps) {
       down = { x: e.clientX, y: e.clientY, last: e.clientX, moved: 0 };
       renderer.domElement.setPointerCapture?.(e.pointerId);
     }
+    let lastHover: number | null = null;
+    function hoverAt(clientX: number, clientY: number) {
+      const cb = latest.current.onHover;
+      if (!cb) return;
+      const r = renderer.domElement.getBoundingClientRect();
+      const px = clientX - r.left, py = clientY - r.top;
+      const a = arRect(r.width, r.height);
+      let id: number | null = null;
+      if (px >= a.x && px <= a.x + a.w && py >= a.y && py <= a.y + a.h) {
+        ray.setFromCamera(new Vector2((px / r.width) * 2 - 1, -(py / r.height) * 2 + 1), camera);
+        const hit = ray.intersectObjects(pickables, false)[0];
+        if (hit) id = hit.object.userData.id as number;
+      }
+      if (id !== lastHover) { lastHover = id; cb(id); }
+    }
     function onMove(e: PointerEvent) {
       const r = renderer.domElement.getBoundingClientRect();
       const fx = (e.clientX - r.left) / r.width;
+      if (!down) hoverAt(e.clientX, e.clientY);
       hoverEdge = !down && e.pointerType === "mouse" ? (fx < 0.12 ? -1 : fx > 0.88 ? 1 : 0) : 0;
       if (!down) return;
       const dx = e.clientX - down.last;
@@ -341,7 +380,7 @@ export default function GlassesView(props: GlassesViewProps) {
       if (down && down.moved <= 6 && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 10) pinchAt(e.clientX, e.clientY);
       down = null;
     }
-    function onLeave() { hoverEdge = 0; }
+    function onLeave() { hoverEdge = 0; if (lastHover !== null) { lastHover = null; latest.current.onHover?.(null); } }
     const cv = renderer.domElement;
     cv.style.touchAction = "none";
     cv.style.cursor = "grab";
@@ -379,7 +418,9 @@ export default function GlassesView(props: GlassesViewProps) {
       const dt = lastT ? Math.min(0.05, (t - lastT) / 1000) : 0;
       lastT = t;
       if (hoverEdge) p.onTurn(hoverEdge * 22 * dt); // about 22 cm a second along the table
-      if (builtFor !== p.items || builtTheme !== p.theme) { build(p.items, p.sizeCm, p.theme); builtFor = p.items; builtTheme = p.theme; }
+      const cutKey = (p.neglectLevel ?? "off") + (p.side ?? "L") + p.sizeCm;
+      if (builtFor !== p.items || builtTheme !== p.theme || builtCut !== cutKey) { build(p.items, p.sizeCm, p.theme); builtFor = p.items; builtTheme = p.theme; builtCut = cutKey; }
+      arHemi.intensity = p.large ? 1.7 : 1.1;
       beam.position.x = p.side === "R" ? 35 : -35;
       // Ease the head toward the target, like a real head turn.
       const target = (p.yawDeg * Math.PI) / 180;
@@ -401,7 +442,8 @@ export default function GlassesView(props: GlassesViewProps) {
       const pickedObj = p.selected == null ? undefined : diyas.find((d) => d.id === p.selected);
       ring.visible = !!pickedObj;
       if (pickedObj) {
-        const r = p.sizeCm / 2 + 1.4;
+        // Look to light: the ring grows from small to full size as the hold completes.
+        const r = (p.sizeCm / 2 + 1.4) * (p.dwell && p.dwell > 0 ? 0.55 + 0.45 * p.dwell : 1);
         ring.scale.set(r, r, 1);
         ring.position.set(pickedObj.group.position.x, -29.7, pickedObj.group.position.z);
       }

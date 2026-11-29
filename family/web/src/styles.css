@@ -303,3 +303,29 @@ a.term:hover, a.term:focus-visible { text-decoration-style: solid; text-decorati
 @keyframes beam-sweep-right { 0% { transform: translateX(0); } 50% { transform: translateX(-30px); } 100% { transform: translateX(0); } }
 .beam-sweep-right { animation-name: beam-sweep-right; }
 @media (prefers-reduced-motion: reduce) { .beam-sweep-right { animation: none; } }
+/* Large and clear (top-down table): brighter items and bolder outlines. */
+svg.hc .nt-lamp .nt-bowl { filter: brightness(1.35) saturate(1.1); }
+svg.hc .diya-btn .nt-chip .nt-bowl { stroke-width: 1.1; stroke: #fff4e6; }
+svg.hc .nt-lamp.lit .nt-flame { filter: brightness(1.2); }
+.slip-mark { fill: var(--flame); font-weight: 700; }
+/* One-page therapist summary: hidden on screen; when printing it, only the sheet shows, on one A4 page. */
+.summary-sheet { display: none; }
+@media print {
+  body.printing-summary > *:not(#summary-sheet) { display: none !important; }
+  body.printing-summary .summary-sheet { display: block; color: #111; font-size: 10.5pt; line-height: 1.35; padding: 0; }
+  @page { size: A4; margin: 14mm; }
+  .summary-sheet h1 { margin: 2px 0 0; font-size: 20pt; letter-spacing: -0.02em; }
+  .ss-head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 1.5pt solid #b45309; padding-bottom: 6pt; }
+  .ss-kicker { margin: 0; color: #b45309; font-weight: 600; font-size: 10pt; }
+  .ss-meta { margin: 0; text-align: right; font-size: 9pt; color: #444; }
+  .ss-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6pt 14pt; margin: 10pt 0 6pt; }
+  .ss-tiles dt { font-size: 8.5pt; color: #555; } .ss-tiles dd { margin: 1pt 0 0; font-weight: 600; }
+  .ss-change { margin: 4pt 0 8pt; font-size: 9.5pt; }
+  .ss-figs { display: grid; grid-template-columns: 1.1fr 1fr; gap: 14pt; break-inside: avoid; }
+  .ss-figs figure { margin: 0; } .ss-figs figcaption { font-size: 8.5pt; color: #555; margin-bottom: 3pt; }
+  .ss-figs svg { max-height: 58mm; width: 100%; }
+  .ss-table { width: 100%; border-collapse: collapse; margin-top: 8pt; font-size: 8.5pt; }
+  .ss-table th, .ss-table td { border-bottom: .5pt solid #ccc; padding: 2.5pt 4pt; text-align: left; font-variant-numeric: tabular-nums; }
+  .ss-table th { color: #555; font-weight: 600; }
+  .ss-foot p { margin: 5pt 0 0; font-size: 9pt; } .ss-small { color: #555; font-size: 8pt !important; }
+}

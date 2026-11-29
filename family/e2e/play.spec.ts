@@ -51,16 +51,25 @@ test("play the table: narrow view, keyboard turns, pinches, report, replay and t
   expect(problems).toEqual([]);
 });
 
-test("feel neglect fades the left of the view, and the setup is keyboard-usable", async ({ page }) => {
+test("feel neglect fades the left of the view and pulls it right; strong also cuts each object's left half", async ({ page }) => {
   await page.goto("/play");
   await page.getByRole("radio", { name: "Standard" }).check();
   await page.getByRole("radio", { name: "Top-down" }).check();
-  await page.getByLabel(/Feel neglect/).check();
+  await page.getByRole("radio", { name: "Strong" }).check();
   await page.getByRole("button", { name: "Start" }).click();
+  const table = page.locator("#play-table");
+  await expect(table).toHaveAttribute("data-neglect", "strong");
   await expect(page.locator("#play-table [role=button]")).toHaveCount(24);
   await expect(page.locator('#play-table rect[fill="url(#neglect-fade)"]')).toBeAttached();
+  expect(await page.locator('#play-table g[mask="url(#obj-fade)"]').count()).toBe(24);
+  // Turn left, then let go: the view drifts back toward the right on its own.
+  await table.focus();
+  for (let i = 0; i < 5; i++) await page.keyboard.press("ArrowLeft");
+  await expect(page.locator("#head-yaw")).toContainText("left");
+  await expect(page.locator("#head-yaw")).not.toContainText(/1[5-9]° left|2\d° left/, { timeout: 8_000 });
   await page.locator("#play-finish").click();
-  await expect(page.getByText(/With Feel neglect on/)).toBeVisible();
+  await expect(page.locator("#neglect-explained")).toContainText("your view kept sliding back to the right");
+  await expect(page.locator("#neglect-explained")).toContainText("the left half of each diya slipped away");
   await page.getByRole("button", { name: "Play again" }).click();
   await expect(page.getByRole("button", { name: "Start" })).toBeVisible();
 });
@@ -188,4 +197,64 @@ test("right-side neglect and other objects: the bell comes from the right, apple
   const saved = await page.evaluate(() => JSON.parse(sessionStorage.getItem("purna.played") || "[]")[0]);
   expect(saved.settings).toMatchObject({ side: "R", theme: "apples" });
   expect(problems).toEqual([]);
+});
+
+test("line halving first, then the table; pause stops the clock; the comfort check is saved", async ({ page }) => {
+  test.setTimeout(60_000);
+  const problems = watchConsole(page);
+  await page.goto("/play");
+  await page.getByRole("radio", { name: "Top-down" }).check();
+  await page.locator("#opt-bisect").check();
+  await page.locator("#opt-large").check();
+  await page.getByRole("button", { name: "Start" }).click();
+  const table = page.locator("#play-table");
+  await expect(table).toHaveAttribute("data-phase", "bisect");
+  await expect(table).toHaveAttribute("data-large", "on");
+  // Mark each of the five lines: move the marker and press Enter.
+  for (let i = 0; i < 5; i++) {
+    await table.focus();
+    for (let k = 0; k < 14; k++) await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("Enter");
+  }
+  await expect(table).toHaveAttribute("data-phase", "near");
+  // Pause: the overlay shows, nothing can be lit, and Resume carries on.
+  await page.locator("#play-pause").click();
+  await expect(page.locator("#paused")).toBeVisible();
+  await expect(table).toHaveAttribute("data-paused", "true");
+  await page.getByRole("button", { name: "Resume" }).first().click();
+  await expect(table).toHaveAttribute("data-paused", "false");
+  await table.focus();
+  await page.keyboard.press("p");
+  await expect(page.locator("#paused")).toBeVisible();
+  await page.keyboard.press("p");
+  await page.locator("#play-finish").click();
+  await expect(page.locator("#play-measures")).toContainText("Line halving");
+  await expect(page.locator("#play-measures")).toContainText("to the right");
+  await expect(page.locator("#play-measures")).toContainText("2 pauses");
+  await page.locator("#comfort-dizzy").click();
+  await expect(page.locator("#dizzy-advice")).toContainText("call your local emergency number");
+  await expect(page.locator("#play-measures")).toContainText("Dizzy");
+  const saved = await page.evaluate(() => JSON.parse(sessionStorage.getItem("purna.played") || "[]"));
+  expect(saved).toHaveLength(1);
+  expect(saved[0].comfort).toBe("dizzy");
+  expect(saved[0].bisection.lines.every((l: { mark: number | null }) => l.mark !== null)).toBe(true);
+  expect(saved[0].bisection.meanDevPct).toBeGreaterThan(0);
+  expect(saved[0].rest.pauses).toBe(2);
+  expect(saved[0].settings).toMatchObject({ bisect: true, large: true, input: "pinch" });
+  expect(problems).toEqual([]);
+});
+
+test("look to light: holding the pointer on a whole item lights it without a click", async ({ page }) => {
+  await page.goto("/play");
+  await page.getByRole("radio", { name: "Top-down" }).check();
+  await page.locator("#opt-dwell").check();
+  await page.getByRole("button", { name: "Start" }).click();
+  const table = page.locator("#play-table");
+  const target = table.locator('[role=button][tabindex="0"][aria-label="Whole diya"]').first();
+  const box = (await target.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(table).toHaveAttribute("data-lit", "1", { timeout: 6_000 });
+  await page.locator("#play-finish").click();
+  const saved = await page.evaluate(() => JSON.parse(sessionStorage.getItem("purna.played") || "[]")[0]);
+  expect(saved.settings.input).toBe("dwell");
 });

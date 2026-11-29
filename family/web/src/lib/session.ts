@@ -18,7 +18,7 @@ export function toCard(s: SessionJson): SessionCard {
     id: s.sessionId, startedAt: s.startedAt, preset: s.settings.preset, summary: s.summary,
     leftHits: n.leftHits, leftTotal: n.leftTotal, rightHits: n.rightHits, rightTotal: n.rightTotal,
     leftPct: n.leftTotal ? n.leftHits / n.leftTotal : null, rightPct: n.rightTotal ? n.rightHits / n.rightTotal : null,
-    coc: n.coc, hints: s.cues.hint1 + s.cues.hint2, maxLeftDeg: s.head.maxLeftDeg, endedBy: n.endedBy, side: sessionSide(s), maxRightDeg: s.head.maxRightDeg,
+    coc: n.coc, hints: s.cues.hint1 + s.cues.hint2, maxLeftDeg: s.head.maxLeftDeg, endedBy: n.endedBy, side: sessionSide(s), maxRightDeg: s.head.maxRightDeg, comfort: s.comfort ?? null,
   };
 }
 
@@ -32,7 +32,28 @@ export function measures(s: SessionJson): { label: string; value: string }[] {
     { label: "Chipped diyas", value: chipped },
     { label: "Search order", value: order },
     { label: "Head turn", value: sessionSide(s) === "R" ? `Up to ${Math.round(s.head.maxRightDeg)}° right` : `Up to ${Math.round(s.head.maxLeftDeg)}° left` },
+    ...extras(s),
   ];
+}
+
+/** "12% to the right" for a line-halving deviation. */
+export function bisectWords(pct: number | null): string {
+  if (pct === null) return "No lines marked";
+  const d = Math.round(Math.abs(pct));
+  return d === 0 ? "On centre" : `${d}% to the ${pct > 0 ? "right" : "left"}`;
+}
+
+export const COMFORT_WORDS: Record<string, string> = { fine: "Fine", tired: "Tired", dizzy: "Dizzy" };
+
+/** Rows that appear only when the session has them: line halving, slips, pauses, how it felt. */
+function extras(s: SessionJson): { label: string; value: string }[] {
+  const out: { label: string; value: string }[] = [];
+  if (s.bisection) out.push({ label: "Line halving", value: `Middles marked ${bisectWords(s.bisection.meanDevPct)}` });
+  const slips = s.near.possibleSlips ?? 0;
+  if (slips > 0) out.push({ label: "Possible slips", value: `${slips} chipped ${slips === 1 ? "one" : "ones"} pinched right after a neighbour` });
+  if (s.rest && s.rest.pauses > 0) out.push({ label: "Rests", value: `${s.rest.pauses} pause${s.rest.pauses === 1 ? "" : "s"}, ${Math.round(s.rest.pausedS)} s` });
+  if (s.comfort) out.push({ label: "Felt", value: COMFORT_WORDS[s.comfort] });
+  return out;
 }
 
 const cols = (a: (number | null)[]) => a.map((t) => (t === null ? "–" : t.toFixed(1) + " s")).join(" / ");
@@ -63,6 +84,12 @@ export function therapistRows(s: SessionJson): [string, string][] {
   ];
   if (s.far) rows.push(["Far board found", `L ${s.far.leftHits}/${s.far.leftTotal}, R ${s.far.rightHits}/${s.far.rightTotal}, CoC ${fix(s.far.coc)}`]);
   if (s.drift) rows.push(["Warm-up flickers", `${s.drift.hits} caught of ${s.drift.flickers} (${s.drift.misses} misses)`]);
+  if (s.bisection) rows.push(["Line halving, mean deviation", `${s.bisection.meanDevPct === null ? "–" : (s.bisection.meanDevPct > 0 ? "+" : "") + s.bisection.meanDevPct.toFixed(1) + "%"} (${s.bisection.lines.filter((l) => l.mark !== null).length} of ${s.bisection.lines.length} lines; + is right)`]);
+  rows.push(["Possible slips", String(s.near.possibleSlips ?? 0)]);
+  if (s.rest) rows.push(["Pauses", `${s.rest.pauses} (${s.rest.pausedS.toFixed(0)} s)`]);
+  rows.push(["Felt afterwards", s.comfort ? COMFORT_WORDS[s.comfort] : "Not asked"]);
+  if (s.settings.large) rows.push(["Large and clear", "On"]);
+  if (s.settings.input === "dwell") rows.push(["Input", "Look to light (hold 1.5 s)"]);
   rows.push(["Lens version", s.lensVersion], ["Session id", s.sessionId]);
   return rows;
 }

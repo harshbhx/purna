@@ -1,22 +1,25 @@
-// /play: the diya table in a browser, on the same engine the Lens runs (Assets/Scripts/Core).
+// /play: the practice table in a browser, on the same engine the Lens runs (Assets/Scripts/Core).
 // The glasses only show about 37 cm of a 70 cm table at once, so here too only a window of the table
-// shows its diyas; move the mouse (or drag, or press the arrow keys) to turn your head. Stall on the
-// right with dark diyas on the left and the bell rings from your left speaker. Then the replay, the
-// attention map and the report, as the family and the therapist would see them.
-import { Bell, Eye, Play as PlayIcon, RotateCcw, Stethoscope, Volume2 } from "lucide-react";
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+// shows its items; move the mouse (or drag, or press the arrow keys) to turn your head. Stall with
+// whole items still dark on the neglected side and the bell rings from that side. Optional: a line
+// halving warm-up first, look-to-light instead of a pinch, large and clear items, a stronger "Feel
+// neglect", and a pause at any time. Afterwards the replay, the attention map, the report and a
+// one-tap "how did that feel?", as the family and the therapist would see them.
+import { Bell, Eye, Pause, Play as PlayIcon, RotateCcw, SkipForward, Stethoscope, Volume2 } from "lucide-react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
 import { AppHeader } from "@/components/purna/app-header";
 import { TableItem } from "@/components/purna/night-table";
-import { OBJECTS, sideWord } from "@/lib/objects";
 import { Replay } from "@/components/purna/replay";
 import { SkipLink } from "@/components/purna/skip-link";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { measures } from "@/lib/session";
+import { OBJECTS, sideWord } from "@/lib/objects";
+import { bisectWords, measures } from "@/lib/session";
 import type { SessionJson } from "@/lib/types";
+import type { BisectLine } from "../../../../Assets/Scripts/Core/Bisect";
 import { makeSessionId, PurnaEngine } from "../../../../Assets/Scripts/Core/PurnaEngine";
-import type { Item, Preset, Side, Theme } from "../../../../Assets/Scripts/Core/PurnaTypes";
+import { DWELL_S, type Comfort, type Item, type Preset, type Side, type Theme } from "../../../../Assets/Scripts/Core/PurnaTypes";
 import bellUrl from "../../../../Assets/Audio/bell.wav?url";
 import lightUrl from "../../../../Assets/Audio/light.wav?url";
 import tickUrl from "../../../../Assets/Audio/tick.wav?url";
@@ -28,12 +31,14 @@ const DIST = 65;
 const VIEW = 37;
 /** How far the head can turn here, as the centre of the view in cm. */
 const REACH = 20;
-const SIZE: Record<Preset, number> = { easy: 6, standard: 6, hard: 5 };
 const BEAM_OPACITY = [0, 0.35, 0.6, 0.9];
 export const PLAYED_KEY = "purna.played";
+/** Practice in this browser tab so far (seconds), for the "time for a break" suggestion. */
+export const ACTIVE_KEY = "purna.activeS";
 
 type Stage = "setup" | "task" | "done";
 type View = "glasses" | "top";
+export type NeglectLevel = "off" | "mild" | "strong";
 
 // three.js only downloads when the glasses view opens.
 const GlassesView = lazy(() => import("@/components/purna/glasses-view"));
@@ -62,69 +67,111 @@ function useSounds() {
       }),
     );
   }, []);
-  /** pan: -1 = fully left speaker, +1 = fully right. */
-  const play = useCallback((name: "bell" | "light" | "tick", pan: number) => {
+  /** pan: -1 = fully left speaker, +1 = fully right. gain: 1 = as recorded. */
+  const play = useCallback((name: "bell" | "light" | "tick", pan: number, gain = 1) => {
     const c = ctx.current, b = buffers.current[name];
     if (!c || !b) return;
     const src = c.createBufferSource();
     src.buffer = b;
     const p = c.createStereoPanner();
     p.pan.value = Math.max(-1, Math.min(1, pan));
-    src.connect(p).connect(c.destination);
+    const g = c.createGain();
+    g.gain.value = gain;
+    src.connect(g).connect(p).connect(c.destination);
     src.start();
   }, []);
   useEffect(() => () => { void ctx.current?.close(); }, []);
   return { unlock, play };
 }
 
+const readActive = () => { try { return Number(sessionStorage.getItem(ACTIVE_KEY)) || 0; } catch { return 0; } };
+
+/** Pointer position on an SVG in its own (table, cm) coordinates. */
+function svgPoint(ev: MouseEvent<SVGSVGElement>): { x: number; y: number } | null {
+  const svg = ev.currentTarget;
+  const m = svg.getScreenCTM();
+  if (!m) return null;
+  const pt = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(m.inverse());
+  return { x: pt.x, y: pt.y };
+}
+
 export function Play() {
   const [stage, setStage] = useState<Stage>("setup");
   const [preset, setPreset] = useState<Preset>("easy");
-  const [neglect, setNeglect] = useState(false);
+  const [neglect, setNeglect] = useState<NeglectLevel>("off");
   const [side, setSide] = useState<Side>("L");
   const [theme, setTheme] = useState<Theme>("lamps");
+  const [bisect, setBisect] = useState(false);
+  const [dwell, setDwell] = useState(false);
+  const [large, setLarge] = useState(false);
   const ob = OBJECTS[theme];
   const sw = sideWord(side);
+  const other = side === "R" ? "left" : "right";
   const [has3d] = useState(canDraw3d);
   const [view, setView] = useState<View>(() => (canDraw3d() ? "glasses" : "top"));
   const [cx, setCx] = useState(0);
   const [sel, setSel] = useState<number | null>(null);
   const [, setFrame] = useState(0);
+  const [phase, setPhase] = useState<string>("setup");
   const [beam, setBeam] = useState(3);
   const [cue, setCue] = useState<"none" | "hint1" | "hint2">("none");
   const [caption, setCaption] = useState("");
+  const [paused, setPaused] = useState(false);
+  const [breakDue, setBreakDue] = useState(false);
+  const [marker, setMarker] = useState<number | null>(null);
+  const [dwellP, setDwellP] = useState(0);
   const [session, setSession] = useState<SessionJson | null>(null);
+  const [comfort, setComfortState] = useState<Comfort | null>(null);
   const [replayKey, setReplayKey] = useState(0);
   const engine = useRef<PurnaEngine | null>(null);
   const t0 = useRef(0);
   const cxRef = useRef(0);
   const started = useRef("");
+  const lastInput = useRef(0);
+  const hover = useRef<{ id: number; since: number } | null>(null);
   const tableRef = useRef<HTMLDivElement>(null);
   const { unlock, play } = useSounds();
   const now = () => (performance.now() - t0.current) / 1000;
+
+  const saveSession = useCallback((s: SessionJson, replaceFirst: boolean) => {
+    try {
+      const prev = JSON.parse(sessionStorage.getItem(PLAYED_KEY) || "[]") as SessionJson[];
+      const rest = replaceFirst && prev[0]?.sessionId === s.sessionId ? prev.slice(1) : prev;
+      sessionStorage.setItem(PLAYED_KEY, JSON.stringify([s, ...rest].slice(0, 9)));
+    } catch { /* private mode */ }
+  }, []);
 
   const finishTask = useCallback(() => {
     const e = engine.current;
     if (!e) return;
     const s = e.report(started.current, makeSessionId(Date.now(), Math.random())) as SessionJson;
+    try { sessionStorage.setItem(ACTIVE_KEY, String(Math.round(readActive() + e.activeSeconds(now())))); } catch { /* fine */ }
     setSession(s);
+    setComfortState(null);
     setStage("done");
-    try {
-      const prev = JSON.parse(sessionStorage.getItem(PLAYED_KEY) || "[]") as SessionJson[];
-      sessionStorage.setItem(PLAYED_KEY, JSON.stringify([s, ...prev].slice(0, 9)));
-    } catch { /* private mode */ }
-  }, []);
+    setPaused(false);
+    saveSession(s, false);
+  }, [saveSession]);
 
   function start() {
     void unlock(); // sounds load in the background; the table never waits for them
-    const e = new PurnaEngine({ seed: Math.floor(Math.random() * 1e6), preset, hintDelayS: 6, drift: false, far: false, side, theme });
+    const e = new PurnaEngine({
+      seed: Math.floor(Math.random() * 1e6), preset, hintDelayS: 6, drift: false, far: false, side, theme,
+      bisect, large, input: dwell ? "dwell" : "pinch", priorActiveS: readActive(),
+    });
     engine.current = e;
     t0.current = performance.now();
     started.current = new Date().toISOString();
     cxRef.current = 0;
+    lastInput.current = 0;
+    hover.current = null;
     setCx(0);
-    e.start(0);
+    const f = e.start(0);
+    setPhase(f.phase);
+    setMarker(null);
     setSession(null);
+    setBreakDue(false);
+    setPaused(false);
     setStage("task");
     setCaption("");
     setSel(null);
@@ -136,18 +183,49 @@ export function Play() {
     if (stage === "done") document.getElementById("result-h")?.focus();
   }, [stage]);
 
+  const turnTo = (x: number) => {
+    const v = Math.max(-REACH, Math.min(REACH, x));
+    cxRef.current = v;
+    setCx(v);
+  };
+
   // The frame loop: feed the engine the time and head yaw, react to hints, end when the engine says so.
   useEffect(() => {
     if (stage !== "task") return;
     let raf = 0;
     let hintTimer = 0;
+    let last = now();
     const loop = () => {
       const e = engine.current!;
-      const f = e.tick(now(), yawFor(cxRef.current));
+      const t = now();
+      const dt = Math.min(0.1, t - last);
+      last = t;
+      const f = e.tick(t, yawFor(cxRef.current));
       setBeam(f.beamLevel);
+      setPhase(f.phase);
+      if (f.breakDue) setBreakDue(true);
+      if (!f.paused && f.phase === "near") {
+        // Feel neglect: attention drifts back toward the easy side whenever you stop actively turning.
+        if (neglect !== "off" && t - lastInput.current > 1.2) {
+          const pull = (neglect === "strong" ? 3 : 1.5) * dt * (side === "R" ? -1 : 1);
+          turnTo(cxRef.current + pull);
+        }
+        // Look to light: holding the pointer (your gaze, here) on an item for DWELL_S lights it.
+        const h = hover.current;
+        if (h && e.settings.input === "dwell") {
+          const p = (t - h.since) / DWELL_S;
+          setDwellP(Math.min(1, p));
+          if (p >= 1) {
+            const it = e.items("near").find((i) => i.id === h.id);
+            hover.current = { id: h.id, since: Infinity };
+            if (it) pinch(it);
+          }
+        } else setDwellP(0);
+      }
       const hs = f.cueSide === "R" ? "right" : "left";
       if (f.cue === "hint1") {
-        play("bell", f.cueSide === "R" ? 1 : -1);
+        // Strong Feel neglect also dulls sound from the neglected side, as auditory neglect can.
+        play("bell", f.cueSide === "R" ? 1 : -1, (large ? 1.7 : 1) * (neglect === "strong" ? 0.4 : 1));
         setCue("hint1");
         setCaption(`A bell rings from your ${hs}.`);
         window.clearTimeout(hintTimer);
@@ -164,26 +242,66 @@ export function Play() {
     };
     raf = requestAnimationFrame(loop);
     return () => { cancelAnimationFrame(raf); window.clearTimeout(hintTimer); };
-  }, [stage, play, finishTask]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stage, play, finishTask, neglect, side, large]);
 
-  const turnTo = (x: number) => {
-    const v = Math.max(-REACH, Math.min(REACH, x));
-    cxRef.current = v;
-    setCx(v);
-  };
+  const touched = () => { lastInput.current = now(); };
+
+  function togglePause() {
+    const e = engine.current;
+    if (!e || stage !== "task") return;
+    const f = paused ? e.resume(now()) : e.pause(now());
+    setPaused(f.paused);
+    setCue("none");
+    if (!f.paused) tableRef.current?.focus();
+  }
 
   function onPointer(ev: PointerEvent<HTMLDivElement>) {
+    if (stage !== "task" || paused) return;
     // The glasses view handles its own pointer: drag or point at an edge to look around, click to pinch.
-    if (view === "glasses") return;
-    if (stage !== "task" || (ev.pointerType !== "mouse" && ev.buttons === 0)) return;
+    if (view === "glasses" || phase === "bisect") return;
+    if (ev.pointerType !== "mouse" && ev.buttons === 0) return;
+    touched();
     const r = ev.currentTarget.getBoundingClientRect();
     turnTo(((ev.clientX - r.left) / r.width - 0.5) * 2 * REACH * 1.15);
   }
 
+  const lines: BisectLine[] = engine.current && stage === "task" ? engine.current.bisectLines() : [];
+  const lineIdx = phase === "bisect" ? lines.findIndex((l) => l.mark === null) : -1;
+  const line = lineIdx >= 0 ? lines[lineIdx] : null;
+
+  // Each new line starts its marker at alternating ends, so the starting point can't pull the answer.
+  useEffect(() => {
+    if (line) setMarker(lineIdx % 2 === 0 ? line.x0 : line.x1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lineIdx]);
+
+  function markLine(x: number) {
+    const e = engine.current;
+    if (!e || !line || paused) return;
+    const clamped = Math.max(line.x0 - 4, Math.min(line.x1 + 4, x));
+    if (e.mark(now(), lineIdx, clamped) === "marked") play("tick", clamped / 35);
+    setFrame((n) => n + 1);
+  }
+
   function onKey(ev: KeyboardEvent<HTMLDivElement>) {
     if (stage !== "task") return;
+    if (ev.key === "p" || ev.key === "P") { togglePause(); ev.preventDefault(); return; }
+    if (paused) return;
+    touched();
+    if (phase === "bisect" && line) {
+      if (ev.key === "ArrowLeft" || ev.key === "ArrowRight") {
+        const step = ev.shiftKey ? 0.2 : 1;
+        setMarker((m) => Math.max(line.x0 - 4, Math.min(line.x1 + 4, (m ?? line.x0) + (ev.key === "ArrowLeft" ? -step : step))));
+        ev.preventDefault();
+      } else if (ev.key === "Enter" || ev.key === " ") {
+        if (marker !== null) markLine(marker);
+        ev.preventDefault();
+      }
+      return;
+    }
     if (view === "glasses" && ev.target === ev.currentTarget && ["Enter", " ", "ArrowUp", "ArrowDown"].includes(ev.key)) {
-      // In the glasses view, Up and Down pick a diya in view (a ring shows which); Enter pinches it.
+      // In the glasses view, Up and Down pick an item in view (a ring shows which); Enter pinches it.
       const e = engine.current!;
       const seen = e.items("near").filter((it) => Math.abs(it.x - cxRef.current) < VIEW / 2 - 1).sort((a, b) => a.x - b.x || a.u - b.u);
       ev.preventDefault();
@@ -206,21 +324,40 @@ export function Play() {
   function pinch(it: Item) {
     const e = engine.current;
     if (!e || stage !== "task") return;
+    touched();
     const kind = e.pinch(now(), it.id, yawFor(cxRef.current));
     if (kind === "lit") play("light", it.x / 35);
     else if (kind === "chipped") play("tick", it.x / 35);
     setFrame((n) => n + 1);
   }
 
+  const onHover = (id: number | null) => {
+    if (id === null) { hover.current = null; return; }
+    if (hover.current?.id !== id) hover.current = { id, since: now() };
+  };
+
+  function chooseComfort(c: Comfort) {
+    const e = engine.current;
+    if (!e || !session) return;
+    e.setComfort(c);
+    const s = e.report(started.current, session.sessionId) as SessionJson;
+    setComfortState(c);
+    setSession(s);
+    saveSession(s, true);
+  }
+
   const e = engine.current;
   const items = e && stage === "task" ? e.items("near") : [];
   const lit = new Set(e && stage === "task" ? e.litIds("near") : []);
-  const r = SIZE[preset] / 2;
+  const sizeCm = e ? e.nearSizeCm : 6;
+  const r = sizeCm / 2;
   const viewL = cx - VIEW / 2, viewR = cx + VIEW / 2;
   const inView = (x: number) => x > viewL + 1 && x < viewR - 1;
   const yaw = Math.round(yawFor(cx));
   const ms = useMemo(() => (session ? measures(session) : []), [session]);
   const leftAttention = session?.head.attention ? Math.round(session.head.attention.slice(0, 7).reduce((a, b) => a + b, 0) * 100) : null;
+  const missedOnSide = session ? (side === "R" ? session.near.rightTotal - session.near.rightHits : session.near.leftTotal - session.near.leftHits) : 0;
+  const fadeTo = neglect === "strong" ? 0.62 : 0.5;
 
   return (
     <div className="flex min-h-dvh flex-col bg-surface">
@@ -273,14 +410,37 @@ export function Play() {
                   </div>
                 </fieldset>
               )}
-              <label className="flex max-w-[60ch] items-start gap-3 text-[14.5px] leading-relaxed">
-                <input id="feel-neglect" type="checkbox" className="mt-1 size-4 accent-[var(--left)]" checked={neglect} onChange={(ev) => setNeglect(ev.target.checked)} />
-                <span><span className="font-medium">Feel neglect.</span> Fades the {sw} part of whatever you look at, roughly how spatial neglect feels from the inside: nothing seems missing, you just don't notice it. Turn further {sw} to find what's there.</span>
-              </label>
+              <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+                <legend className="mb-1 text-[14px] font-medium">Feel neglect</legend>
+                <p className="m-0 mb-1.5 max-w-[64ch] text-[13px] text-muted-foreground">
+                  A rough simulation for families and judges, not how every person experiences it. <b className="font-medium text-foreground">Mild</b>: the {sw} of whatever you look at fades, and your view keeps drifting back to the {other} whenever you stop turning. <b className="font-medium text-foreground">Strong</b>: also the {sw} half of each {ob.one} slips away, and the bell from the {sw} sounds faint. Nothing seems missing; you just don't notice it.
+                </p>
+                <div className="seg">
+                  {(["off", "mild", "strong"] as NeglectLevel[]).map((n) => (
+                    <label key={n}><input type="radio" name="play-neglect" value={n} checked={neglect === n} onChange={() => setNeglect(n)} /><span>{n[0].toUpperCase() + n.slice(1)}</span></label>
+                  ))}
+                </div>
+              </fieldset>
+              <fieldset className="m-0 flex flex-col gap-3 border-0 p-0">
+                <legend className="mb-1 text-[14px] font-medium">Options</legend>
+                <label className="flex max-w-[64ch] items-start gap-3 text-[14.5px] leading-relaxed">
+                  <input id="opt-bisect" type="checkbox" className="mt-1 size-4 accent-[var(--flame)]" checked={bisect} onChange={(ev) => setBisect(ev.target.checked)} />
+                  <span><span className="font-medium">Start with line halving.</span> About 30 seconds: mark the middle of five lines. Where you mark shows how far your sense of "centre" has shifted.</span>
+                </label>
+                <label className="flex max-w-[64ch] items-start gap-3 text-[14.5px] leading-relaxed">
+                  <input id="opt-dwell" type="checkbox" className="mt-1 size-4 accent-[var(--flame)]" checked={dwell} onChange={(ev) => setDwell(ev.target.checked)} />
+                  <span><span className="font-medium">Look to light.</span> Hold your view (here, the pointer) on a {ob.one} for {DWELL_S} seconds instead of pinching. For a weak or shaky hand.</span>
+                </label>
+                <label className="flex max-w-[64ch] items-start gap-3 text-[14.5px] leading-relaxed">
+                  <input id="opt-large" type="checkbox" className="mt-1 size-4 accent-[var(--flame)]" checked={large} onChange={(ev) => setLarge(ev.target.checked)} />
+                  <span><span className="font-medium">Large and clear.</span> Bigger {ob.many}, stronger contrast and a louder bell, for people who also see less well.</span>
+                </label>
+              </fieldset>
               <ul className="m-0 flex flex-col gap-1 pl-5 text-[14px] text-muted-foreground">
                 <li>Through the glasses: drag, or rest the pointer near the left or right edge, to turn your head; the arrow keys work too. Top-down: move the mouse over the table.</li>
                 <li>Click or tap a {ob.one} to pinch it. In the top-down view, Tab moves between the {ob.many} in view; in the glasses view, the up and down arrows pick one and Enter pinches it.</li>
                 <li>Stuck for 6 seconds with whole {ob.many} still waiting on the {sw}? Listen.</li>
+                <li>Need a break? Press Pause, or P. On the glasses, show an open palm.</li>
               </ul>
               <div><Button id="play-start" size="lg" onClick={start}><PlayIcon />Start</Button></div>
             </CardContent>
@@ -289,11 +449,18 @@ export function Play() {
 
         {stage === "task" && (
           <section aria-labelledby="task-h" className="flex flex-col gap-3">
-            <h2 id="task-h" className="sr-only">The table</h2>
+            <h2 id="task-h" className="sr-only">{phase === "bisect" ? "Line halving" : "The table"}</h2>
+            {breakDue && (
+              <Alert id="break-due">You've practised for about 10 minutes in this sitting. A short rest helps; pause any time, or finish here.</Alert>
+            )}
             <div className="flex flex-wrap items-center justify-between gap-3 text-[14px] text-muted-foreground">
               <span id="head-yaw" className="tabular-nums">Head turned {yaw === 0 ? "straight ahead" : `${Math.abs(yaw)}° ${yaw > 0 ? "left" : "right"}`}</span>
               <span className="flex items-center gap-2"><Volume2 className="size-4" aria-hidden="true" />Sound on for the bell</span>
-              <Button id="play-finish" variant="outline" size="sm" onClick={() => { engine.current?.finish(now()); finishTask(); }}>Finish</Button>
+              <span className="flex gap-2">
+                <Button id="play-pause" variant="outline" size="sm" aria-pressed={paused} aria-keyshortcuts="P" onClick={togglePause}>{paused ? <><PlayIcon />Resume</> : <><Pause />Pause</>}</Button>
+                {phase === "bisect" && <Button id="bisect-skip" variant="outline" size="sm" onClick={() => { engine.current?.finish(now()); setFrame((n) => n + 1); }}><SkipForward />Skip to the table</Button>}
+                <Button id="play-finish" variant="outline" size="sm" onClick={() => { engine.current?.finish(now()); finishTask(); }}>Finish</Button>
+              </span>
             </div>
             <div
               id="play-table"
@@ -301,31 +468,84 @@ export function Play() {
               tabIndex={0}
               role="application"
               aria-roledescription="practice table"
-              aria-label={view === "glasses"
-                ? `Practice table, seen through the glasses. Left and right arrows turn your head; up and down pick a ${ob.one} in view; Enter pinches it. Head turned ${Math.abs(yaw)} degrees ${yaw >= 0 ? "left" : "right"}.`
-                : `Practice table. Arrow keys turn your head; Tab moves between the ${ob.many} in view; Enter pinches one. Head turned ${Math.abs(yaw)} degrees ${yaw >= 0 ? "left" : "right"}.`}
+              aria-label={phase === "bisect"
+                ? `Line halving, line ${lineIdx + 1} of ${lines.length}. Left and right arrows move the marker (hold Shift for small steps); Enter marks the middle. Or click on the line.`
+                : view === "glasses"
+                  ? `Practice table, seen through the glasses. Left and right arrows turn your head; up and down pick a ${ob.one} in view; Enter pinches it. P pauses. Head turned ${Math.abs(yaw)} degrees ${yaw >= 0 ? "left" : "right"}.`
+                  : `Practice table. Arrow keys turn your head; Tab moves between the ${ob.many} in view; Enter pinches one. P pauses. Head turned ${Math.abs(yaw)} degrees ${yaw >= 0 ? "left" : "right"}.`}
               data-view={view}
+              data-phase={phase}
               data-side={side}
               data-theme={theme}
+              data-neglect={neglect}
+              data-large={large ? "on" : "off"}
+              data-paused={paused ? "true" : "false"}
               data-lit={lit.size}
               onPointerMove={onPointer}
               onPointerDown={onPointer}
               onKeyDown={onKey}
-              className={`relative touch-none overflow-hidden rounded-2xl bg-night outline-none focus-visible:ring-2 focus-visible:ring-flame ${view === "glasses" ? "aspect-[4/5] max-h-[78vh] w-full sm:aspect-[16/10] sm:max-h-[70vh]" : ""}`}
+              className={`relative touch-none overflow-hidden rounded-2xl bg-night outline-none focus-visible:ring-2 focus-visible:ring-flame ${view === "glasses" && phase !== "bisect" ? "aspect-[4/5] max-h-[78vh] w-full sm:aspect-[16/10] sm:max-h-[70vh]" : ""}`}
             >
-              {view === "glasses" ? (
+              {phase === "bisect" ? (
+                <svg
+                  viewBox={`${-W / 2 - 5} ${-D / 2 - 3} ${W + 10} ${D + 9}`}
+                  className="mx-auto block h-auto max-h-[62vh] w-full cursor-crosshair select-none"
+                  onClick={(ev) => { const p = svgPoint(ev); if (p) markLine(p.x); }}
+                  onMouseMove={(ev) => { const p = svgPoint(ev); if (p && line) setMarker(Math.max(line.x0 - 4, Math.min(line.x1 + 4, p.x))); }}
+                >
+                  <rect x={-W / 2} y={-D / 2} width={W} height={D} rx="2" fill="#3a2a20" opacity=".55" />
+                  {lines.map((l, i) => (
+                    <g key={i} opacity={i === lineIdx ? 1 : l.mark !== null ? 0.35 : 0.12}>
+                      <line x1={l.x0} x2={l.x1} y1={l.u} y2={l.u} stroke="#f6ede1" strokeWidth={large ? 0.9 : 0.6} strokeLinecap="round" />
+                      {l.mark !== null && <line x1={l.mark} x2={l.mark} y1={l.u - 1.6} y2={l.u + 1.6} stroke="#ffb347" strokeWidth=".5" />}
+                    </g>
+                  ))}
+                  {line && marker !== null && (
+                    <g pointerEvents="none">
+                      <line x1={marker} x2={marker} y1={line.u - 2.4} y2={line.u + 2.4} stroke="#ffb347" strokeWidth=".45" />
+                      <circle cx={marker} cy={line.u - 3} r=".7" fill="#ffb347" />
+                    </g>
+                  )}
+                  {neglect !== "off" && (
+                    <>
+                      <defs>
+                        <linearGradient id="bisect-fade" x1={side === "R" ? "1" : "0"} x2={side === "R" ? "0" : "1"} y1="0" y2="0">
+                          <stop offset="0" stopColor="#1c1611" stopOpacity={neglect === "strong" ? 0.95 : 0.75} />
+                          <stop offset={fadeTo - 0.25} stopColor="#1c1611" stopOpacity={neglect === "strong" ? 0.8 : 0.4} />
+                          <stop offset={fadeTo} stopColor="#1c1611" stopOpacity="0" />
+                        </linearGradient>
+                      </defs>
+                      <rect x={-W / 2} y={-D / 2} width={W} height={D} fill="url(#bisect-fade)" pointerEvents="none" />
+                    </>
+                  )}
+                  <text x="0" y={D / 2 + 4.5} textAnchor="middle" fill="#bfae9c" fontSize="1.9">Line {Math.max(1, lineIdx + 1)} of {lines.length}: mark its middle</text>
+                </svg>
+              ) : view === "glasses" ? (
                 <Suspense fallback={<p className="m-0 p-6 text-night-muted">Putting the glasses on…</p>}>
-                  <GlassesView items={items} lit={lit} selected={sel} onTurn={(dx) => turnTo(cxRef.current + dx)} theme={theme} side={side} yawDeg={yawFor(cx)} beam={beam} cue={cue} neglect={neglect} sizeCm={SIZE[preset]} onPinch={pinch} />
+                  <GlassesView
+                    items={items} lit={lit} selected={dwell ? hover.current?.id ?? null : sel}
+                    onTurn={(dx) => { touched(); turnTo(cxRef.current + dx); }}
+                    theme={theme} side={side} yawDeg={yawFor(cx)} beam={beam} cue={cue}
+                    neglect={neglect !== "off"} neglectLevel={neglect} large={large}
+                    sizeCm={sizeCm} onPinch={pinch} onHover={dwell ? onHover : undefined} dwell={dwell ? dwellP : 0}
+                  />
                 </Suspense>
               ) : (
-              <svg viewBox={`${-W / 2 - 5} ${-D / 2 - 3} ${W + 10} ${D + 9}`} className="mx-auto block h-auto max-h-[62vh] w-full select-none">
+              <svg viewBox={`${-W / 2 - 5} ${-D / 2 - 3} ${W + 10} ${D + 9}`} className={`mx-auto block h-auto max-h-[62vh] w-full select-none ${large ? "hc" : ""}`}>
                 <defs>
                   <radialGradient id="nt-glow"><stop offset="0" stopColor="#ffb23f" stopOpacity=".55" /><stop offset="1" stopColor="#ffb23f" stopOpacity="0" /></radialGradient>
                   <linearGradient id="neglect-fade" x1={side === "R" ? "1" : "0"} x2={side === "R" ? "0" : "1"} y1="0" y2="0">
                     <stop offset="0" stopColor="#1c1611" stopOpacity="1" />
-                    <stop offset="0.42" stopColor="#1c1611" stopOpacity="0.96" />
-                    <stop offset="0.62" stopColor="#1c1611" stopOpacity="0" />
+                    <stop offset={fadeTo - 0.2} stopColor="#1c1611" stopOpacity={neglect === "strong" ? 0.97 : 0.85} />
+                    <stop offset={fadeTo} stopColor="#1c1611" stopOpacity="0" />
                   </linearGradient>
+                  {/* Strong: the neglected half of every object slips away (object-centred neglect). */}
+                  <linearGradient id="obj-fade-grad" x1={side === "R" ? "1" : "0"} x2={side === "R" ? "0" : "1"} y1="0" y2="0">
+                    <stop offset="0" stopColor="#fff" stopOpacity="0.06" />
+                    <stop offset="0.4" stopColor="#fff" stopOpacity="0.15" />
+                    <stop offset="0.56" stopColor="#fff" stopOpacity="1" />
+                  </linearGradient>
+                  <mask id="obj-fade" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#obj-fade-grad)" /></mask>
                   <clipPath id="view-clip"><rect x={viewL} y={-D / 2 - 3} width={VIEW} height={D + 6} /></clipPath>
                 </defs>
                 <rect x={-W / 2} y={-D / 2} width={W} height={D} rx="2" fill="#3a2a20" opacity=".55" />
@@ -337,6 +557,8 @@ export function Play() {
                     const on = lit.has(it.id);
                     const visible = inView(it.x);
                     const label = it.kind === "whole" ? (on ? ob.done : `Whole ${ob.one}`) : ob.flawedLabel(it.chip);
+                    const hovered = dwell && hover.current?.id === it.id && dwellP > 0 && dwellP < 1;
+                    const drawn = <TableItem it={{ ...it, scale: sizeCm / 6 }} lit={on} theme={theme} />;
                     return (
                       <g
                         key={it.id}
@@ -346,14 +568,20 @@ export function Play() {
                         aria-pressed={it.kind === "whole" ? on : undefined}
                         className="diya-btn"
                         onClick={() => pinch(it)}
+                        onPointerEnter={dwell ? () => onHover(it.id) : undefined}
+                        onPointerLeave={dwell ? () => onHover(null) : undefined}
                         onKeyDown={(ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); pinch(it); } }}
                       >
                         <circle className="hit" cx={it.x} cy={it.u - 0.8} r={r + 1.4} fill="transparent" />
-                        <TableItem it={it} lit={on} theme={theme} />
+                        {neglect === "strong" ? <g mask="url(#obj-fade)">{drawn}</g> : drawn}
+                        {hovered && (
+                          <circle cx={it.x} cy={it.u - 0.8} r={r + 1.2} fill="none" stroke="#fff" strokeWidth=".35"
+                            strokeDasharray={`${dwellP * 2 * Math.PI * (r + 1.2)} 999`} transform={`rotate(-90 ${it.x} ${it.u - 0.8})`} />
+                        )}
                       </g>
                     );
                   })}
-                  {neglect && <rect x={viewL} y={-D / 2 - 3} width={VIEW} height={D + 6} fill="url(#neglect-fade)" pointerEvents="none" />}
+                  {neglect !== "off" && <rect x={viewL} y={-D / 2 - 3} width={VIEW} height={D + 6} fill="url(#neglect-fade)" pointerEvents="none" />}
                 </g>
                 <rect x={viewL} y={-D / 2} width={VIEW} height={D} fill="none" stroke="#f6ede1" strokeOpacity=".25" strokeWidth=".3" strokeDasharray="1 1" pointerEvents="none" />
                 <text x="0" y={D / 2 + 4.5} textAnchor="middle" fill="#bfae9c" fontSize="1.9">you sit here</text>
@@ -364,11 +592,24 @@ export function Play() {
                   <Bell className="size-3.5" aria-hidden="true" />{caption}
                 </p>
               )}
+              {paused && (
+                <div id="paused" className="absolute inset-0 grid place-items-center bg-black/70 text-center text-[#f6ede1]">
+                  <div className="flex flex-col items-center gap-3 p-6">
+                    <p className="m-0 text-[22px] font-semibold">Paused</p>
+                    <p className="m-0 max-w-[36ch] text-[14.5px] text-[#d9c9b6]">Take your time. Nothing counts down and no hint plays until you carry on.</p>
+                    <Button className="bg-[#f6ede1] text-[#1c1611] hover:bg-white" onClick={togglePause}><PlayIcon />Resume</Button>
+                  </div>
+                </div>
+              )}
             </div>
-            <p className="sr-only" aria-live="assertive">{cue !== "none" ? caption : ""}</p>
+            <p className="sr-only" aria-live="assertive">{paused ? "Paused." : cue !== "none" ? caption : ""}</p>
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="m-0 text-[13px] text-muted-foreground">{view === "glasses" ? "The bright frame is where the glasses can draw; the room is always there." : "The dashed box is what the glasses show right now."} The table runs for up to 90 seconds.</p>
-              {has3d && (
+              <p className="m-0 text-[13px] text-muted-foreground">
+                {phase === "bisect"
+                  ? "Shown from above here; on the glasses the lines lie on your table. Click where you think the middle is, or use the arrow keys and Enter."
+                  : `${view === "glasses" ? "The bright frame is where the glasses can draw; the room is always there." : "The dashed box is what the glasses show right now."} The table runs for up to 90 seconds.`}
+              </p>
+              {has3d && phase !== "bisect" && (
                 <div className="seg" role="radiogroup" aria-label="View">
                   <label><input type="radio" name="play-view-live" checked={view === "glasses"} onChange={() => setView("glasses")} /><span>Glasses (3D)</span></label>
                   <label><input type="radio" name="play-view-live" checked={view === "top"} onChange={() => setView("top")} /><span>Top-down</span></label>
@@ -381,11 +622,33 @@ export function Play() {
         {stage === "done" && session && (
           <section aria-labelledby="result-h" className="flex flex-col gap-6">
             <h2 id="result-h" tabIndex={-1} className="m-0 text-[24px] font-semibold tracking-[-0.02em] outline-none">Your search</h2>
+            <Card id="comfort-card">
+              <CardHeader>
+                <CardTitle>How did that feel?</CardTitle>
+                <CardDescription>One tap. It's saved with the session, so the therapist sees it next to the numbers, and it shapes the next suggestion.</CardDescription>
+              </CardHeader>
+              <CardContent className="flex flex-col gap-3 pt-3">
+                <div className="flex flex-wrap gap-2" role="group" aria-label="How did that feel?">
+                  {(["fine", "tired", "dizzy"] as Comfort[]).map((c) => (
+                    <Button key={c} id={`comfort-${c}`} variant={comfort === c ? "default" : "outline"} aria-pressed={comfort === c} onClick={() => chooseComfort(c)}>
+                      {c === "fine" ? "Fine" : c === "tired" ? "Tired" : "Dizzy"}
+                    </Button>
+                  ))}
+                </div>
+                {comfort === "fine" && <p className="m-0 text-[14px] text-muted-foreground">Good. Same time tomorrow?</p>}
+                {comfort === "tired" && <p className="m-0 text-[14px] text-muted-foreground">Thanks for saying. Next time Purna keeps the same level, and you can stop whenever you like.</p>}
+                {comfort === "dizzy" && (
+                  <Alert id="dizzy-advice" variant="danger">
+                    Stop for today and sit or lie down until it passes. Next time Purna suggests Easy, after a rest. If the dizziness is sudden or severe, or comes with weakness, numbness, trouble speaking or a drooping face, call your local emergency number now. These can be signs of a stroke.
+                  </Alert>
+                )}
+              </CardContent>
+            </Card>
             <div className="grid items-start gap-6 lg:grid-cols-[1.3fr_1fr]">
               <Card>
                 <CardHeader>
                   <CardTitle>Replay and attention map</CardTitle>
-                  <CardDescription>Numbers are the order you found the {ob.many}; dashed circles were missed. The warm light is where your head pointed{leftAttention !== null ? `: ${leftAttention}% of the time on the left half` : ""}.</CardDescription>
+                  <CardDescription>Numbers are the order you found the {ob.many}; dashed circles were missed{(session.near.possibleSlips ?? 0) > 0 ? "; a question mark is a possible slip" : ""}. The warm light is where your head pointed{leftAttention !== null ? `: ${leftAttention}% of the time on the left half` : ""}.</CardDescription>
                 </CardHeader>
                 <CardContent className="pt-3">
                   <div id="play-replay"><Replay session={session} replayKey={replayKey} /></div>
@@ -404,13 +667,21 @@ export function Play() {
                       </div>
                     ))}
                   </dl>
+                  {session.bisection && (
+                    <p id="bisect-note" className="m-0 text-[13px] text-muted-foreground">
+                      Line halving: you marked the middles {bisectWords(session.bisection.meanDevPct).toLowerCase()} on average. People with {sw} neglect often mark toward the {other}. Purna shows it as a trend to watch, never as a pass or fail.
+                    </p>
+                  )}
                   <p className="m-0 text-[13px] text-muted-foreground">Practice result, not a diagnosis. Nothing you played here leaves this browser.</p>
                 </CardContent>
               </Card>
             </div>
-            {neglect && (
-              <Alert variant="warn">
-                <Eye className="size-4" aria-hidden="true" /> With Feel neglect on, the {sw} of everything you looked at faded out. For many people after a stroke on the {side === "R" ? "left" : "right"} side of the brain, that is every day, and they don't know it's happening. The replay is how Purna shows them.
+            {neglect !== "off" && (
+              <Alert variant="warn" id="neglect-explained">
+                <Eye className="size-4" aria-hidden="true" />
+                <span>
+                  With Feel neglect on, the {sw} of what you looked at faded and your view kept sliding back to the {other}{neglect === "strong" ? `; the ${sw} half of each ${ob.one} slipped away and the bell from the ${sw} was faint` : ""}. {missedOnSide > 0 ? `You left ${missedOnSide} on the ${sw}, probably without feeling that anything was missing.` : `You still found everything on the ${sw}: that took deliberate turning.`} For many people after a stroke on the {side === "R" ? "left" : "right"} side of the brain, that is every day. The replay is how Purna shows them.
+                </span>
               </Alert>
             )}
             <div className="flex flex-wrap gap-2">

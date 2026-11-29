@@ -29,8 +29,9 @@ describe("Hindi sentences", () => {
     expect(missing).toEqual([]);
     expect(presetName("standard", "hi")).toBe("सामान्य");
     expect(presetName("hard", "en")).toBe("Hard");
-    const m = measuresIn(demo[0], "hi");
+    const m = measuresIn({ ...demo[0], bisection: undefined, comfort: undefined }, "hi");
     expect(m.map((x) => x.label)).toEqual(["बायाँ बनाम दायाँ", "टूटे दीये", "खोजने का क्रम", "सिर का घुमाव"]);
+    expect(measuresIn({ ...demo[0], comfort: "dizzy" }, "hi").pop()).toEqual({ label: "कैसा लगा", value: "चक्कर आया" });
   });
 });
 
@@ -47,7 +48,8 @@ describe("Spanish", () => {
     expect(es).toContain(`a la izquierda.`);
     expect(summaryOf({ ...numbersOf(s), side: "R", maxRightDeg: 31 }, "es")).toContain("Giró hasta 31° a la derecha.");
     expect(presetName("easy", "es")).toBe("Fácil");
-    expect(measuresIn(s, "es").map((x) => x.label)).toEqual(["Izquierda frente a derecha", "Defectuosos", "Orden de búsqueda", "Giro de la cabeza"]);
+    expect(measuresIn({ ...s, bisection: undefined, comfort: undefined }, "es").map((x) => x.label)).toEqual(["Izquierda frente a derecha", "Defectuosos", "Orden de búsqueda", "Giro de la cabeza"]);
+    expect(measuresIn({ ...s, bisection: { lines: [], meanDevPct: 18.2 } }, "es").find((x) => x.label === "Mitad de las líneas")!.value).toBe("18% a la derecha");
   });
 
   it("the dashboard switches to Spanish and marks the page", async () => {
@@ -59,6 +61,36 @@ describe("Spanish", () => {
     expect(document.documentElement.lang).toBe("es");
     expect(localStorage.getItem("purna.lang")).toBe("es");
     expect(screen.getByText("Última sesión")).toBeTruthy();
+  });
+});
+
+describe("French and Portuguese", () => {
+  beforeEach(() => { localStorage.clear(); setReducedMotion(true); history.replaceState(null, "", "/"); });
+  afterEach(() => { setReducedMotion(false); localStorage.clear(); document.documentElement.lang = "en"; });
+
+  it("have every English string and their own sentences, levels and extras", () => {
+    for (const l of ["fr", "pt"] as const) {
+      expect(Object.keys(STRINGS.en).filter((k) => !(k in STRINGS[l]))).toEqual([]);
+    }
+    const s = demo[0];
+    expect(summaryOf(numbersOf(s), "fr")).toContain(`${s.near.leftHits} sur ${s.near.leftTotal} trouvés à gauche`);
+    expect(summaryOf(numbersOf(s), "pt")).toContain(`Encontrou ${s.near.leftHits} de ${s.near.leftTotal} à esquerda`);
+    expect(presetName("hard", "fr")).toBe("Difficile");
+    expect(presetName("easy", "pt")).toBe("Fácil");
+    expect(measuresIn({ ...s, comfort: "tired" }, "fr").pop()).toEqual({ label: "Ressenti", value: "Fatigué" });
+    expect(measuresIn({ ...s, rest: { pauses: 2, pausedS: 41.6 } }, "pt").find((x) => x.label === "Pausas")!.value).toBe("2 pausas, 42 s");
+  });
+
+  it("the dashboard switches to French, then Portuguese, and marks the page", async () => {
+    render(<App demo={demo} />);
+    fireEvent.click(screen.getAllByRole("button", { name: "See an example" })[0]);
+    await screen.findByRole("heading", { name: "Papa’s practice" });
+    fireEvent.change(screen.getByRole("combobox", { name: "Language" }), { target: { value: "fr" } });
+    expect(await screen.findByRole("heading", { name: "Entraînement de Papa" })).toBeTruthy();
+    expect(document.documentElement.lang).toBe("fr");
+    fireEvent.change(screen.getByRole("combobox", { name: "Langue" }), { target: { value: "pt" } });
+    expect(await screen.findByRole("heading", { name: "Prática de Papa" })).toBeTruthy();
+    expect(localStorage.getItem("purna.lang")).toBe("pt");
   });
 });
 

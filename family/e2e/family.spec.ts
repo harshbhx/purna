@@ -19,7 +19,7 @@ test("the whole family loop: pair, see, share with the doctor, get a note back, 
   await page.reload();
   await expect(page.getByRole("heading", { name: /Papa.s practice/ })).toBeVisible();
   await page.locator("#earlier .session-card").first().click();
-  await expect(page.getByRole("dialog").locator(".measure")).toHaveCount(4);
+  await expect(page.getByRole("dialog").locator(".measure").nth(4)).toBeVisible(); // the four measures, plus how it felt
   await page.keyboard.press("Escape");
 
   // Share with doctor.

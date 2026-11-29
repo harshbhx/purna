@@ -24,6 +24,7 @@ export function Replay({ session, animate = true, replayKey = 0, attention = tru
   const byId = new Map(near.items.map((it) => [it.id, it]));
   const order = near.events.filter((e) => e.r === "lit" && byId.has(e.id)).map((e) => byId.get(e.id)!);
   const chippedLit = new Set(near.events.filter((e) => e.r === "chipped").map((e) => e.id));
+  const slips = new Set(near.events.filter((e) => e.r === "chipped" && e.slip).map((e) => e.id));
   const lit = new Set(order.map((it) => it.id));
   const draw = animate && !reduce;
   const tr = useT();
@@ -71,6 +72,10 @@ export function Replay({ session, animate = true, replayKey = 0, attention = tru
       ))}
       {order.map((it, i) => (
         <text key={it.id} x={it.x} y={it.u + 0.95} textAnchor="middle" className="order">{i + 1}</text>
+      ))}
+      {/* A possible slip: a chipped one pinched right after, and next to, the one lit before it. */}
+      {near.items.filter((it) => slips.has(it.id)).map((it) => (
+        <text key={`slip-${it.id}`} x={it.x} y={it.u + 0.95} textAnchor="middle" className="order slip-mark" aria-hidden="true">?</text>
       ))}
       <text x={-W / 2 + 1} y={D / 2 + 5} className="rp-text">{tr.replayLeft}</text>
       <text x={W / 2 - 1} y={D / 2 + 5} textAnchor="end" className="rp-text">{tr.replayRight}</text>
