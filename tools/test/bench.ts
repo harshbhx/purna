@@ -35,6 +35,20 @@ export function runPlayer(player: Player, seed: number, settings?: Partial<Setti
   const r = rng(seed * 31 + 7);
   e.start(0);
   let t0 = 0;
+  // Line halving (if on): a typical searcher marks close to the middle; a neglect searcher marks away from
+  // the neglected side by 10-25% of half the line (an object-neglect searcher by a little). One line every 3 s.
+  if (e.phase === "bisect") {
+    const lines = e.bisectLines();
+    lines.forEach((l, i) => {
+      const half = (l.x1 - l.x0) / 2;
+      const shift = neglect ? m * (0.1 + 0.15 * r()) : player === "objectNeglect" ? 0.03 + 0.04 * r() : (r() - 0.5) * 0.08;
+      t0 += 3;
+      e.tick(t0, 0);
+      e.mark(t0, i, (l.x0 + l.x1) / 2 + shift * half);
+    });
+    t0 += DT;
+    e.tick(t0, 0);
+  }
   // Warm-up (if on): catch every flicker about half a second after it starts (an item can flicker more than once).
   if (e.phase === "drift") {
     const flickerStart = new Map<number, number>();

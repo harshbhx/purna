@@ -146,10 +146,10 @@ describe("session JSON", () => {
     expect(Object.keys(r.near).sort()).toEqual(
       [
         "endedBy", "items", "events", "leftHits", "leftTotal", "rightHits", "rightTotal", "fpChipLeft", "fpChipRight",
-        "revisits", "egoAsym", "alloAsym", "coc", "bestR", "crossings", "meanStepCm", "timeByColumnS",
+        "revisits", "egoAsym", "alloAsym", "coc", "bestR", "crossings", "meanStepCm", "timeByColumnS", "possibleSlips",
       ].sort(),
     );
-    expect(r.settings).toEqual({ preset: "hard", hintDelayS: 6, beamStart: 3, drift: true, far: true, seed: 9, side: "L", theme: "lamps" });
+    expect(r.settings).toEqual({ preset: "hard", hintDelayS: 6, beamStart: 3, drift: true, far: true, seed: 9, side: "L", theme: "lamps", bisect: false, large: false, input: "pinch" });
     const line = logLine(r);
     expect(line.startsWith(LOG_PREFIX)).toBe(true);
     expect(line.length).toBeLessThan(64 * 1024);

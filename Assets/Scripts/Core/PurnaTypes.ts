@@ -5,9 +5,21 @@
 export type Side = "L" | "R";
 export type ItemKind = "whole" | "chipped";
 export type Space = "near" | "far";
-export type Phase = "setup" | "drift" | "near" | "far" | "replay" | "report";
+export type Phase = "setup" | "bisect" | "drift" | "near" | "far" | "replay" | "report";
 export type Cue = "none" | "hint1" | "hint2";
-export type PinchKind = "lit" | "chipped" | "revisit" | "drift-hit" | "drift-miss" | "ignored";
+export type PinchKind = "lit" | "chipped" | "revisit" | "drift-hit" | "drift-miss" | "marked" | "ignored";
+/** How the session felt, from the one-tap check at the end. */
+export type Comfort = "fine" | "tired" | "dizzy";
+/** How a target is chosen: a pinch, or holding the view on it ("look to light"). */
+export type InputMode = "pinch" | "dwell";
+/** Holding the view this long on a target lights it in "look to light". */
+export const DWELL_S = 1.5;
+/** Large mode makes every table item this much bigger (and spaces them to match). */
+export const LARGE_SCALE = 1.3;
+/** …and the minimum spacing between centres by this much: more would not fit Standard's 24 items on every layout. */
+export const LARGE_GAP_SCALE = 1.05;
+/** After this much practice in one sitting (seconds, pauses excluded) the Lens suggests a break. */
+export const BREAK_AFTER_S = 600;
 export type EndedBy = "complete" | "timeout" | "finish";
 export type Preset = "easy" | "standard" | "hard";
 /** What sits on the table. The task and every measure are identical; only the look changes. */
@@ -98,6 +110,14 @@ export interface Settings {
   /** The side that's harder to notice (the neglected side). Hints, the beam and the warm-up all point there. */
   side: Side;
   theme: Theme;
+  /** Line halving warm-up before the table (30-40 s). */
+  bisect: boolean;
+  bisectS: number;
+  /** Bigger items with higher contrast and a louder bell, for people who also see less well. */
+  large: boolean;
+  input: InputMode;
+  /** Practice already done in this sitting (seconds); with this session it decides when to suggest a break. */
+  priorActiveS: number;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -113,6 +133,11 @@ export const DEFAULT_SETTINGS: Settings = {
   farS: 60,
   side: "L",
   theme: "lamps",
+  bisect: false,
+  bisectS: 40,
+  large: false,
+  input: "pinch",
+  priorActiveS: 0,
 };
 
 export function clamp(v: number, lo: number, hi: number): number {
@@ -133,6 +158,11 @@ export function withDefaults(s?: Partial<Settings>): Settings {
     farS: DEFAULT_SETTINGS.farS,
     side: DEFAULT_SETTINGS.side,
     theme: DEFAULT_SETTINGS.theme,
+    bisect: DEFAULT_SETTINGS.bisect,
+    bisectS: DEFAULT_SETTINGS.bisectS,
+    large: DEFAULT_SETTINGS.large,
+    input: DEFAULT_SETTINGS.input,
+    priorActiveS: DEFAULT_SETTINGS.priorActiveS,
   };
   if (s) {
     if (typeof s.seed === "number" && isFinite(s.seed)) out.seed = Math.floor(s.seed);
@@ -147,6 +177,11 @@ export function withDefaults(s?: Partial<Settings>): Settings {
     if (typeof s.farS === "number" && isFinite(s.farS)) out.farS = s.farS;
     if (s.side === "L" || s.side === "R") out.side = s.side;
     if (s.theme === "lamps" || s.theme === "cups" || s.theme === "apples") out.theme = s.theme;
+    if (typeof s.bisect === "boolean") out.bisect = s.bisect;
+    if (typeof s.bisectS === "number" && isFinite(s.bisectS) && s.bisectS > 0) out.bisectS = s.bisectS;
+    if (typeof s.large === "boolean") out.large = s.large;
+    if (s.input === "pinch" || s.input === "dwell") out.input = s.input;
+    if (typeof s.priorActiveS === "number" && isFinite(s.priorActiveS) && s.priorActiveS >= 0) out.priorActiveS = s.priorActiveS;
   }
   out.hintDelayS = clamp(out.hintDelayS, 0.5, 30);
   out.beamStart = Math.round(clamp(out.beamStart, 0, 3));

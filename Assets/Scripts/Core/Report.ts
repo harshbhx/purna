@@ -2,7 +2,8 @@
 // (purna.session.v1, docs/03-ARCHITECTURE.md §5), plus the plain-language summary.
 
 import { FieldResult, HeadStats } from "./Metrics";
-import { Preset, Side, Theme } from "./PurnaTypes";
+import { BisectResult } from "./Bisect";
+import { Comfort, InputMode, Preset, Side, Theme } from "./PurnaTypes";
 
 export const SESSION_SCHEMA = "purna.session.v1";
 export const LENS_VERSION = "0.1.0";
@@ -21,13 +22,22 @@ export interface SessionJson {
   startedAt: string;
   durationS: number;
   /** `side` and `theme` arrived after the first sessions: absent means "L" and "lamps". */
-  settings: { preset: Preset; hintDelayS: number; beamStart: number; drift: boolean; far: boolean; seed: number; side?: Side; theme?: Theme };
+  settings: {
+    preset: Preset; hintDelayS: number; beamStart: number; drift: boolean; far: boolean; seed: number;
+    side?: Side; theme?: Theme; bisect?: boolean; large?: boolean; input?: InputMode;
+  };
   near: FieldResult;
   far: FieldResult | null;
   drift: DriftResult | null;
   head: HeadStats;
   cues: { hint1: number; hint2: number; beamEnd: number };
   summary: string;
+  /** Line halving warm-up, when it was on. */
+  bisection?: BisectResult | null;
+  /** Pauses taken (open palm / Pause), when any. */
+  rest?: { pauses: number; pausedS: number };
+  /** The one-tap check at the end, when answered. */
+  comfort?: Comfort;
 }
 
 function hintsText(n: number): string {
@@ -63,6 +73,11 @@ export function summarySentence(s: SessionJson): string {
   out += hintsText(s.cues.hint1 + s.cues.hint2);
   if (s.settings.side === "R") out += " Turned up to " + Math.round(s.head.maxRightDeg) + "° right.";
   else out += " Turned up to " + Math.round(s.head.maxLeftDeg) + "° left.";
+  const b = s.bisection;
+  if (b && b.meanDevPct !== null) {
+    const d = Math.round(Math.abs(b.meanDevPct));
+    out += d === 0 ? " Marked line middles on centre." : " Marked line middles " + d + "% to the " + (b.meanDevPct > 0 ? "right" : "left") + ".";
+  }
   return out;
 }
 

@@ -72,6 +72,11 @@ export class CueTracker {
   }
 
   /** Call every frame. Returns "hint1"/"hint2" only on the frame the hint fires. */
+  /** Moves every timer forward by `dt` seconds, after a pause, so a pause never counts as being stuck. */
+  shift(dt: number): void {
+    this.lastLitT += dt;
+  }
+
   update(t: number, darkSideWhole: number): Cue {
     const due = cueLevel(t - this.lastLitT, darkSideWhole, this.delayS);
     if (due <= this.spellLevel) return "none";

@@ -11,6 +11,8 @@ export interface PinchEvent {
   id: number;
   r: PinchResult;
   yaw: number;
+  /** A chipped item pinched right after, and next to, a lit one: maybe a slip of the hand, not an attention error. */
+  slip?: boolean;
 }
 
 export interface ItemJson {
@@ -40,7 +42,13 @@ export interface FieldResult {
   crossings: number;
   meanStepCm: number | null;
   timeByColumnS: (number | null)[];
+  /** Chipped items pinched within SLIP_S seconds of, and SLIP_CM of, the item lit just before. */
+  possibleSlips?: number;
 }
+
+/** A chipped pinch this soon after a lit one, this close to it, is flagged as a possible slip. */
+export const SLIP_S = 1;
+export const SLIP_CM = 12; // neighbours: items sit at least 7-8 cm apart, so 12 cm is the next one over
 
 export interface HeadStats {
   maxLeftDeg: number;
@@ -131,7 +139,11 @@ export function fieldResult(field: Field, items: Item[], events: PinchEvent[], e
   return {
     endedBy,
     items: items.map((it) => ({ id: it.id, x: round1(it.x), u: round1(it.u), kind: it.kind, chip: it.chip, side: it.side })),
-    events: events.map((e) => ({ t: Math.round(e.t * 100) / 100, id: e.id, r: e.r, yaw: round1(e.yaw) })),
+    events: events.map((e) => {
+      const o: PinchEvent = { t: Math.round(e.t * 100) / 100, id: e.id, r: e.r, yaw: round1(e.yaw) };
+      if (e.slip) o.slip = true;
+      return o;
+    }),
     leftHits,
     leftTotal,
     rightHits,
@@ -146,6 +158,7 @@ export function fieldResult(field: Field, items: Item[], events: PinchEvent[], e
     crossings: countCrossings(path),
     meanStepCm: step === null ? null : round1(step),
     timeByColumnS: [0, 1, 2].map((c) => (counts[c] === 0 ? null : round1(sums[c] / counts[c]))),
+    possibleSlips: events.filter((e) => e.slip === true).length,
   };
 }
 
