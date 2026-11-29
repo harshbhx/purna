@@ -95,7 +95,9 @@ function field(v: unknown, path: string): void {
     int(o, "id", p, 0, 1e5);
     oneOf(o, "r", p, RESULTS);
     num(o, "yaw", p, -180, 180);
+    if (o.slip !== undefined) bool(o, "slip", p);
   });
+  if (f.possibleSlips !== undefined) int(f, "possibleSlips", path, 0, 1000);
   for (const k of ["leftHits", "leftTotal", "rightHits", "rightTotal", "fpChipLeft", "fpChipRight", "revisits", "crossings"]) {
     int(f, k, path, 0, 1000);
   }
@@ -133,6 +135,9 @@ export function validateSession(v: unknown): SessionJson {
   // Optional (older builds leave them out): the neglected side and what sits on the table.
   if (st.side !== undefined) oneOf(st, "side", "session.settings", ["L", "R"]);
   if (st.theme !== undefined) oneOf(st, "theme", "session.settings", ["lamps", "cups", "apples"]);
+  if (st.bisect !== undefined) bool(st, "bisect", "session.settings");
+  if (st.large !== undefined) bool(st, "large", "session.settings");
+  if (st.input !== undefined) oneOf(st, "input", "session.settings", ["pinch", "dwell"]);
   field(s.near, "session.near");
   if (s.far !== null) field(s.far, "session.far");
   if (s.drift !== null) {
@@ -153,6 +158,27 @@ export function validateSession(v: unknown): SessionJson {
       }
     }
   }
+  // Optional: line halving, pauses and the comfort check (older builds leave them out).
+  if (s.bisection !== undefined && s.bisection !== null) {
+    const b = obj(s.bisection, "session.bisection");
+    if (!Array.isArray(b.lines) || b.lines.length > 12) bad("session.bisection.lines", "must be a list of up to 12 lines");
+    b.lines.forEach((ln, i) => {
+      const p = `session.bisection.lines[${i}]`;
+      const o = obj(ln, p);
+      const x0 = num(o, "x0", p, -500, 500);
+      const x1 = num(o, "x1", p, -500, 500);
+      if (x1 <= x0) bad(`${p}.x1`, "must be right of x0");
+      num(o, "u", p, -500, 500);
+      numOrNull(o, "mark", p, -500, 500);
+    });
+    numOrNull(b, "meanDevPct", "session.bisection", -1000, 1000);
+  }
+  if (s.rest !== undefined) {
+    const rr = obj(s.rest, "session.rest");
+    int(rr, "pauses", "session.rest", 0, 1000);
+    num(rr, "pausedS", "session.rest", 0, 86400);
+  }
+  if (s.comfort !== undefined) oneOf(s as Obj, "comfort", "session", ["fine", "tired", "dizzy"]);
   const c = obj(s.cues, "session.cues");
   for (const k of ["hint1", "hint2", "beamEnd"]) int(c, k, "session.cues", 0, 10000);
   if (typeof s.summary !== "string" || s.summary.trim().length === 0) bad("session.summary", "must be text");

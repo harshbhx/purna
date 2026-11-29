@@ -3,7 +3,7 @@
   "sessionId": "s_mwu61z40_eeee",
   "lensVersion": "0.1.0",
   "startedAt": "2026-11-24T04:00:00.000Z",
-  "durationS": 90.1,
+  "durationS": 105.2,
   "settings": {
     "preset": "standard",
     "hintDelayS": 6,
@@ -12,7 +12,10 @@
     "far": false,
     "seed": 2,
     "side": "L",
-    "theme": "lamps"
+    "theme": "lamps",
+    "bisect": true,
+    "large": false,
+    "input": "pinch"
   },
   "near": {
     "endedBy": "timeout",
@@ -213,60 +216,60 @@
     "events": [
       {
         "t": 1.1,
-        "id": 23,
-        "r": "lit",
-        "yaw": -22.2
-      },
-      {
-        "t": 2.1,
         "id": 3,
         "r": "lit",
         "yaw": -18.2
       },
       {
-        "t": 3.1,
-        "id": 14,
-        "r": "lit",
-        "yaw": -8
-      },
-      {
-        "t": 4.1,
-        "id": 10,
-        "r": "lit",
-        "yaw": -32.5
-      },
-      {
-        "t": 5.2,
-        "id": 17,
-        "r": "lit",
-        "yaw": -13.9
-      },
-      {
-        "t": 6.3,
-        "id": 15,
-        "r": "lit",
-        "yaw": 5.2
-      },
-      {
-        "t": 7.4,
-        "id": 16,
-        "r": "lit",
-        "yaw": -5.1
-      },
-      {
-        "t": 8.5,
+        "t": 2.1,
         "id": 13,
         "r": "lit",
         "yaw": 2.7
       },
       {
-        "t": 9.6,
+        "t": 3.1,
+        "id": 17,
+        "r": "lit",
+        "yaw": -13.9
+      },
+      {
+        "t": 4.1,
+        "id": 14,
+        "r": "lit",
+        "yaw": -8
+      },
+      {
+        "t": 5.1,
+        "id": 23,
+        "r": "lit",
+        "yaw": -22.2
+      },
+      {
+        "t": 6.1,
         "id": 21,
         "r": "lit",
         "yaw": 6.7
       },
       {
-        "t": 15.7,
+        "t": 7.1,
+        "id": 10,
+        "r": "lit",
+        "yaw": -32.5
+      },
+      {
+        "t": 8.1,
+        "id": 16,
+        "r": "lit",
+        "yaw": -5.1
+      },
+      {
+        "t": 9.1,
+        "id": 15,
+        "r": "lit",
+        "yaw": 5.2
+      },
+      {
+        "t": 15.1,
         "id": 18,
         "r": "lit",
         "yaw": 14.1
@@ -282,36 +285,37 @@
     "egoAsym": 0.2,
     "alloAsym": 0,
     "coc": 0.262,
-    "bestR": 0.868,
-    "crossings": 1,
-    "meanStepCm": 19.8,
+    "bestR": 0.467,
+    "crossings": 12,
+    "meanStepCm": 30.1,
     "timeByColumnS": [
-      6.1,
-      1.1,
+      6,
+      1,
       1
-    ]
+    ],
+    "possibleSlips": 0
   },
   "far": null,
   "drift": null,
   "head": {
     "maxLeftDeg": 14.1,
     "maxRightDeg": 32.5,
-    "pctTimeLeft": 0.027,
+    "pctTimeLeft": 0.043,
     "attention": [
       0,
       0,
       0,
-      0.011,
+      0.015,
       0,
-      0.016,
-      0.007,
-      0.011,
-      0.912,
+      0.029,
+      0.015,
+      0.01,
+      0.874,
       0,
-      0.009,
-      0.014,
-      0.013,
-      0.007
+      0.015,
+      0.015,
+      0.015,
+      0.015
     ]
   },
   "cues": {
@@ -319,5 +323,41 @@
     "hint2": 1,
     "beamEnd": 3
   },
-  "summary": "Found 4 of 6 on the left and 6 of 6 on the right. 3 hints. Turned up to 14° left."
+  "summary": "Found 4 of 6 on the left and 6 of 6 on the right. 3 hints. Turned up to 14° left. Marked line middles 21% to the right.",
+  "bisection": {
+    "lines": [
+      {
+        "x0": 5.8,
+        "x1": 24.8,
+        "u": -12,
+        "mark": 17.4
+      },
+      {
+        "x0": -12.2,
+        "x1": 13.8,
+        "u": -6,
+        "mark": 2.7
+      },
+      {
+        "x0": -29.7,
+        "x1": -0.7,
+        "u": 0,
+        "mark": -12
+      },
+      {
+        "x0": -19.2,
+        "x1": 6.8,
+        "u": 6,
+        "mark": -3.3
+      },
+      {
+        "x0": -1.8,
+        "x1": 17.2,
+        "u": 12,
+        "mark": 9.9
+      }
+    ],
+    "meanDevPct": 20.9
+  },
+  "comfort": "fine"
 }

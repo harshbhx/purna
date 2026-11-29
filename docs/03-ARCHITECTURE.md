@@ -95,15 +95,22 @@ Board diyas are 18 cm with a 22 cm gap for every preset (24 cm could not fit Har
 export type Side = "L" | "R";
 export type ItemKind = "whole" | "chipped";
 export type Space = "near" | "far";
-export type Phase = "setup" | "drift" | "near" | "far" | "replay" | "report";
+export type Phase = "setup" | "bisect" | "drift" | "near" | "far" | "replay" | "report";
 export type Cue = "none" | "hint1" | "hint2";
-export type PinchKind = "lit" | "chipped" | "revisit" | "drift-hit" | "drift-miss" | "ignored";
+export type PinchKind = "lit" | "chipped" | "revisit" | "marked" | "drift-hit" | "drift-miss" | "ignored";
+export type Comfort = "fine" | "tired" | "dizzy"; export type InputMode = "pinch" | "dwell";
+export const DWELL_S = 1.5, LARGE_SCALE = 1.3, LARGE_GAP_SCALE = 1.05, BREAK_AFTER_S = 600;
 
 export interface Item { id: number; space: Space; x: number; u: number;
   kind: ItemKind; chip: Side | null; side: Side; sizeCm: number; }
 export interface Settings { seed: number; preset: "easy"|"standard"|"hard"; hintDelayS: number;
   beamStart: number /*0..3*/; drift: boolean; far: boolean; share: boolean;
-  driftS: number /*45*/; nearS: number /*90*/; farS: number /*60*/; }
+  driftS: number /*45*/; nearS: number /*90*/; farS: number /*60*/;
+  side: Side; theme: "lamps"|"cups"|"apples";
+  bisect: boolean; bisectS: number /*40*/;      // line-halving warm-up before the table
+  large: boolean;                               // items ×1.3, gaps ×1.05, brighter, louder bell
+  input: InputMode;                             // "dwell" = look to light (1.5 s)
+  priorActiveS: number; }                       // active seconds already spent this sitting (break nudge)
 export const DEFAULT_SETTINGS: Settings; export function withDefaults(s?: Partial<Settings>): Settings;
 export const NEAR_FIELD: Field; export const FAR_FIELD: Field; export const PRESETS: {...};
 export function yawFromForward(fx: number, fz: number): number;
@@ -128,6 +135,13 @@ export function planDrift(seed: number, durationS: number): DriftPlan;
 export function driftX(item: DriftItem, t: number): number;            // x at time t
 export function flickering(plan: DriftPlan, id: number, t: number): boolean;
 
+// Bisect.ts — the optional line-halving warm-up
+export const BISECT_LINES = 5; export const BISECT_S = 40;
+export interface BisectLine { x0: number; x1: number; u: number; mark: number | null }
+export function planBisection(seed: number): BisectLine[];     // 18–30 cm lines, varied offsets, inside the near field
+export function deviationPct(line: BisectLine, mark: number): number;   // % of half the line, + = right
+export function bisectResult(lines: BisectLine[]): BisectResult;        // { lines, meanDevPct | null }
+
 // PathMetrics.ts
 export function pearson(a: number[], b: number[]): number;            // 0 when undefined
 export function segmentsIntersect(p1, p2, p3, p4): boolean;          // proper crossings only
@@ -135,6 +149,7 @@ export function countCrossings(points: {x:number;u:number}[]): number;
 
 // Metrics.ts
 export function fieldResult(field: Field, items: Item[], events: PinchEvent[], endedBy: EndedBy): FieldResult;
+export const SLIP_S = 1, SLIP_CM = 12;   // a chipped pinch this soon and this close after a lit one → slip: true
 export function headStats(samples: {t:number; yaw:number}[]): HeadStats;
 
 // Report.ts
@@ -143,9 +158,11 @@ export function summarySentence(s: SessionJson): string;
 export function logLine(s: SessionJson): string;                     // "PURNA_SESSION {json}"
 
 // Next.ts — what to try next time (setup panel preselects it)
-export interface SessionBrief { preset; hintDelayS; leftHits; leftTotal; rightHits; rightTotal; hints }
+export interface SessionBrief { preset; hintDelayS; leftHits; leftTotal; rightHits; rightTotal; hints; side?; comfort? }
 export function briefOf(s: SessionJson): SessionBrief;               // keep the last 3 in persistent storage
-export function suggestNext(recentNewestFirst: SessionBrief[]): NextStep;  // { preset, hintDelayS, change, reason }
+export function suggestNext(recentNewestFirst: SessionBrief[]): NextStep;  // { preset, hintDelayS, side, change, reason }
+// tired last time → same level; dizzy → Easy, "Felt dizzy last time. Rest first, then try Easy."
+// chooseNext(plan, recent): a therapist plan wins, with " Felt dizzy last time: rest first." added after a dizzy session
 
 // PurnaEngine.ts — the only object the Lens needs
 export class PurnaEngine {
@@ -155,6 +172,11 @@ export class PurnaEngine {
   tick(t: number, yawDeg: number): EngineFrame;        // call every frame
   pinch(t: number, itemId: number, yawDeg: number): PinchKind;
   finish(t: number): EngineFrame;                      // ends the current task early (Finish/Done)
+  pause(t: number): void; resume(t: number): void;     // open palm / panel; task and hint clocks stop
+  activeSeconds(t: number): number;                    // time not paused; durationS uses it
+  bisectLines(): BisectLine[]; mark(t: number, index: number, x: number): PinchKind;   // line halving
+  setComfort(c: Comfort): void;                        // the end-of-session check
+  nearSizeCm(): number;                                // item size after the large option
   items(space: Space): Item[];                          // current layout
   litIds(space: Space): number[];                       // lit whole + nothing else
   replay(): { order: number[]; missed: number[] };      // table only
@@ -162,6 +184,8 @@ export class PurnaEngine {
 }
 export interface EngineFrame {
   phase: Phase; phaseChanged: boolean; cue: Cue; beamLevel: number;
+  paused: boolean; breakDue: boolean; cueSide: Side;
+  bisectLine?: { index: number; line: BisectLine };     // the line to mark, during "bisect"
   drift?: { id: number; x: number; u: number; flicker: boolean }[];
 }
 ```
@@ -170,6 +194,9 @@ Engine rules (match `01-PRD.md` L2–L14):
 - `tick` ends a task when every whole item in it is lit (`endedBy: "complete"`) or its time limit passes (`"timeout"`); `finish` gives `"finish"`. After the last task the phase goes to `replay`; the Lens moves to `report` when the replay ends (`engine.showReport()` is not needed: the Lens just shows the card).
 - Hints run only in `near` and `far`. `darkLeftWhole` counts whole items with `side === "L"` not yet lit in the current field.
 - Yaw samples are recorded at most 10 times a second.
+- `bisect` runs first when `settings.bisect`: one line at a time, ends after the last mark or `bisectS`. It gives no hints and adds nothing to the table measures.
+- While paused, `tick` returns `paused: true` and changes nothing; `resume` shifts the task start and the cue timers by the paused time. `breakDue` turns true once `priorActiveS + activeSeconds ≥ BREAK_AFTER_S`.
+- `input: "dwell"` changes nothing in the engine: the Lens calls `pinch` after 1.5 s of gaze on an item, and the session records `input` so the therapist knows.
 
 ---
 
@@ -219,23 +246,27 @@ Printed to the Logger as one line `PURNA_SESSION {json}` and POSTed to Purna Fam
   "lensVersion": "0.1.0",
   "startedAt": "2026-12-03T09:30:12.000Z",
   "durationS": 131.4,
-  "settings": { "preset": "standard", "hintDelayS": 6, "beamStart": 3, "drift": false, "far": false, "seed": 4127, "side": "L", "theme": "lamps" },
+  "settings": { "preset": "standard", "hintDelayS": 6, "beamStart": 3, "drift": false, "far": false, "seed": 4127, "side": "L", "theme": "lamps",
+                "bisect": true, "large": false, "input": "pinch" },
   "near": {
     "endedBy": "complete",
     "items": [ { "id": 0, "x": -24.6, "u": 8.2, "kind": "whole", "chip": null, "side": "L" } ],
-    "events": [ { "t": 3.42, "id": 7, "r": "lit", "yaw": 3.1 } ],
+    "events": [ { "t": 3.42, "id": 7, "r": "lit", "yaw": 3.1 }, { "t": 4.01, "id": 9, "r": "chipped", "yaw": 3.0, "slip": true } ],
     "leftHits": 9, "leftTotal": 12, "rightHits": 12, "rightTotal": 12,
     "fpChipLeft": 2, "fpChipRight": 0, "revisits": 1,
     "egoAsym": 0.143, "alloAsym": 2, "coc": 0.21,
     "bestR": 0.82, "crossings": 1, "meanStepCm": 14.3,
-    "timeByColumnS": [9.8, 3.1, 2.4]
+    "timeByColumnS": [9.8, 3.1, 2.4], "possibleSlips": 1
   },
   "far": null,
   "drift": null,
   "head": { "maxLeftDeg": 24.1, "maxRightDeg": 17.9, "pctTimeLeft": 0.38,
             "attention": [0, 0, 0.01, 0.02, 0.04, 0.08, 0.15, 0.2, 0.18, 0.14, 0.1, 0.05, 0.02, 0.01] },
   "cues": { "hint1": 2, "hint2": 1, "beamEnd": 2 },
-  "summary": "Found 9 of 12 on the left and 12 of 12 on the right. 3 hints. Turned up to 24° left."
+  "bisection": { "lines": [ { "x0": -20.1, "x1": 4.9, "u": 6, "mark": -4.2 } ], "meanDevPct": 18.4 },
+  "rest": { "pauses": 1, "pausedS": 12.5 },
+  "comfort": "tired",
+  "summary": "Found 9 of 12 on the left and 12 of 12 on the right. 3 hints. Turned up to 24° left. Marked line middles 18% to the right."
 }
 ```
 
@@ -254,6 +285,11 @@ Field definitions:
 - `timeByColumnS` = mean seconds to find a lit diya in the left / centre / right third (time since the previous lit, or task start); `null` entries if none.
 - `drift` (add-on): `{ "flickers": 12, "hits": 9, "misses": 2 }`.
 - `head.pctTimeLeft` = share of yaw samples during tasks with yaw > 5°.
+- `settings.bisect`, `settings.large` (optional booleans) and `settings.input` (optional, `"pinch"` | `"dwell"`): which options the carer turned on. Absent means off and pinch.
+- `events[].slip` (optional, only ever `true`) and `near.possibleSlips` / `far.possibleSlips` (optional integers): a chipped pinch within `SLIP_S` = 1 s and `SLIP_CM` = 12 cm of the previous lit pinch. It still counts in `fpChip*`; the flag only tells the therapist it may be a slip of the hand.
+- `bisection` (optional): the line-halving warm-up. Up to 12 lines with `x1 > x0`, `mark` in cm or `null` if not marked; `meanDevPct` = mean over marked lines of `(mark − mid) / half-length × 100`, positive = right, `null` if none marked. The summary adds "Marked line middles N% to the right/left." when it isn't null.
+- `rest` (optional): `pauses` taken and `pausedS` spent paused. `durationS` counts active time only.
+- `comfort` (optional): the end-of-session check, `"fine"` | `"tired"` | `"dizzy"`. The session card on the family site shows tired and dizzy; the therapist can leave those sessions out of the trend; `Next.ts` uses it.
 - `head.attention` (optional; older builds leave it out) = Core `attentionMap`: during the table task only, the share of yaw samples whose view centre landed on each of 14 strips of the table (5 cm each, left edge first). A yaw θ points at x = −65·tan θ on the table's centre line; turns past an edge count for the edge strip. The validator accepts 1–32 numbers from 0 to 1.
 
 ---
