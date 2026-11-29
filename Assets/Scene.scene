@@ -4,6 +4,9 @@
     - !<own> 00000000-0000-0065-0000-000000000064
     - !<own> 0005641c-028d-459a-0000-000000014b4d
     - !<own> f5d74682-203a-4970-81ea-9fa7b88c96bb
+    - !<own> cf55b00c-0026-45d3-bba2-8f743b6eb178
+    - !<own> 2d005afa-d4c6-4c29-b953-b04752254e1e
+    - !<own> 346266b6-b60a-43fb-b411-dcbcbdf19c4d
   layers: !<Layers/267ee9a7-aff2-4f9d-9a49-f71214747d03>
     userLayers:
       - id: 1
@@ -33,6 +36,7 @@
   Components:
     - !<own> 00000000-0000-0065-0000-000000000065
     - !<own> e5553c8a-0b7e-4ef4-92d9-3e1318fb82c1
+    - !<own> 0bc0f42f-7a50-44c8-9c09-df1492b13e18
 - !<Camera/00000000-0000-0065-0000-000000000065>
   PrefabRemaps:
     []
@@ -204,6 +208,21 @@
     []
   Components:
     - !<own> 35501b69-b651-41e6-9b64-72a252df8105
+- !<SceneObject/04992264-6544-43ba-838d-ee7c236cd460>
+  PrefabRemaps:
+    []
+  Name: Debug
+  Enabled: false
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 3964cdb0-c6fc-4752-934a-b608a78c7e5c
 - !<SceneObject/05147ea1-cb6b-4629-9484-199a4aa4d92a>
   PrefabRemaps:
     []
@@ -364,6 +383,11 @@
     - !<own> 05147ea1-cb6b-4629-9484-199a4aa4d92a
   Components:
     []
+- !<AudioListenerComponent/0bc0f42f-7a50-44c8-9c09-df1492b13e18>
+  PrefabRemaps:
+    []
+  Name: Audio Listener
+  Enabled: true
 - !<SceneObject/0c355300-e635-47c1-a8c3-5ddef30b8824>
   PrefabRemaps:
     []
@@ -693,6 +717,21 @@
     ring-3_end_end_end: !<reference> b93dfa60-41bd-4999-ac0f-4b2f1df2bdaf
     thumb-3_end_end_end_end: !<reference> 08e3cc22-f2e1-49fb-9ddc-145fe6547ce3
     pinky-3_end_end: !<reference> d08269e3-acd4-4156-b5b9-477ca259611d
+- !<SceneObject/2d005afa-d4c6-4c29-b953-b04752254e1e>
+  PrefabRemaps:
+    []
+  Name: Purna
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 04992264-6544-43ba-838d-ee7c236cd460
+  Components:
+    - !<own> ad0c5daf-be6e-4b0f-9209-a08146a29444
 - !<SceneObject/2dae2a27-8ce6-466a-8bff-622195c1b3a8>
   PrefabRemaps:
     []
@@ -743,6 +782,22 @@
     - !<own> e42bbb9f-e951-4432-be2e-3cc712b1fc33
   Components:
     []
+- !<SceneObject/346266b6-b60a-43fb-b411-dcbcbdf19c4d>
+  PrefabRemaps:
+    []
+  Name: AiPreviewAgent Handler
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 9e058098-a314-4419-b2bc-9f0a2e341390
+    - !<own> 7751bb1a-2fe9-4112-b437-db1222e361d2
 - !<RenderMeshVisual/35501b69-b651-41e6-9b64-72a252df8105>
   PrefabRemaps:
     []
@@ -794,6 +849,23 @@
     - !<own> 4051028a-c608-4a97-b3d5-1a3912a7c007
   Components:
     []
+- !<ScriptComponent/3964cdb0-c6fc-4752-934a-b608a78c7e5c>
+  PrefabRemaps:
+    []
+  Name: PurnaSelfTest
+  Enabled: true
+  ScriptAsset: !<reference> de13e93b-c340-4acd-9206-5ea8ab901eb3
+  ScriptInputsDefault:
+    delayS: true
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      controller: !<MappingBased.AssignableType_1> ad0c5daf-be6e-4b0f-9209-a08146a29444
+      delayS: 0.500000
+  ScriptTypes:
+    "":
+      {}
 - !<SceneObject/3a794764-c758-4d72-9d89-bf3ed978113f>
   PrefabRemaps:
     []
@@ -914,6 +986,26 @@
     - !<own> 8fe2a532-9bf3-4cde-b598-04ce5470718d
   Components:
     []
+- !<RenderMeshVisual/48972480-724f-48af-a182-c2cb5e19470c>
+  PrefabRemaps:
+    []
+  Name: Render Mesh Visual
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> b8ac1fc2-1216-48b9-a6c7-56ddfeacf1eb
+  Mesh: !<reference> 8f8ac3de-94c4-4bfc-b5c2-798b76ca30ae
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
 - !<SceneObject/4c195c04-c397-454e-bd08-3485f37d84fe>
   PrefabRemaps:
     []
@@ -1274,6 +1366,22 @@
     - !<own> 241be3d8-6f45-47d7-8b71-53778e375dc2
   Components:
     []
+- !<ScriptComponent/7751bb1a-2fe9-4112-b437-db1222e361d2>
+  PrefabRemaps:
+    []
+  Name: AgentInteractScript
+  Enabled: true
+  ScriptAsset: !<reference> 29091811-e792-46be-bfa4-28ddec5f11be
+  ScriptInputsDefault:
+    {}
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      {}
+  ScriptTypes:
+    "":
+      {}
 - !<SceneObject/77a79970-63f4-4c7c-984a-539d2ef0c92a>
   PrefabRemaps:
     []
@@ -1606,6 +1714,22 @@
   ScriptTypes:
     "":
       {}
+- !<ScriptComponent/9e058098-a314-4419-b2bc-9f0a2e341390>
+  PrefabRemaps:
+    []
+  Name: AgentInspectScript
+  Enabled: true
+  ScriptAsset: !<reference> 0b25079c-f5bf-4c6d-96c4-f43b89dfa213
+  ScriptInputsDefault:
+    {}
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      {}
+  ScriptTypes:
+    "":
+      {}
 - !<SceneObject/9e373d68-993f-4c8f-83a0-6644f1d9fefd>
   PrefabRemaps:
     []
@@ -1775,6 +1899,40 @@
     - !<own> f6687ab7-52ac-408d-a892-8a9559125450
   Components:
     []
+- !<ScriptComponent/ad0c5daf-be6e-4b0f-9209-a08146a29444>
+  PrefabRemaps:
+    []
+  Name: PurnaController
+  Enabled: true
+  ScriptAsset: !<reference> 5375b661-3bd8-475e-a905-66aea2e6b279
+  ScriptInputsDefault:
+    seed: true
+    autoStart: true
+    yawOverrideDeg: true
+    fastHints: true
+    preset: true
+    side: true
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      seed: !<float> 7.000000
+      autoStart: true
+      yawOverrideDeg: !<float> 0.000000
+      fastHints: false
+      preset: standard
+      side: L
+      camera: !<reference.SceneObject> 00000000-0000-0065-0000-000000000064
+      table: !<reference.SceneObject> cf55b00c-0026-45d3-bba2-8f743b6eb178
+      sphereMesh: !<reference.RenderMesh> d24cfa4b-c2d7-499b-8985-d506ed430f34
+      boxMesh: !<reference.RenderMesh> 8f8ac3de-94c4-4bfc-b5c2-798b76ca30ae
+      clayMaterial: !<reference.Material> 5a5e2269-5028-4ccc-8f03-e72f97959325
+      flameMaterial: !<reference.Material> 59c17af4-5bf4-4ec0-9329-14f218ff153c
+      lightSound: !<reference.AudioTrackAsset> 3a5b4e9b-0c5e-4522-9e18-6b57480a66f8
+      tickSound: !<reference.AudioTrackAsset> 1008f28d-ccac-4865-abae-3338c87e95a1
+  ScriptTypes:
+    "":
+      {}
 - !<SceneObject/b22d97e6-4c06-4135-af29-d26adb2b9d86>
   PrefabRemaps:
     []
@@ -2083,6 +2241,21 @@
     - !<own> 650dc0b4-8d22-4aab-87b4-d8e56fb59a67
   Components:
     - !<own> 0847d2bb-a13f-4c4a-a404-169f67308f6f
+- !<SceneObject/cf55b00c-0026-45d3-bba2-8f743b6eb178>
+  PrefabRemaps:
+    []
+  Name: PreviewTable (stand-in)
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: -31.000000, z: -65.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 70.000000, y: 2.000000, z: 45.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 48972480-724f-48af-a182-c2cb5e19470c
 - !<SceneObject/d08269e3-acd4-4156-b5b9-477ca259611d>
   PrefabRemaps:
     []

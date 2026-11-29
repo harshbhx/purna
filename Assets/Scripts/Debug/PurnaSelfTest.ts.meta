@@ -1,0 +1,49 @@
+- !<AssetImportMetadata/c2b5141a-b9af-4ce7-a524-5fd9744df339>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> de13e93b-c340-4acd-9206-5ea8ab901eb3
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> de13e93b-c340-4acd-9206-5ea8ab901eb3
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> b5e4bc14-ad4c-49e4-9bb8-d595ceae7c8d
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/b5e4bc14-ad4c-49e4-9bb8-d595ceae7c8d>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  ComponentUid: 68e2ef23-a7aa-4e3c-a8cb-ac1874ecdb08
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    controller: false
+    delayS: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - controller: !<MappingBased.AssignableType_1> 00000000-0000-0000-0000-000000000000
+      delayS: 0.500000
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - // @input AssignableType_1 controller
+    - // @input float delayS = 0.5
