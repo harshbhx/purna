@@ -16,6 +16,8 @@
 [![WCAG 2.1 AA](https://img.shields.io/badge/WCAG%202.1-AA%20checked-1f6feb?style=flat-square&labelColor=17140f)](ACCESSIBILITY.md)
 [![MIT](https://img.shields.io/badge/license-MIT-c2410c?style=flat-square&labelColor=17140f)](LICENSE)
 
+🌐 **English** &nbsp;|&nbsp; [Español](README.es.md) &nbsp;|&nbsp; [Français](README.fr.md) &nbsp;|&nbsp; [Português](README.pt.md) &nbsp;|&nbsp; [हिन्दी](README.hi.md)
+
 **[For judges](JUDGES.md)** &nbsp;·&nbsp; [Features](#-what-no-one-else-does) &nbsp;·&nbsp; [How it works](#-a-session-in-five-minutes) &nbsp;·&nbsp; [Numbers](#-by-the-numbers) &nbsp;·&nbsp; [Research](#-the-research-behind-it) &nbsp;·&nbsp; [Built with](#-how-its-built) &nbsp;·&nbsp; [Tests](#-tests) &nbsp;·&nbsp; [Accessibility](ACCESSIBILITY.md)
 
 </div>
@@ -292,7 +294,8 @@ npm run sample -- --post http://localhost:8787 0123456789abcdef0123456789abcdef 
 
 - [x] Engine: layout, hints, beam fading, metrics, attention map, report, next session (**logic proven**)
 - [x] Measures separate three search styles on simulated players (**logic proven**, not on patients)
-- [x] Purna Family: live, accessible in light and dark, English and Hindi for families
+- [x] Purna Family: live, accessible in light and dark, five languages for families, a one-page summary for therapists
+- [x] Line halving, pause and breaks, the comfort check, slip flags, look to light and large and clear: in the engine and at /play (**logic proven**)
 - [ ] The Lens scene in Lens Studio, built by CLAD (in progress; LEAF results land here)
 - [ ] How it feels to a stroke survivor (**feel unproven**)
 
