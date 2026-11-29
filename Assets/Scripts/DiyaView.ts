@@ -10,6 +10,8 @@ export interface DiyaAssets {
   box: RenderMesh;
   clay: Material;
   flame: Material;
+  /** Transparent unlit material for glows (the missed-diya pulse). */
+  glow: Material;
   /** Shared spatial sources: they move to the diya, then play. */
   playLight: (at: vec3) => void;
   playTick: (at: vec3) => void;
@@ -17,6 +19,9 @@ export interface DiyaAssets {
 
 const CLAY = new vec4(0.914, 0.639, 0.42, 1); // clay #E9A36B (docs/02-DESIGN.md section 3)
 const CLAY_EDGE = new vec4(1, 0.851, 0.69, 1); // clayRim #FFD9B0: the broken edge
+const MISSED = new vec3(1, 0.62, 0.369); // missed #FF9E5E
+const MISSED_PERIOD_S = 1.2; // pulse loop, opacity 0.35 <-> 0.9 (docs/02-DESIGN.md section 5)
+
 const FLAME = new vec4(1, 0.725, 0.22, 1); // flame #FFB938, never white or black
 
 export class DiyaView {
@@ -24,6 +29,10 @@ export class DiyaView {
   readonly item: Item;
   lit = false;
   private flame: SceneObject;
+  private missedGlow: SceneObject;
+  private missedMat: Material;
+  private missed = false;
+  private missedT = 0;
   private flameScale = 0;
   private flameTarget = 0;
   private assets: DiyaAssets;
@@ -54,6 +63,19 @@ export class DiyaView {
     this.flame.getTransform().setLocalPosition(new vec3(0, s * 0.62, 0));
     this.flame.getTransform().setLocalScale(vec3.zero());
     this.flame.enabled = false;
+
+    // Missed-diya glow: hidden until the replay says this whole diya was skipped, then a slow 1.2 s swell.
+    this.missedGlow = global.scene.createSceneObject("MissedGlow");
+    this.missedGlow.setParent(this.root);
+    const gv = this.missedGlow.createComponent("Component.RenderMeshVisual");
+    gv.mesh = a.sphere;
+    this.missedMat = a.glow.clone();
+    this.missedMat.mainPass.blendMode = BlendMode.Normal;
+    this.missedMat.mainPass.baseColor = new vec4(MISSED.x, MISSED.y, MISSED.z, 0);
+    gv.mainMaterial = this.missedMat;
+    this.missedGlow.getTransform().setLocalPosition(new vec3(0, 0.15, 0));
+    this.missedGlow.getTransform().setLocalScale(new vec3(s * 1.7, 0.2, s * 1.7));
+    this.missedGlow.enabled = false;
 
     // Pinch target: touch and SIK's ray both reach the collider, so nothing needs reaching across the body.
     const col = this.root.createComponent("Physics.ColliderComponent");
@@ -99,8 +121,25 @@ export class DiyaView {
     this.assets.playTick(this.root.getTransform().getWorldPosition());
   }
 
+  /** Replay: this whole diya was never lit, so it pulses softly (0.35 <-> 0.9, 1.2 s loop). */
+  setMissed(on: boolean) {
+    this.missed = on;
+    this.missedT = 0;
+    this.missedGlow.enabled = on;
+    if (!on) this.missedMat.mainPass.baseColor = new vec4(MISSED.x, MISSED.y, MISSED.z, 0);
+  }
+
+  isMissed(): boolean {
+    return this.missed;
+  }
+
   /** Smooth flame: fades in, then sways slowly (about 1 Hz, never flashing). */
   update(dt: number, t: number): void {
+    if (this.missed) {
+      this.missedT += dt;
+      const swell = 0.5 - 0.5 * Math.cos((this.missedT / MISSED_PERIOD_S) * Math.PI * 2); // 0 -> 1 -> 0, smooth
+      this.missedMat.mainPass.baseColor = new vec4(MISSED.x, MISSED.y, MISSED.z, 0.35 + 0.55 * swell);
+    }
     if (this.flameTarget === 0 && this.flameScale === 0) return;
     this.flameScale += (this.flameTarget - this.flameScale) * Math.min(1, dt * 4);
     const sway = 1 + 0.08 * Math.sin((t + this.phase) * Math.PI * 2 * 0.8);

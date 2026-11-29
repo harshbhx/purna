@@ -6,6 +6,7 @@ import { PurnaEngine, EngineFrame } from "./Core/PurnaEngine";
 import { Item, PinchKind, Phase, Side, Settings, yawFromForward } from "./Core/PurnaTypes";
 import { DiyaAssets, DiyaView } from "./DiyaView";
 import { BeamView, TABLE_HALF_WIDTH_CM } from "./BeamView";
+import { ReplayView } from "./ReplayView";
 
 export interface PurnaState {
   phase: Phase;
@@ -26,6 +27,16 @@ export interface PurnaState {
   beamSweeping: boolean;
   bellX: number;
   bellCount: number;
+  /** Replay (slice 3): the thread, the missed pulses and the attention map. */
+  replayPlaying: boolean;
+  replayDone: boolean;
+  threadIds: number[];
+  segmentsDrawn: number;
+  totalSegments: number;
+  missedIds: number[];
+  attentionStrips: number;
+  attentionOpacity: number;
+  attentionTargets: number[];
 }
 
 @component
@@ -55,6 +66,7 @@ export class PurnaController extends BaseScriptComponent {
   private tickAudio: AudioComponent;
   private bellAudio: AudioComponent;
   private beam: BeamView | null = null;
+  private replayView: ReplayView | null = null;
   private bellX = -TABLE_HALF_WIDTH_CM;
   private bellCount = 0;
   private cueSide: Side = "L";
@@ -124,6 +136,7 @@ export class PurnaController extends BaseScriptComponent {
     if (this.field) this.field.destroy();
     this.field = null;
     this.beam = null;
+    this.replayView = null;
     this.engine = null;
   }
 
@@ -133,6 +146,7 @@ export class PurnaController extends BaseScriptComponent {
       box: this.boxMesh,
       clay: this.clayMaterial,
       flame: this.flameMaterial,
+      glow: this.beamMaterial,
       playLight: (at) => this.playAt(this.lightAudio, at),
       playTick: (at) => this.playAt(this.tickAudio, at),
     };
@@ -145,6 +159,7 @@ export class PurnaController extends BaseScriptComponent {
     this.views = [];
     if (this.field) this.field.destroy();
     this.beam = null;
+    this.replayView = null;
     this.field = global.scene.createSceneObject("Field");
     const c = this.tableCenter();
     this.field.getTransform().setWorldPosition(c);
@@ -153,6 +168,7 @@ export class PurnaController extends BaseScriptComponent {
     this.beam.place(this.cueSide);
     this.bellX = this.beam.edgeX();
     this.beam.setVisible(this.engine.phase === "near");
+    this.replayView = new ReplayView(this.field, this.boxMesh, this.beamMaterial);
     const near = this.engine.items("near");
     for (const item of near) {
       this.views.push(new DiyaView(this.field, item, this.assets(), (it) => this.pinchItem(it.id)));
@@ -182,7 +198,11 @@ export class PurnaController extends BaseScriptComponent {
     const f = this.engine.tick(t, this.yaw);
     this.frame = f;
     this.lastCue = f.cue;
-    if (f.phaseChanged) this.build();
+    if (f.phaseChanged) {
+      // A task phase builds its table; the replay keeps the table (with its lit diyas) and draws on it.
+      if (f.phase === "replay") this.startReplay();
+      else this.build();
+    }
     if (this.beam) {
       if (f.cueSide !== this.cueSide) {
         this.cueSide = f.cueSide;
@@ -202,7 +222,36 @@ export class PurnaController extends BaseScriptComponent {
       }
       this.beam.update(dt);
     }
+    if (this.replayView) this.replayView.update(dt);
     for (const v of this.views) v.update(dt, t);
+  }
+
+  /** End the current task early (the Finish / Done hook); the engine moves on to the replay. */
+  finishTask() {
+    if (!this.engine) return;
+    // finish() returns the frame that carries the move to the replay, so react to it here.
+    const f = this.engine.finish(getTime());
+    this.frame = f;
+    if (f.phase === "replay") this.startReplay();
+  }
+
+  /** Replay button hook: draw the thread, the missed pulses and the attention map again. */
+  replay() {
+    if (this.engine && this.engine.phase === "replay") this.startReplay();
+  }
+
+  private startReplay() {
+    if (!this.engine || !this.field) return;
+    if (this.beam) this.beam.setVisible(false);
+    const r = this.engine.replay();
+    const byId: { [id: number]: Item } = {};
+    this.engine.items("near").forEach((it) => (byId[it.id] = it));
+    const points = r.order.filter((id) => byId[id]).map((id) => ({ id, x: byId[id].x, u: byId[id].u }));
+    const missed: { [id: number]: boolean } = {};
+    r.missed.forEach((id) => (missed[id] = true));
+    for (const v of this.views) v.setMissed(!!missed[v.item.id]);
+    if (!this.replayView) this.replayView = new ReplayView(this.field, this.boxMesh, this.beamMaterial);
+    this.replayView.play(points, this.engine.attention());
   }
 
   private ringBell() {
@@ -263,6 +312,15 @@ export class PurnaController extends BaseScriptComponent {
       beamSweeping: this.beam ? this.beam.isSweeping() : false,
       bellX: this.bellX,
       bellCount: this.bellCount,
+      replayPlaying: this.replayView ? this.replayView.isPlaying() : false,
+      replayDone: this.replayView ? this.replayView.isDone() : false,
+      threadIds: this.replayView ? this.replayView.threadIds() : [],
+      segmentsDrawn: this.replayView ? this.replayView.segmentsDrawn() : 0,
+      totalSegments: this.replayView ? this.replayView.totalSegments() : 0,
+      missedIds: this.views.filter((v) => v.isMissed()).map((v) => v.item.id),
+      attentionStrips: this.replayView ? this.replayView.stripCount() : 0,
+      attentionOpacity: this.replayView ? this.replayView.attentionOpacity() : 0,
+      attentionTargets: this.replayView ? this.replayView.stripTargets() : [],
     };
   }
 
