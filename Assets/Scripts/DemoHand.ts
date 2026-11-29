@@ -143,6 +143,11 @@ export class DemoHand {
     this.target = p;
   }
 
+  /** Hide the stand-in fingers and keep only the pointer ray (a rigged hand is drawn instead). */
+  hideMesh() {
+    for (const ch of this.root.children) ch.enabled = false;
+  }
+
   show(on: boolean) {
     this.root.enabled = on;
     if (!on) this.ray.enabled = false;

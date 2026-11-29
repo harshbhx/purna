@@ -9,14 +9,14 @@
 
 import { PurnaController } from "./PurnaController";
 import { DemoHand } from "./DemoHand";
-import { DemoPerson } from "./DemoPerson";
+import { DemoBitmoji } from "./DemoBitmoji";
 import { Item } from "./Core/PurnaTypes";
 
 const YAW_MAX = 32; // degrees to the left
 const TURN_S = 1.6;
 const BACK_S = 1.0;
 const YAW_BACK = 4; // looks down at the card afterwards
-const HAND_REST = new vec3(6, -29, -40); // where the right hand floats, relative to the eyes, looking straight ahead
+const HAND_REST = new vec3(16, -37, -34); // where the right hand floats, relative to the eyes, looking straight ahead
 
 /** The patient's head yaw over time, from the schedule (shared with the recorder so the camera matches). */
 export function yawAt(t: number, s: { tTurn: number; tFin: number }): number {
@@ -44,7 +44,11 @@ export class DemoDirector extends BaseScriptComponent {
   @input autoRun: boolean = true;
 
   private hand: DemoHand | null = null;
-  private person: DemoPerson | null = null;
+  private bm: DemoBitmoji | null = null;
+  private waitReady = false;
+  private wristW = new vec3(0, 0, 0);
+  private pinchV = 0;
+  private yawV = 0;
   private actions: Action[] = [];
   private tTurn = 0;
   private tFin = 0;
@@ -64,6 +68,9 @@ export class DemoDirector extends BaseScriptComponent {
       d.reset(0.6); // let the controller build the table first
     });
     this.createEvent("UpdateEvent").bind(() => this.update());
+    this.createEvent("LateUpdateEvent").bind(() => {
+      if (this.bm) this.bm.apply(this.yawV, this.wristW, this.pinchV);
+    });
   }
 
   private begin() {
@@ -78,9 +85,10 @@ export class DemoDirector extends BaseScriptComponent {
 
     const parent = c.getSceneObject();
     const assets = c.getAssets();
-    this.hand = new DemoHand(parent, assets.body, HAND_REST, -12);
-    this.person = new DemoPerson(parent, assets.body);
-    this.person.show(family);
+    this.hand = new DemoHand(parent, assets.body, HAND_REST, 0);
+    this.hand.hideMesh();
+    this.bm = new DemoBitmoji(assets.body);
+    this.bm.setVisible(family);
 
     // The search order: right half nearest-first, then (after the turn) the left half from the centre outward.
     const whole = s.items.filter((i: Item) => i.kind === "whole");
@@ -101,6 +109,11 @@ export class DemoDirector extends BaseScriptComponent {
     this.tFin = t + 0.2;
     this.endAt = this.tFin + 18;
     this.schedule = { tTurn: this.tTurn, tFin: this.tFin };
+    this.waitReady = true; // the person downloads first; the schedule line below tells the recorder to start
+  }
+
+  private start() {
+    const c = this.controller;
     this.lastT = c.now();
     this.running = true;
     // The recorder reads this line to build the matching camera path.
@@ -108,6 +121,10 @@ export class DemoDirector extends BaseScriptComponent {
   }
 
   private update() {
+    if (this.waitReady && this.bm && (this.bm.ready || this.bm.isFailed())) {
+      this.waitReady = false;
+      this.start();
+    }
     if (!this.running) return;
     const c = this.controller;
     const t = c.now();
@@ -116,7 +133,7 @@ export class DemoDirector extends BaseScriptComponent {
     const yaw = yawAt(t, this.schedule);
     c.useYawOverride = true;
     c.yawOverrideDeg = yaw;
-    if (this.person) this.person.setYaw(yaw);
+    this.yawV = yaw;
 
     // Keyed actions: aim the ray, close the pinch, light the diya at the pinch moment.
     let pinch = 0;
@@ -156,6 +173,11 @@ export class DemoDirector extends BaseScriptComponent {
       this.hand.setTarget(target);
       this.hand.setPinch(pinch);
       this.hand.update(dt);
+      this.pinchV = pinch;
+      // The wrist sits a hand's length behind the pinch point, on the hand's own axis.
+      const hp = this.hand.pinchPointWorld();
+      const back = this.hand.root.getTransform().getWorldRotation().multiplyVec3(new vec3(0, 0, 1));
+      this.wristW = hp.add(back.uniformScale(11));
     }
     if (t >= this.endAt && this.running) {
       this.running = false;
