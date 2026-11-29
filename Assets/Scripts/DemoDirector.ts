@@ -62,6 +62,11 @@ export class DemoDirector extends BaseScriptComponent {
   private schedule: { tTurn: number; tFin: number } = { tTurn: 0, tFin: 0 };
 
   onAwake() {
+    // Take the head direction from the script from the very first frame, so the Lens never samples the preview camera's own direction.
+    if (this.autoRun && this.controller) {
+      this.controller.useYawOverride = true;
+      this.controller.yawOverrideDeg = 0;
+    }
     this.createEvent("OnStartEvent").bind(() => {
       const d = this.createEvent("DelayedCallbackEvent");
       d.bind(() => this.begin());

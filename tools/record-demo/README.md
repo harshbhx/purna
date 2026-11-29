@@ -13,7 +13,7 @@ Renders the Lens running in the Lens Studio Preview to video, one exact frame at
 
 1. Open the project in Lens Studio 5.25 and approve its MCP server once (Lens Studio writes `.mcp.json` at the repo root with the port and a token; it is gitignored, and this tool only reads it).
 2. In this folder: `npm install`
-3. `node rec.mjs patient --fps 10` then `node rec.mjs family --fps 10 --cam 50,38,88 --look -8,-28,-36`
+3. `node rec.mjs patient --fps 10` then `node rec.mjs family --fps 10 --cam 30,70,-195 --look 0,-14,-35`
    - one frame takes about 1.5 s, so a 46 s clip at 10 fps takes about 11 minutes
    - `--test 3,12,22` grabs single frames at those times instead of a whole clip
 4. `node compose.mjs` puts the two views side by side (same clock) as one MP4 and GIF.
