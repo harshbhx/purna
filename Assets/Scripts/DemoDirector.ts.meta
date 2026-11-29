@@ -1,0 +1,53 @@
+- !<AssetImportMetadata/5e96ecc7-5e7c-42c5-a999-604b6872fcb7>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> 5298e78a-31a0-4257-8c78-9b6c59e623e4
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> 5298e78a-31a0-4257-8c78-9b6c59e623e4
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> 8186aa9d-1dbb-4972-bb67-f792dd5ed478
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/8186aa9d-1dbb-4972-bb67-f792dd5ed478>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: 10daa90f-2659-4e17-b939-65425e7f1839
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    autoRun: false
+    controller: false
+    pov: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - controller: !<MappingBased.AssignableType_1> 00000000-0000-0000-0000-000000000000
+      pov: patient
+      autoRun: true
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - // @input AssignableType_1 controller
+    - '// @input string pov = "patient"'
+    - // @input bool autoRun = true

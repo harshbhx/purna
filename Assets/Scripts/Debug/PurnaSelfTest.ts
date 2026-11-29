@@ -426,7 +426,7 @@ export class PurnaSelfTest extends BaseScriptComponent {
         c.setNeglect(2);
         this.aimProbe(0);
       },
-      until: () => settled(2)() && c.getState().halfHidden,
+      until: () => settled(2)(),
       timeoutS: 5,
       end: (ok) => {
         const s = c.getState();
@@ -434,8 +434,20 @@ export class PurnaSelfTest extends BaseScriptComponent {
         const seenRight = midRight().every((i) => s.seenById[i.id] > 0.99);
         this.check("c10", "strong, looking ahead: the diyas on the left are gone", ok && goneLeft && farLeft().length > 3, "left seen " + JSON.stringify(farLeft().map((i) => Math.round(s.seenById[i.id] * 100) / 100)));
         this.check("c10", "strong: everything right of the gaze stays fully seen", seenRight, "right seen " + JSON.stringify(midRight().map((i) => Math.round(s.seenById[i.id] * 100) / 100)));
-        this.check("c10", "strong: the left half of each diya is dropped", s.halfHidden, "halfHidden " + s.halfHidden);
+        this.check("c10", "strong: only the fade, no half of a diya is dropped", !s.halfHidden, "halfHidden " + s.halfHidden);
         this.check("c10", "strong: the beam on the left edge is unseen until the head turns", s.beamSeen < 0.05, "beamSeen " + s.beamSeen.toFixed(2));
+      },
+    });
+
+    // Level 3: the same, and the broken-side half of every diya goes too.
+    this.step({
+      begin: () => c.setNeglect(3),
+      until: () => settled(3)() && c.getState().halfHidden,
+      timeoutS: 5,
+      end: (ok) => {
+        const s = c.getState();
+        this.check("c10", "level 3: the left half of each diya is dropped as well", ok && s.halfHidden && farLeft().every((i) => s.seenById[i.id] < 0.05), "halfHidden " + s.halfHidden);
+        c.setNeglect(2);
       },
     });
 

@@ -67,7 +67,7 @@ export class ReportCard {
     this.root = global.scene.createSceneObject("ReportCard");
     this.root.setParent(parent);
     // Lying at the centre of the table, tilted toward the person (top edge away).
-    this.root.getTransform().setLocalPosition(new vec3(0, 7, 6));
+    this.root.getTransform().setLocalPosition(new vec3(0, 9, 15)); // nearer the person than the table centre, so the text is bigger on screen
     this.root.getTransform().setLocalRotation(quat.angleAxis((-50 * Math.PI) / 180, vec3.right()));
     this.root.enabled = false;
 

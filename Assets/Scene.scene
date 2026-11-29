@@ -9,6 +9,7 @@
     - !<own> 480d9139-61d2-4c0a-b4ce-e91f23c575f5
     - !<own> 72c5de02-c161-40d8-b539-b6e31db3d181
     - !<own> 5a2f16b2-2557-4999-b8bc-803740782cd8
+    - !<own> 92cbd039-f022-41d8-8aec-59c21490fcf1
   layers: !<Layers/267ee9a7-aff2-4f9d-9a49-f71214747d03>
     userLayers:
       - id: 1
@@ -721,6 +722,24 @@
     ring-3_end_end_end: !<reference> b93dfa60-41bd-4999-ac0f-4b2f1df2bdaf
     thumb-3_end_end_end_end: !<reference> 08e3cc22-f2e1-49fb-9ddc-145fe6547ce3
     pinky-3_end_end: !<reference> d08269e3-acd4-4156-b5b9-477ca259611d
+- !<ScriptComponent/2bd460e4-0086-40dd-b1fa-7e1679998bf8>
+  PrefabRemaps:
+    []
+  Name: DemoDirector
+  Enabled: true
+  ScriptAsset: !<reference> 5298e78a-31a0-4257-8c78-9b6c59e623e4
+  ScriptInputsDefault:
+    autoRun: true
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      controller: !<MappingBased.AssignableType_1> ad0c5daf-be6e-4b0f-9209-a08146a29444
+      pov: family
+      autoRun: true
+  ScriptTypes:
+    "":
+      {}
 - !<SceneObject/2d005afa-d4c6-4c29-b953-b04752254e1e>
   PrefabRemaps:
     []
@@ -1772,6 +1791,21 @@
     - !<own> 8cb3dd13-6ebf-41e6-9a23-94a69dd96f87
   Components:
     []
+- !<SceneObject/92cbd039-f022-41d8-8aec-59c21490fcf1>
+  PrefabRemaps:
+    []
+  Name: Demo
+  Enabled: false
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 2bd460e4-0086-40dd-b1fa-7e1679998bf8
 - !<SceneObject/9468c53c-f76f-49b7-8a49-b5ec6af1c5a3>
   PrefabRemaps:
     []
@@ -2017,9 +2051,9 @@
     fastHints: true
     preset: true
     side: true
-    endpoint: true
     share: true
     neglect: true
+    clockFromCamera: true
     familyView: true
   ScriptTypesDefault:
     {}
@@ -2048,6 +2082,7 @@
       endpoint: ""
       share: false
       neglect: !<float> 0.000000
+      clockFromCamera: false
       familyView: false
   ScriptTypes:
     "":
