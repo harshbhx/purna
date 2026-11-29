@@ -1,6 +1,6 @@
 # Handoff for the video agent: what we have, what is real, what is staged
 
-Folder: `purna-process\videos\` (v4 = latest).
+Folder: `docs/proof/videos/` (v4 = latest; earlier versions were removed from the repo).
 All footage is the Lens Studio 5.25 Preview (SPECS 27, "Sunlit Room"). **Nothing was filmed on glasses and no patient was involved.**
 
 ## The clips
