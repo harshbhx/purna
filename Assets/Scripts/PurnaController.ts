@@ -3,10 +3,13 @@
 // Slice 1: table, diyas, pinch. (Beam, hints, replay and report are added in later slices.)
 
 import { PurnaEngine, EngineFrame } from "./Core/PurnaEngine";
-import { Item, PinchKind, Phase, Side, Settings, yawFromForward } from "./Core/PurnaTypes";
+import { Item, PinchKind, Phase, Side, Settings, Comfort, yawFromForward } from "./Core/PurnaTypes";
 import { DiyaAssets, DiyaView } from "./DiyaView";
 import { BeamView, TABLE_HALF_WIDTH_CM } from "./BeamView";
 import { ReplayView } from "./ReplayView";
+import { ReportCard } from "./ReportCard";
+import { FamilySender, DEFAULT_ENDPOINT, SendResult } from "./FamilySender";
+import { SessionJson, logLine } from "./Core/Report";
 
 export interface PurnaState {
   phase: Phase;
@@ -37,6 +40,21 @@ export interface PurnaState {
   attentionStrips: number;
   attentionOpacity: number;
   attentionTargets: number[];
+  /** Feel-neglect mode: 0 off, 1 mild, 2 strong; how much of each diya (by id) and of the beam is seen. */
+  neglect: number;
+  seenById: { [id: number]: number };
+  halfHidden: boolean;
+  familyView: boolean;
+  beamSeen: number;
+  /** Report card (slice 4). */
+  cardMode: string;
+  cardText: { [key: string]: string };
+  cardButtons: string[];
+  sendStatus: string;
+  pairCode: string;
+  comfort: string;
+  logged: boolean;
+  session: SessionJson | null;
 }
 
 @component
@@ -61,12 +79,37 @@ export class PurnaController extends BaseScriptComponent {
   @input tickSound: AudioTrackAsset;
   @input bellSound: AudioTrackAsset;
   @input beamMaterial: Material;
+  @input buttonPrefab: ObjectPrefab;
+  @input textMaterial: Material;
+  /** Where Send to family posts the session (tests point this at an unreachable or local address). */
+  @input endpoint: string = DEFAULT_ENDPOINT;
+  /** Share with family on: shows Send to family on the report card. */
+  @input share: boolean = false;
+  /** Feel neglect: 0 = off, 1 = mild, 2 = strong. Shows what a person with neglect sees: what is on the neglected side of where the head points fades, and the broken-side half of every diya goes (strong). */
+  @input neglect: number = 0;
+  /** Family view: with feel-neglect on, what the patient misses is still drawn as a faint ghost, so a family member sees both. */
+  @input familyView: boolean = false;
 
   private lightAudio: AudioComponent;
   private tickAudio: AudioComponent;
   private bellAudio: AudioComponent;
   private beam: BeamView | null = null;
   private replayView: ReplayView | null = null;
+  private card: ReportCard | null = null;
+  private sender: FamilySender | null = null;
+  private startedAtIso = "";
+  private sessionId = "";
+  private lastSession: SessionJson | null = null;
+  private comfortChosen = false;
+  private cardShownForReplay = false;
+  private replayDoneAt = -1;
+  private sendStatus = "idle";
+  private pairCode = "";
+  private logged = false;
+  private comfortValue = "";
+  private beamSeen = 1;
+  private tableStyled = false;
+  private neglectWasOn = false;
   private bellX = -TABLE_HALF_WIDTH_CM;
   private bellCount = 0;
   private cueSide: Side = "L";
@@ -86,6 +129,7 @@ export class PurnaController extends BaseScriptComponent {
     this.lightAudio = this.makeAudio("LightSound", this.lightSound);
     this.tickAudio = this.makeAudio("TickSound", this.tickSound);
     this.bellAudio = this.makeAudio("HintSpeaker", this.bellSound);
+    this.sender = new FamilySender(this);
     this.createEvent("OnStartEvent").bind(() => {
       if (this.autoStart) this.start();
     });
@@ -115,6 +159,7 @@ export class PurnaController extends BaseScriptComponent {
     if (this.engine) this.clear();
     const s: Partial<Settings> = {
       seed: this.seed,
+      share: this.share,
       preset: this.preset as Settings["preset"],
       side: this.side === "R" ? "R" : "L",
       ...settings,
@@ -127,6 +172,16 @@ export class PurnaController extends BaseScriptComponent {
     this.hint2 = 0;
     this.bellCount = 0;
     this.events = [];
+    this.startedAtIso = new Date().toISOString();
+    this.sessionId = "s_" + Date.now().toString(36) + "_" + Math.floor(Math.random() * 65536).toString(16);
+    this.lastSession = null;
+    this.comfortChosen = false;
+    this.comfortValue = "";
+    this.cardShownForReplay = false;
+    this.replayDoneAt = -1;
+    this.sendStatus = "idle";
+    this.pairCode = "";
+    this.logged = false;
     this.build();
   }
 
@@ -137,6 +192,7 @@ export class PurnaController extends BaseScriptComponent {
     this.field = null;
     this.beam = null;
     this.replayView = null;
+    this.card = null;
     this.engine = null;
   }
 
@@ -160,6 +216,8 @@ export class PurnaController extends BaseScriptComponent {
     if (this.field) this.field.destroy();
     this.beam = null;
     this.replayView = null;
+    this.card = null;
+    this.styleTable();
     this.field = global.scene.createSceneObject("Field");
     const c = this.tableCenter();
     this.field.getTransform().setWorldPosition(c);
@@ -169,10 +227,33 @@ export class PurnaController extends BaseScriptComponent {
     this.bellX = this.beam.edgeX();
     this.beam.setVisible(this.engine.phase === "near");
     this.replayView = new ReplayView(this.field, this.boxMesh, this.beamMaterial);
+    this.card = new ReportCard(
+      this.field,
+      { box: this.boxMesh, panelMaterial: this.flameMaterial, textMaterial: this.textMaterial, buttonPrefab: this.buttonPrefab },
+      {
+        onComfort: (c) => this.chooseComfort(c),
+        onReplay: () => this.replayFromCard(),
+        onSend: () => this.sendToFamily(),
+        onDone: () => this.doneFromCard(),
+      }
+    );
     const near = this.engine.items("near");
     for (const item of near) {
       this.views.push(new DiyaView(this.field, item, this.assets(), (it) => this.pinchItem(it.id)));
     }
+  }
+
+  /** The stand-in table is matte and low contrast so the diyas stay the brightest thing (design: #CFC6BA at 35%). */
+  private styleTable() {
+    if (this.tableStyled) return;
+    this.tableStyled = true;
+    const v = this.table.getComponent("Component.RenderMeshVisual");
+    if (!v || !v.mainMaterial) return;
+    const m = v.mainMaterial.clone();
+    m.mainPass.blendMode = BlendMode.Normal;
+    m.mainPass.depthWrite = false;
+    m.mainPass.baseColor = new vec4(0.812, 0.776, 0.729, 0.35);
+    v.mainMaterial = m;
   }
 
   private tableCenter(): vec3 {
@@ -223,7 +304,118 @@ export class PurnaController extends BaseScriptComponent {
       this.beam.update(dt);
     }
     if (this.replayView) this.replayView.update(dt);
+    this.updateCard(dt, t);
+    this.updateNeglect();
     for (const v of this.views) v.update(dt, t);
+  }
+
+  /** Set the feel-neglect level from a test, a toggle or the demo director. */
+  setNeglect(level: number) {
+    this.neglect = level;
+  }
+
+  setFamilyView(on: boolean) {
+    this.familyView = on;
+  }
+
+  /**
+   * How much of something at world position `p` a person with neglect would see, given where the head points.
+   * Bearing is measured from the head; positive = to the left of straight ahead. Mirrored when the neglected side is right.
+   */
+  private seen(p: vec3): number {
+    const head = this.camera.getTransform().getWorldPosition();
+    const bearing = yawFromForward(p.x - head.x, p.z - head.z);
+    const rel = (bearing - this.yaw) * (this.cueSide === "R" ? -1 : 1); // positive = on the neglected side of the gaze
+    if (this.neglect >= 2) return rel <= 0 ? 1 : Math.max(0, 1 - rel / 8); // strong: gone within 8 degrees
+    return rel <= 2 ? 1 : Math.max(0.15, 1 - (rel - 2) / 25); // mild: fades gently, never fully
+  }
+
+  private updateNeglect() {
+    const on = this.neglect >= 1;
+    if (!on && !this.neglectWasOn) return;
+    const hide: Side | null = on && this.neglect >= 2 ? this.cueSide : null;
+    const floor = this.familyView ? 0.22 : 0;
+    for (const v of this.views) {
+      const a = on ? this.seen(v.root.getTransform().getWorldPosition()) : 1;
+      v.setVisibility(a, hide, floor);
+    }
+    if (this.beam) {
+      this.beamSeen = on ? this.seen(this.beam.root.getTransform().getWorldPosition()) : 1;
+      this.beam.setVisibility(Math.max(floor, this.beamSeen));
+    }
+    this.neglectWasOn = on;
+  }
+
+  /** After the replay: the comfort question first (once), then the report card. */
+  private updateCard(dt: number, t: number) {
+    if (!this.card || !this.engine) return;
+    this.card.update(dt);
+    if (this.engine.phase !== "replay" || !this.replayView || this.cardShownForReplay) return;
+    if (!this.replayView.isDone()) {
+      this.replayDoneAt = -1;
+      return;
+    }
+    if (this.replayDoneAt < 0) this.replayDoneAt = t;
+    if (t - this.replayDoneAt < 0.5) return; // the card fades in 0.5 s after the replay ends
+    this.cardShownForReplay = true;
+    if (this.comfortChosen) this.showReportCard();
+    else this.card.showComfort();
+  }
+
+  private chooseComfort(c: Comfort) {
+    if (!this.engine) return;
+    this.engine.setComfort(c);
+    this.comfortChosen = true;
+    this.comfortValue = c;
+    this.showReportCard();
+  }
+
+  /** Build the session JSON, print the one-line Logger record, and show the report card. */
+  private showReportCard() {
+    if (!this.engine || !this.card) return;
+    const json = this.engine.report(this.startedAtIso, this.sessionId);
+    this.lastSession = json;
+    print(logLine(json));
+    this.logged = true;
+    if (this.replayView) this.replayView.dim();
+    this.card.showReport(json, this.engine.settings.share);
+  }
+
+  private replayFromCard() {
+    if (this.card) this.card.hide();
+    this.cardShownForReplay = false;
+    this.replayDoneAt = -1;
+    this.startReplay();
+  }
+
+  private doneFromCard() {
+    if (this.card) this.card.hide();
+  }
+
+  /** Send to family: POST the session; show Sent, the pairing code, or the Logger fallback. */
+  sendToFamily() {
+    if (!this.lastSession || !this.sender || !this.card) return;
+    this.sendStatus = "sending";
+    this.sender.send(this.lastSession, this.endpoint, (r: SendResult) => {
+      if (!this.card) return;
+      if (!r.ok) {
+        this.sendStatus = "failed";
+        print("[Purna] send failed (" + r.error + "); the session is in the Logger line above");
+        this.card.setSendState("failed");
+      } else if (r.pairCode) {
+        this.sendStatus = "pair";
+        this.pairCode = r.pairCode;
+        this.card.setSendState("pair", r.pairCode);
+      } else {
+        this.sendStatus = "sent";
+        this.card.setSendState("sent");
+      }
+    });
+  }
+
+  /** Press a card button the way a pinch would (tests and the demo director). */
+  pressCard(label: string): boolean {
+    return this.card ? this.card.press(label) : false;
   }
 
   /** End the current task early (the Finish / Done hook); the engine moves on to the replay. */
@@ -290,6 +482,12 @@ export class PurnaController extends BaseScriptComponent {
     return !!v && v.flameOn();
   }
 
+  private seenMap(): { [id: number]: number } {
+    const m: { [id: number]: number } = {};
+    for (const v of this.views) m[v.item.id] = v.visibility();
+    return m;
+  }
+
   /** Everything LEAF scenarios need to look at. */
   getState(): PurnaState {
     const c = this.tableCenter();
@@ -321,6 +519,19 @@ export class PurnaController extends BaseScriptComponent {
       attentionStrips: this.replayView ? this.replayView.stripCount() : 0,
       attentionOpacity: this.replayView ? this.replayView.attentionOpacity() : 0,
       attentionTargets: this.replayView ? this.replayView.stripTargets() : [],
+      neglect: this.neglect,
+      seenById: this.seenMap(),
+      halfHidden: this.views.some((v) => v.hiddenSide() !== null),
+      familyView: this.familyView,
+      beamSeen: this.beamSeen,
+      cardMode: this.card ? this.card.currentMode() : "hidden",
+      cardText: this.card ? this.card.allText() : {},
+      cardButtons: this.card ? this.card.buttonLabels() : [],
+      sendStatus: this.sendStatus,
+      pairCode: this.pairCode,
+      comfort: this.comfortValue,
+      logged: this.logged,
+      session: this.lastSession,
     };
   }
 

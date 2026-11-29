@@ -3,7 +3,7 @@
 // engine decides what a pinch means; this class only draws and sounds the result.
 
 import { Interactable } from "SpectaclesInteractionKit.lspkg/Components/Interaction/Interactable/Interactable";
-import { Item } from "./Core/PurnaTypes";
+import { Item, Side } from "./Core/PurnaTypes";
 
 export interface DiyaAssets {
   sphere: RenderMesh;
@@ -32,6 +32,9 @@ export class DiyaView {
   private missedGlow: SceneObject;
   private missedMat: Material;
   private missed = false;
+  private parts: { mat: Material; base: vec4; half: Side | null }[] = [];
+  private vis = 1;
+  private hiddenHalf: Side | null = null;
   private missedT = 0;
   private flameScale = 0;
   private flameTarget = 0;
@@ -59,6 +62,9 @@ export class DiyaView {
     fv.mesh = a.sphere;
     const fm = a.flame.clone();
     fm.mainPass.baseColor = FLAME;
+    fm.mainPass.blendMode = BlendMode.Normal;
+    fm.mainPass.depthWrite = false;
+    this.parts.push({ mat: fm, base: FLAME, half: null });
     fv.mainMaterial = fm;
     this.flame.getTransform().setLocalPosition(new vec3(0, s * 0.62, 0));
     this.flame.getTransform().setLocalScale(vec3.zero());
@@ -71,6 +77,7 @@ export class DiyaView {
     gv.mesh = a.sphere;
     this.missedMat = a.glow.clone();
     this.missedMat.mainPass.blendMode = BlendMode.Normal;
+    this.missedMat.mainPass.depthWrite = false;
     this.missedMat.mainPass.baseColor = new vec4(MISSED.x, MISSED.y, MISSED.z, 0);
     gv.mainMaterial = this.missedMat;
     this.missedGlow.getTransform().setLocalPosition(new vec3(0, 0.15, 0));
@@ -95,7 +102,10 @@ export class DiyaView {
     const v = o.createComponent("Component.RenderMeshVisual");
     v.mesh = a.sphere;
     const m = a.clay.clone();
+    m.mainPass.blendMode = BlendMode.Normal;
+    m.mainPass.depthWrite = false;
     m.mainPass.baseColor = broken ? CLAY_EDGE : CLAY;
+    this.parts.push({ mat: m, base: broken ? CLAY_EDGE : CLAY, half: dx < 0 ? "L" : "R" });
     v.mainMaterial = m;
     // A whole half is a rounded bowl; a broken half is cut down to a low stump (a clean, readable gap).
     const h = broken ? 0.35 : w * 0.55;
@@ -121,6 +131,29 @@ export class DiyaView {
     this.assets.playTick(this.root.getTransform().getWorldPosition());
   }
 
+  /**
+   * Feel-neglect mode: fade this diya (0 = gone, 1 = seen) and, in the strong mode, drop the half of it on the
+   * neglected side (a person with object-centred neglect misses that side of every object).
+   */
+  setVisibility(a: number, hideHalf: Side | null, floor: number = 0) {
+    // `floor` is the family view: what the patient misses stays on screen as a faint ghost.
+    this.vis = Math.max(floor, Math.min(1, a));
+    this.hiddenHalf = hideHalf;
+    for (const p of this.parts) {
+      const droppedHalf = p.half !== null && p.half === hideHalf;
+      const alpha = droppedHalf ? floor : this.vis;
+      p.mat.mainPass.baseColor = new vec4(p.base.x, p.base.y, p.base.z, p.base.w * alpha);
+    }
+  }
+
+  visibility(): number {
+    return this.vis;
+  }
+
+  hiddenSide(): Side | null {
+    return this.hiddenHalf;
+  }
+
   /** Replay: this whole diya was never lit, so it pulses softly (0.35 <-> 0.9, 1.2 s loop). */
   setMissed(on: boolean) {
     this.missed = on;
@@ -138,7 +171,7 @@ export class DiyaView {
     if (this.missed) {
       this.missedT += dt;
       const swell = 0.5 - 0.5 * Math.cos((this.missedT / MISSED_PERIOD_S) * Math.PI * 2); // 0 -> 1 -> 0, smooth
-      this.missedMat.mainPass.baseColor = new vec4(MISSED.x, MISSED.y, MISSED.z, 0.35 + 0.55 * swell);
+      this.missedMat.mainPass.baseColor = new vec4(MISSED.x, MISSED.y, MISSED.z, (0.35 + 0.55 * swell) * this.vis);
     }
     if (this.flameTarget === 0 && this.flameScale === 0) return;
     this.flameScale += (this.flameTarget - this.flameScale) * Math.min(1, dt * 4);

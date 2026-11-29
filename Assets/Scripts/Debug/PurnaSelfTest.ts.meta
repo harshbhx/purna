@@ -32,6 +32,8 @@
     camera: false
     controller: false
     delayS: false
+    liveSend: false
+    showcase: false
   ScriptTypesHidden:
     {}
   ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
@@ -44,6 +46,8 @@
     - controller: !<MappingBased.AssignableType_1> 00000000-0000-0000-0000-000000000000
       camera: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
       delayS: 0.500000
+      liveSend: false
+      showcase: false
   ScriptTypes:
     -
       {}
@@ -51,3 +55,5 @@
     - // @input AssignableType_1 controller
     - // @input SceneObject camera
     - // @input float delayS = 0.5
+    - // @input bool liveSend
+    - // @input bool showcase

@@ -33,16 +33,22 @@
     beamMaterial: false
     bellSound: false
     boxMesh: false
+    buttonPrefab: false
     camera: false
     clayMaterial: false
+    endpoint: false
+    familyView: false
     fastHints: false
     flameMaterial: false
     lightSound: false
+    neglect: false
     preset: false
     seed: false
+    share: false
     side: false
     sphereMesh: false
     table: false
+    textMaterial: false
     tickSound: false
     useYawOverride: false
     yawOverrideDeg: false
@@ -72,6 +78,12 @@
       tickSound: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
       bellSound: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
       beamMaterial: !<reference.Material> 00000000-0000-0000-0000-000000000000
+      buttonPrefab: !<reference.ObjectPrefab> 00000000-0000-0000-0000-000000000000
+      textMaterial: !<reference.Material> 00000000-0000-0000-0000-000000000000
+      endpoint: ""
+      share: false
+      neglect: !<float> 0.000000
+      familyView: false
   ScriptTypes:
     -
       {}
@@ -93,3 +105,9 @@
     - // @input Asset.AudioTrackAsset tickSound
     - // @input Asset.AudioTrackAsset bellSound
     - // @input Asset.Material beamMaterial
+    - // @input Asset.ObjectPrefab buttonPrefab
+    - // @input Asset.Material textMaterial
+    - // @input string endpoint
+    - // @input bool share
+    - // @input float neglect
+    - // @input bool familyView

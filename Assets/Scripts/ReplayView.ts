@@ -68,6 +68,7 @@ export class ReplayView {
       v.mesh = this.box;
       const mat = this.material.clone();
       mat.mainPass.blendMode = BlendMode.Normal;
+      mat.mainPass.depthWrite = false;
       mat.mainPass.baseColor = new vec4(THREAD.x, THREAD.y, THREAD.z, 0.9);
       v.mainMaterial = mat;
       obj.enabled = false;
@@ -83,6 +84,7 @@ export class ReplayView {
       v.mesh = this.box;
       const mat = this.material.clone();
       mat.mainPass.blendMode = BlendMode.Normal;
+      mat.mainPass.depthWrite = false;
       mat.mainPass.baseColor = new vec4(FLAME.x, FLAME.y, FLAME.z, 0);
       v.mainMaterial = mat;
       const cx = -TABLE_WIDTH_CM / 2 + STRIP_WIDTH_CM / 2 + i * STRIP_WIDTH_CM;
