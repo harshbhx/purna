@@ -5,6 +5,7 @@
 import { PurnaEngine, EngineFrame } from "./Core/PurnaEngine";
 import { Item, PinchKind, Phase, Side, Settings, yawFromForward } from "./Core/PurnaTypes";
 import { DiyaAssets, DiyaView } from "./DiyaView";
+import { BeamView, TABLE_HALF_WIDTH_CM } from "./BeamView";
 
 export interface PurnaState {
   phase: Phase;
@@ -19,14 +20,22 @@ export interface PurnaState {
   lastPinch: PinchKind | null;
   tableCenter: { x: number; y: number; z: number };
   yawDeg: number;
+  /** Beam and bell positions in field-relative cm (x < 0 = left edge). */
+  beamX: number;
+  beamOpacity: number;
+  beamSweeping: boolean;
+  bellX: number;
+  bellCount: number;
 }
 
 @component
 export class PurnaController extends BaseScriptComponent {
   @input seed: number = 7;
   @input autoStart: boolean = true;
-  /** NaN = off. LEAF tests set this to aim the head without turning the preview camera. */
-  @input yawOverrideDeg: number = NaN;
+  /** Tests turn this on and set yawOverrideDeg to aim the head without turning the preview camera.
+   *  (Lens Studio cannot store NaN in an input, so the override is an explicit on/off flag.) */
+  @input useYawOverride: boolean = false;
+  @input yawOverrideDeg: number = 0;
   @input fastHints: boolean = false;
   @input preset: string = "standard";
   @input side: string = "L";
@@ -39,9 +48,16 @@ export class PurnaController extends BaseScriptComponent {
   @input flameMaterial: Material;
   @input lightSound: AudioTrackAsset;
   @input tickSound: AudioTrackAsset;
+  @input bellSound: AudioTrackAsset;
+  @input beamMaterial: Material;
 
   private lightAudio: AudioComponent;
   private tickAudio: AudioComponent;
+  private bellAudio: AudioComponent;
+  private beam: BeamView | null = null;
+  private bellX = -TABLE_HALF_WIDTH_CM;
+  private bellCount = 0;
+  private cueSide: Side = "L";
   private engine: PurnaEngine | null = null;
   private field: SceneObject | null = null;
   private views: DiyaView[] = [];
@@ -57,6 +73,7 @@ export class PurnaController extends BaseScriptComponent {
   onAwake() {
     this.lightAudio = this.makeAudio("LightSound", this.lightSound);
     this.tickAudio = this.makeAudio("TickSound", this.tickSound);
+    this.bellAudio = this.makeAudio("HintSpeaker", this.bellSound);
     this.createEvent("OnStartEvent").bind(() => {
       if (this.autoStart) this.start();
     });
@@ -96,6 +113,7 @@ export class PurnaController extends BaseScriptComponent {
     this.frame = this.engine.start(this.lastT);
     this.hint1 = 0;
     this.hint2 = 0;
+    this.bellCount = 0;
     this.events = [];
     this.build();
   }
@@ -105,6 +123,7 @@ export class PurnaController extends BaseScriptComponent {
     this.views = [];
     if (this.field) this.field.destroy();
     this.field = null;
+    this.beam = null;
     this.engine = null;
   }
 
@@ -125,9 +144,15 @@ export class PurnaController extends BaseScriptComponent {
     for (const v of this.views) v.destroy();
     this.views = [];
     if (this.field) this.field.destroy();
+    this.beam = null;
     this.field = global.scene.createSceneObject("Field");
     const c = this.tableCenter();
     this.field.getTransform().setWorldPosition(c);
+    this.beam = new BeamView(this.field, this.boxMesh, this.beamMaterial);
+    this.cueSide = this.frame ? this.frame.cueSide : "L";
+    this.beam.place(this.cueSide);
+    this.bellX = this.beam.edgeX();
+    this.beam.setVisible(this.engine.phase === "near");
     const near = this.engine.items("near");
     for (const item of near) {
       this.views.push(new DiyaView(this.field, item, this.assets(), (it) => this.pinchItem(it.id)));
@@ -141,7 +166,9 @@ export class PurnaController extends BaseScriptComponent {
   }
 
   private currentYaw(): number {
-    if (!isNaN(this.yawOverrideDeg)) return this.yawOverrideDeg;
+    if (this.useYawOverride) return this.yawOverrideDeg;
+    // In Lens Studio the camera's `back` vector is the direction it looks (checked in the Preview: straight ahead
+    // reads 0, turning left reads positive), as docs/03-ARCHITECTURE.md section 2 says.
     const back = this.camera.getTransform().back;
     return yawFromForward(back.x, back.z);
   }
@@ -155,10 +182,34 @@ export class PurnaController extends BaseScriptComponent {
     const f = this.engine.tick(t, this.yaw);
     this.frame = f;
     this.lastCue = f.cue;
-    if (f.cue === "hint1") this.hint1++;
-    if (f.cue === "hint2") this.hint2++;
     if (f.phaseChanged) this.build();
+    if (this.beam) {
+      if (f.cueSide !== this.cueSide) {
+        this.cueSide = f.cueSide;
+        this.beam.place(this.cueSide);
+        this.bellX = this.beam.edgeX();
+      }
+      this.beam.setVisible(f.phase === "near");
+      this.beam.setLevel(f.beamLevel);
+      // The hint points to the side, never to a diya: bell from that edge, beam pulses or sweeps.
+      if (f.cue === "hint1") {
+        this.hint1++;
+        this.ringBell();
+        this.beam.pulse(2);
+      } else if (f.cue === "hint2") {
+        this.hint2++;
+        this.beam.sweep(3);
+      }
+      this.beam.update(dt);
+    }
     for (const v of this.views) v.update(dt, t);
+  }
+
+  private ringBell() {
+    this.bellCount++;
+    if (!this.field) return;
+    const base = this.tableCenter();
+    this.playAt(this.bellAudio, new vec3(base.x + this.bellX, base.y + 3, base.z));
   }
 
   /** A pinch (SIK trigger, or a test) on one diya. The engine decides what it means. */
@@ -176,6 +227,12 @@ export class PurnaController extends BaseScriptComponent {
       // revisit and anything else: nothing visible
     }
     return kind;
+  }
+
+  /** Aim the head by hand for a test (null = back to the camera). */
+  setYawOverride(deg: number | null) {
+    this.useYawOverride = deg !== null;
+    if (deg !== null) this.yawOverrideDeg = deg;
   }
 
   /** True when this diya has its flame showing (for tests). */
@@ -201,6 +258,11 @@ export class PurnaController extends BaseScriptComponent {
       lastPinch: this.lastPinch,
       tableCenter: { x: c.x, y: c.y, z: c.z },
       yawDeg: this.yaw,
+      beamX: this.beam ? this.beam.edgeX() : 0,
+      beamOpacity: this.beam ? this.beam.currentOpacity() : 0,
+      beamSweeping: this.beam ? this.beam.isSweeping() : false,
+      bellX: this.bellX,
+      bellCount: this.bellCount,
     };
   }
 

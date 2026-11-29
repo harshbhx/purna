@@ -51,3 +51,6 @@ leaf_plugin_settings.json
 
 # Lens Studio MCP tool artifact
 .virtual-scene.json
+
+# Lens Studio live-instance info (local paths)
+ls-live-instance.json

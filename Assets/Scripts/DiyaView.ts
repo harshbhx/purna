@@ -15,9 +15,9 @@ export interface DiyaAssets {
   playTick: (at: vec3) => void;
 }
 
-const CLAY = new vec4(0.78, 0.4, 0.2, 1); // warm terracotta
-const CLAY_EDGE = new vec4(0.93, 0.62, 0.4, 1); // pale clay where a piece broke off
-const FLAME = new vec4(1, 0.72, 0.2, 1); // amber, never white or black
+const CLAY = new vec4(0.914, 0.639, 0.42, 1); // clay #E9A36B (docs/02-DESIGN.md section 3)
+const CLAY_EDGE = new vec4(1, 0.851, 0.69, 1); // clayRim #FFD9B0: the broken edge
+const FLAME = new vec4(1, 0.725, 0.22, 1); // flame #FFB938, never white or black
 
 export class DiyaView {
   readonly root: SceneObject;

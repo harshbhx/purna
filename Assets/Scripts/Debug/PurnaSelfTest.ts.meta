@@ -24,10 +24,12 @@
   VersionPatch: 0
   VersionPrerelease: ""
   UpdateOrder: 0
+  RunInEditor: false
   ComponentUid: 68e2ef23-a7aa-4e3c-a8cb-ac1874ecdb08
   ExportUid: 00000000-0000-0000-0000-000000000000
   PackagePolicy: CanBeUnpacked
   ScriptInputsHidden:
+    camera: false
     controller: false
     delayS: false
   ScriptTypesHidden:
@@ -40,10 +42,12 @@
     []
   DefaultScriptInputs:
     - controller: !<MappingBased.AssignableType_1> 00000000-0000-0000-0000-000000000000
+      camera: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
       delayS: 0.500000
   ScriptTypes:
     -
       {}
   InputLines:
     - // @input AssignableType_1 controller
+    - // @input SceneObject camera
     - // @input float delayS = 0.5

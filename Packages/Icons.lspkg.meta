@@ -1,7 +1,7 @@
-- !<AssetImportMetadata/ad45dc76-a85d-459a-8a21-6fb15a00c672>
+- !<AssetImportMetadata/60fcff8f-caa2-4d1d-b2a0-fb00cb7a889e>
   ImportedAssetIds:
-    996c6f4e-b2ad-4117-9e3e-3db82e6e97f5: !<reference> c6457ca2-a203-4e75-9d10-8f8266b1959b
-    923415f5-4245-4675-ade1-6d69d6d23e71: !<reference> 7ac7e1a0-890f-4ceb-a2a1-24ab251af7d0
+    996c6f4e-b2ad-4117-9e3e-3db82e6e97f5: !<reference> 617d28d1-0d7e-4dce-aac5-1f72b1cea9e6
+    923415f5-4245-4675-ade1-6d69d6d23e71: !<reference> 003a1fb9-faf2-44f1-bd83-eb30f9de23d1
   ImporterName: NativePackageImporter
   PrimaryAsset: !<reference> 8d5a1f87-c2db-4e8c-931f-3bbdffc2f1dd
   PackageType: PackedNativePackageRoot
