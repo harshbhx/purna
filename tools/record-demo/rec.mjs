@@ -77,7 +77,7 @@ console.log("setup:", text(await call("VirtualScene", { command: "apply", instru
 await sleep(12000);
 await call("RunAndCollectLogsTool", { mode: "refresh", settleMinMs: 4000, settleMaxMs: 8000, settleQuietMs: 3000, timeoutMs: 10000 });
 await sleep(1500);
-const tail = text(await call("RunAndCollectLogsTool", { mode: "tail", tailBytes: 60000 }));
+const tail = text(await call("RunAndCollectLogsTool", { mode: "tail", tailBytes: 600000 }));
 const m = tail.match(/\[Demo\] schedule (\{[^}]*\})/);
 if (!m) { console.log("no schedule in logs; tail:", tail.slice(-400)); process.exit(1); }
 S = JSON.parse(m[1].replace(/\\"/g, "\""));

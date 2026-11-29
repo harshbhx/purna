@@ -1,15 +1,15 @@
 # Handoff for the video agent: what we have, what is real, what is staged
 
-Folder: `purna-process\videos\` (v1 = first try, v3 = latest; v2 was cancelled and replaced).
+Folder: `purna-process\videos\` (v4 = latest).
 All footage is the Lens Studio 5.25 Preview (SPECS 27, "Sunlit Room"). **Nothing was filmed on glasses and no patient was involved.**
 
 ## The clips
 
 | File | What it shows | Use it for |
 |---|---|---|
-| `purna-patient-pov-v3.mp4` | The patient's own eyes: table of diyas, a hand pointing a ray, pinch, bell + beam hint from the left, head turn left, thread replay, report card | The "what the Lens does" segment |
-| `purna-family-pov-v3.mp4` | A person seen from the front doing the same session; what they miss is a faint ghost | An illustration of what the family learns afterwards (see below) |
-| `purna-patient-and-family-pov-v3.mp4` | Both on one clock, side by side, captioned | The "same session, two views" moment |
+| `purna-patient-pov-v4.mp4` | The patient's own eyes: table of diyas, a hand pointing a ray, pinch, bell + beam hint from the left, head turn left, thread replay, report card | The "what the Lens does" segment |
+| `purna-family-pov-v4.mp4` | A person seen from the front doing the same session; what they miss is a faint ghost | An illustration of what the family learns afterwards (see below) |
+| `purna-patient-and-family-pov-v4.mp4` | Both on one clock, side by side, captioned | The "same session, two views" moment |
 | v1 files | Earlier, cruder version | Do not use |
 
 Frames are exact (rendered one by one on the Lens's own clock), so you can speed up, slow down or cut anywhere without judder. 10 fps; interpolate or hold frames in the edit.
@@ -31,11 +31,12 @@ No. A family member wearing nothing sees only the person moving. The AR content 
 **Is the pinch proven?**
 Only in the Lens's own tests (the handlers are called directly; 54 of 54 checks pass in the Preview). The real SIK touch/ray pinch has not been proven in the headless Preview or on glasses. Do not say "tested on glasses".
 
-## Known flaws in v3 (so you do not trust them)
-- The hand is large and low in the patient clip; the pinch is subtle.
-- Diya flames are faint in the Preview's additive display.
-- In the family clip the person is small in the frame, standing rather than seated, and the SPECS glasses on their face do not render. The table reads as a faint ghost.
-- The person is a generic stock avatar, not a real patient or anyone's likeness.
+## Known flaws in v4 (so you do not trust them)
+- The hand is large and low in the patient clip, its motion is scripted and limited, and the pinch is subtle.
+- Diya flames are faint in the Preview additive display.
+- The person is a generic stock avatar, standing rather than seated; the SPECS on their face are simple boxes. The table reads as a faint ghost.
+- Fixed since v3: the SPECS are drawn on the face, the whole head is in frame, and the report card head turn reads 32 degrees left.
+- Every frame is also kept as a JPEG (10 per second, 456 per clip) outside git; ask Harsh for the frames-v4 folder.
 
 ## Suggested use
 - Lead with the patient clip (it is the Lens). Keep the side-by-side to 5-8 seconds.

@@ -9,8 +9,9 @@ import { BodyPose } from "Leaf.lspkg/IKSolver/BodyController";
 import { coloredBox } from "./DiyaMesh";
 
 const SCALE = 1.75; // an adult at the Lens scale (cm); Leaf draws 2.37 for a longer reach
-const GLASSES_UP = 2;
-const GLASSES_FWD = 14;
+const GLASSES_X = 0;
+const GLASSES_Y = 12;
+const GLASSES_Z = 13;
 const BODY_TURN = 0.35; // the shoulders follow part of the head turn
 
 interface Character extends BaseScriptComponent {
@@ -65,10 +66,11 @@ export class DemoBitmoji {
       v.mesh = coloredBox(col);
       const m = body.clone();
       m.mainPass.blendMode = BlendMode.Disabled;
-      m.mainPass.depthWrite = true;
+      m.mainPass.depthWrite = false;
+      m.mainPass.depthTest = false;
       m.mainPass.baseColor = new vec4(1, 1, 1, 1);
       v.mainMaterial = m;
-      v.setRenderOrder(1000);
+      v.setRenderOrder(20000);
       o.getTransform().setLocalPosition(pos);
       o.getTransform().setLocalScale(scale);
     };
@@ -135,8 +137,11 @@ export class DemoBitmoji {
       rightFingers: { pinchStrength: pinch },
     };
     this.vis.apply(pose);
+    const headNode = this.provider.getJoint("head");
+    const hp = headNode && !isNull(headNode) ? headNode.getTransform().getWorldPosition() : vec3.zero();
+    this.glasses.getTransform().setLocalScale(vec3.one().uniformScale(2.3));
     this.glasses.getTransform().setWorldRotation(headYaw);
-    this.glasses.getTransform().setWorldPosition(headYaw.multiplyVec3(new vec3(0, GLASSES_UP, -GLASSES_FWD)));
+    this.glasses.getTransform().setWorldPosition(hp.add(headYaw.multiplyVec3(new vec3(GLASSES_X, GLASSES_Y, -GLASSES_Z))));
     // The visualizer collapses the avatar's wrist because the Lens hand mesh normally stands in. Here the avatar's own hand is the hand.
     for (const j of ["leftWrist", "rightWrist"] as const) {
       const n = this.provider.getJoint(j);
