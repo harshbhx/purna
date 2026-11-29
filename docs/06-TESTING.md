@@ -17,6 +17,7 @@ Run: `cd tools && npm ci && npx vitest run --coverage`. Gate: all green, core li
 | `engine.test.ts` | Scripted session: start → near (complete) → replay; timeout ends at 90 s; finish() ends early; settings drift/far add phases in order; report validates against the schema shape in 03-ARCHITECTURE §5; JSON size < 64 KB for Hard + far + drift |
 | `drift.test.ts` | Every drift item's x strictly decreases over time (DRIFT_DIRECTION = −1); flicker windows don't overlap; pinch during flicker = drift-hit, else drift-miss |
 | `report.test.ts` | Summary sentence for 0, 1 and several hints; `logLine` starts with `PURNA_SESSION ` and parses back |
+| `wellbeing.test.ts` | Line halving: five lines inside the field, deviation sign and size, unmarked lines, the bisect phase ends by marks or time and adds nothing to the table; pause freezes phase and hints and `durationS` is active time; `breakDue` after 600 s including `priorActiveS`; comfort in the report and in `suggestNext` (tired keeps the level, dizzy drops to Easy, a therapist plan gains the rest line); a chipped pinch within 1 s and 12 cm of a lit one is a slip, others aren't; the large layout fits every seed at every level; dwell needs no engine change |
 
 ## 2. Patient bench (`tools/test/bench.test.ts`) — simulated, not clinical
 
@@ -36,6 +37,8 @@ Assertions (as implemented in `tools/test/bench.test.ts`):
 - Left neglect, across 200 seeds: misses at least one left diya in ≥ 95% (measured: 196/200); mean CoC shift > 0.15 (measured 0.198); mean egoAsym > 0.15 (measured 0.223).
 - Object neglect, every seed: finds every whole diya; fpChipLeft ≥ 2; fpChipRight = 0; alloAsym ≥ 2; |CoC| < 0.2.
 
+Line halving (100 layouts each, `bisect: true`): healthy −0.1%, left neglect +17.4%, object neglect +5.0%, right neglect −17.4% mean shift; the test checks |healthy| < 3 and |neglect| > 12 with the right sign.
+
 Honest note: with cueing, a mild left-neglect searcher sometimes finds every left diya (4 of 200 seeds). The head-turn and hint measures still separate it on every seed.
 
 README wording: "On 200 simulated sessions per player, Purna's measures separated three scripted search styles: hint count and head turn on every seed, left misses on 196 of 200. These are simulated players, not patients."
@@ -51,6 +54,9 @@ All use `PurnaController.seed = 4127`, `autoStart = true`, and the yaw override;
 | c3 | Hints | Light 2 right whole; wait 1.1 s → hint1; wait 1.1 s → hint2; light all left whole; wait 3 s | `hint1Count` 1 then `hint2Count` 1; bell AudioComponent played; no further hints after left complete |
 | c4 | Replay | Light 5 diyas in a known order, finish | Replay segment count = 4; segment order matches; missed whole ids pulsing |
 | c5 | Report + send | Finish; endpoint = `https://invalid.example/api` | Tiles show the engine's numbers; Logger contains one `PURNA_SESSION ` line that parses; "Couldn't send. Saved to the Logger." visible |
+| c7 | Line halving | `bisect: true`; mark each of the five lines at its true middle with a test hook | Lines appear one at a time; phase moves to near after the fifth; Logger session has `bisection.meanDevPct` ≈ 0 |
+| c8 | Pause and comfort | `fastHints`; pause during near; wait 3 s; resume; finish; choose Dizzy | No hint and no phase change while paused; resume continues; dizzy text visible; Logger session has `comfort: "dizzy"` and `rest.pauses: 1` |
+| c9 | Look to light + large | `input: "dwell"`, `large: true`; yaw override on a whole diya for 1.6 s, then on a chipped one | The whole diya lights, the chipped one only ticks; diyas are `engine.nearSizeCm()` wide; Logger settings have `input: "dwell"`, `large: true` |
 | c6 | Right side + objects | Setup Side = Right, Objects = Apples; `fastHints`; light every left whole item only | Beam and bell at the table's right edge; a hint fires while a right whole apple is dark; Logger session has `settings.side = "R"` and `settings.theme = "apples"` |
 | a1 | Drift (add-on) | Run drift 5 s at fixed timestep | Every drift item's x decreases each frame; a pinch during a flicker counts |
 | a2 | Far board (add-on) | Enable far; light 2 board diyas with far pinch | Report JSON `far` present; Left vs right tile shows Table and Board rows |
@@ -59,14 +65,14 @@ If LEAF can move the preview camera in this Lens Studio version, add one extra c
 
 ## 4. Purna Family tests (`family/test`, vitest 4 + `@cloudflare/vitest-plugin`)
 
-Status 28 Nov, all in CI:
+Status 29 Nov, all in CI:
 
 | Suite | Command | Count |
 |---|---|---|
-| Core + patient bench + sounds | `cd tools && npm test` | 90 tests (49 Core and bench, 8 left/right and objects, 7 attention map, 13 next-session choice incl. the therapist plan, 13 sounds), 99.0% Core lines |
-| Worker + local D1 (API, validator incl. the attention map, crypto, engine contract, rate limits, retention clean-up, the therapist plan from doctor link to glasses, the neglected side on cards and plans) | `cd family && npm test` | 86 tests |
-| React web app in jsdom (night table, replay, trend, app shell, therapist view, CSV, API client; the three-searcher explainer; every dashboard tool against a fake server; the plan form, the attention map, the theme switch, the browser table on the real engine, Hindi and Spanish) | `npm run test:web` | 74 tests |
-| End-to-end, real Chrome vs the production build on `wrangler dev` (phone + desktop) | `npm run test:e2e` | 53 tests on 2 viewports: right-side neglect with apples, the 3D glasses view (drag, edge-look, tap to light), explained words leading to the glossary, the docs menu and the / search shortcut, the browser table (keyboard turns, pinches, report, the therapist view of your own play, Feel neglect), the therapist plan end to end, the theme switch across pages, landing animation, reduced motion, no sideways scroll from 320 to 1440 px, phone menu, every family and doctor flow, stopping a doctor link, print layout, dead links, a keyboard-only walk, and axe WCAG 2.1 A/AA scans of every screen and dialog in light and dark (`e2e/a11y.spec.ts`) |
+| Core + patient bench + sounds | `cd tools && npm test` | 105 tests (50 Core and bench incl. line halving on the bench, 8 left/right and objects, 7 attention map, 13 next-session choice incl. the therapist plan, 13 sounds, 14 wellbeing: line halving, pause, break, comfort, slips, large, dwell), 99% Core lines |
+| Worker + local D1 (API, validator incl. the attention map, crypto, engine contract, rate limits, retention clean-up, the therapist plan from doctor link to glasses, the neglected side on cards and plans, the new optional fields: line halving, rests, comfort, slips) | `cd family && npm test` | 87 tests |
+| React web app in jsdom (night table, replay, trend, app shell, therapist view, CSV, API client; the three-searcher explainer; every dashboard tool against a fake server; the plan form, the attention map, the theme switch, the browser table on the real engine, the one-page summary and leaving tired days out, all five languages) | `npm run test:web` | 77 tests |
+| End-to-end, real Chrome vs the production build on `wrangler dev` (phone + desktop) | `npm run test:e2e` | 55 tests on 2 viewports: line halving, pause and the comfort check with dizzy advice, Feel neglect on Strong, the printed one-page summary, right-side neglect with apples, the 3D glasses view (drag, edge-look, tap to light), explained words leading to the glossary, the docs menu and the / search shortcut, the browser table (keyboard turns, pinches, report, the therapist view of your own play, Feel neglect), the therapist plan end to end, the theme switch across pages, landing animation, reduced motion, no sideways scroll from 320 to 1440 px, phone menu, every family and doctor flow, stopping a doctor link, print layout, dead links, a keyboard-only walk, and axe WCAG 2.1 A/AA scans of every screen and dialog in light and dark (`e2e/a11y.spec.ts`) |
 
 The **contract test** runs the real engine with the simulated players through every preset × far board × warm-up and checks each session passes the server's validator and fits in 64 KB, so the Lens and Purna Family can't drift apart.
 

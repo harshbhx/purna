@@ -11,12 +11,12 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/ci.yml?branch=main&style=flat-square&label=CI&logo=githubactions&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/ci.yml)
 [![Live](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/live.yml?branch=main&style=flat-square&label=live%20site&logo=cloudflare&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/live.yml)
 [![Uptime](https://img.shields.io/website?url=https%3A%2F%2Fpurna.dualmindlab.tech%2Fapi%2Fv1%2Fhealth&style=flat-square&label=purna.dualmindlab.tech&labelColor=17140f&up_message=online)](https://purna.dualmindlab.tech)
-![Tests](https://img.shields.io/badge/tests-303%20passing-047857?style=flat-square&labelColor=17140f)
+![Tests](https://img.shields.io/badge/tests-324%20passing-047857?style=flat-square&labelColor=17140f)
 ![Coverage](https://img.shields.io/badge/engine%20coverage-99%25-047857?style=flat-square&labelColor=17140f)
 [![WCAG 2.1 AA](https://img.shields.io/badge/WCAG%202.1-AA%20checked-1f6feb?style=flat-square&labelColor=17140f)](ACCESSIBILITY.md)
 [![MIT](https://img.shields.io/badge/license-MIT-c2410c?style=flat-square&labelColor=17140f)](LICENSE)
 
-**[For judges](JUDGES.md)** &nbsp;·&nbsp; [Features](#-what-no-one-else-does) &nbsp;·&nbsp; [How it works](#-a-session-in-four-minutes) &nbsp;·&nbsp; [Numbers](#-by-the-numbers) &nbsp;·&nbsp; [Research](#-the-research-behind-it) &nbsp;·&nbsp; [Built with](#-how-its-built) &nbsp;·&nbsp; [Tests](#-tests) &nbsp;·&nbsp; [Accessibility](ACCESSIBILITY.md)
+**[For judges](JUDGES.md)** &nbsp;·&nbsp; [Features](#-what-no-one-else-does) &nbsp;·&nbsp; [How it works](#-a-session-in-five-minutes) &nbsp;·&nbsp; [Numbers](#-by-the-numbers) &nbsp;·&nbsp; [Research](#-the-research-behind-it) &nbsp;·&nbsp; [Built with](#-how-its-built) &nbsp;·&nbsp; [Tests](#-tests) &nbsp;·&nbsp; [Accessibility](ACCESSIBILITY.md)
 
 </div>
 
@@ -69,18 +69,18 @@ From a 7-day read-only link, the therapist picks the next level and hint delay. 
 <tr>
 <td width="50%" valign="top">
 
-### 🪔 Play it in 3D, and feel it
+### 🪔 Feel what neglect is like
 
-[**/play**](https://purna.dualmindlab.tech/play) puts you at the table through simulated Spectacles (three.js): the room is always there, the diyas only inside the display's frame. A top-down view works with screen readers. Tick **Feel neglect** and the left of whatever you look at fades away.
+Neglect isn't a dark patch at the edge of sight. The left half of each thing goes missing, the eyes keep sliding back right, and a sound from that side barely registers. [**/play**](https://purna.dualmindlab.tech/play) lets a family member feel that: on **Strong**, the left of every lamp is gone, the view drifts back right whenever you stop turning, and the bell is quieter.
 
-<img src="docs/img/readme/play.gif" alt="The top-down view: a dark table where only a window of diyas is visible; the view turns left to find more.">
+<img src="docs/img/readme/neglect.gif" alt="Feel neglect on Strong in the 3D glasses view: the left half of every diya is missing and the left of the frame is dark. The player turns left, and the view slowly slides back to the right on its own.">
 
 </td>
 <td width="50%" valign="top">
 
 ### 📖 Docs that explain themselves
 
-[Safety, setup, guides, results and research](https://purna.dualmindlab.tech/docs), searchable, in light and dark. Every medical or technical word has a dotted underline: point at it for its meaning, follow it to a [46-term glossary](https://purna.dualmindlab.tech/docs#glossary).
+[Safety, setup, guides, results and research](https://purna.dualmindlab.tech/docs), searchable, in light and dark. Every medical or technical word has a dotted underline: point at it for its meaning, follow it to a [52-term glossary](https://purna.dualmindlab.tech/docs#glossary).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/readme/docs-dark.png">
@@ -99,22 +99,45 @@ Left neglect is the default; one setting, or the therapist's plan, mirrors the b
 </td>
 <td width="50%" valign="top">
 
-### 🍎 Lamps, cups or apples, in three languages
+### 🍎 Lamps, cups or apples, in five languages
 
-Clay diyas, handleless tea cups, or apples like the Apples Test: only the look changes, never a number. The family's screens are in English, Español and हिन्दी.
+Clay diyas, handleless tea cups, or apples like the Apples Test: only the look changes, never a number. The family's screens, the session sentence and the report rows are in English, Español, Français, Português and हिन्दी.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### 😮‍💨 Gentle on a tired brain
+
+About half of stroke survivors live with fatigue. An open palm **pauses** the task (the clock stops too), a break is suggested after 10 minutes, and each session ends with one tap: **Fine, Tired or Dizzy**. Dizzy shows stop-and-rest advice and makes the next session Easy; the therapist can leave tired days out of the trend. **Large and clear** makes every item 30% bigger and brighter with a louder bell, and **look to light** replaces the pinch with a 1.5-second gaze for anyone whose hand won't pinch.
+
+<img src="docs/img/readme/wellbeing.gif" alt="A session on /play: the line-halving warm-up, where the player marks the middle of five lines, then picking apples, a pause with the clock stopped, and the end card where the player taps Tired; the report card lists line halving, rests and Felt: Tired.">
+
+</td>
+<td width="50%" valign="top">
+
+### 📏 Line halving, then one page for the therapist
+
+An optional 40-second warm-up from the bedside test: mark the middle of five lines. People with left neglect usually mark to the right; Purna tracks the average shift as a trend, never a pass or fail. A chipped item pinched within a second of, and right next to, the last one is flagged as a **possible slip**, so a shaky hand isn't counted as object neglect.
+
+One button prints everything the therapist needs on a single A4 page: totals, change since the start, the trend, the latest search, the last ten sessions with how each felt, the plan and the latest note.
+
+<img src="docs/img/readme/summary.png" alt="The printed one-page summary for Papa: sessions, neglected side, latest left and right found, Centre of Cancellation, line halving, how sessions felt and slips; a trend chart, the latest search from above, a table of nine sessions and the latest note.">
 
 </td>
 </tr>
 </table>
 
-## ✦ A session in four minutes
+## ✦ A session in five minutes
 
 | | | |
 |:-:|---|---|
-| **1** | **Set up** | A carer picks a level. The panel suggests one, from the therapist or from the last sessions, and reminds them: *sit down, with someone nearby.* |
-| **2** | **Light the diyas** | Pinch the whole ones; leave the chipped ones. No score, no timer, no failure sound. Every diya can be reached with a ray from a resting hand. |
-| **3** | **A bell from the left** | Stuck for 6 s with diyas still dark on the left: a bell rings from the left edge and a beam pulses. Nothing ever points at a diya. |
-| **4** | **See your search** | The thread replays the path, the attention map lights where you looked, and one pinch sends a plain-words report home. |
+| **1** | **Set up** | A carer picks a level, side and objects, and turns on line halving, look to light or large and clear if needed. The panel suggests a level, from the therapist or from the last sessions (*Felt dizzy last time: rest first, then try Easy*), and reminds them: *sit down, with someone nearby.* |
+| **2** | **Halve a few lines** *(optional)* | Five lines on the table; pinch where the middle is. 40 seconds at most. |
+| **3** | **Light the diyas** | Pinch the whole ones; leave the chipped ones. No score, no timer, no failure sound. An open palm pauses at any time. Every diya can be reached with a ray from a resting hand. |
+| **4** | **A bell from the left** | Stuck for 6 s with diyas still dark on the left: a bell rings from the left edge and a beam pulses. Nothing ever points at a diya. |
+| **5** | **See your search, say how it felt** | The thread replays the path and the attention map lights where you looked. One tap for Fine, Tired or Dizzy, and one pinch sends a plain-words report home. |
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/readme/dash-dark.png">
@@ -146,7 +169,7 @@ sequenceDiagram
 <td align="center" width="25%"><h3>4.4%</h3><sub>of the time the simulated <b>left-neglect</b> searcher's head pointed at the left half of the table, against <b>49.9%</b> for the healthy one</sub></td>
 <td align="center" width="25%"><h3>196 / 200</h3><sub>layouts where it missed at least one left diya; on the other 4, hints and head turn still gave it away</sub></td>
 <td align="center" width="25%"><h3>5.6</h3><sub>chipped-on-left diyas lit per session by the <b>object-neglect</b> searcher, against 0 for the others</sub></td>
-<td align="center" width="25%"><h3>303</h3><sub>automated tests on every change, 99% of the engine's lines covered, axe-checked in light and dark</sub></td>
+<td align="center" width="25%"><h3>324</h3><sub>automated tests on every change, 99% of the engine's lines covered, axe-checked in light and dark</sub></td>
 </tr>
 </table>
 
@@ -157,6 +180,7 @@ sequenceDiagram
 | Centre of Cancellation | 0.000 | **0.198** | 0.000 |
 | Chipped-on-left diyas lit | 0 | 0 | **5.63** |
 | Furthest head turn left | 27.1° | **16.4°** | 28.9° |
+| Line halving, mean shift (100 layouts) | −0.1% | **+17.4%** | +5.0% |
 | Head on the left half of the table | 49.9% | **4.4%** | 51.9% |
 
 <sub>Three scripted searchers play the real engine on the same 200 layouts. <b>Simulated players, not patients</b>: this shows the measures separate search styles, not that Purna helps anyone. Details: <a href="https://purna.dualmindlab.tech/docs#results">Results so far</a>.</sub>
@@ -175,6 +199,9 @@ Every design choice traces to a finding we opened and read. A few of them:
 | Family-led rehabilitation didn't reduce death or dependency in a large trial | Family watches; the therapist runs therapy | [ATTEND, Lancet 2017](https://researchonline.lshtm.ac.uk/4052645) |
 | About 10% of people develop epilepsy after a stroke | Nothing flashes faster than 3 times a second | [Nandan et al. 2023](https://doaj.org/article/61eb6837ea194f9a896517436d04e9a0) |
 | Whether neglect therapy improves daily life is very uncertain | "Practice", never "treatment" | [Cochrane review](https://pmc.ncbi.nlm.nih.gov/articles/PMC8247630/) |
+| People with neglect mark a line's middle well to the right | The optional line-halving warm-up, shown as a trend | [Reliability of bisection tasks](https://pmc.ncbi.nlm.nih.gov/articles/PMC7718110) |
+| Classic line bisection agrees only loosely with cancellation tests | Line halving sits beside the table, never in place of it | [McIntosh et al. 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5701703) |
+| Fatigue affects about half of stroke survivors | Pause, a break after 10 minutes, the Fine / Tired / Dizzy check | [Global meta-analysis, 66 studies](https://pubmed.ncbi.nlm.nih.gov/36314998/) |
 
 More: [Evidence and limits](https://purna.dualmindlab.tech/docs#evidence) and the full [Research](https://purna.dualmindlab.tech/docs#research) library on the site (every source, how Purna compares, the pilot we'd like to run), with notes in [`docs/10-RESEARCH.md`](docs/10-RESEARCH.md). Words you don't know? The [glossary](https://purna.dualmindlab.tech/docs#glossary).
 
@@ -203,7 +230,7 @@ flowchart LR
 - **One engine, three homes.** `Assets/Scripts/Core` has no Lens Studio globals: the Lens calls it every frame, Node tests run it, `/play` runs it in the browser.
 - **One contract.** Sessions are [`purna.session.v1`](docs/03-ARCHITECTURE.md#5-data-contract-purnasessionv1), validated field by field; a contract test runs every level through the server's validator.
 - **Private by default.** No identity leaves the glasses. Keys are stored as SHA-256 hashes, doctor links expire, unpaired data is deleted after 30 days, and "Delete everything" removes it all.
-- **Accessible.** WCAG 2.1 AA checked with axe on every screen in light and dark, a keyboard-only test, Hindi for the family's screens, and nothing in the Lens flashes faster than three times a second. [More](ACCESSIBILITY.md).
+- **Accessible.** WCAG 2.1 AA checked with axe on every screen in light and dark, a keyboard-only test, five languages for the family's screens, large and clear mode, look to light instead of pinching, and nothing in the Lens flashes faster than three times a second. [More](ACCESSIBILITY.md).
 
 <details>
 <summary><b>What the measures mean</b> (for therapists)</summary>
@@ -241,10 +268,10 @@ Four scripted searchers play the real engine on 200 layouts each. The left-negle
 
 | Suite | Command | Tests | Proves |
 |---|---|:-:|---|
-| 🧠 Engine + bench | `cd tools && npm test` | 90 | Layout on 500 seeds × 3 levels, hint timing, metrics, attention map, next session, left and right sides, sounds. 99% line coverage |
-| ☁️ Worker + D1 | `cd family && npm test` | 86 | Every API route and error, field-by-field validation, the engine → server contract, rate limits, retention, the therapist plan |
-| ⚛️ Web app | `npm run test:web` | 74 | Components in jsdom, the browser table on the real engine, the plan form, theme switch, docs, Hindi and Spanish |
-| 🌐 End to end | `npm run test:e2e` | 53 × 2 | Real Chrome on phone and desktop: every flow, keyboard only, axe in light and dark |
+| 🧠 Engine + bench | `cd tools && npm test` | 105 | Layout on 500 seeds × 3 levels, hint timing, metrics, attention map, next session, left and right sides, line halving, pause and breaks, comfort, slips, large layout, sounds. 99% line coverage |
+| ☁️ Worker + D1 | `cd family && npm test` | 87 | Every API route and error, field-by-field validation (line halving, rests, comfort, slips too), the engine → server contract, rate limits, retention, the therapist plan |
+| ⚛️ Web app | `npm run test:web` | 77 | Components in jsdom, the browser table on the real engine, the plan form, the one-page summary, theme switch, docs, five languages |
+| 🌐 End to end | `npm run test:e2e` | 55 × 2 | Real Chrome on phone and desktop: every flow, line halving, pause, comfort check, the printed summary, keyboard only, axe in light and dark |
 
 <details>
 <summary><b>Run it yourself</b></summary>

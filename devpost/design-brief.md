@@ -40,12 +40,16 @@ Ramesh, 64, had a right-side stroke in March and now misses the left half of his
 - Pinch a chipped diya: a quiet neutral tick, nothing else. No red flash, no error buzz.
 - Pinch a lit diya: nothing visible; logged as a revisit.
 - No reaching: every diya on the table can be pinched with SIK's ray from a hand resting in his lap, as well as by touch. A right-hemisphere stroke often weakens the left arm, so lighting a left diya must never mean reaching across the body.
-- Setup panel (used by the carer): a one-line reminder above Start, "Sit down, with someone nearby. Stop if you feel dizzy, sick or unwell." Difficulty (Easy 8+8 / Standard 12+12 / Hard 16+16), Hint delay (4 / 6 / 10 s) and Side (Left / Right) arrive preselected with what the glasses suggest from the last sessions or the therapist's plan, with a one-line reason under them ("Everything found without hints, twice in a row. Try Hard."); the carer can change any of them. Then Objects (Lamps / Cups / Apples, default Lamps), Beam starts on/off, Drift warm-up on/off, Far board on/off, Share with family on/off (off by default), and a big Start button.
+- Setup panel (used by the carer): a one-line reminder above Start, "Sit down, with someone nearby. Stop if you feel dizzy, sick or unwell." Difficulty (Easy 8+8 / Standard 12+12 / Hard 16+16), Hint delay (4 / 6 / 10 s) and Side (Left / Right) arrive preselected with what the glasses suggest from the last sessions or the therapist's plan, with a one-line reason under them ("Everything found without hints, twice in a row. Try Hard."); the carer can change any of them. Then Objects (Lamps / Cups / Apples, default Lamps), Line halving first on/off, Look to light on/off, Large and clear on/off (all three off by default), Beam starts on/off, Drift warm-up on/off, Far board on/off, Share with family on/off (off by default), and a big Start button.
 - Report card: Replay, Send to family (only shown if sharing is on), Done.
 - Far board: far pinch with SIK's ray, so he never stands or reaches.
 - Targets are big (5 cm or more) and highlight when aimed at.
 - Voice (if any) and the button that does the same job: no voice. Stroke can affect speech; pinch is enough.
-- Add-on, only after the done criteria pass: "Look to light" on the setup panel (off by default) for people who can't pinch. Holding the head on a diya for 1.5 s fills a ring around it and then counts as a pinch; chipped diyas still only tick. Everything else, hints and replay included, is unchanged.
+- Look to light (setup toggle, off by default) for people who can't pinch: holding the head on a diya for 1.5 s fills a ring around it and then counts as a pinch; chipped diyas still only tick. Everything else, hints and replay included, is unchanged.
+- Large and clear (setup toggle, off by default) for low vision or hearing: diyas 30% bigger (the engine spaces them), a brighter table, thicker outlines, a louder bell.
+- Pause: an open palm facing him for half a second, or a Pause button on a small panel at the table's near edge, pauses everything; the diyas dim and one line says "Paused. Open your palm or press Resume when ready." The hint clock stops too.
+- Line halving (optional warm-up, before the table): one thin warm line at a time lies on the table, 18–30 cm long; a marker follows the ray along it and a pinch marks where he thinks the middle is. Five lines, 40 s at most, no score or colour for right or wrong.
+- How did it feel: before the report card, three big buttons, Fine, Tired and Dizzy. Dizzy also shows "Stop for today. Take the glasses off and sit quietly. If it's sudden or comes with a stroke sign, call your emergency number."
 
 ## When things show
 - During a task: only the diyas and the beam. No score, timer, text or progress bar.
@@ -60,6 +64,7 @@ Ramesh, 64, had a right-side stroke in March and now misses the left half of his
 - Attention map: when the thread finishes, warm light fades up across the table (over about a second) where his head pointed during the task, brighter where he looked longest; the half he never looked at stays dark. It stays, dimmer, under the report card. A slow fade, never a pulse.
 - Report card: after the replay. Four tiles: Left vs right; Chipped-diya test; Search order (with path crossings and revisits); Head turn. One line underneath: "Practice result, not a diagnosis. Share it with your therapist."
 - If something needs attention out of view: the bell from the neglected side.
+- Break: after 10 minutes of practice in one sitting, once: "Ten minutes of practice. Time for a short break?" with Rest and Keep going.
 - Right side: everything above mirrors when Side is Right; the engine already does the mirroring (hints, beam fading, drift direction, the summary). The Lens only places the beam and bell at `frame.cueSide`.
 - Objects: Lamps are clay diyas (flame when lit). Cups are handleless tea cups, white glaze; whole cups fill with tea and a slow wisp of steam when pinched; chipped cups have a clean piece missing from the rim on the left or right. Apples are red; whole apples turn warm gold with a soft glow when pinched; bitten apples have a clear bite out of the left or right side, showing pale flesh. Same sizes, positions, sounds and rules for every set; only the meshes change.
 
@@ -73,7 +78,11 @@ Each one can be checked in Lens Studio's preview.
 
 6. With Side set to Right on the setup panel, the beam sits on the table's right edge, and after 6 s with a whole diya still dark on the right the bell plays from the right; with Objects set to Cups or Apples, the same layout shows cups or apples, and pinching a whole one fills or picks it.
 
-Add-on criteria (only if built): Drift diyas only ever move toward the neglected side; the far board gets its own left/right numbers on the report; "Place on my table" snaps the table onto a real surface on device (stand-in in the preview).
+7. With Line halving on, five lines appear one at a time before the table; marking each calls the engine, and the report and Logger line carry `bisection.meanDevPct`.
+8. Pausing during the table task stops the hints and the clock; resuming carries on; choosing Dizzy at the end shows the stop advice, and the report has `comfort: "dizzy"` and `rest.pauses: 1`.
+9. With Look to light on, holding the view on a whole diya for 1.5 s lights it; with Large and clear on, diyas are `engine.nearSizeCm()` wide.
+
+Add-on criteria (only if built): Drift diyas only ever move toward the neglected side; the far board gets its own left/right numbers on the report.
 
 ## Out of scope
 - Recognising the real table (the stand-in table is used).
@@ -100,7 +109,8 @@ Add-on criteria (only if built): Drift diyas only ever move toward the neglected
 - Safety: nothing in the Lens may flash or change brightness more than three times a second, and nothing switches fully on and off; use smooth fades. Seizures are a common complication after stroke.
 - The logic already exists as plain TypeScript in `Assets/Scripts/Core/` (PurnaEngine, Layout, CueEngine, Metrics, Drift, Report) with Node tests in `tools/`. Do not reimplement it. Write one component, `PurnaController`, that calls `engine.start()`, feeds `engine.tick(t, yawDeg)` every frame, calls `engine.pinch(t, itemId, yawDeg)` on a SIK pinch, draws what the engine returns, plays the bell and pulses/sweeps the beam on `frame.cue`, and calls `engine.report()` at the end. See `docs/03-ARCHITECTURE.md`.
 - Side and objects: pass `side` ("L" | "R") and `theme` ("lamps" | "cups" | "apples") from the setup panel into `new PurnaEngine({...})`; preselect side with `chooseNext(...).side`. Place the beam and the bell's audio source at x = −35 cm for `frame.cueSide === "L"`, +35 cm for "R". Build three prefab sets (lamp, cup, apple) with a whole, chipped-left and chipped-right variant each, and pick by `settings.theme`. The report and Logger line already carry `settings.side` and `settings.theme`.
-- Add-on, only after every done criterion passes: "Place on my table". On device, use SIK's surface placement (World Query hit test) so the carer looks at the real table and pinches once to put the play area there; in the preview keep the stand-in table. This is the step toward "on your own dining table" and needs no camera frames.
+- Wellbeing options go straight into the engine settings: `bisect`, `large`, `input` ("pinch" | "dwell") and `priorActiveS`. Draw `frame.bisectLine` during the "bisect" phase and call `engine.mark(t, index, x)` on a pinch; call `engine.pause(t)` / `engine.resume(t)` and dim while `frame.paused`; show the break line once when `frame.breakDue` turns true; call `engine.setComfort(...)` from the How did it feel buttons. In dwell mode, call `engine.pinch(...)` after 1.5 s of the camera's ray on one diya. In large mode, size diyas with `engine.nearSizeCm()`. The engine flags possible slips itself.
+- Everything must work in the preview: there are no glasses to test on. The play area stays on the stand-in table.
 - Head yaw: compute it from the camera's forward vector with `yawFromForward()` (positive = turned left). Give `PurnaController` a yaw-override input that tests can set; when set, it's used instead of the camera.
 - Remove the template's `SIKExamples` object; keep `SpectaclesInteractionKit`.
 - The diyas are the product: make them look good. Warm clay bodies, a small flickering flame when lit, chipped diyas with a clean cut-out on one side that reads clearly at 65 cm. Sounds: use the files in `Assets/Audio` (`light.wav` on light, `tick.wav` for chipped, `bell.wav` for the hint, `ui.wav` for buttons, `replay.wav` optional for the thread); don't generate new ones.

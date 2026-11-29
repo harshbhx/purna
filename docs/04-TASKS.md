@@ -6,6 +6,8 @@ Priority: **P0** ships or we don't submit · **P1** makes it win · **P2** only 
 
 **Status 28 Nov:** ✅ rows are done in the cloud (Core 46 tests, Family 36 tests + browser walk). `create-issues.sh` skips them; the import PR closes them together. T18's CI runs once the repo exists.
 
+**No glasses:** Harsh has no Spectacles, so every Lens task must pass in Lens Studio's preview. The device-only "Place on my table" add-on (old T37) is dropped.
+
 **Cut line:** if C1–C5 don't all pass in LEAF by **Fri 4 Dec 21:00 IST**, every P2 row is cut and T35/T36 wait.
 
 ## Phase 0 — setup (Harsh, before the 404 Hackathon starts Sun 29 Nov 17:17)
@@ -32,6 +34,7 @@ Priority: **P0** ships or we don't submit · **P1** makes it win · **P2** only 
 | T16 | ✅ Drift plan (leftward only) | A | P1 | 1 h | Every spawn moves toward −x; flicker windows don't overlap |
 | T17 | ✅ Patient bench (3 simulated players) | A | P1 | 2 h | Scores separate healthy / left neglect / object neglect on seeds 1–200 |
 | T18 | ✅ CI workflow for core + family tests with coverage | A | P0 | 30 min | Green on PR; core coverage ≥ 85% |
+| T19 | ✅ Wellbeing in the engine: line halving, pause and break, comfort, possible slips, large layout, dwell | A | P1 | 3 h | `tools/test/wellbeing.test.ts`; bench separates line-halving shifts; large layout fits every seed |
 
 ## Phase 2 — the Lens (CLAD, slice by slice; prompts in 05-PROMPTS)
 
@@ -49,7 +52,9 @@ Priority: **P0** ships or we don't submit · **P1** makes it win · **P2** only 
 | T29 | Design round 1 (Harsh walks it, writes design notes) | H | P0 | 1 h | `devpost/design-changes-1.md` written and applied; LEAF still green |
 | T30 | Design round 2 | H | P1 | 45 min | `devpost/design-changes-2.md` applied |
 | T31 | Side (left/right) and Objects (lamps/cups/apples) on the setup panel; cup and apple prefabs | C | P1 | 1.5 h | LEAF c1 passes for each theme; LEAF c6 (right side: beam and bell on the right) passes |
-| T37 | "Place on my table" with SIK surface placement (add-on, device only) | C | P2 | 1.5 h | Toggle off by default; preview keeps the stand-in; marked "feel unproven" |
+| T32 | Line-halving warm-up: five lines on the table, pinch the middle (engine `bisect` phase) | C | P1 | 1 h | LEAF c7: with `bisect` on, five lines appear one at a time; a pinch calls `engine.mark`; the report has `bisection.meanDevPct`; the table follows |
+| T33 | Pause (open palm + panel button), break nudge, Fine / Tired / Dizzy card | C | P1 | 1.5 h | LEAF c8: pause freezes `phase` and the hint clock; resume continues; `breakDue` shows the nudge; the end card calls `engine.setComfort`; dizzy shows the stop-and-rest text |
+| T34 | Look to light (1.5 s dwell) and Large and clear on the setup panel | C | P1 | 1 h | LEAF c9: with `input: "dwell"`, holding the camera on a diya for 1.5 s lights it; with `large`, diyas are `engine.nearSizeCm()` wide and the bell gain is higher |
 | T35 | Drift warm-up (add-on) | C | P2 | 1.5 h | LEAF a1: no drift diya moves right; flicker pinch counts |
 | T36 | Far board (add-on) | C | P2 | 2 h | LEAF a2: far numbers separate on the report |
 
@@ -69,6 +74,9 @@ Priority: **P0** ships or we don't submit · **P1** makes it win · **P2** only 
 | T49 | ✅ Web: doctor view, CSV, print | A | P0 | 1.5 h | CSV opens in Sheets; print fits A4 |
 | T50 | ✅ Web: invite, import, delete-everything flows | A | P0 | 1 h | Each flow works end to end on the deployed site |
 | T51 | Deploy to purna.dualmindlab.tech + smoke test | H | P0 | 30 min | `curl /api/v1/health` ok; real Lens POST appears on the dashboard |
+| T52 | ✅ Web /play: Feel neglect off/mild/strong, line halving, pause, break, comfort check, look to light, large and clear | A | P1 | 3 h | e2e play.spec covers each |
+| T53 | ✅ Therapist: one-page printed summary, slips / line halving / felt columns, leave tired days out | A | P1 | 2 h | e2e doctor.spec checks the printed page |
+| T54 | ✅ French and Portuguese for the family's screens, with summaries and report rows in all five languages | A | P1 | 1.5 h | web-test/hindi.test.tsx covers fr and pt |
 
 ## Phase 4 — submission (Harsh + agent)
 

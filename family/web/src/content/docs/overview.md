@@ -29,7 +29,19 @@ Purna is a practice tool for people who miss one side of the world after a strok
 | Only the left side? | No. Left is the default because it's more common after a stroke on the right of the brain. For neglect of the right (after a stroke on the left), set **Side: right** on the glasses, or the therapist sets it in the next-session plan. Hints, the beam and the warm-up then come from the right; every number is measured the same way. |
 | Does it need reading or speech? | No. The Lens uses no words during the task: a pinch, a soft bell and a beam. That matters after a stroke on the left side of the brain, which often affects language (aphasia). |
 | Diyas only? | No. Choose **lamps** (clay diyas), **cups** (handleless tea cups) or **apples** (as in the Apples Test). Only the look changes: whole versus chipped or bitten, with the gap on the left or the right. |
-| Which languages? | The family's screens on this site are in English, Español and हिन्दी. The therapist view is in English. |
+| Which languages? | The family's screens on this site, the one-sentence summary of each session and the report rows are in English, Español, Français, Português and हिन्दी. The therapist view and the printed summary are in English. |
+| Hard to see or hear? | **Large and clear** makes every item 30% bigger, the table brighter and the bell louder. |
+| A hand that won't pinch? | **Look to light**: rest the view on an item for 1.5 seconds instead of pinching. |
+| Tires easily? | An open palm pauses the task at any time, the clock stops too, and Purna suggests a break after 10 minutes. Each session ends with **Fine, Tired or Dizzy**, which shapes the next one. |
+
+## What a session can include
+
+| Part | What happens | Why |
+|---|---|---|
+| Line halving *(optional, 40 s)* | Pinch the middle of five lines on the table | A quick bedside check: people with left neglect usually mark to the right |
+| The table | Light every whole item; leave the chipped or bitten ones | Finds misses on one side of the table and on one side of each object |
+| Replay | The search plays back, and the table lights where the head pointed | Shows the person their own search |
+| How did it feel? | One tap: Fine, Tired or Dizzy | Tired or dizzy days are read differently, and the next session adapts |
 
 ## Who it's not for
 

@@ -8,9 +8,17 @@ Purna is a home practice tool built around a cancellation task, for patients wit
 
 Seated at a table wearing Snap Spectacles, the patient sees 8, 12 or 16 whole clay diyas and the same number of chipped ones, split exactly half left and half right (Easy, Standard, Hard). They light the whole ones with a pinch and leave the chipped ones; chipped diyas have their gap on the left or the right. Families can show tea cups or apples instead of diyas; the layout, rules and numbers don't change. If no diya is lit for the hint delay (4, 6 or 10 s) while a whole diya on the neglected side (left by default; right if you set it) is still dark, a bell sounds from that side and a beam pulses on that edge; after the same delay again, the beam sweeps. The beam dims as the patient finds left diyas without help. A table task lasts up to 90 s, then a replay shows their search path and missed targets.
 
+Optional parts the carer can turn on, and you can ask for:
+
+- **Line halving first:** five horizontal lines on the table, 18–30 cm long, at varied positions; the patient pinches each one's middle (40 s at most). Purna reports the mean deviation from the true middle as a percentage of half the line, positive to the right.
+- **Large and clear:** items 30% bigger with slightly wider spacing, a brighter table and a louder bell. The layout is still exactly half left and half right.
+- **Look to light:** a 1.5-second dwell replaces the pinch, for patients whose hand won't pinch reliably.
+
+Every session also records **pauses** (an open palm stops the task and the clock; durations are active time only) and ends with a one-tap **comfort check**: Fine, Tired or Dizzy.
+
 ## Suggested use
 
-- **You choose the level and hint delay.** The glasses suggest a next step after each session (two clean sessions in a row → a step harder; under half of the left found with 3+ hints → a step easier), but the carer can change it, and your note can tell them to.
+- **You choose the level and hint delay.** The glasses suggest a next step after each session (two clean sessions in a row → a step harder; under half of the left found with 3+ hints → a step easier; a tired session keeps the level; a dizzy one drops to Easy with a reminder to rest first), but the carer can change it, and your note can tell them to. A plan you set always wins, with a rest reminder added after a dizzy session.
 - Run the **first session with the patient yourself** if you can, so you can judge comfort, pinch accuracy and head movement.
 - Agree how often the family should practise, and what should make them stop and call you.
 
@@ -20,8 +28,9 @@ The family sends you a **read-only link** from **Share with doctor**. It works f
 
 The view shows:
 - **Progress tiles:** left side found, Centre of Cancellation and hints per session, first sessions vs latest.
-- **Every session** in a table, with CSV download and a print layout.
-- **The trend** with a band for this patient's usual day-to-day change (the median change between consecutive sessions), so a single good day isn't read as recovery.
+- **Every session** in a table, with CSV download, including possible slips, line halving and how the session felt.
+- **Print one-page summary:** one A4 page for the notes or an appointment: totals, change first sessions vs latest, the trend, the latest replay, the last ten sessions, the next-session plan, your latest note, and the definitions.
+- **The trend** with a band for this patient's usual day-to-day change (the median change between consecutive sessions), so a single good day isn't read as recovery. Tick **Leave out sessions that felt tired or dizzy** to see the trend without them.
 - **Where the time went:** seconds to find a diya in the left, centre and right thirds, earliest vs latest, and the share of time the head was turned left.
 - **Context from published tests** (see below).
 - **Each session's replay.**
@@ -31,7 +40,7 @@ The view shows:
 
 ## The measures
 
-See [What the numbers mean](#measures) for definitions and formulas. In short: left/right hits (egocentric), chipped diyas lit by gap side (allocentric), Centre of Cancellation, search organisation (best r, crossings, revisits), time per third, and head yaw.
+See [What the numbers mean](#measures) for definitions and formulas. In short: left/right hits (egocentric), chipped diyas lit by gap side (allocentric), Centre of Cancellation, search organisation (best r, crossings, revisits), time per third, head yaw, and when used, line-halving deviation, possible slips, pauses and the comfort check.
 
 ## Published references: context, not cut-offs
 
@@ -41,8 +50,9 @@ On paper tests, an acute Centre of Cancellation above 0.081 on the Bells Test (0
 
 - **Visual field loss** (hemianopia) can also cause left omissions; Purna can't separate it from neglect.
 - **Head yaw is not eye gaze.** Purna measures where the head points; patients can look left with their eyes alone.
-- **Pinch errors:** a weak or imprecise pinch can light the wrong diya, which can look like an allocentric error. Check the replay.
-- **Fatigue, attention and mood** affect a 90-second task; look at trends over weeks.
+- **Pinch errors:** a weak or imprecise pinch can light the wrong diya, which can look like an allocentric error. Purna flags a chipped pinch within 1 s and 12 cm of the previous lit item as a **possible slip** (a ? on the replay); it still counts in the chipped totals, so judge it yourself. Look to light avoids the pinch altogether.
+- **Fatigue, attention and mood** affect a 90-second task; look at trends over weeks, and use the comfort check to set tired days aside.
+- **Line halving** is a short, single-format version of a bedside test, and classic bisection error agrees only loosely with cancellation tests. Read it as a trend beside the table, not as a second test.
 - **Few targets:** with 6 whole diyas a side on Standard, one miss moves the left score by about 17 points.
 
 ## Privacy, briefly

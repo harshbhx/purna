@@ -12,7 +12,7 @@ Everything you need to judge Purna, on one page: what it is, how to try it in fi
 
 ## Try it in five minutes
 
-1. **[Try the table](https://purna.dualmindlab.tech/play)** with headphones on. It opens in 3D, as if you're wearing the glasses: diyas only appear inside the display's frame. Stall on the right for 6 seconds and listen. Finish to see your replay, attention map and report. Then tick **Feel neglect** and play again.
+1. **[Try the table](https://purna.dualmindlab.tech/play)** with headphones on. It opens in 3D, as if you're wearing the glasses: diyas only appear inside the display's frame. Stall on the right for 6 seconds and listen. Finish to see your replay, attention map and report. Then pick **Feel neglect: Strong** and play again: the left half of every lamp disappears and the view keeps sliding back right. Try **Line halving first** and **Pause** too, and tap how it felt at the end.
 2. **[The home page](https://purna.dualmindlab.tech)**: the night table, then **Three ways to search the same table**, where one layout is played by three simulated searchers and the measures that give each away light up.
 3. **See an example** on the home page: a family's dashboard from nine simulated sessions. Open any session for its replay.
 4. **[The example therapist view](https://purna.dualmindlab.tech/doctor#demo)**: every session's numbers, the trend with its day-to-day band, where the time went, published references as context, and **Set the next session** (try it; the example doesn't save).
@@ -24,8 +24,8 @@ Everything you need to judge Purna, on one page: what it is, how to try it in fi
 |---|---|
 | **Stage One** | Planned with plan-lens ([answers](https://github.com/harshbhx/purna/blob/main/devpost/plan-lens-answers.md), [design brief](https://github.com/harshbhx/purna/blob/main/devpost/design-brief.md)); built with CLAD and the Lens Studio MCP ([prompts](https://github.com/harshbhx/purna/blob/main/docs/05-PROMPTS.md)); runs in the preview |
 | **Design** | One moment done well; layout in centimetres for a seated person; warm, bright colours for an additive display; no score, timer or failure sound; nothing flashes more than three times a second; every diya reachable with a ray from a resting hand |
-| **Technical** | One engine in plain TypeScript for the glasses, the tests and the browser; a versioned data contract checked against everything the engine can produce; hashed keys, a strict content security policy, rate limits, automatic data clean-up; 303 automated tests on every change ([how it's built](#architecture)) |
-| **Innovation** | The attention map; the therapist setting the next session; the table in 3D in any browser; chipped diyas that separate neglect of "my left" from "each object's left" ([evidence](#evidence)) |
+| **Technical** | One engine in plain TypeScript for the glasses, the tests and the browser; a versioned data contract checked against everything the engine can produce; hashed keys, a strict content security policy, rate limits, automatic data clean-up; 324 automated tests on every change ([how it's built](#architecture)) |
+| **Innovation** | The attention map; the therapist setting the next session; the table in 3D in any browser with a Feel neglect mode that shows what neglect is like; chipped diyas that separate neglect of "my left" from "each object's left"; a possible-slip flag so a shaky hand isn't read as neglect; a comfort check that shapes the next session ([evidence](#evidence)) |
 | **Presentation** | This page, the [README](https://github.com/harshbhx/purna), the Devpost story, the video, and these docs |
 
 ## The numbers
@@ -39,8 +39,9 @@ Four scripted searchers (healthy, left neglect, object neglect and right neglect
 | Centre of Cancellation | 0.000 | 0.198 | 0.000 |
 | Chipped-on-left diyas lit | 0 | 0 | 5.63 |
 | Head on the left half of the table | 49.9% | 4.4% | 51.9% |
+| Line halving, mean shift (100 layouts) | −0.1% | +17.4% | +5.0% |
 
-The software runs **303 automated tests** on every change: 90 for the engine (99% of its lines), 86 for the server, 74 for the site's components and 53 in a real browser on a phone and a desktop, including accessibility scans in light and dark. Everything is on [Results so far](#results).
+The software runs **324 automated tests** on every change: 105 for the engine (99% of its lines), 87 for the server, 77 for the site’s components and 55 in a real browser on a phone and a desktop, including accessibility scans in light and dark. Everything is on [Results so far](#results).
 
 ## What's built and what isn't
 
@@ -59,6 +60,8 @@ The software runs **303 automated tests** on every change: 90 for the engine (99
 - **Published cut-offs are shown as context, never as pass or fail**: they come from paper tests with more targets.
 - **The family watches; the therapist decides.** A large trial found family-led rehabilitation didn't reduce dependency.
 - **Privacy by design:** nothing identifying leaves the glasses, and one button deletes everything.
+- **Built for tired, shaky, low-vision days:** pause with an open palm, a break after 10 minutes, Fine / Tired / Dizzy after each session, large and clear mode, and look to light instead of pinching.
+- **Five languages** for the family: English, Español, Français, Português and हिन्दी.
 
 ## Questions you might have
 
