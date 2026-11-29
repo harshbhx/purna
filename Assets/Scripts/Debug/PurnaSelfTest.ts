@@ -1,5 +1,5 @@
 // PurnaSelfTest: runs the done-criteria checks inside the Lens and prints PASS / FAIL lines to the Logger.
-// Off by default and never referenced by PurnaController. Covers c1, c2 (slice 1), the yaw sign and c3, c6 (slice 2).
+// Off by default and never referenced by PurnaController. Covers c1, c2 (slice 1), the yaw sign and c3, c6 (slice 2), c4 (slice 3).
 // Each check is written so it can be ported to a LEAF scenario (docs/06-TESTING.md §3).
 //
 // Steps wait for a condition (with a timeout) instead of a fixed time, because the Preview can stall
@@ -164,6 +164,78 @@ export class PurnaSelfTest extends BaseScriptComponent {
         this.check("c6", "hint 1: bell from the right", ok && s.hint1Count === 1 && s.bellCount === 1 && s.bellX > 0, "hint1 " + s.hint1Count + ", bells " + s.bellCount + ", bellX " + s.bellX);
       },
     });
+    this.queueC4();
+  }
+
+  /** c4: replay. Light three whole diyas in a known order, finish, and check the thread, pulses and attention map. */
+  private queueC4() {
+    const c = this.controller;
+    let order: number[] = [];
+    let replayT0 = 0;
+    let aheadOfClock = false;
+    let lastOpacity = 0;
+    let lastT = 0;
+    let monotonic = true;
+    let maxRate = 0;
+    this.step({
+      begin: () => {
+        c.start({});
+        const s = c.getState();
+        const whole = s.items.filter((i) => i.kind === "whole");
+        const wl = whole.filter((i) => i.side === "L");
+        const wr = whole.filter((i) => i.side === "R");
+        // Lit order across both sides: left, right, left.
+        order = [wl[0].id, wr[0].id, wl[1].id];
+        order.forEach((id) => c.pinchItem(id));
+        const chipped = s.items.filter((i) => i.kind === "chipped")[0];
+        c.pinchItem(chipped.id);
+        c.finishTask();
+        replayT0 = getTime();
+      },
+      until: () => c.getState().phase === "replay",
+      timeoutS: 4,
+      end: (ok) => this.check("c4", "finishing the task starts the replay", ok, "phase " + c.getState().phase),
+    });
+    this.step({
+      until: () => {
+        const s = c.getState();
+        // The thread may never run ahead of 0.4 s per segment, however the frames are paced.
+        const allowed = Math.floor((getTime() - replayT0) / 0.4) + 1;
+        if (s.segmentsDrawn > allowed) aheadOfClock = true;
+        const now = getTime();
+        if (lastT > 0 && s.attentionOpacity > 0 || lastOpacity > 0) {
+          const dt = Math.max(0.0001, now - lastT);
+          const rate = Math.abs(s.attentionOpacity - lastOpacity) / dt;
+          if (rate > maxRate) maxRate = rate;
+          if (s.attentionOpacity + 0.0001 < lastOpacity) monotonic = false;
+        }
+        lastOpacity = s.attentionOpacity;
+        lastT = now;
+        return s.replayDone;
+      },
+      timeoutS: 15,
+      end: (ok) => {
+        const s = c.getState();
+        this.check("c4", "replay finishes", ok, "done " + s.replayDone + ", drawn " + s.segmentsDrawn + "/" + s.totalSegments);
+        this.check("c4", "thread joins the lit diyas in the exact order they were lit", s.threadIds.length === 3 && s.threadIds[0] === order[0] && s.threadIds[1] === order[1] && s.threadIds[2] === order[2], "thread " + JSON.stringify(s.threadIds) + " vs " + JSON.stringify(order));
+        this.check("c4", "one segment per hop, all drawn", s.totalSegments === 2 && s.segmentsDrawn === 2, "drawn " + s.segmentsDrawn + "/" + s.totalSegments);
+        this.check("c4", "the thread grows about 0.4 s per segment (never ahead of the clock)", !aheadOfClock && s.totalSegments > 0, "a segment appeared early");
+        const wholeDark = s.items.filter((i) => i.kind === "whole" && s.litIds.indexOf(i.id) < 0).map((i) => i.id).sort((a, b) => a - b);
+        const missed = s.missedIds.slice().sort((a, b) => a - b);
+        this.check("c4", "every missed whole diya pulses (and only those)", missed.length === wholeDark.length && missed.every((id, k) => id === wholeDark[k]), "missed " + missed.length + " vs dark whole " + wholeDark.length);
+        const t = s.attentionTargets;
+        const inRange = t.length === 14 && t.every((v) => v >= 0.0499 && v <= 0.4501);
+        this.check("c4", "attention map: 14 strips, opacity 0.05 to 0.45", s.attentionStrips === 14 && inRange, "strips " + s.attentionStrips + ", targets " + JSON.stringify(t.map((v) => Math.round(v * 100) / 100)));
+        this.check("c4", "attention map fades in slowly and never pulses", s.attentionOpacity > 0.04 && monotonic && maxRate <= 1.0, "opacity " + s.attentionOpacity.toFixed(2) + ", monotonic " + monotonic + ", max rate " + maxRate.toFixed(2) + "/s");
+      },
+    });
+    this.step({
+      begin: () => c.replay(),
+      until: () => c.getState().replayPlaying,
+      timeoutS: 3,
+      end: (ok) => this.check("c4", "Replay button hook plays it again", ok, "not playing"),
+    });
+    this.step({ until: () => c.getState().replayDone, timeoutS: 15, end: () => {} });
   }
 
   private setCameraYaw(deg: number) {

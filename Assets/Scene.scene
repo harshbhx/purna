@@ -125,6 +125,7 @@
   EnvMapRotation: 0.000000
   DiffuseEnvTexture: !<reference> 00000000-0000-0000-0000-000000000000
   SpecularEnvTexture: !<reference> 00000000-0000-0000-0000-000000000000
+  SpecularCubemapTexture: !<reference> 00000000-0000-0000-0000-000000000000
   Color: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
   ShadowColor: {x: 0.000000, y: 0.000000, z: 0.000000, w: 1.000000}
   DynamicEnvInputTexture: !<reference> 00000000-0000-0000-0000-000000000000
@@ -172,6 +173,7 @@
   EnvMapRotation: 0.000000
   DiffuseEnvTexture: !<reference> 2013a19b-93c1-4f21-b7ea-876a33550c7b
   SpecularEnvTexture: !<reference> d795fd46-e16b-4cb9-8dfb-4ef227298f7a
+  SpecularCubemapTexture: !<reference> 00000000-0000-0000-0000-000000000000
   Color: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
   ShadowColor: {x: 0.000000, y: 0.000000, z: 0.000000, w: 1.000000}
   DynamicEnvInputTexture: !<reference> 00000000-0000-0000-0000-000000000000
@@ -271,6 +273,7 @@
   PositionTension: 30.000000
   RotationTension: 30.000000
   ForceCompound: false
+  ExcludeFromParentCompounding: false
   Intangible: false
   ShowCollider: false
 - !<ScriptComponent/0847d2bb-a13f-4c4a-a404-169f67308f6f>
@@ -484,6 +487,7 @@
   PositionTension: 30.000000
   RotationTension: 30.000000
   ForceCompound: false
+  ExcludeFromParentCompounding: false
   Intangible: false
   ShowCollider: false
 - !<SceneObject/10f60da2-2196-40ad-9e72-8a6bc7e86f35>
@@ -607,6 +611,7 @@
   Text: |-
     AiPreviewAgentInteract lets a coding agent drive the SIK hands in the Lens Studio Preview: pinch, poke, hover, drag and rotate.
     The two cubes are targets for it. Each label counts the triggers, hovers and drags that reach it, so you can watch the agent act. On device the package does nothing.
+  CustomMaterial: !<reference> 00000000-0000-0000-0000-000000000000
   Editable: false
   ShowEditingPreview: true
   TouchHandler: !<reference> 00000000-0000-0000-0000-000000000000
@@ -1088,6 +1093,7 @@
   ScriptInputs:
     "":
       controller: !<MappingBased.AssignableType_1> ad0c5daf-be6e-4b0f-9209-a08146a29444
+      camera: !<reference.SceneObject> 00000000-0000-0065-0000-000000000064
       delayS: 0.500000
   ScriptTypes:
     "":
@@ -2597,6 +2603,7 @@
     AI Preview Agent Inspect lets an AI agent see a running Lens in the Lens Studio Preview: it answers scene queries and renders orthographic captures.
     
     There is nothing to press here. The agent tools talk to the AgentInspectScript object in this scene, and the component does nothing on device.
+  CustomMaterial: !<reference> 00000000-0000-0000-0000-000000000000
   Editable: false
   ShowEditingPreview: true
   TouchHandler: !<reference> 00000000-0000-0000-0000-000000000000
@@ -3041,6 +3048,7 @@
   ScriptInputsDefault:
     seed: true
     autoStart: true
+    useYawOverride: true
     yawOverrideDeg: true
     fastHints: true
     preset: true
@@ -3051,6 +3059,7 @@
     "":
       seed: !<float> 7.000000
       autoStart: true
+      useYawOverride: false
       yawOverrideDeg: !<float> 0.000000
       fastHints: false
       preset: standard
@@ -3063,6 +3072,8 @@
       flameMaterial: !<reference.Material> 59c17af4-5bf4-4ec0-9329-14f218ff153c
       lightSound: !<reference.AudioTrackAsset> 3a5b4e9b-0c5e-4522-9e18-6b57480a66f8
       tickSound: !<reference.AudioTrackAsset> 1008f28d-ccac-4865-abae-3338c87e95a1
+      bellSound: !<reference.AudioTrackAsset> 7ec31137-a98b-4ca6-926b-aee60c77504f
+      beamMaterial: !<reference.Material> 59c17af4-5bf4-4ec0-9329-14f218ff153c
   ScriptTypes:
     "":
       {}
@@ -3279,6 +3290,7 @@
   ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
   ShadowDensity: 1.000000
   Text: Drag me
+  CustomMaterial: !<reference> 00000000-0000-0000-0000-000000000000
   Editable: false
   ShowEditingPreview: true
   TouchHandler: !<reference> 00000000-0000-0000-0000-000000000000
@@ -3586,6 +3598,7 @@
   ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
   ShadowDensity: 1.000000
   Text: "Pinch, poke or hover me"
+  CustomMaterial: !<reference> 00000000-0000-0000-0000-000000000000
   Editable: false
   ShowEditingPreview: true
   TouchHandler: !<reference> 00000000-0000-0000-0000-000000000000
