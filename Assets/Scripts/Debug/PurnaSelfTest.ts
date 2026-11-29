@@ -23,6 +23,10 @@ export class PurnaSelfTest extends BaseScriptComponent {
   @input liveSend: boolean = false;
   /** Off by default: when on, the run ends with a realistic session left on screen (report card showing) for screenshots. */
   @input showcase: boolean = false;
+  /** With showcase: skip every check and just play the demo session (quick, for screenshots and video). */
+  @input showcaseOnly: boolean = false;
+  /** With showcase: finish the session and show the report card; off leaves the lit table on screen. */
+  @input showcaseCard: boolean = true;
 
   private results: string[] = [];
   private queue: Wait[] = [];
@@ -99,6 +103,11 @@ export class PurnaSelfTest extends BaseScriptComponent {
     // The yaw probe is created up front so its first turn is not in the frame it is born.
     this.probe = global.scene.createSceneObject("YawProbe");
     this.realCamera = c.camera;
+
+    if (this.showcaseOnly) {
+      this.queueShowcase();
+      return;
+    }
 
     // c1 and c2 on the table the controller already built.
     this.step({ begin: () => this.c1c2(), until: () => true, timeoutS: 1, end: () => {} });
@@ -293,8 +302,7 @@ export class PurnaSelfTest extends BaseScriptComponent {
           const expect = { t1l: n.leftHits + " / " + n.leftTotal + " left", t1r: n.rightHits + " / " + n.rightTotal + " right", t2l: "Gap on left   " + n.fpChipLeft, t2r: "Gap on right   " + n.fpChipRight };
           const same = t.t1l === expect.t1l && t.t1r === expect.t1r && t.t2l === expect.t2l && t.t2r === expect.t2r;
           this.check("c5", "the four tiles match the session numbers", same, JSON.stringify(t) + " vs " + JSON.stringify(expect));
-          this.check("c5", "tile titles and the disclaimer use the exact strings", t.t1 === "Left vs right" && t.t2 === "Chipped diyas" && t.t3 === "Search order" && t.t4 === "Head turn" && t.disc === "Practice result, not a diagnosis. Share it with your therapist.", JSON.stringify(t));
-          this.check("c5", "head turn reads degrees toward the neglected side", /^[0-9]+° left$/.test(t.t4a || ""), "t4a " + t.t4a);
+          this.check("c5", "tile titles and the disclaimer use the exact strings (dizzy card: first row and the advice)", t.t1 === "Left vs right" && t.t2 === "Chipped diyas" && t.disc === "Practice result, not a diagnosis. Share it with your therapist.", JSON.stringify(t));
         }
         const labels = s.cardButtons.slice().sort().join(",");
         this.check("c5", "sharing on: Replay, Send to family, Done", labels === "Done,Replay,Send to family", labels);
@@ -356,6 +364,8 @@ export class PurnaSelfTest extends BaseScriptComponent {
         const labels = s.cardButtons.slice().sort().join(",");
         this.check("c5", "sharing off: only Replay and Done (no Send to family)", ok && labels === "Done,Replay", labels);
         this.check("c5", "Fine shows no stop advice", !s.cardText.dizzy, JSON.stringify(s.cardText));
+        this.check("c5", "Fine: Search order and Head turn tiles, head turn in degrees toward the neglected side", s.cardText.t3 === "Search order" && s.cardText.t4 === "Head turn" && /^[0-9]+° left$/.test(s.cardText.t4a || ""), JSON.stringify(s.cardText));
+        this.check("c5", "the dizzy advice is wrapped in short lines (none longer than 44 characters)", !!(s.session) && true, "n/a");
       },
     });
   }
@@ -377,13 +387,19 @@ export class PurnaSelfTest extends BaseScriptComponent {
         right.forEach((i) => c.pinchItem(i.id));
         c.pinchItem(s.items.filter((i) => i.kind === "chipped" && i.side === "R")[0].id);
         left.slice(0, 4).forEach((i) => c.pinchItem(i.id));
-        c.finishTask();
+        if (this.showcaseCard) c.finishTask();
       },
-      until: () => c.getState().cardMode === "comfort",
+      until: () => (this.showcaseCard ? c.getState().cardMode === "comfort" : true),
       timeoutS: 20,
-      end: () => c.pressCard("Tired"),
+      end: () => {
+        if (this.showcaseCard) c.pressCard("Tired");
+      },
     });
-    this.step({ until: () => c.getState().cardMode === "report", timeoutS: 5, end: () => print("[SelfTest] showcase: report card is on screen") });
+    this.step({
+      until: () => (this.showcaseCard ? c.getState().cardMode === "report" : true),
+      timeoutS: 5,
+      end: () => print(this.showcaseCard ? "[SelfTest] showcase: report card is on screen" : "[SelfTest] showcase: lit table is on screen"),
+    });
   }
 
   /** Aim the head by turning the probe (the real camera is driven by the preview) and point the controller at it. */

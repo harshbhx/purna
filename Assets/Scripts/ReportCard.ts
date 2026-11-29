@@ -8,12 +8,12 @@ import { SessionJson } from "./Core/Report";
 
 const TEXT = new vec4(1, 0.973, 0.933, 1); // text #FFF8EE
 const TEXT_SOFT = new vec4(0.953, 0.851, 0.741, 1); // textSoft #F3D9BD
-const PANEL = new vec4(0.42, 0.26, 0.11, 0.93); // warm brown glass so light text reads in the preview
+const PANEL = new vec4(0.2, 0.11, 0.04, 0.97); // deep warm brown: light text stands out from any room // warm brown glass so light text reads in the preview
 const BAR_LEFT = new vec4(1, 0.725, 0.22, 1); // flame
 const BAR_BACK = new vec4(0.2, 0.12, 0.05, 0.7);
 
-/** Text sizes below are written for a 28 cm card; this brings them to what fits. */
-const TEXT_SCALE = 0.6;
+/** Text sizes are Text3D units: about 0.01 cm of letter width per unit, so 50 is about 1 cm tall and readable at table distance. */
+const TEXT_SCALE = 1.0;
 
 export const CARD_W_CM = 28;
 export const CARD_H_CM = 18;
@@ -56,7 +56,7 @@ export class ReportCard {
   private assets: CardAssets;
   private handlers: CardHandlers;
   private mode: Mode = "hidden";
-  private texts: { [key: string]: Text3D } = {};
+  private texts: { [key: string]: Text } = {};
   private buttons: { [label: string]: { obj: SceneObject; fire: () => void } } = {};
   private fadeT = 1;
   private panelMat: Material;
@@ -78,8 +78,10 @@ export class ReportCard {
     this.panelMat = assets.panelMaterial.clone();
     this.panelMat.mainPass.blendMode = BlendMode.Normal;
     this.panelMat.mainPass.depthWrite = false;
+    this.panelMat.mainPass.depthTest = false; // a UI card on the real world is never occluded by what is behind it
     this.panelMat.mainPass.baseColor = PANEL;
     v.mainMaterial = this.panelMat;
+    v.setRenderOrder(0); // drawn first, so the bars and text on it are never covered (transparent things sort by distance)
     bg.getTransform().setLocalScale(new vec3(CARD_W_CM, CARD_H_CM, 0.4));
     bg.getTransform().setLocalPosition(new vec3(0, 0, -0.4));
 
@@ -97,26 +99,24 @@ export class ReportCard {
     this.buttons = {};
   }
 
+  /**
+   * Crisp 2D text placed in world space (the same Text component the UI Kit button labels use; Text3D looked mushy).
+   * The layout rectangle is in centimetres around the anchor, and the text is centred in it.
+   */
   private text(key: string, str: string, x: number, y: number, size: number, color: vec4, align: HorizontalAlignment = HorizontalAlignment.Left) {
     const o = global.scene.createSceneObject("T " + key);
     o.setParent(this.content);
-    const t = o.createComponent("Component.Text3D");
+    const t = o.createComponent("Component.Text") as Text;
     t.text = str;
     t.size = Math.round(size * TEXT_SCALE);
-    t.horizontalAlignment = align;
+    t.horizontalAlignment = HorizontalAlignment.Center;
     t.verticalAlignment = VerticalAlignment.Center;
-    const m = this.assets.textMaterial.clone();
-    // The default 3D text material is a teal gradient: set every colour stop to one solid colour.
-    const pass = m.mainPass as any;
-    ["frontCapStartingColor", "frontCapEndingColor", "backCapStartingColor", "backCapEndingColor", "outerEdgeStartingColor", "outerEdgeEndingColor", "InnerEdgeStartingColor", "InnerEdgeEndingColor"].forEach((k) => {
-      try {
-        pass[k] = color;
-      } catch (e) {
-        // a stop this material version does not have
-      }
-    });
-    m.mainPass.baseColor = color;
-    t.mainMaterial = m;
+    t.horizontalOverflow = HorizontalOverflow.Overflow;
+    t.verticalOverflow = VerticalOverflow.Overflow;
+    t.textFill.color = color;
+    t.setRenderOrder(10);
+    const lines = str.split("\n").length;
+    t.layoutRect = Rect.create(-14, 14, -0.6 * lines - 0.4, 0.6 * lines + 0.4);
     o.getTransform().setLocalPosition(new vec3(x, y, 0.3));
     this.texts[key] = t;
     return t;
@@ -130,8 +130,10 @@ export class ReportCard {
     const m = this.assets.panelMaterial.clone();
     m.mainPass.blendMode = BlendMode.Normal;
     m.mainPass.depthWrite = false;
+    m.mainPass.depthTest = false;
     m.mainPass.baseColor = color;
     v.mainMaterial = m;
+    v.setRenderOrder(5);
     o.getTransform().setLocalPosition(new vec3(x + w / 2, y, 0.15));
     o.getTransform().setLocalScale(new vec3(Math.max(0.05, w), h, 0.2));
   }
@@ -177,7 +179,7 @@ export class ReportCard {
   showComfort() {
     this.clearContent();
     this.mode = "comfort";
-    this.text("title", STR.feel, 0, 5, 80, TEXT, HorizontalAlignment.Center);
+    this.text("title", STR.feel, 0, 5, 84, TEXT, HorizontalAlignment.Center);
     this.button("Fine", -9, -2, 8, () => this.handlers.onComfort("fine"));
     this.button("Tired", 0, -2, 8, () => this.handlers.onComfort("tired"));
     this.button("Dizzy", 9, -2, 8, () => this.handlers.onComfort("dizzy"));
@@ -191,40 +193,47 @@ export class ReportCard {
     const n = s.near;
     const side = s.settings.side === "R" ? "R" : "L";
     const neglectName = side === "R" ? "right" : "left";
+    const dizzy = s.comfort === "dizzy";
+
     // Two centred columns (Text3D centres its text on the anchor, whatever the alignment says).
     const cl = -7;
     const cr = 7;
+    const C = HorizontalAlignment.Center;
 
-    // Tile 1: Left vs right (two bars).
-    this.text("t1", STR.left, cl, 7.6, 46, TEXT_SOFT, HorizontalAlignment.Center);
+    // Tile 1: Left vs right (a number and a bar for each side).
+    this.text("t1", STR.left, cl, 7.9, 36, TEXT_SOFT, C);
     const ratioL = n.leftTotal > 0 ? n.leftHits / n.leftTotal : 0;
     const ratioR = n.rightTotal > 0 ? n.rightHits / n.rightTotal : 0;
-    this.text("t1l", n.leftHits + " / " + n.leftTotal + " left", cl, 5.9, 44, TEXT, HorizontalAlignment.Center);
-    this.bar(cl - 4, 4.9, 8, 0.6, BAR_BACK);
-    this.bar(cl - 4, 4.9, 8 * ratioL, 0.6, BAR_LEFT);
-    this.text("t1r", n.rightHits + " / " + n.rightTotal + " right", cl, 3.7, 44, TEXT, HorizontalAlignment.Center);
-    this.bar(cl - 4, 2.7, 8, 0.6, BAR_BACK);
-    this.bar(cl - 4, 2.7, 8 * ratioR, 0.6, BAR_LEFT);
+    this.text("t1l", n.leftHits + " / " + n.leftTotal + " left", cl, 6.2, 54, TEXT, C);
+    this.bar(cl - 5, 5.0, 10, 0.55, BAR_BACK);
+    this.bar(cl - 5, 5.0, 10 * ratioL, 0.55, BAR_LEFT);
+    this.text("t1r", n.rightHits + " / " + n.rightTotal + " right", cl, 3.7, 54, TEXT, C);
+    this.bar(cl - 5, 2.5, 10, 0.55, BAR_BACK);
+    this.bar(cl - 5, 2.5, 10 * ratioR, 0.55, BAR_LEFT);
 
     // Tile 2: Chipped diyas.
-    this.text("t2", STR.chipped, cr, 7.6, 46, TEXT_SOFT, HorizontalAlignment.Center);
-    this.text("t2l", "Gap on left   " + n.fpChipLeft, cr, 5.6, 44, TEXT, HorizontalAlignment.Center);
-    this.text("t2r", "Gap on right   " + n.fpChipRight, cr, 4.0, 44, TEXT, HorizontalAlignment.Center);
+    this.text("t2", STR.chipped, cr, 7.9, 36, TEXT_SOFT, C);
+    this.text("t2l", "Gap on left   " + n.fpChipLeft, cr, 5.9, 50, TEXT, C);
+    this.text("t2r", "Gap on right   " + n.fpChipRight, cr, 3.9, 50, TEXT, C);
 
-    // Tile 3: Search order.
-    this.text("t3", STR.order, cl, 0.9, 46, TEXT_SOFT, HorizontalAlignment.Center);
-    const r = n.bestR;
-    const word = r === null ? "Too few to tell" : r >= 0.7 ? "Orderly " + r.toFixed(2) : r >= 0.4 ? "Partly orderly " + r.toFixed(2) : "Scattered " + r.toFixed(2);
-    this.text("t3a", word, cl, -0.9, 44, TEXT, HorizontalAlignment.Center);
-    this.text("t3b", n.crossings + (n.crossings === 1 ? " crossing" : " crossings") + " · " + n.revisits + (n.revisits === 1 ? " revisit" : " revisits"), cl, -2.3, 38, TEXT, HorizontalAlignment.Center);
+    if (!dizzy) {
+      // Tile 3: Search order.
+      this.text("t3", STR.order, cl, 0.6, 36, TEXT_SOFT, C);
+      const r = n.bestR;
+      const word = r === null ? "Too few to tell" : r >= 0.7 ? "Orderly " + r.toFixed(2) : r >= 0.4 ? "Partly orderly " + r.toFixed(2) : "Scattered " + r.toFixed(2);
+      this.text("t3a", word, cl, -1.2, 48, TEXT, C);
+      this.text("t3b", n.crossings + (n.crossings === 1 ? " crossing" : " crossings") + " · " + n.revisits + (n.revisits === 1 ? " revisit" : " revisits"), cl, -2.7, 34, TEXT_SOFT, C);
 
-    // Tile 4: Head turn (towards the neglected side).
-    this.text("t4", STR.head, cr, 0.9, 46, TEXT_SOFT, HorizontalAlignment.Center);
-    const deg = Math.round(side === "R" ? s.head.maxRightDeg : s.head.maxLeftDeg);
-    this.text("t4a", deg + "° " + neglectName, cr, -0.9, 44, TEXT, HorizontalAlignment.Center);
+      // Tile 4: Head turn (towards the neglected side).
+      this.text("t4", STR.head, cr, 0.6, 36, TEXT_SOFT, C);
+      const deg = Math.round(side === "R" ? s.head.maxRightDeg : s.head.maxLeftDeg);
+      this.text("t4a", deg + "° " + neglectName, cr, -1.2, 54, TEXT, C);
+    } else {
+      // Dizzy: the safety advice takes the place of the second row, large and in short lines.
+      this.text("dizzy", "Stop for today.\nTake the glasses off and sit quietly.\nIf it's sudden or comes with a stroke sign,\ncall your emergency number.", 0, -0.9, 44, TEXT, C);
+    }
 
-    this.text("disc", STR.disclaimer, 0, -4.4, 36, TEXT_SOFT, HorizontalAlignment.Center);
-    if (s.comfort === "dizzy") this.text("dizzy", STR.dizzy, 0, -5.8, 30, TEXT, HorizontalAlignment.Center);
+    this.text("disc", STR.disclaimer, 0, -4.7, 30, TEXT_SOFT, C);
 
     // Buttons.
     const by = -7.6;
@@ -245,12 +254,12 @@ export class ReportCard {
       }
     }
     if (state === "pair" && code) {
-      this.text("code", code, 0, -4.9, 90, TEXT, HorizontalAlignment.Center);
-      this.text("pairline", STR.pair, 0, -6.2, 28, TEXT_SOFT, HorizontalAlignment.Center);
+      this.text("code", code, 0, -2.3, 110, TEXT, HorizontalAlignment.Center);
+      this.text("pairline", STR.pair, 0, -4.1, 30, TEXT_SOFT, HorizontalAlignment.Center);
     } else if (state === "failed") {
-      this.text("fail", STR.failed, 0, -5.4, 34, TEXT, HorizontalAlignment.Center);
+      this.text("fail", STR.failed, 0, -5.6, 36, TEXT, HorizontalAlignment.Center);
     } else if (state === "sent") {
-      this.text("sentline", STR.sent, 0, -5.4, 38, TEXT, HorizontalAlignment.Center);
+      this.text("sentline", STR.sent, 0, -5.6, 40, TEXT, HorizontalAlignment.Center);
     }
   }
 

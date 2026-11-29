@@ -5,6 +5,7 @@
 import { PurnaEngine, EngineFrame } from "./Core/PurnaEngine";
 import { Item, PinchKind, Phase, Side, Settings, Comfort, yawFromForward } from "./Core/PurnaTypes";
 import { DiyaAssets, DiyaView } from "./DiyaView";
+import { DiyaMeshes, buildDiyaMeshes } from "./DiyaMesh";
 import { BeamView, TABLE_HALF_WIDTH_CM } from "./BeamView";
 import { ReplayView } from "./ReplayView";
 import { ReportCard } from "./ReportCard";
@@ -79,6 +80,8 @@ export class PurnaController extends BaseScriptComponent {
   @input tickSound: AudioTrackAsset;
   @input bellSound: AudioTrackAsset;
   @input beamMaterial: Material;
+  /** UberUnlit with Vertex Color = Base Color: the diya's baked shading, tint and fade. */
+  @input diyaMaterial: Material;
   @input buttonPrefab: ObjectPrefab;
   @input textMaterial: Material;
   /** Where Send to family posts the session (tests point this at an unreachable or local address). */
@@ -90,6 +93,7 @@ export class PurnaController extends BaseScriptComponent {
   /** Family view: with feel-neglect on, what the patient misses is still drawn as a faint ghost, so a family member sees both. */
   @input familyView: boolean = false;
 
+  private diyaMeshes: DiyaMeshes | null = null;
   private lightAudio: AudioComponent;
   private tickAudio: AudioComponent;
   private bellAudio: AudioComponent;
@@ -130,6 +134,7 @@ export class PurnaController extends BaseScriptComponent {
     this.tickAudio = this.makeAudio("TickSound", this.tickSound);
     this.bellAudio = this.makeAudio("HintSpeaker", this.bellSound);
     this.sender = new FamilySender(this);
+    this.diyaMeshes = buildDiyaMeshes();
     this.createEvent("OnStartEvent").bind(() => {
       if (this.autoStart) this.start();
     });
@@ -197,12 +202,10 @@ export class PurnaController extends BaseScriptComponent {
   }
 
   private assets(): DiyaAssets {
+    if (!this.diyaMeshes) this.diyaMeshes = buildDiyaMeshes();
     return {
-      sphere: this.sphereMesh,
-      box: this.boxMesh,
-      clay: this.clayMaterial,
-      flame: this.flameMaterial,
-      glow: this.beamMaterial,
+      meshes: this.diyaMeshes,
+      body: this.diyaMaterial,
       playLight: (at) => this.playAt(this.lightAudio, at),
       playTick: (at) => this.playAt(this.tickAudio, at),
     };
@@ -221,7 +224,7 @@ export class PurnaController extends BaseScriptComponent {
     this.field = global.scene.createSceneObject("Field");
     const c = this.tableCenter();
     this.field.getTransform().setWorldPosition(c);
-    this.beam = new BeamView(this.field, this.boxMesh, this.beamMaterial);
+    this.beam = new BeamView(this.field, this.assets().meshes.beam, this.diyaMaterial);
     this.cueSide = this.frame ? this.frame.cueSide : "L";
     this.beam.place(this.cueSide);
     this.bellX = this.beam.edgeX();
@@ -229,7 +232,7 @@ export class PurnaController extends BaseScriptComponent {
     this.replayView = new ReplayView(this.field, this.boxMesh, this.beamMaterial);
     this.card = new ReportCard(
       this.field,
-      { box: this.boxMesh, panelMaterial: this.flameMaterial, textMaterial: this.textMaterial, buttonPrefab: this.buttonPrefab },
+      { box: this.assets().meshes.panel, panelMaterial: this.diyaMaterial, textMaterial: this.textMaterial, buttonPrefab: this.buttonPrefab },
       {
         onComfort: (c) => this.chooseComfort(c),
         onReplay: () => this.replayFromCard(),
