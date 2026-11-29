@@ -1,13 +1,20 @@
 // The one object the Lens talks to. The Lens component (PurnaController) feeds it time, head yaw
 // and pinches, and draws what it returns; the Node tests drive it with scripted players.
-// Phases: setup -> [drift] -> near -> [far] -> replay. See docs/03-ARCHITECTURE.md §3.
+// Phases: setup -> [bisect] -> [drift] -> near -> [far] -> replay. See docs/03-ARCHITECTURE.md §3.
+// Any task can be paused (an open palm on the glasses, a Pause button in the browser): the clock,
+// hints and timeouts all stop until it resumes.
 
+import { BisectLine, bisectResult, planBisection } from "./Bisect";
 import { CueTracker } from "./CueEngine";
 import { DriftPlan, driftVisible, driftX, flickerAt, planDrift } from "./Drift";
 import { generateLayout } from "./Layout";
-import { FieldResult, PinchEvent, attentionMap, fieldResult, headStats } from "./Metrics";
+import { FieldResult, PinchEvent, SLIP_CM, SLIP_S, attentionMap, fieldResult, headStats } from "./Metrics";
 import {
+  BREAK_AFTER_S,
+  Comfort,
   Cue,
+  LARGE_GAP_SCALE,
+  LARGE_SCALE,
   EndedBy,
   FAR_FIELD,
   FAR_GAP_CM,
@@ -40,9 +47,15 @@ export interface EngineFrame {
   cueSide: Side;
   beamLevel: number;
   drift?: DriftFrameItem[];
+  /** During line halving: the index of the line to mark next. */
+  bisectLine?: number;
+  /** True while the session is paused. */
+  paused: boolean;
+  /** True once this sitting's practice passes BREAK_AFTER_S: suggest a rest. */
+  breakDue: boolean;
 }
 
-type TaskPhase = "drift" | "near" | "far";
+type TaskPhase = "bisect" | "drift" | "near" | "far";
 
 interface FieldState {
   field: Field;
@@ -74,16 +87,27 @@ export class PurnaEngine {
   private driftHitWindows: { [t0: string]: boolean } = {};
   private driftHits = 0;
   private driftMisses = 0;
+  private lines: BisectLine[] = [];
+  private pausedAt: number | null = null;
+  private pausedTotal = 0;
+  private pauses = 0;
+  private comfortValue: Comfort | null = null;
 
   constructor(settings?: Partial<Settings>) {
     this.settings = withDefaults(settings);
     const p = PRESETS[this.settings.preset];
     const s = this.settings.seed;
+    const k = this.settings.large ? LARGE_SCALE : 1;
+    const kg = this.settings.large ? LARGE_GAP_SCALE : 1;
     this.fields = {
-      near: this.makeField(NEAR_FIELD, generateLayout(NEAR_FIELD, p.near, p.near, s, p.nearSizeCm, p.nearGapCm)),
+      near: this.makeField(NEAR_FIELD, generateLayout(NEAR_FIELD, p.near, p.near, s, p.nearSizeCm * k, p.nearGapCm * kg)),
       far: this.makeField(FAR_FIELD, this.settings.far ? generateLayout(FAR_FIELD, p.far, p.far, s, FAR_SIZE_CM, FAR_GAP_CM) : []),
     };
     this.cues = new CueTracker(this.settings.hintDelayS, this.settings.beamStart, this.settings.side);
+    if (this.settings.bisect) {
+      this.tasks.push("bisect");
+      this.lines = planBisection(s);
+    }
     if (this.settings.drift) {
       this.tasks.push("drift");
       this.driftPlan = planDrift(s, this.settings.driftS, this.settings.side);
@@ -109,6 +133,27 @@ export class PurnaEngine {
     return this.cues.hint2Count;
   }
 
+  /** Item size on the near table (cm), bigger in large mode. */
+  get nearSizeCm(): number {
+    return PRESETS[this.settings.preset].nearSizeCm * (this.settings.large ? LARGE_SCALE : 1);
+  }
+
+  get paused(): boolean {
+    return this.pausedAt !== null;
+  }
+
+  /** The line-halving lines, with marks so far. */
+  bisectLines(): BisectLine[] {
+    return this.lines.map((l) => ({ x0: l.x0, x1: l.x1, u: l.u, mark: l.mark }));
+  }
+
+  /** Seconds of practice in this session so far, pauses excluded. */
+  activeSeconds(t: number): number {
+    if (this._phase === "setup") return 0;
+    const end = this.endT !== null ? this.endT : this.pausedAt !== null ? this.pausedAt : t;
+    return Math.max(0, end - this.sessionStartT - this.pausedTotal);
+  }
+
   /** Current layout of a field (empty for the far board unless it's on). */
   items(space: Space): Item[] {
     return this.fields[space].items;
@@ -125,12 +170,53 @@ export class PurnaEngine {
   }
 
   private isTask(p: Phase): p is TaskPhase {
-    return p === "drift" || p === "near" || p === "far";
+    return p === "bisect" || p === "drift" || p === "near" || p === "far";
   }
 
   private frame(changed: boolean, cue: Cue): EngineFrame {
-    const f: EngineFrame = { phase: this._phase, phaseChanged: changed, cue, cueSide: this.settings.side, beamLevel: this.cues.beamLevel };
+    const f: EngineFrame = {
+      phase: this._phase,
+      phaseChanged: changed,
+      cue,
+      cueSide: this.settings.side,
+      beamLevel: this.cues.beamLevel,
+      paused: this.pausedAt !== null,
+      breakDue: this.settings.priorActiveS + this.activeSeconds(this.lastT) >= BREAK_AFTER_S,
+    };
+    if (this._phase === "bisect") f.bisectLine = this.nextLine();
     return f;
+  }
+
+  private nextLine(): number {
+    for (let i = 0; i < this.lines.length; i++) if (this.lines[i].mark === null) return i;
+    return -1;
+  }
+
+  /** Pauses the current task: nothing counts down and no hint fires until resume(). */
+  pause(t: number): EngineFrame {
+    this.lastT = t;
+    if (this.isTask(this._phase) && this.pausedAt === null) {
+      this.pausedAt = t;
+      this.pauses++;
+    }
+    return this.frame(false, "none");
+  }
+
+  resume(t: number): EngineFrame {
+    this.lastT = t;
+    if (this.pausedAt !== null) {
+      const dt = Math.max(0, t - this.pausedAt);
+      this.pausedAt = null;
+      this.pausedTotal += dt;
+      this.taskStartT += dt;
+      this.cues.shift(dt);
+    }
+    return this.frame(false, "none");
+  }
+
+  /** The one-tap check after a session: how did that feel? Saved in the report. */
+  setComfort(c: Comfort): void {
+    if (c === "fine" || c === "tired" || c === "dizzy") this.comfortValue = c;
   }
 
   start(t: number): EngineFrame {
@@ -149,6 +235,7 @@ export class PurnaEngine {
   }
 
   private limitFor(p: TaskPhase): number {
+    if (p === "bisect") return this.settings.bisectS;
     return p === "drift" ? this.settings.driftS : p === "near" ? this.settings.nearS : this.settings.farS;
   }
 
@@ -180,8 +267,12 @@ export class PurnaEngine {
 
   /** Call every frame with the current time and head yaw (degrees, positive = left). */
   tick(t: number, yawDeg: number): EngineFrame {
-    this.lastT = t;
     const p = this._phase;
+    if (this.pausedAt !== null) {
+      this.lastT = t;
+      return this.frame(false, "none");
+    }
+    this.lastT = t;
     if (!this.isTask(p)) return this.frame(false, "none");
     if (t - this.lastYawSampleT >= YAW_SAMPLE_S && isFinite(yawDeg)) {
       this.yawSamples.push({ t, yaw: yawDeg });
@@ -189,6 +280,10 @@ export class PurnaEngine {
       this.lastYawSampleT = t;
     }
     const elapsed = t - this.taskStartT;
+    if (p === "bisect" && this.nextLine() < 0) {
+      this.endTask(t, "complete");
+      return this.frame(true, "none");
+    }
     if ((p === "near" || p === "far") && this.allWholeLit(p)) {
       this.endTask(t, "complete");
       return this.frame(true, "none");
@@ -197,6 +292,7 @@ export class PurnaEngine {
       this.endTask(t, "timeout");
       return this.frame(true, "none");
     }
+    if (p === "bisect") return this.frame(false, "none");
     if (p === "drift") {
       const f = this.frame(false, "none");
       f.drift = this.driftFrame(elapsed);
@@ -217,9 +313,23 @@ export class PurnaEngine {
     return out;
   }
 
+  /**
+   * Line halving: the person marks where they think line `index`'s middle is (x in cm, table coordinates).
+   * Lines are marked once each; the warm-up ends when every line is marked or after bisectS seconds.
+   */
+  mark(t: number, index: number, xCm: number): PinchKind {
+    if (this._phase !== "bisect" || this.pausedAt !== null) return "ignored";
+    const l = this.lines[index];
+    if (!l || l.mark !== null || !isFinite(xCm)) return "ignored";
+    l.mark = Math.round(xCm * 10) / 10;
+    this.lastT = t;
+    return "marked";
+  }
+
   /** Ends the current task early (Finish / Done). */
   finish(t: number): EngineFrame {
     if (!this.isTask(this._phase)) return this.frame(false, "none");
+    if (this.pausedAt !== null) this.resume(t);
     this.endTask(t, "finish");
     return this.frame(true, "none");
   }
@@ -227,6 +337,7 @@ export class PurnaEngine {
   /** A pinch on an item. Returns what happened so the Lens can light, tick or do nothing. */
   pinch(t: number, itemId: number, yawDeg: number): PinchKind {
     const p = this._phase;
+    if (this.pausedAt !== null) return "ignored";
     if (p === "drift") {
       const plan = this.driftPlan;
       const w = plan ? flickerAt(plan, itemId, t - this.taskStartT) : null;
@@ -260,7 +371,15 @@ export class PurnaEngine {
       return "revisit";
     }
     st.touched[item.id] = true;
-    st.events.push({ t: tt, id: item.id, r: "chipped", yaw });
+    const ev: PinchEvent = { t: tt, id: item.id, r: "chipped", yaw };
+    // Right after lighting a neighbour, a chipped pinch may be the hand slipping, not attention.
+    const prev = st.events.length ? st.events[st.events.length - 1] : null;
+    if (prev && prev.r === "lit" && tt - prev.t <= SLIP_S) {
+      let pi: Item | null = null;
+      for (const it of st.items) if (it.id === prev.id) pi = it;
+      if (pi && Math.sqrt((pi.x - item.x) * (pi.x - item.x) + (pi.u - item.u) * (pi.u - item.u)) <= SLIP_CM) ev.slip = true;
+    }
+    st.events.push(ev);
     return "chipped";
   }
 
@@ -290,15 +409,17 @@ export class PurnaEngine {
 
   /** Builds the session JSON. Meant for the replay/report phase; works at any time for debugging. */
   report(startedAtIso: string, sessionId: string): SessionJson {
-    const end = this.endT !== null ? this.endT : this.lastT;
     const s = this.settings;
     const json: SessionJson = {
       schema: SESSION_SCHEMA,
       sessionId,
       lensVersion: LENS_VERSION,
       startedAt: startedAtIso,
-      durationS: Math.round((end - this.sessionStartT) * 10) / 10,
-      settings: { preset: s.preset, hintDelayS: s.hintDelayS, beamStart: s.beamStart, drift: s.drift, far: s.far, seed: s.seed, side: s.side, theme: s.theme },
+      durationS: Math.round(this.activeSeconds(this.lastT) * 10) / 10,
+      settings: {
+        preset: s.preset, hintDelayS: s.hintDelayS, beamStart: s.beamStart, drift: s.drift, far: s.far, seed: s.seed,
+        side: s.side, theme: s.theme, bisect: s.bisect, large: s.large, input: s.input,
+      },
       near: this.result("near"),
       far: s.far ? this.result("far") : null,
       drift: s.drift ? { flickers: this.driftPlan ? this.driftPlan.flickers.length : 0, hits: this.driftHits, misses: this.driftMisses } : null,
@@ -306,6 +427,9 @@ export class PurnaEngine {
       cues: { hint1: this.cues.hint1Count, hint2: this.cues.hint2Count, beamEnd: this.cues.beamLevel },
       summary: "",
     };
+    if (s.bisect) json.bisection = bisectResult(this.lines);
+    if (this.pauses > 0) json.rest = { pauses: this.pauses, pausedS: Math.round(this.pausedTotal * 10) / 10 };
+    if (this.comfortValue) json.comfort = this.comfortValue;
     json.summary = summarySentence(json);
     return json;
   }

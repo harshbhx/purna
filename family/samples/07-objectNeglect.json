@@ -3,7 +3,7 @@
   "sessionId": "s_mx1b98g0_p777",
   "lensVersion": "0.1.0",
   "startedAt": "2026-11-29T04:00:00.000Z",
-  "durationS": 16.3,
+  "durationS": 30.3,
   "settings": {
     "preset": "standard",
     "hintDelayS": 6,
@@ -12,7 +12,10 @@
     "far": false,
     "seed": 17,
     "side": "L",
-    "theme": "lamps"
+    "theme": "lamps",
+    "bisect": true,
+    "large": false,
+    "input": "pinch"
   },
   "near": {
     "endedBy": "complete",
@@ -236,67 +239,67 @@
         "yaw": -7.9
       },
       {
-        "t": 5.2,
+        "t": 5.1,
         "id": 20,
         "r": "lit",
         "yaw": -14.9
       },
       {
-        "t": 6.3,
+        "t": 6.1,
         "id": 10,
         "r": "lit",
         "yaw": -19.6
       },
       {
-        "t": 7.4,
+        "t": 7.1,
         "id": 3,
         "r": "lit",
         "yaw": 20.3
       },
       {
-        "t": 8.5,
+        "t": 8.1,
         "id": 17,
         "r": "chipped",
         "yaw": 10.4
       },
       {
-        "t": 9.6,
+        "t": 9.1,
         "id": 7,
         "r": "chipped",
         "yaw": 3.1
       },
       {
-        "t": 10.7,
+        "t": 10.1,
         "id": 23,
         "r": "chipped",
         "yaw": -4.5
       },
       {
-        "t": 11.8,
+        "t": 11.1,
         "id": 14,
         "r": "lit",
         "yaw": 26
       },
       {
-        "t": 12.9,
+        "t": 12.1,
         "id": 1,
         "r": "lit",
         "yaw": 7.7
       },
       {
-        "t": 14,
+        "t": 13.1,
         "id": 15,
         "r": "lit",
         "yaw": -3.1
       },
       {
-        "t": 15.1,
+        "t": 14.1,
         "id": 2,
         "r": "lit",
         "yaw": -19.5
       },
       {
-        "t": 16.2,
+        "t": 15.1,
         "id": 0,
         "r": "lit",
         "yaw": -26.9
@@ -316,32 +319,33 @@
     "crossings": 1,
     "meanStepCm": 17.5,
     "timeByColumnS": [
-      1.9,
-      1.1,
-      1.1
-    ]
+      1.8,
+      1,
+      1
+    ],
+    "possibleSlips": 0
   },
   "far": null,
   "drift": null,
   "head": {
     "maxLeftDeg": 26,
     "maxRightDeg": 26.9,
-    "pctTimeLeft": 0.51,
+    "pctTimeLeft": 0.458,
     "attention": [
-      0.061,
+      0.068,
       0,
-      0.153,
-      0.102,
-      0.051,
-      0.143,
-      0.061,
-      0.143,
-      0.102,
+      0.135,
+      0.068,
+      0.068,
+      0.135,
+      0.068,
+      0.115,
+      0.135,
       0,
-      0.061,
-      0.112,
+      0.068,
+      0.135,
       0,
-      0.01
+      0.007
     ]
   },
   "cues": {
@@ -349,5 +353,41 @@
     "hint2": 0,
     "beamEnd": 2
   },
-  "summary": "Found 6 of 6 on the left and 6 of 6 on the right. No hints. Turned up to 26° left."
+  "summary": "Found 6 of 6 on the left and 6 of 6 on the right. No hints. Turned up to 26° left. Marked line middles 5% to the right.",
+  "bisection": {
+    "lines": [
+      {
+        "x0": -9.9,
+        "x1": 11.1,
+        "u": -12,
+        "mark": 1.1
+      },
+      {
+        "x0": -29.9,
+        "x1": 0.1,
+        "u": -6,
+        "mark": -14.2
+      },
+      {
+        "x0": -3.1,
+        "x1": 18.9,
+        "u": 0,
+        "mark": 8.3
+      },
+      {
+        "x0": 3.3,
+        "x1": 24.3,
+        "u": 6,
+        "mark": 14.2
+      },
+      {
+        "x0": -19,
+        "x1": 3,
+        "u": 12,
+        "mark": -7.4
+      }
+    ],
+    "meanDevPct": 4.5
+  },
+  "comfort": "fine"
 }

@@ -12,7 +12,10 @@
     "far": false,
     "seed": 5,
     "side": "L",
-    "theme": "lamps"
+    "theme": "lamps",
+    "bisect": false,
+    "large": false,
+    "input": "pinch"
   },
   "near": {
     "endedBy": "timeout",
@@ -283,7 +286,8 @@
       3.6,
       1.1,
       1
-    ]
+    ],
+    "possibleSlips": 0
   },
   "far": null,
   "drift": null,
@@ -313,5 +317,6 @@
     "hint2": 1,
     "beamEnd": 3
   },
-  "summary": "Found 3 of 6 on the left and 6 of 6 on the right. 3 hints. Turned up to 17° left."
+  "summary": "Found 3 of 6 on the left and 6 of 6 on the right. 3 hints. Turned up to 17° left.",
+  "comfort": "fine"
 }

@@ -2,7 +2,7 @@
 // Rules are deliberately simple and explainable: two clean sessions in a row → a step harder; a hard session
 // (under half the neglected side found and 3+ hints) → a step easier; otherwise stay. "Harder" means a bigger table, then
 // less help (a longer wait before the hint). Pure: no Lens globals, ES2019.
-import { Preset, Side } from "./PurnaTypes";
+import { Comfort, Preset, Side } from "./PurnaTypes";
 import { SessionJson } from "./Report";
 
 /** The few numbers the Lens needs to keep from each session (small enough for persistent storage). */
@@ -16,6 +16,8 @@ export interface SessionBrief {
   hints: number;
   /** The neglected side the session was set for; absent means left. */
   side?: Side;
+  /** How it felt, from the check at the end; absent if not answered. */
+  comfort?: Comfort;
 }
 
 export interface NextStep {
@@ -42,6 +44,7 @@ export function briefOf(s: SessionJson): SessionBrief {
     rightTotal: s.near.rightTotal,
     hints: s.cues.hint1 + s.cues.hint2,
     side: s.settings.side === "R" ? "R" : "L",
+    comfort: s.comfort,
   };
 }
 
@@ -74,6 +77,13 @@ export function suggestNext(recentNewestFirst: SessionBrief[]): NextStep {
 
 function suggestLevel(recentNewestFirst: SessionBrief[]): NextStep {
   const last = recentNewestFirst[0];
+  // Safety first: dizziness last time means rest, then the easiest level with the longest-but-one hint.
+  if (last && last.comfort === "dizzy") {
+    return { preset: "easy", hintDelayS: 6, change: last.preset === "easy" ? "same" : "easier", reason: "Felt dizzy last time. Rest first, then try Easy." };
+  }
+  if (last && last.comfort === "tired") {
+    return { preset: last.preset, hintDelayS: last.hintDelayS, change: "same", reason: "Felt tired last time. Same level; stop whenever you need." };
+  }
   if (!last) return { preset: "standard", hintDelayS: 6, change: "start", reason: "First practice: Standard, hint after 6 s." };
   const p = PRESET_ORDER.indexOf(last.preset);
   const d = delayIndex(last.hintDelayS);
@@ -135,7 +145,9 @@ export function chooseNext(recentNewestFirst: SessionBrief[], plan?: TherapistPl
     preset: plan.preset,
     hintDelayS: delay,
     change: "therapist",
-    reason: "Set by your therapist" + when + ": " + NAME[plan.preset] + ", hint after " + delay + " s" + (side === "R" ? ", right side." : "."),
+    reason:
+      "Set by your therapist" + when + ": " + NAME[plan.preset] + ", hint after " + delay + " s" + (side === "R" ? ", right side." : ".") +
+      (recentNewestFirst.length && recentNewestFirst[0].comfort === "dizzy" ? " Felt dizzy last time: rest first." : ""),
     side,
   };
 }

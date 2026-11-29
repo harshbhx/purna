@@ -48,6 +48,20 @@ describe("patient bench (simulated)", () => {
     expect(ego / SEEDS).toBeGreaterThan(0.15);
   });
 
+  it("line halving: neglect searchers mark away from the neglected side; a typical one near the middle", () => {
+    let h = 0, l = 0, rn = 0;
+    for (let s = 1; s <= 50; s++) {
+      h += runPlayer("healthy", s, { bisect: true }).bisection!.meanDevPct!;
+      l += runPlayer("leftNeglect", s, { bisect: true }).bisection!.meanDevPct!;
+      rn += runPlayer("rightNeglect", s, { bisect: true }).bisection!.meanDevPct!;
+    }
+    expect(Math.abs(h / 50)).toBeLessThan(3);
+    expect(l / 50).toBeGreaterThan(12);
+    expect(rn / 50).toBeLessThan(-12);
+    // The table that follows still runs normally.
+    expect(runPlayer("leftNeglect", 3, { bisect: true }).near.leftTotal).toBeGreaterThan(0);
+  });
+
   it("right neglect (session set to the right side): the mirror image, and hints point right", () => {
     let missedRight = 0;
     let turnRight = 0;

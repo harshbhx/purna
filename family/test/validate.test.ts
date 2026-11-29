@@ -60,6 +60,33 @@ describe("validateSession", () => {
     expect(reason(bad2)).toContain("session.settings.theme");
   });
 
+  it("accepts line halving, pauses, the comfort check, slips, large mode and look-to-light, and rejects bad values", () => {
+    const s = fresh();
+    s.settings.bisect = true;
+    s.settings.large = true;
+    s.settings.input = "dwell";
+    s.bisection = { lines: [{ x0: -10, x1: 10, u: 0, mark: 2 }, { x0: 0, x1: 20, u: 5, mark: null }], meanDevPct: 20 };
+    s.rest = { pauses: 2, pausedS: 31.5 };
+    s.comfort = "tired";
+    s.near.possibleSlips = 1;
+    s.near.events[0].slip = true;
+    expect(reason(s)).toBe("ok");
+    const cases: [(x: ReturnType<typeof fresh>) => void, string][] = [
+      [(x) => { x.settings.input = "voice"; }, "session.settings.input"],
+      [(x) => { x.settings.large = "yes"; }, "session.settings.large"],
+      [(x) => { x.comfort = "great"; }, "session.comfort"],
+      [(x) => { x.rest = { pauses: -1, pausedS: 0 }; }, "session.rest.pauses"],
+      [(x) => { x.bisection = { lines: [{ x0: 5, x1: 1, u: 0, mark: null }], meanDevPct: null }; }, "session.bisection.lines[0].x1"],
+      [(x) => { x.near.events[0].slip = "maybe"; }, "slip"],
+      [(x) => { x.near.possibleSlips = 1.5; }, "session.near.possibleSlips"],
+    ];
+    for (const [mutate, where] of cases) {
+      const t = fresh();
+      mutate(t);
+      expect(reason(t)).toContain(where);
+    }
+  });
+
   it("names the exact field that failed", () => {
     const s = fresh();
     s.near.events[0].yaw = 400;

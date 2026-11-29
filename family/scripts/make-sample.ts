@@ -7,26 +7,31 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { runPlayer, type Player } from "../../tools/test/bench";
 import { makeSessionId } from "../../Assets/Scripts/Core/PurnaEngine";
+import type { Comfort } from "../../Assets/Scripts/Core/PurnaTypes";
+import { summarySentence } from "../../Assets/Scripts/Core/Report";
 
 // A two-week demo story (picked seeds, labelled as simulated): left finds climb 2 → 5, then a
 // steadier week. Every number below still comes from the real engine and the bench players.
-const plan: { day: number; player: Player; seed: number; hintDelayS: number }[] = [
-  { day: 13, player: "leftNeglect", seed: 6, hintDelayS: 6 },
-  { day: 12, player: "leftNeglect", seed: 1, hintDelayS: 6 },
-  { day: 10, player: "leftNeglect", seed: 5, hintDelayS: 6 },
-  { day: 9, player: "leftNeglect", seed: 2, hintDelayS: 6 },
-  { day: 7, player: "leftNeglect", seed: 4, hintDelayS: 6 },
-  { day: 6, player: "leftNeglect", seed: 3, hintDelayS: 6 },
-  { day: 4, player: "objectNeglect", seed: 17, hintDelayS: 6 },
-  { day: 2, player: "leftNeglect", seed: 7, hintDelayS: 6 },
-  { day: 1, player: "healthy", seed: 19, hintDelayS: 6 },
+// Some days start with line halving, and each session ends with the one-tap "how did that feel?".
+const plan: { day: number; player: Player; seed: number; hintDelayS: number; bisect?: boolean; comfort: Comfort }[] = [
+  { day: 13, player: "leftNeglect", seed: 6, hintDelayS: 6, bisect: true, comfort: "fine" },
+  { day: 12, player: "leftNeglect", seed: 1, hintDelayS: 6, comfort: "tired" },
+  { day: 10, player: "leftNeglect", seed: 5, hintDelayS: 6, comfort: "fine" },
+  { day: 9, player: "leftNeglect", seed: 2, hintDelayS: 6, bisect: true, comfort: "fine" },
+  { day: 7, player: "leftNeglect", seed: 4, hintDelayS: 6, comfort: "tired" },
+  { day: 6, player: "leftNeglect", seed: 3, hintDelayS: 6, comfort: "fine" },
+  { day: 4, player: "objectNeglect", seed: 17, hintDelayS: 6, bisect: true, comfort: "fine" },
+  { day: 2, player: "leftNeglect", seed: 7, hintDelayS: 6, comfort: "fine" },
+  { day: 1, player: "healthy", seed: 19, hintDelayS: 6, bisect: true, comfort: "fine" },
 ];
 
 const dir = join(process.cwd(), "samples");
 mkdirSync(dir, { recursive: true });
 const base = Date.UTC(2026, 11, 3, 4, 0, 0); // 3 Dec 2026, 09:30 IST
 const out = plan.map((p, i) => {
-  const s = runPlayer(p.player, p.seed, { hintDelayS: p.hintDelayS });
+  const s = runPlayer(p.player, p.seed, { hintDelayS: p.hintDelayS, bisect: !!p.bisect });
+  s.comfort = p.comfort; // as if tapped on the report card (the engine's setComfort)
+  s.summary = summarySentence(s);
   const t = base - p.day * 86400000;
   s.startedAt = new Date(t).toISOString();
   s.sessionId = makeSessionId(t, (i + 1) / 10);
