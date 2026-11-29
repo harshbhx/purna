@@ -88,8 +88,14 @@ export class PurnaController extends BaseScriptComponent {
   @input endpoint: string = DEFAULT_ENDPOINT;
   /** Share with family on: shows Send to family on the report card. */
   @input share: boolean = false;
-  /** Feel neglect: 0 = off, 1 = mild, 2 = strong. Shows what a person with neglect sees: what is on the neglected side of where the head points fades, and the broken-side half of every diya goes (strong). */
+  /** Feel neglect: 0 = off, 1 = mild, 2 = strong, 3 = strong and the broken-side half of every diya goes too. Shows what a person with neglect sees: what is on the neglected side of where the head points fades, and the broken-side half of every diya goes (strong). */
   @input neglect: number = 0;
+  /**
+   * Recording: take the clock from the camera's x position instead of the real clock, so a recorder can step time exactly
+   * one frame at a time from any seat. The recorder puts the camera at x = whole + 0.5 + seconds * 0.01, and the clock is
+   * (fraction of x - 0.5) * 100 seconds: a shift of 0.01 cm per second is invisible. Off for normal use.
+   */
+  @input clockFromCamera: boolean = false;
   /** Family view: with feel-neglect on, what the patient misses is still drawn as a faint ghost, so a family member sees both. */
   @input familyView: boolean = false;
 
@@ -112,6 +118,7 @@ export class PurnaController extends BaseScriptComponent {
   private logged = false;
   private comfortValue = "";
   private beamSeen = 1;
+  private clockT = 0;
   private tableStyled = false;
   private neglectWasOn = false;
   private bellX = -TABLE_HALF_WIDTH_CM;
@@ -171,7 +178,7 @@ export class PurnaController extends BaseScriptComponent {
     };
     if (this.fastHints) s.hintDelayS = 1;
     this.engine = new PurnaEngine(s);
-    this.lastT = getTime();
+    this.lastT = this.now();
     this.frame = this.engine.start(this.lastT);
     this.hint1 = 0;
     this.hint2 = 0;
@@ -275,7 +282,7 @@ export class PurnaController extends BaseScriptComponent {
 
   private update() {
     if (!this.engine) return;
-    const t = getTime();
+    const t = this.now();
     const dt = Math.max(0, t - this.lastT);
     this.lastT = t;
     this.yaw = this.currentYaw();
@@ -312,6 +319,32 @@ export class PurnaController extends BaseScriptComponent {
     for (const v of this.views) v.update(dt, t);
   }
 
+  /** The Lens's clock in seconds: the real clock, or (recording) the camera-driven one. */
+  now(): number {
+    if (this.clockFromCamera) {
+      const x = this.camera.getTransform().getWorldPosition().x;
+      this.clockT = (x - Math.floor(x) - 0.5) * 100;
+    }
+    else this.clockT = getTime();
+    return this.clockT;
+  }
+
+  /** Shared diya meshes and material, for the demo hand and person. */
+  getAssets(): DiyaAssets {
+    return this.assets();
+  }
+
+  /** Where the report card sits in the world, for the demo hand to point at. */
+  cardWorldPosition(): vec3 {
+    return this.card ? this.card.root.getTransform().getWorldPosition() : this.tableCenter();
+  }
+
+  /** World position of a diya by id (for the demo hand). */
+  diyaWorldPosition(id: number): vec3 | null {
+    const v = this.views.find((x) => x.item.id === id);
+    return v ? v.root.getTransform().getWorldPosition() : null;
+  }
+
   /** Set the feel-neglect level from a test, a toggle or the demo director. */
   setNeglect(level: number) {
     this.neglect = level;
@@ -326,17 +359,18 @@ export class PurnaController extends BaseScriptComponent {
    * Bearing is measured from the head; positive = to the left of straight ahead. Mirrored when the neglected side is right.
    */
   private seen(p: vec3): number {
-    const head = this.camera.getTransform().getWorldPosition();
+    const head = this.useYawOverride ? vec3.zero() : this.camera.getTransform().getWorldPosition();
     const bearing = yawFromForward(p.x - head.x, p.z - head.z);
     const rel = (bearing - this.yaw) * (this.cueSide === "R" ? -1 : 1); // positive = on the neglected side of the gaze
-    if (this.neglect >= 2) return rel <= 0 ? 1 : Math.max(0, 1 - rel / 8); // strong: gone within 8 degrees
+    if (this.neglect >= 2) return rel <= 0 ? 1 : Math.max(0, 1 - rel / 8); // strong (2 and 3): gone within 8 degrees
     return rel <= 2 ? 1 : Math.max(0.15, 1 - (rel - 2) / 25); // mild: fades gently, never fully
   }
 
   private updateNeglect() {
     const on = this.neglect >= 1;
     if (!on && !this.neglectWasOn) return;
-    const hide: Side | null = on && this.neglect >= 2 ? this.cueSide : null;
+    // Level 3 also drops the broken-side half of every diya (object-centred neglect); level 2 only fades what is on that side of the gaze.
+    const hide: Side | null = on && this.neglect >= 3 ? this.cueSide : null;
     const floor = this.familyView ? 0.22 : 0;
     for (const v of this.views) {
       const a = on ? this.seen(v.root.getTransform().getWorldPosition()) : 1;
@@ -425,7 +459,7 @@ export class PurnaController extends BaseScriptComponent {
   finishTask() {
     if (!this.engine) return;
     // finish() returns the frame that carries the move to the replay, so react to it here.
-    const f = this.engine.finish(getTime());
+    const f = this.engine.finish(this.now());
     this.frame = f;
     if (f.phase === "replay") this.startReplay();
   }
@@ -459,7 +493,7 @@ export class PurnaController extends BaseScriptComponent {
   /** A pinch (SIK trigger, or a test) on one diya. The engine decides what it means. */
   pinchItem(id: number): PinchKind | null {
     if (!this.engine) return null;
-    const t = getTime();
+    const t = this.now();
     const kind = this.engine.pinch(t, id, this.currentYaw());
     this.lastPinch = kind;
     print("[Purna] pinch diya " + id + " -> " + kind);

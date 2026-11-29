@@ -231,7 +231,7 @@ function unitBox(colorOf?: (p: number[]) => number[]): RenderMesh {
       builder.appendVerticesInterleaved([p[0], p[1], p[2], n[0], n[1], n[2], col[0], col[1], col[2], col[3]]);
     });
     const b = i * 4;
-    idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
+    idx.push(b, b + 2, b + 1, b, b + 3, b + 2); // wound so the outside faces show (Lens Studio culls back faces)
   });
   builder.appendIndices(idx);
   const mesh = builder.getMesh();
@@ -254,4 +254,58 @@ export function buildDiyaMeshes(): DiyaMeshes {
     // Beam: y runs -0.5 (bottom) to 0.5 (top). Amber everywhere, alpha 1 at the bottom falling to 0.12 at the top.
     beam: unitBox((p) => [1, 0.7, 0.28, 1 - 0.88 * (p[1] + 0.5)]),
   };
+}
+
+// ---- Simple solid shapes for the demo hand and the seated person (vertex-coloured, lighting baked) ----
+
+function shadeNormal(n: number[]): number {
+  return 0.55 + 0.45 * Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
+}
+
+/** A full 360 degree lathe of a [radius, height] profile in one flat colour with baked shading. */
+export function coloredLathe(profile: [number, number][], rgba: number[], segments: number = 16): RenderMesh {
+  const raw: Raw = { pos: [], tint: [], idx: [] };
+  const P = profile.length;
+  for (let i = 0; i <= segments; i++) {
+    const th = (i / segments) * Math.PI * 2;
+    for (let j = 0; j < P; j++) {
+      raw.pos.push([profile[j][0] * Math.cos(th), profile[j][1], profile[j][0] * Math.sin(th)]);
+      raw.tint.push(0);
+    }
+  }
+  for (let i = 0; i < segments; i++) {
+    for (let j = 0; j < P - 1; j++) {
+      const bl = i * P + j, br = i * P + j + 1, tl = (i + 1) * P + j, tr = (i + 1) * P + j + 1;
+      raw.idx.push(bl, br, tr, bl, tr, tl);
+    }
+  }
+  return toMesh(raw, (p, n) => {
+    const s = shadeNormal(n);
+    return [Math.min(1, rgba[0] * s), Math.min(1, rgba[1] * s), Math.min(1, rgba[2] * s), rgba[3]];
+  });
+}
+
+/** Sphere of diameter 1 centred on the origin. */
+export function coloredSphere(rgba: number[]): RenderMesh {
+  const prof: [number, number][] = [];
+  const N = 10;
+  for (let k = 0; k <= N; k++) {
+    const phi = -Math.PI / 2 + (Math.PI * k) / N;
+    prof.push([Math.max(0, 0.5 * Math.cos(phi)), 0.5 * Math.sin(phi)]);
+  }
+  return coloredLathe(prof, rgba, 16);
+}
+
+/** Rounded capsule of diameter 1 running from y = 0 to y = 1 (finger bone, arm, ray). */
+export function coloredCapsule(rgba: number[]): RenderMesh {
+  const prof: [number, number][] = [[0, 0], [0.25, 0.03], [0.42, 0.1], [0.5, 0.22], [0.5, 0.78], [0.42, 0.9], [0.25, 0.97], [0, 1]];
+  return coloredLathe(prof, rgba, 14);
+}
+
+/** Unit box in one colour, a little lighter toward the top. */
+export function coloredBox(rgba: number[]): RenderMesh {
+  return unitBox((p) => {
+    const s = 0.82 + 0.3 * (p[1] + 0.5);
+    return [Math.min(1, rgba[0] * s), Math.min(1, rgba[1] * s), Math.min(1, rgba[2] * s), rgba[3]];
+  });
 }
