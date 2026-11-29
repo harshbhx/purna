@@ -446,14 +446,14 @@ const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 const GRAMMAR: Record<Exclude<Lang, "en">, Grammar> = {
   es: {
     preset: { easy: "Fácil", standard: "Normal", hard: "Difícil" },
-    summary: (c, right, turn) => `Encontró ${c.leftHits} de ${c.leftTotal} a la izquierda y ${c.rightHits} de ${c.rightTotal} a la derecha. ${c.hints === 0 ? "Sin pistas." : c.hints === 1 ? "1 pista." : `${c.hints} pistas.`} Giró hasta ${turn}° a la ${right ? "derecha" : "izquierda"}.`,
+    summary: (c, right, turn) => `Encontró ${c.leftHits} de ${c.leftTotal} a la izquierda y ${c.rightHits} de ${c.rightTotal} a la derecha. ${c.hints === 0 ? "Sin pistas." : c.hints === 1 ? "1 pista." : `${c.hints} pistas.`} ${turn > 0 ? `Giró hasta ${turn}° a la ${right ? "derecha" : "izquierda"}.` : `No giró a la ${right ? "derecha" : "izquierda"}.`}`,
     rows: (s, right) => {
       const n = s.near, m = STRINGS.es.measures, chips = n.fpChipLeft + n.fpChipRight;
       return [
         { label: m.sides, value: `Izquierda ${n.leftHits}/${n.leftTotal}, derecha ${n.rightHits}/${n.rightTotal}` },
         { label: m.chipped, value: chips === 0 ? "Ninguno tocado por error" : `Hueco a la izquierda: ${n.fpChipLeft}, hueco a la derecha: ${n.fpChipRight}` },
         { label: m.order, value: n.bestR === null ? "Muy pocos para saberlo" : `Orden ${n.bestR.toFixed(2)}, ${n.crossings} ${plural(n.crossings, "cruce", "cruces")}, ${n.revisits} ${plural(n.revisits, "repetido", "repetidos")}` },
-        { label: m.head, value: `Hasta ${turnOf(s, right)}° a la ${right ? "derecha" : "izquierda"}` },
+        { label: m.head, value: turnOf(s, right) > 0 ? `Hasta ${turnOf(s, right)}° a la ${right ? "derecha" : "izquierda"}` : `No giró a la ${right ? "derecha" : "izquierda"}` },
       ];
     },
     extras: {
@@ -465,14 +465,14 @@ const GRAMMAR: Record<Exclude<Lang, "en">, Grammar> = {
   },
   fr: {
     preset: { easy: "Facile", standard: "Normal", hard: "Difficile" },
-    summary: (c, right, turn) => `${c.leftHits} sur ${c.leftTotal} trouvés à gauche et ${c.rightHits} sur ${c.rightTotal} à droite. ${c.hints === 0 ? "Aucun indice." : c.hints === 1 ? "1 indice." : `${c.hints} indices.`} Tête tournée jusqu’à ${turn}° vers la ${right ? "droite" : "gauche"}.`,
+    summary: (c, right, turn) => `${c.leftHits} sur ${c.leftTotal} trouvés à gauche et ${c.rightHits} sur ${c.rightTotal} à droite. ${c.hints === 0 ? "Aucun indice." : c.hints === 1 ? "1 indice." : `${c.hints} indices.`} ${turn > 0 ? `Tête tournée jusqu’à ${turn}° vers la ${right ? "droite" : "gauche"}.` : `Tête non tournée vers la ${right ? "droite" : "gauche"}.`}`,
     rows: (s, right) => {
       const n = s.near, m = STRINGS.fr.measures, chips = n.fpChipLeft + n.fpChipRight;
       return [
         { label: m.sides, value: `Gauche ${n.leftHits}/${n.leftTotal}, droite ${n.rightHits}/${n.rightTotal}` },
         { label: m.chipped, value: chips === 0 ? "Aucun touché par erreur" : `Manque à gauche : ${n.fpChipLeft}, manque à droite : ${n.fpChipRight}` },
         { label: m.order, value: n.bestR === null ? "Trop peu pour le dire" : `Ordre ${n.bestR.toFixed(2)}, ${n.crossings} ${plural(n.crossings, "croisement", "croisements")}, ${n.revisits} ${plural(n.revisits, "retour", "retours")}` },
-        { label: m.head, value: `Jusqu’à ${turnOf(s, right)}° vers la ${right ? "droite" : "gauche"}` },
+        { label: m.head, value: turnOf(s, right) > 0 ? `Jusqu’à ${turnOf(s, right)}° vers la ${right ? "droite" : "gauche"}` : `Pas tournée vers la ${right ? "droite" : "gauche"}` },
       ];
     },
     extras: {
@@ -484,14 +484,14 @@ const GRAMMAR: Record<Exclude<Lang, "en">, Grammar> = {
   },
   pt: {
     preset: { easy: "Fácil", standard: "Normal", hard: "Difícil" },
-    summary: (c, right, turn) => `Encontrou ${c.leftHits} de ${c.leftTotal} à esquerda e ${c.rightHits} de ${c.rightTotal} à direita. ${c.hints === 0 ? "Sem dicas." : c.hints === 1 ? "1 dica." : `${c.hints} dicas.`} Girou até ${turn}° para a ${right ? "direita" : "esquerda"}.`,
+    summary: (c, right, turn) => `Encontrou ${c.leftHits} de ${c.leftTotal} à esquerda e ${c.rightHits} de ${c.rightTotal} à direita. ${c.hints === 0 ? "Sem dicas." : c.hints === 1 ? "1 dica." : `${c.hints} dicas.`} ${turn > 0 ? `Girou até ${turn}° para a ${right ? "direita" : "esquerda"}.` : `Não girou para a ${right ? "direita" : "esquerda"}.`}`,
     rows: (s, right) => {
       const n = s.near, m = STRINGS.pt.measures, chips = n.fpChipLeft + n.fpChipRight;
       return [
         { label: m.sides, value: `Esquerda ${n.leftHits}/${n.leftTotal}, direita ${n.rightHits}/${n.rightTotal}` },
         { label: m.chipped, value: chips === 0 ? "Nenhum tocado por engano" : `Falha à esquerda: ${n.fpChipLeft}, falha à direita: ${n.fpChipRight}` },
         { label: m.order, value: n.bestR === null ? "Poucos para saber" : `Ordem ${n.bestR.toFixed(2)}, ${n.crossings} ${plural(n.crossings, "cruzamento", "cruzamentos")}, ${n.revisits} ${plural(n.revisits, "repetição", "repetições")}` },
-        { label: m.head, value: `Até ${turnOf(s, right)}° para a ${right ? "direita" : "esquerda"}` },
+        { label: m.head, value: turnOf(s, right) > 0 ? `Até ${turnOf(s, right)}° para a ${right ? "direita" : "esquerda"}` : `Não girou para a ${right ? "direita" : "esquerda"}` },
       ];
     },
     extras: {
@@ -503,14 +503,14 @@ const GRAMMAR: Record<Exclude<Lang, "en">, Grammar> = {
   },
   hi: {
     preset: { easy: "आसान", standard: "सामान्य", hard: "कठिन" },
-    summary: (c, right, turn) => `बाईं ओर ${c.leftTotal} में से ${c.leftHits} और दाईं ओर ${c.rightTotal} में से ${c.rightHits} मिले। ${c.hints === 0 ? "कोई संकेत नहीं।" : `${c.hints} संकेत।`} ${right ? "दाईं" : "बाईं"} ओर ${turn}° तक मुड़े।`,
+    summary: (c, right, turn) => `बाईं ओर ${c.leftTotal} में से ${c.leftHits} और दाईं ओर ${c.rightTotal} में से ${c.rightHits} मिले। ${c.hints === 0 ? "कोई संकेत नहीं।" : `${c.hints} संकेत।`} ${turn > 0 ? `${right ? "दाईं" : "बाईं"} ओर ${turn}° तक मुड़े।` : `${right ? "दाईं" : "बाईं"} ओर नहीं मुड़े।`}`,
     rows: (s, right) => {
       const n = s.near, m = STRINGS.hi.measures, chips = n.fpChipLeft + n.fpChipRight;
       return [
         { label: m.sides, value: `बायाँ ${n.leftHits}/${n.leftTotal}, दायाँ ${n.rightHits}/${n.rightTotal}` },
         { label: m.chipped, value: chips === 0 ? "कोई ग़लती से नहीं जला" : `ग़लती से जले: बाईं दरार ${n.fpChipLeft}, दाईं दरार ${n.fpChipRight}` },
         { label: m.order, value: n.bestR === null ? "–" : `क्रम ${n.bestR.toFixed(2)}, ${n.crossings} बार रास्ता कटा, ${n.revisits} बार दोबारा` },
-        { label: m.head, value: `${right ? "दाईं" : "बाईं"} ओर ${turnOf(s, right)}° तक` },
+        { label: m.head, value: turnOf(s, right) > 0 ? `${right ? "दाईं" : "बाईं"} ओर ${turnOf(s, right)}° तक` : `${right ? "दाईं" : "बाईं"} ओर नहीं मुड़े` },
       ];
     },
     extras: {

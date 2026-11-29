@@ -31,9 +31,16 @@ export function measures(s: SessionJson): { label: string; value: string }[] {
     { label: "Left vs right", value: `Left ${n.leftHits}/${n.leftTotal}, right ${n.rightHits}/${n.rightTotal}` },
     { label: "Chipped diyas", value: chipped },
     { label: "Search order", value: order },
-    { label: "Head turn", value: sessionSide(s) === "R" ? `Up to ${Math.round(s.head.maxRightDeg)}° right` : `Up to ${Math.round(s.head.maxLeftDeg)}° left` },
+    { label: "Head turn", value: headWords(s) },
     ...extras(s),
   ];
+}
+
+/** "Up to 24° left", or "Didn't turn left" when the head never turned that way. */
+export function headWords(s: SessionJson): string {
+  const right = sessionSide(s) === "R";
+  const deg = Math.round(right ? s.head.maxRightDeg : s.head.maxLeftDeg);
+  return deg > 0 ? `Up to ${deg}° ${right ? "right" : "left"}` : `Didn't turn ${right ? "right" : "left"}`;
 }
 
 /** "12% to the right" for a line-halving deviation. */
