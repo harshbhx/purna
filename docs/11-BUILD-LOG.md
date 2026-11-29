@@ -11,7 +11,7 @@ How the Lens was built and checked, with pictures taken from the Lens Studio 5.2
 | Replay | A thread through the lit diyas in the order they were lit, the missed ones pulse, then 14 strips show where the head pointed | `ReplayView.ts` |
 | Report | "How did that feel?" (Fine, Tired, Dizzy), then four tiles in plain words, the one-line Logger record, Send to family | `ReportCard.ts`, `FamilySender.ts` |
 | Feel neglect | Shows what a person with neglect sees: what is on the neglected side of the gaze fades; a family view keeps it as a faint ghost | `PurnaController.ts` (`neglect`, `familyView`) |
-| Demo layer | A stylised hand that rests near the lap and points with a ray, a seated person, a director that performs a whole session | `DemoHand.ts`, `DemoPerson.ts`, `DemoDirector.ts` |
+| Demo layer | A rigged stock avatar (from the Leaf package) with real fingers that rests a hand near the lap and points with a ray, and a director that performs a whole session | `DemoBitmoji.ts`, `DemoHand.ts`, `DemoDirector.ts` |
 
 The rules (layout, hints, metrics, report) are not in the Lens: they are the tested TypeScript in `Assets/Scripts/Core`, and the Lens only draws what `PurnaEngine` returns.
 
@@ -59,7 +59,7 @@ Crisp 2D text (the same component the UI Kit labels use), a dark panel with an e
 - The real SIK touch and ray press on glasses, and in the headless Preview: the preview-agent hand simulator times out even on its own demo button. The self-test presses the same handlers directly.
 - LEAF scenarios: the package compiles, but no scenario is registered yet.
 - How any of it feels on real Spectacles: comfort over time, hand tracking, the bell through the real speakers, text size.
-- The hand and the seated person in the demo are stand-ins made from primitives.
+- The person in the demo is a generic avatar posed by code, standing, not a tracked human; its glasses are not drawn yet.
 
 ## Recording the demo
 

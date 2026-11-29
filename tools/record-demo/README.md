@@ -7,7 +7,7 @@ Renders the Lens running in the Lens Studio Preview to video, one exact frame at
 - The Lens takes its clock from the Preview camera's position (`clockFromCamera` on `PurnaController`): the camera sits at x = a whole number + 0.5 + seconds x 0.01, and the Lens reads the fraction. A shift of 0.01 cm per second is invisible.
 - `DemoDirector` (a component in the scene, off by default) performs a whole session on that clock and prints one schedule line (`[Demo] schedule {...}`) that the recorder reads.
 - For each frame the recorder sets the time and the camera pose through Lens Studio's own MCP server, captures the Preview panel, and at the end encodes an MP4 and a GIF with `ffmpeg-static` (installed here, not on the system).
-- Two seats: `patient` (the patient's eyes, with the head turning as the director says) and `family` (a seat over the patient's shoulder, seeing the seated person, the table and what the patient misses as a faint ghost).
+- Two seats: `patient` (the patient's eyes, with the head turning as the director says) and `family` (a seat in front, slightly above, seeing the person, the table and what the patient misses as a faint ghost).
 
 ## Run it
 
@@ -24,5 +24,5 @@ The recorder turns the demo layer on in the live project through the MCP server 
 
 ## Limits
 
-- The hand and the seated person are stand-ins made from primitives, not tracked.
+- The person is a stock avatar from the Leaf package posed from the clock, not tracked.
 - The Preview simulates the additive display, so dark colours turn transparent; the person is drawn in light colours for that reason.
