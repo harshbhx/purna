@@ -21,7 +21,10 @@ export function SessionCard({ c, onOpen, big = false, className }: { c: Card; on
     <>
       <div className="flex items-center justify-between gap-3">
         <span className="when text-[13px] text-muted-foreground">{fmtWhen(c.startedAt, lang)}, {presetName(c.preset, lang)}</span>
-        <SessionStatus c={c} />
+        <span className="flex flex-wrap items-center justify-end gap-1.5">
+          {c.comfort && c.comfort !== "fine" && <Badge variant="outline" className="comfort-badge">{t.felt(c.comfort)}</Badge>}
+          <SessionStatus c={c} />
+        </span>
       </div>
       <p className={cn("line m-0 leading-snug text-foreground", big ? "text-[17px]" : "text-[15px]")}>{summaryOf(c, lang)}</p>
       <SideBars {...c} />
