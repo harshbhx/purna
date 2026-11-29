@@ -1,0 +1,85 @@
+- !<AssetImportMetadata/ea5896cc-95fd-4904-9e23-aa1bf38a8482>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> 5375b661-3bd8-475e-a905-66aea2e6b279
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> 5375b661-3bd8-475e-a905-66aea2e6b279
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> 3aea7002-63ea-4318-998e-d1bf74c045fb
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/3aea7002-63ea-4318-998e-d1bf74c045fb>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  ComponentUid: 2e7a0599-fc79-4178-acac-3c2da703283c
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    autoStart: false
+    boxMesh: false
+    camera: false
+    clayMaterial: false
+    fastHints: false
+    flameMaterial: false
+    lightSound: false
+    preset: false
+    seed: false
+    side: false
+    sphereMesh: false
+    table: false
+    tickSound: false
+    yawOverrideDeg: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - seed: !<float> 7.000000
+      autoStart: true
+      yawOverrideDeg: !<float> 0.000000
+      fastHints: false
+      preset: standard
+      side: L
+      camera: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      table: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      sphereMesh: !<reference.RenderMesh> 00000000-0000-0000-0000-000000000000
+      boxMesh: !<reference.RenderMesh> 00000000-0000-0000-0000-000000000000
+      clayMaterial: !<reference.Material> 00000000-0000-0000-0000-000000000000
+      flameMaterial: !<reference.Material> 00000000-0000-0000-0000-000000000000
+      lightSound: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
+      tickSound: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - // @input float seed = 7
+    - // @input bool autoStart = true
+    - // @input float yawOverrideDeg
+    - // @input bool fastHints
+    - '// @input string preset = "standard"'
+    - '// @input string side = "L"'
+    - // @input SceneObject camera
+    - // @input SceneObject table
+    - // @input Asset.RenderMesh sphereMesh
+    - // @input Asset.RenderMesh boxMesh
+    - // @input Asset.Material clayMaterial
+    - // @input Asset.Material flameMaterial
+    - // @input Asset.AudioTrackAsset lightSound
+    - // @input Asset.AudioTrackAsset tickSound
