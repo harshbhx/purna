@@ -162,6 +162,24 @@ test("the 3D glasses view draws the room, and the keyboard picks and lights diya
   expect(problems).toEqual([]);
 });
 
+test("feel neglect in the 3D view shades the whole room softly instead of blacking out the display", async ({ page }) => {
+  const problems = watchConsole(page);
+  await page.goto("/play");
+  await page.getByRole("radio", { name: "Mild" }).check();
+  await page.getByRole("button", { name: "Start" }).click();
+  const shade = page.locator("#play-table .feel-shade");
+  await expect(shade).toHaveAttribute("data-level", "mild");
+  // A gradient over the whole view (not a black box inside the display), light enough to see the room through.
+  const bg = await shade.evaluate((el) => getComputedStyle(el).backgroundImage);
+  expect(bg).toContain("linear-gradient");
+  const alphas = [...bg.matchAll(/rgba?\([^)]*?([\d.]+)\)/g)].map((m) => Number(m[1]));
+  expect(Math.max(...alphas)).toBeLessThan(0.5);
+  const frame = (await page.locator("#play-table .ar-frame").boundingBox())!;
+  const whole = (await shade.boundingBox())!;
+  expect(whole.width).toBeGreaterThan(frame.width * 1.5);
+  expect(problems).toEqual([]);
+});
+
 test("right-side neglect and other objects: the bell comes from the right, apples replace diyas, the session records both", async ({ page }) => {
   test.setTimeout(60_000);
   const problems = watchConsole(page);

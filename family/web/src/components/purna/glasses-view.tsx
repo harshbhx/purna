@@ -2,13 +2,15 @@
 // view the Spectacles display covers (about 32° wide and 37° tall), like real augmented reality. The room and the table are
 // always visible; the diyas appear only where the glasses can draw them, so you have to turn your head to find them all.
 // Loaded lazily (three.js only downloads when this view opens). Units are centimetres, as in Assets/Scripts/Core.
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   AmbientLight, BoxGeometry, CanvasTexture, Color, ConeGeometry, DirectionalLight, DoubleSide, Group, HemisphereLight,
   LatheGeometry, Mesh, Plane, Vector3, RingGeometry, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, PointLight, Raycaster,
   Scene, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, Vector2, WebGLRenderer, AdditiveBlending, CylinderGeometry,
+  type Material,
 } from "three";
 import type { Item, Side, Theme } from "../../../../../Assets/Scripts/Core/PurnaTypes";
+import { seenFraction, shadeGradient } from "@/lib/feel-neglect";
 
 export interface GlassesViewProps {
   items: Item[];
@@ -48,6 +50,11 @@ const PITCH = Math.atan2(30, 65);
 const BEAM_OPACITY = [0, 0.28, 0.5, 0.75];
 
 /** The rectangle of the canvas that the glasses can draw on, centred, in CSS pixels. */
+/** The room camera's horizontal field of view for a canvas of this shape (degrees). */
+export function horizontalFov(w: number, h: number) {
+  return (2 * Math.atan(Math.tan(((ROOM_FOV / 2) * Math.PI) / 180) * (w / Math.max(1, h))) * 180) / Math.PI;
+}
+
 export function arRect(w: number, h: number) {
   const tv = Math.tan(((ROOM_FOV / 2) * Math.PI) / 180);
   const th = tv * (w / h);
@@ -149,6 +156,7 @@ function apple(radius: number, side: "L" | "R" | null): SphereGeometry {
 
 export default function GlassesView(props: GlassesViewProps) {
   const host = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState<[number, number]>([0, 0]);
   const latest = useRef(props);
   latest.current = props;
 
@@ -240,7 +248,7 @@ export default function GlassesView(props: GlassesViewProps) {
     ring.visible = false;
     ar.add(ring);
 
-    interface DiyaObj { group: Group; body: Mesh; flame: Group; hit: Mesh; id: number; phase: number; base: MeshStandardMaterial; litMat: MeshStandardMaterial }
+    interface DiyaObj { group: Group; body: Mesh; flame: Group; hit: Mesh; id: number; phase: number; base: MeshStandardMaterial; litMat: MeshStandardMaterial; fades: { m: Material; o: number }[] }
     let diyas: DiyaObj[] = [];
     let builtFor: Item[] | null = null;
     let builtTheme: Theme | undefined;
@@ -319,13 +327,27 @@ export default function GlassesView(props: GlassesViewProps) {
         g.add(body);
         flame.visible = false;
         g.add(flame);
+        // Feel neglect fades each object on its own (as the Lens does), so it needs its own see-through materials.
+        const fades: { m: Material; o: number }[] = [];
+        if ((latest.current.neglectLevel ?? "off") !== "off") {
+          const own = <M extends Material>(m: M): M => { const c = m.clone() as M; c.transparent = true; fades.push({ m: c, o: m.opacity }); return c; };
+          base = own(base);
+          litMat = own(litMat);
+          body.material = base;
+          g.traverse((o) => {
+            const mesh = o as Mesh | Sprite;
+            if (o === body || !(mesh as Mesh).isMesh && !(mesh as Sprite).isSprite) return;
+            if (mesh.material === hitMat) return;
+            mesh.material = own(mesh.material as Material) as never;
+          });
+        }
         const hit = new Mesh(new SphereGeometry(sizeCm / 2 + 1.2, 10, 8), hitMat);
         hit.position.y = 1;
         hit.userData.id = it.id;
         g.add(hit);
         pickables.push(hit);
         ar.add(g);
-        diyas.push({ group: g, body, flame, hit, id: it.id, phase: Math.random() * 6, base, litMat });
+        diyas.push({ group: g, body, flame, hit, id: it.id, phase: Math.random() * 6, base, litMat, fades });
       }
     }
 
@@ -404,6 +426,7 @@ export default function GlassesView(props: GlassesViewProps) {
       el.style.setProperty("--ar-y", `${arRect(w, h).y}px`);
       el.style.setProperty("--ar-w", `${arRect(w, h).w}px`);
       el.style.setProperty("--ar-h", `${arRect(w, h).h}px`);
+      setSize([w, h]);
     }
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(resize) : null;
     ro?.observe(el);
@@ -427,7 +450,16 @@ export default function GlassesView(props: GlassesViewProps) {
       yaw += (target - yaw) * (reduce ? 1 : 0.18);
       camera.rotation.set(-PITCH, yaw, 0);
       let litCount = 0;
+      const level = p.neglectLevel ?? (p.neglect ? "mild" : "off");
+      const toSide = p.side === "R" ? -1 : 1;
       for (const d of diyas) {
+        // Feel neglect: how much of this object is noticed, by its angle from where the head points.
+        if (d.fades.length) {
+          const bearing = Math.atan2(-d.group.position.x, -d.group.position.z);
+          const seen = seenFraction(((bearing - yaw) * 180 / Math.PI) * toSide, level);
+          for (const f of d.fades) f.m.opacity = f.o * seen;
+          d.group.visible = seen > 0.01;
+        }
         const on = p.lit.has(d.id);
         d.flame.visible = on;
         d.body.material = on ? d.litMat : d.base;
@@ -481,9 +513,17 @@ export default function GlassesView(props: GlassesViewProps) {
 
   return (
     <div ref={host} className="glasses-view relative h-full w-full">
+      {props.neglect && (
+        // Feel neglect shades the whole view, room included: attention, not the display, is what fades.
+        <div
+          className="feel-shade pointer-events-none"
+          aria-hidden="true"
+          data-level={props.neglectLevel ?? "mild"}
+          style={{ background: shadeGradient(props.neglectLevel ?? "mild", props.side ?? "L", size[0], horizontalFov(size[0], size[1])) }}
+        />
+      )}
       <div className="ar-frame pointer-events-none" aria-hidden="true">
         <span className="ar-label">What the glasses can draw</span>
-        {props.neglect && <span className={props.side === "R" ? "ar-neglect ar-neglect-right" : "ar-neglect"} />}
       </div>
       <div className="ar-vignette pointer-events-none" aria-hidden="true" />
       <span className="look-edge look-left pointer-events-none" aria-hidden="true">‹</span>
