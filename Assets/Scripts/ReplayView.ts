@@ -127,7 +127,7 @@ export class ReplayView {
         const uz = s.len > 0 ? s.dz / s.len : 0;
         const tr = s.obj.getTransform();
         tr.setLocalPosition(new vec3(s.x0 + (ux * len) / 2, THREAD_Y, s.z0 + (uz * len) / 2));
-        tr.setLocalScale(new vec3(len, 0.35, 1.0));
+        tr.setLocalScale(new vec3(len, 0.22, 0.55)); // a fine glowing thread, not a bar
         tr.setLocalRotation(quat.angleAxis(Math.atan2(-uz, ux), vec3.up()));
       }
       if (this.t >= total * SEGMENT_S) this.phase = "attention";
