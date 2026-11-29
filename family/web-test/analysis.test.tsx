@@ -1,5 +1,5 @@
 // The therapist's extra views: the day-to-day band, where the time went, and context from published tests.
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LookChart } from "@/components/purna/look-chart";
 import { ReferenceCard } from "@/components/purna/reference-card";
@@ -110,5 +110,29 @@ describe("Example therapist view (/doctor#demo)", () => {
     expect(document.querySelectorAll("#table tbody tr")).toHaveLength(demo.length);
     expect(document.getElementById("note-form")).toBeNull();
     expect(screen.getByText(/Example note:/)).toBeTruthy();
+  });
+
+  it("shows slips, line halving and how sessions felt; can leave out tired days; prints a one-page summary", async () => {
+    vi.stubGlobal("fetch", async () => new Response(JSON.stringify(demoJson), { status: 200 }));
+    const printed: number[] = [];
+    vi.stubGlobal("print", () => printed.push(1));
+    render(<Doctor />);
+    await screen.findByRole("heading", { name: "Papa: Purna practice" });
+    const heads = Array.from(document.querySelectorAll("#table thead th")).map((h) => h.textContent);
+    expect(heads).toEqual(expect.arrayContaining(["Slips", "Line halving", "Felt"]));
+    expect(document.querySelector("#table tbody")!.textContent).toContain("Tired");
+    // Leaving out the tired days drops them from the trend.
+    const dots = () => document.querySelectorAll("#trend svg circle").length;
+    const before = dots();
+    fireEvent.click(screen.getByLabelText("Leave out sessions that felt tired or dizzy"));
+    expect(dots()).toBeLessThan(before);
+    // The summary sheet is drawn only to print.
+    expect(document.getElementById("summary-sheet")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Print one-page summary" }));
+    const sheet = await waitFor(() => { const el = document.getElementById("summary-sheet"); if (!el) throw new Error("no sheet"); return el; });
+    expect(sheet.textContent).toContain("Purna practice summary");
+    expect(sheet.textContent).toContain("How sessions felt");
+    expect(sheet.textContent).toContain("Not a diagnosis");
+    await waitFor(() => expect(printed).toHaveLength(1));
   });
 });

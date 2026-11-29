@@ -15,7 +15,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { api, takeFragment } from "@/lib/api";
 import { toCsv } from "@/lib/csv";
 import { fix, fmtDate, titleCase } from "@/lib/format";
-import { dayToDay, measures, patientSide, progress, sessionSide, therapistRows } from "@/lib/session";
+import { COMFORT_WORDS, dayToDay, measures, patientSide, progress, sessionSide, therapistRows } from "@/lib/session";
+import { SummarySheet } from "@/components/purna/summary-sheet";
 import { LookChart } from "@/components/purna/look-chart";
 import { briefOf, chooseNext, HINT_DELAYS, PRESET_ORDER, suggestNext } from "../../../../Assets/Scripts/Core/Next";
 import { ReferenceCard } from "@/components/purna/reference-card";
@@ -59,6 +60,9 @@ const COLS: [string, (s: SessionJson) => string][] = [
   ["Hints", (s) => String(s.cues.hint1 + s.cues.hint2)],
   ["Max left", (s) => s.head.maxLeftDeg.toFixed(0) + "°"],
   ["Time left", (s) => Math.round(s.head.pctTimeLeft * 100) + "%"],
+  ["Slips", (s) => String(s.near.possibleSlips ?? 0)],
+  ["Line halving", (s) => (s.bisection && s.bisection.meanDevPct !== null ? (s.bisection.meanDevPct > 0 ? "+" : "") + s.bisection.meanDevPct.toFixed(0) + "%" : "–")],
+  ["Felt", (s) => (s.comfort ? COMFORT_WORDS[s.comfort] : "–")],
 ];
 
 const GLOSSARY: [string, string][] = [
@@ -66,6 +70,9 @@ const GLOSSARY: [string, string][] = [
   ["Ego asym", "Right minus left hits over all hits. Positive: the left of the person’s own space is missed; negative: the right."],
   ["Allo asym", "Chipped diyas lit with the gap on the left, minus on the right. Positive: the left of each object is missed; negative: the right."],
   ["Best r", "How orderly the search was, from 0 to 1."],
+  ["Slips", "Chipped items pinched within a second of, and next to, the one lit before: maybe the hand, not attention. Check the replay."],
+  ["Line halving", "Mean deviation of the marked middles from the true middles, % of half the line; + is right. Left neglect tends to mark right."],
+  ["Felt", "The one-tap check after the session: fine, tired or dizzy."],
 ];
 
 export function Doctor() {
@@ -151,6 +158,19 @@ export function Doctor() {
     } catch (x) { setPlanMsg({ kind: "danger", text: (x as Error).message }); }
   }
 
+  /** Prints only the one-page summary sheet: it's drawn just for printing, then removed. */
+  const [printing, setPrinting] = useState(false);
+  function printSummary() { setPrinting(true); }
+  useEffect(() => {
+    if (!printing) return;
+    document.body.classList.add("printing-summary");
+    const done = () => { document.body.classList.remove("printing-summary"); window.removeEventListener("afterprint", done); setPrinting(false); };
+    window.addEventListener("afterprint", done);
+    // print() returns once the dialog closes; afterprint covers browsers where it returns early.
+    const t = window.setTimeout(() => { window.print(); done(); }, 80);
+    return () => window.clearTimeout(t);
+  }, [printing]);
+
   function downloadCsv() {
     if (!data) return;
     const blob = new Blob([toCsv(data.sessions)], { type: "text/csv;charset=utf-8" });
@@ -163,7 +183,10 @@ export function Doctor() {
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
 
-  const points = data ? data.sessions.slice().reverse().map((s) => ({ date: s.startedAt, left: s.near.leftTotal ? s.near.leftHits / s.near.leftTotal : null, right: s.near.rightTotal ? s.near.rightHits / s.near.rightTotal : null })) : [];
+  const [skipTired, setSkipTired] = useState(false);
+  const trendSessions = data ? data.sessions.filter((s) => !(skipTired && (s.comfort === "tired" || s.comfort === "dizzy"))) : [];
+  const anyTired = data ? data.sessions.some((s) => s.comfort === "tired" || s.comfort === "dizzy") : false;
+  const points = data ? trendSessions.slice().reverse().map((s) => ({ date: s.startedAt, left: s.near.leftTotal ? s.near.leftHits / s.near.leftTotal : null, right: s.near.rightTotal ? s.near.rightHits / s.near.rightTotal : null })) : [];
   const side = data ? patientSide(data.sessions) : "L";
   const band = dayToDay(points.map((p) => (side === "R" ? p.right : p.left)));
   const cocs = data ? data.sessions.map((s) => s.near.coc) : [];
@@ -175,8 +198,9 @@ export function Doctor() {
       <AppHeader>
         <Badge variant="outline" className="hidden sm:inline-flex">{demo ? "Example therapist view" : "Therapist view, read only"}</Badge>
         {data && data.sessions.length > 0 && <Button variant="outline" size="sm" onClick={downloadCsv}><Download />Download CSV</Button>}
-        {data && <Button variant="outline" size="sm" onClick={() => { setOpenIds(new Set(data.sessions.map((s) => s.sessionId))); setTimeout(() => window.print(), 50); }}><Printer />Print</Button>}
+        {data && data.sessions.length > 0 && <Button id="print-summary" variant="outline" size="sm" onClick={printSummary}><Printer />Print one-page summary</Button>}
       </AppHeader>
+      {data && printing && <SummarySheet name={data.patient.name} sessions={data.sessions} plan={plan} notes={notes} />}
       <main id="main" tabIndex={-1} className="outline-none mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-8 sm:px-5 md:py-10">
         {error && <div id="out"><Alert variant="danger">{error}</Alert></div>}
         {demo && data && <Alert id="demo-banner" variant="warn">{data.patient.name === "You" ? "Your sessions from Try the table, kept only in this browser tab. Nothing was sent anywhere." : "Example: simulated sessions from Purna’s test players, not a real person. Saving notes is switched off here."}</Alert>}
@@ -235,6 +259,12 @@ export function Doctor() {
                 <Card>
                   <CardHeader><CardTitle>Share of diyas found, per side</CardTitle><CardDescription>Solid: left. Dashed: right.{side === "R" ? " This person practises for the right side." : ""}</CardDescription></CardHeader>
                   <CardContent id="trend" className="pt-3">
+                    {anyTired && (
+                      <label className="mb-3 flex items-center gap-2 text-[14px]">
+                        <input id="skip-tired" type="checkbox" className="size-4 accent-[var(--flame)]" checked={skipTired} onChange={(ev) => setSkipTired(ev.target.checked)} />
+                        Leave out sessions that felt tired or dizzy
+                      </label>
+                    )}
                     {points.length ? <TrendChart points={points} band={band} bandSide={side} /> : <p className="m-0 text-muted-foreground">No sessions yet.</p>}
                     {band && <p id="band-note" className="m-0 mt-2 text-[13px] text-muted-foreground">Shaded: {data!.patient.name}’s usual change from one session to the next (±{Math.round(band.spread * 100)} points). A change inside it may be chance.</p>}
                   </CardContent>

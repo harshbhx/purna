@@ -27,20 +27,41 @@ test("stopping a link ends it at once for the doctor", async ({ page, browser, r
   await ctx.close();
 });
 
-test("the print layout drops the buttons and opens every replay", async ({ page, request, isMobile }) => {
+test("prints a one-page summary: only the sheet shows, with the numbers, how sessions felt and the latest replay", async ({ page, request, isMobile }) => {
   test.skip(isMobile, "printing is a desktop task");
   const key = await pairFamily(request, "Mummy");
   const r = await request.post("/api/v1/me/shares", { headers: { authorization: `Bearer ${key}` }, data: { days: 7 } });
   const { token } = await r.json();
   await page.goto(`/doctor#t=${token}`);
   await expect(page.getByRole("heading", { name: "Mummy: Purna practice" })).toBeVisible();
-  await page.evaluate(() => { window.print = () => {}; });
-  await page.getByRole("button", { name: "Print" }).click();
+  // Check the page as it is at the moment it prints: only the sheet shows.
   await page.emulateMedia({ media: "print" });
-  await expect(page.locator(".no-print").first()).toBeHidden();
-  await expect(page.getByRole("button", { name: "Download CSV" })).toBeHidden();
-  await expect(page.locator("#table tbody tr")).toHaveCount(9);
-  await expect(page.locator("[role=img][aria-label^='Table seen from above']")).toHaveCount(9);
+  await page.evaluate(() => {
+    window.print = () => {
+      const sheet = document.getElementById("summary-sheet")!;
+      (window as unknown as { snap: unknown }).snap = {
+        sheetShown: getComputedStyle(sheet).display !== "none",
+        mainHidden: getComputedStyle(document.getElementById("root")!).display === "none", // the whole app is hidden
+        text: sheet.textContent,
+        rows: sheet.querySelectorAll(".ss-table tbody tr").length,
+        replays: sheet.querySelectorAll("[role=img][aria-label^='Table seen from above']").length,
+      };
+    };
+    (document.getElementById("print-summary") as HTMLButtonElement).click();
+  });
+  await expect.poll(() => page.evaluate(() => (window as unknown as { snap?: unknown }).snap)).toBeTruthy();
+  const snap = await page.evaluate(() => (window as unknown as { snap: { sheetShown: boolean; mainHidden: boolean; text: string; rows: number; replays: number } }).snap);
+  expect(snap.sheetShown).toBe(true);
+  expect(snap.mainHidden).toBe(true);
+  expect(snap.text).toContain("Purna practice summary");
+  expect(snap.text).toContain("Mummy");
+  expect(snap.text).toContain("How sessions felt");
+  expect(snap.rows).toBe(9);
+  expect(snap.replays).toBe(1);
+  // Afterwards the sheet is gone and the page is back.
+  await page.emulateMedia({ media: "screen" });
+  await expect(page.locator("#summary-sheet")).toHaveCount(0);
+  await expect(page.locator("#main")).toBeVisible();
 });
 
 test("a link with a made-up token says so in plain words", async ({ page }) => {

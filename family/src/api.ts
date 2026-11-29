@@ -51,6 +51,7 @@ interface SessionRow {
   json: string;
   side?: string | null;
   max_right_deg?: number | null;
+  comfort?: string | null;
 }
 
 function pct(hits: number, total: number): number | null {
@@ -75,6 +76,7 @@ function card(r: SessionRow) {
     endedBy: r.ended_by,
     side: r.side === "R" ? "R" : "L",
     maxRightDeg: r.max_right_deg ?? 0,
+    comfort: r.comfort === "fine" || r.comfort === "tired" || r.comfort === "dizzy" ? r.comfort : null,
   };
 }
 
@@ -218,7 +220,8 @@ async function getMe(p: PatientRow, env: Env): Promise<Response> {
   const [sessions, notes, shares] = await env.DB.batch([
     env.DB.prepare(
       `SELECT id, started_at, preset, summary, left_hits, left_total, right_hits, right_total, coc, hints, max_left_deg, ended_by,
-         json_extract(json, '$.settings.side') AS side, json_extract(json, '$.head.maxRightDeg') AS max_right_deg
+         json_extract(json, '$.settings.side') AS side, json_extract(json, '$.head.maxRightDeg') AS max_right_deg,
+         json_extract(json, '$.comfort') AS comfort
        FROM sessions WHERE patient_id = ? ORDER BY started_at DESC LIMIT ${MAX_SESSIONS_LISTED}`,
     ).bind(p.id),
     env.DB.prepare("SELECT id, text, created_at FROM notes WHERE patient_id = ? ORDER BY created_at DESC LIMIT 100").bind(p.id),

@@ -174,6 +174,7 @@ describe("family routes", () => {
     expect(c).toHaveProperty("maxLeftDeg");
     expect(typeof c.maxRightDeg).toBe("number");
     expect(c.side).toBe("L");
+    expect(["fine", "tired", "dizzy", null]).toContain(c.comfort ?? null); // from the check after the session
     expect(c).not.toHaveProperty("json");
   });
 
@@ -182,10 +183,12 @@ describe("family routes", () => {
     const s = session();
     s.sessionId = "s_right_side_1";
     s.settings.side = "R";
+    s.comfort = "dizzy";
     expect((await call("/api/v1/sessions", { body: { deviceId: dev, session: s } })).status).toBeLessThan(300);
     const me = await body(await call("/api/v1/me", { auth: key }));
     const c = me.sessions.find((x: { id: string }) => x.id === "s_right_side_1");
     expect(c.side).toBe("R");
+    expect(c.comfort).toBe("dizzy");
   });
 
   it("returns the full session JSON, only for the family's own sessions", async () => {

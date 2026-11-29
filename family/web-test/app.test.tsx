@@ -57,14 +57,14 @@ describe("App", () => {
     expect(screen.getByRole("heading", { level: 1 })).toBeTruthy();
   });
 
-  it("opens a session with its replay and four measures", async () => {
+  it("opens a session with its replay, the four measures and how it felt", async () => {
     render(<App demo={demo} />);
     fireEvent.click(screen.getAllByRole("button", { name: "See an example" })[0]);
     await screen.findByRole("heading", { name: "Papa’s practice" });
     fireEvent.click(screen.getAllByRole("button", { name: /Open session from/ })[3]);
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByRole("img", { name: /Table seen from above/ })).toBeTruthy();
-    expect(dialog.querySelectorAll(".measure")).toHaveLength(4);
+    expect(dialog.querySelectorAll(".measure").length).toBeGreaterThanOrEqual(5); // four, plus "Felt" (and line halving on some days)
     fireEvent.click(within(dialog).getByRole("button", { name: /Details for the therapist/ }));
     expect(within(dialog).getByText("Centre of Cancellation")).toBeTruthy();
   });
