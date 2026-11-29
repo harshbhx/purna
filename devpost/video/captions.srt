@@ -8,7 +8,7 @@ They eat half the plate. Read half the page. And usually, they don't know it. It
 
 3
 00:00:15,000 --> 00:00:22,000
-Therapists train it with paper sheets in the clinic. But in one Indian study, only 7.6% of stroke survivors got therapy at all.
+Therapists train it with paper sheets in the clinic. Between visits, there's almost nothing to practise with at home.
 
 4
 00:00:22,000 --> 00:00:30,000
@@ -44,7 +44,7 @@ Showing people where they looked improved neglect in a crossover study. Here it'
 
 12
 00:01:38,000 --> 00:01:52,000
-Four measures in plain words. Practice result, not a diagnosis. One pinch sends it home.
+One tap says how it felt: fine, tired or dizzy. Four measures in plain words. Practice result, not a diagnosis. One pinch sends it home.
 
 13
 00:01:52,000 --> 00:02:04,000
@@ -56,7 +56,7 @@ The therapist gets a seven-day link with every number a cancellation test gives,
 
 15
 00:02:12,000 --> 00:02:16,000
-And the site explains what the numbers mean.
+And anyone can feel what neglect is like.
 
 16
 00:02:16,000 --> 00:02:26,000
@@ -64,7 +64,7 @@ Every rule is plain TypeScript, tested before Lens Studio opened. CLAD built the
 
 17
 00:02:26,000 --> 00:02:36,000
-Three simulated searchers on two hundred tables prove the report tells left neglect from object neglect. 181 automated tests run on every change.
+Simulated searchers on two hundred tables show the report tells left neglect from object neglect. 324 automated tests run on every change.
 
 18
 00:02:36,000 --> 00:02:43,000

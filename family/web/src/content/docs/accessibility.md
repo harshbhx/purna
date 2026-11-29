@@ -9,13 +9,15 @@ Purna is for people living with the effects of a stroke, and for their families 
 - **Screen readers:** charts and replays have text descriptions; numbers are written out, so colour is never the only signal.
 - **Motion:** if your device asks for reduced motion, animations stop and show their final state.
 - **Reading:** plain language, sentence case, large touch targets, and no sideways scrolling from 320 px wide phones to large screens. Links in text are underlined.
-- **Language:** the family dashboard is available in English, Spanish (Español) and Hindi (हिन्दी), chosen from the Language menu and remembered on this device. The Lens itself uses no words during the task, so it works for people who read another language or live with aphasia.
+- **Language:** the family dashboard, its one-sentence summaries and report rows are available in English, Spanish (Español), French (Français), Portuguese (Português) and Hindi (हिन्दी), chosen from the Language menu and remembered on this device. The Lens itself uses no words during the task, so it works for people who read another language or live with aphasia.
 - **Dark mode** follows your device setting.
 
 ## The Lens on Spectacles
 
+- **Large and clear:** items 30% bigger, a brighter table, stronger outlines and a louder bell, for low vision or hearing.
+- **Pause any time:** an open palm, or Pause on the panel, stops the task and the clock.
 - **No reaching:** every diya can be pinched with a ray from a hand resting in the lap, so nobody has to reach across the body with their stronger hand.
-- **Look to light** (planned): holding the head on a diya lights it, for people who can't pinch.
+- **Look to light:** resting the view on an item for 1.5 seconds lights it, for people who can't pinch. A ring fills while it waits. Try it at /play.
 - **Hints in sound and light:** the bell from the left always comes with a glow on the left edge, so the hint works for people with hearing loss.
 - **Bright, warm visuals** for the see-through display, big targets (5 cm or more), and no small text during the task.
 - **No flashing:** nothing changes brightness more than three times a second.
@@ -24,11 +26,11 @@ Purna is for people living with the effects of a stroke, and for their families 
 ## Known gaps
 
 - Messages that come from the server, such as some errors, are still in English only.
-- The landing page and the therapist view are in English only.
+- The landing page, the therapist view and the printed summary are in English only.
 - The Lens hasn't been tried by people with neglect yet, so its accessibility on real glasses is unproven.
 
 ## Tell us
 
 If anything is hard to use, please tell us: [Report a problem](#report). We'll try to fix it, or find another way to get you what you need.
 
-Last reviewed: 28 November 2026.
+Last reviewed: 29 November 2026.

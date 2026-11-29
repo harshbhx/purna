@@ -134,6 +134,15 @@ export const GLOSSARY: GlossaryTerm[] = [
       ]
     },
     {
+      "slug": "comfort-check",
+      "name": "Comfort check",
+      "short": "One tap after every session: Fine, Tired or Dizzy. It's saved with the session; a tired one keeps the next level, a dizzy one shows stop-and-rest advice and makes the next session Easy, and the therapist can leave tired days out of the trend.",
+      "aliases": [
+        "Comfort check",
+        "comfort check"
+      ]
+    },
+    {
       "slug": "crossings",
       "name": "Crossings",
       "short": "How many times the search path crossed itself. A tidy search crosses rarely.",
@@ -244,6 +253,14 @@ export const GLOSSARY: GlossaryTerm[] = [
       ]
     },
     {
+      "slug": "large-and-clear",
+      "name": "Large and clear",
+      "short": "An option for low vision or hearing: items 30% bigger, a brighter table, stronger outlines and a louder bell. The layout stays half left and half right.",
+      "aliases": [
+        "Large and clear"
+      ]
+    },
+    {
       "slug": "leaf",
       "name": "LEAF",
       "short": "Lens Studio's automated test framework; Purna's Lens checks are written in it.",
@@ -279,9 +296,19 @@ export const GLOSSARY: GlossaryTerm[] = [
       ]
     },
     {
+      "slug": "line-halving",
+      "name": "Line halving",
+      "short": "Marking where you think the middle of a line is; also called line bisection, a bedside test for neglect. People with left neglect usually mark to the right. Purna's optional warm-up reports the average shift as a percentage of half the line, positive to the right.",
+      "aliases": [
+        "Line halving",
+        "line halving",
+        "line bisection"
+      ]
+    },
+    {
       "slug": "look-to-light",
       "name": "Look to light",
-      "short": "An option for people who can't pinch: holding the head on a diya for 1.5 seconds lights it.",
+      "short": "An option for people who can't pinch: resting the view on an item for 1.5 seconds lights it instead. A ring fills while it waits.",
       "aliases": [
         "Look to light"
       ]
@@ -333,6 +360,25 @@ export const GLOSSARY: GlossaryTerm[] = [
       "aliases": [
         "Pinch",
         "pinch"
+      ]
+    },
+    {
+      "slug": "possible-slip",
+      "name": "Possible slip",
+      "short": "A chipped item pinched within a second of, and right next to, the item lit before it. That's more likely a slip of the hand than missing the item's gap, so Purna flags it with a ? on the replay. It still counts; the therapist judges it.",
+      "aliases": [
+        "Possible slip",
+        "possible slips",
+        "possible slip"
+      ]
+    },
+    {
+      "slug": "post-stroke-fatigue",
+      "name": "Post-stroke fatigue",
+      "short": "Lasting tiredness after a stroke that rest doesn't fully fix. It affects about half of stroke survivors, which is why Purna has a pause, a break reminder and a comfort check.",
+      "aliases": [
+        "Post-stroke fatigue",
+        "post-stroke fatigue"
       ]
     },
     {

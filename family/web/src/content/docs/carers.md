@@ -5,8 +5,8 @@ You make Purna work: you set it up, sit nearby, and keep it gentle. This page is
 ## Your part, in short
 
 - **Before:** check [Safety](#safety), clear the table, sit the person down, put the glasses on.
-- **During:** stay in the room, stay quiet, and let them search. Watch for any sign of discomfort.
-- **After:** take the glasses off, say something kind about the effort (not the score), and rest.
+- **During:** stay in the room, stay quiet, and let them search. Watch for any sign of discomfort. An open palm (or **Pause** on the panel) stops the task and the clock.
+- **After:** help them tap how it felt (**Fine, Tired or Dizzy**), take the glasses off, say something kind about the effort (not the score), and rest.
 
 ## Agree the plan with the therapist
 
@@ -20,19 +20,31 @@ Ask the therapist, before you start:
 
 Write the answers down. Purna will suggest a next level after each session; the therapist's plan comes first.
 
+## Options on the setup panel
+
+| Option | Turn it on when |
+|---|---|
+| **Line halving first** | The therapist wants the 40-second warm-up: five lines, pinch the middle of each |
+| **Large and clear** | Small things are hard to see, or the bell is hard to hear |
+| **Look to light** | The pinch is hard. Resting the view on an item for 1.5 seconds lights it instead |
+
+Keep the same options from session to session where you can, so the trend compares like with like.
+
 ## Helping without doing it for them
 
 - **Don't point to diyas or say "there's one on the left".** Purna's bell already points to the side. Finding them is the practice.
 - If they're upset, stop. A short session that ends well is better than a long one that doesn't.
+- **Tired?** Pause, or finish early. After 10 minutes of practice in one sitting, Purna suggests a break.
+- **Dizzy?** Stop, take the glasses off and sit quietly. The end card shows what to do, and the next session starts on Easy. If dizziness is sudden or comes with any stroke sign, call your emergency number.
 - Praise the trying, not the numbers. Some days will be better than others, and that's normal.
 
 ## Seeing progress
 
-On Purna Family you'll see one sentence per session and a trend over time. The shaded band on the trend shows the usual day-to-day change: **a change inside the band may just be chance**, so look at weeks, not single days. Bring questions to the therapist rather than drawing conclusions yourself.
+On Purna Family you'll see one sentence per session and a trend over time. The shaded band on the trend shows the usual day-to-day change: **a change inside the band may just be chance**, so look at weeks, not single days. Sessions that felt tired or dizzy are marked on the list, because they're expected to be lower. Bring questions to the therapist rather than drawing conclusions yourself.
 
 ## Sharing with the therapist
 
-On the dashboard, **Share with doctor** makes a read-only link that works for 7 days. Send it to the therapist. You can stop it at any time with **Stop sharing**. The therapist can leave you a note, which appears on your dashboard. They can also **set the next session**: the glasses then suggest that level and hint delay on the setup panel, and your dashboard says so. You can still change it if the day calls for it.
+On the dashboard, **Share with doctor** makes a read-only link that works for 7 days. Send it to the therapist. You can stop it at any time with **Stop sharing**. The therapist can leave you a note, which appears on your dashboard. The therapist can print a one-page summary from the link to bring to an appointment. They can also **set the next session**: the glasses then suggest that level and hint delay on the setup panel, and your dashboard says so. You can still change it if the day calls for it.
 
 ## Looking after yourself
 

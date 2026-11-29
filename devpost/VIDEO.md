@@ -56,7 +56,7 @@ Voice is calm and slow, like explaining to a family. Music: none, or a soft orig
 |---|---|---|
 | 0:00 | Black. A single diya lights in the dark. | After a stroke on the right side of the brain, many people stop noticing the left half of the world. |
 | 0:07 | Site hero: the night table, right half lighting, left half dark. | They eat half the plate. Read half the page. And usually, they don't know it. It's called left spatial neglect. |
-| 0:15 | Text on screen: "7.6% got occupational therapy" (INSPIRE). Paper cancellation sheet, a hand crossing out targets. | Therapists train it with paper sheets in the clinic. But in one Indian study, only 7.6% of stroke survivors got therapy at all. |
+| 0:15 | Text on screen: "12 million new strokes a year" (World Stroke Organization). Paper cancellation sheet, a hand crossing out targets. | Therapists train it with paper sheets in the clinic. Between visits, there's almost nothing to practise with at home. |
 | 0:22 | **Lens Studio preview.** Setup panel: Standard, Start. | Purna brings that exercise home, onto your own dining table, through Snap SPECS. |
 | 0:30 | Diyas appear across the table, whole and chipped. | Small clay diyas appear. Light the whole ones with a pinch. Leave the chipped ones alone. |
 | 0:40 | Pinches on the right: flame, warm tone. A chipped one: tick, nothing lights. | No score. No timer. No failure sounds. Just lamps. |
@@ -66,12 +66,12 @@ Voice is calm and slow, like explaining to a family. Music: none, or a soft orig
 | 1:12 | Left diyas light one by one. The beam dims. | And as he starts finding the left on his own, the beam fades. |
 | 1:20 | **The replay:** the thread draws through the lit diyas in order; missed ones pulse. | When the table is done, a thread replays his search. For the first time, he can see the half he skipped. |
 | 1:30 | Close on the thread and the numbers. | Showing people where they looked improved neglect in a crossover study. Here it's on his own table. |
-| 1:38 | Report card: four measures in plain words. Pinch "Send to family". Pairing code appears. | Four measures in plain words. Practice result, not a diagnosis. One pinch sends it home. |
+| 1:38 | Fine / Tired / Dizzy card, tap Fine. Report card: four measures in plain words. Pinch "Send to family". Pairing code appears. | One tap says how it felt: fine, tired or dizzy. Four measures in plain words. Practice result, not a diagnosis. One pinch sends it home. |
 | 1:52 | Phone: purna.dualmindlab.tech, type the code, the dashboard: card, bars, trend. | His family types the code once. Every session arrives as one sentence and a trend line, the left side coming back. |
 | 2:04 | Desktop: share with doctor, the therapist view, table and replay. Note back. | The therapist gets a seven-day link with every number a cancellation test gives, and writes a note back. |
-| 2:12 | "Three ways to search the same table": switch tabs, highlighted measures. | And the site explains what the numbers mean. |
+| 2:12 | /play with Feel neglect on Strong: the left half of every lamp gone, the view sliding back right (`docs/img/readme/neglect.gif`). | And anyone can feel what neglect is like. |
 | 2:16 | Code: `Assets/Scripts/Core`, then the bench chart, then GitHub Actions green. | Every rule is plain TypeScript, tested before Lens Studio opened. CLAD built the scene from our plan-lens brief, and LEAF checks each done criterion. |
-| 2:26 | Bench chart close-up. | Three simulated searchers on two hundred tables prove the report tells left neglect from object neglect. Over two hundred automated tests run on every change. |
+| 2:26 | Bench chart close-up. | Simulated searchers on two hundred tables show the report tells left neglect from object neglect. Over three hundred automated tests run on every change. |
 | 2:36 | Back to the lit table, whole. Text: "Practice tool, not a medical device. Simulated players, not patients." | Purna is a practice tool, not a medical device, and it hasn't met a patient yet. That's next. |
 | 2:43 | Logo: Purna पूर्ण. "purna.dualmindlab.tech". | Purna. Whole. |
 
@@ -94,7 +94,8 @@ Voice is calm and slow, like explaining to a family. Music: none, or a soft orig
 | `devpost/video/thumbnail.png` | YouTube thumbnail | 1280 × 720, the night table with the left half dark and "Look left." |
 | `devpost/video/captions.srt` | YouTube captions | 19 cues, timed to the script above, ends at 2:45 |
 | `01-hero-night-table.mp4` | 0:07–0:15 | 1080p, the site's night table animation |
-| `02-explainer-three-searchers.mp4` | 2:12–2:16 | 1080p, switching the three searchers |
+| `02-explainer-three-searchers.mp4` | spare | 1080p, switching the three searchers |
+| `docs/img/readme/neglect.gif` source | 2:12–2:16 | Re-record at 1080p from /play with Feel neglect on Strong |
 | `03-family-phone-pair-and-dashboard.mp4` | 1:52–2:04 | Phone (780 × 1688): typing the code, the dashboard, a session's replay |
 | `04-therapist-link-and-note.mp4` | 2:04–2:12 | 1080p: share with doctor, the therapist view, a note back |
 | `05-dashboard-dark-broll.mp4` | spare | 1080p dark mode |

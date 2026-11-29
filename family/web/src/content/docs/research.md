@@ -74,6 +74,8 @@ The pattern is the same in many countries: therapy time is scarce, clinics are f
 | Fixed cut-offs give false positives that depend on how many targets were found | [J Int Neuropsychol Soc 2020](https://www.psy.ox.ac.uk/publications/1098321) | No pass or fail; watch change over weeks |
 | Search organisation (order, crossings) measures more than counts | [CancellationTools](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4636511/) | Search order, path crossings, revisits |
 | A VR cancellation task correlated with paper tests | [VR cancellation pilot](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7263018/) | Why a head-worn cancellation task is worth testing |
+| People with neglect mark the middle of a line well to the right | [Reliability of bisection tasks](https://pmc.ncbi.nlm.nih.gov/articles/PMC7718110) | The optional line-halving warm-up, reported as a mean shift |
+| Classic bisection error agrees only loosely with cancellation tests; varying line length and position gives a more sensitive measure (endpoint weightings) | [McIntosh et al. 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5701703) | Five lines of varied length and position, kept beside the table task; endpoint weightings are a possible next measure |
 | Neglect can be worse in far space; VR batteries can test near and far | [Guilbert et al. 2024](https://hal-universite-paris-saclay.archives-ouvertes.fr/LISN/hal-04356042), [EPFL](https://link.springer.com/article/10.1186/s12984-023-01156-1) | A far board 2 m away (add-on) |
 
 ### Safety and platform
@@ -84,6 +86,7 @@ The pattern is the same in many countries: therapy time is scarce, clinics are f
 | About 7% of people have early seizures after a stroke and about 10% develop epilepsy | [Nandan et al. 2023](https://doaj.org/article/61eb6837ea194f9a896517436d04e9a0) | The flash limit and the seizure warning |
 | Snap asks people prone to seizures or with serious conditions to consult a doctor, and to use Spectacles in a clear space away from open flames | [Spectacles safety warnings](https://support.spectacles.com/hc/en-us/articles/26661227553300-Safety-Warnings-Spectacles-24) | The [safety guide](#safety) and the setup reminder |
 | Spectacles are for people 18 and over | [Spectacles age restrictions](https://support.spectacles.com/hc/en-us/articles/30247528956052-Age-Restrictions) | Adults only |
+| About 47% of stroke survivors worldwide live with fatigue | [Global meta-analysis of post-stroke fatigue, 66 studies](https://pubmed.ncbi.nlm.nih.gov/36314998/) | Pause, a break after 10 minutes, and a comfort check whose dizzy answer makes the next session Easy |
 | A Lens that uses the internet loses camera frames, location and audio input; hand tracking still works | [Snap: Internet access](https://developers.snap.com/spectacles/about-spectacles-features/apis/internet-access), [Permissions](https://developers.snap.com/spectacles/permission-privacy/overview?lang=en-US) | Purna needs none of those: no camera, no microphone, no location |
 
 ## How Purna compares
@@ -101,8 +104,9 @@ Negami showed that patients like neglect practice on a tablet. Purna's bet is th
 
 | Question | How we'd answer it |
 |---|---|
-| Is a 4-minute session comfortable for a stroke survivor wearing Spectacles? | Supervised sessions with a therapist present; comfort and fatigue ratings after each |
-| Can people with a weaker hand pinch reliably? | Count missed and accidental pinches in supervised sessions |
+| Is a 4-minute session comfortable for a stroke survivor wearing Spectacles? | Supervised sessions with a therapist present; the built-in Fine / Tired / Dizzy check after each, plus the therapist's own rating |
+| Does line halving on the table track a paper line bisection? | Run both in the same visit and compare the shift over weeks |
+| Can people with a weaker hand pinch reliably? | Count missed and accidental pinches in supervised sessions; compare the possible-slip flag with what the therapist saw; try look to light for those who can't |
 | Is the bell's direction clear on real glasses? | Ask after each hint; compare the next head turn with the cue side |
 | Do Purna's measures agree with standard tests? | Run Purna alongside the Bells Test, the Apples Test and the Catherine Bergego Scale |
 | Is head direction a fair stand-in for gaze? | Compare with eye tracking where available; people can look left with their eyes alone |

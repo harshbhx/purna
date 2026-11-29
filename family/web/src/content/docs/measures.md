@@ -13,6 +13,15 @@ Each session gives a few numbers. Here they are in plain words first, then exact
 
 Every report also says: "Practice result, not a diagnosis."
 
+## Also on the report, when used
+
+| Result | In plain words |
+|---|---|
+| **Line halving** | Only if line halving was on: where the five middles were marked on average, for example "Middles marked 18% to the right". 0% is the true middle |
+| **Possible slips** | Chipped items pinched a second after, and right next to, the last one lit. Probably a slip of the hand, so they're shown with a ? on the replay. They still count in the chipped total |
+| **Rests** | How many times the session was paused, and for how long. Paused time isn't counted in the session's length |
+| **Felt** | What was tapped at the end: Fine, Tired or Dizzy. A tired or dizzy session is expected to be lower |
+
 ## Where the head pointed
 
 After the replay, the table lights up where the head pointed during the task: brighter strips are where it pointed longest. On the family site and in the therapist view, the replay shows the same warm light. A side that stays dark was never looked at, even if a diya there was found by chance. The map splits the table into 14 strips of 5 cm and counts where the centre of the view landed, about ten times a second.
@@ -41,6 +50,10 @@ All positions are in centimetres on the table, with x negative to the left. A di
 | Time by third | Mean seconds to find a diya in the left, centre and right thirds (time since the previous find or the start) |
 | Hints | Hint 1 (bell + pulse) and hint 2 (sweep) counts |
 | Head turn | Maximum yaw left and right; share of samples turned more than 5° left. Sampled at most 10 times a second |
+| Line halving | Five lines 18–30 cm long at varied positions. Per line: (mark − midpoint) / (half the length) × 100; positive = right of true. Reported: the mean over marked lines; unmarked lines are left out |
+| Possible slip | A chipped pinch within 1 s and 12 cm of the previous lit pinch. Flagged, never removed from the chipped counts |
+| Rests | Number of pauses and seconds paused; all timings (session length, time by third, hint delays) use active time only |
+| Comfort | Fine, Tired or Dizzy, tapped after the session. Not a measure of performance; used to read the trend and to set the next suggestion |
 
 The scoring follows published cancellation tests: the Ota test and the Apples Test separate egocentric from allocentric neglect with targets that have a gap on one side, and the Centre of Cancellation summarises spatial bias (Rorden & Karnath). Published cut-offs for those tests **don't** apply to Purna; see [Guide for therapists](#therapists).
 
@@ -52,6 +65,8 @@ Every measure is computed the same way whichever side the session is set for, so
 
 Four scripted searchers played the real Purna engine on 200 table layouts each: one who searches the whole table, one who misses the left of the table, one who misses the left of each diya, and one who misses the right of the table on a session set for the right side. The measures told them apart on every layout. **These are simulated players, not patients.** It shows the arithmetic separates search styles; it says nothing yet about real people.
 
-Sources: [Ota test via Rorden et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC3358702) · [Apples Test scoring](https://pmc.ncbi.nlm.nih.gov/articles/PMC3486857/figure/pone-0047821-g001) · [Rorden & Karnath 2010](https://pmc.ncbi.nlm.nih.gov/articles/PMC3129646) · [Search organisation measures](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4636511/)
+Line halving follows the classic bisection test, where people with left neglect usually mark to the right; on its own it agrees only loosely with cancellation tests, so read it as a trend beside the table, not as a second verdict.
+
+Sources: [Ota test via Rorden et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC3358702) · [Apples Test scoring](https://pmc.ncbi.nlm.nih.gov/articles/PMC3486857/figure/pone-0047821-g001) · [Rorden & Karnath 2010](https://pmc.ncbi.nlm.nih.gov/articles/PMC3129646) · [Search organisation measures](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4636511/) · [Bisection in neglect](https://pmc.ncbi.nlm.nih.gov/articles/PMC7718110) · [McIntosh et al. 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5701703)
 
 Last reviewed: 29 November 2026.

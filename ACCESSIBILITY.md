@@ -17,7 +17,10 @@ Purna is for people after a stroke, and for their families and therapists, many 
 | Keyboard only | A test walks the site with the keyboard: the skip link, tabs with arrow keys, dialogs that open with Enter, close with Escape and give focus back (`e2e/keyboard.spec.ts`) |
 | Reflow | No sideways scrolling from 320 px to 1440 px wide |
 | Reduced motion | With `prefers-reduced-motion`, the night table shows the whole table at once and nothing animates |
-| Language | The family's own screens switch to Hindi, with `lang` set so screen readers pronounce them; the dashboard stays usable and axe-clean in Hindi |
+| Language | The family's own screens switch to English, Español, Français, Português or हिन्दी, with `lang` set so screen readers pronounce them; summaries and report rows are composed in each language's word order; the dashboard stays usable and axe-clean in every one |
+| Low vision and hearing | **Large and clear**: items 30% bigger, a brighter table, stronger outlines, a louder bell (on /play and planned for the Lens) |
+| Motor | **Look to light**: a 1.5-second gaze replaces the pinch; a possible-slip flag stops a shaky hand being read as neglect; nobody has to reach across the body |
+| Fatigue | Pause any time (open palm or a button, the clock stops), a break after 10 minutes, and a Fine / Tired / Dizzy check after each session |
 
 **What's in place:** a skip link on every page; visible focus; labels on every input; charts and replays have text equivalents (each replay describes what was found and missed, and how long the head pointed left); tables that scroll sideways are focusable regions; links in text are underlined; no meaning carried by colour alone (left and right also differ by line style); a light/dark switch in every header that remembers your choice; no cookies and no sign-up forms.
 
@@ -37,7 +40,7 @@ Purna is for people after a stroke, and for their families and therapists, many 
 ## Known gaps
 
 - **Nobody with neglect has used Purna yet.** Automated checks can't tell us whether it's comfortable or clear for a stroke survivor. That needs sessions with real people and their therapists.
-- The Lens itself is only Hindi-ready on the website side; the glasses' text is English for now.
+- The glasses' text (setup panel and report) is English for now; the task itself uses no words. The therapist view and the printed summary are English.
 - Automated tools find roughly a third to a half of accessibility problems. We'd rather hear about the rest than guess.
 
 ## Tell us

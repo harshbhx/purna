@@ -1,4 +1,4 @@
-import { ArrowLeftRight, BellRing, Clock, Glasses, Hand, Languages, Lock, MessageSquareOff, Route, Send, Shapes, ShieldCheck, Trash2 } from "lucide-react";
+import { ArrowLeftRight, BellRing, Clock, Eye, Glasses, Hand, Languages, Lock, MessageSquareOff, Pause, Printer, Route, Send, Shapes, ShieldCheck, Trash2, ZoomIn } from "lucide-react";
 import { useMemo, useState, type FormEvent } from "react";
 import { DotBackground } from "@/components/aceternity/dot-background";
 import { LampContainer } from "@/components/aceternity/lamp";
@@ -167,7 +167,11 @@ export function Landing({ demo, onPaired, onExample }: { demo: SessionJson[]; on
               { icon: <ArrowLeftRight />, t: "Left or right", b: "Set for the side that’s harder to notice. Hints, the beam and the warm-up follow." },
               { icon: <Shapes />, t: "Lamps, cups or apples", b: "Pick what feels familiar at home. The task and every number stay the same." },
               { icon: <MessageSquareOff />, t: "No reading, no speech", b: "Nothing in the Lens needs words, so it suits people with aphasia, in any language." },
-              { icon: <Languages />, t: "Family site in three languages", b: "English, Español and हिन्दी for the family’s screens." },
+              { icon: <Languages />, t: "Family site in five languages", b: "English, Español, Français, Português and हिन्दी for the family’s screens." },
+              { icon: <Pause />, t: "Rest when tired", b: "An open palm pauses. A break after 10 minutes. Fine, tired or dizzy after each session shapes the next." },
+              { icon: <Eye />, t: "Look to light", b: "Can’t pinch? Rest your view on a lamp for a moment and it lights." },
+              { icon: <ZoomIn />, t: "Large and clear", b: "Bigger lamps, a brighter table and a louder bell for low vision or hearing." },
+              { icon: <Printer />, t: "One page for the therapist", b: "Every number, the trend and the latest search, printed on a single A4 page." },
             ].map((x) => (
               <li key={x.t} className="flex gap-3 rounded-2xl border border-border bg-card p-4 [&_svg]:size-5 [&_svg]:shrink-0 [&_svg]:text-flame">
                 {x.icon}

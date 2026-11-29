@@ -14,7 +14,7 @@ Everything you need to judge Purna in a few minutes, with links to the evidence.
 
 | Step | Where | What you'll see |
 |---|---|---|
-| 1 | [**Try the table**](https://purna.dualmindlab.tech/play) (headphones on) | The Lens's engine in your browser, in a 3D dining room seen through simulated Spectacles: diyas appear only inside the display's frame; stall on the right and the bell rings in your left ear; then your replay, the warm attention map and the report. Tick **Feel neglect** for a second go |
+| 1 | [**Try the table**](https://purna.dualmindlab.tech/play) (headphones on) | The Lens's engine in your browser, in a 3D dining room seen through simulated Spectacles: diyas appear only inside the display's frame; stall on the right and the bell rings in your left ear; then your replay, the warm attention map and the report. Then pick **Feel neglect: Strong** for a second go: the left half of every lamp is gone and the view keeps sliding back right. Try **Line halving first** and **Pause**, and tap how it felt at the end |
 | 2 | [purna.dualmindlab.tech](https://purna.dualmindlab.tech) | The night table: the right half lights, the left stays dark, the bell, then whole |
 | 3 | **See an example** on the home page | A family's dashboard from 9 simulated sessions, clearly labelled; open any session for its replay |
 | 4 | **Three ways to search the same table** on the home page | One layout played by three simulated searchers; switch them and watch which measures give each one away |
@@ -23,7 +23,7 @@ Everything you need to judge Purna in a few minutes, with links to the evidence.
 
 **Running the Lens:** open the repo folder in Lens Studio 5.x and press Preview. Pick **Standard**, then **Start**. Light the right-side diyas and wait 6 s for the bell from the left. Light everything, watch the replay, read the report. In Interactive Preview, right-drag turns your head and a click is a pinch.
 
-**Numbers and research:** [Results so far](https://purna.dualmindlab.tech/docs#results) has every number we've measured (the patient bench, 303 tests, accessibility); [Research](https://purna.dualmindlab.tech/docs#research) has every source and a pilot proposal; [Evidence and limits](https://purna.dualmindlab.tech/docs#evidence) has the research behind each choice; the [glossary](https://purna.dualmindlab.tech/docs#glossary) explains the terms.
+**Numbers and research:** [Results so far](https://purna.dualmindlab.tech/docs#results) has every number we've measured (the patient bench, 324 tests, accessibility); [Research](https://purna.dualmindlab.tech/docs#research) has every source and a pilot proposal; [Evidence and limits](https://purna.dualmindlab.tech/docs#evidence) has the research behind each choice; the [glossary](https://purna.dualmindlab.tech/docs#glossary) explains the terms.
 
 ## Where each criterion is answered
 
@@ -32,7 +32,7 @@ Everything you need to judge Purna in a few minutes, with links to the evidence.
 | **Stage One: planned with plan-lens** | [`devpost/plan-lens-answers.md`](devpost/plan-lens-answers.md) and the brief it produced, [`devpost/design-brief.md`](devpost/design-brief.md) |
 | **Stage One: built with CLAD and the Lens Studio MCP, runs in the preview** | The Lens Studio project at the repo root; CLAD's prompts in [`docs/05-PROMPTS.md`](docs/05-PROMPTS.md); LEAF scenarios in `Assets/Tests` |
 | **Design** | One moment done well; layout in centimetres for a seated person; colours for an additive display; no score, timer or failure sound during the task; sounds made for it ([design](docs/02-DESIGN.md)) |
-| **Technical** | Logic in plain TypeScript shared by the Lens and Node, tested before Lens Studio opened; a contract test proves every session the engine can produce passes the server; the same engine runs in the browser at /play; rate limits, hashed keys, a strict CSP; 303 automated tests on every pull request ([testing](docs/06-TESTING.md)) |
+| **Technical** | Logic in plain TypeScript shared by the Lens and Node, tested before Lens Studio opened; a contract test proves every session the engine can produce passes the server; the same engine runs in the browser at /play; rate limits, hashed keys, a strict CSP; 324 automated tests on every pull request ([testing](docs/06-TESTING.md)) |
 | **Innovation** | Cancellation-test measures from a pinch log and head yaw on real furniture; chipped diyas that separate "my left" from "each object's left"; a replay and an **attention map** that show a person their own blind half; the **therapist sets the next session** from a read-only link; anyone can **play the table in a browser** and **feel neglect** ([research](docs/10-RESEARCH.md)) |
 | **Presentation** | This page, the [README](README.md), the [Devpost story](devpost/STORY.md), the video, and a live site with labelled examples |
 
@@ -42,7 +42,7 @@ Everything you need to judge Purna in a few minutes, with links to the evidence.
 |---|---|
 | Core logic (layout, hints, beam fading, metrics, attention map, report, next-session choice) | Logic proven: unit tests, 99.0% line coverage |
 | Do the measures tell search styles apart? | Logic proven on **simulated players** (200 layouts each); not yet on patients |
-| Purna Family (site, API, database, therapist view) | Works end to end in Chrome on phone and desktop; WCAG 2.1 AA checked with axe; the family dashboard also in Hindi |
+| Purna Family (site, API, database, therapist view) | Works end to end in Chrome on phone and desktop; WCAG 2.1 AA checked with axe; the family's screens in English, Español, Français, Português and हिन्दी; a one-page printed summary for the therapist |
 | The Lens | Built by CLAD; LEAF results are in the README |
 | How it feels to a stroke survivor | **Feel unproven.** Not yet tried with patients or therapists |
 
@@ -66,7 +66,7 @@ Purna is a practice tool, not a medical device. It doesn't diagnose or treat. Th
 
 **What happens to the data?** Nothing identifying leaves the glasses. Sharing is off by default. Keys are stored as one-way hashes, doctor links expire, data from glasses that are never paired is deleted after 30 days, and one button deletes everything. Details: [privacy](https://purna.dualmindlab.tech/docs#privacy).
 
-**Is it safe for stroke survivors?** It's designed to be gentle: seated, about four minutes, a carer nearby, no flashing (nothing changes brightness more than three times a second, because seizures are common after stroke), and a reminder on the setup panel. The [safety guide](https://purna.dualmindlab.tech/docs#safety) says who should ask a doctor first and when to stop. It hasn't been tried with patients.
+**Is it safe for stroke survivors?** It's designed to be gentle: seated, about four minutes, a carer nearby, pause any time with an open palm, a break suggested after 10 minutes, a Fine / Tired / Dizzy check after every session (dizzy shows stop advice and makes the next session Easy), no flashing (nothing changes brightness more than three times a second, because seizures are common after stroke), and a reminder on the setup panel. The [safety guide](https://purna.dualmindlab.tech/docs#safety) says who should ask a doctor first and when to stop. It hasn't been tried with patients.
 
 **What did AI tools do?** Claude wrote most of the code, tests and docs with Harsh directing, reviewing and testing; CLAD built the Lens scene in Lens Studio. Third-party code and fonts are credited in [`family/THIRD_PARTY.md`](family/THIRD_PARTY.md).
 

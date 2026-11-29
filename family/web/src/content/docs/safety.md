@@ -36,11 +36,14 @@ Purna doesn't watch for any of these, and a session result can never rule a stro
 
 ## During a session
 
-- A session is about **four minutes**. Take a break between sessions, and don't use the display for long stretches.
+- A session is about **four or five minutes**. Take a break between sessions, and don't use the display for long stretches. After 10 minutes of practice in one sitting, Purna suggests a break.
+- **Pause at any time:** an open palm, or **Pause** on the panel, freezes the task and the clock. Nothing counts against the person while paused.
 - Turn the head **only as far as is comfortable**. The exercise asks for head turns to the left; it never needs a quick or forced movement.
 - The pinch can be done with a hand resting in the lap: nobody needs to reach across the body.
 
 **Stop straight away and take the glasses off if the person feels** dizzy, sick, a headache, eye strain, neck pain, unusually tired, hot or uncomfortable where the glasses touch, or anything else unusual. Rest, and don't start again that day. If it happens again, tell the therapist before the next session.
+
+At the end of each session Purna asks how it felt: **Fine, Tired or Dizzy**. Dizzy shows this advice on the spot, is saved with the session for the therapist, and makes the next suggested session Easy, with a reminder to rest first. **Sudden** dizziness, especially with any of the signs above, is an emergency: call your emergency number.
 
 **If anyone has a seizure, loss of awareness, or eye or muscle twitching,** stop, keep them safe, call your emergency number, and don't use Purna again unless their doctor says it's safe.
 
@@ -50,6 +53,7 @@ Purna doesn't watch for any of these, and a session result can never rule a stro
 - **No failure sounds and no scores during the task.** Wrong pinches only make a quiet tick.
 - **Hints point to a side, never to an answer,** so the person isn't rushed.
 - **Plain results,** always labelled "Practice result, not a diagnosis."
+- **Slips aren't mistakes.** A chipped item pinched a second after, and right next to, the last one is flagged as a possible slip of the hand, so a tremor isn't read as a symptom.
 
 ## What Purna is not
 
@@ -63,4 +67,4 @@ If something about Purna seemed unsafe, even if nothing happened, please tell us
 
 Sources: [Snap Spectacles safety warnings](https://support.spectacles.com/hc/en-us/articles/26661227553300-Safety-Warnings-Spectacles-24) · [Spectacles age restriction](https://support.spectacles.com/hc/en-us/articles/30247528956052-Age-Restrictions) · [W3C: three flashes limit](https://www.w3.org/WAI/WCAG20/Understanding/three-flashes-or-below-threshold) · [Post-stroke seizures meta-analysis, 2023](https://doaj.org/article/61eb6837ea194f9a896517436d04e9a0) 
 
-Last reviewed: 28 November 2026.
+Last reviewed: 29 November 2026.

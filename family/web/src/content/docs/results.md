@@ -31,18 +31,22 @@ Three scripted searchers each played the real engine on the same 200 table layou
 
 A fourth searcher is the left-neglect searcher mirrored, on sessions set for the right side, over the same 200 layouts. It found 64.8% of right diyas (every left one), needed 2.89 hints a session, and scored a Centre of Cancellation of −0.198 and an egocentric asymmetry of −0.224: the same size as the left-neglect searcher, with the sign flipped. Its furthest turn right averaged 16.6° against the healthy searcher's 23.1°, and its head pointed at the right half of the table 5.9% of the time against 50.4%. On 195 of 200 layouts it missed at least one right diya. Every hint it heard came from the right.
 
+### Line halving
+
+On 100 layouts with the line-halving warm-up, the healthy searcher marked the middles −0.1% from true on average, the left-neglect searcher +17.4% (to the right), the object-neglect searcher +5.0%, and the right-neglect searcher −17.4% (to the left). The table task that follows runs as normal.
+
 The checks run on every change: for example, on every layout the left-neglect searcher's Centre of Cancellation is at least the healthy searcher's, it needs at least one hint, and it spends less time turned left.
 
 ## Automated tests
 
 | Part | Tests | What they cover |
 |---|---|---|
-| The engine (the logic the glasses run) | 90 | Table layouts on 500 random seeds at every level, hint timing to the frame, beam fading, left and right sides, every measure, the attention map, the next-session choice, and each sound against its design. 99% of the engine's lines run under test |
-| The server and database | 86 | Every route and error, field-by-field checks on every session, the engine-to-server contract over every level and add-on, rate limits, data clean-up, and the therapist's next-session plan |
-| The website's components | 74 | Charts and replays, the family and therapist views, the browser table on the real engine, the docs, Hindi and Spanish, light and dark |
-| The website end to end | 53 on a phone and a desktop | Real Chrome against the real build: pairing, sharing with a doctor, notes, the next-session plan, deleting everything, the browser table, a keyboard-only walk |
+| The engine (the logic the glasses run) | 105 | Table layouts on 500 random seeds at every level (and in large mode on every seed), hint timing to the frame, beam fading, left and right sides, every measure, line halving, pause and breaks, the comfort check, possible slips, look to light, the attention map, the next-session choice, and each sound against its design. 99% of the engine's lines run under test |
+| The server and database | 87 | Every route and error, field-by-field checks on every session, the engine-to-server contract over every level and add-on, rate limits, data clean-up, and the therapist's next-session plan |
+| The website's components | 77 | Charts and replays, the family and therapist views, the one-page summary, leaving tired days out, the browser table on the real engine, the docs, all five languages, light and dark |
+| The website end to end | 55 on a phone and a desktop | Real Chrome against the real build: pairing, sharing with a doctor, notes, the next-session plan, the printed summary, deleting everything, the browser table with line halving, pause, Feel neglect and the comfort check, a keyboard-only walk |
 
-Every change runs all 303 tests on GitHub before it can be merged, and the live site is checked after each release and once a day.
+Every change runs all 324 tests on GitHub before it can be merged, and the live site is checked after each release and once a day.
 
 ## Accessibility checks
 
@@ -61,4 +65,4 @@ See [Accessibility](#accessibility) for what these checks can't catch.
 
 These are the next steps. See [Evidence and limits](#evidence).
 
-Last reviewed: 28 November 2026.
+Last reviewed: 29 November 2026.

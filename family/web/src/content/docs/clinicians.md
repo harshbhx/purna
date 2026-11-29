@@ -41,6 +41,11 @@ We don't ask you to endorse Purna, recommend it to patients or share any patient
 | Search organisation | Path crossings, revisits and time to find a diya in each third of the table |
 | Hints | How often the bell and the left beam were needed |
 | Attention map | How much of the task the head pointed at each part of the table |
+| Line halving *(optional)* | Mean shift of five marked middles from the true middle, % of half the line, + to the right |
+| Possible slips | Chipped items pinched within 1 s and 12 cm of the last lit one: likely a slip of the hand, still counted, yours to judge |
+| Felt, and rests | The patient's one-tap Fine / Tired / Dizzy after each session, and pauses taken |
+
+One button prints all of it on a single A4 page, and you can leave tired or dizzy sessions out of the trend.
 
 Every number comes with a plain-language line, and nothing is shown as a pass or a fail. Purna's 12 whole and 12 chipped diyas aren't a validated test, so published cut-offs don't carry over. The point is change over time in someone you've already assessed.
 
@@ -48,7 +53,7 @@ Every number comes with a plain-language line, and nothing is shown as a pass or
 
 | Proven so far | Not yet known |
 |---|---|
-| The scoring follows published cancellation-test methods, and 303 automated tests check it on every change | How comfortable a four-minute session is for a stroke survivor |
+| The scoring follows published cancellation-test methods, and 324 automated tests check it on every change | How comfortable a four-minute session is for a stroke survivor |
 | On a bench of simulated players (not patients), the measures separate a typical search, a left-neglect search and a disorganised search on 200 layouts each | Whether people with a weaker hand can pinch reliably |
 | Nothing flashes more than three times a second; the warm-up only moves left | Whether Purna's numbers agree with the Bells Test, the Apples Test or the Catherine Bergego Scale |
 | The family site passes automated accessibility checks on every screen | Whether head direction is a fair stand-in for gaze |
