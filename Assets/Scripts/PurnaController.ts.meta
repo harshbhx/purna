@@ -24,11 +24,14 @@
   VersionPatch: 0
   VersionPrerelease: ""
   UpdateOrder: 0
+  RunInEditor: false
   ComponentUid: 2e7a0599-fc79-4178-acac-3c2da703283c
   ExportUid: 00000000-0000-0000-0000-000000000000
   PackagePolicy: CanBeUnpacked
   ScriptInputsHidden:
     autoStart: false
+    beamMaterial: false
+    bellSound: false
     boxMesh: false
     camera: false
     clayMaterial: false
@@ -41,6 +44,7 @@
     sphereMesh: false
     table: false
     tickSound: false
+    useYawOverride: false
     yawOverrideDeg: false
   ScriptTypesHidden:
     {}
@@ -53,6 +57,7 @@
   DefaultScriptInputs:
     - seed: !<float> 7.000000
       autoStart: true
+      useYawOverride: false
       yawOverrideDeg: !<float> 0.000000
       fastHints: false
       preset: standard
@@ -65,12 +70,15 @@
       flameMaterial: !<reference.Material> 00000000-0000-0000-0000-000000000000
       lightSound: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
       tickSound: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
+      bellSound: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
+      beamMaterial: !<reference.Material> 00000000-0000-0000-0000-000000000000
   ScriptTypes:
     -
       {}
   InputLines:
     - // @input float seed = 7
     - // @input bool autoStart = true
+    - // @input bool useYawOverride
     - // @input float yawOverrideDeg
     - // @input bool fastHints
     - '// @input string preset = "standard"'
@@ -83,3 +91,5 @@
     - // @input Asset.Material flameMaterial
     - // @input Asset.AudioTrackAsset lightSound
     - // @input Asset.AudioTrackAsset tickSound
+    - // @input Asset.AudioTrackAsset bellSound
+    - // @input Asset.Material beamMaterial
