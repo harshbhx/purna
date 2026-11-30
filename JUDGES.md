@@ -23,6 +23,8 @@ Everything you need to judge Purna in a few minutes, with links to the evidence.
 
 **Running the Lens:** open the repo folder in Lens Studio and press Preview. The project was saved with Lens Studio 5.25.0; an older version asks to upgrade it, and if it will not open, the demo video shows the whole session. Pick **Standard**, then **Start**. Light the right-side diyas and wait for the bell from the left (6 s at first; the wait then follows your pace). Light everything, watch the replay, read the report. In Interactive Preview, right-drag turns your head and a click is a pinch.
 
+**Clinicians:** I cold-emailed researchers and clinicians who study neglect: 74 emails to 22 countries and regions by 30 Nov. Three researchers replied in five emails, and each reply became a merged pull request the same day: a sound check, the therapist's choice of hint, an adaptive wait, the attention map over time, a simulated hemianopia check and a "search started" measure. Who they are, what they said and what changed: [README: Built with the people who study neglect](https://github.com/harshbhx/purna#-built-with-the-people-who-study-neglect).
+
 **Numbers and research:** [Results so far](https://purna.dualmindlab.tech/docs#results) has every number we've measured (the patient bench, 361 tests, accessibility); [Research](https://purna.dualmindlab.tech/docs#research) has every source and a pilot proposal; [Evidence and limits](https://purna.dualmindlab.tech/docs#evidence) has the research behind each choice; the [glossary](https://purna.dualmindlab.tech/docs#glossary) explains the terms.
 
 ## Where each criterion is answered

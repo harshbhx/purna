@@ -18,7 +18,7 @@
 
 🌐 **English** &nbsp;|&nbsp; [Español](README.es.md) &nbsp;|&nbsp; [Français](README.fr.md) &nbsp;|&nbsp; [Português](README.pt.md) &nbsp;|&nbsp; [हिन्दी](README.hi.md)
 
-**[For judges](JUDGES.md)** &nbsp;·&nbsp; [Features](#-what-no-one-else-does) &nbsp;·&nbsp; [How it works](#-a-session-in-five-minutes) &nbsp;·&nbsp; [Numbers](#-by-the-numbers) &nbsp;·&nbsp; [Research](#-the-research-behind-it) &nbsp;·&nbsp; [Built with](#-how-its-built) &nbsp;·&nbsp; [Tests](#-tests) &nbsp;·&nbsp; [Accessibility](ACCESSIBILITY.md)
+**[For judges](JUDGES.md)** &nbsp;·&nbsp; [Features](#-what-no-one-else-does) &nbsp;·&nbsp; [How it works](#-a-session-in-five-minutes) &nbsp;·&nbsp; [Numbers](#-by-the-numbers) &nbsp;·&nbsp; [Clinicians](#-built-with-the-people-who-study-neglect) &nbsp;·&nbsp; [Research](#-the-research-behind-it) &nbsp;·&nbsp; [Built with](#-how-its-built) &nbsp;·&nbsp; [Tests](#-tests) &nbsp;·&nbsp; [Accessibility](ACCESSIBILITY.md)
 
 </div>
 
@@ -187,31 +187,51 @@ sequenceDiagram
 
 <sub>Three scripted searchers play the real engine on the same 200 layouts. <b>Simulated players, not patients</b>: this shows the measures separate search styles, not that Purna helps anyone. Details: <a href="https://purna.dualmindlab.tech/docs#results">Results so far</a>.</sub>
 
-## ✦ What clinicians told us, and what changed
+## ✦ Built with the people who study neglect
 
-We wrote to researchers and clinicians who work on neglect and asked each one specific question. Two answered on the first day, and both answers changed Purna.
+I'm an engineering student, not a clinician. So before claiming anything, I wrote to the people who do this work, and asked each of them one real question.
 
-**"Neglect is supramodal."** A neuropsychologist who leads a neurovisual rehabilitation service pointed out that neglect can affect hearing as well as sight. For someone who also has auditory neglect, a bell from the left may go unheard or be heard on the wrong side, and pull attention the wrong way. He also knew of no evidence for our fixed 6-second wait, and suggested letting it follow the person's exploration and pace, then studying the timing. So now:
+<table>
+<tr>
+<td align="center" width="25%"><h3>74</h3><sub>personal emails delivered by 30 Nov 2026, to researchers and clinicians in <b>22 countries and regions</b>; more go out each day</sub></td>
+<td align="center" width="25%"><h3>3</h3><sub>researchers replied in the first two days, in <b>5 emails</b></sub></td>
+<td align="center" width="25%"><h3>4</h3><sub>pull requests merged the same day, each one a reply turned into a change in Purna</sub></td>
+<td align="center" width="25%"><h3>0</h3><sub>endorsements asked for, and no patient data. Every email offered a way to say no</sub></td>
+</tr>
+</table>
 
-- **A 20-second sound check** plays six bells, three from each side, and asks where each came from. If the bells are placed reliably, the hint uses **bell and beam**; if a bell from the neglected side is missed or heard on the wrong side, it suggests the **beam only**. It's a quick screen to choose the hint, not a hearing test.
-- **The therapist chooses how the hint is given**, bell and beam, bell only or beam only, in the next-session plan, and the latest sound check is shown beside the choice.
-- **The wait adapts to the person.** It starts at the therapist's setting, then moves halfway toward twice the person's median time per unaided find, staying between half and double the starting wait. **Every wait a hint used is logged** in the session and shown to the therapist, so the timing can be studied rather than assumed.
+**How the outreach works.** The list started from authors of 2022–2026 papers on spatial neglect found through PubMed and Europe PMC, plus rehabilitation clinicians, with addresses as printed on their papers or institution pages. Each email opens with that person's own work and asks one question it raises for Purna, with links to the browser version, the example therapist view and a five-minute summary for clinicians. Emails go out a few at a time, in each person's morning. Every reply is read in full, answered, and turned into an issue the same day.
 
-**Compare maps, not single sessions.** [Dr. Ivan De Boi](https://ivandeboi.github.io/) and colleagues at the University of Antwerp, who assess neglect in 3D with targets that adapt to each person, explained that adaptive targets make two sessions hard to compare directly, so they compare the resulting heatmaps over time and see some patients improve. Purna keeps the number of targets and the rules that spread them the same every session, and the therapist view now has an **attention map over time**: one row per session, so the maps are compared side by side, not one session at a time.
+### What they told us, and what changed
 
-| Who | Their published work on neglect | What they told us | What it changed |
-|---|---|---|---|
-| Dr. Ivan De Boi, FWO postdoctoral fellow, University of Antwerp ([homepage](https://ivandeboi.github.io/)), with colleagues | De Boi, Embrechts, Schatteman, Penne, Truijen, Saeys, *Assessment and treatment of visuospatial neglect using active learning with Gaussian processes regression*, Artificial Intelligence in Medicine 149 (2024), [doi:10.1016/j.artmed.2024.102770](https://doi.org/10.1016/j.artmed.2024.102770) ([open preprint](https://arxiv.org/abs/2310.13701)) | Compare heatmaps over time, not single sessions (email, 30 Nov 2026; named with permission) | Fixed target rules; the attention map over time in the therapist view |
-| A neuropsychologist who leads a neurovisual rehabilitation service | Published on sound and touch cues for neglect in head-mounted displays | Neglect is supramodal, a bell can mislead; no evidence for a fixed 6 s wait (email, 29 Nov 2026; name added once he agrees) | The sound check, the choice of hint, the adaptive logged wait |
+| Who | What they told us | What changed in Purna |
+|---|---|---|
+| A neuropsychologist who leads a neurovisual rehabilitation service *(named once he agrees)* | Neglect is supramodal: with auditory neglect a bell from the left can go unheard or be heard on the wrong side, and pull attention the wrong way. There's no evidence for a fixed 6-second wait | **A 20-second sound check** that suggests bell and beam, or the beam alone; **the therapist chooses the hint**; **the wait adapts** to the person, and every wait is logged ([#139](https://github.com/harshbhx/purna/pull/139)) |
+| **Dr. Ivan De Boi** and colleagues, University of Antwerp ([homepage](https://ivandeboi.github.io/)) | Targets that adapt to each person make two sessions hard to compare; compare heatmaps over time instead | Purna keeps its target rules fixed, and the therapist view shows **the attention map over time**, one row per session ([#141](https://github.com/harshbhx/purna/pull/141)) |
+| **Dr. Peii (Peggy) Chen**, Kessler Foundation, Center for Stroke Rehabilitation Research | How would someone with **hemianopia** but no neglect score? If like neglect, what does that say about specificity? | A **simulated hemianopia player** on the bench, which the measures don't read as neglect; docs say plainly that Purna diagnoses neither ([#143](https://github.com/harshbhx/purna/pull/143)) |
+| **Dr. Chen**, second email | Define and measure neglect first; without an outcome measure you can't show it got better. She shared her new paper and the KF-NAP Plus manual | **KF-NAP Plus**, scored by a trained examiner, is the outcome measure for any pilot; Purna now reports **where the search started** ([#145](https://github.com/harshbhx/purna/pull/145)) |
 
-**"How would someone with hemianopia do?"** Dr. Peii (Peggy) Chen, who directs the Spatial Attention, Awareness, and Ability Lab at the Kessler Foundation's Center for Stroke Rehabilitation Research and leads the KF-NAP assessment of neglect in daily life, asked the hardest question: if a person with a visual field cut (no neglect) behaves like a person with neglect, what does that say about sensitivity and specificity? Purna isn't an assessment and doesn't diagnose either condition, but the measures should not confuse them. The published pattern for a field cut without neglect is near-normal cancellation, compensatory head and eye turns toward the blind side, and line halving *toward* the blind side, the opposite of neglect ([Barton & Black, 1998](https://doi.org/10.1136/jnnp.64.5.660)). So the patient bench now has a **simulated hemianopia player**: on 50 layouts it finds every left diya, needs no hints, spends more head time on the left than a typical searcher, and halves lines toward the blind side, so it is not read as neglect. Real people with hemianopia but no neglect belong in any pilot, to measure specificity properly.
+<details>
+<summary><b>The changes in detail</b></summary>
+<br>
 
-**"Define and measure neglect first."** In a second email Dr. Chen pointed out that an intervention is only as good as its outcome measure: without one you can't know whether neglect is reduced. She shared her new paper on a modified Baking Tray Test ([Chen, Boukrina & Rusco, 2026](https://doi.org/10.1080/23279095.2026.2729519)), which finds that no single test catches every case and that tests often disagree, and the *KF-NAP Plus* manual, which scores neglect in 13 everyday activities (the extended Catherine Bergego Scale) plus the person's own rating of their difficulties. So:
+- **Sound check.** Six bells, three from each side in a random order; the person says where each came from. If at least two of three are placed right on each side and none from the neglected side is heard on the other, it suggests bell and beam; otherwise the beam alone. A quick screen to choose the hint, not a hearing test.
+- **Adaptive, logged wait.** It starts at the therapist's setting, then moves halfway toward twice the person's median time per unaided find, between half and double the start. Every wait a hint used is saved in the session, so the timing can be studied rather than assumed.
+- **Attention map over time.** One row per session, oldest at the top, shaded by where the head pointed, so maps are compared side by side instead of one session at a time.
+- **Hemianopia versus neglect.** The published pattern for a field cut without neglect is near-normal cancellation, compensatory turns toward the blind side, and line halving *toward* the blind side, the opposite of neglect ([Barton & Black, 1998](https://doi.org/10.1136/jnnp.64.5.660)). On 50 layouts the simulated hemianopia player finds every left diya, needs no hints, spends about 50% of head time on the left (typical searcher about 40%, neglect about 4%) and halves lines about 10% toward the blind side. Real people with hemianopia but no neglect belong in any pilot.
+- **Where the search started.** In the largest study of neglect tests, the starting point was the most sensitive paper-and-pencil measure ([Azouvi et al., 2002](https://doi.org/10.1136/jnnp.73.2.160)). The therapist view names the third of the table where the first diya was lit, and flags a start on the far side. On the bench, typical and hemianopia searchers start in the left third on average, neglect searchers on the right.
+- **Outcome measure.** Dr. Chen's paper finds that no single test catches every case and that tests often disagree ([Chen, Boukrina & Rusco, 2026](https://doi.org/10.1080/23279095.2026.2729519)). So any pilot will use KF-NAP Plus (13 everyday activities, the extended Catherine Bergego Scale, plus the person's own ratings) with a cancellation test alongside; Purna's numbers are practice data compared against those, never instead of them.
 
-- **Any pilot will use KF-NAP Plus, administered by a trained examiner, as the outcome measure**, with a standard cancellation test alongside. Purna's own numbers are practice data, compared against those, never instead of them.
-- **Purna now reports where the search started.** Her paper notes that the starting position of a cancellation test can reveal neglect even when nothing is missed, and that a digital task can capture it automatically. In the largest study of neglect tests, the starting point was the most sensitive paper-and-pencil measure ([Azouvi et al., 2002](https://doi.org/10.1136/jnnp.73.2.160)). On the bench, typical and hemianopia searchers start in the left third on average and neglect searchers on the right.
+</details>
 
-<sub>Feedback on a design, not an endorsement: nobody has tried Purna with patients yet. The original emails are kept and can be shown to the judges on request.</sub>
+### How we credit them
+
+- **Named only with written permission**, and described without a name until then.
+- **Their words are paraphrased**; nothing is quoted without a yes.
+- **Feedback on a design, not an endorsement.** Nobody has tried Purna with patients yet.
+- **Checkable.** Each named person links to their own published work, and the original emails can be shown to the judges on request.
+
+**Acknowledgements.** Thank you to Dr. Ivan De Boi and colleagues (University of Antwerp; personal communication, 30 Nov 2026) and Dr. Peii Chen (Kessler Foundation; personal communication, 30 Nov 2026) for their time and their questions. Their published work: De Boi et al., *Artificial Intelligence in Medicine* 149 (2024), [doi:10.1016/j.artmed.2024.102770](https://doi.org/10.1016/j.artmed.2024.102770); Chen, Boukrina & Rusco, *Applied Neuropsychology: Adult* (2026), [doi:10.1080/23279095.2026.2729519](https://doi.org/10.1080/23279095.2026.2729519).
 
 ## ✦ The research behind it
 
