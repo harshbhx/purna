@@ -1,6 +1,20 @@
 // Turns a purna.session.v1 into what the screens show.
 import { fix, pct, titleCase } from "./format";
 import type { SessionCard, SessionJson } from "./types";
+import { searchStart, thirdOf } from "../../../../Assets/Scripts/Core/Metrics";
+import { NEAR_FIELD } from "../../../../Assets/Scripts/Core/PurnaTypes";
+
+/**
+ * Where the search started, in words: "Left third (−0.62)". In cancellation tests the starting point is among
+ * the most sensitive signs of neglect (Azouvi et al., 2002). Null if nothing was lit.
+ */
+export function startWords(s: SessionJson): string | null {
+  const x = searchStart(NEAR_FIELD, s.near.items, s.near.events);
+  if (x === null) return null;
+  const third = thirdOf(x);
+  const away = (sessionSide(s) === "L" && third === "right") || (sessionSide(s) === "R" && third === "left");
+  return `${third[0].toUpperCase()}${third.slice(1)} third (${x.toFixed(2)})${away ? ", away from the neglected side" : ""}`;
+}
 
 /** The neglected side a session was set for; sessions from before the setting are left. */
 export const sessionSide = (s: SessionJson): "L" | "R" => (s.settings?.side === "R" ? "R" : "L");
@@ -98,6 +112,7 @@ export function therapistRows(s: SessionJson): [string, string][] {
     ["Left found", `${n.leftHits}/${n.leftTotal} (${pct(n.leftTotal ? n.leftHits / n.leftTotal : null)})`],
     ["Right found", `${n.rightHits}/${n.rightTotal} (${pct(n.rightTotal ? n.rightHits / n.rightTotal : null)})`],
     ["Centre of Cancellation", fix(n.coc)],
+    ...(startWords(s) ? [["Search started", startWords(s)!] as [string, string]] : []),
     ["Egocentric asymmetry", fix(n.egoAsym)],
     ["Allocentric asymmetry", String(n.alloAsym)],
     ["Best r (search order)", fix(n.bestR)],

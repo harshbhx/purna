@@ -11,7 +11,7 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/ci.yml?branch=main&style=flat-square&label=CI&logo=githubactions&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/ci.yml)
 [![Live](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/live.yml?branch=main&style=flat-square&label=live%20site&logo=cloudflare&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/live.yml)
 [![Uptime](https://img.shields.io/website?url=https%3A%2F%2Fpurna.dualmindlab.tech%2Fapi%2Fv1%2Fhealth&style=flat-square&label=purna.dualmindlab.tech&labelColor=17140f&up_message=online)](https://purna.dualmindlab.tech)
-![Tests](https://img.shields.io/badge/tests-356%20passing-047857?style=flat-square&labelColor=17140f)
+![Tests](https://img.shields.io/badge/tests-361%20passing-047857?style=flat-square&labelColor=17140f)
 ![Coverage](https://img.shields.io/badge/engine%20coverage-99%25-047857?style=flat-square&labelColor=17140f)
 [![WCAG 2.1 AA](https://img.shields.io/badge/WCAG%202.1-AA%20checked-1f6feb?style=flat-square&labelColor=17140f)](ACCESSIBILITY.md)
 [![MIT](https://img.shields.io/badge/license-MIT-c2410c?style=flat-square&labelColor=17140f)](LICENSE)
@@ -171,7 +171,7 @@ sequenceDiagram
 <td align="center" width="25%"><h3>4.4%</h3><sub>of the time the simulated <b>left-neglect</b> searcher's head pointed at the left half of the table, against <b>49.9%</b> for the healthy one</sub></td>
 <td align="center" width="25%"><h3>196 / 200</h3><sub>layouts where it missed at least one left diya; on the other 4, hints and head turn still gave it away</sub></td>
 <td align="center" width="25%"><h3>5.6</h3><sub>chipped-on-left diyas lit per session by the <b>object-neglect</b> searcher, against 0 for the others</sub></td>
-<td align="center" width="25%"><h3>356</h3><sub>automated tests on every change, 99% of the engine's lines covered, axe-checked in light and dark</sub></td>
+<td align="center" width="25%"><h3>361</h3><sub>automated tests on every change, 99% of the engine's lines covered, axe-checked in light and dark</sub></td>
 </tr>
 </table>
 
@@ -204,7 +204,12 @@ We wrote to researchers and clinicians who work on neglect and asked each one sp
 | Dr. Ivan De Boi, FWO postdoctoral fellow, University of Antwerp ([homepage](https://ivandeboi.github.io/)), with colleagues | De Boi, Embrechts, Schatteman, Penne, Truijen, Saeys, *Assessment and treatment of visuospatial neglect using active learning with Gaussian processes regression*, Artificial Intelligence in Medicine 149 (2024), [doi:10.1016/j.artmed.2024.102770](https://doi.org/10.1016/j.artmed.2024.102770) ([open preprint](https://arxiv.org/abs/2310.13701)) | Compare heatmaps over time, not single sessions (email, 30 Nov 2026; named with permission) | Fixed target rules; the attention map over time in the therapist view |
 | A neuropsychologist who leads a neurovisual rehabilitation service | Published on sound and touch cues for neglect in head-mounted displays | Neglect is supramodal, a bell can mislead; no evidence for a fixed 6 s wait (email, 29 Nov 2026; name added once he agrees) | The sound check, the choice of hint, the adaptive logged wait |
 
-**"How would someone with hemianopia do?"** A stroke-rehabilitation researcher who studies spatial neglect in daily life asked the hardest question: if a person with a visual field cut (no neglect) behaves like a person with neglect, what does that say about sensitivity and specificity? Purna isn't an assessment and doesn't diagnose either condition, but the measures should not confuse them. The published pattern for a field cut without neglect is near-normal cancellation, compensatory head and eye turns toward the blind side, and line halving *toward* the blind side, the opposite of neglect ([Barton & Black, 1998](https://doi.org/10.1136/jnnp.64.5.660)). So the patient bench now has a **simulated hemianopia player**: on 50 layouts it finds every left diya, needs no hints, spends more head time on the left than a typical searcher, and halves lines toward the blind side, so it is not read as neglect. Real people with hemianopia but no neglect belong in any pilot, to measure specificity properly.
+**"How would someone with hemianopia do?"** Dr. Peii (Peggy) Chen, who directs the Spatial Attention, Awareness, and Ability Lab at the Kessler Foundation's Center for Stroke Rehabilitation Research and leads the KF-NAP assessment of neglect in daily life, asked the hardest question: if a person with a visual field cut (no neglect) behaves like a person with neglect, what does that say about sensitivity and specificity? Purna isn't an assessment and doesn't diagnose either condition, but the measures should not confuse them. The published pattern for a field cut without neglect is near-normal cancellation, compensatory head and eye turns toward the blind side, and line halving *toward* the blind side, the opposite of neglect ([Barton & Black, 1998](https://doi.org/10.1136/jnnp.64.5.660)). So the patient bench now has a **simulated hemianopia player**: on 50 layouts it finds every left diya, needs no hints, spends more head time on the left than a typical searcher, and halves lines toward the blind side, so it is not read as neglect. Real people with hemianopia but no neglect belong in any pilot, to measure specificity properly.
+
+**"Define and measure neglect first."** In a second email Dr. Chen pointed out that an intervention is only as good as its outcome measure: without one you can't know whether neglect is reduced. She shared her new paper on a modified Baking Tray Test ([Chen, Boukrina & Rusco, 2026](https://doi.org/10.1080/23279095.2026.2729519)), which finds that no single test catches every case and that tests often disagree, and the *KF-NAP Plus* manual, which scores neglect in 13 everyday activities (the extended Catherine Bergego Scale) plus the person's own rating of their difficulties. So:
+
+- **Any pilot will use KF-NAP Plus, administered by a trained examiner, as the outcome measure**, with a standard cancellation test alongside. Purna's own numbers are practice data, compared against those, never instead of them.
+- **Purna now reports where the search started.** Her paper notes that the starting position of a cancellation test can reveal neglect even when nothing is missed, and that a digital task can capture it automatically. In the largest study of neglect tests, the starting point was the most sensitive paper-and-pencil measure ([Azouvi et al., 2002](https://doi.org/10.1136/jnnp.73.2.160)). On the bench, typical and hemianopia searchers start in the left third on average and neglect searchers on the right.
 
 <sub>Feedback on a design, not an endorsement: nobody has tried Purna with patients yet. The original emails are kept and can be shown to the judges on request.</sub>
 
@@ -264,6 +269,7 @@ flowchart LR
 | Left vs right | Whole diyas found on each half of the table |
 | Chipped diyas | Diyas lit by mistake, by the side of their gap: missing the left of *objects* |
 | Search order | How tidy the search was (0 scattered, 1 row by row), path crossings, revisits |
+| Search started | Which third of the table the first diya was lit in; starting on the far side is a sensitive sign of neglect even with nothing missed (Azouvi et al., 2002) |
 | Head turn and attention | How far left the head turned, and where it pointed on the table |
 
 Centre of Cancellation (Rorden and Karnath), over the $n$ lit whole diyas at $x_i$ on a table with usable edges $x_{min}$, $x_{max}$:
@@ -291,9 +297,9 @@ Four scripted searchers play the real engine on 200 layouts each. The left-negle
 
 | Suite | Command | Tests | Proves |
 |---|---|:-:|---|
-| 🧠 Engine + bench | `cd tools && npm test` | 125 | Layout on 500 seeds × 3 levels, hint timing, the adaptive wait, bell-only and beam-only hints, the sound check, metrics, attention map, next session, left and right sides, line halving, pause and breaks, comfort, slips, large layout, sounds. 99% line coverage |
+| 🧠 Engine + bench | `cd tools && npm test` | 128 | Layout on 500 seeds × 3 levels, hint timing, the adaptive wait, bell-only and beam-only hints, the sound check, metrics, attention map, next session, left and right sides, line halving, pause and breaks, comfort, slips, large layout, sounds. 99% line coverage |
 | ☁️ Worker + D1 | `cd family && npm test` | 88 | Every API route and error, field-by-field validation (line halving, rests, comfort, slips, cue mode, waits and sound check too), the engine → server contract, rate limits, retention, the therapist plan |
-| ⚛️ Web app | `npm run test:web` | 86 | Components in jsdom, the attention map over time, the browser table on the real engine, the plan form with the hint choice, the one-page summary, theme switch, docs, five languages |
+| ⚛️ Web app | `npm run test:web` | 88 | Components in jsdom, the attention map over time, the browser table on the real engine, the plan form with the hint choice, the one-page summary, theme switch, docs, five languages |
 | 🌐 End to end | `npm run test:e2e` | 57 × 2 | Real Chrome on phone and desktop: every flow, the sound check and beam-only hint, line halving, pause, comfort check, the printed summary, keyboard only, axe in light and dark |
 
 <details>

@@ -49,7 +49,7 @@ React 18, Vite and Tailwind, with components after shadcn/ui, motion from React 
 | Website components | 74 | Charts, replays, dashboards, the therapist view, the browser table, docs, Hindi and Spanish, themes |
 | End to end, phone and desktop | 51 | Every family and therapist flow in real Chrome, a keyboard-only walk, accessibility scans in light and dark |
 
-Every change goes through an issue and a pull request; GitHub runs all 356 tests before it can merge. Cloudflare then builds and deploys the site from the main branch, and a check confirms the live site after each release and once a day.
+Every change goes through an issue and a pull request; GitHub runs all 361 tests before it can merge. Cloudflare then builds and deploys the site from the main branch, and a check confirms the live site after each release and once a day.
 
 ## Tools we used
 

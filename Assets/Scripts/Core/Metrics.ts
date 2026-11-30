@@ -70,6 +70,26 @@ function byId(items: Item[]): { [id: number]: Item } {
   return m;
 }
 
+/**
+ * Where the search started: the normalised x of the first diya lit, -1 (left edge) .. +1 (right edge), or null
+ * if nothing was lit. In cancellation tests the starting point is among the most sensitive signs of neglect:
+ * typical searchers usually start on the left, people with left neglect on the right, sometimes even with no
+ * omissions (Azouvi et al., 2002). Computed from the session's own events, so older sessions have it too.
+ */
+export function searchStart(field: Field, items: { id: number; x: number }[], events: { id: number; r: string }[]): number | null {
+  const first = events.find((e) => e.r === "lit");
+  if (!first) return null;
+  const it = items.find((i) => i.id === first.id);
+  if (!it) return null;
+  const ux = usableX(field);
+  return round3((2 * (it.x - ux.min)) / (ux.max - ux.min) - 1);
+}
+
+/** The third of the table a normalised x falls in. */
+export function thirdOf(x: number): "left" | "middle" | "right" {
+  return x < -1 / 3 ? "left" : x > 1 / 3 ? "right" : "middle";
+}
+
 /** Centre of Cancellation: mean normalised x of lit whole diyas, -1 (left edge) .. +1 (right edge). */
 export function centreOfCancellation(field: Field, xs: number[]): number | null {
   if (xs.length === 0) return null;

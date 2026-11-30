@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api, ApiError, clearKey, getKey, parseImport, setKey, takeFragment } from "@/lib/api";
 import { csvCell, toCsv } from "@/lib/csv";
 import { fix, fmtWhen, pct } from "@/lib/format";
-import { cueWords, measures, progress, soundCheckLine, therapistRows, toCard } from "@/lib/session";
+import { cueWords, measures, progress, soundCheckLine, startWords, therapistRows, toCard } from "@/lib/session";
 import type { SessionJson } from "@/lib/types";
 import demoJson from "../web/public/demo/sessions.json";
 
@@ -128,5 +128,23 @@ describe("how the hint was given", () => {
     const wrong = { ...base, soundCheck: { leftCorrect: 1, leftTotal: 3, rightCorrect: 3, rightTotal: 3, wrongSide: 2, missed: 0, suggested: "light" as const } };
     expect(soundCheckLine(wrong)).toBe("Bell placed L 1/3, R 3/3, 2 heard on the wrong side → beam only");
     expect(Object.fromEntries(therapistRows(wrong))["Sound check"]).toContain("beam only");
+  });
+});
+
+describe("where the search started", () => {
+  it("names the third of the table where the first diya was lit", () => {
+    const base = newestFirst[0];
+    const w = startWords(base)!;
+    expect(w).toMatch(/^(Left|Middle|Right) third \(-?\d\.\d\d\)/);
+    expect(Object.fromEntries(therapistRows(base))["Search started"]).toBe(w);
+  });
+  it("flags a start on the far side from the neglected one, and is absent when nothing was lit", () => {
+    const base = newestFirst[0];
+    const rightmost = base.near.items.filter((i) => i.kind === "whole").sort((a, b) => b.x - a.x)[0];
+    const s = { ...base, near: { ...base.near, events: [{ t: 1, id: rightmost.id, r: "lit" as const, yaw: 0 }] } };
+    expect(startWords(s)).toMatch(/^Right third .*away from the neglected side$/);
+    const none = { ...base, near: { ...base.near, events: [] } };
+    expect(startWords(none)).toBeNull();
+    expect(Object.fromEntries(therapistRows(none))["Search started"]).toBeUndefined();
   });
 });
