@@ -15,7 +15,9 @@
     "theme": "lamps",
     "bisect": true,
     "large": false,
-    "input": "pinch"
+    "input": "pinch",
+    "cueMode": "both",
+    "adaptiveDelay": false
   },
   "near": {
     "endedBy": "timeout",
@@ -309,7 +311,11 @@
   "cues": {
     "hint1": 1,
     "hint2": 1,
-    "beamEnd": 3
+    "beamEnd": 3,
+    "waits": [
+      6
+    ],
+    "delayEndS": 6
   },
   "summary": "Found 2 of 6 on the left and 6 of 6 on the right. 2 hints. Turned up to 4° left. Marked line middles 18% to the right.",
   "bisection": {

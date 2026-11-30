@@ -3,7 +3,8 @@
 
 import { FieldResult, HeadStats } from "./Metrics";
 import { BisectResult } from "./Bisect";
-import { Comfort, InputMode, Preset, Side, Theme } from "./PurnaTypes";
+import { Comfort, CueMode, InputMode, Preset, Side, Theme } from "./PurnaTypes";
+import { SoundCheckResult } from "./SoundCheck";
 
 export const SESSION_SCHEMA = "purna.session.v1";
 export const LENS_VERSION = "0.1.0";
@@ -25,12 +26,17 @@ export interface SessionJson {
   settings: {
     preset: Preset; hintDelayS: number; beamStart: number; drift: boolean; far: boolean; seed: number;
     side?: Side; theme?: Theme; bisect?: boolean; large?: boolean; input?: InputMode;
+    /** How hints reached the person; absent (older builds) means "both". */
+    cueMode?: CueMode;
+    /** Whether the wait before a hint followed the person's pace; absent means fixed. */
+    adaptiveDelay?: boolean;
   };
   near: FieldResult;
   far: FieldResult | null;
   drift: DriftResult | null;
   head: HeadStats;
-  cues: { hint1: number; hint2: number; beamEnd: number };
+  /** `waits`: the wait each Hint 1 used (s, in order); `delayEndS`: the wait at the end. Absent in older builds. */
+  cues: { hint1: number; hint2: number; beamEnd: number; waits?: number[]; delayEndS?: number };
   summary: string;
   /** Line halving warm-up, when it was on. */
   bisection?: BisectResult | null;
@@ -38,6 +44,8 @@ export interface SessionJson {
   rest?: { pauses: number; pausedS: number };
   /** The one-tap check at the end, when answered. */
   comfort?: Comfort;
+  /** The sound check before the session, when one was done. */
+  soundCheck?: SoundCheckResult;
 }
 
 function hintsText(n: number): string {

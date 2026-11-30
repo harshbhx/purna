@@ -149,7 +149,7 @@ describe("session JSON", () => {
         "revisits", "egoAsym", "alloAsym", "coc", "bestR", "crossings", "meanStepCm", "timeByColumnS", "possibleSlips",
       ].sort(),
     );
-    expect(r.settings).toEqual({ preset: "hard", hintDelayS: 6, beamStart: 3, drift: true, far: true, seed: 9, side: "L", theme: "lamps", bisect: false, large: false, input: "pinch" });
+    expect(r.settings).toEqual({ preset: "hard", hintDelayS: 6, beamStart: 3, drift: true, far: true, seed: 9, side: "L", theme: "lamps", bisect: false, large: false, input: "pinch", cueMode: "both", adaptiveDelay: false });
     const line = logLine(r);
     expect(line.startsWith(LOG_PREFIX)).toBe(true);
     expect(line.length).toBeLessThan(64 * 1024);

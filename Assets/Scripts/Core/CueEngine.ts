@@ -3,8 +3,15 @@
 // (left by default, right when the setup says so) are still dark: Hint 1 after `delay` seconds, Hint 2
 // after 2 x `delay`, then silence until a diya is lit.
 // Hints only point to the side; nothing here knows which diya is missing, on purpose.
+//
+// Adaptive wait (Settings.adaptiveDelay): there is no evidence for one fixed wait, so the wait can follow the
+// person's own pace. Every diya found with no hint in its spell is a sample of how long this person takes on
+// their own. After each one the wait moves halfway toward twice the median of the last few such samples,
+// and stays between half and double the therapist's starting wait (never under 2 s, unless the therapist started
+// lower, and never over 30 s).
+// Every wait a hint actually used is logged, so the timing can be studied rather than assumed.
 
-import { Cue, Side, clamp } from "./PurnaTypes";
+import { Cue, Side, clamp, round1 } from "./PurnaTypes";
 
 /** 0 = no hint due, 1 = Hint 1 due, 2 = Hint 2 due. Pure function of the stuck time. */
 export function cueLevel(idleS: number, darkSideWhole: number, delayS: number): 0 | 1 | 2 {
@@ -17,8 +24,51 @@ export function cueLevel(idleS: number, darkSideWhole: number, delayS: number): 
 /** Finds on the neglected side without a hint needed before the beam dims one step. */
 export const UNCUED_LEFT_FINDS_PER_STEP = 4;
 
+/** Adaptive wait: how many recent unhinted finds the median looks at. */
+export const ADAPT_SAMPLES = 5;
+/** Adaptive wait: the wait aims at this many times the person's median time per find. */
+export const ADAPT_FACTOR = 2;
+/** Adaptive wait: the absolute limits, seconds. */
+export const ADAPT_MIN_S = 2;
+export const ADAPT_MAX_S = 30;
+/** At most this many waits are kept in the session log. */
+export const MAX_WAITS_LOGGED = 100;
+
+export function median(xs: number[]): number {
+  if (xs.length === 0) return 0;
+  const a = xs.slice().sort((p, q) => p - q);
+  const m = Math.floor(a.length / 2);
+  return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+}
+
+/** The limits an adaptive wait stays inside, for a therapist's starting wait. */
+export function adaptBounds(startS: number): { min: number; max: number } {
+  // A starting wait under ADAPT_MIN_S (a therapist's choice) is never pushed up past what they chose.
+  return { min: Math.max(Math.min(ADAPT_MIN_S, startS), startS / 2), max: Math.min(ADAPT_MAX_S, startS * 2) };
+}
+
+/** One adaptive step: the next wait after a new unhinted find, from the current wait and the recent find times. */
+export function nextWait(currentS: number, startS: number, recentFindS: number[]): number {
+  if (recentFindS.length < 2) return currentS;
+  const target = ADAPT_FACTOR * median(recentFindS.slice(-ADAPT_SAMPLES));
+  const b = adaptBounds(startS);
+  return round1(clamp(currentS + 0.5 * (target - currentS), b.min, b.max));
+}
+
+export interface CueOptions {
+  /** Follow the person's pace (see above). Default false: the wait stays at delayS. */
+  adaptive?: boolean;
+  /** False when the hint is the bell alone: the beam stays off and hints never raise it. Default true. */
+  light?: boolean;
+}
+
 export class CueTracker {
   private delayS: number;
+  private readonly startS: number;
+  private readonly adaptive: boolean;
+  private readonly light: boolean;
+  private finds: number[] = [];
+  private waits: number[] = [];
   private lastLitT = 0;
   private spellLevel: 0 | 1 | 2 = 0;
   private uncuedLeftStreak = 0;
@@ -27,10 +77,22 @@ export class CueTracker {
   private h2 = 0;
   private side: Side;
 
-  constructor(delayS: number, beamStart: number, side: Side = "L") {
+  constructor(delayS: number, beamStart: number, side: Side = "L", opts: CueOptions = {}) {
     this.delayS = delayS;
+    this.startS = delayS;
+    this.adaptive = opts.adaptive === true;
+    this.light = opts.light !== false;
     this.side = side;
-    this.beam = Math.round(clamp(beamStart, 0, 3));
+    this.beam = this.light ? Math.round(clamp(beamStart, 0, 3)) : 0;
+  }
+
+  /** The wait before Hint 1 right now (seconds). Fixed unless adaptive. */
+  get currentDelayS(): number {
+    return this.delayS;
+  }
+  /** The wait each Hint 1 actually used, in order (seconds, 0.1 s). */
+  get waitsLog(): number[] {
+    return this.waits.slice();
   }
 
   get beamLevel(): number {
@@ -54,8 +116,16 @@ export class CueTracker {
     this.uncuedLeftStreak = 0;
   }
 
-  /** A whole diya was lit. Ends the stuck spell; may dim the beam. */
+  /** A whole diya was lit. Ends the stuck spell; may dim the beam; an unhinted find tunes an adaptive wait. */
   onLit(t: number, side: Side): void {
+    if (this.adaptive && this.spellLevel === 0) {
+      const gap = t - this.lastLitT;
+      if (gap > 0 && isFinite(gap)) {
+        this.finds.push(gap);
+        if (this.finds.length > ADAPT_SAMPLES) this.finds.shift();
+        this.delayS = nextWait(this.delayS, this.startS, this.finds);
+      }
+    }
     if (side === this.side) {
       if (this.spellLevel === 0) {
         this.uncuedLeftStreak++;
@@ -71,19 +141,20 @@ export class CueTracker {
     this.spellLevel = 0;
   }
 
-  /** Call every frame. Returns "hint1"/"hint2" only on the frame the hint fires. */
   /** Moves every timer forward by `dt` seconds, after a pause, so a pause never counts as being stuck. */
   shift(dt: number): void {
     this.lastLitT += dt;
   }
 
+  /** Call every frame. Returns "hint1"/"hint2" only on the frame the hint fires. */
   update(t: number, darkSideWhole: number): Cue {
     const due = cueLevel(t - this.lastLitT, darkSideWhole, this.delayS);
     if (due <= this.spellLevel) return "none";
     if (this.spellLevel === 0) {
       this.spellLevel = 1;
       this.h1++;
-      this.beam = Math.min(3, this.beam + 1);
+      if (this.waits.length < MAX_WAITS_LOGGED) this.waits.push(round1(this.delayS));
+      if (this.light) this.beam = Math.min(3, this.beam + 1);
       return "hint1";
     }
     this.spellLevel = 2;

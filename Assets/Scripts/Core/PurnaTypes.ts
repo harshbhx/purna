@@ -7,6 +7,13 @@ export type ItemKind = "whole" | "chipped";
 export type Space = "near" | "far";
 export type Phase = "setup" | "bisect" | "drift" | "near" | "far" | "replay" | "report";
 export type Cue = "none" | "hint1" | "hint2";
+/**
+ * How the hint reaches the person. Neglect can affect hearing as well as sight, and a bell may then point the
+ * wrong way, so the therapist picks the sense that still works: the bell and the beam, the bell alone, or the
+ * beam alone. The sound check (SoundCheck.ts) suggests one.
+ */
+export type CueMode = "both" | "sound" | "light";
+export const CUE_MODES: CueMode[] = ["both", "sound", "light"];
 export type PinchKind = "lit" | "chipped" | "revisit" | "drift-hit" | "drift-miss" | "marked" | "ignored";
 /** How the session felt, from the one-tap check at the end. */
 export type Comfort = "fine" | "tired" | "dizzy";
@@ -99,8 +106,12 @@ export const FAR_GAP_CM = 22; // 24 cm can't fit Hard's 20 board diyas reliably;
 export interface Settings {
   seed: number;
   preset: Preset;
-  hintDelayS: number; // seconds stuck before Hint 1; Hint 2 after the same delay again
+  hintDelayS: number; // seconds stuck before Hint 1; Hint 2 after the same delay again (the starting wait when adaptive)
   beamStart: number; // 0 (off) .. 3 (full)
+  /** Bell and beam, bell only, or beam only. */
+  cueMode: CueMode;
+  /** Let the wait before a hint follow the person's own pace (CueEngine.ts), starting from hintDelayS. */
+  adaptiveDelay: boolean;
   drift: boolean;
   far: boolean;
   share: boolean;
@@ -125,6 +136,8 @@ export const DEFAULT_SETTINGS: Settings = {
   preset: "standard",
   hintDelayS: 6,
   beamStart: 3,
+  cueMode: "both",
+  adaptiveDelay: false,
   drift: false,
   far: false,
   share: false,
@@ -150,6 +163,8 @@ export function withDefaults(s?: Partial<Settings>): Settings {
     preset: DEFAULT_SETTINGS.preset,
     hintDelayS: DEFAULT_SETTINGS.hintDelayS,
     beamStart: DEFAULT_SETTINGS.beamStart,
+    cueMode: DEFAULT_SETTINGS.cueMode,
+    adaptiveDelay: DEFAULT_SETTINGS.adaptiveDelay,
     drift: DEFAULT_SETTINGS.drift,
     far: DEFAULT_SETTINGS.far,
     share: DEFAULT_SETTINGS.share,
@@ -169,6 +184,8 @@ export function withDefaults(s?: Partial<Settings>): Settings {
     if (s.preset === "easy" || s.preset === "standard" || s.preset === "hard") out.preset = s.preset;
     if (typeof s.hintDelayS === "number" && isFinite(s.hintDelayS)) out.hintDelayS = s.hintDelayS;
     if (typeof s.beamStart === "number" && isFinite(s.beamStart)) out.beamStart = s.beamStart;
+    if (s.cueMode === "both" || s.cueMode === "sound" || s.cueMode === "light") out.cueMode = s.cueMode;
+    if (typeof s.adaptiveDelay === "boolean") out.adaptiveDelay = s.adaptiveDelay;
     if (typeof s.drift === "boolean") out.drift = s.drift;
     if (typeof s.far === "boolean") out.far = s.far;
     if (typeof s.share === "boolean") out.share = s.share;
@@ -185,6 +202,8 @@ export function withDefaults(s?: Partial<Settings>): Settings {
   }
   out.hintDelayS = clamp(out.hintDelayS, 0.5, 30);
   out.beamStart = Math.round(clamp(out.beamStart, 0, 3));
+  // Bell only: there is no beam to show, at the start or after a hint.
+  if (out.cueMode === "sound") out.beamStart = 0;
   out.driftS = clamp(out.driftS, 5, 300);
   out.nearS = clamp(out.nearS, 5, 600);
   out.farS = clamp(out.farS, 5, 600);

@@ -20,7 +20,8 @@ purna/                                  ← the Lens Studio project folder = the
 │   │   │   ├── PurnaTypes.ts           types, fields, presets, settings, yawFromForward
 │   │   │   ├── Rng.ts                  seeded PRNG
 │   │   │   ├── Layout.ts               diya placement
-│   │   │   ├── CueEngine.ts            hint timing + beam fading
+│   │   │   ├── CueEngine.ts            hint timing + beam fading + the adaptive wait
+│   │   │   ├── SoundCheck.ts           six bells, three per side → bell and beam, or beam only
 │   │   │   ├── Drift.ts                warm-up plan (leftward only)
 │   │   │   ├── PathMetrics.ts          pearson, segment crossing
 │   │   │   ├── Metrics.ts              per-field results, head stats
@@ -110,7 +111,9 @@ export interface Settings { seed: number; preset: "easy"|"standard"|"hard"; hint
   bisect: boolean; bisectS: number /*40*/;      // line-halving warm-up before the table
   large: boolean;                               // items ×1.3, gaps ×1.05, brighter, louder bell
   input: InputMode;                             // "dwell" = look to light (1.5 s)
-  priorActiveS: number; }                       // active seconds already spent this sitting (break nudge)
+  priorActiveS: number;                         // active seconds already spent this sitting (break nudge)
+  cueMode: "both"|"sound"|"light";              // bell and beam, bell only, beam only (default "both")
+  adaptiveDelay: boolean; }                     // the wait follows the person's pace from hintDelayS (default false; the Lens and /play turn it on)
 export const DEFAULT_SETTINGS: Settings; export function withDefaults(s?: Partial<Settings>): Settings;
 export const NEAR_FIELD: Field; export const FAR_FIELD: Field; export const PRESETS: {...};
 export function yawFromForward(fx: number, fz: number): number;
@@ -122,12 +125,19 @@ export function generateLayout(field: Field, whole: number, chipped: number, see
 // CueEngine.ts
 export function cueLevel(idleS: number, darkLeftWhole: number, delayS: number): 0 | 1 | 2;
 export class CueTracker {
-  constructor(delayS: number, beamStart: number);
+  constructor(delayS: number, beamStart: number, side?: Side, opts?: { adaptive?: boolean; light?: boolean });
   startTask(t: number): void;             // resets the spell
-  onLit(t: number, side: Side): void;     // ends the spell; counts un-hinted left finds; may dim beam
-  update(t: number, darkLeftWhole: number): Cue;   // "hint1"/"hint2" only on the frame it fires
+  onLit(t: number, side: Side): void;     // ends the spell; counts un-hinted left finds; may dim beam; tunes an adaptive wait
+  update(t: number, darkLeftWhole: number): Cue;   // "hint1"/"hint2" only on the frame it fires; logs the wait used
   readonly beamLevel: number; readonly hint1Count: number; readonly hint2Count: number;
+  readonly currentDelayS: number; readonly waitsLog: number[];
 }
+export function nextWait(currentS: number, startS: number, recentFindS: number[]): number; // halfway to 2 × median, inside adaptBounds
+
+// SoundCheck.ts
+export function soundCheckPlan(seed: number): Side[];                  // 3 × "L" + 3 × "R", shuffled
+export function scoreSoundCheck(plan: Side[], answers: (Side | null)[], neglected: Side): SoundCheckResult;
+// suggested "both" only if ≥ 2 of 3 placed per side and no neglected-side bell heard on the other side; else "light"
 
 // Drift.ts
 export const DRIFT_SPEED_CMS = 10; export const DRIFT_DIRECTION = -1;   // leftward, never change
@@ -247,7 +257,7 @@ Printed to the Logger as one line `PURNA_SESSION {json}` and POSTed to Purna Fam
   "startedAt": "2026-12-03T09:30:12.000Z",
   "durationS": 131.4,
   "settings": { "preset": "standard", "hintDelayS": 6, "beamStart": 3, "drift": false, "far": false, "seed": 4127, "side": "L", "theme": "lamps",
-                "bisect": true, "large": false, "input": "pinch" },
+                "bisect": true, "large": false, "input": "pinch", "cueMode": "both", "adaptiveDelay": true },
   "near": {
     "endedBy": "complete",
     "items": [ { "id": 0, "x": -24.6, "u": 8.2, "kind": "whole", "chip": null, "side": "L" } ],
@@ -262,7 +272,8 @@ Printed to the Logger as one line `PURNA_SESSION {json}` and POSTed to Purna Fam
   "drift": null,
   "head": { "maxLeftDeg": 24.1, "maxRightDeg": 17.9, "pctTimeLeft": 0.38,
             "attention": [0, 0, 0.01, 0.02, 0.04, 0.08, 0.15, 0.2, 0.18, 0.14, 0.1, 0.05, 0.02, 0.01] },
-  "cues": { "hint1": 2, "hint2": 1, "beamEnd": 2 },
+  "cues": { "hint1": 2, "hint2": 1, "beamEnd": 2, "waits": [6, 4.5], "delayEndS": 4.5 },
+  "soundCheck": { "leftCorrect": 3, "leftTotal": 3, "rightCorrect": 3, "rightTotal": 3, "wrongSide": 0, "missed": 0, "suggested": "both" },
   "bisection": { "lines": [ { "x0": -20.1, "x1": 4.9, "u": 6, "mark": -4.2 } ], "meanDevPct": 18.4 },
   "rest": { "pauses": 1, "pausedS": 12.5 },
   "comfort": "tired",
@@ -290,6 +301,9 @@ Field definitions:
 - `bisection` (optional): the line-halving warm-up. Up to 12 lines with `x1 > x0`, `mark` in cm or `null` if not marked; `meanDevPct` = mean over marked lines of `(mark − mid) / half-length × 100`, positive = right, `null` if none marked. The summary adds "Marked line middles N% to the right/left." when it isn't null.
 - `rest` (optional): `pauses` taken and `pausedS` spent paused. `durationS` counts active time only.
 - `comfort` (optional): the end-of-session check, `"fine"` | `"tired"` | `"dizzy"`. The session card on the family site shows tired and dizzy; the therapist can leave those sessions out of the trend; `Next.ts` uses it.
+- `settings.cueMode` (optional; absent means `"both"`): how hints reached the person, `"both"` (bell and beam), `"sound"` (bell only; Hint 2 rings again, the beam stays off) or `"light"` (beam only, no bell). `settings.adaptiveDelay` (optional; absent means fixed): whether the wait before a hint followed the person's pace, starting from `hintDelayS` (Core `CueEngine.ts`, PRD L4b).
+- `cues.waits` (optional): the wait each Hint 1 actually used, seconds to 0.1, in order (up to 100). `cues.delayEndS` (optional): the wait at the end of the session. Logged so the timing can be studied rather than assumed.
+- `soundCheck` (optional): the 20-second check before the session (Core `SoundCheck.ts`): bells placed correctly per side out of three, how many were heard on the opposite side (`wrongSide`) or not heard (`missed`), and the hint it suggested (`"both"` or `"light"`). A quick screen to choose the hint, not a hearing test.
 - `head.attention` (optional; older builds leave it out) = Core `attentionMap`: during the table task only, the share of yaw samples whose view centre landed on each of 14 strips of the table (5 cm each, left edge first). A yaw θ points at x = −65·tan θ on the table's centre line; turns past an edge count for the edge strip. The validator accepts 1–32 numbers from 0 to 1.
 
 ---
@@ -333,7 +347,7 @@ Auth: `Authorization: Bearer <familyKey>` for `/me/*`; `Bearer <shareToken>` for
 | `DELETE /me` | family | `{ confirm: <display name> }` | `204` (everything removed) |
 | `GET /doctor` | share | – | `{ patient: { name }, sessions: [full JSON], notes }` · `410` expired/revoked |
 | `POST /doctor/notes` | share | `{ text }` (1–1000 chars) | `201 { id, createdAt }` |
-| `POST /doctor/plan` | share | `{ preset, hintDelayS, side? }` (easy/standard/hard; 4, 6 or 10; side "L" or "R", default "L") | `201 { plan: { preset, hintDelayS, setAt, side } }`; replaces any earlier plan |
+| `POST /doctor/plan` | share | `{ preset, hintDelayS, side?, cueMode?, adaptiveDelay? }` (easy/standard/hard; 4, 6 or 10; side "L" or "R", default "L"; cueMode "both", "sound" or "light", default "both"; adaptiveDelay default true) | `201 { plan: { preset, hintDelayS, setAt, side, cueMode, adaptiveDelay } }`; replaces any earlier plan |
 | `DELETE /doctor/plan` | share | – | `204` |
 | `GET /devices/:deviceId/next` | none (from the Lens) | – | `{ plan }` or `{ plan: null }`; CORS `*`; 20/min per device |
 | `GET /health` | none | – | `{ ok: true, version }` |

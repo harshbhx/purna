@@ -9,10 +9,12 @@ import { runPlayer, type Player } from "../../tools/test/bench";
 import { makeSessionId } from "../../Assets/Scripts/Core/PurnaEngine";
 import type { Comfort } from "../../Assets/Scripts/Core/PurnaTypes";
 import { summarySentence } from "../../Assets/Scripts/Core/Report";
+import { scoreSoundCheck, soundCheckPlan } from "../../Assets/Scripts/Core/SoundCheck";
 
 // A two-week demo story (picked seeds, labelled as simulated): left finds climb 2 → 5, then a
 // steadier week. Every number below still comes from the real engine and the bench players.
 // Some days start with line halving, and each session ends with the one-tap "how did that feel?".
+// The newest day starts with the sound check (this simulated player places every bell correctly).
 const plan: { day: number; player: Player; seed: number; hintDelayS: number; bisect?: boolean; comfort: Comfort }[] = [
   { day: 13, player: "leftNeglect", seed: 6, hintDelayS: 6, bisect: true, comfort: "fine" },
   { day: 12, player: "leftNeglect", seed: 1, hintDelayS: 6, comfort: "tired" },
@@ -31,6 +33,10 @@ const base = Date.UTC(2026, 11, 3, 4, 0, 0); // 3 Dec 2026, 09:30 IST
 const out = plan.map((p, i) => {
   const s = runPlayer(p.player, p.seed, { hintDelayS: p.hintDelayS, bisect: !!p.bisect });
   s.comfort = p.comfort; // as if tapped on the report card (the engine's setComfort)
+  if (i === plan.length - 1) {
+    const order = soundCheckPlan(p.seed);
+    s.soundCheck = scoreSoundCheck(order, order.slice(), "L"); // as the engine's setSoundCheck saves it
+  }
   s.summary = summarySentence(s);
   const t = base - p.day * 86400000;
   s.startedAt = new Date(t).toISOString();
