@@ -274,7 +274,7 @@ Printed to the Logger as one line `PURNA_SESSION {json}` and POSTed to Purna Fam
             "attention": [0, 0, 0.01, 0.02, 0.04, 0.08, 0.15, 0.2, 0.18, 0.14, 0.1, 0.05, 0.02, 0.01] },
   "cues": { "hint1": 2, "hint2": 1, "beamEnd": 2, "waits": [6, 4.5], "delayEndS": 4.5 },
   "soundCheck": { "leftCorrect": 3, "leftTotal": 3, "rightCorrect": 3, "rightTotal": 3, "wrongSide": 0, "missed": 0, "suggested": "both" },
-  "bisection": { "lines": [ { "x0": -20.1, "x1": 4.9, "u": 6, "mark": -4.2 } ], "meanDevPct": 18.4 },
+  "bisection": { "lines": [ { "x0": -20.1, "x1": 4.9, "u": 6, "mark": -4.2 } ], "meanDevPct": 18.4, "corrections": 1 },
   "rest": { "pauses": 1, "pausedS": 12.5 },
   "comfort": "tired",
   "summary": "Found 9 of 12 on the left and 12 of 12 on the right. 3 hints. Turned up to 24° left. Marked line middles 18% to the right."
@@ -298,7 +298,7 @@ Field definitions:
 - `head.pctTimeLeft` = share of yaw samples during tasks with yaw > 5°.
 - `settings.bisect`, `settings.large` (optional booleans) and `settings.input` (optional, `"pinch"` | `"dwell"`): which options the carer turned on. Absent means off and pinch.
 - `events[].slip` (optional, only ever `true`) and `near.possibleSlips` / `far.possibleSlips` (optional integers): a chipped pinch within `SLIP_S` = 1 s and `SLIP_CM` = 12 cm of the previous lit pinch. It still counts in `fpChip*`; the flag only tells the therapist it may be a slip of the hand.
-- `bisection` (optional): the line-halving warm-up. Up to 12 lines with `x1 > x0`, `mark` in cm or `null` if not marked; `meanDevPct` = mean over marked lines of `(mark − mid) / half-length × 100`, positive = right, `null` if none marked. The summary adds "Marked line middles N% to the right/left." when it isn't null.
+- `bisection` (optional): the line-halving warm-up. Up to 12 lines with `x1 > x0`, `mark` in cm or `null` if not marked; `meanDevPct` = mean over marked lines of `(mark − mid) / half-length × 100`, positive = right, `null` if none marked. The summary adds "Marked line middles N% to the right/left." when it isn't null. `corrections` (optional, 0 or more): how many marks were moved (a line marked again) or taken back with Undo before the warm-up ended, which only ends 3 s after the last line is marked so that mark can still be fixed.
 - `rest` (optional): `pauses` taken and `pausedS` spent paused. `durationS` counts active time only.
 - `comfort` (optional): the end-of-session check, `"fine"` | `"tired"` | `"dizzy"`. The session card on the family site shows tired and dizzy; the therapist can leave those sessions out of the trend; `Next.ts` uses it.
 - `settings.cueMode` (optional; absent means `"both"`): how hints reached the person, `"both"` (bell and beam), `"sound"` (bell only; Hint 2 rings again, the beam stays off) or `"light"` (beam only, no bell). `settings.adaptiveDelay` (optional; absent means fixed): whether the wait before a hint followed the person's pace, starting from `hintDelayS` (Core `CueEngine.ts`, PRD L4b).

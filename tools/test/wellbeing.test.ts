@@ -44,7 +44,7 @@ describe("line halving", () => {
     expect(bisectResult([{ x0: -10, x1: 10, u: 0, mark: null }]).meanDevPct).toBeNull();
   });
 
-  it("runs before the table, takes one mark per line, then moves on; the report and summary carry it", () => {
+  it("runs before the table, takes a mark per line, then moves on; the report and summary carry it", () => {
     const e = new PurnaEngine({ bisect: true, seed: 3 });
     expect(e.start(0).phase).toBe("bisect");
     expect(e.tick(0.5, 0).bisectLine).toBe(0);
@@ -53,15 +53,45 @@ describe("line halving", () => {
     lines.forEach((l, i) => {
       const mid = (l.x0 + l.x1) / 2;
       expect(e.mark(1 + i, i, mid + (l.x1 - l.x0) * 0.1)).toBe("marked"); // 20% right each time
-      expect(e.mark(1 + i, i, mid)).toBe("ignored"); // once only
     });
-    expect(e.tick(7, 0).phase).toBe("near");
+    expect(e.tick(7, 0).phase).toBe("bisect"); // the last mark can still be corrected for 3 s
+    expect(e.tick(8, 0).phase).toBe("near");
     expect(e.mark(8, 0, 0)).toBe("ignored");
     const r = e.report(ISO, "s_bisect");
     expect(r.settings.bisect).toBe(true);
     expect(r.bisection!.meanDevPct).toBe(20);
     expect(r.bisection!.lines.every((l) => l.mark !== null)).toBe(true);
+    expect(r.bisection!.corrections).toBe(0);
     expect(r.summary).toMatch(/Marked line middles 20% to the right\.$/);
+  });
+
+  it("lets a mark be moved or taken back, and counts each correction", () => {
+    const e = new PurnaEngine({ bisect: true, seed: 3 });
+    e.start(0);
+    const lines = e.bisectLines();
+    const mid = (i: number) => (lines[i].x0 + lines[i].x1) / 2;
+    expect(e.undoMark(0.5)).toBe(-1); // nothing to take back yet
+    e.mark(1, 0, mid(0) + 5); // misplaced
+    expect(e.tick(1.5, 0).bisectLine).toBe(1);
+    expect(e.mark(2, 0, mid(0))).toBe("marked"); // marked again: moved, not a second mark
+    expect(e.bisectLines()[0].mark).toBe(Math.round(mid(0) * 10) / 10);
+    e.mark(3, 1, mid(1) + 3);
+    expect(e.undoMark(4)).toBe(1); // the latest mark comes off, and line 2 is current again
+    expect(e.bisectLines()[1].mark).toBeNull();
+    expect(e.tick(4.5, 0).bisectLine).toBe(1);
+    for (let i = 1; i < lines.length; i++) e.mark(4 + i, i, mid(i));
+    expect(e.tick(9.9, 0).phase).toBe("bisect");
+    e.pause(9.9);
+    expect(e.mark(10, 2, 0)).toBe("ignored"); // not while paused
+    expect(e.undoMark(10)).toBe(-1);
+    e.resume(10);
+    expect(e.undoMark(10.5)).toBe(lines.length - 1); // even the last one, during the grace
+    e.mark(11, lines.length - 1, mid(lines.length - 1));
+    expect(e.tick(14, 0).phase).toBe("near");
+    expect(e.undoMark(14.5)).toBe(-1);
+    const b = e.report(ISO, "s_fix").bisection!;
+    expect(b.corrections).toBe(3);
+    expect(Math.abs(b.meanDevPct!)).toBeLessThan(1); // only the corrected marks count
   });
 
   it("times out after bisectS seconds and goes on to the table", () => {

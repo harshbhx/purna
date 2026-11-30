@@ -128,7 +128,7 @@ export function therapistRows(s: SessionJson): [string, string][] {
   if (sc) rows.push(["Sound check", sc]);
   if (s.far) rows.push(["Far board found", `L ${s.far.leftHits}/${s.far.leftTotal}, R ${s.far.rightHits}/${s.far.rightTotal}, CoC ${fix(s.far.coc)}`]);
   if (s.drift) rows.push(["Warm-up flickers", `${s.drift.hits} caught of ${s.drift.flickers} (${s.drift.misses} misses)`]);
-  if (s.bisection) rows.push(["Line halving, mean deviation", `${s.bisection.meanDevPct === null ? "–" : (s.bisection.meanDevPct > 0 ? "+" : "") + s.bisection.meanDevPct.toFixed(1) + "%"} (${s.bisection.lines.filter((l) => l.mark !== null).length} of ${s.bisection.lines.length} lines; + is right)`]);
+  if (s.bisection) rows.push(["Line halving, mean deviation", `${s.bisection.meanDevPct === null ? "–" : (s.bisection.meanDevPct > 0 ? "+" : "") + s.bisection.meanDevPct.toFixed(1) + "%"} (${s.bisection.lines.filter((l) => l.mark !== null).length} of ${s.bisection.lines.length} lines; + is right${s.bisection.corrections ? `; ${s.bisection.corrections} mark${s.bisection.corrections === 1 ? "" : "s"} corrected` : ""})`]);
   rows.push(["Possible slips", String(s.near.possibleSlips ?? 0)]);
   if (s.rest) rows.push(["Pauses", `${s.rest.pauses} (${s.rest.pausedS.toFixed(0)} s)`]);
   rows.push(["Felt afterwards", s.comfort ? COMFORT_WORDS[s.comfort] : "Not asked"]);

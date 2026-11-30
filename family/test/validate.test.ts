@@ -65,7 +65,7 @@ describe("validateSession", () => {
     s.settings.bisect = true;
     s.settings.large = true;
     s.settings.input = "dwell";
-    s.bisection = { lines: [{ x0: -10, x1: 10, u: 0, mark: 2 }, { x0: 0, x1: 20, u: 5, mark: null }], meanDevPct: 20 };
+    s.bisection = { lines: [{ x0: -10, x1: 10, u: 0, mark: 2 }, { x0: 0, x1: 20, u: 5, mark: null }], meanDevPct: 20, corrections: 2 };
     s.rest = { pauses: 2, pausedS: 31.5 };
     s.comfort = "tired";
     s.near.possibleSlips = 1;
@@ -77,6 +77,7 @@ describe("validateSession", () => {
       [(x) => { x.comfort = "great"; }, "session.comfort"],
       [(x) => { x.rest = { pauses: -1, pausedS: 0 }; }, "session.rest.pauses"],
       [(x) => { x.bisection = { lines: [{ x0: 5, x1: 1, u: 0, mark: null }], meanDevPct: null }; }, "session.bisection.lines[0].x1"],
+      [(x) => { x.bisection = { lines: [], meanDevPct: null, corrections: -1 }; }, "session.bisection.corrections"],
       [(x) => { x.near.events[0].slip = "maybe"; }, "slip"],
       [(x) => { x.near.possibleSlips = 1.5; }, "session.near.possibleSlips"],
     ];

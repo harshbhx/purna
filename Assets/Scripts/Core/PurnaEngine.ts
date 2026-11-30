@@ -4,7 +4,7 @@
 // Any task can be paused (an open palm on the glasses, a Pause button in the browser): the clock,
 // hints and timeouts all stop until it resumes.
 
-import { BisectLine, bisectResult, planBisection } from "./Bisect";
+import { BISECT_GRACE_S, BisectLine, bisectResult, planBisection } from "./Bisect";
 import { CueTracker } from "./CueEngine";
 import { DriftPlan, driftVisible, driftX, flickerAt, planDrift } from "./Drift";
 import { generateLayout } from "./Layout";
@@ -95,6 +95,10 @@ export class PurnaEngine {
   private driftHits = 0;
   private driftMisses = 0;
   private lines: BisectLine[] = [];
+  /** Lines in the order they were last marked, so the latest mark can be taken back. */
+  private markOrder: number[] = [];
+  private lastMarkT = 0;
+  private corrections = 0;
   private pausedAt: number | null = null;
   private pausedTotal = 0;
   private pauses = 0;
@@ -302,7 +306,7 @@ export class PurnaEngine {
       this.lastYawSampleT = t;
     }
     const elapsed = t - this.taskStartT;
-    if (p === "bisect" && this.nextLine() < 0) {
+    if (p === "bisect" && this.nextLine() < 0 && t - this.lastMarkT >= BISECT_GRACE_S) {
       this.endTask(t, "complete");
       return this.frame(true, "none");
     }
@@ -337,15 +341,32 @@ export class PurnaEngine {
 
   /**
    * Line halving: the person marks where they think line `index`'s middle is (x in cm, table coordinates).
-   * Lines are marked once each; the warm-up ends when every line is marked or after bisectS seconds.
+   * Marking a line that already has a mark moves it (counted as a correction). The warm-up ends
+   * BISECT_GRACE_S after every line is marked, or after bisectS seconds.
    */
   mark(t: number, index: number, xCm: number): PinchKind {
     if (this._phase !== "bisect" || this.pausedAt !== null) return "ignored";
     const l = this.lines[index];
-    if (!l || l.mark !== null || !isFinite(xCm)) return "ignored";
+    if (!l || !isFinite(xCm)) return "ignored";
+    if (l.mark !== null) this.corrections++;
     l.mark = Math.round(xCm * 10) / 10;
+    this.markOrder = this.markOrder.filter((i) => i !== index);
+    this.markOrder.push(index);
+    this.lastMarkT = t;
     this.lastT = t;
     return "marked";
+  }
+
+  /** Takes back the latest line-halving mark, so that line can be marked again. Returns its index, or -1. */
+  undoMark(t: number): number {
+    if (this._phase !== "bisect" || this.pausedAt !== null) return -1;
+    const index = this.markOrder.pop();
+    if (index === undefined) return -1;
+    this.lines[index].mark = null;
+    this.corrections++;
+    this.lastMarkT = t;
+    this.lastT = t;
+    return index;
   }
 
   /** Ends the current task early (Finish / Done). */
@@ -453,7 +474,7 @@ export class PurnaEngine {
       },
       summary: "",
     };
-    if (s.bisect) json.bisection = bisectResult(this.lines);
+    if (s.bisect) json.bisection = bisectResult(this.lines, this.corrections);
     if (this.pauses > 0) json.rest = { pauses: this.pauses, pausedS: Math.round(this.pausedTotal * 10) / 10 };
     if (this.comfortValue) json.comfort = this.comfortValue;
     if (this.soundCheckValue) json.soundCheck = this.soundCheckValue;

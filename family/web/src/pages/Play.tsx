@@ -6,7 +6,7 @@
 // neglect", and a pause at any time. Before starting, a 20-second sound check can suggest how the hint
 // should reach you (bell and beam, or the beam alone), and the wait before a hint can follow your own pace. Afterwards the replay, the attention map, the report and a
 // one-tap "how did that feel?", as the family and the therapist would see them.
-import { Bell, Ear, Eye, Pause, Play as PlayIcon, RotateCcw, SkipForward, Stethoscope, Volume2 } from "lucide-react";
+import { Bell, Ear, Eye, Pause, Play as PlayIcon, RotateCcw, SkipForward, Stethoscope, Undo2, Volume2 } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
 import { AppHeader } from "@/components/purna/app-header";
 import { TableItem } from "@/components/purna/night-table";
@@ -310,17 +310,46 @@ export function Play() {
   const line = lineIdx >= 0 ? lines[lineIdx] : null;
 
   // Each new line starts its marker at alternating ends, so the starting point can't pull the answer.
+  const restoreMarker = useRef<number | null>(null);
   useEffect(() => {
-    if (line) setMarker(lineIdx % 2 === 0 ? line.x0 : line.x1);
+    if (line && restoreMarker.current !== null) setMarker(restoreMarker.current);
+    else if (line) setMarker(lineIdx % 2 === 0 ? line.x0 : line.x1);
+    restoreMarker.current = null;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lineIdx]);
 
-  function markLine(x: number) {
+  // Marks can be corrected: clicking a line that is already marked moves its mark, and Undo (or
+  // Backspace) takes back the latest one. People new to a mouse or a pinch misplace marks.
+  function markLine(x: number, index = lineIdx) {
     const e = engine.current;
-    if (!e || !line || paused) return;
-    const clamped = Math.max(line.x0 - 4, Math.min(line.x1 + 4, x));
-    if (e.mark(now(), lineIdx, clamped) === "marked") play("tick", clamped / 35);
+    const l = lines[index];
+    if (!e || !l || paused) return;
+    const clamped = Math.max(l.x0 - 4, Math.min(l.x1 + 4, x));
+    if (e.mark(now(), index, clamped) === "marked") play("tick", clamped / 35);
     setFrame((n) => n + 1);
+  }
+
+  function undoMark() {
+    const e = engine.current;
+    if (!e || paused) return;
+    const old = lines.length ? lines[e.undoMark(now())]?.mark ?? null : null;
+    restoreMarker.current = old; // the marker starts where the mark was, ready to nudge
+    setFrame((n) => n + 1);
+  }
+
+  /** The line a click at depth y is meant for: an already-marked line it lands on, else the current one. */
+  function lineAt(y: number): number {
+    let best = lineIdx;
+    let bestD = 2.5;
+    lines.forEach((l, i) => {
+      const d = Math.abs(l.u - y);
+      if (l.mark !== null && d < bestD) {
+        best = i;
+        bestD = d;
+      }
+    });
+    if (lineIdx >= 0 && Math.abs(lines[lineIdx].u - y) <= bestD) return lineIdx;
+    return best;
   }
 
   function onKey(ev: KeyboardEvent<HTMLDivElement>) {
@@ -328,6 +357,11 @@ export function Play() {
     if (ev.key === "p" || ev.key === "P") { togglePause(); ev.preventDefault(); return; }
     if (paused) return;
     touched();
+    if (phase === "bisect" && (ev.key === "Backspace" || ev.key === "z" || ev.key === "Z")) {
+      undoMark();
+      ev.preventDefault();
+      return;
+    }
     if (phase === "bisect" && line) {
       if (ev.key === "ArrowLeft" || ev.key === "ArrowRight") {
         const step = ev.shiftKey ? 0.2 : 1;
@@ -540,6 +574,7 @@ export function Play() {
               <span className="flex items-center gap-2"><Volume2 className="size-4" aria-hidden="true" />{cueMode === "light" ? "Hints: the beam only" : "Sound on for the bell"}</span>
               <span className="flex gap-2">
                 <Button id="play-pause" variant="outline" size="sm" aria-pressed={paused} aria-keyshortcuts="P" onClick={togglePause}>{paused ? <><PlayIcon />Resume</> : <><Pause />Pause</>}</Button>
+                {phase === "bisect" && lines.some((l) => l.mark !== null) && <Button id="bisect-undo" variant="outline" size="sm" aria-keyshortcuts="Backspace" onClick={undoMark}><Undo2 />Undo last mark</Button>}
                 {phase === "bisect" && <Button id="bisect-skip" variant="outline" size="sm" onClick={() => { engine.current?.finish(now()); setFrame((n) => n + 1); }}><SkipForward />Skip to the table</Button>}
                 <Button id="play-finish" variant="outline" size="sm" onClick={() => { engine.current?.finish(now()); finishTask(); }}>Finish</Button>
               </span>
@@ -551,7 +586,9 @@ export function Play() {
               role="application"
               aria-roledescription="practice table"
               aria-label={phase === "bisect"
-                ? `Line halving, line ${lineIdx + 1} of ${lines.length}. Left and right arrows move the marker (hold Shift for small steps); Enter marks the middle. Or click on the line.`
+                ? lineIdx < 0
+                  ? "Line halving: every line is marked. Click a line to move its mark, or press Backspace to take back the last one; the table follows in a moment."
+                  : `Line halving, line ${lineIdx + 1} of ${lines.length}. Left and right arrows move the marker (hold Shift for small steps); Enter marks the middle; Backspace takes back the last mark. Or click on the line, and click a marked line again to move its mark.`
                 : view === "glasses"
                   ? `Practice table, seen through the glasses. Left and right arrows turn your head; up and down pick a ${ob.one} in view; Enter pinches it. P pauses. Head turned ${Math.abs(yaw)} degrees ${yaw >= 0 ? "left" : "right"}.`
                   : `Practice table. Arrow keys turn your head; Tab moves between the ${ob.many} in view; Enter pinches one. P pauses. Head turned ${Math.abs(yaw)} degrees ${yaw >= 0 ? "left" : "right"}.`}
@@ -572,12 +609,12 @@ export function Play() {
                 <svg
                   viewBox={`${-W / 2 - 5} ${-D / 2 - 3} ${W + 10} ${D + 9}`}
                   className="mx-auto block h-auto max-h-[62vh] w-full cursor-crosshair select-none"
-                  onClick={(ev) => { const p = svgPoint(ev); if (p) markLine(p.x); }}
+                  onClick={(ev) => { const p = svgPoint(ev); if (p) markLine(p.x, lineAt(p.y)); }}
                   onMouseMove={(ev) => { const p = svgPoint(ev); if (p && line) setMarker(Math.max(line.x0 - 4, Math.min(line.x1 + 4, p.x))); }}
                 >
                   <rect x={-W / 2} y={-D / 2} width={W} height={D} rx="2" fill="#3a2a20" opacity=".55" />
                   {lines.map((l, i) => (
-                    <g key={i} opacity={i === lineIdx ? 1 : l.mark !== null ? 0.35 : 0.12}>
+                    <g key={i} opacity={i === lineIdx ? 1 : l.mark !== null ? 0.6 : 0.12}>
                       <line x1={l.x0} x2={l.x1} y1={l.u} y2={l.u} stroke="#f6ede1" strokeWidth={large ? 0.9 : 0.6} strokeLinecap="round" />
                       {l.mark !== null && <line x1={l.mark} x2={l.mark} y1={l.u - 1.6} y2={l.u + 1.6} stroke="#ffb347" strokeWidth=".5" />}
                     </g>
@@ -600,7 +637,7 @@ export function Play() {
                       <rect x={-W / 2} y={-D / 2} width={W} height={D} fill="url(#bisect-fade)" pointerEvents="none" />
                     </>
                   )}
-                  <text x="0" y={D / 2 + 4.5} textAnchor="middle" fill="#bfae9c" fontSize="1.9">Line {Math.max(1, lineIdx + 1)} of {lines.length}: mark its middle</text>
+                  <text x="0" y={D / 2 + 4.5} textAnchor="middle" fill="#bfae9c" fontSize="1.9">{lineIdx < 0 ? "All marked. Click a line to move its mark" : `Line ${lineIdx + 1} of ${lines.length}: mark its middle`}</text>
                 </svg>
               ) : view === "glasses" ? (
                 <Suspense fallback={<p className="m-0 p-6 text-night-muted">Putting the glasses on…</p>}>
@@ -688,7 +725,7 @@ export function Play() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="m-0 text-[13px] text-muted-foreground">
                 {phase === "bisect"
-                  ? "Shown from above here; on the glasses the lines lie on your table. Click where you think the middle is, or use the arrow keys and Enter."
+                  ? "Shown from above here; on the glasses the lines lie on your table. Click where you think the middle is, or use the arrow keys and Enter. Changed your mind? Click that line again to move the mark, or Undo."
                   : `${view === "glasses" ? "The bright frame is where the glasses can draw; the room is always there." : "The dashed box is what the glasses show right now."} The table runs for up to 90 seconds.`}
               </p>
               {has3d && phase !== "bisect" && (

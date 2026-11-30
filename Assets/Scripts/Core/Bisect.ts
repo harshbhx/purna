@@ -3,6 +3,8 @@
 // left neglect tend to mark to the right of the true middle; with right neglect, to the left. The
 // deviation is reported as a share of half the line's length, positive = to the right, as in
 // published line-bisection scoring. Purna shows it as context, never as a pass or fail.
+// Marks can be corrected: marking a line again moves its mark, and the last mark can be taken back,
+// because people (and patients new to a pointer or a pinch) misplace a mark and want to fix it.
 
 import { Rand, rng, shuffled } from "./Rng";
 import { NEAR_FIELD } from "./PurnaTypes";
@@ -21,6 +23,8 @@ export interface BisectResult {
   lines: BisectLine[];
   /** Mean deviation of the marks from the true middles, % of half-length; positive = right. Null if none marked. */
   meanDevPct: number | null;
+  /** How many marks were moved or taken back before the warm-up ended (older builds leave it out). */
+  corrections?: number;
 }
 
 export const BISECT_LINES = 5;
@@ -28,6 +32,8 @@ export const BISECT_S = 40;
 /** A line's length range (cm). */
 export const BISECT_MIN_CM = 18;
 export const BISECT_MAX_CM = 30;
+/** Once every line is marked, the warm-up waits this long (s) so the last mark can still be corrected. */
+export const BISECT_GRACE_S = 3;
 
 /** Deviation of one mark: % of half the line, positive = right of the true middle. */
 export function deviationPct(line: { x0: number; x1: number }, mark: number): number {
@@ -59,7 +65,7 @@ export function planBisection(seed: number): BisectLine[] {
   return out;
 }
 
-export function bisectResult(lines: BisectLine[]): BisectResult {
+export function bisectResult(lines: BisectLine[], corrections = 0): BisectResult {
   let sum = 0;
   let n = 0;
   for (const l of lines) {
@@ -67,5 +73,9 @@ export function bisectResult(lines: BisectLine[]): BisectResult {
     sum += deviationPct(l, l.mark);
     n++;
   }
-  return { lines: lines.map((l) => ({ x0: l.x0, x1: l.x1, u: l.u, mark: l.mark })), meanDevPct: n ? Math.round((sum / n) * 10) / 10 : null };
+  return {
+    lines: lines.map((l) => ({ x0: l.x0, x1: l.x1, u: l.u, mark: l.mark })),
+    meanDevPct: n ? Math.round((sum / n) * 10) / 10 : null,
+    corrections,
+  };
 }
