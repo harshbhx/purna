@@ -58,13 +58,13 @@ Two replies in the first week changed the hint itself. A neuropsychologist who l
 - **Your choice of hint**: bell and beam, bell only or beam only, in the next-session plan, with the latest sound check beside it.
 - **A wait that adapts.** It starts at the delay you set, then moves halfway toward twice the patient's median time per unaided find, between half and double your setting. Every wait is logged and shown in the session, so the timing can be studied rather than assumed.
 
-Dr. Ivan De Boi and colleagues at the University of Antwerp, who place targets adaptively in 3D, noted that adaptive targets make sessions hard to compare one by one, so they compare heatmaps over time. Purna keeps the number of targets and the rules that spread them fixed, and the attention map is the picture to follow.
+Dr. Ivan De Boi and colleagues at the University of Antwerp, who place targets adaptively in 3D, noted that adaptive targets make sessions hard to compare one by one, so they compare heatmaps over time. Purna keeps the number of targets and the rules that spread them fixed, and the therapist view shows the **attention map over time**, one row per session, so maps are compared rather than single sessions. Their work: De Boi et al., *Artificial Intelligence in Medicine* 149 (2024), [doi:10.1016/j.artmed.2024.102770](https://doi.org/10.1016/j.artmed.2024.102770).
 
 ## What's proven, and what isn't
 
 | Proven so far | Not yet known |
 |---|---|
-| The scoring follows published cancellation-test methods, and 351 automated tests check it on every change | How comfortable a four-minute session is for a stroke survivor |
+| The scoring follows published cancellation-test methods, and 355 automated tests check it on every change | How comfortable a four-minute session is for a stroke survivor |
 | On a bench of simulated players (not patients), the measures separate a typical search, a left-neglect search and a disorganised search on 200 layouts each | Whether people with a weaker hand can pinch reliably |
 | Nothing flashes more than three times a second; the warm-up only moves left | Whether Purna's numbers agree with the Bells Test, the Apples Test or the Catherine Bergego Scale |
 | The family site passes automated accessibility checks on every screen | Whether head direction is a fair stand-in for gaze |
