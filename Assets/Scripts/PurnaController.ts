@@ -3,7 +3,7 @@
 // Slice 1: table, diyas, pinch. (Beam, hints, replay and report are added in later slices.)
 
 import { PurnaEngine, EngineFrame } from "./Core/PurnaEngine";
-import { Item, PinchKind, Phase, Side, Settings, Comfort, yawFromForward } from "./Core/PurnaTypes";
+import { BELL_GAIN, Item, PinchKind, Phase, Side, Settings, Comfort, yawFromForward } from "./Core/PurnaTypes";
 import { DiyaAssets, DiyaView } from "./DiyaView";
 import { DiyaMeshes, buildDiyaMeshes } from "./DiyaMesh";
 import { BeamView, TABLE_HALF_WIDTH_CM } from "./BeamView";
@@ -73,6 +73,8 @@ export class PurnaController extends BaseScriptComponent {
   @input cueMode: string = "both";
   /** Let the wait before a hint follow the person's own pace, starting from the usual wait. */
   @input adaptiveDelay: boolean = true;
+  /** How loud the bell rings: "soft", "normal" or "loud". The therapist sets it. */
+  @input bellVolume: string = "normal";
 
   @input camera: SceneObject;
   @input table: SceneObject;
@@ -180,6 +182,7 @@ export class PurnaController extends BaseScriptComponent {
       side: this.side === "R" ? "R" : "L",
       cueMode: this.cueMode === "sound" || this.cueMode === "light" ? this.cueMode : "both",
       adaptiveDelay: this.adaptiveDelay,
+      bellVolume: this.bellVolume === "soft" || this.bellVolume === "loud" ? this.bellVolume : "normal",
       ...settings,
     };
     if (this.fastHints) {
@@ -499,6 +502,10 @@ export class PurnaController extends BaseScriptComponent {
     this.bellCount++;
     if (!this.field) return;
     const base = this.tableCenter();
+    if (this.engine) {
+      const s = this.engine.settings;
+      this.bellAudio.volume = Math.min(1, BELL_GAIN[s.bellVolume] * (s.large ? 1.3 : 1) * 0.6);
+    }
     this.playAt(this.bellAudio, new vec3(base.x + this.bellX, base.y + 3, base.z));
   }
 

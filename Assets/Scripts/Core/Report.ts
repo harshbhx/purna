@@ -3,7 +3,7 @@
 
 import { FieldResult, HeadStats } from "./Metrics";
 import { BisectResult } from "./Bisect";
-import { Comfort, CueMode, InputMode, Preset, Side, Theme } from "./PurnaTypes";
+import { BellVolume, Comfort, CueMode, InputMode, Preset, Side, Theme } from "./PurnaTypes";
 import { SoundCheckResult } from "./SoundCheck";
 
 export const SESSION_SCHEMA = "purna.session.v1";
@@ -30,6 +30,8 @@ export interface SessionJson {
     cueMode?: CueMode;
     /** Whether the wait before a hint followed the person's pace; absent means fixed. */
     adaptiveDelay?: boolean;
+    /** How loud the bell rang; absent (older builds) means "normal". */
+    bellVolume?: BellVolume;
   };
   near: FieldResult;
   far: FieldResult | null;

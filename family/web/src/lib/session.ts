@@ -67,6 +67,7 @@ export function bisectWords(pct: number | null): string {
 export const COMFORT_WORDS: Record<string, string> = { fine: "Fine", tired: "Tired", dizzy: "Dizzy" };
 
 export const CUE_WORDS: Record<string, string> = { both: "Bell and beam", sound: "Bell only", light: "Beam only" };
+export const BELL_WORDS: Record<string, string> = { soft: "Soft", normal: "Normal", loud: "Loud" };
 
 /** How the hint was given and how long it waited, in a few words: "Bell and beam, wait adapted 6 → 4.2 s". */
 export function cueWords(s: SessionJson): string {
@@ -105,7 +106,7 @@ export function therapistRows(s: SessionJson): [string, string][] {
     ["Difficulty", titleCase(s.settings.preset)],
     ["Neglected side", sessionSide(s) === "R" ? "Right" : "Left"],
     ["Hint after", s.settings.hintDelayS + " s" + (s.settings.adaptiveDelay ? ` at the start, then adapted (ended at ${s.cues.delayEndS ?? s.settings.hintDelayS} s)` : "")],
-    ["Hint given by", CUE_WORDS[s.settings.cueMode ?? "both"]],
+    ["Hint given by", CUE_WORDS[s.settings.cueMode ?? "both"] + (s.settings.cueMode !== "light" && s.settings.bellVolume && s.settings.bellVolume !== "normal" ? `, ${s.settings.bellVolume} bell` : "")],
     ["Beam start / end", `${s.settings.beamStart} / ${s.cues.beamEnd}`],
     ["Hints (first / second)", `${s.cues.hint1} / ${s.cues.hint2}`],
     ["Table ended by", n.endedBy],

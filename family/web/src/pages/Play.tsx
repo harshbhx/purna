@@ -16,11 +16,11 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { OBJECTS, sideWord } from "@/lib/objects";
-import { bisectWords, CUE_WORDS, measures } from "@/lib/session";
+import { BELL_WORDS, bisectWords, CUE_WORDS, measures } from "@/lib/session";
 import type { SessionJson } from "@/lib/types";
 import type { BisectLine } from "../../../../Assets/Scripts/Core/Bisect";
 import { makeSessionId, PurnaEngine } from "../../../../Assets/Scripts/Core/PurnaEngine";
-import { DWELL_S, type Comfort, type CueMode, type Item, type Preset, type Side, type Theme } from "../../../../Assets/Scripts/Core/PurnaTypes";
+import { BELL_GAIN, DWELL_S, type BellVolume, type Comfort, type CueMode, type Item, type Preset, type Side, type Theme } from "../../../../Assets/Scripts/Core/PurnaTypes";
 import { scoreSoundCheck, soundCheckPlan, soundCheckWords, type SoundAnswer, type SoundCheckResult } from "../../../../Assets/Scripts/Core/SoundCheck";
 import bellUrl from "../../../../Assets/Audio/bell.wav?url";
 import lightUrl from "../../../../Assets/Audio/light.wav?url";
@@ -108,6 +108,7 @@ export function Play() {
   const [large, setLarge] = useState(false);
   const [cueMode, setCueMode] = useState<CueMode>("both");
   const [adaptive, setAdaptive] = useState(true);
+  const [bellVolume, setBellVolume] = useState<BellVolume>("normal");
   const [check, setCheck] = useState<{ order: Side[]; answers: SoundAnswer[] } | null>(null);
   const [checkResult, setCheckResult] = useState<SoundCheckResult | null>(null);
   const ob = OBJECTS[theme];
@@ -163,7 +164,7 @@ export function Play() {
     void unlock(); // sounds load in the background; the table never waits for them
     const e = new PurnaEngine({
       seed: Math.floor(Math.random() * 1e6), preset, hintDelayS: 6, drift: false, far: false, side, theme,
-      bisect, large, input: dwell ? "dwell" : "pinch", priorActiveS: readActive(), cueMode, adaptiveDelay: adaptive,
+      bisect, large, input: dwell ? "dwell" : "pinch", priorActiveS: readActive(), cueMode, adaptiveDelay: adaptive, bellVolume,
     });
     if (checkResult) e.setSoundCheck(checkResult);
     engine.current = e;
@@ -186,7 +187,7 @@ export function Play() {
 
   // The sound check: six bells, three from each side in a random order; say where each came from.
   // Strong Feel neglect dulls the neglected side here too, as it does during the task.
-  const bellGain = (from: Side) => (large ? 1.7 : 1) * (neglect === "strong" && from === side ? 0.4 : 1);
+  const bellGain = (from: Side) => BELL_GAIN[bellVolume] * (large ? 1.7 : 1) * (neglect === "strong" && from === side ? 0.4 : 1);
   const ringCheck = (order: Side[], i: number) => { if (i < order.length) play("bell", order[i] === "R" ? 1 : -1, bellGain(order[i])); };
   function startCheck() {
     void unlock().then(() => {
@@ -261,7 +262,7 @@ export function Play() {
       }
       const hs = f.cueSide === "R" ? "right" : "left";
       // Strong Feel neglect also dulls sound from the neglected side, as auditory neglect can.
-      const ring = () => play("bell", f.cueSide === "R" ? 1 : -1, (large ? 1.7 : 1) * (neglect === "strong" ? 0.4 : 1));
+      const ring = () => play("bell", f.cueSide === "R" ? 1 : -1, BELL_GAIN[e.settings.bellVolume] * (large ? 1.7 : 1) * (neglect === "strong" ? 0.4 : 1));
       if (f.cue === "hint1") {
         if (f.cueSound) ring();
         setCue("hint1");
@@ -506,6 +507,16 @@ export function Play() {
                     <label key={m}><input type="radio" name="play-cue" value={m} checked={cueMode === m} onChange={() => setCueMode(m)} /><span>{CUE_WORDS[m]}</span></label>
                   ))}
                 </div>
+                {cueMode !== "light" && (
+                  <div className="flex flex-wrap items-center gap-3 pt-1">
+                    <span id="play-bell-label" className="text-[13.5px]">Bell loudness</span>
+                    <div className="seg" role="radiogroup" aria-labelledby="play-bell-label">
+                      {(["soft", "normal", "loud"] as BellVolume[]).map((v) => (
+                        <label key={v}><input type="radio" name="play-bell" value={v} checked={bellVolume === v} onChange={() => setBellVolume(v)} /><span>{BELL_WORDS[v]}</span></label>
+                      ))}
+                    </div>
+                  </div>
+                )}
                 <div className="flex flex-wrap items-center gap-3 pt-1">
                   <Button id="check-start" type="button" variant="outline" size="sm" onClick={startCheck}><Ear />Sound check (20 s)</Button>
                   {checkResult && (

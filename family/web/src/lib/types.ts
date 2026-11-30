@@ -35,6 +35,7 @@ export interface Plan {
   cueMode?: "both" | "sound" | "light";
   /** Whether the wait follows the person's pace (absent: yes). */
   adaptiveDelay?: boolean;
+  bellVolume?: "soft" | "normal" | "loud";
 }
 export interface Me { patient: { name: string; createdAt?: string }; sessions: SessionCard[]; notes: Note[]; shares: Share[]; plan?: Plan | null }
 export interface DoctorData { patient: { name: string }; expiresAt: string; sessions: SessionJson[]; notes: Note[]; plan?: Plan | null }

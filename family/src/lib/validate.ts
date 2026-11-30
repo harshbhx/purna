@@ -140,6 +140,7 @@ export function validateSession(v: unknown): SessionJson {
   if (st.input !== undefined) oneOf(st, "input", "session.settings", ["pinch", "dwell"]);
   // Optional (from Dec 2026): how hints reached the person and whether the wait followed their pace.
   if (st.cueMode !== undefined) oneOf(st, "cueMode", "session.settings", ["both", "sound", "light"]);
+  if (st.bellVolume !== undefined) oneOf(st, "bellVolume", "session.settings", ["soft", "normal", "loud"]);
   if (st.adaptiveDelay !== undefined) bool(st, "adaptiveDelay", "session.settings");
   field(s.near, "session.near");
   if (s.far !== null) field(s.far, "session.far");
