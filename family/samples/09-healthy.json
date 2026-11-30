@@ -15,7 +15,9 @@
     "theme": "lamps",
     "bisect": true,
     "large": false,
-    "input": "pinch"
+    "input": "pinch",
+    "cueMode": "both",
+    "adaptiveDelay": false
   },
   "near": {
     "endedBy": "complete",
@@ -333,7 +335,9 @@
   "cues": {
     "hint1": 0,
     "hint2": 0,
-    "beamEnd": 2
+    "beamEnd": 2,
+    "waits": [],
+    "delayEndS": 6
   },
   "summary": "Found 6 of 6 on the left and 6 of 6 on the right. No hints. Turned up to 29° left. Marked line middles 1% to the left.",
   "bisection": {
@@ -371,5 +375,14 @@
     ],
     "meanDevPct": -1.4
   },
-  "comfort": "fine"
+  "comfort": "fine",
+  "soundCheck": {
+    "leftCorrect": 3,
+    "leftTotal": 3,
+    "rightCorrect": 3,
+    "rightTotal": 3,
+    "wrongSide": 0,
+    "missed": 0,
+    "suggested": "both"
+  }
 }

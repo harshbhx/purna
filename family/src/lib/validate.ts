@@ -138,6 +138,9 @@ export function validateSession(v: unknown): SessionJson {
   if (st.bisect !== undefined) bool(st, "bisect", "session.settings");
   if (st.large !== undefined) bool(st, "large", "session.settings");
   if (st.input !== undefined) oneOf(st, "input", "session.settings", ["pinch", "dwell"]);
+  // Optional (from Dec 2026): how hints reached the person and whether the wait followed their pace.
+  if (st.cueMode !== undefined) oneOf(st, "cueMode", "session.settings", ["both", "sound", "light"]);
+  if (st.adaptiveDelay !== undefined) bool(st, "adaptiveDelay", "session.settings");
   field(s.near, "session.near");
   if (s.far !== null) field(s.far, "session.far");
   if (s.drift !== null) {
@@ -181,6 +184,20 @@ export function validateSession(v: unknown): SessionJson {
   if (s.comfort !== undefined) oneOf(s as Obj, "comfort", "session", ["fine", "tired", "dizzy"]);
   const c = obj(s.cues, "session.cues");
   for (const k of ["hint1", "hint2", "beamEnd"]) int(c, k, "session.cues", 0, 10000);
+  if (c.waits !== undefined) {
+    if (!Array.isArray(c.waits) || c.waits.length > 100) bad("session.cues.waits", "must be a list of up to 100 waits");
+    for (const w of c.waits) {
+      if (typeof w !== "number" || !isFinite(w) || w < 0 || w > 60) bad("session.cues.waits", "must hold seconds from 0 to 60");
+    }
+  }
+  if (c.delayEndS !== undefined) num(c, "delayEndS", "session.cues", 0, 60);
+  if (s.soundCheck !== undefined) {
+    const sc = obj(s.soundCheck, "session.soundCheck");
+    for (const k of ["leftCorrect", "leftTotal", "rightCorrect", "rightTotal", "wrongSide", "missed"]) int(sc, k, "session.soundCheck", 0, 100);
+    if (num(sc, "leftCorrect", "session.soundCheck") > num(sc, "leftTotal", "session.soundCheck")) bad("session.soundCheck.leftCorrect", "more than leftTotal");
+    if (num(sc, "rightCorrect", "session.soundCheck") > num(sc, "rightTotal", "session.soundCheck")) bad("session.soundCheck.rightCorrect", "more than rightTotal");
+    oneOf(sc, "suggested", "session.soundCheck", ["both", "sound", "light"]);
+  }
   if (typeof s.summary !== "string" || s.summary.trim().length === 0) bad("session.summary", "must be text");
   return s as unknown as SessionJson;
 }

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api, ApiError, clearKey, getKey, parseImport, setKey, takeFragment } from "@/lib/api";
 import { csvCell, toCsv } from "@/lib/csv";
 import { fix, fmtWhen, pct } from "@/lib/format";
-import { measures, progress, therapistRows, toCard } from "@/lib/session";
+import { cueWords, measures, progress, soundCheckLine, therapistRows, toCard } from "@/lib/session";
 import type { SessionJson } from "@/lib/types";
 import demoJson from "../web/public/demo/sessions.json";
 
@@ -103,5 +103,30 @@ describe("session helpers", () => {
     expect(pct(0.834)).toBe("83%");
     expect(fix(-0.013)).toBe("−0.01");
     expect(fmtWhen(new Date().toISOString())).toMatch(/^Today, /);
+  });
+});
+
+describe("how the hint was given", () => {
+  const base = newestFirst[0];
+  it("says the cue mode and whether the wait was fixed or adapted", () => {
+    expect(cueWords(base)).toBe("Bell and beam, fixed 6 s wait");
+    const adapted = { ...base, settings: { ...base.settings, cueMode: "light" as const, adaptiveDelay: true }, cues: { ...base.cues, waits: [6, 4.5], delayEndS: 4.5 } };
+    expect(cueWords(adapted)).toBe("Beam only, wait adapted 6 → 4.5 s");
+    const rows = Object.fromEntries(therapistRows(adapted));
+    expect(rows["Hint given by"]).toBe("Beam only");
+    expect(rows["Wait before each hint"]).toBe("6 s, 4.5 s");
+    expect(rows["Hint after"]).toContain("then adapted (ended at 4.5 s)");
+  });
+  it("reads an older session (no cue fields) as bell and beam, fixed", () => {
+    const old = JSON.parse(JSON.stringify(base));
+    delete old.settings.cueMode; delete old.settings.adaptiveDelay; delete old.cues.waits; delete old.cues.delayEndS; delete old.soundCheck;
+    expect(cueWords(old)).toBe("Bell and beam, fixed 6 s wait");
+    expect(soundCheckLine(old)).toBeNull();
+  });
+  it("puts the sound check in one line, including a bell heard on the wrong side", () => {
+    expect(soundCheckLine(base)).toBe("Bell placed L 3/3, R 3/3 → bell and beam");
+    const wrong = { ...base, soundCheck: { leftCorrect: 1, leftTotal: 3, rightCorrect: 3, rightTotal: 3, wrongSide: 2, missed: 0, suggested: "light" as const } };
+    expect(soundCheckLine(wrong)).toBe("Bell placed L 1/3, R 3/3, 2 heard on the wrong side → beam only");
+    expect(Object.fromEntries(therapistRows(wrong))["Sound check"]).toContain("beam only");
   });
 });

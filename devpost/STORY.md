@@ -30,7 +30,7 @@ We wanted that exercise at home, on the person's own dining table, in something 
    *Line halving* (optional, 40 s): five lines lie on the table; pinch where the middle is. People with left neglect usually mark to the right, and Purna tracks the shift as a trend.
 2. Small clay **diyas** appear across the real table, split exactly half left, half right. Some are **whole**; some are **chipped**, with a gap on their left or right side.
 3. Pinch a whole diya and it lights with a warm tone. Pinch a chipped one and nothing happens but a soft tick. There is no score, no timer and no failure sound. An open palm **pauses** everything, the clock included, and after 10 minutes Purna suggests a break. A chipped pinch a second after, and right beside, the last lamp is flagged as a **possible slip**, so a shaky hand isn't read as neglect.
-4. Stuck on the right for 6 seconds with dark diyas still on the left? A **bell rings from the left** and a soft beam pulses there. Six seconds more, the beam sweeps left. **The hint points to the side, never to the answer.** The beam fades as the person starts finding left diyas on their own.
+4. Stuck on the right with dark diyas still on the left? A **bell rings from the left** and a soft beam pulses there; if nothing changes, the beam sweeps left. **The hint points to the side, never to the answer.** The beam fades as the person starts finding left diyas on their own. The wait starts at 6 seconds and then follows the person's own pace, and the hint can be the bell, the beam or both, chosen by the therapist from a 20-second sound check (see *What clinicians told us*).
 5. When the table is done, a glowing **thread replays the search path**. The numbers show the order the diyas were found; the ones missed pulse where they were. The person sees their own blind half.
    Then warm light fades up across the table where the head pointed during the task: an **attention map**. The half never looked at stays dark.
 6. **How did that feel?** One tap: Fine, Tired or Dizzy. Dizzy shows stop-and-rest advice on the spot. Then a report card shows four measures in plain words, labelled "Practice result, not a diagnosis". One pinch sends it home.
@@ -61,7 +61,7 @@ Every diya can be pinched with a ray from a hand resting in the lap, so nobody h
 
 **Purna Family** is a Cloudflare Worker with D1. Family keys and doctor tokens are 32 random bytes and stored only as SHA-256 hashes. The web app is React with shadcn/ui, React Bits and Aceternity-style effects, behind a strict Content Security Policy (no third-party scripts). A **contract test** runs the real engine through every level, add-on and searcher and checks that each session passes the server's validator, so the glasses and the server can't drift apart.
 
-**Tested like a product.** 324 automated tests: Core, bench and sounds 105, Worker and local D1 87, web components 77, and 55 end-to-end tests in real Chrome at phone and desktop sizes. The end-to-end suite runs axe accessibility checks (WCAG 2.1 AA) on every screen in light and dark mode, walks the keyboard path, and plays the whole family loop: pair, share with the doctor, note back, delete everything. GitHub Actions runs it all on every pull request and deploys after green CI on main.
+**Tested like a product.** 351 automated tests: Core, bench and sounds 124, Worker and local D1 88, web components 82, and 57 end-to-end tests in real Chrome at phone and desktop sizes. The end-to-end suite runs axe accessibility checks (WCAG 2.1 AA) on every screen in light and dark mode, walks the keyboard path, and plays the whole family loop: pair, share with the doctor, note back, delete everything. GitHub Actions runs it all on every pull request and deploys after green CI on main.
 
 **Safety and documentation, because it's health-adjacent.** The site has a [docs section](https://purna.dualmindlab.tech/docs): safety first (who shouldn't use it, when to stop, stroke warning signs and calling a local emergency number anywhere in the world), setting up the glasses, guides for carers and therapists, what the numbers mean, privacy (what's stored, for how long, and everyone's rights wherever they live), terms, accessibility, evidence and limits, and how to report a problem. Writing it found a real issue: the design had the warm-up flame flicker at 4 Hz, above the 3-flashes-a-second seizure limit, and seizures are common after stroke. It's now a smooth 1 Hz glow, and the brief forbids anything faster than three changes a second. Unpaired data is deleted automatically after 30 days.
 
@@ -84,12 +84,22 @@ Every diya can be pinched with a ray from a hand resting in the lap, so nobody h
 - A family site that passes automated accessibility checks on every screen, in both colour modes, with no sideways scrolling from 320 to 1440 px, in five languages.
 - Built for the bad days, not just the good ones: pause, a break reminder, a comfort check that changes the next session, look to light for a hand that won't pinch, and large and clear for eyes and ears that need more.
 
+## What clinicians told us
+
+We wrote to neglect researchers and clinicians with one specific question each. Two answered on the first day, and both changed Purna:
+
+- **A neuropsychologist who leads a neurovisual rehabilitation service** pointed out that neglect is supramodal: it can affect hearing too, and for someone with auditory neglect a bell from the left may go unheard or seem to come from the wrong side, pulling attention the wrong way. He also knew of no evidence for a fixed 6-second wait. So Purna now has a **20-second sound check** (six bells, three per side) that suggests bell and beam or the **beam only**; the therapist **chooses how the hint is given** in the next-session plan; and the **wait adapts to the person's own pace** from the therapist's starting value, with **every wait logged** so the timing can be studied instead of assumed.
+- **Dr. Ivan De Boi and colleagues at the University of Antwerp**, who assess neglect in 3D with targets that adapt to each person, explained that adaptive targets make sessions hard to compare one by one, so they compare heatmaps over time. Purna keeps the number of targets and the rules that spread them fixed, and keeps its attention map as the picture to follow over time.
+
+Feedback on a design, not an endorsement, shared with permission where named.
+
 ## What we learned
 
 - Neglect is not one thing. Measuring both "the person's left" and "each object's left" changed the whole design.
 - Neglect isn't darkness at the edge of sight. Half of each thing goes missing, attention keeps sliding back to the good side, and sounds from the other side barely register. Building Feel neglect so a family could sense that changed how we wrote everything else.
 - About half of stroke survivors live with fatigue, so a session has to allow for tired days: a pause, a break, and a way to say how it felt.
 - Family-led rehabilitation didn't reduce death or dependency in India's ATTEND trial. So Purna gives families visibility and leaves the therapy decisions to the therapist.
+- Ask the people who do this work. One email to a neuropsychologist showed that a bell, our main hint, could point some patients the wrong way.
 - Putting the logic in plain, tested TypeScript before opening Lens Studio meant CLAD could build the scene against an engine that was already proven.
 
 ## What's next for Purna
@@ -124,7 +134,7 @@ Every diya can be pinched with a ray from a hand resting in the lap, so nobody h
 ## Testing instructions for judges
 
 1. **Try the table (30 seconds, headphones):** https://purna.dualmindlab.tech/play. Stall on the right and listen; then pick **Feel neglect: Strong** and play again.
-2. **The Lens:** open the project in Lens Studio 5.x, press Preview. Pick Standard, then Start. Light the right-side diyas and wait 6 s to hear the bell from the left. Light everything, watch the replay, read the report. **[after CLAD: any preview tips, e.g. right-drag to turn the head]**
+2. **The Lens:** open the project in Lens Studio 5.x, press Preview. Pick Standard, then Start. Light the right-side diyas and wait for the bell from the left (6 s at first, then your pace). Light everything, watch the replay, read the report. **[after CLAD: any preview tips, e.g. right-drag to turn the head]**
 3. **Purna Family:** open https://purna.dualmindlab.tech and press **See an example**: a labelled demo dashboard from simulated sessions. Open any session for its replay and measures. The therapist side is at https://purna.dualmindlab.tech/doctor#demo; try **Set the next session** there.
 
 A one-page guide for judges is in the repo: `JUDGES.md`.

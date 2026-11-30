@@ -31,6 +31,7 @@ import {
   withDefaults,
 } from "./PurnaTypes";
 import { LENS_VERSION, SESSION_SCHEMA, SessionJson, summarySentence } from "./Report";
+import { SoundCheckResult } from "./SoundCheck";
 
 export interface DriftFrameItem {
   id: number;
@@ -46,6 +47,12 @@ export interface EngineFrame {
   /** Where hints come from: the neglected side. The bell plays and the beam glows on this edge. */
   cueSide: Side;
   beamLevel: number;
+  /** Play the bell for a hint (cue mode "both" or "sound"). */
+  cueSound: boolean;
+  /** Show the beam pulse or sweep for a hint (cue mode "both" or "light"). */
+  cueLight: boolean;
+  /** The wait before the next Hint 1 (seconds): fixed, or following the person's pace when adaptive. */
+  cueDelayS: number;
   drift?: DriftFrameItem[];
   /** During line halving: the index of the line to mark next. */
   bisectLine?: number;
@@ -92,6 +99,7 @@ export class PurnaEngine {
   private pausedTotal = 0;
   private pauses = 0;
   private comfortValue: Comfort | null = null;
+  private soundCheckValue: SoundCheckResult | null = null;
 
   constructor(settings?: Partial<Settings>) {
     this.settings = withDefaults(settings);
@@ -103,7 +111,10 @@ export class PurnaEngine {
       near: this.makeField(NEAR_FIELD, generateLayout(NEAR_FIELD, p.near, p.near, s, p.nearSizeCm * k, p.nearGapCm * kg)),
       far: this.makeField(FAR_FIELD, this.settings.far ? generateLayout(FAR_FIELD, p.far, p.far, s, FAR_SIZE_CM, FAR_GAP_CM) : []),
     };
-    this.cues = new CueTracker(this.settings.hintDelayS, this.settings.beamStart, this.settings.side);
+    this.cues = new CueTracker(this.settings.hintDelayS, this.settings.beamStart, this.settings.side, {
+      adaptive: this.settings.adaptiveDelay,
+      light: this.settings.cueMode !== "sound",
+    });
     if (this.settings.bisect) {
       this.tasks.push("bisect");
       this.lines = planBisection(s);
@@ -180,6 +191,9 @@ export class PurnaEngine {
       cue,
       cueSide: this.settings.side,
       beamLevel: this.cues.beamLevel,
+      cueSound: this.settings.cueMode !== "light",
+      cueLight: this.settings.cueMode !== "sound",
+      cueDelayS: this.cues.currentDelayS,
       paused: this.pausedAt !== null,
       breakDue: this.settings.priorActiveS + this.activeSeconds(this.lastT) >= BREAK_AFTER_S,
     };
@@ -217,6 +231,14 @@ export class PurnaEngine {
   /** The one-tap check after a session: how did that feel? Saved in the report. */
   setComfort(c: Comfort): void {
     if (c === "fine" || c === "tired" || c === "dizzy") this.comfortValue = c;
+  }
+
+  /** The sound check done before this session, if any. Saved in the report for the therapist. */
+  setSoundCheck(r: SoundCheckResult): void {
+    this.soundCheckValue = {
+      leftCorrect: r.leftCorrect, leftTotal: r.leftTotal, rightCorrect: r.rightCorrect, rightTotal: r.rightTotal,
+      wrongSide: r.wrongSide, missed: r.missed, suggested: r.suggested,
+    };
   }
 
   start(t: number): EngineFrame {
@@ -419,17 +441,22 @@ export class PurnaEngine {
       settings: {
         preset: s.preset, hintDelayS: s.hintDelayS, beamStart: s.beamStart, drift: s.drift, far: s.far, seed: s.seed,
         side: s.side, theme: s.theme, bisect: s.bisect, large: s.large, input: s.input,
+        cueMode: s.cueMode, adaptiveDelay: s.adaptiveDelay,
       },
       near: this.result("near"),
       far: s.far ? this.result("far") : null,
       drift: s.drift ? { flickers: this.driftPlan ? this.driftPlan.flickers.length : 0, hits: this.driftHits, misses: this.driftMisses } : null,
       head: this.head(),
-      cues: { hint1: this.cues.hint1Count, hint2: this.cues.hint2Count, beamEnd: this.cues.beamLevel },
+      cues: {
+        hint1: this.cues.hint1Count, hint2: this.cues.hint2Count, beamEnd: this.cues.beamLevel,
+        waits: this.cues.waitsLog, delayEndS: this.cues.currentDelayS,
+      },
       summary: "",
     };
     if (s.bisect) json.bisection = bisectResult(this.lines);
     if (this.pauses > 0) json.rest = { pauses: this.pauses, pausedS: Math.round(this.pausedTotal * 10) / 10 };
     if (this.comfortValue) json.comfort = this.comfortValue;
+    if (this.soundCheckValue) json.soundCheck = this.soundCheckValue;
     json.summary = summarySentence(json);
     return json;
   }

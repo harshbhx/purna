@@ -87,6 +87,37 @@ describe("validateSession", () => {
     }
   });
 
+  it("accepts the cue mode, the adaptive wait log and the sound check, and rejects bad values", () => {
+    const s = fresh();
+    s.settings.cueMode = "light";
+    s.settings.adaptiveDelay = true;
+    s.cues.waits = [6, 4.5, 3.8];
+    s.cues.delayEndS = 3.8;
+    s.soundCheck = { leftCorrect: 1, leftTotal: 3, rightCorrect: 3, rightTotal: 3, wrongSide: 1, missed: 1, suggested: "light" };
+    expect(reason(s)).toBe("ok");
+    const old = fresh();
+    delete old.settings.cueMode;
+    delete old.settings.adaptiveDelay;
+    delete old.cues.waits;
+    delete old.cues.delayEndS;
+    expect(reason(old)).toBe("ok");
+    const cases: [(x: ReturnType<typeof fresh>) => void, string][] = [
+      [(x) => { x.settings.cueMode = "loud"; }, "session.settings.cueMode"],
+      [(x) => { x.settings.adaptiveDelay = 1; }, "session.settings.adaptiveDelay"],
+      [(x) => { x.cues.waits = [6, -1]; }, "session.cues.waits"],
+      [(x) => { x.cues.waits = "6"; }, "session.cues.waits"],
+      [(x) => { x.cues.delayEndS = 99; }, "session.cues.delayEndS"],
+      [(x) => { x.soundCheck = { leftCorrect: 4, leftTotal: 3, rightCorrect: 0, rightTotal: 3, wrongSide: 0, missed: 0, suggested: "both" }; }, "session.soundCheck.leftCorrect"],
+      [(x) => { x.soundCheck = { leftCorrect: 1, leftTotal: 3, rightCorrect: 0, rightTotal: 3, wrongSide: 0, missed: 0, suggested: "loud" }; }, "session.soundCheck.suggested"],
+      [(x) => { x.soundCheck = "passed"; }, "session.soundCheck"],
+    ];
+    for (const [mutate, where] of cases) {
+      const t = fresh();
+      mutate(t);
+      expect(reason(t)).toContain(where);
+    }
+  });
+
   it("names the exact field that failed", () => {
     const s = fresh();
     s.near.events[0].yaw = 400;

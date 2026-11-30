@@ -3,9 +3,10 @@
 // shows its items; move the mouse (or drag, or press the arrow keys) to turn your head. Stall with
 // whole items still dark on the neglected side and the bell rings from that side. Optional: a line
 // halving warm-up first, look-to-light instead of a pinch, large and clear items, a stronger "Feel
-// neglect", and a pause at any time. Afterwards the replay, the attention map, the report and a
+// neglect", and a pause at any time. Before starting, a 20-second sound check can suggest how the hint
+// should reach you (bell and beam, or the beam alone), and the wait before a hint can follow your own pace. Afterwards the replay, the attention map, the report and a
 // one-tap "how did that feel?", as the family and the therapist would see them.
-import { Bell, Eye, Pause, Play as PlayIcon, RotateCcw, SkipForward, Stethoscope, Volume2 } from "lucide-react";
+import { Bell, Ear, Eye, Pause, Play as PlayIcon, RotateCcw, SkipForward, Stethoscope, Volume2 } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
 import { AppHeader } from "@/components/purna/app-header";
 import { TableItem } from "@/components/purna/night-table";
@@ -15,11 +16,12 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { OBJECTS, sideWord } from "@/lib/objects";
-import { bisectWords, measures } from "@/lib/session";
+import { bisectWords, CUE_WORDS, measures } from "@/lib/session";
 import type { SessionJson } from "@/lib/types";
 import type { BisectLine } from "../../../../Assets/Scripts/Core/Bisect";
 import { makeSessionId, PurnaEngine } from "../../../../Assets/Scripts/Core/PurnaEngine";
-import { DWELL_S, type Comfort, type Item, type Preset, type Side, type Theme } from "../../../../Assets/Scripts/Core/PurnaTypes";
+import { DWELL_S, type Comfort, type CueMode, type Item, type Preset, type Side, type Theme } from "../../../../Assets/Scripts/Core/PurnaTypes";
+import { scoreSoundCheck, soundCheckPlan, soundCheckWords, type SoundAnswer, type SoundCheckResult } from "../../../../Assets/Scripts/Core/SoundCheck";
 import bellUrl from "../../../../Assets/Audio/bell.wav?url";
 import lightUrl from "../../../../Assets/Audio/light.wav?url";
 import tickUrl from "../../../../Assets/Audio/tick.wav?url";
@@ -36,7 +38,7 @@ export const PLAYED_KEY = "purna.played";
 /** Practice in this browser tab so far (seconds), for the "time for a break" suggestion. */
 export const ACTIVE_KEY = "purna.activeS";
 
-type Stage = "setup" | "task" | "done";
+type Stage = "setup" | "check" | "task" | "done";
 type View = "glasses" | "top";
 export type NeglectLevel = "off" | "mild" | "strong";
 
@@ -104,6 +106,10 @@ export function Play() {
   const [bisect, setBisect] = useState(false);
   const [dwell, setDwell] = useState(false);
   const [large, setLarge] = useState(false);
+  const [cueMode, setCueMode] = useState<CueMode>("both");
+  const [adaptive, setAdaptive] = useState(true);
+  const [check, setCheck] = useState<{ order: Side[]; answers: SoundAnswer[] } | null>(null);
+  const [checkResult, setCheckResult] = useState<SoundCheckResult | null>(null);
   const ob = OBJECTS[theme];
   const sw = sideWord(side);
   const other = side === "R" ? "left" : "right";
@@ -157,8 +163,9 @@ export function Play() {
     void unlock(); // sounds load in the background; the table never waits for them
     const e = new PurnaEngine({
       seed: Math.floor(Math.random() * 1e6), preset, hintDelayS: 6, drift: false, far: false, side, theme,
-      bisect, large, input: dwell ? "dwell" : "pinch", priorActiveS: readActive(),
+      bisect, large, input: dwell ? "dwell" : "pinch", priorActiveS: readActive(), cueMode, adaptiveDelay: adaptive,
     });
+    if (checkResult) e.setSoundCheck(checkResult);
     engine.current = e;
     t0.current = performance.now();
     started.current = new Date().toISOString();
@@ -177,10 +184,40 @@ export function Play() {
     setSel(null);
   }
 
+  // The sound check: six bells, three from each side in a random order; say where each came from.
+  // Strong Feel neglect dulls the neglected side here too, as it does during the task.
+  const bellGain = (from: Side) => (large ? 1.7 : 1) * (neglect === "strong" && from === side ? 0.4 : 1);
+  const ringCheck = (order: Side[], i: number) => { if (i < order.length) play("bell", order[i] === "R" ? 1 : -1, bellGain(order[i])); };
+  function startCheck() {
+    void unlock().then(() => {
+      const order = soundCheckPlan(Math.floor(Math.random() * 1e6));
+      setCheck({ order, answers: [] });
+      setCheckResult(null);
+      setStage("check");
+      window.setTimeout(() => ringCheck(order, 0), 700);
+    });
+  }
+  function answerCheck(a: SoundAnswer) {
+    if (!check) return;
+    const answers = [...check.answers, a];
+    if (answers.length >= check.order.length) {
+      const r = scoreSoundCheck(check.order, answers, side);
+      setCheck(null);
+      setCheckResult(r);
+      setCueMode(r.suggested);
+      setStage("setup");
+      return;
+    }
+    setCheck({ ...check, answers });
+    window.setTimeout(() => ringCheck(check.order, answers.length), 700);
+  }
+
   // Put keyboard focus on the table once it's on screen, so the arrow keys turn the head straight away.
   useEffect(() => {
     if (stage === "task") tableRef.current?.focus();
     if (stage === "done") document.getElementById("result-h")?.focus();
+    if (stage === "check") document.getElementById("check-h")?.focus();
+    if (stage === "setup" && checkResult) document.getElementById("check-result")?.focus();
   }, [stage]);
 
   const turnTo = (x: number) => {
@@ -223,16 +260,18 @@ export function Play() {
         } else setDwellP(0);
       }
       const hs = f.cueSide === "R" ? "right" : "left";
+      // Strong Feel neglect also dulls sound from the neglected side, as auditory neglect can.
+      const ring = () => play("bell", f.cueSide === "R" ? 1 : -1, (large ? 1.7 : 1) * (neglect === "strong" ? 0.4 : 1));
       if (f.cue === "hint1") {
-        // Strong Feel neglect also dulls sound from the neglected side, as auditory neglect can.
-        play("bell", f.cueSide === "R" ? 1 : -1, (large ? 1.7 : 1) * (neglect === "strong" ? 0.4 : 1));
+        if (f.cueSound) ring();
         setCue("hint1");
-        setCaption(`A bell rings from your ${hs}.`);
+        setCaption(f.cueSound ? `A bell rings from your ${hs}.` : `The beam pulses on your ${hs}.`);
         window.clearTimeout(hintTimer);
         hintTimer = window.setTimeout(() => setCue("none"), 1400);
       } else if (f.cue === "hint2") {
+        if (!f.cueLight) ring();
         setCue("hint2");
-        setCaption(`The beam sweeps from the ${hs}.`);
+        setCaption(f.cueLight ? `The beam sweeps from the ${hs}.` : `The bell rings again from your ${hs}.`);
         window.clearTimeout(hintTimer);
         hintTimer = window.setTimeout(() => setCue("none"), 3000);
       }
@@ -358,6 +397,8 @@ export function Play() {
   const leftAttention = session?.head.attention ? Math.round(session.head.attention.slice(0, 7).reduce((a, b) => a + b, 0) * 100) : null;
   const missedOnSide = session ? (side === "R" ? session.near.rightTotal - session.near.rightHits : session.near.leftTotal - session.near.leftHits) : 0;
   const fadeTo = neglect === "strong" ? 0.62 : 0.5;
+  // Bell only: the caption still says what happened, but the table shows no beam pulse or sweep.
+  const seenCue = e && e.settings.cueMode === "sound" ? "none" : cue;
 
   return (
     <div className="flex min-h-dvh flex-col bg-surface">
@@ -375,7 +416,7 @@ export function Play() {
 
         {stage === "setup" && (
           <Card id="play-setup">
-            <CardHeader><CardTitle>Set up</CardTitle><CardDescription>Headphones help: the hint is a bell in your {sw} ear.</CardDescription></CardHeader>
+            <CardHeader><CardTitle>Set up</CardTitle><CardDescription>Headphones help: the hint is a bell in your {sw} ear{cueMode === "light" ? ", unless you choose the beam only" : ""}.</CardDescription></CardHeader>
             <CardContent className="flex flex-col gap-5 pt-3">
               <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
                 <legend className="mb-2 text-[14px] font-medium">Level</legend>
@@ -421,8 +462,29 @@ export function Play() {
                   ))}
                 </div>
               </fieldset>
+              <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+                <legend className="mb-1 text-[14px] font-medium">How the hint reaches you</legend>
+                <p className="m-0 mb-1.5 max-w-[64ch] text-[13px] text-muted-foreground">
+                  Neglect can affect hearing as well as sight, and then a bell from the {sw} may be missed or heard on the wrong side, pulling attention the wrong way. The sound check plays six bells and suggests one; on the glasses, the therapist chooses.
+                </p>
+                <div className="seg">
+                  {(["both", "sound", "light"] as CueMode[]).map((m) => (
+                    <label key={m}><input type="radio" name="play-cue" value={m} checked={cueMode === m} onChange={() => setCueMode(m)} /><span>{CUE_WORDS[m]}</span></label>
+                  ))}
+                </div>
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                  <Button id="check-start" type="button" variant="outline" size="sm" onClick={startCheck}><Ear />Sound check (20 s)</Button>
+                  {checkResult && (
+                    <p id="check-result" tabIndex={-1} className="m-0 max-w-[60ch] text-[13.5px] outline-none" data-suggested={checkResult.suggested}>{soundCheckWords(checkResult)}</p>
+                  )}
+                </div>
+              </fieldset>
               <fieldset className="m-0 flex flex-col gap-3 border-0 p-0">
                 <legend className="mb-1 text-[14px] font-medium">Options</legend>
+                <label className="flex max-w-[64ch] items-start gap-3 text-[14.5px] leading-relaxed">
+                  <input id="opt-adaptive" type="checkbox" className="mt-1 size-4 accent-[var(--flame)]" checked={adaptive} onChange={(ev) => setAdaptive(ev.target.checked)} />
+                  <span><span className="font-medium">Wait at your pace.</span> The hint starts after 6 seconds, then the wait follows how quickly you find things on your own, between 3 and 12 seconds. Off: always 6 seconds.</span>
+                </label>
                 <label className="flex max-w-[64ch] items-start gap-3 text-[14.5px] leading-relaxed">
                   <input id="opt-bisect" type="checkbox" className="mt-1 size-4 accent-[var(--flame)]" checked={bisect} onChange={(ev) => setBisect(ev.target.checked)} />
                   <span><span className="font-medium">Start with line halving.</span> About 30 seconds: mark the middle of five lines. Where you mark shows how far your sense of "centre" has shifted.</span>
@@ -439,10 +501,30 @@ export function Play() {
               <ul className="m-0 flex flex-col gap-1 pl-5 text-[14px] text-muted-foreground">
                 <li>Through the glasses: drag, or rest the pointer near the left or right edge, to turn your head; the arrow keys work too. Top-down: move the mouse over the table.</li>
                 <li>Click or tap a {ob.one} to pinch it. In the top-down view, Tab moves between the {ob.many} in view; in the glasses view, the up and down arrows pick one and Enter pinches it.</li>
-                <li>Stuck for 6 seconds with whole {ob.many} still waiting on the {sw}? Listen.</li>
+                <li>Stuck for {adaptive ? "a while (6 seconds at first, then your own pace)" : "6 seconds"} with whole {ob.many} still waiting on the {sw}? {cueMode === "light" ? "Watch the edge." : cueMode === "sound" ? "Listen." : "Listen, and watch the edge."}</li>
                 <li>Need a break? Press Pause, or P. On the glasses, show an open palm.</li>
               </ul>
               <div><Button id="play-start" size="lg" onClick={start}><PlayIcon />Start</Button></div>
+            </CardContent>
+          </Card>
+        )}
+
+        {stage === "check" && check && (
+          <Card id="sound-check">
+            <CardHeader>
+              <CardTitle id="check-h" tabIndex={-1} className="outline-none">Sound check: bell {check.answers.length + 1} of {check.order.length}</CardTitle>
+              <CardDescription>Where did the bell come from? Answer what you heard, not what you expect; "Didn't hear it" is a fine answer. This is a quick check to choose the hint, not a hearing test.</CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-4 pt-3">
+              <div className="flex flex-wrap gap-2" role="group" aria-label="Where did the bell come from?">
+                <Button id="check-left" size="lg" variant="outline" onClick={() => answerCheck("L")}>Left</Button>
+                <Button id="check-none" size="lg" variant="outline" onClick={() => answerCheck(null)}>Didn't hear it</Button>
+                <Button id="check-right" size="lg" variant="outline" onClick={() => answerCheck("R")}>Right</Button>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Button variant="ghost" size="sm" onClick={() => ringCheck(check.order, check.answers.length)}><Bell />Ring it again</Button>
+                <Button variant="ghost" size="sm" onClick={() => { setCheck(null); setStage("setup"); }}>Cancel</Button>
+              </div>
             </CardContent>
           </Card>
         )}
@@ -455,7 +537,7 @@ export function Play() {
             )}
             <div className="flex flex-wrap items-center justify-between gap-3 text-[14px] text-muted-foreground">
               <span id="head-yaw" className="tabular-nums">Head turned {yaw === 0 ? "straight ahead" : `${Math.abs(yaw)}° ${yaw > 0 ? "left" : "right"}`}</span>
-              <span className="flex items-center gap-2"><Volume2 className="size-4" aria-hidden="true" />Sound on for the bell</span>
+              <span className="flex items-center gap-2"><Volume2 className="size-4" aria-hidden="true" />{cueMode === "light" ? "Hints: the beam only" : "Sound on for the bell"}</span>
               <span className="flex gap-2">
                 <Button id="play-pause" variant="outline" size="sm" aria-pressed={paused} aria-keyshortcuts="P" onClick={togglePause}>{paused ? <><PlayIcon />Resume</> : <><Pause />Pause</>}</Button>
                 {phase === "bisect" && <Button id="bisect-skip" variant="outline" size="sm" onClick={() => { engine.current?.finish(now()); setFrame((n) => n + 1); }}><SkipForward />Skip to the table</Button>}
@@ -525,7 +607,7 @@ export function Play() {
                   <GlassesView
                     items={items} lit={lit} selected={dwell ? hover.current?.id ?? null : sel}
                     onTurn={(dx) => { touched(); turnTo(cxRef.current + dx); }}
-                    theme={theme} side={side} yawDeg={yawFor(cx)} beam={beam} cue={cue}
+                    theme={theme} side={side} yawDeg={yawFor(cx)} beam={beam} cue={seenCue}
                     neglect={neglect !== "off"} neglectLevel={neglect} large={large}
                     sizeCm={sizeCm} onPinch={pinch} onHover={dwell ? onHover : undefined} dwell={dwell ? dwellP : 0}
                   />
@@ -551,8 +633,8 @@ export function Play() {
                 <rect x={-W / 2} y={-D / 2} width={W} height={D} rx="2" fill="#3a2a20" opacity=".55" />
                 <rect x={viewL} y={-D / 2} width={VIEW} height={D} fill="#f6ede1" opacity=".05" />
                 <g clipPath="url(#view-clip)">
-                  <rect x={side === "R" ? W / 2 - 2.2 : -W / 2} y={-D / 2} width="2.2" height={D} fill="#ffb347" opacity={cue === "hint1" ? 1 : BEAM_OPACITY[beam] ?? 0} className={cue === "hint1" ? "beam-pulse" : undefined} />
-                  {cue === "hint2" && <rect x={side === "R" ? W / 2 - 8 : -W / 2} y={-D / 2} width="8" height={D} fill="#ffb347" opacity=".35" className={side === "R" ? "beam-sweep beam-sweep-right" : "beam-sweep"} />}
+                  <rect x={side === "R" ? W / 2 - 2.2 : -W / 2} y={-D / 2} width="2.2" height={D} fill="#ffb347" opacity={seenCue === "hint1" ? 1 : BEAM_OPACITY[beam] ?? 0} className={seenCue === "hint1" ? "beam-pulse" : undefined} />
+                  {seenCue === "hint2" && <rect x={side === "R" ? W / 2 - 8 : -W / 2} y={-D / 2} width="8" height={D} fill="#ffb347" opacity=".35" className={side === "R" ? "beam-sweep beam-sweep-right" : "beam-sweep"} />}
                   {items.map((it) => {
                     const on = lit.has(it.id);
                     const visible = inView(it.x);
