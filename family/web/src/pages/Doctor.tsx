@@ -16,7 +16,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { api, takeFragment } from "@/lib/api";
 import { toCsv } from "@/lib/csv";
 import { fix, fmtDate, titleCase } from "@/lib/format";
-import { COMFORT_WORDS, CUE_WORDS, dayToDay, measures, patientSide, progress, sessionSide, soundCheckLine, therapistRows } from "@/lib/session";
+import { BELL_WORDS, COMFORT_WORDS, CUE_WORDS, dayToDay, measures, patientSide, progress, sessionSide, soundCheckLine, therapistRows } from "@/lib/session";
 import { SummarySheet } from "@/components/purna/summary-sheet";
 import { LookChart } from "@/components/purna/look-chart";
 import { briefOf, chooseNext, HINT_DELAYS, PRESET_ORDER, suggestNext } from "../../../../Assets/Scripts/Core/Next";
@@ -88,7 +88,7 @@ export function Doctor() {
   const [openIds, setOpenIds] = useState<Set<string>>(new Set());
   const [plan, setPlan] = useState<Plan | null>(null);
   const explain = termLinker(new Set<string>(["centre-of-cancellation"]));
-  type PlanForm = { preset: Plan["preset"]; hintDelayS: number; side: "L" | "R"; cueMode: NonNullable<Plan["cueMode"]>; adaptiveDelay: boolean };
+  type PlanForm = { preset: Plan["preset"]; hintDelayS: number; side: "L" | "R"; cueMode: NonNullable<Plan["cueMode"]>; adaptiveDelay: boolean; bellVolume: NonNullable<Plan["bellVolume"]> };
   const [planForm, setPlanForm] = useState<PlanForm | null>(null);
   const [planMsg, setPlanMsg] = useState<{ kind: "success" | "danger"; text: string } | null>(null);
 
@@ -133,16 +133,16 @@ export function Doctor() {
   // The latest sound check, if any session had one, suggests how the hint should reach the person.
   const lastCheck = data ? data.sessions.find((x) => x.soundCheck) : undefined;
   const form: PlanForm = planForm ?? (plan
-    ? { preset: plan.preset, hintDelayS: plan.hintDelayS, side: plan.side === "R" ? "R" : "L", cueMode: plan.cueMode ?? "both", adaptiveDelay: plan.adaptiveDelay !== false }
+    ? { preset: plan.preset, hintDelayS: plan.hintDelayS, side: plan.side === "R" ? "R" : "L", cueMode: plan.cueMode ?? "both", adaptiveDelay: plan.adaptiveDelay !== false, bellVolume: plan.bellVolume ?? "normal" }
     : {
         preset: (suggested?.preset ?? "standard") as Plan["preset"], hintDelayS: suggested?.hintDelayS ?? 6, side: (data ? patientSide(data.sessions) : "L") as "L" | "R",
-        cueMode: lastCheck?.soundCheck?.suggested ?? "both", adaptiveDelay: true,
+        cueMode: lastCheck?.soundCheck?.suggested ?? "both", adaptiveDelay: true, bellVolume: "normal",
       });
 
   async function savePlan(e: FormEvent) {
     e.preventDefault();
     setPlanMsg(null);
-    const words = `${PRESET_LABEL[form.preset]}, ${CUE_WORDS[form.cueMode].toLowerCase()}, hint after ${form.hintDelayS} s${form.adaptiveDelay ? " adapting to their pace" : ""}, ${form.side === "R" ? "right" : "left"} side`;
+    const words = `${PRESET_LABEL[form.preset]}, ${CUE_WORDS[form.cueMode].toLowerCase()}${form.cueMode !== "light" && form.bellVolume !== "normal" ? ` (${form.bellVolume} bell)` : ""}, hint after ${form.hintDelayS} s${form.adaptiveDelay ? " adapting to their pace" : ""}, ${form.side === "R" ? "right" : "left"} side`;
     if (demo) {
       setPlan({ ...form, setAt: new Date().toISOString() });
       setPlanMsg({ kind: "success", text: `Example only, not saved: the glasses would load ${words} next time.` });
@@ -346,6 +346,16 @@ export function Doctor() {
                           ))}
                         </div>
                       </fieldset>
+                      {form.cueMode !== "light" && (
+                        <fieldset id="plan-bell" className="m-0 flex flex-col gap-2 border-0 p-0">
+                          <legend className="mb-2 text-[14px] font-medium">Bell loudness</legend>
+                          <div className="seg">
+                            {(["soft", "normal", "loud"] as const).map((v) => (
+                              <label key={v}><input type="radio" name="plan-bell" value={v} checked={form.bellVolume === v} onChange={() => setPlanForm({ ...form, bellVolume: v })} /><span>{BELL_WORDS[v]}</span></label>
+                            ))}
+                          </div>
+                        </fieldset>
+                      )}
                       <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
                         <legend className="mb-2 text-[14px] font-medium">Neglected side</legend>
                         <div className="seg">

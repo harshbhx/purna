@@ -14,6 +14,11 @@ export type Cue = "none" | "hint1" | "hint2";
  */
 export type CueMode = "both" | "sound" | "light";
 export const CUE_MODES: CueMode[] = ["both", "sound", "light"];
+/** How loud the bell rings. The therapist sets it: some people need it softer, some louder. */
+export type BellVolume = "soft" | "normal" | "loud";
+export const BELL_VOLUMES: BellVolume[] = ["soft", "normal", "loud"];
+/** Gain for each loudness (1 = as recorded); large and clear multiplies it again. */
+export const BELL_GAIN: { [k in BellVolume]: number } = { soft: 0.5, normal: 1, loud: 1.6 };
 export type PinchKind = "lit" | "chipped" | "revisit" | "drift-hit" | "drift-miss" | "marked" | "ignored";
 /** How the session felt, from the one-tap check at the end. */
 export type Comfort = "fine" | "tired" | "dizzy";
@@ -112,6 +117,8 @@ export interface Settings {
   cueMode: CueMode;
   /** Let the wait before a hint follow the person's own pace (CueEngine.ts), starting from hintDelayS. */
   adaptiveDelay: boolean;
+  /** How loud the bell rings (BELL_GAIN). */
+  bellVolume: BellVolume;
   drift: boolean;
   far: boolean;
   share: boolean;
@@ -138,6 +145,7 @@ export const DEFAULT_SETTINGS: Settings = {
   beamStart: 3,
   cueMode: "both",
   adaptiveDelay: false,
+  bellVolume: "normal",
   drift: false,
   far: false,
   share: false,
@@ -165,6 +173,7 @@ export function withDefaults(s?: Partial<Settings>): Settings {
     beamStart: DEFAULT_SETTINGS.beamStart,
     cueMode: DEFAULT_SETTINGS.cueMode,
     adaptiveDelay: DEFAULT_SETTINGS.adaptiveDelay,
+    bellVolume: DEFAULT_SETTINGS.bellVolume,
     drift: DEFAULT_SETTINGS.drift,
     far: DEFAULT_SETTINGS.far,
     share: DEFAULT_SETTINGS.share,
@@ -186,6 +195,7 @@ export function withDefaults(s?: Partial<Settings>): Settings {
     if (typeof s.beamStart === "number" && isFinite(s.beamStart)) out.beamStart = s.beamStart;
     if (s.cueMode === "both" || s.cueMode === "sound" || s.cueMode === "light") out.cueMode = s.cueMode;
     if (typeof s.adaptiveDelay === "boolean") out.adaptiveDelay = s.adaptiveDelay;
+    if (s.bellVolume === "soft" || s.bellVolume === "normal" || s.bellVolume === "loud") out.bellVolume = s.bellVolume;
     if (typeof s.drift === "boolean") out.drift = s.drift;
     if (typeof s.far === "boolean") out.far = s.far;
     if (typeof s.share === "boolean") out.share = s.share;

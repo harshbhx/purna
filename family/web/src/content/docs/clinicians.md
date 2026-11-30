@@ -56,18 +56,20 @@ Every number comes with a plain-language line, and nothing is shown as a pass or
 Two replies in the first week changed the hint itself. A neuropsychologist who leads a neurovisual rehabilitation service pointed out that neglect is supramodal: with auditory neglect, a bell from the left may go unheard or seem to come from the right, and pull attention the wrong way. He also knew of no evidence for a fixed 6-second wait. So Purna now has:
 
 - **A 20-second sound check.** Six bells, three per side, in random order; the patient says where each came from. If at least two of three are placed correctly on each side and none from the neglected side is heard on the other, it suggests bell and beam; otherwise the beam alone. A quick screen to choose the hint, not a hearing test.
-- **Your choice of hint**: bell and beam, bell only or beam only, in the next-session plan, with the latest sound check beside it.
+- **Your choice of hint**: bell and beam, bell only or beam only, in the next-session plan, with the latest sound check beside it, and how loud the bell rings (soft, normal or loud).
 - **A wait that adapts.** It starts at the delay you set, then moves halfway toward twice the patient's median time per unaided find, between half and double your setting. Every wait is logged and shown in the session, so the timing can be studied rather than assumed.
 
 Dr. Ivan De Boi and colleagues at the University of Antwerp, who place targets adaptively in 3D, noted that adaptive targets make sessions hard to compare one by one, so they compare heatmaps over time. Purna keeps the number of targets and the rules that spread them fixed, and the therapist view shows the **attention map over time**, one row per session, so maps are compared rather than single sessions. Their work: De Boi et al., *Artificial Intelligence in Medicine* 149 (2024), [doi:10.1016/j.artmed.2024.102770](https://doi.org/10.1016/j.artmed.2024.102770).
 
 Dr. Peii (Peggy) Chen of the Kessler Foundation asked how someone with hemianopia but no neglect would score, and stressed defining and measuring neglect before claiming any effect. Any pilot will use **KF-NAP Plus** (the extended Catherine Bergego Scale, scored by a trained examiner) as the outcome measure, with a cancellation test alongside, and include people with hemianopia but no neglect. Purna now also shows **where the search started**, which can reveal neglect even with nothing missed (Azouvi et al., 2002).
 
+A neuropsychologist who researches auditory cueing in neglect added that no single delay suits every patient and the bell should be adjustable or switched off, which led to the **bell loudness** setting. She also stressed showing transfer to daily life with blinded raters, and keeping training apart from assessment, because practice on one task can be task learning rather than recovery. So the pilot proposal assesses neglect before and after the training weeks with independent tests, and never uses Purna's own numbers as the outcome.
+
 ## What's proven, and what isn't
 
 | Proven so far | Not yet known |
 |---|---|
-| The scoring follows published cancellation-test methods, and 362 automated tests check it on every change | How comfortable a four-minute session is for a stroke survivor |
+| The scoring follows published cancellation-test methods, and 363 automated tests check it on every change | How comfortable a four-minute session is for a stroke survivor |
 | On a bench of simulated players (not patients), the measures separate a typical search, a left-neglect search and a disorganised search on 200 layouts each, and do not read a field cut without neglect as neglect (no omissions, more head time on the left, line halving toward the blind side) | Whether people with a weaker hand can pinch reliably, and how real people with hemianopia but no neglect score (any pilot should include them, to measure specificity) |
 | Nothing flashes more than three times a second; the warm-up only moves left | Whether Purna's numbers agree with the Bells Test, the Apples Test or the Catherine Bergego Scale |
 | The family site passes automated accessibility checks on every screen | Whether head direction is a fair stand-in for gaze |

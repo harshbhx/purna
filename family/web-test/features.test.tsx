@@ -35,7 +35,7 @@ describe("therapist plan in the doctor view", () => {
     await screen.findByText(/Saved. The glasses will load Easy, bell and beam, hint after 4 s adapting to their pace/);
     const post = calls.find((c) => c.url.endsWith("/doctor/plan"))!;
     // Bell and beam comes from the newest session's sound check; the wait adapts unless the therapist says no.
-    expect(JSON.parse(String(post.init!.body))).toEqual({ preset: "easy", hintDelayS: 4, side: "L", cueMode: "both", adaptiveDelay: true });
+    expect(JSON.parse(String(post.init!.body))).toEqual({ preset: "easy", hintDelayS: 4, side: "L", cueMode: "both", adaptiveDelay: true, bellVolume: "normal" });
     expect((post.init!.headers as Record<string, string>).authorization).toBe("Bearer " + TOKEN);
     expect(document.getElementById("next-step")!.textContent).toMatch(/The glasses will load next: Set by you on 3 Dec: Easy, hint after 4 s/);
     expect(f.getByRole("button", { name: "Clear" })).toBeTruthy();
@@ -45,9 +45,15 @@ describe("therapist plan in the doctor view", () => {
     await screen.findByText(/Saved. The glasses will load Easy, bell and beam, hint after 4 s adapting to their pace, right side/);
     const last = calls.filter((c) => c.url.endsWith("/doctor/plan")).pop()!;
     expect(JSON.parse(String(last.init!.body))).toMatchObject({ side: "R" });
-    // The beam alone (a bell might mislead) and a fixed wait.
+    // A louder bell.
+    fireEvent.click(f.getByRole("radio", { name: "Loud" }));
+    fireEvent.click(f.getByRole("button", { name: "Update next session" }));
+    await screen.findByText(/Saved. The glasses will load Easy, bell and beam \(loud bell\), hint after 4 s/);
+    expect(JSON.parse(String(calls.filter((c) => c.url.endsWith("/doctor/plan")).pop()!.init!.body))).toMatchObject({ bellVolume: "loud" });
+    // The beam alone (a bell might mislead) and a fixed wait; the loudness choice goes away with the bell.
     expect(form.textContent).toMatch(/Last sound check: Bell placed L 3\/3, R 3\/3/);
     fireEvent.click(f.getByRole("radio", { name: "Beam only" }));
+    expect(f.queryByRole("radio", { name: "Loud" })).toBeNull();
     fireEvent.click(f.getByRole("checkbox", { name: /Adapt the wait/ }));
     fireEvent.click(f.getByRole("button", { name: "Update next session" }));
     await screen.findByText(/Saved. The glasses will load Easy, beam only, hint after 4 s, right side/);

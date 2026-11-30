@@ -324,7 +324,10 @@ describe("therapist sets the next session", () => {
 
     // The therapist can choose the beam alone (when a bell might point the wrong way) and a fixed wait.
     await call("/api/v1/doctor/plan", { auth: sh.token, body: { preset: "standard", hintDelayS: 6, cueMode: "light", adaptiveDelay: false } });
-    expect((await body(await call(`/api/v1/devices/${dev}/next`))).plan).toMatchObject({ cueMode: "light", adaptiveDelay: false });
+    expect((await body(await call(`/api/v1/devices/${dev}/next`))).plan).toMatchObject({ cueMode: "light", adaptiveDelay: false, bellVolume: "normal" });
+    // Or a softer or louder bell.
+    await call("/api/v1/doctor/plan", { auth: sh.token, body: { preset: "standard", hintDelayS: 6, bellVolume: "loud" } });
+    expect((await body(await call(`/api/v1/devices/${dev}/next`))).plan).toMatchObject({ cueMode: "both", bellVolume: "loud" });
 
     await call("/api/v1/sessions", { body: { deviceId: dev, session: session() } });
     expect((await body(await call(`/api/v1/devices/${dev}/next`))).plan).toBeNull();
@@ -335,7 +338,8 @@ describe("therapist sets the next session", () => {
     const { dev, key } = await paired("Papa");
     const sh = await body(await call("/api/v1/me/shares", { auth: key, body: {} }));
     for (const bad of [{ preset: "extreme", hintDelayS: 6 }, { preset: "easy", hintDelayS: 5 }, { preset: "easy" }, {}, { preset: "easy", hintDelayS: 4, side: "both" },
-      { preset: "easy", hintDelayS: 4, cueMode: "loud" }, { preset: "easy", hintDelayS: 4, adaptiveDelay: "yes" }]) {
+      { preset: "easy", hintDelayS: 4, cueMode: "loud" }, { preset: "easy", hintDelayS: 4, adaptiveDelay: "yes" },
+      { preset: "easy", hintDelayS: 4, bellVolume: "max" }]) {
       expect((await call("/api/v1/doctor/plan", { auth: sh.token, body: bad })).status).toBe(400);
     }
     await call("/api/v1/doctor/plan", { auth: sh.token, body: { preset: "standard", hintDelayS: 6 } });

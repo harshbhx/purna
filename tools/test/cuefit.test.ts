@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { ADAPT_MAX_S, CueTracker, adaptBounds, median, nextWait } from "../../Assets/Scripts/Core/CueEngine";
 import { PurnaEngine } from "../../Assets/Scripts/Core/PurnaEngine";
-import { withDefaults } from "../../Assets/Scripts/Core/PurnaTypes";
+import { BELL_GAIN, withDefaults } from "../../Assets/Scripts/Core/PurnaTypes";
 import { SOUND_CHECK_PER_SIDE, scoreSoundCheck, soundCheckPlan, soundCheckWords } from "../../Assets/Scripts/Core/SoundCheck";
 
 describe("median and bounds", () => {
@@ -96,6 +96,18 @@ describe("cue mode", () => {
     const s = withDefaults({ cueMode: "loud" as never, adaptiveDelay: "yes" as never });
     expect(s.cueMode).toBe("both");
     expect(s.adaptiveDelay).toBe(false);
+  });
+
+  it("takes the therapist's bell loudness, and falls back to normal", () => {
+    expect(withDefaults({}).bellVolume).toBe("normal");
+    expect(withDefaults({ bellVolume: "soft" }).bellVolume).toBe("soft");
+    expect(withDefaults({ bellVolume: "loud" }).bellVolume).toBe("loud");
+    expect(withDefaults({ bellVolume: "max" as never }).bellVolume).toBe("normal");
+    expect(BELL_GAIN.soft).toBeLessThan(BELL_GAIN.normal);
+    expect(BELL_GAIN.loud).toBeGreaterThan(BELL_GAIN.normal);
+    const e = new PurnaEngine({ bellVolume: "loud" });
+    e.start(0);
+    expect(e.report("2026-12-01T10:00:00.000Z", "s_bell").settings.bellVolume).toBe("loud");
   });
 
   it("the engine tells the Lens which senses a hint uses", () => {
