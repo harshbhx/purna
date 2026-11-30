@@ -90,6 +90,9 @@ test("the landing links to an example therapist view that works without any link
   await expect(page.locator("#table tbody tr")).toHaveCount(9);
   await expect(page.locator("#next-step")).toContainText("The glasses will suggest next:");
   await expect(page.locator("#reference")).toContainText("0.081");
+  // The attention map over time: one row per session with a map, oldest first.
+  await expect(page.getByRole("heading", { name: "Attention map over time" })).toBeVisible();
+  await expect(page.locator("#attention-over-time tbody tr").first()).toBeVisible();
   await expect(page.locator("#note-form")).toHaveCount(0);
   expect(problems).toEqual([]);
 });
