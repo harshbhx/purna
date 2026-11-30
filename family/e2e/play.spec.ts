@@ -89,7 +89,7 @@ test("the therapist sets the next session; the family sees it; the glasses get i
   await form.getByRole("radio", { name: "Easy" }).check();
   await form.getByRole("radio", { name: "4 s" }).check();
   await form.getByRole("button", { name: "Set next session" }).click();
-  await expect(form).toContainText("Saved. The glasses will load Easy, hint after 4 s");
+  await expect(form).toContainText("Saved. The glasses will load Easy, bell and beam, hint after 4 s adapting to their pace");
   await expect(doctor.locator("#next-step")).toContainText("The glasses will load next: Set by you");
   await ctx.close();
 
@@ -214,6 +214,40 @@ test("right-side neglect and other objects: the bell comes from the right, apple
   await expect(page.locator("#play-measures")).toContainText(/\d+° right|Didn't turn right/);
   const saved = await page.evaluate(() => JSON.parse(sessionStorage.getItem("purna.played") || "[]")[0]);
   expect(saved.settings).toMatchObject({ side: "R", theme: "apples" });
+  expect(problems).toEqual([]);
+});
+
+test("the sound check suggests beam only when the bells aren't placed; the hint then comes as light, and the session logs it", async ({ page }) => {
+  test.setTimeout(60_000);
+  const problems = watchConsole(page);
+  await page.goto("/play");
+  await page.getByRole("radio", { name: "Top-down" }).check();
+  await expect(page.getByRole("radio", { name: "Bell and beam" })).toBeChecked();
+  await expect(page.getByRole("checkbox", { name: /Wait at your pace/ })).toBeChecked();
+  await page.getByRole("button", { name: /Sound check/ }).click();
+  await expect(page.locator("#check-h")).toBeFocused();
+  for (let i = 1; i <= 6; i++) {
+    await expect(page.locator("#check-h")).toHaveText(`Sound check: bell ${i} of 6`);
+    await page.getByRole("button", { name: "Didn't hear it" }).click();
+  }
+  const result = page.locator("#check-result");
+  await expect(result).toBeFocused();
+  await expect(result).toHaveAttribute("data-suggested", "light");
+  await expect(result).toContainText("Beam only suggested");
+  await expect(page.getByRole("radio", { name: "Beam only" })).toBeChecked();
+  await page.getByRole("button", { name: "Start" }).click();
+  // Nothing lit and the left still dark: after 6 s the hint is the beam, with no bell.
+  await expect(page.locator("#play-table").getByText("The beam pulses on your left.")).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText("A bell rings from your left.")).toHaveCount(0);
+  await page.getByRole("button", { name: "Finish" }).click();
+  await expect(page.getByRole("heading", { name: "Your search" })).toBeVisible();
+  const saved = await page.evaluate(() => JSON.parse(sessionStorage.getItem("purna.played") || "[]")[0]);
+  expect(saved.settings).toMatchObject({ cueMode: "light", adaptiveDelay: true });
+  expect(saved.cues.waits[0]).toBe(6);
+  expect(saved.soundCheck).toMatchObject({ leftCorrect: 0, rightCorrect: 0, missed: 6, suggested: "light" });
+  // The therapist view shows how the hint was given.
+  await page.getByRole("link", { name: "See it as a therapist would" }).click();
+  await expect(page.getByText("Beam only").first()).toBeAttached();
   expect(problems).toEqual([]);
 });
 
