@@ -69,6 +69,10 @@ export class PurnaController extends BaseScriptComponent {
   @input fastHints: boolean = false;
   @input preset: string = "standard";
   @input side: string = "L";
+  /** How hints reach the person: "both" (bell and beam), "sound" (bell only) or "light" (beam only). The therapist picks it, usually from the sound check. */
+  @input cueMode: string = "both";
+  /** Let the wait before a hint follow the person's own pace, starting from the usual wait. */
+  @input adaptiveDelay: boolean = true;
 
   @input camera: SceneObject;
   @input table: SceneObject;
@@ -174,9 +178,15 @@ export class PurnaController extends BaseScriptComponent {
       share: this.share,
       preset: this.preset as Settings["preset"],
       side: this.side === "R" ? "R" : "L",
+      cueMode: this.cueMode === "sound" || this.cueMode === "light" ? this.cueMode : "both",
+      adaptiveDelay: this.adaptiveDelay,
       ...settings,
     };
-    if (this.fastHints) s.hintDelayS = 1;
+    if (this.fastHints) {
+      // Self-tests time hints exactly, so the wait stays fixed at 1 s.
+      s.hintDelayS = 1;
+      s.adaptiveDelay = false;
+    }
     this.engine = new PurnaEngine(s);
     this.lastT = this.now();
     this.frame = this.engine.start(this.lastT);
@@ -303,13 +313,15 @@ export class PurnaController extends BaseScriptComponent {
       this.beam.setVisible(f.phase === "near");
       this.beam.setLevel(f.beamLevel);
       // The hint points to the side, never to a diya: bell from that edge, beam pulses or sweeps.
+      // The cue mode leaves out the sense that may mislead: bell only rings twice, beam only stays silent.
       if (f.cue === "hint1") {
         this.hint1++;
-        this.ringBell();
-        this.beam.pulse(2);
+        if (f.cueSound) this.ringBell();
+        if (f.cueLight) this.beam.pulse(2);
       } else if (f.cue === "hint2") {
         this.hint2++;
-        this.beam.sweep(3);
+        if (f.cueLight) this.beam.sweep(3);
+        else this.ringBell();
       }
       this.beam.update(dt);
     }
