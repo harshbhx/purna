@@ -2,7 +2,7 @@
 
 Every design choice in Purna traces back to a source. This file is the evidence behind the pitch, the README and the video. Keep it current (rules at the bottom).
 
-Last updated: 28 Nov 2026 (Harsh + Claude).
+Last updated: 30 Nov 2026.
 
 ---
 
@@ -85,6 +85,15 @@ Last updated: 28 Nov 2026 (Harsh + Claude).
 | S9 | Spectacles are for users 18 and over | [Spectacles: Age Restrictions](https://support.spectacles.com/hc/en-us/articles/30247528956052-Age-Restrictions) | Purna is for adults only; the privacy page says it isn't for children |
 | S10 | India's DPDP Rules were notified on 14 Nov 2025 with an 18-month phase-in; people can ask for access, correction and erasure and nominate someone; requests must be handled within 90 days; breaches must be reported to the people affected | [PIB explainer, Nov 2025](https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/nov/doc20251117695301.pdf) | The privacy page's rights and response times |
 | S11 | 112 is India's single emergency number for police, fire and health; it can be reached by call, a 3-press power-button panic call, or the 112 India app | [112.gov.in](https://112.gov.in/) | One of the example numbers in the docs' emergency guidance, alongside 911, 999 and 000, which tells everyone to call their local emergency number |
+
+## 7b. Expert feedback (personal communications)
+
+Replies to our questions by email. Each changed the design; none is an endorsement, and nobody has tried Purna with patients. Named only with permission.
+
+| ID | What they said | From | What Purna does |
+|---|---|---|---|
+| X1 | Neglect is supramodal and can affect each sense to a different degree. Auditory spatial cues helped visual exploration in patients without auditory neglect, but with auditory neglect they may be ineffective or misleading (extinction, mislocalisation). Assess each modality and cue in a preserved one; sound plus light without touch is conceivable but patient-dependent. There is no evidence for a fixed 6 s wait: make it adjustable by spontaneous exploration, processing speed and severity, then study it | A neuropsychologist who leads a neurovisual rehabilitation service (email, 29 Nov 2026) | The sound check (`SoundCheck.ts`), the therapist's choice of bell and beam, bell only or beam only, and the adaptive wait with every wait logged (PRD L4a, L4b) |
+| X2 | Adaptive (active learning) target placement uses fewer measurements but makes two sessions hard to compare directly, because stimuli sit in slightly different places; they compare the resulting heatmaps over time instead and see some patients improve | Dr. Ivan De Boi and colleagues, University of Antwerp (email, 30 Nov 2026; named with permission) | Targets keep the same count and spreading rules each session; the attention map is the picture to compare over time |
 
 ---
 

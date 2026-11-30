@@ -27,7 +27,7 @@ We don't ask you to endorse Purna, recommend it to patients or share any patient
 | 1 | [Try the table](https://purna.dualmindlab.tech/play) | Play one round through the glasses view. Drag to turn your head; tap whole diyas. Turn on "feel neglect" to see what a patient misses. |
 | 2 | Your result on the same page | The replay of your search, the left and right counts, and the attention map: where your head pointed during the task. |
 | 3 | [Example therapist view](https://purna.dualmindlab.tech/doctor#demo) | Eight weeks of example sessions: trends, the latest replay, and every measure explained. |
-| 4 | "Set the next session" on that page | Choose the level and hint delay; the glasses pick it up once. Nothing is saved in the example. |
+| 4 | "Set the next session" on that page | Choose the level, the hint delay, how the hint is given (bell and beam, bell only or beam only) and whether the wait adapts; the glasses pick it up once. Nothing is saved in the example. |
 | 5 | [What the numbers mean](#measures) | How each measure is worked out, with the published test it follows. |
 
 ## What you'd see for a patient
@@ -39,7 +39,8 @@ We don't ask you to endorse Purna, recommend it to patients or share any patient
 | Allocentric asymmetry | Chipped diyas lit with the gap on the left minus on the right: neglect of each object's left side |
 | Centre of Cancellation | Where the lit diyas sit on average, from −1 (far left) to +1 (far right); paper-test values shown only as context |
 | Search organisation | Path crossings, revisits and time to find a diya in each third of the table |
-| Hints | How often the bell and the left beam were needed |
+| Hints | How often a hint was needed, how it was given, and the wait each one used |
+| Sound check *(optional)* | Where the patient placed six bells, three from each side, and the hint it suggested |
 | Attention map | How much of the task the head pointed at each part of the table |
 | Line halving *(optional)* | Mean shift of five marked middles from the true middle, % of half the line, + to the right |
 | Possible slips | Chipped items pinched within 1 s and 12 cm of the last lit one: likely a slip of the hand, still counted, yours to judge |
@@ -49,11 +50,21 @@ One button prints all of it on a single A4 page, and you can leave tired or dizz
 
 Every number comes with a plain-language line, and nothing is shown as a pass or a fail. Purna's 12 whole and 12 chipped diyas aren't a validated test, so published cut-offs don't carry over. The point is change over time in someone you've already assessed.
 
+## What clinicians have already changed
+
+Two replies in the first week changed the hint itself. A neuropsychologist who leads a neurovisual rehabilitation service pointed out that neglect is supramodal: with auditory neglect, a bell from the left may go unheard or seem to come from the right, and pull attention the wrong way. He also knew of no evidence for a fixed 6-second wait. So Purna now has:
+
+- **A 20-second sound check.** Six bells, three per side, in random order; the patient says where each came from. If at least two of three are placed correctly on each side and none from the neglected side is heard on the other, it suggests bell and beam; otherwise the beam alone. A quick screen to choose the hint, not a hearing test.
+- **Your choice of hint**: bell and beam, bell only or beam only, in the next-session plan, with the latest sound check beside it.
+- **A wait that adapts.** It starts at the delay you set, then moves halfway toward twice the patient's median time per unaided find, between half and double your setting. Every wait is logged and shown in the session, so the timing can be studied rather than assumed.
+
+Dr. Ivan De Boi and colleagues at the University of Antwerp, who place targets adaptively in 3D, noted that adaptive targets make sessions hard to compare one by one, so they compare heatmaps over time. Purna keeps the number of targets and the rules that spread them fixed, and the attention map is the picture to follow.
+
 ## What's proven, and what isn't
 
 | Proven so far | Not yet known |
 |---|---|
-| The scoring follows published cancellation-test methods, and 324 automated tests check it on every change | How comfortable a four-minute session is for a stroke survivor |
+| The scoring follows published cancellation-test methods, and 351 automated tests check it on every change | How comfortable a four-minute session is for a stroke survivor |
 | On a bench of simulated players (not patients), the measures separate a typical search, a left-neglect search and a disorganised search on 200 layouts each | Whether people with a weaker hand can pinch reliably |
 | Nothing flashes more than three times a second; the warm-up only moves left | Whether Purna's numbers agree with the Bells Test, the Apples Test or the Catherine Bergego Scale |
 | The family site passes automated accessibility checks on every screen | Whether head direction is a fair stand-in for gaze |
@@ -76,7 +87,7 @@ Purna is for adults whose neglect has already been assessed by a clinician. Anyo
 1. Which of these measures would you actually look at between visits, and which would you ignore?
 2. Is the attention map meaningful to you, given that it tracks the head and not the eyes?
 3. What would make you stop a patient's home practice, and how should Purna tell the family?
-4. What's the right first session: Easy with a 4-second hint, or something else?
+4. What's the right first session: Easy with a 4-second hint, or something else? And is the adaptive wait's rule (halfway toward twice the median unaided find time) a sensible start?
 5. Which standard assessment would you want Purna compared with first?
 6. For right neglect after a left-hemisphere stroke, often with aphasia, is a wordless task like this useful to you?
 
