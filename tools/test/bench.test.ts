@@ -1,5 +1,5 @@
-// Patient bench (simulated players, not patients): Purna's measures must separate three search
-// styles on the same layouts. See docs/06-TESTING.md §2.
+// Patient bench (simulated players, not patients): Purna's measures must separate the search styles on
+// the same layouts, including a field cut without neglect. See docs/06-TESTING.md §2.
 
 import { describe, expect, it } from "vitest";
 import { runPlayer } from "./bench";
@@ -46,6 +46,29 @@ describe("patient bench (simulated)", () => {
     expect(missedLeft / SEEDS).toBeGreaterThanOrEqual(0.95);
     expect(dCoc / SEEDS).toBeGreaterThan(0.15);
     expect(ego / SEEDS).toBeGreaterThan(0.15);
+  });
+
+  it("a field cut without neglect (left hemianopia) is not read as neglect: everything found, more turning left, lines halved toward the blind side", () => {
+    // Simulated, from the textbook pattern: cancellation mostly unaffected, compensatory head turns toward the
+    // blind side, and the hemianopic line bisection error (toward the blind side, opposite to neglect).
+    let fullLeft = 0, timeLeft = 0, hints = 0, bis = 0, coc = 0;
+    let neglectTimeLeft = 0, healthyTimeLeft = 0;
+    for (let s = 1; s <= 50; s++) {
+      const h = runPlayer("leftHemianopia", s, { bisect: true });
+      if (h.near.leftHits === h.near.leftTotal) fullLeft++;
+      timeLeft += h.head.pctTimeLeft;
+      hints += h.cues.hint1;
+      bis += h.bisection!.meanDevPct!;
+      coc += Math.abs(h.near.coc!);
+      neglectTimeLeft += runPlayer("leftNeglect", s).head.pctTimeLeft;
+      healthyTimeLeft += runPlayer("healthy", s).head.pctTimeLeft;
+    }
+    expect(fullLeft).toBe(50); // no left omissions, unlike neglect
+    expect(hints).toBe(0); // never stalls, so never needs a hint
+    expect(coc / 50).toBeLessThan(0.1); // centred search (neglect averages about 0.19 to the right)
+    expect(timeLeft / 50).toBeGreaterThan(healthyTimeLeft / 50); // compensates: turns left more than a typical searcher
+    expect(timeLeft / 50).toBeGreaterThan(5 * (neglectTimeLeft / 50)); // and far more than a neglect searcher
+    expect(bis / 50).toBeLessThan(-5); // halves lines toward the blind side; neglect halves away from it
   });
 
   it("line halving: neglect searchers mark away from the neglected side; a typical one near the middle", () => {

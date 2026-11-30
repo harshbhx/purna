@@ -1,4 +1,7 @@
-// Patient bench: three scripted players drive the real engine (simulated, not clinical).
+// Patient bench: scripted players drive the real engine (simulated, not clinical).
+// leftHemianopia is a field cut without neglect, as described in the literature: the person knows the left is
+// missing, so they search it with extra head turns and find everything, more slowly on the left, and halve
+// lines toward the blind side (the hemianopic line bisection error), the opposite of neglect.
 // Used by bench.test.ts to prove the report's measures separate different search styles.
 
 import { PurnaEngine } from "../../Assets/Scripts/Core/PurnaEngine";
@@ -6,12 +9,14 @@ import { Item, NEAR_FIELD, Settings, yawFromForward } from "../../Assets/Scripts
 import { SessionJson } from "../../Assets/Scripts/Core/Report";
 import { rng, shuffled } from "../../Assets/Scripts/Core/Rng";
 
-export type Player = "healthy" | "leftNeglect" | "objectNeglect" | "rightNeglect";
+export type Player = "healthy" | "leftNeglect" | "objectNeglect" | "rightNeglect" | "leftHemianopia";
 
 const DT = 0.1; // simulation step, seconds
 const FIND_EVERY = 1.0; // a find takes about a second
 const NEGLECT_EDGE = -12; // a left-neglect player doesn't attend left of this...
 const CUED_REACH = -22; // ...unless just cued, and even then not past this
+const HEMI_LEFT_FIND = 1.8; // a hemianopia player takes longer per find on the blind (left) side...
+const HEMI_OVERSHOOT = 10; // ...and turns the head this many degrees further left to bring it into the seeing field
 
 function yawTo(it: Item): number {
   return yawFromForward(it.x, NEAR_FIELD.centerZ + it.u);
@@ -30,6 +35,7 @@ export function runPlayer(player: Player, seed: number, settings?: Partial<Setti
   // A right-neglect player is the left-neglect player mirrored, on a session set up for the right side.
   const right = player === "rightNeglect";
   const neglect = player === "leftNeglect" || right;
+  const hemi = player === "leftHemianopia";
   const m = right ? -1 : 1; // mirror x: a right-neglect player ignores the right of +12 cm
   const e = new PurnaEngine({ seed, ...(right ? { side: "R" as const } : {}), ...settings });
   const r = rng(seed * 31 + 7);
@@ -41,7 +47,11 @@ export function runPlayer(player: Player, seed: number, settings?: Partial<Setti
     const lines = e.bisectLines();
     lines.forEach((l, i) => {
       const half = (l.x1 - l.x0) / 2;
-      const shift = neglect ? m * (0.1 + 0.15 * r()) : player === "objectNeglect" ? 0.03 + 0.04 * r() : (r() - 0.5) * 0.08;
+      const shift = neglect
+        ? m * (0.1 + 0.15 * r())
+        : hemi
+          ? -(0.05 + 0.1 * r()) // toward the blind side
+          : player === "objectNeglect" ? 0.03 + 0.04 * r() : (r() - 0.5) * 0.08;
       t0 += 3;
       e.tick(t0, 0);
       e.mark(t0, i, (l.x0 + l.x1) / 2 + shift * half);
@@ -75,7 +85,7 @@ export function runPlayer(player: Player, seed: number, settings?: Partial<Setti
   const chippedLeftGap = items.filter((i) => i.kind === "chipped" && i.chip === "L");
 
   let queue: Item[];
-  if (player === "healthy") queue = sweepOrder(wholes);
+  if (player === "healthy" || hemi) queue = sweepOrder(wholes);
   else if (player === "objectNeglect") queue = sweepOrder(wholes.concat(chippedLeftGap));
   else queue = shuffled(wholes.filter((i) => m * i.x > NEGLECT_EDGE), r);
 
@@ -104,8 +114,9 @@ export function runPlayer(player: Player, seed: number, settings?: Partial<Setti
     if (target) {
       // Yaw is positive to the left, so mirroring x mirrors yaw too.
       yaw = neglect && t - lastHintT >= 3 ? m * Math.min(m * yawTo(target), 8) : yawTo(target);
+      if (hemi && target.x < 0) yaw += HEMI_OVERSHOOT;
       e.pinch(t, target.id, yaw);
-      next = t + FIND_EVERY;
+      next = t + (hemi && queue.length > 0 && queue[0].x < 0 ? HEMI_LEFT_FIND : FIND_EVERY);
     } else {
       yaw = neglect ? -5 * m : 0;
     }
