@@ -11,7 +11,7 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/ci.yml?branch=main&style=flat-square&label=CI&logo=githubactions&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/ci.yml)
 [![Live](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/live.yml?branch=main&style=flat-square&label=live%20site&logo=cloudflare&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/live.yml)
 [![Uptime](https://img.shields.io/website?url=https%3A%2F%2Fpurna.dualmindlab.tech%2Fapi%2Fv1%2Fhealth&style=flat-square&label=purna.dualmindlab.tech&labelColor=17140f&up_message=online)](https://purna.dualmindlab.tech)
-![Tests](https://img.shields.io/badge/tests-351%20passing-047857?style=flat-square&labelColor=17140f)
+![Tests](https://img.shields.io/badge/tests-355%20passing-047857?style=flat-square&labelColor=17140f)
 ![Coverage](https://img.shields.io/badge/engine%20coverage-99%25-047857?style=flat-square&labelColor=17140f)
 [![WCAG 2.1 AA](https://img.shields.io/badge/WCAG%202.1-AA%20checked-1f6feb?style=flat-square&labelColor=17140f)](ACCESSIBILITY.md)
 [![MIT](https://img.shields.io/badge/license-MIT-c2410c?style=flat-square&labelColor=17140f)](LICENSE)
@@ -171,7 +171,7 @@ sequenceDiagram
 <td align="center" width="25%"><h3>4.4%</h3><sub>of the time the simulated <b>left-neglect</b> searcher's head pointed at the left half of the table, against <b>49.9%</b> for the healthy one</sub></td>
 <td align="center" width="25%"><h3>196 / 200</h3><sub>layouts where it missed at least one left diya; on the other 4, hints and head turn still gave it away</sub></td>
 <td align="center" width="25%"><h3>5.6</h3><sub>chipped-on-left diyas lit per session by the <b>object-neglect</b> searcher, against 0 for the others</sub></td>
-<td align="center" width="25%"><h3>351</h3><sub>automated tests on every change, 99% of the engine's lines covered, axe-checked in light and dark</sub></td>
+<td align="center" width="25%"><h3>355</h3><sub>automated tests on every change, 99% of the engine's lines covered, axe-checked in light and dark</sub></td>
 </tr>
 </table>
 
@@ -197,9 +197,14 @@ We wrote to researchers and clinicians who work on neglect and asked each one sp
 - **The therapist chooses how the hint is given**, bell and beam, bell only or beam only, in the next-session plan, and the latest sound check is shown beside the choice.
 - **The wait adapts to the person.** It starts at the therapist's setting, then moves halfway toward twice the person's median time per unaided find, staying between half and double the starting wait. **Every wait a hint used is logged** in the session and shown to the therapist, so the timing can be studied rather than assumed.
 
-**Compare maps, not single sessions.** [Dr. Ivan De Boi](https://ivandeboi.github.io/) and colleagues at the University of Antwerp, who assess neglect in 3D with targets that adapt to each person, explained that adaptive targets make two sessions hard to compare directly, so they compare the resulting heatmaps over time and see some patients improve. Purna keeps the number of targets and the rules that spread them the same every session, and keeps the attention map as the picture to follow over time.
+**Compare maps, not single sessions.** [Dr. Ivan De Boi](https://ivandeboi.github.io/) and colleagues at the University of Antwerp, who assess neglect in 3D with targets that adapt to each person, explained that adaptive targets make two sessions hard to compare directly, so they compare the resulting heatmaps over time and see some patients improve. Purna keeps the number of targets and the rules that spread them the same every session, and the therapist view now has an **attention map over time**: one row per session, so the maps are compared side by side, not one session at a time.
 
-<sub>Shared with permission where named. Feedback on a design, not an endorsement: nobody has tried Purna with patients yet.</sub>
+| Who | Their published work on neglect | What they told us | What it changed |
+|---|---|---|---|
+| Dr. Ivan De Boi, FWO postdoctoral fellow, University of Antwerp ([homepage](https://ivandeboi.github.io/)), with colleagues | De Boi, Embrechts, Schatteman, Penne, Truijen, Saeys, *Assessment and treatment of visuospatial neglect using active learning with Gaussian processes regression*, Artificial Intelligence in Medicine 149 (2024), [doi:10.1016/j.artmed.2024.102770](https://doi.org/10.1016/j.artmed.2024.102770) ([open preprint](https://arxiv.org/abs/2310.13701)) | Compare heatmaps over time, not single sessions (email, 30 Nov 2026; named with permission) | Fixed target rules; the attention map over time in the therapist view |
+| A neuropsychologist who leads a neurovisual rehabilitation service | Published on sound and touch cues for neglect in head-mounted displays | Neglect is supramodal, a bell can mislead; no evidence for a fixed 6 s wait (email, 29 Nov 2026; name added once he agrees) | The sound check, the choice of hint, the adaptive logged wait |
+
+<sub>Feedback on a design, not an endorsement: nobody has tried Purna with patients yet. The original emails are kept and can be shown to the judges on request.</sub>
 
 ## ✦ The research behind it
 
@@ -286,7 +291,7 @@ Four scripted searchers play the real engine on 200 layouts each. The left-negle
 |---|---|:-:|---|
 | 🧠 Engine + bench | `cd tools && npm test` | 124 | Layout on 500 seeds × 3 levels, hint timing, the adaptive wait, bell-only and beam-only hints, the sound check, metrics, attention map, next session, left and right sides, line halving, pause and breaks, comfort, slips, large layout, sounds. 99% line coverage |
 | ☁️ Worker + D1 | `cd family && npm test` | 88 | Every API route and error, field-by-field validation (line halving, rests, comfort, slips, cue mode, waits and sound check too), the engine → server contract, rate limits, retention, the therapist plan |
-| ⚛️ Web app | `npm run test:web` | 82 | Components in jsdom, the browser table on the real engine, the plan form with the hint choice, the one-page summary, theme switch, docs, five languages |
+| ⚛️ Web app | `npm run test:web` | 86 | Components in jsdom, the attention map over time, the browser table on the real engine, the plan form with the hint choice, the one-page summary, theme switch, docs, five languages |
 | 🌐 End to end | `npm run test:e2e` | 57 × 2 | Real Chrome on phone and desktop: every flow, the sound check and beam-only hint, line halving, pause, comfort check, the printed summary, keyboard only, axe in light and dark |
 
 <details>

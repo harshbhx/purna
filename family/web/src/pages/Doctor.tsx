@@ -3,6 +3,7 @@ import { Fragment, useEffect, useMemo, useState, type FormEvent } from "react";
 import { AppHeader } from "@/components/purna/app-header";
 import { Replay } from "@/components/purna/replay";
 import { TrendChart } from "@/components/purna/trend-chart";
+import { AttentionOverTime } from "@/components/purna/attention-over-time";
 import CountUp from "@/components/reactbits/CountUp";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -278,6 +279,10 @@ export function Doctor() {
                 <Card>
                   <CardHeader><CardTitle>Where the time went</CardTitle><CardDescription>Seconds to find a diya in each third of the table. A long left bar means the left took longer to search.</CardDescription></CardHeader>
                   <CardContent id="look" className="pt-3"><LookChart sessions={data!.sessions} /></CardContent>
+                </Card>
+                <Card>
+                  <CardHeader><CardTitle>Attention map over time</CardTitle><CardDescription>Where the head pointed, one row per session, oldest at the top. A row that warms toward the {side === "R" ? "right" : "left"} means more searching there.</CardDescription></CardHeader>
+                  <CardContent className="pt-3"><AttentionOverTime sessions={data!.sessions} side={side} /></CardContent>
                 </Card>
                 <ReferenceCard latestCoc={cocs[0] ?? null} earlierCoc={earlierCocs.length ? earlierCocs.reduce((a, b) => a + b, 0) / earlierCocs.length : null} />
                 <section aria-labelledby="replays-h" className="flex flex-col gap-3">
