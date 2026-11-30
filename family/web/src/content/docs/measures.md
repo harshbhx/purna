@@ -47,6 +47,7 @@ All positions are in centimetres on the table, with x negative to the left. A di
 | Best r | The larger of \|Pearson r\| between lighting order and x, and between order and depth; empty with fewer than 3 lit |
 | Crossings | Proper intersections between non-adjacent segments of the lit path |
 | Revisits | Pinches on a diya already lit |
+| Search started | Normalised x of the first whole diya lit, 2·(x − xmin)/(xmax − xmin) − 1, named by third (left < −⅓ < middle < ⅓ < right). Typical searchers usually start on the left; a start on the far side from the neglected one is among the most sensitive signs of neglect in cancellation tests, sometimes with no omissions at all (Azouvi et al., 2002). Worked out from the session's own events, so older sessions have it too |
 | Time by third | Mean seconds to find a diya in the left, centre and right thirds (time since the previous find or the start) |
 | Hints | Hint 1 (bell + pulse) and hint 2 (sweep) counts |
 | Head turn | Maximum yaw left and right; share of samples turned more than 5° left. Sampled at most 10 times a second |
