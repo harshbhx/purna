@@ -24,7 +24,7 @@ Purna doesn't watch for any of these, and a session result can never rule a stro
 - **Other conditions:** Snap advises asking a doctor before using Spectacles for anyone pregnant, or with a serious medical, vision or psychiatric condition.
 - **Medical implants:** keep the glasses at a distance from pacemakers, hearing aids, insulin pumps and other medical devices, and stop if you notice any interference.
 - **Age:** adults only. Spectacles are for people 18 and over.
-- **Vision:** missing the left side can also come from visual field loss (hemianopia), not only neglect. Purna can't tell them apart; the therapist can.
+- **Vision:** missing the left side can also come from visual field loss (hemianopia), not only neglect. Purna doesn't diagnose either; the therapist should know which it is before home practice starts.
 
 ## Setting up a safe space
 

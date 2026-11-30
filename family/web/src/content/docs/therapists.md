@@ -48,7 +48,7 @@ On paper tests, an acute Centre of Cancellation above 0.081 on the Bells Test (0
 
 ## Limits to keep in mind
 
-- **Visual field loss** (hemianopia) can also cause left omissions; Purna can't separate it from neglect.
+- **Visual field loss** (hemianopia) can look like neglect at first glance. Purna can't diagnose either, so the field status should come from you. The textbook pattern differs, though: a person with a field cut but no neglect usually finds everything with extra head turns toward the blind side and halves lines *toward* it, while neglect leaves omissions and halves lines *away*. On the simulated bench Purna's measures separate the two (all left diyas found, more head time on the left, line halving toward the blind side), but that is untested with patients.
 - **Head yaw is not eye gaze.** Purna measures where the head points; patients can look left with their eyes alone.
 - **Pinch errors:** a weak or imprecise pinch can light the wrong diya, which can look like an allocentric error. Purna flags a chipped pinch within 1 s and 12 cm of the previous lit item as a **possible slip** (a ? on the replay); it still counts in the chipped totals, so judge it yourself. Look to light avoids the pinch altogether.
 - **Fatigue, attention and mood** affect a 90-second task; look at trends over weeks, and use the comfort check to set tired days aside.

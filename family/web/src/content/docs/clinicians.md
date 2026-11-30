@@ -64,8 +64,8 @@ Dr. Ivan De Boi and colleagues at the University of Antwerp, who place targets a
 
 | Proven so far | Not yet known |
 |---|---|
-| The scoring follows published cancellation-test methods, and 355 automated tests check it on every change | How comfortable a four-minute session is for a stroke survivor |
-| On a bench of simulated players (not patients), the measures separate a typical search, a left-neglect search and a disorganised search on 200 layouts each | Whether people with a weaker hand can pinch reliably |
+| The scoring follows published cancellation-test methods, and 356 automated tests check it on every change | How comfortable a four-minute session is for a stroke survivor |
+| On a bench of simulated players (not patients), the measures separate a typical search, a left-neglect search and a disorganised search on 200 layouts each, and do not read a field cut without neglect as neglect (no omissions, more head time on the left, line halving toward the blind side) | Whether people with a weaker hand can pinch reliably, and how real people with hemianopia but no neglect score (any pilot should include them, to measure specificity) |
 | Nothing flashes more than three times a second; the warm-up only moves left | Whether Purna's numbers agree with the Bells Test, the Apples Test or the Catherine Bergego Scale |
 | The family site passes automated accessibility checks on every screen | Whether head direction is a fair stand-in for gaze |
 
