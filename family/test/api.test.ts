@@ -310,7 +310,7 @@ describe("therapist sets the next session", () => {
     const set = await call("/api/v1/doctor/plan", { auth: sh.token, body: { preset: "easy", hintDelayS: 4 } });
     expect(set.status).toBe(201);
     const plan = (await body(set)).plan;
-    expect(plan).toMatchObject({ preset: "easy", hintDelayS: 4, side: "L" }); // left unless the therapist says otherwise
+    expect(plan).toMatchObject({ preset: "easy", hintDelayS: 4, side: "L", cueMode: "both", adaptiveDelay: true }); // left, bell and beam, adaptive unless the therapist says otherwise
 
     const glasses = await call(`/api/v1/devices/${dev}/next`);
     expect(glasses.headers.get("access-control-allow-origin")).toBe("*");
@@ -322,6 +322,10 @@ describe("therapist sets the next session", () => {
     await call("/api/v1/doctor/plan", { auth: sh.token, body: { preset: "hard", hintDelayS: 10, side: "R" } });
     expect((await body(await call(`/api/v1/devices/${dev}/next`))).plan).toMatchObject({ preset: "hard", hintDelayS: 10, side: "R" });
 
+    // The therapist can choose the beam alone (when a bell might point the wrong way) and a fixed wait.
+    await call("/api/v1/doctor/plan", { auth: sh.token, body: { preset: "standard", hintDelayS: 6, cueMode: "light", adaptiveDelay: false } });
+    expect((await body(await call(`/api/v1/devices/${dev}/next`))).plan).toMatchObject({ cueMode: "light", adaptiveDelay: false });
+
     await call("/api/v1/sessions", { body: { deviceId: dev, session: session() } });
     expect((await body(await call(`/api/v1/devices/${dev}/next`))).plan).toBeNull();
     expect((await body(await call("/api/v1/doctor", { auth: sh.token }))).plan).toBeNull();
@@ -330,7 +334,8 @@ describe("therapist sets the next session", () => {
   it("can be cleared, validates its fields, and needs a live doctor link", async () => {
     const { dev, key } = await paired("Papa");
     const sh = await body(await call("/api/v1/me/shares", { auth: key, body: {} }));
-    for (const bad of [{ preset: "extreme", hintDelayS: 6 }, { preset: "easy", hintDelayS: 5 }, { preset: "easy" }, {}, { preset: "easy", hintDelayS: 4, side: "both" }]) {
+    for (const bad of [{ preset: "extreme", hintDelayS: 6 }, { preset: "easy", hintDelayS: 5 }, { preset: "easy" }, {}, { preset: "easy", hintDelayS: 4, side: "both" },
+      { preset: "easy", hintDelayS: 4, cueMode: "loud" }, { preset: "easy", hintDelayS: 4, adaptiveDelay: "yes" }]) {
       expect((await call("/api/v1/doctor/plan", { auth: sh.token, body: bad })).status).toBe(400);
     }
     await call("/api/v1/doctor/plan", { auth: sh.token, body: { preset: "standard", hintDelayS: 6 } });

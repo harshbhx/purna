@@ -15,7 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { api, takeFragment } from "@/lib/api";
 import { toCsv } from "@/lib/csv";
 import { fix, fmtDate, titleCase } from "@/lib/format";
-import { COMFORT_WORDS, dayToDay, measures, patientSide, progress, sessionSide, therapistRows } from "@/lib/session";
+import { COMFORT_WORDS, CUE_WORDS, dayToDay, measures, patientSide, progress, sessionSide, soundCheckLine, therapistRows } from "@/lib/session";
 import { SummarySheet } from "@/components/purna/summary-sheet";
 import { LookChart } from "@/components/purna/look-chart";
 import { briefOf, chooseNext, HINT_DELAYS, PRESET_ORDER, suggestNext } from "../../../../Assets/Scripts/Core/Next";
@@ -87,7 +87,8 @@ export function Doctor() {
   const [openIds, setOpenIds] = useState<Set<string>>(new Set());
   const [plan, setPlan] = useState<Plan | null>(null);
   const explain = termLinker(new Set<string>(["centre-of-cancellation"]));
-  const [planForm, setPlanForm] = useState<{ preset: Plan["preset"]; hintDelayS: number; side: "L" | "R" } | null>(null);
+  type PlanForm = { preset: Plan["preset"]; hintDelayS: number; side: "L" | "R"; cueMode: NonNullable<Plan["cueMode"]>; adaptiveDelay: boolean };
+  const [planForm, setPlanForm] = useState<PlanForm | null>(null);
   const [planMsg, setPlanMsg] = useState<{ kind: "success" | "danger"; text: string } | null>(null);
 
   useEffect(() => {
@@ -128,14 +129,19 @@ export function Doctor() {
 
   const PRESET_LABEL: Record<string, string> = { easy: "Easy", standard: "Standard", hard: "Hard" };
   const suggested = data && data.sessions.length ? suggestNext(data.sessions.slice(0, 3).map(briefOf)) : null;
-  const form = planForm ?? (plan
-    ? { preset: plan.preset, hintDelayS: plan.hintDelayS, side: plan.side === "R" ? ("R" as const) : ("L" as const) }
-    : { preset: (suggested?.preset ?? "standard") as Plan["preset"], hintDelayS: suggested?.hintDelayS ?? 6, side: (data ? patientSide(data.sessions) : "L") as "L" | "R" });
+  // The latest sound check, if any session had one, suggests how the hint should reach the person.
+  const lastCheck = data ? data.sessions.find((x) => x.soundCheck) : undefined;
+  const form: PlanForm = planForm ?? (plan
+    ? { preset: plan.preset, hintDelayS: plan.hintDelayS, side: plan.side === "R" ? "R" : "L", cueMode: plan.cueMode ?? "both", adaptiveDelay: plan.adaptiveDelay !== false }
+    : {
+        preset: (suggested?.preset ?? "standard") as Plan["preset"], hintDelayS: suggested?.hintDelayS ?? 6, side: (data ? patientSide(data.sessions) : "L") as "L" | "R",
+        cueMode: lastCheck?.soundCheck?.suggested ?? "both", adaptiveDelay: true,
+      });
 
   async function savePlan(e: FormEvent) {
     e.preventDefault();
     setPlanMsg(null);
-    const words = `${PRESET_LABEL[form.preset]}, hint after ${form.hintDelayS} s, ${form.side === "R" ? "right" : "left"} side`;
+    const words = `${PRESET_LABEL[form.preset]}, ${CUE_WORDS[form.cueMode].toLowerCase()}, hint after ${form.hintDelayS} s${form.adaptiveDelay ? " adapting to their pace" : ""}, ${form.side === "R" ? "right" : "left"} side`;
     if (demo) {
       setPlan({ ...form, setAt: new Date().toISOString() });
       setPlanMsg({ kind: "success", text: `Example only, not saved: the glasses would load ${words} next time.` });
@@ -319,6 +325,19 @@ export function Doctor() {
                         <div className="seg">
                           {HINT_DELAYS.map((d) => (
                             <label key={d}><input type="radio" name="plan-delay" value={d} checked={form.hintDelayS === d} onChange={() => setPlanForm({ ...form, hintDelayS: d })} /><span>{d} s</span></label>
+                          ))}
+                        </div>
+                      </fieldset>
+                      <label className="flex items-start gap-3 text-[14px] leading-relaxed">
+                        <input id="plan-adaptive" type="checkbox" className="mt-1 size-4 accent-[var(--flame)]" checked={form.adaptiveDelay} onChange={(ev) => setPlanForm({ ...form, adaptiveDelay: ev.target.checked })} />
+                        <span><span className="font-medium">Adapt the wait to their pace.</span> Starts at the time above, then follows how quickly they find things on their own (between half and double). Every wait is logged.</span>
+                      </label>
+                      <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+                        <legend className="mb-1 text-[14px] font-medium">Hint given by</legend>
+                        <p className="m-0 mb-1.5 text-[13px] text-muted-foreground">Neglect can affect hearing too; a bell may then point the wrong way. {lastCheck ? `Last sound check: ${soundCheckLine(lastCheck)}.` : "The sound check on the glasses suggests one."}</p>
+                        <div className="seg">
+                          {(["both", "sound", "light"] as const).map((m) => (
+                            <label key={m}><input type="radio" name="plan-cue" value={m} checked={form.cueMode === m} onChange={() => setPlanForm({ ...form, cueMode: m })} /><span>{CUE_WORDS[m]}</span></label>
                           ))}
                         </div>
                       </fieldset>

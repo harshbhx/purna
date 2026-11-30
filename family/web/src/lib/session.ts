@@ -52,6 +52,24 @@ export function bisectWords(pct: number | null): string {
 
 export const COMFORT_WORDS: Record<string, string> = { fine: "Fine", tired: "Tired", dizzy: "Dizzy" };
 
+export const CUE_WORDS: Record<string, string> = { both: "Bell and beam", sound: "Bell only", light: "Beam only" };
+
+/** How the hint was given and how long it waited, in a few words: "Bell and beam, wait adapted 6 → 4.2 s". */
+export function cueWords(s: SessionJson): string {
+  const mode = CUE_WORDS[s.settings.cueMode ?? "both"];
+  if (!s.settings.adaptiveDelay) return `${mode}, fixed ${s.settings.hintDelayS} s wait`;
+  const end = s.cues.delayEndS ?? s.settings.hintDelayS;
+  return `${mode}, wait adapted ${s.settings.hintDelayS} → ${end} s`;
+}
+
+/** The sound check in one line: "Bell placed L 3/3, R 3/3 → bell and beam". */
+export function soundCheckLine(s: SessionJson): string | null {
+  const c = s.soundCheck;
+  if (!c) return null;
+  const wrong = c.wrongSide > 0 ? `, ${c.wrongSide} heard on the wrong side` : "";
+  return `Bell placed L ${c.leftCorrect}/${c.leftTotal}, R ${c.rightCorrect}/${c.rightTotal}${wrong} → ${CUE_WORDS[c.suggested].toLowerCase()}`;
+}
+
 /** Rows that appear only when the session has them: line halving, slips, pauses, how it felt. */
 function extras(s: SessionJson): { label: string; value: string }[] {
   const out: { label: string; value: string }[] = [];
@@ -72,9 +90,10 @@ export function therapistRows(s: SessionJson): [string, string][] {
     ["Duration", s.durationS.toFixed(0) + " s"],
     ["Difficulty", titleCase(s.settings.preset)],
     ["Neglected side", sessionSide(s) === "R" ? "Right" : "Left"],
-    ["Hint after", s.settings.hintDelayS + " s"],
+    ["Hint after", s.settings.hintDelayS + " s" + (s.settings.adaptiveDelay ? ` at the start, then adapted (ended at ${s.cues.delayEndS ?? s.settings.hintDelayS} s)` : "")],
+    ["Hint given by", CUE_WORDS[s.settings.cueMode ?? "both"]],
     ["Beam start / end", `${s.settings.beamStart} / ${s.cues.beamEnd}`],
-    ["Hints (bell / sweep)", `${s.cues.hint1} / ${s.cues.hint2}`],
+    ["Hints (first / second)", `${s.cues.hint1} / ${s.cues.hint2}`],
     ["Table ended by", n.endedBy],
     ["Left found", `${n.leftHits}/${n.leftTotal} (${pct(n.leftTotal ? n.leftHits / n.leftTotal : null)})`],
     ["Right found", `${n.rightHits}/${n.rightTotal} (${pct(n.rightTotal ? n.rightHits / n.rightTotal : null)})`],
@@ -89,6 +108,9 @@ export function therapistRows(s: SessionJson): [string, string][] {
     ["Head: max left / right", `${s.head.maxLeftDeg.toFixed(0)}° / ${s.head.maxRightDeg.toFixed(0)}°`],
     ["Time turned left", pct(s.head.pctTimeLeft)],
   ];
+  if (s.cues.waits && s.cues.waits.length) rows.push(["Wait before each hint", s.cues.waits.map((w) => w + " s").join(", ")]);
+  const sc = soundCheckLine(s);
+  if (sc) rows.push(["Sound check", sc]);
   if (s.far) rows.push(["Far board found", `L ${s.far.leftHits}/${s.far.leftTotal}, R ${s.far.rightHits}/${s.far.rightTotal}, CoC ${fix(s.far.coc)}`]);
   if (s.drift) rows.push(["Warm-up flickers", `${s.drift.hits} caught of ${s.drift.flickers} (${s.drift.misses} misses)`]);
   if (s.bisection) rows.push(["Line halving, mean deviation", `${s.bisection.meanDevPct === null ? "–" : (s.bisection.meanDevPct > 0 ? "+" : "") + s.bisection.meanDevPct.toFixed(1) + "%"} (${s.bisection.lines.filter((l) => l.mark !== null).length} of ${s.bisection.lines.length} lines; + is right)`]);

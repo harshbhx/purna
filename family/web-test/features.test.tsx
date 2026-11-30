@@ -32,18 +32,27 @@ describe("therapist plan in the doctor view", () => {
     fireEvent.click(f.getByRole("radio", { name: "Easy" }));
     fireEvent.click(f.getByRole("radio", { name: "4 s" }));
     fireEvent.click(f.getByRole("button", { name: "Set next session" }));
-    await screen.findByText(/Saved. The glasses will load Easy, hint after 4 s/);
+    await screen.findByText(/Saved. The glasses will load Easy, bell and beam, hint after 4 s adapting to their pace/);
     const post = calls.find((c) => c.url.endsWith("/doctor/plan"))!;
-    expect(JSON.parse(String(post.init!.body))).toEqual({ preset: "easy", hintDelayS: 4, side: "L" });
+    // Bell and beam comes from the newest session's sound check; the wait adapts unless the therapist says no.
+    expect(JSON.parse(String(post.init!.body))).toEqual({ preset: "easy", hintDelayS: 4, side: "L", cueMode: "both", adaptiveDelay: true });
     expect((post.init!.headers as Record<string, string>).authorization).toBe("Bearer " + TOKEN);
     expect(document.getElementById("next-step")!.textContent).toMatch(/The glasses will load next: Set by you on 3 Dec: Easy, hint after 4 s/);
     expect(f.getByRole("button", { name: "Clear" })).toBeTruthy();
     // The therapist can switch the neglected side too; the glasses then hint from the right.
     fireEvent.click(f.getByRole("radio", { name: "Right" }));
     fireEvent.click(f.getByRole("button", { name: "Update next session" }));
-    await screen.findByText(/Saved. The glasses will load Easy, hint after 4 s, right side/);
+    await screen.findByText(/Saved. The glasses will load Easy, bell and beam, hint after 4 s adapting to their pace, right side/);
     const last = calls.filter((c) => c.url.endsWith("/doctor/plan")).pop()!;
     expect(JSON.parse(String(last.init!.body))).toMatchObject({ side: "R" });
+    // The beam alone (a bell might mislead) and a fixed wait.
+    expect(form.textContent).toMatch(/Last sound check: Bell placed L 3\/3, R 3\/3/);
+    fireEvent.click(f.getByRole("radio", { name: "Beam only" }));
+    fireEvent.click(f.getByRole("checkbox", { name: /Adapt the wait/ }));
+    fireEvent.click(f.getByRole("button", { name: "Update next session" }));
+    await screen.findByText(/Saved. The glasses will load Easy, beam only, hint after 4 s, right side/);
+    const beam = calls.filter((c) => c.url.endsWith("/doctor/plan")).pop()!;
+    expect(JSON.parse(String(beam.init!.body))).toMatchObject({ cueMode: "light", adaptiveDelay: false });
   });
 
   it("shows sessions played on /play as 'You' and never calls the API", async () => {
