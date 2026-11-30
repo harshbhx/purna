@@ -267,6 +267,13 @@ test("line halving first, then the table; pause stops the clock; the comfort che
     await table.focus();
     for (let k = 0; k < 14; k++) await page.keyboard.press("ArrowRight");
     await page.keyboard.press("Enter");
+    if (i === 0) {
+      // Changed my mind: take the mark back, nudge it and mark again.
+      await expect(page.locator("#bisect-undo")).toBeVisible();
+      await page.keyboard.press("Backspace");
+      await page.keyboard.press("ArrowRight");
+      await page.keyboard.press("Enter");
+    }
   }
   await expect(table).toHaveAttribute("data-phase", "near");
   // Pause: the overlay shows, nothing can be lit, and Resume carries on.
@@ -291,6 +298,7 @@ test("line halving first, then the table; pause stops the clock; the comfort che
   expect(saved[0].comfort).toBe("dizzy");
   expect(saved[0].bisection.lines.every((l: { mark: number | null }) => l.mark !== null)).toBe(true);
   expect(saved[0].bisection.meanDevPct).toBeGreaterThan(0);
+  expect(saved[0].bisection.corrections).toBe(1);
   expect(saved[0].rest.pauses).toBe(2);
   expect(saved[0].settings).toMatchObject({ bisect: true, large: true, input: "pinch" });
   expect(problems).toEqual([]);

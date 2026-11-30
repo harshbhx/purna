@@ -175,6 +175,7 @@ export function validateSession(v: unknown): SessionJson {
       numOrNull(o, "mark", p, -500, 500);
     });
     numOrNull(b, "meanDevPct", "session.bisection", -1000, 1000);
+    if (b.corrections !== undefined) num(b, "corrections", "session.bisection", 0, 1000);
   }
   if (s.rest !== undefined) {
     const rr = obj(s.rest, "session.rest");

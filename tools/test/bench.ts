@@ -4,6 +4,7 @@
 // lines toward the blind side (the hemianopic line bisection error), the opposite of neglect.
 // Used by bench.test.ts to prove the report's measures separate different search styles.
 
+import { BISECT_GRACE_S } from "../../Assets/Scripts/Core/Bisect";
 import { PurnaEngine } from "../../Assets/Scripts/Core/PurnaEngine";
 import { Item, NEAR_FIELD, Settings, yawFromForward } from "../../Assets/Scripts/Core/PurnaTypes";
 import { SessionJson } from "../../Assets/Scripts/Core/Report";
@@ -56,7 +57,7 @@ export function runPlayer(player: Player, seed: number, settings?: Partial<Setti
       e.tick(t0, 0);
       e.mark(t0, i, (l.x0 + l.x1) / 2 + shift * half);
     });
-    t0 += DT;
+    t0 += BISECT_GRACE_S + DT;
     e.tick(t0, 0);
   }
   // Warm-up (if on): catch every flicker about half a second after it starts (an item can flicker more than once).
