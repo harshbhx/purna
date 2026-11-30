@@ -50,7 +50,7 @@ Spatial neglect is common after a stroke on the right side of the brain: people 
 
 ## What we've checked ourselves
 
-The numbers are on [Results so far](#results). In short: Purna's measures separate four simulated search styles on 200 layouts each, right neglect included, the software runs 362 automated tests on every change, and the family site passes automated accessibility checks on every screen.
+The numbers are on [Results so far](#results). In short: Purna's measures separate four simulated search styles on 200 layouts each, right neglect included, the software runs 363 automated tests on every change, and the family site passes automated accessibility checks on every screen.
 
 ## What isn't known
 

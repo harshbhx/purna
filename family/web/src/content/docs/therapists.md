@@ -13,6 +13,7 @@ Optional parts the carer can turn on, and you can ask for:
 - **Line halving first:** five horizontal lines on the table, 18–30 cm long, at varied positions; the patient pinches each one's middle (40 s at most). Purna reports the mean deviation from the true middle as a percentage of half the line, positive to the right. A mark can be corrected: marking a line again moves its mark, and Undo takes back the last one; the summary says how many marks were corrected.
 - **Large and clear:** items 30% bigger with slightly wider spacing, a brighter table and a louder bell. The layout is still exactly half left and half right.
 - **Look to light:** a 1.5-second dwell replaces the pinch, for patients whose hand won't pinch reliably.
+- **Bell loudness:** soft, normal or loud, in the next-session plan; or switch the bell off entirely with "Beam only" when auditory neglect or poor hearing could make it mislead. The wait before a hint is yours to set too, and can follow the person's pace.
 - **Apraxia:** head turns for looking around are not usually what apraxia makes hard; handling a pointer, a cursor or buttons is. For a patient with apraxia, choose look to light and have a family member sit with them as a co-therapist to start, pause and finish.
 
 Every session also records **pauses** (an open palm stops the task and the clock; durations are active time only) and ends with a one-tap **comfort check**: Fine, Tired or Dizzy.
