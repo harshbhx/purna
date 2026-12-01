@@ -5,7 +5,7 @@ import type { SessionJson } from "../../../Assets/Scripts/Core/Report";
 import { HttpError } from "./http";
 
 export const SCHEMA = "purna.session.v1";
-const PRESETS = ["easy", "standard", "hard"];
+const PRESETS = ["easy", "standard", "hard", "dense"];
 const ENDED_BY = ["complete", "timeout", "finish"];
 const RESULTS = ["lit", "chipped", "revisit"];
 const MAX_ITEMS = 64;

@@ -456,7 +456,7 @@ export function Play() {
               <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
                 <legend className="mb-2 text-[14px] font-medium">Level</legend>
                 <div className="seg">
-                  {(["easy", "standard", "hard"] as Preset[]).map((p) => (
+                  {(["easy", "standard", "hard", "dense"] as Preset[]).map((p) => (
                     <label key={p}><input type="radio" name="play-preset" value={p} checked={preset === p} onChange={() => setPreset(p)} /><span>{p[0].toUpperCase() + p.slice(1)}</span></label>
                   ))}
                 </div>

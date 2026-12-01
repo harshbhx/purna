@@ -30,7 +30,10 @@ export interface NextStep {
   side?: Side;
 }
 
+/** The practice ladder suggestNext() climbs and descends. */
 export const PRESET_ORDER: Preset[] = ["easy", "standard", "hard"];
+/** Every level a therapist or carer can choose: the ladder plus Dense, a finer measure set by hand. */
+export const PRESET_CHOICES: Preset[] = ["easy", "standard", "hard", "dense"];
 /** The setup panel's hint delays, most help first. */
 export const HINT_DELAYS = [4, 6, 10];
 
@@ -65,7 +68,7 @@ function delayIndex(d: number): number {
   return best;
 }
 
-const NAME: { [k in Preset]: string } = { easy: "Easy", standard: "Standard", hard: "Hard" };
+const NAME: { [k in Preset]: string } = { easy: "Easy", standard: "Standard", hard: "Hard", dense: "Dense" };
 
 /** Suggests the next session's level and hint delay. `recentNewestFirst` may be empty. */
 export function suggestNext(recentNewestFirst: SessionBrief[]): NextStep {
@@ -87,6 +90,8 @@ function suggestLevel(recentNewestFirst: SessionBrief[]): NextStep {
   if (!last) return { preset: "standard", hintDelayS: 6, change: "start", reason: "First practice: Standard, hint after 6 s." };
   const p = PRESET_ORDER.indexOf(last.preset);
   const d = delayIndex(last.hintDelayS);
+  // Dense is off the ladder: it is chosen on purpose for a finer measure, so keep it.
+  if (p < 0) return { preset: last.preset, hintDelayS: HINT_DELAYS[d], change: "same", reason: `Same as last time: ${NAME[last.preset]}, hint after ${HINT_DELAYS[d]} s.` };
   const prev = recentNewestFirst[1];
   const sameSetup = !!prev && prev.preset === last.preset && delayIndex(prev.hintDelayS) === d;
 
@@ -128,7 +133,7 @@ export interface TherapistPlan {
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 function validPlan(p: TherapistPlan | null | undefined): p is TherapistPlan {
-  return !!p && PRESET_ORDER.indexOf(p.preset) >= 0 && typeof p.hintDelayS === "number" && isFinite(p.hintDelayS);
+  return !!p && PRESET_CHOICES.indexOf(p.preset) >= 0 && typeof p.hintDelayS === "number" && isFinite(p.hintDelayS);
 }
 
 /**

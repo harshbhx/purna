@@ -93,6 +93,7 @@ describe("validateSession", () => {
     s.settings.cueMode = "light";
     s.settings.adaptiveDelay = true;
     s.settings.bellVolume = "soft";
+    s.settings.preset = "dense";
     s.cues.waits = [6, 4.5, 3.8];
     s.cues.delayEndS = 3.8;
     s.soundCheck = { leftCorrect: 1, leftTotal: 3, rightCorrect: 3, rightTotal: 3, wrongSide: 1, missed: 1, suggested: "light" };
