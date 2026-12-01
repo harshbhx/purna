@@ -61,7 +61,7 @@ test("the whole family loop: pair, see, share with the doctor, get a note back, 
   await page.getByLabel("Type “Papa” to confirm").fill("papa");
   await page.getByRole("dialog").getByRole("button", { name: "Delete everything" }).click();
   await expect(page.getByText("Everything is deleted.")).toBeVisible();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("Practice that makes the world whole again.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("Practice noticing the left side, at home.");
 
   await doctor.reload();
   await expect(doctor.getByRole("alert")).toHaveText("This link has expired. Ask the family for a new one.");

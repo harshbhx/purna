@@ -7,7 +7,7 @@ test("home explains Purna, plays the night table once, and ships a strict CSP", 
   const csp = res!.headers()["content-security-policy"];
   expect(csp).toContain("default-src 'self'");
   expect(csp).toContain("script-src 'self'");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("Practice that makes the world whole again.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("Practice noticing the left side, at home.");
   await expect(page.locator("#hero-table svg[role=img]")).toBeVisible();
   await expect(page.locator("#hero-table .nt-lamp")).toHaveCount(24);
   await expect(page.locator("#hero-caption")).toHaveText(/right side lights first/);
@@ -144,4 +144,41 @@ test("the family dashboard switches to Hindi, keeps it after a reload, and never
   await page.reload();
   await page.getByRole("button", { name: "See an example" }).first().click();
   await expect(page.getByRole("heading", { name: "Papa का अभ्यास" })).toBeVisible();
+});
+
+test("try a round: light the whole lamps and read the summary a therapist would get", async ({ page }) => {
+  const problems = watchConsole(page);
+  await page.goto("/");
+  await expect(page.locator("#honest-label")).toContainText("Not yet tried with patients.");
+  await expect(page.getByRole("link", { name: "Watch the 3-minute video" })).toHaveAttribute("href", /youtu\.be/);
+  await page.locator(".hero-actions").getByRole("link", { name: "Try a round" }).click();
+  const round = page.locator("#try-round");
+  await expect(round).toBeInViewport();
+  await expect(round.getByText("0 of 6 whole lamps lit")).toBeVisible();
+  // A chipped lamp never lights; it is marked as chipped instead.
+  await round.getByRole("button", { name: /^Chipped lamp, gap on the/ }).first().click();
+  await expect(round.getByRole("button", { name: "Lit lamp" })).toHaveCount(0);
+  // The keyboard works too: focus the first whole lamp and press Enter.
+  await round.getByRole("button", { name: "Whole lamp" }).first().focus();
+  await page.keyboard.press("Enter");
+  await expect(round.getByText("1 of 6 whole lamps lit")).toBeVisible();
+  for (let i = 0; i < 5; i++) await round.getByRole("button", { name: "Whole lamp" }).first().click();
+  await expect(page.locator("#try-result")).toContainText("You lit 6 of 6 whole lamps");
+  await expect(page.locator("#try-result")).toContainText("0.00, in the middle");
+  await expect(page.locator("#try-result")).toContainText("never as a diagnosis");
+  await round.getByRole("button", { name: "Try again" }).click();
+  await expect(round.getByText("0 of 6 whole lamps lit")).toBeVisible();
+  expect(problems).toEqual([]);
+});
+
+test("the landing names who shaped it, links each change, and says what isn't known", async ({ page }) => {
+  await page.goto("/");
+  const list = page.locator("#feedback-list > li");
+  await expect(list).toHaveCount(8);
+  await expect(page.locator("#feedback")).toContainText("7 of them wrote back");
+  await expect(page.locator("#feedback")).toContainText("not an endorsement");
+  await expect(list.first().getByRole("link", { name: "Pull request 139" })).toHaveAttribute("href", "https://github.com/harshbhx/purna/pull/139");
+  await expect(page.locator("#glasses")).toContainText("It shares your view");
+  await expect(page.locator("#limits")).toContainText("It hasn't been tried with patients.");
+  await expect(page.locator("#limits")).toContainText("381 automated tests");
 });
