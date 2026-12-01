@@ -8,9 +8,10 @@ import "./styles.css";
 import { VersionBanner } from "@/components/purna/version-banner";
 
 createRoot(document.getElementById("root")!).render(
-  <StrictMode><VersionBanner />
+  <StrictMode><div className="flex flex-col">
     <MotionRoot>
       <App demo={demo as unknown as SessionJson[]} />
     </MotionRoot>
-  </StrictMode>,
+    <VersionBanner />
+  </div></StrictMode>,
 );
