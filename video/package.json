@@ -1,0 +1,28 @@
+{
+  "name": "purna-video",
+  "private": true,
+  "version": "1.0.0",
+  "description": "The Purna demo film, built in React with Remotion. Not part of the family workspace: it has its own install.",
+  "license": "MIT",
+  "scripts": {
+    "assets": "bash scripts/assets.sh",
+    "voice": "python3 scripts/voice.py",
+    "score": "python3 scripts/score.py",
+    "studio": "remotion studio",
+    "still": "remotion still Film --frame=${FRAME:-120} out/still.png",
+    "scene": "node scripts/build.mjs --only",
+    "draft": "node scripts/build.mjs --scale=0.5",
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.547",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "remotion": "4.0.547"
+  },
+  "devDependencies": {
+    "@types/react": "19.0.0",
+    "typescript": "5.7.2"
+  }
+}

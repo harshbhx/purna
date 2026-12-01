@@ -15,25 +15,33 @@ Purna: lighting lamps to find the left side after a stroke (Snap SPECS)
 **Description**
 
 ```
-After a stroke on the right side of the brain, many people stop noticing the left half of the world. It's called left spatial neglect. Purna is a Snap SPECS Lens that turns the therapist's paper exercise into lighting clay diyas on your own dining table.
+After a stroke on the right side of the brain, about half of people stop noticing the left side of their world, and most don't know it. It's called left spatial neglect. Purna is a Snap Spectacles Lens that turns the therapist's paper exercise into lighting clay lamps on your own table.
 
-Light the whole diyas, leave the chipped ones. Stuck on the right? A soft bell rings from the left. It points to the side, never to the answer. When you finish, a glowing thread replays your own search, so the half you skipped becomes visible. One pinch sends the session to the family, and a 7-day link gives the therapist every number.
+Light the whole lamps, leave the chipped ones. Stuck on the right? A soft bell rings from the left: it points to a side, never to the answer, and the glasses measure the head turn. When you finish, a thread of light replays your own search. One pinch sends the session home; the therapist gets a 7-day read-only link with every number.
 
-Built for Learn AR with SPECS (Round 2), planned with the Devpost skill pack and built with CLAD, Lens Studio and the Lens Studio MCP.
+Planned with the Devpost plan-lens skill, built with CLAD in Lens Studio through the Lens Studio MCP, on one tested engine shared by the glasses and the browser. Shaped by nine researchers and clinicians who study neglect: every reply became a merged change.
 
-0:00 The problem: half the world goes quiet
-0:22 A session at the table
-0:58 The hint from the left
-1:20 The replay: seeing your own search
-1:38 Report and send to family
-1:52 Purna Family: what the family and therapist see
-2:16 How it's built and tested
-2:36 Honest limits
+0:00 Half the world can go quiet
+0:08 Purna
+0:14 Left spatial neglect
+0:21 From paper to your own table
+0:35 The Lens: light the whole lamps
+0:44 A bell from the left
+0:56 See your own search
+1:02 Plain numbers
+1:08 Why glasses
+1:16 Family and therapist
+1:26 Planned with plan-lens, built with CLAD and the Lens Studio MCP
+1:43 We asked the people who study neglect
+1:53 Every reply became a change
+2:06 The bench (simulated players)
+2:16 381 tests, open source
+2:25 Try a round in your browser
 
-Try the family site: https://purna.dualmindlab.tech
+Try it: https://purna.dualmindlab.tech
 Code, research and tests: https://github.com/harshbhx/purna
 
-Purna is a practice tool, not a medical device. It doesn't diagnose or treat. Every session shown is from simulated players, not patients.
+Lens footage is from the Lens Studio Preview. Purna is a practice tool, not a medical device, and hasn't been tried with patients yet. The bench uses simulated players, not patients. Researchers are named only with their permission; their feedback is on a design, not an endorsement.
 ```
 
 **Tags**
@@ -44,11 +52,15 @@ snap spectacles, specs, lens studio, ar, augmented reality, stroke, stroke rehab
 
 The night-table frame from the site's hero (dark table, right half lit, left half dark) with two words on the left in large type: **"Look left."** No logos other than Purna's.
 
-**Visibility:** Public. **Category:** Science & Technology. **Made for kids:** No. Captions: upload the script below as an `.srt` so the video works muted.
+**Visibility:** Public. **Category:** Science & Technology. **Made for kids:** No. Captions: the film has them burnt in; also upload `devpost/video/captions.srt` (made by `video/scripts/captions.py`).
 
 ---
 
-## Script (2:45)
+## The film (built)
+
+The film is built in [`video/`](../video) with Remotion: 2:38, 1920 x 1080, narration, burnt-in captions and an original synthesised score. Each scene renders on its own, so one scene can change without re-rendering the rest ([video/README.md](../video/README.md)). The script below was the first plan, kept for reference.
+
+## First plan for the script (2:45)
 
 Voice is calm and slow, like explaining to a family. Music: none, or a soft original drone made in-house. The only sounds are Purna's own: the light tone, the tick, the bell.
 
