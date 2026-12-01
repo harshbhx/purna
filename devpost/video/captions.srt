@@ -131,14 +131,14 @@ Three hundred and eighty-one automated tests, with ninety-nine percent of the en
 And they're smart: each change runs only the tests it affects. Touch the shared engine, and everything that depends on it runs.
 
 34
-00:02:40,667 --> 00:02:46,021
-You can try a round right now, in any browser, at purna.dualmindlab.tech.
+00:02:40,667 --> 00:02:45,686
+You can try a round right now, in any browser, at purna.byharsh.cv.
 
 35
-00:02:46,633 --> 00:02:47,849
+00:02:46,300 --> 00:02:47,516
 Purna means whole.
 
 36
-00:02:47,919 --> 00:02:49,616
+00:02:47,586 --> 00:02:49,283
 Every lamp, on both sides.
 

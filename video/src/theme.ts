@@ -1,4 +1,4 @@
-// Lamplight on Clay: the same colours and type as purna.dualmindlab.tech (family/web/src/styles.css).
+// Lamplight on Clay: the same colours and type as purna.byharsh.cv (family/web/src/styles.css).
 // One hero colour (lamp gold). Terracotta marks what was missed or chipped; cream is for words.
 export const C = {
   night: "#1A120D",

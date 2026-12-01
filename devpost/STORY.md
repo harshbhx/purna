@@ -38,12 +38,12 @@ We wanted that exercise at home, on the person's own dining table, in something 
 
 Every diya can be pinched with a ray from a hand resting in the lap, so nobody has to reach across the body with their stronger hand.
 
-**Purna Family** ([purna.dualmindlab.tech](https://purna.dualmindlab.tech)) is the web side:
+**Purna Family** ([purna.byharsh.cv](https://purna.byharsh.cv)) is the web side:
 
 - **Families** type the code shown on the glasses once (like `DIYA-7K3P`). The dashboard switches to Español, Français, Português or हिन्दी with one menu. Then every session arrives as one plain sentence, two left/right bars and a trend line, and brothers and sisters join with an invite link.
 - **Therapists** get a read-only link that lasts 7 days and can be stopped at any time: every session with the numbers a cancellation test gives (Centre of Cancellation, egocentric and allocentric asymmetry, search order, crossings, revisits, head turn), line halving, possible slips and how each session felt, a 2D replay, CSV export, a **one-page printed summary** to bring to an appointment, a switch to leave tired or dizzy days out of the trend, a notes box that sends a note back to the family, and **Set the next session**: the level and hint delay the glasses will load next time.
-- The therapist view also shows each person's usual day-to-day change as a band on the trend (so a lucky day isn't read as recovery), where the searching time went across the table, and published cancellation-test references as context, never as a pass/fail line. Anyone can open [an example](https://purna.dualmindlab.tech/doctor#demo).
-- **Try the table** ([purna.dualmindlab.tech/play](https://purna.dualmindlab.tech/play)): the Lens's own engine in a browser, so anyone can play without glasses. It opens in a 3D dining room (three.js) seen through simulated Spectacles, where diyas appear only inside the display's frame, with a top-down view one click away. Only a window as wide as the glasses' view shows its diyas; the mouse or arrow keys turn the head; the bell rings in the left ear; then the replay, the attention map and the report. **Feel neglect** shows a family what their father lives with: on Strong, the left half of every lamp is simply gone, the view keeps sliding back to the right whenever you stop turning, and the bell from the left is quieter.
+- The therapist view also shows each person's usual day-to-day change as a band on the trend (so a lucky day isn't read as recovery), where the searching time went across the table, and published cancellation-test references as context, never as a pass/fail line. Anyone can open [an example](https://purna.byharsh.cv/doctor#demo).
+- **Try the table** ([purna.byharsh.cv/play](https://purna.byharsh.cv/play)): the Lens's own engine in a browser, so anyone can play without glasses. It opens in a 3D dining room (three.js) seen through simulated Spectacles, where diyas appear only inside the display's frame, with a top-down view one click away. Only a window as wide as the glasses' view shows its diyas; the mouse or arrow keys turn the head; the bell rings in the left ear; then the replay, the attention map and the report. **Feel neglect** shows a family what their father lives with: on Strong, the left half of every lamp is simply gone, the view keeps sliding back to the right whenever you stop turning, and the bell from the left is quieter.
 - **Docs that explain themselves:** safety, setup, guides for carers and therapists, results so far, evidence with sources, and a 51-term glossary; every hard or medical word has a dotted underline that shows its meaning.
 - **"Three ways to search the same table"** on the home page explains the measures: one layout, played by three simulated searchers through the real engine. Switch between them and the measures that give each one away light up.
 
@@ -63,7 +63,7 @@ Every diya can be pinched with a ray from a hand resting in the lap, so nobody h
 
 **Tested like a product.** 381 automated tests: Core, bench and sounds 135, Worker and local D1 88, web components 93, and 65 end-to-end tests in real Chrome at phone and desktop sizes. The end-to-end suite runs axe accessibility checks (WCAG 2.1 AA) on every screen in light and dark mode, walks the keyboard path, and plays the whole family loop: pair, share with the doctor, note back, delete everything. On a pull request, GitHub Actions runs only the suites its change affects (anything that touches the shared engine runs everything that depends on it); every push to main runs all of them, and the site deploys after green CI on main.
 
-**Safety and documentation, because it's health-adjacent.** The site has a [docs section](https://purna.dualmindlab.tech/docs): safety first (who shouldn't use it, when to stop, stroke warning signs and calling a local emergency number anywhere in the world), setting up the glasses, guides for carers and therapists, what the numbers mean, privacy (what's stored, for how long, and everyone's rights wherever they live), terms, accessibility, evidence and limits, and how to report a problem. Writing it found a real issue: the design had the warm-up flame flicker at 4 Hz, above the 3-flashes-a-second seizure limit, and seizures are common after stroke. It's now a smooth 1 Hz glow, and the brief forbids anything faster than three changes a second. Unpaired data is deleted automatically after 30 days.
+**Safety and documentation, because it's health-adjacent.** The site has a [docs section](https://purna.byharsh.cv/docs): safety first (who shouldn't use it, when to stop, stroke warning signs and calling a local emergency number anywhere in the world), setting up the glasses, guides for carers and therapists, what the numbers mean, privacy (what's stored, for how long, and everyone's rights wherever they live), terms, accessibility, evidence and limits, and how to report a problem. Writing it found a real issue: the design had the warm-up flame flicker at 4 Hz, above the 3-flashes-a-second seizure limit, and seizures are common after stroke. It's now a smooth 1 Hz glow, and the brief forbids anything faster than three changes a second. Unpaired data is deleted automatically after 30 days.
 
 ## Challenges we ran into
 
@@ -128,7 +128,7 @@ Named only with written permission, paraphrased rather than quoted, and feedback
 ## Links
 
 - Repo: https://github.com/harshbhx/purna
-- Purna Family: https://purna.dualmindlab.tech
+- Purna Family: https://purna.byharsh.cv
 - Video: **[YouTube link]**
 
 ## Disclosures (pre-existing work and tools)
@@ -141,9 +141,9 @@ Named only with written permission, paraphrased rather than quoted, and feedback
 
 ## Testing instructions for judges
 
-1. **Try the table (30 seconds, headphones):** https://purna.dualmindlab.tech/play. Stall on the right and listen; then pick **Feel neglect: Strong** and play again.
+1. **Try the table (30 seconds, headphones):** https://purna.byharsh.cv/play. Stall on the right and listen; then pick **Feel neglect: Strong** and play again.
 2. **The Lens:** open the project in Lens Studio 5.x, press Preview. Pick Standard, then Start. Light the right-side diyas and wait for the bell from the left (6 s at first, then your pace). Light everything, watch the replay, read the report. **[after CLAD: any preview tips, e.g. right-drag to turn the head]**
-3. **Purna Family:** open https://purna.dualmindlab.tech and press **See an example**: a labelled demo dashboard from simulated sessions. Open any session for its replay and measures. The therapist side is at https://purna.dualmindlab.tech/doctor#demo; try **Set the next session** there.
+3. **Purna Family:** open https://purna.byharsh.cv and press **See an example**: a labelled demo dashboard from simulated sessions. Open any session for its replay and measures. The therapist side is at https://purna.byharsh.cv/doctor#demo; try **Set the next session** there.
 
 A one-page guide for judges is in the repo: `JUDGES.md`.
 4. **Three ways to search:** on the home page, switch between the three searchers under "Three ways to search the same table".

@@ -28,7 +28,7 @@ export const Try: React.FC<{ s: SceneScript }> = () => {
         <div style={{ position: "absolute", left: 160, top: 210, width: 1600, height: 640, borderRadius: 22, background: C.paper, overflow: "hidden", boxShadow: "0 30px 90px rgba(0,0,0,.55)", opacity: win, transform: `translateY(${(1 - win) * 30}px)` }}>
           <div style={{ height: 60, background: C.paper2, display: "flex", alignItems: "center", gap: 12, padding: "0 24px" }}>
             {[C.terra, C.gold, "#B9C48A"].map((c) => <i key={c} style={{ width: 14, height: 14, borderRadius: 14, background: c }} />)}
-            <div style={{ marginLeft: 24, padding: "8px 22px", borderRadius: 10, background: C.paper, fontFamily: F.sans, fontSize: 24, color: "#6B5646" }}>purna.dualmindlab.tech</div>
+            <div style={{ marginLeft: 24, padding: "8px 22px", borderRadius: 10, background: C.paper, fontFamily: F.sans, fontSize: 24, color: "#6B5646" }}>purna.byharsh.cv</div>
           </div>
           <div style={{ position: "absolute", left: 40, top: 100, width: 1160, height: 500, borderRadius: 18, background: C.night }}>
             <svg viewBox="0 0 1160 500" width={1160} height={500} style={{ position: "absolute", inset: 0 }}>
@@ -51,7 +51,7 @@ export const Try: React.FC<{ s: SceneScript }> = () => {
             <div style={{ marginTop: 18, fontSize: 18, color: "#6B5646" }}>Worked out by the same code the glasses run. Nothing is sent.</div>
           </div>
         </div>
-        <Text at={1.0} x={160} y={872} w={1600} size={30} color={C.cream} align="center">purna.dualmindlab.tech</Text>
+        <Text at={1.0} x={160} y={872} w={1600} size={30} color={C.cream} align="center">purna.byharsh.cv</Text>
       </Room>
     </>
   );
