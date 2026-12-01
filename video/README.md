@@ -120,7 +120,7 @@ The motion language: one family of eases (enter `0.16, 1, 0.3, 1`, leave `0.7, 0
 
 - **Real:** the Lens footage, the front view of the same session (the Preview's stand-in avatar) and the report card (Lens Studio 5.25 Preview, not glasses); the family and therapist screens (the site's example data, labelled as simulated); the "Try a round" recording; every number (README, `docs/img/bench.svg`, CI); and the researchers' changes (`family/web/src/lib/facts.ts`). Researchers are named only with written permission.
 - **A 3D illustration, labelled as one:** the night table, the lamps, the paper test, and the desk the phone and laptop sit on.
-- **Drawn for the film:** the plate and page, the flat replay, the three reasons for glasses, and the graph of which tests a change runs (it follows `.github/workflows/ci.yml`).
+- **Drawn for the film:** the plate and page, the flat replay, the head-turn gauge (an example of what the glasses measure, and it says so), the three reasons for glasses, and the graph of which tests a change runs (it follows `.github/workflows/ci.yml`).
 - The opening figure, about four in ten, is the share of people with neglect after right-brain damage in a meta-analysis of 41 studies and 6,324 people (Esposito, Shekhtman & Chen, 2021: 38%), and the source is on screen. The falls figure is from Chen, Hreha, Kong & Barrett, 2015.
 - The bench uses simulated players, not patients, and the film says so on screen. Purna is a practice tool, not a medical device, and has not been tried with patients yet.
 
