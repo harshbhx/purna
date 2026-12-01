@@ -26,22 +26,23 @@ const script = JSON.parse(fs.readFileSync(path.join(root, "src/script.json"), "u
 execFileSync("python3", [path.join(root, "scripts/score.py")], { stdio: "inherit" });
 const serveUrl = await bundle({ entryPoint: path.join(root, "src/index.ts"), publicDir: path.join(root, "public") });
 const browserExecutable = process.env.PURNA_CHROME || null;
+const chromiumOptions = { gl: process.env.PURNA_GL || "angle" };   // the stage needs WebGL; "angle" also works with no GPU
 
 for (const { id } of script.scenes) {
   const file = path.join(dir, `${id}.mp4`);
   const want = arg("all") || (only ? only.includes(id) : !fs.existsSync(file));
   if (!want) continue;
-  const composition = await selectComposition({ serveUrl, id: `S-${id}`, inputProps: { id }, browserExecutable });
+  const composition = await selectComposition({ serveUrl, id: `S-${id}`, inputProps: { id }, browserExecutable, chromiumOptions });
   const t0 = Date.now();
   await renderMedia({
-    composition, serveUrl, codec: "h264", crf: 18, scale, muted: true, inputProps: { id }, browserExecutable,
+    composition, serveUrl, codec: "h264", crf: 18, scale, muted: true, inputProps: { id }, browserExecutable, chromiumOptions, timeoutInMilliseconds: 240000,
     outputLocation: file + ".part.mp4", concurrency: Number(process.env.PURNA_CONCURRENCY || 2), imageFormat: "jpeg", jpegQuality: 92,
   });
   fs.renameSync(file + ".part.mp4", file);
   console.log(`scene ${id}: ${composition.durationInFrames} frames in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
 }
 
-// join the scenes in film order, then the sound: loudness to -16 LUFS for YouTube
+// join the scenes in film order, then the sound (scripts/score.py already mixes it to about -15 LUFS)
 const list = path.join(dir, "list.txt");
 fs.writeFileSync(list, script.scenes.map(({ id }) => `file '${id}.mp4'`).join("\n") + "\n");
 const joined = path.join(dir, "joined.mp4");
@@ -49,6 +50,6 @@ execFileSync("ffmpeg", ["-v", "error", "-y", "-f", "concat", "-safe", "0", "-i",
 const name = scale === 1 ? "purna-film.mp4" : "purna-draft.mp4";
 const final = path.join(root, "out", name);
 execFileSync("ffmpeg", ["-v", "error", "-y", "-i", joined, "-i", path.join(root, "public/mix.wav"), "-map", "0:v", "-map", "1:a", "-c:v", "copy",
-  "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-shortest", "-movflags", "+faststart", final + ".part.mp4"], { stdio: "inherit" });
+  "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-shortest", "-movflags", "+faststart", final + ".part.mp4"], { stdio: "inherit" });
 fs.renameSync(final + ".part.mp4", final);
 console.log("film:", final);

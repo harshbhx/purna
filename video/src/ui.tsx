@@ -1,8 +1,8 @@
 // The pieces every scene shares, drawn for this film in Purna's own look.
 import React, { useEffect, useState } from "react";
-import { AbsoluteFill, continueRender, delayRender, Easing, OffthreadVideo, random, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
-import { clamp01, exit, fade, lerp, out, prog } from "./lib";
-import { C, F, FPS, M, W } from "./theme";
+import { continueRender, delayRender, Easing, OffthreadVideo, staticFile, useCurrentFrame } from "remotion";
+import { clamp01, exit, fade, prog } from "./lib";
+import { C, F, FPS, M } from "./theme";
 
 // --- fonts: the site's own, loaded before the first frame ---
 const FONTS: [string, string, string][] = [
@@ -20,6 +20,8 @@ export const useFonts = () => {
     ).then(() => continueRender(handle));
   }, [handle]);
 };
+/** Type sits on a lit table, so it carries a soft dark halo. */
+export const SHADOW = "0 2px 24px rgba(8,5,3,.75), 0 0 2px rgba(8,5,3,.5)";
 /** Fraunces at its softest, the way the site sets headings. */
 export const soft: React.CSSProperties = { fontFamily: F.display, fontVariationSettings: '"SOFT" 100, "WONK" 0', fontWeight: 560, letterSpacing: "-0.015em" };
 
@@ -46,7 +48,7 @@ export const Line: React.FC<{ text: string; from: number; to?: number; x?: numbe
   const o = to === undefined ? 0 : prog(frame, to, 0.4, exit);
   if (frame < from * FPS - 1 || o >= 1) return null;
   return (
-    <div style={{ position: "absolute", left: x, top: y, width: w, textAlign: align, color, fontSize: size, lineHeight: 1.06, ...(serif ? soft : { fontFamily: F.sans, fontWeight: 600 }), opacity: 1 - o, filter: o > 0 ? `blur(${o * 10}px)` : undefined, transform: `translateY(${-o * 20}px)` }}>
+    <div style={{ position: "absolute", left: x, top: y, width: w, textAlign: align, color, fontSize: size, lineHeight: 1.06, ...(serif ? soft : { fontFamily: F.sans, fontWeight: 600 }), opacity: 1 - o, filter: o > 0 ? `blur(${o * 10}px)` : undefined, transform: `translateY(${-o * 20}px)`, textShadow: SHADOW }}>
       <Words text={text} at={from} />
     </div>
   );
@@ -56,14 +58,14 @@ export const Line: React.FC<{ text: string; from: number; to?: number; x?: numbe
 export const Text: React.FC<{ at: number; x: number; y: number; w?: number; size?: number; color?: string; weight?: number; align?: "left" | "center" | "right"; children: React.ReactNode; style?: React.CSSProperties }> = ({ at, x, y, w, size = 34, color = C.muted, weight = 400, align = "left", children, style }) => {
   const frame = useCurrentFrame();
   const p = prog(frame, at, 0.6);
-  return <div style={{ position: "absolute", left: x, top: y, width: w, textAlign: align, fontFamily: F.sans, fontSize: size, lineHeight: 1.35, fontWeight: weight, color, opacity: p, transform: `translateY(${(1 - p) * 16}px)`, ...style }}>{children}</div>;
+  return <div style={{ position: "absolute", left: x, top: y, width: w, textAlign: align, fontFamily: F.sans, fontSize: size, lineHeight: 1.35, fontWeight: weight, color, opacity: p, transform: `translateY(${(1 - p) * 16}px)`, textShadow: SHADOW, ...style }}>{children}</div>;
 };
 
 /** A small honest label: what a picture is. */
 export const Label: React.FC<{ at?: number; x: number; y: number; children: React.ReactNode; tone?: "gold" | "quiet" }> = ({ at = 0, x, y, children, tone = "quiet" }) => {
   const frame = useCurrentFrame();
   return (
-    <div style={{ position: "absolute", left: x, top: y, display: "flex", alignItems: "center", gap: 10, padding: "9px 18px", borderRadius: 999, background: tone === "gold" ? "rgba(232,163,61,.16)" : "rgba(26,18,13,.72)", border: `1.5px solid ${tone === "gold" ? "rgba(232,163,61,.55)" : C.line2}`, fontFamily: F.sans, fontSize: 24, fontWeight: 500, color: tone === "gold" ? C.gold : C.muted, whiteSpace: "nowrap", ...fade(frame, at, 0.5) }}>
+    <div style={{ position: "absolute", left: x, top: y, display: "flex", alignItems: "center", gap: 10, padding: "9px 18px", borderRadius: 999, background: tone === "gold" ? "rgba(60,40,16,.62)" : "rgba(20,14,10,.62)", border: `1.5px solid ${tone === "gold" ? "rgba(232,163,61,.55)" : "rgba(243,233,220,.16)"}`, fontFamily: F.sans, fontSize: 24, fontWeight: 500, color: tone === "gold" ? C.gold : C.muted, whiteSpace: "nowrap", ...fade(frame, at, 0.5) }}>
       <i style={{ width: 9, height: 9, borderRadius: 9, background: tone === "gold" ? C.gold : C.terra }} />
       {children}
     </div>
@@ -75,7 +77,7 @@ export const Chip: React.FC<{ at: number; children: React.ReactNode; strong?: st
   const frame = useCurrentFrame();
   const p = prog(frame, at, 0.5);
   return (
-    <div style={{ display: "inline-flex", alignItems: "baseline", gap: 12, padding: "14px 24px", borderRadius: 16, background: "rgba(243,233,220,.06)", border: `1.5px solid ${C.line2}`, fontFamily: F.sans, fontSize: 30, color: C.muted, opacity: p, transform: `translateY(${(1 - p) * 18}px)` }}>
+    <div style={{ display: "inline-flex", alignItems: "baseline", gap: 12, padding: "14px 24px", borderRadius: 16, background: "rgba(24,17,12,.72)", border: "1.5px solid rgba(243,233,220,.14)", boxShadow: "inset 0 1px 0 rgba(255,236,200,.08)", fontFamily: F.sans, fontSize: 30, color: C.muted, opacity: p, transform: `translateY(${(1 - p) * 18}px)` }}>
       {strong ? <b style={{ color: C.gold, fontWeight: 700 }}>{strong}</b> : null}
       <span>{children}</span>
     </div>
@@ -111,106 +113,17 @@ export const DiyaDefs: React.FC = () => (
   </defs>
 );
 
-/** The Purna mark: a diya whose flame lights at `at`. */
-export const Mark: React.FC<{ size: number; at?: number }> = ({ size, at = 0 }) => {
-  const frame = useCurrentFrame();
-  const p = prog(frame, at, 0.9);
-  const sway = Math.sin(frame / 9) * 2.5 * p;
-  return (
-    <svg viewBox="0 0 64 64" width={size} height={size} style={{ overflow: "visible" }}>
-      <defs><radialGradient id="mk-glow"><stop offset="0" stopColor="#F59E0B" stopOpacity=".6" /><stop offset="1" stopColor="#F59E0B" stopOpacity="0" /></radialGradient></defs>
-      <circle cx="32" cy="22" r={24 * p} fill="url(#mk-glow)" />
-      <g transform={`translate(32 34) rotate(${sway}) scale(${p}) translate(-32 -34)`}>
-        <path d="M32 6c5 9 9 14 9 20a9 9 0 0 1-18 0c0-6 4-11 9-20z" fill="#F59E0B" />
-        <path d="M32 16c2.4 4.6 4 7.4 4 10.4a4 4 0 0 1-8 0c0-3 1.6-5.8 4-10.4z" fill="#FFE7A8" />
-      </g>
-      <path d="M6 38h52c-3 11-13 18-26 18S9 49 6 38z" fill="#C2410C" />
-      <path d="M50 38h9l-3 3h-7z" fill="#C2410C" />
-    </svg>
-  );
-};
-
-// --- the room: a warm dark ground, a lamp-light pool, and a slow push so nothing ever freezes ---
-export const Room: React.FC<{ glowX?: number; glowY?: number; children: React.ReactNode; push?: number }> = ({ glowX = 0.62, glowY = 0.45, children, push = 0.03 }) => {
-  const frame = useCurrentFrame();
-  const { durationInFrames } = useVideoConfig();
-  const s = 1 + push * inOutLinear(frame / durationInFrames);
-  return (
-    <AbsoluteFill style={{ background: C.night, overflow: "hidden" }}>
-      <AbsoluteFill style={{ background: `radial-gradient(60% 70% at ${glowX * 100}% ${glowY * 100}%, rgba(232,163,61,.13), transparent 70%)` }} />
-      <Embers />
-      <AbsoluteFill style={{ transform: `scale(${s})` }}>{children}</AbsoluteFill>
-    </AbsoluteFill>
-  );
-};
-const inOutLinear = (x: number) => clamp01(x);
-
-/** Texture: a few warm embers rising slowly behind everything, each from its own seed, so any frame is the same every time. */
-export const Embers: React.FC<{ n?: number }> = ({ n = 18 }) => {
-  const frame = useCurrentFrame();
-  const t = frame / FPS;
-  return (
-    <AbsoluteFill style={{ pointerEvents: "none" }}>
-      {Array.from({ length: n }, (_, i) => {
-        const sp = 18 + random(`e-sp-${i}`) * 26, x0 = random(`e-x-${i}`) * W, ph = random(`e-p-${i}`) * 60;
-        const y = 1120 - (((t + ph) * sp) % 1240), x = x0 + Math.sin((t + ph) * 0.6) * 22, r = 1.5 + random(`e-r-${i}`) * 2.5;
-        const o = 0.18 + 0.22 * Math.sin((t + ph) * 1.3) ** 2;
-        return <div key={i} style={{ position: "absolute", left: x, top: y, width: r * 2, height: r * 2, borderRadius: r, background: C.gold, opacity: o, boxShadow: `0 0 ${r * 4}px ${C.gold}` }} />;
-      })}
-    </AbsoluteFill>
-  );
-};
-
-/** The quiet half: everything left of `edge` (px) goes dark and grey; a thin lamp-light seam marks the line. */
-export const Quiet: React.FC<{ edge: number; amount: number; top?: number; height?: number; left?: number }> = ({ edge, amount, top = 0, height = 1080, left = 0 }) => {
-  if (amount <= 0.001) return null;
-  return (
-    <>
-      <div style={{ position: "absolute", left, top, width: Math.max(0, edge - left), height, background: `linear-gradient(90deg, rgba(14,9,6,${0.92 * amount}) 0%, rgba(14,9,6,${0.86 * amount}) 75%, rgba(14,9,6,${0.55 * amount}) 100%)`, backdropFilter: `grayscale(${amount})` }} />
-      <div style={{ position: "absolute", left: edge - 1.5, top, width: 3, height, background: `linear-gradient(180deg, transparent, ${C.gold}, transparent)`, opacity: 0.85 * amount, boxShadow: `0 0 26px ${C.gold}` }} />
-    </>
-  );
-};
-
-/** The scene arrives the way Purna's table does: the right side first, then the left, behind a lamp-light edge. */
-export const LightIn: React.FC<{ dur?: number; children: React.ReactNode }> = ({ dur = 0.9, children }) => {
-  const frame = useCurrentFrame();
-  const p = prog(frame, 0, dur, out);
-  const x = (1 - p) * W;
-  return (
-    <AbsoluteFill>
-      <AbsoluteFill style={{ clipPath: p < 1 ? `inset(0 0 0 ${x}px)` : undefined }}>{children}</AbsoluteFill>
-      {p < 1 ? <div style={{ position: "absolute", left: x - 2, top: 0, width: 4, height: 1080, background: C.gold, boxShadow: `0 0 40px 10px rgba(232,163,61,.55)`, opacity: 1 - p * 0.6 }} /> : null}
-    </AbsoluteFill>
-  );
-};
 
 /** The Lens Studio Preview footage (public/lens.mp4, 30 fps, 960 x 960), in a soft-cornered frame. */
 export const Footage: React.FC<{ from: number; speed?: number; x: number; y: number; size: number; label?: string; labelAt?: number; children?: React.ReactNode; radius?: number }> = ({ from, speed = 1, x, y, size, label = "Lens Studio Preview · Snap Spectacles", labelAt = 0.2, children, radius = 28 }) => (
   <div style={{ position: "absolute", left: x, top: y, width: size, height: size }}>
-    <div style={{ position: "absolute", inset: 0, borderRadius: radius, overflow: "hidden", boxShadow: "0 30px 90px rgba(0,0,0,.55), 0 0 0 1.5px rgba(232,163,61,.28)" }}>
+    <div style={{ position: "absolute", inset: 0, borderRadius: radius, overflow: "hidden", boxShadow: "0 40px 110px rgba(0,0,0,.6), 0 0 0 1.5px rgba(232,163,61,.34), 0 0 90px rgba(232,163,61,.10)" }}>
       <OffthreadVideo src={staticFile("lens.mp4")} trimBefore={Math.round(from * FPS)} playbackRate={speed} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
       {children}
     </div>
     {label ? <Label at={labelAt} x={24} y={24}>{label}</Label> : null}
   </div>
 );
-
-/** A captioned frame for a still: the picture, a gentle push, an honest label. */
-export const Still: React.FC<{ src: string; x: number; y: number; w: number; h: number; at?: number; label?: string; fit?: "cover" | "contain"; zoom?: [number, number]; origin?: string; radius?: number; bg?: string }> = ({ src, x, y, w, h, at = 0, label, fit = "cover", zoom = [1.02, 1.08], origin = "50% 50%", radius = 24, bg = C.clay }) => {
-  const frame = useCurrentFrame();
-  const { durationInFrames } = useVideoConfig();
-  const p = prog(frame, at, 0.7);
-  const z = lerp(zoom[0], zoom[1], frame / durationInFrames);
-  return (
-    <div style={{ position: "absolute", left: x, top: y, width: w, height: h, opacity: p, transform: `translateY(${(1 - p) * 24}px)` }}>
-      <div style={{ position: "absolute", inset: 0, borderRadius: radius, overflow: "hidden", background: bg, boxShadow: "0 30px 90px rgba(0,0,0,.5), 0 0 0 1.5px rgba(232,163,61,.22)" }}>
-        <img src={staticFile(src)} style={{ width: "100%", height: "100%", objectFit: fit, transform: `scale(${z})`, transformOrigin: origin }} />
-      </div>
-      {label ? <Label at={at + 0.4} x={22} y={22}>{label}</Label> : null}
-    </div>
-  );
-};
 
 /** Burnt-in captions of the narration, so the film works muted. */
 export const Caption: React.FC<{ lines: { text: string; from: number; to: number }[] }> = ({ lines }) => {
@@ -220,9 +133,37 @@ export const Caption: React.FC<{ lines: { text: string; from: number; to: number
   if (!cur) return null;
   const p = clamp01((t - cur.from + 0.05) / 0.2);
   return (
-    <div style={{ position: "absolute", left: 0, right: 0, bottom: 44, display: "flex", justifyContent: "center", opacity: p }}>
-      <div style={{ maxWidth: 1380, padding: "12px 26px", borderRadius: 14, background: "rgba(14,9,6,.78)", fontFamily: F.sans, fontSize: 32, lineHeight: 1.32, color: C.cream, textAlign: "center" }}>{cur.text}</div>
+    <div style={{ position: "absolute", left: 0, right: 0, bottom: 42, display: "flex", justifyContent: "center", opacity: p }}>
+      <div style={{ maxWidth: 1380, padding: "11px 26px", borderRadius: 14, background: "rgba(10,7,5,.8)", fontFamily: F.sans, fontSize: 32, lineHeight: 1.32, color: C.cream, textAlign: "center" }}>{cur.text}</div>
     </div>
   );
+};
+
+/** Smoked glass over the table: what cards, charts and lists sit on. */
+export const GLASS: React.CSSProperties = {
+  background: "linear-gradient(180deg, rgba(38,27,19,.74), rgba(18,12,9,.82))", 
+  border: "1.5px solid rgba(243,233,220,.11)", boxShadow: "inset 0 1px 0 rgba(255,236,200,.10), 0 40px 110px rgba(0,0,0,.5)",
+};
+export const Glass: React.FC<{ x: number; y: number; w: number; h: number; at?: number; radius?: number; lit?: number; children?: React.ReactNode; style?: React.CSSProperties }> = ({ x, y, w, h, at = 0, radius = 28, lit = 0, children, style }) => {
+  const frame = useCurrentFrame();
+  const p = prog(frame, at, 0.65);
+  if (p <= 0) return null;
+  return (
+    <div style={{ position: "absolute", left: x, top: y, width: w, height: h, borderRadius: radius, ...GLASS, borderColor: lit > 0.5 ? "rgba(232,163,61,.5)" : "rgba(243,233,220,.11)", opacity: p, transform: `translateY(${(1 - p) * 26}px) scale(${0.985 + 0.015 * p})`, ...style }}>{children}</div>
+  );
+};
+
+/** A number that counts up to its value as it arrives. */
+export const Count: React.FC<{ at: number; to: number; dur?: number; suffix?: string; prefix?: string; decimals?: number }> = ({ at, to, dur = 1.3, suffix = "", prefix = "", decimals = 0 }) => {
+  const frame = useCurrentFrame();
+  const p = prog(frame, at, dur);
+  const v = to * (0.35 + 0.65 * p);
+  return <span style={{ fontVariantNumeric: "tabular-nums" }}>{prefix}{decimals ? v.toFixed(decimals) : Math.round(v)}{suffix}</span>;
+};
+
+/** The grain that sits over every frame, so pictures, type and footage read as one photograph. */
+export const Grain: React.FC = () => {
+  const frame = useCurrentFrame();
+  return <img src={staticFile(`grain/g${frame % 6}.png`)} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", mixBlendMode: "overlay", opacity: 0.17, pointerEvents: "none" }} />;
 };
 export { Easing };

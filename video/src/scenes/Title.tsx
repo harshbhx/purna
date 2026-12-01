@@ -1,30 +1,40 @@
-// The name, and what stands behind it, before anything is explained.
+// The name, beside one flame, and what stands behind it, before anything is explained.
 import React from "react";
-import { useCurrentFrame } from "remotion";
+import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { prog } from "../lib";
+import { Tag } from "../kit";
+import { TOKENS } from "../research";
 import type { SceneScript } from "../script";
-import { C, F } from "../theme";
-import { Chip, Mark, Room, soft, Text } from "../ui";
+import { Stage } from "../stage/Stage";
+import { catchLight, lightUp } from "../stage/look";
+import { PLATES } from "../stage/plates";
+import { C, F, FPS } from "../theme";
+import { Chip, SHADOW, soft, Words } from "../ui";
 
 export const Title: React.FC<{ s: SceneScript }> = () => {
-  const frame = useCurrentFrame();
-  const name = prog(frame, 0.55, 0.8);
-  const deva = prog(frame, 1.0, 0.8);
+  const frame = useCurrentFrame(), t = frame / FPS;
+  const look = lightUp(PLATES.macro, t, (i) => (i === 0 ? catchLight(t - 0.35) : 0.5 * prog(frame, 0.2, 2.5)), {
+    w: { moon: 0.55, bokeh: 0.3 * prog(frame, 0.3, 2.5) }, exposure: 1.1, zoom: 1.0 + 0.07 * (t / 7), cx: 500, cy: 640, drift: [10 - 20 * (t / 7), 0],
+  });
+  const name = prog(frame, 0.85, 0.8), deva = prog(frame, 1.25, 0.8);
   return (
-    <>
-      <Room glowX={0.5} glowY={0.3}>
-        <div style={{ position: "absolute", left: 0, right: 0, top: 120, display: "flex", justifyContent: "center" }}><Mark size={150} at={0.25} /></div>
-        <div style={{ position: "absolute", left: 0, right: 0, top: 300, display: "flex", justifyContent: "center", alignItems: "baseline", gap: 40 }}>
-          <span style={{ ...soft, fontSize: 210, lineHeight: 1, color: C.cream, opacity: name, transform: `translateY(${(1 - name) * 30}px)`, display: "inline-block" }}>Purna</span>
-          <span lang="hi" style={{ fontFamily: F.deva, fontSize: 104, color: C.muted, opacity: deva }}>पूर्ण</span>
-        </div>
-        <Text at={1.2} x={0} y={560} w={1920} align="center" size={46} color={C.cream}>Practice noticing the left side, at home.</Text>
-        <div style={{ position: "absolute", left: 0, right: 0, top: 690, display: "flex", justifyContent: "center", gap: 22, flexWrap: "wrap", padding: "0 140px" }}>
-          <Chip at={1.9} strong="Planned">with the Devpost skill pack</Chip>
-          <Chip at={2.2} strong="Built">with CLAD + the Lens Studio MCP</Chip>
-          <Chip at={2.5} strong="Shaped">by 9 neglect researchers</Chip>
-        </div>
-      </Room>
-    </>
+    <AbsoluteFill>
+      <Stage plate="macro" look={look} />
+      <div style={{ position: "absolute", left: 1040, top: 150, display: "flex", alignItems: "baseline", gap: 30 }}>
+        <span style={{ display: "inline-block", overflow: "hidden", paddingBottom: 30, marginBottom: -30 }}>
+          <span style={{ display: "inline-block", ...soft, fontSize: 196, lineHeight: 1, color: C.cream, transform: `translateY(${(1 - name) * 105}%)`, textShadow: SHADOW }}>Purna</span>
+        </span>
+        <span lang="hi" style={{ fontFamily: F.deva, fontSize: 92, color: C.gold, opacity: deva, textShadow: SHADOW }}>पूर्ण</span>
+      </div>
+      <div style={{ position: "absolute", left: 1048, top: 400, width: 800, ...soft, fontWeight: 460, fontSize: 50, lineHeight: 1.16, color: C.cream, textShadow: SHADOW }}>
+        <Words text="Practice for noticing the left side, at home, on Snap Spectacles." at={1.5} />
+      </div>
+      <div style={{ position: "absolute", left: 1048, top: 650, display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 16 }}>
+        <Chip at={2.6} strong="Planned">with the Devpost skill pack</Chip>
+        <Chip at={2.9} strong="Built">with CLAD + the Lens Studio MCP</Chip>
+        <Chip at={3.2} strong="Shaped">by {TOKENS.repliers} researchers and clinicians</Chip>
+      </div>
+      <Tag right={56} y={48} at={1.4}>3D illustration</Tag>
+    </AbsoluteFill>
   );
 };
