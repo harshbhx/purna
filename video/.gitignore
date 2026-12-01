@@ -1,0 +1,8 @@
+node_modules/
+out/
+# made by npm run assets, npm run voice and npm run score
+public/lens.mp4
+public/img/
+public/fonts/*.woff2
+public/vo/*.wav
+public/mix.wav
