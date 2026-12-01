@@ -10,6 +10,8 @@ People with left spatial neglect stop attending to the left side of space, usual
 
 Purna puts a cancellation task on the patient's own table. Through Snap Spectacles, a lightweight pair of see-through AR glasses, they see clay diyas (small oil lamps): they light the whole ones with a pinch and leave the chipped ones. The glasses can only draw in a narrow window, so finding the left diyas takes a real head turn, which the glasses measure. After each session the patient sees a replay of their own search, and the family can send you a read-only link to the results. Left is the default; for right neglect, one setting (or your next-session plan) mirrors the hints. The task uses no words, so aphasia doesn't get in the way, and families can show tea cups or apples instead of lamps.
 
+Purna is a student project: free, open source under the MIT licence, with no company behind it and nothing for sale.
+
 ## What we're asking of you
 
 Any one of these helps:
@@ -69,6 +71,10 @@ A rehabilitation physician who has published on how the hand used changes neglec
 
 A neuropsychologist who validated the Mean Position of Hits pointed out that it is the same measure as the Centre of Cancellation, and that 12 targets give only a coarse picture of the bias. Purna now has a **Dense** level with 20 whole and 20 chipped lamps, which you can choose when a finer measure matters more than ease.
 
+A researcher who builds open tools for scoring cancellation tests was candid that many attempts to treat neglect, drugs included, haven't worked well, so the odds for any practice task are low on past evidence. This guide and the home page now say so plainly. He also suggested a second route for AR: notice something meaningful on the neglected side, such as a person, and point to it on the attended side, so the glasses help even if practice doesn't. That **assist mode** is on the roadmap, not built.
+
+A neuropsychologist who studies XR training for neglect advised that feedback for unsupervised sessions be **co-designed with clinicians**, and pointed us to the European research network on XR for neglect (COST Action CA24123). The replay the patient sees and the therapist view are now to be designed with clinicians rather than only checked by them. If you'd like to take part, write to us.
+
 ## What's proven, and what isn't
 
 | Proven so far | Not yet known |
@@ -104,4 +110,4 @@ Purna is for adults whose neglect has already been assessed by a clinician. Anyo
 
 Write to [harshbhx@gmail.com](mailto:harshbhx@gmail.com). Harsh Bhanushali builds Purna and answers every message. The code is open at [github.com/harshbhx/purna](https://github.com/harshbhx/purna).
 
-Last reviewed: 29 November 2026.
+Last reviewed: 1 December 2026.
