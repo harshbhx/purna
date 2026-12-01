@@ -29,7 +29,7 @@ export const Close: React.FC<{ s: SceneScript }> = ({ s }) => {
           {Array.from({ length: 12 }, (_, i) => <Diya key={i} x={430 + i * 96 + (i >= 6 ? 20 : -20)} y={80} s={6.5} lit={row(i)} dim={0.4 + 0.6 * row(i)} sway={Math.sin(frame / 8 + i) * 3} />)}
         </svg>
         <Text at={cue(s, 1)} x={0} y={690} w={1920} align="center" size={40} color={C.cream}>Every lamp, on both sides.</Text>
-        <Text at={cue(s, 1) + 0.6} x={0} y={790} w={1920} align="center" size={30} color={C.muted}>purna.dualmindlab.tech   ·   github.com/harshbhx/purna</Text>
+        <Text at={cue(s, 1) + 0.6} x={0} y={790} w={1920} align="center" size={30} color={C.muted}>purna.byharsh.cv   ·   github.com/harshbhx/purna</Text>
         <Text at={cue(s, 1) + 1.0} x={0} y={850} w={1920} align="center" size={22} color={C.dim}>A practice tool, not a medical device. Not yet tried with patients. Built for Learn AR with SPECS.</Text>
       </Room>
     </>

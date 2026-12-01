@@ -40,7 +40,7 @@ Planned with the Devpost plan-lens skill, built with CLAD in Lens Studio through
 2:25 381 tests, and only the ones a change affects
 2:40 Try a round in your browser
 
-Try it: https://purna.dualmindlab.tech
+Try it: https://purna.byharsh.cv
 Code, research and tests: https://github.com/harshbhx/purna
 
 Lens footage is from the Lens Studio Preview. Purna is a practice tool, not a medical device, and hasn't been tried with patients yet. The bench uses simulated players, not patients. Researchers are named only with their permission; their feedback is on a design, not an endorsement.
@@ -81,13 +81,13 @@ Voice is calm and slow, like explaining to a family. Music: none, or a soft orig
 | 1:20 | **The replay:** the thread draws through the lit diyas in order; missed ones pulse. | When the table is done, a thread replays his search. For the first time, he can see the half he skipped. |
 | 1:30 | Close on the thread and the numbers. | Showing people where they looked improved neglect in a crossover study. Here it's on his own table. |
 | 1:38 | Fine / Tired / Dizzy card, tap Fine. Report card: four measures in plain words. Pinch "Send to family". Pairing code appears. | One tap says how it felt: fine, tired or dizzy. Four measures in plain words. Practice result, not a diagnosis. One pinch sends it home. |
-| 1:52 | Phone: purna.dualmindlab.tech, type the code, the dashboard: card, bars, trend. | His family types the code once. Every session arrives as one sentence and a trend line, the left side coming back. |
+| 1:52 | Phone: purna.byharsh.cv, type the code, the dashboard: card, bars, trend. | His family types the code once. Every session arrives as one sentence and a trend line, the left side coming back. |
 | 2:04 | Desktop: share with doctor, the therapist view, table and replay. Note back. | The therapist gets a seven-day link with every number a cancellation test gives, and writes a note back. |
 | 2:12 | /play with Feel neglect on Strong: the left half of every lamp gone, the view sliding back right (`docs/img/readme/neglect.gif`). | And anyone can feel what neglect is like. |
 | 2:16 | Code: `Assets/Scripts/Core`, then the bench chart, then GitHub Actions green. | Every rule is plain TypeScript, tested before Lens Studio opened. CLAD built the scene from our plan-lens brief, and LEAF checks each done criterion. |
 | 2:26 | Bench chart close-up. | Simulated searchers on two hundred tables show the report tells left neglect from object neglect. Over three hundred automated tests run on every change. |
 | 2:36 | Back to the lit table, whole. Text: "Practice tool, not a medical device. Simulated players, not patients." | Purna is a practice tool, not a medical device, and it hasn't met a patient yet. That's next. |
-| 2:43 | Logo: Purna पूर्ण. "purna.dualmindlab.tech". | Purna. Whole. |
+| 2:43 | Logo: Purna पूर्ण. "purna.byharsh.cv". | Purna. Whole. |
 
 **Before upload, check:** length under 3:00; the Lens Studio preview is on screen for at least 60 s; the bell is audible; no third-party logos except where required to name the tools; captions uploaded; description links work.
 

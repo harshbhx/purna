@@ -27,7 +27,7 @@ Every session also records **pauses** (an open palm stops the task and the clock
 
 ## Opening the patient's results
 
-The family sends you a **read-only link** from **Share with doctor**. It works for 7 days, or until they stop it. Nothing else is needed: no account, no login. You can try the view with example data at [purna.dualmindlab.tech/doctor#demo](https://purna.dualmindlab.tech/doctor#demo).
+The family sends you a **read-only link** from **Share with doctor**. It works for 7 days, or until they stop it. Nothing else is needed: no account, no login. You can try the view with example data at [purna.byharsh.cv/doctor#demo](https://purna.byharsh.cv/doctor#demo).
 
 The view shows:
 - **Progress tiles:** left side found, Centre of Cancellation and hints per session, first sessions vs latest.
@@ -66,7 +66,7 @@ The glasses send no name, face, camera image or location; the family types the n
 
 Purna hasn't been used with patients yet, and it shouldn't be judged until it has. If you treat people with neglect, we'd value your help, at whatever level suits you:
 
-- **Look and tell us (15 minutes):** open the [example therapist view](https://purna.dualmindlab.tech/doctor#demo) and [try the table yourself](https://purna.dualmindlab.tech/play), then tell us what's useful, what's missing and what's misleading.
+- **Look and tell us (15 minutes):** open the [example therapist view](https://purna.byharsh.cv/doctor#demo) and [try the table yourself](https://purna.byharsh.cv/play), then tell us what's useful, what's missing and what's misleading.
 - **Review the measures:** do left/right hits, Centre of Cancellation, chipped-diya errors, search order, head turn and the attention map answer the questions you'd ask? Which would you drop?
 - **A small pilot,** only with ethics approval where you work: a supervised first session in clinic, a couple of weeks of home practice, and standard tests before and after, so Purna's numbers can be compared with tools you trust.
 

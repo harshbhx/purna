@@ -92,7 +92,7 @@ After a right-hemisphere stroke, many people stop attending to the left half of 
 | ID | Requirement |
 |---|---|
 | F1 | `POST /api/v1/sessions` accepts a session from a Lens (`deviceId` + session JSON), validates it, stores it, and returns `{ sessionId, linked, pairCode? }`. Unlinked devices get a pairing code valid 72 h |
-| F2 | Pairing: on purna.dualmindlab.tech, a carer types the code and a display name ("Papa", "Ramesh"); the server creates a patient, links the device and its past sessions, and returns a **family key** stored in the browser |
+| F2 | Pairing: on purna.byharsh.cv, a carer types the code and a display name ("Papa", "Ramesh"); the server creates a patient, links the device and its past sessions, and returns a **family key** stored in the browser |
 | F3 | Invite: a family member can copy an invite link (`/join#k=<family key>`) to add a sibling. The key lives only in the URL fragment and localStorage |
 | F4 | Dashboard: newest-first session cards with a plain-language line ("Found 9 of 12 on the left and 12 of 12 on the right. 1 hint. Turned up to 24° left."); a trend chart (left found %, right found %) over sessions; tap a card → session detail with a 2D replay of the table |
 | F5 | Doctor link: "Share with doctor" creates a read-only link (`/doctor#t=<token>`) that expires in 7 days; it can be revoked. The doctor view shows every measure, trends, CSV download, print-friendly layout, and a notes box |
@@ -140,7 +140,7 @@ Full measures (CoC, asymmetries, time by column, cue counts, far numbers) live i
 | report.send | Send to family |
 | report.done | Done |
 | report.sent | Sent to family ✓ |
-| report.pair | Ask your family to enter this code at purna.dualmindlab.tech |
+| report.pair | Ask your family to enter this code at purna.byharsh.cv |
 | report.failed | Couldn't send. Saved to the Logger. |
 | summary | Found {L} of {LT} on the left and {R} of {RT} on the right. {H} hint(s). Turned up to {Y}° left. |
 | web.hero | Practice that makes the world whole again. |

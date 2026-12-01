@@ -16,7 +16,7 @@ from kokoro_onnx import Kokoro
 ROOT = Path(__file__).resolve().parent.parent
 LEAD, GAP = 0.3, 0.22  # the same numbers as src/lib.ts
 # How a few words are said: the script stays readable, the voice gets the spelling it needs.
-SAY = {"purna.dualmindlab.tech": "purna dot dual mind lab dot tech", "Purna": "Poorna", "CLAD": "Clad", "MCP": "M C P", "plan-lens": "plan lens", "dualmindlab": "dual mind lab"}
+SAY = {"purna.byharsh.cv": "purna dot by harsh dot C V", "Purna": "Poorna", "CLAD": "Clad", "MCP": "M C P", "plan-lens": "plan lens"}
 
 cfg = json.loads((ROOT / "src/script.json").read_text())
 v = cfg["voice"]

@@ -115,7 +115,7 @@ Title "Purna", subtitle "Set up today's practice". Above the Start button, one l
 └──────────────────────────────────────────────┘
 ```
 
-If the far board ran, the Left vs right tile shows "Table" and "Board" rows. After Send: replace the Send button's label with "Sent to family ✓", or show the pairing code in large letters with "Ask your family to enter this code at purna.dualmindlab.tech".
+If the far board ran, the Left vs right tile shows "Table" and "Board" rows. After Send: replace the Send button's label with "Sent to family ✓", or show the pairing code in large letters with "Ask your family to enter this code at purna.byharsh.cv".
 
 ## 9. Purna Family (web)
 

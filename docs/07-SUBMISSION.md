@@ -36,7 +36,7 @@ In `devpost/STORY.md` § Disclosures: AI coding assistants (Claude, CLAD), React
 
 ## 5. Final checks (Mon 7 Dec)
 
-- [ ] CI green on `main`; https://purna.dualmindlab.tech is live and "See an example" works logged out
+- [ ] CI green on `main`; https://purna.byharsh.cv is live and "See an example" works logged out
 - [ ] The Lens opens and runs in a clean Lens Studio install from a fresh clone
 - [ ] `JUDGES.md` matches the final build; the live-review notes (`08-LIVE-REVIEW.md`) are folded in
 - [ ] The docs at /docs match the build (setup steps, retention, safety), and their "Last reviewed" dates are current

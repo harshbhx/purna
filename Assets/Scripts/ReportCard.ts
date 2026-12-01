@@ -28,7 +28,7 @@ export const STR = {
   send: "Send to family",
   done: "Done",
   sent: "Sent to family ✓",
-  pair: "Ask your family to enter this code at purna.dualmindlab.tech",
+  pair: "Ask your family to enter this code at purna.byharsh.cv",
   failed: "Couldn't send. Saved to the Logger.",
   feel: "How did that feel?",
   dizzy: "Stop for today. Take the glasses off and sit quietly. If it's sudden or comes with a stroke sign, call your emergency number.",

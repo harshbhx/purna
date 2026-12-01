@@ -18,7 +18,7 @@ Other commitments in this window: 404 Hackathon (Sun 29 Nov 17:17 → Mon 30 Nov
 
 ## Phase 1 — logic + family (Claude, Sat 28 Nov – Tue 1 Dec)
 - T10–T18 core with tests; T40–T50 Purna Family with tests.
-- **Gate 1 (Tue 1 Dec):** core coverage ≥ 85%, patient bench green; Purna Family deployed at purna.dualmindlab.tech with a test session posted by curl.
+- **Gate 1 (Tue 1 Dec):** core coverage ≥ 85%, patient bench green; Purna Family deployed at purna.byharsh.cv with a test session posted by curl.
 
 ## Phase 2 — the Lens (laptop agent + CLAD, Tue 1 – Fri 4 Dec)
 | Day | Slices | Harsh |

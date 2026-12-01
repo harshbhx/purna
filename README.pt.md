@@ -1,12 +1,12 @@
 <div align="center">
 
-<a href="https://purna.dualmindlab.tech"><img src="docs/img/readme/intro.gif" width="100%" alt="Purna (पूर्ण): prática que torna o mundo inteiro de novo. Uma Lens para Snap Spectacles para pessoas que deixam de notar o lado esquerdo do mundo depois de um AVC, e um app web para a família e o terapeuta. Lamparinas de barro (diyas) acendem numa mesa escura: primeiro a metade direita, depois um feixe quente na borda esquerda, depois a metade esquerda."></a>
+<a href="https://purna.byharsh.cv"><img src="docs/img/readme/intro.gif" width="100%" alt="Purna (पूर्ण): prática que torna o mundo inteiro de novo. Uma Lens para Snap Spectacles para pessoas que deixam de notar o lado esquerdo do mundo depois de um AVC, e um app web para a família e o terapeuta. Lamparinas de barro (diyas) acendem numa mesa escura: primeiro a metade direita, depois um feixe quente na borda esquerda, depois a metade esquerda."></a>
 
 <br>
 
-[![Experimente a mesa](https://img.shields.io/badge/%E2%96%B6%EF%B8%8E%20%20Experimente%20a%20mesa-no%20navegador-c2410c?style=for-the-badge&labelColor=17140f)](https://purna.dualmindlab.tech/play)
-[![Visão do terapeuta](https://img.shields.io/badge/Vis%C3%A3o%20do%20terapeuta-exemplo-1f6feb?style=for-the-badge&labelColor=17140f)](https://purna.dualmindlab.tech/doctor#demo)
-[![Documentação](https://img.shields.io/badge/Documenta%C3%A7%C3%A3o-seguran%C3%A7a%20primeiro-047857?style=for-the-badge&labelColor=17140f)](https://purna.dualmindlab.tech/docs)
+[![Experimente a mesa](https://img.shields.io/badge/%E2%96%B6%EF%B8%8E%20%20Experimente%20a%20mesa-no%20navegador-c2410c?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/play)
+[![Visão do terapeuta](https://img.shields.io/badge/Vis%C3%A3o%20do%20terapeuta-exemplo-1f6feb?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/doctor#demo)
+[![Documentação](https://img.shields.io/badge/Documenta%C3%A7%C3%A3o-seguran%C3%A7a%20primeiro-047857?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/docs)
 
 [![CI](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/ci.yml?branch=main&style=flat-square&label=CI&logo=githubactions&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/ci.yml)
 [![Site no ar](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/live.yml?branch=main&style=flat-square&label=site%20no%20ar&logo=cloudflare&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/live.yml)
@@ -26,14 +26,14 @@
 Depois de um AVC no lado direito do cérebro, muitas pessoas deixam de notar a metade esquerda do mundo. Comem metade do prato, batem no batente esquerdo da porta e não percebem. Isso se chama **negligência espacial unilateral**. **Purna** (पूर्ण, *inteiro*) transforma o exercício em papel do terapeuta em acender lamparinas de barro (diyas) na sua própria mesa, pelos óculos Snap Spectacles. Se você empacar à direita, um sino suave toca **à sua esquerda**: a dica aponta o lado, nunca a resposta. Depois, sua busca é repetida sobre a mesa e a metade que você pulou se ilumina. A negligência do lado direito, depois de um AVC no hemisfério esquerdo, usa a mesma tarefa espelhada com um ajuste, e as famílias podem escolher lamparinas, xícaras de chá ou maçãs.
 
 > [!IMPORTANT]
-> Purna é uma ferramenta de prática, não um dispositivo médico. Não diagnostica nem trata, e nenhum órgão regulador o avaliou. Leia primeiro o **[guia de segurança](https://purna.dualmindlab.tech/docs#safety)** (em inglês). Se você acha que alguém está tendo um AVC, ligue agora para o número de emergência local.
+> Purna é uma ferramenta de prática, não um dispositivo médico. Não diagnostica nem trata, e nenhum órgão regulador o avaliou. Leia primeiro o **[guia de segurança](https://purna.byharsh.cv/docs#safety)** (em inglês). Se você acha que alguém está tendo um AVC, ligue agora para o número de emergência local.
 
 <br>
 
 <div align="center">
-<a href="https://purna.dualmindlab.tech/play"><img src="docs/img/readme/glasses.gif" width="92%" alt="A vista 3D dos óculos no navegador: uma sala de jantar e uma mesa de madeira; as diyas só aparecem dentro da moldura clara onde os óculos conseguem desenhar. Quem joga acende diyas, vira a cabeça para a esquerda e as da esquerda aparecem."></a>
+<a href="https://purna.byharsh.cv/play"><img src="docs/img/readme/glasses.gif" width="92%" alt="A vista 3D dos óculos no navegador: uma sala de jantar e uma mesa de madeira; as diyas só aparecem dentro da moldura clara onde os óculos conseguem desenhar. Quem joga acende diyas, vira a cabeça para a esquerda e as da esquerda aparecem."></a>
 <br>
-<sub><b>Não precisa de óculos.</b> Uma sala de jantar em 3D no navegador, com o mesmo motor da Lens. As diyas só aparecem dentro da moldura dos óculos, então é preciso virar a cabeça. <a href="https://purna.dualmindlab.tech/play"><b>Jogar</b></a></sub>
+<sub><b>Não precisa de óculos.</b> Uma sala de jantar em 3D no navegador, com o mesmo motor da Lens. As diyas só aparecem dentro da moldura dos óculos, então é preciso virar a cabeça. <a href="https://purna.byharsh.cv/play"><b>Jogar</b></a></sub>
 </div>
 
 <br>
@@ -74,7 +74,7 @@ Por um link somente leitura que vale 7 dias, o terapeuta escolhe o nível, o tem
 
 ### 🪔 Sinta como é a negligência
 
-Negligência não é uma mancha escura na borda da visão. Some a metade esquerda de cada coisa, o olhar volta sozinho para a direita e um som daquele lado mal é percebido. Em [**/play**](https://purna.dualmindlab.tech/play), um familiar pode sentir isso: no modo **Forte**, a esquerda de cada lamparina some, a vista volta para a direita assim que você para de virar e o sino toca mais baixo.
+Negligência não é uma mancha escura na borda da visão. Some a metade esquerda de cada coisa, o olhar volta sozinho para a direita e um som daquele lado mal é percebido. Em [**/play**](https://purna.byharsh.cv/play), um familiar pode sentir isso: no modo **Forte**, a esquerda de cada lamparina some, a vista volta para a direita assim que você para de virar e o sino toca mais baixo.
 
 <img src="docs/img/readme/neglect.gif" alt="Sentir a negligência no modo Forte: falta a metade esquerda de cada diya e a esquerda da moldura está escura. Quem joga vira para a esquerda e a vista volta sozinha para a direita.">
 
@@ -83,7 +83,7 @@ Negligência não é uma mancha escura na borda da visão. Some a metade esquerd
 
 ### 📖 Documentação que se explica
 
-[Segurança, instalação, guias, resultados e pesquisa](https://purna.dualmindlab.tech/docs), com busca, em modo claro e escuro. Todo termo médico ou técnico tem um sublinhado pontilhado: passe o mouse para ver o significado; ele leva a um glossário de 51 termos.
+[Segurança, instalação, guias, resultados e pesquisa](https://purna.byharsh.cv/docs), com busca, em modo claro e escuro. Todo termo médico ou técnico tem um sublinhado pontilhado: passe o mouse para ver o significado; ele leva a um glossário de 51 termos.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/readme/docs-dark.png">
@@ -184,10 +184,10 @@ Cada decisão de design vem de um estudo que abrimos e lemos. Alguns:
 | A reabilitação conduzida pela família não reduziu a dependência num grande ensaio | A família acompanha; o terapeuta conduz a terapia | [ATTEND, Lancet 2017](https://researchonline.lshtm.ac.uk/4052645) |
 | Se a terapia da negligência melhora a vida diária ainda é muito incerto | "Prática", nunca "tratamento" | [Revisão Cochrane](https://pmc.ncbi.nlm.nih.gov/articles/PMC8247630/) |
 
-Mais em [Evidências e limites](https://purna.dualmindlab.tech/docs#evidence) e na página completa de [Pesquisa](https://purna.dualmindlab.tech/docs#research) (em inglês).
+Mais em [Evidências e limites](https://purna.byharsh.cv/docs#evidence) e na página completa de [Pesquisa](https://purna.byharsh.cv/docs#research) (em inglês).
 
 > [!TIP]
-> **Profissionais de saúde:** Purna ainda não foi usado com pacientes. Se você trata negligência e toparia avaliá-lo, comentar as medidas ou fazer um piloto pequeno com aprovação ética, comece pelo [resumo de cinco minutos para clínicos](https://purna.dualmindlab.tech/docs#clinicians) ou escreva para [harshbhx@gmail.com](mailto:harshbhx@gmail.com).
+> **Profissionais de saúde:** Purna ainda não foi usado com pacientes. Se você trata negligência e toparia avaliá-lo, comentar as medidas ou fazer um piloto pequeno com aprovação ética, comece pelo [resumo de cinco minutos para clínicos](https://purna.byharsh.cv/docs#clinicians) ou escreva para [harshbhx@gmail.com](mailto:harshbhx@gmail.com).
 
 <a id="construcao"></a>
 

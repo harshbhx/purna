@@ -28,7 +28,7 @@ function fakeServer(over: Partial<Record<string, (c: Call) => Response>> = {}) {
   };
   vi.stubGlobal("fetch", async (url: string, init: RequestInit = {}) => {
     const method = (init.method ?? "GET").toUpperCase();
-    const path = new URL(url, "https://purna.dualmindlab.tech").pathname;
+    const path = new URL(url, "https://purna.byharsh.cv").pathname;
     const c: Call = { method, path, auth: new Headers(init.headers).get("authorization"), body: init.body ? JSON.parse(String(init.body)) : null };
     calls.push(c);
     const h = routes[`${method} ${path}`];

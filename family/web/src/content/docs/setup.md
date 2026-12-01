@@ -38,7 +38,7 @@ To try Purna without glasses, press **Preview** in Lens Studio instead: right-dr
 
 1. On the setup panel, turn **Share with family** on before Start.
 2. At the end, press **Send to family**. The first time, the glasses show a code like `DIYA-7K3P`.
-3. On a phone or computer, open [purna.dualmindlab.tech](https://purna.dualmindlab.tech), go to **Have a code from the glasses?**, type the code and the name you call the person, and press **See their practice**. The code works for 72 hours.
+3. On a phone or computer, open [purna.byharsh.cv](https://purna.byharsh.cv) (the earlier address, purna.dualmindlab.tech, still works), go to **Have a code from the glasses?**, type the code and the name you call the person, and press **See their practice**. The code works for 72 hours.
 4. From then on, sessions from those glasses arrive by themselves. To add brothers, sisters or other carers, use **Invite family** on the dashboard.
 
 ## If something goes wrong

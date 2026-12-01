@@ -1,7 +1,7 @@
 import { exports } from "cloudflare:workers";
 import sample from "../samples/01-leftNeglect.json";
 
-export const ORIGIN = "https://purna.dualmindlab.tech";
+export const ORIGIN = "https://purna.byharsh.cv";
 
 export function call(path: string, init: { method?: string; body?: unknown; auth?: string; raw?: string; headers?: Record<string, string> } = {}) {
   const headers: Record<string, string> = { ...(init.headers ?? {}) };

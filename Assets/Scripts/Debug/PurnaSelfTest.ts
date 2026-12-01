@@ -257,7 +257,7 @@ export class PurnaSelfTest extends BaseScriptComponent {
   /** c5: the comfort question, the report card, the Logger record and Send to family. */
   private queueC5() {
     const c = this.controller;
-    const LIVE = "https://purna.dualmindlab.tech/api/v1/sessions";
+    const LIVE = "https://purna.byharsh.cv/api/v1/sessions";
     const UNREACHABLE = "https://127.0.0.1:9/api/v1/sessions";
     let sawComfortBeforeReplayDone = false;
 
@@ -331,7 +331,7 @@ export class PurnaSelfTest extends BaseScriptComponent {
       timeoutS: 14,
       end: (ok) => {
         const s = c.getState();
-        this.check("c5", "reachable: the pairing code is shown with the web address", ok && s.sendStatus === "pair" && /^DIYA-[A-Z0-9]{4}$/.test(s.cardText.code || "") && s.cardText.pairline === "Ask your family to enter this code at purna.dualmindlab.tech", "status " + s.sendStatus + ", text " + JSON.stringify(s.cardText));
+        this.check("c5", "reachable: the pairing code is shown with the web address", ok && s.sendStatus === "pair" && /^DIYA-[A-Z0-9]{4}$/.test(s.cardText.code || "") && s.cardText.pairline === "Ask your family to enter this code at purna.byharsh.cv", "status " + s.sendStatus + ", text " + JSON.stringify(s.cardText));
       },
     });
 

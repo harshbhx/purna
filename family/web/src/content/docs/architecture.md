@@ -10,7 +10,7 @@ All of Purna's rules live in one place: plain TypeScript in `Assets/Scripts/Core
 |---|---|
 | **The Lens on Spectacles** | Calls it every frame with the time and the head's direction, draws what it returns, and passes on every pinch |
 | **The tests** | Run it thousands of times: 500 random layouts at every level, frame-exact hint timing, and the patient bench |
-| **The browser table** | Runs it in your browser at [/play](https://purna.dualmindlab.tech/play), in 3D or top-down |
+| **The browser table** | Runs it in your browser at [/play](https://purna.byharsh.cv/play), in 3D or top-down |
 
 The engine places the diyas, times the hints, fades the beam, records every pinch and head sample, and works out every measure on the report. Because it was written and tested before Lens Studio opened, CLAD built the scene against logic that already worked.
 
@@ -24,7 +24,7 @@ A session travels as one versioned JSON document, `purna.session.v1`: the settin
 
 ## The server
 
-A Cloudflare Worker with a D1 database, at purna.dualmindlab.tech:
+A Cloudflare Worker with a D1 database, at purna.byharsh.cv:
 
 | Route | Who calls it | What it does |
 |---|---|---|

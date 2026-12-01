@@ -1,17 +1,17 @@
 <div align="center">
 
-<a href="https://purna.dualmindlab.tech"><img src="docs/img/readme/intro.gif" width="100%" alt="Purna (पूर्ण). Practice that makes the world whole again. A Snap Spectacles Lens for people who miss the left side of the world after a stroke, and a web app for their family and therapist. Beside it, clay diyas light up on a dark table: first the right half, then a warm beam on the left edge, then the left half."></a>
+<a href="https://purna.byharsh.cv"><img src="docs/img/readme/intro.gif" width="100%" alt="Purna (पूर्ण). Practice that makes the world whole again. A Snap Spectacles Lens for people who miss the left side of the world after a stroke, and a web app for their family and therapist. Beside it, clay diyas light up on a dark table: first the right half, then a warm beam on the left edge, then the left half."></a>
 
 <br>
 
 [![Watch the film](https://img.shields.io/badge/%E2%96%B6%EF%B8%8E%20%20Watch-the%20film%2C%202%3A53-e8a33d?style=for-the-badge&labelColor=17140f)](docs/film/purna-film-720p.mp4)
-[![Try the table in your browser](https://img.shields.io/badge/%E2%96%B6%EF%B8%8E%20%20Try%20the%20table-in%20your%20browser-c2410c?style=for-the-badge&labelColor=17140f)](https://purna.dualmindlab.tech/play)
-[![Therapist view](https://img.shields.io/badge/Therapist%20view-example-1f6feb?style=for-the-badge&labelColor=17140f)](https://purna.dualmindlab.tech/doctor#demo)
-[![Docs](https://img.shields.io/badge/Docs-safety%20first-047857?style=for-the-badge&labelColor=17140f)](https://purna.dualmindlab.tech/docs)
+[![Try the table in your browser](https://img.shields.io/badge/%E2%96%B6%EF%B8%8E%20%20Try%20the%20table-in%20your%20browser-c2410c?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/play)
+[![Therapist view](https://img.shields.io/badge/Therapist%20view-example-1f6feb?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/doctor#demo)
+[![Docs](https://img.shields.io/badge/Docs-safety%20first-047857?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/docs)
 
 [![CI](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/ci.yml?branch=main&style=flat-square&label=CI&logo=githubactions&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/ci.yml)
 [![Live](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/live.yml?branch=main&style=flat-square&label=live%20site&logo=cloudflare&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/live.yml)
-[![Uptime](https://img.shields.io/website?url=https%3A%2F%2Fpurna.dualmindlab.tech%2Fapi%2Fv1%2Fhealth&style=flat-square&label=purna.dualmindlab.tech&labelColor=17140f&up_message=online)](https://purna.dualmindlab.tech)
+[![Uptime](https://img.shields.io/website?url=https%3A%2F%2Fpurna.byharsh.cv%2Fapi%2Fv1%2Fhealth&style=flat-square&label=purna.byharsh.cv&labelColor=17140f&up_message=online)](https://purna.byharsh.cv)
 ![Tests](https://img.shields.io/badge/tests-381%20passing-047857?style=flat-square&labelColor=17140f)
 ![Coverage](https://img.shields.io/badge/engine%20coverage-99%25-047857?style=flat-square&labelColor=17140f)
 [![WCAG 2.1 AA](https://img.shields.io/badge/WCAG%202.1-AA%20checked-1f6feb?style=flat-square&labelColor=17140f)](ACCESSIBILITY.md)
@@ -28,7 +28,7 @@
 After a stroke on the right side of the brain, many people stop noticing the left half of the world. They eat half the plate and bump the left door frame, and don't know it. **Purna** (पूर्ण, *whole*) turns the therapist's paper exercise into lighting clay diyas on your own dining table through Snap Spectacles. Stall on the right and a soft bell rings **from your left**: the hint points to the side, never to the answer. Then your search is replayed on the table, and the half you skipped lights up. Neglect of the right, after a stroke on the left of the brain, gets the same task mirrored with one setting, and families can pick lamps, tea cups or apples.
 
 > [!IMPORTANT]
-> Purna is a practice tool, not a medical device. It doesn't diagnose or treat, and no regulator anywhere has reviewed it. Read the **[safety guide](https://purna.dualmindlab.tech/docs#safety)** first. If you think someone is having a stroke, call your local emergency number now.
+> Purna is a practice tool, not a medical device. It doesn't diagnose or treat, and no regulator anywhere has reviewed it. Read the **[safety guide](https://purna.byharsh.cv/docs#safety)** first. If you think someone is having a stroke, call your local emergency number now.
 
 <br>
 
@@ -41,9 +41,9 @@ After a stroke on the right side of the brain, many people stop noticing the lef
 <br>
 
 <div align="center">
-<a href="https://purna.dualmindlab.tech/play"><img src="docs/img/readme/glasses.gif" width="92%" alt="The 3D glasses view in the browser: a dining room and a wooden table, with clay diyas drawn only inside a bright frame where the glasses can draw. The player lights diyas, turns the head left, and the diyas on the left come into the frame."></a>
+<a href="https://purna.byharsh.cv/play"><img src="docs/img/readme/glasses.gif" width="92%" alt="The 3D glasses view in the browser: a dining room and a wooden table, with clay diyas drawn only inside a bright frame where the glasses can draw. The player lights diyas, turns the head left, and the diyas on the left come into the frame."></a>
 <br>
-<sub><b>No glasses needed.</b> A 3D dining room in your browser, on the same engine as the Lens. Diyas appear only inside the frame the glasses can draw, so you have to turn your head. <a href="https://purna.dualmindlab.tech/play"><b>Play it</b></a></sub>
+<sub><b>No glasses needed.</b> A 3D dining room in your browser, on the same engine as the Lens. Diyas appear only inside the frame the glasses can draw, so you have to turn your head. <a href="https://purna.byharsh.cv/play"><b>Play it</b></a></sub>
 </div>
 
 <br>
@@ -82,7 +82,7 @@ From a 7-day read-only link, the therapist picks the next level, the hint delay,
 
 ### 🪔 Feel what neglect is like
 
-Neglect isn't a dark patch at the edge of sight. The left half of each thing goes missing, the eyes keep sliding back right, and a sound from that side barely registers. [**/play**](https://purna.dualmindlab.tech/play) lets a family member feel that: on **Strong**, the left of every lamp is gone, the view drifts back right whenever you stop turning, and the bell is quieter.
+Neglect isn't a dark patch at the edge of sight. The left half of each thing goes missing, the eyes keep sliding back right, and a sound from that side barely registers. [**/play**](https://purna.byharsh.cv/play) lets a family member feel that: on **Strong**, the left of every lamp is gone, the view drifts back right whenever you stop turning, and the bell is quieter.
 
 <img src="docs/img/readme/neglect.gif" alt="Feel neglect on Strong in the 3D glasses view: the left half of every diya is missing and the left of the frame is dark. The player turns left, and the view slowly slides back to the right on its own.">
 
@@ -91,7 +91,7 @@ Neglect isn't a dark patch at the edge of sight. The left half of each thing goe
 
 ### 📖 Docs that explain themselves
 
-[Safety, setup, guides, results and research](https://purna.dualmindlab.tech/docs), searchable, in light and dark. Every medical or technical word has a dotted underline: point at it for its meaning, follow it to a [52-term glossary](https://purna.dualmindlab.tech/docs#glossary).
+[Safety, setup, guides, results and research](https://purna.byharsh.cv/docs), searchable, in light and dark. Every medical or technical word has a dotted underline: point at it for its meaning, follow it to a [52-term glossary](https://purna.byharsh.cv/docs#glossary).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/readme/docs-dark.png">
@@ -194,11 +194,11 @@ sequenceDiagram
 | Line halving, mean shift (100 layouts) | −0.1% | **+17.4%** | +5.0% |
 | Head on the left half of the table | 49.9% | **4.4%** | 51.9% |
 
-<sub>Three scripted searchers play the real engine on the same 200 layouts. <b>Simulated players, not patients</b>: this shows the measures separate search styles, not that Purna helps anyone. Details: <a href="https://purna.dualmindlab.tech/docs#results">Results so far</a>.</sub>
+<sub>Three scripted searchers play the real engine on the same 200 layouts. <b>Simulated players, not patients</b>: this shows the measures separate search styles, not that Purna helps anyone. Details: <a href="https://purna.byharsh.cv/docs#results">Results so far</a>.</sub>
 
 ## ✦ Built with the people who study neglect
 
-**Before and after, side by side.** The version I built and tested before writing to anyone is kept as it was: **[v1.purna.dualmindlab.tech](https://v1.purna.dualmindlab.tech)** (branch [`v1-before-feedback`](https://github.com/harshbhx/purna/tree/v1-before-feedback), release [v1.0](https://github.com/harshbhx/purna/releases/tag/v1.0-before-feedback)), with its own database and a banner on every page. The current version, with every change below, is **[purna.dualmindlab.tech](https://purna.dualmindlab.tech)** (release [v2.0](https://github.com/harshbhx/purna/releases/tag/v2.0-after-feedback)). [See every line that changed](https://github.com/harshbhx/purna/compare/v1.0-before-feedback...v2.0-after-feedback).
+**Before and after, side by side.** The version I built and tested before writing to anyone is kept as it was: **[v1.purna.byharsh.cv](https://v1.purna.byharsh.cv)** (branch [`v1-before-feedback`](https://github.com/harshbhx/purna/tree/v1-before-feedback), release [v1.0](https://github.com/harshbhx/purna/releases/tag/v1.0-before-feedback)), with its own database and a banner on every page. The current version, with every change below, is **[purna.byharsh.cv](https://purna.byharsh.cv)** (release [v2.0](https://github.com/harshbhx/purna/releases/tag/v2.0-after-feedback)). [See every line that changed](https://github.com/harshbhx/purna/compare/v1.0-before-feedback...v2.0-after-feedback).
 
 I'm an engineering student, not a clinician. So before claiming anything, I wrote to the people who do this work, and asked each of them one real question.
 
@@ -268,10 +268,10 @@ Every design choice traces to a finding we opened and read. A few of them:
 | Classic line bisection agrees only loosely with cancellation tests | Line halving sits beside the table, never in place of it | [McIntosh et al. 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5701703) |
 | Fatigue affects about half of stroke survivors | Pause, a break after 10 minutes, the Fine / Tired / Dizzy check | [Global meta-analysis, 66 studies](https://pubmed.ncbi.nlm.nih.gov/36314998/) |
 
-More: [Evidence and limits](https://purna.dualmindlab.tech/docs#evidence) and the full [Research](https://purna.dualmindlab.tech/docs#research) library on the site (every source, how Purna compares, the pilot we'd like to run), with notes in [`docs/10-RESEARCH.md`](docs/10-RESEARCH.md). Words you don't know? The [glossary](https://purna.dualmindlab.tech/docs#glossary).
+More: [Evidence and limits](https://purna.byharsh.cv/docs#evidence) and the full [Research](https://purna.byharsh.cv/docs#research) library on the site (every source, how Purna compares, the pilot we'd like to run), with notes in [`docs/10-RESEARCH.md`](docs/10-RESEARCH.md). Words you don't know? The [glossary](https://purna.byharsh.cv/docs#glossary).
 
 > [!TIP]
-> **Clinicians:** Purna hasn't been used with patients yet. If you treat neglect and would look at it, review the measures or run a small, ethics-approved pilot, start with the five-minute [briefing for clinicians](https://purna.dualmindlab.tech/docs#clinicians), see [pilot Purna with us](https://purna.dualmindlab.tech/docs#therapists), or write to [harshbhx@gmail.com](mailto:harshbhx@gmail.com).
+> **Clinicians:** Purna hasn't been used with patients yet. If you treat neglect and would look at it, review the measures or run a small, ethics-approved pilot, start with the five-minute [briefing for clinicians](https://purna.byharsh.cv/docs#clinicians), see [pilot Purna with us](https://purna.byharsh.cv/docs#therapists), or write to [harshbhx@gmail.com](mailto:harshbhx@gmail.com).
 
 ## ✦ How it's built
 
@@ -313,7 +313,7 @@ Centre of Cancellation (Rorden and Karnath), over the $n$ lit whole diyas at $x_
 
 $$\mathrm{CoC} = \frac{1}{n}\sum_{i=1}^{n}\left(\frac{2\,(x_i - x_{min})}{x_{max} - x_{min}} - 1\right)$$
 
-The attention map splits the 70 cm table into 14 strips; a head yaw $\theta$ (positive = left) points at $x = -65\tan\theta$ cm. Published cut-offs come from paper tests with more targets, so they appear as context, never as a pass/fail line. Full definitions: [what the numbers mean](https://purna.dualmindlab.tech/docs#measures).
+The attention map splits the 70 cm table into 14 strips; a head yaw $\theta$ (positive = left) points at $x = -65\tan\theta$ cm. Published cut-offs come from paper tests with more targets, so they appear as context, never as a pass/fail line. Full definitions: [what the numbers mean](https://purna.byharsh.cv/docs#measures).
 
 </details>
 
@@ -387,7 +387,7 @@ npm run sample -- --post http://localhost:8787 0123456789abcdef0123456789abcdef 
 
 <br>
 
-<a href="https://purna.dualmindlab.tech/play"><img src="docs/img/readme/outro.gif" width="100%" alt="Clay diyas light up across a dark table, the right side first, then the left. Text: Every diya, on both sides of the table. purna.dualmindlab.tech, try the table in your browser."></a>
+<a href="https://purna.byharsh.cv/play"><img src="docs/img/readme/outro.gif" width="100%" alt="Clay diyas light up across a dark table, the right side first, then the left. Text: Every diya, on both sides of the table. purna.byharsh.cv, try the table in your browser."></a>
 
 <sub>Built by <a href="https://github.com/harshbhx">Harsh Bhanushali</a> for Learn AR with SPECS · MIT licence · <a href="mailto:harshbhx@gmail.com">harshbhx@gmail.com</a></sub>
 

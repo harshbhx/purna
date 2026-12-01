@@ -1,12 +1,12 @@
 <div align="center">
 
-<a href="https://purna.dualmindlab.tech"><img src="docs/img/readme/intro.gif" width="100%" alt="पूर्ण: ऐसा अभ्यास जो दुनिया को फिर से पूरा कर दे। स्ट्रोक के बाद दुनिया का बायाँ हिस्सा न देख पाने वाले लोगों के लिए Snap Spectacles का एक Lens, और उनके परिवार व थेरेपिस्ट के लिए एक वेब ऐप। अँधेरी मेज़ पर मिट्टी के दीये जलते हैं: पहले दायाँ आधा, फिर बाएँ किनारे पर एक गरम रोशनी, फिर बायाँ आधा।"></a>
+<a href="https://purna.byharsh.cv"><img src="docs/img/readme/intro.gif" width="100%" alt="पूर्ण: ऐसा अभ्यास जो दुनिया को फिर से पूरा कर दे। स्ट्रोक के बाद दुनिया का बायाँ हिस्सा न देख पाने वाले लोगों के लिए Snap Spectacles का एक Lens, और उनके परिवार व थेरेपिस्ट के लिए एक वेब ऐप। अँधेरी मेज़ पर मिट्टी के दीये जलते हैं: पहले दायाँ आधा, फिर बाएँ किनारे पर एक गरम रोशनी, फिर बायाँ आधा।"></a>
 
 <br>
 
-[![मेज़ आज़माएँ](https://img.shields.io/badge/%E2%96%B6%EF%B8%8E%20%20Try%20the%20table-in%20your%20browser-c2410c?style=for-the-badge&labelColor=17140f)](https://purna.dualmindlab.tech/play)
-[![थेरेपिस्ट व्यू](https://img.shields.io/badge/Therapist%20view-example-1f6feb?style=for-the-badge&labelColor=17140f)](https://purna.dualmindlab.tech/doctor#demo)
-[![दस्तावेज़](https://img.shields.io/badge/Docs-safety%20first-047857?style=for-the-badge&labelColor=17140f)](https://purna.dualmindlab.tech/docs)
+[![मेज़ आज़माएँ](https://img.shields.io/badge/%E2%96%B6%EF%B8%8E%20%20Try%20the%20table-in%20your%20browser-c2410c?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/play)
+[![थेरेपिस्ट व्यू](https://img.shields.io/badge/Therapist%20view-example-1f6feb?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/doctor#demo)
+[![दस्तावेज़](https://img.shields.io/badge/Docs-safety%20first-047857?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/docs)
 
 [![CI](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/ci.yml?branch=main&style=flat-square&label=CI&logo=githubactions&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/ci.yml)
 [![लाइव साइट](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/live.yml?branch=main&style=flat-square&label=live%20site&logo=cloudflare&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/live.yml)
@@ -26,14 +26,14 @@
 दिमाग़ के दाएँ हिस्से में स्ट्रोक के बाद बहुत से लोग दुनिया का बायाँ आधा हिस्सा देखना बंद कर देते हैं। वे आधी थाली खाते हैं, दरवाज़े की बाईं चौखट से टकराते हैं, और उन्हें पता भी नहीं चलता। इसे **स्पेशियल नेग्लेक्ट** (एकतरफ़ा अनदेखी) कहते हैं। **पूर्ण** थेरेपिस्ट के काग़ज़ वाले अभ्यास को Snap Spectacles चश्मे से आपकी अपनी खाने की मेज़ पर मिट्टी के दीये जलाने में बदल देता है। अगर आप दाईं ओर अटक जाएँ, तो **आपकी बाईं ओर से** एक धीमी घंटी बजती है: संकेत दिशा बताता है, जवाब कभी नहीं। फिर आपकी खोज मेज़ पर दोबारा दिखाई जाती है और जो आधा हिस्सा छूट गया, वह रोशन हो जाता है। दिमाग़ के बाएँ हिस्से में स्ट्रोक के बाद दाईं ओर की अनदेखी के लिए एक सेटिंग से वही अभ्यास उल्टा हो जाता है, और परिवार दीये, चाय के कप या सेब चुन सकते हैं।
 
 > [!IMPORTANT]
-> पूर्ण अभ्यास का साधन है, कोई चिकित्सा उपकरण नहीं। यह न बीमारी पहचानता है, न इलाज करता है, और किसी नियामक संस्था ने इसकी जाँच नहीं की है। पहले **[सुरक्षा गाइड](https://purna.dualmindlab.tech/docs#safety)** (अंग्रेज़ी में) पढ़ें। अगर आपको लगे कि किसी को स्ट्रोक हो रहा है, तो तुरंत अपने स्थानीय आपातकालीन नंबर पर कॉल करें (भारत में 112)।
+> पूर्ण अभ्यास का साधन है, कोई चिकित्सा उपकरण नहीं। यह न बीमारी पहचानता है, न इलाज करता है, और किसी नियामक संस्था ने इसकी जाँच नहीं की है। पहले **[सुरक्षा गाइड](https://purna.byharsh.cv/docs#safety)** (अंग्रेज़ी में) पढ़ें। अगर आपको लगे कि किसी को स्ट्रोक हो रहा है, तो तुरंत अपने स्थानीय आपातकालीन नंबर पर कॉल करें (भारत में 112)।
 
 <br>
 
 <div align="center">
-<a href="https://purna.dualmindlab.tech/play"><img src="docs/img/readme/glasses.gif" width="92%" alt="ब्राउज़र में चश्मे का 3D दृश्य: एक डाइनिंग रूम और लकड़ी की मेज़; दीये सिर्फ़ उस चमकीले फ़्रेम के भीतर दिखते हैं जहाँ चश्मा दिखा सकता है। खिलाड़ी दीये जलाता है, सिर बाईं ओर घुमाता है और बाईं ओर के दीये दिखने लगते हैं।"></a>
+<a href="https://purna.byharsh.cv/play"><img src="docs/img/readme/glasses.gif" width="92%" alt="ब्राउज़र में चश्मे का 3D दृश्य: एक डाइनिंग रूम और लकड़ी की मेज़; दीये सिर्फ़ उस चमकीले फ़्रेम के भीतर दिखते हैं जहाँ चश्मा दिखा सकता है। खिलाड़ी दीये जलाता है, सिर बाईं ओर घुमाता है और बाईं ओर के दीये दिखने लगते हैं।"></a>
 <br>
-<sub><b>चश्मे की ज़रूरत नहीं।</b> ब्राउज़र में एक 3D डाइनिंग रूम, उसी इंजन पर जो Lens चलाता है। दीये सिर्फ़ चश्मे के फ़्रेम में दिखते हैं, इसलिए सिर घुमाना पड़ता है। <a href="https://purna.dualmindlab.tech/play"><b>खेलें</b></a></sub>
+<sub><b>चश्मे की ज़रूरत नहीं।</b> ब्राउज़र में एक 3D डाइनिंग रूम, उसी इंजन पर जो Lens चलाता है। दीये सिर्फ़ चश्मे के फ़्रेम में दिखते हैं, इसलिए सिर घुमाना पड़ता है। <a href="https://purna.byharsh.cv/play"><b>खेलें</b></a></sub>
 </div>
 
 <br>
@@ -74,7 +74,7 @@
 
 ### 🪔 महसूस करें कि अनदेखी कैसी होती है
 
-अनदेखी नज़र के किनारे पर कोई काला धब्बा नहीं है। हर चीज़ का बायाँ आधा गायब हो जाता है, नज़र अपने आप दाईं ओर लौट जाती है, और उस तरफ़ की आवाज़ मुश्किल से सुनाई देती है। [**/play**](https://purna.dualmindlab.tech/play) पर परिवार का कोई सदस्य इसे महसूस कर सकता है: **तेज़** मोड में हर दीये का बायाँ हिस्सा गायब है, घुमाना रोकते ही नज़र दाईं ओर खिसक जाती है, और घंटी धीमी बजती है।
+अनदेखी नज़र के किनारे पर कोई काला धब्बा नहीं है। हर चीज़ का बायाँ आधा गायब हो जाता है, नज़र अपने आप दाईं ओर लौट जाती है, और उस तरफ़ की आवाज़ मुश्किल से सुनाई देती है। [**/play**](https://purna.byharsh.cv/play) पर परिवार का कोई सदस्य इसे महसूस कर सकता है: **तेज़** मोड में हर दीये का बायाँ हिस्सा गायब है, घुमाना रोकते ही नज़र दाईं ओर खिसक जाती है, और घंटी धीमी बजती है।
 
 <img src="docs/img/readme/neglect.gif" alt="तेज़ मोड में अनदेखी महसूस करना: हर दीये का बायाँ आधा गायब है और फ़्रेम का बायाँ हिस्सा अँधेरा है। खिलाड़ी बाईं ओर घूमता है और नज़र अपने आप दाईं ओर लौट आती है।">
 
@@ -83,7 +83,7 @@
 
 ### 📖 ख़ुद समझाने वाले दस्तावेज़
 
-[सुरक्षा, सेटअप, गाइड, नतीजे और शोध](https://purna.dualmindlab.tech/docs), खोज के साथ, लाइट और डार्क मोड में। हर चिकित्सा या तकनीकी शब्द के नीचे बिंदीदार रेखा है: उस पर जाते ही उसका अर्थ दिखता है, और वह 51 शब्दों की शब्दावली तक ले जाता है।
+[सुरक्षा, सेटअप, गाइड, नतीजे और शोध](https://purna.byharsh.cv/docs), खोज के साथ, लाइट और डार्क मोड में। हर चिकित्सा या तकनीकी शब्द के नीचे बिंदीदार रेखा है: उस पर जाते ही उसका अर्थ दिखता है, और वह 51 शब्दों की शब्दावली तक ले जाता है।
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/readme/docs-dark.png">
@@ -184,10 +184,10 @@
 | एक बड़े ट्रायल में परिवार द्वारा चलाए गए पुनर्वास से निर्भरता कम नहीं हुई | परिवार साथ देता है; थेरेपी थेरेपिस्ट चलाते हैं | [ATTEND, Lancet 2017](https://researchonline.lshtm.ac.uk/4052645) |
 | अनदेखी की थेरेपी से रोज़मर्रा की ज़िंदगी सुधरती है या नहीं, यह बहुत अनिश्चित है | "अभ्यास", कभी "इलाज" नहीं | [Cochrane समीक्षा](https://pmc.ncbi.nlm.nih.gov/articles/PMC8247630/) |
 
-और जानकारी [Evidence and limits](https://purna.dualmindlab.tech/docs#evidence) और पूरे [Research](https://purna.dualmindlab.tech/docs#research) पेज पर (अंग्रेज़ी में)।
+और जानकारी [Evidence and limits](https://purna.byharsh.cv/docs#evidence) और पूरे [Research](https://purna.byharsh.cv/docs#research) पेज पर (अंग्रेज़ी में)।
 
 > [!TIP]
-> **डॉक्टर और थेरेपिस्ट:** पूर्ण अभी तक मरीज़ों के साथ इस्तेमाल नहीं हुआ है। अगर आप अनदेखी का इलाज करते हैं और इसे देखना, मापों पर राय देना या नैतिक मंज़ूरी के साथ एक छोटा पायलट करना चाहें, तो [क्लिनिशियन के लिए पाँच मिनट की जानकारी](https://purna.dualmindlab.tech/docs#clinicians) से शुरू करें या [harshbhx@gmail.com](mailto:harshbhx@gmail.com) पर लिखें।
+> **डॉक्टर और थेरेपिस्ट:** पूर्ण अभी तक मरीज़ों के साथ इस्तेमाल नहीं हुआ है। अगर आप अनदेखी का इलाज करते हैं और इसे देखना, मापों पर राय देना या नैतिक मंज़ूरी के साथ एक छोटा पायलट करना चाहें, तो [क्लिनिशियन के लिए पाँच मिनट की जानकारी](https://purna.byharsh.cv/docs#clinicians) से शुरू करें या [harshbhx@gmail.com](mailto:harshbhx@gmail.com) पर लिखें।
 
 <a id="bana"></a>
 
