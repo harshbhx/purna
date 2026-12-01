@@ -1,0 +1,34 @@
+// The numbers the site quotes about itself, in one place so every page agrees.
+// Change them here, then copy them by hand into README.md, JUDGES.md and devpost/STORY.md.
+export const FACTS = {
+  /** Researchers and clinicians who replied to a personal email with feedback. */
+  repliers: 7,
+  /** Pull requests merged from that feedback. */
+  feedbackPrs: 8,
+  /** Automated tests on every change (engine, server, web components, end to end). */
+  tests: 381,
+  /** The demo video for clinicians. */
+  video: "https://youtu.be/wvKXAjDY38M",
+  compare: "https://github.com/harshbhx/purna/compare/v1.0-before-feedback...v2.0-after-feedback",
+} as const;
+
+export interface FeedbackEntry {
+  who: string;
+  /** True when the person agreed in writing to be named. */
+  named: boolean;
+  said: string;
+  changed: string;
+  pr: number;
+}
+
+/** What each reply said (in our words) and what it changed. Named only with written permission. */
+export const FEEDBACK: FeedbackEntry[] = [
+  { who: "A neuropsychologist who leads a neurovisual rehabilitation service", named: false, said: "With auditory neglect, a bell from the left can go unheard or be heard on the wrong side. And nothing supports a fixed six-second wait.", changed: "A 20-second sound check, the therapist's choice of bell, beam or both, and a wait that adapts to the person and is logged.", pr: 139 },
+  { who: "Dr. Ivan De Boi and colleagues, University of Antwerp", named: true, said: "Targets that adapt to each person make two sessions hard to compare. Compare maps over time instead.", changed: "The rules that place the lamps stay fixed, and the therapist sees the attention map over time, one row per session.", pr: 141 },
+  { who: "Dr. Peii Chen, Kessler Foundation", named: true, said: "How would someone with a visual field cut but no neglect score? What does that say about specificity?", changed: "A simulated player with hemianopia on the test bench, which the measures don't read as neglect, and plain words that Purna diagnoses neither.", pr: 143 },
+  { who: "Dr. Peii Chen, in a second email", named: true, said: "Define and measure neglect first. Without an outcome measure you can't show it got better.", changed: "KF-NAP Plus, scored by a trained examiner, is the outcome measure for any pilot. Purna also reports where the search started.", pr: 145 },
+  { who: "A cognitive neuropsychologist at a German university hospital", named: false, said: "A line-halving mark couldn't be corrected once placed. Apraxia rarely stops head turns; pointers and buttons are the trouble.", changed: "Marks can be moved or undone. For apraxia the guide suggests look to light, with a family member alongside.", pr: 149 },
+  { who: "Dr. Brigitte Kaufmann, University of Lucerne", named: true, said: "No single delay suits everyone; let the therapist tune the bell or switch it off. Keep training apart from assessment.", changed: "The therapist sets how loud the bell rings. The pilot plan uses blinded before-and-after tests, never Purna's own numbers.", pr: 151 },
+  { who: "A neuropsychologist who validated the Mean Position of Hits", named: false, said: "Twelve targets give only a coarse picture of the bias. Use more if you can.", changed: "A Dense level with 20 whole and 20 chipped lamps, for a finer Centre of Cancellation.", pr: 153 },
+  { who: "A rehabilitation physician who studied how the hand used changes performance", named: false, said: "Record which hand is used. And the chipped lamps look too much like the whole ones.", changed: "Every pinch on the glasses records its hand, the chip is wider, and a short practice teaches the difference first.", pr: 157 },
+];

@@ -76,7 +76,7 @@ test("an old invite link sends the family home with a reason, not an error", asy
   const problems = watchConsole(page, [/status of 401/]);
   await page.goto("/join#k=" + "y".repeat(43));
   await expect(page.getByText(/isn't valid any more/)).toBeVisible();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("Practice that makes the world whole again.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("Practice noticing the left side, at home.");
   expect(problems).toEqual([]);
 });
 

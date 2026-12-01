@@ -1,8 +1,6 @@
-import { ArrowLeftRight, BellRing, Clock, Eye, Glasses, Hand, Languages, Lock, MessageSquareOff, Pause, Printer, Route, Send, Shapes, ShieldCheck, Trash2, ZoomIn } from "lucide-react";
+import { ArrowLeftRight, BellRing, CirclePlay, Clock, Eye, Glasses, Hand, Languages, Lock, MessageSquareOff, Pause, Printer, Route, Send, Shapes, ShieldCheck, Trash2, ZoomIn } from "lucide-react";
 import { useMemo, useState, type FormEvent } from "react";
-import { DotBackground } from "@/components/aceternity/dot-background";
 import { LampContainer } from "@/components/aceternity/lamp";
-import { Spotlight } from "@/components/aceternity/spotlight";
 import { Timeline } from "@/components/aceternity/timeline";
 import { NightTable } from "@/components/purna/night-table";
 import { Replay } from "@/components/purna/replay";
@@ -12,9 +10,6 @@ import { SiteHeader } from "@/components/purna/site-header";
 import { ThreeSearchers } from "@/components/purna/three-searchers";
 import { TrendChart } from "@/components/purna/trend-chart";
 import BlurText from "@/components/reactbits/BlurText";
-import CountUp from "@/components/reactbits/CountUp";
-import Magnet from "@/components/reactbits/Magnet";
-import ShinyText from "@/components/reactbits/ShinyText";
 import SpotlightCard from "@/components/reactbits/SpotlightCard";
 import { useResolvedTheme } from "@/lib/theme";
 import { Alert } from "@/components/ui/alert";
@@ -28,8 +23,11 @@ import { progress, toCard } from "@/lib/session";
 import type { SessionJson } from "@/lib/types";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { SkipLink } from "@/components/purna/skip-link";
+import { TryRound } from "@/components/purna/try-round";
+import { FACTS, FEEDBACK } from "@/lib/facts";
+import { cn } from "@/lib/utils";
 
-const HEADLINE = "Practice that makes the world whole again.";
+const HEADLINE = "Practice noticing the left side, at home.";
 
 function Section({ id, labelledBy, className, children }: { id?: string; labelledBy: string; className?: string; children: React.ReactNode }) {
   return (
@@ -100,31 +98,26 @@ export function Landing({ demo, onPaired, onExample }: { demo: SessionJson[]; on
       <main id="main" tabIndex={-1} className="outline-none">
         {/* Hero */}
         <section id="top" aria-labelledby="hero-h" className="relative overflow-hidden">
-          <DotBackground />
-          <Spotlight className="-top-40 left-0 md:-top-20 md:left-60" />
-          <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pt-12 pb-20 md:pt-20 lg:grid-cols-[1fr_1.2fr] lg:gap-14 lg:pb-28">
-            <div>
-              <p className="m-0 inline-flex items-center gap-2 rounded-full border border-border bg-card/80 px-3 py-1 text-sm shadow-sm backdrop-blur">
-                <span className="size-1.5 rounded-full bg-flame" aria-hidden="true" />
-                <ShinyText text="For people with spatial neglect after a stroke" color="#6b6760" shineColor="#17140f" speed={3} />
-              </p>
-              <h1 id="hero-h" aria-label={HEADLINE} className="mt-6 mb-0 text-[44px] leading-[1.02] font-semibold tracking-[-0.04em] text-balance sm:text-[56px] lg:text-[64px]">
+          <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-5 pt-8 pb-16 md:pt-16 lg:grid-cols-[1fr_1.15fr] lg:gap-14 lg:pb-24">
+            <div className="reading-line">
+              <h1 id="hero-h" aria-label={HEADLINE} className="m-0 text-[40px] leading-[1.04] font-semibold tracking-[-0.02em] text-balance sm:text-[54px] lg:text-[62px]">
                 {reduce ? HEADLINE : <BlurText text={HEADLINE} animateBy="words" delay={90} direction="top" className="inline" />}
               </h1>
-              <p className="mt-6 mb-0 max-w-[34ch] text-lg leading-relaxed text-muted-foreground md:text-xl">
-                Four minutes a day on SPECS glasses, at their own dining table. Their family sees how it went. Their therapist gets the numbers.
+              <p className="mt-5 mb-0 max-w-[40ch] text-[18px] leading-relaxed text-foreground/85 md:text-[20px]">
+                Purna is a Lens for Snap Spectacles, for people who miss one side after a stroke. Clay lamps appear on their own table. They light the whole ones and leave the chipped ones.
               </p>
-              <div className="hero-actions mt-8 flex flex-wrap items-center gap-3">
-                <Magnet padding={40} magnetStrength={4}>
-                  <Button size="lg" onClick={onExample}>See an example</Button>
-                </Magnet>
-                <Button asChild size="lg" variant="outline"><a id="try-table" href="/play" className="no-underline">Try the table yourself</a></Button>
-                <a href="#code" className="inline-flex min-h-6 items-center text-[15px]">I have a code</a>
+              <div className="hero-actions mt-7 flex flex-wrap items-center gap-3">
+                <Button asChild size="lg"><a id="try-round-link" href="#try" className="no-underline">Try a round</a></Button>
+                <Button asChild size="lg" variant="outline"><a id="watch-video" href={FACTS.video} rel="noreferrer" className="no-underline"><CirclePlay aria-hidden="true" />Watch the 3-minute video</a></Button>
               </div>
-              <p className="mt-5 mb-0 flex items-center gap-2 text-sm text-muted-foreground"><ShieldCheck className="size-4" aria-hidden="true" />A practice tool, not a medical device. <a href="/docs#safety">Read the safety guide</a></p>
+              <p className="hero-actions mt-4 mb-0 flex flex-wrap items-center gap-x-5 gap-y-1 text-[15.5px]">
+                <button type="button" className="link-btn" onClick={onExample}>See an example</button>
+                <a href="#code" className="inline-flex min-h-6 items-center">I have a code</a>
+                <a id="try-table" href="/play" className="inline-flex min-h-6 items-center">Play the full table</a>
+              </p>
+              <p id="honest-label" className="mt-6 mb-0 flex max-w-[44ch] items-start gap-2.5 rounded-2xl border border-border bg-card px-4 py-3 text-[15px] leading-snug text-foreground/85"><ShieldCheck className="mt-0.5 size-[18px] shrink-0 text-link" aria-hidden="true" /><span>A practice tool, not a medical device. Not yet tried with patients. <a href="/docs#safety">Read the safety guide</a></span></p>
             </div>
             <div className="relative">
-              <div aria-hidden="true" className="absolute -inset-6 -z-10 rounded-[40px] bg-[radial-gradient(60%_60%_at_60%_40%,rgba(245,158,11,0.18),transparent_70%)]" />
               <div className="rounded-[28px] bg-night p-4 shadow-[0_1px_0_#2a211a_inset,0_40px_80px_-32px_rgba(28,22,17,0.6)] ring-1 ring-black/5 md:p-5">
                 <div className="flex items-center justify-between px-1 pb-3 text-[13px] text-night-muted">
                   <span className="inline-flex items-center gap-2"><span className="size-2 rounded-full bg-flame" aria-hidden="true" />Through the glasses</span>
@@ -135,6 +128,13 @@ export function Landing({ demo, onPaired, onExample }: { demo: SessionJson[]; on
             </div>
           </div>
         </section>
+
+        {/* Try a round */}
+        <Section id="try" labelledBy="try-h" className="border-t border-border bg-surface">
+          <H2 id="try-h">Try a round, and read it like a therapist</H2>
+          <p className="mt-4 mb-10 max-w-[62ch] text-lg leading-relaxed text-muted-foreground">Twelve lamps, six of them whole. Light the whole ones with a tap, a click or the keyboard. Then see the same summary a therapist gets after a real session on the glasses.</p>
+          <TryRound />
+        </Section>
 
         {/* Problem */}
         <Section labelledBy="problem-h" className="border-t border-border">
@@ -155,7 +155,7 @@ export function Landing({ demo, onPaired, onExample }: { demo: SessionJson[]; on
                 <dt className="sr-only">{f.src}</dt>
                 <dd className="m-0">
                   <span className="block text-[44px] leading-none font-semibold tracking-[-0.04em] tabular-nums">
-                    {reduce ? `${f.n}${f.suffix}` : <CountUp to={f.n} decimals={0} suffix={f.suffix} duration={1.6} />}
+                    {f.n}{f.suffix}
                   </span>
                   <span className="mt-3 block text-[15px] leading-relaxed text-muted-foreground">{f.label} (<a href={f.href}>{f.src}</a>)</span>
                 </dd>
@@ -179,6 +179,28 @@ export function Landing({ demo, onPaired, onExample }: { demo: SessionJson[]; on
               </li>
             ))}
           </ul>
+        </Section>
+
+        {/* Why glasses */}
+        <Section id="glasses" labelledBy="glasses-h" className="border-t border-border">
+          <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr]">
+            <div>
+              <H2 id="glasses-h">Why glasses, and not a tablet</H2>
+              <p className="mt-4 mb-0 text-lg leading-relaxed text-muted-foreground">Neglect is about the space around you, so the practice belongs in that space. Each thing good AR does is something this task needs.</p>
+            </div>
+            <ol className="m-0 grid list-none gap-0 p-0">
+              {[
+                { t: "It shares your view", b: "The lamps sit on the person's real dining table, so finding the left ones takes a real turn of the head toward the real left. A screen held in front of the face moves with it." },
+                { t: "It draws in the world", b: "Lamps are life-size and stay where they are put. The glasses draw in a narrow window, so the head has to travel, and the glasses measure how far it turned." },
+                { t: "It leaves your body free", b: "No controller and no stylus. A pinch lights a lamp, and for a hand that can't pinch, looking at a lamp for a moment does the same. The bell comes from the side that is missed." },
+              ].map((x, i) => (
+                <li key={x.t} className={cn("grid gap-1 py-5 md:grid-cols-[15rem_1fr] md:gap-8", i > 0 && "border-t border-border")}>
+                  <h3 className="m-0 text-[21px] leading-snug font-semibold">{x.t}</h3>
+                  <p className="m-0 text-[16.5px] leading-relaxed text-foreground/85">{x.b}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
         </Section>
 
         {/* Session */}
@@ -247,7 +269,7 @@ export function Landing({ demo, onPaired, onExample }: { demo: SessionJson[]; on
                   ].map((t) => (
                     <div key={t.l} className="rounded-2xl border border-border bg-card p-4">
                       <p className="m-0 text-[13px] text-muted-foreground">{t.l}</p>
-                      <p className="m-0 mt-1.5 text-[22px] font-semibold tracking-[-0.02em] tabular-nums">{t.d ? t.a.toFixed(t.d) : Math.round(t.a)}{t.s} → {reduce ? (t.d ? t.b.toFixed(t.d) : Math.round(t.b)) : <CountUp to={Number(t.d ? t.b.toFixed(t.d) : Math.round(t.b))} decimals={t.d ?? 0} duration={1.4} />}{t.s}</p>
+                      <p className="m-0 mt-1.5 text-[22px] font-semibold tracking-[-0.02em] tabular-nums">{t.d ? t.a.toFixed(t.d) : Math.round(t.a)}{t.s} → {t.d ? t.b.toFixed(t.d) : Math.round(t.b)}{t.s}</p>
                     </div>
                   ))}
                 </div>
@@ -288,6 +310,34 @@ export function Landing({ demo, onPaired, onExample }: { demo: SessionJson[]; on
           </div>
         </Section>
 
+        {/* Feedback */}
+        <Section id="feedback" labelledBy="feedback-h" className="border-t border-border bg-surface">
+          <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr]">
+            <div className="lg:sticky lg:top-24 lg:self-start">
+              <H2 id="feedback-h">Built with the people who study neglect</H2>
+              <p className="mt-4 mb-0 text-lg leading-relaxed text-muted-foreground">I'm an engineering student, not a clinician. So I wrote to researchers and clinicians, one personal email each, with one question from their own work.</p>
+              <p className="mt-6 mb-0 text-[17px] leading-relaxed"><strong className="font-semibold">{FACTS.repliers} of them wrote back</strong> in the first three days. Each reply became a change in Purna, {FACTS.feedbackPrs} merged pull requests in all.</p>
+              <p className="mt-4 mb-0 text-[15px] leading-relaxed text-muted-foreground">Their words are paraphrased. People are named only with written permission. This is feedback on a design, not an endorsement: nobody has tried Purna with patients yet.</p>
+              <p className="mt-4 mb-0 text-[15.5px]"><a id="compare-link" href={FACTS.compare}>See every line that changed, before and after</a></p>
+            </div>
+            <ol id="feedback-list" className="m-0 list-none p-0">
+              {FEEDBACK.map((f, i) => (
+                <li key={f.pr} className={cn("grid gap-x-6 gap-y-2 py-6 md:grid-cols-2", i > 0 && "border-t border-border")}>
+                  <p className={cn("m-0 text-[15px] md:col-span-2", f.named ? "font-semibold text-foreground" : "text-muted-foreground")}>{f.who}</p>
+                  <div>
+                    <p className="m-0 text-[13.5px] text-muted-foreground">What they told us</p>
+                    <p className="mt-1 mb-0 text-[16px] leading-relaxed">{f.said}</p>
+                  </div>
+                  <div>
+                    <p className="m-0 text-[13.5px] text-muted-foreground">What changed</p>
+                    <p className="mt-1 mb-0 text-[16px] leading-relaxed">{f.changed} <a href={`https://github.com/harshbhx/purna/pull/${f.pr}`} aria-label={`Pull request ${f.pr}`}>#{f.pr}</a></p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </Section>
+
         {/* Research */}
         <Section id="research" labelledBy="res-h" className="border-t border-border">
           <H2 id="res-h">Why it’s built this way</H2>
@@ -302,8 +352,28 @@ export function Landing({ demo, onPaired, onExample }: { demo: SessionJson[]; on
           </div>
         </Section>
 
+        {/* Honest limits */}
+        <Section id="limits" labelledBy="limits-h" className="border-t border-border bg-surface">
+          <H2 id="limits-h">What we know, and what we don't</H2>
+          <div className="mt-10 grid gap-8 md:grid-cols-3">
+            {[
+              { t: "Known", items: ["The Lens runs in the Lens Studio preview.", `${FACTS.tests} automated tests pass on every change.`, "The scoring follows published methods, such as the Centre of Cancellation.", "On the test bench, simulated players with different search styles get different, sensible results."] },
+              { t: "Not known", items: ["Whether practising with Purna helps anyone. It hasn't been tried with patients.", "How comfortable the glasses are over weeks of use.", "Whether a weak hand can pinch reliably enough.", "How its numbers agree with standard neglect tests."] },
+              { t: "Next", items: ["A small, supervised pilot led by a clinic, with ethics approval.", "Neglect assessed before and after with independent tests, by someone who doesn't know how much the person practised.", "People with a visual field cut but no neglect included, to check the measures don't mistake one for the other."] },
+            ].map((col) => (
+              <div key={col.t}>
+                <h3 className="m-0 text-[21px] font-semibold">{col.t}</h3>
+                <ul className="mt-3 mb-0 flex list-none flex-col gap-2.5 p-0 text-[16px] leading-relaxed text-foreground/85">
+                  {col.items.map((x) => <li key={x} className="border-l-2 border-border pl-3">{x}</li>)}
+                </ul>
+              </div>
+            ))}
+          </div>
+          <p className="mt-8 mb-0 text-[15px] text-muted-foreground">The bench uses simulated players, not patients. <a href="/docs#results">Read the results so far</a></p>
+        </Section>
+
         {/* Privacy */}
-        <Section labelledBy="priv-h" className="border-t border-border bg-surface">
+        <Section labelledBy="priv-h" className="border-t border-border">
           <H2 id="priv-h">Private by design</H2>
           <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {privacy.map((p) => (
