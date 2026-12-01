@@ -10,7 +10,7 @@
 
 [![CI](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/ci.yml?branch=main&style=flat-square&label=CI&logo=githubactions&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/ci.yml)
 [![Sitio en vivo](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/live.yml?branch=main&style=flat-square&label=sitio%20en%20vivo&logo=cloudflare&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/live.yml)
-![Pruebas](https://img.shields.io/badge/pruebas-381%20correctas-047857?style=flat-square&labelColor=17140f)
+![Pruebas](https://img.shields.io/badge/pruebas-387%20correctas-047857?style=flat-square&labelColor=17140f)
 ![Cobertura](https://img.shields.io/badge/cobertura%20del%20motor-99%25-047857?style=flat-square&labelColor=17140f)
 [![WCAG 2.1 AA](https://img.shields.io/badge/WCAG%202.1-AA%20comprobado-1f6feb?style=flat-square&labelColor=17140f)](ACCESSIBILITY.md)
 [![MIT](https://img.shields.io/badge/licencia-MIT-c2410c?style=flat-square&labelColor=17140f)](LICENSE)
@@ -165,7 +165,7 @@ Un botón imprime en una sola hoja A4 todo lo que necesita el terapeuta: totales
 | Cabeza sobre la mitad izquierda de la mesa | 49,9 % | **4,4 %** | 51,9 % |
 | Partir líneas, desviación media (100 disposiciones) | −0,1 % | **+17,4 %** | +5,0 % |
 
-<sub>Tres buscadores simulados juegan con el motor real sobre las mismas 200 mesas. <b>Jugadores simulados, no pacientes</b>: esto muestra que las medidas distinguen estilos de búsqueda, no que Purna ayude a nadie. Se ejecutan 381 pruebas automáticas en cada cambio.</sub>
+<sub>Tres buscadores simulados juegan con el motor real sobre las mismas 200 mesas. <b>Jugadores simulados, no pacientes</b>: esto muestra que las medidas distinguen estilos de búsqueda, no que Purna ayude a nadie. Se ejecutan 387 pruebas automáticas en cada cambio.</sub>
 
 <a id="investigacion"></a>
 
