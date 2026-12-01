@@ -171,7 +171,7 @@ sequenceDiagram
 <td align="center" width="25%"><h3>4.4%</h3><sub>of the time the simulated <b>left-neglect</b> searcher's head pointed at the left half of the table, against <b>49.9%</b> for the healthy one</sub></td>
 <td align="center" width="25%"><h3>196 / 200</h3><sub>layouts where it missed at least one left diya; on the other 4, hints and head turn still gave it away</sub></td>
 <td align="center" width="25%"><h3>5.6</h3><sub>chipped-on-left diyas lit per session by the <b>object-neglect</b> searcher, against 0 for the others</sub></td>
-<td align="center" width="25%"><h3>381</h3><sub>automated tests on every change, 99% of the engine's lines covered, axe-checked in light and dark</sub></td>
+<td align="center" width="25%"><h3>381</h3><sub>automated tests, 99% of the engine's lines covered, axe-checked in light and dark; a pull request runs only what its change affects</sub></td>
 </tr>
 </table>
 

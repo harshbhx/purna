@@ -5,7 +5,7 @@ export const FACTS = {
   repliers: 9,
   /** Pull requests merged from that feedback. */
   feedbackPrs: 9,
-  /** Automated tests on every change (engine, server, web components, end to end). */
+  /** Automated tests (engine, server, web components, end to end); main runs all of them. */
   tests: 381,
   /** The demo video for clinicians. */
   video: "https://youtu.be/wvKXAjDY38M",
