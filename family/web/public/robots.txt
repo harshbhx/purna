@@ -5,4 +5,4 @@ Disallow: /api/
 Disallow: /doctor
 Disallow: /join
 
-Sitemap: https://purna.dualmindlab.tech/sitemap.xml
+Sitemap: https://purna.byharsh.cv/sitemap.xml

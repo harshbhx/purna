@@ -1,7 +1,7 @@
 // Makes demo sessions from the real Purna engine driven by the simulated players in tools/test/bench.ts.
 // Output: samples/*.json (one purna.session.v1 each). Simulated players, not patients.
 // Usage: npm run sample            (writes files)
-//        npm run sample -- --post https://purna.dualmindlab.tech <deviceId>   (also sends them)
+//        npm run sample -- --post https://purna.byharsh.cv <deviceId>   (also sends them)
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";

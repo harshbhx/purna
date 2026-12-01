@@ -11,7 +11,7 @@ export default defineConfig({
   test: {
     include: ["web-test/**/*.test.{ts,tsx}"],
     environment: "jsdom",
-    environmentOptions: { jsdom: { url: "https://purna.dualmindlab.tech/" } },
+    environmentOptions: { jsdom: { url: "https://purna.byharsh.cv/" } },
     setupFiles: ["./web-test/setup.ts"],
   },
 });

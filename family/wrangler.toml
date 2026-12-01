@@ -1,7 +1,12 @@
 name = "purna-family"
 main = "src/worker.ts"
 compatibility_date = "2026-11-01"
-routes = [{ pattern = "purna.dualmindlab.tech", custom_domain = true }]
+# purna.byharsh.cv is the address; purna.dualmindlab.tech stays on the same Worker so sent links,
+# older Lens builds (FamilySender) and doctor links keep working.
+routes = [
+  { pattern = "purna.byharsh.cv", custom_domain = true },
+  { pattern = "purna.dualmindlab.tech", custom_domain = true },
+]
 
 [assets]
 directory = "./dist"
