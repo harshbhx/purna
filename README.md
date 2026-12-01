@@ -4,7 +4,7 @@
 
 <br>
 
-[![Watch the film](https://img.shields.io/badge/%E2%96%B6%EF%B8%8E%20%20Watch-the%20film%2C%202%3A53-e8a33d?style=for-the-badge&labelColor=17140f)](docs/film/purna-film-720p.mp4)
+[![Watch the film](https://img.shields.io/badge/%E2%96%B6%EF%B8%8E%20%20Watch-the%20film%2C%202%3A56-e8a33d?style=for-the-badge&labelColor=17140f)](docs/film/purna-film-720p.mp4)
 [![Try the table in your browser](https://img.shields.io/badge/%E2%96%B6%EF%B8%8E%20%20Try%20the%20table-in%20your%20browser-c2410c?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/play)
 [![Therapist view](https://img.shields.io/badge/Therapist%20view-example-1f6feb?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/doctor#demo)
 [![Docs](https://img.shields.io/badge/Docs-safety%20first-047857?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/docs)
@@ -33,9 +33,9 @@ After a stroke on the right side of the brain, many people stop noticing the lef
 <br>
 
 <div align="center">
-<a href="docs/film/purna-film-720p.mp4"><img src="docs/img/readme/film.gif" width="92%" alt="From the film: a flame lights in the dark and a seam opens on the Lens Studio Preview, where the left half of the table goes quiet; a bell rings from the left and the head turns; the same moment seen from the front; and the end card, where lamps light on both sides of the table."></a>
+<a href="docs/film/purna-film-720p.mp4"><img src="docs/img/readme/film.gif" width="92%" alt="From the film: clay lamps catch light on the right side of a dark wooden table while the left side stays dark, beside the words 4 in 10; one lamp in close-up with the name Purna; points of light landing on the table as clay lamps; the Lens Studio Preview, where a bell rings from the left; and the end card, where every lamp on both sides of the table is lit."></a>
 <br>
-<sub><b>The film, 2 min 53 s.</b> The real Lens in the Lens Studio Preview, the bell from the left, the same moment seen from the front, and the nine researchers who shaped it. <a href="docs/film/purna-film-720p.mp4"><b>Watch it</b></a> (MP4, 720p) · <a href="video">how it's made</a>, one scene at a time, in Remotion</sub>
+<sub><b>The film, 2 min 56 s.</b> The real Lens in the Lens Studio Preview, the bell from the left, the same moment seen from the front, and the ten researchers and clinicians who shaped it, on a night table path-traced in Blender (a 3D illustration, labelled as one). <a href="docs/film/purna-film-720p.mp4"><b>Watch it</b></a> (MP4, 720p) · <a href="video">how it's made</a>, one scene at a time, in Remotion</sub>
 </div>
 
 <br>
@@ -377,6 +377,7 @@ npm run sample -- --post http://localhost:8787 0123456789abcdef0123456789abcdef 
 | [`tools/`](tools) | Engine tests, patient bench, bench chart, sound generator |
 | [`family/`](family) | Worker, D1 migrations, React app, docs pages, all their tests |
 | [`devpost/`](devpost) | plan-lens answers, the brief CLAD builds from, story, video script |
+| [`video/`](video) | The demo film: one Remotion scene per file, on a night table path-traced in Blender; its research numbers come from one JSON file |
 | [`docs/`](docs) | [PRD](docs/01-PRD.md) · [design](docs/02-DESIGN.md) · [architecture](docs/03-ARCHITECTURE.md) · [testing](docs/06-TESTING.md) · [research](docs/10-RESEARCH.md) |
 
 </details>

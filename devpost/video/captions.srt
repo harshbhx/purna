@@ -1,144 +1,144 @@
 1
-00:00:00,300 --> 00:00:06,355
-After a stroke on the right side of the brain, about half of people stop noticing the left side of their world.
+00:00:00,300 --> 00:00:06,739
+After a stroke on the right side of the brain, about four in ten people stop noticing the left side of their world.
 
 2
-00:00:06,425 --> 00:00:08,519
+00:00:06,809 --> 00:00:08,903
 Most of them don't know it's happening.
 
 3
-00:00:09,133 --> 00:00:14,212
+00:00:09,533 --> 00:00:14,612
 This is Purna: practice for noticing the left side, at home, on Snap Spectacles.
 
 4
-00:00:15,133 --> 00:00:17,105
+00:00:15,533 --> 00:00:17,505
 It's called left spatial neglect.
 
 5
-00:00:17,175 --> 00:00:20,748
+00:00:17,575 --> 00:00:21,148
 Half the plate is left uneaten. Half the page goes unread.
 
 6
-00:00:21,367 --> 00:00:25,774
+00:00:21,767 --> 00:00:26,174
 In the clinic, therapists train it on paper: find every target on the sheet.
 
 7
-00:00:25,844 --> 00:00:29,335
+00:00:26,244 --> 00:00:29,735
 But between visits, there's almost nothing to practise with at home.
 
 8
-00:00:29,967 --> 00:00:34,862
+00:00:30,367 --> 00:00:35,262
 So Purna lifts the sheet off the paper, and lays it on your own table, as clay lamps.
 
 9
-00:00:35,467 --> 00:00:38,754
+00:00:35,867 --> 00:00:39,154
 Light every whole lamp with a pinch. Leave the chipped ones.
 
 10
-00:00:38,824 --> 00:00:42,215
+00:00:39,224 --> 00:00:42,615
 There are no words to read, so aphasia doesn't get in the way.
 
 11
-00:00:44,467 --> 00:00:50,091
+00:00:44,867 --> 00:00:50,491
 Stuck on the right? After a pause, a soft bell rings from the left, and a beam of light appears.
 
 12
-00:00:50,161 --> 00:00:55,699
+00:00:50,561 --> 00:00:56,099
 It points to a side, never to the answer. The head turns, and the glasses measure how far.
 
 13
-00:00:56,300 --> 00:00:59,429
+00:00:56,700 --> 00:00:59,829
 Seen from the front, you can watch the head find the left.
 
 14
-00:01:03,800 --> 00:01:09,189
+00:01:04,200 --> 00:01:09,589
 When you finish, a thread of light replays your own search, so the half you skipped becomes visible.
 
 15
-00:01:10,300 --> 00:01:15,026
+00:01:10,700 --> 00:01:15,426
 Then four plain numbers: left and right, chipped lamps, search order, and head turn.
 
 16
-00:01:15,800 --> 00:01:17,783
+00:01:16,200 --> 00:01:18,183
 Why glasses? They share your view.
 
 17
-00:01:17,853 --> 00:01:20,213
+00:01:18,253 --> 00:01:20,613
 They draw in your own world, on your own table.
 
 18
-00:01:20,283 --> 00:01:23,947
+00:01:20,683 --> 00:01:24,347
 And they leave your body free. No controller, no screen to hold.
 
 19
-00:01:24,567 --> 00:01:26,423
+00:01:24,967 --> 00:01:26,823
 One pinch sends the session home.
 
 20
-00:01:26,493 --> 00:01:29,278
+00:01:26,893 --> 00:01:29,678
 The family sees one plain sentence and a trend.
 
 21
-00:01:29,348 --> 00:01:34,135
+00:01:29,748 --> 00:01:34,535
 The therapist gets a read-only link, with every number a cancellation test gives.
 
 22
-00:01:34,767 --> 00:01:40,720
+00:01:35,167 --> 00:01:41,120
 We planned Purna with the Devpost plan-lens skill: the user, the moment, five done criteria.
 
 23
-00:01:40,790 --> 00:01:44,981
+00:01:41,190 --> 00:01:45,381
 Then CLAD built it in Lens Studio, through the Lens Studio MCP.
 
 24
-00:01:45,600 --> 00:01:47,847
+00:01:46,000 --> 00:01:48,247
 Then we asked the people who study neglect.
 
 25
-00:01:47,917 --> 00:01:53,314
-More than a hundred personal emails, to researchers and clinicians in over twenty countries.
+00:01:48,317 --> 00:01:54,060
+125 personal emails, to researchers and clinicians in 24 countries.
 
 26
-00:01:53,384 --> 00:01:55,770
-Nine of them wrote back with real feedback.
+00:01:54,130 --> 00:01:56,429
+10 of them wrote back with real feedback.
 
 27
-00:01:56,400 --> 00:01:58,285
+00:01:57,033 --> 00:01:58,918
 Every reply became a change.
 
 28
-00:01:58,355 --> 00:02:05,596
+00:01:58,988 --> 00:02:06,229
 A sound check before the bell. The hand behind every pinch. A denser table, for a finer measure. Marks you can undo.
 
 29
-00:02:05,666 --> 00:02:08,591
-Nine replies. Nine merged pull requests.
+00:02:06,299 --> 00:02:09,116
+10 replies. 10 merged pull requests.
 
 30
-00:02:09,200 --> 00:02:12,499
-Thank you to the nine people who took the time to write back.
+00:02:09,733 --> 00:02:12,989
+Thank you to the 10 people who took the time to write back.
 
 31
-00:02:19,200 --> 00:02:25,663
+00:02:19,733 --> 00:02:26,196
 On a bench of simulated players, the engine tells three search styles apart, over two hundred layouts each.
 
 32
-00:02:26,267 --> 00:02:32,409
-Three hundred and eighty-one automated tests, with ninety-nine percent of the engine's lines covered.
+00:02:26,800 --> 00:02:32,511
+387 automated tests, with ninety-nine percent of the engine's lines covered.
 
 33
-00:02:32,479 --> 00:02:40,045
+00:02:32,581 --> 00:02:40,147
 And they're smart: each change runs only the tests it affects. Touch the shared engine, and everything that depends on it runs.
 
 34
-00:02:40,667 --> 00:02:45,686
+00:02:40,767 --> 00:02:45,786
 You can try a round right now, in any browser, at purna.byharsh.cv.
 
 35
-00:02:46,300 --> 00:02:47,516
+00:02:47,767 --> 00:02:48,983
 Purna means whole.
 
 36
-00:02:47,586 --> 00:02:49,283
+00:02:49,053 --> 00:02:50,750
 Every lamp, on both sides.
 
