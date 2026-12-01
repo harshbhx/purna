@@ -1,4 +1,4 @@
-> **This is the archived v1 branch:** Purna exactly as it was tested on 29 Nov 2026, before any clinician feedback (tag `v1.0-before-feedback`), plus a banner that says so. It runs at **[v1.purna.dualmindlab.tech](https://v1.purna.dualmindlab.tech)** with its own database. The current version, with every change clinicians asked for, is on [`main`](https://github.com/harshbhx/purna) at [purna.dualmindlab.tech](https://purna.dualmindlab.tech). [Compare the two](https://github.com/harshbhx/purna/compare/v1.0-before-feedback...v2.0-after-feedback).
+> **This is the archived v1 branch:** Purna exactly as it was tested on 29 Nov 2026, before any clinician feedback (tag `v1.0-before-feedback`), plus a banner that says so. It runs at **[v1.purna.byharsh.cv](https://v1.purna.byharsh.cv)** with its own database. The current version, with every change clinicians asked for, is on [`main`](https://github.com/harshbhx/purna) at [purna.byharsh.cv](https://purna.byharsh.cv). [Compare the two](https://github.com/harshbhx/purna/compare/v1.0-before-feedback...v2.0-after-feedback).
 
 <div align="center">
 

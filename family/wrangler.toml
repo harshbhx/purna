@@ -2,7 +2,7 @@ name = "purna-family-v1"
 main = "src/worker.ts"
 compatibility_date = "2026-11-01"
 # Archived v1 (before clinician feedback), its own Worker, domain and database.
-routes = [{ pattern = "v1.purna.dualmindlab.tech", custom_domain = true }]
+routes = [{ pattern = "v1.purna.byharsh.cv", custom_domain = true }]
 
 [assets]
 directory = "./dist"
