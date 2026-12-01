@@ -189,6 +189,8 @@ sequenceDiagram
 
 ## ✦ Built with the people who study neglect
 
+**Before and after, side by side.** The version I built and tested before writing to anyone is kept as it was: **[v1.purna.dualmindlab.tech](https://v1.purna.dualmindlab.tech)** (branch [`v1-before-feedback`](https://github.com/harshbhx/purna/tree/v1-before-feedback), release [v1.0](https://github.com/harshbhx/purna/releases/tag/v1.0-before-feedback)), with its own database and a banner on every page. The current version, with every change below, is **[purna.dualmindlab.tech](https://purna.dualmindlab.tech)** (release [v2.0](https://github.com/harshbhx/purna/releases/tag/v2.0-after-feedback)). [See every line that changed](https://github.com/harshbhx/purna/compare/v1.0-before-feedback...v2.0-after-feedback).
+
 I'm an engineering student, not a clinician. So before claiming anything, I wrote to the people who do this work, and asked each of them one real question.
 
 <table>

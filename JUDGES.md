@@ -25,6 +25,8 @@ Everything you need to judge Purna in a few minutes, with links to the evidence.
 
 **Clinicians:** I cold-emailed researchers and clinicians who study neglect: 74 emails to 22 countries and regions by 30 Nov. Six researchers replied in ten emails, and each reply became a merged pull request the same day: a sound check, the therapist's choice of hint, an adaptive wait, the attention map over time, a simulated hemianopia check, a "search started" measure, line-halving marks that can be corrected, a bell loudness the therapist sets, and a Dense level for a finer Centre of Cancellation. Who they are, what they said and what changed: [README: Built with the people who study neglect](https://github.com/harshbhx/purna#-built-with-the-people-who-study-neglect).
 
+**Before and after:** v1 as tested before any feedback runs at [v1.purna.dualmindlab.tech](https://v1.purna.dualmindlab.tech); the current version is [purna.dualmindlab.tech](https://purna.dualmindlab.tech); [the full diff](https://github.com/harshbhx/purna/compare/v1.0-before-feedback...v2.0-after-feedback).
+
 **Numbers and research:** [Results so far](https://purna.dualmindlab.tech/docs#results) has every number we've measured (the patient bench, 367 tests, accessibility); [Research](https://purna.dualmindlab.tech/docs#research) has every source and a pilot proposal; [Evidence and limits](https://purna.dualmindlab.tech/docs#evidence) has the research behind each choice; the [glossary](https://purna.dualmindlab.tech/docs#glossary) explains the terms.
 
 ## Where each criterion is answered
