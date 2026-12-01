@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { briefOf, chooseNext, HINT_DELAYS, PRESET_ORDER, SessionBrief, suggestNext } from "../../Assets/Scripts/Core/Next";
 import { runPlayer } from "./bench";
+import { PurnaEngine } from "../../Assets/Scripts/Core/PurnaEngine";
 
 const b = (over: Partial<SessionBrief> = {}): SessionBrief => ({
   preset: "standard", hintDelayS: 6, leftHits: 6, leftTotal: 6, rightHits: 6, rightTotal: 6, hints: 0, ...over,
@@ -86,6 +87,18 @@ describe("chooseNext with a therapist plan", () => {
     const n = chooseNext([brief], { preset: "easy", hintDelayS: 4, setAt: "2026-12-03T10:00:00.000Z", side: "R" });
     expect(n.side).toBe("R");
     expect(n.reason).toBe("Set by your therapist on 3 Dec: Easy, hint after 4 s, right side.");
+  });
+
+  it("keeps Dense, which sits off the ladder, and accepts it from the therapist", () => {
+    const dense: SessionBrief = { preset: "dense", hintDelayS: 6, leftHits: 10, leftTotal: 10, rightHits: 10, rightTotal: 10, hints: 0, side: "L" };
+    const n = suggestNext([dense, dense]);
+    expect(n).toMatchObject({ preset: "dense", hintDelayS: 6, change: "same" });
+    expect(n.reason).toBe("Same as last time: Dense, hint after 6 s.");
+    expect(suggestNext([{ ...dense, leftHits: 2, hints: 4 }]).preset).toBe("dense"); // never stepped onto the ladder
+    expect(PRESET_ORDER).not.toContain("dense");
+    expect(chooseNext([], { preset: "dense", hintDelayS: 4, setAt: "2026-12-03T10:00:00.000Z" })).toMatchObject({ preset: "dense", change: "therapist" });
+    const e = new PurnaEngine({ preset: "dense", seed: 5 });
+    expect(e.items("near").filter((i) => i.kind === "whole").length).toBe(20);
   });
 
   it("ignores a plan with an unknown level", () => {

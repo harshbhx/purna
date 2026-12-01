@@ -104,7 +104,7 @@ export const DWELL_S = 1.5, LARGE_SCALE = 1.3, LARGE_GAP_SCALE = 1.05, BREAK_AFT
 
 export interface Item { id: number; space: Space; x: number; u: number;
   kind: ItemKind; chip: Side | null; side: Side; sizeCm: number; }
-export interface Settings { seed: number; preset: "easy"|"standard"|"hard"; hintDelayS: number;
+export interface Settings { seed: number; preset: "easy"|"standard"|"hard"|"dense"; hintDelayS: number;
   beamStart: number /*0..3*/; drift: boolean; far: boolean; share: boolean;
   driftS: number /*45*/; nearS: number /*90*/; farS: number /*60*/;
   side: Side; theme: "lamps"|"cups"|"apples";
@@ -348,7 +348,7 @@ Auth: `Authorization: Bearer <familyKey>` for `/me/*`; `Bearer <shareToken>` for
 | `DELETE /me` | family | `{ confirm: <display name> }` | `204` (everything removed) |
 | `GET /doctor` | share | – | `{ patient: { name }, sessions: [full JSON], notes }` · `410` expired/revoked |
 | `POST /doctor/notes` | share | `{ text }` (1–1000 chars) | `201 { id, createdAt }` |
-| `POST /doctor/plan` | share | `{ preset, hintDelayS, side?, cueMode?, adaptiveDelay?, bellVolume? }` (easy/standard/hard; 4, 6 or 10; side "L" or "R", default "L"; cueMode "both", "sound" or "light", default "both"; adaptiveDelay default true; bellVolume "soft", "normal" or "loud", default "normal") | `201 { plan: { preset, hintDelayS, setAt, side, cueMode, adaptiveDelay, bellVolume } }`; replaces any earlier plan |
+| `POST /doctor/plan` | share | `{ preset, hintDelayS, side?, cueMode?, adaptiveDelay?, bellVolume? }` (easy/standard/hard/dense; 4, 6 or 10; side "L" or "R", default "L"; cueMode "both", "sound" or "light", default "both"; adaptiveDelay default true; bellVolume "soft", "normal" or "loud", default "normal") | `201 { plan: { preset, hintDelayS, setAt, side, cueMode, adaptiveDelay, bellVolume } }`; replaces any earlier plan |
 | `DELETE /doctor/plan` | share | – | `204` |
 | `GET /devices/:deviceId/next` | none (from the Lens) | – | `{ plan }` or `{ plan: null }`; CORS `*`; 20/min per device |
 | `GET /health` | none | – | `{ ok: true, version }` |

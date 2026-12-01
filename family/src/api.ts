@@ -358,7 +358,7 @@ async function postDoctorNote(req: Request, env: Env): Promise<Response> {
 
 // ---------- next session set by the therapist ----------
 
-const PLAN_PRESETS = ["easy", "standard", "hard"];
+const PLAN_PRESETS = ["easy", "standard", "hard", "dense"];
 const PLAN_DELAYS = [4, 6, 10];
 const PLAN_CUES = ["both", "sound", "light"];
 const PLAN_BELLS = ["soft", "normal", "loud"];

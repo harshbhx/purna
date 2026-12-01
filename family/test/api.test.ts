@@ -328,6 +328,9 @@ describe("therapist sets the next session", () => {
     // Or a softer or louder bell.
     await call("/api/v1/doctor/plan", { auth: sh.token, body: { preset: "standard", hintDelayS: 6, bellVolume: "loud" } });
     expect((await body(await call(`/api/v1/devices/${dev}/next`))).plan).toMatchObject({ cueMode: "both", bellVolume: "loud" });
+    // Or the Dense level, for a finer Centre of Cancellation.
+    await call("/api/v1/doctor/plan", { auth: sh.token, body: { preset: "dense", hintDelayS: 6 } });
+    expect((await body(await call(`/api/v1/devices/${dev}/next`))).plan).toMatchObject({ preset: "dense" });
 
     await call("/api/v1/sessions", { body: { deviceId: dev, session: session() } });
     expect((await body(await call(`/api/v1/devices/${dev}/next`))).plan).toBeNull();

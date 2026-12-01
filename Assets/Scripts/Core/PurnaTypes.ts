@@ -33,7 +33,7 @@ export const LARGE_GAP_SCALE = 1.05;
 /** After this much practice in one sitting (seconds, pauses excluded) the Lens suggests a break. */
 export const BREAK_AFTER_S = 600;
 export type EndedBy = "complete" | "timeout" | "finish";
-export type Preset = "easy" | "standard" | "hard";
+export type Preset = "easy" | "standard" | "hard" | "dense";
 /** What sits on the table. The task and every measure are identical; only the look changes. */
 export type Theme = "lamps" | "cups" | "apples";
 export const THEMES: Theme[] = ["lamps", "cups", "apples"];
@@ -103,6 +103,9 @@ export const PRESETS: { [k in Preset]: PresetSpec } = {
   easy: { near: 8, nearSizeCm: 6, nearGapCm: 8, far: 6 },
   standard: { near: 12, nearSizeCm: 6, nearGapCm: 8, far: 8 },
   hard: { near: 16, nearSizeCm: 5, nearGapCm: 7, far: 10 },
+  // More, smaller lamps for a finer Centre of Cancellation when the therapist wants a closer measure.
+  // Not part of the easy → standard → hard ladder (Next.ts). 20 + 20 at 4.5 cm fits every seed tested, large too.
+  dense: { near: 20, nearSizeCm: 4.5, nearGapCm: 6, far: 10 },
 };
 
 export const FAR_SIZE_CM = 18;
@@ -190,7 +193,7 @@ export function withDefaults(s?: Partial<Settings>): Settings {
   };
   if (s) {
     if (typeof s.seed === "number" && isFinite(s.seed)) out.seed = Math.floor(s.seed);
-    if (s.preset === "easy" || s.preset === "standard" || s.preset === "hard") out.preset = s.preset;
+    if (s.preset === "easy" || s.preset === "standard" || s.preset === "hard" || s.preset === "dense") out.preset = s.preset;
     if (typeof s.hintDelayS === "number" && isFinite(s.hintDelayS)) out.hintDelayS = s.hintDelayS;
     if (typeof s.beamStart === "number" && isFinite(s.beamStart)) out.beamStart = s.beamStart;
     if (s.cueMode === "both" || s.cueMode === "sound" || s.cueMode === "light") out.cueMode = s.cueMode;

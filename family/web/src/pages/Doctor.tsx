@@ -19,7 +19,7 @@ import { fix, fmtDate, titleCase } from "@/lib/format";
 import { BELL_WORDS, COMFORT_WORDS, CUE_WORDS, dayToDay, measures, patientSide, progress, sessionSide, soundCheckLine, therapistRows } from "@/lib/session";
 import { SummarySheet } from "@/components/purna/summary-sheet";
 import { LookChart } from "@/components/purna/look-chart";
-import { briefOf, chooseNext, HINT_DELAYS, PRESET_ORDER, suggestNext } from "../../../../Assets/Scripts/Core/Next";
+import { briefOf, chooseNext, HINT_DELAYS, PRESET_CHOICES, suggestNext } from "../../../../Assets/Scripts/Core/Next";
 import { ReferenceCard } from "@/components/purna/reference-card";
 import type { DoctorData, Note, Plan, SessionJson } from "@/lib/types";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
@@ -128,7 +128,7 @@ export function Doctor() {
     } catch (x) { setNoteMsg({ kind: "danger", text: (x as Error).message }); }
   }
 
-  const PRESET_LABEL: Record<string, string> = { easy: "Easy", standard: "Standard", hard: "Hard" };
+  const PRESET_LABEL: Record<string, string> = { easy: "Easy", standard: "Standard", hard: "Hard", dense: "Dense" };
   const suggested = data && data.sessions.length ? suggestNext(data.sessions.slice(0, 3).map(briefOf)) : null;
   // The latest sound check, if any session had one, suggests how the hint should reach the person.
   const lastCheck = data ? data.sessions.find((x) => x.soundCheck) : undefined;
@@ -319,8 +319,9 @@ export function Doctor() {
                     <form id="plan-form" onSubmit={savePlan} className="flex flex-col gap-4">
                       <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
                         <legend className="mb-2 text-[14px] font-medium">Level</legend>
+                        <p className="m-0 text-[12.5px] text-muted-foreground">Dense: 20 smaller lamps each kind, for a finer Centre of Cancellation.</p>
                         <div className="seg">
-                          {PRESET_ORDER.map((p) => (
+                          {PRESET_CHOICES.map((p) => (
                             <label key={p}><input type="radio" name="plan-preset" value={p} checked={form.preset === p} onChange={() => setPlanForm({ ...form, preset: p as Plan["preset"] })} /><span>{PRESET_LABEL[p]}</span></label>
                           ))}
                         </div>

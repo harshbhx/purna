@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { generateLayout, planSlots } from "../../Assets/Scripts/Core/Layout";
-import { FAR_FIELD, FAR_GAP_CM, FAR_SIZE_CM, Field, Item, NEAR_FIELD, PRESETS, Preset, usableU, usableX } from "../../Assets/Scripts/Core/PurnaTypes";
+import { FAR_FIELD, FAR_GAP_CM, FAR_SIZE_CM, Field, Item, LARGE_GAP_SCALE, LARGE_SCALE, NEAR_FIELD, PRESETS, Preset, usableU, usableX } from "../../Assets/Scripts/Core/PurnaTypes";
 
-const presets: Preset[] = ["easy", "standard", "hard"];
+const presets: Preset[] = ["easy", "standard", "hard", "dense"];
 
 function check(field: Field, items: Item[], whole: number, chipped: number, gap: number): void {
   expect(items.length).toBe(whole + chipped);
@@ -45,6 +45,16 @@ describe("table layout", () => {
       }
     });
   }
+});
+
+describe("large and clear", () => {
+  it("dense still fits with bigger lamps and gaps, seeds 1-500", () => {
+    const spec = PRESETS.dense;
+    for (let seed = 1; seed <= 500; seed++) {
+      const items = generateLayout(NEAR_FIELD, spec.near, spec.near, seed, spec.nearSizeCm * LARGE_SCALE, spec.nearGapCm * LARGE_GAP_SCALE);
+      check(NEAR_FIELD, items, spec.near, spec.near, spec.nearGapCm * LARGE_GAP_SCALE);
+    }
+  });
 });
 
 describe("far board layout", () => {
