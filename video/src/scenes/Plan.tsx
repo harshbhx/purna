@@ -44,7 +44,7 @@ export const Plan: React.FC<{ s: SceneScript }> = ({ s }) => {
           return (
             <div key={st} style={{ opacity: p, transform: `translateY(${(1 - p) * 16}px)` }}>
               <div style={{ padding: "20px 28px", borderRadius: 18, border: `2px solid ${i === 4 ? C.gold : C.line2}`, background: i === 4 ? "rgba(232,163,61,.12)" : "rgba(243,233,220,.04)", fontFamily: i === 1 ? "ui-monospace, monospace" : F.sans, fontSize: 34, fontWeight: 600, color: i === 4 ? C.gold : C.cream }}>{st}</div>
-              {i < STEPS.length - 1 ? <div style={{ height: 18, width: 3, background: C.line2, marginLeft: 40, marginTop: 0 }} /> : null}
+              {i < STEPS.length - 1 ? <div style={{ position: "relative", height: 18, width: 3, background: C.line2, marginLeft: 40 }}>{p > 0.9 ? <i style={{ position: "absolute", left: -4, top: ((frame / 30 * 1.4 + i * 0.3) % 1) * 18 - 5, width: 11, height: 11, borderRadius: 11, background: C.flame, boxShadow: `0 0 14px ${C.gold}` }} /> : null}</div> : null}
             </div>
           );
         })}

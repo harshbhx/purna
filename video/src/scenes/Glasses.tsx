@@ -4,7 +4,7 @@ import { useCurrentFrame } from "remotion";
 import { cue, prog } from "../lib";
 import type { SceneScript } from "../script";
 import { C, F } from "../theme";
-import { Diya, DiyaDefs, LightIn, Line, Room } from "../ui";
+import { Diya, DiyaDefs, Line, Room } from "../ui";
 
 const View: React.FC<{ p: number; t: number }> = ({ p, t }) => (
   <svg viewBox="0 0 300 220" width={300} height={220}>
@@ -40,7 +40,7 @@ export const Glasses: React.FC<{ s: SceneScript }> = ({ s }) => {
     { at: cue(s, 2), title: "It leaves your body free", note: "No controller, no screen to hold" },
   ];
   return (
-    <LightIn>
+    <>
       <Room glowX={0.5} glowY={0.55}>
         <Line text="Why glasses?" from={0.3} y={110} w={1680} size={96} align="center" x={120} />
         {cols.map((c, i) => {
@@ -54,6 +54,6 @@ export const Glasses: React.FC<{ s: SceneScript }> = ({ s }) => {
           );
         })}
       </Room>
-    </LightIn>
+    </>
   );
 };

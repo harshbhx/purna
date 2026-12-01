@@ -4,14 +4,14 @@ import { useCurrentFrame } from "remotion";
 import { prog } from "../lib";
 import type { SceneScript } from "../script";
 import { C, F } from "../theme";
-import { Chip, LightIn, Mark, Room, soft, Text } from "../ui";
+import { Chip, Mark, Room, soft, Text } from "../ui";
 
 export const Title: React.FC<{ s: SceneScript }> = () => {
   const frame = useCurrentFrame();
   const name = prog(frame, 0.55, 0.8);
   const deva = prog(frame, 1.0, 0.8);
   return (
-    <LightIn>
+    <>
       <Room glowX={0.5} glowY={0.3}>
         <div style={{ position: "absolute", left: 0, right: 0, top: 120, display: "flex", justifyContent: "center" }}><Mark size={150} at={0.25} /></div>
         <div style={{ position: "absolute", left: 0, right: 0, top: 300, display: "flex", justifyContent: "center", alignItems: "baseline", gap: 40 }}>
@@ -25,6 +25,6 @@ export const Title: React.FC<{ s: SceneScript }> = () => {
           <Chip at={2.5} strong="Shaped">by 9 neglect researchers</Chip>
         </div>
       </Room>
-    </LightIn>
+    </>
   );
 };
