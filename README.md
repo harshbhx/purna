@@ -1,3 +1,5 @@
+> **This is the archived v1 branch:** Purna exactly as it was tested on 29 Nov 2026, before any clinician feedback (tag `v1.0-before-feedback`), plus a banner that says so. It runs at **[v1.purna.dualmindlab.tech](https://v1.purna.dualmindlab.tech)** with its own database. The current version, with every change clinicians asked for, is on [`main`](https://github.com/harshbhx/purna) at [purna.dualmindlab.tech](https://purna.dualmindlab.tech). [Compare the two](https://github.com/harshbhx/purna/compare/v1.0-before-feedback...v2.0-after-feedback).
+
 <div align="center">
 
 <a href="https://purna.dualmindlab.tech"><img src="docs/img/readme/intro.gif" width="100%" alt="Purna (पूर्ण). Practice that makes the world whole again. A Snap Spectacles Lens for people who miss the left side of the world after a stroke, and a web app for their family and therapist. Beside it, clay diyas light up on a dark table: first the right half, then a warm beam on the left edge, then the left half."></a>
