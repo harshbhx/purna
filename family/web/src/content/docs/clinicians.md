@@ -63,13 +63,15 @@ Dr. Ivan De Boi and colleagues at the University of Antwerp, who place targets a
 
 Dr. Peii (Peggy) Chen of the Kessler Foundation asked how someone with hemianopia but no neglect would score, and stressed defining and measuring neglect before claiming any effect. Any pilot will use **KF-NAP Plus** (the extended Catherine Bergego Scale, scored by a trained examiner) as the outcome measure, with a cancellation test alongside, and include people with hemianopia but no neglect. Purna now also shows **where the search started**, which can reveal neglect even with nothing missed (Azouvi et al., 2002).
 
-A neuropsychologist who researches auditory cueing in neglect added that no single delay suits every patient and the bell should be adjustable or switched off, which led to the **bell loudness** setting. She also stressed showing transfer to daily life with blinded raters, and keeping training apart from assessment, because practice on one task can be task learning rather than recovery. So the pilot proposal assesses neglect before and after the training weeks with independent tests, and never uses Purna's own numbers as the outcome.
+Dr. Brigitte Kaufmann (University of Lucerne), who studies auditory spatial cueing in neglect, added that no single delay suits every patient and the bell should be adjustable or switched off, which led to the **bell loudness** setting. She also stressed showing transfer to daily life with blinded raters, and keeping training apart from assessment, because practice on one task can be task learning rather than recovery. So the pilot proposal assesses neglect before and after the training weeks with independent tests, and never uses Purna's own numbers as the outcome.
+
+A neuropsychologist who validated the Mean Position of Hits pointed out that it is the same measure as the Centre of Cancellation, and that 12 targets give only a coarse picture of the bias. Purna now has a **Dense** level with 20 whole and 20 chipped lamps, which you can choose when a finer measure matters more than ease.
 
 ## What's proven, and what isn't
 
 | Proven so far | Not yet known |
 |---|---|
-| The scoring follows published cancellation-test methods, and 363 automated tests check it on every change | How comfortable a four-minute session is for a stroke survivor |
+| The scoring follows published cancellation-test methods, and 367 automated tests check it on every change | How comfortable a four-minute session is for a stroke survivor |
 | On a bench of simulated players (not patients), the measures separate a typical search, a left-neglect search and a disorganised search on 200 layouts each, and do not read a field cut without neglect as neglect (no omissions, more head time on the left, line halving toward the blind side) | Whether people with a weaker hand can pinch reliably, and how real people with hemianopia but no neglect score (any pilot should include them, to measure specificity) |
 | Nothing flashes more than three times a second; the warm-up only moves left | Whether Purna's numbers agree with the Bells Test, the Apples Test or the Catherine Bergego Scale |
 | The family site passes automated accessibility checks on every screen | Whether head direction is a fair stand-in for gaze |

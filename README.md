@@ -11,7 +11,7 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/ci.yml?branch=main&style=flat-square&label=CI&logo=githubactions&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/ci.yml)
 [![Live](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/live.yml?branch=main&style=flat-square&label=live%20site&logo=cloudflare&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/live.yml)
 [![Uptime](https://img.shields.io/website?url=https%3A%2F%2Fpurna.dualmindlab.tech%2Fapi%2Fv1%2Fhealth&style=flat-square&label=purna.dualmindlab.tech&labelColor=17140f&up_message=online)](https://purna.dualmindlab.tech)
-![Tests](https://img.shields.io/badge/tests-363%20passing-047857?style=flat-square&labelColor=17140f)
+![Tests](https://img.shields.io/badge/tests-367%20passing-047857?style=flat-square&labelColor=17140f)
 ![Coverage](https://img.shields.io/badge/engine%20coverage-99%25-047857?style=flat-square&labelColor=17140f)
 [![WCAG 2.1 AA](https://img.shields.io/badge/WCAG%202.1-AA%20checked-1f6feb?style=flat-square&labelColor=17140f)](ACCESSIBILITY.md)
 [![MIT](https://img.shields.io/badge/license-MIT-c2410c?style=flat-square&labelColor=17140f)](LICENSE)
@@ -171,7 +171,7 @@ sequenceDiagram
 <td align="center" width="25%"><h3>4.4%</h3><sub>of the time the simulated <b>left-neglect</b> searcher's head pointed at the left half of the table, against <b>49.9%</b> for the healthy one</sub></td>
 <td align="center" width="25%"><h3>196 / 200</h3><sub>layouts where it missed at least one left diya; on the other 4, hints and head turn still gave it away</sub></td>
 <td align="center" width="25%"><h3>5.6</h3><sub>chipped-on-left diyas lit per session by the <b>object-neglect</b> searcher, against 0 for the others</sub></td>
-<td align="center" width="25%"><h3>363</h3><sub>automated tests on every change, 99% of the engine's lines covered, axe-checked in light and dark</sub></td>
+<td align="center" width="25%"><h3>367</h3><sub>automated tests on every change, 99% of the engine's lines covered, axe-checked in light and dark</sub></td>
 </tr>
 </table>
 
@@ -194,8 +194,8 @@ I'm an engineering student, not a clinician. So before claiming anything, I wrot
 <table>
 <tr>
 <td align="center" width="25%"><h3>74</h3><sub>personal emails delivered by 30 Nov 2026, to researchers and clinicians in <b>22 countries and regions</b>; more go out each day</sub></td>
-<td align="center" width="25%"><h3>5</h3><sub>researchers replied in the first three days, in <b>8 emails</b></sub></td>
-<td align="center" width="25%"><h3>6</h3><sub>pull requests merged the same day, each one a reply turned into a change in Purna</sub></td>
+<td align="center" width="25%"><h3>6</h3><sub>researchers replied in the first three days, in <b>10 emails</b></sub></td>
+<td align="center" width="25%"><h3>7</h3><sub>pull requests merged the same day, each one a reply turned into a change in Purna</sub></td>
 <td align="center" width="25%"><h3>0</h3><sub>endorsements asked for, and no patient data. Every email offered a way to say no</sub></td>
 </tr>
 </table>
@@ -210,7 +210,8 @@ I'm an engineering student, not a clinician. So before claiming anything, I wrot
 | **Dr. Ivan De Boi** and colleagues, University of Antwerp ([homepage](https://ivandeboi.github.io/)) | Targets that adapt to each person make two sessions hard to compare; compare heatmaps over time instead | Purna keeps its target rules fixed, and the therapist view shows **the attention map over time**, one row per session ([#141](https://github.com/harshbhx/purna/pull/141)) |
 | **Dr. Peii (Peggy) Chen**, Kessler Foundation, Center for Stroke Rehabilitation Research | How would someone with **hemianopia** but no neglect score? If like neglect, what does that say about specificity? | A **simulated hemianopia player** on the bench, which the measures don't read as neglect; docs say plainly that Purna diagnoses neither ([#143](https://github.com/harshbhx/purna/pull/143)) |
 | A cognitive neuropsychologist at a German university hospital, who studies apraxia and neglect *(named once she agrees)* | She tried the browser version: a line-halving mark couldn't be corrected once placed, and patients aren't used to a mouse or buttons. Apraxia doesn't usually make head turns for looking around hard; the trouble is pointers and buttons, and a family member as co-therapist helps | **Marks can be moved or undone**, and the summary counts corrections; the therapist guide suggests **look to light** with a family member beside the person for apraxia ([#149](https://github.com/harshbhx/purna/pull/149)) |
-| A neuropsychologist who researches auditory cueing in neglect at a Swiss university *(named once she agrees)* | No single delay suits everyone, so let the therapist tune the bell or switch it off; try targets beyond arm's reach; show transfer to daily life with blinded raters, and keep training apart from assessment, since practice can be task learning rather than recovery | The plan sets **how loud the bell rings** (the wait, the adaptive wait and the bell-off option were already there); the pilot proposal now uses **blinded before-and-after assessment** with independent tests and never Purna's own numbers as the outcome ([#151](https://github.com/harshbhx/purna/pull/151)) |
+| **Dr. Brigitte Kaufmann**, University of Lucerne, who studies auditory spatial cueing in neglect ([Kaufmann et al., *Cortex* 148 (2022)](https://doi.org/10.1016/j.cortex.2021.12.009)) | No single delay suits everyone, so let the therapist tune the bell or switch it off; try targets beyond arm's reach; show transfer to daily life with blinded raters, and keep training apart from assessment, since practice can be task learning rather than recovery | The plan sets **how loud the bell rings** (the wait, the adaptive wait and the bell-off option were already there); the pilot proposal now uses **blinded before-and-after assessment** with independent tests and never Purna's own numbers as the outcome ([#151](https://github.com/harshbhx/purna/pull/151)) |
+| A neuropsychologist at an Italian university who validated the Mean Position of Hits *(named once he agrees)* | The Mean Position of Hits and the Centre of Cancellation are the same measure, so it carries over if the CoC works on a flat projection; but 12 targets is a low number for a fine-grained picture of the bias, so use more if possible | A new **Dense** level with 20 whole and 20 chipped lamps for a finer Centre of Cancellation, off the practice ladder so the therapist chooses it; the measures guide explains that the CoC is computed on the table surface, a flat projection ([#153](https://github.com/harshbhx/purna/pull/153)) |
 | **Dr. Chen**, second email | Define and measure neglect first; without an outcome measure you can't show it got better. She shared her new paper and the KF-NAP Plus manual | **KF-NAP Plus**, scored by a trained examiner, is the outcome measure for any pilot; Purna now reports **where the search started** ([#145](https://github.com/harshbhx/purna/pull/145)) |
 
 <details>
@@ -233,7 +234,7 @@ I'm an engineering student, not a clinician. So before claiming anything, I wrot
 - **Feedback on a design, not an endorsement.** Nobody has tried Purna with patients yet.
 - **Checkable.** Each named person links to their own published work, and the original emails can be shown to the judges on request.
 
-**Acknowledgements.** Thank you to Dr. Ivan De Boi and colleagues (University of Antwerp; personal communication, 30 Nov 2026) and Dr. Peii Chen (Kessler Foundation; personal communication, 30 Nov 2026) for their time and their questions. Their published work: De Boi et al., *Artificial Intelligence in Medicine* 149 (2024), [doi:10.1016/j.artmed.2024.102770](https://doi.org/10.1016/j.artmed.2024.102770); Chen, Boukrina & Rusco, *Applied Neuropsychology: Adult* (2026), [doi:10.1080/23279095.2026.2729519](https://doi.org/10.1080/23279095.2026.2729519).
+**Acknowledgements.** Thank you to Dr. Ivan De Boi and colleagues (University of Antwerp; personal communication, 30 Nov 2026) Dr. Peii Chen (Kessler Foundation; personal communication, 30 Nov 2026) and Dr. Brigitte Kaufmann (University of Lucerne; personal communication, 30 Nov 2026) for their time and their questions. Their published work: De Boi et al., *Artificial Intelligence in Medicine* 149 (2024), [doi:10.1016/j.artmed.2024.102770](https://doi.org/10.1016/j.artmed.2024.102770); Chen, Boukrina & Rusco, *Applied Neuropsychology: Adult* (2026), [doi:10.1080/23279095.2026.2729519](https://doi.org/10.1080/23279095.2026.2729519); Kaufmann et al., *Cortex* 148 (2022), [doi:10.1016/j.cortex.2021.12.009](https://doi.org/10.1016/j.cortex.2021.12.009).
 
 ## ✦ The research behind it
 
@@ -319,7 +320,7 @@ Four scripted searchers play the real engine on 200 layouts each. The left-negle
 
 | Suite | Command | Tests | Proves |
 |---|---|:-:|---|
-| 🧠 Engine + bench | `cd tools && npm test` | 130 | Layout on 500 seeds × 3 levels, hint timing, the adaptive wait, bell-only and beam-only hints, the sound check, metrics, attention map, next session, left and right sides, bell loudness, line halving and correcting a mark, pause and breaks, comfort, slips, large layout, sounds. 99% line coverage |
+| 🧠 Engine + bench | `cd tools && npm test` | 134 | Layout on 500 seeds × 3 levels, hint timing, the adaptive wait, bell-only and beam-only hints, the sound check, metrics, attention map, next session, left and right sides, bell loudness, line halving and correcting a mark, pause and breaks, comfort, slips, large layout, sounds. 99% line coverage |
 | ☁️ Worker + D1 | `cd family && npm test` | 88 | Every API route and error, field-by-field validation (line halving, rests, comfort, slips, cue mode, waits and sound check too), the engine → server contract, rate limits, retention, the therapist plan |
 | ⚛️ Web app | `npm run test:web` | 88 | Components in jsdom, the attention map over time, the browser table on the real engine, the plan form with the hint choice, the one-page summary, theme switch, docs, five languages |
 | 🌐 End to end | `npm run test:e2e` | 57 × 2 | Real Chrome on phone and desktop: every flow, the sound check and beam-only hint, line halving, pause, comfort check, the printed summary, keyboard only, axe in light and dark |

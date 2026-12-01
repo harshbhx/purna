@@ -43,7 +43,7 @@ All positions are in centimetres on the table, with x negative to the left. A di
 | Egocentric asymmetry | (right hits − left hits) / (left hits + right hits); 0 if nothing lit. Positive means a right bias |
 | Chipped lit, gap left / right | Chipped diyas pinched, counted by the side their gap is on |
 | Allocentric asymmetry | Chipped lit with gap left − chipped lit with gap right. Positive means missing the left of objects |
-| Centre of Cancellation (CoC) | Mean over lit whole diyas of 2·(x − xmin)/(xmax − xmin) − 1, using the table's usable edges; −1 to +1, positive = found mostly on the right; empty if nothing lit |
+| Centre of Cancellation (CoC) | Mean over lit whole diyas of 2·(x − xmin)/(xmax − xmin) − 1, using the table's usable edges; −1 to +1, positive = found mostly on the right; empty if nothing lit. Positions are on the table surface, a flat projection, so this is the same quantity as the Mean Position of Hits. With 12 whole lamps it is coarse; Hard (16) and Dense (20) give a finer value |
 | Best r | The larger of \|Pearson r\| between lighting order and x, and between order and depth; empty with fewer than 3 lit |
 | Crossings | Proper intersections between non-adjacent segments of the lit path |
 | Revisits | Pinches on a diya already lit |
