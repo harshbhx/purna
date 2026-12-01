@@ -328,3 +328,9 @@ svg.hc .nt-lamp.lit .nt-flame { filter: brightness(1.2); }
   .ss-table th { color: #555; font-weight: 600; }
   .ss-foot p { margin: 5pt 0 0; font-size: 9pt; } .ss-small { color: #555; font-size: 8pt !important; }
 }
+
+/* Spot the whole one: the practice before a session. */
+.spot-btn { border: 2px solid transparent; border-radius: 12px; padding: 2px; background: transparent; cursor: pointer; min-width: 88px; min-height: 80px; }
+.spot-btn:hover { border-color: #8a6a55; }
+.spot-btn:focus-visible { outline: 3px solid #ffd9a0; outline-offset: 2px; }
+.spot-btn[aria-pressed="true"] { border-color: #ffb347; }

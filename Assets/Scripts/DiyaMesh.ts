@@ -15,7 +15,9 @@ const LIGHT = normalize3([-0.35, 0.85, 0.4]);
 
 const SEGMENTS = 22; // per half
 const SPOUT_LEN = 0.26; // how far the spout reaches beyond the rim, in bowl widths
-const NOTCH_HALF = 0.5; // half angle of the chip, radians (about 29 degrees)
+// Wide enough to tell a chipped diya from a whole one at a glance (a clinician found 29 degrees too subtle).
+// The gap stays on one side on purpose: missing it on the neglected side of the object is what shows object-centred neglect.
+const NOTCH_HALF = 0.7; // half angle of the chip, radians (about 40 degrees)
 const NOTCH_FLOOR = 0.2; // the cut leaves a low stump of wall, so it reads as a bite, not a hole
 
 /** Profile of the bowl, [radius, height], bottom outside, over the rim, down the inside to the oil floor. */

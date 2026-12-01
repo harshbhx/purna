@@ -184,7 +184,7 @@ test("right-side neglect and other objects: the bell comes from the right, apple
   test.setTimeout(60_000);
   const problems = watchConsole(page);
   await page.goto("/play");
-  await page.getByRole("radio", { name: "Right" }).check();
+  await page.getByRole("radio", { name: "Right", exact: true }).check();
   await page.getByRole("radio", { name: "Apples" }).check();
   await page.getByRole("radio", { name: "Top-down" }).check();
   await expect(page.getByText(/the hint is a bell in your right ear/)).toBeVisible();
@@ -226,6 +226,12 @@ test("the sound check suggests beam only when the bells aren't placed; the hint 
   await expect(page.getByRole("checkbox", { name: /Wait at your pace/ })).toBeChecked();
   await expect(page.getByRole("radio", { name: "Normal" })).toBeChecked();
   await page.getByRole("radio", { name: "Soft" }).check();
+  // Practice first: the chipped one explains itself, the whole one confirms.
+  await page.getByRole("button", { name: "Chipped diya, gap on the left" }).click();
+  await expect(page.locator("#spot-result")).toContainText("a piece is missing on its left");
+  await page.locator("#spot").getByRole("button", { name: "Whole diya" }).click();
+  await expect(page.locator("#spot-result")).toContainText("Light every whole diya");
+  await page.getByRole("radio", { name: "Right hand" }).check();
   await page.getByRole("button", { name: /Sound check/ }).click();
   await expect(page.locator("#check-h")).toBeFocused();
   for (let i = 1; i <= 6; i++) {
@@ -244,7 +250,7 @@ test("the sound check suggests beam only when the bells aren't placed; the hint 
   await page.getByRole("button", { name: "Finish" }).click();
   await expect(page.getByRole("heading", { name: "Your search" })).toBeVisible();
   const saved = await page.evaluate(() => JSON.parse(sessionStorage.getItem("purna.played") || "[]")[0]);
-  expect(saved.settings).toMatchObject({ cueMode: "light", adaptiveDelay: true, bellVolume: "soft" });
+  expect(saved.settings).toMatchObject({ cueMode: "light", adaptiveDelay: true, bellVolume: "soft", hand: "R" });
   expect(saved.cues.waits[0]).toBe(6);
   expect(saved.soundCheck).toMatchObject({ leftCorrect: 0, rightCorrect: 0, missed: 6, suggested: "light" });
   // The therapist view shows how the hint was given.
