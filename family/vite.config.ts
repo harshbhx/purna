@@ -21,6 +21,7 @@ export default defineConfig({
         join: resolve(web, "join.html"),
         docs: resolve(web, "docs.html"),
         play: resolve(web, "play.html"),
+        notfound: resolve(web, "404.html"),
       },
       // Named library chunks: the landing, dashboard and therapist pages share them from the browser cache.
       output: {
