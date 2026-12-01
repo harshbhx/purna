@@ -5,7 +5,7 @@ import type { SessionJson } from "../../../Assets/Scripts/Core/Report";
 import { HttpError } from "./http";
 
 export const SCHEMA = "purna.session.v1";
-const PRESETS = ["easy", "standard", "hard", "dense"];
+const PRESETS = ["easy", "standard", "hard", "dense", "challenge"];
 const ENDED_BY = ["complete", "timeout", "finish"];
 const RESULTS = ["lit", "chipped", "revisit"];
 const MAX_ITEMS = 64;
@@ -148,6 +148,7 @@ export function validateSession(v: unknown): SessionJson {
   if (st.cueMode !== undefined) oneOf(st, "cueMode", "session.settings", ["both", "sound", "light"]);
   if (st.bellVolume !== undefined) oneOf(st, "bellVolume", "session.settings", ["soft", "normal", "loud"]);
   if (st.hand !== undefined) oneOf(st, "hand", "session.settings", ["L", "R", "either"]);
+  if (st.feedback !== undefined) oneOf(st, "feedback", "session.settings", ["replay", "simple"]);
   if (st.adaptiveDelay !== undefined) bool(st, "adaptiveDelay", "session.settings");
   field(s.near, "session.near");
   if (s.far !== null) field(s.far, "session.far");

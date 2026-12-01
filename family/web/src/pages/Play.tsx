@@ -22,6 +22,7 @@ import type { SessionJson } from "@/lib/types";
 import type { BisectLine } from "../../../../Assets/Scripts/Core/Bisect";
 import { makeSessionId, PurnaEngine } from "../../../../Assets/Scripts/Core/PurnaEngine";
 import { BELL_GAIN, DWELL_S, type BellVolume, type HandChoice, type Comfort, type CueMode, type Item, type Preset, type Side, type Theme } from "../../../../Assets/Scripts/Core/PurnaTypes";
+import { simpleLine } from "../../../../Assets/Scripts/Core/Report";
 import { scoreSoundCheck, soundCheckPlan, soundCheckWords, type SoundAnswer, type SoundCheckResult } from "../../../../Assets/Scripts/Core/SoundCheck";
 import bellUrl from "../../../../Assets/Audio/bell.wav?url";
 import lightUrl from "../../../../Assets/Audio/light.wav?url";
@@ -111,6 +112,7 @@ export function Play() {
   const [adaptive, setAdaptive] = useState(true);
   const [bellVolume, setBellVolume] = useState<BellVolume>("normal");
   const [hand, setHand] = useState<HandChoice>("either");
+  const [simple, setSimple] = useState(false);
   const [check, setCheck] = useState<{ order: Side[]; answers: SoundAnswer[] } | null>(null);
   const [checkResult, setCheckResult] = useState<SoundCheckResult | null>(null);
   const ob = OBJECTS[theme];
@@ -167,6 +169,7 @@ export function Play() {
     const e = new PurnaEngine({
       seed: Math.floor(Math.random() * 1e6), preset, hintDelayS: 6, drift: false, far: false, side, theme,
       bisect, large, input: dwell ? "dwell" : "pinch", priorActiveS: readActive(), cueMode, adaptiveDelay: adaptive, bellVolume, hand,
+      feedback: simple ? "simple" : "replay",
     });
     if (checkResult) e.setSoundCheck(checkResult);
     engine.current = e;
@@ -554,6 +557,10 @@ export function Play() {
                   <input id="opt-large" type="checkbox" className="mt-1 size-4 accent-[var(--flame)]" checked={large} onChange={(ev) => setLarge(ev.target.checked)} />
                   <span><span className="font-medium">Large and clear.</span> Bigger {ob.many}, stronger contrast and a louder bell, for people who also see less well.</span>
                 </label>
+                <label className="flex max-w-[64ch] items-start gap-3 text-[14.5px] leading-relaxed">
+                  <input id="opt-simple" type="checkbox" className="mt-1 size-4 accent-[var(--flame)]" checked={simple} onChange={(ev) => setSimple(ev.target.checked)} />
+                  <span><span className="font-medium">Simple feedback at the end.</span> One plain line about what you found, instead of the replay. With severe neglect the replay's {sw} side may be missed too; the therapist still gets every number.</span>
+                </label>
               </fieldset>
               <ul className="m-0 flex flex-col gap-1 pl-5 text-[14px] text-muted-foreground">
                 <li>Through the glasses: drag, or rest the pointer near the left or right edge, to turn your head; the arrow keys work too. Top-down: move the mouse over the table.</li>
@@ -787,6 +794,14 @@ export function Play() {
               </CardContent>
             </Card>
             <div className="grid items-start gap-6 lg:grid-cols-[1.3fr_1fr]">
+              {session.settings.feedback === "simple" ? (
+              <Card id="play-simple">
+                <CardHeader><CardTitle>What the person sees</CardTitle><CardDescription>Simple feedback: one plain line, no replay. The report card beside it is what the therapist gets.</CardDescription></CardHeader>
+                <CardContent className="pt-3">
+                  <p className="m-0 text-[clamp(24px,3.4vw,32px)] font-semibold leading-tight tracking-[-0.02em]">{simpleLine(session)}</p>
+                </CardContent>
+              </Card>
+              ) : (
               <Card>
                 <CardHeader>
                   <CardTitle>Replay and attention map</CardTitle>
@@ -799,6 +814,7 @@ export function Play() {
                   </div>
                 </CardContent>
               </Card>
+              )}
               <Card>
                 <CardHeader><CardTitle>Report card</CardTitle><CardDescription>{session.summary}</CardDescription></CardHeader>
                 <CardContent className="flex flex-col gap-3 pt-3">

@@ -20,9 +20,19 @@ describe("suggestNext", () => {
     expect(suggestNext([b(), b()]).reason).toBe("Everything found without hints, twice in a row. Try Hard.");
   });
 
-  it("on Hard, makes the hint wait longer instead, and stops at the hardest setting", () => {
+  it("on Hard, makes the hint wait longer instead, then offers Challenge", () => {
     expect(suggestNext([b({ preset: "hard" }), b({ preset: "hard" })])).toMatchObject({ preset: "hard", hintDelayS: 10, change: "harder" });
-    expect(suggestNext([b({ preset: "hard", hintDelayS: 10 }), b({ preset: "hard", hintDelayS: 10 })])).toMatchObject({ preset: "hard", hintDelayS: 10, change: "same" });
+    const top = suggestNext([b({ preset: "hard", hintDelayS: 10 }), b({ preset: "hard", hintDelayS: 10 })]);
+    expect(top).toMatchObject({ preset: "challenge", hintDelayS: 10, change: "harder" });
+    expect(top.reason).toBe("Everything found on Hard with the longest wait, twice in a row. Try Challenge.");
+  });
+
+  it("keeps Challenge, or steps back to Hard after a hard session there", () => {
+    const ch = b({ preset: "challenge", hintDelayS: 10, leftTotal: 10, rightTotal: 10, leftHits: 10, rightHits: 10 });
+    expect(suggestNext([ch, ch])).toMatchObject({ preset: "challenge", hintDelayS: 10, change: "same" });
+    expect(suggestNext([{ ...ch, leftHits: 3, hints: 5 }])).toMatchObject({ preset: "hard", hintDelayS: 10, change: "easier" });
+    expect(PRESET_ORDER).not.toContain("challenge");
+    expect(chooseNext([], { preset: "challenge", hintDelayS: 10, setAt: "2026-12-03T10:00:00.000Z" })).toMatchObject({ preset: "challenge", change: "therapist" });
   });
 
   it("needs both clean sessions on the same setting, so a level change resets the count", () => {

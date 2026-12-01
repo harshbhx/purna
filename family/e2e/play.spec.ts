@@ -217,6 +217,25 @@ test("right-side neglect and other objects: the bell comes from the right, apple
   expect(problems).toEqual([]);
 });
 
+test("simple feedback shows one plain line instead of the replay, and the session records it", async ({ page }) => {
+  const problems = watchConsole(page);
+  await page.goto("/play");
+  await page.getByRole("radio", { name: "Top-down" }).check();
+  await page.locator("#opt-simple").check();
+  await page.getByRole("button", { name: "Start" }).click();
+  const table = page.locator("#play-table");
+  const whole = table.locator('[role=button][tabindex="0"][aria-label="Whole diya"]');
+  await whole.first().focus();
+  await page.keyboard.press("Enter");
+  await page.getByRole("button", { name: "Finish" }).click();
+  await expect(page.getByRole("heading", { name: "Your search" })).toBeVisible();
+  await expect(page.locator("#play-simple")).toContainText("You found 1 lamp today. Well done.");
+  await expect(page.locator("#play-replay")).toHaveCount(0);
+  const saved = await page.evaluate(() => JSON.parse(sessionStorage.getItem("purna.played") || "[]")[0]);
+  expect(saved.settings).toMatchObject({ feedback: "simple" });
+  expect(problems).toEqual([]);
+});
+
 test("the sound check suggests beam only when the bells aren't placed; the hint then comes as light, and the session logs it", async ({ page }) => {
   test.setTimeout(60_000);
   const problems = watchConsole(page);

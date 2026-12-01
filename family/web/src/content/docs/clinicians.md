@@ -71,15 +71,19 @@ A rehabilitation physician who has published on how the hand used changes neglec
 
 A neuropsychologist who validated the Mean Position of Hits pointed out that it is the same measure as the Centre of Cancellation, and that 12 targets give only a coarse picture of the bias. Purna now has a **Dense** level with 20 whole and 20 chipped lamps, which you can choose when a finer measure matters more than ease.
 
-A researcher who builds open tools for scoring cancellation tests was candid that many attempts to treat neglect, drugs included, haven't worked well, so the odds for any practice task are low on past evidence. This guide and the home page now say so plainly. He also suggested a second route for AR: notice something meaningful on the neglected side, such as a person, and point to it on the attended side, so the glasses help even if practice doesn't. That **assist mode** is on the roadmap, not built.
+Dr. Edwin Dalmaijer (University of Bristol), who builds open tools for scoring cancellation tests ([CancellationTools](https://doi.org/10.3758/s13428-014-0522-7)), was candid that many attempts to treat neglect, drugs included, haven't worked well, so the odds for any practice task are low on past evidence. This guide and the home page now say so plainly. He also suggested a second route for AR: notice something meaningful on the neglected side, such as a person, and point to it on the attended side, so the glasses help even if practice doesn't. That **assist mode** is on the roadmap, not built.
 
 A neuropsychologist who studies XR training for neglect advised that feedback for unsupervised sessions be **co-designed with clinicians**, and pointed us to the European research network on XR for neglect (COST Action CA24123). The replay the patient sees and the therapist view are now to be designed with clinicians rather than only checked by them. If you'd like to take part, write to us.
+
+After trying the prototype, she advised keeping the feedback at the end **as simple as possible**: someone with severe neglect may miss the replay's neglected side too, and clinicians value immediate feedback most. In the next-session plan you can now choose **one plain line** instead of the replay; it counts what was found and names no side, and you still see every number. She also noted that people reach the top score even on harder tasks, so a **Challenge** level now sits above Hard: Dense's table, the drifting lamps first and a hint wait of at least 10 s. The practice ladder offers it after clean sessions on Hard with the longest wait.
+
+A senior researcher in neglect assessment suggested reporting the **absolute Centre of Cancellation** beside the directional one. The session details and the CSV now show both: a large absolute value with a CoC toward the neglected side is the expected bias; one the other way may, with your other tests, point to overcompensation.
 
 ## What's proven, and what isn't
 
 | Proven so far | Not yet known |
 |---|---|
-| The scoring follows published cancellation-test methods, and 381 automated tests check it on every change | How comfortable a four-minute session is for a stroke survivor |
+| The scoring follows published cancellation-test methods, and 387 automated tests check it on every change | How comfortable a four-minute session is for a stroke survivor |
 | On a bench of simulated players (not patients), the measures separate a typical search, a left-neglect search and a disorganised search on 200 layouts each, and do not read a field cut without neglect as neglect (no omissions, more head time on the left, line halving toward the blind side) | Whether people with a weaker hand can pinch reliably, and how real people with hemianopia but no neglect score (any pilot should include them, to measure specificity) |
 | Nothing flashes more than three times a second; the warm-up only moves left | Whether Purna's numbers agree with the Bells Test, the Apples Test or the Catherine Bergego Scale |
 | The family site passes automated accessibility checks on every screen | Whether head direction is a fair stand-in for gaze |

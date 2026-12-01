@@ -1,7 +1,7 @@
 // Turns a purna.session.v1 into what the screens show.
 import { fix, pct, titleCase } from "./format";
 import type { SessionCard, SessionJson } from "./types";
-import { searchStart, thirdOf } from "../../../../Assets/Scripts/Core/Metrics";
+import { absoluteCoc, searchStart, thirdOf } from "../../../../Assets/Scripts/Core/Metrics";
 import { NEAR_FIELD } from "../../../../Assets/Scripts/Core/PurnaTypes";
 
 /**
@@ -121,6 +121,7 @@ export function therapistRows(s: SessionJson): [string, string][] {
     ["Difficulty", titleCase(s.settings.preset)],
     ["Neglected side", sessionSide(s) === "R" ? "Right" : "Left"],
     ["Hint after", s.settings.hintDelayS + " s" + (s.settings.adaptiveDelay ? ` at the start, then adapted (ended at ${s.cues.delayEndS ?? s.settings.hintDelayS} s)` : "")],
+    ...(s.settings.feedback === "simple" ? [["At the end", "One plain line (no replay)"] as [string, string]] : []),
     ["Hint given by", CUE_WORDS[s.settings.cueMode ?? "both"] + (s.settings.cueMode !== "light" && s.settings.bellVolume && s.settings.bellVolume !== "normal" ? `, ${s.settings.bellVolume} bell` : "")],
     ["Beam start / end", `${s.settings.beamStart} / ${s.cues.beamEnd}`],
     ["Hints (first / second)", `${s.cues.hint1} / ${s.cues.hint2}`],
@@ -128,6 +129,7 @@ export function therapistRows(s: SessionJson): [string, string][] {
     ["Left found", `${n.leftHits}/${n.leftTotal} (${pct(n.leftTotal ? n.leftHits / n.leftTotal : null)})`],
     ["Right found", `${n.rightHits}/${n.rightTotal} (${pct(n.rightTotal ? n.rightHits / n.rightTotal : null)})`],
     ["Centre of Cancellation", fix(n.coc)],
+    ["Absolute CoC (either way)", fix(absoluteCoc(n.coc))],
     ...(startWords(s) ? [["Search started", startWords(s)!] as [string, string]] : []),
     ["Egocentric asymmetry", fix(n.egoAsym)],
     ["Allocentric asymmetry", String(n.alloAsym)],

@@ -37,7 +37,17 @@ export const LARGE_GAP_SCALE = 1.05;
 /** After this much practice in one sitting (seconds, pauses excluded) the Lens suggests a break. */
 export const BREAK_AFTER_S = 600;
 export type EndedBy = "complete" | "timeout" | "finish";
-export type Preset = "easy" | "standard" | "hard" | "dense";
+export type Preset = "easy" | "standard" | "hard" | "dense" | "challenge";
+/**
+ * What the person sees at the end. "replay" draws their search back on the table, then the report card;
+ * "simple" shows one plain line instead. Someone with severe neglect may miss the replay's neglected side
+ * too, and clinicians value immediate feedback over a summary, so the therapist can keep it short.
+ * The therapist's view keeps every number either way.
+ */
+export type Feedback = "replay" | "simple";
+export const FEEDBACKS: Feedback[] = ["replay", "simple"];
+/** Challenge's hint wait is at least this long (s). */
+export const CHALLENGE_MIN_DELAY_S = 10;
 /** What sits on the table. The task and every measure are identical; only the look changes. */
 export type Theme = "lamps" | "cups" | "apples";
 export const THEMES: Theme[] = ["lamps", "cups", "apples"];
@@ -110,6 +120,9 @@ export const PRESETS: { [k in Preset]: PresetSpec } = {
   // More, smaller lamps for a finer Centre of Cancellation when the therapist wants a closer measure.
   // Not part of the easy → standard → hard ladder (Next.ts). 20 + 20 at 4.5 cm fits every seed tested, large too.
   dense: { near: 20, nearSizeCm: 4.5, nearGapCm: 6, far: 10 },
+  // For people who find everything on Hard: Dense's table, the drifting-lamps warm-up and a hint wait of at least
+  // CHALLENGE_MIN_DELAY_S (withDefaults turns those on). Clean scores at the top of a task hide change (a ceiling).
+  challenge: { near: 20, nearSizeCm: 4.5, nearGapCm: 6, far: 10 },
 };
 
 export const FAR_SIZE_CM = 18;
@@ -128,6 +141,8 @@ export interface Settings {
   bellVolume: BellVolume;
   /** The hand the person means to use. */
   hand: HandChoice;
+  /** What the person sees at the end: the replay, or one plain line. */
+  feedback: Feedback;
   drift: boolean;
   far: boolean;
   share: boolean;
@@ -156,6 +171,7 @@ export const DEFAULT_SETTINGS: Settings = {
   adaptiveDelay: false,
   bellVolume: "normal",
   hand: "either",
+  feedback: "replay",
   drift: false,
   far: false,
   share: false,
@@ -185,6 +201,7 @@ export function withDefaults(s?: Partial<Settings>): Settings {
     adaptiveDelay: DEFAULT_SETTINGS.adaptiveDelay,
     bellVolume: DEFAULT_SETTINGS.bellVolume,
     hand: DEFAULT_SETTINGS.hand,
+    feedback: DEFAULT_SETTINGS.feedback,
     drift: DEFAULT_SETTINGS.drift,
     far: DEFAULT_SETTINGS.far,
     share: DEFAULT_SETTINGS.share,
@@ -201,13 +218,14 @@ export function withDefaults(s?: Partial<Settings>): Settings {
   };
   if (s) {
     if (typeof s.seed === "number" && isFinite(s.seed)) out.seed = Math.floor(s.seed);
-    if (s.preset === "easy" || s.preset === "standard" || s.preset === "hard" || s.preset === "dense") out.preset = s.preset;
+    if (s.preset === "easy" || s.preset === "standard" || s.preset === "hard" || s.preset === "dense" || s.preset === "challenge") out.preset = s.preset;
     if (typeof s.hintDelayS === "number" && isFinite(s.hintDelayS)) out.hintDelayS = s.hintDelayS;
     if (typeof s.beamStart === "number" && isFinite(s.beamStart)) out.beamStart = s.beamStart;
     if (s.cueMode === "both" || s.cueMode === "sound" || s.cueMode === "light") out.cueMode = s.cueMode;
     if (typeof s.adaptiveDelay === "boolean") out.adaptiveDelay = s.adaptiveDelay;
     if (s.bellVolume === "soft" || s.bellVolume === "normal" || s.bellVolume === "loud") out.bellVolume = s.bellVolume;
     if (s.hand === "L" || s.hand === "R" || s.hand === "either") out.hand = s.hand;
+    if (s.feedback === "replay" || s.feedback === "simple") out.feedback = s.feedback;
     if (typeof s.drift === "boolean") out.drift = s.drift;
     if (typeof s.far === "boolean") out.far = s.far;
     if (typeof s.share === "boolean") out.share = s.share;
@@ -221,6 +239,11 @@ export function withDefaults(s?: Partial<Settings>): Settings {
     if (typeof s.large === "boolean") out.large = s.large;
     if (s.input === "pinch" || s.input === "dwell") out.input = s.input;
     if (typeof s.priorActiveS === "number" && isFinite(s.priorActiveS) && s.priorActiveS >= 0) out.priorActiveS = s.priorActiveS;
+  }
+  // Challenge always brings the drifting lamps and a longer wait before a hint.
+  if (out.preset === "challenge") {
+    out.drift = true;
+    if (out.hintDelayS < CHALLENGE_MIN_DELAY_S) out.hintDelayS = CHALLENGE_MIN_DELAY_S;
   }
   out.hintDelayS = clamp(out.hintDelayS, 0.5, 30);
   out.beamStart = Math.round(clamp(out.beamStart, 0, 3));

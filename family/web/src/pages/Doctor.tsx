@@ -20,6 +20,7 @@ import { BELL_WORDS, COMFORT_WORDS, CUE_WORDS, dayToDay, measures, patientSide, 
 import { SummarySheet } from "@/components/purna/summary-sheet";
 import { LookChart } from "@/components/purna/look-chart";
 import { briefOf, chooseNext, HINT_DELAYS, PRESET_CHOICES, suggestNext } from "../../../../Assets/Scripts/Core/Next";
+import { absoluteCoc } from "../../../../Assets/Scripts/Core/Metrics";
 import { ReferenceCard } from "@/components/purna/reference-card";
 import type { DoctorData, Note, Plan, SessionJson } from "@/lib/types";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
@@ -52,6 +53,7 @@ const COLS: [string, (s: SessionJson) => string][] = [
   ["Left", (s) => `${s.near.leftHits}/${s.near.leftTotal}`],
   ["Right", (s) => `${s.near.rightHits}/${s.near.rightTotal}`],
   ["CoC", (s) => fix(s.near.coc)],
+  ["|CoC|", (s) => fix(absoluteCoc(s.near.coc))],
   ["Ego asym", (s) => fix(s.near.egoAsym)],
   ["Allo asym", (s) => String(s.near.alloAsym)],
   ["Chip L/R", (s) => `${s.near.fpChipLeft}/${s.near.fpChipRight}`],
@@ -68,6 +70,7 @@ const COLS: [string, (s: SessionJson) => string][] = [
 
 const GLOSSARY: [string, string][] = [
   ["CoC", "Centre of Cancellation, −1 to +1. Positive means the finds sat mostly on the right."],
+  ["|CoC|", "Absolute Centre of Cancellation, 0 to 1: how far from the middle the finds sat, either way. Read it with the CoC: a large value toward the side away from the neglected one may be overcompensation."],
   ["Ego asym", "Right minus left hits over all hits. Positive: the left of the person’s own space is missed; negative: the right."],
   ["Allo asym", "Chipped diyas lit with the gap on the left, minus on the right. Positive: the left of each object is missed; negative: the right."],
   ["Best r", "How orderly the search was, from 0 to 1."],
@@ -88,7 +91,7 @@ export function Doctor() {
   const [openIds, setOpenIds] = useState<Set<string>>(new Set());
   const [plan, setPlan] = useState<Plan | null>(null);
   const explain = termLinker(new Set<string>(["centre-of-cancellation"]));
-  type PlanForm = { preset: Plan["preset"]; hintDelayS: number; side: "L" | "R"; cueMode: NonNullable<Plan["cueMode"]>; adaptiveDelay: boolean; bellVolume: NonNullable<Plan["bellVolume"]> };
+  type PlanForm = { preset: Plan["preset"]; hintDelayS: number; side: "L" | "R"; cueMode: NonNullable<Plan["cueMode"]>; adaptiveDelay: boolean; bellVolume: NonNullable<Plan["bellVolume"]>; feedback: NonNullable<Plan["feedback"]> };
   const [planForm, setPlanForm] = useState<PlanForm | null>(null);
   const [planMsg, setPlanMsg] = useState<{ kind: "success" | "danger"; text: string } | null>(null);
 
@@ -128,21 +131,21 @@ export function Doctor() {
     } catch (x) { setNoteMsg({ kind: "danger", text: (x as Error).message }); }
   }
 
-  const PRESET_LABEL: Record<string, string> = { easy: "Easy", standard: "Standard", hard: "Hard", dense: "Dense" };
+  const PRESET_LABEL: Record<string, string> = { easy: "Easy", standard: "Standard", hard: "Hard", dense: "Dense", challenge: "Challenge" };
   const suggested = data && data.sessions.length ? suggestNext(data.sessions.slice(0, 3).map(briefOf)) : null;
   // The latest sound check, if any session had one, suggests how the hint should reach the person.
   const lastCheck = data ? data.sessions.find((x) => x.soundCheck) : undefined;
   const form: PlanForm = planForm ?? (plan
-    ? { preset: plan.preset, hintDelayS: plan.hintDelayS, side: plan.side === "R" ? "R" : "L", cueMode: plan.cueMode ?? "both", adaptiveDelay: plan.adaptiveDelay !== false, bellVolume: plan.bellVolume ?? "normal" }
+    ? { preset: plan.preset, hintDelayS: plan.hintDelayS, side: plan.side === "R" ? "R" : "L", cueMode: plan.cueMode ?? "both", adaptiveDelay: plan.adaptiveDelay !== false, bellVolume: plan.bellVolume ?? "normal", feedback: plan.feedback ?? "replay" }
     : {
         preset: (suggested?.preset ?? "standard") as Plan["preset"], hintDelayS: suggested?.hintDelayS ?? 6, side: (data ? patientSide(data.sessions) : "L") as "L" | "R",
-        cueMode: lastCheck?.soundCheck?.suggested ?? "both", adaptiveDelay: true, bellVolume: "normal",
+        cueMode: lastCheck?.soundCheck?.suggested ?? "both", adaptiveDelay: true, bellVolume: "normal", feedback: "replay",
       });
 
   async function savePlan(e: FormEvent) {
     e.preventDefault();
     setPlanMsg(null);
-    const words = `${PRESET_LABEL[form.preset]}, ${CUE_WORDS[form.cueMode].toLowerCase()}${form.cueMode !== "light" && form.bellVolume !== "normal" ? ` (${form.bellVolume} bell)` : ""}, hint after ${form.hintDelayS} s${form.adaptiveDelay ? " adapting to their pace" : ""}, ${form.side === "R" ? "right" : "left"} side`;
+    const words = `${PRESET_LABEL[form.preset]}, ${CUE_WORDS[form.cueMode].toLowerCase()}${form.cueMode !== "light" && form.bellVolume !== "normal" ? ` (${form.bellVolume} bell)` : ""}, hint after ${form.hintDelayS} s${form.adaptiveDelay ? " adapting to their pace" : ""}, ${form.side === "R" ? "right" : "left"} side${form.feedback === "simple" ? ", simple feedback" : ""}`;
     if (demo) {
       setPlan({ ...form, setAt: new Date().toISOString() });
       setPlanMsg({ kind: "success", text: `Example only, not saved: the glasses would load ${words} next time.` });
@@ -319,10 +322,10 @@ export function Doctor() {
                     <form id="plan-form" onSubmit={savePlan} className="flex flex-col gap-4">
                       <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
                         <legend className="mb-2 text-[14px] font-medium">Level</legend>
-                        <p className="m-0 text-[12.5px] text-muted-foreground">Dense: 20 smaller lamps each kind, for a finer Centre of Cancellation.</p>
+                        <p className="m-0 text-[12.5px] text-muted-foreground">Dense: 20 smaller lamps each kind, for a finer Centre of Cancellation. Challenge: Dense's table plus drifting lamps first and a hint wait of at least 10 s, for someone who finds everything on Hard.</p>
                         <div className="seg">
                           {PRESET_CHOICES.map((p) => (
-                            <label key={p}><input type="radio" name="plan-preset" value={p} checked={form.preset === p} onChange={() => setPlanForm({ ...form, preset: p as Plan["preset"] })} /><span>{PRESET_LABEL[p]}</span></label>
+                            <label key={p}><input type="radio" name="plan-preset" value={p} checked={form.preset === p} onChange={() => setPlanForm({ ...form, preset: p as Plan["preset"], hintDelayS: p === "challenge" ? 10 : form.hintDelayS })} /><span>{PRESET_LABEL[p]}</span></label>
                           ))}
                         </div>
                       </fieldset>
@@ -330,7 +333,7 @@ export function Doctor() {
                         <legend className="mb-2 text-[14px] font-medium">Hint after</legend>
                         <div className="seg">
                           {HINT_DELAYS.map((d) => (
-                            <label key={d}><input type="radio" name="plan-delay" value={d} checked={form.hintDelayS === d} onChange={() => setPlanForm({ ...form, hintDelayS: d })} /><span>{d} s</span></label>
+                            <label key={d}><input type="radio" name="plan-delay" value={d} checked={form.hintDelayS === d} disabled={form.preset === "challenge" && d < 10} onChange={() => setPlanForm({ ...form, hintDelayS: d })} /><span>{d} s</span></label>
                           ))}
                         </div>
                       </fieldset>
@@ -357,6 +360,15 @@ export function Doctor() {
                           </div>
                         </fieldset>
                       )}
+                      <fieldset id="plan-feedback" className="m-0 flex flex-col gap-2 border-0 p-0">
+                        <legend className="mb-1 text-[14px] font-medium">At the end, they see</legend>
+                        <p className="m-0 mb-1.5 text-[13px] text-muted-foreground">With severe neglect the replay's {form.side === "R" ? "right" : "left"} side may be missed too. Simple shows one plain line about what they found. You still get every number here.</p>
+                        <div className="seg">
+                          {(["replay", "simple"] as const).map((v) => (
+                            <label key={v}><input type="radio" name="plan-feedback" value={v} checked={form.feedback === v} onChange={() => setPlanForm({ ...form, feedback: v })} /><span>{v === "replay" ? "The replay" : "One plain line"}</span></label>
+                          ))}
+                        </div>
+                      </fieldset>
                       <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
                         <legend className="mb-2 text-[14px] font-medium">Neglected side</legend>
                         <div className="seg">

@@ -16,12 +16,12 @@ describe("csv", () => {
     for (const evil of ['=HYPERLINK("x")', "+cmd", "-cmd|' /C calc'!A0", "@SUM(A1)", "\tx", "\rx"]) expect(csvCell(evil).startsWith("\"'")).toBe(true);
     expect(csvCell(-0.21)).toBe('"-0.21"');
   });
-  it("has one header and one 33-column row per session, ending in CRLF", () => {
+  it("has one header and one 34-column row per session, ending in CRLF", () => {
     const csv = toCsv(demo);
     const rows = csv.trimEnd().split("\r\n");
     expect(rows).toHaveLength(demo.length + 1);
-    expect(rows[0].split(",")).toHaveLength(33);
-    for (const r of rows.slice(1)) expect(r.match(/","/g)!.length + 1).toBe(33);
+    expect(rows[0].split(",")).toHaveLength(34);
+    for (const r of rows.slice(1)) expect(r.match(/","/g)!.length + 1).toBe(34);
     expect(csv.endsWith("\r\n")).toBe(true);
   });
 });
@@ -89,6 +89,9 @@ describe("session helpers", () => {
   it("lists every therapist number", () => {
     const rows = Object.fromEntries(therapistRows(s));
     expect(rows["Centre of Cancellation"]).toBe(fix(s.near.coc));
+    expect(rows["Absolute CoC (either way)"]).toBe(fix(s.near.coc === null ? null : Math.abs(s.near.coc)));
+    expect(rows["At the end"]).toBeUndefined();
+    expect(Object.fromEntries(therapistRows({ ...s, settings: { ...s.settings, feedback: "simple" } }))["At the end"]).toBe("One plain line (no replay)");
     expect(rows["Session id"]).toBe(s.sessionId);
     expect(rows["Far board found"]).toBeUndefined();
   });
