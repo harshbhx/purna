@@ -431,7 +431,7 @@ export function Docs() {
 
           <div className="no-print mt-12 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-surface px-5 py-4 text-[14px]">
             <span className="text-muted-foreground">Something unclear or wrong on this page? <a href={`mailto:harshbhx@gmail.com?subject=${encodeURIComponent(`Purna docs: ${page.title}`)}`}>Tell us</a>, or suggest an edit on GitHub.</span>
-            <a href="#report" className="no-underline">Report a problem</a>
+            <a href="#report" className="inline-flex min-h-6 items-center no-underline">Report a problem</a>
           </div>
 
           <nav aria-label="Previous and next page" className="no-print mt-6 grid gap-3 sm:grid-cols-2">

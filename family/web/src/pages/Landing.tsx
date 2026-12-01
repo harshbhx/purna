@@ -119,7 +119,7 @@ export function Landing({ demo, onPaired, onExample }: { demo: SessionJson[]; on
                   <Button size="lg" onClick={onExample}>See an example</Button>
                 </Magnet>
                 <Button asChild size="lg" variant="outline"><a id="try-table" href="/play" className="no-underline">Try the table yourself</a></Button>
-                <a href="#code" className="text-[15px]">I have a code</a>
+                <a href="#code" className="inline-flex min-h-6 items-center text-[15px]">I have a code</a>
               </div>
               <p className="mt-5 mb-0 flex items-center gap-2 text-sm text-muted-foreground"><ShieldCheck className="size-4" aria-hidden="true" />A practice tool, not a medical device. <a href="/docs#safety">Read the safety guide</a></p>
             </div>

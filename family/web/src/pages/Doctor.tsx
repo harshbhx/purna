@@ -267,7 +267,7 @@ export function Doctor() {
                   <CardHeader><CardTitle>Share of diyas found, per side</CardTitle><CardDescription>Solid: left. Dashed: right.{side === "R" ? " This person practises for the right side." : ""}</CardDescription></CardHeader>
                   <CardContent id="trend" className="pt-3">
                     {anyTired && (
-                      <label className="mb-3 flex items-center gap-2 text-[14px]">
+                      <label className="mb-3 flex min-h-6 items-center gap-2 py-1 text-[14px]">
                         <input id="skip-tired" type="checkbox" className="size-4 accent-[var(--flame)]" checked={skipTired} onChange={(ev) => setSkipTired(ev.target.checked)} />
                         Leave out sessions that felt tired or dizzy
                       </label>
@@ -297,11 +297,11 @@ export function Doctor() {
                             <ChevronDown className="size-4 shrink-0 transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" />
                           </CollapsibleTrigger>
                           <CollapsibleContent>
-                            <div className="grid gap-5 border-t border-border p-5 md:grid-cols-[1.2fr_1fr]">
+                            <div className="grid grid-cols-1 gap-5 border-t border-border p-5 md:grid-cols-[1.2fr_1fr]">
                               <Replay session={s} animate={false} />
-                              <div className="flex flex-col gap-3">
+                              <div className="flex min-w-0 flex-col gap-3">
                                 <div className="grid grid-cols-2 gap-2">{measures(s).map((m) => <div key={m.label} className="rounded-xl border border-border p-2.5"><p className="m-0 text-[12px] text-muted-foreground">{m.label}</p><p className="m-0 mt-0.5 text-[14px] font-medium">{m.value}</p></div>)}</div>
-                                <dl className="m-0 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-[13px]">{therapistRows(s).map(([k, v]) => <Fragment key={k}><dt className="text-muted-foreground">{k}</dt><dd className="m-0 tabular-nums">{v}</dd></Fragment>)}</dl>
+                                <dl className="m-0 grid grid-cols-[minmax(0,max-content)_minmax(0,1fr)] gap-x-4 gap-y-1 text-[13px] [overflow-wrap:anywhere]">{therapistRows(s).map(([k, v]) => <Fragment key={k}><dt className="text-muted-foreground">{k}</dt><dd className="m-0 tabular-nums">{v}</dd></Fragment>)}</dl>
                               </div>
                             </div>
                           </CollapsibleContent>

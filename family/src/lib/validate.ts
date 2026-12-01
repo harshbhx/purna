@@ -221,6 +221,8 @@ export function cleanName(v: unknown): string | null {
   const s = v.trim().replace(/\s+/g, " ");
   if (s.length < 1 || s.length > 40) return null;
   if (/[\u0000-\u001f\u007f]/.test(s)) return null;
+  // No invisible or direction-flipping characters: they can make one name look like another in a therapist's view.
+  if (/[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/.test(s)) return null;
   return s;
 }
 

@@ -223,6 +223,10 @@ describe("input cleaners", () => {
 
   it("cleanName trims, collapses spaces and caps at 40", () => {
     expect(cleanName("  Papa  ")).toBe("Papa");
+    // Invisible and direction-flipping characters are refused; real scripts and emoji are fine.
+    expect(cleanName("\u202Eevil\u202C")).toBeNull();
+    expect(cleanName("Pa\u200Bpa")).toBeNull();
+    expect(cleanName("पापा 🪔")).toBe("पापा 🪔");
     expect(cleanName("Ramesh \n  Bhai")).toBe("Ramesh Bhai");
     expect(cleanName("पापा")).toBe("पापा");
     expect(cleanName("")).toBeNull();
