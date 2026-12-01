@@ -93,6 +93,9 @@ describe("validateSession", () => {
     s.settings.cueMode = "light";
     s.settings.adaptiveDelay = true;
     s.settings.bellVolume = "soft";
+    s.settings.hand = "R";
+    s.near.events[0].hand = "L";
+    s.near.hands = { left: 1, right: 0 };
     s.settings.preset = "dense";
     s.cues.waits = [6, 4.5, 3.8];
     s.cues.delayEndS = 3.8;
@@ -108,6 +111,9 @@ describe("validateSession", () => {
       [(x) => { x.settings.cueMode = "loud"; }, "session.settings.cueMode"],
       [(x) => { x.settings.adaptiveDelay = 1; }, "session.settings.adaptiveDelay"],
       [(x) => { x.settings.bellVolume = "max"; }, "session.settings.bellVolume"],
+      [(x) => { x.settings.hand = "both"; }, "session.settings.hand"],
+      [(x) => { x.near.events[0].hand = "both"; }, "hand"],
+      [(x) => { x.near.hands = { left: -1, right: 0 }; }, "hands"],
       [(x) => { x.cues.waits = [6, -1]; }, "session.cues.waits"],
       [(x) => { x.cues.waits = "6"; }, "session.cues.waits"],
       [(x) => { x.cues.delayEndS = 99; }, "session.cues.delayEndS"],

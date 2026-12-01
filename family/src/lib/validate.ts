@@ -96,8 +96,14 @@ function field(v: unknown, path: string): void {
     oneOf(o, "r", p, RESULTS);
     num(o, "yaw", p, -180, 180);
     if (o.slip !== undefined) bool(o, "slip", p);
+    if (o.hand !== undefined) oneOf(o, "hand", p, ["L", "R"]);
   });
   if (f.possibleSlips !== undefined) int(f, "possibleSlips", path, 0, 1000);
+  if (f.hands !== undefined) {
+    const h = obj(f.hands, `${path}.hands`);
+    int(h, "left", `${path}.hands`, 0, MAX_EVENTS);
+    int(h, "right", `${path}.hands`, 0, MAX_EVENTS);
+  }
   for (const k of ["leftHits", "leftTotal", "rightHits", "rightTotal", "fpChipLeft", "fpChipRight", "revisits", "crossings"]) {
     int(f, k, path, 0, 1000);
   }
@@ -141,6 +147,7 @@ export function validateSession(v: unknown): SessionJson {
   // Optional (from Dec 2026): how hints reached the person and whether the wait followed their pace.
   if (st.cueMode !== undefined) oneOf(st, "cueMode", "session.settings", ["both", "sound", "light"]);
   if (st.bellVolume !== undefined) oneOf(st, "bellVolume", "session.settings", ["soft", "normal", "loud"]);
+  if (st.hand !== undefined) oneOf(st, "hand", "session.settings", ["L", "R", "either"]);
   if (st.adaptiveDelay !== undefined) bool(st, "adaptiveDelay", "session.settings");
   field(s.near, "session.near");
   if (s.far !== null) field(s.far, "session.far");

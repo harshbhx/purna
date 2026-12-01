@@ -1,7 +1,7 @@
 // Turns one task's pinch log into the measures on the report (docs/03-ARCHITECTURE.md §5).
 // Egocentric = which half of the table; object-centred = which side of each diya's gap.
 
-import { EndedBy, Field, Item, round1, round3, usableX } from "./PurnaTypes";
+import { EndedBy, Field, Hand, Item, round1, round3, usableX } from "./PurnaTypes";
 import { Pt, bestR, countCrossings, meanStep } from "./PathMetrics";
 
 export type PinchResult = "lit" | "chipped" | "revisit";
@@ -13,6 +13,8 @@ export interface PinchEvent {
   yaw: number;
   /** A chipped item pinched right after, and next to, a lit one: maybe a slip of the hand, not an attention error. */
   slip?: boolean;
+  /** The hand that pinched, when the glasses could tell (older builds and the browser leave it out). */
+  hand?: Hand;
 }
 
 export interface ItemJson {
@@ -44,6 +46,8 @@ export interface FieldResult {
   timeByColumnS: (number | null)[];
   /** Chipped items pinched within SLIP_S seconds of, and SLIP_CM of, the item lit just before. */
   possibleSlips?: number;
+  /** Pinches by each hand, when any pinch recorded its hand. */
+  hands?: { left: number; right: number };
 }
 
 /** A chipped pinch this soon after a lit one, this close to it, is flagged as a possible slip. */
@@ -156,12 +160,13 @@ export function fieldResult(field: Field, items: Item[], events: PinchEvent[], e
     prev = litTimes[i];
   }
 
-  return {
+  const out: FieldResult = {
     endedBy,
     items: items.map((it) => ({ id: it.id, x: round1(it.x), u: round1(it.u), kind: it.kind, chip: it.chip, side: it.side })),
     events: events.map((e) => {
       const o: PinchEvent = { t: Math.round(e.t * 100) / 100, id: e.id, r: e.r, yaw: round1(e.yaw) };
       if (e.slip) o.slip = true;
+      if (e.hand === "L" || e.hand === "R") o.hand = e.hand;
       return o;
     }),
     leftHits,
@@ -180,6 +185,10 @@ export function fieldResult(field: Field, items: Item[], events: PinchEvent[], e
     timeByColumnS: [0, 1, 2].map((c) => (counts[c] === 0 ? null : round1(sums[c] / counts[c]))),
     possibleSlips: events.filter((e) => e.slip === true).length,
   };
+  const leftHand = events.filter((e) => e.hand === "L").length;
+  const rightHand = events.filter((e) => e.hand === "R").length;
+  if (leftHand + rightHand > 0) out.hands = { left: leftHand, right: rightHand };
+  return out;
 }
 
 export function headStats(samples: { t: number; yaw: number }[]): HeadStats {

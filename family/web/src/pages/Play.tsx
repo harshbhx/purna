@@ -16,11 +16,12 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { OBJECTS, sideWord } from "@/lib/objects";
+import { SpotTheWhole } from "@/components/purna/spot-the-whole";
 import { BELL_WORDS, bisectWords, CUE_WORDS, measures } from "@/lib/session";
 import type { SessionJson } from "@/lib/types";
 import type { BisectLine } from "../../../../Assets/Scripts/Core/Bisect";
 import { makeSessionId, PurnaEngine } from "../../../../Assets/Scripts/Core/PurnaEngine";
-import { BELL_GAIN, DWELL_S, type BellVolume, type Comfort, type CueMode, type Item, type Preset, type Side, type Theme } from "../../../../Assets/Scripts/Core/PurnaTypes";
+import { BELL_GAIN, DWELL_S, type BellVolume, type HandChoice, type Comfort, type CueMode, type Item, type Preset, type Side, type Theme } from "../../../../Assets/Scripts/Core/PurnaTypes";
 import { scoreSoundCheck, soundCheckPlan, soundCheckWords, type SoundAnswer, type SoundCheckResult } from "../../../../Assets/Scripts/Core/SoundCheck";
 import bellUrl from "../../../../Assets/Audio/bell.wav?url";
 import lightUrl from "../../../../Assets/Audio/light.wav?url";
@@ -109,6 +110,7 @@ export function Play() {
   const [cueMode, setCueMode] = useState<CueMode>("both");
   const [adaptive, setAdaptive] = useState(true);
   const [bellVolume, setBellVolume] = useState<BellVolume>("normal");
+  const [hand, setHand] = useState<HandChoice>("either");
   const [check, setCheck] = useState<{ order: Side[]; answers: SoundAnswer[] } | null>(null);
   const [checkResult, setCheckResult] = useState<SoundCheckResult | null>(null);
   const ob = OBJECTS[theme];
@@ -164,7 +166,7 @@ export function Play() {
     void unlock(); // sounds load in the background; the table never waits for them
     const e = new PurnaEngine({
       seed: Math.floor(Math.random() * 1e6), preset, hintDelayS: 6, drift: false, far: false, side, theme,
-      bisect, large, input: dwell ? "dwell" : "pinch", priorActiveS: readActive(), cueMode, adaptiveDelay: adaptive, bellVolume,
+      bisect, large, input: dwell ? "dwell" : "pinch", priorActiveS: readActive(), cueMode, adaptiveDelay: adaptive, bellVolume, hand,
     });
     if (checkResult) e.setSoundCheck(checkResult);
     engine.current = e;
@@ -474,6 +476,16 @@ export function Play() {
                 <div className="seg">
                   {(["lamps", "cups", "apples"] as Theme[]).map((t) => (
                     <label key={t}><input type="radio" name="play-theme" value={t} checked={theme === t} onChange={() => setTheme(t)} /><span>{OBJECTS[t].label}</span></label>
+                  ))}
+                </div>
+              </fieldset>
+              <SpotTheWhole theme={theme} gap={side} />
+              <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+                <legend className="mb-2 text-[14px] font-medium">Hand you'll use</legend>
+                <p className="m-0 text-[12.5px] text-muted-foreground">Each hand can do differently, so the therapist sees which one was used. The glasses record it for every pinch.</p>
+                <div className="seg">
+                  {([["L", "Left hand"], ["R", "Right hand"], ["either", "Either hand"]] as [HandChoice, string][]).map(([h, word]) => (
+                    <label key={h}><input type="radio" name="play-hand" value={h} checked={hand === h} onChange={() => setHand(h)} /><span>{word}</span></label>
                   ))}
                 </div>
               </fieldset>

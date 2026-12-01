@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api, ApiError, clearKey, getKey, parseImport, setKey, takeFragment } from "@/lib/api";
 import { csvCell, toCsv } from "@/lib/csv";
 import { fix, fmtWhen, pct } from "@/lib/format";
-import { cueWords, measures, progress, soundCheckLine, startWords, therapistRows, toCard } from "@/lib/session";
+import { cueWords, handWords, measures, progress, soundCheckLine, startWords, therapistRows, toCard } from "@/lib/session";
 import type { SessionJson } from "@/lib/types";
 import demoJson from "../web/public/demo/sessions.json";
 
@@ -125,6 +125,15 @@ describe("how the hint was given", () => {
   });
   it("puts the sound check in one line, including a bell heard on the wrong side", () => {
     expect(soundCheckLine(base)).toBe("Bell placed L 3/3, R 3/3 → bell and beam");
+    const old = JSON.parse(JSON.stringify(base)) as SessionJson;
+    delete old.settings.hand; delete old.near.hands;
+    // The hand: counted by the glasses when they could tell, else what was said at setup, else not recorded.
+    expect(handWords(old)).toBe("Not recorded");
+    expect(handWords({ ...old, settings: { ...old.settings, hand: "L" } })).toBe("Left hand (as said at setup)");
+    expect(handWords({ ...old, settings: { ...old.settings, hand: "either" } })).toBe("Either hand (not fixed at setup)");
+    expect(handWords({ ...old, near: { ...old.near, hands: { left: 0, right: 14 } } })).toBe("Right hand (all 14 pinches, seen by the glasses)");
+    expect(handWords({ ...old, settings: { ...old.settings, hand: "R" }, near: { ...old.near, hands: { left: 3, right: 11 } } })).toBe("Both: right 11, left 3 pinches (seen by the glasses)");
+    expect(Object.fromEntries(therapistRows(old))["Hand used"]).toBe("Not recorded");
     const wrong = { ...base, soundCheck: { leftCorrect: 1, leftTotal: 3, rightCorrect: 3, rightTotal: 3, wrongSide: 2, missed: 0, suggested: "light" as const } };
     expect(soundCheckLine(wrong)).toBe("Bell placed L 1/3, R 3/3, 2 heard on the wrong side → beam only");
     expect(Object.fromEntries(therapistRows(wrong))["Sound check"]).toContain("beam only");

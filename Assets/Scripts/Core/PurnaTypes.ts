@@ -14,6 +14,10 @@ export type Cue = "none" | "hint1" | "hint2";
  */
 export type CueMode = "both" | "sound" | "light";
 export const CUE_MODES: CueMode[] = ["both", "sound", "light"];
+/** A hand. On the glasses each pinch records the hand that made it. */
+export type Hand = "L" | "R";
+/** The hand the person means to use, said at setup; "either" when it isn't fixed. Each hand can perform differently. */
+export type HandChoice = Hand | "either";
 /** How loud the bell rings. The therapist sets it: some people need it softer, some louder. */
 export type BellVolume = "soft" | "normal" | "loud";
 export const BELL_VOLUMES: BellVolume[] = ["soft", "normal", "loud"];
@@ -122,6 +126,8 @@ export interface Settings {
   adaptiveDelay: boolean;
   /** How loud the bell rings (BELL_GAIN). */
   bellVolume: BellVolume;
+  /** The hand the person means to use. */
+  hand: HandChoice;
   drift: boolean;
   far: boolean;
   share: boolean;
@@ -149,6 +155,7 @@ export const DEFAULT_SETTINGS: Settings = {
   cueMode: "both",
   adaptiveDelay: false,
   bellVolume: "normal",
+  hand: "either",
   drift: false,
   far: false,
   share: false,
@@ -177,6 +184,7 @@ export function withDefaults(s?: Partial<Settings>): Settings {
     cueMode: DEFAULT_SETTINGS.cueMode,
     adaptiveDelay: DEFAULT_SETTINGS.adaptiveDelay,
     bellVolume: DEFAULT_SETTINGS.bellVolume,
+    hand: DEFAULT_SETTINGS.hand,
     drift: DEFAULT_SETTINGS.drift,
     far: DEFAULT_SETTINGS.far,
     share: DEFAULT_SETTINGS.share,
@@ -199,6 +207,7 @@ export function withDefaults(s?: Partial<Settings>): Settings {
     if (s.cueMode === "both" || s.cueMode === "sound" || s.cueMode === "light") out.cueMode = s.cueMode;
     if (typeof s.adaptiveDelay === "boolean") out.adaptiveDelay = s.adaptiveDelay;
     if (s.bellVolume === "soft" || s.bellVolume === "normal" || s.bellVolume === "loud") out.bellVolume = s.bellVolume;
+    if (s.hand === "L" || s.hand === "R" || s.hand === "either") out.hand = s.hand;
     if (typeof s.drift === "boolean") out.drift = s.drift;
     if (typeof s.far === "boolean") out.far = s.far;
     if (typeof s.share === "boolean") out.share = s.share;

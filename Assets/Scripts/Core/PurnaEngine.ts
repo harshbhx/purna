@@ -20,6 +20,7 @@ import {
   FAR_GAP_CM,
   FAR_SIZE_CM,
   Field,
+  Hand,
   Item,
   NEAR_FIELD,
   PRESETS,
@@ -75,6 +76,12 @@ interface FieldState {
 
 /** Yaw samples are kept at most this often. */
 export const YAW_SAMPLE_S = 0.1;
+
+/** Stamps the hand on a pinch when the caller knows it. */
+function withHand(ev: PinchEvent, hand?: Hand): PinchEvent {
+  if (hand === "L" || hand === "R") ev.hand = hand;
+  return ev;
+}
 
 export class PurnaEngine {
   readonly settings: Settings;
@@ -378,7 +385,7 @@ export class PurnaEngine {
   }
 
   /** A pinch on an item. Returns what happened so the Lens can light, tick or do nothing. */
-  pinch(t: number, itemId: number, yawDeg: number): PinchKind {
+  pinch(t: number, itemId: number, yawDeg: number, hand?: Hand): PinchKind {
     const p = this._phase;
     if (this.pausedAt !== null) return "ignored";
     if (p === "drift") {
@@ -401,20 +408,20 @@ export class PurnaEngine {
     const yaw = isFinite(yawDeg) ? yawDeg : 0;
     if (item.kind === "whole") {
       if (st.lit.indexOf(item.id) >= 0) {
-        st.events.push({ t: tt, id: item.id, r: "revisit", yaw });
+        st.events.push(withHand({ t: tt, id: item.id, r: "revisit", yaw }, hand));
         return "revisit";
       }
       st.lit.push(item.id);
-      st.events.push({ t: tt, id: item.id, r: "lit", yaw });
+      st.events.push(withHand({ t: tt, id: item.id, r: "lit", yaw }, hand));
       this.cues.onLit(t, item.side);
       return "lit";
     }
     if (st.touched[item.id]) {
-      st.events.push({ t: tt, id: item.id, r: "revisit", yaw });
+      st.events.push(withHand({ t: tt, id: item.id, r: "revisit", yaw }, hand));
       return "revisit";
     }
     st.touched[item.id] = true;
-    const ev: PinchEvent = { t: tt, id: item.id, r: "chipped", yaw };
+    const ev: PinchEvent = withHand({ t: tt, id: item.id, r: "chipped", yaw }, hand);
     // Right after lighting a neighbour, a chipped pinch may be the hand slipping, not attention.
     const prev = st.events.length ? st.events[st.events.length - 1] : null;
     if (prev && prev.r === "lit" && tt - prev.t <= SLIP_S) {
@@ -462,7 +469,7 @@ export class PurnaEngine {
       settings: {
         preset: s.preset, hintDelayS: s.hintDelayS, beamStart: s.beamStart, drift: s.drift, far: s.far, seed: s.seed,
         side: s.side, theme: s.theme, bisect: s.bisect, large: s.large, input: s.input,
-        cueMode: s.cueMode, adaptiveDelay: s.adaptiveDelay, bellVolume: s.bellVolume,
+        cueMode: s.cueMode, adaptiveDelay: s.adaptiveDelay, bellVolume: s.bellVolume, hand: s.hand,
       },
       near: this.result("near"),
       far: s.far ? this.result("far") : null,

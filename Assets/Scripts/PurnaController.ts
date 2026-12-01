@@ -3,7 +3,7 @@
 // Slice 1: table, diyas, pinch. (Beam, hints, replay and report are added in later slices.)
 
 import { PurnaEngine, EngineFrame } from "./Core/PurnaEngine";
-import { BELL_GAIN, Item, PinchKind, Phase, Side, Settings, Comfort, yawFromForward } from "./Core/PurnaTypes";
+import { BELL_GAIN, Hand, Item, PinchKind, Phase, Side, Settings, Comfort, yawFromForward } from "./Core/PurnaTypes";
 import { DiyaAssets, DiyaView } from "./DiyaView";
 import { DiyaMeshes, buildDiyaMeshes } from "./DiyaMesh";
 import { BeamView, TABLE_HALF_WIDTH_CM } from "./BeamView";
@@ -75,6 +75,8 @@ export class PurnaController extends BaseScriptComponent {
   @input adaptiveDelay: boolean = true;
   /** How loud the bell rings: "soft", "normal" or "loud". The therapist sets it. */
   @input bellVolume: string = "normal";
+  /** The hand the person means to use: "L", "R" or "either". Each pinch also records the hand that made it. */
+  @input hand: string = "either";
 
   @input camera: SceneObject;
   @input table: SceneObject;
@@ -183,6 +185,7 @@ export class PurnaController extends BaseScriptComponent {
       cueMode: this.cueMode === "sound" || this.cueMode === "light" ? this.cueMode : "both",
       adaptiveDelay: this.adaptiveDelay,
       bellVolume: this.bellVolume === "soft" || this.bellVolume === "loud" ? this.bellVolume : "normal",
+      hand: this.hand === "L" || this.hand === "R" ? this.hand : "either",
       ...settings,
     };
     if (this.fastHints) {
@@ -262,7 +265,7 @@ export class PurnaController extends BaseScriptComponent {
     );
     const near = this.engine.items("near");
     for (const item of near) {
-      this.views.push(new DiyaView(this.field, item, this.assets(), (it) => this.pinchItem(it.id)));
+      this.views.push(new DiyaView(this.field, item, this.assets(), (it, hand) => this.pinchItem(it.id, hand)));
     }
   }
 
@@ -510,10 +513,10 @@ export class PurnaController extends BaseScriptComponent {
   }
 
   /** A pinch (SIK trigger, or a test) on one diya. The engine decides what it means. */
-  pinchItem(id: number): PinchKind | null {
+  pinchItem(id: number, hand?: Hand): PinchKind | null {
     if (!this.engine) return null;
     const t = this.now();
-    const kind = this.engine.pinch(t, id, this.currentYaw());
+    const kind = this.engine.pinch(t, id, this.currentYaw(), hand);
     this.lastPinch = kind;
     print("[Purna] pinch diya " + id + " -> " + kind);
     const view = this.views.find((v) => v.item.id === id);
