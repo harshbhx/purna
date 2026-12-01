@@ -98,6 +98,31 @@ describe("cue mode", () => {
     expect(s.adaptiveDelay).toBe(false);
   });
 
+  it("records the hand behind each pinch, and the hand said at setup", () => {
+    expect(withDefaults({}).hand).toBe("either");
+    expect(withDefaults({ hand: "R" }).hand).toBe("R");
+    expect(withDefaults({ hand: "both" as never }).hand).toBe("either");
+    const e = new PurnaEngine({ hand: "R", seed: 4 });
+    e.start(0);
+    const whole = e.items("near").filter((i) => i.kind === "whole");
+    const chipped = e.items("near").filter((i) => i.kind === "chipped");
+    e.pinch(1, whole[0].id, 0, "R");
+    e.pinch(2, whole[1].id, 0, "L");
+    e.pinch(3, whole[1].id, 0, "R"); // a revisit keeps its hand too
+    e.pinch(9, chipped[0].id, 0, "R");
+    e.pinch(10, whole[2].id, 0); // unknown: the browser, or look to light
+    e.pinch(11, whole[3].id, 0, "X" as never);
+    const r = e.report("2026-12-01T10:00:00.000Z", "s_hand");
+    expect(r.settings.hand).toBe("R");
+    expect(r.near.events.map((ev) => ev.hand)).toEqual(["R", "L", "R", "R", undefined, undefined]);
+    expect(r.near.hands).toEqual({ left: 1, right: 3 });
+    // No hand known for any pinch: the count is left out, not shown as zero.
+    const b = new PurnaEngine({ seed: 4 });
+    b.start(0);
+    b.pinch(1, b.items("near")[0].id, 0);
+    expect(b.report("2026-12-01T10:00:00.000Z", "s_nohand").near.hands).toBeUndefined();
+  });
+
   it("takes the therapist's bell loudness, and falls back to normal", () => {
     expect(withDefaults({}).bellVolume).toBe("normal");
     expect(withDefaults({ bellVolume: "soft" }).bellVolume).toBe("soft");

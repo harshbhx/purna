@@ -5,7 +5,7 @@
 // draws and sounds the result.
 
 import { Interactable } from "SpectaclesInteractionKit.lspkg/Components/Interaction/Interactable/Interactable";
-import { Item, Side } from "./Core/PurnaTypes";
+import { Hand, Item, Side } from "./Core/PurnaTypes";
 import { DiyaMeshes } from "./DiyaMesh";
 
 export interface DiyaAssets {
@@ -57,7 +57,7 @@ export class DiyaView {
   private phase: number;
   private size: number;
 
-  constructor(parent: SceneObject, item: Item, a: DiyaAssets, onPinch: (item: Item) => void) {
+  constructor(parent: SceneObject, item: Item, a: DiyaAssets, onPinch: (item: Item, hand?: Hand) => void) {
     this.item = item;
     this.assets = a;
     this.phase = item.id * 0.7;
@@ -119,7 +119,11 @@ export class DiyaView {
     col.fitVisual = false;
     const it = this.root.createComponent(Interactable.getTypeName()) as Interactable;
     it.targetingMode = 3; // direct (touch) and indirect (ray)
-    it.onTriggerStart.add(() => onPinch(this.item));
+    // SIK says which hand pinched (InteractorInputType: LeftHand = 1, RightHand = 2); each hand can perform differently.
+    it.onTriggerStart.add((e) => {
+      const type = e && e.interactor ? e.interactor.inputType : 0;
+      onPinch(this.item, type === 1 ? "L" : type === 2 ? "R" : undefined);
+    });
 
     this.applyColors();
   }

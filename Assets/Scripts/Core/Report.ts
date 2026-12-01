@@ -3,7 +3,7 @@
 
 import { FieldResult, HeadStats } from "./Metrics";
 import { BisectResult } from "./Bisect";
-import { BellVolume, Comfort, CueMode, InputMode, Preset, Side, Theme } from "./PurnaTypes";
+import { BellVolume, HandChoice, Comfort, CueMode, InputMode, Preset, Side, Theme } from "./PurnaTypes";
 import { SoundCheckResult } from "./SoundCheck";
 
 export const SESSION_SCHEMA = "purna.session.v1";
@@ -32,6 +32,8 @@ export interface SessionJson {
     adaptiveDelay?: boolean;
     /** How loud the bell rang; absent (older builds) means "normal". */
     bellVolume?: BellVolume;
+    /** The hand the person meant to use; absent (older builds) means it wasn't asked. */
+    hand?: HandChoice;
   };
   near: FieldResult;
   far: FieldResult | null;

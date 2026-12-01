@@ -98,6 +98,21 @@ function extras(s: SessionJson): { label: string; value: string }[] {
 
 const cols = (a: (number | null)[]) => a.map((t) => (t === null ? "–" : t.toFixed(1) + " s")).join(" / ");
 
+/** Which hand did the pinching: counted by the glasses when they could tell, else what was said at setup. */
+export function handWords(s: SessionJson): string {
+  const h = s.near.hands;
+  if (h && h.left + h.right > 0) {
+    if (h.left === 0) return `Right hand (all ${h.right} pinches, seen by the glasses)`;
+    if (h.right === 0) return `Left hand (all ${h.left} pinches, seen by the glasses)`;
+    return `Both: right ${h.right}, left ${h.left} pinches (seen by the glasses)`;
+  }
+  const said = s.settings.hand;
+  if (said === "L") return "Left hand (as said at setup)";
+  if (said === "R") return "Right hand (as said at setup)";
+  if (said === "either") return "Either hand (not fixed at setup)";
+  return "Not recorded";
+}
+
 export function therapistRows(s: SessionJson): [string, string][] {
   const n = s.near;
   const rows: [string, string][] = [
@@ -130,6 +145,7 @@ export function therapistRows(s: SessionJson): [string, string][] {
   if (s.far) rows.push(["Far board found", `L ${s.far.leftHits}/${s.far.leftTotal}, R ${s.far.rightHits}/${s.far.rightTotal}, CoC ${fix(s.far.coc)}`]);
   if (s.drift) rows.push(["Warm-up flickers", `${s.drift.hits} caught of ${s.drift.flickers} (${s.drift.misses} misses)`]);
   if (s.bisection) rows.push(["Line halving, mean deviation", `${s.bisection.meanDevPct === null ? "–" : (s.bisection.meanDevPct > 0 ? "+" : "") + s.bisection.meanDevPct.toFixed(1) + "%"} (${s.bisection.lines.filter((l) => l.mark !== null).length} of ${s.bisection.lines.length} lines; + is right${s.bisection.corrections ? `; ${s.bisection.corrections} mark${s.bisection.corrections === 1 ? "" : "s"} corrected` : ""})`]);
+  rows.push(["Hand used", handWords(s)]);
   rows.push(["Possible slips", String(s.near.possibleSlips ?? 0)]);
   if (s.rest) rows.push(["Pauses", `${s.rest.pauses} (${s.rest.pausedS.toFixed(0)} s)`]);
   rows.push(["Felt afterwards", s.comfort ? COMFORT_WORDS[s.comfort] : "Not asked"]);

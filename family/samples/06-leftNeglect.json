@@ -18,7 +18,8 @@
     "input": "pinch",
     "cueMode": "both",
     "adaptiveDelay": false,
-    "bellVolume": "normal"
+    "bellVolume": "normal",
+    "hand": "either"
   },
   "near": {
     "endedBy": "timeout",
