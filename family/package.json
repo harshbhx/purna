@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "vite build && wrangler dev",
     "test": "vitest run",
+    "test:changed": "vitest run --changed origin/main --passWithNoTests && vitest run -c vitest.web.config.ts --changed origin/main --passWithNoTests",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.web.json && tsc --noEmit -p tsconfig.node.json",
     "db:migrate:local": "wrangler d1 migrations apply purna --local",
     "db:migrate:remote": "wrangler d1 migrations apply purna --remote",

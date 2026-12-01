@@ -17,8 +17,52 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # A pull request runs only the suites for what it touches. Anything that reaches the shared engine
+  # (Assets/Scripts/Core) runs everything that depends on it, and so does a change to this workflow.
+  # Pushes to main and manual runs always run every suite, before Workers Builds deploys.
+  changes:
+    name: What this change touches
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      core: ${{ steps.pick.outputs.core }}
+      family: ${{ steps.pick.outputs.family }}
+      scripts: ${{ steps.pick.outputs.scripts }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: pick
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.base_ref }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then
+            git diff --name-only "origin/$BASE...HEAD" > changed.txt
+          else
+            echo "(every file: not a pull request)" > changed.txt
+          fi
+          all=$([ "$EVENT" = "pull_request" ] || echo 1)
+          hit() { [ -n "$all" ] || grep -qE "$1" changed.txt; }
+          shared='^(Assets/Scripts/Core/|\.github/workflows/)'
+          core=false; family=false; scripts=false
+          if hit "$shared|^tools/|^docs/img/bench\.svg|^family/web/public/img/bench\.svg"; then core=true; fi
+          if hit "$shared|^family/"; then family=true; fi
+          if hit '^\.github/workflows/|^tools/.*\.sh$'; then scripts=true; fi
+          { echo "core=$core"; echo "family=$family"; echo "scripts=$scripts"; } >> "$GITHUB_OUTPUT"
+          {
+            echo "### What this change touches"
+            echo "| Suite | Runs |"; echo "|---|---|"
+            echo "| Core logic + patient bench | $core |"
+            echo "| Purna Family + end to end | $family |"
+            echo "| Shell scripts | $scripts |"
+            echo; echo "<details><summary>Changed files</summary>"; echo; sed 's/^/- /' changed.txt; echo "</details>"
+          } >> "$GITHUB_STEP_SUMMARY"
+
   core:
     name: Core logic + patient bench
+    needs: changes
+    if: needs.changes.outputs.core == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
@@ -51,6 +95,8 @@ jobs:
 
   family:
     name: Purna Family (Worker, D1, web code)
+    needs: changes
+    if: needs.changes.outputs.family == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
@@ -78,7 +124,8 @@ jobs:
 
   e2e:
     name: End-to-end (Chrome, phone + desktop)
-    needs: family
+    needs: [changes, family]
+    if: needs.changes.outputs.family == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -106,6 +153,8 @@ jobs:
 
   scripts:
     name: Shell scripts
+    needs: changes
+    if: needs.changes.outputs.scripts == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
