@@ -41,12 +41,12 @@ The checks run on every change: for example, on every layout the left-neglect se
 
 | Part | Tests | What they cover |
 |---|---|---|
-| The engine (the logic the glasses run) | 134 | Table layouts on 500 random seeds at every level (and in large mode on every seed), hint timing to the frame, the adaptive wait and its log, bell-only and beam-only hints, the sound check, beam fading, left and right sides, every measure, line halving, pause and breaks, the comfort check, possible slips, look to light, the attention map, the next-session choice, and each sound against its design. 99% of the engine's lines run under test |
+| The engine (the logic the glasses run) | 135 | Table layouts on 500 random seeds at every level (and in large mode on every seed), hint timing to the frame, the adaptive wait and its log, bell-only and beam-only hints, the sound check, beam fading, left and right sides, every measure, line halving, pause and breaks, the comfort check, possible slips, look to light, the attention map, the next-session choice, and each sound against its design. 99% of the engine's lines run under test |
 | The server and database | 88 | Every route and error, field-by-field checks on every session, the engine-to-server contract over every level and add-on, rate limits, data clean-up, and the therapist's next-session plan |
-| The website's components | 88 | Charts and replays, the attention map over time, the family and therapist views, the one-page summary, leaving tired days out, the browser table on the real engine, the docs, all five languages, light and dark |
+| The website's components | 90 | Charts and replays, the attention map over time, the family and therapist views, the one-page summary, leaving tired days out, the browser table on the real engine, the docs, all five languages, light and dark |
 | The website end to end | 57 on a phone and a desktop | Real Chrome against the real build: pairing, sharing with a doctor, notes, the next-session plan, the printed summary, deleting everything, the browser table with line halving, pause, Feel neglect and the comfort check, a keyboard-only walk |
 
-Every change runs all 367 tests on GitHub before it can be merged, and the live site is checked after each release and once a day.
+Every change runs all 370 tests on GitHub before it can be merged, and the live site is checked after each release and once a day.
 
 ## Accessibility checks
 
