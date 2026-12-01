@@ -1,0 +1,30 @@
+{
+ "asOf": "1 Dec 2026",
+ "emails": 125,
+ "countries": ["India", "Italy", "Switzerland", "USA", "Germany", "Belgium", "France", "UK", "Netherlands", "Canada", "Japan", "Australia", "Spain", "Finland", "Hong Kong", "South Korea", "Israel", "Hungary", "Iceland", "Norway", "Uganda", "Denmark", "Lithuania", "Brazil"],
+ "people": [
+  { "name": "Dr. Ivan De Boi and colleagues", "role": "Postdoctoral Research Fellow (FWO), University of Antwerp", "named": true },
+  { "name": "Dr. Peii (Peggy) Chen", "role": "Kessler Foundation, Center for Stroke Rehabilitation Research", "named": true },
+  { "name": "Dr. Brigitte Kaufmann", "role": "Project Leader, SNSF Ambizione, University of Lucerne", "named": true },
+  { "name": "Dr. Edwin Dalmaijer", "role": "Senior Lecturer in Psychology and Neuroscience, University of Bristol", "named": true },
+  { "name": "A neuropsychologist", "role": "who leads a neurovisual rehabilitation service", "named": false },
+  { "name": "A cognitive neuropsychologist", "role": "at a German university hospital, studying apraxia and neglect", "named": false },
+  { "name": "A neuropsychologist", "role": "at an Italian university, who validated the Mean Position of Hits", "named": false },
+  { "name": "A rehabilitation physician", "role": "deputy head of a neurological rehabilitation department", "named": false },
+  { "name": "A neuropsychologist", "role": "at a Dutch university, studying XR training for neglect", "named": false },
+  { "name": "A senior researcher", "role": "in neglect assessment, at a Dutch university medical centre", "named": false }
+ ],
+ "changes": [
+  { "pr": 139, "text": "A sound check before the bell" },
+  { "pr": 141, "text": "The attention map over time" },
+  { "pr": 143, "text": "A field cut, never read as neglect" },
+  { "pr": 145, "text": "Where the search began" },
+  { "pr": 149, "text": "Marks you can move or undo" },
+  { "pr": 151, "text": "The therapist sets the bell's loudness" },
+  { "pr": 153, "text": "A denser table: 40 lamps" },
+  { "pr": 157, "text": "The hand behind every pinch" },
+  { "pr": 164, "text": "Plain odds; feedback co-designed" },
+  { "pr": 175, "text": "One plain line, a Challenge level, the absolute score" }
+ ],
+ "tests": { "total": 387, "coverage": 99, "parts": [["140", "engine and bench"], ["88", "server"], ["93", "web"], ["66 × 2", "end to end, axe in light and dark"]] }
+}

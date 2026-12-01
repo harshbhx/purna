@@ -3,8 +3,8 @@ import { AbsoluteFill, Audio, getStaticFiles, Sequence, staticFile } from "remot
 import { lineTimes, sceneFrames, starts, TOTAL } from "./lib";
 import { SCRIPT, type SceneId, type SceneScript } from "./script";
 import { C, F } from "./theme";
-import { Caption, useFonts } from "./ui";
-import { contentStyle, Cover, usePhase } from "./transitions";
+import { Caption, Grain, useFonts } from "./ui";
+import { useLight } from "./transitions";
 import { Asked } from "./scenes/Asked";
 import { Bench } from "./scenes/Bench";
 import { Built } from "./scenes/Built";
@@ -33,23 +33,19 @@ export const SCENES: Record<SceneId, React.FC<{ s: SceneScript }>> = {
 
 const hasMix = () => getStaticFiles().some((f) => f.name === "mix.wav");
 
-/** One scene, its captions and a soft vignette, arriving and leaving by the scene changes. Rendered alone
- *  (S-<id>) or inside the whole film: either way it looks the same, frame for frame. */
+/** One scene with its captions and the film's finish (a soft vignette, grain over everything). Rendered
+ *  alone (S-<id>) or inside the whole film: either way it looks the same, frame for frame. */
 export const SceneFrame: React.FC<{ s: SceneScript }> = ({ s }) => {
   const Scene = SCENES[s.id];
   const k = SCRIPT.findIndex((x) => x.id === s.id);
-  const next = SCRIPT[k + 1]?.into ?? "iris";
-  const { pin, pout } = usePhase(sceneFrames(s));
-  const look = pout > 0 ? contentStyle(next, pout, "out") : contentStyle(s.into, pin, "in");
+  const light = useLight(sceneFrames(s), k === 0 ? "cut" : s.into, SCRIPT[k + 1]?.into ?? "end");
   return (
-    <AbsoluteFill style={{ background: C.night, color: C.cream, fontFamily: F.sans }}>
-      <AbsoluteFill style={look}>
-        <Scene s={s} />
-        <AbsoluteFill style={{ background: "radial-gradient(120% 95% at 50% 45%, transparent 62%, rgba(8,5,3,.55))", pointerEvents: "none" }} />
-        <Caption lines={lineTimes(s)} />
-      </AbsoluteFill>
-      {k > 0 ? <Cover kind={s.into} p={pin} role="in" /> : null}
-      <Cover kind={next} p={pout} role="out" />
+    <AbsoluteFill style={{ background: "#050302", color: C.cream, fontFamily: F.sans }}>
+      <Scene s={s} />
+      <AbsoluteFill style={{ background: "radial-gradient(125% 100% at 50% 46%, transparent 58%, rgba(5,3,2,.5))", pointerEvents: "none" }} />
+      <Caption lines={lineTimes(s)} />
+      <Grain />
+      {light < 1 ? <AbsoluteFill style={{ background: "#000", opacity: 1 - light }} /> : null}
     </AbsoluteFill>
   );
 };
@@ -69,7 +65,7 @@ export const Single: React.FC<{ id: SceneId }> = ({ id }) => {
 export const Film: React.FC = () => {
   useFonts();
   return (
-    <AbsoluteFill style={{ background: C.night }}>
+    <AbsoluteFill style={{ background: "#050302" }}>
       {SCRIPT.map((s, k) => (
         <Sequence key={s.id} from={starts[k]} durationInFrames={sceneFrames(s)} name={s.id}>
           <SceneFrame s={s} />

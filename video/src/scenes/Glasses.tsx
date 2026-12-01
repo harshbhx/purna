@@ -2,16 +2,22 @@
 import React from "react";
 import { useCurrentFrame } from "remotion";
 import { cue, prog } from "../lib";
+import { Backdrop } from "../kit";
 import type { SceneScript } from "../script";
 import { C, F } from "../theme";
-import { Diya, DiyaDefs, Line, Room } from "../ui";
+import { Diya, DiyaDefs, GLASS, Line, soft } from "../ui";
 
 const View: React.FC<{ p: number; t: number }> = ({ p, t }) => (
   <svg viewBox="0 0 300 220" width={300} height={220}>
-    <path d={`M150 60 L${150 - 130 * p} 200 L${150 + 130 * p} 200 Z`} fill="rgba(232,163,61,.16)" />
-    <circle cx={150} cy={48} r={30} fill={C.clay} stroke={C.muted} strokeWidth={4} />
-    <rect x={118} y={40} width={64} height={16} rx={8} fill={C.gold} />
-    <path d={`M${150 - 50} 200 Q150 ${200 - 18 * Math.sin(t)} ${150 + 50} 200`} stroke={C.line2} strokeWidth={4} fill="none" />
+    <defs><linearGradient id="gl-cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={C.gold} stopOpacity=".5" /><stop offset="1" stopColor={C.gold} stopOpacity="0" /></linearGradient></defs>
+    <path d={`M96 66 L${150 - 132 * p} 208 L${150 + 132 * p} 208 L204 66 Z`} fill="url(#gl-cone)" opacity={0.75} />
+    {/* the glasses, seen from the wearer's side */}
+    <g fill="rgba(20,14,10,.85)" stroke={C.cream} strokeWidth={5} strokeLinejoin="round">
+      <rect x={78} y={34} width={64} height={42} rx={15} /><rect x={158} y={34} width={64} height={42} rx={15} />
+    </g>
+    <path d="M142 50 Q150 42 158 50 M78 46 L52 38 M222 46 L248 38" fill="none" stroke={C.cream} strokeWidth={5} strokeLinecap="round" />
+    <DiyaDefs />
+    <Diya x={150} y={168} s={4.6} lit={Math.max(0, p * 1.4 - 0.4)} sway={Math.sin(t * 3) * 3} />
   </svg>
 );
 const World: React.FC<{ p: number; f: number }> = ({ p, f }) => (
@@ -25,7 +31,7 @@ const Free: React.FC<{ p: number; t: number }> = ({ p, t }) => (
   <svg viewBox="0 0 300 220" width={300} height={220}>
     {[-1, 1].map((k) => (
       <g key={k} transform={`translate(${150 + k * 62} ${130 - 10 * p}) scale(${k} 1) rotate(${-8 + 4 * Math.sin(t + k)})`}>
-        <path d="M-26 60 L-30 0 Q-30 -10 -22 -10 Q-15 -10 -15 0 L-15 -40 Q-15 -50 -7 -50 Q1 -50 1 -40 L1 -46 Q1 -56 9 -56 Q17 -56 17 -46 L17 -38 Q17 -46 25 -46 Q33 -46 33 -36 L33 20 Q33 50 10 60 Z" fill={C.clay} stroke={C.muted} strokeWidth={4} strokeLinejoin="round" />
+        <path d="M-26 60 L-30 0 Q-30 -10 -22 -10 Q-15 -10 -15 0 L-15 -40 Q-15 -50 -7 -50 Q1 -50 1 -40 L1 -46 Q1 -56 9 -56 Q17 -56 17 -46 L17 -38 Q17 -46 25 -46 Q33 -46 33 -36 L33 20 Q33 50 10 60 Z" fill="#3A2A1E" stroke={C.muted} strokeWidth={4} strokeLinejoin="round" />
       </g>
     ))}
   </svg>
@@ -40,20 +46,18 @@ export const Glasses: React.FC<{ s: SceneScript }> = ({ s }) => {
     { at: cue(s, 2), title: "It leaves your body free", note: "No controller, no screen to hold" },
   ];
   return (
-    <>
-      <Room glowX={0.5} glowY={0.55}>
-        <Line text="Why glasses?" from={0.3} y={110} w={1680} size={96} align="center" x={120} />
-        {cols.map((c, i) => {
-          const p = prog(frame, c.at, 0.7);
-          return (
-            <div key={i} style={{ position: "absolute", left: 150 + i * 560, top: 300, width: 500, height: 520, borderRadius: 28, background: `rgba(243,233,220,${0.03 + 0.04 * p})`, border: `1.5px solid ${p > 0.5 ? "rgba(232,163,61,.45)" : C.line}`, opacity: 0.25 + 0.75 * p, transform: `translateY(${(1 - p) * 26}px)`, display: "flex", flexDirection: "column", alignItems: "center", paddingTop: 50 }}>
-              {i === 0 ? <View p={p} t={t} /> : i === 1 ? <World p={p} f={frame} /> : <Free p={p} t={t} />}
-              <div style={{ fontFamily: F.display, fontVariationSettings: '"SOFT" 100', fontSize: 46, color: C.cream, marginTop: 34, textAlign: "center", padding: "0 20px" }}>{c.title}</div>
-              <div style={{ fontFamily: F.sans, fontSize: 28, color: C.muted, marginTop: 14 }}>{c.note}</div>
-            </div>
-          );
-        })}
-      </Room>
-    </>
+    <Backdrop level={0.85} exposure={0.85} blur={5} dim={0.34} view={{ cx: 960, cy: 400, from: 1.06, to: 1.12 }}>
+      <Line text="Why glasses?" from={0.3} y={100} w={1680} size={104} align="center" x={120} />
+      {cols.map((c, i) => {
+        const p = prog(frame, c.at, 0.7);
+        return (
+          <div key={i} style={{ position: "absolute", left: 150 + i * 560, top: 300, width: 500, height: 540, borderRadius: 28, ...GLASS, borderColor: p > 0.5 ? "rgba(232,163,61,.5)" : "rgba(243,233,220,.11)", opacity: 0.35 + 0.65 * p, transform: `translateY(${(1 - p) * 26}px)`, display: "flex", flexDirection: "column", alignItems: "center", paddingTop: 54 }}>
+            {i === 0 ? <View p={p} t={t} /> : i === 1 ? <World p={p} f={frame} /> : <Free p={p} t={t} />}
+            <div style={{ ...soft, fontWeight: 500, fontSize: 48, color: C.cream, marginTop: 34, textAlign: "center", padding: "0 20px" }}>{c.title}</div>
+            <div style={{ fontFamily: F.sans, fontSize: 29, color: C.muted, marginTop: 14 }}>{c.note}</div>
+          </div>
+        );
+      })}
+    </Backdrop>
   );
 };

@@ -1,10 +1,13 @@
 node_modules/
 out/
-# made by npm run assets, npm run voice and npm run score
+scripts/__pycache__/
+# made by npm run assets, plates, try, voice and score
 public/lens.mp4
+public/both.mp4
+public/try.mp4
 public/img/
+public/grain/
+public/plates/
 public/fonts/*.woff2
 public/vo/*.wav
 public/mix.wav
-public/both.mp4
-public/front.mp4

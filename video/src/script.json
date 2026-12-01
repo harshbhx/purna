@@ -10,7 +10,7 @@
    "id": "hook",
    "min": 7,
    "vo": [
-    "After a stroke on the right side of the brain, about half of people stop noticing the left side of their world.",
+    "After a stroke on the right side of the brain, about four in ten people stop noticing the left side of their world.",
     "Most of them don't know it's happening."
    ],
    "into": "cut"
@@ -21,7 +21,7 @@
    "vo": [
     "This is Purna: practice for noticing the left side, at home, on Snap Spectacles."
    ],
-   "into": "iris"
+   "into": "dip"
   },
   {
    "id": "problem",
@@ -30,7 +30,7 @@
     "It's called left spatial neglect.",
     "Half the plate is left uneaten. Half the page goes unread."
    ],
-   "into": "seam"
+   "into": "cut"
   },
   {
    "id": "paper",
@@ -39,7 +39,7 @@
     "In the clinic, therapists train it on paper: find every target on the sheet.",
     "But between visits, there's almost nothing to practise with at home."
    ],
-   "into": "sweep"
+   "into": "cut"
   },
   {
    "id": "lift",
@@ -47,7 +47,7 @@
    "vo": [
     "So Purna lifts the sheet off the paper, and lays it on your own table, as clay lamps."
    ],
-   "into": "lift"
+   "into": "cut"
   },
   {
    "id": "task",
@@ -56,7 +56,7 @@
     "Light every whole lamp with a pinch. Leave the chipped ones.",
     "There are no words to read, so aphasia doesn't get in the way."
    ],
-   "into": "sweep"
+   "into": "dip"
   },
   {
    "id": "hint",
@@ -73,7 +73,7 @@
    "vo": [
     "Seen from the front, you can watch the head find the left."
    ],
-   "into": "seam"
+   "into": "cut"
   },
   {
    "id": "replay",
@@ -99,7 +99,7 @@
     "They draw in your own world, on your own table.",
     "And they leave your body free. No controller, no screen to hold."
    ],
-   "into": "iris"
+   "into": "dip"
   },
   {
    "id": "family",
@@ -109,7 +109,7 @@
     "The family sees one plain sentence and a trend.",
     "The therapist gets a read-only link, with every number a cancellation test gives."
    ],
-   "into": "sweep"
+   "into": "cut"
   },
   {
    "id": "plan",
@@ -118,17 +118,17 @@
     "We planned Purna with the Devpost plan-lens skill: the user, the moment, five done criteria.",
     "Then CLAD built it in Lens Studio, through the Lens Studio MCP."
    ],
-   "into": "lift"
+   "into": "dip"
   },
   {
    "id": "asked",
    "min": 8,
    "vo": [
     "Then we asked the people who study neglect.",
-    "More than a hundred personal emails, to researchers and clinicians in over twenty countries.",
-    "Nine of them wrote back with real feedback."
+    "{emails} personal emails, to researchers and clinicians in {countries} countries.",
+    "{repliers} of them wrote back with real feedback."
    ],
-   "into": "iris"
+   "into": "dip"
   },
   {
    "id": "changed",
@@ -136,17 +136,17 @@
    "vo": [
     "Every reply became a change.",
     "A sound check before the bell. The hand behind every pinch. A denser table, for a finer measure. Marks you can undo.",
-    "Nine replies. Nine merged pull requests."
+    "{repliers} replies. {changes} merged pull requests."
    ],
-   "into": "seam"
+   "into": "cut"
   },
   {
    "id": "thanks",
    "min": 10,
    "vo": [
-    "Thank you to the nine people who took the time to write back."
+    "Thank you to the {repliers} people who took the time to write back."
    ],
-   "into": "sweep"
+   "into": "cut"
   },
   {
    "id": "bench",
@@ -154,33 +154,33 @@
    "vo": [
     "On a bench of simulated players, the engine tells three search styles apart, over two hundred layouts each."
    ],
-   "into": "lift"
+   "into": "dip"
   },
   {
    "id": "built",
    "min": 8,
    "vo": [
-    "Three hundred and eighty-one automated tests, with ninety-nine percent of the engine's lines covered.",
+    "{tests} automated tests, with ninety-nine percent of the engine's lines covered.",
     "And they're smart: each change runs only the tests it affects. Touch the shared engine, and everything that depends on it runs."
    ],
-   "into": "seam"
+   "into": "cut"
   },
   {
    "id": "try",
-   "min": 5.5,
+   "min": 7.0,
    "vo": [
     "You can try a round right now, in any browser, at purna.byharsh.cv."
    ],
-   "into": "sweep"
+   "into": "cut"
   },
   {
    "id": "close",
-   "min": 7,
+   "min": 8.5,
    "vo": [
     "Purna means whole.",
     "Every lamp, on both sides."
    ],
-   "into": "iris"
+   "into": "dip"
   }
  ]
 }

@@ -18,7 +18,9 @@ LEAD, GAP = 0.3, 0.22  # the same numbers as src/lib.ts
 # How a few words are said: the script stays readable, the voice gets the spelling it needs.
 SAY = {"purna.byharsh.cv": "purna dot by harsh dot C V", "Purna": "Poorna", "CLAD": "Clad", "MCP": "M C P", "plan-lens": "plan lens"}
 
-cfg = json.loads((ROOT / "src/script.json").read_text())
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from script import load
+cfg, _ = load()
 v = cfg["voice"]
 only = set(sys.argv[sys.argv.index("--only") + 1].split(",")) if "--only" in sys.argv else None
 kdir = Path(os.environ.get("KOKORO_DIR", Path.home() / "tts"))

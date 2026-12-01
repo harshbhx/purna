@@ -3,7 +3,9 @@ import json, math
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 LEAD, GAP, PAD = 0.3, 0.22, 0.45  # src/lib.ts
-sc = json.loads((ROOT / "src/script.json").read_text())["scenes"]
+import sys; sys.path.insert(0, str(Path(__file__).resolve().parent))
+from script import load
+sc = load()[0]["scenes"]
 v = json.loads((ROOT / "src/voice.json").read_text())
 ts = lambda x: f"{int(x // 3600):02d}:{int(x % 3600 // 60):02d}:{int(x % 60):02d},{int(round(x % 1 * 1000)) % 1000:03d}"
 t, n = 0.0, 1

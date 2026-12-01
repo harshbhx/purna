@@ -16,7 +16,9 @@ SR, FPS = 48000, 30
 LEAD, GAP, PAD = 0.3, 0.22, 0.45  # the same numbers as src/lib.ts
 rng = np.random.default_rng(11)
 
-scenes = json.loads((ROOT / "src/script.json").read_text())["scenes"]
+import sys; sys.path.insert(0, str(Path(__file__).resolve().parent))
+from script import load
+_cfg, research = load(); scenes = _cfg["scenes"]
 voice = json.loads((ROOT / "src/voice.json").read_text())
 
 # --- the timeline, exactly as the film computes it ---
@@ -99,6 +101,12 @@ def flame():
     n = int(1.2 * SR); a = np.arange(n) / n
     x = lp(hp(rng.standard_normal(n), 120), 900) * np.sin(np.pi * a) ** 2 * 0.6 + tone(110, n) * env(n, 0.05, 0.4) * 0.5
     return x
+def catch(m):
+    """A wick catching: a short breath of flame, and under it one soft note, so a row of lamps lighting is a phrase."""
+    n = int(1.1 * SR)
+    x = lp(hp(rng.standard_normal(n), 300), 2400) * env(n, 0.004, 0.07) * 0.5
+    x += (tone(hz(m), n) + 0.35 * tone(hz(m) * 2.0, n) + 0.12 * tone(hz(m) * 3.01, n)) * env(n, 0.003, 0.28) * 0.5
+    return x
 def bell():
     n = int(4 * SR); f0 = hz(81)
     return sum(tone(f0 * r, n) * g * env(n, 0.002, d) for r, g, d in ((1, 1, 1.4), (2.76, 0.5, 0.7), (5.4, 0.25, 0.35), (0.5, 0.35, 1.8)))
@@ -107,29 +115,77 @@ def tick(m=86):
 def whoosh(d=0.8):
     n = int(d * SR); a = np.arange(n) / n
     return lp(hp(rng.standard_normal(n), 400), 2600) * np.sin(np.pi * a) ** 2
-# every scene change has its own sound, centred on the cut (each scene's "into" in src/script.json)
+def scratch():
+    n = int(0.11 * SR); a = np.arange(n) / n
+    return lp(hp(rng.standard_normal(n), 1800), 5200) * np.sin(np.pi * a) ** 1.5
+def swell(notes, d=5.0):
+    """A warm chord that opens slowly and rings out: for the name, and for the table made whole."""
+    n = int(d * SR); a = np.arange(n) / SR
+    e = np.minimum(1, a / 0.9) * np.exp(-np.maximum(0, a - 0.9) / (d * 0.32))
+    x = sum(tone(hz(m) * k, n, rng.random() * 6) * (0.5 if m < 55 else 0.32) for m in notes for k in (0.998, 1.002))
+    return lp(x * e, 1500)
+S = lambda scene, sec: start[scene] + sec      # a scene's own clock, as the scene files use it
+local = lambda scene, absolute: absolute - start[scene]
+
+# the light dips between chapters (each scene's "into" in src/script.json): a low breath across the dark
 for sc in scenes[1:]:
-    k, t0 = sc.get("into", "cut"), start[sc["id"]]
-    if k == "cut": continue
-    w = whoosh(0.9); m = len(w); i = int((t0 - 0.45) * SR)
-    if k == "sweep":   # right to left, as the light travels
-        fx[i:i + m, 0] += w * np.linspace(0.2, 1, m) * 0.05; fx[i:i + m, 1] += w * np.linspace(1, 0.2, m) * 0.05
-    elif k == "seam":  # the halves meet in the middle, then part
-        fx[i:i + m, 0] += w * 0.04; fx[i:i + m, 1] += w * 0.04
-    elif k == "iris":  # the frame closes on a flame
-        put(fx, t0 - 0.2, flame(), 0.07)
-    elif k == "lift":  # the page lies down
-        put(fx, t0 - 0.45, lp(w, 900), 0.06)
-for i in range(9):  # a lamp lights by each name in the credits
-    put(fx, start["thanks"] + 0.95 + i * 0.32 + 0.1, tick(84 + (i % 4) * 2), 0.035, pan=-0.6 + (i % 3) * 0.6)
-put(fx, start["title"] + 0.25, flame(), 0.12)
-put(fx, start["close"] + 0.2, flame(), 0.12)
-put(fx, at("hint", 0, "a soft bell"), bell(), 0.10, pan=-0.95)  # the bell rings from the left
-for i in range(9):  # nine lamps light as the replies are counted
-    put(fx, cue("asked", 2) - 0.2 + (i + 0.5) * 1.6 / 9, tick(86 + (i % 3) * 3), 0.05, pan=0.8 - i * 0.2)
-T0, STEP = start["try"] + 1.3, 0.42
-for i in range(6): put(fx, T0 + i * STEP + 0.21, tick(88), 0.05, pan=0.5 - i * 0.18)
-for i in range(9): put(fx, start["changed"] + cue("changed", 1) - start["changed"] - 0.3 + i * ((cue("changed", 2) + 0.6 - cue("changed", 1) + 0.3) / 9), tick(93), 0.03)
+    if sc.get("into", "cut") != "dip": continue
+    w = lp(whoosh(1.1), 700); put(fx, start[sc["id"]] - 0.55, w, 0.07)
+
+# hook: the right-hand lamps catch one by one (src/scenes/Hook.tsx)
+t_num = local("hook", at("hook", 0, "about four"))
+for k, x in enumerate([0.15, t_num - 0.2, t_num + 0.5, t_num + 1.2, t_num + 1.9, t_num + 2.5]):
+    put(fx, S("hook", x), catch(PENTA[k % 5]), 0.07, pan=0.25 + 0.1 * k)
+# title: one flame, then the name (src/scenes/Title.tsx)
+put(fx, S("title", 0.3), flame(), 0.12, pan=-0.4)
+put(music, S("title", 0.8), swell([38, 50, 57, 62, 66]), 0.03)
+# paper: the pencil crosses out the right half of the sheet (src/scenes/Paper.tsx)
+marks = json.loads((ROOT / "src/stage/meta/paper.json").read_text())["paper"]["marks"]
+crosses = sum(1 for u, v, whole in marks if whole == 1 and u > 0.52)
+l1 = local("paper", cue("paper", 1))
+for k in range(crosses):
+    put(fx, S("paper", 1.0 + (k / crosses) * (l1 - 1.6)), scratch(), 0.035, pan=0.35)
+# lift: the points of light land as lamps, left to right (src/scenes/Lift.tsx)
+hero = json.loads((ROOT / "src/stage/meta/hero.json").read_text())
+n_lamps = len(hero["lamps"]) + len(hero["chipped"])
+put(fx, S("lift", 1.2), lp(whoosh(1.3), 1400), 0.05)
+for k in range(n_lamps):
+    put(fx, S("lift", 2.3 + (k / n_lamps) * 1.5), tick(74 + (k * 5) % 12), 0.022, pan=-0.8 + 1.6 * k / max(1, n_lamps - 1))
+# task: the whole lamp catches (src/scenes/Task.tsx)
+put(fx, S("task", 1.15), catch(PENTA[2]), 0.08, pan=-0.45)
+# hint: the bell rings from the left
+put(fx, at("hint", 0, "a soft bell"), bell(), 0.10, pan=-0.95)
+# report: the ring steps to each tile as it is named (src/scenes/Report.tsx)
+for k, word in enumerate(["left and right", "chipped lamps", "search order", "head turn"]):
+    put(fx, at("report", 0, word) - 0.1, tick(79 + k * 2), 0.028, pan=0.35)
+# glasses: three reasons, three notes
+for k, x in enumerate([cue("glasses", 0) + 0.7, cue("glasses", 1), cue("glasses", 2)]):
+    put(fx, x, tick(81 + k * 2), 0.03, pan=-0.5 + 0.5 * k)
+# asked: one lamp per reply (src/scenes/Asked.tsx), counted from src/research.json
+r = len(research["people"])
+for k in range(r):
+    put(fx, cue("asked", 2) + (k / r) * 1.3, tick(86 + (k % 3) * 3), 0.045, pan=0.8 - 1.6 * k / max(1, r - 1))
+# changed: each card lights as it is named, the rest as the count is spoken (changeTimes in src/scenes/Changed.tsx)
+said, l2, late = text["changed"][1], cue("changed", 2), 0
+for c in research["changes"]:
+    key = c["text"][:13]
+    if key in said: x = at("changed", 1, key) + 0.1
+    else: x = l2 + 0.05 + (late / max(1, len(research["changes"]))) * 0.9; late += 1
+    put(fx, x, tick(93), 0.03)
+# thanks: a lamp lights by each name in the credits (creditAt in src/scenes/Thanks.tsx)
+for k in range(r):
+    put(fx, S("thanks", 0.7 + k * min(0.3, 3.6 / r) + 0.25), tick(84 + (k % 4) * 2), 0.035, pan=-0.6 + (k % 3) * 0.6)
+# built: the site alone, then the shared engine and everything on it (src/scenes/Built.tsx)
+put(fx, cue("built", 1) + 0.2, tick(88), 0.035, pan=0.4)
+put(fx, at("built", 1, "Touch the shared engine"), catch(PENTA[0] - 12), 0.07, pan=0.4)
+# try: the six clicks in the recording of the site (TRY_CLICKS in src/scenes/Try.tsx)
+for k, f in enumerate([29, 46, 63, 80, 97, 114]):
+    put(fx, S("try", 0.4 + f / 30), tick(88), 0.05, pan=0.55 - k * 0.07)
+# close: every lamp, the right side first, then the left; the phrase climbs and lands on the tonic (src/scenes/Close.tsx)
+l1 = local("close", cue("close", 1))
+for k in range(6): put(fx, S("close", 0.2 + k * 0.13), catch(PENTA[k % 5]), 0.06, pan=0.3 + 0.08 * k)
+for k in range(6): put(fx, S("close", l1 - 0.15 + k * 0.2), catch(PENTA[3 + k]), 0.07, pan=-0.3 - 0.08 * k)
+put(music, S("close", l1 + 0.9), swell([38, 45, 50, 57, 62, 66, 69], 7.0), 0.034)
 
 # --- the narration, and the music dipping under it ---
 vo = np.zeros(N)
@@ -141,11 +197,23 @@ for sc in scenes:
 duck = np.ones(N)
 for s in lines:
     for a, b in lines[s]:
-        i0, i1 = int((start[s] + a - 0.15) * SR), int((start[s] + b + 0.25) * SR); duck[max(0, i0):i1] = 0.45
+        i0, i1 = int((start[s] + a - 0.15) * SR), int((start[s] + b + 0.25) * SR); duck[max(0, i0):i1] = 0.38
 duck = np.convolve(duck, np.ones(int(0.25 * SR)) / int(0.25 * SR), mode="same")
-fade = np.ones(N); e = int(TOTAL * SR); fade[e:] = 0; fade[e - int(2.5 * SR):e] = np.linspace(1, 0.35, int(2.5 * SR))
-mix = (music * duck[:, None] * fade[:, None]) + fx + np.stack([vo, vo], axis=1) * 0.9
+fade = np.ones(N); e = int(TOTAL * SR); k_ = int(1.3 * SR); fade[e:] = 0; fade[e - k_:e] = np.linspace(1, 0, k_) ** 1.5
+mix = (music * duck[:, None] + fx) * fade[:, None] + np.stack([vo, vo], axis=1) * 0.9
 mix = mix[: int((TOTAL + 0.05) * SR)]
-mix /= max(1e-9, np.abs(mix).max()) / 0.89
+# Loud enough for the web (about -15 LUFS): lift everything, and hold the few peaks that would clip with a
+# limiter that looks 5 ms ahead, so no word is ever cut off square.
+from scipy.ndimage import minimum_filter1d, uniform_filter1d
+mix *= 0.89 / max(1e-9, np.abs(mix).max()) * 10 ** (5.0 / 20)
+peak = np.abs(mix).max(axis=1); CEIL = 0.84
+g = np.minimum(1.0, CEIL / np.maximum(peak, 1e-9))
+w = int(0.005 * SR)
+g = uniform_filter1d(minimum_filter1d(g, 2 * w + 1), w)            # the gain is already down when the peak arrives
+rel = np.exp(-1 / (0.12 * SR))
+for i in range(1, len(g)):                                         # and comes back up slowly
+    if g[i] > g[i - 1]: g[i] = min(g[i], g[i - 1] * rel + (1 - rel))
+mix *= g[:, None]
+mix = np.clip(mix, -CEIL, CEIL)
 sf.write(ROOT / "public/mix.wav", mix.astype(np.float32), SR, subtype="PCM_16")
 print(f"mix.wav {TOTAL:.2f} s")
