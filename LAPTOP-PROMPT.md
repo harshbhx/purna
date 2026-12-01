@@ -1,6 +1,6 @@
 # LAPTOP-PROMPT: one prompt for the laptop agent
 
-The code, tests and CI are on [github.com/harshbhx/purna](https://github.com/harshbhx/purna), and Purna Family is live at [purna.dualmindlab.tech](https://purna.dualmindlab.tech): Cloudflare Workers Builds deploys every push to `main`. What's left needs your laptop: the Lens Studio project and CLAD.
+The code, tests and CI are on [github.com/harshbhx/purna](https://github.com/harshbhx/purna), and Purna Family is live at [purna.byharsh.cv](https://purna.byharsh.cv): Cloudflare Workers Builds deploys every push to `main`. What's left needs your laptop: the Lens Studio project and CLAD.
 
 **You do three things:** install Lens Studio 5.23.2 and sign in, approve logins when asked (GitHub, Snap), and paste the prompt below into Claude Code (any folder).
 
@@ -18,7 +18,7 @@ PART A: Lens Studio project in the repo (Snap's CLAD setup; the order matters)
 6. Open issue "Add the SPECS Lens Studio project", commit the project files on a branch (respect .gitignore; keep .meta files), PR, wait for CI, merge.
 
 PART B: check the live site (already deployed by Cloudflare Workers Builds from main; nothing to set up)
-1. Smoke test as a family: cd family && npm ci && npm run sample -- --post https://purna.dualmindlab.tech <32 random hex chars> ; pair with the printed DIYA code as "Papa"; make a doctor link; open it in a private window; set the next session there; then Delete everything. Send me a one-line result (no codes or keys).
+1. Smoke test as a family: cd family && npm ci && npm run sample -- --post https://purna.byharsh.cv <32 random hex chars> ; pair with the printed DIYA code as "Papa"; make a doctor link; open it in a private window; set the next session there; then Delete everything. Send me a one-line result (no codes or keys).
 
 PART C: issues for the remaining work
 In ~/purna: bash tools/create-issues.sh (creates labels and one issue per open task in docs/04-TASKS.md; finished ✅ tasks are skipped).

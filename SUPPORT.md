@@ -5,11 +5,11 @@
 
 | You want to… | Go to |
 |---|---|
-| Use Purna safely, set up the glasses, read the results | The docs: [purna.dualmindlab.tech/docs](https://purna.dualmindlab.tech/docs) |
-| See how it feels without glasses | [purna.dualmindlab.tech/play](https://purna.dualmindlab.tech/play) |
+| Use Purna safely, set up the glasses, read the results | The docs: [purna.byharsh.cv/docs](https://purna.byharsh.cv/docs) |
+| See how it feels without glasses | [purna.byharsh.cv/play](https://purna.byharsh.cv/play) |
 | Report a bug or ask for a feature | [Open an issue](https://github.com/harshbhx/purna/issues/new/choose) |
 | Report something that's hard to use | [Accessibility issue](https://github.com/harshbhx/purna/issues/new?template=accessibility.yml) |
 | Report a safety concern, or a privacy or security problem | Email **harshbhx@gmail.com** (not a public issue) |
-| Ask about your data or delete it | The dashboard's **Delete everything**, or email harshbhx@gmail.com ([privacy](https://purna.dualmindlab.tech/docs#privacy)) |
+| Ask about your data or delete it | The dashboard's **Delete everything**, or email harshbhx@gmail.com ([privacy](https://purna.byharsh.cv/docs#privacy)) |
 
 Purna is a hackathon project maintained by one person, Harsh Bhanushali. We aim to reply within 3 days.

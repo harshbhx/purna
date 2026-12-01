@@ -1,12 +1,12 @@
 <div align="center">
 
-<a href="https://purna.dualmindlab.tech"><img src="docs/img/readme/intro.gif" width="100%" alt="Purna (पूर्ण) : un entraînement qui rend le monde entier à nouveau. Une Lens pour Snap Spectacles destinée aux personnes qui ne remarquent plus le côté gauche du monde après un AVC, et une application web pour leur famille et leur thérapeute. Des lampes en terre cuite (diyas) s’allument sur une table sombre : d’abord la moitié droite, puis un faisceau chaud au bord gauche, puis la moitié gauche."></a>
+<a href="https://purna.byharsh.cv"><img src="docs/img/readme/intro.gif" width="100%" alt="Purna (पूर्ण) : un entraînement qui rend le monde entier à nouveau. Une Lens pour Snap Spectacles destinée aux personnes qui ne remarquent plus le côté gauche du monde après un AVC, et une application web pour leur famille et leur thérapeute. Des lampes en terre cuite (diyas) s’allument sur une table sombre : d’abord la moitié droite, puis un faisceau chaud au bord gauche, puis la moitié gauche."></a>
 
 <br>
 
-[![Essayer la table](https://img.shields.io/badge/%E2%96%B6%EF%B8%8E%20%20Essayer%20la%20table-dans%20le%20navigateur-c2410c?style=for-the-badge&labelColor=17140f)](https://purna.dualmindlab.tech/play)
-[![Vue du thérapeute](https://img.shields.io/badge/Vue%20du%20th%C3%A9rapeute-exemple-1f6feb?style=for-the-badge&labelColor=17140f)](https://purna.dualmindlab.tech/doctor#demo)
-[![Documentation](https://img.shields.io/badge/Documentation-s%C3%A9curit%C3%A9%20d%E2%80%99abord-047857?style=for-the-badge&labelColor=17140f)](https://purna.dualmindlab.tech/docs)
+[![Essayer la table](https://img.shields.io/badge/%E2%96%B6%EF%B8%8E%20%20Essayer%20la%20table-dans%20le%20navigateur-c2410c?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/play)
+[![Vue du thérapeute](https://img.shields.io/badge/Vue%20du%20th%C3%A9rapeute-exemple-1f6feb?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/doctor#demo)
+[![Documentation](https://img.shields.io/badge/Documentation-s%C3%A9curit%C3%A9%20d%E2%80%99abord-047857?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/docs)
 
 [![CI](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/ci.yml?branch=main&style=flat-square&label=CI&logo=githubactions&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/ci.yml)
 [![Site en ligne](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/live.yml?branch=main&style=flat-square&label=site%20en%20ligne&logo=cloudflare&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/live.yml)
@@ -26,14 +26,14 @@
 Après un AVC dans l’hémisphère droit, beaucoup de personnes cessent de remarquer la moitié gauche du monde. Elles mangent la moitié de l’assiette, heurtent le chambranle gauche de la porte, et ne s’en rendent pas compte. C’est la **négligence spatiale unilatérale**. **Purna** (पूर्ण, *entier*) transforme l’exercice papier du thérapeute en un jeu : allumer des lampes en terre cuite (diyas) sur votre propre table, à travers les lunettes Snap Spectacles. Si vous restez bloqué à droite, une cloche douce sonne **depuis votre gauche** : l’indice montre le côté, jamais la réponse. Ensuite, votre recherche est rejouée sur la table et la moitié oubliée s’illumine. La négligence droite, après un AVC gauche, utilise la même tâche en miroir avec un seul réglage, et les familles peuvent choisir des lampes, des tasses de thé ou des pommes.
 
 > [!IMPORTANT]
-> Purna est un outil d’entraînement, pas un dispositif médical. Il ne pose pas de diagnostic, ne soigne pas, et aucune autorité de santé ne l’a évalué. Lisez d’abord le **[guide de sécurité](https://purna.dualmindlab.tech/docs#safety)** (en anglais). Si vous pensez qu’une personne fait un AVC, appelez immédiatement votre numéro d’urgence.
+> Purna est un outil d’entraînement, pas un dispositif médical. Il ne pose pas de diagnostic, ne soigne pas, et aucune autorité de santé ne l’a évalué. Lisez d’abord le **[guide de sécurité](https://purna.byharsh.cv/docs#safety)** (en anglais). Si vous pensez qu’une personne fait un AVC, appelez immédiatement votre numéro d’urgence.
 
 <br>
 
 <div align="center">
-<a href="https://purna.dualmindlab.tech/play"><img src="docs/img/readme/glasses.gif" width="92%" alt="La vue 3D des lunettes dans le navigateur : une salle à manger et une table en bois ; les diyas n’apparaissent que dans le cadre lumineux où les lunettes peuvent afficher. Le joueur allume des diyas, tourne la tête à gauche et celles de gauche apparaissent."></a>
+<a href="https://purna.byharsh.cv/play"><img src="docs/img/readme/glasses.gif" width="92%" alt="La vue 3D des lunettes dans le navigateur : une salle à manger et une table en bois ; les diyas n’apparaissent que dans le cadre lumineux où les lunettes peuvent afficher. Le joueur allume des diyas, tourne la tête à gauche et celles de gauche apparaissent."></a>
 <br>
-<sub><b>Pas besoin de lunettes.</b> Une salle à manger en 3D dans le navigateur, avec le même moteur que la Lens. Les diyas n’apparaissent que dans le cadre des lunettes : il faut tourner la tête. <a href="https://purna.dualmindlab.tech/play"><b>Jouer</b></a></sub>
+<sub><b>Pas besoin de lunettes.</b> Une salle à manger en 3D dans le navigateur, avec le même moteur que la Lens. Les diyas n’apparaissent que dans le cadre des lunettes : il faut tourner la tête. <a href="https://purna.byharsh.cv/play"><b>Jouer</b></a></sub>
 </div>
 
 <br>
@@ -74,7 +74,7 @@ Depuis un lien en lecture seule valable 7 jours, le thérapeute choisit le nivea
 
 ### 🪔 Ressentir la négligence
 
-La négligence n’est pas une tache sombre au bord de la vue. La moitié gauche de chaque chose disparaît, le regard revient tout seul vers la droite, et un son venant de ce côté est à peine perçu. Sur [**/play**](https://purna.dualmindlab.tech/play), un proche peut le ressentir : en mode **Fort**, la gauche de chaque lampe a disparu, la vue repart vers la droite dès qu’on arrête de tourner, et la cloche sonne plus bas.
+La négligence n’est pas une tache sombre au bord de la vue. La moitié gauche de chaque chose disparaît, le regard revient tout seul vers la droite, et un son venant de ce côté est à peine perçu. Sur [**/play**](https://purna.byharsh.cv/play), un proche peut le ressentir : en mode **Fort**, la gauche de chaque lampe a disparu, la vue repart vers la droite dès qu’on arrête de tourner, et la cloche sonne plus bas.
 
 <img src="docs/img/readme/neglect.gif" alt="Ressentir la négligence en mode Fort : la moitié gauche de chaque diya manque et la gauche du cadre est sombre. Le joueur tourne à gauche et la vue revient seule vers la droite.">
 
@@ -83,7 +83,7 @@ La négligence n’est pas une tache sombre au bord de la vue. La moitié gauche
 
 ### 📖 Une documentation qui s’explique d’elle-même
 
-[Sécurité, installation, guides, résultats et recherche](https://purna.dualmindlab.tech/docs), avec recherche, en clair et en sombre. Chaque terme médical ou technique est souligné en pointillé : survolez-le pour sa définition, et il mène à un glossaire de 51 termes.
+[Sécurité, installation, guides, résultats et recherche](https://purna.byharsh.cv/docs), avec recherche, en clair et en sombre. Chaque terme médical ou technique est souligné en pointillé : survolez-le pour sa définition, et il mène à un glossaire de 51 termes.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/readme/docs-dark.png">
@@ -184,10 +184,10 @@ Chaque choix de conception vient d’une étude que nous avons ouverte et lue. Q
 | La rééducation menée par la famille n’a pas réduit la dépendance dans un grand essai | La famille accompagne ; le thérapeute dirige | [ATTEND, Lancet 2017](https://researchonline.lshtm.ac.uk/4052645) |
 | L’effet de la rééducation de la négligence sur la vie quotidienne reste très incertain | « Entraînement », jamais « traitement » | [Revue Cochrane](https://pmc.ncbi.nlm.nih.gov/articles/PMC8247630/) |
 
-Plus dans [Preuves et limites](https://purna.dualmindlab.tech/docs#evidence) et la page [Recherche](https://purna.dualmindlab.tech/docs#research) complète (en anglais).
+Plus dans [Preuves et limites](https://purna.byharsh.cv/docs#evidence) et la page [Recherche](https://purna.byharsh.cv/docs#research) complète (en anglais).
 
 > [!TIP]
-> **Cliniciens :** Purna n’a pas encore été utilisé avec des patients. Si vous prenez en charge la négligence et accepteriez de l’examiner, de commenter les mesures ou de mener un petit pilote avec accord éthique, commencez par la [présentation de cinq minutes pour cliniciens](https://purna.dualmindlab.tech/docs#clinicians) ou écrivez à [harshbhx@gmail.com](mailto:harshbhx@gmail.com).
+> **Cliniciens :** Purna n’a pas encore été utilisé avec des patients. Si vous prenez en charge la négligence et accepteriez de l’examiner, de commenter les mesures ou de mener un petit pilote avec accord éthique, commencez par la [présentation de cinq minutes pour cliniciens](https://purna.byharsh.cv/docs#clinicians) ou écrivez à [harshbhx@gmail.com](mailto:harshbhx@gmail.com).
 
 <a id="construction"></a>
 

@@ -26,9 +26,9 @@ We don't ask you to endorse Purna, recommend it to patients or share any patient
 
 | Step | Where | What to look at |
 |---|---|---|
-| 1 | [Try the table](https://purna.dualmindlab.tech/play) | Play one round through the glasses view. Drag to turn your head; tap whole diyas. Turn on "feel neglect" to see what a patient misses. |
+| 1 | [Try the table](https://purna.byharsh.cv/play) | Play one round through the glasses view. Drag to turn your head; tap whole diyas. Turn on "feel neglect" to see what a patient misses. |
 | 2 | Your result on the same page | The replay of your search, the left and right counts, and the attention map: where your head pointed during the task. |
-| 3 | [Example therapist view](https://purna.dualmindlab.tech/doctor#demo) | Eight weeks of example sessions: trends, the latest replay, and every measure explained. |
+| 3 | [Example therapist view](https://purna.byharsh.cv/doctor#demo) | Eight weeks of example sessions: trends, the latest replay, and every measure explained. |
 | 4 | "Set the next session" on that page | Choose the level, the hint delay, how the hint is given (bell and beam, bell only or beam only) and whether the wait adapts; the glasses pick it up once. Nothing is saved in the example. |
 | 5 | [What the numbers mean](#measures) | How each measure is worked out, with the published test it follows. |
 

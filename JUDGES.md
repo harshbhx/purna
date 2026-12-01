@@ -7,27 +7,27 @@ Everything you need to judge Purna in a few minutes, with links to the evidence.
 - **Who it's for:** people who miss the left half of the world after a right-hemisphere stroke (left spatial neglect), practising at home with a carer. Their family follows along; their therapist gets the numbers.
 - **The one spatial moment:** you light clay diyas on your own dining table, stall on the right, and a soft bell rings **from your left**. Your head turns. The hint points to the side, never to the answer.
 - **Why glasses:** at the table the view is about 45 cm wide and the table is 70 cm, so finding every diya needs the head turn the therapist is retraining, and the glasses can measure how far it went. Paper and tablets only see where you tapped.
-- **Try it without glasses:** [purna.dualmindlab.tech/play](https://purna.dualmindlab.tech/play) runs the Lens's own engine in your browser, with a view as narrow as the glasses'. Thirty seconds, no install.
+- **Try it without glasses:** [purna.byharsh.cv/play](https://purna.byharsh.cv/play) runs the Lens's own engine in your browser, with a view as narrow as the glasses'. Thirty seconds, no install.
 - **Honest status:** the logic, the family site and the measures are built and tested; the Lens is built by CLAD in Lens Studio and runs in the preview; nothing has been tried with patients yet.
 
 ## Try it in two minutes
 
 | Step | Where | What you'll see |
 |---|---|---|
-| 1 | [**Try the table**](https://purna.dualmindlab.tech/play) (headphones on) | The Lens's engine in your browser, in a 3D dining room seen through simulated Spectacles: diyas appear only inside the display's frame; stall on the right and the bell rings in your left ear; then your replay, the warm attention map and the report. Then pick **Feel neglect: Strong** for a second go: the left half of every lamp is gone and the view keeps sliding back right. Try **Line halving first** and **Pause**, and tap how it felt at the end |
-| 2 | [purna.dualmindlab.tech](https://purna.dualmindlab.tech) | The night table: the right half lights, the left stays dark, the bell, then whole |
+| 1 | [**Try the table**](https://purna.byharsh.cv/play) (headphones on) | The Lens's engine in your browser, in a 3D dining room seen through simulated Spectacles: diyas appear only inside the display's frame; stall on the right and the bell rings in your left ear; then your replay, the warm attention map and the report. Then pick **Feel neglect: Strong** for a second go: the left half of every lamp is gone and the view keeps sliding back right. Try **Line halving first** and **Pause**, and tap how it felt at the end |
+| 2 | [purna.byharsh.cv](https://purna.byharsh.cv) | The night table: the right half lights, the left stays dark, the bell, then whole |
 | 3 | **See an example** on the home page | A family's dashboard from 9 simulated sessions, clearly labelled; open any session for its replay |
 | 4 | **Three ways to search the same table** on the home page | One layout played by three simulated searchers; switch them and watch which measures give each one away |
-| 5 | [The example therapist view](https://purna.dualmindlab.tech/doctor#demo) | Every session's numbers, the trend with its day-to-day band, where the time went, published references as context, and **Set the next session** (try it: it isn't saved in the example) |
+| 5 | [The example therapist view](https://purna.byharsh.cv/doctor#demo) | Every session's numbers, the trend with its day-to-day band, where the time went, published references as context, and **Set the next session** (try it: it isn't saved in the example) |
 | 6 | The Lens in Lens Studio (below) | The table, the pinch, the bell from the left, the replay, the report |
 
 **Running the Lens:** open the repo folder in Lens Studio and press Preview. The project was saved with Lens Studio 5.25.0; an older version asks to upgrade it, and if it will not open, the demo video shows the whole session. Pick **Standard**, then **Start**. Light the right-side diyas and wait for the bell from the left (6 s at first; the wait then follows your pace). Light everything, watch the replay, read the report. In Interactive Preview, right-drag turns your head and a click is a pinch.
 
 **Clinicians:** I cold-emailed researchers and clinicians who study neglect: 74 emails to 22 countries and regions by 30 Nov. Seven researchers and clinicians replied in eleven emails, and each reply became a merged pull request the same day: a sound check, the therapist's choice of hint, an adaptive wait, the attention map over time, a simulated hemianopia check, a "search started" measure, line-halving marks that can be corrected, a bell loudness the therapist sets, a Dense level for a finer Centre of Cancellation, and the hand behind every pinch. Who they are, what they said and what changed: [README: Built with the people who study neglect](https://github.com/harshbhx/purna#-built-with-the-people-who-study-neglect).
 
-**Before and after:** v1 as tested before any feedback runs at [v1.purna.dualmindlab.tech](https://v1.purna.dualmindlab.tech); the current version is [purna.dualmindlab.tech](https://purna.dualmindlab.tech); [the full diff](https://github.com/harshbhx/purna/compare/v1.0-before-feedback...v2.0-after-feedback).
+**Before and after:** v1 as tested before any feedback runs at [v1.purna.byharsh.cv](https://v1.purna.byharsh.cv); the current version is [purna.byharsh.cv](https://purna.byharsh.cv); [the full diff](https://github.com/harshbhx/purna/compare/v1.0-before-feedback...v2.0-after-feedback).
 
-**Numbers and research:** [Results so far](https://purna.dualmindlab.tech/docs#results) has every number we've measured (the patient bench, 381 tests, accessibility); [Research](https://purna.dualmindlab.tech/docs#research) has every source and a pilot proposal; [Evidence and limits](https://purna.dualmindlab.tech/docs#evidence) has the research behind each choice; the [glossary](https://purna.dualmindlab.tech/docs#glossary) explains the terms.
+**Numbers and research:** [Results so far](https://purna.byharsh.cv/docs#results) has every number we've measured (the patient bench, 381 tests, accessibility); [Research](https://purna.byharsh.cv/docs#research) has every source and a pilot proposal; [Evidence and limits](https://purna.byharsh.cv/docs#evidence) has the research behind each choice; the [glossary](https://purna.byharsh.cv/docs#glossary) explains the terms.
 
 ## Where each criterion is answered
 
@@ -50,7 +50,7 @@ Everything you need to judge Purna in a few minutes, with links to the evidence.
 | The Lens | Built by CLAD; LEAF results are in the README |
 | How it feels to a stroke survivor | **Feel unproven.** Not yet tried with patients or therapists |
 
-Purna is a practice tool, not a medical device. It doesn't diagnose or treat. The site's [docs](https://purna.dualmindlab.tech/docs) cover safety, setup on the glasses, guides for carers and therapists, privacy, terms and accessibility.
+Purna is a practice tool, not a medical device. It doesn't diagnose or treat. The site's [docs](https://purna.byharsh.cv/docs) cover safety, setup on the glasses, guides for carers and therapists, privacy, terms and accessibility.
 
 ## Questions you might have
 
@@ -68,9 +68,9 @@ Purna is a practice tool, not a medical device. It doesn't diagnose or treat. Th
 
 **Why does the warm-up only move left?** Leftward motion has been found to reduce neglect, while rightward motion may worsen it. A unit test fails the build if that ever changes.
 
-**What happens to the data?** Nothing identifying leaves the glasses. Sharing is off by default. Keys are stored as one-way hashes, doctor links expire, data from glasses that are never paired is deleted after 30 days, and one button deletes everything. Details: [privacy](https://purna.dualmindlab.tech/docs#privacy).
+**What happens to the data?** Nothing identifying leaves the glasses. Sharing is off by default. Keys are stored as one-way hashes, doctor links expire, data from glasses that are never paired is deleted after 30 days, and one button deletes everything. Details: [privacy](https://purna.byharsh.cv/docs#privacy).
 
-**Is it safe for stroke survivors?** It's designed to be gentle: seated, about four minutes, a carer nearby, pause any time with an open palm, a break suggested after 10 minutes, a Fine / Tired / Dizzy check after every session (dizzy shows stop advice and makes the next session Easy), no flashing (nothing changes brightness more than three times a second, because seizures are common after stroke), and a reminder on the setup panel. The [safety guide](https://purna.dualmindlab.tech/docs#safety) says who should ask a doctor first and when to stop. It hasn't been tried with patients.
+**Is it safe for stroke survivors?** It's designed to be gentle: seated, about four minutes, a carer nearby, pause any time with an open palm, a break suggested after 10 minutes, a Fine / Tired / Dizzy check after every session (dizzy shows stop advice and makes the next session Easy), no flashing (nothing changes brightness more than three times a second, because seizures are common after stroke), and a reminder on the setup panel. The [safety guide](https://purna.byharsh.cv/docs#safety) says who should ask a doctor first and when to stop. It hasn't been tried with patients.
 
 **What did AI tools do?** Claude wrote most of the code, tests and docs with Harsh directing, reviewing and testing; CLAD built the Lens scene in Lens Studio. Third-party code and fonts are credited in [`family/THIRD_PARTY.md`](family/THIRD_PARTY.md).
 

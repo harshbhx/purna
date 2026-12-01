@@ -319,7 +319,10 @@ Field definitions:
 name = "purna-family"
 main = "src/worker.ts"
 compatibility_date = "2026-11-01"
-routes = [{ pattern = "purna.dualmindlab.tech", custom_domain = true }]
+routes = [
+  { pattern = "purna.byharsh.cv", custom_domain = true },
+  { pattern = "purna.dualmindlab.tech", custom_domain = true }, # the earlier address, kept for sent links and older Lens builds
+]
 
 [assets]
 directory = "./public"

@@ -12,10 +12,10 @@ Everything you need to judge Purna, on one page: what it is, how to try it in fi
 
 ## Try it in five minutes
 
-1. **[Try the table](https://purna.dualmindlab.tech/play)** with headphones on. It opens in 3D, as if you're wearing the glasses: diyas only appear inside the display's frame. Stall on the right and listen (6 seconds at first; the wait then follows your pace). Try the **Sound check** too: it suggests bell and beam, or the beam alone if a bell might mislead. Finish to see your replay, attention map and report. Then pick **Feel neglect: Strong** and play again: the left half of every lamp disappears and the view keeps sliding back right. Try **Line halving first** and **Pause** too, and tap how it felt at the end.
-2. **[The home page](https://purna.dualmindlab.tech)**: the night table, then **Three ways to search the same table**, where one layout is played by three simulated searchers and the measures that give each away light up.
+1. **[Try the table](https://purna.byharsh.cv/play)** with headphones on. It opens in 3D, as if you're wearing the glasses: diyas only appear inside the display's frame. Stall on the right and listen (6 seconds at first; the wait then follows your pace). Try the **Sound check** too: it suggests bell and beam, or the beam alone if a bell might mislead. Finish to see your replay, attention map and report. Then pick **Feel neglect: Strong** and play again: the left half of every lamp disappears and the view keeps sliding back right. Try **Line halving first** and **Pause** too, and tap how it felt at the end.
+2. **[The home page](https://purna.byharsh.cv)**: the night table, then **Three ways to search the same table**, where one layout is played by three simulated searchers and the measures that give each away light up.
 3. **See an example** on the home page: a family's dashboard from nine simulated sessions. Open any session for its replay.
-4. **[The example therapist view](https://purna.dualmindlab.tech/doctor#demo)**: every session's numbers, the trend with its day-to-day band, where the time went, published references as context, and **Set the next session** (try it; the example doesn't save).
+4. **[The example therapist view](https://purna.byharsh.cv/doctor#demo)**: every session's numbers, the trend with its day-to-day band, where the time went, published references as context, and **Set the next session** (try it; the example doesn't save).
 5. **The Lens** in Lens Studio (saved with 5.25.0; the demo video shows the whole session if your version cannot open it): open the repository, press Preview, pick Standard, then Start.
 
 ## Where each criterion is answered
@@ -49,7 +49,7 @@ The software has **381 automated tests**: 135 for the engine (99% of its lines),
 |---|---|
 | Engine: layout, hints, beam fading, measures, attention map, report, next session | Built and tested (logic proven) |
 | Do the measures separate search styles? | Yes, on simulated players; not yet on patients |
-| Family site, therapist view, docs, the table in 3D | Live at purna.dualmindlab.tech, accessible in light and dark |
+| Family site, therapist view, docs, the table in 3D | Live at purna.byharsh.cv, accessible in light and dark |
 | The Lens scene in Lens Studio | Built by CLAD; checked in the preview |
 | How it feels to a stroke survivor | Not known yet (feel unproven) |
 
@@ -75,7 +75,7 @@ The software has **381 automated tests**: 135 for the engine (99% of its lines),
 
 ## Links
 
-- Live site: [purna.dualmindlab.tech](https://purna.dualmindlab.tech)
+- Live site: [purna.byharsh.cv](https://purna.byharsh.cv)
 - Repository: [github.com/harshbhx/purna](https://github.com/harshbhx/purna)
 - One-page guide in the repository: [JUDGES.md](https://github.com/harshbhx/purna/blob/main/JUDGES.md)
 - Contact: [harshbhx@gmail.com](mailto:harshbhx@gmail.com)

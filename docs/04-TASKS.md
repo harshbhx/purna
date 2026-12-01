@@ -73,7 +73,7 @@ Priority: **P0** ships or we don't submit · **P1** makes it win · **P2** only 
 | T48 | ✅ Web: session detail with 2D replay | A | P1 | 1.5 h | Thread order matches `events`; reduced motion respected |
 | T49 | ✅ Web: doctor view, CSV, print | A | P0 | 1.5 h | CSV opens in Sheets; print fits A4 |
 | T50 | ✅ Web: invite, import, delete-everything flows | A | P0 | 1 h | Each flow works end to end on the deployed site |
-| T51 | Deploy to purna.dualmindlab.tech + smoke test | H | P0 | 30 min | `curl /api/v1/health` ok; real Lens POST appears on the dashboard |
+| T51 | Deploy to purna.byharsh.cv + smoke test | H | P0 | 30 min | `curl /api/v1/health` ok; real Lens POST appears on the dashboard |
 | T52 | ✅ Web /play: Feel neglect off/mild/strong, line halving, pause, break, comfort check, look to light, large and clear | A | P1 | 3 h | e2e play.spec covers each |
 | T53 | ✅ Therapist: one-page printed summary, slips / line halving / felt columns, leave tired days out | A | P1 | 2 h | e2e doctor.spec checks the printed page |
 | T54 | ✅ French and Portuguese for the family's screens, with summaries and report rows in all five languages | A | P1 | 1.5 h | web-test/hindi.test.tsx covers fr and pt |

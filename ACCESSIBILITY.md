@@ -3,7 +3,7 @@
 Purna is for people after a stroke, and for their families and therapists, many of whom are older. Accessibility is part of whether it works at all, not a feature on top. This page says what we check, what we know isn't good enough yet, and how to tell us.
 
 > [!NOTE]
-> The same statement, in plain words for families, is on the site: [purna.dualmindlab.tech/docs#accessibility](https://purna.dualmindlab.tech/docs#accessibility).
+> The same statement, in plain words for families, is on the site: [purna.byharsh.cv/docs#accessibility](https://purna.byharsh.cv/docs#accessibility).
 
 ## Purna Family (the website)
 
