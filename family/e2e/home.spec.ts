@@ -174,11 +174,13 @@ test("try a round: light the whole lamps and read the summary a therapist would 
 test("the landing names who shaped it, links each change, and says what isn't known", async ({ page }) => {
   await page.goto("/");
   const list = page.locator("#feedback-list > li");
-  await expect(list).toHaveCount(8);
-  await expect(page.locator("#feedback")).toContainText("7 of them wrote back");
+  await expect(list).toHaveCount(10);
+  await expect(page.locator("#feedback")).toContainText("9 of them wrote back");
   await expect(page.locator("#feedback")).toContainText("not an endorsement");
   await expect(list.first().getByRole("link", { name: "Pull request 139" })).toHaveAttribute("href", "https://github.com/harshbhx/purna/pull/139");
   await expect(page.locator("#glasses")).toContainText("It shares your view");
-  await expect(page.locator("#limits")).toContainText("It hasn't been tried with patients.");
+  await expect(page.locator("#limits")).toContainText("It hasn't been tried with patients, and past treatments for neglect");
+  await expect(page.locator("#limits")).toContainText("designed with clinicians");
+  await expect(page.locator("#honest-label")).toContainText("Free and open source; nothing is for sale.");
   await expect(page.locator("#limits")).toContainText("381 automated tests");
 });

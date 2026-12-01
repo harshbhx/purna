@@ -2,9 +2,9 @@
 // Change them here, then copy them by hand into README.md, JUDGES.md and devpost/STORY.md.
 export const FACTS = {
   /** Researchers and clinicians who replied to a personal email with feedback. */
-  repliers: 7,
+  repliers: 9,
   /** Pull requests merged from that feedback. */
-  feedbackPrs: 8,
+  feedbackPrs: 9,
   /** Automated tests on every change (engine, server, web components, end to end). */
   tests: 381,
   /** The demo video for clinicians. */
@@ -31,4 +31,6 @@ export const FEEDBACK: FeedbackEntry[] = [
   { who: "Dr. Brigitte Kaufmann, University of Lucerne", named: true, said: "No single delay suits everyone; let the therapist tune the bell or switch it off. Keep training apart from assessment.", changed: "The therapist sets how loud the bell rings. The pilot plan uses blinded before-and-after tests, never Purna's own numbers.", pr: 151 },
   { who: "A neuropsychologist who validated the Mean Position of Hits", named: false, said: "Twelve targets give only a coarse picture of the bias. Use more if you can.", changed: "A Dense level with 20 whole and 20 chipped lamps, for a finer Centre of Cancellation.", pr: 153 },
   { who: "A rehabilitation physician who studied how the hand used changes performance", named: false, said: "Record which hand is used. And the chipped lamps look too much like the whole ones.", changed: "Every pinch on the glasses records its hand, the chip is wider, and a short practice teaches the difference first.", pr: 157 },
+  { who: "A researcher at a UK university who builds open tools for scoring cancellation tests", named: false, said: "Many attempts to treat neglect, drugs included, haven't worked well, so the odds are low on past evidence. AR could also point out things on the neglected side, so it helps even if practice doesn't.", changed: "The site says plainly that whether practice helps is unknown, and an assist mode is on the roadmap as a second route.", pr: 164 },
+  { who: "A neuropsychologist at a Dutch university who studies XR training for neglect", named: false, said: "Feedback for unsupervised sessions should be designed with clinicians. A web search made Purna look commercial.", changed: "Co-designing the feedback with clinicians is now a next step, and the site says Purna is free, open source and not for sale.", pr: 164 },
 ];

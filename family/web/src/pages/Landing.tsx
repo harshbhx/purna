@@ -115,7 +115,7 @@ export function Landing({ demo, onPaired, onExample }: { demo: SessionJson[]; on
                 <a href="#code" className="inline-flex min-h-6 items-center">I have a code</a>
                 <a id="try-table" href="/play" className="inline-flex min-h-6 items-center">Play the full table</a>
               </p>
-              <p id="honest-label" className="mt-6 mb-0 flex max-w-[44ch] items-start gap-2.5 rounded-2xl border border-border bg-card px-4 py-3 text-[15px] leading-snug text-foreground/85"><ShieldCheck className="mt-0.5 size-[18px] shrink-0 text-link" aria-hidden="true" /><span>A practice tool, not a medical device. Not yet tried with patients. <a href="/docs#safety">Read the safety guide</a></span></p>
+              <p id="honest-label" className="mt-6 mb-0 flex max-w-[44ch] items-start gap-2.5 rounded-2xl border border-border bg-card px-4 py-3 text-[15px] leading-snug text-foreground/85"><ShieldCheck className="mt-0.5 size-[18px] shrink-0 text-link" aria-hidden="true" /><span>A practice tool, not a medical device. Not yet tried with patients. Free and open source; nothing is for sale. <a href="/docs#safety">Read the safety guide</a></span></p>
             </div>
             <div className="relative">
               <div className="rounded-[28px] bg-night p-4 shadow-[0_1px_0_#2a211a_inset,0_40px_80px_-32px_rgba(28,22,17,0.6)] ring-1 ring-black/5 md:p-5">
@@ -358,8 +358,8 @@ export function Landing({ demo, onPaired, onExample }: { demo: SessionJson[]; on
           <div className="mt-10 grid gap-8 md:grid-cols-3">
             {[
               { t: "Known", items: ["The Lens runs in the Lens Studio preview.", `${FACTS.tests} automated tests pass on every change.`, "The scoring follows published methods, such as the Centre of Cancellation.", "On the test bench, simulated players with different search styles get different, sensible results."] },
-              { t: "Not known", items: ["Whether practising with Purna helps anyone. It hasn't been tried with patients.", "How comfortable the glasses are over weeks of use.", "Whether a weak hand can pinch reliably enough.", "How its numbers agree with standard neglect tests."] },
-              { t: "Next", items: ["A small, supervised pilot led by a clinic, with ethics approval.", "Neglect assessed before and after with independent tests, by someone who doesn't know how much the person practised.", "People with a visual field cut but no neglect included, to check the measures don't mistake one for the other."] },
+              { t: "Not known", items: ["Whether practising with Purna helps anyone. It hasn't been tried with patients, and past treatments for neglect, drugs included, have mostly not worked well.", "How comfortable the glasses are over weeks of use.", "Whether a weak hand can pinch reliably enough.", "How its numbers agree with standard neglect tests."] },
+              { t: "Next", items: ["A small, supervised pilot led by a clinic, with ethics approval.", "Neglect assessed before and after with independent tests, by someone who doesn't know how much the person practised.", "People with a visual field cut but no neglect included, to check the measures don't mistake one for the other.", "The feedback the person sees and the therapist view designed with clinicians, not just checked by them.", "A second route to explore: the glasses point out something on the neglected side, such as a person, so they help even if practice doesn't."] },
             ].map((col) => (
               <div key={col.t}>
                 <h3 className="m-0 text-[21px] font-semibold">{col.t}</h3>
