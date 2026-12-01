@@ -27,7 +27,7 @@ Everything you need to judge Purna in a few minutes, with links to the evidence.
 
 **Before and after:** v1 as tested before any feedback runs at [v1.purna.dualmindlab.tech](https://v1.purna.dualmindlab.tech); the current version is [purna.dualmindlab.tech](https://purna.dualmindlab.tech); [the full diff](https://github.com/harshbhx/purna/compare/v1.0-before-feedback...v2.0-after-feedback).
 
-**Numbers and research:** [Results so far](https://purna.dualmindlab.tech/docs#results) has every number we've measured (the patient bench, 376 tests, accessibility); [Research](https://purna.dualmindlab.tech/docs#research) has every source and a pilot proposal; [Evidence and limits](https://purna.dualmindlab.tech/docs#evidence) has the research behind each choice; the [glossary](https://purna.dualmindlab.tech/docs#glossary) explains the terms.
+**Numbers and research:** [Results so far](https://purna.dualmindlab.tech/docs#results) has every number we've measured (the patient bench, 381 tests, accessibility); [Research](https://purna.dualmindlab.tech/docs#research) has every source and a pilot proposal; [Evidence and limits](https://purna.dualmindlab.tech/docs#evidence) has the research behind each choice; the [glossary](https://purna.dualmindlab.tech/docs#glossary) explains the terms.
 
 ## Where each criterion is answered
 
@@ -36,7 +36,7 @@ Everything you need to judge Purna in a few minutes, with links to the evidence.
 | **Stage One: planned with plan-lens** | [`devpost/plan-lens-answers.md`](devpost/plan-lens-answers.md) and the brief it produced, [`devpost/design-brief.md`](devpost/design-brief.md) |
 | **Stage One: built with CLAD and the Lens Studio MCP, runs in the preview** | The Lens Studio project at the repo root; CLAD's prompts in [`docs/05-PROMPTS.md`](docs/05-PROMPTS.md); LEAF scenarios in `Assets/Tests` |
 | **Design** | One moment done well; layout in centimetres for a seated person; colours for an additive display; no score, timer or failure sound during the task; sounds made for it ([design](docs/02-DESIGN.md)) |
-| **Technical** | Logic in plain TypeScript shared by the Lens and Node, tested before Lens Studio opened; a contract test proves every session the engine can produce passes the server; the same engine runs in the browser at /play; rate limits, hashed keys, a strict CSP; 376 automated tests on every pull request ([testing](docs/06-TESTING.md)) |
+| **Technical** | Logic in plain TypeScript shared by the Lens and Node, tested before Lens Studio opened; a contract test proves every session the engine can produce passes the server; the same engine runs in the browser at /play; rate limits, hashed keys, a strict CSP; 381 automated tests on every pull request ([testing](docs/06-TESTING.md)) |
 | **Innovation** | Cancellation-test measures from a pinch log and head yaw on real furniture; chipped diyas that separate "my left" from "each object's left"; a replay and an **attention map** that show a person their own blind half; the **therapist sets the next session** from a read-only link; anyone can **play the table in a browser** and **feel neglect** ([research](docs/10-RESEARCH.md)) |
 | **Presentation** | This page, the [README](README.md), the [Devpost story](devpost/STORY.md), the video, and a live site with labelled examples |
 
