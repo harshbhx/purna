@@ -4,7 +4,7 @@ import { useCurrentFrame } from "remotion";
 import { clamp01, lerp, prog } from "../lib";
 import type { SceneScript } from "../script";
 import { C, F } from "../theme";
-import { Diya, DiyaDefs, LightIn, Line, Room, Text } from "../ui";
+import { Diya, DiyaDefs, Line, Room, Text } from "../ui";
 
 // The try-round layout: two rows of six, a whole and a chipped lamp in each pair (family/web/src/components/purna/try-round.tsx).
 const COLS = [-26, -16, -6, 6, 16, 26], ROWS = [-5.5, 6];
@@ -22,7 +22,7 @@ export const Try: React.FC<{ s: SceneScript }> = () => {
   const cx = t < T0 ? 1100 : lerp(sx(prev.x), sx(cur.x), k === 0 ? 1 : f), cy = t < T0 ? 700 : lerp(sy(prev.u), sy(cur.u), k === 0 ? 1 : f) + 8;
   const done = prog(frame, T0 + step * ORDER.length + 0.1, 0.6);
   return (
-    <LightIn>
+    <>
       <Room glowX={0.55}>
         <Line text="Try a round. No glasses needed." from={0.3} y={80} w={1700} size={80} />
         <div style={{ position: "absolute", left: 160, top: 210, width: 1600, height: 640, borderRadius: 22, background: C.paper, overflow: "hidden", boxShadow: "0 30px 90px rgba(0,0,0,.55)", opacity: win, transform: `translateY(${(1 - win) * 30}px)` }}>
@@ -53,6 +53,6 @@ export const Try: React.FC<{ s: SceneScript }> = () => {
         </div>
         <Text at={1.0} x={160} y={872} w={1600} size={30} color={C.cream} align="center">purna.dualmindlab.tech</Text>
       </Room>
-    </LightIn>
+    </>
   );
 };

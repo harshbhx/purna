@@ -4,7 +4,7 @@ import { useCurrentFrame } from "remotion";
 import { cue, prog } from "../lib";
 import type { SceneScript } from "../script";
 import { C, F } from "../theme";
-import { Diya, DiyaDefs, Footage, LightIn, Line, Room, Text } from "../ui";
+import { Diya, DiyaDefs, Footage, Line, Room, Text } from "../ui";
 
 const Key: React.FC<{ at: number; y: number; chip?: "L" | null; title: string; note: string }> = ({ at, y, chip = null, title, note }) => {
   const frame = useCurrentFrame();
@@ -21,7 +21,7 @@ const Key: React.FC<{ at: number; y: number; chip?: "L" | null; title: string; n
 };
 
 export const Task: React.FC<{ s: SceneScript }> = ({ s }) => (
-  <LightIn>
+  <>
     <Room glowX={0.7}>
       <Footage from={0.8} speed={1.35} x={940} y={66} size={880} labelAt={0.4} />
       <Line text="Light the whole ones." from={0.4} y={150} w={760} size={84} />
@@ -30,5 +30,5 @@ export const Task: React.FC<{ s: SceneScript }> = ({ s }) => (
       <Text at={cue(s, 1)} x={124} y={690} w={720} size={34} color={C.cream}>No words to read, so aphasia doesn't get in the way.</Text>
       <Text at={cue(s, 1) + 0.6} x={124} y={810} w={720} size={24} color={C.dim}>12 whole and 12 chipped, 65 cm ahead on a real table</Text>
     </Room>
-  </LightIn>
+  </>
 );

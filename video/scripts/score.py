@@ -107,11 +107,21 @@ def tick(m=86):
 def whoosh(d=0.8):
     n = int(d * SR); a = np.arange(n) / n
     return lp(hp(rng.standard_normal(n), 400), 2600) * np.sin(np.pi * a) ** 2
-# the right side lights first: every LightIn sweeps from right to left
-for s in ("title", "task", "glasses", "asked", "try", "close"):
-    w = whoosh(0.9); m = len(w)
-    for c, g in ((0, np.linspace(0.2, 1, m)), (1, np.linspace(1, 0.2, m))):
-        i = int(start[s] * SR); fx[i:i + m, c] += w * g * 0.05
+# every scene change has its own sound, centred on the cut (each scene's "into" in src/script.json)
+for sc in scenes[1:]:
+    k, t0 = sc.get("into", "cut"), start[sc["id"]]
+    if k == "cut": continue
+    w = whoosh(0.9); m = len(w); i = int((t0 - 0.45) * SR)
+    if k == "sweep":   # right to left, as the light travels
+        fx[i:i + m, 0] += w * np.linspace(0.2, 1, m) * 0.05; fx[i:i + m, 1] += w * np.linspace(1, 0.2, m) * 0.05
+    elif k == "seam":  # the halves meet in the middle, then part
+        fx[i:i + m, 0] += w * 0.04; fx[i:i + m, 1] += w * 0.04
+    elif k == "iris":  # the frame closes on a flame
+        put(fx, t0 - 0.2, flame(), 0.07)
+    elif k == "lift":  # the page lies down
+        put(fx, t0 - 0.45, lp(w, 900), 0.06)
+for i in range(9):  # a lamp lights by each name in the credits
+    put(fx, start["thanks"] + 0.95 + i * 0.32 + 0.1, tick(84 + (i % 4) * 2), 0.035, pan=-0.6 + (i % 3) * 0.6)
 put(fx, start["title"] + 0.25, flame(), 0.12)
 put(fx, start["close"] + 0.2, flame(), 0.12)
 put(fx, at("hint", 0, "a soft bell"), bell(), 0.10, pan=-0.95)  # the bell rings from the left

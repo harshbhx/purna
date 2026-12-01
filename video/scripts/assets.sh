@@ -14,6 +14,11 @@ cp $F/@fontsource/tiro-devanagari-hindi/files/tiro-devanagari-hindi-devanagari-4
 # head turn doesn't step. No metadata, no sound.
 ffmpeg -v error -y -i $R/docs/proof/videos/purna-patient-pov-v4.mp4 -map 0:v:0 -map_metadata -1 \
   -vf "minterpolate=fps=30:mi_mode=blend" -c:v libx264 -crf 18 -pix_fmt yuv420p -movflags +faststart -an public/lens.mp4
+# Both views on one clock: the patient's and a person seen from the front (the Preview's stand-in avatar).
+ffmpeg -v error -y -i $R/docs/proof/videos/purna-patient-and-family-pov-v4.mp4 -map 0:v:0 -map_metadata -1 \
+  -vf "minterpolate=fps=30:mi_mode=blend" -c:v libx264 -crf 18 -pix_fmt yuv420p -movflags +faststart -an public/both.mp4
+ffmpeg -v error -y -i $R/docs/proof/videos/purna-family-pov-v4.mp4 -map 0:v:0 -map_metadata -1 \
+  -vf "minterpolate=fps=30:mi_mode=blend" -c:v libx264 -crf 18 -pix_fmt yuv420p -movflags +faststart -an public/front.mp4
 for f in lit-table beam report-card neglect-strong; do cp $R/docs/img/lens/$f.jpg public/img/$f.jpg; done
 cp $R/docs/img/lens/compare-family-vs-patient.png public/img/compare.png
 cp $R/docs/img/lens/diya-closeups.png public/img/diyas.png

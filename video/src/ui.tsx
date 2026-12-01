@@ -1,6 +1,6 @@
 // The pieces every scene shares, drawn for this film in Purna's own look.
 import React, { useEffect, useState } from "react";
-import { AbsoluteFill, continueRender, delayRender, Easing, OffthreadVideo, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, continueRender, delayRender, Easing, OffthreadVideo, random, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { clamp01, exit, fade, lerp, out, prog } from "./lib";
 import { C, F, FPS, M, W } from "./theme";
 
@@ -138,11 +138,28 @@ export const Room: React.FC<{ glowX?: number; glowY?: number; children: React.Re
   return (
     <AbsoluteFill style={{ background: C.night, overflow: "hidden" }}>
       <AbsoluteFill style={{ background: `radial-gradient(60% 70% at ${glowX * 100}% ${glowY * 100}%, rgba(232,163,61,.13), transparent 70%)` }} />
+      <Embers />
       <AbsoluteFill style={{ transform: `scale(${s})` }}>{children}</AbsoluteFill>
     </AbsoluteFill>
   );
 };
 const inOutLinear = (x: number) => clamp01(x);
+
+/** Texture: a few warm embers rising slowly behind everything, each from its own seed, so any frame is the same every time. */
+export const Embers: React.FC<{ n?: number }> = ({ n = 18 }) => {
+  const frame = useCurrentFrame();
+  const t = frame / FPS;
+  return (
+    <AbsoluteFill style={{ pointerEvents: "none" }}>
+      {Array.from({ length: n }, (_, i) => {
+        const sp = 18 + random(`e-sp-${i}`) * 26, x0 = random(`e-x-${i}`) * W, ph = random(`e-p-${i}`) * 60;
+        const y = 1120 - (((t + ph) * sp) % 1240), x = x0 + Math.sin((t + ph) * 0.6) * 22, r = 1.5 + random(`e-r-${i}`) * 2.5;
+        const o = 0.18 + 0.22 * Math.sin((t + ph) * 1.3) ** 2;
+        return <div key={i} style={{ position: "absolute", left: x, top: y, width: r * 2, height: r * 2, borderRadius: r, background: C.gold, opacity: o, boxShadow: `0 0 ${r * 4}px ${C.gold}` }} />;
+      })}
+    </AbsoluteFill>
+  );
+};
 
 /** The quiet half: everything left of `edge` (px) goes dark and grey; a thin lamp-light seam marks the line. */
 export const Quiet: React.FC<{ edge: number; amount: number; top?: number; height?: number; left?: number }> = ({ edge, amount, top = 0, height = 1080, left = 0 }) => {

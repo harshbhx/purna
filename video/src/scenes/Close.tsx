@@ -4,7 +4,7 @@ import { useCurrentFrame } from "remotion";
 import { cue, prog } from "../lib";
 import type { SceneScript } from "../script";
 import { C, F } from "../theme";
-import { Diya, DiyaDefs, LightIn, Mark, Room, soft, Text } from "../ui";
+import { Diya, DiyaDefs, Mark, Room, soft, Text } from "../ui";
 
 export const Close: React.FC<{ s: SceneScript }> = ({ s }) => {
   const frame = useCurrentFrame();
@@ -15,7 +15,7 @@ export const Close: React.FC<{ s: SceneScript }> = ({ s }) => {
     return prog(frame, (right ? 0.6 + (11 - i) * 0.12 : cue(s, 1) + (5 - i) * 0.12), 0.5);
   };
   return (
-    <LightIn>
+    <>
       <Room glowX={0.5} glowY={0.35}>
         <div style={{ position: "absolute", left: 0, right: 0, top: 90, display: "flex", justifyContent: "center" }}><Mark size={130} at={0.2} /></div>
         <div style={{ position: "absolute", left: 0, right: 0, top: 245, display: "flex", justifyContent: "center", alignItems: "baseline", gap: 36, opacity: name }}>
@@ -32,6 +32,6 @@ export const Close: React.FC<{ s: SceneScript }> = ({ s }) => {
         <Text at={cue(s, 1) + 0.6} x={0} y={790} w={1920} align="center" size={30} color={C.muted}>purna.dualmindlab.tech   ·   github.com/harshbhx/purna</Text>
         <Text at={cue(s, 1) + 1.0} x={0} y={850} w={1920} align="center" size={22} color={C.dim}>A practice tool, not a medical device. Not yet tried with patients. Built for Learn AR with SPECS.</Text>
       </Room>
-    </LightIn>
+    </>
   );
 };

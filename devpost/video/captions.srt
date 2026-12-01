@@ -47,90 +47,98 @@ Stuck on the right? After a pause, a soft bell rings from the left, and a beam o
 It points to a side, never to the answer. The head turns, and the glasses measure how far.
 
 13
-00:00:56,300 --> 00:01:01,689
-When you finish, a thread of light replays your own search, so the half you skipped becomes visible.
+00:00:56,300 --> 00:00:59,429
+Seen from the front, you can watch the head find the left.
 
 14
-00:01:02,800 --> 00:01:07,526
-Then four plain numbers: left and right, chipped lamps, search order, and head turn.
+00:01:03,800 --> 00:01:09,189
+When you finish, a thread of light replays your own search, so the half you skipped becomes visible.
 
 15
-00:01:08,300 --> 00:01:10,283
-Why glasses? They share your view.
+00:01:10,300 --> 00:01:15,026
+Then four plain numbers: left and right, chipped lamps, search order, and head turn.
 
 16
-00:01:10,353 --> 00:01:12,713
-They draw in your own world, on your own table.
+00:01:15,800 --> 00:01:17,783
+Why glasses? They share your view.
 
 17
-00:01:12,783 --> 00:01:16,447
-And they leave your body free. No controller, no screen to hold.
+00:01:17,853 --> 00:01:20,213
+They draw in your own world, on your own table.
 
 18
-00:01:17,067 --> 00:01:18,923
-One pinch sends the session home.
+00:01:20,283 --> 00:01:23,947
+And they leave your body free. No controller, no screen to hold.
 
 19
-00:01:18,993 --> 00:01:21,778
-The family sees one plain sentence and a trend.
+00:01:24,567 --> 00:01:26,423
+One pinch sends the session home.
 
 20
-00:01:21,848 --> 00:01:26,635
-The therapist gets a read-only link, with every number a cancellation test gives.
+00:01:26,493 --> 00:01:29,278
+The family sees one plain sentence and a trend.
 
 21
-00:01:27,267 --> 00:01:34,393
-We planned Purna with the Devpost plan-lens skill: the user, the one spatial moment, and five done criteria.
+00:01:29,348 --> 00:01:34,135
+The therapist gets a read-only link, with every number a cancellation test gives.
 
 22
-00:01:34,463 --> 00:01:42,708
-Then CLAD built it in Lens Studio, through the Lens Studio MCP, on one tested engine that the glasses and the browser share.
+00:01:34,767 --> 00:01:40,720
+We planned Purna with the Devpost plan-lens skill: the user, the moment, five done criteria.
 
 23
-00:01:43,333 --> 00:01:45,580
-Then we asked the people who study neglect.
+00:01:40,790 --> 00:01:44,981
+Then CLAD built it in Lens Studio, through the Lens Studio MCP.
 
 24
-00:01:45,650 --> 00:01:51,047
-More than a hundred personal emails, to researchers and clinicians in over twenty countries.
+00:01:45,600 --> 00:01:47,847
+Then we asked the people who study neglect.
 
 25
-00:01:51,117 --> 00:01:53,503
-Nine of them wrote back with real feedback.
+00:01:47,917 --> 00:01:53,314
+More than a hundred personal emails, to researchers and clinicians in over twenty countries.
 
 26
-00:01:54,133 --> 00:01:56,018
-Every reply became a change.
+00:01:53,384 --> 00:01:55,770
+Nine of them wrote back with real feedback.
 
 27
-00:01:56,088 --> 00:02:03,329
-A sound check before the bell. The hand behind every pinch. A denser table, for a finer measure. Marks you can undo.
+00:01:56,400 --> 00:01:58,285
+Every reply became a change.
 
 28
-00:02:03,399 --> 00:02:06,324
-Nine replies. Nine merged pull requests.
+00:01:58,355 --> 00:02:05,596
+A sound check before the bell. The hand behind every pinch. A denser table, for a finer measure. Marks you can undo.
 
 29
-00:02:06,933 --> 00:02:15,786
-On a bench of simulated players, the same engine tells healthy, left-neglect and object-neglect searches apart, over two hundred layouts each.
+00:02:05,666 --> 00:02:08,591
+Nine replies. Nine merged pull requests.
 
 30
-00:02:16,400 --> 00:02:23,212
-Three hundred and eighty-one automated tests run on every change, with accessibility checks in light and dark.
+00:02:09,200 --> 00:02:12,499
+Thank you to the nine people who took the time to write back.
 
 31
-00:02:23,282 --> 00:02:25,078
-And all of it is open source.
+00:02:19,200 --> 00:02:25,663
+On a bench of simulated players, the engine tells three search styles apart, over two hundred layouts each.
 
 32
-00:02:25,700 --> 00:02:31,054
-You can try a round right now, in any browser, at purna.dualmindlab.tech.
+00:02:26,267 --> 00:02:32,409
+Three hundred and eighty-one automated tests, with ninety-nine percent of the engine's lines covered.
 
 33
-00:02:31,667 --> 00:02:32,883
-Purna means whole.
+00:02:32,479 --> 00:02:40,045
+And they're smart: each change runs only the tests it affects. Touch the shared engine, and everything that depends on it runs.
 
 34
-00:02:32,953 --> 00:02:34,650
+00:02:40,667 --> 00:02:46,021
+You can try a round right now, in any browser, at purna.dualmindlab.tech.
+
+35
+00:02:46,633 --> 00:02:47,849
+Purna means whole.
+
+36
+00:02:47,919 --> 00:02:49,616
 Every lamp, on both sides.
 
