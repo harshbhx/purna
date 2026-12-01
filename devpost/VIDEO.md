@@ -27,16 +27,18 @@ Planned with the Devpost plan-lens skill, built with CLAD in Lens Studio through
 0:21 From paper to your own table
 0:35 The Lens: light the whole lamps
 0:44 A bell from the left
-0:56 See your own search
-1:02 Plain numbers
-1:08 Why glasses
-1:16 Family and therapist
-1:26 Planned with plan-lens, built with CLAD and the Lens Studio MCP
-1:43 We asked the people who study neglect
-1:53 Every reply became a change
-2:06 The bench (simulated players)
-2:16 381 tests, open source
-2:25 Try a round in your browser
+0:56 The same moment, from the front
+1:03 See your own search
+1:10 Plain numbers
+1:15 Why glasses
+1:24 Family and therapist
+1:34 Planned with plan-lens, built with CLAD and the Lens Studio MCP
+1:45 We asked the people who study neglect
+1:56 Every reply became a change
+2:08 Shaped by the people who study neglect
+2:18 The bench (simulated players)
+2:25 381 tests, and only the ones a change affects
+2:40 Try a round in your browser
 
 Try it: https://purna.dualmindlab.tech
 Code, research and tests: https://github.com/harshbhx/purna
@@ -58,7 +60,7 @@ The night-table frame from the site's hero (dark table, right half lit, left hal
 
 ## The film (built)
 
-The film is built in [`video/`](../video) with Remotion: 2:38, 1920 x 1080, narration, burnt-in captions and an original synthesised score. Each scene renders on its own, so one scene can change without re-rendering the rest ([video/README.md](../video/README.md)). The script below was the first plan, kept for reference.
+The film is built in [`video/`](../video) with Remotion: 2:53, 1920 x 1080, narration, burnt-in captions, an original synthesised score and scene changes drawn from Purna's own world (a seam, a sweep of light, a flame). Each scene renders on its own, so one scene can change without re-rendering the rest ([video/README.md](../video/README.md)). The script below was the first plan, kept for reference.
 
 ## First plan for the script (2:45)
 

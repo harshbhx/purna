@@ -4,6 +4,7 @@
 
 <br>
 
+[![Watch the film](https://img.shields.io/badge/%E2%96%B6%EF%B8%8E%20%20Watch-the%20film%2C%202%3A53-e8a33d?style=for-the-badge&labelColor=17140f)](docs/film/purna-film-720p.mp4)
 [![Try the table in your browser](https://img.shields.io/badge/%E2%96%B6%EF%B8%8E%20%20Try%20the%20table-in%20your%20browser-c2410c?style=for-the-badge&labelColor=17140f)](https://purna.dualmindlab.tech/play)
 [![Therapist view](https://img.shields.io/badge/Therapist%20view-example-1f6feb?style=for-the-badge&labelColor=17140f)](https://purna.dualmindlab.tech/doctor#demo)
 [![Docs](https://img.shields.io/badge/Docs-safety%20first-047857?style=for-the-badge&labelColor=17140f)](https://purna.dualmindlab.tech/docs)
@@ -28,6 +29,14 @@ After a stroke on the right side of the brain, many people stop noticing the lef
 
 > [!IMPORTANT]
 > Purna is a practice tool, not a medical device. It doesn't diagnose or treat, and no regulator anywhere has reviewed it. Read the **[safety guide](https://purna.dualmindlab.tech/docs#safety)** first. If you think someone is having a stroke, call your local emergency number now.
+
+<br>
+
+<div align="center">
+<a href="docs/film/purna-film-720p.mp4"><img src="docs/img/readme/film.gif" width="92%" alt="From the film: a flame lights in the dark and a seam opens on the Lens Studio Preview, where the left half of the table goes quiet; a bell rings from the left and the head turns; the same moment seen from the front; and the end card, where lamps light on both sides of the table."></a>
+<br>
+<sub><b>The film, 2 min 53 s.</b> The real Lens in the Lens Studio Preview, the bell from the left, the same moment seen from the front, and the nine researchers who shaped it. <a href="docs/film/purna-film-720p.mp4"><b>Watch it</b></a> (MP4, 720p) · <a href="video">how it's made</a>, one scene at a time, in Remotion</sub>
+</div>
 
 <br>
 
