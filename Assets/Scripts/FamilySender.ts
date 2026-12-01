@@ -4,7 +4,7 @@
 
 import { SessionJson } from "./Core/Report";
 
-export const DEFAULT_ENDPOINT = "https://purna.dualmindlab.tech/api/v1/sessions";
+export const DEFAULT_ENDPOINT = "https://purna.byharsh.cv/api/v1/sessions";
 const TIMEOUT_S = 8;
 
 export interface SendResult {
