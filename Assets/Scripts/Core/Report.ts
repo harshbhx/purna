@@ -3,7 +3,7 @@
 
 import { FieldResult, HeadStats } from "./Metrics";
 import { BisectResult } from "./Bisect";
-import { BellVolume, HandChoice, Comfort, CueMode, InputMode, Preset, Side, Theme } from "./PurnaTypes";
+import { BellVolume, HandChoice, Comfort, CueMode, Feedback, InputMode, Preset, Side, Theme } from "./PurnaTypes";
 import { SoundCheckResult } from "./SoundCheck";
 
 export const SESSION_SCHEMA = "purna.session.v1";
@@ -34,6 +34,8 @@ export interface SessionJson {
     bellVolume?: BellVolume;
     /** The hand the person meant to use; absent (older builds) means it wasn't asked. */
     hand?: HandChoice;
+    /** What the person saw at the end; absent (older builds) means "replay". */
+    feedback?: Feedback;
   };
   near: FieldResult;
   far: FieldResult | null;
@@ -93,6 +95,20 @@ export function summarySentence(s: SessionJson): string {
     out += d === 0 ? " Marked line middles on centre." : " Marked line middles " + d + "% to the " + (b.meanDevPct > 0 ? "right" : "left") + ".";
   }
   return out;
+}
+
+/**
+ * The one plain line the person sees when the therapist chose simple feedback. It counts what was found, never
+ * what was missed, and names no side: someone with severe neglect may not take in a replay or a left/right split,
+ * and immediate cues during the task already did the guiding.
+ */
+export function simpleLine(s: SessionJson): string {
+  const found = s.near.leftHits + s.near.rightHits + (s.far ? s.far.leftHits + s.far.rightHits : 0);
+  const total = s.near.leftTotal + s.near.rightTotal + (s.far ? s.far.leftTotal + s.far.rightTotal : 0);
+  const one = s.settings.theme === "cups" ? "cup" : s.settings.theme === "apples" ? "apple" : "lamp";
+  if (total > 0 && found === total) return "You found all " + total + " " + one + "s. Well done.";
+  if (found === 0) return "Thank you for practising today.";
+  return "You found " + found + " " + one + (found === 1 ? "" : "s") + " today. Well done.";
 }
 
 /** One Logger line: prefix + compact JSON. The web app's import box accepts it as is. */

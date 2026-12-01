@@ -93,10 +93,13 @@ describe("validateSession", () => {
     s.settings.cueMode = "light";
     s.settings.adaptiveDelay = true;
     s.settings.bellVolume = "soft";
+    s.settings.feedback = "simple";
     s.settings.hand = "R";
     s.near.events[0].hand = "L";
     s.near.hands = { left: 1, right: 0 };
     s.settings.preset = "dense";
+    expect(reason(s)).toBe("ok");
+    s.settings.preset = "challenge";
     s.cues.waits = [6, 4.5, 3.8];
     s.cues.delayEndS = 3.8;
     s.soundCheck = { leftCorrect: 1, leftTotal: 3, rightCorrect: 3, rightTotal: 3, wrongSide: 1, missed: 1, suggested: "light" };
@@ -111,6 +114,7 @@ describe("validateSession", () => {
       [(x) => { x.settings.cueMode = "loud"; }, "session.settings.cueMode"],
       [(x) => { x.settings.adaptiveDelay = 1; }, "session.settings.adaptiveDelay"],
       [(x) => { x.settings.bellVolume = "max"; }, "session.settings.bellVolume"],
+      [(x) => { x.settings.feedback = "video"; }, "session.settings.feedback"],
       [(x) => { x.settings.hand = "both"; }, "session.settings.hand"],
       [(x) => { x.near.events[0].hand = "both"; }, "hand"],
       [(x) => { x.near.hands = { left: -1, right: 0 }; }, "hands"],

@@ -358,10 +358,11 @@ async function postDoctorNote(req: Request, env: Env): Promise<Response> {
 
 // ---------- next session set by the therapist ----------
 
-const PLAN_PRESETS = ["easy", "standard", "hard", "dense"];
+const PLAN_PRESETS = ["easy", "standard", "hard", "dense", "challenge"];
 const PLAN_DELAYS = [4, 6, 10];
 const PLAN_CUES = ["both", "sound", "light"];
 const PLAN_BELLS = ["soft", "normal", "loud"];
+const PLAN_FEEDBACK = ["replay", "simple"];
 
 interface PlanRow {
   preset: string;
@@ -371,16 +372,18 @@ interface PlanRow {
   cue_mode: string;
   adaptive: number;
   bell_volume: string;
+  feedback: string;
 }
 
 /** The plan still waiting for its session (a new session from the glasses deletes it), or null. */
 async function activePlan(env: Env, patientId: string) {
-  const r = await env.DB.prepare("SELECT preset, hint_delay_s, set_at, side, cue_mode, adaptive, bell_volume FROM plans WHERE patient_id = ?").bind(patientId).first<PlanRow>();
+  const r = await env.DB.prepare("SELECT preset, hint_delay_s, set_at, side, cue_mode, adaptive, bell_volume, feedback FROM plans WHERE patient_id = ?").bind(patientId).first<PlanRow>();
   return r
     ? {
         preset: r.preset, hintDelayS: r.hint_delay_s, setAt: new Date(r.set_at).toISOString(), side: r.side === "R" ? "R" : "L",
         cueMode: PLAN_CUES.indexOf(r.cue_mode) >= 0 ? r.cue_mode : "both", adaptiveDelay: r.adaptive !== 0,
         bellVolume: PLAN_BELLS.indexOf(r.bell_volume) >= 0 ? r.bell_volume : "normal",
+        feedback: r.feedback === "simple" ? "simple" : "replay",
       }
     : null;
 }
@@ -390,7 +393,7 @@ async function postDoctorPlan(req: Request, env: Env): Promise<Response> {
   await enforce(env.NOTE_LIMIT, `plan:${share.id}`);
   const body = await readJson(req);
   if (typeof body.preset !== "string" || PLAN_PRESETS.indexOf(body.preset) < 0) {
-    throw new HttpError(400, "bad_preset", "preset must be easy, standard or hard.");
+    throw new HttpError(400, "bad_preset", "preset must be easy, standard, hard, dense or challenge.");
   }
   if (typeof body.hintDelayS !== "number" || PLAN_DELAYS.indexOf(body.hintDelayS) < 0) {
     throw new HttpError(400, "bad_delay", "hintDelayS must be 4, 6 or 10.");
@@ -407,20 +410,24 @@ async function postDoctorPlan(req: Request, env: Env): Promise<Response> {
   if (body.bellVolume !== undefined && (typeof body.bellVolume !== "string" || PLAN_BELLS.indexOf(body.bellVolume) < 0)) {
     throw new HttpError(400, "bad_volume", "bellVolume must be soft, normal or loud.");
   }
+  if (body.feedback !== undefined && (typeof body.feedback !== "string" || PLAN_FEEDBACK.indexOf(body.feedback) < 0)) {
+    throw new HttpError(400, "bad_feedback", "feedback must be replay or simple.");
+  }
   const side = body.side === "R" ? "R" : "L";
   const cueMode = typeof body.cueMode === "string" ? body.cueMode : "both";
   const adaptiveDelay = body.adaptiveDelay !== false;
   const bellVolume = typeof body.bellVolume === "string" ? body.bellVolume : "normal";
+  const feedback = body.feedback === "simple" ? "simple" : "replay";
   const now = Date.now();
   await env.DB.prepare(
-    `INSERT INTO plans (patient_id, preset, hint_delay_s, share_id, set_at, side, cue_mode, adaptive, bell_volume) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `INSERT INTO plans (patient_id, preset, hint_delay_s, share_id, set_at, side, cue_mode, adaptive, bell_volume, feedback) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT(patient_id) DO UPDATE SET preset = excluded.preset, hint_delay_s = excluded.hint_delay_s,
        share_id = excluded.share_id, set_at = excluded.set_at, side = excluded.side,
-       cue_mode = excluded.cue_mode, adaptive = excluded.adaptive, bell_volume = excluded.bell_volume`,
+       cue_mode = excluded.cue_mode, adaptive = excluded.adaptive, bell_volume = excluded.bell_volume, feedback = excluded.feedback`,
   )
-    .bind(patient.id, body.preset, body.hintDelayS, share.id, now, side, cueMode, adaptiveDelay ? 1 : 0, bellVolume)
+    .bind(patient.id, body.preset, body.hintDelayS, share.id, now, side, cueMode, adaptiveDelay ? 1 : 0, bellVolume, feedback)
     .run();
-  return json(201, { plan: { preset: body.preset, hintDelayS: body.hintDelayS, setAt: new Date(now).toISOString(), side, cueMode, adaptiveDelay, bellVolume } });
+  return json(201, { plan: { preset: body.preset, hintDelayS: body.hintDelayS, setAt: new Date(now).toISOString(), side, cueMode, adaptiveDelay, bellVolume, feedback } });
 }
 
 async function deleteDoctorPlan(req: Request, env: Env): Promise<Response> {

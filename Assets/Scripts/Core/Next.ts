@@ -32,8 +32,8 @@ export interface NextStep {
 
 /** The practice ladder suggestNext() climbs and descends. */
 export const PRESET_ORDER: Preset[] = ["easy", "standard", "hard"];
-/** Every level a therapist or carer can choose: the ladder plus Dense, a finer measure set by hand. */
-export const PRESET_CHOICES: Preset[] = ["easy", "standard", "hard", "dense"];
+/** Every level a therapist or carer can choose: the ladder, Dense (a finer measure set by hand) and Challenge. */
+export const PRESET_CHOICES: Preset[] = ["easy", "standard", "hard", "dense", "challenge"];
 /** The setup panel's hint delays, most help first. */
 export const HINT_DELAYS = [4, 6, 10];
 
@@ -68,7 +68,7 @@ function delayIndex(d: number): number {
   return best;
 }
 
-const NAME: { [k in Preset]: string } = { easy: "Easy", standard: "Standard", hard: "Hard", dense: "Dense" };
+const NAME: { [k in Preset]: string } = { easy: "Easy", standard: "Standard", hard: "Hard", dense: "Dense", challenge: "Challenge" };
 
 /** Suggests the next session's level and hint delay. `recentNewestFirst` may be empty. */
 export function suggestNext(recentNewestFirst: SessionBrief[]): NextStep {
@@ -88,6 +88,11 @@ function suggestLevel(recentNewestFirst: SessionBrief[]): NextStep {
     return { preset: last.preset, hintDelayS: last.hintDelayS, change: "same", reason: "Felt tired last time. Same level; stop whenever you need." };
   }
   if (!last) return { preset: "standard", hintDelayS: 6, change: "start", reason: "First practice: Standard, hint after 6 s." };
+  // Challenge sits above the ladder's top: a hard session there steps back to Hard; otherwise it stays.
+  if (last.preset === "challenge") {
+    if (hard(last)) return { preset: "hard", hintDelayS: 10, change: "easier", reason: "Last time was hard work. Try Hard." };
+    return { preset: "challenge", hintDelayS: 10, change: "same", reason: "Same as last time: Challenge." };
+  }
   const p = PRESET_ORDER.indexOf(last.preset);
   const d = delayIndex(last.hintDelayS);
   // Dense is off the ladder: it is chosen on purpose for a finer measure, so keep it.
@@ -103,7 +108,8 @@ function suggestLevel(recentNewestFirst: SessionBrief[]): NextStep {
     if (d < HINT_DELAYS.length - 1) {
       return { preset: last.preset, hintDelayS: HINT_DELAYS[d + 1], change: "harder", reason: `Everything found without hints, twice in a row. Try the hint after ${HINT_DELAYS[d + 1]} s.` };
     }
-    return { preset: last.preset, hintDelayS: HINT_DELAYS[d], change: "same", reason: "Everything found on the hardest setting. Keep going." };
+    // Clean twice at the top of the ladder: scores at the ceiling can't show change, so offer Challenge.
+    return { preset: "challenge", hintDelayS: 10, change: "harder", reason: "Everything found on Hard with the longest wait, twice in a row. Try Challenge." };
   }
 
   if (hard(last)) {

@@ -30,12 +30,14 @@ export interface Note { id: string; text: string; createdAt: string }
 export interface Share { id: string; expiresAt: string; createdAt: string }
 /** The next session the therapist set from the doctor link. The next session from the glasses uses it up. */
 export interface Plan {
-  preset: "easy" | "standard" | "hard" | "dense"; hintDelayS: number; setAt: string; side?: "L" | "R";
+  preset: "easy" | "standard" | "hard" | "dense" | "challenge"; hintDelayS: number; setAt: string; side?: "L" | "R";
   /** How hints reach the person (absent in plans set before Dec 2026: bell and beam). */
   cueMode?: "both" | "sound" | "light";
   /** Whether the wait follows the person's pace (absent: yes). */
   adaptiveDelay?: boolean;
   bellVolume?: "soft" | "normal" | "loud";
+  /** What the person sees at the end (absent: the replay). */
+  feedback?: "replay" | "simple";
 }
 export interface Me { patient: { name: string; createdAt?: string }; sessions: SessionCard[]; notes: Note[]; shares: Share[]; plan?: Plan | null }
 export interface DoctorData { patient: { name: string }; expiresAt: string; sessions: SessionJson[]; notes: Note[]; plan?: Plan | null }

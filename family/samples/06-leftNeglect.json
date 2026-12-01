@@ -19,6 +19,7 @@
     "cueMode": "both",
     "adaptiveDelay": false,
     "bellVolume": "normal",
+    "feedback": "replay",
     "hand": "either"
   },
   "near": {

@@ -75,6 +75,8 @@ export class PurnaController extends BaseScriptComponent {
   @input adaptiveDelay: boolean = true;
   /** How loud the bell rings: "soft", "normal" or "loud". The therapist sets it. */
   @input bellVolume: string = "normal";
+  /** What the person sees at the end: "replay" (their search drawn back on the table) or "simple" (one plain line). */
+  @input feedback: string = "replay";
   /** The hand the person means to use: "L", "R" or "either". Each pinch also records the hand that made it. */
   @input hand: string = "either";
 
@@ -186,6 +188,7 @@ export class PurnaController extends BaseScriptComponent {
       adaptiveDelay: this.adaptiveDelay,
       bellVolume: this.bellVolume === "soft" || this.bellVolume === "loud" ? this.bellVolume : "normal",
       hand: this.hand === "L" || this.hand === "R" ? this.hand : "either",
+      feedback: this.feedback === "simple" ? "simple" : "replay",
       ...settings,
     };
     if (this.fastHints) {
@@ -405,8 +408,11 @@ export class PurnaController extends BaseScriptComponent {
   private updateCard(dt: number, t: number) {
     if (!this.card || !this.engine) return;
     this.card.update(dt);
-    if (this.engine.phase !== "replay" || !this.replayView || this.cardShownForReplay) return;
-    if (!this.replayView.isDone()) {
+    if (this.engine.phase !== "replay" || this.cardShownForReplay) return;
+    // Simple feedback: no replay to wait for, so the card comes straight away.
+    const simple = this.engine.settings.feedback === "simple";
+    if (!simple && !this.replayView) return;
+    if (!simple && this.replayView && !this.replayView.isDone()) {
       this.replayDoneAt = -1;
       return;
     }
@@ -490,6 +496,7 @@ export class PurnaController extends BaseScriptComponent {
   private startReplay() {
     if (!this.engine || !this.field) return;
     if (this.beam) this.beam.setVisible(false);
+    if (this.engine.settings.feedback === "simple") return; // one plain line on the card instead
     const r = this.engine.replay();
     const byId: { [id: number]: Item } = {};
     this.engine.items("near").forEach((it) => (byId[it.id] = it));

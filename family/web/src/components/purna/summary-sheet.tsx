@@ -74,7 +74,7 @@ export function SummarySheet({ name, sessions, plan, notes }: { name: string; se
         </tbody>
       </table>
       <div className="ss-foot">
-        <p><b>Next session:</b> {plan ? `${titleCase(plan.preset)}, ${plan.cueMode === "sound" ? "bell only" : plan.cueMode === "light" ? "beam only" : "bell and beam"}${plan.cueMode !== "light" && plan.bellVolume && plan.bellVolume !== "normal" ? ` (${plan.bellVolume} bell)` : ""}, hint after ${plan.hintDelayS} s${plan.adaptiveDelay === false ? "" : " adapting to their pace"}, ${plan.side === "R" ? "right" : "left"} side (set ${fmtDate(plan.setAt)})` : "chosen by the glasses from recent sessions"}.</p>
+        <p><b>Next session:</b> {plan ? `${titleCase(plan.preset)}, ${plan.cueMode === "sound" ? "bell only" : plan.cueMode === "light" ? "beam only" : "bell and beam"}${plan.cueMode !== "light" && plan.bellVolume && plan.bellVolume !== "normal" ? ` (${plan.bellVolume} bell)` : ""}, hint after ${plan.hintDelayS} s${plan.adaptiveDelay === false ? "" : " adapting to their pace"}, ${plan.side === "R" ? "right" : "left"} side${plan.feedback === "simple" ? ", simple feedback" : ""} (set ${fmtDate(plan.setAt)})` : "chosen by the glasses from recent sessions"}.</p>
         {notes.length > 0 && <p><b>Latest note:</b> {notes[0].text}</p>}
         <p className="ss-small">CoC: Centre of Cancellation, −1 (all finds on the left) to +1 (all on the right). Paper-test cut-offs don't apply to Purna's table; read change over time. Line halving: mean deviation from the true middle, % of half the line, + is right. A possible slip is a chipped item pinched within a second of, and next to, the one lit before it.</p>
       </div>

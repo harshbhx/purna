@@ -4,7 +4,7 @@
 
 import { RectangleButton } from "SpectaclesUIKit.lspkg/Scripts/Components/Button/RectangleButton";
 import { Comfort } from "./Core/PurnaTypes";
-import { SessionJson } from "./Core/Report";
+import { SessionJson, simpleLine } from "./Core/Report";
 
 const TEXT = new vec4(1, 0.973, 0.933, 1); // text #FFF8EE
 const TEXT_SOFT = new vec4(0.953, 0.851, 0.741, 1); // textSoft #F3D9BD
@@ -186,8 +186,25 @@ export class ReportCard {
     this.fadeIn();
   }
 
+  /** Simple feedback: one plain line, then Send to family and Done. No tiles, no replay. */
+  showSimple(s: SessionJson, share: boolean) {
+    this.clearContent();
+    this.mode = "report";
+    const C = HorizontalAlignment.Center;
+    if (s.comfort === "dizzy") {
+      this.text("dizzy", "Stop for today.\nTake the glasses off and sit quietly.\nIf it's sudden or comes with a stroke sign,\ncall your emergency number.", 0, 2, 44, TEXT, C);
+    } else {
+      this.text("simple", simpleLine(s), 0, 2.5, 72, TEXT, C);
+    }
+    const by = -7.6;
+    if (share) this.button(STR.send, -6, by, 10, () => this.handlers.onSend());
+    this.button(STR.done, share ? 6 : 0, by, 8, () => this.handlers.onDone());
+    this.fadeIn();
+  }
+
   /** The four tiles, the disclaimer and the buttons. `share` shows Send to family. */
   showReport(s: SessionJson, share: boolean) {
+    if (s.settings.feedback === "simple") return this.showSimple(s, share);
     this.clearContent();
     this.mode = "report";
     const n = s.near;

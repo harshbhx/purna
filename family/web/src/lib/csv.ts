@@ -1,6 +1,7 @@
 // CSV export for the therapist view. Every cell is quoted; text a spreadsheet would run as a formula
 // (=, +, -, @, tab, CR) gets an apostrophe in front. Plain numbers stay numbers.
 import type { SessionJson } from "./types";
+import { absoluteCoc } from "../../../../Assets/Scripts/Core/Metrics";
 
 export function csvCell(v: unknown): string {
   const t = String(v ?? "");
@@ -9,7 +10,7 @@ export function csvCell(v: unknown): string {
 }
 
 export const CSV_HEADER = ["started_at", "session_id", "preset", "duration_s", "hint_delay_s", "left_hits", "left_total", "right_hits", "right_total",
-  "coc", "ego_asym", "allo_asym", "fp_chip_left", "fp_chip_right", "best_r", "crossings", "revisits", "mean_step_cm",
+  "coc", "coc_abs", "ego_asym", "allo_asym", "fp_chip_left", "fp_chip_right", "best_r", "crossings", "revisits", "mean_step_cm",
   "t_left_s", "t_centre_s", "t_right_s", "hint1", "hint2", "beam_end", "max_left_deg", "max_right_deg", "pct_time_left",
   "far_left_hits", "far_left_total", "far_right_hits", "far_right_total", "far_coc", "summary"];
 
@@ -17,7 +18,7 @@ export function toCsv(sessions: SessionJson[]): string {
   const rows = sessions.map((s) => {
     const n = s.near, f = s.far;
     return [s.startedAt, s.sessionId, s.settings.preset, s.durationS, s.settings.hintDelayS, n.leftHits, n.leftTotal, n.rightHits, n.rightTotal,
-      n.coc, n.egoAsym, n.alloAsym, n.fpChipLeft, n.fpChipRight, n.bestR, n.crossings, n.revisits, n.meanStepCm,
+      n.coc, absoluteCoc(n.coc) ?? "", n.egoAsym, n.alloAsym, n.fpChipLeft, n.fpChipRight, n.bestR, n.crossings, n.revisits, n.meanStepCm,
       ...n.timeByColumnS, s.cues.hint1, s.cues.hint2, s.cues.beamEnd, s.head.maxLeftDeg, s.head.maxRightDeg, s.head.pctTimeLeft,
       f ? f.leftHits : "", f ? f.leftTotal : "", f ? f.rightHits : "", f ? f.rightTotal : "", f ? f.coc : "", s.summary];
   });

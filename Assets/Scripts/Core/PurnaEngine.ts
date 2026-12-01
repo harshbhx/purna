@@ -469,7 +469,7 @@ export class PurnaEngine {
       settings: {
         preset: s.preset, hintDelayS: s.hintDelayS, beamStart: s.beamStart, drift: s.drift, far: s.far, seed: s.seed,
         side: s.side, theme: s.theme, bisect: s.bisect, large: s.large, input: s.input,
-        cueMode: s.cueMode, adaptiveDelay: s.adaptiveDelay, bellVolume: s.bellVolume, hand: s.hand,
+        cueMode: s.cueMode, adaptiveDelay: s.adaptiveDelay, bellVolume: s.bellVolume, feedback: s.feedback, hand: s.hand,
       },
       near: this.result("near"),
       far: s.far ? this.result("far") : null,

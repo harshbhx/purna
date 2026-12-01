@@ -327,7 +327,10 @@ describe("therapist sets the next session", () => {
     expect((await body(await call(`/api/v1/devices/${dev}/next`))).plan).toMatchObject({ cueMode: "light", adaptiveDelay: false, bellVolume: "normal" });
     // Or a softer or louder bell.
     await call("/api/v1/doctor/plan", { auth: sh.token, body: { preset: "standard", hintDelayS: 6, bellVolume: "loud" } });
-    expect((await body(await call(`/api/v1/devices/${dev}/next`))).plan).toMatchObject({ cueMode: "both", bellVolume: "loud" });
+    expect((await body(await call(`/api/v1/devices/${dev}/next`))).plan).toMatchObject({ cueMode: "both", bellVolume: "loud", feedback: "replay" });
+    // Simple feedback at the end, and the Challenge level.
+    await call("/api/v1/doctor/plan", { auth: sh.token, body: { preset: "challenge", hintDelayS: 10, feedback: "simple" } });
+    expect((await body(await call(`/api/v1/devices/${dev}/next`))).plan).toMatchObject({ preset: "challenge", hintDelayS: 10, feedback: "simple" });
     // Or the Dense level, for a finer Centre of Cancellation.
     await call("/api/v1/doctor/plan", { auth: sh.token, body: { preset: "dense", hintDelayS: 6 } });
     expect((await body(await call(`/api/v1/devices/${dev}/next`))).plan).toMatchObject({ preset: "dense" });
@@ -342,7 +345,7 @@ describe("therapist sets the next session", () => {
     const sh = await body(await call("/api/v1/me/shares", { auth: key, body: {} }));
     for (const bad of [{ preset: "extreme", hintDelayS: 6 }, { preset: "easy", hintDelayS: 5 }, { preset: "easy" }, {}, { preset: "easy", hintDelayS: 4, side: "both" },
       { preset: "easy", hintDelayS: 4, cueMode: "loud" }, { preset: "easy", hintDelayS: 4, adaptiveDelay: "yes" },
-      { preset: "easy", hintDelayS: 4, bellVolume: "max" }]) {
+      { preset: "easy", hintDelayS: 4, bellVolume: "max" }, { preset: "easy", hintDelayS: 4, feedback: "video" }]) {
       expect((await call("/api/v1/doctor/plan", { auth: sh.token, body: bad })).status).toBe(400);
     }
     await call("/api/v1/doctor/plan", { auth: sh.token, body: { preset: "standard", hintDelayS: 6 } });
