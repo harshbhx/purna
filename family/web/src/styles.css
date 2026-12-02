@@ -316,16 +316,16 @@ html.theme-reveal::view-transition-new(root) { z-index: 2; }
 }
 @media (prefers-reduced-motion: reduce) { .theme-toggle svg { transition: none; } }
 
-/* Docs: a warm header band with a faint dot grid, custom bullets, zebra tables. */
-.doc-band { background: color-mix(in srgb, var(--surface) 70%, transparent); }
+/* Docs: a quiet frosted top bar, ruled sections, custom bullets, zebra tables. */
+.docs-top { background: color-mix(in oklch, var(--background) 82%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); border-bottom: 1px solid var(--border); }
 .doc-header { background: none; }
 .doc-list { list-style: none; }
 .doc-list > li { position: relative; padding-left: 1.35rem; }
 .doc-list > li::before { content: ""; position: absolute; left: .2rem; top: .7em; width: .42rem; height: .42rem; border-radius: 999px; background: var(--flame); box-shadow: 0 0 8px var(--glow); }
 .doc-table tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--muted) 45%, transparent); }
 .doc-table tbody tr:last-child td { border-bottom: 0; }
-.doc-h2 { padding-top: .25rem; }
-.doc-body > .doc-h2:first-child, .doc-body > h2:first-child { margin-top: 2.5rem; }
+.doc-h2 { margin-top: 3.5rem; padding-top: 1.75rem; border-top: 1px solid var(--border); scroll-margin-top: 6rem; }
+.doc-body > .doc-h2:first-child, .doc-body > h2:first-child { margin-top: 2.5rem; padding-top: 0; border-top: 0; }
 .doc-card:focus-visible, .doc-nav:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 @media print {
   .doc-header { background: none; border: 0; padding: 0; }

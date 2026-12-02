@@ -1,5 +1,6 @@
 // The footer is the end of the evening, dark in both themes: a closing line, the links, and a row of diyas that light
-// one by one from the left when it comes into view, under the name, which they light from below.
+// one by one from the left when it comes into view, under the name, which they light from below. The docs use the
+// compact version: the same links in one quiet row, so reading pages end calmly.
 import { ArrowUp, CirclePlay, GitBranch, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -41,7 +42,41 @@ function LampRow() {
   );
 }
 
-export function SiteFooter() {
+const COMPACT = [
+  { label: "Home", href: "/" }, { label: "Try the table", href: "/play" }, { label: "Watch the film", href: FACTS.video },
+  { label: "Safety", href: "/docs#safety" }, { label: "Privacy", href: "/docs#privacy" }, { label: "Terms", href: "/docs#terms" },
+  { label: "Accessibility", href: "/docs#accessibility" }, { label: "Source on GitHub", href: "https://github.com/harshbhx/purna" },
+  { label: "Credits", href: "https://github.com/harshbhx/purna/blob/main/family/THIRD_PARTY.md" },
+];
+
+function toTop() {
+  window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}
+
+export function SiteFooter({ compact = false }: { compact?: boolean }) {
+  if (compact) return (
+    <footer className="no-print border-t border-border">
+      <div className="mx-auto grid max-w-[1400px] gap-8 px-4 py-10 sm:px-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-start">
+        <div>
+          <Logo />
+          <p className="mt-3 mb-0 max-w-[52ch] text-[14px] leading-relaxed text-muted-foreground">A practice tool for spatial neglect, not a medical device: it doesn’t diagnose or treat. Free and open source.</p>
+        </div>
+        <nav aria-label="Footer" className="md:max-w-[440px]">
+          <ul className="m-0 flex list-none flex-wrap gap-x-5 gap-y-2.5 p-0 text-[14px] md:justify-end">
+            {COMPACT.map((l) => <li key={l.label}><a href={l.href} className="text-muted-foreground no-underline transition-colors hover:text-foreground">{l.label}</a></li>)}
+          </ul>
+        </nav>
+      </div>
+      <div className="border-t border-border">
+        <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-4 text-[13px] text-muted-foreground sm:px-6">
+          <span>© 2026 Harsh Bhanushali. MIT licence. No ads and no tracking.</span>
+          <button type="button" onClick={toTop} className="inline-flex min-h-6 items-center gap-1.5 bg-transparent p-0 text-[13px] text-muted-foreground hover:text-foreground">
+            <ArrowUp className="size-3.5" aria-hidden="true" />Back to top
+          </button>
+        </div>
+      </div>
+    </footer>
+  );
   return (
     <footer className="band-night relative overflow-hidden">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
@@ -54,7 +89,7 @@ export function SiteFooter() {
         <div className="grid gap-14 lg:grid-cols-[1.05fr_1.2fr]">
           <div>
             <Logo tone="light" />
-            <p className="display mt-8 mb-0 max-w-[14ch] text-[40px] leading-[1.02] font-medium text-night-foreground md:text-[54px]">Every lamp, on both sides of the table.</p>
+            <p className="display mt-8 mb-0 max-w-[14ch] text-[40px] leading-[1.02] font-semibold text-night-foreground md:text-[54px]">Every lamp, on both sides of the table.</p>
             <p className="mt-5 mb-0 max-w-[46ch] text-[15.5px] leading-relaxed text-night-muted">Purna is free and open source. It’s a practice tool, not a medical device: it doesn’t diagnose or treat. Talk to your therapist, and read the <a href="/docs#safety">safety guide</a> before using it.</p>
             <div className="mt-8 flex flex-wrap gap-2.5">
               <Button asChild variant="flame" className="rounded-full"><a href="/play" className="no-underline"><Play aria-hidden="true" />Try the table</a></Button>
@@ -79,7 +114,7 @@ export function SiteFooter() {
 
       <div aria-hidden="true" className="relative mx-auto mt-16 max-w-6xl px-5 md:mt-20">
         <LampRow />
-        <p className="footer-word display m-0 text-center font-medium select-none">
+        <p className="footer-word display m-0 text-center font-semibold select-none">
           Purna <span lang="hi" className="font-deva">पूर्ण</span>
         </p>
       </div>
@@ -88,7 +123,7 @@ export function SiteFooter() {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 py-5 text-[13.5px] text-night-muted">
           <span>© 2026 Harsh Bhanushali. MIT licence.</span>
           <span>No ads and no tracking. Built for Learn AR with SPECS.</span>
-          <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}
+          <button type="button" onClick={toTop}
             className="inline-flex min-h-6 items-center gap-1.5 bg-transparent p-0 text-[13.5px] text-night-muted hover:text-night-foreground">
             <ArrowUp className="size-3.5" aria-hidden="true" />Back to top
           </button>

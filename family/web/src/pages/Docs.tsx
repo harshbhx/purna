@@ -3,12 +3,13 @@
 // Layout: the menu and search on the left, the page in the middle, "On this page" on the right (wide screens).
 import {
   Accessibility, ArrowLeft, ArrowRight, BarChart3, BookOpen, Clock, FileText, Flag, FlaskConical, Glasses, HeartHandshake,
-  BookA, Boxes, Check, ChevronDown, HeartPulse, Mail, Microscope, Play, ClipboardCheck, Gavel, Link2, Lock, Pencil, Phone, Search, ShieldAlert, Stethoscope, TriangleAlert, type LucideIcon,
+  BookA, Boxes, CalendarCheck, Check, ChevronDown, ChevronRight, HeartPulse, Mail, Microscope, Play, ClipboardCheck, Gavel, Link2, Lock, Pencil, Phone, Search, ShieldAlert, Stethoscope, TriangleAlert, type LucideIcon,
 } from "lucide-react";
 import { Children, isValidElement, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Markdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { AppHeader } from "@/components/purna/app-header";
+import { Logo } from "@/components/purna/logo";
+import { ThemeToggle } from "@/components/purna/theme-toggle";
 import { SiteFooter } from "@/components/purna/site-footer";
 import { SkipLink } from "@/components/purna/skip-link";
 import { Button } from "@/components/ui/button";
@@ -67,13 +68,6 @@ export const DOCS: DocPage[] = [
   { id: "report", title: "Report a problem", group: "Help", body: report, icon: Flag, desc: "Safety concerns, bugs and security problems: how to reach us.", related: ["safety", "privacy"] },
 ];
 
-const GROUP_STYLE: Record<string, string> = {
-  Start: "bg-[color-mix(in_srgb,var(--flame)_16%,transparent)] text-warn",
-  Guides: "bg-[color-mix(in_srgb,var(--right)_14%,transparent)] text-[var(--right)]",
-  Policies: "bg-muted text-muted-foreground",
-  Reference: "bg-[color-mix(in_srgb,var(--success)_14%,transparent)] text-success",
-  Help: "bg-[color-mix(in_srgb,var(--danger)_12%,transparent)] text-danger",
-};
 
 const SOURCE = "https://github.com/harshbhx/purna/blob/main/family/web/src/content/docs/";
 const pageFromHash = (): DocPage => DOCS.find((d) => d.id === location.hash.slice(1).split("/")[0]) ?? DOCS[0];
@@ -106,33 +100,33 @@ function parts(body: string) {
 function mdWith(link: (c: ReactNode) => ReactNode): Components {
   return {
   ...MD,
-  p: ({ children }) => <p className="m-0 mt-4 max-w-[70ch] text-[17px] leading-[1.75] text-foreground/90">{link(children)}</p>,
+  p: ({ children }) => <p className="m-0 mt-4 max-w-[72ch] text-[16.5px] leading-[1.75] text-foreground/85">{link(children)}</p>,
   li: ({ children }) => <li>{link(children)}</li>,
   td: ({ children }) => <td className="border-b border-border px-4 py-3 align-top leading-relaxed">{link(children)}</td>,
   };
 }
 
 const MD: Components = {
-  h2: ({ children }) => <h2 id={slug(text(children))} className="doc-h2 display m-0 mt-14 scroll-mt-24 text-[27px] leading-tight font-medium">{children}</h2>,
-  h3: ({ children }) => <h3 className="m-0 mt-8 text-[18.5px] font-semibold tracking-[-0.01em]">{children}</h3>,
-  p: ({ children }) => <p className="m-0 mt-4 max-w-[68ch] text-[16.5px] leading-[1.72]">{children}</p>,
-  ul: ({ children }) => <ul className="doc-list m-0 mt-4 flex max-w-[68ch] flex-col gap-2.5 p-0 text-[16.5px] leading-[1.65]">{children}</ul>,
-  ol: ({ children }) => <ol className="m-0 mt-4 flex max-w-[68ch] list-decimal flex-col gap-2.5 pl-6 text-[16.5px] leading-[1.65] marker:font-semibold marker:text-muted-foreground">{children}</ol>,
+  h2: ({ children }) => <h2 id={slug(text(children))} className="doc-h2 mb-0 text-[24px] leading-tight font-semibold tracking-[-0.03em]">{children}</h2>,
+  h3: ({ children }) => <h3 className="m-0 mt-8 text-[18px] font-semibold tracking-[-0.02em]">{children}</h3>,
+  p: ({ children }) => <p className="m-0 mt-4 max-w-[72ch] text-[16.5px] leading-[1.75] text-foreground/85">{children}</p>,
+  ul: ({ children }) => <ul className="doc-list m-0 mt-4 flex max-w-[72ch] flex-col gap-2 p-0 text-[16.5px] leading-[1.7] text-foreground/85">{children}</ul>,
+  ol: ({ children }) => <ol className="m-0 mt-4 flex max-w-[72ch] list-decimal flex-col gap-2 pl-6 text-[16.5px] leading-[1.7] text-foreground/85 marker:font-mono marker:text-[14px] marker:text-muted-foreground">{children}</ol>,
   blockquote: ({ children }) => (
-    <div className="doc-callout mt-6 flex max-w-[70ch] gap-3 rounded-2xl border border-[color-mix(in_oklch,var(--flame)_40%,var(--border))] bg-[color-mix(in_oklch,var(--flame)_9%,var(--card))] px-5 py-4 text-foreground shadow-[inset_3px_0_0_var(--flame)] [&_p]:mt-0 [&_p+p]:mt-2">
-      <TriangleAlert className="mt-1 size-5 shrink-0 text-link" aria-hidden="true" />
+    <div className="doc-callout mt-6 flex gap-3 rounded-xl border border-[color-mix(in_oklch,var(--flame)_32%,var(--border))] bg-[color-mix(in_oklch,var(--flame)_7%,var(--card))] px-4 py-3.5 text-[15.5px] text-foreground [&_p]:mt-0 [&_p]:text-[15.5px] [&_p+p]:mt-2">
+      <TriangleAlert className="mt-0.5 size-[18px] shrink-0 text-link" aria-hidden="true" />
       <div className="min-w-0">{children}</div>
     </div>
   ),
   a: ({ href, children }) => <a href={href}>{children}</a>,
   img: ({ src, alt }) => <img src={src} alt={alt ?? ""} loading="lazy" className="mt-6 block h-auto w-full rounded-2xl border border-border bg-card" />,
-  code: ({ children }) => <code className="rounded-md border border-border bg-muted px-1.5 py-0.5 font-mono text-[0.88em]">{children}</code>,
+  code: ({ children }) => <code className="rounded-md border border-border bg-muted px-1.5 py-0.5 font-mono text-[0.86em]">{children}</code>,
   table: ({ children }) => (
-    <div role="region" aria-label="Table, scrolls sideways on small screens" tabIndex={0} className="doc-table mt-6 max-w-full overflow-x-auto rounded-2xl border border-border bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
-      <table className="w-full border-collapse text-left text-[15px]">{children}</table>
+    <div role="region" aria-label="Table, scrolls sideways on small screens" tabIndex={0} className="doc-table mt-6 max-w-full overflow-x-auto rounded-xl border border-border bg-card shadow-[0_1px_2px_var(--shade)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+      <table className="w-full border-collapse text-left text-[14.5px]">{children}</table>
     </div>
   ),
-  th: ({ children }) => <th className="border-b border-border bg-muted/60 px-4 py-3 align-bottom text-[13.5px] font-semibold">{children}</th>,
+  th: ({ children }) => <th className="border-b border-border bg-muted/50 px-4 py-2.5 align-bottom text-[13px] font-semibold text-foreground/80">{children}</th>,
   td: ({ children }) => <td className="border-b border-border px-4 py-3 align-top leading-relaxed">{children}</td>,
 };
 
@@ -219,21 +213,29 @@ export function Docs() {
   return (
     <div className="flex min-h-dvh flex-col bg-background">
       <SkipLink />
-      <AppHeader wide>
-        <Button variant="ghost" size="sm" asChild><a href="/" className="no-underline">Purna home</a></Button>
-        <Button variant="ghost" size="sm" asChild className="hidden sm:inline-flex"><a href="/play" className="no-underline">Try the table</a></Button>
-        <Button variant="outline" size="sm" asChild className="hidden md:inline-flex"><a href="#judges" className="no-underline">For judges</a></Button>
-      </AppHeader>
-
-      <div className="doc-band no-print border-b border-border">
-        <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-x-6 gap-y-1.5 px-4 py-2.5 text-[13.5px] text-muted-foreground sm:px-5">
-          <span><a href="#overview" className="text-muted-foreground no-underline hover:text-foreground">Docs</a><span aria-hidden="true"> / </span>{page.group}<span aria-hidden="true"> / </span><span className="text-foreground">{page.title}</span></span>
-          <span id="emergency" className="flex items-center gap-1.5"><Phone className="size-3.5 shrink-0 text-danger" aria-hidden="true" /><span>Purna can’t detect a stroke. Sudden face drooping, arm weakness, speech or vision problems: call your local emergency number now. <a href="#safety">Signs to look for</a>.</span></span>
+      <header className="docs-top no-print sticky top-0 z-40">
+        <div className="mx-auto flex h-16 max-w-[1400px] items-center gap-3 px-4 sm:px-6">
+          <a href="/" aria-label="Purna home" className="rounded-lg no-underline"><Logo deva={false} /></a>
+          <span aria-hidden="true" className="text-[20px] font-light text-border">/</span>
+          <a href="#overview" className="rounded-lg text-[15px] font-semibold text-foreground no-underline">Docs</a>
+          <nav aria-label="Site" className="ml-auto flex items-center gap-0.5 text-[14px] font-medium">
+            <a href="/" className="hidden rounded-lg px-3 py-2 text-muted-foreground no-underline transition-colors hover:text-foreground md:inline-block">Home</a>
+            <a href="/play" className="hidden rounded-lg px-3 py-2 text-muted-foreground no-underline transition-colors hover:text-foreground sm:inline-block">Try the table</a>
+            <a href="https://github.com/harshbhx/purna" className="hidden rounded-lg px-3 py-2 text-muted-foreground no-underline transition-colors hover:text-foreground lg:inline-block">GitHub</a>
+            <a href="#judges" className="ml-1 hidden rounded-full border border-border px-3.5 py-1.5 text-foreground no-underline transition-colors hover:bg-muted md:inline-block">For judges</a>
+            <span className="ml-1"><ThemeToggle /></span>
+          </nav>
         </div>
+      </header>
+      <div className="no-print border-b border-border bg-[color-mix(in_oklch,var(--danger)_6%,var(--background))]">
+        <p id="emergency" className="mx-auto m-0 flex max-w-[1400px] items-center gap-2 px-4 py-2 text-[13px] leading-snug text-foreground/80 sm:px-6">
+          <Phone className="size-3.5 shrink-0 text-danger" aria-hidden="true" />
+          <span>Purna can’t detect a stroke. Sudden face drooping, arm weakness, speech or vision problems: call your local emergency number now. <a href="#safety">Signs to look for</a>.</span>
+        </p>
       </div>
 
-      <main id="main" tabIndex={-1} className="mx-auto grid w-full max-w-[1280px] flex-1 gap-10 px-4 py-8 outline-none sm:px-5 md:py-12 lg:grid-cols-[256px_minmax(0,1fr)] xl:grid-cols-[256px_minmax(0,1fr)_220px] [&>*]:min-w-0">
-        <aside className="doc-side no-print lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto lg:pr-2">
+      <main id="main" tabIndex={-1} className="mx-auto grid w-full max-w-[1400px] flex-1 gap-10 px-4 py-8 outline-none sm:px-6 md:py-10 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-12 xl:grid-cols-[260px_minmax(0,1fr)_230px] [&>*]:min-w-0">
+        <aside className="doc-side no-print lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto lg:pr-3">
           <button
             type="button"
             id="doc-menu"
@@ -283,10 +285,8 @@ export function Docs() {
               {groups.map((g) => {
                 const pages = DOCS.filter((d) => d.group === g);
                 return (
-                  <div key={g} className="doc-group mb-5">
-                    <h2 className="m-0 mb-1 flex items-center justify-between px-3 font-sans text-[13px] font-semibold text-foreground/70">
-                      <span>{g}</span><span className="font-normal tabular-nums opacity-70" aria-hidden="true">{pages.length}</span>
-                    </h2>
+                  <div key={g} className="doc-group mb-6">
+                    <h2 className="m-0 mb-1.5 px-3 font-sans text-[13px] font-semibold tracking-[-0.01em] text-foreground">{g}</h2>
                     <ul className="m-0 list-none p-0">
                       {pages.map((d) => {
                         const I = d.icon;
@@ -296,9 +296,9 @@ export function Docs() {
                             <a
                               href={`#${d.id}`}
                               aria-current={on ? "page" : undefined}
-                              className={cn("doc-nav group relative flex items-center gap-2.5 rounded-xl py-2 pr-3 pl-3 text-[15px] no-underline transition-colors", on ? "doc-nav-on font-semibold text-foreground" : "text-muted-foreground hover:bg-[color-mix(in_oklch,var(--foreground)_5%,transparent)] hover:text-foreground")}
+                              className={cn("doc-nav group relative flex items-center gap-2.5 rounded-lg py-1.5 pr-3 pl-3 text-[14.5px] no-underline transition-colors", on ? "doc-nav-on font-medium text-foreground" : "text-muted-foreground hover:bg-[color-mix(in_oklch,var(--foreground)_5%,transparent)] hover:text-foreground")}
                             >
-                              <I className={cn("size-4 shrink-0", on ? "text-link" : "opacity-70 group-hover:opacity-100")} aria-hidden="true" />
+                              <I className={cn("size-[15px] shrink-0", on ? "text-link" : "opacity-60 group-hover:opacity-100")} aria-hidden="true" />
                               <span className="min-w-0 flex-1 truncate">{d.title}</span>
                             </a>
                           </li>
@@ -322,36 +322,36 @@ export function Docs() {
         </aside>
 
         <article id="doc-body" tabIndex={-1} className="doc outline-none" aria-labelledby="doc-title">
-          <header className="doc-header relative pt-2 pb-2">
-            <div aria-hidden="true" className="pointer-events-none absolute -top-24 -left-16 h-64 w-[70%] rounded-full bg-[radial-gradient(closest-side,var(--glow-soft),transparent)] blur-2xl" />
-            <div className="flex flex-wrap items-center gap-2 text-[13px]">
-              <span className={cn("rounded-full px-2.5 py-1 font-medium", GROUP_STYLE[page.group])}>{page.group}</span>
-              <span className="flex items-center gap-1 text-muted-foreground"><Clock className="size-3.5" aria-hidden="true" />{p.minutes} min read</span>
-              {p.reviewed && <span className="text-muted-foreground">Reviewed {p.reviewed}</span>}
-            </div>
-            <div className="mt-5 flex items-start gap-4">
-              <span className="doc-icon relative hidden size-12 shrink-0 items-center justify-center rounded-2xl bg-[color-mix(in_oklch,var(--flame)_16%,var(--card))] text-link shadow-[0_0_0_1px_var(--edge),0_10px_30px_-12px_var(--glow)] sm:flex" aria-hidden="true"><Icon className="size-6" /></span>
-              <div className="min-w-0">
-                <h1 id="doc-title" className="display relative m-0 text-[38px] leading-[1.02] font-medium text-balance md:text-[52px]">{p.title}</h1>
-                {p.lead && (
-                  <div className="doc-lead relative mt-4 max-w-[62ch] text-[18.5px] leading-[1.6] text-muted-foreground [&_p]:m-0">
-                    <Markdown remarkPlugins={[remarkGfm]} components={{ a: MD.a, p: ({ children }) => <p>{children}</p> }}>{p.lead}</Markdown>
-                  </div>
-                )}
+          <header className="doc-header">
+            <nav aria-label="Breadcrumb" className="hidden flex-wrap items-center lg:flex gap-1.5 text-[13.5px] text-muted-foreground">
+              <a href="#overview" className="text-muted-foreground no-underline hover:text-foreground">Docs</a>
+              <ChevronRight className="size-3.5 opacity-60" aria-hidden="true" />
+              <span>{page.group}</span>
+              <ChevronRight className="size-3.5 opacity-60" aria-hidden="true" />
+              <span className="font-medium text-foreground">{page.title}</span>
+            </nav>
+            <h1 id="doc-title" className="m-0 mt-2 lg:mt-4 text-[34px] leading-[1.08] font-semibold tracking-[-0.035em] text-balance md:text-[42px]">{p.title}</h1>
+            {p.lead && (
+              <div className="doc-lead mt-4 max-w-[64ch] text-[18px] leading-[1.65] text-muted-foreground [&_p]:m-0">
+                <Markdown remarkPlugins={[remarkGfm]} components={{ a: MD.a, p: ({ children }) => <p>{children}</p> }}>{p.lead}</Markdown>
               </div>
-            </div>
-            <div className="no-print relative mt-7 flex flex-wrap items-center gap-2 border-b border-border pb-5 text-[13.5px]">
-              <Button type="button" variant="outline" size="sm" onClick={copyLink}>{copied ? <Check /> : <Link2 />}{copied ? "Link copied" : "Copy link"}</Button>
-              <Button variant="ghost" size="sm" asChild><a href={`${SOURCE}${page.id}.md`} className="no-underline"><Pencil />Edit on GitHub</a></Button>
-              <Button variant="ghost" size="sm" asChild><a href={`mailto:harshbhx@gmail.com?subject=${encodeURIComponent(`Purna docs: ${page.title}`)}`} className="no-underline">Ask a question</a></Button>
+            )}
+            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 border-b border-border pb-6 text-[13.5px] text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5"><Clock className="size-3.5" aria-hidden="true" />{p.minutes} min read</span>
+              {p.reviewed && <span className="inline-flex items-center gap-1.5"><CalendarCheck className="size-3.5" aria-hidden="true" />Reviewed {p.reviewed}</span>}
+              <span className="no-print flex flex-wrap items-center gap-1 sm:ml-auto">
+                <Button type="button" variant="outline" size="sm" className="h-8 rounded-full px-3 text-[13px]" onClick={copyLink}>{copied ? <Check /> : <Link2 />}{copied ? "Link copied" : "Copy link"}</Button>
+                <Button variant="ghost" size="sm" asChild className="hidden h-8 rounded-full px-3 text-[13px] sm:inline-flex"><a href={`${SOURCE}${page.id}.md`} className="no-underline"><Pencil />Edit on GitHub</a></Button>
+                <Button variant="ghost" size="sm" asChild className="h-8 rounded-full px-3 text-[13px]"><a href={`mailto:harshbhx@gmail.com?subject=${encodeURIComponent(`Purna docs: ${page.title}`)}`} className="no-underline"><Mail />Ask a question</a></Button>
+              </span>
               <span role="status" className="sr-only">{copied ? "Link copied" : ""}</span>
             </div>
           </header>
 
           {page.summary && (
-            <section aria-labelledby="in-short" className="doc-short mt-8 rounded-2xl border border-border bg-[color-mix(in_oklch,var(--right)_5%,var(--card))] px-5 py-4 shadow-[inset_3px_0_0_var(--right)]">
-              <h2 id="in-short" className="m-0 font-sans text-[13px] font-semibold tracking-[0.02em] text-muted-foreground">In short</h2>
-              <ul className="m-0 mt-2 grid list-none gap-1.5 p-0 text-[15.5px] leading-snug">
+            <section aria-labelledby="in-short" className="doc-short mt-8 rounded-2xl border border-border bg-card px-5 py-4 shadow-[0_1px_2px_var(--shade)]">
+              <h2 id="in-short" className="m-0 text-[14px] font-semibold tracking-[-0.01em] text-foreground">In short</h2>
+              <ul className="m-0 mt-2.5 grid list-none gap-2 p-0 text-[15.5px] leading-snug text-foreground/85">
                 {page.summary.map((t) => <li key={t} className="flex gap-2.5"><Check className="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" />{t}</li>)}
               </ul>
             </section>
@@ -462,7 +462,7 @@ export function Docs() {
                       <button
                         type="button"
                         aria-current={on ? "location" : undefined}
-                        onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                        onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" })}
                         className={cn("-ml-px block w-full border-l-2 py-1.5 pr-1 pl-3 text-left text-[13.5px] leading-snug", on ? "border-flame font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}
                       >
                         {s}
@@ -475,7 +475,7 @@ export function Docs() {
           </aside>
         )}
       </main>
-      <SiteFooter />
+      <SiteFooter compact />
     </div>
   );
 }
