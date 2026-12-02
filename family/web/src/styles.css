@@ -421,17 +421,29 @@ a:hover .diya-mark .dm-flame, a:focus-visible .diya-mark .dm-flame { animation-d
 }
 @media (prefers-reduced-motion: reduce) { .stage-tilt { animation: none; } .footer-lamps .nt-lamp .nt-flame, .footer-lamps .nt-lamp .nt-glow, .footer-lamps .nt-lamp .nt-bowl { transition-delay: 0ms; } }
 
-/* The sky (components/purna/dusk-sky.tsx): a CSS stand-in paints first; the shader fades in over it. */
+/* The sky (components/purna/dusk-sky.tsx): a base gradient, three soft pools of colour that drift on the compositor
+   (transform only, one layer each, so the main thread never paints them), the lamplight pool, and a fade into the page. */
+.dusk-sky { isolation: isolate; contain: paint; }
 .dusk-sky.is-dark { background: radial-gradient(120% 90% at 80% 0%, #2a1d5c 0%, transparent 60%), linear-gradient(170deg, #15143f 0%, #0a0b22 70%); }
 .dusk-sky.is-light { background: radial-gradient(120% 90% at 80% 0%, #e6dfff 0%, transparent 60%), linear-gradient(170deg, #f3f0ff 0%, #fbfaff 70%); }
-.dusk-mesh { opacity: 0; animation: sky-in 1.6s ease-out .05s forwards; }
-@keyframes sky-in { to { opacity: 1; } }
+.dusk-pool { position: absolute; border-radius: 50%; will-change: transform; animation: pool-a 34s ease-in-out infinite alternate; }
+.dusk-pool.p1 { width: 72vmax; height: 72vmax; left: -22vmax; top: -34vmax; }
+.dusk-pool.p2 { width: 62vmax; height: 62vmax; right: -24vmax; top: -16vmax; animation-name: pool-b; animation-duration: 41s; }
+.dusk-pool.p3 { width: 56vmax; height: 56vmax; left: 18%; top: 14%; animation-name: pool-c; animation-duration: 47s; }
+.dusk-sky.is-dark .p1 { background: radial-gradient(closest-side, rgb(74 33 96 / .78), rgb(74 33 96 / .3) 55%, transparent); }
+.dusk-sky.is-dark .p2 { background: radial-gradient(closest-side, rgb(52 34 112 / .85), rgb(44 28 94 / .35) 55%, transparent); }
+.dusk-sky.is-dark .p3 { background: radial-gradient(closest-side, rgb(27 42 107 / .62), rgb(27 42 107 / .22) 55%, transparent); }
+.dusk-sky.is-light .p1 { background: radial-gradient(closest-side, rgb(246 220 239 / .95), rgb(246 220 239 / .4) 55%, transparent); }
+.dusk-sky.is-light .p2 { background: radial-gradient(closest-side, rgb(226 219 253 / .95), rgb(228 222 253 / .4) 55%, transparent); }
+.dusk-sky.is-light .p3 { background: radial-gradient(closest-side, rgb(223 231 255 / .85), rgb(223 231 255 / .3) 55%, transparent); }
+@keyframes pool-a { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(12vmax, 7vmax, 0) scale(1.12); } }
+@keyframes pool-b { from { transform: translate3d(0, 0, 0) scale(1.05); } to { transform: translate3d(-11vmax, 9vmax, 0) scale(.92); } }
+@keyframes pool-c { from { transform: translate3d(0, 0, 0) scale(.94); } to { transform: translate3d(-9vmax, -6vmax, 0) scale(1.1); } }
 .dusk-sky.is-dark .dusk-lamp {
   background:
-    radial-gradient(48% 62% at 6% 100%, oklch(0.78 0.16 62 / calc(.62 * var(--warmth, 1))), transparent 72%),
-    radial-gradient(30% 40% at 0% 70%, oklch(0.62 0.18 40 / calc(.45 * var(--warmth, 1))), transparent 70%),
-    radial-gradient(40% 30% at 100% 0%, oklch(0.6 0.12 262 / .25), transparent 70%);
-  mix-blend-mode: screen;
+    radial-gradient(48% 62% at 6% 100%, oklch(0.78 0.16 62 / calc(.5 * var(--warmth, 1))), transparent 72%),
+    radial-gradient(30% 40% at 0% 70%, oklch(0.62 0.18 40 / calc(.38 * var(--warmth, 1))), transparent 70%),
+    radial-gradient(40% 30% at 100% 0%, oklch(0.6 0.12 262 / .2), transparent 70%);
 }
 .dusk-sky.is-light .dusk-lamp {
   background:
@@ -440,7 +452,7 @@ a:hover .diya-mark .dm-flame, a:focus-visible .diya-mark .dm-flame { animation-d
 }
 .dusk-fade { background: linear-gradient(to bottom, transparent, var(--background)); }
 .dusk-sky.no-fade .dusk-fade { display: none; }
-@media (prefers-reduced-motion: reduce) { .dusk-mesh { animation: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .dusk-pool { animation: none; } }
 @media print { .dusk-sky { display: none; } }
 
 /* Glossary: each term is a card, letters stay as section heads. */
