@@ -102,6 +102,7 @@ describe("validateSession", () => {
     s.settings.preset = "challenge";
     s.cues.waits = [6, 4.5, 3.8];
     s.cues.delayEndS = 3.8;
+    s.cues.firstHintS = 41.5;
     s.soundCheck = { leftCorrect: 1, leftTotal: 3, rightCorrect: 3, rightTotal: 3, wrongSide: 1, missed: 1, suggested: "light" };
     expect(reason(s)).toBe("ok");
     const old = fresh();
@@ -110,6 +111,9 @@ describe("validateSession", () => {
     delete old.cues.waits;
     delete old.cues.delayEndS;
     expect(reason(old)).toBe("ok");
+    const none = fresh();
+    none.cues.firstHintS = null;   // no hint on the table
+    expect(reason(none)).toBe("ok");
     const cases: [(x: ReturnType<typeof fresh>) => void, string][] = [
       [(x) => { x.settings.cueMode = "loud"; }, "session.settings.cueMode"],
       [(x) => { x.settings.adaptiveDelay = 1; }, "session.settings.adaptiveDelay"],
@@ -121,6 +125,8 @@ describe("validateSession", () => {
       [(x) => { x.cues.waits = [6, -1]; }, "session.cues.waits"],
       [(x) => { x.cues.waits = "6"; }, "session.cues.waits"],
       [(x) => { x.cues.delayEndS = 99; }, "session.cues.delayEndS"],
+      [(x) => { x.cues.firstHintS = -2; }, "session.cues.firstHintS"],
+      [(x) => { x.cues.firstHintS = "soon"; }, "session.cues.firstHintS"],
       [(x) => { x.soundCheck = { leftCorrect: 4, leftTotal: 3, rightCorrect: 0, rightTotal: 3, wrongSide: 0, missed: 0, suggested: "both" }; }, "session.soundCheck.leftCorrect"],
       [(x) => { x.soundCheck = { leftCorrect: 1, leftTotal: 3, rightCorrect: 0, rightTotal: 3, wrongSide: 0, missed: 0, suggested: "loud" }; }, "session.soundCheck.suggested"],
       [(x) => { x.soundCheck = "passed"; }, "session.soundCheck"],

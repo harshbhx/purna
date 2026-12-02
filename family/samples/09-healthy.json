@@ -340,7 +340,8 @@
     "hint2": 0,
     "beamEnd": 2,
     "waits": [],
-    "delayEndS": 6
+    "delayEndS": 6,
+    "firstHintS": null
   },
   "summary": "Found 6 of 6 on the left and 6 of 6 on the right. No hints. Turned up to 29° left. Marked line middles 1% to the left.",
   "bisection": {

@@ -331,7 +331,8 @@
       6,
       6
     ],
-    "delayEndS": 6
+    "delayEndS": 6,
+    "firstHintS": 14.6
   },
   "summary": "Found 4 of 6 on the left and 6 of 6 on the right. 3 hints. Turned up to 20° left.",
   "comfort": "tired"

@@ -107,6 +107,8 @@ export class PurnaEngine {
   private lastMarkT = 0;
   private corrections = 0;
   private pausedAt: number | null = null;
+  /** Seconds into the table task when the first hint came (null: none yet). For "found before the first hint". */
+  private firstHintNearS: number | null = null;
   private pausedTotal = 0;
   private pauses = 0;
   private comfortValue: Comfort | null = null;
@@ -332,6 +334,7 @@ export class PurnaEngine {
       return f;
     }
     const cue = this.cues.update(t, this.darkSideWhole(p));
+    if (cue === "hint1" && p === "near" && this.firstHintNearS === null) this.firstHintNearS = Math.round(elapsed * 10) / 10;
     return this.frame(false, cue);
   }
 
@@ -481,6 +484,7 @@ export class PurnaEngine {
       },
       summary: "",
     };
+    json.cues.firstHintS = this.firstHintNearS;
     if (s.bisect) json.bisection = bisectResult(this.lines, this.corrections);
     if (this.pauses > 0) json.rest = { pauses: this.pauses, pausedS: Math.round(this.pausedTotal * 10) / 10 };
     if (this.comfortValue) json.comfort = this.comfortValue;

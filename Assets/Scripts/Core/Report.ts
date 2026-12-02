@@ -41,8 +41,9 @@ export interface SessionJson {
   far: FieldResult | null;
   drift: DriftResult | null;
   head: HeadStats;
-  /** `waits`: the wait each Hint 1 used (s, in order); `delayEndS`: the wait at the end. Absent in older builds. */
-  cues: { hint1: number; hint2: number; beamEnd: number; waits?: number[]; delayEndS?: number };
+  /** `waits`: the wait each Hint 1 used (s, in order); `delayEndS`: the wait at the end. Absent in older builds.
+   *  `firstHintS`: seconds into the table task when the first hint came; null when none came there; absent in older builds. */
+  cues: { hint1: number; hint2: number; beamEnd: number; waits?: number[]; delayEndS?: number; firstHintS?: number | null };
   summary: string;
   /** Line halving warm-up, when it was on. */
   bisection?: BisectResult | null;
@@ -102,6 +103,28 @@ export function summarySentence(s: SessionJson): string {
  * what was missed, and names no side: someone with severe neglect may not take in a replay or a left/right split,
  * and immediate cues during the task already did the guiding.
  */
+/** Whole items on the neglected side found before the first hint on the table (all of them when no hint came).
+ *  A clinician suggested tracking this across sessions: more found before the cue means the person is starting
+ *  to explore that side on their own. Null for older sessions that had a hint but didn't record when it came. */
+export function foundBeforeHint(s: SessionJson): { found: number; total: number; side: Side } | null {
+  const side: Side = s.settings.side === "R" ? "R" : "L";
+  const n = s.near;
+  const first = s.cues.firstHintS;
+  if (first === undefined && s.cues.hint1 + s.cues.hint2 > 0) return null;   // an older session: when the hint came wasn't recorded
+  const until = typeof first === "number" ? first : Infinity;
+  let total = 0;
+  const onSide: { [id: number]: boolean } = {};
+  for (const it of n.items) {
+    if (it.kind === "whole" && it.side === side) {
+      total++;
+      onSide[it.id] = true;
+    }
+  }
+  let found = 0;
+  for (const e of n.events) if (e.r === "lit" && onSide[e.id] && e.t < until) found++;
+  return { found, total, side };
+}
+
 export function simpleLine(s: SessionJson): string {
   const found = s.near.leftHits + s.near.rightHits + (s.far ? s.far.leftHits + s.far.rightHits : 0);
   const total = s.near.leftTotal + s.near.rightTotal + (s.far ? s.far.leftTotal + s.far.rightTotal : 0);

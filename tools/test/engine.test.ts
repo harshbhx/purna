@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PurnaEngine, makeSessionId } from "../../Assets/Scripts/Core/PurnaEngine";
 import { Item } from "../../Assets/Scripts/Core/PurnaTypes";
-import { LOG_PREFIX, SESSION_SCHEMA, logLine, parseLogLine } from "../../Assets/Scripts/Core/Report";
+import { LOG_PREFIX, SESSION_SCHEMA, foundBeforeHint, logLine, parseLogLine } from "../../Assets/Scripts/Core/Report";
 
 const ISO = "2026-12-03T09:30:12.000Z";
 const whole = (items: Item[], side?: "L" | "R") => items.filter((i) => i.kind === "whole" && (!side || i.side === side));
@@ -165,5 +165,46 @@ describe("session JSON", () => {
     expect(e.settings.beamStart).toBe(3);
     expect(e.settings.preset).toBe("standard");
     expect(e.settings.nearS).toBe(90);
+  });
+});
+
+describe("found before the first hint (a clinician's suggestion: does the person start exploring the neglected side on their own?)", () => {
+  it("records when the first hint came on the table, and counts the left finds before it", () => {
+    const e = new PurnaEngine({ seed: 4127, hintDelayS: 6 });
+    e.start(0);
+    const left = whole(e.items("near"), "L"), right = whole(e.items("near"), "R");
+    let t = 0;
+    // two left lamps and every right lamp found quickly, then stuck with left lamps waiting
+    for (const it of [left[0], left[1], ...right]) { t += 1; e.tick(t, 0); e.pinch(t, it.id, 0); }
+    let hintAt = -1;
+    for (let x = t; x < t + 10; x = Math.round((x + 0.1) * 10) / 10) if (e.tick(x, 0).cue === "hint1") { hintAt = x; break; }
+    expect(hintAt).toBeGreaterThan(t);
+    e.pinch(hintAt + 1, left[2].id, 20);   // found only after the hint
+    e.finish(hintAt + 2);
+    const r = e.report(ISO, "s_hint");
+    expect(r.cues.firstHintS).toBeCloseTo(hintAt, 1);
+    expect(foundBeforeHint(r)).toEqual({ found: 2, total: 6, side: "L" });
+  });
+
+  it("with no hint at all, every find on that side counts, and the field is null", () => {
+    const e = new PurnaEngine({ seed: 4127 });
+    e.start(0);
+    let t = 0;
+    for (const it of whole(e.items("near"))) { t += 1; e.tick(t, 0); e.pinch(t, it.id, 0); }
+    e.tick(t + 0.02, 0);
+    const r = e.report(ISO, "s_nohint");
+    expect(r.cues.firstHintS).toBeNull();
+    expect(foundBeforeHint(r)).toEqual({ found: 6, total: 6, side: "L" });
+  });
+
+  it("follows the chosen side, and is unknown for older sessions that had a hint but didn't record when", () => {
+    const e = new PurnaEngine({ seed: 4127, side: "R" });
+    e.start(0);
+    const r = e.report(ISO, "s_right");
+    expect(foundBeforeHint(r)).toEqual({ found: 0, total: 6, side: "R" });
+    const old = { ...r, cues: { hint1: 2, hint2: 0, beamEnd: 1 } };
+    expect(foundBeforeHint(old)).toBeNull();
+    const oldNoHint = { ...r, cues: { hint1: 0, hint2: 0, beamEnd: 1 } };
+    expect(foundBeforeHint(oldNoHint)?.total).toBe(6);
   });
 });
