@@ -6,7 +6,9 @@ import { Backdrop } from "../kit";
 import { RESEARCH } from "../research";
 import type { SceneScript } from "../script";
 import { C, F } from "../theme";
-import { Chip, Count, Glass, SHADOW, soft, Text } from "../ui";
+import { leaving, useExit } from "../clock";
+import { Hairline, Leave } from "../motion";
+import { Count, HALO, SHADOW, soft, Text } from "../ui";
 
 // What depends on what (.github/workflows/ci.yml: the "What this change touches" job)
 const NODES = [
@@ -18,6 +20,21 @@ const NODES = [
   { id: "e2e", label: "End to end", x: 1720, y: 730, r: 62 },
 ];
 const EDGES: [string, string][] = [["engine", "lens"], ["engine", "bench"], ["engine", "server"], ["engine", "web"], ["engine", "e2e"], ["web", "e2e"], ["server", "e2e"]];
+
+/** One part of the test suite: a short line of light, the count, what it covers. */
+const Part: React.FC<{ at: number; n: string; i: number; children: React.ReactNode }> = ({ at: t0, n, i, children }) => {
+  const frame = useCurrentFrame();
+  const p = prog(frame, t0 + 0.1, 0.55), o = useExit(2 + i);
+  return (
+    <div style={{ position: "relative", paddingTop: 16, ...leaving(o) }}>
+      <svg width={380} height={4} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}><Hairline d="M0 2 H380" at={t0} dur={0.6} width={1.2} opacity={0.5} /></svg>
+      <div style={{ display: "flex", alignItems: "baseline", gap: 14, opacity: p, transform: `translateY(${(1 - p) * 14}px)`, textShadow: HALO }}>
+        <span style={{ ...soft, fontSize: 46, color: C.gold, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{n}</span>
+        <span style={{ fontFamily: F.sans, fontSize: 24, lineHeight: 1.25, color: C.cream }}>{children}</span>
+      </div>
+    </div>
+  );
+};
 
 export const Built: React.FC<{ s: SceneScript }> = ({ s }) => {
   const frame = useCurrentFrame();
@@ -34,6 +51,7 @@ export const Built: React.FC<{ s: SceneScript }> = ({ s }) => {
   const g = prog(frame, 0.8, 0.8);
   return (
     <Backdrop level={0.7} exposure={0.7} blur={8} dim={0.5} view={{ cx: 500, cy: 300, from: 1.12, to: 1.18, drift: -14 }}>
+      <Leave order={0}>
       <div style={{ position: "absolute", left: 120, top: 96, ...soft, fontSize: 260, lineHeight: 1, color: C.gold, opacity: prog(frame, 0.3, 0.4), textShadow: SHADOW }}><Count at={0.3} to={T.total} dur={1.6} /></div>
       <Text at={0.6} x={128} y={376} w={760} size={40} color={C.cream}>automated tests</Text>
       <div style={{ position: "absolute", left: 128, top: 470, display: "flex", alignItems: "center", gap: 30, opacity: prog(frame, tCov - 0.3, 0.5), textShadow: SHADOW }}>
@@ -44,10 +62,11 @@ export const Built: React.FC<{ s: SceneScript }> = ({ s }) => {
         </svg>
         <div style={{ fontFamily: F.sans, fontSize: 33, color: C.cream, width: 440, lineHeight: 1.3 }}>of the engine's lines covered by its tests</div>
       </div>
-      <div style={{ position: "absolute", left: 120, top: 690, width: 840, display: "flex", flexWrap: "wrap", gap: 14 }}>
-        {T.parts.map(([nn, what], i) => <Chip key={what} at={1.2 + i * 0.2} strong={nn}>{what}</Chip>)}
+      </Leave>
+      <div style={{ position: "absolute", left: 128, top: 700, width: 820, display: "grid", gridTemplateColumns: "1fr 1fr", columnGap: 40, rowGap: 26 }}>
+        {T.parts.map(([nn, what], i) => <Part key={what} at={1.2 + i * 0.2} n={nn} i={i}>{what}</Part>)}
       </div>
-      <Glass x={1000} y={120} w={840} h={790} at={0.6} />
+      <Leave order={2}>
       <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{ position: "absolute", inset: 0, opacity: g }}>
         {EDGES.map(([a, b], i) => {
           const A = NODES.find((n) => n.id === a)!, B = NODES.find((n) => n.id === b)!;
@@ -76,6 +95,7 @@ export const Built: React.FC<{ s: SceneScript }> = ({ s }) => {
       <div style={{ position: "absolute", left: 1030, top: 156, width: 780, textAlign: "center", fontFamily: F.sans, fontSize: 28, color: C.cream, opacity: webOnly + all > 0 ? 1 : 0 }}>
         {all > 0 ? "A change to the engine: everything that depends on it runs" : "A change to the site: only the web and end-to-end tests run"}
       </div>
+      </Leave>
     </Backdrop>
   );
 };

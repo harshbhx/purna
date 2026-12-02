@@ -7,7 +7,8 @@ import type { SceneScript } from "../script";
 import { Stage } from "../stage/Stage";
 import { PLATES } from "../stage/plates";
 import { C, F, FPS } from "../theme";
-import { Line, SHADOW, Text } from "../ui";
+import { Hairline, Ink, LampMark, Leave } from "../motion";
+import { HALO, Line, SHADOW, soft, Text } from "../ui";
 
 const SW = 1000, SH = 707;   // the sheet, as a flat drawing laid onto the paper in the plate
 /** The whole rings on the right half, in the order a pencil would reach them: right to left, top to bottom. */
@@ -50,12 +51,18 @@ export const Paper: React.FC<{ s: SceneScript }> = ({ s }) => {
         <Text at={2.6} x={126} y={258} w={1300} size={38} color={C.gold}>The right side gets done. The left stays untouched.</Text>
       </div>
       <Line text="At home: almost nothing." from={l1} y={76} w={1500} size={96} color={C.terra} />
-      <div style={{ position: "absolute", left: 128, top: 214, display: "flex", gap: 14, alignItems: "center", opacity: g, textShadow: SHADOW }}>
-        {["Clinic visit", "", "", "", "", "", "", "Clinic visit"].map((v, i) => (
-          <div key={i} style={{ width: v ? 178 : 44, height: 48, borderRadius: 24, background: v ? "rgba(60,40,16,.72)" : "rgba(20,14,10,.35)", border: `2px ${v ? "solid" : "dashed"} ${v ? C.gold : "rgba(243,233,220,.4)"}`, color: C.gold, fontFamily: F.sans, fontSize: 24, fontWeight: 500, display: "grid", placeItems: "center" }}>{v}</div>
-        ))}
-        <span style={{ fontFamily: F.sans, fontSize: 28, color: C.muted, marginLeft: 12 }}>the days between</span>
-      </div>
+      {/* two clinic visits, lit, and the dark days between them */}
+      <Leave>
+        <Ink>
+          <Hairline d="M140 236 H1010" at={l1 + 0.5} dur={1.0} width={1.5} opacity={0.6} />
+          {Array.from({ length: 8 }, (_, i) => (i === 0 || i === 7
+            ? <LampMark key={i} x={150 + i * 120} y={244} at={l1 + 0.6 + i * 0.12} s={3.4} i={i} />
+            : <circle key={i} cx={150 + i * 120} cy={236} r={7} fill="#1A120D" stroke="rgba(243,233,220,.45)" strokeWidth={2} opacity={prog(frame, l1 + 0.6 + i * 0.12, 0.3)} />))}
+        </Ink>
+        <div style={{ position: "absolute", left: 50, top: 270, width: 200, textAlign: "center", fontFamily: F.sans, fontSize: 24, color: C.gold, opacity: g, textShadow: HALO }}>Clinic visit</div>
+        <div style={{ position: "absolute", left: 890, top: 270, width: 200, textAlign: "center", fontFamily: F.sans, fontSize: 24, color: C.gold, opacity: prog(frame, l1 + 1.6, 0.6), textShadow: HALO }}>Clinic visit</div>
+        <div style={{ position: "absolute", left: 270, top: 270, width: 600, textAlign: "center", ...soft, fontStyle: "italic", fontSize: 32, color: C.cream, opacity: prog(frame, l1 + 1.2, 0.7), textShadow: HALO }}>the days between</div>
+      </Leave>
       <Tag right={56} y={48}>3D illustration</Tag>
     </AbsoluteFill>
   );

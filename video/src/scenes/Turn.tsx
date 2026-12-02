@@ -3,6 +3,7 @@ import React from "react";
 import { OffthreadVideo, staticFile, useCurrentFrame } from "remotion";
 import { inOut, lerp, prog } from "../lib";
 import { Backdrop, Tag } from "../kit";
+import { Feather, Hairline, Ink } from "../motion";
 import type { SceneScript } from "../script";
 import { C } from "../theme";
 import { Line } from "../ui";
@@ -16,15 +17,15 @@ export const Turn: React.FC<{ s: SceneScript }> = () => {
   return (
     <Backdrop level={0.7} exposure={0.7} blur={8} dim={0.46} view={{ cx: 960, from: 1.12, to: 1.17 }}>
       <Line text="The same moment, from the front." from={0.2} x={240} y={34} w={1440} size={66} />
-      <div style={{ position: "absolute", left: 240, top: 140, width: Wd, height: Hd, borderRadius: 26, overflow: "hidden", opacity: a, transform: `translateY(${(1 - a) * 30}px)`, boxShadow: "0 40px 110px rgba(0,0,0,.6), 0 0 0 1.5px rgba(232,163,61,.34), 0 0 90px rgba(232,163,61,.10)" }}>
+      <Feather x={240} y={140} w={Wd} h={Hd} at={0.15} dur={1.2} edge={0.07}>
         {/* the recording has its own captions along the top: scaled up from the bottom edge, they fall outside the frame */}
         <div style={{ position: "absolute", inset: 0, transform: `scale(${lerp(1.1, 1.135, push)})`, transformOrigin: "50% 100%" }}>
           <OffthreadVideo src={staticFile("both.mp4")} trimBefore={Math.round(15.4 * 30)} playbackRate={1.25} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
         </div>
-        <div style={{ position: "absolute", left: Wd / 2 - 1.5, top: 0, width: 3, height: Hd, background: C.gold, opacity: 0.7, boxShadow: "0 0 24px rgba(232,163,61,.6)" }} />
-        <Tag at={0.9} x={22} y={22}>Lens Studio Preview · the glasses' view</Tag>
-        <Tag at={1.2} x={Wd / 2 + 22} y={22}>Front view · the Preview's stand-in avatar</Tag>
-      </div>
+      </Feather>
+      <Ink><Hairline d={`M960 ${140 + 40} V${140 + Hd - 40}`} at={0.7} dur={0.9} width={2.5} /></Ink>
+      <Tag at={0.9} x={300} y={140 + Hd - 70}>Lens Studio Preview · the glasses' view</Tag>
+      <Tag at={1.2} x={1000} y={140 + Hd - 70}>Front view · the Preview's stand-in avatar</Tag>
     </Backdrop>
   );
 };

@@ -3,6 +3,7 @@ import React from "react";
 import { AbsoluteFill, OffthreadVideo, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { inOut, prog } from "../lib";
 import { OnQuad, Tag } from "../kit";
+import { Leave } from "../motion";
 import type { SceneScript } from "../script";
 import { Stage } from "../stage/Stage";
 import { lightUp } from "../stage/look";
@@ -37,7 +38,9 @@ export const Try: React.FC<{ s: SceneScript }> = () => {
       <AbsoluteFill style={{ background: "linear-gradient(90deg, rgba(5,3,2,.5), transparent 42%)" }} />
       <Line text="Try a round." from={0.3} y={90} w={760} size={100} />
       <Line text="No glasses needed." from={0.75} y={214} w={760} size={56} color={C.muted} />
-      <div style={{ position: "absolute", left: 124, top: 322, ...soft, fontWeight: 520, fontSize: 60, color: C.gold, textShadow: SHADOW, opacity: prog(frame, 1.3, 0.6) }}>purna.byharsh.cv</div>
+      <Leave order={1}>
+<div style={{ position: "absolute", left: 124, top: 322, ...soft, fontWeight: 520, fontSize: 60, color: C.gold, textShadow: SHADOW, opacity: prog(frame, 1.3, 0.6) }}>purna.byharsh.cv</div>
+      </Leave>
       <Tag x={944} y={742} at={1.0}>The real site, recorded · the desk is a 3D illustration</Tag>
     </AbsoluteFill>
   );
