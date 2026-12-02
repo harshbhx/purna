@@ -1,41 +1,97 @@
+// The footer is the end of the evening, dark in both themes: a closing line, the links, and a row of diyas that light
+// one by one from the left when it comes into view, under the name, which they light from below.
+import { ArrowUp, CirclePlay, GitBranch, Play } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { FACTS } from "@/lib/facts";
 import { Logo } from "./logo";
+import { Lamp } from "./night-table";
 
 const COLS: { title: string; links: { label: string; href: string }[] }[] = [
   { title: "Purna", links: [{ label: "How it works", href: "/#how" }, { label: "Reading a session", href: "/#read" }, { label: "For families", href: "/#families" }, { label: "For therapists", href: "/#therapists" }, { label: "On your glasses", href: "/#get" }, { label: "I have a code", href: "/#code" }] },
   { title: "Docs", links: [{ label: "Safety", href: "/docs#safety" }, { label: "Setting up the glasses", href: "/docs#setup" }, { label: "Guide for carers", href: "/docs#carers" }, { label: "Guide for therapists", href: "/docs#therapists" }, { label: "For clinicians", href: "/docs#clinicians" }, { label: "Results so far", href: "/docs#results" }, { label: "Glossary", href: "/docs#glossary" }, { label: "Privacy", href: "/docs#privacy" }, { label: "Terms", href: "/docs#terms" }, { label: "Accessibility", href: "/docs#accessibility" }] },
-  { title: "Project", links: [{ label: "Research behind it", href: "/docs#research" }, { label: "Source on GitHub", href: "https://github.com/harshbhx/purna" }, { label: "Design brief", href: "https://github.com/harshbhx/purna/blob/main/devpost/design-brief.md" }, { label: "Security", href: "https://github.com/harshbhx/purna/blob/main/SECURITY.md" }] },
-  { title: "Built with", links: [{ label: "Snap SPECS and Lens Studio", href: "https://developers.specs.com/" }, { label: "Cloudflare Workers and D1", href: "https://developers.cloudflare.com/workers/" }, { label: "shadcn/ui, React Bits and Paper Shaders", href: "https://github.com/harshbhx/purna/blob/main/family/THIRD_PARTY.md" }] },
+  { title: "Project", links: [{ label: "Research behind it", href: "/docs#research" }, { label: "Design brief", href: "https://github.com/harshbhx/purna/blob/main/devpost/design-brief.md" }, { label: "Security", href: "https://github.com/harshbhx/purna/blob/main/SECURITY.md" }, { label: "Snap SPECS and Lens Studio", href: "https://developers.specs.com/" }, { label: "Cloudflare Workers and D1", href: "https://developers.cloudflare.com/workers/" }, { label: "Credits and licences", href: "https://github.com/harshbhx/purna/blob/main/family/THIRD_PARTY.md" }] },
 ];
+
+const LAMPS = 15;
+
+/** A row of diyas that light from the left, one after another, the first time the footer is seen. */
+function LampRow() {
+  const ref = useRef<SVGSVGElement>(null);
+  const [lit, setLit] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") { setLit(true); return; }
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setLit(true); io.disconnect(); } }, { threshold: 0.4 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  const gap = 100 / (LAMPS - 1);
+  return (
+    <svg ref={ref} viewBox="-4 -9 108 13" aria-hidden="true" className="footer-lamps block h-auto w-full">
+      <defs>
+        <radialGradient id="ft-glow"><stop offset="0" stopColor="#ffb23f" stopOpacity=".55" /><stop offset="1" stopColor="#ffb23f" stopOpacity="0" /></radialGradient>
+      </defs>
+      {Array.from({ length: LAMPS }, (_, i) => (
+        <g key={i} style={{ ["--d" as string]: `${i * 110}ms` }}>
+          <Lamp it={{ id: i, x: i * gap, u: 0, kind: "whole", chip: null, scale: 0.62 }} lit={lit} />
+        </g>
+      ))}
+    </svg>
+  );
+}
 
 export function SiteFooter() {
   return (
-    <footer className="relative overflow-hidden border-t border-border bg-surface">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-flame/70 to-transparent" />
-      <div aria-hidden="true" className="pointer-events-none absolute -top-40 left-[-10%] h-80 w-[60%] rounded-full bg-[radial-gradient(closest-side,var(--glow-soft),transparent)] blur-2xl" />
-      <div className="relative mx-auto grid max-w-6xl gap-12 px-5 pt-16 pb-12 sm:grid-cols-2 md:grid-cols-[1.4fr_repeat(4,1fr)]">
-        <div className="flex flex-col gap-5">
-          <Logo />
-          <p className="m-0 max-w-xs text-[15.5px] leading-relaxed text-muted-foreground">Practice for people who miss the left side after a stroke, at their own dining table.</p>
-          <p className="m-0 max-w-xs text-[13.5px] leading-relaxed text-muted-foreground">Purna is a practice tool, not a medical device. It doesn’t diagnose or treat. Talk to your therapist, and read the <a href="/docs#safety">safety guide</a> before using it.</p>
-        </div>
-        {COLS.map((c) => (
-          <div key={c.title}>
-            <h2 className="m-0 text-[14px] font-semibold text-foreground">{c.title}</h2>
-            <ul className="m-0 mt-4 flex list-none flex-col gap-2.5 p-0">
-              {c.links.map((l) => (
-                <li key={l.label}><a href={l.href} className="text-[15px] text-muted-foreground no-underline transition-colors hover:text-foreground">{l.label}</a></li>
-              ))}
-            </ul>
-          </div>
-        ))}
+    <footer className="band-night relative overflow-hidden">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-flame/60 to-transparent" />
+        <div className="absolute -bottom-40 -left-40 h-[640px] w-[70%] rounded-full bg-[radial-gradient(closest-side,oklch(0.78_0.16_62/0.28),transparent)] blur-2xl" />
+        <div className="absolute -top-56 right-[-15%] h-[520px] w-[60%] rounded-full bg-[radial-gradient(closest-side,oklch(0.5_0.13_275/0.35),transparent)] blur-3xl" />
       </div>
-      <p aria-hidden="true" className="display pointer-events-none relative m-0 -mb-[0.22em] overflow-hidden px-5 text-center text-[clamp(88px,19vw,260px)] leading-none font-medium tracking-[-0.05em] bg-[linear-gradient(180deg,color-mix(in_oklch,var(--foreground)_16%,transparent),transparent_88%)] bg-clip-text text-transparent select-none">
-        Purna <span lang="hi" className="font-deva tracking-normal">पूर्ण</span>
-      </p>
-      <div className="relative border-t border-border">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-5 text-[13.5px] text-muted-foreground">
+
+      <div className="relative mx-auto max-w-6xl px-5 pt-20 md:pt-24">
+        <div className="grid gap-14 lg:grid-cols-[1.05fr_1.2fr]">
+          <div>
+            <Logo tone="light" />
+            <p className="display mt-8 mb-0 max-w-[14ch] text-[40px] leading-[1.02] font-medium text-night-foreground md:text-[54px]">Every lamp, on both sides of the table.</p>
+            <p className="mt-5 mb-0 max-w-[46ch] text-[15.5px] leading-relaxed text-night-muted">Purna is free and open source. It’s a practice tool, not a medical device: it doesn’t diagnose or treat. Talk to your therapist, and read the <a href="/docs#safety">safety guide</a> before using it.</p>
+            <div className="mt-8 flex flex-wrap gap-2.5">
+              <Button asChild variant="flame" className="rounded-full"><a href="/play" className="no-underline"><Play aria-hidden="true" />Try the table</a></Button>
+              <Button asChild variant="night" className="rounded-full"><a href={FACTS.video} rel="noreferrer" className="no-underline"><CirclePlay aria-hidden="true" />Watch the film</a></Button>
+              <Button asChild variant="night" className="rounded-full"><a href="https://github.com/harshbhx/purna" className="no-underline"><GitBranch aria-hidden="true" />Source on GitHub</a></Button>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-3">
+            {COLS.map((c) => (
+              <div key={c.title}>
+                <h2 className="m-0 font-sans text-[14px] font-semibold text-night-foreground">{c.title}</h2>
+                <ul className="m-0 mt-4 flex list-none flex-col gap-2.5 p-0">
+                  {c.links.map((l) => (
+                    <li key={l.label}><a href={l.href} className="footer-link text-[15px] text-night-muted no-underline">{l.label}</a></li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div aria-hidden="true" className="relative mx-auto mt-16 max-w-6xl px-5 md:mt-20">
+        <LampRow />
+        <p className="footer-word display m-0 text-center font-medium select-none">
+          Purna <span lang="hi" className="font-deva">पूर्ण</span>
+        </p>
+      </div>
+
+      <div className="relative border-t border-white/10">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 py-5 text-[13.5px] text-night-muted">
           <span>© 2026 Harsh Bhanushali. MIT licence.</span>
           <span>No ads and no tracking. Built for Learn AR with SPECS.</span>
+          <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}
+            className="inline-flex min-h-6 items-center gap-1.5 bg-transparent p-0 text-[13.5px] text-night-muted hover:text-night-foreground">
+            <ArrowUp className="size-3.5" aria-hidden="true" />Back to top
+          </button>
         </div>
       </div>
     </footer>
