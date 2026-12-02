@@ -35,7 +35,7 @@ After a stroke on the right side of the brain, many people stop noticing the lef
 <div align="center">
 <a href="docs/film/purna-film-720p.mp4"><img src="docs/img/readme/film.gif" width="92%" alt="From the film: clay lamps catch light on the right side of a dark wooden table while the left side stays dark, beside the words 4 in 10; one lamp in close-up with the name Purna; points of light landing on the table as clay lamps; the Lens Studio Preview, where a bell rings from the left; and the end card, where every lamp on both sides of the table is lit."></a>
 <br>
-<sub><b>The film, 2 min 55 s.</b> The real Lens in the Lens Studio Preview, the bell from the left, the same moment seen from the front, the research it started from, and the fifteen researchers and clinicians who wrote back, on a night table path-traced in Blender (a 3D illustration, labelled as one). <a href="docs/film/purna-film-720p.mp4"><b>Watch it</b></a> (MP4, 720p) · <a href="video">how it's made</a>, one scene at a time, in Remotion</sub>
+<sub><b>The film, 2 min 55 s.</b> The real Lens in the Lens Studio Preview, the bell from the left, the same moment seen from the front, the research it started from, and the sixteen researchers and clinicians who wrote back, on a night table path-traced in Blender (a 3D illustration, labelled as one). <a href="docs/film/purna-film-720p.mp4"><b>Watch it</b></a> (MP4, 720p) · <a href="video">how it's made</a>, one scene at a time, in Remotion</sub>
 </div>
 
 <br>
@@ -55,6 +55,49 @@ After a stroke on the right side of the brain, many people stop noticing the lef
 </div>
 
 <br>
+
+## ✦ Open the Lens
+
+1. Install **Lens Studio 5.25** or newer. The project was saved with 5.25.0; an older version asks to upgrade it.
+2. Clone this repo and open [`purna.esproj`](purna.esproj).
+3. Press **Preview**. A whole session plays by itself (`DemoDirector`, with **autoRun** on): the right half first, a pause, the bell and the beam from the left, the head turn, the left half, the replay and the report. This is what the film records.
+4. **To play it yourself,** select `DemoDirector` in the Scene Hierarchy, untick **autoRun**, and press Preview again. Pick **Standard**, then **Start**. In Interactive Preview, **right-drag turns your head** and **a click is a pinch**. Light the diyas on the right, wait for the bell and the beam from the left (6 s at first, then your own pace), turn, and light the rest.
+5. Watch the thread replay your search, answer *How did that feel?*, and read the report.
+
+<details>
+<summary><b>What the Preview stands in for</b></summary>
+<br>
+
+- **Your hands.** The Preview has no hands to track, so `DemoHand` draws a stylised right hand that rests near the lap and pinches with a ray from the index finger, the way SPECS does.
+- **Your head.** The engine reads head direction from the camera every frame; tests and the demo set it with `yawOverrideDeg`, so the preview camera can sit anywhere.
+- **The whole session, hands-free.** `DemoDirector` performs a believable round on the Lens's own clock: the right half first, a pause, the bell and the beam, the head turn, the left half, the replay and the report. It is what the film records; untick its **autoRun** to play yourself.
+- **The family's view.** `DemoBitmoji` is a stock Bitmoji wearing the glasses, so the same moment can be filmed from across the table.
+
+</details>
+
+<details>
+<summary><b>Scene map</b></summary>
+<br>
+
+```
+Assets/
+├── Scene.scene              the table, the diyas, the beam, the replay and the report card
+├── Scripts/
+│   ├── PurnaController.ts   the one bridge: calls engine.start / tick / pinch and draws what comes back
+│   ├── DiyaView.ts          one clay diya, whole or chipped; DiyaMesh.ts builds it as real geometry
+│   ├── BeamView.ts          the amber beam on the neglected side's edge: it points to a side, never a diya
+│   ├── ReplayView.ts        the thread of your search, then the attention map on the table
+│   ├── ReportCard.ts        How did that feel?, four plain tiles, Replay / Send to family / Done
+│   ├── FamilySender.ts      sends the session to Purna Family; on failure it is kept in the Logger
+│   ├── Demo*.ts             the Preview's hand, the scripted session and the family's view (above)
+│   ├── Debug/PurnaSelfTest.ts   the done criteria as PASS / FAIL lines in the Logger
+│   └── Core/                the tested engine: layout, hints, metrics, report (no Lens globals)
+└── Audio/                   bell, light, replay, tick and UI sounds
+```
+
+The same `Core` runs in Node for the tests and in the browser at [/play](https://purna.byharsh.cv/play), so what you try online is the Lens's own logic.
+
+</details>
 
 ## ✦ What no one else does
 
@@ -213,8 +256,8 @@ I'm an engineering student, not a clinician. So before claiming anything, I wrot
 <table>
 <tr>
 <td align="center" width="25%"><h3>200</h3><sub>personal emails by 2 Dec 2026, one question each, to researchers and clinicians in <b>26 countries and regions</b></sub></td>
-<td align="center" width="25%"><h3>15</h3><sub>researchers and clinicians wrote back in the first four days</sub></td>
-<td align="center" width="25%"><h3>13</h3><sub>pull requests merged, each one their feedback turned into a change in Purna</sub></td>
+<td align="center" width="25%"><h3>16</h3><sub>researchers and clinicians wrote back in the first four days</sub></td>
+<td align="center" width="25%"><h3>14</h3><sub>pull requests merged, each one their feedback turned into a change in Purna</sub></td>
 <td align="center" width="25%"><h3>0</h3><sub>endorsements asked for, and no patient data. Every email offered a way to say no</sub></td>
 </tr>
 </table>
@@ -228,9 +271,9 @@ I'm an engineering student, not a clinician. So before claiming anything, I wrot
 | A neuropsychologist who leads a neurovisual rehabilitation service *(named once he agrees)* | Neglect is supramodal: with auditory neglect a bell from the left can go unheard or be heard on the wrong side, and pull attention the wrong way. There's no evidence for a fixed 6-second wait | **A 20-second sound check** that suggests bell and beam, or the beam alone; **the therapist chooses the hint**; **the wait adapts** to the person, and every wait is logged ([#139](https://github.com/harshbhx/purna/pull/139)) |
 | **Dr. Ivan De Boi** and colleagues, University of Antwerp ([homepage](https://ivandeboi.github.io/)) | Targets that adapt to each person make two sessions hard to compare; compare heatmaps over time instead | Purna keeps its target rules fixed, and the therapist view shows **the attention map over time**, one row per session ([#141](https://github.com/harshbhx/purna/pull/141)) |
 | **Dr. Peii (Peggy) Chen**, Kessler Foundation, Center for Stroke Rehabilitation Research | How would someone with **hemianopia** but no neglect score? If like neglect, what does that say about specificity? | A **simulated hemianopia player** on the bench, which the measures don't read as neglect; docs say plainly that Purna diagnoses neither ([#143](https://github.com/harshbhx/purna/pull/143)) |
-| A cognitive neuropsychologist at a German university hospital, who studies apraxia and neglect *(named once she agrees)* | She tried the browser version: a line-halving mark couldn't be corrected once placed, and patients aren't used to a mouse or buttons. Apraxia doesn't usually make head turns for looking around hard; the trouble is pointers and buttons, and a family member as co-therapist helps | **Marks can be moved or undone**, and the summary counts corrections; the therapist guide suggests **look to light** with a family member beside the person for apraxia ([#149](https://github.com/harshbhx/purna/pull/149)) |
+| **Dr. Sylvia Latarnik**, Cognitive Neurology, University Hospital Cologne, who studies apraxia and neglect | She tried the browser version: a line-halving mark couldn't be corrected once placed, and patients aren't used to a mouse or buttons. Apraxia doesn't usually make head turns for looking around hard; the trouble is pointers and buttons, and a family member as co-therapist helps | **Marks can be moved or undone**, and the summary counts corrections; the therapist guide suggests **look to light** with a family member beside the person for apraxia ([#149](https://github.com/harshbhx/purna/pull/149)) |
 | **Dr. Brigitte Kaufmann**, University of Lucerne, who studies auditory spatial cueing in neglect ([Kaufmann et al., *Cortex* 148 (2022)](https://doi.org/10.1016/j.cortex.2021.12.009)) | No single delay suits everyone, so let the therapist tune the bell or switch it off; try targets beyond arm's reach; show transfer to daily life with blinded raters, and keep training apart from assessment, since practice can be task learning rather than recovery | The plan sets **how loud the bell rings** (the wait, the adaptive wait and the bell-off option were already there); the pilot proposal now uses **blinded before-and-after assessment** with independent tests and never Purna's own numbers as the outcome ([#151](https://github.com/harshbhx/purna/pull/151)) |
-| A rehabilitation physician who helps run a neurological rehabilitation department and studied how the hand used changes neglect performance *(named once he agrees)* | Record which hand is used: each hand can perform differently. The chipped lamps look too much like the whole ones, so make the difference plainer and teach it before starting. Patients can simply learn a cancellation task, and that needn't carry over | **Every pinch on the glasses records its hand**, and setup asks which hand will be used; the chip is wider; a ten-second **"which one is whole?" practice** comes before a session. The gap stays on one side on purpose, since missing it there is how object-centred neglect shows ([#157](https://github.com/harshbhx/purna/pull/157)) |
+| **Dr. Shay Ofir-Geva**, Department of Neurological Rehabilitation, Loewenstein Rehabilitation Medical Center, Israel, who studied how the hand used changes neglect performance ([Ofir-Geva et al., 2021](https://doi.org/10.1016/j.jstrokecerebrovasdis.2021.105777)) | Record which hand is used: each hand can perform differently. The chipped lamps look too much like the whole ones, so make the difference plainer and teach it before starting. Patients can simply learn a cancellation task, and that needn't carry over | **Every pinch on the glasses records its hand**, and setup asks which hand will be used; the chip is wider; a ten-second **"which one is whole?" practice** comes before a session. The gap stays on one side on purpose, since missing it there is how object-centred neglect shows ([#157](https://github.com/harshbhx/purna/pull/157)) |
 | A neuropsychologist at an Italian university who validated the Mean Position of Hits *(named once he agrees)* | The Mean Position of Hits and the Centre of Cancellation are the same measure, so it carries over if the CoC works on a flat projection; but 12 targets is a low number for a fine-grained picture of the bias, so use more if possible | A new **Dense** level with 20 whole and 20 chipped lamps for a finer Centre of Cancellation, off the practice ladder so the therapist chooses it; the measures guide explains that the CoC is computed on the table surface, a flat projection ([#153](https://github.com/harshbhx/purna/pull/153)) |
 | **Dr. Edwin Dalmaijer**, University of Bristol, who builds open tools for scoring cancellation tests ([CancellationTools](https://doi.org/10.3758/s13428-014-0522-7)) | Many rehabilitation attempts for neglect, drugs included, haven't worked well, so on past evidence the chance of success is low; worth trying anyway. AR could also take another route: notice something meaningful on the neglected side, such as a face, and point to it on the attended side | The site and the clinician guide say plainly that **whether practice helps is unknown** and past treatments have mostly not worked well; an **assist mode** that points out things on the neglected side is on the roadmap as a second route ([#164](https://github.com/harshbhx/purna/pull/164), [#163](https://github.com/harshbhx/purna/issues/163)) |
 | A neuropsychologist at a Dutch university who studies XR training for neglect *(named once she agrees)* | Feedback for unsupervised sessions is best **co-designed with clinicians**. A web search made Purna look commercial at first. Pointed us to the European research network on XR for neglect (COST Action CA24123) | Co-designing the patient feedback and the therapist view with clinicians is now a next step, and we're seeking to join the network; the site and guide now say Purna is **free, open source (MIT) and not for sale** ([#164](https://github.com/harshbhx/purna/pull/164)) |
@@ -241,6 +284,8 @@ I'm an engineering student, not a clinician. So before claiming anything, I wrot
 | A professor who models recovery after stroke *(named once he agrees)* | Track the share of lamps on the neglected side **found before the cue**, with the delay and difficulty kept the same, and check transfer to an everyday task with no cue | **Found before the first hint** in every session, the therapist view and the CSV; the pilot plan adds a real-tray check and the dose question ([#183](https://github.com/harshbhx/purna/pull/183)) |
 | A researcher who ran a randomised VR trial for neglect *(named once he agrees)* | The wait before the bell is a **threshold** between normal searching and neglect: set it from data with healthy older adults and stroke survivors without neglect. More salient lamps are another route | The pilot plan sets the default wait from those groups first; more salient lamps are on the roadmap, not built ([#182](https://github.com/harshbhx/purna/issues/182)) |
 | A physical therapy researcher at a medical university in Japan *(named once he agrees)* | Checking the sense of vertical first isn't essential: **a steady body matters more**. With a marked lean (pusher syndrome), run the task in a stable, supportive chair; otherwise encourage free movement of the head and trunk while searching | The safety guide now asks for **a steady chair with a back**; if the person leans or pushes to one side, a supportive chair with arms and the therapist's say first; otherwise, free head and body turns. The steps on /play say so too ([#185](https://github.com/harshbhx/purna/pull/185)) |
+| **Dr. Ofir-Geva**, second email | With no time limit, people can simply **learn** a cancellation task; a speeded target-or-distractor task such as Starry Night is much harder to learn | The pilot plan adds a **timed, hard-to-learn task** to the before-and-after tests ([#189](https://github.com/harshbhx/purna/pull/189)) |
+| A researcher in biorobotics who places neglect targets in 3D *(named once he agrees)* | A table gives less control over placement and depth; with lamps anchored by the glasses, check they **stay put** over time, as the head moves, and after the glasses are put back on | The pilot plan measures **anchor drift** within a session and after re-wearing, before comparing sessions ([#189](https://github.com/harshbhx/purna/pull/189)) |
 
 <details>
 <summary><b>The changes in detail</b></summary>

@@ -19,7 +19,7 @@ After a stroke on the right side of the brain, about four in ten people stop not
 
 Light the whole lamps, leave the chipped ones. Stuck on the right? A soft bell rings from the left: it points to a side, never to the answer, and the glasses measure the head turn. When you finish, a thread of light replays your own search. One pinch sends the session home; the therapist gets a 7-day read-only link with every number.
 
-We started with the research: 40 published findings, from how neglect is measured to what therapy can honestly claim. Then we planned Purna with the Devpost plan-lens skill and built it with CLAD in Lens Studio through the Lens Studio MCP, on one tested engine shared by the glasses and the browser. We asked the people who study neglect: 200 personal emails to 26 countries. Fifteen researchers and clinicians wrote back, and their feedback became 13 merged changes. Purna wasn't built alone.
+We started with the research: 40 published findings, from how neglect is measured to what therapy can honestly claim. Then we planned Purna with the Devpost plan-lens skill and built it with CLAD in Lens Studio through the Lens Studio MCP, on one tested engine shared by the glasses and the browser. We asked the people who study neglect: 200 personal emails to 26 countries. Sixteen researchers and clinicians wrote back, and their feedback became 14 merged changes. Purna wasn't built alone.
 
 0:00 Four in ten
 0:15 Left spatial neglect: from paper to your own table
@@ -40,7 +40,7 @@ The Lens footage is from the Lens Studio Preview. The night table with clay lamp
 Sources. Four in ten: Esposito, Shekhtman & Chen (2021), Annals of Physical and Rehabilitation Medicine, neglect in 38% of people after right-brain damage across 41 studies and 6,324 people. Falls: Chen, Hreha, Kong & Barrett (2015), Archives of Physical Medicine and Rehabilitation, 6.5 times as many falls in inpatient rehabilitation with neglect.
 ```
 
-The chapters are grouped so each one is at least 10 seconds long, which YouTube needs before it shows them. The counts in the description (40 findings, 200 emails, 26 countries, fifteen researchers and clinicians, 391 tests) come from `video/src/research.json`: if that file changes and the film is re-rendered, change them here too.
+The chapters are grouped so each one is at least 10 seconds long, which YouTube needs before it shows them. The counts in the description (40 findings, 200 emails, 26 countries, sixteen researchers and clinicians, 391 tests) come from `video/src/research.json`: if that file changes and the film is re-rendered, change them here too.
 
 **Tags**
 

@@ -103,8 +103,8 @@ Then we asked the people who study neglect.
 200 personal emails, to researchers and clinicians in 26 countries.
 
 27
-00:01:58,218 --> 00:01:59,850
-15 of them wrote back.
+00:01:58,218 --> 00:01:59,838
+16 of them wrote back.
 
 28
 00:02:00,467 --> 00:02:02,440
@@ -115,38 +115,38 @@ Their feedback became changes.
 A sound check before the bell. The hand behind every pinch. Marks you can undo.
 
 30
-00:02:07,269 --> 00:02:10,535
-15 replies. 13 merged pull requests.
+00:02:07,269 --> 00:02:10,640
+16 replies. 14 merged pull requests.
 
 31
-00:02:11,167 --> 00:02:17,630
+00:02:11,267 --> 00:02:17,730
 On a bench of simulated players, the engine tells three search styles apart, over two hundred layouts each.
 
 32
-00:02:18,233 --> 00:02:23,922
+00:02:18,333 --> 00:02:24,022
 391 automated tests, with ninety-nine percent of the engine's lines covered.
 
 33
-00:02:23,992 --> 00:02:29,516
+00:02:24,092 --> 00:02:29,616
 And each change runs only the tests it touches. Change the engine, and everything runs.
 
 34
-00:02:30,133 --> 00:02:35,152
+00:02:30,233 --> 00:02:35,252
 You can try a round right now, in any browser, at purna.byharsh.cv.
 
 35
-00:02:37,133 --> 00:02:38,690
+00:02:37,233 --> 00:02:38,790
 Purna wasn't built alone.
 
 36
-00:02:38,760 --> 00:02:45,921
-It stands on 40 findings from research, and on the replies of 15 researchers and clinicians who study neglect.
+00:02:38,860 --> 00:02:46,021
+It stands on 40 findings from research, and on the replies of 16 researchers and clinicians who study neglect.
 
 37
-00:02:47,133 --> 00:02:48,349
+00:02:47,233 --> 00:02:48,449
 Purna means whole.
 
 38
-00:02:48,419 --> 00:02:50,116
+00:02:48,519 --> 00:02:50,216
 Every lamp, on both sides.
 
