@@ -9,18 +9,20 @@ export function NotFound() {
   return (
     <>
       <SkipLink />
-      <header className="border-b border-border">
+      <header className="glass sticky top-0 z-40 border-x-0 border-t-0">
         <div className="mx-auto flex h-16 max-w-6xl items-center px-5">
           <a href="/" className="no-underline"><Logo /><span className="sr-only">, home</span></a>
         </div>
       </header>
-      <main id="main" className="mx-auto flex min-h-[60vh] max-w-2xl flex-col items-start justify-center gap-5 px-5 py-16">
-        <svg viewBox="-16 -8 32 12" width="224" height="84" role="img" aria-label="Two lit diyas, and an empty place where a third would be" className="rounded-xl bg-[#241a14]">
+      <main id="main" className="relative overflow-hidden">
+        <div aria-hidden="true" className="pointer-events-none absolute -top-24 left-[-10%] h-[420px] w-[70%] rounded-full bg-[radial-gradient(closest-side,var(--glow),transparent)] blur-3xl" />
+        <div className="relative mx-auto flex min-h-[64vh] max-w-2xl flex-col items-start justify-center gap-5 px-5 py-20">
+        <svg viewBox="-16 -8 32 12" width="224" height="84" role="img" aria-label="Two lit diyas, and an empty place where a third would be" className="rounded-2xl bg-[oklch(0.25_0.04_300)] shadow-[0_24px_60px_-30px_var(--glow)]">
           <Lamp it={{ id: 1, x: -9, u: 0, kind: "whole", chip: null }} lit />
           <Lamp it={{ id: 2, x: 0, u: 0, kind: "whole", chip: null }} lit />
-          <ellipse cx="9" cy="2.1" rx="3" ry=".5" fill="none" stroke="#8a6a55" strokeWidth=".3" strokeDasharray=".8 .8" />
+          <ellipse cx="9" cy="2.1" rx="3" ry=".5" fill="none" stroke="oklch(0.64 0.07 45)" strokeWidth=".3" strokeDasharray=".8 .8" />
         </svg>
-        <h1 className="m-0 text-[clamp(28px,5vw,40px)] font-semibold leading-tight">This lamp isn't here.</h1>
+        <h1 className="display m-0 text-[clamp(36px,6vw,56px)] leading-[1.02] font-medium">This lamp isn't here.</h1>
         <p className="m-0 text-[17px] text-muted-foreground">The page you asked for doesn't exist, or it has moved. Nothing is wrong with your sessions.</p>
         <div className="flex flex-wrap gap-3">
           <Button asChild><a href="/" className="no-underline">Go to the home page</a></Button>
@@ -28,6 +30,7 @@ export function NotFound() {
           <Button asChild variant="outline"><a href="/docs" className="no-underline">Read the docs</a></Button>
         </div>
         <p className="m-0 text-[14.5px] text-muted-foreground">Came here from a link a family shared with you? Ask them for a fresh one: therapist links stop working after seven days.</p>
+        </div>
       </main>
       <SiteFooter />
     </>

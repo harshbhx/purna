@@ -28,7 +28,7 @@ export function HowItWorks({ ob, side, cueMode, view }: Props) {
       <figure className="m-0 flex max-w-[280px] flex-col gap-2 md:max-w-none">
         <video
           id="glasses-clip"
-          className="aspect-square w-full rounded-2xl bg-[#241a14] object-cover"
+          className="aspect-square w-full rounded-2xl bg-[oklch(0.25_0.04_300)] object-cover"
           src="/media/glasses-view.mp4"
           poster="/media/glasses-view.jpg"
           muted
@@ -44,11 +44,11 @@ export function HowItWorks({ ob, side, cueMode, view }: Props) {
         </figcaption>
       </figure>
       <div className="flex flex-col gap-3">
-        <h2 id="how-h" className="m-0 text-[20px] font-semibold tracking-[-0.01em]">How a round works</h2>
+        <h2 id="how-h" className="display m-0 text-[24px] font-medium">How a round works</h2>
         <ol className="m-0 flex list-none flex-col gap-3 p-0">
           {steps.map(([title, text], i) => (
             <li key={title} className="flex gap-3">
-              <span aria-hidden="true" className="grid size-8 flex-none place-items-center rounded-full bg-[var(--flame)] text-[15px] font-semibold text-[#2b1d14]">{i + 1}</span>
+              <span aria-hidden="true" className="grid size-8 flex-none place-items-center rounded-full bg-[var(--flame)] text-[15px] font-semibold text-[oklch(0.17_0.045_280)]">{i + 1}</span>
               <span className="flex flex-col gap-0.5">
                 <span className="text-[16px] font-medium">{title}</span>
                 <span className="max-w-[56ch] text-[14.5px] leading-relaxed text-muted-foreground">{text}</span>

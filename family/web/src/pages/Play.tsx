@@ -444,21 +444,25 @@ export function Play() {
   const seenCue = e && e.settings.cueMode === "sound" ? "none" : cue;
 
   return (
-    <div className="flex min-h-dvh flex-col bg-surface">
+    <div className="relative flex min-h-dvh flex-col bg-background">
       <SkipLink />
       <AppHeader>
         <Button variant="ghost" size="sm" asChild><a href="/docs#safety" className="no-underline">Safety</a></Button>
       </AppHeader>
-      <main id="main" tabIndex={-1} className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-8 outline-none sm:px-5 md:py-10">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[520px] overflow-hidden">
+        <div className="absolute -top-40 left-[-12%] h-[520px] w-[60%] rounded-full bg-[radial-gradient(closest-side,var(--glow),transparent)] blur-3xl" />
+        <div className="absolute -top-48 right-[-10%] h-[460px] w-[50%] rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklch,var(--right)_22%,transparent),transparent)] blur-3xl" />
+      </div>
+      <main id="main" tabIndex={-1} className="relative mx-auto flex w-full max-w-5xl flex-1 flex-col gap-7 px-4 py-10 outline-none sm:px-5 md:py-14">
         <div>
-          <h1 className="m-0 text-[32px] font-semibold tracking-[-0.03em] md:text-[40px]">Try the table yourself</h1>
-          <p className="m-0 mt-2 max-w-[62ch] text-muted-foreground">
+          <h1 className="display m-0 text-[40px] leading-[1.02] font-medium md:text-[56px]">Try the table yourself</h1>
+          <p className="m-0 mt-3 max-w-[62ch] text-[18px] leading-relaxed text-muted-foreground">
             A round in your browser, on the same engine as the glasses. No glasses needed: watch the clip, then press Start.
           </p>
         </div>
 
         {stage === "setup" && (
-          <Card id="play-setup">
+          <Card id="play-setup" className="lamp-edge border-transparent shadow-[var(--raise)]">
             <CardContent className="flex flex-col gap-6 pt-6">
               <HowItWorks ob={ob} side={side} cueMode={cueMode} view={view} />
               <SpotTheWhole theme={theme} gap={side} />
@@ -656,7 +660,7 @@ export function Play() {
                   onClick={(ev) => { const p = svgPoint(ev); if (p) markLine(p.x, lineAt(p.y)); }}
                   onMouseMove={(ev) => { const p = svgPoint(ev); if (p && line) setMarker(Math.max(line.x0 - 4, Math.min(line.x1 + 4, p.x))); }}
                 >
-                  <rect x={-W / 2} y={-D / 2} width={W} height={D} rx="2" fill="#3a2a20" opacity=".55" />
+                  <rect x={-W / 2} y={-D / 2} width={W} height={D} rx="2" fill="oklch(0.3 0.045 300)" opacity=".7" />
                   {lines.map((l, i) => (
                     <g key={i} opacity={i === lineIdx ? 1 : l.mark !== null ? 0.6 : 0.12}>
                       <line x1={l.x0} x2={l.x1} y1={l.u} y2={l.u} stroke="#f6ede1" strokeWidth={large ? 0.9 : 0.6} strokeLinecap="round" />
@@ -673,15 +677,15 @@ export function Play() {
                     <>
                       <defs>
                         <linearGradient id="bisect-fade" x1={side === "R" ? "1" : "0"} x2={side === "R" ? "0" : "1"} y1="0" y2="0">
-                          <stop offset="0" stopColor="#1c1611" stopOpacity={neglect === "strong" ? 0.95 : 0.75} />
-                          <stop offset={fadeTo - 0.25} stopColor="#1c1611" stopOpacity={neglect === "strong" ? 0.8 : 0.4} />
-                          <stop offset={fadeTo} stopColor="#1c1611" stopOpacity="0" />
+                          <stop offset="0" stopColor="#0c0d24" stopOpacity={neglect === "strong" ? 0.95 : 0.75} />
+                          <stop offset={fadeTo - 0.25} stopColor="#0c0d24" stopOpacity={neglect === "strong" ? 0.8 : 0.4} />
+                          <stop offset={fadeTo} stopColor="#0c0d24" stopOpacity="0" />
                         </linearGradient>
                       </defs>
                       <rect x={-W / 2} y={-D / 2} width={W} height={D} fill="url(#bisect-fade)" pointerEvents="none" />
                     </>
                   )}
-                  <text x="0" y={D / 2 + 4.5} textAnchor="middle" fill="#bfae9c" fontSize="1.9">{lineIdx < 0 ? "All marked. Click a line to move its mark" : `Line ${lineIdx + 1} of ${lines.length}: mark its middle`}</text>
+                  <text x="0" y={D / 2 + 4.5} textAnchor="middle" fill="var(--night-muted)" fontSize="1.9">{lineIdx < 0 ? "All marked. Click a line to move its mark" : `Line ${lineIdx + 1} of ${lines.length}: mark its middle`}</text>
                 </svg>
               ) : view === "glasses" ? (
                 <Suspense fallback={<p className="m-0 p-6 text-night-muted">Putting the glasses on…</p>}>
@@ -698,9 +702,9 @@ export function Play() {
                 <defs>
                   <radialGradient id="nt-glow"><stop offset="0" stopColor="#ffb23f" stopOpacity=".55" /><stop offset="1" stopColor="#ffb23f" stopOpacity="0" /></radialGradient>
                   <linearGradient id="neglect-fade" x1={side === "R" ? "1" : "0"} x2={side === "R" ? "0" : "1"} y1="0" y2="0">
-                    <stop offset="0" stopColor="#1c1611" stopOpacity="1" />
-                    <stop offset={fadeTo - 0.2} stopColor="#1c1611" stopOpacity={neglect === "strong" ? 0.97 : 0.85} />
-                    <stop offset={fadeTo} stopColor="#1c1611" stopOpacity="0" />
+                    <stop offset="0" stopColor="#0c0d24" stopOpacity="1" />
+                    <stop offset={fadeTo - 0.2} stopColor="#0c0d24" stopOpacity={neglect === "strong" ? 0.97 : 0.85} />
+                    <stop offset={fadeTo} stopColor="#0c0d24" stopOpacity="0" />
                   </linearGradient>
                   {/* Strong: the neglected half of every object slips away (object-centred neglect). */}
                   <linearGradient id="obj-fade-grad" x1={side === "R" ? "1" : "0"} x2={side === "R" ? "0" : "1"} y1="0" y2="0">
@@ -711,7 +715,7 @@ export function Play() {
                   <mask id="obj-fade" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#obj-fade-grad)" /></mask>
                   <clipPath id="view-clip"><rect x={viewL} y={-D / 2 - 3} width={VIEW} height={D + 6} /></clipPath>
                 </defs>
-                <rect x={-W / 2} y={-D / 2} width={W} height={D} rx="2" fill="#3a2a20" opacity=".55" />
+                <rect x={-W / 2} y={-D / 2} width={W} height={D} rx="2" fill="oklch(0.3 0.045 300)" opacity=".7" />
                 <rect x={viewL} y={-D / 2} width={VIEW} height={D} fill="#f6ede1" opacity=".05" />
                 <g clipPath="url(#view-clip)">
                   <rect x={side === "R" ? W / 2 - 2.2 : -W / 2} y={-D / 2} width="2.2" height={D} fill="#ffb347" opacity={seenCue === "hint1" ? 1 : BEAM_OPACITY[beam] ?? 0} className={seenCue === "hint1" ? "beam-pulse" : undefined} />
@@ -747,7 +751,7 @@ export function Play() {
                   {neglect !== "off" && <rect x={viewL} y={-D / 2 - 3} width={VIEW} height={D + 6} fill="url(#neglect-fade)" pointerEvents="none" />}
                 </g>
                 <rect x={viewL} y={-D / 2} width={VIEW} height={D} fill="none" stroke="#f6ede1" strokeOpacity=".25" strokeWidth=".3" strokeDasharray="1 1" pointerEvents="none" />
-                <text x="0" y={D / 2 + 4.5} textAnchor="middle" fill="#bfae9c" fontSize="1.9">you sit here</text>
+                <text x="0" y={D / 2 + 4.5} textAnchor="middle" fill="var(--night-muted)" fontSize="1.9">you sit here</text>
               </svg>
               )}
               {caption && cue !== "none" && (
@@ -760,7 +764,7 @@ export function Play() {
                   <div className="flex flex-col items-center gap-3 p-6">
                     <p className="m-0 text-[22px] font-semibold">Paused</p>
                     <p className="m-0 max-w-[36ch] text-[14.5px] text-[#d9c9b6]">Take your time. Nothing counts down and no hint plays until you carry on.</p>
-                    <Button className="bg-[#f6ede1] text-[#1c1611] hover:bg-white" onClick={togglePause}><PlayIcon />Resume</Button>
+                    <Button className="bg-[#f6ede1] text-[#0c0d24] hover:bg-white" onClick={togglePause}><PlayIcon />Resume</Button>
                   </div>
                 </div>
               )}

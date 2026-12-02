@@ -10,9 +10,10 @@ export function Join() {
     else setMsg(k ? "This browser won’t save the link (private mode?). Open it in a normal window." : "This invite link is missing its key. Ask your family to copy it again.");
   }, []);
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-surface px-5 text-center">
-      <Logo />
-      <p id="out" className="m-0 text-lg text-muted-foreground">{msg}</p>
+    <main className="relative flex min-h-dvh flex-col items-center justify-center gap-6 overflow-hidden bg-background px-5 text-center">
+      <div aria-hidden="true" className="pointer-events-none absolute top-1/2 left-1/2 size-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,var(--glow),transparent)] blur-3xl" />
+      <Logo size="lg" className="relative" />
+      <p id="out" className="relative m-0 text-lg text-muted-foreground">{msg}</p>
     </main>
   );
 }

@@ -26,7 +26,7 @@ export function SpotTheWhole({ theme, gap = "L" }: { theme: Theme; gap?: Side })
   return (
     <div id="spot" className="flex flex-col gap-2 rounded-xl border border-border p-3">
       <p className="m-0 text-[14px] font-medium">Try it first: which {ob.one} is whole?</p>
-      <div className="flex items-center gap-4 rounded-lg bg-[#241a14] px-4 py-2">{wholeFirst ? [whole, flawed] : [flawed, whole]}</div>
+      <div className="flex items-center gap-4 rounded-lg bg-[oklch(0.25_0.04_300)] px-4 py-2">{wholeFirst ? [whole, flawed] : [flawed, whole]}</div>
       <p id="spot-result" role="status" className="m-0 min-h-[2.6em] text-[13.5px] text-muted-foreground">
         {picked === "whole" && <>Yes. {ob.verb.charAt(0).toUpperCase() + ob.verb.slice(1)} every whole {ob.one}, and leave the {ob.flawed}. </>}
         {picked === "flawed" && <>Not that one: a piece is missing on its {flawedSide === "L" ? "left" : "right"}. Leave the {ob.flawed}, and {ob.verb} only the whole {ob.many}. </>}

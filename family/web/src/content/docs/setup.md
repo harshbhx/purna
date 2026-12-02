@@ -11,7 +11,16 @@ How to get the Purna Lens onto Snap Spectacles, start a session, and link it to 
 - The Purna project: download or clone [github.com/harshbhx/purna](https://github.com/harshbhx/purna). The repo folder is the Lens Studio project.
 - Wi-Fi for the glasses if you want sessions to reach Purna Family. Without it, results still show on the glasses and print to Lens Studio's Logger.
 
-## Install the Lens (once)
+## The easy way, once Purna is published (no computer)
+
+When Purna is published, a family won't need Lens Studio or a computer at all:
+
+1. **From a link.** On the phone paired with the glasses, open the **Spectacles app**, tap the Spectacles icon at the top left, scroll to **Developer Tools** and tap **Lens Unlock**. Paste Purna's Lens link. If the glasses are being worn, Purna opens straight away, and it stays unlocked for 24 hours.
+2. **From Lens Explorer.** After Snap's team reviews a published Lens (usually a few working days), it can be added to **Lens Explorer** on the glasses, where it can be opened like any other Lens.
+
+Purna hasn't been sent to Snap for publishing yet, so there is no link today. When there is, it will be on the [home page](https://purna.byharsh.cv/#get) and here. Until then, use Lens Studio as below, or play the same engine at [/play](https://purna.byharsh.cv/play).
+
+## Install the Lens with Lens Studio (once)
 
 1. **Open the project.** Start Lens Studio, sign in, and open the `purna` folder.
 2. **Connect the glasses to Lens Studio.** Put the computer and the glasses on the same Wi-Fi network, or plug the glasses into the computer with a USB cable. If they don't connect, toggle *Enable Wired Connectivity* off and on in the Spectacles app (Developer Settings → Lens Development) and restart Lens Studio.
@@ -51,6 +60,6 @@ To try Purna without glasses, press **Preview** in Lens Studio instead: right-dr
 | "Already paired" | These glasses are linked to a family already. Ask them for an invite link |
 | Discomfort of any kind | Stop. See [Safety](#safety) |
 
-Sources: [Snap: Testing your Lens on Spectacles](https://developers.snap.com/spectacles/get-started/start-buiding/test-lens-on-spectacles) · [Snap: Connecting Lens Studio to Spectacles](https://developers.snap.com/spectacles/get-started/start-building/connecting-lens-studio-to-spectacles)
+Sources: [Spectacles Support: Lens Unlock](https://support.spectacles.com/hc/en-us/articles/37298351028884-Lens-Unlock) · [Snap: Publishing your Spectacles Lens](https://developers.snap.com/spectacles/get-started/start-building/publishing-lens) · [Snap: Testing your Lens on Spectacles](https://developers.snap.com/spectacles/get-started/start-buiding/test-lens-on-spectacles) · [Snap: Connecting Lens Studio to Spectacles](https://developers.snap.com/spectacles/get-started/start-building/connecting-lens-studio-to-spectacles)
 
-Last reviewed: 29 November 2026.
+Last reviewed: 2 December 2026.
