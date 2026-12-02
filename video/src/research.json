@@ -1,30 +1,232 @@
 {
- "asOf": "1 Dec 2026",
- "emails": 125,
- "countries": ["India", "Italy", "Switzerland", "USA", "Germany", "Belgium", "France", "UK", "Netherlands", "Canada", "Japan", "Australia", "Spain", "Finland", "Hong Kong", "South Korea", "Israel", "Hungary", "Iceland", "Norway", "Uganda", "Denmark", "Lithuania", "Brazil"],
+ "asOf": "2 Dec 2026",
+ "emails": 200,
+ "countries": [
+  "India",
+  "Italy",
+  "Switzerland",
+  "USA",
+  "Germany",
+  "Belgium",
+  "France",
+  "UK",
+  "Netherlands",
+  "Canada",
+  "Japan",
+  "Australia",
+  "Spain",
+  "Finland",
+  "Hong Kong",
+  "South Korea",
+  "Israel",
+  "Hungary",
+  "Iceland",
+  "Norway",
+  "Uganda",
+  "Denmark",
+  "Lithuania",
+  "Brazil",
+  "China",
+  "Turkey"
+ ],
+ "sources": {
+  "where": "docs/10-RESEARCH.md",
+  "groups": [
+   [
+    "What neglect does to daily life",
+    4
+   ],
+   [
+    "Rehabilitation in India",
+    5
+   ],
+   [
+    "What therapy can claim",
+    8
+   ],
+   [
+    "How neglect is measured",
+    9
+   ],
+   [
+    "Work that came before",
+    3
+   ],
+   [
+    "Safety and privacy",
+    11
+   ]
+  ],
+  "cited": [
+   "Rorden & Karnath, 2010",
+   "Dalmaijer et al., 2015",
+   "ATTEND, Lancet 2017",
+   "Cochrane review",
+   "Choi et al., 2015",
+   "Rossit et al., 2017",
+   "Fortis et al., 2018",
+   "Kortte & Hillis",
+   "INSPIRE study",
+   "Guilbert et al., 2024",
+   "The Apples Test",
+   "Ota et al.",
+   "Negami, JMIR 2023",
+   "WHO STARS review",
+   "WCAG 2.3.1",
+   "Nandan et al., 2023"
+  ]
+ },
  "people": [
-  { "name": "Dr. Ivan De Boi and colleagues", "role": "Postdoctoral Research Fellow (FWO), University of Antwerp", "named": true },
-  { "name": "Dr. Peii (Peggy) Chen", "role": "Kessler Foundation, Center for Stroke Rehabilitation Research", "named": true },
-  { "name": "Dr. Brigitte Kaufmann", "role": "Project Leader, SNSF Ambizione, University of Lucerne", "named": true },
-  { "name": "Dr. Edwin Dalmaijer", "role": "Senior Lecturer in Psychology and Neuroscience, University of Bristol", "named": true },
-  { "name": "A neuropsychologist", "role": "who leads a neurovisual rehabilitation service", "named": false },
-  { "name": "A cognitive neuropsychologist", "role": "at a German university hospital, studying apraxia and neglect", "named": false },
-  { "name": "A neuropsychologist", "role": "at an Italian university, who validated the Mean Position of Hits", "named": false },
-  { "name": "A rehabilitation physician", "role": "deputy head of a neurological rehabilitation department", "named": false },
-  { "name": "A neuropsychologist", "role": "at a Dutch university, studying XR training for neglect", "named": false },
-  { "name": "A senior researcher", "role": "in neglect assessment, at a Dutch university medical centre", "named": false }
+  {
+   "name": "Dr. Ivan De Boi and colleagues",
+   "role": "Postdoctoral Research Fellow (FWO), University of Antwerp",
+   "named": true
+  },
+  {
+   "name": "Dr. Peii (Peggy) Chen",
+   "role": "Kessler Foundation, Center for Stroke Rehabilitation Research",
+   "named": true
+  },
+  {
+   "name": "Dr. Brigitte Kaufmann",
+   "role": "Project Leader, SNSF Ambizione, University of Lucerne",
+   "named": true
+  },
+  {
+   "name": "Dr. Edwin Dalmaijer",
+   "role": "Senior Lecturer in Psychology and Neuroscience, University of Bristol",
+   "named": true
+  },
+  {
+   "name": "A neuropsychologist",
+   "role": "who leads a neurovisual rehabilitation service",
+   "named": false
+  },
+  {
+   "name": "A cognitive neuropsychologist",
+   "role": "at a German university hospital, studying apraxia and neglect",
+   "named": false
+  },
+  {
+   "name": "A neuropsychologist",
+   "role": "at an Italian university, who validated the Mean Position of Hits",
+   "named": false
+  },
+  {
+   "name": "A rehabilitation physician",
+   "role": "deputy head of a neurological rehabilitation department",
+   "named": false
+  },
+  {
+   "name": "A neuropsychologist",
+   "role": "at a Dutch university, studying XR training for neglect",
+   "named": false
+  },
+  {
+   "name": "A senior researcher",
+   "role": "in neglect assessment, at a Dutch university medical centre",
+   "named": false
+  },
+  {
+   "name": "A professor of physiotherapy",
+   "role": "who coordinates a stroke rehabilitation centre in India",
+   "named": false
+  },
+  {
+   "name": "A professor who models recovery after stroke",
+   "role": "at an Indian institute of technology",
+   "named": false
+  },
+  {
+   "name": "A physiotherapy researcher",
+   "role": "who ran a VR trial for neglect, at a hospital in Japan",
+   "named": false
+  },
+  {
+   "name": "A professor of clinical neuropsychology",
+   "role": "at a national institute in India",
+   "named": false
+  },
+  {
+   "name": "A physical therapy researcher",
+   "role": "at a medical university in Japan",
+   "named": false
+  }
  ],
  "changes": [
-  { "pr": 139, "text": "A sound check before the bell" },
-  { "pr": 141, "text": "The attention map over time" },
-  { "pr": 143, "text": "A field cut, never read as neglect" },
-  { "pr": 145, "text": "Where the search began" },
-  { "pr": 149, "text": "Marks you can move or undo" },
-  { "pr": 151, "text": "The therapist sets the bell's loudness" },
-  { "pr": 153, "text": "A denser table: 40 lamps" },
-  { "pr": 157, "text": "The hand behind every pinch" },
-  { "pr": 164, "text": "Plain odds; feedback co-designed" },
-  { "pr": 175, "text": "One plain line, a Challenge level, the absolute score" }
+  {
+   "pr": 139,
+   "text": "A sound check before the bell"
+  },
+  {
+   "pr": 141,
+   "text": "The attention map over time"
+  },
+  {
+   "pr": 143,
+   "text": "A field cut, never read as neglect"
+  },
+  {
+   "pr": 145,
+   "text": "Where the search began"
+  },
+  {
+   "pr": 149,
+   "text": "Marks you can move or undo"
+  },
+  {
+   "pr": 151,
+   "text": "The therapist sets the bell's loudness"
+  },
+  {
+   "pr": 153,
+   "text": "A denser table: 40 lamps"
+  },
+  {
+   "pr": 157,
+   "text": "The hand behind every pinch"
+  },
+  {
+   "pr": 164,
+   "text": "Plain odds; feedback co-designed"
+  },
+  {
+   "pr": 175,
+   "text": "One plain line, a Challenge level, the absolute score"
+  },
+  {
+   "pr": 181,
+   "text": "The glasses' view first; plain steps for families"
+  },
+  {
+   "pr": 183,
+   "text": "Found before the first hint"
+  },
+  {
+   "pr": 185,
+   "text": "A steady chair; free head and body turns"
+  }
  ],
- "tests": { "total": 387, "coverage": 99, "parts": [["140", "engine and bench"], ["88", "server"], ["93", "web"], ["66 × 2", "end to end, axe in light and dark"]] }
+ "tests": {
+  "total": 391,
+  "coverage": 99,
+  "parts": [
+   [
+    "143",
+    "engine and bench"
+   ],
+   [
+    "88",
+    "server"
+   ],
+   [
+    "94",
+    "web"
+   ],
+   [
+    "66 × 2",
+    "end to end, axe in light and dark"
+   ]
+  ]
+ }
 }

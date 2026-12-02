@@ -41,7 +41,7 @@ export const Built: React.FC<{ s: SceneScript }> = ({ s }) => {
   const t = frame / 30, T = RESEARCH.tests;
   const tCov = cue(s, 0) + 2.6;
   const cov = prog(frame, tCov, 1.4, inOut) * (T.coverage / 100);
-  const tWeb = cue(s, 1) + 0.2, tEng = at(s, 1, "Touch the shared engine");
+  const tWeb = cue(s, 1) + 0.2, tEng = at(s, 1, "Change the engine");
   const webOnly = prog(frame, tWeb, 0.5) * (1 - prog(frame, tEng - 0.2, 0.3));
   const all = prog(frame, tEng, 1.2, (x) => x);
   const lit = (id: string) => {

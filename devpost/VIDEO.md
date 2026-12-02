@@ -19,19 +19,18 @@ After a stroke on the right side of the brain, about four in ten people stop not
 
 Light the whole lamps, leave the chipped ones. Stuck on the right? A soft bell rings from the left: it points to a side, never to the answer, and the glasses measure the head turn. When you finish, a thread of light replays your own search. One pinch sends the session home; the therapist gets a 7-day read-only link with every number.
 
-Planned with the Devpost plan-lens skill, built with CLAD in Lens Studio through the Lens Studio MCP, on one tested engine shared by the glasses and the browser. Shaped by ten researchers and clinicians who study neglect: every reply became a merged change.
+We started with the research: 40 published findings, from how neglect is measured to what therapy can honestly claim. Then we planned Purna with the Devpost plan-lens skill and built it with CLAD in Lens Studio through the Lens Studio MCP, on one tested engine shared by the glasses and the browser. We asked the people who study neglect: 200 personal emails to 26 countries. Fifteen researchers and clinicians wrote back, and their feedback became 13 merged changes. Purna wasn't built alone.
 
 0:00 Four in ten
 0:15 Left spatial neglect: from paper to your own table
 0:35 The Lens: light the whole lamps, and a bell from the left
 0:56 The head turn, the replay and four plain numbers
 1:15 Why glasses, and what the family and the therapist see
-1:34 Planned with plan-lens, built with CLAD and the Lens Studio MCP
-1:45 We asked the people who study neglect
-1:56 Every reply became a change
-2:09 Shaped by the people who study neglect
-2:19 The bench (simulated players) and 387 tests
-2:40 Try a round in your browser
+1:32 We started with the research, then planned and built
+1:50 We asked the people who study neglect
+2:00 Their feedback became changes
+2:10 The bench (simulated players) and 391 tests
+2:29 Try a round, and who shaped Purna
 
 Try it: https://purna.byharsh.cv
 Code, research and tests: https://github.com/harshbhx/purna
@@ -41,7 +40,7 @@ The Lens footage is from the Lens Studio Preview. The night table with clay lamp
 Sources. Four in ten: Esposito, Shekhtman & Chen (2021), Annals of Physical and Rehabilitation Medicine, neglect in 38% of people after right-brain damage across 41 studies and 6,324 people. Falls: Chen, Hreha, Kong & Barrett (2015), Archives of Physical Medicine and Rehabilitation, 6.5 times as many falls in inpatient rehabilitation with neglect.
 ```
 
-The chapters are grouped so each one is at least 10 seconds long, which YouTube needs before it shows them. The counts in the description (ten researchers and clinicians, 387 tests) come from `video/src/research.json`: if that file changes and the film is re-rendered, change them here too.
+The chapters are grouped so each one is at least 10 seconds long, which YouTube needs before it shows them. The counts in the description (40 findings, 200 emails, 26 countries, fifteen researchers and clinicians, 391 tests) come from `video/src/research.json`: if that file changes and the film is re-rendered, change them here too.
 
 **Tags**
 
@@ -57,9 +56,9 @@ snap spectacles, specs, lens studio, ar, augmented reality, stroke, stroke rehab
 
 ## The film (built)
 
-The film is built in [`video/`](../video) with Remotion: 2:56, 1920 x 1080, narration, burnt-in captions and an original synthesised score. It is set on a night table with clay lamps that is modelled and path-traced in Blender for the film, one picture per light, so any lamp can be lit, flickered or put out in the edit without rendering it again. The Lens itself is always the real Lens Studio Preview recording, and the 3D table is labelled as an illustration wherever it is on screen.
+The film is built in [`video/`](../video) with Remotion: 2:55, 1920 x 1080, narration, burnt-in captions and an original synthesised score. It is set on a night table with clay lamps that is modelled and path-traced in Blender for the film, one picture per light, so any lamp can be lit, flickered or put out in the edit without rendering it again. The Lens itself is always the real Lens Studio Preview recording, and the 3D table is labelled as an illustration wherever it is on screen.
 
-The numbers and names about the researchers come from one file, `video/src/research.json`. Change it and run `npm run research`: the five scenes that use it are spoken and rendered again, nothing else ([video/README.md](../video/README.md)). The script below was the first plan, kept for reference.
+The numbers and names about the researchers come from one file, `video/src/research.json`. Change it and run `npm run research`: the six scenes that use it are spoken and rendered again, nothing else ([video/README.md](../video/README.md)). The script below was the first plan, kept for reference.
 
 ## First plan for the script (2:45)
 

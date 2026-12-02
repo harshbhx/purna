@@ -4,7 +4,7 @@ import { fill } from "./research";
 
 export type SceneId =
   | "hook" | "title" | "problem" | "paper" | "lift" | "task" | "hint" | "turn" | "replay" | "report"
-  | "glasses" | "family" | "plan" | "asked" | "changed" | "thanks" | "bench" | "built" | "try" | "close";
+  | "glasses" | "family" | "research" | "plan" | "asked" | "changed" | "thanks" | "bench" | "built" | "try" | "close";
 
 /** How a scene arrives (and how the scene before it leaves). cut: a hard cut, on the word. dip: the light
  *  sinks to black and comes up again, the way a lamp is shaded, for the start of a new chapter. */

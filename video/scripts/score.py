@@ -172,12 +172,18 @@ for c in research["changes"]:
     if key in said: x = at("changed", 1, key) + 0.1
     else: x = l2 + 0.05 + (late / max(1, len(research["changes"]))) * 0.9; late += 1
     put(fx, x, tick(93), 0.03)
-# thanks: a lamp lights by each name in the credits (creditAt in src/scenes/Thanks.tsx)
+# research: a lamp by each theme of the reading (src/scenes/Research.tsx)
+groups = research["sources"]["groups"]
+for k in range(len(groups)):
+    put(fx, S("research", 1.1 + k * min(0.55, 3.6 / max(1, len(groups)))), tick(81 + (k % 3) * 2), 0.03, pan=0.3 + 0.08 * k)
+# thanks: research, feedback and engineering meet in one lamp, then a lamp lights by each name (src/scenes/Thanks.tsx)
+put(fx, cue("thanks", 0) + 1.6, catch(PENTA[0]), 0.08, pan=0.35)
+t_cr = cue("thanks", 1) + 0.5
 for k in range(r):
-    put(fx, S("thanks", 0.7 + k * min(0.3, 3.6 / r) + 0.25), tick(84 + (k % 4) * 2), 0.035, pan=-0.6 + (k % 3) * 0.6)
+    put(fx, t_cr + k * min(0.28, 3.4 / r), tick(84 + (k % 4) * 2), 0.035, pan=-0.6 + (k % 3) * 0.6)
 # built: the site alone, then the shared engine and everything on it (src/scenes/Built.tsx)
 put(fx, cue("built", 1) + 0.2, tick(88), 0.035, pan=0.4)
-put(fx, at("built", 1, "Touch the shared engine"), catch(PENTA[0] - 12), 0.07, pan=0.4)
+put(fx, at("built", 1, "Change the engine"), catch(PENTA[0] - 12), 0.07, pan=0.4)
 # try: the six clicks in the recording of the site (TRY_CLICKS in src/scenes/Try.tsx)
 for k, f in enumerate([29, 46, 63, 80, 97, 114]):
     put(fx, S("try", 0.4 + f / 30), tick(88), 0.05, pan=0.55 - k * 0.07)

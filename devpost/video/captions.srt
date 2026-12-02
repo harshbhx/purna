@@ -63,82 +63,90 @@ Then four plain numbers: left and right, chipped lamps, search order, and head t
 Why glasses? They share your view.
 
 17
-00:01:18,253 --> 00:01:20,613
-They draw in your own world, on your own table.
+00:01:18,253 --> 00:01:19,657
+They draw in your own world.
 
 18
-00:01:20,683 --> 00:01:24,347
-And they leave your body free. No controller, no screen to hold.
+00:01:19,727 --> 00:01:21,266
+And they leave your body free.
 
 19
-00:01:24,967 --> 00:01:26,823
+00:01:22,700 --> 00:01:24,556
 One pinch sends the session home.
 
 20
-00:01:26,893 --> 00:01:29,678
+00:01:24,626 --> 00:01:27,411
 The family sees one plain sentence and a trend.
 
 21
-00:01:29,748 --> 00:01:34,535
+00:01:27,481 --> 00:01:32,268
 The therapist gets a read-only link, with every number a cancellation test gives.
 
 22
-00:01:35,167 --> 00:01:41,120
-We planned Purna with the Devpost plan-lens skill: the user, the moment, five done criteria.
+00:01:32,900 --> 00:01:39,292
+We started with the research: 40 findings, from how neglect is measured to what therapy can honestly claim.
 
 23
-00:01:41,190 --> 00:01:45,381
-Then CLAD built it in Lens Studio, through the Lens Studio MCP.
+00:01:39,900 --> 00:01:45,853
+We planned Purna with the Devpost plan-lens skill: the user, the moment, five done criteria.
 
 24
-00:01:46,000 --> 00:01:48,247
-Then we asked the people who study neglect.
+00:01:45,923 --> 00:01:50,114
+Then CLAD built it in Lens Studio, through the Lens Studio MCP.
 
 25
-00:01:48,317 --> 00:01:54,060
-125 personal emails, to researchers and clinicians in 24 countries.
+00:01:50,733 --> 00:01:52,980
+Then we asked the people who study neglect.
 
 26
-00:01:54,130 --> 00:01:56,429
-10 of them wrote back with real feedback.
+00:01:53,050 --> 00:01:58,148
+200 personal emails, to researchers and clinicians in 26 countries.
 
 27
-00:01:57,033 --> 00:01:58,918
-Every reply became a change.
+00:01:58,218 --> 00:01:59,850
+15 of them wrote back.
 
 28
-00:01:58,988 --> 00:02:06,229
-A sound check before the bell. The hand behind every pinch. A denser table, for a finer measure. Marks you can undo.
+00:02:00,467 --> 00:02:02,440
+Their feedback became changes.
 
 29
-00:02:06,299 --> 00:02:09,116
-10 replies. 10 merged pull requests.
+00:02:02,510 --> 00:02:07,199
+A sound check before the bell. The hand behind every pinch. Marks you can undo.
 
 30
-00:02:09,733 --> 00:02:12,989
-Thank you to the 10 people who took the time to write back.
+00:02:07,269 --> 00:02:10,535
+15 replies. 13 merged pull requests.
 
 31
-00:02:19,733 --> 00:02:26,196
+00:02:11,167 --> 00:02:17,630
 On a bench of simulated players, the engine tells three search styles apart, over two hundred layouts each.
 
 32
-00:02:26,800 --> 00:02:32,511
-387 automated tests, with ninety-nine percent of the engine's lines covered.
+00:02:18,233 --> 00:02:23,922
+391 automated tests, with ninety-nine percent of the engine's lines covered.
 
 33
-00:02:32,581 --> 00:02:40,147
-And they're smart: each change runs only the tests it affects. Touch the shared engine, and everything that depends on it runs.
+00:02:23,992 --> 00:02:29,516
+And each change runs only the tests it touches. Change the engine, and everything runs.
 
 34
-00:02:40,767 --> 00:02:45,786
+00:02:30,133 --> 00:02:35,152
 You can try a round right now, in any browser, at purna.byharsh.cv.
 
 35
-00:02:47,767 --> 00:02:48,983
-Purna means whole.
+00:02:37,133 --> 00:02:38,690
+Purna wasn't built alone.
 
 36
-00:02:49,053 --> 00:02:50,750
+00:02:38,760 --> 00:02:45,921
+It stands on 40 findings from research, and on the replies of 15 researchers and clinicians who study neglect.
+
+37
+00:02:47,133 --> 00:02:48,349
+Purna means whole.
+
+38
+00:02:48,419 --> 00:02:50,116
 Every lamp, on both sides.
 

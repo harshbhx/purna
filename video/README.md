@@ -41,11 +41,12 @@ Everything the film says about asking researchers and clinicians comes from one 
 
 ```json
 {
-  "emails": 125,
+  "emails": 200,
   "countries": ["India", "Italy", "..."],
   "people": [{ "name": "Dr. ...", "role": "...", "named": true }],
   "changes": [{ "pr": 139, "text": "A sound check before the bell" }],
-  "tests": { "total": 387, "coverage": 99, "parts": [["140", "engine and bench"]] }
+  "sources": { "where": "docs/10-RESEARCH.md", "groups": [["How neglect is measured", 9]], "cited": ["Rorden & Karnath, 2010"] },
+  "tests": { "total": 391, "coverage": 99, "parts": [["143", "engine and bench"]] }
 }
 ```
 
@@ -55,7 +56,9 @@ Edit it, then run:
 npm run research
 ```
 
-That speaks the changed lines again and re-renders only the five scenes that use the file (`title`, `asked`, `changed`, `thanks`, `built`). The counts on screen, in the captions and in the voice are worked out from the lists, so they can't disagree: add a person and "10" becomes "11" everywhere, the envelope field grows, and the credits lay themselves out again (past one screen they roll slowly upward). A new change is a new lamp on the thread of changes; past about a dozen, the thread runs longer than the screen and the camera travels along it.
+That speaks the changed lines again and re-renders only the six scenes that use the file (`title`, `research`, `asked`, `changed`, `thanks`, `built`). The counts on screen, in the captions and in the voice are worked out from the lists, so they can't disagree: add a person and "10" becomes "11" everywhere, the envelope field grows, and the credits lay themselves out again (past one screen they roll slowly upward). A new change is a new lamp on the thread of changes; past about a dozen, the thread runs longer than the screen and the camera travels along it.
+
+`sources` is what we read before building: the findings in `docs/10-RESEARCH.md`, counted by theme. The film's "40 findings" is their sum, so a new finding is one edit to a count. When someone agrees to be named, change their entry to their name and full title and set `"named": true`: the credits move them to the first row, in gold.
 
 To re-render only one of these scenes, for example after adding a person: `npm run scene -- thanks`. The film is joined again from the scene files that already exist, so nothing else is rendered.
 

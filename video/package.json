@@ -11,7 +11,7 @@
     "try": "node scripts/try.mjs",
     "voice": "python3 scripts/voice.py",
     "score": "python3 scripts/score.py",
-    "research": "python3 scripts/voice.py --only asked,changed,thanks,built && node scripts/build.mjs --only title,asked,changed,thanks,built",
+    "research": "python3 scripts/voice.py --only research,asked,changed,thanks,built && node scripts/build.mjs --only title,research,asked,changed,thanks,built",
     "studio": "remotion studio",
     "still": "node scripts/stills.mjs",
     "scene": "node scripts/build.mjs --only",
