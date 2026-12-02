@@ -52,7 +52,7 @@ export const Changed: React.FC<{ s: SceneScript }> = ({ s }) => {
   const ox = (i: number) => x0 + sp * (i + 0.5);
   return (
     <Backdrop level={0.5} exposure={0.7} blur={8} dim={0.58} view={{ cx: 500, cy: 300, from: 1.12, to: 1.18, drift: -14 }}>
-      <Line text="Every reply became a change." from={0.2} y={78} w={1700} size={84} />
+      <Line text="Their feedback became changes." from={0.2} y={78} w={1700} size={84} />
       <Ink>
         <Hairline d={`M${x0 - 60} ${Y} H${x0 + len + 60}`} at={draw0} dur={drawDur + 0.3} width={2} opacity={0.75} />
         {cards.map((c, i) => {

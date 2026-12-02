@@ -134,7 +134,7 @@
    "vo": [
     "Then we asked the people who study neglect.",
     "{emails} personal emails, to researchers and clinicians in {countries} countries.",
-    "{repliers} of them wrote back with real feedback."
+    "{repliers} of them wrote back."
    ],
    "into": "dip"
   },
@@ -142,7 +142,7 @@
    "id": "changed",
    "min": 9,
    "vo": [
-    "Every reply became a change.",
+    "Their feedback became changes.",
     "A sound check before the bell. The hand behind every pinch. Marks you can undo.",
     "{repliers} replies. {changes} merged pull requests."
    ],
@@ -178,7 +178,7 @@
    "min": 10,
    "vo": [
     "Purna wasn't built alone.",
-    "It stands on {sources} findings from research, and it was shaped by {repliers} researchers and clinicians who study neglect."
+    "It stands on {sources} findings from research, and on the replies of {repliers} researchers and clinicians who study neglect."
    ],
    "into": "dip"
   },

@@ -1,6 +1,6 @@
 {
- "asOf": "1 Dec 2026",
- "emails": 125,
+ "asOf": "2 Dec 2026",
+ "emails": 200,
  "countries": [
   "India",
   "Italy",
@@ -25,7 +25,9 @@
   "Uganda",
   "Denmark",
   "Lithuania",
-  "Brazil"
+  "Brazil",
+  "China",
+  "Turkey"
  ],
  "sources": {
   "where": "docs/10-RESEARCH.md",
@@ -129,6 +131,26 @@
    "name": "A professor of physiotherapy",
    "role": "who coordinates a stroke rehabilitation centre in India",
    "named": false
+  },
+  {
+   "name": "A professor who models recovery after stroke",
+   "role": "at an Indian institute of technology",
+   "named": false
+  },
+  {
+   "name": "A physiotherapy researcher",
+   "role": "who ran a VR trial for neglect, at a hospital in Japan",
+   "named": false
+  },
+  {
+   "name": "A professor of clinical neuropsychology",
+   "role": "at a national institute in India",
+   "named": false
+  },
+  {
+   "name": "A physical therapy researcher",
+   "role": "at a medical university in Japan",
+   "named": false
   }
  ],
  "changes": [
@@ -175,14 +197,22 @@
   {
    "pr": 181,
    "text": "The glasses' view first; plain steps for families"
+  },
+  {
+   "pr": 183,
+   "text": "Found before the first hint"
+  },
+  {
+   "pr": 185,
+   "text": "A steady chair; free head and body turns"
   }
  ],
  "tests": {
-  "total": 387,
+  "total": 391,
   "coverage": 99,
   "parts": [
    [
-    "140",
+    "143",
     "engine and bench"
    ],
    [
@@ -190,7 +220,7 @@
     "server"
    ],
    [
-    "93",
+    "94",
     "web"
    ],
    [

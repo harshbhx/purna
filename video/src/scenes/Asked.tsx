@@ -44,7 +44,7 @@ export const Asked: React.FC<{ s: SceneScript }> = ({ s }) => {
       <Leave order={1}>
 <Stat at={l1} x={128} to={n} label="personal emails, one question each" />
       <Stat at={l1 + 0.5} x={728} to={names.length} label="countries and regions" />
-      <Stat at={l2} x={1288} to={r} label="wrote back with real feedback" gold />
+      <Stat at={l2} x={1288} to={r} label="wrote back" gold />
       {Array.from({ length: n }, (_, i) => {
         const c = i % cols, row = Math.floor(i / cols);
         const a = prog(frame, 0.9 + (i / n) * (l1 + 0.4 - 0.9), 0.45, back);   // the emails go out while the first line is spoken
