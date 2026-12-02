@@ -16,6 +16,8 @@ A SPECS Lens for people who miss the left side of the world after a stroke: ligh
 
 ## Inspiration
 
+![Purna: clay diyas light up on a dark table, the right half first, then a warm beam on the left edge, then the left half](https://raw.githubusercontent.com/harshbhx/purna/main/docs/img/readme/intro.gif)
+
 After a stroke on the right side of the brain, many people stop noticing the left half of space. They eat the right half of the plate, read the right half of the page, bump the left door frame, and usually don't know it. It's called **left spatial neglect**, and it follows roughly 40% of right-hemisphere strokes.
 
 Therapists train it with paper "cancellation" sheets: cross out every target on the page. It works in the clinic, but between visits there's little to practise with, therapy itself is scarce in much of the world (in one multicentre study in India, only **7.6%** of stroke survivors got occupational therapy), and paper can't see where your head turns.
@@ -23,6 +25,10 @@ Therapists train it with paper "cancellation" sheets: cross out every target on 
 We wanted that exercise at home, on the person's own dining table, in something that feels like lighting lamps rather than taking a test. Purna (पूर्ण) means "whole".
 
 ## What it does
+
+![The real Purna Lens in the Lens Studio Preview: what the patient sees beside what the family sees](https://raw.githubusercontent.com/harshbhx/purna/main/docs/img/readme/lens.gif)
+
+*The real Lens in the Lens Studio Preview. Left: what the patient sees through the glasses. Right: what the family sees across the table.*
 
 **On the glasses (Snap SPECS), built with CLAD and run end to end in the Lens Studio Preview:**
 
@@ -33,9 +39,17 @@ We wanted that exercise at home, on the person's own dining table, in something 
 5. **How did that feel?** One tap: Fine, Tired or Dizzy. Dizzy shows stop-and-rest advice on the spot. Then a report card shows four measures in plain words, labelled "Practice result, not a diagnosis". One pinch sends it home.
 6. **Feel neglect** has three strengths on the glasses too, for a family member: what is on the neglected side of the gaze fades, and on the strongest, the broken-side half of every diya goes.
 
+![Feel neglect on Strong: the left half of every diya is missing and the view slides back to the right](https://raw.githubusercontent.com/harshbhx/purna/main/docs/img/readme/neglect.gif)
+
+*Feel neglect at /play: on Strong, the left half of every lamp is gone and the view drifts back to the right.*
+
 **In the engine and at /play, not yet on the glasses:** a setup panel that suggests the level (two clean sessions step it up, a dizzy one goes to Easy with "rest first") and loads the therapist's plan; **line halving** as a 40-second warm-up; **look to light** (a 1.5-second gaze instead of a pinch); **large and clear**; a **pause** with the clock stopped and a break after 10 minutes; a 20-second **sound check**; and **cups or apples** instead of lamps. All of them are in the shared engine and tested, so bringing them to the Lens is wiring, not new logic.
 
 Every diya can be pinched with a ray from a hand resting in the lap, so nobody has to reach across the body with their stronger hand.
+
+![/play in the browser: a clip of the glasses, three plain steps, then the 3D glasses view with the beam from the left](https://raw.githubusercontent.com/harshbhx/purna/main/docs/img/readme/play.gif)
+
+*Try it at [purna.byharsh.cv/play](https://purna.byharsh.cv/play): the Lens's own engine in your browser.*
 
 **Purna Family** ([purna.byharsh.cv](https://purna.byharsh.cv)) is the web side:
 
@@ -43,8 +57,16 @@ Every diya can be pinched with a ray from a hand resting in the lap, so nobody h
 - **Therapists** get a read-only link that lasts 7 days and can be stopped at any time: every session with the numbers a cancellation test gives (Centre of Cancellation, egocentric and allocentric asymmetry, search order, crossings, revisits, head turn), line halving, possible slips and how each session felt, a 2D replay, CSV export, a **one-page printed summary** to bring to an appointment, a switch to leave tired or dizzy days out of the trend, a notes box that sends a note back to the family, and **Set the next session**: the level and hint delay the glasses will load next time.
 - The therapist view also shows each person's usual day-to-day change as a band on the trend (so a lucky day isn't read as recovery), where the searching time went across the table, and published cancellation-test references as context, never as a pass/fail line. Anyone can open [an example](https://purna.byharsh.cv/doctor#demo).
 - **Try the table** ([purna.byharsh.cv/play](https://purna.byharsh.cv/play)): the Lens's own engine in a browser, so anyone can play without glasses. It opens in a 3D dining room (three.js) seen through simulated Spectacles, where diyas appear only inside the display's frame, with a top-down view one click away. Only a window as wide as the glasses' view shows its diyas; the mouse or arrow keys turn the head; the bell rings in the left ear; then the replay, the attention map and the report. **Feel neglect** shows a family what their father lives with: on Strong, the left half of every lamp is simply gone, the view keeps sliding back to the right whenever you stop turning, and the bell from the left is quieter.
-- **Docs that explain themselves:** safety, setup, guides for carers and therapists, results so far, evidence with sources, and a 51-term glossary; every hard or medical word has a dotted underline that shows its meaning.
+- **Docs that explain themselves:** safety, setup, guides for carers and therapists, results so far, evidence with sources, and a 52-term glossary; every hard or medical word has a dotted underline that shows its meaning.
 - **"Three ways to search the same table"** on the home page explains the measures: one layout, played by three simulated searchers through the real engine. Switch between them and the measures that give each one away light up.
+
+![The family dashboard: one sentence per session, left and right bars, a trend and a note from the therapist](https://raw.githubusercontent.com/harshbhx/purna/main/docs/img/readme/dash-dark.png)
+
+*What the family sees: one plain sentence per session, left and right bars, a trend and the therapist's note.*
+
+![A session replay: numbered diyas joined by a thread, missed diyas dashed, and warm bands where the head pointed](https://raw.githubusercontent.com/harshbhx/purna/main/docs/img/readme/replay-dark.png)
+
+*What the therapist sees for each session: the order the diyas were found, the ones missed, and where the head pointed.*
 
 **Add-ons.** The warm-up with diyas drifting leftward only runs in the engine and in the Challenge level at /play. The far board at 2 m is on the roadmap, not built.
 
@@ -64,6 +86,14 @@ Every diya can be pinched with a ray from a hand resting in the lap, so nobody h
 **Built in Lens Studio with CLAD and the Lens Studio MCP.** CLAD built the scene from the brief: Spectacles Interaction Kit pinch on each diya with the hand recorded, a spatial bell at the table's left edge, the beam, the replay thread and attention map, a UI Kit report card (How did that feel?, four tiles, Replay / Send to family / Done), and head yaw from the camera every frame, with an override for tests. `PurnaController` is the only bridge to the engine. `PurnaSelfTest` checks the done criteria inside the Lens and prints PASS / FAIL to the Logger (C1 table setup, C2 pinches, C3 hints, C4 replay, C5 report and send, C6 and the feel-neglect view). The whole session runs end to end in the Lens Studio Preview; that recording is the Lens footage in the film. It has not been run on the glasses yet.
 
 **Does it measure the right thing? The patient bench.** Three scripted searchers play the real engine on 200 layouts each: one who searches the whole table, one who misses the left of the table (left neglect), and one who misses the left of each object (object-centred neglect). Purna's report tells them apart on every seed: the left-neglect searcher finds 65% of left diyas, needs 2.9 hints and turns 16° left; the object-neglect searcher finds every whole diya but lights 5.6 diyas with the gap on the left. These are simulated players, not patients.
+
+![How Purna is built: the Lens, PurnaEngine shared with /play and the tests, and Purna Family on Cloudflare](https://raw.githubusercontent.com/harshbhx/purna/main/docs/img/readme/arch-system.png)
+
+![One session, end to end: light the diyas, a bell from the left, your search replayed, one pinch sends it home, the therapist sets the next one](https://raw.githubusercontent.com/harshbhx/purna/main/docs/img/readme/arch-flow.png)
+
+![Purna's report tells three search styles apart, over 200 simulated sessions per player](https://raw.githubusercontent.com/harshbhx/purna/main/docs/img/bench.png)
+
+*Simulated players, not patients.*
 
 **Purna Family** is a Cloudflare Worker with D1. Family keys and doctor tokens are 32 random bytes and stored only as SHA-256 hashes. The web app is React with shadcn/ui, React Bits and Aceternity-style effects, behind a strict Content Security Policy (no third-party scripts). A **contract test** runs the real engine through every level, add-on and searcher and checks that each session passes the server's validator, so the glasses and the server can't drift apart.
 
@@ -146,6 +176,8 @@ Named only with written permission, paraphrased rather than quoted, and feedback
 - Repo: https://github.com/harshbhx/purna
 - Purna Family: https://purna.byharsh.cv
 - Video: https://youtu.be/oKjmy5_09wc
+
+![Every diya, on both sides of the table. purna.byharsh.cv](https://raw.githubusercontent.com/harshbhx/purna/main/docs/img/readme/outro.gif)
 
 ## Disclosures (pre-existing work and tools)
 

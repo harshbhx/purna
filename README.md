@@ -350,6 +350,16 @@ Three scripted searchers play the real engine on the same 200 layouts, and the m
 
 ## How it's built
 
+<div align="center">
+<img src="docs/img/readme/arch-system.png" width="92%" alt="How Purna is built: the Lens calls PurnaEngine; the same engine files run /play in the browser and the tests with the patient bench; sessions go to Purna Family on Cloudflare (Worker, D1, React), read by the family and the therapist.">
+<br><br>
+<img src="docs/img/readme/arch-flow.png" width="92%" alt="One session, end to end: 1 light the diyas, 2 a bell from the left, 3 your search replayed, 4 one pinch sends it home, 5 the therapist sets the next one.">
+</div>
+
+<details>
+<summary><b>The same, as diagrams in code</b></summary>
+<br>
+
 ```mermaid
 flowchart LR
   subgraph L["👓 Snap Spectacles Lens · Lens Studio + CLAD"]
@@ -366,6 +376,8 @@ flowchart LR
   A --> F["👪 Family"]
   A --> T["🩺 Therapist"]
 ```
+
+</details>
 
 - **One engine, three homes.** `Assets/Scripts/Core` has no Lens Studio globals: the Lens calls it every frame, Node tests run it, `/play` runs it in the browser.
 - **One contract.** Sessions are [`purna.session.v1`](docs/03-ARCHITECTURE.md#5-data-contract-purnasessionv1), validated field by field; a contract test runs every level through the server's validator.
