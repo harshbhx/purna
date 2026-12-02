@@ -72,7 +72,7 @@ The software has **391 automated tests**: 140 for the engine (99% of its lines),
 
 **How do you know the measures mean anything?** They follow published cancellation-test scoring (Centre of Cancellation; the Apples Test's asymmetries), and on simulated players they separate three search styles. Checking them against standard assessments with real patients is the next step.
 
-**What did AI tools do?** Claude wrote most of the code, tests and docs with Harsh directing, reviewing and testing; CLAD built the Lens scene in Lens Studio. Third-party code and fonts are credited in the repository.
+**What did AI tools do?** Claude (Anthropic) helped write the code, tests and docs, with Harsh directing, reviewing and testing every change; CLAD built the Lens scene in Lens Studio. Third-party code and fonts are credited in the repository.
 
 ## Links
 

@@ -74,7 +74,7 @@ Purna is a practice tool, not a medical device. It doesn't diagnose or treat. Th
 
 **Is it safe for stroke survivors?** It's designed to be gentle: seated, about four minutes, a carer nearby, pause any time at /play (an open-palm pause on the glasses is next), a break suggested after 10 minutes, a Fine / Tired / Dizzy check after every session (dizzy shows stop advice and makes the next session Easy), no flashing (nothing changes brightness more than three times a second, because seizures are common after stroke), and a reminder in the safety guide. The [safety guide](https://purna.byharsh.cv/docs#safety) says who should ask a doctor first and when to stop. It hasn't been tried with patients.
 
-**What did AI tools do?** Claude wrote most of the code, tests and docs with Harsh directing, reviewing and testing; CLAD built the Lens scene in Lens Studio. Third-party code and fonts are credited in [`family/THIRD_PARTY.md`](family/THIRD_PARTY.md).
+**What did AI tools do?** Claude (Anthropic) helped write the code, tests and docs, with Harsh directing, reviewing and testing every change; CLAD built the Lens scene in Lens Studio. Third-party code and fonts are credited in [`family/THIRD_PARTY.md`](family/THIRD_PARTY.md).
 
 ## Run the tests
 

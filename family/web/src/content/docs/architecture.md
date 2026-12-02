@@ -53,7 +53,7 @@ Every change goes through an issue and a pull request; GitHub runs the tests tha
 
 ## Tools we used
 
-Snap Spectacles and Lens Studio; CLAD and the Lens Studio MCP; Cloudflare Workers and D1; TypeScript, React, Vite, Tailwind and three.js; Vitest and Playwright with axe for testing; GitHub Actions. Claude wrote most of the code, tests and docs with Harsh directing, reviewing and testing.
+Snap Spectacles and Lens Studio; CLAD and the Lens Studio MCP; Cloudflare Workers and D1; TypeScript, React, Vite, Tailwind and three.js; Vitest and Playwright with axe for testing; GitHub Actions. Claude (Anthropic) helped write the code, tests and docs, with Harsh directing, reviewing and testing every change.
 
 Source: [github.com/harshbhx/purna](https://github.com/harshbhx/purna) (MIT licence).
 
