@@ -10,7 +10,6 @@ import { SiteHeader } from "@/components/purna/site-header";
 import { ThreeSearchers } from "@/components/purna/three-searchers";
 import { TrendChart } from "@/components/purna/trend-chart";
 import { ViewWindow } from "@/components/purna/view-window";
-import BlurText from "@/components/reactbits/BlurText";
 import { GlowCard } from "@/components/purna/glow-card";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -27,7 +26,6 @@ import { TryRound } from "@/components/purna/try-round";
 import { FACTS, FEEDBACK } from "@/lib/facts";
 import { cn } from "@/lib/utils";
 
-const HEADLINE = "Practice noticing the left side, at home.";
 /** How many replies show before "Show all". */
 const FEATURED = 3;
 
@@ -113,51 +111,55 @@ export function Landing({ demo, onPaired, onExample }: { demo: SessionJson[]; on
       <SkipLink />
       <SiteHeader onExample={onExample} />
       <main id="main" tabIndex={-1} className="outline-none">
-        {/* Hero: the night table under a dusk sky, lamplight rising from the left. */}
+        {/* Hero: "Look left." under a dusk sky, lamplight rising from the left; below it, the night table on a lit stage. */}
         <section id="top" aria-labelledby="hero-h" className="relative -mt-[76px] overflow-hidden pt-[76px]">
           <DuskSky />
-          <div className="relative z-[2] mx-auto grid max-w-6xl items-center gap-14 px-5 pt-10 pb-20 md:pt-16 lg:min-h-[calc(100svh-76px)] lg:grid-cols-[1.05fr_1fr] lg:gap-10 lg:pb-24">
-            <div>
-              <p className="chip glass m-0 mb-7 w-fit text-foreground/90">
-                <span aria-hidden="true" className="size-2 rounded-full bg-flame shadow-[0_0_12px_2px_var(--glow)]" />
-                A Lens for Snap Spectacles, free and open source
-              </p>
-              <h1 id="hero-h" aria-label={HEADLINE} className="display m-0 text-[46px] leading-[0.98] font-medium text-balance sm:text-[64px] lg:text-[80px]">
-                {reduce ? HEADLINE : <BlurText text={HEADLINE} animateBy="words" delay={90} direction="top" className="inline" />}
-              </h1>
-              <p className="mt-6 mb-0 max-w-[40ch] text-[19px] leading-relaxed text-foreground/85 md:text-[21px]">
-                Purna is a Lens for Snap Spectacles, for people who miss one side after a stroke. Clay lamps appear on their own table. They light the whole ones and leave the chipped ones.
-              </p>
-              <div className="hero-actions mt-9 flex flex-wrap items-center gap-3">
-                <Button asChild size="lg"><a id="try-round-link" href="#try" className="no-underline">Try a round</a></Button>
-                <Button asChild size="lg" variant="outline"><a id="watch-video" href={FACTS.video} rel="noreferrer" className="no-underline"><CirclePlay aria-hidden="true" />Watch the 3-minute video</a></Button>
+          <div className="relative z-[2] mx-auto max-w-6xl px-5 pt-12 text-center md:pt-20">
+            <p className="chip glass mx-auto m-0 mb-8 w-fit text-foreground/90">
+              <span aria-hidden="true" className="size-2 rounded-full bg-flame shadow-[0_0_12px_2px_var(--glow)]" />
+              A Lens for Snap Spectacles, free and open source
+            </p>
+            <h1 id="hero-h" className="display m-0 font-medium">
+              <span className="block text-[clamp(64px,17vw,176px)] leading-[0.88] tracking-[-0.045em]">
+                <span className="hook-word">Look</span> <span className="hook-word hook-left">left.</span>
+              </span>
+              <span className="mt-5 block text-[26px] leading-[1.1] tracking-[-0.02em] text-foreground/80 sm:text-[34px] md:mt-7 md:text-[42px]">Practice noticing the left side, at home.</span>
+            </h1>
+            <p className="mx-auto mt-6 mb-0 max-w-[50ch] text-[18px] leading-relaxed text-foreground/80 md:text-[20px]">
+              After a stroke, many people stop noticing one side of the world. Purna is a Lens for Snap Spectacles: clay lamps appear on their own table, and a soft bell from the side they miss helps them look that way.
+            </p>
+            <div className="hero-actions mt-9 flex flex-wrap items-center justify-center gap-3">
+              <Button asChild size="lg" className="rounded-full px-7"><a id="try-round-link" href="#try" className="no-underline">Try a round</a></Button>
+              <Button asChild size="lg" variant="outline" className="rounded-full px-6"><a id="watch-video" href={FACTS.video} rel="noreferrer" className="no-underline"><CirclePlay aria-hidden="true" />Watch the 3-minute video</a></Button>
+            </div>
+            <p className="hero-actions mt-5 mb-0 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-[16px]">
+              <button type="button" className="link-btn" onClick={onExample}>See an example</button>
+              <a href="#code" className="inline-flex min-h-6 items-center">I have a code</a>
+              <a id="try-table" href="/play" className="inline-flex min-h-6 items-center">Play the full table</a>
+            </p>
+          </div>
+
+          <div className="relative z-[2] mx-auto mt-14 max-w-[940px] px-4 pb-16 md:mt-16 md:pb-20">
+            <div className="stage-tilt glow-under">
+              <div className="lamp-edge rounded-[34px] p-2 shadow-[0_60px_120px_-50px_var(--shade)]">
+                <div className="band-night grain overflow-hidden rounded-[27px] p-4 md:p-6">
+                  <div className="relative z-[2] flex items-center justify-between px-1 pb-3 text-[13.5px] text-night-muted">
+                    <span className="inline-flex items-center gap-2"><span className="size-2 rounded-full bg-flame shadow-[0_0_10px_var(--flame)]" aria-hidden="true" />Through the glasses</span>
+                    <span>Standard, 6 s hints</span>
+                  </div>
+                  <div className="relative z-[2]"><NightTable session={healthy} /></div>
+                </div>
               </div>
-              <p className="hero-actions mt-5 mb-0 flex flex-wrap items-center gap-x-5 gap-y-1 text-[16px]">
-                <button type="button" className="link-btn" onClick={onExample}>See an example</button>
-                <a href="#code" className="inline-flex min-h-6 items-center">I have a code</a>
-                <a id="try-table" href="/play" className="inline-flex min-h-6 items-center">Play the full table</a>
-              </p>
-              <p id="honest-label" className="glass mt-8 mb-0 flex max-w-[46ch] items-start gap-2.5 rounded-2xl px-4 py-3 text-[15px] leading-snug text-foreground/90">
+            </div>
+            <div className="mt-6 flex flex-col items-stretch gap-3 md:flex-row md:items-center md:justify-between">
+              <figure className="glass m-0 flex items-center gap-3 rounded-2xl p-1.5 pr-4 text-left shadow-[0_24px_50px_-30px_var(--shade)] md:max-w-[360px]">
+                <video src="/media/glasses-view.mp4" poster="/media/glasses-view.jpg" width={540} height={540} muted loop playsInline autoPlay={!reduce} preload="metadata" aria-hidden="true" className="block size-[76px] shrink-0 rounded-[11px] object-cover" />
+                <figcaption className="text-[13.5px] leading-snug text-muted-foreground"><span className="block font-semibold text-foreground">The real Lens</span>recorded in Lens Studio Preview, not yet on the glasses</figcaption>
+              </figure>
+              <p id="honest-label" className="glass m-0 flex items-start gap-2.5 rounded-2xl px-4 py-3 text-left text-[14.5px] leading-snug text-foreground/90 md:max-w-[480px]">
                 <ShieldCheck className="mt-0.5 size-[18px] shrink-0 text-link" aria-hidden="true" />
                 <span>A practice tool, not a medical device. Not yet tried with patients. Free and open source; nothing is for sale. <a href="/docs#safety">Read the safety guide</a></span>
               </p>
-            </div>
-            <div className="relative lg:pl-4">
-              <div className="glow-under">
-                <div className="lamp-edge rounded-[32px] p-2 shadow-[0_50px_100px_-40px_var(--shade)]">
-                  <div className="band-night grain overflow-hidden rounded-[25px] p-4 md:p-5">
-                    <div className="relative z-[2] flex items-center justify-between px-1 pb-3 text-[13.5px] text-night-muted">
-                      <span className="inline-flex items-center gap-2"><span className="size-2 rounded-full bg-flame shadow-[0_0_10px_var(--flame)]" aria-hidden="true" />Through the glasses</span>
-                      <span>Standard, 6 s hints</span>
-                    </div>
-                    <div className="relative z-[2]"><NightTable session={healthy} /></div>
-                  </div>
-                </div>
-              </div>
-              <figure className="glass relative z-[3] m-0 -mt-6 ml-auto flex w-fit max-w-[340px] items-center gap-3 rounded-2xl p-1.5 pr-4 shadow-[0_30px_60px_-30px_var(--shade)] sm:mr-6">
-                <video src="/media/glasses-view.mp4" poster="/media/glasses-view.jpg" width={540} height={540} muted loop playsInline autoPlay={!reduce} preload="metadata" aria-hidden="true" className="block size-[88px] shrink-0 rounded-[11px] object-cover" />
-                <figcaption className="text-[13.5px] leading-snug text-muted-foreground"><span className="block font-semibold text-foreground">The real Lens</span>recorded in Lens Studio Preview, not yet on the glasses</figcaption>
-              </figure>
             </div>
           </div>
         </section>

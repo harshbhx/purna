@@ -7,7 +7,7 @@ test("home explains Purna, plays the night table once, and ships a strict CSP", 
   const csp = res!.headers()["content-security-policy"];
   expect(csp).toContain("default-src 'self'");
   expect(csp).toContain("script-src 'self'");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("Practice noticing the left side, at home.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("Look left. Practice noticing the left side, at home.");
   await expect(page.locator("#hero-table svg[role=img]")).toBeVisible();
   await expect(page.locator("#hero-table .nt-lamp")).toHaveCount(24);
   await expect(page.locator("#hero-caption")).toHaveText(/right side lights first/);

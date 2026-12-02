@@ -17,7 +17,7 @@ describe("App", () => {
 
   it("shows the landing page with the hero, the steps and the code form", () => {
     render(<App demo={demo} />);
-    expect(screen.getByRole("heading", { level: 1, name: "Practice noticing the left side, at home." })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1, name: "Look left. Practice noticing the left side, at home." })).toBeTruthy();
     expect(screen.getAllByText(/Step \d/)).toHaveLength(5);
     expect(screen.getByLabelText("Code")).toBeTruthy();
     expect(screen.getByLabelText("What do you call them?")).toBeTruthy();
