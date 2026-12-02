@@ -38,7 +38,7 @@ A Cloudflare Worker with a D1 database, at purna.byharsh.cv:
 
 ## The website
 
-React 18, Vite and Tailwind, with components after shadcn/ui, motion from React Bits and effects in the style of Aceternity UI, built into static files the same Worker serves. Strict content security policy: scripts only from the site itself, no third-party scripts, no cookies. The 3D table uses three.js, downloaded only when that view opens. Light and dark follow your system or the switch in the header; the family's screens also work in Hindi.
+React 18, Vite and Tailwind, with components after shadcn/ui, built into static files the same Worker serves. The evening sky on the home page is plain CSS that only moves on the graphics card, so the page stays light on older laptops and phones. Strict content security policy: scripts only from the site itself, no third-party scripts, no cookies. The 3D table uses three.js, downloaded only when that view opens. Light and dark follow your system or the switch in the header; the family's screens also work in Hindi.
 
 ## Tests and releases
 
@@ -57,4 +57,4 @@ Snap Spectacles and Lens Studio; CLAD and the Lens Studio MCP; Cloudflare Worker
 
 Source: [github.com/harshbhx/purna](https://github.com/harshbhx/purna) (MIT licence).
 
-Last reviewed: 28 November 2026.
+Last reviewed: 3 December 2026.

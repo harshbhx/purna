@@ -8,13 +8,14 @@ A plan for the live review: what to have open, the order to show things, what to
 - [ ] A browser with four tabs: [Try the table](https://purna.byharsh.cv/play) (headphones), [purna.byharsh.cv](https://purna.byharsh.cv), [the example therapist view](https://purna.byharsh.cv/doctor#demo), [the repo's JUDGES.md](https://github.com/harshbhx/purna/blob/main/JUDGES.md).
 - [ ] The demo video file ready to play locally, in case the live preview misbehaves.
 - [ ] Screen share tested; notifications off; the site checked live (it must answer, and **See an example** must work logged out).
+- [x] Registered on Luma with "review live: Yes" and the Discord post linked: [the #devpost-learn-feedback post](https://discord.com/channels/861966823054639134/1577755646399484056) (the first post was closed and replaced on 2 Dec).
 - [ ] Water. Speak slowly.
 
 ## The 2-minute version
 
 | Time | Show | Say |
 |---|---|---|
-| 0:00 | Site hero: the night table | "After a right-hemisphere stroke, many people stop noticing the left half of the world. Purna turns the therapist's paper exercise into lighting diyas on your own dining table." |
+| 0:00 | Site hero: "Look left.", then the night table below it | "After a right-hemisphere stroke, many people stop noticing the left half of the world. Purna turns the therapist's paper exercise into lighting diyas on your own dining table." |
 | 0:15 | **Lens Studio preview**: Start, light the right side | "Light the whole diyas, leave the chipped ones. No score, no timer, no failure sound." |
 | 0:35 | Wait for the bell; turn left (right-drag) | "Stuck on the right? The bell rings from the left. It points to the side, never to the answer." |
 | 0:55 | Finish; the replay | "The thread replays the search, so the half you skipped becomes visible. Showing people where they looked has helped in studies." |
