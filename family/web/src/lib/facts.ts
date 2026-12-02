@@ -2,11 +2,11 @@
 // Change them here, then copy them by hand into README.md, JUDGES.md and devpost/STORY.md.
 export const FACTS = {
   /** Researchers and clinicians who replied to a personal email with feedback. */
-  repliers: 10,
+  repliers: 13,
   /** Pull requests merged from that feedback. */
-  feedbackPrs: 10,
+  feedbackPrs: 12,
   /** Automated tests (engine, server, web components, end to end); main runs all of them. */
-  tests: 387,
+  tests: 391,
   /** The demo video for clinicians. */
   video: "https://youtu.be/wvKXAjDY38M",
   compare: "https://github.com/harshbhx/purna/compare/v1.0-before-feedback...v2.0-after-feedback",
@@ -35,4 +35,7 @@ export const FEEDBACK: FeedbackEntry[] = [
   { who: "A neuropsychologist at a Dutch university who studies XR training for neglect", named: false, said: "Feedback for unsupervised sessions should be designed with clinicians. A web search made Purna look commercial.", changed: "Co-designing the feedback with clinicians is now a next step, and the site says Purna is free, open source and not for sale.", pr: 164 },
   { who: "The same neuropsychologist, after trying the prototype", named: false, said: "Keep the feedback at the end as simple as possible: with severe neglect, a replay of the search may be missed too. And people reach the top score even on harder tasks.", changed: "The therapist can choose one plain line instead of the replay, and a Challenge level sits above Hard, with drifting lamps first and a longer wait before a hint.", pr: 175 },
   { who: "A senior researcher in neglect assessment at a Dutch university medical centre", named: false, said: "Report the absolute Centre of Cancellation as well as the directional one, so a bias the other way, which may be overcompensation, shows up too.", changed: "The therapist view and the CSV show the absolute Centre of Cancellation beside the directional one.", pr: 175 },
+  { who: "A professor of physiotherapy who coordinates a stroke rehabilitation centre in India", named: false, said: "Promising for monitoring neglect over time. Without the glasses the browser version is hard to picture, and the instructions ask a lot of a family carer.", changed: "Try it now opens with a clip of what the glasses show, three plain steps and one Start button; the settings moved to a section for the therapist.", pr: 181 },
+  { who: "A professor who models recovery after stroke", named: false, said: "Track how much of the neglected side is found before the cue, with the delay and difficulty kept the same, and check transfer to an everyday task.", changed: "Every session reports how many lamps on the neglected side were found before the first hint, in the therapist view and the CSV; the pilot plan adds a real-tray check.", pr: 183 },
+  { who: "A researcher who ran a VR trial for neglect", named: false, said: "The wait before the bell is a threshold between normal searching and neglect: set it from data with older adults and stroke survivors without neglect.", changed: "The pilot plan sets the default wait from those groups first, and more salient lamps are on the roadmap.", pr: 183 },
 ];
