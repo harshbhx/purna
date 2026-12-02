@@ -5,6 +5,7 @@ import { SCRIPT, type SceneId, type SceneScript } from "./script";
 import { C, F } from "./theme";
 import { Caption, Grain, useFonts } from "./ui";
 import { useLight } from "./transitions";
+import { SceneClock } from "./clock";
 import { Asked } from "./scenes/Asked";
 import { Bench } from "./scenes/Bench";
 import { Built } from "./scenes/Built";
@@ -39,10 +40,13 @@ export const SceneFrame: React.FC<{ s: SceneScript }> = ({ s }) => {
   const Scene = SCENES[s.id];
   const k = SCRIPT.findIndex((x) => x.id === s.id);
   const light = useLight(sceneFrames(s), k === 0 ? "cut" : s.into, SCRIPT[k + 1]?.into ?? "end");
+  const next = SCRIPT[k + 1]?.into ?? "end";
   return (
     <AbsoluteFill style={{ background: "#050302", color: C.cream, fontFamily: F.sans }}>
-      <Scene s={s} />
-      <AbsoluteFill style={{ background: "radial-gradient(125% 100% at 50% 46%, transparent 58%, rgba(5,3,2,.5))", pointerEvents: "none" }} />
+      <SceneClock.Provider value={{ frames: sceneFrames(s), next }}>
+        <Scene s={s} />
+      </SceneClock.Provider>
+      <AbsoluteFill style={{ background: "radial-gradient(125% 100% at 50% 46%, transparent 58%, rgba(5,3,2,.5)), linear-gradient(180deg, transparent 76%, rgba(5,3,2,.55))", pointerEvents: "none" }} />
       <Caption lines={lineTimes(s)} />
       <Grain />
       {light < 1 ? <AbsoluteFill style={{ background: "#000", opacity: 1 - light }} /> : null}
