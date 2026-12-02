@@ -2,61 +2,63 @@
 
 <a href="https://purna.byharsh.cv"><img src="docs/img/readme/intro.gif" width="100%" alt="Purna (पूर्ण). Practice that makes the world whole again. A Snap Spectacles Lens for people who miss the left side of the world after a stroke, and a web app for their family and therapist. Beside it, clay diyas light up on a dark table: first the right half, then a warm beam on the left edge, then the left half."></a>
 
-<br>
+### Practice that makes the world whole again
 
-[![Watch the film](https://img.shields.io/badge/%E2%96%B6%EF%B8%8E%20%20Watch-the%20film%2C%202%3A56-e8a33d?style=for-the-badge&labelColor=17140f)](docs/film/purna-film-720p.mp4)
-[![Try the table in your browser](https://img.shields.io/badge/%E2%96%B6%EF%B8%8E%20%20Try%20the%20table-in%20your%20browser-c2410c?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/play)
-[![Therapist view](https://img.shields.io/badge/Therapist%20view-example-1f6feb?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/doctor#demo)
-[![Docs](https://img.shields.io/badge/Docs-safety%20first-047857?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/docs)
+A Snap Spectacles Lens for people who stop noticing one side of the world after a stroke,<br>and a web app for the family and the therapist around them.
 
-[![CI](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/ci.yml?branch=main&style=flat-square&label=CI&logo=githubactions&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/ci.yml)
-[![Live](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/live.yml?branch=main&style=flat-square&label=live%20site&logo=cloudflare&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/live.yml)
-[![Uptime](https://img.shields.io/website?url=https%3A%2F%2Fpurna.byharsh.cv%2Fapi%2Fv1%2Fhealth&style=flat-square&label=purna.byharsh.cv&labelColor=17140f&up_message=online)](https://purna.byharsh.cv)
-![Tests](https://img.shields.io/badge/tests-391%20passing-047857?style=flat-square&labelColor=17140f)
-![Coverage](https://img.shields.io/badge/engine%20coverage-99%25-047857?style=flat-square&labelColor=17140f)
+**[▶ Watch the film](docs/film/purna-film-720p.mp4)** &nbsp;·&nbsp; **[Try it in your browser](https://purna.byharsh.cv/play)** &nbsp;·&nbsp; **[For judges](JUDGES.md)** &nbsp;·&nbsp; [Therapist view](https://purna.byharsh.cv/doctor#demo) &nbsp;·&nbsp; [Docs](https://purna.byharsh.cv/docs)
+
+[![CI](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/ci.yml?branch=main&style=flat-square&label=391%20tests&logo=githubactions&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/ci.yml)
 [![WCAG 2.1 AA](https://img.shields.io/badge/WCAG%202.1-AA%20checked-1f6feb?style=flat-square&labelColor=17140f)](ACCESSIBILITY.md)
-[![MIT](https://img.shields.io/badge/license-MIT-c2410c?style=flat-square&labelColor=17140f)](LICENSE)
+[![MIT](https://img.shields.io/badge/licence-MIT-c2410c?style=flat-square&labelColor=17140f)](LICENSE)
 
-🌐 **English** &nbsp;|&nbsp; [Español](README.es.md) &nbsp;|&nbsp; [Français](README.fr.md) &nbsp;|&nbsp; [Português](README.pt.md) &nbsp;|&nbsp; [हिन्दी](README.hi.md)
-
-**[For judges](JUDGES.md)** &nbsp;·&nbsp; [Features](#-what-no-one-else-does) &nbsp;·&nbsp; [How it works](#-a-session-in-five-minutes) &nbsp;·&nbsp; [Numbers](#-by-the-numbers) &nbsp;·&nbsp; [Clinicians](#-built-with-the-people-who-study-neglect) &nbsp;·&nbsp; [Research](#-the-research-behind-it) &nbsp;·&nbsp; [Built with](#-how-its-built) &nbsp;·&nbsp; [Tests](#-tests) &nbsp;·&nbsp; [Accessibility](ACCESSIBILITY.md)
+🌐 **English** · [Español](README.es.md) · [Français](README.fr.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md)
 
 </div>
 
 <br>
 
-After a stroke on the right side of the brain, many people stop noticing the left half of the world. They eat half the plate and bump the left door frame, and don't know it. **Purna** (पूर्ण, *whole*) turns the therapist's paper exercise into lighting clay diyas on your own dining table through Snap Spectacles. Stall on the right and a soft bell rings **from your left**: the hint points to the side, never to the answer. Then your search is replayed on the table, and the half you skipped lights up. Neglect of the right, after a stroke on the left of the brain, gets the same task mirrored with one setting, and families can pick lamps, tea cups or apples.
+After a stroke on the right side of the brain, about **4 in 10** people stop noticing the left half of their world. They eat half the plate, read half the page, bump the left door frame, and don't know it. It's called **spatial neglect**, and therapists train it with paper: cross out every target on the sheet.
+
+**Purna** (पूर्ण, *whole*) moves that exercise onto the person's own dining table. Through Snap Spectacles, clay diyas appear on the table: light the whole ones, leave the chipped ones. Stall on the right, and a soft bell rings **from the left**. It points to a side, never to the answer. Then a thread of light replays your own search, and the half you skipped lights up.
 
 > [!IMPORTANT]
-> Purna is a practice tool, not a medical device. It doesn't diagnose or treat, and no regulator anywhere has reviewed it. Read the **[safety guide](https://purna.byharsh.cv/docs#safety)** first. If you think someone is having a stroke, call your local emergency number now.
-
-<br>
+> Purna is a practice tool, not a medical device. It doesn't diagnose or treat, and it hasn't been tried with patients yet. Read the **[safety guide](https://purna.byharsh.cv/docs#safety)** first. If you think someone is having a stroke, call your local emergency number now.
 
 <div align="center">
-<a href="docs/film/purna-film-720p.mp4"><img src="docs/img/readme/film.gif" width="92%" alt="From the film: clay lamps catch light on the right side of a dark wooden table while the left side stays dark, beside the words 4 in 10; one lamp in close-up with the name Purna; points of light landing on the table as clay lamps; the Lens Studio Preview, where a bell rings from the left; and the end card, where every lamp on both sides of the table is lit."></a>
+
 <br>
-<sub><b>The film, 2 min 55 s.</b> The real Lens in the Lens Studio Preview, the bell from the left, the same moment seen from the front, the research it started from, and the sixteen researchers and clinicians who wrote back, on a night table path-traced in Blender (a 3D illustration, labelled as one). <a href="docs/film/purna-film-720p.mp4"><b>Watch it</b></a> (MP4, 720p) · <a href="video">how it's made</a>, one scene at a time, in Remotion</sub>
+
+**40** research findings behind it &nbsp;·&nbsp; **200** emails to the people who study neglect &nbsp;·&nbsp; **16** wrote back &nbsp;·&nbsp; **14** changes from their feedback &nbsp;·&nbsp; **391** tests
+
+<br>
+
+<a href="docs/film/purna-film-720p.mp4"><img src="docs/img/readme/film.gif" width="92%" alt="From the film: clay lamps catch light on the right side of a dark wooden table while the left side stays dark, beside the words 4 in 10; one lamp in close-up with the name Purna; points of light landing on the table as clay lamps; the Lens Studio Preview, where a bell rings from the left; and the end card, where every lamp on both sides of the table is lit."></a>
+
+<sub><b>The film, 2 min 55 s.</b> The real Lens, the research it started from, and the people who shaped it. <a href="docs/film/purna-film-720p.mp4">Watch it</a> · <a href="video">how it's made</a>, one scene at a time</sub>
+
 </div>
 
 <br>
+
+## The Lens
 
 <div align="center">
 <img src="docs/img/readme/lens.gif" width="92%" alt="The real Purna Lens in the Lens Studio Preview, side by side. Left, what the patient sees through the glasses: clay diyas on a round table in a living room, a hand pinching them alight, the head turning left past a window, a beam from the left, a thread replaying the search, a How did that feel question, and the report with left and right counts. Right, what the family sees: the person wearing the glasses, turning and pinching.">
 <br>
-<sub><b>The real Lens, in the Lens Studio Preview.</b> What the patient sees through the glasses, and what the family sees across the table: pinching the whole diyas, the head turn to the left, the beam, the replayed search and the report. Recorded in the Preview's simulated room, not on the glasses.</sub>
+<sub><b>The real Lens, in the Lens Studio Preview.</b> Left: what the patient sees through the glasses. Right: what the family sees across the table. Recorded in the Preview's simulated room, not on the glasses.</sub>
 </div>
 
 <br>
 
-<div align="center">
-<a href="https://purna.byharsh.cv/play"><img src="docs/img/readme/play.gif" width="92%" alt="Purna on /play in the browser: a clip of what the glasses show beside three plain steps (look around the whole table, light every whole diya, stuck? wait for the bell), then the 3D glasses view: a dark wooden table with clay diyas drawn only inside a bright frame. The player lights diyas, turns the head left, and a beam of light sweeps in from the left."></a>
-<br>
-<sub><b>No glasses needed.</b> A 3D dining room in your browser, on the same engine as the Lens. Diyas appear only inside the frame the glasses can draw, so you have to turn your head. <a href="https://purna.byharsh.cv/play"><b>Play it</b></a></sub>
-</div>
+**Why glasses?** Paper and tablets only know where you tapped. Glasses share your view, draw in your own room, and leave your body free, so Purna can measure **where you looked**, not just what you found. And because Spectacles only draw in a narrow window, finding the left takes a real **head turn**, which is exactly what neglect makes hard.
 
-<br>
+1. **Light the whole diyas, leave the chipped ones.** A pinch from a hand resting in the lap; nobody has to reach across the body.
+2. **A bell from the left, only after a stall.** Stuck for 6 s with diyas still dark on the left, a bell rings from the left edge and a beam pulses there. Nothing ever points at a diya.
+3. **Your search, replayed.** A thread of light retraces the order you lit them, then warm light fills the table where your head pointed. The side you never looked at stays dark.
+4. **How did that feel?** One tap: Fine, Tired or Dizzy. Then four plain tiles, and one pinch sends the session home.
 
-## ✦ Open the Lens
+## Open the Lens in Lens Studio
 
 1. Install **Lens Studio 5.25** or newer. The project was saved with 5.25.0; an older version asks to upgrade it.
 2. Clone this repo and open [`purna.esproj`](purna.esproj).
@@ -99,114 +101,68 @@ The same `Core` runs in Node for the tests and in the browser at [/play](https:/
 
 </details>
 
-## ✦ What no one else does
+<br>
 
-<table>
-<tr>
-<td width="50%" valign="top">
+## What makes Purna different
 
-### 🔦 An attention map on your own table
+### 🔦 Glasses know where you looked
 
-After the replay, warm light fills the table where your head pointed. The side you never looked at stays dark. Paper and tablets only know where you tapped; glasses know where you looked.
+After the replay, the table becomes an **attention map**: brighter where your head pointed longest. In the therapist's view it becomes a row per session, so maps are compared over time, not one at a time.
 
+<div align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/readme/replay-dark.png">
-  <img src="docs/img/readme/replay-light.png" alt="A session replay: numbered diyas joined by a thread, missed diyas dashed, and warm vertical bands where the head pointed, bright on the right and faint on the left.">
+  <img src="docs/img/readme/replay-light.png" width="80%" alt="A session replay: numbered diyas joined by a thread, missed diyas dashed, and warm vertical bands where the head pointed, bright on the right and faint on the left.">
 </picture>
-
-</td>
-<td width="50%" valign="top">
-
-### 🩺 The therapist sets the next session
-
-From a 7-day read-only link, the therapist picks the next level, the hint delay, how the hint is given (bell, beam or both) and whether the wait adapts to the person. The glasses load it once (*"Set by your therapist on 3 Dec"*), the family sees it, and the next session clears it.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/img/readme/plan-dark.png">
-  <img src="docs/img/readme/plan-light.png" alt="The Set the next session card: level Easy, Standard or Hard, and hint after 4, 6 or 10 seconds, with a Set next session button.">
-</picture>
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
+</div>
 
 ### 🪔 Feel what neglect is like
 
 Neglect isn't a dark patch at the edge of sight. The left half of each thing goes missing, the eyes keep sliding back right, and a sound from that side barely registers. [**/play**](https://purna.byharsh.cv/play) lets a family member feel that: on **Strong**, the left of every lamp is gone, the view drifts back right whenever you stop turning, and the bell is quieter.
 
-<img src="docs/img/readme/neglect.gif" alt="Feel neglect on Strong in the 3D glasses view: the left half of every diya is missing and the left of the frame is dark. The player turns left, and the view slowly slides back to the right on its own.">
+<div align="center">
+<img src="docs/img/readme/neglect.gif" width="80%" alt="Feel neglect on Strong in the 3D glasses view: the left half of every diya is missing and the left of the frame is dark. The player turns left, and the view slowly slides back to the right on its own.">
+</div>
 
-</td>
-<td width="50%" valign="top">
+### 🌐 The whole task in your browser, on the Lens's own engine
 
-### 📖 Docs that explain themselves
+No glasses needed. [/play](https://purna.byharsh.cv/play) opens with a clip of what the glasses show and three plain steps, then a 3D dining room where diyas appear only inside the frame the glasses can draw, so you have to turn your head. It runs the same engine files as the Lens.
 
-[Safety, setup, guides, results and research](https://purna.byharsh.cv/docs), searchable, in light and dark. Every medical or technical word has a dotted underline: point at it for its meaning, follow it to a [52-term glossary](https://purna.byharsh.cv/docs#glossary).
+<div align="center">
+<a href="https://purna.byharsh.cv/play"><img src="docs/img/readme/play.gif" width="80%" alt="Purna on /play in the browser: a clip of what the glasses show beside three plain steps (look around the whole table, light every whole diya, stuck? wait for the bell), then the 3D glasses view: a dark wooden table with clay diyas drawn only inside a bright frame. The player lights diyas, turns the head left, and a beam of light sweeps in from the left."></a>
+</div>
 
+### 🩺 The therapist sets the next session
+
+From a 7-day read-only link, the therapist sees every number a cancellation test gives, then picks the next level, the hint delay, how the hint is given (bell, beam or both) and whether the wait adapts. The glasses load it once (*"Set by your therapist on 3 Dec"*), and one button prints everything on a single A4 page.
+
+<div align="center">
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/img/readme/docs-dark.png">
-  <img src="docs/img/readme/docs-light.png" alt="The docs: a menu with search, the Safety page with its header, a stroke warning-signs table, and an On this page list.">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/readme/plan-dark.png">
+  <img src="docs/img/readme/plan-light.png" width="56%" alt="The Set the next session card: level Easy, Standard or Hard, and hint after 4, 6 or 10 seconds, with a Set next session button.">
 </picture>
+</div>
 
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
+<details>
+<summary><b>What the therapist gets</b>: the measures, the one-page summary and the family's dashboard</summary>
+<br>
 
-### ↔️ Left or right, for anyone
+- **Left vs right**, whole diyas found on each half of the table, and the **Centre of Cancellation** (directional and absolute).
+- **Chipped diyas lit, by the side of their gap:** missing the left of *objects*, not just of space.
+- **Found before the first hint:** how much of the neglected side the person finds on their own.
+- **Where the search started**, the most sensitive paper-and-pencil sign (Azouvi et al., 2002), plus search order, path crossings and revisits.
+- **Head turn and attention**, line halving as a trend, **possible slips** (so a shaky hand isn't read as neglect), rests, and how each session felt.
 
-Left neglect is the default; one setting, or the therapist's plan, mirrors the bell, the beam and the warm-up to the **right**. The task needs no reading or speech, which matters after a left-hemisphere stroke, when aphasia is common. Tests run a simulated right-neglect player on 200 layouts.
-
-</td>
-<td width="50%" valign="top">
-
-### 🍎 Lamps, cups or apples, in five languages
-
-Clay diyas, handleless tea cups, or apples like the Apples Test: only the look changes, never a number. The family's screens, the session sentence and the report rows are in English, Español, Français, Português and हिन्दी.
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-### 😮‍💨 Gentle on a tired brain
-
-About half of stroke survivors live with fatigue. An open palm **pauses** the task (the clock stops too), a break is suggested after 10 minutes, and each session ends with one tap: **Fine, Tired or Dizzy**. Dizzy shows stop-and-rest advice and makes the next session Easy; the therapist can leave tired days out of the trend. **Large and clear** makes every item 30% bigger and brighter with a louder bell, and **look to light** replaces the pinch with a 1.5-second gaze for anyone whose hand won't pinch, or who has apraxia as well as neglect (with a family member beside them to start and stop). A misplaced line-halving mark can be moved or undone.
-
-<img src="docs/img/readme/wellbeing.gif" alt="A session on /play: the line-halving warm-up, where the player marks the middle of five lines, then picking apples, a pause with the clock stopped, and the end card where the player taps Tired; the report card lists line halving, rests and Felt: Tired.">
-
-</td>
-<td width="50%" valign="top">
-
-### 📏 Line halving, then one page for the therapist
-
-An optional 40-second warm-up from the bedside test: mark the middle of five lines. People with left neglect usually mark to the right; Purna tracks the average shift as a trend, never a pass or fail. A chipped item pinched within a second of, and right next to, the last one is flagged as a **possible slip**, so a shaky hand isn't counted as object neglect.
-
-One button prints everything the therapist needs on a single A4 page: totals, change since the start, the trend, the latest search, the last ten sessions with how each felt, the plan and the latest note.
-
-<img src="docs/img/readme/summary.png" alt="The printed one-page summary for Papa: sessions, neglected side, latest left and right found, Centre of Cancellation, line halving, how sessions felt and slips; a trend chart, the latest search from above, a table of nine sessions and the latest note.">
-
-</td>
-</tr>
-</table>
-
-## ✦ A session in five minutes
-
-| | | |
-|:-:|---|---|
-| **1** | **Set up** | A carer picks a level, side and objects, and turns on line halving, look to light or large and clear if needed. The panel suggests a level, from the therapist or from the last sessions (*Felt dizzy last time: rest first, then try Easy*), and reminds them: *sit down, with someone nearby.* |
-| **2** | **Halve a few lines** *(optional)* | Five lines on the table; pinch where the middle is. 40 seconds at most. |
-| **3** | **Light the diyas** | Pinch the whole ones; leave the chipped ones. No score, no timer, no failure sound. An open palm pauses at any time. Every diya can be reached with a ray from a resting hand. |
-| **4** | **A bell from the left** | Stuck for 6 s with diyas still dark on the left: a bell rings from the left edge and a beam pulses. Nothing ever points at a diya. |
-| **5** | **See your search, say how it felt** | The thread replays the path and the attention map lights where you looked. One tap for Fine, Tired or Dizzy, and one pinch sends a plain-words report home. |
-
+<div align="center">
+<img src="docs/img/readme/summary.png" width="70%" alt="The printed one-page summary for Papa: sessions, neglected side, latest left and right found, Centre of Cancellation, line halving, how sessions felt and slips; a trend chart, the latest search from above, a table of nine sessions and the latest note.">
+<br><br>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/readme/dash-dark.png">
-  <img src="docs/img/readme/dash-light.png" alt="The family dashboard: Papa's practice, the latest session in one sentence with left and right bars, earlier sessions, a trend over time, and a note from the therapist.">
+  <img src="docs/img/readme/dash-light.png" width="80%" alt="The family dashboard: Papa's practice, the latest session in one sentence with left and right bars, earlier sessions, a trend over time, and a note from the therapist.">
 </picture>
-
-<sub>The family sees one sentence per session and a trend; the therapist gets every number a cancellation test gives. Light or dark follows your system, or the switch in the header.</sub>
+<br>
+<sub>The family sees one sentence per session and a trend, in plain words. The therapist gets every number.</sub>
+</div>
 
 ```mermaid
 sequenceDiagram
@@ -224,47 +180,64 @@ sequenceDiagram
     W-->>F: both, on the dashboard
 ```
 
-## ✦ By the numbers
+</details>
 
-<table>
-<tr>
-<td align="center" width="25%"><h3>4.4%</h3><sub>of the time the simulated <b>left-neglect</b> searcher's head pointed at the left half of the table, against <b>49.9%</b> for the healthy one</sub></td>
-<td align="center" width="25%"><h3>196 / 200</h3><sub>layouts where it missed at least one left diya; on the other 4, hints and head turn still gave it away</sub></td>
-<td align="center" width="25%"><h3>5.6</h3><sub>chipped-on-left diyas lit per session by the <b>object-neglect</b> searcher, against 0 for the others</sub></td>
-<td align="center" width="25%"><h3>391</h3><sub>automated tests, 99% of the engine's lines covered, axe-checked in light and dark; a pull request runs only what its change affects</sub></td>
-</tr>
-</table>
+### 😮‍💨 Gentle on a tired brain
 
-| Average over 200 layouts | Healthy | Left neglect | Object neglect |
-|---|:-:|:-:|:-:|
-| Left diyas found | 100% | **64.8%** | 100% |
-| Hints per session | 0 | **2.92** | 0.01 |
-| Centre of Cancellation | 0.000 | **0.198** | 0.000 |
-| Chipped-on-left diyas lit | 0 | 0 | **5.63** |
-| Furthest head turn left | 27.1° | **16.4°** | 28.9° |
-| Line halving, mean shift (100 layouts) | −0.1% | **+17.4%** | +5.0% |
-| Head on the left half of the table | 49.9% | **4.4%** | 51.9% |
+About half of stroke survivors live with fatigue. An open palm **pauses** the task (the clock stops too), a break is suggested after 10 minutes, and each session ends with **Fine, Tired or Dizzy**. Dizzy shows stop-and-rest advice and makes the next session Easy. No score, no timer, no failure sound.
 
-<sub>Three scripted searchers play the real engine on the same 200 layouts. <b>Simulated players, not patients</b>: this shows the measures separate search styles, not that Purna helps anyone. Details: <a href="https://purna.byharsh.cv/docs#results">Results so far</a>.</sub>
+<div align="center">
+<img src="docs/img/readme/wellbeing.gif" width="80%" alt="A session on /play: the line-halving warm-up, where the player marks the middle of five lines, then picking apples, a pause with the clock stopped, and the end card where the player taps Tired; the report card lists line halving, rests and Felt: Tired.">
+</div>
 
-## ✦ Built with the people who study neglect
+### ♿ Accessible because it has to be
 
-**Before and after, side by side.** The version I built and tested before writing to anyone is kept as it was: **[v1.purna.byharsh.cv](https://v1.purna.byharsh.cv)** (branch [`v1-before-feedback`](https://github.com/harshbhx/purna/tree/v1-before-feedback), release [v1.0](https://github.com/harshbhx/purna/releases/tag/v1.0-before-feedback)), with its own database and a banner on every page. The current version, with every change below, is **[purna.byharsh.cv](https://purna.byharsh.cv)** (release [v2.0](https://github.com/harshbhx/purna/releases/tag/v2.0-after-feedback)). [See every line that changed](https://github.com/harshbhx/purna/compare/v1.0-before-feedback...v2.0-after-feedback).
+Purna is for people after a stroke and for families who are often older. Accessibility decides whether it works at all. Full statement: [ACCESSIBILITY.md](ACCESSIBILITY.md).
 
-I'm an engineering student, not a clinician. So before claiming anything, I wrote to the people who do this work, and asked each of them one real question.
+**On the glasses**
+- **Reach from the lap.** Every diya can be pinched with a ray from a resting hand. A right-hemisphere stroke often weakens the left arm, so lighting a left diya never means reaching across the body.
+- **Look to light.** Hold the head on a diya for 1.5 s instead of pinching, for anyone whose hand won't pinch or who has apraxia as well as neglect.
+- **Large and clear.** Items 30% bigger and brighter, stronger outlines, a louder bell.
+- **Sound and light.** Every hint is both a bell and a beam, so it works with hearing loss or with the sound off. A 20-second sound check chooses for people whose hearing is affected by neglect too.
+- **Safe for the brain.** Nothing changes brightness more than three times a second: about 1 in 10 stroke survivors develops epilepsy.
+- **No reading needed.** The task uses no words, so it works across languages and after aphasia.
 
-<table>
-<tr>
-<td align="center" width="25%"><h3>200</h3><sub>personal emails by 2 Dec 2026, one question each, to researchers and clinicians in <b>26 countries and regions</b></sub></td>
-<td align="center" width="25%"><h3>16</h3><sub>researchers and clinicians wrote back in the first four days</sub></td>
-<td align="center" width="25%"><h3>14</h3><sub>pull requests merged, each one their feedback turned into a change in Purna</sub></td>
-<td align="center" width="25%"><h3>0</h3><sub>endorsements asked for, and no patient data. Every email offered a way to say no</sub></td>
-</tr>
-</table>
+**On the web**
+- **WCAG 2.1 AA, checked on every pull request:** axe-core on every screen and dialog in light and dark, a keyboard-only walkthrough, reflow from 320 px, and reduced motion respected.
+- **Five languages for families:** English, Español, Français, Português and हिन्दी, composed in each language's word order.
+- **/play works from the keyboard:** arrow keys turn the head, Tab moves between the diyas in view, Enter lights one; the bell is captioned and announced to screen readers.
+- **Every medical word explained:** a dotted underline on each term, and a [52-term glossary](https://purna.byharsh.cv/docs#glossary).
 
-**How the outreach works.** The list started from authors of 2022–2026 papers on spatial neglect found through PubMed and Europe PMC, plus rehabilitation clinicians, with addresses as printed on their papers or institution pages. Each email opens with that person's own work and asks one question it raises for Purna, with links to the browser version, the example therapist view and a five-minute summary for clinicians. Emails go out a few at a time, in each person's morning. Every reply is read in full, answered, and turned into an issue the same day.
+### More that matters
 
-### What they told us, and what changed
+- **↔️ Left or right, for anyone.** One setting mirrors the bell, the beam and the warm-up for right neglect after a left-hemisphere stroke. A simulated right-neglect player is tested on 200 layouts.
+- **🍎 Lamps, cups or apples.** Clay diyas, tea cups, or apples like the Apples Test: only the look changes, never a number.
+- **📏 Line halving.** An optional 40-second warm-up from the bedside test, shown as a trend, never a pass or fail.
+- **🔒 Private by default.** No identity leaves the glasses. Keys are stored as SHA-256 hashes, therapist links expire, unpaired data is deleted after 30 days, and "Delete everything" removes it all.
+- **📖 Docs that explain themselves.** [Safety, setup, guides, results and research](https://purna.byharsh.cv/docs), searchable, in light and dark.
+- **🆓 Free and open source.** MIT licence. Not for sale.
+
+<br>
+
+## Built with the people who study neglect
+
+I'm an engineering student, not a clinician. So before claiming anything, I wrote to the researchers and clinicians who do this work, one personal email each, with one question from their own work.
+
+<div align="center">
+
+**200** personal emails &nbsp;·&nbsp; **26** countries and regions &nbsp;·&nbsp; **16** wrote back in four days &nbsp;·&nbsp; **14** merged changes &nbsp;·&nbsp; **0** endorsements asked for
+
+</div>
+
+| Who | What they told us | What changed in Purna |
+|---|---|---|
+| **Dr. Peii (Peggy) Chen**, Kessler Foundation, Center for Stroke Rehabilitation Research | How would someone with **hemianopia** but no neglect score? If like neglect, what does that say about specificity? | A **simulated hemianopia player** on the bench, which the measures don't read as neglect; docs say plainly that Purna diagnoses neither ([#143](https://github.com/harshbhx/purna/pull/143)) |
+| **Dr. Brigitte Kaufmann**, University of Lucerne, who studies auditory spatial cueing in neglect ([Kaufmann et al., *Cortex* 148 (2022)](https://doi.org/10.1016/j.cortex.2021.12.009)) | No single delay suits everyone, so let the therapist tune the bell or switch it off; try targets beyond arm's reach; show transfer to daily life with blinded raters, and keep training apart from assessment, since practice can be task learning rather than recovery | The plan sets **how loud the bell rings** (the wait, the adaptive wait and the bell-off option were already there); the pilot proposal now uses **blinded before-and-after assessment** with independent tests and never Purna's own numbers as the outcome ([#151](https://github.com/harshbhx/purna/pull/151)) |
+| **Dr. Edwin Dalmaijer**, University of Bristol, who builds open tools for scoring cancellation tests ([CancellationTools](https://doi.org/10.3758/s13428-014-0522-7)) | Many rehabilitation attempts for neglect, drugs included, haven't worked well, so on past evidence the chance of success is low; worth trying anyway. AR could also take another route: notice something meaningful on the neglected side, such as a face, and point to it on the attended side | The site and the clinician guide say plainly that **whether practice helps is unknown** and past treatments have mostly not worked well; an **assist mode** that points out things on the neglected side is on the roadmap as a second route ([#164](https://github.com/harshbhx/purna/pull/164), [#163](https://github.com/harshbhx/purna/issues/163)) |
+
+<details>
+<summary><b>Show all 18 replies</b>: who they are, what they told us, and what changed</summary>
+<br>
 
 | Who | What they told us | What changed in Purna |
 |---|---|---|
@@ -300,18 +273,21 @@ I'm an engineering student, not a clinician. So before claiming anything, I wrot
 
 </details>
 
-### How we credit them
+**How the outreach works.** The list started from authors of 2022–2026 papers on spatial neglect found through PubMed and Europe PMC, plus rehabilitation clinicians, with addresses as printed on their papers or institution pages. Each email opens with that person's own work and asks one question it raises for Purna, with links to the browser version, the example therapist view and a five-minute summary for clinicians. Emails go out a few at a time, in each person's morning. Every reply is read in full, answered, and turned into an issue the same day.
 
-- **Named only with written permission**, and described without a name until then.
-- **Their words are paraphrased**; nothing is quoted without a yes.
-- **Feedback on a design, not an endorsement.** Nobody has tried Purna with patients yet.
-- **Checkable.** Each named person links to their own published work, and the original emails can be shown to the judges on request.
+**Before and after, side by side.** The version I built and tested before writing to anyone is kept as it was: **[v1.purna.byharsh.cv](https://v1.purna.byharsh.cv)** (branch [`v1-before-feedback`](https://github.com/harshbhx/purna/tree/v1-before-feedback), release [v1.0](https://github.com/harshbhx/purna/releases/tag/v1.0-before-feedback)), with its own database and a banner on every page. The current version, with every change below, is **[purna.byharsh.cv](https://purna.byharsh.cv)** (release [v2.0](https://github.com/harshbhx/purna/releases/tag/v2.0-after-feedback)). [See every line that changed](https://github.com/harshbhx/purna/compare/v1.0-before-feedback...v2.0-after-feedback).
 
-**Acknowledgements.** Thank you to Dr. Ivan De Boi and colleagues (University of Antwerp; personal communication, 30 Nov 2026) Dr. Peii Chen (Kessler Foundation; personal communication, 30 Nov 2026) Dr. Brigitte Kaufmann (University of Lucerne; personal communication, 30 Nov 2026) and Dr. Edwin Dalmaijer (University of Bristol; personal communication, 1 Dec 2026) for their time and their questions. Thanks are not endorsements: none of them endorses Purna as a product. Their published work: De Boi et al., *Artificial Intelligence in Medicine* 149 (2024), [doi:10.1016/j.artmed.2024.102770](https://doi.org/10.1016/j.artmed.2024.102770); Chen, Boukrina & Rusco, *Applied Neuropsychology: Adult* (2026), [doi:10.1080/23279095.2026.2729519](https://doi.org/10.1080/23279095.2026.2729519); Kaufmann et al., *Cortex* 148 (2022), [doi:10.1016/j.cortex.2021.12.009](https://doi.org/10.1016/j.cortex.2021.12.009); Dalmaijer et al., *Behavior Research Methods* 47 (2015), [doi:10.3758/s13428-014-0522-7](https://doi.org/10.3758/s13428-014-0522-7).
+</details>
 
-## ✦ The research behind it
+**How we credit them.** Named only with written permission (six so far), described by role until then. Their words are paraphrased. This is feedback on a design, not an endorsement: nobody has tried Purna with patients yet.
 
-Every design choice traces to a finding we opened and read. A few of them:
+**Thank you** to Dr. Ivan De Boi and colleagues (University of Antwerp), Dr. Peii Chen (Kessler Foundation), Dr. Brigitte Kaufmann (University of Lucerne), Dr. Edwin Dalmaijer (University of Bristol), Dr. Sylvia Latarnik (University Hospital Cologne) and Dr. Shay Ofir-Geva (Loewenstein Rehabilitation Medical Center) for their time and their questions. None of them endorses Purna as a product.
+
+<br>
+
+## Started from the research
+
+Every design choice traces to a finding we opened and read: **40** of them, written down with their sources in [`docs/10-RESEARCH.md`](docs/10-RESEARCH.md).
 
 | Finding | What Purna does | Source |
 |---|---|---|
@@ -319,6 +295,13 @@ Every design choice traces to a finding we opened and read. A few of them:
 | Targets with a gap on one side separate "my left" from "each object's left" | Whole and chipped diyas | [Ota test](https://pmc.ncbi.nlm.nih.gov/articles/PMC3358702), [Apples Test](https://pmc.ncbi.nlm.nih.gov/articles/PMC3486857/figure/pone-0047821-g001) |
 | Showing patients where they looked improved neglect and self-awareness | The replay and the attention map | [Kobe University thesis](https://da.lib.kobe-u.ac.jp/da/kernel/D1008330/D1008330.pdf) |
 | Leftward smooth pursuit reduces neglect; rightward may worsen it | The warm-up only moves left (a test enforces it) | [Review](https://www.elsevier.es/es-revista-international-journal-clinical-health-psychology-355-articulo-virtual-reality-eye-movement-training-S1697260025000870) |
+
+<details>
+<summary><b>Show more findings</b></summary>
+<br>
+
+| Finding | What Purna does | Source |
+|---|---|---|
 | Fixed cut-offs give false positives that depend on how many targets were found | References as context, never pass/fail | [J Int Neuropsychol Soc 2020](https://www.psy.ox.ac.uk/publications/1098321) |
 | Family-led rehabilitation didn't reduce death or dependency in a large trial | Family watches; the therapist runs therapy | [ATTEND, Lancet 2017](https://researchonline.lshtm.ac.uk/4052645) |
 | About 10% of people develop epilepsy after a stroke | Nothing flashes faster than 3 times a second | [Nandan et al. 2023](https://doaj.org/article/61eb6837ea194f9a896517436d04e9a0) |
@@ -329,10 +312,40 @@ Every design choice traces to a finding we opened and read. A few of them:
 
 More: [Evidence and limits](https://purna.byharsh.cv/docs#evidence) and the full [Research](https://purna.byharsh.cv/docs#research) library on the site (every source, how Purna compares, the pilot we'd like to run), with notes in [`docs/10-RESEARCH.md`](docs/10-RESEARCH.md). Words you don't know? The [glossary](https://purna.byharsh.cv/docs#glossary).
 
+</details>
+
 > [!TIP]
 > **Clinicians:** Purna hasn't been used with patients yet. If you treat neglect and would look at it, review the measures or run a small, ethics-approved pilot, start with the five-minute [briefing for clinicians](https://purna.byharsh.cv/docs#clinicians), see [pilot Purna with us](https://purna.byharsh.cv/docs#therapists), or write to [harshbhx@gmail.com](mailto:harshbhx@gmail.com).
 
-## ✦ How it's built
+<br>
+
+## Does it measure what it should?
+
+Three scripted searchers play the real engine on the same 200 layouts, and the measures tell them apart. A fourth, with right neglect, is the exact mirror; a fifth, with a visual field cut but no neglect, is not read as neglect.
+
+| Average over 200 layouts | Healthy | Left neglect | Object neglect |
+|---|:-:|:-:|:-:|
+| Left diyas found | 100% | **64.8%** | 100% |
+| Hints per session | 0 | **2.92** | 0.01 |
+| Centre of Cancellation | 0.000 | **0.198** | 0.000 |
+| Chipped-on-left diyas lit | 0 | 0 | **5.63** |
+| Furthest head turn left | 27.1° | **16.4°** | 28.9° |
+| Line halving, mean shift (100 layouts) | −0.1% | **+17.4%** | +5.0% |
+| Head on the left half of the table | 49.9% | **4.4%** | 51.9% |
+
+<sub><b>Simulated players, not patients</b>: this shows the measures separate search styles, not that Purna helps anyone. Details: <a href="https://purna.byharsh.cv/docs#results">Results so far</a>.</sub>
+
+<details>
+<summary><b>The bench as a chart</b></summary>
+<br>
+
+<img src="docs/img/bench.svg" alt="Bar charts over 200 simulated sessions per player. Left diyas found: healthy 100%, left neglect 65%, object neglect 100%. Hints needed: 0, 2.9, 0. Chipped-on-left diyas lit: 0, 0, 5.6. Head turned left: 27°, 16°, 29°.">
+
+</details>
+
+<br>
+
+## How it's built
 
 ```mermaid
 flowchart LR
@@ -376,20 +389,10 @@ The attention map splits the 70 cm table into 14 strips; a head yaw $\theta$ (po
 
 </details>
 
-<details>
-<summary><b>Does it measure what it should?</b> The patient bench</summary>
+
 <br>
 
-Four scripted searchers play the real engine on 200 layouts each. The left-neglect searcher finds fewer left diyas, needs hints and turns left less; the object-neglect searcher finds every whole diya but lights chipped-on-left ones; a right-neglect searcher, on sessions set for the right, is the exact mirror (64.8% of right diyas, Centre of Cancellation −0.198, every hint from the right).
-
-<img src="docs/img/bench.svg" alt="Bar charts over 200 simulated sessions per player. Left diyas found: healthy 100%, left neglect 65%, object neglect 100%. Hints needed: 0, 2.9, 0. Chipped-on-left diyas lit: 0, 0, 5.6. Head turned left: 27°, 16°, 29°.">
-
-> [!NOTE]
-> These are **simulated players, not patients.** The bench proves the measures separate search styles; it says nothing yet about real people.
-
-</details>
-
-## ✦ Tests
+## Tests
 
 | Suite | Command | Tests | Proves |
 |---|---|:-:|---|
