@@ -35,13 +35,21 @@ After a stroke on the right side of the brain, many people stop noticing the lef
 <div align="center">
 <a href="docs/film/purna-film-720p.mp4"><img src="docs/img/readme/film.gif" width="92%" alt="From the film: clay lamps catch light on the right side of a dark wooden table while the left side stays dark, beside the words 4 in 10; one lamp in close-up with the name Purna; points of light landing on the table as clay lamps; the Lens Studio Preview, where a bell rings from the left; and the end card, where every lamp on both sides of the table is lit."></a>
 <br>
-<sub><b>The film, 2 min 56 s.</b> The real Lens in the Lens Studio Preview, the bell from the left, the same moment seen from the front, and the ten researchers and clinicians who shaped it, on a night table path-traced in Blender (a 3D illustration, labelled as one). <a href="docs/film/purna-film-720p.mp4"><b>Watch it</b></a> (MP4, 720p) · <a href="video">how it's made</a>, one scene at a time, in Remotion</sub>
+<sub><b>The film, 2 min 55 s.</b> The real Lens in the Lens Studio Preview, the bell from the left, the same moment seen from the front, the research it started from, and the fifteen researchers and clinicians who wrote back, on a night table path-traced in Blender (a 3D illustration, labelled as one). <a href="docs/film/purna-film-720p.mp4"><b>Watch it</b></a> (MP4, 720p) · <a href="video">how it's made</a>, one scene at a time, in Remotion</sub>
 </div>
 
 <br>
 
 <div align="center">
-<a href="https://purna.byharsh.cv/play"><img src="docs/img/readme/glasses.gif" width="92%" alt="The 3D glasses view in the browser: a dining room and a wooden table, with clay diyas drawn only inside a bright frame where the glasses can draw. The player lights diyas, turns the head left, and the diyas on the left come into the frame."></a>
+<img src="docs/img/readme/lens.gif" width="92%" alt="The real Purna Lens in the Lens Studio Preview, side by side. Left, what the patient sees through the glasses: clay diyas on a round table in a living room, a hand pinching them alight, the head turning left past a window, a beam from the left, a thread replaying the search, a How did that feel question, and the report with left and right counts. Right, what the family sees: the person wearing the glasses, turning and pinching.">
+<br>
+<sub><b>The real Lens, in the Lens Studio Preview.</b> What the patient sees through the glasses, and what the family sees across the table: pinching the whole diyas, the head turn to the left, the beam, the replayed search and the report. Recorded in the Preview's simulated room, not on the glasses.</sub>
+</div>
+
+<br>
+
+<div align="center">
+<a href="https://purna.byharsh.cv/play"><img src="docs/img/readme/play.gif" width="92%" alt="Purna on /play in the browser: a clip of what the glasses show beside three plain steps (look around the whole table, light every whole diya, stuck? wait for the bell), then the 3D glasses view: a dark wooden table with clay diyas drawn only inside a bright frame. The player lights diyas, turns the head left, and a beam of light sweeps in from the left."></a>
 <br>
 <sub><b>No glasses needed.</b> A 3D dining room in your browser, on the same engine as the Lens. Diyas appear only inside the frame the glasses can draw, so you have to turn your head. <a href="https://purna.byharsh.cv/play"><b>Play it</b></a></sub>
 </div>
