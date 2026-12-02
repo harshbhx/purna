@@ -1,6 +1,6 @@
 // /play: the diya table in the browser on the real engine, the therapist's next-session plan, and the theme switch.
 import { expect, test, type Page } from "@playwright/test";
-import { pairFamily, watchConsole } from "./helpers";
+import { openSettings, pairFamily, watchConsole } from "./helpers";
 
 /** Turns the head with the arrow keys and lights every whole diya that comes into view. */
 async function lightWhatYouSee(page: Page, keys: string[]) {
@@ -19,6 +19,7 @@ test("play the table: narrow view, keyboard turns, pinches, report, replay and t
   test.setTimeout(90_000);
   const problems = watchConsole(page);
   await page.goto("/play");
+  await openSettings(page);
   await expect(page.getByRole("heading", { level: 1, name: "Try the table yourself" })).toBeVisible();
   await page.getByRole("radio", { name: "Top-down" }).check();
   await page.getByRole("button", { name: "Start" }).click();
@@ -53,6 +54,7 @@ test("play the table: narrow view, keyboard turns, pinches, report, replay and t
 
 test("feel neglect fades the left of the view and pulls it right; strong also cuts each object's left half", async ({ page }) => {
   await page.goto("/play");
+  await openSettings(page);
   await page.getByRole("radio", { name: "Standard" }).check();
   await page.getByRole("radio", { name: "Top-down" }).check();
   await page.getByRole("radio", { name: "Strong" }).check();
@@ -135,6 +137,7 @@ test("the theme switch flips light and dark, and remembers it on every page", as
 test("the 3D glasses view draws the room, and the keyboard picks and lights diyas", async ({ page }) => {
   const problems = watchConsole(page);
   await page.goto("/play");
+  await openSettings(page);
   await expect(page.getByRole("radio", { name: "Through the glasses (3D)" })).toBeChecked();
   await page.getByRole("button", { name: "Start" }).click();
   const table = page.locator("#play-table");
@@ -165,6 +168,7 @@ test("the 3D glasses view draws the room, and the keyboard picks and lights diya
 test("feel neglect in the 3D view shades the whole room softly instead of blacking out the display", async ({ page }) => {
   const problems = watchConsole(page);
   await page.goto("/play");
+  await openSettings(page);
   await page.getByRole("radio", { name: "Mild" }).check();
   await page.getByRole("button", { name: "Start" }).click();
   const shade = page.locator("#play-table .feel-shade");
@@ -184,10 +188,11 @@ test("right-side neglect and other objects: the bell comes from the right, apple
   test.setTimeout(60_000);
   const problems = watchConsole(page);
   await page.goto("/play");
+  await openSettings(page);
   await page.getByRole("radio", { name: "Right", exact: true }).check();
   await page.getByRole("radio", { name: "Apples" }).check();
   await page.getByRole("radio", { name: "Top-down" }).check();
-  await expect(page.getByText(/the hint is a bell in your right ear/)).toBeVisible();
+  await expect(page.getByText(/the bell comes from your right/)).toBeVisible();
   await page.getByRole("button", { name: "Start" }).click();
   const table = page.locator("#play-table");
   await expect(table).toHaveAttribute("data-side", "R");
@@ -220,6 +225,7 @@ test("right-side neglect and other objects: the bell comes from the right, apple
 test("simple feedback shows one plain line instead of the replay, and the session records it", async ({ page }) => {
   const problems = watchConsole(page);
   await page.goto("/play");
+  await openSettings(page);
   await page.getByRole("radio", { name: "Top-down" }).check();
   await page.locator("#opt-simple").check();
   await page.getByRole("button", { name: "Start" }).click();
@@ -240,6 +246,7 @@ test("the sound check suggests beam only when the bells aren't placed; the hint 
   test.setTimeout(60_000);
   const problems = watchConsole(page);
   await page.goto("/play");
+  await openSettings(page);
   await page.getByRole("radio", { name: "Top-down" }).check();
   await expect(page.getByRole("radio", { name: "Bell and beam" })).toBeChecked();
   await expect(page.getByRole("checkbox", { name: /Wait at your pace/ })).toBeChecked();
@@ -282,6 +289,7 @@ test("line halving first, then the table; pause stops the clock; the comfort che
   test.setTimeout(60_000);
   const problems = watchConsole(page);
   await page.goto("/play");
+  await openSettings(page);
   await page.getByRole("radio", { name: "Top-down" }).check();
   await page.locator("#opt-bisect").check();
   await page.locator("#opt-large").check();
@@ -333,6 +341,7 @@ test("line halving first, then the table; pause stops the clock; the comfort che
 
 test("look to light: holding the pointer on a whole item lights it without a click", async ({ page }) => {
   await page.goto("/play");
+  await openSettings(page);
   await page.getByRole("radio", { name: "Top-down" }).check();
   await page.locator("#opt-dwell").check();
   await page.getByRole("button", { name: "Start" }).click();

@@ -6,7 +6,7 @@
 // neglect", and a pause at any time. Before starting, a 20-second sound check can suggest how the hint
 // should reach you (bell and beam, or the beam alone), and the wait before a hint can follow your own pace. Afterwards the replay, the attention map, the report and a
 // one-tap "how did that feel?", as the family and the therapist would see them.
-import { Bell, Ear, Eye, Pause, Play as PlayIcon, RotateCcw, SkipForward, Stethoscope, Undo2, Volume2 } from "lucide-react";
+import { Bell, ChevronDown, Ear, Eye, Pause, Play as PlayIcon, RotateCcw, SkipForward, Stethoscope, Undo2, Volume2 } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
 import { AppHeader } from "@/components/purna/app-header";
 import { TableItem } from "@/components/purna/night-table";
@@ -15,6 +15,8 @@ import { SkipLink } from "@/components/purna/skip-link";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { HowItWorks } from "@/components/purna/how-it-works";
 import { OBJECTS, sideWord } from "@/lib/objects";
 import { SpotTheWhole } from "@/components/purna/spot-the-whole";
 import { BELL_WORDS, bisectWords, CUE_WORDS, measures } from "@/lib/session";
@@ -119,6 +121,7 @@ export function Play() {
   const sw = sideWord(side);
   const other = side === "R" ? "left" : "right";
   const [has3d] = useState(canDraw3d);
+  const [settingsOpen, setSettingsOpen] = useState(false);   // stays open across the sound check
   const [view, setView] = useState<View>(() => (canDraw3d() ? "glasses" : "top"));
   const [cx, setCx] = useState(0);
   const [sel, setSel] = useState<number | null>(null);
@@ -450,125 +453,136 @@ export function Play() {
         <div>
           <h1 className="m-0 text-[32px] font-semibold tracking-[-0.03em] md:text-[40px]">Try the table yourself</h1>
           <p className="m-0 mt-2 max-w-[62ch] text-muted-foreground">
-            This runs the same engine as the Lens. Like the glasses, it only shows what's on the table inside a window about as wide as your view, so you have to turn your head to find it all. {ob.verb[0].toUpperCase() + ob.verb.slice(1)} every whole {ob.one}; leave the {ob.flawed}.
+            A round in your browser, on the same engine as the glasses. No glasses needed: watch the clip, then press Start.
           </p>
         </div>
 
         {stage === "setup" && (
           <Card id="play-setup">
-            <CardHeader><CardTitle>Set up</CardTitle><CardDescription>Headphones help: the hint is a bell in your {sw} ear{cueMode === "light" ? ", unless you choose the beam only" : ""}.</CardDescription></CardHeader>
-            <CardContent className="flex flex-col gap-5 pt-3">
-              <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
-                <legend className="mb-2 text-[14px] font-medium">Level</legend>
-                <div className="seg">
-                  {(["easy", "standard", "hard", "dense"] as Preset[]).map((p) => (
-                    <label key={p}><input type="radio" name="play-preset" value={p} checked={preset === p} onChange={() => setPreset(p)} /><span>{p[0].toUpperCase() + p.slice(1)}</span></label>
-                  ))}
-                </div>
-              </fieldset>
-              <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
-                <legend className="mb-1 text-[14px] font-medium">Which side is harder to notice?</legend>
-                <p className="m-0 mb-1.5 max-w-[62ch] text-[13px] text-muted-foreground">Left after a stroke on the right side of the brain (more common); right after a stroke on the left side. Hints, the beam and Feel neglect follow your choice.</p>
-                <div className="seg">
-                  <label><input type="radio" name="play-side" value="L" checked={side === "L"} onChange={() => setSide("L")} /><span>Left</span></label>
-                  <label><input type="radio" name="play-side" value="R" checked={side === "R"} onChange={() => setSide("R")} /><span>Right</span></label>
-                </div>
-              </fieldset>
-              <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
-                <legend className="mb-2 text-[14px] font-medium">On the table</legend>
-                <div className="seg">
-                  {(["lamps", "cups", "apples"] as Theme[]).map((t) => (
-                    <label key={t}><input type="radio" name="play-theme" value={t} checked={theme === t} onChange={() => setTheme(t)} /><span>{OBJECTS[t].label}</span></label>
-                  ))}
-                </div>
-              </fieldset>
+            <CardContent className="flex flex-col gap-6 pt-6">
+              <HowItWorks ob={ob} side={side} cueMode={cueMode} view={view} />
               <SpotTheWhole theme={theme} gap={side} />
-              <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
-                <legend className="mb-2 text-[14px] font-medium">Hand you'll use</legend>
-                <p className="m-0 text-[12.5px] text-muted-foreground">Each hand can do differently, so the therapist sees which one was used. The glasses record it for every pinch.</p>
-                <div className="seg">
-                  {([["L", "Left hand"], ["R", "Right hand"], ["either", "Either hand"]] as [HandChoice, string][]).map(([h, word]) => (
-                    <label key={h}><input type="radio" name="play-hand" value={h} checked={hand === h} onChange={() => setHand(h)} /><span>{word}</span></label>
-                  ))}
-                </div>
-              </fieldset>
-              {has3d && (
-                <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
-                  <legend className="mb-2 text-[14px] font-medium">View</legend>
-                  <div className="seg">
-                    <label><input type="radio" name="play-view" value="glasses" checked={view === "glasses"} onChange={() => setView("glasses")} /><span>Through the glasses (3D)</span></label>
-                    <label><input type="radio" name="play-view" value="top" checked={view === "top"} onChange={() => setView("top")} /><span>Top-down</span></label>
-                  </div>
-                </fieldset>
-              )}
-              <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
-                <legend className="mb-1 text-[14px] font-medium">Feel neglect</legend>
-                <p className="m-0 mb-1.5 max-w-[64ch] text-[13px] text-muted-foreground">
-                  A rough simulation for families and judges, not how every person experiences it. <b className="font-medium text-foreground">Mild</b>: the {sw} of whatever you look at fades, and your view keeps drifting back to the {other} whenever you stop turning. <b className="font-medium text-foreground">Strong</b>: also the {sw} half of each {ob.one} slips away, and the bell from the {sw} sounds faint. Nothing seems missing; you just don't notice it.
-                </p>
-                <div className="seg">
-                  {(["off", "mild", "strong"] as NeglectLevel[]).map((n) => (
-                    <label key={n}><input type="radio" name="play-neglect" value={n} checked={neglect === n} onChange={() => setNeglect(n)} /><span>{n[0].toUpperCase() + n.slice(1)}</span></label>
-                  ))}
-                </div>
-              </fieldset>
-              <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
-                <legend className="mb-1 text-[14px] font-medium">How the hint reaches you</legend>
-                <p className="m-0 mb-1.5 max-w-[64ch] text-[13px] text-muted-foreground">
-                  Neglect can affect hearing as well as sight, and then a bell from the {sw} may be missed or heard on the wrong side, pulling attention the wrong way. The sound check plays six bells and suggests one; on the glasses, the therapist chooses.
-                </p>
-                <div className="seg">
-                  {(["both", "sound", "light"] as CueMode[]).map((m) => (
-                    <label key={m}><input type="radio" name="play-cue" value={m} checked={cueMode === m} onChange={() => setCueMode(m)} /><span>{CUE_WORDS[m]}</span></label>
-                  ))}
-                </div>
-                {cueMode !== "light" && (
-                  <div className="flex flex-wrap items-center gap-3 pt-1">
-                    <span id="play-bell-label" className="text-[13.5px]">Bell loudness</span>
-                    <div className="seg" role="radiogroup" aria-labelledby="play-bell-label">
-                      {(["soft", "normal", "loud"] as BellVolume[]).map((v) => (
-                        <label key={v}><input type="radio" name="play-bell" value={v} checked={bellVolume === v} onChange={() => setBellVolume(v)} /><span>{BELL_WORDS[v]}</span></label>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <Button id="play-start" size="lg" onClick={start}><PlayIcon />Start</Button>
+                <span className="text-[14px] text-muted-foreground">About four minutes.{cueMode !== "light" ? ` Headphones help: the bell comes from your ${sw}.` : ""} Pause any time.</span>
+              </div>
+              <Collapsible id="play-settings" open={settingsOpen} onOpenChange={setSettingsOpen}>
+                <CollapsibleTrigger className="group flex h-11 w-full items-center justify-between rounded-xl border border-border px-3.5 text-[15px] font-medium hover:bg-muted">
+                  Settings for the therapist<ChevronDown className="size-4 transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" />
+                </CollapsibleTrigger>
+                <CollapsibleContent className="flex flex-col gap-5 pt-5">
+                  <p className="m-0 max-w-[64ch] text-[13.5px] text-muted-foreground">The defaults suit a first round. A therapist can change the level, the side, the hint and the timing here; on the glasses, they set these from their own page.</p>
+                  <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+                    <legend className="mb-2 text-[14px] font-medium">Level</legend>
+                    <div className="seg">
+                      {(["easy", "standard", "hard", "dense"] as Preset[]).map((p) => (
+                        <label key={p}><input type="radio" name="play-preset" value={p} checked={preset === p} onChange={() => setPreset(p)} /><span>{p[0].toUpperCase() + p.slice(1)}</span></label>
                       ))}
                     </div>
-                  </div>
-                )}
-                <div className="flex flex-wrap items-center gap-3 pt-1">
-                  <Button id="check-start" type="button" variant="outline" size="sm" onClick={startCheck}><Ear />Sound check (20 s)</Button>
-                  {checkResult && (
-                    <p id="check-result" tabIndex={-1} className="m-0 max-w-[60ch] text-[13.5px] outline-none" data-suggested={checkResult.suggested}>{soundCheckWords(checkResult)}</p>
+                  </fieldset>
+                  <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+                    <legend className="mb-1 text-[14px] font-medium">Which side is harder to notice?</legend>
+                    <p className="m-0 mb-1.5 max-w-[62ch] text-[13px] text-muted-foreground">Left after a stroke on the right side of the brain (more common); right after a stroke on the left side. Hints, the beam and Feel neglect follow your choice.</p>
+                    <div className="seg">
+                      <label><input type="radio" name="play-side" value="L" checked={side === "L"} onChange={() => setSide("L")} /><span>Left</span></label>
+                      <label><input type="radio" name="play-side" value="R" checked={side === "R"} onChange={() => setSide("R")} /><span>Right</span></label>
+                    </div>
+                  </fieldset>
+                  <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+                    <legend className="mb-2 text-[14px] font-medium">On the table</legend>
+                    <div className="seg">
+                      {(["lamps", "cups", "apples"] as Theme[]).map((t) => (
+                        <label key={t}><input type="radio" name="play-theme" value={t} checked={theme === t} onChange={() => setTheme(t)} /><span>{OBJECTS[t].label}</span></label>
+                      ))}
+                    </div>
+                  </fieldset>
+                  <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+                    <legend className="mb-2 text-[14px] font-medium">Hand you'll use</legend>
+                    <p className="m-0 text-[12.5px] text-muted-foreground">Each hand can do differently, so the therapist sees which one was used. The glasses record it for every pinch.</p>
+                    <div className="seg">
+                      {([["L", "Left hand"], ["R", "Right hand"], ["either", "Either hand"]] as [HandChoice, string][]).map(([h, word]) => (
+                        <label key={h}><input type="radio" name="play-hand" value={h} checked={hand === h} onChange={() => setHand(h)} /><span>{word}</span></label>
+                      ))}
+                    </div>
+                  </fieldset>
+                  {has3d && (
+                    <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+                      <legend className="mb-2 text-[14px] font-medium">View</legend>
+                      <div className="seg">
+                        <label><input type="radio" name="play-view" value="glasses" checked={view === "glasses"} onChange={() => setView("glasses")} /><span>Through the glasses (3D)</span></label>
+                        <label><input type="radio" name="play-view" value="top" checked={view === "top"} onChange={() => setView("top")} /><span>Top-down</span></label>
+                      </div>
+                    </fieldset>
                   )}
-                </div>
-              </fieldset>
-              <fieldset className="m-0 flex flex-col gap-3 border-0 p-0">
-                <legend className="mb-1 text-[14px] font-medium">Options</legend>
-                <label className="flex max-w-[64ch] items-start gap-3 text-[14.5px] leading-relaxed">
-                  <input id="opt-adaptive" type="checkbox" className="mt-1 size-4 accent-[var(--flame)]" checked={adaptive} onChange={(ev) => setAdaptive(ev.target.checked)} />
-                  <span><span className="font-medium">Wait at your pace.</span> The hint starts after 6 seconds, then the wait follows how quickly you find things on your own, between 3 and 12 seconds. Off: always 6 seconds.</span>
-                </label>
-                <label className="flex max-w-[64ch] items-start gap-3 text-[14.5px] leading-relaxed">
-                  <input id="opt-bisect" type="checkbox" className="mt-1 size-4 accent-[var(--flame)]" checked={bisect} onChange={(ev) => setBisect(ev.target.checked)} />
-                  <span><span className="font-medium">Start with line halving.</span> About 30 seconds: mark the middle of five lines. Where you mark shows how far your sense of "centre" has shifted.</span>
-                </label>
-                <label className="flex max-w-[64ch] items-start gap-3 text-[14.5px] leading-relaxed">
-                  <input id="opt-dwell" type="checkbox" className="mt-1 size-4 accent-[var(--flame)]" checked={dwell} onChange={(ev) => setDwell(ev.target.checked)} />
-                  <span><span className="font-medium">Look to light.</span> Hold your view (here, the pointer) on a {ob.one} for {DWELL_S} seconds instead of pinching. For a weak or shaky hand.</span>
-                </label>
-                <label className="flex max-w-[64ch] items-start gap-3 text-[14.5px] leading-relaxed">
-                  <input id="opt-large" type="checkbox" className="mt-1 size-4 accent-[var(--flame)]" checked={large} onChange={(ev) => setLarge(ev.target.checked)} />
-                  <span><span className="font-medium">Large and clear.</span> Bigger {ob.many}, stronger contrast and a louder bell, for people who also see less well.</span>
-                </label>
-                <label className="flex max-w-[64ch] items-start gap-3 text-[14.5px] leading-relaxed">
-                  <input id="opt-simple" type="checkbox" className="mt-1 size-4 accent-[var(--flame)]" checked={simple} onChange={(ev) => setSimple(ev.target.checked)} />
-                  <span><span className="font-medium">Simple feedback at the end.</span> One plain line about what you found, instead of the replay. With severe neglect the replay's {sw} side may be missed too; the therapist still gets every number.</span>
-                </label>
-              </fieldset>
-              <ul className="m-0 flex flex-col gap-1 pl-5 text-[14px] text-muted-foreground">
-                <li>Through the glasses: drag, or rest the pointer near the left or right edge, to turn your head; the arrow keys work too. Top-down: move the mouse over the table.</li>
-                <li>Click or tap a {ob.one} to pinch it. In the top-down view, Tab moves between the {ob.many} in view; in the glasses view, the up and down arrows pick one and Enter pinches it.</li>
-                <li>Stuck for {adaptive ? "a while (6 seconds at first, then your own pace)" : "6 seconds"} with whole {ob.many} still waiting on the {sw}? {cueMode === "light" ? "Watch the edge." : cueMode === "sound" ? "Listen." : "Listen, and watch the edge."}</li>
-                <li>Need a break? Press Pause, or P. On the glasses, show an open palm.</li>
-              </ul>
-              <div><Button id="play-start" size="lg" onClick={start}><PlayIcon />Start</Button></div>
+                  <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+                    <legend className="mb-1 text-[14px] font-medium">Feel neglect</legend>
+                    <p className="m-0 mb-1.5 max-w-[64ch] text-[13px] text-muted-foreground">
+                      A rough simulation for families and judges, not how every person experiences it. <b className="font-medium text-foreground">Mild</b>: the {sw} of whatever you look at fades, and your view keeps drifting back to the {other} whenever you stop turning. <b className="font-medium text-foreground">Strong</b>: also the {sw} half of each {ob.one} slips away, and the bell from the {sw} sounds faint. Nothing seems missing; you just don't notice it.
+                    </p>
+                    <div className="seg">
+                      {(["off", "mild", "strong"] as NeglectLevel[]).map((n) => (
+                        <label key={n}><input type="radio" name="play-neglect" value={n} checked={neglect === n} onChange={() => setNeglect(n)} /><span>{n[0].toUpperCase() + n.slice(1)}</span></label>
+                      ))}
+                    </div>
+                  </fieldset>
+                  <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+                    <legend className="mb-1 text-[14px] font-medium">How the hint reaches you</legend>
+                    <p className="m-0 mb-1.5 max-w-[64ch] text-[13px] text-muted-foreground">
+                      Neglect can affect hearing as well as sight, and then a bell from the {sw} may be missed or heard on the wrong side, pulling attention the wrong way. The sound check plays six bells and suggests one; on the glasses, the therapist chooses.
+                    </p>
+                    <div className="seg">
+                      {(["both", "sound", "light"] as CueMode[]).map((m) => (
+                        <label key={m}><input type="radio" name="play-cue" value={m} checked={cueMode === m} onChange={() => setCueMode(m)} /><span>{CUE_WORDS[m]}</span></label>
+                      ))}
+                    </div>
+                    {cueMode !== "light" && (
+                      <div className="flex flex-wrap items-center gap-3 pt-1">
+                        <span id="play-bell-label" className="text-[13.5px]">Bell loudness</span>
+                        <div className="seg" role="radiogroup" aria-labelledby="play-bell-label">
+                          {(["soft", "normal", "loud"] as BellVolume[]).map((v) => (
+                            <label key={v}><input type="radio" name="play-bell" value={v} checked={bellVolume === v} onChange={() => setBellVolume(v)} /><span>{BELL_WORDS[v]}</span></label>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    <div className="flex flex-wrap items-center gap-3 pt-1">
+                      <Button id="check-start" type="button" variant="outline" size="sm" onClick={startCheck}><Ear />Sound check (20 s)</Button>
+                      {checkResult && (
+                        <p id="check-result" tabIndex={-1} className="m-0 max-w-[60ch] text-[13.5px] outline-none" data-suggested={checkResult.suggested}>{soundCheckWords(checkResult)}</p>
+                      )}
+                    </div>
+                  </fieldset>
+                  <fieldset className="m-0 flex flex-col gap-3 border-0 p-0">
+                    <legend className="mb-1 text-[14px] font-medium">Options</legend>
+                    <label className="flex max-w-[64ch] items-start gap-3 text-[14.5px] leading-relaxed">
+                      <input id="opt-adaptive" type="checkbox" className="mt-1 size-4 accent-[var(--flame)]" checked={adaptive} onChange={(ev) => setAdaptive(ev.target.checked)} />
+                      <span><span className="font-medium">Wait at your pace.</span> The hint starts after 6 seconds, then the wait follows how quickly you find things on your own, between 3 and 12 seconds. Off: always 6 seconds.</span>
+                    </label>
+                    <label className="flex max-w-[64ch] items-start gap-3 text-[14.5px] leading-relaxed">
+                      <input id="opt-bisect" type="checkbox" className="mt-1 size-4 accent-[var(--flame)]" checked={bisect} onChange={(ev) => setBisect(ev.target.checked)} />
+                      <span><span className="font-medium">Start with line halving.</span> About 30 seconds: mark the middle of five lines. Where you mark shows how far your sense of "centre" has shifted.</span>
+                    </label>
+                    <label className="flex max-w-[64ch] items-start gap-3 text-[14.5px] leading-relaxed">
+                      <input id="opt-dwell" type="checkbox" className="mt-1 size-4 accent-[var(--flame)]" checked={dwell} onChange={(ev) => setDwell(ev.target.checked)} />
+                      <span><span className="font-medium">Look to light.</span> Hold your view (here, the pointer) on a {ob.one} for {DWELL_S} seconds instead of pinching. For a weak or shaky hand.</span>
+                    </label>
+                    <label className="flex max-w-[64ch] items-start gap-3 text-[14.5px] leading-relaxed">
+                      <input id="opt-large" type="checkbox" className="mt-1 size-4 accent-[var(--flame)]" checked={large} onChange={(ev) => setLarge(ev.target.checked)} />
+                      <span><span className="font-medium">Large and clear.</span> Bigger {ob.many}, stronger contrast and a louder bell, for people who also see less well.</span>
+                    </label>
+                    <label className="flex max-w-[64ch] items-start gap-3 text-[14.5px] leading-relaxed">
+                      <input id="opt-simple" type="checkbox" className="mt-1 size-4 accent-[var(--flame)]" checked={simple} onChange={(ev) => setSimple(ev.target.checked)} />
+                      <span><span className="font-medium">Simple feedback at the end.</span> One plain line about what you found, instead of the replay. With severe neglect the replay's {sw} side may be missed too; the therapist still gets every number.</span>
+                    </label>
+                  </fieldset>
+                  <ul className="m-0 flex flex-col gap-1 pl-5 text-[14px] text-muted-foreground">
+                    <li>Through the glasses: drag, or rest the pointer near the left or right edge, to turn your head; the arrow keys work too. Top-down: move the mouse over the table.</li>
+                    <li>Click or tap a {ob.one} to pinch it. In the top-down view, Tab moves between the {ob.many} in view; in the glasses view, the up and down arrows pick one and Enter pinches it.</li>
+                    <li>Stuck for {adaptive ? "a while (6 seconds at first, then your own pace)" : "6 seconds"} with whole {ob.many} still waiting on the {sw}? {cueMode === "light" ? "Watch the edge." : cueMode === "sound" ? "Listen." : "Listen, and watch the edge."}</li>
+                    <li>Need a break? Press Pause, or P. On the glasses, show an open palm.</li>
+                  </ul>
+                </CollapsibleContent>
+              </Collapsible>
             </CardContent>
           </Card>
         )}

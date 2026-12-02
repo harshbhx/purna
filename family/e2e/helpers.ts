@@ -36,3 +36,9 @@ export async function pairFamily(request: APIRequestContext, name: string): Prom
   expect(r.status()).toBe(200);
   return (await r.json()).familyKey as string;
 }
+
+/** /play keeps its settings in a section for the therapist; opens it so a test can change them. */
+export async function openSettings(page: Page): Promise<void> {
+  await page.getByRole("button", { name: "Settings for the therapist" }).click();
+  await expect(page.getByRole("radio", { name: "Standard" })).toBeVisible();
+}

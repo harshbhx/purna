@@ -125,6 +125,7 @@ describe("the table in the browser", () => {
 
   it("starts the real engine with only the diyas in view reachable, and finishing shows the report", async () => {
     render(<Play />);
+    fireEvent.click(screen.getByRole("button", { name: "Settings for the therapist" }));
     fireEvent.click(screen.getByRole("radio", { name: "Standard" }));
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Start" })); });
     const table = await screen.findByRole("application");
