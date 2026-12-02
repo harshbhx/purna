@@ -9,9 +9,9 @@ export function NotFound() {
   return (
     <>
       <SkipLink />
-      <header className="glass sticky top-0 z-40 border-x-0 border-t-0">
-        <div className="mx-auto flex h-16 max-w-6xl items-center px-5">
-          <a href="/" className="no-underline"><Logo /><span className="sr-only">, home</span></a>
+      <header className="sticky top-0 z-40 px-3 pt-3 sm:px-5 sm:pt-4">
+        <div className="island is-raised mx-auto flex h-[60px] max-w-6xl items-center rounded-full px-5">
+          <a href="/" className="rounded-full no-underline"><Logo /><span className="sr-only">, home</span></a>
         </div>
       </header>
       <main id="main" className="relative overflow-hidden">

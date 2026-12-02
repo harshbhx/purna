@@ -12,11 +12,11 @@ export const DialogContent = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & { wide?: boolean }
 >(({ className, children, wide, ...props }, ref) => (
   <DialogPrimitive.Portal>
-    <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-[#120f0c]/55 backdrop-blur-[2px] data-[state=open]:animate-[fade-in_160ms_ease-out]" />
+    <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-[oklch(0.13_0.04_280/0.6)] backdrop-blur-[3px] data-[state=open]:animate-[fade-in_160ms_ease-out]" />
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        "fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-24px)] w-[calc(100vw-24px)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-y-auto rounded-2xl border border-border bg-card p-5 shadow-[0_32px_64px_-24px_rgba(18,15,12,0.45)] outline-none sm:p-6 data-[state=open]:animate-[pop-in_180ms_cubic-bezier(.2,.9,.3,1.2)]",
+        "fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-24px)] w-[calc(100vw-24px)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-y-auto rounded-2xl border border-border bg-card p-5 shadow-[0_32px_64px_-24px_var(--shade)] outline-none sm:p-6 data-[state=open]:animate-[pop-in_180ms_cubic-bezier(.2,.9,.3,1.2)]",
         wide ? "max-w-[720px]" : "max-w-[460px]",
         className,
       )}
