@@ -88,7 +88,7 @@ Every diya can be pinched with a ray from a hand resting in the lap, so nobody h
 - Every design choice traces to a published finding, listed with sources in `docs/10-RESEARCH.md`.
 - Privacy by design: nothing identifying leaves the glasses, keys are stored as one-way hashes, doctor links expire, pairing and notes are rate-limited, and one button deletes everything.
 - A family site that passes automated accessibility checks on every screen, in both colour modes, with no sideways scrolling from 320 to 1440 px, in five languages.
-- Built for the bad days, not just the good ones: pause, a break reminder, a comfort check that changes the next session, look to light for a hand that won't pinch, and large and clear for eyes and ears that need more.
+- Built for the bad days, not just the good ones: a comfort check on the glasses that changes the next session, and at /play a pause, a break reminder, look to light for a hand that won't pinch, and large and clear for eyes and ears that need more.
 
 ## Built with the people who study neglect
 
@@ -127,6 +127,8 @@ Named only with written permission, paraphrased rather than quoted, and feedback
 ## What's next for Purna
 
 - Sessions with real stroke survivors and their therapists, with ethics approval. Today the feel is unproven and the measures are validated only on simulated players.
+- On the glasses: the setup panel with the therapist's plan, line halving, look to light, large and clear, an open-palm pause and the sound check. All are in the engine and at /play already.
+- First runs on real Spectacles, to check the anchoring holds as the head moves and after the glasses are put back on.
 - The glasses' panel and report in the same five languages as the family site, and more languages for families (Gujarati, Arabic, Bengali).
 - A far board across the room, and furniture other than the dining table.
 - Longer pairing codes or a global rate limit before any public use (today's limits are per Cloudflare location).
@@ -143,7 +145,7 @@ Named only with written permission, paraphrased rather than quoted, and feedback
 
 - Repo: https://github.com/harshbhx/purna
 - Purna Family: https://purna.byharsh.cv
-- Video: **[YouTube link]**
+- Video: https://youtu.be/ (add after upload)
 
 ## Disclosures (pre-existing work and tools)
 
