@@ -28,7 +28,8 @@ Purna doesn't watch for any of these, and a session result can never rule a stro
 
 ## Setting up a safe space
 
-- **Sit down.** Use a steady chair, ideally with arms, at a clear table. Never stand or walk with the Lens running.
+- **Sit down.** Use a steady chair with a back, ideally with arms, at a clear table. Never stand or walk with the Lens running.
+- **A steady body first.** If the person leans or pushes to one side when sitting, use a supportive chair with arms and ask their therapist before starting. Otherwise, let them turn their head and body freely while they look: moving to find the left is part of the practice.
 - **Clear the table** of anything hot, sharp or breakable. **No real lamps, candles or open flames** on or near the table.
 - Keep the area around the chair free of things to trip over, and keep pets out of the way.
 - A **carer stays in the room** for the whole session.
