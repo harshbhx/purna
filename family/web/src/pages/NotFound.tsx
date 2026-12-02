@@ -22,7 +22,7 @@ export function NotFound() {
           <Lamp it={{ id: 2, x: 0, u: 0, kind: "whole", chip: null }} lit />
           <ellipse cx="9" cy="2.1" rx="3" ry=".5" fill="none" stroke="oklch(0.64 0.07 45)" strokeWidth=".3" strokeDasharray=".8 .8" />
         </svg>
-        <h1 className="display m-0 text-[clamp(36px,6vw,56px)] leading-[1.02] font-medium">This lamp isn't here.</h1>
+        <h1 className="display m-0 text-[clamp(36px,6vw,56px)] leading-[1.02] font-semibold">This lamp isn't here.</h1>
         <p className="m-0 text-[17px] text-muted-foreground">The page you asked for doesn't exist, or it has moved. Nothing is wrong with your sessions.</p>
         <div className="flex flex-wrap gap-3">
           <Button asChild><a href="/" className="no-underline">Go to the home page</a></Button>

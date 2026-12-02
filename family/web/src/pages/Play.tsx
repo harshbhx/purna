@@ -455,7 +455,7 @@ export function Play() {
       </div>
       <main id="main" tabIndex={-1} className="relative mx-auto flex w-full max-w-5xl flex-1 flex-col gap-7 px-4 py-10 outline-none sm:px-5 md:py-14">
         <div>
-          <h1 className="display m-0 text-[40px] leading-[1.02] font-medium md:text-[56px]">Try the table yourself</h1>
+          <h1 className="display m-0 text-[40px] leading-[1.02] font-semibold md:text-[56px]">Try the table yourself</h1>
           <p className="m-0 mt-3 max-w-[62ch] text-[18px] leading-relaxed text-muted-foreground">
             A round in your browser, on the same engine as the glasses. No glasses needed: watch the clip, then press Start.
           </p>

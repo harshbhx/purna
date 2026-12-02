@@ -44,7 +44,7 @@ export function HowItWorks({ ob, side, cueMode, view }: Props) {
         </figcaption>
       </figure>
       <div className="flex flex-col gap-3">
-        <h2 id="how-h" className="display m-0 text-[24px] font-medium">How a round works</h2>
+        <h2 id="how-h" className="display m-0 text-[24px] font-semibold">How a round works</h2>
         <ol className="m-0 flex list-none flex-col gap-3 p-0">
           {steps.map(([title, text], i) => (
             <li key={title} className="flex gap-3">

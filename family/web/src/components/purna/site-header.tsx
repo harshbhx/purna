@@ -129,7 +129,7 @@ export function SiteHeader({ onExample }: { onExample: () => void }) {
               <nav aria-label="Mobile" className="flex flex-col">
                 {LINKS.map((l, i) => (
                   <a key={l.href} href={l.href} onClick={() => setOpen(false)} style={{ animationDelay: `${60 + i * 45}ms` }}
-                    className="sheet-link display block border-b border-border py-4 text-[30px] font-medium text-foreground no-underline">
+                    className="sheet-link display block border-b border-border py-4 text-[30px] font-semibold text-foreground no-underline">
                     {l.label}
                   </a>
                 ))}

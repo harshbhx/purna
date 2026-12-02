@@ -41,7 +41,7 @@ export function SessionStory({ steps }: { steps: StoryStep[] }) {
             )}>{s.icon}</span>
             <div>
               <p className={cn("m-0 text-[14px] font-semibold transition-colors", i === active ? "text-link" : "text-muted-foreground")}>Step {i + 1}</p>
-              <h3 className="display m-0 mt-1 text-[24px] leading-tight font-medium md:text-[28px]">{s.title}</h3>
+              <h3 className="display m-0 mt-1 text-[24px] leading-tight font-semibold md:text-[28px]">{s.title}</h3>
               <p className="mt-3 mb-0 max-w-[46ch] text-[17px] leading-relaxed text-foreground/80">{s.content}</p>
               <figure className="m-0 mt-5 lg:hidden">
                 <img src={s.img} alt={s.alt} width={1200} height={800} loading="lazy" decoding="async" className="block h-auto w-full rounded-2xl border border-[var(--edge)] shadow-[var(--raise)]" />

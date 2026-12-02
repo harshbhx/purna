@@ -8,7 +8,7 @@ export function CardHeader({ className, ...props }: React.HTMLAttributes<HTMLDiv
   return <div data-slot="card-header" className={cn("flex flex-col gap-1 px-5 pt-5", className)} {...props} />;
 }
 export function CardTitle({ className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) {
-  return <h2 data-slot="card-title" className={cn("display text-[20px] font-medium", className)} {...props} />;
+  return <h2 data-slot="card-title" className={cn("display text-[19px] font-semibold tracking-[-0.025em]", className)} {...props} />;
 }
 export function CardDescription({ className, ...props }: React.HTMLAttributes<HTMLParagraphElement>) {
   return <p data-slot="card-description" className={cn("text-sm text-muted-foreground", className)} {...props} />;

@@ -136,7 +136,7 @@ Original feel: a warm notebook, not a hospital dashboard. Mobile first (360 px),
 
 Contrast: all text ≥ 4.5:1 on its background in both themes (check with a contrast tool before merging).
 
-**Type:** Mukta (Ek Type, SIL OFL), self-hosted for the CSP, Latin and Devanagari so पूर्ण renders in the brand. 400 / 600 / 800 only.
+**Type:** Geist (Vercel, SIL OFL) for all Latin text, semibold and set tight for headings; Geist Mono for figures and code; Mukta (Ek Type, SIL OFL) for Devanagari, so पूर्ण and the Hindi site render in the brand. All three are bundled and served from the site, for the CSP.
 
 **Screens**
 1. **Home (logged out) = the landing page.** One bold element, everything else quiet:

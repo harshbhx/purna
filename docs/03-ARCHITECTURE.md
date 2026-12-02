@@ -44,7 +44,7 @@ purna/                                  ← the Lens Studio project folder = the
 │   ├── migrations/0001_init.sql
 │   ├── src/worker.ts (entry), src/api.ts (all /api/v1 routes), src/lib/{http,crypto,validate}.ts
 │   ├── web/     the React app (Vite root): index.html, doctor.html, join.html
-│   │   ├── public/   _headers (CSP), favicon.svg, fonts/ (Mukta, OFL), demo/sessions.json
+│   │   ├── public/   _headers (CSP), favicon.svg, fonts/OFL.txt (Mukta's licence), demo/sessions.json
 │   │   └── src/      pages/ (Landing, Dashboard, Doctor, Join), components/{ui (shadcn/ui), reactbits, aceternity, purna},
 │   │                 lib/ (api, csv, format, session, types), hooks/, data/three.json (explainer), styles.css (Tailwind v4 tokens)
 │   ├── dist/    build output the Worker serves (git-ignored)
@@ -413,7 +413,7 @@ D1 enforces foreign keys; `DELETE /me` still deletes child rows explicitly in on
 
 ### 6.5 Web app (`family/web`)
 
-React 18 + Vite + Tailwind v4, built to `family/dist` and served by the same Worker (`[assets] directory = "./dist"`). Components: shadcn/ui patterns over Radix primitives, React Bits (BlurText, CountUp, SpotlightCard, ShinyText, Magnet), and Aceternity-style effects (lamp, spotlight, scroll timeline, dot background). Fonts are bundled (Geist) or self-hosted (Mukta). CSP keeps `script-src 'self'` with no inline scripts; `style-src` allows `'unsafe-inline'` because Radix's scroll lock and motion set inline styles. All user text is rendered by React as text. Loading: the dashboard is a lazy chunk (fetched after pairing or "See an example"); motion runs inside `LazyMotion` (`MotionRoot`), components use `m.*`; libraries are split into `react`, `motion`, `radix` and `vendor` chunks shared by every page. First load of `/` is about 454 KB of JavaScript before compression (was 516 KB). The landing's explainer bundles `web/src/data/three.json`: one layout (seed 23) played by the three bench searchers, written by `npm run sample` and checked for freshness in CI.
+React 18 + Vite + Tailwind v4, built to `family/dist` and served by the same Worker (`[assets] directory = "./dist"`). Components: shadcn/ui patterns over Radix primitives, React Bits (BlurText, CountUp, SpotlightCard, ShinyText, Magnet), and Aceternity-style effects (lamp, spotlight, scroll timeline, dot background). Fonts are bundled with the site: Geist and Geist Mono for Latin text and figures, Mukta for Devanagari. CSP keeps `script-src 'self'` with no inline scripts; `style-src` allows `'unsafe-inline'` because Radix's scroll lock and motion set inline styles. All user text is rendered by React as text. Loading: the dashboard is a lazy chunk (fetched after pairing or "See an example"); motion runs inside `LazyMotion` (`MotionRoot`), components use `m.*`; libraries are split into `react`, `motion`, `radix` and `vendor` chunks shared by every page. First load of `/` is about 454 KB of JavaScript before compression (was 516 KB). The landing's explainer bundles `web/src/data/three.json`: one layout (seed 23) played by the three bench searchers, written by `npm run sample` and checked for freshness in CI.
 
 | Page | Purpose |
 |---|---|

@@ -38,7 +38,7 @@ function Section({ id, labelledBy, className, wide, children }: { id?: string; l
 }
 
 function H2({ id, children, className }: { id: string; children: ReactNode; className?: string }) {
-  return <h2 id={id} className={cn("display m-0 max-w-[18ch] text-[36px] leading-[1.04] font-medium text-balance md:text-[54px]", className)}>{children}</h2>;
+  return <h2 id={id} className={cn("display m-0 max-w-[18ch] text-[36px] leading-[1.05] font-semibold tracking-[-0.04em] text-balance md:text-[52px]", className)}>{children}</h2>;
 }
 
 function Lede({ children, className }: { children: ReactNode; className?: string }) {
@@ -119,11 +119,11 @@ export function Landing({ demo, onPaired, onExample }: { demo: SessionJson[]; on
               <span aria-hidden="true" className="size-2 rounded-full bg-flame shadow-[0_0_12px_2px_var(--glow)]" />
               A Lens for Snap Spectacles, free and open source
             </p>
-            <h1 id="hero-h" className="display m-0 font-medium">
-              <span className="block text-[clamp(64px,17vw,176px)] leading-[0.88] tracking-[-0.045em]">
+            <h1 id="hero-h" className="display m-0 font-semibold">
+              <span className="block text-[clamp(64px,18vw,168px)] leading-[0.9] font-semibold tracking-[-0.06em]">
                 <span className="hook-word">Look</span> <span className="hook-word hook-left">left.</span>
               </span>
-              <span className="mt-5 block text-[26px] leading-[1.1] tracking-[-0.02em] text-foreground/80 sm:text-[34px] md:mt-7 md:text-[42px]">Practice noticing the left side, at home.</span>
+              <span className="mt-5 block text-[24px] leading-[1.15] font-medium tracking-[-0.03em] text-balance text-foreground/75 sm:text-[30px] md:mt-7 md:text-[38px]">Practice noticing the left side, at home.</span>
             </h1>
             <p className="mx-auto mt-6 mb-0 max-w-[50ch] text-[18px] leading-relaxed text-foreground/80 md:text-[20px]">
               After a stroke, many people stop noticing one side of the world. Purna is a Lens for Snap Spectacles: clay lamps appear on their own table, and a soft bell from the side they miss helps them look that way.
@@ -205,7 +205,7 @@ export function Landing({ demo, onPaired, onExample }: { demo: SessionJson[]; on
               <div key={f.src} className={cn("sm:px-8", i === 0 && "sm:pl-0")}>
                 <dt className="sr-only">{f.src}</dt>
                 <dd className="m-0">
-                  <span className="display block text-[52px] leading-none font-medium tabular-nums md:text-[64px]">{f.n}</span>
+                  <span className="display block text-[52px] leading-none font-semibold tabular-nums md:text-[64px]">{f.n}</span>
                   <span className="mt-4 block max-w-[30ch] text-[15.5px] leading-relaxed text-muted-foreground">{f.label} (<a href={f.href}>{f.src}</a>)</span>
                 </dd>
               </div>
@@ -236,7 +236,7 @@ export function Landing({ demo, onPaired, onExample }: { demo: SessionJson[]; on
                 { t: "It leaves your body free", b: "No controller and no stylus. A pinch lights a lamp, and for a hand that can't pinch, looking at a lamp for a moment does the same. The bell comes from the side that is missed." },
               ].map((x, i) => (
                 <li key={x.t} className={cn("py-7", i > 0 && "border-t border-border")}>
-                  <h3 className="display m-0 text-[26px] leading-snug font-medium">{x.t}</h3>
+                  <h3 className="display m-0 text-[26px] leading-snug font-semibold">{x.t}</h3>
                   <p className="mt-2 mb-0 max-w-[52ch] text-[17px] leading-relaxed text-foreground/80">{x.b}</p>
                 </li>
               ))}
@@ -273,7 +273,7 @@ export function Landing({ demo, onPaired, onExample }: { demo: SessionJson[]; on
             <div className="glow-under flex justify-center">
               <div id="family-preview" aria-label="Example of the family page" className="w-full max-w-[370px] rounded-[44px] border-[10px] border-[oklch(0.2_0.03_280)] bg-background p-5 shadow-[0_50px_90px_-40px_var(--shade)] ring-1 ring-[var(--edge)] lg:rotate-[2deg]">
                 <p className="m-0 text-[13px] text-muted-foreground">Example</p>
-                <p className="display m-0 mt-0.5 mb-4 text-[26px] font-medium">Papa’s practice</p>
+                <p className="display m-0 mt-0.5 mb-4 text-[26px] font-semibold">Papa’s practice</p>
                 <SessionCard c={toCard(recent[0])} />
                 <div className="mt-4 rounded-2xl border border-border bg-card p-3">
                   <p className="m-0 mb-1 text-[13px] font-semibold">Over {recent.length} sessions</p>
@@ -359,7 +359,7 @@ export function Landing({ demo, onPaired, onExample }: { demo: SessionJson[]; on
               <li key={`${f.pr}-${i}`} hidden={!allReplies && i >= FEATURED} className={cn("lamp-edge flex flex-col rounded-3xl p-6 shadow-[var(--raise)]", i < FEATURED && "md:min-h-[22rem]")}>
                 <p className={cn("m-0 text-[15px] leading-snug", f.named ? "font-semibold text-foreground" : "text-muted-foreground")}>{f.who}</p>
                 <p className="m-0 mt-5 text-[13.5px] text-muted-foreground">What they told us</p>
-                <p className="display mt-1.5 mb-0 text-[20px] leading-snug font-normal">{f.said}</p>
+                <p className="mt-1.5 mb-0 text-[18px] leading-snug font-medium tracking-[-0.01em]">{f.said}</p>
                 <p className="m-0 mt-5 text-[13.5px] text-muted-foreground">What changed</p>
                 <p className="mt-1.5 mb-0 text-[16px] leading-relaxed text-foreground/85">{f.changed} <a href={`https://github.com/harshbhx/purna/pull/${f.pr}`} aria-label={`Pull request ${f.pr}`}>#{f.pr}</a></p>
               </li>
@@ -384,7 +384,7 @@ export function Landing({ demo, onPaired, onExample }: { demo: SessionJson[]; on
           <div className="mt-12 grid gap-4 md:grid-cols-2">
             {reasons.map((r) => (
               <GlowCard key={r.t} className="rounded-3xl p-8">
-                <h3 className="display m-0 text-[26px] leading-snug font-medium">{r.t}</h3>
+                <h3 className="display m-0 text-[26px] leading-snug font-semibold">{r.t}</h3>
                 <p className="mt-3 mb-0 text-[16.5px] leading-relaxed text-muted-foreground">{r.b} <a href={r.href}>{r.src}</a></p>
               </GlowCard>
             ))}
@@ -428,7 +428,7 @@ export function Landing({ demo, onPaired, onExample }: { demo: SessionJson[]; on
               { t: "Next", tone: "border-t-side-r", items: ["A small, supervised pilot led by a clinic, with ethics approval.", "Neglect assessed before and after with independent tests, by someone who doesn't know how much the person practised.", "People with a visual field cut but no neglect included, to check the measures don't mistake one for the other.", "The feedback the person sees and the therapist view designed with clinicians, not just checked by them.", "A second route to explore: the glasses point out something on the neglected side, such as a person, so they help even if practice doesn't."] },
             ].map((col) => (
               <div key={col.t} className={cn("raised rounded-3xl border-t-[3px] p-6", col.tone)}>
-                <h3 className="display m-0 text-[24px] font-medium">{col.t}</h3>
+                <h3 className="display m-0 text-[24px] font-semibold">{col.t}</h3>
                 <ul className="mt-4 mb-0 flex list-none flex-col gap-3 p-0 text-[16px] leading-relaxed text-foreground/85">
                   {col.items.map((x) => <li key={x}>{x}</li>)}
                 </ul>
@@ -436,7 +436,7 @@ export function Landing({ demo, onPaired, onExample }: { demo: SessionJson[]; on
             ))}
           </div>
           <p className="mt-6 mb-0 text-[15px] text-muted-foreground">The bench uses simulated players, not patients. <a href="/docs#results">Read the results so far</a></p>
-          <h2 id="priv-h" className="display mt-24 mb-0 text-[32px] font-medium md:text-[40px]">Private by design</h2>
+          <h2 id="priv-h" className="display mt-24 mb-0 text-[32px] font-semibold md:text-[40px]">Private by design</h2>
           <div className="mt-10 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
             {privacy.map((p) => (
               <div key={p.t}>
@@ -452,7 +452,7 @@ export function Landing({ demo, onPaired, onExample }: { demo: SessionJson[]; on
         <section id="code" aria-labelledby="code-h" className="band-night relative overflow-hidden">
           <DuskSky tone="night" warmth={1.2} className="no-fade" />
           <div className="relative z-[2] mx-auto flex max-w-xl flex-col items-center px-5 py-28 text-center md:py-36">
-            <h2 id="code-h" className="display m-0 text-[40px] leading-tight font-medium text-night-foreground md:text-[56px]">Have a code from the glasses?</h2>
+            <h2 id="code-h" className="display m-0 text-[40px] leading-tight font-semibold text-night-foreground md:text-[56px]">Have a code from the glasses?</h2>
             <p className="mt-5 mb-0 text-[18px] leading-relaxed text-night-muted">After the first session the glasses show a code. Type it here once and you’ll see every practice from then on.</p>
             <form id="pair" noValidate onSubmit={pair} className="glass mt-11 w-full rounded-3xl p-5 text-left md:p-6">
               <div className="grid gap-4 sm:grid-cols-2">

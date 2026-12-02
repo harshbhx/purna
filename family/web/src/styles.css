@@ -1,12 +1,11 @@
 @import "tailwindcss";
-/* Diya at dusk: Fraunces (soft, clay-like serif) for headings, Atkinson Hyperlegible Next for reading.
-   Both SIL OFL 1.1, bundled by Vite and served from this site; nothing is fetched from another host. */
-@import "@fontsource-variable/fraunces/soft.css";
-@import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
-@import "@fontsource/tiro-devanagari-hindi/devanagari-400.css";
-
-/* Mukta (Ek Type, SIL OFL 1.1) for Devanagari, self-hosted: see /fonts/OFL.txt */
-@font-face { font-family: Mukta; font-weight: 500; font-display: swap; src: url(/fonts/mukta-devanagari-600-normal.woff2) format("woff2"); unicode-range: U+0900-097F, U+200C-200D, U+25CC; }
+/* Type: Geist (Vercel, SIL OFL 1.1) for everything, Geist Mono for figures and code, and Mukta (Ek Type, SIL OFL 1.1)
+   for Devanagari. All bundled by Vite and served from this site; nothing is fetched from another host. */
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+@import "@fontsource/mukta/devanagari-400.css";
+@import "@fontsource/mukta/devanagari-500.css";
+@import "@fontsource/mukta/devanagari-600.css";
 
 /* Dark mode follows the system unless the header switch chose one (data-theme on <html>, set by public/theme.js). */
 @custom-variant dark {
@@ -132,9 +131,10 @@
 }
 
 @theme inline {
-  --font-sans: "Atkinson Hyperlegible Next Variable", Mukta, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Fraunces Variable", "Tiro Devanagari Hindi", Georgia, "Times New Roman", serif;
-  --font-deva: Mukta, "Atkinson Hyperlegible Next Variable", sans-serif;
+  --font-sans: "Geist Variable", Mukta, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Geist Variable", Mukta, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-deva: Mukta, "Geist Variable", sans-serif;
   --color-background: var(--background);
   --color-surface: var(--surface);
   --color-foreground: var(--foreground);
@@ -172,8 +172,8 @@
   html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; overflow-x: clip; }
-  /* Headings in the soft serif. The SOFT axis rounds the terminals, like thumbed clay. */
-  h1, h2, h3 { font-family: var(--font-display); font-variation-settings: "SOFT" 100; font-optical-sizing: auto; }
+  /* Headings: Geist, set tight. */
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.022em; }
   /* Devanagari needs more room between lines, and is never letter-spaced or upper-cased. */
   :lang(hi) { line-height: 1.7; letter-spacing: 0 !important; text-transform: none !important; }
   a { color: var(--link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
@@ -186,7 +186,7 @@
 
 /* Depth, in layers: a lamplit pool under featured things, a hairline edge that catches the light, glass over the sky. */
 @layer components {
-  .display { font-family: var(--font-display); font-variation-settings: "SOFT" 100; letter-spacing: -0.028em; }
+  .display { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.03em; }
   .raised { background: var(--card); border: 1px solid var(--edge); box-shadow: var(--raise); }
   .lamp-edge {
     border: 1px solid transparent;
