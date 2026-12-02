@@ -98,23 +98,23 @@
    "named": true
   },
   {
+   "name": "Dr. Sylvia Latarnik",
+   "role": "Cognitive Neurology, University Hospital Cologne",
+   "named": true
+  },
+  {
+   "name": "Dr. Shay Ofir-Geva",
+   "role": "Neurological Rehabilitation, Loewenstein Rehabilitation Medical Center",
+   "named": true
+  },
+  {
    "name": "A neuropsychologist",
    "role": "who leads a neurovisual rehabilitation service",
    "named": false
   },
   {
-   "name": "A cognitive neuropsychologist",
-   "role": "at a German university hospital, studying apraxia and neglect",
-   "named": false
-  },
-  {
    "name": "A neuropsychologist",
    "role": "at an Italian university, who validated the Mean Position of Hits",
-   "named": false
-  },
-  {
-   "name": "A rehabilitation physician",
-   "role": "deputy head of a neurological rehabilitation department",
    "named": false
   },
   {
@@ -150,6 +150,11 @@
   {
    "name": "A physical therapy researcher",
    "role": "at a medical university in Japan",
+   "named": false
+  },
+  {
+   "name": "A biorobotics researcher",
+   "role": "who places neglect targets in 3D, in Italy",
    "named": false
   }
  ],
@@ -205,6 +210,10 @@
   {
    "pr": 185,
    "text": "A steady chair; free head and body turns"
+  },
+  {
+   "pr": 189,
+   "text": "Pilot: task learning, lamps that stay put"
   }
  ],
  "tests": {
