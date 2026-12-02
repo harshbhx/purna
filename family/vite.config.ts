@@ -31,6 +31,8 @@ export default defineConfig({
           if (/[\\/](motion|motion-dom|motion-utils|framer-motion)[\\/]/.test(id)) return "motion";
           // three.js stays in its own chunk, fetched only when the 3D glasses view opens on /play.
           if (/[\\/]three[\\/]/.test(id)) return "three";
+          // The hero's sky shader loads after first paint, in its own chunk.
+          if (id.includes("@paper-design")) return "sky";
           if (id.includes("@radix-ui") || id.includes("@floating-ui") || id.includes("react-remove-scroll")) return "radix";
           return "vendor";
         },
