@@ -10,6 +10,8 @@ Everything you need to judge Purna in a few minutes, with links to the evidence.
 - **Try it without glasses:** [purna.byharsh.cv/play](https://purna.byharsh.cv/play) runs the Lens's own engine in your browser, with a view as narrow as the glasses'. Thirty seconds, no install.
 - **Honest status:** the logic, the family site and the measures are built and tested; the Lens is built by CLAD in Lens Studio and runs in the preview; nothing has been tried with patients yet.
 
+**The film (2 min 55 s):** [https://youtu.be/oKjmy5_09wc](https://youtu.be/oKjmy5_09wc), with English captions.
+
 ## Try it in two minutes
 
 | Step | Where | What you'll see |

@@ -145,7 +145,7 @@ Named only with written permission, paraphrased rather than quoted, and feedback
 
 - Repo: https://github.com/harshbhx/purna
 - Purna Family: https://purna.byharsh.cv
-- Video: https://youtu.be/ (add after upload)
+- Video: https://youtu.be/oKjmy5_09wc
 
 ## Disclosures (pre-existing work and tools)
 

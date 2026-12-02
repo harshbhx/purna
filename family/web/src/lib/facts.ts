@@ -9,8 +9,8 @@ export const FACTS = {
   feedbackPrs: 14,
   /** Automated tests (engine, server, web components, end to end); main runs all of them. */
   tests: 391,
-  /** The demo video for clinicians. */
-  video: "https://youtu.be/wvKXAjDY38M",
+  /** The film (2 min 55 s), public on YouTube. The older 3-minute briefing for clinicians is https://youtu.be/wvKXAjDY38M. */
+  video: "https://youtu.be/oKjmy5_09wc",
   compare: "https://github.com/harshbhx/purna/compare/v1.0-before-feedback...v2.0-after-feedback",
 } as const;
 

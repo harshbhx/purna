@@ -6,7 +6,7 @@
 
 A Snap Spectacles Lens for people who stop noticing one side of the world after a stroke,<br>and a web app for the family and the therapist around them.
 
-**[▶ Watch the film](docs/film/purna-film-720p.mp4)** &nbsp;·&nbsp; **[Try it in your browser](https://purna.byharsh.cv/play)** &nbsp;·&nbsp; **[For judges](JUDGES.md)** &nbsp;·&nbsp; [Therapist view](https://purna.byharsh.cv/doctor#demo) &nbsp;·&nbsp; [Docs](https://purna.byharsh.cv/docs)
+**[▶ Watch the film](https://youtu.be/oKjmy5_09wc)** &nbsp;·&nbsp; **[Try it in your browser](https://purna.byharsh.cv/play)** &nbsp;·&nbsp; **[For judges](JUDGES.md)** &nbsp;·&nbsp; [Therapist view](https://purna.byharsh.cv/doctor#demo) &nbsp;·&nbsp; [Docs](https://purna.byharsh.cv/docs)
 
 [![CI](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/ci.yml?branch=main&style=flat-square&label=391%20tests&logo=githubactions&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/ci.yml)
 [![WCAG 2.1 AA](https://img.shields.io/badge/WCAG%202.1-AA%20checked-1f6feb?style=flat-square&labelColor=17140f)](ACCESSIBILITY.md)
@@ -33,9 +33,9 @@ After a stroke on the right side of the brain, about **4 in 10** people stop not
 
 <br>
 
-<a href="docs/film/purna-film-720p.mp4"><img src="docs/img/readme/film.gif" width="92%" alt="From the film: clay lamps catch light on the right side of a dark wooden table while the left side stays dark, beside the words 4 in 10; one lamp in close-up with the name Purna; points of light landing on the table as clay lamps; the Lens Studio Preview, where a bell rings from the left; and the end card, where every lamp on both sides of the table is lit."></a>
+<a href="https://youtu.be/oKjmy5_09wc"><img src="docs/img/readme/film.gif" width="92%" alt="From the film: clay lamps catch light on the right side of a dark wooden table while the left side stays dark, beside the words 4 in 10; one lamp in close-up with the name Purna; points of light landing on the table as clay lamps; the Lens Studio Preview, where a bell rings from the left; and the end card, where every lamp on both sides of the table is lit."></a>
 
-<sub><b>The film, 2 min 55 s.</b> The real Lens, the research it started from, and the people who shaped it. <a href="docs/film/purna-film-720p.mp4">Watch it</a> · <a href="video">how it's made</a>, one scene at a time</sub>
+<sub><b>The film, 2 min 55 s.</b> The real Lens, the research it started from, and the people who shaped it. <a href="https://youtu.be/oKjmy5_09wc">Watch it on YouTube</a> (or the <a href="docs/film/purna-film-720p.mp4">720p MP4</a>) · <a href="video">how it's made</a>, one scene at a time</sub>
 
 </div>
 
