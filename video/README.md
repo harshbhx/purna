@@ -55,7 +55,9 @@ Edit it, then run:
 npm run research
 ```
 
-That speaks the changed lines again and re-renders only the five scenes that use the file (`title`, `asked`, `changed`, `thanks`, `built`). The counts on screen, in the captions and in the voice are worked out from the lists, so they can't disagree: add a person and "10" becomes "11" everywhere, the envelope field grows, and the credits lay themselves out again.
+That speaks the changed lines again and re-renders only the five scenes that use the file (`title`, `asked`, `changed`, `thanks`, `built`). The counts on screen, in the captions and in the voice are worked out from the lists, so they can't disagree: add a person and "10" becomes "11" everywhere, the envelope field grows, and the credits lay themselves out again (past one screen they roll slowly upward). A new change is a new lamp on the thread of changes; past about a dozen, the thread runs longer than the screen and the camera travels along it.
+
+To re-render only one of these scenes, for example after adding a person: `npm run scene -- thanks`. The film is joined again from the scene files that already exist, so nothing else is rendered.
 
 A person is shown by name only when `"named": true`, which means they agreed in writing. Everyone else is shown by role, and the credits say that the feedback is on a design, not an endorsement.
 
@@ -105,7 +107,8 @@ The pictures go to `public/plates/` and are not kept in git (about 42 MB). Where
 | `src/lib.ts` | Timing: each scene lasts as long as its narration (`LEAD`, `GAP`, `PAD`), and pictures cue to the words (`cue`, `at`, `within`) |
 | `src/stage/` | The compositor (`gl.ts`), its React wrapper (`Stage.tsx`), how lamps catch and flicker (`look.ts`), and the plates' coordinates (`meta/`) |
 | `src/kit.tsx` | Pieces that sit on the stage: the table as a backdrop, a window onto a plate, the honest tags, and `OnQuad`, which lays a flat picture onto a surface in a plate |
-| `src/ui.tsx` | Type and furniture: word-by-word headlines, smoked-glass cards, counters, the footage frame, captions, grain |
+| `src/ui.tsx` | Type: word-by-word headlines, honest tags (a short line of light, then the words), counters, the footage, captions, grain |
+| `src/motion.tsx`, `src/clock.ts` | The motion language, with no boxes: hairlines that draw themselves, lamp markers that catch light, footage that opens like a pool of light and melts into the table, and the exits every element makes before a cut |
 | `src/transitions.tsx` | Scene changes: hard cuts on a word, and a dip to black where a chapter starts. Each scene is its own file, so both halves of a dip meet at black |
 | `src/scenes/*.tsx` | One file per scene |
 | `scripts/plates.py` | The Blender scene and the per-light renders |
