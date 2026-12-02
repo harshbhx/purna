@@ -12,7 +12,7 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/ci.yml?branch=main&style=flat-square&label=CI&logo=githubactions&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/ci.yml)
 [![Live](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/live.yml?branch=main&style=flat-square&label=live%20site&logo=cloudflare&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/live.yml)
 [![Uptime](https://img.shields.io/website?url=https%3A%2F%2Fpurna.byharsh.cv%2Fapi%2Fv1%2Fhealth&style=flat-square&label=purna.byharsh.cv&labelColor=17140f&up_message=online)](https://purna.byharsh.cv)
-![Tests](https://img.shields.io/badge/tests-387%20passing-047857?style=flat-square&labelColor=17140f)
+![Tests](https://img.shields.io/badge/tests-391%20passing-047857?style=flat-square&labelColor=17140f)
 ![Coverage](https://img.shields.io/badge/engine%20coverage-99%25-047857?style=flat-square&labelColor=17140f)
 [![WCAG 2.1 AA](https://img.shields.io/badge/WCAG%202.1-AA%20checked-1f6feb?style=flat-square&labelColor=17140f)](ACCESSIBILITY.md)
 [![MIT](https://img.shields.io/badge/license-MIT-c2410c?style=flat-square&labelColor=17140f)](LICENSE)
@@ -180,7 +180,7 @@ sequenceDiagram
 <td align="center" width="25%"><h3>4.4%</h3><sub>of the time the simulated <b>left-neglect</b> searcher's head pointed at the left half of the table, against <b>49.9%</b> for the healthy one</sub></td>
 <td align="center" width="25%"><h3>196 / 200</h3><sub>layouts where it missed at least one left diya; on the other 4, hints and head turn still gave it away</sub></td>
 <td align="center" width="25%"><h3>5.6</h3><sub>chipped-on-left diyas lit per session by the <b>object-neglect</b> searcher, against 0 for the others</sub></td>
-<td align="center" width="25%"><h3>387</h3><sub>automated tests, 99% of the engine's lines covered, axe-checked in light and dark; a pull request runs only what its change affects</sub></td>
+<td align="center" width="25%"><h3>391</h3><sub>automated tests, 99% of the engine's lines covered, axe-checked in light and dark; a pull request runs only what its change affects</sub></td>
 </tr>
 </table>
 
@@ -229,6 +229,9 @@ I'm an engineering student, not a clinician. So before claiming anything, I wrot
 | The same neuropsychologist, after trying the prototype *(named once she agrees)* | Keep the feedback at the end **as simple as possible**: someone with severe neglect may miss the replay's neglected side too, and clinicians value immediate feedback most (the left-side cues were good). The task may be **too easy**: people reach the top score even on harder tasks | The therapist can choose **one plain line** instead of the replay; a **Challenge** level sits above Hard, with Dense's table, drifting lamps first and a hint wait of at least 10 s, and the practice ladder offers it after clean sessions on Hard ([#175](https://github.com/harshbhx/purna/pull/175)) |
 | A senior researcher in neglect assessment at a Dutch university medical centre *(named once she agrees)* | Report the **absolute** Centre of Cancellation as well as the directional one: together they show a bias the expected way, or one the other way that, with other tests, may be overcompensation | The therapist view and the CSV show the **absolute CoC** beside the CoC ([#175](https://github.com/harshbhx/purna/pull/175)) |
 | **Dr. Chen**, second email | Define and measure neglect first; without an outcome measure you can't show it got better. She shared her new paper and the KF-NAP Plus manual | **KF-NAP Plus**, scored by a trained examiner, is the outcome measure for any pilot; Purna now reports **where the search started** ([#145](https://github.com/harshbhx/purna/pull/145)) |
+| A professor of physiotherapy who coordinates a stroke rehabilitation centre in India *(named once he agrees)* | Promising, especially for monitoring neglect over time. Without the glasses the browser version is **hard to picture**, and some instructions ask a lot of a **family carer** | Try it now opens with a **clip of what the glasses show**, three plain steps and one Start button; every setting moved to a section for the therapist ([#181](https://github.com/harshbhx/purna/pull/181)) |
+| A professor who models recovery after stroke *(named once he agrees)* | Track the share of lamps on the neglected side **found before the cue**, with the delay and difficulty kept the same, and check transfer to an everyday task with no cue | **Found before the first hint** in every session, the therapist view and the CSV; the pilot plan adds a real-tray check and the dose question ([#183](https://github.com/harshbhx/purna/pull/183)) |
+| A researcher who ran a randomised VR trial for neglect *(named once he agrees)* | The wait before the bell is a **threshold** between normal searching and neglect: set it from data with healthy older adults and stroke survivors without neglect. More salient lamps are another route | The pilot plan sets the default wait from those groups first; more salient lamps are on the roadmap, not built ([#182](https://github.com/harshbhx/purna/issues/182)) |
 
 <details>
 <summary><b>The changes in detail</b></summary>
@@ -336,9 +339,9 @@ Four scripted searchers play the real engine on 200 layouts each. The left-negle
 
 | Suite | Command | Tests | Proves |
 |---|---|:-:|---|
-| 🧠 Engine + bench | `cd tools && npm test` | 140 | Layout on 500 seeds × 3 levels, hint timing, the adaptive wait, bell-only and beam-only hints, the sound check, metrics, attention map, next session, left and right sides, bell loudness, line halving and correcting a mark, pause and breaks, comfort, slips, large layout, sounds. 99% line coverage |
+| 🧠 Engine + bench | `cd tools && npm test` | 143 | Layout on 500 seeds × 3 levels, hint timing, the adaptive wait, bell-only and beam-only hints, the sound check, metrics, attention map, next session, left and right sides, bell loudness, line halving and correcting a mark, pause and breaks, comfort, slips, large layout, sounds. 99% line coverage |
 | ☁️ Worker + D1 | `cd family && npm test` | 88 | Every API route and error, field-by-field validation (line halving, rests, comfort, slips, cue mode, waits and sound check too), the engine → server contract, rate limits, retention, the therapist plan |
-| ⚛️ Web app | `npm run test:web` | 93 | Components in jsdom, the attention map over time, the browser table on the real engine, the plan form with the hint choice, the one-page summary, theme switch, docs, five languages |
+| ⚛️ Web app | `npm run test:web` | 94 | Components in jsdom, the attention map over time, the browser table on the real engine, the plan form with the hint choice, the one-page summary, theme switch, docs, five languages |
 | 🌐 End to end | `npm run test:e2e` | 66 × 2 | Real Chrome on phone and desktop: every flow, a real 404 page, a server that is down, blocked storage, a 320 px screen, the sound check and beam-only hint, line halving, pause, comfort check, the printed summary, keyboard only, axe in light and dark |
 
 <details>

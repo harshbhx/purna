@@ -120,9 +120,12 @@ This is a proposal, not a study that has started. It would need ethics approval 
 - **Who:** adults with left spatial neglect after a stroke who are already under a therapist's care, can sit at a table for ten minutes, and have no history of seizures.
 - **Design:** two supervised sessions with the therapist, then two weeks of home sessions with a carer nearby, following the pattern of [Rossit et al.](https://research-portal.uea.ac.uk/en/publications/efficacy-of-home-based-visuomotor-feedback-training-in-stroke-pat/).
 - **Measures:** comfort and fatigue, sessions completed, pinch accuracy and Purna's own results, plus independent, validated neglect assessments before and after the training weeks: KF-NAP Plus (the extended Catherine Bergego Scale, for everyday activities) and a cancellation test, scored by a rater who doesn't know who trained how much.
+- **Before it: set the wait from data.** The wait before the bell is in effect a threshold between ordinary searching and a neglect-related delay. Set its default from a few sessions with healthy older adults and stroke survivors without neglect, not by choice.
+- **Tracked across sessions:** how many lamps on the neglected side are found before the first hint, with the hint delay and difficulty kept the same, so a rise means the person is starting to search that side on their own. Purna reports it as "Found before the first hint".
+- **Transfer and dose:** an everyday check with no cue (finding objects on a real tray) before and after, and, later, whether shorter, more frequent sessions beat the same weekly time in fewer sittings. Four minutes is a starting point, not a dose.
 - **Training kept apart from assessment:** Purna's own numbers are never the outcome. People who practise one task get better at that task, so a gain on Purna could be task learning rather than less neglect; only the independent assessments can show transfer to daily life.
 - **What we'd learn:** whether people can use it at home, whether therapists find it useful, and how Purna's numbers relate to standard tests. Not whether it improves daily life; that needs a larger trial.
 
 If you can help design or host this, please read [For clinicians](#clinicians) or write to [harshbhx@gmail.com](mailto:harshbhx@gmail.com).
 
-Last reviewed: 1 December 2026.
+Last reviewed: 2 December 2026.

@@ -201,6 +201,7 @@ export function validateSession(v: unknown): SessionJson {
     }
   }
   if (c.delayEndS !== undefined) num(c, "delayEndS", "session.cues", 0, 60);
+  if (c.firstHintS !== undefined && c.firstHintS !== null) num(c, "firstHintS", "session.cues", 0, 3600);
   if (s.soundCheck !== undefined) {
     const sc = obj(s.soundCheck, "session.soundCheck");
     for (const k of ["leftCorrect", "leftTotal", "rightCorrect", "rightTotal", "wrongSide", "missed"]) int(sc, k, "session.soundCheck", 0, 100);

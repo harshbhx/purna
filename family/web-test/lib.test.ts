@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api, ApiError, clearKey, getKey, parseImport, setKey, takeFragment } from "@/lib/api";
-import { csvCell, toCsv } from "@/lib/csv";
+import { CSV_HEADER, csvCell, toCsv } from "@/lib/csv";
+import { beforeHintWords } from "@/lib/session";
 import { fix, fmtWhen, pct } from "@/lib/format";
 import { cueWords, handWords, measures, progress, soundCheckLine, startWords, therapistRows, toCard } from "@/lib/session";
 import type { SessionJson } from "@/lib/types";
@@ -16,13 +17,24 @@ describe("csv", () => {
     for (const evil of ['=HYPERLINK("x")', "+cmd", "-cmd|' /C calc'!A0", "@SUM(A1)", "\tx", "\rx"]) expect(csvCell(evil).startsWith("\"'")).toBe(true);
     expect(csvCell(-0.21)).toBe('"-0.21"');
   });
-  it("has one header and one 34-column row per session, ending in CRLF", () => {
+  it("has one header and one 37-column row per session, ending in CRLF", () => {
     const csv = toCsv(demo);
     const rows = csv.trimEnd().split("\r\n");
     expect(rows).toHaveLength(demo.length + 1);
-    expect(rows[0].split(",")).toHaveLength(34);
-    for (const r of rows.slice(1)) expect(r.match(/","/g)!.length + 1).toBe(34);
+    expect(rows[0].split(",")).toHaveLength(37);
+    for (const r of rows.slice(1)) expect(r.match(/","/g)!.length + 1).toBe(37);
     expect(csv.endsWith("\r\n")).toBe(true);
+  });
+  it("says how many on the neglected side were found before the first hint, in two plain cells", () => {
+    const s = structuredClone(demo[0]) as (typeof demo)[number];
+    s.cues = { ...s.cues, hint1: 1, hint2: 0, firstHintS: 0.5 };
+    const header = CSV_HEADER.indexOf("found_before_hint");
+    const row = toCsv([s]).trimEnd().split("\r\n")[1].split(",");
+    expect(row[header]).toBe('"0"');
+    expect(row[header + 1]).toBe(`"${s.near.items.filter((i) => i.kind === "whole" && i.side === "L").length}"`);
+    expect(beforeHintWords(s)).toMatch(/^0 of \d+ on the left \(first hint at 1 s\)$/);
+    const old = { ...s, cues: { hint1: 2, hint2: 0, beamEnd: 1 } };
+    expect(beforeHintWords(old)).toBeNull();
   });
 });
 
