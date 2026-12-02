@@ -89,10 +89,10 @@ export function TryRound({ seed }: { seed?: number }) {
 
   return (
     <div id="try-round" className="grid gap-6 lg:grid-cols-[1.25fr_1fr] lg:items-start">
-      <div className="rounded-[24px] bg-night p-3 shadow-[0_30px_60px_-30px_rgba(43,29,20,0.55)] md:p-4">
+      <div className="rounded-[24px] bg-night p-3 shadow-[0_30px_60px_-30px_var(--shade)] md:p-4">
         <p id="try-rule" className="m-0 px-1 pb-2 text-[14.5px] text-night-muted">Light every whole lamp. Leave the chipped ones.</p>
-        <svg viewBox="-33 -14 66 28" role="group" aria-labelledby="try-rule" className="block w-full rounded-2xl bg-[#241a14]">
-          <line x1="0" y1="-13" x2="0" y2="13" stroke="#f6ede1" strokeOpacity=".14" strokeWidth=".25" strokeDasharray="1 1" />
+        <svg viewBox="-33 -14 66 28" role="group" aria-labelledby="try-rule" className="block w-full rounded-2xl bg-[oklch(0.25_0.04_300)]">
+          <line x1="0" y1="-13" x2="0" y2="13" stroke="var(--night-foreground)" strokeOpacity=".16" strokeWidth=".25" strokeDasharray="1 1" />
           {items.map((it) => {
             const on = lit.has(it.id);
             const label = it.kind === "whole" ? (on ? "Lit lamp" : "Whole lamp") : `Chipped lamp, gap on the ${it.chip === "L" ? "left" : "right"}`;
@@ -111,12 +111,12 @@ export function TryRound({ seed }: { seed?: number }) {
               >
                 <circle className="hit" cx={it.x} cy={it.u - 0.8} r="4.9" fill="transparent" />
                 <TableItem it={{ ...it, scale: SCALE }} lit={on} />
-                {it.kind === "chipped" && touched.has(it.id) && <text x={it.x} y={it.u + 5.6} textAnchor="middle" fontSize="1.9" fill="#bfae9c">chipped</text>}
+                {it.kind === "chipped" && touched.has(it.id) && <text x={it.x} y={it.u + 5.6} textAnchor="middle" fontSize="1.9" fill="var(--night-muted)">chipped</text>}
               </g>
             );
           })}
-          <text x="-31" y="13" fontSize="1.8" fill="#bfae9c">Left</text>
-          <text x="31" y="13" fontSize="1.8" textAnchor="end" fill="#bfae9c">Right</text>
+          <text x="-31" y="13" fontSize="1.8" fill="var(--night-muted)">Left</text>
+          <text x="31" y="13" fontSize="1.8" textAnchor="end" fill="var(--night-muted)">Right</text>
         </svg>
         <div className="flex flex-wrap items-center justify-between gap-3 px-1 pt-3">
           <p className="m-0 text-[14px] text-night-muted" aria-live="polite">{done ? "Round finished." : `${lit.size} of ${wholeTotal} whole lamps lit`}</p>

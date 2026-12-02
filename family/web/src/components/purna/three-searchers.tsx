@@ -52,7 +52,7 @@ function CentreScale({ coc }: { coc: number | null }) {
 
 function Row({ k, hot, title, help, value, children }: { k: MeasureKey; hot: boolean; title: string; help: string; value: string; children?: React.ReactNode }) {
   return (
-    <div data-measure={k} data-hot={hot || undefined} className={cn("grid grid-cols-[1fr_auto] items-baseline gap-x-4 rounded-2xl border p-4 transition-colors duration-300 motion-reduce:transition-none", hot ? "border-flame/50 bg-warn-bg" : "border-border bg-card")}>
+    <div data-measure={k} data-hot={hot || undefined} className={cn("grid grid-cols-[1fr_auto] items-baseline gap-x-4 rounded-2xl border p-4 transition-colors duration-300 motion-reduce:transition-none", hot ? "border-flame/60 bg-[color-mix(in_oklch,var(--flame)_12%,var(--card))] shadow-[0_0_32px_-14px_var(--glow)]" : "border-border bg-card")}>
       <dt className="m-0 text-[15px] font-semibold">{title}</dt>
       <dd className="m-0 text-right text-[15px] font-semibold tabular-nums">{value}</dd>
       <dd className="col-span-2 m-0 mt-1 text-[13.5px] leading-relaxed text-muted-foreground">
@@ -108,7 +108,7 @@ export function ThreeSearchers() {
 
       <div id="three-panel" role="tabpanel" aria-labelledby={`tab-${player}`} className="mt-6 grid gap-6 lg:grid-cols-[1.05fr_1fr] [&>*]:min-w-0">
         <figure className="m-0 self-start lg:sticky lg:top-24">
-          <div className="rounded-3xl border border-border bg-card p-5 shadow-[0_24px_48px_-32px_rgba(23,20,15,0.3)]">
+          <div className="rounded-3xl border border-border bg-card p-5 shadow-[var(--raise)]">
             <Replay session={session} replayKey={i} />
           </div>
           <figcaption id="three-verdict" aria-live="polite" className="mt-4 text-[16px] leading-relaxed">{v.text}</figcaption>
