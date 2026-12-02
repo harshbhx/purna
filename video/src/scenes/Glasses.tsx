@@ -5,7 +5,8 @@ import { cue, prog } from "../lib";
 import { Backdrop } from "../kit";
 import type { SceneScript } from "../script";
 import { C, F } from "../theme";
-import { Diya, DiyaDefs, GLASS, Line, soft } from "../ui";
+import { Hairline, Ink, Leave } from "../motion";
+import { Diya, DiyaDefs, HALO, Line, soft } from "../ui";
 
 const View: React.FC<{ p: number; t: number }> = ({ p, t }) => (
   <svg viewBox="0 0 300 220" width={300} height={220}>
@@ -48,16 +49,20 @@ export const Glasses: React.FC<{ s: SceneScript }> = ({ s }) => {
   return (
     <Backdrop level={0.85} exposure={0.85} blur={5} dim={0.34} view={{ cx: 960, cy: 400, from: 1.06, to: 1.12 }}>
       <Line text="Why glasses?" from={0.3} y={100} w={1680} size={104} align="center" x={120} />
+      <Leave>
+      <Ink>{[1, 2].map((i) => <Hairline key={i} d={`M${120 + i * 560} 330 V800`} at={cols[i].at - 0.2} dur={0.8} width={1.2} opacity={0.4} />)}</Ink>
       {cols.map((c, i) => {
         const p = prog(frame, c.at, 0.7);
         return (
-          <div key={i} style={{ position: "absolute", left: 150 + i * 560, top: 300, width: 500, height: 540, borderRadius: 28, ...GLASS, borderColor: p > 0.5 ? "rgba(232,163,61,.5)" : "rgba(243,233,220,.11)", opacity: 0.35 + 0.65 * p, transform: `translateY(${(1 - p) * 26}px)`, display: "flex", flexDirection: "column", alignItems: "center", paddingTop: 54 }}>
-            {i === 0 ? <View p={p} t={t} /> : i === 1 ? <World p={p} f={frame} /> : <Free p={p} t={t} />}
+          <div key={i} style={{ position: "absolute", left: 150 + i * 560, top: 300, width: 500, height: 540, opacity: p, transform: `translateY(${(1 - p) * 26}px)`, display: "flex", flexDirection: "column", alignItems: "center", paddingTop: 40, textShadow: HALO, background: `radial-gradient(46% 34% at 50% 30%, rgba(232,163,61,${0.16 * p}), transparent)` }}>
+            <div style={{ transform: "scale(1.22)", transformOrigin: "50% 0", marginBottom: 46 }}>
+            {i === 0 ? <View p={p} t={t} /> : i === 1 ? <World p={p} f={frame} /> : <Free p={p} t={t} />}</div>
             <div style={{ ...soft, fontWeight: 500, fontSize: 48, color: C.cream, marginTop: 34, textAlign: "center", padding: "0 20px" }}>{c.title}</div>
             <div style={{ fontFamily: F.sans, fontSize: 29, color: C.muted, marginTop: 14 }}>{c.note}</div>
           </div>
         );
       })}
+      </Leave>
     </Backdrop>
   );
 };

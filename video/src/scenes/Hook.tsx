@@ -3,6 +3,7 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { at, cue, lerp, prog, within } from "../lib";
 import { Tag } from "../kit";
+import { Leave } from "../motion";
 import type { SceneScript } from "../script";
 import { Stage } from "../stage/Stage";
 import { catchLight, lightUp } from "../stage/look";
@@ -28,7 +29,8 @@ export const Hook: React.FC<{ s: SceneScript }> = ({ s }) => {
   return (
     <AbsoluteFill>
       <Stage plate="hero" look={look} />
-      <div style={{ position: "absolute", left: 124, top: 236, ...soft, fontSize: 236, lineHeight: 1, color: C.gold, letterSpacing: "-0.03em", opacity: big, transform: `translateY(${(1 - big) * 36}px)`, textShadow: SHADOW }}>4 in 10</div>
+      <Leave order={1}>
+<div style={{ position: "absolute", left: 124, top: 236, ...soft, fontSize: 236, lineHeight: 1, color: C.gold, letterSpacing: "-0.03em", opacity: big, transform: `translateY(${(1 - big) * 36}px)`, textShadow: SHADOW }}>4 in 10</div>
       <div style={{ position: "absolute", left: 132, top: 492, width: 740, ...soft, fontWeight: 480, fontSize: 54, lineHeight: 1.14, color: C.cream, textShadow: SHADOW }}>
         <Words text="stop noticing their left side after a right-brain stroke." at={tNum + 0.5} />
       </div>
@@ -36,6 +38,7 @@ export const Hook: React.FC<{ s: SceneScript }> = ({ s }) => {
       <div style={{ position: "absolute", left: 132, top: 756, width: 760, ...soft, fontWeight: 480, fontSize: 46, color: C.gold, textShadow: SHADOW }}>
         <Words text="Most don't know it's happening." at={within(s, 1, 0.05)} />
       </div>
+      </Leave>
       <Tag right={56} y={48} at={1.2}>3D illustration</Tag>
     </AbsoluteFill>
   );

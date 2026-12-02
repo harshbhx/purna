@@ -5,7 +5,8 @@ import { at, inOut, lerp, prog } from "../lib";
 import { Backdrop, Tag } from "../kit";
 import type { SceneScript } from "../script";
 import { C, F } from "../theme";
-import { Line, SHADOW, soft } from "../ui";
+import { Feather, Leave } from "../motion";
+import { HALO, Line, soft } from "../ui";
 
 // The card inside the 1100 px Preview screenshot (docs/img/lens/report-card.jpg), and its four tiles.
 const CROP = { x: 110, y: 420, w: 880, h: 480 };
@@ -29,20 +30,23 @@ export const Report: React.FC<{ s: SceneScript }> = ({ s }) => {
   return (
     <Backdrop level={0.7} exposure={0.75} blur={7} dim={0.42} view={{ cx: 500, from: 1.14, to: 1.18, drift: -12 }}>
       <Line text="Four plain numbers." from={0.3} y={92} w={760} size={76} />
+      <Leave>
       {TILES.map((t, i) => {
-        const p = prog(frame, times[i], 0.5), on = cur === i ? 1 : 0.6;
+        const p = prog(frame, times[i], 0.5), on = cur === i ? 1 : 0.42;
         return (
-          <div key={t.name} style={{ position: "absolute", left: 124, top: 276 + i * 118, display: "flex", alignItems: "center", gap: 24, opacity: p * on, transform: `translateY(${(1 - p) * 16}px)`, textShadow: SHADOW }}>
-            <span style={{ width: 60, height: 60, borderRadius: 60, border: `2.5px solid ${C.gold}`, background: cur === i ? "rgba(232,163,61,.2)" : "rgba(20,14,10,.5)", display: "grid", placeItems: "center", ...soft, fontSize: 31, color: C.gold }}>{i + 1}</span>
+          <div key={t.name} style={{ position: "absolute", left: 124, top: 270 + i * 118, display: "flex", alignItems: "baseline", gap: 28, opacity: p * on, transform: `translateX(${(1 - p) * -24}px)`, textShadow: HALO }}>
+            <span style={{ width: 44, ...soft, fontSize: 64, lineHeight: 1, color: C.gold, fontVariantNumeric: "tabular-nums" }}>{i + 1}</span>
             <span style={{ fontFamily: F.sans, fontSize: 46, color: C.cream }}>{t.name}</span>
           </div>
         );
       })}
-      <Tag at={0.5} x={X} y={Y - 62}>Lens Studio Preview · the report card</Tag>
-      <div style={{ position: "absolute", left: X, top: Y, width: CROP.w * K, height: CROP.h * K, borderRadius: 26, overflow: "hidden", opacity: a, transform: `translateY(${(1 - a) * 26}px)`, boxShadow: "0 40px 110px rgba(0,0,0,.6), 0 0 0 1.5px rgba(232,163,61,.34), 0 0 90px rgba(232,163,61,.10)" }}>
+      </Leave>
+      <Tag at={0.5} x={X + 20} y={Y - 56}>Lens Studio Preview · the report card</Tag>
+      <Feather x={X} y={Y} w={CROP.w * K} h={CROP.h * K} at={0.2} edge={0.06} origin={[0.2, 0.3]}>
         <img src={staticFile("img/report-card.jpg")} style={{ position: "absolute", width: 1100 * K, height: 1100 * K, left: -CROP.x * K, top: -CROP.y * K }} />
-        <div style={{ position: "absolute", left: (box[0] - CROP.x) * K, top: (box[1] - CROP.y) * K, width: box[2] * K, height: box[3] * K, borderRadius: 16, border: `3px solid ${C.gold}`, boxShadow: "0 0 26px rgba(232,163,61,.55), inset 0 0 18px rgba(232,163,61,.18)", opacity: ring }} />
-      </div>
+        {/* a pool of light that moves to each tile as it is named; the rest of the card sinks back */}
+        <div style={{ position: "absolute", inset: 0, opacity: ring, background: `radial-gradient(${box[2] * K * 0.75}px ${box[3] * K * 0.85}px at ${(box[0] + box[2] / 2 - CROP.x) * K}px ${(box[1] + box[3] / 2 - CROP.y) * K}px, transparent 70%, rgba(6,4,2,.6) 100%)` }} />
+      </Feather>
     </Backdrop>
   );
 };

@@ -6,7 +6,9 @@ import type { Look } from "./stage/gl";
 import { lightUp } from "./stage/look";
 import { PLATES, type PlateId } from "./stage/plates";
 import { Stage } from "./stage/Stage";
-import { C, F, FPS } from "./theme";
+import { FPS } from "./theme";
+import { TagView } from "./ui";
+import { useExit } from "./clock";
 
 /** The table as a quiet background for cards and footage: the lamps burning low, the camera drifting slowly.
  *  `side` keeps only one half of the table lit ("R": the left stays dark, as it does for someone with neglect). */
@@ -31,15 +33,16 @@ export const Backdrop: React.FC<{
   );
 };
 
+const FEATHER = "linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(180deg, transparent, #000 9%, #000 91%, transparent)";
 /** A window onto a plate: the same lit table, framed like a photograph. (px, py) is the plate point at its
  *  centre, and `scale` how big the plate is drawn (1 = full size). */
 export const PlateWindow: React.FC<{
   plate: PlateId; look: Look; x: number; y: number; w: number; h: number; scale: number; px: number; py: number; at?: number; radius?: number; children?: React.ReactNode;
 }> = ({ plate, look, x, y, w, h, scale, px, py, at = 0, radius = 24, children }) => {
   const frame = useCurrentFrame();
-  const a = prog(frame, at, 0.7);
+  const a = prog(frame, at, 0.7), o = useExit(1);
   return (
-    <div style={{ position: "absolute", left: x, top: y, width: w, height: h, borderRadius: radius, overflow: "hidden", opacity: a, transform: `translateY(${(1 - a) * 24}px)`, boxShadow: "0 30px 90px rgba(0,0,0,.55), 0 0 0 1.5px rgba(243,233,220,.16)" }}>
+    <div style={{ position: "absolute", left: x, top: y, width: w, height: h, overflow: "hidden", opacity: a * (1 - o), transform: `translateY(${(1 - a) * 24}px)`, maskImage: FEATHER, WebkitMaskImage: FEATHER, maskComposite: "intersect", WebkitMaskComposite: "source-in" }}>
       <div style={{ position: "absolute", left: w / 2 - px * scale, top: h / 2 - py * scale, width: 1920, height: 1080, transformOrigin: "0 0", transform: `scale(${scale})` }}>
         <Stage plate={plate} look={look} res={scale <= 0.6 ? 0.6 : 1} />
       </div>
@@ -49,15 +52,7 @@ export const PlateWindow: React.FC<{
 };
 
 /** A small honest label: what a picture is. Sits in a corner, out of the way. */
-export const Tag: React.FC<{ at?: number; x?: number; right?: number; y: number; tone?: "gold" | "quiet"; children: React.ReactNode }> = ({ at = 0.3, x, right, y, tone = "quiet", children }) => {
-  const frame = useCurrentFrame();
-  return (
-    <div style={{ position: "absolute", left: x, right, top: y, display: "flex", alignItems: "center", gap: 10, padding: "8px 17px", borderRadius: 999, background: tone === "gold" ? "rgba(60,40,16,.74)" : "rgba(20,14,10,.72)", border: `1.5px solid ${tone === "gold" ? "rgba(232,163,61,.55)" : "rgba(243,233,220,.16)"}`, fontFamily: F.sans, fontSize: 23, fontWeight: 500, color: tone === "gold" ? C.gold : C.muted, whiteSpace: "nowrap", ...fade(frame, at, 0.5) }}>
-      <i style={{ width: 8, height: 8, borderRadius: 8, background: tone === "gold" ? C.gold : C.terra }} />
-      {children}
-    </div>
-  );
-};
+export const Tag: React.FC<{ at?: number; x?: number; right?: number; y: number; tone?: "gold" | "quiet"; children: React.ReactNode }> = ({ at = 0.3, ...p }) => <TagView at={Math.max(0, at)} {...p} />;
 
 /** The CSS transform that lays a w x h box onto four points of a plate (top left, top right, bottom right, bottom left). */
 export const quadMatrix = (w: number, h: number, q: number[][]) => {

@@ -5,6 +5,7 @@ import { useCurrentFrame } from "remotion";
 import { back, cue, prog } from "../lib";
 import { Backdrop } from "../kit";
 import { RESEARCH } from "../research";
+import { Leave } from "../motion";
 import type { SceneScript } from "../script";
 import { C, F } from "../theme";
 import { Count, Line, SHADOW, soft } from "../ui";
@@ -40,7 +41,8 @@ export const Asked: React.FC<{ s: SceneScript }> = ({ s }) => {
   return (
     <Backdrop level={0.45} exposure={0.7} blur={8} dim={0.58} view={{ cx: 960, cy: 300, from: 1.1, to: 1.16 }}>
       <Line text="Then we asked the people who study neglect." from={0.3} y={84} w={1680} size={78} />
-      <Stat at={l1} x={128} to={n} label="personal emails, one question each" />
+      <Leave order={1}>
+<Stat at={l1} x={128} to={n} label="personal emails, one question each" />
       <Stat at={l1 + 0.5} x={728} to={names.length} label="countries and regions" />
       <Stat at={l2} x={1288} to={r} label="wrote back with real feedback" gold />
       {Array.from({ length: n }, (_, i) => {
@@ -62,6 +64,7 @@ export const Asked: React.FC<{ s: SceneScript }> = ({ s }) => {
           {[...names, ...names].map((c, i) => <React.Fragment key={i}><span>{c}</span><span style={{ color: C.gold, opacity: 0.6 }}>·</span></React.Fragment>)}
         </div>
       </div>
+      </Leave>
     </Backdrop>
   );
 };
