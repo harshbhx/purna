@@ -20,6 +20,7 @@ import { Paper } from "./scenes/Paper";
 import { Plan } from "./scenes/Plan";
 import { Problem } from "./scenes/Problem";
 import { Replay } from "./scenes/Replay";
+import { Research } from "./scenes/Research";
 import { Report } from "./scenes/Report";
 import { Task } from "./scenes/Task";
 import { Thanks } from "./scenes/Thanks";
@@ -29,7 +30,7 @@ import { Try } from "./scenes/Try";
 
 export const SCENES: Record<SceneId, React.FC<{ s: SceneScript }>> = {
   hook: Hook, title: Title, problem: Problem, paper: Paper, lift: Lift, task: Task, hint: Hint, turn: Turn, replay: Replay, report: Report,
-  glasses: Glasses, family: Family, plan: Plan, asked: Asked, changed: Changed, thanks: Thanks, bench: Bench, built: Built, try: Try, close: Close,
+  glasses: Glasses, family: Family, research: Research, plan: Plan, asked: Asked, changed: Changed, thanks: Thanks, bench: Bench, built: Built, try: Try, close: Close,
 };
 
 const hasMix = () => getStaticFiles().some((f) => f.name === "mix.wav");
