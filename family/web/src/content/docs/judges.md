@@ -50,7 +50,8 @@ The software has **391 automated tests**: 140 for the engine (99% of its lines),
 | Engine: layout, hints, beam fading, measures, attention map, report, next session | Built and tested (logic proven) |
 | Do the measures separate search styles? | Yes, on simulated players; not yet on patients |
 | Family site, therapist view, docs, the table in 3D | Live at purna.byharsh.cv, accessible in light and dark |
-| The Lens scene in Lens Studio | Built by CLAD; checked in the preview |
+| The Lens in Lens Studio: diyas, pinch with the hand recorded, bell and beam, head turn, replay and attention map, report card and send | Built with CLAD; run end to end in the Lens Studio Preview, not yet on the glasses |
+| On the glasses next: the setup panel and the therapist's plan, line halving, look to light, large and clear, open-palm pause, sound check, cups and apples | In the engine and at /play today |
 | How it feels to a stroke survivor | Not known yet (feel unproven) |
 
 ## Worth noticing

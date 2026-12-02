@@ -2,7 +2,7 @@
 
 How to get the Purna Lens onto Snap Spectacles, start a session, and link it to Purna Family. Read [Safety](#safety) first.
 
-> **Status:** the Lens is being built in Lens Studio and isn't published in Snap's Lens Explorer yet. Until it is, it's installed as a draft from Lens Studio, as below. These steps follow Snap's developer documentation and will be updated when the Lens ships.
+> **Status:** the Lens runs end to end in the Lens Studio Preview and isn't published in Snap's Lens Explorer yet; it hasn't been run on the glasses yet. Today the level, side and hint settings are set in Lens Studio; the setup panel, line halving, look to light, large and clear, the open-palm pause and cups and apples described below run at [/play](https://purna.byharsh.cv/play) and come to the glasses next. These steps follow Snap's developer documentation and will be updated when the Lens ships.
 
 ## What you need
 

@@ -24,17 +24,16 @@ We wanted that exercise at home, on the person's own dining table, in something 
 
 ## What it does
 
-**On the glasses (Snap SPECS):**
+**On the glasses (Snap SPECS), built with CLAD and run end to end in the Lens Studio Preview:**
 
-1. A carer puts the glasses on and picks a level: Easy, Standard or Hard, the side that's harder to notice (left or right), and lamps, cups or apples. Optional: **line halving first**, **look to light** (a 1.5-second gaze instead of a pinch) and **large and clear** (bigger, brighter, louder). Sharing is off unless they turn it on.
-   *Line halving* (optional, 40 s): five lines lie on the table; pinch where the middle is. People with left neglect usually mark to the right, and Purna tracks the shift as a trend.
-2. Small clay **diyas** appear across the real table, split exactly half left, half right. Some are **whole**; some are **chipped**, with a gap on their left or right side.
-3. Pinch a whole diya and it lights with a warm tone. Pinch a chipped one and nothing happens but a soft tick. There is no score, no timer and no failure sound. An open palm **pauses** everything, the clock included, and after 10 minutes Purna suggests a break. A chipped pinch a second after, and right beside, the last lamp is flagged as a **possible slip**, so a shaky hand isn't read as neglect.
-4. Stuck on the right with dark diyas still on the left? A **bell rings from the left** and a soft beam pulses there; if nothing changes, the beam sweeps left. **The hint points to the side, never to the answer.** The beam fades as the person starts finding left diyas on their own. The wait starts at 6 seconds and then follows the person's own pace, and the hint can be the bell, the beam or both, chosen by the therapist from a 20-second sound check (see *Built with the people who study neglect*).
-5. When the table is done, a glowing **thread replays the search path**. The numbers show the order the diyas were found; the ones missed pulse where they were. The person sees their own blind half.
-   Then warm light fades up across the table where the head pointed during the task: an **attention map**. The half never looked at stays dark.
-6. **How did that feel?** One tap: Fine, Tired or Dizzy. Dizzy shows stop-and-rest advice on the spot. Then a report card shows four measures in plain words, labelled "Practice result, not a diagnosis". One pinch sends it home.
-7. Next time, the setup panel suggests the level: two clean sessions in a row step it up, a hard one steps it down, a tired one keeps it, a dizzy one goes to Easy with "rest first", with a one-line reason the carer can override. If the therapist set the next session from their link, the panel loads that instead: "Set by your therapist on 3 Dec".
+1. Small clay **diyas** appear across the real table, split exactly half left, half right. Some are **whole**; some are **chipped**, with a gap on their left or right side. The level (Easy, Standard or Hard), the neglected side (left or right), how the hint is given, the bell's loudness and the feedback at the end are set on the Lens's controller, the way a therapist's plan sets them.
+2. Pinch a whole diya and it lights with a warm tone. Pinch a chipped one and nothing happens but a soft tick. Every pinch records which hand made it. There is no score, no timer and no failure sound.
+3. Stuck on the right with dark diyas still on the left? A **bell rings from the left** and a soft beam pulses there; if nothing changes, the beam sweeps left. **The hint points to the side, never to the answer.** The beam fades as the person starts finding left diyas on their own, and the wait starts at 6 seconds and then follows the person's own pace.
+4. When the table is done, a glowing **thread replays the search path**; the ones missed pulse where they were. Then warm light fades up across the table where the head pointed: an **attention map**. The half never looked at stays dark. (The therapist can choose one plain line instead.)
+5. **How did that feel?** One tap: Fine, Tired or Dizzy. Dizzy shows stop-and-rest advice on the spot. Then a report card shows four measures in plain words, labelled "Practice result, not a diagnosis". One pinch sends it home.
+6. **Feel neglect** has three strengths on the glasses too, for a family member: what is on the neglected side of the gaze fades, and on the strongest, the broken-side half of every diya goes.
+
+**In the engine and at /play, not yet on the glasses:** a setup panel that suggests the level (two clean sessions step it up, a dizzy one goes to Easy with "rest first") and loads the therapist's plan; **line halving** as a 40-second warm-up; **look to light** (a 1.5-second gaze instead of a pinch); **large and clear**; a **pause** with the clock stopped and a break after 10 minutes; a 20-second **sound check**; and **cups or apples** instead of lamps. All of them are in the shared engine and tested, so bringing them to the Lens is wiring, not new logic.
 
 Every diya can be pinched with a ray from a hand resting in the lap, so nobody has to reach across the body with their stronger hand.
 
@@ -47,12 +46,12 @@ Every diya can be pinched with a ray from a hand resting in the lap, so nobody h
 - **Docs that explain themselves:** safety, setup, guides for carers and therapists, results so far, evidence with sources, and a 51-term glossary; every hard or medical word has a dotted underline that shows its meaning.
 - **"Three ways to search the same table"** on the home page explains the measures: one layout, played by three simulated searchers through the real engine. Switch between them and the measures that give each one away light up.
 
-**[after CLAD]** Add-ons built: warm-up with diyas drifting leftward only / far board at 2 m (keep only what passed LEAF).
+**Add-ons.** The warm-up with diyas drifting leftward only runs in the engine and in the Challenge level at /play. The far board at 2 m is on the roadmap, not built.
 
 ## Who it's for
 
 - **The person practising:** an adult with spatial neglect after a stroke, usually on the left, who can sit at a table for a few minutes and whose therapist agrees home practice is right for them. No reading is needed: the task uses no words.
-- **The family member beside them:** they put the glasses on the person, pick the level, and stay in the room. Their phone shows what happened in plain words, not scores.
+- **The family member beside them:** they put the glasses on the person and stay in the room. Their phone shows what happened in plain words, not scores.
 - **The therapist:** they get a read-only link with the numbers a cancellation test gives, and set the next session from it.
 - **Not for:** diagnosing neglect, replacing therapy, or anyone with a history of seizures. It hasn't been tried with patients yet.
 
@@ -60,9 +59,9 @@ Every diya can be pinched with a ray from a hand resting in the lap, so nobody h
 
 **Planned with the skill pack.** We started in plan-lens: the brief, the user (Ramesh, 64, who had a right-side stroke in March and now misses the left half of his world), the single spatial moment ("stuck, a bell from the left, the head turns"), and five done criteria that can each be checked in the preview. All of it is in the repo's `devpost/` folder.
 
-**One engine, three homes.** Every rule (layout, hint timing, beam fading, metrics, line halving, pause and breaks, the comfort check, slip flags, the report) lives in plain TypeScript in `Assets/Scripts/Core`, with no Lens Studio globals. The Lens calls `PurnaEngine` every frame; Node runs the same files in tests; the browser runs them at /play. 105 tests cover it at 99% line coverage: layout rules on 500 seeds × 3 levels (and the large layout on every seed), hint timing to the frame, beam fading, every metric, and the engine's phases.
+**One engine, three homes.** Every rule (layout, hint timing, beam fading, metrics, line halving, pause and breaks, the comfort check, slip flags, the report) lives in plain TypeScript in `Assets/Scripts/Core`, with no Lens Studio globals. The Lens calls `PurnaEngine` every frame; Node runs the same files in tests; the browser runs them at /play. 143 tests cover it at 99% line coverage: layout rules on 500 seeds × 3 levels (and the large layout on every seed), hint timing to the frame, beam fading, every metric, and the engine's phases.
 
-**Built in Lens Studio with CLAD and the Lens Studio MCP.** **[after CLAD]** CLAD built the scene from the brief: Spectacles Interaction Kit pinch on each diya, a spatial AudioComponent for the bell at the table's left edge, UI Kit panels for setup and the report, head yaw from the camera every frame. LEAF scenarios test each done criterion with a head-yaw override (C1 table setup, C2 pinches, C3 hints, C4 replay, C5 report and send): **[after CLAD: LEAF results, runs × pass]**.
+**Built in Lens Studio with CLAD and the Lens Studio MCP.** CLAD built the scene from the brief: Spectacles Interaction Kit pinch on each diya with the hand recorded, a spatial bell at the table's left edge, the beam, the replay thread and attention map, a UI Kit report card (How did that feel?, four tiles, Replay / Send to family / Done), and head yaw from the camera every frame, with an override for tests. `PurnaController` is the only bridge to the engine. `PurnaSelfTest` checks the done criteria inside the Lens and prints PASS / FAIL to the Logger (C1 table setup, C2 pinches, C3 hints, C4 replay, C5 report and send, C6 and the feel-neglect view). The whole session runs end to end in the Lens Studio Preview; that recording is the Lens footage in the film. It has not been run on the glasses yet.
 
 **Does it measure the right thing? The patient bench.** Three scripted searchers play the real engine on 200 layouts each: one who searches the whole table, one who misses the left of the table (left neglect), and one who misses the left of each object (object-centred neglect). Purna's report tells them apart on every seed: the left-neglect searcher finds 65% of left diyas, needs 2.9 hints and turns 16° left; the object-neglect searcher finds every whole diya but lights 5.6 diyas with the gap on the left. These are simulated players, not patients.
 
@@ -157,7 +156,7 @@ Named only with written permission, paraphrased rather than quoted, and feedback
 ## Testing instructions for judges
 
 1. **Try the table (30 seconds, headphones):** https://purna.byharsh.cv/play. Stall on the right and listen; then pick **Feel neglect: Strong** and play again.
-2. **The Lens:** open `purna.esproj` in Lens Studio 5.25 or newer and press Preview. A whole session first plays by itself (the `DemoDirector` object, autoRun on), which is what the film records. To play yourself, select `DemoDirector`, untick autoRun, press Preview again, then pick Standard and Start. In Interactive Preview, right-drag turns your head and a click is a pinch. Light the right-side diyas and wait for the bell from the left (6 s at first, then your pace). Light everything, watch the replay, read the report.
+2. **The Lens:** open `purna.esproj` in Lens Studio 5.25 or newer and press Preview. A whole session first plays by itself (the `DemoDirector` object, autoRun on), which is what the film records. To play yourself, select `DemoDirector` and untick autoRun; the level, side and hint settings are on `PurnaController` (the `Purna` object), and the round starts by itself when you press Preview again. In Interactive Preview, right-drag turns your head and a click is a pinch. Light the right-side diyas and wait for the bell from the left (6 s at first, then your pace). Light everything, watch the replay, read the report.
 3. **Purna Family:** open https://purna.byharsh.cv and press **See an example**: a labelled demo dashboard from simulated sessions. Open any session for its replay and measures. The therapist side is at https://purna.byharsh.cv/doctor#demo; try **Set the next session** there.
 
 A one-page guide for judges is in the repo: `JUDGES.md`.

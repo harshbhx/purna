@@ -63,7 +63,7 @@ After a stroke on the right side of the brain, about **4 in 10** people stop not
 1. Install **Lens Studio 5.25** or newer. The project was saved with 5.25.0; an older version asks to upgrade it.
 2. Clone this repo and open [`purna.esproj`](purna.esproj).
 3. Press **Preview**. A whole session plays by itself (`DemoDirector`, with **autoRun** on): the right half first, a pause, the bell and the beam from the left, the head turn, the left half, the replay and the report. This is what the film records.
-4. **To play it yourself,** select `DemoDirector` in the Scene Hierarchy, untick **autoRun**, and press Preview again. Pick **Standard**, then **Start**. In Interactive Preview, **right-drag turns your head** and **a click is a pinch**. Light the diyas on the right, wait for the bell and the beam from the left (6 s at first, then your own pace), turn, and light the rest.
+4. **To play it yourself,** select `DemoDirector` in the Scene Hierarchy and untick **autoRun**. On the `Purna` object, `PurnaController` holds the settings a therapist's plan would set: **preset** (easy, standard or hard), **side** (L or R), **cueMode**, **bellVolume**, **feedback** and **neglect** (feel-neglect strength). Press Preview again and the round starts by itself. In Interactive Preview, **right-drag turns your head** and **a click is a pinch**. Light the diyas on the right, wait for the bell and the beam from the left (6 s at first, then your own pace), turn, and light the rest.
 5. Watch the thread replay your search, answer *How did that feel?*, and read the report.
 
 <details>
@@ -134,7 +134,7 @@ No glasses needed. [/play](https://purna.byharsh.cv/play) opens with a clip of w
 
 ### 🩺 The therapist sets the next session
 
-From a 7-day read-only link, the therapist sees every number a cancellation test gives, then picks the next level, the hint delay, how the hint is given (bell, beam or both) and whether the wait adapts. The glasses load it once (*"Set by your therapist on 3 Dec"*), and one button prints everything on a single A4 page.
+From a 7-day read-only link, the therapist sees every number a cancellation test gives, then picks the next level, the hint delay, how the hint is given (bell, beam or both) and whether the wait adapts. The engine turns that plan into the next session (*"Set by your therapist on 3 Dec"*); loading it on the glasses at the start of a session is the next Lens step. One button prints everything on a single A4 page.
 
 <div align="center">
 <picture>
@@ -184,7 +184,7 @@ sequenceDiagram
 
 ### 😮‍💨 Gentle on a tired brain
 
-About half of stroke survivors live with fatigue. An open palm **pauses** the task (the clock stops too), a break is suggested after 10 minutes, and each session ends with **Fine, Tired or Dizzy**. Dizzy shows stop-and-rest advice and makes the next session Easy. No score, no timer, no failure sound.
+About half of stroke survivors live with fatigue. Every session ends with **Fine, Tired or Dizzy**, on the glasses too; Dizzy shows stop-and-rest advice and makes the next session Easy. No score, no timer, no failure sound. At /play, **pause** stops the clock and a break is suggested after 10 minutes; an open-palm pause on the glasses is next.
 
 <div align="center">
 <img src="docs/img/readme/wellbeing.gif" width="80%" alt="A session on /play: the line-halving warm-up, where the player marks the middle of five lines, then picking apples, a pause with the clock stopped, and the end card where the player taps Tired; the report card lists line halving, rests and Felt: Tired.">
@@ -196,11 +196,14 @@ Purna is for people after a stroke and for families who are often older. Accessi
 
 **On the glasses**
 - **Reach from the lap.** Every diya can be pinched with a ray from a resting hand. A right-hemisphere stroke often weakens the left arm, so lighting a left diya never means reaching across the body.
-- **Look to light.** Hold the head on a diya for 1.5 s instead of pinching, for anyone whose hand won't pinch or who has apraxia as well as neglect.
-- **Large and clear.** Items 30% bigger and brighter, stronger outlines, a louder bell.
-- **Sound and light.** Every hint is both a bell and a beam, so it works with hearing loss or with the sound off. A 20-second sound check chooses for people whose hearing is affected by neglect too.
+- **Sound and light.** Every hint is both a bell and a beam, so it works with hearing loss or with the sound off; the therapist can choose the beam alone.
 - **Safe for the brain.** Nothing changes brightness more than three times a second: about 1 in 10 stroke survivors develops epilepsy.
 - **No reading needed.** The task uses no words, so it works across languages and after aphasia.
+
+**In the engine and at /play, coming to the glasses**
+- **Look to light.** Hold the head on a diya for 1.5 s instead of pinching, for anyone whose hand won't pinch or who has apraxia as well as neglect.
+- **Large and clear.** Items 30% bigger and brighter, stronger outlines, a louder bell.
+- **A 20-second sound check** that chooses the hint for people whose hearing is affected by neglect too.
 
 **On the web**
 - **WCAG 2.1 AA, checked on every pull request:** axe-core on every screen and dialog in light and dark, a keyboard-only walkthrough, reflow from 320 px, and reduced motion respected.
@@ -419,11 +422,14 @@ npm run sample -- --post http://localhost:8787 0123456789abcdef0123456789abcdef 
 <br>
 
 - [x] Engine: layout, hints, beam fading, metrics, attention map, report, next session (**logic proven**)
-- [x] Measures separate three search styles on simulated players (**logic proven**, not on patients)
+- [x] Measures separate the search styles on simulated players (**logic proven**, not on patients)
+- [x] The Lens in Lens Studio, built with CLAD: diyas, pinch with the hand recorded, bell and beam, head turn, replay and attention map, the report card and send to family, feel neglect. Run end to end in the **Lens Studio Preview** (**logic proven in the Preview**)
 - [x] Purna Family: live, accessible in light and dark, five languages for families, a one-page summary for therapists
 - [x] Line halving, pause and breaks, the comfort check, slip flags, look to light and large and clear: in the engine and at /play (**logic proven**)
-- [ ] The Lens scene in Lens Studio, built by CLAD (in progress; LEAF results land here)
+- [ ] On real Spectacles (**not yet run on the glasses**)
 - [ ] How it feels to a stroke survivor (**feel unproven**)
+
+**Next, on the glasses:** a setup panel that suggests the level and loads the therapist's plan; line halving, look to light, large and clear, pause and the sound check (all already in the engine); cups and apples; the far board at 2 m. **Later:** an assist mode that points out things on the neglected side, and more salient lamps.
 
 </details>
 
