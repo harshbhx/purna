@@ -174,8 +174,8 @@ test("try a round: light the whole lamps and read the summary a therapist would 
 test("the landing names who shaped it, links each change, and says what isn't known", async ({ page }) => {
   await page.goto("/");
   const list = page.locator("#feedback-list > li");
-  await expect(list).toHaveCount(15);
-  await expect(page.locator("#feedback")).toContainText("13 of them wrote back");
+  await expect(list).toHaveCount(16);
+  await expect(page.locator("#feedback")).toContainText("15 of them wrote back");
   await expect(page.locator("#feedback")).toContainText("not an endorsement");
   await expect(list.first().getByRole("link", { name: "Pull request 139" })).toHaveAttribute("href", "https://github.com/harshbhx/purna/pull/139");
   await expect(page.locator("#glasses")).toContainText("It shares your view");

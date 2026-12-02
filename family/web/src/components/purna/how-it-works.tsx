@@ -18,8 +18,8 @@ export function HowItWorks({ ob, side, cueMode, view }: Props) {
     : `a soft bell rings from the ${sw}, and a beam of light shows the way`;
   const steps: [string, string][] = [
     ["Look around the whole table", view === "glasses"
-      ? "On the glasses you turn your head to see more of the table. Here, drag the table left and right, or use the arrow keys."
-      : "On the glasses you turn your head to see more of the table. Here, the whole table is shown from above."],
+      ? "On the glasses you turn your head, and your body if you like, to see more of the table. Here, drag the table left and right, or use the arrow keys."
+      : "On the glasses you turn your head, and your body if you like, to see more of the table. Here, the whole table is shown from above."],
     [`${verb} every whole ${ob.one}`, `Tap it to ${ob.verb} it. Leave the ${ob.flawed} as they are.`],
     ["Stuck? Wait for the bell", `If whole ${ob.many} are still waiting on the ${sw}, ${help}. Turn towards it.`],
   ];

@@ -316,7 +316,7 @@ export function Landing({ demo, onPaired, onExample }: { demo: SessionJson[]; on
             <div className="lg:sticky lg:top-24 lg:self-start">
               <H2 id="feedback-h">Built with the people who study neglect</H2>
               <p className="mt-4 mb-0 text-lg leading-relaxed text-muted-foreground">I'm an engineering student, not a clinician. So I wrote to researchers and clinicians, one personal email each, with one question from their own work.</p>
-              <p className="mt-6 mb-0 text-[17px] leading-relaxed"><strong className="font-semibold">{FACTS.repliers} of them wrote back</strong> in the first four days. Each reply became a change in Purna, {FACTS.feedbackPrs} merged pull requests in all.</p>
+              <p className="mt-6 mb-0 text-[17px] leading-relaxed"><strong className="font-semibold">{FACTS.repliers} of them wrote back</strong> in the first four days, out of {FACTS.emails} emails. Their feedback became {FACTS.feedbackPrs} merged pull requests in Purna.</p>
               <p className="mt-4 mb-0 text-[15px] leading-relaxed text-muted-foreground">Their words are paraphrased. People are named only with written permission. This is feedback on a design, not an endorsement: nobody has tried Purna with patients yet.</p>
               <p className="mt-4 mb-0 text-[15.5px]"><a id="compare-link" href={FACTS.compare}>See every line that changed, before and after</a></p>
             </div>

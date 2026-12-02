@@ -1,10 +1,12 @@
 // The numbers the site quotes about itself, in one place so every page agrees.
 // Change them here, then copy them by hand into README.md, JUDGES.md and devpost/STORY.md.
 export const FACTS = {
-  /** Researchers and clinicians who replied to a personal email with feedback. */
-  repliers: 13,
+  /** Personal emails sent to researchers and clinicians, one question each. */
+  emails: 200,
+  /** Researchers and clinicians who wrote back. */
+  repliers: 15,
   /** Pull requests merged from that feedback. */
-  feedbackPrs: 12,
+  feedbackPrs: 13,
   /** Automated tests (engine, server, web components, end to end); main runs all of them. */
   tests: 391,
   /** The demo video for clinicians. */
@@ -38,4 +40,5 @@ export const FEEDBACK: FeedbackEntry[] = [
   { who: "A professor of physiotherapy who coordinates a stroke rehabilitation centre in India", named: false, said: "Promising for monitoring neglect over time. Without the glasses the browser version is hard to picture, and the instructions ask a lot of a family carer.", changed: "Try it now opens with a clip of what the glasses show, three plain steps and one Start button; the settings moved to a section for the therapist.", pr: 181 },
   { who: "A professor who models recovery after stroke", named: false, said: "Track how much of the neglected side is found before the cue, with the delay and difficulty kept the same, and check transfer to an everyday task.", changed: "Every session reports how many lamps on the neglected side were found before the first hint, in the therapist view and the CSV; the pilot plan adds a real-tray check.", pr: 183 },
   { who: "A researcher who ran a VR trial for neglect", named: false, said: "The wait before the bell is a threshold between normal searching and neglect: set it from data with older adults and stroke survivors without neglect.", changed: "The pilot plan sets the default wait from those groups first, and more salient lamps are on the roadmap.", pr: 183 },
+  { who: "A physical therapy researcher at a medical university in Japan", named: false, said: "Checking the sense of vertical first isn't essential; a steady body matters more. With a marked lean, use a supportive chair; otherwise let the head and trunk move freely.", changed: "The safety guide asks for a steady chair with a back, a supportive one and the therapist's say if the person leans or pushes to one side, and free head and body turns otherwise.", pr: 185 },
 ];

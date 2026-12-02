@@ -204,9 +204,9 @@ I'm an engineering student, not a clinician. So before claiming anything, I wrot
 
 <table>
 <tr>
-<td align="center" width="25%"><h3>125</h3><sub>personal emails delivered by 1 Dec 2026, to researchers and clinicians in <b>more than 22 countries and regions</b>; more go out each day</sub></td>
-<td align="center" width="25%"><h3>10</h3><sub>researchers and clinicians replied with feedback in the first four days, in <b>18 emails</b></sub></td>
-<td align="center" width="25%"><h3>10</h3><sub>pull requests merged the same day, each one a reply turned into a change in Purna</sub></td>
+<td align="center" width="25%"><h3>200</h3><sub>personal emails by 2 Dec 2026, one question each, to researchers and clinicians in <b>26 countries and regions</b></sub></td>
+<td align="center" width="25%"><h3>15</h3><sub>researchers and clinicians wrote back in the first four days</sub></td>
+<td align="center" width="25%"><h3>13</h3><sub>pull requests merged, each one their feedback turned into a change in Purna</sub></td>
 <td align="center" width="25%"><h3>0</h3><sub>endorsements asked for, and no patient data. Every email offered a way to say no</sub></td>
 </tr>
 </table>
@@ -232,6 +232,7 @@ I'm an engineering student, not a clinician. So before claiming anything, I wrot
 | A professor of physiotherapy who coordinates a stroke rehabilitation centre in India *(named once he agrees)* | Promising, especially for monitoring neglect over time. Without the glasses the browser version is **hard to picture**, and some instructions ask a lot of a **family carer** | Try it now opens with a **clip of what the glasses show**, three plain steps and one Start button; every setting moved to a section for the therapist ([#181](https://github.com/harshbhx/purna/pull/181)) |
 | A professor who models recovery after stroke *(named once he agrees)* | Track the share of lamps on the neglected side **found before the cue**, with the delay and difficulty kept the same, and check transfer to an everyday task with no cue | **Found before the first hint** in every session, the therapist view and the CSV; the pilot plan adds a real-tray check and the dose question ([#183](https://github.com/harshbhx/purna/pull/183)) |
 | A researcher who ran a randomised VR trial for neglect *(named once he agrees)* | The wait before the bell is a **threshold** between normal searching and neglect: set it from data with healthy older adults and stroke survivors without neglect. More salient lamps are another route | The pilot plan sets the default wait from those groups first; more salient lamps are on the roadmap, not built ([#182](https://github.com/harshbhx/purna/issues/182)) |
+| A physical therapy researcher at a medical university in Japan *(named once he agrees)* | Checking the sense of vertical first isn't essential: **a steady body matters more**. With a marked lean (pusher syndrome), run the task in a stable, supportive chair; otherwise encourage free movement of the head and trunk while searching | The safety guide now asks for **a steady chair with a back**; if the person leans or pushes to one side, a supportive chair with arms and the therapist's say first; otherwise, free head and body turns. The steps on /play say so too ([#185](https://github.com/harshbhx/purna/pull/185)) |
 
 <details>
 <summary><b>The changes in detail</b></summary>
