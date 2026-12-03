@@ -144,7 +144,7 @@ function cup(radius: number, side: "L" | "R" | null): LatheGeometry {
   return new LatheGeometry(pts, 36, centre + gap / 2, 2 * Math.PI - gap);
 }
 
-/** An apple; a bitten one has a wedge missing on the left or the right, showing the pale flesh inside. */
+/** An apple; a bitten one has a wedge missing on the left or the right (lined with the same skin). */
 function apple(radius: number, side: "L" | "R" | null): SphereGeometry {
   const r = radius * 0.92;
   if (!side) return new SphereGeometry(r, 32, 20);
@@ -224,14 +224,12 @@ export default function GlassesView(props: GlassesViewProps) {
     const glow = glowTexture();
     const clay = new MeshStandardMaterial({ color: "#b8754a", roughness: 0.7, side: DoubleSide });
     const clayLit = new MeshStandardMaterial({ color: "#d9853f", roughness: 0.55, emissive: new Color("#7a3208"), emissiveIntensity: 0.55, side: DoubleSide });
-    const chipMat = new MeshStandardMaterial({ color: "#e2b48a", roughness: 0.6, side: DoubleSide });
     const flameMat = new MeshBasicMaterial({ color: "#ffc04d" });
     const ceramic = new MeshStandardMaterial({ color: "#ece6dc", roughness: 0.35, side: DoubleSide });
     const ceramicLit = new MeshStandardMaterial({ color: "#f6efe4", roughness: 0.3, emissive: new Color("#6a4a20"), emissiveIntensity: 0.35, side: DoubleSide });
     const tea = new MeshStandardMaterial({ color: "#a8561f", roughness: 0.2, emissive: new Color("#3a1604"), emissiveIntensity: 0.4 });
     const skin = new MeshStandardMaterial({ color: "#b3332b", roughness: 0.45, side: DoubleSide });
     const skinLit = new MeshStandardMaterial({ color: "#e0a83a", roughness: 0.35, emissive: new Color("#7a4a08"), emissiveIntensity: 0.5, side: DoubleSide });
-    const flesh = new MeshStandardMaterial({ color: "#f1e2b8", roughness: 0.8 });
     const stem = new MeshStandardMaterial({ color: "#5b3a1e", roughness: 0.8 });
     const steamTex = steamTexture();
     const hitMat = new MeshBasicMaterial({ visible: false });
@@ -289,7 +287,8 @@ export default function GlassesView(props: GlassesViewProps) {
           body.scale.set(1, 0.9, 1);
           body.position.y = sizeCm * 0.42;
           if (chip) {
-            const inner = new Mesh(new SphereGeometry(sizeCm * 0.44, 24, 16), flesh);
+            // The bite is lined with the same skin, so a bitten apple differs from a whole one only in shape.
+            const inner = new Mesh(new SphereGeometry(sizeCm * 0.44, 24, 16), skin);
             inner.scale.set(1, 0.9, 1);
             inner.position.y = sizeCm * 0.42;
             g.add(inner);
@@ -302,7 +301,9 @@ export default function GlassesView(props: GlassesViewProps) {
           sp.position.y = sizeCm * 0.5;
           flame.add(sp);
         } else {
-          base = it.kind === "chipped" ? chipMat : clay; litMat = clayLit;
+          // Whole and chipped share one clay: they differ only in shape (the open wedge), never in colour, so
+          // finding the chipped ones takes attention to each side of each lamp, not telling colours apart.
+          base = clay; litMat = clayLit;
           body = new Mesh(bowl(sizeCm / 2, chip), base);
           const cone = new Mesh(new ConeGeometry(0.75, 2.6, 16), flameMat);
           cone.position.y = 2.9;
