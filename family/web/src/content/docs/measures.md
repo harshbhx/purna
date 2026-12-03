@@ -51,7 +51,7 @@ All positions are in centimetres on the table, with x negative to the left. A di
 | Time by third | Mean seconds to find a diya in the left, centre and right thirds (time since the previous find or the start) |
 | Hints | Hint 1 (bell + pulse) and hint 2 (sweep) counts |
 | Head turn | Maximum yaw left and right; share of samples turned more than 5° left. Sampled at most 10 times a second |
-| Line halving | Five lines 18–30 cm long at varied positions. Per line: (mark − midpoint) / (half the length) × 100; positive = right of true. Reported: the mean over marked lines; unmarked lines are left out |
+| Line halving | Five lines 30–40 cm long at varied positions, centred on the table as a set. Per line: (mark − midpoint) / (half the length) × 100; positive = right of true. Reported: the mean over marked lines; unmarked lines are left out |
 | Possible slip | A chipped pinch within 1 s and 12 cm of the previous lit pinch. Flagged, never removed from the chipped counts |
 | Rests | Number of pauses and seconds paused; all timings (session length, time by third, hint delays) use active time only |
 | Comfort | Fine, Tired or Dizzy, tapped after the session. Not a measure of performance; used to read the trend and to set the next suggestion |
