@@ -261,16 +261,17 @@ Printed to the Logger as one line `PURNA_SESSION {json}` and POSTed to Purna Fam
   "startedAt": "2026-12-03T09:30:12.000Z",
   "durationS": 131.4,
   "settings": { "preset": "standard", "hintDelayS": 6, "beamStart": 3, "drift": false, "far": false, "seed": 4127, "side": "L", "theme": "lamps",
-                "bisect": true, "large": false, "input": "pinch", "cueMode": "both", "adaptiveDelay": true, "bellVolume": "normal", "hand": "R", "feedback": "replay" },
+                "bisect": true, "large": false, "input": "pinch", "cueMode": "both", "adaptiveDelay": true, "bellVolume": "normal", "alertTone": false, "hand": "R", "feedback": "replay" },
   "near": {
     "endedBy": "complete",
     "items": [ { "id": 0, "x": -24.6, "u": 8.2, "kind": "whole", "chip": null, "side": "L" } ],
-    "events": [ { "t": 3.42, "id": 7, "r": "lit", "yaw": 3.1 }, { "t": 4.01, "id": 9, "r": "chipped", "yaw": 3.0, "slip": true } ],
+    "events": [ { "t": 3.42, "id": 7, "r": "lit", "yaw": 3.1 }, { "t": 4.01, "id": 9, "r": "chipped", "yaw": 3.0, "slip": true },
+                { "t": 38.2, "id": 2, "r": "lit", "yaw": -21.4, "cued": true } ],
     "leftHits": 9, "leftTotal": 12, "rightHits": 12, "rightTotal": 12,
     "fpChipLeft": 2, "fpChipRight": 0, "revisits": 1,
     "egoAsym": 0.143, "alloAsym": 2, "coc": 0.21,
     "bestR": 0.82, "crossings": 1, "meanStepCm": 14.3,
-    "timeByColumnS": [9.8, 3.1, 2.4], "possibleSlips": 1
+    "timeByColumnS": [9.8, 3.1, 2.4], "possibleSlips": 1, "cuedFinds": { "left": 2, "right": 0 }
   },
   "far": null,
   "drift": null,
@@ -308,6 +309,8 @@ Field definitions:
 - `settings.hand` (optional; absent means it wasn't asked): `"L"`, `"R"` or `"either"`, the hand the person said they would use. `near.events[].hand` (optional, `"L"` or `"R"`): the hand that made that pinch, as Spectacles Interaction Kit reported it; the browser and look to light leave it out. `near.hands` (optional, `{ left, right }`): pinch counts per hand, present only when at least one pinch recorded its hand.
 - `settings.cueMode` (optional; absent means `"both"`): how hints reached the person, `"both"` (bell and beam), `"sound"` (bell only; Hint 2 rings again, the beam stays off) or `"light"` (beam only, no bell). `settings.adaptiveDelay` (optional; absent means fixed): whether the wait before a hint followed the person's pace, starting from `hintDelayS` (Core `CueEngine.ts`, PRD L4b). `settings.bellVolume` (optional; absent means `"normal"`): `"soft"`, `"normal"` or `"loud"`. `settings.feedback` (optional; absent means `"replay"`): what the person saw at the end, the replay then the report card, or `"simple"`, one plain line from Core `simpleLine` that counts what was found and names no side. `settings.preset` may also be `"challenge"` (from Dec 2026).
 - `cues.waits` (optional): the wait each Hint 1 actually used, seconds to 0.1, in order (up to 100). `cues.delayEndS` (optional): the wait at the end of the session. Logged so the timing can be studied rather than assumed. `cues.firstHintS` (optional): seconds into the table task when the first hint came, or `null` when none came there; absent in older sessions. With the pinch log it gives "found before the first hint": whole items on the neglected side lit before then (`foundBeforeHint` in `Report.ts`).
+- `events[].cued` (optional, only ever `true`, on `lit` events) and `near.cuedFinds` / `far.cuedFinds` (optional, `{ left, right }`; every new session has them): a find that came after a hint in its stuck spell, rather than on the person's own. Kept apart so a person who learns to wait for the bell instead of searching shows up as a rising cued share, even while the totals look fine (Core `findsAfterHint`; therapist view "Found after a hint"; CSV `cued_left`, `cued_right`). Absent in older sessions.
+- `settings.alertTone` (optional; absent means off) and `cues.centreTones` (optional, only when it was on): with the centre tone on, every second Hint 1 is the bell from straight ahead with no beam, an alerting cue with no direction, instead of the bell from the neglected side (PRD L4c). `centreTones` counts them, at most `hint1`. Ignored when hints are the beam alone.
 - `soundCheck` (optional): the 20-second check before the session (Core `SoundCheck.ts`): bells placed correctly per side out of three, how many were heard on the opposite side (`wrongSide`) or not heard (`missed`), and the hint it suggested (`"both"` or `"light"`). A quick screen to choose the hint, not a hearing test.
 - `head.attention` (optional; older builds leave it out) = Core `attentionMap`: during the table task only, the share of yaw samples whose view centre landed on each of 14 strips of the table (5 cm each, left edge first). A yaw θ points at x = −65·tan θ on the table's centre line; turns past an edge count for the edge strip. The validator accepts 1–32 numbers from 0 to 1.
 

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api, ApiError, clearKey, getKey, parseImport, setKey, takeFragment } from "@/lib/api";
 import { CSV_HEADER, csvCell, toCsv } from "@/lib/csv";
-import { beforeHintWords } from "@/lib/session";
+import { afterHintWords, beforeHintWords } from "@/lib/session";
 import { fix, fmtWhen, pct } from "@/lib/format";
 import { cueWords, handWords, measures, progress, soundCheckLine, startWords, therapistRows, toCard } from "@/lib/session";
 import type { SessionJson } from "@/lib/types";
@@ -17,12 +17,12 @@ describe("csv", () => {
     for (const evil of ['=HYPERLINK("x")', "+cmd", "-cmd|' /C calc'!A0", "@SUM(A1)", "\tx", "\rx"]) expect(csvCell(evil).startsWith("\"'")).toBe(true);
     expect(csvCell(-0.21)).toBe('"-0.21"');
   });
-  it("has one header and one 37-column row per session, ending in CRLF", () => {
+  it("has one header and one 40-column row per session, ending in CRLF", () => {
     const csv = toCsv(demo);
     const rows = csv.trimEnd().split("\r\n");
     expect(rows).toHaveLength(demo.length + 1);
-    expect(rows[0].split(",")).toHaveLength(37);
-    for (const r of rows.slice(1)) expect(r.match(/","/g)!.length + 1).toBe(37);
+    expect(rows[0].split(",")).toHaveLength(40);
+    for (const r of rows.slice(1)) expect(r.match(/","/g)!.length + 1).toBe(40);
     expect(csv.endsWith("\r\n")).toBe(true);
   });
   it("says how many on the neglected side were found before the first hint, in two plain cells", () => {
@@ -35,6 +35,21 @@ describe("csv", () => {
     expect(beforeHintWords(s)).toMatch(/^0 of \d+ on the left \(first hint at 1 s\)$/);
     const old = { ...s, cues: { hint1: 2, hint2: 0, beamEnd: 1 } };
     expect(beforeHintWords(old)).toBeNull();
+  });
+  it("puts finds after a hint and centre tones in their own cells, empty for older sessions", () => {
+    const s = structuredClone(demo[0]) as (typeof demo)[number];
+    s.near = { ...s.near, cuedFinds: { left: 2, right: 0 } };
+    s.cues = { ...s.cues, hint1: 3, centreTones: 1 };
+    s.settings = { ...s.settings, alertTone: true };
+    const h = CSV_HEADER.indexOf("cued_left");
+    const row = toCsv([s]).trimEnd().split("\r\n")[1].split(",");
+    expect([row[h], row[h + 1], row[h + 2]]).toEqual(['"2"', '"0"', '"1"']);
+    expect(afterHintWords(s)).toBe(`Left 2 of ${s.near.leftHits} found · Right 0 of ${s.near.rightHits} found`);
+    const old = structuredClone(demo[0]) as (typeof demo)[number];
+    delete old.near.cuedFinds;
+    expect(afterHintWords(old)).toBeNull();
+    const oldRow = toCsv([old]).trimEnd().split("\r\n")[1].split(",");
+    expect(oldRow[h]).toBe('""');
   });
 });
 

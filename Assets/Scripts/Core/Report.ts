@@ -36,14 +36,17 @@ export interface SessionJson {
     hand?: HandChoice;
     /** What the person saw at the end; absent (older builds) means "replay". */
     feedback?: Feedback;
+    /** Whether every second Hint 1 was a centre tone; absent (older builds) means off. */
+    alertTone?: boolean;
   };
   near: FieldResult;
   far: FieldResult | null;
   drift: DriftResult | null;
   head: HeadStats;
   /** `waits`: the wait each Hint 1 used (s, in order); `delayEndS`: the wait at the end. Absent in older builds.
-   *  `firstHintS`: seconds into the table task when the first hint came; null when none came there; absent in older builds. */
-  cues: { hint1: number; hint2: number; beamEnd: number; waits?: number[]; delayEndS?: number; firstHintS?: number | null };
+   *  `firstHintS`: seconds into the table task when the first hint came; null when none came there; absent in older builds.
+   *  `centreTones`: Hint 1s that were a centre tone; only when the centre tone was on. */
+  cues: { hint1: number; hint2: number; beamEnd: number; waits?: number[]; delayEndS?: number; firstHintS?: number | null; centreTones?: number };
   summary: string;
   /** Line halving warm-up, when it was on. */
   bisection?: BisectResult | null;
@@ -123,6 +126,15 @@ export function foundBeforeHint(s: SessionJson): { found: number; total: number;
   let found = 0;
   for (const e of n.events) if (e.r === "lit" && onSide[e.id] && e.t < until) found++;
   return { found, total, side };
+}
+
+/** Table finds on each side that came after a hint, and all finds there. Null for older sessions, which didn't keep it.
+ *  A researcher suggested reporting cued and uncued finds apart: if the person starts waiting for the bell rather than
+ *  searching, the cued share rises while the totals look fine. */
+export function findsAfterHint(s: SessionJson): { left: number; leftHits: number; right: number; rightHits: number } | null {
+  const c = s.near.cuedFinds;
+  if (!c) return null;
+  return { left: c.left, leftHits: s.near.leftHits, right: c.right, rightHits: s.near.rightHits };
 }
 
 export function simpleLine(s: SessionJson): string {

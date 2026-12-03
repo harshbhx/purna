@@ -97,12 +97,20 @@ function field(v: unknown, path: string): void {
     num(o, "yaw", p, -180, 180);
     if (o.slip !== undefined) bool(o, "slip", p);
     if (o.hand !== undefined) oneOf(o, "hand", p, ["L", "R"]);
+    if (o.cued !== undefined) bool(o, "cued", p);
   });
   if (f.possibleSlips !== undefined) int(f, "possibleSlips", path, 0, 1000);
   if (f.hands !== undefined) {
     const h = obj(f.hands, `${path}.hands`);
     int(h, "left", `${path}.hands`, 0, MAX_EVENTS);
     int(h, "right", `${path}.hands`, 0, MAX_EVENTS);
+  }
+  if (f.cuedFinds !== undefined) {
+    const cf = obj(f.cuedFinds, `${path}.cuedFinds`);
+    int(cf, "left", `${path}.cuedFinds`, 0, 1000);
+    int(cf, "right", `${path}.cuedFinds`, 0, 1000);
+    if (num(cf, "left", `${path}.cuedFinds`) > num(f, "leftHits", path)) bad(`${path}.cuedFinds.left`, "more than leftHits");
+    if (num(cf, "right", `${path}.cuedFinds`) > num(f, "rightHits", path)) bad(`${path}.cuedFinds.right`, "more than rightHits");
   }
   for (const k of ["leftHits", "leftTotal", "rightHits", "rightTotal", "fpChipLeft", "fpChipRight", "revisits", "crossings"]) {
     int(f, k, path, 0, 1000);
@@ -150,6 +158,7 @@ export function validateSession(v: unknown): SessionJson {
   if (st.hand !== undefined) oneOf(st, "hand", "session.settings", ["L", "R", "either"]);
   if (st.feedback !== undefined) oneOf(st, "feedback", "session.settings", ["replay", "simple"]);
   if (st.adaptiveDelay !== undefined) bool(st, "adaptiveDelay", "session.settings");
+  if (st.alertTone !== undefined) bool(st, "alertTone", "session.settings");
   field(s.near, "session.near");
   if (s.far !== null) field(s.far, "session.far");
   if (s.drift !== null) {
@@ -202,6 +211,10 @@ export function validateSession(v: unknown): SessionJson {
   }
   if (c.delayEndS !== undefined) num(c, "delayEndS", "session.cues", 0, 60);
   if (c.firstHintS !== undefined && c.firstHintS !== null) num(c, "firstHintS", "session.cues", 0, 3600);
+  if (c.centreTones !== undefined) {
+    int(c, "centreTones", "session.cues", 0, 10000);
+    if (num(c, "centreTones", "session.cues") > num(c, "hint1", "session.cues")) bad("session.cues.centreTones", "more than hint1");
+  }
   if (s.soundCheck !== undefined) {
     const sc = obj(s.soundCheck, "session.soundCheck");
     for (const k of ["leftCorrect", "leftTotal", "rightCorrect", "rightTotal", "wrongSide", "missed"]) int(sc, k, "session.soundCheck", 0, 100);

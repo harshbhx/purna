@@ -325,7 +325,8 @@ export class PurnaController extends BaseScriptComponent {
       // The cue mode leaves out the sense that may mislead: bell only rings twice, beam only stays silent.
       if (f.cue === "hint1") {
         this.hint1++;
-        if (f.cueSound) this.ringBell();
+        // A centre tone (setting alertTone): the bell from straight ahead, no beam (the engine clears cueLight).
+        if (f.cueSound) this.ringBell(f.cueCentre === true);
         if (f.cueLight) this.beam.pulse(2);
       } else if (f.cue === "hint2") {
         this.hint2++;
@@ -508,7 +509,7 @@ export class PurnaController extends BaseScriptComponent {
     this.replayView.play(points, this.engine.attention());
   }
 
-  private ringBell() {
+  private ringBell(centre = false) {
     this.bellCount++;
     if (!this.field) return;
     const base = this.tableCenter();
@@ -516,7 +517,7 @@ export class PurnaController extends BaseScriptComponent {
       const s = this.engine.settings;
       this.bellAudio.volume = Math.min(1, BELL_GAIN[s.bellVolume] * (s.large ? 1.3 : 1) * 0.6);
     }
-    this.playAt(this.bellAudio, new vec3(base.x + this.bellX, base.y + 3, base.z));
+    this.playAt(this.bellAudio, new vec3(base.x + (centre ? 0 : this.bellX), base.y + 3, base.z));
   }
 
   /** A pinch (SIK trigger, or a test) on one diya. The engine decides what it means. */

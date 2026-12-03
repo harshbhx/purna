@@ -10,6 +10,11 @@
 // and stays between half and double the therapist's starting wait (never under 2 s, unless the therapist started
 // lower, and never over 30 s).
 // Every wait a hint actually used is logged, so the timing can be studied rather than assumed.
+//
+// Centre tone (CueOptions.alertEvery): alerting alone, with no direction, may also reduce the bias, and some
+// people find a plain tone calming rather than guiding. When on, every `alertEvery`-th Hint 1 is a tone from
+// the middle instead of the bell from the neglected side, and the beam doesn't rise for it. Each one is
+// counted, so a therapist can compare spells that started with a centre tone against spells that didn't.
 
 import { Cue, Side, clamp, round1 } from "./PurnaTypes";
 
@@ -60,6 +65,8 @@ export interface CueOptions {
   adaptive?: boolean;
   /** False when the hint is the bell alone: the beam stays off and hints never raise it. Default true. */
   light?: boolean;
+  /** Every this-many-th Hint 1 is a centre tone (no direction, no beam). 0 = never (the default). */
+  alertEvery?: number;
 }
 
 export class CueTracker {
@@ -76,6 +83,9 @@ export class CueTracker {
   private h1 = 0;
   private h2 = 0;
   private side: Side;
+  private readonly alertEvery: number;
+  private centre = 0;
+  private lastCentre = false;
 
   constructor(delayS: number, beamStart: number, side: Side = "L", opts: CueOptions = {}) {
     this.delayS = delayS;
@@ -83,6 +93,7 @@ export class CueTracker {
     this.adaptive = opts.adaptive === true;
     this.light = opts.light !== false;
     this.side = side;
+    this.alertEvery = opts.alertEvery && opts.alertEvery > 0 ? Math.floor(opts.alertEvery) : 0;
     this.beam = this.light ? Math.round(clamp(beamStart, 0, 3)) : 0;
   }
 
@@ -103,6 +114,14 @@ export class CueTracker {
   }
   get hint2Count(): number {
     return this.h2;
+  }
+  /** Hint 1s that were a centre tone. */
+  get centreToneCount(): number {
+    return this.centre;
+  }
+  /** True when the most recent Hint 1 was a centre tone. */
+  get lastHintCentre(): boolean {
+    return this.lastCentre;
   }
   /** True while the current stuck spell has already had a hint. */
   get hintedThisSpell(): boolean {
@@ -154,7 +173,9 @@ export class CueTracker {
       this.spellLevel = 1;
       this.h1++;
       if (this.waits.length < MAX_WAITS_LOGGED) this.waits.push(round1(this.delayS));
-      if (this.light) this.beam = Math.min(3, this.beam + 1);
+      this.lastCentre = this.alertEvery > 0 && this.h1 % this.alertEvery === 0;
+      if (this.lastCentre) this.centre++;
+      else if (this.light) this.beam = Math.min(3, this.beam + 1);
       return "hint1";
     }
     this.spellLevel = 2;
