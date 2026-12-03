@@ -4,12 +4,13 @@
 // The bowl is lathe-turned in two halves (left x<0, right x>0) so one half can be dropped by the feel-neglect view:
 //   - a shallow bowl with a rounded rim and an oil surface,
 //   - a pinched spout on the right (+x) like a classic clay lamp,
-//   - a chipped half has a clean notch cut out of the rim, with the fresh break showing paler clay.
+//   - a chipped half has a clean notch cut out of the rim, in the same clay as the rest: whole and chipped
+//     differ only in shape, never in colour, so finding them takes spatial attention, not colour discrimination.
 // Lighting is baked into the vertex colours (a fixed soft light from upper left), so the shape reads in the Preview
 // and on the additive display without relying on the scene's lights.
 
 const CLAY = [0.914, 0.639, 0.42]; // clay #E9A36B
-const RIM = [1, 0.851, 0.69]; // clayRim #FFD9B0: the fresh break
+const RIM = [1, 0.851, 0.69]; // clayRim #FFD9B0: kept for reference; chips no longer use it (tint stays 0)
 const OIL = [0.5, 0.2, 0.05];
 const LIGHT = normalize3([-0.35, 0.85, 0.4]);
 
@@ -120,7 +121,7 @@ function bowlHalf(side: "L" | "R", chipped: boolean): RenderMesh {
       let y = BOWL[j][1];
       let x = r * c;
       let z = r * s;
-      let tint = 0;
+      const tint = 0;
       // Spout: the rim pulls out and pinches on the right.
       if (side === "R") {
         const g = Math.exp(-Math.pow(th / 0.42, 2));
@@ -129,14 +130,13 @@ function bowlHalf(side: "L" | "R", chipped: boolean): RenderMesh {
         z *= 1 - 0.45 * g * w;
         y += 0.012 * g * w;
       }
-      // Chip: a clean notch cut down to the oil floor, fresh break showing paler clay.
+      // Chip: a clean notch cut down to the oil floor. The break keeps the body's clay colour (tint stays 0).
       if (chipped) {
         let d = Math.abs(th - centre);
         if (d > Math.PI) d = Math.abs(d - 2 * Math.PI);
         const f = Math.max(0, Math.min(1, (NOTCH_HALF - d) / 0.1));
         if (f > 0 && y > NOTCH_FLOOR) {
           y = NOTCH_FLOOR + (y - NOTCH_FLOOR) * (1 - f);
-          tint = Math.max(tint, f);
         }
       }
       raw.pos.push([x, y, z]);

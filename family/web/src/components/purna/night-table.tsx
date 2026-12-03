@@ -40,10 +40,12 @@ export function Lamp({ it, lit }: { it: Drawable; lit: boolean }) {
       </g>
     );
   }
+  // The same lamp, filled in the same clay, with a wide wedge missing: the rim is gone from just past the middle
+  // down to the shoulder. Whole and chipped differ only in shape, never in colour or fill, so finding the chipped
+  // ones takes looking at each side of each lamp, not telling colours apart. A gap on the right takes the spout.
   const d = it.chip === "L"
-    // A wide gap: the rim is missing from just past the middle down to the shoulder, so it reads at a glance.
-    ? "M-0.9,-1.15 Q0.6,-1.45 2.6,-0.9 L3.1,-0.2 Q2.6,2.3 0,2.4 Q-1.95,2.33 -2.72,0.9"
-    : "M0.9,-1.15 Q-0.6,-1.45 -2.6,-0.9 L-3.1,-0.2 Q-2.6,2.3 0,2.4 Q1.95,2.33 2.72,0.9";
+    ? "M-0.9,-1.15 Q0.6,-1.45 2.6,-0.9 L4.2,-0.9 L3.1,-0.2 Q2.6,2.3 0,2.4 Q-1.95,2.33 -2.72,0.9 Z"
+    : "M0.9,-1.15 Q-0.6,-1.45 -2.6,-0.9 L-3.1,-0.2 Q-2.6,2.3 0,2.4 Q1.95,2.33 2.72,0.9 Z";
   return (
     <g className="nt-lamp nt-chip" transform={place(it)} data-id={it.id}>
       <path className="nt-bowl" d={d} />
