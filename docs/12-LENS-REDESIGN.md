@@ -41,6 +41,8 @@ The person is Ramesh, 64, seated at his own table after a stroke, with his daugh
 6. **The report card.** A real panel (UI Kit frame) floating 12 cm above the far edge of the table, tilted toward the eyes, never covering the lamps. Four tiles with a big number and a small label each; left vs right as two bars (amber left, blue right, as on the site). Three real UI Kit buttons, at least 4 cm tall: **Replay**, **Send to family**, **Done**. "Practice result, not a diagnosis." stays under the tiles.
 7. **Calm feedback.** Lit = warm tone and the flame. Chipped = soft tick and a 3 mm dip. No red, no buzz, no score or timer during the task (unchanged).
 
+8. **Bell from the middle (already wired, check it).** With the setting `alertTone`, every second Hint 1 has `f.cueCentre`: `PurnaController.ringBell(true)` plays the bell at the table's centre line with no beam. Check in the Preview that it sounds from straight ahead.
+
 Keep everything else: the engine (`Assets/Scripts/Core`) is untouched, hints point to the side and never to a diya, nothing changes brightness more than three times a second.
 
 ## 4. Done means
