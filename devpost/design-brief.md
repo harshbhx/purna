@@ -48,7 +48,7 @@ Ramesh, 64, had a right-side stroke in March and now misses the left half of his
 - Look to light (setup toggle, off by default) for people who can't pinch: holding the head on a diya for 1.5 s fills a ring around it and then counts as a pinch; chipped diyas still only tick. Everything else, hints and replay included, is unchanged.
 - Large and clear (setup toggle, off by default) for low vision or hearing: diyas 30% bigger (the engine spaces them), a brighter table, thicker outlines, a louder bell.
 - Pause: an open palm facing him for half a second, or a Pause button on a small panel at the table's near edge, pauses everything; the diyas dim and one line says "Paused. Open your palm or press Resume when ready." The hint clock stops too.
-- Line halving (optional warm-up, before the table): one thin warm line at a time lies on the table, 18–30 cm long; a marker follows the ray along it and a pinch marks where he thinks the middle is. Five lines, 40 s at most, no score or colour for right or wrong.
+- Line halving (optional warm-up, before the table): one thin warm line at a time lies on the table, 30–40 cm long; a marker follows the ray along it and a pinch marks where he thinks the middle is. Five lines, 40 s at most, no score or colour for right or wrong.
 - How did it feel: before the report card, three big buttons, Fine, Tired and Dizzy. Dizzy also shows "Stop for today. Take the glasses off and sit quietly. If it's sudden or comes with a stroke sign, call your emergency number."
 
 ## When things show

@@ -123,6 +123,7 @@ This is a proposal, not a study that has started. It would need ethics approval 
 - **Before it: set the wait from data.** The wait before the bell is in effect a threshold between ordinary searching and a neglect-related delay. Set its default from a few sessions with healthy older adults and stroke survivors without neglect, not by choice.
 - **Tracked across sessions:** how many lamps on the neglected side are found before the first hint, with the hint delay and difficulty kept the same, so a rise means the person is starting to search that side on their own. Purna reports it as "Found before the first hint".
 - **Transfer and dose:** an everyday check with no cue (finding objects on a real tray) before and after, and, later, whether shorter, more frequent sessions beat the same weekly time in fewer sittings. Four minutes is a starting point, not a dose.
+- **Against an everyday scale, and beyond it:** compare change in Purna's numbers with change on the Catherine Bergego Scale (inside KF-NAP Plus) over the weeks, for convergent validity. But study what the scales don't capture too, as measures in their own right: how far and how often the head turns, the search path, and where on the table omissions fall (the attention map), and how each changes during rehabilitation.
 - **Training kept apart from assessment:** Purna's own numbers are never the outcome. People who practise one task get better at that task, so a gain on Purna could be task learning rather than less neglect; only the independent assessments can show transfer to daily life.
 - **A check on learning the task:** people can learn a cancellation task, especially with no time limit. So the before-and-after tests also include a timed task that is hard to learn by heart, such as a speeded target-or-distractor detection task in the style of Starry Night, where targets and distractors appear in a pseudo-random order.
 - **Do the lamps stay put?** The lamps are anchored to the table by the glasses, so placement should repeat across sessions. Measure how far they drift within a session, as the head moves, and after the glasses are taken off and put back on, before comparing one session with the next.
@@ -130,4 +131,4 @@ This is a proposal, not a study that has started. It would need ethics approval 
 
 If you can help design or host this, please read [For clinicians](#clinicians) or write to [harshbhx@gmail.com](mailto:harshbhx@gmail.com).
 
-Last reviewed: 2 December 2026.
+Last reviewed: 4 December 2026.

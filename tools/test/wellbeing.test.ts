@@ -1,7 +1,7 @@
 // Line halving, pause and rest, the comfort check, possible slips, large mode and look-to-light:
 // the features that make a short session safer and its numbers easier to trust.
 import { describe, expect, it } from "vitest";
-import { BISECT_LINES, bisectResult, deviationPct, planBisection } from "../../Assets/Scripts/Core/Bisect";
+import { BISECT_LINES, BISECT_MAX_CM, BISECT_MIN_CM, bisectResult, deviationPct, planBisection } from "../../Assets/Scripts/Core/Bisect";
 import { briefOf, chooseNext, suggestNext } from "../../Assets/Scripts/Core/Next";
 import { PurnaEngine } from "../../Assets/Scripts/Core/PurnaEngine";
 import { BREAK_AFTER_S, DWELL_S, LARGE_SCALE, NEAR_FIELD, PRESETS, withDefaults } from "../../Assets/Scripts/Core/PurnaTypes";
@@ -21,8 +21,8 @@ describe("line halving", () => {
       for (const l of lines) {
         expect(l.x0).toBeGreaterThanOrEqual(-half - 1e-9);
         expect(l.x1).toBeLessThanOrEqual(half + 1e-9);
-        expect(l.x1 - l.x0).toBeGreaterThanOrEqual(18);
-        expect(l.x1 - l.x0).toBeLessThanOrEqual(30);
+        expect(l.x1 - l.x0).toBeGreaterThanOrEqual(BISECT_MIN_CM - 0.11);
+        expect(l.x1 - l.x0).toBeLessThanOrEqual(BISECT_MAX_CM + 0.11);
         expect(Math.abs(l.u)).toBeLessThan(NEAR_FIELD.depth / 2);
         expect(l.mark).toBeNull();
       }

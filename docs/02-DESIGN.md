@@ -36,7 +36,7 @@ All values are display colours on an additive screen. Never below ~20% brightnes
 | Token | Hex | Use |
 |---|---|---|
 | clay | `#E9A36B` | Diya body (unlit and lit) |
-| clayRim | `#FFD9B0` | Diya rim highlight; chipped edge outline |
+| clayRim | `#FFD9B0` | Not used on diyas: whole and chipped share `clay` (shape is the only difference) |
 | flameCore | `#FFF4C9` | Flame centre |
 | flame | `#FFB938` | Flame body, lit glow |
 | beam | `#FFB347` | Beam at level 3 (opacity 0.9 / 0.6 / 0.35 / 0 for levels 3–0) |
@@ -47,7 +47,7 @@ All values are display colours on an additive screen. Never below ~20% brightnes
 | textSoft | `#F3D9BD` | Secondary text |
 | table | `#CFC6BA` at 35% | Stand-in table (matte, low contrast so diyas stay brightest) |
 
-Chipped diyas: a clean wedge (about 70° of the rim) removed on the left or right side, with the cut edge outlined in `clayRim`. Readable at 65 cm; never shown as a dark patch.
+Chipped diyas: a clean wedge (about 80° of the rim) removed on the left or right side, in the same clay as the body. Whole and chipped differ only in shape, never in colour, fill or outline, so telling them apart takes attention to each side of each lamp rather than colour discrimination (advice from a neuropsychologist, 3 Dec 2026). The same rule holds on /play and for cups and apples: a bitten apple's bite is lined with the same skin. Readable at 65 cm; never shown as a dark patch.
 
 ## 4. Type (Lens)
 

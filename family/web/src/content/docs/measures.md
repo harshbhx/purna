@@ -53,7 +53,7 @@ All positions are in centimetres on the table, with x negative to the left. A di
 | Found after a hint | Whole diyas on each side lit after a hint in that stuck spell, out of all lit there; the rest were found on the person's own. A rising share can mean the person waits for the bell instead of searching, even while the totals look fine. Empty for older sessions |
 | Bell from the middle | Only with that option on: how many first hints were the bell from straight ahead (no direction, no beam) instead of from the neglected side |
 | Head turn | Maximum yaw left and right; share of samples turned more than 5° left. Sampled at most 10 times a second |
-| Line halving | Five lines 18–30 cm long at varied positions. Per line: (mark − midpoint) / (half the length) × 100; positive = right of true. Reported: the mean over marked lines; unmarked lines are left out |
+| Line halving | Five lines 30–40 cm long at varied positions, centred on the table as a set. Per line: (mark − midpoint) / (half the length) × 100; positive = right of true. Reported: the mean over marked lines; unmarked lines are left out |
 | Possible slip | A chipped pinch within 1 s and 12 cm of the previous lit pinch. Flagged, never removed from the chipped counts |
 | Rests | Number of pauses and seconds paused; all timings (session length, time by third, hint delays) use active time only |
 | Comfort | Fine, Tired or Dizzy, tapped after the session. Not a measure of performance; used to read the trend and to set the next suggestion |
