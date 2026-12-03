@@ -19,6 +19,7 @@
     "cueMode": "both",
     "adaptiveDelay": false,
     "bellVolume": "normal",
+    "alertTone": false,
     "feedback": "replay",
     "hand": "either"
   },
@@ -271,7 +272,8 @@
         "t": 14.6,
         "id": 22,
         "r": "lit",
-        "yaw": 19.5
+        "yaw": 19.5,
+        "cued": true
       },
       {
         "t": 15.7,
@@ -304,7 +306,11 @@
       1,
       1.1
     ],
-    "possibleSlips": 0
+    "possibleSlips": 0,
+    "cuedFinds": {
+      "left": 1,
+      "right": 0
+    }
   },
   "far": null,
   "drift": null,

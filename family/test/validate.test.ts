@@ -103,6 +103,10 @@ describe("validateSession", () => {
     s.cues.waits = [6, 4.5, 3.8];
     s.cues.delayEndS = 3.8;
     s.cues.firstHintS = 41.5;
+    s.settings.alertTone = true;
+    s.cues.centreTones = 0;
+    s.near.cuedFinds = { left: 0, right: 0 };
+    s.near.events[0].cued = true;
     s.soundCheck = { leftCorrect: 1, leftTotal: 3, rightCorrect: 3, rightTotal: 3, wrongSide: 1, missed: 1, suggested: "light" };
     expect(reason(s)).toBe("ok");
     const old = fresh();
@@ -127,6 +131,11 @@ describe("validateSession", () => {
       [(x) => { x.cues.delayEndS = 99; }, "session.cues.delayEndS"],
       [(x) => { x.cues.firstHintS = -2; }, "session.cues.firstHintS"],
       [(x) => { x.cues.firstHintS = "soon"; }, "session.cues.firstHintS"],
+      [(x) => { x.settings.alertTone = "yes"; }, "session.settings.alertTone"],
+      [(x) => { x.cues.centreTones = x.cues.hint1 + 1; }, "session.cues.centreTones"],
+      [(x) => { x.near.events[0].cued = 1; }, "cued"],
+      [(x) => { x.near.cuedFinds = { left: x.near.leftHits + 1, right: 0 }; }, "session.near.cuedFinds.left"],
+      [(x) => { x.near.cuedFinds = { left: 0, right: -1 }; }, "session.near.cuedFinds"],
       [(x) => { x.soundCheck = { leftCorrect: 4, leftTotal: 3, rightCorrect: 0, rightTotal: 3, wrongSide: 0, missed: 0, suggested: "both" }; }, "session.soundCheck.leftCorrect"],
       [(x) => { x.soundCheck = { leftCorrect: 1, leftTotal: 3, rightCorrect: 0, rightTotal: 3, wrongSide: 0, missed: 0, suggested: "loud" }; }, "session.soundCheck.suggested"],
       [(x) => { x.soundCheck = "passed"; }, "session.soundCheck"],

@@ -15,6 +15,8 @@ export interface PinchEvent {
   slip?: boolean;
   /** The hand that pinched, when the glasses could tell (older builds and the browser leave it out). */
   hand?: Hand;
+  /** On a lit event: the find came after a hint in its stuck spell (left out when the person found it on their own). */
+  cued?: boolean;
 }
 
 export interface ItemJson {
@@ -48,6 +50,8 @@ export interface FieldResult {
   possibleSlips?: number;
   /** Pinches by each hand, when any pinch recorded its hand. */
   hands?: { left: number; right: number };
+  /** Whole items found after a hint, by side (the rest were found with no hint). Absent in older sessions. */
+  cuedFinds?: { left: number; right: number };
 }
 
 /** A chipped pinch this soon after a lit one, this close to it, is flagged as a possible slip. */
@@ -117,6 +121,8 @@ export function fieldResult(field: Field, items: Item[], events: PinchEvent[], e
   const map = byId(items);
   const lit: Item[] = [];
   const litTimes: number[] = [];
+  let cuedL = 0;
+  let cuedR = 0;
   const chippedSeen: { [id: number]: boolean } = {};
   let fpL = 0;
   let fpR = 0;
@@ -127,6 +133,10 @@ export function fieldResult(field: Field, items: Item[], events: PinchEvent[], e
     if (e.r === "lit" && it.kind === "whole") {
       lit.push(it);
       litTimes.push(e.t);
+      if (e.cued === true) {
+        if (it.side === "L") cuedL++;
+        else cuedR++;
+      }
     } else if (e.r === "chipped" && it.kind === "chipped" && !chippedSeen[it.id]) {
       chippedSeen[it.id] = true;
       if (it.chip === "L") fpL++;
@@ -177,6 +187,7 @@ export function fieldResult(field: Field, items: Item[], events: PinchEvent[], e
       const o: PinchEvent = { t: Math.round(e.t * 100) / 100, id: e.id, r: e.r, yaw: round1(e.yaw) };
       if (e.slip) o.slip = true;
       if (e.hand === "L" || e.hand === "R") o.hand = e.hand;
+      if (e.cued === true) o.cued = true;
       return o;
     }),
     leftHits,
@@ -194,6 +205,7 @@ export function fieldResult(field: Field, items: Item[], events: PinchEvent[], e
     meanStepCm: step === null ? null : round1(step),
     timeByColumnS: [0, 1, 2].map((c) => (counts[c] === 0 ? null : round1(sums[c] / counts[c]))),
     possibleSlips: events.filter((e) => e.slip === true).length,
+    cuedFinds: { left: cuedL, right: cuedR },
   };
   const leftHand = events.filter((e) => e.hand === "L").length;
   const rightHand = events.filter((e) => e.hand === "R").length;

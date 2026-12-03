@@ -50,6 +50,8 @@ All positions are in centimetres on the table, with x negative to the left. A di
 | Search started | Normalised x of the first whole diya lit, 2·(x − xmin)/(xmax − xmin) − 1, named by third (left < −⅓ < middle < ⅓ < right). Typical searchers usually start on the left; a start on the far side from the neglected one is among the most sensitive signs of neglect in cancellation tests, sometimes with no omissions at all (Azouvi et al., 2002). Worked out from the session's own events, so older sessions have it too |
 | Time by third | Mean seconds to find a diya in the left, centre and right thirds (time since the previous find or the start) |
 | Hints | Hint 1 (bell + pulse) and hint 2 (sweep) counts |
+| Found after a hint | Whole diyas on each side lit after a hint in that stuck spell, out of all lit there; the rest were found on the person's own. A rising share can mean the person waits for the bell instead of searching, even while the totals look fine. Empty for older sessions |
+| Bell from the middle | Only with that option on: how many first hints were the bell from straight ahead (no direction, no beam) instead of from the neglected side |
 | Head turn | Maximum yaw left and right; share of samples turned more than 5° left. Sampled at most 10 times a second |
 | Line halving | Five lines 18–30 cm long at varied positions. Per line: (mark − midpoint) / (half the length) × 100; positive = right of true. Reported: the mean over marked lines; unmarked lines are left out |
 | Possible slip | A chipped pinch within 1 s and 12 cm of the previous lit pinch. Flagged, never removed from the chipped counts |

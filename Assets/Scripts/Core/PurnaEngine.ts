@@ -52,6 +52,8 @@ export interface EngineFrame {
   cueSound: boolean;
   /** Show the beam pulse or sweep for a hint (cue mode "both" or "light"). */
   cueLight: boolean;
+  /** On a Hint 1 frame: this hint is a centre tone. Play the bell from the middle (no pan) and show no beam. */
+  cueCentre?: boolean;
   /** The wait before the next Hint 1 (seconds): fixed, or following the person's pace when adaptive. */
   cueDelayS: number;
   drift?: DriftFrameItem[];
@@ -127,6 +129,7 @@ export class PurnaEngine {
     this.cues = new CueTracker(this.settings.hintDelayS, this.settings.beamStart, this.settings.side, {
       adaptive: this.settings.adaptiveDelay,
       light: this.settings.cueMode !== "sound",
+      alertEvery: this.settings.alertTone && this.settings.cueMode !== "light" ? 2 : 0,
     });
     if (this.settings.bisect) {
       this.tasks.push("bisect");
@@ -335,7 +338,12 @@ export class PurnaEngine {
     }
     const cue = this.cues.update(t, this.darkSideWhole(p));
     if (cue === "hint1" && p === "near" && this.firstHintNearS === null) this.firstHintNearS = Math.round(elapsed * 10) / 10;
-    return this.frame(false, cue);
+    const f = this.frame(false, cue);
+    if (cue === "hint1" && this.cues.lastHintCentre) {
+      f.cueCentre = true;
+      f.cueLight = false;
+    }
+    return f;
   }
 
   private driftFrame(elapsed: number): DriftFrameItem[] {
@@ -415,7 +423,10 @@ export class PurnaEngine {
         return "revisit";
       }
       st.lit.push(item.id);
-      st.events.push(withHand({ t: tt, id: item.id, r: "lit", yaw }, hand));
+      const ev: PinchEvent = withHand({ t: tt, id: item.id, r: "lit", yaw }, hand);
+      // Found after a hint in this stuck spell, or on the person's own: kept apart, so the two can be compared.
+      if (this.cues.hintedThisSpell) ev.cued = true;
+      st.events.push(ev);
       this.cues.onLit(t, item.side);
       return "lit";
     }
@@ -472,7 +483,7 @@ export class PurnaEngine {
       settings: {
         preset: s.preset, hintDelayS: s.hintDelayS, beamStart: s.beamStart, drift: s.drift, far: s.far, seed: s.seed,
         side: s.side, theme: s.theme, bisect: s.bisect, large: s.large, input: s.input,
-        cueMode: s.cueMode, adaptiveDelay: s.adaptiveDelay, bellVolume: s.bellVolume, feedback: s.feedback, hand: s.hand,
+        cueMode: s.cueMode, adaptiveDelay: s.adaptiveDelay, bellVolume: s.bellVolume, alertTone: s.alertTone, feedback: s.feedback, hand: s.hand,
       },
       near: this.result("near"),
       far: s.far ? this.result("far") : null,
@@ -485,6 +496,7 @@ export class PurnaEngine {
       summary: "",
     };
     json.cues.firstHintS = this.firstHintNearS;
+    if (s.alertTone) json.cues.centreTones = this.cues.centreToneCount;
     if (s.bisect) json.bisection = bisectResult(this.lines, this.corrections);
     if (this.pauses > 0) json.rest = { pauses: this.pauses, pausedS: Math.round(this.pausedTotal * 10) / 10 };
     if (this.comfortValue) json.comfort = this.comfortValue;

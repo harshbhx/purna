@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PurnaEngine, makeSessionId } from "../../Assets/Scripts/Core/PurnaEngine";
 import { Item } from "../../Assets/Scripts/Core/PurnaTypes";
-import { LOG_PREFIX, SESSION_SCHEMA, foundBeforeHint, logLine, parseLogLine } from "../../Assets/Scripts/Core/Report";
+import { LOG_PREFIX, SESSION_SCHEMA, findsAfterHint, foundBeforeHint, logLine, parseLogLine } from "../../Assets/Scripts/Core/Report";
 
 const ISO = "2026-12-03T09:30:12.000Z";
 const whole = (items: Item[], side?: "L" | "R") => items.filter((i) => i.kind === "whole" && (!side || i.side === side));
@@ -146,10 +146,10 @@ describe("session JSON", () => {
     expect(Object.keys(r.near).sort()).toEqual(
       [
         "endedBy", "items", "events", "leftHits", "leftTotal", "rightHits", "rightTotal", "fpChipLeft", "fpChipRight",
-        "revisits", "egoAsym", "alloAsym", "coc", "bestR", "crossings", "meanStepCm", "timeByColumnS", "possibleSlips",
+        "revisits", "egoAsym", "alloAsym", "coc", "bestR", "crossings", "meanStepCm", "timeByColumnS", "possibleSlips", "cuedFinds",
       ].sort(),
     );
-    expect(r.settings).toEqual({ preset: "hard", hintDelayS: 6, beamStart: 3, drift: true, far: true, seed: 9, side: "L", theme: "lamps", bisect: false, large: false, input: "pinch", cueMode: "both", adaptiveDelay: false, bellVolume: "normal", hand: "either", feedback: "replay" });
+    expect(r.settings).toEqual({ preset: "hard", hintDelayS: 6, beamStart: 3, drift: true, far: true, seed: 9, side: "L", theme: "lamps", bisect: false, large: false, input: "pinch", cueMode: "both", adaptiveDelay: false, bellVolume: "normal", alertTone: false, hand: "either", feedback: "replay" });
     const line = logLine(r);
     expect(line.startsWith(LOG_PREFIX)).toBe(true);
     expect(line.length).toBeLessThan(64 * 1024);
@@ -206,5 +206,69 @@ describe("found before the first hint (a clinician's suggestion: does the person
     expect(foundBeforeHint(old)).toBeNull();
     const oldNoHint = { ...r, cues: { hint1: 0, hint2: 0, beamEnd: 1 } };
     expect(foundBeforeHint(oldNoHint)?.total).toBe(6);
+  });
+});
+
+describe("finds after a hint, kept apart from finds on the person's own (a researcher's suggestion)", () => {
+  it("marks a find that came after a hint, counts them by side, and keeps unhinted finds unmarked", () => {
+    const e = new PurnaEngine({ seed: 4127, hintDelayS: 6 });
+    e.start(0);
+    const left = whole(e.items("near"), "L"), right = whole(e.items("near"), "R");
+    let t = 0;
+    for (const it of [left[0], ...right]) { t += 1; e.tick(t, 0); e.pinch(t, it.id, 0); }
+    let hintAt = -1;
+    for (let x = t; x < t + 10; x = Math.round((x + 0.1) * 10) / 10) if (e.tick(x, 0).cue === "hint1") { hintAt = x; break; }
+    expect(hintAt).toBeGreaterThan(t);
+    e.pinch(hintAt + 1, left[1].id, 20);   // after the hint
+    e.tick(hintAt + 1.5, 0);
+    e.pinch(hintAt + 2, left[2].id, 20);   // a new spell began at the last find: on their own again
+    e.finish(hintAt + 3);
+    const r = e.report(ISO, "s_cued");
+    const lit = r.near.events.filter((ev) => ev.r === "lit");
+    expect(lit.filter((ev) => ev.cued === true).map((ev) => ev.id)).toEqual([left[1].id]);
+    expect(r.near.cuedFinds).toEqual({ left: 1, right: 0 });
+    expect(findsAfterHint(r)).toEqual({ left: 1, leftHits: 3, right: 0, rightHits: right.length });
+  });
+
+  it("is unknown for older sessions", () => {
+    const e = new PurnaEngine({ seed: 4127 });
+    e.start(0);
+    e.finish(1);
+    const r = e.report(ISO, "s_old");
+    delete r.near.cuedFinds;
+    expect(findsAfterHint(r)).toBeNull();
+  });
+});
+
+describe("centre tone (alerting with no direction)", () => {
+  it("is off by default, and when on makes every second Hint 1 a centre tone with no beam", () => {
+    const off = new PurnaEngine({ seed: 4127, hintDelayS: 2 });
+    expect(off.settings.alertTone).toBe(false);
+    const e = new PurnaEngine({ seed: 4127, hintDelayS: 2, alertTone: true });
+    e.start(0);
+    const left = whole(e.items("near"), "L");
+    const centre: boolean[] = [];
+    let t = 0;
+    for (let k = 0; k < 4; k++) {
+      for (let x = t; x < t + 5; x = Math.round((x + 0.1) * 10) / 10) {
+        const f = e.tick(x, 0);
+        if (f.cue === "hint1") { centre.push(f.cueCentre === true); if (f.cueCentre) expect(f.cueLight).toBe(false); t = x; break; }
+      }
+      t += 0.5;
+      e.pinch(t, left[k].id, 0);   // ends the spell
+    }
+    expect(centre).toEqual([false, true, false, true]);
+    e.finish(t + 1);
+    const r = e.report(ISO, "s_tone");
+    expect(r.settings.alertTone).toBe(true);
+    expect(r.cues.centreTones).toBe(2);
+  });
+
+  it("stays off when hints are the beam alone", () => {
+    const e = new PurnaEngine({ seed: 4127, hintDelayS: 2, alertTone: true, cueMode: "light" });
+    e.start(0);
+    let sawCentre = false;
+    for (let x = 0; x < 10; x = Math.round((x + 0.1) * 10) / 10) if (e.tick(x, 0).cueCentre) sawCentre = true;
+    expect(sawCentre).toBe(false);
   });
 });

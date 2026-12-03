@@ -112,6 +112,7 @@ export function Play() {
   const [large, setLarge] = useState(false);
   const [cueMode, setCueMode] = useState<CueMode>("both");
   const [adaptive, setAdaptive] = useState(true);
+  const [alertTone, setAlertTone] = useState(false);
   const [bellVolume, setBellVolume] = useState<BellVolume>("normal");
   const [hand, setHand] = useState<HandChoice>("either");
   const [simple, setSimple] = useState(false);
@@ -128,7 +129,7 @@ export function Play() {
   const [, setFrame] = useState(0);
   const [phase, setPhase] = useState<string>("setup");
   const [beam, setBeam] = useState(3);
-  const [cue, setCue] = useState<"none" | "hint1" | "hint2">("none");
+  const [cue, setCue] = useState<"none" | "hint1" | "hint2" | "centre">("none");
   const [caption, setCaption] = useState("");
   const [paused, setPaused] = useState(false);
   const [breakDue, setBreakDue] = useState(false);
@@ -171,7 +172,7 @@ export function Play() {
     void unlock(); // sounds load in the background; the table never waits for them
     const e = new PurnaEngine({
       seed: Math.floor(Math.random() * 1e6), preset, hintDelayS: 6, drift: false, far: false, side, theme,
-      bisect, large, input: dwell ? "dwell" : "pinch", priorActiveS: readActive(), cueMode, adaptiveDelay: adaptive, bellVolume, hand,
+      bisect, large, input: dwell ? "dwell" : "pinch", priorActiveS: readActive(), cueMode, adaptiveDelay: adaptive, alertTone, bellVolume, hand,
       feedback: simple ? "simple" : "replay",
     });
     if (checkResult) e.setSoundCheck(checkResult);
@@ -271,7 +272,14 @@ export function Play() {
       const hs = f.cueSide === "R" ? "right" : "left";
       // Strong Feel neglect also dulls sound from the neglected side, as auditory neglect can.
       const ring = () => play("bell", f.cueSide === "R" ? 1 : -1, BELL_GAIN[e.settings.bellVolume] * (large ? 1.7 : 1) * (neglect === "strong" ? 0.4 : 1));
-      if (f.cue === "hint1") {
+      if (f.cue === "hint1" && f.cueCentre) {
+        // A centre tone: the same bell from the middle, with no direction and no beam (alerting, not orienting).
+        play("bell", 0, BELL_GAIN[e.settings.bellVolume] * (large ? 1.7 : 1));
+        setCue("centre");
+        setCaption("A bell rings from the middle.");
+        window.clearTimeout(hintTimer);
+        hintTimer = window.setTimeout(() => setCue("none"), 1400);
+      } else if (f.cue === "hint1") {
         if (f.cueSound) ring();
         setCue("hint1");
         setCaption(f.cueSound ? `A bell rings from your ${hs}.` : `The beam pulses on your ${hs}.`);
@@ -441,7 +449,7 @@ export function Play() {
   const missedOnSide = session ? (side === "R" ? session.near.rightTotal - session.near.rightHits : session.near.leftTotal - session.near.leftHits) : 0;
   const fadeTo = neglect === "strong" ? 0.62 : 0.5;
   // Bell only: the caption still says what happened, but the table shows no beam pulse or sweep.
-  const seenCue = e && e.settings.cueMode === "sound" ? "none" : cue;
+  const seenCue: "none" | "hint1" | "hint2" = (e && e.settings.cueMode === "sound") || cue === "centre" ? "none" : cue;
 
   return (
     <div className="relative flex min-h-dvh flex-col bg-background">
@@ -562,6 +570,12 @@ export function Play() {
                       <input id="opt-adaptive" type="checkbox" className="mt-1 size-4 accent-[var(--flame)]" checked={adaptive} onChange={(ev) => setAdaptive(ev.target.checked)} />
                       <span><span className="font-medium">Wait at your pace.</span> The hint starts after 6 seconds, then the wait follows how quickly you find things on your own, between 3 and 12 seconds. Off: always 6 seconds.</span>
                     </label>
+                    {cueMode !== "light" && (
+                      <label className="flex max-w-[64ch] items-start gap-3 text-[14.5px] leading-relaxed">
+                        <input id="opt-alert" type="checkbox" className="mt-1 size-4 accent-[var(--flame)]" checked={alertTone} onChange={(ev) => setAlertTone(ev.target.checked)} />
+                        <span><span className="font-medium">Sometimes a bell from the middle.</span> Every second first hint rings from straight ahead instead of your {side === "R" ? "right" : "left"}, with no beam. It only says "keep looking", not where. Some people find it calming; the report counts these hints apart.</span>
+                      </label>
+                    )}
                     <label className="flex max-w-[64ch] items-start gap-3 text-[14.5px] leading-relaxed">
                       <input id="opt-bisect" type="checkbox" className="mt-1 size-4 accent-[var(--flame)]" checked={bisect} onChange={(ev) => setBisect(ev.target.checked)} />
                       <span><span className="font-medium">Start with line halving.</span> About 30 seconds: mark the middle of five lines. Where you mark shows how far your sense of "centre" has shifted.</span>

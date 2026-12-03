@@ -139,6 +139,8 @@ export interface Settings {
   adaptiveDelay: boolean;
   /** How loud the bell rings (BELL_GAIN). */
   bellVolume: BellVolume;
+  /** Every second Hint 1 is a plain tone from the middle (alerting, no direction) instead of the side bell. Needs sound. */
+  alertTone: boolean;
   /** The hand the person means to use. */
   hand: HandChoice;
   /** What the person sees at the end: the replay, or one plain line. */
@@ -170,6 +172,7 @@ export const DEFAULT_SETTINGS: Settings = {
   cueMode: "both",
   adaptiveDelay: false,
   bellVolume: "normal",
+  alertTone: false,
   hand: "either",
   feedback: "replay",
   drift: false,
@@ -200,6 +203,7 @@ export function withDefaults(s?: Partial<Settings>): Settings {
     cueMode: DEFAULT_SETTINGS.cueMode,
     adaptiveDelay: DEFAULT_SETTINGS.adaptiveDelay,
     bellVolume: DEFAULT_SETTINGS.bellVolume,
+    alertTone: DEFAULT_SETTINGS.alertTone,
     hand: DEFAULT_SETTINGS.hand,
     feedback: DEFAULT_SETTINGS.feedback,
     drift: DEFAULT_SETTINGS.drift,
@@ -224,6 +228,7 @@ export function withDefaults(s?: Partial<Settings>): Settings {
     if (s.cueMode === "both" || s.cueMode === "sound" || s.cueMode === "light") out.cueMode = s.cueMode;
     if (typeof s.adaptiveDelay === "boolean") out.adaptiveDelay = s.adaptiveDelay;
     if (s.bellVolume === "soft" || s.bellVolume === "normal" || s.bellVolume === "loud") out.bellVolume = s.bellVolume;
+    if (typeof s.alertTone === "boolean") out.alertTone = s.alertTone;
     if (s.hand === "L" || s.hand === "R" || s.hand === "either") out.hand = s.hand;
     if (s.feedback === "replay" || s.feedback === "simple") out.feedback = s.feedback;
     if (typeof s.drift === "boolean") out.drift = s.drift;

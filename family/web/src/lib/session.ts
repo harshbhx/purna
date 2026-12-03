@@ -3,7 +3,7 @@ import { fix, pct, titleCase } from "./format";
 import type { SessionCard, SessionJson } from "./types";
 import { absoluteCoc, searchStart, thirdOf } from "../../../../Assets/Scripts/Core/Metrics";
 import { NEAR_FIELD } from "../../../../Assets/Scripts/Core/PurnaTypes";
-import { foundBeforeHint } from "../../../../Assets/Scripts/Core/Report";
+import { findsAfterHint, foundBeforeHint } from "../../../../Assets/Scripts/Core/Report";
 
 /**
  * Where the search started, in words: "Left third (−0.62)". In cancellation tests the starting point is among
@@ -122,6 +122,13 @@ export function beforeHintWords(s: SessionJson): string | null {
   return `${b.found} of ${b.total} on the ${side}` + (typeof s.cues.firstHintS === "number" ? ` (first hint at ${Math.round(s.cues.firstHintS)} s)` : " (no hint needed)");
 }
 
+/** Finds after a hint on each side, in words; null for older sessions, which didn't keep it. */
+export function afterHintWords(s: SessionJson): string | null {
+  const a = findsAfterHint(s);
+  if (!a) return null;
+  return `Left ${a.left} of ${a.leftHits} found · Right ${a.right} of ${a.rightHits} found`;
+}
+
 export function therapistRows(s: SessionJson): [string, string][] {
   const n = s.near;
   const rows: [string, string][] = [
@@ -135,6 +142,8 @@ export function therapistRows(s: SessionJson): [string, string][] {
     ["Beam start / end", `${s.settings.beamStart} / ${s.cues.beamEnd}`],
     ["Hints (first / second)", `${s.cues.hint1} / ${s.cues.hint2}`],
     ...(beforeHintWords(s) ? [["Found before the first hint", beforeHintWords(s)!] as [string, string]] : []),
+    ...(afterHintWords(s) ? [["Found after a hint", afterHintWords(s)!] as [string, string]] : []),
+    ...(s.settings.alertTone ? [["Bell from the middle", `${s.cues.centreTones ?? 0} of ${s.cues.hint1} first hints`] as [string, string]] : []),
     ["Table ended by", n.endedBy],
     ["Left found", `${n.leftHits}/${n.leftTotal} (${pct(n.leftTotal ? n.leftHits / n.leftTotal : null)})`],
     ["Right found", `${n.rightHits}/${n.rightTotal} (${pct(n.rightTotal ? n.rightHits / n.rightTotal : null)})`],
