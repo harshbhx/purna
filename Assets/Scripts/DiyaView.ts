@@ -1,6 +1,6 @@
 // DiyaView: one clay diya on the table (whole, or chipped on its left or right).
 // Built from real geometry (DiyaMesh): a lathe-turned bowl with a pinched spout, an oil surface, and for the
-// chipped ones a clean notch with the fresh break showing paler clay. Lit: a teardrop flame with a hot core,
+// chipped ones a clean notch in the same clay (shape only, no colour cue). Lit: a teardrop flame with a hot core,
 // glowing oil and a soft halo on the table. Pure view: the engine decides what a pinch means; this class only
 // draws and sounds the result.
 

@@ -253,7 +253,7 @@
 .nt-top { fill: oklch(0.25 0.04 300); stroke: oklch(0.36 0.05 300); stroke-width: .5; }
 .nt-mid { stroke: oklch(0.45 0.05 300); stroke-width: .25; stroke-dasharray: 1 1.2; }
 .nt-bowl { fill: oklch(0.44 0.07 42); transition: fill .5s; }
-.nt-chip .nt-bowl { fill: none; stroke: oklch(0.64 0.07 45); stroke-width: .55; }
+/* Chipped items share the whole ones' fill: they differ only in shape (the gap), never in colour. */
 .nt-flame { fill: #ffb23f; opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; transform: scale(.4); transition: opacity .35s, transform .45s; }
 .nt-glow { fill: url(#nt-glow); opacity: 0; transition: opacity .6s; }
 .nt-lamp.lit .nt-bowl { fill: oklch(0.66 0.17 45); }
@@ -287,7 +287,6 @@
 .diya-btn { cursor: pointer; outline: none; }
 .diya-btn:focus-visible .hit { fill: rgb(255 255 255 / .1); stroke: #fff; stroke-width: .4; }
 .diya-btn .nt-bowl { fill: #8a6a55; }
-.diya-btn .nt-chip .nt-bowl { fill: none; stroke: #c99a78; stroke-width: .7; }
 .diya-btn .nt-lamp.lit .nt-bowl { fill: oklch(0.66 0.17 45); }
 .nt-lamp.lit .nt-flame { filter: drop-shadow(0 0 1.2px oklch(0.9 0.12 80)); }
 @keyframes beam-pulse { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
@@ -508,14 +507,12 @@ a.term:hover, a.term:focus-visible { text-decoration-style: solid; text-decorati
 .diya-btn .nt-apple .nt-bowl { fill: #b3332b; }
 .nt-lamp.nt-apple.lit .nt-bowl, .diya-btn .nt-lamp.nt-apple.lit .nt-bowl { fill: #e3ac3c; }
 .nt-stem { stroke: #6b4426; stroke-width: .4; stroke-linecap: round; fill: none; }
-.diya-btn .nt-chip.nt-cup .nt-bowl, .diya-btn .nt-chip.nt-apple .nt-bowl { fill: none; stroke: #e3d4c4; stroke-width: .7; }
 @media (prefers-reduced-motion: reduce) { .nt-steam, .nt-tea { transition: none; } }
 @keyframes beam-sweep-right { 0% { transform: translateX(0); } 50% { transform: translateX(-30px); } 100% { transform: translateX(0); } }
 .beam-sweep-right { animation-name: beam-sweep-right; }
 @media (prefers-reduced-motion: reduce) { .beam-sweep-right { animation: none; } }
 /* Large and clear (top-down table): brighter items and bolder outlines. */
 svg.hc .nt-lamp .nt-bowl { filter: brightness(1.35) saturate(1.1); }
-svg.hc .diya-btn .nt-chip .nt-bowl { stroke-width: 1.1; stroke: #fff4e6; }
 svg.hc .nt-lamp.lit .nt-flame { filter: brightness(1.2); }
 .slip-mark { fill: var(--flame); font-weight: 700; }
 /* One-page therapist summary: hidden on screen; when printing it, only the sheet shows, on one A4 page. */
