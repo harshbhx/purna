@@ -46,7 +46,7 @@ The checks run on every change: for example, on every layout the left-neglect se
 | The website's components | 94 | Charts and replays, the attention map over time, the family and therapist views, the one-page summary, leaving tired days out, the browser table on the real engine, the docs, all five languages, light and dark |
 | The website end to end | 66 on a phone and a desktop | Real Chrome against the real build: wrong addresses, a server that is down, blocked storage and a 320 px screen; pairing, sharing with a doctor, notes, the next-session plan, the printed summary, deleting everything, the browser table with line halving, pause, Feel neglect and the comfort check, a keyboard-only walk |
 
-On GitHub, a pull request runs only the tests its change affects: a change to the site skips the engine's tests, and a change to the shared engine runs everything that depends on it. Every push to main runs all 391 before the site deploys, and the live site is checked after each release and once a day.
+On GitHub, a pull request runs only the tests its change affects: a change to the site skips the engine's tests, and a change to the shared engine runs everything that depends on it. Every push to main runs all 401 before the site deploys, and the live site is checked after each release and once a day.
 
 ## Accessibility checks
 

@@ -201,7 +201,7 @@ Every choice traces to a published finding. The full list, with the choice each 
 
 ### Tested like a product
 
-- **391 automated tests:** Core, bench and sounds 143; Worker and local D1 88; web components 94; and 66 end-to-end tests in real Chrome at phone and desktop sizes.
+- **401 automated tests:** Core, bench and sounds 152; Worker and local D1 88; web components 95; and 66 end-to-end tests in real Chrome at phone and desktop sizes.
 - Accessibility checks (WCAG 2.1 AA) on every screen in light and dark mode, a keyboard-only walk, and the whole family loop: pair, share with the doctor, note back, delete everything.
 - GitHub Actions runs the suites a change affects on each pull request and all of them on main; the site deploys after green CI.
 
@@ -243,8 +243,8 @@ Every choice traces to a published finding. The full list, with the choice each 
 I'm an engineering student, not a clinician, so I cold-emailed the people who do this work: authors of 2022–2026 neglect papers and rehabilitation clinicians, one personal email each, opening with their own work and asking one question it raises for Purna. No endorsement and no patient data asked for, and every email offered a way to say no.
 
 - **200 emails** to 26 countries and regions by 2 Dec 2026.
-- **16 researchers and clinicians** wrote back.
-- Their feedback became **14 merged pull requests**, most the same day.
+- **21 researchers and clinicians** wrote back.
+- Their feedback became **18 merged pull requests**, most the same day.
 
 What each one said, and what we did:
 

@@ -4,11 +4,11 @@ export const FACTS = {
   /** Personal emails sent to researchers and clinicians, one question each. */
   emails: 200,
   /** Researchers and clinicians who wrote back. */
-  repliers: 16,
+  repliers: 21,
   /** Pull requests merged from that feedback. */
-  feedbackPrs: 14,
+  feedbackPrs: 18,
   /** Automated tests (engine, server, web components, end to end); main runs all of them. */
-  tests: 391,
+  tests: 401,
   /** The film (2 min 55 s), public on YouTube. The older 3-minute briefing for clinicians is https://youtu.be/wvKXAjDY38M. */
   video: "https://youtu.be/oKjmy5_09wc",
   compare: "https://github.com/harshbhx/purna/compare/v1.0-before-feedback...v2.0-after-feedback",
@@ -25,7 +25,7 @@ export interface FeedbackEntry {
 
 /** What each reply said (in our words) and what it changed. Named only with written permission. */
 export const FEEDBACK: FeedbackEntry[] = [
-  { who: "A neuropsychologist who leads a neurovisual rehabilitation service", named: false, said: "With auditory neglect, a bell from the left can go unheard or be heard on the wrong side. And nothing supports a fixed six-second wait.", changed: "A 20-second sound check, the therapist's choice of bell, beam or both, and a wait that adapts to the person and is logged.", pr: 139 },
+  { who: "A neuropsychologist who leads a neurovisual rehabilitation service", named: false, said: "With auditory neglect, a bell from the left can go unheard or be heard on the wrong side. And nothing supports a fixed six-second wait.", changed: "A 20-second sound check, the therapist's choice of bell, beam or both, and a wait that adapts to the person and is logged. He asked that the published work be cited rather than the emails: Kaufmann, Cazzoli et al., Cortex 2022, and Cazzoli et al., Brain Communications 2021.", pr: 139 },
   { who: "Dr. Ivan De Boi and colleagues, University of Antwerp", named: true, said: "Targets that adapt to each person make two sessions hard to compare. Compare maps over time instead.", changed: "The rules that place the lamps stay fixed, and the therapist sees the attention map over time, one row per session.", pr: 141 },
   { who: "Dr. Peii Chen, Kessler Foundation", named: true, said: "How would someone with a visual field cut but no neglect score? What does that say about specificity?", changed: "A simulated player with hemianopia on the test bench, which the measures don't read as neglect, and plain words that Purna diagnoses neither.", pr: 143 },
   { who: "Dr. Peii Chen, in a second email", named: true, said: "Define and measure neglect first. Without an outcome measure you can't show it got better.", changed: "KF-NAP Plus, scored by a trained examiner, is the outcome measure for any pilot. Purna also reports where the search started.", pr: 145 },
@@ -43,4 +43,8 @@ export const FEEDBACK: FeedbackEntry[] = [
   { who: "A physical therapy researcher at a medical university in Japan", named: false, said: "Checking the sense of vertical first isn't essential; a steady body matters more. With a marked lean, use a supportive chair; otherwise let the head and trunk move freely.", changed: "The safety guide asks for a steady chair with a back, a supportive one and the therapist's say if the person leans or pushes to one side, and free head and body turns otherwise.", pr: 185 },
   { who: "Dr. Ofir-Geva, in a second email", named: true, said: "With no time limit, people can simply learn a cancellation task. A speeded target-or-distractor task, such as Starry Night, is much harder to learn.", changed: "The pilot plan adds a timed, hard-to-learn task to the before-and-after tests, so a gain on Purna isn't mistaken for less neglect.", pr: 189 },
   { who: "A researcher in biorobotics who places neglect targets in 3D", named: false, said: "A table gives less control over placement and depth than a virtual layout. With lamps anchored by the glasses, check that they stay put over time, as the head moves, and after the glasses are put back on.", changed: "The pilot plan measures how far the lamps drift within a session and after re-wearing, before comparing one session with the next.", pr: 189 },
+  { who: "A postdoctoral researcher who co-designed an audiovisual cue task for neglect", named: false, said: "A bell that comes only after a stall may teach some people to wait for it instead of searching. Report cued and uncued finds apart, and try a central tone with no direction now and then.", changed: "Every find after a hint is counted by side, and an optional bell from the middle rings for every second first hint, with no beam.", pr: 191 },
+  { who: "A neuropsychologist at a French university hospital", named: false, said: "Don't tell whole and chipped lamps apart by colour, or the task tests colour, not spatial attention. And look beyond the scales: head movements, search strategy, where omissions fall.", changed: "Whole and chipped now differ only in shape, on the glasses and the site. The pilot plan compares change with the Catherine Bergego Scale and studies those measures in their own right.", pr: 195 },
+  { who: "A researcher on line bisection and its scoring", named: false, said: "With five lines, use the mean deviation only. Centre the lines on average, and prefer longer lines.", changed: "Line halving uses 30–40 cm lines, and each set is centred on the table exactly.", pr: 193 },
+  { who: "A neuropsychologist who studies personal and peripersonal neglect", named: false, said: "A table task practises the space around the person, not their own body. An AR task inspired by the Fluff Test could cover personal neglect.", changed: "The site says plainly that Purna covers peripersonal space only. An AR Fluff-style task is on the roadmap, not built.", pr: 197 },
 ];

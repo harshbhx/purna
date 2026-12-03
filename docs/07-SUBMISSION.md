@@ -21,7 +21,7 @@ Paste-ready: [`devpost/STORY.md`](../devpost/STORY.md). Fill every **[after CLAD
 - [ ] Gallery: upload `devpost/gallery/01–05` (1500 × 1000 PNG) and `06–08` (3:2 GIFs, each under 5 MB: the real Lens in the Lens Studio Preview, /play in the browser, the patient and the family side by side)
 - [ ] LEAF results in "How we built it"
 - [ ] Testing instructions for judges
-- [ ] Every number matches the README and CI (tests 391; bench numbers from `docs/img/bench.svg`)
+- [ ] Every number matches the README and CI (tests 401; bench numbers from `docs/img/bench.svg`)
 
 ## 3. Repository
 

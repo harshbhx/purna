@@ -8,7 +8,7 @@ A Snap Spectacles Lens for people who stop noticing one side of the world after 
 
 **[▶ Watch the film](https://youtu.be/oKjmy5_09wc)** &nbsp;·&nbsp; **[Try it in your browser](https://purna.byharsh.cv/play)** &nbsp;·&nbsp; **[For judges](JUDGES.md)** &nbsp;·&nbsp; [Therapist view](https://purna.byharsh.cv/doctor#demo) &nbsp;·&nbsp; [Docs](https://purna.byharsh.cv/docs)
 
-[![CI](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/ci.yml?branch=main&style=flat-square&label=391%20tests&logo=githubactions&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/ci.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/ci.yml?branch=main&style=flat-square&label=401%20tests&logo=githubactions&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/ci.yml)
 [![WCAG 2.1 AA](https://img.shields.io/badge/WCAG%202.1-AA%20checked-1f6feb?style=flat-square&labelColor=17140f)](ACCESSIBILITY.md)
 [![MIT](https://img.shields.io/badge/licence-MIT-c2410c?style=flat-square&labelColor=17140f)](LICENSE)
 
@@ -29,7 +29,7 @@ After a stroke on the right side of the brain, about **4 in 10** people stop not
 
 <br>
 
-**40** research findings behind it &nbsp;·&nbsp; **200** emails to the people who study neglect &nbsp;·&nbsp; **16** wrote back &nbsp;·&nbsp; **14** changes from their feedback &nbsp;·&nbsp; **391** tests
+**40** research findings behind it &nbsp;·&nbsp; **200** emails to the people who study neglect &nbsp;·&nbsp; **21** wrote back &nbsp;·&nbsp; **18** changes from their feedback &nbsp;·&nbsp; **401** tests
 
 <br>
 
@@ -228,7 +228,7 @@ I'm an engineering student, not a clinician. So before claiming anything, I wrot
 
 <div align="center">
 
-**200** personal emails &nbsp;·&nbsp; **26** countries and regions &nbsp;·&nbsp; **16** wrote back in four days &nbsp;·&nbsp; **14** merged changes &nbsp;·&nbsp; **0** endorsements asked for
+**200** personal emails &nbsp;·&nbsp; **26** countries and regions &nbsp;·&nbsp; **21** wrote back in five days &nbsp;·&nbsp; **18** merged changes &nbsp;·&nbsp; **0** endorsements asked for
 
 </div>
 
@@ -239,12 +239,12 @@ I'm an engineering student, not a clinician. So before claiming anything, I wrot
 | **Dr. Edwin Dalmaijer**, University of Bristol, who builds open tools for scoring cancellation tests ([CancellationTools](https://doi.org/10.3758/s13428-014-0522-7)) | Many rehabilitation attempts for neglect, drugs included, haven't worked well, so on past evidence the chance of success is low; worth trying anyway. AR could also take another route: notice something meaningful on the neglected side, such as a face, and point to it on the attended side | The site and the clinician guide say plainly that **whether practice helps is unknown** and past treatments have mostly not worked well; an **assist mode** that points out things on the neglected side is on the roadmap as a second route ([#164](https://github.com/harshbhx/purna/pull/164), [#163](https://github.com/harshbhx/purna/issues/163)) |
 
 <details>
-<summary><b>Show all 18 replies</b>: who they are, what they told us, and what changed</summary>
+<summary><b>Show all 22 replies</b>: who they are, what they told us, and what changed</summary>
 <br>
 
 | Who | What they told us | What changed in Purna |
 |---|---|---|
-| A neuropsychologist who leads a neurovisual rehabilitation service *(named once he agrees)* | Neglect is supramodal: with auditory neglect a bell from the left can go unheard or be heard on the wrong side, and pull attention the wrong way. There's no evidence for a fixed 6-second wait | **A 20-second sound check** that suggests bell and beam, or the beam alone; **the therapist chooses the hint**; **the wait adapts** to the person, and every wait is logged ([#139](https://github.com/harshbhx/purna/pull/139)) |
+| A neuropsychologist who leads a neurovisual rehabilitation service *(asked that published work be cited instead of our emails)* | Neglect is supramodal: with auditory neglect a bell from the left can go unheard or be heard on the wrong side, and pull attention the wrong way. There's no evidence for a fixed 6-second wait | **A 20-second sound check** that suggests bell and beam, or the beam alone; **the therapist chooses the hint**; **the wait adapts** to the person, and every wait is logged ([#139](https://github.com/harshbhx/purna/pull/139)). Published basis: [Kaufmann, Cazzoli et al., *Cortex* 2022](https://doi.org/10.1016/j.cortex.2021.12.009); [Cazzoli et al., *Brain Communications* 2021](https://doi.org/10.1093/braincomms/fcaa220) |
 | **Dr. Ivan De Boi** and colleagues, University of Antwerp ([homepage](https://ivandeboi.github.io/)) | Targets that adapt to each person make two sessions hard to compare; compare heatmaps over time instead | Purna keeps its target rules fixed, and the therapist view shows **the attention map over time**, one row per session ([#141](https://github.com/harshbhx/purna/pull/141)) |
 | **Dr. Peii (Peggy) Chen**, Kessler Foundation, Center for Stroke Rehabilitation Research | How would someone with **hemianopia** but no neglect score? If like neglect, what does that say about specificity? | A **simulated hemianopia player** on the bench, which the measures don't read as neglect; docs say plainly that Purna diagnoses neither ([#143](https://github.com/harshbhx/purna/pull/143)) |
 | **Dr. Sylvia Latarnik**, Cognitive Neurology, University Hospital Cologne, who studies apraxia and neglect | She tried the browser version: a line-halving mark couldn't be corrected once placed, and patients aren't used to a mouse or buttons. Apraxia doesn't usually make head turns for looking around hard; the trouble is pointers and buttons, and a family member as co-therapist helps | **Marks can be moved or undone**, and the summary counts corrections; the therapist guide suggests **look to light** with a family member beside the person for apraxia ([#149](https://github.com/harshbhx/purna/pull/149)) |
@@ -262,6 +262,10 @@ I'm an engineering student, not a clinician. So before claiming anything, I wrot
 | A physical therapy researcher at a medical university in Japan *(named once he agrees)* | Checking the sense of vertical first isn't essential: **a steady body matters more**. With a marked lean (pusher syndrome), run the task in a stable, supportive chair; otherwise encourage free movement of the head and trunk while searching | The safety guide now asks for **a steady chair with a back**; if the person leans or pushes to one side, a supportive chair with arms and the therapist's say first; otherwise, free head and body turns. The steps on /play say so too ([#185](https://github.com/harshbhx/purna/pull/185)) |
 | **Dr. Ofir-Geva**, second email | With no time limit, people can simply **learn** a cancellation task; a speeded target-or-distractor task such as Starry Night is much harder to learn | The pilot plan adds a **timed, hard-to-learn task** to the before-and-after tests ([#189](https://github.com/harshbhx/purna/pull/189)) |
 | A researcher in biorobotics who places neglect targets in 3D *(named once he agrees)* | A table gives less control over placement and depth; with lamps anchored by the glasses, check they **stay put** over time, as the head moves, and after the glasses are put back on | The pilot plan measures **anchor drift** within a session and after re-wearing, before comparing sessions ([#189](https://github.com/harshbhx/purna/pull/189)) |
+| A postdoctoral researcher who co-designed an audiovisual cue task for neglect with physiotherapists *(named once he agrees)* | A bell that comes only after a stall may teach some people to **wait for the bell** instead of searching; log every cue and report cued and uncued finds apart. Now and then, a **central tone with no direction** may help too, since alerting alone can reduce the bias | Every find after a hint is marked and counted by side (**Found after a hint** in the therapist view and the CSV), and an optional **bell from the middle** rings for every second first hint, with no beam ([#191](https://github.com/harshbhx/purna/pull/191)) |
+| A neuropsychologist at a French university hospital *(named once she agrees)* | Don't use **different colours** for whole and chipped lamps, so finding them rests on spatial attention, not colour discrimination. The Catherine Bergego Scale suits convergent validity, but the extra value may be what scales miss: head movements, search strategy, where omissions fall | Whole and chipped now differ **only in shape**, on the glasses and on /play; the pilot plan compares change with the CBS and studies head turns, the search path and the attention map in their own right ([#195](https://github.com/harshbhx/purna/pull/195)) |
+| A researcher on line bisection and its scoring *(named once he agrees)* | With five lines, don't estimate endpoint weightings: use the **mean deviation**, centre the lines on average and prefer **longer lines** | Lines are now **30–40 cm** (were 18–30), and each set is shifted so its middles average the table's exact centre ([#193](https://github.com/harshbhx/purna/pull/193)) |
+| A neuropsychologist who studies personal and peripersonal neglect *(named once she agrees)* | A table task practises peripersonal space but doesn't assess **personal neglect**; an AR task inspired by the **Fluff Test**, with virtual tufts on the sleeves and thighs to find and touch, could, compared with the original | The site says Purna covers peripersonal space only; an AR Fluff-style task is on the roadmap, not built ([#197](https://github.com/harshbhx/purna/pull/197)) |
 
 <details>
 <summary><b>The changes in detail</b></summary>
@@ -441,7 +445,7 @@ npm run sample -- --post http://localhost:8787 0123456789abcdef0123456789abcdef 
 - [ ] On real Spectacles (**not yet run on the glasses**)
 - [ ] How it feels to a stroke survivor (**feel unproven**)
 
-**Next, on the glasses:** a setup panel that suggests the level and loads the therapist's plan; line halving, look to light, large and clear, pause and the sound check (all already in the engine); cups and apples; the far board at 2 m. **Later:** an assist mode that points out things on the neglected side, and more salient lamps.
+**Next, on the glasses:** a setup panel that suggests the level and loads the therapist's plan; line halving, look to light, large and clear, pause and the sound check (all already in the engine); cups and apples; the far board at 2 m. **Later:** an assist mode that points out things on the neglected side, more salient lamps, and an AR task inspired by the Fluff Test for personal neglect.
 
 </details>
 
