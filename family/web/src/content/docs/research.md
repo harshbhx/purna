@@ -112,6 +112,7 @@ Negami showed that patients like neglect practice on a tablet. Purna's bet is th
 | Is head direction a fair stand-in for gaze? | Compare with eye tracking where available; people can look left with their eyes alone |
 | Do lamps, cups and apples feel equally hard? | Compare the same layouts across objects in supervised sessions; until then, keep one object per person so trends stay comparable |
 | Do therapists find the report useful? | Interviews and a short usability questionnaire after reading real reports |
+| Could AR reach personal neglect too? | Purna covers peripersonal space only. A separate task inspired by the Fluff Test could: virtual cotton tufts on both sleeves and thighs to find and touch, recording which are missed and how each side of the body is explored, compared with the original test. On the roadmap, not built |
 
 ## A pilot we'd like to run
 

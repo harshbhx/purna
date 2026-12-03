@@ -50,7 +50,7 @@ Spatial neglect is common after a stroke on the right side of the brain: people 
 
 ## What we've checked ourselves
 
-The numbers are on [Results so far](#results). In short: Purna's measures separate four simulated search styles on 200 layouts each, right neglect included, the software has 391 automated tests, and the family site passes automated accessibility checks on every screen.
+The numbers are on [Results so far](#results). In short: Purna's measures separate four simulated search styles on 200 layouts each, right neglect included, the software has 401 automated tests, and the family site passes automated accessibility checks on every screen.
 
 ## What isn't known
 
@@ -58,6 +58,7 @@ The numbers are on [Results so far](#results). In short: Purna's measures separa
 - **How Purna feels to a stroke survivor:** comfort over four minutes, pinch accuracy with a weaker hand, whether the bell's direction is clear on real glasses.
 - **Whether Purna's measures agree with standard assessments** such as the Bells Test, the Apples Test or the Catherine Bergego Scale. That needs a study with patients and clinicians.
 - **Whether head direction is a good stand-in for gaze.** People can look left with their eyes alone.
+- **Anything about personal neglect.** Purna works in the space around the person: the table within reach and, with the far board, a little beyond. It neither assesses nor trains neglect of one's own body; that would need a different task, such as one inspired by the Fluff Test.
 
 ## What would come next
 

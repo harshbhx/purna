@@ -351,7 +351,7 @@ export function Landing({ demo, onPaired, onExample }: { demo: SessionJson[]; on
             <H2 id="feedback-h">Built with the people who study neglect</H2>
             <div>
               <p className="m-0 text-[18px] leading-relaxed text-foreground/85">I'm an engineering student, not a clinician. So I wrote to researchers and clinicians, one personal email each, with one question from their own work.</p>
-              <p className="mt-4 mb-0 text-[18px] leading-relaxed"><strong className="font-semibold">{FACTS.repliers} of them wrote back</strong> in the first four days, out of {FACTS.emails} emails. Their feedback became {FACTS.feedbackPrs} merged pull requests in Purna.</p>
+              <p className="mt-4 mb-0 text-[18px] leading-relaxed"><strong className="font-semibold">{FACTS.repliers} of them wrote back</strong> in the first five days, out of {FACTS.emails} emails. Their feedback became {FACTS.feedbackPrs} merged pull requests in Purna.</p>
             </div>
           </div>
           <ol id="feedback-list" className="mt-14 grid list-none gap-4 p-0 md:grid-cols-3">

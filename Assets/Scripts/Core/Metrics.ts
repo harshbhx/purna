@@ -110,8 +110,8 @@ export function centreOfCancellation(field: Field, xs: number[]): number | null 
 /**
  * Absolute Centre of Cancellation: how far the finds sat from the middle, whichever way, 0 .. 1. Read with the
  * signed CoC: a large absolute value with a CoC toward the neglected side is the expected bias; a large one the
- * other way may be overcompensation (ten Brink et al., 2026, J Neuropsychol: direction-independent scores catch
- * it). Derived from `coc`, so every session has it, older ones too.
+ * other way may be overcompensation (Hamers, Strauch, Naber & Ten Brink, 2026, J Neuropsychol, doi:10.1111/jnp.70087:
+ * direction-independent scores catch it). Derived from `coc`, so every session has it, older ones too.
  */
 export function absoluteCoc(coc: number | null): number | null {
   return coc === null ? null : round3(Math.abs(coc));
