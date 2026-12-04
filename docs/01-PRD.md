@@ -81,7 +81,7 @@ After a right-hemisphere stroke, many people stop attending to the left half of 
 | L14 | Far board (add-on): `PreviewBoard (stand-in)` 200 × 90 cm at (0, 0, −200); Easy 6+6, Standard 8+8, Hard 10+10, 18 cm diyas, 22 cm gap; far pinch; its own report numbers; not in the replay |
 | L15 | No score, timer, text or progress during a task |
 | L17 | Attention map: after the replay, warm light on the table where the head pointed during the task (`engine.attention()`, 14 strips); a slow fade, never a flash |
-| L18 | Line halving (setup toggle `bisect`, off by default): before the table, five lines (30–40 cm, varied position, the set centred on the table: middles average 0) one at a time; a pinch marks the middle (`engine.mark`); 40 s at most; no right/wrong feedback. Report: `bisection.meanDevPct`, % of half the line, + = right |
+| L18 | Line halving (setup toggle `bisect`, off by default): before the table, five lines (18–30 cm, varied position, the set centred on the table: middles average 0) one at a time; a pinch marks the middle (`engine.mark`); 40 s at most; no right/wrong feedback. Report: `bisection.meanDevPct`, % of half the line, + = right |
 | L19 | Pause: open palm (0.5 s) or a Pause button → `engine.pause`; task, hint and break clocks stop; diyas dim; Resume → `engine.resume`. Break line once after 600 s active (`frame.breakDue`) |
 | L20 | How did it feel: Fine / Tired / Dizzy before the report card → `engine.setComfort`; Dizzy shows the stop-and-rest text. `Next.ts` keeps the level after tired and suggests Easy after dizzy |
 | L21 | Look to light (`input: "dwell"`): 1.5 s of the camera's ray on a diya = a pinch, with a filling ring. Large and clear (`large`): diyas ×1.3 (engine layout), brighter table, thicker outlines, louder bell |
