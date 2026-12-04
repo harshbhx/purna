@@ -29,6 +29,77 @@ export function yawAt(t: number, s: { tTurn: number; tFin: number }): number {
   return YAW_MAX + (YAW_BACK - YAW_MAX) * sm((t - s.tFin) / BACK_S);
 }
 
+/**
+ * Narrator (docs/12-LENS-REDESIGN.md section 5C): the live review couldn't tell what was happening in the Preview,
+ * so the demo says it, one plain line at a time, in a band low in the view. Demo only: it is part of DemoDirector,
+ * which does nothing unless autoRun is on, so the real task never shows it.
+ */
+interface Line {
+  from: number;
+  to: number;
+  text: string;
+}
+const CAPTION_CM = 58; // how far in front of the eyes the caption floats
+const CAPTION_DROP_CM = 12; // how far below the line of sight
+const CAPTION_SIZE = 62; // Text units: about 1.2 cm letters at 58 cm
+const CAPTION_FADE_S = 0.35;
+
+class Narrator {
+  private obj: SceneObject;
+  private text: Text;
+  private lines: Line[] = [];
+  constructor(camera: SceneObject) {
+    this.obj = global.scene.createSceneObject("Narrator");
+    this.obj.setParent(camera);
+    // The camera looks along its local -z (its `back` vector), so the band sits in front of it and a little low.
+    this.obj.getTransform().setLocalPosition(new vec3(0, -CAPTION_DROP_CM, -CAPTION_CM));
+    this.text = this.obj.createComponent("Component.Text") as Text;
+    this.text.size = CAPTION_SIZE;
+    this.text.horizontalAlignment = HorizontalAlignment.Center;
+    this.text.verticalAlignment = VerticalAlignment.Center;
+    this.text.horizontalOverflow = HorizontalOverflow.Wrap;
+    this.text.verticalOverflow = VerticalOverflow.Overflow;
+    this.text.layoutRect = Rect.create(-24, 24, -3, 3);
+    this.text.textFill.color = new vec4(1, 0.96, 0.9, 0);
+    this.text.setRenderOrder(20);
+    // A dark band behind the words, so they read over a bright room. Older Lens Studio versions may lack it.
+    try {
+      this.text.backgroundSettings.enabled = true;
+      this.text.backgroundSettings.fill.color = new vec4(0.06, 0.04, 0.03, 0);
+      this.text.backgroundSettings.margins = Rect.create(1.2, 1.2, 0.6, 0.6);
+    } catch (e) {
+      print("[Demo] narrator: no text background in this Lens Studio version");
+    }
+    this.text.text = "";
+  }
+  setLines(lines: Line[]) {
+    this.lines = lines;
+  }
+  /** Show the line for time t, fading in and out (one slow fade, never a flash). */
+  update(t: number) {
+    let line: Line | null = null;
+    for (const l of this.lines) if (t >= l.from && t < l.to) line = l;
+    if (!line) {
+      this.setAlpha(0);
+      return;
+    }
+    if (this.text.text !== line.text) this.text.text = line.text;
+    const k = Math.min(1, (t - line.from) / CAPTION_FADE_S, (line.to - t) / CAPTION_FADE_S);
+    this.setAlpha(Math.max(0, k));
+  }
+  private setAlpha(a: number) {
+    this.text.textFill.color = new vec4(1, 0.96, 0.9, a);
+    try {
+      this.text.backgroundSettings.fill.color = new vec4(0.06, 0.04, 0.03, 0.72 * a);
+    } catch (e) {
+      // no background in this version
+    }
+  }
+  destroy() {
+    this.obj.destroy();
+  }
+}
+
 interface Action {
   t0: number;
   id: number | null; // diya id, or null for a button press
@@ -42,6 +113,8 @@ export class DemoDirector extends BaseScriptComponent {
   /** "patient": the patient's own view (neglect shown). "family": a family member's view (the missed part as a ghost, the person visible). */
   @input pov: string = "patient";
   @input autoRun: boolean = true;
+  /** Plain-English captions that say what is happening (for judges and videos). Only ever shown in the demo. */
+  @input narrate: boolean = true;
 
   private hand: DemoHand | null = null;
   private bm: DemoBitmoji | null = null;
@@ -60,6 +133,7 @@ export class DemoDirector extends BaseScriptComponent {
   private endAt = 0;
   private lastPinchT = 0;
   private schedule: { tTurn: number; tFin: number } = { tTurn: 0, tFin: 0 };
+  private narrator: Narrator | null = null;
 
   onAwake() {
     // Take the head direction from the script from the very first frame, so the Lens never samples the preview camera's own direction.
@@ -115,6 +189,22 @@ export class DemoDirector extends BaseScriptComponent {
     this.endAt = this.tFin + 18;
     this.schedule = { tTurn: this.tTurn, tFin: this.tFin };
     this.waitReady = true; // the person downloads first; the schedule line below tells the recorder to start
+
+    if (this.narrate && c.camera) {
+      // Times follow the schedule above, so the words always match what is on screen.
+      const bell = this.lastPinchT + 6;
+      this.narrator = new Narrator(c.camera);
+      this.narrator.setLines([
+        { from: 0.2, to: 3.6, text: "This is a person's own table, seen through Snap Spectacles." },
+        { from: 3.6, to: 7.0, text: "Clay lamps sit on it. Some are whole, some are broken." },
+        { from: 7.0, to: Math.max(10.4, this.lastPinchT + 0.8), text: "The task: pinch every whole lamp to light it. Leave the broken ones." },
+        { from: Math.max(10.4, this.lastPinchT + 0.8), to: bell - 0.2, text: "After a stroke, many people miss things on their left. The left side is still dark." },
+        { from: bell - 0.2, to: this.tTurn + TURN_S + 0.6, text: "Stuck? A bell rings from the left, and a soft light glows at the table's left edge." },
+        { from: this.tTurn + TURN_S + 0.6, to: this.tFin, text: "They turn their head left, and find the rest." },
+        { from: this.tFin + 0.3, to: this.tFin + 6.5, text: "A thread of light replays their search, so the half they skipped shows." },
+        { from: this.tFin + 6.5, to: this.endAt, text: "Then a short summary for them, and a private link for their therapist." },
+      ]);
+    }
   }
 
   private start() {
@@ -135,6 +225,7 @@ export class DemoDirector extends BaseScriptComponent {
     const t = c.now();
     const dt = Math.max(0, t - this.lastT);
     this.lastT = t;
+    if (this.narrator) this.narrator.update(t);
     const yaw = yawAt(t, this.schedule);
     c.useYawOverride = true;
     c.yawOverrideDeg = yaw;
@@ -186,6 +277,7 @@ export class DemoDirector extends BaseScriptComponent {
     }
     if (t >= this.endAt && this.running) {
       this.running = false;
+      if (this.narrator) this.narrator.update(t);
       print("[Demo] end " + t.toFixed(2));
     }
   }
