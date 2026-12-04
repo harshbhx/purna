@@ -1,5 +1,5 @@
 {
- "asOf": "2 Dec 2026",
+ "asOf": "4 Dec 2026",
  "emails": 200,
  "countries": [
   "India",
@@ -156,6 +156,31 @@
    "name": "A biorobotics researcher",
    "role": "who places neglect targets in 3D, in Italy",
    "named": false
+  },
+  {
+   "name": "A postdoctoral researcher",
+   "role": "who co-designed an audiovisual cue task for neglect, in Finland",
+   "named": false
+  },
+  {
+   "name": "A neuropsychologist",
+   "role": "at a university hospital in France",
+   "named": false
+  },
+  {
+   "name": "A professor",
+   "role": "who studies line bisection, in Scotland",
+   "named": false
+  },
+  {
+   "name": "A professor of cognitive neuropsychology",
+   "role": "at a university in England",
+   "named": false
+  },
+  {
+   "name": "A neuropsychologist",
+   "role": "who studies personal and peripersonal neglect, in Italy",
+   "named": false
   }
  ],
  "changes": [
@@ -214,14 +239,30 @@
   {
    "pr": 189,
    "text": "Pilot: task learning, lamps that stay put"
+  },
+  {
+   "pr": 191,
+   "text": "Finds after a hint, counted apart"
+  },
+  {
+   "pr": 193,
+   "text": "Longer lines to halve, centred"
+  },
+  {
+   "pr": 195,
+   "text": "Whole and broken: shape, not colour"
+  },
+  {
+   "pr": 197,
+   "text": "Correct citations; what Purna doesn't cover"
   }
  ],
  "tests": {
-  "total": 391,
+  "total": 401,
   "coverage": 99,
   "parts": [
    [
-    "143",
+    "152",
     "engine and bench"
    ],
    [
@@ -229,7 +270,7 @@
     "server"
    ],
    [
-    "94",
+    "95",
     "web"
    ],
    [
