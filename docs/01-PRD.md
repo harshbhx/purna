@@ -133,7 +133,7 @@ Full measures (CoC, asymmetries, time by column, cue counts, far numbers) live i
 | setup.share | Share with family |
 | setup.start | Start |
 | report.left | Left vs right |
-| report.chipped | Chipped diyas |
+| report.chipped | Broken lamps touched (plain word for the person; the therapist's report says "chipped") |
 | report.order | Search order |
 | report.head | Head turn |
 | report.disclaimer | Practice result, not a diagnosis. Share it with your therapist. |

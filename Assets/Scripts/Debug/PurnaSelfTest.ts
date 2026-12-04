@@ -302,7 +302,7 @@ export class PurnaSelfTest extends BaseScriptComponent {
           const expect = { t1l: n.leftHits + " / " + n.leftTotal + " left", t1r: n.rightHits + " / " + n.rightTotal + " right", t2l: "Gap on left   " + n.fpChipLeft, t2r: "Gap on right   " + n.fpChipRight };
           const same = t.t1l === expect.t1l && t.t1r === expect.t1r && t.t2l === expect.t2l && t.t2r === expect.t2r;
           this.check("c5", "the four tiles match the session numbers", same, JSON.stringify(t) + " vs " + JSON.stringify(expect));
-          this.check("c5", "tile titles and the disclaimer use the exact strings (dizzy card: first row and the advice)", t.t1 === "Left vs right" && t.t2 === "Chipped diyas" && t.disc === "Practice result, not a diagnosis. Share it with your therapist.", JSON.stringify(t));
+          this.check("c5", "tile titles and the disclaimer use the exact strings (dizzy card: first row and the advice)", t.t1 === "Left vs right" && t.t2 === "Broken lamps touched" && t.disc === "Practice result, not a diagnosis. Share it with your therapist.", JSON.stringify(t));
         }
         const labels = s.cardButtons.slice().sort().join(",");
         this.check("c5", "sharing on: Replay, Send to family, Done", labels === "Done,Replay,Send to family", labels);

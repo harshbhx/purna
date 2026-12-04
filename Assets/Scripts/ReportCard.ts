@@ -20,7 +20,7 @@ export const CARD_H_CM = 18;
 
 export const STR = {
   left: "Left vs right",
-  chipped: "Chipped diyas",
+  chipped: "Broken lamps touched", // plain word for the person; the therapist's report keeps "chipped"
   order: "Search order",
   head: "Head turn",
   disclaimer: "Practice result, not a diagnosis. Share it with your therapist.",
@@ -228,7 +228,7 @@ export class ReportCard {
     this.bar(cl - 5, 2.5, 10, 0.55, BAR_BACK);
     this.bar(cl - 5, 2.5, 10 * ratioR, 0.55, BAR_LEFT);
 
-    // Tile 2: Chipped diyas.
+    // Tile 2: broken (chipped) lamps touched.
     this.text("t2", STR.chipped, cr, 7.9, 36, TEXT_SOFT, C);
     this.text("t2l", "Gap on left   " + n.fpChipLeft, cr, 5.9, 50, TEXT, C);
     this.text("t2r", "Gap on right   " + n.fpChipRight, cr, 3.9, 50, TEXT, C);

@@ -14,12 +14,13 @@ const RIM = [1, 0.851, 0.69]; // clayRim #FFD9B0: kept for reference; chips no l
 const OIL = [0.5, 0.2, 0.05];
 const LIGHT = normalize3([-0.35, 0.85, 0.4]);
 
-const SEGMENTS = 22; // per half
+const SEGMENTS = 14; // per half (was 22: a 4 cm object at 65 cm doesn't need more, and the Preview lagged)
 const SPOUT_LEN = 0.26; // how far the spout reaches beyond the rim, in bowl widths
-// Wide enough to tell a chipped diya from a whole one at a glance (a clinician found 29 degrees too subtle).
-// The gap stays on one side on purpose: missing it on the neglected side of the object is what shows object-centred neglect.
-const NOTCH_HALF = 0.7; // half angle of the chip, radians (about 40 degrees)
-const NOTCH_FLOOR = 0.2; // the cut leaves a low stump of wall, so it reads as a bite, not a hole
+// Wide enough to tell a broken diya from a whole one at a glance from the seat: the live review (3 Dec) couldn't tell
+// them apart at 80 degrees, and a clinician had already found 29 too subtle. The gap stays on one side on purpose:
+// missing it on the neglected side of the object is what shows object-centred neglect. Shape only, never colour.
+const NOTCH_HALF = 1.2; // half angle of the gap, radians (about 69 degrees: close to half the rim is gone)
+const NOTCH_FLOOR = 0.16; // the wall is broken down to the oil (0.152), so the gap reads from above and from the front
 
 /** Profile of the bowl, [radius, height], bottom outside, over the rim, down the inside to the oil floor. */
 const BOWL: [number, number][] = [
@@ -169,7 +170,7 @@ function bowlHalf(side: "L" | "R", chipped: boolean): RenderMesh {
 /** A flat disc (the oil surface, or the glow halo when `radial` fades the alpha to 0 at the edge). */
 function disc(radius: number, y: number, color: number[], centreAlpha: number, edgeAlpha: number): RenderMesh {
   const raw: Raw = { pos: [[0, y, 0]], tint: [0], idx: [] };
-  const N = 28;
+  const N = 16; // was 28
   for (let i = 0; i <= N; i++) {
     const th = (i / N) * Math.PI * 2;
     raw.pos.push([radius * Math.cos(th), y, radius * Math.sin(th)]);
@@ -185,7 +186,7 @@ function teardrop(widthScale: number, heightScale: number, colors: number[][]): 
     [0.0, 0.0], [0.06, 0.01], [0.1, 0.07], [0.115, 0.16], [0.1, 0.28], [0.07, 0.4], [0.038, 0.5], [0.012, 0.58], [0.0, 0.63],
   ];
   const raw: Raw = { pos: [], tint: [], idx: [] };
-  const seg = 14;
+  const seg = 9; // was 14: a flame under 2 cm reads the same
   const P = prof.length;
   for (let i = 0; i <= seg; i++) {
     const th = (i / seg) * Math.PI * 2;
