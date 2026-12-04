@@ -44,7 +44,7 @@ export const Hint: React.FC<{ s: SceneScript }> = ({ s }) => {
       <Footage from={15.2} speed={1.12} x={120} y={70} size={860} labelAt={0.6} at={0.05} origin={[0.1, 0.5]} label="Lens Studio Preview · the real Lens" />
       <Bell at={bellAt} />
       {/* what the viewer is looking at in the footage (positions: public/lens.mp4 from 19 s, scaled 860/960) */}
-      <Mark at={Math.max(3.5, at(s, 0, "a beam"))} until={cue(s, 1) + 3} x={451} y={330} rx={92} ry={250} color={C.gold}
+      <Mark at={Math.max(3.5, at(s, 0, "a beam"))} until={6} x={451} y={330} rx={92} ry={250} color={C.gold}
         title="The light: look this way" note="on the left edge of the table" side="b" gap={30} w={420} />
       <Line text="A bell from the left." from={0.3} x={1070} y={104} w={760} size={88} />
       <Text at={bellAt + 0.3} x={1074} y={330} w={740} size={36} color={C.cream}>After a pause, a soft bell and a beam of light, on the side that was missed.</Text>
