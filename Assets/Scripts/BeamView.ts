@@ -12,7 +12,8 @@ const PULSE_S = 1.0; // one swell = one second (1 Hz, under the 3 Hz limit)
 
 export const BEAM_WIDTH_CM = 2;
 export const BEAM_HEIGHT_CM = 25;
-export const BEAM_DEPTH_CM = 45;
+// A thin post of light at the table's edge (was a 45 cm deep wedge, which the live review read as a glitch).
+export const BEAM_DEPTH_CM = 4;
 export const TABLE_HALF_WIDTH_CM = 35;
 
 export class BeamView {
