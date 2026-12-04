@@ -194,10 +194,11 @@ put(fx, at("built", 1, "Change the engine"), catch(PENTA[0] - 12), 0.07, pan=0.4
 for k, f in enumerate([29, 46, 63, 80, 97, 114]):
     put(fx, S("try", 0.4 + f / 30), tick(88), 0.05, pan=0.55 - k * 0.07)
 # close: every lamp, the right side first, then the left; the phrase climbs and lands on the tonic (src/scenes/Close.tsx)
-l1 = local("close", cue("close", 1))
+l1 = lines["close"][0][1] + 0.1                       # the end of "Purna means whole", as in Close.tsx
 for k in range(6): put(fx, S("close", 0.2 + k * 0.13), catch(PENTA[k % 5]), 0.06, pan=0.3 + 0.08 * k)
 for k in range(6): put(fx, S("close", l1 - 0.15 + k * 0.2), catch(PENTA[3 + k]), 0.07, pan=-0.3 - 0.08 * k)
-put(music, S("close", l1 + 0.9), swell([38, 45, 50, 57, 62, 66, 69], 7.0), 0.034)
+put(music, S("close", l1 + 0.9), swell([38, 45, 50, 57, 62, 66, 69], 5.0), 0.034)
+put(fx, S("close", TOTAL - start["close"] - 1.75), catch(PENTA[0]), 0.05)   # the last card: who made it
 
 # --- the narration, and the music dipping under it ---
 vo = np.zeros(N)

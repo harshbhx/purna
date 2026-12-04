@@ -11,154 +11,154 @@ Most of them don't know it's happening.
 This is Purna: practice for noticing the left side, at home, on Snap Spectacles.
 
 4
-00:00:15,533 --> 00:00:17,505
-It's called left spatial neglect.
+00:00:14,682 --> 00:00:20,235
+Built on 40 findings from research, and shaped by 21 researchers and clinicians.
 
 5
-00:00:17,575 --> 00:00:21,148
-Half the plate is left uneaten. Half the page goes unread.
+00:00:20,867 --> 00:00:22,839
+It's called left spatial neglect.
 
 6
-00:00:21,767 --> 00:00:26,174
-In the clinic, therapists train it on paper: find every target on the sheet.
+00:00:22,909 --> 00:00:26,482
+Half the plate is left uneaten. Half the page goes unread.
 
 7
-00:00:26,244 --> 00:00:29,735
-But between visits, there's almost nothing to practise with at home.
+00:00:27,100 --> 00:00:31,507
+In the clinic, therapists train it on paper: find every target on the sheet.
 
 8
-00:00:30,367 --> 00:00:35,262
-So Purna lifts the sheet off the paper, and lays it on your own table, as clay lamps.
+00:00:31,577 --> 00:00:35,068
+But between visits, there's almost nothing to practise with at home.
 
 9
-00:00:35,867 --> 00:00:38,630
-Through the glasses: clay lamps on your own table.
+00:00:35,700 --> 00:00:40,595
+So Purna lifts the sheet off the paper, and lays it on your own table, as clay lamps.
 
 10
-00:00:38,700 --> 00:00:42,737
-Light every whole lamp with a pinch. This one is whole, so it's lit.
+00:00:41,200 --> 00:00:43,963
+Through the glasses: clay lamps on your own table.
 
 11
-00:00:42,807 --> 00:00:45,971
-Leave the broken ones. See the missing piece of its rim?
+00:00:44,033 --> 00:00:48,070
+Light every whole lamp with a pinch. This one is whole, so it's lit.
 
 12
-00:00:46,600 --> 00:00:48,458
-Some of it is hard on purpose.
+00:00:48,140 --> 00:00:51,304
+Leave the broken ones. See the missing piece of its rim?
 
 13
-00:00:48,528 --> 00:00:52,544
-Whole and broken share one colour, so it trains attention, not colour.
+00:00:51,933 --> 00:00:53,791
+Some of it is hard on purpose.
 
 14
-00:00:52,614 --> 00:00:56,554
-And the glasses' narrow window means the left takes a real head turn.
+00:00:53,861 --> 00:00:57,877
+Whole and broken share one colour, so it trains attention, not colour.
 
 15
-00:00:56,624 --> 00:01:00,534
-The rest is easy on purpose: no words, and a bell if you're stuck.
+00:00:57,947 --> 00:01:01,887
+And the glasses' narrow window means the left takes a real head turn.
 
 16
-00:01:01,167 --> 00:01:06,791
-Stuck on the right? After a pause, a soft bell rings from the left, and a beam of light appears.
+00:01:01,957 --> 00:01:05,867
+The rest is easy on purpose: no words, and a bell if you're stuck.
 
 17
-00:01:06,861 --> 00:01:12,399
-It points to a side, never to the answer. The head turns, and the glasses measure how far.
+00:01:06,500 --> 00:01:12,124
+Stuck on the right? After a pause, a soft bell rings from the left, and a beam of light appears.
 
 18
-00:01:12,000 --> 00:01:19,385
-Now from across the table. The avatar stands in for the person, so you can watch their head turn to the left.
+00:01:12,194 --> 00:01:17,732
+It points to a side, never to the answer. The head turns, and the glasses measure how far.
 
 19
-00:01:19,000 --> 00:01:25,389
-When you finish, a thread of light replays your own search, so the half you skipped becomes visible.
+00:01:18,333 --> 00:01:24,718
+Now from across the table. The avatar stands in for the person, so you can watch their head turn to the left.
 
 20
-00:01:26,500 --> 00:01:31,226
-Then four plain numbers: left and right, chipped lamps, search order, and head turn.
+00:01:25,333 --> 00:01:30,722
+When you finish, a thread of light replays your own search, so the half you skipped becomes visible.
 
 21
-00:01:31,000 --> 00:01:33,983
-Why glasses? They share your view.
+00:01:31,833 --> 00:01:36,559
+Then four plain numbers: left and right, chipped lamps, search order, and head turn.
 
 22
-00:01:34,053 --> 00:01:35,457
-They draw in your own world.
+00:01:37,333 --> 00:01:39,316
+Why glasses? They share your view.
 
 23
-00:01:35,527 --> 00:01:37,066
-And they leave your body free.
+00:01:39,386 --> 00:01:40,790
+They draw in your own world.
 
 24
-00:01:38,500 --> 00:01:40,356
-One pinch sends the session home.
+00:01:40,860 --> 00:01:42,399
+And they leave your body free.
 
 25
-00:01:40,426 --> 00:01:43,211
-The family sees one plain sentence and a trend.
+00:01:43,333 --> 00:01:45,189
+One pinch sends the session home.
 
 26
-00:01:43,281 --> 00:01:48,068
-The therapist gets a read-only link, with every number a cancellation test gives.
+00:01:45,259 --> 00:01:48,044
+The family sees one plain sentence and a trend.
 
 27
-00:01:48,700 --> 00:01:54,653
-We planned Purna with the Devpost plan-lens skill: the user, the moment, five done criteria.
+00:01:48,114 --> 00:01:52,901
+The therapist gets a read-only link, with every number a cancellation test gives.
 
 28
-00:01:54,723 --> 00:01:58,914
-Then CLAD built it in Lens Studio, through the Lens Studio MCP.
+00:01:53,533 --> 00:01:59,486
+We planned Purna with the Devpost plan-lens skill: the user, the moment, five done criteria.
 
 29
-00:01:59,533 --> 00:02:01,780
-Then we asked the people who study neglect.
+00:01:59,556 --> 00:02:03,747
+Then CLAD built it in Lens Studio, through the Lens Studio MCP.
 
 30
-00:02:01,850 --> 00:02:06,948
-200 personal emails, to researchers and clinicians in 26 countries.
+00:02:04,367 --> 00:02:06,614
+Then we asked the people who study neglect.
 
 31
-00:02:07,018 --> 00:02:08,712
-21 of them wrote back.
+00:02:06,684 --> 00:02:11,782
+200 personal emails, to researchers and clinicians in 26 countries.
 
 32
-00:02:09,333 --> 00:02:11,306
-Their feedback became changes.
+00:02:11,852 --> 00:02:13,546
+21 of them wrote back.
 
 33
-00:02:11,376 --> 00:02:16,065
-A sound check before the bell. The hand behind every pinch. Marks you can undo.
+00:02:14,167 --> 00:02:16,140
+Their feedback became changes.
 
 34
-00:02:16,135 --> 00:02:19,540
-21 replies. 18 merged pull requests.
+00:02:16,210 --> 00:02:20,899
+A sound check before the bell. The hand behind every pinch. Marks you can undo.
 
 35
-00:02:20,167 --> 00:02:25,612
-401 automated tests, with ninety-nine percent of the engine's lines covered.
+00:02:20,969 --> 00:02:24,374
+21 replies. 18 merged pull requests.
 
 36
-00:02:25,682 --> 00:02:31,206
-And each change runs only the tests it touches. Change the engine, and everything runs.
+00:02:25,000 --> 00:02:30,445
+401 automated tests, with ninety-nine percent of the engine's lines covered.
 
 37
-00:02:31,833 --> 00:02:36,852
-You can try a round right now, in any browser, at purna.byharsh.cv.
+00:02:30,515 --> 00:02:36,039
+And each change runs only the tests it touches. Change the engine, and everything runs.
 
 38
-00:02:38,833 --> 00:02:40,390
-Purna wasn't built alone.
+00:02:36,667 --> 00:02:41,686
+You can try a round right now, in any browser, at purna.byharsh.cv.
 
 39
-00:02:40,460 --> 00:02:47,818
-It stands on 40 findings from research, and on the replies of 21 researchers and clinicians who study neglect.
+00:02:43,067 --> 00:02:44,624
+Purna wasn't built alone.
 
 40
-00:02:48,833 --> 00:02:50,049
-Purna means whole.
+00:02:44,694 --> 00:02:52,052
+It stands on 40 findings from research, and on the replies of 21 researchers and clinicians who study neglect.
 
 41
-00:02:50,119 --> 00:02:51,816
-Every lamp, on both sides.
+00:02:53,067 --> 00:02:54,283
+Purna means whole.
 

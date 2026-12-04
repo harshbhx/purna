@@ -21,20 +21,21 @@ The film circles what you're looking at in the real Lens: a whole lamp to light,
 
 We started with the research: 40 published findings, from how neglect is measured to what therapy can honestly claim. Then we planned Purna with the Devpost plan-lens skill and built it with CLAD in Lens Studio through the Lens Studio MCP, on one tested engine shared by the glasses and the browser. We asked the people who study neglect: 200 personal emails to 26 countries. 21 researchers and clinicians wrote back, and their feedback became 18 merged changes. Purna wasn't built alone.
 
-0:00 Four in ten
-0:15 Left spatial neglect: from paper to your own table
-0:35 Through the glasses: what each thing is
-0:46 Hard on purpose, easy on purpose
-1:00 A bell from the left, and the head turn from across the table
-1:19 The replay and four plain numbers
-1:31 Why glasses, and what the family and the therapist see
-1:48 Planned with plan-lens, built with CLAD
-1:59 We asked the people who study neglect, and what changed
-2:19 401 tests
-2:31 Try a round, and who shaped Purna
+0:00 Four in ten, and what Purna is built on
+0:20 Left spatial neglect: from paper to your own table
+0:40 Through the glasses: what each thing is
+0:51 Hard on purpose, easy on purpose
+1:06 A bell from the left, and the head turn from across the table
+1:25 The replay and four plain numbers
+1:37 Why glasses, and what the family and the therapist see
+1:53 Planned with plan-lens, built with CLAD
+2:04 We asked the people who study neglect, and what changed
+2:24 401 tests
+2:36 Try a round, who shaped Purna, and who made it
 
 Try it: https://purna.byharsh.cv
 Code, research and tests: https://github.com/harshbhx/purna
+By Harsh Bhanushali.
 
 The Lens footage is from the Lens Studio Preview. The night table with clay lamps is a 3D illustration made for this film, not what the glasses show. Purna is a practice tool, not a medical device, and hasn't been tried with patients yet. Researchers are named only with their written permission; their feedback is on a design, not an endorsement.
 
@@ -57,7 +58,7 @@ snap spectacles, specs, lens studio, ar, augmented reality, stroke, stroke rehab
 
 ## The film (built)
 
-The film is built in [`video/`](../video) with Remotion: 2:57, 1920 x 1080, narration, burnt-in captions and an original synthesised score. It is set on a night table with clay lamps that is modelled and path-traced in Blender for the film, one picture per light, so any lamp can be lit, flickered or put out in the edit without rendering it again. The Lens itself is always the real Lens Studio Preview recording, and the 3D table is labelled as an illustration wherever it is on screen.
+The film is built in [`video/`](../video) with Remotion: 2:59, 1920 x 1080, narration, burnt-in captions and an original synthesised score. It is set on a night table with clay lamps that is modelled and path-traced in Blender for the film, one picture per light, so any lamp can be lit, flickered or put out in the edit without rendering it again. The Lens itself is always the real Lens Studio Preview recording, and the 3D table is labelled as an illustration wherever it is on screen.
 
 The numbers and names about the researchers come from one file, `video/src/research.json`. Change it and run `npm run research`: the six scenes that use it are spoken and rendered again, nothing else ([video/README.md](../video/README.md)). The script below was the first plan, kept for reference.
 
@@ -105,7 +106,7 @@ Voice is calm and slow, like explaining to a family. Music: none, or a soft orig
 | File | Where it goes | Notes |
 |---|---|---|
 | `devpost/video/thumbnail.png` | YouTube thumbnail | 1280 × 720, the night table with the left half dark and "Look left." |
-| `devpost/video/captions.srt` | YouTube captions | 41 cues, timed to the film (`video/scripts/captions.py`), ends at 2:52 |
+| `devpost/video/captions.srt` | YouTube captions | 41 cues, timed to the film (`video/scripts/captions.py`), ends at 2:54 |
 | `01-hero-night-table.mp4` | 0:07–0:15 | 1080p, the site's night table animation |
 | `02-explainer-three-searchers.mp4` | spare | 1080p, switching the three searchers |
 | `docs/img/readme/neglect.gif` source | 2:12–2:16 | Re-record at 1080p from /play with Feel neglect on Strong |

@@ -1,7 +1,7 @@
 // The name, beside one flame, and what stands behind it, before anything is explained.
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
-import { prog } from "../lib";
+import { at, prog } from "../lib";
 import { Tag } from "../kit";
 import { TOKENS } from "../research";
 import type { SceneScript } from "../script";
@@ -30,7 +30,7 @@ const Credit: React.FC<{ at: number; i: number; verb: string; children: React.Re
   );
 };
 
-export const Title: React.FC<{ s: SceneScript }> = () => {
+export const Title: React.FC<{ s: SceneScript }> = ({ s }) => {
   const frame = useCurrentFrame(), t = frame / FPS;
   const look = lightUp(PLATES.macro, t, (i) => (i === 0 ? catchLight(t - 0.35) : 0.5 * prog(frame, 0.2, 2.5)), {
     w: { moon: 0.55, bokeh: 0.3 * prog(frame, 0.3, 2.5) }, exposure: 1.1, zoom: 1.0 + 0.07 * (t / 7), cx: 500, cy: 640, drift: [10 - 20 * (t / 7), 0],
@@ -52,7 +52,8 @@ export const Title: React.FC<{ s: SceneScript }> = () => {
       <div style={{ position: "absolute", left: 1040, top: 636, display: "flex", flexDirection: "column", gap: 22 }}>
         <Credit at={2.6} i={0} verb="Planned">with the Devpost skill pack</Credit>
         <Credit at={2.95} i={1} verb="Built">with CLAD and the Lens Studio MCP</Credit>
-        <Credit at={3.3} i={2} verb="Shaped">by {TOKENS.repliers} researchers and clinicians</Credit>
+        <Credit at={at(s, 1, "Built on")} i={2} verb="Grounded">in {TOKENS.sources} findings from research</Credit>
+        <Credit at={at(s, 1, "shaped")} i={3} verb="Shaped">by {TOKENS.repliers} researchers and clinicians</Credit>
       </div>
       <Tag right={56} y={48} at={1.4}>3D illustration</Tag>
     </AbsoluteFill>
