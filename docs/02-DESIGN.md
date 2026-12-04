@@ -47,7 +47,7 @@ All values are display colours on an additive screen. Never below ~20% brightnes
 | textSoft | `#F3D9BD` | Secondary text |
 | table | `#CFC6BA` at 35% | Stand-in table (matte, low contrast so diyas stay brightest) |
 
-Chipped diyas: a wide gap (about 140° of the rim, broken down to the oil) on the left or right side, in the same clay as the body; at 80° the live review (3 Dec) could not tell them from whole ones. Whole and chipped differ only in shape, never in colour, fill or outline, so telling them apart takes attention to each side of each lamp rather than colour discrimination (advice from a neuropsychologist, 3 Dec 2026). The same rule holds on /play and for cups and apples: a bitten apple's bite is lined with the same skin. Readable at 65 cm; never shown as a dark patch.
+Chipped diyas: a wide gap (about 140° of the rim, broken down to the oil) on the left or right side, turned 20° toward the seat so the open bite faces the eyes (all of it stays on its own side of the lamp), in the same clay as the body; at 80° the live review (3 Dec) could not tell them from whole ones. Whole and chipped differ only in shape, never in colour, fill or outline, so telling them apart takes attention to each side of each lamp rather than colour discrimination (advice from a neuropsychologist, 3 Dec 2026). The same rule holds on /play and for cups and apples: a bitten apple's bite is lined with the same skin. Readable at 65 cm; never shown as a dark patch.
 
 ## 4. Type (Lens)
 
