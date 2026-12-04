@@ -24,8 +24,26 @@ const HALO_ALPHA = 0.85;
 /** The diya is drawn smaller than its layout size (6 cm looked huge in a Spectacles-sized view); the pinch target keeps the full size. */
 const VISUAL_SCALE = 0.68;
 
+// Speed (docs/12-LENS-REDESIGN.md section 2): every part used to clone its own material, so nothing batched.
+// Now a part shows a material shared by every diya while it is fully visible, and gets a clone of its own only
+// while feel-neglect is fading it.
+const SHARED = new Map<string, Material>();
+function sharedMaterial(body: Material, c: number[], alpha: number, solid: boolean): Material {
+  const key = c.join(",") + "|" + alpha + "|" + (solid ? 1 : 0);
+  let m = SHARED.get(key);
+  if (!m) {
+    m = body.clone();
+    m.mainPass.blendMode = BlendMode.Normal;
+    m.mainPass.depthWrite = solid && alpha > 0.98;
+    m.mainPass.baseColor = new vec4(c[0], c[1], c[2], alpha);
+    SHARED.set(key, m);
+  }
+  return m;
+}
+
 interface Part {
-  mat: Material;
+  visual: RenderMeshVisual;
+  own: Material | null; // made on first fade, then reused
   solid: boolean; // solid parts write depth when fully visible; glows never do
   half: Side | null;
   base: number[]; // colour multiplier when unlit
@@ -40,8 +58,8 @@ export class DiyaView {
   private flame: SceneObject;
   private core: SceneObject;
   private halo: SceneObject;
-  private missedGlow: SceneObject;
-  private missedMat: Material;
+  private missedGlow: SceneObject | null = null;
+  private missedMat: Material | null = null;
   private missed = false;
   private parts: Part[] = [];
   private haloPart: Part;
@@ -54,6 +72,7 @@ export class DiyaView {
   private flameScale = 0;
   private flameTarget = 0;
   private assets: DiyaAssets;
+  private lastLook = "";
   private phase: number;
   private size: number;
 
@@ -74,7 +93,7 @@ export class DiyaView {
 
     // Halo: a soft pool of light on the table, only once lit.
     this.haloPart = this.glowPart("Halo", m.halo, [1, 1, 1], [1, 1, 1], HALO_ALPHA);
-    this.halo = this.haloPart.mat ? this.partObj : null;
+    this.halo = this.partObj;
     this.halo.getTransform().setLocalPosition(new vec3(0, 0.03, 0));
     this.halo.getTransform().setLocalScale(new vec3(s * 1.9, 1, s * 1.9));
     this.halo.enabled = false;
@@ -97,19 +116,7 @@ export class DiyaView {
     this.core.getTransform().setLocalScale(vec3.zero());
     this.core.enabled = false;
 
-    // Missed-diya glow: hidden until the replay says this whole diya was skipped, then a slow 1.2 s swell.
-    this.missedGlow = global.scene.createSceneObject("MissedGlow");
-    this.missedGlow.setParent(this.root);
-    const gv = this.missedGlow.createComponent("Component.RenderMeshVisual");
-    gv.mesh = m.halo;
-    this.missedMat = a.body.clone();
-    this.missedMat.mainPass.blendMode = BlendMode.Normal;
-    this.missedMat.mainPass.depthWrite = false;
-    this.missedMat.mainPass.baseColor = new vec4(MISSED[0], MISSED[1], MISSED[2], 0);
-    gv.mainMaterial = this.missedMat;
-    this.missedGlow.getTransform().setLocalPosition(new vec3(0, 0.05, 0));
-    this.missedGlow.getTransform().setLocalScale(new vec3(s * 1.6, 1, s * 1.6));
-    this.missedGlow.enabled = false;
+    // Missed-diya glow: built only when the replay says this whole diya was skipped (see setMissed).
 
     // Pinch target: touch and SIK's ray both reach the collider, so nothing needs reaching across the body.
     const col = this.root.createComponent("Physics.ColliderComponent");
@@ -135,12 +142,9 @@ export class DiyaView {
     o.setParent(this.root);
     const v = o.createComponent("Component.RenderMeshVisual");
     v.mesh = mesh;
-    const mat = this.assets.body.clone();
-    mat.mainPass.blendMode = BlendMode.Normal;
-    mat.mainPass.depthWrite = solid;
-    v.mainMaterial = mat;
+    v.mainMaterial = sharedMaterial(this.assets.body, base, alphaScale, solid);
     this.partObj = o;
-    const p: Part = { mat, solid, half, base, lit, alphaScale };
+    const p: Part = { visual: v, own: null, solid, half, base, lit, alphaScale };
     this.parts.push(p);
     return p;
   }
@@ -156,12 +160,26 @@ export class DiyaView {
   }
 
   private applyColors() {
+    // Feel-neglect calls this every frame: do nothing unless what is drawn actually changes.
+    const look = (this.lit ? 1 : 0) + "|" + this.vis.toFixed(3) + "|" + this.floor + "|" + this.hiddenHalf;
+    if (look === this.lastLook) return;
+    this.lastLook = look;
     for (const p of this.parts) {
       const dropped = p.half !== null && p.half === this.hiddenHalf;
-      const alpha = (dropped ? this.floor : this.vis) * p.alphaScale;
+      const seen = dropped ? this.floor : this.vis;
       const c = this.lit ? p.lit : p.base;
-      p.mat.mainPass.baseColor = new vec4(c[0], c[1], c[2], alpha);
-      p.mat.mainPass.depthWrite = p.solid && alpha > 0.98;
+      if (seen >= 0.999) {
+        p.visual.mainMaterial = sharedMaterial(this.assets.body, c, p.alphaScale, p.solid);
+        continue;
+      }
+      if (!p.own) {
+        p.own = this.assets.body.clone();
+        p.own.mainPass.blendMode = BlendMode.Normal;
+      }
+      const alpha = seen * p.alphaScale;
+      p.own.mainPass.baseColor = new vec4(c[0], c[1], c[2], alpha);
+      p.own.mainPass.depthWrite = false;
+      p.visual.mainMaterial = p.own;
     }
   }
 
@@ -208,10 +226,29 @@ export class DiyaView {
 
   /** Replay: this whole diya was never lit, so it pulses softly (0.35 <-> 0.9, 1.2 s loop). */
   setMissed(on: boolean) {
+    if (on && !this.missedGlow) this.buildMissedGlow();
     this.missed = on;
     this.missedT = 0;
+    if (!this.missedGlow) return;
     this.missedGlow.enabled = on;
-    if (!on) this.missedMat.mainPass.baseColor = new vec4(MISSED[0], MISSED[1], MISSED[2], 0);
+    if (!on && this.missedMat) this.missedMat.mainPass.baseColor = new vec4(MISSED[0], MISSED[1], MISSED[2], 0);
+  }
+
+  /** The missed glow: a soft orange pool under the diya, slow 1.2 s swell. Built the first time it is needed. */
+  private buildMissedGlow() {
+    const s = this.size;
+    this.missedGlow = global.scene.createSceneObject("MissedGlow");
+    this.missedGlow.setParent(this.root);
+    const gv = this.missedGlow.createComponent("Component.RenderMeshVisual");
+    gv.mesh = this.assets.meshes.halo;
+    this.missedMat = this.assets.body.clone();
+    this.missedMat.mainPass.blendMode = BlendMode.Normal;
+    this.missedMat.mainPass.depthWrite = false;
+    this.missedMat.mainPass.baseColor = new vec4(MISSED[0], MISSED[1], MISSED[2], 0);
+    gv.mainMaterial = this.missedMat;
+    this.missedGlow.getTransform().setLocalPosition(new vec3(0, 0.05, 0));
+    this.missedGlow.getTransform().setLocalScale(new vec3(s * 1.6, 1, s * 1.6));
+    this.missedGlow.enabled = false;
   }
 
   isMissed(): boolean {
@@ -220,7 +257,7 @@ export class DiyaView {
 
   /** Smooth flame: grows in, then sways slowly (under 1 Hz, never flashing). */
   update(dt: number, t: number): void {
-    if (this.missed) {
+    if (this.missed && this.missedMat) {
       this.missedT += dt;
       const swell = 0.5 - 0.5 * Math.cos((this.missedT / MISSED_PERIOD_S) * Math.PI * 2); // 0 -> 1 -> 0, smooth
       this.missedMat.mainPass.baseColor = new vec4(MISSED[0], MISSED[1], MISSED[2], (0.4 + 0.6 * swell) * this.vis);
