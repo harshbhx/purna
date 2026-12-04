@@ -1,6 +1,6 @@
 # 12 — Lens redesign and speed-up (before Mon 7 Dec)
 
-The live review (3 Dec) liked the idea but not the Lens's design, UX and UI. Darlyze Calixte's advice in the chat: **"start with zeroing in on who it's for and the UX of the application itself."** The Lens also makes Harsh's laptop lag in Lens Studio. This doc is the plan for both. Do it on the laptop with CLAD and the Lens Studio MCP, check every step in the Preview, and keep every LEAF test green. When the review's transcript arrives, add its points to §5 before starting §3.
+The live review (3 Dec) liked the idea but not the Lens's design, UX and UI. Darlyze Calixte's advice in the chat: **"start with zeroing in on who it's for and the UX of the application itself."** The Lens also makes Harsh's laptop lag in Lens Studio. This doc is the plan for both. Do it on the laptop with CLAD and the Lens Studio MCP, check every step in the Preview, and keep every LEAF test green. The review's points are in §5; read them before starting §3, and do §5 A–D as part of §3.
 
 ## 1. What is wrong now (from `docs/img/lens/*.jpg`)
 
@@ -53,6 +53,47 @@ Keep everything else: the engine (`Assets/Scripts/Core`) is untouched, hints poi
 - [ ] `02-DESIGN.md` §2–§5 and §8, and `devpost/design-brief.md`, say what changed (sizes, colours, the start card).
 - [ ] Commits as Harsh (author and committer), grouped: speed-up, table and beam, diyas and flame, start card, report card, docs and stills. No AI attribution anywhere.
 
-## 5. From the live review transcript
+## 5. From the live review (3 Dec)
 
-(To fill in when the transcript arrives: each point the judges made, and what changes because of it.)
+What the judges liked: the opening hook, the detail, everything around the Lens. What lost them was the Lens itself in the Preview:
+
+1. **Everything looked the same.** In the Preview footage they couldn't tell the whole lamps from the chipped ones, so they couldn't see what the task was. (`docs/img/lens/lit-table.jpg` shows why: from the seat, an 80° notch on the side of a 3 cm lamp is invisible.)
+2. **They didn't know what we were doing.** Nothing on screen said what the person is asked to do, what just happened, or why.
+3. **The front-on view meant nothing to them.** The shot from in front of the table (and the three-panel "what the family sees / what the patient sees" picture) had no explanation, so it read as random circles on a grey sheet.
+
+The rule from now on: **explain everything as if the viewer knows nothing**, neither neglect nor the task nor the glasses. Every view says what it is, every moment says what's happening.
+
+### What changes because of it
+
+**A. Make the difference impossible to miss (shape, not colour).** Colour stays the same for both, as a neuropsychologist advised (§3.2), so the shape has to do all the work:
+- `DiyaMesh.ts`: `NOTCH_HALF` 0.7 → 1.2 (a gap of about 140°, close to half the rim gone) and `NOTCH_FLOOR` 0.2 → 0 (the wall is broken down to the base).
+- Turn the gap toward the seat: put it at front-left or front-right (about 45° toward the person) instead of straight out to the side, so the open bite faces the eyes. It still sits on the left or right half of the lamp, so the allocentric measure keeps working.
+- Keep the oil the same in both (a missing oil surface would be a brightness cue). Trim the oil disc along the gap so no oil floats where the wall is gone.
+- Test: show a Preview still from the seat to someone who has never seen Purna, with no explanation. They point to every chipped lamp in under 10 seconds.
+
+**B. Teach the task inside the Lens before it starts (§3.5, made stronger).**
+- Start card: *For practice after a stroke, with someone beside you.* Then one line: *Light every whole lamp. Leave the broken ones.*
+- Practice step: two lamps side by side, each with a label floating above it, **"Whole: light it"** and **"Broken: leave it"**, and an arrow. Labels appear only in the practice, never during the task. The person pinches the whole one; a line confirms *That's it. Now find all of them.*
+- Use the word **broken** on screen (plain English) and keep "chipped" for the therapist's report.
+
+**C. A narrator for judges and videos (demo only).** `DemoDirector` (autoRun) shows one caption at a time in a band at the bottom of the view, plain words, 2–4 seconds each, then hides. Off in the real task. The script:
+1. *This is a person's own table, seen through Snap Spectacles.*
+2. *Clay lamps appear on it. Some are whole, some are broken.*
+3. *The task: light every whole lamp with a pinch. Leave the broken ones.*
+4. *After a stroke, many people miss things on their left. Watch the left side.* (lamps on the left stay unlit)
+5. *Stuck for a few seconds? A bell rings from the left, and a soft light glows at the table's left edge.*
+6. *They turn their head left, and find the rest.*
+7. *At the end, a short summary for the person, and a private link for their therapist.*
+
+**D. Label every view.** Every still, every Preview recording and every panel says what it shows in one line:
+- From the seat: *What the person sees through the glasses.*
+- From the front or above: *Seen from in front of the table, so you can see the whole layout (the person sits on the far side).* If a shot can't be explained in one line, cut it.
+- The three-panel picture: retitle as *1. The lamps on the table* · *2. What a family member sees when "Feel neglect" is on: the left half fades* · *3. What the person with neglect notices: only the right half*, with an arrow to the faded area.
+- New stills for README, the docs and Devpost carry those captions burned in.
+
+**E. The film and the Devpost page.** After A–D, re-film the glasses scene with the narrator on, so the captions in the video and the Lens agree. Until then, the Devpost text above the Preview images says in one line what each image shows.
+
+**Done means (adds to §4):**
+- [ ] A–D in the Preview; one new still per caption in `docs/img/lens/`, captioned.
+- [ ] The 10-second "point to the broken lamps" test passed by someone who hasn't seen Purna.
+- [ ] Narrator off in the real task (check that `autoRun` false hides it).
