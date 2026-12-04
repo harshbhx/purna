@@ -35,7 +35,7 @@ After a stroke on the right side of the brain, about **4 in 10** people stop not
 
 <a href="https://youtu.be/oKjmy5_09wc"><img src="docs/img/readme/film.gif" width="92%" alt="From the film: clay lamps catch light on the right side of a dark wooden table while the left side stays dark, beside the words 4 in 10; one lamp in close-up with the name Purna; points of light landing on the table as clay lamps; the Lens Studio Preview, where a bell rings from the left; and the end card, where every lamp on both sides of the table is lit."></a>
 
-<sub><b>The film, 2 min 55 s.</b> The real Lens, the research it started from, and the people who shaped it. <a href="https://youtu.be/oKjmy5_09wc">Watch it on YouTube</a> (or the <a href="docs/film/purna-film-720p.mp4">720p MP4</a>) · <a href="video">how it's made</a>, one scene at a time</sub>
+<sub><b>The film, 2 min 57 s.</b> The real Lens, the research it started from, and the people who shaped it. <a href="https://youtu.be/oKjmy5_09wc">Watch it on YouTube</a> (or the <a href="docs/film/purna-film-720p.mp4">720p MP4</a>) · <a href="video">how it's made</a>, one scene at a time</sub>
 
 </div>
 
@@ -51,9 +51,24 @@ After a stroke on the right side of the brain, about **4 in 10** people stop not
 
 <br>
 
+### How to read the glasses' view
+
+The live review (3 Dec) taught us that the Preview means nothing to someone who has never seen Purna. So here is what each thing is, and why some of it is hard on purpose. (Stills from the film; the full guide is [`devpost/EXPLAIN.md`](devpost/EXPLAIN.md).)
+
+<table>
+<tr>
+<td width="50%"><img src="docs/img/explain/1-what-is-what.jpg" alt="A still from the real Lens with circles: a lit lamp labelled Whole, so it's lit; a lamp labelled Broken: leave it, with a magnifier showing the missing piece of its rim; and the person's own hand, which pinches to light a lamp."><br><sub><b>What is what.</b> A whole lamp is lit with a pinch; a broken one (a piece of its rim missing) is left dark; the hand is the person's own.</sub></td>
+<td width="50%"><img src="docs/img/explain/2-hard-and-easy.jpg" alt="Hard on purpose: whole and broken lamps in the same clay colour, and a diagram of the glasses' narrow window over a wide table, sliding left as the head turns. Easy on purpose: no words to read, and a bell and a light that point to a side, never to the answer."><br><sub><b>Hard on purpose:</b> one colour for whole and broken, and the glasses' narrow window, so the left takes a real head turn. <b>Easy on purpose:</b> no words to read, and a bell that points to a side, never to a lamp.</sub></td>
+</tr>
+<tr>
+<td><img src="docs/img/explain/3-the-light.jpg" alt="The glasses' view after a pause: a tall soft light circled at the left edge of the table, labelled The light: look this way, and a bell ringing from the left."><br><sub><b>Stuck?</b> After a pause, a bell from the left and a soft light at the table's left edge. It says "look this way", never which lamp.</sub></td>
+<td><img src="docs/img/explain/4-across-the-table.jpg" alt="Split view. Left: what the person sees through the glasses. Right: from across the table, a stand-in avatar wearing the glasses, its head circled, and the lamps on the table in front of it circled."><br><sub><b>From across the table.</b> The avatar stands in for the person; the lamps in front of its body are the ones on the table, between us and them. Watch the head turn to their left.</sub></td>
+</tr>
+</table>
+
 **Why glasses?** Paper and tablets only know where you tapped. Glasses share your view, draw in your own room, and leave your body free, so Purna can measure **where you looked**, not just what you found. And because Spectacles only draw in a narrow window, finding the left takes a real **head turn**, which is exactly what neglect makes hard.
 
-1. **Light the whole diyas, leave the chipped ones.** A pinch from a hand resting in the lap; nobody has to reach across the body.
+1. **Light the whole diyas, leave the broken ones.** A pinch from a hand resting in the lap; nobody has to reach across the body.
 2. **A bell from the left, only after a stall.** Stuck for 6 s with diyas still dark on the left, a bell rings from the left edge and a beam pulses there. Nothing ever points at a diya.
 3. **Your search, replayed.** A thread of light retraces the order you lit them, then warm light fills the table where your head pointed. The side you never looked at stays dark.
 4. **How did that feel?** One tap: Fine, Tired or Dizzy. Then four plain tiles, and one pinch sends the session home.
