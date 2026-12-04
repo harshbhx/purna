@@ -68,7 +68,7 @@ The rule from now on: **explain everything as if the viewer knows nothing**, nei
 **A. Make the difference impossible to miss (shape, not colour).** Colour stays the same for both, as a neuropsychologist advised (§3.2), so the shape has to do all the work:
 - `DiyaMesh.ts`: `NOTCH_HALF` 0.7 → 1.2 (a gap of about 140°, close to half the rim gone) and `NOTCH_FLOOR` 0.2 → 0 (the wall is broken down to the base).
 - Turn the gap toward the seat: put it at front-left or front-right (about 45° toward the person) instead of straight out to the side, so the open bite faces the eyes. It still sits on the left or right half of the lamp, so the allocentric measure keeps working.
-- A chipped lamp holds **no oil** (the oil disc is hidden), so it looks empty and broken; a whole lamp shows its dark oil surface.
+- Keep the oil the same in both (a missing oil surface would be a brightness cue). Trim the oil disc along the gap so no oil floats where the wall is gone.
 - Test: show a Preview still from the seat to someone who has never seen Purna, with no explanation. They point to every chipped lamp in under 10 seconds.
 
 **B. Teach the task inside the Lens before it starts (§3.5, made stronger).**
