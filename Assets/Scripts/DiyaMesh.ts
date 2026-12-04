@@ -21,6 +21,10 @@ const SPOUT_LEN = 0.26; // how far the spout reaches beyond the rim, in bowl wid
 // missing it on the neglected side of the object is what shows object-centred neglect. Shape only, never colour.
 const NOTCH_HALF = 1.2; // half angle of the gap, radians (about 69 degrees: close to half the rim is gone)
 const NOTCH_FLOOR = 0.16; // the wall is broken down to the oil (0.152), so the gap reads from above and from the front
+// The gap turns this far from straight out to the side toward the seat (+z, the user's side of the table), so its open
+// bite faces the eyes. 0.35 rad (20 degrees) keeps all of it inside its own half (1.2 + 0.35 < pi/2), so the left/right
+// half the feel-neglect view drops and the allocentric measure both stay exact.
+const NOTCH_TOWARD_SEAT = 0.35;
 
 /** Profile of the bowl, [radius, height], bottom outside, over the rim, down the inside to the oil floor. */
 const BOWL: [number, number][] = [
@@ -111,7 +115,7 @@ function toMesh(raw: Raw, colorOf: (p: number[], n: number[], tint: number) => n
 function bowlHalf(side: "L" | "R", chipped: boolean): RenderMesh {
   const a0 = side === "R" ? -Math.PI / 2 : Math.PI / 2;
   const a1 = a0 + Math.PI;
-  const centre = side === "R" ? 0 : Math.PI;
+  const centre = side === "R" ? NOTCH_TOWARD_SEAT : Math.PI - NOTCH_TOWARD_SEAT; // the gap's middle, turned to the seat
   const raw: Raw = { pos: [], tint: [], idx: [] };
   const P = BOWL.length;
   for (let i = 0; i <= SEGMENTS; i++) {

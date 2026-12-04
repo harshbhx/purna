@@ -129,8 +129,12 @@ function bowl(radius: number, side: "L" | "R" | null): LatheGeometry {
   const pts = [[0.01, 0], [1.6, 0.05], [2.5, 0.5], [2.95, 1.2], [3.05, 1.75], [2.85, 1.85], [2.55, 1.4], [1.8, 0.7], [0.01, 0.55]]
     .map(([x, y]) => new Vector2(x * s, y * s));
   if (!side) return new LatheGeometry(pts, 40);
-  const gap = 1.25;
-  const centre = side === "L" ? (3 * Math.PI) / 2 : Math.PI / 2; // sin(φ) = −1 points to −x (left)
+  // As in the Lens (DiyaMesh.ts): about 140° of the rim gone, so whole and broken differ at a glance from the seat,
+  // and the gap turned 20° toward the viewer (+z, φ = 0) so its open bite faces the eyes. 1.2 + 0.35 < π/2 keeps the
+  // whole gap on its own side of the lamp.
+  const gap = 2.4;
+  const toward = 0.35;
+  const centre = side === "L" ? (3 * Math.PI) / 2 + toward : Math.PI / 2 - toward; // sin(φ) = −1 points to −x (left)
   return new LatheGeometry(pts, 36, centre + gap / 2, 2 * Math.PI - gap);
 }
 
