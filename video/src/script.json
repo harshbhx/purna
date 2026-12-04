@@ -51,12 +51,24 @@
   },
   {
    "id": "task",
-   "min": 9,
+   "min": 8,
    "vo": [
-    "Light every whole lamp with a pinch. Leave the chipped ones.",
-    "There are no words to read, so aphasia doesn't get in the way."
+    "Through the glasses: clay lamps on your own table.",
+    "Light every whole lamp with a pinch. This one is whole, so it's lit.",
+    "Leave the broken ones. See the missing piece of its rim?"
    ],
    "into": "dip"
+  },
+  {
+   "id": "why",
+   "min": 8,
+   "into": "cut",
+   "vo": [
+    "Some of it is hard on purpose.",
+    "Whole and broken share one colour, so it trains attention, not colour.",
+    "And the glasses' narrow window means the left takes a real head turn.",
+    "The rest is easy on purpose: no words, and a bell if you're stuck."
+   ]
   },
   {
    "id": "hint",
@@ -69,9 +81,9 @@
   },
   {
    "id": "turn",
-   "min": 7.5,
+   "min": 6.5,
    "vo": [
-    "Seen from the front, you can watch the head find the left."
+    "Now from across the table. The avatar stands in for the person, so you can watch their head turn to the left."
    ],
    "into": "cut"
   },
@@ -112,21 +124,13 @@
    "into": "cut"
   },
   {
-   "id": "research",
-   "min": 7,
-   "into": "dip",
-   "vo": [
-    "We started with the research: {sources} findings, from how neglect is measured to what therapy can honestly claim."
-   ]
-  },
-  {
    "id": "plan",
    "min": 8,
    "vo": [
     "We planned Purna with the Devpost plan-lens skill: the user, the moment, five done criteria.",
     "Then CLAD built it in Lens Studio, through the Lens Studio MCP."
    ],
-   "into": "cut"
+   "into": "dip"
   },
   {
    "id": "asked",
@@ -149,21 +153,13 @@
    "into": "cut"
   },
   {
-   "id": "bench",
-   "min": 7,
-   "vo": [
-    "On a bench of simulated players, the engine tells three search styles apart, over two hundred layouts each."
-   ],
-   "into": "dip"
-  },
-  {
    "id": "built",
    "min": 8,
    "vo": [
     "{tests} automated tests, with ninety-nine percent of the engine's lines covered.",
     "And each change runs only the tests it touches. Change the engine, and everything runs."
    ],
-   "into": "cut"
+   "into": "dip"
   },
   {
    "id": "try",

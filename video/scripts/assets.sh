@@ -18,6 +18,8 @@ ffmpeg -v error -y -i $R/docs/proof/videos/purna-patient-pov-v4.mp4 -map 0:v:0 -
 # Both views on one clock: the patient's and a person seen from the front (the Preview's stand-in avatar).
 ffmpeg -v error -y -i $R/docs/proof/videos/purna-patient-and-family-pov-v4.mp4 -map 0:v:0 -map_metadata -1 \
   -vf "minterpolate=fps=30:mi_mode=blend" -c:v libx264 -crf 18 -pix_fmt yuv420p -movflags +faststart -an public/both.mp4
+# One still of the glasses' view, for the circles in the task and "hard on purpose" scenes (6.0 s in).
+ffmpeg -v error -y -ss 6 -i public/lens.mp4 -frames:v 1 public/img/lens-frame.png
 cp $R/docs/img/lens/report-card.jpg public/img/report-card.jpg
 cp $R/devpost/gallery/03-family-on-a-phone.png public/img/family.png
 cp $R/devpost/gallery/04-therapist-view.png public/img/therapist.png

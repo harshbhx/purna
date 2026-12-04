@@ -27,9 +27,10 @@ import { Thanks } from "./scenes/Thanks";
 import { Title } from "./scenes/Title";
 import { Turn } from "./scenes/Turn";
 import { Try } from "./scenes/Try";
+import { Why } from "./scenes/Why";
 
 export const SCENES: Record<SceneId, React.FC<{ s: SceneScript }>> = {
-  hook: Hook, title: Title, problem: Problem, paper: Paper, lift: Lift, task: Task, hint: Hint, turn: Turn, replay: Replay, report: Report,
+  hook: Hook, title: Title, problem: Problem, paper: Paper, lift: Lift, task: Task, why: Why, hint: Hint, turn: Turn, replay: Replay, report: Report,
   glasses: Glasses, family: Family, research: Research, plan: Plan, asked: Asked, changed: Changed, thanks: Thanks, bench: Bench, built: Built, try: Try, close: Close,
 };
 

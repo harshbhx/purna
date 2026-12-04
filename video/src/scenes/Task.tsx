@@ -1,42 +1,45 @@
-// The Lens itself, as the Preview recorded it: light the whole lamps, leave the chipped ones.
+// The task, read off a real frame of the Lens: circles say what each thing is, for a viewer who knows nothing.
+// The still is public/img/lens-frame.png, 960 x 960, taken at 6.0 s of public/lens.mp4 (Lens Studio Preview).
 import React from "react";
-import { useCurrentFrame } from "remotion";
-import { cue, prog } from "../lib";
-import { Backdrop, PlateWindow } from "../kit";
+import { Img, staticFile, useCurrentFrame } from "remotion";
+import { at, cue, inOut, lerp, prog } from "../lib";
+import { Backdrop, Tag } from "../kit";
+import { Magnifier, Mark } from "../marks";
+import { Feather } from "../motion";
 import type { SceneScript } from "../script";
-import { catchLight, lightUp } from "../stage/look";
-import { PLATES } from "../stage/plates";
-import { C, F, FPS } from "../theme";
-import { Footage, Line, SHADOW, Text } from "../ui";
+import { C } from "../theme";
+import { Line, Text } from "../ui";
 
-const Name: React.FC<{ at: number; x: number; title: string; note: string; color: string }> = ({ at, x, title, note, color }) => {
-  const frame = useCurrentFrame();
-  const p = prog(frame, at, 0.6);
-  return (
-    <div style={{ position: "absolute", left: x - 190, width: 380, bottom: 22, textAlign: "center", opacity: p, transform: `translateY(${(1 - p) * 12}px)`, textShadow: SHADOW }}>
-      <div style={{ fontFamily: F.sans, fontSize: 31, fontWeight: 700, color }}>{title}</div>
-      <div style={{ fontFamily: F.sans, fontSize: 26, color: C.cream }}>{note}</div>
-    </div>
-  );
-};
+// the part of the frame we show: x 40..960, y 280..960 of the still, scaled by K, placed at (X0, Y0)
+const SX = 40, SY = 280, K = 1.3, X0 = 60, Y0 = 52;
+const px = (x: number) => X0 + (x - SX) * K;
+const py = (y: number) => Y0 + (y - SY) * K;
+export const FRAME = { lit: [680, 520], broken: [600, 613], chip: [588, 612], hand: [560, 880] } as const;
 
 export const Task: React.FC<{ s: SceneScript }> = ({ s }) => {
-  const frame = useCurrentFrame(), t = frame / FPS;
-  const lit = 1.15;   // the whole lamp catches as the first words land
-  const pair = lightUp(PLATES.pair, t, (i) => (i === 0 ? catchLight(t - lit) : 0.5), { w: { moon: 0.75, room: 0.1, bokeh: 0.55 }, exposure: 1.35 });
-  const W = 800, H = 352, K = W / 1640;
+  const frame = useCurrentFrame();
+  const W = (960 - SX) * K, H = (960 - SY) * K;
+  const push = lerp(1, 1.025, prog(frame, 0.4, 9, inOut));
+  const tLit = at(s, 1, "This one"), tHand = at(s, 1, "pinch"), tBroken = at(s, 2, "broken"), tSee = at(s, 2, "See");
   return (
-    <Backdrop level={0.7} exposure={0.75} blur={7} dim={0.42} view={{ cx: 600, from: 1.1, to: 1.16 }}>
-      <Footage from={0.8} speed={1.35} x={980} y={70} size={860} labelAt={0.4} label="Lens Studio Preview · the real Lens" />
-      <Line text="Light the whole ones." from={0.35} y={92} w={840} size={76} />
-      <PlateWindow plate="pair" look={pair} x={120} y={226} w={W} h={H} scale={K} px={960} py={520} at={0.55}>
-        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(0deg, rgba(8,5,3,.82), transparent 46%)" }} />
-        <Name at={lit + 0.2} x={(500 - 960) * K + W / 2} title="Whole" note="a pinch lights it" color={C.gold} />
-        <Name at={lit + 0.9} x={(1425 - 960) * K + W / 2} title="Chipped" note="leave it dark" color={C.terra} />
-        <div style={{ position: "absolute", right: 14, top: 12, fontFamily: F.sans, fontSize: 19, color: C.muted, opacity: 0.85, textShadow: SHADOW }}>3D illustration</div>
-      </PlateWindow>
-      <Text at={cue(s, 1)} x={124} y={626} w={800} size={38} color={C.cream}>No words to read, so aphasia doesn't get in the way.</Text>
-      <Text at={cue(s, 1) + 0.6} x={124} y={756} w={800} size={26} color={C.muted}>12 whole and 12 chipped lamps, placed 65 cm ahead</Text>
+    <Backdrop level={0.6} exposure={0.7} blur={8} dim={0.5} view={{ cx: 960, from: 1.1, to: 1.14 }}>
+      <div style={{ position: "absolute", inset: 0, transform: `scale(${push})`, transformOrigin: `${X0 + W / 2}px ${Y0 + H / 2}px` }}>
+        <Feather x={X0} y={Y0} w={W} h={H} at={0.1} edge={0.04}>
+          <Img src={staticFile("img/lens-frame.png")} style={{ position: "absolute", left: -SX * K, top: -SY * K, width: 960 * K, height: 960 * K, maxWidth: "none" }} />
+        </Feather>
+        <Mark at={tLit} x={px(FRAME.lit[0])} y={py(FRAME.lit[1]) - 8} rx={66} ry={58} color={C.gold}
+          title="Whole, so it's lit" note="a pinch lit it" side="r" gap={X0 + W + 40 - px(FRAME.lit[0]) - 66} w={520} />
+        <Mark at={tBroken} x={px(FRAME.broken[0])} y={py(FRAME.broken[1])} rx={74} ry={56} color={C.terra}
+          title="Broken: leave it" note="a piece of its rim is missing" side="r" gap={X0 + W + 40 - px(FRAME.broken[0]) - 74} w={520} />
+        <Mark at={tHand} x={px(FRAME.hand[0])} y={py(FRAME.hand[1])} rx={120} ry={70} color={C.cream}
+          title="Your own hand" note="a pinch lights a lamp" side="l" gap={50} w={300} />
+      </div>
+      <Magnifier at={tSee} src="img/lens-frame.png" srcW={960} srcH={960} sx={FRAME.chip[0]} sy={FRAME.chip[1]} zoom={3}
+        x={1370} y={600} size={330} color={C.terra} from={[px(FRAME.chip[0]), py(FRAME.chip[1])]} />
+      <Text at={tSee + 0.3} x={1330} y={942} w={420} size={24} color={C.muted} align="center">the broken lamp, 3× closer</Text>
+      <Line text="Through the glasses." from={0.3} x={1330} y={70} w={580} size={52} />
+      <Text at={cue(s, 0) + 0.8} x={1334} y={146} w={540} size={30} color={C.cream}>Clay lamps on the person's own table, 65 cm away.</Text>
+      <Tag at={0.6} x={X0 + 40} y={Y0 + 18}>Lens Studio Preview · a still from the real Lens</Tag>
     </Backdrop>
   );
 };

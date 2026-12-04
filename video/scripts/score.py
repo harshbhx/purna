@@ -151,8 +151,14 @@ n_lamps = len(hero["lamps"]) + len(hero["chipped"])
 put(fx, S("lift", 1.2), lp(whoosh(1.3), 1400), 0.05)
 for k in range(n_lamps):
     put(fx, S("lift", 2.3 + (k / n_lamps) * 1.5), tick(74 + (k * 5) % 12), 0.022, pan=-0.8 + 1.6 * k / max(1, n_lamps - 1))
-# task: the whole lamp catches (src/scenes/Task.tsx)
-put(fx, S("task", 1.15), catch(PENTA[2]), 0.08, pan=-0.45)
+# task: each circle lands with a soft tick; the lit lamp gets the catch (src/scenes/Task.tsx)
+put(fx, at("task", 1, "This one") + 0.25, catch(PENTA[2]), 0.07, pan=0.1)
+put(fx, at("task", 1, "pinch") + 0.25, tick(81), 0.03, pan=-0.1)
+put(fx, at("task", 2, "broken") + 0.25, tick(77), 0.035, pan=-0.05)
+put(fx, at("task", 2, "See") + 0.2, tick(84), 0.03, pan=0.5)
+# why: a tick as each reason appears (src/scenes/Why.tsx)
+for k, x in enumerate([cue("why", 1), cue("why", 2), cue("why", 3) + 0.3, at("why", 3, "a bell")]):
+    put(fx, x, tick(79 + k * 2), 0.028, pan=-0.4 + 0.3 * k)
 # hint: the bell rings from the left
 put(fx, at("hint", 0, "a soft bell"), bell(), 0.10, pan=-0.95)
 # report: the ring steps to each tile as it is named (src/scenes/Report.tsx)
@@ -172,8 +178,8 @@ for c in research["changes"]:
     if key in said: x = at("changed", 1, key) + 0.1
     else: x = l2 + 0.05 + (late / max(1, len(research["changes"]))) * 0.9; late += 1
     put(fx, x, tick(93), 0.03)
-# research: a lamp by each theme of the reading (src/scenes/Research.tsx)
-groups = research["sources"]["groups"]
+# research: a lamp by each theme of the reading (src/scenes/Research.tsx), when that scene is in the cut
+groups = research["sources"]["groups"] if "research" in start else []
 for k in range(len(groups)):
     put(fx, S("research", 1.1 + k * min(0.55, 3.6 / max(1, len(groups)))), tick(81 + (k % 3) * 2), 0.03, pan=0.3 + 0.08 * k)
 # thanks: research, feedback and engineering meet in one lamp, then a lamp lights by each name (src/scenes/Thanks.tsx)

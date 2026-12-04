@@ -31,122 +31,134 @@ But between visits, there's almost nothing to practise with at home.
 So Purna lifts the sheet off the paper, and lays it on your own table, as clay lamps.
 
 9
-00:00:35,867 --> 00:00:39,154
-Light every whole lamp with a pinch. Leave the chipped ones.
+00:00:35,867 --> 00:00:38,630
+Through the glasses: clay lamps on your own table.
 
 10
-00:00:39,224 --> 00:00:42,615
-There are no words to read, so aphasia doesn't get in the way.
+00:00:38,700 --> 00:00:42,737
+Light every whole lamp with a pinch. This one is whole, so it's lit.
 
 11
-00:00:44,867 --> 00:00:50,491
-Stuck on the right? After a pause, a soft bell rings from the left, and a beam of light appears.
+00:00:42,807 --> 00:00:45,971
+Leave the broken ones. See the missing piece of its rim?
 
 12
-00:00:50,561 --> 00:00:56,099
-It points to a side, never to the answer. The head turns, and the glasses measure how far.
+00:00:46,600 --> 00:00:48,458
+Some of it is hard on purpose.
 
 13
-00:00:56,700 --> 00:00:59,829
-Seen from the front, you can watch the head find the left.
+00:00:48,528 --> 00:00:52,544
+Whole and broken share one colour, so it trains attention, not colour.
 
 14
-00:01:04,200 --> 00:01:09,589
-When you finish, a thread of light replays your own search, so the half you skipped becomes visible.
+00:00:52,614 --> 00:00:56,554
+And the glasses' narrow window means the left takes a real head turn.
 
 15
-00:01:10,700 --> 00:01:15,426
-Then four plain numbers: left and right, chipped lamps, search order, and head turn.
+00:00:56,624 --> 00:01:00,534
+The rest is easy on purpose: no words, and a bell if you're stuck.
 
 16
-00:01:16,200 --> 00:01:18,183
-Why glasses? They share your view.
+00:01:01,167 --> 00:01:06,791
+Stuck on the right? After a pause, a soft bell rings from the left, and a beam of light appears.
 
 17
-00:01:18,253 --> 00:01:19,657
-They draw in your own world.
+00:01:06,861 --> 00:01:12,399
+It points to a side, never to the answer. The head turns, and the glasses measure how far.
 
 18
-00:01:19,727 --> 00:01:21,266
-And they leave your body free.
+00:01:12,000 --> 00:01:19,385
+Now from across the table. The avatar stands in for the person, so you can watch their head turn to the left.
 
 19
-00:01:22,700 --> 00:01:24,556
-One pinch sends the session home.
+00:01:19,000 --> 00:01:25,389
+When you finish, a thread of light replays your own search, so the half you skipped becomes visible.
 
 20
-00:01:24,626 --> 00:01:27,411
-The family sees one plain sentence and a trend.
+00:01:26,500 --> 00:01:31,226
+Then four plain numbers: left and right, chipped lamps, search order, and head turn.
 
 21
-00:01:27,481 --> 00:01:32,268
-The therapist gets a read-only link, with every number a cancellation test gives.
+00:01:31,000 --> 00:01:33,983
+Why glasses? They share your view.
 
 22
-00:01:32,900 --> 00:01:39,292
-We started with the research: 40 findings, from how neglect is measured to what therapy can honestly claim.
+00:01:34,053 --> 00:01:35,457
+They draw in your own world.
 
 23
-00:01:39,900 --> 00:01:45,853
-We planned Purna with the Devpost plan-lens skill: the user, the moment, five done criteria.
+00:01:35,527 --> 00:01:37,066
+And they leave your body free.
 
 24
-00:01:45,923 --> 00:01:50,114
-Then CLAD built it in Lens Studio, through the Lens Studio MCP.
+00:01:38,500 --> 00:01:40,356
+One pinch sends the session home.
 
 25
-00:01:50,733 --> 00:01:52,980
-Then we asked the people who study neglect.
+00:01:40,426 --> 00:01:43,211
+The family sees one plain sentence and a trend.
 
 26
-00:01:53,050 --> 00:01:58,148
-200 personal emails, to researchers and clinicians in 26 countries.
+00:01:43,281 --> 00:01:48,068
+The therapist gets a read-only link, with every number a cancellation test gives.
 
 27
-00:01:58,218 --> 00:01:59,838
-16 of them wrote back.
+00:01:48,700 --> 00:01:54,653
+We planned Purna with the Devpost plan-lens skill: the user, the moment, five done criteria.
 
 28
-00:02:00,467 --> 00:02:02,440
-Their feedback became changes.
+00:01:54,723 --> 00:01:58,914
+Then CLAD built it in Lens Studio, through the Lens Studio MCP.
 
 29
-00:02:02,510 --> 00:02:07,199
-A sound check before the bell. The hand behind every pinch. Marks you can undo.
+00:01:59,533 --> 00:02:01,780
+Then we asked the people who study neglect.
 
 30
-00:02:07,269 --> 00:02:10,640
-16 replies. 14 merged pull requests.
+00:02:01,850 --> 00:02:06,948
+200 personal emails, to researchers and clinicians in 26 countries.
 
 31
-00:02:11,267 --> 00:02:17,730
-On a bench of simulated players, the engine tells three search styles apart, over two hundred layouts each.
+00:02:07,018 --> 00:02:08,712
+21 of them wrote back.
 
 32
-00:02:18,333 --> 00:02:24,022
-391 automated tests, with ninety-nine percent of the engine's lines covered.
+00:02:09,333 --> 00:02:11,306
+Their feedback became changes.
 
 33
-00:02:24,092 --> 00:02:29,616
-And each change runs only the tests it touches. Change the engine, and everything runs.
+00:02:11,376 --> 00:02:16,065
+A sound check before the bell. The hand behind every pinch. Marks you can undo.
 
 34
-00:02:30,233 --> 00:02:35,252
-You can try a round right now, in any browser, at purna.byharsh.cv.
+00:02:16,135 --> 00:02:19,540
+21 replies. 18 merged pull requests.
 
 35
-00:02:37,233 --> 00:02:38,790
-Purna wasn't built alone.
+00:02:20,167 --> 00:02:25,612
+401 automated tests, with ninety-nine percent of the engine's lines covered.
 
 36
-00:02:38,860 --> 00:02:46,021
-It stands on 40 findings from research, and on the replies of 16 researchers and clinicians who study neglect.
+00:02:25,682 --> 00:02:31,206
+And each change runs only the tests it touches. Change the engine, and everything runs.
 
 37
-00:02:47,233 --> 00:02:48,449
-Purna means whole.
+00:02:31,833 --> 00:02:36,852
+You can try a round right now, in any browser, at purna.byharsh.cv.
 
 38
-00:02:48,519 --> 00:02:50,216
+00:02:38,833 --> 00:02:40,390
+Purna wasn't built alone.
+
+39
+00:02:40,460 --> 00:02:47,818
+It stands on 40 findings from research, and on the replies of 21 researchers and clinicians who study neglect.
+
+40
+00:02:48,833 --> 00:02:50,049
+Purna means whole.
+
+41
+00:02:50,119 --> 00:02:51,816
 Every lamp, on both sides.
 

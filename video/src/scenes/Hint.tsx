@@ -7,6 +7,7 @@ import { Leave } from "../motion";
 import type { SceneScript } from "../script";
 import { C, F } from "../theme";
 import { Footage, Line, SHADOW, soft, Text } from "../ui";
+import { Mark } from "../marks";
 
 const Bell: React.FC<{ at: number }> = ({ at: t0 }) => {
   const frame = useCurrentFrame();
@@ -42,6 +43,9 @@ export const Hint: React.FC<{ s: SceneScript }> = ({ s }) => {
       <AbsoluteFill style={{ background: "linear-gradient(90deg, rgba(232,163,61,.55), rgba(232,163,61,0) 36%)", opacity: wash, mixBlendMode: "screen" }} />
       <Footage from={15.2} speed={1.12} x={120} y={70} size={860} labelAt={0.6} at={0.05} origin={[0.1, 0.5]} label="Lens Studio Preview · the real Lens" />
       <Bell at={bellAt} />
+      {/* what the viewer is looking at in the footage (positions: public/lens.mp4 from 19 s, scaled 860/960) */}
+      <Mark at={Math.max(3.5, at(s, 0, "a beam"))} until={cue(s, 1) + 3} x={451} y={330} rx={92} ry={250} color={C.gold}
+        title="The light: look this way" note="on the left edge of the table" side="b" gap={30} w={420} />
       <Line text="A bell from the left." from={0.3} x={1070} y={104} w={760} size={88} />
       <Text at={bellAt + 0.3} x={1074} y={330} w={740} size={36} color={C.cream}>After a pause, a soft bell and a beam of light, on the side that was missed.</Text>
       <Text at={cue(s, 1)} x={1074} y={486} w={740} size={36} color={C.gold} weight={600}>It points to a side, never to the answer.</Text>

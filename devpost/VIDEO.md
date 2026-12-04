@@ -17,30 +17,31 @@ Purna: lighting lamps to find the left side after a stroke (Snap SPECS)
 ```
 After a stroke on the right side of the brain, about four in ten people stop noticing the left side of their world, and most don't know it. It's called left spatial neglect. Purna is a Snap Spectacles Lens that turns the therapist's paper exercise into lighting clay lamps on your own table.
 
-Light the whole lamps, leave the chipped ones. Stuck on the right? A soft bell rings from the left: it points to a side, never to the answer, and the glasses measure the head turn. When you finish, a thread of light replays your own search. One pinch sends the session home; the therapist gets a 7-day read-only link with every number.
+The film circles what you're looking at in the real Lens: a whole lamp to light, a broken one to leave, your own hand. Some things are hard on purpose (whole and broken share one colour; the glasses' narrow window means the left takes a real head turn), and some are easy on purpose (no words to read, and a bell if you're stuck). Stuck on the right? A soft bell rings from the left: it points to a side, never to the answer, and the glasses measure the head turn. When you finish, a thread of light replays your own search. One pinch sends the session home; the therapist gets a 7-day read-only link with every number.
 
-We started with the research: 40 published findings, from how neglect is measured to what therapy can honestly claim. Then we planned Purna with the Devpost plan-lens skill and built it with CLAD in Lens Studio through the Lens Studio MCP, on one tested engine shared by the glasses and the browser. We asked the people who study neglect: 200 personal emails to 26 countries. Sixteen researchers and clinicians wrote back, and their feedback became 14 merged changes. Purna wasn't built alone.
+We started with the research: 40 published findings, from how neglect is measured to what therapy can honestly claim. Then we planned Purna with the Devpost plan-lens skill and built it with CLAD in Lens Studio through the Lens Studio MCP, on one tested engine shared by the glasses and the browser. We asked the people who study neglect: 200 personal emails to 26 countries. 21 researchers and clinicians wrote back, and their feedback became 18 merged changes. Purna wasn't built alone.
 
 0:00 Four in ten
 0:15 Left spatial neglect: from paper to your own table
-0:35 The Lens: light the whole lamps, and a bell from the left
-0:56 The head turn, the replay and four plain numbers
-1:15 Why glasses, and what the family and the therapist see
-1:32 We started with the research, then planned and built
-1:50 We asked the people who study neglect
-2:00 Their feedback became changes
-2:10 The bench (simulated players) and 391 tests
-2:29 Try a round, and who shaped Purna
+0:35 Through the glasses: what each thing is
+0:46 Hard on purpose, easy on purpose
+1:00 A bell from the left, and the head turn from across the table
+1:19 The replay and four plain numbers
+1:31 Why glasses, and what the family and the therapist see
+1:48 Planned with plan-lens, built with CLAD
+1:59 We asked the people who study neglect, and what changed
+2:19 401 tests
+2:31 Try a round, and who shaped Purna
 
 Try it: https://purna.byharsh.cv
 Code, research and tests: https://github.com/harshbhx/purna
 
-The Lens footage is from the Lens Studio Preview. The night table with clay lamps is a 3D illustration made for this film, not what the glasses show. Purna is a practice tool, not a medical device, and hasn't been tried with patients yet. The bench uses simulated players, not patients. Researchers are named only with their written permission; their feedback is on a design, not an endorsement.
+The Lens footage is from the Lens Studio Preview. The night table with clay lamps is a 3D illustration made for this film, not what the glasses show. Purna is a practice tool, not a medical device, and hasn't been tried with patients yet. Researchers are named only with their written permission; their feedback is on a design, not an endorsement.
 
 Sources. Four in ten: Esposito, Shekhtman & Chen (2021), Annals of Physical and Rehabilitation Medicine, neglect in 38% of people after right-brain damage across 41 studies and 6,324 people. Falls: Chen, Hreha, Kong & Barrett (2015), Archives of Physical Medicine and Rehabilitation, 6.5 times as many falls in inpatient rehabilitation with neglect.
 ```
 
-The chapters are grouped so each one is at least 10 seconds long, which YouTube needs before it shows them. The counts in the description (40 findings, 200 emails, 26 countries, sixteen researchers and clinicians, 391 tests) come from `video/src/research.json`: if that file changes and the film is re-rendered, change them here too.
+The chapters are grouped so each one is at least 10 seconds long, which YouTube needs before it shows them. The counts in the description (40 findings, 200 emails, 26 countries, 21 researchers and clinicians, 401 tests) come from `video/src/research.json`: if that file changes and the film is re-rendered, change them here too.
 
 **Tags**
 
@@ -56,7 +57,7 @@ snap spectacles, specs, lens studio, ar, augmented reality, stroke, stroke rehab
 
 ## The film (built)
 
-The film is built in [`video/`](../video) with Remotion: 2:55, 1920 x 1080, narration, burnt-in captions and an original synthesised score. It is set on a night table with clay lamps that is modelled and path-traced in Blender for the film, one picture per light, so any lamp can be lit, flickered or put out in the edit without rendering it again. The Lens itself is always the real Lens Studio Preview recording, and the 3D table is labelled as an illustration wherever it is on screen.
+The film is built in [`video/`](../video) with Remotion: 2:57, 1920 x 1080, narration, burnt-in captions and an original synthesised score. It is set on a night table with clay lamps that is modelled and path-traced in Blender for the film, one picture per light, so any lamp can be lit, flickered or put out in the edit without rendering it again. The Lens itself is always the real Lens Studio Preview recording, and the 3D table is labelled as an illustration wherever it is on screen.
 
 The numbers and names about the researchers come from one file, `video/src/research.json`. Change it and run `npm run research`: the six scenes that use it are spoken and rendered again, nothing else ([video/README.md](../video/README.md)). The script below was the first plan, kept for reference.
 
@@ -104,7 +105,7 @@ Voice is calm and slow, like explaining to a family. Music: none, or a soft orig
 | File | Where it goes | Notes |
 |---|---|---|
 | `devpost/video/thumbnail.png` | YouTube thumbnail | 1280 × 720, the night table with the left half dark and "Look left." |
-| `devpost/video/captions.srt` | YouTube captions | 36 cues, timed to the film (`video/scripts/captions.py`), ends at 2:51 |
+| `devpost/video/captions.srt` | YouTube captions | 41 cues, timed to the film (`video/scripts/captions.py`), ends at 2:52 |
 | `01-hero-night-table.mp4` | 0:07–0:15 | 1080p, the site's night table animation |
 | `02-explainer-three-searchers.mp4` | spare | 1080p, switching the three searchers |
 | `docs/img/readme/neglect.gif` source | 2:12–2:16 | Re-record at 1080p from /play with Feel neglect on Strong |
