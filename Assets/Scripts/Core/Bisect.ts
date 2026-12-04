@@ -4,7 +4,7 @@
 // deviation is reported as a share of half the line's length, positive = to the right, as in
 // published line-bisection scoring. Purna shows it as context, never as a pass or fail.
 // Five lines are too few to estimate endpoint weightings, so only the mean deviation is reported. The lines
-// are long (30-40 cm) and, as a set, centred on the table exactly, so a lean in the set can't pass for a bias.
+// are 18-30 cm long and, as a set, centred on the table exactly, so a lean in the set can't pass for a bias.
 // Marks can be corrected: marking a line again moves its mark, and the last mark can be taken back,
 // because people (and patients new to a pointer or a pinch) misplace a mark and want to fix it.
 
@@ -32,8 +32,8 @@ export interface BisectResult {
 export const BISECT_LINES = 5;
 export const BISECT_S = 40;
 /** A line's length range (cm). */
-export const BISECT_MIN_CM = 30;
-export const BISECT_MAX_CM = 40;
+export const BISECT_MIN_CM = 18;
+export const BISECT_MAX_CM = 30;
 /** Where the five lines' middles sit before a small jitter (cm); symmetric, so the set is centred. */
 export const BISECT_OFFSETS = [-8, -4, 0, 4, 8];
 /** Once every line is marked, the warm-up waits this long (s) so the last mark can still be corrected. */

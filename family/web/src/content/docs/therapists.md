@@ -10,7 +10,7 @@ Seated at a table wearing Snap Spectacles, the patient sees 8, 12 or 16 whole cl
 
 Optional parts the carer can turn on, and you can ask for:
 
-- **Line halving first:** five horizontal lines on the table, 30–40 cm long, at varied positions and centred on the table as a set; the patient pinches each one's middle (40 s at most). Purna reports the mean deviation from the true middle as a percentage of half the line, positive to the right. A mark can be corrected: marking a line again moves its mark, and Undo takes back the last one; the summary says how many marks were corrected.
+- **Line halving first:** five horizontal lines on the table, 18–30 cm long, at varied positions and centred on the table as a set; the patient pinches each one's middle (40 s at most). Purna reports the mean deviation from the true middle as a percentage of half the line, positive to the right. A mark can be corrected: marking a line again moves its mark, and Undo takes back the last one; the summary says how many marks were corrected.
 - **Large and clear:** items 30% bigger with slightly wider spacing, a brighter table and a louder bell. The layout is still exactly half left and half right.
 - **Look to light:** a 1.5-second dwell replaces the pinch, for patients whose hand won't pinch reliably.
 - **Hand used:** each hand can perform differently, so the summary says which did the pinching. The glasses record the hand behind every pinch; the browser version records the hand chosen at setup. Compare sessions made with the same hand.

@@ -163,9 +163,9 @@
    "named": false
   },
   {
-   "name": "A neuropsychologist",
-   "role": "at a university hospital in France",
-   "named": false
+   "name": "Dr. Eugénie Lhommée",
+   "role": "CHU Grenoble Alpes",
+   "named": true
   },
   {
    "name": "A professor",
@@ -246,7 +246,7 @@
   },
   {
    "pr": 193,
-   "text": "Longer lines to halve, centred"
+   "text": "Lines to halve, centred as a set"
   },
   {
    "pr": 195,
