@@ -1,20 +1,24 @@
-// Every reply became a merged change: one thread of light along the table, a lamp for each change on it.
-// Everything comes from src/research.json, so a new change is a new lamp on the thread; past about a dozen
-// the thread runs longer than the screen and the camera travels along it.
+// Every reply became a merged change. Each change is a tag on the table; a line of light grows from it and
+// bends into one release line that runs to a single point: merged into Purna. The camera starts close and
+// tilted, then pulls back to show the whole bundle as the count is spoken.
+// Motion adapted from getdesign.md's "Converging Release Line" template (branch lines from tags converging into
+// one release line, travelling pulses, a tilted close-up that pulls back, a pill landing on the end dot),
+// redrawn in the film's own light, on the table, with no board.
+// Everything comes from src/research.json, so a new change is a new tag and a new line.
 import React from "react";
 import { useCurrentFrame } from "remotion";
 import { leaving, useExit } from "../clock";
-import { at, cue, inOut, prog } from "../lib";
+import { at, clamp01, cue, inOut, lerp, out, prog } from "../lib";
 import { Backdrop } from "../kit";
-import { Hairline, Ink, LampMark } from "../motion";
+import { Lamp } from "../motion";
 import { RESEARCH, TOKENS } from "../research";
 import type { SceneScript } from "../script";
-import { C, F } from "../theme";
+import { C, F, FPS } from "../theme";
 import { Count, HALO, Line, soft } from "../ui";
 
 /** A list as a sentence: "A, B and C". */
 export const list = (xs: string[]) => (xs.length < 2 ? xs.join("") : xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1]);
-/** When each change's lamp lights (seconds into the scene). The sound for it uses the same numbers (scripts/score.py). */
+/** When each change lights (seconds into the scene). The sound for it uses the same numbers (scripts/score.py). */
 export const changeTimes = (s: SceneScript) => {
   const said = s.vo[1] ?? "", l2 = cue(s, 2), n = RESEARCH.changes.length;
   let late = 0;
@@ -24,50 +28,106 @@ export const changeTimes = (s: SceneScript) => {
   });
 };
 
-const Y = 548;   // the thread
+const rnd = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
-const Change: React.FC<{ x: number; up: boolean; w: number; text: string; pr: number; arrive: number; lit: number; i: number }> = ({ x, up, w, text, pr, arrive, lit, i }) => {
-  const frame = useCurrentFrame();
-  const a = prog(frame, arrive, 0.6), on = prog(frame, lit, 0.5), o = useExit(1 + (i % 4));
-  const rise = (1 - a) * (up ? 30 : -30);
-  return (
-    <div style={{ position: "absolute", left: x - w / 2, width: w, ...(up ? { bottom: 1080 - Y + 48 } : { top: Y + 48 }), display: "flex", flexDirection: up ? "column" : "column-reverse", alignItems: "center", textAlign: "center", gap: 8, opacity: a * (0.42 + 0.58 * on), transform: `translateY(${rise}px)`, textShadow: HALO, ...leaving(o) }}>
-      <span style={{ ...soft, fontSize: 26, color: on > 0.5 ? C.gold : C.muted, fontVariantNumeric: "tabular-nums" }}>#{pr}</span>
-      <span style={{ fontFamily: F.sans, fontSize: 27, lineHeight: 1.24, color: C.cream }}>{text}</span>
-    </div>
-  );
+// The plane the lines are drawn on, and the release line across it.
+const PW = 1800, PH = 860, MAIN = 430, END = 1650;
+const ROWS = [-345, -232, -119, 34, 147, 260];   // tag tops, relative to the release line: three above, three below
+
+type Cam = [number, number, number, number, number, number];   // x, y, z, rotateX, rotateY, rotateZ
+const camAt = (keys: [number, ...Cam][], t: number): Cam => {
+  if (t <= keys[0][0]) return keys[0].slice(1) as Cam;
+  for (let i = 1; i < keys.length; i++) {
+    const a = keys[i - 1], b = keys[i];
+    if (t <= b[0]) { const k = inOut((t - a[0]) / (b[0] - a[0])); return a.slice(1).map((v, j) => lerp(v as number, b[j + 1] as number, k)) as Cam; }
+  }
+  return keys[keys.length - 1].slice(1) as Cam;
 };
 
 export const Changed: React.FC<{ s: SceneScript }> = ({ s }) => {
   const frame = useCurrentFrame();
+  const t = frame / FPS;
   const cards = RESEARCH.changes, n = cards.length;
-  const sp = n <= 12 ? 1640 / Math.max(1, n) : 170;              // room for each change along the thread
-  const len = sp * n, travel = Math.max(0, len - 1640);
-  const pan = travel * prog(frame, 1.0, Math.max(2, cue(s, 2) + 1.2), inOut);
-  const x0 = 140 - pan;
-  const lit = changeTimes(s), l2 = cue(s, 2);
-  const draw0 = 0.6, drawDur = Math.min(2.2, cue(s, 1) + 0.6);
-  const reach = (i: number) => draw0 + drawDur * ((i + 0.5) / n);   // when the thread reaches a change
-  const p3 = prog(frame, l2 - 0.1, 0.6), o3 = useExit(2);
-  const ox = (i: number) => x0 + sp * (i + 0.5);
+  const lit = changeTimes(s), l1 = cue(s, 1), l2 = cue(s, 2);
+  const draw0 = 0.35, drawSpan = Math.max(1.6, l1 + 0.8 - draw0);
+
+  // where each tag sits: rows above and below the release line, staggered columns
+  const cols = Math.ceil(n / ROWS.length), colW = (END - 600 - 50) / Math.max(1, cols);
+  const tags = cards.map((c, i) => {
+    const r = i % ROWS.length, col = Math.floor(i / ROWS.length);
+    const x = 50 + col * colW + (r % 2) * colW * 0.5 + rnd(i) * colW * 0.12;
+    const y = MAIN + ROWS[r];
+    const up = r < 3;
+    const sx = x + 10, sy = up ? y + 64 : y - 6;                     // where its line leaves the tag
+    const mx = Math.min(sx + 260 + rnd(i * 3.1) * 260, END - 300);   // where it meets the bundle
+    const my = MAIN + (up ? -1 : 1) * (4 + rnd(i * 5.7) * 12);
+    const d = `M${sx},${sy} C${sx},${lerp(sy, my, 0.85)} ${mx - 220},${my} ${mx},${my} C${mx + 260},${my} ${END - 380},${MAIN} ${END},${MAIN}`;
+    const reach = draw0 + rnd(i * 1.7) * 0.55 * drawSpan;
+    return { c, i, x, y, up, d, reach };
+  });
+  // a few strands from beyond the edge, so the bundle reads as more than the tags on screen
+  const edge = Array.from({ length: 5 }, (_, j) => {
+    const up = j % 2 === 0, y = MAIN + (up ? -1 : 1) * (60 + rnd(90 + j) * 300), mx = 320 + rnd(70 + j) * 700, my = MAIN + (up ? -1 : 1) * (3 + j * 2);
+    return { d: `M-60,${y} C200,${y} ${mx - 260},${my} ${mx},${my} C${mx + 260},${my} ${END - 380},${MAIN} ${END},${MAIN}`, reach: draw0 + 0.2 + rnd(80 + j) * 0.5 * drawSpan };
+  });
+
+  // the camera: close and tilted while the first lines draw, then it pulls back as the changes are named
+  const cam = camAt([
+    [0, 330, -40, 620, 52, -4, -11],
+    [l1, 220, -70, 680, 52, -4, -12],
+    [l1 + 1.9, 0, -26, 40, 33, 0, 0],
+    [l2 + 3.5, -30, -34, 90, 32, 0, 1],
+  ], t);
+  const release = l2 - 0.15;
+  const dot = prog(frame, release - 0.3, 0.4) * (1 + 0.25 * Math.max(0, Math.sin((t - release) * 4)) * clamp01((t - release) / 0.2));
+  const pill = prog(frame, release, 0.45);
+  const o1 = useExit(1), o3 = useExit(2), p3 = prog(frame, l2 - 0.1, 0.6);
+
+  const line = (d: string, start: number, k: number, key: string, glowAt?: number) => {
+    const shown = prog(frame, start, Math.max(0.5, drawSpan * 0.45), out);
+    if (shown <= 0) return null;
+    const pulseOn = glowAt !== undefined && t > glowAt && shown > 0.98;
+    const per = 2.2 + rnd(k * 4.1) * 1.1, u = (((t - (glowAt ?? 0) + rnd(k * 9.3) * per) % per) + per) % per / per;
+    const warm = glowAt === undefined ? 0 : prog(frame, glowAt, 0.5);
+    return (
+      <g key={key}>
+        <path d={d} fill="none" stroke={warm > 0.5 ? C.gold : C.cream} strokeWidth={1.6} strokeOpacity={0.32 + 0.38 * warm} pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - shown} strokeLinecap="round" />
+        {pulseOn && <path d={d} fill="none" stroke={C.flame} strokeWidth={3} strokeOpacity={0.95} pathLength={1} strokeDasharray="0.06 2" strokeDashoffset={0.06 - u * 1.1} strokeLinecap="round" />}
+      </g>
+    );
+  };
+
   return (
-    <Backdrop level={0.5} exposure={0.7} blur={8} dim={0.58} view={{ cx: 500, cy: 300, from: 1.12, to: 1.18, drift: -14 }}>
+    <Backdrop level={0.5} exposure={0.7} blur={8} dim={0.6} view={{ cx: 500, cy: 300, from: 1.12, to: 1.18, drift: -14 }}>
+      <div style={{ position: "absolute", inset: 0, perspective: 1800, perspectiveOrigin: "960px 520px", ...leaving(o1) }}>
+        <div style={{ position: "absolute", left: 960 - PW / 2, top: 520 - PH / 2, width: PW, height: PH, transformStyle: "preserve-3d",
+          transform: `translate3d(${cam[0]}px, ${cam[1]}px, ${cam[2]}px) rotateX(${cam[3]}deg) rotateY(${cam[4]}deg) rotateZ(${cam[5]}deg)` }}>
+          <svg width={PW} height={PH} viewBox={`0 0 ${PW} ${PH}`} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
+            {line(`M-60,${MAIN} L${END},${MAIN}`, draw0 - 0.2, 0, "main", release)}
+            {edge.map((e, j) => line(e.d, e.reach, 50 + j, `e${j}`))}
+            {tags.map((g) => line(g.d, g.reach, g.i + 1, `t${g.i}`, lit[g.i]))}
+            <circle cx={END} cy={MAIN} r={9 * dot} fill={C.flame} style={{ filter: "drop-shadow(0 0 10px rgba(255,200,110,.9))" }} />
+          </svg>
+          {tags.map((g) => {
+            const a = prog(frame, g.reach, 0.35), on = prog(frame, lit[g.i], 0.45);
+            if (a <= 0) return null;
+            return (
+              <div key={g.c.pr} style={{ position: "absolute", left: g.x, top: g.y, width: 300, display: "flex", alignItems: "flex-start", gap: 10, opacity: a * (0.5 + 0.5 * on), transform: `translateY(${(1 - a) * 10}px)`, textShadow: HALO }}>
+                <Lamp at={lit[g.i]} s={3.4} i={g.i} style={{ marginTop: -6 }} />
+                <div>
+                  <div style={{ fontFamily: F.sans, fontSize: 24, lineHeight: 1.22, color: C.cream }}>{g.c.text}</div>
+                  <div style={{ ...soft, fontSize: 20, color: C.gold, opacity: on, fontVariantNumeric: "tabular-nums", marginTop: 2 }}>#{g.c.pr}</div>
+                </div>
+              </div>
+            );
+          })}
+          <div style={{ position: "absolute", left: END, top: MAIN - 78, transform: `translate(-50%, ${(1 - pill) * 14}px)`, opacity: pill, whiteSpace: "nowrap", ...soft, fontSize: 34, color: C.flame, textShadow: HALO }}>
+            Merged into Purna
+          </div>
+        </div>
+      </div>
       <Line text="Their feedback became changes." from={0.2} y={78} w={1700} size={84} />
-      <Ink>
-        <Hairline d={`M${x0 - 60} ${Y} H${x0 + len + 60}`} at={draw0} dur={drawDur + 0.3} width={2} opacity={0.75} />
-        {cards.map((c, i) => {
-          const up = i % 2 === 0, x = ox(i);
-          return (
-            <g key={c.pr + c.text}>
-              <Hairline d={up ? `M${x} ${Y - 18} V${Y - 40}` : `M${x} ${Y + 18} V${Y + 40}`} at={reach(i)} dur={0.3} width={1.5} opacity={0.6} />
-              <circle cx={x} cy={Y} r={4.5} fill={C.gold} opacity={prog(frame, reach(i), 0.25) * (1 - prog(frame, lit[i] - 0.2, 0.3))} />
-              <LampMark x={x} y={Y + 6} at={lit[i]} s={3.1} i={i} />
-            </g>
-          );
-        })}
-      </Ink>
-      {cards.map((c, i) => <Change key={c.pr + c.text} x={ox(i)} up={i % 2 === 0} w={sp * 2 - 34} text={c.text} pr={c.pr} arrive={reach(i)} lit={lit[i]} i={i} />)}
-      <div style={{ position: "absolute", left: 0, width: 1920, top: 820, display: "flex", justifyContent: "center", alignItems: "baseline", gap: 24, ...soft, fontSize: 66, lineHeight: 1, color: C.cream, opacity: p3, transform: `translateY(${(1 - p3) * 20}px)`, textShadow: HALO, ...leaving(o3) }}>
+      <div style={{ position: "absolute", left: 0, width: 1920, top: 846, display: "flex", justifyContent: "center", alignItems: "baseline", gap: 24, ...soft, fontSize: 62, lineHeight: 1, color: C.cream, opacity: p3, transform: `translateY(${(1 - p3) * 20}px)`, textShadow: HALO, ...leaving(o3) }}>
         <span style={{ color: C.gold, fontVariantNumeric: "tabular-nums" }}><Count at={l2 - 0.1} to={TOKENS.repliers} dur={0.7} /></span>
         <span>replies</span>
         <svg width={90} height={40} viewBox="0 0 96 44" style={{ alignSelf: "center", margin: "0 4px", overflow: "visible" }}>

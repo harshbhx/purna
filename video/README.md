@@ -56,7 +56,7 @@ Edit it, then run:
 npm run research
 ```
 
-That speaks the changed lines again and re-renders only the six scenes that use the file (`title`, `research`, `asked`, `changed`, `thanks`, `built`). The counts on screen, in the captions and in the voice are worked out from the lists, so they can't disagree: add a person and "10" becomes "11" everywhere, the envelope field grows, and the credits lay themselves out again (past one screen they roll slowly upward). A new change is a new lamp on the thread of changes; past about a dozen, the thread runs longer than the screen and the camera travels along it.
+That speaks the changed lines again and re-renders only the six scenes that use the file (`title`, `research`, `asked`, `changed`, `thanks`, `built`). The counts on screen, in the captions and in the voice are worked out from the lists, so they can't disagree: add a person and "10" becomes "11" everywhere, another reply lamp lights, and the credits lay themselves out again (past one screen they roll slowly upward). A new change is a new tag whose line of light joins the release line, and a new country in the list gets a pin on the map (add its place to `PLACES` in `src/scenes/Asked.tsx`; until then it still counts).
 
 `sources` is what we read before building: the findings in `docs/10-RESEARCH.md`, counted by theme. The film's "40 findings" is their sum, so a new finding is one edit to a count. When someone agrees to be named, change their entry to their name and full title and set `"named": true`: the credits move them to the first row, in gold.
 
@@ -114,6 +114,7 @@ The pictures go to `public/plates/` and are not kept in git (about 42 MB). Where
 | `src/motion.tsx`, `src/clock.ts` | The motion language, with no boxes: hairlines that draw themselves, lamp markers that catch light, footage that opens like a pool of light and melts into the table, and the exits every element makes before a cut |
 | `src/transitions.tsx` | Scene changes: hard cuts on a word, and a dip to black where a chapter starts. Each scene is its own file, so both halves of a dip meet at black |
 | `src/scenes/*.tsx` | One file per scene |
+| `src/data/worlddots.json` | The dotted world map in the "asked" scene: one dot per 2° grid point on land, from Natural Earth (public domain) via the `world-atlas` package |
 | `scripts/plates.py` | The Blender scene and the per-light renders |
 | `scripts/try.mjs` | Films the site's real "Try a round" frame by frame on a virtual clock |
 | `scripts/voice.py` | Speaks each line with Kokoro (open weights, runs locally, no key), trims it, and records its length |
@@ -121,6 +122,13 @@ The pictures go to `public/plates/` and are not kept in git (about 42 MB). Where
 | `scripts/build.mjs` | Renders the scenes, joins them, and lays the sound under them |
 
 The motion language: one family of eases (enter `0.16, 1, 0.3, 1`, leave `0.7, 0, 0.84, 0`, moves that stay on screen `0.65, 0, 0.35, 1`), no bounce on words, one hero per frame, and every held frame drifts a little so nothing freezes. Nothing is random at render time: every frame is a function of its frame number.
+
+## Templates we drew on
+
+Two scenes adapt the motion of getdesign.md video templates (bought with getdesign.md's Video Templates plan), rebuilt in Remotion in the film's own light and type, with no cards or boards:
+
+- **asked** follows *Website Kit Scale and Reach*: counters that climb, a dot field that lights from the left, pins that land one by one. The map shows the countries we wrote to, and says so on screen; it doesn't show where replies came from.
+- **changed** follows *Converging Release Line*: lines grow from each tag and bend into one release line, pulses run along them, the camera starts close and tilted and pulls back, and a label lands on the end point.
 
 ## What is real and what is drawn
 
