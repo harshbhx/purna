@@ -42,7 +42,7 @@ The Lens footage is from the Lens Studio Preview. The night table with clay lamp
 Sources. Four in ten: Esposito, Shekhtman & Chen (2021), Annals of Physical and Rehabilitation Medicine, neglect in 38% of people after right-brain damage across 41 studies and 6,324 people. Falls: Chen, Hreha, Kong & Barrett (2015), Archives of Physical Medicine and Rehabilitation, 6.5 times as many falls in inpatient rehabilitation with neglect.
 ```
 
-The chapters are grouped so each one is at least 10 seconds long, which YouTube needs before it shows them. The counts in the description (40 findings, 200 emails, 26 countries, 21 researchers and clinicians, 401 tests) come from `video/src/research.json`: if that file changes and the film is re-rendered, change them here too.
+The chapters are grouped so each one is at least 10 seconds long, which YouTube needs before it shows them. The counts in the description (40 findings, 200 emails, 26 countries, 21 researchers and clinicians, 401 tests) come from the film's `research.json` (in the film's own repository): if it changes and the film is re-rendered, change them here too.
 
 **Tags**
 
@@ -58,9 +58,9 @@ snap spectacles, specs, lens studio, ar, augmented reality, stroke, stroke rehab
 
 ## The film (built)
 
-The film is built in [`video/`](../video) with Remotion: 2:59, 1920 x 1080, narration, burnt-in captions and an original synthesised score. It is set on a night table with clay lamps that is modelled and path-traced in Blender for the film, one picture per light, so any lamp can be lit, flickered or put out in the edit without rendering it again. The Lens itself is always the real Lens Studio Preview recording, and the 3D table is labelled as an illustration wherever it is on screen.
+The film is built with Remotion, in a separate repository so this one stays about Purna: 2:59, 1920 x 1080, narration, burnt-in captions and an original synthesised score. It is set on a night table with clay lamps that is modelled and path-traced in Blender for the film, one picture per light, so any lamp can be lit, flickered or put out in the edit without rendering it again. The Lens itself is always the real Lens Studio Preview recording, and the 3D table is labelled as an illustration wherever it is on screen.
 
-The numbers and names about the researchers come from one file, `video/src/research.json`. Change it and run `npm run research`: the six scenes that use it are spoken and rendered again, nothing else ([video/README.md](../video/README.md)). The script below was the first plan, kept for reference.
+The numbers and names about the researchers come from one file, `research.json`. Change it and run `npm run research`: the scenes that use it are spoken and rendered again, nothing else. The script below was the first plan, kept for reference.
 
 ## First plan for the script (2:45)
 
