@@ -548,12 +548,12 @@ export class PurnaSelfTest extends BaseScriptComponent {
     const chipR = chipped.filter((i) => i.chip === "R").length;
     const bandOk = items.every((i) => Math.abs(i.x) >= 3);
     const tc = st.tableCenter;
-    const centerOk = this.near(tc.x, 0, 0.5) && this.near(tc.y, -30, 0.5) && this.near(tc.z, -65, 0.5);
+    const centerOk = this.near(tc.x, 0, 0.5) && this.near(tc.y, -37, 0.5) && this.near(tc.z, -70, 0.5);
     this.check("c1", "24 items", items.length === 24, "got " + items.length);
     this.check("c1", "6 whole + 6 chipped per side", wl === 6 && wr === 6 && cl === 6 && cr === 6, "whole L/R " + wl + "/" + wr + ", chipped L/R " + cl + "/" + cr);
     this.check("c1", "chipped gaps split evenly L/R", chipL === chipR, "chip L " + chipL + ", chip R " + chipR);
     this.check("c1", "nothing inside the 3 cm centre band", bandOk, "an item has |x| < 3");
-    this.check("c1", "table centre (0, -30, -65) +- 0.5 cm", centerOk, JSON.stringify(tc));
+    this.check("c1", "table centre (0, -37, -70) +- 0.5 cm", centerOk, JSON.stringify(tc));
     this.check("c1", "beam on the left edge at x = -35", this.near(st.beamX, -35, 0.01), "beamX " + st.beamX);
 
     const w = whole.find((i) => i.side === "L") || whole[0];
