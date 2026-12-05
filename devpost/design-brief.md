@@ -24,15 +24,15 @@ Ramesh, 64, had a right-side stroke in March and now misses the left half of his
 
 ## Where things live
 - Where the user is looking during the main task: down at the table in front of him, turning his head left and right. Seated; the head starts at the origin looking down −z.
-- Table (stand-in): flat, centre 65 cm ahead and 30 cm below eye level; 70 × 45 cm.
+- Table (stand-in, Preview only): flat, centre 70 cm ahead and 37 cm below eye level; 70 × 45 cm, drawn as a thin cream outline with a fill under 6%.
 - Diyas on the table: spread over the table, half left of centre and half right, never inside a 3 cm band on either side of the centre line. 6 cm wide, at least 8 cm apart (Hard: 5 cm wide (default), 7 cm apart). Whole diyas are complete clay lamps; chipped diyas have a visible piece missing on their left or right side (a cut-out, not dark paint).
-- Anchor beam: upright strip along the table's edge on the neglected side (left by default; right when the setup says Right), 2 cm wide, 25 cm tall, warm amber. The engine says which edge on every frame (`frame.cueSide`).
+- Anchor beam: upright strip along the table's edge on the neglected side (left by default; right when the setup says Right), 1.4 cm wide, 25 cm tall and 4 cm deep, warm amber (a thin post of light). The engine says which edge on every frame (`frame.cueSide`).
 - Bell: spatial sound placed at that same edge.
 - Setup panel: 50 cm ahead, just above the table, facing him; 30 × 20 cm. Hidden after Start.
 - Drift row (add-on): a line of 6 cm diyas floating across the middle of the table.
 - Far board (add-on): standing 2 m ahead at eye height, 200 × 90 cm, diyas 18 cm wide (same apparent size as the table diyas).
 - Replay thread: a thin glowing line drawn on the table, joining the lit diyas.
-- Report card: lying at the centre of the table, tilted toward him; 28 × 18 cm, four big tiles and three big buttons.
+- Start card and report card: floating 12 cm above the table's far edge, tilted toward him, never over the lamps; 28 cm wide, framed in cream (dark panels are invisible on an additive display). The start card says who Purna is for and what to do, with one big Start button, then a labelled practice (a whole and a broken lamp). The report card has four big tiles and three big buttons.
 - Colours: warm clay, gold and amber everywhere; nothing relies on black or dark content.
 
 ## Hands and input
