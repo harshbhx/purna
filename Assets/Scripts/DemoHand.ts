@@ -132,6 +132,14 @@ export class DemoHand {
     this.root.getTransform().setLocalRotation(quat.angleAxis(((this.baseYawDeg + extraYawDeg) * Math.PI) / 180, vec3.up()));
   }
 
+  /** Put the hand so its pinch point (where the fingertips meet) is at `p`, the hand turned by `yawDeg` about the vertical. */
+  placePinchAt(p: vec3, yawDeg: number) {
+    const q = quat.angleAxis(((this.baseYawDeg + yawDeg) * Math.PI) / 180, vec3.up());
+    this.root.getTransform().setLocalRotation(q);
+    const off = q.multiplyVec3(PINCH_AT.uniformScale(HAND_SCALE));
+    this.root.getTransform().setWorldPosition(p.sub(off));
+  }
+
   /** 0 = open, 1 = thumb and index touching. */
   setPinch(p: number) {
     this.pinch = Math.max(0, Math.min(1, p));

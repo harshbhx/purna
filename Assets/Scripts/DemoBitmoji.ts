@@ -12,6 +12,7 @@ const SCALE = 1.75; // an adult at the Lens scale (cm); Leaf draws 2.37 for a lo
 const GLASSES_X = 0;
 const GLASSES_Y = 12;
 const GLASSES_Z = 13;
+const WRIST_TURN = -Math.PI / 2;
 const BODY_TURN = 0.35; // the shoulders follow part of the head turn
 
 interface Character extends BaseScriptComponent {
@@ -122,8 +123,8 @@ export class DemoBitmoji {
         bodyForward: fwd,
         bodyDown: new vec3(0, -1, 0),
         bodyRight: right,
-        wrist: { position: wrist, rotation: headYaw },
-        elbow: new vec3(25, -60, -10),
+        wrist: { position: wrist, rotation: headYaw.multiply(quat.angleAxis(WRIST_TURN, vec3.up())) }, // the avatar's hand points along its own x, so turn it to point ahead
+        elbow: new vec3(16, -85, 6), // the elbow hangs below the arm, so the forearm and hand point ahead
       },
       rightFingers: { pinchStrength: pinch },
     };

@@ -1,5 +1,5 @@
 // Frame-accurate recorder for the Purna demo in the Lens Studio Preview (see README.md in this folder).
-// usage: node rec.mjs <patient|family> [--fps 10] [--end 46] [--out <dir>] [--test 3,12,20]
+// usage: node rec.mjs <patient|family> [--mode session|intro] [--fps 10] [--size 960] [--end 46] [--out <dir>] [--test 3,12,20]
 // The Lens takes its clock from the camera's x (fraction), so each frame is rendered at an exact time.
 import fs from "node:fs";
 import path from "node:path";
@@ -13,6 +13,8 @@ const pov = args[0] || "patient";
 const opt = (k, d) => { const i = args.indexOf("--" + k); return i >= 0 ? args[i + 1] : d; };
 const FPS = Number(opt("fps", 10));
 const END = Number(opt("end", 46));
+const MODE = opt("mode", "session");
+const SIZE = Number(opt("size", 960)); // longest side of each frame in pixels (the Preview panel is 1590)
 const OUT = opt("out", path.join(here, "out-" + pov));
 const TEST = opt("test", "");
 const CAM = opt("cam", "95,48,125").split(",").map(Number);
@@ -39,11 +41,17 @@ const text = (res) => (res.content || []).filter((p) => p.type === "text").map((
 // ---- the head path, identical to DemoDirector.yawAt ----
 const sm = (x) => { const k = Math.max(0, Math.min(1, x)); return k * k * (3 - 2 * k); };
 let S = null;
-const yawAt = (t) => (t < S.tTurn ? 0 : t < S.tFin ? S.yawMax * sm((t - S.tTurn) / S.turnS) : S.yawMax + (S.yawBack - S.yawMax) * sm((t - S.tFin) / S.backS));
+// eased between the keyframes [seconds, degrees] that DemoDirector prints in its schedule line
+const yawAt = (t) => {
+  const K = S.yawKeys;
+  if (!K || !K.length || t <= K[0][0]) return K && K.length ? K[0][1] : 0;
+  for (let k = 1; k < K.length; k++) if (t < K[k][0]) return K[k - 1][1] + (K[k][1] - K[k - 1][1]) * sm((t - K[k - 1][0]) / Math.max(1e-6, K[k][0] - K[k - 1][0]));
+  return K[K.length - 1][1];
+};
 
 function pose(t) {
   if (pov === "patient") {
-    const yaw = (yawAt(t) * Math.PI) / 180, pitch = (-24.8 * Math.PI) / 180;
+    const yaw = (yawAt(t) * Math.PI) / 180, pitch = (-18 * Math.PI) / 180;
     const p = { x: 0.5 + t * 0.01, y: 0, z: 0 };
     const f = [-Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch)];
     return { p, look: { x: p.x + f[0] * 100, y: p.y + f[1] * 100, z: p.z + f[2] * 100 } };
@@ -61,7 +69,7 @@ async function setPose(t) {
   ] });
 }
 async function grab(file) {
-  const res = await call("CapturePanelScreenshotTool", { pluginId: "Snap.Plugin.Gui.PreviewPanel", maxDimension: 960 });
+  const res = await call("CapturePanelScreenshotTool", { pluginId: "Snap.Plugin.Gui.PreviewPanel", maxDimension: SIZE });
   const img = (res.content || []).find((p) => p.type === "image");
   if (!img) throw new Error("no image: " + text(res).slice(0, 200));
   fs.writeFileSync(file, Buffer.from(img.data, "base64"));
@@ -72,13 +80,14 @@ fs.mkdirSync(OUT, { recursive: true });
 const base = pov === "patient" ? 0 : CAM[0];
 await call("MovePreviewCamera", { action: "setPosition", x: base + 0.5, y: pov === "patient" ? 0 : CAM[1], z: pov === "patient" ? 0 : CAM[2] });
 const mod = { "@component:Purna/PurnaController": { clockFromCamera: true, neglect: 0, familyView: false, share: false, endpoint: "https://127.0.0.1:9/api/v1/sessions" },
-              "@component:Demo/DemoDirector": { pov, autoRun: true }, "@sceneObject:Demo": { enabled: true }, "@sceneObject:Debug": { enabled: false } };
+              "@component:Demo/DemoDirector": { pov, autoRun: true, mode: MODE }, "@sceneObject:Demo": { enabled: true }, "@sceneObject:Debug": { enabled: false } };
 console.log("setup:", text(await call("VirtualScene", { command: "apply", instructions: { modify: mod } })).slice(0, 120));
 await sleep(12000);
 await call("RunAndCollectLogsTool", { mode: "refresh", settleMinMs: 4000, settleMaxMs: 8000, settleQuietMs: 3000, timeoutMs: 10000 });
 await sleep(1500);
 const tail = text(await call("RunAndCollectLogsTool", { mode: "tail", tailBytes: 600000 }));
-const m = tail.match(/\[Demo\] schedule (\{[^}]*\})/);
+const all = [...tail.matchAll(/\[Demo\] schedule (\{[^}]*\})/g)]; // the log keeps earlier runs: take the newest
+const m = all.length ? all[all.length - 1] : null;
 if (!m) { console.log("no schedule in logs; tail:", tail.slice(-400)); process.exit(1); }
 S = JSON.parse(m[1].replace(/\\"/g, "\""));
 console.log("schedule", JSON.stringify(S));
@@ -104,9 +113,9 @@ for (let f = 0; f <= N; f++) {
 }
 // ---- encode ----
 const ffmpeg = require("ffmpeg-static");
-const mp4 = path.join(OUT, `purna-${pov}-pov.mp4`);
+const mp4 = path.join(OUT, `purna-${pov}-${MODE}.mp4`);
 let r = spawnSync(ffmpeg, ["-y", "-framerate", String(FPS), "-i", path.join(OUT, "f%05d.jpg"), "-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", mp4], { encoding: "utf8" });
 console.log("mp4 exit", r.status, mp4);
-const gif = path.join(OUT, `purna-${pov}-pov.gif`);
+const gif = path.join(OUT, `purna-${pov}-${MODE}.gif`);
 r = spawnSync(ffmpeg, ["-y", "-framerate", String(FPS), "-i", path.join(OUT, "f%05d.jpg"), "-vf", "scale=480:-1:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse", gif], { encoding: "utf8" });
 console.log("gif exit", r.status, gif);
