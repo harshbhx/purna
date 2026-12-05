@@ -8,13 +8,20 @@ import { SessionJson, simpleLine } from "./Core/Report";
 
 const TEXT = new vec4(1, 0.973, 0.933, 1); // text #FFF8EE
 const TEXT_SOFT = new vec4(0.953, 0.851, 0.741, 1); // textSoft #F3D9BD
-const PANEL = new vec4(0.2, 0.11, 0.04, 0.97); // deep warm brown: light text stands out from any room // warm brown glass so light text reads in the preview
+// The Preview (like the glasses) adds light to the room: a dark panel is invisible, so the card is a faint warm fill with a bright cream border.
+const PANEL = new vec4(0.55, 0.33, 0.15, 0.55);
+const EDGE = new vec4(0.965, 0.937, 0.902, 0.9);
 const BAR_LEFT = new vec4(1, 0.725, 0.22, 1); // flame
 const BAR_BACK = new vec4(0.2, 0.12, 0.05, 0.7);
 
 /** Text sizes are Text3D units: about 0.01 cm of letter width per unit, so 50 is about 1 cm tall and readable at table distance. */
 const TEXT_SCALE = 1.0;
 
+const CARD_SCALE = 1.3;
+const CARD_ABOVE_CM = 12;
+const CARD_TILT_DEG = 15;
+const TABLE_DEPTH_HALF_CM = 22.5;
+const BAR_RIGHT = new vec4(0.45, 0.72, 1, 1); // blue, as on the family site
 export const CARD_W_CM = 28;
 export const CARD_H_CM = 18;
 
@@ -67,8 +74,11 @@ export class ReportCard {
     this.root = global.scene.createSceneObject("ReportCard");
     this.root.setParent(parent);
     // Lying at the centre of the table, tilted toward the person (top edge away).
-    this.root.getTransform().setLocalPosition(new vec3(0, 9, 15)); // nearer the person than the table centre, so the text is bigger on screen
-    this.root.getTransform().setLocalRotation(quat.angleAxis((-50 * Math.PI) / 180, vec3.right()));
+    // Floating 12 cm above the far edge of the table (so it never covers the lamps), tilted a little toward the eyes.
+    // Drawn 1.6 times the size so the numbers read from the seat.
+    this.root.getTransform().setLocalScale(new vec3(CARD_SCALE, CARD_SCALE, CARD_SCALE));
+    this.root.getTransform().setLocalPosition(new vec3(0, CARD_ABOVE_CM + (CARD_H_CM * CARD_SCALE) / 2, -TABLE_DEPTH_HALF_CM));
+    this.root.getTransform().setLocalRotation(quat.angleAxis((-CARD_TILT_DEG * Math.PI) / 180, vec3.right()));
     this.root.enabled = false;
 
     const bg = global.scene.createSceneObject("Panel");
@@ -85,8 +95,19 @@ export class ReportCard {
     bg.getTransform().setLocalScale(new vec3(CARD_W_CM, CARD_H_CM, 0.4));
     bg.getTransform().setLocalPosition(new vec3(0, 0, -0.4));
 
+    const frame = global.scene.createSceneObject("Border");
+    frame.setParent(this.root);
+    this.frameOf(frame, 0, 0, CARD_W_CM, CARD_H_CM, 0.35);
     this.content = global.scene.createSceneObject("Content");
     this.content.setParent(this.root);
+  }
+
+  /** Four thin bright bars round a rectangle (the card or a button), so it reads on an additive display. */
+  private frameOf(parent: SceneObject, x: number, y: number, w: number, h: number, t: number) {
+    this.bar(parent, x, y + h / 2, w + t, t, EDGE);
+    this.bar(parent, x, y - h / 2, w + t, t, EDGE);
+    this.bar(parent, x - w / 2, y, t, h, EDGE);
+    this.bar(parent, x + w / 2, y, t, h, EDGE);
   }
 
   // ---- building blocks ----
@@ -122,9 +143,9 @@ export class ReportCard {
     return t;
   }
 
-  private bar(x: number, y: number, w: number, h: number, color: vec4) {
+  private bar(parent: SceneObject, x: number, y: number, w: number, h: number, color: vec4) {
     const o = global.scene.createSceneObject("Bar");
-    o.setParent(this.content);
+    o.setParent(parent);
     const v = o.createComponent("Component.RenderMeshVisual");
     v.mesh = this.assets.box;
     const m = this.assets.panelMaterial.clone();
@@ -144,7 +165,7 @@ export class ReportCard {
     obj.getTransform().setLocalPosition(new vec3(x, y, 0.4));
     const btn = obj.getComponent(RectangleButton.getTypeName()) as RectangleButton;
     if (btn) {
-      btn.size = new vec3(w, 2.6, 1);
+      btn.size = new vec3(w, 3.2, 1); // 4.2 cm tall once the card is scaled
       btn.onTriggerUp.add(() => fire());
     }
     // Set the label on the prefab's Text child.
@@ -156,6 +177,7 @@ export class ReportCard {
         tx.size = 38;
       }
     }
+    this.frameOf(obj, 0, 0, w, 3.2, 0.25);
     this.buttons[label] = { obj, fire };
   }
 
@@ -222,11 +244,11 @@ export class ReportCard {
     const ratioL = n.leftTotal > 0 ? n.leftHits / n.leftTotal : 0;
     const ratioR = n.rightTotal > 0 ? n.rightHits / n.rightTotal : 0;
     this.text("t1l", n.leftHits + " / " + n.leftTotal + " left", cl, 6.2, 54, TEXT, C);
-    this.bar(cl - 5, 5.0, 10, 0.55, BAR_BACK);
-    this.bar(cl - 5, 5.0, 10 * ratioL, 0.55, BAR_LEFT);
+    this.bar(this.content, cl - 5, 5.0, 10, 0.55, BAR_BACK);
+    this.bar(this.content, cl - 5, 5.0, 10 * ratioL, 0.55, BAR_LEFT);
     this.text("t1r", n.rightHits + " / " + n.rightTotal + " right", cl, 3.7, 54, TEXT, C);
-    this.bar(cl - 5, 2.5, 10, 0.55, BAR_BACK);
-    this.bar(cl - 5, 2.5, 10 * ratioR, 0.55, BAR_LEFT);
+    this.bar(this.content, cl - 5, 2.5, 10, 0.55, BAR_BACK);
+    this.bar(this.content, cl - 5, 2.5, 10 * ratioR, 0.55, BAR_RIGHT);
 
     // Tile 2: broken (chipped) lamps touched.
     this.text("t2", STR.chipped, cr, 7.9, 36, TEXT_SOFT, C);

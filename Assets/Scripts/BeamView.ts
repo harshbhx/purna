@@ -10,7 +10,7 @@ const LEVEL_OPACITY = [0, 0.35, 0.6, 0.9]; // level 0..3
 const BASE_FADE_PER_S = 2.0; // how fast opacity eases toward its target
 const PULSE_S = 1.0; // one swell = one second (1 Hz, under the 3 Hz limit)
 
-export const BEAM_WIDTH_CM = 2;
+export const BEAM_WIDTH_CM = 1.4;
 export const BEAM_HEIGHT_CM = 25;
 // A thin post of light at the table's edge (was a 45 cm deep wedge, which the live review read as a glitch).
 export const BEAM_DEPTH_CM = 4;

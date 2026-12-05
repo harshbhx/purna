@@ -6,12 +6,13 @@
 import { BitmojiProvider } from "Leaf.lspkg/Interactors/interactor/ik/visualizer/BitmojiProvider";
 import { BitmojiBodyVisualizer } from "Leaf.lspkg/Interactors/interactor/ik/visualizer/BitmojiBodyVisualizer";
 import { BodyPose } from "Leaf.lspkg/IKSolver/BodyController";
-import { coloredBox } from "./DiyaMesh";
+import { buildSpecsFrame } from "./SpecsFrame";
 
 const SCALE = 1.75; // an adult at the Lens scale (cm); Leaf draws 2.37 for a longer reach
 const GLASSES_X = 0;
 const GLASSES_Y = 12;
 const GLASSES_Z = 13;
+const WRIST_TURN = -Math.PI / 2;
 const BODY_TURN = 0.35; // the shoulders follow part of the head turn
 
 interface Character extends BaseScriptComponent {
@@ -56,27 +57,18 @@ export class DemoBitmoji {
       });
   }
 
-  /** A pair of SPECS on the face: a light frame and amber lenses (light colours: the Preview treats dark as transparent). */
+  /** A pair of SPECS on the face: a proper frame (two rounded lenses, a bridge, thin temple arms), dark matte, drawn after the avatar. */
   private makeGlasses(body: Material): SceneObject {
     const g = global.scene.createSceneObject("DemoSpecs");
-    const add = (name: string, col: number[], pos: vec3, scale: vec3) => {
-      const o = global.scene.createSceneObject(name);
-      o.setParent(g);
-      const v = o.createComponent("Component.RenderMeshVisual");
-      v.mesh = coloredBox(col);
-      const m = body.clone();
-      m.mainPass.blendMode = BlendMode.Disabled;
-      m.mainPass.depthWrite = false;
-      m.mainPass.depthTest = false;
-      m.mainPass.baseColor = new vec4(1, 1, 1, 1);
-      v.mainMaterial = m;
-      v.setRenderOrder(20000);
-      o.getTransform().setLocalPosition(pos);
-      o.getTransform().setLocalScale(scale);
-    };
-    add("Bar", [0.86, 0.86, 0.9, 1], new vec3(0, 1.2, 0), new vec3(17, 1.4, 1.4));
-    add("LensL", [1, 0.74, 0.3, 1], new vec3(-4.2, 0.4, 0.2), new vec3(6.4, 3.6, 0.8));
-    add("LensR", [1, 0.74, 0.3, 1], new vec3(4.2, 0.4, 0.2), new vec3(6.4, 3.6, 0.8));
+    const v = g.createComponent("Component.RenderMeshVisual");
+    v.mesh = buildSpecsFrame();
+    const m = body.clone();
+    m.mainPass.blendMode = BlendMode.Disabled; // replaces the pixel, so the dark frame shows against the bright face
+    m.mainPass.depthWrite = false;
+    m.mainPass.depthTest = false;
+    m.mainPass.baseColor = new vec4(1, 1, 1, 1);
+    v.mainMaterial = m;
+    v.setRenderOrder(20000);
     return g;
   }
 
@@ -131,8 +123,8 @@ export class DemoBitmoji {
         bodyForward: fwd,
         bodyDown: new vec3(0, -1, 0),
         bodyRight: right,
-        wrist: { position: wrist, rotation: headYaw },
-        elbow: new vec3(25, -60, -10),
+        wrist: { position: wrist, rotation: headYaw.multiply(quat.angleAxis(WRIST_TURN, vec3.up())) }, // the avatar's hand points along its own x, so turn it to point ahead
+        elbow: new vec3(16, -85, 6), // the elbow hangs below the arm, so the forearm and hand point ahead
       },
       rightFingers: { pinchStrength: pinch },
     };

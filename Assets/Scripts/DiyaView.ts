@@ -21,8 +21,12 @@ export interface DiyaAssets {
 const MISSED = [1, 0.62, 0.369]; // missed #FF9E5E
 const MISSED_PERIOD_S = 1.2; // pulse loop, opacity 0.35 <-> 0.9 (docs/02-DESIGN.md section 5)
 const HALO_ALPHA = 0.85;
+const CLAY_GAIN = 0.88;
+const FLAME_GROW_S = 0.25;
+const HALO_RADIUS_CM = 3;
+const SEAT_ALPHA = 0.5; // the faint ring under each lamp
 /** The diya is drawn smaller than its layout size (6 cm looked huge in a Spectacles-sized view); the pinch target keeps the full size. */
-const VISUAL_SCALE = 0.68;
+const VISUAL_SCALE = 0.95;
 
 // Speed (docs/12-LENS-REDESIGN.md section 2): every part used to clone its own material, so nothing batched.
 // Now a part shows a material shared by every diya while it is fully visible, and gets a clone of its own only
@@ -91,16 +95,24 @@ export class DiyaView {
     const chipR = item.kind === "chipped" && item.chip === "R";
     const m = a.meshes;
 
+    // Seat: a faint warm ring on the table under the lamp, so it reads as standing on the table, not floating.
+    this.glowPart("Seat", m.halo, [0.965, 0.937, 0.902], [0.965, 0.937, 0.902], SEAT_ALPHA);
+    this.partObj.getTransform().setLocalPosition(new vec3(0, 0.02, 0));
+    this.partObj.getTransform().setLocalScale(new vec3(s * 1.45, 1, s * 1.45));
+
     // Halo: a soft pool of light on the table, only once lit.
     this.haloPart = this.glowPart("Halo", m.halo, [1, 1, 1], [1, 1, 1], HALO_ALPHA);
     this.halo = this.partObj;
     this.halo.getTransform().setLocalPosition(new vec3(0, 0.03, 0));
-    this.halo.getTransform().setLocalScale(new vec3(s * 1.9, 1, s * 1.9));
+    this.halo.getTransform().setLocalScale(new vec3(HALO_RADIUS_CM, 1, HALO_RADIUS_CM));
     this.halo.enabled = false;
 
     // Body: two halves, so the feel-neglect view can drop one.
-    this.solidPart("BodyL", chipL ? m.halfLChip : m.halfL, "L", s, [1, 1, 1], [1.1, 1.04, 0.97]);
-    this.solidPart("BodyR", chipR ? m.halfRChip : m.halfR, "R", s, [1, 1, 1], [1.1, 1.04, 0.97]);
+    // The Preview and the glasses ADD light to the room, so full-strength clay clips to white over a bright floor and hides the
+    // shape. CLAY_GAIN keeps every channel below 1 over a typical room, so the shading and the broken gap stay visible.
+    const g = CLAY_GAIN; const tr = g * 1.0, tg = g * 0.84, tb = g * 0.66; // a little more orange than the plain clay colour, so it stands out from a pale floor
+    this.solidPart("BodyL", chipL ? m.halfLChip : m.halfL, "L", s, [tr, tg, tb], [tr * 1.1, tg * 1.04, tb * 0.97]);
+    this.solidPart("BodyR", chipR ? m.halfRChip : m.halfR, "R", s, [tr, tg, tb], [tr * 1.1, tg * 1.04, tb * 0.97]);
     // Oil surface: dark and still until lit, then it glows.
     this.solidPart("Oil", m.oil, null, s, [1, 1, 1], [1.9, 1.7, 1.3]);
 
@@ -263,10 +275,12 @@ export class DiyaView {
       this.missedMat.mainPass.baseColor = new vec4(MISSED[0], MISSED[1], MISSED[2], (0.4 + 0.6 * swell) * this.vis);
     }
     if (this.flameTarget === 0 && this.flameScale === 0) return;
-    this.flameScale += (this.flameTarget - this.flameScale) * Math.min(1, dt * 4);
+    // Grows in over 0.25 s along a smooth curve, never a flash.
+    this.flameScale = Math.max(0, Math.min(1, this.flameScale + (this.flameTarget > this.flameScale ? dt : -dt) / FLAME_GROW_S));
+    const grow = this.flameScale * this.flameScale * (3 - 2 * this.flameScale);
     const sway = Math.sin((t + this.phase) * Math.PI * 2 * 0.7);
     const breathe = 1 + 0.05 * Math.sin((t + this.phase) * Math.PI * 2 * 0.9);
-    const k = this.size * 1.15 * this.flameScale * breathe;
+    const k = this.size * 0.45 * grow * breathe; // a small teardrop, about 1.6 cm tall
     const ft = this.flame.getTransform();
     ft.setLocalScale(new vec3(k, k, k));
     ft.setLocalRotation(quat.angleAxis(0.08 * sway, vec3.forward()));
@@ -274,7 +288,7 @@ export class DiyaView {
     ct.setLocalScale(new vec3(k, k, k));
     ct.setLocalRotation(quat.angleAxis(0.08 * sway, vec3.forward()));
     // The halo breathes very slowly with the flame.
-    const h = this.size * 1.9 * (0.96 + 0.04 * breathe) * Math.max(0.001, this.flameScale);
+    const h = HALO_RADIUS_CM * (0.96 + 0.04 * breathe) * Math.max(0.001, grow); // a soft halo, 3 cm across its radius
     this.halo.getTransform().setLocalScale(new vec3(h, 1, h));
   }
 

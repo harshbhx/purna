@@ -7,8 +7,14 @@ import { BELL_GAIN, Hand, Item, PinchKind, Phase, Side, Settings, Comfort, yawFr
 import { DiyaAssets, DiyaView } from "./DiyaView";
 import { DiyaMeshes, buildDiyaMeshes } from "./DiyaMesh";
 import { BeamView, TABLE_HALF_WIDTH_CM } from "./BeamView";
+
+const TABLE_DEPTH_CM = 45;
+const TABLE_LINE_CM = 0.4;
+const TABLE_OUTLINE_ALPHA = 0.6;
+const TABLE_FILL_ALPHA = 0.05;
 import { ReplayView } from "./ReplayView";
 import { ReportCard } from "./ReportCard";
+import { IntroView } from "./IntroView";
 import { FamilySender, DEFAULT_ENDPOINT, SendResult } from "./FamilySender";
 import { SessionJson, logLine } from "./Core/Report";
 
@@ -62,6 +68,8 @@ export interface PurnaState {
 export class PurnaController extends BaseScriptComponent {
   @input seed: number = 7;
   @input autoStart: boolean = true;
+  /** Show the start card and the labelled practice before the task begins (only when autoStart starts the Lens). Tests and the recorder turn it off. */
+  @input showIntro: boolean = true;
   /** Tests turn this on and set yawOverrideDeg to aim the head without turning the preview camera.
    *  (Lens Studio cannot store NaN in an input, so the override is an explicit on/off flag.) */
   @input useYawOverride: boolean = false;
@@ -153,7 +161,10 @@ export class PurnaController extends BaseScriptComponent {
     this.sender = new FamilySender(this);
     this.diyaMeshes = buildDiyaMeshes();
     this.createEvent("OnStartEvent").bind(() => {
-      if (this.autoStart) this.start();
+      if (this.autoStart) {
+        if (this.showIntro) this.beginIntro();
+        else this.start();
+      }
     });
     this.createEvent("UpdateEvent").bind(() => this.update());
   }
@@ -178,6 +189,10 @@ export class PurnaController extends BaseScriptComponent {
 
   /** Create the engine from the current inputs and lay out the table. */
   start(settings: Partial<Settings> = {}) {
+    if (this.intro) {
+      this.intro.hide();
+      this.intro = null;
+    }
     if (this.engine) this.clear();
     const s: Partial<Settings> = {
       seed: this.seed,
@@ -216,7 +231,33 @@ export class PurnaController extends BaseScriptComponent {
     this.build();
   }
 
+  private intro: IntroView | null = null;
+
+  /** The start card, then the practice; the task starts when the practice ends. */
+  beginIntro() {
+    if (this.engine) this.clear();
+    this.styleTable();
+    this.intro = new IntroView(
+      { box: this.assets().meshes.panel, panelMaterial: this.diyaMaterial, buttonPrefab: this.buttonPrefab, diya: this.assets() },
+      this.tableCenter(),
+      () => {
+        this.intro = null;
+        this.start();
+      }
+    );
+    this.intro.showStart();
+  }
+
+  /** The intro, for the demo director and tests (null once the task has started). */
+  getIntro(): IntroView | null {
+    return this.intro;
+  }
+
   private clear() {
+    if (this.intro) {
+      this.intro.hide();
+      this.intro = null;
+    }
     for (const v of this.views) v.destroy();
     this.views = [];
     if (this.field) this.field.destroy();
@@ -250,6 +291,7 @@ export class PurnaController extends BaseScriptComponent {
     this.field = global.scene.createSceneObject("Field");
     const c = this.tableCenter();
     this.field.getTransform().setWorldPosition(c);
+    this.buildTableOutline(this.field);
     this.beam = new BeamView(this.field, this.assets().meshes.beam, this.diyaMaterial);
     this.cueSide = this.frame ? this.frame.cueSide : "L";
     this.beam.place(this.cueSide);
@@ -272,7 +314,10 @@ export class PurnaController extends BaseScriptComponent {
     }
   }
 
-  /** The stand-in table is matte and low contrast so the diyas stay the brightest thing (design: #CFC6BA at 35%). */
+  /**
+   * The stand-in table in the Preview only marks where the lamps are (on the glasses the real table is the backdrop):
+   * its slab is almost clear (under 6%) and a thin warm cream outline of the 70 x 45 cm area shows the edge.
+   */
   private styleTable() {
     if (this.tableStyled) return;
     this.tableStyled = true;
@@ -281,8 +326,37 @@ export class PurnaController extends BaseScriptComponent {
     const m = v.mainMaterial.clone();
     m.mainPass.blendMode = BlendMode.Normal;
     m.mainPass.depthWrite = false;
-    m.mainPass.baseColor = new vec4(0.812, 0.776, 0.729, 0.35);
+    m.mainPass.baseColor = new vec4(0.965, 0.937, 0.902, TABLE_FILL_ALPHA);
     v.mainMaterial = m;
+  }
+
+  /** Four thin cream bars round the 70 x 45 cm area (0.4 cm line, 60% opacity), lying on the table plane. */
+  private buildTableOutline(field: SceneObject) {
+    const mat = this.diyaMaterial.clone();
+    mat.mainPass.blendMode = BlendMode.Normal;
+    mat.mainPass.depthWrite = false;
+    mat.mainPass.baseColor = new vec4(0.965, 0.937, 0.902, TABLE_OUTLINE_ALPHA);
+    const w = TABLE_HALF_WIDTH_CM * 2;
+    const d = TABLE_DEPTH_CM;
+    const t = TABLE_LINE_CM;
+    const bars: number[][] = [
+      [0, -d / 2, w + t, t],
+      [0, d / 2, w + t, t],
+      [-w / 2, 0, t, d],
+      [w / 2, 0, t, d],
+    ];
+    const holder = global.scene.createSceneObject("TableOutline");
+    holder.setParent(field);
+    for (const b of bars) {
+      const o = global.scene.createSceneObject("Edge");
+      o.setParent(holder);
+      const rv = o.createComponent("Component.RenderMeshVisual");
+      rv.mesh = this.assets().meshes.panel;
+      rv.mainMaterial = mat;
+      rv.setRenderOrder(-10);
+      o.getTransform().setLocalPosition(new vec3(b[0], 0.05, b[1]));
+      o.getTransform().setLocalScale(new vec3(b[2], 0.1, b[3]));
+    }
   }
 
   private tableCenter(): vec3 {
@@ -300,7 +374,11 @@ export class PurnaController extends BaseScriptComponent {
   }
 
   private update() {
-    if (!this.engine) return;
+    if (this.intro) this.intro.update(Math.max(0, this.now() - this.lastT), this.now());
+    if (!this.engine) {
+      this.lastT = this.now();
+      return;
+    }
     const t = this.now();
     const dt = Math.max(0, t - this.lastT);
     this.lastT = t;
@@ -339,6 +417,8 @@ export class PurnaController extends BaseScriptComponent {
     this.updateCard(dt, t);
     this.updateNeglect();
     for (const v of this.views) v.update(dt, t);
+    // New drawings (replay thread, card) appear all the time: keep them on the hidden layer too.
+    if (this.contentHidden && ++this.layerTick % 10 === 0) this.applyContentLayer();
   }
 
   /** The Lens's clock in seconds: the real clock, or (recording) the camera-driven one. */
@@ -370,6 +450,31 @@ export class PurnaController extends BaseScriptComponent {
   /** Set the feel-neglect level from a test, a toggle or the demo director. */
   setNeglect(level: number) {
     this.neglect = level;
+  }
+
+  /** Hide every Lens drawing (lamps, beam, outline, cards) while the logic keeps running: the view of someone who wears no glasses. */
+  setContentHidden(on: boolean) {
+    this.contentHidden = on;
+    this.applyContentLayer();
+  }
+
+  private contentHidden = false;
+  private layerTick = 0;
+  private contentLayerSet: LayerSet | null = null;
+
+  /** Lens drawings live on their own layer; the camera leaves it out while the content is hidden. */
+  private applyContentLayer() {
+    if (!this.contentLayerSet) this.contentLayerSet = LayerSet.makeUnique();
+    const cam = this.camera.getComponent("Component.Camera") as Camera;
+    if (cam) {
+      cam.renderLayer = this.contentHidden ? cam.renderLayer.except(this.contentLayerSet) : cam.renderLayer.union(this.contentLayerSet);
+    }
+    const walk = (o: SceneObject) => {
+      o.layer = this.contentLayerSet;
+      for (let i = 0; i < o.getChildrenCount(); i++) walk(o.getChild(i));
+    };
+    if (this.field) walk(this.field);
+    if (this.intro) walk(this.intro.root);
   }
 
   setFamilyView(on: boolean) {

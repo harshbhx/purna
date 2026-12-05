@@ -730,6 +730,7 @@
   ScriptAsset: !<reference> 5298e78a-31a0-4257-8c78-9b6c59e623e4
   ScriptInputsDefault:
     autoRun: true
+    narrate: true
   ScriptTypesDefault:
     {}
   ScriptInputs:
@@ -737,6 +738,7 @@
       controller: !<MappingBased.AssignableType_1> ad0c5daf-be6e-4b0f-9209-a08146a29444
       pov: family
       autoRun: true
+      narrate: true
   ScriptTypes:
     "":
       {}
@@ -2051,6 +2053,12 @@
     fastHints: true
     preset: true
     side: true
+    cueMode: true
+    adaptiveDelay: true
+    bellVolume: true
+    feedback: true
+    hand: true
+    endpoint: true
     share: true
     neglect: true
     clockFromCamera: true
@@ -2066,6 +2074,11 @@
       fastHints: false
       preset: standard
       side: L
+      cueMode: both
+      adaptiveDelay: true
+      bellVolume: normal
+      feedback: replay
+      hand: either
       camera: !<reference.SceneObject> 00000000-0000-0065-0000-000000000064
       table: !<reference.SceneObject> cf55b00c-0026-45d3-bba2-8f743b6eb178
       sphereMesh: !<reference.RenderMesh> d24cfa4b-c2d7-499b-8985-d506ed430f34
@@ -2402,7 +2415,7 @@
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
-    Position: {x: 0.000000, y: -31.000000, z: -65.000000}
+    Position: {x: 0.000000, y: -38.000000, z: -70.000000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
     Scale: {x: 70.000000, y: 2.000000, z: 45.000000}
     HasSegmentScaleCompensation: false

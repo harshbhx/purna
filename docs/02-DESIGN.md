@@ -17,12 +17,12 @@ Purna should feel like lighting lamps at home, not taking a test. Warm, calm, qu
 
 | Element | Position (cm) | Size (cm) | Faces |
 |---|---|---|---|
-| Table (stand-in) | centre (0, −30, −65), flat | 70 × 45 × 2 | up |
-| Diyas | on the table top | 6 Ø × 3 high (Hard 5 Ø) | up |
-| Beam | x = −35, centred on the table's depth, bottom on the table | 2 wide × 25 tall × 45 deep (a thin vertical sheet along the edge) | user |
+| Table (stand-in, Preview only) | centre (0, −37, −70), flat; drawn as a thin cream outline (0.4 cm line, 60% opacity) with a fill under 6% | 70 × 45 | up |
+| Diyas | on the table top, each on a faint warm ring | 6 Ø × 3 high (Hard 5 Ø), drawn at 0.95 of that, in clay at 88% strength so the shape survives an additive display | up |
+| Beam | x = −35, centred on the table's depth, bottom on the table | 1.4 wide × 25 tall × 4 deep (a thin post of light at the edge) | user |
 | Hint speaker | (−35, −27, −65) | – | – |
 | Setup panel | (0, −12, −50) | 30 × 20 | user, tilted 20° back |
-| Report card | lying on the table at (0, −29, −62) | 28 × 18 | user, tilted 35° up toward the eyes |
+| Start card and report card | floating 12 cm above the table's far edge, centred | 28 × 15 and 28 × 18, drawn 1.3× | user, tilted 15° toward the eyes; never over the lamps |
 | Far board (stand-in) | centre (0, 0, −200), upright | 200 × 90 | user |
 | Far diyas | on the board face | 18 Ø | user |
 | Drift row | u = 0 line across the table | 6 Ø | up |
@@ -169,3 +169,16 @@ Contrast: all text ≥ 4.5:1 on its background in both themes (check with a cont
 **Sharing and install:** the home page has Open Graph and Twitter preview tags with a 1200 × 630 card: "Look left." and "Practice noticing the left side, at home." beside the night table seen through the glasses. The same card at 1280 × 640 is the repository's GitHub social preview (`docs/img/social-preview.png`). A web manifest with maskable icons lets families add the site to their home screen. The therapist and join pages are `noindex` and carry no preview.
 
 **Accessibility:** WCAG 2.1 AA, checked with axe on every screen in both colour modes in CI. Skip link on every page; keyboard reachable with visible focus; dialogs give focus back to what opened them; tabs move with the arrow keys; tables that scroll sideways are focusable regions; labels on every input; charts have text equivalents; links in text are underlined; `prefers-reduced-motion` respected; no colour-only meaning. Below 1024 px the header folds into a menu.
+
+## 10. Changes after the live review (5 Dec)
+
+The live review (3 Dec) liked the idea but could not read the Lens in the Preview. What changed, and why:
+
+- **The Preview and the glasses add light to the room, so dark parts vanish.** A dark panel, dark text or a dark frame is see-through. Cards use a faint warm fill with a bright cream border; buttons get a cream frame; clay is drawn at 88% strength because full strength clips to white over a bright floor and hides the shape.
+- **Table:** a thin cream outline of the 70 × 45 cm area instead of a grey slab. In the Preview the stand-in sits over the plain floor, not over the white posters.
+- **Lamps:** each stands on a faint warm ring; whole and broken differ only in shape (a wide bite, about 140°, turned toward the seat). Flame: a small teardrop (about 1.6 cm) that grows in over 0.25 s; halo 3 cm. Beam: a thin post, 1.4 cm wide.
+- **Start card** (above the table): "Purna", "For practice after a stroke, with someone beside you.", "Light every whole lamp. Leave the broken ones.", one big Start button. Then a **practice**: a whole lamp and a broken lamp side by side, labelled "Whole: light it" and "Broken: leave it" with arrows; pinching the whole one shows "That's it. Now find all of them." The labels exist only in the practice.
+- **Report card:** a framed panel floating 12 cm above the far edge, tilted toward the eyes, left bar amber and right bar blue, real buttons Replay / Send to family / Done (4.2 cm tall).
+- **Demo person:** a visible pinch (the hand rises, thumb and index close for 0.3 s, open, lower), human speed (head about 35°/s, 0.6–1.2 s looking before each pinch, a real hesitation before the first turn left), a proper SPECS frame, and a front view that shows no Lens content (a person across the table wears no glasses).
+
+Everything here was checked only in the Lens Studio Preview: logic proven, feel unproven. Purna is a practice tool, not a medical device.
