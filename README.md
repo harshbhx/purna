@@ -104,8 +104,8 @@ After the live review (3 Dec) the Lens was redrawn so it reads in the Preview an
 
 | | Paste this |
 |---|---|
-| **macOS** (Terminal) | `curl -fsSL https://purna.byharsh.cv/install.sh | bash\| bash` |
-| **Windows** (PowerShell) | `irm https://purna.byharsh.cv/install.ps1 | iex\| iex` |
+| **macOS** (Terminal) | `curl -fsSL https://purna.byharsh.cv/install.sh \| bash` |
+| **Windows** (PowerShell) | `irm https://purna.byharsh.cv/install.ps1 \| iex` |
 | **No Lens Studio, or Linux** | Play the same engine in your browser: [purna.byharsh.cv/play](https://purna.byharsh.cv/play) |
 
 No admin rights, nothing changed outside that folder, and no glasses needed: press **Preview** and a whole session plays by itself. The scripts are short enough to read first: [`setup.sh`](setup.sh), [`setup.ps1`](setup.ps1). Rather not use a terminal? The same page downloads the [zip](https://github.com/harshbhx/purna/releases/download/lens/Purna-Lens.zip) after saying what's in it; unzip it and open `purna.esproj`. The download is rebuilt from `main` whenever the Lens changes.
