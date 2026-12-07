@@ -14,13 +14,12 @@ import type { Lang } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 type Os = "mac" | "win" | "other";
-const REPO = "https://github.com/harshbhx/purna";
-const ZIP = `${REPO}/releases/download/lens/Purna-Lens.zip`;
+const ZIP = "/lens.zip"; // a 302 to the GitHub release (see public/_redirects)
 const CMD: Record<"mac" | "win", string> = {
-  mac: "curl -fsSL https://raw.githubusercontent.com/harshbhx/purna/main/setup.sh | bash",
-  win: "irm https://raw.githubusercontent.com/harshbhx/purna/main/setup.ps1 | iex",
+  mac: "curl -fsSL https://purna.byharsh.cv/install.sh | bash",
+  win: "irm https://purna.byharsh.cv/install.ps1 | iex",
 };
-const SCRIPT: Record<"mac" | "win", string> = { mac: `${REPO}/blob/main/setup.sh`, win: `${REPO}/blob/main/setup.ps1` };
+const SCRIPT: Record<"mac" | "win", string> = { mac: "https://purna.byharsh.cv/install.sh", win: "https://purna.byharsh.cv/install.ps1" };
 
 /** What the visitor's computer most likely is. */
 export function detectOs(ua: string = typeof navigator === "undefined" ? "" : navigator.userAgent): Os {
@@ -47,7 +46,7 @@ const S: Record<Lang, T> = {
     detected: (os) => `This looks like ${os}.`, osName: { mac: "a Mac", win: "Windows", other: "another device" },
     before: "Before you run it, here is exactly what it does",
     does: (os) => [
-      <>Downloads a short script, <code>{os === "mac" ? "setup.sh" : "setup.ps1"}</code> (2 KB), that you can read first.</>,
+      <>Downloads a short script, <code>{os === "mac" ? "install.sh" : "install.ps1"}</code> (2 KB), that you can read first.</>,
       <>Downloads <code>Purna-Lens.zip</code> ({MB}) from this project's GitHub release into a <code>Purna</code> folder in your home folder.</>,
       os === "mac" ? <>Clears macOS's download warning on that one folder, so Lens Studio opens it without prompts.</> : <>Unblocks the downloaded files in that one folder, so Lens Studio opens them without prompts.</>,
       <>Looks for Lens Studio and opens Purna in it. If Lens Studio isn't installed, it opens Snap's free download page instead: Lens Studio is made by Snap, not by us. Install it, then run the command again.</>,
@@ -67,7 +66,7 @@ const S: Record<Lang, T> = {
     detected: (os) => `Parece que usas ${os}.`, osName: { mac: "un Mac", win: "Windows", other: "otro dispositivo" },
     before: "Antes de ejecutarlo, esto es exactamente lo que hace",
     does: (os) => [
-      <>Descarga un script corto, <code>{os === "mac" ? "setup.sh" : "setup.ps1"}</code> (2 KB), que puedes leer antes.</>,
+      <>Descarga un script corto, <code>{os === "mac" ? "install.sh" : "install.ps1"}</code> (2 KB), que puedes leer antes.</>,
       <>Descarga <code>Purna-Lens.zip</code> ({MB}) de la versión publicada en GitHub de este proyecto, en una carpeta <code>Purna</code> de tu carpeta personal.</>,
       os === "mac" ? <>Quita el aviso de descarga de macOS solo en esa carpeta, para que Lens Studio la abra sin preguntas.</> : <>Desbloquea los archivos descargados solo en esa carpeta, para que Lens Studio los abra sin preguntas.</>,
       <>Busca Lens Studio y abre Purna en él. Si no está instalado, abre la página de descarga gratuita de Snap: Lens Studio es de Snap, no nuestro. Instálalo y vuelve a ejecutar el comando.</>,
@@ -87,7 +86,7 @@ const S: Record<Lang, T> = {
     detected: (os) => `Vous semblez être sur ${os}.`, osName: { mac: "un Mac", win: "Windows", other: "un autre appareil" },
     before: "Avant de la lancer, voici exactement ce qu'elle fait",
     does: (os) => [
-      <>Télécharge un court script, <code>{os === "mac" ? "setup.sh" : "setup.ps1"}</code> (2 Ko), que vous pouvez lire avant.</>,
+      <>Télécharge un court script, <code>{os === "mac" ? "install.sh" : "install.ps1"}</code> (2 Ko), que vous pouvez lire avant.</>,
       <>Télécharge <code>Purna-Lens.zip</code> ({MB}) depuis la version publiée sur GitHub de ce projet, dans un dossier <code>Purna</code> de votre dossier personnel.</>,
       os === "mac" ? <>Retire l'avertissement de téléchargement de macOS sur ce seul dossier, pour que Lens Studio l'ouvre sans questions.</> : <>Débloque les fichiers téléchargés dans ce seul dossier, pour que Lens Studio les ouvre sans questions.</>,
       <>Cherche Lens Studio et y ouvre Purna. S'il n'est pas installé, elle ouvre la page de téléchargement gratuite de Snap : Lens Studio est fait par Snap, pas par nous. Installez-le, puis relancez la commande.</>,
@@ -107,7 +106,7 @@ const S: Record<Lang, T> = {
     detected: (os) => `Parece que você está em ${os}.`, osName: { mac: "um Mac", win: "Windows", other: "outro aparelho" },
     before: "Antes de rodar, veja exatamente o que ele faz",
     does: (os) => [
-      <>Baixa um script curto, <code>{os === "mac" ? "setup.sh" : "setup.ps1"}</code> (2 KB), que você pode ler antes.</>,
+      <>Baixa um script curto, <code>{os === "mac" ? "install.sh" : "install.ps1"}</code> (2 KB), que você pode ler antes.</>,
       <>Baixa <code>Purna-Lens.zip</code> ({MB}) da versão publicada no GitHub deste projeto, numa pasta <code>Purna</code> da sua pasta pessoal.</>,
       os === "mac" ? <>Tira o aviso de download do macOS só nessa pasta, para o Lens Studio abrir sem perguntas.</> : <>Desbloqueia os arquivos baixados só nessa pasta, para o Lens Studio abrir sem perguntas.</>,
       <>Procura o Lens Studio e abre o Purna nele. Se não estiver instalado, abre a página de download gratuito da Snap: o Lens Studio é da Snap, não nosso. Instale e rode o comando de novo.</>,
@@ -127,7 +126,7 @@ const S: Record<Lang, T> = {
     detected: (os) => `लगता है आप ${os} पर हैं।`, osName: { mac: "Mac", win: "Windows", other: "किसी दूसरे डिवाइस" },
     before: "चलाने से पहले, यह ठीक-ठीक क्या करता है",
     does: (os) => [
-      <>एक छोटी स्क्रिप्ट, <code>{os === "mac" ? "setup.sh" : "setup.ps1"}</code> (2 KB), डाउनलोड करता है, जिसे आप पहले पढ़ सकते हैं।</>,
+      <>एक छोटी स्क्रिप्ट, <code>{os === "mac" ? "install.sh" : "install.ps1"}</code> (2 KB), डाउनलोड करता है, जिसे आप पहले पढ़ सकते हैं।</>,
       <>इस प्रोजेक्ट की GitHub रिलीज़ से <code>Purna-Lens.zip</code> ({MB}) आपके होम फ़ोल्डर के <code>Purna</code> फ़ोल्डर में डाउनलोड करता है।</>,
       os === "mac" ? <>सिर्फ़ उसी फ़ोल्डर से macOS की डाउनलोड चेतावनी हटाता है, ताकि Lens Studio उसे बिना सवाल खोल दे।</> : <>सिर्फ़ उसी फ़ोल्डर की डाउनलोड हुई फ़ाइलें अनब्लॉक करता है, ताकि Lens Studio उन्हें बिना सवाल खोल दे।</>,
       <>Lens Studio ढूँढकर उसमें पूर्ण खोलता है। अगर Lens Studio इंस्टॉल नहीं है, तो Snap का मुफ़्त डाउनलोड पेज खोलता है: Lens Studio Snap का है, हमारा नहीं। उसे इंस्टॉल करें, फिर कमांड दोबारा चलाएँ।</>,

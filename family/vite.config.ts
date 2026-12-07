@@ -1,14 +1,27 @@
 // Builds the Purna Family web app (React + shadcn/ui + React Bits) into dist/, which the Worker serves.
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 
 const web = resolve(__dirname, "web");
 
+// The one-line installers are served from this site (purna.byharsh.cv/install.sh and /install.ps1). The master
+// copies are setup.sh and setup.ps1 at the repo root; the build copies them byte for byte, so there is one source.
+const INSTALLERS: Array<[string, string]> = [["setup.sh", "install.sh"], ["setup.ps1", "install.ps1"]];
+function installers(): Plugin {
+  return {
+    name: "purna-installers",
+    generateBundle() {
+      for (const [from, to] of INSTALLERS) this.emitFile({ type: "asset", fileName: to, source: readFileSync(resolve(__dirname, "..", from)) });
+    },
+  };
+}
+
 export default defineConfig({
   root: web,
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), installers()],
   resolve: { alias: { "@": resolve(web, "src") } },
   build: {
     outDir: resolve(__dirname, "dist"),

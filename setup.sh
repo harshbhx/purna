@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Purna: set up the Lens in one step on macOS (on Linux it points to the browser version).
 #
-#   curl -fsSL https://raw.githubusercontent.com/harshbhx/purna/main/setup.sh | bash
+#   curl -fsSL https://purna.byharsh.cv/install.sh | bash
 #
 # What it does, and nothing else:
 #   1. downloads the Lens Studio project (Purna-Lens.zip from this repo's "lens" release) into ~/Purna
@@ -12,7 +12,7 @@
 set -euo pipefail
 
 DIR="${PURNA_DIR:-$HOME/Purna}"
-ZIP_URL="https://github.com/harshbhx/purna/releases/download/lens/Purna-Lens.zip"
+ZIP_URL="https://purna.byharsh.cv/lens.zip"   # redirects to the "lens" release on github.com/harshbhx/purna
 say() { printf '\033[1;33m•\033[0m %s\n' "$*"; }
 
 case "$(uname -s)" in

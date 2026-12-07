@@ -14,7 +14,8 @@
     "test:web": "vitest run -c vitest.web.config.ts",
     "test:e2e": "playwright test",
     "build": "vite build",
-    "dev:web": "vite"
+    "dev:web": "vite",
+    "check:installers": "node scripts/check-installers.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
