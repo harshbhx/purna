@@ -15,7 +15,7 @@ describe("The install page", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Open Purna in Lens Studio" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Download the zip/ }));
     expect(screen.getByText("You're about to download Purna-Lens.zip")).toBeTruthy();
-    expect(screen.getByRole("link", { name: /Download Purna-Lens.zip/ }).getAttribute("href")).toContain("releases/download/lens/Purna-Lens.zip");
+    expect(screen.getByRole("link", { name: /Download Purna-Lens.zip/ }).getAttribute("href")).toBe("/lens.zip");
   });
 
   it("speaks the saved language", () => {

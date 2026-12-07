@@ -1,6 +1,6 @@
 # Purna: set up the Lens in one step on Windows (PowerShell).
 #
-#   irm https://raw.githubusercontent.com/harshbhx/purna/main/setup.ps1 | iex
+#   irm https://purna.byharsh.cv/install.ps1 | iex
 #
 # What it does, and nothing else:
 #   1. downloads the Lens Studio project (Purna-Lens.zip from this repo's "lens" release) into
@@ -12,7 +12,7 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 
 $Dir = if ($env:PURNA_DIR) { $env:PURNA_DIR } else { Join-Path $HOME 'Purna' }
-$ZipUrl = 'https://github.com/harshbhx/purna/releases/download/lens/Purna-Lens.zip'
+$ZipUrl = 'https://purna.byharsh.cv/lens.zip'   # redirects to the "lens" release on github.com/harshbhx/purna
 function Say($m) { Write-Host "* $m" -ForegroundColor Yellow }
 
 Say "Downloading the Purna Lens project into $Dir"
