@@ -16,7 +16,7 @@ A SPECS Lens for people who miss the left side of the world after a stroke: ligh
 
 **Paste from here**
 
-![Purna: clay diyas light up on a dark table, the right half first, then a warm beam on the left edge, then the left half](https://raw.githubusercontent.com/harshbhx/purna/main/docs/img/readme/intro.gif)
+![Purna: points of lamp light land as a ring, the right half lit, then the left, until the ring is whole](https://raw.githubusercontent.com/harshbhx/purna/main/docs/img/readme/intro.gif)
 
 ## Inspiration
 
@@ -167,6 +167,8 @@ Every choice traces to a published finding. The full list, with the choice each 
   - **We did:** caught a 4 Hz flicker in our own design and made it a smooth 1 Hz glow; nothing in the Lens changes faster than three times a second.
 
 ### One engine, three homes
+
+![One engine, three homes: the Lens and /play run PurnaEngine; a session goes through a Cloudflare Worker and D1 to the family dashboard and the therapist's link](https://raw.githubusercontent.com/harshbhx/purna/main/docs/img/readme/architecture.gif)
 
 - Every rule (layout, hint timing, beam fading, metrics, line halving, pause and breaks, the comfort check, slip flags, the report) lives in plain TypeScript in `Assets/Scripts/Core`, with no Lens Studio globals.
 - The Lens calls `PurnaEngine` every frame; Node runs the same files in tests; the browser runs them at /play.
@@ -327,7 +329,7 @@ People are named only with written permission. Everything is paraphrased, and it
 
 **Purna is a practice tool, not a medical device. It doesn't diagnose or treat.**
 
-![Every diya, on both sides of the table. purna.byharsh.cv](https://raw.githubusercontent.com/harshbhx/purna/main/docs/img/readme/outro.gif)
+![An oval of lamps lights, right side first, then the left; Purna means whole. purna.byharsh.cv](https://raw.githubusercontent.com/harshbhx/purna/main/docs/img/readme/outro.gif)
 
 **Links:** [GitHub](https://github.com/harshbhx/purna) · [Purna Family](https://purna.byharsh.cv) · [Try the table](https://purna.byharsh.cv/play) · [The film](https://youtu.be/00wMHZuHJaA)
 
