@@ -30,7 +30,12 @@
               {
                 "minScore": 1
               }
-            ],
+            ]
+          }
+        },
+        {
+          "matchingUrlPattern": "^https://purna\\.byharsh\\.cv/(docs|play)?$",
+          "assertions": {
             "categories:seo": [
               "error",
               {
@@ -40,10 +45,21 @@
           }
         },
         {
-          "matchingUrlPattern": "^https://purna\\.byharsh\\.cv/(docs|doctor|join)?$",
+          "matchingUrlPattern": "/(doctor|join)$",
+          "assertions": {
+            "categories:seo": [
+              "error",
+              {
+                "minScore": 0.5
+              }
+            ]
+          }
+        },
+        {
+          "matchingUrlPattern": ".*",
           "assertions": {
             "categories:performance": [
-              "error",
+              "warn",
               {
                 "minScore": 0.9,
                 "aggregationMethod": "median-run"
@@ -53,18 +69,6 @@
               "warn",
               {
                 "maxNumericValue": 150,
-                "aggregationMethod": "median-run"
-              }
-            ]
-          }
-        },
-        {
-          "matchingUrlPattern": "/play$",
-          "assertions": {
-            "categories:performance": [
-              "warn",
-              {
-                "minScore": 0.9,
                 "aggregationMethod": "median-run"
               }
             ]
