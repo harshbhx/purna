@@ -18,6 +18,8 @@
 
 🌐 [English](README.md) &nbsp;|&nbsp; [Español](README.es.md) &nbsp;|&nbsp; [Français](README.fr.md) &nbsp;|&nbsp; **Português** &nbsp;|&nbsp; [हिन्दी](README.hi.md)
 
+▶ **[Assista ao filme (2:59)](https://youtu.be/00wMHZuHJaA)**, com narração e legendas em português: no YouTube, ⚙ Configurações → Faixa de áudio → Português.
+
 [Para os jurados](JUDGES.md) &nbsp;·&nbsp; [O que é diferente](#diferente) &nbsp;·&nbsp; [Uma sessão](#sessao) &nbsp;·&nbsp; [Números](#numeros) &nbsp;·&nbsp; [Pesquisa](#pesquisa) &nbsp;·&nbsp; [Como é feito](#construcao) &nbsp;·&nbsp; [Acessibilidade](ACCESSIBILITY.md)
 
 </div>
@@ -41,13 +43,13 @@ Depois de um AVC no lado direito do cérebro, muitas pessoas deixam de notar a m
 
 <a id="diferente"></a>
 
-## ✦ O que é diferente
+## O que é diferente
 
 <table>
 <tr>
 <td width="50%" valign="top">
 
-### 🔦 Um mapa de atenção na sua própria mesa
+### Um mapa de atenção na sua própria mesa
 
 Depois da repetição, uma luz quente enche a mesa onde sua cabeça apontou. O lado que você nunca olhou fica escuro. Papel e tablets só sabem onde você tocou; os óculos sabem para onde você olhou.
 
@@ -59,7 +61,7 @@ Depois da repetição, uma luz quente enche a mesa onde sua cabeça apontou. O l
 </td>
 <td width="50%" valign="top">
 
-### 🩺 O terapeuta define a próxima sessão
+### O terapeuta define a próxima sessão
 
 Por um link somente leitura que vale 7 dias, o terapeuta escolhe o nível, o tempo até a dica e o lado. Os óculos carregam isso uma vez (*"Definido pelo seu terapeuta em 3 dez"*), a família vê, e a sessão seguinte limpa.
 
@@ -73,7 +75,7 @@ Por um link somente leitura que vale 7 dias, o terapeuta escolhe o nível, o tem
 <tr>
 <td width="50%" valign="top">
 
-### 🪔 Sinta como é a negligência
+### Sinta como é a negligência
 
 Negligência não é uma mancha escura na borda da visão. Some a metade esquerda de cada coisa, o olhar volta sozinho para a direita e um som daquele lado mal é percebido. Em [**/play**](https://purna.byharsh.cv/play), um familiar pode sentir isso: no modo **Forte**, a esquerda de cada lamparina some, a vista volta para a direita assim que você para de virar e o sino toca mais baixo.
 
@@ -82,7 +84,7 @@ Negligência não é uma mancha escura na borda da visão. Some a metade esquerd
 </td>
 <td width="50%" valign="top">
 
-### 📖 Documentação que se explica
+### Documentação que se explica
 
 [Segurança, instalação, guias, resultados e pesquisa](https://purna.byharsh.cv/docs), com busca, em modo claro e escuro. Todo termo médico ou técnico tem um sublinhado pontilhado: passe o mouse para ver o significado; ele leva a um glossário de 51 termos.
 
@@ -96,14 +98,14 @@ Negligência não é uma mancha escura na borda da visão. Some a metade esquerd
 <tr>
 <td width="50%" valign="top">
 
-### ↔️ Esquerda ou direita, para qualquer pessoa
+### Esquerda ou direita, para qualquer pessoa
 
 A negligência esquerda é o padrão; um ajuste, ou o plano do terapeuta, leva o sino, o feixe e o aquecimento para a **direita**. A tarefa não exige leitura nem fala, o que importa depois de um AVC no hemisfério esquerdo, quando a afasia é comum.
 
 </td>
 <td width="50%" valign="top">
 
-### 🍎 Lamparinas, xícaras ou maçãs, em cinco idiomas
+### Lamparinas, xícaras ou maçãs, em cinco idiomas
 
 Lamparinas de barro, xícaras de chá sem alça ou maçãs como no Teste das Maçãs: só muda a aparência, nunca um número. As telas da família, a frase de cada sessão e as linhas do relatório estão em English, Español, Français, Português e हिन्दी.
 
@@ -112,7 +114,7 @@ Lamparinas de barro, xícaras de chá sem alça ou maçãs como no Teste das Ma�
 <tr>
 <td width="50%" valign="top">
 
-### 😮‍💨 Feito para um cérebro cansado
+### Feito para um cérebro cansado
 
 Cerca de metade dos sobreviventes de AVC convive com fadiga. Uma palma aberta **pausa** a tarefa (o relógio também para), uma pausa é sugerida depois de 10 minutos e cada sessão termina com um toque: **Bem, Cansado ou Tonto**. Tonto mostra orientações para parar e descansar e deixa a próxima sessão no Fácil; o terapeuta pode tirar os dias de cansaço da tendência. **Grande e claro** aumenta tudo em 30%, clareia a mesa e aumenta o sino, e **Olhar para acender** troca a pinça por 1,5 segundo de olhar.
 
@@ -121,7 +123,7 @@ Cerca de metade dos sobreviventes de AVC convive com fadiga. Uma palma aberta **
 </td>
 <td width="50%" valign="top">
 
-### 📏 Dividir linhas ao meio, e uma página para o terapeuta
+### Dividir linhas ao meio, e uma página para o terapeuta
 
 Um aquecimento opcional de 40 segundos, tirado do teste de beira de leito: marque o meio de cinco linhas. Pessoas com negligência esquerda costumam marcar à direita; Purna acompanha o desvio médio como tendência, nunca como aprovado ou reprovado. Um objeto lascado pinçado um segundo depois, e bem ao lado, do anterior é marcado como **possível deslize**, para que uma mão trêmula não seja lida como negligência.
 
@@ -135,7 +137,7 @@ Um botão imprime numa única folha A4 tudo o que o terapeuta precisa: totais, m
 
 <a id="sessao"></a>
 
-## ✦ Uma sessão em cinco minutos
+## Uma sessão em cinco minutos
 
 | | | |
 |:-:|---|---|
@@ -154,7 +156,7 @@ Um botão imprime numa única folha A4 tudo o que o terapeuta precisa: totais, m
 
 <a id="numeros"></a>
 
-## ✦ Em números
+## Em números
 
 | Média sobre 200 disposições | Típico | Negligência esquerda | Negligência de objetos |
 |---|:-:|:-:|:-:|
@@ -170,7 +172,7 @@ Um botão imprime numa única folha A4 tudo o que o terapeuta precisa: totais, m
 
 <a id="pesquisa"></a>
 
-## ✦ A pesquisa por trás
+## A pesquisa por trás
 
 Cada decisão de design vem de um estudo que abrimos e lemos. Alguns:
 
@@ -192,7 +194,7 @@ Mais em [Evidências e limites](https://purna.byharsh.cv/docs#evidence) e na pá
 
 <a id="construcao"></a>
 
-## ✦ Como é feito
+## Como é feito
 
 ```mermaid
 flowchart LR

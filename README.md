@@ -32,15 +32,54 @@ After a stroke on the right side of the brain, about **4 in 10** people stop not
 
 <br>
 
-**40** research findings behind it &nbsp;·&nbsp; **200** emails to the people who study neglect &nbsp;·&nbsp; **21** wrote back &nbsp;·&nbsp; **18** changes from their feedback &nbsp;·&nbsp; **401** tests
+**40** research findings behind it &nbsp;·&nbsp; **200** emails to the people who study neglect &nbsp;·&nbsp; **28** wrote back, and counting &nbsp;·&nbsp; **18** changes from their feedback &nbsp;·&nbsp; **401** tests
 
 <br>
 
 <a href="https://youtu.be/00wMHZuHJaA"><img src="docs/img/readme/film.gif" width="92%" alt="From the film: clay lamps lit on the right of a dark table beside the words 4 in 10; one lamp in close-up with the name Purna; the Lens Studio Preview with a whole lamp circled as it is lit; the same moment from across the table; three cards on why it has to be glasses; 401 tests drawn as a grid; the people who shaped Purna; and the end card, a ring of lit lamps closing around purna.byharsh.cv."></a>
 
-<sub><b>The film, 2 min 59 s.</b> The real Lens, the research it started from, and the people who shaped it. <a href="https://youtu.be/00wMHZuHJaA">Watch it on YouTube</a> (or the <a href="docs/film/purna-film-720p.mp4">720p MP4</a>) · <a href="video">how it's made</a>, one scene at a time</sub>
+<sub><b>The film, 2 min 59 s.</b> The real Lens, the research it started from, and the people who shaped it. <a href="https://youtu.be/00wMHZuHJaA">Watch it on YouTube</a>, with its own voice-over and subtitles in English, Español, Français, Português and हिन्दी (⚙ Settings → Audio track).</sub>
 
 </div>
+
+<br>
+
+## What we achieved
+
+### A complete loop, not a demo
+- **The Lens** on Snap Spectacles, built with CLAD and run end to end in the Lens Studio Preview. [See it](#the-lens)
+- **The same task in any browser** at [/play](https://purna.byharsh.cv/play), on the Lens's own engine, plus **Feel neglect** for families. [More](#the-whole-task-in-your-browser-on-the-lenss-own-engine)
+- **Purna Family**, where the family follows along in plain words and the therapist gets every number and [sets the next session](#the-therapist-sets-the-next-session).
+
+### Shaped by the people who study neglect
+- **200** personal emails to researchers and clinicians in **26** countries and regions.
+- **21** wrote back in the first five days; replies kept coming, **28** by 7 Dec.
+- **18** merged changes came from their feedback, and the version from before their feedback is kept live to compare. [What they said and what changed](#built-with-the-people-who-study-neglect)
+
+### Grounded in research, tested like a product
+- **40** published findings behind the design, each with its source. [The research](#started-from-the-research)
+- **401** tests, **99%** line coverage of the engine, and a bench of simulated players that shows the measures tell search styles apart. [The measures](#does-it-measure-what-it-should)
+- **100/100** in all four PageSpeed Insights categories, on phone and desktop, and **WCAG 2.1 AA** checked on every pull request. [Tests](#tests-and-quality)
+
+### For people who don't read English
+- The family site, the install page and this README in **five languages**: English, Español, Français, Português and हिन्दी.
+- The [film](https://youtu.be/00wMHZuHJaA) has its own voice-over and subtitles in the same five.
+- The task on the glasses uses **no words at all**, so it also works after aphasia.
+
+<details>
+<summary><b>Contents</b></summary>
+<br>
+
+1. [The Lens](#the-lens): [how to read the glasses' view](#how-to-read-the-glasses-view), [why glasses](#why-glasses), [one session](#one-session-step-by-step)
+2. [Open the Lens in Lens Studio](#open-the-lens-in-lens-studio): [one step](#one-step), [by hand](#by-hand)
+3. [What makes Purna different](#what-makes-purna-different)
+4. [Built with the people who study neglect](#built-with-the-people-who-study-neglect)
+5. [Started from the research](#started-from-the-research)
+6. [Does it measure what it should?](#does-it-measure-what-it-should)
+7. [How it's built](#how-its-built)
+8. [Tests and quality](#tests-and-quality)
+
+</details>
 
 <br>
 
@@ -75,7 +114,11 @@ The live review (3 Dec) taught us that the Preview means nothing to someone who 
 
 </details>
 
-**Why glasses?** Paper and tablets only know where you tapped. Glasses share your view, draw in your own room, and leave your body free, so Purna can measure **where you looked**, not just what you found. And because Spectacles only draw in a narrow window, finding the left takes a real **head turn**, which is exactly what neglect makes hard.
+### Why glasses
+
+Paper and tablets only know where you tapped. Glasses share your view, draw in your own room, and leave your body free, so Purna can measure **where you looked**, not just what you found. And because Spectacles only draw in a narrow window, finding the left takes a real **head turn**, which is exactly what neglect makes hard.
+
+### One session, step by step
 
 0. **A start card, then a short practice.** A card above the table says who Purna is for and what to do, with one big Start button. Then a whole lamp and a broken lamp sit side by side, labelled "Whole: light it" and "Broken: leave it"; pinch the whole one and the round begins. The labels exist only in the practice.
 1. **Light the whole diyas, leave the broken ones.** A pinch from a hand resting in the lap; nobody has to reach across the body.
@@ -96,11 +139,15 @@ The live review (3 Dec) taught us that the Preview means nothing to someone who 
 
 </details>
 
+### What changed after the live review
+
 After the live review (3 Dec) the Lens was redrawn so it reads in the Preview and on an additive display: a thin outline for the table, lamps on faint warm rings, framed cards, and a demo person at human speed. What changed and why: [`docs/02-DESIGN.md` §10](docs/02-DESIGN.md#10-changes-after-the-live-review-5-dec). The raw 6 Dec Preview recordings are in [`docs/video/6dec`](docs/video/6dec). Checked only in the Preview: logic proven, feel unproven.
 
 ## Open the Lens in Lens Studio
 
-**One step.** Open **[purna.byharsh.cv/install](https://purna.byharsh.cv/install)**: it finds your computer, lists exactly what will be downloaded and changed before anything happens, and gives you one line to paste (in English, Español, Français, Português or हिन्दी). The line does everything: downloads the project into a `Purna` folder in your home folder, clears the download warnings on that folder only, finds Lens Studio (or opens its [download page](https://ar.snap.com/download) if it isn't installed) and opens Purna in it.
+### One step
+
+Open **[purna.byharsh.cv/install](https://purna.byharsh.cv/install)**: it finds your computer, lists exactly what will be downloaded and changed before anything happens, and gives you one line to paste (in English, Español, Français, Português or हिन्दी). The line does everything: downloads the project into a `Purna` folder in your home folder, clears the download warnings on that folder only, finds Lens Studio (or opens its [download page](https://ar.snap.com/download) if it isn't installed) and opens Purna in it.
 
 | | Paste this |
 |---|---|
@@ -110,7 +157,7 @@ After the live review (3 Dec) the Lens was redrawn so it reads in the Preview an
 
 No admin rights, nothing changed outside that folder, and no glasses needed: press **Preview** and a whole session plays by itself. The scripts are short enough to read first: [`setup.sh`](setup.sh), [`setup.ps1`](setup.ps1). Rather not use a terminal? The same page downloads the [zip](https://github.com/harshbhx/purna/releases/download/lens/Purna-Lens.zip) after saying what's in it; unzip it and open `purna.esproj`. The download is rebuilt from `main` whenever the Lens changes.
 
-**By hand:**
+### By hand
 
 1. Install **Lens Studio 5.25** or newer. The project was saved with 5.25.0; an older version asks to upgrade it.
 2. Clone this repo and open [`purna.esproj`](purna.esproj).
@@ -157,7 +204,7 @@ The same `Core` runs in Node for the tests and in the browser at [/play](https:/
 
 ## What makes Purna different
 
-### 🔦 Glasses know where you looked
+### Glasses know where you looked
 
 After the replay, the table becomes an **attention map**: brighter where your head pointed longest. In the therapist's view it becomes a row per session, so maps are compared over time, not one at a time.
 
@@ -174,7 +221,7 @@ After the replay, the table becomes an **attention map**: brighter where your he
 
 </details>
 
-### 🪔 Feel what neglect is like
+### Feel what neglect is like
 
 Neglect isn't a dark patch at the edge of sight. The left half of each thing goes missing, the eyes keep sliding back right, and a sound from that side barely registers. [**/play**](https://purna.byharsh.cv/play) lets a family member feel that: on **Strong**, the left of every lamp is gone, the view drifts back right whenever you stop turning, and the bell is quieter.
 
@@ -188,7 +235,7 @@ Neglect isn't a dark patch at the edge of sight. The left half of each thing goe
 
 </details>
 
-### 🌐 The whole task in your browser, on the Lens's own engine
+### The whole task in your browser, on the Lens's own engine
 
 No glasses needed. [/play](https://purna.byharsh.cv/play) opens with a clip of what the glasses show and three plain steps, then a 3D dining room where diyas appear only inside the frame the glasses can draw, so you have to turn your head. It runs the same engine files as the Lens.
 
@@ -202,7 +249,7 @@ No glasses needed. [/play](https://purna.byharsh.cv/play) opens with a clip of w
 
 </details>
 
-### 🩺 The therapist sets the next session
+### The therapist sets the next session
 
 From a 7-day read-only link, the therapist sees every number a cancellation test gives, then picks the next level, the hint delay, how the hint is given (bell, beam or both) and whether the wait adapts. The engine turns that plan into the next session (*"Set by your therapist on 3 Dec"*); loading it on the glasses at the start of a session is the next Lens step. One button prints everything on a single A4 page.
 
@@ -258,7 +305,7 @@ sequenceDiagram
 
 </details>
 
-### 😮‍💨 Gentle on a tired brain
+### Gentle on a tired brain
 
 About half of stroke survivors live with fatigue. Every session ends with **Fine, Tired or Dizzy**, on the glasses too; Dizzy shows stop-and-rest advice and makes the next session Easy. No score, no timer, no failure sound. At /play, **pause** stops the clock and a break is suggested after 10 minutes; an open-palm pause on the glasses is next.
 
@@ -272,22 +319,25 @@ About half of stroke survivors live with fatigue. Every session ends with **Fine
 
 </details>
 
-### ♿ Accessible because it has to be
+### Accessible because it has to be
 
 Purna is for people after a stroke and for families who are often older. Accessibility decides whether it works at all. Full statement: [ACCESSIBILITY.md](ACCESSIBILITY.md).
 
-**On the glasses**
+#### On the glasses
+
 - **Reach from the lap.** Every diya can be pinched with a ray from a resting hand. A right-hemisphere stroke often weakens the left arm, so lighting a left diya never means reaching across the body.
 - **Sound and light.** Every hint is both a bell and a beam, so it works with hearing loss or with the sound off; the therapist can choose the beam alone.
 - **Safe for the brain.** Nothing changes brightness more than three times a second: about 1 in 10 stroke survivors develops epilepsy.
 - **No reading needed.** The task uses no words, so it works across languages and after aphasia.
 
-**In the engine and at /play, coming to the glasses**
+#### In the engine and at /play, coming to the glasses
+
 - **Look to light.** Hold the head on a diya for 1.5 s instead of pinching, for anyone whose hand won't pinch or who has apraxia as well as neglect.
 - **Large and clear.** Items 30% bigger and brighter, stronger outlines, a louder bell.
 - **A 20-second sound check** that chooses the hint for people whose hearing is affected by neglect too.
 
-**On the web**
+#### On the web
+
 - **WCAG 2.1 AA, checked on every pull request:** axe-core on every screen and dialog in light and dark, a keyboard-only walkthrough, reflow from 320 px, and reduced motion respected.
 - **Five languages for families:** English, Español, Français, Português and हिन्दी, composed in each language's word order.
 - **/play works from the keyboard:** arrow keys turn the head, Tab moves between the diyas in view, Enter lights one; the bell is captioned and announced to screen readers.
@@ -295,12 +345,12 @@ Purna is for people after a stroke and for families who are often older. Accessi
 
 ### More that matters
 
-- **↔️ Left or right, for anyone.** One setting mirrors the bell, the beam and the warm-up for right neglect after a left-hemisphere stroke. A simulated right-neglect player is tested on 200 layouts.
-- **🍎 Lamps, cups or apples.** Clay diyas, tea cups, or apples like the Apples Test: only the look changes, never a number.
-- **📏 Line halving.** An optional 40-second warm-up from the bedside test, shown as a trend, never a pass or fail.
-- **🔒 Private by default.** No identity leaves the glasses. Keys are stored as SHA-256 hashes, therapist links expire, unpaired data is deleted after 30 days, and "Delete everything" removes it all.
-- **📖 Docs that explain themselves.** [Safety, setup, guides, results and research](https://purna.byharsh.cv/docs), searchable, in light and dark.
-- **🆓 Free and open source.** MIT licence. Not for sale.
+- **Left or right, for anyone.** One setting mirrors the bell, the beam and the warm-up for right neglect after a left-hemisphere stroke. A simulated right-neglect player is tested on 200 layouts.
+- **Lamps, cups or apples.** Clay diyas, tea cups, or apples like the Apples Test: only the look changes, never a number.
+- **Line halving.** An optional 40-second warm-up from the bedside test, shown as a trend, never a pass or fail.
+- **Private by default.** No identity leaves the glasses. Keys are stored as SHA-256 hashes, therapist links expire, unpaired data is deleted after 30 days, and "Delete everything" removes it all.
+- **Docs that explain themselves.** [Safety, setup, guides, results and research](https://purna.byharsh.cv/docs), searchable, in light and dark.
+- **Free and open source.** MIT licence. Not for sale.
 
 <br>
 
@@ -310,9 +360,11 @@ I'm an engineering student, not a clinician. So before claiming anything, I wrot
 
 <div align="center">
 
-**200** personal emails &nbsp;·&nbsp; **26** countries and regions &nbsp;·&nbsp; **21** wrote back in five days &nbsp;·&nbsp; **18** merged changes &nbsp;·&nbsp; **0** endorsements asked for
+**200** personal emails &nbsp;·&nbsp; **26** countries and regions &nbsp;·&nbsp; **21** wrote back in five days, **28** by 7 Dec &nbsp;·&nbsp; **18** merged changes &nbsp;·&nbsp; **0** endorsements asked for
 
 </div>
+
+### What they told us, and what changed
 
 | Who | What they told us | What changed in Purna |
 |---|---|---|
@@ -362,13 +414,19 @@ I'm an engineering student, not a clinician. So before claiming anything, I wrot
 
 </details>
 
-**How the outreach works.** The list started from authors of 2022–2026 papers on spatial neglect found through PubMed and Europe PMC, plus rehabilitation clinicians, with addresses as printed on their papers or institution pages. Each email opens with that person's own work and asks one question it raises for Purna, with links to the browser version, the example therapist view and a five-minute summary for clinicians. Emails go out a few at a time, in each person's morning. Every reply is read in full, answered, and turned into an issue the same day.
-
-**Before and after, side by side.** The version I built and tested before writing to anyone is kept as it was: **[v1.purna.byharsh.cv](https://v1.purna.byharsh.cv)** (branch [`v1-before-feedback`](https://github.com/harshbhx/purna/tree/v1-before-feedback), release [v1.0](https://github.com/harshbhx/purna/releases/tag/v1.0-before-feedback)), with its own database and a banner on every page. The current version, with every change below, is **[purna.byharsh.cv](https://purna.byharsh.cv)** (release [v2.0](https://github.com/harshbhx/purna/releases/tag/v2.0-after-feedback)). [See every line that changed](https://github.com/harshbhx/purna/compare/v1.0-before-feedback...v2.0-after-feedback).
-
 </details>
 
-**How we credit them.** Named only with written permission (six so far), described by role until then. Their words are paraphrased. This is feedback on a design, not an endorsement: nobody has tried Purna with patients yet.
+### How the outreach works
+
+The list started from authors of 2022–2026 papers on spatial neglect found through PubMed and Europe PMC, plus rehabilitation clinicians, with addresses as printed on their papers or institution pages. Each email opens with that person's own work and asks one question it raises for Purna, with links to the browser version, the example therapist view and a five-minute summary for clinicians. Emails go out a few at a time, in each person's morning. Every reply is read in full, answered, and turned into an issue the same day.
+
+### Before and after, side by side
+
+The version I built and tested before writing to anyone is kept as it was: **[v1.purna.byharsh.cv](https://v1.purna.byharsh.cv)** (branch [`v1-before-feedback`](https://github.com/harshbhx/purna/tree/v1-before-feedback), release [v1.0](https://github.com/harshbhx/purna/releases/tag/v1.0-before-feedback)), with its own database and a banner on every page. The current version, with every change below, is **[purna.byharsh.cv](https://purna.byharsh.cv)** (release [v2.0](https://github.com/harshbhx/purna/releases/tag/v2.0-after-feedback)). [See every line that changed](https://github.com/harshbhx/purna/compare/v1.0-before-feedback...v2.0-after-feedback).
+
+### How we credit them
+
+Named only with written permission (six so far), described by role until then. Their words are paraphrased. This is feedback on a design, not an endorsement: nobody has tried Purna with patients yet.
 
 **Thank you** to Dr. Ivan De Boi and colleagues (University of Antwerp), Dr. Peii Chen (Kessler Foundation), Dr. Brigitte Kaufmann (University of Lucerne), Dr. Edwin Dalmaijer (University of Bristol), Dr. Sylvia Latarnik (University Hospital Cologne) and Dr. Shay Ofir-Geva (Loewenstein Rehabilitation Medical Center) for their time and their questions. None of them endorses Purna as a product.
 
@@ -505,16 +563,20 @@ The attention map splits the 70 cm table into 14 strips; a head yaw $\theta$ (po
 
 <br>
 
-## Tests
+## Tests and quality
+
+### PageSpeed
 
 **The landing page and the docs score 100/100 in all four PageSpeed Insights categories (performance, accessibility, best practices, SEO), on phone and on desktop:** landing page [phone](https://pagespeed.web.dev/analysis/https-purna-byharsh-cv/tn0bajddngb6w0ewflx5xq?form_factor=mobile) · [desktop](https://pagespeed.web.dev/analysis/https-purna-byharsh-cv/tn0bajddngb6w0ewflx5xq?form_factor=desktop); docs [phone](https://pagespeed.web.dev/analysis/https-purna-byharsh-cv-docs/ny4e02haksl5qffcgdkf3t?form_factor=mobile) · [desktop](https://pagespeed.web.dev/analysis/https-purna-byharsh-cv-docs/ny4e02haksl5qffcgdkf3t?form_factor=desktop).
 
+### Test suites
+
 | Suite | Command | Tests | Proves |
 |---|---|:-:|---|
-| 🧠 Engine + bench | `cd tools && npm test` | 143 | Layout on 500 seeds × 3 levels, hint timing, the adaptive wait, bell-only and beam-only hints, the sound check, metrics, attention map, next session, left and right sides, bell loudness, line halving and correcting a mark, pause and breaks, comfort, slips, large layout, sounds. 99% line coverage |
-| ☁️ Worker + D1 | `cd family && npm test` | 88 | Every API route and error, field-by-field validation (line halving, rests, comfort, slips, cue mode, waits and sound check too), the engine → server contract, rate limits, retention, the therapist plan |
-| ⚛️ Web app | `npm run test:web` | 94 | Components in jsdom, the attention map over time, the browser table on the real engine, the plan form with the hint choice, the one-page summary, theme switch, docs, five languages |
-| 🌐 End to end | `npm run test:e2e` | 66 × 2 | Real Chrome on phone and desktop: every flow, a real 404 page, a server that is down, blocked storage, a 320 px screen, the sound check and beam-only hint, line halving, pause, comfort check, the printed summary, keyboard only, axe in light and dark |
+| Engine + bench | `cd tools && npm test` | 143 | Layout on 500 seeds × 3 levels, hint timing, the adaptive wait, bell-only and beam-only hints, the sound check, metrics, attention map, next session, left and right sides, bell loudness, line halving and correcting a mark, pause and breaks, comfort, slips, large layout, sounds. 99% line coverage |
+| Worker + D1 | `cd family && npm test` | 88 | Every API route and error, field-by-field validation (line halving, rests, comfort, slips, cue mode, waits and sound check too), the engine → server contract, rate limits, retention, the therapist plan |
+| Web app | `npm run test:web` | 94 | Components in jsdom, the attention map over time, the browser table on the real engine, the plan form with the hint choice, the one-page summary, theme switch, docs, five languages |
+| End to end | `npm run test:e2e` | 66 × 2 | Real Chrome on phone and desktop: every flow, a real 404 page, a server that is down, blocked storage, a 320 px screen, the sound check and beam-only hint, line halving, pause, comfort check, the printed summary, keyboard only, axe in light and dark |
 
 <details>
 <summary><b>Run it yourself</b></summary>
