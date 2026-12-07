@@ -142,7 +142,13 @@ test("the family dashboard switches to Hindi, keeps it after a reload, and never
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), `width ${width}`).toBeLessThanOrEqual(0);
   }
   await page.reload();
-  await page.getByRole("button", { name: "See an example" }).first().click();
+  // The landing page keeps the language too, so its button is in Hindi now.
+  await expect(page.locator("html")).toHaveAttribute("lang", "hi");
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), `landing ${width}`).toBeLessThanOrEqual(0);
+  }
+  await page.getByRole("button", { name: "एक उदाहरण देखें" }).first().click();
   await expect(page.getByRole("heading", { name: "Papa का अभ्यास" })).toBeVisible();
 });
 

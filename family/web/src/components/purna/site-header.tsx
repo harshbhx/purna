@@ -7,18 +7,19 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
+import { LANDING } from "@/lib/landing-text";
+import type { Lang } from "@/lib/i18n";
+import { LanguageButton } from "./language";
 import { Logo } from "./logo";
 import { ThemeToggle } from "./theme-toggle";
 
-const LINKS = [
-  { href: "#how", label: "How it works" },
-  { href: "#read", label: "Reading a session" },
-  { href: "#families", label: "Families" },
-  { href: "#therapists", label: "Therapists" },
-  { href: "/play", label: "Try it" },
-  { href: "/docs", label: "Docs" },
-];
-const SECTIONS = LINKS.filter((l) => l.href.startsWith("#")).map((l) => l.href.slice(1));
+const HREFS = ["#how", "#read", "#families", "#therapists", "/play", "/docs"] as const;
+const linksFor = (lang: Lang) => {
+  const n = LANDING[lang].nav;
+  const labels = [n.how, n.read, n.families, n.therapists, n.tryIt, n.docs];
+  return HREFS.map((href, i) => ({ href, label: labels[i] }));
+};
+const SECTIONS = HREFS.filter((h) => h.startsWith("#")).map((h) => h.slice(1));
 
 /** Which of the linked sections is under the middle of the screen, if any. */
 function useCurrentSection() {
@@ -45,7 +46,9 @@ function useCurrentSection() {
   return current;
 }
 
-export function SiteHeader({ onExample }: { onExample: () => void }) {
+export function SiteHeader({ onExample, lang = "en", onLang }: { onExample: () => void; lang?: Lang; onLang?: (l: Lang) => void }) {
+  const t = LANDING[lang];
+  const LINKS = linksFor(lang);
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [hover, setHover] = useState<string | null>(null);
@@ -103,7 +106,7 @@ export function SiteHeader({ onExample }: { onExample: () => void }) {
             return (
               <a key={l.href} href={l.href} onMouseEnter={() => setHover(l.href)} onFocus={() => setHover(l.href)} onBlur={() => setHover(null)}
                 aria-current={on ? "true" : undefined}
-                className={cn("relative z-[1] rounded-full px-3.5 py-2 text-[15px] no-underline transition-colors duration-300", on || hover === l.href ? "text-foreground" : "text-muted-foreground")}>
+                className={cn("relative z-[1] rounded-full px-3 py-2 text-[15px] whitespace-nowrap no-underline transition-colors duration-300", on || hover === l.href ? "text-foreground" : "text-muted-foreground")}>
                 {l.label}
               </a>
             );
@@ -111,16 +114,18 @@ export function SiteHeader({ onExample }: { onExample: () => void }) {
         </nav>
 
         <div className="hidden shrink-0 items-center gap-1.5 lg:flex">
+          {onLang && <LanguageButton lang={lang} onChange={onLang} labelClass="sr-only 2xl:not-sr-only" />}
           <ThemeToggle />
-          <Button asChild variant="ghost" size="sm" className="hidden rounded-full xl:inline-flex"><a href="#code" className="no-underline">I have a code</a></Button>
-          <Button size="sm" className="rounded-full px-4" onClick={onExample}>See an example</Button>
+          <Button asChild variant="ghost" size="sm" className="hidden rounded-full 2xl:inline-flex"><a href="#code" className="no-underline">{t.haveCode}</a></Button>
+          <Button size="sm" className="rounded-full px-4" onClick={onExample}>{t.nav.example}</Button>
         </div>
 
         <div className="flex items-center gap-1 lg:hidden">
+          {onLang && <LanguageButton lang={lang} onChange={onLang} compact welcome={false} />}
           <ThemeToggle />
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-              <Button variant="outline" size="icon" className="rounded-full" aria-label="Open menu"><Menu /></Button>
+              <Button variant="outline" size="icon" className="rounded-full" aria-label={t.nav.menu}><Menu /></Button>
             </DialogTrigger>
             <DialogContent className="sheet top-0 left-0 flex h-dvh max-h-none w-full max-w-none translate-x-0 translate-y-0 flex-col gap-8 rounded-none border-0 p-6 data-[state=open]:animate-[fade-in_180ms_ease-out]">
               <DialogTitle className="sr-only">Menu</DialogTitle>
@@ -135,8 +140,8 @@ export function SiteHeader({ onExample }: { onExample: () => void }) {
                 ))}
               </nav>
               <div className="mt-auto grid grid-cols-2 gap-2">
-                <Button asChild variant="outline" size="lg"><a href="#code" onClick={() => setOpen(false)} className="no-underline">I have a code</a></Button>
-                <Button size="lg" onClick={() => { setOpen(false); onExample(); }}>See an example</Button>
+                <Button asChild variant="outline" size="lg"><a href="#code" onClick={() => setOpen(false)} className="no-underline">{t.haveCode}</a></Button>
+                <Button size="lg" onClick={() => { setOpen(false); onExample(); }}>{t.nav.example}</Button>
               </div>
             </DialogContent>
           </Dialog>

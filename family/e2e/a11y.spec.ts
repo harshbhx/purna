@@ -28,6 +28,16 @@ for (const scheme of ["light", "dark"] as const) {
       await scan(page, "explainer, object-neglect tab", "#read");
     });
 
+    test("the language chooser, and the landing page in Hindi", async ({ page }) => {
+      await page.goto("/");
+      await page.getByRole("button", { name: "Languages" }).first().click();
+      await expect(page.getByRole("dialog")).toBeVisible();
+      await scan(page, "language chooser", "[role=dialog]");
+      await page.getByRole("button", { name: "हिन्दी" }).click();
+      await expect(page.locator("html")).toHaveAttribute("lang", "hi");
+      await scan(page, "landing in Hindi");
+    });
+
     test("the example dashboard and a session", async ({ page }) => {
       await page.goto("/");
       await page.getByRole("button", { name: "See an example" }).first().click();
