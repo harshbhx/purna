@@ -116,7 +116,7 @@ All of these are in the shared engine and tested, so bringing them to the Lens i
 
 1. **The table, 30 seconds, headphones on:** [purna.byharsh.cv/play](https://purna.byharsh.cv/play). Stall on the right and listen; then pick **Feel neglect: Strong** and play again.
 2. **The family site:** [purna.byharsh.cv](https://purna.byharsh.cv), then **See an example** (simulated sessions, clearly labelled), and the [therapist view](https://purna.byharsh.cv/doctor#demo).
-3. **The Lens:** open the repo in Lens Studio 5.25 or newer and press Preview.
+3. **The Lens, in one step:** on macOS run `curl -fsSL https://raw.githubusercontent.com/harshbhx/purna/main/setup.sh | bash`, in Windows PowerShell `irm https://raw.githubusercontent.com/harshbhx/purna/main/setup.ps1 | iex`. It downloads the project, opens Lens Studio 5.25 or newer (or its download page) and loads Purna; press Preview. Or [download the project](https://github.com/harshbhx/purna/releases/download/lens/Purna-Lens.zip) and open `purna.esproj`.
    - A whole session first plays by itself (`DemoDirector`, autoRun on); that's what the film records.
    - To play yourself, untick autoRun on `DemoDirector`; level, side and hint settings are on `PurnaController`.
    - In Interactive Preview, right-drag turns your head and a click is a pinch.

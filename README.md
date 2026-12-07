@@ -8,6 +8,8 @@ A Snap Spectacles Lens for people who stop noticing one side of the world after 
 
 **[▶ Watch the film](https://youtu.be/00wMHZuHJaA)** &nbsp;·&nbsp; **[Try it in your browser](https://purna.byharsh.cv/play)** &nbsp;·&nbsp; **[For judges](JUDGES.md)** &nbsp;·&nbsp; [Therapist view](https://purna.byharsh.cv/doctor#demo) &nbsp;·&nbsp; [Docs](https://purna.byharsh.cv/docs)
 
+[![Open in Lens Studio: one-click download](https://img.shields.io/badge/%E2%AC%87%20Open%20in%20Lens%20Studio-one--click%20download-E8A33D?style=for-the-badge&labelColor=17140f)](https://github.com/harshbhx/purna/releases/download/lens/Purna-Lens.zip)
+
 [![CI](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/ci.yml?branch=main&style=flat-square&label=401%20tests&logo=githubactions&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/ci.yml)
 [![WCAG 2.1 AA](https://img.shields.io/badge/WCAG%202.1-AA%20checked-1f6feb?style=flat-square&labelColor=17140f)](ACCESSIBILITY.md)
 [![MIT](https://img.shields.io/badge/licence-MIT-c2410c?style=flat-square&labelColor=17140f)](LICENSE)
@@ -84,6 +86,18 @@ The live review (3 Dec) taught us that the Preview means nothing to someone who 
 After the live review (3 Dec) the Lens was redrawn so it reads in the Preview and on an additive display: a thin outline for the table, lamps on faint warm rings, framed cards, and a demo person at human speed. What changed and why: [`docs/02-DESIGN.md` §10](docs/02-DESIGN.md#10-changes-after-the-live-review-5-dec). The raw 6 Dec Preview recordings are in [`docs/video/6dec`](docs/video/6dec). Checked only in the Preview: logic proven, feel unproven.
 
 ## Open the Lens in Lens Studio
+
+**One step.** Click **[Open in Lens Studio](https://github.com/harshbhx/purna/releases/download/lens/Purna-Lens.zip)** to download the ready-to-open project, unzip it and double-click `purna.esproj`. Or paste one line and it does everything: downloads the project into a `Purna` folder in your home folder, clears the download warnings on that folder only, finds Lens Studio (or opens its [download page](https://ar.snap.com/download) if it isn't installed) and opens Purna in it.
+
+| | Paste this |
+|---|---|
+| **macOS** (Terminal) | `curl -fsSL https://raw.githubusercontent.com/harshbhx/purna/main/setup.sh \| bash` |
+| **Windows** (PowerShell) | `irm https://raw.githubusercontent.com/harshbhx/purna/main/setup.ps1 \| iex` |
+| **No Lens Studio, or Linux** | Play the same engine in your browser: [purna.byharsh.cv/play](https://purna.byharsh.cv/play) |
+
+No admin rights, nothing changed outside that folder, and no glasses needed: press **Preview** and a whole session plays by itself. The scripts are short enough to read first: [`setup.sh`](setup.sh), [`setup.ps1`](setup.ps1). The download is rebuilt from `main` whenever the Lens changes.
+
+**By hand:**
 
 1. Install **Lens Studio 5.25** or newer. The project was saved with 5.25.0; an older version asks to upgrade it.
 2. Clone this repo and open [`purna.esproj`](purna.esproj).
