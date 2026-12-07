@@ -326,7 +326,7 @@ People are named only with written permission. Everything is paraphrased, and it
 
 ![Every diya, on both sides of the table. purna.byharsh.cv](https://raw.githubusercontent.com/harshbhx/purna/main/docs/img/readme/outro.gif)
 
-**Links:** [GitHub](https://github.com/harshbhx/purna) · [Purna Family](https://purna.byharsh.cv) · [Try the table](https://purna.byharsh.cv/play) · [The film](https://youtu.be/oKjmy5_09wc)
+**Links:** [GitHub](https://github.com/harshbhx/purna) · [Purna Family](https://purna.byharsh.cv) · [Try the table](https://purna.byharsh.cv/play) · [The film](https://youtu.be/00wMHZuHJaA)
 
 **Paste to here**
 

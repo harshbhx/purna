@@ -10,7 +10,7 @@ Everything you need to judge Purna in a few minutes, with links to the evidence.
 - **Try it without glasses:** [purna.byharsh.cv/play](https://purna.byharsh.cv/play) runs the Lens's own engine in your browser, with a view as narrow as the glasses'. Thirty seconds, no install.
 - **Honest status:** the logic, the family site and the measures are built and tested; the Lens is built by CLAD in Lens Studio and runs in the preview; nothing has been tried with patients yet.
 
-**The film (2 min 59 s):** [https://youtu.be/oKjmy5_09wc](https://youtu.be/oKjmy5_09wc), with English captions.
+**The film (2 min 59 s):** [https://youtu.be/00wMHZuHJaA](https://youtu.be/00wMHZuHJaA), with English captions.
 
 **Reading the glasses' view for the first time?** In the Preview, the lit lamps are whole, the dark ones with a piece of rim missing are broken (leave them), the soft light at the left edge means "look this way", and the avatar across the table stands in for the person. Four annotated stills: [How to read the glasses' view](README.md#how-to-read-the-glasses-view); the talk-through: [`devpost/EXPLAIN.md`](devpost/EXPLAIN.md).
 

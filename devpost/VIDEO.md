@@ -8,6 +8,8 @@ Target length **2:45**. Harsh records the voice. Footage: Lens Studio preview (r
 
 ## YouTube
 
+**Published 7 Dec 2026, public:** https://youtu.be/00wMHZuHJaA (2:59, English captions from `devpost/video/captions.srt`). The earlier cut from 2 Dec is now unlisted.
+
 **Title (under 70 characters)**
 
 Purna: lighting lamps to find the left side after a stroke (Snap SPECS)
