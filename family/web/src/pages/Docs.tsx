@@ -79,6 +79,21 @@ const text = (n: ReactNode): string =>
 const slug = (s: string) => "sec-" + s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const plain = (md: string) => md.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/[*_`>#|]/g, "").replace(/\s+/g, " ").trim();
 
+/** Splits markdown at each "## " heading (outside code fences), so each section renders as its own small
+ *  piece of work and React can yield between them; sections past the second also skip layout until they
+ *  scroll near (.doc-defer). Keeps /docs free of long main-thread tasks on a slow phone. */
+export function sectionsOf(md: string): string[] {
+  const out: string[] = [];
+  let cur: string[] = [], fence = false;
+  for (const line of md.split("\n")) {
+    if (/^\s*(```|~~~)/.test(line)) fence = !fence;
+    if (!fence && line.startsWith("## ") && cur.some((l) => l.trim() !== "")) { out.push(cur.join("\n")); cur = []; }
+    cur.push(line);
+  }
+  if (cur.some((l) => l.trim() !== "")) out.push(cur.join("\n"));
+  return out;
+}
+
 /** Splits a page into its title, its first paragraph (the lead) and the rest. */
 function parts(body: string) {
   const lines = body.split("\n");
@@ -194,6 +209,7 @@ export function Docs() {
   const isHome = page.id === "overview";
   // The overview's "Start here" table becomes the cards below its header.
   const rest = isHome ? p.rest.replace(/## Start here[\s\S]*?(?=\n## )/, "") : p.rest;
+  const chunks = useMemo(() => sectionsOf(rest), [rest]);
   const isGlossary = page.id === "glossary";
   const letters = useMemo(() => [...new Set(GLOSSARY.map((t) => t.name[0].toUpperCase()))].sort(), []);
   const sections = isHome ? p.sections.filter((s) => s !== "Start here") : isGlossary ? letters : p.sections;
@@ -390,9 +406,13 @@ export function Docs() {
           )}
 
           <div className="doc-body">
-            <Markdown remarkPlugins={[remarkGfm]} components={{ ...(isGlossary ? MD : components), h1: () => null }}>
-              {rest}
-            </Markdown>
+            {chunks.map((chunk, i) => (
+              <div key={`${page.id}-${i}`} className={cn("doc-chunk", i > 1 && "doc-defer")}>
+                <Markdown remarkPlugins={[remarkGfm]} components={{ ...(isGlossary ? MD : components), h1: () => null }}>
+                  {chunk}
+                </Markdown>
+              </div>
+            ))}
             {isGlossary && letters.map((L) => (
               <section key={L} aria-labelledby={slug(L)}>
                 <h2 id={slug(L)} className="doc-h2 m-0 mt-10 scroll-mt-24 text-[15px] font-semibold tracking-[0.02em] text-muted-foreground">{L}</h2>

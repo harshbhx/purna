@@ -1,7 +1,7 @@
 // /docs: every page renders, links resolve, and the safety content that must never go missing stays.
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { Docs, DOCS } from "@/pages/Docs";
+import { Docs, DOCS, sectionsOf } from "@/pages/Docs";
 import { GLOSSARY } from "@/data/glossary";
 
 const show = (id: string) => { history.replaceState(null, "", `/docs#${id}`); return render(<Docs />); };
@@ -103,5 +103,16 @@ describe("Docs page", () => {
     expect(g.container.querySelectorAll("dl dt").length).toBe(GLOSSARY.length);
     expect(g.container.querySelector("#term-centre-of-cancellation")).toBeTruthy();
     expect(g.container.querySelectorAll("a.term")).toHaveLength(0);
+  });
+});
+describe("sectionsOf", () => {
+  it("splits at each ## heading, keeps every line, and never splits inside a code fence", () => {
+    const md = "intro line\n\n## One\ntext\n```\n## not a heading\n```\n## Two\nmore";
+    const parts = sectionsOf(md);
+    expect(parts).toHaveLength(3);
+    expect(parts[1].startsWith("## One")).toBe(true);
+    expect(parts[1]).toContain("## not a heading");
+    expect(parts[2]).toBe("## Two\nmore");
+    expect(parts.join("\n")).toBe(md);
   });
 });

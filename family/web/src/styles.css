@@ -324,7 +324,9 @@ html.theme-reveal::view-transition-new(root) { z-index: 2; }
 .doc-table tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--muted) 45%, transparent); }
 .doc-table tbody tr:last-child td { border-bottom: 0; }
 .doc-h2 { margin-top: 3.5rem; padding-top: 1.75rem; border-top: 1px solid var(--border); scroll-margin-top: 6rem; }
-.doc-body > .doc-h2:first-child, .doc-body > h2:first-child { margin-top: 2.5rem; padding-top: 0; border-top: 0; }
+.doc-body > .doc-h2:first-child, .doc-body > h2:first-child, .doc-body > .doc-chunk:first-child > h2:first-child { margin-top: 2.5rem; padding-top: 0; border-top: 0; }
+/* Sections below the fold skip layout and paint until they scroll near (see sectionsOf in pages/Docs.tsx). */
+.doc-defer { content-visibility: auto; contain-intrinsic-size: auto 900px; }
 .doc-card:focus-visible, .doc-nav:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 @media print {
   .doc-header { background: none; border: 0; padding: 0; }
