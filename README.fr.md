@@ -4,8 +4,9 @@
 
 <br>
 
+[![Voir le film](https://img.shields.io/badge/Voir%20le%20film-2%3A59%20%C2%B7%20en%20fran%C3%A7ais-B91C1C?style=for-the-badge&labelColor=17140f&logo=youtube&logoColor=white)](https://youtu.be/00wMHZuHJaA)
 [![Ouvrir dans Lens Studio : en une étape](https://img.shields.io/badge/%E2%AC%87%20Ouvrir%20dans%20Lens%20Studio-en%20une%20%C3%A9tape-E8A33D?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/install)
-[![Essayer la table](https://img.shields.io/badge/%E2%96%B6%EF%B8%8E%20%20Essayer%20la%20table-dans%20le%20navigateur-c2410c?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/play)
+[![Essayer la table](https://img.shields.io/badge/Essayer%20la%20table-dans%20le%20navigateur-c2410c?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/play)
 [![Vue du thérapeute](https://img.shields.io/badge/Vue%20du%20th%C3%A9rapeute-exemple-1f6feb?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/doctor#demo)
 [![Documentation](https://img.shields.io/badge/Documentation-s%C3%A9curit%C3%A9%20d%E2%80%99abord-047857?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/docs)
 
@@ -13,10 +14,14 @@
 [![Site en ligne](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/live.yml?branch=main&style=flat-square&label=site%20en%20ligne&logo=cloudflare&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/live.yml)
 ![Tests](https://img.shields.io/badge/tests-401%20r%C3%A9ussis-047857?style=flat-square&labelColor=17140f)
 ![Couverture](https://img.shields.io/badge/couverture%20du%20moteur-99%25-047857?style=flat-square&labelColor=17140f)
+[![PageSpeed 100](https://img.shields.io/badge/PageSpeed-100%20%C2%B7%20100%20%C2%B7%20100%20%C2%B7%20100-047857?style=flat-square&labelColor=17140f)](https://pagespeed.web.dev/analysis/https-purna-byharsh-cv/tn0bajddngb6w0ewflx5xq?form_factor=mobile)
+![langues](https://img.shields.io/badge/langues-EN%20%C2%B7%20ES%20%C2%B7%20FR%20%C2%B7%20PT%20%C2%B7%20HI-1f6feb?style=flat-square&labelColor=17140f)
 [![WCAG 2.1 AA](https://img.shields.io/badge/WCAG%202.1-AA%20v%C3%A9rifi%C3%A9-1f6feb?style=flat-square&labelColor=17140f)](ACCESSIBILITY.md)
 [![MIT](https://img.shields.io/badge/licence-MIT-c2410c?style=flat-square&labelColor=17140f)](LICENSE)
 
 🌐 [English](README.md) &nbsp;|&nbsp; [Español](README.es.md) &nbsp;|&nbsp; **Français** &nbsp;|&nbsp; [Português](README.pt.md) &nbsp;|&nbsp; [हिन्दी](README.hi.md)
+
+**[Regardez le film (2:59)](https://youtu.be/00wMHZuHJaA)**, avec voix et sous-titres en français : sur YouTube, ⚙ Paramètres → Piste audio → Français.
 
 [Pour le jury](JUDGES.md) &nbsp;·&nbsp; [Ce qui le distingue](#distinct) &nbsp;·&nbsp; [Une séance](#seance) &nbsp;·&nbsp; [Chiffres](#chiffres) &nbsp;·&nbsp; [Recherche](#recherche) &nbsp;·&nbsp; [Construction](#construction) &nbsp;·&nbsp; [Accessibilité](ACCESSIBILITY.md)
 
@@ -41,13 +46,13 @@ Après un AVC dans l’hémisphère droit, beaucoup de personnes cessent de rema
 
 <a id="distinct"></a>
 
-## ✦ Ce qui le distingue
+## Ce qui le distingue
 
 <table>
 <tr>
 <td width="50%" valign="top">
 
-### 🔦 Une carte d’attention sur votre propre table
+### Une carte d’attention sur votre propre table
 
 Après la relecture, une lumière chaude remplit la table là où votre tête était tournée. Le côté jamais regardé reste sombre. Le papier et les tablettes ne savent que là où vous avez touché ; les lunettes savent où vous avez regardé.
 
@@ -59,7 +64,7 @@ Après la relecture, une lumière chaude remplit la table là où votre tête é
 </td>
 <td width="50%" valign="top">
 
-### 🩺 Le thérapeute fixe la séance suivante
+### Le thérapeute fixe la séance suivante
 
 Depuis un lien en lecture seule valable 7 jours, le thérapeute choisit le niveau, le délai avant l’indice et le côté. Les lunettes le chargent une fois (*« Fixé par votre thérapeute le 3 déc. »*), la famille le voit, et la séance suivante l’efface.
 
@@ -73,7 +78,7 @@ Depuis un lien en lecture seule valable 7 jours, le thérapeute choisit le nivea
 <tr>
 <td width="50%" valign="top">
 
-### 🪔 Ressentir la négligence
+### Ressentir la négligence
 
 La négligence n’est pas une tache sombre au bord de la vue. La moitié gauche de chaque chose disparaît, le regard revient tout seul vers la droite, et un son venant de ce côté est à peine perçu. Sur [**/play**](https://purna.byharsh.cv/play), un proche peut le ressentir : en mode **Fort**, la gauche de chaque lampe a disparu, la vue repart vers la droite dès qu’on arrête de tourner, et la cloche sonne plus bas.
 
@@ -82,7 +87,7 @@ La négligence n’est pas une tache sombre au bord de la vue. La moitié gauche
 </td>
 <td width="50%" valign="top">
 
-### 📖 Une documentation qui s’explique d’elle-même
+### Une documentation qui s’explique d’elle-même
 
 [Sécurité, installation, guides, résultats et recherche](https://purna.byharsh.cv/docs), avec recherche, en clair et en sombre. Chaque terme médical ou technique est souligné en pointillé : survolez-le pour sa définition, et il mène à un glossaire de 51 termes.
 
@@ -96,14 +101,14 @@ La négligence n’est pas une tache sombre au bord de la vue. La moitié gauche
 <tr>
 <td width="50%" valign="top">
 
-### ↔️ Gauche ou droite, pour tout le monde
+### Gauche ou droite, pour tout le monde
 
 La négligence gauche est le réglage par défaut ; un réglage, ou le plan du thérapeute, déplace la cloche, le faisceau et l’échauffement vers la **droite**. La tâche ne demande ni lecture ni parole, ce qui compte après un AVC gauche, quand l’aphasie est fréquente.
 
 </td>
 <td width="50%" valign="top">
 
-### 🍎 Lampes, tasses ou pommes, en cinq langues
+### Lampes, tasses ou pommes, en cinq langues
 
 Lampes en terre cuite, tasses de thé sans anse ou pommes comme dans le test des pommes : seul l’aspect change, jamais un chiffre. Les écrans de la famille, la phrase de chaque séance et les lignes du compte rendu existent en English, Español, Français, Português et हिन्दी.
 
@@ -112,7 +117,7 @@ Lampes en terre cuite, tasses de thé sans anse ou pommes comme dans le test des
 <tr>
 <td width="50%" valign="top">
 
-### 😮‍💨 Pensé pour un cerveau fatigué
+### Pensé pour un cerveau fatigué
 
 Environ la moitié des survivants d’un AVC vivent avec de la fatigue. Une paume ouverte **met en pause** (l’horloge aussi), une pause est proposée après 10 minutes, et chaque séance se termine par un geste : **Bien, Fatigué ou Étourdi**. Étourdi affiche des conseils pour arrêter et se reposer, et la séance suivante passe en Facile ; le thérapeute peut exclure les jours de fatigue de la courbe. **Grand et clair** agrandit tout de 30 %, éclaircit la table et monte le volume de la cloche, et **Regarder pour allumer** remplace le pincement par 1,5 seconde de regard.
 
@@ -121,7 +126,7 @@ Environ la moitié des survivants d’un AVC vivent avec de la fatigue. Une paum
 </td>
 <td width="50%" valign="top">
 
-### 📏 Couper des lignes en deux, et une page pour le thérapeute
+### Couper des lignes en deux, et une page pour le thérapeute
 
 Un échauffement facultatif de 40 secondes issu du test au lit du patient : marquez le milieu de cinq lignes. Les personnes avec une négligence gauche marquent souvent trop à droite ; Purna suit l’écart moyen comme une tendance, jamais comme un résultat réussi ou raté. Un objet ébréché pincé une seconde après, et juste à côté, du précédent est signalé comme **erreur de geste possible**, pour qu’une main tremblante ne soit pas prise pour de la négligence.
 
@@ -135,7 +140,7 @@ Un bouton imprime sur une seule page A4 tout ce dont le thérapeute a besoin : t
 
 <a id="seance"></a>
 
-## ✦ Une séance en cinq minutes
+## Une séance en cinq minutes
 
 | | | |
 |:-:|---|---|
@@ -154,7 +159,7 @@ Un bouton imprime sur une seule page A4 tout ce dont le thérapeute a besoin : t
 
 <a id="chiffres"></a>
 
-## ✦ En chiffres
+## En chiffres
 
 | Moyenne sur 200 dispositions | Typique | Négligence gauche | Négligence des objets |
 |---|:-:|:-:|:-:|
@@ -170,7 +175,7 @@ Un bouton imprime sur une seule page A4 tout ce dont le thérapeute a besoin : t
 
 <a id="recherche"></a>
 
-## ✦ La recherche derrière
+## La recherche derrière
 
 Chaque choix de conception vient d’une étude que nous avons ouverte et lue. Quelques-unes :
 
@@ -192,7 +197,7 @@ Plus dans [Preuves et limites](https://purna.byharsh.cv/docs#evidence) et la pag
 
 <a id="construction"></a>
 
-## ✦ Comment c’est construit
+## Comment c’est construit
 
 ```mermaid
 flowchart LR

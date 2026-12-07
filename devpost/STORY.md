@@ -18,6 +18,10 @@ A SPECS Lens for people who miss the left side of the world after a stroke: ligh
 
 ![Purna: points of lamp light land as a ring, the right half lit, then the left, until the ring is whole](https://raw.githubusercontent.com/harshbhx/purna/main/docs/img/readme/intro.gif)
 
+**In numbers:** 40 research findings behind the design · 200 emails to researchers and clinicians in 26 countries and regions · 28 wrote back, 21 of them in the first five days · 18 merged changes from their feedback · 401 tests · 100/100 on PageSpeed · five languages.
+
+**The film** above has its own voice-over and subtitles in English, Español, Français, Português and हिन्दी: on YouTube, ⚙ Settings → Audio track.
+
 ## Inspiration
 
 **The problem, in one line:** after a stroke, many people stop noticing one side of the world, and between therapy visits there is almost nothing to practise with at home.
@@ -114,13 +118,14 @@ All of these are in the shared engine and tested, so bringing them to the Lens i
 
 ### Try it yourself
 
-1. **The table, 30 seconds, headphones on:** [purna.byharsh.cv/play](https://purna.byharsh.cv/play). Stall on the right and listen; then pick **Feel neglect: Strong** and play again.
-2. **The family site:** [purna.byharsh.cv](https://purna.byharsh.cv), then **See an example** (simulated sessions, clearly labelled), and the [therapist view](https://purna.byharsh.cv/doctor#demo).
-3. **The Lens, in one step:** on macOS run `curl -fsSL https://purna.byharsh.cv/install.sh | bash`, in Windows PowerShell `irm https://purna.byharsh.cv/install.ps1 | iex`. It downloads the project, opens Lens Studio 5.25 or newer (or its download page) and loads Purna; press Preview. Or [download the project](https://github.com/harshbhx/purna/releases/download/lens/Purna-Lens.zip) and open `purna.esproj`. [purna.byharsh.cv/install](https://purna.byharsh.cv/install) shows exactly what the command downloads and changes before you run it.
+1. **The film, 2:59:** [youtu.be/00wMHZuHJaA](https://youtu.be/00wMHZuHJaA), in English, Español, Français, Português or हिन्दी (⚙ Settings → Audio track).
+2. **The table, 30 seconds, headphones on:** [purna.byharsh.cv/play](https://purna.byharsh.cv/play). Stall on the right and listen; then pick **Feel neglect: Strong** and play again.
+3. **The family site:** [purna.byharsh.cv](https://purna.byharsh.cv), then **See an example** (simulated sessions, clearly labelled), and the [therapist view](https://purna.byharsh.cv/doctor#demo).
+4. **The Lens, in one step:** on macOS run `curl -fsSL https://purna.byharsh.cv/install.sh | bash`, in Windows PowerShell `irm https://purna.byharsh.cv/install.ps1 | iex`. It downloads the project, opens Lens Studio 5.25 or newer (or its download page) and loads Purna; press Preview. Or [download the project](https://github.com/harshbhx/purna/releases/download/lens/Purna-Lens.zip) and open `purna.esproj`. [purna.byharsh.cv/install](https://purna.byharsh.cv/install) shows exactly what the command downloads and changes before you run it.
    - A whole session first plays by itself (`DemoDirector`, autoRun on); that's what the film records.
    - To play yourself, untick autoRun on `DemoDirector`; level, side and hint settings are on `PurnaController`.
    - In Interactive Preview, right-drag turns your head and a click is a pinch.
-4. **The tests:** `cd tools && npm ci && npm test`, then `cd family && npm ci && npm test && npm run test:web && npm run test:e2e`.
+5. **The tests:** `cd tools && npm ci && npm test`, then `cd family && npm ci && npm test && npm run test:web && npm run test:e2e`.
 
 ## How we built it
 
@@ -224,12 +229,13 @@ Every choice traces to a published finding. The full list, with the choice each 
 
 ## Accomplishments that we're proud of
 
-**A complete loop, not a demo:** the Lens (in the Lens Studio Preview), the browser, the family and the therapist work end to end on one engine, shaped by 21 researchers and clinicians.
+**A complete loop, not a demo:** the Lens (in the Lens Studio Preview), the browser, the family and the therapist work end to end on one engine, shaped by the 28 researchers and clinicians who wrote back.
 
 - **One engine in three places:** the glasses, the tests and the browser. The table you play at /play is scored by exactly the code the Lens runs.
 - **The attention map:** glasses know where you looked, not just where you tapped, and the side never looked at stays dark on your own table.
 - **Built for bad days, not just good ones:** a comfort check that changes the next session, and at /play a pause, a break reminder, look to light for a hand that won't pinch, and large and clear for eyes and ears that need more.
-- **A family site** that passes automated accessibility checks on every screen, in both colour modes, from 320 to 1440 px wide, in five languages.
+- **A family site** that passes automated accessibility checks on every screen, in both colour modes, from 320 to 1440 px wide.
+- **Five languages for people who don't read English:** the family site, the install page, the README and the film's voice-over and subtitles, in English, Español, Français, Português and हिन्दी. The task on the glasses uses no words at all.
 - **A landing page and docs that score 100/100 in all four PageSpeed Insights categories**, performance, accessibility, best practices and SEO, on phone and on desktop ([landing page](https://pagespeed.web.dev/analysis/https-purna-byharsh-cv/tn0bajddngb6w0ewflx5xq?form_factor=mobile), [docs](https://pagespeed.web.dev/analysis/https-purna-byharsh-cv-docs/ny4e02haksl5qffcgdkf3t?form_factor=mobile)).
 
 ### Built with the people who study neglect
@@ -288,7 +294,7 @@ What each one said, and what we did:
   - *Said:* check that anchored lamps stay put as the head moves and after the glasses come off.
   - *We did:* the pilot measures that drift before comparing sessions ([PR #189](https://github.com/harshbhx/purna/pull/189)).
 
-People are named only with written permission. Everything is paraphrased, and it's feedback on a design, not an endorsement: nobody has tried Purna with patients yet. The original emails can be shown to the judges on request.
+People are named only with written permission. Everything is paraphrased, and it's feedback on a design, not an endorsement: nobody has tried Purna with patients yet. The original emails, with their mail checks, are in a confidential evidence pack for the judges.
 
 ## What we learned
 

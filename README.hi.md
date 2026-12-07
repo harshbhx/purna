@@ -4,8 +4,9 @@
 
 <br>
 
+[![फ़िल्म देखें](https://img.shields.io/badge/Watch%20the%20film-2%3A59%20%C2%B7%20Hindi%20audio-B91C1C?style=for-the-badge&labelColor=17140f&logo=youtube&logoColor=white)](https://youtu.be/00wMHZuHJaA)
 [![Lens Studio में खोलें: एक कदम में](https://img.shields.io/badge/%E2%AC%87%20Lens%20Studio%20%E0%A4%AE%E0%A5%87%E0%A4%82%20%E0%A4%96%E0%A5%8B%E0%A4%B2%E0%A5%87%E0%A4%82-%E0%A4%8F%E0%A4%95%20%E0%A4%95%E0%A4%A6%E0%A4%AE%20%E0%A4%AE%E0%A5%87%E0%A4%82-E8A33D?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/install)
-[![मेज़ आज़माएँ](https://img.shields.io/badge/%E2%96%B6%EF%B8%8E%20%20Try%20the%20table-in%20your%20browser-c2410c?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/play)
+[![मेज़ आज़माएँ](https://img.shields.io/badge/Try%20the%20table-in%20your%20browser-c2410c?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/play)
 [![थेरेपिस्ट व्यू](https://img.shields.io/badge/Therapist%20view-example-1f6feb?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/doctor#demo)
 [![दस्तावेज़](https://img.shields.io/badge/Docs-safety%20first-047857?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/docs)
 
@@ -13,10 +14,14 @@
 [![लाइव साइट](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/live.yml?branch=main&style=flat-square&label=live%20site&logo=cloudflare&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/live.yml)
 ![टेस्ट](https://img.shields.io/badge/tests-401%20passing-047857?style=flat-square&labelColor=17140f)
 ![कवरेज](https://img.shields.io/badge/engine%20coverage-99%25-047857?style=flat-square&labelColor=17140f)
+[![PageSpeed 100](https://img.shields.io/badge/PageSpeed-100%20%C2%B7%20100%20%C2%B7%20100%20%C2%B7%20100-047857?style=flat-square&labelColor=17140f)](https://pagespeed.web.dev/analysis/https-purna-byharsh-cv/tn0bajddngb6w0ewflx5xq?form_factor=mobile)
+![languages](https://img.shields.io/badge/languages-EN%20%C2%B7%20ES%20%C2%B7%20FR%20%C2%B7%20PT%20%C2%B7%20HI-1f6feb?style=flat-square&labelColor=17140f)
 [![WCAG 2.1 AA](https://img.shields.io/badge/WCAG%202.1-AA%20checked-1f6feb?style=flat-square&labelColor=17140f)](ACCESSIBILITY.md)
 [![MIT](https://img.shields.io/badge/license-MIT-c2410c?style=flat-square&labelColor=17140f)](LICENSE)
 
 🌐 [English](README.md) &nbsp;|&nbsp; [Español](README.es.md) &nbsp;|&nbsp; [Français](README.fr.md) &nbsp;|&nbsp; [Português](README.pt.md) &nbsp;|&nbsp; **हिन्दी**
+
+**[फ़िल्म देखें (2:59)](https://youtu.be/00wMHZuHJaA)**, हिन्दी आवाज़ और उपशीर्षक के साथ: YouTube पर ⚙ सेटिंग्स → ऑडियो ट्रैक → हिन्दी चुनें।
 
 [जजों के लिए](JUDGES.md) &nbsp;·&nbsp; [क्या अलग है](#alag) &nbsp;·&nbsp; [एक सत्र](#satra) &nbsp;·&nbsp; [आँकड़े](#ankde) &nbsp;·&nbsp; [शोध](#shodh) &nbsp;·&nbsp; [कैसे बना](#bana) &nbsp;·&nbsp; [सुलभता](ACCESSIBILITY.md)
 
@@ -41,13 +46,13 @@
 
 <a id="alag"></a>
 
-## ✦ क्या अलग है
+## क्या अलग है
 
 <table>
 <tr>
 <td width="50%" valign="top">
 
-### 🔦 आपकी अपनी मेज़ पर ध्यान का नक़्शा
+### आपकी अपनी मेज़ पर ध्यान का नक़्शा
 
 रीप्ले के बाद मेज़ पर वहाँ गरम रोशनी भर जाती है जहाँ आपका सिर घूमा था। जिस तरफ़ आपने कभी नहीं देखा, वह अँधेरा रहता है। काग़ज़ और टैबलेट सिर्फ़ यह जानते हैं कि आपने कहाँ छुआ; चश्मा जानता है कि आपने कहाँ देखा।
 
@@ -59,7 +64,7 @@
 </td>
 <td width="50%" valign="top">
 
-### 🩺 अगला सत्र थेरेपिस्ट तय करते हैं
+### अगला सत्र थेरेपिस्ट तय करते हैं
 
 7 दिन चलने वाले केवल-पढ़ने वाले लिंक से थेरेपिस्ट अगले सत्र का स्तर, संकेत से पहले का समय और तरफ़ चुनते हैं। चश्मा इसे एक बार लोड करता है (*"आपके थेरेपिस्ट ने 3 दिसंबर को तय किया"*), परिवार इसे देखता है, और अगला सत्र इसे हटा देता है।
 
@@ -73,7 +78,7 @@
 <tr>
 <td width="50%" valign="top">
 
-### 🪔 महसूस करें कि अनदेखी कैसी होती है
+### महसूस करें कि अनदेखी कैसी होती है
 
 अनदेखी नज़र के किनारे पर कोई काला धब्बा नहीं है। हर चीज़ का बायाँ आधा गायब हो जाता है, नज़र अपने आप दाईं ओर लौट जाती है, और उस तरफ़ की आवाज़ मुश्किल से सुनाई देती है। [**/play**](https://purna.byharsh.cv/play) पर परिवार का कोई सदस्य इसे महसूस कर सकता है: **तेज़** मोड में हर दीये का बायाँ हिस्सा गायब है, घुमाना रोकते ही नज़र दाईं ओर खिसक जाती है, और घंटी धीमी बजती है।
 
@@ -82,7 +87,7 @@
 </td>
 <td width="50%" valign="top">
 
-### 📖 ख़ुद समझाने वाले दस्तावेज़
+### ख़ुद समझाने वाले दस्तावेज़
 
 [सुरक्षा, सेटअप, गाइड, नतीजे और शोध](https://purna.byharsh.cv/docs), खोज के साथ, लाइट और डार्क मोड में। हर चिकित्सा या तकनीकी शब्द के नीचे बिंदीदार रेखा है: उस पर जाते ही उसका अर्थ दिखता है, और वह 51 शब्दों की शब्दावली तक ले जाता है।
 
@@ -96,14 +101,14 @@
 <tr>
 <td width="50%" valign="top">
 
-### ↔️ बाईं या दाईं, हर किसी के लिए
+### बाईं या दाईं, हर किसी के लिए
 
 बाईं ओर की अनदेखी डिफ़ॉल्ट है; एक सेटिंग, या थेरेपिस्ट की योजना, घंटी, रोशनी और वार्म-अप को **दाईं** ओर कर देती है। अभ्यास के लिए पढ़ना या बोलना ज़रूरी नहीं, जो दिमाग़ के बाएँ हिस्से में स्ट्रोक के बाद अहम है, जब बोलने में दिक़्क़त (अफ़ेज़िया) आम होती है।
 
 </td>
 <td width="50%" valign="top">
 
-### 🍎 दीये, कप या सेब, पाँच भाषाओं में
+### दीये, कप या सेब, पाँच भाषाओं में
 
 मिट्टी के दीये, बिना हैंडल के चाय के कप, या Apples Test जैसे सेब: सिर्फ़ रूप बदलता है, कोई आँकड़ा नहीं। परिवार की स्क्रीनें, हर सत्र का वाक्य और रिपोर्ट की पंक्तियाँ English, Español, Français, Português और हिन्दी में हैं।
 
@@ -112,7 +117,7 @@
 <tr>
 <td width="50%" valign="top">
 
-### 😮‍💨 थके हुए दिमाग़ का ख़याल
+### थके हुए दिमाग़ का ख़याल
 
 स्ट्रोक से उबरे लगभग आधे लोग थकान के साथ जीते हैं। खुली हथेली अभ्यास को **रोक** देती है (घड़ी भी रुकती है), 10 मिनट बाद आराम का सुझाव मिलता है, और हर सत्र एक टैप से ख़त्म होता है: **ठीक, थका हुआ या चक्कर**। चक्कर चुनने पर रुककर आराम करने की सलाह दिखती है और अगला सत्र आसान हो जाता है; थेरेपिस्ट थकान वाले दिनों को ट्रेंड से हटा सकते हैं। **बड़ा और साफ़** सब कुछ 30% बड़ा, मेज़ ज़्यादा रोशन और घंटी तेज़ कर देता है, और **देखकर जलाएँ** चुटकी की जगह 1.5 सेकंड की नज़र से काम करता है।
 
@@ -121,7 +126,7 @@
 </td>
 <td width="50%" valign="top">
 
-### 📏 रेखा को आधा बाँटना, और थेरेपिस्ट के लिए एक पेज
+### रेखा को आधा बाँटना, और थेरेपिस्ट के लिए एक पेज
 
 बेडसाइड टेस्ट से लिया गया 40 सेकंड का वैकल्पिक वार्म-अप: पाँच रेखाओं का बीच चिह्नित करें। बाईं ओर की अनदेखी वाले लोग अक्सर दाईं ओर निशान लगाते हैं; पूर्ण औसत झुकाव को ट्रेंड की तरह देखता है, पास या फ़ेल की तरह कभी नहीं। अगर टूटी हुई चीज़ पिछली वाली के एक सेकंड बाद और ठीक बगल में चुनी जाए, तो उसे **संभावित चूक** माना जाता है, ताकि काँपता हाथ अनदेखी न समझा जाए।
 
@@ -135,7 +140,7 @@
 
 <a id="satra"></a>
 
-## ✦ पाँच मिनट का एक सत्र
+## पाँच मिनट का एक सत्र
 
 | | | |
 |:-:|---|---|
@@ -154,7 +159,7 @@
 
 <a id="ankde"></a>
 
-## ✦ आँकड़ों में
+## आँकड़ों में
 
 | 200 मेज़-व्यवस्थाओं का औसत | सामान्य | बाईं ओर की अनदेखी | चीज़ों की अनदेखी |
 |---|:-:|:-:|:-:|
@@ -170,7 +175,7 @@
 
 <a id="shodh"></a>
 
-## ✦ इसके पीछे का शोध
+## इसके पीछे का शोध
 
 डिज़ाइन का हर फ़ैसला किसी ऐसे अध्ययन से आया है जिसे हमने खोलकर पढ़ा। कुछ उदाहरण:
 
@@ -192,7 +197,7 @@
 
 <a id="bana"></a>
 
-## ✦ यह कैसे बना
+## यह कैसे बना
 
 ```mermaid
 flowchart LR

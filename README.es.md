@@ -4,8 +4,9 @@
 
 <br>
 
+[![Mira la película](https://img.shields.io/badge/Ver%20la%20pel%C3%ADcula-2%3A59%20%C2%B7%20en%20espa%C3%B1ol-B91C1C?style=for-the-badge&labelColor=17140f&logo=youtube&logoColor=white)](https://youtu.be/00wMHZuHJaA)
 [![Abrir en Lens Studio: en un paso](https://img.shields.io/badge/%E2%AC%87%20Abrir%20en%20Lens%20Studio-en%20un%20paso-E8A33D?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/install)
-[![Prueba la mesa](https://img.shields.io/badge/%E2%96%B6%EF%B8%8E%20%20Prueba%20la%20mesa-en%20tu%20navegador-c2410c?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/play)
+[![Prueba la mesa](https://img.shields.io/badge/Prueba%20la%20mesa-en%20tu%20navegador-c2410c?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/play)
 [![Vista del terapeuta](https://img.shields.io/badge/Vista%20del%20terapeuta-ejemplo-1f6feb?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/doctor#demo)
 [![Documentación](https://img.shields.io/badge/Documentaci%C3%B3n-seguridad%20primero-047857?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/docs)
 
@@ -13,10 +14,14 @@
 [![Sitio en vivo](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/live.yml?branch=main&style=flat-square&label=sitio%20en%20vivo&logo=cloudflare&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/live.yml)
 ![Pruebas](https://img.shields.io/badge/pruebas-401%20correctas-047857?style=flat-square&labelColor=17140f)
 ![Cobertura](https://img.shields.io/badge/cobertura%20del%20motor-99%25-047857?style=flat-square&labelColor=17140f)
+[![PageSpeed 100](https://img.shields.io/badge/PageSpeed-100%20%C2%B7%20100%20%C2%B7%20100%20%C2%B7%20100-047857?style=flat-square&labelColor=17140f)](https://pagespeed.web.dev/analysis/https-purna-byharsh-cv/tn0bajddngb6w0ewflx5xq?form_factor=mobile)
+![idiomas](https://img.shields.io/badge/idiomas-EN%20%C2%B7%20ES%20%C2%B7%20FR%20%C2%B7%20PT%20%C2%B7%20HI-1f6feb?style=flat-square&labelColor=17140f)
 [![WCAG 2.1 AA](https://img.shields.io/badge/WCAG%202.1-AA%20comprobado-1f6feb?style=flat-square&labelColor=17140f)](ACCESSIBILITY.md)
 [![MIT](https://img.shields.io/badge/licencia-MIT-c2410c?style=flat-square&labelColor=17140f)](LICENSE)
 
 🌐 [English](README.md) &nbsp;|&nbsp; **Español** &nbsp;|&nbsp; [Français](README.fr.md) &nbsp;|&nbsp; [Português](README.pt.md) &nbsp;|&nbsp; [हिन्दी](README.hi.md)
+
+**[Mira la película (2:59)](https://youtu.be/00wMHZuHJaA)**, con voz y subtítulos en español: en YouTube, ⚙ Configuración → Pista de audio → Español.
 
 [Para el jurado](JUDGES.md) &nbsp;·&nbsp; [Qué lo hace distinto](#distinto) &nbsp;·&nbsp; [Una sesión](#sesion) &nbsp;·&nbsp; [Cifras](#cifras) &nbsp;·&nbsp; [Investigación](#investigacion) &nbsp;·&nbsp; [Cómo está hecho](#construccion) &nbsp;·&nbsp; [Accesibilidad](ACCESSIBILITY.md)
 
@@ -41,13 +46,13 @@ Tras un ictus en el lado derecho del cerebro, muchas personas dejan de notar la 
 
 <a id="distinto"></a>
 
-## ✦ Qué lo hace distinto
+## Qué lo hace distinto
 
 <table>
 <tr>
 <td width="50%" valign="top">
 
-### 🔦 Un mapa de atención sobre tu propia mesa
+### Un mapa de atención sobre tu propia mesa
 
 Después de la repetición, una luz cálida llena la mesa donde apuntó tu cabeza. El lado que nunca miraste se queda oscuro. El papel y las tabletas solo saben dónde tocaste; las gafas saben dónde miraste.
 
@@ -59,7 +64,7 @@ Después de la repetición, una luz cálida llena la mesa donde apuntó tu cabez
 </td>
 <td width="50%" valign="top">
 
-### 🩺 El terapeuta decide la siguiente sesión
+### El terapeuta decide la siguiente sesión
 
 Desde un enlace de solo lectura que dura 7 días, el terapeuta elige el nivel, el tiempo antes de la pista y el lado. Las gafas lo cargan una vez (*«Fijado por tu terapeuta el 3 dic»*), la familia lo ve, y la sesión siguiente lo borra.
 
@@ -73,7 +78,7 @@ Desde un enlace de solo lectura que dura 7 días, el terapeuta elige el nivel, e
 <tr>
 <td width="50%" valign="top">
 
-### 🪔 Siente cómo es la negligencia
+### Siente cómo es la negligencia
 
 La negligencia no es una mancha oscura al borde de la vista. Falta la mitad izquierda de cada cosa, la mirada vuelve sola hacia la derecha y un sonido de ese lado apenas se registra. En [**/play**](https://purna.byharsh.cv/play), un familiar puede sentirlo: en **Fuerte**, falta la izquierda de cada lámpara, la vista vuelve a la derecha en cuanto dejas de girar y la campana suena más baja.
 
@@ -82,7 +87,7 @@ La negligencia no es una mancha oscura al borde de la vista. Falta la mitad izqu
 </td>
 <td width="50%" valign="top">
 
-### 📖 Documentación que se explica sola
+### Documentación que se explica sola
 
 [Seguridad, configuración, guías, resultados e investigación](https://purna.byharsh.cv/docs), con buscador, en modo claro y oscuro. Cada término médico o técnico lleva un subrayado de puntos: al pasar por encima ves su significado, y lleva a un glosario de 51 términos.
 
@@ -96,14 +101,14 @@ La negligencia no es una mancha oscura al borde de la vista. Falta la mitad izqu
 <tr>
 <td width="50%" valign="top">
 
-### ↔️ Izquierda o derecha, para cualquiera
+### Izquierda o derecha, para cualquiera
 
 La negligencia izquierda es la opción por defecto; un ajuste, o el plan del terapeuta, lleva la campana, el haz y el calentamiento a la **derecha**. La tarea no necesita leer ni hablar, algo importante tras un ictus en el hemisferio izquierdo, cuando la afasia es frecuente.
 
 </td>
 <td width="50%" valign="top">
 
-### 🍎 Lámparas, tazas o manzanas, en cinco idiomas
+### Lámparas, tazas o manzanas, en cinco idiomas
 
 Lámparas de barro, tazas de té sin asa o manzanas como en el Test de las Manzanas: solo cambia el aspecto, nunca una cifra. Las pantallas de la familia, la frase de cada sesión y las filas del informe están en English, Español, Français, Português y हिन्दी.
 
@@ -112,7 +117,7 @@ Lámparas de barro, tazas de té sin asa o manzanas como en el Test de las Manza
 <tr>
 <td width="50%" valign="top">
 
-### 😮‍💨 Pensado para un cerebro cansado
+### Pensado para un cerebro cansado
 
 Cerca de la mitad de los supervivientes de un ictus vive con fatiga. Una palma abierta **pausa** la tarea (el reloj también se detiene), a los 10 minutos se sugiere un descanso y cada sesión termina con un toque: **Bien, Cansado o Mareado**. Mareado muestra consejos para parar y descansar y hace que la siguiente sesión sea Fácil; el terapeuta puede dejar fuera los días de cansancio. **Grande y claro** agranda todo un 30 %, aclara la mesa y sube la campana, y **Mirar para encender** sustituye el pellizco por 1,5 segundos de mirada.
 
@@ -121,7 +126,7 @@ Cerca de la mitad de los supervivientes de un ictus vive con fatiga. Una palma a
 </td>
 <td width="50%" valign="top">
 
-### 📏 Partir líneas por la mitad, y una página para el terapeuta
+### Partir líneas por la mitad, y una página para el terapeuta
 
 Un calentamiento opcional de 40 segundos tomado de la prueba de cabecera: marca la mitad de cinco líneas. Las personas con negligencia izquierda suelen marcar a la derecha; Purna sigue la desviación media como tendencia, nunca como aprobado o suspenso. Un objeto mellado pellizcado un segundo después y justo al lado del anterior se marca como **posible desliz**, para que una mano temblorosa no se lea como negligencia.
 
@@ -135,7 +140,7 @@ Un botón imprime en una sola hoja A4 todo lo que necesita el terapeuta: totales
 
 <a id="sesion"></a>
 
-## ✦ Una sesión en cinco minutos
+## Una sesión en cinco minutos
 
 | | | |
 |:-:|---|---|
@@ -154,7 +159,7 @@ Un botón imprime en una sola hoja A4 todo lo que necesita el terapeuta: totales
 
 <a id="cifras"></a>
 
-## ✦ En cifras
+## En cifras
 
 | Media sobre 200 disposiciones | Típico | Negligencia izquierda | Negligencia de objetos |
 |---|:-:|:-:|:-:|
@@ -170,7 +175,7 @@ Un botón imprime en una sola hoja A4 todo lo que necesita el terapeuta: totales
 
 <a id="investigacion"></a>
 
-## ✦ La investigación detrás
+## La investigación detrás
 
 Cada decisión de diseño viene de un estudio que abrimos y leímos. Algunos:
 
@@ -192,7 +197,7 @@ Más en [Evidencia y límites](https://purna.byharsh.cv/docs#evidence) y en la [
 
 <a id="construccion"></a>
 
-## ✦ Cómo está hecho
+## Cómo está hecho
 
 ```mermaid
 flowchart LR
