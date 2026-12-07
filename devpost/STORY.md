@@ -44,14 +44,15 @@ Therapists train it with paper "cancellation" sheets: cross out every target on 
 
 ## What it does
 
-![The real Purna Lens in the Lens Studio Preview: what the patient sees beside what the family sees](https://raw.githubusercontent.com/harshbhx/purna/main/docs/img/readme/lens.gif)
+![The real Purna Lens in the Lens Studio Preview: what the person sees through the glasses beside the same moment from across the table](https://raw.githubusercontent.com/harshbhx/purna/main/docs/img/readme/lens.gif)
 
-*The real Lens in the Lens Studio Preview. Left: what the patient sees through the glasses. Right: what the family sees across the table.*
+*The real Lens in the Lens Studio Preview, recorded on 6 Dec. Left: what the person sees through the glasses. Right: the same moment from across the table, where nobody else sees the lamps.*
 
 ### On the glasses (Snap SPECS)
 
 Built with CLAD and run end to end in the Lens Studio Preview:
 
+0. **Start and practice.** A card above the table says who Purna is for and what to do, with one big Start button. Then one whole lamp and one broken lamp, labelled once ("Whole: light it", "Broken: leave it"); pinch the whole one and the round begins.
 1. **The table.** Small clay **diyas** appear across the real table, split exactly half left, half right. Some are **whole**; some are **chipped**, with a gap on their left or right side.
    - The level (Easy, Standard or Hard), the neglected side, how the hint is given, the bell's loudness and the feedback at the end are set on the Lens's controller, the way a therapist's plan sets them.
 2. **The pinch.** Pinch a whole diya and it lights with a warm tone. Pinch a chipped one and nothing happens but a soft tick.
@@ -228,6 +229,8 @@ Every choice traces to a published finding. The full list, with the choice each 
   - A 20-second sound check now suggests bell and beam, or the beam only.
 - **An additive display.** Black is invisible on SPECS.
   - Every colour is warm and bright, and the stand-in table stays dim so the diyas are always the brightest thing.
+- **A Preview nobody could read.** At the live review (3 Dec) the idea landed, but people who had never seen Purna couldn't tell what was on screen.
+  - The Lens was redrawn: a thin outline for the table, lamps on faint warm rings, framed cards above the far edge, a start card and a labelled practice, and a demo person who moves at human speed. The film now circles each thing and says what it is. Checked only in the Preview: logic proven, feel unproven.
 - **Keeping the glasses and the server in step.**
   - Session JSON is one versioned contract (`purna.session.v1`), validated field by field, under 64 KB, and tested against everything the engine can produce.
 
