@@ -4,6 +4,7 @@
 
 <br>
 
+[![Abrir en Lens Studio: en un paso](https://img.shields.io/badge/%E2%AC%87%20Abrir%20en%20Lens%20Studio-en%20un%20paso-E8A33D?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/install)
 [![Prueba la mesa](https://img.shields.io/badge/%E2%96%B6%EF%B8%8E%20%20Prueba%20la%20mesa-en%20tu%20navegador-c2410c?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/play)
 [![Vista del terapeuta](https://img.shields.io/badge/Vista%20del%20terapeuta-ejemplo-1f6feb?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/doctor#demo)
 [![Documentación](https://img.shields.io/badge/Documentaci%C3%B3n-seguridad%20primero-047857?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/docs)
