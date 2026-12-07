@@ -116,7 +116,7 @@ All of these are in the shared engine and tested, so bringing them to the Lens i
 
 1. **The table, 30 seconds, headphones on:** [purna.byharsh.cv/play](https://purna.byharsh.cv/play). Stall on the right and listen; then pick **Feel neglect: Strong** and play again.
 2. **The family site:** [purna.byharsh.cv](https://purna.byharsh.cv), then **See an example** (simulated sessions, clearly labelled), and the [therapist view](https://purna.byharsh.cv/doctor#demo).
-3. **The Lens, in one step:** on macOS run `curl -fsSL https://purna.byharsh.cv/install.sh | bash`, in Windows PowerShell `irm https://purna.byharsh.cv/install.ps1 | iex`. It downloads the project, opens Lens Studio 5.25 or newer (or its download page) and loads Purna; press Preview. Or [download the project](https://github.com/harshbhx/purna/releases/download/lens/Purna-Lens.zip) and open `purna.esproj`.
+3. **The Lens, in one step:** on macOS run `curl -fsSL https://purna.byharsh.cv/install.sh | bash`, in Windows PowerShell `irm https://purna.byharsh.cv/install.ps1 | iex`. It downloads the project, opens Lens Studio 5.25 or newer (or its download page) and loads Purna; press Preview. Or [download the project](https://github.com/harshbhx/purna/releases/download/lens/Purna-Lens.zip) and open `purna.esproj`. [purna.byharsh.cv/install](https://purna.byharsh.cv/install) shows exactly what the command downloads and changes before you run it.
    - A whole session first plays by itself (`DemoDirector`, autoRun on); that's what the film records.
    - To play yourself, untick autoRun on `DemoDirector`; level, side and hint settings are on `PurnaController`.
    - In Interactive Preview, right-drag turns your head and a click is a pinch.
@@ -237,7 +237,7 @@ Every choice traces to a published finding. The full list, with the choice each 
 I'm an engineering student, not a clinician, so I cold-emailed the people who do this work: authors of 2022–2026 neglect papers and rehabilitation clinicians, one personal email each, opening with their own work and asking one question it raises for Purna. No endorsement and no patient data asked for, and every email offered a way to say no.
 
 - **200 emails** to 26 countries and regions by 2 Dec 2026.
-- **21 researchers and clinicians** wrote back.
+- **21 researchers and clinicians** wrote back by 2 Dec, and replies kept coming: **28** by 7 Dec.
 - Their feedback became **18 merged pull requests**, most the same day.
 
 What each one said, and what we did:
