@@ -230,6 +230,7 @@ Every choice traces to a published finding. The full list, with the choice each 
 - **The attention map:** glasses know where you looked, not just where you tapped, and the side never looked at stays dark on your own table.
 - **Built for bad days, not just good ones:** a comfort check that changes the next session, and at /play a pause, a break reminder, look to light for a hand that won't pinch, and large and clear for eyes and ears that need more.
 - **A family site** that passes automated accessibility checks on every screen, in both colour modes, from 320 to 1440 px wide, in five languages.
+- **A landing page that scores 100/100 in all four PageSpeed Insights categories**, performance, accessibility, best practices and SEO, on phone and on desktop ([the report](https://pagespeed.web.dev/analysis/https-purna-byharsh-cv/tn0bajddngb6w0ewflx5xq?form_factor=mobile)).
 
 ### Built with the people who study neglect
 

@@ -11,6 +11,7 @@ A Snap Spectacles Lens for people who stop noticing one side of the world after 
 [![Open in Lens Studio: one-click download](https://img.shields.io/badge/%E2%AC%87%20Open%20in%20Lens%20Studio-one--click%20download-E8A33D?style=for-the-badge&labelColor=17140f)](https://github.com/harshbhx/purna/releases/download/lens/Purna-Lens.zip)
 
 [![CI](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/ci.yml?branch=main&style=flat-square&label=401%20tests&logo=githubactions&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/ci.yml)
+[![PageSpeed: 100 on phone and desktop](https://img.shields.io/badge/PageSpeed-100%20%C2%B7%20100%20%C2%B7%20100%20%C2%B7%20100-0c6?style=flat-square&labelColor=17140f)](https://pagespeed.web.dev/analysis/https-purna-byharsh-cv/tn0bajddngb6w0ewflx5xq?form_factor=mobile)
 [![WCAG 2.1 AA](https://img.shields.io/badge/WCAG%202.1-AA%20checked-1f6feb?style=flat-square&labelColor=17140f)](ACCESSIBILITY.md)
 [![MIT](https://img.shields.io/badge/licence-MIT-c2410c?style=flat-square&labelColor=17140f)](LICENSE)
 
@@ -505,6 +506,8 @@ The attention map splits the 70 cm table into 14 strips; a head yaw $\theta$ (po
 <br>
 
 ## Tests
+
+**The landing page scores 100/100 in all four PageSpeed Insights categories (performance, accessibility, best practices, SEO), on phone and on desktop:** [phone report](https://pagespeed.web.dev/analysis/https-purna-byharsh-cv/tn0bajddngb6w0ewflx5xq?form_factor=mobile) · [desktop report](https://pagespeed.web.dev/analysis/https-purna-byharsh-cv/tn0bajddngb6w0ewflx5xq?form_factor=desktop).
 
 | Suite | Command | Tests | Proves |
 |---|---|:-:|---|
