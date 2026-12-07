@@ -3,6 +3,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { App } from "@/App";
 import { measuresIn, numbersOf, presetName, STRINGS, summaryOf } from "@/lib/i18n";
+import { LANDING } from "@/lib/landing-text";
 import type { SessionJson } from "@/lib/types";
 import { Doctor } from "@/pages/Doctor";
 import demoJson from "../web/public/demo/sessions.json";
@@ -125,7 +126,9 @@ describe("The dashboard in Hindi", () => {
   it("opens a session in Hindi: title, summary, replay legend, measures", async () => {
     localStorage.setItem("purna.lang", "hi");
     render(<App demo={demo} />);
-    fireEvent.click(screen.getAllByRole("button", { name: "See an example" })[0]);
+    // The landing page is in Hindi too now, so its button is.
+    expect(document.documentElement.lang).toBe("hi");
+    fireEvent.click(screen.getAllByRole("button", { name: LANDING.hi.nav.example })[0]);
     await screen.findByRole("heading", { name: "Papa का अभ्यास" });
     fireEvent.click(document.querySelector("#latest .session-card")!);
     const dialog = await screen.findByRole("dialog");

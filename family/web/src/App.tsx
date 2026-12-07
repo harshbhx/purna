@@ -8,10 +8,12 @@ import type { Me, SessionJson } from "@/lib/types";
 const Dashboard = lazy(() => import("@/pages/Dashboard").then((m) => ({ default: m.Dashboard })));
 import { Landing } from "@/pages/Landing";
 import { getLang, STRINGS } from "@/lib/i18n";
+import { useSiteLang } from "@/components/purna/language";
 
 type View = { kind: "landing" } | { kind: "loading" } | { kind: "dash"; me: Me; demo: boolean };
 
 export function App({ demo }: { demo: SessionJson[] }) {
+  const [lang, setLang] = useSiteLang();
   const [key, setFamilyKey] = useState<string | null>(() => {
     const k = takeFragment("k");
     if (k) setKey(k);
@@ -84,7 +86,7 @@ export function App({ demo }: { demo: SessionJson[] }) {
   return (
     <>
       {flash && <div id="flash" className="mx-auto max-w-6xl px-5 pt-4"><Alert variant={flash.kind}>{flash.text}</Alert></div>}
-      <Landing demo={demo} onExample={openExample} onPaired={(k) => { setKey(k); setFamilyKey(k); setFlash(null); }} />
+      <Landing demo={demo} lang={lang} onLang={setLang} onExample={openExample} onPaired={(k) => { setKey(k); setFamilyKey(k); setFlash(null); }} />
     </>
   );
 }
