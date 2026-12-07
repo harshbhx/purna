@@ -507,7 +507,7 @@ The attention map splits the 70 cm table into 14 strips; a head yaw $\theta$ (po
 
 ## Tests
 
-**The landing page scores 100/100 in all four PageSpeed Insights categories (performance, accessibility, best practices, SEO), on phone and on desktop:** [phone report](https://pagespeed.web.dev/analysis/https-purna-byharsh-cv/tn0bajddngb6w0ewflx5xq?form_factor=mobile) · [desktop report](https://pagespeed.web.dev/analysis/https-purna-byharsh-cv/tn0bajddngb6w0ewflx5xq?form_factor=desktop).
+**The landing page and the docs score 100/100 in all four PageSpeed Insights categories (performance, accessibility, best practices, SEO), on phone and on desktop:** landing page [phone](https://pagespeed.web.dev/analysis/https-purna-byharsh-cv/tn0bajddngb6w0ewflx5xq?form_factor=mobile) · [desktop](https://pagespeed.web.dev/analysis/https-purna-byharsh-cv/tn0bajddngb6w0ewflx5xq?form_factor=desktop); docs [phone](https://pagespeed.web.dev/analysis/https-purna-byharsh-cv-docs/ny4e02haksl5qffcgdkf3t?form_factor=mobile) · [desktop](https://pagespeed.web.dev/analysis/https-purna-byharsh-cv-docs/ny4e02haksl5qffcgdkf3t?form_factor=desktop).
 
 | Suite | Command | Tests | Proves |
 |---|---|:-:|---|
