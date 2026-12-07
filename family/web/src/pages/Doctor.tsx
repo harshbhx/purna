@@ -168,7 +168,8 @@ export function Doctor() {
     } catch (x) { setPlanMsg({ kind: "danger", text: (x as Error).message }); }
   }
 
-  /** Prints only the one-page summary sheet: it's drawn just for printing, then removed. */
+  /** Prints only the one-page report: it's drawn just for printing, then removed. "Save as PDF" in the print
+   *  dialog makes the PDF. */
   const [printing, setPrinting] = useState(false);
   function printSummary() { setPrinting(true); }
   useEffect(() => {
@@ -208,9 +209,9 @@ export function Doctor() {
       <AppHeader>
         <Badge variant="outline" className="hidden sm:inline-flex">{demo ? "Example therapist view" : "Therapist view, read only"}</Badge>
         {data && data.sessions.length > 0 && <Button variant="outline" size="sm" onClick={downloadCsv}><Download />Download CSV</Button>}
-        {data && data.sessions.length > 0 && <Button id="print-summary" variant="outline" size="sm" onClick={printSummary}><Printer />Print one-page summary</Button>}
+        {data && data.sessions.length > 0 && <Button id="print-summary" variant="outline" size="sm" onClick={printSummary}><Printer />Print or save as PDF</Button>}
       </AppHeader>
-      {data && printing && <SummarySheet name={data.patient.name} sessions={data.sessions} plan={plan} notes={notes} />}
+      {data && printing && <SummarySheet name={data.patient.name} sessions={data.sessions} plan={plan} notes={notes} note={isPlayed() && playedSessions().length > 0 ? "Played in a web browser at purna.byharsh.cv/play, not on the glasses." : demo ? "Example: simulated sessions, not a real person." : undefined} />}
       <main id="main" tabIndex={-1} className="outline-none mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-8 sm:px-5 md:py-10">
         {error && <div id="out"><Alert variant="danger">{error}</Alert></div>}
         {demo && data && <Alert id="demo-banner" variant="warn">{data.patient.name === "You" ? "Your sessions from Try the table, kept only in this browser tab. Nothing was sent anywhere." : "Example: simulated sessions from Purna’s test players, not a real person. Saving notes is switched off here."}</Alert>}

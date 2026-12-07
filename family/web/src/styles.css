@@ -517,26 +517,63 @@ a.term:hover, a.term:focus-visible { text-decoration-style: solid; text-decorati
 svg.hc .nt-lamp .nt-bowl { filter: brightness(1.35) saturate(1.1); }
 svg.hc .nt-lamp.lit .nt-flame { filter: brightness(1.2); }
 .slip-mark { fill: var(--flame); font-weight: 700; }
-/* One-page therapist summary: hidden on screen; when printing it, only the sheet shows, on one A4 page. */
+/* One-page practice report, laid out like a clinical report: hidden on screen; when printing it, only the sheet
+   shows, on one A4 page. Ink on white, Purna's lamp amber only for the letterhead rule and the section numbers. */
 .summary-sheet { display: none; }
 @media print {
   body.printing-summary > *:not(#summary-sheet) { display: none !important; }
-  body.printing-summary .summary-sheet { display: block; color: #111; font-size: 10.5pt; line-height: 1.35; padding: 0; }
-  @page { size: A4; margin: 14mm; }
-  .summary-sheet h1 { margin: 2px 0 0; font-size: 20pt; letter-spacing: -0.02em; }
-  .ss-head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 1.5pt solid #b45309; padding-bottom: 6pt; }
-  .ss-kicker { margin: 0; color: #b45309; font-weight: 600; font-size: 10pt; }
-  .ss-meta { margin: 0; text-align: right; font-size: 9pt; color: #444; }
-  .ss-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6pt 14pt; margin: 10pt 0 6pt; }
-  .ss-tiles dt { font-size: 8.5pt; color: #555; } .ss-tiles dd { margin: 1pt 0 0; font-weight: 600; }
-  .ss-change { margin: 4pt 0 8pt; font-size: 9.5pt; }
-  .ss-figs { display: grid; grid-template-columns: 1.1fr 1fr; gap: 14pt; break-inside: avoid; }
-  .ss-figs figure { margin: 0; } .ss-figs figcaption { font-size: 8.5pt; color: #555; margin-bottom: 3pt; }
-  .ss-figs svg { max-height: 58mm; width: 100%; }
-  .ss-table { width: 100%; border-collapse: collapse; margin-top: 8pt; font-size: 8.5pt; }
-  .ss-table th, .ss-table td { border-bottom: .5pt solid #ccc; padding: 2.5pt 4pt; text-align: left; font-variant-numeric: tabular-nums; }
-  .ss-table th { color: #555; font-weight: 600; }
-  .ss-foot p { margin: 5pt 0 0; font-size: 9pt; } .ss-small { color: #555; font-size: 8pt !important; }
+  body.printing-summary { background: #fff !important; }
+  body.printing-summary .summary-sheet {
+    display: flex; flex-direction: column; height: 272mm; overflow: hidden; box-sizing: border-box;
+    color: #16120f; font-family: var(--font-sans); font-size: 8.8pt; line-height: 1.36; font-variant-numeric: tabular-nums;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    --ink: #16120f; --muted: #5f564e; --rule: #d9d2ca; --hair: #ebe6e0; --amber: #c2410c; --gold: #e8a33d; --wash: #f7f4f0;
+  }
+  @page { size: A4; margin: 11mm 13mm 12mm; }
+  .summary-sheet p { margin: 0; }
+  .ss-letter { display: flex; justify-content: space-between; align-items: flex-end; padding-bottom: 7pt; border-bottom: 2.4pt solid var(--gold); }
+  .ss-brand { display: flex; align-items: center; gap: 8pt; }
+  .ss-mark { width: 30pt !important; height: 30pt !important; }
+  .ss-word { font-size: 19pt; font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
+  .ss-word span { font-family: var(--font-deva); font-weight: 500; font-size: 13.5pt; color: var(--amber); margin-left: 2pt; }
+  .ss-kicker { margin-top: 3pt !important; font-size: 8.4pt; color: var(--muted); }
+  .ss-doc { text-align: right; font-size: 8.2pt; color: var(--muted); }
+  .ss-doc-title { font-size: 12.5pt; font-weight: 700; color: var(--ink); letter-spacing: -0.01em; margin-bottom: 2pt !important; }
+  .ss-patient { display: grid; grid-template-columns: repeat(4, 1fr); margin: 7pt 0 0; border: .8pt solid var(--rule); border-radius: 4pt; background: var(--wash); }
+  .ss-patient div { padding: 3pt 7pt; border-right: .6pt solid var(--rule); border-bottom: .6pt solid var(--rule); }
+  .ss-patient div:nth-child(4n) { border-right: 0; }
+  .ss-patient div:nth-child(n+5) { border-bottom: 0; }
+  .ss-patient dt { font-size: 7.2pt; color: var(--muted); text-transform: none; }
+  .ss-patient dd { margin: 0; font-weight: 600; font-size: 8.8pt; white-space: nowrap; }
+  .ss-demo { margin-top: 5pt !important; padding: 3pt 7pt; border-left: 2.4pt solid var(--amber); background: #fdf1e6; color: #7c2d0a; font-size: 8pt; font-weight: 600; }
+  .ss-sec { break-inside: avoid; min-width: 0; }
+  .ss-h { display: flex; align-items: baseline; gap: 6pt; margin: 5.5pt 0 2.5pt; padding-bottom: 2pt; border-bottom: .8pt solid var(--ink); font-size: 9.6pt; font-weight: 700; letter-spacing: .01em; }
+  .ss-h em { margin-left: auto; font-style: normal; font-weight: 400; font-size: 7.6pt; color: var(--muted); }
+  .ss-n { display: inline-flex; align-items: center; justify-content: center; width: 12pt; height: 12pt; border-radius: 50%; background: var(--amber); color: #fff; font-size: 7.4pt; font-weight: 700; flex: none; align-self: center; }
+  .ss-results, .ss-table { width: 100%; border-collapse: collapse; }
+  .ss-results { font-size: 8.6pt; }
+  .ss-results th, .ss-results td { padding: 1.6pt 6pt; border-bottom: .5pt solid var(--hair); text-align: right; }
+  .ss-results thead th { font-size: 7.4pt; font-weight: 600; color: var(--muted); border-bottom: .8pt solid var(--rule); }
+  .ss-results th[scope=row], .ss-results thead th:first-child { text-align: left; font-weight: 600; }
+  .ss-results td:last-child, .ss-results thead th:last-child { text-align: left; }
+  .ss-results tbody tr:nth-child(odd) { background: var(--wash); }
+  .ss-strong { font-weight: 700; }
+  .ss-muted { color: var(--muted); }
+  .ss-figs { display: grid; grid-template-columns: 1.15fr 1fr; gap: 12pt; }
+  .ss-figs svg { width: 100%; max-height: 34mm; }
+  .ss-cap { margin-top: 2pt !important; font-size: 7.2pt; color: var(--muted); }
+  .ss-table { font-size: 7.8pt; }
+  .ss-table th { text-align: left; font-weight: 600; font-size: 7.2pt; color: var(--muted); padding: 2.4pt 4pt; border-bottom: .8pt solid var(--rule); }
+  .ss-table td { padding: 1.3pt 4pt; border-bottom: .5pt solid var(--hair); }
+  .ss-table tbody tr:first-child td { font-weight: 700; }
+  .ss-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12pt; }
+  .ss-cols p + p { margin-top: 2pt !important; font-size: 8pt; }
+  .ss-read p { font-size: 7.6pt; color: var(--muted); }
+  .ss-sign { display: grid; grid-template-columns: 1.4fr 1.4fr 1fr; gap: 14pt; margin-top: auto; padding-top: 6pt; font-size: 8pt; color: var(--muted); }
+  .ss-sign p { display: flex; align-items: flex-end; gap: 5pt; }
+  .ss-sign span { flex: 1; border-bottom: .8pt solid var(--ink); height: 12pt; }
+  .ss-foot { margin-top: 6pt; padding-top: 4pt; border-top: 1.6pt solid var(--gold); font-size: 7.4pt; color: var(--muted); }
+  .ss-legal { display: flex; justify-content: space-between; gap: 12pt; margin-top: 3pt !important; font-weight: 600; color: var(--ink); }
 }
 
 /* Spot the whole one: the practice before a session. */

@@ -53,14 +53,15 @@ test("prints a one-page summary: only the sheet shows, with the numbers, how ses
   const snap = await page.evaluate(() => (window as unknown as { snap: { sheetShown: boolean; mainHidden: boolean; text: string; rows: number; replays: number } }).snap);
   expect(snap.sheetShown).toBe(true);
   expect(snap.mainHidden).toBe(true);
-  expect(snap.text).toContain("Purna practice summary");
+  expect(snap.text).toContain("Practice report for spatial neglect");
   expect(snap.text).toContain("Mummy");
   expect(snap.text).toContain("How sessions felt");
   expect(snap.rows).toBe(9);
   expect(snap.replays).toBe(1);
-  // Afterwards the sheet is gone and the page is back.
+  // Afterwards the sheet is hidden again and the page is back.
   await page.emulateMedia({ media: "screen" });
   await expect(page.locator("#summary-sheet")).toHaveCount(0);
+  await expect(page.locator("body")).not.toHaveClass(/printing-summary/);
   await expect(page.locator("#main")).toBeVisible();
 });
 

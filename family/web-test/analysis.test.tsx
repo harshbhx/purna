@@ -126,13 +126,14 @@ describe("Example therapist view (/doctor#demo)", () => {
     const before = dots();
     fireEvent.click(screen.getByLabelText("Leave out sessions that felt tired or dizzy"));
     expect(dots()).toBeLessThan(before);
-    // The summary sheet is drawn only to print.
+    // The one-page report is drawn only to print (or save as a PDF).
     expect(document.getElementById("summary-sheet")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Print one-page summary" }));
+    fireEvent.click(screen.getByRole("button", { name: "Print or save as PDF" }));
     const sheet = await waitFor(() => { const el = document.getElementById("summary-sheet"); if (!el) throw new Error("no sheet"); return el; });
-    expect(sheet.textContent).toContain("Purna practice summary");
+    expect(sheet.textContent).toContain("Practice report for spatial neglect");
+    expect(sheet.textContent).toContain("At a glance");
     expect(sheet.textContent).toContain("How sessions felt");
-    expect(sheet.textContent).toContain("Not a diagnosis");
+    expect(sheet.textContent).toContain("not a diagnosis");
     await waitFor(() => expect(printed).toHaveLength(1));
   });
 });
