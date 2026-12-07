@@ -20,6 +20,8 @@ A SPECS Lens for people who miss the left side of the world after a stroke: ligh
 
 ## Inspiration
 
+**The problem, in one line:** after a stroke, many people stop noticing one side of the world, and between therapy visits there is almost nothing to practise with at home.
+
 After a stroke on the right side of the brain, many people stop noticing the left half of space. They eat the right half of the plate, read the right half of the page, bump the left door frame, and usually don't know it. It's called **left spatial neglect**.
 
 Therapists train it with paper "cancellation" sheets: cross out every target on the page. It works in the clinic, but between visits there's little to practise with, and paper can't see where your head turns. Purna (पूर्ण) means "whole".
@@ -35,6 +37,13 @@ Therapists train it with paper "cancellation" sheets: cross out every target on 
 - **What glasses add.** Optokinetic stimulation on a see-through head-mounted display improved neglect ([Choi et al. 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4678567)).
   - So a head-worn display is a real route, and the head turn is both the exercise and a measurement.
 
+### Who it's for
+
+- **The person practising:** an adult with spatial neglect after a stroke, usually on the left, who can sit at a table for a few minutes and whose therapist agrees home practice is right for them. No reading is needed: the task uses no words.
+- **The family member beside them:** they put the glasses on the person and stay in the room. Their phone shows what happened in plain words, not scores.
+- **The therapist:** gets the numbers and sets the next session.
+- **Not for:** diagnosing neglect, replacing therapy, or anyone with a history of seizures. It hasn't been tried with patients yet.
+
 ### Our goal
 
 - **Home practice on the person's own table** that feels like lighting lamps, not taking a test.
@@ -43,6 +52,8 @@ Therapists train it with paper "cancellation" sheets: cross out every target on 
 - **Free and open source**, then a careful pilot with real stroke survivors and ethics approval.
 
 ## What it does
+
+**Purna is a Snap Spectacles Lens that turns the therapist's paper exercise into lighting clay lamps on the person's own dining table**, with a hint from the left that points to a side, never to the answer, and a replay of their own search. Each session goes home to **Purna Family**, a web app where the family follows along in plain words and the therapist gets every number and sets the next session.
 
 ![The real Purna Lens in the Lens Studio Preview: what the person sees through the glasses beside the same moment from across the table](https://raw.githubusercontent.com/harshbhx/purna/main/docs/img/readme/lens.gif)
 
@@ -101,13 +112,6 @@ All of these are in the shared engine and tested, so bringing them to the Lens i
   - **Feel neglect** on Strong shows a family what their father lives with: half of every lamp gone, the view sliding back to the right.
 - **Docs that explain themselves:** safety, setup, guides for carers and therapists, results, evidence with sources, and a 52-term glossary. Every hard or medical word has a dotted underline that shows its meaning.
 
-### Who it's for
-
-- **The person practising:** an adult with spatial neglect after a stroke, usually on the left, who can sit at a table for a few minutes and whose therapist agrees home practice is right for them. No reading is needed: the task uses no words.
-- **The family member beside them:** they put the glasses on the person and stay in the room. Their phone shows what happened in plain words, not scores.
-- **The therapist:** gets the numbers and sets the next session.
-- **Not for:** diagnosing neglect, replacing therapy, or anyone with a history of seizures. It hasn't been tried with patients yet.
-
 ### Try it yourself
 
 1. **The table, 30 seconds, headphones on:** [purna.byharsh.cv/play](https://purna.byharsh.cv/play). Stall on the right and listen; then pick **Feel neglect: Strong** and play again.
@@ -120,10 +124,19 @@ All of these are in the shared engine and tested, so bringing them to the Lens i
 
 ## How we built it
 
+**Planned with the Devpost Learn skill pack, built in Lens Studio by CLAD through the Lens Studio MCP, on one tested TypeScript engine** that the glasses, the browser and the tests all run, with Purna Family on Cloudflare. Every design choice traces to published research, and the people who study neglect checked it.
+
 ### Planned with the skill pack
 
 - We started in plan-lens: the brief, the user (Ramesh, 64, who had a right-side stroke in March and now misses the left half of his world), and the single spatial moment: "stuck, a bell from the left, the head turns".
 - Five done criteria, each checkable in the preview. All of it is in the repo's `devpost/` folder.
+
+### The Lens, built with CLAD and the Lens Studio MCP
+
+- CLAD built the scene from the brief: Spectacles Interaction Kit pinch on each diya with the hand recorded, a spatial bell at the table's left edge, the beam, the replay thread and attention map, a UI Kit report card, and head yaw from the camera every frame.
+- `PurnaController` is the only bridge to the engine.
+- `PurnaSelfTest` checks the done criteria inside the Lens and prints PASS / FAIL to the Logger.
+- The whole session runs end to end in the Lens Studio Preview; that recording is the Lens footage in the film. It has not been run on the glasses yet.
 
 ### Research first: what it said, what we did
 
@@ -153,13 +166,6 @@ Every choice traces to a published finding. The full list, with the choice each 
 - Every rule (layout, hint timing, beam fading, metrics, line halving, pause and breaks, the comfort check, slip flags, the report) lives in plain TypeScript in `Assets/Scripts/Core`, with no Lens Studio globals.
 - The Lens calls `PurnaEngine` every frame; Node runs the same files in tests; the browser runs them at /play.
 - 143 tests cover it at 99% line coverage: layout rules on 500 seeds × 3 levels, hint timing to the frame, beam fading, every metric and the engine's phases.
-
-### The Lens, built with CLAD and the Lens Studio MCP
-
-- CLAD built the scene from the brief: Spectacles Interaction Kit pinch on each diya with the hand recorded, a spatial bell at the table's left edge, the beam, the replay thread and attention map, a UI Kit report card, and head yaw from the camera every frame.
-- `PurnaController` is the only bridge to the engine.
-- `PurnaSelfTest` checks the done criteria inside the Lens and prints PASS / FAIL to the Logger.
-- The whole session runs end to end in the Lens Studio Preview; that recording is the Lens footage in the film. It has not been run on the glasses yet.
 
 ### Does it measure the right thing? The patient bench
 
@@ -201,6 +207,8 @@ Every choice traces to a published finding. The full list, with the choice each 
 
 ## Challenges we ran into
 
+**The hardest part was designing for a symptom people don't notice in themselves:** a task that measures neglect without giving the answer away, on a display where dark things vanish.
+
 - **Telling two kinds of neglect apart.** A plain "find all the targets" task can't separate missing the left of the room from missing the left of each object.
   - Chipped diyas with the gap on a known side made the second visible, and the bench proved the report separates them.
 - **Hints that don't do the work.** An arrow to the next diya would raise the score and teach nothing.
@@ -215,6 +223,8 @@ Every choice traces to a published finding. The full list, with the choice each 
   - Session JSON is one versioned contract (`purna.session.v1`), validated field by field, under 64 KB, and tested against everything the engine can produce.
 
 ## Accomplishments that we're proud of
+
+**A complete loop, not a demo:** the Lens (in the Lens Studio Preview), the browser, the family and the therapist work end to end on one engine, shaped by 21 researchers and clinicians.
 
 - **One engine in three places:** the glasses, the tests and the browser. The table you play at /play is scored by exactly the code the Lens runs.
 - **The attention map:** glasses know where you looked, not just where you tapped, and the side never looked at stays dark on your own table.
@@ -281,6 +291,8 @@ People are named only with written permission. Everything is paraphrased, and it
 
 ## What we learned
 
+**Mostly, that neglect is stranger than it looks**, and that the people who treat it are the best design reviewers we could have asked.
+
 - **Neglect is not one thing.** Measuring both "the person's left" and "each object's left" changed the whole design.
 - **Neglect isn't darkness at the edge of sight.** Half of each thing goes missing, attention keeps sliding back to the good side, and sounds from the other side barely register. Building Feel neglect changed how we wrote everything else.
 - **Plan for tired days.** About half of stroke survivors live with fatigue, so a session needs a pause, a break and a way to say how it felt.
@@ -288,6 +300,8 @@ People are named only with written permission. Everything is paraphrased, and it
 - **Logic first, scene second.** Putting the rules in plain, tested TypeScript before opening Lens Studio meant CLAD built the scene against an engine that was already proven.
 
 ## What's next for Purna
+
+**Next is evidence:** first runs on real Spectacles, then a pilot with stroke survivors and their therapists, under ethics approval.
 
 ### Our goals
 
