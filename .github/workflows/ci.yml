@@ -47,7 +47,7 @@ jobs:
           shared='^(Assets/Scripts/Core/|\.github/workflows/)'
           core=false; family=false; scripts=false
           if hit "$shared|^tools/|^docs/img/bench\.svg|^family/web/public/img/bench\.svg"; then core=true; fi
-          if hit "$shared|^family/"; then family=true; fi
+          if hit "$shared|^family/|^setup.(sh|ps1)$"; then family=true; fi
           if hit '^\.github/workflows/|^tools/.*\.sh$'; then scripts=true; fi
           { echo "core=$core"; echo "family=$family"; echo "scripts=$scripts"; } >> "$GITHUB_OUTPUT"
           {
@@ -117,6 +117,8 @@ jobs:
         run: npm run test:web
       - name: Production build of the web app
         run: npm run build
+      - name: The installers the site serves are byte-identical to setup.sh and setup.ps1
+        run: npm run check:installers
       - name: Demo data is up to date
         run: |
           npm run sample

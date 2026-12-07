@@ -20,6 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      - uses: actions/checkout@v4
       - name: Wait for the Cloudflare build, then check health
         run: |
           # A push to main starts a Workers Build (about 1-2 minutes). Give it time before judging.
@@ -35,6 +36,27 @@ jobs:
             code=$(curl -s -o /dev/null -w '%{http_code}' "https://purna.byharsh.cv$p")
             echo "$p $code"; [ "$code" = 200 ] || { echo "::error::$p returned $code"; exit 1; }
           done
+      - name: Installers are served as plain text and match the repo
+        run: |
+          # install.sh and install.ps1 are copied from setup.sh and setup.ps1 at build time. A push may still be deploying, so retry.
+          for f in sh ps1; do
+            url="https://purna.byharsh.cv/install.$f"
+            ok=""
+            for i in $(seq 1 20); do
+              curl -sS -D headers.txt -o "served.$f" "$url" || true
+              if head -1 headers.txt | grep -q " 200" && grep -qi "^content-type: text/plain" headers.txt && cmp -s "served.$f" "setup.$f"; then ok=1; break; fi
+              sleep 15
+            done
+            if [ -z "$ok" ]; then
+              echo "::error::$url is not 200 text/plain, or differs from setup.$f"; cat headers.txt; diff "served.$f" "setup.$f" | head -20; exit 1
+            fi
+            echo "install.$f: 200, text/plain, identical to setup.$f"
+          done
+      - name: The short zip link redirects to the GitHub release
+        run: |
+          h=$(curl -sI https://purna.byharsh.cv/lens.zip)
+          echo "$h" | head -1 | grep -q " 302" || { echo "::error::/lens.zip is not a 302"; echo "$h"; exit 1; }
+          echo "$h" | grep -qi "^location: https://github.com/harshbhx/purna/releases/download/lens/Purna-Lens.zip" || { echo "::error::/lens.zip points elsewhere"; echo "$h"; exit 1; }
       - name: Security headers are in place
         run: |
           h=$(curl -sI https://purna.byharsh.cv/)
