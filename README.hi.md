@@ -4,7 +4,7 @@
 
 <br>
 
-[![फ़िल्म देखें](https://img.shields.io/badge/%E2%96%B6%20Watch%20the%20film-2%3A59%20%C2%B7%20Hindi%20audio-B91C1C?style=for-the-badge&labelColor=17140f&logo=youtube&logoColor=white)](https://youtu.be/00wMHZuHJaA)
+[![फ़िल्म देखें](https://img.shields.io/badge/Watch%20the%20film-2%3A59%20%C2%B7%20Hindi%20audio-B91C1C?style=for-the-badge&labelColor=17140f&logo=youtube&logoColor=white)](https://youtu.be/00wMHZuHJaA)
 [![Lens Studio में खोलें: एक कदम में](https://img.shields.io/badge/%E2%AC%87%20Lens%20Studio%20%E0%A4%AE%E0%A5%87%E0%A4%82%20%E0%A4%96%E0%A5%8B%E0%A4%B2%E0%A5%87%E0%A4%82-%E0%A4%8F%E0%A4%95%20%E0%A4%95%E0%A4%A6%E0%A4%AE%20%E0%A4%AE%E0%A5%87%E0%A4%82-E8A33D?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/install)
 [![मेज़ आज़माएँ](https://img.shields.io/badge/Try%20the%20table-in%20your%20browser-c2410c?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/play)
 [![थेरेपिस्ट व्यू](https://img.shields.io/badge/Therapist%20view-example-1f6feb?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/doctor#demo)

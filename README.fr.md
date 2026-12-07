@@ -4,7 +4,7 @@
 
 <br>
 
-[![Voir le film](https://img.shields.io/badge/%E2%96%B6%20Voir%20le%20film-2%3A59%20%C2%B7%20en%20fran%C3%A7ais-B91C1C?style=for-the-badge&labelColor=17140f&logo=youtube&logoColor=white)](https://youtu.be/00wMHZuHJaA)
+[![Voir le film](https://img.shields.io/badge/Voir%20le%20film-2%3A59%20%C2%B7%20en%20fran%C3%A7ais-B91C1C?style=for-the-badge&labelColor=17140f&logo=youtube&logoColor=white)](https://youtu.be/00wMHZuHJaA)
 [![Ouvrir dans Lens Studio : en une étape](https://img.shields.io/badge/%E2%AC%87%20Ouvrir%20dans%20Lens%20Studio-en%20une%20%C3%A9tape-E8A33D?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/install)
 [![Essayer la table](https://img.shields.io/badge/Essayer%20la%20table-dans%20le%20navigateur-c2410c?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/play)
 [![Vue du thérapeute](https://img.shields.io/badge/Vue%20du%20th%C3%A9rapeute-exemple-1f6feb?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/doctor#demo)
