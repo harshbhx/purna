@@ -33,7 +33,7 @@ After a stroke on the right side of the brain, about **4 in 10** people stop not
 
 <br>
 
-<a href="https://youtu.be/00wMHZuHJaA"><img src="docs/img/readme/film.gif" width="92%" alt="From the film: clay lamps catch light on the right side of a dark wooden table while the left side stays dark, beside the words 4 in 10; one lamp in close-up with the name Purna; points of light landing on the table as clay lamps; the Lens Studio Preview, where a bell rings from the left; and the end card, where every lamp on both sides of the table is lit."></a>
+<a href="https://youtu.be/00wMHZuHJaA"><img src="docs/img/readme/film.gif" width="92%" alt="From the film: clay lamps lit on the right of a dark table beside the words 4 in 10; one lamp in close-up with the name Purna; the Lens Studio Preview with a whole lamp circled as it is lit; the same moment from across the table; three cards on why it has to be glasses; 401 tests drawn as a grid; the people who shaped Purna; and the end card, a ring of lit lamps closing around purna.byharsh.cv."></a>
 
 <sub><b>The film, 2 min 59 s.</b> The real Lens, the research it started from, and the people who shaped it. <a href="https://youtu.be/00wMHZuHJaA">Watch it on YouTube</a> (or the <a href="docs/film/purna-film-720p.mp4">720p MP4</a>) · <a href="video">how it's made</a>, one scene at a time</sub>
 
@@ -44,9 +44,9 @@ After a stroke on the right side of the brain, about **4 in 10** people stop not
 ## The Lens
 
 <div align="center">
-<img src="docs/img/readme/lens.gif" width="92%" alt="The real Purna Lens in the Lens Studio Preview, side by side. Left, what the patient sees through the glasses: clay diyas on a round table in a living room, a hand pinching them alight, the head turning left past a window, a beam from the left, a thread replaying the search, a How did that feel question, and the report with left and right counts. Right, what the family sees: the person wearing the glasses, turning and pinching.">
+<img src="docs/img/readme/lens.gif" width="92%" alt="The real Purna Lens in the Lens Studio Preview, recorded on 6 December, side by side. Left, what the person sees through the glasses: clay lamps inside a thin outline of the table, a hand pinching a whole lamp alight, the head turning left to find the rest, a thread of light replaying the search, and a How did that feel card above the table. Right, the same moment from across the table: a stand-in avatar wearing the glasses, turning its head and pinching.">
 <br>
-<sub><b>The real Lens, in the Lens Studio Preview.</b> Left: what the patient sees through the glasses. Right: what the family sees across the table. Recorded in the Preview's simulated room, not on the glasses.</sub>
+<sub><b>The real Lens, in the Lens Studio Preview (6 Dec).</b> Left: what the person sees through the glasses. Right: the same moment from across the table, where nobody else sees the lamps. Recorded in the Preview's simulated room, not on the glasses; the narrator's captions are part of the recording.</sub>
 </div>
 
 <br>
@@ -68,10 +68,20 @@ The live review (3 Dec) taught us that the Preview means nothing to someone who 
 
 **Why glasses?** Paper and tablets only know where you tapped. Glasses share your view, draw in your own room, and leave your body free, so Purna can measure **where you looked**, not just what you found. And because Spectacles only draw in a narrow window, finding the left takes a real **head turn**, which is exactly what neglect makes hard.
 
+0. **A start card, then a short practice.** A card above the table says who Purna is for and what to do, with one big Start button. Then a whole lamp and a broken lamp sit side by side, labelled "Whole: light it" and "Broken: leave it"; pinch the whole one and the round begins. The labels exist only in the practice.
 1. **Light the whole diyas, leave the broken ones.** A pinch from a hand resting in the lap; nobody has to reach across the body.
 2. **A bell from the left, only after a stall.** Stuck for 6 s with diyas still dark on the left, a bell rings from the left edge and a beam pulses there. Nothing ever points at a diya.
 3. **Your search, replayed.** A thread of light retraces the order you lit them, then warm light fills the table where your head pointed. The side you never looked at stays dark.
 4. **How did that feel?** One tap: Fine, Tired or Dizzy. Then four plain tiles, and one pinch sends the session home.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/img/lens/start-card.jpg" alt="The start card in the Lens Studio Preview, floating above the far edge of the table: Purna, for practice after a stroke with someone beside you, light every whole lamp and leave the broken ones, and a Start button."><br><sub><b>The start card</b>, above the table, never over the lamps.</sub></td>
+<td width="50%"><img src="docs/img/lens/practice.jpg" alt="The practice in the Lens Studio Preview: one whole lamp and one broken lamp side by side, labelled Whole: light it and Broken: leave it."><br><sub><b>The practice:</b> one whole lamp, one broken, labelled once.</sub></td>
+</tr>
+</table>
+
+After the live review (3 Dec) the Lens was redrawn so it reads in the Preview and on an additive display: a thin outline for the table, lamps on faint warm rings, framed cards, and a demo person at human speed. What changed and why: [`docs/02-DESIGN.md` §10](docs/02-DESIGN.md#10-changes-after-the-live-review-5-dec). The raw 6 Dec Preview recordings are in [`docs/video/6dec`](docs/video/6dec). Checked only in the Preview: logic proven, feel unproven.
 
 ## Open the Lens in Lens Studio
 
