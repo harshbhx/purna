@@ -555,7 +555,7 @@ npm run sample -- --post http://localhost:8787 0123456789abcdef0123456789abcdef 
 | [`tools/`](tools) | Engine tests, patient bench, bench chart, sound generator |
 | [`family/`](family) | Worker, D1 migrations, React app, docs pages, all their tests |
 | [`devpost/`](devpost) | plan-lens answers, the brief CLAD builds from, story, video script |
-| [`docs/film/`](docs/film) | The demo film (720p copy). Its Remotion source lives in a separate repository so this one stays about Purna |
+| [`docs/film/`](docs/film) | The demo film (720p copy) |
 | [`docs/`](docs) | [PRD](docs/01-PRD.md) · [design](docs/02-DESIGN.md) · [architecture](docs/03-ARCHITECTURE.md) · [testing](docs/06-TESTING.md) · [research](docs/10-RESEARCH.md) |
 
 </details>

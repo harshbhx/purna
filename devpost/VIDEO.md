@@ -44,7 +44,7 @@ The Lens footage is from the Lens Studio Preview. The night table with clay lamp
 Sources. Four in ten: Esposito, Shekhtman & Chen (2021), Annals of Physical and Rehabilitation Medicine, neglect in 38% of people after right-brain damage across 41 studies and 6,324 people. Falls: Chen, Hreha, Kong & Barrett (2015), Archives of Physical Medicine and Rehabilitation, 6.5 times as many falls in inpatient rehabilitation with neglect.
 ```
 
-The chapters are grouped so each one is at least 10 seconds long, which YouTube needs before it shows them. The counts in the description (40 findings, 200 emails, 26 countries, 21 researchers and clinicians, 401 tests) come from the film's `research.json` (in the film's own repository): if it changes and the film is re-rendered, change them here too.
+The chapters are grouped so each one is at least 10 seconds long, which YouTube needs before it shows them. The counts in the description (40 findings, 200 emails, 26 countries, 21 researchers and clinicians, 401 tests) match the numbers said in the film: if the film is re-cut with new numbers, change them here too.
 
 **Tags**
 
@@ -54,15 +54,15 @@ snap spectacles, specs, lens studio, ar, augmented reality, stroke, stroke rehab
 
 `devpost/video/thumbnail.png`: the film's own night table (the right half lit, the left half dark) with two words on the left in large type: **"Look left."** No logos other than Purna's.
 
-**Visibility:** Public. **Category:** Science & Technology. **Made for kids:** No. Captions: the film has them burnt in; also upload `devpost/video/captions.srt` (made by `video/scripts/captions.py`).
+**Visibility:** Public. **Category:** Science & Technology. **Made for kids:** No. Captions: the film has them burnt in; also upload `devpost/video/captions.srt`.
 
 ---
 
 ## The film (built)
 
-The film is built with Remotion, in a separate repository so this one stays about Purna: 2:59, 1920 x 1080, narration, burnt-in captions and an original synthesised score. It is set on a night table with clay lamps that is modelled and path-traced in Blender for the film, one picture per light, so any lamp can be lit, flickered or put out in the edit without rendering it again. The Lens itself is always the real Lens Studio Preview recording, and the 3D table is labelled as an illustration wherever it is on screen.
+The film runs 2:59 at 1920 x 1080, with narration, burnt-in captions and an original score. It is set on a night table with clay lamps; the table is a 3D illustration and is labelled as one wherever it is on screen. The Lens itself is always the real Lens Studio Preview recording.
 
-The numbers and names about the researchers come from one file, `research.json`. Change it and run `npm run research`: the scenes that use it are spoken and rendered again, nothing else. The script below was the first plan, kept for reference.
+The script below was the first plan, kept for reference.
 
 ## First plan for the script (2:45)
 
@@ -108,7 +108,7 @@ Voice is calm and slow, like explaining to a family. Music: none, or a soft orig
 | File | Where it goes | Notes |
 |---|---|---|
 | `devpost/video/thumbnail.png` | YouTube thumbnail | 1280 × 720, the night table with the left half dark and "Look left." |
-| `devpost/video/captions.srt` | YouTube captions | 41 cues, timed to the film (`video/scripts/captions.py`), ends at 2:54 |
+| `devpost/video/captions.srt` | YouTube captions | 41 cues, timed to the film, ends at 2:54 |
 | `01-hero-night-table.mp4` | 0:07–0:15 | 1080p, the site's night table animation |
 | `02-explainer-three-searchers.mp4` | spare | 1080p, switching the three searchers |
 | `docs/img/readme/neglect.gif` source | 2:12–2:16 | Re-record at 1080p from /play with Feel neglect on Strong |
