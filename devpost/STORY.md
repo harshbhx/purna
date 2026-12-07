@@ -71,10 +71,6 @@ Built with CLAD and run end to end in the Lens Studio Preview:
    - A report card shows four measures in plain words, labelled "Practice result, not a diagnosis". One pinch sends it home.
 6. **Feel neglect** for a family member, in three strengths: what is on the neglected side of the gaze fades, and on the strongest, the broken-side half of every diya goes.
 
-![Feel neglect on Strong: the left half of every diya is missing and the view slides back to the right](https://raw.githubusercontent.com/harshbhx/purna/main/docs/img/readme/neglect.gif)
-
-*Feel neglect at /play: on Strong, the left half of every lamp is gone and the view drifts back to the right.*
-
 ### In the engine and at /play, not yet on the glasses
 
 All of these are in the shared engine and tested, so bringing them to the Lens is wiring, not new logic:
@@ -84,10 +80,6 @@ All of these are in the shared engine and tested, so bringing them to the Lens i
 - **Look to light:** a 1.5-second gaze instead of a pinch.
 - **Large and clear**, a **pause** with the clock stopped, and a break after 10 minutes.
 - A 20-second **sound check**, and **cups or apples** instead of lamps.
-
-![/play in the browser: a clip of the glasses, three plain steps, then the 3D glasses view with the beam from the left](https://raw.githubusercontent.com/harshbhx/purna/main/docs/img/readme/play.gif)
-
-*Try it at [purna.byharsh.cv/play](https://purna.byharsh.cv/play): the Lens's own engine in your browser.*
 
 ### Purna Family, the web side
 
@@ -109,14 +101,6 @@ All of these are in the shared engine and tested, so bringing them to the Lens i
   - **Feel neglect** on Strong shows a family what their father lives with: half of every lamp gone, the view sliding back to the right.
 - **Docs that explain themselves:** safety, setup, guides for carers and therapists, results, evidence with sources, and a 52-term glossary. Every hard or medical word has a dotted underline that shows its meaning.
 
-![The family dashboard: one sentence per session, left and right bars, a trend and a note from the therapist](https://raw.githubusercontent.com/harshbhx/purna/main/docs/img/readme/dash-dark.png)
-
-*What the family sees: one plain sentence per session, left and right bars, a trend and the therapist's note.*
-
-![A session replay: numbered diyas joined by a thread, missed diyas dashed, and warm bands where the head pointed](https://raw.githubusercontent.com/harshbhx/purna/main/docs/img/readme/replay-dark.png)
-
-*What the therapist sees for each session: the order the diyas were found, the ones missed, and where the head pointed.*
-
 ### Who it's for
 
 - **The person practising:** an adult with spatial neglect after a stroke, usually on the left, who can sit at a table for a few minutes and whose therapist agrees home practice is right for them. No reading is needed: the task uses no words.
@@ -134,11 +118,7 @@ All of these are in the shared engine and tested, so bringing them to the Lens i
    - In Interactive Preview, right-drag turns your head and a click is a pinch.
 4. **The tests:** `cd tools && npm ci && npm test`, then `cd family && npm ci && npm test && npm run test:web && npm run test:e2e`.
 
-A one-page guide is in the repo: [JUDGES.md](https://github.com/harshbhx/purna/blob/main/JUDGES.md).
-
 ## How we built it
-
-![How Purna is built: the Lens, PurnaEngine shared with /play and the tests, and Purna Family on Cloudflare](https://raw.githubusercontent.com/harshbhx/purna/main/docs/img/readme/arch-system.png)
 
 ### Planned with the skill pack
 
@@ -181,8 +161,6 @@ Every choice traces to a published finding. The full list, with the choice each 
 - `PurnaSelfTest` checks the done criteria inside the Lens and prints PASS / FAIL to the Logger.
 - The whole session runs end to end in the Lens Studio Preview; that recording is the Lens footage in the film. It has not been run on the glasses yet.
 
-![One session, end to end: light the diyas, a bell from the left, your search replayed, one pinch sends it home, the therapist sets the next one](https://raw.githubusercontent.com/harshbhx/purna/main/docs/img/readme/arch-flow.png)
-
 ### Does it measure the right thing? The patient bench
 
 - Three scripted searchers play the real engine on 200 layouts each: one who searches the whole table, one who misses the left of the table, and one who misses the left of each object.
@@ -192,7 +170,7 @@ Every choice traces to a published finding. The full list, with the choice each 
 - A fourth, with a field cut but no neglect, isn't read as neglect.
 - These are simulated players, not patients.
 
-![Purna's report tells three search styles apart, over 200 simulated sessions per player](https://raw.githubusercontent.com/harshbhx/purna/main/docs/img/bench.png)
+![The report tells three ways of searching apart: left lamps found, hints needed, broken-on-left lamps lit and head turned left, for three simulated searchers on 200 layouts each](https://raw.githubusercontent.com/harshbhx/purna/main/docs/img/readme/bench.gif)
 
 *Simulated players, not patients.*
 
@@ -330,8 +308,6 @@ People are named only with written permission. Everything is paraphrased, and it
 **Purna is a practice tool, not a medical device. It doesn't diagnose or treat.**
 
 ![An oval of lamps lights, right side first, then the left; Purna means whole. purna.byharsh.cv](https://raw.githubusercontent.com/harshbhx/purna/main/docs/img/readme/outro.gif)
-
-**Links:** [GitHub](https://github.com/harshbhx/purna) · [Purna Family](https://purna.byharsh.cv) · [Try the table](https://purna.byharsh.cv/play) · [The film](https://youtu.be/00wMHZuHJaA)
 
 **Paste to here**
 
