@@ -31,7 +31,7 @@ jobs:
           echo "::error::https://purna.byharsh.cv/api/v1/health did not answer ok"; exit 1
       - name: Every page answers
         run: |
-          for p in / /play /docs /doctor /join; do
+          for p in / /play /install /docs /doctor /join; do
             code=$(curl -s -o /dev/null -w '%{http_code}' "https://purna.byharsh.cv$p")
             echo "$p $code"; [ "$code" = 200 ] || { echo "::error::$p returned $code"; exit 1; }
           done

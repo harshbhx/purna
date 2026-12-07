@@ -8,7 +8,7 @@ A Snap Spectacles Lens for people who stop noticing one side of the world after 
 
 **[▶ Watch the film](https://youtu.be/00wMHZuHJaA)** &nbsp;·&nbsp; **[Try it in your browser](https://purna.byharsh.cv/play)** &nbsp;·&nbsp; **[For judges](JUDGES.md)** &nbsp;·&nbsp; [Therapist view](https://purna.byharsh.cv/doctor#demo) &nbsp;·&nbsp; [Docs](https://purna.byharsh.cv/docs)
 
-[![Open in Lens Studio: one-click download](https://img.shields.io/badge/%E2%AC%87%20Open%20in%20Lens%20Studio-one--click%20download-E8A33D?style=for-the-badge&labelColor=17140f)](https://github.com/harshbhx/purna/releases/download/lens/Purna-Lens.zip)
+[![Open in Lens Studio: one step, said plainly first](https://img.shields.io/badge/%E2%AC%87%20Open%20in%20Lens%20Studio-one%20step-E8A33D?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/install)
 
 [![CI](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/ci.yml?branch=main&style=flat-square&label=401%20tests&logo=githubactions&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/ci.yml)
 [![PageSpeed: 100 on phone and desktop](https://img.shields.io/badge/PageSpeed-100%20%C2%B7%20100%20%C2%B7%20100%20%C2%B7%20100-0c6?style=flat-square&labelColor=17140f)](https://pagespeed.web.dev/analysis/https-purna-byharsh-cv/tn0bajddngb6w0ewflx5xq?form_factor=mobile)
@@ -100,7 +100,7 @@ After the live review (3 Dec) the Lens was redrawn so it reads in the Preview an
 
 ## Open the Lens in Lens Studio
 
-**One step.** Click **[Open in Lens Studio](https://github.com/harshbhx/purna/releases/download/lens/Purna-Lens.zip)** to download the ready-to-open project, unzip it and double-click `purna.esproj`. Or paste one line and it does everything: downloads the project into a `Purna` folder in your home folder, clears the download warnings on that folder only, finds Lens Studio (or opens its [download page](https://ar.snap.com/download) if it isn't installed) and opens Purna in it.
+**One step.** Open **[purna.byharsh.cv/install](https://purna.byharsh.cv/install)**: it finds your computer, lists exactly what will be downloaded and changed before anything happens, and gives you one line to paste (in English, Español, Français, Português or हिन्दी). The line does everything: downloads the project into a `Purna` folder in your home folder, clears the download warnings on that folder only, finds Lens Studio (or opens its [download page](https://ar.snap.com/download) if it isn't installed) and opens Purna in it.
 
 | | Paste this |
 |---|---|
@@ -108,7 +108,7 @@ After the live review (3 Dec) the Lens was redrawn so it reads in the Preview an
 | **Windows** (PowerShell) | `irm https://raw.githubusercontent.com/harshbhx/purna/main/setup.ps1 \| iex` |
 | **No Lens Studio, or Linux** | Play the same engine in your browser: [purna.byharsh.cv/play](https://purna.byharsh.cv/play) |
 
-No admin rights, nothing changed outside that folder, and no glasses needed: press **Preview** and a whole session plays by itself. The scripts are short enough to read first: [`setup.sh`](setup.sh), [`setup.ps1`](setup.ps1). The download is rebuilt from `main` whenever the Lens changes.
+No admin rights, nothing changed outside that folder, and no glasses needed: press **Preview** and a whole session plays by itself. The scripts are short enough to read first: [`setup.sh`](setup.sh), [`setup.ps1`](setup.ps1). Rather not use a terminal? The same page downloads the [zip](https://github.com/harshbhx/purna/releases/download/lens/Purna-Lens.zip) after saying what's in it; unzip it and open `purna.esproj`. The download is rebuilt from `main` whenever the Lens changes.
 
 **By hand:**
 

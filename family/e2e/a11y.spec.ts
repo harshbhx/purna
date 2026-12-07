@@ -28,6 +28,14 @@ for (const scheme of ["light", "dark"] as const) {
       await scan(page, "explainer, object-neglect tab", "#read");
     });
 
+    test("the install page, with its warning before the zip", async ({ page }) => {
+      await page.goto("/install");
+      await expect(page.getByRole("heading", { level: 1, name: "Open Purna in Lens Studio" })).toBeVisible();
+      await page.getByRole("button", { name: /Download the zip/ }).click();
+      await expect(page.getByText("You're about to download Purna-Lens.zip")).toBeVisible();
+      await scan(page, "install");
+    });
+
     test("the language chooser, and the landing page in Hindi", async ({ page }) => {
       await page.goto("/");
       await page.getByRole("button", { name: "Languages" }).first().click();
