@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://purna.byharsh.cv"><img src="docs/img/readme/intro.gif" width="100%" alt="Purna (पूर्ण): práctica que vuelve a completar el mundo. Una Lens para Snap Spectacles para personas que dejan de notar el lado izquierdo del mundo tras un ictus, y una web para su familia y su terapeuta. Lámparas de barro (diyas) se encienden sobre una mesa oscura: primero la mitad derecha, luego un haz cálido en el borde izquierdo, luego la mitad izquierda."></a>
+<a href="https://purna.byharsh.cv"><img src="docs/img/readme/intro.gif" width="100%" alt="Puntos de luz de lámpara giran y forman un anillo; la mitad derecha está encendida y la izquierda se enciende una a una hasta completar el anillo. Al lado aparece Purna (पूर्ण): práctica que vuelve a completar el mundo."></a>
 
 <br>
 

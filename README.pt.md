@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://purna.byharsh.cv"><img src="docs/img/readme/intro.gif" width="100%" alt="Purna (पूर्ण): prática que torna o mundo inteiro de novo. Uma Lens para Snap Spectacles para pessoas que deixam de notar o lado esquerdo do mundo depois de um AVC, e um app web para a família e o terapeuta. Lamparinas de barro (diyas) acendem numa mesa escura: primeiro a metade direita, depois um feixe quente na borda esquerda, depois a metade esquerda."></a>
+<a href="https://purna.byharsh.cv"><img src="docs/img/readme/intro.gif" width="100%" alt="Pontos de luz de lamparina giram e formam um anel; a metade direita está acesa e a esquerda acende uma a uma até o anel ficar inteiro. Ao lado surge Purna (पूर्ण): prática que torna o mundo inteiro de novo."></a>
 
 <br>
 

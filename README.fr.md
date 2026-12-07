@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://purna.byharsh.cv"><img src="docs/img/readme/intro.gif" width="100%" alt="Purna (पूर्ण) : un entraînement qui rend le monde entier à nouveau. Une Lens pour Snap Spectacles destinée aux personnes qui ne remarquent plus le côté gauche du monde après un AVC, et une application web pour leur famille et leur thérapeute. Des lampes en terre cuite (diyas) s’allument sur une table sombre : d’abord la moitié droite, puis un faisceau chaud au bord gauche, puis la moitié gauche."></a>
+<a href="https://purna.byharsh.cv"><img src="docs/img/readme/intro.gif" width="100%" alt="Des points de lumière de lampe tournent puis forment un anneau ; la moitié droite est allumée, la gauche s’allume une à une jusqu’à ce que l’anneau soit complet. À côté apparaît Purna (पूर्ण) : un entraînement qui rend le monde entier à nouveau."></a>
 
 <br>
 

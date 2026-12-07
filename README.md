@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://purna.byharsh.cv"><img src="docs/img/readme/intro.gif" width="100%" alt="Purna (पूर्ण). Practice that makes the world whole again. A Snap Spectacles Lens for people who miss the left side of the world after a stroke, and a web app for their family and therapist. Beside it, clay diyas light up on a dark table: first the right half, then a warm beam on the left edge, then the left half."></a>
+<a href="https://purna.byharsh.cv"><img src="docs/img/readme/intro.gif" width="100%" alt="Twelve points of lamp light orbit and land as a ring; the right half is lit, the left half catches one by one until the ring is whole, and the name Purna (पूर्ण) slides out beside it with the line Practice that makes the world whole again, and three tags: Snap Spectacles Lens, Family web app, 401 tests."></a>
 
 ### Practice that makes the world whole again
 
@@ -44,7 +44,7 @@ After a stroke on the right side of the brain, about **4 in 10** people stop not
 ## The Lens
 
 <div align="center">
-<img src="docs/img/readme/lens.gif" width="92%" alt="The real Purna Lens in the Lens Studio Preview, recorded on 6 December, side by side. Left, what the person sees through the glasses: clay lamps inside a thin outline of the table, a hand pinching a whole lamp alight, the head turning left to find the rest, a thread of light replaying the search, and a How did that feel card above the table. Right, the same moment from across the table: a stand-in avatar wearing the glasses, turning its head and pinching.">
+<img src="docs/img/readme/lens.gif" width="92%" alt="The real Purna Lens in the Lens Studio Preview, recorded on 6 December, as two labelled panes. Through the glasses: a hand pinches a whole lamp alight, the head turns left past a window to find the rest, and a thread of light replays the search. Across the table: a stand-in avatar wearing the glasses turns its head and pinches; nobody else sees the lamps. A rail underneath fills through three chapters.">
 <br>
 <sub><b>The real Lens, in the Lens Studio Preview (6 Dec).</b> Left: what the person sees through the glasses. Right: the same moment from across the table, where nobody else sees the lamps. Recorded in the Preview's simulated room, not on the glasses; the narrator's captions are part of the recording.</sub>
 </div>
@@ -380,7 +380,7 @@ Three scripted searchers play the real engine on the same 200 layouts, and the m
 ## How it's built
 
 <div align="center">
-<img src="docs/img/readme/arch-system.png" width="92%" alt="How Purna is built: the Lens calls PurnaEngine; the same engine files run /play in the browser and the tests with the patient bench; sessions go to Purna Family on Cloudflare (Worker, D1, React), read by the family and the therapist.">
+<img src="docs/img/readme/architecture.gif" width="92%" alt="One engine, three homes, drawn as line icons on flowing rails: the Lens on Snap Spectacles and /play in any browser both run PurnaEngine; a session tag rides from the Lens to a Cloudflare Worker, which stores it in D1 and serves the family dashboard and the therapist's 7-day link.">
 <br><br>
 <img src="docs/img/readme/arch-flow.png" width="92%" alt="One session, end to end: 1 light the diyas, 2 a bell from the left, 3 your search replayed, 4 one pinch sends it home, 5 the therapist sets the next one.">
 </div>
@@ -497,7 +497,7 @@ npm run sample -- --post http://localhost:8787 0123456789abcdef0123456789abcdef 
 
 <br>
 
-<a href="https://purna.byharsh.cv/play"><img src="docs/img/readme/outro.gif" width="100%" alt="Clay diyas light up across a dark table, the right side first, then the left. Text: Every diya, on both sides of the table. purna.byharsh.cv, try the table in your browser."></a>
+<a href="https://purna.byharsh.cv/play"><img src="docs/img/readme/outro.gif" width="100%" alt="An oval of clay-lamp lights on a dark table lights up, the right side first, then the left; the name Purna (पूर्ण) glows in the middle with the words means whole, then two pills: purna.byharsh.cv and github.com/harshbhx/purna. A practice tool, not a medical device."></a>
 
 <sub>Built by <a href="https://github.com/harshbhx">Harsh Bhanushali</a> for Learn AR with SPECS · MIT licence · <a href="mailto:harshbhx@gmail.com">harshbhx@gmail.com</a></sub>
 
