@@ -1,0 +1,44 @@
+# Keeps the one-click download current: zips the Lens Studio project (purna.esproj, Assets, Packages)
+# and attaches it to the "lens" release whenever the Lens or the setup scripts change on main.
+# The README's "Open in Lens Studio" pill and setup.sh / setup.ps1 download this file.
+name: Lens download
+
+on:
+  push:
+    branches: [main]
+    paths: [purna.esproj, "Assets/**", "Packages/**", setup.sh, setup.ps1, .github/workflows/lens-zip.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  zip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Purna-Lens.zip
+        run: |
+          mkdir -p out/Purna
+          cp -R purna.esproj Assets Packages LICENSE out/Purna/
+          cat > out/Purna/START-HERE.txt <<'EOF'
+          Purna: the Lens Studio project.
+
+          1. Install Lens Studio 5.25 or newer: https://ar.snap.com/download
+          2. Open purna.esproj in Lens Studio and press Preview. A whole session plays by itself.
+          3. To play it yourself: select DemoDirector in the Scene Hierarchy and untick autoRun.
+             In Interactive Preview, right-drag turns your head and a click is a pinch.
+
+          No glasses needed. Try it in a browser too: https://purna.byharsh.cv/play
+          Code, docs and tests: https://github.com/harshbhx/purna
+          Purna is a practice tool, not a medical device.
+          EOF
+          (cd out && zip -qr Purna-Lens.zip Purna)
+      - name: Attach to the "lens" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view lens >/dev/null 2>&1 || gh release create lens --target "$GITHUB_SHA" --latest=false \
+            --title "Purna Lens project (one-click download)" \
+            --notes "The Lens Studio project, ready to open: unzip and open purna.esproj in Lens Studio 5.25 or newer, or run the one-line setup in the README. Updated automatically from main."
+          gh release upload lens out/Purna-Lens.zip setup.sh setup.ps1 --clobber
