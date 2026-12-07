@@ -4,8 +4,9 @@
 
 <br>
 
+[![फ़िल्म देखें](https://img.shields.io/badge/%E2%96%B6%20Watch%20the%20film-2%3A59%20%C2%B7%20Hindi%20audio-B91C1C?style=for-the-badge&labelColor=17140f&logo=youtube&logoColor=white)](https://youtu.be/00wMHZuHJaA)
 [![Lens Studio में खोलें: एक कदम में](https://img.shields.io/badge/%E2%AC%87%20Lens%20Studio%20%E0%A4%AE%E0%A5%87%E0%A4%82%20%E0%A4%96%E0%A5%8B%E0%A4%B2%E0%A5%87%E0%A4%82-%E0%A4%8F%E0%A4%95%20%E0%A4%95%E0%A4%A6%E0%A4%AE%20%E0%A4%AE%E0%A5%87%E0%A4%82-E8A33D?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/install)
-[![मेज़ आज़माएँ](https://img.shields.io/badge/%E2%96%B6%EF%B8%8E%20%20Try%20the%20table-in%20your%20browser-c2410c?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/play)
+[![मेज़ आज़माएँ](https://img.shields.io/badge/Try%20the%20table-in%20your%20browser-c2410c?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/play)
 [![थेरेपिस्ट व्यू](https://img.shields.io/badge/Therapist%20view-example-1f6feb?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/doctor#demo)
 [![दस्तावेज़](https://img.shields.io/badge/Docs-safety%20first-047857?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/docs)
 
@@ -13,12 +14,14 @@
 [![लाइव साइट](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/live.yml?branch=main&style=flat-square&label=live%20site&logo=cloudflare&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/live.yml)
 ![टेस्ट](https://img.shields.io/badge/tests-401%20passing-047857?style=flat-square&labelColor=17140f)
 ![कवरेज](https://img.shields.io/badge/engine%20coverage-99%25-047857?style=flat-square&labelColor=17140f)
+[![PageSpeed 100](https://img.shields.io/badge/PageSpeed-100%20%C2%B7%20100%20%C2%B7%20100%20%C2%B7%20100-047857?style=flat-square&labelColor=17140f)](https://pagespeed.web.dev/analysis/https-purna-byharsh-cv/tn0bajddngb6w0ewflx5xq?form_factor=mobile)
+![languages](https://img.shields.io/badge/languages-EN%20%C2%B7%20ES%20%C2%B7%20FR%20%C2%B7%20PT%20%C2%B7%20HI-1f6feb?style=flat-square&labelColor=17140f)
 [![WCAG 2.1 AA](https://img.shields.io/badge/WCAG%202.1-AA%20checked-1f6feb?style=flat-square&labelColor=17140f)](ACCESSIBILITY.md)
 [![MIT](https://img.shields.io/badge/license-MIT-c2410c?style=flat-square&labelColor=17140f)](LICENSE)
 
 🌐 [English](README.md) &nbsp;|&nbsp; [Español](README.es.md) &nbsp;|&nbsp; [Français](README.fr.md) &nbsp;|&nbsp; [Português](README.pt.md) &nbsp;|&nbsp; **हिन्दी**
 
-▶ **[फ़िल्म देखें (2:59)](https://youtu.be/00wMHZuHJaA)**, हिन्दी आवाज़ और उपशीर्षक के साथ: YouTube पर ⚙ सेटिंग्स → ऑडियो ट्रैक → हिन्दी चुनें।
+**[फ़िल्म देखें (2:59)](https://youtu.be/00wMHZuHJaA)**, हिन्दी आवाज़ और उपशीर्षक के साथ: YouTube पर ⚙ सेटिंग्स → ऑडियो ट्रैक → हिन्दी चुनें।
 
 [जजों के लिए](JUDGES.md) &nbsp;·&nbsp; [क्या अलग है](#alag) &nbsp;·&nbsp; [एक सत्र](#satra) &nbsp;·&nbsp; [आँकड़े](#ankde) &nbsp;·&nbsp; [शोध](#shodh) &nbsp;·&nbsp; [कैसे बना](#bana) &nbsp;·&nbsp; [सुलभता](ACCESSIBILITY.md)
 

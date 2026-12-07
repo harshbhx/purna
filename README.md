@@ -6,14 +6,21 @@
 
 A Snap Spectacles Lens for people who stop noticing one side of the world after a stroke,<br>and a web app for the family and the therapist around them.
 
-**[▶ Watch the film](https://youtu.be/00wMHZuHJaA)** &nbsp;·&nbsp; **[Try it in your browser](https://purna.byharsh.cv/play)** &nbsp;·&nbsp; **[For judges](JUDGES.md)** &nbsp;·&nbsp; [Therapist view](https://purna.byharsh.cv/doctor#demo) &nbsp;·&nbsp; [Docs](https://purna.byharsh.cv/docs)
+[![Watch the film: 2:59, in five languages](https://img.shields.io/badge/%E2%96%B6%20Watch%20the%20film-2%3A59%20%C2%B7%205%20languages-B91C1C?style=for-the-badge&labelColor=17140f&logo=youtube&logoColor=white)](https://youtu.be/00wMHZuHJaA)
+[![Try the table in your browser](https://img.shields.io/badge/Try%20the%20table-in%20your%20browser-c2410c?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/play)
+[![Open in Lens Studio: one step](https://img.shields.io/badge/%E2%AC%87%20Open%20in%20Lens%20Studio-one%20step-E8A33D?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/install)
+[![For judges: start here](https://img.shields.io/badge/For%20judges-start%20here-1f6feb?style=for-the-badge&labelColor=17140f)](JUDGES.md)
 
-[![Open in Lens Studio: one step, said plainly first](https://img.shields.io/badge/%E2%AC%87%20Open%20in%20Lens%20Studio-one%20step-E8A33D?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/install)
+[![CI](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/ci.yml?branch=main&style=flat-square&label=CI&logo=githubactions&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/ci.yml)
+[![Live site](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/live.yml?branch=main&style=flat-square&label=live%20site&logo=cloudflare&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/live.yml)
+[![Tests: 401 passing](https://img.shields.io/badge/tests-401%20passing-047857?style=flat-square&labelColor=17140f)](#tests-and-quality)
+[![Engine coverage: 99%](https://img.shields.io/badge/engine%20coverage-99%25-047857?style=flat-square&labelColor=17140f)](#tests-and-quality)
+[![PageSpeed: 100 in all four categories](https://img.shields.io/badge/PageSpeed-100%20%C2%B7%20100%20%C2%B7%20100%20%C2%B7%20100-047857?style=flat-square&labelColor=17140f)](https://pagespeed.web.dev/analysis/https-purna-byharsh-cv/tn0bajddngb6w0ewflx5xq?form_factor=mobile)
+[![WCAG 2.1 AA checked](https://img.shields.io/badge/WCAG%202.1-AA%20checked-1f6feb?style=flat-square&labelColor=17140f)](ACCESSIBILITY.md)
+[![Five languages](https://img.shields.io/badge/languages-EN%20%C2%B7%20ES%20%C2%B7%20FR%20%C2%B7%20PT%20%C2%B7%20HI-1f6feb?style=flat-square&labelColor=17140f)](#for-people-who-dont-read-english)
+[![MIT licence](https://img.shields.io/badge/licence-MIT-c2410c?style=flat-square&labelColor=17140f)](LICENSE)
 
-[![CI](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/ci.yml?branch=main&style=flat-square&label=401%20tests&logo=githubactions&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/ci.yml)
-[![PageSpeed: 100 on phone and desktop](https://img.shields.io/badge/PageSpeed-100%20%C2%B7%20100%20%C2%B7%20100%20%C2%B7%20100-0c6?style=flat-square&labelColor=17140f)](https://pagespeed.web.dev/analysis/https-purna-byharsh-cv/tn0bajddngb6w0ewflx5xq?form_factor=mobile)
-[![WCAG 2.1 AA](https://img.shields.io/badge/WCAG%202.1-AA%20checked-1f6feb?style=flat-square&labelColor=17140f)](ACCESSIBILITY.md)
-[![MIT](https://img.shields.io/badge/licence-MIT-c2410c?style=flat-square&labelColor=17140f)](LICENSE)
+[Therapist view](https://purna.byharsh.cv/doctor#demo) &nbsp;·&nbsp; [Docs](https://purna.byharsh.cv/docs) &nbsp;·&nbsp; [What we achieved](#what-we-achieved) &nbsp;·&nbsp; [Accessibility](ACCESSIBILITY.md)
 
 🌐 **English** · [Español](README.es.md) · [Français](README.fr.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md)
 

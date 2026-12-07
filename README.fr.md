@@ -4,8 +4,9 @@
 
 <br>
 
+[![Voir le film](https://img.shields.io/badge/%E2%96%B6%20Voir%20le%20film-2%3A59%20%C2%B7%20en%20fran%C3%A7ais-B91C1C?style=for-the-badge&labelColor=17140f&logo=youtube&logoColor=white)](https://youtu.be/00wMHZuHJaA)
 [![Ouvrir dans Lens Studio : en une étape](https://img.shields.io/badge/%E2%AC%87%20Ouvrir%20dans%20Lens%20Studio-en%20une%20%C3%A9tape-E8A33D?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/install)
-[![Essayer la table](https://img.shields.io/badge/%E2%96%B6%EF%B8%8E%20%20Essayer%20la%20table-dans%20le%20navigateur-c2410c?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/play)
+[![Essayer la table](https://img.shields.io/badge/Essayer%20la%20table-dans%20le%20navigateur-c2410c?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/play)
 [![Vue du thérapeute](https://img.shields.io/badge/Vue%20du%20th%C3%A9rapeute-exemple-1f6feb?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/doctor#demo)
 [![Documentation](https://img.shields.io/badge/Documentation-s%C3%A9curit%C3%A9%20d%E2%80%99abord-047857?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/docs)
 
@@ -13,12 +14,14 @@
 [![Site en ligne](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/live.yml?branch=main&style=flat-square&label=site%20en%20ligne&logo=cloudflare&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/live.yml)
 ![Tests](https://img.shields.io/badge/tests-401%20r%C3%A9ussis-047857?style=flat-square&labelColor=17140f)
 ![Couverture](https://img.shields.io/badge/couverture%20du%20moteur-99%25-047857?style=flat-square&labelColor=17140f)
+[![PageSpeed 100](https://img.shields.io/badge/PageSpeed-100%20%C2%B7%20100%20%C2%B7%20100%20%C2%B7%20100-047857?style=flat-square&labelColor=17140f)](https://pagespeed.web.dev/analysis/https-purna-byharsh-cv/tn0bajddngb6w0ewflx5xq?form_factor=mobile)
+![langues](https://img.shields.io/badge/langues-EN%20%C2%B7%20ES%20%C2%B7%20FR%20%C2%B7%20PT%20%C2%B7%20HI-1f6feb?style=flat-square&labelColor=17140f)
 [![WCAG 2.1 AA](https://img.shields.io/badge/WCAG%202.1-AA%20v%C3%A9rifi%C3%A9-1f6feb?style=flat-square&labelColor=17140f)](ACCESSIBILITY.md)
 [![MIT](https://img.shields.io/badge/licence-MIT-c2410c?style=flat-square&labelColor=17140f)](LICENSE)
 
 🌐 [English](README.md) &nbsp;|&nbsp; [Español](README.es.md) &nbsp;|&nbsp; **Français** &nbsp;|&nbsp; [Português](README.pt.md) &nbsp;|&nbsp; [हिन्दी](README.hi.md)
 
-▶ **[Regardez le film (2:59)](https://youtu.be/00wMHZuHJaA)**, avec voix et sous-titres en français : sur YouTube, ⚙ Paramètres → Piste audio → Français.
+**[Regardez le film (2:59)](https://youtu.be/00wMHZuHJaA)**, avec voix et sous-titres en français : sur YouTube, ⚙ Paramètres → Piste audio → Français.
 
 [Pour le jury](JUDGES.md) &nbsp;·&nbsp; [Ce qui le distingue](#distinct) &nbsp;·&nbsp; [Une séance](#seance) &nbsp;·&nbsp; [Chiffres](#chiffres) &nbsp;·&nbsp; [Recherche](#recherche) &nbsp;·&nbsp; [Construction](#construction) &nbsp;·&nbsp; [Accessibilité](ACCESSIBILITY.md)
 
