@@ -57,6 +57,10 @@ After a stroke on the right side of the brain, about **4 in 10** people stop not
 
 The live review (3 Dec) taught us that the Preview means nothing to someone who has never seen Purna. So here is what each thing is, and why some of it is hard on purpose. (Stills from the film; the full guide is [`devpost/EXPLAIN.md`](devpost/EXPLAIN.md).)
 
+<details>
+<summary><b>Four annotated stills</b>: what is what, hard and easy on purpose, the light, and the view across the table</summary>
+<br>
+
 <table>
 <tr>
 <td width="50%"><img src="docs/img/explain/1-what-is-what.jpg" alt="A still from the real Lens with circles: a lit lamp labelled Whole, so it's lit; a lamp labelled Broken: leave it, with a magnifier showing the missing piece of its rim; and the person's own hand, which pinches to light a lamp."><br><sub><b>What is what.</b> A whole lamp is lit with a pinch; a broken one (a piece of its rim missing) is left dark; the hand is the person's own.</sub></td>
@@ -68,6 +72,8 @@ The live review (3 Dec) taught us that the Preview means nothing to someone who 
 </tr>
 </table>
 
+</details>
+
 **Why glasses?** Paper and tablets only know where you tapped. Glasses share your view, draw in your own room, and leave your body free, so Purna can measure **where you looked**, not just what you found. And because Spectacles only draw in a narrow window, finding the left takes a real **head turn**, which is exactly what neglect makes hard.
 
 0. **A start card, then a short practice.** A card above the table says who Purna is for and what to do, with one big Start button. Then a whole lamp and a broken lamp sit side by side, labelled "Whole: light it" and "Broken: leave it"; pinch the whole one and the round begins. The labels exist only in the practice.
@@ -76,12 +82,18 @@ The live review (3 Dec) taught us that the Preview means nothing to someone who 
 3. **Your search, replayed.** A thread of light retraces the order you lit them, then warm light fills the table where your head pointed. The side you never looked at stays dark.
 4. **How did that feel?** One tap: Fine, Tired or Dizzy. Then four plain tiles, and one pinch sends the session home.
 
+<details>
+<summary><b>Stills: the start card and the practice</b></summary>
+<br>
+
 <table>
 <tr>
 <td width="50%"><img src="docs/img/lens/start-card.jpg" alt="The start card in the Lens Studio Preview, floating above the far edge of the table: Purna, for practice after a stroke with someone beside you, light every whole lamp and leave the broken ones, and a Start button."><br><sub><b>The start card</b>, above the table, never over the lamps.</sub></td>
 <td width="50%"><img src="docs/img/lens/practice.jpg" alt="The practice in the Lens Studio Preview: one whole lamp and one broken lamp side by side, labelled Whole: light it and Broken: leave it."><br><sub><b>The practice:</b> one whole lamp, one broken, labelled once.</sub></td>
 </tr>
 </table>
+
+</details>
 
 After the live review (3 Dec) the Lens was redrawn so it reads in the Preview and on an additive display: a thin outline for the table, lamps on faint warm rings, framed cards, and a demo person at human speed. What changed and why: [`docs/02-DESIGN.md` §10](docs/02-DESIGN.md#10-changes-after-the-live-review-5-dec). The raw 6 Dec Preview recordings are in [`docs/video/6dec`](docs/video/6dec). Checked only in the Preview: logic proven, feel unproven.
 
@@ -148,6 +160,10 @@ The same `Core` runs in Node for the tests and in the browser at [/play](https:/
 
 After the replay, the table becomes an **attention map**: brighter where your head pointed longest. In the therapist's view it becomes a row per session, so maps are compared over time, not one at a time.
 
+<details>
+<summary><b>See a replay and its attention map</b></summary>
+<br>
+
 <div align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/readme/replay-dark.png">
@@ -155,25 +171,43 @@ After the replay, the table becomes an **attention map**: brighter where your he
 </picture>
 </div>
 
+</details>
+
 ### 🪔 Feel what neglect is like
 
 Neglect isn't a dark patch at the edge of sight. The left half of each thing goes missing, the eyes keep sliding back right, and a sound from that side barely registers. [**/play**](https://purna.byharsh.cv/play) lets a family member feel that: on **Strong**, the left of every lamp is gone, the view drifts back right whenever you stop turning, and the bell is quieter.
+
+<details>
+<summary><b>See Feel neglect on Strong</b></summary>
+<br>
 
 <div align="center">
 <img src="docs/img/readme/neglect.gif" width="80%" alt="Feel neglect on Strong in the 3D glasses view: the left half of every diya is missing and the left of the frame is dark. The player turns left, and the view slowly slides back to the right on its own.">
 </div>
 
+</details>
+
 ### 🌐 The whole task in your browser, on the Lens's own engine
 
 No glasses needed. [/play](https://purna.byharsh.cv/play) opens with a clip of what the glasses show and three plain steps, then a 3D dining room where diyas appear only inside the frame the glasses can draw, so you have to turn your head. It runs the same engine files as the Lens.
+
+<details>
+<summary><b>See /play in the browser</b></summary>
+<br>
 
 <div align="center">
 <a href="https://purna.byharsh.cv/play"><img src="docs/img/readme/play.gif" width="80%" alt="Purna on /play in the browser: a clip of what the glasses show beside three plain steps (look around the whole table, light every whole diya, stuck? wait for the bell), then the 3D glasses view: a dark wooden table with clay diyas drawn only inside a bright frame. The player lights diyas, turns the head left, and a beam of light sweeps in from the left."></a>
 </div>
 
+</details>
+
 ### 🩺 The therapist sets the next session
 
 From a 7-day read-only link, the therapist sees every number a cancellation test gives, then picks the next level, the hint delay, how the hint is given (bell, beam or both) and whether the wait adapts. The engine turns that plan into the next session (*"Set by your therapist on 3 Dec"*); loading it on the glasses at the start of a session is the next Lens step. One button prints everything on a single A4 page.
+
+<details>
+<summary><b>See the Set the next session card</b></summary>
+<br>
 
 <div align="center">
 <picture>
@@ -181,6 +215,8 @@ From a 7-day read-only link, the therapist sees every number a cancellation test
   <img src="docs/img/readme/plan-light.png" width="56%" alt="The Set the next session card: level Easy, Standard or Hard, and hint after 4, 6 or 10 seconds, with a Set next session button.">
 </picture>
 </div>
+
+</details>
 
 <details>
 <summary><b>What the therapist gets</b>: the measures, the one-page summary and the family's dashboard</summary>
@@ -225,9 +261,15 @@ sequenceDiagram
 
 About half of stroke survivors live with fatigue. Every session ends with **Fine, Tired or Dizzy**, on the glasses too; Dizzy shows stop-and-rest advice and makes the next session Easy. No score, no timer, no failure sound. At /play, **pause** stops the clock and a break is suggested after 10 minutes; an open-palm pause on the glasses is next.
 
+<details>
+<summary><b>See the warm-up and the comfort check</b></summary>
+<br>
+
 <div align="center">
 <img src="docs/img/readme/wellbeing.gif" width="80%" alt="A session on /play: the line-halving warm-up, where the player marks the middle of five lines, then picking apples, a pause with the clock stopped, and the end card where the player taps Tired; the report card lists line halving, rests and Felt: Tired.">
 </div>
+
+</details>
 
 ### ♿ Accessible because it has to be
 
@@ -381,8 +423,12 @@ Three scripted searchers play the real engine on the same 200 layouts, and the m
 
 <sub><b>Simulated players, not patients</b>: this shows the measures separate search styles, not that Purna helps anyone. Details: <a href="https://purna.byharsh.cv/docs#results">Results so far</a>.</sub>
 
+<div align="center">
+<img src="docs/img/readme/bench.gif" width="92%" alt="The report tells three ways of searching apart, for three simulated searchers on 200 layouts each: left lamps found 100%, 65% and 100%; hints needed 0, 2.9 and 0; broken-on-left lamps lit 0, 0 and 5.6; head turned left 27, 16 and 29 degrees.">
+</div>
+
 <details>
-<summary><b>The bench as a chart</b></summary>
+<summary><b>The same chart as CI draws it</b> (<code>cd tools &amp;&amp; npm run chart</code>)</summary>
 <br>
 
 <img src="docs/img/bench.svg" alt="Bar charts over 200 simulated sessions per player. Left diyas found: healthy 100%, left neglect 65%, object neglect 100%. Hints needed: 0, 2.9, 0. Chipped-on-left diyas lit: 0, 0, 5.6. Head turned left: 27°, 16°, 29°.">
@@ -395,9 +441,17 @@ Three scripted searchers play the real engine on the same 200 layouts, and the m
 
 <div align="center">
 <img src="docs/img/readme/architecture.gif" width="92%" alt="One engine, three homes, drawn as line icons on flowing rails: the Lens on Snap Spectacles and /play in any browser both run PurnaEngine; a session tag rides from the Lens to a Cloudflare Worker, which stores it in D1 and serves the family dashboard and the therapist's 7-day link.">
-<br><br>
+</div>
+
+<details>
+<summary><b>One session, end to end</b></summary>
+<br>
+
+<div align="center">
 <img src="docs/img/readme/arch-flow.png" width="92%" alt="One session, end to end: 1 light the diyas, 2 a bell from the left, 3 your search replayed, 4 one pinch sends it home, 5 the therapist sets the next one.">
 </div>
+
+</details>
 
 <details>
 <summary><b>The same, as diagrams in code</b></summary>
