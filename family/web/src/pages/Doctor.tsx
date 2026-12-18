@@ -16,7 +16,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { api, takeFragment } from "@/lib/api";
 import { toCsv } from "@/lib/csv";
 import { fix, fmtDate, titleCase } from "@/lib/format";
-import { BELL_WORDS, COMFORT_WORDS, CUE_WORDS, dayToDay, measures, patientSide, progress, sessionSide, soundCheckLine, therapistRows } from "@/lib/session";
+import { BELL_WORDS, COMFORT_WORDS, CUE_WORDS, dayToDay, measures, patientSide, PLAYED_KEY, progress, sessionSide, soundCheckLine, therapistRows } from "@/lib/session";
 import { SummarySheet } from "@/components/purna/summary-sheet";
 import { LookChart } from "@/components/purna/look-chart";
 import { briefOf, chooseNext, HINT_DELAYS, PRESET_CHOICES, suggestNext } from "../../../../Assets/Scripts/Core/Next";
@@ -34,7 +34,7 @@ const isDemo = () => typeof location !== "undefined" && (location.hash === "#dem
 const isPlayed = () => typeof location !== "undefined" && location.hash === "#played";
 
 function playedSessions(): SessionJson[] {
-  try { return JSON.parse(sessionStorage.getItem("purna.played") || "[]") as SessionJson[]; } catch { return []; }
+  try { return JSON.parse(sessionStorage.getItem(PLAYED_KEY) || "[]") as SessionJson[]; } catch { return []; }
 }
 
 function readToken(): string | null {

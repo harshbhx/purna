@@ -9,6 +9,18 @@ import { findsAfterHint, foundBeforeHint } from "../../../../Assets/Scripts/Core
  * Where the search started, in words: "Left third (−0.62)". In cancellation tests the starting point is among
  * the most sensitive signs of neglect (Azouvi et al., 2002). Null if nothing was lit.
  */
+/** Rounds played on /play or /xr in this tab (newest first, up to 9), for /doctor#played. */
+export const PLAYED_KEY = "purna.played";
+
+/** Keeps a played round for the therapist view; `replaceFirst` swaps in an updated copy of the newest one. */
+export function savePlayed(s: SessionJson, replaceFirst: boolean): void {
+  try {
+    const prev = JSON.parse(sessionStorage.getItem(PLAYED_KEY) || "[]") as SessionJson[];
+    const rest = replaceFirst && prev[0]?.sessionId === s.sessionId ? prev.slice(1) : prev;
+    sessionStorage.setItem(PLAYED_KEY, JSON.stringify([s, ...rest].slice(0, 9)));
+  } catch { /* private mode */ }
+}
+
 export function startWords(s: SessionJson): string | null {
   const x = searchStart(NEAR_FIELD, s.near.items, s.near.events);
   if (x === null) return null;
