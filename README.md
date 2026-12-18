@@ -13,7 +13,7 @@ A Snap Spectacles Lens for people who stop noticing one side of the world after 
 
 [![CI](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/ci.yml?branch=main&style=flat-square&label=CI&logo=githubactions&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/ci.yml)
 [![Live site](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/live.yml?branch=main&style=flat-square&label=live%20site&logo=cloudflare&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/live.yml)
-[![Tests: 401 passing](https://img.shields.io/badge/tests-401%20passing-047857?style=flat-square&labelColor=17140f)](#tests-and-quality)
+[![Tests: 424 passing](https://img.shields.io/badge/tests-424%20passing-047857?style=flat-square&labelColor=17140f)](#tests-and-quality)
 [![Engine coverage: 99%](https://img.shields.io/badge/engine%20coverage-99%25-047857?style=flat-square&labelColor=17140f)](#tests-and-quality)
 [![PageSpeed: 100 in all four categories](https://img.shields.io/badge/PageSpeed-100%20%C2%B7%20100%20%C2%B7%20100%20%C2%B7%20100-047857?style=flat-square&labelColor=17140f)](https://pagespeed.web.dev/analysis/https-purna-byharsh-cv/tn0bajddngb6w0ewflx5xq?form_factor=mobile)
 [![WCAG 2.1 AA checked](https://img.shields.io/badge/WCAG%202.1-AA%20checked-1f6feb?style=flat-square&labelColor=17140f)](ACCESSIBILITY.md)
@@ -39,7 +39,7 @@ After a stroke on the right side of the brain, about **4 in 10** people stop not
 
 <br>
 
-**40** research findings behind it &nbsp;·&nbsp; **200** emails to the people who study neglect &nbsp;·&nbsp; **28** wrote back, and counting &nbsp;·&nbsp; **18** changes from their feedback &nbsp;·&nbsp; **401** tests
+**40** research findings behind it &nbsp;·&nbsp; **200** emails to the people who study neglect &nbsp;·&nbsp; **28** wrote back, and counting &nbsp;·&nbsp; **18** changes from their feedback &nbsp;·&nbsp; **424** tests
 
 <br>
 
@@ -56,6 +56,7 @@ After a stroke on the right side of the brain, about **4 in 10** people stop not
 ### A complete loop, not a demo
 - **The Lens** on Snap Spectacles, built with CLAD and run end to end in the Lens Studio Preview. [See it](#the-lens)
 - **The same task in any browser** at [/play](https://purna.byharsh.cv/play), on the Lens's own engine, plus **Feel neglect** for families. [More](#the-whole-task-in-your-browser-on-the-lenss-own-engine)
+- **The same task in a headset** at [/xr](https://purna.byharsh.cv/xr): Meta Quest, Android XR or an Android phone, from the browser. [More](#in-a-headset)
 - **Purna Family**, where the family follows along in plain words and the therapist gets every number and [sets the next session](#the-therapist-sets-the-next-session).
 
 ### Shaped by the people who study neglect
@@ -65,7 +66,7 @@ After a stroke on the right side of the brain, about **4 in 10** people stop not
 
 ### Grounded in research, tested like a product
 - **40** published findings behind the design, each with its source. [The research](#started-from-the-research)
-- **401** tests, **99%** line coverage of the engine, and a bench of simulated players that shows the measures tell search styles apart. [The measures](#does-it-measure-what-it-should)
+- **424** tests, **99%** line coverage of the engine, and a bench of simulated players that shows the measures tell search styles apart. [The measures](#does-it-measure-what-it-should)
 - **100/100** in all four PageSpeed Insights categories, on phone and desktop, and **WCAG 2.1 AA** checked on every pull request. [Tests](#tests-and-quality)
 
 ### For people who don't read English
@@ -161,6 +162,7 @@ Open **[purna.byharsh.cv/install](https://purna.byharsh.cv/install)**: it finds 
 | **macOS** (Terminal) | `curl -fsSL https://purna.byharsh.cv/install.sh \| bash` |
 | **Windows** (PowerShell) | `irm https://purna.byharsh.cv/install.ps1 \| iex` |
 | **No Lens Studio, or Linux** | Play the same engine in your browser: [purna.byharsh.cv/play](https://purna.byharsh.cv/play) |
+| **A Meta Quest or Android XR headset** | Open [purna.byharsh.cv/xr](https://purna.byharsh.cv/xr) in the headset's browser |
 
 No admin rights, nothing changed outside that folder, and no glasses needed: press **Preview** and a whole session plays by itself. The scripts are short enough to read first: [`setup.sh`](setup.sh), [`setup.ps1`](setup.ps1). Rather not use a terminal? The same page downloads the [zip](https://github.com/harshbhx/purna/releases/download/lens/Purna-Lens.zip) after saying what's in it; unzip it and open `purna.esproj`. The download is rebuilt from `main` whenever the Lens changes.
 
@@ -255,6 +257,10 @@ No glasses needed. [/play](https://purna.byharsh.cv/play) opens with a clip of w
 </div>
 
 </details>
+
+### In a headset
+
+[**/xr**](https://purna.byharsh.cv/xr) takes the same table to a Meta Quest, an Android XR headset or an Android phone, straight from the browser with nothing to install: the diyas sit on your real table and the bell rings from the left in the room around you. So far it's checked in an emulated Quest 3 only, not on a real headset.
 
 ### The therapist sets the next session
 
@@ -582,8 +588,8 @@ The attention map splits the 70 cm table into 14 strips; a head yaw $\theta$ (po
 |---|---|:-:|---|
 | Engine + bench | `cd tools && npm test` | 143 | Layout on 500 seeds × 3 levels, hint timing, the adaptive wait, bell-only and beam-only hints, the sound check, metrics, attention map, next session, left and right sides, bell loudness, line halving and correcting a mark, pause and breaks, comfort, slips, large layout, sounds. 99% line coverage |
 | Worker + D1 | `cd family && npm test` | 88 | Every API route and error, field-by-field validation (line halving, rests, comfort, slips, cue mode, waits and sound check too), the engine → server contract, rate limits, retention, the therapist plan |
-| Web app | `npm run test:web` | 94 | Components in jsdom, the attention map over time, the browser table on the real engine, the plan form with the hint choice, the one-page summary, theme switch, docs, five languages |
-| End to end | `npm run test:e2e` | 66 × 2 | Real Chrome on phone and desktop: every flow, a real 404 page, a server that is down, blocked storage, a 320 px screen, the sound check and beam-only hint, line halving, pause, comfort check, the printed summary, keyboard only, axe in light and dark |
+| Web app | `npm run test:web` | 118 | Components in jsdom, the attention map over time, the browser table on the real engine, the plan form with the hint choice, the one-page summary, theme switch, docs, five languages |
+| End to end | `npm run test:e2e` | 75 × 2 | Real Chrome on phone and desktop: every flow, a real 404 page, a server that is down, blocked storage, a 320 px screen, the sound check and beam-only hint, line halving, pause, comfort check, the printed summary, keyboard only, axe in light and dark |
 
 <details>
 <summary><b>Run it yourself</b></summary>

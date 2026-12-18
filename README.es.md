@@ -12,7 +12,7 @@
 
 [![CI](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/ci.yml?branch=main&style=flat-square&label=CI&logo=githubactions&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/ci.yml)
 [![Sitio en vivo](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/live.yml?branch=main&style=flat-square&label=sitio%20en%20vivo&logo=cloudflare&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/live.yml)
-![Pruebas](https://img.shields.io/badge/pruebas-401%20correctas-047857?style=flat-square&labelColor=17140f)
+![Pruebas](https://img.shields.io/badge/pruebas-424%20correctas-047857?style=flat-square&labelColor=17140f)
 ![Cobertura](https://img.shields.io/badge/cobertura%20del%20motor-99%25-047857?style=flat-square&labelColor=17140f)
 [![PageSpeed 100](https://img.shields.io/badge/PageSpeed-100%20%C2%B7%20100%20%C2%B7%20100%20%C2%B7%20100-047857?style=flat-square&labelColor=17140f)](https://pagespeed.web.dev/analysis/https-purna-byharsh-cv/tn0bajddngb6w0ewflx5xq?form_factor=mobile)
 ![idiomas](https://img.shields.io/badge/idiomas-EN%20%C2%B7%20ES%20%C2%B7%20FR%20%C2%B7%20PT%20%C2%B7%20HI-1f6feb?style=flat-square&labelColor=17140f)
@@ -86,6 +86,10 @@ La negligencia no es una mancha oscura al borde de la vista. Falta la mitad izqu
 
 </td>
 <td width="50%" valign="top">
+
+### En un visor
+
+[**/xr**](https://purna.byharsh.cv/xr) lleva la misma mesa a un Meta Quest, a un visor Android XR o a un móvil Android, desde el navegador y sin instalar nada: las diyas se colocan sobre tu mesa real y la campana suena desde la izquierda, en la habitación. Por ahora solo se ha probado en un Quest 3 emulado, no en un visor real.
 
 ### Documentación que se explica sola
 
@@ -171,7 +175,7 @@ Un botón imprime en una sola hoja A4 todo lo que necesita el terapeuta: totales
 | Cabeza sobre la mitad izquierda de la mesa | 49,9 % | **4,4 %** | 51,9 % |
 | Partir líneas, desviación media (100 disposiciones) | −0,1 % | **+17,4 %** | +5,0 % |
 
-<sub>Tres buscadores simulados juegan con el motor real sobre las mismas 200 mesas. <b>Jugadores simulados, no pacientes</b>: esto muestra que las medidas distinguen estilos de búsqueda, no que Purna ayude a nadie. Se ejecutan 401 pruebas automáticas en cada cambio.</sub>
+<sub>Tres buscadores simulados juegan con el motor real sobre las mismas 200 mesas. <b>Jugadores simulados, no pacientes</b>: esto muestra que las medidas distinguen estilos de búsqueda, no que Purna ayude a nadie. Se ejecutan 424 pruebas automáticas en cada cambio.</sub>
 
 <a id="investigacion"></a>
 

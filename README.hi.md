@@ -12,7 +12,7 @@
 
 [![CI](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/ci.yml?branch=main&style=flat-square&label=CI&logo=githubactions&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/ci.yml)
 [![लाइव साइट](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/live.yml?branch=main&style=flat-square&label=live%20site&logo=cloudflare&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/live.yml)
-![टेस्ट](https://img.shields.io/badge/tests-401%20passing-047857?style=flat-square&labelColor=17140f)
+![टेस्ट](https://img.shields.io/badge/tests-424%20passing-047857?style=flat-square&labelColor=17140f)
 ![कवरेज](https://img.shields.io/badge/engine%20coverage-99%25-047857?style=flat-square&labelColor=17140f)
 [![PageSpeed 100](https://img.shields.io/badge/PageSpeed-100%20%C2%B7%20100%20%C2%B7%20100%20%C2%B7%20100-047857?style=flat-square&labelColor=17140f)](https://pagespeed.web.dev/analysis/https-purna-byharsh-cv/tn0bajddngb6w0ewflx5xq?form_factor=mobile)
 ![languages](https://img.shields.io/badge/languages-EN%20%C2%B7%20ES%20%C2%B7%20FR%20%C2%B7%20PT%20%C2%B7%20HI-1f6feb?style=flat-square&labelColor=17140f)
@@ -86,6 +86,10 @@
 
 </td>
 <td width="50%" valign="top">
+
+### हेडसेट में
+
+[**/xr**](https://purna.byharsh.cv/xr) वही मेज़ Meta Quest, Android XR हेडसेट या Android फ़ोन में ले आता है, सीधे ब्राउज़र से, कुछ इंस्टॉल किए बिना: दीये आपकी असली मेज़ पर रखे जाते हैं और घंटी कमरे में बाईं ओर से बजती है। अभी तक इसे सिर्फ़ एक एमुलेटेड Quest 3 में जाँचा गया है, असली हेडसेट पर नहीं।
 
 ### ख़ुद समझाने वाले दस्तावेज़
 
@@ -171,7 +175,7 @@
 | मेज़ के बाएँ आधे पर सिर | 49.9% | **4.4%** | 51.9% |
 | रेखा बाँटना, औसत झुकाव (100 व्यवस्थाएँ) | −0.1% | **+17.4%** | +5.0% |
 
-<sub>तीन नक़ली खोजकर्ता असली इंजन पर उन्हीं 200 मेज़ों पर खेलते हैं। <b>ये नक़ली खिलाड़ी हैं, मरीज़ नहीं</b>: इससे पता चलता है कि माप खोज के तरीक़ों को अलग कर पाते हैं, यह नहीं कि पूर्ण किसी की मदद करता है। हर बदलाव पर 401 स्वचालित टेस्ट चलते हैं।</sub>
+<sub>तीन नक़ली खोजकर्ता असली इंजन पर उन्हीं 200 मेज़ों पर खेलते हैं। <b>ये नक़ली खिलाड़ी हैं, मरीज़ नहीं</b>: इससे पता चलता है कि माप खोज के तरीक़ों को अलग कर पाते हैं, यह नहीं कि पूर्ण किसी की मदद करता है। हर बदलाव पर 424 स्वचालित टेस्ट चलते हैं।</sub>
 
 <a id="shodh"></a>
 
