@@ -12,7 +12,7 @@
 
 [![CI](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/ci.yml?branch=main&style=flat-square&label=CI&logo=githubactions&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/ci.yml)
 [![Site no ar](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/live.yml?branch=main&style=flat-square&label=site%20no%20ar&logo=cloudflare&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/live.yml)
-![Testes](https://img.shields.io/badge/testes-401%20passando-047857?style=flat-square&labelColor=17140f)
+![Testes](https://img.shields.io/badge/testes-424%20passando-047857?style=flat-square&labelColor=17140f)
 ![Cobertura](https://img.shields.io/badge/cobertura%20do%20motor-99%25-047857?style=flat-square&labelColor=17140f)
 [![PageSpeed 100](https://img.shields.io/badge/PageSpeed-100%20%C2%B7%20100%20%C2%B7%20100%20%C2%B7%20100-047857?style=flat-square&labelColor=17140f)](https://pagespeed.web.dev/analysis/https-purna-byharsh-cv/tn0bajddngb6w0ewflx5xq?form_factor=mobile)
 ![idiomas](https://img.shields.io/badge/idiomas-EN%20%C2%B7%20ES%20%C2%B7%20FR%20%C2%B7%20PT%20%C2%B7%20HI-1f6feb?style=flat-square&labelColor=17140f)
@@ -86,6 +86,10 @@ Negligência não é uma mancha escura na borda da visão. Some a metade esquerd
 
 </td>
 <td width="50%" valign="top">
+
+### Em um headset
+
+[**/xr**](https://purna.byharsh.cv/xr) leva a mesma mesa para um Meta Quest, um headset Android XR ou um celular Android, pelo navegador e sem instalar nada: as diyas ficam sobre a sua mesa de verdade e o sino toca da esquerda, no ambiente. Por enquanto, testado só em um Quest 3 emulado, ainda não em um headset de verdade.
 
 ### Documentação que se explica
 
@@ -171,7 +175,7 @@ Um botão imprime numa única folha A4 tudo o que o terapeuta precisa: totais, m
 | Cabeça na metade esquerda da mesa | 49,9% | **4,4%** | 51,9% |
 | Divisão de linhas, desvio médio (100 disposições) | −0,1% | **+17,4%** | +5,0% |
 
-<sub>Três buscadores simulados jogam com o motor real nas mesmas 200 mesas. <b>Jogadores simulados, não pacientes</b>: isso mostra que as medidas separam estilos de busca, não que Purna ajude alguém. 401 testes automáticos rodam a cada mudança.</sub>
+<sub>Três buscadores simulados jogam com o motor real nas mesmas 200 mesas. <b>Jogadores simulados, não pacientes</b>: isso mostra que as medidas separam estilos de busca, não que Purna ajude alguém. 424 testes automáticos rodam a cada mudança.</sub>
 
 <a id="pesquisa"></a>
 

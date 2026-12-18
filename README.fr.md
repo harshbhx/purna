@@ -12,7 +12,7 @@
 
 [![CI](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/ci.yml?branch=main&style=flat-square&label=CI&logo=githubactions&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/ci.yml)
 [![Site en ligne](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/live.yml?branch=main&style=flat-square&label=site%20en%20ligne&logo=cloudflare&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/live.yml)
-![Tests](https://img.shields.io/badge/tests-401%20r%C3%A9ussis-047857?style=flat-square&labelColor=17140f)
+![Tests](https://img.shields.io/badge/tests-424%20r%C3%A9ussis-047857?style=flat-square&labelColor=17140f)
 ![Couverture](https://img.shields.io/badge/couverture%20du%20moteur-99%25-047857?style=flat-square&labelColor=17140f)
 [![PageSpeed 100](https://img.shields.io/badge/PageSpeed-100%20%C2%B7%20100%20%C2%B7%20100%20%C2%B7%20100-047857?style=flat-square&labelColor=17140f)](https://pagespeed.web.dev/analysis/https-purna-byharsh-cv/tn0bajddngb6w0ewflx5xq?form_factor=mobile)
 ![langues](https://img.shields.io/badge/langues-EN%20%C2%B7%20ES%20%C2%B7%20FR%20%C2%B7%20PT%20%C2%B7%20HI-1f6feb?style=flat-square&labelColor=17140f)
@@ -86,6 +86,10 @@ La négligence n’est pas une tache sombre au bord de la vue. La moitié gauche
 
 </td>
 <td width="50%" valign="top">
+
+### Dans un casque
+
+[**/xr**](https://purna.byharsh.cv/xr) porte la même table dans un Meta Quest, un casque Android XR ou un téléphone Android, depuis le navigateur, sans rien installer : les diyas se posent sur votre vraie table et la cloche sonne depuis la gauche, dans la pièce. Pour l’instant, testé seulement dans un Quest 3 émulé, pas encore sur un vrai casque.
 
 ### Une documentation qui s’explique d’elle-même
 
@@ -171,7 +175,7 @@ Un bouton imprime sur une seule page A4 tout ce dont le thérapeute a besoin : t
 | Tête sur la moitié gauche de la table | 49,9 % | **4,4 %** | 51,9 % |
 | Bissection, écart moyen (100 dispositions) | −0,1 % | **+17,4 %** | +5,0 % |
 
-<sub>Trois chercheurs simulés jouent avec le vrai moteur sur les mêmes 200 tables. <b>Joueurs simulés, pas des patients</b> : cela montre que les mesures distinguent les styles de recherche, pas que Purna aide qui que ce soit. 401 tests automatiques tournent à chaque modification.</sub>
+<sub>Trois chercheurs simulés jouent avec le vrai moteur sur les mêmes 200 tables. <b>Joueurs simulés, pas des patients</b> : cela montre que les mesures distinguent les styles de recherche, pas que Purna aide qui que ce soit. 424 tests automatiques tournent à chaque modification.</sub>
 
 <a id="recherche"></a>
 

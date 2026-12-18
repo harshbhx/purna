@@ -19,7 +19,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { HowItWorks } from "@/components/purna/how-it-works";
 import { OBJECTS, sideWord } from "@/lib/objects";
 import { SpotTheWhole } from "@/components/purna/spot-the-whole";
-import { BELL_WORDS, bisectWords, CUE_WORDS, measures } from "@/lib/session";
+import { BELL_WORDS, bisectWords, CUE_WORDS, measures, savePlayed } from "@/lib/session";
 import type { SessionJson } from "@/lib/types";
 import type { BisectLine } from "../../../../Assets/Scripts/Core/Bisect";
 import { makeSessionId, PurnaEngine } from "../../../../Assets/Scripts/Core/PurnaEngine";
@@ -38,7 +38,6 @@ const VIEW = 37;
 /** How far the head can turn here, as the centre of the view in cm. */
 const REACH = 20;
 const BEAM_OPACITY = [0, 0.35, 0.6, 0.9];
-export const PLAYED_KEY = "purna.played";
 /** Practice in this browser tab so far (seconds), for the "time for a break" suggestion. */
 export const ACTIVE_KEY = "purna.activeS";
 
@@ -148,14 +147,6 @@ export function Play() {
   const { unlock, play } = useSounds();
   const now = () => (performance.now() - t0.current) / 1000;
 
-  const saveSession = useCallback((s: SessionJson, replaceFirst: boolean) => {
-    try {
-      const prev = JSON.parse(sessionStorage.getItem(PLAYED_KEY) || "[]") as SessionJson[];
-      const rest = replaceFirst && prev[0]?.sessionId === s.sessionId ? prev.slice(1) : prev;
-      sessionStorage.setItem(PLAYED_KEY, JSON.stringify([s, ...rest].slice(0, 9)));
-    } catch { /* private mode */ }
-  }, []);
-
   const finishTask = useCallback(() => {
     const e = engine.current;
     if (!e) return;
@@ -165,8 +156,8 @@ export function Play() {
     setComfortState(null);
     setStage("done");
     setPaused(false);
-    saveSession(s, false);
-  }, [saveSession]);
+    savePlayed(s, false);
+  }, []);
 
   function start() {
     void unlock(); // sounds load in the background; the table never waits for them
@@ -433,7 +424,7 @@ export function Play() {
     const s = e.report(started.current, session.sessionId) as SessionJson;
     setComfortState(c);
     setSession(s);
-    saveSession(s, true);
+    savePlayed(s, true);
   }
 
   const e = engine.current;
@@ -478,6 +469,7 @@ export function Play() {
                 <Button id="play-start" size="lg" onClick={start}><PlayIcon />Start</Button>
                 <span className="text-[14px] text-muted-foreground">About four minutes.{cueMode !== "light" ? ` Headphones help: the bell comes from your ${sw}.` : ""} Pause any time.</span>
               </div>
+              <p id="play-xr" className="m-0 -mt-3 text-[14px] text-muted-foreground">Have a Meta Quest or an Android XR headset? Open <a href="/xr">purna.byharsh.cv/xr</a> in its browser to play on your own table.</p>
               <Collapsible id="play-settings" open={settingsOpen} onOpenChange={setSettingsOpen}>
                 <CollapsibleTrigger className="group flex h-11 w-full items-center justify-between rounded-xl border border-border px-3.5 text-[15px] font-medium hover:bg-muted">
                   Settings for the therapist<ChevronDown className="size-4 transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" />

@@ -34,6 +34,7 @@ export default defineConfig({
         join: resolve(web, "join.html"),
         docs: resolve(web, "docs.html"),
         play: resolve(web, "play.html"),
+        xr: resolve(web, "xr.html"),
         install: resolve(web, "install.html"),
         notfound: resolve(web, "404.html"),
       },
@@ -44,6 +45,8 @@ export default defineConfig({
           if (/[\\/](react|react-dom|scheduler)[\\/]/.test(id)) return "react";
           if (/[\\/](motion|motion-dom|motion-utils|framer-motion)[\\/]/.test(id)) return "motion";
           // three.js stays in its own chunk, fetched only when the 3D glasses view opens on /play.
+          // The headset view's extras (the reflection room) only load on /xr.
+          if (/[\\/]three[\\/]examples[\\/]/.test(id)) return "three-xr";
           if (/[\\/]three[\\/]/.test(id)) return "three";
           // The hero's sky shader loads after first paint, in its own chunk.
           if (id.includes("@radix-ui") || id.includes("@floating-ui") || id.includes("react-remove-scroll")) return "radix";
