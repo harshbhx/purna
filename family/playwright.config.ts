@@ -14,6 +14,9 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
     channel: "chrome",
+    // Runners have no GPU. Newer Chrome no longer falls back to software WebGL by itself, and without WebGL the 3D
+    // glasses view on /play and the headset view on /xr can't run; this flag turns the fallback back on.
+    launchOptions: { args: ["--enable-unsafe-swiftshader"] },
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },
