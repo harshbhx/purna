@@ -469,6 +469,7 @@ export function Play() {
                 <Button id="play-start" size="lg" onClick={start}><PlayIcon />Start</Button>
                 <span className="text-[14px] text-muted-foreground">About four minutes.{cueMode !== "light" ? ` Headphones help: the bell comes from your ${sw}.` : ""} Pause any time.</span>
               </div>
+              <p id="play-xr" className="m-0 -mt-3 text-[14px] text-muted-foreground">Have a Meta Quest or an Android XR headset? Open <a href="/xr">purna.byharsh.cv/xr</a> in its browser to play on your own table.</p>
               <Collapsible id="play-settings" open={settingsOpen} onOpenChange={setSettingsOpen}>
                 <CollapsibleTrigger className="group flex h-11 w-full items-center justify-between rounded-xl border border-border px-3.5 text-[15px] font-medium hover:bg-muted">
                   Settings for the therapist<ChevronDown className="size-4 transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" />
