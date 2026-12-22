@@ -2,7 +2,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
-const alertVariants = cva("flex items-start gap-3 rounded-xl px-4 py-3 text-[15px] leading-relaxed [&>svg]:mt-0.5 [&>svg]:size-[18px] [&>svg]:shrink-0", {
+const alertVariants = cva("flex items-start gap-3 rounded-2xl px-5 py-4 text-[17px] leading-normal [&>svg]:mt-0.5 [&>svg]:size-[18px] [&>svg]:shrink-0", {
   variants: {
     variant: {
       default: "bg-muted text-foreground",

@@ -4,7 +4,7 @@
 // and notes, how to read the numbers, a line for the clinician to sign, and a footer that says plainly what Purna
 // is not. One fixed A4 layout; only the values change. Hidden on screen; "Print or save as PDF" shows only this.
 import { createPortal } from "react-dom";
-import { DiyaMark } from "@/components/purna/logo";
+import { Mark } from "@/components/purna/logo";
 import { Replay } from "@/components/purna/replay";
 import { TrendChart } from "@/components/purna/trend-chart";
 import { fmtDate, titleCase } from "@/lib/format";
@@ -65,7 +65,7 @@ export function SummarySheet({ name, sessions, plan, notes, note, source }: { na
     <article id="summary-sheet" aria-hidden="true" className="summary-sheet">
       <header className="ss-letter">
         <div className="ss-brand">
-          <DiyaMark className="ss-mark" />
+          <Mark className="ss-mark" />
           <div>
             <p className="ss-word">Purna <span lang="hi">पूर्ण</span></p>
             <p className="ss-kicker">Practice report for spatial neglect</p>

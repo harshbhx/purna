@@ -1,7 +1,9 @@
 @import "tailwindcss";
-/* Type: Atkinson Hyperlegible Next and Mono (Braille Institute, SIL OFL 1.1), drawn for people with low vision, for
-   everything; Mukta (Ek Type, SIL OFL 1.1) for Devanagari. Bundled by Vite and served from this site; nothing is
-   fetched from another host. */
+/* Type: Gabarito (Naipe Foundry, SIL OFL 1.1) for names, headlines and big numbers: round like the petals of the mark.
+   Atkinson Hyperlegible Next and Mono (Braille Institute, SIL OFL 1.1), drawn for people with low vision, for everything
+   people read; Mukta (Ek Type, SIL OFL 1.1) for Devanagari. Bundled by Vite and served from this site; nothing is fetched
+   from another host. */
+@import "@fontsource-variable/gabarito";
 @import "@fontsource-variable/atkinson-hyperlegible-next";
 @import "@fontsource-variable/atkinson-hyperlegible-mono";
 @import "@fontsource/mukta/devanagari-400.css";
@@ -16,114 +18,121 @@
   }
 }
 
-/* Purna's colours come from one table at night: moonlight on one side, lamplight on the other.
-   - ink: the moonlit side. Text, and the cool grey of quiet surfaces (hue 265).
-   - flame and ember: the lamplit side. Flame is light (never text on white); ember is fired clay, for actions.
-   - night: the dark wood of the table itself, for the picture on the home page and the foot of every page.
-   Sides keep their meaning in every chart: left = lamplight amber, right = moonlight blue. */
+/* Purna's colours are one marigold at night (docs/brand/README.md).
+   - night: ink, dark panels, and the table you play on.
+   - marigold: the lit petal, and the side we help people find. A colour for shapes and big areas; never text on white.
+   - dusk and petal: the quiet surfaces, one cool and one warm.
+   - violet: links, and the other side in every chart.
+   Sides keep their meaning everywhere: left = marigold (amber where it's a thin line on white), right = violet. */
 :root {
-  --ink-950: oklch(0.165 0.022 265);
-  --ink-900: oklch(0.195 0.025 265);
-  --ink-850: oklch(0.225 0.027 265);
-  --ink-800: oklch(0.26 0.028 265);
-  --flame-300: oklch(0.88 0.11 80);
-  --flame-400: oklch(0.83 0.145 74);
-  --flame-500: oklch(0.79 0.157 68);
-  --ember-500: oklch(0.66 0.17 45);
-  --ember-600: oklch(0.545 0.16 43);
-  --moon-400: oklch(0.76 0.11 262);
-  --moon-600: oklch(0.52 0.15 262);
-  --wood-950: oklch(0.148 0.012 55);
-  --wood-900: oklch(0.19 0.016 55);
+  --night: #2a1140;
+  --night-950: #170a26;
+  --night-900: #1f1030;
+  --night-700: #3b1f58;
+  --night-line: #553a73;
+  --marigold: #ffb11a;
+  --marigold-hot: #ffc24a;
+  --amber: #c97400;
+  --violet: #5b2f8f;
+  --lilac: #c8a9f0;
+  --dusk: #f4effa;
+  --dusk-deep: #e6dcf3;
+  --petal: #fff3da;
+  --petal-deep: #ffe2a3;
 
-  --background: oklch(1 0 0);
-  --surface: oklch(0.967 0.006 262);
-  --foreground: oklch(0.225 0.028 265);
-  --muted: oklch(0.945 0.008 262);
-  --muted-foreground: oklch(0.455 0.024 264);
-  --border: oklch(0.898 0.01 262);
-  --input: oklch(0.72 0.018 262);
-  --ring: var(--moon-600);
-  --primary: var(--ember-600);
-  --primary-foreground: oklch(1 0 0);
-  --card: oklch(1 0 0);
-  --link: oklch(0.5 0.15 41);
-  --flame: var(--flame-500);
-  --night: var(--wood-950);
-  --night-foreground: oklch(0.965 0.012 85);
-  --night-muted: oklch(0.82 0.018 80);
-  --left: oklch(0.62 0.17 50);
-  --right: var(--moon-600);
-  --success: oklch(0.45 0.1 160);
-  --success-bg: oklch(0.96 0.035 165);
-  --warn-bg: oklch(0.968 0.032 80);
-  --warn: oklch(0.41 0.11 50);
-  --danger: oklch(0.5 0.17 25);
-  --danger-bg: oklch(0.965 0.025 25);
-  --radius: 12px;
-  --glow: color-mix(in oklch, var(--flame-500) 30%, transparent);
-  --glow-soft: color-mix(in oklch, var(--flame-500) 12%, transparent);
-  --shade: color-mix(in oklch, var(--ink-950) 16%, transparent);
+  --background: #ffffff;
+  --surface: var(--dusk);
+  --foreground: var(--night);
+  --muted: #efe8f7;
+  --muted-foreground: #5f4c72;
+  --border: #e2d8ee;
+  --input: #8f7ba5;
+  --ring: var(--violet);
+  --primary: var(--night);
+  --primary-foreground: #ffffff;
+  --card: #ffffff;
+  --link: var(--violet);
+  --flame: var(--marigold);
+  --night-foreground: #ffffff;
+  --night-muted: #d3c4e4;
+  --left: var(--amber);
+  --right: var(--violet);
+  --found: var(--marigold);
+  --success: #0f6b45;
+  --success-bg: #e0f5ea;
+  --warn-bg: var(--petal);
+  --warn: #734000;
+  --danger: #b3203c;
+  --danger-bg: #fdebee;
+  --radius: 16px;
+  --shade: rgb(42 17 64 / 0.14);
   --edge: var(--border);
-  --raise: 0 1px 2px var(--shade), 0 20px 44px -30px var(--shade);
+  --petal-bg: var(--petal);
+  --petal-line: var(--petal-deep);
 }
 :root { color-scheme: light; }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --background: var(--ink-950);
-  --surface: var(--ink-900);
-  --foreground: oklch(0.955 0.008 262);
-  --muted: var(--ink-800);
-  --muted-foreground: oklch(0.78 0.018 262);
-  --border: oklch(0.325 0.026 264);
-  --input: oklch(0.5 0.028 264);
-  --ring: var(--flame-400);
-  --primary: var(--flame-500);
-  --primary-foreground: oklch(0.2 0.03 50);
-  --card: var(--ink-850);
-  --link: oklch(0.85 0.115 68);
-  --left: oklch(0.8 0.155 62);
-  --right: var(--moon-400);
-  --success: oklch(0.83 0.13 160);
-  --success-bg: color-mix(in oklch, var(--ink-850) 82%, oklch(0.7 0.13 160));
-  --warn-bg: color-mix(in oklch, var(--ink-850) 84%, var(--flame-500));
-  --warn: oklch(0.87 0.11 75);
-  --danger: oklch(0.79 0.13 25);
-  --danger-bg: color-mix(in oklch, var(--ink-850) 80%, oklch(0.65 0.18 25));
-  --shade: color-mix(in oklch, black 45%, transparent);
+  --background: var(--night-950);
+  --surface: var(--night-900);
+  --foreground: #f7f2fc;
+  --muted: #2f1c45;
+  --muted-foreground: #cbbbdc;
+  --border: #412c59;
+  --input: #8a74a3;
+  --ring: var(--marigold);
+  --primary: var(--marigold);
+  --primary-foreground: var(--night);
+  --card: #28163d;
+  --link: #d9c2f7;
+  --left: var(--marigold);
+  --right: var(--lilac);
+  --found: var(--marigold);
+  --success: #6fdca6;
+  --success-bg: #17382f;
+  --warn-bg: #45290c;
+  --warn: #ffd58a;
+  --danger: #ff9aa9;
+  --danger-bg: #4a1628;
+  --shade: rgb(0 0 0 / 0.5);
   --edge: var(--border);
+  --petal-bg: #3a2413;
+  --petal-line: #6a4413;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --background: var(--ink-950);
-    --surface: var(--ink-900);
-    --foreground: oklch(0.955 0.008 262);
-    --muted: var(--ink-800);
-    --muted-foreground: oklch(0.78 0.018 262);
-    --border: oklch(0.325 0.026 264);
-    --input: oklch(0.5 0.028 264);
-    --ring: var(--flame-400);
-    --primary: var(--flame-500);
-    --primary-foreground: oklch(0.2 0.03 50);
-    --card: var(--ink-850);
-    --link: oklch(0.85 0.115 68);
-    --left: oklch(0.8 0.155 62);
-    --right: var(--moon-400);
-    --success: oklch(0.83 0.13 160);
-    --success-bg: color-mix(in oklch, var(--ink-850) 82%, oklch(0.7 0.13 160));
-    --warn-bg: color-mix(in oklch, var(--ink-850) 84%, var(--flame-500));
-    --warn: oklch(0.87 0.11 75);
-    --danger: oklch(0.79 0.13 25);
-    --danger-bg: color-mix(in oklch, var(--ink-850) 80%, oklch(0.65 0.18 25));
-    --shade: color-mix(in oklch, black 45%, transparent);
+    --background: var(--night-950);
+    --surface: var(--night-900);
+    --foreground: #f7f2fc;
+    --muted: #2f1c45;
+    --muted-foreground: #cbbbdc;
+    --border: #412c59;
+    --input: #8a74a3;
+    --ring: var(--marigold);
+    --primary: var(--marigold);
+    --primary-foreground: var(--night);
+    --card: #28163d;
+    --link: #d9c2f7;
+    --left: var(--marigold);
+    --right: var(--lilac);
+    --found: var(--marigold);
+    --success: #6fdca6;
+    --success-bg: #17382f;
+    --warn-bg: #45290c;
+    --warn: #ffd58a;
+    --danger: #ff9aa9;
+    --danger-bg: #4a1628;
+    --shade: rgb(0 0 0 / 0.5);
     --edge: var(--border);
+    --petal-bg: #3a2413;
+    --petal-line: #6a4413;
   }
 }
 
 @theme inline {
   --font-sans: "Atkinson Hyperlegible Next Variable", Mukta, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Atkinson Hyperlegible Next Variable", Mukta, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Gabarito Variable", Mukta, "Atkinson Hyperlegible Next Variable", ui-rounded, ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Atkinson Hyperlegible Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --font-deva: Mukta, "Atkinson Hyperlegible Next Variable", sans-serif;
   --color-background: var(--background);
@@ -138,23 +147,36 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-card: var(--card);
   --color-link: var(--link);
-  --color-flame: var(--flame);
-  --color-ember: var(--ember-500);
+  --color-flame: var(--marigold);
+  --color-marigold: var(--marigold);
+  --color-marigold-hot: var(--marigold-hot);
+  --color-amber: var(--amber);
+  --color-violet: var(--violet);
+  --color-lilac: var(--lilac);
+  --color-dusk: var(--dusk);
+  --color-dusk-deep: var(--dusk-deep);
+  --color-petal: var(--petal-bg);
+  --color-petal-line: var(--petal-line);
   --color-night: var(--night);
+  --color-night-deep: var(--night-950);
+  --color-night-raised: var(--night-700);
+  --color-night-line: var(--night-line);
   --color-night-foreground: var(--night-foreground);
   --color-night-muted: var(--night-muted);
   --color-side-l: var(--left);
   --color-side-r: var(--right);
+  --color-found: var(--found);
   --color-success: var(--success);
   --color-success-bg: var(--success-bg);
   --color-warn: var(--warn);
   --color-warn-bg: var(--warn-bg);
   --color-danger: var(--danger);
   --color-danger-bg: var(--danger-bg);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
-  --radius-3xl: calc(var(--radius) + 14px);
+  --radius-lg: 12px;
+  --radius-xl: var(--radius);
+  --radius-2xl: 24px;
+  --radius-3xl: 32px;
+  --radius-4xl: 44px;
   --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -162,62 +184,45 @@
   * { border-color: var(--border); }
   html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-  body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); font-size: 17px; line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: clip; }
-  h1, h2, h3 { font-family: var(--font-display); font-weight: 650; letter-spacing: -0.018em; }
+  body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); font-size: 18px; line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 750; letter-spacing: -0.015em; line-height: 1.15; }
   /* Devanagari needs more room between lines, and is never letter-spaced or upper-cased. */
   :lang(hi) { line-height: 1.7; letter-spacing: 0 !important; text-transform: none !important; }
-  a { color: var(--link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-  :focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+  :lang(hi) :is(h1, h2, h3, .display) { line-height: 1.25 !important; font-weight: 600; }
+  a { color: var(--link); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+  :focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
   /* A focused element is never hidden under the sticky header (WCAG 2.2, focus not obscured). */
-  html { scroll-padding-top: 5.5rem; }
-  ::selection { background: color-mix(in srgb, var(--flame) 35%, transparent); }
+  html { scroll-padding-top: 6rem; }
+  ::selection { background: var(--marigold); color: var(--night); }
 }
 
 @layer components {
   /* The width every public page shares. */
-  .wrap { width: 100%; max-width: 1240px; margin-inline: auto; padding-inline: 20px; }
-  @media (min-width: 768px) { .wrap { padding-inline: 40px; } }
-  .display { font-family: var(--font-display); font-weight: 650; letter-spacing: -0.03em; }
-  /* The name on the About page, half seen: the same word twice, the left half faint and the right half solid. */
-  .half-word { position: relative; line-height: 1.15 !important; color: var(--primary); }
-  .half-word > span { display: block; clip-path: inset(-20% -10% -20% 50%); }
-  .half-word::after { content: attr(data-word); position: absolute; inset: 0; opacity: .16; color: var(--foreground); clip-path: inset(-20% 50% -20% -10%); }
-  /* The dark wood of the table: the home page's picture and the foot of every page. */
-  .band-night {
-    --foreground: var(--night-foreground);
-    --muted-foreground: var(--night-muted);
-    --background: var(--wood-950);
-    --card: var(--wood-900);
-    --muted: oklch(0.25 0.018 55);
-    --border: oklch(0.32 0.018 55);
-    --edge: var(--border);
-    --input: oklch(0.55 0.02 60);
-    --link: oklch(0.87 0.1 72);
-    --ring: var(--flame-400);
-    --primary: var(--flame-500);
-    --primary-foreground: oklch(0.2 0.03 50);
-    --danger: oklch(0.83 0.11 25);
-    --danger-bg: oklch(0.26 0.06 25);
-    --warn: oklch(0.89 0.09 78);
-    --warn-bg: oklch(0.25 0.035 65);
-    background: var(--wood-950); color: var(--foreground);
+  .wrap { width: 100%; max-width: 1280px; margin-inline: auto; padding-inline: 20px; }
+  @media (min-width: 768px) { .wrap { padding-inline: 44px; } }
+  .display { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.028em; line-height: 1.02; }
+  /* A panel: the big soft-cornered areas of colour the pages are built from. Each sets its own words, lines and buttons,
+     so anything can go in any of them. */
+  .panel { position: relative; isolation: isolate; overflow: clip; border-radius: 28px; }
+  @media (min-width: 768px) { .panel { border-radius: 40px; } }
+  .on-night, .band-night {
+    --foreground: #ffffff; --muted-foreground: var(--night-muted); --background: var(--night); --surface: var(--night-700); --card: var(--night-700); --muted: var(--night-700);
+    --border: var(--night-line); --edge: var(--border); --input: #9c86b8; --link: var(--marigold-hot); --ring: var(--marigold);
+    --primary: var(--marigold); --primary-foreground: var(--night); --left: var(--marigold); --right: var(--lilac); --found: var(--marigold);
+    --danger: #ffa3b1; --danger-bg: #571a30; --warn: #ffd58a; --warn-bg: #4c2f12; --success: #7be3b0; --success-bg: #1b4137;
+    background: var(--night); color: #ffffff;
   }
-}
-
-/* The home page's opening picture (components/site/lamp-table). The words stay on the wall and the lamps stay clear of
-   them at every size and in every language: row 1 holds the words, row 2 is as tall as the table in the picture. The
-   wall is 59% of the upright picture and 63% of the wide one, which is cropped at the top once a screen is wider than
-   16:9. Two shades keep the words readable (4.5:1) even while the hint lights the wall behind them. */
-.hero { display: grid; grid-template-rows: 59fr 41fr; min-height: max(660px, min(100svh, 980px)); }
-.hero-shade { background:
-  linear-gradient(to top, rgb(13 9 7 / 0.9), rgb(13 9 7 / 0.66) 74px, transparent 170px),
-  linear-gradient(to bottom, rgb(13 9 7 / 0.8), rgb(13 9 7 / 0.7) 44%, rgb(13 9 7 / 0.66) 57%, transparent 61%); }
-.hero :is(h1, p) { text-shadow: 0 0 2px rgb(13 9 7 / 0.35), 0 1px 18px rgb(13 9 7 / 0.55); }
-@media (min-aspect-ratio: 1/1) {
-  .hero { grid-template-rows: 63fr minmax(20.8vw, 37fr); min-height: max(600px, min(100svh, max(980px, 52vw))); }
-  .hero-shade { background: linear-gradient(to top, rgb(13 9 7 / 0.9), rgb(13 9 7 / 0.62) 52px, transparent 130px); }
-  /* The words' shade stops where the wall does, so the unlit lamps on the left can still be made out. */
-  .hero-shade::before { content: ""; position: absolute; inset: 0 0 max(37%, 20.8vw); background: linear-gradient(96deg, rgb(13 9 7 / 0.74), rgb(13 9 7 / 0.58) 32%, transparent 64%); mask-image: linear-gradient(to top, transparent, #000 12px); }
+  .on-marigold {
+    --foreground: #2a1140; --muted-foreground: #3d2156; --background: var(--marigold); --border: rgb(42 17 64 / 0.22); --input: #2a1140; --link: #2a1140; --ring: #2a1140;
+    --primary: #2a1140; --primary-foreground: #ffffff; --card: #ffffff;
+    background: var(--marigold); color: #2a1140;
+  }
+  .on-dusk { background: var(--surface); }
+  .on-petal { background: var(--petal-bg); }
+  /* The name on the About page, half seen: the same word twice, the left half faint and the right half solid. */
+  .half-word { position: relative; line-height: 1.15 !important; }
+  .half-word > span { display: block; clip-path: inset(-20% -10% -20% 50%); }
+  .half-word::after { content: attr(data-word); position: absolute; inset: 0; opacity: .16; clip-path: inset(-20% 50% -20% -10%); }
 }
 
 @media print {
@@ -229,18 +234,36 @@
 @keyframes pop-in { from { opacity: 0; transform: translate(-50%, -48%) scale(0.97); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }
 
-/* What sits on the table (components/purna/table-items.tsx) */
-.nt-bowl { fill: oklch(0.44 0.07 42); transition: fill .5s; }
-.nt-open { fill: #241510; opacity: .62; transition: fill .5s, opacity .5s; }
-.nt-lamp.lit .nt-open { fill: #ffc45c; opacity: 1; }
-/* Chipped items share the whole ones' fill: they differ only in shape (the gap), never in colour. */
-.nt-flame { fill: #ffb23f; opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; transform: scale(.4); transition: opacity .35s, transform .45s; }
+/* What sits on the table, drawn flat (components/purna/table-items.tsx). Whole and broken ones share every colour: they
+   differ only in shape. A found one turns marigold, whatever it is. */
+.nt-bowl { fill: #a8674a; transition: fill .5s; }
+.nt-open { fill: #38180f; opacity: .7; transition: fill .5s, opacity .5s; }
+.nt-flame { fill: var(--marigold); opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; transform: scale(.4); transition: opacity .35s, transform .45s; }
 .nt-glow { fill: url(#nt-glow); opacity: 0; transition: opacity .6s; }
-.nt-lamp.lit .nt-bowl { fill: oklch(0.66 0.17 45); }
-.nt-lamp.lit .nt-flame { filter: drop-shadow(0 0 1.2px oklch(0.9 0.12 80)); }
-.nt-lamp.lit .nt-flame { opacity: 1; transform: scale(1); }
-.nt-lamp.lit .nt-glow { opacity: .85; }
-@media (prefers-reduced-motion: reduce) { .nt-flame, .nt-glow, .nt-bowl, .nt-open { transition: none; } }
+.nt-petal { fill: #fbf7ff; stroke: #cdbfe0; stroke-width: .12; transition: fill .5s, stroke .5s; }
+.nt-heart { fill: #f0a417; transition: fill .5s; }
+.nt-leaf { fill: #6b9c4a; }
+.nt-cup .nt-bowl { fill: #b9a3dc; }
+.nt-tea { fill: #a8561f; opacity: 0; transition: opacity .4s; }
+.nt-steam { fill: none; stroke: #fff; stroke-width: .35; stroke-linecap: round; opacity: 0; transition: opacity .5s; }
+.nt-apple .nt-bowl { fill: #d8453a; }
+.nt-stem { stroke: #7a4d2a; stroke-width: .4; stroke-linecap: round; fill: none; }
+.nt-biscuit .nt-bowl { fill: #dba765; }
+.nt-holes { fill: #9c6a35; transition: opacity .3s; }
+.nt-icing { fill: var(--marigold); opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(.3); transition: opacity .3s, transform .5s cubic-bezier(.2, 1.2, .4, 1); }
+.lit .nt-glow { opacity: .85; }
+.lit .nt-bowl { fill: #e8742f; }
+.lit .nt-open { fill: #ffc45c; opacity: 1; }
+.lit .nt-flame { opacity: 1; transform: scale(1); filter: drop-shadow(0 0 1.2px #ffd98f); }
+.lit .nt-petal { fill: var(--marigold); stroke: #d98600; }
+.lit .nt-heart { fill: #4a1e63; }
+.nt-cup.lit .nt-bowl { fill: #cdbcec; }
+.lit .nt-tea, .lit .nt-steam { opacity: 1; }
+.nt-apple.lit .nt-bowl { fill: var(--marigold); }
+.nt-biscuit.lit .nt-bowl { fill: #dba765; }
+.lit .nt-icing { opacity: 1; transform: scale(1); }
+.lit .nt-holes { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { [class^="nt-"], [class*=" nt-"] { transition: none; } }
 
 /* Replay */
 .diya-lit { fill: var(--flame); }
@@ -251,7 +274,7 @@
 /* The line draws itself once, in the order the lamps were found. */
 .thread.draws { stroke-dasharray: 1; animation: draw-thread 2s ease-in-out both; }
 @keyframes draw-thread { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-.order { fill: #1c1611; font-size: 2.6px; font-weight: 700; }
+.order { fill: #2a1140; font-size: 2.6px; font-weight: 700; }
 .rp-text { fill: var(--muted-foreground); font-size: 2.3px; }
 
 /* Segmented choice built from native radios (keyboard: arrow keys move inside a group). */
@@ -259,21 +282,21 @@
 .switch { appearance: none; position: relative; flex: none; width: 54px; height: 32px; margin: 0; border: 2px solid color-mix(in oklch, currentColor 65%, transparent); border-radius: 99px; background: transparent; cursor: pointer; transition: background-color 140ms ease-out, border-color 140ms ease-out; }
 .switch::before { content: ""; position: absolute; top: 4px; left: 4px; width: 20px; height: 20px; border-radius: 50%; background: currentColor; transition: translate 160ms cubic-bezier(0.2, 0, 0, 1); }
 .switch:checked { border-color: var(--flame); background: var(--flame); }
-.switch:checked::before { translate: 22px 0; background: var(--ink-950); }
+.switch:checked::before { translate: 22px 0; background: #2a1140; }
 .switch:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
 @media (forced-colors: active) { .switch, .switch::before { forced-color-adjust: none; border-color: ButtonText; background: ButtonText; } .switch { background: ButtonFace; } .switch:checked { background: Highlight; } }
-.seg { display: inline-flex; flex-wrap: wrap; gap: 0; border: 1px solid var(--border); border-radius: 10px; padding: 3px; background: var(--muted); width: fit-content; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 2px; border-radius: 26px; padding: 4px; background: var(--muted); width: fit-content; }
 .seg label { position: relative; cursor: pointer; }
 .seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.seg span { display: block; padding: 6px 14px; border-radius: 7px; font-size: 14px; color: var(--muted-foreground); }
-.seg input:checked + span { background: var(--card); color: var(--foreground); font-weight: 600; box-shadow: 0 1px 2px rgb(0 0 0 / .08); }
-.seg input:focus-visible + span { outline: 2px solid var(--ring); outline-offset: 1px; }
-.seg-big span { padding: 9px 17px; font-size: 16px; }
+.seg span { display: flex; align-items: center; min-height: 36px; padding: 4px 16px; border-radius: 22px; font-size: 16px; line-height: 1.25; color: var(--foreground); }
+.seg input:checked + span { background: var(--primary); color: var(--primary-foreground); font-weight: 600; }
+.seg input:focus-visible + span { outline: 3px solid var(--ring); outline-offset: 2px; }
+.seg-big span { min-height: 44px; padding: 6px 20px; font-size: 17px; }
 
 /* /play. Before a round, a shade keeps the words readable: beside the lamps on a wide screen, above them on a tall one,
    where it's as tall as the words are, in any language. */
-.play-shade { background: linear-gradient(to bottom, rgb(13 9 7 / 0.93), rgb(13 9 7 / 0.9) calc(100% - 130px), transparent); }
-@media (min-aspect-ratio: 1/1) { .play-shade { background: linear-gradient(94deg, rgb(13 9 7 / 0.95), rgb(13 9 7 / 0.86) 34%, transparent 64%); } }
+.play-shade { background: linear-gradient(to bottom, rgb(23 10 38 / 0.94), rgb(23 10 38 / 0.92) calc(100% - 130px), transparent); }
+@media (min-aspect-ratio: 1/1) { .play-shade { background: linear-gradient(94deg, rgb(23 10 38 / 0.97), rgb(23 10 38 / 0.93) 30%, rgb(23 10 38 / 0.62) 46%, transparent 64%); } }
 /* On a phone /xr's words lie over the camera's picture: they need their own shade. */
 #xr-live[data-camera] { text-shadow: 0 1px 14px rgb(0 0 0 / 0.95), 0 0 3px rgb(0 0 0 / 0.8); }
 /* The result: the sentence, your search on the table, then what to do next. On a wide screen the table stays in view. */
@@ -294,9 +317,6 @@
 /* The flat drawing of the table. */
 .diya-btn { cursor: pointer; outline: none; }
 .diya-btn:focus-visible .hit { fill: rgb(255 255 255 / .1); stroke: #fff; stroke-width: .4; }
-.diya-btn .nt-bowl { fill: #8a6a55; }
-.diya-btn .nt-lamp.lit .nt-bowl { fill: oklch(0.66 0.17 45); }
-.nt-lamp.lit .nt-flame { filter: drop-shadow(0 0 1.2px oklch(0.9 0.12 80)); }
 @keyframes beam-pulse { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
 @keyframes beam-sweep { 0% { transform: translateX(0); } 50% { transform: translateX(30px); } 100% { transform: translateX(0); } }
 .beam-pulse { animation: beam-pulse .6s ease-in-out 2; }
@@ -332,24 +352,9 @@ a.term:hover, a.term:focus-visible { text-decoration-style: solid; text-decorati
 
 /* Help menu: the current page. */
 .doc-nav-on { background: var(--muted); }
-.nt-steam { fill: none; stroke: #fff8ee; stroke-width: .35; stroke-linecap: round; opacity: 0; transition: opacity .5s; }
-.nt-lamp.lit .nt-steam { opacity: .9; }
-.nt-cup .nt-bowl { fill: #b9b1a6; }
-.diya-btn .nt-cup .nt-bowl { fill: #d9d1c4; }
-.nt-lamp.nt-cup.lit .nt-bowl, .diya-btn .nt-lamp.nt-cup.lit .nt-bowl { fill: #f3ece2; }
-.nt-tea { fill: #a8561f; opacity: 0; transition: opacity .4s; }
-.nt-lamp.lit .nt-tea { opacity: 1; }
-.nt-apple .nt-bowl { fill: #8f2a24; }
-.diya-btn .nt-apple .nt-bowl { fill: #b3332b; }
-.nt-lamp.nt-apple.lit .nt-bowl, .diya-btn .nt-lamp.nt-apple.lit .nt-bowl { fill: #e3ac3c; }
-.nt-stem { stroke: #6b4426; stroke-width: .4; stroke-linecap: round; fill: none; }
-@media (prefers-reduced-motion: reduce) { .nt-steam, .nt-tea { transition: none; } }
 @keyframes beam-sweep-right { 0% { transform: translateX(0); } 50% { transform: translateX(-30px); } 100% { transform: translateX(0); } }
 .beam-sweep-right { animation-name: beam-sweep-right; }
 @media (prefers-reduced-motion: reduce) { .beam-sweep-right { animation: none; } }
-/* Large and clear (top-down table): brighter items and bolder outlines. */
-svg.hc .nt-lamp .nt-bowl { filter: brightness(1.35) saturate(1.1); }
-svg.hc .nt-lamp.lit .nt-flame { filter: brightness(1.2); }
 .slip-mark { fill: var(--flame); font-weight: 700; }
 /* One-page practice report, laid out like a clinical report: hidden on screen; when printing it, only the sheet
    shows, on one A4 page. Ink on white, Purna's lamp amber only for the letterhead rule and the section numbers. */
@@ -409,3 +414,11 @@ svg.hc .nt-lamp.lit .nt-flame { filter: brightness(1.2); }
   .ss-foot { margin-top: 6pt; padding-top: 4pt; border-top: 1.6pt solid var(--gold); font-size: 7.4pt; color: var(--muted); }
   .ss-legal { display: flex; justify-content: space-between; gap: 12pt; margin-top: 3pt !important; font-weight: 600; color: var(--ink); }
 }
+
+/* The flower. Petals open from the heart outward, one after another; the logo's left ones do it again under the pointer. */
+@keyframes petal-opens { from { opacity: 0; transform: scale(0.1); } 60% { opacity: 1; } to { opacity: 1; transform: scale(1); } }
+.petal-opens { transform-origin: 50px 50px; animation: petal-opens 620ms cubic-bezier(0.2, 1.3, 0.4, 1) both; animation-delay: calc(var(--wait, 160ms) + var(--i, 0) * var(--each, 90ms)); }
+.mark-lit { transform-box: view-box; }
+@keyframes mark-lights { 0%, 100% { opacity: 1; } 25% { opacity: 0.18; } }
+a:hover > .logo .mark-lit { animation: mark-lights 640ms ease-out both; animation-delay: calc(var(--i, 0) * 90ms); }
+@media (prefers-reduced-motion: reduce) { .petal-opens, a:hover > .logo .mark-lit { animation: none; } }
