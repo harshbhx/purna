@@ -38,7 +38,7 @@ In `devpost/STORY.md` § Disclosures: AI coding assistants (Claude, CLAD), React
 
 - [ ] CI green on `main`; https://purna.byharsh.cv is live and "See an example" works logged out
 - [ ] The Lens opens and runs in a clean Lens Studio install from a fresh clone
-- [ ] `JUDGES.md` matches the final build; the live-review notes (`08-LIVE-REVIEW.md`) are folded in
+- [ ] The live-review notes (`08-LIVE-REVIEW.md`) are folded in
 - [ ] The docs at /docs match the build (setup steps, retention, safety), and their "Last reviewed" dates are current
 - [ ] Judge simulation done (`06-TESTING.md` §7): someone new can say who it's for, the moment, why glasses, whether it works, and its limits
 - [ ] Devpost form: repo URL, video URL, text, tags, team, submitted

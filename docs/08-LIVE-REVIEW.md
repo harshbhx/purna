@@ -56,4 +56,4 @@ Do the 2-minute version, then add:
 
 ## After the call
 
-Write down every question you got and how you answered, and fold anything new into [`JUDGES.md`](../JUDGES.md) and the Devpost story before submitting.
+Write down every question you got and how you answered, and fold anything new into the Devpost story before submitting.

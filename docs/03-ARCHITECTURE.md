@@ -43,12 +43,13 @@ purna/                                  ← the Lens Studio project folder = the
 │   ├── wrangler.toml, package.json, tsconfig.json, vitest.config.ts
 │   ├── migrations/0001_init.sql
 │   ├── src/worker.ts (entry), src/api.ts (all /api/v1 routes), src/lib/{http,crypto,validate}.ts
-│   ├── web/     the React app (Vite root): index.html, doctor.html, join.html
-│   │   ├── public/   _headers (CSP), favicon.svg, fonts/OFL.txt (Mukta's licence), demo/sessions.json
-│   │   └── src/      pages/ (Landing, Dashboard, Doctor, Join), components/{ui (shadcn/ui), reactbits, aceternity, purna},
-│   │                 lib/ (api, csv, format, session, types), hooks/, data/three.json (explainer), styles.css (Tailwind v4 tokens)
+│   ├── web/     the React app (Vite root): one html file per page (index, family, for-families, for-therapists, devices, about, play, xr, docs, doctor, join, install, 404)
+│   │   ├── public/   _headers (CSP), favicon.svg, fonts/OFL.txt (font licences), demo/sessions.json, media/table (the home page's lights)
+│   │   └── src/      pages/, components/{ui (shadcn/ui), site (the public pages' shell and pieces), purna (the product's own)},
+│   │                 lib/ (api, csv, format, session, site-text: every public word in five languages), hooks/, styles.css (Tailwind v4 tokens)
 │   ├── dist/    build output the Worker serves (git-ignored)
 │   ├── scripts/make-sample.ts         demo sessions from the real engine + simulated players
+│   ├── scripts/hero/                  the home page's pictures: Blender renders each light, then they're packed for the browser
 │   ├── samples/*.json                 the same demo sessions, one file each (also used by tests)
 │   ├── test/      Worker tests: api, validate, crypto, contract (+ helpers, migrations setup)
 │   ├── web-test/  React component, page and library tests in jsdom
@@ -416,13 +417,19 @@ D1 enforces foreign keys; `DELETE /me` still deletes child rows explicitly in on
 
 ### 6.5 Web app (`family/web`)
 
-React 18 + Vite + Tailwind v4, built to `family/dist` and served by the same Worker (`[assets] directory = "./dist"`). Components: shadcn/ui patterns over Radix primitives, React Bits' CountUp for the therapist view's numbers, and Purna's own in `components/purna` (the header island, the evening sky, lamplit cards, the scrolling session story, the view window, the lamp-row footer). The other React Bits components and the Aceternity-style effects in `components/reactbits` and `components/aceternity` come from the first design and aren't used by the current pages. The evening sky is plain CSS: soft radial-gradient pools on their own layers that only change `transform`, so the compositor animates them and the main thread never repaints them; it replaced a WebGL shader (Paper Shaders) on 3 Dec 2026, which blocked the main thread for seconds without a fast GPU (Lighthouse desktop, same machine: Performance 59 to 98, Total Blocking Time 3.3 s to 0 ms, Speed Index 9.5 s to 1.0 s). Fonts are bundled with the site: Geist and Geist Mono for Latin text and figures, Mukta for Devanagari. CSP keeps `script-src 'self'` with no inline scripts; `style-src` allows `'unsafe-inline'` because Radix's scroll lock and motion set inline styles. All user text is rendered by React as text. Loading: the dashboard is a lazy chunk (fetched after pairing or "See an example"); motion runs inside `LazyMotion` (`MotionRoot`), components use `m.*`; libraries are split into `react`, `motion`, `radix` and `vendor` chunks shared by every page, and three.js loads in its own chunk only when the 3D view opens. First load of `/` is about 684 KB of JavaScript before compression, 221 KB gzipped (3 Dec 2026). Media under `/media/` is cached for a week; hashed files under `/assets/` for a year. The landing's explainer bundles `web/src/data/three.json`: one layout (seed 23) played by the three bench searchers, written by `npm run sample` and checked for freshness in CI.
+React 18 + Vite + Tailwind v4, built to `family/dist` and served by the same Worker (`[assets] directory = "./dist"`). Every page is its own html file and entry, so each has its own title and preview tags and loads only what it needs. Three groups of components: `components/ui` (shadcn/ui patterns over Radix primitives), `components/site` (header, footer, language menu, the lamp table, device list, code form and the other pieces of the public pages) and `components/purna` (charts, replay, the glasses and headset views). `mountSite` wraps a page in `SiteProvider`, which picks the language (the visitor's choice, then the browser's, then English) and loads its words from `lib/site-text`; English ships with the page and the others are fetched when needed.
+
+**The lamp table** (`components/site/lamp-table`): the room was rendered in Blender once per light, as one grey picture each (the cube root of brightness, so dark tones survive eight bits), plus one small picture with every surface's colour. `gl.ts` and `stage.ts` add them up in WebGL2 with a weight each, draw the flames, and apply the glow and tone curve; `motion.ts` decides which lamps are lit from the clock alone, so it's tested without a screen. It starts after the page has loaded and is idle, runs at about 30 frames a second only while on screen, and falls back to the still picture without WebGL2, with data saver on, or when frames take too long.
+
+Fonts are bundled with the site: Atkinson Hyperlegible Next and Mono, and Mukta for Devanagari. CSP keeps `script-src 'self'` with no inline scripts; `style-src` allows `'unsafe-inline'` because Radix's scroll lock sets inline styles. All user text is rendered by React as text. Loading: the dashboard is a lazy chunk (fetched after pairing or "See an example"); three.js loads in its own chunk only when a 3D view opens, and markdown only on the help pages. First load of `/` is about 96 KB of JavaScript gzipped (22 Dec 2026). Media under `/media/` is cached for a week; hashed files under `/assets/` for a year.
 
 | Page | Purpose |
 |---|---|
-| `/` | Hero (what Purna is, for judges and families) with a live replay of an example session → "Have a code from the glasses?" form (code + name) and **See an example** (dashboard from `demo/sessions.json`, labelled simulated) → dashboard when a key is in localStorage: nudge, session cards, trend chart, notes, Share with doctor, Invite family, Import, Delete everything |
-| `/#s=<id>` (dialog on `/`) | Session detail: plain summary, 2D table replay (SVG: lit order thread, missed diyas), four measures, therapist numbers |
-| `/join#k=<key>` | Saves the family key, redirects to `/` |
+| `/` | Home: what neglect is, how a round goes, devices, families, therapists, the people behind it, what isn't known. Links into the old one-page site (`/#families`, `/#k=<key>` and so on) are sent to the page that replaced them |
+| `/for-families`, `/for-therapists`, `/devices`, `/about` | One public page each. `/devices` lists what works today and what's coming; `/about#feedback` lists every reply and what it changed |
+| `/family` | The code form (code + name) and **See an example**; with a key in localStorage, the dashboard: nudge, session cards, trend chart, notes, Share with doctor, Invite family, Import, Delete everything. `#example` opens the example (from `demo/sessions.json`, labelled simulated); `#k=<key>` saves a family key from an old invite |
+| Session detail (a dialog on `/family`) | plain summary, 2D table replay (SVG: lit order thread, missed diyas), four measures, therapist numbers |
+| `/join#k=<key>` | Saves the family key, redirects to `/family` |
 | `/doctor#t=<token>` | Read-only: patient name, every measure per session, trends, CSV download (formula-safe), print layout, notes box (≤ 50 notes per link). The token moves from the URL to sessionStorage on load |
 | `/docs#<page>` | The docs: safety, setup, guides, measures, privacy, terms, accessibility, evidence, report. Markdown in `web/src/content/docs`, rendered with react-markdown (no raw HTML) |
 | `/doctor#demo` | The same view filled from `demo/sessions.json`, labelled as simulated, notes off. No API call |
@@ -432,7 +439,7 @@ React 18 + Vite + Tailwind v4, built to `family/dist` and served by the same Wor
 | `/xr` | **The table in a headset** over WebXR, in the headset's own browser (Meta Quest, Android XR, an Android phone). `pages/Xr.tsx` asks what the browser can open; `components/purna/xr-table.ts` runs one session on the same `PurnaEngine`: `immersive-ar` (passthrough) or `immersive-vr` (a virtual room), the table placed on a real surface by hit-test or 65 cm ahead and 30 cm below the eyes (`lib/xr-math.ts`), selects from hands, controllers or a phone tap raycast against the same hidden spheres as `/play` (`lib/table-3d.ts`), or look and hold. Head yaw comes from the viewer pose relative to the table. The bell is a `PositionalAudio` at the cue side of the table; captions float in view. The session pauses when the headset's menu opens and ends by itself 2.5 s after the round. The report is the same and is kept for `/doctor#played`. `?seed=` repeats a layout. Checked in an emulated Quest 3 (IWER) only |
 | `/doctor#played` | The therapist view filled with the sessions played on `/play` or `/xr` in this tab |
 
-**Theme:** light and dark follow the system until the header switch is pressed; the choice is saved per device (`purna.theme`) and `public/theme.js` (a same-origin script, so the CSP holds) applies it before the page paints. CSS dark tokens apply under `[data-theme=dark]`, or under the system setting when no choice is saved.
+**Theme:** light and dark follow the system until a button in the footer is pressed; the choice is saved per device (`purna.theme`) and `public/theme.js` (a same-origin script, so the CSP holds) applies it before the page paints. CSS dark tokens apply under `[data-theme=dark]`, or under the system setting when no choice is saved.
 
 Charts are hand-drawn SVG (`assets/charts.js`): trend = two lines (left %, right %) over session dates; replay = table rectangle, diyas as circles (whole/chipped icons), thread in lit order.
 

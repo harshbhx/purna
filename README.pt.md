@@ -23,7 +23,7 @@
 
 **[Assista ao filme (2:59)](https://youtu.be/00wMHZuHJaA)**, com narração e legendas em português: no YouTube, ⚙ Configurações → Faixa de áudio → Português.
 
-[Para os jurados](JUDGES.md) &nbsp;·&nbsp; [O que é diferente](#diferente) &nbsp;·&nbsp; [Uma sessão](#sessao) &nbsp;·&nbsp; [Números](#numeros) &nbsp;·&nbsp; [Pesquisa](#pesquisa) &nbsp;·&nbsp; [Como é feito](#construcao) &nbsp;·&nbsp; [Acessibilidade](ACCESSIBILITY.md)
+[O que é diferente](#diferente) &nbsp;·&nbsp; [Uma sessão](#sessao) &nbsp;·&nbsp; [Números](#numeros) &nbsp;·&nbsp; [Pesquisa](#pesquisa) &nbsp;·&nbsp; [Como é feito](#construcao) &nbsp;·&nbsp; [Acessibilidade](ACCESSIBILITY.md)
 
 </div>
 
