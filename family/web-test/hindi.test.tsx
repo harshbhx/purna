@@ -1,16 +1,18 @@
 // Hindi on the family's screens: the toggle, what it changes, what it keeps, and the sentences built from numbers.
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { App } from "@/App";
+import { SiteProvider } from "@/components/site/site";
 import { measuresIn, numbersOf, presetName, STRINGS, summaryOf } from "@/lib/i18n";
-import { LANDING } from "@/lib/landing-text";
 import type { SessionJson } from "@/lib/types";
 import { Doctor } from "@/pages/Doctor";
+import { Family } from "@/pages/Family";
 import demoJson from "../web/public/demo/sessions.json";
 import { setReducedMotion } from "./setup";
 import { vi } from "vitest";
 
 const demo = demoJson as unknown as SessionJson[];
+/** The example family, opened from its link. */
+const openExample = () => { history.replaceState(null, "", "/family#example"); return render(<SiteProvider><Family /></SiteProvider>); };
 
 describe("Hindi sentences", () => {
   it("builds the summary from the same numbers as Core's English sentence", () => {
@@ -54,8 +56,7 @@ describe("Spanish", () => {
   });
 
   it("the dashboard switches to Spanish and marks the page", async () => {
-    render(<App demo={demo} />);
-    fireEvent.click(screen.getAllByRole("button", { name: "See an example" })[0]);
+    openExample();
     await screen.findByRole("heading", { name: "Papa’s practice" });
     fireEvent.change(screen.getByRole("combobox", { name: "Language" }), { target: { value: "es" } });
     expect(await screen.findByRole("heading", { name: "Práctica de Papa" })).toBeTruthy();
@@ -83,8 +84,7 @@ describe("French and Portuguese", () => {
   });
 
   it("the dashboard switches to French, then Portuguese, and marks the page", async () => {
-    render(<App demo={demo} />);
-    fireEvent.click(screen.getAllByRole("button", { name: "See an example" })[0]);
+    openExample();
     await screen.findByRole("heading", { name: "Papa’s practice" });
     fireEvent.change(screen.getByRole("combobox", { name: "Language" }), { target: { value: "fr" } });
     expect(await screen.findByRole("heading", { name: "Entraînement de Papa" })).toBeTruthy();
@@ -100,8 +100,7 @@ describe("The dashboard in Hindi", () => {
   afterEach(() => { setReducedMotion(false); localStorage.clear(); document.documentElement.lang = "en"; vi.unstubAllGlobals(); });
 
   async function example() {
-    render(<App demo={demo} />);
-    fireEvent.click(screen.getAllByRole("button", { name: "See an example" })[0]);
+    openExample();
     return await screen.findByRole("heading", { name: "Papa’s practice" });
   }
 
@@ -125,10 +124,7 @@ describe("The dashboard in Hindi", () => {
 
   it("opens a session in Hindi: title, summary, replay legend, measures", async () => {
     localStorage.setItem("purna.lang", "hi");
-    render(<App demo={demo} />);
-    // The landing page is in Hindi too now, so its button is.
-    expect(document.documentElement.lang).toBe("hi");
-    fireEvent.click(screen.getAllByRole("button", { name: LANDING.hi.nav.example })[0]);
+    openExample();
     await screen.findByRole("heading", { name: "Papa का अभ्यास" });
     fireEvent.click(document.querySelector("#latest .session-card")!);
     const dialog = await screen.findByRole("dialog");

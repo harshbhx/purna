@@ -117,19 +117,19 @@ test("the example therapist view lets you try setting a plan without saving", as
   await expect(form).toContainText("Example only, not saved");
 });
 
-test("the theme switch flips light and dark, and remembers it on every page", async ({ page }) => {
+test("the footer's Light and Dark are remembered on every page", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/docs");
   const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   const light = await bg();
-  await page.getByRole("button", { name: "Switch to dark mode" }).click();
+  await page.getByRole("contentinfo").getByText("Dark", { exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   expect(await bg()).not.toBe(light);
   await page.goto("/play");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await expect(page.getByRole("button", { name: "Switch to light mode" })).toBeVisible();
-  await page.getByRole("button", { name: "Switch to light mode" }).click();
-  await page.goto("/");
+  await page.goto("/about");
+  await page.getByRole("contentinfo").getByText("Light", { exact: true }).click();
+  await page.goto("/for-families");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   expect(await bg()).toBe(light);
 });

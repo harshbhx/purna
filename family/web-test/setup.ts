@@ -1,4 +1,4 @@
-// jsdom lacks a few browser APIs that motion and the charts use.
+// jsdom lacks a few browser APIs that the pages use.
 import { afterEach } from "vitest";
 import { cleanup } from "@testing-library/react";
 
@@ -19,5 +19,5 @@ class IO { observe() {} unobserve() {} disconnect() {} takeRecords() { return []
 class RO { observe() {} unobserve() {} disconnect() {} }
 Object.assign(globalThis, { IntersectionObserver: IO, ResizeObserver: RO });
 window.scrollTo = () => {};
-// Canvas-based effects (ShinyText) simply skip drawing in jsdom.
+// No canvas in jsdom: the home page keeps its still picture, and /play its flat table.
 HTMLCanvasElement.prototype.getContext = (() => null) as unknown as HTMLCanvasElement["getContext"];

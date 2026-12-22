@@ -1,8 +1,7 @@
-// The therapist's next-session plan, the attention map on the replay, the theme switch and the browser table.
+// The therapist's next-session plan, the attention map on the replay and the browser table.
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Replay } from "@/components/purna/replay";
-import { ThemeToggle, THEME_KEY } from "@/components/purna/theme-toggle";
 import { Doctor } from "@/pages/Doctor";
 import { Play, yawFor } from "@/pages/Play";
 import type { SessionJson } from "@/lib/types";
@@ -96,20 +95,6 @@ describe("attention map on the replay", () => {
     expect(container.querySelector(".attention")).toBeNull();
     rerender(<Replay session={demo[0]} animate={false} attention={false} />);
     expect(container.querySelector(".attention")).toBeNull();
-  });
-});
-
-describe("theme switch", () => {
-  afterEach(() => { document.documentElement.removeAttribute("data-theme"); localStorage.clear(); });
-
-  it("starts from the system, flips to dark and back, and remembers the choice", async () => {
-    render(<ThemeToggle />);
-    fireEvent.click(screen.getByRole("button", { name: "Switch to dark mode" }));
-    expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
-    expect(localStorage.getItem(THEME_KEY)).toBe("dark");
-    fireEvent.click(await screen.findByRole("button", { name: "Switch to light mode" }));
-    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
-    expect(localStorage.getItem(THEME_KEY)).toBe("light");
   });
 });
 

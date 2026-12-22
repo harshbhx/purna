@@ -73,18 +73,18 @@ test("a link with a made-up token says so in plain words", async ({ page }) => {
   expect(problems).toEqual([]);
 });
 
-test("an old invite link sends the family home with a reason, not an error", async ({ page }) => {
+test("an old invite link leads to the code form with a reason, not an error", async ({ page }) => {
   const problems = watchConsole(page, [/status of 401/]);
   await page.goto("/join#k=" + "y".repeat(43));
   await expect(page.getByText(/isn't valid any more/)).toBeVisible();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("Look left. Practice noticing the left side, at home.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("Open your family page");
   expect(problems).toEqual([]);
 });
 
-test("the landing links to an example therapist view that works without any link from a family", async ({ page }) => {
+test("the therapists page links to an example that works without any link from a family", async ({ page }) => {
   const problems = watchConsole(page);
-  await page.goto("/");
-  await page.locator("#doctor-demo-link").click();
+  await page.goto("/for-therapists");
+  await page.getByRole("link", { name: "Open an example" }).click();
   await expect(page).toHaveURL(/\/doctor#demo$/);
   await expect(page.getByRole("heading", { name: "Papa: Purna practice" })).toBeVisible();
   await expect(page.locator("#demo-banner")).toContainText("not a real person");

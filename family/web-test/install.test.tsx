@@ -1,6 +1,7 @@
 // /install: finds the computer, and says what it downloads before anything happens.
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+import { SiteProvider } from "@/components/site/site";
 import { detectOs, Install } from "@/pages/Install";
 
 describe("The install page", () => {
@@ -18,10 +19,10 @@ describe("The install page", () => {
     expect(screen.getByRole("link", { name: /Download Purna-Lens.zip/ }).getAttribute("href")).toBe("/lens.zip");
   });
 
-  it("speaks the saved language", () => {
+  it("speaks the saved language", async () => {
     localStorage.setItem("purna.lang", "fr");
-    render(<Install />);
-    expect(screen.getByRole("heading", { level: 1, name: "Ouvrir Purna dans Lens Studio" })).toBeTruthy();
+    render(<SiteProvider><Install /></SiteProvider>);
+    expect(await screen.findByRole("heading", { level: 1, name: "Ouvrir Purna dans Lens Studio" })).toBeTruthy();
     expect(document.documentElement.lang).toBe("fr");
   });
 });
