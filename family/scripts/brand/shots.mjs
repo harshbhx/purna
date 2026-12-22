@@ -29,7 +29,7 @@ async function round(page, theme, finds) {
 const still = async (page, path, ready) => { await page.goto(base + path); await page.locator(ready).first().waitFor({ timeout: 30_000 }); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(1800); };
 const SHOTS = {
   round: [TABLET, (p) => round(p, "lamps", 5)], "round-phone": [PHONE, (p) => round(p, "flowers", 4)], "round-laptop": [LAPTOP, (p) => round(p, "cups", 5)],
-  family: [PHONE, (p) => still(p, "/family#example", "h1")], therapist: [LAPTOP, (p) => still(p, "/doctor#demo", "h1, h2")],
+  family: [PHONE, async (p) => { await still(p, "/family#example", "h1"); await p.getByRole("button", { name: "See this round" }).or(p.getByRole("link", { name: "See this round" })).first().click(); for (let i = 0; i < 9 && !/4 of 6 on the left/.test(await p.locator("body").innerText()); i++) { await p.waitForTimeout(400); await p.getByRole("button", { name: /earlier|before|older|previous/i }).first().click(); } await p.waitForTimeout(2500); }], therapist: [LAPTOP, (p) => still(p, "/doctor#demo", "h1, h2")],
 };
 for (const [name, [device, go]] of Object.entries(SHOTS)) {
   if (only.length && !only.includes(name)) continue;
