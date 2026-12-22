@@ -109,7 +109,7 @@ export function makeLook(renderer: WebGLRenderer, items: Item[], o: { theme: The
     add(things, standing(g, rows), clay, 1);
   }
   // 3. Flames and their glow (steam over cups; apples have neither), the far ones first.
-  if (o.theme !== "apples") {
+  if (lamps || o.theme === "cups") {
     const rows = items.map((_, i) => i).sort((a, b) => items[a].u - items[b].u), card = () => {
       const g = new InstancedBufferGeometry();
       g.setAttribute("p", new BufferAttribute(new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), 2));

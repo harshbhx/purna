@@ -1,11 +1,12 @@
-// What stands on the table, as triangles: the clay lamp (whole or with a piece out of its rim), the cup and the apple.
+// What stands on the table, as triangles: the clay lamp (whole or with a piece out of its rim), the daisy, the cup, the
+// apple and the biscuit.
 // The lamp is the one in the site's pictures (scripts/hero/hero.py): round, with the wick upright in the middle, so
 // nothing about a whole lamp points left or right. Whole and broken ones share every colour; only the shape differs.
 // Lengths are in centimetres for an object 1 cm across, so an instance's scale is its size.
 import type { Side, Theme } from "../../../../../../Assets/Scripts/Core/PurnaTypes";
 
 /** Which surface a vertex belongs to, for the shader. */
-export const CLAY = 0, OIL = 1, WICK = 2, SKIN = 3, GLAZE = 4, TEA = 5, STEM = 6;
+export const CLAY = 0, OIL = 1, WICK = 2, SKIN = 3, GLAZE = 4, TEA = 5, STEM = 6, PETAL = 7, HEART = 8, LEAF = 9, BAKED = 10;
 export interface Shape {
   /** Per vertex: position, normal, surface, and how broken it is (0 or 1). */
   data: Float32Array;
@@ -23,9 +24,17 @@ const LAMP: Ring[] = ([                          // outside, then inside
 const CUP: Ring[] = ([
   [0, 0], [1.9, 0], [2.15, 0.12], [2.35, 0.7], [2.62, 2.0], [2.86, 3.5], [2.9, 3.66], [2.84, 3.74], [2.74, 3.68], [2.5, 2.1], [2.2, 0.9], [1.6, 0.45], [0, 0.4],
 ] as Ring[]).map(([r, y]) => [r / 5.8, y / 5.8]);
-const APPLE: Ring[] = ([
+/** The same profile with a round line through its points instead of straight ones. */
+const rounded = (p: Ring[], steps = 5): Ring[] => p.slice(0, -1).flatMap((b, i) => {
+  const a = p[Math.max(0, i - 1)], c = p[i + 1], d = p[Math.min(p.length - 1, i + 2)];
+  return Array.from({ length: steps }, (_, k): Ring => {
+    const t = k / steps, on = (q: 0 | 1) => 0.5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t * t + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * t ** 3);
+    return [Math.max(0, on(0)), on(1)];
+  });
+}).concat([p[p.length - 1]]);
+const APPLE: Ring[] = rounded(([
   [0, 0.35], [0.7, 0.12], [1.5, 0.1], [2.3, 0.7], [2.85, 1.7], [3.0, 2.8], [2.85, 3.9], [2.3, 4.8], [1.5, 5.2], [0.8, 5.05], [0, 4.55],
-] as Ring[]).map(([r, y]) => [r / 6, y / 6]);
+] as Ring[]).map(([r, y]) => [r / 6, y / 6]));
 
 /** The surface heights the shader and the light need, for an object 1 cm across. */
 export const LAMP_RIM = 2.4 / LAMP_D, LAMP_WICK = 3.05 / LAMP_D, LAMP_FOOT = 1.7 / LAMP_D;
@@ -69,6 +78,51 @@ class Builder {
       if (rings[q + 1][0] > 0) this.i.push(a, c, d);
     }
   }
+  /** A daisy's petals, lying open: narrow at the heart, round at the end, a little higher in the middle than at the tip.
+   *  On the side of the gap they're gone. */
+  petals(n: number, gap: Side | null) {
+    const at = gap === "R" ? TOWARD : Math.PI - TOWARD, L = 14, W = 6;
+    for (let k = 0; k < n; k++) {
+      const a = (2 * Math.PI * (k + 0.5)) / n + Math.PI / 2;
+      if (gap && Math.abs(((a - at + 3 * Math.PI) % (2 * Math.PI)) - Math.PI) < 1.16) continue;
+      const first = this.v.length / 8, lift = 0.012 * Math.sin(k * 2.4), long = 1 + 0.03 * Math.sin(k * 3.7 + 1);
+      for (let i = 0; i <= L; i++) for (let j = 0; j <= W; j++) {
+        const t = i / L, s = (j / W) * 2 - 1, r = (0.1 + 0.4 * t) * (i === 0 ? 1 : long);
+        const half = (0.024 + 0.088 * Math.min(1, t / 0.62) ** 0.8) * (t > 0.7 ? Math.sqrt(Math.max(0, 1 - ((t - 0.7) / 0.3) ** 2.2)) : 1);
+        const y = 0.075 + lift * t + 0.11 * Math.sin(Math.PI * 0.72 * t) - 0.045 * t * t - 0.03 * s * s * (0.3 + t) + 0.012 * Math.cos(s * 9) * t;
+        const across = half * s;
+        this.v.push(r * Math.cos(a) - across * Math.sin(a), y, r * Math.sin(a) + across * Math.cos(a), 0, 0, 0, PETAL, t);
+        if (i < L && j < W) { const p = first + i * (W + 1) + j, q = p + W + 1; this.i.push(p, p + 1, q + 1, p, q + 1, q); }
+      }
+    }
+  }
+  /** A round biscuit with a wavy edge; bitten, three bites out of one side. */
+  biscuit(gap: Side | null) {
+    const SEG = 132, at = gap === "R" ? TOWARD * 0.6 : Math.PI - TOWARD * 0.6, first = this.v.length / 8;
+    const bites = gap ? [[-0.56, 0.25], [0, 0.285], [0.57, 0.24]].map(([d, r]) => [0.475 * Math.cos(at + d), 0.475 * Math.sin(at + d), r]) : [];
+    const rings: Ring[] = [[0, 0], [0.88, 0], [0.97, 0.025], [1, 0.07], [0.99, 0.12], [0.95, 0.155], [0.88, 0.172], [0.7, 0.177], [0.4, 0.177], [0, 0.177]];
+    for (const [k, y] of rings) for (let j = 0; j < SEG; j++) {
+      const a = (2 * Math.PI * j) / SEG, c = Math.cos(a), s = Math.sin(a);
+      let r = 0.485 + 0.013 * Math.cos(22 * a), eaten = 0;
+      for (const [bx, bz, br] of bites) {
+        const along = bx * c + bz * s, room = br * br - (bx * bx + bz * bz) + along * along;
+        if (along > 0 && room > 0) { const near = along - Math.sqrt(room) + 0.006 * Math.sin(j * 2.7); if (near < r) { r = near; eaten = 1; } }
+      }
+      this.v.push(r * k * c, y, r * k * s, 0, 0, 0, BAKED, k > 0.93 ? eaten : 0);
+    }
+    for (let q = 0; q < rings.length - 1; q++) for (let k = 0; k < SEG; k++) {
+      const n = (k + 1) % SEG, a = first + q * SEG + k, b = first + q * SEG + n, c = first + (q + 1) * SEG + k, d = first + (q + 1) * SEG + n;
+      if (rings[q][0] > 0) this.i.push(a, d, b);
+      if (rings[q + 1][0] > 0) this.i.push(a, c, d);
+    }
+  }
+  /** Tips everything so far toward the person (radians), then sets it down on the table again. */
+  tip(by: number) {
+    const { v } = this, c = Math.cos(by), s = Math.sin(by);
+    let low = Infinity;
+    for (let o = 0; o < v.length; o += 8) { const y = v[o + 1], z = v[o + 2]; v[o + 1] = y * c - z * s; v[o + 2] = y * s + z * c; low = Math.min(low, v[o + 1]); }
+    for (let o = 0; o < v.length; o += 8) v[o + 1] -= low;
+  }
   /** Smooth normals: every triangle votes with its area. */
   finish(): Shape {
     const { v, i } = this;
@@ -95,6 +149,14 @@ export function shape(theme: Theme, gap: Side | null): Shape {
   } else if (theme === "apples") {
     b.lathe(APPLE, 64, SKIN, gap ? { side: gap, rough: 0.05, depth: (t) => 0.62 * t ** 0.5, pull: true } : undefined);
     b.lathe([[0.022, 0.74], [0.018, 0.9], [0.026, 0.97], [0, 0.98]], 8, STEM);
+  } else if (theme === "flowers") {
+    b.lathe([[0, 0.01], [0.16, 0.02], [0.185, 0.045], [0.12, 0.07], [0, 0.075]], 40, LEAF);
+    b.petals(12, gap);
+    b.lathe([[0.02, 0.06], [0.142, 0.085], [0.152, 0.12], [0.132, 0.158], [0.09, 0.182], [0.04, 0.192], [0, 0.194]], 40, HEART);
+    b.tip(0.46);                                                                            // it looks up at the person, so its petals can be counted
+  } else if (theme === "biscuits") {
+    b.biscuit(gap);
+    b.tip(0.12);
   } else {
     b.lathe(LAMP, 96, CLAY, gap ? { side: gap, rough: 0.16, depth: (t) => (2.34 - 1.72 * t ** 0.42) / LAMP_D } : undefined);
     // Oil and wick are in broken lamps too, so the gap is the only thing that tells them apart.

@@ -1,6 +1,6 @@
 // Words for what sits on the table. The task and every measure are the same for each theme; only the look and
-// the words change. Lamps are clay oil lamps (diyas); cups are handleless tea cups; apples are whole or bitten, as in the
-// Apples Test. Shared by the settings on /play and by /xr.
+// the words change. Lamps are clay oil lamps (diyas), the first choice; daisies lose petals on one side; cups are
+// handleless tea cups; apples and biscuits are whole or bitten, as in the Apples Test. Shared by /play and /xr.
 import type { Side, Theme } from "../../../../Assets/Scripts/Core/PurnaTypes";
 
 export interface ObjectWords {
@@ -18,10 +18,13 @@ export interface ObjectWords {
   flawedLabel: (side: Side | null) => string;
 }
 
+const gap = (one: string, what: string) => (s: Side | null) => `${one}, ${what} on the ${s === "L" ? "left" : "right"}`;
 export const OBJECTS: Record<Theme, ObjectWords> = {
-  lamps: { label: "Lamps", one: "lamp", many: "lamps", verb: "light", done: "Lit lamp", flawed: "broken ones", flawedLabel: (s) => `Broken lamp, gap on the ${s === "L" ? "left" : "right"}` },
-  cups: { label: "Cups", one: "cup", many: "cups", verb: "fill", done: "Filled cup", flawed: "broken ones", flawedLabel: (s) => `Broken cup, gap on the ${s === "L" ? "left" : "right"}` },
-  apples: { label: "Apples", one: "apple", many: "apples", verb: "pick", done: "Picked apple", flawed: "bitten ones", flawedLabel: (s) => `Bitten apple, bite on the ${s === "L" ? "left" : "right"}` },
+  lamps: { label: "Clay lamps", one: "lamp", many: "lamps", verb: "light", done: "Lit lamp", flawed: "broken ones", flawedLabel: gap("Broken lamp", "gap") },
+  flowers: { label: "Daisies", one: "daisy", many: "daisies", verb: "open", done: "Open daisy", flawed: "ones with petals missing", flawedLabel: gap("Daisy with petals missing", "gap") },
+  cups: { label: "Teacups", one: "cup", many: "cups", verb: "fill", done: "Filled cup", flawed: "broken ones", flawedLabel: gap("Broken cup", "gap") },
+  apples: { label: "Apples", one: "apple", many: "apples", verb: "pick", done: "Picked apple", flawed: "bitten ones", flawedLabel: gap("Bitten apple", "bite") },
+  biscuits: { label: "Biscuits", one: "biscuit", many: "biscuits", verb: "ice", done: "Iced biscuit", flawed: "bitten ones", flawedLabel: gap("Bitten biscuit", "bite") },
 };
 
 export const sideWord = (s: Side) => (s === "R" ? "right" : "left");

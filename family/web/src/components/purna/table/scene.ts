@@ -238,7 +238,7 @@ export class TableScene {
       gl.drawElementsInstanced(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0, k);
     }
     // 4. Flames over lamps, steam over full cups.
-    if (this.theme !== "apples") {
+    if (lamps || this.theme === "cups") {
       const k = rows(items.map((_, i) => i).filter((i) => f.lit[i] > 0.02 && seen(i) > 0.01).sort((a, b) => items[a].u - items[b].u));
       if (k) {
         u = g.use("flames");
@@ -256,8 +256,9 @@ export class TableScene {
     }
     gl.disable(gl.DEPTH_TEST);
     // 5. The edges of the view, then smooth it, let it glow, and put it on the screen.
-    gl.blendFunc(gl.ZERO, gl.SRC_COLOR);
+    gl.blendFunc(gl.ONE, gl.SRC_ALPHA);
     u = g.use("window");
+    gl.uniform1f(u("uDay"), day);
     gl.uniform1f(u("uWindow"), f.above > 0 ? 9 : cam.window);
     gl.uniform1f(u("uDim"), f.dim ?? 1);
     g.quad(into);
