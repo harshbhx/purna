@@ -1,6 +1,6 @@
 # The Lens for Snap SPECS
 
-Purna began as a Lens for Snap's see-through glasses, and this repository is still its Lens Studio project: open [`purna.esproj`](../purna.esproj) and it runs.
+Purna began as a Lens for Snap's see-through glasses, and this repository is still its Lens Studio project ([`purna.esproj`](../purna.esproj)).
 
 > **Where it stands.** The Lens was rebuilt on 23 December: the whole practice now happens inside the glasses, from finding the table to the flower at the end. That version has run in Node, through the whole loop, for every choice and both sides (`cd tools && npm test`). **It hasn't been seen in Lens Studio yet, and nobody has worn it.** [`laptop/LENS-CHECK.md`](laptop/LENS-CHECK.md) is the hour of work that finds out. The version before it was checked in the Lens Studio Preview.
 
@@ -18,7 +18,7 @@ Paper and tablets only know where you tapped. Glasses share your view, draw in y
 
 Nobody takes the glasses off to press a button on a web page. There's never more than one sentence, one line and three buttons, and nothing follows the head.
 
-1. **Place.** "Where's your table?" A flower opens on it. A pinch anywhere, and the table stays there for good.
+1. **Place.** "Where's your table?" A flower opens on it. A pinch anywhere, and it stays there. If it's in the wrong place, *Move the table* lies at its near corner.
 2. **Choose.** "What's on the table today?" Clay lamps, daisies, teacups, apples or biscuits, standing on the table. Beside Start, the side they miss. If their therapist has chosen the round, it says so, and there's only Start.
 3. **Learn,** the first time only: two of them, twice as big. "Find the whole ones." "Leave the broken ones."
 4. **A round.** Only the table: no score, no clock, no arrows. A pinch from a hand resting in the lap is enough. Found, a lamp lights, a daisy turns marigold, a cup fills with tea, an apple turns gold, a biscuit is iced. If somebody is stuck, a bell rings from the side they're missing and a soft light stands on that edge of the table. It points to the side, never to a thing. The words for each sound show for two and a half seconds.
