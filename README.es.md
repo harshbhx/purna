@@ -29,7 +29,7 @@ Los terapeutas suelen practicarlo en papel: encontrar todos los objetivos de la 
 
 ## Cómo es una ronda
 
-| <img src="family/web/public/media/how/lamps.webp" alt="Lámparas redondas de barro sobre una mesa de madera oscura. Algunas están enteras y encendidas; a una le falta un trozo del borde y sigue apagada."> | <img src="family/web/public/media/how/bell.webp" alt="El extremo izquierdo de la mesa: una luz cálida entra por el lado mientras las lámparas de allí siguen apagadas."> | <img src="family/web/public/media/how/search.webp" alt="La mesa vista desde arriba: lámparas encendidas unidas por una línea en el orden en que se encontraron, y algunas sin encontrar a la izquierda."> |
+| <img src="family/web/public/media/how/lamps.webp" alt="Lámparas redondas de barro sobre una mesa de madera oscura. Algunas están enteras y encendidas. A una le falta un trozo a la izquierda y a otra a la derecha; las dos siguen apagadas."> | <img src="family/web/public/media/how/bell.webp" alt="El extremo izquierdo de la mesa: una luz cálida entra por el lado mientras las lámparas de allí siguen apagadas."> | <img src="family/web/public/media/how/search.webp" alt="La mesa vista desde arriba: lámparas encendidas unidas por una línea en el orden en que se encontraron, y algunas sin encontrar a la izquierda."> |
 |---|---|---|
 | **Enciende las lámparas enteras.** Esperan a ambos lados de la mesa. Deja las rotas. | **¿Te atascas? Una campana desde la izquierda.** Tras unos segundos en silencio, una campana y una luz indican hacia dónde mirar, nunca qué lámpara. | **Mira dónde buscaste.** La mesa repite la búsqueda. El lado que quedó a oscuras es el que hay que practicar. |
 
@@ -86,7 +86,7 @@ El siguiente paso es un primer piloto pequeño, dirigido por una clínica. Si tr
 
 ## Con la ayuda de quienes lo estudian
 
-Escribimos a **200** investigadores y clínicos de **26** países y regiones y les preguntamos qué fallaba en Purna. Contestaron **29**, y Purna cambió **18** veces gracias a ellos. [Qué dijeron y qué cambió](docs/13-FEEDBACK.md) (en inglés)
+Escribimos a **200** investigadores y clínicos de **26** países y regiones y les preguntamos qué fallaba en Purna. Contestaron **29**, y Purna cambió **19** veces gracias a ellos. [Qué dijeron y qué cambió](docs/13-FEEDBACK.md) (en inglés)
 
 Dieron su opinión sobre un diseño. No es un respaldo, y solo nombramos a quienes nos dieron permiso por escrito.
 

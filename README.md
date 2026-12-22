@@ -29,7 +29,7 @@ Therapists often practise it on paper: find every target on the sheet. **Purna**
 
 ## How a round goes
 
-| <img src="family/web/public/media/how/lamps.webp" alt="Round clay lamps on a dark wooden table. Some are whole and lit; one has a piece of its rim missing and stays dark."> | <img src="family/web/public/media/how/bell.webp" alt="The left end of the table, where a warm light comes in from the side while the lamps there are still dark."> | <img src="family/web/public/media/how/search.webp" alt="The table seen from above: lit lamps joined by a line in the order they were found, and a few missed ones on the left."> |
+| <img src="family/web/public/media/how/lamps.webp" alt="Round clay lamps on a dark wooden table. Some are whole and lit. One has a piece missing on its left, another on its right; both stay dark."> | <img src="family/web/public/media/how/bell.webp" alt="The left end of the table, where a warm light comes in from the side while the lamps there are still dark."> | <img src="family/web/public/media/how/search.webp" alt="The table seen from above: lit lamps joined by a line in the order they were found, and a few missed ones on the left."> |
 |---|---|---|
 | **Light the whole lamps.** They wait on both sides of the table. Leave the broken ones. | **Stuck? A bell from the left.** After a few quiet seconds, a bell and a light show which way to look, never which lamp. | **See where you looked.** The table plays the search back. The side that stayed dark is the side to practise. |
 
@@ -86,7 +86,7 @@ The next step is a first small pilot, led by a clinic. If you treat neglect, sta
 
 ## Shaped by the people who study it
 
-We wrote to **200** researchers and clinicians in **26** countries and regions and asked what was wrong with Purna. **29** wrote back, and it changed **18** times because of them. [What they said, and what changed](docs/13-FEEDBACK.md)
+We wrote to **200** researchers and clinicians in **26** countries and regions and asked what was wrong with Purna. **29** wrote back, and it changed **19** times because of them. [What they said, and what changed](docs/13-FEEDBACK.md)
 
 They gave feedback on a design. That isn't an endorsement, and we name people only with their written permission. Every design choice also traces to published work: [40 findings, with their sources](docs/10-RESEARCH.md).
 

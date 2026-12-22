@@ -29,7 +29,7 @@ Os terapeutas costumam treinar isso no papel: encontrar todos os alvos da folha.
 
 ## Como é uma rodada
 
-| <img src="family/web/public/media/how/lamps.webp" alt="Lamparinas redondas de barro sobre uma mesa de madeira escura. Algumas estão inteiras e acesas; uma tem um pedaço da borda faltando e continua apagada."> | <img src="family/web/public/media/how/bell.webp" alt="A ponta esquerda da mesa: uma luz quente entra pelo lado enquanto as lamparinas dali seguem apagadas."> | <img src="family/web/public/media/how/search.webp" alt="A mesa vista de cima: lamparinas acesas ligadas por uma linha na ordem em que foram achadas, e algumas não achadas à esquerda."> |
+| <img src="family/web/public/media/how/lamps.webp" alt="Lamparinas redondas de barro sobre uma mesa de madeira escura. Algumas estão inteiras e acesas. Em uma falta um pedaço à esquerda, em outra à direita; as duas continuam apagadas."> | <img src="family/web/public/media/how/bell.webp" alt="A ponta esquerda da mesa: uma luz quente entra pelo lado enquanto as lamparinas dali seguem apagadas."> | <img src="family/web/public/media/how/search.webp" alt="A mesa vista de cima: lamparinas acesas ligadas por uma linha na ordem em que foram achadas, e algumas não achadas à esquerda."> |
 |---|---|---|
 | **Acenda as lamparinas inteiras.** Elas esperam dos dois lados da mesa. Deixe as quebradas. | **Travou? Um sino da esquerda.** Depois de alguns segundos de silêncio, um sino e uma luz mostram para que lado olhar, nunca qual lamparina. | **Veja onde você procurou.** A mesa repete a busca. O lado que ficou escuro é o lado a treinar. |
 
@@ -86,7 +86,7 @@ O próximo passo é um primeiro piloto pequeno, conduzido por uma clínica. Se v
 
 ## Moldado por quem estuda o assunto
 
-Escrevemos para **200** pesquisadores e clínicos em **26** países e regiões e perguntamos o que havia de errado com o Purna. **29** responderam, e o Purna mudou **18** vezes por causa deles. [O que disseram e o que mudou](docs/13-FEEDBACK.md) (em inglês)
+Escrevemos para **200** pesquisadores e clínicos em **26** países e regiões e perguntamos o que havia de errado com o Purna. **29** responderam, e o Purna mudou **19** vezes por causa deles. [O que disseram e o que mudou](docs/13-FEEDBACK.md) (em inglês)
 
 Eles deram opiniões sobre um projeto. Isso não é um endosso, e só citamos pessoas com permissão por escrito.
 

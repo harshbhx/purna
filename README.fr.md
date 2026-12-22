@@ -29,7 +29,7 @@ Les thérapeutes la travaillent souvent sur papier : trouver toutes les cibles d
 
 ## Comment se passe une partie
 
-| <img src="family/web/public/media/how/lamps.webp" alt="Des lampes rondes en argile sur une table en bois sombre. Certaines sont entières et allumées ; à l’une il manque un morceau du bord, et elle reste éteinte."> | <img src="family/web/public/media/how/bell.webp" alt="Le bout gauche de la table : une lumière chaude arrive de côté alors que les lampes y sont encore éteintes."> | <img src="family/web/public/media/how/search.webp" alt="La table vue d’en haut : les lampes allumées, reliées par une ligne dans l’ordre où elles ont été trouvées, et quelques-unes manquées à gauche."> |
+| <img src="family/web/public/media/how/lamps.webp" alt="Des lampes rondes en argile sur une table en bois sombre. Certaines sont entières et allumées. À l’une il manque un morceau à gauche, à une autre à droite ; les deux restent éteintes."> | <img src="family/web/public/media/how/bell.webp" alt="Le bout gauche de la table : une lumière chaude arrive de côté alors que les lampes y sont encore éteintes."> | <img src="family/web/public/media/how/search.webp" alt="La table vue d’en haut : les lampes allumées, reliées par une ligne dans l’ordre où elles ont été trouvées, et quelques-unes manquées à gauche."> |
 |---|---|---|
 | **Allumez les lampes entières.** Elles attendent des deux côtés de la table. Laissez les cassées. | **Bloqué ? Une cloche, à gauche.** Après quelques secondes de calme, une cloche et une lumière montrent de quel côté regarder, jamais quelle lampe. | **Voyez où vous avez cherché.** La table rejoue la recherche. Le côté resté sombre est celui à travailler. |
 
@@ -86,7 +86,7 @@ La prochaine étape est un premier petit essai pilote, mené par une clinique. S
 
 ## Façonné par ceux qui l’étudient
 
-Nous avons écrit à **200** chercheurs et cliniciens dans **26** pays et régions pour leur demander ce qui n’allait pas dans Purna. **29** ont répondu, et Purna a changé **18** fois grâce à eux. [Ce qu’ils ont dit, et ce qui a changé](docs/13-FEEDBACK.md) (en anglais)
+Nous avons écrit à **200** chercheurs et cliniciens dans **26** pays et régions pour leur demander ce qui n’allait pas dans Purna. **29** ont répondu, et Purna a changé **19** fois grâce à eux. [Ce qu’ils ont dit, et ce qui a changé](docs/13-FEEDBACK.md) (en anglais)
 
 Ils ont donné leur avis sur une conception. Ce n’est pas une approbation, et nous ne nommons que les personnes qui l’ont accepté par écrit.
 

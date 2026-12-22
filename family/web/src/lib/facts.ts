@@ -7,7 +7,7 @@ export const FACTS = {
   /** Researchers and clinicians who wrote back (counted from the inbox on 22 Dec 2026). */
   repliers: 29,
   /** Pull requests merged from that feedback. */
-  feedbackPrs: 18,
+  feedbackPrs: 19,
   /** The film (2 min 59 s), public on YouTube. The older 3-minute briefing for clinicians is https://youtu.be/wvKXAjDY38M. */
   video: "https://youtu.be/00wMHZuHJaA",
 } as const;
