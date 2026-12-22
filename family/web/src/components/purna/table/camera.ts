@@ -26,13 +26,14 @@ export const VIEW_CM = 37;
 /**
  * The camera for a screen of this shape, looking at `cx` cm along the table. Upright phones look down more steeply, so
  * the lamps spread over the screen and stay big enough for a thumb. `above` (0..1) lifts it to look straight down, for
- * the replay at the end.
+ * the replay at the end. `lean`: how far the eyes have moved with the head (cm to the right, and up), which is what makes
+ * near lamps slide past far ones, as they do on a real table.
  */
-export function camera(aspect: number, cx: number, above = 0): Camera {
+export function camera(aspect: number, cx: number, above = 0, lean: readonly [number, number] = [0, 0]): Camera {
   const wide = Math.min(1, Math.max(0, (aspect - 0.6) / 0.75));
   const h = mixed(mixed(54, 37, wide), 104, above), d = mixed(mixed(56, 60, wide), 1.5, above), aim = mixed(mixed(1.5, 2.5, wide), 0, above);
   // Looking along the table is mostly a slide and a little a turn: a full turn would tilt the whole room on a flat screen.
-  const eye: V3 = [mixed(cx * 0.74, 0, above), h, d], target: V3 = [mixed(cx, 0, above), 0, aim];
+  const eye: V3 = [mixed(cx * 0.74 + lean[0], 0, above), h + lean[1] * (1 - above), d], target: V3 = [mixed(cx, 0, above), 0, aim];
   const far = Math.hypot(h, d - aim);
   // Wide enough for the window of the glasses; tall enough for the whole depth of the table.
   const tx = mixed((VIEW_CM / 2 + 0.5) / far, 41 / far, above), ty = Math.max(tx / aspect, mixed(Math.tan((mixed(13, 15.4, wide) * Math.PI) / 180), 29 / far, above));

@@ -35,6 +35,8 @@ Les thérapeutes la travaillent souvent sur papier : trouver toutes les cibles d
 
 Elle dure deux minutes environ. Pas de score, pas de compte à rebours, aucune façon de perdre. Une seule main suffit, et il n’y a rien à lire.
 
+Avec une caméra, vous pouvez regarder autour comme à une vraie table : activez **Tourner avec la tête**, et la table suit votre visage. L’image ne quitte jamais votre appareil.
+
 ## Où ça marche
 
 | Appareil | État | |

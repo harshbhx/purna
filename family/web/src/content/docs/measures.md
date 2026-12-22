@@ -52,7 +52,7 @@ All positions are in centimetres on the table, with x negative to the left. An i
 | Hints | How many first hints (bell and light) and second hints (the sweep of light) |
 | Found after a hint | Whole items on each side lit after a hint in that stuck spell, out of all lit there; the rest were found on the person's own. A rising share can mean the person waits for the bell instead of searching, even while the totals look fine. Empty for older sessions |
 | Bell from the middle | Only with that option on: how many first hints were the bell from straight ahead (no direction, no beam) instead of from the neglected side |
-| Turned to look | Maximum yaw left and right; share of samples turned more than 5° left. Sampled at most 10 times a second. Yaw is the head in a headset or glasses; on a screen it is worked out from the part of the table in view, as if seen from 65 cm. Each session says how it was played |
+| Turned to look | Maximum yaw left and right; share of samples turned more than 5° left. Sampled at most 10 times a second. Yaw is the head in a headset or glasses; on a screen it is worked out from the part of the table in view, as if seen from 65 cm, also when the camera turns the view with the head. Each session says how it was played |
 | Line halving | Five lines 18–30 cm long at varied positions, centred on the table as a set. Per line: (mark − midpoint) / (half the length) × 100; positive = right of true. Reported: the mean over marked lines; unmarked lines are left out |
 | Possible slip | A broken item touched within 1 s and 12 cm of the last one lit. Flagged, never removed from the counts |
 | Pauses | Number of pauses and seconds paused; all timings (session length, time by third, hint delays) use active time only |

@@ -6,6 +6,7 @@
 import { Bell, ChevronLeft, ChevronRight, Eye, Pause, Play as PlayIcon, SlidersHorizontal, Undo2, Volume2 } from "lucide-react";
 import { Suspense, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Feel } from "@/components/purna/play/feel";
+import { HeadSwitch } from "@/components/purna/play/head-switch";
 import { Over } from "@/components/purna/play/over";
 import { ResultHead, ResultRest } from "@/components/purna/play/result";
 import { SettingsSheet } from "@/components/purna/play/settings-sheet";
@@ -22,6 +23,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { LangContext, presetName } from "@/lib/i18n";
+import { REACH, yawFor } from "@/lib/look";
 import { OBJECTS } from "@/lib/objects";
 import { keepSettings, readSettings, stepAfter, withPlan, type PlaySettings } from "@/lib/play-settings";
 import { PLAY } from "@/lib/play-text";
@@ -30,17 +32,13 @@ import { item, SHOW, SHOW_LIT } from "@/lib/show-table";
 import { readPlayed, savePlayed } from "@/lib/session";
 import type { SessionJson } from "@/lib/types";
 import { useFamily } from "@/lib/use-family";
+import { useHead } from "@/lib/use-head";
 import { useSounds } from "@/lib/use-sounds";
 import { cn } from "@/lib/utils";
 import type { BisectLine } from "../../../../Assets/Scripts/Core/Bisect";
 import { makeSessionId, type PurnaEngine } from "../../../../Assets/Scripts/Core/PurnaEngine";
 import { BELL_GAIN, DWELL_S, type Comfort, type Item, type Side } from "../../../../Assets/Scripts/Core/PurnaTypes";
 import { scoreSoundCheck, soundCheckPlan, type SoundAnswer, type SoundCheckResult } from "../../../../Assets/Scripts/Core/SoundCheck";
-
-/** From the eyes to the middle of the table, cm (docs/02-DESIGN.md §2), and how far along it you can look. */
-const DIST = 65, REACH = 20;
-/** The turn of the head for a view centred at x cm on the table, in degrees (left is positive). */
-export const yawFor = (cx: number) => (Math.atan2(-cx, DIST) * 180) / Math.PI + 0; // + 0 turns -0 into 0
 
 type Stage = "intro" | "check" | "practice" | "task" | "feel" | "result";
 type Cue = "none" | "hint1" | "hint2" | "centre";
@@ -91,6 +89,7 @@ export function Play() {
   const { waiting } = family, set = withPlan(kept, before ? waiting : family.playing);
   const drawing = !live || set.view === "drawing", playing = stage === "practice" || stage === "task";
   const ob = OBJECTS[set.theme], lamps = set.theme === "lamps";
+  const isFirst = (s: string) => [t.first, t.firstOther, t.head.first, t.head.firstOther].includes(s);
 
   const change = (patch: Partial<PlaySettings>) => setKept((s) => {
     // A new object means a new rule to learn: whole and broken look different on it.
@@ -103,7 +102,24 @@ export function Play() {
   /** Rings the bell from a side. Large and clear rings louder; strong Feel neglect dulls the side it's about, as neglect can. */
   const ring = (from: Side | null) => play("bell", from === null ? 0 : from === "R" ? 1 : -1, BELL_GAIN[set.bellVolume] * (set.large ? 1.7 : 1) * (set.neglect === "strong" && from === set.side ? 0.4 : 1));
   const turnTo = (x: number) => { cxRef.current = Math.max(-REACH, Math.min(REACH, x)); setCx(cxRef.current); };
-  const turn = (dx: number) => { touchedAt.current = now(); turnTo(cxRef.current + dx); };
+  // The camera can turn the view with their head: before the round, to try it, and all through it. By hand still works meanwhile.
+  const byHead = useRef(false);                                  // the head has turned the view in this round
+  const head = useHead(!drawing && (playing || (stage === "intro" && !sheet)), calm, cxRef, (x, moving) => {
+    if (paused || (stage === "task" && settled.current)) return;
+    if (moving) touchedAt.current = now();
+    if (stage === "task") byHead.current = true;
+    if (Math.abs(x - cxRef.current) > 0.02) turnTo(x);
+  });
+  const slide = (dx: number) => turnTo(head.shift(dx) ?? cxRef.current + dx);
+  const turn = (dx: number) => { touchedAt.current = now(); slide(dx); };
+
+  const firstWords = head.on && head.state !== "lost" ? (lamps ? t.head.first : t.head.firstOther) : lamps ? t.first : t.firstOther;
+  // If the camera loses them during a round, the words say so, and stop saying it once they're back.
+  useEffect(() => {
+    if (!playing) return;
+    if (head.state === "lost") setSays((s) => (!s || isFirst(s) ? t.head.lost : s));
+    else setSays((s) => (s === t.head.lost ? "" : s));
+  }, [head.state, playing]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function clear(next: Item[], stage: Stage) {
     timers.current.forEach(clearTimeout);
@@ -119,7 +135,8 @@ export function Play() {
     setOver(false);
     setPlace(null);
     hover.current = null;
-    turnTo(0);
+    byHead.current = false;
+    turnTo(head.straighten() ?? 0);
     setStage(stage);
   }
 
@@ -149,15 +166,15 @@ export function Play() {
     setLines(e.bisectLines());
     setPhase(pastDrift(e, 0, e.start(0).phase));
     clear(e.items("near"), "task");
-    setSays(lamps ? t.first : t.firstOther);
-    later(7000, () => setSays((s) => (s === t.first || s === t.firstOther ? "" : s)));
+    setSays(firstWords);
+    later(7000, () => setSays((s) => (isFirst(s) ? "" : s)));
   }
 
   function endRound() {
     const e = engine.current;
     if (!e || settled.current) return;
     settled.current = true;
-    const s = recordOf(e, started.current, makeSessionId(Date.now(), Math.random()), "web");
+    const s = recordOf(e, started.current, makeSessionId(Date.now(), Math.random()), byHead.current ? "web-head" : "web");
     addActive(e.activeSeconds(now()));
     savePlayed(s, false);
     setSession(s);
@@ -186,7 +203,7 @@ export function Play() {
     const e = engine.current;
     if (!e || stage !== "task") return;
     const kind = e.pinch(now(), it.id, yawFor(cxRef.current));
-    setSays((s) => (s === t.first || s === t.firstOther ? "" : s));
+    setSays((s) => (isFirst(s) ? "" : s));
     if (kind === "lit") { play("light", pan); setLit(new Set(e.litIds("near"))); }
     else if (kind === "chipped") { play("tick", pan); setRocked((r) => ({ id: it.id, n: (r?.n ?? 0) + 1 })); }
   }
@@ -207,7 +224,7 @@ export function Play() {
     setBeam(f.beamLevel);
     setPhase(pastDrift(e, t1, f.phase));
     // Feel neglect: attention slides back to the easy side whenever you stop actively turning.
-    if (set.neglect !== "off" && !f.paused && f.phase === "near" && t1 - touchedAt.current > 1.2) turnTo(cxRef.current + (set.neglect === "strong" ? 3 : 1.5) * dt * (set.side === "R" ? -1 : 1));
+    if (set.neglect !== "off" && !f.paused && f.phase === "near" && t1 - touchedAt.current > 1.2) slide((set.neglect === "strong" ? 3 : 1.5) * dt * (set.side === "R" ? -1 : 1));
     if (f.cue !== "none") {
       const from: Side = f.cueSide === "R" ? "R" : "L", centre = f.cue === "hint1" && !!f.cueCentre, bell = f.cue === "hint1" ? f.cueSound || centre : !f.cueLight;
       if (bell) ring(centre ? null : from);
@@ -298,7 +315,7 @@ export function Play() {
     const e = engine.current;
     if (!e || !session) return;
     e.setComfort(c);
-    const s = recordOf(e, started.current, session.sessionId, "web");
+    const s = recordOf(e, started.current, session.sessionId, byHead.current ? "web-head" : "web");
     savePlayed(s, true);
     setSession(s);
     setComfort(c);
@@ -358,7 +375,7 @@ export function Play() {
     <Suspense fallback={null}>
       <LiveTable
         items={items} lit={stage === "result" ? search.lit : lit} theme={set.theme} side={set.side} large={set.large && stage !== "intro"} neglect={playing ? set.neglect : "off"}
-        cx={cx} cue={seenCue} beam={stage === "task" ? beam : 0} selected={playing && !paused && !over ? held?.id ?? sel : null} dwell={held?.p ?? 0} rocked={rocked} above={stage === "result"} dim={dim}
+        cx={cx} lean={head.lean} cue={seenCue} beam={stage === "task" ? beam : 0} selected={playing && !paused && !over ? held?.id ?? sel : null} dwell={held?.p ?? 0} rocked={rocked} above={stage === "result"} dim={dim}
         onPick={playing ? pick : undefined} onTurn={playing ? turn : undefined} onHover={playing && set.dwell ? onHover : undefined}
         onOverhead={stage === "result" ? setPlace : undefined} onFail={() => setLive(false)}
       >
@@ -410,6 +427,7 @@ export function Play() {
                 <h1 className="display m-0 text-[clamp(42px,6.2vw,78px)] leading-[1.02] landscape:text-[clamp(34px,min(5.4vw,12vh),78px)]">{lamps ? t.h : t.hOther}</h1>
                 <p className="m-0 mt-4 text-[clamp(18px,1.6vw,21px)] leading-normal">{lamps ? t.lede : t.ledeOther}</p>
                 <Button id="play-start" size="xl" variant="flame" className="mt-7 min-w-44" onClick={begin}>{t.start}</Button>
+                {head.can && !drawing && <HeadSwitch t={t.head} state={head.state} on={head.on} onSet={head.set} />}
                 {waiting && (
                   <p id="play-chosen" className="m-0 mt-5 text-[17px] leading-normal">
                     {t.chosen(presetName(waiting.preset, lang), waiting.hintDelayS)}{" "}
@@ -459,6 +477,7 @@ export function Play() {
                   <Button id="play-resume" size="xl" variant="flame" onClick={togglePause}><PlayIcon className="!size-5" />{t.on}</Button>
                   <Button id="play-finish" size="xl" variant="night" onClick={() => { engine.current?.finish(now()); endRound(); }}>{t.finish}</Button>
                 </div>
+                {head.can && !drawing && <HeadSwitch t={t.head} state={head.state} on={head.on} onSet={head.set} />}
               </Over>
             )}
           </>

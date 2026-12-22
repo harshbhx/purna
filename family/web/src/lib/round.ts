@@ -23,8 +23,9 @@ export function setTable(use: PlaySettings, plan: Plan | null, saved?: SessionCa
 /** Challenge starts with drifting lamps, which are made for glasses: in a browser its round goes straight to the table. */
 export const pastDrift = (e: PurnaEngine, t: number, phase: string): string => (phase === "drift" ? e.finish(t).phase : phase);
 
-/** The round as it's kept: marked with where it was played (lib/session playedOn), without a warm-up that was never shown. */
-export function recordOf(e: PurnaEngine, startedAt: string, id: string, on: "web" | "webxr"): SessionJson {
+/** The round as it's kept: marked with where it was played (lib/session playedOn), without a warm-up that was never shown.
+ *  "web-head": on a screen, with the view turned by the head, through the camera. */
+export function recordOf(e: PurnaEngine, startedAt: string, id: string, on: "web" | "web-head" | "webxr"): SessionJson {
   const r = e.report(startedAt, id) as SessionJson, s = { ...r, lensVersion: `${r.lensVersion}-${on}` };
   return s.settings.drift ? { ...s, drift: null, settings: { ...s.settings, drift: false } } : s;
 }

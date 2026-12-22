@@ -7,7 +7,8 @@ Purna is for people living with the effects of a stroke, and for their families 
 - **Standard:** we aim for WCAG 2.1 level AA. Every change is checked automatically with axe on every page and dialog, in light and dark mode, on phone and desktop sizes.
 - **Keyboard:** everything works with a keyboard. Each page starts with a "Skip to content" link; dialogs return focus to what opened them; tabs move with the arrow keys.
 - **Screen readers:** charts and replays have text descriptions; numbers are written out, so colour is never the only signal.
-- **Motion:** if your device asks for reduced motion, animations stop and show their final state. During a round the view turns only when you turn it.
+- **Motion:** if your device asks for reduced motion, animations stop and show their final state. During a round the view turns only when you turn it. With *Turn with your head* on, reduced motion keeps the turn and drops the small shift that comes with moving.
+- **Looking around with one hand, or none:** drag, press the two big arrows or the arrow keys, or let the camera turn the view with your head. All of them work at any moment.
 - **A round without the picture:** in Settings, *Simple drawing* shows the table flat and makes every lamp a button, for screen readers and switches.
 - **Reading:** plain language, sentence case, large touch targets, and no sideways scrolling from 320 px wide phones to large screens. Links in text are underlined.
 - **Language:** the public pages, a round and the family's page are in English, Español, Français, Português and हिन्दी, chosen at the foot of the page and remembered on this device. Finding lamps needs no reading, so a round also works for people who read another language or live with aphasia.

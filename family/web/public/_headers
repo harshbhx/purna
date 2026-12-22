@@ -12,6 +12,11 @@
 /media/*
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400
 
+# "Turn with your head" uses the camera, on this page only, after someone switches it on. The picture stays in the browser.
+/play
+  ! Permissions-Policy
+  Permissions-Policy: camera=(self), microphone=(), geolocation=(), xr-spatial-tracking=(self)
+
 /join
   Cache-Control: no-store
 /doctor

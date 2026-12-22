@@ -10,6 +10,8 @@ import { LAMP_WICK, shape } from "./shapes";
 export interface TableFrame {
   /** Where you're looking along the table (cm, left negative), and how far the view has risen for the replay (0..1). */
   cx: number; above: number;
+  /** How far the eyes have moved with the head (cm to the right, and up). */
+  lean?: readonly [number, number];
   /** How lit each item is, by its place in the list: 0 dark, 1 lit, a little over 1 while it catches. */
   lit: ArrayLike<number>;
   /** How much of each item is noticed (feel neglect), 0..1; and how far it's rocking (radians). */
@@ -145,7 +147,7 @@ export class TableScene {
 
   draw(f: TableFrame) {
     const { g, items } = this, gl = g.gl, lamps = this.theme === "lamps", day = lamps ? 0 : 0.34;
-    const cam = (this.cam = camera(this.canvas.width / this.canvas.height, f.cx, f.above));
+    const cam = (this.cam = camera(this.canvas.width / this.canvas.height, f.cx, f.above, f.lean));
     const seen = (i: number) => (f.seen ? f.seen[i] : 1);
     // The flames that give light, breathing a little: slow and shallow, nowhere near three changes a second.
     const lit: number[] = [], place: number[] = [];

@@ -12,6 +12,9 @@ export interface PlayText {
   ask: string; no: string; yes: string; skip: string;
   first: string; firstOther: string; lookL: string; lookR: string; pause: string; paused: string; pausedB: string; on: string; finish: string; rest: string;
   bell: (s: Side) => string; bellAhead: string; light: (s: Side) => string;
+  /** Turning the view with the head, through the camera: the switch, what it does, and what's happening. `first`: the round's
+   *  opening line when the head turns the view. */
+  head: { turn: string; about: string; starting: string; finding: string; on: string; lost: string; denied: string; missing: string; failed: string; first: string; firstOther: string };
   feelH: string; fine: string; tired: string; dizzy: string; fineB: string; tiredB: string; dizzyB: string;
   see: string;
   result: (l: number, lt: number, r: number, rt: number) => string; all: string; none: string; simple: (n: number, all: boolean) => string;
@@ -36,6 +39,14 @@ export const PLAY: Record<Lang, PlayText> = {
     lookL: "Look left", lookR: "Look right", pause: "Pause", paused: "Paused", pausedB: "Take your time. Nothing counts down.", on: "Carry on", finish: "Finish here",
     rest: "You’ve been practising for about ten minutes. A short rest helps.",
     bell: (s) => `A bell rings from the ${side(s, "left", "right")}.`, bellAhead: "A bell rings from straight ahead.", light: (s) => `Light comes from the ${side(s, "left", "right")}.`,
+    head: {
+      turn: "Turn with your head", about: "The table follows your face. It uses the camera, and the picture never leaves this device.",
+      starting: "Starting the camera…", finding: "Look straight at the screen.", on: "Turn your head. The table follows.",
+      lost: "No face in view. Sit in front of the screen, or use the arrows.",
+      denied: "The camera is blocked for this page. Allow it in the browser’s address bar, or use the arrows.",
+      missing: "There’s no camera to use here. The arrows work just as well.", failed: "The camera didn’t start. The arrows work just as well.",
+      first: "Light every whole lamp. Turn your head to look around.", firstOther: "Tap every whole one. Turn your head to look around.",
+    },
     feelH: "How did that feel?", fine: "Fine", tired: "Tired", dizzy: "Dizzy",
     fineB: "Good.", tiredB: "Thanks for saying. Rest now. The next round stays at the same level.",
     dizzyB: "Stop for today, and sit or lie down until it passes. If it’s sudden or severe, or comes with weakness, numbness, trouble speaking or a drooping face, call your local emergency number now. These can be signs of a stroke.",
@@ -60,6 +71,14 @@ export const PLAY: Record<Lang, PlayText> = {
     lookL: "Mirar a la izquierda", lookR: "Mirar a la derecha", pause: "Pausa", paused: "En pausa", pausedB: "Tómate tu tiempo. No hay cuenta atrás.", on: "Seguir", finish: "Terminar aquí",
     rest: "Llevas unos diez minutos practicando. Un descanso corto ayuda.",
     bell: (s) => `Suena una campana desde la ${side(s, "izquierda", "derecha")}.`, bellAhead: "Suena una campana justo enfrente.", light: (s) => `Llega luz desde la ${side(s, "izquierda", "derecha")}.`,
+    head: {
+      turn: "Girar con la cabeza", about: "La mesa sigue tu cara. Usa la cámara, y la imagen nunca sale de este dispositivo.",
+      starting: "Encendiendo la cámara…", finding: "Mira de frente a la pantalla.", on: "Gira la cabeza. La mesa te sigue.",
+      lost: "No se ve ninguna cara. Siéntate frente a la pantalla o usa las flechas.",
+      denied: "La cámara está bloqueada en esta página. Permítela en la barra de direcciones del navegador o usa las flechas.",
+      missing: "Aquí no hay ninguna cámara. Con las flechas funciona igual de bien.", failed: "La cámara no se encendió. Con las flechas funciona igual de bien.",
+      first: "Enciende todas las lámparas enteras. Gira la cabeza para mirar alrededor.", firstOther: "Toca todos los enteros. Gira la cabeza para mirar alrededor.",
+    },
     feelH: "¿Qué tal te has sentido?", fine: "Bien", tired: "Con cansancio", dizzy: "Con mareo",
     fineB: "Muy bien.", tiredB: "Gracias por decirlo. Descansa ahora. La próxima ronda sigue en el mismo nivel.",
     dizzyB: "Para por hoy y siéntate o túmbate hasta que se pase. Si es repentino o fuerte, o viene con debilidad, entumecimiento, dificultad para hablar o la cara caída, llama ya a tu número local de emergencias. Pueden ser señales de un ictus.",
@@ -84,6 +103,14 @@ export const PLAY: Record<Lang, PlayText> = {
     lookL: "Regarder à gauche", lookR: "Regarder à droite", pause: "Pause", paused: "En pause", pausedB: "Prenez votre temps. Il n’y a pas de compte à rebours.", on: "Continuer", finish: "Terminer ici",
     rest: "Vous vous entraînez depuis une dizaine de minutes. Une courte pause aide.",
     bell: (s) => `Une cloche sonne depuis la ${side(s, "gauche", "droite")}.`, bellAhead: "Une cloche sonne droit devant.", light: (s) => `La lumière vient de la ${side(s, "gauche", "droite")}.`,
+    head: {
+      turn: "Tourner avec la tête", about: "La table suit votre visage. Elle utilise la caméra, et l’image ne quitte jamais cet appareil.",
+      starting: "La caméra démarre…", finding: "Regardez l’écran bien en face.", on: "Tournez la tête. La table vous suit.",
+      lost: "Aucun visage en vue. Asseyez-vous face à l’écran ou utilisez les flèches.",
+      denied: "La caméra est bloquée pour cette page. Autorisez-la dans la barre d’adresse du navigateur ou utilisez les flèches.",
+      missing: "Il n’y a pas de caméra ici. Les flèches marchent tout aussi bien.", failed: "La caméra n’a pas démarré. Les flèches marchent tout aussi bien.",
+      first: "Allumez toutes les lampes entières. Tournez la tête pour regarder autour.", firstOther: "Touchez tous les objets entiers. Tournez la tête pour regarder autour.",
+    },
     feelH: "Comment vous sentez-vous ?", fine: "Bien", tired: "Fatigué", dizzy: "Étourdi",
     fineB: "Très bien.", tiredB: "Merci de l’avoir dit. Reposez-vous. La prochaine partie reste au même niveau.",
     dizzyB: "Arrêtez pour aujourd’hui et restez assis ou allongé jusqu’à ce que ça passe. Si c’est soudain ou violent, ou accompagné de faiblesse, d’engourdissement, de difficulté à parler ou d’un visage qui tombe, appelez tout de suite votre numéro d’urgence local. Ce peuvent être les signes d’un AVC.",
@@ -108,6 +135,14 @@ export const PLAY: Record<Lang, PlayText> = {
     lookL: "Olhar para a esquerda", lookR: "Olhar para a direita", pause: "Pausar", paused: "Em pausa", pausedB: "Vá com calma. Não há contagem regressiva.", on: "Continuar", finish: "Terminar aqui",
     rest: "Você está praticando há uns dez minutos. Um descanso curto ajuda.",
     bell: (s) => `Um sino toca do lado ${side(s, "esquerdo", "direito")}.`, bellAhead: "Um sino toca bem à frente.", light: (s) => `A luz vem do lado ${side(s, "esquerdo", "direito")}.`,
+    head: {
+      turn: "Virar com a cabeça", about: "A mesa segue o seu rosto. Ela usa a câmera, e a imagem nunca sai deste aparelho.",
+      starting: "Ligando a câmera…", finding: "Olhe de frente para a tela.", on: "Vire a cabeça. A mesa acompanha.",
+      lost: "Nenhum rosto à vista. Sente-se em frente à tela ou use as setas.",
+      denied: "A câmera está bloqueada nesta página. Permita na barra de endereço do navegador ou use as setas.",
+      missing: "Não há câmera aqui. Com as setas funciona do mesmo jeito.", failed: "A câmera não ligou. Com as setas funciona do mesmo jeito.",
+      first: "Acenda todas as lamparinas inteiras. Vire a cabeça para olhar em volta.", firstOther: "Toque em todos os inteiros. Vire a cabeça para olhar em volta.",
+    },
     feelH: "Como você se sentiu?", fine: "Bem", tired: "Com cansaço", dizzy: "Com tontura",
     fineB: "Que bom.", tiredB: "Obrigado por contar. Descanse agora. A próxima rodada continua no mesmo nível.",
     dizzyB: "Pare por hoje e fique sentado ou deitado até passar. Se for repentino ou forte, ou vier com fraqueza, dormência, dificuldade para falar ou rosto caído, ligue agora para o número de emergência local. Podem ser sinais de AVC.",
@@ -132,6 +167,14 @@ export const PLAY: Record<Lang, PlayText> = {
     lookL: "बाईं ओर देखें", lookR: "दाईं ओर देखें", pause: "रोकें", paused: "रुका हुआ है", pausedB: "आराम से। कोई समय नहीं गिना जा रहा।", on: "आगे बढ़ें", finish: "यहीं ख़त्म करें",
     rest: "आप क़रीब दस मिनट से अभ्यास कर रहे हैं। थोड़ा आराम अच्छा रहेगा।",
     bell: (s) => `${side(s, "बाईं", "दाईं")} ओर से घंटी बजी।`, bellAhead: "ठीक सामने से घंटी बजी।", light: (s) => `${side(s, "बाईं", "दाईं")} ओर से रोशनी आ रही है।`,
+    head: {
+      turn: "सिर घुमाकर देखिए", about: "मेज़ आपके चेहरे के साथ घूमती है। इसमें कैमरा लगता है, और तस्वीर इस डिवाइस से कभी बाहर नहीं जाती।",
+      starting: "कैमरा चालू हो रहा है…", finding: "सीधे स्क्रीन की ओर देखिए।", on: "सिर घुमाइए। मेज़ साथ घूमेगी।",
+      lost: "चेहरा दिखाई नहीं दे रहा। स्क्रीन के सामने बैठिए, या तीरों से देखिए।",
+      denied: "इस पेज के लिए कैमरा बंद है। ब्राउज़र के एड्रेस बार में अनुमति दीजिए, या तीरों से देखिए।",
+      missing: "यहाँ कोई कैमरा नहीं है। तीरों से भी उतना ही अच्छा चलता है।", failed: "कैमरा चालू नहीं हुआ। तीरों से भी उतना ही अच्छा चलता है।",
+      first: "हर साबुत दीया जलाइए। इधर-उधर देखने के लिए सिर घुमाइए।", firstOther: "हर साबुत वाले को छुइए। इधर-उधर देखने के लिए सिर घुमाइए।",
+    },
     feelH: "कैसा लगा?", fine: "ठीक", tired: "थकान", dizzy: "चक्कर",
     fineB: "बहुत अच्छा।", tiredB: "बताने के लिए धन्यवाद। अब आराम कीजिए। अगला राउंड इसी स्तर पर रहेगा।",
     dizzyB: "आज के लिए रुक जाइए, और ठीक होने तक बैठे या लेटे रहिए। अगर चक्कर अचानक या तेज़ है, या साथ में कमज़ोरी, सुन्नपन, बोलने में दिक़्क़त या चेहरा लटकना है, तो अभी अपने यहाँ के आपातकालीन नंबर पर फ़ोन कीजिए। ये स्ट्रोक के लक्षण हो सकते हैं।",
