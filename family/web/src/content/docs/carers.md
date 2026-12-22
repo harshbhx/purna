@@ -8,7 +8,7 @@ You make Purna work: you set it up, sit nearby and keep it gentle. This page is 
 2. Open [purna.byharsh.cv/play](https://purna.byharsh.cv/play) on a tablet or computer. A phone works too, but a bigger screen is easier to see.
 3. Sit them facing the middle of the screen, in a steady chair, with the sound on.
 4. If the device has a camera, switch on **Turn with your head** and the table follows their face. It's worth trying: turning the head is the habit to practise. The picture [never leaves the device](#privacy).
-5. Press **Start**. The first time, two lamps teach the rule: light the whole one, leave the broken one.
+5. Press **Start**. The first time, three lamps teach the rule: light the whole one, leave the two broken ones.
 6. After the round, press **Make our page** and type what you call them. Every round you save goes there.
 
 ## During a round

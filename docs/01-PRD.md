@@ -101,7 +101,7 @@ After a right-hemisphere stroke, many people stop attending to the left half of 
 | F10 | Privacy: no names or identity from the glasses; display name is typed by the family; keys and tokens stored hashed; no analytics or third-party scripts |
 | F11 | The home page explains Purna in plain words to the person who practises, their family and their therapist |
 | F12 | Therapist plan: from the doctor link the therapist chooses the next session (level, side, hints, what is shown at the end). It waits for one round: `/play` offers it first on a device with the family page, the glasses preselect it (Core `chooseNext`), and the family page says so. The first round played after it was chosen uses it up |
-| F13 | A round in the browser (`/play`): two lamps to learn the rule, the live table on the real engine with as much of it in view as the glasses show, a hint from the neglected side, how it felt, the search drawn on the table, every number; nothing is sent unless Save is pressed |
+| F13 | A round in the browser (`/play`): three lamps to learn the rule, the live table on the real engine with as much of it in view as the glasses show, a hint from the neglected side, how it felt, the search drawn on the table, every number; nothing is sent unless Save is pressed |
 | F14 | A light/dark switch in every header, remembered per device |
 
 ## 8. Report measures (Lens tile → field)

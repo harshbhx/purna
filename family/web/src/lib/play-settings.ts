@@ -10,7 +10,7 @@ export interface PlaySettings {
   level: Level; side: Side; theme: Theme;
   /** The real table, or a flat drawing from above. */
   view: "table" | "drawing";
-  /** Learn the rule on two lamps first. Turns itself off once done. */
+  /** Learn the rule on three lamps first. Turns itself off once done. */
   practice: boolean;
   bisect: boolean; dwell: boolean; large: boolean;
   cueMode: CueMode; adaptive: boolean; alertTone: boolean; bellVolume: BellVolume;
