@@ -2,7 +2,7 @@
 // view for each eye. A headset draws straight to its display, so every surface brings the tone curve with it, and each flame
 // its own soft glow (a screen gets both from one pass at the end, lib/gl.ts).
 import { TONE, VS } from "@/lib/gl";
-import { FLAMELIGHT, FLAMES, HEAD, LIGHT_MAP, MESH, NOISE, SURFACES, WOOD } from "../table/shaders";
+import { FLAMELIGHT, FLAMES, HEAD, LIGHT_MAP, MAX_LIT, MESH, NOISE, SURFACES, WOOD } from "../table/shaders";
 
 /** three.js writes the #version line itself. */
 const bare = (src: string) => src.replace("#version 300 es\n", "");
@@ -41,6 +41,65 @@ void main(){
 }`, shown(MESH).replace(PRECISE, `${PRECISE}
 #define OUTWARD normalize(vec3(vOut.x, 0.0001, vOut.z))
 centroid in vec3 vOut;`).replace("void main(){ lit();", "void main(){ if (vP.y < -0.02) discard; lit();")];
+
+/** The models made in Blender. Their pictures hold colour, relief, roughness and a soft shade with no direction, so the light
+ *  here can fall on them from anywhere. uWhat: 0 a lamp, 1 a daisy, 2 a cup, 3 an apple, 4 a biscuit, 5 a felt mat. */
+export const MODEL = [bare(HEAD) + `
+in vec3 position; in vec3 normal; in vec2 uv;${STANDING}
+uniform float uWide; out vec3 vP; out vec3 vN; out vec3 vL; out vec3 vOut; out vec2 vUv; flat out vec4 vPlace; flat out vec4 vState;
+void main(){
+  if (iState.y < 0.004) { gl_Position = vec4(2., 2., 2., 1.); return; }
+  float s = iPlace.z, a = iState.z, ca = cos(a), sa = sin(a), ct = cos(iMove.y), st = sin(iMove.y);
+  vec3 p = position / uWide, n = normal; vL = p; vUv = uv;
+  p = vec3(ct * p.x + st * p.z, p.y, ct * p.z - st * p.x); n = vec3(ct * n.x + st * n.z, n.y, ct * n.z - st * n.x); vOut = p;
+  p = vec3(ca * p.x - sa * p.y, sa * p.x + ca * p.y, p.z); n = vec3(ca * n.x - sa * n.y, sa * n.x + ca * n.y, n.z);
+  p.y += abs(sa) * 0.2;
+  vP = vec3(iPlace.x, iMove.x, iPlace.y) + p * s; vN = n; vPlace = iPlace; vState = iState;
+  gl_Position = uVP * vec4(vP, 1.);
+}`, shown(HEAD + NOISE + `
+in vec3 vP; in vec3 vN; in vec3 vL; in vec3 vOut; in vec2 vUv; flat in vec4 vPlace; flat in vec4 vState; out vec4 o;
+uniform int uN; uniform vec4 uLamp[${MAX_LIT}]; uniform sampler2D uMap, uBase, uRelief, uRough; uniform vec3 uEye, uBeam; uniform float uMoon, uDay, uGlow, uClear, uWhat;
+vec3 bumped(vec3 n, vec3 m){                                                                // relief without tangents: from how the picture lies on what's in view
+  vec3 q0 = dFdx(vP), q1 = dFdy(vP); vec2 s0 = dFdx(vUv), s1 = dFdy(vUv);
+  vec3 a = cross(q1, n), b = cross(n, q0), T = a * s0.x + b * s1.x, B = a * s0.y + b * s1.y; float d = max(dot(T, T), dot(B, B)), k = d == 0. ? 0. : inversesqrt(d);
+  return normalize(T * (m.x * k) - B * (m.y * k) + n * m.z);
+}
+void main(){
+  int what = int(uWhat + 0.5); float lit = vState.x, s = vPlace.z; vec3 V = normalize(uEye - vP), n = normalize(vN); if (!gl_FrontFacing) n = -n;
+  vec3 orm = texture(uRough, vUv).rgb, alb = texture(uBase, vUv).rgb, N = bumped(n, texture(uRelief, vUv).xyz * 2. - 1.);
+  float gloss = 1. - orm.g, high = vL.y, r = length(vL.xz), shade = mix(1., orm.r, 0.5);
+  float inside = smoothstep(0.02, -0.25, dot(n, normalize(vec3(vOut.x, 0.0001, vOut.z)))), oil = what == 0 ? smoothstep(0.62, 0.85, gloss) : 0.;
+  float luma = dot(alb, vec3(0.30, 0.59, 0.11));
+  if (what == 1) alb = mix(alb, vec3(0.90, 0.285, 0.003) * (0.45 + 0.75 * luma), lit * smoothstep(0.30, 0.55, luma));
+  else if (what == 2) alb = mix(alb, vec3(0.86, 0.300, 0.012) * (0.35 + 2.1 * luma), lit * smoothstep(0.05, 0.16, alb.b - alb.g));   // the lilac glaze turns marigold; tea, cream and bare clay stay
+  else if (what == 3) alb = mix(alb, vec3(0.90, 0.330, 0.010) * (0.55 + 2.4 * luma), lit * 0.92 * smoothstep(0.95, 1.25, alb.r / max(alb.g, 1e-3)));   // a golden apple, with its leaf still green
+  else if (what == 4) {                                                                     // icing, poured on once it's found
+    float an = atan(vL.z, vL.x), edge = (0.385 + 0.014 * sin(an * 5. + 1.) + 0.010 * sin(an * 9. + vPlace.x)) * smoothstep(0., 0.9, lit), iced = smoothstep(edge + 0.008, edge - 0.008, r) * smoothstep(0.55, 0.8, n.y);
+    alb = mix(alb, vec3(0.92, 0.265, 0.010), iced); gloss = mix(gloss, 0.62, iced); N = normalize(mix(N, n, iced) + iced * smoothstep(edge - 0.045, edge, r) * vec3(vOut.x, 0., vOut.z) / max(r, 1e-3) * 0.6);
+  }
+  float deep = what == 0 ? mix(1., smoothstep(0.02, 0.30, high), inside) : 1.;               // the near wall of a bowl hides other lamps from its inside
+  float e = 0., hi = 0., shiny = mix(8., 110., gloss * gloss);
+  for (int i = 0; i < ${MAX_LIT}; i++) { if (i >= uN) break;
+    vec3 d = vec3(uLamp[i].x, FLAME_Y * uLamp[i].w, uLamp[i].y) - vP; float dd = dot(d, d); vec2 g = uLamp[i].xy - vPlace.xy; vec3 L = d / sqrt(dd); float nl = max(dot(N, L), 0.);
+    if (dot(g, g) < 0.5) { if (what == 0) e += uLamp[i].z * (nl * 0.85 + 0.15) / (dd + 0.02 * s * s) * max(inside, smoothstep(0.27, 0.30, high)) * 0.42; }
+    else { e += uLamp[i].z * nl / dd * deep; hi += gloss * uLamp[i].z * pow(max(dot(N, normalize(L + V)), 0.), shiny) / dd * 1.2; }
+  }
+  float up = N.y * 0.5 + 0.5, open = mix(0.45, 1., smoothstep(0.0, 0.16, high)) * shade * deep;
+  float side = max(dot(N, normalize(vec3(-uBeam.z, 0.35, 0.25))), 0.) * uBeam.x * smoothstep(uBeam.y + 16., uBeam.y - 16., vP.x * uBeam.z);
+  float bounce = texture(uMap, (vP.xz - MAP.xy) / MAP.zw).r * 0.16 * (1. - up);
+  float sun = max(dot(N, SUNWARD), 0.);
+  vec3 c = alb * (GOLD * (e + bounce + uGlow * 0.16 * open + side * 2.4 * deep) + MOON * uMoon * open * (0.35 + 0.65 * up) * 0.9 + DAY * uDay * open * (0.55 + 0.75 * up) * 1.75 + uClear * open * up + SUN * uDay * 2.4 * sun * open);
+  if (what == 0) {
+    c += lit * oil * vec3(1.0, 0.40, 0.055) * mix(1.15, 0.16, smoothstep(0.05, 0.36, r));                                           // light in the oil, and through the clay at the rim
+    c += lit * vec3(1.0, 0.34, 0.08) * 0.42 * smoothstep(0.17, 0.32, high) * (1. - inside) * (1. - oil);
+    c += lit * vec3(1.0, 0.62, 0.28) * 2.4 * smoothstep(0.31, 0.37, high) * smoothstep(0.09, 0.05, r);
+  } else if (what < 5) c += alb * lit * vec3(1.0, 0.50, 0.10) * 0.55 * smoothstep(0.55, 0.0, high) + lit * vec3(1.0, 0.36, 0.01) * 0.07;   // a warm glow from below
+  vec3 R = reflect(-V, N); float F = (0.04 + 0.96 * grazing(dot(N, V)) * gloss) * shade;
+  c += gloss * F * (GOLD * uGlow * 0.30 + MOON * uMoon * 0.30 + DAY * uDay * 1.5) + GOLD * hi * 0.05;
+  c += gloss * gloss * (DAY * uDay * 1.5 + vec3(uClear * 0.35)) * smoothstep(mix(0.45, 0.86, gloss), mix(1.05, 0.965, gloss), dot(R, normalize(vec3(-0.40, 0.84, 0.10)))) * deep;   // the window, in anything that shines
+  c *= 1. + vState.w * 0.45;                                                                // the one being pointed at
+  o = vec4(c * vState.y, vState.y);
+}`).replace("void main(){ lit();", "void main(){ if (vP.y < -0.02) discard; lit();")];
 
 /** Flames over lamps, and steam over full cups (uKind). */
 export const FLAME = [bare(HEAD) + `
