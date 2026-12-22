@@ -4,7 +4,7 @@ Plain-language terms for using Purna and Purna Family. By using them, you agree 
 
 ## What Purna is
 
-Purna is an early prototype, built for a hackathon, of a home practice tool for people with left spatial neglect after a stroke. It is offered free, as it is.
+Purna is an early version of a home practice tool for people with spatial neglect after a stroke. It is offered free, as it is.
 
 ## What Purna is not
 
@@ -32,4 +32,4 @@ Purna's code is open source under the MIT licence: [github.com/harshbhx/purna](h
 
 We may update these terms; the date below shows the latest version. Questions: [harshbhx@gmail.com](mailto:harshbhx@gmail.com).
 
-Last reviewed: 28 November 2026.
+Last reviewed: 22 December 2026.
