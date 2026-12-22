@@ -1,0 +1,40 @@
+# One button that shows everyone a saved version of the site, and the same button to come back (family/versions/README.md).
+# It changes one word in family/versions/live on main; Cloudflare Workers Builds deploys main, as after any push.
+name: Switch the live version
+run-name: "Show everyone: ${{ inputs.version }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: What should everyone see on the site?
+        type: choice
+        options: [today, hackathon]
+        default: today
+
+permissions:
+  contents: write
+
+concurrency: switch-version
+
+jobs:
+  switch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Say which version is live
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          echo "$VERSION" > family/versions/live
+          if git diff --quiet; then
+            echo "Everyone already sees: $VERSION" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          git config user.name "Harsh Bhanushali"
+          git config user.email "bhanushaliharsh434@gmail.com"
+          git commit -am "Show everyone the $VERSION version of the site"
+          git push origin main
+          echo "Done. The site shows \"$VERSION\" in about two minutes: https://purna.byharsh.cv" | tee -a "$GITHUB_STEP_SUMMARY"

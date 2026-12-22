@@ -59,6 +59,7 @@ purna/                                  ← the Lens Studio project folder = the
 ├── devpost/                            how the first version was planned and shown: the brief, the story, the film, the build log
 ├── .github/workflows/ci.yml            core, family, e2e and script checks on every push / PR
 ├── .github/workflows/live.yml          after each push to main and daily: checks the live site (deploys run in Cloudflare Workers Builds)
+├── .github/workflows/switch-version.yml  one button: show everyone a saved version of the site, or today's
 ├── AGENTS.md, README.md, LICENSE (MIT), .gitignore
 ```
 
@@ -467,5 +468,6 @@ Charts are hand-drawn SVG (`assets/charts.js`): trend = two lines (left %, right
 - LEAF scenarios in `Assets/Tests` run in Lens Studio (not in CI).
 - `.github/workflows/ci.yml`: every suite on push to `main` and on PRs, read-only permissions, coverage in the job summary, stale-artifact checks for the bench chart and demo data.
 - **CD is Cloudflare Workers Builds:** the Worker `purna-family` is connected to this repo (root `family/`, production branch `main`). Every push to `main` runs `npm run build`, then a deploy command that writes the D1 id from the build variable `PURNA_D1_DATABASE_ID` into `wrangler.toml`, applies D1 migrations and runs `wrangler deploy`. No Cloudflare keys live in GitHub. `.github/workflows/live.yml` then checks the live site (health, every page, security headers) after each push and daily. The Lens has no CD: it ships from Lens Studio.
+- **Saved versions:** `family/versions/hackathon` is the site as it was entered in the hackathon, built once and served at `/hackathon` with a bar back to today's site. `family/versions/live` holds one word, `today` or a saved version's name; the build turns anything but `today` into redirects from every page to that version. The "Switch the live version" workflow changes that word. How to open, switch and save: [`family/versions/README.md`](../family/versions/README.md).
 
 Details: `06-TESTING.md`.
