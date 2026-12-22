@@ -19,8 +19,9 @@ export async function makePage(session: SessionJson, name: string): Promise<stri
   return made.patient.name;
 }
 
-/** `known`: the name on the family page this device has, when it's already been asked for. */
-export function SaveCard({ session, t, known }: { session: SessionJson; t: PlayText; known?: string }) {
+/** `known`: the name on the family page this device has, when it's already been asked for. `also`: the rounds before this one
+ *  in the same sitting, which nobody could save from inside a headset; they go with it, and `alsoSays` says so. */
+export function SaveCard({ session, t, known, also = [], alsoSays }: { session: SessionJson; t: PlayText; known?: string; also?: SessionJson[]; alsoSays?: string }) {
   // "asking": there's a page on this device and its name is on the way. "away": it couldn't be reached just now.
   const [page, setPage] = useState<{ is: "none" | "asking" | "known" | "away"; name: string }>(() => (known && getKey() ? { is: "known", name: known } : { is: getKey() ? "asking" : "none", name: "" }));
   const [typed, setTyped] = useState("");
@@ -46,13 +47,19 @@ export function SaveCard({ session, t, known }: { session: SessionJson; t: PlayT
     setBusy(true);
     setFailed(false);
     try {
-      if (page.is === "none") setSaved(await makePage(session, typed.trim()));
-      else {
-        const name = page.is === "known" ? page.name : await look();
-        if (name === null) return;                // the old page is gone: ask for a name instead
-        await api("/me/import", { method: "POST", auth: getKey(), body: { session } });
-        setSaved(name);
+      const add = (s: SessionJson) => api("/me/import", { method: "POST", auth: getKey(), body: { session: s } });
+      let name = page.name;
+      if (page.is === "none") {
+        name = await makePage(session, typed.trim());
+        setPage({ is: "known", name });           // if a round before it fails now, trying again must not make a second page
+      } else {
+        const found = page.is === "known" ? page.name : await look();
+        if (found === null) return;               // the old page is gone: ask for a name instead
+        name = found;
+        await add(session);
       }
+      for (const s of also) await add(s);         // saving one twice is harmless: the page keeps the first
+      setSaved(name);
     } catch { setFailed(true); } finally { setBusy(false); }
   }
 
@@ -75,6 +82,7 @@ export function SaveCard({ session, t, known }: { session: SessionJson; t: PlayT
               </div>
             </>
           )}
+          {also.length > 0 && alsoSays && <p id="save-also" className="m-0 text-[18px] leading-normal">{alsoSays}</p>}
           <Button id="save-go" type="submit" size="lg" className="self-start" disabled={busy || page.is === "asking"}>
             {busy ? t.saving : page.is === "known" ? t.saveTo(page.name) : page.is === "none" ? t.save : t.saveH}
           </Button>
