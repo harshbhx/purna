@@ -1,8 +1,8 @@
 {
-  "name": "Purna Family",
+  "name": "Purna",
   "short_name": "Purna",
-  "description": "See how your family's Purna practice is going, and share it with their therapist.",
-  "start_url": "/",
+  "description": "See how each Purna round went, and share it with the therapist.",
+  "start_url": "/family",
   "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",
