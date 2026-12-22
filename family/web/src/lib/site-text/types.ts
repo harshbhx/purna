@@ -1,24 +1,37 @@
-// The words on Purna's public pages (home, families, therapists, devices, about), one file per language. The shape is
-// the contract: a language that misses a line doesn't compile. Researchers' feedback stays in English (their meaning was
-// checked with them in English) and is marked lang="en" on the page.
+// The words on the pages families read (home, families, devices, and the frame around every page), one file per language.
+// The shape is the contract: a language that misses a line doesn't compile. Pages for professionals (therapists, science,
+// about, brand, updates, guides, help) are in English only and keep their words in their own files.
+import type { Theme } from "../../../../../Assets/Scripts/Core/PurnaTypes";
 
 /** Headsets and glasses Purna is coming to, in the order they're shown. The id is what "Tell me when" stores. */
 export const DEVICE_IDS = ["quest", "specs", "galaxy", "metaglasses"] as const;
 export type DeviceId = (typeof DEVICE_IDS)[number];
+/** The signs of neglect the home page shows, in order; each has its own picture. */
+export const SIGN_IDS = ["plate", "tea", "pills", "book", "clock", "daisy"] as const;
+export type SignId = (typeof SIGN_IDS)[number];
+/** What leaves the breakfast table while the visitor counts. */
+export const GONE_IDS = ["tea", "glasses", "pills", "phone"] as const;
+export type GoneId = (typeof GONE_IDS)[number];
 
 export interface SiteText {
-  nav: { how: string; families: string; therapists: string; devices: string; about: string; help: string; code: string; yours: string; start: string; menu: string; main: string; home: string; skip: string };
-  hero: {
-    look: string; left: string; body: string; start: string; startXr: string; film: string; ready: string; honest: string;
-    /** Under the table: before anything is touched, when the hint comes, and once every whole lamp is lit. */
-    tap: string; bell: string; whole: string;
-    picture: string;
+  /** The line under the name. */
+  tagline: string;
+  nav: { how: string; families: string; therapists: string; science: string; devices: string; about: string; guides: string; help: string; code: string; yours: string; start: string; menu: string; main: string; home: string; skip: string; close: string };
+  lang: { button: string; h: string; note: string; ask: string };
+  hero: { h: [string, string]; body: string; start: string; startXr: string; therapist: string; ready: string; honest: string; picture: string };
+  show: { h: string; round: Shown; family: Shown; therapist: Shown; example: string };
+  notice: {
+    h: string; lede: string; task: string; start: string; during: string; ask: string; right: string; wrong: string; gone: string;
+    names: Record<GoneId, string>; explain: string; again: string; picture: string;
   };
-  neglect: {
-    h: string; p1: string; p2: string; source: string;
-    ask: string; hint: string; exact: string; off: (pct: number, side: "left" | "right") => string; them: string; again: string; lineLabel: string;
-  };
+  signs: { h: string; lede: string; list: Record<SignId, string>; common: string; source: string; foot: string };
   how: { h: string; lede: string; steps: { t: string; b: string; alt: string }[]; cta: string };
+  /** What can lie on the table, by its id in the engine (Core/PurnaTypes THEMES). */
+  table: { h: string; b: string; names: Record<Theme, string>; alt: (name: string) => string };
+  garden: { h: string; b: string; first: string; last: string; caption: string; alt: string };
+  who: { familiesT: string; familiesB: string; familiesL: string; therapistsT: string; therapistsB: string; therapistsL: string };
+  people: { h: string; body: (n: { emails: number; countries: number; repliers: number; changes: number }) => string; thanks: string; caveat: string; more: string };
+  truth: { h: string; known: string; unknown: string; knownItems: string[]; unknownItems: string[]; next: string; nextLink: string };
   devices: {
     h: string; lede: string; now: string; nowT: string; nowB: string; soon: string; more: string;
     list: Record<DeviceId, { name: string; line: string; state: string; body: string }>;
@@ -27,29 +40,24 @@ export interface SiteText {
     h: string; b: string; device: string; email: string; send: string; sending: string; done: (device: string) => string; again: string;
     badEmail: string; failed: string; undo: string; undone: string; privacy: string; privacyLink: string;
   };
-  who: { familiesT: string; familiesB: string; familiesL: string; therapistsT: string; therapistsB: string; therapistsL: string; familyAlt: string; therapistAlt: string; example: string };
-  people: { h: string; body: (n: { emails: number; countries: number; repliers: number; changes: number }) => string; thanks: string; caveat: string; more: string; said: string; changed: string };
-  truth: { h: string; known: string; unknown: string; knownItems: string[]; unknownItems: string[]; next: string; nextLink: string };
-  close: { h: string };
+  faq: { h: string; list: { q: string; a: string }[] };
+  close: { h: string; b: string };
   footer: {
-    line: string; emergency: string; product: string; help: string; purna: string; language: string; theme: string; light: string; dark: string; rights: string;
-    links: { start: string; devices: string; families: string; therapists: string; code: string; safety: string; carers: string; guide: string; numbers: string; report: string; about: string; research: string; privacy: string; terms: string; access: string; source: string; film: string };
+    line: string; emergency: string; product: string; learn: string; company: string; legal: string; theme: string; light: string; dark: string; rights: string; made: string;
+    links: {
+      start: string; devices: string; families: string; therapists: string; code: string; guides: string; science: string; help: string; carers: string; safety: string;
+      about: string; brand: string; updates: string; contact: string; source: string; privacy: string; terms: string; access: string;
+    };
   };
   missing: { h: string; lede: string; home: string; link: string };
-  code: { h: string; lede: string; code: string; name: string; namePh: string; open: string; opening: string; errCode: string; errName: string; example: string; or: string; noCode: string };
+  code: { h: string; lede: string; code: string; name: string; namePh: string; open: string; opening: string; errCode: string; errName: string; example: string; noCode: string; play: string };
   families: {
-    h: string; lede: string; example: string; seeH: string; points: { t: string; b: string }[];
+    h: string; lede: string; start: string; example: string;
+    helpH: string; helpB: string; helpSource: string; help: { t: string; b: string }[];
+    seeH: string; seeB: string; see: { t: string; b: string }[];
     firstH: string; first: { t: string; b: string }[]; emergency: string; safety: string;
-    faqH: string; faq: { q: string; a: string }[];
+    printH: string; printB: string; card: { t: string; b: string; cta: string }; line: { t: string; b: string; cta: string };
   };
-  therapists: {
-    h: string; lede: string; example: string; seeH: string; see: { t: string; b: string }[];
-    setH: string; setB: string; set: string[];
-    pilotH: string; pilotB: string; pilotAsk: string; pilotList: string[]; pilotCta: string; brief: string; guide: string;
-  };
-  devicesPage: { h: string; lede: string; picture: string; pictureAlt: string; nowH: string; now: { t: string; b: string }[]; soonH: string; soonB: string; soonPicture: string; soonPictureAlt: string; tryH: string; tryB: string; tryCta: string; marks: string };
-  about: {
-    h: string; lede: string; whoH: string; who: string[]; beliefsH: string; beliefs: { t: string; b: string }[];
-    storyH: string; story: { d: string; t: string }[]; feedbackH: string; feedbackB: string; showAll: (n: number) => string; showFew: string; contactH: string; contactB: string;
-  };
+  devicesPage: { h: string; lede: string; nowH: string; now: { t: string; b: string }[]; soonH: string; soonB: string; tryH: string; tryB: string; tryCta: string; marks: string; views: { quest: string; specs: string } };
 }
+interface Shown { t: string; b: string; alt: string }

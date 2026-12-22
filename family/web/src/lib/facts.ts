@@ -12,6 +12,10 @@ export const FACTS = {
   video: "https://youtu.be/00wMHZuHJaA",
 } as const;
 
+/** Where Purna lives. One place to change when it moves (docs/15-MOVING-HOUSE.md lists the rest). */
+export const SITE = "https://purna.byharsh.cv";
+/** The code, open for anyone to read. */
+export const REPO = "https://github.com/harshbhx/purna";
 /** Where people write to us. */
 export const CONTACT = "harshbhx@gmail.com";
 export const mailto = (subject: string) => `mailto:${CONTACT}?subject=${encodeURIComponent(subject)}`;

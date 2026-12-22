@@ -3,7 +3,6 @@ import { createContext, startTransition, StrictMode, useContext, useEffect, useM
 import { createRoot } from "react-dom/client";
 import { getLang, saveLang, type Lang } from "@/lib/lang";
 import { en, loadText, type SiteText } from "@/lib/site-text";
-import { cn } from "@/lib/utils";
 import { SiteFooter } from "./footer";
 import { SiteHeader, type NavId } from "./header";
 
@@ -44,15 +43,15 @@ function useSection() {
   }, []);
 }
 
-/** `over`: the page starts under the header, with a dark picture (the home page). `plain`: no closing picture. */
-export function SiteFrame({ at, over = false, plain = false, children }: { at?: NavId; over?: boolean; plain?: boolean; children: ReactNode }) {
+/** `plain`: no closing invitation. `english`: a page for professionals, written in English only. */
+export function SiteFrame({ at, plain = false, english = false, children }: { at?: NavId; plain?: boolean; english?: boolean; children: ReactNode }) {
   const { t, lang } = useSite();
   useSection();
   return (
     <div lang={lang}>
-      <a href="#main" className="sr-only z-[60] rounded-xl bg-card px-4 py-3 font-semibold text-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3">{t.nav.skip}</a>
-      <SiteHeader at={at} over={over} />
-      <main id="main" tabIndex={-1} className={cn("outline-none", over && "-mt-[69px] md:-mt-[77px]")}>{children}</main>
+      <a href="#main" className="sr-only z-[60] rounded-full bg-primary px-6 py-3.5 font-semibold text-primary-foreground no-underline focus:not-sr-only focus:fixed focus:top-4 focus:left-4">{t.nav.skip}</a>
+      <SiteHeader at={at} />
+      <main id="main" tabIndex={-1} lang={english ? "en" : undefined} className="outline-none">{children}</main>
       <SiteFooter plain={plain} />
     </div>
   );
