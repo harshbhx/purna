@@ -1,13 +1,13 @@
 cff-version: 1.2.0
 message: "If you use or refer to Purna, please cite it as below."
 type: software
-title: "Purna: head-turn practice for left spatial neglect on Snap Spectacles, with a family and therapist web app"
+title: "Purna: home practice for spatial neglect after a stroke"
 abstract: >-
-  Purna moves the cancellation exercise for left spatial neglect after stroke onto the person's own dining table
-  through Snap Spectacles. Whole and chipped clay diyas measure egocentric and object-centred neglect; a bell from
-  the left points to the side, never the answer; a replay and an attention map show where the search and the head went.
-  Purna Family carries sessions to the family and the therapist, who can set the next session. A practice tool,
-  not a medical device.
+  Purna is a cancellation task that people with spatial neglect can do at home, in any browser: find the whole things on a
+  table and leave the broken ones. Broken ones have their gap on the left or the right, so egocentric and object-centred
+  neglect are scored apart. After a pause a bell and a light come from the missed side and never point to an answer. The
+  family and the therapist see every search, and the therapist can set the next round. The same engine runs in a headset's
+  browser and as a Lens for Snap SPECS. A practice tool, not a medical device; not yet tried with patients.
 authors:
   - family-names: Bhanushali
     given-names: Harsh
@@ -18,9 +18,10 @@ version: "1.1.0"
 date-released: "2026-11-28"
 keywords:
   - spatial neglect
-  - stroke rehabilitation
-  - augmented reality
-  - Snap Spectacles
-  - Lens Studio
+  - stroke
+  - home practice
   - cancellation test
+  - object-centred neglect
+  - WebXR
+  - augmented reality
   - Cloudflare Workers

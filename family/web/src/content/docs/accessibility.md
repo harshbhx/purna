@@ -1,38 +1,54 @@
+---
+menu: Accessibility
+group: data
+order: 4
+description: What works with a keyboard, a screen reader, one hand or low vision, what doesn't yet, and how to tell us.
+reviewed: 2026-12-23
+related: [results, report, carers]
+keywords: wcag screen reader keyboard contrast large text blind deaf colour motion one hand switch language
+---
 # Accessibility
 
-Purna is for people living with the effects of a stroke, and for their families and therapists, so accessibility is part of the design, not an extra.
+Purna is for people living with the effects of a stroke, and for their families and therapists. If it can't be used with one hand, tired eyes or a screen reader, it doesn't work. So this page says what we check, what we know isn't good enough yet, and how to tell us.
 
-## Purna Family (this website)
+## Where we stand
 
-- **Standard:** we aim for WCAG 2.1 level AA. Every change is checked automatically with axe on every page and dialog, in light and dark mode, on phone and desktop sizes.
-- **Keyboard:** everything works with a keyboard. Each page starts with a "Skip to content" link; dialogs return focus to what opened them; tabs move with the arrow keys.
-- **Screen readers:** charts and replays have text descriptions; numbers are written out, so colour is never the only signal.
-- **Motion:** if your device asks for reduced motion, animations stop and show their final state. During a round the view turns only when you turn it. With *Turn with your head* on, reduced motion keeps the turn and drops the small shift that comes with moving.
-- **Looking around with one hand, or none:** drag, press the two big arrows or the arrow keys, or let the camera turn the view with your head. All of them work at any moment.
-- **A round without the picture:** in Settings, *Simple drawing* shows the table flat and makes every lamp a button, for screen readers and switches.
-- **Reading:** plain language, sentence case, large touch targets, and no sideways scrolling from 320 px wide phones to large screens. Links in text are underlined.
-- **Language:** the public pages, a round and the family's page are in English, Español, Français, Português and हिन्दी, chosen at the foot of the page and remembered on this device. Finding lamps needs no reading, so a round also works for people who read another language or live with aphasia.
-- **Dark mode** follows your device setting.
+We aim for WCAG 2.1 level AA. Every change is checked automatically with axe on every page and dialog, in light and dark mode, on phone and desktop sizes, before it goes live. This is our own check, not an audit by somebody else, and automatic tools find only part of the problems.
 
-## A round, on any device
+## On this website
 
-- **Large and clear:** lamps 30% bigger, a brighter table and a louder bell, for low vision or hearing.
-- **Pause any time:** the round and its clock stop.
-- **No reaching:** on a screen the table turns to you; on glasses every lamp can be pinched from a hand resting in the lap.
-- **Look to light:** holding still on a lamp for 1.5 seconds lights it, for people who can't tap or pinch.
-- **Hints in sound, light and words:** the bell comes with light from the same side and a line of text, so it works for people with hearing loss. The therapist can also choose one of the two alone.
+- **Keyboard.** Everything works with a keyboard. Each page starts with a "Skip to the content" link, dialogs return you to what opened them, and what you're on is always outlined.
+- **Screen readers.** Charts, flowers and searches have a description in words. Numbers are written out, so colour is never the only signal.
+- **Motion.** If your device asks for reduced motion, animations stop and show their final state. During a round the view turns only when you turn it. With **Turn with your head** on, reduced motion keeps the turn and drops the small shift that comes with moving.
+- **Reading.** Plain language, large text and big buttons, and no sideways scrolling from 320 px wide phones to large screens. The letters are Atkinson Hyperlegible, drawn for people with low vision.
+- **Light and dark** follow your device, or the choice at the foot of every page.
+- **Without JavaScript,** the guides and these help pages still open and read as they should. On paper, too.
+- **The missed side.** Someone who misses the left misses it on a screen as well. So in what they use themselves, nothing they need is only on that side.
+
+## In a round
+
+- **Looking around with one hand, or none.** Drag, press the two big arrows or the arrow keys, or let the camera turn the view with your head. All of them work at any moment.
+- **Look to pick.** Holding still on one for 1.5 seconds picks it, for people who can't tap or pinch.
+- **Large and clear.** Everything 30% bigger, a brighter table and a louder bell, for people who see or hear less well.
+- **Simple drawing.** The table from above, flat, with every item a button, for screen readers and switches.
+- **Pause any time.** The round and its clock stop.
+- **Hints in sound, light and words.** The bell comes with light from the same side and a line of text, so it works for people with hearing loss. The therapist can also choose one of the two alone.
 - **Whole and broken differ only in shape,** never in colour, so colour vision doesn't matter.
-- **No flashing:** nothing changes brightness more than three times a second.
-- **No speaking needed:** stroke can affect speech, so Purna never asks for voice.
+- **No flashing.** Nothing changes brightness more than three times a second.
+- **No reading and no speaking needed.** Stroke can affect both.
+- **No reaching.** On a screen the table turns to you. On glasses everything can be pinched from a hand resting in the lap.
 
-## Known gaps
+## Languages
 
-- Messages that come from the server, such as some errors, are still in English only.
-- These help pages, the therapist's page, the printed report and the settings for a round are in English only. The other pages, and the round itself, are in English, Español, Français, Português and हिन्दी.
-- Purna hasn't been tried by people with neglect yet, on a screen or on glasses, so how well it works for them is unproven.
+The public pages, a round and the family's page can be read in English, Español, Français, Português and हिन्दी, chosen from the language menu and remembered on this device. A round needs no reading, so it also works for people who read another language or live with aphasia.
+
+## What isn't good enough yet
+
+- **Nobody with neglect has used Purna,** on a screen or on glasses, so how well it works for them is unproven.
+- Finding things on a table is a task for the eyes. **Simple drawing** makes it possible with a screen reader, but it isn't the same exercise.
+- The guides, these help pages, the therapist's page, the printed report and the settings for a round are in English only. So are some error messages.
+- Some translations are newer than others. Where one is missing, you'll see English.
 
 ## Tell us
 
-If anything is hard to use, please tell us: [Report a problem](#report). We'll try to fix it, or find another way to get you what you need.
-
-Last reviewed: 22 December 2026.
+If anything is hard to use, please [tell us](report.md): what you wanted to do, what got in the way, and what you use (a screen reader, a magnifier, a switch, your voice). You'll have an answer within three days. We'll try to fix it, or find another way to get you what you need.
