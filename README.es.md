@@ -35,6 +35,8 @@ Los terapeutas suelen practicarlo en papel: encontrar todos los objetivos de la 
 
 Dura un par de minutos. No hay puntos, ni cuenta atrás, ni forma de perder. Basta con una mano, y no hace falta leer.
 
+Con cámara, puedes mirar alrededor como en una mesa de verdad: activa **Girar con la cabeza** y la mesa sigue tu cara. La imagen nunca sale de tu dispositivo.
+
 ## Dónde funciona
 
 | Dispositivo | Estado | |

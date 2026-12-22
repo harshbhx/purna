@@ -35,6 +35,8 @@ Os terapeutas costumam treinar isso no papel: encontrar todos os alvos da folha.
 
 Leva uns dois minutos. Sem pontos, sem contagem regressiva e sem jeito de perder. Uma mão basta, e não é preciso ler.
 
+Com uma câmera, dá para olhar em volta como numa mesa de verdade: ligue **Virar com a cabeça** e a mesa segue o seu rosto. A imagem nunca sai do seu aparelho.
+
 ## Onde funciona
 
 | Aparelho | Situação | |

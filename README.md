@@ -35,6 +35,8 @@ Therapists often practise it on paper: find every target on the sheet. **Purna**
 
 It takes a couple of minutes. There's no score, no countdown and no way to lose. One hand is enough, and a round needs no reading.
 
+With a camera, you can look around the way you would at a real table: switch on **Turn with your head**, and the table follows your face. The picture never leaves your device.
+
 ## Where it runs
 
 | Device | Status | |
