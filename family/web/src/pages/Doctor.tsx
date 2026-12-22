@@ -16,7 +16,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { api, takeFragment } from "@/lib/api";
 import { toCsv } from "@/lib/csv";
 import { fix, fmtDate, fmtWhen, titleCase } from "@/lib/format";
-import { answer, BELL_WORDS, COMFORT_WORDS, CUE_WORDS, dayToDay, measures, patientSide, readPlayed, sessionSide, soundCheckLine, therapistRows } from "@/lib/session";
+import { answer, BELL_WORDS, COMFORT_WORDS, CUE_WORDS, dayToDay, measures, patientSide, playedOn, readPlayed, sessionSide, soundCheckLine, therapistRows } from "@/lib/session";
 import { SummarySheet } from "@/components/purna/summary-sheet";
 import { LookChart } from "@/components/purna/look-chart";
 import { briefOf, chooseNext, HINT_DELAYS, PRESET_CHOICES, suggestNext } from "../../../../Assets/Scripts/Core/Next";
@@ -70,6 +70,7 @@ const GLOSSARY: [string, string][] = [
   ["Ego asym", "Right minus left hits over all hits. Positive: the left of the person’s own space is missed; negative: the right."],
   ["Allo asym", "Broken ones touched with the gap on the left, minus those with the gap on the right. Positive: the left of each object is missed; negative: the right."],
   ["Best r", "How orderly the search was, from 0 to 1."],
+  ["Max left, Time left", "The furthest they turned to the left, and the share of the time they were turned left: the head on glasses or a headset, the view on a screen."],
   ["Slips", "Broken ones touched within a second of, and next to, the one lit before: maybe the hand, not attention. Check the search."],
   ["Line halving", "Mean deviation of the marked middles from the true middles, % of half the line; + is right. Left neglect tends to mark right."],
   ["Felt", "The one-tap check after the session: fine, tired or dizzy."],
@@ -209,7 +210,7 @@ export function Doctor() {
         {data && data.sessions.length > 0 && <Button variant="outline" size="sm" onClick={downloadCsv}><Download />Download CSV</Button>}
         {data && data.sessions.length > 0 && <Button id="print-summary" variant="outline" size="sm" onClick={printSummary}><Printer />Print or save as PDF</Button>}
       </AppHeader>
-      {data && printing && <SummarySheet name={data.patient.name} sessions={data.sessions} plan={plan} notes={notes} note={isPlayed() && readPlayed().length > 0 ? "Played in a web browser at purna.byharsh.cv/play, not on the glasses." : demo ? "Example: simulated sessions, not a real person." : undefined} />}
+      {data && printing && <SummarySheet name={data.patient.name} sessions={data.sessions} plan={plan} notes={notes} source={demo && data.patient.name !== "You" ? "Simulated players" : undefined} note={isPlayed() && readPlayed().length > 0 ? "Played in this browser at purna.byharsh.cv." : demo ? "Example: simulated sessions, not a real person." : undefined} />}
       <main id="main" tabIndex={-1} className="mx-auto flex w-full max-w-[1240px] flex-1 flex-col gap-7 px-5 py-8 outline-none md:px-10 md:py-12">
         {error && <div id="out"><Alert variant="danger">{error}</Alert></div>}
         {demo && data && <Alert id="demo-banner" variant="warn">{data.patient.name === "You" ? "The rounds you played in this browser tab, the way a therapist would see them. Nothing was sent to show this." : "An example: rounds by simulated players, not a real person. Notes and choices here aren’t saved."}</Alert>}
@@ -242,7 +243,7 @@ export function Doctor() {
                 </Card>
                 {latest && (
                   <Card id="latest">
-                    <CardHeader className="flex-row flex-wrap items-baseline justify-between gap-x-4 gap-y-1"><CardTitle>Latest session</CardTitle><span className="text-[15px] text-muted-foreground">{fmtWhen(latest.startedAt)}, {PRESET_LABEL[latest.settings.preset] ?? latest.settings.preset}</span></CardHeader>
+                    <CardHeader className="flex-row flex-wrap items-baseline justify-between gap-x-4 gap-y-1"><CardTitle>Latest session</CardTitle><span className="text-[15px] text-muted-foreground">{fmtWhen(latest.startedAt)}, {PRESET_LABEL[latest.settings.preset] ?? latest.settings.preset}{playedOn(latest) === "glasses" ? "" : `, on a ${playedOn(latest) === "headset" ? "headset" : "screen"}`}</span></CardHeader>
                     <CardContent className="pt-3"><OneSession s={latest} /></CardContent>
                   </Card>
                 )}
@@ -397,7 +398,7 @@ export function Doctor() {
   );
 }
 
-/** One search: the path on the table with where the head pointed, the measures in words, and every number on request. */
+/** One search: the path on the table with where they faced, the measures in words, and every number on request. */
 function OneSession({ s }: { s: SessionJson }) {
   return (
     <div className="one-session flex flex-col gap-5">

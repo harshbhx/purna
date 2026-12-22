@@ -17,6 +17,15 @@ export function savePlayed(s: SessionJson, replaceFirst: boolean): void {
   } catch { /* private mode */ }
 }
 
+/**
+ * Where a round was played. Glasses and headsets follow the head; on a screen the view is turned by hand, so its angles
+ * say how far someone looked along the table, not how far they turned their head. The browser pages mark their rounds
+ * with an ending on the version (`-web` on /play, `-webxr` on /xr).
+ */
+export type PlayedOn = "glasses" | "headset" | "browser";
+export const playedOn = (s: SessionJson): PlayedOn => (s.lensVersion.endsWith("-webxr") ? "headset" : s.lensVersion.endsWith("-web") ? "browser" : "glasses");
+export const PLAYED_ON: Record<PlayedOn, string> = { glasses: "Glasses", headset: "A headset, in its browser", browser: "A screen, in the browser (the view was turned by hand)" };
+
 /** The rounds played in this tab, newest first. */
 export function readPlayed(): SessionJson[] {
   try { return JSON.parse(sessionStorage.getItem(PLAYED_KEY) || "[]") as SessionJson[]; } catch { return []; }
@@ -63,12 +72,12 @@ export function measures(s: SessionJson): { label: string; value: string }[] {
     { label: "Left vs right", value: `Left ${n.leftHits}/${n.leftTotal}, right ${n.rightHits}/${n.rightTotal}` },
     { label: "Broken ones touched", value: chipped },
     { label: "Search order", value: order },
-    { label: "Head turn", value: headWords(s) },
+    { label: "Turned to look", value: headWords(s) },
     ...extras(s),
   ];
 }
 
-/** "Up to 24° left", or "Didn't turn left" when the head never turned that way. */
+/** "Up to 24° left", or "Didn't turn left" when they never turned that way. */
 export function headWords(s: SessionJson): string {
   const right = sessionSide(s) === "R";
   const deg = Math.round(right ? s.head.maxRightDeg : s.head.maxLeftDeg);
@@ -150,6 +159,7 @@ export function therapistRows(s: SessionJson): [string, string][] {
   const n = s.near;
   const rows: [string, string][] = [
     ["Started", new Date(s.startedAt).toLocaleString()],
+    ["Played on", PLAYED_ON[playedOn(s)]],
     ["Duration", s.durationS.toFixed(0) + " s"],
     ["Difficulty", titleCase(s.settings.preset)],
     ["Neglected side", sessionSide(s) === "R" ? "Right" : "Left"],
@@ -174,7 +184,7 @@ export function therapistRows(s: SessionJson): [string, string][] {
     ["Revisits", String(n.revisits)],
     ["Mean step", n.meanStepCm === null ? "–" : n.meanStepCm.toFixed(1) + " cm"],
     ["Time per find, L / C / R", cols(n.timeByColumnS)],
-    ["Head: max left / right", `${s.head.maxLeftDeg.toFixed(0)}° / ${s.head.maxRightDeg.toFixed(0)}°`],
+    [`${playedOn(s) === "browser" ? "View" : "Head"}: max left / right`, `${s.head.maxLeftDeg.toFixed(0)}° / ${s.head.maxRightDeg.toFixed(0)}°`],
     ["Time turned left", pct(s.head.pctTimeLeft)],
   ];
   if (s.cues.waits && s.cues.waits.length) rows.push(["Wait before each hint", s.cues.waits.map((w) => w + " s").join(", ")]);
@@ -189,7 +199,7 @@ export function therapistRows(s: SessionJson): [string, string][] {
   rows.push(["Felt afterwards", s.comfort ? COMFORT_WORDS[s.comfort] : "Not asked"]);
   if (s.settings.large) rows.push(["Large and clear", "On"]);
   if (s.settings.input === "dwell") rows.push(["Input", "Look to light (hold 1.5 s)"]);
-  rows.push(["Lens version", s.lensVersion], ["Session id", s.sessionId]);
+  rows.push(["Version", s.lensVersion], ["Session id", s.sessionId]);
   return rows;
 }
 
@@ -255,7 +265,7 @@ export function dayToDay(leftsOldestFirst: (number | null)[]): { spread: number;
 
 /**
  * Where the searching time went: mean seconds to find one in the left, centre and right thirds, for the earliest
- * and the most recent sessions (up to 3 each), plus the share of time the head was turned left.
+ * and the most recent sessions (up to 3 each), plus the share of time they were turned left.
  */
 export function lookStats(sessionsNewestFirst: SessionJson[]) {
   if (!sessionsNewestFirst.length) return null;

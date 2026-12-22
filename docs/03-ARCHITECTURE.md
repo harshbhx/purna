@@ -254,6 +254,8 @@ On report: `json = engine.report(new Date().toISOString(), newSessionId())`; `pr
 
 Printed to the Logger as one line `PURNA_SESSION {json}` and POSTed to Purna Family. All coordinates are field-relative cm, rounded to 0.1. Max size 64 KB.
 
+`lensVersion` also says where a round was played: `0.1.0` on glasses, `0.1.0-web` on a screen (`/play`), `0.1.0-webxr` in a headset's browser (`/xr`). On a screen the yaw is the view, turned by hand, not the head. The therapist's page, the CSV (`played_on`) and the printed report say which it was (`playedOn` in `lib/session.ts`).
+
 ```json
 {
   "schema": "purna.session.v1",

@@ -85,7 +85,7 @@ describe("attention map on the replay", () => {
     s.head.attention = [0.5, 0.5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
     const { container } = render(<Replay session={s} animate={false} />);
     expect(container.querySelectorAll(".attention rect")).toHaveLength(14);
-    expect(container.querySelector("svg")!.getAttribute("aria-label")).toMatch(/100% of the time on the left half/);
+    expect(container.querySelector("svg")!.getAttribute("aria-label")).toMatch(/100% of the time, the left half/);
   });
 
   it("draws nothing for older sessions without a map, or when switched off", () => {

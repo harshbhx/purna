@@ -36,7 +36,7 @@ export function Replay({ session, animate = true, replayKey = 0, attention = tru
       aria-label={tr.replayAria(order.length, missedL, missedR, near.fpChipLeft, near.fpChipRight) + (attnMax > 0 ? tr.attentionAria(attnLeft) : "")}
     >
       <rect x={-W / 2} y={-D / 2} width={W} height={D} rx="2" className="fill-surface stroke-border" strokeWidth=".5" />
-      {/* Where the head pointed during the table task: brighter = longer. The half never looked at stays dark. */}
+      {/* Where they faced during the table task: brighter = longer. The half never looked at stays dark. */}
       {attnMax > 0 && (
         <g className="attention" aria-hidden="true">
           {attn!.map((v, i) => (

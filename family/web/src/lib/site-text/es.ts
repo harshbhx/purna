@@ -132,7 +132,7 @@ export const es: SiteText = {
       { t: "Encontradas y omitidas, por lado", b: "Izquierda y derecha de la persona, e izquierda y derecha de cada lámpara, para no confundir los dos tipos de negligencia." },
       { t: "Centro de cancelación", b: "La misma puntuación que se usa con los tests de cancelación en papel, en cada ronda y a lo largo del tiempo." },
       { t: "La búsqueda en sí", b: "El orden, el recorrido, los cruces y el primer lugar donde miró, repetidos sobre la mesa." },
-      { t: "Giro de cabeza y pistas", b: "Cuánto giró, y qué encontró antes de la primera campana y después." },
+      { t: "Giro y pistas", b: "Cuánto giró para mirar, y qué encontró antes de la primera campana y después." },
     ],
     setH: "Tú decides la siguiente ronda", setB: "Elígela en tu página. Estará lista la próxima vez que empiece.",
     set: ["El lado que más cuesta notar", "El nivel, de fácil a reto", "Campana, luz o ambas, y el volumen", "Cuánto esperar antes de una pista"],

@@ -32,6 +32,6 @@ describe("attention map over time", () => {
   it("says so when no session has a map", () => {
     const none = newestFirst.map((s) => ({ ...s, head: { ...s.head, attention: undefined } }));
     render(<AttentionOverTime sessions={none} />);
-    expect(screen.getByText(/older sessions didn’t record where the head pointed/)).toBeTruthy();
+    expect(screen.getByText(/older sessions didn’t record where they faced/)).toBeTruthy();
   });
 });

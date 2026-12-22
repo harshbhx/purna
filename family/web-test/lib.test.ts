@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api, ApiError, clearKey, getKey, parseImport, setKey, takeFragment } from "@/lib/api";
 import { CSV_HEADER, csvCell, toCsv } from "@/lib/csv";
-import { afterHintWords, answer, beforeHintWords } from "@/lib/session";
+import { afterHintWords, answer, beforeHintWords, playedOn } from "@/lib/session";
 import { fix, fmtWhen, pct } from "@/lib/format";
 import { cueWords, handWords, measures, progress, soundCheckLine, startWords, therapistRows, toCard } from "@/lib/session";
 import type { SessionJson } from "@/lib/types";
@@ -17,12 +17,12 @@ describe("csv", () => {
     for (const evil of ['=HYPERLINK("x")', "+cmd", "-cmd|' /C calc'!A0", "@SUM(A1)", "\tx", "\rx"]) expect(csvCell(evil).startsWith("\"'")).toBe(true);
     expect(csvCell(-0.21)).toBe('"-0.21"');
   });
-  it("has one header and one 40-column row per session, ending in CRLF", () => {
+  it("has one header and one 41-column row per session, ending in CRLF", () => {
     const csv = toCsv(demo);
     const rows = csv.trimEnd().split("\r\n");
     expect(rows).toHaveLength(demo.length + 1);
-    expect(rows[0].split(",")).toHaveLength(40);
-    for (const r of rows.slice(1)) expect(r.match(/","/g)!.length + 1).toBe(40);
+    expect(rows[0].split(",")).toHaveLength(41);
+    for (const r of rows.slice(1)) expect(r.match(/","/g)!.length + 1).toBe(41);
     expect(csv.endsWith("\r\n")).toBe(true);
   });
   it("says how many on the neglected side were found before the first hint, in two plain cells", () => {
@@ -106,7 +106,7 @@ describe("session helpers", () => {
   });
   it("gives the four report tiles in plain words, plus the extras a session has", () => {
     const plain = { ...s, comfort: undefined, bisection: undefined, rest: undefined, near: { ...s.near, possibleSlips: 0 } };
-    expect(measures(plain).map((m) => m.label)).toEqual(["Left vs right", "Broken ones touched", "Search order", "Head turn"]);
+    expect(measures(plain).map((m) => m.label)).toEqual(["Left vs right", "Broken ones touched", "Search order", "Turned to look"]);
     const extra = { ...s, comfort: "tired" as const, rest: { pauses: 1, pausedS: 20 }, bisection: { lines: [], meanDevPct: 14.6 }, near: { ...s.near, possibleSlips: 2 } };
     expect(measures(extra).slice(4).map((m) => m.value)).toEqual([
       "Middles marked 15% to the right", "2 broken ones touched right after a neighbour", "1 pause, 20 s", "Tired",
@@ -121,6 +121,21 @@ describe("session helpers", () => {
     expect(Object.fromEntries(therapistRows({ ...s, settings: { ...s.settings, feedback: "simple" } }))["At the end"]).toBe("One plain line (no replay)");
     expect(rows["Session id"]).toBe(s.sessionId);
     expect(rows["Far board found"]).toBeUndefined();
+  });
+  it("knows where a round was played, and never calls a turned view a head turn", () => {
+    const on = (lensVersion: string) => ({ ...s, lensVersion });
+    expect(["0.1.0", "0.1.0-web", "0.1.0-webxr"].map((v) => playedOn(on(v)))).toEqual(["glasses", "browser", "headset"]);
+    const screen = Object.fromEntries(therapistRows(on("0.1.0-web")));
+    expect(screen["Played on"]).toBe("A screen, in the browser (the view was turned by hand)");
+    expect(screen["View: max left / right"]).toMatch(/^\d+° \/ \d+°$/);
+    expect(screen["Head: max left / right"]).toBeUndefined();
+    const glasses = Object.fromEntries(therapistRows(on("0.1.0")));
+    expect(glasses["Played on"]).toBe("Glasses");
+    expect(glasses["Head: max left / right"]).toBeTruthy();
+    const csv = toCsv([on("0.1.0-web"), on("0.1.0-webxr")]).split("\r\n");
+    expect(csv[0].endsWith(',"played_on"')).toBe(true);
+    expect(csv[1].endsWith(',"browser"')).toBe(true);
+    expect(csv[2].endsWith(',"headset"')).toBe(true);
   });
   it("compares the first three sessions with the last three", () => {
     const p = progress(newestFirst)!;

@@ -15,7 +15,7 @@ export function LookChart({ sessions }: { sessions: SessionJson[] }) {
     { name: many("Latest"), ...st.recent, cls: "bg-foreground" },
   ];
   const max = Math.max(1, ...rows.flatMap((r) => r.cols.map((v) => v ?? 0)));
-  const label = rows.map((r) => `${r.name}: ${COLS.map((c, i) => `${c} ${fmt(r.cols[i])}`).join(", ")}; head turned left ${Math.round(r.timeLeft * 100)}% of the time`).join(". ");
+  const label = rows.map((r) => `${r.name}: ${COLS.map((c, i) => `${c} ${fmt(r.cols[i])}`).join(", ")}; turned left ${Math.round(r.timeLeft * 100)}% of the time`).join(". ");
   return (
     <figure className="m-0" role="img" aria-label={`Seconds to find one, by part of the table. ${label}.`}>
       <div className="grid gap-4 sm:grid-cols-3">
@@ -37,7 +37,7 @@ export function LookChart({ sessions }: { sessions: SessionJson[] }) {
         {rows.map((r) => (
           <span key={r.name} className="inline-flex items-center gap-2">
             <span aria-hidden className={`inline-block size-2.5 rounded-full ${r.cls}`} />
-            {r.name}: head turned left {Math.round(r.timeLeft * 100)}% of the time
+            {r.name}: turned left {Math.round(r.timeLeft * 100)}% of the time
           </span>
         ))}
       </figcaption>

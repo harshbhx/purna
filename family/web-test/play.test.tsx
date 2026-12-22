@@ -96,6 +96,7 @@ describe("a round in the browser", () => {
     expect(saved).toHaveLength(1);
     expect(saved[0]).toMatchObject({ schema: "purna.session.v1", comfort: "fine" });
     expect(saved[0].head.attention).toHaveLength(14);
+    expect(saved[0].lensVersion).toMatch(/-web$/);                                 // the therapist is told the view turned, not the head
     expect(fetchSpy).not.toHaveBeenCalled();
     // Play again goes straight to a new table.
     await click("play-again");

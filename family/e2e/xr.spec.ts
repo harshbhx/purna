@@ -8,7 +8,7 @@ import { watchConsole } from "./helpers";
 const iwerPath = createRequire(import.meta.url).resolve("iwer/build/iwer.min.js");
 const SEED = 4242;
 
-type Saved = { schema: string; settings: { seed: number }; near: { items: { id: number; x: number; u: number; kind: string; chip: "L" | "R" | null }[]; events: { r: string }[] } };
+type Saved = { schema: string; lensVersion: string; settings: { seed: number }; near: { items: { id: number; x: number; u: number; kind: string; chip: "L" | "R" | null }[]; events: { r: string }[] } };
 const savedRounds = (page: Page) => page.evaluate(() => JSON.parse(sessionStorage.getItem("purna.played") || "[]") as Saved[]);
 
 async function emulateQuest3(page: Page) {
@@ -112,6 +112,7 @@ test("in an emulated Quest 3: place the table, light a whole lamp, end with the 
   expect(saved).toHaveLength(2);
   expect(saved[0].near.items).toEqual(items);
   expect(saved[0].schema).toBe("purna.session.v1");
+  expect(saved[0].lensVersion).toMatch(/-webxr$/);
   expect(saved[0].settings.seed).toBe(SEED);
   expect(saved[0].near.events.map((ev) => ev.r)).toEqual(["lit", "chipped"]);
 
