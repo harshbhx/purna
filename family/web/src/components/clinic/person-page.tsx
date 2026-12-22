@@ -1,0 +1,171 @@
+// One person, in the order a therapist asks: has it changed, what stands out, show me the search, how has it gone over the
+// weeks, what happens at home, what next, and what do I take with me.
+import { ArrowLeft, Pencil, Printer } from "lucide-react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { ReferenceCard } from "@/components/purna/reference-card";
+import { SummarySheet } from "@/components/purna/summary-sheet";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { callThem, daysBetween, type Person } from "@/lib/clinic";
+import { fmtDate } from "@/lib/format";
+import { progressNote } from "@/lib/progress-note";
+import { patientSide } from "@/lib/session";
+import type { DoctorData, Note, Plan } from "@/lib/types";
+import { cn } from "@/lib/utils";
+import { Course } from "./course";
+import { FindingsList } from "./findings-list";
+import { FirstLook } from "./first-look";
+import { HomeNotes } from "./home-notes";
+import { NextRound, type PlanForm } from "./next-round";
+import { Numbers } from "./numbers";
+import { CopyButton, Part } from "./parts";
+import { RoundStrip, SearchPlayer } from "./search-player";
+import { TakeAway } from "./take-away";
+
+const PARTS: [string, string][] = [["findings", "Findings"], ["search", "Search"], ["course", "Over time"], ["home", "At home"], ["next", "Next round"], ["notes", "Notes"], ["take", "Take away"], ["numbers", "Numbers"]];
+
+export interface PersonActions { savePlan: (f: PlanForm) => Promise<void>; clearPlan: () => Promise<void>; sendNote: (text: string) => Promise<void> }
+
+export function PersonPage({ person, data, mode, onBack, onEdit, actions }: {
+  person: Person; data: DoctorData; mode: "clinic" | "example" | "played"; /** To the list, on a phone. */ onBack?: () => void; onEdit?: () => void; actions: PersonActions;
+}) {
+  const ss = data.sessions, name = callThem(person), latest = ss[0], first = ss[ss.length - 1], side = patientSide(ss), noticed = data.noticed ?? [], plan = data.plan ?? null;
+  const [show, setShow] = useState(latest?.sessionId ?? ""), [compare, setCompare] = useState<string | null>(ss.length > 1 ? first.sessionId : null), [printing, setPrinting] = useState(false);
+  const parts = PARTS.filter(([id]) => ss.length > 0 || id === "next" || id === "notes"), here = useHere(parts.map(([id]) => id));
+  const see = useCallback((round: string) => { setShow(round); go("search"); }, []);
+  usePrint(printing, () => setPrinting(false));
+  const ends = daysBetween(Date.now(), data.expiresAt);
+
+  return (
+    <>
+      <div className="no-print clinic-bar">
+        <div className="mx-auto flex min-h-16 max-w-[1560px] items-center gap-3 px-4 py-2 sm:px-7 xl:px-10">
+          {onBack && <Button variant="ghost" size="icon" aria-label="Everyone on your list" onClick={onBack} className="-ml-2"><ArrowLeft /></Button>}
+          <nav aria-label="On this page" className="clinic-nav">{parts.map(([id, words]) => <button key={id} type="button" aria-current={here === id || undefined} onClick={() => go(id)}>{words}</button>)}</nav>
+          {ss.length > 0 && (
+            <div className="ml-auto hidden shrink-0 items-center gap-2 md:flex">
+              <CopyButton text={() => progressNote({ name, sessions: ss, plan, noticed, headings: true })} label="Copy note" variant="outline" />
+              <Button id="print-summary" variant="outline" onClick={() => setPrinting(true)}><Printer />Print</Button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div id="view" className="mx-auto flex max-w-[1560px] flex-col gap-14 px-4 pt-7 pb-20 sm:px-7 md:gap-[72px] xl:px-10">
+        <div className="flex flex-col gap-5">
+          <div className="flex items-start justify-between gap-x-4">
+            <div className="min-w-0">
+              <h1 id="who" tabIndex={-1} className="display m-0 text-[clamp(32px,3.2vw,44px)] leading-none outline-none [overflow-wrap:anywhere]">{name}<span className="sr-only">: Purna practice</span></h1>
+              <p id="span" className="m-0 mt-2.5 text-[17px] text-muted-foreground">
+                {ss.length === 0 ? "No rounds yet." : `${ss.length} round${ss.length === 1 ? "" : "s"}, ${ss.length > 1 ? `${fmtDate(first.startedAt)} to ` : ""}${fmtDate(latest.startedAt)}. Practising for the ${side === "R" ? "right" : "left"} side.`}
+                {mode === "clinic" && <> <span className={cn(ends <= 2 && "font-semibold text-foreground")}>This link works until {fmtDate(data.expiresAt, { weekday: "long", day: "numeric", month: "long" })}.</span></>}
+              </p>
+            </div>
+            {onEdit && <Button variant="ghost" className="no-print -mr-2 text-[16px] max-sm:w-11 max-sm:px-0" onClick={onEdit}><Pencil /><span className="max-sm:sr-only">Rename or remove</span></Button>}
+          </div>
+          {mode !== "clinic" && <Alert id="demo-banner" variant="warn" className="py-3 text-[16px]">{mode === "played" ? "The rounds you played in this browser tab, the way a therapist would see them. Nothing was sent to show this." : "An example: rounds by a simulated player, not a real person. Nothing you do here is saved."}</Alert>}
+          <FirstLook sessions={ss} name={name} />
+        </div>
+
+        {ss.length > 0 && (
+          <>
+            <Part id="findings" title="What the rounds show" lede="Each finding comes from one rule you can open and check. None of them is a diagnosis."><FindingsList sessions={ss} onSee={see} /></Part>
+            <Part id="search" title={ss.length > 1 ? "The search, then and now" : "The search"} lede="The table from above. The line joins what was found, in order.">
+              {ss.length > 1 && <RoundStrip sessions={ss} show={show} compare={compare} onShow={setShow} onCompare={setCompare} />}
+              <SearchPlayer sessions={ss} show={show} compare={compare} onShow={setShow} onCompare={setCompare} />
+            </Part>
+            <Part id="course" title="Over time" lede={ss.length > 1 ? "Point at a round to read it, or move along the slider. Every chart shows the same rounds, in the same places." : undefined}><Course sessions={ss} side={side} name={name} onSee={see} /></Part>
+            <Part id="home" title="At home" lede="What the family noticed on ordinary days, over the last four weeks."><HomeNotes noticed={noticed} sessions={ss} name={name} /></Part>
+          </>
+        )}
+        <Part id="next" title="Set the next round"><NextRound sessions={ss} plan={plan} example={mode !== "clinic"} onSave={actions.savePlan} onClear={actions.clearPlan} /></Part>
+        <Part id="notes" title="Write to the family" lede="They see it on their page, with the date. A short note is plenty."><FamilyNotes notes={data.notes} example={mode !== "clinic"} onSend={actions.sendNote} /></Part>
+        {ss.length > 0 && (
+          <>
+            <Part id="take" title="Take it with you"><TakeAway name={name} sessions={ss} plan={plan} noticed={noticed} onPrint={() => setPrinting(true)} /></Part>
+            <Part id="numbers" title="Every number"><div className="flex flex-col gap-10"><Numbers sessions={ss} show={show} onSee={see} /><ReferenceCard sessions={ss} /></div></Part>
+          </>
+        )}
+        <p className="m-0 max-w-[80ch] border-t-2 border-border pt-6 text-[16px] text-muted-foreground">Practice results, not a diagnostic test. Purna isn’t a medical device, and no one with neglect has tried it yet. <a href="/docs#therapists">Guide for therapists</a>, <a href="/docs#measures">what the numbers mean</a>, <a href="/docs#safety">safety</a>.</p>
+      </div>
+      {printing && <SummarySheet name={name} sessions={ss} plan={plan} notes={data.notes} source={mode === "example" ? "a simulated player" : undefined} note={mode === "example" ? "Example: rounds by a simulated player, not a real person." : mode === "played" ? "Played in this browser, not sent to anyone." : undefined} />}
+    </>
+  );
+}
+
+function FamilyNotes({ notes, example, onSend }: { notes: Note[]; example: boolean; onSend: (text: string) => Promise<void> }) {
+  const [text, setText] = useState(""), [msg, setMsg] = useState<{ kind: "success" | "danger"; text: string } | null>(null), [busy, setBusy] = useState(false);
+  const send = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!text.trim()) return setMsg({ kind: "danger", text: "Write a note first." });
+    setBusy(true);
+    try { await onSend(text.trim()); setText(""); setMsg({ kind: "success", text: example ? "Example only, not sent. The family would see it on their page." : "Saved. The family will see it on their page." }); } catch (x) { setMsg({ kind: "danger", text: (x as Error).message }); }
+    setBusy(false);
+  };
+  return (
+    <div className="grid items-start gap-x-12 gap-y-8 lg:grid-cols-2">
+      <form id="note-form" onSubmit={(e) => void send(e)} className="no-print flex flex-col gap-3">
+        <Label htmlFor="note" className="text-[16px]">Add a note for the family</Label>
+        <Textarea id="note" value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} className="min-h-32 bg-background" />
+        <p className="m-0 text-[15px] text-muted-foreground tabular-nums">{text.length ? `${1000 - text.length} characters left. ` : ""}Please leave out anything the family wouldn’t want on a screen at home.</p>
+        {msg && <Alert variant={msg.kind}>{msg.text}</Alert>}
+        <Button type="submit" size="lg" className="self-start" disabled={busy}>Save note</Button>
+      </form>
+      <div id="notes-sent" className="flex flex-col">
+        {notes.length ? notes.map((n) => <div key={n.id} className="note border-t-2 border-border py-4 text-[17px] leading-normal whitespace-pre-wrap first:border-t-0 first:pt-0"><span className="mb-1 block text-[15px] text-muted-foreground">{fmtDate(n.createdAt, { day: "numeric", month: "long", year: "numeric" })}</span>{n.text}</div>) : <p className="m-0 text-[17px] text-muted-foreground">No notes yet.</p>}
+      </div>
+    </div>
+  );
+}
+
+/** Goes to a part of the page, for the eye and for a screen reader. */
+function go(id: string): void {
+  const el = document.getElementById(id);
+  el?.scrollIntoView?.({ block: "start" });
+  document.getElementById(`${id}-h`)?.focus({ preventScroll: true });
+}
+
+/** The part being read. */
+function useHere(ids: string[]): string | null {
+  const [here, setHere] = useState<string | null>(null), key = ids.join(" ");
+  useEffect(() => {
+    const els = key.split(" ").map((id) => document.getElementById(id)).filter((e): e is HTMLElement => !!e);
+    const read = () => { let at: string | null = null; for (const e of els) if (e.getBoundingClientRect().top < window.innerHeight * 0.38) at = e.id; if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4 && els.length && window.scrollY > 0) at = els[els.length - 1].id; setHere(at); };
+    let raf = 0;
+    const on = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; read(); }); };
+    read();
+    window.addEventListener("scroll", on, { passive: true });
+    window.addEventListener("resize", on);
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("scroll", on); window.removeEventListener("resize", on); };
+  }, [key]);
+  return here;
+}
+
+/** Prints only the one-page report: it's drawn just for printing, then taken away. "Save as PDF" in the print window makes the PDF. */
+function usePrint(on: boolean, off: () => void): void {
+  const done = useRef(off);
+  done.current = off;
+  useEffect(() => {
+    if (!on) return;
+    document.body.classList.add("printing-summary");
+    const end = () => { document.body.classList.remove("printing-summary"); window.removeEventListener("afterprint", end); done.current(); };
+    window.addEventListener("afterprint", end);
+    // print() returns once its window closes; afterprint covers browsers where it returns early.
+    const t = window.setTimeout(() => { window.print(); end(); }, 120);
+    return () => { window.clearTimeout(t); window.removeEventListener("afterprint", end); document.body.classList.remove("printing-summary"); };
+  }, [on]);
+}
+
+/** A quiet page for someone who can't be shown: still opening, or their link has stopped. */
+export function Waiting({ name, children, onBack }: { name?: string; children: ReactNode; onBack?: () => void }) {
+  return (
+    <div className="flex flex-col items-start gap-5 px-4 pt-7 pb-20 sm:px-7 xl:px-10">
+      {onBack && <Button variant="ghost" onClick={onBack} className="-ml-3"><ArrowLeft />Everyone</Button>}
+      {name && <h1 id="who" tabIndex={-1} className="display m-0 text-[clamp(32px,3.2vw,44px)] outline-none">{name}</h1>}
+      {children}
+    </div>
+  );
+}
+export type { Plan };

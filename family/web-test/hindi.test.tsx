@@ -6,6 +6,7 @@ import { foundWords, measuresIn, presetName, STRINGS } from "@/lib/i18n";
 import type { SessionJson } from "@/lib/types";
 import { Doctor } from "@/pages/Doctor";
 import { Family } from "@/pages/Family";
+import clinicJson from "../web/public/demo/clinic.json";
 import demoJson from "../web/public/demo/sessions.json";
 import { setReducedMotion } from "./setup";
 import { vi } from "vitest";
@@ -131,10 +132,11 @@ describe("The dashboard in Hindi", () => {
 
   it("keeps the therapist view in English even when the family chose Hindi", async () => {
     localStorage.setItem("purna.lang", "hi");
-    history.replaceState(null, "", "/doctor#demo");
-    vi.stubGlobal("fetch", async () => new Response(JSON.stringify(demoJson), { status: 200 }));
+    history.replaceState(null, "", "/doctor#demo/papa");
+    vi.stubGlobal("fetch", async () => new Response(JSON.stringify(clinicJson), { status: 200 }));
     render(<Doctor />);
-    expect(await screen.findByRole("heading", { name: "Papa: Purna practice" })).toBeTruthy();
-    expect(screen.getByText("Where the time went")).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: /^Papa/ })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "What the rounds show" })).toBeTruthy();
+    expect(document.getElementById("view")!.textContent).not.toMatch(/[\u0900-\u097F]/);
   });
 });

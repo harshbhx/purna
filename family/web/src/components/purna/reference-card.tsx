@@ -1,50 +1,34 @@
-// Context from published cancellation tests. Deliberately not a cut-off: those numbers come from paper tests with
-// more targets and a fixed page, and fixed cut-offs give many false positives when few targets are found.
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+// Context from published cancellation tests. Deliberately not a cut-off: those numbers come from paper tests with more
+// targets and a fixed page, and fixed cut-offs give many false positives when few targets are found.
+import { Term } from "@/components/purna/term";
+import { fix, fmtDate } from "@/lib/format";
 import { COC_REFERENCE } from "@/lib/session";
-import { fix } from "@/lib/format";
+import type { SessionJson } from "@/lib/types";
 
-export function ReferenceCard({ latestCoc, earlierCoc }: { latestCoc: number | null; earlierCoc: number | null }) {
-  const pos = (v: number) => 50 + Math.max(-1, Math.min(1, v)) * 50;
+export function ReferenceCard({ sessions }: { /** Newest first. */ sessions: SessionJson[] }) {
+  const all = sessions.filter((s) => s.near.coc !== null).map((s) => ({ v: s.near.coc!, on: s.startedAt })), at = (v: number) => `${50 + Math.max(-1, Math.min(1, v)) * 50}%`, [latest, ...rest] = all, first = rest[rest.length - 1];
   return (
-    <Card id="reference">
-      <CardHeader>
-        <CardTitle>Context from published tests</CardTitle>
-        <CardDescription>For orientation only. Purna is a practice tool; use a standard assessment to diagnose.</CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-5 pt-3">
-        <div>
-          <div className="text-[14px] font-semibold">Centre of Cancellation</div>
-          <div role="img" className="relative mt-3 h-14"
-            aria-label={`Centre of Cancellation scale from −1 (left) to +1 (right). Latest ${latestCoc === null ? "none" : fix(latestCoc)}${earlierCoc === null ? "" : `, earlier ${fix(earlierCoc)}`}. Dashed line at ${COC_REFERENCE}, the Bells Test reference.`}>
-            <div className="absolute inset-x-0 top-5 h-px bg-border" />
-            <div className="absolute top-3 left-1/2 h-4 w-px bg-muted-foreground/50" />
-            <div className="absolute top-1 h-8 border-l-2 border-dashed border-flame" style={{ left: `${pos(COC_REFERENCE)}%` }} />
-            {earlierCoc !== null && <div className="absolute top-5 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-muted-foreground bg-card" style={{ left: `${pos(earlierCoc)}%` }} />}
-            {latestCoc !== null && <div className="absolute top-5 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-card bg-foreground" style={{ left: `${pos(latestCoc)}%` }} />}
-            <span className="absolute bottom-0 left-0 text-[11px] text-muted-foreground">−1 left</span>
-            <span className="absolute bottom-0 left-1/2 -translate-x-1/2 text-[11px] text-muted-foreground">0</span>
-            <span className="absolute right-0 bottom-0 text-[11px] text-muted-foreground">+1 right</span>
+    <section id="reference" aria-labelledby="reference-h" className="grid gap-x-12 gap-y-6 rounded-[24px] bg-surface p-5 sm:p-7 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+      <div className="min-w-0">
+        <h3 id="reference-h" className="m-0 font-sans text-[19px] font-semibold tracking-normal">Published tests, for context only</h3>
+        <p className="m-0 mt-1 text-[16px] text-muted-foreground">Purna is a practice tool. Use a standard assessment to diagnose.</p>
+        {latest && (
+          <div role="img" className="relative mt-7 mb-1 h-[74px]"
+            aria-label={`Centre of Cancellation from −1, left, to +1, right. Latest ${fix(latest.v)}${first ? `, first ${fix(first.v)}` : ""}. The dashed line at ${COC_REFERENCE} is the Bells Test reference.`}>
+            <span className="absolute inset-x-0 top-[21px] h-[3px] rounded-full bg-border" /><span className="absolute top-[13px] left-1/2 h-[19px] w-[2px] -translate-x-1/2 bg-input" />
+            <span className="absolute top-0 h-[42px] w-0 border-l-2 border-dashed border-foreground" style={{ left: at(COC_REFERENCE) }} /><span className="absolute -top-[21px] -translate-x-1/2 text-[14.5px] whitespace-nowrap" style={{ left: at(COC_REFERENCE) }}>{COC_REFERENCE}, on the Bells Test</span>
+            {rest.map((x) => <span key={x.on} className="absolute top-[22.5px] size-3 -translate-1/2 rounded-full border-2 border-foreground bg-surface" style={{ left: at(x.v) }} />)}
+            <span className="absolute top-[22.5px] size-[18px] -translate-1/2 rounded-full border-[3px] border-surface bg-foreground" style={{ left: at(latest.v) }} />
+            {[["left-0", "−1, left"], ["left-1/2 -translate-x-1/2", "0"], ["right-0", "+1, right"]].map(([c, w]) => <span key={w} className={`absolute top-[46px] text-[14.5px] text-muted-foreground tabular-nums ${c}`}>{w}</span>)}
           </div>
-          <p className="m-0 mt-2 text-[13px] leading-relaxed text-muted-foreground">
-            Filled dot: latest session{earlierCoc !== null ? "; open dot: earlier sessions" : ""}. Dashed line: on paper tests, an acute score above {COC_REFERENCE} on the Bells Test
-            (0.083 on Letter Cancellation) indicated neglect after right-hemisphere stroke (Rorden &amp; Karnath, 2010).
-          </p>
-        </div>
-        <div>
-          <div className="text-[14px] font-semibold">Egocentric and allocentric asymmetry</div>
-          <p className="m-0 mt-1 text-[13px] leading-relaxed text-muted-foreground">
-            Scored the way the Apples Test scores them (Bickerton et al., 2011). The Apples Test has its own standardised cut-offs, which don't carry over to Purna's table.
-          </p>
-        </div>
-        <div>
-          <div className="text-[14px] font-semibold">Why only context</div>
-          <p className="m-0 mt-1 text-[13px] leading-relaxed text-muted-foreground">
-            Those references come from paper tests with more targets. With fixed cut-offs, false positives rise when fewer targets are found, especially for the Centre of Cancellation
-            (J Int Neuropsychol Soc, 2020). Watch Purna's numbers change over time rather than against a line.
-          </p>
-        </div>
-      </CardContent>
-    </Card>
+        )}
+        <p className="m-0 text-[15.5px] text-muted-foreground">Filled: the latest round{latest ? `, ${fmtDate(latest.on)}` : ""}.{rest.length > 0 && " Open: the ones before."}</p>
+      </div>
+      <div className="flex min-w-0 flex-col gap-3 text-[16px] leading-normal">
+        <p className="m-0">On paper, an acute <Term slug="centre-of-cancellation">Centre of Cancellation</Term> above {COC_REFERENCE} on the Bells Test, or 0.083 on Letter Cancellation, indicated neglect after a right-hemisphere stroke (Rorden &amp; Karnath, 2010).</p>
+        <p className="m-0">Egocentric and allocentric asymmetry are scored the way the Apples Test scores them (Bickerton et al., 2011).</p>
+        <p className="m-0">None of those limits carry over. Purna’s table has far fewer targets, and with fixed cut-offs false positives rise when fewer are found (J Int Neuropsychol Soc, 2020). Read the change over time instead.</p>
+      </div>
+    </section>
   );
 }
