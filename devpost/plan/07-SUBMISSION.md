@@ -6,7 +6,7 @@ Source: [learn-specs.devpost.com/rules](https://learn-specs.devpost.com/rules).
 
 ## 1. Video
 
-Script, chapters, YouTube title and description: [`devpost/VIDEO.md`](../devpost/VIDEO.md).
+Script, chapters, YouTube title and description: [`devpost/VIDEO.md`](../VIDEO.md).
 
 - [ ] Under 3:00 (target 2:45)
 - [ ] Shows the Lens running in the **Lens Studio preview** (at least 60 s on screen)
@@ -15,7 +15,7 @@ Script, chapters, YouTube title and description: [`devpost/VIDEO.md`](../devpost
 
 ## 2. Devpost text
 
-Paste-ready: [`devpost/STORY.md`](../devpost/STORY.md). Fill every **[after CLAD]** line with real results, then delete the markers.
+Paste-ready: [`devpost/STORY.md`](../STORY.md). Fill every **[after CLAD]** line with real results, then delete the markers.
 
 - [ ] Tagline, elevator pitch, story, built-with tags
 - [ ] Gallery: upload `devpost/gallery/01–05` (1500 × 1000 PNG) and `06–08` (3:2 GIFs, each under 5 MB: the real Lens in the Lens Studio Preview, /play in the browser, the patient and the family side by side)
