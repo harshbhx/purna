@@ -32,12 +32,12 @@ export function CodeForm({ onPaired }: { onPaired: (key: string) => void }) {
   return (
     <form id="pair" noValidate onSubmit={pair} className="flex flex-col gap-5">
       <div className="flex flex-col gap-2">
-        <Label htmlFor="pair-code" className="text-[17px]">{c.code}</Label>
-        <Input id="pair-code" name="code" value={code} onChange={(e) => setCode(e.target.value)} placeholder="DIYA-7K3P" autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={12} className="h-14 text-[21px] tracking-[0.08em] uppercase" />
+        <Label htmlFor="pair-code">{c.code}</Label>
+        <Input id="pair-code" name="code" value={code} onChange={(e) => setCode(e.target.value)} placeholder="DIYA-7K3P" autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={12} className="h-[62px] text-[22px] tracking-[0.08em] uppercase" />
       </div>
       <div className="flex flex-col gap-2">
-        <Label htmlFor="pair-name" className="text-[17px]">{c.name}</Label>
-        <Input id="pair-name" name="name" value={name} onChange={(e) => setName(e.target.value)} placeholder={c.namePh} autoComplete="off" maxLength={40} className="h-14 text-[19px]" />
+        <Label htmlFor="pair-name">{c.name}</Label>
+        <Input id="pair-name" name="name" value={name} onChange={(e) => setName(e.target.value)} placeholder={c.namePh} autoComplete="off" maxLength={40} className="h-[62px]" />
       </div>
       <div id="pair-msg" className="empty:hidden">{err && <Alert variant="danger">{err}</Alert>}</div>
       <Button type="submit" size="xl" disabled={busy} className="w-full">{busy ? c.opening : c.open}</Button>

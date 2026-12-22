@@ -1,81 +1,104 @@
-// What the name means, who makes Purna, what it holds to, and what the people who study neglect said about it.
+// What the name means, who makes Purna, what it holds to, and what the people who study neglect said about it. In English.
 import { useEffect, useState } from "react";
-import { H2, Section } from "@/components/site/parts";
+import { H2, Lede, Panel, Section } from "@/components/site/parts";
 import { SiteFrame, useSite } from "@/components/site/site";
 import { Button } from "@/components/ui/button";
 import { CONTACT, FACTS, mailto } from "@/lib/facts";
 import { FEEDBACK } from "@/lib/feedback";
 
 const FEW = 6;
+const BELIEFS = [
+  { t: "Point to the side, never to the answer", b: "The searching is the practice. An arrow to the right lamp would do it for them." },
+  { t: "No scores and no failing", b: "Nobody getting over a stroke needs a screen telling them they lost. A round ends with a flower, and a flower with empty petals is still a flower." },
+  { t: "The screen has a left side too", b: "Someone who misses the left misses it on a phone as well. So while they play, everything they need is in the middle or on the side they notice." },
+  { t: "The family sees, the therapist decides", b: "Families get plain words. Decisions about therapy stay with the people trained for it." },
+  { t: "Say what isn’t known", b: "Purna hasn’t been tried with patients, and every page says so." },
+  { t: "Keep as little as possible", b: "No faces, no photos, no locations. One button deletes everything." },
+];
+const STORY = [
+  { d: "November 2026", t: "The first table of clay lamps runs in the simulator for Snap’s glasses." },
+  { d: "Early December", t: `${FACTS.emails} researchers and clinicians in ${FACTS.countries} countries and regions are asked what’s wrong with it. ${FACTS.repliers} write back, and Purna changes ${FACTS.feedbackPrs} times.` },
+  { d: "7 December", t: <>Purna is entered in Learn AR with SPECS, a contest by Devpost and Snap, and finishes in the top 10 of 212 entries. <a href="/hackathon">See it as it was that day</a>.</> },
+  { d: "18 December", t: "The headset version opens in a browser, for Meta Quest and Android XR." },
+  { d: "23 December", t: "Purna gets its flower, a page for families and one for therapists, and five things to choose from for the table." },
+  { d: "Next", t: "A test on real headsets and glasses, then a first small pilot led by a clinic." },
+];
 
 export function About() {
   const { t } = useSite();
-  const a = t.about;
   const [all, setAll] = useState(false);
   useEffect(() => { if (location.hash === "#feedback-all") setAll(true); }, []);
   return (
-    <SiteFrame at="about">
-      <section aria-labelledby="page-h" className="wrap grid gap-x-20 gap-y-4 pt-8 pb-20 md:pb-28 lg:grid-cols-[auto_1fr] lg:items-center lg:pt-12">
-        {/* The name, half seen: the left of the word is there, but faint. */}
-        <p aria-hidden="true" lang="hi" data-word="पूर्ण" className="half-word font-deva m-0 w-fit text-[clamp(150px,30vw,340px)] font-semibold select-none">
-          <span>पूर्ण</span>
-        </p>
-        <div>
-          <h1 id="page-h" className="display m-0 text-[clamp(40px,5.6vw,72px)] leading-[1.02] text-balance">{a.h}</h1>
-          <p className="m-0 mt-6 max-w-[48ch] text-[19px] leading-[1.55] text-muted-foreground md:text-[21px]">{a.lede}</p>
+    <SiteFrame at="about" english>
+      <section aria-labelledby="page-h" className="px-3 md:px-4">
+        <div className="panel on-marigold">
+          <div className="wrap grid items-center gap-x-16 gap-y-4 pt-10 pb-14 md:py-20 lg:grid-cols-[auto_1fr]">
+            {/* The name, half seen: the left of the word is there, but faint. */}
+            <p aria-hidden="true" lang="hi" data-word="पूर्ण" className="half-word font-deva m-0 w-fit text-[clamp(170px,30vw,380px)] font-semibold select-none"><span>पूर्ण</span></p>
+            <div>
+              <h1 id="page-h" className="display m-0 text-[clamp(48px,6.6vw,92px)] text-balance">Purna means whole.</h1>
+              <p className="m-0 mt-6 max-w-[44ch] text-[20px] leading-[1.5] md:text-[23px]">पूर्ण (say “poor-na”) is a Sanskrit and Hindi word. A person who has had a stroke can live with half a world and not know it. We’re building something small to help them look for the rest.</p>
+            </div>
+          </div>
         </div>
       </section>
-      <Section labelledBy="who-h" tint>
-        <div className="grid gap-x-16 gap-y-6 lg:grid-cols-[1fr_1.35fr]">
-          <H2 id="who-h">{a.whoH}</H2>
-          <div className="flex max-w-[56ch] flex-col gap-5 text-[20px] leading-[1.55] md:text-[22px]">{a.who.map((x) => <p key={x} className="m-0">{x}</p>)}</div>
+      <Section labelledBy="who-h">
+        <div className="grid gap-x-16 gap-y-8 lg:grid-cols-[1fr_1.7fr]">
+          <H2 id="who-h">Who makes it</H2>
+          <div className="flex max-w-[54ch] flex-col gap-6 text-[21px] leading-[1.5] md:text-[25px]">
+            <p className="m-0">I’m Harsh Bhanushali, an engineering student in Vadodara, India. I design and build Purna.</p>
+            <p className="m-0">I’m not a clinician. So before asking anyone to use it, I wrote to the people who have spent their careers on neglect and asked them what I’d got wrong. Their answers are below, next to what changed.</p>
+          </div>
         </div>
       </Section>
-      <Section labelledBy="beliefs-h">
-        <H2 id="beliefs-h">{a.beliefsH}</H2>
-        <ul className="m-0 mt-10 list-none border-t border-border p-0">
-          {a.beliefs.map((b) => (
-            <li key={b.t} className="grid gap-x-12 gap-y-1.5 border-b border-border py-6 md:grid-cols-[1fr_1.35fr] md:py-7">
-              <h3 className="m-0 text-[21px] leading-snug font-semibold md:text-[23px]">{b.t}</h3>
-              <p className="m-0 max-w-[56ch] text-[18px] text-muted-foreground">{b.b}</p>
-            </li>
-          ))}
-        </ul>
+      <Panel labelledBy="beliefs-h">
+        <H2 id="beliefs-h">What we hold to</H2>
+        <dl className="m-0 mt-12 grid gap-x-14 gap-y-11 md:grid-cols-2 lg:grid-cols-3">
+          {BELIEFS.map((b) => <div key={b.t}><dt className="display text-[27px] leading-[1.12] text-balance">{b.t}</dt><dd className="m-0 mt-2.5 max-w-[42ch] text-[18px] text-muted-foreground">{b.b}</dd></div>)}
+        </dl>
+      </Panel>
+      <Section labelledBy="daisy-h">
+        <div className="grid items-center gap-x-16 gap-y-10 lg:grid-cols-[1.1fr_1fr]">
+          <div>
+            <H2 id="daisy-h">Why a flower</H2>
+            <Lede className="mt-6">Ask someone with left neglect to copy a daisy, and they will often draw petals only on its right. It’s one of the oldest bedside tests for neglect. Purna’s flower has both sides: the petals on the left are the ones that are lit.</Lede>
+            <p className="m-0 mt-5 max-w-[52ch] text-[20px] text-muted-foreground md:text-[22px]">Every round grows one too. Each petal is something they found, in the direction it stood.</p>
+          </div>
+          <picture><source type="image/avif" srcSet="/media/kit/drawing.avif" /><img src="/media/kit/drawing.webp" alt="A pencil drawing of a daisy with petals only on its right side." width={900} height={900} loading="lazy" className="mx-auto block h-auto w-full max-w-[420px]" /></picture>
+        </div>
       </Section>
-      <Section labelledBy="story-h" tint>
-        <H2 id="story-h">{a.storyH}</H2>
-        <ol className="m-0 mt-10 flex list-none flex-col p-0">
-          {a.story.map((s) => (
-            <li key={s.d} className="relative grid gap-x-12 gap-y-1 border-l-[3px] border-input pb-9 pl-7 last:border-transparent last:pb-0 md:grid-cols-[220px_1fr]">
-              <span aria-hidden="true" className="absolute top-[7px] -left-[9px] size-[15px] rounded-full bg-primary" />
-              <p className="m-0 text-[18px] font-semibold">{s.d}</p>
-              <p className="m-0 max-w-[58ch] text-[18px] text-muted-foreground">{s.t}</p>
+      <Panel on="night" labelledBy="story-h">
+        <H2 id="story-h">So far</H2>
+        <ol className="m-0 mt-12 flex list-none flex-col p-0">
+          {STORY.map((s) => (
+            <li key={s.d} className="relative grid gap-x-12 gap-y-1 border-l-[3px] border-border pb-10 pl-8 last:border-transparent last:pb-0 md:grid-cols-[230px_1fr]">
+              <span aria-hidden="true" className="absolute top-[6px] -left-[10.5px] size-[18px] rounded-full bg-marigold" />
+              <p className="display m-0 text-[23px] leading-tight">{s.d}</p>
+              <p className="m-0 max-w-[58ch] text-[19px] text-night-muted">{s.t}</p>
             </li>
           ))}
         </ol>
-      </Section>
+      </Panel>
       <Section id="feedback" labelledBy="feedback-h">
-        <H2 id="feedback-h">{a.feedbackH}</H2>
-        <p className="m-0 mt-6 max-w-[62ch] text-[19px] leading-[1.55] text-muted-foreground">
-          {t.people.body({ emails: FACTS.emails, countries: FACTS.countries, repliers: FACTS.repliers, changes: FACTS.feedbackPrs })} {a.feedbackB}
-        </p>
-        <ul id="feedback-list" className="m-0 mt-10 list-none border-t border-border p-0">
+        <H2 id="feedback-h">What they said, and what changed</H2>
+        <Lede className="mt-6">We wrote to {FACTS.emails} researchers and clinicians in {FACTS.countries} countries and regions. {FACTS.repliers} wrote back, and Purna changed {FACTS.feedbackPrs} times because of them. Their words are shortened and put in ours. Each change links to the code.</Lede>
+        <ul id="feedback-list" className="m-0 mt-12 list-none p-0">
           {FEEDBACK.slice(0, all ? undefined : FEW).map((f, i) => (
-            <li key={f.who} id={i === FEW ? "feedback-more" : undefined} tabIndex={i === FEW ? -1 : undefined} lang="en" className="grid gap-x-12 gap-y-5 border-b border-border py-8 outline-none lg:grid-cols-[0.8fr_1.1fr_1.1fr]">
-              <h3 className="m-0 text-[19px] leading-snug font-semibold">{f.who}</h3>
-              <div><p className="m-0 text-[15px] font-semibold text-muted-foreground">{t.people.said}</p><p className="m-0 mt-1 text-[17px]">{f.said}</p></div>
-              <div><p className="m-0 text-[15px] font-semibold text-muted-foreground">{t.people.changed}</p><p className="m-0 mt-1 text-[17px]">{f.changed} <a href={`https://github.com/harshbhx/purna/pull/${f.pr}`} className="whitespace-nowrap">#{f.pr}</a></p></div>
+            <li key={f.said} id={i === FEW ? "feedback-more" : undefined} className="grid gap-x-12 gap-y-4 border-t-2 border-border py-8 lg:grid-cols-[0.8fr_1.1fr_1.1fr]">
+              <h3 className="m-0 font-sans text-[19px] leading-snug font-semibold tracking-normal">{f.who}</h3>
+              <div><p className="m-0 text-[17px] font-semibold">They said</p><p className="m-0 mt-1 text-[18px] text-muted-foreground">{f.said}</p></div>
+              <div><p className="m-0 text-[17px] font-semibold">What changed</p><p className="m-0 mt-1 text-[18px] text-muted-foreground">{f.changed} <a href={`https://github.com/harshbhx/purna/pull/${f.pr}`} className="whitespace-nowrap">#{f.pr}</a></p></div>
             </li>
           ))}
         </ul>
-        <Button variant="outline" size="lg" className="mt-8" aria-expanded={all} aria-controls="feedback-list" onClick={() => setAll((x) => !x)}>{all ? a.showFew : a.showAll(FEEDBACK.length)}</Button>
-        <p className="m-0 mt-8 max-w-[62ch] text-[16px] text-muted-foreground">{t.people.caveat}</p>
+        <Button variant="outline" size="lg" className="mt-6" aria-expanded={all} aria-controls="feedback-list" onClick={() => setAll((x) => !x)}>{all ? "Show fewer" : `Show all ${FEEDBACK.length}`}</Button>
+        <p className="m-0 mt-8 max-w-[66ch] text-[17px] text-muted-foreground">{t.people.caveat}</p>
       </Section>
-      <Section id="contact" labelledBy="contact-h" tint>
-        <H2 id="contact-h">{a.contactH}</H2>
-        <p className="m-0 mt-5 max-w-[50ch] text-[19px] text-muted-foreground">{a.contactB}</p>
-        <p className="m-0 mt-6 text-[clamp(22px,3.4vw,34px)] font-semibold"><a href={mailto("Purna")}>{CONTACT}</a></p>
-      </Section>
+      <Panel on="petal" id="contact" labelledBy="contact-h">
+        <H2 id="contact-h">Talk to us</H2>
+        <Lede className="mt-5">Families, therapists, researchers, people with a headset to lend: write any time. Harsh reads every email himself.</Lede>
+        <p className="display m-0 mt-8 text-[clamp(26px,4.4vw,56px)]"><a href={mailto("Purna")}>{CONTACT}</a></p>
+      </Panel>
     </SiteFrame>
   );
 }
