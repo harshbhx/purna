@@ -1,161 +1,117 @@
-// The one-page practice report a therapist prints (or saves as a PDF) for a patient file, laid out like a clinical
-// report: a letterhead, a patient and report block, a numbered results table (latest, first sessions, last
-// sessions, change, which way is better), the course over time and the latest search, the session log, the plan
-// and notes, how to read the numbers, a line for the clinician to sign, and a footer that says plainly what Purna
-// is not. One fixed A4 layout; only the values change. Hidden on screen; "Print or save as PDF" shows only this.
+// The one-page practice report a therapist prints, or saves as a PDF, for a file. Ink on white, laid out like a clinical
+// report: who and when, the answer, what stands out, a table of results, the course over time and the latest search, every
+// round, the plan and the last note, a line to sign, and a footer that says plainly what Purna is not. Only the values
+// change. It isn't on screen: "Print" draws it, prints only this, and takes it away.
 import { createPortal } from "react-dom";
-import { Mark } from "@/components/purna/logo";
+import { flowerOfAll } from "@/components/clinic/first-look";
+import { places } from "@/components/clinic/course";
+import { Flower, Logo } from "@/components/brand/flower";
 import { Replay } from "@/components/purna/replay";
-import { TrendChart } from "@/components/purna/trend-chart";
-import { fmtDate, titleCase } from "@/lib/format";
-import { bisectWords, COMFORT_WORDS, patientSide, playedOn, sessionSide, type PlayedOn } from "@/lib/session";
+import { ends, findings, headline } from "@/lib/findings";
+import { fix, fmtDate, signed, titleCase } from "@/lib/format";
+import { planLine } from "@/lib/progress-note";
+import { COMFORT_WORDS, dayToDay, patientSide, playedOn, sessionSide, type PlayedOn } from "@/lib/session";
 import type { Note, Plan, SessionJson } from "@/lib/types";
+import { foundBeforeHint } from "../../../../../Assets/Scripts/Core/Report";
+import "./summary-sheet.css";
 
-const fix = (n: number | null | undefined, d = 2) => (n === null || n === undefined || Number.isNaN(n) ? "–" : n.toFixed(d));
-const long = (iso: string) => fmtDate(iso, { day: "numeric", month: "long", year: "numeric" });
-const short = (iso: string) => fmtDate(iso, { day: "numeric", month: "short", year: "numeric" });
+const long = (iso: string) => fmtDate(iso, { day: "numeric", month: "long", year: "numeric" }), short = (iso: string) => fmtDate(iso, { day: "numeric", month: "short", year: "numeric" });
 const mean = (xs: (number | null)[]) => { const v = xs.filter((x): x is number => x !== null && !Number.isNaN(x)); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+const DEVICE: Record<PlayedOn, string> = { browser: "a screen, in a browser", headset: "a headset, in its browser", glasses: "glasses" };
+/** Rounds the page has room for. */
+const ROWS = 10;
 
-const DEVICE: Record<PlayedOn, string> = { browser: "Screen, in a browser", headset: "Headset, in its browser", glasses: "Snap SPECS" };
-
-type Row = { measure: string; latest: string; first: string; last: string; change: string; better: string };
-
-export function SummarySheet({ name, sessions, plan, notes, note, source }: { name: string; sessions: SessionJson[]; plan: Plan | null; notes: Note[]; note?: string; source?: string }) {
-  if (!sessions.length) return null;
-  const latest = sessions[0];
-  const first = sessions[sessions.length - 1];
-  const side = patientSide(sessions);
-  const sw = side === "R" ? "Right" : "Left";
-  const ow = side === "R" ? "Left" : "Right";
-  // Change: the mean of the first k sessions against the mean of the last k (k up to 3, never overlapping).
-  const k = Math.min(3, Math.floor(sessions.length / 2));
-  const chron = sessions.slice().reverse();
-  const firstK = chron.slice(0, k), lastK = chron.slice(-k);
-  const found = (s: SessionJson, which: "L" | "R") => { const n = s.near; const [h, t] = which === "L" ? [n.leftHits, n.leftTotal] : [n.rightHits, n.rightTotal]; return t ? (h / t) * 100 : null; };
-  const turnOf = (s: SessionJson) => (side === "R" ? s.head.maxRightDeg : s.head.maxLeftDeg);
-  const hintsOf = (s: SessionJson) => s.cues.hint1 + s.cues.hint2;
-  const bisOf = (s: SessionJson) => (s.bisection && s.bisection.meanDevPct !== null ? s.bisection.meanDevPct : null);
-  const row = (measure: string, get: (s: SessionJson) => number | null, d: number, unit: string, better: string): Row => {
-    const a = k ? mean(firstK.map(get)) : null, b = k ? mean(lastK.map(get)) : null, l = get(latest);
-    const f = (x: number | null) => (x === null ? "–" : x.toFixed(d) + unit);
-    const ch = a === null || b === null ? "–" : `${b - a > 0 ? "+" : b - a < 0 ? "−" : "±"}${Math.abs(b - a).toFixed(d)}${unit}`;
-    return { measure, latest: f(l), first: f(a), last: f(b), change: ch, better };
+export function SummarySheet({ name, sessions, plan, notes, note, source }: { name: string; /** Newest first. */ sessions: SessionJson[]; plan: Plan | null; notes: Note[]; note?: string; source?: string }) {
+  const latest = sessions[0], first = sessions[sessions.length - 1];
+  if (!latest) return null;
+  const right = patientSide(sessions) === "R", [side, other] = right ? ["Right", "Left"] : ["Left", "Right"], pair = ends(sessions), k = pair?.k ?? 0, said = headline(sessions, name), all = findings(sessions);
+  const share = (s: SessionJson, r: boolean) => { const [h, t] = r ? [s.near.rightHits, s.near.rightTotal] : [s.near.leftHits, s.near.leftTotal]; return t ? (h / t) * 100 : null; };
+  const lines = (s: SessionJson) => s.bisection?.meanDevPct ?? null, before = (s: SessionJson) => { const b = foundBeforeHint(s); return b && b.total ? (b.found / b.total) * 100 : null; };
+  const row = (measure: string, get: (s: SessionJson) => number | null, d: number, unit: string) => {
+    const a = pair ? mean(pair.first.map(get)) : null, b = pair ? mean(pair.now.map(get)) : null, f = (x: number | null) => (x === null ? "–" : fix(x, d) + unit);
+    return { measure, latest: f(get(latest)), a: f(a), b: f(b), change: a === null || b === null ? "–" : signed(b - a, d) + unit };
   };
-  const rows: Row[] = [
-    row(`${sw} side found`, (s) => found(s, side), 0, "%", "Higher"),
-    row(`${ow} side found`, (s) => found(s, side === "R" ? "L" : "R"), 0, "%", "Steady"),
-    row("Centre of Cancellation", (s) => s.near.coc, 2, "", "Closer to 0"),
-    row("Hints per session", hintsOf, 1, "", "Fewer"),
-    row(`Turned ${sw.toLowerCase()} (max)`, turnOf, 0, "°", "Wider, if items are missed"),
+  const rows = [
+    row(`${side} side found`, (s) => share(s, right), 0, "%"), row(`${side} found before any hint`, before, 0, "%"), row(`${other} side found`, (s) => share(s, !right), 0, "%"),
+    row("Centre of Cancellation", (s) => s.near.coc, 2, ""), row("Hints a round", (s) => s.cues.hint1 + s.cues.hint2, 1, ""), row(`Turned ${side.toLowerCase()}, at most`, (s) => (right ? s.head.maxRightDeg : s.head.maxLeftDeg), 0, "°"),
+    ...(sessions.some((s) => lines(s) !== null) ? [row("Line halving, + is right", lines, 0, "%")] : []),
   ];
-  if (sessions.some((s) => bisOf(s) !== null)) rows.push(row("Line halving deviation", bisOf, 0, "%", "Closer to 0%"));
-  rows.push(row("Possible slips", (s) => s.near.possibleSlips ?? 0, 1, "", "Fewer"));
-
-  const felt = { fine: 0, tired: 0, dizzy: 0, none: 0 };
+  const sides = new Set(sessions.map(sessionSide)).size > 1, felt = { fine: 0, tired: 0, dizzy: 0, none: 0 };
   for (const s of sessions) felt[s.comfort ?? "none"]++;
-  const points = chron.map((s) => ({ date: s.startedAt, left: s.near.leftTotal ? s.near.leftHits / s.near.leftTotal : null, right: s.near.rightTotal ? s.near.rightHits / s.near.rightTotal : null }));
-  const reportId = `PUR-${latest.startedAt.slice(0, 10).replace(/-/g, "")}-${latest.sessionId.replace(/[^a-z0-9]/gi, "").slice(-6).toUpperCase()}`;
-  const planLine = plan
-    ? `${titleCase(plan.preset)} level; ${plan.cueMode === "sound" ? "bell only" : plan.cueMode === "light" ? "beam only" : "bell and beam"}${plan.cueMode !== "light" && plan.bellVolume && plan.bellVolume !== "normal" ? ` (${plan.bellVolume} bell)` : ""}; hint after ${plan.hintDelayS} s${plan.adaptiveDelay === false ? "" : ", adapting to their pace"}; ${plan.side === "R" ? "right" : "left"} side${plan.feedback === "simple" ? "; simple feedback" : ""}. Set ${short(plan.setAt)}.`
-    : "No plan set. Purna picks the next level from the recent sessions.";
-  const latestBis = bisOf(latest);
+  const stand = [...all.filter((f) => f.group === "search" && f.id !== "nothing").slice(0, 4), ...all.filter((f) => ["dizzy", "level", "few"].includes(f.id)).slice(0, 2)];
+  const id = `PUR-${latest.startedAt.slice(0, 10).replace(/-/g, "")}-${latest.sessionId.replace(/[^a-z0-9]/gi, "").slice(-6).toUpperCase()}`;
 
   // A direct child of <body>, so printing can hide everything else with one rule.
   return createPortal(
     <article id="summary-sheet" aria-hidden="true" className="summary-sheet">
-      <header className="ss-letter">
-        <div className="ss-brand">
-          <Mark className="ss-mark" />
-          <div>
-            <p className="ss-word">Purna <span lang="hi">पूर्ण</span></p>
-            <p className="ss-kicker">Practice report for spatial neglect</p>
-          </div>
-        </div>
-        <div className="ss-doc">
-          <p className="ss-doc-title">Home practice report</p>
-          <p>Generated {long(new Date().toISOString())}</p>
-        </div>
-      </header>
+      <header className="ss-letter"><Logo className="ss-logo" /><div><b>Home practice report for spatial neglect</b><span>{long(new Date().toISOString())}</span></div></header>
 
-      <dl className="ss-patient">
-        <div><dt>Name</dt><dd>{name}</dd></div>
-        <div><dt>Side practised</dt><dd>{sw}</dd></div>
-        <div><dt>Period</dt><dd>{short(first.startedAt)} to {short(latest.startedAt)}</dd></div>
-        <div><dt>Sessions</dt><dd>{sessions.length}</dd></div>
-        <div><dt>Latest level</dt><dd>{titleCase(latest.settings.preset)}</dd></div>
-        <div><dt>Recorded on</dt><dd>{source ?? [...new Set(sessions.map(playedOn))].map((d) => DEVICE[d]).join("; ")}</dd></div>
-        <div><dt>Task</dt><dd>Table cancellation</dd></div>
-        <div><dt>Report</dt><dd>{reportId}</dd></div>
-      </dl>
-      {note && <p className="ss-demo">{note}</p>}
-
-      <section className="ss-sec">
-        <h2 className="ss-h"><span className="ss-n">1</span>At a glance: results<em>latest session {short(latest.startedAt)}; first {k || "–"} sessions against last {k || "–"}</em></h2>
-        <table className="ss-results">
-          <thead><tr><th>Measure</th><th>Latest</th><th>First {k || ""}</th><th>Last {k || ""}</th><th>Change</th><th>Better when</th></tr></thead>
-          <tbody>{rows.map((r) => <tr key={r.measure}><th scope="row">{r.measure}</th><td className="ss-strong">{r.latest}</td><td>{r.first}</td><td>{r.last}</td><td className="ss-strong">{r.change}</td><td className="ss-muted">{r.better}</td></tr>)}</tbody>
-        </table>
+      <section className="ss-top">
+        <div>
+          <h1>{name}</h1>
+          <p className="ss-meta">{sessions.length} round{sessions.length === 1 ? "" : "s"}, {sessions.length > 1 ? `${short(first.startedAt)} to ` : ""}{short(latest.startedAt)}. Practising for the {side.toLowerCase()} side, {source ? `played by ${source}` : `on ${[...new Set(sessions.map(playedOn))].map((d) => DEVICE[d]).join(" and ")}`}. Table cancellation, {titleCase(latest.settings.preset)} level at the latest round.</p>
+          <p className="ss-answer">{said.line}</p>
+          <p className="ss-why">{said.why}</p>
+          {note && <p className="ss-demo">{note}</p>}
+        </div>
+        <div className="ss-flowers">{(pair ? [["First", pair.first], ["Latest", pair.now]] as const : [["Latest", [latest]]] as const).map(([w, ss]) => <figure key={w}><Flower petals={flowerOfAll([...ss])} ground="light" /><figcaption>{ss.length > 1 ? `${w} ${ss.length} rounds` : "Latest round"}</figcaption></figure>)}</div>
       </section>
 
-      <div className="ss-figs">
+      {stand.length > 0 && <section className="ss-sec"><h2>What stands out</h2><ul className="ss-find">{stand.map((f) => <li key={f.id}><b>{f.title}.</b> {f.numbers}</li>)}</ul></section>}
+
+      <div className="ss-two">
         <section className="ss-sec">
-          <h2 className="ss-h"><span className="ss-n">2</span>Course over time<em>share of items found per side</em></h2>
-          <TrendChart points={points} height={180} />
-          <p className="ss-cap">Solid line: left side. Dashed line: right side. One point per session.</p>
+          <h2>Results<em>{pair ? `mean of the first ${k} rounds, and of the last ${k}` : "compared from 4 rounds on"}</em></h2>
+          <table className="ss-results">
+            <thead><tr><th>Measure</th><th>Latest</th><th>First {k || ""}</th><th>Last {k || ""}</th><th>Change</th></tr></thead>
+            <tbody>{rows.map((r) => <tr key={r.measure}><th scope="row">{r.measure}</th><td className="ss-strong">{r.latest}</td><td>{r.a}</td><td>{r.b}</td><td className="ss-strong">{r.change}</td></tr>)}</tbody>
+          </table>
         </section>
-        <section className="ss-sec">
-          <h2 className="ss-h"><span className="ss-n">3</span>Latest search<em>{short(latest.startedAt)}</em></h2>
-          <Replay session={latest} replayKey={0} />
-          <p className="ss-cap">Numbers: order found. Dashed circles: missed. Open rings: broken ones.{latestBis !== null ? ` Line halving: ${bisectWords(latestBis)}.` : ""}</p>
-        </section>
+        <section className="ss-sec"><h2>Found on each side<em>one point a round</em></h2><Course sessions={sessions} right={right} /><p className="ss-cap">Solid: left. Dashed: right.{sessions.length >= 4 ? " Shaded: their usual change from one round to the next." : ""}</p></section>
       </div>
 
-      <section className="ss-sec">
-        <h2 className="ss-h"><span className="ss-n">4</span>Session log<em>most recent first, up to ten</em></h2>
-        <table className="ss-table">
-          <thead><tr><th>Date</th><th>Level</th><th>Side</th><th>Left</th><th>Right</th><th>CoC</th><th>Hints</th><th>Turned</th><th>Slips</th><th>Line halving</th><th>Felt</th></tr></thead>
-          <tbody>
-            {sessions.slice(0, 10).map((s) => (
-              <tr key={s.sessionId}>
-                <td>{fmtDate(s.startedAt)}</td><td>{titleCase(s.settings.preset)}</td><td>{sessionSide(s) === "R" ? "R" : "L"}</td>
-                <td>{s.near.leftHits}/{s.near.leftTotal}</td><td>{s.near.rightHits}/{s.near.rightTotal}</td><td>{fix(s.near.coc)}</td>
-                <td>{hintsOf(s)}</td><td>{Math.round(sessionSide(s) === "R" ? s.head.maxRightDeg : s.head.maxLeftDeg)}°</td><td>{s.near.possibleSlips ?? 0}</td>
-                <td>{bisOf(s) === null ? "–" : `${bisOf(s)! > 0 ? "+" : ""}${bisOf(s)!.toFixed(0)}%`}</td>
-                <td>{s.comfort ? COMFORT_WORDS[s.comfort] : "–"}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
+      <div className="ss-two ss-wide">
+        <section className="ss-sec">
+          <h2>Rounds<em>{sessions.length > ROWS ? `the latest ${ROWS} of ${sessions.length}` : "latest first"}</em></h2>
+          <table className="ss-table">
+            <thead><tr><th>Date</th><th>Level</th>{sides && <th>Side</th>}<th>Left</th><th>Right</th><th>CoC</th><th>Hints</th><th>Turned</th><th>Broken, gap L/R</th><th>Lines</th><th>Felt</th></tr></thead>
+            <tbody>
+              {sessions.slice(0, ROWS).map((s) => (
+                <tr key={s.sessionId}>
+                  <td>{fmtDate(s.startedAt)}</td><td>{titleCase(s.settings.preset)}</td>{sides && <td>{sessionSide(s) === "R" ? "Right" : "Left"}</td>}<td>{s.near.leftHits}/{s.near.leftTotal}</td><td>{s.near.rightHits}/{s.near.rightTotal}</td><td>{fix(s.near.coc)}</td><td>{s.cues.hint1 + s.cues.hint2}</td>
+                  <td>{Math.round(sessionSide(s) === "R" ? s.head.maxRightDeg : s.head.maxLeftDeg)}°</td><td>{s.near.fpChipLeft}/{s.near.fpChipRight}</td><td>{lines(s) === null ? "–" : `${signed(lines(s), 0)}%`}</td><td>{s.comfort ? COMFORT_WORDS[s.comfort] : "–"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+        <section className="ss-sec"><h2>Latest search<em>{fmtDate(latest.startedAt)}</em></h2><Replay session={latest} animate={false} /><p className="ss-cap">From above; they sit at the bottom. Numbers: the order found. Dashed: never found. Open rings: broken ones.</p></section>
+      </div>
 
       <div className="ss-cols">
-        <section className="ss-sec">
-          <h2 className="ss-h"><span className="ss-n">5</span>Plan for the next session</h2>
-          <p>{planLine}</p>
-          <p className="ss-muted">How sessions felt: fine {felt.fine}, tired {felt.tired}, dizzy {felt.dizzy}{felt.none ? `, not asked ${felt.none}` : ""}.</p>
-        </section>
-        <section className="ss-sec">
-          <h2 className="ss-h"><span className="ss-n">6</span>Therapist notes</h2>
-          <p>{notes.length ? <>{notes[0].text} <span className="ss-muted">({short(notes[0].createdAt)})</span></> : <span className="ss-muted">No notes yet.</span>}</p>
-        </section>
+        <section className="ss-sec"><h2>Next round</h2><p>{plan ? `${planLine(plan)}. Set ${short(plan.setAt)}.` : "None set. Purna picks the level from the latest rounds."}</p><p className="ss-quiet">How rounds felt: fine {felt.fine}, tired {felt.tired}, dizzy {felt.dizzy}{felt.none ? `, not asked ${felt.none}` : ""}.</p></section>
+        <section className="ss-sec"><h2>Last note to the family</h2><p className="ss-note">{notes.length ? `${notes[0].text} (${short(notes[0].createdAt)})` : "None yet."}</p></section>
       </div>
 
-      <section className="ss-sec ss-read">
-        <h2 className="ss-h"><span className="ss-n">7</span>Reading the numbers</h2>
-        <p>Centre of Cancellation (CoC): the average position of the items found, from −1 (all on the left) to +1 (all on the right); 0 is balanced. Paper-test cut-offs don't apply to Purna's table, so read the change over time. Turned: how far they turned to look, with the head on glasses or a headset, with the view on a screen. Line halving: mean shift from the true middle, as % of half the line; + is to the right. A possible slip: a broken one touched within a second of, and next to, the one lit before it. Fatigue lowers scores, so compare sessions that felt fine.</p>
-      </section>
-
-      <div className="ss-sign">
-        <p>Reviewed by<span /></p>
-        <p>Signature<span /></p>
-        <p>Date<span /></p>
-      </div>
-
-      <footer className="ss-foot">
-        <p><b>Practice record, not a diagnosis.</b> Purna is a practice tool, not a medical device. It has not been tested with patients or cleared by any regulator. These numbers come from practice at home, for a qualified clinician to read alongside standard assessments.</p>
-        <p className="ss-legal"><span>Purna · purna.byharsh.cv · free and open source</span><span>Report {reportId} · Page 1 of 1</span></p>
-      </footer>
+      <p className="ss-read"><b>Reading it.</b> Centre of Cancellation (CoC): where the finds sat on average, from −1 (all on the left) to +1 (all on the right). Turned: with the head on glasses or a headset, with the view on a screen. Line halving: how far the marks fell from the true middle, as a share of half the line. Cut-offs from paper tests don’t apply to Purna’s table: read the change over time.</p>
+      <div className="ss-sign"><p>Reviewed by<span /></p><p>Signature<span /></p><p>Date<span /></p></div>
+      <footer className="ss-foot"><p><b>Practice record, not a diagnosis.</b> Purna is a practice tool, not a medical device. It hasn’t been tried with patients or cleared by any regulator. For a qualified clinician to read beside standard assessments.</p><p className="ss-legal"><span>Purna, {typeof location === "undefined" ? "" : location.host}</span><span>{id}</span></p></footer>
     </article>,
     document.body,
+  );
+}
+
+/** Both sides over the rounds, with their usual ups and downs shaded round the side being practised. */
+function Course({ sessions, right }: { sessions: SessionJson[]; right: boolean }) {
+  const list = sessions.slice().reverse(), W = 330, H = 132, L = 35, R = 8, T = 8, B = 18, xs = places(list.map((s) => s.startedAt), Math.min(0.05, 1 / list.length)).map((v) => L + 8 + v * (W - L - R - 16)), y = (v: number) => T + (1 - v) * (H - T - B);
+  const of = (r: boolean) => list.map((s) => { const [h, t] = r ? [s.near.rightHits, s.near.rightTotal] : [s.near.leftHits, s.near.leftTotal]; return t ? h / t : 0; }), band = dayToDay(of(right)), fit = (v: number) => y(Math.max(0, Math.min(1, v)));
+  const every = Math.max(1, Math.ceil(list.length / 6)), color = (r: boolean) => (r ? "var(--right)" : "var(--left)");
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="ss-course">
+      {[0, 0.5, 1].map((v) => <g key={v}><line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="var(--border)" strokeWidth=".8" /><text x={L - 5} y={y(v) + 3} textAnchor="end">{v * 100}%</text></g>)}
+      {band && <polygon points={[...band.centre.map((c, i) => `${xs[i]},${fit(c! + band.spread)}`), ...band.centre.map((c, i) => `${xs[i]},${fit(c! - band.spread)}`).reverse()].join(" ")} fill={color(right)} fillOpacity=".15" />}
+      {[false, true].map((r) => <g key={String(r)}><polyline points={of(r).map((v, i) => `${xs[i]},${y(v)}`).join(" ")} fill="none" stroke={color(r)} strokeWidth={r === right ? 2 : 1.4} strokeDasharray={r ? "5 3.5" : undefined} strokeLinejoin="round" />{of(r).map((v, i) => <circle key={i} cx={xs[i]} cy={y(v)} r={r === right ? 2.9 : 2.2} fill={color(r)} stroke="#fff" strokeWidth="1" />)}</g>)}
+      {list.map((s, i) => (list.length - 1 - i) % every === 0 && <text key={i} x={xs[i]} y={H - 4} textAnchor="middle">{fmtDate(s.startedAt)}</text>)}
+    </svg>
   );
 }
