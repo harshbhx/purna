@@ -37,6 +37,20 @@ export async function pairFamily(request: APIRequestContext, name: string): Prom
   return (await r.json()).familyKey as string;
 }
 
+/** Goes to a tab of the family's page: along the bottom on a phone, in the top bar on a wide screen. */
+export async function familyTab(page: Page, name: "Today" | "Rounds" | "Therapist" | "Family"): Promise<void> {
+  await page.locator("nav:visible").getByRole("link", { name: new RegExp(`^${name}`) }).click();
+  await expect(page.locator("#tab-h")).toBeFocused();
+}
+
+/** Makes the therapist's 7-day link on the family's page, as the family would; returns it. */
+export async function therapistLink(page: Page): Promise<URL> {
+  await familyTab(page, "Therapist");
+  await page.getByRole("button", { name: "Make a link" }).click();
+  await expect(page.locator("#share-new .linkbox")).toHaveText(/\/doctor#t=[A-Za-z0-9_-]{43}$/);
+  return new URL((await page.locator("#share-new .linkbox").textContent())!);
+}
+
 /** Opens Settings on /play, or sets it before the page loads: the same thing a therapist's choices leave on the device. */
 export async function openSettings(page: Page): Promise<void> {
   await page.getByRole("button", { name: "Settings" }).click();
