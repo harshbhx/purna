@@ -19,7 +19,7 @@ for (const scheme of ["light", "dark"] as const) {
 
     test("every public page, and the phone menu", async ({ page, isMobile }) => {
       test.setTimeout(90_000);
-      for (const path of ["/", "/for-families", "/for-therapists", "/devices", "/about", "/family"]) {
+      for (const path of ["/", "/for-families", "/for-therapists", "/devices", "/about", "/xr", "/family"]) {
         await page.goto(path);
         await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
         if (path === "/") await page.getByRole("slider").click();      // with the line test answered

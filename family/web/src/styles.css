@@ -267,6 +267,8 @@
    where it's as tall as the words are, in any language. */
 .play-shade { background: linear-gradient(to bottom, rgb(13 9 7 / 0.93), rgb(13 9 7 / 0.9) calc(100% - 130px), transparent); }
 @media (min-aspect-ratio: 1/1) { .play-shade { background: linear-gradient(94deg, rgb(13 9 7 / 0.95), rgb(13 9 7 / 0.86) 34%, transparent 64%); } }
+/* On a phone /xr's words lie over the camera's picture: they need their own shade. */
+#xr-live[data-camera] { text-shadow: 0 1px 14px rgb(0 0 0 / 0.95), 0 0 3px rgb(0 0 0 / 0.8); }
 /* The result: the sentence, your search on the table, then what to do next. On a wide screen the table stays in view. */
 .play-result { display: grid; gap: 24px 56px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "pic" "rest"; }
 .play-head { grid-area: head; }
