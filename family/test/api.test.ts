@@ -52,6 +52,18 @@ describe("POST /sessions (from the Lens)", () => {
     expect(b.pairCode === a.pairCode && Date.parse(b.pairExpiresAt) <= Date.now()).toBe(false);
   });
 
+  it("keeps the round's flower beside its counts, for the family's list", async () => {
+    const { key } = await paired(), s = session();
+    await call("/api/v1/me/import", { body: { session: s }, auth: key });
+    const me = await body(await call("/api/v1/me", { auth: key })), c = me.sessions.find((x: J) => x.id === s.sessionId);
+    expect(c.petals).toMatch(/^[01]{6}\/[01]{6}$/);
+    const lit = (bits: string) => bits.replace(/0/g, "").length, [left, right] = c.petals.split("/");
+    expect([lit(left), lit(right)]).toEqual([c.leftHits, c.rightHits]);
+    // A round from before flowers were kept still opens; it just has none.
+    await env.DB.prepare("UPDATE sessions SET petals = NULL WHERE id = ?").bind(s.sessionId).run();
+    expect((await body(await call("/api/v1/me", { auth: key }))).sessions.find((x: J) => x.id === s.sessionId).petals).toBeNull();
+  });
+
   it("is idempotent for a resend of the same session", async () => {
     const dev = deviceId();
     const s = session();

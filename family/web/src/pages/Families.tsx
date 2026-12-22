@@ -4,8 +4,7 @@ import { Device } from "@/components/site/device";
 import { H2, Lede, PageHead, Panel, Section } from "@/components/site/parts";
 import { SiteFrame, useSite } from "@/components/site/site";
 import { Button } from "@/components/ui/button";
-
-export const KESSLER = "https://kesslerfoundation.org/guide-spatial-neglect-stroke-survivors-and-family-caregivers";
+import { KESSLER } from "@/lib/facts";
 
 export function Families() {
   const { t } = useSite(), f = t.families;
