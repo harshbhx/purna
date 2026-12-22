@@ -28,7 +28,7 @@ After a right-hemisphere stroke, many people stop attending to the left half of 
 - G3. A replay that makes the skipped half visible.
 - G4. A report with clinical-style measures, honestly labelled.
 - G5. Results reach family and therapist, with consent and no identity on the glasses.
-- G6. Everything in the done criteria checkable in the Lens Studio preview, with LEAF tests.
+- G6. Everything in the done criteria checkable in the Lens Studio preview, by the Lens's own test (`06-TESTING.md` §3).
 
 **Non-goals**
 - Diagnosis or medical claims. Recognising the real table (beyond the optional surface placement add-on). Memory inside the Lens. Voice. Custom gestures. Any camera, mic or location use.
@@ -163,7 +163,7 @@ Full measures (CoC, asymmetries, time by column, cue counts, far numbers) live i
 ## 11. Success, for the first version
 
 - Built in Lens Studio from the brief in `devpost/`, and runs in the Preview.
-- LEAF: C1–C5 pass, run at least 3 times each. Vitest: all core tests pass, core coverage ≥ 85%.
+- `PurnaSelfTest` in Lens Studio: 0 fail. Vitest: all core tests pass, core coverage ≥ 85%.
 - The patient bench separates the three simulated players on every seed tested.
 - Video ≤ 2:50 shows: the stuck moment, the hint, the head turn, the replay, the report, the family card arriving.
 - Someone who has never seen Purna can say who it is for, what happens, and what isn't known yet.

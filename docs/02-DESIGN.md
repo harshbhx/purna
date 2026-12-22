@@ -4,118 +4,110 @@ Purna should feel like lighting lamps at home, not taking a test. Warm, calm, qu
 
 ---
 
+Sections 1 to 8 are the Lens for Snap SPECS. Section 9 is the website.
+
 ## 1. Principles (in priority order)
 
-1. **Show as little as possible during a task.** Anything on screen can pull the eyes right.
-2. **Point to the side, never the answer.** Bell and beam only. Nothing highlights a particular diya.
-3. **No failure sounds.** Lit = warm tone. Chipped = neutral tick. Revisit = nothing.
-4. **Warm and bright.** The display is additive: black is invisible. Clay, gold, amber, warm white.
-5. **Big and forgiving.** Diyas ≥ 5 cm; buttons ≥ 4 cm tall; SIK hover highlight on.
-6. **Seen, not told.** The replay is the message. Text is short and kind.
+1. **Show as little as possible during a round.** Anything in view can pull the eyes to the easy side. So: only the table.
+2. **Point to the side, never the answer.** A bell and a light, from the edge. Nothing marks one thing on the table.
+3. **No failure sounds.** Found: a warm tone. Broken: a neutral tick. Found already: nothing.
+4. **Made of light.** The display only adds light to the room: black is clear and a dark panel can't be seen. So there are no panels. White words, a marigold slab, lilac lines.
+5. **They miss one side of the screen too.** The main button is in the middle or toward the side they notice, never only on the other one.
+6. **Few words, big.** One title, one line and three buttons at most.
+7. **Nothing follows the head.** Everything stands in the room and stays there.
+8. **Seen, not told.** The flower is the message.
 
-## 2. Spatial layout (seated, head at origin looking −z)
+## 2. Where things stand (cm from the eyes, and degrees)
 
-| Element | Position (cm) | Size (cm) | Faces |
-|---|---|---|---|
-| Table (stand-in, Preview only) | centre (0, −37, −70), flat; drawn as a thin cream outline (0.4 cm line, 60% opacity) with a fill under 6% | 70 × 45 | up |
-| Diyas | on the table top, each on a faint warm ring | 6 Ø × 3 high (Hard 5 Ø), drawn at 0.95 of that, in clay at 88% strength so the shape survives an additive display | up |
-| Beam | x = −35, centred on the table's depth, bottom on the table | 1.4 wide × 25 tall × 4 deep (a thin post of light at the edge) | user |
-| Hint speaker | (−35, −27, −65) | – | – |
-| Setup panel | (0, −12, −50) | 30 × 20 | user, tilted 20° back |
-| Start card and report card | floating 12 cm above the table's far edge, centred | 28 × 15 and 28 × 18, drawn 1.3× | user, tilted 15° toward the eyes; never over the lamps |
-| Far board (stand-in) | centre (0, 0, −200), upright | 200 × 90 | user |
-| Far diyas | on the board face | 18 Ø | user |
-| Drift row | u = 0 line across the table | 6 Ø | up |
-
-At 65 cm the usable view is about 45 cm wide, so the setup panel, report card and the centre third of the table are in view with the head straight; the left and right thirds need a head turn. This is intentional.
-
-## 3. Colour (Lens)
-
-All values are display colours on an additive screen. Never below ~20% brightness for anything that must be seen.
-
-| Token | Hex | Use |
+| What | Where | Size |
 |---|---|---|
-| clay | `#E9A36B` | Diya body (unlit and lit) |
-| clayRim | `#FFD9B0` | Not used on diyas: whole and chipped share `clay` (shape is the only difference) |
-| flameCore | `#FFF4C9` | Flame centre |
-| flame | `#FFB938` | Flame body, lit glow |
-| beam | `#FFB347` | Beam at level 3 (opacity 0.9 / 0.6 / 0.35 / 0 for levels 3–0) |
-| thread | `#FFD27A` | Replay thread, emissive |
-| missed | `#FF9E5E` | Missed whole diya pulse (opacity 0.35 ↔ 0.9) |
-| panel | `#F6EFE6` at 22% | UI Kit frame tint (light glass) |
-| text | `#FFF8EE` | All text |
-| textSoft | `#F3D9BD` | Secondary text |
-| table | `#CFC6BA` at 35% | Stand-in table (matte, low contrast so diyas stay brightest) |
+| The table | On the real one, found by the glasses' depth sensing, or 37 cm below the eyes; its middle 58 to 78 cm away, turned to the person once | 70 × 45, marked by four faint corners |
+| The shelf: words and buttons | Past the far edge, 98 cm away and 12° below eye level, facing them | everything within 27° side to side |
+| Things in a round | On the table, each on a faint ring of light, as wide as the engine says | 6 (Hard 5, Dense 4.5), drawn at 0.95 of that |
+| Things to choose from | In a shallow arc, each on a felt mat; the chosen one lifts 3 and turns once in 12 s | 7.6 across, 8.3 apart |
+| The lesson | Side by side, the whole one on the side they notice | 12 |
+| The hint's light | On the table's edge, x = −35 or +35 | 25 tall, a bright middle of about 1.5 in a soft glow of 11 |
+| The bell | On the same edge | – |
+| The flower | A little nearer than the middle, tilted 10° up to them | 33 across |
+| One corner button (Finish, or Move the table) | Lying at the near corner, on the side they notice | 4.5 tall |
 
-Chipped diyas: a wide gap (about 140° of the rim, broken down to the oil) on the left or right side, turned 20° toward the seat so the open bite faces the eyes (all of it stays on its own side of the lamp), in the same clay as the body; at 80° the live review (3 Dec) could not tell them from whole ones. Whole and chipped differ only in shape, never in colour, fill or outline, so telling them apart takes attention to each side of each lamp rather than colour discrimination (advice from a neuropsychologist, 3 Dec 2026). The same rule holds on /play and for cups and apples: a bitten apple's bite is lined with the same skin. Readable at 65 cm; never shown as a dark patch.
+On a near table, what's chosen, the lesson and the flower move back up to 20 cm, so nobody has to bend their neck to see them together with the words. In a round the left and right thirds of the table need a head turn. That's intentional.
 
-## 4. Type (Lens)
+## 3. Colour
 
-UI Kit default font. Rule of thumb: body text at least 0.6° tall.
-- At 50–65 cm: body 0.8 cm, labels 0.7 cm, tile numbers 1.6 cm, titles 1.2 cm.
-- Max 8 words per line on the report card. Sentence case.
+All values are light. Whole and broken share every colour; only the shape tells them apart.
+
+| Name | Hex | Use |
+|---|---|---|
+| white | `#FFFFFF` | Words. The right side's petals |
+| marigold | `#FFB11A` | The main button, what's found, the hint's light, the left side's petals |
+| lilac | `#C8A9F0` | Edges of the other buttons, the ring round each thing's foot, what's still waiting |
+| violet | `#6B3DA8` at a third | The faint fill behind a button's words |
+| night | `#2A1140` | Words on marigold: dark is clear, so the letters are cut out of the light |
+| thread | `#FFD27A` | The line that plays a search back |
+
+The hint's light is at 0.9, 0.6, 0.35 and 0 for levels 3 to 0. The light and shade of every shape are painted on it, from the left, because the glasses have no lights of ours.
+
+**The gap in a broken one** is about 140° of its rim, turned 20° toward the person so the open side faces the eyes, and all of it stays in its own half. In a lamp it goes down to the oil. The live review (3 Dec) could not tell an 80° gap from none. It's never a different colour: finding it should take attention to each side of each thing, not an eye for colour (advice from a neuropsychologist, 3 Dec 2026).
+
+**Found:** a lamp gets its flame and its oil glows; a daisy turns marigold; a cup fills with tea; an apple turns gold; a biscuit is iced. Everything but the lamp also sends up one small petal of light.
+
+## 4. Type
+
+Gabarito for titles, numbers and buttons, Atkinson Hyperlegible Next for the rest, both drawn as triangles so no font has to be imported. Sizes are angles, so they're the same from any chair. The height of a capital:
+
+| Name or code | Title | Button | Other words |
+|---|---|---|---|
+| 3° | 1.8° | 1.3° | 1.15° |
+
+Lines break as evenly as they can. Sentence case.
 
 ## 5. Motion
 
+Between 0.22 and 0.42 s, quick and then settling. Things grow out of the table and sink back into it; nothing comes toward the face.
+
 | Moment | Motion |
 |---|---|
-| Diya appears (task start) | Fade + rise 1 cm, 0.4 s, staggered 20 ms |
-| Lit | Flame scales 0 → 1 over 0.25 s, then flickers (scale 0.95–1.05, 0.6 s loop, random phase) |
-| Chipped pinch | Diya nudges down 3 mm and back, 0.15 s |
-| Hint 1 | Beam opacity pulses twice (0.25 → 1 → 0.25, 0.6 s each), even if its level is 0 |
-| Hint 2 | A bright band travels from the left edge to the centre and back over 3 s, ease in-out |
-| Beam level change | 0.8 s fade |
-| Drift | Constant 10 cm/s toward −x; "flicker" = the flame glows brighter and softer once a second (1 Hz, smooth) for 2 s, never fully off |
-| Replay | Thread grows segment by segment, 0.4 s each, a small spark at the head; missed diyas pulse (1.2 s loop) |
-| Attention map | After the thread finishes: 14 warm strips across the table (`flame`, opacity 0.05–0.45 ∝ `engine.attention()`), fading in over 1.2 s and staying, dimmer, under the report card. A slow fade only: never pulses or flashes |
-| Report card | Fades in 0.5 s after the replay ends |
+| The first screen | The flower opens in 1.9 s, the right petals first and the missed side last, then breathes |
+| Placed | Its petals open outward from the right round to the left, 0.9 s |
+| A round begins | Everything comes up in no order within 0.7 s, so nothing says where to look first |
+| A button | Pointed at: it comes 4 mm nearer and its edge lights. Pressed: it goes in, 0.14 s. Switched off: a third as bright |
+| Found | 0.42 s; a flame grows in 0.3 s and then sways, under once a second |
+| First hint | Two slow swells of the light, one a second |
+| Second hint | The light goes to the middle and back, 3 s |
+| The search | 0.4 s from one to the next, with a small light at the end of the line; then the light where they looked, 1.2 s |
+| The flower | Its heart, the thin lines of every petal, then the found ones one after another in the order they were found, all within about 4 s; the counts; the sentence; and 0.9 s later the buttons |
 
-No camera shake and no flashing. **Nothing in the Lens may change brightness more than three times a second** (WCAG 2.3.1's photosensitive-seizure limit), and nothing switches fully on and off: use smooth fades. This matters more than usual here, because seizures are a common complication after stroke (`10-RESEARCH.md` S6–S7). The fastest change allowed anywhere is the hint pulse (about 1.7 per second).
+With **still** on, nothing moves, turns or grows: things only fade.
+
+**Nothing may change brightness more than three times a second** (WCAG 2.3.1's photosensitive-seizure limit), and nothing switches fully on and off. This matters more than usual here, because seizures are a common complication after stroke (`10-RESEARCH.md` S6–S7). The fastest change anywhere is the hint's swell, once a second.
 
 ## 6. Sound
 
-The files are ready in `Assets/Audio/` (mono, 48 kHz, 16-bit WAV). They are original: synthesised from sine partials and seeded noise by `tools/scripts/sounds.ts` (`cd tools && npm run sounds`), so there is nothing to license, and a test checks each one against this table. Spatialise all except UI clicks.
+The files are in `Assets/Audio/` (mono, 48 kHz, 16-bit WAV). They are original: synthesised from sine partials and seeded noise by `tools/scripts/sounds.ts` (`cd tools && npm run sounds`), so there is nothing to license, and a test checks each one against this table. Each plays from where it happens. **Every sound also shows as words** or as something plain to see.
 
 | Sound | File | Character | Where |
 |---|---|---|---|
-| light | `light.wav` | Warm, soft tone (like a small brass bowl, 660 Hz), 0.4 s, 15 ms attack, −6 dBFS | At the diya |
-| tick | `tick.wav` | Quiet wooden tick, 0.08 s, −14 dBFS | At the diya |
-| bell | `bell.wav` | Soft bell over 784 Hz, one strike, about 40 dB down by 1.5 s, −3 dBFS | HintSpeaker at the table's left edge |
-| ui | `ui.wav` | Soft click, 0.05 s, −16 dBFS | UI |
-| replay | `replay.wav` | Very soft high shimmer per segment (optional), 0.35 s, −20 dBFS | Thread head |
+| light | `light.wav` | Warm, soft tone (like a small brass bowl, 660 Hz), 0.4 s, 15 ms attack, −6 dBFS | At what was found; quieter for each petal of the flower |
+| tick | `tick.wav` | Quiet wooden tick, 0.08 s, −14 dBFS | At a broken one |
+| bell | `bell.wav` | Soft bell over 784 Hz, one strike, about 40 dB down by 1.5 s, −3 dBFS | The table's edge, on the side they're missing |
+| ui | `ui.wav` | Soft click, 0.05 s, −16 dBFS | A pressed button |
+| replay | `replay.wav` | Very soft high shimmer, 0.35 s, −20 dBFS | Not used now |
 
 No music. No error buzz ever.
 
-## 7. Setup panel
+## 7. Pressing things
 
-Title "Purna", subtitle "Set up today's practice". Above the Start button, one line in `textSoft`: "Sit down, with someone nearby. Stop if you feel dizzy, sick or unwell." Difficulty and Hint after arrive preselected from `chooseNext(briefs, plan)`: the therapist's plan from `GET /api/v1/devices/:id/next` when there is one ("Set by your therapist on 3 Dec: Easy, hint after 4 s."), otherwise `suggestNext()` (Core `Next.ts`: two clean sessions in a row → a step harder, a hard session → a step easier), with its one-line reason in `textSoft` under them. Rows (UI Kit):
-1. Difficulty: segmented Easy / **Standard** / Hard
-2. Hint after: segmented 4 s / **6 s** / 10 s
-3. Start with the beam: switch (on)
-4. Warm-up: switch (off) *(hidden if Drift isn't built)*
-5. Far board: switch (off) *(hidden if not built)*
-6. Share with family: switch (off)
-7. **Start** button, full width, 5 cm tall
+- **Three ways, always:** a pinch from afar (a hand in the lap is enough), a pinch or a fingertip on the thing itself, or look and hold.
+- **Buttons** are 7 cm tall and at least 16 wide at a metre, 2 cm apart. They answer once they've come in, so nobody presses what they haven't seen.
+- **Look and hold:** 2 s for a button or a choice, 1.5 s for a thing on the table, 2.5 s to place the table. A look may slip a third past an edge before it lets go. Found things don't answer to it. Eight small petals fill above what's looked at; while placing, the flower on the table fills instead.
+- **A stray press never ends a round:** Finish opens Paused, and finishing is in there.
 
-## 8. Report card
+## 8. The words
 
-```
-┌──────────────────────────────────────────────┐
-│  Left vs right        │  Chipped diyas        │
-│  ███████░░ 9 / 12 L   │  Gap on left   2      │
-│  █████████ 12 / 12 R  │  Gap on right  0      │
-├───────────────────────┼───────────────────────┤
-│  Search order         │  Head turn            │
-│  Orderly 0.82         │  24° left             │
-│  1 crossing · 0 revisits                      │
-├──────────────────────────────────────────────┤
-│ Practice result, not a diagnosis. Share it    │
-│ with your therapist.                          │
-│  [ Replay ]   [ Send to family ]   [ Done ]   │
-└──────────────────────────────────────────────┘
-```
+Everything the glasses say is in `Assets/Scripts/Things.ts`. "Round" and "practice", "the side they miss". Never "game", "rehab" or "score", and never an order like "Look left."
 
-If the far board ran, the Left vs right tile shows "Table" and "Board" rows. After Send: replace the Send button's label with "Sent to family ✓", or show the pairing code in large letters with "Ask your family to enter this code at purna.byharsh.cv".
+The sentence at the end is the report's own (`simpleLine` in `Core/Report.ts`). Every other number is in the round that's sent, on the family's and the therapist's pages. It isn't on the glasses: somebody who has just finished needs to know it went well, not their search path.
 
 ## 9. Purna Family (web)
 
@@ -185,3 +177,14 @@ The live review (3 Dec) liked the idea but could not read the Lens in the Previe
 - **Demo person:** a visible pinch (the hand rises, thumb and index close for 0.3 s, open, lower), human speed (head about 35°/s, 0.6–1.2 s looking before each pinch, a real hesitation before the first turn left), a proper SPECS frame, and a front view that shows no Lens content (a person across the table wears no glasses).
 
 Everything here was checked only in the Lens Studio Preview: logic proven, feel unproven. Purna is a practice tool, not a medical device.
+
+## 11. Changes on 23 Dec: the whole practice inside the glasses
+
+- **The loop** (place, choose, learn, round, how it felt, the flower) replaces the start card, the practice and the report card. The four tiles of the report card are gone from the glasses; their numbers are on the family's and the therapist's pages.
+- **No panels.** The cream frames and tinted glass of section 10 are gone: on a display that only adds light they were a veil over the room.
+- **The lamps are twice as bright.** Everything had been multiplied by a grey texture (`Assets/Base.png`), so it showed at half strength.
+- **The lamp has no spout.** A spout points one way, which gave every whole lamp a left and a right. It's round now, with the wick in the middle, like the website's.
+- **Five things** to put on the table, each modelled in Blender or, until its model is ready, made in code.
+- **Look and hold** offers itself to anyone who doesn't pinch.
+
+All of this has run in Node and been drawn from its own numbers. It hasn't been seen in Lens Studio or on glasses yet: `laptop/LENS-CHECK.md`.
