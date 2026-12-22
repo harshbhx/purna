@@ -57,28 +57,28 @@ export function SaveCard({ session, t, known }: { session: SessionJson; t: PlayT
   }
 
   return (
-    <section id="save" aria-labelledby="save-h" className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5 sm:p-6">
-      <h2 id="save-h" className="m-0 text-[21px] leading-tight">{t.saveH}</h2>
+    <section id="save" aria-labelledby="save-h" className="on-marigold flex w-full flex-col gap-3.5 rounded-3xl p-6 sm:p-7">
+      <h2 id="save-h" className="display m-0 text-[28px] leading-tight">{t.saveH}</h2>
       {saved !== null ? (
         <div role="status" className="flex flex-col items-start gap-4">
-          <p className="m-0 flex items-center gap-2 text-[17px]"><Check className="size-5 shrink-0 text-flame" aria-hidden="true" />{t.saved(saved)}</p>
-          <Button asChild variant="flame" size="lg"><a href="/family" className="no-underline">{t.open}</a></Button>
+          <p className="m-0 flex items-center gap-2.5 text-[19px] font-semibold"><Check className="size-6 shrink-0" aria-hidden="true" strokeWidth={2.6} />{t.saved(saved)}</p>
+          <Button asChild size="lg"><a href="/family">{t.open}</a></Button>
         </div>
       ) : (
-        <form onSubmit={save} className="flex flex-col gap-3">
+        <form onSubmit={save} className="flex flex-col gap-3.5">
           {page.is === "none" && (
             <>
-              <p className="m-0 text-[16px] text-muted-foreground">{t.saveB}</p>
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="save-name" className="text-[16px]">{t.saveName}</Label>
-                <Input id="save-name" name="nickname" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={t.saveNamePh} maxLength={40} required pattern=".*\S.*" autoComplete="off" className="h-12 text-[17px]" />
+              <p className="m-0 text-[18px] leading-normal">{t.saveB}</p>
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="save-name">{t.saveName}</Label>
+                <Input id="save-name" name="nickname" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={t.saveNamePh} maxLength={40} required pattern=".*\S.*" autoComplete="off" className="border-transparent" />
               </div>
             </>
           )}
-          <Button id="save-go" type="submit" variant="flame" size="lg" className="self-start" disabled={busy || page.is === "asking"}>
+          <Button id="save-go" type="submit" size="lg" className="self-start" disabled={busy || page.is === "asking"}>
             {busy ? t.saving : page.is === "known" ? t.saveTo(page.name) : page.is === "none" ? t.save : t.saveH}
           </Button>
-          {failed && <p role="alert" className="m-0 text-[16px] font-semibold text-danger">{t.saveFail}</p>}
+          {failed && <p role="alert" className="m-0 text-[17px] font-semibold">{t.saveFail}</p>}
         </form>
       )}
     </section>

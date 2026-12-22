@@ -11,7 +11,7 @@ export function Join() {
   }, []);
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-background px-5 text-center">
-      <Logo size="lg" />
+      <Logo className="h-11" />
       <p id="out" className="m-0 max-w-[40ch] text-[19px] text-muted-foreground">{msg}</p>
     </main>
   );

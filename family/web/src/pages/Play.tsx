@@ -1,15 +1,19 @@
 // /play: a round in the browser, on the same engine the Lens runs (Assets/Scripts/Core). One thing on the screen at a
-// time: a real table and a Start button; the first time, three lamps to learn the rule; the round; how it felt; then the
-// same table from above, with your search drawn on it. Everything a therapist may want to change is in Settings, and
-// nothing leaves the browser unless you press Save. With a family page on this device, the round a therapist chose there
-// comes first, and the level goes on from the rounds saved there.
+// time: a real table, a Start button and what to put on the table; the first time, three to learn the rule; the round; how
+// it felt; then the round's flower, one petal for each one found, and your search on the same table from above. Everything a
+// therapist may want to change is in Settings, and nothing leaves the browser unless you press Save. With a family page on
+// this device, the round a therapist chose there comes first, and the level goes on from the rounds saved there.
+//
+// Someone who misses the left misses it on this screen too. So while they play, Pause sits on the side they notice, words
+// are in the middle, and nothing they need is only on the side they miss.
 import { Bell, ChevronLeft, ChevronRight, Eye, Pause, Play as PlayIcon, SlidersHorizontal, Undo2, Volume2 } from "lucide-react";
 import { Suspense, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Feel } from "@/components/purna/play/feel";
 import { HeadSwitch } from "@/components/purna/play/head-switch";
 import { Over } from "@/components/purna/play/over";
-import { ResultHead, ResultRest } from "@/components/purna/play/result";
+import { Result } from "@/components/purna/play/result";
 import { SettingsSheet } from "@/components/purna/play/settings-sheet";
+import { TableDock } from "@/components/purna/play/table-dock";
 import { Logo } from "@/components/purna/logo";
 import { Replay } from "@/components/purna/replay";
 import { VIEW_CM } from "@/components/purna/table/camera";
@@ -369,7 +373,7 @@ export function Play() {
         <div className={cn("absolute inset-0 flex p-2 pt-28 pb-28 transition-opacity sm:p-10 sm:pt-28 sm:pb-24", (asking || paused) && "opacity-20")}>
           <Drawing t={t} items={items} lit={lit} theme={set.theme} side={set.side} large={set.large} neglect={set.neglect} cx={cx} cue={seenCue} beam={beam} held={held?.id ?? null} dwell={held?.p ?? 0} onPick={pick} onHover={set.dwell ? onHover : undefined} />
         </div>
-      ) : <picture><source srcSet="/media/how/lamps.avif" type="image/avif" /><img src="/media/how/lamps.webp" alt="" className="absolute inset-0 size-full object-cover opacity-70" /></picture>
+      ) : <picture><source srcSet={`/media/table/${set.theme}.avif`} type="image/avif" /><img src={`/media/table/${set.theme}.webp`} alt="" className="absolute inset-0 size-full object-cover" /></picture>
   ) : (
     <Suspense fallback={null}>
       <LiveTable
@@ -387,70 +391,77 @@ export function Play() {
     </Suspense>
   );
 
+  const tablePicture = (
+    <div
+      id="play-table" ref={table} onKeyDown={onKey}
+      {...(playing ? { tabIndex: 0, role: "application", "aria-label": t.table } : { tabIndex: -1 })}
+      data-view={drawing ? "drawing" : "table"} data-phase={phase} data-side={set.side} data-theme={set.theme} data-neglect={set.neglect} data-large={set.large ? "on" : "off"}
+      data-paused={paused ? "true" : "false"} data-lit={lit.size} data-yaw={Math.round(yawFor(cx))} data-items={items.length}
+      className={cn("overflow-hidden outline-none", stage === "result" ? "relative aspect-[41/29] rounded-3xl md:rounded-[40px]" : "absolute inset-0 focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring")}
+    >
+      {picture}
+    </div>
+  );
+
   return (
     <LangContext.Provider value={lang}>
-    <div lang={lang} data-stage={stage} className={cn("band-night relative flex min-h-dvh flex-col", stage !== "intro" && stage !== "result" && "h-dvh overflow-hidden")}>
-      <a href="#main" className="sr-only z-[60] rounded-xl bg-card px-4 py-3 font-semibold text-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3">{site.nav.skip}</a>
+    <div lang={lang} data-stage={stage} className={cn("on-night relative flex min-h-dvh flex-col", stage !== "intro" && stage !== "result" && "h-dvh overflow-hidden")}>
+      <a href="#main" className="sr-only z-[60] rounded-full bg-marigold px-5 py-3 font-semibold text-[#2a1140] no-underline focus:not-sr-only focus:fixed focus:top-3 focus:left-3">{site.nav.skip}</a>
       {(stage === "intro" || stage === "result") && (
         <header className="absolute inset-x-0 top-0 z-30">
-          <div className="wrap flex h-[68px] items-center justify-between gap-4 md:h-[84px]">
-            <a href="/" aria-label={site.nav.home} className="rounded-lg no-underline"><Logo tone="light" /></a>
+          <div className="wrap flex h-[72px] items-center justify-between gap-4 md:h-[84px]">
+            <a href="/" aria-label={site.nav.home} className="rounded-xl no-underline"><Logo tone="night" className="h-[34px] md:h-[38px]" /></a>
             <Button id="play-settings" variant="night" onClick={() => setSheet(true)}><SlidersHorizontal />{t.settings}</Button>
           </div>
         </header>
       )}
-      <main id="main" tabIndex={-1} className={cn("relative flex-1 outline-none", stage === "result" && "play-result wrap pt-[92px] pb-16 md:pt-[116px]")}>
-        <div className={stage === "result" ? cn("play-pic", simple && "hidden") : "absolute inset-0"}>
-          <div
-            id="play-table" ref={table} onKeyDown={onKey}
-            {...(playing ? { tabIndex: 0, role: "application", "aria-label": t.table } : { tabIndex: -1 })}
-            data-view={drawing ? "drawing" : "table"} data-phase={phase} data-side={set.side} data-theme={set.theme} data-neglect={set.neglect} data-large={set.large ? "on" : "off"}
-            data-paused={paused ? "true" : "false"} data-lit={lit.size} data-yaw={Math.round(yawFor(cx))} data-items={items.length}
-            className={cn("overflow-hidden outline-none", stage === "result" ? "relative -mx-5 aspect-[41/29] sm:mx-0 sm:rounded-3xl" : "absolute inset-0 focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring")}
-          >
-            {picture}
-          </div>
-          {stage === "result" && !drawing && (
-            <div className="mt-3.5 flex items-center justify-between gap-x-6 gap-y-2 max-sm:flex-wrap">
-              <p className="m-0 text-[16px] text-night-muted">{!!session?.near.events.length && <>{t.seeLine} </>}{found < whole && t.seeMissed}</p>
-              <Button id="play-back" variant="night" onClick={search.replay}><PlayIcon />{t.replay}</Button>
-            </div>
-          )}
-        </div>
+      <main id="main" tabIndex={-1} className={cn("relative flex-1 outline-none", stage === "result" && "wrap pt-[88px] pb-16 md:pt-[112px]")}>
+        {stage !== "result" && tablePicture}
 
         {stage === "intro" && (
           <div className="relative landscape:min-h-dvh">
             <div className="play-shade absolute inset-0" aria-hidden="true" />
-            <div id="play-intro" className="wrap relative flex flex-col justify-start pt-[92px] pb-[120px] landscape:min-h-dvh landscape:justify-center landscape:pt-24 landscape:pb-10">
-              <div className="flex max-w-[33rem] flex-col items-start landscape:max-w-[min(33rem,54vw)] [&_p]:text-pretty">
-                <h1 className="display m-0 text-[clamp(42px,6.2vw,78px)] leading-[1.02] landscape:text-[clamp(34px,min(5.4vw,12vh),78px)]">{lamps ? t.h : t.hOther}</h1>
+            <div id="play-intro" className="wrap relative flex flex-col justify-start pt-[88px] pb-[120px] landscape:min-h-dvh landscape:justify-center landscape:pt-24 landscape:pb-10">
+              <div className="flex max-w-[33rem] flex-col items-start landscape:max-w-[min(33rem,46vw)] [&_p]:text-pretty">
+                <h1 className="display m-0 text-[clamp(44px,6vw,80px)] landscape:text-[clamp(36px,min(5.6vw,12vh),80px)]">{t.h[set.theme]}</h1>
                 <p className="m-0 mt-4 text-[clamp(18px,1.6vw,21px)] leading-normal">{lamps ? t.lede : t.ledeOther}</p>
-                <Button id="play-start" size="xl" variant="flame" className="mt-7 min-w-44" onClick={begin}>{t.start}</Button>
-                {head.can && !drawing && <HeadSwitch t={t.head} state={head.state} on={head.on} onSet={head.set} />}
+                <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-5">
+                  <Button id="play-start" size="xl" variant="flame" className="min-w-44" onClick={begin}>{t.start}</Button>
+                  {!waiting && (
+                    <fieldset id="play-side" className="m-0 border-0 p-0">
+                      <legend className="mb-1.5 p-0 text-[16px] text-night-muted">{t.sideH}</legend>
+                      <div className="seg">
+                        {(["L", "R"] as Side[]).map((v) => <label key={v}><input type="radio" name="missed-side" value={v} checked={set.side === v} onChange={() => change({ side: v })} /><span>{v === "L" ? t.left : t.right}</span></label>)}
+                      </div>
+                    </fieldset>
+                  )}
+                </div>
                 {waiting && (
                   <p id="play-chosen" className="m-0 mt-5 text-[17px] leading-normal">
                     {t.chosen(presetName(waiting.preset, lang), waiting.hintDelayS)}{" "}
                     <button id="play-usual" type="button" className="cursor-pointer rounded-sm border-0 bg-transparent p-0 text-link underline underline-offset-4 outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring" onClick={() => { family.drop(); document.getElementById("play-start")?.focus(); }}>{t.usual}</button>
                   </p>
                 )}
-                {set.cueMode !== "light" && <p className="m-0 mt-7 flex gap-2.5 text-[16px] leading-normal text-night-muted"><Volume2 className="mt-0.5 size-5 shrink-0" aria-hidden="true" />{t.sound(set.side)}</p>}
-                <p className="m-0 mt-2.5 text-[16px] leading-normal text-night-muted">{t.care} <a href="/docs#safety">{t.careLink}</a></p>
+                {head.can && !drawing && <HeadSwitch t={t.head} state={head.state} on={head.on} onSet={head.set} />}
+                {set.cueMode !== "light" && <p className="m-0 mt-6 flex gap-2.5 text-[16px] leading-normal text-night-muted"><Volume2 className="mt-0.5 size-5 shrink-0" aria-hidden="true" />{t.sound(set.side)}</p>}
+                <p className="m-0 mt-2 text-[16px] leading-normal text-night-muted">{t.care} <a href="/docs#safety">{t.careLink}</a></p>
               </div>
             </div>
+            <TableDock title={t.onTable} value={set.theme} onChange={(theme) => change({ theme })} className="absolute bottom-5 left-1/2 z-10 -translate-x-1/2 landscape:right-[4vw] landscape:bottom-7 landscape:left-auto landscape:translate-x-0 portrait:max-w-[calc(100vw-24px)]" />
           </div>
         )}
 
         {playing && (
           <>
-            <h1 className="sr-only">{lamps ? t.h : t.hOther}</h1>
+            <h1 className="sr-only">{t.h[set.theme]}</h1>
             <p id="play-says" aria-live="assertive" className={cn("pointer-events-none absolute inset-x-4 top-[78px] z-10 m-0 flex justify-center text-center sm:top-5", !words && "opacity-0")}>
-              {words && <span className="flex max-w-[34rem] items-center gap-2.5 rounded-2xl bg-[rgb(13_9_7/0.82)] px-5 py-3 text-[clamp(19px,2vw,24px)] leading-snug font-semibold text-balance sm:mx-36">{cue !== "none" && <Bell className="size-5 shrink-0 text-flame" aria-hidden="true" />}{words}</span>}
+              {words && <span className="flex max-w-[34rem] items-center gap-2.5 rounded-3xl bg-[rgb(23_10_38/0.86)] px-6 py-3.5 text-[clamp(19px,2vw,24px)] leading-snug font-semibold text-balance sm:mx-36">{cue !== "none" && <Bell className="size-5 shrink-0 text-flame" aria-hidden="true" />}{words}</span>}
             </p>
             {!paused && !over && (
               <>
                 <div className={cn("absolute top-4 z-20 flex gap-2 sm:top-5", mirrored ? "left-4 sm:left-5" : "right-4 sm:right-5")}>
-                  {stage === "practice" ? !lit.size && <Button id="play-skip" variant="night" size="lg" className="bg-black/50" onClick={startRound}>{t.skip}</Button>
-                    : <Button id="play-pause" variant="night" size="lg" className="bg-black/50" aria-keyshortcuts="P" onClick={togglePause}><Pause className="!size-5" />{t.pause}</Button>}
+                  {stage === "practice" ? !lit.size && <Button id="play-skip" variant="night" size="lg" className="bg-[rgb(23_10_38/0.72)]" onClick={startRound}>{t.skip}</Button>
+                    : <Button id="play-pause" variant="night" size="lg" className="bg-[rgb(23_10_38/0.72)]" aria-keyshortcuts="P" onClick={togglePause}><Pause className="!size-5" />{t.pause}</Button>}
                 </div>
                 {halving ? (
                   <div lang="en" className="absolute inset-x-4 bottom-5 z-20 flex justify-center gap-2">
@@ -461,7 +472,7 @@ export function Play() {
                   const end = s === "L" ? cx <= -REACH + 0.01 : cx >= REACH - 0.01;
                   return (
                     <button key={s} id={`look-${s === "L" ? "left" : "right"}`} type="button" aria-label={s === "L" ? t.lookL : t.lookR} aria-disabled={end} onClick={() => turn(s === "L" ? -7 : 7)}
-                      className={cn("absolute bottom-5 z-20 grid h-[68px] w-[76px] place-items-center rounded-2xl border border-white/40 bg-black/50 text-night-foreground transition-opacity outline-none hover:bg-black/70 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring", s === "L" ? "left-4 sm:left-5" : "right-4 sm:right-5", end && "opacity-35")}>
+                      className={cn("absolute bottom-5 z-20 grid size-[72px] cursor-pointer place-items-center rounded-full border-2 border-white/38 bg-[rgb(23_10_38/0.72)] text-white transition-opacity outline-none hover:border-white hover:bg-[rgb(23_10_38/0.9)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring", s === "L" ? "left-4 sm:left-5" : "right-4 sm:right-5", end && "opacity-35")}>
                       {s === "L" ? <ChevronLeft className="size-9" aria-hidden="true" /> : <ChevronRight className="size-9" aria-hidden="true" />}
                     </button>
                   );
@@ -489,9 +500,9 @@ export function Play() {
             <h2 id="check-h" tabIndex={-1} className="display m-0 text-[clamp(28px,4vw,42px)] leading-tight outline-none">Sound check: bell {check.answers.length + 1} of {check.order.length}</h2>
             <p className="m-0 max-w-[36rem] text-[18px] text-night-muted">Where did the bell come from? Say what you heard, not what you expect. This helps choose the hint; it isn't a hearing test.</p>
             <div className="mt-2 flex flex-wrap justify-center gap-3" role="group" aria-label="Where did the bell come from?">
-              <Button id="check-left" size="xl" variant="night" className="bg-black/45" onClick={() => heard("L")}>Left</Button>
-              <Button id="check-none" size="xl" variant="night" className="bg-black/45" onClick={() => heard(null)}>Didn't hear it</Button>
-              <Button id="check-right" size="xl" variant="night" className="bg-black/45" onClick={() => heard("R")}>Right</Button>
+              <Button id="check-left" size="xl" variant="night" className="bg-[rgb(23_10_38/0.55)]" onClick={() => heard("L")}>Left</Button>
+              <Button id="check-none" size="xl" variant="night" className="bg-[rgb(23_10_38/0.55)]" onClick={() => heard(null)}>Didn't hear it</Button>
+              <Button id="check-right" size="xl" variant="night" className="bg-[rgb(23_10_38/0.55)]" onClick={() => heard("R")}>Right</Button>
             </div>
             <div className="flex flex-wrap justify-center gap-2">
               <Button variant="ghost" onClick={() => ringCheck(check.order, check.answers.length)}><Bell />Ring it again</Button>
@@ -501,14 +512,11 @@ export function Play() {
         )}
 
         {stage === "result" && session && (
-          <>
-            <ResultHead session={session} comfort={comfort} step={step} lang={lang} />
-            <ResultRest session={session} comfort={comfort} lang={lang} known={family.page?.patient.name} onAgain={begin}>
-              {set.neglect !== "off" && (
-                <Alert variant="warn" id="neglect-explained" lang="en" className="text-[16px]"><Eye aria-hidden="true" /><NeglectNote session={session} strong={set.neglect === "strong"} one={ob.one} /></Alert>
-              )}
-            </ResultRest>
-          </>
+          <Result session={session} comfort={comfort} step={step} lang={lang} known={family.page?.patient.name} calm={calm} onAgain={begin}
+            table={simple ? null : tablePicture} replay={drawing ? undefined : search.replay} missed={found < whole}
+            note={set.neglect !== "off" && (
+              <Alert variant="warn" id="neglect-explained" lang="en"><Eye aria-hidden="true" /><NeglectNote session={session} strong={set.neglect === "strong"} one={ob.one} /></Alert>
+            )} />
         )}
       </main>
       <SettingsSheet open={sheet} onOpenChange={setSheet} value={kept} onChange={change} chosen={!!waiting} live={live} onCheck={startCheck} checked={checked} />

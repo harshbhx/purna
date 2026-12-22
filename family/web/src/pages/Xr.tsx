@@ -1,17 +1,19 @@
 // /xr: a round in a headset's own browser (Meta Quest, Android XR, an Android phone) over WebXR, with nothing to install.
 // The page around it is /play's: one Start, how it felt, then your search on the table and Save. The headset part, in
 // components/purna/xr-table.ts, runs the same engine and only draws, listens and times.
-import { Glasses, Play as PlayIcon, SlidersHorizontal, Square } from "lucide-react";
+import { Glasses, SlidersHorizontal, Square } from "lucide-react";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/purna/logo";
 import { Feel } from "@/components/purna/play/feel";
-import { ResultHead, ResultRest } from "@/components/purna/play/result";
+import { Result } from "@/components/purna/play/result";
 import { SettingsSheet } from "@/components/purna/play/settings-sheet";
+import { TableDock } from "@/components/purna/play/table-dock";
 import { canDraw, LiveTable, SearchOnTable } from "@/components/purna/table/search-on-table";
 import type { XrMode, XrStatus, XrTableHandle } from "@/components/purna/xr-table";
 import { useSite } from "@/components/site/site";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { LangContext, presetName } from "@/lib/i18n";
 import { keepSettings, readSettings, stepAfter, withPlan, type PlaySettings } from "@/lib/play-settings";
 import { PLAY } from "@/lib/play-text";
@@ -42,7 +44,7 @@ function seedFromUrl(): { seed?: number } {
 
 export function Xr() {
   const { t: site, lang } = useSite();
-  const t = PLAY[lang], x = XR[lang];
+  const t = PLAY[lang], x = XR[lang], calm = useReducedMotion();
   const [can, setCan] = useState<{ ar: boolean; vr: boolean } | null>(null);   // what this browser can open; null while asking
   const [waited, setWaited] = useState(false);                                 // it's taking too long to say
   const [room, setRoom] = useState<XrMode>("immersive-ar");
@@ -128,21 +130,20 @@ export function Xr() {
     if (c !== "dizzy") setStage("result");
   }
 
-  const simple = session?.settings.feedback === "simple";
   const missed = !!session && session.near.leftHits + session.near.rightHits < session.near.leftTotal + session.near.rightTotal;
   return (
     <LangContext.Provider value={lang}>
-    <div lang={lang} data-stage={stage} className={cn("band-night relative flex min-h-dvh flex-col", (stage === "running" || stage === "feel") && "h-dvh overflow-hidden")}>
-      <a href="#main" className="sr-only z-[60] rounded-xl bg-card px-4 py-3 font-semibold text-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3">{site.nav.skip}</a>
+    <div lang={lang} data-stage={stage} className={cn("on-night relative flex min-h-dvh flex-col", (stage === "running" || stage === "feel") && "h-dvh overflow-hidden")}>
+      <a href="#main" className="sr-only z-[60] rounded-full bg-marigold px-5 py-3 font-semibold text-[#2a1140] no-underline focus:not-sr-only focus:fixed focus:top-3 focus:left-3">{site.nav.skip}</a>
       {(stage === "start" || stage === "result") && (
         <header className="absolute inset-x-0 top-0 z-30">
-          <div className="wrap flex h-[68px] items-center justify-between gap-4 md:h-[84px]">
-            <a href="/" aria-label={site.nav.home} className="rounded-lg no-underline"><Logo tone="light" /></a>
+          <div className="wrap flex h-[72px] items-center justify-between gap-4 md:h-[84px]">
+            <a href="/" aria-label={site.nav.home} className="rounded-xl no-underline"><Logo tone="night" className="h-[34px] md:h-[38px]" /></a>
             {ready && <Button id="xr-settings" variant="night" onClick={() => setSheet(true)}><SlidersHorizontal />{t.settings}</Button>}
           </div>
         </header>
       )}
-      <main id="main" tabIndex={-1} className={cn("relative flex-1 outline-none", stage === "result" && "play-result wrap pt-[92px] pb-16 md:pt-[116px]")}>
+      <main id="main" tabIndex={-1} className={cn("relative flex-1 outline-none", stage === "result" && "wrap pt-[88px] pb-16 md:pt-[112px]")}>
         {stage !== "result" && (
           <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
             {/* The words come first: drawing the table can keep a slow device busy for seconds. */}
@@ -150,16 +151,16 @@ export function Xr() {
               <Suspense fallback={null}>
                 <LiveTable items={tall ? SHOW.tall : SHOW.wide} lit={SHOW_LIT} theme={set.theme} side={set.side} large={false} neglect="off" cx={0} cue="none" beam={0} selected={null} dwell={0} rocked={null} above={false} dim={1} onFail={() => setLive(false)} />
               </Suspense>
-            ) : <picture><source srcSet="/media/how/lamps.avif" type="image/avif" /><img src="/media/how/lamps.webp" alt="" className="absolute inset-0 size-full object-cover opacity-70" /></picture>}
+            ) : <picture><source srcSet={`/media/table/${set.theme}.avif`} type="image/avif" /><img src={`/media/table/${set.theme}.webp`} alt="" className="absolute inset-0 size-full object-cover" /></picture>}
           </div>
         )}
 
         {stage === "start" && told && (
           <div className="relative landscape:min-h-dvh">
             <div className="play-shade absolute inset-0" aria-hidden="true" />
-            <div id="xr-setup" className="wrap relative flex flex-col justify-start pt-[92px] pb-[120px] landscape:min-h-dvh landscape:justify-center landscape:pt-24 landscape:pb-10">
-              <div className="flex max-w-[34rem] flex-col items-start landscape:max-w-[min(34rem,54vw)] [&_p]:text-pretty">
-                <h1 className="display m-0 text-[clamp(42px,6.2vw,78px)] leading-[1.02] landscape:text-[clamp(34px,min(5.4vw,12vh),78px)]">{away ? x.awayH : lamps ? t.h : t.hOther}</h1>
+            <div id="xr-setup" className="wrap relative flex flex-col justify-start pt-[88px] pb-[120px] landscape:min-h-dvh landscape:justify-center landscape:pt-24 landscape:pb-10">
+              <div className="flex max-w-[34rem] flex-col items-start landscape:max-w-[min(34rem,46vw)] [&_p]:text-pretty">
+                <h1 className="display m-0 text-[clamp(44px,6vw,80px)] landscape:text-[clamp(36px,min(5.6vw,12vh),80px)]">{away ? x.awayH : t.h[set.theme]}</h1>
                 <p className="m-0 mt-4 text-[clamp(18px,1.6vw,21px)] leading-normal">{away ? x.awayB : lamps ? x.lede : x.ledeOther}</p>
                 {away ? (
                   <div id="xr-none" className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
@@ -178,11 +179,12 @@ export function Xr() {
                 <p className="m-0 mt-2.5 text-[16px] leading-normal text-night-muted">{t.care} <a href="/docs#safety">{t.careLink}</a></p>
               </div>
             </div>
+            {ready && !waiting && <TableDock title={t.onTable} value={set.theme} onChange={(theme) => change({ theme })} className="absolute bottom-5 left-1/2 z-10 -translate-x-1/2 landscape:right-[4vw] landscape:bottom-7 landscape:left-auto landscape:translate-x-0 portrait:max-w-[calc(100vw-24px)]" />}
           </div>
         )}
 
         {/* While the headset runs: what it says, for anyone watching this page, and over the camera view on a phone. */}
-        <div ref={overlay} id="xr-live" hidden={stage !== "running"} className="absolute inset-0 z-20 flex flex-col items-center justify-between gap-6 bg-[rgb(13_9_7/0.78)] px-5 py-8 text-center [&[hidden]]:hidden">
+        <div ref={overlay} id="xr-live" hidden={stage !== "running"} className="absolute inset-0 z-20 flex flex-col items-center justify-between gap-6 bg-[rgb(23_10_38/0.84)] px-5 py-8 text-center [&[hidden]]:hidden">
           <p className="m-0 text-[16px] text-night-muted">{x.inside}</p>
           <div aria-live="polite" className="max-w-[40rem]">
             <p id="xr-caption" className="display m-0 text-[clamp(30px,4.6vw,52px)] leading-tight text-balance">{status?.caption ?? x.opening}</p>
@@ -190,24 +192,16 @@ export function Xr() {
           </div>
           <div className="flex flex-col items-center gap-4">
             <p id="xr-count" className="m-0 text-[17px] text-night-muted tabular-nums">{status && status.stage !== "placing" ? x.count(status.lit, status.whole) : " "}</p>
-            <Button id="xr-end" size="xl" variant="night" className="bg-black/50" onClick={() => handle.current?.end()}><Square />{t.finish}</Button>
+            <Button id="xr-end" size="xl" variant="night" className="bg-[rgb(23_10_38/0.6)]" onClick={() => handle.current?.end()}><Square />{t.finish}</Button>
           </div>
         </div>
 
         {stage === "feel" && <Feel t={t} comfort={comfort} onFelt={felt} onSee={() => setStage("result")} />}
 
         {stage === "result" && session && (
-          <>
-            <ResultHead session={session} comfort={comfort} step={waiting ? null : stepAfter(kept.level, readPlayed(), family.page?.sessions)} lang={lang} />
-            <div className={cn("play-pic", simple && "hidden")}>
-              {!simple && <div id="xr-replay" className="-mx-5 sm:mx-0"><SearchOnTable session={session} playKey={again} className="rounded-none sm:rounded-3xl" /></div>}
-              <div className="mt-3.5 flex items-center justify-between gap-x-6 gap-y-2 max-sm:flex-wrap">
-                <p className="m-0 text-[16px] text-night-muted">{session.near.events.length > 0 && <>{t.seeLine} </>}{missed && t.seeMissed}</p>
-                <Button id="play-back" variant="night" onClick={() => setAgain((n) => n + 1)}><PlayIcon />{t.replay}</Button>
-              </div>
-            </div>
-            <ResultRest session={session} comfort={comfort} lang={lang} known={family.page?.patient.name} onAgain={() => { setStage("start"); void start(); }} />
-          </>
+          <Result session={session} comfort={comfort} step={waiting ? null : stepAfter(kept.level, readPlayed(), family.page?.sessions)} lang={lang} known={family.page?.patient.name} calm={calm}
+            onAgain={() => { setStage("start"); void start(); }} missed={missed} replay={() => setAgain((n) => n + 1)}
+            table={session.settings.feedback === "simple" ? null : <div id="xr-replay"><SearchOnTable session={session} playKey={again} className="rounded-3xl md:rounded-[40px]" /></div>} />
         )}
       </main>
       <SettingsSheet open={sheet} onOpenChange={setSheet} value={kept} onChange={change} chosen={!!waiting} headset={{ both: !!can?.ar && !!can.vr, room, onRoom: setRoom }} />

@@ -1,12 +1,16 @@
 // The words of a round (/play), in the visitor's language. Short on purpose: people who play may tire quickly, or find
 // reading hard after a stroke. The settings are for therapists and stay in English, like the therapist's page.
 import type { Lang } from "./lang";
-import type { Side } from "../../../../Assets/Scripts/Core/PurnaTypes";
+import type { Side, Theme } from "../../../../Assets/Scripts/Core/PurnaTypes";
 
 export interface PlayText {
   /** The table, for a screen reader. */
   table: string; whole: string; done: string; broken: (s: Side) => string;
-  h: string; hOther: string; lede: string; ledeOther: string; start: string; starting: string; sound: (s: Side) => string; care: string; careLink: string; settings: string;
+  /** What to look for, for each thing that can stand on the table. */
+  h: Record<Theme, string>; lede: string; ledeOther: string;
+  /** The dock that changes what's on the table, and the side the round is about. */
+  onTable: string; sideH: string; left: string; right: string;
+  start: string; starting: string; sound: (s: Side) => string; care: string; careLink: string; settings: string;
   /** Before a round the therapist chose, and the way back to the usual one. */
   chosen: (level: string, seconds: number) => string; usual: string;
   ask: string; no: string; yes: string; skip: string;
@@ -19,18 +23,21 @@ export interface PlayText {
   see: string;
   result: (l: number, lt: number, r: number, rt: number) => string; all: string; none: string; simple: (n: number, all: boolean) => string;
   more: string; fewer: string;
-  seeLine: string; seeMissed: string; replay: string; again: string; therapist: string; numbers: string; private: string;
+  /** The search drawn on the table: its heading, and what the marks on it mean. */
+  seeH: string; seeLine: string; seeMissed: string; replay: string; again: string; therapist: string; numbers: string; private: string;
+  /** Sending the flower as a picture: the button, the line that goes with it, and what happened. */
+  share: string; shareLine: (name: string | null) => string; shared: string;
   saveH: string; saveB: string; saveName: string; saveNamePh: string; save: string; saving: string; saveTo: (name: string) => string; saved: (name: string) => string; open: string; saveFail: string;
 }
 
 const side = <T,>(s: Side, left: T, right: T) => (s === "R" ? right : left);
 
-export const PLAY: Record<Lang, PlayText> = {
-  en: {
+const en: PlayText = {
     table: "The table. The left and right arrow keys look around, up and down pick a lamp, Enter lights it, and P pauses.",
     whole: "Whole", done: "Done", broken: (s) => `Broken on the ${side(s, "left", "right")}`,
-    h: "Find the whole lamps.", hOther: "Find the whole ones.",
-    lede: "Light every whole lamp and leave the broken ones. Look on both sides of the table.", ledeOther: "Tap every whole one and leave the broken ones. Look on both sides of the table.",
+    h: { lamps: "Find the whole lamps.", flowers: "Find the whole daisies.", cups: "Find the whole cups.", apples: "Find the whole apples.", biscuits: "Find the whole biscuits." },
+    lede: "Light every whole lamp and leave the broken ones. Look on both sides of the table.", ledeOther: "Tap every whole one and leave the rest. Look on both sides of the table.",
+    onTable: "On the table", sideH: "The side they miss", left: "Left", right: "Right",
     start: "Start", starting: "Getting the table ready…", sound: (s) => `Turn the sound on if you can. If you’re stuck, a bell rings from the ${side(s, "left", "right")}.`,
     care: "Practising after a stroke? Have someone sit with you.", careLink: "Read this first", settings: "Settings",
     chosen: (level, s) => `Your therapist chose this round: ${level}, with a hint after ${s} seconds.`, usual: "Play the usual round instead",
@@ -53,15 +60,17 @@ export const PLAY: Record<Lang, PlayText> = {
     result: (l, lt, r, rt) => `You found ${l} of ${lt} on the left and ${r} of ${rt} on the right.`, all: "You found them all, on both sides.", none: "Thank you for practising.",
     see: "See how it went", simple: (n, all) => (n === 0 ? "Thank you for practising today." : all ? `You found all ${n}. Well done.` : `You found ${n} today. Well done.`),
     more: "Next time there are more to find.", fewer: "Next time there are fewer to find.",
-    seeLine: "The line is your search, in order.", seeMissed: "The rings are the ones still waiting.", replay: "Play it back", again: "Play again", therapist: "Show a therapist", numbers: "All the numbers",
+    seeH: "Where you looked", seeLine: "The line is your search, in order.", seeMissed: "The rings are the ones still waiting.", replay: "Play it back", again: "Another round", therapist: "Show a therapist", numbers: "All the numbers",
     private: "Nothing has left this browser.",
-    saveH: "Keep this for your family", saveB: "Make a private page where your family can follow every round, on any phone. No account needed.", saveName: "What do they call you?", saveNamePh: "Dad", save: "Make our page", saving: "Saving…",
-    saveTo: (n) => `Save to ${n}’s page`, saved: (n) => `Saved to ${n}’s page.`, open: "Open the page", saveFail: "That didn’t save. Check your connection and try again.",
-  },
+    share: "Send the flower", shareLine: (n) => (n ? `${n}’s flower from today’s round.` : "The flower from today’s round."), shared: "Saved as a picture.",
+    saveH: "Keep this flower", saveB: "Make a private page for the whole family. Every round is saved there, on any phone, and you don’t need an account.", saveName: "What does the family call you?", saveNamePh: "Dad", save: "Make our page", saving: "Saving…",
+    saveTo: (n) => `Keep it on ${n}’s page`, saved: (n) => `It’s on ${n}’s page.`, open: "Open the page", saveFail: "That didn’t save. Check your connection and try again.",
+};
+const other: Record<Exclude<Lang, "en">, Partial<PlayText>> = {
   es: {
     table: "La mesa. Las flechas izquierda y derecha miran alrededor, arriba y abajo eligen una lámpara, Intro la enciende y P hace una pausa.",
     whole: "Entero", done: "Hecho", broken: (s) => `Roto por la ${side(s, "izquierda", "derecha")}`,
-    h: "Encuentra las lámparas enteras.", hOther: "Encuentra los enteros.",
+    h: { lamps: "Encuentra las lámparas enteras.", flowers: "Encuentra los enteros.", cups: "Encuentra los enteros.", apples: "Encuentra los enteros.", biscuits: "Encuentra los enteros." },
     lede: "Enciende todas las lámparas enteras y deja las rotas. Mira a los dos lados de la mesa.", ledeOther: "Toca todos los enteros y deja los rotos. Mira a los dos lados de la mesa.",
     start: "Empezar", starting: "Preparando la mesa…", sound: (s) => `Activa el sonido si puedes. Si te atascas, suena una campana desde la ${side(s, "izquierda", "derecha")}.`,
     care: "¿Practicas después de un ictus? Que alguien se siente contigo.", careLink: "Lee esto antes (en inglés)", settings: "Ajustes",
@@ -93,7 +102,7 @@ export const PLAY: Record<Lang, PlayText> = {
   fr: {
     table: "La table. Les flèches gauche et droite regardent autour, haut et bas choisissent une lampe, Entrée l’allume et P met en pause.",
     whole: "Entier", done: "Fait", broken: (s) => `Cassé à ${side(s, "gauche", "droite")}`,
-    h: "Trouvez les lampes entières.", hOther: "Trouvez les objets entiers.",
+    h: { lamps: "Trouvez les lampes entières.", flowers: "Trouvez les objets entiers.", cups: "Trouvez les objets entiers.", apples: "Trouvez les objets entiers.", biscuits: "Trouvez les objets entiers." },
     lede: "Allumez toutes les lampes entières et laissez les cassées. Regardez des deux côtés de la table.", ledeOther: "Touchez tous les objets entiers et laissez les abîmés. Regardez des deux côtés de la table.",
     start: "Commencer", starting: "La table se prépare…", sound: (s) => `Mettez le son si vous pouvez. Si vous êtes bloqué, une cloche sonne depuis la ${side(s, "gauche", "droite")}.`,
     care: "Vous vous entraînez après un AVC ? Demandez à quelqu’un de rester avec vous.", careLink: "À lire d’abord (en anglais)", settings: "Réglages",
@@ -125,7 +134,7 @@ export const PLAY: Record<Lang, PlayText> = {
   pt: {
     table: "A mesa. As setas esquerda e direita olham em volta, para cima e para baixo escolhem uma lamparina, Enter acende e P pausa.",
     whole: "Inteiro", done: "Feito", broken: (s) => `Quebrado à ${side(s, "esquerda", "direita")}`,
-    h: "Encontre as lamparinas inteiras.", hOther: "Encontre os inteiros.",
+    h: { lamps: "Encontre as lamparinas inteiras.", flowers: "Encontre os inteiros.", cups: "Encontre os inteiros.", apples: "Encontre os inteiros.", biscuits: "Encontre os inteiros." },
     lede: "Acenda todas as lamparinas inteiras e deixe as quebradas. Olhe dos dois lados da mesa.", ledeOther: "Toque em todos os inteiros e deixe os quebrados. Olhe dos dois lados da mesa.",
     start: "Começar", starting: "Preparando a mesa…", sound: (s) => `Ligue o som, se puder. Se travar, um sino toca do lado ${side(s, "esquerdo", "direito")}.`,
     care: "Está praticando depois de um AVC? Peça para alguém ficar com você.", careLink: "Leia isto antes (em inglês)", settings: "Ajustes",
@@ -157,7 +166,7 @@ export const PLAY: Record<Lang, PlayText> = {
   hi: {
     table: "मेज़। बाएँ और दाएँ तीर से इधर-उधर देखिए, ऊपर और नीचे से दीया चुनिए, Enter से जलाइए और P से रोकिए।",
     whole: "साबुत", done: "हो गया", broken: (s) => `${side(s, "बाईं", "दाईं")} ओर से टूटा`,
-    h: "साबुत दीये ढूँढिए।", hOther: "साबुत वाले ढूँढिए।",
+    h: { lamps: "साबुत दीये ढूँढिए।", flowers: "साबुत वाले ढूँढिए।", cups: "साबुत वाले ढूँढिए।", apples: "साबुत वाले ढूँढिए।", biscuits: "साबुत वाले ढूँढिए।" },
     lede: "हर साबुत दीया जलाइए और टूटे हुए छोड़ दीजिए। मेज़ के दोनों तरफ़ देखिए।", ledeOther: "हर साबुत वाले को छुइए और टूटे हुए छोड़ दीजिए। मेज़ के दोनों तरफ़ देखिए।",
     start: "शुरू करें", starting: "मेज़ तैयार हो रही है…", sound: (s) => `हो सके तो आवाज़ चालू रखिए। अटक जाएँ तो ${side(s, "बाईं", "दाईं")} ओर से घंटी बजेगी।`,
     care: "स्ट्रोक के बाद अभ्यास कर रहे हैं? किसी को अपने साथ बैठाइए।", careLink: "पहले यह पढ़िए (अंग्रेज़ी में)", settings: "सेटिंग्स",
@@ -187,3 +196,5 @@ export const PLAY: Record<Lang, PlayText> = {
     saveTo: (n) => `${n} के पेज पर सेव करें`, saved: (n) => `${n} के पेज पर सेव हो गया।`, open: "पेज खोलें", saveFail: "सेव नहीं हुआ। अपना इंटरनेट देखें और फिर कोशिश करें।",
   },
 };
+
+export const PLAY: Record<Lang, PlayText> = { en, es: { ...en, ...other.es }, fr: { ...en, ...other.fr }, pt: { ...en, ...other.pt }, hi: { ...en, ...other.hi } };

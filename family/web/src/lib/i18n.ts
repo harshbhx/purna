@@ -83,6 +83,7 @@ const EN = {
   noSessions: "No rounds yet",
   trendAria: (n: number, l0: string, l1: string, r0: string, r1: string) => `Over ${n} round${n === 1 ? "" : "s"}: found on the left went from ${l0} to ${l1}; on the right, from ${r0} to ${r1}.`,
   foundOf: (label: string, h: number, t: number) => `${label}: ${h} of ${t} found`,
+  ofN: (a: number, b: number) => `${a} of ${b}`,
   felt: (c: "fine" | "tired" | "dizzy"): string => (c === "fine" ? "Felt fine" : c === "tired" ? "Felt tired" : "Felt dizzy"),
 };
 
@@ -160,6 +161,7 @@ const HI: Dict = {
   noSessions: "अभी कोई राउंड नहीं",
   trendAria: (n, l0, l1, r0, r1) => `${n} राउंड में: बाईं ओर मिले ${l0} से ${l1} हुए; दाईं ओर ${r0} से ${r1}।`,
   foundOf: (label, h, t) => `${label}: ${t} में से ${h} मिले`,
+  ofN: (a, b) => `${b} में से ${a}`,
   felt: (c) => (c === "fine" ? "ठीक लगा" : c === "tired" ? "थकान लगी" : "चक्कर आया"),
 };
 
@@ -235,6 +237,7 @@ const ES: Dict = {
   noSessions: "Aún no hay rondas",
   trendAria: (n, l0, l1, r0, r1) => `En ${n} ${n === 1 ? "ronda" : "rondas"}: lo encontrado a la izquierda pasó de ${l0} a ${l1}; a la derecha, de ${r0} a ${r1}.`,
   foundOf: (label, h, t) => `${label}: ${h} de ${t} encontrados`,
+  ofN: (a, b) => `${a} de ${b}`,
   felt: (c) => (c === "fine" ? "Se sintió bien" : c === "tired" ? "Se sintió cansado" : "Se sintió mareado"),
 };
 
@@ -310,6 +313,7 @@ const FR: Dict = {
   noSessions: "Aucune partie pour l’instant",
   trendAria: (n, l0, l1, r0, r1) => `Sur ${n} ${n === 1 ? "partie" : "parties"} : à gauche, de ${l0} à ${l1} ; à droite, de ${r0} à ${r1}.`,
   foundOf: (label, h, t) => `${label} : ${h} sur ${t} trouvés`,
+  ofN: (a, b) => `${a} sur ${b}`,
   felt: (c) => (c === "fine" ? "Bien ressenti" : c === "tired" ? "Fatigué" : "Étourdi"),
 };
 
@@ -385,6 +389,7 @@ const PT: Dict = {
   noSessions: "Ainda não há rodadas",
   trendAria: (n, l0, l1, r0, r1) => `Em ${n} ${n === 1 ? "rodada" : "rodadas"}: à esquerda, de ${l0} para ${l1}; à direita, de ${r0} para ${r1}.`,
   foundOf: (label, h, t) => `${label}: ${h} de ${t} encontrados`,
+  ofN: (a, b) => `${a} de ${b}`,
   felt: (c) => (c === "fine" ? "Sentiu-se bem" : c === "tired" ? "Sentiu cansaço" : "Sentiu tontura"),
 };
 
