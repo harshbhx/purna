@@ -1,11 +1,11 @@
 // The live table on /play: draws it (scene.ts), turns it when you drag, and tells the page which lamp you touched.
 // Nothing here moves by itself: the page says where you're looking, what's lit and when a hint comes.
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { catching } from "@/components/site/lamp-table/motion";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { seenFraction, shadeGradient, type FeelLevel } from "@/lib/feel-neglect";
 import type { Item, Side, Theme } from "../../../../../../Assets/Scripts/Core/PurnaTypes";
 import { camera } from "./camera";
+import { catching, hintLight, rocking, type Cue } from "./motion";
 import type { TableScene } from "./scene";
 
 /** Where each item is on the screen (pixels) once the table is seen from above. */
@@ -17,7 +17,7 @@ export interface TableViewProps {
   theme: Theme; side: Side; large: boolean; neglect: FeelLevel;
   /** Where the person looks along the table (cm, left negative). */
   cx: number;
-  cue: "none" | "hint1" | "hint2"; beam: number;
+  cue: Cue; beam: number;
   /** The item picked with the keyboard, or held by look to light, and how far the hold has got (0: just a ring). */
   selected: number | null; dwell: number;
   /** The broken one just touched: it rocks. `n` changes on every touch. */
@@ -33,8 +33,6 @@ export interface TableViewProps {
   children?: ReactNode;
 }
 
-/** The steady light at the end of the table, by the engine's beam level. */
-const STEADY = [0, 0.04, 0.07, 0.1];
 /** Never draw more points than this, however big the screen. */
 const MAX_POINTS = 2_300_000;
 
@@ -58,7 +56,7 @@ export default function TableView(props: TableViewProps) {
       let raf = 0, scale = Math.min(2, window.devicePixelRatio || 1), slow = 0, last = 0, sent = "";
       let cx = latest.current.cx, above = latest.current.above ? 1 : 0, dim = 0, over = -1, shown: Item[] = [];
       const litAt = new Map<number, number>();
-      let rockAt = -9, rockId = -1, rockN = -1, cueAt = -9, cue = "none";
+      let rockAt = -9, rockId = -1, rockN = -1, cueAt = -9, cue: Cue = "none";
 
       function size() {
         const r = el.getBoundingClientRect(), points = r.width * r.height * scale * scale, k = scale * Math.min(1, Math.sqrt(MAX_POINTS / Math.max(1, points)));
@@ -99,15 +97,9 @@ export default function TableView(props: TableViewProps) {
         const seen = p.neglect === "off" ? undefined : p.items.map((it) => seenFraction((Math.atan2((cx - it.x) * toSide, 65) * 180) / Math.PI, p.neglect));
         if (p.rocked && p.rocked.n !== rockN) { rockN = p.rocked.n; rockId = p.rocked.id; rockAt = t; }
         const since = t - rockAt;
-        const rock = !calm && since < 0.9 ? p.items.map((it) => (it.id === rockId ? 0.16 * Math.exp(-4 * since) * Math.sin(17 * since) : 0)) : undefined;
-        // A hint comes in from the end of the table and goes back: one slow swell, and a longer reach for the second.
+        const rock = !calm && since < 0.9 ? p.items.map((it) => (it.id === rockId ? rocking(since) : 0)) : undefined;
         if (p.cue !== cue) { cue = p.cue; cueAt = t; }
-        let beam = p.above ? 0 : STEADY[p.beam] ?? 0, reach = -20;
-        if (cue !== "none") {
-          const long = cue === "hint2" ? 3 : 1.4, swell = calm ? 1 : Math.sin(Math.PI * Math.min(1, Math.max(0.04, (t - cueAt) / long)));
-          beam += (cue === "hint2" ? 0.46 : 0.36) * swell;
-          reach = (cue === "hint2" ? 8 : -5) - 14 * (1 - swell);
-        }
+        const { beam, reach } = hintLight(cue, t - cueAt, p.above ? 0 : p.beam, calm);
         const at = p.selected === null ? -1 : p.items.findIndex((it) => it.id === p.selected);
         s.draw({ cx, above, lit, seen, rock, beam, reach: reach + cx * toSide, ring: at < 0 ? null : { at, strength: 1, turn: p.dwell > 0 ? p.dwell : -1 }, over: p.onPick ? over : -1, dim, t: calm ? 1.7 : t });
         if (above !== 1 || !p.onOverhead) { sent = ""; return; }
