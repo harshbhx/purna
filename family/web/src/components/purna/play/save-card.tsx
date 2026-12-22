@@ -19,9 +19,10 @@ export async function makePage(session: SessionJson, name: string): Promise<stri
   return made.patient.name;
 }
 
-export function SaveCard({ session, t }: { session: SessionJson; t: PlayText }) {
+/** `known`: the name on the family page this device has, when it's already been asked for. */
+export function SaveCard({ session, t, known }: { session: SessionJson; t: PlayText; known?: string }) {
   // "asking": there's a page on this device and its name is on the way. "away": it couldn't be reached just now.
-  const [page, setPage] = useState<{ is: "none" | "asking" | "known" | "away"; name: string }>(() => ({ is: getKey() ? "asking" : "none", name: "" }));
+  const [page, setPage] = useState<{ is: "none" | "asking" | "known" | "away"; name: string }>(() => (known && getKey() ? { is: "known", name: known } : { is: getKey() ? "asking" : "none", name: "" }));
   const [typed, setTyped] = useState("");
   const [busy, setBusy] = useState(false), [failed, setFailed] = useState(false);
   const [saved, setSaved] = useState<string | null>(null);

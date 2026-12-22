@@ -137,7 +137,8 @@ test("Save makes a family page from a name; the next round goes to the same page
   await expect(page.locator("#save")).toContainText("Saved to Nani’s page.");
   await page.getByRole("link", { name: "Open the page" }).click();
   await expect(page.getByRole("heading", { name: "Nani’s practice" })).toBeVisible();
-  await expect(page.locator(".session-card")).toHaveCount(2);
+  await expect(page.locator("#latest .latest-round")).toHaveCount(1);
+  await expect(page.locator("#earlier .session-card")).toHaveCount(1);
   expect(problems).toEqual([]);
 });
 
@@ -334,8 +335,11 @@ for (const [locale, title, seen] of [["es-ES", "Encuentra las lámparas enteras.
   });
 }
 
-test("the therapist sets the next session; the family sees it; the glasses get it once", async ({ page, request, browser }) => {
+test("the therapist chooses the next round; the family sees it and plays it, and saving it uses it up", async ({ page, request, browser }) => {
+  test.setTimeout(60_000);
+  const problems = watchConsole(page);
   const key = await pairFamily(request, "Nana");
+  await keepSettings(page, { view: "drawing" });
   await page.goto(`/join#k=${key}`);
   await page.getByRole("button", { name: /Share with doctor/ }).click();
   await page.getByRole("button", { name: "Make a 7-day link" }).click();
@@ -343,32 +347,46 @@ test("the therapist sets the next session; the family sees it; the glasses get i
   await page.keyboard.press("Escape");
 
   const ctx = await browser.newContext();
-  const doctor = await ctx.newPage();
+  const doctor = await ctx.newPage(), form = doctor.locator("#plan-form");
   await doctor.goto(link.pathname + link.hash);
-  const form = doctor.locator("#plan-form");
+  await doctor.getByRole("button", { name: "Choose it yourself" }).click();
   await form.getByRole("radio", { name: "Easy" }).check();
   await form.getByRole("radio", { name: "4 s" }).check();
+  await form.getByRole("radio", { name: "Right" }).check();
   await form.getByRole("button", { name: "Set next session" }).click();
-  await expect(form).toContainText("Saved. The glasses will load Easy, bell and beam, hint after 4 s adapting to their pace");
-  await expect(doctor.locator("#next-step")).toContainText("The glasses will load next: Set by you");
-  await ctx.close();
+  await expect(form).toContainText("Saved. The next session will be Easy, bell and beam, hint after 4 s adapting to their pace, right side.");
+  await expect(doctor.locator("#next-step")).toContainText("Set by you");
 
   await page.reload();
-  await expect(page.locator("#plan-note")).toContainText("Easy, hint after 4 s");
-
-  // The doctor clears it from the same link.
-  const ctx2 = await browser.newContext();
-  const d2 = await ctx2.newPage();
-  await d2.goto(link.pathname + link.hash);
-  await d2.locator("#plan-form").getByRole("button", { name: "Clear" }).click();
-  await expect(d2.locator("#plan-form")).toContainText("Cleared");
-  await ctx2.close();
-  await page.reload();
+  await expect(page.locator("#plan-note")).toContainText("Easy, a hint after 4 s");
+  await page.locator("#start-round").click();
+  await expect(page.locator("#play-chosen")).toContainText("Your therapist chose this round: Easy, with a hint after 4 seconds.");
+  await page.getByRole("button", { name: "Start" }).click();
+  await expect(table(page)).toHaveAttribute("data-side", "R");
+  await finishRound(page);
+  expect((await played(page))[0].settings).toMatchObject({ preset: "easy", hintDelayS: 4, side: "R" });
+  await page.getByRole("button", { name: "Save to Nana’s page" }).click();
+  await page.getByRole("link", { name: "Open the page" }).click();
+  await expect(page.getByRole("heading", { name: "Nana’s practice" })).toBeVisible();
   await expect(page.locator("#plan-note")).toHaveCount(0);
+
+  // Used once: the therapist sees Purna's own suggestion again. A choice can also be taken back.
+  await doctor.reload();
+  await expect(doctor.locator("#next-step")).toContainText("Purna suggests:");
+  await doctor.getByRole("button", { name: "Choose it yourself" }).click();
+  await form.getByRole("button", { name: "Set next session" }).click();
+  await form.getByRole("button", { name: "Clear" }).click();
+  await expect(form).toContainText("Cleared. Purna will suggest the next session itself.");
+  await ctx.close();
+  await page.reload();
+  await expect(page.locator("#latest .latest-round")).toBeVisible();
+  await expect(page.locator("#plan-note")).toHaveCount(0);
+  expect(problems).toEqual([]);
 });
 
 test("the example therapist view lets you try setting a plan without saving", async ({ page }) => {
   await page.goto("/doctor#demo");
+  await page.getByRole("button", { name: "Choose it yourself" }).click();
   const form = page.locator("#plan-form");
   await form.getByRole("radio", { name: "Hard" }).check();
   await form.getByRole("button", { name: "Set next session" }).click();

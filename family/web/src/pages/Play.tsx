@@ -1,7 +1,8 @@
 // /play: a round in the browser, on the same engine the Lens runs (Assets/Scripts/Core). One thing on the screen at a
 // time: a real table and a Start button; the first time, two lamps to learn the rule; the round; how it felt; then the
 // same table from above, with your search drawn on it. Everything a therapist may want to change is in Settings, and
-// nothing leaves the browser unless you press Save.
+// nothing leaves the browser unless you press Save. With a family page on this device, the round a therapist chose there
+// comes first, and the level goes on from the rounds saved there.
 import { Bell, ChevronLeft, ChevronRight, Eye, Pause, Play as PlayIcon, RotateCcw, SlidersHorizontal, Stethoscope, Undo2, Volume2 } from "lucide-react";
 import { Suspense, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Face } from "@/components/purna/play/face";
@@ -19,12 +20,13 @@ import { useSite } from "@/components/site/site";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
-import { measuresIn, STRINGS } from "@/lib/i18n";
+import { api, getKey } from "@/lib/api";
+import { measuresIn, presetName, STRINGS } from "@/lib/i18n";
 import { OBJECTS, sideWord } from "@/lib/objects";
-import { keepSettings, nextRound, readSettings, stepAfter, type PlaySettings } from "@/lib/play-settings";
+import { keepSettings, nextRound, readSettings, stepAfter, withPlan, type PlaySettings } from "@/lib/play-settings";
 import { PLAY } from "@/lib/play-text";
 import { bisectWords, measures, readPlayed, savePlayed } from "@/lib/session";
-import type { SessionJson } from "@/lib/types";
+import type { Me, Plan, SessionJson } from "@/lib/types";
 import { useSounds } from "@/lib/use-sounds";
 import { cn } from "@/lib/utils";
 import type { BisectLine } from "../../../../Assets/Scripts/Core/Bisect";
@@ -65,7 +67,9 @@ export function Play() {
   const { t: site, lang } = useSite();
   const t = PLAY[lang];
   const calm = useReducedMotion();
-  const [set, setSet] = useState(readSettings);
+  const [kept, setKept] = useState(readSettings);               // this device's own settings
+  const [page, setPage] = useState<Me | null>(null);            // the family page on this device, if there is one
+  const [chosen, setChosen] = useState<{ plan: Plan; used: boolean } | null>(null);  // the round their therapist chose
   const [sheet, setSheet] = useState(false);
   const [live, setLive] = useState(canDraw);                     // this device can draw the live table
   const [stage, setStage] = useState<Stage>("intro");
@@ -99,16 +103,24 @@ export function Play() {
   const { unlock, play } = useSounds();
   const now = () => (performance.now() - t0.current) / 1000;
   const later = (ms: number, f: () => void) => { timers.current.push(window.setTimeout(f, ms)); };
+  // Before a round, the settings it will have; during and after one, the settings it has.
+  const before = stage === "intro" || stage === "practice" || stage === "check";
+  const set = withPlan(kept, chosen && chosen.used !== before ? chosen.plan : null);
+  const waiting = chosen && !chosen.used ? chosen.plan : null;
   const drawing = !live || set.view === "drawing", playing = stage === "practice" || stage === "task";
   const ob = OBJECTS[set.theme], lamps = set.theme === "lamps";
 
-  const change = (patch: Partial<PlaySettings>) => setSet((s) => {
+  const change = (patch: Partial<PlaySettings>) => setKept((s) => {
     // A new object means a new rule to learn: whole and broken look different on it.
     const n = { ...s, ...patch, ...(patch.theme && patch.theme !== s.theme ? { practice: true } : {}) };
     keepSettings(n);
     return n;
   });
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  useEffect(() => {
+    const auth = getKey();
+    if (auth) api<Me>("/me", { auth }).then((me) => { setPage(me); if (me.plan) setChosen({ plan: me.plan, used: false }); }, () => { /* offline, or the page is gone: the usual round */ });
+  }, []);
 
   /** Rings the bell from a side. Large and clear rings louder; strong Feel neglect dulls the side it's about, as neglect can. */
   const ring = (from: Side | null) => play("bell", from === null ? 0 : from === "R" ? 1 : -1, BELL_GAIN[set.bellVolume] * (set.large ? 1.7 : 1) * (set.neglect === "strong" && from === set.side ? 0.4 : 1));
@@ -147,10 +159,12 @@ export function Play() {
 
   function startRound() {
     change({ practice: false });
+    const use = withPlan(kept, waiting);                         // the therapist's choice is for one round
+    setChosen(waiting && { plan: waiting, used: true });
     const e = new PurnaEngine({
-      seed: Math.floor(Math.random() * 1e6), ...nextRound(set.level, readPlayed()), drift: false, far: false, side: set.side, theme: set.theme,
-      bisect: set.bisect, large: set.large, input: set.dwell ? "dwell" : "pinch", priorActiveS: readActive(), cueMode: set.cueMode,
-      adaptiveDelay: set.adaptive, alertTone: set.alertTone, bellVolume: set.bellVolume, hand: set.hand, feedback: set.simple ? "simple" : "replay",
+      seed: Math.floor(Math.random() * 1e6), ...(waiting ? { preset: waiting.preset, hintDelayS: waiting.hintDelayS } : nextRound(use.level, readPlayed(), page?.sessions)),
+      drift: false, far: false, side: use.side, theme: use.theme, bisect: use.bisect, large: use.large, input: use.dwell ? "dwell" : "pinch", priorActiveS: readActive(),
+      cueMode: use.cueMode, adaptiveDelay: use.adaptive, alertTone: use.alertTone, bellVolume: use.bellVolume, hand: use.hand, feedback: use.simple ? "simple" : "replay",
     });
     if (checked) e.setSoundCheck(checked);
     engine.current = e;
@@ -350,7 +364,7 @@ export function Play() {
   const search = useSearch(session, stage === "result" && !!place, calm || comfort === "dizzy");
   const near = session?.near, found = near ? near.leftHits + near.rightHits : 0, whole = near ? near.leftTotal + near.rightTotal : 0;
   const simple = session?.settings.feedback === "simple";
-  const step = stage === "result" ? stepAfter(set.level, readPlayed()) : null;
+  const step = stage === "result" && !waiting ? stepAfter(kept.level, readPlayed(), page?.sessions) : null;
   const restDue = !!session && readActive() >= 600;
   const seenCue = set.cueMode === "sound" || cue === "centre" ? "none" : cue;
   const lineAt = lines.findIndex((l) => l.mark === null), halving = stage === "task" && phase === "bisect";
@@ -416,18 +430,24 @@ export function Play() {
         </div>
 
         {stage === "intro" && (
-          <>
+          <div className="relative landscape:min-h-dvh">
             <div className="play-shade absolute inset-0" aria-hidden="true" />
-            <div id="play-intro" className="wrap relative flex min-h-dvh flex-col justify-start pt-[92px] pb-10 landscape:justify-center landscape:pt-24">
+            <div id="play-intro" className="wrap relative flex flex-col justify-start pt-[92px] pb-[120px] landscape:min-h-dvh landscape:justify-center landscape:pt-24 landscape:pb-10">
               <div className="flex max-w-[33rem] flex-col items-start landscape:max-w-[min(33rem,54vw)] [&_p]:text-pretty">
                 <h1 className="display m-0 text-[clamp(42px,6.2vw,78px)] leading-[1.02] landscape:text-[clamp(34px,min(5.4vw,12vh),78px)]">{lamps ? t.h : t.hOther}</h1>
                 <p className="m-0 mt-4 text-[clamp(18px,1.6vw,21px)] leading-normal">{lamps ? t.lede : t.ledeOther}</p>
                 <Button id="play-start" size="xl" variant="flame" className="mt-7 min-w-44" onClick={begin}>{t.start}</Button>
+                {waiting && (
+                  <p id="play-chosen" className="m-0 mt-5 text-[17px] leading-normal">
+                    {t.chosen(presetName(waiting.preset, lang), waiting.hintDelayS)}{" "}
+                    <button id="play-usual" type="button" className="cursor-pointer rounded-sm border-0 bg-transparent p-0 text-link underline underline-offset-4 outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring" onClick={() => { setChosen(null); document.getElementById("play-start")?.focus(); }}>{t.usual}</button>
+                  </p>
+                )}
                 {set.cueMode !== "light" && <p className="m-0 mt-7 flex gap-2.5 text-[16px] leading-normal text-night-muted"><Volume2 className="mt-0.5 size-5 shrink-0" aria-hidden="true" />{t.sound(set.side)}</p>}
                 <p className="m-0 mt-2.5 text-[16px] leading-normal text-night-muted">{t.care} <a href="/docs#safety">{t.careLink}</a></p>
               </div>
             </div>
-          </>
+          </div>
         )}
 
         {playing && (
@@ -524,7 +544,7 @@ export function Play() {
                 {comfort !== "dizzy" && <Button id="play-again" size="xl" variant="flame" onClick={begin}><RotateCcw className="!size-5" />{t.again}</Button>}
                 <Button id="play-doctor" size="xl" variant="night" asChild><a href="/doctor#played" className="no-underline"><Stethoscope className="!size-5" />{t.therapist}</a></Button>
               </div>
-              <SaveCard key={session.sessionId} session={session} t={t} />
+              <SaveCard key={session.sessionId} session={session} t={t} known={page?.patient.name} />
               <details id="play-numbers" className="group rounded-2xl border border-border px-5 sm:px-6">
                 <summary className="flex min-h-14 cursor-pointer items-center justify-between gap-4 text-[18px] font-semibold">{t.numbers}<ChevronRight className="size-5 transition-transform group-open:rotate-90" aria-hidden="true" /></summary>
                 <dl id="play-measures" className="m-0 grid gap-2.5 pb-5">
@@ -543,7 +563,7 @@ export function Play() {
           </>
         )}
       </main>
-      <SettingsSheet open={sheet} onOpenChange={setSheet} value={set} onChange={change} live={live} onCheck={startCheck} checked={checked} />
+      <SettingsSheet open={sheet} onOpenChange={setSheet} value={kept} onChange={change} chosen={!!waiting} live={live} onCheck={startCheck} checked={checked} />
     </div>
   );
 }

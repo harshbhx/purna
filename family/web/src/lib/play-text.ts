@@ -7,6 +7,8 @@ export interface PlayText {
   /** The table, for a screen reader. */
   table: string; whole: string; done: string; broken: (s: Side) => string;
   h: string; hOther: string; lede: string; ledeOther: string; start: string; starting: string; sound: (s: Side) => string; care: string; careLink: string; settings: string;
+  /** Before a round the therapist chose, and the way back to the usual one. */
+  chosen: (level: string, seconds: number) => string; usual: string;
   ask: string; no: string; yes: string; skip: string;
   first: string; firstOther: string; lookL: string; lookR: string; pause: string; paused: string; pausedB: string; on: string; finish: string; rest: string;
   bell: (s: Side) => string; bellAhead: string; light: (s: Side) => string;
@@ -28,6 +30,7 @@ export const PLAY: Record<Lang, PlayText> = {
     lede: "Light every whole lamp and leave the broken ones. Look on both sides of the table.", ledeOther: "Tap every whole one and leave the broken ones. Look on both sides of the table.",
     start: "Start", starting: "Getting the table ready…", sound: (s) => `Turn the sound on if you can. If you’re stuck, a bell rings from the ${side(s, "left", "right")}.`,
     care: "Practising after a stroke? Have someone sit with you.", careLink: "Read this first", settings: "Settings",
+    chosen: (level, s) => `Your therapist chose this round: ${level}, with a hint after ${s} seconds.`, usual: "Play the usual round instead",
     ask: "One of these is whole. Tap it.", no: "That one has a piece missing. Try the other one.", yes: "That’s it. Now find them all.", skip: "Skip",
     first: "Light every whole lamp. Drag to look around.", firstOther: "Tap every whole one. Drag to look around.",
     lookL: "Look left", lookR: "Look right", pause: "Pause", paused: "Paused", pausedB: "Take your time. Nothing counts down.", on: "Carry on", finish: "Finish here",
@@ -51,6 +54,7 @@ export const PLAY: Record<Lang, PlayText> = {
     lede: "Enciende todas las lámparas enteras y deja las rotas. Mira a los dos lados de la mesa.", ledeOther: "Toca todos los enteros y deja los rotos. Mira a los dos lados de la mesa.",
     start: "Empezar", starting: "Preparando la mesa…", sound: (s) => `Activa el sonido si puedes. Si te atascas, suena una campana desde la ${side(s, "izquierda", "derecha")}.`,
     care: "¿Practicas después de un ictus? Que alguien se siente contigo.", careLink: "Lee esto antes (en inglés)", settings: "Ajustes",
+    chosen: (level, s) => `Tu terapeuta eligió esta ronda: ${level}, con una pista a los ${s} segundos.`, usual: "Jugar la ronda habitual",
     ask: "Una de estas está entera. Tócala.", no: "A esa le falta un trozo. Prueba con la otra.", yes: "Eso es. Ahora encuéntralas todas.", skip: "Saltar",
     first: "Enciende todas las lámparas enteras. Arrastra para mirar alrededor.", firstOther: "Toca todos los enteros. Arrastra para mirar alrededor.",
     lookL: "Mirar a la izquierda", lookR: "Mirar a la derecha", pause: "Pausa", paused: "En pausa", pausedB: "Tómate tu tiempo. No hay cuenta atrás.", on: "Seguir", finish: "Terminar aquí",
@@ -74,6 +78,7 @@ export const PLAY: Record<Lang, PlayText> = {
     lede: "Allumez toutes les lampes entières et laissez les cassées. Regardez des deux côtés de la table.", ledeOther: "Touchez tous les objets entiers et laissez les abîmés. Regardez des deux côtés de la table.",
     start: "Commencer", starting: "La table se prépare…", sound: (s) => `Mettez le son si vous pouvez. Si vous êtes bloqué, une cloche sonne depuis la ${side(s, "gauche", "droite")}.`,
     care: "Vous vous entraînez après un AVC ? Demandez à quelqu’un de rester avec vous.", careLink: "À lire d’abord (en anglais)", settings: "Réglages",
+    chosen: (level, s) => `Votre thérapeute a choisi cette partie : ${level}, avec un indice après ${s} secondes.`, usual: "Jouer la partie habituelle",
     ask: "L’une des deux est entière. Touchez-la.", no: "Il manque un morceau à celle-là. Essayez l’autre.", yes: "C’est ça. Maintenant, trouvez-les toutes.", skip: "Passer",
     first: "Allumez toutes les lampes entières. Faites glisser pour regarder autour.", firstOther: "Touchez tous les objets entiers. Faites glisser pour regarder autour.",
     lookL: "Regarder à gauche", lookR: "Regarder à droite", pause: "Pause", paused: "En pause", pausedB: "Prenez votre temps. Il n’y a pas de compte à rebours.", on: "Continuer", finish: "Terminer ici",
@@ -97,6 +102,7 @@ export const PLAY: Record<Lang, PlayText> = {
     lede: "Acenda todas as lamparinas inteiras e deixe as quebradas. Olhe dos dois lados da mesa.", ledeOther: "Toque em todos os inteiros e deixe os quebrados. Olhe dos dois lados da mesa.",
     start: "Começar", starting: "Preparando a mesa…", sound: (s) => `Ligue o som, se puder. Se travar, um sino toca do lado ${side(s, "esquerdo", "direito")}.`,
     care: "Está praticando depois de um AVC? Peça para alguém ficar com você.", careLink: "Leia isto antes (em inglês)", settings: "Ajustes",
+    chosen: (level, s) => `Seu terapeuta escolheu esta rodada: ${level}, com uma dica após ${s} segundos.`, usual: "Jogar a rodada de sempre",
     ask: "Uma destas está inteira. Toque nela.", no: "Falta um pedaço nessa. Tente a outra.", yes: "Isso mesmo. Agora encontre todas.", skip: "Pular",
     first: "Acenda todas as lamparinas inteiras. Arraste para olhar em volta.", firstOther: "Toque em todos os inteiros. Arraste para olhar em volta.",
     lookL: "Olhar para a esquerda", lookR: "Olhar para a direita", pause: "Pausar", paused: "Em pausa", pausedB: "Vá com calma. Não há contagem regressiva.", on: "Continuar", finish: "Terminar aqui",
@@ -120,6 +126,7 @@ export const PLAY: Record<Lang, PlayText> = {
     lede: "हर साबुत दीया जलाइए और टूटे हुए छोड़ दीजिए। मेज़ के दोनों तरफ़ देखिए।", ledeOther: "हर साबुत वाले को छुइए और टूटे हुए छोड़ दीजिए। मेज़ के दोनों तरफ़ देखिए।",
     start: "शुरू करें", starting: "मेज़ तैयार हो रही है…", sound: (s) => `हो सके तो आवाज़ चालू रखिए। अटक जाएँ तो ${side(s, "बाईं", "दाईं")} ओर से घंटी बजेगी।`,
     care: "स्ट्रोक के बाद अभ्यास कर रहे हैं? किसी को अपने साथ बैठाइए।", careLink: "पहले यह पढ़िए (अंग्रेज़ी में)", settings: "सेटिंग्स",
+    chosen: (level, s) => `यह राउंड आपके थेरेपिस्ट ने चुना है: ${level}, ${s} सेकंड बाद संकेत।`, usual: "रोज़ वाला राउंड खेलें",
     ask: "इनमें से एक साबुत है। उसे छुइए।", no: "उसका एक टुकड़ा टूटा हुआ है। दूसरा छूकर देखिए।", yes: "बिल्कुल सही। अब सारे ढूँढिए।", skip: "छोड़ें",
     first: "हर साबुत दीया जलाइए। इधर-उधर देखने के लिए खींचिए।", firstOther: "हर साबुत वाले को छुइए। इधर-उधर देखने के लिए खींचिए।",
     lookL: "बाईं ओर देखें", lookR: "दाईं ओर देखें", pause: "रोकें", paused: "रुका हुआ है", pausedB: "आराम से। कोई समय नहीं गिना जा रहा।", on: "आगे बढ़ें", finish: "यहीं ख़त्म करें",
