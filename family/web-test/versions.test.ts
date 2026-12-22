@@ -22,6 +22,7 @@ describe("saved versions", () => {
     expect(lines).toContain("/ /hackathon/ 302");
     expect(lines).toContain("/play /hackathon/play 302");
     expect(lines).toContain("/for-families /hackathon/ 302");       // a page it didn't have yet
+    expect(redirectsTo("hackathon", ["/docs/safety", "/guides", "/guides/a-safer-home"], pagesIn(saved))).toBe("/docs/safety /hackathon/docs#safety 302\n/guides /hackathon/ 302\n/guides/a-safer-home /hackathon/ 302\n");
   });
   it("carries the bar back to today's site and stays out of search engines", () => {
     for (const f of readdirSync(saved).filter((x) => x.endsWith(".html"))) {
