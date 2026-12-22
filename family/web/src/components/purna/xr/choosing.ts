@@ -1,0 +1,138 @@
+// What's on the table today: the five things stand on felt mats in a shallow arc, big enough to know from across a room.
+// The chosen one rises off its mat, turns slowly, and has its name in front of it. When a therapist has chosen the round,
+// only the thing this device uses stands there. Before the first round, the lesson: a whole one, lit, and a broken one.
+import { THEMES, type Side, type Theme } from "../../../../../../Assets/Scripts/Core/PurnaTypes";
+import { pxPerCm, typeFor } from "@/lib/xr-size";
+import { catching } from "../table/motion";
+import { between, settle, smooth, toward } from "./ease";
+import { lying } from "./flower";
+import type { Mark } from "./marks";
+import { modelOf } from "./models";
+import { felt, halo } from "./pieces";
+import { GLASS } from "./slabs";
+import { noticed, type Stage, type Touch } from "./stage";
+import { thing, type Thing } from "./table";
+
+/** Where each stands at first, from the middle outward: lamps, then toward the side they notice. The chosen one always has the
+ *  middle, right under Start: picking another brings it there, and the one that was there takes its place. */
+const PLACES: Record<Theme, number> = { lamps: 0, flowers: 1, cups: -1, apples: 2, biscuits: -2 };
+/** Sizes in centimetres: twice what they are in a round, with a hand's width between them. */
+const SIZE = 13, APART = 18.8, MAT = 17.2, LIFT = 5.6, REST = 0.45;
+/** How long it takes to come to the middle (seconds). */
+const MOVE = 0.42;
+const spot = (slot: number) => ({ x: slot * APART, z: -4 + slot * slot * 2.7 });
+
+interface Choice { theme: Theme; id: string; slot: number; was: number; it: Thing }
+
+export class Choosing {
+  private all: Choice[] = []; private mats: Thing[] = [];
+  private rounds: Mark[]; private rings: Mark[]; private name: Mark;
+  private on = false; private since = 0; private moved = -9; private named = "";
+
+  constructor(private s: Stage) {
+    const f = felt(s.sheet), h = halo(s.sheet);
+    this.rounds = THEMES.map(() => s.flat.take().cut(f).ink([0.36, 0.23, 0.52]));
+    this.rings = THEMES.map(() => s.flat.take().cut(h).ink(GLASS.marigold));
+    this.name = s.flat.take().ink(GLASS.white);
+  }
+
+  show(t: number, chosen: Theme, side: Side, theirs: boolean) {
+    const way = noticed(side), up = this.s.calm ? REST : -SIZE;
+    this.all = (theirs ? [chosen] : THEMES).map((theme) => {
+      const slot = theme === chosen ? 0 : theme === "lamps" ? PLACES[chosen] * way : PLACES[theme] * way, { x, z } = spot(slot);
+      return { theme, id: `thing:${theme}`, slot, was: slot, it: { ...thing(theme, null, x, z, SIZE), lift: up } };
+    });
+    this.mats = this.all.map((_, i) => { const { x, z } = spot(theirs ? 0 : i - 2); return { ...thing("mat", null, x, z, MAT), seen: 0 }; });
+    this.s.table.stand("choosing", [...this.mats, ...this.all.map((c) => c.it)]);
+    this.s.table.side = side;
+    this.s.table.dress(this.s.own ? { day: 0.44, moon: 0.05, clear: 0.12, pool: [46, 14, 20, 0.5] } : { day: 0, moon: 0.3, clear: 0.8, pool: [46, 14, 20, 0] });
+    this.on = true;
+    this.since = t;
+    this.moved = -9;
+    this.named = "";
+  }
+  hide(t: number) { if (this.on) { this.on = false; this.since = t; } }
+  /** Brings one to the middle. */
+  pick(theme: Theme, t: number) {
+    const now = this.all.find((c) => c.theme === theme), was = this.all.find((c) => c.slot === 0);
+    if (!now || !was || now === was) return;
+    for (const c of this.all) c.was = c.slot;
+    was.slot = now.slot;
+    now.slot = 0;
+    this.moved = t;
+  }
+  /** The other side was picked: the arc is mirrored, so what comes next stays toward the side they notice. */
+  turn(t: number) { for (const c of this.all) { c.was = c.slot; c.slot = -c.slot; } this.moved = t; }
+
+  /** The tallest thing on the table and how near it stands, so the shelf can hang clear of it. */
+  get top() { return { y: LIFT + SIZE * 0.82, z: spot(0).z }; }
+  /** The chosen one needs no pointing at: it stands in front of Start, and a hand's ray may pass through it on its way there. */
+  reach(each: Touch) { if (this.on) for (const { it, id, slot } of this.all) if (slot) each(id, it.x, it.lift + it.size * 0.3, it.z, it.size * 0.42); }
+  at(theme: Theme): Thing | undefined { return this.all.find((c) => c.theme === theme)?.it; }
+
+  update(t: number, dt: number, pointed: ReadonlySet<string>) {
+    if (!this.all.length) return;
+    const { calm } = this.s, model = !!modelOf("mat"), k = calm ? 1 : smooth((t - this.moved) / MOVE);
+    let named = "", over = -9;
+    for (const c of this.all) {
+      const { it } = c, mid = this.on && c.slot === 0, here = this.on && pointed.has(c.id), a = spot(c.was), b = spot(c.slot), far = Math.min(1, Math.abs(c.slot - c.was));
+      if (here) { named = c.theme; over = c.slot; }
+      it.x = between(a.x, b.x, k);
+      it.z = between(a.z, b.z, k) + (c.was === 0 && far ? Math.sin(Math.PI * k) * 7 : 0);       // the one that leaves goes round the front of the one that comes
+      it.over = here;
+      const rest = mid ? LIFT : here ? 1.6 : REST;
+      if (calm) { it.lift = mid ? LIFT : REST; it.seen = toward(it.seen, this.on ? 1 : 0, dt / 0.3); }
+      else it.lift = this.on ? toward(it.lift, rest + (mid && far ? Math.sin(Math.PI * k) * 5 : 0), dt * (it.lift < 0 ? 48 : 30)) : toward(it.lift, -it.size, dt * 48);
+      it.lit = toward(it.lit, mid && (c.theme === "lamps" || c.theme === "cups") ? 1 : 0, dt / 0.35);
+      if (mid && !calm) it.turn += dt * 0.5;
+    }
+    this.mats.forEach((m, i) => {
+      const slot = this.mats.length > 1 ? i - 2 : 0;
+      m.seen = model ? toward(m.seen, this.on ? 1 : 0, dt / 0.3) : 0;
+      if (!model) this.rounds[i].at(LIE, m.x, -m.z, 0.06, MAT, MAT).fade(this.on ? 0.96 : 0, dt, 0.3);
+      this.rings[i].at(LIE, m.x, -m.z, 0.09, MAT + 2.6, MAT + 2.6).fade(this.on && slot === 0 ? 1 : slot === over ? 0.6 : 0, dt);
+    });
+    named ||= this.all.find((c) => c.slot === 0)!.theme;
+    if (this.on && named !== this.named) this.write(named as Theme);
+    this.name.fade(this.on && k > 0.6 ? 1 : 0, dt, 0.16);
+    if (!this.on && t - this.since > 0.6) { this.all = []; this.s.table.stand("choosing", []); }
+  }
+  /** Its name, propped up a little in front of the mat like a card. */
+  private write(theme: Theme) {
+    const c = this.all.find((q) => q.theme === theme)!, { x, z } = spot(c.slot), em = typeFor(2.1, 62, "display"), w = this.s.sheet.word(this.s.words.names[theme], { face: "display", weight: 740 }, em * pxPerCm(62));
+    this.name.cut(w).at(lying(x, z + MAT / 2 + 6.2, 1.7, 0.7), 0, 0, 0, w.wide * em, (w.h / w.size) * em).alpha(0);
+    this.named = theme;
+  }
+}
+
+/** The rule, shown once for whatever is on the table: the whole one on the side they notice, lit, and a broken one. */
+const LESSON = 12.5, ASIDE = 15.5;
+export class Lesson {
+  private things: Thing[] = []; private mats: Thing[] = []; private on = false; private since = 0;
+  constructor(private s: Stage) {}
+  show(t: number, theme: Theme, side: Side) {
+    const way = noticed(side), up = this.s.calm ? REST : -LESSON;
+    const whole = { ...thing(theme, null, ASIDE * way, 0, LESSON), lift: up }, broken = { ...thing(theme, side === "R" ? "L" : "R", -ASIDE * way, 0, LESSON), lift: up };
+    this.things = [whole, broken];
+    whole.among = broken.among = true;            // the lesson shows what a round will
+    this.mats = this.things.map((q) => ({ ...thing("mat", null, q.x, q.z, 16.5), seen: 0 }));
+    this.s.table.stand("lesson", [...this.mats, ...this.things]);
+    this.s.table.dress(this.s.own ? { day: 0.4, moon: 0.05, clear: 0.3, pool: [32, 13, 20, 0.5] } : { day: 0, moon: 0.3, clear: 0.8, pool: [32, 13, 20, 0] });
+    this.on = true;
+    this.since = t;
+  }
+  hide(t: number) { if (this.on) { this.on = false; this.since = t; } }
+  update(t: number, dt: number) {
+    if (!this.things.length) return;
+    const s = t - this.since, { calm } = this.s;
+    for (let i = 0; i < 2; i++) {
+      const it = this.things[i];
+      if (calm) it.seen = toward(it.seen, this.on ? 1 : 0, dt / 0.3);
+      else it.lift = this.on ? REST - (LESSON + REST) * (1 - settle(s / 0.42)) : toward(it.lift, -LESSON * 1.2, dt * 46);
+      if (i === 0) it.lit = this.on && s > 0.5 ? (calm ? 1 : catching(s - 0.5)) : toward(it.lit, 0, dt / 0.2);
+      this.mats[i].seen = toward(this.mats[i].seen, this.on ? 1 : 0, dt / 0.3);
+    }
+    if (!this.on && s > 0.6) { this.things = []; this.s.table.stand("lesson", []); }
+  }
+}
+const LIE = lying();

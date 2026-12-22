@@ -1,6 +1,7 @@
 // Flat things, drawn together: words, the petals of the mark, outlines, shadows, glows, cursors. Each is a rectangle in the
 // room with a piece of the sheet on it. All of them are one draw, whatever their number.
 import { BufferAttribute, DoubleSide, GLSL3, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, RawShaderMaterial, type Matrix4 } from "three";
+import { toward } from "./ease";
 import type { Cut, Sheet } from "./sheet";
 
 const VS = `precision highp float;
@@ -44,6 +45,8 @@ export class Mark {
   /** r, g, b from 0 to 1, as the screen shows them. */
   ink(rgb: readonly number[]): this { this.m.I.set(rgb, this.i * 4); this.m.moved = true; return this; }
   alpha(a: number): this { const o = this.i * 4 + 3; if (this.m.I[o] !== a) { this.m.I[o] = a; this.m.moved = true; } return this; }
+  /** Takes its alpha a step nearer to what's asked, over `s` seconds from none to all. */
+  fade(to: number, dt: number, s = 0.25): this { return this.alpha(toward(this.m.I[this.i * 4 + 3], to, dt / s)); }
   /** 1: only adds light, the way a glow does. */
   glow(v: number): this { this.m.X[this.i * 4 + 3] = v; this.m.moved = true; return this; }
   /** How much of it shows, clockwise from the top: 1 is all of it. */

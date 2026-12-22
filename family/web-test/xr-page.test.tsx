@@ -18,6 +18,7 @@ import type { PurnaEngine } from "../../Assets/Scripts/Core/PurnaEngine";
 // The headset view itself needs a GPU: here it's a stand-in that remembers what the page gave it, for the tests to call.
 const headset = vi.hoisted(() => ({ given: null as null | XrOptions, fail: null as null | string, pressed: [] as string[] }));
 vi.mock("@/components/purna/xr", () => ({
+  fetchModels: () => Promise.resolve(),
   startXr: (o: XrOptions) => {
     if (headset.fail) return Promise.reject(new Error(headset.fail));
     headset.given = o;

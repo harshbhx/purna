@@ -77,7 +77,7 @@ export function Xr() {
       if (!mine) return;
       setCan(s);
       if (!s.ar && s.vr) setRoom("immersive-vr");
-      if (s.ar || s.vr) runner.current = import("@/components/purna/xr");
+      if (s.ar || s.vr) (runner.current = import("@/components/purna/xr")).then((m) => m.fetchModels(), () => { /* offline: Start tries again */ });
     });
     return () => { mine = false; window.clearTimeout(id); handle.current?.end(); };
   }, []);

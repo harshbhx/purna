@@ -37,8 +37,10 @@ const onTable = (x: number, z: number, up = 1) => cm(x, -30 + up, -65 + z);
 /** A point on the shelf at its far edge: cm to the right of the middle, and up from its lower edge. */
 const onShelf = (x: number, up: number) => cm(x, -28.8 + up, -96.5 - up * 0.15);
 const MIDDLE = onShelf(0, 7.8), FINISH = onTable(44, 18.5, 3.2);
+/** While choosing, the shelf hangs higher, clear of the chosen thing in front of it. */
+const START = onShelf(0, 16.2), SIDE = onShelf(23, 16.2);
 /** One of the five things to choose from: 0 is the lamp in the middle, and 2 the apple, furthest toward the side they notice. */
-const THING = (slot: number) => onTable(slot * 13.2, -3 + slot * slot * 1.6, 4);
+const THING = (slot: number) => onTable(slot * 18.8, -4 + slot * slot * 2.7, 5);
 
 const turned = (from: Vector3, to: Vector3) => { const q = new Quaternion().setFromUnitVectors(new Vector3(0, 0, -1), to.clone().sub(from).normalize()); return [q.x, q.y, q.z, q.w] as const; };
 /** Waits for the page to have drawn a few frames in the headset. */
@@ -93,9 +95,8 @@ test("a sitting of two rounds with a controller, never leaving the headset, then
   await enter(page, "Where’s your table?");
   await until(page, "What’s on the table today?", () => pull(page));
 
-  // Lamps stand in the middle. The daisy is next to them, toward the side they notice.
-  await point(page, MIDDLE);
-  await says(page, "Leave the broken ones. Find the whole ones."); // the rule, before the first round only
+  // Lamps stand in the middle, chosen already, right under Start.
+  await until(page, "Leave the broken ones. Find the whole ones.", () => point(page, START)); // the rule, before the first round only
   await until(page, "Find the whole lamps.", () => point(page, MIDDLE));
   await expect(page.locator("#xr-count")).toHaveText("0 of 8 found");
 
@@ -159,12 +160,12 @@ test("with hands: a pinch from afar chooses apples and the other side, and closi
   await enter(page, "Where’s your table?");
   await until(page, "What’s on the table today?", () => pinch(page));
   await expect(page.locator("#xr-side")).toHaveText("They miss: Left");
-  await expect(async () => { await aim(page, onShelf(23, 7.8), "hands"); await pinch(page); await expect(page.locator("#xr-side")).toHaveText("They miss: Right", { timeout: 1500 }); }).toPass({ timeout: 40_000 });
+  await expect(async () => { await aim(page, SIDE, "hands"); await pinch(page); await expect(page.locator("#xr-side")).toHaveText("They miss: Right", { timeout: 1500 }); }).toPass({ timeout: 40_000 });
   // The page's own copy of a button does the same thing: on a phone it's the one people press.
   await page.evaluate(() => document.getElementById("xr-side")!.click());
   await expect(page.locator("#xr-side")).toHaveText("They miss: Left");
   await expect(async () => { await aim(page, THING(2), "hands"); await pinch(page); expect(await page.evaluate(() => JSON.parse(localStorage.getItem("purna.settings")!).theme)).toBe("apples"); }).toPass({ timeout: 40_000 });
-  await until(page, "Leave the broken ones. Find the whole ones.", async () => { await aim(page, MIDDLE, "hands"); await pinch(page); }); // a new thing, so the rule again
+  await until(page, "Leave the broken ones. Find the whole ones.", async () => { await aim(page, START, "hands"); await pinch(page); }); // a new thing, so the rule again
   await until(page, "Find the whole apples.", async () => { await aim(page, MIDDLE, "hands"); await pinch(page); });
   await page.evaluate(() => void window.__iwer.activeSession.end());
   await expect(page.getByRole("heading", { name: "How did that feel?" })).toBeFocused({ timeout: 20_000 });
@@ -191,7 +192,7 @@ test("in the evening room with the head alone: look and hold does everything, an
   const rest = onTable(0, -60);                     // somewhere with nothing to press
   await look(page, rest);
   await frames(page);
-  await look(page, MIDDLE);
+  await look(page, START);
   await says(page, "Find the whole lamps.");
   await expect(page.locator("#xr-detail")).toHaveText("Look at each one and hold still.");
   await look(page, rest);
@@ -221,7 +222,7 @@ test("the fullest table stays light enough for a headset: few draws, few triangl
   await page.goto(`/xr?seed=${SEED}`);
   await enter(page, "Where’s your table?");
   await until(page, "What’s on the table today?", () => pull(page));
-  await until(page, "Find the whole lamps.", () => point(page, MIDDLE));
+  await until(page, "Find the whole lamps.", () => point(page, START));
   await expect(page.locator("#xr-count")).toHaveText("0 of 20 found");
   await frames(page, 6);
   const [draws, triangles] = (await page.locator("#xr-live").getAttribute("data-drawn"))!.split(" ").map(Number);

@@ -2,17 +2,18 @@
 // are centimetres, with the origin on the table's surface, in the middle; x is right and z is toward the person. The
 // shaders are /play's, so a lamp here is the lamp there.
 import {
-  BoxGeometry, BufferAttribute, BufferGeometry, Group, GLSL3, HalfFloatType, InstancedBufferAttribute, InstancedBufferGeometry, InterleavedBuffer,
+  BoxGeometry, BufferAttribute, BufferGeometry, DoubleSide, Group, GLSL3, HalfFloatType, InstancedBufferAttribute, InstancedBufferGeometry, InterleavedBuffer,
   InterleavedBufferAttribute, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, MirroredRepeatWrapping, NoColorSpace, OrthographicCamera,
   PlaneGeometry, RawShaderMaterial, Scene, Vector2, Vector3, Vector4, WebGLRenderTarget,
   type Camera, type IUniform, type Material, type ShaderMaterialParameters, type WebGLRenderer,
 } from "three";
-import type { Side, Theme } from "../../../../../../Assets/Scripts/Core/PurnaTypes";
+import type { Side } from "../../../../../../Assets/Scripts/Core/PurnaTypes";
 import { hintLight, rocking, type Cue } from "../table/motion";
 import { MAX_ITEMS, MAX_LIT } from "../table/shaders";
 import { shape } from "../table/shapes";
 import { between, toward } from "./ease";
-import { BOARDS, FLAME, GLOW, MAP_PASS, OWN, SHAPES, TIMBER, TOP } from "./shaders";
+import { modelOf, type Kind } from "./models";
+import { BOARDS, FLAME, GLOW, MAP_PASS, MODEL, OWN, SHAPES, TIMBER, TOP } from "./shaders";
 
 /** Lamplight one flame gives, and the boards' reach (cm: x from, z from, width, depth): as on /play (table/scene.ts). */
 const POWER = 62, REACH = [-72, -40, 144, 108];
@@ -21,7 +22,7 @@ const EDGE = { x: 72, back: -40, front: 41 }, FLOOR = -75;
 
 /** Something standing on the table. The screens own these and change them; the table draws whatever they say. */
 export interface Thing {
-  theme: Theme;
+  theme: Kind;
   /** Which side a piece is missing from; null when it's whole. */
   gap: Side | null;
   x: number; z: number; size: number;
@@ -33,11 +34,16 @@ export interface Thing {
   rocked: number;
   over: boolean;
   seen: number;
+  /** It stands among broken ones: being told apart matters more than being beautiful (models.ts). */
+  among: boolean;
 }
-export const thing = (theme: Theme, gap: Side | null, x: number, z: number, size: number): Thing => ({ theme, gap, x, z, size, lift: 0, turn: 0, lit: 0, rocked: -9, over: false, seen: 1 });
+export const thing = (theme: Kind, gap: Side | null, x: number, z: number, size: number): Thing => ({ theme, gap, x, z, size, lift: 0, turn: 0, lit: 0, rocked: -9, over: false, seen: 1, among: false });
 
 /** The light things stand in: daylight, moonlight, how clearly clay shows, and the pool of night on the person's own table. */
 export interface Mood { day: number; moon: number; clear: number; pool: readonly [wide: number, deep: number, soft: number, dark: number] }
+
+/** How the shader tells the models apart (uWhat). */
+const WHAT: Record<Kind, number> = { lamps: 0, flowers: 1, cups: 2, apples: 3, biscuits: 4, mat: 5 };
 
 interface Batch { mesh: Mesh<InstancedBufferGeometry>; place: InstancedBufferAttribute; state: InstancedBufferAttribute; move: InstancedBufferAttribute; n: number }
 
@@ -47,7 +53,9 @@ export class Table {
   /** The hint: what kind, when it began, and the steady level the engine gives it. */
   cue: Cue = "none"; cueAt = 0; beam = 0; side: Side = "L";
   private things: Thing[] = [];
-  private kinds: Batch[] = [];                   // the shape of each of them, in the same order
+  private owners = new Map<string, Thing[]>();
+  private kinds: (Batch | null)[] = [];          // the shape of each of them, in the same order
+  private skins = new Map<Kind, RawShaderMaterial>();
   private to: Mood = { ...this.mood };
   private bin: { dispose: () => void }[] = [];
   private u: Record<string, IUniform>;
@@ -131,25 +139,35 @@ export class Table {
     g.setIndex([0, 1, 2, 2, 1, 3]);
     return this.batch(g, material, order);
   }
-  /** The shape of one kind of thing, whole or with a piece out of one side. Made when it's first needed. */
-  private kind(theme: Theme, gap: Side | null): Batch {
-    const key = `${theme}${gap ?? ""}`, had = this.batches.get(key);
+  /** One kind of thing, whole or with a piece out of one side: its model, or the shape made in code while there's none. Made
+   *  when it's first needed. */
+  private kind(theme: Kind, gap: Side | null, among: boolean): Batch | null {
+    const model = modelOf(theme, among), key = `${theme}${gap ?? ""}${model ? "+" : ""}`, had = this.batches.get(key);
     if (had) return had;
+    if (model) {
+      const from = model.shapes[gap ?? ""], g = new InstancedBufferGeometry();
+      for (const a of ["position", "normal", "uv"]) g.setAttribute(a, from.getAttribute(a));
+      g.setIndex(from.getIndex());
+      let paint = this.skins.get(theme);
+      if (!paint) this.skins.set(theme, (paint = this.paint(MODEL, { side: DoubleSide }, { uBase: { value: model.base }, uRelief: { value: model.relief }, uRough: { value: model.rough }, uWide: { value: model.wide }, uWhat: { value: WHAT[theme] } })));
+      return this.made_(key, this.batch(g, paint, 1));
+    }
+    if (theme === "mat") return null;
     const s = shape(theme, gap), g = new InstancedBufferGeometry(), v = new InterleavedBuffer(s.data, 8);
     g.setAttribute("aPos", new InterleavedBufferAttribute(v, 3, 0));
     g.setAttribute("aNor", new InterleavedBufferAttribute(v, 3, 3));
     g.setAttribute("aMat", new InterleavedBufferAttribute(v, 2, 6));
     g.setIndex(new BufferAttribute(s.index, 1));
-    const b = this.batch(g, this.clay, 1);
-    this.batches.set(key, b);
-    this.made.push(b);
-    return b;
+    return this.made_(key, this.batch(g, this.clay, 1));
   }
+  private made_(key: string, b: Batch) { this.batches.set(key, b); this.made.push(b); return b; }
 
-  /** What stands on the table from now on, the far ones first, so flames lie over each other the right way round. */
-  stand(things: Thing[]) {
-    this.things = things.slice().sort((a, b) => a.z - b.z);
-    this.kinds = this.things.map((t) => this.kind(t.theme, t.gap));
+  /** What one part of a sitting has on the table from now on. Each part looks after its own, so the last ones can sink away
+   *  while the next ones rise. The far ones come first, so flames lie over each other the right way round. */
+  stand(by: string, things: Thing[]) {
+    if (things.length) this.owners.set(by, things); else this.owners.delete(by);
+    this.things = [...this.owners.values()].flat().sort((a, b) => a.z - b.z);
+    this.kinds = this.things.map((t) => this.kind(t.theme, t.gap, t.among));
     this.drawn = NaN;
   }
   /** Changes the light, over a moment. */
@@ -201,10 +219,11 @@ export class Table {
       const it = this.things[i], seen = it.seen;
       if (seen <= 0.004) continue;
       const lean = this.calm ? 0 : rocking(t - it.rocked), up_ = Math.min(1, Math.max(0, 1 + it.lift / 2));
-      this.put(this.kinds[i], it, lean);
+      const shape = this.kinds[i];
+      if (shape) this.put(shape, it, lean);
       if (it.theme === "lamps") { this.put(this.flames, it, 0); this.put(this.glows, it, 0); } else if (it.theme === "cups") this.put(this.steam, it, 0);
       // The higher it's lifted, the fainter its shadow; once it's under the table it has none.
-      if (m < MAX_ITEMS) spots[m++].set(it.x, it.z, it.size, seen * (it.lift > 0 ? 1 / (1 + it.lift * 0.3) : up_));
+      if (m < MAX_ITEMS && it.theme !== "mat") spots[m++].set(it.x, it.z, it.size, seen * (it.lift > 0 ? 1 / (1 + it.lift * 0.3) : up_));
       if (it.theme === "lamps" && it.lit * seen * up_ > 0.01 && n < MAX_LIT) {
         // A slow, shallow breath, nowhere near three changes a second.
         const p = POWER * it.lit * seen * up_ * (this.calm ? 1 : 1 + 0.03 * Math.sin(t * 1.3 + i * 2.4));

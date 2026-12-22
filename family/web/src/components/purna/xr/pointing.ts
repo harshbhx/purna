@@ -12,6 +12,7 @@ import { handOf } from "@/lib/xr-math";
 import type { Hand } from "../../../../../../Assets/Scripts/Core/PurnaTypes";
 import { toward } from "./ease";
 import type { Mark, Marks } from "./marks";
+import { dot, gauge, ring } from "./pieces";
 import type { Sheet } from "./sheet";
 import { GLASS } from "./slabs";
 
@@ -66,7 +67,6 @@ export class Pointing {
     this.rays.frustumCulled = false;
     this.rays.renderOrder = 8;
     room.add(this.rays);
-    const ring = sheet.cut("ring", 96, 96, (g) => { g.lineWidth = 11; g.beginPath(); g.arc(48, 48, 36, 0, 7); g.stroke(); });
     for (const input of inputs) {
       const p: Pointer = Object.assign(input, { hit: { id: "", far: 0, button: false }, began: { id: "", far: 0, button: false }, down: false, tip: Infinity }), { space, hand } = p;
       space.addEventListener("disconnected", () => { p.down = false; p.hit.id = p.began.id = ""; });
@@ -75,7 +75,7 @@ export class Pointing {
       space.addEventListener("selectend", () => { p.down = false; this.aim.down(""); });
       scene.add(space, hand);
       this.pointers.push(p);
-      this.rings.push(cursors.take().cut(ring).ink(GLASS.white));
+      this.rings.push(cursors.take().cut(ring(sheet)).ink(GLASS.white));
     }
   }
 
@@ -168,11 +168,9 @@ export class Gaze {
   private held = 0;
 
   constructor(sheet: Sheet, cursors: Marks, private pointing: Pointing, private aim: Aim, private how: { button: number; thing: number }) {
-    const dot = sheet.cut("dot", 48, 48, (g) => { g.beginPath(); g.arc(24, 24, 20, 0, 7); g.fill(); });
-    const ring = sheet.cut("gauge", 128, 128, (g) => { g.lineWidth = 15; g.beginPath(); g.arc(64, 64, 52, 0, 7); g.stroke(); });
-    this.track = cursors.take().cut(ring).ink([0.12, 0.05, 0.19]);
-    this.fill = cursors.take().cut(ring).ink(GLASS.marigold);
-    this.dot = cursors.take().cut(dot).ink(GLASS.white);
+    this.track = cursors.take().cut(gauge(sheet)).ink([0.12, 0.05, 0.19]);
+    this.fill = cursors.take().cut(gauge(sheet)).ink(GLASS.marigold);
+    this.dot = cursors.take().cut(dot(sheet)).ink(GLASS.white);
   }
   /** A new screen has come up: whatever the head already points at needs a longer look, so nothing is pressed by accident. */
   fresh(t: number) { this.spent = false; this.slow = !!this.id; this.since = t; }
