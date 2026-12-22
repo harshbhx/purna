@@ -24,7 +24,7 @@ export type Picture =
   | { kind: "share"; part: number; of: number }
   | { kind: "gaps"; left: number; right: number }
   | { kind: "line"; pct: number }
-  | { kind: "change"; from: number; to: number; unit: "%" | "°"; max: number };
+  | { kind: "change"; from: number; to: number; unit: "%" | "°" | ""; max: number };
 
 export interface Finding {
   id: "side" | "opposite" | "both" | "everything" | "where" | "start" | "start-now" | "cued" | "waiting" | "alone" | "slower" | "objects" | "broken" | "halving" | "turns" | "turns-little" | "tidier" | "back"
@@ -90,6 +90,12 @@ export function ends(newestFirst: SessionJson[]): { k: number; first: SessionJso
 }
 /** The same task at both ends: level, and the wait and kind of hint. */
 const sameTask = (ss: SessionJson[]) => new Set(ss.map((s) => `${s.settings.preset} ${s.settings.hintDelayS} ${s.settings.cueMode ?? "both"} ${!!s.settings.adaptiveDelay}`)).size === 1;
+
+/** The order findings are read in: which side and where, what's taken for whole, how the search goes, then what has changed. */
+const ORDER: Finding["id"][] = ["side", "opposite", "both", "everything", "where", "objects", "broken", "start", "start-now", "waiting", "cued", "slower", "alone", "halving", "turns-little", "turns", "tidier", "back", "nothing", "few", "dizzy", "bell", "level", "tired", "screens"];
+
+/** What the sound check found, after "they" or "In the sound check on 5 Dec,". */
+export const bellsPlaced = (c: NonNullable<SessionJson["soundCheck"]>) => `placed ${c.leftCorrect} of ${c.leftTotal} bells on the left and ${c.rightCorrect} of ${c.rightTotal} on the right${c.wrongSide ? `, and heard ${c.wrongSide} on the wrong side` : ""}`;
 
 /** Everything the rounds can say, most useful first. Newest round first in; empty when there are no rounds. */
 export function findings(newestFirst: SessionJson[]): Finding[] {
@@ -223,7 +229,7 @@ export function findings(newestFirst: SessionJson[]): Finding[] {
   }
   if (pair) {
     const r = (x: SessionJson[]) => x.map((s) => s.near.bestR).filter((v): v is number => v !== null), a = r(pair.first), b = r(pair.now);
-    if (a.length >= 2 && b.length >= 2 && mean(b) - mean(a) >= 0.2) add({ id: "tidier", group: "search", title: "Searches in a tidier order", numbers: `${mean(a).toFixed(2)} in the first ${pair.k} rounds, ${mean(b).toFixed(2)} in the last ${pair.k}, where 0 is scattered and 1 is row by row.`, rule: "Shown when best r, how closely the order of finds follows their place on the table, rose by 0.2 or more.", term: "best-r", round: newest.sessionId, picture: { kind: "change", from: mean(a) * 100, to: mean(b) * 100, unit: "%", max: 100 } });
+    if (a.length >= 2 && b.length >= 2 && mean(b) - mean(a) >= 0.2) add({ id: "tidier", group: "search", title: "Searches in a tidier order", numbers: `${mean(a).toFixed(2)} in the first ${pair.k} rounds, ${mean(b).toFixed(2)} in the last ${pair.k}, where 0 is scattered and 1 is row by row.`, rule: "Shown when best r, how closely the order of finds follows their place on the table, rose by 0.2 or more.", term: "best-r", round: newest.sessionId, picture: { kind: "change", from: mean(a), to: mean(b), unit: "", max: 1 } });
   }
   if (n >= NEED && !out.length) add({ id: "nothing", group: "search", title: "Nothing stands out", numbers: `None of the rules found a pattern in ${last(n)}. Every number is at the end of this page.`, rule: "Shown when no other finding is.", round: newest.sessionId });
 
@@ -233,7 +239,7 @@ export function findings(newestFirst: SessionJson[]): Finding[] {
   if (dizzy.length) add({ id: "dizzy", group: "care", title: `Felt dizzy ${recent[0].comfort === "dizzy" ? "in the latest round" : "in a recent round"}`, numbers: `${times(dizzy.length)[0].toUpperCase()}${times(dizzy.length).slice(1)} in the last ${recent.length} rounds: ${on(dizzy)}.`, read: "Purna told them to stop for the day, and suggests an easy round next.", rule: `Shown when any of the last ${RECENT} rounds ended with “Dizzy”.`, term: "comfort-check", round: dizzy[0].sessionId });
   if (tired.length >= 2) add({ id: "tired", group: "care", title: "Often tired afterwards", numbers: `${tired.length} of the last ${recent.length} rounds: ${on(tired)}.`, read: "Tiredness lowers scores. You can leave those rounds out of the chart.", rule: `Shown when at least 2 of the last ${RECENT} rounds ended with “Tired”.`, term: "post-stroke-fatigue", round: tired[0].sessionId });
   const heard = newestFirst.find((s) => s.soundCheck), c = heard?.soundCheck;
-  if (heard && c && c.suggested === "light") add({ id: "bell", group: "care", title: "A bell may point the wrong way", numbers: `In the sound check on ${fmtDate(heard.startedAt)}, placed ${c.leftCorrect} of ${c.leftTotal} bells on the left and ${c.rightCorrect} of ${c.rightTotal} on the right${c.wrongSide ? `, and heard ${c.wrongSide} on the wrong side` : ""}.`, read: (newest.settings.cueMode ?? "both") === "light" ? "Hints are light alone, as the check suggests." : "The latest round still used the bell. Light alone may suit them better.", rule: "Shown when fewer than 2 of 3 bells were placed right on either side, or one from the side they miss was heard on the other.", term: "hint" });
+  if (heard && c && c.suggested === "light") add({ id: "bell", group: "care", title: "A bell may point the wrong way", numbers: `In the sound check on ${fmtDate(heard.startedAt)}, ${bellsPlaced(c)}.`, read: (newest.settings.cueMode ?? "both") === "light" ? "Hints are light alone, as the check suggests." : "The latest round still used the bell. Light alone may suit them better.", rule: "Shown when fewer than 2 of 3 bells were placed right on either side, or one from the side they miss was heard on the other.", term: "hint" });
   if (pair) {
     const name = (x: SessionJson[]) => [...new Set(x.map((s) => s.settings.preset))].map((v) => v[0].toUpperCase() + v.slice(1)).reverse().join(" and "), a = name(pair.first), b = name(pair.now);
     if (a !== b) add({ id: "level", group: "care", title: "The level changed", numbers: `${a} in the first ${pair.k} rounds, ${b} in the last ${pair.k}.`, read: "The first and the latest rounds aren’t the same task, so compare them with care.", rule: "Shown when the first and the latest rounds weren’t all at the same level." });
@@ -241,7 +247,7 @@ export function findings(newestFirst: SessionJson[]): Finding[] {
   const where = new Map<string, number>();
   newestFirst.forEach((s) => { const w = { browser: "on a screen", headset: "in a headset", glasses: "on glasses" }[playedOn(s)]; where.set(w, (where.get(w) ?? 0) + 1); });
   if (where.size > 1) add({ id: "screens", group: "care", title: "Played on more than one kind of screen", numbers: `${[...where].map(([w, k]) => `${k} ${w}`).join(", ")}.`, read: "How much of the table is in view, and what turning means, differ. Compare like with like.", rule: "Shown when the rounds weren’t all played the same way." });
-  return out;
+  return out.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
 }
 
 /** How hard the table is: how many whole ones stand on it. */
