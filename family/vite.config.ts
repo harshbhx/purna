@@ -4,6 +4,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { defineConfig, type Plugin } from "vite";
+import { versions } from "./scripts/versions";
 
 const web = resolve(__dirname, "web");
 
@@ -21,7 +22,7 @@ function installers(): Plugin {
 
 export default defineConfig({
   root: web,
-  plugins: [react(), tailwindcss(), installers()],
+  plugins: [react(), tailwindcss(), installers(), versions()],
   resolve: { alias: { "@": resolve(web, "src") } },
   build: {
     outDir: resolve(__dirname, "dist"),
