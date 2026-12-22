@@ -1,6 +1,6 @@
 // What stands on the table, as triangles: the clay lamp (whole or with a piece out of its rim), the daisy, the cup, the
 // apple and the biscuit.
-// The lamp is the one in the site's pictures (scripts/hero/hero.py): round, with the wick upright in the middle, so
+// The lamp is a plain clay bowl: round, with the wick upright in the middle, so
 // nothing about a whole lamp points left or right. Whole and broken ones share every colour; only the shape differs.
 // Lengths are in centimetres for an object 1 cm across, so an instance's scale is its size.
 import type { Side, Theme } from "../../../../../../Assets/Scripts/Core/PurnaTypes";
@@ -16,7 +16,7 @@ type Ring = [r: number, y: number];
 
 /** Half the piece missing from a rim, as an angle, and how far it's turned toward the person (so the bite faces them). */
 const BITE = 1.2, TOWARD = 0.35;
-const LAMP_D = 7.88;                            // the lamp in hero.py is 7.88 cm across
+const LAMP_D = 7.88;                            // 7.88 cm across
 const LAMP: Ring[] = ([                          // outside, then inside
   [0, 0], [1.25, 0], [2.0, 0.1], [2.72, 0.42], [3.36, 0.96], [3.78, 1.6], [3.94, 2.12], [3.92, 2.33], [3.76, 2.4], [3.58, 2.29],
   [3.38, 1.8], [2.96, 1.22], [2.26, 0.78], [1.25, 0.56], [0, 0.52],

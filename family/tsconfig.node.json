@@ -25,6 +25,7 @@
     "scripts/versions.ts",
     "scripts/site.ts",
     "scripts/pages.ts",
+    "scripts/brand/make.ts",
     "vitest.web.config.ts"
   ]
 }

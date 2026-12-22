@@ -16,7 +16,8 @@
     "build": "vite build",
     "dev:web": "vite",
     "check:installers": "node scripts/check-installers.mjs",
-    "save-version": "node scripts/save-version.mjs"
+    "save-version": "node scripts/save-version.mjs",
+    "brand": "esbuild scripts/brand/make.ts --bundle --platform=node --format=esm --packages=external --outfile=.tmp/brand/make.mjs --log-level=warning && node .tmp/brand/make.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
