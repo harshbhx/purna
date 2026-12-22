@@ -255,6 +255,13 @@
 .rp-text { fill: var(--muted-foreground); font-size: 2.3px; }
 
 /* Segmented choice built from native radios (keyboard: arrow keys move inside a group). */
+/* On or off, at once. The knob's place says which, not only its colour. */
+.switch { appearance: none; position: relative; flex: none; width: 54px; height: 32px; margin: 0; border: 2px solid color-mix(in oklch, currentColor 65%, transparent); border-radius: 99px; background: transparent; cursor: pointer; transition: background-color 140ms ease-out, border-color 140ms ease-out; }
+.switch::before { content: ""; position: absolute; top: 4px; left: 4px; width: 20px; height: 20px; border-radius: 50%; background: currentColor; transition: translate 160ms cubic-bezier(0.2, 0, 0, 1); }
+.switch:checked { border-color: var(--flame); background: var(--flame); }
+.switch:checked::before { translate: 22px 0; background: var(--ink-950); }
+.switch:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
+@media (forced-colors: active) { .switch, .switch::before { forced-color-adjust: none; border-color: ButtonText; background: ButtonText; } .switch { background: ButtonFace; } .switch:checked { background: Highlight; } }
 .seg { display: inline-flex; flex-wrap: wrap; gap: 0; border: 1px solid var(--border); border-radius: 10px; padding: 3px; background: var(--muted); width: fit-content; }
 .seg label { position: relative; cursor: pointer; }
 .seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }

@@ -7,10 +7,11 @@ import { SaveCard } from "@/components/purna/play/save-card";
 import { SearchPath } from "@/components/purna/table/search-path";
 import { clearKey, getKey, setKey } from "@/lib/api";
 import { LANGS } from "@/lib/lang";
+import { yawFor } from "@/lib/look";
 import { keepSettings, nextRound, readSettings, stepAfter, USUAL } from "@/lib/play-settings";
 import { PLAY, type PlayText } from "@/lib/play-text";
 import type { SessionJson } from "@/lib/types";
-import { Play, yawFor } from "@/pages/Play";
+import { Play } from "@/pages/Play";
 import type { Item } from "../../Assets/Scripts/Core/PurnaTypes";
 import demoJson from "../web/public/demo/sessions.json";
 import { setReducedMotion } from "./setup";
@@ -367,11 +368,12 @@ describe("Save", () => {
 
 describe("the words of a round", () => {
   it("are all there in every language, and none was left in English", () => {
-    const say = (t: PlayText) => Object.fromEntries((Object.keys(t) as (keyof PlayText)[]).map((k) => {
+    const say = (t: PlayText): Record<string, string> => Object.fromEntries((Object.keys(t) as (keyof PlayText)[]).flatMap((k) => {
       const v = t[k] as unknown;
-      if (typeof v === "string") return [k, v];
+      if (typeof v === "string") return [[k, v]];
+      if (typeof v === "object") return Object.entries(v as Record<string, string>).map(([sub, words]) => [`${k}.${sub}`, words]);
       const f = v as (...a: unknown[]) => string;
-      return [k, k === "result" ? f(3, 4, 2, 4) : k === "simple" ? [f(0, false), f(3, false), f(8, true)].join("|") : k === "saveTo" || k === "saved" ? f("Ana") : k === "chosen" ? f("Easy", 4) : [f("L"), f("R")].join("|")];
+      return [[k, k === "result" ? f(3, 4, 2, 4) : k === "simple" ? [f(0, false), f(3, false), f(8, true)].join("|") : k === "saveTo" || k === "saved" ? f("Ana") : k === "chosen" ? f("Easy", 4) : [f("L"), f("R")].join("|")]];
     }));
     const en = say(PLAY.en);
     for (const { code: l } of LANGS) {
