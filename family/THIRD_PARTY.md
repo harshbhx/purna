@@ -4,6 +4,7 @@
 |---|---|---|
 | Component patterns from [shadcn/ui](https://ui.shadcn.com) (button, input, label, textarea, badge, card, alert, dialog, table, collapsible), written for Purna's tokens | `web/src/components/ui/` | MIT |
 | [Radix UI](https://www.radix-ui.com) primitives, [lucide](https://lucide.dev) icons | npm dependencies | MIT / ISC |
+| [uqr](https://github.com/unjs/uqr) by Anthony Fu, from Project Nayuki's QR Code generator: the square codes on the family's page, made in the browser | npm dependency | MIT |
 | [three.js](https://threejs.org) for the headset view on `/xr` (WebXR) | npm dependency | MIT |
 | [Jeeliz FaceFilter](https://github.com/jeeliz/jeelizFaceFilter) by WebAR.rocks: the face tracker for "Turn with your head" on `/play`, with its `NN_LIGHT_1` face model. Runs in the browser; loads only when switched on | npm dependency | Apache License 2.0 |
 | [IWER](https://github.com/meta-quest/immersive-web-emulation-runtime), Meta's WebXR emulator, for the emulated Quest 3 in `e2e/xr.spec.ts` | dev dependency, tests only; never shipped | MIT |
