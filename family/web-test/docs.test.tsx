@@ -8,7 +8,7 @@ const show = (id: string) => { history.replaceState(null, "", `/docs#${id}`); re
 
 describe("Docs content", () => {
   it("has the pages a medical-adjacent product needs, each with a review date", () => {
-    expect(DOCS.map((d) => d.id)).toEqual(["overview", "judges", "clinicians", "safety", "setup", "carers", "therapists", "measures", "results", "evidence", "research", "architecture", "glossary", "privacy", "terms", "accessibility", "report"]);
+    expect(DOCS.map((d) => d.id)).toEqual(["overview", "safety", "carers", "therapists", "measures", "setup", "glossary", "clinicians", "evidence", "research", "results", "architecture", "privacy", "terms", "accessibility", "report"]);
     for (const d of DOCS) expect(d.body, d.id).toMatch(/Last reviewed: \d{1,2} \w+ \d{4}\./);
   });
 
@@ -50,26 +50,29 @@ describe("Docs page", () => {
   it("opens the page named in the hash, titles the tab, and marks it in the menu", () => {
     show("privacy");
     expect(screen.getByRole("heading", { level: 1, name: "Privacy" })).toBeTruthy();
-    expect(document.title).toBe("Privacy: Purna docs");
+    expect(document.title).toBe("Privacy: Purna help");
     const menu = screen.getByRole("navigation", { name: "Documentation" });
     expect(within(menu).getByRole("link", { name: "Privacy" }).getAttribute("aria-current")).toBe("page");
     expect(within(menu).getAllByRole("link").filter((a) => a.getAttribute("aria-current") === "page")).toHaveLength(1);
   });
 
-  it("falls back to the overview for an unknown or empty hash", () => {
+  it("falls back to the overview for an unknown or empty hash, which lists every page, families' first", () => {
     show("nope");
-    expect(screen.getByRole("heading", { level: 1, name: "Purna documentation" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1, name: "Help with Purna" })).toBeTruthy();
+    const first = within(screen.getByRole("region", { name: "Start here" })).getAllByRole("link").map((a) => a.getAttribute("href"));
+    expect(first).toEqual(["#safety", "#carers", "#therapists"]);
+    for (const d of DOCS.slice(1)) expect(document.querySelector(`#doc-body section a[href="#${d.id}"]`), d.id).toBeTruthy();
   });
 
   it("follows hash changes, with previous and next links", () => {
     show("safety");
-    expect(within(screen.getByRole("navigation", { name: "Previous and next page" })).getByRole("link", { name: /For clinicians/ })).toBeTruthy();
+    expect(within(screen.getByRole("navigation", { name: "Previous and next page" })).getByRole("link", { name: /Guide for carers/ })).toBeTruthy();
     location.hash = "#setup";
     fireEvent(window, new HashChangeEvent("hashchange"));
     expect(screen.getByRole("heading", { level: 1, name: "Setting up the glasses" })).toBeTruthy();
     const pn = screen.getByRole("navigation", { name: "Previous and next page" });
-    expect(pn.textContent).toContain("Safety");
-    expect(pn.textContent).toContain("Guide for carers");
+    expect(pn.textContent).toContain("What the numbers mean");
+    expect(pn.textContent).toContain("Glossary");
   });
 
   it("shows the emergency note on every page", () => {

@@ -144,9 +144,6 @@ export function Xr() {
       <AppHeader>
         <Button variant="ghost" size="sm" asChild><a href="/docs#safety" className="no-underline">Safety</a></Button>
       </AppHeader>
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[560px] overflow-hidden">
-        <div className="absolute -top-40 right-[-8%] h-[560px] w-[62%] rounded-full bg-[radial-gradient(closest-side,var(--glow),transparent)] blur-3xl" />
-      </div>
       <main id="main" tabIndex={-1} className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col gap-10 px-4 py-10 outline-none sm:px-5 md:py-14">
         {stage !== "done" && (
           <section aria-labelledby="xr-h" className="grid items-center gap-8 lg:grid-cols-[1fr_1.08fr] lg:gap-12">
@@ -214,7 +211,7 @@ export function Xr() {
 
         {/* While the headset session runs: what the headset says, for anyone watching the page, and over a phone's camera view. */}
         <div ref={overlay} id="xr-live" hidden={stage !== "running"}>
-          <Card className="lamp-edge border-transparent shadow-[var(--raise)]">
+          <Card className="shadow-[var(--raise)]">
             <CardContent className="flex flex-col gap-4 pt-6">
               <div className="flex items-center gap-2 text-[13px] font-medium text-muted-foreground">
                 <span className="inline-flex size-2.5 rounded-full bg-primary" aria-hidden="true" />

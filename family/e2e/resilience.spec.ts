@@ -5,9 +5,9 @@ import { watchConsole } from "./helpers";
 test("an unknown address gets a real 404 page with ways back", async ({ page, request }) => {
   expect((await request.get("/this-page-does-not-exist")).status()).toBe(404);
   await page.goto("/this-page-does-not-exist").catch(() => {});
-  await expect(page.getByRole("heading", { level: 1, name: "This lamp isn't here." })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "This lamp isn’t here." })).toBeVisible();
   await expect(page.getByRole("link", { name: "Go to the home page" })).toHaveAttribute("href", "/");
-  await expect(page.getByRole("link", { name: "Try a round" })).toHaveAttribute("href", "/play");
+  await expect(page.locator("main").getByRole("link", { name: "Start a round" })).toHaveAttribute("href", "/play");
 });
 
 test("crawlers are kept out of private views, and the site asks for HTTPS", async ({ request }) => {
@@ -21,7 +21,7 @@ test("crawlers are kept out of private views, and the site asks for HTTPS", asyn
 
 test("nothing spills sideways on a 320 px screen (400% zoom)", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
-  for (const path of ["/", "/play", "/doctor#demo", "/docs", "/join"]) {
+  for (const path of ["/", "/for-families", "/for-therapists", "/devices", "/about", "/family", "/play", "/xr", "/doctor#demo", "/docs", "/join"]) {
     await page.goto(path);
     await page.waitForTimeout(600);
     const spill = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -50,7 +50,7 @@ test("with browser storage blocked, every page still opens", async ({ browser })
     Object.defineProperty(window, "localStorage", { get: blocked });
     Object.defineProperty(window, "sessionStorage", { get: blocked });
   });
-  for (const path of ["/", "/play", "/doctor#demo", "/docs"]) {
+  for (const path of ["/", "/for-families", "/devices", "/family", "/play", "/doctor#demo", "/docs"]) {
     await page.goto(path);
     await expect(page.locator("h1").first()).toBeVisible();
   }

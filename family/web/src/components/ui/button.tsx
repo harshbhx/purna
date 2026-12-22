@@ -4,15 +4,15 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl text-[15px] font-semibold transition-[background,color,box-shadow,transform,filter] duration-200 outline-none select-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 active:translate-y-px [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl text-[16px] font-semibold transition-[background,color,transform,filter] duration-150 outline-none select-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 active:translate-y-px [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground shadow-[inset_0_1px_0_rgb(255_255_255/.28),0_1px_2px_var(--shade),0_12px_30px_-12px_var(--glow)] hover:brightness-[1.07] hover:shadow-[inset_0_1px_0_rgb(255_255_255/.3),0_1px_2px_var(--shade),0_16px_36px_-12px_var(--glow)]",
-        outline: "border border-[var(--edge)] bg-[color-mix(in_oklch,var(--card)_72%,transparent)] text-foreground shadow-[0_1px_2px_var(--shade)] backdrop-blur-md hover:bg-card",
+        default: "bg-primary text-primary-foreground hover:brightness-[1.08]",
+        outline: "border border-input bg-card text-foreground hover:bg-muted",
         ghost: "text-foreground hover:bg-muted",
-        flame: "bg-flame text-[oklch(0.17_0.045_280)] shadow-[inset_0_1px_0_rgb(255_255_255/.35),0_12px_32px_-10px_var(--glow)] hover:brightness-105",
-        night: "border border-white/15 bg-white/5 text-night-foreground hover:bg-white/10",
+        flame: "bg-flame text-[oklch(0.2_0.03_50)] hover:brightness-[1.07]",
+        night: "border border-white/40 bg-black/20 text-night-foreground hover:bg-white/10",
         destructive: "bg-danger text-white hover:bg-danger/90 dark:text-[#2a1212]",
         "destructive-outline": "border border-danger/40 bg-card text-danger hover:bg-danger-bg",
         link: "h-auto px-0 text-link underline underline-offset-4 hover:opacity-80",
@@ -20,7 +20,9 @@ const buttonVariants = cva(
       size: {
         default: "h-11 px-4",
         sm: "h-9 px-3.5 text-sm",
-        lg: "h-12 px-6 text-base",
+        // The two big ones wrap rather than spill: the same label can be twice as long in French.
+        lg: "min-h-12 max-w-full shrink px-6 py-2 text-center text-[17px] leading-tight whitespace-normal",
+        xl: "min-h-[60px] max-w-full shrink rounded-2xl px-8 py-2.5 text-center text-[19px] leading-tight whitespace-normal",
         icon: "size-11",
       },
     },

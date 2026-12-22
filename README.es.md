@@ -23,7 +23,7 @@
 
 **[Mira la película (2:59)](https://youtu.be/00wMHZuHJaA)**, con voz y subtítulos en español: en YouTube, ⚙ Configuración → Pista de audio → Español.
 
-[Para el jurado](JUDGES.md) &nbsp;·&nbsp; [Qué lo hace distinto](#distinto) &nbsp;·&nbsp; [Una sesión](#sesion) &nbsp;·&nbsp; [Cifras](#cifras) &nbsp;·&nbsp; [Investigación](#investigacion) &nbsp;·&nbsp; [Cómo está hecho](#construccion) &nbsp;·&nbsp; [Accesibilidad](ACCESSIBILITY.md)
+[Qué lo hace distinto](#distinto) &nbsp;·&nbsp; [Una sesión](#sesion) &nbsp;·&nbsp; [Cifras](#cifras) &nbsp;·&nbsp; [Investigación](#investigacion) &nbsp;·&nbsp; [Cómo está hecho](#construccion) &nbsp;·&nbsp; [Accesibilidad](ACCESSIBILITY.md)
 
 </div>
 

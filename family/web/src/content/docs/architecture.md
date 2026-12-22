@@ -38,7 +38,7 @@ A Cloudflare Worker with a D1 database, at purna.byharsh.cv:
 
 ## The website
 
-React 18, Vite and Tailwind, with components after shadcn/ui, built into static files the same Worker serves. The evening sky on the home page is plain CSS that only moves on the graphics card, so the page stays light on older laptops and phones. Strict content security policy: scripts only from the site itself, no third-party scripts, no cookies. The 3D table uses three.js, downloaded only when that view opens. Light and dark follow your system or the switch in the header; the family's screens also work in Hindi.
+React 18, Vite and Tailwind, with components after shadcn/ui, built into static files the same Worker serves. The lamp-lit table on the home page is a real 3D scene, drawn once per light in Blender; the page adds those lights together on the graphics card, so any lamp can be lit, and a still picture stands in where that isn't possible. Strict content security policy: scripts only from the site itself, no third-party scripts, no cookies. The 3D table uses three.js, downloaded only when that view opens. Light and dark follow your system or the choice at the foot of every page; the public pages and the family's screens work in English, Español, Français, Português and हिन्दी, following the browser's language.
 
 ## Tests and releases
 
@@ -46,7 +46,7 @@ React 18, Vite and Tailwind, with components after shadcn/ui, built into static 
 |---|---|---|
 | Engine and patient bench | 90 | Layout rules, hint timing, beam fading, every measure, the attention map, the next-session choice, the sounds |
 | Server and database | 86 | Every route and error, field-by-field checks, the engine-to-server contract, rate limits, clean-up, the therapist plan |
-| Website components | 74 | Charts, replays, dashboards, the therapist view, the browser table, docs, Hindi and Spanish, themes |
+| Website components | 128 | Charts, replays, dashboards, the therapist view, the browser table, docs, Hindi and Spanish, themes |
 | End to end, phone and desktop | 51 | Every family and therapist flow in real Chrome, a keyboard-only walk, accessibility scans in light and dark |
 
 Every change goes through an issue and a pull request; GitHub runs the tests that change affects (all of them when it touches the shared engine), and all 401 again on main. Cloudflare then builds and deploys the site from the main branch, and a check confirms the live site after each release and once a day.
@@ -57,4 +57,4 @@ Snap Spectacles and Lens Studio; CLAD and the Lens Studio MCP; Cloudflare Worker
 
 Source: [github.com/harshbhx/purna](https://github.com/harshbhx/purna) (MIT licence).
 
-Last reviewed: 3 December 2026.
+Last reviewed: 22 December 2026.

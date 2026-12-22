@@ -4,7 +4,6 @@ import { AppHeader } from "@/components/purna/app-header";
 import { Replay } from "@/components/purna/replay";
 import { TrendChart } from "@/components/purna/trend-chart";
 import { AttentionOverTime } from "@/components/purna/attention-over-time";
-import CountUp from "@/components/reactbits/CountUp";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -23,12 +22,11 @@ import { briefOf, chooseNext, HINT_DELAYS, PRESET_CHOICES, suggestNext } from ".
 import { absoluteCoc } from "../../../../Assets/Scripts/Core/Metrics";
 import { ReferenceCard } from "@/components/purna/reference-card";
 import type { DoctorData, Note, Plan, SessionJson } from "@/lib/types";
-import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { SkipLink } from "@/components/purna/skip-link";
 import { termLinker } from "@/lib/terms";
 
 const TOKEN_KEY = "purna.doctorToken";
-/** /doctor#demo: the same view filled with the labelled demo sessions, so anyone (judges included) can see it. */
+/** /doctor#demo: the same view filled with the labelled demo sessions, so anyone can see it. */
 const isDemo = () => typeof location !== "undefined" && (location.hash === "#demo" || location.hash === "#played");
 /** /doctor#played: the sessions you played on /play in this tab, shown as a therapist would see them. */
 const isPlayed = () => typeof location !== "undefined" && location.hash === "#played";
@@ -80,7 +78,6 @@ const GLOSSARY: [string, string][] = [
 ];
 
 export function Doctor() {
-  const reduce = useReducedMotion();
   const [demo] = useState(isDemo);
   const [token] = useState(readToken);
   const [data, setData] = useState<DoctorData | null>(null);
@@ -245,7 +242,7 @@ export function Doctor() {
                     <p className="m-0 text-[13px] text-muted-foreground">{t.l}</p>
                     <p className="m-0 mt-1.5 text-[26px] font-semibold tracking-[-0.02em] tabular-nums">
                       {t.a !== null && <>{t.a.toFixed(t.d)}{t.suf} → </>}
-                      {reduce ? t.b.toFixed(t.d) : <CountUp to={Number(t.b.toFixed(t.d))} decimals={t.d} duration={1.2} />}{t.suf}
+                      {t.b.toFixed(t.d)}{t.suf}
                     </p>
                     <p className="m-0 mt-1 text-[13px] text-muted-foreground">{t.sub}</p>
                   </CardContent></Card>

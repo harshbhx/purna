@@ -63,7 +63,7 @@ export function SummarySheet({ name, sessions, plan, notes, note, source = "Snap
     <article id="summary-sheet" aria-hidden="true" className="summary-sheet">
       <header className="ss-letter">
         <div className="ss-brand">
-          <DiyaMark animated={false} className="ss-mark" />
+          <DiyaMark className="ss-mark" />
           <div>
             <p className="ss-word">Purna <span lang="hi">पूर्ण</span></p>
             <p className="ss-kicker">Practice report for spatial neglect</p>

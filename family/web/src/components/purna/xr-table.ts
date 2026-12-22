@@ -700,7 +700,7 @@ function makeCaption() {
   tex.anisotropy = 4;
   const mesh = new Mesh(new PlaneGeometry(0.52, 0.52 * (288 / 1024)), new MeshBasicMaterial({ map: tex, transparent: true, depthTest: false, side: DoubleSide, toneMapped: false }));
   mesh.renderOrder = 20;
-  const font = (w: number, px: number) => `${w} ${px}px "Geist Variable", Mukta, system-ui, sans-serif`;
+  const font = (w: number, px: number) => `${w} ${px}px "Atkinson Hyperlegible Next Variable", Mukta, system-ui, sans-serif`;
   function set(title: string, detail: string) {
     g.clearRect(0, 0, c.width, c.height);
     roundRect(g, 6, 6, c.width - 12, c.height - 12, 44);
@@ -764,7 +764,7 @@ function makeButton(label: string) {
     g.fillStyle = CREAM;
     roundRect(g, 86, 66, 44, 44, 8);
     g.fill();
-    g.font = `650 60px "Geist Variable", Mukta, system-ui, sans-serif`;
+    g.font = `650 60px "Atkinson Hyperlegible Next Variable", Mukta, system-ui, sans-serif`;
     g.textBaseline = "middle";
     g.textAlign = "left";
     g.fillText(label, 156, 90);

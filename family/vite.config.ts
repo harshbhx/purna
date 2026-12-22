@@ -30,6 +30,11 @@ export default defineConfig({
     rollupOptions: {
       input: {
         index: resolve(web, "index.html"),
+        families: resolve(web, "for-families.html"),
+        therapists: resolve(web, "for-therapists.html"),
+        devices: resolve(web, "devices.html"),
+        about: resolve(web, "about.html"),
+        family: resolve(web, "family.html"),
         doctor: resolve(web, "doctor.html"),
         join: resolve(web, "join.html"),
         docs: resolve(web, "docs.html"),
@@ -38,18 +43,18 @@ export default defineConfig({
         install: resolve(web, "install.html"),
         notfound: resolve(web, "404.html"),
       },
-      // Named library chunks: the landing, dashboard and therapist pages share them from the browser cache.
+      // Named library chunks, shared by every page from the browser cache.
       output: {
         manualChunks(id) {
           if (!id.includes("node_modules")) return undefined;
           if (/[\\/](react|react-dom|scheduler)[\\/]/.test(id)) return "react";
-          if (/[\\/](motion|motion-dom|motion-utils|framer-motion)[\\/]/.test(id)) return "motion";
           // three.js stays in its own chunk, fetched only when the 3D glasses view opens on /play.
           // The headset view's extras (the reflection room) only load on /xr.
           if (/[\\/]three[\\/]examples[\\/]/.test(id)) return "three-xr";
           if (/[\\/]three[\\/]/.test(id)) return "three";
-          // The hero's sky shader loads after first paint, in its own chunk.
           if (id.includes("@radix-ui") || id.includes("@floating-ui") || id.includes("react-remove-scroll")) return "radix";
+          // Markdown is only for the help pages.
+          if (/[\\/](react-markdown|remark-[^\\/]+|rehype-[^\\/]+|micromark[^\\/]*|mdast-[^\\/]+|hast-[^\\/]+|unist-[^\\/]+|unified|vfile[^\\/]*|property-information|html-url-attributes|character-entities[^\\/]*|decode-named-character-reference|space-separated-tokens|comma-separated-tokens|devlop|trough|bail|ccount|longest-streak|markdown-table|zwitch|escape-string-regexp|estree-util-is-identifier-name|inline-style-parser|style-to-object|style-to-js|trim-lines|is-plain-obj|extend|debug|ms)[\\/]/.test(id)) return "markdown";
           return "vendor";
         },
       },

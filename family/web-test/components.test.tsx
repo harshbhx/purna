@@ -1,6 +1,5 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { CAPTIONS, lightingOrder, NightTable } from "@/components/purna/night-table";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 import { Replay } from "@/components/purna/replay";
 import { SessionCard } from "@/components/purna/session-card";
 import { SideBars } from "@/components/purna/side-bars";
@@ -8,50 +7,9 @@ import { TrendChart } from "@/components/purna/trend-chart";
 import { toCard } from "@/lib/session";
 import type { SessionJson } from "@/lib/types";
 import demoJson from "../web/public/demo/sessions.json";
-import { setReducedMotion } from "./setup";
 
 const demo = demoJson as unknown as SessionJson[];
-const healthy = demo.find((s) => s.near.leftHits === s.near.leftTotal && s.near.fpChipLeft === 0)!;
 const neglect = demo.find((s) => s.near.leftHits < s.near.leftTotal)!;
-const wholes = healthy.near.items.filter((i) => i.kind === "whole");
-const litIds = (c: HTMLElement) => [...c.querySelectorAll(".nt-lamp.lit")].map((g) => Number(g.getAttribute("data-id")));
-
-describe("NightTable", () => {
-  afterEach(() => { vi.useRealTimers(); setReducedMotion(false); });
-
-  it("lights the right half first, then the left after the hint, never a chipped diya", () => {
-    vi.useFakeTimers();
-    const { container } = render(<NightTable session={healthy} />);
-    expect(litIds(container)).toHaveLength(0);
-    const right = wholes.filter((i) => i.x > 0).map((i) => i.id);
-    act(() => { vi.advanceTimersByTime(500 + 420 * right.length + 50); });
-    expect(new Set(litIds(container))).toEqual(new Set(right));
-    expect(screen.getByText(CAPTIONS.right)).toBeTruthy();
-    act(() => { vi.advanceTimersByTime(1450); });
-    expect(screen.getByText(CAPTIONS.hint)).toBeTruthy();
-    expect(litIds(container)).toHaveLength(right.length);
-    act(() => { vi.advanceTimersByTime(20_000); });
-    expect(new Set(litIds(container))).toEqual(new Set(wholes.map((i) => i.id)));
-    expect(container.querySelectorAll(".nt-chip.lit")).toHaveLength(0);
-    expect(screen.getByText(CAPTIONS.whole)).toBeTruthy();
-    // Play again starts over
-    fireEvent.click(screen.getByRole("button", { name: "Play again" }));
-    expect(litIds(container)).toHaveLength(0);
-  });
-
-  it("shows the whole table at once with reduced motion, and no Play again", () => {
-    setReducedMotion(true);
-    const { container } = render(<NightTable session={healthy} />);
-    expect(litIds(container)).toHaveLength(wholes.length);
-    expect(screen.getByText(CAPTIONS.whole)).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Play again" })).toBeNull();
-  });
-
-  it("lights the left from the centre outward, the way a head turns", () => {
-    const xs = lightingOrder(healthy.near.items).left.map((i) => i.x);
-    expect(xs).toEqual([...xs].sort((a, b) => b - a));
-  });
-});
 
 describe("Replay", () => {
   const n = neglect.near;

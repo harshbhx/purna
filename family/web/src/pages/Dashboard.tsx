@@ -1,9 +1,8 @@
-import { ChevronDown, Copy, FileUp, Languages, LogOut, Play, Share2, Trash2, UserPlus } from "lucide-react";
+import { ChevronDown, Copy, FileUp, LogOut, Play, Share2, Trash2, UserPlus } from "lucide-react";
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { AppHeader } from "@/components/purna/app-header";
 import { Replay } from "@/components/purna/replay";
 import { SessionCard } from "@/components/purna/session-card";
-import { SiteFooter } from "@/components/purna/site-footer";
 import { TrendChart } from "@/components/purna/trend-chart";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -19,7 +18,9 @@ import { daysSince, fmtDate, fmtWhen } from "@/lib/format";
 import { dayToDay, measures, patientSide, therapistRows } from "@/lib/session";
 import type { Me, SessionJson, Share } from "@/lib/types";
 import { SkipLink } from "@/components/purna/skip-link";
-import { getLang, LangContext, measuresIn, presetName, saveLang, STRINGS, summaryOf, numbersOf, type Lang, LANGS, locale } from "@/lib/i18n";
+import { SiteFooter } from "@/components/site/footer";
+import { useSite } from "@/components/site/site";
+import { LangContext, measuresIn, presetName, STRINGS, summaryOf, numbersOf, locale } from "@/lib/i18n";
 
 type Msg = { kind: "success" | "danger" | "warn"; text: string } | null;
 type Panel = null | "share" | "invite" | "import" | "delete";
@@ -45,10 +46,10 @@ export function Dashboard(props: {
   onReload: () => Promise<void>;
   onSignOut: () => void;
   onDeleted: () => void;
+  onLeaveExample: () => void;
 }) {
-  const [lang, setLang] = useState<Lang>(getLang);
+  const { lang } = useSite();
   const t = STRINGS[lang];
-  useEffect(() => { document.documentElement.lang = lang; return () => { document.documentElement.lang = "en"; }; }, [lang]);
   const { me, demo, familyKey, sessionsById } = props;
   const [open, setOpen] = useState<SessionJson | null>(null);
   const [panel, setPanel] = useState<Panel>(null);
@@ -137,16 +138,9 @@ export function Dashboard(props: {
     <div id="dash" lang={lang} className="flex min-h-dvh flex-col bg-surface">
       <SkipLink />
       <AppHeader>
-        <label className="lang-select inline-flex h-9 items-center gap-1.5 rounded-lg px-2 text-[14px] hover:bg-muted">
-          <Languages className="size-4 text-muted-foreground" aria-hidden="true" />
-          <span className="sr-only">{t.language}</span>
-          <select id="lang-select" value={lang} onChange={(ev) => { const next = ev.target.value as Lang; saveLang(next); setLang(next); }} className="cursor-pointer bg-transparent outline-none focus-visible:ring-2 focus-visible:ring-ring">
-            {LANGS.map((l) => <option key={l.code} value={l.code} lang={l.code}>{l.name}</option>)}
-          </select>
-        </label>
         {demo && <Badge id="demo-badge" variant="warn" className="hidden sm:inline-flex">{t.example}</Badge>}
         {!demo && <Button variant="ghost" size="sm" onClick={props.onSignOut}><LogOut />{t.signOut}</Button>}
-        {demo && <Button variant="outline" size="sm" asChild><a href="/#code" className="no-underline">{t.pairGlasses}</a></Button>}
+        {demo && <Button variant="outline" size="sm" onClick={props.onLeaveExample}>{t.pairGlasses}</Button>}
       </AppHeader>
 
       <main id="main" tabIndex={-1} className="outline-none mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-8 sm:px-5 md:py-10">
@@ -211,7 +205,7 @@ export function Dashboard(props: {
           </div>
         </div>
       </main>
-      <SiteFooter />
+      <SiteFooter plain />
 
       {/* Session detail */}
       <Dialog open={!!open} onOpenChange={(o) => !o && setOpen(null)}>

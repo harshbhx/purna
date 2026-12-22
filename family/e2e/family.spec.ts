@@ -7,10 +7,10 @@ test("the whole family loop: pair, see, share with the doctor, get a note back, 
   const code = await sendDemoSessions(request);
 
   // Pair, typing the code loosely as a parent would.
-  await page.goto("/");
+  await page.goto("/family");
   await page.getByLabel("Code", { exact: true }).fill(code.toLowerCase().replace("-", " "));
   await page.getByLabel("What do you call them?").fill("Papa");
-  await page.getByRole("button", { name: "See their practice" }).click();
+  await page.getByRole("button", { name: "Open the page" }).click();
   await expect(page.getByRole("heading", { name: /Papa.s practice/ })).toBeVisible();
   await expect(page.locator("#dash .session-card")).toHaveCount(9);
   await expect(page.locator("#demo-badge")).toHaveCount(0);
@@ -61,7 +61,7 @@ test("the whole family loop: pair, see, share with the doctor, get a note back, 
   await page.getByLabel("Type “Papa” to confirm").fill("papa");
   await page.getByRole("dialog").getByRole("button", { name: "Delete everything" }).click();
   await expect(page.getByText("Everything is deleted.")).toBeVisible();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("Look left. Practice noticing the left side, at home.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("Open your family page");
 
   await doctor.reload();
   await expect(doctor.getByRole("alert")).toHaveText("This link has expired. Ask the family for a new one.");

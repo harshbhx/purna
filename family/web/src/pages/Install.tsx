@@ -3,14 +3,14 @@
 // one command to paste. The zip can also be downloaded by hand, after the same plain warning.
 import { Apple, Check, Copy, Download, FileCode2, Laptop, MonitorSmartphone, Play as PlayIcon } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
-import { AppHeader } from "@/components/purna/app-header";
-import { LanguageButton, useSiteLang } from "@/components/purna/language";
-import { SiteFooter } from "@/components/purna/site-footer";
 import { SkipLink } from "@/components/purna/skip-link";
+import { SiteFooter } from "@/components/site/footer";
+import { SiteHeader } from "@/components/site/header";
+import { useSite } from "@/components/site/site";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import type { Lang } from "@/lib/i18n";
+import type { Lang } from "@/lib/lang";
 import { cn } from "@/lib/utils";
 
 type Os = "mac" | "win" | "other";
@@ -156,7 +156,7 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
 }
 
 export function Install() {
-  const [lang, setLang] = useSiteLang();
+  const { lang } = useSite();
   const t = S[lang];
   const [os, setOs] = useState<Os>("mac");
   useEffect(() => setOs(detectOs()), []);
@@ -171,10 +171,7 @@ export function Install() {
   return (
     <div className="relative flex min-h-dvh flex-col bg-background">
       <SkipLink />
-      <AppHeader><LanguageButton lang={lang} onChange={setLang} /></AppHeader>
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[480px] overflow-hidden">
-        <div className="absolute -top-48 right-[-10%] h-[460px] w-[55%] rounded-full bg-[radial-gradient(closest-side,var(--glow),transparent)] blur-3xl" />
-      </div>
+      <SiteHeader />
       <main id="main" tabIndex={-1} lang={lang} className="relative mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-4 py-10 outline-none sm:px-5 md:py-14">
         <div>
           <h1 className="display m-0 text-[38px] leading-[1.04] font-semibold text-balance md:text-[52px]">{t.title}</h1>
@@ -194,7 +191,7 @@ export function Install() {
         </div>
 
         {desk ? (
-          <Card className="lamp-edge border-transparent shadow-[var(--raise)]">
+          <Card className="shadow-[var(--raise)]">
             <CardContent className="pt-6">
               <ol role="list" className="m-0 flex list-none flex-col gap-8 p-0">
                 <Step n={1} title={t.before}>
@@ -216,7 +213,7 @@ export function Install() {
             </CardContent>
           </Card>
         ) : (
-          <Card className="lamp-edge border-transparent shadow-[var(--raise)]">
+          <Card className="shadow-[var(--raise)]">
             <CardContent className="flex flex-col items-start gap-4 pt-6">
               <h2 className="m-0 text-[22px] font-semibold">{t.other}</h2>
               <p className="m-0 text-[17px] text-muted-foreground">{t.otherLine}</p>
@@ -243,7 +240,7 @@ export function Install() {
         </section>
         <p className="m-0 text-[15px] text-muted-foreground">{t.notDevice}</p>
       </main>
-      <SiteFooter compact />
+      <SiteFooter plain />
     </div>
   );
 }

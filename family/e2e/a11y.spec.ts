@@ -17,15 +17,20 @@ for (const scheme of ["light", "dark"] as const) {
   test.describe(`${scheme} mode`, () => {
     test.use({ colorScheme: scheme, contextOptions: { reducedMotion: "reduce" } });
 
-    test("the landing page", async ({ page }) => {
-      await page.goto("/");
-      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-      await scan(page, "landing");
-      const tab = page.getByRole("tab", { name: /each diya/ });
-      await tab.click();
-      await expect(tab).toHaveAttribute("aria-selected", "true");
-      await expect(page.getByRole("tab", { selected: false }).first()).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-      await scan(page, "explainer, object-neglect tab", "#read");
+    test("every public page, and the phone menu", async ({ page, isMobile }) => {
+      test.setTimeout(90_000);
+      for (const path of ["/", "/for-families", "/for-therapists", "/devices", "/about", "/family"]) {
+        await page.goto(path);
+        await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+        if (path === "/") await page.getByRole("slider").click();      // with the line test answered
+        await page.waitForTimeout(300);
+        await scan(page, path);
+      }
+      if (isMobile) {
+        await page.getByRole("button", { name: "Menu" }).click();
+        await expect(page.getByRole("dialog")).toBeVisible();
+        await scan(page, "menu", "[role=dialog]");
+      }
     });
 
     test("the install page, with its warning before the zip", async ({ page }) => {
@@ -36,19 +41,15 @@ for (const scheme of ["light", "dark"] as const) {
       await scan(page, "install");
     });
 
-    test("the language chooser, and the landing page in Hindi", async ({ page }) => {
+    test("the home page in Hindi", async ({ page }) => {
       await page.goto("/");
-      await page.getByRole("button", { name: "Languages" }).first().click();
-      await expect(page.getByRole("dialog")).toBeVisible();
-      await scan(page, "language chooser", "[role=dialog]");
-      await page.getByRole("button", { name: "हिन्दी" }).click();
+      await page.locator("#footer-language").selectOption("hi");
       await expect(page.locator("html")).toHaveAttribute("lang", "hi");
-      await scan(page, "landing in Hindi");
+      await scan(page, "home in Hindi");
     });
 
     test("the example dashboard and a session", async ({ page }) => {
-      await page.goto("/");
-      await page.getByRole("button", { name: "See an example" }).first().click();
+      await page.goto("/family#example");
       await expect(page.getByRole("heading", { name: /Papa.s practice/ })).toBeVisible();
       await scan(page, "example dashboard");
       await page.locator("#latest .session-card").click();
@@ -102,8 +103,7 @@ for (const scheme of ["light", "dark"] as const) {
     });
 
     test("the example dashboard in Hindi", async ({ page }) => {
-      await page.goto("/");
-      await page.getByRole("button", { name: "See an example" }).first().click();
+      await page.goto("/family#example");
       await page.getByRole("combobox", { name: "Language" }).selectOption("hi");
       await expect(page.getByRole("heading", { name: "Papa का अभ्यास" })).toBeVisible();
       await scan(page, "example dashboard in Hindi");

@@ -23,7 +23,7 @@
 
 **[फ़िल्म देखें (2:59)](https://youtu.be/00wMHZuHJaA)**, हिन्दी आवाज़ और उपशीर्षक के साथ: YouTube पर ⚙ सेटिंग्स → ऑडियो ट्रैक → हिन्दी चुनें।
 
-[जजों के लिए](JUDGES.md) &nbsp;·&nbsp; [क्या अलग है](#alag) &nbsp;·&nbsp; [एक सत्र](#satra) &nbsp;·&nbsp; [आँकड़े](#ankde) &nbsp;·&nbsp; [शोध](#shodh) &nbsp;·&nbsp; [कैसे बना](#bana) &nbsp;·&nbsp; [सुलभता](ACCESSIBILITY.md)
+[क्या अलग है](#alag) &nbsp;·&nbsp; [एक सत्र](#satra) &nbsp;·&nbsp; [आँकड़े](#ankde) &nbsp;·&nbsp; [शोध](#shodh) &nbsp;·&nbsp; [कैसे बना](#bana) &nbsp;·&nbsp; [सुलभता](ACCESSIBILITY.md)
 
 </div>
 

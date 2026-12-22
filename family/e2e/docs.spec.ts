@@ -2,7 +2,7 @@
 import { expect, test } from "@playwright/test";
 import { watchConsole } from "./helpers";
 
-const PAGES = ["overview", "judges", "clinicians", "safety", "setup", "carers", "therapists", "measures", "results", "evidence", "research", "architecture", "glossary", "privacy", "terms", "accessibility", "report"];
+const PAGES = ["overview", "clinicians", "safety", "setup", "carers", "therapists", "measures", "results", "evidence", "research", "architecture", "glossary", "privacy", "terms", "accessibility", "report"];
 
 test("the footer's Safety link opens the safety page", async ({ page }) => {
   await page.goto("/");
@@ -25,7 +25,7 @@ test("every page loads without errors and without sideways scroll on a small pho
 
 test("moving between pages updates the menu, the title and the page", async ({ page, isMobile }) => {
   await page.goto("/docs");
-  await expect(page.getByRole("heading", { level: 1, name: "Purna documentation" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Help with Purna" })).toBeVisible();
   const menu = page.getByRole("navigation", { name: "Documentation" });
   if (isMobile) {
     // On a phone the pages fold into one button that says where you are.
@@ -34,7 +34,7 @@ test("moving between pages updates the menu, the title and the page", async ({ p
   }
   await menu.getByRole("link", { name: "Guide for therapists" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Guide for therapists" })).toBeVisible();
-  await expect(page).toHaveTitle("Guide for therapists: Purna docs");
+  await expect(page).toHaveTitle("Guide for therapists: Purna help");
   if (isMobile) {
     await expect(menu).toBeHidden();
     await expect(page.getByRole("button", { name: /Guide for therapists/ })).toHaveAttribute("aria-expanded", "false");

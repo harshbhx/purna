@@ -9,7 +9,6 @@ A Snap Spectacles Lens for people who stop noticing one side of the world after 
 [![Watch the film: 2:59, in five languages](https://img.shields.io/badge/Watch%20the%20film-2%3A59%20%C2%B7%205%20languages-B91C1C?style=for-the-badge&labelColor=17140f&logo=youtube&logoColor=white)](https://youtu.be/00wMHZuHJaA)
 [![Try the table in your browser](https://img.shields.io/badge/Try%20the%20table-in%20your%20browser-c2410c?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/play)
 [![Open in Lens Studio: one step](https://img.shields.io/badge/%E2%AC%87%20Open%20in%20Lens%20Studio-one%20step-E8A33D?style=for-the-badge&labelColor=17140f)](https://purna.byharsh.cv/install)
-[![For judges: start here](https://img.shields.io/badge/For%20judges-start%20here-1f6feb?style=for-the-badge&labelColor=17140f)](JUDGES.md)
 
 [![CI](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/ci.yml?branch=main&style=flat-square&label=CI&logo=githubactions&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/ci.yml)
 [![Live site](https://img.shields.io/github/actions/workflow/status/harshbhx/purna/live.yml?branch=main&style=flat-square&label=live%20site&logo=cloudflare&logoColor=white&labelColor=17140f)](https://github.com/harshbhx/purna/actions/workflows/live.yml)

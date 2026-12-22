@@ -1,11 +1,11 @@
 // The family dashboard's tools against a fake server: share and stop sharing, invite, import, delete.
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { App } from "@/App";
 import { clearKey, setKey } from "@/lib/api";
 import { logLine } from "../../Assets/Scripts/Core/Report";
 import { toCard } from "@/lib/session";
 import type { SessionJson } from "@/lib/types";
+import { Family } from "@/pages/Family";
 import demoJson from "../web/public/demo/sessions.json";
 import { setReducedMotion } from "./setup";
 
@@ -38,12 +38,12 @@ function fakeServer(over: Partial<Record<string, (c: Call) => Response>> = {}) {
 }
 
 async function openDash() {
-  render(<App demo={demo} />);
+  render(<Family />);
   await screen.findByRole("heading", { name: "Nani’s practice" });
 }
 
 describe("Dashboard tools", () => {
-  beforeEach(() => { clearKey(); setKey(KEY); setReducedMotion(true); history.replaceState(null, "", "/"); });
+  beforeEach(() => { clearKey(); setKey(KEY); setReducedMotion(true); history.replaceState(null, "", "/family"); });
   afterEach(() => { vi.unstubAllGlobals(); setReducedMotion(false); clearKey(); });
 
   it("makes a 7-day doctor link with the family key, lists it, and stops it", async () => {
@@ -103,7 +103,7 @@ describe("Dashboard tools", () => {
     expect(calls.filter((c) => c.path === "/api/v1/me").length).toBe(before + 1);
   });
 
-  it("deletes only with the exact name, then lands back home with a plain message", async () => {
+  it("deletes only with the exact name, then goes back to the code form with a plain message", async () => {
     const calls = fakeServer();
     await openDash();
     fireEvent.click(screen.getByRole("button", { name: /Delete everything/ }));

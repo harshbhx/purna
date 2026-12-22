@@ -26,11 +26,11 @@ Purna is for people living with the effects of a stroke, and for their families 
 ## Known gaps
 
 - Messages that come from the server, such as some errors, are still in English only.
-- The landing page, the therapist view and the printed summary are in English only.
+- These help pages, the therapist view, the printed summary and the browser table are in English only. The other pages are in English, Español, Français, Português and हिन्दी.
 - The Lens hasn't been tried by people with neglect yet, so its accessibility on real glasses is unproven.
 
 ## Tell us
 
 If anything is hard to use, please tell us: [Report a problem](#report). We'll try to fix it, or find another way to get you what you need.
 
-Last reviewed: 29 November 2026.
+Last reviewed: 22 December 2026.

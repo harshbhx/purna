@@ -1,7 +1,5 @@
 // The search path on the table, seen from above: lit diyas numbered in order and joined by a thread,
 // missed whole diyas dashed, chipped diyas as open rings with their gap.
-import { m } from "motion/react";
-import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import type { SessionJson } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n";
@@ -18,7 +16,6 @@ export function chippedPath(cx: number, cy: number, r: number, side: "L" | "R" |
 }
 
 export function Replay({ session, animate = true, replayKey = 0, attention = true, className }: { session: SessionJson; animate?: boolean; replayKey?: number; attention?: boolean; className?: string }) {
-  const reduce = useReducedMotion();
   const near = session.near;
   const r = (SIZE_CM[session.settings?.preset] ?? 6) / 2;
   const byId = new Map(near.items.map((it) => [it.id, it]));
@@ -26,7 +23,6 @@ export function Replay({ session, animate = true, replayKey = 0, attention = tru
   const chippedLit = new Set(near.events.filter((e) => e.r === "chipped").map((e) => e.id));
   const slips = new Set(near.events.filter((e) => e.r === "chipped" && e.slip).map((e) => e.id));
   const lit = new Set(order.map((it) => it.id));
-  const draw = animate && !reduce;
   const tr = useT();
   const missedL = near.leftTotal - near.leftHits, missedR = near.rightTotal - near.rightHits;
   const attn = attention ? session.head?.attention : undefined;
@@ -57,13 +53,12 @@ export function Replay({ session, animate = true, replayKey = 0, attention = tru
         ),
       )}
       {order.length > 1 && (
-        <m.polyline
+        <polyline
           key={replayKey}
           points={order.map((it) => `${it.x},${it.u}`).join(" ")}
-          className="thread"
-          initial={draw ? { pathLength: 0 } : false}
-          animate={{ pathLength: 1 }}
-          transition={{ duration: Math.min(4, 0.4 * order.length), ease: "easeInOut" }}
+          pathLength={1}
+          className={cn("thread", animate && "draws")}
+          style={animate ? { animationDuration: `${Math.min(4, 0.4 * order.length)}s` } : undefined}
         />
       )}
       {/* Lit diyas sit on top of the thread so their numbers stay readable. */}
