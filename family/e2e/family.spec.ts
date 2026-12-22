@@ -50,7 +50,7 @@ test("the whole family loop: pair, see, share with the doctor, get a note back, 
 
   await doctor.getByLabel("Add a note for the family").fill("Good effort. Try hint delay 4 s next week.");
   await doctor.getByRole("button", { name: "Save note" }).click();
-  await expect(doctor.getByRole("status")).toContainText("Saved");
+  await expect(doctor.locator("#note-form").getByRole("status")).toContainText("Saved");
 
   await page.reload();
   await expect(page.locator("#notes .note")).toContainText("Try hint delay 4 s next week.");

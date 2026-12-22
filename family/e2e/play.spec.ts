@@ -376,8 +376,8 @@ test("the therapist chooses the next round; the family sees it and plays it, and
   await form.getByRole("radio", { name: "Easy" }).check();
   await form.getByRole("radio", { name: "4 s" }).check();
   await form.getByRole("radio", { name: "Right" }).check();
-  await form.getByRole("button", { name: "Set next session" }).click();
-  await expect(form).toContainText("Saved. The next session will be Easy, bell and beam, hint after 4 s adapting to their pace, right side.");
+  await form.getByRole("button", { name: "Set the next round" }).click();
+  await expect(form).toContainText("Saved. The next round will be Easy, bell and beam, hint after 4 s adapting to their pace, right side.");
   await expect(doctor.locator("#next-step")).toContainText("Set by you");
 
   await page.reload();
@@ -397,9 +397,9 @@ test("the therapist chooses the next round; the family sees it and plays it, and
   await doctor.reload();
   await expect(doctor.locator("#next-step")).toContainText("Purna suggests:");
   await doctor.getByRole("button", { name: "Choose it yourself" }).click();
-  await form.getByRole("button", { name: "Set next session" }).click();
+  await form.getByRole("button", { name: "Set the next round" }).click();
   await form.getByRole("button", { name: "Clear" }).click();
-  await expect(form).toContainText("Cleared. Purna will suggest the next session itself.");
+  await expect(form).toContainText("Cleared. Purna will suggest the next round itself.");
   await ctx.close();
   await page.reload();
   await expect(page.locator("#latest .latest-round")).toBeVisible();
@@ -408,11 +408,11 @@ test("the therapist chooses the next round; the family sees it and plays it, and
 });
 
 test("the example therapist view lets you try setting a plan without saving", async ({ page }) => {
-  await page.goto("/doctor#demo");
+  await page.goto("/doctor#demo/papa");
   await page.getByRole("button", { name: "Choose it yourself" }).click();
   const form = page.locator("#plan-form");
   await form.getByRole("radio", { name: "Hard" }).check();
-  await form.getByRole("button", { name: "Set next session" }).click();
+  await form.getByRole("button", { name: "Set the next round" }).click();
   await expect(form).toContainText("Example only, not saved");
 });
 
