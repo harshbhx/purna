@@ -18,6 +18,7 @@ Purna handles results from a health-related practice, so we collect as little as
 | The results of a round: where the lamps were, which were lit and when, hints, how far and where the person turned to look, how it felt, a one-line summary and the settings used | A round in the browser, when you press **Save**; or the glasses, when sharing is on | To show the family and the therapist how practice is going |
 | A random device ID (32 characters) | The glasses | To link sessions from the same glasses |
 | A display name, such as "Papa" | Typed by the family when pairing, or by you when you press Save after a round in the browser | To label the family's page. It doesn't need to be a real name |
+| What the family noticed on a day, such as food left on one side of the plate: which of six things, or none | Tapped by the family on their page | So the therapist sees daily life next to the rounds |
 | Notes from the therapist | Written on the doctor link | To pass advice to the family |
 | The next round, if the therapist chooses one: its level, side and hints | Chosen on the doctor link | So Purna can offer it. It is deleted once a round has been played with it and saved |
 | Family keys and doctor-link tokens | Created by the server | To let you in. Stored only as one-way SHA-256 hashes, so even a copy of the database can't open a dashboard |
@@ -42,7 +43,7 @@ Purna Family runs on Cloudflare (Workers and the D1 database), which acts as our
 | Data | Kept for |
 |---|---|
 | Sessions from glasses that are never paired | 30 days, then deleted automatically |
-| A paired family's sessions and notes | Until the family presses **Delete everything** |
+| A paired family's sessions, notes and what they noticed | Until the family presses **Delete everything** |
 | Doctor links | They stop working after 7 days or when stopped; their records are deleted 30 days after that |
 | Pairing codes | 72 hours |
 | An email address left on the Devices page | Until we've sent the one email you asked for, or two years, whichever comes first. **Undo** takes it off at once |
@@ -51,7 +52,7 @@ Purna Family runs on Cloudflare (Workers and the D1 database), which acts as our
 
 - **See** your data: it's all on your family's page. The therapist view can download it as CSV.
 - **Correct** it: ask us, or delete and start again.
-- **Delete** it: **Delete everything** removes every round, note and doctor link, and unlinks any glasses, at once. It can't be undone.
+- **Delete** it: **Delete everything** removes every round, note, doctor link and everything you noticed, and unlinks any glasses, at once. It can't be undone.
 - **Withdraw** consent: turn **Share with family** off on the glasses, stop any doctor link, or delete everything. To leave the email list, press **Undo** after joining, or write to us.
 - **Ask us** anything, or ask for a copy of your data: write to [harshbhx@gmail.com](mailto:harshbhx@gmail.com). We'll reply within 30 days. We may need to confirm you hold the family link.
 - **Complain** to the data-protection authority where you live (for example, a supervisory authority under the EU or UK GDPR, or India's Data Protection Board).

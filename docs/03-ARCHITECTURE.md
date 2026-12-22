@@ -354,13 +354,14 @@ Auth: `Authorization: Bearer <familyKey>` for `/me/*`; `Bearer <shareToken>` for
 |---|---|---|---|
 | `POST /sessions` | none (from the Lens) | `{ deviceId, session }` | `201 { sessionId, linked, pairCode? , pairExpiresAt? }` |
 | `POST /pair` | none | `{ code, name }` | `200 { familyKey, patient: { name } }` · `404` bad/expired code · `409` already paired |
-| `GET /me` | family | – | `{ patient, sessions: [SessionCard], notes: [Note], shares: [Share] }` |
+| `GET /me` | family | – | `{ patient, sessions: [SessionCard], notes: [Note], shares: [Share], noticed: [{ day, kinds }] }` |
 | `GET /me/sessions/:id` | family | – | `{ session }` (full JSON) |
 | `POST /me/import` | family | `{ session }` | `201 { sessionId }`; a round played after the therapist's plan was set uses the plan up |
+| `PUT /me/noticed` | family | `{ day, kinds }`: a calendar day (`YYYY-MM-DD`) in the last 60 days, or tomorrow; kinds from `plate`, `bumped`, `person`, `dressing`, `reading`, `pills`, or `none` alone | `200 { day, kinds }`: that day is now exactly this set; `[]` clears it. `400 bad_day`, `400 bad_kinds`; 10/min per family |
 | `POST /me/shares` | family | `{ days?: 7 }` (1–14) | `201 { id, token, expiresAt }` (token shown once) |
 | `DELETE /me/shares/:id` | family | – | `204` |
 | `DELETE /me` | family | `{ confirm: <display name> }` | `204` (everything removed) |
-| `GET /doctor` | share | – | `{ patient: { name }, sessions: [full JSON], notes }` · `410` expired/revoked |
+| `GET /doctor` | share | – | `{ patient: { name }, sessions: [full JSON], notes, noticed }` · `410` expired/revoked |
 | `POST /doctor/notes` | share | `{ text }` (1–1000 chars) | `201 { id, createdAt }` |
 | `POST /doctor/plan` | share | `{ preset, hintDelayS, side?, cueMode?, adaptiveDelay?, bellVolume?, feedback? }` (easy/standard/hard/dense/challenge; 4, 6 or 10; side "L" or "R", default "L"; cueMode "both", "sound" or "light", default "both"; adaptiveDelay default true; bellVolume "soft", "normal" or "loud", default "normal"; feedback "replay" or "simple", default "replay") | `201 { plan: { preset, hintDelayS, setAt, side, cueMode, adaptiveDelay, bellVolume, feedback } }`; replaces any earlier plan |
 | `DELETE /doctor/plan` | share | – | `204` |
@@ -370,6 +371,8 @@ Auth: `Authorization: Bearer <familyKey>` for `/me/*`; `Bearer <shareToken>` for
 | `GET /health` | none | – | `{ ok: true, version }` |
 
 `SessionCard` = `{ id, startedAt, preset, hintDelayS, summary, leftHits, leftTotal, rightHits, rightTotal, leftPct, rightPct, coc, hints, maxLeftDeg, maxRightDeg, side, comfort, endedBy }`. `GET /me` and `GET /doctor` also return `plan` (or `null`).
+
+**What the family noticed:** six things a family can tap for a day (food left on one side, bumped into something, missed someone or something on that side, missed a sleeve or half the face, missed words when reading, missed pills), or "nothing today". One row per family, day and kind in `noticed` (`migrations/0008_noticed.sql`), so sending a day again changes nothing; if two people save the same day at once, the later set stands, whole. `noticed` in `GET /me` and `GET /doctor` is the last 90 days, newest first, kinds always in the order above; a day nobody said anything about isn't in it, and `["none"]` means someone looked. These are the family's own notes, not a validated scale: nothing adds them up into a score. Removed by Delete everything.
 
 **Therapist plan:** the doctor link can set the next session's level, hint delay and neglected side (`side`, added in `migrations/0003_plan_side.sql`; existing plans are left). The Lens asks `GET /devices/:deviceId/next` when its setup panel opens and preselects it with Core `chooseNext(briefs, plan)` ("Set by your therapist on 3 Dec: Easy, hint after 4 s." or "…, right side."); without a plan, or offline, it falls back to `suggestNext`. In the browser, `/play` asks `GET /me` when the device has a family key, offers the plan before the next round (`withPlan` in `lib/play-settings.ts`) and plays it once. The next session from that patient's glasses, or the first round saved from a browser that was played after the plan was set, deletes the plan. The plan can also set what the person sees at the end, the replay or one plain line (`feedback`, `migrations/0006_plan_feedback.sql`). One row per patient in `plans` (`migrations/0002_plans.sql`), removed by Delete everything.
 
@@ -408,6 +411,18 @@ CREATE TABLE notes (
 );
 ```
 
+Later tables: `plans` (0002 to 0006), `notify` (0007) and `noticed` (0008, below).
+
+```sql
+CREATE TABLE noticed (
+  patient_id TEXT NOT NULL REFERENCES patients(id) ON DELETE CASCADE,
+  day TEXT NOT NULL CHECK (day GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  kind TEXT NOT NULL CHECK (kind IN ('plate', 'bumped', 'person', 'dressing', 'reading', 'pills', 'none')),
+  created_at INTEGER NOT NULL,
+  PRIMARY KEY (patient_id, day, kind)
+);
+```
+
 D1 enforces foreign keys; `DELETE /me` still deletes child rows explicitly in one batch so nothing depends on cascade behaviour.
 
 **The "tell me when it's ready" list** (`migrations/0007_notify.sql`) is its own table, `notify (email, device, lang, created_at)`, linked to nothing else. When Purna is ready for a device:
@@ -423,7 +438,7 @@ D1 enforces foreign keys; `DELETE /me` still deletes child rows explicitly in on
 - `deviceId` = 32 hex chars. `name` 1–40 chars, trimmed. Note text 1–1000 chars.
 - `POST /sessions` allows CORS `*` (no cookies are ever used). All other routes are same-origin.
 - Retention (`src/cleanup.ts`, daily cron `17 3 * * *`): sessions from glasses never paired are deleted 30 days after arriving; unpaired glasses with no sessions and an expired code are deleted; doctor links are deleted 30 days after they expire or are stopped (notes stay). Addresses on the `notify` list are deleted after two years. Paired families' data stays until "Delete everything".
-- Rate limits (Cloudflare's Rate Limiting binding, `src/lib/limits.ts`): `POST /pair` 10 a minute per caller IP (`CF-Connecting-IP`, which Cloudflare sets and clients can't forge; no IP in local dev means no limit), `POST /sessions` 20 a minute per `deviceId`, `POST /doctor/notes` 10 a minute per doctor link on top of the 50-note cap, `/notify` 10 a minute per caller IP. Over the limit: `429 slow_down` with `Retry-After: 60` and a plain message. The binding counts per Cloudflare location and is approximate, so these slow down guessing and floods rather than set exact quotas; a strict global limit would need a Durable Object.
+- Rate limits (Cloudflare's Rate Limiting binding, `src/lib/limits.ts`): `POST /pair` 10 a minute per caller IP (`CF-Connecting-IP`, which Cloudflare sets and clients can't forge; no IP in local dev means no limit), `POST /sessions` 20 a minute per `deviceId`, `POST /doctor/notes` 10 a minute per doctor link on top of the 50-note cap, `PUT /me/noticed` 10 a minute per family (the same binding, its own key), `/notify` 10 a minute per caller IP. Over the limit: `429 slow_down` with `Retry-After: 60` and a plain message. The binding counts per Cloudflare location and is approximate, so these slow down guessing and floods rather than set exact quotas; a strict global limit would need a Durable Object.
 - Responses never echo raw input in HTML; the web app renders all text with `textContent`.
 
 ### 6.5 Web app (`family/web`)
