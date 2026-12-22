@@ -2,45 +2,10 @@
 // The therapist view stays in English. Sentences built from numbers have their own functions, so Hindi word
 // and Spanish word order is right rather than translated word by word.
 import { createContext, useContext } from "react";
+import type { Lang } from "./lang";
 import type { SessionJson } from "./types";
 
-export type Lang = "en" | "es" | "fr" | "pt" | "hi";
-/** The languages offered, each named in its own language. */
-export const LANGS: { code: Lang; name: string }[] = [
-  { code: "en", name: "English" },
-  { code: "es", name: "Español" },
-  { code: "fr", name: "Français" },
-  { code: "pt", name: "Português" },
-  { code: "hi", name: "हिन्दी" },
-];
-const KEY = "purna.lang";
-
-export function getLang(): Lang {
-  try {
-    const v = localStorage.getItem(KEY);
-    return v === "hi" || v === "es" || v === "fr" || v === "pt" ? v : "en";
-  } catch { return "en"; }
-}
-/** The language the visitor picked on an earlier visit, or null if they never picked one. */
-export function chosenLang(): Lang | null {
-  try {
-    const v = localStorage.getItem(KEY);
-    return v === "en" || v === "hi" || v === "es" || v === "fr" || v === "pt" ? v : null;
-  } catch { return null; }
-}
-/** The browser's first preferred language that Purna speaks; "other" for a language it doesn't, null for English. */
-export function browserLang(langs: readonly string[] = typeof navigator === "undefined" ? [] : navigator.languages ?? [navigator.language]): Lang | "other" | null {
-  for (const raw of langs) {
-    const base = raw.toLowerCase().split("-")[0];
-    if (base === "en") return null;
-    if (base === "es" || base === "fr" || base === "pt" || base === "hi") return base;
-  }
-  return langs.length ? "other" : null;
-}
-export function saveLang(l: Lang): void {
-  try { localStorage.setItem(KEY, l); } catch { /* private mode: the choice lasts this visit */ }
-  if (typeof document !== "undefined") document.documentElement.lang = l;
-}
+export * from "./lang";
 
 export const LangContext = createContext<Lang>("en");
 export const useLang = () => useContext(LangContext);
