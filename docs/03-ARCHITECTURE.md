@@ -111,7 +111,7 @@ export interface Item { id: number; space: Space; x: number; u: number;
 export interface Settings { seed: number; preset: "easy"|"standard"|"hard"|"dense"|"challenge"; hintDelayS: number;
   beamStart: number /*0..3*/; drift: boolean; far: boolean; share: boolean;
   driftS: number /*45*/; nearS: number /*90*/; farS: number /*60*/;
-  side: Side; theme: "lamps"|"cups"|"apples";
+  side: Side; theme: "lamps"|"flowers"|"cups"|"apples"|"biscuits";
   bisect: boolean; bisectS: number /*40*/;      // line-halving warm-up before the table
   large: boolean;                               // items ×1.3, gaps ×1.05, brighter, louder bell
   input: InputMode;                             // "dwell" = look to light (1.5 s)
@@ -291,7 +291,7 @@ Printed to the Logger as one line `PURNA_SESSION {json}` and POSTed to Purna Fam
 
 Field definitions:
 - `settings.side` (optional; older builds leave it out, meaning `"L"`): the neglected side, `"L"` | `"R"`. Hints, the beam and the warm-up point there; every measure below is the same either way, so left and right sessions compare directly. The summary's last clause names the turn toward that side.
-- `settings.theme` (optional; absent means `"lamps"`): what sits on the table, `"lamps"` | `"cups"` | `"apples"`. Only the look changes: whole vs chipped lamps, whole vs chipped cups, whole vs bitten apples, with the gap on the left or right exactly as before.
+- `settings.theme` (optional; absent means `"lamps"`): what sits on the table, `"lamps"` | `"flowers"` | `"cups"` | `"apples"` | `"biscuits"`. Only the look changes: chipped lamps and cups, daisies with torn petals, bitten apples and biscuits, with the gap on the left or right exactly as before.
 - `events[].r`: `lit` | `chipped` | `revisit`. `t` = seconds since that task started.
 - `leftHits/rightHits`: lit whole diyas per side; `*Total`: whole diyas per side.
 - `fpChipLeft/Right`: chipped diyas pinched, by the side the **gap** is on (object-centred).
