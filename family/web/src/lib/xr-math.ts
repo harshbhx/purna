@@ -63,3 +63,38 @@ export function headYawDeg(q: Quaternion, p: Placement): number {
 export function handOf(handedness: string | undefined): "L" | "R" | undefined {
   return handedness === "left" ? "L" : handedness === "right" ? "R" : undefined;
 }
+
+/** Whether a surface could be the table in front of someone: within reach, and below their eyes but above the floor. */
+export function couldBeTable(hit: Vector3, head: Vector3): boolean {
+  const away = Math.hypot(hit.x - head.x, hit.z - head.z), down = head.y - hit.y;
+  return away > 0.25 && away < 1.4 && down > 0.18 && down < 0.95;
+}
+
+/** How far away the shelf of words stands (cm), at least, and how far below straight ahead its foot may be (radians). */
+const SHELF = { near: 92, behind: 31.5, foot: (24 * Math.PI) / 180, lean: (26 * Math.PI) / 180 };
+
+/**
+ * Where the shelf stands, in room centimetres: at the far edge of the table, turned to face the eyes and leaning back to
+ * meet them. The frame's origin is the middle of its lower edge, x is right, y is up along it and z comes out of it. It's
+ * scaled so that things keep their size in degrees when the table is nearer or further than usual. `raise`: how far above
+ * the table it hangs, when something tall stands in front of it. Without a table yet, it hangs a little below eye level.
+ */
+export function shelfFrame(eye: Vector3, table: Placement | null, height: number, facing = 0, raise = 0): Matrix4 {
+  const yaw = table ? table.yaw : facing, fx = -Math.sin(yaw), fz = -Math.cos(yaw), foot = new Vector3();
+  if (table) {
+    const c = new Vector3(NEAR_FIELD.centerX, NEAR_FIELD.centerY, NEAR_FIELD.centerZ).applyAxisAngle(UP, yaw).addScaledVector(table.origin, 1 / CM);
+    const along = (c.x - eye.x) * fx + (c.z - eye.z) * fz, far = Math.max(SHELF.near, along + SHELF.behind);
+    foot.set(c.x + fx * (far - along), Math.max(c.y + 1.2 + raise, eye.y - far * Math.tan(SHELF.foot)), c.z + fz * (far - along));
+  } else foot.set(eye.x + fx * 97, eye.y - 17 - height / 2, eye.z + fz * 97);
+  const out = new Vector3(eye.x - foot.x, 0, eye.z - foot.z).normalize(), flat = Math.hypot(eye.x - foot.x, eye.z - foot.z);
+  const lean = Math.min(SHELF.lean, Math.max(0, Math.atan2(eye.y - foot.y - height / 2, flat))), c = Math.cos(lean), s = Math.sin(lean);
+  const y = UP.clone().multiplyScalar(c).addScaledVector(out, -s), z = out.multiplyScalar(c).addScaledVector(UP, s), x = new Vector3().crossVectors(y, z);
+  const k = Math.min(1.7, Math.max(0.9, Math.hypot(flat, eye.y - foot.y - height / 2) / 100));
+  return new Matrix4().makeBasis(x.multiplyScalar(k), y.multiplyScalar(k), z.multiplyScalar(k)).setPosition(foot);
+}
+
+/** The table's own frame in room centimetres: its middle on the surface, x right, y up, z toward the person. */
+export function tableFrame(p: Placement): Matrix4 {
+  return new Matrix4().compose(p.origin.clone().multiplyScalar(1 / CM), new Quaternion().setFromAxisAngle(UP, p.yaw), new Vector3(1, 1, 1))
+    .multiply(new Matrix4().makeTranslation(NEAR_FIELD.centerX, NEAR_FIELD.centerY, NEAR_FIELD.centerZ));
+}
