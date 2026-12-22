@@ -48,7 +48,7 @@ jobs:
           core=false; family=false; scripts=false
           if hit "$shared|^tools/|^docs/img/bench\.svg|^family/web/public/img/bench\.svg"; then core=true; fi
           if hit "$shared|^family/|^setup.(sh|ps1)$"; then family=true; fi
-          if hit '^\.github/workflows/|^tools/.*\.sh$'; then scripts=true; fi
+          if hit '^\.github/workflows/|^setup\.sh$'; then scripts=true; fi
           { echo "core=$core"; echo "family=$family"; echo "scripts=$scripts"; } >> "$GITHUB_OUTPUT"
           {
             echo "### What this change touches"
@@ -165,9 +165,5 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - run: shellcheck tools/*.sh
-      - name: create-issues.sh dry run skips finished tasks
-        run: |
-          DRY_RUN=1 bash tools/create-issues.sh > out.txt
-          if grep -q '✅' out.txt; then echo "::error::finished tasks would become issues"; exit 1; fi
-          grep -c 'gh issue create' out.txt
+      - name: The setup script people paste into a terminal
+        run: shellcheck --severity=warning setup.sh

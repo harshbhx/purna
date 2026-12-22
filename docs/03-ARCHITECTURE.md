@@ -1,9 +1,10 @@
 # 03 — Architecture
 
-Two parts, one data contract:
+One engine, three places to play, one data contract:
 
-1. **The Lens** (Lens Studio project, built by CLAD). Thin scene components around a pure TypeScript core.
-2. **Purna Family** (`family/`, Cloudflare Worker + static assets + D1). Receives sessions, serves the family and doctor web app.
+1. **The engine** (`Assets/Scripts/Core`). Pure TypeScript: where the lamps go, when a hint comes, what counts. Everything below runs these files.
+2. **Purna Family** (`family/`, Cloudflare Worker + static assets + D1). The website, a round in the browser (`/play`) and in a headset's browser (`/xr`), the family's page and the therapist's. It keeps the rounds people save.
+3. **The Lens** for Snap SPECS (Lens Studio project, built by CLAD). Thin scene components around the engine.
 
 The contract between them is the session JSON, `purna.session.v1` (§5).
 
@@ -54,11 +55,10 @@ purna/                                  ← the Lens Studio project folder = the
 │   ├── test/      Worker tests: api, validate, crypto, contract (+ helpers, migrations setup)
 │   ├── web-test/  React component, page and library tests in jsdom
 │   └── e2e/       Playwright specs (real Chrome vs wrangler dev, phone + desktop)
-├── devpost/                            design-brief.md, plan-lens-answers.md
-├── docs/                               this pack
+├── docs/                               start at docs/README.md; docs/img has the README's pictures and the bench chart
+├── devpost/                            how the first version was planned and shown: the brief, the story, the film, the build log
 ├── .github/workflows/ci.yml            core, family, e2e and script checks on every push / PR
 ├── .github/workflows/live.yml          after each push to main and daily: checks the live site (deploys run in Cloudflare Workers Builds)
-├── docs/img/                           README visuals (bench chart, GIFs, doctor view)
 ├── AGENTS.md, README.md, LICENSE (MIT), .gitignore
 ```
 

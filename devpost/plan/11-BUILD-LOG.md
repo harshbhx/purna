@@ -17,25 +17,25 @@ The rules (layout, hints, metrics, report) are not in the Lens: they are the tes
 
 ## The diya
 
-<p align="center"><img src="img/lens/diya-closeups.png" width="720" alt="A whole diya, one chipped on the left and one chipped on the right: lathe-turned clay bowls with a pinched spout and an oil surface; the chipped ones have a clean notch with the fresh break paler."></p>
+<p align="center"><img src="../../docs/img/lens/diya-closeups.png" width="720" alt="A whole diya, one chipped on the left and one chipped on the right: lathe-turned clay bowls with a pinched spout and an oil surface; the chipped ones have a clean notch with the fresh break paler."></p>
 
 Built from geometry (a lathe-turned bowl in two halves, a pinched spout, an oil surface, a teardrop flame with a hot core, a halo), with the lighting baked into the vertex colours so it reads in the Preview and on an additive display without relying on scene lights. Drawn at 68% of its layout size; the pinch target keeps the full size.
 
-<p align="center"><img src="img/lens/lit-table.jpg" width="420" alt="The table in a real room: lit diyas with flames and glowing oil."> <img src="img/lens/beam.jpg" width="420" alt="The anchor beam on the left edge of the table, a soft curtain of light."></p>
+<p align="center"><img src="../../docs/img/lens/lit-table.jpg" width="420" alt="The table in a real room: lit diyas with flames and glowing oil."> <img src="../../docs/img/lens/beam.jpg" width="420" alt="The anchor beam on the left edge of the table, a soft curtain of light."></p>
 
 ## Seeing it the way the patient and the family do
 
-<p align="center"><img src="img/lens/compare-family-vs-patient.png" width="900" alt="Three views of the same table: what is really there, what the family sees (the part the patient misses drawn faint), and what the patient sees (everything left of the gaze gone)."></p>
+<p align="center"><img src="../../docs/img/lens/compare-family-vs-patient.png" width="900" alt="Three views of the same table: what is really there, what the family sees (the part the patient misses drawn faint), and what the patient sees (everything left of the gaze gone)."></p>
 
 Feel neglect fades whatever is on the neglected side of where the head points, and the beam too, until the head turns. Level 3 also drops the broken-side half of every diya. The family view keeps the missed part as a faint ghost, so a family member sees the table and what the patient sees at once. It mirrors for neglect on the right.
 
-<p align="center"><img src="img/lens/neglect-strong.jpg" width="420" alt="Strong neglect, looking ahead: the left of the view is empty."> <img src="img/lens/real-hand.jpg" width="420" alt="A real person's hand in the Preview with the SIK hand model, and the table and beam in the same view."></p>
+<p align="center"><img src="../../docs/img/lens/neglect-strong.jpg" width="420" alt="Strong neglect, looking ahead: the left of the view is empty."> <img src="../../docs/img/lens/real-hand.jpg" width="420" alt="A real person's hand in the Preview with the SIK hand model, and the table and beam in the same view."></p>
 
 The right-hand picture is the Preview running a recorded hand video from Lens Studio's own library (not a patient): the tracked hand model, our table, our diyas and our beam in the same view.
 
 ## The report card
 
-<p align="center"><img src="img/lens/report-card.jpg" width="520" alt="The report card on the table: Left vs right with bars, Chipped diyas, Search order, Head turn, the disclaimer and the UI Kit buttons Replay, Send to family, Done."></p>
+<p align="center"><img src="../../docs/img/lens/report-card.jpg" width="520" alt="The report card on the table: Left vs right with bars, Chipped diyas, Search order, Head turn, the disclaimer and the UI Kit buttons Replay, Send to family, Done."></p>
 
 Crisp 2D text (the same component the UI Kit labels use), a dark panel with an explicit render order (transparent objects sort by distance, which had dimmed the upper tiles), and the UI Kit buttons. If someone reports feeling dizzy, the second row is replaced by the advice to stop, in large short lines.
 

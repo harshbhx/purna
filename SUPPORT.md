@@ -12,4 +12,4 @@
 | Report a safety concern, or a privacy or security problem | Email **harshbhx@gmail.com** (not a public issue) |
 | Ask about your data or delete it | The dashboard's **Delete everything**, or email harshbhx@gmail.com ([privacy](https://purna.byharsh.cv/docs#privacy)) |
 
-Purna is a hackathon project maintained by one person, Harsh Bhanushali. We aim to reply within 3 days.
+Purna is maintained by one person, Harsh Bhanushali. We aim to reply within 3 days.

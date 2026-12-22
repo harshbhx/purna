@@ -41,11 +41,9 @@ Line halving (100 layouts each, `bisect: true`): healthy −0.1%, left neglect +
 
 Honest note: with cueing, a mild left-neglect searcher sometimes finds every left diya (4 of 200 seeds). The head-turn and hint measures still separate it on every seed.
 
-README wording: "On 200 simulated sessions per player, Purna's measures separated three scripted search styles: hint count and head turn on every seed, left misses on 196 of 200. These are simulated players, not patients."
-
 ## 3. LEAF scenarios (`Assets/Tests`, run in Lens Studio)
 
-All use `PurnaController.seed = 4127`, `autoStart = true`, and the yaw override; c3 uses `fastHints` (delay 1 s). Read results through `getState()`. Run each at least 3 times before submission and record the results in the README.
+All use `PurnaController.seed = 4127`, `autoStart = true`, and the yaw override; c3 uses `fastHints` (delay 1 s). Read results through `getState()`. Run each at least 3 times after a change to the Lens.
 
 | ID | Criterion | Steps | Asserts |
 |---|---|---|---|
@@ -63,16 +61,16 @@ All use `PurnaController.seed = 4127`, `autoStart = true`, and the yaw override;
 
 If LEAF can move the preview camera in this Lens Studio version, add one extra check to c3 that rotates the camera left and sees yaw > 0. Never depend on it.
 
-## 4. Purna Family tests (`family/test`, vitest 4 + `@cloudflare/vitest-plugin`)
+## 4. Purna Family tests (`family/test`, `family/web-test`, `family/e2e`)
 
-Status 29 Nov, all in CI:
-
-| Suite | Command | Count |
+| Suite | Command | What it proves |
 |---|---|---|
-| Core + patient bench + sounds | `cd tools && npm test` | 140 tests (55 Core and bench, 5 simple feedback, Challenge and absolute CoC, 3 search start, incl. a simulated field cut without neglect, incl. line halving on the bench, 20 hint fitting: the adaptive wait and its log, bell loudness, bell-only and beam-only hints, the sound check, 8 left/right and objects, 7 attention map, 13 next-session choice incl. the therapist plan, 13 sounds, 15 wellbeing: line halving and correcting a mark, pause, break, comfort, slips, large, dwell), 99% Core lines |
-| Worker + local D1 (API, validator incl. the attention map, crypto, engine contract, rate limits, retention clean-up, the therapist plan from doctor link to glasses, the neglected side on cards and plans, the new optional fields: line halving, rests, comfort, slips, cue mode, waits, sound check; the plan's hint choice) | `cd family && npm test` | 88 tests |
-| React web app in jsdom (night table, replay, trend, app shell, therapist view, CSV, API client; the three-searcher explainer; every dashboard tool against a fake server; the plan form, the attention map, the theme switch, the browser table on the real engine, the one-page summary and leaving tired days out, all five languages; how the hint was given and the sound check in the therapist rows; the attention map over time; the landing's try-a-round table scored by the real engine) | `npm run test:web` | 93 tests |
-| End-to-end, real Chrome vs the production build on `wrangler dev` (phone + desktop) | `npm run test:e2e` | 75 tests on 2 viewports: the landing's try-a-round table and feedback timeline, a real 404 page, robots and HTTPS headers, no sideways spill at 320 px, server down, storage blocked, double-clicks; the sound check suggesting the beam only and the session logging it, line halving, pause and the comfort check with dizzy advice, Feel neglect on Strong, the printed one-page summary, right-side neglect with apples, the 3D glasses view (drag, edge-look, tap to light), explained words leading to the glossary, the docs menu and the / search shortcut, the browser table (keyboard turns, pinches, report, the therapist view of your own play, Feel neglect), the headset table at `/xr` in an emulated Meta Quest 3 (IWER, injected by the test only: entering a passthrough session, placing the table, lighting a whole diya and pinching a chipped one by aiming the controller, ending early, the report and the saved session) and its no-headset message, the therapist plan end to end, the theme switch across pages, landing animation, reduced motion, no sideways scroll from 320 to 1440 px, phone menu, every family and doctor flow, stopping a doctor link, print layout, dead links, a keyboard-only walk, and axe WCAG 2.1 A/AA scans of every screen and dialog in light and dark (`e2e/a11y.spec.ts`) |
+| Engine, simulated players, sounds | `cd tools && npm test` | Layouts on every seed and level, hint timing, the adaptive wait, bell loudness, bell-only and beam-only hints, the sound check, both sides, every measure, line halving, pause, comfort, slips, large layout. 99% of the engine's lines |
+| Worker and database | `cd family && npm test` | Every API route and error against the real Worker and a local D1; the validator, field by field; keys and links; rate limits; clean-up; the round a therapist chooses, from their page to the next round and used once |
+| Website | `npm run test:web` | Pages and components in jsdom, in all five languages: a round without WebGL (the flat drawing), the headset page around a stand-in headset, the family's page, the therapist's page, the printed report, the CSV, how the table moves |
+| End to end | `npm run test:e2e` | Real Chrome, as a phone and as a computer, against the built site on `wrangler dev`: a whole round on the live table with touch, mouse and keyboard; hints from both sides; look to light; the sound check; Feel neglect; saving a round, pairing, inviting, sharing, deleting; the therapist choosing the next round and the family playing it; a round in a simulated Meta Quest 3 (IWER, injected by the test only), in your own room and in the virtual one; five languages with nothing cut off from 320 px; the server down, storage blocked, a real 404; print; and axe (WCAG 2.1 A and AA) on every screen and dialog, light and dark |
+
+In CI the phone and the computer halves of the end-to-end tests run side by side.
 
 **Only what a change affects.** CI (`.github/workflows/ci.yml`) starts with a job that reads which files a pull request changes and runs only the suites they reach: `tools/` runs Core and the bench, `family/` runs the Worker, web and end-to-end suites, and anything in `Assets/Scripts/Core/` (the engine the Lens, the server and the browser share) or the workflow itself runs everything. Docs-only and film-only changes run none. Every push to main and every manual run still runs all of them before Workers Builds deploys. The job summary lists what ran and why. Locally, `npm run test:changed` in `tools/` or `family/` asks vitest for just the test files whose imports reach a file changed since `origin/main` (for example, a change to the try-a-round widget runs 4 of the 14 web test files and no server tests).
 
@@ -87,34 +85,23 @@ API coverage:
 | Me | no/bad key → 401; cards newest first; detail returns full JSON; import works and validates |
 | Shares | create → token works on /doctor; expired → 410; revoked → 410; days clamped 1–14; notes 1–1000 chars, appear in /me |
 | Delete | DELETE /me with wrong confirm → 400; correct → 204, and every table has no rows for that patient |
-| Static | `/api/unknown` 404 JSON (CSP checked in the browser walk below, since `_headers` is applied by the assets layer) |
+| Static | `/api/unknown` 404 JSON (the CSP is checked end to end, since `_headers` is applied by the assets layer) |
 
-**Browser walk (done 28 Nov, local `wrangler dev`, Chrome 390 px light/dark + 1280 px):** POST 9 demo sessions → pair with the code typed as `diya w6vu` → dashboard → session replay → share link → doctor view opens with the token stripped from the URL → doctor note shows on the dashboard → CSV downloads → invite link → import a Logger line → delete everything → doctor link answers "This link has expired". Zero CSP violations or script errors.
+## 5. The Lens, by hand (after each change in Lens Studio)
 
-## 5. Manual preview check (after each CLAD slice)
-
-From the brief's "After the build":
-- [ ] Interactive Preview: sit where Ramesh sits; the setup panel and the centre of the table are in view with the head straight.
-- [ ] Turning left with right-drag brings the left diyas into view; turning back hides them.
+- [ ] Interactive Preview: from the seat, the start card and the middle of the table are in view with the head straight.
+- [ ] Turning left with right-drag brings the left lamps into view; turning back hides them.
 - [ ] No text, score or timer appears during the task.
 - [ ] The bell clearly comes from the left (headphones).
-- [ ] Chipped gaps are readable at 65 cm; nothing is dark.
-- [ ] Report text reads easily; buttons are big.
-- [ ] Label each item "logic proven" or "feel unproven" in the README.
+- [ ] The broken rims are readable at 65 cm; nothing is dark.
+- [ ] The report reads easily; the buttons are big.
 
-## 6. Web QA matrix (Purna Family)
+## 6. What tests can't tell
 
-| Check | 360 px Android Chrome | 390 px iPhone Safari | 1440 px desktop |
-|---|---|---|---|
-| Pair with a real code | | ✓ (Chrome 390, local) | |
-| Dashboard with 1 and 10 sessions | | | |
-| Session replay animates and replays | | | |
-| Doctor link opens logged out; CSV; print | | | |
-| Delete everything | | | |
-| Keyboard only; focus visible | | | |
-| Dark mode; reduced motion | | dark ✓ | |
-| Zero console errors | | ✓ | ✓ (doctor) |
+Automatic tests can't say how any of this feels, and nothing here has been tried by someone with neglect. Still to check, on the real thing:
 
-## 7. Judge simulation (Sat 5 Dec and Mon 7 Dec)
-
-Someone who hasn't seen Purna gets: the Devpost page, the video, the repo. Without help, can they answer: who is it for, what's the moment, why glasses, does it work, what's honest about its limits? Fix whatever they can't answer.
+- **A Meta Quest 3 or 3S:** the words' size, where the lamps sit on a real table, pinching from a chair, the bell's direction, the frame rate, comfort over a few minutes.
+- **A Samsung Galaxy XR:** whether `/xr` opens at all.
+- **Snap SPECS:** the same as Quest, and how steady the lamps stay on the table.
+- **An iPhone in Safari:** the live table and the sound. CI has only Chrome.
+- **People:** first anyone over 65, then a therapist, then people with neglect in a pilot led by a clinic.

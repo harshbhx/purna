@@ -1,5 +1,5 @@
 name: Task
-description: A piece of work from docs/04-TASKS.md or a new one
+description: A piece of work that isn't a bug or an idea
 labels: []
 body:
   - type: textarea
