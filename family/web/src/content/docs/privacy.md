@@ -28,7 +28,7 @@ We **don't** collect phone numbers, dates of birth, medical records, photos, or 
 
 ## On your device
 
-The site uses no cookies. Your browser keeps the family link, your language, your light or dark choice and the settings for a round in local storage, and a therapist's link token in session storage (cleared when the tab closes). **A round in the browser** (/play) runs on your device: what you play is kept for that tab only and nothing is sent to us, unless you press **Save**. Then that one round goes to your family's page, with the name you typed if the page is new. If this device already has a family page, /play also asks us for it, to see the name, the level reached and any round the therapist chose. **Sign out here** removes the family link from that device.
+The site uses no cookies. Your browser keeps the family link, your language, your light or dark choice, the settings for a round, and a few things from the family's page (therapist links made on this device, what you noticed until it has been sent, and the steps and questions you ticked) in local storage, and a therapist's link token in session storage (cleared when the tab closes). **A round in the browser** (/play) runs on your device: what you play is kept for that tab only and nothing is sent to us, unless you press **Save**. Then that one round goes to your family's page, with the name you typed if the page is new. If this device already has a family page, /play also asks us for it, to see the name, the level reached and any round the therapist chose. **Sign out on this device** removes the family link, and everything kept with it, from that device.
 
 ## The camera
 
@@ -50,7 +50,7 @@ Purna Family runs on Cloudflare (Workers and the D1 database), which acts as our
 
 ## Your choices and rights
 
-- **See** your data: it's all on your family's page. The therapist view can download it as CSV.
+- **See** your data: it's all on your family's page, and the Family tab there downloads everything as one file. The therapist view can download the rounds as CSV.
 - **Correct** it: ask us, or delete and start again.
 - **Delete** it: **Delete everything** removes every round, note, doctor link and everything you noticed, and unlinks any glasses, at once. It can't be undone.
 - **Withdraw** consent: turn **Share with family** off on the glasses, stop any doctor link, or delete everything. To leave the email list, press **Undo** after joining, or write to us.

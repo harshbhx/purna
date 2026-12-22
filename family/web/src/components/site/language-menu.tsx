@@ -49,7 +49,7 @@ export function LanguageMenu({ up = false, wordy = false, className }: { up?: bo
   const now = LANGS.find((l) => l.code === lang)!;
   return (
     <div ref={box} className={cn("relative", className)}>
-      <button ref={button} type="button" aria-expanded={open} aria-controls={id} aria-label={`${t.lang.button}: ${now.name}`} onClick={() => setOpen((o) => !o)}
+      <button ref={button} type="button" aria-expanded={open} aria-controls={id} aria-label={`${wordy ? "" : `${lang.toUpperCase()}, `}${t.lang.button}: ${now.name}`} onClick={() => setOpen((o) => !o)}
         className={cn("inline-flex h-11 cursor-pointer items-center gap-2 rounded-full text-[17px] text-foreground outline-none hover:bg-foreground/8 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring", wordy ? "border-2 border-input/55 px-5" : "px-3")}>
         <Globe aria-hidden="true" className="size-[21px]" />
         <span className={cn(!wordy && "uppercase")}>{wordy ? now.name : lang}</span>

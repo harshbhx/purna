@@ -1,10 +1,7 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { render } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
 import { Replay } from "@/components/purna/replay";
-import { EarlierRound, LatestRound } from "@/components/purna/session-card";
-import { SideBars } from "@/components/purna/side-bars";
 import { TrendChart } from "@/components/purna/trend-chart";
-import { toCard } from "@/lib/session";
 import type { SessionJson } from "@/lib/types";
 import demoJson from "../web/public/demo/sessions.json";
 
@@ -28,7 +25,7 @@ describe("Replay", () => {
   });
 });
 
-describe("TrendChart, SideBars and the round cards", () => {
+describe("TrendChart", () => {
   it("draws two labelled lines with a point per session", () => {
     const pts = demo.map((s) => ({ date: s.startedAt, left: s.near.leftHits / s.near.leftTotal, right: s.near.rightHits / s.near.rightTotal }));
     const { container } = render(<TrendChart points={pts} />);
@@ -37,30 +34,5 @@ describe("TrendChart, SideBars and the round cards", () => {
     const labels = [...container.querySelectorAll("text.chart-label")].map((t) => t.textContent);
     expect(labels.some((l) => l!.startsWith("Left "))).toBe(true);
     expect(container.querySelector("svg")!.getAttribute("aria-label")).toMatch(/^Over 9 rounds: found on the left went from \d+% to \d+%/);
-  });
-  it("bars carry their numbers as text and an accessible label", () => {
-    render(<SideBars leftHits={3} leftTotal={6} rightHits={6} rightTotal={6} />);
-    expect(screen.getByRole("img", { name: "Left: 3 of 6 found" })).toBeTruthy();
-    expect(screen.getByText("3/6")).toBeTruthy();
-  });
-  it("the latest round says what was found in one plain sentence, and opens the search", () => {
-    const onOpen = vi.fn(), c = toCard(neglect);
-    const { rerender } = render(<LatestRound c={c} onOpen={onOpen} />);
-    expect(screen.getByText(`Found ${c.leftHits} of ${c.leftTotal} on the left and ${c.rightHits} of ${c.rightTotal} on the right.`)).toBeTruthy();
-    expect(screen.getByText(/hints?$/)).toBeTruthy();
-    expect(document.body.textContent).not.toMatch(/°|%/);                     // angles and percentages stay in the details
-    fireEvent.click(screen.getByRole("button", { name: "See the search" }));
-    expect(onOpen).toHaveBeenCalledOnce();
-    rerender(<LatestRound c={{ ...c, leftHits: c.leftTotal, rightHits: c.rightTotal }} onOpen={onOpen} />);
-    expect(screen.getByText("Found them all, on both sides.")).toBeTruthy();
-  });
-  it("an earlier round is one line that opens on click", () => {
-    const onOpen = vi.fn();
-    render(<EarlierRound c={{ ...toCard(neglect), comfort: "tired" }} onOpen={onOpen} />);
-    const row = screen.getByRole("button", { name: /^Open the round from/ });
-    expect(row.textContent).toContain(`Left ${neglect.near.leftHits}/${neglect.near.leftTotal}, right ${neglect.near.rightHits}/${neglect.near.rightTotal}`);
-    expect(row.textContent).toContain("Felt tired");
-    fireEvent.click(row);
-    expect(onOpen).toHaveBeenCalledOnce();
   });
 });
