@@ -1,8 +1,0 @@
-# Purna: the public pages are welcome; private views and the API are not for crawling.
-User-agent: *
-Allow: /
-Disallow: /api/
-Disallow: /doctor
-Disallow: /join
-
-Sitemap: https://purna.byharsh.cv/sitemap.xml
