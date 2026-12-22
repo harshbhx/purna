@@ -35,7 +35,7 @@ export function About() {
         <div className="panel on-marigold">
           <div className="wrap grid items-center gap-x-16 gap-y-4 pt-10 pb-14 md:py-20 lg:grid-cols-[auto_1fr]">
             {/* The name, half seen: the left of the word is there, but faint. */}
-            <p aria-hidden="true" lang="hi" data-word="पूर्ण" className="half-word font-deva m-0 w-fit text-[clamp(170px,30vw,380px)] font-semibold select-none"><span>पूर्ण</span></p>
+            <p aria-hidden="true" lang="hi" className="font-deva m-0 w-fit text-[clamp(170px,30vw,380px)] !leading-[1.15] font-semibold select-none">पूर्ण</p>
             <div>
               <h1 id="page-h" className="display m-0 text-[clamp(48px,6.6vw,92px)] text-balance">Purna means whole.</h1>
               <p className="m-0 mt-6 max-w-[44ch] text-[20px] leading-[1.5] md:text-[23px]">पूर्ण (say “poor-na”) is a Sanskrit and Hindi word. A person who has had a stroke can live with half a world and not know it. We’re building something small to help them look for the rest.</p>

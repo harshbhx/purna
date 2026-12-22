@@ -59,7 +59,7 @@ async function icons() {
 
 // ---- the logo, to download from /brand
 async function logos() {
-  const out = resolve(PUBLIC, "brand"), kit = resolve(TMP, "purna-brand");
+  const out = resolve(PUBLIC, "logos"), kit = resolve(TMP, "purna-brand");
   rmSync(kit, { recursive: true, force: true });
   for (const d of [out, `${kit}/logo`, `${kit}/flower`, `${kit}/app-icon`]) mkdirSync(d, { recursive: true });
   const L: [string, string][] = [
