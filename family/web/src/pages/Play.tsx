@@ -405,7 +405,7 @@ export function Play() {
 
   return (
     <LangContext.Provider value={lang}>
-    <div lang={lang} data-stage={stage} className={cn("on-night relative flex min-h-dvh flex-col", stage !== "intro" && stage !== "result" && "h-dvh overflow-hidden")}>
+    <div lang={lang} onPointerDownCapture={() => setSel(null)} data-stage={stage} className={cn("on-night relative flex min-h-dvh flex-col", stage !== "intro" && stage !== "result" && "h-dvh overflow-hidden")}>
       <a href="#main" className="sr-only z-[60] rounded-full bg-marigold px-5 py-3 font-semibold text-[#2a1140] no-underline focus:not-sr-only focus:fixed focus:top-3 focus:left-3">{site.nav.skip}</a>
       {(stage === "intro" || stage === "result") && (
         <header className="absolute inset-x-0 top-0 z-30">
