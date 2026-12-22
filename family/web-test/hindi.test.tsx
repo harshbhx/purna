@@ -2,7 +2,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { SiteProvider } from "@/components/site/site";
-import { measuresIn, numbersOf, presetName, STRINGS, summaryOf } from "@/lib/i18n";
+import { foundWords, measuresIn, presetName, STRINGS } from "@/lib/i18n";
 import type { SessionJson } from "@/lib/types";
 import { Doctor } from "@/pages/Doctor";
 import { Family } from "@/pages/Family";
@@ -15,16 +15,11 @@ const demo = demoJson as unknown as SessionJson[];
 const openExample = () => { history.replaceState(null, "", "/family#example"); return render(<SiteProvider><Family /></SiteProvider>); };
 
 describe("Hindi sentences", () => {
-  it("builds the summary from the same numbers as Core's English sentence", () => {
-    const s = demo[0];
-    const n = numbersOf(s);
-    expect(summaryOf(n, "en")).toBe(s.summary);
-    const hi = summaryOf(n, "hi");
-    expect(hi).toContain(`बाईं ओर ${s.near.leftTotal} में से ${s.near.leftHits}`);
-    expect(hi).toContain(`दाईं ओर ${s.near.rightTotal} में से ${s.near.rightHits}`);
-    expect(hi).toContain(`${Math.round(s.head.maxLeftDeg)}° तक मुड़े`);
-    expect(summaryOf({ ...n, hints: 0 }, "hi")).toContain("कोई संकेत नहीं।");
-    expect(summaryOf({ ...n, hints: 3 }, "hi")).toContain("3 संकेत।");
+  it("say what was found in one sentence, in Hindi's own word order", () => {
+    const n = demo[0].near;
+    expect(foundWords(n, "en")).toBe(`Found ${n.leftHits} of ${n.leftTotal} on the left and ${n.rightHits} of ${n.rightTotal} on the right.`);
+    expect(foundWords(n, "hi")).toBe(`बाईं ओर ${n.leftTotal} में से ${n.leftHits} और दाईं ओर ${n.rightTotal} में से ${n.rightHits} मिले।`);
+    expect(foundWords({ leftHits: 6, leftTotal: 6, rightHits: 6, rightTotal: 6 }, "hi")).toBe("दोनों तरफ़ सारे मिले।");
   });
 
   it("has every English string in Hindi too, and names the levels", () => {
@@ -33,7 +28,7 @@ describe("Hindi sentences", () => {
     expect(presetName("standard", "hi")).toBe("सामान्य");
     expect(presetName("hard", "en")).toBe("Hard");
     const m = measuresIn({ ...demo[0], bisection: undefined, comfort: undefined }, "hi");
-    expect(m.map((x) => x.label)).toEqual(["बायाँ बनाम दायाँ", "टूटे दीये", "खोजने का क्रम", "सिर का घुमाव"]);
+    expect(m.map((x) => x.label)).toEqual(["बायाँ बनाम दायाँ", "छुए गए टूटे हुए", "खोजने का क्रम", "सिर का घुमाव"]);
     expect(measuresIn({ ...demo[0], comfort: "dizzy" }, "hi").pop()).toEqual({ label: "कैसा लगा", value: "चक्कर आया" });
   });
 });
@@ -46,12 +41,11 @@ describe("Spanish", () => {
     const missing = Object.keys(STRINGS.en).filter((k) => !(k in STRINGS.es));
     expect(missing).toEqual([]);
     const s = demo[0];
-    const es = summaryOf(numbersOf(s), "es");
-    expect(es).toContain(`Encontró ${s.near.leftHits} de ${s.near.leftTotal} a la izquierda`);
-    expect(es).toContain(`a la izquierda.`);
-    expect(summaryOf({ ...numbersOf(s), side: "R", maxRightDeg: 31 }, "es")).toContain("Giró hasta 31° a la derecha.");
+    expect(foundWords(s.near, "es")).toBe(`Encontró ${s.near.leftHits} de ${s.near.leftTotal} a la izquierda y ${s.near.rightHits} de ${s.near.rightTotal} a la derecha.`);
+    const right = { ...s, settings: { ...s.settings, side: "R" as const }, head: { ...s.head, maxRightDeg: 31 } };
+    expect(measuresIn(right, "es").find((x) => x.label === "Giro de la cabeza")!.value).toBe("Hasta 31° a la derecha");
     expect(presetName("easy", "es")).toBe("Fácil");
-    expect(measuresIn({ ...s, bisection: undefined, comfort: undefined }, "es").map((x) => x.label)).toEqual(["Izquierda frente a derecha", "Defectuosos", "Orden de búsqueda", "Giro de la cabeza"]);
+    expect(measuresIn({ ...s, bisection: undefined, comfort: undefined }, "es").map((x) => x.label)).toEqual(["Izquierda frente a derecha", "Rotos tocados", "Orden de búsqueda", "Giro de la cabeza"]);
     expect(measuresIn({ ...s, bisection: { lines: [], meanDevPct: 18.2 } }, "es").find((x) => x.label === "Mitad de las líneas")!.value).toBe("18% a la derecha");
   });
 
@@ -62,7 +56,7 @@ describe("Spanish", () => {
     expect(await screen.findByRole("heading", { name: "Práctica de Papa" })).toBeTruthy();
     expect(document.documentElement.lang).toBe("es");
     expect(localStorage.getItem("purna.lang")).toBe("es");
-    expect(screen.getByText("Última sesión")).toBeTruthy();
+    expect(screen.getByText("Última ronda")).toBeTruthy();
   });
 });
 
@@ -75,8 +69,8 @@ describe("French and Portuguese", () => {
       expect(Object.keys(STRINGS.en).filter((k) => !(k in STRINGS[l]))).toEqual([]);
     }
     const s = demo[0];
-    expect(summaryOf(numbersOf(s), "fr")).toContain(`${s.near.leftHits} sur ${s.near.leftTotal} trouvés à gauche`);
-    expect(summaryOf(numbersOf(s), "pt")).toContain(`Encontrou ${s.near.leftHits} de ${s.near.leftTotal} à esquerda`);
+    expect(foundWords(s.near, "fr")).toContain(`${s.near.leftHits} sur ${s.near.leftTotal} trouvés à gauche`);
+    expect(foundWords(s.near, "pt")).toContain(`Encontrou ${s.near.leftHits} de ${s.near.leftTotal} à esquerda`);
     expect(presetName("hard", "fr")).toBe("Difficile");
     expect(presetName("easy", "pt")).toBe("Fácil");
     expect(measuresIn({ ...s, comfort: "tired" }, "fr").pop()).toEqual({ label: "Ressenti", value: "Fatigué" });
@@ -113,10 +107,9 @@ describe("The dashboard in Hindi", () => {
     expect(await screen.findByRole("heading", { name: "Papa का अभ्यास" })).toBeTruthy();
     expect(localStorage.getItem("purna.lang")).toBe("hi");
     expect(document.documentElement.lang).toBe("hi");
-    expect(screen.getByText("सबसे नया सत्र")).toBeTruthy();
-    expect(screen.getByText("पिछले सत्र")).toBeTruthy();
-    const latest = document.querySelector("#latest .session-card")!;
-    expect(latest.textContent).toMatch(/बाईं ओर \d+ में से \d+/);
+    expect(screen.getByText("सबसे नया राउंड")).toBeTruthy();
+    expect(screen.getByText("पिछले राउंड")).toBeTruthy();
+    expect(document.querySelector("#latest .line")!.textContent).toMatch(/बाईं ओर \d+ में से \d+|दोनों तरफ़ सारे मिले/);
     fireEvent.change(screen.getByRole("combobox", { name: "भाषा" }), { target: { value: "en" } });
     expect(await screen.findByRole("heading", { name: "Papa’s practice" })).toBeTruthy();
     expect(localStorage.getItem("purna.lang")).toBe("en");
@@ -126,10 +119,10 @@ describe("The dashboard in Hindi", () => {
     localStorage.setItem("purna.lang", "hi");
     openExample();
     await screen.findByRole("heading", { name: "Papa का अभ्यास" });
-    fireEvent.click(document.querySelector("#latest .session-card")!);
+    fireEvent.click(document.querySelector("#earlier .session-card")!);
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByText(/^बाईं ओर \d+ में से/)).toBeTruthy();
-    expect(within(dialog).getByText("अंक: मिलने का क्रम। धारीदार घेरा: छूटा हुआ।")).toBeTruthy();
+    expect(within(dialog).getByText("यह रेखा खोज है, क्रम से। घेरे वे हैं जो छूट गए।")).toBeTruthy();
     expect(within(dialog).getByText("बायाँ बनाम दायाँ")).toBeTruthy();
     expect(within(dialog).getByRole("button", { name: /फिर से चलाएँ/ })).toBeTruthy();
     expect(within(dialog).getByRole("img", { name: /^ऊपर से दिखती मेज़/ })).toBeTruthy();

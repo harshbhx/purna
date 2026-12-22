@@ -1,8 +1,8 @@
 import { ChevronDown, Copy, FileUp, LogOut, Play, Share2, Trash2, UserPlus } from "lucide-react";
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { AppHeader } from "@/components/purna/app-header";
-import { Replay } from "@/components/purna/replay";
-import { SessionCard } from "@/components/purna/session-card";
+import { EarlierRound, LatestRound } from "@/components/purna/session-card";
+import { SearchOnTable } from "@/components/purna/table/search-on-table";
 import { TrendChart } from "@/components/purna/trend-chart";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -20,10 +20,13 @@ import type { Me, SessionJson, Share } from "@/lib/types";
 import { SkipLink } from "@/components/purna/skip-link";
 import { SiteFooter } from "@/components/site/footer";
 import { useSite } from "@/components/site/site";
-import { LangContext, measuresIn, presetName, STRINGS, summaryOf, numbersOf, locale } from "@/lib/i18n";
+import { foundWords, LangContext, measuresIn, presetName, STRINGS, locale } from "@/lib/i18n";
+import { startHref } from "@/lib/start";
 
 type Msg = { kind: "success" | "danger" | "warn"; text: string } | null;
 type Panel = null | "share" | "invite" | "import" | "delete";
+/** Earlier rounds shown before "Show all". */
+const FEW = 5;
 
 async function copyText(text: string): Promise<boolean> {
   try { await navigator.clipboard.writeText(text); return true; } catch { return false; }
@@ -48,12 +51,13 @@ export function Dashboard(props: {
   onDeleted: () => void;
   onLeaveExample: () => void;
 }) {
-  const { lang } = useSite();
+  const { lang, t: site } = useSite();
   const t = STRINGS[lang];
   const { me, demo, familyKey, sessionsById } = props;
   const [open, setOpen] = useState<SessionJson | null>(null);
   const [panel, setPanel] = useState<Panel>(null);
   const [replayKey, setReplayKey] = useState(0);
+  const [every, setEvery] = useState(false);
   const [shares, setShares] = useState<Share[]>(me.shares);
   const [newLink, setNewLink] = useState<string | null>(null);
   const [msg, setMsg] = useState<Msg>(null);
@@ -87,7 +91,7 @@ export function Dashboard(props: {
         sessionsById.set(id, s);
       } catch (e) { setMsg({ kind: "danger", text: (e as Error).message }); return; }
     }
-    if (s) { setReplayKey((k) => k + 1); setOpen(s); }
+    if (s) { setReplayKey(0); setOpen(s); }
   }
 
   function closePanel(p: Panel) { remember(); setPanel(p); setMsg(null); setNewLink(null); }
@@ -127,75 +131,78 @@ export function Dashboard(props: {
     } catch (x) { setMsg({ kind: "danger", text: (x as Error).message }); }
   }
 
-  const nudge = !newest
-    ? t.noPractice
-    : !demo && daysSince(newest.startedAt) > 3
-      ? t.since(fmtDate(newest.startedAt, { weekday: "long" }, lang))
-      : null;
+  // A weekday says "this week"; anything older needs its date.
+  const days = newest ? daysSince(newest.startedAt) : 0;
+  const nudge = !newest || demo || days <= 3 ? null : t.since(fmtDate(newest.startedAt, days < 7 ? { weekday: "long" } : { day: "numeric", month: "long" }, lang), days >= 7);
 
   return (
     <LangContext.Provider value={lang}>
     <div id="dash" lang={lang} className="flex min-h-dvh flex-col bg-surface">
       <SkipLink />
       <AppHeader>
-        {demo && <Badge id="demo-badge" variant="warn" className="hidden sm:inline-flex">{t.example}</Badge>}
         {!demo && <Button variant="ghost" size="sm" onClick={props.onSignOut}><LogOut />{t.signOut}</Button>}
-        {demo && <Button variant="outline" size="sm" onClick={props.onLeaveExample}>{t.pairGlasses}</Button>}
+        {demo && <Button variant="outline" size="sm" onClick={props.onLeaveExample}>{site.nav.code}</Button>}
       </AppHeader>
 
-      <main id="main" tabIndex={-1} className="outline-none mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-8 sm:px-5 md:py-10">
-        <div className="flex flex-wrap items-end justify-between gap-3">
+      <main id="main" tabIndex={-1} className="mx-auto flex w-full max-w-[1120px] flex-1 flex-col gap-7 px-5 py-8 outline-none md:px-10 md:py-12">
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-5">
           <div>
-            <p className="m-0 text-sm text-muted-foreground">{new Date().toLocaleDateString(locale(lang), { weekday: "long", day: "numeric", month: "long" })}</p>
-            <h1 className="m-0 mt-1 text-[32px] font-semibold tracking-[-0.03em] md:text-[40px]">{t.practiceOf(name)}</h1>
+            <p className="m-0 text-[16px] text-muted-foreground">{demo ? <Badge id="demo-badge" variant="warn">{t.example}</Badge> : new Date().toLocaleDateString(locale(lang), { weekday: "long", day: "numeric", month: "long" })}</p>
+            <h1 className="display m-0 mt-1 text-[clamp(34px,4.4vw,52px)] leading-[1.08]">{t.practiceOf(name)}</h1>
           </div>
-          {!demo && (
-            <div id="tools" className="flex flex-wrap gap-2 no-print">
-              <Button onClick={() => closePanel("share")}><Share2 />{t.shareDoctor}</Button>
-              <Button variant="outline" onClick={() => closePanel("invite")}><UserPlus />{t.inviteFamily}</Button>
-            </div>
-          )}
+          <div id="tools" className="no-print flex flex-wrap gap-2.5">
+            <Button size="lg" asChild><a id="start-round" href={startHref()} className="no-underline">{t.start}</a></Button>
+            {!demo && <Button size="lg" variant="outline" onClick={() => closePanel("share")}><Share2 />{t.shareDoctor}</Button>}
+            {!demo && <Button size="lg" variant="outline" onClick={() => closePanel("invite")}><UserPlus />{t.inviteFamily}</Button>}
+          </div>
         </div>
 
-        {demo && <Alert variant="warn">{t.demoAlert}</Alert>}
-        {nudge && <Alert variant="warn" className="nudge">{nudge}</Alert>}
+        {demo && <p id="demo-note" className="m-0 -mt-2 max-w-[62ch] text-[17px] text-muted-foreground">{t.demoAlert}</p>}
         {me.plan && <Alert id="plan-note" variant="success">{t.planSet(presetName(me.plan.preset, lang), me.plan.hintDelayS, fmtDate(me.plan.setAt, { day: "numeric", month: "long" }, lang))}</Alert>}
+        {nudge && <Alert variant="warn" className="nudge">{nudge}</Alert>}
         {msg && panel === null && <Alert variant={msg.kind}>{msg.text}</Alert>}
 
-        <div className="grid items-start gap-6 lg:grid-cols-[1.1fr_1fr]">
-          <div className="flex min-w-0 flex-col gap-6">
-            <div id="latest" className="flex flex-col gap-2">
-              <h2 className="m-0 text-[15px] font-semibold text-muted-foreground">{t.latest}</h2>
-              {newest ? <SessionCard c={newest} big onOpen={() => openSession(newest.id)} /> : <Card><CardContent className="text-muted-foreground">{t.noneYet}</CardContent></Card>}
-            </div>
-            <section aria-labelledby="earlier-h" className="flex flex-col gap-3">
-              <h2 id="earlier-h" className="m-0 text-[15px] font-semibold text-muted-foreground">{t.earlier}</h2>
-              <div id="earlier" className="flex flex-col gap-3">
-                {earlier.length ? earlier.map((c) => <SessionCard key={c.id} c={c} onOpen={() => openSession(c.id)} />) : <p className="m-0 text-muted-foreground">{t.noLinks}</p>}
-              </div>
+        <div className="grid items-start gap-x-8 gap-y-7 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+          <div className="flex min-w-0 flex-col gap-7">
+            <section id="latest" aria-labelledby="latest-h" className="flex flex-col gap-3">
+              <h2 id="latest-h" className="m-0 text-[21px]">{t.latest}</h2>
+              {newest ? <LatestRound c={newest} onOpen={() => openSession(newest.id)} /> : <Card><CardContent className="pt-6 text-[17px] text-muted-foreground">{t.noPractice}</CardContent></Card>}
             </section>
+            {newest && (
+              <Card>
+                <CardHeader><CardTitle className="text-[21px]">{t.overTime}</CardTitle><CardDescription className="text-[16px]">{t.overTimeHelp}</CardDescription></CardHeader>
+                <CardContent id="trend" className="pt-3">
+                  <TrendChart points={points} band={band} bandSide={side} />
+                  {band && <p id="band-note" className="m-0 mt-2 text-[15px] text-muted-foreground">{t.band(me.patient.name)}</p>}
+                </CardContent>
+              </Card>
+            )}
           </div>
-          <div className="flex min-w-0 flex-col gap-6 lg:sticky lg:top-24">
+          <div className="flex min-w-0 flex-col gap-7">
             <Card>
-              <CardHeader><CardTitle>{t.overTime}</CardTitle><CardDescription>{t.overTimeHelp}</CardDescription></CardHeader>
-              <CardContent id="trend" className="pt-3">
-                {points.length ? <TrendChart points={points} band={band} bandSide={side} /> : <p className="m-0 text-muted-foreground">{t.chartLater}</p>}
-                {band && <p id="band-note" className="m-0 mt-2 text-[13px] text-muted-foreground">{t.band(me.patient.name)}</p>}
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader><CardTitle>{t.notesTitle}</CardTitle></CardHeader>
+              <CardHeader><CardTitle className="text-[21px]">{t.notesTitle}</CardTitle></CardHeader>
               <CardContent id="notes" className="flex flex-col gap-3 pt-3">
                 {me.notes.length ? me.notes.map((n) => (
-                  <div key={n.id} className="note rounded-xl bg-warn-bg p-3.5 text-[15px] leading-relaxed whitespace-pre-wrap text-warn">
-                    <span className="mb-1 block text-[12px] font-medium opacity-80">{fmtDate(n.createdAt, { day: "numeric", month: "long", year: "numeric" }, lang)}</span>{n.text}
+                  <div key={n.id} className="note rounded-xl bg-warn-bg p-4 text-[17px] leading-normal whitespace-pre-wrap text-warn">
+                    <span className="mb-1 block text-[15px]">{fmtDate(n.createdAt, { day: "numeric", month: "long", year: "numeric" }, lang)}</span>{n.text}
                   </div>
-                )) : <p className="m-0 text-[15px] text-muted-foreground">{t.notesEmpty}</p>}
+                )) : <p className="m-0 text-[16px] text-muted-foreground">{t.notesEmpty}</p>}
               </CardContent>
             </Card>
+            {earlier.length > 0 && (
+              <Card>
+                <CardHeader><CardTitle id="earlier-h" className="text-[21px]">{t.earlier}</CardTitle></CardHeader>
+                <CardContent className="pt-1.5">
+                  <div id="earlier" role="group" aria-labelledby="earlier-h" className="flex flex-col">
+                    {(every ? earlier : earlier.slice(0, FEW)).map((c) => <EarlierRound key={c.id} c={c} onOpen={() => openSession(c.id)} />)}
+                  </div>
+                  {!every && earlier.length > FEW && <Button id="show-all" variant="outline" className="mt-3" onClick={() => setEvery(true)}>{t.showAll(earlier.length)}</Button>}
+                </CardContent>
+              </Card>
+            )}
             {!demo && (
               <Card className="no-print">
-                <CardHeader><CardTitle>{t.manage}</CardTitle></CardHeader>
+                <CardHeader><CardTitle className="text-[21px]">{t.manage}</CardTitle></CardHeader>
                 <CardContent className="flex flex-wrap gap-2 pt-3">
                   <Button variant="outline" onClick={() => closePanel("import")}><FileUp />{t.importLogger}</Button>
                   <Button variant="destructive-outline" onClick={() => closePanel("delete")}><Trash2 />{t.deleteAll}</Button>
@@ -212,21 +219,23 @@ export function Dashboard(props: {
         {open && (
           <DialogContent wide aria-describedby="detail-summary" onCloseAutoFocus={refocus}>
             <DialogHeader>
-              <DialogTitle id="detail-title">{fmtWhen(open.startedAt, lang)}</DialogTitle>
-              <DialogDescription id="detail-summary">{summaryOf(numbersOf(open), lang)}</DialogDescription>
+              <DialogTitle id="detail-title" className="text-[17px] font-normal text-muted-foreground">{fmtWhen(open.startedAt, lang)}</DialogTitle>
+              <DialogDescription id="detail-summary" className="text-[clamp(21px,2.4vw,27px)] leading-tight font-semibold text-balance text-foreground">
+                {foundWords(open.near, lang)}
+              </DialogDescription>
             </DialogHeader>
-            <div className="rounded-2xl border border-border bg-surface p-3">
-              <div id="detail-replay"><Replay session={open} replayKey={replayKey} /></div>
-              <div className="mt-2 flex items-center justify-between gap-3">
-                <span className="text-[13px] text-muted-foreground">{t.replayLegend}</span>
-                <Button variant="outline" size="sm" onClick={() => setReplayKey((k) => k + 1)}><Play />{t.replay}</Button>
+            <div>
+              <div id="detail-replay"><SearchOnTable key={open.sessionId} session={open} playKey={replayKey} /></div>
+              <div className="mt-3 flex items-center justify-between gap-4">
+                <span className="text-[15px] text-muted-foreground">{t.replayLegend}</span>
+                <Button variant="outline" className="shrink-0" onClick={() => setReplayKey((k) => k + 1)}><Play />{t.replay}</Button>
               </div>
             </div>
             <div className="grid grid-cols-2 gap-2.5">
               {(lang !== "en" ? measuresIn(open, lang) : measures(open)).map((m) => (
                 <div key={m.label} className="measure rounded-xl border border-border p-3">
-                  <p className="m-0 text-[12px] text-muted-foreground">{m.label}</p>
-                  <p className="m-0 mt-1 text-[15px] leading-snug font-medium">{m.value}</p>
+                  <p className="m-0 text-[14px] text-muted-foreground">{m.label}</p>
+                  <p className="m-0 mt-0.5 text-[16px] leading-snug font-semibold">{m.value}</p>
                 </div>
               ))}
             </div>
@@ -240,7 +249,7 @@ export function Dashboard(props: {
                 </dl>
               </CollapsibleContent>
             </Collapsible>
-            <p className="m-0 text-[13px] text-muted-foreground">{t.notDiagnosis}</p>
+            <p className="m-0 text-[15px] text-muted-foreground">{t.notDiagnosis}</p>
           </DialogContent>
         )}
       </Dialog>
