@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Doctor } from "@/pages/Doctor";
 import type { SessionJson } from "@/lib/types";
@@ -25,14 +25,26 @@ describe("Doctor view", () => {
   beforeEach(() => { setReducedMotion(true); sessionStorage.clear(); history.replaceState(null, "", "/doctor#t=" + TOKEN); });
   afterEach(() => { vi.unstubAllGlobals(); setReducedMotion(false); });
 
-  it("takes the token out of the URL, sends it as a bearer, and shows every session with the progress tiles", async () => {
+  it("takes the token out of the URL, sends it as a bearer, and opens with the answer, then every session", async () => {
     const calls = serve();
     render(<Doctor />);
     expect(await screen.findByRole("heading", { name: "Papa: Purna practice" })).toBeTruthy();
     expect(location.hash).toBe("");
     expect((calls[0].init!.headers as Record<string, string>).authorization).toBe("Bearer " + TOKEN);
     expect(document.querySelectorAll("#table tbody tr")).toHaveLength(demo.length);
-    expect(screen.getByText("Left side found").parentElement!.textContent).toContain("44% → 94%");
+    expect(document.getElementById("answer")!.textContent).toBe("Finding more on the left: 44% in the first 3 sessions, 94% in the last 3.");
+    expect(document.getElementById("span")!.textContent).toMatch(/^9 sessions, /);
+    // The latest search is on the page; any other opens from its date, and focus comes back to it.
+    expect(document.querySelector("#latest .one-session [role=img]")).toBeTruthy();
+    const second = document.querySelectorAll<HTMLButtonElement>("#table .open-session")[1];
+    second.focus();
+    fireEvent.click(second);
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog.textContent).toContain(demo[1].summary);
+    fireEvent.click(within(dialog).getByRole("button", { name: "Every number" }));
+    expect(within(dialog).getByText("Centre of Cancellation")).toBeTruthy();
+    fireEvent.keyDown(dialog, { key: "Escape" });
+    await waitFor(() => expect(document.activeElement).toBe(second));
   });
 
   it("saves a note and shows it", async () => {

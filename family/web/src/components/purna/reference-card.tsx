@@ -34,7 +34,7 @@ export function ReferenceCard({ latestCoc, earlierCoc }: { latestCoc: number | n
         <div>
           <div className="text-[14px] font-semibold">Egocentric and allocentric asymmetry</div>
           <p className="m-0 mt-1 text-[13px] leading-relaxed text-muted-foreground">
-            Scored the way the Apples Test scores them (Bickerton et al., 2011). The Apples Test has its own standardised cut-offs, which don't carry over to Purna's 12 whole and 12 chipped diyas.
+            Scored the way the Apples Test scores them (Bickerton et al., 2011). The Apples Test has its own standardised cut-offs, which don't carry over to Purna's table.
           </p>
         </div>
         <div>

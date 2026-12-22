@@ -14,7 +14,7 @@ describe("therapist plan in the doctor view", () => {
   beforeEach(() => { setReducedMotion(true); sessionStorage.clear(); history.replaceState(null, "", "/doctor#t=" + TOKEN); });
   afterEach(() => vi.unstubAllGlobals());
 
-  it("posts the chosen level and delay, then says the glasses will load it", async () => {
+  it("posts the chosen level and delay, then says what the next session will be", async () => {
     const calls: { url: string; init?: RequestInit }[] = [];
     vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
       calls.push({ url, init });
@@ -25,28 +25,29 @@ describe("therapist plan in the doctor view", () => {
       return new Response(JSON.stringify({ patient: { name: "Papa" }, expiresAt: new Date(Date.now() + 6 * 864e5).toISOString(), sessions: demo, notes: [], plan: null }), { status: 200 });
     });
     render(<Doctor />);
-    const form = await waitFor(() => { const el = document.getElementById("plan-form"); if (!el) throw new Error("no form"); return el; });
+    fireEvent.click(await screen.findByRole("button", { name: "Choose it yourself" }));
+    const form = document.getElementById("plan-form")!;
     const f = within(form as HTMLElement);
     fireEvent.click(f.getByRole("radio", { name: "Easy" }));
     fireEvent.click(f.getByRole("radio", { name: "4 s" }));
     fireEvent.click(f.getByRole("button", { name: "Set next session" }));
-    await screen.findByText(/Saved. The glasses will load Easy, bell and beam, hint after 4 s adapting to their pace/);
+    await screen.findByText(/Saved. The next session will be Easy, bell and beam, hint after 4 s adapting to their pace/);
     const post = calls.find((c) => c.url.endsWith("/doctor/plan"))!;
     // Bell and beam comes from the newest session's sound check; the wait adapts unless the therapist says no.
     expect(JSON.parse(String(post.init!.body))).toEqual({ preset: "easy", hintDelayS: 4, side: "L", cueMode: "both", adaptiveDelay: true, bellVolume: "normal", feedback: "replay" });
     expect((post.init!.headers as Record<string, string>).authorization).toBe("Bearer " + TOKEN);
-    expect(document.getElementById("next-step")!.textContent).toMatch(/The glasses will load next: Set by you on 3 Dec: Easy, hint after 4 s/);
+    expect(document.getElementById("next-step")!.textContent).toMatch(/^Set by you on 3 Dec: Easy, hint after 4 s/);
     expect(f.getByRole("button", { name: "Clear" })).toBeTruthy();
     // The therapist can switch the neglected side too; the glasses then hint from the right.
     fireEvent.click(f.getByRole("radio", { name: "Right" }));
     fireEvent.click(f.getByRole("button", { name: "Update next session" }));
-    await screen.findByText(/Saved. The glasses will load Easy, bell and beam, hint after 4 s adapting to their pace, right side/);
+    await screen.findByText(/Saved. The next session will be Easy, bell and beam, hint after 4 s adapting to their pace, right side/);
     const last = calls.filter((c) => c.url.endsWith("/doctor/plan")).pop()!;
     expect(JSON.parse(String(last.init!.body))).toMatchObject({ side: "R" });
     // A louder bell.
     fireEvent.click(f.getByRole("radio", { name: "Loud" }));
     fireEvent.click(f.getByRole("button", { name: "Update next session" }));
-    await screen.findByText(/Saved. The glasses will load Easy, bell and beam \(loud bell\), hint after 4 s/);
+    await screen.findByText(/Saved. The next session will be Easy, bell and beam \(loud bell\), hint after 4 s/);
     expect(JSON.parse(String(calls.filter((c) => c.url.endsWith("/doctor/plan")).pop()!.init!.body))).toMatchObject({ bellVolume: "loud" });
     // The beam alone (a bell might mislead) and a fixed wait; the loudness choice goes away with the bell.
     expect(form.textContent).toMatch(/Last sound check: Bell placed L 3\/3, R 3\/3/);
@@ -54,7 +55,7 @@ describe("therapist plan in the doctor view", () => {
     expect(f.queryByRole("radio", { name: "Loud" })).toBeNull();
     fireEvent.click(f.getByRole("checkbox", { name: /Adapt the wait/ }));
     fireEvent.click(f.getByRole("button", { name: "Update next session" }));
-    await screen.findByText(/Saved. The glasses will load Easy, beam only, hint after 4 s, right side/);
+    await screen.findByText(/Saved. The next session will be Easy, beam only, hint after 4 s, right side/);
     const beam = calls.filter((c) => c.url.endsWith("/doctor/plan")).pop()!;
     expect(JSON.parse(String(beam.init!.body))).toMatchObject({ cueMode: "light", adaptiveDelay: false });
     // Challenge (its wait is at least 10 s) and one plain line at the end instead of the replay.
@@ -62,7 +63,7 @@ describe("therapist plan in the doctor view", () => {
     expect((f.getByRole("radio", { name: "4 s" }) as HTMLInputElement).disabled).toBe(true);
     fireEvent.click(f.getByRole("radio", { name: "One plain line" }));
     fireEvent.click(f.getByRole("button", { name: "Update next session" }));
-    await screen.findByText(/Saved. The glasses will load Challenge, beam only, hint after 10 s, right side, simple feedback/);
+    await screen.findByText(/Saved. The next session will be Challenge, beam only, hint after 10 s, right side, simple feedback/);
     expect(JSON.parse(String(calls.filter((c) => c.url.endsWith("/doctor/plan")).pop()!.init!.body))).toMatchObject({ preset: "challenge", hintDelayS: 10, feedback: "simple" });
   });
 

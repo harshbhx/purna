@@ -254,7 +254,8 @@ test("the sound check: bells that aren't placed mean light alone, and the sessio
   expect(saved.cues.waits[0]).toBe(6);
   expect(saved.soundCheck).toMatchObject({ leftCorrect: 0, rightCorrect: 0, missed: 6, suggested: "light" });
   await page.getByRole("link", { name: "Show a therapist" }).click();
-  await expect(page.getByText("Beam only").first()).toBeAttached();
+  await page.getByRole("button", { name: "Every number" }).click();
+  await expect(page.locator("#latest")).toContainText("Hint given byBeam only");
   expect(problems).toEqual([]);
 });
 

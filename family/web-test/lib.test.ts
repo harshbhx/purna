@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api, ApiError, clearKey, getKey, parseImport, setKey, takeFragment } from "@/lib/api";
 import { CSV_HEADER, csvCell, toCsv } from "@/lib/csv";
-import { afterHintWords, beforeHintWords } from "@/lib/session";
+import { afterHintWords, answer, beforeHintWords } from "@/lib/session";
 import { fix, fmtWhen, pct } from "@/lib/format";
 import { cueWords, handWords, measures, progress, soundCheckLine, startWords, therapistRows, toCard } from "@/lib/session";
 import type { SessionJson } from "@/lib/types";
@@ -106,10 +106,10 @@ describe("session helpers", () => {
   });
   it("gives the four report tiles in plain words, plus the extras a session has", () => {
     const plain = { ...s, comfort: undefined, bisection: undefined, rest: undefined, near: { ...s.near, possibleSlips: 0 } };
-    expect(measures(plain).map((m) => m.label)).toEqual(["Left vs right", "Chipped diyas", "Search order", "Head turn"]);
+    expect(measures(plain).map((m) => m.label)).toEqual(["Left vs right", "Broken ones touched", "Search order", "Head turn"]);
     const extra = { ...s, comfort: "tired" as const, rest: { pauses: 1, pausedS: 20 }, bisection: { lines: [], meanDevPct: 14.6 }, near: { ...s.near, possibleSlips: 2 } };
     expect(measures(extra).slice(4).map((m) => m.value)).toEqual([
-      "Middles marked 15% to the right", "2 chipped ones pinched right after a neighbour", "1 pause, 20 s", "Tired",
+      "Middles marked 15% to the right", "2 broken ones touched right after a neighbour", "1 pause, 20 s", "Tired",
     ]);
     expect(measures(s)[0].value).toBe(`Left ${s.near.leftHits}/${s.near.leftTotal}, right ${s.near.rightHits}/${s.near.rightTotal}`);
   });
@@ -128,6 +128,23 @@ describe("session helpers", () => {
     expect(p.left[0]).toBeCloseTo(8 / 18);
     expect(p.left[1]).toBeCloseTo(17 / 18);
     expect(progress(newestFirst.slice(0, 3))).toBeNull();
+  });
+  it("says in one sentence whether more is being found, and only when the change is bigger than the usual one", () => {
+    expect(answer(newestFirst, "Papa")).toEqual({
+      line: "Finding more on the left: 44% in the first 3 sessions, 94% in the last 3.",
+      why: "That's more than the 17 points Papa's score usually moves from one session to the next. It says nothing yet about daily life.",
+    });
+    expect(answer(newestFirst.slice().reverse(), "Papa").line).toMatch(/^Finding less on the left: 94% .*, 44% /);
+    // The same days in a flat order: the difference is inside the usual change, so it isn't called one.
+    const flat = [3, 4, 3, 5, 3, 4, 3, 5].map((leftHits, i) => ({ ...newestFirst[0], sessionId: "f" + i, near: { ...newestFirst[0].near, leftHits, leftTotal: 6 } }));
+    expect(answer(flat, "Papa").line).toMatch(/^No clear change on the left yet: /);
+    expect(answer(flat, "Papa").why).toContain("may be chance");
+    const top = newestFirst.slice(0, 5).map((s) => ({ ...s, near: { ...s.near, leftHits: 6, leftTotal: 6 } }));
+    expect(answer(top, "Papa").line).toBe("Finding everything on the left, from the first session to the last.");
+    expect(answer(newestFirst.slice(1, 3), "Papa").line).toMatch(/^Last time: found \d of 6 on the left and \d of 6 on the right\.$/);
+    expect(answer([], "Papa").line).toBe("No sessions yet.");
+    const right = newestFirst.map((s) => ({ ...s, settings: { ...s.settings, side: "R" as const }, near: { ...s.near, rightHits: s.near.leftHits, rightTotal: s.near.leftTotal } }));
+    expect(answer(right, "Papa").line).toMatch(/^Finding more on the right: 44%/);
   });
   it("formats numbers and times plainly", () => {
     expect(pct(0.834)).toBe("83%");

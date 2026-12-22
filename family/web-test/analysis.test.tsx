@@ -92,7 +92,7 @@ describe("Doctor view with the new cards", () => {
     expect(document.getElementById("band-note")!.textContent).toMatch(/^Shaded: Papa’s usual change from one session to the next \(±\d+ points\)/);
     expect(document.querySelector("#look [role=img]")).toBeTruthy();
     expect(document.getElementById("reference")).toBeTruthy();
-    expect(document.getElementById("next-step")!.textContent).toMatch(/^The glasses will suggest next: /);
+    expect(document.getElementById("next-step")!.textContent).toMatch(/^Purna suggests: /);
   });
 });
 
@@ -106,7 +106,7 @@ describe("Example therapist view (/doctor#demo)", () => {
     render(<Doctor />);
     await screen.findByRole("heading", { name: "Papa: Purna practice" });
     expect(calls).toEqual(["/demo/sessions.json"]);
-    expect(document.getElementById("demo-banner")!.textContent).toMatch(/simulated sessions .* not a real person/);
+    expect(document.getElementById("demo-banner")!.textContent).toMatch(/simulated players, not a real person/);
     expect(document.querySelectorAll("#table tbody tr")).toHaveLength(demo.length);
     expect(document.getElementById("note-form")).toBeNull();
     expect(screen.getByText(/Example note:/)).toBeTruthy();

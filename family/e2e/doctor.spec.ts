@@ -76,7 +76,7 @@ test("a link with a made-up token says so in plain words", async ({ page }) => {
 test("an old invite link leads to the code form with a reason, not an error", async ({ page }) => {
   const problems = watchConsole(page, [/status of 401/]);
   await page.goto("/join#k=" + "y".repeat(43));
-  await expect(page.getByText(/isn't valid any more/)).toBeVisible();
+  await expect(page.getByText(/isn’t valid any more/)).toBeVisible();
   await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("Open your family page");
   expect(problems).toEqual([]);
 });
@@ -89,10 +89,20 @@ test("the therapists page links to an example that works without any link from a
   await expect(page.getByRole("heading", { name: "Papa: Purna practice" })).toBeVisible();
   await expect(page.locator("#demo-banner")).toContainText("not a real person");
   await expect(page.locator("#table tbody tr")).toHaveCount(9);
-  await expect(page.locator("#next-step")).toContainText("The glasses will suggest next:");
+  // The page opens with the answer, then the chart, the latest search and the next session.
+  await expect(page.locator("#answer")).toHaveText("Finding more on the left: 44% in the first 3 sessions, 94% in the last 3.");
+  await expect(page.locator("#latest .one-session [role=img]")).toBeVisible();
+  await expect(page.locator("#next-step")).toContainText("Purna suggests:");
+  await expect(page.locator("#plan-form")).toHaveCount(0);
+  await page.getByRole("button", { name: "Choose it yourself" }).click();
+  await expect(page.locator("#plan-form")).toBeVisible();
+  // Any session in the table opens from its date.
+  await page.locator("#table .open-session").nth(3).click();
+  await expect(page.getByRole("dialog").locator(".one-session [role=img]")).toBeVisible();
+  await page.keyboard.press("Escape");
   await expect(page.locator("#reference")).toContainText("0.081");
-  // The attention map over time: one row per session with a map, oldest first.
-  await expect(page.getByRole("heading", { name: "Attention map over time" })).toBeVisible();
+  // Where they looked: one row per session with a map, oldest first.
+  await expect(page.getByRole("heading", { name: "Where they looked, over time" })).toBeVisible();
   await expect(page.locator("#attention-over-time tbody tr").first()).toBeVisible();
   await expect(page.locator("#note-form")).toHaveCount(0);
   expect(problems).toEqual([]);

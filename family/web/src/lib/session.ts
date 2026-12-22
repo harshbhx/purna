@@ -57,11 +57,11 @@ export function toCard(s: SessionJson): SessionCard {
 /** The four report tiles, in plain words (docs/01-PRD.md §8). */
 export function measures(s: SessionJson): { label: string; value: string }[] {
   const n = s.near;
-  const chipped = n.fpChipLeft + n.fpChipRight === 0 ? "None lit by mistake" : `Gap on left: ${n.fpChipLeft} lit, gap on right: ${n.fpChipRight} lit`;
+  const chipped = n.fpChipLeft + n.fpChipRight === 0 ? "None" : `Gap on the left: ${n.fpChipLeft}, gap on the right: ${n.fpChipRight}`;
   const order = n.bestR === null ? "Too few to tell" : `Orderly ${fix(n.bestR)}, ${n.crossings} crossing${n.crossings === 1 ? "" : "s"}, ${n.revisits} revisit${n.revisits === 1 ? "" : "s"}`;
   return [
     { label: "Left vs right", value: `Left ${n.leftHits}/${n.leftTotal}, right ${n.rightHits}/${n.rightTotal}` },
-    { label: "Chipped diyas", value: chipped },
+    { label: "Broken ones touched", value: chipped },
     { label: "Search order", value: order },
     { label: "Head turn", value: headWords(s) },
     ...extras(s),
@@ -108,7 +108,7 @@ function extras(s: SessionJson): { label: string; value: string }[] {
   const out: { label: string; value: string }[] = [];
   if (s.bisection) out.push({ label: "Line halving", value: `Middles marked ${bisectWords(s.bisection.meanDevPct)}` });
   const slips = s.near.possibleSlips ?? 0;
-  if (slips > 0) out.push({ label: "Possible slips", value: `${slips} chipped ${slips === 1 ? "one" : "ones"} pinched right after a neighbour` });
+  if (slips > 0) out.push({ label: "Possible slips", value: `${slips} broken ${slips === 1 ? "one" : "ones"} touched right after a neighbour` });
   if (s.rest && s.rest.pauses > 0) out.push({ label: "Rests", value: `${s.rest.pauses} pause${s.rest.pauses === 1 ? "" : "s"}, ${Math.round(s.rest.pausedS)} s` });
   if (s.comfort) out.push({ label: "Felt", value: COMFORT_WORDS[s.comfort] });
   return out;
@@ -214,9 +214,30 @@ export function progress(sessionsNewestFirst: SessionJson[]) {
 }
 
 /**
+ * The first thing a therapist wants to know, in one sentence: is more being found on the neglected side than at the start?
+ * "More" or "less" is only said when the change is bigger than the person's own usual change from one session to the next.
+ */
+export function answer(sessionsNewestFirst: SessionJson[], name: string): { line: string; why: string } {
+  const newest = sessionsNewestFirst[0];
+  if (!newest) return { line: "No sessions yet.", why: "They show up here after the first round." };
+  const p = progress(sessionsNewestFirst), side = sessionSide(newest) === "R" ? "right" : "left";
+  if (!p) {
+    const n = newest.near, all = n.leftHits + n.rightHits === n.leftTotal + n.rightTotal;
+    return { line: all ? "Last time: found everything, on both sides." : `Last time: found ${n.leftHits} of ${n.leftTotal} on the left and ${n.rightHits} of ${n.rightTotal} on the right.`, why: "After four sessions, this says whether anything has changed since the start." };
+  }
+  const shares = sessionsNewestFirst.slice().reverse().map((s) => (side === "right" ? s.near.rightHits / Math.max(1, s.near.rightTotal) : s.near.leftHits / Math.max(1, s.near.leftTotal)));
+  const usual = dayToDay(shares)?.spread ?? 0, [a, b] = p.left, pct = (v: number) => `${Math.round(v * 100)}%`, d = b - a;
+  const were = `${pct(a)} in the first ${p.k === 1 ? "session" : `${p.k} sessions`}, ${pct(b)} in the last ${p.k === 1 ? "one" : p.k}.`;
+  const points = Math.round(usual * 100);
+  if (a >= 0.995 && b >= 0.995) return { line: `Finding everything on the ${side}, from the first session to the last.`, why: "Scores at the top can't show change. A harder level can." };
+  if (Math.abs(d) <= Math.max(usual, 0.05)) return { line: `No clear change on the ${side} yet: ${were}`, why: `${name}'s score usually moves about ${points} points from one session to the next, so a change this size may be chance.` };
+  return { line: `Finding ${d > 0 ? "more" : "less"} on the ${side}: ${were}`, why: `That's more than the ${points} points ${name}'s score usually moves from one session to the next. It says nothing yet about daily life.` };
+}
+
+/**
  * How much the left share usually moves from one session to the next: the median absolute change between
  * consecutive sessions, drawn as a band around a 3-session rolling mean. A change inside the band may be chance.
- * Input oldest first; null for sessions with no left diyas. Needs 4 sessions.
+ * Input oldest first; null for sessions with nothing on the left. Needs 4 sessions.
  */
 export function dayToDay(leftsOldestFirst: (number | null)[]): { spread: number; centre: (number | null)[] } | null {
   const vals = leftsOldestFirst.filter((v): v is number => v !== null);
@@ -233,7 +254,7 @@ export function dayToDay(leftsOldestFirst: (number | null)[]): { spread: number;
 }
 
 /**
- * Where the searching time went: mean seconds to find a diya in the left, centre and right thirds, for the earliest
+ * Where the searching time went: mean seconds to find one in the left, centre and right thirds, for the earliest
  * and the most recent sessions (up to 3 each), plus the share of time the head was turned left.
  */
 export function lookStats(sessionsNewestFirst: SessionJson[]) {

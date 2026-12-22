@@ -104,7 +104,7 @@ test("in an emulated Quest 3: place the table, light a whole lamp, end with the 
   await pull(page);
   await expect(page.locator("#xr-caption")).toContainText("Round over");
   await expect(page.getByRole("heading", { level: 2, name: "Your search" })).toBeFocused({ timeout: 8000 });
-  await expect(page.locator("#xr-measures")).toContainText(new RegExp(`gap on ${chipped.chip === "L" ? "left" : "right"}: 1 lit`, "i"));
+  await expect(page.locator("#xr-measures")).toContainText(new RegExp(`gap on the ${chipped.chip === "L" ? "left" : "right"}: 1`, "i"));
   await expect(page.locator("#xr-replay svg")).toBeVisible();
 
   // It's kept for the therapist view, like a round from /play.

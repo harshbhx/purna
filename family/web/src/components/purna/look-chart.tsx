@@ -1,4 +1,4 @@
-// "Where the time went": seconds to find a diya in each third of the table, earliest vs most recent sessions.
+// "Where the time went": seconds to find one in each third of the table, earliest vs most recent sessions.
 // Longer bars on the left mean the left took longer to search. Values are written on the bars, so colour isn't needed.
 import { lookStats } from "@/lib/session";
 import type { SessionJson } from "@/lib/types";
@@ -17,7 +17,7 @@ export function LookChart({ sessions }: { sessions: SessionJson[] }) {
   const max = Math.max(1, ...rows.flatMap((r) => r.cols.map((v) => v ?? 0)));
   const label = rows.map((r) => `${r.name}: ${COLS.map((c, i) => `${c} ${fmt(r.cols[i])}`).join(", ")}; head turned left ${Math.round(r.timeLeft * 100)}% of the time`).join(". ");
   return (
-    <figure className="m-0" role="img" aria-label={`Seconds to find a diya by part of the table. ${label}.`}>
+    <figure className="m-0" role="img" aria-label={`Seconds to find one, by part of the table. ${label}.`}>
       <div className="grid gap-4 sm:grid-cols-3">
         {COLS.map((c, i) => (
           <div key={c} className="flex flex-col gap-2">

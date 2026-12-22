@@ -55,7 +55,7 @@ export function SummarySheet({ name, sessions, plan, notes, note, source = "Snap
   const reportId = `PUR-${latest.startedAt.slice(0, 10).replace(/-/g, "")}-${latest.sessionId.replace(/[^a-z0-9]/gi, "").slice(-6).toUpperCase()}`;
   const planLine = plan
     ? `${titleCase(plan.preset)} level; ${plan.cueMode === "sound" ? "bell only" : plan.cueMode === "light" ? "beam only" : "bell and beam"}${plan.cueMode !== "light" && plan.bellVolume && plan.bellVolume !== "normal" ? ` (${plan.bellVolume} bell)` : ""}; hint after ${plan.hintDelayS} s${plan.adaptiveDelay === false ? "" : ", adapting to their pace"}; ${plan.side === "R" ? "right" : "left"} side${plan.feedback === "simple" ? "; simple feedback" : ""}. Set ${short(plan.setAt)}.`
-    : "No plan set. The glasses choose the next level from recent sessions.";
+    : "No plan set. Purna picks the next level from the recent sessions.";
   const latestBis = bisOf(latest);
 
   // A direct child of <body>, so printing can hide everything else with one rule.
@@ -104,7 +104,7 @@ export function SummarySheet({ name, sessions, plan, notes, note, source = "Snap
         <section className="ss-sec">
           <h2 className="ss-h"><span className="ss-n">3</span>Latest search<em>{short(latest.startedAt)}</em></h2>
           <Replay session={latest} replayKey={0} />
-          <p className="ss-cap">Numbers: order found. Dashed circles: missed. Open rings: chipped items.{latestBis !== null ? ` Line halving: ${bisectWords(latestBis)}.` : ""}</p>
+          <p className="ss-cap">Numbers: order found. Dashed circles: missed. Open rings: broken ones.{latestBis !== null ? ` Line halving: ${bisectWords(latestBis)}.` : ""}</p>
         </section>
       </div>
 
@@ -140,7 +140,7 @@ export function SummarySheet({ name, sessions, plan, notes, note, source = "Snap
 
       <section className="ss-sec ss-read">
         <h2 className="ss-h"><span className="ss-n">7</span>Reading the numbers</h2>
-        <p>Centre of Cancellation (CoC): the average position of the items found, from −1 (all on the left) to +1 (all on the right); 0 is balanced. Paper-test cut-offs don't apply to Purna's table, so read the change over time. Line halving: mean shift from the true middle, as % of half the line; + is to the right. A possible slip: a chipped item pinched within a second of, and next to, the one lit before it. Fatigue lowers scores, so compare sessions that felt fine.</p>
+        <p>Centre of Cancellation (CoC): the average position of the items found, from −1 (all on the left) to +1 (all on the right); 0 is balanced. Paper-test cut-offs don't apply to Purna's table, so read the change over time. Line halving: mean shift from the true middle, as % of half the line; + is to the right. A possible slip: a broken one touched within a second of, and next to, the one lit before it. Fatigue lowers scores, so compare sessions that felt fine.</p>
       </section>
 
       <div className="ss-sign">
