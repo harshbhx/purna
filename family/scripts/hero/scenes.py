@@ -116,8 +116,8 @@ def scene(pid, layout, lit, cam, W, H_, moon_at=None, beam_at=None, beam_to=None
 
 MOON = dict(target=(-0.50, 0.56, 0.44), size=(0.34, 0.56), direction=(0.62, 0.78, -0.50))
 if __name__ == "__main__":
-    # 1. Whole lamps, and one that's broken.
-    scene("lamps", [(-0.070, -0.030, True, None), (0.200, 0.190, True, None), (-0.150, 0.215, True, None), (0.045, 0.320, True, None), (0.085, 0.045, False, R(-128))],
+    # 1. Whole lamps, one broken on the left and one broken on the right.
+    scene("lamps", [(-0.085, -0.020, True, None), (0.200, 0.190, True, None), (-0.165, 0.225, True, None), (0.060, 0.335, True, None), (0.080, 0.030, False, R(-128)), (-0.005, 0.165, False, R(-48))],
           [0, 1, 2, 3], dict(loc=(0.03, -0.45, 0.235), target=(0.020, 0.060, 0.016), lens=47, fstop=5.6, focus=(0.0, 0.0, 0.02)), 1080, 1080, moon_at=MOON)
     # 2. The left end of the table, still dark, and the light coming in from beyond it.
     scene("bell", [(-0.330, 0.050, True, None), (-0.215, 0.235, True, None), (-0.150, -0.030, True, None), (0.205, 0.215, True, None), (0.315, 0.030, True, None), (-0.030, 0.130, False, R(-70))],

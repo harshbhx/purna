@@ -29,7 +29,7 @@ export const en: SiteText = {
     h: "How a round goes",
     lede: "It takes a couple of minutes. There’s no score, no countdown and no way to lose.",
     steps: [
-      { t: "Light the whole lamps", b: "Clay lamps wait on both sides of the table. They light the whole ones and leave the broken ones.", alt: "Round clay lamps on a dark wooden table. Some are whole and lit; one has a piece of its rim missing and stays dark." },
+      { t: "Light the whole lamps", b: "Clay lamps wait on both sides of the table. They light the whole ones and leave the broken ones.", alt: "Round clay lamps on a dark wooden table. Some are whole and lit. One has a piece missing on its left, another on its right; both stay dark." },
       { t: "Stuck? A bell from the left", b: "After a few quiet seconds, a soft bell and a light come from the side they’re missing. They show which way to look, never which lamp.", alt: "The left end of the table, where a warm light comes in from the side while the lamps there are still dark." },
       { t: "See where they looked", b: "At the end, the table plays the search back. The side that stayed dark is the side to practise.", alt: "The table seen from above: lit lamps joined by a line in the order they were found, and a few missed ones on the left." },
     ],

@@ -29,7 +29,7 @@ export const fr: SiteText = {
     h: "Comment se passe une partie",
     lede: "Elle dure deux minutes environ. Pas de score, pas de compte à rebours, aucune façon de perdre.",
     steps: [
-      { t: "Allumer les lampes entières", b: "Des lampes en argile attendent des deux côtés de la table. La personne allume les entières et laisse les cassées.", alt: "Des lampes rondes en argile sur une table en bois sombre. Certaines sont entières et allumées ; à l’une il manque un morceau du bord, et elle reste éteinte." },
+      { t: "Allumer les lampes entières", b: "Des lampes en argile attendent des deux côtés de la table. La personne allume les entières et laisse les cassées.", alt: "Des lampes rondes en argile sur une table en bois sombre. Certaines sont entières et allumées. À l’une il manque un morceau à gauche, à une autre à droite ; les deux restent éteintes." },
       { t: "Bloqué ? Une cloche, à gauche", b: "Après quelques secondes de calme, une cloche douce et une lumière viennent du côté oublié. Elles montrent de quel côté regarder, jamais quelle lampe.", alt: "Le bout gauche de la table : une lumière chaude arrive de côté alors que les lampes y sont encore éteintes." },
       { t: "Voir où la personne a cherché", b: "À la fin, la table rejoue la recherche. Le côté resté sombre est celui à travailler.", alt: "La table vue d’en haut : les lampes allumées, reliées par une ligne dans l’ordre où elles ont été trouvées, et quelques-unes manquées à gauche." },
     ],
