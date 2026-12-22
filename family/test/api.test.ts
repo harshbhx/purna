@@ -340,6 +340,20 @@ describe("therapist sets the next session", () => {
     expect((await body(await call("/api/v1/doctor", { auth: sh.token }))).plan).toBeNull();
   });
 
+  it("a round saved from the browser uses the plan up too, unless it was played before the plan was set", async () => {
+    const { key } = await paired("Papa");
+    const sh = await body(await call("/api/v1/me/shares", { auth: key, body: {} }));
+    const at = (ms: number) => ({ ...session(), startedAt: new Date(Date.now() + ms).toISOString() });
+    await call("/api/v1/doctor/plan", { auth: sh.token, body: { preset: "easy", hintDelayS: 4 } });
+    expect((await call("/api/v1/me/import", { auth: key, body: { session: at(-3600_000) } })).status).toBe(201);
+    expect((await body(await call("/api/v1/me", { auth: key }))).plan).toMatchObject({ preset: "easy", hintDelayS: 4 });
+    expect((await call("/api/v1/me/import", { auth: key, body: { session: at(1000) } })).status).toBe(201);
+    const me = await body(await call("/api/v1/me", { auth: key }));
+    expect(me.plan).toBeNull();
+    // Each round carries its wait before a hint, so the next automatic one can go on from there.
+    expect(me.sessions.map((c: { hintDelayS: number }) => c.hintDelayS)).toEqual(me.sessions.map(() => session().settings.hintDelayS));
+  });
+
   it("can be cleared, validates its fields, and needs a live doctor link", async () => {
     const { dev, key } = await paired("Papa");
     const sh = await body(await call("/api/v1/me/shares", { auth: key, body: {} }));

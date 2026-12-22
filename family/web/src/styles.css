@@ -263,8 +263,9 @@
 .seg input:focus-visible + span { outline: 2px solid var(--ring); outline-offset: 1px; }
 .seg-big span { padding: 9px 17px; font-size: 16px; }
 
-/* /play. Before a round, a shade keeps the words readable: beside the lamps on a wide screen, above them on a tall one. */
-.play-shade { background: linear-gradient(to bottom, rgb(13 9 7 / 0.93), rgb(13 9 7 / 0.88) 400px, rgb(13 9 7 / 0.6) 500px, transparent 620px); }
+/* /play. Before a round, a shade keeps the words readable: beside the lamps on a wide screen, above them on a tall one,
+   where it's as tall as the words are, in any language. */
+.play-shade { background: linear-gradient(to bottom, rgb(13 9 7 / 0.93), rgb(13 9 7 / 0.9) calc(100% - 130px), transparent); }
 @media (min-aspect-ratio: 1/1) { .play-shade { background: linear-gradient(94deg, rgb(13 9 7 / 0.95), rgb(13 9 7 / 0.86) 34%, transparent 64%); } }
 /* The result: the sentence, your search on the table, then what to do next. On a wide screen the table stays in view. */
 .play-result { display: grid; gap: 24px 56px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "pic" "rest"; }

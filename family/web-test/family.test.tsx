@@ -33,10 +33,15 @@ describe("The family page", () => {
     render(<Family />);
     fireEvent.click(screen.getByRole("button", { name: "See an example first" }));
     expect(await screen.findByRole("heading", { name: "Papa’s practice" })).toBeTruthy();
-    expect(screen.getByText(/simulated data/)).toBeTruthy();
-    expect(document.querySelectorAll("#dash .session-card")).toHaveLength(demo.length);
+    expect(screen.getByText(/made-up rounds/)).toBeTruthy();
+    expect(document.getElementById("start-round")!.getAttribute("href")).toBe("/play");
+    // The latest one large, a few earlier ones as lines, and the rest a press away.
+    expect(document.querySelectorAll("#latest .latest-round")).toHaveLength(1);
+    expect(document.querySelectorAll("#earlier .session-card")).toHaveLength(5);
+    fireEvent.click(screen.getByRole("button", { name: `Show all ${demo.length - 1}` }));
+    expect(document.querySelectorAll("#earlier .session-card")).toHaveLength(demo.length - 1);
     expect(screen.queryByRole("button", { name: /Share with doctor/ })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Pair glasses" }));
+    fireEvent.click(screen.getByRole("button", { name: "I have a code" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Open your family page" })).toBeTruthy();
     expect(location.hash).toBe("");
   });
@@ -57,7 +62,7 @@ describe("The family page", () => {
 
     vi.stubGlobal("fetch", async () => new Response(JSON.stringify({ error: { code: "bad_key", message: "x" } }), { status: 401 }));
     render(<Family />);
-    expect(await screen.findByText(/isn't valid any more/)).toBeTruthy();
+    expect(await screen.findByText(/isn’t valid any more/)).toBeTruthy();
     expect(screen.getByRole("heading", { level: 1, name: "Open your family page" })).toBeTruthy();
   });
 
@@ -65,7 +70,7 @@ describe("The family page", () => {
     history.replaceState(null, "", "/family#example");
     render(<Family />);
     await screen.findByRole("heading", { name: "Papa’s practice" });
-    fireEvent.click(screen.getAllByRole("button", { name: /Open session from/ })[3]);
+    fireEvent.click(screen.getAllByRole("button", { name: /^Open the round from/ })[2]);
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByRole("img", { name: /Table seen from above/ })).toBeTruthy();
     expect(dialog.querySelectorAll(".measure").length).toBeGreaterThanOrEqual(5); // four, plus "Felt" (and line halving on some days)

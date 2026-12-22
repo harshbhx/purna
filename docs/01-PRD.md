@@ -95,15 +95,15 @@ After a right-hemisphere stroke, many people stop attending to the left half of 
 | F1 | `POST /api/v1/sessions` accepts a session from a Lens (`deviceId` + session JSON), validates it, stores it, and returns `{ sessionId, linked, pairCode? }`. Unlinked devices get a pairing code valid 72 h |
 | F2 | Pairing: on purna.byharsh.cv, a carer types the code and a display name ("Papa", "Ramesh"); the server creates a patient, links the device and its past sessions, and returns a **family key** stored in the browser |
 | F3 | Invite: a family member can copy an invite link (`/join#k=<family key>`) to add a sibling. The key lives only in the URL fragment and localStorage |
-| F4 | Dashboard: newest-first session cards with a plain-language line ("Found 9 of 12 on the left and 12 of 12 on the right. 1 hint. Turned up to 24° left."); a trend chart (left found %, right found %) over sessions; tap a card → session detail with a 2D replay of the table |
-| F5 | Doctor link: "Share with doctor" creates a read-only link (`/doctor#t=<token>`) that expires in 7 days; it can be revoked. The doctor view shows every measure, trends, CSV download, print-friendly layout, and a notes box |
+| F4 | Family page: the latest round first, in one plain sentence ("Found 4 of 6 on the left and 6 of 6 on the right.") with **See the search**; then left and right over all rounds, the therapist's notes, and the earlier rounds a few at a time. A round opens to its search on the table, its measures and, folded away, every number. The main button is **Start a round** |
+| F5 | Doctor link: "Share with doctor" creates a read-only link (`/doctor#t=<token>`) that expires in 7 days; it can be revoked. The page opens with one sentence: whether more is being found on the neglected side, and whether that's more than the person's usual change. Then the chart and the latest search, beside the next session and the notes; every session opens from its date; below, the rest of the measures, CSV download and a printable report |
 | F6 | Doctor notes appear on the family dashboard, labelled with the date |
 | F7 | Delete everything: one button, confirm by typing the display name; removes patient, sessions, devices, shares and notes |
 | F8 | Import: paste the `PURNA_SESSION` JSON from the Logger (fallback when the Lens couldn't send) |
-| F9 | Gentle nudge on the dashboard if no session in 3 days ("No practice since Monday"). No push notifications |
+| F9 | A gentle line on the family page after 3 days without a round ("No practice since Monday"). No push notifications |
 | F10 | Privacy: no names or identity from the glasses; display name is typed by the family; keys and tokens stored hashed; no analytics or third-party scripts |
-| F11 | The home page (top section) explains Purna in plain words and doubles as the landing page for judges |
-| F12 | Therapist plan: the doctor link sets the next session's level and hint delay; the glasses preselect it once (Core `chooseNext`), the family dashboard shows it, the next session clears it |
+| F11 | The home page explains Purna in plain words to the person who practises, their family and their therapist |
+| F12 | Therapist plan: from the doctor link the therapist chooses the next session (level, side, hints, what is shown at the end). It waits for one round: `/play` offers it first on a device with the family page, the glasses preselect it (Core `chooseNext`), and the family page says so. The first round played after it was chosen uses it up |
 | F13 | A round in the browser (`/play`): two lamps to learn the rule, the live table on the real engine with as much of it in view as the glasses show, a hint from the neglected side, how it felt, the search drawn on the table, every number; nothing is sent unless Save is pressed |
 | F14 | A light/dark switch in every header, remembered per device |
 

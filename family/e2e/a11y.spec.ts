@@ -52,7 +52,7 @@ for (const scheme of ["light", "dark"] as const) {
       await page.goto("/family#example");
       await expect(page.getByRole("heading", { name: /Papa.s practice/ })).toBeVisible();
       await scan(page, "example dashboard");
-      await page.locator("#latest .session-card").click();
+      await page.locator("#see-latest").click();
       await expect(page.getByRole("dialog")).toBeVisible();
       await page.getByRole("button", { name: /Details for the therapist/ }).click();
       await scan(page, "session dialog", "[role=dialog]");
@@ -70,7 +70,7 @@ for (const scheme of ["light", "dark"] as const) {
       await scan(page, "share dialog", "[role=dialog]");
       await page.keyboard.press("Escape");
 
-      for (const name of [/Invite family/, /Import from Logger/, /Delete everything/]) {
+      for (const name of [/Invite family/, /Add a round by hand/, /Delete everything/]) {
         await page.getByRole("button", { name }).click();
         await expect(page.getByRole("dialog")).toBeVisible();
         await scan(page, `${name} dialog`, "[role=dialog]");
@@ -82,6 +82,11 @@ for (const scheme of ["light", "dark"] as const) {
       await doctor.goto(new URL(link).pathname + new URL(link).hash);
       await expect(doctor.getByRole("heading", { name: "Ba: Purna practice" })).toBeVisible();
       await scan(doctor, "therapist view");
+      await doctor.getByRole("button", { name: "Choose it yourself" }).click();
+      await scan(doctor, "therapist view: choosing the next session");
+      await doctor.locator("#table .open-session").nth(1).click();
+      await expect(doctor.getByRole("dialog")).toBeVisible();
+      await scan(doctor, "therapist view: one session", "[role=dialog]");
       await ctx.close();
     });
 

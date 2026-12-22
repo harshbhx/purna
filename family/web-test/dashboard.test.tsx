@@ -85,8 +85,8 @@ describe("Dashboard tools", () => {
   it("imports a Logger line, refuses anything else, and reloads", async () => {
     const calls = fakeServer();
     await openDash();
-    fireEvent.click(screen.getByRole("button", { name: /Import from Logger/ }));
-    const dialog = await screen.findByRole("dialog", { name: "Import from Logger" });
+    fireEvent.click(screen.getByRole("button", { name: "Add a round by hand" }));
+    const dialog = await screen.findByRole("dialog", { name: "Add a round by hand" });
     const box = within(dialog).getByLabelText("Session line");
 
     fireEvent.change(box, { target: { value: "hello" } });

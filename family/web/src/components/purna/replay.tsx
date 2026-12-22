@@ -1,5 +1,5 @@
-// The search path on the table, seen from above: lit diyas numbered in order and joined by a thread,
-// missed whole diyas dashed, chipped diyas as open rings with their gap.
+// The search path on the table, seen from above: the ones found numbered in order and joined by a line, the whole ones
+// missed as dashed rings, the broken ones as open rings with their gap.
 import type { SessionJson } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n";
@@ -61,14 +61,14 @@ export function Replay({ session, animate = true, replayKey = 0, attention = tru
           style={animate ? { animationDuration: `${Math.min(4, 0.4 * order.length)}s` } : undefined}
         />
       )}
-      {/* Lit diyas sit on top of the thread so their numbers stay readable. */}
+      {/* The ones found sit on top of the line so their numbers stay readable. */}
       {order.map((it) => (
         <circle key={`lit-${it.id}`} cx={it.x} cy={it.u} r={r * 0.95} className="diya-lit" />
       ))}
       {order.map((it, i) => (
         <text key={it.id} x={it.x} y={it.u + 0.95} textAnchor="middle" className="order">{i + 1}</text>
       ))}
-      {/* A possible slip: a chipped one pinched right after, and next to, the one lit before it. */}
+      {/* A possible slip: a broken one touched right after, and next to, the one lit before it. */}
       {near.items.filter((it) => slips.has(it.id)).map((it) => (
         <text key={`slip-${it.id}`} x={it.x} y={it.u + 0.95} textAnchor="middle" className="order slip-mark" aria-hidden="true">?</text>
       ))}

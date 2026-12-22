@@ -2,6 +2,7 @@
 // therapist's page. Each change is kept on this device as soon as it's made.
 import { Ear, RotateCcw } from "lucide-react";
 import type { ReactNode } from "react";
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { OBJECTS, sideWord } from "@/lib/objects";
@@ -17,9 +18,11 @@ interface Props {
   /** Whether this device can draw the live table. */
   live: boolean;
   onCheck: () => void; checked: SoundCheckResult | null;
+  /** The next round is one the therapist chose. */
+  chosen: boolean;
 }
 
-export function SettingsSheet({ open, onOpenChange, value, onChange, live, onCheck, checked }: Props) {
+export function SettingsSheet({ open, onOpenChange, value, onChange, live, onCheck, checked, chosen }: Props) {
   const ob = OBJECTS[value.theme], sw = sideWord(value.side), other = value.side === "R" ? "left" : "right";
   function Pick<K extends Key>({ k, title, help, options }: { k: K; title: string; help?: ReactNode; options: [PlaySettings[K], string][] }) {
     return (
@@ -51,6 +54,7 @@ export function SettingsSheet({ open, onOpenChange, value, onChange, live, onChe
           <DialogDescription>For a therapist or family member. The usual settings suit a first round, so there's nothing you have to change. They stay on this device.</DialogDescription>
         </div>
         <div className="flex flex-col gap-8 px-5 py-7 sm:px-8">
+          {chosen && <Alert id="settings-chosen" variant="success">The next round is one chosen by the therapist, with its own level, side and hints. What you set here is for the rounds after it.</Alert>}
           {Pick({ k: "side", title: "Which side is harder to notice?", help: "Left after a stroke on the right side of the brain, which is more common; right after a stroke on the left side. Hints come from this side.", options: [["L", "Left"], ["R", "Right"]] })}
           {Pick({ k: "level", title: "How much to find", help: "Automatic starts at Easy. Two rounds with everything found and no hints go up a step; a hard round goes down one.", options: [["auto", "Automatic"], ["easy", "Easy"], ["standard", "Standard"], ["hard", "Hard"], ["dense", "Dense"]] })}
           {Pick({ k: "theme", title: "On the table", options: [["lamps", OBJECTS.lamps.label], ["cups", OBJECTS.cups.label], ["apples", OBJECTS.apples.label]] })}

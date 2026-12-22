@@ -3,7 +3,7 @@ import { Replay } from "@/components/purna/replay";
 import { SideBars } from "@/components/purna/side-bars";
 import { TrendChart } from "@/components/purna/trend-chart";
 import { fix, fmtDate } from "@/lib/format";
-import { LangContext, STRINGS, summaryOf } from "@/lib/i18n";
+import { foundWords, LangContext, STRINGS } from "@/lib/i18n";
 import { toCard } from "@/lib/session";
 import type { SessionJson } from "@/lib/types";
 import demo from "../../../public/demo/sessions.json";
@@ -21,7 +21,7 @@ export function FamilyRound() {
   return (
     <LangContext.Provider value={lang}>
       <p className="m-0 text-[16px] text-muted-foreground">{fmtDate(shown.startedAt, { weekday: "long", day: "numeric", month: "long" }, lang)}</p>
-      <p className="m-0 mt-2 text-[21px] leading-snug font-semibold md:text-[23px]">{summaryOf(shown, lang)}</p>
+      <p className="m-0 mt-2 text-[21px] leading-snug font-semibold md:text-[23px]">{foundWords(shown, lang)}</p>
       <div className="mt-6"><SideBars {...shown} big /></div>
       <div className="mt-7 border-t border-border pt-5"><TrendChart points={cards.map((c) => ({ date: c.startedAt, left: c.leftPct, right: c.rightPct }))} /></div>
     </LangContext.Provider>

@@ -18,6 +18,8 @@ export interface SessionCard {
   rightPct: number | null;
   coc: number | null;
   hints: number;
+  /** The wait before a hint, in seconds. */
+  hintDelayS?: number;
   maxLeftDeg: number;
   endedBy: string;
   /** The neglected side the session was set for (older sessions: left). */

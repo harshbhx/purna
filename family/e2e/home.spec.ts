@@ -98,17 +98,17 @@ test("the example opens a labelled demo dashboard and a round's replay", async (
   await page.goto("/for-families");
   await page.getByRole("link", { name: "Open an example" }).click();
   await expect(page.getByRole("heading", { name: /Papa.s practice/ })).toBeVisible();
-  await expect(page.locator("#demo-badge")).toBeAttached(); // hidden below 640 px; the "simulated data" notice says it on every screen
-  await expect(page.getByText(/simulated data/)).toBeVisible();
-  await expect(page.locator("#dash .session-card")).toHaveCount(9);
+  await expect(page.locator("#demo-badge")).toBeVisible();
+  await expect(page.getByText(/made-up rounds/)).toBeVisible();
+  await expect(page.locator("#earlier .session-card")).toHaveCount(5);
   await expect(page.locator("#trend svg polyline")).toHaveCount(2);
   await expect(page.getByRole("button", { name: /Share with doctor/ })).toHaveCount(0);
 
-  await page.locator("#latest .session-card").click();
+  await page.getByRole("button", { name: "See the search" }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
   await expect(dialog.locator(".measure").nth(4)).toBeVisible(); // the four measures, plus how it felt
-  await expect(dialog.locator("#detail-replay svg")).toBeVisible();
+  await expect(dialog.locator("#detail-replay [role=img]")).toBeVisible();
   await dialog.getByRole("button", { name: "Close" }).click();
   await expect(dialog).toBeHidden();
   expect(problems).toEqual([]);
@@ -177,7 +177,7 @@ test("one language choice covers the public pages and the family's, and lasts", 
   await page.goto("/family#example");
   await expect(page.getByRole("heading", { name: "Papa का अभ्यास" })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "hi");
-  await expect(page.locator("#latest .session-card")).toContainText("बाईं ओर");
+  await expect(page.locator("#earlier .session-card").first()).toContainText("बायाँ");
   for (const width of [320, 390, 768]) {
     await page.setViewportSize({ width, height: 800 });
     expect(await spill(page), `dashboard at ${width}`).toBeLessThanOrEqual(0);

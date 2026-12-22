@@ -1,9 +1,9 @@
 // What a therapist (or the family) can change about a round on /play. The usual settings suit a first round, so nobody
 // has to open them. They stay on this device, except Feel neglect, which is something to try once, not a way to practise.
-import { briefOf, suggestNext } from "../../../../Assets/Scripts/Core/Next";
+import { briefOf, suggestNext, type SessionBrief } from "../../../../Assets/Scripts/Core/Next";
 import { PRESETS, type BellVolume, type CueMode, type HandChoice, type Preset, type Side, type Theme } from "../../../../Assets/Scripts/Core/PurnaTypes";
 import type { FeelLevel } from "./feel-neglect";
-import type { SessionJson } from "./types";
+import type { Plan, SessionCard, SessionJson } from "./types";
 
 export type Level = "auto" | Preset;
 export interface PlaySettings {
@@ -42,20 +42,38 @@ export function keepSettings(s: PlaySettings): void {
   try { localStorage.setItem(KEY, JSON.stringify({ ...s, neglect: undefined })); } catch { /* fine */ }
 }
 
+/** This device's settings for a round, with the therapist's choices for it on top. */
+export function withPlan(s: PlaySettings, p: Plan | null): PlaySettings {
+  if (!p) return s;
+  return { ...s, level: p.preset, side: p.side ?? "L", cueMode: p.cueMode ?? "both", adaptive: p.adaptiveDelay !== false, bellVolume: p.bellVolume ?? "normal", simple: p.feedback === "simple" };
+}
+
+/** The last few rounds, newest first: the ones played in this tab and the ones on the family's page. */
+function recent(played: SessionJson[], saved: SessionCard[]): SessionBrief[] {
+  const here = new Set(played.map((s) => s.sessionId));
+  const all = played.map((s) => ({ at: s.startedAt, brief: briefOf(s) }));
+  for (const c of saved) {
+    if (!here.has(c.id)) all.push({ at: c.startedAt, brief: { preset: c.preset as Preset, hintDelayS: c.hintDelayS ?? 6, leftHits: c.leftHits, leftTotal: c.leftTotal, rightHits: c.rightHits, rightTotal: c.rightTotal, hints: c.hints, side: c.side, comfort: c.comfort ?? undefined } });
+  }
+  return all.sort((a, b) => b.at.localeCompare(a.at)).slice(0, 3).map((x) => x.brief);
+}
+
 /**
  * The level and the wait before a hint for the next round. Automatic starts at Easy, then follows the same rules as the
- * glasses (Core/Next): two clean rounds go a step up, a hard one a step down, and dizziness goes back to Easy.
+ * glasses (Core/Next): two clean rounds go a step up, a hard one a step down, and dizziness goes back to Easy. With a
+ * family page on this device it goes on from the rounds saved there, so nobody starts over each day.
  */
-export function nextRound(level: Level, played: SessionJson[]): { preset: Preset; hintDelayS: number } {
+export function nextRound(level: Level, played: SessionJson[], saved: SessionCard[] = []): { preset: Preset; hintDelayS: number } {
   if (level !== "auto") return { preset: level, hintDelayS: 6 };
-  if (!played.length) return { preset: "easy", hintDelayS: 6 };
-  const n = suggestNext(played.map(briefOf));
+  const last = recent(played, saved);
+  if (!last.length) return { preset: "easy", hintDelayS: 6 };
+  const n = suggestNext(last);
   return { preset: n.preset, hintDelayS: n.hintDelayS };
 }
 
 /** Whether the next automatic round has more or fewer to find than the one just played. */
-export function stepAfter(level: Level, played: SessionJson[]): "more" | "fewer" | null {
+export function stepAfter(level: Level, played: SessionJson[], saved: SessionCard[] = []): "more" | "fewer" | null {
   if (level !== "auto" || !played.length) return null;
-  const d = PRESETS[nextRound(level, played).preset].near - PRESETS[played[0].settings.preset].near;
+  const d = PRESETS[nextRound(level, played, saved).preset].near - PRESETS[played[0].settings.preset].near;
   return d > 0 ? "more" : d < 0 ? "fewer" : null;
 }

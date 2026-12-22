@@ -238,6 +238,71 @@ describe("the automatic level", () => {
   });
 });
 
+describe("a round with a family page on this device", () => {
+  const KEY = "k".repeat(43);
+  const asked = (me: object) => {
+    const calls: string[] = [];
+    vi.stubGlobal("fetch", async (url: string, init: RequestInit) => { calls.push(`${init.method} ${url}`); return new Response(JSON.stringify({ patient: { name: "Nani" }, sessions: [], notes: [], shares: [], plan: null, ...me }), { status: 200 }); });
+    return calls;
+  };
+  const kept = () => JSON.parse(sessionStorage.getItem("purna.played")!) as SessionJson[];
+  beforeEach(() => { sessionStorage.clear(); localStorage.clear(); setKey(KEY); setReducedMotion(true); });
+  afterEach(() => { vi.unstubAllGlobals(); clearKey(); setReducedMotion(false); });
+  const open = async (me: object) => {
+    const calls = asked(me);
+    keepSettings({ ...USUAL, practice: false });
+    await act(async () => { render(<SiteProvider><Play /></SiteProvider>); });
+    return calls;
+  };
+  const end = async () => { await click("play-pause"); await click("play-finish"); await waitFor(() => expect(stage()).toBe("feel")); await click("comfort-fine"); };
+  const plan = { preset: "standard", hintDelayS: 4, setAt: "2026-12-22T09:00:00.000Z", side: "R", cueMode: "light", adaptiveDelay: false, bellVolume: "loud", feedback: "simple" };
+
+  it("plays the one the therapist chose, says so first, and goes back to the usual one after it", async () => {
+    expect(await open({ plan })).toEqual(["GET /api/v1/me"]);
+    expect(document.getElementById("play-chosen")!.textContent).toContain("Your therapist chose this round: Standard, with a hint after 4 seconds.");
+    await click("play-start");
+    expect(within(table()).getAllByRole("button")).toHaveLength(24);
+    expect(table().dataset.side).toBe("R");
+    await end();
+    expect(kept()[0].settings).toMatchObject({ preset: "standard", hintDelayS: 4, side: "R", cueMode: "light", adaptiveDelay: false, bellVolume: "loud", feedback: "simple" });
+    expect(document.getElementById("play-simple")).toBeTruthy();
+    expect(readSettings()).toEqual({ ...USUAL, practice: false });                  // this device's own settings never change
+    await click("play-again");
+    expect(table().dataset.side).toBe("L");
+    await end();
+    expect(kept()[0].settings).toMatchObject({ side: "L", cueMode: "both", bellVolume: "normal", feedback: "replay" });
+  });
+
+  it("can be the usual round instead, in one press; Settings says the therapist's round comes first", async () => {
+    await open({ plan });
+    await click("play-settings");
+    expect(document.getElementById("settings-chosen")!.textContent).toContain("chosen by the therapist");
+    await click("settings-done");
+    await click("play-usual");
+    expect(document.getElementById("play-chosen")).toBeNull();
+    expect(document.activeElement!.id).toBe("play-start");
+    await click("play-start");
+    expect(table().dataset.side).toBe("L");
+  });
+
+  it("goes on from the level they reached on other days, not from the start", async () => {
+    const clean = (id: string, day: number) => ({ id, startedAt: `2026-12-${day}T09:00:00.000Z`, preset: "standard", hintDelayS: 6, summary: "", leftHits: 6, leftTotal: 6, rightHits: 6, rightTotal: 6, hints: 0, side: "L", comfort: "fine" });
+    await open({ sessions: [clean("b", 21), clean("a", 20)] });
+    await click("play-start");
+    expect(within(table()).getAllByRole("button")).toHaveLength(32);
+    await end();
+    expect(kept()[0].settings.preset).toBe("hard");
+  });
+
+  it("still plays when the page can't be reached", async () => {
+    vi.stubGlobal("fetch", async () => { throw new TypeError("offline"); });
+    keepSettings({ ...USUAL, practice: false });
+    await act(async () => { render(<SiteProvider><Play /></SiteProvider>); });
+    await click("play-start");
+    expect(within(table()).getAllByRole("button")).toHaveLength(16);
+  });
+});
+
 describe("Save", () => {
   const KEY = "k".repeat(43);
   beforeEach(() => clearKey());
@@ -305,7 +370,7 @@ describe("the words of a round", () => {
       const v = t[k] as unknown;
       if (typeof v === "string") return [k, v];
       const f = v as (...a: unknown[]) => string;
-      return [k, k === "result" ? f(3, 4, 2, 4) : k === "simple" ? [f(0, false), f(3, false), f(8, true)].join("|") : k === "saveTo" || k === "saved" ? f("Ana") : [f("L"), f("R")].join("|")];
+      return [k, k === "result" ? f(3, 4, 2, 4) : k === "simple" ? [f(0, false), f(3, false), f(8, true)].join("|") : k === "saveTo" || k === "saved" ? f("Ana") : k === "chosen" ? f("Easy", 4) : [f("L"), f("R")].join("|")];
     }));
     const en = say(PLAY.en);
     for (const { code: l } of LANGS) {

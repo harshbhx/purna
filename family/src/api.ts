@@ -54,6 +54,7 @@ interface SessionRow {
   side?: string | null;
   max_right_deg?: number | null;
   comfort?: string | null;
+  hint_delay_s?: number | null;
 }
 
 function pct(hits: number, total: number): number | null {
@@ -78,6 +79,7 @@ function card(r: SessionRow) {
     endedBy: r.ended_by,
     side: r.side === "R" ? "R" : "L",
     maxRightDeg: r.max_right_deg ?? 0,
+    hintDelayS: r.hint_delay_s ?? 6,
     comfort: r.comfort === "fine" || r.comfort === "tired" || r.comfort === "dizzy" ? r.comfort : null,
   };
 }
@@ -223,7 +225,7 @@ async function getMe(p: PatientRow, env: Env): Promise<Response> {
     env.DB.prepare(
       `SELECT id, started_at, preset, summary, left_hits, left_total, right_hits, right_total, coc, hints, max_left_deg, ended_by,
          json_extract(json, '$.settings.side') AS side, json_extract(json, '$.head.maxRightDeg') AS max_right_deg,
-         json_extract(json, '$.comfort') AS comfort
+         json_extract(json, '$.comfort') AS comfort, json_extract(json, '$.settings.hintDelayS') AS hint_delay_s
        FROM sessions WHERE patient_id = ? ORDER BY started_at DESC LIMIT ${MAX_SESSIONS_LISTED}`,
     ).bind(p.id),
     env.DB.prepare("SELECT id, text, created_at FROM notes WHERE patient_id = ? ORDER BY created_at DESC LIMIT 100").bind(p.id),
@@ -261,7 +263,12 @@ async function postImport(p: PatientRow, req: Request, env: Env): Promise<Respon
     if (existing.patient_id === p.id) return json(200, { sessionId: session.sessionId, duplicate: true });
     throw new HttpError(409, "duplicate_id", "A session with this id already exists.");
   }
-  await insertSession(env, session, null, p.id, Date.now()).run();
+  // A round played after the therapist chose the next one uses that choice up, like a session from the glasses. One added
+  // later but played earlier leaves it waiting.
+  await env.DB.batch([
+    insertSession(env, session, null, p.id, Date.now()),
+    env.DB.prepare("DELETE FROM plans WHERE patient_id = ? AND set_at <= ?").bind(p.id, Date.parse(session.startedAt)),
+  ]);
   return json(201, { sessionId: session.sessionId });
 }
 
@@ -377,7 +384,7 @@ interface PlanRow {
   feedback: string;
 }
 
-/** The plan still waiting for its session (a new session from the glasses deletes it), or null. */
+/** The plan still waiting for its session (a new session deletes it), or null. */
 async function activePlan(env: Env, patientId: string) {
   const r = await env.DB.prepare("SELECT preset, hint_delay_s, set_at, side, cue_mode, adaptive, bell_volume, feedback FROM plans WHERE patient_id = ?").bind(patientId).first<PlanRow>();
   return r

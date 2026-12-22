@@ -123,7 +123,7 @@ If the far board ran, the Left vs right tile shows "Table" and "Board" rows. Aft
 
 **Type:** Atkinson Hyperlegible Next (Braille Institute, SIL OFL) for everything, because it was drawn for people with low vision and many readers here have it; its Mono for codes; Mukta (Ek Type, SIL OFL) for Devanagari. All bundled and served from the site, for the CSP. Body text is 17 to 19 px, never under 15 px, and contrast is at least 4.5:1 in both themes, also over the moving picture.
 
-**What we leave out:** gradient washes, glass, rows of identical cards, an icon for every sentence, small labels above headings, words that fade in as you scroll. One thing moves on a page, and only on Home.
+**What we leave out:** gradient washes, glass, rows of identical cards, an icon for every sentence, small labels above headings, words that fade in as you scroll. One thing moves on a page: the table.
 
 **The midline:** a thin line with a tick between sections. The first tick sits well right of the middle, the way someone with neglect marks a line, and each one is nearer the middle, until the last is right. It's decoration, so it's hidden from screen readers.
 
@@ -133,9 +133,9 @@ If the far board ran, the Left vs right tile shows "Table" and "Board" rows. Aft
 3. **Family page (`/family`):** the code form, or the dashboard once a code or key is saved on the device. `/family#example` shows the dashboard with simulated data.
 - **Header:** the logo, five links, "I have a code" and one button, Start. Below 1024 px the links fold into a menu. **Footer:** the safety line, the emergency line, links, light or dark, and the language.
 - **Languages:** English, Español, Français, Português and हिन्दी on every public page and the family page, from the browser's setting until the visitor picks one. A link to a page that exists only in English says so.
-4. **Dashboard:** greeting ("Papa's practice"), nudge if > 3 days, newest session card on top (summary sentence + two mini bars), trend chart, list of earlier sessions, doctor notes, buttons: Share with doctor · Invite family · Import from Logger · Delete everything.
-5. **Session detail:** the 2D replay (SVG, animates once, replay button), the four measures in plain words, technical numbers under "Details for the therapist".
-6. **Doctor view:** header with expiry date, the glasses' next-session suggestion, progress tiles, table of sessions (date, preset, L/R found, CoC, ego/allo asymmetry, best r, crossings, revisits, hints, max left turn), trend with a day-to-day band (median session-to-session change around a 3-session rolling mean: "a change inside it may be chance"), "Where the time went" (seconds to find a diya per third, earliest vs latest, and time turned left), "Context from published tests" (the Bells Test CoC reference as a dashed line, Apples Test note, and why these are context, never a cut-off; `10-RESEARCH.md` M7–M9), notes box, Download CSV, Print. `/doctor#demo` shows the same view with the labelled demo sessions and notes switched off.
+4. **The family's page:** "Papa's practice", then one main button, **Start a round**, with Share with doctor and Invite family beside it. The latest round is large: one sentence ("Found 4 of 6 on the left and 6 of 6 on the right."), two bars and **See the search**. Below it, left and right over all rounds; beside it, the therapist's notes and the earlier rounds, one line each, five at a time. Adding a round by hand and Delete everything sit apart, under Manage. No angles, percentages or scores on this page: they're one press away, in the round.
+5. **A round, opened:** its sentence as the heading, the search on the live table (or the flat drawing), the measures in plain words, and every number under "Details for the therapist".
+6. **The therapist's page:** the answer first, in one sentence: "Finding more on the left: 44% in the first 3 sessions, 94% in the last 3." It says more or less only when the change is bigger than the person's usual change from one session to the next; otherwise "No clear change on the left yet", and the line below says why. Then two columns: the chart (with the band of usual change) and the latest search with every number; and **Next session** and notes. Next session starts as Purna's own suggestion with one button, **Choose it yourself**; the form opens only then. Every session is in a table, and its date opens that search. Below: where the time went, where they looked over time, context from published tests (`10-RESEARCH.md` M7–M9, never a cut-off) and what each column means. Download CSV and Print are in the header. `/doctor#demo` shows it with simulated players, `/doctor#played` with the rounds played in this tab.
 
 **A round (`/play`):** one thing on the screen at a time, on a table you'd believe.
 1. **Before:** the table, "Find the whole lamps.", two sentences and one big **Start**. Sound and "have someone sit with you" in one line each. Everything a therapist may want is behind **Settings**.
@@ -145,7 +145,8 @@ If the far board ran, the Left vs right tile shows "Table" and "Board" rows. Aft
 5. **Your search:** the same table from above. The lamps light again in the order they were found, a numbered line joins them, and a dashed moonlight ring marks each one still waiting. One big sentence says it in words. Then Play again, Show a therapist, Save, and every number folded away.
 - **The live table** is drawn on the graphics card (`components/purna/table`): real wood, clay and flame, each lamp's light and soft shadow on the table and a glow on the wall. Whole and broken differ only in shape. A hint is a slow swell of light from the end of the table, never a mark on a lamp. The picture turns with you and never by itself.
 - **Simple drawing** shows the same table flat, from above, where every item is a real button: for screen readers and switches, and for devices without WebGL2.
-- **Automatic level:** starts at Easy and follows the engine's own rules (`Core/Next`): two clean rounds go up a step, a hard one goes down, dizziness goes back to Easy.
+- **Automatic level:** starts at Easy and follows the engine's own rules (`Core/Next`): two clean rounds go up a step, a hard one goes down, dizziness goes back to Easy. With a family page on the device it goes on from the rounds saved there, so nobody starts over each day.
+- **A round the therapist chose** comes first on a device with the family page: "Your therapist chose this round: Easy, with a hint after 4 seconds.", with a way back to the usual one. It's for one round, and this device's own settings don't change.
 - **Feel neglect**, for families, is in Settings: *Mild* fades one side of the view and lets it slide back to the other; *Strong* takes half of each lamp too, and dulls the bell. It's the one setting that isn't kept.
 - **Save:** nothing leaves the browser until it's pressed. With a family page on the device the round goes there in one press; without one, a name is enough to make it.
 - The whole round is in the five languages. Settings, line halving and the sound check are in English, like the therapist's page.
@@ -153,8 +154,6 @@ If the far board ran, the Left vs right tile shows "Table" and "Board" rows. Aft
 **Explained words:** in the docs and the therapist view, the first use of each glossary term on a page has a dotted underline; pointing at it, focusing it or tapping it shows a card with its meaning, and following it opens the term in the glossary (`/docs#glossary/<slug>`). One list feeds both: `web/src/data/glossary.ts`.
 
 **The logo** is a flame over a clay bowl, still. The lamps on the table do the moving.
-
-**Therapist plan:** a "Set the next session" card in the therapist view (level and hint delay as segmented radio groups; Set, Update, Clear); the family dashboard shows "The therapist set the next session on …".
 
 **Light and dark:** two buttons in the footer; until one is pressed, the site follows the system. The choice is kept on that device.
 

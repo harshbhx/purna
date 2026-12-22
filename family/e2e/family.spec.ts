@@ -12,7 +12,11 @@ test("the whole family loop: pair, see, share with the doctor, get a note back, 
   await page.getByLabel("What do you call them?").fill("Papa");
   await page.getByRole("button", { name: "Open the page" }).click();
   await expect(page.getByRole("heading", { name: /Papa.s practice/ })).toBeVisible();
-  await expect(page.locator("#dash .session-card")).toHaveCount(9);
+  // The latest round large, five earlier ones below, the rest one press away.
+  await expect(page.locator("#latest .latest-round")).toHaveCount(1);
+  await expect(page.locator("#earlier .session-card")).toHaveCount(5);
+  await page.getByRole("button", { name: "Show all 8" }).click();
+  await expect(page.locator("#earlier .session-card")).toHaveCount(8);
   await expect(page.locator("#demo-badge")).toHaveCount(0);
 
   // The key survives a reload; the session detail opens from a card.
@@ -83,18 +87,19 @@ test("importing a Logger line adds the session", async ({ page, request }) => {
   const code = await sendDemoSessions(request);
   const { familyKey } = await (await request.post("/api/v1/pair", { data: { code, name: "Papa" } })).json();
   await page.goto("/join#k=" + familyKey);
-  await expect(page.locator("#dash .session-card")).toHaveCount(9);
+  await expect(page.locator("#latest .latest-round")).toHaveCount(1);
+  await page.getByRole("button", { name: "Show all 8" }).click();
 
   const one = JSON.parse(readFileSync(new URL("../samples/09-healthy.json", import.meta.url), "utf8"));
   one.sessionId = "s_logger_" + Date.now().toString(36);
   one.startedAt = new Date(Date.now() + 400 * 86400000).toISOString(); // newer than every demo session
-  await page.getByRole("button", { name: /Import from Logger/ }).click();
+  await page.getByRole("button", { name: "Add a round by hand" }).click();
   await page.getByLabel("Session line").fill("12:01:03 PURNA_SESSION " + JSON.stringify(one));
   await page.getByRole("button", { name: "Import", exact: true }).click();
   await expect(page.locator("#import-msg")).toHaveText("Imported ✓");
   await page.keyboard.press("Escape");
-  await expect(page.locator("#dash .session-card")).toHaveCount(10);
-  await page.locator("#latest .session-card").click();
+  await expect(page.locator("#earlier .session-card")).toHaveCount(9);
+  await page.locator("#see-latest").click();
   await page.getByRole("dialog").getByRole("button", { name: /Details for the therapist/ }).click();
   await expect(page.getByRole("dialog")).toContainText(one.sessionId);
 });
