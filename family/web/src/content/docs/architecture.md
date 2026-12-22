@@ -10,7 +10,7 @@ All of Purna's rules live in one place: plain TypeScript in `Assets/Scripts/Core
 |---|---|
 | **The Lens on Spectacles** | Calls it every frame with the time and the head's direction, draws what it returns, and passes on every pinch |
 | **The tests** | Run it thousands of times: 500 random layouts at every level, frame-exact hint timing, and the patient bench |
-| **The browser table** | Runs it in your browser at [/play](https://purna.byharsh.cv/play), in 3D or top-down |
+| **The browser table** | Runs it in your browser at [/play](https://purna.byharsh.cv/play), on a live table or a flat drawing |
 
 The engine places the diyas, times the hints, fades the beam, records every pinch and head sample, and works out every measure on the report. Because it was written and tested before Lens Studio opened, CLAD built the scene against logic that already worked.
 
@@ -38,7 +38,7 @@ A Cloudflare Worker with a D1 database, at purna.byharsh.cv:
 
 ## The website
 
-React 18, Vite and Tailwind, with components after shadcn/ui, built into static files the same Worker serves. The lamp-lit table on the home page is a real 3D scene, drawn once per light in Blender; the page adds those lights together on the graphics card, so any lamp can be lit, and a still picture stands in where that isn't possible. Strict content security policy: scripts only from the site itself, no third-party scripts, no cookies. The 3D table uses three.js, downloaded only when that view opens. Light and dark follow your system or the choice at the foot of every page; the public pages and the family's screens work in English, Español, Français, Português and हिन्दी, following the browser's language.
+React 18, Vite and Tailwind, with components after shadcn/ui, built into static files the same Worker serves. The lamp-lit table on the home page is a real 3D scene, drawn once per light in Blender; the page adds those lights together on the graphics card, so any lamp can be lit, and a still picture stands in where that isn't possible. Strict content security policy: scripts only from the site itself, no third-party scripts, no cookies. The table you play on is drawn the same way, live, from wherever you're looking. Only the headset version uses three.js, downloaded once a headset can open it. Light and dark follow your system or the choice at the foot of every page; the public pages and the family's screens work in English, Español, Français, Português and हिन्दी, following the browser's language.
 
 ## Tests and releases
 

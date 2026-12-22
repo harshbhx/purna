@@ -15,9 +15,9 @@ Purna handles results from a health-related practice, so we collect as little as
 
 | Data | Where it comes from | Why |
 |---|---|---|
-| Session results: positions of the diyas, which were lit and when, hints, head turn angles and where the head pointed on the table, the summary sentence, the settings used | The glasses, when sharing is on | To show the family and the therapist how practice is going |
+| Session results: positions of the diyas, which were lit and when, hints, head turn angles and where the head pointed on the table, the summary sentence, the settings used | The glasses, when sharing is on; or a round in the browser, when you press Save | To show the family and the therapist how practice is going |
 | A random device ID (32 characters) | The glasses | To link sessions from the same glasses |
-| A display name, such as "Papa" | Typed by the family when pairing | To label the dashboard. It doesn't need to be a real name |
+| A display name, such as "Papa" | Typed by the family when pairing, or by you when you press Save after a round in the browser | To label the family's page. It doesn't need to be a real name |
 | Notes from the therapist | Written on the doctor link | To pass advice to the family |
 | The next session's level and hint delay, if the therapist sets one | Chosen on the doctor link | So the glasses can load it. It is deleted when the next session arrives |
 | Family keys and doctor-link tokens | Created by the server | To let you in. Stored only as one-way SHA-256 hashes, so even a copy of the database can't open a dashboard |
@@ -27,7 +27,7 @@ We **don't** collect phone numbers, dates of birth, medical records, photos, or 
 
 ## On your device
 
-The site uses no cookies. Your browser keeps the family link, your language and your light or dark choice in local storage, and a therapist's link token in session storage (cleared when the tab closes). **Try the table** (/play) runs entirely in your browser: what you play there is kept in session storage for that tab only and is never sent to us. **Sign out here** removes the family link from that device.
+The site uses no cookies. Your browser keeps the family link, your language, your light or dark choice and the settings for a round in local storage, and a therapist's link token in session storage (cleared when the tab closes). **A round in the browser** (/play) runs on your device: what you play is kept for that tab only and nothing is sent to us, unless you press **Save**. Then that one round goes to your family's page, with the name you typed if the page is new. **Sign out here** removes the family link from that device.
 
 ## Where it's kept
 
