@@ -4,6 +4,7 @@ import type { SessionJson } from "../../Assets/Scripts/Core/Report";
 import { newId, newPairCode, newSecret, normalizePairCode, sha256 } from "./lib/crypto";
 import { bearer, errorResponse, HttpError, json, readJson } from "./lib/http";
 import { callerIp, enforce, RETRY_AFTER_S, type RateLimiter } from "./lib/limits";
+import { petalsOf } from "./lib/petals";
 import { cleanEmail, cleanName, cleanNote, cleanNoticed, NOTICED, validateSession, validDeviceId } from "./lib/validate";
 
 export interface Env {
@@ -56,6 +57,7 @@ interface SessionRow {
   max_right_deg?: number | null;
   comfort?: string | null;
   hint_delay_s?: number | null;
+  petals?: string | null;
 }
 
 function pct(hits: number, total: number): number | null {
@@ -82,14 +84,15 @@ function card(r: SessionRow) {
     maxRightDeg: r.max_right_deg ?? 0,
     hintDelayS: r.hint_delay_s ?? 6,
     comfort: r.comfort === "fine" || r.comfort === "tired" || r.comfort === "dizzy" ? r.comfort : null,
+    petals: r.petals ?? null,
   };
 }
 
 function insertSession(env: Env, s: SessionJson, deviceId: string | null, patientId: string | null, now: number) {
   return env.DB.prepare(
     `INSERT INTO sessions (id, device_id, patient_id, received_at, started_at, preset, left_hits, left_total,
-       right_hits, right_total, coc, hints, max_left_deg, ended_by, summary, json)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       right_hits, right_total, coc, hints, max_left_deg, ended_by, summary, json, petals)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   ).bind(
     s.sessionId,
     deviceId,
@@ -107,6 +110,7 @@ function insertSession(env: Env, s: SessionJson, deviceId: string | null, patien
     s.near.endedBy,
     s.summary,
     JSON.stringify(s),
+    petalsOf(s.near),
   );
 }
 
@@ -224,7 +228,7 @@ async function getMe(p: PatientRow, env: Env): Promise<Response> {
   const now = Date.now();
   const [sessions, notes, shares, noticed] = await env.DB.batch([
     env.DB.prepare(
-      `SELECT id, started_at, preset, summary, left_hits, left_total, right_hits, right_total, coc, hints, max_left_deg, ended_by,
+      `SELECT id, started_at, preset, summary, left_hits, left_total, right_hits, right_total, coc, hints, max_left_deg, ended_by, petals,
          json_extract(json, '$.settings.side') AS side, json_extract(json, '$.head.maxRightDeg') AS max_right_deg,
          json_extract(json, '$.comfort') AS comfort, json_extract(json, '$.settings.hintDelayS') AS hint_delay_s
        FROM sessions WHERE patient_id = ? ORDER BY started_at DESC LIMIT ${MAX_SESSIONS_LISTED}`,

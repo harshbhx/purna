@@ -27,6 +27,8 @@ export interface SessionCard {
   maxRightDeg?: number;
   /** How it felt (the check after the session), if answered. */
   comfort?: "fine" | "tired" | "dizzy" | null;
+  /** Which whole ones were found, for its flower (family/src/lib/petals.ts); none on rounds saved before Dec 2026. */
+  petals?: string | null;
 }
 export interface Note { id: string; text: string; createdAt: string }
 export interface Share { id: string; expiresAt: string; createdAt: string }
