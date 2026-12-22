@@ -2,7 +2,7 @@
 
 **One line:** A SPECS Lens that turns the paper scanning exercise for spatial neglect into lighting diyas on your own dining table, with a replay that shows you the half you skipped, and a family web app that carries the results to the people who care.
 
-**Event:** Learn AR with SPECS, Round 2 (Devpost). Deadline **Mon 7 Dec 17:00 ET = Tue 8 Dec 03:30 IST**. Live review **Thu 3 Dec 22:30 IST**.
+**When it was written:** November 2026, for the first version, a Lens for Snap SPECS. The rules it sets for the lamps, the hints and the report still hold on every device. How Purna looks and where it runs today: `02-DESIGN.md` and `03-ARCHITECTURE.md`.
 **Source of truth for the Lens:** `devpost/design-brief.md` (approved by Harsh). If this PRD and the brief disagree, the brief wins; fix the PRD.
 **Why each choice:** `docs/10-RESEARCH.md`.
 
@@ -19,7 +19,6 @@ After a right-hemisphere stroke, many people stop attending to the left half of 
 | Patient | Ramesh, 64, right-side stroke in March, at home | A short, dignified daily practice; no reading, no failing sounds; one hand | The Lens |
 | Carer | Priya, his daughter (or son, spouse) | Start it in 10 seconds; know it went okay; keep the therapist informed | Setup panel, Purna Family |
 | Therapist | His occupational therapist | Real numbers between visits; decide the next level | Doctor link |
-| Judge | Devpost judges | See it work in the preview, understand why, trust the build | Video, repo, README |
 
 ## 3. Goals and non-goals
 
@@ -40,12 +39,10 @@ After a right-hemisphere stroke, many people stop attending to the left half of 
 
 | Tier | What | Done criteria |
 |---|---|---|
-| **Must (submission)** | Setup panel; table task (whole + chipped diyas); hints + beam + fading; head-yaw tracking with test override; replay; report card + Logger JSON; Send to family + pairing code; Purna Family (pair, sessions, trends, 2D replay, doctor link, delete-all) | C1–C5 |
+| **First version** | Setup panel; table task (whole + chipped diyas); hints + beam + fading; head-yaw tracking with test override; replay; report card + Logger JSON; Send to family + pairing code; Purna Family (pair, sessions, trends, 2D replay, doctor link, delete-all) | C1–C5 |
 | Add-on 1 | Drift warm-up (leftward only) | A1 |
 | Add-on 2 | Far board at 2 m (far pinch) | A2 |
-| Later (not in this hackathon) | Therapist accounts, reminders, more languages on the glasses and the family site | – |
-
-**Cut rule:** add-ons start only if C1–C5 pass in LEAF by **Fri 4 Dec 21:00 IST**.
+| Later | Therapist accounts, reminders, more languages on the glasses and the family site | – |
 
 ## 5. The session (patient flow)
 
@@ -163,10 +160,10 @@ Full measures (CoC, asymmetries, time by column, cue counts, far numbers) live i
 | Doctor link expired or revoked | "This link has expired. Ask the family for a new one." |
 | Malformed or huge JSON (import or POST) | 400 with a reason; nothing stored |
 
-## 11. Success (for the hackathon)
+## 11. Success, for the first version
 
-- Stage One passes: plan-lens brief in `devpost/`, built with CLAD + Lens Studio MCP, runs in the preview.
+- Built in Lens Studio from the brief in `devpost/`, and runs in the Preview.
 - LEAF: C1–C5 pass, run at least 3 times each. Vitest: all core tests pass, core coverage ≥ 85%.
 - The patient bench separates the three simulated players on every seed tested.
 - Video ≤ 2:50 shows: the stuck moment, the hint, the head turn, the replay, the report, the family card arriving.
-- README "For judges" table maps all four criteria to evidence.
+- Someone who has never seen Purna can say who it is for, what happens, and what isn't known yet.

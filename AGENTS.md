@@ -1,12 +1,12 @@
 # AGENTS.md: rules for any coding agent in this repo
 
-Purna is a SPECS Lens (stroke left-neglect practice) plus **Purna Family** (Cloudflare Worker + D1 + web app). Read `docs/00-RUNBOOK.md` first, then the doc for your task.
+Purna is practice for spatial neglect after a stroke. One engine runs it in a browser (`/play`), in a headset's browser (`/xr`) and as a Lens for Snap SPECS; **Purna Family** (Cloudflare Worker + D1 + web app) is the website, the family's page and the therapist's. Read `docs/README.md` first, then the doc for your task.
 
 ## Where things are
 - `Assets/Scripts/Core/`: pure TypeScript logic (layout, hints, metrics, report). **Done and tested. CLAD must use `PurnaEngine` and never reimplement it.**
-- `Assets/Scripts/*.ts` (outside Core): Lens components, built by CLAD in Lens Studio (`docs/05-PROMPTS.md`).
+- `Assets/Scripts/*.ts` (outside Core): Lens components, built by CLAD in Lens Studio (`docs/14-LENS.md`).
 - `tools/`: vitest for Core + the patient bench. `family/`: the Worker, migrations, web app, tests.
-- `devpost/design-brief.md`: the plan-lens brief CLAD builds from. `docs/`: PRD, design, architecture, tasks, testing, research.
+- `docs/`: requirements, design, architecture, testing, research, feedback. `devpost/`: how the first version was planned and shown, kept as it was; its `design-brief.md` is still the brief CLAD builds from.
 
 ## Rules
 1. Core stays portable: no Lens globals, no DOM, no Node APIs, no `structuredClone`/`Array.prototype.at`/`Object.hasOwn`. Units: cm, seconds, degrees.

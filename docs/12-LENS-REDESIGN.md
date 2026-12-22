@@ -30,7 +30,7 @@ Still for the laptop: measure the frame rate before and after; check the silhoue
 | `applyColors` makes new `vec4`s and writes every material on every frame while feel-neglect is on | `DiyaView.ts` `setVisibility` / `applyColors`; `PurnaController.updateNeglect` | Return early when visibility, hidden half and floor are unchanged; in `updateNeglect`, recompute only when the yaw moved more than 0.5° |
 | Heavy procedural meshes | `DiyaMesh.ts`: `SEGMENTS = 22` per half, flame `N = 28`, rims `seg = 14` | `SEGMENTS = 12`, flame `N = 12`, rims `seg = 8`. They are 4 cm objects at 65 cm; check the silhouette still reads in the Preview |
 | The stand-in table, beam and attention strips are large translucent sheets stacked on top of each other | `styleTable`, `BeamView`, `ReplayView` | See §3: an outline table and a thin beam, so far less transparent area is drawn |
-| Demo pieces running all the time | `DemoBitmoji`, `DemoDirector` (`autoRun: true`), `DemoHand` in `Scene.scene` | Keep `autoRun` for judges, but disable `DemoBitmoji` unless filming the family view |
+| Demo pieces running all the time | `DemoBitmoji`, `DemoDirector` (`autoRun: true`), `DemoHand` in `Scene.scene` | Keep `autoRun` for visitors, but disable `DemoBitmoji` unless filming the family view |
 | A 1.5 MB HDR environment | `Assets/Render/Echopark.hdr` | If nothing references it, remove it |
 
 **Check:** note the Preview's frame rate (or Lens Studio's performance stats for Spectacles) before and after, at Standard with feel-neglect off and on. Write both numbers in the PR.
@@ -66,7 +66,7 @@ Keep everything else: the engine (`Assets/Scripts/Core`) is untouched, hints poi
 
 ## 5. From the live review (3 Dec)
 
-What the judges liked: the opening hook, the detail, everything around the Lens. What lost them was the Lens itself in the Preview:
+What the live review liked: the opening hook, the detail, everything around the Lens. What lost them was the Lens itself in the Preview:
 
 1. **Everything looked the same.** In the Preview footage they couldn't tell the whole lamps from the chipped ones, so they couldn't see what the task was. (`docs/img/lens/lit-table.jpg` shows why: from the seat, an 80° notch on the side of a 3 cm lamp is invisible.)
 2. **They didn't know what we were doing.** Nothing on screen said what the person is asked to do, what just happened, or why.
@@ -87,7 +87,7 @@ The rule from now on: **explain everything as if the viewer knows nothing**, nei
 - Practice step: two lamps side by side, each with a label floating above it, **"Whole: light it"** and **"Broken: leave it"**, and an arrow. Labels appear only in the practice, never during the task. The person pinches the whole one; a line confirms *That's it. Now find all of them.*
 - Use the word **broken** on screen (plain English) and keep "chipped" for the therapist's report.
 
-**C. A narrator for judges and videos (demo only).** `DemoDirector` (autoRun) shows one caption at a time in a band at the bottom of the view, plain words, 2–4 seconds each, then hides. Off in the real task. The script:
+**C. A narrator for visitors and videos (demo only).** `DemoDirector` (autoRun) shows one caption at a time in a band at the bottom of the view, plain words, 2–4 seconds each, then hides. Off in the real task. The script:
 1. *This is a person's own table, seen through Snap Spectacles.*
 2. *Clay lamps appear on it. Some are whole, some are broken.*
 3. *The task: light every whole lamp with a pinch. Leave the broken ones.*

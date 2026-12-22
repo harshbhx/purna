@@ -118,7 +118,7 @@ Replies to our questions by email. Each changed the design; none is an endorseme
 - **README:** a "Why" section from §1 plus the research table (P1, I1, I2, I5, E2, E3, M1, A1). Every claim links to its row here.
 - **Video (0:00–0:30):** P2 (the plate), I1/I2 (no clinic), then the Halo line (A3).
 - **Devpost "What we learned":** I5 (why family isn't the therapist), E2 (why we don't claim cures), E3 (why Drift only moves left).
-- **Judge questions you should be ready for:**
+- **Questions to be ready for:**
   - "Does this work?" → E1 + E2: scanning practice improves scanning; daily-life effects are uncertain, so we measure and let therapists decide.
   - "Hasn't this been done?" → A1: on a tablet, yes, and it was well liked. Glasses make the head turn the exercise.
   - "Why not just the family?" → I5.

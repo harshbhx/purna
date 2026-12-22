@@ -1,10 +1,10 @@
 # Contributing to Purna
 
-Thanks for helping. Purna is a hackathon project for a medical setting, so two things matter more than speed: **honesty about what's proven**, and **not breaking what families rely on**.
+Thanks for helping. Purna is for people after a stroke and the families around them, so two things matter more than speed: **honesty about what's proven**, and **not breaking what families rely on**.
 
 ## Before you start
 
-- Read [`AGENTS.md`](AGENTS.md) (the rules for anyone, human or agent, changing this repo) and [`docs/00-RUNBOOK.md`](docs/00-RUNBOOK.md).
+- Read [`AGENTS.md`](AGENTS.md) (the rules for anyone, human or agent, changing this repo) and [`docs/README.md`](docs/README.md), which says what's where.
 - Open an issue first (bug, idea or accessibility problem) so we can agree on the change. Templates are under **New issue**.
 - Found a security problem? Don't open an issue: see [SECURITY.md](SECURITY.md).
 
