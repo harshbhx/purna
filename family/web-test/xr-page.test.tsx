@@ -1,23 +1,27 @@
-// /xr's page around the headset round: what it offers for what the browser can open, in every language, and what it says
-// when the headset won't open. The round itself runs in an emulated headset in e2e/xr.spec.ts.
+// /xr's page around a sitting in the headset: what it offers for what the browser can open, how it deals each table and keeps
+// each round while the headset runs, and what it shows when the headset comes off. The sitting itself runs in an emulated
+// headset in e2e/xr.spec.ts.
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { useLayoutEffect } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SiteProvider } from "@/components/site/site";
-import type { XrTableOptions } from "@/components/purna/xr-table";
+import type { XrOptions } from "@/components/purna/xr";
+import { keepSettings, USUAL } from "@/lib/play-settings";
 import { LANGS, type Lang } from "@/lib/lang";
 import { loadText } from "@/lib/site-text";
+import type { SessionJson } from "@/lib/types";
 import { xrSupport } from "@/lib/xr-support";
 import { XR } from "@/lib/xr-text";
 import { Xr } from "@/pages/Xr";
+import type { PurnaEngine } from "../../Assets/Scripts/Core/PurnaEngine";
 
-// The headset view itself needs a GPU: here it's a stand-in that says what it was given, and can play a round.
-const table = vi.hoisted(() => ({ given: null as null | XrTableOptions, fail: null as null | string }));
-vi.mock("@/components/purna/xr-table", () => ({
-  startXrTable: (o: XrTableOptions) => {
-    if (table.fail) return Promise.reject(new Error(table.fail));
-    table.given = o;
-    return Promise.resolve({ end: () => o.onEnd({ played: false, t: 0 }) });
+// The headset view itself needs a GPU: here it's a stand-in that remembers what the page gave it, for the tests to call.
+const headset = vi.hoisted(() => ({ given: null as null | XrOptions, fail: null as null | string, pressed: [] as string[] }));
+vi.mock("@/components/purna/xr", () => ({
+  startXr: (o: XrOptions) => {
+    if (headset.fail) return Promise.reject(new Error(headset.fail));
+    headset.given = o;
+    return Promise.resolve({ end: () => o.onEnd({ rounds: 0 }), press: (id: string) => headset.pressed.push(id) });
   },
 }));
 
@@ -38,9 +42,30 @@ async function open(lang: Lang = "en") {
   render(<SiteProvider first={{ lang, text }}><Xr /></SiteProvider>);
 }
 const start = () => screen.findByRole("button", { name: "Start in the headset" });
+/** Opens the page and puts the headset on. */
+async function enter(modes = ["immersive-ar"]) {
+  fakeXr(modes);
+  await open();
+  fireEvent.click(await start());
+  await waitFor(() => expect(headset.given).toBeTruthy());
+  return headset.given!;
+}
+/** Plays a round the way the headset does, finding `n` whole ones, and hands it to the page. */
+function play(o: XrOptions, n: number, from: number): { e: PurnaEngine; kept: SessionJson } {
+  let out!: { e: PurnaEngine; kept: SessionJson };
+  act(() => {
+    const e = o.deal();
+    e.start(from);
+    e.items("near").filter((i) => i.kind === "whole").slice(0, n).forEach((i, k) => e.pinch(from + 1 + k, i.id, 0, "R"));
+    e.finish(from + 20);
+    out = { e, kept: o.keep(e, new Date(2026, 11, 23, 10, 0, from).toISOString(), from + 20) };
+  });
+  return out;
+}
+const played = () => JSON.parse(sessionStorage.getItem("purna.played") ?? "[]") as SessionJson[];
 
-beforeEach(() => { localStorage.clear(); sessionStorage.clear(); table.given = null; table.fail = null; behind.words = null; });
-afterEach(() => { delete (navigator as { xr?: unknown }).xr; });
+beforeEach(() => { localStorage.clear(); sessionStorage.clear(); headset.given = null; headset.fail = null; headset.pressed = []; behind.words = null; });
+afterEach(() => { delete (navigator as { xr?: unknown }).xr; vi.unstubAllGlobals(); });
 
 describe("xrSupport", () => {
   it("is nothing without WebXR, and follows isSessionSupported with it", async () => {
@@ -52,7 +77,7 @@ describe("xrSupport", () => {
   });
 });
 
-describe("the /xr page", () => {
+describe("the /xr page, before a sitting", () => {
   it("without a headset, says where to open it and offers the round on this screen", async () => {
     await open();
     expect(await screen.findByRole("heading", { level: 1, name: "Purna for headsets" })).toBeTruthy();
@@ -105,7 +130,7 @@ describe("the /xr page", () => {
     fireEvent.click(screen.getByRole("radio", { name: "A virtual room" }));
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
     fireEvent.click(await start());
-    await waitFor(() => expect(table.given?.mode).toBe("immersive-vr"));
+    await waitFor(() => expect(headset.given?.mode).toBe("immersive-vr"));
   });
 
   it("goes straight to the virtual room on a headset without passthrough, with nothing to choose", async () => {
@@ -113,11 +138,11 @@ describe("the /xr page", () => {
     await open();
     await start();
     fireEvent.click(screen.getByRole("button", { name: "Settings" }));
-    await screen.findByRole("radio", { name: "Lamps" });
+    await screen.findByRole("radio", { name: "Clay lamps" });
     expect(screen.queryByRole("radio", { name: "Your own room" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
     fireEvent.click(await start());
-    await waitFor(() => expect(table.given?.mode).toBe("immersive-vr"));
+    await waitFor(() => expect(headset.given?.mode).toBe("immersive-vr"));
   });
 
   it("offers only the settings a headset can use", async () => {
@@ -132,6 +157,17 @@ describe("the /xr page", () => {
     expect(sheet.textContent).not.toContain("six bells");
   });
 
+  it("explains a headset that won't open, and stays ready to try again", async () => {
+    fakeXr(["immersive-ar"]);
+    headset.fail = "no headset";
+    await open();
+    fireEvent.click(await start());
+    await waitFor(() => expect(document.getElementById("xr-note")?.textContent).toContain("no headset"));
+    expect(await start()).toBeTruthy();
+  });
+});
+
+describe("the /xr page, during a sitting", () => {
   it("gives the headset the person's settings and the words for them", async () => {
     fakeXr(["immersive-ar"]);
     await open();
@@ -142,70 +178,160 @@ describe("the /xr page", () => {
     fireEvent.click(document.getElementById("opt-dwell")!);
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
     fireEvent.click(await start());
-    await waitFor(() => expect(table.given).toBeTruthy());
-    const o = table.given!;
-    expect(o).toMatchObject({ theme: "apples", side: "R", dwell: true });
-    expect(o.words).toMatchObject({ find: XR.en.findOther, how: XR.en.holdOther, end: "Finish" });
-    expect(o.engine.settings).toMatchObject({ side: "R", theme: "apples", input: "dwell", drift: false, far: false, bisect: false });
+    await waitFor(() => expect(headset.given).toBeTruthy());
+    const o = headset.given!;
+    expect(o.set()).toMatchObject({ theme: "apples", side: "R", dwell: true, learn: true, theirs: false });
+    expect(o.words).toMatchObject({ place: "Where’s your table?", placeHow: "Look at it and hold still.", how: XR.en.holdOther, end: "Finish", feel: "How did that feel?" });
+    expect(o.words.find.apples).toBe("Find the whole apples.");
+    expect(o.deal().settings).toMatchObject({ side: "R", theme: "apples", input: "dwell", drift: false, far: false, bisect: false });
   });
 
-  it("while it runs, the page says what the headset says, and a headset closed too early says so", async () => {
-    fakeXr(["immersive-ar"]);
-    await open();
-    fireEvent.click(await start());
+  it("keeps on this device what's chosen inside, and shows the rule again for a new thing on the table", async () => {
+    keepSettings({ ...USUAL, practice: false });
+    const o = await enter();
+    expect(o.set()).toMatchObject({ theme: "lamps", side: "L", learn: false });
+    act(() => o.change({ theme: "biscuits" }));
+    expect(o.set()).toMatchObject({ theme: "biscuits", learn: true });
+    act(() => o.change({ side: "R" }));
+    act(() => o.change({ learned: true }));
+    expect(o.set()).toMatchObject({ theme: "biscuits", side: "R", learn: false });
+    expect(o.deal().settings).toMatchObject({ theme: "biscuits", side: "R" });
+    expect(JSON.parse(localStorage.getItem("purna.settings")!)).toMatchObject({ theme: "biscuits", side: "R", practice: false });
+  });
+
+  it("says on the page what the headset says, with its buttons, and a headset closed too early says so", async () => {
+    const o = await enter();
     await waitFor(() => expect(document.getElementById("xr-live")!.hidden).toBe(false));
-    act(() => table.given!.onStatus({ stage: "playing", lit: 2, whole: 8, caption: "Light every whole lamp", detail: "Pinch the whole ones." }));
-    expect(document.getElementById("xr-caption")!.textContent).toBe("Light every whole lamp");
+    act(() => o.onStatus({ screen: "round", found: 2, whole: 8, caption: "Find the whole lamps.", detail: "Pinch each one.", pills: [{ id: "finish", label: "Finish", main: false }] }));
+    expect(document.getElementById("xr-caption")!.textContent).toBe("Find the whole lamps.");
+    expect(document.getElementById("xr-detail")!.textContent).toBe("Pinch each one.");
     expect(document.getElementById("xr-count")!.textContent).toBe("2 of 8 found");
+    fireEvent.click(document.getElementById("xr-finish")!);
+    expect(headset.pressed).toEqual(["finish"]);
     fireEvent.click(document.getElementById("xr-end")!);
-    await waitFor(() => expect(document.getElementById("xr-note")!.textContent).toContain("closed before the table was set"));
+    await waitFor(() => expect(document.getElementById("xr-note")!.textContent).toContain("closed before the round began"));
     expect(await start()).toBeTruthy();
   });
+});
 
-  it("explains a headset that won't open, and stays ready to try again", async () => {
-    fakeXr(["immersive-ar"]);
-    table.fail = "no headset";
-    await open();
-    fireEvent.click(await start());
-    await waitFor(() => expect(document.getElementById("xr-note")?.textContent).toContain("no headset"));
-    expect(await start()).toBeTruthy();
+describe("the /xr page, when the headset comes off", () => {
+  it("asked inside already: straight to the flower and Save, kept as a round from a headset", async () => {
+    const o = await enter();
+    const { kept } = play(o, 3, 0);
+    expect(played()).toHaveLength(1);                                   // kept the moment it ended, still inside
+    expect(played()[0].comfort).toBeUndefined();
+    act(() => { expect(o.felt("tired").comfort).toBe("tired"); });
+    expect(played()).toHaveLength(1);
+    act(() => o.onEnd({ rounds: 1 }));
+    await waitFor(() => expect(document.getElementById("result-h")).toBe(document.activeElement));
+    expect(screen.queryByRole("heading", { name: "How did that feel?" })).toBeNull();
+    expect(document.getElementById("save-h")).toBeTruthy();
+    expect(document.getElementById("save-also")).toBeNull();
+    const [s] = played();
+    expect(s).toMatchObject({ sessionId: kept.sessionId, comfort: "tired" });
+    expect(s.lensVersion).toMatch(/-webxr$/);
+    expect(Number(sessionStorage.getItem("purna.activeS"))).toBe(20);
   });
 
-  it("after a round: how it felt, then the search, Save and the numbers, kept as a round from a headset", async () => {
-    fakeXr(["immersive-ar"]);
-    await open();
-    fireEvent.click(await start());
-    await waitFor(() => expect(table.given).toBeTruthy());
-    const { engine: e, onStatus, onEnd } = table.given!;
-    act(() => {
-      e.start(0);
-      onStatus({ stage: "playing", lit: 0, whole: 8, caption: "", detail: "" });
-      e.pinch(2, e.items("near").find((i) => i.kind === "whole")!.id, 0);
-      e.finish(5);
-      onEnd({ played: true, t: 5 });
-    });
+  it("closed before anyone was asked: the page asks, once", async () => {
+    const o = await enter();
+    play(o, 1, 0);
+    act(() => o.onEnd({ rounds: 1 }));
     expect(await screen.findByRole("heading", { name: "How did that feel?" })).toBe(document.activeElement);
     fireEvent.click(document.getElementById("comfort-fine")!);
     await waitFor(() => expect(document.getElementById("result-h")).toBe(document.activeElement));
-    expect(document.getElementById("save-h")).toBeTruthy();
-    const [kept] = JSON.parse(sessionStorage.getItem("purna.played")!) as { lensVersion: string; comfort: string }[];
-    expect(kept.lensVersion).toMatch(/-webxr$/);
-    expect(kept.comfort).toBe("fine");
+    expect(played()).toHaveLength(1);
+    expect(played()[0].comfort).toBe("fine");
   });
 
-  it("speaks every language, on the page and in the headset", async () => {
-    const keys = Object.keys(XR.en) as (keyof typeof XR.en)[];
-    const said = (l: Lang, k: (typeof keys)[number]) => { const v = XR[l][k]; return typeof v === "function" ? v(2, 8) : v; };
+  it("after Dizzy, says what to do first and offers no other round", async () => {
+    const o = await enter();
+    play(o, 1, 0);
+    act(() => { o.felt("dizzy"); o.onEnd({ rounds: 1 }); });
+    expect((await screen.findByText(/call your local emergency number/)).closest("#dizzy-advice")).toBeTruthy();
+    expect(document.getElementById("comfort-fine")).toBeNull();
+    fireEvent.click(document.getElementById("play-see")!);
+    await waitFor(() => expect(document.getElementById("result-h")).toBeTruthy());
+    expect(document.getElementById("play-again")).toBeNull();
+  });
+
+  it("several rounds in one sitting: each kept as one, the level following on, the last one shown", async () => {
+    const o = await enter();
+    const first = play(o, 99, 0);                                       // everything found, twice: the third table has more on it
+    act(() => { o.felt("fine"); });
+    const second = play(o, 99, 100);
+    act(() => { o.felt("fine"); });
+    const third = play(o, 2, 200);
+    act(() => { o.felt("tired"); });
+    expect([first, second, third].map((r) => r.e.settings.preset)).toEqual(["easy", "easy", "standard"]);
+    expect(played().map((s) => [s.sessionId, s.comfort])).toEqual([[third.kept.sessionId, "tired"], [second.kept.sessionId, "fine"], [first.kept.sessionId, "fine"]]);
+    expect(new Set(played().map((s) => s.sessionId)).size).toBe(3);
+    expect(Number(sessionStorage.getItem("purna.activeS"))).toBe(60);
+    expect(o.restDue()).toBe(false);
+    act(() => o.onEnd({ rounds: 3 }));
+    await waitFor(() => expect(document.getElementById("result-h")).toBeTruthy());
+    const n = third.kept.near;
+    expect(document.getElementById("result-h")!.textContent).toBe(`You found ${n.leftHits} of ${n.leftTotal} on the left and ${n.rightHits} of ${n.rightTotal} on the right.`);
+    expect(document.getElementById("save-also")!.textContent).toBe("The 2 rounds before it are saved too.");
+  });
+
+  it("Save sends every round of the sitting to the family's page, and trying again makes no second page", async () => {
+    const sent: { path: string; id?: string }[] = [];
+    let away = true;                                                    // the connection drops after the page is made
+    vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
+      const path = String(url).replace("/api/v1", ""), body = JSON.parse(String(init?.body ?? "{}")) as { session?: SessionJson };
+      if (path === "/me/import" && away) { away = false; throw new TypeError("offline"); }
+      sent.push({ path, id: body.session?.sessionId });
+      return new Response(JSON.stringify(path === "/sessions" ? { pairCode: "DIYA-1" } : path === "/pair" ? { familyKey: "k".repeat(40), patient: { name: "Dad" } } : {}), { status: 201, headers: { "content-type": "application/json" } });
+    }));
+    const o = await enter(), a = play(o, 3, 0), b = play(o, 4, 100);
+    act(() => { o.felt("fine"); o.onEnd({ rounds: 2 }); });
+    fireEvent.change(await screen.findByLabelText("What does the family call you?"), { target: { value: "Dad" } });
+    fireEvent.click(document.getElementById("save-go")!);
+    await screen.findByRole("alert");
+    fireEvent.click(document.getElementById("save-go")!);
+    await screen.findByText("It’s on Dad’s page.");
+    expect(sent.map((s) => s.path)).toEqual(["/sessions", "/pair", "/me/import", "/me/import"]);
+    expect(sent[0].id).toBe(b.kept.sessionId);
+    expect(new Set(sent.slice(2).map((s) => s.id))).toEqual(new Set([a.kept.sessionId, b.kept.sessionId]));
+  });
+
+  it("plays the round a therapist chose once, then the usual ones", async () => {
+    localStorage.setItem("purna.familyKey", "k".repeat(40));
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ patient: { name: "Dad" }, sessions: [], shares: [], notes: [], plan: { preset: "hard", hintDelayS: 9, side: "R", cueMode: "light" } }), { status: 200, headers: { "content-type": "application/json" } })));
+    fakeXr(["immersive-ar"]);
+    await open();
+    await waitFor(() => expect(document.getElementById("play-chosen")).toBeTruthy());
+    fireEvent.click(await start());
+    await waitFor(() => expect(headset.given).toBeTruthy());
+    const o = headset.given!;
+    expect(o.set()).toMatchObject({ theirs: true, side: "R" });
+    const theirs = play(o, 1, 0);
+    expect(theirs.e.settings).toMatchObject({ preset: "hard", hintDelayS: 9, side: "R", cueMode: "light" });
+    act(() => { o.felt("fine"); });
+    expect(o.set()).toMatchObject({ theirs: false, side: "L" });
+    const usual = play(o, 1, 100);
+    expect(usual.e.settings).toMatchObject({ side: "L", cueMode: "both" });
+    expect(played()).toHaveLength(2);
+  });
+});
+
+describe("the words", () => {
+  it("are there in every language on the page; what's new inside the headset is in English until it's translated", async () => {
+    const keys = Object.keys(XR.en) as (keyof typeof XR.en)[], later = new Set(["choose", "theirs", "go", "miss", "whole", "broken", "ok", "good", "stop", "stopB", "enough", "thanks", "rest", "also"]);
+    const said = (l: Lang, k: (typeof keys)[number]) => { const v = XR[l][k]; return typeof v === "function" ? (v as (a: number, b: number) => string)(2, 8) : v; };
     for (const { code } of LANGS) for (const k of keys) {
       expect(said(code, k), `${code}.${k}`).toBeTruthy();
-      if (code !== "en") expect(said(code, k), `${code}.${k}`).not.toBe(said("en", k));
+      if (code === "en" || later.has(k)) continue;
+      expect(said(code, k), `${code}.${k}`).not.toBe(said("en", k));
       if (code === "hi") expect(said(code, k), `${code}.${k}`).toMatch(/[\u0900-\u097f]/);
     }
+    for (const v of keys.map((k) => said("en", k))) expect(v).not.toMatch(/—|!|\bgame\b|rehab|score|patient/i);
     fakeXr(["immersive-ar"]);
     await open("fr");
-    expect(await screen.findByRole("button", { name: "Commencer dans le casque" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Commencer dans le casque" }));
-    await waitFor(() => expect(table.given?.words.set).toBe("Où poser la table ?"));
-    expect(table.given!.words.bell("L")).toContain("gauche");
+    fireEvent.click(await screen.findByRole("button", { name: "Commencer dans le casque" }));
+    await waitFor(() => expect(headset.given?.words.place).toBe("Où poser la table ?"));
+    expect(headset.given!.words.bell("L")).toContain("gauche");
+    expect(headset.given!.words.start).toBe("Start");
   });
 });

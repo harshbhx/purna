@@ -1,6 +1,7 @@
-// /xr: a round in a headset's own browser (Meta Quest, Android XR, an Android phone) over WebXR, with nothing to install.
-// The page around it is /play's: one Start, how it felt, then your search on the table and Save. The headset part, in
-// components/purna/xr-table.ts, runs the same engine and only draws, listens and times.
+// /xr: Purna in a headset's own browser (Meta Quest, Android XR, an Android phone) over WebXR, with nothing to install. The
+// whole sitting runs inside the headset (components/purna/xr): this page opens it, owns the settings, deals each table and
+// keeps each round, the way /play does. When the headset comes off, it shows the last round's flower, your search on the
+// table and Save. It asks how the round felt only if nobody was asked inside.
 import { Glasses, SlidersHorizontal, Square } from "lucide-react";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/purna/logo";
@@ -9,15 +10,15 @@ import { Result } from "@/components/purna/play/result";
 import { SettingsSheet } from "@/components/purna/play/settings-sheet";
 import { TableDock } from "@/components/purna/play/table-dock";
 import { canDraw, LiveTable, SearchOnTable } from "@/components/purna/table/search-on-table";
-import type { XrMode, XrStatus, XrTableHandle } from "@/components/purna/xr-table";
+import type { XrHandle, XrMode, XrSet, XrStatus, XrWords } from "@/components/purna/xr";
 import { useSite } from "@/components/site/site";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
-import { LangContext, presetName } from "@/lib/i18n";
+import { LangContext, presetName, STRINGS } from "@/lib/i18n";
 import { keepSettings, readSettings, stepAfter, withPlan, type PlaySettings } from "@/lib/play-settings";
-import { PLAY } from "@/lib/play-text";
-import { addActive, recordOf, setTable } from "@/lib/round";
+import { PLAY, sentenceOf } from "@/lib/play-text";
+import { addActive, readActive, recordOf, setTable } from "@/lib/round";
 import { readPlayed, savePlayed } from "@/lib/session";
 import { SHOW, SHOW_LIT } from "@/lib/show-table";
 import type { SessionJson } from "@/lib/types";
@@ -26,12 +27,12 @@ import { cn } from "@/lib/utils";
 import { xrSupport } from "@/lib/xr-support";
 import { XR } from "@/lib/xr-text";
 import { makeSessionId, type PurnaEngine } from "../../../../Assets/Scripts/Core/PurnaEngine";
-import type { Comfort } from "../../../../Assets/Scripts/Core/PurnaTypes";
+import { BREAK_AFTER_S, type Comfort } from "../../../../Assets/Scripts/Core/PurnaTypes";
 import bellUrl from "../../../../Assets/Audio/bell.wav?url";
 import lightUrl from "../../../../Assets/Audio/light.wav?url";
 import tickUrl from "../../../../Assets/Audio/tick.wav?url";
 
-type Runner = typeof import("@/components/purna/xr-table");
+type Runner = typeof import("@/components/purna/xr");
 type Stage = "start" | "running" | "feel" | "result";
 /** How long the words wait to hear what this browser can open (ms). A late yes still brings Start. */
 const ASK_FOR = 1500;
@@ -56,7 +57,12 @@ export function Xr() {
   const [session, setSession] = useState<SessionJson | null>(null), [comfort, setComfort] = useState<Comfort | null>(null);
   const [again, setAgain] = useState(0), [live, setLive] = useState(canDraw);
   const [tall] = useState(() => window.innerHeight > window.innerWidth);
-  const engine = useRef<PurnaEngine | null>(null), handle = useRef<XrTableHandle | null>(null), started = useRef("");
+  const handle = useRef<XrHandle | null>(null);
+  /** The last round played: its engine, when it began, and its record. The headset asks for the next one long after this
+   *  page last drew itself, so what it needs is kept here and never read from an old render. */
+  const last = useRef<{ e: PurnaEngine; startedAt: string; session: SessionJson; comfort: Comfort | null } | null>(null);
+  /** The rounds before it in this sitting, newest first: nobody could press Save for them from inside. */
+  const [before, setBefore] = useState<SessionJson[]>([]), sitting = useRef<SessionJson[]>([]);
   const overlay = useRef<HTMLDivElement>(null);
   // three.js and the headset view load only once this browser can use them, and before Start is pressed: a headset
   // session has to be asked for straight from the click.
@@ -71,45 +77,85 @@ export function Xr() {
       if (!mine) return;
       setCan(s);
       if (!s.ar && s.vr) setRoom("immersive-vr");
-      if (s.ar || s.vr) runner.current = import("@/components/purna/xr-table");
+      if (s.ar || s.vr) runner.current = import("@/components/purna/xr");
     });
     return () => { mine = false; window.clearTimeout(id); handle.current?.end(); };
   }, []);
   useEffect(() => { if (stage === "feel" || stage === "result") document.getElementById(`${stage}-h`)?.focus({ preventScroll: true }); }, [stage]);
 
-  const change = (patch: Partial<PlaySettings>) => setKept((s) => { const n = { ...s, ...patch }; keepSettings(n); return n; });
+  /** The settings as they stand this moment, for the headset, which outlives many renders. */
+  const latest = useRef({ kept, family });
+  latest.current = { kept, family };
+  const change = (patch: Partial<PlaySettings>) => {
+    // A new object means a new rule to learn: whole and broken look different on it.
+    const was = latest.current.kept, n = { ...was, ...patch, ...(patch.theme && patch.theme !== was.theme ? { practice: true } : {}) };
+    latest.current.kept = n;
+    keepSettings(n);
+    setKept(n);
+  };
+
+  /** What the next round will be played with: this device's settings, with the therapist's choices for it on top. */
+  function nextSet(): XrSet {
+    const { kept, family } = latest.current, use = withPlan(kept, family.waiting);
+    return { theme: use.theme, side: use.side, large: use.large, bellVolume: use.bellVolume, dwell: use.dwell, learn: use.practice, theirs: !!family.waiting };
+  }
+  function deal(): PurnaEngine {
+    const { kept, family } = latest.current;
+    return setTable(withPlan(kept, family.waiting), family.waiting, family.page?.sessions, { bisect: false, hand: "either", ...seedFromUrl() });
+  }
+  /** Keeps a round the moment it ends, inside the headset or with it. A round the therapist chose is used up by then. */
+  function keep(e: PurnaEngine, startedAt: string, at: number): SessionJson {
+    latest.current.family.take();
+    latest.current.family = { ...latest.current.family, waiting: null };       // the next round may be dealt before this page draws itself again
+    const s = recordOf(e, startedAt, makeSessionId(Date.now(), Math.random()), "webxr");
+    addActive(e.activeSeconds(at));
+    savePlayed(s, false);
+    if (last.current) sitting.current = [last.current.session, ...sitting.current];
+    last.current = { e, startedAt, session: s, comfort: null };
+    return s;
+  }
+  function felt(c: Comfort): SessionJson {
+    const l = last.current!;
+    l.e.setComfort(c);
+    const s = recordOf(l.e, l.startedAt, l.session.sessionId, "webxr");
+    savePlayed(s, true);
+    last.current = { ...l, session: s, comfort: c };
+    return s;
+  }
 
   async function start() {
     setNote(null);
     setSheet(false);
     setOpening(true);
     window.scrollTo(0, 0);
-    const use = withPlan(kept, waiting);
-    const e = setTable(use, waiting, family.page?.sessions, { bisect: false, hand: "either", ...seedFromUrl() });
-    engine.current = e;
-    started.current = "";
+    last.current = null;
+    sitting.current = [];
+    const { dwell, theme } = nextSet(), lamps = theme === "lamps";
+    const words: XrWords = {
+      place: x.set, placeHow: dwell ? x.setHold : x.setPinch, placeOutline: x.setOutline,
+      choose: x.choose, theirs: x.theirs, start: x.go, miss: x.miss, left: t.left, right: t.right, names: site.table.names,
+      whole: x.whole, broken: x.broken, ok: x.ok,
+      find: t.h, how: lamps ? (dwell ? x.hold : x.pinch) : dwell ? x.holdOther : x.pinchOther,
+      bell: t.bell, bellAhead: t.bellAhead, light: t.light, paused: t.paused, on: t.on, end: x.end,
+      feel: t.feelH, good: x.good, tired: t.tired, dizzy: t.dizzy, stop: x.stop, stopB: x.stopB,
+      result: (s) => sentenceOf(t, s), count: STRINGS[lang].ofN, again: t.again, done: x.enough, thanks: x.thanks, rest: x.rest,
+    };
     try {
-      const { startXrTable } = await (runner.current ??= import("@/components/purna/xr-table"));
-      handle.current = await startXrTable({
-        mode: room, engine: e, theme: use.theme, side: use.side, large: use.large, bellVolume: use.bellVolume, dwell: use.dwell,
-        sounds: { bell: bellUrl, light: lightUrl, tick: tickUrl }, overlay: overlay.current,
-        words: {
-          set: x.set, setHow: use.dwell ? x.setHold : x.setPinch, setOutline: x.setOutline, ready: use.dwell ? x.readyHold : x.ready,
-          find: use.theme === "lamps" ? x.find : x.findOther, how: use.theme === "lamps" ? (use.dwell ? x.hold : x.pinch) : use.dwell ? x.holdOther : x.pinchOther,
-          bell: t.bell, bellAhead: t.bellAhead, light: t.light, paused: t.paused, pausedB: x.pausedB, on: t.on, done: x.done, doneB: x.doneB, end: x.end,
-        },
-        onStatus: (s) => { if (s.stage === "playing" && !started.current) started.current = new Date().toISOString(); setStatus(s); },
-        onEnd: ({ played, t: at }) => {
+      const { startXr } = await (runner.current ??= import("@/components/purna/xr"));
+      handle.current = await startXr({
+        mode: room, sounds: { bell: bellUrl, light: lightUrl, tick: tickUrl }, words, overlay: overlay.current,
+        set: nextSet, change: ({ learned, ...patch }) => change({ ...patch, ...(learned ? { practice: false } : {}) }),
+        deal, keep, felt, restDue: () => readActive() >= BREAK_AFTER_S, onStatus: setStatus,
+        onEnd: () => {
           handle.current = null;
           setStatus(null);
-          if (!played) { setStage("start"); setNote({ text: x.closed }); return; }
-          family.take();
-          const s = recordOf(e, started.current || new Date().toISOString(), makeSessionId(Date.now(), Math.random()), "webxr");
-          addActive(e.activeSeconds(at));
-          savePlayed(s, false);
-          setSession(s);
-          setComfort(null);
-          setStage("feel");
+          const l = last.current;
+          if (!l) { setStage("start"); setNote({ text: x.closed }); return; }
+          setSession(l.session);
+          setBefore(sitting.current);
+          setComfort(l.comfort);
+          // Asked inside already: straight to the flower. After "Dizzy" the page says what to do, before anything else.
+          setStage(l.comfort && l.comfort !== "dizzy" ? "result" : "feel");
         },
       });
       setStage("running");
@@ -119,13 +165,9 @@ export function Xr() {
     } finally { setOpening(false); }
   }
 
-  function felt(c: Comfort) {
-    const e = engine.current;
-    if (!e || !session) return;
-    e.setComfort(c);
-    const s = recordOf(e, started.current, session.sessionId, "webxr");
-    savePlayed(s, true);
-    setSession(s);
+  function answered(c: Comfort) {
+    if (!last.current) return;
+    setSession(felt(c));
     setComfort(c);
     if (c !== "dizzy") setStage("result");
   }
@@ -191,15 +233,19 @@ export function Xr() {
             {status?.detail && <p id="xr-detail" className="m-0 mt-3 text-[20px] text-night-muted">{status.detail}</p>}
           </div>
           <div className="flex flex-col items-center gap-4">
-            <p id="xr-count" className="m-0 text-[17px] text-night-muted tabular-nums">{status && status.stage !== "placing" ? x.count(status.lit, status.whole) : " "}</p>
-            <Button id="xr-end" size="xl" variant="night" className="bg-[rgb(23_10_38/0.6)]" onClick={() => handle.current?.end()}><Square />{t.finish}</Button>
+            <p id="xr-count" className="m-0 text-[17px] text-night-muted tabular-nums">{status?.whole ? x.count(status.found, status.whole) : " "}</p>
+            {/* The headset's own buttons. On a phone these are the ones people press, over the camera's picture. */}
+            <div id="xr-pills" className="flex flex-wrap justify-center gap-3">
+              {status?.pills.map((p) => <Button key={p.id} id={`xr-${p.id}`} size="xl" variant={p.main ? "flame" : "night"} className={p.main ? "min-w-40" : "bg-[rgb(23_10_38/0.6)]"} onClick={() => handle.current?.press(p.id)}>{p.label}</Button>)}
+            </div>
+            <Button id="xr-end" size="lg" variant="ghost" className="text-night-muted" onClick={() => handle.current?.end()}><Square />{t.finish}</Button>
           </div>
         </div>
 
-        {stage === "feel" && <Feel t={t} comfort={comfort} onFelt={felt} onSee={() => setStage("result")} />}
+        {stage === "feel" && <Feel t={t} comfort={comfort} onFelt={answered} onSee={() => setStage("result")} />}
 
         {stage === "result" && session && (
-          <Result session={session} comfort={comfort} step={waiting ? null : stepAfter(kept.level, readPlayed(), family.page?.sessions)} lang={lang} known={family.page?.patient.name} calm={calm}
+          <Result session={session} comfort={comfort} step={waiting ? null : stepAfter(kept.level, readPlayed(), family.page?.sessions)} lang={lang} known={family.page?.patient.name} calm={calm} also={before} alsoSays={x.also(before.length)}
             onAgain={() => { setStage("start"); void start(); }} missed={missed} replay={() => setAgain((n) => n + 1)}
             table={session.settings.feedback === "simple" ? null : <div id="xr-replay"><SearchOnTable session={session} playKey={again} className="rounded-3xl md:rounded-[40px]" /></div>} />
         )}
