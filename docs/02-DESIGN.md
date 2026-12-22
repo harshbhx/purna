@@ -151,6 +151,13 @@ If the far board ran, the Left vs right tile shows "Table" and "Board" rows. Aft
 - **Save:** nothing leaves the browser until it's pressed. With a family page on the device the round goes there in one press; without one, a name is enough to make it.
 - The whole round is in the five languages. Settings, line halving and the sound check are in English, like the therapist's page.
 
+**In a headset (`/xr`):** the same round, with the same start, question and result around it, and the same lamps, flames and wood as `/play`.
+- **Your own room** where the headset can show it: look at your table, pinch, and the lamps stand on it. A little dusk is laid over the practice area, so the flames glow on a bright table too, with each lamp's shadow and light on the wood that's really there.
+- **A virtual room** for headsets without passthrough, or by choice: the evening room of the home page. The table is already set and one pinch starts the round. The room never turns or slides with the head, which is what makes people feel sick.
+- **Before the round** there's nothing on the table, not even a shadow, so nobody can search it early.
+- **Sizes** follow Meta's guidance: words a metre away with letters about 1.4° tall, **Finish** 14 × 6.6 cm (hands need 6.4), nothing to look at nearer than 50 cm, and everything within reach of a pinch from a chair.
+- **A browser that can't open a headset** says where to open the page, and offers the round on this screen.
+
 **Explained words:** in the docs and the therapist view, the first use of each glossary term on a page has a dotted underline; pointing at it, focusing it or tapping it shows a card with its meaning, and following it opens the term in the glossary (`/docs#glossary/<slug>`). One list feeds both: `web/src/data/glossary.ts`.
 
 **The logo** is a flame over a clay bowl, still. The lamps on the table do the moving.
