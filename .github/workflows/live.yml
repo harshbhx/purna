@@ -32,8 +32,9 @@ jobs:
           echo "::error::https://purna.byharsh.cv/api/v1/health did not answer ok"; exit 1
       - name: Every page answers
         run: |
-          for p in / /play /install /docs /doctor /join; do
-            code=$(curl -s -o /dev/null -w '%{http_code}' "https://purna.byharsh.cv$p")
+          # -L: while a saved version is live (family/versions), today's pages send people to it.
+          for p in / /play /install /docs /doctor /join /hackathon; do
+            code=$(curl -sL -o /dev/null -w '%{http_code}' "https://purna.byharsh.cv$p")
             echo "$p $code"; [ "$code" = 200 ] || { echo "::error::$p returned $code"; exit 1; }
           done
       - name: Installers are served as plain text and match the repo
@@ -59,7 +60,7 @@ jobs:
           echo "$h" | grep -qi "^location: https://github.com/harshbhx/purna/releases/download/lens/Purna-Lens.zip" || { echo "::error::/lens.zip points elsewhere"; echo "$h"; exit 1; }
       - name: Security headers are in place
         run: |
-          h=$(curl -sI https://purna.byharsh.cv/)
+          h=$(curl -sIL https://purna.byharsh.cv/)
           echo "$h" | grep -qi "content-security-policy: default-src 'self'" || { echo "::error::CSP missing"; exit 1; }
           echo "$h" | grep -qi "x-content-type-options: nosniff" || { echo "::error::nosniff missing"; exit 1; }
           curl -s -o /dev/null -w '%{http_code}' https://purna.byharsh.cv/api/v1/nope | grep -q 404

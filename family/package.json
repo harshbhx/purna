@@ -15,7 +15,8 @@
     "test:e2e": "playwright test",
     "build": "vite build",
     "dev:web": "vite",
-    "check:installers": "node scripts/check-installers.mjs"
+    "check:installers": "node scripts/check-installers.mjs",
+    "save-version": "node scripts/save-version.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

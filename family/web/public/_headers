@@ -12,6 +12,12 @@
 /media/*
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400
 
+# Saved versions of the site (versions/README.md): there to look at, not to be found by search engines.
+/hackathon/*
+  X-Robots-Tag: noindex
+/hackathon/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
 # "Turn with your head" uses the camera, on this page only, after someone switches it on. The picture stays in the browser.
 /play
   ! Permissions-Policy
