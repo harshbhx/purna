@@ -362,6 +362,8 @@ Auth: `Authorization: Bearer <familyKey>` for `/me/*`; `Bearer <shareToken>` for
 | `POST /doctor/plan` | share | `{ preset, hintDelayS, side?, cueMode?, adaptiveDelay?, bellVolume?, feedback? }` (easy/standard/hard/dense/challenge; 4, 6 or 10; side "L" or "R", default "L"; cueMode "both", "sound" or "light", default "both"; adaptiveDelay default true; bellVolume "soft", "normal" or "loud", default "normal"; feedback "replay" or "simple", default "replay") | `201 { plan: { preset, hintDelayS, setAt, side, cueMode, adaptiveDelay, bellVolume, feedback } }`; replaces any earlier plan |
 | `DELETE /doctor/plan` | share | – | `204` |
 | `GET /devices/:deviceId/next` | none (from the Lens) | – | `{ plan }` or `{ plan: null }`; CORS `*`; 20/min per device |
+| `POST /notify` | none | `{ email, device, lang? }` (quest, specs, galaxy or metaglasses) | `200 { ok: true }`, the same for an address already on the list; 10/min per caller |
+| `DELETE /notify` | none | `{ email, device }` | `204`, the same whether or not it was there |
 | `GET /health` | none | – | `{ ok: true, version }` |
 
 `SessionCard` = `{ id, startedAt, preset, summary, leftPct, rightPct, coc, hints, maxLeftDeg, endedBy }`. `GET /me` and `GET /doctor` also return `plan` (or `null`).
@@ -405,14 +407,20 @@ CREATE TABLE notes (
 
 D1 enforces foreign keys; `DELETE /me` still deletes child rows explicitly in one batch so nothing depends on cascade behaviour.
 
+**The "tell me when it's ready" list** (`migrations/0007_notify.sql`) is its own table, `notify (email, device, lang, created_at)`, linked to nothing else. When Purna is ready for a device:
+
+1. Read who's waiting: `npx wrangler d1 execute purna --remote --command "SELECT email, lang FROM notify WHERE device = 'quest'"`.
+2. Send each person one email, in their language, one recipient per message.
+3. Delete them, as the form promised: `… --command "DELETE FROM notify WHERE device = 'quest'"`.
+
 ### 6.4 Validation and limits
 
 - Body ≤ 64 KB; `Content-Type: application/json`.
 - `session.schema === "purna.session.v1"`; ≤ 64 items and ≤ 600 events per field; every number finite; strings ≤ 300 chars; `preset` in the enum; `startedAt` parses as a date.
 - `deviceId` = 32 hex chars. `name` 1–40 chars, trimmed. Note text 1–1000 chars.
 - `POST /sessions` allows CORS `*` (no cookies are ever used). All other routes are same-origin.
-- Retention (`src/cleanup.ts`, daily cron `17 3 * * *`): sessions from glasses never paired are deleted 30 days after arriving; unpaired glasses with no sessions and an expired code are deleted; doctor links are deleted 30 days after they expire or are stopped (notes stay). Paired families' data stays until "Delete everything".
-- Rate limits (Cloudflare's Rate Limiting binding, `src/lib/limits.ts`): `POST /pair` 10 a minute per caller IP (`CF-Connecting-IP`, which Cloudflare sets and clients can't forge; no IP in local dev means no limit), `POST /sessions` 20 a minute per `deviceId`, `POST /doctor/notes` 10 a minute per doctor link on top of the 50-note cap. Over the limit: `429 slow_down` with `Retry-After: 60` and a plain message. The binding counts per Cloudflare location and is approximate, so these slow down guessing and floods rather than set exact quotas; a strict global limit would need a Durable Object.
+- Retention (`src/cleanup.ts`, daily cron `17 3 * * *`): sessions from glasses never paired are deleted 30 days after arriving; unpaired glasses with no sessions and an expired code are deleted; doctor links are deleted 30 days after they expire or are stopped (notes stay). Addresses on the `notify` list are deleted after two years. Paired families' data stays until "Delete everything".
+- Rate limits (Cloudflare's Rate Limiting binding, `src/lib/limits.ts`): `POST /pair` 10 a minute per caller IP (`CF-Connecting-IP`, which Cloudflare sets and clients can't forge; no IP in local dev means no limit), `POST /sessions` 20 a minute per `deviceId`, `POST /doctor/notes` 10 a minute per doctor link on top of the 50-note cap, `/notify` 10 a minute per caller IP. Over the limit: `429 slow_down` with `Retry-After: 60` and a plain message. The binding counts per Cloudflare location and is approximate, so these slow down guessing and floods rather than set exact quotas; a strict global limit would need a Durable Object.
 - Responses never echo raw input in HTML; the web app renders all text with `textContent`.
 
 ### 6.5 Web app (`family/web`)

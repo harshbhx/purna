@@ -21,8 +21,9 @@ Purna handles results from a health-related practice, so we collect as little as
 | Notes from the therapist | Written on the doctor link | To pass advice to the family |
 | The next session's level and hint delay, if the therapist sets one | Chosen on the doctor link | So the glasses can load it. It is deleted when the next session arrives |
 | Family keys and doctor-link tokens | Created by the server | To let you in. Stored only as one-way SHA-256 hashes, so even a copy of the database can't open a dashboard |
+| An email address, a device and a language, if you ask us to tell you when Purna is ready for a headset | Typed by you on the Devices page | To send you that one email. We don't ask who it's for or why, and it isn't linked to any session |
 
-We **don't** collect email addresses, phone numbers, dates of birth, medical records, photos, or anything from the glasses' cameras or microphones.
+We **don't** collect phone numbers, dates of birth, medical records, photos, or anything from the cameras or microphones of the glasses or headset.
 
 ## On your device
 
@@ -30,7 +31,7 @@ The site uses no cookies. Your browser keeps the family link, your language and 
 
 ## Where it's kept
 
-Purna Family runs on Cloudflare (Workers and the D1 database), which acts as our hosting provider. Requests are handled on Cloudflare's global network, so data may be processed in countries other than yours. Cloudflare keeps short-lived request logs for troubleshooting, and the caller's IP address is used briefly to rate-limit pairing attempts; we don't store IP addresses with your data.
+Purna Family runs on Cloudflare (Workers and the D1 database), which acts as our hosting provider. Requests are handled on Cloudflare's global network, so data may be processed in countries other than yours. Cloudflare keeps short-lived request logs for troubleshooting, and the caller's IP address is used briefly to limit how often someone can try a code or join the email list; we don't store IP addresses with your data.
 
 ## How long we keep it
 
@@ -40,13 +41,14 @@ Purna Family runs on Cloudflare (Workers and the D1 database), which acts as our
 | A paired family's sessions and notes | Until the family presses **Delete everything** |
 | Doctor links | They stop working after 7 days or when stopped; their records are deleted 30 days after that |
 | Pairing codes | 72 hours |
+| An email address left on the Devices page | Until we've sent the one email you asked for, or two years, whichever comes first. **Undo** takes it off at once |
 
 ## Your choices and rights
 
 - **See** your data: it's all on your dashboard. The therapist view can download it as CSV.
 - **Correct** it: ask us, or delete and start again.
 - **Delete** it: **Delete everything** removes every session, note, doctor link and the paired glasses at once. It can't be undone.
-- **Withdraw** consent: turn **Share with family** off on the glasses, stop any doctor link, or delete everything.
+- **Withdraw** consent: turn **Share with family** off on the glasses, stop any doctor link, or delete everything. To leave the email list, press **Undo** after joining, or write to us.
 - **Ask us** anything, or ask for a copy of your data: write to [harshbhx@gmail.com](mailto:harshbhx@gmail.com). We'll reply within 30 days. We may need to confirm you hold the family link.
 - **Complain** to the data-protection authority where you live (for example, a supervisory authority under the EU or UK GDPR, or India's Data Protection Board).
 
@@ -60,4 +62,4 @@ Sessions are checked field by field and limited in size; pairing, uploads and no
 
 ## Changes
 
-If this page changes in a way that matters, we'll say so on the site. Last reviewed: 28 November 2026.
+If this page changes in a way that matters, we'll say so on the site. Last reviewed: 22 December 2026.
