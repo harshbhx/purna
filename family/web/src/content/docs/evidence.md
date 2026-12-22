@@ -30,7 +30,7 @@ Spatial neglect is common after a stroke on the right side of the brain: people 
 
 | Finding | Source | In Purna |
 |---|---|---|
-| Targets with a gap on the left or right separate neglect of "my left" from neglect of "each object's left" | [Ota test](https://pmc.ncbi.nlm.nih.gov/articles/PMC3358702), [Apples Test](https://pmc.ncbi.nlm.nih.gov/articles/PMC3486857/figure/pone-0047821-g001) | Whole and chipped diyas, with gaps on both sides |
+| Targets with a gap on the left or right separate neglect of "my left" from neglect of "each object's left" | [Ota test](https://pmc.ncbi.nlm.nih.gov/articles/PMC3358702), [Apples Test](https://pmc.ncbi.nlm.nih.gov/articles/PMC3486857/figure/pone-0047821-g001) | Whole and broken lamps, with gaps on both sides |
 | Centre of Cancellation summarises spatial bias; an acute value above 0.081 on the Bells Test indicated neglect, not validated for chronic patients | [Rorden & Karnath 2010](https://pmc.ncbi.nlm.nih.gov/articles/PMC3129646) | On every report; the paper value is shown only as context |
 | Fixed cut-offs give false positives that depend on how many targets were found | [J Int Neuropsychol Soc 2020](https://www.psy.ox.ac.uk/publications/1098321) | No pass/fail line; watch change over weeks |
 | Search organisation (order, crossings) is a useful measure beyond counts | [CancellationTools](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4636511/) | Search order, path crossings, revisits |
@@ -42,7 +42,7 @@ Spatial neglect is common after a stroke on the right side of the brain: people 
 
 | Finding | Source | In Purna |
 |---|---|---|
-| Content shouldn't flash more than three times a second | [W3C, WCAG 2.3.1](https://www.w3.org/WAI/WCAG20/Understanding/three-flashes-or-below-threshold) | Nothing in the Lens changes brightness faster |
+| Content shouldn't flash more than three times a second | [W3C, WCAG 2.3.1](https://www.w3.org/WAI/WCAG20/Understanding/three-flashes-or-below-threshold) | Nothing changes brightness faster |
 | About 10% of people develop epilepsy after a stroke | [Nandan et al. 2023](https://doaj.org/article/61eb6837ea194f9a896517436d04e9a0) | Why the flash limit and the seizure warning matter |
 | Snap asks people prone to seizures or with serious conditions to consult a doctor first, and to use Spectacles in a clear space away from open flames | [Spectacles safety warnings](https://support.spectacles.com/hc/en-us/articles/26661227553300-Safety-Warnings) | The [safety guide](#safety) and the setup reminder |
 | Spectacles are for people 18 and over | [Spectacles age restrictions](https://support.spectacles.com/hc/en-us/articles/30247528956052-Age-Restrictions) | Adults only |
@@ -50,14 +50,14 @@ Spatial neglect is common after a stroke on the right side of the brain: people 
 
 ## What we've checked ourselves
 
-The numbers are on [Results so far](#results). In short: Purna's measures separate four simulated search styles on 200 layouts each, right neglect included, the software has 401 automated tests, and the family site passes automated accessibility checks on every screen.
+The numbers are on [Results so far](#results). In short: Purna's measures separate four simulated search styles on 200 layouts each, right neglect included, hundreds of automated tests run on every change, and every page passes automated accessibility checks.
 
 ## What isn't known
 
 - **Whether neglect training improves daily life.** The evidence is very uncertain, so Purna claims nothing about it.
-- **How Purna feels to a stroke survivor:** comfort over four minutes, pinch accuracy with a weaker hand, whether the bell's direction is clear on real glasses.
+- **How Purna feels to a stroke survivor:** comfort over a few minutes, tapping or pinching with a weaker hand, whether the bell's direction is clear.
 - **Whether Purna's measures agree with standard assessments** such as the Bells Test, the Apples Test or the Catherine Bergego Scale. That needs a study with patients and clinicians.
-- **Whether head direction is a good stand-in for gaze.** People can look left with their eyes alone.
+- **Whether the direction of the head is a good stand-in for gaze,** in a headset or glasses. People can look left with their eyes alone. On a screen only the view turns, by hand.
 - **Anything about personal neglect.** Purna works in the space around the person: the table within reach and, with the far board, a little beyond. It neither assesses nor trains neglect of one's own body; that would need a different task, such as one inspired by the Fluff Test.
 
 ## What would come next
@@ -68,4 +68,4 @@ The numbers are on [Results so far](#results). In short: Purna's measures separa
 
 If you're a clinician and would like to help, see [Guide for therapists](#therapists) or write to [harshbhx@gmail.com](mailto:harshbhx@gmail.com).
 
-Last reviewed: 28 November 2026.
+Last reviewed: 22 December 2026.

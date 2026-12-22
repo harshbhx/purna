@@ -4,7 +4,7 @@ The question Purna asks, every source we read, how Purna compares with what alre
 
 ## The question
 
-**Can a short table task on lightweight glasses give a stroke survivor useful home practice, and give their therapist an honest view of left-side search between visits?**
+**Can a short table task, on a screen today and on lightweight glasses next, give a stroke survivor useful home practice, and give their therapist an honest view of the search between visits?**
 
 Purna doesn't ask whether glasses treat neglect. The evidence that any neglect therapy changes daily life is very uncertain, so we start smaller: is the practice acceptable at home, and are the numbers useful to the person who already treats the patient?
 
@@ -36,7 +36,7 @@ The pattern is the same in many countries: therapy time is scarce, clinics are f
 |---|---|---|
 | Daily life breaks on the affected side: food left on the plate, words missed, the door frame bumped | [StrokEngine](https://strokengine.ca/en/?p=3486) | The dining table is the setting |
 | People unaware of their deficit struggle with strategy training; awareness problems and neglect often occur together | [Kortte & Hillis](https://pmc.ncbi.nlm.nih.gov/articles/PMC3039433) | The replay shows the person their own search instead of telling them |
-| Showing patients where they looked during search improved neglect and self-awareness more than usual occupational therapy in a crossover study | [Kobe University thesis](https://da.lib.kobe-u.ac.jp/da/kernel/D1008330/D1008330.pdf) | The replay, the missed diyas and the attention map |
+| Showing patients where they looked during search improved neglect and self-awareness more than usual occupational therapy in a crossover study | [Kobe University thesis](https://da.lib.kobe-u.ac.jp/da/kernel/D1008330/D1008330.pdf) | The replay, the lamps still waiting, and where they looked |
 | Neurorehabilitation lacks skilled professionals and has a wide rural–urban divide | [Gandhi et al. 2025](https://e-space.mmu.ac.uk/640396/1/Unmet%20needs%20of%20neurorehab_IRJ.pdf) | The read-only therapist link lets one therapist follow many patients |
 | Family-led rehabilitation in a 14-hospital trial did not reduce death or dependency; the authors don't support moving rehab tasks to family | [ATTEND, Lancet 2017](https://researchonline.lshtm.ac.uk/4052645) | The family watches and encourages; the therapist sets the therapy |
 
@@ -46,8 +46,8 @@ The pattern is the same in many countries: therapy time is scarce, clinics are f
 |---|---|---|
 | Both left- and right-sided neglect occur, but left-sided neglect is much more frequent, more severe and more often persists to the chronic stage | [NCT04273620 protocol](https://cdn.clinicaltrials.gov/large-docs/20/NCT04273620/Prot_SAP_000.pdf) | Left is the default; right is one setting away |
 | Right neglect after left-hemisphere stroke occurs much less often than left neglect on the same test battery | [Beis et al., Neurology 2004](https://hal.archives-ouvertes.fr/hal-00271980) | The same task, mirrored, rather than a separate product |
-| After acute left-hemisphere stroke, allocentric (object-centred) neglect was more frequent than egocentric | [Kleinman et al. 2007](https://pmc.ncbi.nlm.nih.gov/articles/PMC1949495) | Chipped and bitten objects matter even more on right-side sessions |
-| Right neglect in left-brain stroke survivors with aphasia is under-studied; functional neglect assessments are needed for them | [Chronic left-brain stroke study](https://pmc.ncbi.nlm.nih.gov/articles/PMC5173432) | The Lens needs no reading or speech during the task |
+| After acute left-hemisphere stroke, allocentric (object-centred) neglect was more frequent than egocentric | [Kleinman et al. 2007](https://pmc.ncbi.nlm.nih.gov/articles/PMC1949495) | Broken and bitten objects matter even more on right-side sessions |
+| Right neglect in left-brain stroke survivors with aphasia is under-studied; functional neglect assessments are needed for them | [Chronic left-brain stroke study](https://pmc.ncbi.nlm.nih.gov/articles/PMC5173432) | No reading or speech during the task |
 | Neglect recovered more in studies that included patients with left-hemisphere lesions | [Recovery meta-analysis](https://pmc.ncbi.nlm.nih.gov/articles/PMC11346719) | Right-side trends may move faster; the therapist reads change over time |
 
 ### What the therapy research says
@@ -67,9 +67,9 @@ The pattern is the same in many countries: therapy time is scarce, clinics are f
 
 | Finding | Source | In Purna |
 |---|---|---|
-| Targets with a gap on the left or right separate neglect of "my left" from neglect of "each object's left" | [Ota test](https://pmc.ncbi.nlm.nih.gov/articles/PMC3358702) | Whole and chipped diyas, with chips on both sides |
+| Targets with a gap on the left or right separate neglect of "my left" from neglect of "each object's left" | [Ota test](https://pmc.ncbi.nlm.nih.gov/articles/PMC3358702) | Whole and broken lamps, with gaps on both sides |
 | Egocentric asymmetry from missed targets by side; allocentric asymmetry from false positives by gap side | [Apples Test](https://pmc.ncbi.nlm.nih.gov/articles/PMC3486857/figure/pone-0047821-g001), [scoring](https://pmc.ncbi.nlm.nih.gov/articles/PMC6487998/figure/fig3) | The first two report tiles |
-| The Apples Test has its own cut-offs (omission difference ≥ 3, commission difference ≥ 2 in Italian norms) | [Mancuso et al. 2015](https://iris.uniroma1.it/bitstream/11573/780999/1/Mancuso_Italian_2015.pdf) | The therapist view says those don't carry over to Purna's diyas |
+| The Apples Test has its own cut-offs (omission difference ≥ 3, commission difference ≥ 2 in Italian norms) | [Mancuso et al. 2015](https://iris.uniroma1.it/bitstream/11573/780999/1/Mancuso_Italian_2015.pdf) | The therapist's page says those don't carry over to Purna |
 | Centre of Cancellation summarises spatial bias; above 0.081 on the Bells Test indicated acute neglect, not validated for chronic patients | [Rorden & Karnath 2010](https://pmc.ncbi.nlm.nih.gov/articles/PMC3129646) | Shown as context only, as a dashed line |
 | Fixed cut-offs give false positives that depend on how many targets were found | [J Int Neuropsychol Soc 2020](https://www.psy.ox.ac.uk/publications/1098321) | No pass or fail; watch change over weeks |
 | Search organisation (order, crossings) measures more than counts | [CancellationTools](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4636511/) | Search order, path crossings, revisits |
@@ -132,4 +132,4 @@ This is a proposal, not a study that has started. It would need ethics approval 
 
 If you can help design or host this, please read [For clinicians](#clinicians) or write to [harshbhx@gmail.com](mailto:harshbhx@gmail.com).
 
-Last reviewed: 4 December 2026.
+Last reviewed: 22 December 2026.
