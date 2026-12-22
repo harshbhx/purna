@@ -49,7 +49,7 @@ On paper tests, an acute Centre of Cancellation above 0.081 on the Bells Test (0
 ## Limits to keep in mind
 
 - **Visual field loss** (hemianopia) can look like neglect at first glance. Purna can't tell you which it is, so the field status should come from you. The textbook pattern differs: someone with a field cut but no neglect usually finds everything, with extra turns toward the blind side, and halves lines *toward* it. Neglect leaves omissions and halves lines *away*. Purna's measures separate the two in simulation; that's untested with patients.
-- **On a screen, turning is the view, not the head.** It's moved with a finger, a mouse or the keys. In a headset or glasses it is the head, and even then not the eyes: people can look left with their eyes alone. The page says how each session was played, so compare like with like.
+- **On a screen, turning is the view, not the head.** It's moved with a finger, a mouse or the keys. With *Turn with your head* the camera moves it with the face, a little further than the head really turned: the end of the table comes at about 15 degrees. In a headset or glasses it is the head, and even then not the eyes: people can look left with their eyes alone. The page says how each session was played, so compare like with like.
 - **A slip of the hand** can touch the wrong lamp and look like object-centred neglect. A broken one touched within a second of, and next to, the last one lit is marked as a possible slip. It still counts, and you judge it.
 - **Fatigue, attention and mood** weigh on a 90-second task. Read weeks, and use Fine, Tired or Dizzy to set hard days aside.
 - **Few targets.** With 6 whole lamps a side on Standard, one miss moves that side's score by about 17 points.

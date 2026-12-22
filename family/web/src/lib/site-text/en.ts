@@ -151,7 +151,7 @@ export const en: SiteText = {
     now: [
       { t: "Phone", b: "Hold it sideways or upright and drag to look around the table. Any recent iPhone or Android." },
       { t: "Tablet", b: "The easiest to share. Stand it on the table between you." },
-      { t: "Laptop or computer", b: "The biggest view. Look around with the mouse or the arrow keys, and use headphones for the bell." },
+      { t: "Laptop or computer", b: "The biggest view. Look around with the mouse, or switch on the camera and turn your head: the table follows. Headphones help you hear where the bell comes from." },
     ],
     soonH: "Coming soon", soonB: "The Quest and SPECS versions are built, and run in the makers’ own simulators. We’ll call each one ready once we’ve tested it on the real thing.",
     soonPicture: "The headset version today, in a simulated Meta Quest 3.",

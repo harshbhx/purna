@@ -18,7 +18,7 @@ Purna is free and open source, and there is nothing for sale. It's built by Hars
 
 | Step | Where | What to look at |
 |---|---|---|
-| 1 | [Play a round](https://purna.byharsh.cv/play) | Drag to look along the table; tap the whole lamps. In Settings, *Feel neglect* gives a rough idea of what a patient misses |
+| 1 | [Play a round](https://purna.byharsh.cv/play) | Drag to look along the table, or switch on *Turn with your head*; tap the whole lamps. In Settings, *Feel neglect* gives a rough idea of what a patient misses |
 | 2 | Your result, on the same page | Your search in order, with a ring round each lamp still waiting. **Show a therapist** opens it the way you'd see a patient's |
 | 3 | [Example therapist view](https://purna.byharsh.cv/doctor#demo) | Nine sessions by simulated players: whether more is being found, the latest search, and the next session to choose |
 | 4 | [What the numbers mean](#measures) | How each measure is worked out, and the published test it follows |
@@ -64,7 +64,7 @@ Purna is for adults whose neglect has already been assessed by a clinician. Anyo
 
 ## Privacy, in short
 
-- No camera, microphone or location. Nothing leaves the browser until the family presses Save.
+- No microphone or location. No camera either, unless someone switches on *Turn with your head*, and then the picture never leaves the device. Nothing leaves the browser until the family presses Save.
 - No real names needed: the family chooses the name on the page.
 - Your link is read-only, works for 7 days, and the family can stop it at any time.
 - "Delete everything" removes all of it at once. Details are on the [privacy page](#privacy).

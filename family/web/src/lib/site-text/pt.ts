@@ -151,7 +151,7 @@ export const pt: SiteText = {
     now: [
       { t: "Celular", b: "Na horizontal ou na vertical, arraste para olhar pela mesa. Qualquer iPhone ou Android recente." },
       { t: "Tablet", b: "O mais fácil de compartilhar. Apoie na mesa, entre vocês." },
-      { t: "Notebook ou computador", b: "A maior visão. Olhe em volta com o mouse ou as setas, e use fones de ouvido para o sino." },
+      { t: "Notebook ou computador", b: "A maior visão. Olhe em volta com o mouse, ou ligue a câmera e vire a cabeça: a mesa acompanha. Com fones de ouvido, dá para ouvir melhor de onde vem o sino." },
     ],
     soonH: "Em breve", soonB: "As versões para Quest e SPECS estão feitas e rodam nos simuladores dos fabricantes. Só diremos que cada uma está pronta depois de testá-la no aparelho de verdade.",
     soonPicture: "A versão para headset hoje, em um Meta Quest 3 simulado.",

@@ -151,7 +151,7 @@ export const es: SiteText = {
     now: [
       { t: "Móvil", b: "En horizontal o en vertical, arrastra para mirar por la mesa. Cualquier iPhone o Android reciente." },
       { t: "Tableta", b: "La más fácil de compartir. Apóyala en la mesa, entre los dos." },
-      { t: "Portátil u ordenador", b: "La vista más grande. Mira alrededor con el ratón o las flechas, y usa auriculares para la campana." },
+      { t: "Portátil u ordenador", b: "La vista más grande. Mira alrededor con el ratón, o enciende la cámara y gira la cabeza: la mesa te sigue. Con auriculares se oye mejor de dónde viene la campana." },
     ],
     soonH: "Próximamente", soonB: "Las versiones para Quest y SPECS están hechas y funcionan en los simuladores de los fabricantes. Diremos que cada una está lista cuando la hayamos probado en el aparato real.",
     soonPicture: "La versión para visores hoy, en un Meta Quest 3 simulado.",

@@ -7,7 +7,7 @@ Purna handles results from a health-related practice, so we collect as little as
 ## The short version
 
 - A round stays in your browser. Nothing is sent to us until you press **Save**.
-- Purna never uses the camera, the microphone or your location. The glasses send none of them either, and nothing at all unless **Share with family** is on.
+- Purna never uses the microphone or your location. It uses the camera only if you switch on **Turn with your head**, and then the picture never leaves your device. The glasses send none of these either, and nothing at all unless **Share with family** is on.
 - We **don't sell** data, show ads, use analytics trackers, or use your data to train AI models.
 - You can **delete everything** yourself, at any time, from your family's page.
 
@@ -23,11 +23,15 @@ Purna handles results from a health-related practice, so we collect as little as
 | Family keys and doctor-link tokens | Created by the server | To let you in. Stored only as one-way SHA-256 hashes, so even a copy of the database can't open a dashboard |
 | An email address, a device and a language, if you ask us to tell you when Purna is ready for a headset | Typed by you on the Devices page | To send you that one email. We don't ask who it's for or why, and it isn't linked to any session |
 
-We **don't** collect phone numbers, dates of birth, medical records, photos, or anything from the cameras or microphones of the glasses or headset.
+We **don't** collect phone numbers, dates of birth, medical records, photos, or anything from the camera or microphone of any device.
 
 ## On your device
 
 The site uses no cookies. Your browser keeps the family link, your language, your light or dark choice and the settings for a round in local storage, and a therapist's link token in session storage (cleared when the tab closes). **A round in the browser** (/play) runs on your device: what you play is kept for that tab only and nothing is sent to us, unless you press **Save**. Then that one round goes to your family's page, with the name you typed if the page is new. If this device already has a family page, /play also asks us for it, to see the name, the level reached and any round the therapist chose. **Sign out here** removes the family link from that device.
+
+## The camera
+
+**Turn with your head**, on /play, is off until you switch it on, and your browser asks you first. Then your device works out from each picture which way a face is turned and how far it has moved, and forgets the picture at once. Nobody sees it. Nothing is recorded, saved or sent, and it can't tell who you are. The camera goes off when the round ends, when you switch it off, and when you leave the page. A round you save says that the head turned the view, and nothing more about it.
 
 ## Where it's kept
 

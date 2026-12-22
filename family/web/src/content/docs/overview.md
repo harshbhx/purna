@@ -43,6 +43,7 @@ Purna is practice for adults who stopped noticing one side of the world after a 
 | Part | State |
 |---|---|
 | Purna in the browser | Works today on phones, tablets and computers |
+| Turning the view with the head, through the camera | New. Checked with a simulated face; tell us how it goes on your device |
 | The family page and the therapist's page | Work today |
 | Snap SPECS | Built in Snap's own tools. Not yet tried on real glasses; see [Setting up the glasses](#setup) |
 | Meta Quest and Android XR | Built, and opens in the headset's browser. Not yet tried on a real headset |

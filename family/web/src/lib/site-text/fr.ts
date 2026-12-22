@@ -151,7 +151,7 @@ export const fr: SiteText = {
     now: [
       { t: "Téléphone", b: "À l’horizontale ou à la verticale, faites glisser pour regarder autour de la table. Tout iPhone ou Android récent." },
       { t: "Tablette", b: "La plus facile à partager. Posez-la sur la table, entre vous." },
-      { t: "Ordinateur", b: "La plus grande vue. Regardez autour avec la souris ou les flèches, et mettez des écouteurs pour la cloche." },
+      { t: "Ordinateur", b: "La plus grande vue. Regardez autour avec la souris, ou allumez la caméra et tournez la tête : la table vous suit. Avec des écouteurs, on entend mieux d’où vient la cloche." },
     ],
     soonH: "Bientôt", soonB: "Les versions Quest et SPECS sont construites et tournent dans les simulateurs des fabricants. Nous dirons que chacune est prête une fois essayée sur le vrai appareil.",
     soonPicture: "La version casque aujourd’hui, dans un Meta Quest 3 simulé.",
