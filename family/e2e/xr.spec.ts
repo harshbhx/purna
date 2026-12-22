@@ -54,7 +54,7 @@ test("without a headset, /xr says where to open it and offers the browser table"
   expect(problems).toEqual([]);
 });
 
-test("in an emulated Quest 3: place the table, light a whole diya, end with the in-headset button, see the report", async ({ page }, info) => {
+test("in an emulated Quest 3: place the table, light a whole lamp, end with the in-headset button, see the report", async ({ page }, info) => {
   test.skip(info.project.name === "phone", "the headset emulator runs once, at desktop size");
   test.setTimeout(60_000);
   const problems = watchConsole(page);
@@ -69,19 +69,19 @@ test("in an emulated Quest 3: place the table, light a whole diya, end with the 
     await expect(page.locator("#xr-caption")).toContainText("Set the table");
     // The first pinch sets the table: with no real surface found, 65 cm ahead and 30 cm below the eyes.
     await pull(page);
-    await expect(page.locator("#xr-caption")).toContainText("Find every whole diya");
-    await expect(page.locator("#xr-count")).toContainText("0 of 8 whole diyas lit");
+    await expect(page.locator("#xr-caption")).toContainText("Find every whole lamp");
+    await expect(page.locator("#xr-count")).toContainText("0 of 8 whole lamps lit");
   };
   const endSession = () => page.evaluate(() => (window as never as { __iwer: { activeSession: { end: () => Promise<void> } } }).__iwer.activeSession.end());
 
-  // A first, empty round: ending at once still gives a report, and the report says where every diya sat.
+  // A first, empty round: ending at once still gives a report, and the report says where every lamp sat.
   await enter();
   await endSession();
   await expect(page.getByRole("heading", { level: 2, name: "Your search" })).toBeFocused();
   const items = (await savedRounds(page))[0].near.items;
   expect(items).toHaveLength(16);
 
-  // ?seed= deals the same table again, so this round has the diyas where the first one did.
+  // ?seed= deals the same table again, so this round has the lamps where the first one did.
   await page.getByRole("button", { name: "Play again" }).click();
   await enter();
   const whole = items.filter((it) => it.kind === "whole").sort((a, b) => b.x - a.x)[0]; // the rightmost whole one
@@ -91,12 +91,12 @@ test("in an emulated Quest 3: place the table, light a whole diya, end with the 
 
   await aimAt(page, at(whole));
   await pull(page);
-  await expect(page.locator("#xr-count")).toContainText("1 of 8 whole diyas lit");
+  await expect(page.locator("#xr-count")).toContainText("1 of 8 whole lamps lit");
 
-  // A chipped one is left dark: pinching it doesn't count.
+  // A broken one is left dark: pinching it doesn't count.
   await aimAt(page, at(chipped));
   await pull(page);
-  await expect(page.locator("#xr-count")).toContainText("1 of 8 whole diyas lit");
+  await expect(page.locator("#xr-count")).toContainText("1 of 8 whole lamps lit");
 
   // The End round button lies at the near corner on the easy side (right, for left neglect): pinching it ends the round,
   // and the session closes by itself a moment later.

@@ -1,4 +1,4 @@
-// The headset table on /xr: one WebXR session that runs Purna's diya table on a real surface (passthrough) or in a quiet
+// The headset table on /xr: one WebXR session that runs Purna's table on a real surface (passthrough) or in a quiet
 // virtual room. The same PurnaEngine as the Lens and /play decides everything; this file only draws, listens and times.
 // Works with whatever the device offers: hands (pinch), controllers (trigger), a phone screen (tap) or the head alone
 // (look and hold). The table group works in centimetres with its origin at the eyes, as in Assets/Scripts/Core.
@@ -15,6 +15,7 @@ import {
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import type { PurnaEngine } from "../../../../../Assets/Scripts/Core/PurnaEngine";
 import { BELL_GAIN, DWELL_S, type BellVolume, type PinchKind, type Side, type Theme } from "../../../../../Assets/Scripts/Core/PurnaTypes";
+import { OBJECTS } from "@/lib/objects";
 import { beamTexture, buildTableObject, makeTableKit, woodTexture, type TableObject } from "@/lib/table-3d";
 import { handOf, headingOf, headYawDeg, placeInFront, placeOnSurface, tableMatrix, type Placement } from "@/lib/xr-math";
 
@@ -53,11 +54,6 @@ export interface XrTableHandle {
   end: () => void;
 }
 
-const WORDS: Record<Theme, { one: string; many: string; verb: string; flawed: string }> = {
-  lamps: { one: "diya", many: "diyas", verb: "light", flawed: "chipped ones" },
-  cups: { one: "cup", many: "cups", verb: "fill", flawed: "chipped ones" },
-  apples: { one: "apple", many: "apples", verb: "pick", flawed: "bitten ones" },
-};
 const BEAM_OPACITY = [0, 0.28, 0.5, 0.75];
 /** How long a round's last words stay up before the headset session closes by itself (seconds). */
 const DONE_HOLD_S = 2.5;
@@ -88,7 +84,7 @@ export async function startXrTable(o: XrTableOptions): Promise<XrTableHandle> {
 async function runSession(session: XRSession, o: XrTableOptions): Promise<XrTableHandle> {
   const ar = o.mode === "immersive-ar";
   const e = o.engine;
-  const words = WORDS[o.theme];
+  const words = OBJECTS[o.theme];
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const away = o.side === "R" ? -1 : 1; // the side away from the neglected one, where controls can sit
 
