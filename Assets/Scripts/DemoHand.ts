@@ -3,12 +3,12 @@
 // index close in a pinch, so nothing ever reaches across the body (a weak left arm is common after a right-sided stroke).
 // Thumb and index are two-bone fingers solved so their tips really meet when the pinch closes.
 
-import { coloredCapsule, coloredSphere } from "./DiyaMesh";
+import { mesh } from "./Meshes";
+import { ball, bone } from "./Shapes";
 
 const HAND_SCALE = 0.62;
-const SKIN = [0.93, 0.74, 0.62, 1];
-const SKIN_DARK = [0.86, 0.64, 0.52, 1];
-const RAY = [1, 0.78, 0.34, 1];
+const skin = () => mesh("demo skin", () => ball([0.93, 0.74, 0.62])), knuckle = () => mesh("demo knuckle", () => ball([0.86, 0.64, 0.52]));
+const finger = () => mesh("demo finger", () => bone([0.93, 0.74, 0.62])), ray = () => mesh("demo ray", () => bone([1, 0.78, 0.34], 1));
 
 // Hand-local space: fingers point to -z, palm faces down (-y), a right hand seen from behind has its thumb on -x.
 const B_INDEX = new vec3(-1.4, 0.2, -3.9);
@@ -60,23 +60,23 @@ export class DemoHand {
     this.root.getTransform().setLocalScale(new vec3(HAND_SCALE, HAND_SCALE, HAND_SCALE)); // a real hand is about 10 cm from the wrist to the fingertips
 
     // Palm, knuckles and a stub of forearm.
-    this.blob("Palm", coloredSphere(SKIN), new vec3(-0.3, 0, 0.2), new vec3(6.4, 2.2, 8.0));
-    this.blob("Knuckle1", coloredSphere(SKIN_DARK), new vec3(0.5, -0.5, -4.3), new vec3(2.6, 2.4, 2.8));
-    this.blob("Knuckle2", coloredSphere(SKIN_DARK), new vec3(2.5, -0.5, -4.0), new vec3(2.6, 2.4, 2.8));
-    this.blob("Knuckle3", coloredSphere(SKIN_DARK), new vec3(4.2, -0.4, -3.3), new vec3(2.4, 2.2, 2.6));
-    const arm = this.part("Forearm", coloredCapsule(SKIN));
+    this.blob("Palm", skin(), new vec3(-0.3, 0, 0.2), new vec3(6.4, 2.2, 8.0));
+    this.blob("Knuckle1", knuckle(), new vec3(0.5, -0.5, -4.3), new vec3(2.6, 2.4, 2.8));
+    this.blob("Knuckle2", knuckle(), new vec3(2.5, -0.5, -4.0), new vec3(2.6, 2.4, 2.8));
+    this.blob("Knuckle3", knuckle(), new vec3(4.2, -0.4, -3.3), new vec3(2.4, 2.2, 2.6));
+    const arm = this.part("Forearm", finger());
     arm.getTransform().setLocalPosition(new vec3(0.4, -0.3, 3.0));
     arm.getTransform().setLocalRotation(quat.rotationFromTo(vec3.up(), new vec3(0.0, -0.08, 1)));
     arm.getTransform().setLocalScale(new vec3(4.4, 16, 4.4));
 
     // Four bones: index (2), thumb (2).
-    for (let i = 0; i < 4; i++) this.bones.push(this.part("Bone" + i, coloredCapsule(SKIN)));
+    for (let i = 0; i < 4; i++) this.bones.push(this.part("Bone" + i, finger()));
 
     // The pointer ray: a thin amber capsule from the index tip to the target.
     this.ray = global.scene.createSceneObject("DemoRay");
     this.ray.setParent(parent);
     const v = this.ray.createComponent("Component.RenderMeshVisual");
-    v.mesh = coloredCapsule(RAY);
+    v.mesh = ray();
     this.rayMat = body.clone();
     this.rayMat.mainPass.blendMode = BlendMode.Normal;
     this.rayMat.mainPass.depthWrite = false;
@@ -169,11 +169,10 @@ export class DemoHand {
   update(dt: number) {
     const goal = this.target ? 1 : 0;
     this.rayAlpha += (goal - this.rayAlpha) * Math.min(1, dt * 8);
-    const showRay = this.rayAlpha > 0.02 && this.target !== null;
+    const to = this.target, showRay = this.rayAlpha > 0.02 && to !== null;
     this.ray.enabled = showRay && this.root.enabled;
-    if (!showRay) return;
+    if (!showRay || !to) return;
     const tip = this.root.getTransform().getWorldTransform().multiplyPoint(vec3.lerp(INDEX_OPEN, PINCH_AT, ease(this.pinch)));
-    const to = this.target;
     const d = to.sub(tip);
     const len = Math.max(0.01, d.length);
     const t = this.ray.getTransform();

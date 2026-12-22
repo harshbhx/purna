@@ -1,0 +1,32 @@
+// What the glasses remember between rounds, on the glasses only: the choice of things, the side, and the last few rounds' numbers, so
+// the next round is as hard as it should be. No names and nothing about the person. If storage isn't there, nothing breaks: the
+// Lens starts as if it were the first time.
+
+import { SessionBrief } from "./Core/Next";
+import { PRESETS, Side, THEMES, Theme } from "./Core/PurnaTypes";
+
+export function keep(key: string, value: string) {
+  try { global.persistentStorageSystem.store.putString("purna." + key, value); } catch (e) { /* it just isn't remembered */ }
+}
+export function kept(key: string): string {
+  try { return global.persistentStorageSystem.store.getString("purna." + key) || ""; } catch (e) { return ""; }
+}
+
+/** A theme's name, checked; lamps when it isn't one. */
+export function themeOf(name: string): Theme {
+  const i = THEMES.indexOf(name as Theme);
+  return i >= 0 ? THEMES[i] : "lamps";
+}
+export const keptSide = (): Side => (kept("side") === "R" ? "R" : "L");
+
+const ROUNDS = 5;
+/** The last few rounds, newest first (Core/Next.ts decides the next one from them). */
+export function keptRounds(): SessionBrief[] {
+  try {
+    const list = JSON.parse(kept("rounds") || "[]") as SessionBrief[];
+    return list.filter((b) => b && PRESETS[b.preset] !== undefined && isFinite(b.leftTotal) && isFinite(b.rightTotal)).slice(0, ROUNDS);
+  } catch (e) {
+    return [];
+  }
+}
+export function keepRound(b: SessionBrief) { keep("rounds", JSON.stringify([b].concat(keptRounds()).slice(0, ROUNDS))); }

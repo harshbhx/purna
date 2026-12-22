@@ -6,7 +6,7 @@
     "test": "vitest run --coverage",
     "test:changed": "vitest run --changed origin/main --coverage.enabled=false --passWithNoTests",
     "coverage": "vitest run --coverage",
-    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.test.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.test.json && tsc --noEmit -p tsconfig.lens.json",
     "chart": "esbuild scripts/bench-chart.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.tmp/bench-chart.mjs && node .tmp/bench-chart.mjs",
     "sounds": "esbuild scripts/make-sounds.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.tmp/make-sounds.mjs && node .tmp/make-sounds.mjs"
   },

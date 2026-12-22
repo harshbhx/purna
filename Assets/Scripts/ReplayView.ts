@@ -1,192 +1,126 @@
-// ReplayView: after the task, a glowing thread draws the order the diyas were lit (0.4 s per segment),
-// the missed whole diyas pulse (handled by DiyaView), and then the attention map fades in: 14 warm strips
-// across the table, brighter where the head pointed longest (docs/02-DESIGN.md §5, design brief).
-// Everything is a slow ease: nothing pulses or flashes faster than the 3 Hz limit.
+// After a round, a line of light draws the order things were found in (0.4 s from one to the next), the whole ones nobody found glow
+// slowly (ThingView does that), and then light fills the table where the head pointed, brighter where it pointed longest
+// (docs/02-DESIGN.md section 5). Everything is a slow ease: nothing changes faster than three times a second.
 
-const THREAD = new vec3(1, 0.824, 0.478); // thread #FFD27A
-const FLAME = new vec3(1, 0.725, 0.22); // flame #FFB938, used for the attention strips
-const SEGMENT_S = 0.4; // seconds per thread segment
-const ATTENTION_FADE_S = 1.2; // the attention map fades in over this long
-const STRIP_COUNT = 14;
-const STRIP_WIDTH_CM = 5;
-const TABLE_WIDTH_CM = STRIP_COUNT * STRIP_WIDTH_CM; // 70
-const TABLE_DEPTH_CM = 45;
-const THREAD_Y = 0.35; // thread floats just above the strips
-const STRIP_Y = 0.12;
-const STRIP_BASE = 0.05; // opacity = 0.05 + 0.4 * value / max
-const STRIP_SPAN = 0.4;
-const ATTENTION_DIM = 0.55; // the map stays, dimmer, under the report card
+import { CALM, MARIGOLD, THREAD, smooth } from "./Brand";
+import { draw, mesh, ownPaint, tint, toMesh } from "./Meshes";
+import { TABLE_D, TABLE_W } from "./Place";
+import { lightMap, pool, thread } from "./Shapes";
 
-export interface ReplayPoint {
-  id: number;
-  x: number;
-  u: number;
-}
+const SEGMENT_S = 0.4; // seconds from one to the next
+const MAP_S = 1.2; // the light where they looked comes in over this long
+const THREAD_CM = 3.2; // from one side of the line's glow to the other
+const BASE = 0.05, SPAN = 0.45; // how strong the light is where they never looked, and how much more where they looked longest
+const DIM = 0.35; // the light stays, dimmer, while the question is asked
 
+export interface ReplayPoint { id: number; x: number; u: number }
 type Phase = "idle" | "thread" | "attention" | "done";
+interface Segment { obj: SceneObject; from: ReplayPoint; dx: number; dz: number; len: number }
 
 export class ReplayView {
   private root: SceneObject;
-  private parent: SceneObject;
-  private box: RenderMesh;
-  private material: Material;
-  private segments: { obj: SceneObject; mat: Material; len: number; dx: number; dz: number; x0: number; z0: number }[] = [];
-  private strips: { obj: SceneObject; mat: Material; target: number }[] = [];
+  private segments: Segment[] = [];
+  private points: ReplayPoint[] = [];
+  private strengths: number[] = [];
+  private line: Material;
+  private map: { obj: SceneObject; paint: Material } | null = null;
+  private spark: { obj: SceneObject; paint: Material } | null = null;
   private phase: Phase = "idle";
   private t = 0;
-  private points: ReplayPoint[] = [];
-  private attention: number[] = [];
   private fade = 0;
-  private dimmed = false;
+  private dimmed = 1;
+  private dimTo = 1;
+  private left = 1; // 1 is all there, 0 is gone
+  private leaving = false;
 
-  constructor(parent: SceneObject, box: RenderMesh, material: Material) {
-    this.parent = parent;
-    this.box = box;
-    this.material = material;
+  constructor(parent: SceneObject, private base: Material, private still = false) {
     this.root = global.scene.createSceneObject("Replay");
     this.root.setParent(parent);
+    this.line = ownPaint(base, THREAD, 1, false);
   }
 
-  /** Start (or restart) the replay: thread through `points` in order, then the attention map. */
+  /** The line through `points` in order, then the light where the head pointed. */
   play(points: ReplayPoint[], attention: number[]) {
     this.clear();
     this.points = points.slice();
-    this.attention = attention.slice();
     this.t = 0;
     this.fade = 0;
-    this.dimmed = false;
-    // One thin box per segment; it grows from its start point to its end over SEGMENT_S.
+    this.dimmed = 1;
+    this.dimTo = 1;
+    this.left = 1;
+    this.leaving = false;
+    tint(this.line, THREAD, 1);
     for (let i = 0; i + 1 < points.length; i++) {
-      const a = points[i];
-      const b = points[i + 1];
-      const dx = b.x - a.x;
-      const dz = b.u - a.u;
-      const len = Math.sqrt(dx * dx + dz * dz);
-      const obj = global.scene.createSceneObject("Thread " + i);
-      obj.setParent(this.root);
-      const v = obj.createComponent("Component.RenderMeshVisual");
-      v.mesh = this.box;
-      const mat = this.material.clone();
-      mat.mainPass.blendMode = BlendMode.Normal;
-      mat.mainPass.depthWrite = false;
-      mat.mainPass.baseColor = new vec4(THREAD.x, THREAD.y, THREAD.z, 0.9);
-      v.mainMaterial = mat;
-      obj.enabled = false;
-      this.segments.push({ obj, mat, len, dx, dz, x0: a.x, z0: a.u });
+      const a = points[i], b = points[i + 1], dx = b.x - a.x, dz = b.u - a.u, len = Math.max(0.01, Math.sqrt(dx * dx + dz * dz));
+      const d = draw(this.root, "Thread " + i, mesh("thread", thread), this.line, 6), tr = d.obj.getTransform();
+      tr.setLocalPosition(new vec3(a.x, 0.35, a.u));
+      tr.setLocalRotation(quat.angleAxis(Math.atan2(-dz, dx), vec3.up()));
+      d.obj.enabled = false;
+      this.segments.push({ obj: d.obj, from: a, dx, dz, len });
     }
-    // Attention strips, left edge first (engine.attention()[0] is the leftmost 5 cm).
-    const max = Math.max(0.000001, Math.max.apply(null, attention.length ? attention : [0]));
-    for (let i = 0; i < STRIP_COUNT; i++) {
-      const value = attention[i] !== undefined ? attention[i] : 0;
-      const obj = global.scene.createSceneObject("Attention " + i);
-      obj.setParent(this.root);
-      const v = obj.createComponent("Component.RenderMeshVisual");
-      v.mesh = this.box;
-      const mat = this.material.clone();
-      mat.mainPass.blendMode = BlendMode.Normal;
-      mat.mainPass.depthWrite = false;
-      mat.mainPass.baseColor = new vec4(FLAME.x, FLAME.y, FLAME.z, 0);
-      v.mainMaterial = mat;
-      const cx = -TABLE_WIDTH_CM / 2 + STRIP_WIDTH_CM / 2 + i * STRIP_WIDTH_CM;
-      obj.getTransform().setLocalPosition(new vec3(cx, STRIP_Y, 0));
-      obj.getTransform().setLocalScale(new vec3(STRIP_WIDTH_CM - 0.2, 0.1, TABLE_DEPTH_CM));
-      this.strips.push({ obj, mat, target: STRIP_BASE + STRIP_SPAN * (value / max) });
+    // The left edge of the table is first in the list.
+    const most = attention.reduce((m, v) => Math.max(m, v), 0) || 1;
+    this.strengths = attention.map((v) => BASE + SPAN * (v / most));
+    const paint = ownPaint(this.base, MARIGOLD, 0, false), m = draw(this.root, "Where they looked", toMesh(lightMap(this.strengths, TABLE_W, TABLE_D)), paint, 5);
+    m.obj.getTransform().setLocalPosition(new vec3(0, 0.12, 0));
+    this.map = { obj: m.obj, paint };
+    if (this.segments.length && !this.still) {
+      const glow = ownPaint(this.base, THREAD, 0, false), s = draw(this.root, "Spark", mesh("pool", () => pool()), glow, 7);
+      s.obj.getTransform().setLocalScale(new vec3(3.4, 1, 3.4));
+      this.spark = { obj: s.obj, paint: glow };
     }
-    this.phase = this.segments.length > 0 ? "thread" : "attention";
+    this.phase = this.segments.length ? "thread" : "attention";
   }
 
-  clear() {
+  private clear() {
     for (const s of this.segments) s.obj.destroy();
-    for (const s of this.strips) s.obj.destroy();
+    if (this.map) this.map.obj.destroy();
+    if (this.spark) this.spark.obj.destroy();
     this.segments = [];
-    this.strips = [];
+    this.map = null;
+    this.spark = null;
     this.phase = "idle";
   }
 
-  /** The attention map dims and stays under the report card. */
-  dim() {
-    this.dimmed = true;
-  }
+  /** The light on the table dims and stays. */
+  dim() { this.dimTo = DIM; }
+  /** The line and the light fade away, to make room for what comes next. */
+  leave() { this.leaving = true; }
 
   update(dt: number) {
-    if (this.phase === "idle" || this.phase === "done") {
-      this.fadeStrips(dt);
-      return;
+    if (this.phase === "idle") return;
+    this.dimmed += (this.dimTo - this.dimmed) * Math.min(1, dt / (CALM / 2));
+    if (this.leaving) {
+      this.left = Math.max(0, this.left - dt / CALM);
+      if (this.left === 0) { this.clear(); return; }
     }
-    if (this.phase === "thread") {
-      this.t += dt;
-      const total = this.segments.length;
-      for (let i = 0; i < total; i++) {
-        const s = this.segments[i];
-        const p = Math.max(0, Math.min(1, (this.t - i * SEGMENT_S) / SEGMENT_S));
-        if (p <= 0) continue;
-        s.obj.enabled = true;
-        const eased = p * p * (3 - 2 * p);
-        const len = Math.max(0.01, s.len * eased);
-        const ux = s.len > 0 ? s.dx / s.len : 1;
-        const uz = s.len > 0 ? s.dz / s.len : 0;
-        const tr = s.obj.getTransform();
-        tr.setLocalPosition(new vec3(s.x0 + (ux * len) / 2, THREAD_Y, s.z0 + (uz * len) / 2));
-        tr.setLocalScale(new vec3(len, 0.22, 0.55)); // a fine glowing thread, not a bar
-        tr.setLocalRotation(quat.angleAxis(Math.atan2(-uz, ux), vec3.up()));
-      }
-      if (this.t >= total * SEGMENT_S) this.phase = "attention";
-    } else if (this.phase === "attention") {
-      this.fade += dt / ATTENTION_FADE_S;
-      if (this.fade >= 1) {
-        this.fade = 1;
-        this.phase = "done";
-      }
+    tint(this.line, THREAD, this.left * (0.4 + 0.6 * this.dimmed));
+    this.t += dt;
+    const all = this.segments.length * SEGMENT_S;
+    this.segments.forEach((s, i) => {
+      const k = this.still ? (this.t >= (i + 1) * SEGMENT_S ? 1 : 0) : smooth((this.t - i * SEGMENT_S) / SEGMENT_S);
+      s.obj.enabled = k > 0;
+      s.obj.getTransform().setLocalScale(new vec3(Math.max(0.01, s.len * k), 1, THREAD_CM));
+      // A small light runs along the end of the line, for the eyes to follow.
+      if (this.spark && k > 0 && k < 1) this.spark.obj.getTransform().setLocalPosition(new vec3(s.from.x + s.dx * k, 0.4, s.from.u + s.dz * k));
+    });
+    if (this.spark) tint(this.spark.paint, THREAD, 0.9 * smooth(this.t / 0.2) * (1 - smooth((this.t - all) / CALM)));
+    if (this.phase === "thread" && this.t >= all) this.phase = "attention";
+    else if (this.phase === "attention") {
+      this.fade = Math.min(1, this.fade + dt / MAP_S);
+      if (this.fade >= 1) this.phase = "done";
     }
-    this.fadeStrips(dt);
+    if (this.map) tint(this.map.paint, MARIGOLD, smooth(this.fade) * this.dimmed * this.left);
   }
 
-  private fadeStrips(dt: number) {
-    const k = this.phase === "attention" || this.phase === "done" ? this.fade : 0;
-    const smooth = k * k * (3 - 2 * k);
-    const dim = this.dimmed ? ATTENTION_DIM : 1;
-    for (const s of this.strips) {
-      s.mat.mainPass.baseColor = new vec4(FLAME.x, FLAME.y, FLAME.z, s.target * smooth * dim);
-    }
-  }
-
-  // ---- for tests ----
-  segmentsDrawn(): number {
-    return this.segments.filter((s) => s.obj.enabled).length;
-  }
-
-  totalSegments(): number {
-    return this.segments.length;
-  }
-
-  threadIds(): number[] {
-    return this.points.map((p) => p.id);
-  }
-
-  stripCount(): number {
-    return this.strips.length;
-  }
-
-  /** The strongest strip opacity right now (0 until the map starts fading in). */
-  attentionOpacity(): number {
-    let m = 0;
-    for (const s of this.strips) {
-      const a = s.mat.mainPass.baseColor.w;
-      if (a > m) m = a;
-    }
-    return m;
-  }
-
-  /** Target opacities of the strips, left to right (for checking against the engine's attention numbers). */
-  stripTargets(): number[] {
-    return this.strips.map((s) => s.target);
-  }
-
-  isDone(): boolean {
-    return this.phase === "done";
-  }
-
-  isPlaying(): boolean {
-    return this.phase === "thread" || this.phase === "attention";
-  }
+  // ---- for the tests ----
+  segmentsDrawn(): number { return this.segments.filter((s) => s.obj.enabled).length; }
+  totalSegments(): number { return this.segments.length; }
+  threadIds(): number[] { return this.points.map((p) => p.id); }
+  stripCount(): number { return this.map ? this.strengths.length : 0; }
+  /** The strongest strip's light now. */
+  attentionOpacity(): number { return this.map ? this.strengths.reduce((m, v) => Math.max(m, v), 0) * smooth(this.fade) * this.dimmed * this.left : 0; }
+  stripTargets(): number[] { return this.strengths.slice(); }
+  isPlaying(): boolean { return this.phase === "thread" || this.phase === "attention"; }
+  isDone(): boolean { return this.phase === "done"; }
 }

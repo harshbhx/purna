@@ -2088,6 +2088,7 @@
       lightSound: !<reference.AudioTrackAsset> 3a5b4e9b-0c5e-4522-9e18-6b57480a66f8
       tickSound: !<reference.AudioTrackAsset> 1008f28d-ccac-4865-abae-3338c87e95a1
       bellSound: !<reference.AudioTrackAsset> 7ec31137-a98b-4ca6-926b-aee60c77504f
+      uiSound: !<reference.AudioTrackAsset> bc0db1b2-a319-4164-a507-d8183ca2d3f5
       beamMaterial: !<reference.Material> 59c17af4-5bf4-4ec0-9329-14f218ff153c
       diyaMaterial: !<reference.Material> 1a4f6d4b-5c22-4224-b9ea-073ef47e5186
       buttonPrefab: !<reference.ObjectPrefab> c6634e37-b185-4112-aecd-b47a832c89d1

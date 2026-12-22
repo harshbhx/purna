@@ -1,92 +1,76 @@
-// FamilySender: POSTs the session to Purna Family (docs/03-ARCHITECTURE.md §6.2) and reports what happened.
-// On any failure (no network, bad answer, timeout) the caller shows "Couldn't send. Saved to the Logger."
-// The session JSON is always printed to the Logger first, so nothing is lost.
+// Talks to Purna Family (docs/03-ARCHITECTURE.md §6.2): sends a round when the person asks for it, and asks whether their therapist has
+// chosen the next one. On any failure the round goes on, and the session is in the Logger already, so nothing is lost.
 
+import { TherapistPlan } from "./Core/Next";
+import { BellVolume, CueMode, Feedback } from "./Core/PurnaTypes";
 import { SessionJson } from "./Core/Report";
+import { keep, kept } from "./Keep";
+import { SITE } from "./Site";
 
-export const DEFAULT_ENDPOINT = "https://purna.byharsh.cv/api/v1/sessions";
 const TIMEOUT_S = 8;
 
 export interface SendResult {
   ok: boolean;
-  /** Pairing code to show, when the glasses are not paired to a family yet. */
+  /** A code to show, when these glasses don't belong to a family yet. */
   pairCode?: string;
-  linked?: boolean;
-  /** Short reason on failure, for the Logger. */
+  /** Why it failed, for the Logger. */
   error?: string;
 }
+/** The round a therapist chose, with the settings that go with it. */
+export interface Plan extends TherapistPlan { cueMode?: CueMode; adaptiveDelay?: boolean; bellVolume?: BellVolume; feedback?: Feedback }
 
-/** A stable random id for this pair of glasses: 32 hex characters, kept in persistent storage. */
+let made = "";
+/** A stable random id for this pair of glasses: 32 hex characters, kept on them. */
 export function deviceId(): string {
-  const key = "purna.deviceId";
-  try {
-    const store = global.persistentStorageSystem.store;
-    const have = store.getString(key);
-    if (have && /^[0-9a-f]{32}$/.test(have)) return have;
-    let id = "";
-    for (let i = 0; i < 32; i++) id += Math.floor(Math.random() * 16).toString(16);
-    store.putString(key, id);
-    return id;
-  } catch (e) {
-    let id = "";
-    for (let i = 0; i < 32; i++) id += Math.floor(Math.random() * 16).toString(16);
-    return id;
-  }
+  const have = kept("deviceId") || made;
+  if (/^[0-9a-f]{32}$/.test(have)) return have;
+  made = "";
+  for (let i = 0; i < 32; i++) made += Math.floor(Math.random() * 16).toString(16);
+  keep("deviceId", made);
+  return made;
 }
 
 export class FamilySender {
-  private owner: BaseScriptComponent;
   private busy = false;
+  constructor(private owner: BaseScriptComponent) {}
 
-  constructor(owner: BaseScriptComponent) {
-    this.owner = owner;
-  }
-
-  isBusy(): boolean {
-    return this.busy;
-  }
-
-  /** Send once; `done` is called exactly once, with the result. */
-  send(session: SessionJson, endpoint: string, done: (r: SendResult) => void) {
-    if (this.busy) return;
-    this.busy = true;
+  /** One request; `done` is called once, with what came back or null and why. */
+  private ask(url: string, init: { method: string; headers: { [k: string]: string }; body?: string }, done: (status: number, body: { [k: string]: unknown } | null, error: string) => void) {
     let finished = false;
-    const finish = (r: SendResult) => {
+    const finish = (status: number, body: { [k: string]: unknown } | null, error: string) => {
       if (finished) return;
       finished = true;
-      this.busy = false;
-      done(r);
+      done(status, body, error);
     };
-
-    // Timeout: 8 s, whatever the network does.
     const timer = this.owner.createEvent("DelayedCallbackEvent");
-    timer.bind(() => finish({ ok: false, error: "timeout" }));
+    timer.bind(() => finish(0, null, "timeout"));
     timer.reset(TIMEOUT_S);
-
-    let internet: InternetModule;
     try {
-      internet = require("LensStudio:InternetModule") as InternetModule;
-    } catch (e) {
-      finish({ ok: false, error: "no internet module" });
-      return;
-    }
-    try {
-      const body = JSON.stringify({ deviceId: deviceId(), session: session });
-      const req = new Request(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: body });
+      const internet = require("LensStudio:InternetModule") as InternetModule;
       internet
-        .fetch(req)
-        .then((resp) => {
-          if (resp.status !== 201 && resp.status !== 200) {
-            finish({ ok: false, error: "status " + resp.status });
-            return;
-          }
-          return resp.json().then((j) => {
-            finish({ ok: true, pairCode: j && j.pairCode ? String(j.pairCode) : undefined, linked: !!(j && j.linked) });
-          });
-        })
-        .catch((e) => finish({ ok: false, error: String(e) }));
+        .fetch(new Request(url, init))
+        .then((r) => r.json().then((body) => finish(r.status, body, ""), () => finish(r.status, null, "no answer to read")))
+        .catch((e) => finish(0, null, String(e)));
     } catch (e) {
-      finish({ ok: false, error: String(e) });
+      finish(0, null, String(e));
     }
+  }
+
+  /** Sends a round. Nothing leaves the glasses until somebody presses the button. An empty address means the usual one. */
+  send(session: SessionJson, address: string, done: (r: SendResult) => void) {
+    if (this.busy) { done({ ok: false, error: "still sending the last one" }); return; }
+    this.busy = true;
+    const body = JSON.stringify({ deviceId: deviceId(), session });
+    this.ask(address || SITE + "/api/v1/sessions", { method: "POST", headers: { "Content-Type": "application/json" }, body }, (status, answer, error) => {
+      this.busy = false;
+      if (status !== 200 && status !== 201) { done({ ok: false, error: error || "status " + status }); return; }
+      keep("sent", "yes");
+      done({ ok: true, pairCode: answer && answer.pairCode ? String(answer.pairCode) : undefined });
+    });
+  }
+
+  /** The round their therapist chose, if one is waiting. Only a random id for these glasses is sent. */
+  plan(done: (p: Plan | null) => void) {
+    this.ask(SITE + "/api/v1/devices/" + deviceId() + "/next", { method: "GET", headers: {} }, (status, answer) => done(status === 200 && answer && answer.plan ? (answer.plan as Plan) : null));
   }
 }
