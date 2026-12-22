@@ -53,6 +53,7 @@ export const en: SiteText = {
     device: "Your device", email: "Your email", send: "Tell me", sending: "Saving…",
     done: (d) => `Done. We’ll write to you once, when Purna is ready for ${d}.`, again: "Add another device",
     badEmail: "That email doesn’t look right. It should be like name@example.com.",
+    failed: "That didn’t save. Check your connection and try again.", undo: "Undo", undone: "Removed. We won’t write.",
     privacy: "We use your email for that one message, then delete it.", privacyLink: "Privacy",
   },
   who: {

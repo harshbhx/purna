@@ -230,15 +230,24 @@ export function validDeviceId(v: unknown): v is string {
   return typeof v === "string" && /^[0-9a-f]{32}$/.test(v);
 }
 
+// Characters nobody can see, or that flip the direction of text: they can make one name or address look like another.
+const INVISIBLE = /[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/;
+
 /** Display name: 1-40 characters after trimming, no control characters. */
 export function cleanName(v: unknown): string | null {
   if (typeof v !== "string") return null;
   const s = v.trim().replace(/\s+/g, " ");
   if (s.length < 1 || s.length > 40) return null;
-  if (/[\u0000-\u001f\u007f]/.test(s)) return null;
-  // No invisible or direction-flipping characters: they can make one name look like another in a therapist's view.
-  if (/[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/.test(s)) return null;
+  if (INVISIBLE.test(s)) return null;
   return s;
+}
+
+/** An address an email could reach, in lower case: one @, a dot in the domain, no spaces, 254 characters at most. */
+export function cleanEmail(v: unknown): string | null {
+  if (typeof v !== "string") return null;
+  const s = v.trim().toLowerCase();
+  if (s.length > 254 || INVISIBLE.test(s)) return null;
+  return /^[^\s@<>()[\]\\,;:"]{1,64}@(?:[^\s@<>()[\]\\,;:"./]{1,63}\.)+[^\s@<>()[\]\\,;:"./]{2,63}$/.test(s) ? s : null;
 }
 
 export function cleanNote(v: unknown): string | null {

@@ -73,7 +73,10 @@ export function Home() {
           <div>
             <h3 className="m-0 mb-4 text-[17px] font-semibold text-muted-foreground">{t.devices.soon}</h3>
             <DeviceList />
-            <TextLink href="/devices" className="mt-6">{t.devices.more}</TextLink>
+            <div className="mt-6 flex flex-wrap gap-x-8 gap-y-3">
+              <TextLink href="/devices#tell-me">{t.notify.h}</TextLink>
+              <TextLink href="/devices">{t.devices.more}</TextLink>
+            </div>
           </div>
         </div>
       </Section>

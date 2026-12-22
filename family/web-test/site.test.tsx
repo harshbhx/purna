@@ -146,6 +146,18 @@ describe("The other public pages", () => {
     expect(screen.getByRole("link", { name: "Go to the home page" }).getAttribute("href")).toBe("/");
   });
 
+  it("a link to one section of a page lands on it, though the page is drawn after it loads", () => {
+    const seen: string[] = [];
+    Element.prototype.scrollIntoView = function () { seen.push(this.id); };
+    history.replaceState(null, "", "/devices#tell-me");
+    show(<Devices />);
+    expect(seen).toContain("tell-me");
+    history.replaceState(null, "", "/about#not-a-section");
+    show(<About />);
+    expect(new Set(seen)).toEqual(new Set(["tell-me"]));
+    delete (Element.prototype as Partial<Element>).scrollIntoView;
+  });
+
   it("no public page mentions a contest's judges", () => {
     for (const page of [<Home key="h" />, <Families key="f" />, <Therapists key="t" />, <Devices key="d" />, <About key="a" />]) {
       const { container, unmount } = show(page);
