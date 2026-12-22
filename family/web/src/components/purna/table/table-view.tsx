@@ -1,6 +1,6 @@
 // The live table on /play: draws it (scene.ts), turns it when you drag, and tells the page which lamp you touched.
 // Nothing here moves by itself: the page says where you're looking, what's lit and when a hint comes.
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { seenFraction, shadeGradient, type FeelLevel } from "@/lib/feel-neglect";
 import type { Item, Side, Theme } from "../../../../../../Assets/Scripts/Core/PurnaTypes";
@@ -17,6 +17,8 @@ export interface TableViewProps {
   theme: Theme; side: Side; large: boolean; neglect: FeelLevel;
   /** Where the person looks along the table (cm, left negative). */
   cx: number;
+  /** While the camera follows their head: how far it has moved (cm to the right, and up), read each time it draws. */
+  lean?: RefObject<[number, number]>;
   cue: Cue; beam: number;
   /** The item picked with the keyboard, or held by look to light, and how far the hold has got (0: just a ring). */
   selected: number | null; dwell: number;
@@ -55,6 +57,7 @@ export default function TableView(props: TableViewProps) {
     function run(s: TableScene) {
       let raf = 0, scale = Math.min(2, window.devicePixelRatio || 1), slow = 0, last = 0, sent = "";
       let cx = latest.current.cx, above = latest.current.above ? 1 : 0, dim = 0, over = -1, shown: Item[] = [];
+      const lean: [number, number] = [0, 0];
       const litAt = new Map<number, number>();
       let rockAt = -9, rockId = -1, rockN = -1, cueAt = -9, cue: Cue = "none";
 
@@ -87,6 +90,9 @@ export default function TableView(props: TableViewProps) {
         };
         if (p.items !== shown) { shown = p.items; dim = 0; litAt.clear(); over = -1; p.items.forEach((it) => { if (p.lit.has(it.id)) litAt.set(it.id, t - 9); }); }
         cx = toward(cx, p.cx, 11, 0.01);
+        const at0 = p.lean?.current ?? [0, 0];
+        lean[0] = toward(lean[0], at0[0], 9, 0.01);
+        lean[1] = toward(lean[1], at0[1], 9, 0.01);
         above = toward(above, p.above ? 1 : 0, 3.4, 0.002);
         dim = toward(dim, p.dim, 6, 0.004);
         s.place(p.items, p.theme);
@@ -101,7 +107,7 @@ export default function TableView(props: TableViewProps) {
         if (p.cue !== cue) { cue = p.cue; cueAt = t; }
         const { beam, reach } = hintLight(cue, t - cueAt, p.above ? 0 : p.beam, calm);
         const at = p.selected === null ? -1 : p.items.findIndex((it) => it.id === p.selected);
-        s.draw({ cx, above, lit, seen, rock, beam, reach: reach + cx * toSide, ring: at < 0 ? null : { at, strength: 1, turn: p.dwell > 0 ? p.dwell : -1 }, over: p.onPick ? over : -1, dim, t: calm ? 1.7 : t });
+        s.draw({ cx, above, lean, lit, seen, rock, beam, reach: reach + cx * toSide, ring: at < 0 ? null : { at, strength: 1, turn: p.dwell > 0 ? p.dwell : -1 }, over: p.onPick ? over : -1, dim, t: calm ? 1.7 : t });
         if (above !== 1 || !p.onOverhead) { sent = ""; return; }
         const w = el.clientWidth, h = el.clientHeight, key = `${w}x${h}:${p.items.length}`;
         if (key === sent) return;
