@@ -1,5 +1,6 @@
 Fonts served by this site, all under the licence below:
 - Mukta: Copyright (c) 2014, Girish Dalvi, Ek Type. All rights reserved.
+- Gabarito: Copyright 2023 The Gabarito Project Authors (https://github.com/naipefoundry/gabarito)
 - Atkinson Hyperlegible Next: Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next)
 - Atkinson Hyperlegible Mono: Copyright 2020-2024 The Atkinson Hyperlegible Mono Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next-mono)
 

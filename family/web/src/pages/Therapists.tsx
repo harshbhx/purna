@@ -21,11 +21,11 @@ const WEEK = [
 ];
 const ASKED = [
   { q: "Who is it for?", a: "Adults with left or right spatial neglect after a stroke who can sit safely, understand “find the whole ones” after a short demonstration, and point or tap with one hand. With severe neglect, start with you in the room." },
-  { q: "Who should not use it?", a: <>Anyone who is medically unstable or can’t sit safely, and anyone with photosensitive epilepsy until their doctor agrees. Nothing in Purna flashes. The <a href="/docs#safety">safety guide</a> has the full list.</> },
+  { q: "Who should not use it?", a: <>Anyone who is medically unstable or can’t sit safely, and anyone with photosensitive epilepsy until their doctor agrees. Nothing in Purna flashes. The <a href="/docs/safety">safety guide</a> has the full list.</> },
   { q: "Is it a test for neglect?", a: "No. It isn’t validated, it has no norms and no cut-off, and it can’t tell neglect from a visual field cut. Use your own assessment, and use Purna to see what happens between assessments." },
   { q: "Does it work?", a: <>Nobody knows yet. No one with neglect has used it, and whether the treatments tried so far help daily life is still very uncertain. The <a href="/science">science page</a> says what is known and what isn’t.</> },
   { q: "What do I need?", a: "A browser. The family sends you a link; there’s no account and nothing to install. Links stop by themselves, and the family can stop one at any time." },
-  { q: "What does Purna store?", a: <>The rounds, a name the family chose (it can be “Dad”), and your notes. No faces, no photos, no location. Everything can be deleted with one button. <a href="/docs#privacy">Privacy, in full</a>.</> },
+  { q: "What does Purna store?", a: <>The rounds, a name the family chose (it can be “Dad”), and your notes. No faces, no photos, no location. Everything can be deleted with one button. <a href="/docs/privacy">Privacy, in full</a>.</> },
 ];
 
 export function Therapists() {
@@ -59,7 +59,7 @@ export function Therapists() {
       </Panel>
       <Section labelledBy="ask-h">
         <div className="grid gap-x-16 gap-y-10 lg:grid-cols-[1fr_1.6fr]">
-          <div><H2 id="ask-h">What therapists ask us</H2><p className="m-0 mt-6 text-[19px]"><a href="/docs#clinicians">The five-minute briefing</a></p><p className="m-0 mt-2 text-[19px]"><a href="/docs#therapists">Guide for therapists</a></p></div>
+          <div><H2 id="ask-h">What therapists ask us</H2><p className="m-0 mt-6 text-[19px]"><a href="/docs/clinicians">The five-minute briefing</a></p><p className="m-0 mt-2 text-[19px]"><a href="/docs/therapists">Guide for therapists</a></p></div>
           <Questions list={ASKED} />
         </div>
       </Section>

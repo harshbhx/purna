@@ -7,12 +7,13 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } 
 import { getKey } from "@/lib/api";
 import { startHref } from "@/lib/start";
 import { cn } from "@/lib/utils";
+import { MOVES } from "./home/moves";
 import { LanguageList, LanguageMenu } from "./language-menu";
 import { useSite } from "./site";
 
 export type NavId = "families" | "therapists" | "science" | "devices" | "about" | "guides" | "help" | "home";
 
-export function SiteHeader({ at }: { at?: NavId }) {
+export function SiteHeader({ at, film = false }: { at?: NavId; film?: boolean }) {
   const { t } = useSite();
   const [down, setDown] = useState(false), [open, setOpen] = useState(false);
   // Read after the page is up: the page is also drawn ahead of time, where there's no browser to ask.
@@ -20,7 +21,7 @@ export function SiteHeader({ at }: { at?: NavId }) {
   useEffect(() => {
     setPaired(getKey() !== null);
     setStart(startHref());
-    const on = () => setDown(window.scrollY > 8);
+    const from = film && window.matchMedia?.(MOVES).matches ? 140 : 8, on = () => setDown(window.scrollY > from);
     on();
     window.addEventListener("scroll", on, { passive: true });
     return () => window.removeEventListener("scroll", on);
@@ -34,9 +35,9 @@ export function SiteHeader({ at }: { at?: NavId }) {
   ];
   const page = paired ? t.nav.yours : t.nav.code;
   return (
-    <header className={cn("no-print sticky top-0 z-40 w-full border-b bg-background transition-colors duration-200", down ? "border-border" : "border-transparent")}>
+    <header className={cn("site-header no-print sticky top-0 z-40 w-full border-b transition-[background-color,translate] duration-300", film && !down ? "on-marigold border-transparent !bg-transparent" : "bg-background", down ? "border-border" : "border-transparent")}>
       <div className="wrap flex h-[72px] items-center gap-2 md:h-[84px]">
-        <a href="/" aria-label={t.nav.home} className="mr-auto shrink-0 rounded-xl no-underline lg:mr-7"><Logo className="h-[34px] md:h-[38px]" /></a>
+        <a href="/" aria-label={t.nav.home} className="mr-auto shrink-0 rounded-xl no-underline lg:mr-7"><Logo tone={film && !down ? "marigold" : "default"} className="h-[34px] max-[359px]:h-[27px] md:h-[38px]" /></a>
         <nav aria-label={t.nav.main} className="mr-auto hidden items-center gap-0.5 lg:flex">
           {links.map((l) => (
             <a key={l.id} href={l.href} aria-current={l.id === at ? "page" : undefined}
@@ -47,7 +48,7 @@ export function SiteHeader({ at }: { at?: NavId }) {
         </nav>
         <LanguageMenu className="hidden lg:block" />
         <Button asChild variant="ghost" className="hidden xl:inline-flex"><a href="/family">{page}</a></Button>
-        <Button asChild className="h-12 max-sm:h-11 max-sm:px-4"><a href={start}>{t.nav.start}</a></Button>
+        <Button asChild className="h-12 max-sm:h-11 max-sm:px-4 max-[359px]:px-3 max-[359px]:text-[15.5px]"><a href={start}>{t.nav.start}</a></Button>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
             <Button variant="ghost" size="icon" className="-mr-2 lg:hidden" aria-label={t.nav.menu}><Menu className="!size-7" /></Button>

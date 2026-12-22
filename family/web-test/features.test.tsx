@@ -1,81 +1,87 @@
-// The therapist's next-session plan and the attention map on the replay.
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+// The next round a therapist sets, and the attention map on the replay.
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { useState } from "react";
+import { describe, expect, it, vi } from "vitest";
+import { NextRound, willMeet, type PlanForm } from "@/components/clinic/next-round";
 import { Replay } from "@/components/purna/replay";
-import { Doctor } from "@/pages/Doctor";
-import type { SessionJson } from "@/lib/types";
+import type { Plan, SessionJson } from "@/lib/types";
+import { PRESETS } from "../../Assets/Scripts/Core/PurnaTypes";
 import demoJson from "../web/public/demo/sessions.json";
-import { setReducedMotion } from "./setup";
 
 const demo = (demoJson as unknown as SessionJson[]).slice().sort((a, b) => b.startedAt.localeCompare(a.startedAt));
-const TOKEN = "P".repeat(43);
 
-describe("therapist plan in the doctor view", () => {
-  beforeEach(() => { setReducedMotion(true); sessionStorage.clear(); history.replaceState(null, "", "/doctor#t=" + TOKEN); });
-  afterEach(() => vi.unstubAllGlobals());
+describe("the next round, set by a therapist", () => {
+  vi.setConfig({ testTimeout: 30_000 });
+  const plan: Plan = { preset: "easy", hintDelayS: 4, side: "L", cueMode: "both", adaptiveDelay: true, bellVolume: "normal", feedback: "replay", setAt: "2026-12-03T10:00:00.000Z" };
+  /** The form, keeping what's saved the way the page does. */
+  function Form({ sessions = demo, start = null as Plan | null, onSave, onClear = async () => {}, example = false }: { sessions?: SessionJson[]; start?: Plan | null; onSave: (f: PlanForm) => void; onClear?: () => Promise<void>; example?: boolean }) {
+    const [now, setNow] = useState(start);
+    return <NextRound sessions={sessions} plan={now} example={example} onSave={async (f) => { onSave(f); setNow({ ...f, setAt: plan.setAt }); }} onClear={async () => { await onClear(); setNow(null); }} />;
+  }
+  const meets = () => document.getElementById("will-meet")!.textContent!, f = () => within(document.getElementById("plan-form")!);
+  const save = async (name: string, words: RegExp) => { fireEvent.click(f().getByRole("button", { name })); expect((await f().findByRole("status")).textContent).toMatch(words); };
 
-  it("posts the chosen level and delay, then says what the next session will be", async () => {
-    const calls: { url: string; init?: RequestInit }[] = [];
-    vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
-      calls.push({ url, init });
-      if (url.endsWith("/doctor/plan")) {
-        const b = JSON.parse(String(init!.body));
-        return new Response(JSON.stringify({ plan: { ...b, setAt: "2026-12-03T10:00:00.000Z" } }), { status: 201 });
-      }
-      return new Response(JSON.stringify({ patient: { name: "Papa" }, expiresAt: new Date(Date.now() + 6 * 864e5).toISOString(), sessions: demo, notes: [], plan: null }), { status: 200 });
-    });
-    render(<Doctor />);
-    fireEvent.click(await screen.findByRole("button", { name: "Choose it yourself" }));
-    const form = document.getElementById("plan-form")!;
-    const f = within(form as HTMLElement);
-    fireEvent.click(f.getByRole("radio", { name: "Easy" }));
-    fireEvent.click(f.getByRole("radio", { name: "4 s" }));
-    fireEvent.click(f.getByRole("button", { name: "Set next session" }));
-    await screen.findByText(/Saved. The next session will be Easy, bell and beam, hint after 4 s adapting to their pace/);
-    const post = calls.find((c) => c.url.endsWith("/doctor/plan"))!;
-    // Bell and beam comes from the newest session's sound check; the wait adapts unless the therapist says no.
-    expect(JSON.parse(String(post.init!.body))).toEqual({ preset: "easy", hintDelayS: 4, side: "L", cueMode: "both", adaptiveDelay: true, bellVolume: "normal", feedback: "replay" });
-    expect((post.init!.headers as Record<string, string>).authorization).toBe("Bearer " + TOKEN);
-    expect(document.getElementById("next-step")!.textContent).toMatch(/^Set by you on 3 Dec: Easy, hint after 4 s/);
-    expect(f.getByRole("button", { name: "Clear" })).toBeTruthy();
-    // The therapist can switch the neglected side too; the glasses then hint from the right.
-    fireEvent.click(f.getByRole("radio", { name: "Right" }));
-    fireEvent.click(f.getByRole("button", { name: "Update next session" }));
-    await screen.findByText(/Saved. The next session will be Easy, bell and beam, hint after 4 s adapting to their pace, right side/);
-    const last = calls.filter((c) => c.url.endsWith("/doctor/plan")).pop()!;
-    expect(JSON.parse(String(last.init!.body))).toMatchObject({ side: "R" });
-    // A louder bell.
-    fireEvent.click(f.getByRole("radio", { name: "Loud" }));
-    fireEvent.click(f.getByRole("button", { name: "Update next session" }));
-    await screen.findByText(/Saved. The next session will be Easy, bell and beam \(loud bell\), hint after 4 s/);
-    expect(JSON.parse(String(calls.filter((c) => c.url.endsWith("/doctor/plan")).pop()!.init!.body))).toMatchObject({ bellVolume: "loud" });
-    // The beam alone (a bell might mislead) and a fixed wait; the loudness choice goes away with the bell.
-    expect(form.textContent).toMatch(/Last sound check: Bell placed L 3\/3, R 3\/3/);
-    fireEvent.click(f.getByRole("radio", { name: "Beam only" }));
-    expect(f.queryByRole("radio", { name: "Loud" })).toBeNull();
-    fireEvent.click(f.getByRole("checkbox", { name: /Adapt the wait/ }));
-    fireEvent.click(f.getByRole("button", { name: "Update next session" }));
-    await screen.findByText(/Saved. The next session will be Easy, beam only, hint after 4 s, right side/);
-    const beam = calls.filter((c) => c.url.endsWith("/doctor/plan")).pop()!;
-    expect(JSON.parse(String(beam.init!.body))).toMatchObject({ cueMode: "light", adaptiveDelay: false });
-    // Challenge (its wait is at least 10 s) and one plain line at the end instead of the replay.
-    fireEvent.click(f.getByRole("radio", { name: "Challenge" }));
-    expect((f.getByRole("radio", { name: "4 s" }) as HTMLInputElement).disabled).toBe(true);
-    fireEvent.click(f.getByRole("radio", { name: "One plain line" }));
-    fireEvent.click(f.getByRole("button", { name: "Update next session" }));
-    await screen.findByText(/Saved. The next session will be Challenge, beam only, hint after 10 s, right side, simple feedback/);
-    expect(JSON.parse(String(calls.filter((c) => c.url.endsWith("/doctor/plan")).pop()!.init!.body))).toMatchObject({ preset: "challenge", hintDelayS: 10, feedback: "simple" });
+  it("starts from Purna's own suggestion and says which of its rules gave it", () => {
+    render(<Form onSave={vi.fn()} />);
+    expect(document.getElementById("next-step")!.textContent).toMatch(/^Purna suggests: /);
+    const rules = Array.from(document.querySelectorAll("#how-chosen li"));
+    expect(rules).toHaveLength(5);
+    expect(rules.filter((r) => r.textContent!.includes("(this time)"))).toHaveLength(1);
+    expect(meets()).toMatch(/^What they’ll meet\. \d+ whole ones among \d+ broken ones\. /);
+    expect(document.getElementById("plan-form")).toBeNull();
   });
 
-  it("shows sessions played on /play as 'You' and never calls the API", async () => {
-    const fetchSpy = vi.fn();
-    vi.stubGlobal("fetch", fetchSpy);
-    sessionStorage.setItem("purna.played", JSON.stringify([demo[0]]));
-    history.replaceState(null, "", "/doctor#played");
-    render(<Doctor />);
-    await screen.findByRole("heading", { name: "You: Purna practice" });
-    expect(screen.getByText(/Nothing was sent to show this/)).toBeTruthy();
-    expect(fetchSpy).not.toHaveBeenCalled();
+  it("sends every choice, says in one line what the person will meet, and can be changed or cleared", async () => {
+    const saved: PlanForm[] = [];
+    render(<Form onSave={(x) => saved.push(x)} />);
+    fireEvent.click(screen.getByRole("button", { name: "Choose it yourself" }));
+    // Bell and beam comes from the newest sound check; the wait follows their pace unless the therapist says no.
+    expect(f().getByText(/In the last sound check they placed 3 of 3 bells on the left and 3 of 3 on the right\. It suggests bell and beam\./)).toBeTruthy();
+    fireEvent.click(f().getByRole("radio", { name: "Easy" }));
+    fireEvent.click(f().getByRole("radio", { name: "4 s" }));
+    expect(meets()).toBe("What they’ll meet. 8 whole ones among 8 broken ones. After 4 seconds with nothing found, a bell rings from the left and light comes from that end of the table; from then on the wait follows their own pace. It ends with their search drawn back on the table.");
+    await save("Set the next round", /^Saved\. The next round will be Easy, bell and beam, hint after 4 s adapting to their pace, left side\.$/);
+    expect(saved[0]).toEqual({ preset: "easy", hintDelayS: 4, side: "L", cueMode: "both", adaptiveDelay: true, bellVolume: "normal", feedback: "replay" });
+    expect(document.getElementById("next-step")!.textContent).toMatch(/^Set by you on 3 Dec: Easy, hint after 4 s/);
+
+    fireEvent.click(f().getByRole("radio", { name: "Right" }));
+    fireEvent.click(f().getByRole("radio", { name: "Loud" }));
+    expect(meets()).toContain("a loud bell rings from the right");
+    await save("Update the next round", /bell and beam \(loud bell\), hint after 4 s adapting to their pace, right side\.$/);
+    expect(saved[1]).toMatchObject({ side: "R", bellVolume: "loud" });
+
+    // Light alone, because a bell might mislead: the loudness goes away with the bell. And a wait that stays as set.
+    fireEvent.click(f().getByRole("radio", { name: "Beam only" }));
+    expect(f().queryByRole("radio", { name: "Loud" })).toBeNull();
+    fireEvent.click(f().getByRole("checkbox", { name: /^Follow their pace/ }));
+    expect(meets()).toContain("After 4 seconds with nothing found, light comes from the right end of the table. It ends");
+    await save("Update the next round", /Easy, beam only, hint after 4 s, right side\.$/);
+    expect(saved[2]).toMatchObject({ cueMode: "light", adaptiveDelay: false });
+
+    // Challenge waits at least 10 s and starts with a warm-up. One plain line at the end instead of the search.
+    fireEvent.click(f().getByRole("radio", { name: "Challenge" }));
+    expect((f().getByRole("radio", { name: "4 s" }) as HTMLInputElement).disabled).toBe(true);
+    fireEvent.click(f().getByRole("radio", { name: "One plain line" }));
+    expect(meets()).toMatch(/First, a short warm-up with ones that drift\. .+ It ends with one plain line about what they found\.$/);
+    await save("Update the next round", /Challenge, beam only, hint after 10 s, right side, one plain line at the end\.$/);
+    expect(saved[3]).toMatchObject({ preset: "challenge", hintDelayS: 10, feedback: "simple" });
+
+    await save("Clear", /^Cleared\. Purna will suggest the next round itself\.$/);
+    expect(document.getElementById("next-step")!.textContent).toMatch(/^Purna suggests: /);
+  });
+
+  it("opens on what's already set, and says why when it can't be saved", async () => {
+    render(<NextRound sessions={demo} plan={{ preset: "hard", hintDelayS: 10, side: "R", setAt: plan.setAt }} example={false} onSave={async () => { throw new Error("This link has expired. Ask the family for a new one."); }} onClear={async () => {}} />);
+    for (const name of ["Hard", "10 s", "Right", "Bell and beam", "Normal", "Their search"]) expect((f().getByRole("radio", { name }) as HTMLInputElement).checked, name).toBe(true);
+    fireEvent.click(f().getByRole("button", { name: "Update the next round" }));
+    expect((await f().findByRole("alert")).textContent).toBe("This link has expired. Ask the family for a new one.");
+  });
+
+  it("previews every level as that level really is", () => {
+    for (const [preset, n] of [["easy", 8], ["standard", 12], ["hard", 16], ["dense", 20], ["challenge", 20]] as const) {
+      expect(PRESETS[preset].near, preset).toBe(n);
+      expect(willMeet({ preset, hintDelayS: 6, side: "L", cueMode: "sound", adaptiveDelay: false, bellVolume: "soft", feedback: "replay" }), preset).toContain(`${n} whole ones among ${n} broken ones. After 6 seconds with nothing found, a soft bell rings from the left. `);
+    }
   });
 });
 

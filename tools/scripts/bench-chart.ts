@@ -1,17 +1,16 @@
-// Draws docs/img/bench.svg from the patient bench: the real engine, three simulated search styles,
-// 200 seeds each. Run: cd tools && npm run chart
-// Colours: the dataviz reference palette, slots 1-3, validated light + dark (values are labelled
-// on every bar because two hues sit under 3:1 contrast on white).
-
+// Draws docs/img/bench.svg from the test bench: the real engine, three simulated ways of searching, 200 tables each.
+// Run: cd tools && npm run chart
+// One column of bars with large letters, so it can still be read on a phone. The colours are the brand's; every bar has its
+// number beside it, so nothing depends on telling them apart.
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { runPlayer, type Player } from "../test/bench";
 
 const SEEDS = 200;
-const players: { id: Player; name: string; light: string; dark: string }[] = [
-  { id: "healthy", name: "Healthy", light: "#257de0", dark: "#338ced" },
-  { id: "leftNeglect", name: "Left neglect", light: "#f47230", dark: "#e76624" },
-  { id: "objectNeglect", name: "Object neglect", light: "#00b894", dark: "#00a888" },
+const players: { id: Player; name: string; ink: string }[] = [
+  { id: "healthy", name: "Typical", ink: "#2a1140" },
+  { id: "leftNeglect", name: "Left neglect", ink: "#ffb11a" },
+  { id: "objectNeglect", name: "Object neglect", ink: "#c8a9f0" },
 ];
 
 const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
@@ -28,74 +27,45 @@ const stats = players.map((p) => {
 
 type Panel = { title: string; key: "leftPct" | "hints" | "chipLeft" | "turn"; max: number; fmt: (v: number) => string };
 const panels: Panel[] = [
-  { title: "Left lamps found", key: "leftPct", max: 100, fmt: (v) => Math.round(v) + "%" },
-  { title: "Hints needed", key: "hints", max: 4, fmt: (v) => v.toFixed(1) },
-  { title: "Broken-on-the-left lamps lit", key: "chipLeft", max: 6, fmt: (v) => v.toFixed(1) },
-  { title: "Head turned left (max °)", key: "turn", max: 40, fmt: (v) => Math.round(v) + "°" },
+  { title: "Found on the left", key: "leftPct", max: 100, fmt: (v) => Math.round(v) + "%" },
+  { title: "Hints needed in a round", key: "hints", max: 4, fmt: (v) => v.toFixed(1) },
+  { title: "Broken ones picked, gap on their left", key: "chipLeft", max: 6, fmt: (v) => v.toFixed(1) },
+  { title: "Furthest turn of the head to the left", key: "turn", max: 40, fmt: (v) => Math.round(v) + "°" },
 ];
 
-const W = 960, H = 400, PAD = 24, TOP = 136, BOTTOM = 56, GAP = 28;
-const pw = (W - PAD * 2 - GAP * (panels.length - 1)) / panels.length;
-const plotH = H - TOP - BOTTOM;
-const barW = 36, barGap = 2 * 8;
+const W = 560, TOP = 66, GROUP = 146, BAR = 24, STEP = 31, FULL = W - 90, H = TOP + GROUP * panels.length + 30;
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
-
-let body = "";
-panels.forEach((pan, pi) => {
-  const x0 = PAD + pi * (pw + GAP);
-  const base = TOP + plotH;
-  body += `<text class="h" x="${x0}" y="${TOP - 22}">${esc(pan.title)}</text>`;
-  body += `<line class="axis" x1="${x0}" x2="${x0 + pw}" y1="${base}" y2="${base}"/>`;
-  const groupW = players.length * barW + (players.length - 1) * barGap;
-  const gx = x0 + (pw - groupW) / 2;
-  stats.forEach((s, i) => {
-    const v = s[pan.key];
-    const h = Math.max(2, (Math.min(v, pan.max) / pan.max) * (plotH - 18));
-    const x = gx + i * (barW + barGap);
-    const y = base - h;
-    // 4px rounded data end, square at the baseline.
-    const r = Math.min(4, h / 2);
-    body += `<path class="s${i}" d="M${x},${base} V${y + r} Q${x},${y} ${x + r},${y} H${x + barW - r} Q${x + barW},${y} ${x + barW},${y + r} V${base} Z"><title>${esc(s.name)}: ${pan.fmt(v)}</title></path>`;
-    body += `<text class="v" x="${x + barW / 2}" y="${y - 6}" text-anchor="middle">${pan.fmt(v)}</text>`;
-  });
-});
-
-const legend = players
-  .map((p, i) => {
-    const x = PAD + i * 170;
-    return `<rect class="s${i}" x="${x}" y="68" width="12" height="12" rx="3"/><text class="l" x="${x + 18}" y="78">${esc(p.name)}</text>`;
-  })
-  .join("");
+const body = panels.map((p, i) => {
+  const y = TOP + i * GROUP;
+  const bars = stats.map((s, k) => {
+    const v = s[p.key], w = Math.max(4, (Math.min(v, p.max) / p.max) * FULL), at = y + 34 + k * STEP, r = Math.min(7, w / 2);
+    return `<path class="s${k}" d="M0 ${at}H${(w - r).toFixed(1)}a${r} ${r} 0 0 1 ${r} ${r}V${at + BAR - r}a${r} ${r} 0 0 1 -${r} ${r}H0Z"><title>${esc(s.name)}: ${p.fmt(v)}</title></path><text class="v" x="${(w + 11).toFixed(1)}" y="${at + 18.5}">${p.fmt(v)}</text>`;
+  }).join("");
+  return `<text class="h" x="0" y="${y + 20}">${esc(p.title)}</text>${bars}`;
+}).join("\n");
+let x = 0;
+const legend = players.map((p, i) => { const at = x; x += 46 + p.name.length * 10.2; return `<rect class="s${i}" x="${at}" y="3" width="20" height="20" rx="6"/><text class="l" x="${at + 29}" y="19">${esc(p.name)}</text>`; }).join("");
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-labelledby="t d">
-<title id="t">Purna's report tells three search styles apart</title>
-<desc id="d">Means over ${SEEDS} simulated sessions per player. ${stats
-  .map((s) => `${s.name}: ${Math.round(s.leftPct)}% of left lamps found, ${s.hints.toFixed(1)} hints, ${s.chipLeft.toFixed(1)} broken-on-the-left lamps lit, head turned up to ${Math.round(s.turn)}° left.`)
+<title id="t">Purna's measures tell three ways of searching apart</title>
+<desc id="d">Means over ${SEEDS} simulated rounds for each player. ${stats
+  .map((s) => `${s.name}: ${Math.round(s.leftPct)}% found on the left, ${s.hints.toFixed(1)} hints, ${s.chipLeft.toFixed(1)} broken ones picked with the gap on their left, head turned up to ${Math.round(s.turn)}° left.`)
   .join(" ")}</desc>
 <style>
-  .bg { fill: #ffffff; } .t { fill: #1f1f1f; font: 600 20px system-ui, -apple-system, "Segoe UI", sans-serif; }
-  .sub, .l { fill: #5c5c5c; font: 13px system-ui, -apple-system, "Segoe UI", sans-serif; }
-  .h { fill: #1f1f1f; font: 600 14px system-ui, -apple-system, "Segoe UI", sans-serif; }
-  .v { fill: #1f1f1f; font: 600 13px system-ui, -apple-system, "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; }
-  .axis { stroke: #c8c8c8; stroke-width: 1; } .foot { fill: #767676; font: 12px system-ui, sans-serif; }
-  ${players.map((p, i) => `.s${i} { fill: ${p.light}; }`).join(" ")}
-  @media (prefers-color-scheme: dark) {
-    .bg { fill: #191919; } .t, .h, .v { fill: #efefef; } .sub, .l { fill: #b3b3b3; } .foot { fill: #9c9c9c; } .axis { stroke: #3d3d3d; }
-    ${players.map((p, i) => `.s${i} { fill: ${p.dark}; }`).join(" ")}
-  }
+  .h, .l, .v, .f { fill: #2a1140; font: 600 19px "Atkinson Hyperlegible Next Variable", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .h { font-size: 21px; font-weight: 700; } .v { font-variant-numeric: tabular-nums; } .f { fill: #5f4c72; font-size: 16px; font-weight: 400; }
+  ${players.map((p, i) => `.s${i} { fill: ${p.ink}; }`).join(" ")}
 </style>
-<rect class="bg" width="${W}" height="${H}" rx="12"/>
-<text class="t" x="${PAD}" y="36">Purna's report tells three search styles apart</text>
-<text class="sub" x="${PAD}" y="56">Mean over ${SEEDS} sessions per player, Standard level. The real engine, driven by scripted players.</text>
+<rect x="-24" y="-24" width="${W + 48}" height="${H + 48}" fill="#fff"/>
 ${legend}
 ${body}
-<text class="foot" x="${PAD}" y="${H - 18}">Simulated players, not patients. Regenerate: cd tools &amp;&amp; npm run chart</text>
+<text class="f" x="0" y="${H - 6}">Averages of ${SEEDS} rounds each. Simulated players, not patients.</text>
 </svg>
 `;
 
 const out = join(process.cwd(), "..", "docs", "img", "bench.svg");
 writeFileSync(out, svg);
-// The same chart on the site's Results page (/docs#results).
+// The same chart on the site: /science and the help page /docs/results.
 writeFileSync(join(process.cwd(), "..", "family", "web", "public", "img", "bench.svg"), svg);
 for (const s of stats) console.log(s.name.padEnd(15), `left ${s.leftPct.toFixed(0)}%  hints ${s.hints.toFixed(2)}  chipL ${s.chipLeft.toFixed(2)}  turn ${s.turn.toFixed(1)}°`);
 console.log("wrote", out);

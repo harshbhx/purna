@@ -18,7 +18,8 @@ export interface SiteText {
   tagline: string;
   nav: { how: string; families: string; therapists: string; science: string; devices: string; about: string; guides: string; help: string; code: string; yours: string; start: string; menu: string; main: string; home: string; skip: string; close: string };
   lang: { button: string; h: string; note: string; ask: string };
-  hero: { h: [string, string]; body: string; start: string; startXr: string; therapist: string; ready: string; honest: string; picture: string };
+  /** The film at the top: four lines, a few words under three of them, and what its pictures show. */
+  hero: { lines: [string, string, string, string]; sub: string; homeSub: string; ready: string; honest: string; turn: string; start: string; startXr: string; therapist: string; picture: string; eaten: string; home: string };
   show: { h: string; round: Shown; family: Shown; therapist: Shown; example: string };
   notice: {
     h: string; lede: string; task: string; start: string; during: string; ask: string; right: string; wrong: string; gone: string;
@@ -34,7 +35,7 @@ export interface SiteText {
   truth: { h: string; known: string; unknown: string; knownItems: string[]; unknownItems: string[]; next: string; nextLink: string };
   devices: {
     h: string; lede: string; now: string; nowT: string; nowB: string; soon: string; more: string;
-    list: Record<DeviceId, { name: string; line: string; state: string; body: string }>;
+    list: Record<DeviceId, { name: string; /** Where it stands, in four or five words. */ short: string; line: string; state: string; body: string }>;
   };
   notify: {
     h: string; b: string; device: string; email: string; send: string; sending: string; done: (device: string) => string; again: string;
@@ -46,7 +47,7 @@ export interface SiteText {
     line: string; emergency: string; product: string; learn: string; company: string; legal: string; theme: string; light: string; dark: string; rights: string; made: string;
     links: {
       start: string; devices: string; families: string; therapists: string; code: string; guides: string; science: string; help: string; carers: string; safety: string;
-      about: string; brand: string; updates: string; contact: string; source: string; privacy: string; terms: string; access: string;
+      about: string; brand: string; updates: string; contact: string; source: string; privacy: string; terms: string; security: string; access: string;
     };
   };
   missing: { h: string; lede: string; home: string; link: string };

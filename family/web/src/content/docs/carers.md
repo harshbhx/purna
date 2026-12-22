@@ -1,41 +1,66 @@
+---
+menu: Guide for carers
+group: families
+order: 3
+description: The first round, step by step. What to do during it and after it, your family's page, and which settings are worth knowing.
+reviewed: 2026-12-23
+summary:
+  - Press Start, sit next to them, and save the round to your family's page.
+  - Encourage, don't point. Pause when they're tired, and stop if they feel unwell.
+  - Look at weeks, not single days, and share the page with their therapist.
+related: [safety, trouble, guides/how-to-help-at-home]
+keywords: family wife husband son daughter first round start save page invite share link reminder settings noticed calendar print fridge card
+---
 # Guide for carers
 
-You make Purna work: you set it up, sit nearby and keep it gentle. This page is for you, whether you're a son, daughter, partner or paid carer.
+You make Purna work: you set it up, you sit nearby, and you keep it gentle. This page is for you, whether you're a daughter, a husband, a neighbour or paid to be there.
 
-## The first time
+## The first round
 
-1. Read [Safety](#safety), and ask their doctor or therapist whether practising at home is right for them now.
-2. Open [purna.byharsh.cv/play](https://purna.byharsh.cv/play) on a tablet or computer. A phone works too, but a bigger screen is easier to see.
-3. Sit them facing the middle of the screen, in a steady chair, with the sound on.
-4. If the device has a camera, switch on **Turn with your head** and the table follows their face. It's worth trying: turning the head is the habit to practise. The picture [never leaves the device](#privacy).
-5. Press **Start**. The first time, three lamps teach the rule: light the whole one, leave the two broken ones.
-6. After the round, press **Make our page** and type what you call them. Every round you save goes there.
+1. Read [Safety](safety.md), and ask their doctor or therapist whether practising at home is right for them now.
+2. Open [purna.byharsh.cv/play](/play) on a tablet or a computer. A phone works too, but a bigger screen is easier to see.
+3. Choose what's on the table, and the side they miss. Clay lamps and the left are set already.
+4. Sit them facing the middle of the screen, in a steady chair, with the sound on.
+5. If the device has a camera, switch on **Turn with your head** and the table follows their face. It's worth trying, because turning the head is the habit to practise. The picture [never leaves the device](privacy.md#the-camera).
+6. Press **Start**. The first time, three on a small table teach the rule: pick the whole one, leave the two broken ones.
+7. When the flower has opened, press **Make our page** and type what you call them. Every round you save goes there.
 
 ## During a round
 
-- **Stay close, and stay quiet.** If they get stuck, a bell rings and light comes from the side they're missing. Don't point, and don't say "there's one on the left": finding it is the practice.
-- **Pause** stops everything, the clock included. *Finish here* ends the round early, and that's fine.
+- **Stay close, and stay quiet.** If they get stuck, a bell rings and light comes from the side they miss. Don't point, and don't say "there's one on the left": finding it is the practice.
+- **Pause** stops everything, the clock included. **Finish here** ends the round early, and that's fine.
 - **Upset?** Stop. A short round that ends well is better than a long one that doesn't.
 
 ## After a round
 
-- Help them tap how it felt. **Tired:** rest now; the next round stays at the same level. **Dizzy:** stop for the day. Sudden dizziness, or any [sign of a stroke](#safety), is an emergency.
-- Look at their search together. The line is the order they searched in, and the rings are the ones still waiting. Many people don't know they miss one side, and this is a gentle way to see it.
+- Help them tap how it felt. **Tired:** rest now. The next round stays at the same level. **Dizzy:** stop for the day. Sudden dizziness, or any [sign of a stroke](safety.md#emergencies), is an emergency.
+- Look at their search together. The line is the order they looked in, and the rings are the ones still waiting. Many people don't know they miss one side, and this is a gentle way to see it.
 - Praise the trying, not the number. Some days are better than others.
+- **Send the flower** makes a picture for the family's chat: the flower, one sentence and the day. It's drawn on your device, and it goes only where you send it.
 
 ## Your family's page
 
-- It opens with the latest round in one sentence, then shows both sides over time. The shaded band is their usual change from one round to the next. **A change inside it may be chance**, so look at weeks, not single days.
-- **Invite family** makes a link for a brother, a sister or another carer.
-- **Share with doctor** makes a read-only link for the therapist. It works for 7 days, and you can stop it at any time.
-- The therapist can leave you a note there and choose the next round. Purna then offers that round first. You can still play the usual one if the day calls for it.
-- **Sign out here** forgets the page on this device only. **Delete everything** removes every round, note and link for good.
+It opens with **Your page** in the menu, on this device. You don't need an account.
+
+- **Today** has the days you practised this week, the latest round, and one question: *What did you notice today?* Food left on one side, a missed sleeve, a bumped door. Tap what you saw, and it sits next to the rounds.
+- **Rounds** keeps every round as a flower. From four rounds on, it says whether the side they miss is changing. The soft band is their usual ups and downs. **A change inside it may be chance,** so look at weeks, not single days.
+- **Therapist** makes a link for them. It works for 7 days, and you can stop it at any time. They can leave you a note there and choose the next round. Purna then offers that round first, and you can still play the usual one if the day calls for it.
+- **Family** has the invite for a brother, a sister or another carer, a reminder for your own calendar, a file with everything on the page, and **Delete everything**.
+
+> [!IMPORTANT]
+> **Send the invite only to people you trust**
+>
+> Anyone who has it sees everything on the page and can add to it.
+
+**Sign out on this device** forgets the page here and nowhere else. To come back, you need the invite, so send it to yourself first. **Delete everything** removes every round, note and link for good.
 
 ## What to ask the therapist
 
 - Is practising at home right for them now? How often, and for how long?
-- Which side is harder to notice: left, which is more common, or right? Set it in **Settings**.
+- Which side is harder to notice: left, which is more common, or right?
 - What should make you stop and call?
+
+There's a longer list you can print in [Questions to ask the therapist](../guides/questions-for-the-therapist.md).
 
 ## Settings worth knowing
 
@@ -44,13 +69,11 @@ Purna picks how much there is to find from how the last rounds went. Keep the re
 | Setting | When it helps |
 |---|---|
 | **Large and clear** | Small things are hard to see, or the bell is hard to hear |
-| **Look to light** | Tapping is hard: resting the pointer on a lamp for 1.5 seconds lights it |
+| **Look to pick** | Tapping is hard. Resting on one for 1.5 seconds picks it |
 | **Simple drawing** | They use a screen reader or a switch, or the picture is too much |
 | **One plain line at the end** | The result is a lot to take in |
-| **Lamps, cups or apples** | One of them feels more familiar. Then keep to it |
+| **Lamps, daisies, cups, apples or biscuits** | One of them feels more like home. Then keep to it |
 
 ## Look after yourself too
 
-Caring is tiring. A round takes a few minutes and shouldn't become a chore. If it causes stress for either of you, stop, and talk to the therapist.
-
-Last reviewed: 22 December 2026.
+Caring is tiring. A round takes a few minutes and shouldn't become a chore. If it causes stress for either of you, stop, and talk to the therapist. And if you need more than a round, start with [how to help at home](../guides/how-to-help-at-home.md).

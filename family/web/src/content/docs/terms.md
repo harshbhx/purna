@@ -1,10 +1,23 @@
+---
+menu: Terms of use
+group: data
+order: 3
+description: The rules for using Purna, in plain language. What it is, what it isn't, and what we ask of you.
+reviewed: 2026-12-23
+related: [privacy, safety, security]
+keywords: terms conditions legal liability licence warranty agreement trademark law
+---
 # Terms of use
 
-Plain-language terms for using Purna and Purna Family. By using them, you agree to these terms.
+These are the rules for using Purna: the website, a round in the browser or on a headset or glasses, the family's page and the therapist's page. By using them, you agree to these terms.
+
+## Who you're dealing with
+
+Purna is offered by Harsh Bhanushali, an individual in Vadodara, India. There's no company behind it yet. Write to [harshbhx@gmail.com](mailto:harshbhx@gmail.com).
 
 ## What Purna is
 
-Purna is an early version of a home practice tool for people with spatial neglect after a stroke. It is offered free, as it is.
+An early version of a home practice tool for people with spatial neglect after a stroke. It's offered free, as it is.
 
 ## What Purna is not
 
@@ -12,24 +25,36 @@ Purna is an early version of a home practice tool for people with spatial neglec
 - **Not a diagnosis or treatment,** and not a replacement for a doctor or therapist. Don't start, stop or change any medicine, therapy or care because of a Purna result.
 - **Not for emergencies.** It doesn't watch the person or call for help. In an emergency, call your local emergency number.
 
-## Using it responsibly
+## What we ask of you
 
-- Use Purna only with the agreement of the person practising, and of their doctor or therapist. Follow [Safety](#safety).
-- Use it only for adults (18 and over).
-- Share doctor links and invite links only with the person's family and care team. Anyone with a link can see that practice.
-- Don't try to get into data that isn't yours, overload the service, or get around its limits. If you find a weakness, please [report it](#report) instead.
+- Use Purna only with the agreement of the person practising, and of their doctor or therapist. Follow [Safety](safety.md).
+- Use it only for adults of 18 and over.
+- Share invites and therapist links only with the person's family and care team. Anyone with a link can see that practice.
+- Don't try to get into data that isn't yours, overload the service, or get around its limits. If you find a weakness, please [tell us](security.md#if-you-find-a-weakness) instead.
 - You're responsible for what you write in notes. Don't write anything you wouldn't want the family to read.
 
-## No warranty
+## What stays yours
 
-Purna is provided "as is", without any promise that it will be accurate, available, or right for a particular person. The service may change, pause or stop, and data may be lost; keep your own records of anything important. To the extent the law allows, we aren't liable for any loss or harm arising from using Purna. Nothing here limits rights you have that the law doesn't allow to be limited.
+The rounds, the names, what you noticed and the notes stay yours. We use them only to run Purna for you, as the [Privacy](privacy.md) page says. You can download them or delete them at any time.
 
-## Open source
+## What we can't promise
 
-Purna's code is open source under the MIT licence: [github.com/harshbhx/purna](https://github.com/harshbhx/purna). Third-party components and fonts are credited in the repository and keep their own licences. The names "Purna" and "Purna Family" and the diya mark identify this project.
+Purna is provided "as is", without any promise that it will be accurate, available, or right for a particular person. The service may change, pause or stop, and data may be lost, so keep your own records of anything important. If we ever close it, we'll say so on the site first, with time to download your page.
 
-## Changes and contact
+To the extent the law allows, we aren't liable for any loss or harm arising from using Purna. Nothing here limits rights you have that the law doesn't allow to be limited.
 
-We may update these terms; the date below shows the latest version. Questions: [harshbhx@gmail.com](mailto:harshbhx@gmail.com).
+## The code, and the name
 
-Last reviewed: 22 December 2026.
+Purna's code is open source under the MIT licence: [github.com/harshbhx/purna](https://github.com/harshbhx/purna). Third-party components and fonts are credited there and keep their own licences.
+
+The licence covers the code. The name "Purna", the flower mark and the design of this site identify this project, so please don't use them for something else, or in a way that suggests we're behind it.
+
+Meta Quest and Meta VR Glasses are products of Meta. SPECS and Spectacles are made by Snap. Galaxy XR is made by Samsung. Purna isn't affiliated with or endorsed by any of them.
+
+## The law
+
+Purna is run from India, and Indian law applies to these terms. That doesn't take away any protection the law gives you where you live.
+
+## Changes
+
+We may update these terms, and the date at the top shows the latest version. If a change matters, we'll say so on the site before it takes effect. If you don't agree with it, stop using Purna, and delete your page if you have one.

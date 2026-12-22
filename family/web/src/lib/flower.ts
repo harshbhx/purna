@@ -45,6 +45,14 @@ export function flowerOf(s: Round): Petal[] {
   });
 }
 
+/** The same flower from a round's line in a list: the real one where the server kept it, else one drawn from the counts. */
+export function flowerOfCard(c: { leftHits: number; leftTotal: number; rightHits: number; rightTotal: number; petals?: string | null }): Petal[] {
+  const [l, r] = (c.petals ?? "").split("/");
+  if (!/^[01]+$/.test(l) || !/^[01]+$/.test(r ?? "") || l.length !== c.leftTotal || r.length !== c.rightTotal) return flowerFrom(c.leftHits, c.leftTotal, c.rightHits, c.rightTotal);
+  let at = 0;
+  return ([["R", r], ["L", l]] as [Side, string][]).flatMap(([side, bits]) => sideAngles(bits.length, side).map((angle, i) => ({ angle, side, found: bits[i] === "1", at: bits[i] === "1" ? at++ : -1 })));
+}
+
 /** The same flower from the counts alone, for a list that doesn't load every search: the ones missed are shown furthest
  *  from the middle line, where they usually are. */
 export function flowerFrom(left: number, leftOf: number, right: number, rightOf: number): Petal[] {

@@ -1,9 +1,28 @@
 # Security
 
-Purna Family stores practice results that families choose to share. If you find a way to read or change someone else's sessions, notes or doctor links, please email **harshbhx@gmail.com** instead of opening a public issue. I'll reply within 3 days.
+If you find a way to read, change or guess somebody else's rounds, notes or links, please write to **harshbhx@gmail.com** with "Security" in the subject, and don't open a public issue until it's fixed. You'll have an answer within three days.
 
-What's in place: family keys and doctor tokens are 32 random bytes and only their SHA-256 hashes are stored; doctor links expire (7 days by default) and can be revoked; the web app's Content Security Policy allows scripts only from its own origin, with no inline scripts and no third-party scripts, and React renders all user text as text; sessions are validated field by field and capped at 64 KB; pairing, session uploads, the glasses' next-session lookup, doctor notes and next-session plans are rate-limited (`family/src/lib/limits.ts`); the glasses' lookup (`GET /api/v1/devices/:id/next`) needs the 128-bit device ID and returns only a level and a hint delay, never names or results; the browser table at /play sends nothing; data from glasses that are never paired is deleted after 30 days and ended doctor links 30 days after they end (`family/src/cleanup.ts`). The privacy notice for families is at https://purna.byharsh.cv/docs#privacy.
+If you look in good faith, use only pages you made yourself, and leave other people's data alone, we'll thank you, and we won't take any action against you. There's no money to offer. We'll gladly put your name next to the fix.
 
-Known limit: pairing codes are 4 characters from a 31-letter alphabet and live for 72 hours. Pairing allows 10 tries a minute per IP, but Cloudflare's limiter counts per location and is approximate, so many IPs together could still guess codes. Use longer codes or a global limit before real patient use.
+The same page in plain words, for families and therapists: [purna.byharsh.cv/docs/security](https://purna.byharsh.cv/docs/security). What's kept and for how long: [purna.byharsh.cv/docs/privacy](https://purna.byharsh.cv/docs/privacy).
+
+## What's in place
+
+| | |
+|---|---|
+| **Keys** | Family keys and therapists' links are 32 random bytes. Only their SHA-256 hashes are stored, and in a link they come after a `#`, which browsers don't send |
+| **Therapists' links** | Stop after 7 days, or when the family stops them. Read the rounds, write notes, choose the next round, and nothing else |
+| **Scripts** | A content security policy with `script-src 'self'`: no inline scripts, nothing from other sites. React draws everything people type as text |
+| **What comes in** | Every round is checked field by field and can't be larger than 64 KB (`family/src/lib/validate.ts`) |
+| **How often** | Pairing, saving, the glasses' question about the next round, notes and plans are limited per minute (`family/src/lib/limits.ts`) |
+| **The glasses** | Their question about the next round needs the 128-bit device ID, and gets back a level, a side and a hint delay, never a name or a result |
+| **A round in the browser** | Stays in the tab until somebody presses Save |
+| **Clean-up** | Rounds from glasses that were never linked go after 30 days, ended therapists' links 30 days after they end (`family/src/cleanup.ts`). Delete everything removes the rest at once |
+
+## What isn't solved yet
+
+- **The code on the glasses is short:** four characters from 31, for 72 hours. Pairing allows 10 tries a minute from one address, but Cloudflare counts per location, so many addresses together could still guess one. Longer codes, or one limit for everybody, have to come before a clinic uses the glasses.
+- **Anyone with a family's invite can open the page.** There's no second check. The way out is Delete everything and a new page.
+- **Nobody from outside has audited Purna.**
 
 Purna is a practice tool, not a medical device.

@@ -4,8 +4,7 @@ import { Device } from "@/components/site/device";
 import { H2, Lede, PageHead, Panel, Section } from "@/components/site/parts";
 import { SiteFrame, useSite } from "@/components/site/site";
 import { Button } from "@/components/ui/button";
-
-export const KESSLER = "https://kesslerfoundation.org/guide-spatial-neglect-stroke-survivors-and-family-caregivers";
+import { KESSLER } from "@/lib/facts";
 
 export function Families() {
   const { t } = useSite(), f = t.families;
@@ -44,7 +43,7 @@ export function Families() {
           <div>
             <H2 id="first-h">{f.firstH}</H2>
             <p className="m-0 mt-9 max-w-[38ch] border-l-4 border-marigold pl-5 text-[19px] font-semibold">{f.emergency}</p>
-            <p className="m-0 mt-5 text-[18px]"><a href="/docs#safety">{f.safety}</a></p>
+            <p className="m-0 mt-5 text-[18px]"><a href="/docs/safety">{f.safety}</a></p>
           </div>
           <ol className="m-0 flex list-none flex-col p-0">
             {f.first.map((x, i) => (

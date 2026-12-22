@@ -1,52 +1,84 @@
-# Help with Purna
+---
+menu: What Purna is
+group: families
+order: 1
+description: What Purna is, who it's for, who should ask a doctor first, and what works today.
+reviewed: 2026-12-23
+related: [safety, carers, guides/what-is-spatial-neglect]
+keywords: about start begin what is purna free cost price languages who for who made maker medical device headset meta quest vr glasses phone laptop tablet where runs
+---
+# What Purna is
 
-Purna is practice for adults who stopped noticing one side of the world after a stroke. A round is a search: find the whole lamps on the table, leave the broken ones, and cover both sides. It works today in any browser. Versions for headsets and glasses are coming.
+Purna is practice for adults who stopped noticing one side of the world after a stroke. A round is a quiet search on a table: find the whole ones, leave the broken ones, on both sides. It's free, and it runs in the browser of the phone, tablet or computer you already have.
 
-> **Purna is a practice tool, not a medical device.** It doesn't diagnose, treat or monitor any condition, and no regulator anywhere has reviewed, cleared or approved it. Use it only as part of the plan your doctor or therapist agrees with.
+> [!WARNING]
+> **It's a practice tool, not a medical device**
+>
+> Purna doesn't diagnose, treat or monitor any condition, and no regulator anywhere has reviewed, cleared or approved it. Use it only as part of the plan their doctor or therapist agrees with.
 
 ## Who it's for
 
-- Adults (18 and over) with spatial neglect after a stroke, on the left or the right, who can sit at a table for a few minutes and whose doctor or therapist agrees that practice at home is right for them.
-- The family member or carer who sets up each round and sits nearby.
+- Adults of 18 and over with spatial neglect after a stroke, on the left or on the right, who can sit at a table for a few minutes, and whose doctor or therapist agrees that practising at home is right for them.
+- The person at home who sets up each round and sits nearby.
 - The therapist, who picks the level and reads the results.
 
 ## Who it's not for
 
 - Anyone under 18.
 - Anyone in the first days after a stroke, or whose condition is changing, unless their care team says it's safe.
-- Anyone who has had seizures, or has a serious medical, vision or psychiatric condition, **without first asking their doctor**. See [Safety](#safety).
-- As a test to find out whether someone has neglect. Only a clinician can assess that.
+- Anyone who has had seizures, or has a serious medical, vision or psychiatric condition, **without asking their doctor first**. See [Safety](safety.md).
+- Finding out whether someone has neglect. Only a clinician can assess that.
 
 ## What happens in a round
 
 | Part | What happens | Why |
 |---|---|---|
-| Line halving *(optional, 40 seconds)* | Mark the middle of five lines on the table | A quick bedside check: people with left neglect usually mark too far right |
-| The table | Light every whole lamp and leave the broken ones | Shows misses on one side of the table, and on one side of each lamp |
-| Replay | The search plays back, and the table lights up where they looked | They see their own search |
+| Line halving, if you switch it on | Mark the middle of five lines. About 30 seconds | A quick bedside check: people with left neglect usually mark too far to the right |
+| The table | Pick every whole one and leave the broken ones | It shows misses on one side of the table, and on one side of each thing |
 | How did it feel? | One tap: Fine, Tired or Dizzy | A tired day is read differently, and shapes the next round |
+| The flower and the search | A petal opens for each one they found, and the table shows the way they looked | They see their own search, without a score |
 
-## Made for more people
+## Questions people ask
 
-| Question | Answer |
-|---|---|
-| Only the left side? | No. Left is the usual setting because it's more common after a stroke on the right of the brain. For the right side, choose **Side: right** in the settings, or let the therapist set it for the next round. Hints then come from the right, and every number is measured the same way. |
-| Does it need reading or talking? | No. During a round there are only whole lamps, broken lamps and a bell. That matters after a stroke on the left of the brain, which often affects language (aphasia). |
-| Only lamps? | No. Choose clay **lamps**, **cups** without handles, or **apples**. Only the look changes: whole or broken, with the gap on the left or the right. |
-| Which languages? | The public pages, the family page and each round's summary are in English, Español, Français, Português and हिन्दी. The therapist's page and these help pages are in English. |
-| Hard to see or hear? | **Large and clear** makes every item 30% bigger, the table brighter and the bell louder. |
-| A hand that won't tap or pinch? | **Look to light**: rest on an item for 1.5 seconds and it lights. |
-| Tires easily? | Pause at any time; the clock stops too. Purna suggests a break after 10 minutes. |
+### What's on the table?
+
+Clay lamps, daisies, teacups, apples or biscuits. You choose, and you can change it any day. Whole or broken is always about the shape, never the colour, and every number is worked out the same way.
+
+### Only the left side?
+
+No. Left is the usual setting because it's more common. For the right side, choose it under "The side they miss" before you start, or let the therapist set it for the next round. The bell, the light and the results all turn around.
+
+### Do they have to read or talk?
+
+No. During a round there are only whole ones, broken ones and a bell. That matters after a stroke on the left of the brain, which often affects language (aphasia).
+
+### What if they can't see or hear well?
+
+**Large and clear**, in Settings, makes everything 30% bigger, the table brighter and the bell louder.
+
+### What if a hand won't tap?
+
+One hand is enough. With **Look to pick**, in Settings, resting on one for 1.5 seconds picks it.
+
+### What if they tire easily?
+
+Pause at any time, and the clock stops too. Purna suggests a break after 10 minutes.
+
+### Which languages does it speak?
+
+It opens in English. The public pages, a round and the family's page can also be read in Español, Français, Português and हिन्दी: choose one from the language menu. The therapist's page, the guides and these help pages are in English.
+
+### What does it cost?
+
+Nothing. Purna is free, and its code is open for anyone to read.
 
 ## Where things stand
 
-| Part | State |
+| Part | Today |
 |---|---|
-| Purna in the browser | Works today on phones, tablets and computers |
-| Turning the view with the head, through the camera | New. Checked with a simulated face; tell us how it goes on your device |
-| The family page and the therapist's page | Work today |
-| Snap SPECS | Built in Snap's own tools. Not yet tried on real glasses; see [Setting up the glasses](#setup) |
+| Purna in the browser | Works on phones, tablets and computers |
+| Turning the view with the head, through the camera | New. Checked with a simulated face, so tell us how it goes on your device |
+| The family's page and the therapist's page | Work today |
+| Snap SPECS | Built in Snap's own tools. Not yet tried on real glasses. See [Setting up the glasses](setup.md) |
 | Meta Quest and Android XR | Built, and opens in the headset's browser. Not yet tried on a real headset |
 | Use with patients | **Not yet tried.** Nothing about how it feels or helps has been tested with stroke survivors |
-
-Last reviewed: 22 December 2026.

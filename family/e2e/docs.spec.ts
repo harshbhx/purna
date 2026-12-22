@@ -1,85 +1,141 @@
-// /docs in a real browser: reachable from the site, every page loads, prints cleanly, never scrolls sideways.
+// The help centre (/docs) and the guides (/guides) in a real browser: every page opens by itself, old addresses still work,
+// the search, the menus, print, and the words that are there without JavaScript.
 import { expect, test } from "@playwright/test";
 import { watchConsole } from "./helpers";
 
-const PAGES = ["overview", "clinicians", "safety", "setup", "carers", "therapists", "measures", "results", "evidence", "research", "architecture", "glossary", "privacy", "terms", "accessibility", "report"];
+const HELP = ["overview", "safety", "carers", "trouble", "report", "clinicians", "therapists", "measures", "glossary", "privacy", "security", "terms", "accessibility", "evidence", "research", "results", "architecture", "setup"];
+const GUIDES = ["what-is-spatial-neglect", "eating-half-the-plate", "neglect-or-visual-field-loss", "when-they-dont-know", "how-to-help-at-home", "meals-pills-and-reading", "a-safer-home", "practising-at-home", "how-therapists-test-for-neglect", "questions-for-the-therapist"];
 
-test("the footer's Safety link opens the safety page", async ({ page }) => {
+test("the footer's Safety link opens the safety page, with the emergency line on top", async ({ page }) => {
   await page.goto("/");
   await page.locator("footer").getByRole("link", { name: "Safety", exact: true }).click();
-  await expect(page).toHaveURL(/\/docs#safety$/);
+  await expect(page).toHaveURL(/\/docs\/safety$/);
   await expect(page.getByRole("heading", { level: 1, name: "Safety" })).toBeVisible();
   await expect(page.locator("#emergency")).toContainText("emergency number");
 });
 
-test("every page loads without errors and without sideways scroll on a small phone", async ({ page }) => {
+test("addresses from older emails lead to the same page", async ({ page }) => {
+  for (const [old, now, title] of [["/docs#privacy", "/docs/privacy", "Privacy"], ["/docs#carers", "/docs/carers", "Guide for carers"], ["/docs#glossary/hemianopia", "/docs/glossary#hemianopia", "Glossary"]]) {
+    await page.goto("about:blank");
+    await page.goto(old);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+    expect(new URL(page.url()).pathname + new URL(page.url()).hash).toBe(now);
+  }
+  await expect(page.locator("#hemianopia")).toBeInViewport();
+  expect((await page.goto("/docs/nope"))?.status()).toBe(404);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+});
+
+test("every help page and guide opens without errors, and nothing sticks out on a small phone", async ({ page }) => {
+  test.setTimeout(150_000);
   const problems = watchConsole(page);
   await page.setViewportSize({ width: 320, height: 720 });
-  for (const id of PAGES) {
-    await page.goto(`/docs#${id}`);
-    await expect(page.locator("#doc-title")).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), id).toBeLessThanOrEqual(0);
+  for (const path of ["/docs", "/guides", ...HELP.map((id) => `/docs/${id}`), ...GUIDES.map((id) => `/guides/${id}`)]) {
+    expect((await page.goto(path))?.status(), path).toBe(200);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    // The page hides what sticks out, so look for it. Pictures may hang over the edge of their panel; code and nothing else scrolls by itself.
+    const out = await page.evaluate(() => [...document.querySelectorAll("main :is(h1, h2, h3, p, li, th, td, a, button, summary, input)")]
+      .filter((e) => { const r = e.getBoundingClientRect(); return r.width > 1 && !e.closest("pre, thead, [aria-hidden=true]") && (r.right > innerWidth + 1 || r.left < -1); }).map((e) => e.textContent!.slice(0, 40)));
+    expect(out, path).toEqual([]);
   }
   expect(problems).toEqual([]);
 });
 
-test("moving between pages updates the menu, the title and the page", async ({ page, isMobile }) => {
+test("from the front page to a page, to the next, and back", async ({ page, isMobile }) => {
   await page.goto("/docs");
-  await expect(page.getByRole("heading", { level: 1, name: "Help with Purna" })).toBeVisible();
-  const menu = page.getByRole("navigation", { name: "Documentation" });
-  if (isMobile) {
-    // On a phone the pages fold into one button that says where you are.
-    await expect(menu).toBeHidden();
-    await page.getByRole("button", { name: /All pages/ }).click();
-  }
-  await menu.getByRole("link", { name: "Guide for therapists" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "How can we help?" })).toBeVisible();
+  await page.getByRole("region", { name: "Therapists" }).getByRole("link", { name: "Guide for therapists" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Guide for therapists" })).toBeVisible();
-  await expect(page).toHaveTitle("Guide for therapists: Purna help");
-  if (isMobile) {
-    await expect(menu).toBeHidden();
-    await expect(page.getByRole("button", { name: /Guide for therapists/ })).toHaveAttribute("aria-expanded", "false");
-  } else await expect(menu.getByRole("link", { name: "Guide for therapists" })).toHaveAttribute("aria-current", "page");
-  await page.getByRole("navigation", { name: "Previous and next page" }).getByRole("link", { name: /What the numbers mean/ }).click();
+  await expect(page).toHaveTitle("Guide for therapists | Purna help");
+  if (isMobile) await page.getByText("All help").click();         // on a phone every page folds into one line that says where you are
+  const menu = page.getByRole("navigation", { name: "Help pages" });
+  await expect(menu.getByRole("link", { name: "Guide for therapists" })).toHaveAttribute("aria-current", "page");
+  await menu.getByRole("link", { name: "What the numbers mean" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "What the numbers mean" })).toBeVisible();
+  await page.getByRole("navigation", { name: "Previous and next page" }).getByRole("link", { name: /Glossary/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Glossary" })).toBeVisible();
   await page.goBack();
-  await expect(page.getByRole("heading", { level: 1, name: "Guide for therapists" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "What the numbers mean" })).toBeVisible();
 });
 
-test("the / key jumps to search, and clinicians find their briefing and the research", async ({ page }) => {
-  await page.goto("/docs#overview");
-  await page.locator("#doc-body").focus();
-  await page.keyboard.press("/");
-  await expect(page.locator("#doc-search")).toBeFocused();
-  await page.keyboard.type("pilot");
+test("the / key opens the search, and the arrows and Enter are all it needs", async ({ page }) => {
+  await page.goto("/docs/safety");
+  await expect(async () => { await page.keyboard.press("/"); await expect(page.getByRole("dialog", { name: "Search" })).toBeVisible({ timeout: 500 }); }).toPass();
+  await expect(page.getByRole("searchbox")).toBeFocused();
+  await page.keyboard.type("delete");
   const results = page.getByRole("list", { name: "Search results" });
-  await expect(results.getByRole("link", { name: /Research/ })).toBeVisible();
-  await results.getByRole("link", { name: /For clinicians/ }).click();
+  await expect(results.getByRole("link").first()).toHaveAttribute("href", "/docs/privacy#delete-everything");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/docs\/privacy#delete-everything$/);
+  await expect(page.locator("#delete-everything")).toBeInViewport();
+});
+
+test("the front page answers in the words people use", async ({ page }) => {
+  await page.goto("/docs");
+  await page.getByRole("searchbox", { name: "Search help and guides" }).fill("only eats half his plate");
+  const results = page.getByRole("list", { name: "Search results" });
+  await expect(results.getByRole("link").first()).toContainText("half his plate");
+  await page.keyboard.press("Escape");
+  await expect(results).toHaveCount(0);
+  await page.getByRole("searchbox").fill("pilot");
+  await results.getByRole("link", { name: /For clinicians/ }).first().click();
   await expect(page.getByRole("heading", { level: 1, name: "For clinicians" })).toBeVisible();
   await expect(page.locator("#doc-body")).toContainText("not a medical device");
-  await page.getByRole("link", { name: "Example therapist view" }).first().isVisible();
-});
-
-test("printing keeps the page and drops the menus", async ({ page, isMobile }) => {
-  test.skip(isMobile, "printing is a desktop task");
-  await page.goto("/docs#carers");
-  await page.emulateMedia({ media: "print" });
-  await expect(page.locator("#doc-title")).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "Documentation" })).toBeHidden();
-  await expect(page.getByRole("button", { name: "Copy link" })).toBeHidden();
 });
 
 test("hard words explain themselves and lead to the glossary", async ({ page }) => {
-  await page.goto("/docs#therapists");
-  const term = page.locator('#doc-body a.term[href="/docs#glossary/hemianopia"]');
-  await term.focus();
-  const card = page.getByRole("tooltip");
-  await expect(card).toContainText("Hemianopia");
-  await expect(card).toContainText("half the field of vision");
+  await page.goto("/docs/therapists");
+  const term = page.locator('#doc-body a.term[href="/docs/glossary#hemianopia"]'), card = page.getByRole("tooltip");
+  await expect(async () => { await term.blur(); await term.focus(); await expect(card).toContainText("half the field of vision", { timeout: 500 }); }).toPass();
   await page.keyboard.press("Escape");
   await expect(card).toHaveCount(0);
   await term.focus();
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/#glossary\/hemianopia$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Glossary" })).toBeVisible();
-  await expect(page.locator("#term-hemianopia")).toBeInViewport();
+  await expect(page).toHaveURL(/\/docs\/glossary#hemianopia$/);
+  await expect(page.locator("#hemianopia")).toBeInViewport();
+});
+
+test("a guide leads to the next one, and once to a round", async ({ page }) => {
+  await page.goto("/guides");
+  await page.getByRole("link", { name: /Why does he only eat half his plate/ }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Why does he only eat half his plate after a stroke?");
+  await expect(page.getByRole("complementary", { name: "Practice with Purna" }).getByRole("link")).toHaveAttribute("href", "/play");
+  await page.getByRole("region", { name: "People also ask" }).getByRole("link").first().click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("What is spatial neglect?");
+  await page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "Guides" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Plain answers for the people at home." })).toBeVisible();
+});
+
+test("the line in the guide on testing can be marked by hand or by keyboard", async ({ page }) => {
+  await page.goto("/guides/how-therapists-test-for-neglect");
+  const line = page.locator("#line-test");
+  await line.scrollIntoViewIfNeeded();
+  await expect(async () => { await line.getByRole("slider").press("Enter"); await expect(line).toContainText("Someone who misses the left side", { timeout: 500 }); }).toPass();
+  await line.getByRole("button", { name: "Try again" }).click();
+  await expect(line).toContainText("On a keyboard");
+});
+
+test("printing keeps the words and drops everything round them", async ({ page, isMobile }) => {
+  test.skip(isMobile, "printing is a desktop task");
+  for (const path of ["/docs/carers", "/guides/questions-for-the-therapist"]) {
+    await page.goto(path);
+    await page.emulateMedia({ media: "print" });
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    for (const gone of [page.getByRole("banner"), page.getByRole("contentinfo"), page.getByRole("button", { name: "Print" }), page.getByRole("navigation", { name: "On this page" })]) await expect(gone).toBeHidden();
+  }
+});
+
+test("without JavaScript the words are all there, and the menu still opens", async ({ browser, isMobile }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, ...(isMobile ? { viewport: { width: 390, height: 844 } } : {}) }), page = await context.newPage();
+  await page.goto("/guides/eating-half-the-plate");
+  await expect(page.getByText("It follows about 4 in 10 strokes on the right side of the brain")).toBeVisible();
+  await expect(page).toHaveTitle("Why does he only eat half his plate after a stroke? | Purna");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://purna.byharsh.cv/guides/eating-half-the-plate");
+  await page.goto("/docs/safety");
+  await expect(page.getByRole("heading", { name: "Emergencies" })).toBeVisible();
+  if (isMobile) await page.getByText("All help").click();
+  await page.getByRole("navigation", { name: "Help pages" }).getByRole("link", { name: "Guide for carers" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Guide for carers" })).toBeVisible();
+  await context.close();
 });

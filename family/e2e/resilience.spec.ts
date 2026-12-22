@@ -21,7 +21,7 @@ test("crawlers are kept out of private views, and the site asks for HTTPS", asyn
 
 test("nothing spills sideways on a 320 px screen (400% zoom)", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
-  for (const path of ["/", "/for-families", "/for-therapists", "/devices", "/about", "/family", "/play", "/xr", "/doctor#demo", "/docs", "/join"]) {
+  for (const path of ["/", "/for-families", "/for-therapists", "/devices", "/about", "/family", "/play", "/xr", "/doctor", "/doctor#demo", "/docs", "/join"]) {
     await page.goto(path);
     await page.waitForTimeout(600);
     const spill = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

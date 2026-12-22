@@ -61,9 +61,9 @@ export function NotifyForm() {
         <legend className="mb-2.5 p-0 text-[18px] font-semibold">{n.device}</legend>
         <div className="grid gap-2.5 sm:grid-cols-2">
           {DEVICE_IDS.map((d) => (
-            <label key={d} className="flex min-h-[60px] cursor-pointer items-center gap-3 rounded-2xl border-2 border-transparent bg-card px-4 text-[18px] leading-tight text-foreground has-checked:border-primary has-checked:font-semibold has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring">
+            <label key={d} className="flex min-h-[76px] cursor-pointer items-center gap-3 rounded-2xl border-2 border-transparent bg-card px-4 text-[18px] leading-tight text-foreground has-checked:border-primary has-checked:font-semibold has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring">
               <input type="radio" name="device" value={d} checked={device === d} onChange={() => setDevice(d)} className="size-5 shrink-0 accent-[var(--primary)] outline-none" />
-              {name(d)}
+              <span>{name(d)}<span className="mt-0.5 block text-[16px] font-normal text-muted-foreground">{t.devices.list[d].short}</span></span>
             </label>
           ))}
         </div>
@@ -76,7 +76,7 @@ export function NotifyForm() {
           <Button type="submit" size="xl" disabled={busy} className="shrink-0">{busy ? n.sending : n.send}</Button>
         </div>
         {problem && <Alert variant="danger">{n[problem]}</Alert>}
-        <p id="notify-note" className="m-0 text-[16px] text-muted-foreground">{n.privacy} <a href="/docs#privacy">{n.privacyLink}</a></p>
+        <p id="notify-note" className="m-0 text-[16px] text-muted-foreground">{n.privacy} <a href="/docs/privacy">{n.privacyLink}</a></p>
       </div>
     </form>
   );

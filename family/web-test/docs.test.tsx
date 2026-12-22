@@ -1,121 +1,157 @@
-// /docs: every page renders, links resolve, and the safety content that must never go missing stays.
+// The help centre (/docs and /docs/<name>): its pages, what they must never stop saying, the glossary's words, the search,
+// and the old /docs#… addresses that are in emails.
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
-import { Docs, DOCS, sectionsOf } from "@/pages/Docs";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it, vi } from "vitest";
+import { SiteProvider } from "@/components/site/site";
 import { GLOSSARY } from "@/data/glossary";
+import { FACTS } from "@/lib/facts";
+import { find } from "@/lib/find";
+import { HELP_GROUPS, type Page } from "@/lib/reading";
+import { DocPage, Docs } from "@/pages/Docs";
+import { frontMatter, library, slugOf } from "../scripts/markdown";
 
-const show = (id: string) => { history.replaceState(null, "", `/docs#${id}`); return render(<Docs />); };
+const { pages, search } = library(), help = pages.filter((p) => p.shelf === "docs");
+const page = (id: string): Page => help.find((p) => p.id === id)!;
+const raw = (id: string) => readFileSync(join(__dirname, `../web/src/content/docs/${id}.md`), "utf8").replace(/\s+/g, " ");
+const show = (id: string) => render(<SiteProvider><DocPage page={page(id)} glossary={id === "glossary" ? GLOSSARY : undefined} /></SiteProvider>);
 
-describe("Docs content", () => {
-  it("has the pages a medical-adjacent product needs, each with a review date", () => {
-    expect(DOCS.map((d) => d.id)).toEqual(["overview", "safety", "carers", "therapists", "measures", "setup", "glossary", "clinicians", "evidence", "research", "results", "architecture", "privacy", "terms", "accessibility", "report"]);
-    for (const d of DOCS) expect(d.body, d.id).toMatch(/Last reviewed: \d{1,2} \w+ \d{4}\./);
-  });
-
-  it("links only to pages that exist, and only to https sites", () => {
-    const ids = new Set(DOCS.map((d) => d.id));
-    for (const d of DOCS) {
-      for (const [, href] of d.body.matchAll(/\]\(([^)\s]+)\)/g)) {
-        if (href.startsWith("#")) expect(ids.has(href.slice(1)), `${d.id} → ${href}`).toBe(true);
-        else expect(href, `${d.id} → ${href}`).toMatch(/^(https:\/\/|mailto:harshbhx@gmail\.com$|\/img\/[a-z-]+\.svg$)/);
-      }
+describe("what the help pages say", () => {
+  it("has the pages a health tool needs, each on a shelf and with the day it was last checked", () => {
+    expect(help.map((p) => p.id)).toEqual([
+      "overview", "safety", "carers", "trouble", "report", "clinicians", "therapists", "measures", "glossary",
+      "privacy", "security", "terms", "accessibility", "evidence", "research", "results", "architecture", "setup",
+    ]);
+    expect(new Set(help.map((p) => p.group))).toEqual(new Set(HELP_GROUPS.map((g) => g.id)));
+    for (const p of help) {
+      expect(Date.parse(p.reviewed), p.id).toBeLessThanOrEqual(Date.now() + 864e5);
+      expect(p.description.length, p.id).toBeGreaterThan(40);
     }
   });
 
-  it("contains no raw HTML, so nothing is ever injected into the page", () => {
-    for (const d of DOCS) expect(d.body, d.id).not.toMatch(/<\/?[a-z][^>]*>/i);
+  it("keeps the safety essentials: emergency numbers, the signs of a stroke, seizures, when to stop, no flames", () => {
+    const s = raw("safety");
+    for (const must of ["local emergency number", "911", "999", "112", "**B**alance", "**E**yes", "**F**ace", "**A**rm", "**S**peech", "**T**ime", "seizure", "Stop straight away", "keep real lamps, candles and open flames away", "three times a second", "18 and over", "can't detect a stroke"]) expect(s.includes(must), must).toBe(true);
   });
 
-  it("keeps the safety essentials: emergency numbers for several countries, the stroke signs, seizures, stop signs, no flames", () => {
-    const s = DOCS.find((d) => d.id === "safety")!.body;
-    for (const must of ["local emergency number", "911", "999", "112", "**B**alance", "**F**ace", "**A**rm", "**S**peech", "seizure", "Stop straight away", "No real lamps, candles or open flames", "three times a second", "18 and over"]) expect(s, must).toContain(must);
+  it("never claims to be approved, and says it isn't a medical device wherever that matters", () => {
+    for (const id of ["overview", "safety", "clinicians", "terms"]) expect(/not a medical device/i.test(raw(id)), id).toBe(true);
+    for (const p of help) expect(/\b(is|are|has been) (FDA[- ])?(approved|cleared|certified)\b/i.exec(raw(p.id))?.[0], p.id).toBeUndefined();
   });
 
-  it("never claims regulatory approval, and says it isn't a medical device wherever it matters", () => {
-    for (const id of ["overview", "safety", "terms"]) expect(DOCS.find((d) => d.id === id)!.body, id).toMatch(/not a medical device/i);
-    for (const d of DOCS) expect(d.body, d.id).not.toMatch(/\b(is|are|has been) (FDA[- ])?(approved|cleared|certified)\b/i);
+  it("tells people who we are, what's kept, for how long, who sees it, and what they can ask for", () => {
+    const s = raw("privacy");
+    for (const must of ["Harsh Bhanushali", "There's no company behind it yet", "harshbhx@gmail.com", "Cloudflare", "30 days, then deleted automatically", "72 hours", "deleted 30 days after the day they were due to end", "Delete everything", "Digital Personal Data Protection Act", "GDPR", "under 18", "Changes to this page"]) expect(s.includes(must), must).toBe(true);
+    for (const must of ["Harsh Bhanushali", "harshbhx@gmail.com", "Indian law"]) expect(raw("terms").includes(must), must).toBe(true);
+    expect(raw("security").includes("Nobody from outside has audited")).toBe(true);
   });
 
-  it("states retention periods that match the server's clean-up", () => {
-    const p = DOCS.find((d) => d.id === "privacy")!.body;
-    expect(p).toContain("30 days, then deleted automatically");
-    expect(p).toContain("72 hours");
-    expect(p).toMatch(/deleted 30 days after that/);
+  it("quotes the same numbers as the rest of the site", () => {
+    const s = raw("clinicians");
+    for (const n of [FACTS.emails, `${FACTS.countries} countries and regions`, `${FACTS.repliers} have written back`, `${FACTS.feedbackPrs} times`]) expect(s.includes(String(n)), String(n)).toBe(true);
+  });
+
+  it("talks about whole ones and broken ones, not only about lamps, and gives no order to look left", () => {
+    // DIYA- is how the codes on the glasses start.
+    for (const p of help) expect(/\bdiyas?\b(?!-| wifi)|night table|"Look left\."|\bjudges\b/i.exec(raw(p.id))?.[0], p.id).toBeUndefined();
   });
 });
 
-describe("Docs page", () => {
-  afterEach(() => { history.replaceState(null, "", "/"); });
-
-  it("opens the page named in the hash, titles the tab, and marks it in the menu", () => {
+describe("a help page", { timeout: 30_000 }, () => {
+  it("says where you are, what's near, when it was checked, and what comes next", () => {
     show("privacy");
     expect(screen.getByRole("heading", { level: 1, name: "Privacy" })).toBeTruthy();
-    expect(document.title).toBe("Privacy: Purna help");
-    const menu = screen.getByRole("navigation", { name: "Documentation" });
-    expect(within(menu).getByRole("link", { name: "Privacy" }).getAttribute("aria-current")).toBe("page");
-    expect(within(menu).getAllByRole("link").filter((a) => a.getAttribute("aria-current") === "page")).toHaveLength(1);
+    expect(document.title).toBe("Privacy | Purna help");
+    for (const menu of screen.getAllByRole("navigation", { name: "Help pages" })) {
+      const now = within(menu).getAllByRole("link").filter((a) => a.getAttribute("aria-current") === "page");
+      expect(now.map((a) => a.getAttribute("href"))).toEqual(["/docs/privacy"]);
+    }
+    expect(screen.getByText(/^Last reviewed \d+ \w+ 20\d\d\./)).toBeTruthy();
+    const ways = within(screen.getByRole("navigation", { name: "Previous and next page" })).getAllByRole("link").map((a) => a.getAttribute("href"));
+    expect(ways).toEqual(["/docs/glossary", "/docs/security"]);
+    const toc = within(screen.getByRole("navigation", { name: "On this page" })).getAllByRole("link");
+    for (const a of toc) expect(document.getElementById(a.getAttribute("href")!.slice(1)), a.textContent!).toBeTruthy();
   });
 
-  it("falls back to the overview for an unknown or empty hash, which lists every page, families' first", () => {
-    show("nope");
-    expect(screen.getByRole("heading", { level: 1, name: "Help with Purna" })).toBeTruthy();
-    const first = within(screen.getByRole("region", { name: "Start here" })).getAllByRole("link").map((a) => a.getAttribute("href"));
-    expect(first).toEqual(["#safety", "#carers", "#therapists"]);
-    for (const d of DOCS.slice(1)) expect(document.querySelector(`#doc-body section a[href="#${d.id}"]`), d.id).toBeTruthy();
-  });
-
-  it("follows hash changes, with previous and next links", () => {
-    show("safety");
-    expect(within(screen.getByRole("navigation", { name: "Previous and next page" })).getByRole("link", { name: /Guide for carers/ })).toBeTruthy();
-    location.hash = "#setup";
-    fireEvent(window, new HashChangeEvent("hashchange"));
-    expect(screen.getByRole("heading", { level: 1, name: "Setting up the glasses" })).toBeTruthy();
-    const pn = screen.getByRole("navigation", { name: "Previous and next page" });
-    expect(pn.textContent).toContain("What the numbers mean");
-    expect(pn.textContent).toContain("Glossary");
-  });
-
-  it("shows the emergency note on every page", () => {
-    for (const d of DOCS) {
-      const { unmount } = show(d.id);
-      expect(document.getElementById("emergency")!.textContent).toMatch(/call your local emergency number now/);
-      unmount();
+  it("gives every table its headings, so a row makes sense when it's read aloud or stacked on a phone", () => {
+    show("privacy");
+    for (const table of document.querySelectorAll("#doc-body table")) {
+      expect(table.querySelectorAll('thead th[scope="col"]').length).toBeGreaterThan(1);
+      for (const row of table.querySelectorAll("tbody tr")) expect(row.querySelectorAll('th[scope="row"]')).toHaveLength(1);
     }
   });
 
-  it("puts wide tables in a focusable, labelled scroll region", () => {
-    show("safety");
-    const region = document.querySelector("#doc-body [role=region]")!;
-    expect(region.getAttribute("tabindex")).toBe("0");
-    expect(region.getAttribute("aria-label")).toBeTruthy();
-  });
-
-  it("explains glossary words in the text, once per page, and lists every term on the glossary page", async () => {
+  it("explains a hard word where it first comes up, once a page, and has them all in the glossary", async () => {
     const { container, unmount } = show("therapists");
-    const terms = [...container.querySelectorAll("a.term")];
+    const terms = [...container.querySelectorAll("a.term")], to = terms.map((a) => a.getAttribute("href"));
     expect(terms.length).toBeGreaterThan(3);
-    const slugs = terms.map((a) => a.getAttribute("href"));
-    expect(new Set(slugs).size).toBe(slugs.length);
-    const h = terms.find((a) => a.getAttribute("href") === "/docs#glossary/hemianopia")!;
-    expect(h.getAttribute("href")).toBe("/docs#glossary/hemianopia");
+    expect(new Set(to).size).toBe(to.length);
+    const h = terms.find((a) => a.getAttribute("href") === "/docs/glossary#hemianopia")!;
     expect(document.getElementById(h.getAttribute("aria-describedby")!)!.textContent).toMatch(/half the field of vision/);
     fireEvent.focus(h);
     expect((await screen.findByRole("tooltip")).textContent).toMatch(/Hemianopia/);
     unmount();
-    const g = show("glossary");
-    expect(g.container.querySelectorAll("dl dt").length).toBe(GLOSSARY.length);
-    expect(g.container.querySelector("#term-centre-of-cancellation")).toBeTruthy();
-    expect(g.container.querySelectorAll("a.term")).toHaveLength(0);
+    const g = show("glossary").container;
+    expect(g.querySelectorAll("dl dt")).toHaveLength(GLOSSARY.length);
+    for (const t of GLOSSARY) expect(g.querySelector(`[id="${t.slug}"]`), t.slug).toBeTruthy();
+    expect(g.querySelectorAll("a.term")).toHaveLength(0);
   });
 });
-describe("sectionsOf", () => {
-  it("splits at each ## heading, keeps every line, and never splits inside a code fence", () => {
-    const md = "intro line\n\n## One\ntext\n```\n## not a heading\n```\n## Two\nmore";
-    const parts = sectionsOf(md);
-    expect(parts).toHaveLength(3);
-    expect(parts[1].startsWith("## One")).toBe(true);
-    expect(parts[1]).toContain("## not a heading");
-    expect(parts[2]).toBe("## Two\nmore");
-    expect(parts.join("\n")).toBe(md);
+
+describe("the front page of help", { timeout: 30_000 }, () => {
+  it("has a door for everyone, and every page behind one of them", () => {
+    render(<SiteProvider><Docs /></SiteProvider>);
+    expect(screen.getByRole("heading", { level: 1, name: "How can we help?" })).toBeTruthy();
+    for (const g of HELP_GROUPS) {
+      const door = within(screen.getByRole("region", { name: g.title })), hrefs = door.getAllByRole("link").map((a) => a.getAttribute("href"));
+      for (const p of help.filter((x) => x.group === g.id)) expect(hrefs, p.id).toContain(p.path);
+    }
+    expect(screen.getByRole("link", { name: "Write an email" }).getAttribute("href")).toMatch(/^mailto:harshbhx@gmail\.com/);
+  });
+
+  it("finds a page by what people call it, and says so when it finds nothing", async () => {
+    render(<SiteProvider><Docs /></SiteProvider>);
+    const box = screen.getByRole("searchbox", { name: "Search help and guides" });
+    fireEvent.focus(box);
+    fireEvent.change(box, { target: { value: "delete" } });
+    // The words it looks through arrive when someone starts to type.
+    await vi.waitFor(() => expect(document.querySelector("[data-hit]")).toBeTruthy(), 20_000);
+    expect(document.querySelector("[data-hit]")!.getAttribute("href")).toBe("/docs/privacy#delete-everything");
+    expect(screen.getByRole("status").textContent).toMatch(/results$/);
+    fireEvent.change(box, { target: { value: "zzzz" } });
+    expect((await screen.findByText(/Nothing about “zzzz” yet/)).querySelector("a")!.getAttribute("href")).toMatch(/^mailto:/);
+  });
+
+  it.each([
+    ["half plate", "/guides/eating-half-the-plate"], ["driving", "/guides/a-safer-home"], ["password", "/docs/security"], ["hemianopia", "/docs/glossary#hemianopia"],
+    ["why does he only eat half his plate?", "/guides/eating-half-the-plate"], ["how do i delete my data", "/docs/privacy#delete-everything"], ["can she drive", "/guides/a-safer-home"], ["what is neglect", "/guides/what-is-spatial-neglect"], ["he says he's fine", "/guides/when-they-dont-know"], ["the camera doesn't work", "/docs/trouble"],
+    ["cost", "/docs/overview"], ["seizure", "/docs/safety"], ["no sound", "/docs/trouble"],
+  ])("finds something useful for “%s”", (typed, path) => {
+    expect(find(search, typed).slice(0, 3).map((h) => (path.includes("#") ? h.path : h.path.split("#")[0]))).toContain(path);
+  });
+});
+
+describe("the old addresses", () => {
+  it("knows every help page, so a link from last month still opens the right one", () => {
+    const js = readFileSync(join(__dirname, "../web/public/help-links.js"), "utf8"), known = /var pages = "([a-z ]+)"/.exec(js)![1].split(" ");
+    expect(known.sort()).toEqual(help.map((p) => p.id).sort());
+    const go = (hash: string) => { let to = ""; new Function("location", js)({ hash, replace: (x: string) => { to = x; } }); return to; };
+    expect(go("#safety")).toBe("/docs/safety");
+    expect(go("#glossary/hemianopia")).toBe("/docs/glossary#hemianopia");
+    expect(go("#nope")).toBe("");
+    expect(go("")).toBe("");
+  });
+});
+
+describe("reading the Markdown", () => {
+  it("takes the facts at the top as text, lists and quoted text", () => {
+    const { front, body } = frontMatter('---\nmenu: "A: b"\norder: 3\nrelated: [safety, guides/x]\nsummary:\n  - One.\n  - "Two: 2."\n---\n# T\n', "x");
+    expect(front).toEqual({ menu: "A: b", order: "3", related: ["safety", "guides/x"], summary: ["One.", "Two: 2."] });
+    expect(body).toBe("# T\n");
+    expect(() => frontMatter("# T\n", "x.md")).toThrow(/x\.md/);
+  });
+  it("names a heading's address the way people would type it", () => {
+    expect(slugOf("What's proven, and what isn’t")).toBe("whats-proven-and-what-isnt");
   });
 });

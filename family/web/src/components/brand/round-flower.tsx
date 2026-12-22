@@ -7,13 +7,13 @@ import { Flower } from "./flower";
 export function RoundFlower({ petals, left, right, words, label, blooms = false, ground = "night", className }: {
   petals: Petal[]; left: [found: number, of: number]; right: [found: number, of: number];
   words: { left: string; right: string; of: (a: number, b: number) => string }; label: string;
-  blooms?: boolean; ground?: "night" | "light"; className?: string;
+  blooms?: boolean; ground?: "night" | "light" | "page"; className?: string;
 }) {
   const side = (name: string, [a, b]: [number, number], lit: boolean) => (
     <p className={cn("m-0 flex flex-col", lit ? "items-start text-left" : "items-end text-right")}>
       <span className="display text-[clamp(30px,3.6vw,46px)] leading-none font-extrabold tabular-nums">{words.of(a, b)}</span>
       <span className="mt-2 flex items-center gap-2 text-[18px] leading-tight text-muted-foreground">
-        <span aria-hidden="true" className={cn("size-3.5 shrink-0 rounded-full", lit ? "bg-marigold" : ground === "night" ? "bg-white" : "bg-night")} />{name}
+        <span aria-hidden="true" className={cn("size-3.5 shrink-0 rounded-full", lit ? "bg-marigold" : ground === "night" ? "bg-white" : ground === "page" ? "bg-foreground" : "bg-night")} />{name}
       </span>
     </p>
   );

@@ -2,14 +2,16 @@
 // the pictures a shared link shows, and the two pages to print. Needs Chrome (Playwright's, or an installed one).
 //
 //   npm run brand            everything
-//   npm run brand -- cards   only the pieces named: icons, logos, cards, print
+//   npm run brand -- cards   only the pieces named: icons, logos, cards, guides, print, readme
 import { chromium, type Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { CONTACT, SITE } from "../../web/src/lib/facts";
 import { flowerFrom, MARK, MARK_ANGLES, MARK_SMALL, petalFor } from "../../web/src/lib/flower";
+import { KIT, type KitName } from "../../web/src/lib/kit";
 import { en } from "../../web/src/lib/site-text/en";
+import { library } from "../markdown";
 
 const ROOT = process.cwd(), PUBLIC = resolve(ROOT, "web/public"), only = process.argv.slice(2), want = (k: string) => !only.length || only.includes(k);
 const MARIGOLD = "#ffb11a", NIGHT = "#2a1140", WHITE = "#ffffff";
@@ -59,7 +61,7 @@ async function icons() {
 
 // ---- the logo, to download from /brand
 async function logos() {
-  const out = resolve(PUBLIC, "brand"), kit = resolve(TMP, "purna-brand");
+  const out = resolve(PUBLIC, "logos"), kit = resolve(TMP, "purna-brand");
   rmSync(kit, { recursive: true, force: true });
   for (const d of [out, `${kit}/logo`, `${kit}/flower`, `${kit}/app-icon`]) mkdirSync(d, { recursive: true });
   const L: [string, string][] = [
@@ -105,6 +107,41 @@ async function cards() {
   await page.screenshot({ path: resolve(ROOT, "../docs/img/social-preview.jpg"), type: "jpeg", quality: 88 });
 }
 
+// ---- the same for every guide, with its question on it
+/** A thing from the kit, `w` wide without its shadow, with its own left top corner at x, y. */
+const thing = (name: KitName, w: number, x: number, y: number) => { const { size, box } = KIT[name], k = w / (box[2] - box[0]); return `<img class="pic" src="${pic(`kit/${name}.webp`)}" style="width:${size[0] * k}px;left:${x - box[0] * k}px;top:${y - box[1] * k}px">`; };
+async function guides() {
+  const out = resolve(PUBLIC, "og/guides"), GROUND = { petal: ["#fff3da", NIGHT], dusk: ["#f4effa", NIGHT], marigold: [MARIGOLD, NIGHT], night: [NIGHT, WHITE] };
+  mkdirSync(out, { recursive: true });
+  const ART: Record<string, string> = {
+    plate: thing("plate", 560, 700, 88), clock: thing("clock", 500, 676, 66), mug: thing("mug", 590, 676, 116), glasses: thing("glasses", 530, 612, 262), pills: thing("pills", 246, 824, 74), drawing: thing("drawing", 440, 700, 44), book: thing("book", 640, 660, 104),
+    table: `<img class="pic" src="${pic("table/flowers.webp")}" style="left:680px;top:0;width:520px;height:630px;object-fit:cover">`,
+    "half-daisy": `<svg class="pic" viewBox="50 0 50 100" style="left:850px;top:50px;height:530px">${MARK_ANGLES.slice(0, 4).map((a) => `<path d="${MARK}" fill="${NIGHT}" transform="rotate(${a} 50 50)"/>`).join("")}</svg>`,
+    door: `<svg class="pic" viewBox="16 4 68 89" style="left:760px;top:64px;height:566px"><path d="M71 93V20.5L45 31V93Z" fill="${NIGHT}" opacity=".2"/><circle cx="50.5" cy="60" r="2.6" fill="${NIGHT}"/><path d="M50 6H67A15 15 0 0 1 82 21V93H71V22A5 5 0 0 0 66 17H50Z" fill="${NIGHT}"/><path d="M50 6H33A15 15 0 0 0 18 21V93H29V22A5 5 0 0 1 34 17H50Z" fill="#fff"/></svg>`,
+  };
+  for (const g of library().pages.filter((p) => p.shelf === "guides")) {
+    const [ground, ink] = GROUND[g.ground], size = g.title.length > 52 ? 68 : g.title.length > 36 ? 78 : 92;
+    await lay(doc(`body{width:1200px;height:630px;overflow:hidden;position:relative;background:${ground};color:${ink}}.pic{position:absolute}h1{position:absolute;left:64px;top:60px;max-width:560px;font-size:${size}px}.logo{position:absolute;left:64px;bottom:56px;width:236px}.logo svg{display:block;width:100%}`,
+      `${ART[g.art!]}<h1 class="d">${g.title}</h1><div class="logo">${logo(ink, g.ground === "marigold" ? WHITE : MARIGOLD)}</div>`), 1200, 630);
+    await page.screenshot({ path: resolve(out, `${g.id}.jpg`), type: "jpeg", quality: 84 });
+  }
+}
+
+// ---- the pictures in README.md
+async function readme() {
+  const out = resolve(ROOT, "../docs/img/readme"), webp = (from: string, to: string) => execFileSync("python3", ["-c", "import sys; from PIL import Image; Image.open(sys.argv[1]).save(sys.argv[2], quality=88, method=6)", from, resolve(out, to)]);
+  mkdirSync(out, { recursive: true });
+  const tmp = resolve(TMP, "readme.png");
+  await png(doc(`body{width:1760px;height:800px;background:transparent}.p{position:relative;width:100%;height:100%;overflow:hidden;border-radius:56px;background:${MARIGOLD}}.pic{position:absolute}.logo{position:absolute;left:88px;top:84px;width:330px}.logo svg{display:block;width:100%}h1{position:absolute;left:88px;top:262px;max-width:860px;font-size:122px}p{position:absolute;left:88px;bottom:84px;max-width:700px;font-size:31px;line-height:1.4}`,
+    `<div class="p">${thing("plate", 880, 990, 92)}<div class="logo">${logo(NIGHT, WHITE)}</div><h1 class="d">${en.tagline}</h1><p>Free practice at home for people who stop noticing one side of the world after a stroke.</p></div>`), 1760, 800, tmp, true);
+  webp(tmp, "hero.webp");
+  // How a round ends: four of six found on the left, all six on the right.
+  const flower = flowerFrom(4, 6, 6, 6).map((p) => `<path d="${petalFor(12)}" transform="rotate(${p.angle} 50 50)" ${p.found ? `fill="${p.side === "L" ? MARIGOLD : WHITE}"` : 'fill="none" stroke="#a88cc8" stroke-width="1" stroke-dasharray="2.4 2"'}/>`).join("");
+  await png(doc(`body{width:1200px;height:960px;background:${NIGHT};color:#fff;position:relative}svg{position:absolute;left:265px;top:70px;width:670px}.n{position:absolute;bottom:64px;font-size:76px}.n small{display:block;margin-top:14px;font:400 32px/1 Atkinson;letter-spacing:0;color:#cdb9e4}`,
+    `<svg viewBox="0 0 100 100">${flower}</svg><div class="n d" style="left:84px">4 of 6<small>on the left</small></div><div class="n d" style="right:84px;text-align:right">6 of 6<small>on the right</small></div>`), 1200, 960, tmp);
+  webp(tmp, "flower.webp");
+}
+
 // ---- two pages to print
 async function print() {
   const out = resolve(PUBLIC, "print"), f = en.families;
@@ -139,5 +176,5 @@ async function print() {
 mkdirSync(TMP, { recursive: true });
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: "chrome" });
 page = await browser.newPage();
-for (const [k, f] of [["icons", icons], ["logos", logos], ["cards", cards], ["print", print]] as const) if (want(k)) { await f(); console.log("made", k); }
+for (const [k, f] of [["icons", icons], ["logos", logos], ["cards", cards], ["guides", guides], ["print", print], ["readme", readme]] as const) if (want(k)) { await f(); console.log("made", k); }
 await browser.close();

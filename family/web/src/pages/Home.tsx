@@ -1,11 +1,11 @@
 // The home page, in the order a wife or a daughter needs it: her own kitchen table, what Purna is, why it happens (felt, not
 // explained), that it's a known thing with a name, how a round goes, what they get afterwards, and only then who's behind it.
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { FlowerTile } from "@/components/brand/flower";
 import { Cut } from "@/components/site/cut";
 import { Device } from "@/components/site/device";
-import { DeviceList } from "@/components/site/device-list";
 import { Notice } from "@/components/site/home/notice";
+import { Story } from "@/components/site/home/story";
 import { PickTable } from "@/components/site/home/pick-table";
 import { NotifyForm } from "@/components/site/notify-form";
 import { H2, Lede, Panel, Questions, Section, Still, Ticks } from "@/components/site/parts";
@@ -14,7 +14,6 @@ import { Button } from "@/components/ui/button";
 import { FACTS, NAMED, mailto } from "@/lib/facts";
 import { flowerFrom } from "@/lib/flower";
 import { SIGN_IDS, type SignId } from "@/lib/site-text";
-import { inHeadset, startHref } from "@/lib/start";
 import type { KitName } from "@/lib/kit";
 
 const SIGN_PICTURE: Record<SignId, KitName> = { plate: "plate", tea: "mug", pills: "pills", book: "book", clock: "clock", daisy: "drawing" };
@@ -25,7 +24,7 @@ const GARDEN: [number, number][] = [[1, 6], [2, 6], [1, 5], [3, 6], [2, 6], [3, 
 /** Links into the old one-page site, kept working: they're in emails people still have. */
 const MOVED: Record<string, string> = {
   families: "/for-families", therapists: "/for-therapists", code: "/family", get: "/devices", glasses: "/devices", feedback: "/about#feedback",
-  "feedback-list": "/about#feedback", research: "/docs#research", try: "/play", "try-round": "/play", read: "/for-therapists", limits: "#truth",
+  "feedback-list": "/about#feedback", research: "/docs/research", try: "/play", "try-round": "/play", read: "/for-therapists", limits: "#truth",
 };
 export function movedTo(hash: string): string | null {
   const h = hash.replace(/^#/, "");
@@ -36,8 +35,8 @@ export function Home() {
   const { t } = useSite();
   useEffect(() => { const to = movedTo(location.hash); if (to) location.replace(to); }, []);
   return (
-    <SiteFrame at="home">
-      <Hero />
+    <SiteFrame at="home" film>
+      <Story />
       <Show />
       <Panel labelledBy="notice-h" id="notice-it">
         <H2 id="notice-h">{t.notice.h}</H2>
@@ -51,20 +50,14 @@ export function Home() {
       <Who />
       <People />
       <Truth />
-      <Section id="devices" labelledBy="devices-h">
-        <div className="grid gap-x-16 gap-y-12 lg:grid-cols-[1fr_1.15fr]">
+      <Panel on="petal" id="devices" labelledBy="devices-h">
+        <div className="grid items-start gap-x-16 gap-y-12 lg:grid-cols-[1fr_1.15fr]">
           <div>
             <H2 id="devices-h">{t.devices.h}</H2>
             <Lede className="mt-6">{t.devices.lede}</Lede>
-            <p className="mt-7 mb-0 text-[19px]"><a href="/devices" className="font-semibold">{t.devices.more}</a></p>
+            <p className="m-0 mt-6 text-[19px]"><a href="/devices">{t.devices.more}</a></p>
           </div>
-          <DeviceList />
-        </div>
-      </Section>
-      <Panel on="petal" id="tell-me" labelledBy="tell-h">
-        <div className="grid gap-x-16 gap-y-10 lg:grid-cols-[1fr_1.15fr]">
-          <div><H2 id="tell-h">{t.notify.h}</H2><Lede className="mt-5">{t.notify.b}</Lede></div>
-          <NotifyForm />
+          <div id="tell-me" className="scroll-mt-28"><h3 className="display m-0 mb-1.5 text-[28px]">{t.notify.h}</h3><p className="m-0 mb-7 text-[19px] text-muted-foreground">{t.notify.b}</p><NotifyForm /></div>
         </div>
       </Panel>
       <Section id="questions" labelledBy="faq-h">
@@ -74,35 +67,6 @@ export function Home() {
         </div>
       </Section>
     </SiteFrame>
-  );
-}
-
-function Hero() {
-  const { t } = useSite(), h = t.hero;
-  const [start, setStart] = useState({ href: "/play", words: h.start });
-  useEffect(() => setStart({ href: startHref(), words: inHeadset() ? h.startXr : h.start }), [h]);
-  return (
-    <section aria-labelledby="hero-h" className="px-3 md:px-4">
-      <div className="panel on-marigold">
-        <div className="wrap grid items-center gap-x-6 pt-10 md:pt-14 lg:min-h-[min(800px,calc(100svh-104px))] lg:grid-cols-[1.02fr_1fr] lg:py-14">
-          <div className="relative z-10">
-            <h1 id="hero-h" className="display m-0 text-[clamp(50px,6.35vw,104px)] leading-[0.96]">
-              <span className="block text-balance">{h.h[0]}</span>{" "}<span className="block text-balance">{h.h[1]}</span>
-            </h1>
-            <p className="m-0 mt-7 max-w-[38ch] text-[20px] leading-[1.45] text-pretty md:text-[23px]">{h.body}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Button asChild size="xl"><a id="start" href={start.href}>{start.words}</a></Button>
-              <Button asChild size="xl" variant="outline"><a href="/for-therapists">{h.therapist}</a></Button>
-            </div>
-            <p className="m-0 mt-6 max-w-[42ch] text-[18px]">{h.ready}</p>
-            <p id="honest-label" className="m-0 mt-1.5 max-w-[46ch] text-[18px]">{h.honest}</p>
-          </div>
-          <div className="relative -mx-5 mt-8 -mb-[34%] md:mx-0 lg:mt-0 lg:-mr-[13%] lg:mb-0">
-            <Cut name="plate" alt={h.picture} eager sizes="(min-width: 1024px) 50vw, 100vw" className="mx-auto w-[96%] md:w-[80%] lg:w-[104%]" />
-          </div>
-        </div>
-      </div>
-    </section>
   );
 }
 
@@ -233,7 +197,7 @@ function People() {
       <H2 id="people-h">{p.h}</H2>
       <p className="m-0 mt-8 max-w-[40ch] font-display text-[clamp(25px,2.9vw,40px)] leading-[1.25] font-medium tracking-[-0.012em] text-pretty">{p.body({ emails: FACTS.emails, countries: FACTS.countries, repliers: FACTS.repliers, changes: FACTS.feedbackPrs })}</p>
       <h3 className="m-0 mt-12 font-sans text-[18px] font-semibold tracking-normal">{p.thanks}</h3>
-      <ul lang="en" className="m-0 mt-4 grid list-none gap-x-10 gap-y-4 p-0 sm:grid-cols-2 lg:grid-cols-4">
+      <ul lang="en" className="m-0 mt-4 grid list-none grid-cols-2 gap-x-6 gap-y-5 p-0 sm:gap-x-10 lg:grid-cols-4">
         {NAMED.map((x) => <li key={x.name} className="text-[18px] leading-snug"><b className="block font-semibold">{x.name}</b><span className="text-muted-foreground">{x.place}</span></li>)}
       </ul>
       <p className="m-0 mt-8 max-w-[66ch] text-[17px] text-muted-foreground">{p.caveat} <a href="/about#feedback" className="whitespace-nowrap">{p.more}</a></p>

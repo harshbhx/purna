@@ -1,78 +1,99 @@
+---
+menu: The five-minute briefing
+group: therapists
+order: 1
+description: For stroke physicians, therapists and neuropsychologists. What Purna is, what we ask of you, what's proven and what isn't.
+reviewed: 2026-12-23
+summary:
+  - A practice tool, not a medical device, and not yet tried with patients.
+  - Play a round and see the therapist's page in five minutes.
+  - We ask for your judgement, not an endorsement.
+related: [therapists, measures, research]
+keywords: clinician doctor neurologist physiotherapist occupational therapist neuropsychologist pilot study evidence aphasia hemianopia
+---
 # For clinicians
 
 A short briefing for stroke physicians, occupational therapists, physiotherapists and neuropsychologists. Five minutes to read, and five more to try.
 
-> **Purna is a practice tool, not a medical device.** It isn't a diagnosis or a treatment, and it hasn't been tried with patients yet. We're asking for your judgement before anyone else's.
+> [!WARNING]
+> **A practice tool, not a medical device**
+>
+> Purna isn't a diagnosis or a treatment, and it hasn't been tried with patients yet. We're asking for your judgement before anyone else's.
 
 ## Purna in one minute
 
 People with spatial neglect stop attending to one side of space, usually without knowing it. Practice at searching helps searching, but it mostly happens on paper, in a clinic, a few times a month.
 
-Purna is a cancellation task that patients can do at home. Clay lamps stand on a wooden table: they light the whole ones and leave the broken ones. If they stay on one side, a bell rings and light comes from the other. Afterwards they see their own search drawn on the table, and the family can send you a read-only link to every result. The task uses no words, so aphasia doesn't get in the way.
+Purna is a cancellation task that people can do at home. Things stand on a table: clay lamps, or daisies, cups, apples or biscuits. They pick the whole ones and leave the broken ones. If they stay on one side, a bell rings and light comes from the other. Afterwards the round becomes a flower, with a petal for each one they found, and their own search is drawn on the table. The family can send you a link to every result, and you can set the next round from there. The task uses no words, so aphasia doesn't get in the way.
 
-It works today in any browser. Versions for glasses and headsets are built and being tested. There, the lamps sit on the patient's own table, and finding the left ones takes a real turn of the head, which the device measures.
+It works today in any browser. Versions for glasses and headsets are built and being tested. There, the things sit on the person's own table, and finding the ones on the missed side takes a real turn of the head, which the device measures.
 
 Purna is free and open source, and there is nothing for sale. It's built by Harsh Bhanushali, an engineering student in India, and shaped by what clinicians and researchers told him.
 
 ## Try it in five minutes
 
-| Step | Where | What to look at |
-|---|---|---|
-| 1 | [Play a round](https://purna.byharsh.cv/play) | Drag to look along the table, or switch on *Turn with your head*; tap the whole lamps. In Settings, *Feel neglect* gives a rough idea of what a patient misses |
-| 2 | Your result, on the same page | Your search in order, with a ring round each lamp still waiting. **Show a therapist** opens it the way you'd see a patient's |
-| 3 | [Example therapist view](https://purna.byharsh.cv/doctor#demo) | Nine sessions by simulated players: whether more is being found, the latest search, and the next session to choose |
-| 4 | [What the numbers mean](#measures) | How each measure is worked out, and the published test it follows |
+1. [Play a round](/play). Drag to look along the table, or switch on **Turn with your head**, and tap the whole ones. In Settings, **Feel neglect** gives a rough idea of what the person misses.
+2. **Look at your result:** a flower, then your search in order, with a ring round each one still waiting. **Show a therapist** opens it the way you'd see a patient's.
+3. [Open the example](/doctor#demo), four people played by simulated players. For each one: what has changed, the search then and now, the weeks between, and the next round to choose.
+4. **Check the arithmetic.** [What the numbers mean](measures.md) says how each measure is worked out, and which published test it follows.
 
 ## What we're asking of you
 
 Any one of these helps:
 
-1. **Fifteen minutes:** try it, then tell us what's useful, what's misleading and what's missing.
-2. **A conversation:** twenty minutes on how you assess and follow neglect, and whether these numbers would help between visits.
-3. **A pilot:** a small, ethics-approved study where you work. The outline is on the [Research](#research) page. We bring the software, help in person or on a call, the data as CSV at any time, and no cost.
+- **Fifteen minutes.** Try it, then tell us what's useful, what's misleading and what's missing.
+- **A conversation.** Twenty minutes on how you assess and follow neglect, and whether these numbers would help between visits.
+- **A pilot.** A small, ethics-approved study where you work. The outline is on the [Research](research.md#a-pilot-wed-like-to-run) page. We bring the software, help in person or on a call, the data as CSV at any time, and no cost.
 
 We don't ask you to endorse Purna, recommend it to patients or share any patient data. We won't claim results that a study hasn't shown.
 
 ## What clinicians have already changed
 
-More than twenty clinicians and researchers have written back, and their advice changed Purna in ways you can check. Among them:
+We wrote to 200 researchers and clinicians in 26 countries and regions. 29 have written back, and Purna changed 19 times because of them. Among the changes:
 
-- **How a hint arrives.** Neglect can affect hearing, so a bell from the left may be missed or heard on the wrong side. There is now a 20-second sound check, a choice of bell, light or both, and a bell you can make softer, louder or switch off (Dr. Brigitte Kaufmann, University of Lucerne, and a neuropsychologist who leads a neurovisual service).
-- **How long it waits.** A fixed six seconds had no evidence behind it. The wait now follows the patient's own pace, and every wait is recorded so it can be studied.
+- **How a hint arrives.** Neglect can affect hearing, so a bell from the left may be missed, or heard on the wrong side. There is now a 20-second sound check, a choice of bell, light or both, and a bell you can make softer, louder or switch off (Dr. Brigitte Kaufmann, University of Lucerne, and a neuropsychologist who leads a neurovisual service).
+- **How long it waits.** A fixed six seconds had no evidence behind it. The wait now follows the person's own pace, and every wait is recorded so it can be studied.
 - **Where the search started,** which can show neglect even when nothing is missed (Azouvi et al., 2002), after Dr. Peii Chen of the Kessler Foundation asked us to define and measure neglect before anything else. She also asked how someone with hemianopia but no neglect would score, so one now plays on our test bench.
-- **Which hand was used,** and a wider gap in the broken lamps, which looked too much like the whole ones (Dr. Shay Ofir-Geva, Loewenstein Rehabilitation Medical Center).
+- **Which hand was used,** and a wider gap in the broken ones, which looked too much like the whole ones (Dr. Shay Ofir-Geva, Loewenstein Rehabilitation Medical Center).
 - **Maps compared over time,** not single sessions (Dr. Ivan De Boi and colleagues, University of Antwerp).
-- **One plain line at the end,** for someone who would miss the neglected side of the picture too.
+- **One plain line at the end,** for someone who would miss that side of the picture too.
 - **Plain words about the odds.** Dr. Edwin Dalmaijer (University of Bristol) pointed out that many attempts to treat neglect haven't worked well. Purna says so.
 
-Every reply, and what it changed, is on the [About page](https://purna.byharsh.cv/about#feedback). It's feedback on a design, not an endorsement.
+Every reply, and what it changed, is on the [About page](/about#feedback). It's feedback on a design, not an endorsement.
 
 ## What's proven, and what isn't
 
-| Proven so far | Not yet known |
-|---|---|
-| The scoring follows published cancellation-test methods, and hundreds of automated tests check it on every change | How a round feels to a stroke survivor |
-| With simulated players, not patients, the measures separate a typical search, a left-neglect search, an object-neglect search and a right-neglect search on 200 layouts each. They don't read a field cut without neglect as neglect | How real people with hemianopia but no neglect score. Any pilot should include them |
-| Nothing flashes more than three times a second | Whether Purna's numbers agree with the Bells Test, the Apples Test or the Catherine Bergego Scale |
-| Every page passes automated accessibility checks | Whether practising with Purna changes anything in daily life |
+### Proven so far
 
-The full numbers are on [Results so far](#results), and every source is on [Research](#research).
+- The scoring follows published cancellation-test methods, and hundreds of automated tests check it on every change.
+- With simulated players, not patients, the measures separate a typical search, neglect of the left, neglect of the left of each thing, and neglect of the right, on 200 layouts each. They don't read a missing field without neglect as neglect.
+- Nothing flashes more than three times a second.
+- Every page passes automated accessibility checks.
 
-## Safety and who it isn't for
+### Not yet known
 
-Purna is for adults whose neglect has already been assessed by a clinician. Anyone who has had a seizure asks their doctor first. Someone sits nearby, and the round stops at any discomfort. The [safety guide](#safety) is what families read first.
+- How a round feels to a stroke survivor.
+- How real people with hemianopia but no neglect score. Any pilot should include them.
+- Whether Purna's numbers agree with the Bells Test, the Apples Test or the Catherine Bergego Scale.
+- Whether practising with Purna changes anything in daily life.
+
+The full numbers are on [Results so far](results.md), and every source is in [The library](research.md).
+
+## Safety, and who it isn't for
+
+Purna is for adults whose neglect has already been assessed by a clinician. Anyone who has had a seizure asks their doctor first. Someone sits nearby, and the round stops at any discomfort. The [safety page](safety.md) is what families read first.
 
 ## Privacy, in short
 
-- No microphone or location. No camera either, unless someone switches on *Turn with your head*, and then the picture never leaves the device. Nothing leaves the browser until the family presses Save.
+- No microphone, no location. No camera either, unless someone switches on **Turn with your head**, and then the picture never leaves the device. Nothing leaves the browser until the family presses Save.
 - No real names needed: the family chooses the name on the page.
-- Your link is read-only, works for 7 days, and the family can stop it at any time.
-- "Delete everything" removes all of it at once. Details are on the [privacy page](#privacy).
+- Your link lets you read, write notes and set the next round. It works for 7 days, and the family can stop it at any time.
+- **Delete everything** removes all of it at once. Details are on the [privacy page](privacy.md).
 
 ## Questions we'd most like your view on
 
-1. Which of these measures would you look at between visits, and which would you ignore?
-2. What would make you stop a patient's home practice, and how should Purna tell the family?
+1. Which of these measures would you look at between visits, and which would you leave out?
+2. What would make you stop someone's practice at home, and how should Purna tell the family?
 3. What's the right first round: Easy with a 4-second hint, or something else?
 4. Which standard assessment would you want Purna compared with first?
 5. For right neglect after a left-hemisphere stroke, often with aphasia, is a wordless task like this useful to you?
@@ -80,5 +101,3 @@ Purna is for adults whose neglect has already been assessed by a clinician. Anyo
 ## Get in touch
 
 Write to [harshbhx@gmail.com](mailto:harshbhx@gmail.com). Harsh answers every message. The code is open at [github.com/harshbhx/purna](https://github.com/harshbhx/purna).
-
-Last reviewed: 22 December 2026.

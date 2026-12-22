@@ -1,42 +1,80 @@
-// The public pages in a real browser: the living table, every page's one job, links, languages, phones.
+// The public pages in a real browser: the film at the top, every page's one job, links, languages, phones.
 import { expect, test, type Page } from "@playwright/test";
+import { PAGES as ALL } from "../scripts/pages";
 import { sendDemoSessions, watchConsole } from "./helpers";
 
-const PAGES = ["/", "/for-families", "/for-therapists", "/devices", "/about", "/family"];
+const PAGES = ALL.filter((p) => !p.hidden && !["/play", "/xr", "/docs", "/install"].includes(p.path)).map((p) => p.path);      // those four have their own tests
 const spill = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+/** Goes to a point of the film, from 0 at its start to 1 at its end, and waits for the picture to catch up. */
+const film = async (page: Page, p: number) => {
+  await page.evaluate((k) => { const s = document.getElementById("story")!; window.scrollTo({ top: s.offsetTop + k * (s.offsetHeight - innerHeight), behavior: "instant" }); }, p);
+  await page.waitForTimeout(900);
+};
+const line = (page: Page, i: number) => page.locator(`[data-line="${i}"]`);
 
-test("home opens on the table, half lit; the hint comes, the left catches, and the CSP stays strict", async ({ page }) => {
+test("home opens on the plate: turn it, he eats the rest, and the whole home is behind it", async ({ page }) => {
   const problems = watchConsole(page);
   const res = await page.goto("/");
   const csp = res!.headers()["content-security-policy"];
   expect(csp).toContain("default-src 'self'");
   expect(csp).toContain("script-src 'self'");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("Look left.");
-  await expect(page.locator("#honest-label")).toHaveText("A practice tool, not a medical device. Not yet tried with patients.");
-  await expect(page.locator(".lamp-table")).toHaveAttribute("data-live", "on", { timeout: 20_000 });
-  await expect(page.locator("#hero-caption")).toHaveText(/Purna means whole/, { timeout: 25_000 });
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("He left half his plate.");
   await expect(page.locator("#start")).toHaveAttribute("href", "/play");
-  await expect(page.locator("#film")).toHaveAttribute("href", /youtu\.be/);
+  await expect(page.locator("#story")).toHaveAttribute("data-on", "true", { timeout: 20_000 });       // the moving picture has taken over from the still one
+  await expect(line(page, 0)).toHaveCSS("opacity", "1");
+  await page.getByRole("button", { name: "Turn the plate" }).click();
+  await expect(line(page, 1)).toHaveCSS("opacity", "1", { timeout: 15_000 });
+  await expect(line(page, 0)).toHaveCSS("opacity", "0");
+  await film(page, 0.7);
+  await expect(line(page, 2)).toHaveCSS("opacity", "1");
+  await film(page, 1);
+  await expect(line(page, 3)).toHaveCSS("opacity", "1");
+  await expect(page.locator("#honest-label")).toHaveText("A practice tool, not a medical device. Not yet tried with patients.");
+  await expect(page.locator("#honest-label")).toBeInViewport();
   expect(problems).toEqual([]);
 });
 
-test("with reduced motion the table waits, and a tap still lights a lamp", async ({ page }) => {
+test("a mouse can take the plate by its edge and turn it", async ({ page, isMobile }) => {
+  test.skip(isMobile, "on a phone, up and down scrolls");
+  await page.goto("/");
+  await expect(page.locator("#story")).toHaveAttribute("data-on", "true", { timeout: 20_000 });
+  const { width: w, height: h } = page.viewportSize()!, r = 11 * (Math.min(h * 0.86, w * 0.5) / 27), [x, y] = [w * 0.715, h * 0.535];
+  await page.mouse.move(x - r, y);
+  await page.mouse.down();
+  for (let a = 180; a <= 330; a += 10) await page.mouse.move(x + r * Math.cos((a * Math.PI) / 180), y + r * Math.sin((a * Math.PI) / 180));
+  await page.mouse.up();
+  const at = await page.evaluate(() => scrollY / (document.getElementById("story")!.offsetHeight - innerHeight));
+  expect(at).toBeGreaterThan(0.13);
+  expect(at).toBeLessThan(0.24);
+});
+
+test("with reduced motion the same four lines stand still, each with its picture", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  const table = page.locator(".lamp-table");
-  await expect(table).toHaveAttribute("data-live", "on", { timeout: 20_000 });
-  await page.waitForTimeout(1000);
-  await expect(page.locator("#hero-caption")).toHaveText(/Half the table is still dark/);
+  for (const i of [0, 1, 2, 3]) await expect(line(page, i)).toHaveCSS("opacity", "1");
+  await expect(page.locator(".story-film")).toBeHidden();
+  await expect(page.getByRole("button", { name: "Turn the plate" })).toBeHidden();
+  expect(await page.evaluate(() => { const s = document.getElementById("story")!; return s.offsetHeight / innerHeight; })).toBeLessThan(6);
+});
+
+test("without scripts, the public pages still say everything", async ({ browser }) => {
+  const c = await browser.newContext({ javaScriptEnabled: false }), page = await c.newPage();
+  for (const path of ["/", "/for-families", "/science"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByRole("contentinfo")).toContainText("not a medical device");
+  }
+  await c.close();
 });
 
 test("every public page opens cleanly, says what Purna isn't, and never scrolls sideways", async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(150_000);
   const problems = watchConsole(page);
+  await page.emulateMedia({ reducedMotion: "reduce" });
   for (const path of PAGES) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-    await expect(page.getByRole("contentinfo")).toContainText("not a medical device");
-    await expect(page.locator("body")).not.toContainText(/judge/i);
+    await expect(page.locator("body")).toContainText("not a medical device");
     for (const width of [320, 390, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       expect(await spill(page), `${path} at ${width}`).toBeLessThanOrEqual(0);
@@ -46,8 +84,9 @@ test("every public page opens cleanly, says what Purna isn't, and never scrolls 
 });
 
 test("every link on the public pages leads somewhere, and every picture loads", async ({ page, request }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(120_000);
   const seen = new Set<string>();
+  await page.emulateMedia({ reducedMotion: "reduce" });
   for (const path of PAGES) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -64,54 +103,45 @@ test("every link on the public pages leads somewhere, and every picture loads", 
 });
 
 test("links in emails sent before the new site still land in the right place", async ({ page }) => {
-  for (const [old, now] of [["/#families", "/for-families"], ["/#therapists", "/for-therapists"], ["/#code", "/family"], ["/#get", "/devices"], ["/#feedback", "/about#feedback"], ["/#research", "/docs#research"], ["/#try", "/play"]]) {
+  for (const [old, now] of [["/#families", "/for-families"], ["/#therapists", "/for-therapists"], ["/#code", "/family"], ["/#get", "/devices"], ["/#feedback", "/about#feedback"], ["/#research", "/docs/research"], ["/#try", "/play"]]) {
     await page.goto("about:blank");
     await page.goto(old);
     await expect(page, old).toHaveURL(new RegExp(now.replace("/", "\\/") + "$"));
   }
 });
 
-test("the line test: mark the middle, then see where someone with neglect would", async ({ page }) => {
+test("the breakfast test: count the blueberries, and see what left the table", async ({ page }) => {
   await page.goto("/");
-  const line = page.getByRole("slider", { name: "A line. Mark its middle." });
-  await line.scrollIntoViewIfNeeded();
-  const box = (await line.boundingBox())!;
-  await line.click({ position: { x: box.width * 0.4, y: box.height / 2 } });
-  await expect(page.locator("#line-test")).toContainText("20% off, to the left");
-  await expect(page.locator("#line-test")).toContainText("To them, this is the middle");
+  const it = page.locator("#notice");
+  await it.scrollIntoViewIfNeeded();
+  await it.getByRole("button", { name: "Start counting" }).click();
+  await expect(it.getByText("How many were there?")).toBeVisible({ timeout: 20_000 });
+  await it.getByRole("button", { name: "12" }).click();
+  await expect(it).toContainText("There were eleven.");
+  await expect(it).toContainText("four things left the table");
+  for (const x of ["The tea", "The glasses", "The pills", "The phone"]) await expect(it.getByText(x, { exact: true })).toBeVisible();
+});
+
+test("the line test: mark the middle, then see where someone with neglect would", async ({ page }) => {
+  await page.goto("/science");
+  const slider = page.getByRole("slider", { name: "A line. Mark its middle." });
+  await slider.scrollIntoViewIfNeeded();
+  const box = (await slider.boundingBox())!;
+  await slider.click({ position: { x: box.width * 0.4, y: box.height / 2 } });
+  await expect(page.getByText("You’re 20% left of the middle.")).toBeVisible();
+  await expect(page.getByText(/feels sure it’s the middle/)).toBeVisible();
   await page.getByRole("button", { name: "Try again" }).click();
-  await expect(page.locator("#line-test")).toContainText("Tap or click anywhere on the line");
+  await expect(page.getByText(/feels sure it’s the middle/)).toHaveCount(0);
 });
 
 test("every form field has a label", async ({ page }) => {
-  for (const path of ["/for-families", "/family", "/devices"]) {
+  for (const path of ["/", "/family", "/devices", "/for-therapists"]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     const unlabelled = await page.$$eval("input, textarea, select", (els) =>
       els.filter((e) => !e.closest("label") && !(e.id && document.querySelector(`label[for="${e.id}"]`))).map((e) => e.outerHTML));
     expect(unlabelled, path).toEqual([]);
   }
-});
-
-test("the example opens a labelled demo dashboard and a round's replay", async ({ page }) => {
-  const problems = watchConsole(page);
-  await page.goto("/for-families");
-  await page.getByRole("link", { name: "Open an example" }).click();
-  await expect(page.getByRole("heading", { name: /Papa.s practice/ })).toBeVisible();
-  await expect(page.locator("#demo-badge")).toBeVisible();
-  await expect(page.getByText(/made-up rounds/)).toBeVisible();
-  await expect(page.locator("#earlier .session-card")).toHaveCount(5);
-  await expect(page.locator("#trend svg polyline")).toHaveCount(2);
-  await expect(page.getByRole("button", { name: /Share with doctor/ })).toHaveCount(0);
-
-  await page.getByRole("button", { name: "See the search" }).click();
-  const dialog = page.getByRole("dialog");
-  await expect(dialog).toBeVisible();
-  await expect(dialog.locator(".measure").nth(4)).toBeVisible(); // the four measures, plus how it felt
-  await expect(dialog.locator("#detail-replay [role=img]")).toBeVisible();
-  await dialog.getByRole("button", { name: "Close" }).click();
-  await expect(dialog).toBeHidden();
-  expect(problems).toEqual([]);
 });
 
 test("a bad pairing code gets a plain answer", async ({ page }) => {
@@ -122,14 +152,13 @@ test("a bad pairing code gets a plain answer", async ({ page }) => {
   await expect(page.getByRole("alert")).toHaveText("We couldn't find that code. Check it on the glasses.");
 });
 
-test("a code typed on the families page opens their own page, at the top", async ({ page, request }) => {
+test("a code opens their own page, at the top", async ({ page, request }) => {
   const code = await sendDemoSessions(request);
-  await page.goto("/for-families");
+  await page.goto("/family");
   await page.getByLabel("Code", { exact: true }).fill(code);
   await page.getByLabel("What do you call them?").fill("Papa");
   await page.getByRole("button", { name: "Open the page" }).click();
-  await expect(page).toHaveURL(/\/family$/);
-  await expect(page.getByRole("heading", { name: /Papa.s practice/ })).toBeInViewport();
+  await expect(page.getByRole("heading", { name: /Papa/ }).first()).toBeInViewport();
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });
 
@@ -170,35 +199,29 @@ test("the therapist and join pages stay out of search results and don't advertis
   }
 });
 
-test("one language choice covers the public pages and the family's, and lasts", async ({ page }) => {
-  await page.goto("/");
-  await page.locator("#footer-language").selectOption("hi");
-  await expect(page.getByRole("heading", { level: 1, name: "बाईं ओर देखिए।" })).toBeVisible();
-  await page.goto("/family#example");
-  await expect(page.getByRole("heading", { name: "Papa का अभ्यास" })).toBeVisible();
-  await expect(page.locator("html")).toHaveAttribute("lang", "hi");
-  await expect(page.locator("#earlier .session-card").first()).toContainText("बायाँ");
-  for (const width of [320, 390, 768]) {
-    await page.setViewportSize({ width, height: 800 });
-    expect(await spill(page), `dashboard at ${width}`).toBeLessThanOrEqual(0);
-  }
+test("Purna opens in English whatever the browser speaks, and changes when someone asks", async ({ browser }) => {
+  const c = await browser.newContext({ locale: "es-ES" }), page = await c.newPage();
   await page.goto("/about");
-  await expect(page.getByRole("heading", { level: 1, name: "पूर्ण यानी पूरा।" })).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await page.getByRole("contentinfo").getByRole("button", { name: /Language/ }).click();
+  await page.getByRole("button", { name: /Español/ }).or(page.getByRole("menuitemradio", { name: /Español/ })).first().click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "es");
+  await page.goto("/devices");
+  await expect(page.locator("html")).toHaveAttribute("lang", "es");
+  await page.goto("/devices?lang=en");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await c.close();
 });
 
-for (const [locale, h1] of [["es-ES", "Mira a la izquierda."], ["fr-FR", "Regardez à gauche."], ["pt-BR", "Olhe para a esquerda."], ["hi-IN", "बाईं ओर देखिए।"]]) {
-  test.describe(`a browser set to ${locale}`, () => {
-    test.use({ locale });
-    test("opens every public page in its own language, with nothing cut off on a small phone", async ({ page }) => {
-      await page.setViewportSize({ width: 320, height: 640 });
-      await page.goto("/");
-      await expect(page.getByRole("heading", { level: 1, name: h1 })).toBeVisible();
-      for (const path of PAGES) {
-        await page.goto(path);
-        await expect(page.locator("html")).toHaveAttribute("lang", locale.slice(0, 2));
-        expect(await spill(page), path).toBeLessThanOrEqual(0);
-      }
-    });
+for (const lang of ["es", "fr", "pt", "hi"]) {
+  test(`in ${lang}, nothing is cut off on a small phone`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    for (const path of PAGES) {
+      await page.goto(`${path}?lang=${lang}`);
+      await expect(page.locator("html")).toHaveAttribute("lang", lang);
+      expect(await spill(page), path).toBeLessThanOrEqual(0);
+    }
   });
 }
 
@@ -209,17 +232,15 @@ test("about lists what people said, with a link to each change", async ({ page }
   await page.getByRole("button", { name: /^Show all/ }).click();
   await expect(list).toHaveCount(23);
   await expect(page.locator("#feedback")).toContainText("29 wrote back");
-  await expect(page.locator("#feedback")).toContainText("That isn’t an endorsement");
+  await expect(page.locator("#feedback")).toContainText(/isn’t an endorsement|not an endorsement/);
   await expect(list.first().getByRole("link", { name: "#139" })).toHaveAttribute("href", "https://github.com/harshbhx/purna/pull/139");
 });
 
 test("tell me when it's ready: join for a headset, spot the typo, undo, and never leave the page", async ({ page }) => {
   const problems = watchConsole(page);
-  await page.goto("/");
-  await page.getByRole("link", { name: "Tell me when it’s ready" }).click();
-  await expect(page).toHaveURL(/\/devices#tell-me$/);
+  await page.goto("/#tell-me");
   await expect(page.locator("#tell-me")).toBeInViewport();
-  await page.getByText("Samsung Galaxy XR", { exact: false }).last().click();
+  await page.locator("#tell-me").getByText("Samsung Galaxy XR", { exact: false }).click();
   await expect(page.getByRole("radio", { name: /Galaxy/ })).toBeChecked();
   await page.getByLabel("Your email").fill("someone@example.com");
   await page.getByRole("button", { name: "Tell me", exact: true }).click();
@@ -228,4 +249,12 @@ test("tell me when it's ready: join for a headset, spot the typo, undo, and neve
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(page.getByRole("status")).toHaveText("Removed. We won’t write.");
   expect(problems).toEqual([]);
+});
+
+test("the two pages to print, the logo and the kit are really there", async ({ request }) => {
+  for (const [f, type] of [["/print/fridge-card.pdf", "pdf"], ["/print/starting-line.pdf", "pdf"], ["/logos/purna-brand.zip", "zip"], ["/logos/purna-logo.svg", "svg"]] as const) {
+    const r = await request.get(f);
+    expect(r.status(), f).toBe(200);
+    expect(r.headers()["content-type"], f).toContain(type);
+  }
 });

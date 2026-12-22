@@ -52,7 +52,7 @@ export function Brand() {
             <Logo tone="marigold" className="h-auto w-full max-w-[980px]" />
             <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-7">
               <p className="m-0 max-w-[40ch] text-[21px] leading-[1.45] md:text-[24px]">Everything you need to write about Purna, or to put its name next to yours. Use any of it; no need to ask.</p>
-              <Button asChild size="xl"><a href="/brand/purna-brand.zip" download>Download the kit</a></Button>
+              <Button asChild size="xl"><a href="/logos/purna-brand.zip" download>Download the kit</a></Button>
             </div>
           </div>
         </div>
@@ -63,7 +63,7 @@ export function Brand() {
           {LOGOS.map((l) => (
             <figure key={l.file} className="m-0">
               <div className={cn("grid aspect-[4/3] place-items-center rounded-3xl p-[12%] md:rounded-[36px]", l.on)}><Logo tone={l.tone} className="h-auto w-full [--mark-right:#2a1140]" /></div>
-              <figcaption className="mt-3 flex flex-wrap items-center justify-between gap-x-4 text-[17px]"><span className="font-semibold">{l.name}</span><span className="flex gap-4"><a href={`/brand/${l.file}.svg`} download>SVG</a><a href={`/brand/${l.file}.png`} download>PNG</a></span></figcaption>
+              <figcaption className="mt-3 flex flex-wrap items-center justify-between gap-x-4 text-[17px]"><span className="font-semibold">{l.name}</span><span className="flex gap-4"><a href={`/logos/${l.file}.svg`} download>SVG</a><a href={`/logos/${l.file}.png`} download>PNG</a></span></figcaption>
             </figure>
           ))}
         </div>
