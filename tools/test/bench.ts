@@ -19,7 +19,7 @@ const CUED_REACH = -22; // ...unless just cued, and even then not past this
 const HEMI_LEFT_FIND = 1.8; // a hemianopia player takes longer per find on the blind (left) side...
 const HEMI_OVERSHOOT = 10; // ...and turns the head this many degrees further left to bring it into the seeing field
 
-function yawTo(it: Item): number {
+function yawTo(it: { x: number; u: number }): number {
   return yawFromForward(it.x, NEAR_FIELD.centerZ + it.u);
 }
 
@@ -140,4 +140,93 @@ export function runPlayer(player: Player, seed: number, settings?: Partial<Setti
     if (e.phase === "far") e.finish(t + 2 * DT);
   }
   return e.report("2026-12-03T00:00:00.000Z", "s_bench_" + player + "_" + seed);
+}
+
+/**
+ * How one simulated person plays on one day. The players above search like clockwork, which is what the bench needs to
+ * check the arithmetic. The example clinic (family/scripts/make-sample.ts) needs people: the same players, with a pace
+ * that varies, a head that wanders while they're stuck, and a reach that can grow from week to week. Still simulated,
+ * and still played by the real engine.
+ */
+export interface Habits {
+  /** How far past the middle they look toward the missed side on their own, and just after a hint (cm; the table ends at 31). */
+  edge: number;
+  cued: number;
+  /** Seconds from one find to the next: the quickest and the slowest. */
+  pace: [number, number];
+  /** Share of the whole ones within reach that they pass over. */
+  passed?: number;
+  /** Share of the ones broken on the missed side that an object-centred player takes for whole. */
+  fooled?: number;
+  /** How often they touch one already found, each time they're stuck (0 to 1). */
+  repeats?: number;
+  /** How often the hand brushes a broken neighbour just after a find (0 to 1): the engine marks those as possible slips. */
+  strays?: number;
+  /** Line halving: how far the marks lean away from the missed side, as a share of half the line (negative: toward it). */
+  lean?: number;
+  /** They say they're done after this long with nothing found (s). */
+  patience?: number;
+}
+
+/** Plays one round the way a person with these habits might. Same arguments, same round. */
+export function runPerson(player: Player, seed: number, h: Habits, settings?: Partial<Settings>): SessionJson {
+  const right = player === "rightNeglect", hemi = player === "leftHemianopia", neglect = player === "leftNeglect" || right;
+  const m = right ? -1 : 1; // mirrors x and yaw for the right side
+  const e = new PurnaEngine({ seed, ...(right ? { side: "R" as const } : {}), ...settings });
+  const r = rng(seed * 101 + 13), between = (a: number, b: number) => a + (b - a) * r();
+  e.start(0);
+  let t = 0;
+  const step = (yaw: number) => { t = Math.round((t + DT) * 10) / 10; return e.tick(t, yaw); };
+  if (e.phase === "bisect") {
+    e.bisectLines().forEach((l, i) => {
+      const until = t + between(2.4, 4.2), half = (l.x1 - l.x0) / 2;
+      while (t < until) step(0);
+      e.mark(t, i, (l.x0 + l.x1) / 2 + m * ((h.lean ?? 0) + between(-0.05, 0.05)) * half);
+    });
+    while (e.phase === "bisect") step(0);
+  }
+  const items = e.items("near"), wholes = items.filter((i) => i.kind === "whole"), done = new Set<number>();
+  // Each one has its own luck: a little easier or harder to notice than where it stands would say.
+  const luck = new Map(items.map((i) => [i.id, between(-3, 3)])), skip = new Set(wholes.filter(() => r() < (h.passed ?? 0)).map((i) => i.id));
+  const fooled = player === "objectNeglect" ? items.filter((i) => i.kind === "chipped" && i.chip === "L" && r() < (h.fooled ?? 1)) : [];
+  const targets = wholes.concat(fooled), rows = sweepOrder(targets).map((i) => i.id);
+  const away = (i: Item) => -m * i.x + luck.get(i.id)!;  // cm past the middle, toward the missed side
+  let here = { x: m * 27, u: between(-8, 12) }, yaw = 0, aim = neglect ? yawTo(here) : 14, lastHint = -Infinity, lastFind = t, next = t + between(1.2, 2.4);
+  let brush: { at: number; id: number } | null = null;
+  while (e.phase === "near") {
+    const f = step(yaw);
+    if (brush && t >= brush.at) { e.pinch(t, brush.id, yaw); brush = null; }
+    if (f.cue !== "none") { lastHint = t; next = Math.min(next, t + between(0.9, 1.8)); aim = m * between(14, 24); }
+    if (e.phase !== "near") break;
+    yaw += (aim - yaw) * 0.32 + between(-0.7, 0.7);
+    if (t < next) continue;
+    const helped = t - lastHint < 3.6, reach = helped ? h.cued : h.edge;
+    const open = targets.filter((i) => !done.has(i.id) && !skip.has(i.id) && away(i) < reach);
+    if (open.length) {
+      const cost = (i: Item) => (helped && neglect ? -away(i) * 0.4 : 0) + Math.hypot(i.x - here.x, (i.u - here.u) * 1.15) + luck.get(i.id)! * 1.6;
+      const it = neglect ? open.reduce((a, b) => (cost(b) < cost(a) ? b : a)) : open.reduce((a, b) => (rows.indexOf(b.id) < rows.indexOf(a.id) ? b : a));
+      done.add(it.id);
+      here = it;
+      aim = yawTo(it) + (hemi && it.x < 0 ? HEMI_OVERSHOOT : 0);
+      yaw += (aim - yaw) * 0.7;
+      e.pinch(t, it.id, yaw);
+      if (it.kind === "whole") lastFind = t;
+      const beside = r() < (h.strays ?? 0) ? items.find((i) => i.kind === "chipped" && !done.has(i.id) && Math.hypot(i.x - it.x, i.u - it.u) < 11) : undefined;
+      if (beside) { done.add(beside.id); brush = { at: t + 0.7, id: beside.id }; }
+      const then = rows.map((id) => targets.find((i) => i.id === id)!).find((i) => !done.has(i.id));
+      next = t + between(h.pace[0], h.pace[1]) * (hemi && then && then.x < 0 ? HEMI_LEFT_FIND : 1);
+      continue;
+    }
+    // Stuck: the head wanders over the part they attend to, and a hand may go back to one already found.
+    if (t - lastFind > (h.patience ?? 26)) { e.finish(t); break; }
+    aim = yawTo({ x: -m * between(-30, Math.max(-6, h.edge)), u: between(-12, 12) });
+    const lit = e.litIds("near");
+    if (lit.length && r() < (h.repeats ?? 0)) {
+      const id = lit[Math.floor(r() * lit.length)];
+      aim = yawTo(items.find((i) => i.id === id)!);
+      e.pinch(t, id, aim);
+    }
+    next = t + between(1.1, 2.2);
+  }
+  return e.report("2026-12-03T00:00:00.000Z", `s_bench_${player}_${seed}`);
 }

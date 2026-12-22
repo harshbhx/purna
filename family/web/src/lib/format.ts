@@ -23,5 +23,8 @@ export function fmtWhen(iso: string, lang?: L): string {
 
 export const daysSince = (iso: string) => (Date.now() - new Date(iso).getTime()) / DAY;
 export const pct = (x: number | null | undefined) => (x === null || x === undefined ? "–" : Math.round(x * 100) + "%");
-export const fix = (x: number | null | undefined, d = 2) => (x === null || x === undefined ? "–" : Number(x).toFixed(d).replace("-", "−"));
+/** A number to `d` places, with a real minus, and never "−0.00". */
+export const fix = (x: number | null | undefined, d = 2) => { if (x === null || x === undefined) return "–"; const t = Number(x).toFixed(d); return Number(t) === 0 ? t.replace("-", "") : t.replace("-", "−"); };
+/** The same with a plus above zero, for a change or a side. Nothing in front of a zero. */
+export const signed = (x: number | null | undefined, d = 2) => { const t = fix(x, d); return /^[\d.]+$/.test(t) && Number(t) > 0 ? `+${t}` : t; };
 export const titleCase = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);

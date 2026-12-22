@@ -83,10 +83,13 @@ for (const scheme of ["light", "dark"] as const) {
       await expect(doctor.getByRole("heading", { name: "Ba: Purna practice" })).toBeVisible();
       await scan(doctor, "therapist view");
       await doctor.getByRole("button", { name: "Choose it yourself" }).click();
-      await scan(doctor, "therapist view: choosing the next session");
-      await doctor.locator("#table .open-session").nth(1).click();
+      await doctor.locator("#search-steps").click();
+      await doctor.locator("#search-numbers").click();
+      await doctor.locator("#findings-list").getByText("The rule").first().click();
+      await scan(doctor, "therapist view: choosing the next round, with the search in words");
+      await doctor.getByRole("button", { name: "Rename or remove", exact: true }).click();
       await expect(doctor.getByRole("dialog")).toBeVisible();
-      await scan(doctor, "therapist view: one session", "[role=dialog]");
+      await scan(doctor, "therapist view: renaming someone", "[role=dialog]");
       await ctx.close();
     });
 
@@ -121,10 +124,16 @@ for (const scheme of ["light", "dark"] as const) {
       }
     });
 
-    test("the example therapist view, with its new charts and context card", async ({ page }) => {
+    test("the example clinic: its list, and someone on each side", async ({ page }) => {
       await page.goto("/doctor#demo");
-      await expect(page.locator("#reference")).toBeVisible();
-      await scan(page, "example therapist view");
+      await expect(page.locator(".people li")).toHaveCount(4);
+      await scan(page, "example clinic");
+      for (const id of ["rosa", "tom"]) {
+        await page.goto(`/doctor#demo/${id}`);
+        await page.reload();
+        await expect(page.locator("#reference")).toBeVisible();
+        await scan(page, `example clinic: ${id}`);
+      }
     });
 
     test("the example dashboard in Hindi", async ({ page }) => {
@@ -152,8 +161,9 @@ for (const scheme of ["light", "dark"] as const) {
 
     test("the error pages", async ({ page }) => {
       await page.goto("/doctor");
+      await page.getByRole("button", { name: "Open", exact: true }).click();
       await expect(page.getByRole("alert")).toBeVisible();
-      await scan(page, "doctor link without a key");
+      await scan(page, "therapist's page without a link");
       await page.goto("/join");
       await expect(page.locator("#out")).toBeVisible();
       await scan(page, "join without a key");
