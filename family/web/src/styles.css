@@ -225,6 +225,8 @@
 
 /* What sits on the table (components/purna/table-items.tsx) */
 .nt-bowl { fill: oklch(0.44 0.07 42); transition: fill .5s; }
+.nt-open { fill: #241510; opacity: .62; transition: fill .5s, opacity .5s; }
+.nt-lamp.lit .nt-open { fill: #ffc45c; opacity: 1; }
 /* Chipped items share the whole ones' fill: they differ only in shape (the gap), never in colour. */
 .nt-flame { fill: #ffb23f; opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; transform: scale(.4); transition: opacity .35s, transform .45s; }
 .nt-glow { fill: url(#nt-glow); opacity: 0; transition: opacity .6s; }
@@ -232,7 +234,7 @@
 .nt-lamp.lit .nt-flame { filter: drop-shadow(0 0 1.2px oklch(0.9 0.12 80)); }
 .nt-lamp.lit .nt-flame { opacity: 1; transform: scale(1); }
 .nt-lamp.lit .nt-glow { opacity: .85; }
-@media (prefers-reduced-motion: reduce) { .nt-flame, .nt-glow, .nt-bowl { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .nt-flame, .nt-glow, .nt-bowl, .nt-open { transition: none; } }
 
 /* Replay */
 .diya-lit { fill: var(--flame); }

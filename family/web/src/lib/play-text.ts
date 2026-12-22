@@ -1,0 +1,139 @@
+// The words of a round (/play), in the visitor's language. Short on purpose: people who play may tire quickly, or find
+// reading hard after a stroke. The settings are for therapists and stay in English, like the therapist's page.
+import type { Lang } from "./lang";
+import type { Side } from "../../../../Assets/Scripts/Core/PurnaTypes";
+
+export interface PlayText {
+  /** The table, for a screen reader. */
+  table: string; whole: string; done: string; broken: (s: Side) => string;
+  h: string; hOther: string; lede: string; ledeOther: string; start: string; starting: string; sound: (s: Side) => string; care: string; careLink: string; settings: string;
+  ask: string; no: string; yes: string; skip: string;
+  first: string; firstOther: string; lookL: string; lookR: string; pause: string; paused: string; pausedB: string; on: string; finish: string; rest: string;
+  bell: (s: Side) => string; bellAhead: string; light: (s: Side) => string;
+  feelH: string; fine: string; tired: string; dizzy: string; fineB: string; tiredB: string; dizzyB: string;
+  see: string;
+  result: (l: number, lt: number, r: number, rt: number) => string; all: string; none: string; simple: (n: number, all: boolean) => string;
+  more: string; fewer: string;
+  seeLine: string; seeMissed: string; replay: string; again: string; therapist: string; numbers: string; private: string;
+  saveH: string; saveB: string; saveName: string; saveNamePh: string; save: string; saving: string; saveTo: (name: string) => string; saved: (name: string) => string; open: string; saveFail: string;
+}
+
+const side = <T,>(s: Side, left: T, right: T) => (s === "R" ? right : left);
+
+export const PLAY: Record<Lang, PlayText> = {
+  en: {
+    table: "The table. The left and right arrow keys look around, up and down pick a lamp, Enter lights it, and P pauses.",
+    whole: "Whole", done: "Done", broken: (s) => `Broken on the ${side(s, "left", "right")}`,
+    h: "Find the whole lamps.", hOther: "Find the whole ones.",
+    lede: "Light every whole lamp and leave the broken ones. Look on both sides of the table.", ledeOther: "Tap every whole one and leave the broken ones. Look on both sides of the table.",
+    start: "Start", starting: "Getting the table ready…", sound: (s) => `Turn the sound on if you can. If you’re stuck, a bell rings from the ${side(s, "left", "right")}.`,
+    care: "Practising after a stroke? Have someone sit with you.", careLink: "Read this first", settings: "Settings",
+    ask: "One of these is whole. Tap it.", no: "That one has a piece missing. Try the other one.", yes: "That’s it. Now find them all.", skip: "Skip",
+    first: "Light every whole lamp. Drag to look around.", firstOther: "Tap every whole one. Drag to look around.",
+    lookL: "Look left", lookR: "Look right", pause: "Pause", paused: "Paused", pausedB: "Take your time. Nothing counts down.", on: "Carry on", finish: "Finish here",
+    rest: "You’ve been practising for about ten minutes. A short rest helps.",
+    bell: (s) => `A bell rings from the ${side(s, "left", "right")}.`, bellAhead: "A bell rings from straight ahead.", light: (s) => `Light comes from the ${side(s, "left", "right")}.`,
+    feelH: "How did that feel?", fine: "Fine", tired: "Tired", dizzy: "Dizzy",
+    fineB: "Good.", tiredB: "Thanks for saying. Rest now. The next round stays at the same level.",
+    dizzyB: "Stop for today, and sit or lie down until it passes. If it’s sudden or severe, or comes with weakness, numbness, trouble speaking or a drooping face, call your local emergency number now. These can be signs of a stroke.",
+    result: (l, lt, r, rt) => `You found ${l} of ${lt} on the left and ${r} of ${rt} on the right.`, all: "You found them all, on both sides.", none: "Thank you for practising.",
+    see: "See how it went", simple: (n, all) => (n === 0 ? "Thank you for practising today." : all ? `You found all ${n}. Well done.` : `You found ${n} today. Well done.`),
+    more: "Next time there are more to find.", fewer: "Next time there are fewer to find.",
+    seeLine: "The line is your search, in order.", seeMissed: "The rings are the ones still waiting.", replay: "Play it back", again: "Play again", therapist: "Show a therapist", numbers: "All the numbers",
+    private: "Nothing has left this browser.",
+    saveH: "Keep this for your family", saveB: "Make a private page where your family can follow every round, on any phone. No account needed.", saveName: "What do they call you?", saveNamePh: "Dad", save: "Make our page", saving: "Saving…",
+    saveTo: (n) => `Save to ${n}’s page`, saved: (n) => `Saved to ${n}’s page.`, open: "Open the page", saveFail: "That didn’t save. Check your connection and try again.",
+  },
+  es: {
+    table: "La mesa. Las flechas izquierda y derecha miran alrededor, arriba y abajo eligen una lámpara, Intro la enciende y P hace una pausa.",
+    whole: "Entero", done: "Hecho", broken: (s) => `Roto por la ${side(s, "izquierda", "derecha")}`,
+    h: "Encuentra las lámparas enteras.", hOther: "Encuentra los enteros.",
+    lede: "Enciende todas las lámparas enteras y deja las rotas. Mira a los dos lados de la mesa.", ledeOther: "Toca todos los enteros y deja los rotos. Mira a los dos lados de la mesa.",
+    start: "Empezar", starting: "Preparando la mesa…", sound: (s) => `Activa el sonido si puedes. Si te atascas, suena una campana desde la ${side(s, "izquierda", "derecha")}.`,
+    care: "¿Practicas después de un ictus? Que alguien se siente contigo.", careLink: "Lee esto antes (en inglés)", settings: "Ajustes",
+    ask: "Una de estas está entera. Tócala.", no: "A esa le falta un trozo. Prueba con la otra.", yes: "Eso es. Ahora encuéntralas todas.", skip: "Saltar",
+    first: "Enciende todas las lámparas enteras. Arrastra para mirar alrededor.", firstOther: "Toca todos los enteros. Arrastra para mirar alrededor.",
+    lookL: "Mirar a la izquierda", lookR: "Mirar a la derecha", pause: "Pausa", paused: "En pausa", pausedB: "Tómate tu tiempo. No hay cuenta atrás.", on: "Seguir", finish: "Terminar aquí",
+    rest: "Llevas unos diez minutos practicando. Un descanso corto ayuda.",
+    bell: (s) => `Suena una campana desde la ${side(s, "izquierda", "derecha")}.`, bellAhead: "Suena una campana justo enfrente.", light: (s) => `Llega luz desde la ${side(s, "izquierda", "derecha")}.`,
+    feelH: "¿Qué tal te has sentido?", fine: "Bien", tired: "Con cansancio", dizzy: "Con mareo",
+    fineB: "Muy bien.", tiredB: "Gracias por decirlo. Descansa ahora. La próxima ronda sigue en el mismo nivel.",
+    dizzyB: "Para por hoy y siéntate o túmbate hasta que se pase. Si es repentino o fuerte, o viene con debilidad, entumecimiento, dificultad para hablar o la cara caída, llama ya a tu número local de emergencias. Pueden ser señales de un ictus.",
+    result: (l, lt, r, rt) => `Has encontrado ${l} de ${lt} a la izquierda y ${r} de ${rt} a la derecha.`, all: "Lo has encontrado todo, a los dos lados.", none: "Gracias por practicar.",
+    see: "Ver cómo fue", simple: (n, all) => (n === 0 ? "Gracias por practicar hoy." : all ? `Has encontrado los ${n}. Muy bien.` : `Hoy has encontrado ${n}. Muy bien.`),
+    more: "La próxima vez habrá más que encontrar.", fewer: "La próxima vez habrá menos que encontrar.",
+    seeLine: "La línea es tu búsqueda, en orden.", seeMissed: "Los anillos marcan lo que aún espera.", replay: "Verlo otra vez", again: "Jugar otra vez", therapist: "Enseñárselo a un terapeuta (en inglés)", numbers: "Todos los números",
+    private: "Nada ha salido de este navegador.",
+    saveH: "Guárdalo para tu familia", saveB: "Crea una página privada donde tu familia pueda seguir cada ronda, en cualquier teléfono. Sin cuenta.", saveName: "¿Cómo te llaman?", saveNamePh: "Papá", save: "Crear nuestra página", saving: "Guardando…",
+    saveTo: (n) => `Guardar en la página de ${n}`, saved: (n) => `Guardado en la página de ${n}.`, open: "Abrir la página", saveFail: "No se guardó. Revisa tu conexión e inténtalo de nuevo.",
+  },
+  fr: {
+    table: "La table. Les flèches gauche et droite regardent autour, haut et bas choisissent une lampe, Entrée l’allume et P met en pause.",
+    whole: "Entier", done: "Fait", broken: (s) => `Cassé à ${side(s, "gauche", "droite")}`,
+    h: "Trouvez les lampes entières.", hOther: "Trouvez les objets entiers.",
+    lede: "Allumez toutes les lampes entières et laissez les cassées. Regardez des deux côtés de la table.", ledeOther: "Touchez tous les objets entiers et laissez les abîmés. Regardez des deux côtés de la table.",
+    start: "Commencer", starting: "La table se prépare…", sound: (s) => `Mettez le son si vous pouvez. Si vous êtes bloqué, une cloche sonne depuis la ${side(s, "gauche", "droite")}.`,
+    care: "Vous vous entraînez après un AVC ? Demandez à quelqu’un de rester avec vous.", careLink: "À lire d’abord (en anglais)", settings: "Réglages",
+    ask: "L’une des deux est entière. Touchez-la.", no: "Il manque un morceau à celle-là. Essayez l’autre.", yes: "C’est ça. Maintenant, trouvez-les toutes.", skip: "Passer",
+    first: "Allumez toutes les lampes entières. Faites glisser pour regarder autour.", firstOther: "Touchez tous les objets entiers. Faites glisser pour regarder autour.",
+    lookL: "Regarder à gauche", lookR: "Regarder à droite", pause: "Pause", paused: "En pause", pausedB: "Prenez votre temps. Il n’y a pas de compte à rebours.", on: "Continuer", finish: "Terminer ici",
+    rest: "Vous vous entraînez depuis une dizaine de minutes. Une courte pause aide.",
+    bell: (s) => `Une cloche sonne depuis la ${side(s, "gauche", "droite")}.`, bellAhead: "Une cloche sonne droit devant.", light: (s) => `La lumière vient de la ${side(s, "gauche", "droite")}.`,
+    feelH: "Comment vous sentez-vous ?", fine: "Bien", tired: "Fatigué", dizzy: "Étourdi",
+    fineB: "Très bien.", tiredB: "Merci de l’avoir dit. Reposez-vous. La prochaine partie reste au même niveau.",
+    dizzyB: "Arrêtez pour aujourd’hui et restez assis ou allongé jusqu’à ce que ça passe. Si c’est soudain ou violent, ou accompagné de faiblesse, d’engourdissement, de difficulté à parler ou d’un visage qui tombe, appelez tout de suite votre numéro d’urgence local. Ce peuvent être les signes d’un AVC.",
+    result: (l, lt, r, rt) => `Vous en avez trouvé ${l} sur ${lt} à gauche et ${r} sur ${rt} à droite.`, all: "Vous avez tout trouvé, des deux côtés.", none: "Merci de vous être entraîné.",
+    see: "Voir le résultat", simple: (n, all) => (n === 0 ? "Merci de vous être entraîné aujourd’hui." : all ? `Vous avez trouvé les ${n}. Bravo.` : `Vous en avez trouvé ${n} aujourd’hui. Bravo.`),
+    more: "La prochaine fois, il y en aura plus à trouver.", fewer: "La prochaine fois, il y en aura moins à trouver.",
+    seeLine: "La ligne, c’est votre recherche, dans l’ordre.", seeMissed: "Les anneaux montrent ce qui attend encore.", replay: "Revoir", again: "Rejouer", therapist: "Montrer à un thérapeute (en anglais)", numbers: "Tous les chiffres",
+    private: "Rien n’a quitté ce navigateur.",
+    saveH: "Gardez-le pour votre famille", saveB: "Créez une page privée où votre famille peut suivre chaque partie, sur n’importe quel téléphone. Sans compte.", saveName: "Comment vous appellent-ils ?", saveNamePh: "Papa", save: "Créer notre page", saving: "Enregistrement…",
+    saveTo: (n) => `Enregistrer sur la page de ${n}`, saved: (n) => `Enregistré sur la page de ${n}.`, open: "Ouvrir la page", saveFail: "Rien n’a été enregistré. Vérifiez votre connexion et réessayez.",
+  },
+  pt: {
+    table: "A mesa. As setas esquerda e direita olham em volta, para cima e para baixo escolhem uma lamparina, Enter acende e P pausa.",
+    whole: "Inteiro", done: "Feito", broken: (s) => `Quebrado à ${side(s, "esquerda", "direita")}`,
+    h: "Encontre as lamparinas inteiras.", hOther: "Encontre os inteiros.",
+    lede: "Acenda todas as lamparinas inteiras e deixe as quebradas. Olhe dos dois lados da mesa.", ledeOther: "Toque em todos os inteiros e deixe os quebrados. Olhe dos dois lados da mesa.",
+    start: "Começar", starting: "Preparando a mesa…", sound: (s) => `Ligue o som, se puder. Se travar, um sino toca do lado ${side(s, "esquerdo", "direito")}.`,
+    care: "Está praticando depois de um AVC? Peça para alguém ficar com você.", careLink: "Leia isto antes (em inglês)", settings: "Ajustes",
+    ask: "Uma destas está inteira. Toque nela.", no: "Falta um pedaço nessa. Tente a outra.", yes: "Isso mesmo. Agora encontre todas.", skip: "Pular",
+    first: "Acenda todas as lamparinas inteiras. Arraste para olhar em volta.", firstOther: "Toque em todos os inteiros. Arraste para olhar em volta.",
+    lookL: "Olhar para a esquerda", lookR: "Olhar para a direita", pause: "Pausar", paused: "Em pausa", pausedB: "Vá com calma. Não há contagem regressiva.", on: "Continuar", finish: "Terminar aqui",
+    rest: "Você está praticando há uns dez minutos. Um descanso curto ajuda.",
+    bell: (s) => `Um sino toca do lado ${side(s, "esquerdo", "direito")}.`, bellAhead: "Um sino toca bem à frente.", light: (s) => `A luz vem do lado ${side(s, "esquerdo", "direito")}.`,
+    feelH: "Como você se sentiu?", fine: "Bem", tired: "Com cansaço", dizzy: "Com tontura",
+    fineB: "Que bom.", tiredB: "Obrigado por contar. Descanse agora. A próxima rodada continua no mesmo nível.",
+    dizzyB: "Pare por hoje e fique sentado ou deitado até passar. Se for repentino ou forte, ou vier com fraqueza, dormência, dificuldade para falar ou rosto caído, ligue agora para o número de emergência local. Podem ser sinais de AVC.",
+    result: (l, lt, r, rt) => `Você encontrou ${l} de ${lt} à esquerda e ${r} de ${rt} à direita.`, all: "Você encontrou tudo, dos dois lados.", none: "Obrigado por praticar.",
+    see: "Ver como foi", simple: (n, all) => (n === 0 ? "Obrigado por praticar hoje." : all ? `Você encontrou todos os ${n}. Muito bem.` : `Você encontrou ${n} hoje. Muito bem.`),
+    more: "Na próxima vez, haverá mais para encontrar.", fewer: "Na próxima vez, haverá menos para encontrar.",
+    seeLine: "A linha é a sua busca, em ordem.", seeMissed: "Os anéis mostram o que ainda espera.", replay: "Ver de novo", again: "Jogar de novo", therapist: "Mostrar a um terapeuta (em inglês)", numbers: "Todos os números",
+    private: "Nada saiu deste navegador.",
+    saveH: "Guarde para a sua família", saveB: "Crie uma página privada onde a família acompanha cada rodada, em qualquer celular. Sem conta.", saveName: "Como chamam você?", saveNamePh: "Papai", save: "Criar nossa página", saving: "Salvando…",
+    saveTo: (n) => `Salvar na página de ${n}`, saved: (n) => `Salvo na página de ${n}.`, open: "Abrir a página", saveFail: "Não foi salvo. Confira sua conexão e tente de novo.",
+  },
+  hi: {
+    table: "मेज़। बाएँ और दाएँ तीर से इधर-उधर देखिए, ऊपर और नीचे से दीया चुनिए, Enter से जलाइए और P से रोकिए।",
+    whole: "साबुत", done: "हो गया", broken: (s) => `${side(s, "बाईं", "दाईं")} ओर से टूटा`,
+    h: "साबुत दीये ढूँढिए।", hOther: "साबुत वाले ढूँढिए।",
+    lede: "हर साबुत दीया जलाइए और टूटे हुए छोड़ दीजिए। मेज़ के दोनों तरफ़ देखिए।", ledeOther: "हर साबुत वाले को छुइए और टूटे हुए छोड़ दीजिए। मेज़ के दोनों तरफ़ देखिए।",
+    start: "शुरू करें", starting: "मेज़ तैयार हो रही है…", sound: (s) => `हो सके तो आवाज़ चालू रखिए। अटक जाएँ तो ${side(s, "बाईं", "दाईं")} ओर से घंटी बजेगी।`,
+    care: "स्ट्रोक के बाद अभ्यास कर रहे हैं? किसी को अपने साथ बैठाइए।", careLink: "पहले यह पढ़िए (अंग्रेज़ी में)", settings: "सेटिंग्स",
+    ask: "इनमें से एक साबुत है। उसे छुइए।", no: "उसका एक टुकड़ा टूटा हुआ है। दूसरा छूकर देखिए।", yes: "बिल्कुल सही। अब सारे ढूँढिए।", skip: "छोड़ें",
+    first: "हर साबुत दीया जलाइए। इधर-उधर देखने के लिए खींचिए।", firstOther: "हर साबुत वाले को छुइए। इधर-उधर देखने के लिए खींचिए।",
+    lookL: "बाईं ओर देखें", lookR: "दाईं ओर देखें", pause: "रोकें", paused: "रुका हुआ है", pausedB: "आराम से। कोई समय नहीं गिना जा रहा।", on: "आगे बढ़ें", finish: "यहीं ख़त्म करें",
+    rest: "आप क़रीब दस मिनट से अभ्यास कर रहे हैं। थोड़ा आराम अच्छा रहेगा।",
+    bell: (s) => `${side(s, "बाईं", "दाईं")} ओर से घंटी बजी।`, bellAhead: "ठीक सामने से घंटी बजी।", light: (s) => `${side(s, "बाईं", "दाईं")} ओर से रोशनी आ रही है।`,
+    feelH: "कैसा लगा?", fine: "ठीक", tired: "थकान", dizzy: "चक्कर",
+    fineB: "बहुत अच्छा।", tiredB: "बताने के लिए धन्यवाद। अब आराम कीजिए। अगला राउंड इसी स्तर पर रहेगा।",
+    dizzyB: "आज के लिए रुक जाइए, और ठीक होने तक बैठे या लेटे रहिए। अगर चक्कर अचानक या तेज़ है, या साथ में कमज़ोरी, सुन्नपन, बोलने में दिक़्क़त या चेहरा लटकना है, तो अभी अपने यहाँ के आपातकालीन नंबर पर फ़ोन कीजिए। ये स्ट्रोक के लक्षण हो सकते हैं।",
+    result: (l, lt, r, rt) => `आपको बाईं ओर ${lt} में से ${l} और दाईं ओर ${rt} में से ${r} मिले।`, all: "आपको दोनों तरफ़ सारे मिल गए।", none: "अभ्यास करने के लिए धन्यवाद।",
+    see: "नतीजा देखें", simple: (n, all) => (n === 0 ? "आज अभ्यास करने के लिए धन्यवाद।" : all ? `आपको सभी ${n} मिल गए। बहुत अच्छा।` : `आज आपको ${n} मिले। बहुत अच्छा।`),
+    more: "अगली बार ढूँढने के लिए ज़्यादा होंगे।", fewer: "अगली बार ढूँढने के लिए कम होंगे।",
+    seeLine: "यह रेखा आपकी खोज है, क्रम से।", seeMissed: "घेरे वे हैं जो अब भी रुके हैं।", replay: "फिर से देखें", again: "फिर से खेलें", therapist: "थेरेपिस्ट को दिखाएँ (अंग्रेज़ी में)", numbers: "सारे आँकड़े",
+    private: "इस ब्राउज़र से कुछ बाहर नहीं गया है।",
+    saveH: "इसे परिवार के लिए रखिए", saveB: "एक निजी पेज बनाइए, जहाँ परिवार किसी भी फ़ोन पर हर राउंड देख सके। अकाउंट की ज़रूरत नहीं।", saveName: "वे आपको क्या बुलाते हैं?", saveNamePh: "पापा", save: "हमारा पेज बनाएँ", saving: "सेव हो रहा है…",
+    saveTo: (n) => `${n} के पेज पर सेव करें`, saved: (n) => `${n} के पेज पर सेव हो गया।`, open: "पेज खोलें", saveFail: "सेव नहीं हुआ। अपना इंटरनेट देखें और फिर कोशिश करें।",
+  },
+};

@@ -1,29 +1,27 @@
-// What sits on the table, drawn as SVG: a clay lamp, whole or broken, and a cup and an apple in the same style.
+// What sits on the table, drawn flat (SVG): a clay lamp, whole or broken, and a cup and an apple in the same style.
 import type { ItemJson } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 type Drawable = Pick<ItemJson, "id" | "x" | "u" | "kind" | "chip"> & { scale?: number };
 const place = (it: Drawable) => `translate(${it.x} ${it.u})${it.scale && it.scale !== 1 ? ` scale(${it.scale})` : ""}`;
 
+// A round clay lamp, the same left and right, so the only thing that differs is a missing piece. The broken one is the
+// same lamp in the same clay with one side gone from the rim to the foot: shape tells them apart, never colour.
+const BOWL = "M-3.4,-0.8 C-3.4,1.5 -1.9,2.7 0,2.7 C1.9,2.7 3.4,1.5 3.4,-0.8 C3.4,-1.5 1.9,-2 0,-2 C-1.9,-2 -3.4,-1.5 -3.4,-0.8 Z";
+const OPEN = "M-2.75,-0.85 C-2.75,-0.4 -1.5,-0.05 0,-0.05 C1.5,-0.05 2.75,-0.4 2.75,-0.85 C2.75,-1.3 1.5,-1.55 0,-1.55 C-1.5,-1.55 -2.75,-1.3 -2.75,-0.85 Z";
+const BOWL_BROKEN = "M-0.9,-1.94 L-1.35,-1.35 L-0.85,-0.8 L-1.75,-0.2 L-1.3,0.45 L-2.3,1 L-2.05,1.95 C-1.4,2.45 -0.75,2.7 0,2.7 C1.9,2.7 3.4,1.5 3.4,-0.8 C3.4,-1.5 1.9,-2 0,-2 C-0.3,-2 -0.6,-1.98 -0.9,-1.94 Z";
+const OPEN_BROKEN = "M-0.75,-1.5 L-1,-1.3 L-0.45,-0.75 L-1.05,-0.15 C-0.7,-0.08 -0.35,-0.05 0,-0.05 C1.5,-0.05 2.75,-0.4 2.75,-0.85 C2.75,-1.3 1.5,-1.55 0,-1.55 C-0.25,-1.55 -0.5,-1.53 -0.75,-1.5 Z";
+
 export function Lamp({ it, lit }: { it: Drawable; lit: boolean }) {
-  if (it.kind === "whole") {
-    return (
-      <g className={cn("nt-lamp", lit && "lit")} transform={place(it)} data-id={it.id}>
-        <circle className="nt-glow" cx="0" cy="-0.6" r="7" />
-        <path className="nt-bowl" d="M-3.1,-0.2 Q-2.6,2.3 0,2.4 Q2.6,2.3 3.1,-0.2 L4.2,-0.9 L2.6,-0.9 Q0,-1.6 -2.6,-0.9 Z" />
-        <path className="nt-flame" d="M0,-5.6 C1.3,-3.6 1.4,-2 0,-1.1 C-1.4,-2 -1.3,-3.6 0,-5.6 Z" />
-      </g>
-    );
-  }
-  // The same lamp, filled in the same clay, with a wide wedge missing: the rim is gone from just past the middle
-  // down to the shoulder. Whole and chipped differ only in shape, never in colour or fill, so finding the chipped
-  // ones takes looking at each side of each lamp, not telling colours apart. A gap on the right takes the spout.
-  const d = it.chip === "L"
-    ? "M-0.9,-1.15 Q0.6,-1.45 2.6,-0.9 L4.2,-0.9 L3.1,-0.2 Q2.6,2.3 0,2.4 Q-1.95,2.33 -2.72,0.9 Z"
-    : "M0.9,-1.15 Q-0.6,-1.45 -2.6,-0.9 L-3.1,-0.2 Q-2.6,2.3 0,2.4 Q1.95,2.33 2.72,0.9 Z";
+  const broken = it.kind === "chipped";
   return (
-    <g className="nt-lamp nt-chip" transform={place(it)} data-id={it.id}>
-      <path className="nt-bowl" d={d} />
+    <g className={cn("nt-lamp", broken && "nt-chip", lit && !broken && "lit")} transform={place(it)} data-id={it.id}>
+      {!broken && <circle className="nt-glow" cx="0" cy="-0.6" r="7" />}
+      <g transform={broken && it.chip === "R" ? "scale(-1 1)" : undefined}>
+        <path className="nt-bowl" d={broken ? BOWL_BROKEN : BOWL} />
+        <path className="nt-open" d={broken ? OPEN_BROKEN : OPEN} />
+      </g>
+      {!broken && <path className="nt-flame" d="M0,-6 C1.3,-3.9 1.45,-2.2 0,-1.1 C-1.45,-2.2 -1.3,-3.9 0,-6 Z" />}
     </g>
   );
 }

@@ -1,0 +1,210 @@
+// The table you play on, in GLSL. Same light, flames, glow and tone curve as the pictures on the site (lib/gl.ts), but
+// worked out live: any layout, any lamp lit, from any angle. Lengths are centimetres; light is linear.
+import { FLAME } from "@/lib/gl";
+
+export const MAX_LIT = 24, MAX_ITEMS = 48;
+/** The part of the table the light map covers (cm): x from, z from, width, depth. */
+export const MAP = [-56, -40, 112, 80];
+/** The wall stands this far behind the middle of the table. */
+export const WALL_Z = -37;
+const HEAD = `#version 300 es
+precision highp float; precision highp int;
+const vec3 GOLD = vec3(1.0, 0.56, 0.22), MOON = vec3(0.5, 0.66, 1.0), DAY = vec3(1.0, 0.86, 0.70);
+const vec4 MAP = vec4(${MAP.map((x) => x.toFixed(1)).join(", ")}); const float WALL_Z = ${WALL_Z.toFixed(1)};
+const float FLAME_Y = 0.52;                       // the middle of the flame, for a lamp 1 cm across
+`;
+const NOISE = `
+float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * f * (f * (f * 6. - 15.) + 10.);
+  return mix(mix(hash(i), hash(i + vec2(1., 0.)), f.x), mix(hash(i + vec2(0., 1.)), hash(i + vec2(1., 1.)), f.x), f.y); }
+float fbm(vec2 p, int n, float rough){ float a = 1., s = 0., w = 0.; for (int i = 0; i < 9; i++) { if (i >= n) break; s += a * noise(p); w += a; a *= rough; p = p * 2.03 + 17.17; } return s / w; }
+`;
+
+/** Oiled hardwood in long boards, drawn once into a texture: colour in rgb (square root), grain in alpha. */
+export const WOOD = HEAD + NOISE + `
+in vec2 vUv; out vec4 o; uniform vec4 uArea;
+void main(){
+  vec2 p = uArea.xy + vUv * uArea.zw;
+  float b = p.y / 17.2 + 0.37, id = floor(b), r = hash(vec2(id * 7.3 + 1.7, 3.1));
+  vec2 q = vec2(p.x * 0.022 + r * 9., p.y * 1.15 + r * 31.);
+  q.y += 1.5 * (fbm(vec2(p.x * 0.017 + r * 5., p.y * 0.10), 3, 0.5) - 0.5) * 3.;
+  float g = fbm(q, 8, 0.70);
+  g = clamp((g - 0.5) * 1.35 + 0.5, 0., 1.);
+  float pores = fbm(vec2(p.x * 0.32, p.y * 9.0), 3, 0.7);
+  vec3 c = mix(vec3(0.040, 0.0175, 0.0075), vec3(0.092, 0.044, 0.019), smoothstep(0.18, 0.46, g));
+  c = mix(c, vec3(0.155, 0.078, 0.034), smoothstep(0.46, 0.66, g));
+  c = mix(c, vec3(0.225, 0.122, 0.055), smoothstep(0.66, 0.90, g));
+  c *= mix(0.62, 1.0, smoothstep(0.30, 0.66, pores)) * mix(0.86, 1.12, r);
+  float gap = smoothstep(0.5 - 0.016, 0.5 - 0.005, abs(fract(b) - 0.5));
+  c = mix(c, vec3(0.006, 0.003, 0.0015), gap);
+  o = vec4(sqrt(c * 3.), g * (1. - gap));
+}`;
+
+/** The table from above: how much lamplight reaches each point (r), and how open it is to the rest of the room (g). */
+export const LIGHT_MAP = HEAD + `
+in vec2 vUv; out vec4 o;
+uniform int uN; uniform vec4 uLamp[${MAX_LIT}]; uniform int uM; uniform vec4 uItem[${MAX_ITEMS}];
+void main(){
+  vec2 p = MAP.xy + vUv * MAP.zw;
+  float open = 1., e = 0.;
+  for (int j = 0; j < ${MAX_ITEMS}; j++) { if (j >= uM) break;
+    float d = max(length(p - uItem[j].xy) / uItem[j].z - 0.15, 0.) / 0.25;
+    open *= 1. - uItem[j].w * 0.86 * exp(-d * d); }
+  for (int i = 0; i < ${MAX_LIT}; i++) { if (i >= uN) break;
+    vec4 L = uLamp[i]; vec2 v = p - L.xy; float h = FLAME_Y * L.w, vv = dot(v, v), d2 = vv + h * h;
+    float a = L.z * h / (d2 * sqrt(d2)) * smoothstep(0.55, 1.65, sqrt(vv) / L.w);          // the lamp's own bowl shades its foot
+    for (int j = 0; j < ${MAX_ITEMS}; j++) { if (j >= uM) break;                            // the other bowls throw long soft shadows
+      vec2 b = uItem[j].xy - L.xy; float t = dot(b, v) / max(vv, 1e-3);
+      if (dot(b, b) < 0.5 || t <= 0. || t >= 1.) continue;
+      float s = uItem[j].z, q = length(b - v * t) / s, hh = h * (1. - t) / s;
+      a *= 1. - uItem[j].w * smoothstep(0.58, 0.34, q) * smoothstep(0.40, 0.22, hh); }
+    e += a; }
+  o = vec4(e, open, 0., 1.);
+}`;
+
+const SEE = `
+uniform mat4 uInv; uniform vec3 uEye;
+/** The point of the room behind a pixel. w: 0 table, 1 wall. */
+vec4 behind(vec2 uv){
+  vec4 f = uInv * vec4(uv * 2. - 1., 1., 1.); vec3 r = normalize(f.xyz / f.w - uEye);
+  float t = r.y < -1e-4 ? -uEye.y / r.y : 1e6, w = r.z < -1e-4 ? (WALL_Z - uEye.z) / r.z : 1e6;
+  return t < w ? vec4(uEye + r * t, 0.) : vec4(uEye + r * w, 1.);
+}`;
+
+/** Drawn at half size, because it's soft: each flame's streak on the polished wood, and lamplight on the wall. */
+export const SHEEN = HEAD + SEE + `
+in vec2 vUv; out vec4 o; uniform int uN; uniform vec4 uLamp[${MAX_LIT}];
+void main(){
+  vec4 at = behind(vUv); vec3 p = at.xyz; float s = 0.;
+  if (at.w > 0.5) {
+    for (int i = 0; i < ${MAX_LIT}; i++) { if (i >= uN) break;
+      vec3 d = vec3(uLamp[i].x, FLAME_Y * uLamp[i].w, uLamp[i].y) - p; float dd = dot(d, d); s += uLamp[i].z * d.z / (dd * sqrt(dd)); }
+  } else {
+    vec3 V = normalize(uEye - p);
+    for (int i = 0; i < ${MAX_LIT}; i++) { if (i >= uN) break;
+      vec3 d = vec3(uLamp[i].x, FLAME_Y * 1.12 * uLamp[i].w, uLamp[i].y) - p; float dd = dot(d, d); vec3 L = d / sqrt(dd), H = normalize(V + L);
+      const float ax = 0.115, az = 0.30;                                                    // the grain runs across, so highlights stretch toward you
+      float k = (H.x * H.x) / (ax * ax) + (H.z * H.z) / (az * az) + H.y * H.y, D = 1. / (3.14159 * ax * az * k * k);
+      float F = 0.045 + 0.955 * pow(1. - max(dot(V, H), 0.), 5.), nl = max(L.y, 0.), nv = max(V.y, 0.05);
+      float hide = smoothstep(0.55, 0.95, length(p.xz - uLamp[i].xy) / uLamp[i].w);
+      s += uLamp[i].z / dd * D * F * nl * 0.25 / mix(nl * nv, 1., 0.12) * hide * 5.0; }
+  }
+  o = vec4(s, 0., 0., 1.);
+}`;
+
+/** Wood, wall, the light on them, and the ring round a picked lamp. */
+export const ROOM = HEAD + NOISE + SEE + `
+in vec2 vUv; out vec4 o;
+uniform sampler2D uMap, uSheen, uWood; uniform vec4 uArea; uniform float uMoon, uDay, uGlow; uniform vec3 uBeam; uniform vec4 uRing; uniform float uTurn;
+float panes(vec2 p){                                                                        // moonlight through a window, two panes by three
+  vec2 q = p / vec2(9.5, 10.5), f = abs(fract(q) - 0.5); vec2 e = smoothstep(vec2(0.0), vec2(0.55), q) * smoothstep(vec2(2., 3.), vec2(1.45, 2.45), q);
+  return e.x * e.y * smoothstep(0.5, 0.36, f.x) * smoothstep(0.5, 0.38, f.y);
+}
+void main(){
+  vec4 at = behind(vUv); vec3 p = at.xyz; float sheen = texture(uSheen, vUv).r; vec3 c;
+  float beam = uBeam.x * smoothstep(uBeam.y + 16., uBeam.y - 16., p.x * uBeam.z);           // the hint: light from one end of the table
+  if (at.w > 0.5) {
+    float n = fbm(p.xy * vec2(0.05, 0.06) + 3., 5, 0.6);
+    vec3 lime = mix(vec3(0.150, 0.128, 0.112), vec3(0.262, 0.230, 0.200), n);
+    c = lime * (GOLD * (sheen + uGlow * 0.05) + MOON * uMoon * (0.10 + 0.9 * panes(vec2(p.x + 33. + p.y * 0.18, p.y - 9.))) + GOLD * beam * 1.1 * exp(-p.y / 34.) + DAY * uDay * 1.3);
+    c *= smoothstep(0.0, 2.2, p.y) * 0.96 + 0.04;
+  } else {
+    vec4 w = texture(uWood, (p.xz - uArea.xy) / uArea.zw); vec3 alb = w.rgb * w.rgb / 3.;
+    float fine = noise(vec2(p.x * 0.7, p.z * 17.)); alb *= 0.86 + 0.28 * fine;
+    vec2 m = texture(uMap, (p.xz - MAP.xy) / MAP.zw).rg; float open = m.g;
+    c = alb * (GOLD * (m.r * 1.5 + uGlow * 0.10 * open) + MOON * uMoon * open * 0.8 + GOLD * beam * open * 1.6 + DAY * uDay * open * 3.0);
+    c += GOLD * sheen * (0.55 + 0.75 * w.a) * (0.82 + 0.36 * fine);
+    vec3 V = normalize(uEye - p); float F = 0.03 + 0.9 * pow(1. - V.y, 5.);
+    c += F * open * (GOLD * uGlow * 0.05 + GOLD * beam * 0.6 * (0.4 + w.a) + MOON * uMoon * 0.05 + DAY * uDay * 0.22);
+    c *= smoothstep(WALL_Z + 0.2, WALL_Z + 1.9, p.z) * 0.97 + 0.03;                          // the gap behind the table
+    if (uRing.z > 0.) {
+      vec2 d = p.xz - uRing.xy; float r = length(d), px = fwidth(r) + 0.02;
+      float ring = smoothstep(0.17 + px, 0.17 - px * 0.2, abs(r - uRing.z));
+      float a = atan(d.x, -d.y) / 6.28318; a = a < 0. ? a + 1. : a;
+      ring *= uTurn < 0. ? 1. : mix(0.22, 1., step(a, uTurn));
+      c = mix(c, vec3(1.25, 1.12, 0.86), ring * uRing.w);
+    }
+  }
+  o = vec4(c, 1.);
+}`;
+
+export const MESH_VS = HEAD + `
+in vec3 aPos; in vec3 aNor; in vec2 aMat; in vec4 iPlace; in vec4 iState;
+uniform mat4 uVP; out vec3 vP; out vec3 vN; out vec3 vL; flat out vec2 vMat; out float vChip; flat out vec4 vPlace; flat out vec4 vState;
+void main(){
+  float s = iPlace.z, a = iState.z, ca = cos(a), sa = sin(a);
+  vec3 p = aPos, n = aNor; vL = p;
+  if (aMat.x > 4.5 && aMat.x < 5.5) p *= iState.x > 0.02 ? vec3(1., mix(0.35, 1., min(iState.x, 1.)), 1.) : vec3(0.);     // tea rises as the cup fills
+  p = vec3(ca * p.x - sa * p.y, sa * p.x + ca * p.y, p.z); n = vec3(ca * n.x - sa * n.y, sa * n.x + ca * n.y, n.z);   // a small rock when a broken one is tapped
+  p.y += abs(sa) * 0.2;
+  vP = vec3(iPlace.x, 0., iPlace.y) + p * s; vN = n; vMat = aMat; vChip = aMat.y; vPlace = iPlace; vState = iState;
+  gl_Position = uVP * vec4(vP, 1.);
+}`;
+
+export const MESH = HEAD + NOISE + `
+in vec3 vP; in vec3 vN; in vec3 vL; flat in vec2 vMat; in float vChip; flat in vec4 vPlace; flat in vec4 vState; out vec4 o;
+uniform int uN; uniform vec4 uLamp[${MAX_LIT}]; uniform sampler2D uMap; uniform vec3 uEye, uBeam; uniform float uMoon, uDay, uGlow, uCut, uClear;
+void main(){
+  if (uCut != 0. && (vP.x - vPlace.x) * uCut < -0.06 * vPlace.z) discard;                   // "feel neglect", strong: half of every object is gone
+  int m = int(vMat.x + 0.5); float lit = vState.x, s = vPlace.z; vec3 V = normalize(uEye - vP), N = normalize(vN); if (dot(N, V) < 0. && m != 0) N = -N;
+  float n = fbm(vL.xz * 7. + vL.y * vec2(9., -6.) + vPlace.xy, 5, 0.62);
+  vec3 alb; float shine = 0.; 
+  if (m == 0) { alb = mix(vec3(0.30, 0.108, 0.050), vec3(0.47, 0.200, 0.098), smoothstep(0.3, 0.72, n)); alb = mix(alb, vec3(0.56, 0.30, 0.18) * (0.82 + 0.36 * n), vChip); alb *= 0.97 + 0.03 * sin(vL.y * 210. + n * 5.); }
+  else if (m == 1) { alb = vec3(0.045, 0.018, 0.004); shine = 1.; }
+  else if (m == 2) alb = vec3(0.5, 0.46, 0.38);
+  else if (m == 3) { alb = mix(vec3(0.30, 0.022, 0.012), vec3(0.50, 0.16, 0.03), smoothstep(0.55, 0.85, fbm(vec2(atan(vL.x, vL.z) * 9., vL.y * 5.), 3, 0.6)) * 0.55); alb = mix(alb, vec3(0.80, 0.66, 0.38), vChip); alb = mix(alb, vec3(0.85, 0.42, 0.05), lit * 0.75); shine = 0.35 * (1. - vChip); }
+  else if (m == 4) { alb = mix(vec3(0.62, 0.57, 0.49), vec3(0.50, 0.40, 0.31), vChip); shine = 0.45 * (1. - vChip); }
+  else if (m == 5) { alb = mix(vec3(0.42, 0.38, 0.32), vec3(0.20, 0.055, 0.012), lit); shine = lit; }
+  else alb = vec3(0.10, 0.05, 0.02);
+  bool lamp = m <= 2;
+  // Light from the other lamps, which the near wall of a bowl hides from its inside.
+  float inside = lamp ? smoothstep(0.02, -0.25, dot(N, normalize(vec3(vL.x, 0.0001, vL.z)))) : 0., deep = mix(1., smoothstep(0.02, ${(2.4 / 7.88).toFixed(3)}, vL.y), inside);
+  float e = 0., hi = 0.;
+  for (int i = 0; i < ${MAX_LIT}; i++) { if (i >= uN) break;
+    vec3 d = vec3(uLamp[i].x, FLAME_Y * uLamp[i].w, uLamp[i].y) - vP; float dd = dot(d, d); vec2 g = uLamp[i].xy - vPlace.xy;
+    vec3 L = d / sqrt(dd); float nl = max(dot(N, L), 0.);
+    if (dot(g, g) < 0.5) {                                                                  // its own flame
+      if (lamp) { float wall = m == 0 ? max(inside, smoothstep(0.27, 0.30, vL.y)) : 1.; e += uLamp[i].z * (nl * 0.85 + 0.15) / (dd + 0.02 * s * s) * wall * 0.5; }
+      hi += shine * uLamp[i].z * pow(max(dot(N, normalize(L + V)), 0.), 90.) / dd * 5.;
+    } else { e += uLamp[i].z * nl / dd * deep; hi += shine * uLamp[i].z * pow(max(dot(N, normalize(L + V)), 0.), 60.) / dd * 1.2; }
+  }
+  float open = mix(0.35, 1., smoothstep(0.0, 0.22, vL.y)) * deep, up = N.y * 0.5 + 0.5;
+  float side = max(dot(N, normalize(vec3(-uBeam.z, 0.35, 0.25))), 0.) * uBeam.x * smoothstep(uBeam.y + 16., uBeam.y - 16., vP.x * uBeam.z);
+  float bounce = texture(uMap, (vP.xz - MAP.xy) / MAP.zw).r * 0.16 * (1. - up) + (lamp ? lit * 0.35 * smoothstep(0.30, 0.0, vL.y) * (1. - inside) * 0.35 : 0.);
+  vec3 c = alb * (GOLD * (e + bounce + uGlow * 0.16 * open + side * 2.4 * deep) + MOON * uMoon * open * (0.35 + 0.65 * up) * 0.9 + DAY * uDay * open * (0.5 + 1.0 * up) * 2.6 + uClear * open * up);
+  // Thin clay lets a little of the flame through at the rim.
+  if (m == 0) c += lit * vec3(1.0, 0.34, 0.08) * 0.55 * smoothstep(0.17, 0.30, vL.y) * (1. - inside) * (1. - vChip);
+  if (m == 2) c += lit * vec3(1.0, 0.62, 0.28) * 5.;
+  if (m == 1) { float rr = length(vL.xz); c += lit * vec3(1.0, 0.37, 0.055) * mix(1.25, 0.20, smoothstep(0.04, 0.40, rr)); }
+  float F = 0.04 + 0.96 * pow(1. - max(dot(N, V), 0.), 5.);
+  c += shine * F * (GOLD * uGlow * 0.25 + MOON * uMoon * 0.25 + DAY * uDay * 1.6) + GOLD * hi * 0.05;
+  if (m >= 3) { vec3 R = reflect(-V, N); c += shine * DAY * uDay * 2.2 * smoothstep(0.82, 0.97, dot(R, normalize(vec3(-0.35, 0.86, 0.2)))); }
+  c *= 1. + vState.w * 0.7;                                                                 // the lamp under the pointer
+  o = vec4(c * vState.y, vState.y);
+}`;
+
+export const FLAME_VS = HEAD + `
+in vec2 p; in vec4 iPlace; in vec4 iState; uniform mat4 uVP; uniform vec3 uRight, uUp; uniform float uKind, uAbove; out vec2 vL; flat out float vLit; flat out float vSeed; flat out float vSeen;
+void main(){
+  float s = iPlace.z, tall = (uKind < 0.5 ? 0.42 : 0.95) * s * mix(1., 0.4, uAbove); vec3 base = vec3(iPlace.x, (uKind < 0.5 ? 0.372 : 0.62) * s, iPlace.y);
+  vec3 r = uRight, u = normalize(mix(vec3(0., 1., 0.), uUp, 0.45 + 0.55 * uAbove));
+  vL = vec2(p.x * 0.72, mix(-0.3, 1.35, p.y * 0.5 + 0.5)); vLit = iState.x; vSeen = iState.y; vSeed = fract(iPlace.x * 0.37 + iPlace.y * 0.71);
+  gl_Position = uVP * vec4(base + (r * vL.x + u * vL.y) * tall, 1.);
+}`;
+/** Flames over lamps; a little steam over full cups. */
+export const FLAMES = HEAD + NOISE + FLAME + `
+in vec2 vL; flat in float vLit; flat in float vSeed; flat in float vSeen; out vec4 o; uniform float uT, uKind;
+void main(){
+  if (uKind < 0.5) { vec4 f = flame(vL, vLit, vSeed, uT); o = vec4(f.rgb, f.a * 0.85) * vSeen; return; }
+  vec2 q = vec2(vL.x + 0.10 * sin(vL.y * 5. - uT * 0.9 + vSeed * 6.), vL.y); float up = clamp(q.y, 0., 1.);
+  float a = smoothstep(0.30, 0.0, abs(q.x) - 0.05 * up) * smoothstep(0., 0.2, up) * smoothstep(1., 0.35, up) * smoothstep(0.35, 0.75, noise(vec2(q.x * 5. + vSeed * 9., q.y * 4. - uT * 0.55)));
+  a *= 0.30 * min(vLit, 1.) * vSeen; o = vec4(vec3(1.0, 0.95, 0.88) * a, a);
+}`;
+
+/** Darkens what lies outside the window of the glasses, so there's always more table to turn to. */
+export const WINDOW = HEAD + `
+in vec2 vUv; out vec4 o; uniform float uWindow, uDim;
+void main(){
+  vec2 q = abs(vUv * 2. - 1.); float a = smoothstep(uWindow * 1.45, uWindow * 0.86, q.x); a = mix(0.035, 1., a);
+  a *= 1. - 0.45 * smoothstep(0.55, 1.15, q.y); o = vec4(vec3(a * uDim), 1.);
+}`;
