@@ -26,6 +26,11 @@ Everything must be green before a pull request. CI runs the same, and also fails
 4. **Nothing flashes.** Nothing in the Lens or on the site may change brightness more than three times a second.
 5. **Privacy by default.** No analytics, no third-party scripts, no new personal data without a reason written in the privacy page.
 6. **Accessible or it doesn't merge.** New screens get an axe scan in `e2e/a11y.spec.ts` in light and dark.
+7. **It looks and talks like Purna.** Colours, type, the flower and the words we use are in [`docs/brand`](docs/brand/README.md).
+
+## Words are welcome too
+
+Most of what families read is Markdown: the guides and the help pages in [`family/web/src/content`](family/web/src/content). [How to write one](docs/README.md#writing-a-guide-or-a-help-page). A guide needs a source for every claim, and if you're a clinician and something is off, that's the contribution we need most.
 
 ## Pull requests
 
