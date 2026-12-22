@@ -154,8 +154,8 @@ export function Xr() {
           </div>
         )}
 
-        {stage === "start" && (
-          <div className={cn("relative landscape:min-h-dvh", !told && "invisible")}>
+        {stage === "start" && told && (
+          <div className="relative landscape:min-h-dvh">
             <div className="play-shade absolute inset-0" aria-hidden="true" />
             <div id="xr-setup" className="wrap relative flex flex-col justify-start pt-[92px] pb-[120px] landscape:min-h-dvh landscape:justify-center landscape:pt-24 landscape:pb-10">
               <div className="flex max-w-[34rem] flex-col items-start landscape:max-w-[min(34rem,54vw)] [&_p]:text-pretty">
