@@ -1,0 +1,10 @@
+// Words in front of the dimmed table: the pause, how a round felt, the sound check.
+import type { KeyboardEvent, ReactNode } from "react";
+
+export function Over({ id, role, labelled, lang, onKeyDown, children }: { id?: string; role?: string; labelled?: string; lang?: string; onKeyDown?: (e: KeyboardEvent) => void; children: ReactNode }) {
+  return (
+    <div id={id} role={role} aria-labelledby={labelled} lang={lang} onKeyDown={onKeyDown} className="absolute inset-0 z-20 animate-[fade-in_.3s_ease-out] overflow-y-auto bg-[rgb(13_9_7/0.78)]">
+      <div className="flex min-h-full flex-col items-center justify-center gap-4 px-5 py-8 text-center">{children}</div>
+    </div>
+  );
+}

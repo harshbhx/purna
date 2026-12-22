@@ -44,15 +44,21 @@ void main(){
   o = vec4(c / 12. + texture(uAdd, vUv).rgb * uTint, 1.);
 }`;
 
-const FINAL = `#version 300 es
-precision highp float; in vec2 vUv; out vec4 o; uniform sampler2D uScene; uniform sampler2D uBloom;
-float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
-void main(){
-  vec3 c = texture(uScene, vUv).rgb + texture(uBloom, vUv).rgb * 0.075;
+/** GLSL: `toScreen(c)`, from light to what a screen shows. */
+export const TONE = `
+vec3 toScreen(vec3 c){
   float mx = max(c.r, max(c.g, c.b));
   c = mix(c, vec3(mx), smoothstep(3.0, 30.0, mx) * 0.55);         // the hottest parts lose colour first, as on film
   c = (c * (2.51 * c + 0.03)) / (c * (2.43 * c + 0.59) + 0.14);
-  c = pow(clamp(c, 0., 1.), vec3(1. / 2.2));
+  return pow(clamp(c, 0., 1.), vec3(1. / 2.2));
+}`;
+
+const FINAL = `#version 300 es
+precision highp float; in vec2 vUv; out vec4 o; uniform sampler2D uScene; uniform sampler2D uBloom;
+float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+${TONE}
+void main(){
+  vec3 c = toScreen(texture(uScene, vUv).rgb + texture(uBloom, vUv).rgb * 0.075);
   c += (hash(vUv * vec2(1920., 1080.)) - .5) / 255. * 1.6;         // a breath of noise, so dark walls don't band
   o = vec4(c, 1.);
 }`;

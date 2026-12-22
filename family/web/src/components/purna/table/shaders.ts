@@ -7,13 +7,13 @@ export const MAX_LIT = 24, MAX_ITEMS = 48;
 export const MAP = [-56, -40, 112, 80];
 /** The wall stands this far behind the middle of the table. */
 export const WALL_Z = -37;
-const HEAD = `#version 300 es
+export const HEAD = `#version 300 es
 precision highp float; precision highp int;
 const vec3 GOLD = vec3(1.0, 0.56, 0.22), MOON = vec3(0.5, 0.66, 1.0), DAY = vec3(1.0, 0.86, 0.70);
 const vec4 MAP = vec4(${MAP.map((x) => x.toFixed(1)).join(", ")}); const float WALL_Z = ${WALL_Z.toFixed(1)};
 const float FLAME_Y = 0.52;                       // the middle of the flame, for a lamp 1 cm across
 `;
-const NOISE = `
+export const NOISE = `
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * f * (f * (f * 6. - 15.) + 10.);
   return mix(mix(hash(i), hash(i + vec2(1., 0.)), f.x), mix(hash(i + vec2(0., 1.)), hash(i + vec2(1., 1.)), f.x), f.y); }
@@ -71,51 +71,66 @@ vec4 behind(vec2 uv){
   return t < w ? vec4(uEye + r * t, 0.) : vec4(uEye + r * w, 1.);
 }`;
 
-/** Drawn at half size, because it's soft: each flame's streak on the polished wood, and lamplight on the wall. */
-export const SHEEN = HEAD + SEE + `
-in vec2 vUv; out vec4 o; uniform int uN; uniform vec4 uLamp[${MAX_LIT}];
-void main(){
-  vec4 at = behind(vUv); vec3 p = at.xyz; float s = 0.;
-  if (at.w > 0.5) {
-    for (int i = 0; i < ${MAX_LIT}; i++) { if (i >= uN) break;
-      vec3 d = vec3(uLamp[i].x, FLAME_Y * uLamp[i].w, uLamp[i].y) - p; float dd = dot(d, d); s += uLamp[i].z * d.z / (dd * sqrt(dd)); }
-  } else {
-    vec3 V = normalize(uEye - p);
-    for (int i = 0; i < ${MAX_LIT}; i++) { if (i >= uN) break;
-      vec3 d = vec3(uLamp[i].x, FLAME_Y * 1.12 * uLamp[i].w, uLamp[i].y) - p; float dd = dot(d, d); vec3 L = d / sqrt(dd), H = normalize(V + L);
-      const float ax = 0.115, az = 0.30;                                                    // the grain runs across, so highlights stretch toward you
-      float k = (H.x * H.x) / (ax * ax) + (H.z * H.z) / (az * az) + H.y * H.y, D = 1. / (3.14159 * ax * az * k * k);
-      float F = 0.045 + 0.955 * pow(1. - max(dot(V, H), 0.), 5.), nl = max(L.y, 0.), nv = max(V.y, 0.05);
-      float hide = smoothstep(0.55, 0.95, length(p.xz - uLamp[i].xy) / uLamp[i].w);
-      s += uLamp[i].z / dd * D * F * nl * 0.25 / mix(nl * nv, 1., 0.12) * hide * 5.0; }
-  }
-  o = vec4(s, 0., 0., 1.);
+/** What the flames do to a surface: their light on a wall that faces `n`, and each one's streak on the polished wood. */
+export const FLAMELIGHT = `
+uniform int uN; uniform vec4 uLamp[${MAX_LIT}];
+float onWall(vec3 p, vec3 n){
+  float s = 0.;
+  for (int i = 0; i < ${MAX_LIT}; i++) { if (i >= uN) break;
+    vec3 d = vec3(uLamp[i].x, FLAME_Y * uLamp[i].w, uLamp[i].y) - p; float dd = dot(d, d); s += uLamp[i].z * max(dot(d, n), 0.) / (dd * sqrt(dd)); }
+  return s;
+}
+float onWood(vec3 p, vec3 eye){
+  float s = 0.; vec3 V = normalize(eye - p);
+  for (int i = 0; i < ${MAX_LIT}; i++) { if (i >= uN) break;
+    vec3 d = vec3(uLamp[i].x, FLAME_Y * 1.12 * uLamp[i].w, uLamp[i].y) - p; float dd = dot(d, d); vec3 L = d / sqrt(dd), H = normalize(V + L);
+    const float ax = 0.115, az = 0.30;                                                      // the grain runs across, so highlights stretch toward you
+    float k = (H.x * H.x) / (ax * ax) + (H.z * H.z) / (az * az) + H.y * H.y, D = 1. / (3.14159 * ax * az * k * k);
+    float F = 0.045 + 0.955 * pow(1. - max(dot(V, H), 0.), 5.), nl = max(L.y, 0.), nv = max(V.y, 0.05);
+    float hide = smoothstep(0.55, 0.95, length(p.xz - uLamp[i].xy) / uLamp[i].w);
+    s += uLamp[i].z / dd * D * F * nl * 0.25 / mix(nl * nv, 1., 0.12) * hide * 5.0; }
+  return s;
 }`;
 
-/** Wood, wall, the light on them, and the ring round a picked lamp. */
-export const ROOM = HEAD + NOISE + SEE + `
+/** Drawn at half size, because it's soft: the flames on the wood and on the wall. */
+export const SHEEN = HEAD + SEE + FLAMELIGHT + `
 in vec2 vUv; out vec4 o;
-uniform sampler2D uMap, uSheen, uWood; uniform vec4 uArea; uniform float uMoon, uDay, uGlow; uniform vec3 uBeam; uniform vec4 uRing; uniform float uTurn;
+void main(){ vec4 at = behind(vUv); o = vec4(at.w > 0.5 ? onWall(at.xyz, vec3(0., 0., 1.)) : onWood(at.xyz, uEye), 0., 0., 1.); }`;
+
+/** The two surfaces of the room, lit: a lime-washed wall and the oiled wood of the table. Their `shine` comes from FLAMELIGHT. */
+export const SURFACES = `
+uniform sampler2D uMap, uWood; uniform vec4 uArea; uniform float uMoon, uDay, uGlow; uniform vec3 uBeam;
 float panes(vec2 p){                                                                        // moonlight through a window, two panes by three
   vec2 q = p / vec2(9.5, 10.5), f = abs(fract(q) - 0.5); vec2 e = smoothstep(vec2(0.0), vec2(0.55), q) * smoothstep(vec2(2., 3.), vec2(1.45, 2.45), q);
   return e.x * e.y * smoothstep(0.5, 0.36, f.x) * smoothstep(0.5, 0.38, f.y);
 }
+float beamAt(float x){ return uBeam.x * smoothstep(uBeam.y + 16., uBeam.y - 16., x * uBeam.z); }   // the hint: light from one end of the table
+// at: where on the plaster; window: the same point from the corner of the moonlit window; y: how far above the table.
+vec3 limeWall(vec2 at, vec2 window, float y, float shine, float beam){
+  float n = fbm(at * vec2(0.05, 0.06) + 3., 5, 0.6);
+  vec3 lime = mix(vec3(0.150, 0.128, 0.112), vec3(0.262, 0.230, 0.200), n);
+  return lime * (GOLD * (shine + uGlow * 0.05) + MOON * uMoon * (0.10 + 0.9 * panes(window)) + GOLD * beam * 1.1 * exp(-y / 34.) + DAY * uDay * 1.3);
+}
+vec3 oiledWood(vec3 p, vec3 eye, float shine, float beam){
+  vec4 w = texture(uWood, (p.xz - uArea.xy) / uArea.zw); vec3 alb = w.rgb * w.rgb / 3.;
+  float fine = noise(vec2(p.x * 0.7, p.z * 17.)); alb *= 0.86 + 0.28 * fine;
+  vec2 m = texture(uMap, (p.xz - MAP.xy) / MAP.zw).rg; float open = m.g;
+  vec3 c = alb * (GOLD * (m.r * 1.5 + uGlow * 0.10 * open) + MOON * uMoon * open * 0.8 + GOLD * beam * open * 1.6 + DAY * uDay * open * 3.0);
+  c += GOLD * shine * (0.55 + 0.75 * w.a) * (0.82 + 0.36 * fine);
+  vec3 V = normalize(eye - p); float F = 0.03 + 0.9 * pow(1. - V.y, 5.);
+  return c + F * open * (GOLD * uGlow * 0.05 + GOLD * beam * 0.6 * (0.4 + w.a) + MOON * uMoon * 0.05 + DAY * uDay * 0.22);
+}`;
+
+/** Wood, wall, the light on them, and the ring round a picked lamp. */
+export const ROOM = HEAD + NOISE + SEE + SURFACES + `
+in vec2 vUv; out vec4 o; uniform sampler2D uSheen; uniform vec4 uRing; uniform float uTurn;
 void main(){
-  vec4 at = behind(vUv); vec3 p = at.xyz; float sheen = texture(uSheen, vUv).r; vec3 c;
-  float beam = uBeam.x * smoothstep(uBeam.y + 16., uBeam.y - 16., p.x * uBeam.z);           // the hint: light from one end of the table
+  vec4 at = behind(vUv); vec3 p = at.xyz, c; float shine = texture(uSheen, vUv).r, beam = beamAt(p.x);
   if (at.w > 0.5) {
-    float n = fbm(p.xy * vec2(0.05, 0.06) + 3., 5, 0.6);
-    vec3 lime = mix(vec3(0.150, 0.128, 0.112), vec3(0.262, 0.230, 0.200), n);
-    c = lime * (GOLD * (sheen + uGlow * 0.05) + MOON * uMoon * (0.10 + 0.9 * panes(vec2(p.x + 33. + p.y * 0.18, p.y - 9.))) + GOLD * beam * 1.1 * exp(-p.y / 34.) + DAY * uDay * 1.3);
+    c = limeWall(p.xy, vec2(p.x + 33. + p.y * 0.18, p.y - 9.), p.y, shine, beam);
     c *= smoothstep(0.0, 2.2, p.y) * 0.96 + 0.04;
   } else {
-    vec4 w = texture(uWood, (p.xz - uArea.xy) / uArea.zw); vec3 alb = w.rgb * w.rgb / 3.;
-    float fine = noise(vec2(p.x * 0.7, p.z * 17.)); alb *= 0.86 + 0.28 * fine;
-    vec2 m = texture(uMap, (p.xz - MAP.xy) / MAP.zw).rg; float open = m.g;
-    c = alb * (GOLD * (m.r * 1.5 + uGlow * 0.10 * open) + MOON * uMoon * open * 0.8 + GOLD * beam * open * 1.6 + DAY * uDay * open * 3.0);
-    c += GOLD * sheen * (0.55 + 0.75 * w.a) * (0.82 + 0.36 * fine);
-    vec3 V = normalize(uEye - p); float F = 0.03 + 0.9 * pow(1. - V.y, 5.);
-    c += F * open * (GOLD * uGlow * 0.05 + GOLD * beam * 0.6 * (0.4 + w.a) + MOON * uMoon * 0.05 + DAY * uDay * 0.22);
+    c = oiledWood(p, uEye, shine, beam);
     c *= smoothstep(WALL_Z + 0.2, WALL_Z + 1.9, p.z) * 0.97 + 0.03;                          // the gap behind the table
     if (uRing.z > 0.) {
       vec2 d = p.xz - uRing.xy; float r = length(d), px = fwidth(r) + 0.02;

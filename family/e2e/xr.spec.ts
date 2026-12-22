@@ -43,71 +43,78 @@ async function aimAt(page: Page, target: Vector3) {
   await page.waitForTimeout(200); // a few frames, so the page sees the new pose before the trigger
 }
 
-test("without a headset, /xr says where to open it and offers the browser table", async ({ page }) => {
+/** Opens the headset from the page and waits for the first words in it. */
+async function enter(page: Page, words: string) {
+  await page.locator("#xr-start").click();
+  await expect(page.locator("#xr-live")).toBeVisible();
+  await expect(page.locator("#xr-caption")).toHaveText(words);
+}
+const endSession = (page: Page) => page.evaluate(() => (window as never as { __iwer: { activeSession: { end: () => Promise<void> } } }).__iwer.activeSession.end());
+
+test("without a headset, /xr says where to open it and offers the round on this screen", async ({ page }) => {
   const problems = watchConsole(page);
   await page.goto("/xr");
-  await expect(page.getByRole("heading", { level: 1, name: "The table, in a headset" })).toBeVisible();
-  await expect(page.locator("#xr-honest")).toContainText("emulated Meta Quest 3 only");
-  await expect(page.locator("#xr-none")).toBeVisible();
-  await expect(page.getByRole("region", { name: "Where it runs" })).toContainText("Meta Quest Browser");
-  await expect(page.getByRole("link", { name: "Try the table in this browser" })).toHaveAttribute("href", "/play");
+  await expect(page.getByRole("heading", { level: 1, name: "Purna for headsets" })).toBeVisible();
+  await expect(page.locator("#xr-setup")).toContainText("purna.byharsh.cv/xr");
+  await expect(page.locator("#xr-honest")).toContainText("hasn’t been tried on a real one yet");
+  await expect(page.locator("#xr-start")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Which headsets, and when?" })).toHaveAttribute("href", "/devices");
+  await page.getByRole("link", { name: "Play on this screen" }).click();
+  await expect(page.locator("#play-start")).toBeVisible();
   expect(problems).toEqual([]);
 });
 
-test("in an emulated Quest 3: place the table, light a whole lamp, end with the in-headset button, see the report", async ({ page }, info) => {
+test("in an emulated Quest 3: set the table, light a whole lamp, finish in the headset, see the search and save", async ({ page }, info) => {
   test.skip(info.project.name === "phone", "the headset emulator runs once, at desktop size");
-  test.setTimeout(60_000);
+  test.setTimeout(90_000);
   const problems = watchConsole(page);
   await emulateQuest3(page);
   await page.goto(`/xr?seed=${SEED}`);
-  await expect(page.locator("#xr-setup")).toBeVisible();
-  // Quest 3 has passthrough and a virtual room; passthrough is the default.
-  await expect(page.getByRole("radio", { name: "Your own room" })).toBeChecked();
-  const enter = async () => {
-    await page.getByRole("button", { name: "Start in the headset" }).click();
-    await page.waitForFunction(() => !!(window as never as { __iwer: { activeSession?: unknown } }).__iwer.activeSession);
-    await expect(page.locator("#xr-caption")).toContainText("Set the table");
-    // The first pinch sets the table: with no real surface found, 65 cm ahead and 30 cm below the eyes.
-    await pull(page);
-    await expect(page.locator("#xr-caption")).toContainText("Find every whole lamp");
-    await expect(page.locator("#xr-count")).toContainText("0 of 8 whole lamps lit");
-  };
-  const endSession = () => page.evaluate(() => (window as never as { __iwer: { activeSession: { end: () => Promise<void> } } }).__iwer.activeSession.end());
+  // Quest 3 has passthrough, so the table goes on your own one. The first pinch sets it: with no real surface found,
+  // 65 cm ahead and 30 cm below the eyes.
+  await enter(page, "Where should the table go?");
+  await pull(page);
+  await expect(page.locator("#xr-caption")).toHaveText("Light every whole lamp");
+  await expect(page.locator("#xr-count")).toHaveText("0 of 8 found");
 
-  // A first, empty round: ending at once still gives a report, and the report says where every lamp sat.
-  await enter();
-  await endSession();
-  await expect(page.getByRole("heading", { level: 2, name: "Your search" })).toBeFocused();
+  // A first, empty round: ending at once still asks how it felt and shows the table, and says where every lamp sat.
+  await endSession(page);
+  await expect(page.getByRole("heading", { name: "How did that feel?" })).toBeFocused();
+  await page.locator("#comfort-fine").click();
+  await expect(page.locator("#result-h")).toBeFocused();
   const items = (await savedRounds(page))[0].near.items;
   expect(items).toHaveLength(16);
 
   // ?seed= deals the same table again, so this round has the lamps where the first one did.
-  await page.getByRole("button", { name: "Play again" }).click();
-  await enter();
+  await page.locator("#play-again").click();
+  await expect(page.locator("#xr-caption")).toHaveText("Where should the table go?");
+  await pull(page);
+  await expect(page.locator("#xr-count")).toHaveText("0 of 8 found");
   const whole = items.filter((it) => it.kind === "whole").sort((a, b) => b.x - a.x)[0]; // the rightmost whole one
-  const chipped = items.filter((it) => it.kind === "chipped")[0];
+  const broken = items.filter((it) => it.kind === "chipped")[0];
   const head = new Vector3(0, 1.6, 0); // the emulator's headset, looking straight ahead
   const at = (it: { x: number; u: number }) => head.clone().add(new Vector3(it.x, -29, -65 + it.u).multiplyScalar(0.01));
-
   await aimAt(page, at(whole));
   await pull(page);
-  await expect(page.locator("#xr-count")).toContainText("1 of 8 whole lamps lit");
-
+  await expect(page.locator("#xr-count")).toHaveText("1 of 8 found");
   // A broken one is left dark: pinching it doesn't count.
-  await aimAt(page, at(chipped));
+  await aimAt(page, at(broken));
   await pull(page);
-  await expect(page.locator("#xr-count")).toContainText("1 of 8 whole lamps lit");
-
-  // The End round button lies at the near corner on the easy side (right, for left neglect): pinching it ends the round,
-  // and the session closes by itself a moment later.
-  await aimAt(page, head.clone().add(new Vector3(41, -29.2, -48).multiplyScalar(0.01)));
+  await expect(page.locator("#xr-count")).toHaveText("1 of 8 found");
+  // Finish lies at the near corner on the easy side (right, for left neglect): pinching it ends the round, and the
+  // headset closes by itself a moment later.
+  await aimAt(page, head.clone().add(new Vector3(43, -27.8, -48).multiplyScalar(0.01)));
   await pull(page);
-  await expect(page.locator("#xr-caption")).toContainText("Round over");
-  await expect(page.getByRole("heading", { level: 2, name: "Your search" })).toBeFocused({ timeout: 8000 });
-  await expect(page.locator("#xr-measures")).toContainText(new RegExp(`gap on the ${chipped.chip === "L" ? "left" : "right"}: 1`, "i"));
-  await expect(page.locator("#xr-replay svg")).toBeVisible();
+  await expect(page.locator("#xr-caption")).toHaveText("Well done");
+  await expect(page.getByRole("heading", { name: "How did that feel?" })).toBeFocused({ timeout: 12_000 });
+  await page.locator("#comfort-dizzy").click();
+  await expect(page.locator("#dizzy-advice")).toBeVisible();
+  await page.locator("#play-see").click();
+  await expect(page.locator("#result-h")).toHaveText(new RegExp(whole.x < 0 ? "1 of . on the left" : "1 of . on the right"));
+  await expect(page.locator("#xr-replay canvas")).toBeVisible();
+  await expect(page.locator("#play-again")).toHaveCount(0); // after dizzy, nobody is sent straight back in
 
-  // It's kept for the therapist view, like a round from /play.
+  // It's kept like a round from /play, marked as one from a headset.
   const saved = await savedRounds(page);
   expect(saved).toHaveLength(2);
   expect(saved[0].near.items).toEqual(items);
@@ -115,8 +122,24 @@ test("in an emulated Quest 3: place the table, light a whole lamp, end with the 
   expect(saved[0].lensVersion).toMatch(/-webxr$/);
   expect(saved[0].settings.seed).toBe(SEED);
   expect(saved[0].near.events.map((ev) => ev.r)).toEqual(["lit", "chipped"]);
+  await expect(page.locator("#save-h")).toBeVisible();
+  expect(problems).toEqual([]);
+});
 
-  await page.getByRole("button", { name: "Dizzy" }).click();
-  await expect(page.locator("#xr-dizzy")).toBeVisible();
+test("in the virtual room the table is already there, and one pinch starts the round", async ({ page }, info) => {
+  test.skip(info.project.name === "phone", "the headset emulator runs once, at desktop size");
+  test.setTimeout(90_000);
+  const problems = watchConsole(page);
+  await emulateQuest3(page);
+  await page.goto(`/xr?seed=${SEED}`);
+  await page.locator("#xr-settings").click();
+  await page.getByRole("radio", { name: "A virtual room" }).check();
+  await page.keyboard.press("Escape");
+  await enter(page, "Light every whole lamp");
+  await expect(page.locator("#xr-detail")).toHaveText("Pinch to start.");
+  await expect(async () => { await pull(page); await expect(page.locator("#xr-count")).toHaveText("0 of 8 found", { timeout: 1500 }); }).toPass({ timeout: 40_000 });
+  await endSession(page);
+  await expect(page.getByRole("heading", { name: "How did that feel?" })).toBeFocused();
+  expect((await savedRounds(page))[0].lensVersion).toMatch(/-webxr$/);
   expect(problems).toEqual([]);
 });

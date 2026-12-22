@@ -267,6 +267,8 @@
    where it's as tall as the words are, in any language. */
 .play-shade { background: linear-gradient(to bottom, rgb(13 9 7 / 0.93), rgb(13 9 7 / 0.9) calc(100% - 130px), transparent); }
 @media (min-aspect-ratio: 1/1) { .play-shade { background: linear-gradient(94deg, rgb(13 9 7 / 0.95), rgb(13 9 7 / 0.86) 34%, transparent 64%); } }
+/* On a phone /xr's words lie over the camera's picture: they need their own shade. */
+#xr-live[data-camera] { text-shadow: 0 1px 14px rgb(0 0 0 / 0.95), 0 0 3px rgb(0 0 0 / 0.8); }
 /* The result: the sentence, your search on the table, then what to do next. On a wide screen the table stays in view. */
 .play-result { display: grid; gap: 24px 56px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "pic" "rest"; }
 .play-head { grid-area: head; }
@@ -308,14 +310,6 @@
   .doc-header { background: none; border: 0; padding: 0; }
   #emergency-inline { display: none; }
 }
-
-/* Glossary: each term is a card, letters stay as section heads. */
-.doc-glossary .doc-list { gap: .6rem; max-width: none; }
-.doc-glossary .doc-list > li { padding: .85rem 1rem .85rem 1rem; border: 1px solid var(--border); border-radius: 14px; background: var(--card); }
-.doc-glossary .doc-list > li::before { display: none; }
-.doc-glossary .doc-list > li > strong:first-child { display: block; font-size: 16px; margin-bottom: .15rem; color: var(--foreground); }
-.doc-glossary .doc-h2 { margin-top: 2rem; font-size: 15px; color: var(--muted-foreground); letter-spacing: .02em; }
-.doc-glossary .doc-list > li > br { display: none; }
 
 /* Explained words: a dotted underline, and a card with the meaning. */
 a.term { color: inherit; text-decoration: underline dotted color-mix(in srgb, var(--flame) 75%, var(--muted-foreground)); text-decoration-thickness: 1.5px; text-underline-offset: .22em; cursor: help; }
@@ -408,16 +402,3 @@ svg.hc .nt-lamp.lit .nt-flame { filter: brightness(1.2); }
   .ss-foot { margin-top: 6pt; padding-top: 4pt; border-top: 1.6pt solid var(--gold); font-size: 7.4pt; color: var(--muted); }
   .ss-legal { display: flex; justify-content: space-between; gap: 12pt; margin-top: 3pt !important; font-weight: 600; color: var(--ink); }
 }
-
-/* Spot the whole one: the practice before a session. */
-.spot-btn { border: 2px solid transparent; border-radius: 12px; padding: 2px; background: transparent; cursor: pointer; min-width: 88px; min-height: 80px; }
-.spot-btn:hover { border-color: #8a6a55; }
-.spot-btn:focus-visible { outline: 3px solid #ffd9a0; outline-offset: 2px; }
-.spot-btn[aria-pressed="true"] { border-color: #ffb347; }
-
-/* A button that reads as a link (same look as the links beside it, 24 px tall at least). */
-.link-btn { display: inline-flex; min-height: 24px; align-items: center; padding: 0; border: 0; background: none; color: var(--link); font: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: pointer; }
-/* Lamps in "Try a round": a clear ring on keyboard focus. */
-.try-lamp { cursor: pointer; outline: none; }
-.try-lamp:focus-visible .hit { stroke: #ffd9a0; stroke-width: .5; }
-.try-lamp[aria-disabled="true"] { cursor: default; }

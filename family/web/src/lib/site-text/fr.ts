@@ -154,6 +154,8 @@ export const fr: SiteText = {
       { t: "Ordinateur", b: "La plus grande vue. Regardez autour avec la souris ou les flèches, et mettez des écouteurs pour la cloche." },
     ],
     soonH: "Bientôt", soonB: "Les versions Quest et SPECS sont construites et tournent dans les simulateurs des fabricants. Nous dirons que chacune est prête une fois essayée sur le vrai appareil.",
+    soonPicture: "La version casque aujourd’hui, dans un Meta Quest 3 simulé.",
+    soonPictureAlt: "La vue dans le casque : des lampes en argile sur une table en bois, dans une pièce calme, le soir. Celles de droite sont allumées et se reflètent sur le bois. Celles de gauche sont encore éteintes.",
     tryH: "Vous en avez déjà un ?", tryB: "Vous pouvez ouvrir la première version dans le navigateur du casque. Dites-nous ce qui marche et ce qui ne marche pas. Ne l’utilisez pas encore avec une personne atteinte de négligence.", tryCta: "Ouvrir la première version",
     marks: "Meta Quest et Meta VR Glasses sont des produits de Meta. SPECS est fabriqué par Snap. Galaxy XR est fabriqué par Samsung. Purna n’est ni affilié à ces entreprises, ni approuvé par elles.",
   },

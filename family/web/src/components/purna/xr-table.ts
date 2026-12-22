@@ -1,23 +1,23 @@
-// The headset table on /xr: one WebXR session that runs Purna's table on a real surface (passthrough) or in a quiet
-// virtual room. The same PurnaEngine as the Lens and /play decides everything; this file only draws, listens and times.
-// Works with whatever the device offers: hands (pinch), controllers (trigger), a phone screen (tap) or the head alone
-// (look and hold). The table group works in centimetres with its origin at the eyes, as in Assets/Scripts/Core.
+// A round in a headset, on /xr: one WebXR session that sets Purna's table on the person's own one (passthrough) or in a
+// quiet evening room. The same PurnaEngine as the Lens and /play decides everything, and xr-look.ts draws the lamps of
+// /play; this file listens, times and speaks. It works with whatever the device offers: hands (pinch), eyes (look and
+// pinch), controllers (trigger), a phone's screen (tap) or the head alone (look and hold). The table works in
+// centimetres with its origin at the eyes, as in Assets/Scripts/Core.
 //
-// Design rules, as on the Lens: no score and no timer in view, nothing ever points at a particular object, the light
-// never flickers, and every sound also shows as words.
+// Design rules, as on the Lens: no score and no timer in view, nothing ever points at a particular lamp, the light never
+// flickers, every sound also shows as words, and nothing big ever moves with the head.
 import {
-  AdditiveBlending, AmbientLight, AudioContext as ThreeAudioContext, AudioListener, AudioLoader, BoxGeometry, BufferAttribute,
-  BufferGeometry, CanvasTexture, CircleGeometry, Color, DirectionalLight, DoubleSide, Group, HemisphereLight, Line,
-  LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, MeshStandardMaterial, NeutralToneMapping, PerspectiveCamera,
-  PlaneGeometry, PMREMGenerator, PointLight, PositionalAudio, Quaternion, Raycaster, RepeatWrapping, RingGeometry, Scene,
-  SphereGeometry, SRGBColorSpace, Vector3, WebGLRenderer, type Object3D, type XRTargetRaySpace,
+  AudioContext as ThreeAudioContext, AudioListener, AudioLoader, BufferAttribute, CanvasTexture, CircleGeometry, Color, CylinderGeometry,
+  DirectionalLight, DoubleSide, Group, HemisphereLight, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry,
+  PositionalAudio, Quaternion, Raycaster, RingGeometry, Scene, SphereGeometry, SRGBColorSpace, Vector3, WebGLRenderer, type XRTargetRaySpace,
 } from "three";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { PurnaEngine } from "../../../../../Assets/Scripts/Core/PurnaEngine";
-import { BELL_GAIN, DWELL_S, type BellVolume, type PinchKind, type Side, type Theme } from "../../../../../Assets/Scripts/Core/PurnaTypes";
-import { OBJECTS } from "@/lib/objects";
-import { beamTexture, buildTableObject, makeTableKit, woodTexture, type TableObject } from "@/lib/table-3d";
+import { BELL_GAIN, DWELL_S, NEAR_FIELD, type BellVolume, type PinchKind, type Side, type Theme } from "../../../../../Assets/Scripts/Core/PurnaTypes";
+import { pastDrift } from "@/lib/round";
 import { handOf, headingOf, headYawDeg, placeInFront, placeOnSurface, tableMatrix, type Placement } from "@/lib/xr-math";
+import type { Cue } from "./table/motion";
+import { makeLook } from "./xr-look";
 
 export type XrMode = "immersive-ar" | "immersive-vr";
 export type XrStage = "placing" | "playing" | "paused" | "done";
@@ -43,25 +43,37 @@ export interface XrTableOptions {
   /** Look and hold to light, for anyone who can't pinch. */
   dwell: boolean;
   sounds: { bell: string; light: string; tick: string };
+  /** What the floating card and the button say, in the person's language. */
+  words: XrWords;
   /** A page element to show over a phone's camera view (WebXR DOM overlay), where the device supports it. */
   overlay?: HTMLElement | null;
   onStatus: (s: XrStatus) => void;
-  /** `played` is false when the session ended before the table was placed. `t` is the engine time at the end. */
+  /** `played` is false when the session ended before the round started. `t` is the engine time at the end. */
   onEnd: (r: { played: boolean; t: number }) => void;
+}
+
+export interface XrWords {
+  /** On the person's own table: where it goes. In the evening room it's already there, and `ready` is all it takes. */
+  set: string; setHow: string; setOutline: string; ready: string;
+  find: string; how: string;
+  bell: (from: Side) => string; bellAhead: string; light: (from: Side) => string;
+  paused: string; pausedB: string; on: string; done: string; doneB: string; end: string;
 }
 
 export interface XrTableHandle {
   end: () => void;
 }
 
-const BEAM_OPACITY = [0, 0.28, 0.5, 0.75];
 /** How long a round's last words stay up before the headset session closes by itself (seconds). */
 const DONE_HOLD_S = 2.5;
-/** Look and hold on the End button takes longer than lighting, so a resting gaze doesn't end the round. */
+/** Look and hold on the Finish button takes longer than lighting, so a resting gaze doesn't end the round. */
 const END_HOLD_S = 2.5;
-/** How long a flame takes to catch (seconds). */
-const IGNITE_S = 0.35;
-const FLAME = "#fca533", CREAM = "#fff7ec";
+/** The evening room settles in front of the person during their first moment, then stays put (seconds). */
+const SETTLE_S = 0.8;
+const FLAME = "#fca533", CREAM = "#fff7ec", CARD = "rgba(20,14,10,0.93)";
+/** The site's letters, for words drawn on a canvas. */
+const LETTERS = `"Atkinson Hyperlegible Next Variable", Mukta, system-ui, sans-serif`;
+const CANVAS_FONTS = ['650 64px "Atkinson Hyperlegible Next Variable"', '450 42px "Atkinson Hyperlegible Next Variable"', "600 64px Mukta", "400 42px Mukta"];
 
 /** The features worth asking for. None is required: the table works without each of them. */
 function sessionInit(overlay: HTMLElement | null | undefined): XRSessionInit {
@@ -78,20 +90,20 @@ export async function startXrTable(o: XrTableOptions): Promise<XrTableHandle> {
   // every bell also shows as words.
   try { void ThreeAudioContext.getContext().resume().catch(() => {}); } catch { /* no Web Audio here */ }
   const session = await xr.requestSession(o.mode, sessionInit(o.overlay));
-  return runSession(session, o);
+  try { return await runSession(session, o); }
+  catch (err) { void session.end().catch(() => {}); throw err; } // nothing was drawn: don't leave them in an empty headset
 }
 
 async function runSession(session: XRSession, o: XrTableOptions): Promise<XrTableHandle> {
-  const ar = o.mode === "immersive-ar";
-  const e = o.engine;
-  const words = OBJECTS[o.theme];
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const own = o.mode === "immersive-ar", e = o.engine, w = o.words, items = e.items("near");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // On a phone the page lies over the camera's picture with these words and its own Finish button, so the table needs neither.
+  const phone = session.domOverlayState?.type === "screen";
+  if (phone) o.overlay?.setAttribute("data-camera", "");
   const away = o.side === "R" ? -1 : 1; // the side away from the neglected one, where controls can sit
 
   const renderer = new WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(window.devicePixelRatio || 1);
   renderer.outputColorSpace = SRGBColorSpace;
-  renderer.toneMapping = NeutralToneMapping;
   renderer.setClearColor(0x000000, 0);
   renderer.xr.enabled = true;
   renderer.xr.setReferenceSpaceType("local");
@@ -106,74 +118,49 @@ async function runSession(session: XRSession, o: XrTableOptions): Promise<XrTabl
   const ref = renderer.xr.getReferenceSpace()!;
 
   const scene = new Scene();
-  if (!ar) scene.background = new Color("#120d0a");
-  // Soft reflections from a neutral room, so glaze and ghee catch light the way real ones do.
-  const pmrem = new PMREMGenerator(renderer);
-  const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environment = env;
-  scene.environmentIntensity = ar ? 0.55 : 0.22;
+  if (!own) scene.background = new Color("#0d0907");
   const camera = new PerspectiveCamera(70, 1, 0.01, 50);
   scene.add(camera);
-  scene.add(new HemisphereLight("#f3e8da", "#2a211b", o.large ? 1.5 : ar ? 0.9 : 0.42));
-  const sun = new DirectionalLight("#ffe7c7", ar ? 1.1 : 0.5);
-  sun.position.set(0.4, 1.2, 0.6);
-  scene.add(sun);
-  scene.add(new AmbientLight("#ffffff", ar ? 0.12 : 0.05));
 
-  // The table: a group in centimetres, origin at the eyes, set once the person places it.
+  // The table: a group in centimetres with its origin at the eyes, set once the person places it.
   const table = new Group();
   table.matrixAutoUpdate = false;
   table.visible = false;
   scene.add(table);
-  // A warm pool of light around the lit lamps. Light falloff works in metres even inside the centimetre group.
-  const flameLight = new PointLight("#ffb347", 0, 1.2, 2);
-  flameLight.position.set(0, -15, -65);
-  table.add(flameLight);
-  const room = ar ? null : buildRoom(table);
+  const top = new Group();
+  top.position.set(NEAR_FIELD.centerX, NEAR_FIELD.centerY, NEAR_FIELD.centerZ);
+  table.add(top);
+  const look = makeLook(renderer, items, { theme: o.theme, side: o.side, large: o.large, own, calm });
+  top.add(look.group);
+  // Warm marks at the corners of the practice area, so its edges read at a glance.
+  const corners = cornerMarks(70, 45, 7, 0.7);
+  corners.position.y = 0.1;
+  top.add(corners);
 
-  // The practice area: a faint cloth in passthrough (the real table shows through), a cream runner in the virtual room,
-  // with warm corner marks so its edges read at a glance.
-  const linen = ar ? null : linenTexture();
-  const clothMat = new MeshStandardMaterial({ color: "#e7dccb", map: linen, roughness: 0.95, transparent: ar, opacity: ar ? 0.12 : 1, depthWrite: !ar });
-  const cloth = new Mesh(new PlaneGeometry(70, 45), clothMat);
-  cloth.rotation.x = -Math.PI / 2;
-  cloth.position.set(0, -29.9, -65);
-  table.add(cloth);
-  const corners = cornerMarks(70, 45, 6);
-  corners.position.set(0, -29.75, -65);
-  table.add(corners);
+  // Pointing: a sphere a little larger than each lamp, never drawn.
+  const targets = items.map((it) => {
+    const m = new Mesh(new SphereGeometry(it.sizeCm / 2 + 1.2, 10, 8));
+    m.position.set(it.x, 1, it.u);
+    m.visible = false;
+    m.userData.id = it.id;
+    top.add(m);
+    return m;
+  });
+  const wholeCount = items.filter((it) => it.kind === "whole").length, litAt = new Map<number, number>();
+  let rocked: { id: number; at: number } | null = null;
 
-  const kit = makeTableKit();
-  const sizeCm = e.nearSizeCm;
-  const objects: TableObject[] = e.items("near").map((it) => buildTableObject(it, sizeCm, o.theme, kit));
-  const sway = objects.map((_, i) => (i * 2.399) % 6.28);
-  const litAt = new Map<number, number>();
-  const props = new Group(); // the objects appear only once the round starts, so nobody can scan them while placing
-  props.visible = false;
-  for (const ob of objects) props.add(ob.group);
-  table.add(props);
-  const wholeCount = e.items("near").filter((it) => it.kind === "whole").length;
-
-  const beamTex = beamTexture();
-  const beamMat = new MeshBasicMaterial({ map: beamTex, transparent: true, opacity: 0, side: DoubleSide, depthWrite: false, blending: AdditiveBlending });
-  const beam = new Mesh(new PlaneGeometry(45, 22), beamMat);
-  beam.rotation.y = Math.PI / 2;
-  beam.position.set(o.side === "R" ? 35 : -35, -19, -65);
-  table.add(beam);
-
-  // Look and hold: a ring that closes in around the object being looked at.
-  const ring = new Mesh(new RingGeometry(1, 1.22, 48), new MeshBasicMaterial({ color: CREAM, transparent: true, opacity: 0.95, side: DoubleSide, depthWrite: false }));
-  ring.rotation.x = -Math.PI / 2;
+  // Look and hold: a ring that closes in around the lamp being looked at.
+  const ring = new Mesh(new RingGeometry(1, 1.12, 64).rotateX(-Math.PI / 2), new MeshBasicMaterial({ color: CREAM, transparent: true, opacity: 0.95, side: DoubleSide, depthWrite: false }));
   ring.visible = false;
-  table.add(ring);
+  ring.renderOrder = 1;
+  top.add(ring);
 
   // End the round: a button lying at the near corner on the easy side, tilted toward the person.
-  const endBtn = makeButton("End round");
-  endBtn.mesh.position.set(away * 41, -29.2, -65 + 17);
+  const endBtn = makeButton(w.end);
+  endBtn.mesh.position.set(away * 43, 2.2, 17);
   endBtn.mesh.rotation.set(-Math.PI / 2 + 0.55, 0, 0);
   endBtn.mesh.visible = false;
-  table.add(endBtn.mesh);
-  const pickables: Object3D[] = [...objects.map((ob) => ob.hit), endBtn.mesh];
+  top.add(endBtn.mesh);
 
   // Where a real surface was found, while placing: a ring with a dot, breathing slowly.
   const reticle = new Group();
@@ -195,19 +182,14 @@ async function runSession(session: XRSession, o: XrTableOptions): Promise<XrTabl
   const caption = makeCaption();
   scene.add(caption.mesh);
 
-  // Sound: the bell rings from the cue side of the table and turns with the head; lit and chipped sounds come from the
-  // object itself. Without Web Audio the round still runs: the captions say what each sound would.
+  // Sound: the bell rings from the cue side of the table and turns with the head; a lamp's sounds come from the lamp.
+  // Without Web Audio the round still runs: the captions say what each sound would.
   let bell: PositionalAudio | null = null, fx: PositionalAudio | null = null;
   const buffers: Partial<Record<"bell" | "light" | "tick", AudioBuffer>> = {};
   try {
     const listener = new AudioListener();
     camera.add(listener);
-    bell = new PositionalAudio(listener);
-    bell.setRefDistance(0.6);
-    table.add(bell);
-    fx = new PositionalAudio(listener);
-    fx.setRefDistance(0.6);
-    table.add(fx);
+    [bell, fx] = [0, 1].map(() => { const a = new PositionalAudio(listener); a.setRefDistance(0.6); top.add(a); return a; });
     const loader = new AudioLoader();
     for (const k of ["bell", "light", "tick"] as const) loader.load(o.sounds[k], (b) => { buffers[k] = b; }, undefined, () => { /* the caption still says it */ });
   } catch { bell = fx = null; }
@@ -220,66 +202,53 @@ async function runSession(session: XRSession, o: XrTableOptions): Promise<XrTabl
     a.setVolume(gain);
     a.play();
   }
-  const bellGain = BELL_GAIN[o.bellVolume] * (o.large ? 1.7 : 1);
-  const lightOn = e.settings.cueMode !== "sound";
+  const bellGain = BELL_GAIN[o.bellVolume] * (o.large ? 1.7 : 1), lightOn = e.settings.cueMode !== "sound";
 
-  // Pointing: one ray per controller or hand; a phone tap or a gaze select comes through the same controllers.
+  // One ray for each hand or controller. A phone's tap, and eyes with a pinch, come through the same list, so it has room
+  // for them beside two tracked hands.
   const raycaster = new Raycaster();
-  const controllers: XRTargetRaySpace[] = [0, 1].map((i) => renderer.xr.getController(i));
+  const controllers: XRTargetRaySpace[] = [0, 1, 2, 3].map((i) => renderer.xr.getController(i));
   for (const c of controllers) {
-    const line = pointerRay();
-    const cursor = new Mesh(new RingGeometry(0.004, 0.007, 24), new MeshBasicMaterial({ color: CREAM, transparent: true, opacity: 0.9, depthTest: false }));
+    const ray = pointerRay(), cursor = new Mesh(new RingGeometry(0.005, 0.0085, 32), new MeshBasicMaterial({ color: CREAM, transparent: true, opacity: 0.9, depthTest: false }));
     cursor.renderOrder = 11;
     cursor.visible = false;
-    c.add(line);
+    c.add(ray);
     scene.add(cursor);
-    c.userData.line = line;
-    c.userData.cursor = cursor;
+    Object.assign(c.userData, { ray, cursor });
     c.addEventListener("connected", (ev) => {
       const src = (ev as unknown as { data: XRInputSource }).data;
       c.userData.source = src;
-      line.visible = src.targetRayMode === "tracked-pointer";
+      ray.visible = src.targetRayMode === "tracked-pointer";
     });
-    c.addEventListener("disconnected", () => { c.userData.source = null; line.visible = false; cursor.visible = false; });
+    c.addEventListener("disconnected", () => { c.userData.source = null; ray.visible = false; cursor.visible = false; });
     c.addEventListener("select", () => onSelect(c));
     scene.add(c);
   }
-  // Hands in the virtual room: a soft sphere on each joint (in passthrough the real hands already show).
-  const hands = ar ? [] : [0, 1].map((i) => { const h = renderer.xr.getHand(i); scene.add(h); return h; });
-  const jointMat = new MeshStandardMaterial({ color: "#e9c3a3", roughness: 0.6, transparent: true, opacity: 0.85 });
-  const jointGeo = new SphereGeometry(1, 10, 8);
+  // Hands in the evening room: a soft sphere on each joint (in passthrough the real hands already show).
+  const hands = own ? [] : [0, 1].map((i) => { const h = renderer.xr.getHand(i); scene.add(h); return h; });
+  const jointMat = new MeshStandardMaterial({ color: "#c99b7c", roughness: 0.7 }), jointGeo = new SphereGeometry(1, 12, 10);
+  if (!own) {
+    scene.add(new HemisphereLight("#ffe2bd", "#1b1210", 0.7));
+    const lamp = new DirectionalLight("#ffb768", 0.9);
+    lamp.position.set(0, 0.4, -1);
+    scene.add(lamp);
+  }
 
-  let stage: XrStage = "placing";
-  let placement: Placement | null = null;
-  let surface: Vector3 | null = null;
-  let hitSource: XRHitTestSource | null = null;
-  const head = new Vector3();
-  const headQ = new Quaternion();
-  const t0 = performance.now();
-  const now = () => (performance.now() - t0) / 1000;
-  let started = false;
-  let doneAt = 0;
-  let ended = false;
-  let ending = false;
-  let still: { yaw: number; since: number } | null = null;
-  let hover: { id: number; since: number } | null = null;
-  let captionText = "", captionDetail = "";
-  let captionUntil = Infinity;
-  let cueUntil = 0;
-  let cueKind: "none" | "hint1" | "hint2" | "centre" = "none";
-  let lastStatus = "";
+  let stage: XrStage = "placing", placement: Placement | null = null, surface: Vector3 | null = null, hitSource: XRHitTestSource | null = null;
+  const head = new Vector3(), headQ = new Quaternion(), t0 = performance.now(), now = () => (performance.now() - t0) / 1000;
+  let seenAt = -1, started = false, doneAt = 0, ended = false, ending = false;
+  let still: { yaw: number; since: number } | null = null, hover: { id: number; since: number } | null = null;
+  let captionText = "", captionDetail = "", captionUntil = Infinity, captionPlaced = false;
+  let cue: Cue = "none", cueAt = 0, cueUntil = 0, lastStatus = "";
 
-  const placeWords = (): [string, string] => [
-    "Set the table",
-    o.dwell
-      ? "Look at your table and hold still."
-      : hitSource ? `Look at your table, then pinch to place the ${words.many}.` : "Pinch when the outline sits where you want it.",
-  ];
+  const placeWords = (): [string, string] => (own ? [w.set, o.dwell || hitSource ? w.setHow : w.setOutline] : [w.find, w.ready]);
   say(...placeWords(), Infinity);
-  session.requestReferenceSpace("viewer")
-    .then((viewer) => session.requestHitTestSource?.({ space: viewer }))
-    .then((src) => { hitSource = src ?? null; if (stage === "placing" && hitSource) say(...placeWords(), Infinity); })
-    .catch(() => { hitSource = null; });
+  if (own) {
+    session.requestReferenceSpace("viewer")
+      .then((viewer) => session.requestHitTestSource?.({ space: viewer }))
+      .then((src) => { hitSource = src ?? null; if (stage === "placing" && hitSource) say(...placeWords(), Infinity); })
+      .catch(() => { hitSource = null; });
+  }
 
   function say(text: string, detail: string, forS: number) {
     captionText = text;
@@ -289,65 +258,70 @@ async function runSession(session: XRSession, o: XrTableOptions): Promise<XrTabl
   }
 
   function status() {
-    const lit = e.litIds("near").length;
-    const key = `${stage}|${lit}|${captionText}|${captionDetail}`;
+    const lit = e.litIds("near").length, key = `${stage}|${lit}|${captionText}|${captionDetail}`;
     if (key === lastStatus) return;
     lastStatus = key;
     o.onStatus({ stage, lit, whole: wholeCount, caption: captionText, detail: captionDetail });
   }
 
-  function place() {
-    placement = surface ? placeOnSurface(surface, head) : placeInFront(head, headQ);
-    table.matrix.copy(tableMatrix(placement));
+  function setAt(p: Placement) {
+    placement = p;
+    table.matrix.copy(tableMatrix(p));
     table.matrixWorldNeedsUpdate = true;
+    table.visible = true;
+  }
+  /** The words go above the far edge of the table, out of the way of the lamps. */
+  function wordsOverTable(p: Placement) {
+    caption.mesh.position.set(0, -6, -103).applyMatrix4(table.matrix);
+    caption.mesh.quaternion.setFromAxisAngle(new Vector3(0, 1, 0), p.yaw);
+  }
+
+  function begin() {
+    const ahead = placeInFront(head, headQ);
+    if (own) setAt(surface ? placeOnSurface(surface, head) : ahead);
+    // The room stays where it is, unless the person has turned or moved away from the table: then it's set in front of them.
+    else if (!placement || Math.abs(headYawDeg(headQ, placement)) > 25 || Math.hypot(head.x - placement.origin.x, head.z - placement.origin.z) > 0.3) setAt(ahead);
     reticle.visible = false;
-    props.visible = true;
-    endBtn.mesh.visible = true;
+    look.things.visible = true;
+    endBtn.mesh.visible = !phone;
     corners.material.opacity = 0.3;
     stage = "playing";
     started = true;
-    e.start(now());
-    say(`Find every whole ${words.one}`, o.dwell
-      ? `Look at one and hold still to ${words.verb} it. Leave the ${words.flawed}.`
-      : `Pinch one to ${words.verb} it. Leave the ${words.flawed}.`, 6);
-    // The words move above the far edge of the table, out of the way of the objects.
-    caption.mesh.position.copy(new Vector3(0, -6, -102).applyMatrix4(table.matrix));
-    caption.mesh.quaternion.setFromAxisAngle(new Vector3(0, 1, 0), placement.yaw);
+    const t = now();
+    pastDrift(e, t, e.start(t).phase);
+    say(w.find, w.how, 7);
+    wordsOverTable(placement!);
   }
 
   function finishRound(t: number) {
     stage = "done";
     doneAt = t;
-    ring.visible = false;
-    endBtn.mesh.visible = false;
-    beamMat.opacity = 0;
-    say("Round over", "Take the headset off to see your search.", Infinity);
+    ring.visible = endBtn.mesh.visible = false;
+    cue = "none";
+    say(w.done, w.doneB, Infinity);
   }
 
   function pinchItem(id: number, hand?: "L" | "R") {
-    if (!placement) return;
-    const it = e.items("near").find((i) => i.id === id);
-    if (!it) return;
-    const t = now();
-    const kind: PinchKind = e.pinch(t, id, headYawDeg(headQ, placement), hand);
-    if (kind === "lit") { litAt.set(id, t); playAt(fx, "light", it.x, -28, -65 + it.u); }
-    else if (kind === "chipped") playAt(fx, "tick", it.x, -28, -65 + it.u);
+    const it = items.find((i) => i.id === id);
+    if (!placement || !it) return;
+    const t = now(), kind: PinchKind = e.pinch(t, id, headYawDeg(headQ, placement), hand);
+    if (kind === "lit") { litAt.set(id, t); playAt(fx, "light", it.x, 2, it.u); }
+    else if (kind === "chipped") { rocked = { id, at: t }; playAt(fx, "tick", it.x, 2, it.u); }
   }
 
-  function pointedAt(c: XRTargetRaySpace) {
-    raycaster.setFromXRController(c);
-    return raycaster.intersectObjects(pickables, false).find((h) => h.object.visible && (h.object === endBtn.mesh ? endBtn.mesh.visible : props.visible));
+  /** What a ray reaches: a lamp's id, -1 for the Finish button, or null. */
+  function reached(): { id: number; point: Vector3; distance: number } | null {
+    const h = raycaster.intersectObjects(endBtn.mesh.visible ? [...targets, endBtn.mesh] : targets, false)[0];
+    return h ? { id: h.object === endBtn.mesh ? -1 : (h.object.userData.id as number), point: h.point, distance: h.distance } : null;
   }
+  const pointedAt = (c: XRTargetRaySpace) => { raycaster.setFromXRController(c); return reached(); };
 
   function onSelect(c: XRTargetRaySpace) {
-    if (stage === "placing") return place();
+    if (stage === "placing") { if (seenAt >= 0) begin(); return; }
     if (stage !== "playing") return;
     const hit = pointedAt(c);
-    if (!hit) return;
-    if (hit.object === endBtn.mesh) { e.finish(now()); return; }
-    if (o.dwell) return;
-    const src = c.userData.source as XRInputSource | null;
-    pinchItem(hit.object.userData.id as number, handOf(src?.handedness));
+    if (hit?.id === -1) { e.finish(now()); return; }
+    if (hit && !o.dwell) pinchItem(hit.id, handOf((c.userData.source as XRInputSource | null)?.handedness));
   }
 
   function onVisibility() {
@@ -356,158 +330,134 @@ async function runSession(session: XRSession, o: XrTableOptions): Promise<XrTabl
     if (session.visibilityState === "visible" && stage === "paused") {
       e.resume(t);
       stage = "playing";
-      say("Carry on", "", 2);
+      say(w.on, "", 2);
     } else if (session.visibilityState !== "visible" && stage === "playing") {
       e.pause(t);
       stage = "paused";
-      say("Paused", "Close the menu to carry on.", Infinity);
+      say(w.paused, w.pausedB, Infinity);
     }
     status();
   }
   session.addEventListener("visibilitychange", onVisibility);
+  // Tapping the page's button over the camera is not a pinch at whatever lies behind it.
+  const onPageButton = (ev: Event) => { if ((ev.target as Element | null)?.closest?.("button")) ev.preventDefault(); };
+  o.overlay?.addEventListener("beforexrselect", onPageButton);
+  // The words are drawn on a canvas, which only has the letters that have arrived: fetch the right ones, then draw again.
+  const letters = Object.values(w).map((v) => (typeof v === "string" ? v : `${v("L")} ${v("R")}`)).join(" ");
+  void Promise.all(CANVAS_FONTS.map((f) => document.fonts?.load(f, letters))).then(() => {
+    if (ended) return;
+    caption.set(captionText, captionDetail);
+    endBtn.set(false, 0, true);
+  }, () => { /* the headset's own letters will do */ });
 
-  const fwd = new Vector3();
-  const tmp = new Vector3();
+  const fwd = new Vector3(), tmp = new Vector3();
+  /** On the person's own table: the outline follows where they look until they pinch. In the evening room the table waits. */
+  function placing(t: number, xf?: XRFrame) {
+    if (!own) {
+      if (t - seenAt < SETTLE_S || !placement) { setAt(placeInFront(head, headQ)); wordsOverTable(placement!); }
+      corners.material.opacity = 0.3;
+    } else {
+      surface = null;
+      const m = (hitSource && xf ? xf.getHitTestResults(hitSource) : [])[0]?.getPose(ref)?.transform.matrix;
+      if (m && m[5] > 0.85) {                                      // only flat, level surfaces: a table, not a wall
+        surface = new Vector3(m[12], m[13], m[14]);
+        reticle.matrix.fromArray(m);
+        reticle.matrixWorldNeedsUpdate = true;
+      }
+      reticle.visible = !!surface;
+      const breathe = calm ? 1 : 1 + 0.08 * Math.sin(t * 3);
+      retRing.scale.set(breathe, 1, breathe);
+      setAt(surface ? placeOnSurface(surface, head) : placeInFront(head, headQ));
+      corners.material.opacity = calm ? 0.9 : 0.65 + 0.3 * Math.sin(t * 3);
+      // The words float a little below eye level, about a metre ahead, and follow with a little lag.
+      fwd.set(0, 0, -1).applyQuaternion(headQ).setY(0).normalize();
+      if (fwd.lengthSq() > 0) {
+        tmp.copy(head).addScaledVector(fwd, 1).y -= 0.12;
+        if (calm || !captionPlaced) caption.mesh.position.copy(tmp); else caption.mesh.position.lerp(tmp, 0.08);
+        captionPlaced = true;
+        caption.mesh.lookAt(head.x, caption.mesh.position.y, head.z);
+      }
+    }
+    // Look and hold: it begins once the head has stayed within a few degrees for a moment.
+    if (o.dwell) {
+      const yaw = (headingOf(headQ) * 180) / Math.PI;
+      if (!still || Math.abs(yaw - still.yaw) > 4) still = { yaw, since: t };
+      else if (t - still.since > DWELL_S + 1) begin();
+    }
+  }
+
+  function playing(t: number, p: Placement) {
+    const f = e.tick(t, headYawDeg(headQ, p)), from: Side = f.cueSide === "R" ? "R" : "L", x = from === "R" ? 40 : -40;
+    const hint = (kind: Cue, forS: number) => { cue = lightOn ? kind : "none"; cueAt = t; cueUntil = t + forS; };
+    if (f.cue === "hint1" && f.cueCentre) {                                                 // a bell from straight ahead: just an alert, with no side
+      playAt(bell, "bell", 0, 10, 0, bellGain);
+      say(w.bellAhead, "", 2.5);
+    } else if (f.cue === "hint1") {
+      if (f.cueSound) playAt(bell, "bell", x, 10, 0, bellGain);
+      hint("hint1", 1.4);
+      say(f.cueSound ? w.bell(from) : w.light(from), "", 2.5);
+    } else if (f.cue === "hint2") {
+      if (!f.cueLight) playAt(bell, "bell", x, 10, 0, bellGain);
+      hint("hint2", 3);
+      say(f.cueLight ? w.light(from) : w.bell(from), "", 3);
+    }
+    if (t > cueUntil) cue = "none";
+
+    let end = controllers.some((c) => c.userData.source && pointedAt(c)?.id === -1), held = 0;
+    if (o.dwell && !f.paused) {
+      raycaster.ray.origin.copy(head);
+      raycaster.ray.direction.set(0, 0, -1).applyQuaternion(headQ);
+      const id = reached()?.id ?? null, it = items.find((i) => i.id === id);
+      if (id === null) hover = null;
+      else if (hover?.id !== id) hover = { id, since: t };
+      ring.visible = !!it;
+      if (hover && id === -1) {
+        end = true;
+        held = Math.min(1, (t - hover.since) / END_HOLD_S);
+        if (held >= 1) e.finish(t);
+      } else if (hover && it) {
+        const k = Math.min(1, Math.max(0, (t - hover.since) / DWELL_S)), r = (it.sizeCm / 2 + 1.4) * (1.45 - 0.45 * k);
+        ring.scale.set(r, 1, r);
+        ring.position.set(it.x, 0.2, it.u);
+        if (k >= 1 && hover.since < Infinity) { hover.since = Infinity; pinchItem(it.id); }
+      }
+    }
+    endBtn.set(end, held);
+    if (e.phase === "replay" || e.phase === "report") finishRound(t);
+    return f.beamLevel;
+  }
+
   function frame(_time: number, xf?: XRFrame) {
-    const t = now();
-    const pose = xf?.getViewerPose(ref);
+    const t = now(), pose = xf?.getViewerPose(ref);
     if (pose) {
       const p = pose.transform.position, q = pose.transform.orientation;
       head.set(p.x, p.y, p.z);
       headQ.set(q.x, q.y, q.z, q.w);
+      if (seenAt < 0) seenAt = t;
     }
+    if (stage === "placing" && seenAt >= 0) placing(t, xf);
+    const beam = stage === "playing" && placement ? playing(t, placement) : 0;
 
-    if (stage === "placing") {
-      surface = null;
-      const results = hitSource && xf ? xf.getHitTestResults(hitSource) : [];
-      const hp = results[0]?.getPose(ref);
-      if (hp) {
-        const m = hp.transform.matrix;
-        // Only flat, level surfaces: a table, not a wall.
-        if (m[5] > 0.85) {
-          surface = new Vector3(m[12], m[13], m[14]);
-          reticle.matrix.fromArray(m);
-          reticle.matrixWorldNeedsUpdate = true;
-        }
-      }
-      reticle.visible = !!surface;
-      const breathe = reduce ? 1 : 1 + 0.08 * Math.sin(t * 3);
-      retRing.scale.set(breathe, 1, breathe);
-      const preview = surface ? placeOnSurface(surface, head) : placeInFront(head, headQ);
-      table.matrix.copy(tableMatrix(preview));
-      table.matrixWorldNeedsUpdate = true;
-      table.visible = true;
-      corners.material.opacity = reduce ? 0.9 : 0.65 + 0.3 * Math.sin(t * 3);
-      // The words float a little below eye level, about an arm's length ahead.
-      fwd.set(0, 0, -1).applyQuaternion(headQ).setY(0).normalize();
-      if (fwd.lengthSq() > 0) {
-        caption.mesh.position.copy(head).addScaledVector(fwd, 0.8).add(tmp.set(0, -0.1, 0));
-        caption.mesh.lookAt(head.x, caption.mesh.position.y, head.z);
-      }
-      // Look and hold: the table is set once the head has stayed within a few degrees for a moment.
-      if (o.dwell) {
-        const yaw = (headingOf(headQ) * 180) / Math.PI;
-        if (!still || Math.abs(yaw - still.yaw) > 4) still = { yaw, since: t };
-        else if (t - still.since > DWELL_S + 1) place();
-      }
-    }
-
-    if (stage === "playing" && placement) {
-      const f = e.tick(t, headYawDeg(headQ, placement));
-      const hs = f.cueSide === "R" ? "right" : "left";
-      const sideX = f.cueSide === "R" ? 40 : -40;
-      if (f.cue === "hint1" && f.cueCentre) {
-        playAt(bell, "bell", 0, -20, -65, bellGain);
-        cueKind = "centre"; cueUntil = t + 1.4;
-        say("A bell from the middle", "", 2.5);
-      } else if (f.cue === "hint1") {
-        if (f.cueSound) playAt(bell, "bell", sideX, -20, -65, bellGain);
-        cueKind = "hint1"; cueUntil = t + 1.4;
-        say(f.cueSound ? `A bell from your ${hs}` : `A light on your ${hs}`, "", 2.5);
-      } else if (f.cue === "hint2") {
-        if (!f.cueLight) playAt(bell, "bell", sideX, -20, -65, bellGain);
-        cueKind = "hint2"; cueUntil = t + 3;
-        say(f.cueLight ? `The light sweeps from your ${hs}` : `The bell again, from your ${hs}`, "", 3);
-      }
-      if (t > cueUntil) cueKind = "none";
-      beam.position.x = f.cueSide === "R" ? 35 : -35;
-      const pulse = cueKind === "hint1" && !reduce ? 0.55 + 0.45 * Math.sin(t * 10.5) : 1;
-      // Bell only: the caption still says what happened, but no light shows.
-      beamMat.opacity = !lightOn ? 0 : cueKind === "hint1" || cueKind === "hint2" ? 0.85 * pulse : BEAM_OPACITY[f.beamLevel] ?? 0;
-
-      let endHover = false;
-      for (const c of controllers) if (c.userData.source && pointedAt(c)?.object === endBtn.mesh) endHover = true;
-      let endProgress = 0;
-      if (o.dwell && !f.paused) {
-        raycaster.ray.origin.copy(head);
-        raycaster.ray.direction.set(0, 0, -1).applyQuaternion(headQ);
-        const obj = raycaster.intersectObjects(pickables, false)[0]?.object;
-        const id = obj === endBtn.mesh ? -1 : ((obj?.userData.id as number | undefined) ?? null);
-        if (id === null) hover = null;
-        else if (hover?.id !== id) hover = { id, since: t };
-        const ob = hover && hover.id >= 0 ? objects.find((x) => x.hit.userData.id === hover!.id) : undefined;
-        ring.visible = !!ob;
-        if (hover?.id === -1) {
-          endHover = true;
-          endProgress = Math.min(1, (t - hover.since) / END_HOLD_S);
-          if (endProgress >= 1) e.finish(t);
-        } else if (ob && hover) {
-          const p = Math.min(1, (t - hover.since) / DWELL_S);
-          const r = (sizeCm / 2 + 1.4) * (1.45 - 0.45 * p);
-          ring.scale.set(r, r, 1);
-          ring.position.set(ob.group.position.x, -29.7, ob.group.position.z);
-          if (p >= 1) { const hid = hover.id; hover = { id: hid, since: Infinity }; pinchItem(hid); }
-        }
-      }
-      endBtn.set(endHover, endProgress);
-      if (e.phase === "replay" || e.phase === "report") finishRound(t);
-    }
-
-    // Rays reach as far as what they point at, with a small cursor there.
+    // Rays reach as far as what they point at, with a small cursor there; the lamp under one brightens a little.
+    let over: number | null = null;
     for (const c of controllers) {
-      const line = c.userData.line as Line;
-      const cursor = c.userData.cursor as Mesh;
-      if (!line.visible) { cursor.visible = false; continue; }
-      const hit = stage === "playing" ? pointedAt(c) : undefined;
-      line.scale.z = hit ? hit.distance : 0.6;
+      const { ray, cursor } = c.userData as { ray: Mesh; cursor: Mesh };
+      if (!ray.visible) { cursor.visible = false; continue; }
+      const hit = stage === "playing" ? pointedAt(c) : null;
+      ray.scale.z = hit ? hit.distance : 0.6;
       cursor.visible = !!hit;
-      if (hit) { cursor.position.copy(hit.point); cursor.lookAt(head); }
+      if (hit) { over ??= hit.id; cursor.position.copy(hit.point); cursor.lookAt(head); }
     }
-    // Joint spheres for tracked hands in the virtual room.
     for (const h of hands) {
-      const joints = (h as unknown as { joints?: Record<string, Group & { jointRadius?: number }> }).joints;
-      if (!joints) continue;
-      for (const j of Object.values(joints)) {
+      for (const j of Object.values((h as unknown as { joints?: Record<string, Group & { jointRadius?: number }> }).joints ?? {})) {
         if (j.children.length === 0) j.add(new Mesh(jointGeo, jointMat));
         j.children[0].scale.setScalar(j.jointRadius ?? 0.008);
       }
     }
-
-    // Lit objects show their flame: it catches over a third of a second, then sways slowly. It never flickers.
-    const lit = new Set(e.litIds("near"));
-    let litCount = 0;
-    tmp.set(0, 0, 0);
-    objects.forEach((ob, i) => {
-      const id = ob.hit.userData.id as number;
-      const on = lit.has(id);
-      ob.flame.visible = on;
-      ob.body.material = on ? ob.litMat : ob.base;
-      if (on) {
-        litCount++;
-        tmp.add(ob.group.position);
-        const since = litAt.has(id) ? t - litAt.get(id)! : IGNITE_S;
-        const grow = reduce ? 1 : 1 - Math.pow(1 - Math.min(1, since / IGNITE_S), 3);
-        const s = reduce ? 1 : 1 + 0.05 * Math.sin(t * 2.6 + sway[i]);
-        if (o.theme !== "apples") ob.flame.scale.set(grow, grow * s, grow);
-        else ob.flame.scale.setScalar(grow);
-      }
-    });
-    flameLight.intensity = Math.min(0.014, litCount * 0.0022);
-    if (litCount) flameLight.position.set(tmp.x / litCount, -15, tmp.z / litCount);
-
-    caption.mesh.visible = t < captionUntil;
+    caption.mesh.visible = !phone && t < captionUntil;
     status();
     if (stage === "done" && t - doneAt > DONE_HOLD_S && !ending) { ending = true; void session.end().catch(() => {}); }
+    if (table.visible) look.update({ t, head, litAt, rocked, cue, cueAt, beam: lightOn ? beam : 0, over: over !== null && over >= 0 ? over : null });
     renderer.render(scene, camera);
   }
   renderer.setAnimationLoop(frame);
@@ -518,21 +468,16 @@ async function runSession(session: XRSession, o: XrTableOptions): Promise<XrTabl
     const t = now();
     renderer.setAnimationLoop(null);
     session.removeEventListener("visibilitychange", onVisibility);
+    o.overlay?.removeEventListener("beforexrselect", onPageButton);
+    o.overlay?.removeAttribute("data-camera");
     hitSource?.cancel();
     if (started) e.finish(t); // a no-op once the round has ended by itself
-    if (bell?.isPlaying) bell.stop();
-    if (fx?.isPlaying) fx.stop();
-    kit.dispose();
-    beamTex.dispose();
+    for (const a of [bell, fx]) if (a?.isPlaying) a.stop();
+    look.dispose();
     caption.dispose();
     endBtn.dispose();
-    room?.dispose();
-    clothMat.dispose();
-    linen?.dispose();
     jointGeo.dispose();
     jointMat.dispose();
-    env.dispose();
-    pmrem.dispose();
     renderer.dispose();
     holder.remove();
     o.onEnd({ played: started, t });
@@ -543,264 +488,110 @@ async function runSession(session: XRSession, o: XrTableOptions): Promise<XrTabl
   return { end: () => { void session.end().catch(() => cleanup()); } };
 }
 
-/** A pointer ray that fades out along its length (one metre long; scaled to what it reaches). */
-function pointerRay(): Line {
-  const geo = new BufferGeometry().setFromPoints([new Vector3(0, 0, 0), new Vector3(0, 0, -1)]);
-  geo.setAttribute("color", new BufferAttribute(new Float32Array([1, 0.72, 0.35, 0.9, 1, 0.72, 0.35, 0]), 4));
-  const line = new Line(geo, new LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false }));
-  line.visible = false;
-  return line;
+/** A pointer ray: a thin tube that fades out along its length (one metre long; scaled to what it reaches). */
+function pointerRay(): Mesh {
+  const g = new CylinderGeometry(0.0007, 0.0018, 1, 8, 1, true).translate(0, 0.5, 0), y = g.attributes.position, fade = new Float32Array(y.count * 4);
+  for (let i = 0; i < y.count; i++) fade.set([1, 0.74, 0.4, y.getY(i) > 0.5 ? 0 : 0.85], i * 4);
+  g.setAttribute("color", new BufferAttribute(fade, 4));
+  const m = new Mesh(g.rotateX(-Math.PI / 2), new MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false }));
+  m.renderOrder = 4;
+  m.visible = false;
+  return m;
 }
 
-/** Four L-shaped marks at the corners of a w × d rectangle, lying flat. */
-function cornerMarks(w: number, d: number, len: number): LineSegments<BufferGeometry, LineBasicMaterial> {
-  const x = w / 2, z = d / 2;
-  const pts: number[] = [];
-  for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
-    pts.push(sx * x, 0, sz * (z - len), sx * x, 0, sz * z, sx * x, 0, sz * z, sx * (x - len), 0, sz * z);
-  }
-  const geo = new BufferGeometry();
-  geo.setAttribute("position", new BufferAttribute(new Float32Array(pts), 3));
-  return new LineSegments(geo, new LineBasicMaterial({ color: FLAME, transparent: true, opacity: 0.9, depthWrite: false }));
+/** L-shaped marks at the four corners of a w × d rectangle, lying flat: each arm `len` long and `thick` wide. */
+function cornerMarks(w: number, d: number, len: number, thick: number): Mesh<PlaneGeometry, MeshBasicMaterial> {
+  const bar = (bw: number, bd: number, x: number, z: number) => new PlaneGeometry(bw, bd).rotateX(-Math.PI / 2).translate(x, 0, z);
+  const bars = [-1, 1].flatMap((sx) => [-1, 1].flatMap((sz) => [
+    bar(len, thick, sx * (w / 2 - len / 2), sz * (d / 2 - thick / 2)), bar(thick, len - thick, sx * (w / 2 - thick / 2), sz * (d / 2 - thick - (len - thick) / 2)),
+  ]));
+  const m = new Mesh(mergeGeometries(bars) as PlaneGeometry, new MeshBasicMaterial({ color: FLAME, transparent: true, opacity: 0.9, depthWrite: false }));
+  m.renderOrder = 1;
+  return m;
 }
 
-/** A plain evening room for headsets without passthrough: a wooden table on a plank floor, a rug, a window at dusk. */
-function buildRoom(table: Group) {
-  const woodTex = woodTexture("#6b4630", 3);
-  const floorTex = woodTexture("#3a2618", 9);
-  floorTex.repeat.set(6, 6);
-  const wood = new MeshStandardMaterial({ color: "#ffffff", map: woodTex, roughness: 0.55, metalness: 0.02 });
-  const floorMat = new MeshStandardMaterial({ color: "#ffffff", map: floorTex, roughness: 0.8 });
-  const wallMat = new MeshStandardMaterial({ color: "#3d3531", roughness: 1 });
-  const top = new Mesh(new BoxGeometry(130, 3, 90), wood);
-  top.position.set(0, -31.5, -70);
-  table.add(top);
-  for (const [x, z] of [[-60, -30], [60, -30], [-60, -110], [60, -110]]) {
-    const leg = new Mesh(new BoxGeometry(5, 72, 5), wood);
-    leg.position.set(x, -69, z);
-    table.add(leg);
-  }
-  const floor = new Mesh(new PlaneGeometry(800, 800), floorMat);
-  floor.rotation.x = -Math.PI / 2;
-  floor.position.y = -105;
-  table.add(floor);
-  const rugTex = rugTexture();
-  const rugMat = new MeshStandardMaterial({ color: "#ffffff", map: rugTex, roughness: 1 });
-  const rug = new Mesh(new PlaneGeometry(220, 160), rugMat);
-  rug.rotation.x = -Math.PI / 2;
-  rug.position.set(0, -104.8, -70);
-  table.add(rug);
-  const wall = new Mesh(new PlaneGeometry(800, 400), wallMat);
-  wall.position.set(0, 50, -230);
-  table.add(wall);
-  for (const sx of [-1, 1]) {
-    const side = new Mesh(new PlaneGeometry(600, 400), wallMat);
-    side.rotation.y = -sx * Math.PI / 2;
-    side.position.set(sx * 230, 50, -80);
-    table.add(side);
-  }
-  // A window at dusk on the far wall: the only bright thing in the room besides the lamps.
-  const dusk = new CanvasTexture(duskCanvas());
-  dusk.colorSpace = SRGBColorSpace;
-  const winMat = new MeshBasicMaterial({ map: dusk });
-  const win = new Mesh(new PlaneGeometry(120, 80), winMat);
-  win.position.set(0, 40, -229);
-  table.add(win);
-  const frameMat = new MeshStandardMaterial({ color: "#2a1b12", roughness: 0.7 });
-  for (const [w, h, x, y] of [[126, 4, 0, 82], [126, 4, 0, -2], [4, 84, -61, 40], [4, 84, 61, 40], [3, 80, 0, 40]] as const) {
-    const bar = new Mesh(new BoxGeometry(w, h, 3), frameMat);
-    bar.position.set(x, y, -228);
-    table.add(bar);
-  }
-  // A warm lamp above and behind, so the table isn't lit by the window alone.
-  const lamp = new PointLight("#ffd6a0", 0.8, 8, 2);
-  lamp.position.set(-80, 120, -40);
-  table.add(lamp);
-  return {
-    dispose: () => {
-      for (const d of [woodTex, floorTex, rugTex, dusk, wood, floorMat, wallMat, frameMat, rugMat, winMat]) d.dispose();
-    },
-  };
-}
-
-/** Woven linen for the cloth in the virtual room: a fine, soft cross-weave. */
-function linenTexture(): CanvasTexture {
-  const c = document.createElement("canvas");
-  c.width = c.height = 256;
-  const g = c.getContext("2d")!;
-  g.fillStyle = "#f6f0e6";
-  g.fillRect(0, 0, 256, 256);
-  let a = 17;
-  const rnd = () => { a = (a * 1664525 + 1013904223) >>> 0; return a / 4294967296; };
-  for (let i = 0; i < 256; i += 2) {
-    g.fillStyle = `rgba(120,95,70,${0.04 + rnd() * 0.06})`;
-    g.fillRect(0, i, 256, 1);
-    g.fillStyle = `rgba(120,95,70,${0.03 + rnd() * 0.05})`;
-    g.fillRect(i, 0, 1, 256);
-  }
-  const t = new CanvasTexture(c);
-  t.colorSpace = SRGBColorSpace;
-  t.wrapS = t.wrapT = RepeatWrapping;
-  t.repeat.set(4, 2.6);
-  return t;
-}
-
-function duskCanvas(): HTMLCanvasElement {
-  const c = document.createElement("canvas");
-  c.width = 256;
-  c.height = 170;
-  const g = c.getContext("2d")!;
-  const sky = g.createLinearGradient(0, 0, 0, 170);
-  sky.addColorStop(0, "#1d2350");
-  sky.addColorStop(0.55, "#6a4a78");
-  sky.addColorStop(0.85, "#e88a4f");
-  sky.addColorStop(1, "#f3b26a");
-  g.fillStyle = sky;
-  g.fillRect(0, 0, 256, 170);
-  // Low rooftops against the glow.
-  g.fillStyle = "#140f1c";
-  g.beginPath();
-  g.moveTo(0, 170);
-  for (const [x, y] of [[0, 140], [30, 140], [30, 128], [70, 128], [70, 146], [110, 146], [110, 120], [150, 120], [150, 138], [200, 138], [200, 130], [256, 130], [256, 170]]) g.lineTo(x, y);
-  g.fill();
-  return c;
-}
-
-function rugTexture(): CanvasTexture {
-  const c = document.createElement("canvas");
-  c.width = 256;
-  c.height = 186;
-  const g = c.getContext("2d")!;
-  g.fillStyle = "#3a2422";
-  g.fillRect(0, 0, 256, 186);
-  g.strokeStyle = "#7a5a3c";
-  g.lineWidth = 5;
-  g.strokeRect(12, 12, 232, 162);
-  g.strokeStyle = "#2b2f40";
-  g.lineWidth = 3;
-  g.strokeRect(24, 24, 208, 138);
-  const t = new CanvasTexture(c);
-  t.colorSpace = SRGBColorSpace;
-  t.wrapS = t.wrapT = RepeatWrapping;
-  return t;
-}
-
-/** A floating caption card: a title and an optional smaller line, about 52 cm wide in the headset. */
+/** A floating caption card: a title and an optional smaller line, 66 cm wide in the headset and a metre away. Its smallest
+ *  letters are about 1.4 degrees tall; Meta's guidance for reading in a headset is at least 1. */
 function makeCaption() {
-  const c = document.createElement("canvas");
-  c.width = 1024;
-  c.height = 288;
-  const g = c.getContext("2d")!;
-  const tex = new CanvasTexture(c);
+  const c = document.createElement("canvas"), W = (c.width = 1120), H = (c.height = 300), g = c.getContext("2d")!, tex = new CanvasTexture(c);
   tex.colorSpace = SRGBColorSpace;
-  tex.anisotropy = 4;
-  const mesh = new Mesh(new PlaneGeometry(0.52, 0.52 * (288 / 1024)), new MeshBasicMaterial({ map: tex, transparent: true, depthTest: false, side: DoubleSide, toneMapped: false }));
+  tex.anisotropy = 8;
+  const mesh = new Mesh(new PlaneGeometry(0.66, (0.66 * H) / W), new MeshBasicMaterial({ map: tex, transparent: true, depthTest: false, side: DoubleSide, toneMapped: false }));
   mesh.renderOrder = 20;
-  const font = (w: number, px: number) => `${w} ${px}px "Atkinson Hyperlegible Next Variable", Mukta, system-ui, sans-serif`;
+  const font = (weight: number, px: number) => `${weight} ${px}px ${LETTERS}`, wide = W - 110;
   function set(title: string, detail: string) {
-    g.clearRect(0, 0, c.width, c.height);
-    roundRect(g, 6, 6, c.width - 12, c.height - 12, 44);
-    g.fillStyle = "rgba(18,17,40,0.9)";
+    g.clearRect(0, 0, W, H);
+    roundRect(g, 4, 4, W - 8, H - 8, 56);
+    g.fillStyle = CARD;
     g.fill();
     g.lineWidth = 3;
-    g.strokeStyle = "rgba(252,165,51,0.38)";
+    g.strokeStyle = "rgba(255,247,236,0.22)";
     g.stroke();
-    diyaGlyph(g, 92, c.height / 2 + 4);
-    const left = 168, width = c.width - left - 56;
-    g.textAlign = "left";
+    g.textAlign = "center";
     g.textBaseline = "alphabetic";
-    let tp = 56;
-    g.font = font(650, tp);
-    while (tp > 36 && g.measureText(title).width > width) { tp -= 2; g.font = font(650, tp); }
-    const lines = detail ? wrapText(g, detail, width, font(450, 38)).slice(0, 2) : [];
-    const block = tp + (lines.length ? 14 + lines.length * 46 : 0);
-    let y = c.height / 2 - block / 2 + tp * 0.8;
+    let px = 64;
+    for (g.font = font(650, px); px > 42 && g.measureText(title).width > wide; g.font = font(650, px)) px -= 2;
+    const lines = detail ? wrapText(g, detail, wide, font(450, 42)).slice(0, 2) : [], tall = px + lines.length * 54;
+    let y = (H - tall) / 2 + px * 0.8;
     g.fillStyle = CREAM;
-    g.font = font(650, tp);
-    g.fillText(title, left, y);
-    g.font = font(450, 38);
-    g.fillStyle = "rgba(255,247,236,0.82)";
-    y += 14;
-    for (const l of lines) { y += 46; g.fillText(l, left, y - 6); }
+    g.font = font(650, px);
+    g.fillText(title, W / 2, y);
+    g.font = font(450, 42);
+    g.fillStyle = "rgba(255,247,236,0.84)";
+    y += 8;
+    for (const l of lines) g.fillText(l, W / 2, (y += 54));
     tex.needsUpdate = true;
   }
-  return { mesh, set, dispose: () => { tex.dispose(); (mesh.material as MeshBasicMaterial).dispose(); mesh.geometry.dispose(); } };
+  return { mesh, set, dispose: () => { tex.dispose(); mesh.material.dispose(); mesh.geometry.dispose(); } };
 }
 
-/** The End button: a pill that brightens when pointed at and fills while looked at. About 11 cm wide. */
+/** The button that ends a round: a pill that brightens when pointed at and fills while looked at. 14 by 6.6 cm, because a
+ *  hand pinching from a distance needs a target of at least 6.4 cm (Meta's guidance). */
 function makeButton(label: string) {
-  const c = document.createElement("canvas");
-  c.width = 512;
-  c.height = 176;
-  const g = c.getContext("2d")!;
-  const tex = new CanvasTexture(c);
+  const c = document.createElement("canvas"), W = (c.width = 512), H = (c.height = 240), g = c.getContext("2d")!, tex = new CanvasTexture(c);
   tex.colorSpace = SRGBColorSpace;
-  const mesh = new Mesh(new PlaneGeometry(11, 11 * (176 / 512)), new MeshBasicMaterial({ map: tex, transparent: true, side: DoubleSide, toneMapped: false, depthWrite: false }));
+  tex.anisotropy = 8;
+  const mesh = new Mesh(new PlaneGeometry(14, (14 * H) / W), new MeshBasicMaterial({ map: tex, transparent: true, side: DoubleSide, toneMapped: false, depthWrite: false }));
+  mesh.renderOrder = 4;
   let shown = "";
-  function set(hover: boolean, progress: number) {
-    const key = `${hover}|${Math.round(progress * 20)}`;
-    if (key === shown) return;
+  function set(hover: boolean, held: number, again = false) {
+    const key = `${hover}|${Math.round(held * 20)}`;
+    if (key === shown && !again) return;
     shown = key;
-    g.clearRect(0, 0, c.width, c.height);
-    roundRect(g, 6, 6, c.width - 12, c.height - 12, 82);
-    g.fillStyle = hover ? "rgba(36,33,70,0.96)" : "rgba(18,17,40,0.86)";
+    g.clearRect(0, 0, W, H);
+    roundRect(g, 6, 6, W - 12, H - 12, 114);
+    g.fillStyle = hover ? "rgba(58,40,26,0.97)" : CARD;
     g.fill();
-    if (progress > 0) {
+    if (held > 0) {
       g.save();
       g.clip();
-      g.fillStyle = "rgba(252,165,51,0.35)";
-      g.fillRect(6, 6, (c.width - 12) * progress, c.height - 12);
+      g.fillStyle = "rgba(252,165,51,0.4)";
+      g.fillRect(6, 6, (W - 12) * held, H - 12);
       g.restore();
     }
-    g.lineWidth = hover ? 6 : 3;
-    g.strokeStyle = hover ? FLAME : "rgba(255,247,236,0.35)";
-    roundRect(g, 6, 6, c.width - 12, c.height - 12, 82);
+    g.lineWidth = hover ? 8 : 4;
+    g.strokeStyle = hover ? FLAME : "rgba(255,247,236,0.4)";
+    roundRect(g, 6, 6, W - 12, H - 12, 114);
     g.stroke();
-    // A stop square, then the word.
     g.fillStyle = CREAM;
-    roundRect(g, 86, 66, 44, 44, 8);
-    g.fill();
-    g.font = `650 60px "Atkinson Hyperlegible Next Variable", Mukta, system-ui, sans-serif`;
+    g.textAlign = "center";
     g.textBaseline = "middle";
-    g.textAlign = "left";
-    g.fillText(label, 156, 90);
+    let px = 84;
+    for (g.font = `650 ${px}px ${LETTERS}`; px > 48 && g.measureText(label).width > W - 110; g.font = `650 ${px}px ${LETTERS}`) px -= 2;
+    g.fillText(label, W / 2, H / 2 + 5);
     tex.needsUpdate = true;
   }
   set(false, 0);
-  return { mesh, set, dispose: () => { tex.dispose(); (mesh.material as MeshBasicMaterial).dispose(); mesh.geometry.dispose(); } };
-}
-
-/** Purna's diya mark, drawn on a canvas: a clay bowl with a flame. */
-function diyaGlyph(g: CanvasRenderingContext2D, cx: number, cy: number) {
-  const flame = g.createLinearGradient(cx, cy - 58, cx, cy + 4);
-  flame.addColorStop(0, "#ff8a2a");
-  flame.addColorStop(0.6, "#ffc44d");
-  flame.addColorStop(1, "#fff4c2");
-  g.fillStyle = flame;
-  g.beginPath();
-  g.moveTo(cx, cy - 58);
-  g.bezierCurveTo(cx + 22, cy - 26, cx + 18, cy + 2, cx, cy + 2);
-  g.bezierCurveTo(cx - 18, cy + 2, cx - 22, cy - 26, cx, cy - 58);
-  g.fill();
-  const clay = g.createLinearGradient(cx, cy, cx, cy + 40);
-  clay.addColorStop(0, "#e08a4c");
-  clay.addColorStop(1, "#a9542a");
-  g.fillStyle = clay;
-  g.beginPath();
-  g.moveTo(cx - 46, cy + 6);
-  g.quadraticCurveTo(cx, cy + 12, cx + 46, cy + 6);
-  g.quadraticCurveTo(cx + 34, cy + 44, cx, cy + 44);
-  g.quadraticCurveTo(cx - 34, cy + 44, cx - 46, cy + 6);
-  g.fill();
+  return { mesh, set, dispose: () => { tex.dispose(); mesh.material.dispose(); mesh.geometry.dispose(); } };
 }
 
 function wrapText(g: CanvasRenderingContext2D, text: string, width: number, font: string): string[] {
   g.font = font;
   const out: string[] = [];
   let line = "";
-  for (const w of text.split(" ")) {
-    const next = line ? `${line} ${w}` : w;
-    if (g.measureText(next).width > width && line) { out.push(line); line = w; } else line = next;
+  for (const word of text.split(" ")) {
+    const next = line ? `${line} ${word}` : word;
+    if (g.measureText(next).width > width && line) { out.push(line); line = word; } else line = next;
   }
   if (line) out.push(line);
   return out;

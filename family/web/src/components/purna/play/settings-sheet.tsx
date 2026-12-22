@@ -2,6 +2,7 @@
 // therapist's page. Each change is kept on this device as soon as it's made.
 import { Ear, RotateCcw } from "lucide-react";
 import type { ReactNode } from "react";
+import type { XrMode } from "@/components/purna/xr-table";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -16,13 +17,15 @@ interface Props {
   open: boolean; onOpenChange: (open: boolean) => void;
   value: PlaySettings; onChange: (patch: Partial<PlaySettings>) => void;
   /** Whether this device can draw the live table. */
-  live: boolean;
-  onCheck: () => void; checked: SoundCheckResult | null;
+  live?: boolean;
+  onCheck?: () => void; checked?: SoundCheckResult | null;
+  /** On /xr: what's around the table, and only the settings a headset has a use for. */
+  headset?: { both: boolean; room: XrMode; onRoom: (m: XrMode) => void };
   /** The next round is one the therapist chose. */
   chosen: boolean;
 }
 
-export function SettingsSheet({ open, onOpenChange, value, onChange, live, onCheck, checked, chosen }: Props) {
+export function SettingsSheet({ open, onOpenChange, value, onChange, live = false, onCheck, checked, chosen, headset }: Props) {
   const ob = OBJECTS[value.theme], sw = sideWord(value.side), other = value.side === "R" ? "left" : "right";
   function Pick<K extends Key>({ k, title, help, options }: { k: K; title: string; help?: ReactNode; options: [PlaySettings[K], string][] }) {
     return (
@@ -55,16 +58,26 @@ export function SettingsSheet({ open, onOpenChange, value, onChange, live, onChe
         </div>
         <div className="flex flex-col gap-8 px-5 py-7 sm:px-8">
           {chosen && <Alert id="settings-chosen" variant="success">The next round is one chosen by the therapist, with its own level, side and hints. What you set here is for the rounds after it.</Alert>}
+          {headset?.both && (
+            <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+              <legend className="mb-1.5 text-[16px] font-semibold">Around the table</legend>
+              <div className="seg seg-big">
+                {([["immersive-ar", "Your own room"], ["immersive-vr", "A virtual room"]] as [XrMode, string][]).map(([m, word]) => (
+                  <label key={m}><input type="radio" name="xr-room" value={m} checked={headset.room === m} onChange={() => headset.onRoom(m)} /><span>{word}</span></label>
+                ))}
+              </div>
+            </fieldset>
+          )}
           {Pick({ k: "side", title: "Which side is harder to notice?", help: "Left after a stroke on the right side of the brain, which is more common; right after a stroke on the left side. Hints come from this side.", options: [["L", "Left"], ["R", "Right"]] })}
           {Pick({ k: "level", title: "How much to find", help: "Automatic starts at Easy. Two rounds with everything found and no hints go up a step; a hard round goes down one.", options: [["auto", "Automatic"], ["easy", "Easy"], ["standard", "Standard"], ["hard", "Hard"], ["dense", "Dense"]] })}
           {Pick({ k: "theme", title: "On the table", options: [["lamps", OBJECTS.lamps.label], ["cups", OBJECTS.cups.label], ["apples", OBJECTS.apples.label]] })}
           <div className="flex flex-col gap-6 border-t border-border pt-7">
             <h3 className="m-0 text-[20px]">Hints</h3>
-            {Pick({ k: "cueMode", title: "How a hint arrives", help: <>Neglect can affect hearing too. Then a bell from the {sw} may be missed, or heard on the wrong side. The sound check plays six bells and suggests which to use.</>, options: [["both", CUE_WORDS.both], ["sound", CUE_WORDS.sound], ["light", CUE_WORDS.light]] })}
-            <div className="-mt-2 flex flex-wrap items-center gap-3">
+            {Pick({ k: "cueMode", title: "How a hint arrives", help: <>Neglect can affect hearing too. Then a bell from the {sw} may be missed, or heard on the wrong side.{onCheck && " The sound check plays six bells and suggests which to use."}</>, options: [["both", CUE_WORDS.both], ["sound", CUE_WORDS.sound], ["light", CUE_WORDS.light]] })}
+            {onCheck && <div className="-mt-2 flex flex-wrap items-center gap-3">
               <Button id="check-start" type="button" variant="outline" onClick={onCheck}><Ear />Sound check (20 seconds)</Button>
               {checked && <p id="check-result" tabIndex={-1} className="m-0 text-[15px] outline-none" data-suggested={checked.suggested}>{soundCheckWords(checked)}</p>}
-            </div>
+            </div>}
             {value.cueMode !== "light" && Pick({ k: "bellVolume", title: "Bell", options: [["soft", BELL_WORDS.soft], ["normal", BELL_WORDS.normal], ["loud", BELL_WORDS.loud]] })}
             <Tick k="adaptive" id="opt-adaptive" title="Wait at their pace.">The first hint comes after 6 quiet seconds. After that the wait follows how quickly they find things, between 3 and 12 seconds. Off: always 6.</Tick>
             {value.cueMode !== "light" && <Tick k="alertTone" id="opt-alert" title="Sometimes ring from the middle.">Every second first hint comes from straight ahead, with no light. It says "keep looking", not where. The report counts these apart.</Tick>}
@@ -72,20 +85,20 @@ export function SettingsSheet({ open, onOpenChange, value, onChange, live, onChe
           <div className="flex flex-col gap-6 border-t border-border pt-7">
             <h3 className="m-0 text-[20px]">Seeing and touching</h3>
             <Tick k="large" id="opt-large" title="Large and clear.">Bigger {ob.many}, more contrast and a louder bell, for people who also see less well.</Tick>
-            <Tick k="dwell" id="opt-dwell" title="Look to light.">Rest the pointer on a {ob.one} for {DWELL_S} seconds instead of tapping. For a weak or shaky hand.</Tick>
+            <Tick k="dwell" id="opt-dwell" title="Look to light.">{headset ? <>Look at a {ob.one} and hold still for {DWELL_S} seconds instead of pinching.</> : <>Rest the pointer on a {ob.one} for {DWELL_S} seconds instead of tapping.</>} For a weak or shaky hand.</Tick>
             {live && Pick({ k: "view", title: "The picture", help: "The drawing shows the table flat, from above. Each item is a button, for a screen reader or a switch.", options: [["table", "Real table"], ["drawing", "Simple drawing"]] })}
-            {Pick({ k: "hand", title: "Hand they'll use", help: "Each hand can do differently, so the report says which one it was.", options: [["L", "Left hand"], ["R", "Right hand"], ["either", "Either hand"]] })}
+            {!headset && Pick({ k: "hand", title: "Hand they'll use", help: "Each hand can do differently, so the report says which one it was.", options: [["L", "Left hand"], ["R", "Right hand"], ["either", "Either hand"]] })}
           </div>
           <div className="flex flex-col gap-6 border-t border-border pt-7">
             <h3 className="m-0 text-[20px]">Before and after</h3>
-            <Tick k="practice" id="opt-practice" title="Practise with two first.">One whole {ob.one} and one broken one, to learn the rule. Turns itself off once done.</Tick>
-            <Tick k="bisect" id="opt-bisect" title="Start with line halving.">About 30 seconds: mark the middle of five lines. It shows how far their sense of "centre" has moved.</Tick>
+            {!headset && <Tick k="practice" id="opt-practice" title="Practise with two first.">One whole {ob.one} and one broken one, to learn the rule. Turns itself off once done.</Tick>}
+            {!headset && <Tick k="bisect" id="opt-bisect" title="Start with line halving.">About 30 seconds: mark the middle of five lines. It shows how far their sense of "centre" has moved.</Tick>}
             <Tick k="simple" id="opt-simple" title="One plain line at the end.">With severe neglect, the {sw} of the replay may be missed too. The therapist still gets every number.</Tick>
           </div>
-          <div className="flex flex-col gap-6 border-t border-border pt-7">
+          {!headset && <div className="flex flex-col gap-6 border-t border-border pt-7">
             <h3 className="m-0 text-[20px]">For families: feel what it's like</h3>
             {Pick({ k: "neglect", title: "Feel neglect", help: <>A rough idea, not how every person has it. <b className="font-semibold text-foreground">Mild:</b> the {sw} of whatever you look at fades, and your view keeps sliding back to the {other}. <b className="font-semibold text-foreground">Strong:</b> the {sw} half of each {ob.one} slips away too, and the bell from the {sw} is faint.</>, options: [["off", "Off"], ["mild", "Mild"], ["strong", "Strong"]] })}
-          </div>
+          </div>}
         </div>
         <div className="sticky bottom-0 mt-auto flex flex-wrap items-center gap-3 border-t border-border bg-card px-5 py-4 sm:px-8">
           <Button id="settings-done" size="lg" onClick={() => onOpenChange(false)}>Done</Button>

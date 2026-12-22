@@ -1,0 +1,30 @@
+// What a round on a screen (/play) and one in a headset's browser (/xr) share: a table set from the settings, or from
+// the round a therapist chose, and the record that's kept of it.
+import { PurnaEngine } from "../../../../Assets/Scripts/Core/PurnaEngine";
+import type { Settings } from "../../../../Assets/Scripts/Core/PurnaTypes";
+import { nextRound, type PlaySettings } from "./play-settings";
+import { readPlayed } from "./session";
+import type { Plan, SessionCard, SessionJson } from "./types";
+
+/** Practice in this browser tab so far (seconds), to know when a rest is due. */
+const ACTIVE_KEY = "purna.activeS";
+export const readActive = (): number => { try { return Number(sessionStorage.getItem(ACTIVE_KEY)) || 0; } catch { return 0; } };
+export const addActive = (s: number): void => { try { sessionStorage.setItem(ACTIVE_KEY, String(Math.round(readActive() + s))); } catch { /* private mode */ } };
+
+/** An engine for the next round. `use` already has the therapist's choices in it (withPlan); `saved` is the family page's rounds. */
+export function setTable(use: PlaySettings, plan: Plan | null, saved?: SessionCard[], more: Partial<Settings> = {}): PurnaEngine {
+  return new PurnaEngine({
+    seed: Math.floor(Math.random() * 1e6), ...(plan ? { preset: plan.preset, hintDelayS: plan.hintDelayS } : nextRound(use.level, readPlayed(), saved)),
+    drift: false, far: false, side: use.side, theme: use.theme, bisect: use.bisect, large: use.large, input: use.dwell ? "dwell" : "pinch", priorActiveS: readActive(),
+    cueMode: use.cueMode, adaptiveDelay: use.adaptive, alertTone: use.alertTone, bellVolume: use.bellVolume, hand: use.hand, feedback: use.simple ? "simple" : "replay", ...more,
+  });
+}
+
+/** Challenge starts with drifting lamps, which are made for glasses: in a browser its round goes straight to the table. */
+export const pastDrift = (e: PurnaEngine, t: number, phase: string): string => (phase === "drift" ? e.finish(t).phase : phase);
+
+/** The round as it's kept: marked with where it was played (lib/session playedOn), without a warm-up that was never shown. */
+export function recordOf(e: PurnaEngine, startedAt: string, id: string, on: "web" | "webxr"): SessionJson {
+  const r = e.report(startedAt, id) as SessionJson, s = { ...r, lensVersion: `${r.lensVersion}-${on}` };
+  return s.settings.drift ? { ...s, drift: null, settings: { ...s.settings, drift: false } } : s;
+}

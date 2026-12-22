@@ -30,6 +30,10 @@ export function Devices() {
       <Section id="soon" labelledBy="soon-h">
         <H2 id="soon-h">{d.soonH}</H2>
         <p className="m-0 mt-5 mb-10 max-w-[58ch] text-[19px] leading-[1.55] text-muted-foreground">{d.soonB}</p>
+        <figure className="m-0 mb-12">
+          <Still src="devices/headset-now" alt={d.soonPictureAlt} width={1560} height={780} className="aspect-[4/3] rounded-[22px] sm:aspect-[2/1]" />
+          <figcaption className="mt-3 text-[15px] text-muted-foreground">{d.soonPicture}</figcaption>
+        </figure>
         <DeviceList full />
       </Section>
       <Section id="tell-me" labelledBy="tell-h" tint>
