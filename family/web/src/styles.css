@@ -10,6 +10,13 @@
 @import "@fontsource/mukta/devanagari-500.css";
 @import "@fontsource/mukta/devanagari-600.css";
 
+/* Atkinson draws a slash through its zero, which is right for part numbers and odd in "4 in 10". Figures in running text come
+   from Gabarito, the headline face, a hair smaller so they sit level. */
+@font-face {
+  font-family: "Purna Digits"; font-style: normal; font-display: swap; font-weight: 400 900; size-adjust: 98%; unicode-range: U+0030-0039;
+  src: url("../../node_modules/@fontsource-variable/gabarito/files/gabarito-latin-wght-normal.woff2") format("woff2-variations");
+}
+
 /* Dark mode follows the system unless the footer switch chose one (data-theme on <html>, set by public/theme.js). */
 @custom-variant dark {
   &:where([data-theme="dark"], [data-theme="dark"] *) { @slot; }
@@ -131,7 +138,7 @@
 }
 
 @theme inline {
-  --font-sans: "Atkinson Hyperlegible Next Variable", Mukta, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Purna Digits", "Atkinson Hyperlegible Next Variable", Mukta, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Gabarito Variable", Mukta, "Atkinson Hyperlegible Next Variable", ui-rounded, ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Atkinson Hyperlegible Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --font-deva: Mukta, "Atkinson Hyperlegible Next Variable", sans-serif;
