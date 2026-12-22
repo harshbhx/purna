@@ -205,13 +205,13 @@
 .hero { display: grid; grid-template-rows: 59fr 41fr; min-height: max(660px, min(100svh, 980px)); }
 .hero-shade { background:
   linear-gradient(to top, rgb(13 9 7 / 0.9), rgb(13 9 7 / 0.66) 74px, transparent 170px),
-  linear-gradient(to bottom, rgb(13 9 7 / 0.8), rgb(13 9 7 / 0.68) 44%, rgb(13 9 7 / 0.62) 54%, transparent 61%); }
+  linear-gradient(to bottom, rgb(13 9 7 / 0.8), rgb(13 9 7 / 0.7) 44%, rgb(13 9 7 / 0.66) 57%, transparent 61%); }
 .hero :is(h1, p) { text-shadow: 0 0 2px rgb(13 9 7 / 0.35), 0 1px 18px rgb(13 9 7 / 0.55); }
 @media (min-aspect-ratio: 1/1) {
   .hero { grid-template-rows: 63fr minmax(20.8vw, 37fr); min-height: max(600px, min(100svh, max(980px, 52vw))); }
   .hero-shade { background: linear-gradient(to top, rgb(13 9 7 / 0.9), rgb(13 9 7 / 0.62) 52px, transparent 130px); }
   /* The words' shade stops where the wall does, so the unlit lamps on the left can still be made out. */
-  .hero-shade::before { content: ""; position: absolute; inset: 0 0 max(37%, 20.8vw); background: linear-gradient(96deg, rgb(13 9 7 / 0.74), rgb(13 9 7 / 0.58) 32%, transparent 64%); mask-image: linear-gradient(to top, transparent, #000 40px); }
+  .hero-shade::before { content: ""; position: absolute; inset: 0 0 max(37%, 20.8vw); background: linear-gradient(96deg, rgb(13 9 7 / 0.74), rgb(13 9 7 / 0.58) 32%, transparent 64%); mask-image: linear-gradient(to top, transparent, #000 12px); }
 }
 
 @media print {
