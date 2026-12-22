@@ -80,7 +80,7 @@ export class Gl {
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
   }
 
-  /** Builds a program; attributes are bound in the order given. */
+  /** Builds a program; attributes are bound in the order given ("" leaves a slot for another program). */
   add(name: string, vs: string, fs: string, attributes: string[] = ["p"]) {
     const gl = this.gl, p = gl.createProgram()!;
     for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]] as const) {
@@ -90,7 +90,7 @@ export class Gl {
       if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(`${name} shader: ${gl.getShaderInfoLog(s)}`);
       gl.attachShader(p, s);
     }
-    attributes.forEach((a, i) => gl.bindAttribLocation(p, i, a));
+    attributes.forEach((a, i) => { if (a) gl.bindAttribLocation(p, i, a); });
     gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(`${name} program: ${gl.getProgramInfoLog(p)}`);
     this.prog[name] = p;
