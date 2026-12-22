@@ -1,0 +1,64 @@
+---
+menu: Security
+group: data
+order: 2
+description: How keys and links work, what deleting does, what we haven't solved yet, and how to tell us about a weakness.
+reviewed: 2026-12-23
+summary:
+  - "There are no passwords: a long random key opens your page, and we keep only its fingerprint."
+  - Links for therapists end by themselves, and you can stop them.
+  - Found a weakness? Write to us before you tell anyone else.
+related: [privacy, report, architecture]
+keywords: password account login key link hash encryption https vulnerability hack breach disclosure safe rate limit audit
+---
+# Security
+
+There are no accounts and no passwords here, so there are none to steal. A page opens with a long random key, a therapist's link ends by itself, and one button deletes everything. This page says how that works, and what we haven't solved yet.
+
+## Your family's page has a key
+
+When you save the first round, our server makes a key of 32 random bytes. Nobody could guess it: there are more possible keys than grains of sand on Earth, many times over.
+
+- **You have the key.** It's kept in your browser, and it's part of the invite you send to the family.
+- **We don't.** We keep a one-way fingerprint of it (a SHA-256 hash). It lets us recognise the key when it's shown to us. It can't be turned back into the key, so even a copy of our database wouldn't open a single page.
+- **It stays out of our logs.** In a link, the key comes after a `#`, and browsers don't send that part to any server.
+
+That has a price: if everybody in the family loses the invite, we can't make a new one. Send it to yourself, or to one more person you trust.
+
+## A therapist's link is a smaller key
+
+It opens one page, to read, to write notes and to choose the next round. It works for 7 days and then stops, or earlier if you stop it. It can't open your invite, delete your rounds, or see any other family.
+
+When it's opened, the key moves out of the address bar, so it isn't left behind in a shared computer's history.
+
+## What we do on our side
+
+- Everything travels encrypted (HTTPS), and browsers are told never to use anything else.
+- The site runs only its own code. Nothing is loaded from other companies: no ads, no analytics, no fonts, no buttons. A strict content security policy makes the browser enforce it.
+- Every round is checked field by field before it's stored, and it can't be larger than 64 KB.
+- Whatever people type is shown as text and never as code.
+- Trying codes, sending rounds and writing notes are limited per minute, so nobody can guess or flood their way in.
+- The camera, the microphone and the location are switched off for the whole site. The one exception is the camera on /play, after you switch it on.
+- Every change is tested automatically before it goes live, and the live site is checked once a day.
+
+## What deleting does
+
+**Delete everything** removes the rounds, the notes, what you noticed, the links and the name from our database in one step. From then on the key opens nothing. Rounds from glasses that were never linked to a family are deleted after 30 days.
+
+## What we haven't solved yet
+
+We'd rather you heard this from us.
+
+- **Anyone with the invite can open the page.** There's no second check. If an invite reaches the wrong person, download what you want to keep, press **Delete everything**, and start a new page.
+- **The code on the glasses is short,** so that a person can type it: four letters and numbers after `DIYA-`. It lasts 72 hours, works once, and only a few tries a minute are allowed. A patient attacker with many computers could still guess one. We'll make it longer before the glasses are used in a clinic.
+- **Nobody from outside has audited Purna,** and it has no security certificate. The code is open, so anyone can look: [github.com/harshbhx/purna](https://github.com/harshbhx/purna).
+
+## If you find a weakness
+
+Write to [harshbhx@gmail.com](mailto:harshbhx@gmail.com?subject=Security) with "Security" in the subject, and please don't post it publicly until it's fixed. Tell us how to repeat it. You'll have an answer within three days.
+
+If you look in good faith, use only pages you made yourself, and leave other people's data alone, we'll thank you, and we won't take any action against you. There's no money to offer. We'll gladly put your name next to the fix.
+
+## If something happens
+
+If somebody gets at data they shouldn't have, we'll tell the people affected as soon as we can, and the authorities where the law asks for it: what happened, what it might mean, and what we're doing about it.

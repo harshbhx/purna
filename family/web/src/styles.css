@@ -332,35 +332,6 @@
 .beam-sweep { animation: beam-sweep 3s ease-in-out 1; }
 @media (prefers-reduced-motion: reduce) { .beam-pulse, .beam-sweep { animation: none; } }
 
-/* Help pages: ruled sections, custom bullets, zebra tables. */
-.doc-header { background: none; }
-.doc-list { list-style: none; }
-.doc-list > li { position: relative; padding-left: 1.35rem; }
-.doc-list > li::before { content: ""; position: absolute; left: .2rem; top: .7em; width: .42rem; height: .42rem; border-radius: 999px; background: var(--primary); }
-.doc-table tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--muted) 45%, transparent); }
-.doc-table tbody tr:last-child td { border-bottom: 0; }
-.doc-h2 { margin-top: 3.5rem; padding-top: 1.75rem; border-top: 1px solid var(--border); scroll-margin-top: 6rem; }
-.doc-body > .doc-h2:first-child, .doc-body > h2:first-child, .doc-body > .doc-chunk:first-child > h2:first-child { margin-top: 2.5rem; padding-top: 0; border-top: 0; }
-.doc-card:focus-visible, .doc-nav:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
-@media print {
-  .doc-header { background: none; border: 0; padding: 0; }
-  #emergency-inline { display: none; }
-}
-
-/* Explained words: a dotted underline, and a card with the meaning. */
-a.term { color: inherit; text-decoration: underline dotted color-mix(in srgb, var(--flame) 75%, var(--muted-foreground)); text-decoration-thickness: 1.5px; text-underline-offset: .22em; cursor: help; }
-a.term:hover, a.term:focus-visible { text-decoration-style: solid; text-decoration-color: var(--flame); }
-.term-card { position: fixed; z-index: 2147483000; display: flex; flex-direction: column; gap: .3rem; width: min(320px, calc(100vw - 16px)); padding: .85rem 1rem; border: 1px solid var(--border); border-radius: 14px; background: var(--card); color: var(--foreground); box-shadow: 0 18px 44px -18px rgb(0 0 0 / .35); font-size: 14px; line-height: 1.5; animation: term-in .14s ease-out; }
-.term-card[data-above] { transform: translateY(-100%); }
-.term-card-name { font-weight: 600; font-size: 14.5px; }
-.term-card-def { color: var(--muted-foreground); }
-.term-card-more { font-size: 13px; align-self: flex-start; }
-@keyframes term-in { from { opacity: 0; } to { opacity: 1; } }
-.glossary-term:target, .glossary-term:focus { border-color: var(--flame); box-shadow: 0 0 0 3px color-mix(in srgb, var(--flame) 22%, transparent); }
-@media print { a.term { text-decoration: none; } }
-
-/* Help menu: the current page. */
-.doc-nav-on { background: var(--muted); }
 @keyframes beam-sweep-right { 0% { transform: translateX(0); } 50% { transform: translateX(-30px); } 100% { transform: translateX(0); } }
 .beam-sweep-right { animation-name: beam-sweep-right; }
 @media (prefers-reduced-motion: reduce) { .beam-sweep-right { animation: none; } }
@@ -435,3 +406,136 @@ a:hover > .logo .mark-lit { animation: mark-lights 640ms ease-out both; animatio
 /* The berries in the breakfast test drift about, so they have to be watched. */
 .berry-rolls { animation: berry-rolls 4s ease-in-out infinite; }
 @keyframes berry-rolls { 0%, 100% { translate: 0 0; } 22% { translate: 24% -13%; } 48% { translate: -9% 21%; } 74% { translate: -23% -9%; } }
+
+/* ---------- Reading: the guides (/guides) and the help pages (/docs). components/reading ---------- */
+.reading { max-width: 38em; font-size: 18.5px; line-height: 1.62; }
+.reading-large { max-width: 36em; font-size: 20px; line-height: 1.6; }
+.reading > *, .reading-box > div > * { margin: 0; }
+.reading > * + *, .reading-box > div > * + * { margin-top: 1.05em; }
+.reading strong { font-weight: 650; }
+.reading a { overflow-wrap: anywhere; }
+.reading :is(h2, h3) { font-family: var(--font-display); letter-spacing: -0.025em; text-wrap: balance; scroll-margin-top: 7.5rem; }
+.reading h2 { font-size: clamp(29px, 1.35rem + 1.5vw, 38px); font-weight: 800; line-height: 1.08; }
+.reading-large h2 { font-size: clamp(32px, 1.4rem + 1.9vw, 44px); }
+.reading > * + h2 { margin-top: 1.85em; }
+.reading > h2 + * { margin-top: .8em; }
+.reading h3 { font-size: 1.28em; font-weight: 750; line-height: 1.2; }
+.reading > * + h3 { margin-top: 1.9em; }
+.reading > h3 + * { margin-top: .4em; }
+.reading code { border-radius: 7px; padding: .12em .38em; background: var(--muted); font-family: var(--font-mono); font-size: .88em; overflow-wrap: anywhere; }
+.reading pre { overflow-x: auto; border-radius: 20px; padding: 20px 24px; background: var(--night); color: #fff; font-size: 16px; line-height: 1.6; }
+.reading pre code { padding: 0; background: none; font-size: inherit; overflow-wrap: normal; }
+
+/* Lists: a petal for each line, a marigold disc for each step. */
+.reading :is(ul, ol) { display: flex; flex-direction: column; gap: .62em; padding: 0; list-style: none; }
+.reading li { position: relative; padding-left: 36px; }
+.reading li > * + * { margin-top: .5em; }
+.reading li > p { margin: 0; }
+.reading ul > li::before { content: ""; position: absolute; left: 4px; top: .26em; width: 19px; height: 19px; background: var(--marigold); clip-path: path("M9.5 17.5C6.3 13.9 4.4 10.9 4.4 7.4A5.1 5.1 0 0 1 14.6 7.4C14.6 10.9 12.7 13.9 9.5 17.5Z"); rotate: 45deg; }
+.reading ol { gap: 1em; counter-reset: step; }
+.reading ol > li { counter-increment: step; padding-left: 58px; min-height: 40px; padding-top: .28em; }
+.reading ol > li::before { content: counter(step); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 99px; background: var(--marigold); color: #2a1140; font: 800 20px/1 var(--font-display); }
+
+/* Boxes: soft corners, one colour each, and room to breathe. */
+.reading-box { display: flex; gap: 18px; border-radius: 28px; padding: 26px 24px; background: var(--surface); }
+.reading > * + .reading-box, .reading > .reading-box + *:not(h2) { margin-top: 1.7em; }
+.reading-box > div { min-width: 0; flex: 1; }
+.reading-box-h { font-family: var(--font-display); font-size: 1.25em; font-weight: 750; line-height: 1.2; letter-spacing: -0.02em; }
+.reading-box .reading-box-h + * { margin-top: .5em; }
+.reading-icon { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 99px; background: var(--warn); color: var(--warn-bg); }
+.reading-icon svg { width: 21px; height: 21px; }
+.reading-tip { background: var(--petal-bg); }
+.reading-important { --link: #2a1140; background: var(--marigold); color: #2a1140; }
+.reading-important ul > li::before { background: #2a1140; }
+.reading-important ol > li::before { background: #2a1140; color: #fff; }
+.reading-warning { background: none; box-shadow: inset 0 0 0 3px var(--marigold); }
+.reading-warning .reading-icon { background: var(--marigold); color: #2a1140; }
+.reading-caution { background: var(--danger-bg); }
+.reading-caution .reading-icon { background: var(--danger); color: var(--danger-bg); }
+.reading-caution ul > li::before { background: var(--danger); }
+
+/* Tables: lines, not cages. On a phone every row stands by itself, with the column's name in front of each cell. */
+.reading table { width: 100%; border-collapse: collapse; font-size: .92em; line-height: 1.5; }
+.reading > * + table { margin-top: 1.6em; }
+.reading > table + *:not(h2) { margin-top: 1.7em; }
+.reading :is(th, td) { padding: 15px 22px 15px 0; border-top: 2px solid var(--border); text-align: left; vertical-align: top; font-weight: 400; }
+.reading :is(th, td):last-child { padding-right: 0; }
+.reading tbody th { font-weight: 650; }
+.reading thead th { padding-top: 0; border-top: 0; color: var(--muted-foreground); font-size: 16px; font-weight: 600; }
+@media (max-width: 639px) {
+  .reading :is(table, tbody, tr, tbody th, td) { display: block; }
+  .reading thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .reading tr { padding: 18px 0; border-top: 2px solid var(--border); }
+  .reading tbody :is(th, td) { padding: 0; border: 0; }
+  .reading tbody th { font-size: 1.06em; line-height: 1.35; }
+  .reading td { margin-top: 8px; }
+  .reading td[data-h]::before { content: attr(data-h); display: block; color: var(--muted-foreground); font-size: 15.5px; font-weight: 600; line-height: 1.35; }
+}
+@media (min-width: 768px) {
+  .reading-box { gap: 22px; border-radius: 32px; padding: 32px 36px; }
+  .reading li { padding-left: 40px; }
+}
+
+/* Pictures in the text. */
+.reading figure { margin: 0; }
+.reading > * + figure, .reading > figure + *:not(h2) { margin-top: 2.1em; }
+.reading figure > div:first-child { border-radius: 28px; padding: 24px 18px; background: var(--surface); }
+.reading .reading-bare > div:first-child { padding: 0; background: none; border-radius: 0; }
+.reading figure svg { display: block; width: 100%; height: auto; }
+.reading .reading-narrow svg { max-width: 530px; margin-inline: auto; }
+.reading figcaption { margin-top: 14px; color: var(--muted-foreground); font-size: 17px; line-height: 1.45; text-wrap: pretty; }
+@media (min-width: 768px) { .reading figure > div:first-child { border-radius: 36px; padding: 40px 44px; } }
+/* What the drawings are made of. */
+.fg-line { fill: none; stroke: var(--foreground); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.fg-thin { stroke-width: 2; }
+.fg-paper { fill: var(--card); }
+.fg-ink { fill: var(--foreground); }
+.fg-soft { fill: color-mix(in srgb, var(--foreground) 14%, transparent); }
+.fg-found { fill: var(--marigold); }
+.fg-right { fill: var(--right); }
+.fg-missed { fill: none; stroke: var(--left); stroke-width: 2.6; stroke-dasharray: 6 5; stroke-linecap: round; stroke-linejoin: round; }
+.fg-path { fill: none; stroke: var(--foreground); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.art-lit { fill: var(--marigold); }
+.on-marigold .art-lit { fill: #fff; }
+.fg-words { fill: var(--foreground); font: 600 15px var(--font-sans); }
+
+/* Words the glossary explains: a dotted underline, and a card with the meaning. */
+a.term { color: inherit; text-decoration: underline dotted color-mix(in srgb, var(--amber) 80%, var(--muted-foreground)); text-decoration-thickness: 2px; text-underline-offset: .24em; cursor: help; }
+a.term:hover, a.term:focus-visible { text-decoration-style: solid; text-decoration-color: var(--marigold); }
+.term-card { position: fixed; z-index: 2147483000; display: flex; flex-direction: column; gap: 5px; width: min(340px, calc(100vw - 24px)); padding: 18px 20px; border-radius: 22px; background: var(--card); color: var(--foreground); box-shadow: 0 0 0 1px var(--border), 0 26px 60px -22px rgb(23 10 38 / .5); font-size: 16px; font-weight: 400; line-height: 1.45; text-align: left; animation: fade-in .14s ease-out; }
+.term-card[data-above] { transform: translateY(-100%); }
+.term-card-name { font-family: var(--font-display); font-size: 19px; font-weight: 750; letter-spacing: -0.02em; line-height: 1.2; }
+.term-card-def { color: var(--muted-foreground); }
+.term-card-more { align-self: flex-start; margin-top: 3px; font-size: 15.5px; }
+
+/* On paper: the words, their sources, and nothing else. A page of its own kind, so the therapist's report keeps its margins. */
+@media print {
+  @page reading { size: A4; margin: 13mm 16mm; }
+  .reading-page { page: reading; color: #000; }
+  .reading-page .panel { overflow: visible; border-radius: 0; background: none !important; color: #000 !important; }
+  .reading, .reading-large { max-width: none; font-size: 10.8pt; line-height: 1.4; }
+  .reading > * + * { margin-top: .65em; }
+  .reading h2, .reading-large h2 { font-size: 15.5pt; }
+  .reading > * + h2 { margin-top: 1.05em; }
+  .reading > h2 + *, .reading > h3 + * { margin-top: .45em; }
+  .reading > * + h3 { margin-top: 1em; }
+  .reading :is(h2, h3) { break-after: avoid; }
+  .reading :is(tr, li, figure, .reading-box) { break-inside: avoid; }
+  .reading :is(ul, ol) { gap: .26em; }
+  .reading li { padding-left: 24px; }
+  .reading ul > li::before { left: -2px; top: -.04em; scale: .68; }
+  .reading ol > li { min-height: 0; padding: 0 0 0 26px; }
+  .reading ol > li::before { display: block; width: auto; height: auto; background: none; color: #000; font-size: 11pt; line-height: 1.42; }
+  .reading ol > li::before, .reading ul > li::before { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .reading :is(th, td) { padding-block: 5pt; border-top-width: 1px; }
+  .reading > * + :is(.reading-box, figure, table), .reading > :is(.reading-box, figure, table) + *:not(h2) { margin-top: 1em; }
+  .reading-box { padding: 8pt 11pt; border: 1pt solid #999; border-radius: 9pt; background: none !important; color: #000 !important; box-shadow: none; }
+  .reading-icon { display: none; }
+  .reading figure > div:first-child { padding: 0; background: none; max-width: 105mm; }
+  .reading figcaption { margin-top: 5pt; font-size: 9pt; }
+  .reading-sources a[href^="https"]::after { content: " " attr(href); color: #555; font-size: 7.5pt; }
+  .reading a, a.term { color: #000; text-decoration-color: #999; }
+  a.term { text-decoration: none; }
+  .print-only { display: block !important; }
+}
+.print-only { display: none; }

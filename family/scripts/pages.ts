@@ -17,13 +17,19 @@ export interface Page {
   drawn?: boolean;
   /** Structured data for search engines. */
   data?: object[];
+  /** For a guide: the days it was first written and last checked. */
+  article?: { published: string; changed: string };
 }
 
-const ORG = {
+export const ORG = {
   "@type": "Organization", "@id": `${SITE}/#purna`, name: "Purna", url: `${SITE}/`, logo: `${SITE}/icon-512.png`, slogan: en.tagline,
   description: "Free practice for people who stop noticing one side of the world after a stroke.", founder: { "@type": "Person", name: "Harsh Bhanushali" }, sameAs: [REPO, FACTS.video],
 };
-const crumbs = (name: string, path: string) => ({ "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Purna", item: `${SITE}/` }, { "@type": "ListItem", position: 2, name, item: SITE + path }] });
+/** Where a page sits: crumbs("Guides", "/guides"), or crumbs("Guides", "/guides", "What is spatial neglect?", "/guides/what-is-spatial-neglect"). */
+export const crumbs = (...trail: string[]) => ({
+  "@type": "BreadcrumbList",
+  itemListElement: ["Purna", "/", ...trail].flatMap((name, i, all) => (i % 2 ? [] : [{ "@type": "ListItem", position: i / 2 + 1, name, item: SITE + all[i + 1] }])),
+});
 
 export const PAGES: Page[] = [
   {
@@ -44,7 +50,8 @@ export const PAGES: Page[] = [
   { file: "brand.html", path: "/brand", title: "Brand and press: the Purna logo, colours and facts", drawn: true, card: "brand", cardAlt: "Purna’s flower, eight petals, the left four lit.", description: "The logo to download, the colours, the type, how Purna talks, screenshots, and facts for anyone writing about it.", data: [crumbs("Brand and press", "/brand")] },
   { file: "play.html", path: "/play", title: "Start a round of Purna", card: "play", cardAlt: "Clay lamps on a dark table. Some are lit, two are broken.", description: "Find the whole lamps and leave the broken ones, on both sides of the table. A couple of minutes, on any phone, tablet or laptop. Free, no account." },
   { file: "family.html", path: "/family", title: "Your family’s page: Purna", card: "families", cardAlt: "Purna for families.", description: "One flower and one plain sentence after every round, for the whole family. Open your page with the code from your headset, or see an example." },
-  { file: "docs.html", path: "/docs", title: "Help centre: safety, guides, privacy and measures", card: "home", cardAlt: "Purna. Practice for the side they miss.", description: "How to use Purna safely, guides for families and therapists, what every number means, privacy, terms and accessibility." },
+  { file: "guides.html", path: "/guides", title: "Spatial neglect after a stroke: plain guides for families | Purna", drawn: true, card: "families", cardAlt: "Purna for families.", description: "Why half the plate is left, how to help at home, what to ask the therapist. Short, plain answers about spatial neglect, each with its sources.", data: [ORG, crumbs("Guides", "/guides")] },
+  { file: "docs.html", path: "/docs", title: "Help centre: safety, first steps, your data | Purna", drawn: true, card: "home", cardAlt: "Purna. Practice for the side they miss.", description: "Safety first, a page for families and one for therapists, what the numbers mean, and how your data is kept and deleted.", data: [crumbs("Help", "/docs")] },
   { file: "xr.html", path: "/xr", title: "Purna in a headset: an early version", card: "devices", cardAlt: "Purna. Next, on your own table.", description: "A round of Purna on your own table, in your headset’s browser. Nothing to install. Still being tested, on Meta Quest and Android XR." },
   { file: "install.html", path: "/install", title: "Open Purna’s Lens in Lens Studio", card: "devices", cardAlt: "Purna. Next, on your own table.", description: "One command downloads the Purna Lens and opens it in Lens Studio on a Mac or Windows. What it downloads and changes, listed before you run it." },
   { file: "doctor.html", path: "/doctor", title: "Therapist’s page: Purna", hidden: true },

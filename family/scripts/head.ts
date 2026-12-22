@@ -16,9 +16,10 @@ export function headOf(p: Page): string {
   if (p.description) L.push(`<meta name="description" content="${esc(p.description)}">`);
   if (p.hidden) L.push(`<meta name="robots" content="noindex">`);
   else {
-    L.push(`<link rel="canonical" href="${url}">`, `<meta property="og:type" content="website">`, `<meta property="og:site_name" content="Purna">`, `<meta property="og:url" content="${url}">`,
+    L.push(`<link rel="canonical" href="${url}">`, `<meta property="og:type" content="${p.article ? "article" : "website"}">`, `<meta property="og:site_name" content="Purna">`, `<meta property="og:url" content="${url}">`,
       `<meta property="og:title" content="${esc(p.title)}">`, `<meta property="og:description" content="${esc(p.description ?? "")}">`, `<meta property="og:image" content="${card}">`,
       `<meta property="og:image:width" content="1200">`, `<meta property="og:image:height" content="630">`, `<meta property="og:image:alt" content="${esc(p.cardAlt ?? "Purna")}">`, `<meta name="twitter:card" content="summary_large_image">`);
+    if (p.article) L.push(`<meta property="article:published_time" content="${p.article.published}">`, `<meta property="article:modified_time" content="${p.article.changed}">`);
   }
   L.push(`<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">`, `<meta name="theme-color" content="#170a26" media="(prefers-color-scheme: dark)">`,
     `<link rel="icon" href="/favicon.svg" type="image/svg+xml">`, `<link rel="icon" href="/favicon.ico" sizes="32x32">`, `<link rel="apple-touch-icon" href="/apple-touch-icon.png">`, `<link rel="manifest" href="/manifest.webmanifest">`);
@@ -27,6 +28,10 @@ export function headOf(p: Page): string {
   return L.join("\n  ");
 }
 
-export const sitemap = (paths: string[]) =>
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map((p) => `  <url><loc>${SITE}${p}</loc></url>`).join("\n")}\n</urlset>\n`;
+/** An address for the sitemap, with the day its words last changed where that's known. */
+export type Address = string | { path: string; changed?: string };
+export const sitemap = (list: Address[]) => {
+  const rows = list.map((a) => (typeof a === "string" ? { path: a, changed: undefined } : a));
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rows.map((a) => `  <url><loc>${SITE}${a.path}</loc>${a.changed ? `<lastmod>${a.changed}</lastmod>` : ""}</url>`).join("\n")}\n</urlset>\n`;
+};
 export const robots = () => `# Purna: the public pages are welcome. Private views and the API are not for crawling.\nUser-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /doctor\nDisallow: /join\n\nSitemap: ${SITE}/sitemap.xml\n`;
