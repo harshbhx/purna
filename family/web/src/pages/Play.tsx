@@ -9,7 +9,7 @@
 import { Bell, ChevronDown, Ear, Eye, Pause, Play as PlayIcon, RotateCcw, SkipForward, Stethoscope, Undo2, Volume2 } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
 import { AppHeader } from "@/components/purna/app-header";
-import { TableItem } from "@/components/purna/night-table";
+import { TableItem } from "@/components/purna/table-items";
 import { Replay } from "@/components/purna/replay";
 import { SkipLink } from "@/components/purna/skip-link";
 import { Alert } from "@/components/ui/alert";
@@ -448,10 +448,6 @@ export function Play() {
       <AppHeader>
         <Button variant="ghost" size="sm" asChild><a href="/docs#safety" className="no-underline">Safety</a></Button>
       </AppHeader>
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[520px] overflow-hidden">
-        <div className="absolute -top-40 left-[-12%] h-[520px] w-[60%] rounded-full bg-[radial-gradient(closest-side,var(--glow),transparent)] blur-3xl" />
-        <div className="absolute -top-48 right-[-10%] h-[460px] w-[50%] rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklch,var(--right)_22%,transparent),transparent)] blur-3xl" />
-      </div>
       <main id="main" tabIndex={-1} className="relative mx-auto flex w-full max-w-5xl flex-1 flex-col gap-7 px-4 py-10 outline-none sm:px-5 md:py-14">
         <div>
           <h1 className="display m-0 text-[40px] leading-[1.02] font-semibold md:text-[56px]">Try the table yourself</h1>
@@ -461,7 +457,7 @@ export function Play() {
         </div>
 
         {stage === "setup" && (
-          <Card id="play-setup" className="lamp-edge border-transparent shadow-[var(--raise)]">
+          <Card id="play-setup" className="shadow-[var(--raise)]">
             <CardContent className="flex flex-col gap-6 pt-6">
               <HowItWorks ob={ob} side={side} cueMode={cueMode} view={view} />
               <SpotTheWhole theme={theme} gap={side} />
@@ -521,7 +517,7 @@ export function Play() {
                   <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
                     <legend className="mb-1 text-[14px] font-medium">Feel neglect</legend>
                     <p className="m-0 mb-1.5 max-w-[64ch] text-[13px] text-muted-foreground">
-                      A rough simulation for families and judges, not how every person experiences it. <b className="font-medium text-foreground">Mild</b>: the {sw} of whatever you look at fades, and your view keeps drifting back to the {other} whenever you stop turning. <b className="font-medium text-foreground">Strong</b>: also the {sw} half of each {ob.one} slips away, and the bell from the {sw} sounds faint. Nothing seems missing; you just don't notice it.
+                      A rough simulation for families, not how every person experiences it. <b className="font-medium text-foreground">Mild</b>: the {sw} of whatever you look at fades, and your view keeps drifting back to the {other} whenever you stop turning. <b className="font-medium text-foreground">Strong</b>: also the {sw} half of each {ob.one} slips away, and the bell from the {sw} sounds faint. Nothing seems missing; you just don't notice it.
                     </p>
                     <div className="seg">
                       {(["off", "mild", "strong"] as NeglectLevel[]).map((n) => (

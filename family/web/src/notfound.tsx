@@ -1,6 +1,5 @@
-import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
+import { mountSite } from "./components/site/site";
 import { NotFound } from "./pages/NotFound";
 import "./styles.css";
 
-createRoot(document.getElementById("root")!).render(<StrictMode><NotFound /></StrictMode>);
+mountSite(<NotFound />);
