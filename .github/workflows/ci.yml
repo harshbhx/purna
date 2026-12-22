@@ -125,11 +125,15 @@ jobs:
           git diff --exit-code -- samples web/public/demo web/src/data || { echo "::error::Demo sessions are stale. Run: cd family && npm run sample"; exit 1; }
 
   e2e:
-    name: End-to-end (Chrome, phone + desktop)
+    name: End-to-end (Chrome, ${{ matrix.on }})
     needs: [changes, family]
     if: needs.changes.outputs.family == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        on: [phone, desktop]
     defaults:
       run:
         working-directory: family
@@ -142,12 +146,12 @@ jobs:
           cache-dependency-path: family/package-lock.json
       - run: npm ci
       - name: Playwright against the built app on wrangler dev + fresh local D1
-        run: npm run test:e2e
+        run: npm run test:e2e -- --project=${{ matrix.on }}
       - name: Upload report on failure
         if: failure() || cancelled()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.on }}
           path: |
             family/playwright-report
             family/test-results
