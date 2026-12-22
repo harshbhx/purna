@@ -1,4 +1,4 @@
-// /play: a round in the browser on the real engine, from the first two lamps to Save; the therapist's next-session plan;
+// /play: a round in the browser on the real engine, from the first three lamps to Save; the therapist's next-session plan;
 // and the theme switch.
 import { expect, test, type Page } from "@playwright/test";
 import { finishRound, keepSettings, openSettings, pairFamily, watchConsole } from "./helpers";
@@ -19,7 +19,7 @@ async function lightAllInView(page: Page) {
   while ((await dark(page).count()) > 0) { await dark(page).first().focus(); await page.keyboard.press("Enter"); }
 }
 
-test("a first round: learn the rule on two lamps, search the live table, say how it felt, see the search", async ({ page }) => {
+test("a first round: learn the rule on three lamps, search the live table, say how it felt, see the search", async ({ page }) => {
   test.setTimeout(90_000);
   const problems = watchConsole(page), calls = watchApi(page);
   await page.goto("/play");
@@ -27,13 +27,13 @@ test("a first round: learn the rule on two lamps, search the live table, say how
   await expect(table(page).locator("canvas")).toBeVisible();
   await page.getByRole("button", { name: "Start" }).click();
 
-  // Two lamps, one of them broken. Up and Down pick one, Enter lights it; the broken one says why not.
+  // Three lamps, one broken on each side. Up and Down pick one, Enter lights it; a broken one says why not.
   await expect(says(page)).toHaveText("One of these is whole. Tap it.");
   await expect(table(page)).toBeFocused();
-  for (let i = 0; i < 4 && (await table(page).getAttribute("data-lit")) === "0"; i++) {
+  for (let i = 0; i < 6 && (await table(page).getAttribute("data-lit")) === "0"; i++) {
     await page.keyboard.press("ArrowDown");
     await page.keyboard.press("Enter");
-    if ((await table(page).getAttribute("data-lit")) === "0") await expect(says(page)).toHaveText("That one has a piece missing. Try the other one.");
+    if ((await table(page).getAttribute("data-lit")) === "0") await expect(says(page)).toHaveText("That one has a piece missing. Try another one.");
   }
   await expect(says(page)).toHaveText("That’s it. Now find them all.");
 

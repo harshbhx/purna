@@ -4,7 +4,7 @@ Purna is made by an engineering student, not a clinician. So before asking anyon
 
 - **200** emails to people in **26** countries and regions.
 - **21** wrote back in the first five days, and **29** had by 22 December 2026.
-- **18** merged changes came from what they said.
+- **19** merged changes came from what they said.
 - **0** endorsements asked for.
 
 Their words are shortened and put in ours. This is feedback on a design, not an endorsement: nobody has tried Purna with patients yet. A person is named only with their written permission, and described by role until then. The same list, easier to read, is on [the About page](https://purna.byharsh.cv/about#feedback).
@@ -35,6 +35,7 @@ Their words are shortened and put in ours. This is feedback on a design, not an 
 | Dr. Eugénie Lhommée, CHU Grenoble Alpes *(thanked for informal feedback; not an endorsement or validation)* | Don't use **different colours** for whole and chipped lamps, so finding them rests on spatial attention, not colour discrimination. The Catherine Bergego Scale suits convergent validity, but the extra value may be what scales miss: head movements, search strategy, where omissions fall | Whole and chipped now differ **only in shape**, on the glasses and on /play; the pilot plan compares change with the CBS and studies head turns, the search path and the attention map in their own right ([#195](https://github.com/harshbhx/purna/pull/195)) |
 | A researcher on line bisection and its scoring *(asked not to be credited: "common knowledge in the field")* | With five lines, don't estimate endpoint weightings: use the **mean deviation**, centre the lines on average and prefer **longer lines** | Each set of lines is shifted so its middles average the table's exact centre ([#193](https://github.com/harshbhx/purna/pull/193)); the lines stay **18–30 cm**, which he called a very good range |
 | Dr. Eleonora Grande, IRCCS Neuromed, Italy *(feedback on a design, not an endorsement)* | A table task practises peripersonal space but doesn't assess **personal neglect**; an AR task inspired by the **Fluff Test**, with virtual tufts on the sleeves and thighs to find and touch, could, compared with the original | The site says Purna covers peripersonal space only; an AR Fluff-style task is on the roadmap, not built ([#197](https://github.com/harshbhx/purna/pull/197)) |
+| A researcher who built a VR search test for neglect *(named once he agrees)* | The example shows a lamp broken on the left; show one broken **on the right** too. The therapist's chart takes a moment to translate: open with a clear sentence in non-diagnostic words, and turn the list of sessions into an easy line chart. A narrow view makes people turn their head, which doesn't suit everyone. A cluttered table could hide lamps, or make one day hard to compare with another | The home page's picture and the first lesson show **a lamp broken on each side** ([#251](https://github.com/harshbhx/purna/pull/251)). The therapist's page opens with **one sentence and a line over time** ([#240](https://github.com/harshbhx/purna/pull/240)). The guide names the narrow view as a limit and asks for a clear table. A layout with everything in view isn't built yet |
 
 ## The changes in detail
 

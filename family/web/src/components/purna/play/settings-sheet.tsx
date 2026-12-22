@@ -91,7 +91,7 @@ export function SettingsSheet({ open, onOpenChange, value, onChange, live = fals
           </div>
           <div className="flex flex-col gap-6 border-t border-border pt-7">
             <h3 className="m-0 text-[20px]">Before and after</h3>
-            {!headset && <Tick k="practice" id="opt-practice" title="Practise with two first.">One whole {ob.one} and one broken one, to learn the rule. Turns itself off once done.</Tick>}
+            {!headset && <Tick k="practice" id="opt-practice" title="Practise with three first.">One whole {ob.one}, and one broken on each side, to learn the rule. Turns itself off once done.</Tick>}
             {!headset && <Tick k="bisect" id="opt-bisect" title="Start with line halving.">About 30 seconds: mark the middle of five lines. It shows how far their sense of "centre" has moved.</Tick>}
             <Tick k="simple" id="opt-simple" title="One plain line at the end.">With severe neglect, the {sw} of the replay may be missed too. The therapist still gets every number.</Tick>
           </div>

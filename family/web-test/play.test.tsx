@@ -4,12 +4,14 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SiteProvider } from "@/components/site/site";
 import { SaveCard } from "@/components/purna/play/save-card";
+import { VIEW_CM } from "@/components/purna/table/camera";
 import { SearchPath } from "@/components/purna/table/search-path";
 import { clearKey, getKey, setKey } from "@/lib/api";
 import { LANGS } from "@/lib/lang";
 import { yawFor } from "@/lib/look";
 import { keepSettings, nextRound, readSettings, stepAfter, USUAL } from "@/lib/play-settings";
 import { PLAY, type PlayText } from "@/lib/play-text";
+import { lesson } from "@/lib/show-table";
 import type { SessionJson } from "@/lib/types";
 import { Play } from "@/pages/Play";
 import type { Item } from "../../Assets/Scripts/Core/PurnaTypes";
@@ -34,6 +36,23 @@ async function finish() {
   await act(async () => { vi.advanceTimersByTime(1500); });
 }
 
+describe("the first lesson", () => {
+  it("shows a gap on either side, in any order, and never puts the whole one where it's hardest to notice", () => {
+    for (const side of ["L", "R"] as const) {
+      const seen = new Set<string>();
+      for (let i = 0; i < 200; i++) {
+        const three = lesson(side), whole = three.find((it) => it.kind === "whole")!;
+        expect(three.map((it) => it.chip ?? "whole").sort()).toEqual(["L", "R", "whole"]);
+        expect(new Set(three.map((it) => it.x)).size).toBe(3);
+        expect(side === "R" ? whole.x : -whole.x).toBeLessThanOrEqual(0);
+        for (const it of three) expect(Math.abs(it.x) + it.sizeCm / 2).toBeLessThan(VIEW_CM / 2);   // all in view without turning
+        seen.add(three.slice().sort((a, b) => a.x - b.x).map((it) => it.chip ?? "whole").join());
+      }
+      expect(seen.size).toBe(4);
+    }
+  });
+});
+
 describe("a round in the browser", () => {
   beforeEach(() => {
     sessionStorage.clear();
@@ -51,16 +70,18 @@ describe("a round in the browser", () => {
     expect(yawFor(20)).toBeLessThan(-16);
   });
 
-  it("teaches the rule on two lamps the first time, then sets the table, and doesn't ask again", async () => {
+  it("teaches the rule on three lamps the first time, one broken on each side, then sets the table and doesn't ask again", async () => {
     render(<SiteProvider><Play /></SiteProvider>);
     expect(screen.getByRole("heading", { level: 1, name: "Find the whole lamps." })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Read this first" }).getAttribute("href")).toBe("/docs#safety");
     await click("play-start");
     expect(stage()).toBe("practice");
-    expect(within(table()).getAllByRole("button")).toHaveLength(2);
+    expect(within(table()).getAllByRole("button")).toHaveLength(3);
     expect(says()).toBe("One of these is whole. Tap it.");
-    fireEvent.click(within(table()).getByRole("button", { name: "Broken on the left" }));
-    expect(says()).toBe("That one has a piece missing. Try the other one.");
+    for (const name of ["Broken on the left", "Broken on the right"]) {
+      fireEvent.click(within(table()).getByRole("button", { name }));
+      expect(says()).toBe("That one has a piece missing. Try another one.");
+    }
     fireEvent.click(within(table()).getByRole("button", { name: "Whole" }));
     expect(says()).toBe("That’s it. Now find them all.");
     expect(within(table()).getByRole("button", { name: "Done" })).toBeTruthy();

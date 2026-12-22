@@ -207,7 +207,7 @@ test("about lists what people said, with a link to each change", async ({ page }
   const list = page.locator("#feedback-list > li");
   await expect(list).toHaveCount(6);
   await page.getByRole("button", { name: /^Show all/ }).click();
-  await expect(list).toHaveCount(22);
+  await expect(list).toHaveCount(23);
   await expect(page.locator("#feedback")).toContainText("29 wrote back");
   await expect(page.locator("#feedback")).toContainText("That isn’t an endorsement");
   await expect(list.first().getByRole("link", { name: "#139" })).toHaveAttribute("href", "https://github.com/harshbhx/purna/pull/139");

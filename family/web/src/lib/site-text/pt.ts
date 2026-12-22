@@ -29,7 +29,7 @@ export const pt: SiteText = {
     h: "Como é uma rodada",
     lede: "Leva uns dois minutos. Sem pontos, sem contagem regressiva e sem jeito de perder.",
     steps: [
-      { t: "Acender as lamparinas inteiras", b: "Há lamparinas de barro dos dois lados da mesa. A pessoa acende as inteiras e deixa as quebradas.", alt: "Lamparinas redondas de barro sobre uma mesa de madeira escura. Algumas estão inteiras e acesas; uma tem um pedaço da borda faltando e continua apagada." },
+      { t: "Acender as lamparinas inteiras", b: "Há lamparinas de barro dos dois lados da mesa. A pessoa acende as inteiras e deixa as quebradas.", alt: "Lamparinas redondas de barro sobre uma mesa de madeira escura. Algumas estão inteiras e acesas. Em uma falta um pedaço à esquerda, em outra à direita; as duas continuam apagadas." },
       { t: "Travou? Um sino da esquerda", b: "Depois de alguns segundos de silêncio, um sino suave e uma luz vêm do lado que passa despercebido. Mostram para que lado olhar, nunca qual lamparina.", alt: "A ponta esquerda da mesa: uma luz quente entra pelo lado enquanto as lamparinas dali seguem apagadas." },
       { t: "Ver onde a pessoa procurou", b: "No fim, a mesa repete a busca. O lado que ficou escuro é o lado a treinar.", alt: "A mesa vista de cima: lamparinas acesas ligadas por uma linha na ordem em que foram achadas, e algumas não achadas à esquerda." },
     ],

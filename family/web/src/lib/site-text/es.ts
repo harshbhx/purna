@@ -29,7 +29,7 @@ export const es: SiteText = {
     h: "Cómo es una ronda",
     lede: "Dura un par de minutos. No hay puntos, ni cuenta atrás, ni forma de perder.",
     steps: [
-      { t: "Encender las lámparas enteras", b: "Hay lámparas de barro a ambos lados de la mesa. La persona enciende las enteras y deja las rotas.", alt: "Lámparas redondas de barro sobre una mesa de madera oscura. Algunas están enteras y encendidas; a una le falta un trozo del borde y sigue apagada." },
+      { t: "Encender las lámparas enteras", b: "Hay lámparas de barro a ambos lados de la mesa. La persona enciende las enteras y deja las rotas.", alt: "Lámparas redondas de barro sobre una mesa de madera oscura. Algunas están enteras y encendidas. A una le falta un trozo a la izquierda y a otra a la derecha; las dos siguen apagadas." },
       { t: "Si se atasca, una campana", b: "Tras unos segundos en silencio, una campana suave y una luz llegan desde el lado que no nota. Indican hacia dónde mirar, nunca qué lámpara.", alt: "El extremo izquierdo de la mesa: una luz cálida entra por el lado mientras las lámparas de allí siguen apagadas." },
       { t: "Ver dónde buscó", b: "Al final, la mesa repite la búsqueda. El lado que quedó a oscuras es el que hay que practicar.", alt: "La mesa vista desde arriba: lámparas encendidas unidas por una línea en el orden en que se encontraron, y algunas sin encontrar a la izquierda." },
     ],

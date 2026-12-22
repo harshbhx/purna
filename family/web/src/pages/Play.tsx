@@ -1,5 +1,5 @@
 // /play: a round in the browser, on the same engine the Lens runs (Assets/Scripts/Core). One thing on the screen at a
-// time: a real table and a Start button; the first time, two lamps to learn the rule; the round; how it felt; then the
+// time: a real table and a Start button; the first time, three lamps to learn the rule; the round; how it felt; then the
 // same table from above, with your search drawn on it. Everything a therapist may want to change is in Settings, and
 // nothing leaves the browser unless you press Save. With a family page on this device, the round a therapist chose there
 // comes first, and the level goes on from the rounds saved there.
@@ -28,7 +28,7 @@ import { OBJECTS } from "@/lib/objects";
 import { keepSettings, readSettings, stepAfter, withPlan, type PlaySettings } from "@/lib/play-settings";
 import { PLAY } from "@/lib/play-text";
 import { addActive, pastDrift, recordOf, setTable } from "@/lib/round";
-import { item, SHOW, SHOW_LIT } from "@/lib/show-table";
+import { lesson, SHOW, SHOW_LIT } from "@/lib/show-table";
 import { readPlayed, savePlayed } from "@/lib/session";
 import type { SessionJson } from "@/lib/types";
 import { useFamily } from "@/lib/use-family";
@@ -147,8 +147,7 @@ export function Play() {
     if (!set.practice) { startRound(); return; }
     t0.current = performance.now();
     engine.current = null;
-    const first = Math.random() < 0.5 ? 1 : -1;
-    clear([item(1, -7.5 * first, 3, null, 8), item(2, 7.5 * first, 3, set.side, 8)], "practice");
+    clear(lesson(set.side), "practice");
     setSays(t.ask);
   }
 
