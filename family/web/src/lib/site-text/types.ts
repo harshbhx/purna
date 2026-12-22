@@ -47,7 +47,7 @@ export interface SiteText {
     setH: string; setB: string; set: string[];
     pilotH: string; pilotB: string; pilotAsk: string; pilotList: string[]; pilotCta: string; brief: string; guide: string;
   };
-  devicesPage: { h: string; lede: string; picture: string; pictureAlt: string; nowH: string; now: { t: string; b: string }[]; soonH: string; soonB: string; tryH: string; tryB: string; tryCta: string; marks: string };
+  devicesPage: { h: string; lede: string; picture: string; pictureAlt: string; nowH: string; now: { t: string; b: string }[]; soonH: string; soonB: string; soonPicture: string; soonPictureAlt: string; tryH: string; tryB: string; tryCta: string; marks: string };
   about: {
     h: string; lede: string; whoH: string; who: string[]; beliefsH: string; beliefs: { t: string; b: string }[];
     storyH: string; story: { d: string; t: string }[]; feedbackH: string; feedbackB: string; showAll: (n: number) => string; showFew: string; contactH: string; contactB: string;
