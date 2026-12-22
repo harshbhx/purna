@@ -4,7 +4,7 @@ import type { SessionJson } from "../../Assets/Scripts/Core/Report";
 import { newId, newPairCode, newSecret, normalizePairCode, sha256 } from "./lib/crypto";
 import { bearer, errorResponse, HttpError, json, readJson } from "./lib/http";
 import { callerIp, enforce, RETRY_AFTER_S, type RateLimiter } from "./lib/limits";
-import { cleanName, cleanNote, validateSession, validDeviceId } from "./lib/validate";
+import { cleanEmail, cleanName, cleanNote, validateSession, validDeviceId } from "./lib/validate";
 
 export interface Env {
   DB: D1Database;
@@ -15,6 +15,8 @@ export interface Env {
   SESSION_LIMIT: RateLimiter;
   /** 10 notes a minute per doctor link, on top of the 50-note cap per link. */
   NOTE_LIMIT: RateLimiter;
+  /** 10 changes a minute per caller IP to the "tell me when it's ready" list. */
+  NOTIFY_LIMIT: RateLimiter;
 }
 
 export const API_VERSION = "1.0.0";
@@ -445,6 +447,39 @@ async function getDeviceNext(deviceId: string, env: Env): Promise<Response> {
   return json(200, { plan }, CORS);
 }
 
+// ---------- "tell me when it's ready" ----------
+
+const NOTIFY_DEVICES = ["quest", "specs", "galaxy", "metaglasses"];
+const NOTIFY_LANGS = ["en", "es", "fr", "pt", "hi"];
+
+async function notifyEntry(req: Request, env: Env): Promise<{ email: string; device: string; lang: string }> {
+  const ip = callerIp(req);
+  if (ip) await enforce(env.NOTIFY_LIMIT, `notify:${ip}`);
+  const body = await readJson(req);
+  const email = cleanEmail(body.email);
+  if (!email) throw new HttpError(400, "bad_email", "That email doesn't look right. It should be like name@example.com.");
+  if (typeof body.device !== "string" || NOTIFY_DEVICES.indexOf(body.device) < 0) {
+    throw new HttpError(400, "bad_device", "device must be quest, specs, galaxy or metaglasses.");
+  }
+  return { email, device: body.device, lang: typeof body.lang === "string" && NOTIFY_LANGS.indexOf(body.lang) >= 0 ? body.lang : "en" };
+}
+
+/** Joins the list for one device. The answer is the same for an address that's already on it, so it can't be used to look people up. */
+async function postNotify(req: Request, env: Env): Promise<Response> {
+  const n = await notifyEntry(req, env);
+  await env.DB.prepare("INSERT INTO notify (email, device, lang, created_at) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING")
+    .bind(n.email, n.device, n.lang, Date.now())
+    .run();
+  return json(200, { ok: true });
+}
+
+/** Leaves the list: the Undo button, for a mistyped address or a change of mind. */
+async function deleteNotify(req: Request, env: Env): Promise<Response> {
+  const n = await notifyEntry(req, env);
+  await env.DB.prepare("DELETE FROM notify WHERE email = ? AND device = ?").bind(n.email, n.device).run();
+  return json(204, null);
+}
+
 // ---------- router ----------
 
 export async function handleApi(req: Request, env: Env): Promise<Response> {
@@ -459,6 +494,8 @@ export async function handleApi(req: Request, env: Env): Promise<Response> {
     if (isSessions && m === "POST") return await postSession(req, env);
     if (deviceNext && m === "GET") return await getDeviceNext(deviceNext[1], env);
     if (path === "/api/v1/pair" && m === "POST") return await postPair(req, env);
+    if (path === "/api/v1/notify" && m === "POST") return await postNotify(req, env);
+    if (path === "/api/v1/notify" && m === "DELETE") return await deleteNotify(req, env);
 
     if (path === "/api/v1/me") {
       if (m === "GET") return await getMe(await family(req, env), env);

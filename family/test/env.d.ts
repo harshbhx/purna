@@ -9,6 +9,7 @@ declare global {
       PAIR_LIMIT: import("../src/lib/limits").RateLimiter;
       SESSION_LIMIT: import("../src/lib/limits").RateLimiter;
       NOTE_LIMIT: import("../src/lib/limits").RateLimiter;
+      NOTIFY_LIMIT: import("../src/lib/limits").RateLimiter;
       TEST_MIGRATIONS: D1Migration[];
     }
   }
