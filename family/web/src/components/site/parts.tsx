@@ -68,7 +68,7 @@ export function Still({ src, alt, width, height, className, eager = false }: { s
   return (
     <picture>
       <source type="image/avif" srcSet={`/media/${src}.avif`} />
-      <img src={`/media/${src}.webp`} alt={alt} width={width} height={height} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : undefined} decoding="async" className={cn("block h-auto w-full", className)} />
+      <img src={`/media/${src}.webp`} alt={alt} width={width} height={height} loading={eager ? "eager" : "lazy"} {...(eager ? { fetchpriority: "high" } : {})} decoding="async" className={cn("block h-auto w-full", className)} />
     </picture>
   );
 }

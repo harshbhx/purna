@@ -23,7 +23,7 @@ describe("Tell me when it's ready", () => {
     show();
     const group = screen.getByRole("group", { name: "Your device" });
     expect(within(group).getAllByRole("radio")).toHaveLength(4);
-    fireEvent.click(within(group).getByRole("radio", { name: "Snap SPECS" }));
+    fireEvent.click(within(group).getByRole("radio", { name: /^Snap SPECS/ }));
     type("ana@example.com");
     press("Tell me");
     const said = await screen.findByRole("status");

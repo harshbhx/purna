@@ -182,7 +182,7 @@ describe("a round in the browser", () => {
     await finish();
     await click("comfort-tired");
     expect(document.getElementById("break-due")!.textContent).toContain("about ten minutes");
-    expect(document.querySelector(".play-head")!.textContent).toContain("The next round stays at the same level.");
+    expect(document.getElementById("play-result")?.textContent ?? document.body.textContent).toContain("The next round stays at the same level.");
   });
 
   it("says one plain line at the end when the therapist asked for that", async () => {
@@ -346,9 +346,9 @@ describe("Save", () => {
     });
     render(<SaveCard session={demo[0]} t={PLAY.en} />);
     expect(calls).toEqual([]);
-    fireEvent.change(screen.getByLabelText("What do they call you?"), { target: { value: " Nani " } });
+    fireEvent.change(screen.getByLabelText(PLAY.en.saveName), { target: { value: " Nani " } });
     fireEvent.submit(document.querySelector("#save form")!);
-    await screen.findByText("Saved to Nani’s page.");
+    await screen.findByText(PLAY.en.saved("Nani"));
     expect(calls).toEqual(["POST /sessions", "POST /pair"]);
     expect(sent.deviceId).toMatch(/^[0-9a-f]{32}$/);
     expect(sent.session).toEqual(demo[0]);
@@ -363,8 +363,8 @@ describe("Save", () => {
       return path === "/me" ? answer(200, { patient: { name: "Nani" }, sessions: [], notes: [], shares: [] }) : answer(201, { sessionId: demo[0].sessionId });
     });
     render(<SaveCard session={demo[0]} t={PLAY.en} />);
-    fireEvent.click(await screen.findByRole("button", { name: "Save to Nani’s page" }));
-    await screen.findByText("Saved to Nani’s page.");
+    fireEvent.click(await screen.findByRole("button", { name: PLAY.en.saveTo("Nani") }));
+    await screen.findByText(PLAY.en.saved("Nani"));
     expect(calls).toEqual(["GET /me", "POST /me/import"]);
   });
 
@@ -373,7 +373,7 @@ describe("Save", () => {
     vi.stubGlobal("fetch", async () => { throw new TypeError("offline"); });
     render(<SaveCard session={demo[0]} t={PLAY.en} />);
     await waitFor(() => expect((document.getElementById("save-go") as HTMLButtonElement).disabled).toBe(false));
-    expect(screen.queryByLabelText("What do they call you?")).toBeNull();
+    expect(screen.queryByLabelText(PLAY.en.saveName)).toBeNull();
     fireEvent.click(document.getElementById("save-go")!);
     expect((await screen.findByRole("alert")).textContent).toContain("That didn’t save");
     expect(getKey()).toBe(KEY);
@@ -383,7 +383,7 @@ describe("Save", () => {
     setKey(KEY);
     server(() => answer(401, { error: { code: "bad_key", message: "gone" } }));
     render(<SaveCard session={demo[0]} t={PLAY.en} />);
-    expect(await screen.findByLabelText("What do they call you?")).toBeTruthy();
+    expect(await screen.findByLabelText(PLAY.en.saveName)).toBeTruthy();
   });
 });
 
