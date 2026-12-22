@@ -2,7 +2,7 @@
 // teaches the single rule of the task; picking the flawed one explains the gap. A clinician asked for the
 // difference to be taught plainly before a session starts.
 import { useState } from "react";
-import { TableItem } from "@/components/purna/night-table";
+import { TableItem } from "@/components/purna/table-items";
 import { OBJECTS } from "@/lib/objects";
 import type { Side, Theme } from "../../../../../Assets/Scripts/Core/PurnaTypes";
 
