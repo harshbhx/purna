@@ -66,7 +66,8 @@ The site uses no cookies. Your browser keeps a few things so the page works:
 |---|---|
 | The key to your family's page, links you made here, the steps and questions you ticked, and things you tapped that haven't been sent yet | You press **Sign out on this device** |
 | Your language, light or dark, and the settings for a round | You clear this site's data in your browser |
-| The rounds you've just played, and a therapist's link after it's been opened | The tab is closed |
+| The rounds you've just played | The tab is closed |
+| For a therapist: the links families sent, the name each family chose, and the name the therapist gave. Never a round or a result | They press **Forget everyone on this device**, or take someone off the list |
 
 **A round in the browser** (/play) runs on your device. What you play is kept for that tab only, and nothing is sent to us, unless you press **Save**. Then that one round goes to your family's page. If this device already has a family's page, /play also asks us for it, to see the name, the level reached and any round the therapist chose.
 

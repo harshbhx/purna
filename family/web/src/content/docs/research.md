@@ -50,7 +50,7 @@ The pattern is the same in many countries: therapy time is scarce, clinics are f
 | Daily life breaks on the affected side: food left on the plate, words missed, the door frame bumped | [StrokEngine](https://strokengine.ca/en/?p=3486) | A table at home is the setting |
 | People unaware of their deficit struggle with strategy training; awareness problems and neglect often occur together | [Kortte & Hillis](https://pmc.ncbi.nlm.nih.gov/articles/PMC3039433) | The replay shows the person their own search instead of telling them |
 | Showing patients where they looked during search improved neglect and self-awareness more than usual occupational therapy in a crossover study | [Kobe University thesis](https://da.lib.kobe-u.ac.jp/da/kernel/D1008330/D1008330.pdf) | The replay, the ones still waiting, and where they looked |
-| Neurorehabilitation lacks skilled professionals and has a wide rural–urban divide | [Gandhi et al. 2025](https://e-space.mmu.ac.uk/640396/1/Unmet%20needs%20of%20neurorehab_IRJ.pdf) | The read-only therapist link lets one therapist follow many people |
+| Neurorehabilitation lacks skilled professionals and has a wide rural–urban divide | [Gandhi et al. 2025](https://e-space.mmu.ac.uk/640396/1/Unmet%20needs%20of%20neurorehab_IRJ.pdf) | The therapist's link lets one therapist follow many people |
 | Family-led rehabilitation in a 14-hospital trial did not reduce death or dependency; the authors don't support moving rehab tasks to family | [ATTEND, Lancet 2017](https://researchonline.lshtm.ac.uk/4052645) | The family watches and encourages; the therapist sets the therapy |
 
 ### Left and right

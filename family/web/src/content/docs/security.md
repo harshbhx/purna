@@ -29,7 +29,7 @@ That has a price: if everybody in the family loses the invite, we can't make a n
 
 It opens one page, to read, to write notes and to choose the next round. It works for 7 days and then stops, or earlier if you stop it. It can't open your invite, delete your rounds, or see any other family.
 
-When it's opened, the key moves out of the address bar, so it isn't left behind in a shared computer's history.
+When it's opened, the key moves out of the address bar, so it isn't left behind in the browser's history. It goes on the therapist's own list, which only that browser keeps. On a computer that other people use, a therapist should press **Forget everyone on this device** before leaving it.
 
 ## What we do on our side
 

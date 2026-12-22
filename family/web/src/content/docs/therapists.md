@@ -9,7 +9,7 @@ summary:
   - Purna suggests the next round. You can choose it instead.
   - Published cut-offs don't carry over, and it hasn't been used with patients yet.
 related: [measures, clinicians, evidence]
-keywords: therapist doctor link level hint next round plan notes csv report print cut-off limits field loss apraxia challenge dense
+keywords: your people list several patients forget rename therapist doctor link level hint next round plan notes csv report print cut-off limits field loss apraxia challenge dense
 ---
 # Guide for therapists
 
@@ -46,18 +46,27 @@ You can choose instead: the level, the wait before a hint (4, 6 or 10 seconds) a
 | Tapping is hard | **Look to pick**, in Settings: a hold of 1.5 seconds replaces the tap. With apraxia, have someone sit with them to start, pause and finish |
 | They find everything | **Dense** for a finer Centre of Cancellation, or **Challenge**: the same table, with a hint only after 10 seconds or more |
 
+## Your people
+
+A family's link opens one person's page, for 7 days. You don't need an account.
+
+Every link you open joins **Your people**, a list that only this browser keeps, so several families stand side by side, each with the one thing worth knowing first: a dizzy round, a week without practice, a link that stops tomorrow. When a family sends a new link, it takes the old one's place. You can give someone another name for yourself, and only you will see it.
+
+The list holds the links themselves. On a computer that others use, press **Forget everyone on this device** before you leave it. That deletes nothing the family has.
+
 ## Reading their page
 
-The family's link opens one page, read only, for 7 days. You don't need an account.
+It answers in the order you'd ask.
 
-- **The sentence at the top** compares the first three rounds with the last three on the missed side. It only calls it a change when it's bigger than the person's usual change from one round to the next.
-- **The chart** shows both sides over time, with that usual change as a band. You can leave out rounds that felt tired or dizzy.
-- **The latest search**, and any other: the path in order, what was missed, the broken ones touched, and where they faced.
-- **What the family noticed** at home, day by day: food left on one side, a missed sleeve, a bumped door. These are their own words for it, not a measurement.
-- **Every number**, as a table, a CSV file, or a one-page report to print or save as a PDF.
-- **Notes** you write appear on the family's page.
+- **Has it changed?** The first rounds beside the latest, as flowers, and one sentence. It only calls it a change when it's bigger than the person's usual change from one round to the next.
+- **What the rounds show.** Each finding comes from one rule you can open and check, and leads to the search it came from. None of them is a diagnosis.
+- **The search, then and now.** Two rounds on their tables, played back on one clock: the path in order, what was missed, the broken ones touched, the hints. The same is there in words.
+- **Over time.** Both sides, how the ones on the missed side were found, the hints, how it felt, the Centre of Cancellation, where they faced, and the pace. The band is their usual change. You can leave out the rounds that felt tired or dizzy.
+- **At home.** What the family noticed on ordinary days: food left on one side, a missed sleeve, a bumped door. It's what they saw, not a measurement.
+- **Set the next round,** and **Write to the family.** They see your note on their page, with the date.
+- **Take it with you.** A note to paste into your own system, one page to print, and every number as a CSV file.
 
-[What the numbers mean](measures.md) defines each one.
+[What the numbers mean](measures.md) defines each number.
 
 ## Published tests are context, not cut-offs
 
@@ -77,7 +86,7 @@ On paper tests, an acute Centre of Cancellation above 0.081 on the Bells Test (0
 
 ## Privacy, briefly
 
-The family chooses the name on the page; it needn't be a real one. Your link is a random key, stored only as a hash, and the family can stop it at any time. Notes you write stay with the family's data until they delete it. See [Privacy](privacy.md).
+The family chooses the name on the page; it needn't be a real one. Your link is a random key: we keep only its fingerprint, your browser keeps the link until you take them off your list, and the family can stop it at any time. Notes you write stay with the family's data until they delete it. See [Privacy](privacy.md).
 
 ## Help us get it right
 

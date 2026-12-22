@@ -24,7 +24,7 @@ A short briefing for stroke physicians, occupational therapists, physiotherapist
 
 People with spatial neglect stop attending to one side of space, usually without knowing it. Practice at searching helps searching, but it mostly happens on paper, in a clinic, a few times a month.
 
-Purna is a cancellation task that people can do at home. Things stand on a table: clay lamps, or daisies, cups, apples or biscuits. They pick the whole ones and leave the broken ones. If they stay on one side, a bell rings and light comes from the other. Afterwards they see their own search drawn on the table, and the family can send you a read-only link to every result. The task uses no words, so aphasia doesn't get in the way.
+Purna is a cancellation task that people can do at home. Things stand on a table: clay lamps, or daisies, cups, apples or biscuits. They pick the whole ones and leave the broken ones. If they stay on one side, a bell rings and light comes from the other. Afterwards the round becomes a flower, with a petal for each one they found, and their own search is drawn on the table. The family can send you a link to every result, and you can set the next round from there. The task uses no words, so aphasia doesn't get in the way.
 
 It works today in any browser. Versions for glasses and headsets are built and being tested. There, the things sit on the person's own table, and finding the ones on the missed side takes a real turn of the head, which the device measures.
 
@@ -33,8 +33,8 @@ Purna is free and open source, and there is nothing for sale. It's built by Hars
 ## Try it in five minutes
 
 1. [Play a round](/play). Drag to look along the table, or switch on **Turn with your head**, and tap the whole ones. In Settings, **Feel neglect** gives a rough idea of what the person misses.
-2. **Look at your result,** on the same page: your search in order, with a ring round each one still waiting. **Show a therapist** opens it the way you'd see a patient's.
-3. [Open the example page](/doctor#demo). Its sessions were made with simulated players: what has changed, the latest search, and the next round to choose.
+2. **Look at your result:** a flower, then your search in order, with a ring round each one still waiting. **Show a therapist** opens it the way you'd see a patient's.
+3. [Open the example](/doctor#demo), four people played by simulated players. For each one: what has changed, the search then and now, the weeks between, and the next round to choose.
 4. **Check the arithmetic.** [What the numbers mean](measures.md) says how each measure is worked out, and which published test it follows.
 
 ## What we're asking of you
@@ -87,7 +87,7 @@ Purna is for adults whose neglect has already been assessed by a clinician. Anyo
 
 - No microphone, no location. No camera either, unless someone switches on **Turn with your head**, and then the picture never leaves the device. Nothing leaves the browser until the family presses Save.
 - No real names needed: the family chooses the name on the page.
-- Your link is read-only, works for 7 days, and the family can stop it at any time.
+- Your link lets you read, write notes and set the next round. It works for 7 days, and the family can stop it at any time.
 - **Delete everything** removes all of it at once. Details are on the [privacy page](privacy.md).
 
 ## Questions we'd most like your view on

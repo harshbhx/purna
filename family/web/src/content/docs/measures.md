@@ -15,6 +15,10 @@ keywords: numbers results score formula centre of cancellation asymmetry crossin
 
 Each round gives a few numbers. Here they are in plain words first, then exactly how they're worked out. They describe one short practice, not the person.
 
+## The flower
+
+Every round ends in one: a petal for each whole one on the table, on the side where it stood. A full petal was found, an outline is still waiting. Under it are the two counts, left and right. The gaps show at a glance which side to practise.
+
 ## The first four
 
 | Result | In plain words |
