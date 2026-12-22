@@ -47,6 +47,8 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (!id.includes("node_modules")) return undefined;
+          // The face tracker stays with the one page that asks for it, and only loads once it's switched on.
+          if (/[\\/]facefilter[\\/]/.test(id)) return undefined;
           if (/[\\/](react|react-dom|scheduler)[\\/]/.test(id)) return "react";
           // three.js stays in its own chunk, fetched only when the 3D glasses view opens on /play.
           // The headset view's extras (the reflection room) only load on /xr.
