@@ -28,9 +28,10 @@ OUT = HERE / "../../Assets/Scripts/Data/Models.ts"
 FILES = {"lamps": "lamp", "flowers": "daisy", "cups": "cup", "apples": "apple"}
 LOOKS = {"whole": "whole", "brokenL": "broken_left", "brokenR": "broken_right"}
 TRIANGLES = 1500
-LIFT = 0.55
+LIFT, WHITES = 0.55, 2.2  # dark colours are lifted; white petals are bright already, so the shade between them is deepened instead
 GLOW = {"apples": 0.4}  # red is a dark colour to a see-through display: its shaded side needs some light of its own
 SHINE = {"apples": 0.8, "cups": 0.3}  # a small highlight, where the light from the left meets the eyes (LIGHT and SEEN_FROM in Shapes.ts)
+PETAL_LIT, HEART_LIT = (1, 0.7, 0.1), (0.84, 0.72, 1)  # a daisy that's found, as in Shapes.ts
 GAP, TOWARD = 1.2, 0.35  # as in Shapes.ts: half of the missing piece, and its turn toward the person, in radians
 # Bowls: the knife starts this far from the middle (in widths), goes down to the oil or to a share of the wall, and the rim's pale line.
 BOWLS = {"lamps": dict(inner=0.29, to=None, pale=(1, 0.79, 0.58)), "cups": dict(inner=0.20, to=0.32, pale=(1, 0.93, 0.83))}
@@ -165,6 +166,13 @@ def bitten(m, side, width):
     return dict(P=P * width, N=normals(P, F), T=None, UV=None, F=F, base=None, normal=None)
 
 
+def tipped(meshes, skin, angle=0.46):
+    """A flower that looks up at the person, so its petals can be counted from a chair. The broken ones are set down by the whole one's
+    numbers, so nothing but the missing petals is different."""
+    c, s = np.cos(angle), np.sin(angle); turn = lambda v: np.stack([v[:, 0], v[:, 1] * c - v[:, 2] * s, v[:, 1] * s + v[:, 2] * c], 1); low = np.array([0, turn(meshes["whole"]["P"])[:, 1].min(), 0])
+    return {look: {**m, "P": turn(m["P"]) - low, "N": turn(m["N"])} for look, m in meshes.items()}, (turn(skin[0]) - low, turn(skin[1]), skin[2])
+
+
 def gleam(V, N, much):
     """The highlight, on the shoulder only: a broken edge lower down mustn't get a bright spot of its own."""
     a, b = (np.array(v) / np.linalg.norm(v) for v in ((-0.52, 0.78, 0.36), (0, 0.5, 0.87))); return much * np.maximum(0, N @ ((a + b) / np.linalg.norm(a + b))) ** 42 * smooth(0.45, 0.6, V[:, 1])
@@ -185,9 +193,9 @@ def simpler(m, width, target, skin, shine=0.0, fine=0.03):
     return dict(V=V * width, F=F, N=N, C=C, glow=np.zeros(len(V)), gleam=gleam(V, normals(V, F), shine))
 
 
-def bright(c, top):
+def bright(c, top, whites=LIFT):
     """For the glasses: they add light to the room, so a true clay brown would be see-through. Lifts the dark end, keeps the hue."""
-    m = np.maximum(c.max(-1, keepdims=True), 1e-6); return c / m * np.minimum(1, (m / top) ** LIFT)
+    m = np.maximum(c.max(-1, keepdims=True), 1e-6); full = smooth(0.25, 0.5, (m - c.min(-1, keepdims=True)) / m); return c / m * np.minimum(1, (m / top) ** (whites + (LIFT - whites) * full))
 
 
 def pack(m, width):
@@ -210,6 +218,9 @@ def found(theme, m, width):
     if theme == "lamps":  # the oil catches the flame's light, most of all near the wick
         inside = smooth(0.55, 0.9, m["N"][:, 1]) * (1 - smooth(0.30, 0.40, r)); near = np.exp(-(r / 0.24) ** 2); k = np.maximum(inside * (0.35 + 0.65 * near), 0.6 * (1 - smooth(0.08, 0.14, r)) * smooth(0.3, 0.2, V[:, 1]))
         f["C"] = C * (1 - k[:, None]) + (np.array([1, 0.42, 0.06]) * (1 - near[:, None]) + np.array([1, 0.72, 0.24]) * near[:, None]) * k[:, None]; f["glow"] = k
+    if theme == "flowers":  # the petals turn marigold, deeper near the heart, and the heart turns lilac; what's green stays green
+        b = C.max(1, keepdims=True); full = (b - C.min(1, keepdims=True)) / b; petals = 1 - smooth(0.35, 0.55, full); heart = (1 - petals) * smooth(0, 0.08, C[:, :1] - C[:, 1:2]); t = smooth(0.12, 0.32, r)[:, None]
+        f["C"] = C * (1 - petals - heart) + (np.array([1, 0.5, 0.04]) * (1 - t) + np.array(PETAL_LIT) * t) * (0.55 + 0.45 * b) * petals + np.array(HEART_LIT) * (0.5 + 0.5 * b) * heart
     if theme == "apples":  # the red turns gold; the stalk stays as it is
         k = smooth(0.25, 0.5, C[:, 0] - C[:, 1])[:, None]; b = C.max(1, keepdims=True); f["C"] = C * (1 - k) + np.array([1, 0.72, 0.1]) * (0.94 + 0.06 * smooth(0.2, 0.5, C[:, 1:2] / b)) * k; f["glow"] = m["glow"] * 0.3
     if theme == "cups":  # the tea is warm and golden
@@ -227,6 +238,7 @@ def main(folder):
         box = np.ptp(meshes["whole"]["P"], axis=0); width = max(box[0], box[2]); skin = scatter(g, meshes["whole"])
         if theme == "apples":  # its streaks, softer: at arm's length on a see-through display they'd make a pumpkin of it
             S = skin[2]; red = smooth(0.15, 0.3, S[:, 0] - S[:, 2])[:, None]; skin = (skin[0], skin[1], S + 0.6 * red * (np.median(S, 0) - S))
+        if theme == "flowers": meshes, skin = tipped(meshes, skin)
         rim, floor = wall(theme, skin, width) if theme in BOWLS else (0, 0); full, worn = meshes["whole"], skin
         if theme == "cups": meshes["whole"], skin = emptied(full, skin, width)
         if theme in BOWLS: meshes.update({look: broken(meshes["whole"], look[-1], width, rim, floor, BOWLS[theme]["inner"]) for look in ("brokenL", "brokenR")})
@@ -234,7 +246,7 @@ def main(folder):
         low = {look: simpler(m, width, TRIANGLES if look == "whole" else TRIANGLES + 250, skin, SHINE.get(theme, 0)) for look, m in meshes.items()}
         if theme == "cups": low["found"] = simpler(full, width, TRIANGLES, worn, SHINE["cups"])
         top = np.percentile(skin[2].max(1), 97)
-        for m in low.values(): m["C"] = bright(m["C"], top); m["glow"] += GLOW.get(theme, 0); edges(theme, m, width, floor)
+        for m in low.values(): m["C"] = bright(m["C"], top, WHITES if theme == "flowers" else LIFT); m["glow"] += GLOW.get(theme, 0); edges(theme, m, width, floor)
         low["found"] = found(theme, low.get("found") or low["whole"], width)
         for m in low.values(): m["C"], m["glow"] = np.minimum(1, m["C"] + m["gleam"][:, None]), np.maximum(m["glow"], m["gleam"])
         out[theme] = {look: pack(low[look], width) for look in ("whole", "found", "brokenL", "brokenR")}
