@@ -111,8 +111,8 @@ Everything below is written and has run in Node. Only Lens Studio, or the glasse
 The things on the table are modelled in Blender and packed into `Assets/Scripts/Data/Models.ts`, so there's nothing to import by hand. To pack new ones:
 
 ```bash
-pip install numpy scipy pillow fast-simplification manifold3d
-python3 tools/scripts/models.py <folder with lamp.glb, daisy.glb, cup.glb, apple.glb, biscuit.glb>
+pip install numpy scipy pillow trimesh meshoptimizer manifold3d
+python3 tools/scripts/models.py <folder with lamp.glb, daisy.glb, cup.glb, apple.glb>
 cd tools && npx vitest run test/shapes.test.ts
 ```
 

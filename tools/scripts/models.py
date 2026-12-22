@@ -1,7 +1,7 @@
 """Packs the models made in Blender into Assets/Scripts/Data/Models.ts, so the Lens uses them without importing a file.
 
-    pip install numpy scipy pillow fast-simplification manifold3d
-    python3 tools/scripts/models.py <folder with lamp.glb, daisy.glb, cup.glb, apple.glb, biscuit.glb>
+    pip install numpy scipy pillow trimesh meshoptimizer manifold3d
+    python3 tools/scripts/models.py <folder with lamp.glb, daisy.glb, cup.glb, apple.glb>
 
 A model from Blender has thousands of triangles and three pictures. A round has up to 24 things on the glasses at once, so each
 one is made simpler here (about 1,500 triangles) and its pictures are baked into the colours of its corners. The light from the
@@ -10,12 +10,13 @@ left isn't baked: Models.ts paints it on, the same as on the shapes made in code
 What's broken has to be plain from a chair, by its shape alone (docs/12-LENS-REDESIGN.md section 5): the gap is about 140 degrees of the
 rim, turned toward the person, all of it in its own half. Bowls are cut here, by that rule.
 """
-import base64, io, json, struct, sys
+import base64, ctypes, io, json, struct, sys
 from pathlib import Path
 
-import fast_simplification
 import manifold3d
 import numpy as np
+import trimesh
+from meshoptimizer._loader import lib as meshopt
 from PIL import Image
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
@@ -23,7 +24,8 @@ from scipy.spatial import cKDTree
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "../../Assets/Scripts/Data/Models.ts"
-FILES = {"lamps": "lamp", "flowers": "daisy", "cups": "cup", "apples": "apple", "biscuits": "biscuit"}
+# Biscuits stay as they're made in code: the holes in the model are finer than so few corners can show.
+FILES = {"lamps": "lamp", "flowers": "daisy", "cups": "cup", "apples": "apple"}
 LOOKS = {"whole": "whole", "brokenL": "broken_left", "brokenR": "broken_right"}
 TRIANGLES = 1500
 LIFT = 0.55
@@ -76,6 +78,46 @@ def scatter(g, m, n=150_000):
     return at("P"), N, colour
 
 
+def lathe(profile, n=72):
+    """A closed solid turned from a profile that starts and ends on the axis."""
+    r, y = np.asarray(profile, float).T; k = np.arange(n) * 2 * np.pi / n; mid = slice(1, -1); ring = lambda i: 1 + i * n + np.arange(n); m = len(r) - 2
+    V = np.concatenate([[[0, y[0], 0]], np.stack([np.outer(r[mid], np.cos(k)), np.repeat(y[mid][:, None], n, 1), np.outer(r[mid], np.sin(k))], -1).reshape(-1, 3), [[0, y[-1], 0]]]); F = []
+    for i in range(n):
+        j = (i + 1) % n; F += [(0, ring(0)[i], ring(0)[j]), (1 + m * n, ring(m - 1)[j], ring(m - 1)[i])]
+        for q in range(m - 1): F += [(ring(q)[i], ring(q + 1)[i], ring(q + 1)[j]), (ring(q)[i], ring(q + 1)[j], ring(q)[j])]
+    return V, np.asarray(F)
+
+
+def solid(V, F):
+    s = manifold3d.Manifold(manifold3d.Mesh(np.asarray(V, np.float32), np.asarray(F, np.uint32)))
+    return s if s.volume() > 0 else manifold3d.Manifold(manifold3d.Mesh(np.asarray(V, np.float32), np.asarray(F, np.uint32)[:, ::-1]))
+
+
+def emptied(m, skin, width):
+    """The cup without its tea: an empty one fills when it's found. In the model the tea closes the body, so the inside is dug out along
+    the wall. Also gives the skin without the tea, for its colours."""
+    P, N, C = skin[0] / width, skin[1], skin[2].copy(); r = np.hypot(P[:, 0], P[:, 2]); out = (N[:, 0] * P[:, 0] + N[:, 2] * P[:, 2]) / np.maximum(r, 1e-6)
+    tea = float(np.median(P[(r < 0.25) & (N[:, 1] > 0.9), 1])); at = lambda k, y: float(np.median(r[k & (np.abs(P[:, 1] - y) < 0.012)])); outer, inner = out > 0.3, (out < -0.3) & (P[:, 1] > tea)
+    lip = tea + 0.09; thick = at(outer, tea + 0.03) - at(inner, tea + 0.03); floor = 0.115; ys = np.linspace(floor + 0.02, tea, 7)
+    line = [(0, floor), (0.5 * (at(outer, ys[0]) - thick), floor + 0.004)] + [((at(outer, y) - thick) * (0.90 + 0.10 * smooth(floor, tea, y)), y) for y in ys] + [(at(inner, y) - 0.003, y) for y in (tea + 0.03, tea + 0.06, lip)] + [(0, lip)]
+    V, F, bowl = split(m, width); hollow = (solid(V[bowl[0]], bowl[1]) - solid(*lathe(line))).to_mesh(); V, F = np.asarray(hollow.vert_properties)[:, :3].astype(float), np.asarray(hollow.tri_verts).astype(int)
+    low = (r < at(inner, tea + 0.03) + 0.01) & ((out < 0.1) | (N[:, 1] > 0.6)) & (P[:, 1] < tea + 0.10); C[low] = np.median(C[inner & (P[:, 1] > tea + 0.12)], 0)
+    # The dug-out inside has no samples of its own: the wall's inner colour is laid along it.
+    q = V[F].mean(1); inside = np.hypot(q[:, 0], q[:, 2]) < np.array([at(outer, min(max(y, floor), tea + 0.2)) - thick * 0.6 for y in q[:, 1]]); inside &= (q[:, 1] > floor - 0.01) & (q[:, 1] < tea)
+    f = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]); add = q[inside] * width; cream = np.repeat(np.median(C[inner & (P[:, 1] > tea + 0.12)], 0)[None], len(add), 0)
+    return dict(P=V * width, N=normals(V, F), T=None, UV=None, F=F, base=None, normal=None), (np.concatenate([skin[0], add]), np.concatenate([N, unit(f[inside])]), np.concatenate([C, cream]))
+
+
+def normals(V, F): f = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]); N = np.zeros_like(V); np.add.at(N, F.ravel(), np.repeat(f, 3, axis=0)); return unit(N)
+
+
+def split(m, width):
+    """The mesh with each corner once, and the bowl in it (its corners, and its triangles by their place among them): not a wick or a spoon."""
+    V, inv = np.unique(np.round(m["P"] / width, 5), axis=0, return_inverse=True); F = inv.ravel()[m["F"]]; F = F[(F[:, 0] != F[:, 1]) & (F[:, 1] != F[:, 2]) & (F[:, 0] != F[:, 2])]
+    _, part = connected_components(coo_matrix((np.ones(len(F)), (F[:, 0], F[:, 1])), shape=(len(V), len(V))), directed=False); mine = part[F[:, 0]] == part[np.argmax(np.hypot(V[:, 0], V[:, 2]))]
+    use = np.unique(F[mine]); to = np.zeros(len(V), int); to[use] = np.arange(len(use)); return V, F, (use, to[F[mine]], mine)
+
+
 def wall(theme, skin, width):
     """How high the rim is, and how far down the gap goes: to just above the oil, or to its share of the wall."""
     V = skin[0] / width; r = np.hypot(V[:, 0], V[:, 2]); rim = float(np.percentile(V[r > 0.4, 1], 99.5)); share = BOWLS[theme]["to"]
@@ -84,7 +126,7 @@ def wall(theme, skin, width):
 
 def broken(m, side, width, rim, floor, inner):
     """A bowl with a piece of its wall gone: the whole one, less a jagged wedge."""
-    V, inv = np.unique(np.round(m["P"] / width, 5), axis=0, return_inverse=True); F = inv.ravel()[m["F"]]; F = F[(F[:, 0] != F[:, 1]) & (F[:, 1] != F[:, 2]) & (F[:, 0] != F[:, 2])]
+    V, F, (use, body, mine) = split(m, width)
     mid = TOWARD if side == "R" else np.pi - TOWARD; K = 44; a = mid + GAP * np.linspace(-1, 1, K); t = 1 - np.abs(np.linspace(-1, 1, K)); k = np.arange(K); R = np.array([inner, 0.30, 0.36, 0.40, 0.44, 0.48, 0.60]) if inner < 0.29 else np.array([inner, 0.36, 0.40, 0.44, 0.48, 0.60])
     jag = 0.5 * np.sin(k * 0.95 + 0.7) + 0.35 * np.sin(k * 2.3 + 1.9); low = rim + 0.02 - (rim + 0.02 - floor) * t ** 0.36 * (1 + 0.1 * jag * (1 - t)) + 0.012 * (1 + jag) * t
     y = low[:, None] + 0.010 * np.sin(np.arange(len(R)) * 2.1 + k[:, None] * 1.3); n = K * len(R); at = lambda i, j: i * len(R) + j
@@ -95,30 +137,35 @@ def broken(m, side, width, rim, floor, inner):
         for j, flip in ((0, 1), (len(R) - 1, 0)): p = (at(i, j), n + at(i, j), n + at(i + 1, j), at(i + 1, j)); quad(*(p if not flip else p[::-1]))
     for j in range(len(R) - 1):
         for i, flip in ((0, 0), (K - 1, 1)): p = (at(i, j), n + at(i, j), n + at(i, j + 1), at(i, j + 1)); quad(*(p if not flip else p[::-1]))
-    solid = lambda v, f: manifold3d.Manifold(manifold3d.Mesh(np.asarray(v, np.float32), np.asarray(f, np.uint32)))
-    knife = solid(np.concatenate([ring, top]), tri)
-    if knife.volume() < 0: knife = solid(np.concatenate([ring, top]), np.asarray(tri)[:, ::-1])
-    # Only the bowl is cut; what stands in it (a wick) isn't touched.
-    _, part = connected_components(coo_matrix((np.ones(len(F)), (F[:, 0], F[:, 1])), shape=(len(V), len(V))), directed=False); bowl = part[np.argmax(np.hypot(V[:, 0], V[:, 2]))]; mine = part[F[:, 0]] == bowl
-    use = np.unique(F[mine]); to = np.zeros(len(V), int); to[use] = np.arange(len(use)); out = (solid(V[use], to[F[mine]]) - knife).to_mesh(); cut = np.asarray(out.vert_properties)[:, :3].astype(float)
-    P, F = np.concatenate([cut, V]) * width, np.concatenate([np.asarray(out.tri_verts).astype(int), F[~mine] + len(cut)])
-    f = np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]]); N = np.zeros_like(P); np.add.at(N, F.ravel(), np.repeat(f, 3, axis=0))
-    return dict(P=P, N=unit(N), T=None, UV=None, F=F, base=None, normal=None)
+    out = (solid(V[use], body) - solid(np.concatenate([ring, top]), tri)).to_mesh(); cut = np.asarray(out.vert_properties)[:, :3].astype(float)
+    P, F = np.concatenate([cut, V]), np.concatenate([np.asarray(out.tri_verts).astype(int), F[~mine] + len(cut)])
+    return dict(P=P * width, N=normals(P, F), T=None, UV=None, F=F, base=None, normal=None)
 
 
-def simpler(g, m, target, skin=None):
-    """The same surface with fewer corners, wearing its pictures as corner colours. A broken one wears the whole one's (`skin`), its
-    broken edge too: only the shape may tell them apart."""
-    key = np.round(m["P"], 6); V, inv = np.unique(key, axis=0, return_inverse=True); F = inv.ravel()[m["F"]]; F = F[(F[:, 0] != F[:, 1]) & (F[:, 1] != F[:, 2]) & (F[:, 0] != F[:, 2])]
-    size = np.ptp(V, axis=0).max()
-    if len(F) > target: V, F = fast_simplification.simplify((V / size).astype(np.float32), F.astype(np.int32), 1 - target / len(F)); V = V.astype(float) * size; F = F.astype(int)
-    n = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]); facing = np.zeros_like(V); np.add.at(facing, F.ravel(), np.repeat(n, 3, axis=0)); facing = unit(facing)
-    def worn(cloud):
-        P, N, C = cloud; d, i = cKDTree(P).query(V, 48); reach = np.maximum(d[:, -1:], 1e-9) * 0.6
-        w = np.exp(-(d / reach) ** 2) * (np.maximum(0, (N[i] * facing[:, None]).sum(-1)) ** 2 + 1e-4); w /= w.sum(1, keepdims=True)
-        return unit((N[i] * w[..., None]).sum(1)), (C[i] * w[..., None]).sum(1)
-    N, C = worn(scatter(g, m)); C = worn(skin)[1] if skin else C
-    return dict(V=V, F=F, N=N, C=C, glow=np.zeros(len(V)))
+def welded(V, F):
+    V, inv = np.unique(np.round(V, 5), axis=0, return_inverse=True); F = inv.ravel()[F]; return V, F[(F[:, 0] != F[:, 1]) & (F[:, 1] != F[:, 2]) & (F[:, 0] != F[:, 2])]
+
+
+def thinned(V, F, look, weights, target):
+    """meshoptimizer's own simplifier (its Python wrapper gets the types of this one wrong). The corners that stay keep their places."""
+    f, P, S = meshopt.meshopt_simplifyWithAttributes, ctypes.c_void_p, ctypes.c_size_t; f.restype = S; f.argtypes = [P, P, S, P, S, S, P, S, P, S, P, S, ctypes.c_float, ctypes.c_uint, P]
+    i, v, a, w = F.astype(np.uint32).ravel(), V.astype(np.float32), look.astype(np.float32), np.asarray(weights, np.float32); out = np.zeros(len(i), np.uint32)
+    n = f(out.ctypes.data, i.ctypes.data, len(i), v.ctypes.data, len(v), 12, a.ctypes.data, a.shape[1] * 4, w.ctypes.data, len(w), None, target * 3, 1.0, 0, None); return out[:n].reshape(-1, 3).astype(int)
+
+
+def simpler(m, width, target, skin, fine=0.03):
+    """The same surface with fewer corners, wearing its pictures as corner colours. They all wear the whole one's `skin`, the broken edge
+    too: only the shape may tell them apart. First it's cut fine, so a corner can stay wherever the colour changes; then the ones
+    that matter least, to the shape and to the colour, are taken away."""
+    V, F = welded(*trimesh.remesh.subdivide_to_size(*welded(m["P"] / width, m["F"]), max_edge=fine)); n = normals(V, F)
+    P, N, C = skin; tree = cKDTree(P / width)
+    def worn(v, n, k):
+        d, i = tree.query(v, k); reach = np.maximum(d[:, -1:], 1e-9) * 0.6; w = np.exp(-(d / reach) ** 2) * (np.maximum(0, (N[i] * n[:, None]).sum(-1)) ** 2 + 1e-4); w /= w.sum(1, keepdims=True)
+        near = unit((N[i] * w[..., None]).sum(1)); trust = 0.7 * smooth(0.5, 0.9, (near * n).sum(1, keepdims=True))  # a broken edge faces its own way
+        return unit(near * trust + n * (1 - trust)), (C[i] * w[..., None]).sum(1)
+    F = thinned(V, F, np.concatenate([worn(V, n, 16)[1], n], 1), [0.55] * 3 + [0.25] * 3, target)
+    use, F = np.unique(F, return_inverse=True); F = F.reshape(-1, 3); V = V[use]; N, C = worn(V, normals(V, F), 24)
+    return dict(V=V * width, F=F, N=N, C=C, glow=np.zeros(len(V)))
 
 
 def bright(c, top):
@@ -146,6 +193,8 @@ def found(theme, m, width):
     if theme == "lamps":  # the oil catches the flame's light, most of all near the wick
         inside = smooth(0.55, 0.9, m["N"][:, 1]) * (1 - smooth(0.30, 0.40, r)); near = np.exp(-(r / 0.24) ** 2); k = np.maximum(inside * (0.35 + 0.65 * near), 0.6 * (1 - smooth(0.08, 0.14, r)) * smooth(0.3, 0.2, V[:, 1]))
         f["C"] = C * (1 - k[:, None]) + (np.array([1, 0.42, 0.06]) * (1 - near[:, None]) + np.array([1, 0.72, 0.24]) * near[:, None]) * k[:, None]; f["glow"] = k
+    if theme == "cups":  # the tea is warm and golden
+        k = (smooth(0.8, 0.95, m["N"][:, 1]) * (1 - smooth(0.36, 0.42, r)) * smooth(0.25, 0.3, V[:, 1]))[:, None]; f["C"] = C * (1 - 0.8 * k) + np.array([1, 0.62, 0.2]) * 0.8 * k; f["glow"] = 0.6 * k[:, 0]
     return f
 
 
@@ -157,12 +206,14 @@ def main(folder):
         g = Glb(path); meshes = {look: g.mesh(f"{name}_{part}") for look, part in LOOKS.items()}
         if any(m is None for m in meshes.values()): print(f"{theme}: {path.name} has {[m['name'] for m in g.j['meshes']]}, not every look, so the shape made in code stays"); continue
         box = np.ptp(meshes["whole"]["P"], axis=0); width = max(box[0], box[2]); skin = scatter(g, meshes["whole"])
-        rim, floor = wall(theme, skin, width) if theme in BOWLS else (0, 0)
+        rim, floor = wall(theme, skin, width) if theme in BOWLS else (0, 0); full, worn = meshes["whole"], skin
+        if theme == "cups": meshes["whole"], skin = emptied(full, skin, width)
         if theme in BOWLS: meshes.update({look: broken(meshes["whole"], look[-1], width, rim, floor, BOWLS[theme]["inner"]) for look in ("brokenL", "brokenR")})
-        low = {look: simpler(g, m, TRIANGLES if look == "whole" else TRIANGLES + 250, None if look == "whole" else skin) for look, m in meshes.items()}
+        low = {look: simpler(m, width, TRIANGLES if look == "whole" else TRIANGLES + 250, skin) for look, m in meshes.items()}
+        if theme == "cups": low["found"] = simpler(full, width, TRIANGLES, worn)
         top = np.percentile(skin[2].max(1), 97)
         for m in low.values(): m["C"] = bright(m["C"], top); edges(theme, m, width, floor)
-        low["found"] = found(theme, low["whole"], width); out[theme] = {look: pack(low[look], width) for look in ("whole", "found", "brokenL", "brokenR")}
+        low["found"] = found(theme, low.get("found") or low["whole"], width); out[theme] = {look: pack(low[look], width) for look in ("whole", "found", "brokenL", "brokenR")}
         print(f"{theme}: " + ", ".join(f"{look} {len(m['F'])} triangles" for look, m in low.items()) + f", {sum(map(len, out[theme].values())) // 1024} kB")
     text = ["// Made by tools/scripts/models.py: don't edit. The things on the table as they were modelled in Blender, packed so the Lens needs",
             "// no imported files (Models.ts reads them). A thing that isn't here uses the shape made in code (Shapes.ts).",
