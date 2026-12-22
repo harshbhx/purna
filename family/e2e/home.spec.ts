@@ -152,7 +152,7 @@ test("shares with a preview card and installs like an app: every file the page p
   const og = new URL((await meta('meta[property="og:image"]'))!);
   const img = await request.get(og.pathname);
   expect(img.status()).toBe(200);
-  expect(img.headers()["content-type"]).toContain("image/png");
+  expect(img.headers()["content-type"]).toContain("image/jpeg");
 
   const href = await page.locator('link[rel="manifest"]').getAttribute("href");
   const man = await (await request.get(href!)).json();
