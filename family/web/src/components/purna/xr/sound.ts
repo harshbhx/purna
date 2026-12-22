@@ -1,5 +1,5 @@
 // What a sitting sounds like: the bell from one end of the table, a lamp catching, a tick for a broken one, a soft knock
-// under a pressed button, and a rising note for each petal. Sounds come from where they happen and turn with the head.
+// under a pressed button, a note for each petal and a warm one when the flower is whole. Sounds come from where they happen and turn with the head.
 // Without them everything still works: each one also shows as words, or as light.
 import { AudioListener, AudioLoader, PositionalAudio, type Object3D } from "three";
 
@@ -46,19 +46,23 @@ export class Sound {
   /** The `i`th petal opening, somewhere on the flower. */
   petal(i: number, x: number, z: number) { this.play(this.voice(), "light", x, 2, z, 0.34, 2 ** ((NOTES[Math.min(i, NOTES.length - 1)] - 5) / 12)); }
 
-  /** A soft knock, made on the spot: a low note that dies in a twentieth of a second. */
-  press() {
+  /** A note made on the spot: from one pitch to another, how loud, how soon it's there and how long it lasts (seconds). */
+  private note(from: number, to: number, gain: number, attack: number, lasts: number) {
     const c = this.listener?.context;
     if (!c || c.state !== "running") return;
     const o = c.createOscillator(), g = c.createGain(), t = c.currentTime;
-    o.frequency.setValueAtTime(230, t);
-    o.frequency.exponentialRampToValueAtTime(110, t + 0.07);
+    o.frequency.setValueAtTime(from, t);
+    o.frequency.exponentialRampToValueAtTime(to, t + lasts * 0.6);
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.16, t + 0.006);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
+    g.gain.exponentialRampToValueAtTime(gain, t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + lasts);
     o.connect(g).connect(this.listener!.getInput());
     o.start(t);
-    o.stop(t + 0.12);
+    o.stop(t + lasts + 0.02);
   }
+  /** A soft knock under a pressed button. */
+  press() { this.note(230, 110, 0.16, 0.006, 0.11); }
+  /** The flower is whole: one low, warm chord that comes slowly and goes slowly. */
+  bloom() { for (const [hz, gain] of [[196, 0.055], [293.7, 0.04], [493.9, 0.018]]) this.note(hz, hz, gain, 0.28, 2.6); }
   stop() { for (const a of [this.bells, ...this.voices]) if (a?.isPlaying) a.stop(); }
 }
