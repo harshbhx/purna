@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api, ApiError, clearKey, getKey, parseImport, setKey, takeFragment } from "@/lib/api";
 import { CSV_HEADER, csvCell, toCsv } from "@/lib/csv";
 import { afterHintWords, answer, beforeHintWords, playedOn } from "@/lib/session";
-import { fix, fmtWhen, pct } from "@/lib/format";
+import { fix, fmtWhen, pct, signed } from "@/lib/format";
 import { cueWords, handWords, measures, progress, soundCheckLine, startWords, therapistRows, toCard } from "@/lib/session";
 import type { SessionJson } from "@/lib/types";
 import demoJson from "../web/public/demo/sessions.json";
@@ -169,6 +169,8 @@ describe("session helpers", () => {
   it("formats numbers and times plainly", () => {
     expect(pct(0.834)).toBe("83%");
     expect(fix(-0.013)).toBe("−0.01");
+    expect([fix(-0.001), fix(-0.4, 0), fix(0), fix(null)]).toEqual(["0.00", "0", "0.00", "–"]);          // never "−0"
+    expect([signed(0.42), signed(-0.42), signed(0.001), signed(6.4, 0), signed(undefined)]).toEqual(["+0.42", "−0.42", "0.00", "+6", "–"]);
     expect(fmtWhen(new Date().toISOString())).toMatch(/^Today, /);
   });
 });
