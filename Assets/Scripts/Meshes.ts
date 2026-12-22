@@ -1,5 +1,5 @@
 // The one place that hands triangles to Lens Studio, and the one table of what stands for each thing: "kind -> shape, size".
-// A model made in Blender (Data/Models.ts, written by tools/scripts/models.mjs) is used where there is one; where there isn't, or
+// A model made in Blender (Data/Models.ts, written by tools/scripts/models.py) is used where there is one; where there isn't, or
 // it can't be read, the shape made in code (Shapes.ts) stands in, so the Lens always opens.
 
 import { MODELS } from "./Data/Models";

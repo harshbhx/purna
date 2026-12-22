@@ -8,7 +8,7 @@ one is made simpler here (about 1,500 triangles) and its pictures are baked into
 left isn't baked: Models.ts paints it on, the same as on the shapes made in code. A thing without a file keeps its coded shape.
 
 What's broken has to be plain from a chair, by its shape alone (docs/12-LENS-REDESIGN.md section 5): the gap is about 140 degrees of the
-rim, turned toward the person, all of it in its own half. Bowls are cut here, by that rule.
+rim, turned toward the person, all of it in its own half. Bowls are cut and apples are bitten here, by that rule.
 """
 import base64, ctypes, io, json, struct, sys
 from pathlib import Path
@@ -29,6 +29,8 @@ FILES = {"lamps": "lamp", "flowers": "daisy", "cups": "cup", "apples": "apple"}
 LOOKS = {"whole": "whole", "brokenL": "broken_left", "brokenR": "broken_right"}
 TRIANGLES = 1500
 LIFT = 0.55
+GLOW = {"apples": 0.4}  # red is a dark colour to a see-through display: its shaded side needs some light of its own
+SHINE = {"apples": 0.8, "cups": 0.3}  # a small highlight, where the light from the left meets the eyes (LIGHT and SEEN_FROM in Shapes.ts)
 GAP, TOWARD = 1.2, 0.35  # as in Shapes.ts: half of the missing piece, and its turn toward the person, in radians
 # Bowls: the knife starts this far from the middle (in widths), goes down to the oil or to a share of the wall, and the rim's pale line.
 BOWLS = {"lamps": dict(inner=0.29, to=None, pale=(1, 0.79, 0.58)), "cups": dict(inner=0.20, to=0.32, pale=(1, 0.93, 0.83))}
@@ -153,7 +155,22 @@ def thinned(V, F, look, weights, target):
     n = f(out.ctypes.data, i.ctypes.data, len(i), v.ctypes.data, len(v), 12, a.ctypes.data, a.shape[1] * 4, w.ctypes.data, len(w), None, target * 3, 1.0, 0, None); return out[:n].reshape(-1, 3).astype(int)
 
 
-def simpler(m, width, target, skin, fine=0.03):
+def bitten(m, side, width):
+    """An apple with a big bite out of one side: three mouthfuls side by side, from near its top to near its foot, about
+    125 degrees round. The model's own bite is smaller, and from a chair it was hard to see."""
+    V, F, (use, body, mine) = split(m, width); mid = TOWARD if side == "R" else np.pi - TOWARD; left = solid(V[use], body)
+    for turn, far, wide in ((-0.62, 0.60, 0.29), (0.0, 0.56, 0.33), (0.62, 0.60, 0.29)):
+        a = mid + turn; ball = trimesh.creation.icosphere(subdivisions=4, radius=1.0); q = ball.vertices; q = q * (1 + 0.035 * np.sin(q[:, :1] * 9 + q[:, 1:2] * 7 + turn * 5) * np.sin(q[:, 2:] * 8 + 1)); left = left - solid(q * [wide, 0.46, wide] + [far * np.cos(a), 0.44, far * np.sin(a)], ball.faces)
+    out = left.to_mesh(); cut = np.asarray(out.vert_properties)[:, :3].astype(float); P, F = np.concatenate([cut, V]), np.concatenate([np.asarray(out.tri_verts).astype(int), F[~mine] + len(cut)])
+    return dict(P=P * width, N=normals(P, F), T=None, UV=None, F=F, base=None, normal=None)
+
+
+def gleam(V, N, much):
+    """The highlight, on the shoulder only: a broken edge lower down mustn't get a bright spot of its own."""
+    a, b = (np.array(v) / np.linalg.norm(v) for v in ((-0.52, 0.78, 0.36), (0, 0.5, 0.87))); return much * np.maximum(0, N @ ((a + b) / np.linalg.norm(a + b))) ** 42 * smooth(0.45, 0.6, V[:, 1])
+
+
+def simpler(m, width, target, skin, shine=0.0, fine=0.03):
     """The same surface with fewer corners, wearing its pictures as corner colours. They all wear the whole one's `skin`, the broken edge
     too: only the shape may tell them apart. First it's cut fine, so a corner can stay wherever the colour changes; then the ones
     that matter least, to the shape and to the colour, are taken away."""
@@ -163,9 +180,9 @@ def simpler(m, width, target, skin, fine=0.03):
         d, i = tree.query(v, k); reach = np.maximum(d[:, -1:], 1e-9) * 0.6; w = np.exp(-(d / reach) ** 2) * (np.maximum(0, (N[i] * n[:, None]).sum(-1)) ** 2 + 1e-4); w /= w.sum(1, keepdims=True)
         near = unit((N[i] * w[..., None]).sum(1)); trust = 0.7 * smooth(0.5, 0.9, (near * n).sum(1, keepdims=True))  # a broken edge faces its own way
         return unit(near * trust + n * (1 - trust)), (C[i] * w[..., None]).sum(1)
-    F = thinned(V, F, np.concatenate([worn(V, n, 16)[1], n], 1), [0.55] * 3 + [0.25] * 3, target)
+    F = thinned(V, F, np.concatenate([worn(V, n, 16)[1] + gleam(V, n, shine)[:, None], n], 1), [0.55] * 3 + [0.25] * 3, target)
     use, F = np.unique(F, return_inverse=True); F = F.reshape(-1, 3); V = V[use]; N, C = worn(V, normals(V, F), 24)
-    return dict(V=V * width, F=F, N=N, C=C, glow=np.zeros(len(V)))
+    return dict(V=V * width, F=F, N=N, C=C, glow=np.zeros(len(V)), gleam=gleam(V, normals(V, F), shine))
 
 
 def bright(c, top):
@@ -193,6 +210,8 @@ def found(theme, m, width):
     if theme == "lamps":  # the oil catches the flame's light, most of all near the wick
         inside = smooth(0.55, 0.9, m["N"][:, 1]) * (1 - smooth(0.30, 0.40, r)); near = np.exp(-(r / 0.24) ** 2); k = np.maximum(inside * (0.35 + 0.65 * near), 0.6 * (1 - smooth(0.08, 0.14, r)) * smooth(0.3, 0.2, V[:, 1]))
         f["C"] = C * (1 - k[:, None]) + (np.array([1, 0.42, 0.06]) * (1 - near[:, None]) + np.array([1, 0.72, 0.24]) * near[:, None]) * k[:, None]; f["glow"] = k
+    if theme == "apples":  # the red turns gold; the stalk stays as it is
+        k = smooth(0.25, 0.5, C[:, 0] - C[:, 1])[:, None]; b = C.max(1, keepdims=True); f["C"] = C * (1 - k) + np.array([1, 0.72, 0.1]) * (0.94 + 0.06 * smooth(0.2, 0.5, C[:, 1:2] / b)) * k; f["glow"] = m["glow"] * 0.3
     if theme == "cups":  # the tea is warm and golden
         k = (smooth(0.8, 0.95, m["N"][:, 1]) * (1 - smooth(0.36, 0.42, r)) * smooth(0.25, 0.3, V[:, 1]))[:, None]; f["C"] = C * (1 - 0.8 * k) + np.array([1, 0.62, 0.2]) * 0.8 * k; f["glow"] = 0.6 * k[:, 0]
     return f
@@ -206,14 +225,19 @@ def main(folder):
         g = Glb(path); meshes = {look: g.mesh(f"{name}_{part}") for look, part in LOOKS.items()}
         if any(m is None for m in meshes.values()): print(f"{theme}: {path.name} has {[m['name'] for m in g.j['meshes']]}, not every look, so the shape made in code stays"); continue
         box = np.ptp(meshes["whole"]["P"], axis=0); width = max(box[0], box[2]); skin = scatter(g, meshes["whole"])
+        if theme == "apples":  # its streaks, softer: at arm's length on a see-through display they'd make a pumpkin of it
+            S = skin[2]; red = smooth(0.15, 0.3, S[:, 0] - S[:, 2])[:, None]; skin = (skin[0], skin[1], S + 0.6 * red * (np.median(S, 0) - S))
         rim, floor = wall(theme, skin, width) if theme in BOWLS else (0, 0); full, worn = meshes["whole"], skin
         if theme == "cups": meshes["whole"], skin = emptied(full, skin, width)
         if theme in BOWLS: meshes.update({look: broken(meshes["whole"], look[-1], width, rim, floor, BOWLS[theme]["inner"]) for look in ("brokenL", "brokenR")})
-        low = {look: simpler(m, width, TRIANGLES if look == "whole" else TRIANGLES + 250, skin) for look, m in meshes.items()}
-        if theme == "cups": low["found"] = simpler(full, width, TRIANGLES, worn)
+        if theme == "apples": meshes.update({look: bitten(meshes["whole"], look[-1], width) for look in ("brokenL", "brokenR")})
+        low = {look: simpler(m, width, TRIANGLES if look == "whole" else TRIANGLES + 250, skin, SHINE.get(theme, 0)) for look, m in meshes.items()}
+        if theme == "cups": low["found"] = simpler(full, width, TRIANGLES, worn, SHINE["cups"])
         top = np.percentile(skin[2].max(1), 97)
-        for m in low.values(): m["C"] = bright(m["C"], top); edges(theme, m, width, floor)
-        low["found"] = found(theme, low.get("found") or low["whole"], width); out[theme] = {look: pack(low[look], width) for look in ("whole", "found", "brokenL", "brokenR")}
+        for m in low.values(): m["C"] = bright(m["C"], top); m["glow"] += GLOW.get(theme, 0); edges(theme, m, width, floor)
+        low["found"] = found(theme, low.get("found") or low["whole"], width)
+        for m in low.values(): m["C"], m["glow"] = np.minimum(1, m["C"] + m["gleam"][:, None]), np.maximum(m["glow"], m["gleam"])
+        out[theme] = {look: pack(low[look], width) for look in ("whole", "found", "brokenL", "brokenR")}
         print(f"{theme}: " + ", ".join(f"{look} {len(m['F'])} triangles" for look, m in low.items()) + f", {sum(map(len, out[theme].values())) // 1024} kB")
     text = ["// Made by tools/scripts/models.py: don't edit. The things on the table as they were modelled in Blender, packed so the Lens needs",
             "// no imported files (Models.ts reads them). A thing that isn't here uses the shape made in code (Shapes.ts).",

@@ -1,4 +1,4 @@
-// Reads a model packed by tools/scripts/models.mjs. Pure: no Lens calls.
+// Reads a model packed by tools/scripts/models.py. Pure: no Lens calls.
 //
 // Models come from Blender with only soft, directionless shade in their colours, so any light can fall on them. The glasses have no
 // lights of ours, so the light from the left is painted on here, the same as on the shapes made in code.
