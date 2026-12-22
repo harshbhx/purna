@@ -28,9 +28,9 @@ const stats = players.map((p) => {
 
 type Panel = { title: string; key: "leftPct" | "hints" | "chipLeft" | "turn"; max: number; fmt: (v: number) => string };
 const panels: Panel[] = [
-  { title: "Left diyas found", key: "leftPct", max: 100, fmt: (v) => Math.round(v) + "%" },
+  { title: "Left lamps found", key: "leftPct", max: 100, fmt: (v) => Math.round(v) + "%" },
   { title: "Hints needed", key: "hints", max: 4, fmt: (v) => v.toFixed(1) },
-  { title: "Chipped-on-left diyas lit", key: "chipLeft", max: 6, fmt: (v) => v.toFixed(1) },
+  { title: "Broken-on-the-left lamps lit", key: "chipLeft", max: 6, fmt: (v) => v.toFixed(1) },
   { title: "Head turned left (max °)", key: "turn", max: 40, fmt: (v) => Math.round(v) + "°" },
 ];
 
@@ -70,7 +70,7 @@ const legend = players
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-labelledby="t d">
 <title id="t">Purna's report tells three search styles apart</title>
 <desc id="d">Means over ${SEEDS} simulated sessions per player. ${stats
-  .map((s) => `${s.name}: ${Math.round(s.leftPct)}% of left diyas found, ${s.hints.toFixed(1)} hints, ${s.chipLeft.toFixed(1)} chipped-on-left diyas lit, head turned up to ${Math.round(s.turn)}° left.`)
+  .map((s) => `${s.name}: ${Math.round(s.leftPct)}% of left lamps found, ${s.hints.toFixed(1)} hints, ${s.chipLeft.toFixed(1)} broken-on-the-left lamps lit, head turned up to ${Math.round(s.turn)}° left.`)
   .join(" ")}</desc>
 <style>
   .bg { fill: #ffffff; } .t { fill: #1f1f1f; font: 600 20px system-ui, -apple-system, "Segoe UI", sans-serif; }

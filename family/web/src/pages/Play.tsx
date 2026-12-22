@@ -48,9 +48,9 @@ const readActive = () => { try { return Number(sessionStorage.getItem(ACTIVE_KEY
 
 /** Challenge starts with drifting lamps, which are made for glasses: on a screen its round goes straight to the table. */
 const pastDrift = (e: PurnaEngine, t: number, phase: string) => (phase === "drift" ? e.finish(t).phase : phase);
-/** The round as it's kept. A warm-up that was never shown isn't in it. */
+/** The round as it's kept: marked as played on a screen (lib/session playedOn), without a warm-up that was never shown. */
 function recordOf(e: PurnaEngine, startedAt: string, id: string): SessionJson {
-  const s = e.report(startedAt, id) as SessionJson;
+  const r = e.report(startedAt, id) as SessionJson, s = { ...r, lensVersion: r.lensVersion + "-web" };
   return s.settings.drift ? { ...s, drift: null, settings: { ...s.settings, drift: false } } : s;
 }
 

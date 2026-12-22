@@ -4,4 +4,4 @@ The words used across Purna and these docs, in plain language. Medical terms are
 
 Every word below is also explained where it appears in these docs: words with a dotted underline show their meaning when you point at them, tap them or move to them with the keyboard.
 
-Last reviewed: 28 November 2026.
+Last reviewed: 22 December 2026.

@@ -8,7 +8,7 @@ import { DiyaMark } from "@/components/purna/logo";
 import { Replay } from "@/components/purna/replay";
 import { TrendChart } from "@/components/purna/trend-chart";
 import { fmtDate, titleCase } from "@/lib/format";
-import { bisectWords, COMFORT_WORDS, patientSide, sessionSide } from "@/lib/session";
+import { bisectWords, COMFORT_WORDS, patientSide, playedOn, sessionSide, type PlayedOn } from "@/lib/session";
 import type { Note, Plan, SessionJson } from "@/lib/types";
 
 const fix = (n: number | null | undefined, d = 2) => (n === null || n === undefined || Number.isNaN(n) ? "–" : n.toFixed(d));
@@ -16,9 +16,11 @@ const long = (iso: string) => fmtDate(iso, { day: "numeric", month: "long", year
 const short = (iso: string) => fmtDate(iso, { day: "numeric", month: "short", year: "numeric" });
 const mean = (xs: (number | null)[]) => { const v = xs.filter((x): x is number => x !== null && !Number.isNaN(x)); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
 
+const DEVICE: Record<PlayedOn, string> = { browser: "Screen, in a browser", headset: "Headset, in its browser", glasses: "Snap SPECS" };
+
 type Row = { measure: string; latest: string; first: string; last: string; change: string; better: string };
 
-export function SummarySheet({ name, sessions, plan, notes, note, source = "Snap Spectacles" }: { name: string; sessions: SessionJson[]; plan: Plan | null; notes: Note[]; note?: string; source?: string }) {
+export function SummarySheet({ name, sessions, plan, notes, note, source }: { name: string; sessions: SessionJson[]; plan: Plan | null; notes: Note[]; note?: string; source?: string }) {
   if (!sessions.length) return null;
   const latest = sessions[0];
   const first = sessions[sessions.length - 1];
@@ -44,7 +46,7 @@ export function SummarySheet({ name, sessions, plan, notes, note, source = "Snap
     row(`${ow} side found`, (s) => found(s, side === "R" ? "L" : "R"), 0, "%", "Steady"),
     row("Centre of Cancellation", (s) => s.near.coc, 2, "", "Closer to 0"),
     row("Hints per session", hintsOf, 1, "", "Fewer"),
-    row(`Head turn ${sw.toLowerCase()} (max)`, turnOf, 0, "°", "Wider, if items are missed"),
+    row(`Turned ${sw.toLowerCase()} (max)`, turnOf, 0, "°", "Wider, if items are missed"),
   ];
   if (sessions.some((s) => bisOf(s) !== null)) rows.push(row("Line halving deviation", bisOf, 0, "%", "Closer to 0%"));
   rows.push(row("Possible slips", (s) => s.near.possibleSlips ?? 0, 1, "", "Fewer"));
@@ -81,7 +83,7 @@ export function SummarySheet({ name, sessions, plan, notes, note, source = "Snap
         <div><dt>Period</dt><dd>{short(first.startedAt)} to {short(latest.startedAt)}</dd></div>
         <div><dt>Sessions</dt><dd>{sessions.length}</dd></div>
         <div><dt>Latest level</dt><dd>{titleCase(latest.settings.preset)}</dd></div>
-        <div><dt>Recorded on</dt><dd>{source}</dd></div>
+        <div><dt>Recorded on</dt><dd>{source ?? [...new Set(sessions.map(playedOn))].map((d) => DEVICE[d]).join("; ")}</dd></div>
         <div><dt>Task</dt><dd>Table cancellation</dd></div>
         <div><dt>Report</dt><dd>{reportId}</dd></div>
       </dl>
@@ -111,7 +113,7 @@ export function SummarySheet({ name, sessions, plan, notes, note, source = "Snap
       <section className="ss-sec">
         <h2 className="ss-h"><span className="ss-n">4</span>Session log<em>most recent first, up to ten</em></h2>
         <table className="ss-table">
-          <thead><tr><th>Date</th><th>Level</th><th>Side</th><th>Left</th><th>Right</th><th>CoC</th><th>Hints</th><th>Head turn</th><th>Slips</th><th>Line halving</th><th>Felt</th></tr></thead>
+          <thead><tr><th>Date</th><th>Level</th><th>Side</th><th>Left</th><th>Right</th><th>CoC</th><th>Hints</th><th>Turned</th><th>Slips</th><th>Line halving</th><th>Felt</th></tr></thead>
           <tbody>
             {sessions.slice(0, 10).map((s) => (
               <tr key={s.sessionId}>
@@ -140,7 +142,7 @@ export function SummarySheet({ name, sessions, plan, notes, note, source = "Snap
 
       <section className="ss-sec ss-read">
         <h2 className="ss-h"><span className="ss-n">7</span>Reading the numbers</h2>
-        <p>Centre of Cancellation (CoC): the average position of the items found, from −1 (all on the left) to +1 (all on the right); 0 is balanced. Paper-test cut-offs don't apply to Purna's table, so read the change over time. Line halving: mean shift from the true middle, as % of half the line; + is to the right. A possible slip: a broken one touched within a second of, and next to, the one lit before it. Fatigue lowers scores, so compare sessions that felt fine.</p>
+        <p>Centre of Cancellation (CoC): the average position of the items found, from −1 (all on the left) to +1 (all on the right); 0 is balanced. Paper-test cut-offs don't apply to Purna's table, so read the change over time. Turned: how far they turned to look, with the head on glasses or a headset, with the view on a screen. Line halving: mean shift from the true middle, as % of half the line; + is to the right. A possible slip: a broken one touched within a second of, and next to, the one lit before it. Fatigue lowers scores, so compare sessions that felt fine.</p>
       </section>
 
       <div className="ss-sign">

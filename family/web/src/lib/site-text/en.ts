@@ -132,7 +132,7 @@ export const en: SiteText = {
       { t: "Found and missed, by side", b: "Left and right of the person, and left and right of each lamp, so the two kinds of neglect don’t get mixed up." },
       { t: "Centre of Cancellation", b: "The same score used with paper cancellation tests, for every round and over time." },
       { t: "The search itself", b: "The order, the path, the crossings and the first place they looked, played back on the table." },
-      { t: "Head turn and hints", b: "How far they turned, and what they found before the first bell and after it." },
+      { t: "Turning and hints", b: "How far they turned to look, and what they found before the first bell and after it." },
     ],
     setH: "You set the next round", setB: "Choose it on your page. It’s waiting the next time they start.",
     set: ["The side that’s harder to notice", "The level, from easy to challenge", "Bell, light or both, and how loud", "How long to wait before a hint"],

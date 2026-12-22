@@ -7,7 +7,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     {
       "slug": "allocentric-asymmetry",
       "name": "Allocentric asymmetry",
-      "short": "Chipped diyas lit by mistake with the gap on the left, minus those with the gap on the right. Positive means the left of objects is being missed.",
+      "short": "Broken lamps touched with the gap on the left, minus those with the gap on the right. Positive means the left of objects is being missed.",
       "aliases": [
         "Allocentric asymmetry"
       ]
@@ -15,7 +15,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     {
       "slug": "allocentric-neglect",
       "name": "Allocentric neglect",
-      "short": "Missing one side of each *object* (usually its left), wherever it is. Also called object-centred neglect. Purna looks for it with chipped diyas, chipped cups or bitten apples.",
+      "short": "Missing one side of each *object* (usually its left), wherever it is. Also called object-centred neglect. Purna looks for it with broken lamps, broken cups or bitten apples.",
       "aliases": [
         "Allocentric neglect",
         "object-centred neglect",
@@ -43,7 +43,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     {
       "slug": "apples-test",
       "name": "Apples Test",
-      "short": "A paper cancellation test with whole apples and apples missing a bite on one side; it separates egocentric from allocentric neglect. Purna's chipped diyas follow the same idea.",
+      "short": "A paper cancellation test with whole apples and apples missing a bite on one side; it separates egocentric from allocentric neglect. Purna's broken lamps follow the same idea.",
       "aliases": [
         "Apples Test",
         "Apples test"
@@ -52,7 +52,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     {
       "slug": "attention-map",
       "name": "Attention map",
-      "short": "Where the head pointed during the table task, shown as warm light across the table: brighter where it pointed longest. The side never looked at stays dark.",
+      "short": "Where someone faced during a round, shown as warm light across the table: brighter where they faced longest. A side they never faced stays dark.",
       "aliases": [
         "Attention map",
         "attention map"
@@ -61,7 +61,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     {
       "slug": "beam",
       "name": "Beam",
-      "short": "A soft amber light along the table's edge on the neglected side (left by default). It pulses with the bell, sweeps if someone stays stuck, and fades as they need it less.",
+      "short": "The hint you see: soft amber light from the end of the table on the side that's harder to notice (left by default). It comes with the bell, sweeps if someone stays stuck, and fades as they need it less.",
       "aliases": [
         "Beam"
       ]
@@ -69,7 +69,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     {
       "slug": "bell",
       "name": "Bell",
-      "short": "The hint sound, a soft bell that comes from the neglected side of the table (left by default, right on a right-side session).",
+      "short": "The hint you hear: a soft bell from the side that's harder to notice (left by default).",
       "aliases": [
         "Bell"
       ]
@@ -85,11 +85,22 @@ export const GLOSSARY: GlossaryTerm[] = [
     {
       "slug": "best-r",
       "name": "Best r",
-      "short": "How orderly the search was, from 0 (scattered) to 1 (row by row): the stronger of the links between the order diyas were found and their position across or along the table.",
+      "short": "How orderly the search was, from 0 (scattered) to 1 (row by row): the stronger of the links between the order things were found in and their position across or along the table.",
       "aliases": [
         "Best r",
         "best r",
         "Orderly"
+      ]
+    },
+    {
+      "slug": "broken-lamp",
+      "name": "Broken lamp",
+      "short": "A lamp with a piece missing on its left or right side. It should be left alone; touching one shows which side of objects is being missed.",
+      "aliases": [
+        "Broken lamp",
+        "broken lamps",
+        "broken lamp",
+        "broken ones"
       ]
     },
     {
@@ -115,17 +126,6 @@ export const GLOSSARY: GlossaryTerm[] = [
       ]
     },
     {
-      "slug": "chipped-diya",
-      "name": "Chipped diya",
-      "short": "A lamp with a piece missing on its left or right side. It shouldn't be lit; lighting one shows which side of objects is being missed.",
-      "aliases": [
-        "Chipped diya",
-        "chipped diyas",
-        "chipped diya",
-        "chipped ones"
-      ]
-    },
-    {
       "slug": "clad",
       "name": "CLAD",
       "short": "The AI agent that builds the Lens inside Lens Studio from Purna's design brief.",
@@ -136,7 +136,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     {
       "slug": "comfort-check",
       "name": "Comfort check",
-      "short": "One tap after every session: Fine, Tired or Dizzy. It's saved with the session; a tired one keeps the next level, a dizzy one shows stop-and-rest advice and makes the next session Easy, and the therapist can leave tired days out of the trend.",
+      "short": "One tap after every round: Fine, Tired or Dizzy. It's saved with the round. A tired one keeps the next level; a dizzy one shows what to do and makes the next round easy. The therapist can leave tired days out of the chart.",
       "aliases": [
         "Comfort check",
         "comfort check"
@@ -154,7 +154,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     {
       "slug": "delete-everything",
       "name": "Delete everything",
-      "short": "The button on the family dashboard that removes the person's name, sessions, links, notes and the next-session plan from Purna's servers.",
+      "short": "The button on the family's page that removes the person's name, rounds, links, notes and any round the therapist chose from Purna's servers.",
       "aliases": [
         "Delete everything"
       ]
@@ -162,7 +162,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     {
       "slug": "diya",
       "name": "Diya",
-      "short": "A small clay oil lamp, lit for festivals and prayer in South Asian homes. Lighting one is the action Purna's task is built around.",
+      "short": "A small clay oil lamp, lit for festivals and prayer in South Asian homes. The lamps on Purna's table are diyas.",
       "aliases": [
         "Diya",
         "diyas",
@@ -172,7 +172,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     {
       "slug": "diya-code",
       "name": "DIYA code",
-      "short": "The short pairing code (like DIYA-7K3P) the glasses show the first time a session is sent, so the family can link the glasses to their dashboard.",
+      "short": "The short code (like DIYA-7K3P) that glasses show the first time they send a round, so the family can link them to their page.",
       "aliases": [
         "pairing code",
         "DIYA code"
@@ -208,7 +208,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     {
       "slug": "far-board",
       "name": "Far board",
-      "short": "An optional second table, a virtual board 2 metres away, because neglect can differ near and far.",
+      "short": "An optional second task for glasses, a virtual board 2 metres away, because neglect can differ near and far.",
       "aliases": [
         "Far board",
         "far board"
@@ -217,20 +217,9 @@ export const GLOSSARY: GlossaryTerm[] = [
     {
       "slug": "feel-neglect",
       "name": "Feel neglect",
-      "short": "A switch on the browser table that fades the neglected side of whatever you look at, roughly how neglect feels from the inside: nothing seems missing.",
+      "short": "A setting that fades one side of whatever you look at, roughly how neglect feels from the inside: nothing seems missing.",
       "aliases": [
         "Feel neglect"
-      ]
-    },
-    {
-      "slug": "head-turn",
-      "name": "Head turn (head yaw)",
-      "short": "How far the head turns left or right, in degrees. Purna measures the head, not the eyes.",
-      "aliases": [
-        "Head turn",
-        "head yaw",
-        "head turn",
-        "yaw"
       ]
     },
     {
@@ -246,7 +235,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     {
       "slug": "hint",
       "name": "Hint",
-      "short": "The bell and the beam. Hint 1 (bell and pulse) comes after a few seconds with nothing found while targets are still waiting on the neglected side; hint 2 (the sweep) after the same time again. They point to the side, never to a target.",
+      "short": "The bell and the light. The first comes after a few seconds with nothing found while something still waits on the harder side; the second, a sweep of light, after the same time again. They point to a side, never to a lamp.",
       "aliases": [
         "Hint",
         "hints"
@@ -255,7 +244,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     {
       "slug": "large-and-clear",
       "name": "Large and clear",
-      "short": "An option for low vision or hearing: items 30% bigger, a brighter table, stronger outlines and a louder bell. The layout stays half left and half right.",
+      "short": "An option for low vision or hearing: lamps 30% bigger, a brighter table and a louder bell. The table stays half left and half right.",
       "aliases": [
         "Large and clear"
       ]
@@ -282,7 +271,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     {
       "slug": "lens",
       "name": "Lens",
-      "short": "An app for Snap's camera and glasses. Purna's Lens runs on Spectacles.",
+      "short": "An app for Snap's camera and glasses. Purna's version for glasses is one.",
       "aliases": [
         "Lens"
       ]
@@ -308,25 +297,24 @@ export const GLOSSARY: GlossaryTerm[] = [
     {
       "slug": "look-to-light",
       "name": "Look to light",
-      "short": "An option for people who can't pinch: resting the view on an item for 1.5 seconds lights it instead. A ring fills while it waits.",
+      "short": "An option for people who can't tap or pinch: resting on a lamp for 1.5 seconds lights it. A ring fills while it waits.",
       "aliases": [
         "Look to light"
       ]
     },
     {
       "slug": "next-session",
-      "name": "Next session (therapist plan)",
-      "short": "A level, hint delay and neglected side the therapist chooses from the doctor link. The glasses suggest it on the setup panel once; the carer can still change it.",
+      "name": "Next session (the therapist's choice)",
+      "short": "The level, side and hints a therapist chooses from the doctor link. They're used once, for the next round. The family can still play the usual one.",
       "aliases": [
         "Next session",
-        "next session",
-        "Set the next session"
+        "next session"
       ]
     },
     {
       "slug": "objects",
       "name": "Objects on the table",
-      "short": "What the task shows: lamps (clay diyas), cups (handleless tea cups) or apples. Only the look changes; whole versus chipped or bitten, and every number, stay the same.",
+      "short": "What stands on the table: clay lamps, cups without handles, or apples. Only the look changes; whole versus broken or bitten, and every number, stay the same.",
       "aliases": [
         "lamps, cups or apples",
         "Lamps, cups or apples"
@@ -356,7 +344,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     {
       "slug": "pinch",
       "name": "Pinch",
-      "short": "Touching thumb and finger together to select something on Spectacles. A ray from a resting hand can pinch any diya, so no one has to reach across their body.",
+      "short": "Touching thumb and finger together to select something in a headset or glasses. It works from a hand resting in the lap, so no one has to reach across their body.",
       "aliases": [
         "Pinch",
         "pinch"
@@ -365,7 +353,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     {
       "slug": "possible-slip",
       "name": "Possible slip",
-      "short": "A chipped item pinched within a second of, and right next to, the item lit before it. That's more likely a slip of the hand than missing the item's gap, so Purna flags it with a ? on the replay. It still counts; the therapist judges it.",
+      "short": "A broken one touched within a second of, and right next to, the last one lit. That's more likely a slip of the hand than missing the gap, so Purna marks it with a ?. It still counts; the therapist judges it.",
       "aliases": [
         "Possible slip",
         "possible slips",
@@ -375,7 +363,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     {
       "slug": "post-stroke-fatigue",
       "name": "Post-stroke fatigue",
-      "short": "Lasting tiredness after a stroke that rest doesn't fully fix. It affects about half of stroke survivors, which is why Purna has a pause, a break reminder and a comfort check.",
+      "short": "Lasting tiredness after a stroke that rest doesn't fully fix. It affects about half of stroke survivors, which is why Purna has a pause, a break reminder and one question at the end of a round.",
       "aliases": [
         "Post-stroke fatigue",
         "post-stroke fatigue"
@@ -393,7 +381,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     {
       "slug": "replay",
       "name": "Replay",
-      "short": "After the table, a glowing thread draws the search path in the order the diyas were found, and missed diyas pulse where they were.",
+      "short": "After a round, a line draws the search in the order things were found, and rings mark the ones still waiting.",
       "aliases": [
         "Replay",
         "replay"
@@ -402,7 +390,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     {
       "slug": "revisit",
       "name": "Revisit",
-      "short": "Pinching a diya that's already lit.",
+      "short": "Touching a lamp that's already lit.",
       "aliases": [
         "Revisit",
         "revisits"
@@ -442,7 +430,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     {
       "slug": "spectacles",
       "name": "Spectacles",
-      "short": "Snap's see-through augmented-reality glasses.",
+      "short": "Snap's see-through augmented-reality glasses. The newest are sold as SPECS.",
       "aliases": [
         "Spectacles",
         "Snap Spectacles",
@@ -452,7 +440,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     {
       "slug": "time-by-third",
       "name": "Time by third",
-      "short": "The average seconds it took to find a diya in the left, centre and right thirds of the table.",
+      "short": "The average seconds it took to find one in the left, centre and right thirds of the table.",
       "aliases": [
         "Time by third",
         "time per third"
@@ -469,6 +457,18 @@ export const GLOSSARY: GlossaryTerm[] = [
       ]
     },
     {
+      "slug": "head-turn",
+      "name": "Turned to look (head turn)",
+      "short": "How far someone turns to look left or right, in degrees. In a headset or glasses it's the head, not the eyes. On a screen it's the view, turned by hand.",
+      "aliases": [
+        "Turned to look",
+        "Head turn",
+        "head yaw",
+        "head turn",
+        "yaw"
+      ]
+    },
+    {
       "slug": "wcag",
       "name": "WCAG",
       "short": "The Web Content Accessibility Guidelines, the international standard for accessible websites. Purna's site is checked against WCAG 2.1 level AA.",
@@ -477,6 +477,6 @@ export const GLOSSARY: GlossaryTerm[] = [
         "WCAG 2.1"
       ]
     }
-  ];
+];
 
 export const termBySlug = (slug: string) => GLOSSARY.find((t) => t.slug === slug);

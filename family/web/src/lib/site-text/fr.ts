@@ -132,7 +132,7 @@ export const fr: SiteText = {
       { t: "Trouvé et manqué, par côté", b: "La gauche et la droite de la personne, et la gauche et la droite de chaque lampe, pour ne pas confondre les deux formes de négligence." },
       { t: "Centre d’annulation", b: "Le même score que pour les tests de barrage sur papier (Center of Cancellation), à chaque partie et au fil du temps." },
       { t: "La recherche elle-même", b: "L’ordre, le trajet, les croisements et le premier endroit regardé, rejoués sur la table." },
-      { t: "Rotation de la tête et indices", b: "De combien la tête a tourné, et ce qui a été trouvé avant la première cloche, puis après." },
+      { t: "Rotation et indices", b: "De combien la personne a tourné pour regarder, et ce qui a été trouvé avant la première cloche, puis après." },
     ],
     setH: "Vous réglez la partie suivante", setB: "Choisissez-la sur votre page. Elle attendra le prochain départ.",
     set: ["Le côté le plus difficile à remarquer", "Le niveau, de facile à défi", "Cloche, lumière ou les deux, et le volume", "Le temps d’attente avant un indice"],

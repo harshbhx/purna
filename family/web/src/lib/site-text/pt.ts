@@ -132,7 +132,7 @@ export const pt: SiteText = {
       { t: "Encontradas e perdidas, por lado", b: "Esquerda e direita da pessoa, e esquerda e direita de cada lamparina, para não misturar os dois tipos de negligência." },
       { t: "Centro de cancelamento", b: "A mesma pontuação usada nos testes de cancelamento em papel, em cada rodada e ao longo do tempo." },
       { t: "A própria busca", b: "A ordem, o caminho, os cruzamentos e o primeiro lugar onde a pessoa olhou, repetidos sobre a mesa." },
-      { t: "Giro da cabeça e dicas", b: "Quanto a cabeça girou, e o que foi encontrado antes do primeiro sino e depois dele." },
+      { t: "Giro e dicas", b: "Quanto a pessoa virou para olhar, e o que foi encontrado antes do primeiro sino e depois dele." },
     ],
     setH: "Você define a próxima rodada", setB: "Escolha na sua página. Ela estará esperando na próxima vez.",
     set: ["O lado mais difícil de notar", "O nível, do fácil ao desafio", "Sino, luz ou os dois, e o volume", "Quanto esperar antes de uma dica"],

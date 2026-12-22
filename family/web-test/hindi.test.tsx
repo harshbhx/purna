@@ -28,7 +28,7 @@ describe("Hindi sentences", () => {
     expect(presetName("standard", "hi")).toBe("सामान्य");
     expect(presetName("hard", "en")).toBe("Hard");
     const m = measuresIn({ ...demo[0], bisection: undefined, comfort: undefined }, "hi");
-    expect(m.map((x) => x.label)).toEqual(["बायाँ बनाम दायाँ", "छुए गए टूटे हुए", "खोजने का क्रम", "सिर का घुमाव"]);
+    expect(m.map((x) => x.label)).toEqual(["बायाँ बनाम दायाँ", "छुए गए टूटे हुए", "खोजने का क्रम", "देखने के लिए मुड़े"]);
     expect(measuresIn({ ...demo[0], comfort: "dizzy" }, "hi").pop()).toEqual({ label: "कैसा लगा", value: "चक्कर आया" });
   });
 });
@@ -43,9 +43,9 @@ describe("Spanish", () => {
     const s = demo[0];
     expect(foundWords(s.near, "es")).toBe(`Encontró ${s.near.leftHits} de ${s.near.leftTotal} a la izquierda y ${s.near.rightHits} de ${s.near.rightTotal} a la derecha.`);
     const right = { ...s, settings: { ...s.settings, side: "R" as const }, head: { ...s.head, maxRightDeg: 31 } };
-    expect(measuresIn(right, "es").find((x) => x.label === "Giro de la cabeza")!.value).toBe("Hasta 31° a la derecha");
+    expect(measuresIn(right, "es").find((x) => x.label === "Giró para mirar")!.value).toBe("Hasta 31° a la derecha");
     expect(presetName("easy", "es")).toBe("Fácil");
-    expect(measuresIn({ ...s, bisection: undefined, comfort: undefined }, "es").map((x) => x.label)).toEqual(["Izquierda frente a derecha", "Rotos tocados", "Orden de búsqueda", "Giro de la cabeza"]);
+    expect(measuresIn({ ...s, bisection: undefined, comfort: undefined }, "es").map((x) => x.label)).toEqual(["Izquierda frente a derecha", "Rotos tocados", "Orden de búsqueda", "Giró para mirar"]);
     expect(measuresIn({ ...s, bisection: { lines: [], meanDevPct: 18.2 } }, "es").find((x) => x.label === "Mitad de las líneas")!.value).toBe("18% a la derecha");
   });
 

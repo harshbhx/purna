@@ -65,7 +65,7 @@ describe("lookStats and LookChart", () => {
     render(<LookChart sessions={[one]} />);
     const fig = screen.getByRole("img");
     expect(fig.getAttribute("aria-label")).toMatch(/Left third none found, Centre 2.0 s, Right third 3.0 s/);
-    expect(within(fig).getByText(/Latest session: head turned left/)).toBeTruthy();
+    expect(within(fig).getByText(/Latest session: turned left/)).toBeTruthy();
   });
 });
 
@@ -134,6 +134,7 @@ describe("Example therapist view (/doctor#demo)", () => {
     expect(sheet.textContent).toContain("At a glance");
     expect(sheet.textContent).toContain("How sessions felt");
     expect(sheet.textContent).toContain("not a diagnosis");
+    expect(sheet.textContent).toContain("Recorded onSimulated players");           // never "glasses" for the example
     await waitFor(() => expect(printed).toHaveLength(1));
   });
 });

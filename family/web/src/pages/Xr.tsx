@@ -38,6 +38,12 @@ const DEVICES: { icon: ReactNode; name: string; how: string }[] = [
   { icon: <Smartphone className="size-5" aria-hidden="true" />, name: "An Android phone", how: "Open it in Chrome, hold the phone over the table and tap to light. Easier with someone holding it." },
 ];
 
+/** The round as it's kept, marked as played in a headset's browser (lib/session playedOn). */
+function recordOf(e: PurnaEngine, startedAt: string, id: string): SessionJson {
+  const s = e.report(startedAt, id) as SessionJson;
+  return { ...s, lensVersion: s.lensVersion + "-webxr" };
+}
+
 export function Xr() {
   const [support, setSupport] = useState<Support>("checking");
   const [mode, setMode] = useState<XrMode>("immersive-ar");
@@ -104,7 +110,7 @@ export function Xr() {
           handle.current = null;
           setStatus(null);
           if (!played) { setStage("setup"); setNotPlaced(true); return; }
-          const s = e.report(started.current || new Date().toISOString(), makeSessionId(Date.now(), Math.random())) as SessionJson;
+          const s = recordOf(e, started.current || new Date().toISOString(), makeSessionId(Date.now(), Math.random()));
           setSession(s);
           setComfort(null);
           setStage("done");
@@ -122,7 +128,7 @@ export function Xr() {
     const e = engine.current;
     if (!e || !session) return;
     e.setComfort(c);
-    const s = e.report(started.current, session.sessionId) as SessionJson;
+    const s = recordOf(e, started.current, session.sessionId);
     setComfort(c);
     setSession(s);
     savePlayed(s, true);
