@@ -42,4 +42,8 @@ export interface Plan {
   feedback?: "replay" | "simple";
 }
 export interface Me { patient: { name: string; createdAt?: string }; sessions: SessionCard[]; notes: Note[]; shares: Share[]; plan?: Plan | null }
-export interface DoctorData { patient: { name: string }; expiresAt: string; sessions: SessionJson[]; notes: Note[]; plan?: Plan | null }
+export interface DoctorData {
+  patient: { name: string }; expiresAt: string; sessions: SessionJson[]; notes: Note[]; plan?: Plan | null;
+  /** What the family ticked on each day: food, bump, person, sleeve, words, pills, or none (they looked, and noticed nothing). */
+  noticed?: { day: string; kinds: string[] }[];
+}
