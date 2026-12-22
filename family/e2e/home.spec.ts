@@ -212,3 +212,20 @@ test("about lists what people said, with a link to each change", async ({ page }
   await expect(page.locator("#feedback")).toContainText("That isn’t an endorsement");
   await expect(list.first().getByRole("link", { name: "#139" })).toHaveAttribute("href", "https://github.com/harshbhx/purna/pull/139");
 });
+
+test("tell me when it's ready: join for a headset, spot the typo, undo, and never leave the page", async ({ page }) => {
+  const problems = watchConsole(page);
+  await page.goto("/");
+  await page.getByRole("link", { name: "Tell me when it’s ready" }).click();
+  await expect(page).toHaveURL(/\/devices#tell-me$/);
+  await expect(page.locator("#tell-me")).toBeInViewport();
+  await page.getByText("Samsung Galaxy XR", { exact: false }).last().click();
+  await expect(page.getByRole("radio", { name: /Galaxy/ })).toBeChecked();
+  await page.getByLabel("Your email").fill("someone@example.com");
+  await page.getByRole("button", { name: "Tell me", exact: true }).click();
+  await expect(page.getByRole("status")).toHaveText(/when Purna is ready for Samsung Galaxy\sXR\./);
+  await expect(page.locator("#tell-me")).toContainText("someone@example.com");
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(page.getByRole("status")).toHaveText("Removed. We won’t write.");
+  expect(problems).toEqual([]);
+});

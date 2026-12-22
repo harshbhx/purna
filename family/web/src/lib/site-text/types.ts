@@ -25,7 +25,7 @@ export interface SiteText {
   };
   notify: {
     h: string; b: string; device: string; email: string; send: string; sending: string; done: (device: string) => string; again: string;
-    badEmail: string; privacy: string; privacyLink: string;
+    badEmail: string; failed: string; undo: string; undone: string; privacy: string; privacyLink: string;
   };
   who: { familiesT: string; familiesB: string; familiesL: string; therapistsT: string; therapistsB: string; therapistsL: string; familyAlt: string; therapistAlt: string; example: string };
   people: { h: string; body: (n: { emails: number; countries: number; repliers: number; changes: number }) => string; thanks: string; caveat: string; more: string; said: string; changed: string };

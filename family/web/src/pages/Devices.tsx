@@ -1,6 +1,7 @@
 // Where Purna runs today, and where it's going next.
 import { DeviceList } from "@/components/site/device-list";
-import { PageHead, Section, H2, Still } from "@/components/site/parts";
+import { NotifyForm } from "@/components/site/notify-form";
+import { PageHead, Section, H2, Lede, Still } from "@/components/site/parts";
 import { SiteFrame, useSite } from "@/components/site/site";
 import { Button } from "@/components/ui/button";
 
@@ -30,10 +31,21 @@ export function Devices() {
         <H2 id="soon-h">{d.soonH}</H2>
         <p className="m-0 mt-5 mb-10 max-w-[58ch] text-[19px] leading-[1.55] text-muted-foreground">{d.soonB}</p>
         <DeviceList full />
-        <div id="early" className="mt-16 max-w-[62ch]">
-          <h3 className="m-0 text-[23px] font-semibold">{d.tryH}</h3>
-          <p className="m-0 mt-2 text-[18px] text-muted-foreground">{d.tryB}</p>
-          <Button asChild size="lg" variant="outline" className="mt-5"><a href="/xr" className="no-underline">{d.tryCta}</a></Button>
+      </Section>
+      <Section id="tell-me" labelledBy="tell-h" tint>
+        <div className="grid gap-x-20 gap-y-10 lg:grid-cols-[1fr_1.25fr]">
+          <div>
+            <H2 id="tell-h">{t.notify.h}</H2>
+            <Lede className="mt-6">{t.notify.b}</Lede>
+          </div>
+          <NotifyForm />
+        </div>
+      </Section>
+      <Section labelledBy="early-h">
+        <div className="max-w-[62ch]">
+          <H2 id="early-h" className="text-[clamp(28px,3vw,38px)]">{d.tryH}</H2>
+          <p className="m-0 mt-4 text-[19px] leading-[1.55] text-muted-foreground">{d.tryB}</p>
+          <Button asChild size="lg" variant="outline" className="mt-6"><a href="/xr" className="no-underline">{d.tryCta}</a></Button>
         </div>
         <p className="m-0 mt-14 max-w-[80ch] text-[15px] text-muted-foreground">{d.marks}</p>
       </Section>

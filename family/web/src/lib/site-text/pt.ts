@@ -53,7 +53,8 @@ export const pt: SiteText = {
     device: "Seu aparelho", email: "Seu e-mail", send: "Me avise", sending: "Salvando…",
     done: (d) => `Pronto. Vamos escrever uma vez, quando o Purna estiver pronto para ${d}.`, again: "Adicionar outro aparelho",
     badEmail: "Esse e-mail não parece certo. Deveria ser como nome@exemplo.com.",
-    privacy: "Usamos seu e-mail só para essa mensagem e depois o apagamos.", privacyLink: "Privacidade",
+    failed: "Não foi salvo. Confira sua conexão e tente de novo.", undo: "Desfazer", undone: "Apagado. Não vamos escrever.",
+    privacy: "Usamos seu e-mail só para essa mensagem e depois o apagamos.", privacyLink: "Privacidade (em inglês)",
   },
   who: {
     familiesT: "Para famílias", familiesB: "Uma frase clara depois de cada rodada e uma linha simples que mostra como vão as semanas. Do cômodo ao lado ou de outro país.", familiesL: "O que as famílias veem",

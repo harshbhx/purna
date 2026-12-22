@@ -53,7 +53,8 @@ export const fr: SiteText = {
     device: "Votre appareil", email: "Votre e-mail", send: "Me prévenir", sending: "Enregistrement…",
     done: (d) => `C’est noté. Nous vous écrirons une fois, quand Purna sera prêt pour ${d}.`, again: "Ajouter un autre appareil",
     badEmail: "Cette adresse semble incorrecte. Elle devrait ressembler à nom@exemple.com.",
-    privacy: "Votre e-mail sert à ce seul message, puis nous l’effaçons.", privacyLink: "Confidentialité",
+    failed: "Rien n’a été enregistré. Vérifiez votre connexion et réessayez.", undo: "Annuler", undone: "C’est effacé. Nous n’écrirons pas.",
+    privacy: "Votre e-mail sert à ce seul message, puis nous l’effaçons.", privacyLink: "Confidentialité (en anglais)",
   },
   who: {
     familiesT: "Pour les familles", familiesB: "Une phrase claire après chaque partie, et une ligne simple qui montre comment vont les semaines. Depuis la pièce d’à côté, ou un autre pays.", familiesL: "Ce que voient les familles",
