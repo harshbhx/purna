@@ -137,6 +137,22 @@ describe("a round in the browser", () => {
     expect(document.getElementById("result-h")!.textContent).toBe("You found them all, on both sides.");
   });
 
+  it("goes straight to the table on Challenge: its drifting lamps are for glasses, and the record says they weren't shown", async () => {
+    const clean = (id: string): SessionJson => ({ ...demo[0], sessionId: id, comfort: "fine", settings: { ...demo[0].settings, preset: "hard", hintDelayS: 10 }, near: { ...demo[0].near, leftHits: 8, leftTotal: 8, rightHits: 8, rightTotal: 8 }, cues: { ...demo[0].cues, hint1: 0, hint2: 0 } });
+    sessionStorage.setItem("purna.played", JSON.stringify([clean("b"), clean("a")]));
+    await round({ level: "auto" });
+    expect(table().dataset.phase).toBe("near");
+    expect(within(table()).getAllByRole("button")).toHaveLength(40);
+    fireEvent.click(within(table()).getAllByRole("button", { name: "Whole" })[0]);
+    expect(table().dataset.lit).toBe("1");
+    await finish();
+    await click("comfort-fine");
+    const s = (JSON.parse(sessionStorage.getItem("purna.played")!) as SessionJson[])[0];
+    expect(s.settings).toMatchObject({ preset: "challenge", hintDelayS: 10, drift: false });
+    expect(s.drift).toBeNull();
+    expect(s.near.leftHits + s.near.rightHits).toBe(1);
+  });
+
   it("suggests a rest after ten minutes in one sitting", async () => {
     sessionStorage.setItem("purna.activeS", "640");
     await round();
@@ -215,6 +231,10 @@ describe("the automatic level", () => {
     expect(stepAfter("auto", [as("standard", 6, 0, "tired"), as("standard", 6, 0)])).toBeNull();
     expect(nextRound("hard", [as("standard", 1, 4)])).toEqual({ preset: "hard", hintDelayS: 6 });
     expect(stepAfter("hard", [as("easy", 6, 0), as("easy", 6, 0)])).toBeNull();
+    const top = as("hard", 6, 0);
+    top.settings.hintDelayS = 10;
+    expect(nextRound("auto", [top, top])).toEqual({ preset: "challenge", hintDelayS: 10 });
+    expect(stepAfter("auto", [top, top])).toBe("more");
   });
 });
 

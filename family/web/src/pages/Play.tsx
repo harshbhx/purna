@@ -47,6 +47,14 @@ function canDraw(): boolean {
 }
 const readActive = () => { try { return Number(sessionStorage.getItem(ACTIVE_KEY)) || 0; } catch { return 0; } };
 
+/** Challenge starts with drifting lamps, which are made for glasses: on a screen its round goes straight to the table. */
+const pastDrift = (e: PurnaEngine, t: number, phase: string) => (phase === "drift" ? e.finish(t).phase : phase);
+/** The round as it's kept. A warm-up that was never shown isn't in it. */
+function recordOf(e: PurnaEngine, startedAt: string, id: string): SessionJson {
+  const s = e.report(startedAt, id) as SessionJson;
+  return s.settings.drift ? { ...s, drift: null, settings: { ...s.settings, drift: false } } : s;
+}
+
 const item = (id: number, x: number, u: number, chip: Side | null = null, sizeCm = 6): Item => ({ id, space: "near", x, u, kind: chip ? "chipped" : "whole", chip, side: x < 0 ? "L" : "R", sizeCm });
 /** What's on the table before a round, clear of the words: to their right on a wide screen, below them on a tall one. */
 const SHOW = {
@@ -157,7 +165,7 @@ export function Play() {
     setSession(null);
     setComfort(null);
     setLines(e.bisectLines());
-    setPhase(e.start(0).phase);
+    setPhase(pastDrift(e, 0, e.start(0).phase));
     clear(e.items("near"), "task");
     setSays(lamps ? t.first : t.firstOther);
     later(7000, () => setSays((s) => (s === t.first || s === t.firstOther ? "" : s)));
@@ -167,7 +175,7 @@ export function Play() {
     const e = engine.current;
     if (!e || settled.current) return;
     settled.current = true;
-    const s = e.report(started.current, makeSessionId(Date.now(), Math.random())) as SessionJson;
+    const s = recordOf(e, started.current, makeSessionId(Date.now(), Math.random()));
     try { sessionStorage.setItem(ACTIVE_KEY, String(Math.round(readActive() + e.activeSeconds(now())))); } catch { /* fine */ }
     savePlayed(s, false);
     setSession(s);
@@ -215,7 +223,7 @@ export function Play() {
     if (stage !== "task" || !e || settled.current) return;
     const f = e.tick(t1, yawFor(cxRef.current));
     setBeam(f.beamLevel);
-    setPhase(f.phase);
+    setPhase(pastDrift(e, t1, f.phase));
     // Feel neglect: attention slides back to the easy side whenever you stop actively turning.
     if (set.neglect !== "off" && !f.paused && f.phase === "near" && t1 - touchedAt.current > 1.2) turnTo(cxRef.current + (set.neglect === "strong" ? 3 : 1.5) * dt * (set.side === "R" ? -1 : 1));
     if (f.cue !== "none") {
@@ -308,7 +316,7 @@ export function Play() {
     const e = engine.current;
     if (!e || !session) return;
     e.setComfort(c);
-    const s = e.report(started.current, session.sessionId) as SessionJson;
+    const s = recordOf(e, started.current, session.sessionId);
     savePlayed(s, true);
     setSession(s);
     setComfort(c);

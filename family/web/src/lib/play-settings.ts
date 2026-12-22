@@ -1,7 +1,7 @@
 // What a therapist (or the family) can change about a round on /play. The usual settings suit a first round, so nobody
 // has to open them. They stay on this device, except Feel neglect, which is something to try once, not a way to practise.
-import { briefOf, suggestNext, PRESET_ORDER } from "../../../../Assets/Scripts/Core/Next";
-import type { BellVolume, CueMode, HandChoice, Preset, Side, Theme } from "../../../../Assets/Scripts/Core/PurnaTypes";
+import { briefOf, suggestNext } from "../../../../Assets/Scripts/Core/Next";
+import { PRESETS, type BellVolume, type CueMode, type HandChoice, type Preset, type Side, type Theme } from "../../../../Assets/Scripts/Core/PurnaTypes";
 import type { FeelLevel } from "./feel-neglect";
 import type { SessionJson } from "./types";
 
@@ -56,6 +56,6 @@ export function nextRound(level: Level, played: SessionJson[]): { preset: Preset
 /** Whether the next automatic round has more or fewer to find than the one just played. */
 export function stepAfter(level: Level, played: SessionJson[]): "more" | "fewer" | null {
   if (level !== "auto" || !played.length) return null;
-  const d = PRESET_ORDER.indexOf(nextRound(level, played).preset) - PRESET_ORDER.indexOf(played[0].settings.preset);
+  const d = PRESETS[nextRound(level, played).preset].near - PRESETS[played[0].settings.preset].near;
   return d > 0 ? "more" : d < 0 ? "fewer" : null;
 }
