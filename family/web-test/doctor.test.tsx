@@ -30,7 +30,7 @@ function serve(links: Record<string, Link>) {
 }
 const at = (hash: string) => history.replaceState(null, "", "/doctor" + hash);
 /** Someone's page is open. (By its id: looking through roles is slow on a page this long.) */
-const page = (name: string) => waitFor(() => expect(document.getElementById("who")?.textContent).toBe(`${name}: Purna practice`), { timeout: 15_000 });
+const page = (name: string) => waitFor(() => expect(document.getElementById("who")?.getAttribute("aria-label")).toBe(`${name}: Purna practice`), { timeout: 15_000 });
 const heading = () => document.getElementById("who")!.textContent;
 const text = (id: string) => document.getElementById(id)?.textContent;
 /** A window wide enough for the list to stand beside the page. */

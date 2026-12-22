@@ -57,7 +57,7 @@ export function PersonPage({ person, data, mode, onBack, onEdit, actions }: {
         <div className="flex flex-col gap-5">
           <div className="flex items-start justify-between gap-x-4">
             <div className="min-w-0">
-              <h1 id="who" tabIndex={-1} className="display m-0 text-[clamp(32px,3.2vw,44px)] leading-none outline-none [overflow-wrap:anywhere]">{name}<span className="sr-only">: Purna practice</span></h1>
+              <h1 id="who" tabIndex={-1} aria-label={`${name}: Purna practice`} className="display m-0 text-[clamp(32px,3.2vw,44px)] leading-none outline-none [overflow-wrap:anywhere]">{name}</h1>
               <p id="span" className="m-0 mt-2.5 text-[17px] text-muted-foreground">
                 {ss.length === 0 ? "No rounds yet." : `${ss.length} round${ss.length === 1 ? "" : "s"}, ${ss.length > 1 ? `${fmtDate(first.startedAt)} to ` : ""}${fmtDate(latest.startedAt)}. Practising for the ${side === "R" ? "right" : "left"} side.`}
                 {mode === "clinic" && <> <span className={cn(ends <= 2 && "font-semibold text-foreground")}>This link works until {fmtDate(data.expiresAt, { weekday: "long", day: "numeric", month: "long" })}.</span></>}

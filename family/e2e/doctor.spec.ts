@@ -1,7 +1,7 @@
 // The therapist's side of a family's link: how long it lasts, the list it joins, the search, the printed report, bad links,
 // and the example clinic.
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
-import { pairFamily, watchConsole } from "./helpers";
+import { familyTab, pairFamily, therapistLink, watchConsole } from "./helpers";
 
 /** A family with nine rounds shares its page: the therapist's link. */
 async function share(request: APIRequestContext, name: string): Promise<string> {
@@ -15,19 +15,29 @@ const who = (page: Page, name: string) => expect(page.getByRole("heading", { lev
 test("stopping a link ends it at once for the doctor", async ({ page, browser, request }) => {
   const key = await pairFamily(request, "Dada");
   await page.goto(`/join#k=${key}`);
-  await page.getByRole("button", { name: /Share with doctor/ }).click();
-  await page.getByRole("button", { name: "Make a 7-day link" }).click();
-  const link = (await page.locator("#share-new .linkbox").textContent())!;
+  // What they noticed today goes along with the rounds.
+  await page.getByRole("button", { name: "Missed pills" }).click();
+  await expect(page.locator("#noticed-said")).toHaveText("Saved.");
+  const link = await therapistLink(page);
 
   const ctx = await browser.newContext();
   const doctor = await ctx.newPage();
   const problems = watchConsole(doctor, [/status of 410/]);
-  await doctor.goto(new URL(link).pathname + new URL(link).hash);
+  await doctor.goto(link.pathname + link.hash);
   await who(doctor, "Dada");
   // The link is valid for 7 days, and the page says so.
   await expect(doctor.getByText(/This link works until/)).toBeVisible();
+  await expect(doctor.locator("#home-notes tr[data-kind=pills]")).toContainText("1 day");
 
-  await page.getByRole("button", { name: "Stop sharing" }).click();
+  // A note goes back to them.
+  await doctor.getByLabel("Add a note for the family").fill("Good effort. A round a day is plenty.");
+  await doctor.getByRole("button", { name: "Save note" }).click();
+  await expect(doctor.locator("#note-form").getByRole("status")).toContainText("Saved");
+  await expect(doctor.locator("#notes-sent .note")).toContainText("A round a day is plenty.");
+  await page.reload();
+  await expect(page.locator("#notes .note")).toContainText("A round a day is plenty.");
+
+  await page.getByRole("button", { name: "Stop", exact: true }).click();
   await expect(page.getByText("Stopped. That link no longer works.")).toBeVisible();
 
   await doctor.reload();
@@ -80,7 +90,7 @@ test("plays the search, from the keyboard too, and shows any round from its date
   await page.goto(await share(request, "Papa"));
   await who(page, "Papa");
   const time = page.locator("#search-time"), at = async () => Number(await time.inputValue()), end = await at();
-  await page.locator("#search").getByText("4×", { exact: true }).click();
+  await page.locator("#search").getByRole("radio", { name: "4×" }).check();
   await page.locator("#search-play").click();
   await expect(page.locator("#search-play")).toHaveText("Pause");
   await expect.poll(at).toBeGreaterThan(2);
@@ -152,7 +162,7 @@ test("an old invite link leads to the code form with a reason, not an error", as
 test("the therapists page links to an example clinic that works without any link from a family", async ({ page, isMobile }) => {
   const problems = watchConsole(page);
   await page.goto("/for-therapists");
-  await page.getByRole("link", { name: "Open an example" }).first().click();
+  await page.locator("a[href='/doctor#demo']").first().click();
   await expect(page).toHaveURL(/\/doctor#demo$/);
   await expect(page.locator(".people li")).toHaveCount(4);
   // On a phone the list comes first; on a computer everyone at a glance, beside it.
@@ -170,7 +180,7 @@ test("the therapists page links to an example clinic that works without any link
   await expect(page.locator("#reference")).toContainText("0.081");
   // The numbers come a few columns at a time and stay inside the page.
   for (const name of ["How they searched", "Hints", "The round", "What was found"]) {
-    await page.locator("#numbers").getByText(name, { exact: true }).click();
+    await page.locator("#numbers").getByRole("radio", { name }).check();
     await expect(page.locator("#table tbody tr")).toHaveCount(11);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   }
