@@ -8,11 +8,8 @@ export const FACTS = {
   repliers: 29,
   /** Pull requests merged from that feedback. */
   feedbackPrs: 18,
-  /** Automated tests (engine, server, web components, end to end); main runs all of them. */
-  tests: 424,
   /** The film (2 min 59 s), public on YouTube. The older 3-minute briefing for clinicians is https://youtu.be/wvKXAjDY38M. */
   video: "https://youtu.be/00wMHZuHJaA",
-  compare: "https://github.com/harshbhx/purna/compare/v1.0-before-feedback...v2.0-after-feedback",
 } as const;
 
 /** Where people write to us. */
