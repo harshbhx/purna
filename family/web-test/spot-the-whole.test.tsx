@@ -5,12 +5,12 @@ import { SpotTheWhole } from "@/components/purna/spot-the-whole";
 describe("spot the whole one (practice before a session)", () => {
   it("explains the gap after a wrong pick and confirms a right one", () => {
     render(<SpotTheWhole theme="lamps" />);
-    expect(screen.getByText("Try it first: which diya is whole?")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Chipped diya, gap on the left" }));
-    expect(screen.getByRole("status").textContent).toContain("Not that one: a piece is missing on its left. Leave the chipped ones, and light only the whole diyas.");
-    fireEvent.click(screen.getByRole("button", { name: "Whole diya" }));
-    expect(screen.getByRole("status").textContent).toContain("Yes. Light every whole diya, and leave the chipped ones.");
-    expect(screen.getByRole("button", { name: "Whole diya" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByText("Try it first: which lamp is whole?")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Broken lamp, gap on the left" }));
+    expect(screen.getByRole("status").textContent).toContain("Not that one: a piece is missing on its left. Leave the broken ones, and light only the whole lamps.");
+    fireEvent.click(screen.getByRole("button", { name: "Whole lamp" }));
+    expect(screen.getByRole("status").textContent).toContain("Yes. Light every whole lamp, and leave the broken ones.");
+    expect(screen.getByRole("button", { name: "Whole lamp" }).getAttribute("aria-pressed")).toBe("true");
   });
 
   it("swaps the sides and the gap between rounds, and speaks each theme's words", () => {

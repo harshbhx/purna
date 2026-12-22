@@ -29,7 +29,7 @@ export interface Frame {
   t: number;
 }
 
-import { FLAME, Gl, Glow, GOLD, MOON, VS, type Target } from "./gl";
+import { FLAME, Gl, Glow, GOLD, MOON, VS, type Target } from "@/lib/gl";
 
 const SCENE = `#version 300 es
 precision highp float; precision highp sampler2DArray;

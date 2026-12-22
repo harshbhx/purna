@@ -1,0 +1,93 @@
+// Everything a therapist may want to change about a round, in one place and out of the way. In English, like the
+// therapist's page. Each change is kept on this device as soon as it's made.
+import { Ear, RotateCcw } from "lucide-react";
+import type { ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { OBJECTS, sideWord } from "@/lib/objects";
+import { USUAL, type PlaySettings } from "@/lib/play-settings";
+import { BELL_WORDS, CUE_WORDS } from "@/lib/session";
+import { DWELL_S } from "../../../../../../Assets/Scripts/Core/PurnaTypes";
+import { soundCheckWords, type SoundCheckResult } from "../../../../../../Assets/Scripts/Core/SoundCheck";
+
+type Key = keyof PlaySettings;
+interface Props {
+  open: boolean; onOpenChange: (open: boolean) => void;
+  value: PlaySettings; onChange: (patch: Partial<PlaySettings>) => void;
+  /** Whether this device can draw the live table. */
+  live: boolean;
+  onCheck: () => void; checked: SoundCheckResult | null;
+}
+
+export function SettingsSheet({ open, onOpenChange, value, onChange, live, onCheck, checked }: Props) {
+  const ob = OBJECTS[value.theme], sw = sideWord(value.side), other = value.side === "R" ? "left" : "right";
+  function Pick<K extends Key>({ k, title, help, options }: { k: K; title: string; help?: ReactNode; options: [PlaySettings[K], string][] }) {
+    return (
+      <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+        <legend className="mb-1.5 text-[16px] font-semibold">{title}</legend>
+        {help && <p className="m-0 mb-0.5 text-[14.5px] leading-normal text-muted-foreground">{help}</p>}
+        <div className="seg seg-big">
+          {options.map(([v, word]) => (
+            <label key={String(v)}><input type="radio" name={`play-${k}`} value={String(v)} checked={value[k] === v} onChange={() => onChange({ [k]: v } as Partial<PlaySettings>)} /><span>{word}</span></label>
+          ))}
+        </div>
+      </fieldset>
+    );
+  }
+  function Tick({ k, id, title, children }: { k: Key; id: string; title: string; children: ReactNode }) {
+    return (
+      <label className="flex items-start gap-3 text-[15.5px] leading-normal">
+        <input id={id} type="checkbox" className="mt-0.5 size-5 shrink-0 accent-[var(--primary)]" checked={value[k] as boolean} onChange={(e) => onChange({ [k]: e.target.checked } as Partial<PlaySettings>)} />
+        <span><span className="font-semibold">{title}</span> <span className="text-muted-foreground">{children}</span></span>
+      </label>
+    );
+  }
+  const usual = (Object.keys(USUAL) as Key[]).every((k) => k === "practice" || value[k] === USUAL[k]);
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent id="settings" lang="en" className="top-0 right-0 left-auto h-dvh max-h-none w-full max-w-[600px] translate-x-0 translate-y-0 gap-0 rounded-none border-0 p-0 sm:p-0 data-[state=open]:animate-[fade-in_160ms_ease-out]">
+        <div className="flex flex-col gap-1 border-b border-border px-5 pt-5 pb-4 pr-16 sm:px-8 sm:pt-7">
+          <DialogTitle className="text-[26px] leading-tight">Settings</DialogTitle>
+          <DialogDescription>For a therapist or family member. The usual settings suit a first round, so there's nothing you have to change. They stay on this device.</DialogDescription>
+        </div>
+        <div className="flex flex-col gap-8 px-5 py-7 sm:px-8">
+          {Pick({ k: "side", title: "Which side is harder to notice?", help: "Left after a stroke on the right side of the brain, which is more common; right after a stroke on the left side. Hints come from this side.", options: [["L", "Left"], ["R", "Right"]] })}
+          {Pick({ k: "level", title: "How much to find", help: "Automatic starts at Easy. Two rounds with everything found and no hints go up a step; a hard round goes down one.", options: [["auto", "Automatic"], ["easy", "Easy"], ["standard", "Standard"], ["hard", "Hard"], ["dense", "Dense"]] })}
+          {Pick({ k: "theme", title: "On the table", options: [["lamps", OBJECTS.lamps.label], ["cups", OBJECTS.cups.label], ["apples", OBJECTS.apples.label]] })}
+          <div className="flex flex-col gap-6 border-t border-border pt-7">
+            <h3 className="m-0 text-[20px]">Hints</h3>
+            {Pick({ k: "cueMode", title: "How a hint arrives", help: <>Neglect can affect hearing too. Then a bell from the {sw} may be missed, or heard on the wrong side. The sound check plays six bells and suggests which to use.</>, options: [["both", CUE_WORDS.both], ["sound", CUE_WORDS.sound], ["light", CUE_WORDS.light]] })}
+            <div className="-mt-2 flex flex-wrap items-center gap-3">
+              <Button id="check-start" type="button" variant="outline" onClick={onCheck}><Ear />Sound check (20 seconds)</Button>
+              {checked && <p id="check-result" tabIndex={-1} className="m-0 text-[15px] outline-none" data-suggested={checked.suggested}>{soundCheckWords(checked)}</p>}
+            </div>
+            {value.cueMode !== "light" && Pick({ k: "bellVolume", title: "Bell", options: [["soft", BELL_WORDS.soft], ["normal", BELL_WORDS.normal], ["loud", BELL_WORDS.loud]] })}
+            <Tick k="adaptive" id="opt-adaptive" title="Wait at their pace.">The first hint comes after 6 quiet seconds. After that the wait follows how quickly they find things, between 3 and 12 seconds. Off: always 6.</Tick>
+            {value.cueMode !== "light" && <Tick k="alertTone" id="opt-alert" title="Sometimes ring from the middle.">Every second first hint comes from straight ahead, with no light. It says "keep looking", not where. The report counts these apart.</Tick>}
+          </div>
+          <div className="flex flex-col gap-6 border-t border-border pt-7">
+            <h3 className="m-0 text-[20px]">Seeing and touching</h3>
+            <Tick k="large" id="opt-large" title="Large and clear.">Bigger {ob.many}, more contrast and a louder bell, for people who also see less well.</Tick>
+            <Tick k="dwell" id="opt-dwell" title="Look to light.">Rest the pointer on a {ob.one} for {DWELL_S} seconds instead of tapping. For a weak or shaky hand.</Tick>
+            {live && Pick({ k: "view", title: "The picture", help: "The drawing shows the table flat, from above. Each item is a button, for a screen reader or a switch.", options: [["table", "Real table"], ["drawing", "Simple drawing"]] })}
+            {Pick({ k: "hand", title: "Hand they'll use", help: "Each hand can do differently, so the report says which one it was.", options: [["L", "Left hand"], ["R", "Right hand"], ["either", "Either hand"]] })}
+          </div>
+          <div className="flex flex-col gap-6 border-t border-border pt-7">
+            <h3 className="m-0 text-[20px]">Before and after</h3>
+            <Tick k="practice" id="opt-practice" title="Practise with two first.">One whole {ob.one} and one broken one, to learn the rule. Turns itself off once done.</Tick>
+            <Tick k="bisect" id="opt-bisect" title="Start with line halving.">About 30 seconds: mark the middle of five lines. It shows how far their sense of "centre" has moved.</Tick>
+            <Tick k="simple" id="opt-simple" title="One plain line at the end.">With severe neglect, the {sw} of the replay may be missed too. The therapist still gets every number.</Tick>
+          </div>
+          <div className="flex flex-col gap-6 border-t border-border pt-7">
+            <h3 className="m-0 text-[20px]">For families: feel what it's like</h3>
+            {Pick({ k: "neglect", title: "Feel neglect", help: <>A rough idea, not how every person has it. <b className="font-semibold text-foreground">Mild:</b> the {sw} of whatever you look at fades, and your view keeps sliding back to the {other}. <b className="font-semibold text-foreground">Strong:</b> the {sw} half of each {ob.one} slips away too, and the bell from the {sw} is faint.</>, options: [["off", "Off"], ["mild", "Mild"], ["strong", "Strong"]] })}
+          </div>
+        </div>
+        <div className="sticky bottom-0 mt-auto flex flex-wrap items-center gap-3 border-t border-border bg-card px-5 py-4 sm:px-8">
+          <Button id="settings-done" size="lg" onClick={() => onOpenChange(false)}>Done</Button>
+          {!usual && <Button id="settings-usual" variant="ghost" onClick={() => onChange({ ...USUAL, practice: value.practice })}><RotateCcw />Back to the usual settings</Button>}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}

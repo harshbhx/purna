@@ -1,0 +1,339 @@
+// /play in a browser that can't draw the live table (jsdom has no canvas), so the flat drawing stands in for it. The
+// live one runs in real Chrome in e2e/play.spec.ts.
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { SiteProvider } from "@/components/site/site";
+import { SaveCard } from "@/components/purna/play/save-card";
+import { SearchPath } from "@/components/purna/table/search-path";
+import { clearKey, getKey, setKey } from "@/lib/api";
+import { LANGS } from "@/lib/lang";
+import { keepSettings, nextRound, readSettings, stepAfter, USUAL } from "@/lib/play-settings";
+import { PLAY, type PlayText } from "@/lib/play-text";
+import type { SessionJson } from "@/lib/types";
+import { Play, yawFor } from "@/pages/Play";
+import type { Item } from "../../Assets/Scripts/Core/PurnaTypes";
+import demoJson from "../web/public/demo/sessions.json";
+import { setReducedMotion } from "./setup";
+
+const demo = (demoJson as unknown as SessionJson[]).slice().sort((a, b) => b.startedAt.localeCompare(a.startedAt));
+const table = () => document.getElementById("play-table")!;
+const stage = () => document.querySelector("[data-stage]")!.getAttribute("data-stage");
+const says = () => document.getElementById("play-says")!.textContent;
+const click = (id: string) => act(async () => { fireEvent.click(document.getElementById(id)!); });
+
+/** Plays until the table is up, with these settings kept on the device. */
+async function round(patch: Partial<typeof USUAL> = {}) {
+  keepSettings({ ...USUAL, practice: false, ...patch });
+  render(<SiteProvider><Play /></SiteProvider>);
+  await click("play-start");
+}
+async function finish() {
+  await click("play-pause");
+  await click("play-finish");
+  await act(async () => { vi.advanceTimersByTime(1500); });
+}
+
+describe("a round in the browser", () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+    localStorage.clear();
+    setReducedMotion(true);
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"] });
+    vi.stubGlobal("requestAnimationFrame", () => 0);
+    vi.stubGlobal("cancelAnimationFrame", () => {});
+  });
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); setReducedMotion(false); });
+
+  it("turns where you look into a turn of the head the way the Lens does (positive is left)", () => {
+    expect(yawFor(0)).toBe(0);
+    expect(yawFor(-20)).toBeGreaterThan(16);
+    expect(yawFor(20)).toBeLessThan(-16);
+  });
+
+  it("teaches the rule on two lamps the first time, then sets the table, and doesn't ask again", async () => {
+    render(<SiteProvider><Play /></SiteProvider>);
+    expect(screen.getByRole("heading", { level: 1, name: "Find the whole lamps." })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Read this first" }).getAttribute("href")).toBe("/docs#safety");
+    await click("play-start");
+    expect(stage()).toBe("practice");
+    expect(within(table()).getAllByRole("button")).toHaveLength(2);
+    expect(says()).toBe("One of these is whole. Tap it.");
+    fireEvent.click(within(table()).getByRole("button", { name: "Broken on the left" }));
+    expect(says()).toBe("That one has a piece missing. Try the other one.");
+    fireEvent.click(within(table()).getByRole("button", { name: "Whole" }));
+    expect(says()).toBe("That’s it. Now find them all.");
+    expect(within(table()).getByRole("button", { name: "Done" })).toBeTruthy();
+    await act(async () => { vi.advanceTimersByTime(2000); });
+    expect(stage()).toBe("task");
+    expect(within(table()).getAllByRole("button")).toHaveLength(16);
+    expect(readSettings().practice).toBe(false);
+  });
+
+  it("reaches only what's in view, then asks how it felt, then shows the search; nothing leaves the browser", async () => {
+    const fetchSpy = vi.fn();
+    vi.stubGlobal("fetch", fetchSpy);
+    await round({ level: "standard" });
+    const all = within(table()).getAllByRole("button"), near = all.filter((d) => d.getAttribute("tabindex") === "0");
+    expect(all).toHaveLength(24);
+    expect(near.length).toBeGreaterThan(0);
+    expect(near.length).toBeLessThan(24);
+    fireEvent.keyDown(table(), { key: "ArrowLeft" });
+    expect(Number(table().dataset.yaw)).toBeGreaterThan(0);
+    const whole = near.find((d) => d.getAttribute("aria-label") === "Whole")!;
+    fireEvent.click(whole);
+    expect(whole.getAttribute("aria-label")).toBe("Done");
+    expect(table().dataset.lit).toBe("1");
+
+    await finish();
+    expect(screen.getByRole("heading", { name: "How did that feel?" })).toBeTruthy();
+    await click("comfort-fine");
+    expect(stage()).toBe("result");
+    expect(document.getElementById("result-h")!.textContent).toMatch(/^You found [01] of 6 on the left and [01] of 6 on the right\.$/);
+    expect(document.getElementById("play-measures")!.textContent).toContain("Left vs right");
+    expect(document.querySelector("#play-replay svg")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Show a therapist" }).getAttribute("href")).toBe("/doctor#played");
+    const saved = JSON.parse(sessionStorage.getItem("purna.played")!) as SessionJson[];
+    expect(saved).toHaveLength(1);
+    expect(saved[0]).toMatchObject({ schema: "purna.session.v1", comfort: "fine" });
+    expect(saved[0].head.attention).toHaveLength(14);
+    expect(fetchSpy).not.toHaveBeenCalled();
+    // Play again goes straight to a new table.
+    await click("play-again");
+    expect(stage()).toBe("task");
+  });
+
+  it("puts safety first when someone feels dizzy: advice, no new round, and an easier one next time", async () => {
+    await round({ level: "auto" });
+    await finish();
+    await click("comfort-dizzy");
+    expect(stage()).toBe("feel");
+    expect(document.getElementById("dizzy-advice")!.textContent).toContain("call your local emergency number");
+    await click("play-see");
+    expect(screen.getByRole("alert").textContent).toContain("These can be signs of a stroke");
+    expect(document.getElementById("play-again")).toBeNull();
+    expect(nextRound("auto", JSON.parse(sessionStorage.getItem("purna.played")!))).toEqual({ preset: "easy", hintDelayS: 6 });
+  });
+
+  it("pauses from the button or the keyboard, and lights nothing while paused", async () => {
+    await round();
+    await click("play-pause");
+    expect(screen.getByRole("dialog", { name: "Paused" })).toBeTruthy();
+    fireEvent.click(within(table()).getAllByRole("button", { name: "Whole" })[0]);
+    expect(table().dataset.lit).toBe("0");
+    fireEvent.keyDown(document.getElementById("paused")!, { key: "Escape" });
+    expect(table().dataset.paused).toBe("false");
+  });
+
+  it("ends by itself once everything is found, and only once even if a frame comes before the page has redrawn", async () => {
+    let frame: FrameRequestCallback = () => {};
+    vi.stubGlobal("requestAnimationFrame", (f: FrameRequestCallback) => { frame = f; return 1; });
+    await round();
+    for (const lamp of within(table()).getAllByRole("button", { name: "Whole" })) fireEvent.click(lamp);
+    expect(table().dataset.lit).toBe("8");
+    await act(async () => { frame(0); frame(0); frame(0); });
+    expect(JSON.parse(sessionStorage.getItem("purna.played")!)).toHaveLength(1);
+    await act(async () => { vi.advanceTimersByTime(1500); });
+    await click("comfort-fine");
+    expect(document.getElementById("result-h")!.textContent).toBe("You found them all, on both sides.");
+  });
+
+  it("goes straight to the table on Challenge: its drifting lamps are for glasses, and the record says they weren't shown", async () => {
+    const clean = (id: string): SessionJson => ({ ...demo[0], sessionId: id, comfort: "fine", settings: { ...demo[0].settings, preset: "hard", hintDelayS: 10 }, near: { ...demo[0].near, leftHits: 8, leftTotal: 8, rightHits: 8, rightTotal: 8 }, cues: { ...demo[0].cues, hint1: 0, hint2: 0 } });
+    sessionStorage.setItem("purna.played", JSON.stringify([clean("b"), clean("a")]));
+    await round({ level: "auto" });
+    expect(table().dataset.phase).toBe("near");
+    expect(within(table()).getAllByRole("button")).toHaveLength(40);
+    fireEvent.click(within(table()).getAllByRole("button", { name: "Whole" })[0]);
+    expect(table().dataset.lit).toBe("1");
+    await finish();
+    await click("comfort-fine");
+    const s = (JSON.parse(sessionStorage.getItem("purna.played")!) as SessionJson[])[0];
+    expect(s.settings).toMatchObject({ preset: "challenge", hintDelayS: 10, drift: false });
+    expect(s.drift).toBeNull();
+    expect(s.near.leftHits + s.near.rightHits).toBe(1);
+  });
+
+  it("suggests a rest after ten minutes in one sitting", async () => {
+    sessionStorage.setItem("purna.activeS", "640");
+    await round();
+    await finish();
+    await click("comfort-tired");
+    expect(document.getElementById("break-due")!.textContent).toContain("about ten minutes");
+    expect(document.querySelector(".play-head")!.textContent).toContain("The next round stays at the same level.");
+  });
+
+  it("says one plain line at the end when the therapist asked for that", async () => {
+    await round({ simple: true });
+    fireEvent.click(within(table()).getAllByRole("button", { name: "Whole" })[0]);
+    await finish();
+    await click("comfort-fine");
+    expect(document.getElementById("play-simple")!.textContent).toBe("You found 1 today. Well done.");
+    expect(document.getElementById("play-replay")).toBeNull();
+  });
+
+  it("speaks the visitor's language all the way through", async () => {
+    localStorage.setItem("purna.lang", "es");
+    keepSettings({ ...USUAL, practice: false });
+    const text = await (await import("@/lib/site-text")).loadText("es");
+    render(<SiteProvider first={text}><Play /></SiteProvider>);
+    expect(screen.getByRole("heading", { level: 1, name: "Encuentra las lámparas enteras." })).toBeTruthy();
+    await click("play-start");
+    expect(within(table()).getAllByRole("button", { name: "Entero" }).length).toBeGreaterThan(0);
+    await finish();
+    await click("comfort-tired");
+    expect(document.getElementById("play-measures")!.textContent).toContain("Cómo se sintió");
+  });
+});
+
+describe("the settings", () => {
+  beforeEach(() => localStorage.clear());
+
+  it("stay on the device, except Feel neglect, and ignore anything that isn't a choice", () => {
+    keepSettings({ ...USUAL, side: "R", theme: "cups", large: true, neglect: "strong" });
+    expect(readSettings()).toEqual({ ...USUAL, side: "R", theme: "cups", large: true });
+    localStorage.setItem("purna.settings", JSON.stringify({ side: "up", level: "easy", bellVolume: 7, extra: 1 }));
+    expect(readSettings()).toEqual({ ...USUAL, level: "easy" });
+    localStorage.setItem("purna.settings", "{not json");
+    expect(readSettings()).toEqual(USUAL);
+  });
+
+  it("open as one panel, teach the rule again for a new object, and go back to the usual in one press", async () => {
+    keepSettings({ ...USUAL, practice: false });
+    render(<SiteProvider><Play /></SiteProvider>);
+    expect(document.getElementById("settings-usual")).toBeNull();
+    await click("play-settings");
+    fireEvent.click(screen.getByRole("radio", { name: "Apples" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Beam only" }));
+    expect(screen.queryByRole("radio", { name: "Loud" })).toBeNull();                 // no bell, no loudness
+    expect(readSettings()).toMatchObject({ theme: "apples", cueMode: "light", practice: true });
+    await click("settings-usual");
+    expect(readSettings()).toEqual({ ...USUAL, practice: true });
+    await click("settings-done");
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+});
+
+describe("the automatic level", () => {
+  const as = (preset: string, left: number, hints: number, comfort: SessionJson["comfort"] = "fine") => {
+    const s = structuredClone(demo[0]);
+    s.settings.preset = preset as SessionJson["settings"]["preset"];
+    s.settings.hintDelayS = 6;
+    s.near = { ...s.near, leftHits: left, leftTotal: 6, rightHits: 6, rightTotal: 6 };
+    s.cues = { ...s.cues, hint1: hints, hint2: 0 };
+    s.comfort = comfort;
+    return s;
+  };
+  it("starts easy, goes up after two clean rounds, down after a hard one, and leaves a chosen level alone", () => {
+    expect(nextRound("auto", [])).toEqual({ preset: "easy", hintDelayS: 6 });
+    expect(stepAfter("auto", [as("easy", 6, 0)])).toBeNull();
+    expect(stepAfter("auto", [as("easy", 6, 0), as("easy", 6, 0)])).toBe("more");
+    expect(stepAfter("auto", [as("standard", 1, 4)])).toBe("fewer");
+    expect(stepAfter("auto", [as("standard", 6, 0, "tired"), as("standard", 6, 0)])).toBeNull();
+    expect(nextRound("hard", [as("standard", 1, 4)])).toEqual({ preset: "hard", hintDelayS: 6 });
+    expect(stepAfter("hard", [as("easy", 6, 0), as("easy", 6, 0)])).toBeNull();
+    const top = as("hard", 6, 0);
+    top.settings.hintDelayS = 10;
+    expect(nextRound("auto", [top, top])).toEqual({ preset: "challenge", hintDelayS: 10 });
+    expect(stepAfter("auto", [top, top])).toBe("more");
+  });
+});
+
+describe("Save", () => {
+  const KEY = "k".repeat(43);
+  beforeEach(() => clearKey());
+  afterEach(() => { vi.unstubAllGlobals(); clearKey(); });
+  const answer = (status: number, body: unknown) => new Response(JSON.stringify(body), { status });
+  const server = (on: (path: string, body: any, init: RequestInit) => Response) => {
+    const calls: string[] = [];
+    vi.stubGlobal("fetch", async (url: string, init: RequestInit) => { const path = url.replace("/api/v1", ""); calls.push(`${init.method} ${path}`); return on(path, init.body ? JSON.parse(String(init.body)) : null, init); });
+    return calls;
+  };
+
+  it("sends nothing until it's pressed, then makes a family page from a name alone", async () => {
+    let sent: any = null;
+    const calls = server((path, body) => {
+      if (path === "/sessions") { sent = body; return answer(201, { pairCode: "DIYA-7K3P" }); }
+      expect(body).toEqual({ code: "DIYA-7K3P", name: "Nani" });
+      return answer(200, { familyKey: KEY, patient: { name: "Nani" } });
+    });
+    render(<SaveCard session={demo[0]} t={PLAY.en} />);
+    expect(calls).toEqual([]);
+    fireEvent.change(screen.getByLabelText("What do they call you?"), { target: { value: " Nani " } });
+    fireEvent.submit(document.querySelector("#save form")!);
+    await screen.findByText("Saved to Nani’s page.");
+    expect(calls).toEqual(["POST /sessions", "POST /pair"]);
+    expect(sent.deviceId).toMatch(/^[0-9a-f]{32}$/);
+    expect(sent.session).toEqual(demo[0]);
+    expect(getKey()).toBe(KEY);
+    expect(screen.getByRole("link", { name: "Open the page" }).getAttribute("href")).toBe("/family");
+  });
+
+  it("adds the round to the page this device already has, with one press", async () => {
+    setKey(KEY);
+    const calls = server((path, _body, init) => {
+      expect((init.headers as Record<string, string>).authorization).toBe("Bearer " + KEY);
+      return path === "/me" ? answer(200, { patient: { name: "Nani" }, sessions: [], notes: [], shares: [] }) : answer(201, { sessionId: demo[0].sessionId });
+    });
+    render(<SaveCard session={demo[0]} t={PLAY.en} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Save to Nani’s page" }));
+    await screen.findByText("Saved to Nani’s page.");
+    expect(calls).toEqual(["GET /me", "POST /me/import"]);
+  });
+
+  it("offline, says so and never makes a second page over the one they have", async () => {
+    setKey(KEY);
+    vi.stubGlobal("fetch", async () => { throw new TypeError("offline"); });
+    render(<SaveCard session={demo[0]} t={PLAY.en} />);
+    await waitFor(() => expect((document.getElementById("save-go") as HTMLButtonElement).disabled).toBe(false));
+    expect(screen.queryByLabelText("What do they call you?")).toBeNull();
+    fireEvent.click(document.getElementById("save-go")!);
+    expect((await screen.findByRole("alert")).textContent).toContain("That didn’t save");
+    expect(getKey()).toBe(KEY);
+  });
+
+  it("asks for a name again when the old page has been deleted", async () => {
+    setKey(KEY);
+    server(() => answer(401, { error: { code: "bad_key", message: "gone" } }));
+    render(<SaveCard session={demo[0]} t={PLAY.en} />);
+    expect(await screen.findByLabelText("What do they call you?")).toBeTruthy();
+  });
+});
+
+describe("the words of a round", () => {
+  it("are all there in every language, and none was left in English", () => {
+    const say = (t: PlayText) => Object.fromEntries((Object.keys(t) as (keyof PlayText)[]).map((k) => {
+      const v = t[k] as unknown;
+      if (typeof v === "string") return [k, v];
+      const f = v as (...a: unknown[]) => string;
+      return [k, k === "result" ? f(3, 4, 2, 4) : k === "simple" ? [f(0, false), f(3, false), f(8, true)].join("|") : k === "saveTo" || k === "saved" ? f("Ana") : [f("L"), f("R")].join("|")];
+    }));
+    const en = say(PLAY.en);
+    for (const { code: l } of LANGS) {
+      const words = say(PLAY[l]);
+      expect(Object.keys(words)).toEqual(Object.keys(en));
+      for (const [k, v] of Object.entries(words)) {
+        expect(v, `${l}.${k}`).toBeTruthy();
+        expect(v, `${l}.${k}`).not.toMatch(/undefined|NaN/);
+        if (l !== "en" && k !== "pause") expect(v, `${l}.${k}`).not.toBe(en[k]);
+        if (["bell", "light", "broken", "sound"].includes(k)) { const [left, right] = v.split("|"); expect(left, `${l}.${k}`).not.toBe(right); }
+      }
+      expect(words.result).toMatch(/3.*4.*2.*4|4.*3.*4.*2/);
+    }
+  });
+});
+
+describe("the search, drawn on the table", () => {
+  const it4 = (id: number, kind: Item["kind"] = "whole") => ({ id, kind }) as Item;
+  const place = { w: 560, h: 396, at: new Map([1, 2, 3, 4].map((id) => [id, { x: id * 100, y: 100, r: 20 }])) };
+  it("numbers what was found in order, and rings what's still waiting once the line is done", () => {
+    const items = [it4(1), it4(2), it4(3), it4(4, "chipped")];
+    const { container, rerender } = render(<SearchPath place={place} order={[2, 1]} shown={1} items={items} label="Your search" />);
+    expect([...container.querySelectorAll("text")].map((t) => t.textContent)).toEqual(["1"]);
+    expect(container.querySelectorAll(".missed")).toHaveLength(0);
+    rerender(<SearchPath place={place} order={[2, 1]} shown={2} items={items} label="Your search" />);
+    expect([...container.querySelectorAll("text")].map((t) => t.textContent)).toEqual(["1", "2"]);
+    expect(container.querySelectorAll(".step-draws")).toHaveLength(1);
+    expect(container.querySelectorAll(".missed")).toHaveLength(1);               // the whole one, never the broken one
+    expect(screen.getByRole("img", { name: "Your search" })).toBeTruthy();
+  });
+});

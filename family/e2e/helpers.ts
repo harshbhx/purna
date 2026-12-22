@@ -37,8 +37,19 @@ export async function pairFamily(request: APIRequestContext, name: string): Prom
   return (await r.json()).familyKey as string;
 }
 
-/** /play keeps its settings in a section for the therapist; opens it so a test can change them. */
+/** Opens Settings on /play, or sets it before the page loads: the same thing a therapist's choices leave on the device. */
 export async function openSettings(page: Page): Promise<void> {
-  await page.getByRole("button", { name: "Settings for the therapist" }).click();
-  await expect(page.getByRole("radio", { name: "Standard" })).toBeVisible();
+  await page.getByRole("button", { name: "Settings" }).click();
+  await expect(page.getByRole("dialog", { name: "Settings" })).toBeVisible();
+}
+export async function keepSettings(page: Page, settings: Record<string, unknown>): Promise<void> {
+  await page.addInitScript((s) => { if (!localStorage.getItem("purna.settings")) localStorage.setItem("purna.settings", s); }, JSON.stringify({ practice: false, ...settings }));
+}
+
+/** Pauses the round, finishes it there, and answers how it felt. */
+export async function finishRound(page: Page, felt: "fine" | "tired" | "dizzy" = "fine"): Promise<void> {
+  await page.locator("#play-pause").click();
+  await page.locator("#play-finish").click();
+  await expect(page.locator("#feel-h")).toBeFocused();
+  await page.locator(`#comfort-${felt}`).click();
 }

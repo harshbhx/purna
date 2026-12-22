@@ -5,10 +5,6 @@ import { absoluteCoc, searchStart, thirdOf } from "../../../../Assets/Scripts/Co
 import { NEAR_FIELD } from "../../../../Assets/Scripts/Core/PurnaTypes";
 import { findsAfterHint, foundBeforeHint } from "../../../../Assets/Scripts/Core/Report";
 
-/**
- * Where the search started, in words: "Left third (−0.62)". In cancellation tests the starting point is among
- * the most sensitive signs of neglect (Azouvi et al., 2002). Null if nothing was lit.
- */
 /** Rounds played on /play or /xr in this tab (newest first, up to 9), for /doctor#played. */
 export const PLAYED_KEY = "purna.played";
 
@@ -21,6 +17,15 @@ export function savePlayed(s: SessionJson, replaceFirst: boolean): void {
   } catch { /* private mode */ }
 }
 
+/** The rounds played in this tab, newest first. */
+export function readPlayed(): SessionJson[] {
+  try { return JSON.parse(sessionStorage.getItem(PLAYED_KEY) || "[]") as SessionJson[]; } catch { return []; }
+}
+
+/**
+ * Where the search started, in words: "Left third (−0.62)". In cancellation tests the starting point is among
+ * the most sensitive signs of neglect (Azouvi et al., 2002). Null if nothing was lit.
+ */
 export function startWords(s: SessionJson): string | null {
   const x = searchStart(NEAR_FIELD, s.near.items, s.near.events);
   if (x === null) return null;

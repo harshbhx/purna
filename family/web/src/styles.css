@@ -194,6 +194,12 @@
     --input: oklch(0.55 0.02 60);
     --link: oklch(0.87 0.1 72);
     --ring: var(--flame-400);
+    --primary: var(--flame-500);
+    --primary-foreground: oklch(0.2 0.03 50);
+    --danger: oklch(0.83 0.11 25);
+    --danger-bg: oklch(0.26 0.06 25);
+    --warn: oklch(0.89 0.09 78);
+    --warn-bg: oklch(0.25 0.035 65);
     background: var(--wood-950); color: var(--foreground);
   }
 }
@@ -225,6 +231,8 @@
 
 /* What sits on the table (components/purna/table-items.tsx) */
 .nt-bowl { fill: oklch(0.44 0.07 42); transition: fill .5s; }
+.nt-open { fill: #241510; opacity: .62; transition: fill .5s, opacity .5s; }
+.nt-lamp.lit .nt-open { fill: #ffc45c; opacity: 1; }
 /* Chipped items share the whole ones' fill: they differ only in shape (the gap), never in colour. */
 .nt-flame { fill: #ffb23f; opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; transform: scale(.4); transition: opacity .35s, transform .45s; }
 .nt-glow { fill: url(#nt-glow); opacity: 0; transition: opacity .6s; }
@@ -232,7 +240,7 @@
 .nt-lamp.lit .nt-flame { filter: drop-shadow(0 0 1.2px oklch(0.9 0.12 80)); }
 .nt-lamp.lit .nt-flame { opacity: 1; transform: scale(1); }
 .nt-lamp.lit .nt-glow { opacity: .85; }
-@media (prefers-reduced-motion: reduce) { .nt-flame, .nt-glow, .nt-bowl { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .nt-flame, .nt-glow, .nt-bowl, .nt-open { transition: none; } }
 
 /* Replay */
 .diya-lit { fill: var(--flame); }
@@ -253,8 +261,27 @@
 .seg span { display: block; padding: 6px 14px; border-radius: 7px; font-size: 14px; color: var(--muted-foreground); }
 .seg input:checked + span { background: var(--card); color: var(--foreground); font-weight: 600; box-shadow: 0 1px 2px rgb(0 0 0 / .08); }
 .seg input:focus-visible + span { outline: 2px solid var(--ring); outline-offset: 1px; }
+.seg-big span { padding: 9px 17px; font-size: 16px; }
 
-/* /play: the table in a browser. */
+/* /play. Before a round, a shade keeps the words readable: beside the lamps on a wide screen, above them on a tall one. */
+.play-shade { background: linear-gradient(to bottom, rgb(13 9 7 / 0.93), rgb(13 9 7 / 0.88) 400px, rgb(13 9 7 / 0.6) 500px, transparent 620px); }
+@media (min-aspect-ratio: 1/1) { .play-shade { background: linear-gradient(94deg, rgb(13 9 7 / 0.95), rgb(13 9 7 / 0.86) 34%, transparent 64%); } }
+/* The result: the sentence, your search on the table, then what to do next. On a wide screen the table stays in view. */
+.play-result { display: grid; gap: 24px 56px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "pic" "rest"; }
+.play-head { grid-area: head; }
+.play-pic { grid-area: pic; min-width: 0; }
+.play-rest { grid-area: rest; }
+@media (min-width: 1024px) {
+  .play-result { grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr); grid-template-rows: auto 1fr; grid-template-areas: "pic head" "pic rest"; align-items: start; }
+  .play-result .play-pic { position: sticky; top: 28px; }
+  .play-result:has(> .play-pic.hidden) { grid-template-columns: minmax(0, 720px); grid-template-areas: "head" "rest"; }
+}
+/* Each step of the search draws itself once, and its number follows. */
+.step-draws line { stroke-dasharray: 1; animation: draw-thread .3s ease-out both; }
+.fades { animation: fade-in .3s ease-out both; }
+.feel-shade { position: absolute; inset: 0; }
+
+/* The flat drawing of the table. */
 .diya-btn { cursor: pointer; outline: none; }
 .diya-btn:focus-visible .hit { fill: rgb(255 255 255 / .1); stroke: #fff; stroke-width: .4; }
 .diya-btn .nt-bowl { fill: #8a6a55; }
@@ -262,11 +289,9 @@
 .nt-lamp.lit .nt-flame { filter: drop-shadow(0 0 1.2px oklch(0.9 0.12 80)); }
 @keyframes beam-pulse { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
 @keyframes beam-sweep { 0% { transform: translateX(0); } 50% { transform: translateX(30px); } 100% { transform: translateX(0); } }
-@keyframes flame { 0%, 100% { transform: scale(.95); } 50% { transform: scale(1.05); } }
 .beam-pulse { animation: beam-pulse .6s ease-in-out 2; }
 .beam-sweep { animation: beam-sweep 3s ease-in-out 1; }
-.flame { transform-box: fill-box; transform-origin: center; animation: flame .6s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .beam-pulse, .beam-sweep, .flame { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .beam-pulse, .beam-sweep { animation: none; } }
 
 /* Help pages: ruled sections, custom bullets, zebra tables. */
 .doc-header { background: none; }
@@ -291,17 +316,6 @@
 .doc-glossary .doc-h2 { margin-top: 2rem; font-size: 15px; color: var(--muted-foreground); letter-spacing: .02em; }
 .doc-glossary .doc-list > li > br { display: none; }
 
-/* /play glasses view: the display rectangle inside the room, with a soft vignette outside it. */
-.glasses-view canvas { border-radius: inherit; }
-.ar-frame {
-  position: absolute; left: var(--ar-x, 30%); top: var(--ar-y, 15%); width: var(--ar-w, 40%); height: var(--ar-h, 70%);
-  border: 1.5px solid rgb(255 200 140 / .5); border-radius: 18px;
-  box-shadow: 0 0 0 100vmax rgb(8 5 3 / .28), 0 0 40px rgb(255 170 80 / .18) inset;
-}
-.ar-label { position: absolute; top: -26px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 12px; color: #f3d9bd; background: rgb(0 0 0 / .45); padding: 2px 10px; border-radius: 999px; }
-.feel-shade { position: absolute; inset: 0; border-radius: inherit; }
-.ar-vignette { position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(120% 90% at 50% 45%, transparent 60%, rgb(0 0 0 / .45)); }
-
 /* Explained words: a dotted underline, and a card with the meaning. */
 a.term { color: inherit; text-decoration: underline dotted color-mix(in srgb, var(--flame) 75%, var(--muted-foreground)); text-decoration-thickness: 1.5px; text-underline-offset: .22em; cursor: help; }
 a.term:hover, a.term:focus-visible { text-decoration-style: solid; text-decoration-color: var(--flame); }
@@ -313,12 +327,6 @@ a.term:hover, a.term:focus-visible { text-decoration-style: solid; text-decorati
 @keyframes term-in { from { opacity: 0; } to { opacity: 1; } }
 .glossary-term:target, .glossary-term:focus { border-color: var(--flame); box-shadow: 0 0 0 3px color-mix(in srgb, var(--flame) 22%, transparent); }
 @media print { a.term { text-decoration: none; } }
-
-.look-edge { position: absolute; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 34px; height: 64px; border-radius: 999px; font-size: 26px; line-height: 1; color: rgb(255 230 200 / .7); background: rgb(0 0 0 / .28); }
-.look-left { left: 10px; } .look-right { right: 10px; }
-.look-help { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); margin: 0; white-space: nowrap; font-size: 12px; color: #f3d9bd; background: rgb(0 0 0 / .45); padding: 3px 12px; border-radius: 999px; max-width: calc(100% - 20px); overflow: hidden; text-overflow: ellipsis; }
-.glasses-view canvas:active { cursor: grabbing; }
-@media (pointer: coarse) { .look-edge { display: none; } }
 
 /* Help menu: the current page. */
 .doc-nav-on { background: var(--muted); }

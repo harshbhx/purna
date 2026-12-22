@@ -1,9 +1,8 @@
-// The therapist's next-session plan, the attention map on the replay and the browser table.
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+// The therapist's next-session plan and the attention map on the replay.
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Replay } from "@/components/purna/replay";
 import { Doctor } from "@/pages/Doctor";
-import { Play, yawFor } from "@/pages/Play";
 import type { SessionJson } from "@/lib/types";
 import demoJson from "../web/public/demo/sessions.json";
 import { setReducedMotion } from "./setup";
@@ -74,7 +73,7 @@ describe("therapist plan in the doctor view", () => {
     history.replaceState(null, "", "/doctor#played");
     render(<Doctor />);
     await screen.findByRole("heading", { name: "You: Purna practice" });
-    expect(screen.getByText(/kept only in this browser tab/)).toBeTruthy();
+    expect(screen.getByText(/Nothing was sent to show this/)).toBeTruthy();
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 });
@@ -95,44 +94,5 @@ describe("attention map on the replay", () => {
     expect(container.querySelector(".attention")).toBeNull();
     rerender(<Replay session={demo[0]} animate={false} attention={false} />);
     expect(container.querySelector(".attention")).toBeNull();
-  });
-});
-
-describe("the table in the browser", () => {
-  beforeEach(() => { sessionStorage.clear(); vi.stubGlobal("requestAnimationFrame", () => 0); vi.stubGlobal("cancelAnimationFrame", () => {}); });
-  afterEach(() => vi.unstubAllGlobals());
-
-  it("turns head position into yaw the same way the Lens does (positive = left)", () => {
-    expect(yawFor(0)).toBe(0);
-    expect(yawFor(-20)).toBeGreaterThan(16);
-    expect(yawFor(20)).toBeLessThan(-16);
-  });
-
-  it("starts the real engine with only the diyas in view reachable, and finishing shows the report", async () => {
-    render(<Play />);
-    fireEvent.click(screen.getByRole("button", { name: "Settings for the therapist" }));
-    fireEvent.click(screen.getByRole("radio", { name: "Standard" }));
-    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Start" })); });
-    const table = await screen.findByRole("application");
-    const diyas = within(table).getAllByRole("button");
-    expect(diyas).toHaveLength(24);
-    const reachable = diyas.filter((d) => d.getAttribute("tabindex") === "0");
-    expect(reachable.length).toBeGreaterThan(0);
-    expect(reachable.length).toBeLessThan(24);
-
-    fireEvent.keyDown(table, { key: "ArrowLeft" });
-    expect(screen.getByText(/Head turned \d+° left/)).toBeTruthy();
-
-    const whole = reachable.find((d) => d.getAttribute("aria-label") === "Whole diya");
-    if (whole) { fireEvent.click(whole); expect(whole.getAttribute("aria-label")).toBe("Lit diya"); }
-
-    fireEvent.click(screen.getByRole("button", { name: "Finish" }));
-    await screen.findByRole("heading", { name: "Your search" });
-    expect(screen.getByText("Left vs right")).toBeTruthy();
-    const saved = JSON.parse(sessionStorage.getItem("purna.played")!);
-    expect(saved).toHaveLength(1);
-    expect(saved[0].schema).toBe("purna.session.v1");
-    expect(saved[0].head.attention).toHaveLength(14);
-    expect(screen.getByRole("link", { name: "See it as a therapist would" }).getAttribute("href")).toBe("/doctor#played");
   });
 });

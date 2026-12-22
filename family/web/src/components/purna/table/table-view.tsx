@@ -1,0 +1,191 @@
+// The live table on /play: draws it (scene.ts), turns it when you drag, and tells the page which lamp you touched.
+// Nothing here moves by itself: the page says where you're looking, what's lit and when a hint comes.
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { catching } from "@/components/site/lamp-table/motion";
+import { useReducedMotion } from "@/hooks/use-reduced-motion";
+import { seenFraction, shadeGradient, type FeelLevel } from "@/lib/feel-neglect";
+import type { Item, Side, Theme } from "../../../../../../Assets/Scripts/Core/PurnaTypes";
+import { camera } from "./camera";
+import type { TableScene } from "./scene";
+
+/** Where each item is on the screen (pixels) once the table is seen from above. */
+export interface Overhead { w: number; h: number; at: Map<number, { x: number; y: number; r: number }> }
+export interface TableViewProps {
+  items: Item[];
+  /** Ids of the items that are lit. */
+  lit: ReadonlySet<number>;
+  theme: Theme; side: Side; large: boolean; neglect: FeelLevel;
+  /** Where the person looks along the table (cm, left negative). */
+  cx: number;
+  cue: "none" | "hint1" | "hint2"; beam: number;
+  /** The item picked with the keyboard, or held by look to light, and how far the hold has got (0: just a ring). */
+  selected: number | null; dwell: number;
+  /** The broken one just touched: it rocks. `n` changes on every touch. */
+  rocked: { id: number; n: number } | null;
+  /** Seen from above, for the replay. */
+  above: boolean;
+  /** Brightness: 1, or less while a question is in front of it. */
+  dim: number;
+  onPick?: (it: Item) => void; onTurn?: (dx: number) => void; onHover?: (id: number | null) => void;
+  onOverhead?: (o: Overhead) => void;
+  /** This browser or device can't draw it. */
+  onFail: () => void;
+  children?: ReactNode;
+}
+
+/** The steady light at the end of the table, by the engine's beam level. */
+const STEADY = [0, 0.04, 0.07, 0.1];
+/** Never draw more points than this, however big the screen. */
+const MAX_POINTS = 2_300_000;
+
+export default function TableView(props: TableViewProps) {
+  const host = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
+  const latest = useRef(props);
+  latest.current = props;
+  const calm = useReducedMotion();
+  const [box, setBox] = useState({ w: 0, hfov: 60 });
+
+  useEffect(() => {
+    const el = host.current!, cv = canvas.current!;
+    let dead = false, scene: TableScene | null = null, stop = () => {};
+    void import("./scene").then(({ TableScene }) => {
+      if (dead) return;
+      try { scene = new TableScene(cv); } catch { latest.current.onFail(); return; }
+      stop = run(scene);
+    }, () => { if (!dead) latest.current.onFail(); });
+
+    function run(s: TableScene) {
+      let raf = 0, scale = Math.min(2, window.devicePixelRatio || 1), slow = 0, last = 0, sent = "";
+      let cx = latest.current.cx, above = latest.current.above ? 1 : 0, dim = 0, over = -1, shown: Item[] = [];
+      const litAt = new Map<number, number>();
+      let rockAt = -9, rockId = -1, rockN = -1, cueAt = -9, cue = "none";
+
+      function size() {
+        const r = el.getBoundingClientRect(), points = r.width * r.height * scale * scale, k = scale * Math.min(1, Math.sqrt(MAX_POINTS / Math.max(1, points)));
+        const w = Math.max(2, Math.round(r.width * k)), h = Math.max(2, Math.round(r.height * k));
+        setBox((b) => (b.w === r.width ? b : { w: r.width, hfov: camera(r.width / Math.max(1, r.height), 0).hfov }));
+        sent = "";
+        if (w === cv.width && h === cv.height) return;
+        cv.width = w;
+        cv.height = h;
+        s.resize();
+      }
+      const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(size) : null;
+      ro?.observe(el);
+      size();
+
+      function frame(ms: number) {
+        raf = requestAnimationFrame(frame);
+        if (document.hidden) { last = 0; return; }
+        const p = latest.current, t = ms / 1000, gap = last ? ms - last : 16;
+        last = ms;
+        // A device that can't keep up draws fewer points, so the picture still moves.
+        slow = gap > 45 && gap < 1500 ? slow + 1 : Math.max(0, slow - 0.5);
+        if (slow > 7 && scale > 0.3) { scale *= 0.72; slow = 0; size(); }
+        /** Moves a value toward another, quickly at first; at once for people who asked for less motion. */
+        const toward = (from: number, to: number, perSecond: number, close: number) => {
+          const v = calm ? to : from + (to - from) * (1 - Math.exp((-perSecond * Math.min(gap, 100)) / 1000));
+          return Math.abs(v - to) < close ? to : v;
+        };
+        if (p.items !== shown) { shown = p.items; dim = 0; litAt.clear(); over = -1; p.items.forEach((it) => { if (p.lit.has(it.id)) litAt.set(it.id, t - 9); }); }
+        cx = toward(cx, p.cx, 11, 0.01);
+        above = toward(above, p.above ? 1 : 0, 3.4, 0.002);
+        dim = toward(dim, p.dim, 6, 0.004);
+        s.place(p.items, p.theme);
+        s.opts = { large: p.large, side: p.side, cut: p.neglect === "strong" };
+        for (const it of p.items) { if (!p.lit.has(it.id)) litAt.delete(it.id); else if (!litAt.has(it.id)) litAt.set(it.id, t); }
+        const lit = p.items.map((it) => { const at = litAt.get(it.id); return at === undefined ? 0 : calm ? 1 : catching(t - at + 0.02); });
+        const toSide = p.side === "R" ? -1 : 1;
+        const seen = p.neglect === "off" ? undefined : p.items.map((it) => seenFraction((Math.atan2((cx - it.x) * toSide, 65) * 180) / Math.PI, p.neglect));
+        if (p.rocked && p.rocked.n !== rockN) { rockN = p.rocked.n; rockId = p.rocked.id; rockAt = t; }
+        const since = t - rockAt;
+        const rock = !calm && since < 0.9 ? p.items.map((it) => (it.id === rockId ? 0.16 * Math.exp(-4 * since) * Math.sin(17 * since) : 0)) : undefined;
+        // A hint comes in from the end of the table and goes back: one slow swell, and a longer reach for the second.
+        if (p.cue !== cue) { cue = p.cue; cueAt = t; }
+        let beam = p.above ? 0 : STEADY[p.beam] ?? 0, reach = -20;
+        if (cue !== "none") {
+          const long = cue === "hint2" ? 3 : 1.4, swell = calm ? 1 : Math.sin(Math.PI * Math.min(1, Math.max(0.04, (t - cueAt) / long)));
+          beam += (cue === "hint2" ? 0.46 : 0.36) * swell;
+          reach = (cue === "hint2" ? 8 : -5) - 14 * (1 - swell);
+        }
+        const at = p.selected === null ? -1 : p.items.findIndex((it) => it.id === p.selected);
+        s.draw({ cx, above, lit, seen, rock, beam, reach: reach + cx * toSide, ring: at < 0 ? null : { at, strength: 1, turn: p.dwell > 0 ? p.dwell : -1 }, over: p.onPick ? over : -1, dim, t: calm ? 1.7 : t });
+        if (above !== 1 || !p.onOverhead) { sent = ""; return; }
+        const w = el.clientWidth, h = el.clientHeight, key = `${w}x${h}:${p.items.length}`;
+        if (key === sent) return;
+        sent = key;
+        const m = new Map<number, { x: number; y: number; r: number }>();
+        p.items.forEach((it, i) => { const q = s.where(i), e = s.edge(i); m.set(it.id, { x: ((q.x + 1) / 2) * w, y: ((1 - q.y) / 2) * h, r: (Math.abs(e.x - q.x) / 2) * w }); });
+        p.onOverhead({ w, h, at: m });
+      }
+      raf = requestAnimationFrame(frame);
+
+      // Drag to look along the table; a tap that didn't drag lights what's under it.
+      let down: { id: number; x: number; y: number; last: number; moved: boolean } | null = null, edge = 0, edgeRaf = 0, edgeT = 0;
+      const under = (e: PointerEvent) => { const r = cv.getBoundingClientRect(); return s.at(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2); };
+      const hover = (i: number) => {
+        if (i === over) return;
+        const p = latest.current;
+        over = i;
+        cv.style.cursor = !p.onPick ? "" : i >= 0 ? "pointer" : "grab";
+        p.onHover?.(i >= 0 ? p.items[i].id : null);
+      };
+      const creep = (ms: number) => {
+        edgeRaf = edge ? requestAnimationFrame(creep) : 0;
+        const dt = edgeT ? Math.min(0.05, (ms - edgeT) / 1000) : 0;
+        edgeT = ms;
+        if (edge) latest.current.onTurn?.(edge * 22 * dt);
+      };
+      const onDown = (e: PointerEvent) => {
+        if (e.button !== 0 || down || !latest.current.onPick) return;
+        down = { id: e.pointerId, x: e.clientX, y: e.clientY, last: e.clientX, moved: false };
+        cv.setPointerCapture?.(e.pointerId);
+      };
+      const onMove = (e: PointerEvent) => {
+        const p = latest.current;
+        if (!down) {
+          hover(under(e));
+          // Look to light uses no buttons at all, so resting near an edge turns the view.
+          const f = (e.clientX - cv.getBoundingClientRect().left) / cv.clientWidth;
+          edge = p.onHover && e.pointerType === "mouse" ? (f < 0.1 ? -1 : f > 0.9 ? 1 : 0) : 0;
+          if (edge && !edgeRaf) { edgeT = 0; edgeRaf = requestAnimationFrame(creep); }
+          return;
+        }
+        if (e.pointerId !== down.id) return;
+        if (!down.moved && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 9) { down.moved = true; cv.style.cursor = "grabbing"; }
+        if (down.moved) p.onTurn?.((-(e.clientX - down.last) / cv.clientWidth) * s.width());
+        down.last = e.clientX;
+      };
+      const onUp = (e: PointerEvent) => {
+        if (!down || e.pointerId !== down.id) return;
+        const tap = !down.moved && e.type === "pointerup";
+        down = null;
+        cv.style.cursor = "grab";
+        if (!tap) return;
+        const i = under(e), p = latest.current;
+        if (i >= 0) p.onPick?.(p.items[i]);
+      };
+      const onLeave = () => { edge = 0; if (!down) hover(-1); };
+      const lost = (e: Event) => { e.preventDefault(); if (!dead) latest.current.onFail(); };
+      const on: [string, (e: never) => void][] = [["pointerdown", onDown], ["pointermove", onMove], ["pointerup", onUp], ["pointercancel", onUp], ["pointerleave", onLeave], ["webglcontextlost", lost]];
+      for (const [name, f] of on) cv.addEventListener(name, f as EventListener);
+      return () => {
+        cancelAnimationFrame(raf);
+        cancelAnimationFrame(edgeRaf);
+        ro?.disconnect();
+        for (const [name, f] of on) cv.removeEventListener(name, f as EventListener);
+      };
+    }
+    return () => { dead = true; stop(); scene?.dispose(); };
+  }, [calm]);
+
+  return (
+    <div ref={host} className="absolute inset-0 overflow-hidden">
+      <canvas key={String(calm)} ref={canvas} aria-hidden="true" className="block size-full touch-none select-none" />
+      {props.neglect !== "off" && !props.above && (
+        <div className="feel-shade pointer-events-none" data-level={props.neglect} aria-hidden="true" style={{ backgroundImage: shadeGradient(props.neglect, props.side, box.w, box.hfov) }} />
+      )}
+      {props.children}
+    </div>
+  );
+}

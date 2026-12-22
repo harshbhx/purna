@@ -192,12 +192,12 @@ export function Xr() {
                   src="/media/xr/headset-room.jpg"
                   width={1600}
                   height={1000}
-                  alt="Inside the headset: a wooden table in a dim room with a window at dusk. Clay diyas sit on a cream cloth; some whole ones are lit with small flames, the chipped ones are dark, and an End round button lies at the near right corner."
+                  alt="Inside the headset: a wooden table in a dim room with a window at dusk. Clay lamps sit on a cream cloth; some whole ones are lit with small flames, the broken ones are dark, and an End round button lies at the near right corner."
                   className="block h-auto w-full"
                   decoding="async"
                 />
               </div>
-              <figcaption className="text-[13px] text-muted-foreground">The virtual room, drawn by this page in an emulated Meta Quest 3. With passthrough, the diyas sit on your real table instead.</figcaption>
+              <figcaption className="text-[13px] text-muted-foreground">The virtual room, drawn by this page in an emulated Meta Quest 3. With passthrough, the lamps sit on your real table instead.</figcaption>
             </figure>
           </section>
         )}

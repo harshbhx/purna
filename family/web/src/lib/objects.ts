@@ -1,6 +1,6 @@
 // Words for what sits on the table. The task and every measure are the same for each theme; only the look and
-// the words change. Lamps are clay diyas; cups are handleless tea cups; apples are whole or bitten, as in the
-// Apples Test. Shared by /play, the glasses view and the docs.
+// the words change. Lamps are clay oil lamps (diyas); cups are handleless tea cups; apples are whole or bitten, as in the
+// Apples Test. Shared by the settings on /play and by /xr.
 import type { Side, Theme } from "../../../../Assets/Scripts/Core/PurnaTypes";
 
 export interface ObjectWords {
@@ -12,15 +12,15 @@ export interface ObjectWords {
   verb: string;
   /** What a whole one is called once pinched. */
   done: string;
-  /** The flawed kind, plural ("chipped ones"). */
+  /** The flawed kind, plural ("broken ones"). */
   flawed: string;
   /** Name of one flawed item with its gap side, for screen readers. */
   flawedLabel: (side: Side | null) => string;
 }
 
 export const OBJECTS: Record<Theme, ObjectWords> = {
-  lamps: { label: "Lamps", one: "diya", many: "diyas", verb: "light", done: "Lit diya", flawed: "chipped ones", flawedLabel: (s) => `Chipped diya, gap on the ${s === "L" ? "left" : "right"}` },
-  cups: { label: "Cups", one: "cup", many: "cups", verb: "fill", done: "Filled cup", flawed: "chipped ones", flawedLabel: (s) => `Chipped cup, chip on the ${s === "L" ? "left" : "right"}` },
+  lamps: { label: "Lamps", one: "lamp", many: "lamps", verb: "light", done: "Lit lamp", flawed: "broken ones", flawedLabel: (s) => `Broken lamp, gap on the ${s === "L" ? "left" : "right"}` },
+  cups: { label: "Cups", one: "cup", many: "cups", verb: "fill", done: "Filled cup", flawed: "broken ones", flawedLabel: (s) => `Broken cup, gap on the ${s === "L" ? "left" : "right"}` },
   apples: { label: "Apples", one: "apple", many: "apples", verb: "pick", done: "Picked apple", flawed: "bitten ones", flawedLabel: (s) => `Bitten apple, bite on the ${s === "L" ? "left" : "right"}` },
 };
 
