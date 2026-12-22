@@ -1,0 +1,204 @@
+// English, the language Purna is written in: the family's page (`EN`) and a round (`PLAY_EN`).
+import type { PlayText } from "../play-text";
+import type { SessionJson } from "../types";
+import { plural, side, turnOf } from "./say";
+
+/** "four", for a number of days. */
+const DAYS = ["no", "one", "two", "three", "four", "five", "six", "seven"];
+const Up = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+export const EN = {
+  // Found and missed, wherever a round is shown
+  left: "Left", right: "Right",
+  ofN: (a: number, b: number) => `${a} of ${b}`,
+  allFound: "Found them all, on both sides.",
+  found: (l: number, lt: number, r: number, rt: number) => `Found ${l} of ${lt} on the left and ${r} of ${rt} on the right.`,
+  felt: (c: "fine" | "tired" | "dizzy"): string => (c === "fine" ? "Felt fine" : c === "tired" ? "Felt tired" : "Felt dizzy"),
+  measures: { sides: "Left vs right", chipped: "Broken ones touched", order: "Search order", head: "Turned to look" },
+  notDiagnosis: "Practice result, not a diagnosis. Share it with your therapist.",
+  replayAria: (lit: number, mL: number, mR: number, cL: number, cR: number) => `Table seen from above. ${lit} found, numbered in order. Missed: ${mL} on the left, ${mR} on the right. Broken ones touched: ${cL} with the gap on the left, ${cR} with the gap on the right.`,
+  replayLeft: "← Left", replayRight: "Right →", replaySeat: "they sit here",
+  attentionAria: (leftPct: number) => ` Warm light on the table shows where they faced: ${leftPct}% of the time, the left half.`,
+  noSessions: "No rounds yet",
+  trendAria: (n: number, l0: string, l1: string, r0: string, r1: string) => `Over ${n} round${n === 1 ? "" : "s"}: found on the left went from ${l0} to ${l1}; on the right, from ${r0} to ${r1}.`,
+
+  // The family's page: its frame
+  yourPage: "Your page",
+  tabs: { today: "Today", rounds: "Rounds", therapist: "Therapist", family: "Family" },
+  start: "Start a round",
+  practiceOf: (name: string) => `${name}’s practice`,
+  example: "Example",
+  exampleB: "Papa is made up, and so are his rounds. To start a page of your own, play a round and press Save.",
+  exampleLeave: "I have a code",
+  away: { h: "We can’t reach Purna just now", b: "Your page is safe. Check your connection, then try again.", again: "Try again" },
+  signedOut: "Signed out on this device. Use your invite link to come back.",
+  deleted: "Everything is deleted. To start again, play a round and press Save.",
+  keyGone: "This family link isn’t valid any more. Ask your family for a new invite link, or play a round and press Save to start a new page.",
+  copyThis: "Copy this:", copied: "Copied",
+  close: "Close",
+
+  // Today
+  week: {
+    h: "This week",
+    days: (n: number) => (n >= 7 ? "Practice on every day this week." : `${Up(DAYS[n])} ${plural(n, "day", "days")} of practice this week.`),
+    first: "The first petal is lit.", fresh: "A new week.", none: "No rounds yet this week.", never: "The first round goes here.",
+    each: "Each day with a round lights a petal. Resting days are fine.",
+    before: (n: number) => `Last week had ${DAYS[n]} ${plural(n, "day", "days")} of practice. Resting days are fine too.`,
+    few: "A few minutes is enough, on a day that suits you both.",
+    neverB: "Play one, press Save, and its flower shows up on this page.",
+    aria: (lit: string, today: string) => `${lit ? `Days with a round this week: ${lit}.` : "No rounds yet this week."} Today is ${today}.`,
+  },
+  planSet: (level: string, delay: number) => `The therapist chose your next round: ${level}, a hint after ${delay} s.`,
+  latest: "The latest round", firstRound: "The first round", see: "See this round",
+  dizzy: "Dizziness is a reason to stop for the day. If it keeps happening, tell the therapist.",
+  noticed: {
+    h: { today: "What did you notice today?", yesterday: "What did you notice yesterday?" },
+    when: { today: "Today", yesterday: "Yesterday", label: "Which day" },
+    b: "Tap anything you saw. The therapist sees it next to the rounds.", bNobody: "Tap anything you saw. When you share this page, the therapist sees it next to the rounds.",
+    own: "These are your own notes, not a test.",
+    kinds: { plate: "Left food on one side", bumped: "Bumped or knocked something", person: "Missed someone or something on that side", dressing: "Missed a sleeve or half the face", reading: "Missed words when reading", pills: "Missed pills", none: "Nothing" },
+    none: { today: "Nothing today", yesterday: "Nothing yesterday" },
+    said: { saving: "Saving…", saved: "Saved.", kept: "Kept on this device for now. It goes out when you’re back online.", refused: "That didn’t save, so it’s back the way it was. Please try again.", example: "This is an example, so it isn’t saved." },
+    lately: "In the last two weeks", days: (n: number) => `${n} ${plural(n, "day", "days")}`,
+  },
+  tip: { h: "One small thing for today", another: "Another one" },
+  steps: {
+    h: "First steps", done: (n: number, of: number) => `${n} of ${of} done`, hide: "Put this list away", ticked: "done",
+    round: "The first round is saved", roundB: "Its flower is on this page.", roundYet: "Play a round and save it", roundYetB: "Its flower comes to this page.",
+    share: "Share with the therapist", shareB: "One link, and no account for them to make.",
+    invite: "Invite the family", inviteB: "Brothers, sisters, whoever helps.",
+    print: "Print the fridge card", printB: "What helps, on one page, for everyone who visits.",
+    remind: "Set a reminder", remindB: "A time that suits you, in your own calendar.",
+  },
+  newNote: "A note from the therapist", allNotes: "All notes",
+
+  // Rounds
+  rounds: {
+    h: "Rounds", since: (n: number, when: string) => (n === 1 ? "One round so far." : `${n} rounds since ${when}.`),
+    gardenH: "Every round is a flower", gardenB: "The oldest first. Open one to watch the search.",
+    next: "Next round", earlier: (n: number) => `Show ${n} earlier ${plural(n, "round", "rounds")}`,
+    of4: (n: number) => `${n} of 4 rounds before Purna compares`,
+    of4B: "A single round can go well or badly by chance. From four rounds on, this page says whether the side they miss is changing.",
+    change: {
+      all: (side: "L" | "R") => `Finding everything on the ${side === "R" ? "right" : "left"}, from the first round to the last.`,
+      same: (side: "L" | "R") => `No clear change on the ${side === "R" ? "right" : "left"} yet.`,
+      more: (side: "L" | "R") => `Finding more on the ${side === "R" ? "right" : "left"} than at the start.`,
+      less: (side: "L" | "R") => `Finding less on the ${side === "R" ? "right" : "left"} than at the start.`,
+    },
+    counts: (a: number, aOf: number, b: number, bOf: number, k: number) => `${a} of ${aOf} in the first ${DAYS[k]} rounds, ${b} of ${bOf} in the last ${DAYS[k]}.`,
+    why: {
+      all: () => "Rounds this good can’t show a change. A harder level can, if the therapist agrees.",
+      same: (name: string) => `${name}’s rounds go up and down about this much anyway, so it may be chance.`,
+      more: (name: string) => `That’s more than ${name}’s usual ups and downs. It doesn’t say anything yet about daily life.`,
+      less: (name: string) => `That’s more than ${name}’s usual ups and downs. Being tired can do that, and so can a harder level. If it goes on, tell the therapist. If it came on suddenly, call their doctor.`,
+    },
+    mixed: "The rounds weren’t all at the same level, so take this with care.",
+    chart: "Found in each round", missed: (side: "L" | "R") => `${side === "R" ? "Right" : "Left"}, the side they miss`,
+    all: "All", half: "Half", none: "None",
+    band: (name: string) => `${name}’s usual ups and downs`,
+    table: "Show the numbers", noTable: "Hide the numbers", day: "Day",
+  },
+  round: {
+    searchH: "The search", legend: "The line is the search, in order. The dashed rings are the ones they missed.", again: "Play it again",
+    getting: "Getting the search…", failed: "We couldn’t get this search.",
+    wentH: "How it went", what: "What these mean",
+    send: "Send the flower", line: (name: string) => `${name}’s flower from a round of practice.`, sent: "Saved as a picture.",
+    details: "Details for the therapist", earlier: "Earlier round", later: "Later round",
+  },
+
+  // The therapist
+  therapist: {
+    h: "Bring the therapist in",
+    b: "One link shows them every round, what was missed and what you noticed. They don’t need an account.",
+    make: "Make a link", making: "Making it…", works: "It works for 7 days. You can stop it at any time.",
+    ready: "Your link is ready", readyB: (until: string) => `Let them scan this at the appointment, or send them the link. It works until ${until}.`,
+    qr: "A square code that opens the therapist’s link", copy: "Copy the link", whatsapp: "WhatsApp", email: "Email", more: "More ways to send",
+    line: (name: string, until: string) => `Here are ${name}’s practice rounds with Purna. The link works until ${until}.`, subject: (name: string) => `${name}’s practice with Purna`,
+    linksH: "Links that work now", until: (when: string) => `Works until ${when}`, show: "Show it", stop: "Stop", another: "Make another",
+    stopped: "Stopped. That link no longer works.", elsewhere: "Made on another device",
+    exampleB: "On your own page, you make a link here and send it, or let them scan it at the appointment.", exampleSee: "See what a therapist sees",
+    notesH: "Notes from the therapist", notesNone: "When the therapist writes a note on your link, it shows up here.",
+    askH: "Good questions for the next visit", askB: "Tick the ones you want to ask, then copy them.",
+    ask: [
+      "Is it neglect, a problem with the visual field, or both?",
+      "Which side should we put things on, and when?",
+      "How often should we practise, and for how long?",
+      "Is it safe for them to walk, cook or take pills alone?",
+      "When will you test again?",
+    ],
+    askCopy: (n: number) => (n === 0 || n === 5 ? "Copy all five" : `Copy ${DAYS[n]} ${plural(n, "question", "questions")}`),
+  },
+
+  // The family
+  family: {
+    h: "Bring the family in",
+    b: "Brothers, sisters, children, a carer. Anyone with the invite sees everything here and can add to it, so send it only to people you trust.",
+    show: "Show the invite", title: "Invite family", titleB: "They open the link, or scan the code, and this page opens on their phone too.",
+    qr: "A square code that opens this page on another phone", copy: "Copy the invite", line: (name: string) => `Here’s the page where we follow ${name}’s practice.`,
+    remindH: "A reminder that suits you", remindB: "Pick the days and a time. It goes into your own calendar, and opens a round when you tap it. Purna never messages you.",
+    days: "Days", time: "Time", add: "Add to my calendar", pick: "Pick at least one day.", added: "Your calendar file is ready. Open it to add the reminder.",
+    event: "A round with Purna", eventB: "A few minutes of practice for the side they miss, when they’re rested.",
+    dataH: "Everything here is yours", dataB: "Download the whole page as one file. It’s made on this device.",
+    csv: "Spreadsheet (CSV)", json: "Every detail (JSON)", getting: (n: number, of: number) => `Getting round ${n} of ${of}…`, got: "Downloaded.",
+    deviceH: "This page", since: (name: string, when: string) => `For ${name}, since ${when}`, look: "Light or dark", language: "Language",
+    exampleB: "On your own page, you invite the family here, download everything, and delete it whenever you like.",
+    diary: { head: ["Date", "Time", "What", "Level", "Left found", "Left of", "Right found", "Right of", "Hints", "How it felt", "In words"] as [string, string, string, string, string, string, string, string, string, string, string], round: "Round", noticed: "Noticed", note: "Note from the therapist" },
+  },
+  signOut: "Sign out on this device",
+  importLogger: "Add a round by hand", importTitle: "Add a round by hand",
+  importHelp: "For people testing the glasses. If a round couldn’t be sent, copy the line that starts with PURNA_SESSION from the Lens Studio Logger and paste it here.",
+  sessionLine: "Session line", importBtn: "Import", imported: "Imported", alreadyHere: "Already here. Nothing changed.",
+  notASession: "That doesn’t look like a Purna session. Copy the whole line that starts with PURNA_SESSION.",
+  deleteAll: "Delete everything", deleteTitle: "Delete everything?",
+  deleteHelp: "Removes every round, note and link, and what you noticed, for the whole family. It also unlinks any glasses or headset. This can’t be undone.",
+  typeToConfirm: (name: string) => `Type “${name}” to confirm`, cancel: "Cancel",
+};
+export type Dict = typeof EN;
+
+const times = (n: number) => (n === 1 ? "once" : n === 2 ? "twice" : `${n} times`);
+/** A round in four plain lines. `right`: it's the right side they miss. */
+export const linesEn = (s: SessionJson, right: boolean): { label: string; value: string }[] => {
+  const n = s.near, deg = turnOf(s, right), gap = (k: number, side: string) => (k ? [`${k} with the gap on the ${side}`] : []);
+  const broken = [...gap(n.fpChipLeft, "left"), ...gap(n.fpChipRight, "right")];
+  return [
+    { label: "Left and right", value: `${n.leftHits} of ${n.leftTotal} on the left, ${n.rightHits} of ${n.rightTotal} on the right` },
+    { label: "Broken ones touched", value: broken.length ? broken.join(", ") : "None" },
+    { label: "The path", value: n.bestR === null ? "Too short to say" : n.crossings + n.revisits === 0 ? "Never crossed itself" : [n.crossings ? `Crossed itself ${times(n.crossings)}` : "", n.revisits ? `${n.crossings ? "went" : "Went"} back to ${n.revisits} already found` : ""].filter(Boolean).join(", ") },
+    { label: "Turned to look", value: deg > 0 ? `As far as ${deg}° to the ${right ? "right" : "left"}` : `Didn’t turn ${right ? "right" : "left"}` },
+  ];
+};
+
+export const PLAY_EN: PlayText = {
+  table: "The table. The left and right arrow keys look around, up and down pick a lamp, Enter lights it, and P pauses.",
+  whole: "Whole", done: "Done", broken: (s) => `Broken on the ${side(s, "left", "right")}`,
+  h: { lamps: "Find the whole lamps.", flowers: "Find the whole daisies.", cups: "Find the whole cups.", apples: "Find the whole apples.", biscuits: "Find the whole biscuits." },
+  lede: "Light every whole lamp and leave the broken ones. Look on both sides of the table.", ledeOther: "Tap every whole one and leave the rest. Look on both sides of the table.",
+  onTable: "On the table", sideH: "The side they miss", left: "Left", right: "Right",
+  start: "Start", starting: "Getting the table ready…", sound: (s) => `Turn the sound on if you can. If you’re stuck, a bell rings from the ${side(s, "left", "right")}.`,
+  care: "Practising after a stroke? Have someone sit with you.", careLink: "Read this first", settings: "Settings",
+  chosen: (level, s) => `Your therapist chose this round: ${level}, with a hint after ${s} seconds.`, usual: "Play the usual round instead",
+  ask: "One of these is whole. Tap it.", no: "That one has a piece missing. Try another one.", yes: "That’s it. Now find them all.", skip: "Skip",
+  first: "Light every whole lamp. Drag to look around.", firstOther: "Tap every whole one. Drag to look around.",
+  lookL: "Look left", lookR: "Look right", pause: "Pause", paused: "Paused", pausedB: "Take your time. Nothing counts down.", on: "Carry on", finish: "Finish here",
+  rest: "You’ve been practising for about ten minutes. A short rest helps.",
+  bell: (s) => `A bell rings from the ${side(s, "left", "right")}.`, bellAhead: "A bell rings from straight ahead.", light: (s) => `Light comes from the ${side(s, "left", "right")}.`,
+  head: {
+    turn: "Turn with your head", about: "The table follows your face. It uses the camera, and the picture never leaves this device.",
+    starting: "Starting the camera…", finding: "Look straight at the screen.", on: "Turn your head. The table follows.",
+    lost: "No face in view. Sit in front of the screen, or use the arrows.",
+    denied: "The camera is blocked for this page. Allow it in the browser’s address bar, or use the arrows.",
+    missing: "There’s no camera to use here. The arrows work just as well.", failed: "The camera didn’t start. The arrows work just as well.",
+    first: "Light every whole lamp. Turn your head to look around.", firstOther: "Tap every whole one. Turn your head to look around.",
+  },
+  feelH: "How did that feel?", fine: "Fine", tired: "Tired", dizzy: "Dizzy",
+  fineB: "Good.", tiredB: "Thanks for saying. Rest now. The next round stays at the same level.",
+  dizzyB: "Stop for today, and sit or lie down until it passes. If it’s sudden or severe, or comes with weakness, numbness, trouble speaking or a drooping face, call your local emergency number now. These can be signs of a stroke.",
+  result: (l, lt, r, rt) => `You found ${l} of ${lt} on the left and ${r} of ${rt} on the right.`, all: "You found them all, on both sides.", none: "Thank you for practising.",
+  see: "See how it went", simple: (n, all) => (n === 0 ? "Thank you for practising today." : all ? `You found all ${n}. Well done.` : `You found ${n} today. Well done.`),
+  more: "Next time there are more to find.", fewer: "Next time there are fewer to find.",
+  seeH: "Where you looked", seeLine: "The line is your search, in order.", seeMissed: "The rings are the ones still waiting.", replay: "Play it back", again: "Another round", therapist: "Show a therapist", numbers: "All the numbers",
+  private: "Nothing has left this browser.",
+  share: "Send the flower", shareLine: (n) => (n ? `${n}’s flower from today’s round.` : "The flower from today’s round."), shared: "Saved as a picture.",
+  saveH: "Keep this flower", saveB: "Make a private page for the whole family. Every round is saved there, on any phone, and you don’t need an account.", saveName: "What does the family call you?", saveNamePh: "Dad", save: "Make our page", saving: "Saving…",
+  saveTo: (n) => `Keep it on ${n}’s page`, saved: (n) => `It’s on ${n}’s page.`, open: "Open the page", saveFail: "That didn’t save. Check your connection and try again.",
+};
