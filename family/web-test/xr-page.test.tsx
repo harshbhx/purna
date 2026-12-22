@@ -1,6 +1,7 @@
 // /xr's page around the headset round: what it offers for what the browser can open, in every language, and what it says
 // when the headset won't open. The round itself runs in an emulated headset in e2e/xr.spec.ts.
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { useLayoutEffect } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SiteProvider } from "@/components/site/site";
 import type { XrTableOptions } from "@/components/purna/xr-table";
@@ -20,6 +21,15 @@ vi.mock("@/components/purna/xr-table", () => ({
   },
 }));
 
+// The table behind the words needs one too: its stand-in notes whether the words were on the page when it arrived.
+const behind = vi.hoisted(() => ({ words: null as null | boolean }));
+vi.mock("@/components/purna/table/search-on-table", async (actual) => ({
+  ...(await actual<typeof import("@/components/purna/table/search-on-table")>()),
+  canDraw: () => true,
+  LiveTable: function Stand() { useLayoutEffect(() => { behind.words ??= wordsShown(); }, []); return null; },
+}));
+const wordsShown = () => { const h = document.querySelector("h1"); return !!h?.textContent && !h.closest(".invisible"); };
+
 function fakeXr(modes: string[]) {
   Object.defineProperty(navigator, "xr", { configurable: true, value: { isSessionSupported: (m: string) => Promise.resolve(modes.includes(m)) } });
 }
@@ -29,7 +39,7 @@ async function open(lang: Lang = "en") {
 }
 const start = () => screen.findByRole("button", { name: "Start in the headset" });
 
-beforeEach(() => { localStorage.clear(); sessionStorage.clear(); table.given = null; table.fail = null; });
+beforeEach(() => { localStorage.clear(); sessionStorage.clear(); table.given = null; table.fail = null; behind.words = null; });
 afterEach(() => { delete (navigator as { xr?: unknown }).xr; });
 
 describe("xrSupport", () => {
@@ -52,6 +62,36 @@ describe("the /xr page", () => {
     expect(screen.queryByRole("button", { name: "Start in the headset" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Settings" })).toBeNull();
     expect(document.getElementById("xr-honest")!.textContent).toContain("hasn’t been tried on a real one yet");
+  });
+
+  // Drawing the table can keep a slow device busy for seconds: the words must be there by then.
+  it("puts the words on the page before the table", async () => {
+    for (const modes of [[], ["immersive-ar"]]) {
+      behind.words = null;
+      fakeXr(modes);
+      await open();
+      await waitFor(() => expect(behind.words).not.toBeNull());
+      expect(behind.words, modes.join() || "no headset").toBe(true);
+      cleanup();
+    }
+  });
+
+  it("doesn't wait long for a browser that's slow to answer, and still offers Start when it says yes", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      let answer = (_: boolean) => {};
+      const slow = new Promise<boolean>((done) => { answer = done; });
+      Object.defineProperty(navigator, "xr", { configurable: true, value: { isSessionSupported: () => slow } });
+      await open();
+      expect(wordsShown()).toBe(false);
+      expect(behind.words).toBeNull();
+      await act(async () => { await vi.advanceTimersByTimeAsync(1600); });
+      expect(wordsShown()).toBe(true);
+      expect(screen.getByRole("heading", { level: 1, name: "Purna for headsets" })).toBeTruthy();
+      expect(behind.words).toBe(true);
+      await act(async () => { answer(true); await slow; });
+      expect(screen.getByRole("button", { name: "Start in the headset" })).toBeTruthy();
+    } finally { vi.useRealTimers(); }
   });
 
   it("starts in your own room, and offers a virtual one when both work", async () => {

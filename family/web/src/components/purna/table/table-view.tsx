@@ -1,12 +1,14 @@
 // The live table on /play: draws it (scene.ts), turns it when you drag, and tells the page which lamp you touched.
-// Nothing here moves by itself: the page says where you're looking, what's lit and when a hint comes.
+// Nothing here moves by itself: the page says where you're looking, what's lit and when a hint comes. For people who
+// asked for less motion, and on a device too slow to animate (pace.ts), it's drawn only when something changes.
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { seenFraction, shadeGradient, type FeelLevel } from "@/lib/feel-neglect";
 import type { Item, Side, Theme } from "../../../../../../Assets/Scripts/Core/PurnaTypes";
 import { camera } from "./camera";
 import { catching, hintLight, rocking, type Cue } from "./motion";
-import type { TableScene } from "./scene";
+import { Pace } from "./pace";
+import type { TableFrame, TableScene } from "./scene";
 
 /** Where each item is on the screen (pixels) once the table is seen from above. */
 export interface Overhead { w: number; h: number; at: Map<number, { x: number; y: number; r: number }> }
@@ -37,6 +39,8 @@ export interface TableViewProps {
 
 /** Never draw more points than this, however big the screen. */
 const MAX_POINTS = 2_300_000;
+/** What a picture shows, to the nearest hair: two that match look the same. */
+const looks = (f: TableFrame, ...more: unknown[]) => JSON.stringify([f, ...more], (_, v: unknown) => (typeof v === "number" ? Math.round(v * 200) / 200 : v));
 
 export default function TableView(props: TableViewProps) {
   const host = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
@@ -55,21 +59,25 @@ export default function TableView(props: TableViewProps) {
     }, () => { if (!dead) latest.current.onFail(); });
 
     function run(s: TableScene) {
-      let raf = 0, scale = Math.min(2, window.devicePixelRatio || 1), slow = 0, last = 0, sent = "";
+      const sharpest = Math.min(2, window.devicePixelRatio || 1), pace = new Pace(sharpest);
+      let raf = 0, last = 0, sent = "", scale = sharpest;             // points per CSS pixel, as drawn now
+      let drew = false, drawn = "", rested = false, restAt = 0;        // for a table that's drawn only when something changes
       let cx = latest.current.cx, above = latest.current.above ? 1 : 0, dim = 0, over = -1, shown: Item[] = [];
       const lean: [number, number] = [0, 0];
       const litAt = new Map<number, number>();
       let rockAt = -9, rockId = -1, rockN = -1, cueAt = -9, cue: Cue = "none";
 
       function size() {
-        const r = el.getBoundingClientRect(), points = r.width * r.height * scale * scale, k = scale * Math.min(1, Math.sqrt(MAX_POINTS / Math.max(1, points)));
-        const w = Math.max(2, Math.round(r.width * k)), h = Math.max(2, Math.round(r.height * k));
+        const r = el.getBoundingClientRect(), want = rested ? Math.max(pace.scale, Math.min(1, sharpest)) : pace.scale;
+        scale = Math.min(want, Math.sqrt(MAX_POINTS / Math.max(1, r.width * r.height)));
+        const w = Math.max(2, Math.round(r.width * scale)), h = Math.max(2, Math.round(r.height * scale));
         setBox((b) => (b.w === r.width ? b : { w: r.width, hfov: camera(r.width / Math.max(1, r.height), 0).hfov }));
         sent = "";
         if (w === cv.width && h === cv.height) return;
         cv.width = w;
         cv.height = h;
         s.resize();
+        drawn = "";
       }
       const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(size) : null;
       ro?.observe(el);
@@ -81,14 +89,16 @@ export default function TableView(props: TableViewProps) {
         const p = latest.current, t = ms / 1000, gap = last ? ms - last : 16;
         last = ms;
         // A device that can't keep up draws fewer points, so the picture still moves.
-        slow = gap > 45 && gap < 1500 ? slow + 1 : Math.max(0, slow - 0.5);
-        if (slow > 7 && scale > 0.3) { scale *= 0.72; slow = 0; size(); }
+        const back = !drew && gap > 1000;
+        if (drew && pace.took(gap, scale)) size();
+        drew = false;
+        const still = calm || pace.still;
         /** Moves a value toward another, quickly at first; at once for people who asked for less motion. */
         const toward = (from: number, to: number, perSecond: number, close: number) => {
           const v = calm ? to : from + (to - from) * (1 - Math.exp((-perSecond * Math.min(gap, 100)) / 1000));
           return Math.abs(v - to) < close ? to : v;
         };
-        if (p.items !== shown) { shown = p.items; dim = 0; litAt.clear(); over = -1; p.items.forEach((it) => { if (p.lit.has(it.id)) litAt.set(it.id, t - 9); }); }
+        if (p.items !== shown) { shown = p.items; drawn = ""; dim = 0; litAt.clear(); over = -1; p.items.forEach((it) => { if (p.lit.has(it.id)) litAt.set(it.id, t - 9); }); }
         cx = toward(cx, p.cx, 11, 0.01);
         const at0 = p.lean?.current ?? [0, 0];
         lean[0] = toward(lean[0], at0[0], 9, 0.01);
@@ -107,7 +117,25 @@ export default function TableView(props: TableViewProps) {
         if (p.cue !== cue) { cue = p.cue; cueAt = t; }
         const { beam, reach } = hintLight(cue, t - cueAt, p.above ? 0 : p.beam, calm);
         const at = p.selected === null ? -1 : p.items.findIndex((it) => it.id === p.selected);
-        s.draw({ cx, above, lean, lit, seen, rock, beam, reach: reach + cx * toSide, ring: at < 0 ? null : { at, strength: 1, turn: p.dwell > 0 ? p.dwell : -1 }, over: p.onPick ? over : -1, dim, t: calm ? 1.7 : t });
+        const f: TableFrame = { cx, above, lean, lit, seen, rock, beam, reach: reach + cx * toSide, ring: at < 0 ? null : { at, strength: 1, turn: p.dwell > 0 ? p.dwell : -1 }, over: p.onPick ? over : -1, dim, t: still ? 1.7 : t };
+        if (still) {
+          // Soft while it's changing, if this device is slow, then once more, sharp, when it comes to rest.
+          const now = looks(f, p.theme, s.opts);
+          if (now !== drawn || back) {
+            if (rested) { rested = false; size(); }
+            drawn = now;
+            restAt = ms + 200;
+          } else if (rested || ms < restAt) return;
+          else {
+            const before = scale;
+            rested = true;
+            size();
+            drawn = now;
+            if (scale === before) return;
+          }
+        }
+        s.draw(f);
+        drew = true;
         if (above !== 1 || !p.onOverhead) { sent = ""; return; }
         const w = el.clientWidth, h = el.clientHeight, key = `${w}x${h}:${p.items.length}`;
         if (key === sent) return;

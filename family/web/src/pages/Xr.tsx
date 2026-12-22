@@ -31,6 +31,8 @@ import tickUrl from "../../../../Assets/Audio/tick.wav?url";
 
 type Runner = typeof import("@/components/purna/xr-table");
 type Stage = "start" | "running" | "feel" | "result";
+/** How long the words wait to hear what this browser can open (ms). A late yes still brings Start. */
+const ASK_FOR = 1500;
 
 /** A layout can be repeated with ?seed=1234, so a therapist can give the same table again. */
 function seedFromUrl(): { seed?: number } {
@@ -42,6 +44,7 @@ export function Xr() {
   const { t: site, lang } = useSite();
   const t = PLAY[lang], x = XR[lang];
   const [can, setCan] = useState<{ ar: boolean; vr: boolean } | null>(null);   // what this browser can open; null while asking
+  const [waited, setWaited] = useState(false);                                 // it's taking too long to say
   const [room, setRoom] = useState<XrMode>("immersive-ar");
   const [kept, setKept] = useState(readSettings), [sheet, setSheet] = useState(false);
   const family = useFamily();
@@ -57,17 +60,18 @@ export function Xr() {
   // session has to be asked for straight from the click.
   const runner = useRef<Promise<Runner> | null>(null);
   const { waiting } = family, set = withPlan(kept, stage === "start" ? waiting : family.playing);
-  const lamps = set.theme === "lamps", ready = !!can && (can.ar || can.vr), away = !!can && !ready;
+  const lamps = set.theme === "lamps", ready = !!can && (can.ar || can.vr), told = !!can || waited, away = told && !ready;
 
   useEffect(() => {
     let mine = true;
+    const id = window.setTimeout(() => setWaited(true), ASK_FOR);
     void xrSupport().then((s) => {
       if (!mine) return;
       setCan(s);
       if (!s.ar && s.vr) setRoom("immersive-vr");
       if (s.ar || s.vr) runner.current = import("@/components/purna/xr-table");
     });
-    return () => { mine = false; handle.current?.end(); };
+    return () => { mine = false; window.clearTimeout(id); handle.current?.end(); };
   }, []);
   useEffect(() => { if (stage === "feel" || stage === "result") document.getElementById(`${stage}-h`)?.focus({ preventScroll: true }); }, [stage]);
 
@@ -141,7 +145,8 @@ export function Xr() {
       <main id="main" tabIndex={-1} className={cn("relative flex-1 outline-none", stage === "result" && "play-result wrap pt-[92px] pb-16 md:pt-[116px]")}>
         {stage !== "result" && (
           <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
-            {live && stage === "start" ? (
+            {/* The words come first: drawing the table can keep a slow device busy for seconds. */}
+            {live && stage === "start" ? told && (
               <Suspense fallback={null}>
                 <LiveTable items={tall ? SHOW.tall : SHOW.wide} lit={SHOW_LIT} theme={set.theme} side={set.side} large={false} neglect="off" cx={0} cue="none" beam={0} selected={null} dwell={0} rocked={null} above={false} dim={1} onFail={() => setLive(false)} />
               </Suspense>
@@ -150,7 +155,7 @@ export function Xr() {
         )}
 
         {stage === "start" && (
-          <div className={cn("relative landscape:min-h-dvh", !can && "invisible")}>
+          <div className={cn("relative landscape:min-h-dvh", !told && "invisible")}>
             <div className="play-shade absolute inset-0" aria-hidden="true" />
             <div id="xr-setup" className="wrap relative flex flex-col justify-start pt-[92px] pb-[120px] landscape:min-h-dvh landscape:justify-center landscape:pt-24 landscape:pb-10">
               <div className="flex max-w-[34rem] flex-col items-start landscape:max-w-[min(34rem,54vw)] [&_p]:text-pretty">

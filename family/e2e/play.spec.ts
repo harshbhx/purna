@@ -93,6 +93,29 @@ test("the live table answers a drag and a tap, on a phone and with a mouse", asy
   expect(problems).toEqual([]);
 });
 
+test("for people who asked for less motion, the table is drawn only when something changes", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => {
+    const w = window as unknown as { draws: number }, gl = WebGL2RenderingContext.prototype, real = gl.drawElementsInstanced;
+    w.draws = 0;
+    gl.drawElementsInstanced = function (...a) { w.draws += 1; real.apply(this, a); };
+  });
+  await keepSettings(page, {});
+  await page.goto("/play");
+  await page.getByRole("button", { name: "Start" }).click();
+  await expect(table(page).locator("canvas")).toBeVisible();
+  const draws = () => page.evaluate(() => (window as unknown as { draws: number }).draws);
+  /** How often it's drawn over the next half second. */
+  const soon = async () => { const n = await draws(); await page.waitForTimeout(500); return (await draws()) - n; };
+  await expect.poll(soon, { timeout: 15_000 }).toBe(0);
+  const before = await draws();
+  expect(before).toBeGreaterThan(0);
+  await page.getByRole("button", { name: "Look left" }).click();
+  await expect.poll(draws).toBeGreaterThan(before);
+  await expect.poll(soon, { timeout: 15_000 }).toBe(0);
+});
+
 test("find every one and the round ends by itself; two clean rounds and the next has more to find", async ({ page }) => {
   test.setTimeout(120_000);
   const problems = watchConsole(page);
