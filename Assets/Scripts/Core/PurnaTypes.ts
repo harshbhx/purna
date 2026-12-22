@@ -48,9 +48,12 @@ export type Feedback = "replay" | "simple";
 export const FEEDBACKS: Feedback[] = ["replay", "simple"];
 /** Challenge's hint wait is at least this long (s). */
 export const CHALLENGE_MIN_DELAY_S = 10;
-/** What sits on the table. The task and every measure are identical; only the look changes. */
-export type Theme = "lamps" | "cups" | "apples";
-export const THEMES: Theme[] = ["lamps", "cups", "apples"];
+/**
+ * What stands on the table: clay lamps (the first choice), or whatever feels like home. The task and every measure are
+ * identical; only the look changes. A session that doesn't say had lamps.
+ */
+export type Theme = "lamps" | "flowers" | "cups" | "apples" | "biscuits";
+export const THEMES: Theme[] = ["lamps", "flowers", "cups", "apples", "biscuits"];
 
 /** The other side. */
 export function otherSide(s: Side): Side {
@@ -238,7 +241,7 @@ export function withDefaults(s?: Partial<Settings>): Settings {
     if (typeof s.nearS === "number" && isFinite(s.nearS)) out.nearS = s.nearS;
     if (typeof s.farS === "number" && isFinite(s.farS)) out.farS = s.farS;
     if (s.side === "L" || s.side === "R") out.side = s.side;
-    if (s.theme === "lamps" || s.theme === "cups" || s.theme === "apples") out.theme = s.theme;
+    if (s.theme !== undefined && THEMES.indexOf(s.theme) >= 0) out.theme = s.theme;
     if (typeof s.bisect === "boolean") out.bisect = s.bisect;
     if (typeof s.bisectS === "number" && isFinite(s.bisectS) && s.bisectS > 0) out.bisectS = s.bisectS;
     if (typeof s.large === "boolean") out.large = s.large;

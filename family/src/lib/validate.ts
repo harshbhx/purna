@@ -148,7 +148,7 @@ export function validateSession(v: unknown): SessionJson {
   int(st, "seed", "session.settings", 0, 2 ** 32);
   // Optional (older builds leave them out): the neglected side and what sits on the table.
   if (st.side !== undefined) oneOf(st, "side", "session.settings", ["L", "R"]);
-  if (st.theme !== undefined) oneOf(st, "theme", "session.settings", ["lamps", "cups", "apples"]);
+  if (st.theme !== undefined) oneOf(st, "theme", "session.settings", ["lamps", "flowers", "cups", "apples", "biscuits"]);
   if (st.bisect !== undefined) bool(st, "bisect", "session.settings");
   if (st.large !== undefined) bool(st, "large", "session.settings");
   if (st.input !== undefined) oneOf(st, "input", "session.settings", ["pinch", "dwell"]);

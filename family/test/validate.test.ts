@@ -46,7 +46,7 @@ describe("validateSession", () => {
     delete s.settings.side;
     delete s.settings.theme;
     expect(reason(s)).toBe("ok"); // older builds
-    for (const side of ["L", "R"]) for (const theme of ["lamps", "cups", "apples"]) {
+    for (const side of ["L", "R"]) for (const theme of ["lamps", "flowers", "cups", "apples", "biscuits"]) {
       const t = fresh();
       t.settings.side = side;
       t.settings.theme = theme;
