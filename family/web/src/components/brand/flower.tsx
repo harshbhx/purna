@@ -36,12 +36,13 @@ export function Logo({ className, tone = "default" }: { className?: string; tone
 }
 
 /** A round as a flower. Lit petals are the ones found: marigold on the left, white (or ink) on the right. A petal that
- *  wasn't found is an outline, so nothing depends on colour. `blooms`: petals open in the order they were found. */
+ *  wasn't found is an outline, so nothing depends on colour. `blooms`: petals open in the order they were found.
+ *  `ground="auto"`: whatever it stands on, light or dark, its ink is the text's. */
 export function Flower({ petals, className, label, blooms = false, ground = "night", children }: {
-  petals: Petal[]; className?: string; label?: string; blooms?: boolean; ground?: "night" | "light" | "marigold"; children?: React.ReactNode;
+  petals: Petal[]; className?: string; label?: string; blooms?: boolean; ground?: "night" | "light" | "marigold" | "auto"; children?: React.ReactNode;
 }) {
-  const d = petalFor(petals.length), right = ground === "night" ? "#ffffff" : "var(--night)", left = ground === "marigold" ? "#ffffff" : "var(--marigold)";
-  const rim = ground === "night" ? "rgb(255 255 255 / 0.62)" : "rgb(42 17 64 / 0.62)", thin = petals.length > 16 ? 0.7 : 1.1;
+  const d = petalFor(petals.length), right = ground === "night" ? "#ffffff" : ground === "auto" ? "var(--foreground)" : "var(--night)", left = ground === "marigold" ? "#ffffff" : "var(--marigold)";
+  const rim = ground === "night" ? "rgb(255 255 255 / 0.62)" : ground === "auto" ? "color-mix(in srgb, var(--foreground) 62%, transparent)" : "rgb(42 17 64 / 0.62)", thin = petals.length > 16 ? 0.7 : 1.1;
   return (
     <svg viewBox="-1.5 -1.5 103 103" className={cn("block size-full overflow-visible", className)} {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}>
       {petals.map((p) => (
