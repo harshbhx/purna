@@ -1,0 +1,24 @@
+// The family page on this device, if there is one, for a round about to be played: its name, the rounds saved there, and
+// the round their therapist chose. That choice is for one round, so it's either waiting, being played, or gone.
+import { useEffect, useState } from "react";
+import { api, getKey } from "./api";
+import type { Me, Plan } from "./types";
+
+export function useFamily() {
+  const [page, setPage] = useState<Me | null>(null);
+  const [chosen, setChosen] = useState<{ plan: Plan; used: boolean } | null>(null);
+  useEffect(() => {
+    const auth = getKey();
+    if (auth) api<Me>("/me", { auth }).then((me) => { setPage(me); if (me.plan) setChosen({ plan: me.plan, used: false }); }, () => { /* offline, or the page is gone: the usual round */ });
+  }, []);
+  const waiting = chosen && !chosen.used ? chosen.plan : null;
+  return {
+    page, waiting,
+    /** The therapist's choice for the round now on the table. */
+    playing: chosen?.used ? chosen.plan : null,
+    /** Starts a round: a waiting choice becomes the one being played, and one already played is gone. */
+    take: () => setChosen(waiting && { plan: waiting, used: true }),
+    /** Sets the choice aside, for the usual round. */
+    drop: () => setChosen(null),
+  };
+}

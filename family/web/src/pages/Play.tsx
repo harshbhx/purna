@@ -3,10 +3,11 @@
 // same table from above, with your search drawn on it. Everything a therapist may want to change is in Settings, and
 // nothing leaves the browser unless you press Save. With a family page on this device, the round a therapist chose there
 // comes first, and the level goes on from the rounds saved there.
-import { Bell, ChevronLeft, ChevronRight, Eye, Pause, Play as PlayIcon, RotateCcw, SlidersHorizontal, Stethoscope, Undo2, Volume2 } from "lucide-react";
-import { Suspense, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { Face } from "@/components/purna/play/face";
-import { SaveCard } from "@/components/purna/play/save-card";
+import { Bell, ChevronLeft, ChevronRight, Eye, Pause, Play as PlayIcon, SlidersHorizontal, Undo2, Volume2 } from "lucide-react";
+import { Suspense, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { Feel } from "@/components/purna/play/feel";
+import { Over } from "@/components/purna/play/over";
+import { ResultHead, ResultRest } from "@/components/purna/play/result";
 import { SettingsSheet } from "@/components/purna/play/settings-sheet";
 import { Logo } from "@/components/purna/logo";
 import { Replay } from "@/components/purna/replay";
@@ -20,47 +21,30 @@ import { useSite } from "@/components/site/site";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
-import { api, getKey } from "@/lib/api";
-import { measuresIn, presetName, STRINGS } from "@/lib/i18n";
-import { OBJECTS, sideWord } from "@/lib/objects";
-import { keepSettings, nextRound, readSettings, stepAfter, withPlan, type PlaySettings } from "@/lib/play-settings";
+import { LangContext, presetName } from "@/lib/i18n";
+import { OBJECTS } from "@/lib/objects";
+import { keepSettings, readSettings, stepAfter, withPlan, type PlaySettings } from "@/lib/play-settings";
 import { PLAY } from "@/lib/play-text";
-import { bisectWords, measures, readPlayed, savePlayed } from "@/lib/session";
-import type { Me, Plan, SessionJson } from "@/lib/types";
+import { addActive, pastDrift, recordOf, setTable } from "@/lib/round";
+import { item, SHOW, SHOW_LIT } from "@/lib/show-table";
+import { readPlayed, savePlayed } from "@/lib/session";
+import type { SessionJson } from "@/lib/types";
+import { useFamily } from "@/lib/use-family";
 import { useSounds } from "@/lib/use-sounds";
 import { cn } from "@/lib/utils";
 import type { BisectLine } from "../../../../Assets/Scripts/Core/Bisect";
-import { makeSessionId, PurnaEngine } from "../../../../Assets/Scripts/Core/PurnaEngine";
+import { makeSessionId, type PurnaEngine } from "../../../../Assets/Scripts/Core/PurnaEngine";
 import { BELL_GAIN, DWELL_S, type Comfort, type Item, type Side } from "../../../../Assets/Scripts/Core/PurnaTypes";
 import { scoreSoundCheck, soundCheckPlan, type SoundAnswer, type SoundCheckResult } from "../../../../Assets/Scripts/Core/SoundCheck";
 
 /** From the eyes to the middle of the table, cm (docs/02-DESIGN.md §2), and how far along it you can look. */
 const DIST = 65, REACH = 20;
-/** Practice in this browser tab so far (seconds), to know when a rest is due. */
-export const ACTIVE_KEY = "purna.activeS";
 /** The turn of the head for a view centred at x cm on the table, in degrees (left is positive). */
 export const yawFor = (cx: number) => (Math.atan2(-cx, DIST) * 180) / Math.PI + 0; // + 0 turns -0 into 0
 
 type Stage = "intro" | "check" | "practice" | "task" | "feel" | "result";
 type Cue = "none" | "hint1" | "hint2" | "centre";
 
-const readActive = () => { try { return Number(sessionStorage.getItem(ACTIVE_KEY)) || 0; } catch { return 0; } };
-
-/** Challenge starts with drifting lamps, which are made for glasses: on a screen its round goes straight to the table. */
-const pastDrift = (e: PurnaEngine, t: number, phase: string) => (phase === "drift" ? e.finish(t).phase : phase);
-/** The round as it's kept: marked as played on a screen (lib/session playedOn), without a warm-up that was never shown. */
-function recordOf(e: PurnaEngine, startedAt: string, id: string): SessionJson {
-  const r = e.report(startedAt, id) as SessionJson, s = { ...r, lensVersion: r.lensVersion + "-web" };
-  return s.settings.drift ? { ...s, drift: null, settings: { ...s.settings, drift: false } } : s;
-}
-
-const item = (id: number, x: number, u: number, chip: Side | null = null, sizeCm = 6): Item => ({ id, space: "near", x, u, kind: chip ? "chipped" : "whole", chip, side: x < 0 ? "L" : "R", sizeCm });
-/** What's on the table before a round, clear of the words: to their right on a wide screen, below them on a tall one. */
-const SHOW = {
-  wide: [item(1, 8, -11), item(2, 17.5, -8), item(3, 12.5, 0), item(4, 5.5, 6, "L"), item(5, 15.5, 11), item(6, 1, -4)],
-  tall: [item(1, 9.5, 21), item(2, -9.5, 23), item(3, 1, 27.5), item(4, -10, 33, "L"), item(5, 9.5, 34), item(6, 0, 38)],
-};
-const SHOW_LIT = new Set([1, 2, 3, 5]);
 const NONE: ReadonlySet<number> = new Set();
 
 export function Play() {
@@ -68,8 +52,7 @@ export function Play() {
   const t = PLAY[lang];
   const calm = useReducedMotion();
   const [kept, setKept] = useState(readSettings);               // this device's own settings
-  const [page, setPage] = useState<Me | null>(null);            // the family page on this device, if there is one
-  const [chosen, setChosen] = useState<{ plan: Plan; used: boolean } | null>(null);  // the round their therapist chose
+  const family = useFamily();                                   // the family page on this device, and the round their therapist chose
   const [sheet, setSheet] = useState(false);
   const [live, setLive] = useState(canDraw);                     // this device can draw the live table
   const [stage, setStage] = useState<Stage>("intro");
@@ -105,8 +88,7 @@ export function Play() {
   const later = (ms: number, f: () => void) => { timers.current.push(window.setTimeout(f, ms)); };
   // Before a round, the settings it will have; during and after one, the settings it has.
   const before = stage === "intro" || stage === "practice" || stage === "check";
-  const set = withPlan(kept, chosen && chosen.used !== before ? chosen.plan : null);
-  const waiting = chosen && !chosen.used ? chosen.plan : null;
+  const { waiting } = family, set = withPlan(kept, before ? waiting : family.playing);
   const drawing = !live || set.view === "drawing", playing = stage === "practice" || stage === "task";
   const ob = OBJECTS[set.theme], lamps = set.theme === "lamps";
 
@@ -117,10 +99,6 @@ export function Play() {
     return n;
   });
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
-  useEffect(() => {
-    const auth = getKey();
-    if (auth) api<Me>("/me", { auth }).then((me) => { setPage(me); if (me.plan) setChosen({ plan: me.plan, used: false }); }, () => { /* offline, or the page is gone: the usual round */ });
-  }, []);
 
   /** Rings the bell from a side. Large and clear rings louder; strong Feel neglect dulls the side it's about, as neglect can. */
   const ring = (from: Side | null) => play("bell", from === null ? 0 : from === "R" ? 1 : -1, BELL_GAIN[set.bellVolume] * (set.large ? 1.7 : 1) * (set.neglect === "strong" && from === set.side ? 0.4 : 1));
@@ -159,13 +137,8 @@ export function Play() {
 
   function startRound() {
     change({ practice: false });
-    const use = withPlan(kept, waiting);                         // the therapist's choice is for one round
-    setChosen(waiting && { plan: waiting, used: true });
-    const e = new PurnaEngine({
-      seed: Math.floor(Math.random() * 1e6), ...(waiting ? { preset: waiting.preset, hintDelayS: waiting.hintDelayS } : nextRound(use.level, readPlayed(), page?.sessions)),
-      drift: false, far: false, side: use.side, theme: use.theme, bisect: use.bisect, large: use.large, input: use.dwell ? "dwell" : "pinch", priorActiveS: readActive(),
-      cueMode: use.cueMode, adaptiveDelay: use.adaptive, alertTone: use.alertTone, bellVolume: use.bellVolume, hand: use.hand, feedback: use.simple ? "simple" : "replay",
-    });
+    family.take();
+    const e = setTable(withPlan(kept, waiting), waiting, family.page?.sessions);
     if (checked) e.setSoundCheck(checked);
     engine.current = e;
     t0.current = performance.now();
@@ -184,8 +157,8 @@ export function Play() {
     const e = engine.current;
     if (!e || settled.current) return;
     settled.current = true;
-    const s = recordOf(e, started.current, makeSessionId(Date.now(), Math.random()));
-    try { sessionStorage.setItem(ACTIVE_KEY, String(Math.round(readActive() + e.activeSeconds(now())))); } catch { /* fine */ }
+    const s = recordOf(e, started.current, makeSessionId(Date.now(), Math.random()), "web");
+    addActive(e.activeSeconds(now()));
     savePlayed(s, false);
     setSession(s);
     setPaused(false);
@@ -325,7 +298,7 @@ export function Play() {
     const e = engine.current;
     if (!e || !session) return;
     e.setComfort(c);
-    const s = recordOf(e, started.current, session.sessionId);
+    const s = recordOf(e, started.current, session.sessionId, "web");
     savePlayed(s, true);
     setSession(s);
     setComfort(c);
@@ -364,8 +337,7 @@ export function Play() {
   const search = useSearch(session, stage === "result" && !!place, calm || comfort === "dizzy");
   const near = session?.near, found = near ? near.leftHits + near.rightHits : 0, whole = near ? near.leftTotal + near.rightTotal : 0;
   const simple = session?.settings.feedback === "simple";
-  const step = stage === "result" && !waiting ? stepAfter(kept.level, readPlayed(), page?.sessions) : null;
-  const restDue = !!session && readActive() >= 600;
+  const step = stage === "result" && !waiting ? stepAfter(kept.level, readPlayed(), family.page?.sessions) : null;
   const seenCue = set.cueMode === "sound" || cue === "centre" ? "none" : cue;
   const lineAt = lines.findIndex((l) => l.mark === null), halving = stage === "task" && phase === "bisect";
   const words = halving ? (lineAt < 0 ? "All marked. Tap a line to move its mark." : `Line ${lineAt + 1} of ${lines.length}. Tap its middle.`) : says;
@@ -400,6 +372,7 @@ export function Play() {
   );
 
   return (
+    <LangContext.Provider value={lang}>
     <div lang={lang} data-stage={stage} className={cn("band-night relative flex min-h-dvh flex-col", stage !== "intro" && stage !== "result" && "h-dvh overflow-hidden")}>
       <a href="#main" className="sr-only z-[60] rounded-xl bg-card px-4 py-3 font-semibold text-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3">{site.nav.skip}</a>
       {(stage === "intro" || stage === "result") && (
@@ -423,7 +396,7 @@ export function Play() {
           </div>
           {stage === "result" && !drawing && (
             <div className="mt-3.5 flex items-center justify-between gap-x-6 gap-y-2 max-sm:flex-wrap">
-              <p className="m-0 text-[16px] text-night-muted">{t.seeLine}{found < whole && <> {t.seeMissed}</>}</p>
+              <p className="m-0 text-[16px] text-night-muted">{!!session?.near.events.length && <>{t.seeLine} </>}{found < whole && t.seeMissed}</p>
               <Button id="play-back" variant="night" onClick={search.replay}><PlayIcon />{t.replay}</Button>
             </div>
           )}
@@ -440,7 +413,7 @@ export function Play() {
                 {waiting && (
                   <p id="play-chosen" className="m-0 mt-5 text-[17px] leading-normal">
                     {t.chosen(presetName(waiting.preset, lang), waiting.hintDelayS)}{" "}
-                    <button id="play-usual" type="button" className="cursor-pointer rounded-sm border-0 bg-transparent p-0 text-link underline underline-offset-4 outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring" onClick={() => { setChosen(null); document.getElementById("play-start")?.focus(); }}>{t.usual}</button>
+                    <button id="play-usual" type="button" className="cursor-pointer rounded-sm border-0 bg-transparent p-0 text-link underline underline-offset-4 outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring" onClick={() => { family.drop(); document.getElementById("play-start")?.focus(); }}>{t.usual}</button>
                   </p>
                 )}
                 {set.cueMode !== "light" && <p className="m-0 mt-7 flex gap-2.5 text-[16px] leading-normal text-night-muted"><Volume2 className="mt-0.5 size-5 shrink-0" aria-hidden="true" />{t.sound(set.side)}</p>}
@@ -491,23 +464,7 @@ export function Play() {
           </>
         )}
 
-        {stage === "feel" && (comfort === "dizzy" ? (
-          <Over>
-            <Alert id="dizzy-advice" variant="danger" className="max-w-[40rem] p-6 text-left text-[19px]">{t.dizzyB}</Alert>
-            <Button id="play-see" size="lg" variant="night" onClick={() => setStage("result")}>{t.see}</Button>
-          </Over>
-        ) : (
-          <Over id="comfort-card">
-            <h2 id="feel-h" tabIndex={-1} className="display m-0 text-[clamp(32px,4.6vw,50px)] leading-tight text-balance outline-none">{t.feelH}</h2>
-            <div role="group" aria-labelledby="feel-h" className="mt-3 flex w-full max-w-[44rem] flex-col gap-3 sm:flex-row">
-              {(["fine", "tired", "dizzy"] as Comfort[]).map((c) => (
-                <Button key={c} id={`comfort-${c}`} variant="night" className="h-auto min-h-[84px] flex-1 gap-4 rounded-2xl bg-black/45 px-5 text-[22px] whitespace-normal sm:min-h-[150px] sm:flex-col sm:gap-3 [&_svg]:size-11 sm:[&_svg]:size-14" onClick={() => felt(c)}>
-                  <Face feel={c} />{t[c]}
-                </Button>
-              ))}
-            </div>
-          </Over>
-        ))}
+        {stage === "feel" && <Feel t={t} comfort={comfort} onFelt={felt} onSee={() => setStage("result")} />}
 
         {stage === "check" && check && (
           <Over id="sound-check" lang="en">
@@ -525,55 +482,20 @@ export function Play() {
           </Over>
         )}
 
-        {stage === "result" && session && near && (
+        {stage === "result" && session && (
           <>
-            <div className="play-head flex flex-col gap-3">
-              <h1 id="result-h" tabIndex={-1} className="display m-0 text-[clamp(31px,3.5vw,46px)] leading-[1.1] text-balance outline-none">
-                {simple ? <span id="play-simple">{t.simple(found, found === whole)}</span> : found === whole ? t.all : found === 0 ? t.none : t.result(near.leftHits, near.leftTotal, near.rightHits, near.rightTotal)}
-              </h1>
-              {comfort === "tired" && <p className="m-0 text-[18px] text-night-muted">{t.tiredB}</p>}
-              {comfort === "fine" && step && <p className="m-0 text-[18px] text-night-muted">{step === "more" ? t.more : t.fewer}</p>}
-              {comfort === "dizzy" && <Alert variant="danger">{t.dizzyB}</Alert>}
-            </div>
-            <div className="play-rest flex flex-col gap-6">
+            <ResultHead session={session} comfort={comfort} step={step} lang={lang} />
+            <ResultRest session={session} comfort={comfort} lang={lang} known={family.page?.patient.name} onAgain={begin}>
               {set.neglect !== "off" && (
                 <Alert variant="warn" id="neglect-explained" lang="en" className="text-[16px]"><Eye aria-hidden="true" /><NeglectNote session={session} strong={set.neglect === "strong"} one={ob.one} /></Alert>
               )}
-              {restDue && comfort !== "dizzy" && <Alert id="break-due">{t.rest}</Alert>}
-              <div className="flex flex-wrap gap-3">
-                {comfort !== "dizzy" && <Button id="play-again" size="xl" variant="flame" onClick={begin}><RotateCcw className="!size-5" />{t.again}</Button>}
-                <Button id="play-doctor" size="xl" variant="night" asChild><a href="/doctor#played" className="no-underline"><Stethoscope className="!size-5" />{t.therapist}</a></Button>
-              </div>
-              <SaveCard key={session.sessionId} session={session} t={t} known={page?.patient.name} />
-              <details id="play-numbers" className="group rounded-2xl border border-border px-5 sm:px-6">
-                <summary className="flex min-h-14 cursor-pointer items-center justify-between gap-4 text-[18px] font-semibold">{t.numbers}<ChevronRight className="size-5 transition-transform group-open:rotate-90" aria-hidden="true" /></summary>
-                <dl id="play-measures" className="m-0 grid gap-2.5 pb-5">
-                  {(lang === "en" ? measures(session) : measuresIn(session, lang)).map((m) => (
-                    <div key={m.label} className="flex justify-between gap-5 border-t border-border pt-2.5 text-[16px]"><dt className="text-night-muted">{m.label}</dt><dd className="m-0 text-right font-semibold tabular-nums">{m.value}</dd></div>
-                  ))}
-                </dl>
-                {session.bisection && (
-                  <p id="bisect-note" lang="en" className="m-0 pb-5 text-[15px] text-night-muted">
-                    Line halving: the middles were marked {bisectWords(session.bisection.meanDevPct).toLowerCase()} on average. People with {sideWord(set.side)} neglect often mark toward the {set.side === "R" ? "left" : "right"}. It's a trend to watch, never a pass or fail.
-                  </p>
-                )}
-              </details>
-              <p className="m-0 text-[15px] text-night-muted">{STRINGS[lang].notDiagnosis}</p>
-            </div>
+            </ResultRest>
           </>
         )}
       </main>
       <SettingsSheet open={sheet} onOpenChange={setSheet} value={kept} onChange={change} chosen={!!waiting} live={live} onCheck={startCheck} checked={checked} />
     </div>
-  );
-}
-
-/** Words in front of the dimmed table. */
-function Over({ id, role, labelled, lang, onKeyDown, children }: { id?: string; role?: string; labelled?: string; lang?: string; onKeyDown?: (e: KeyboardEvent) => void; children: ReactNode }) {
-  return (
-    <div id={id} role={role} aria-labelledby={labelled} lang={lang} onKeyDown={onKeyDown} className="absolute inset-0 z-20 animate-[fade-in_.3s_ease-out] overflow-y-auto bg-[rgb(13_9_7/0.78)]">
-      <div className="flex min-h-full flex-col items-center justify-center gap-4 px-5 py-8 text-center">{children}</div>
-    </div>
+    </LangContext.Provider>
   );
 }
 
