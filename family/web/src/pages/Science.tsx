@@ -1,5 +1,6 @@
 // What's known, what we measure, and what nobody knows yet. In English, with a link behind every claim (docs/10-RESEARCH.md).
 import type { ReactNode } from "react";
+import { Cut } from "@/components/site/cut";
 import { LineTest } from "@/components/site/line-test";
 import { H2, Lede, PageHead, Panel, Section } from "@/components/site/parts";
 import { SiteFrame } from "@/components/site/site";
@@ -36,12 +37,26 @@ export function Science() {
             <div className="mt-7 flex max-w-[54ch] flex-col gap-5 text-[20px]">
               <p className="m-0">Spatial neglect is a problem of attention, not of sight. After a stroke on one side of the brain, a person stops noticing the opposite side of the world: of the room, of the plate, sometimes of their own body.</p>
               <p className="m-0">It follows roughly 4 in 10 strokes on the right side of the brain and 2 in 10 on the left. <A to="https://ueaeprints.uea.ac.uk/id/eprint/78250/1/Accepted_Manuscript.pdf">UEA review</A></p>
+              <p className="m-0">It costs people their homes. After a stroke, those with neglect are half as likely to go back home as others hit as hard, and need three times as much looking after. <A to="https://pmc.ncbi.nlm.nih.gov/articles/PMC9421660">2022 review</A></p>
               <p className="m-0">Many don’t know they have it. That makes it hard to work on, and hard to live with. <A to="https://pmc.ncbi.nlm.nih.gov/articles/PMC3039433">Kortte and Hillis</A></p>
             </div>
           </div>
           <div className="rounded-3xl bg-card p-6 md:rounded-[40px] md:p-10"><LineTest /></div>
         </div>
       </Panel>
+      <Section labelledBy="plate-h">
+        <div className="grid items-center gap-x-16 gap-y-10 lg:grid-cols-[1fr_1.15fr]">
+          <Cut name="plate" alt="A plate with only its right half eaten." className="mx-auto w-[86%] max-w-[440px]" />
+          <div>
+            <H2 id="plate-h">The plate is real</H2>
+            <div className="mt-7 flex max-w-[56ch] flex-col gap-5 text-[20px]">
+              <p className="m-0">People who are severely affected eat from only one side of it. <A to="https://pmc.ncbi.nlm.nih.gov/articles/PMC4602245">Li and Malhotra, Practical Neurology, 2015</A></p>
+              <p className="m-0">Turning helps because the food isn’t the problem, the side is. Oliver Sacks wrote about a woman who had learned to turn herself right round in her chair until the missing half came into view (“Eyes Right!”, in <i>The Man Who Mistook His Wife for a Hat</i>, 1985).</p>
+              <p className="m-0">But nobody can turn a street, a page or a room for them. That’s what practice is for.</p>
+            </div>
+          </div>
+        </div>
+      </Section>
       <Section labelledBy="measure-h">
         <H2 id="measure-h">What a round measures</H2>
         <Lede className="mt-6">The task is a cancellation test, moved from paper to a table: find every whole one, leave the broken ones.</Lede>
