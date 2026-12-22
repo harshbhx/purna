@@ -8,7 +8,8 @@ one is made simpler here (about 1,500 triangles) and its pictures are baked into
 left isn't baked: Models.ts paints it on, the same as on the shapes made in code. A thing without a file keeps its coded shape.
 
 What's broken has to be plain from a chair, by its shape alone (docs/12-LENS-REDESIGN.md section 5): the gap is about 140 degrees of the
-rim, turned toward the person, all of it in its own half. Bowls are cut and apples are bitten here, by that rule.
+rim, turned toward the person, all of it in its own half. A model's own break is used when it's that big (BIG_ENOUGH). When it isn't, the
+bowl is cut or the apple is bitten here, by that rule, and the line printed at the end says so.
 """
 import base64, ctypes, io, json, struct, sys
 from pathlib import Path
@@ -33,6 +34,7 @@ GLOW = {"apples": 0.4}  # red is a dark colour to a see-through display: its sha
 SHINE = {"apples": 0.8, "cups": 0.3}  # a small highlight, where the light from the left meets the eyes (LIGHT and SEEN_FROM in Shapes.ts)
 PETAL_LIT, HEART_LIT = (1, 0.7, 0.1), (0.84, 0.72, 1)  # a daisy that's found, as in Shapes.ts
 GAP, TOWARD = 1.2, 0.35  # as in Shapes.ts: half of the missing piece, and its turn toward the person, in radians
+BIG_ENOUGH = 110  # degrees round the thing that have to be missing
 # Bowls: the knife starts this far from the middle (in widths), goes down to the oil or to a share of the wall, and the rim's pale line.
 BOWLS = {"lamps": dict(inner=0.29, to=None, pale=(1, 0.79, 0.58)), "cups": dict(inner=0.20, to=0.32, pale=(1, 0.93, 0.83))}
 rng = np.random.default_rng(3)
@@ -125,6 +127,14 @@ def wall(theme, skin, width):
     """How high the rim is, and how far down the gap goes: to just above the oil, or to its share of the wall."""
     V = skin[0] / width; r = np.hypot(V[:, 0], V[:, 2]); rim = float(np.percentile(V[r > 0.4, 1], 99.5)); share = BOWLS[theme]["to"]
     return rim, share * rim if share else float(np.median(V[(r > 0.16) & (r < 0.3) & (skin[1][:, 1] > 0.9), 1])) + 0.01
+
+
+def gone(theme, whole, m, width):
+    """How many degrees round it a broken one has lost: of its rim for a bowl, of its side for an apple."""
+    def edge(q):
+        P = q["P"] / width; V = np.concatenate([P, P[q["F"]].mean(1)]); r = np.hypot(V[:, 0], V[:, 2]); at = (np.degrees(np.arctan2(V[:, 2], V[:, 0])) % 360 // 6).astype(int)
+        on, size = (r > 0.33, V[:, 1]) if theme in BOWLS else (np.abs(V[:, 1] - 0.5) < 0.2, r); out = np.zeros(60); np.maximum.at(out, at[on], size[on]); return out
+    return 6 * int((edge(m) < 0.85 * edge(whole)).sum())
 
 
 def broken(m, side, width, rim, floor, inner):
@@ -241,8 +251,11 @@ def main(folder):
         if theme == "flowers": meshes, skin = tipped(meshes, skin)
         rim, floor = wall(theme, skin, width) if theme in BOWLS else (0, 0); full, worn = meshes["whole"], skin
         if theme == "cups": meshes["whole"], skin = emptied(full, skin, width)
-        if theme in BOWLS: meshes.update({look: broken(meshes["whole"], look[-1], width, rim, floor, BOWLS[theme]["inner"]) for look in ("brokenL", "brokenR")})
-        if theme == "apples": meshes.update({look: bitten(meshes["whole"], look[-1], width) for look in ("brokenL", "brokenR")})
+        ours = []
+        if theme != "flowers":
+            for look in ("brokenL", "brokenR"):  # a broken cup is empty too, so it's always cut from the empty one
+                if theme != "cups" and gone(theme, meshes["whole"], meshes[look], width) >= BIG_ENOUGH: continue
+                meshes[look] = broken(meshes["whole"], look[-1], width, rim, floor, BOWLS[theme]["inner"]) if theme in BOWLS else bitten(meshes["whole"], look[-1], width); ours.append(look)
         low = {look: simpler(m, width, TRIANGLES if look == "whole" else TRIANGLES + 250, skin, SHINE.get(theme, 0)) for look, m in meshes.items()}
         if theme == "cups": low["found"] = simpler(full, width, TRIANGLES, worn, SHINE["cups"])
         top = np.percentile(skin[2].max(1), 97)
@@ -250,7 +263,7 @@ def main(folder):
         low["found"] = found(theme, low.get("found") or low["whole"], width)
         for m in low.values(): m["C"], m["glow"] = np.minimum(1, m["C"] + m["gleam"][:, None]), np.maximum(m["glow"], m["gleam"])
         out[theme] = {look: pack(low[look], width) for look in ("whole", "found", "brokenL", "brokenR")}
-        print(f"{theme}: " + ", ".join(f"{look} {len(m['F'])} triangles" for look, m in low.items()) + f", {sum(map(len, out[theme].values())) // 1024} kB")
+        print(f"{theme}: " + ", ".join(f"{look} {len(m['F'])} triangles" for look, m in low.items()) + f", {sum(map(len, out[theme].values())) // 1024} kB" + (f"; {' and '.join(ours)} cut here" if ours else ""))
     text = ["// Made by tools/scripts/models.py: don't edit. The things on the table as they were modelled in Blender, packed so the Lens needs",
             "// no imported files (Models.ts reads them). A thing that isn't here uses the shape made in code (Shapes.ts).",
             'import { Theme } from "../Core/PurnaTypes";', "",
