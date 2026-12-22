@@ -19,8 +19,9 @@ const LEAVES: Record<GoneId, number> = { phone: 2400, tea: 4600, pills: 7000, gl
 
 /** Where things lie on the table, in percent of its width and height: across, down, how wide, and how far it's turned. */
 const PLACES: Record<GoneId, { x: number; y: number; w: number; r: number; cut: "mug" | "glasses" | "pills" | "phone" }> = {
-  tea: { x: 33, y: 27, w: 17, r: -14, cut: "mug" }, glasses: { x: 13.5, y: 25, w: 18, r: -10, cut: "glasses" }, pills: { x: 32, y: 74, w: 13.5, r: 12, cut: "pills" }, phone: { x: 14.5, y: 68, w: 10, r: -8, cut: "phone" },
+  tea: { x: 36, y: 27, w: 20, r: 0, cut: "mug" }, glasses: { x: 14, y: 22, w: 21, r: -7, cut: "glasses" }, pills: { x: 37, y: 74, w: 8.6, r: 9, cut: "pills" }, phone: { x: 14.5, y: 67, w: 12.4, r: -6, cut: "phone" },
 };
+const BERRIES_OF = ["berry", "berry2", "berry3"] as const;
 /** The berries roll about a little, so they have to be watched: where each one starts, in percent of the bowl's side. */
 const BOWL: [number, number][] = [[50, 24], [68, 32], [31, 34], [50, 43], [75, 51], [25, 53], [41, 58], [59, 61], [70, 71], [32, 73], [50, 78]];
 
@@ -51,16 +52,16 @@ export function Notice() {
           const p = PLACES[id], away = gone.has(id);
           return (
             <div key={id} className="absolute -translate-1/2" style={{ left: `${p.x}%`, top: `${p.y}%`, width: `${p.w}%` }}>
-              <div style={{ rotate: `${p.r}deg` }} className={cn("transition-opacity ease-linear", step === "count" || step === "ask" ? "duration-[2100ms]" : "duration-500", away && !shown && "opacity-0", shown && "opacity-30 grayscale")}><Cut name={p.cut} eager className="w-full" /></div>
+              <div style={{ rotate: `${p.r}deg` }} className={cn("transition-opacity ease-linear", step === "count" || step === "ask" ? "duration-[2100ms]" : "duration-500", away && !shown && "opacity-0", shown && "opacity-30 grayscale")}><Cut name={p.cut} sizes="(min-width: 1024px) 16vw, 24vw" className="w-full" /></div>
               {shown && <span aria-hidden="true" className="absolute top-1/2 left-1/2 -translate-1/2 animate-[fade-in_400ms_ease-out_both] rounded-full bg-[#2a1140] px-3 py-1.5 text-[clamp(13px,1.3vw,18px)] leading-tight font-semibold whitespace-nowrap text-white" style={{ animationDelay: `${300 + i * 260}ms` }}>{n.names[id]}</span>}
             </div>
           );
         })}
-        <div className="absolute top-1/2 left-[72%] w-[43%] -translate-1/2">
-          <Cut name="berries" eager className="w-full" />
+        <div className="absolute top-1/2 left-[74%] w-[41%] -translate-1/2">
+          <Cut name="bowl" sizes="(min-width: 1024px) 30vw, 45vw" className="w-full" />
           {BOWL.map(([x, y], i) => (
-            <div key={i} className="absolute w-[13.5%] -translate-1/2" style={{ left: `${x}%`, top: `${y}%` }}>
-              <div className={cn(step === "count" && !calm && "berry-rolls")} style={{ animationDelay: `${-i * 0.73}s`, animationDuration: `${3.6 + (i % 4) * 0.7}s` }}><Cut name="berry" eager className="w-full" /></div>
+            <div key={i} className="absolute w-[11.5%] -translate-1/2" style={{ left: `${x}%`, top: `${y}%` }}>
+              <div className={cn(step === "count" && !calm && "berry-rolls")} style={{ animationDelay: `${-i * 0.73}s`, animationDuration: `${3.6 + (i % 4) * 0.7}s` }}><Cut name={BERRIES_OF[i % 3]} sizes="90px" className="w-full" /></div>
             </div>
           ))}
         </div>

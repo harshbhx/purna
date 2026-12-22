@@ -18,6 +18,7 @@ import { inHeadset, startHref } from "@/lib/start";
 import type { KitName } from "@/lib/kit";
 
 const SIGN_PICTURE: Record<SignId, KitName> = { plate: "plate", tea: "mug", pills: "pills", book: "book", clock: "clock", daisy: "drawing" };
+const SIGN_WIDTH: Record<SignId, string> = { plate: "w-[60%]", tea: "w-[48%]", pills: "w-[24%]", book: "w-[76%]", clock: "w-[56%]", daisy: "w-[44%]" };
 /** An example of twelve rounds: found on the left of six, and on the right of six. It goes up and down, as real ones do. */
 const GARDEN: [number, number][] = [[1, 6], [2, 6], [1, 5], [3, 6], [2, 6], [3, 6], [4, 6], [3, 6], [5, 6], [4, 6], [5, 6], [6, 6]];
 
@@ -97,7 +98,7 @@ function Hero() {
             <p id="honest-label" className="m-0 mt-1.5 max-w-[46ch] text-[18px]">{h.honest}</p>
           </div>
           <div className="relative -mx-5 mt-8 -mb-[34%] md:mx-0 lg:mt-0 lg:-mr-[13%] lg:mb-0">
-            <Cut name="plate" alt={h.picture} eager className="mx-auto w-[118%] max-w-none -translate-x-[9%] md:w-[88%] md:translate-x-0 lg:w-[112%]" />
+            <Cut name="plate" alt={h.picture} eager sizes="(min-width: 1024px) 50vw, 100vw" className="mx-auto w-[96%] md:w-[80%] lg:w-[104%]" />
           </div>
         </div>
       </div>
@@ -141,7 +142,7 @@ function Signs() {
         {SIGN_IDS.map((id) => (
           <li key={id}>
             <div className="grid aspect-[5/4] place-items-center overflow-clip rounded-3xl bg-dusk md:rounded-[40px] dark:bg-night-raised">
-              <Cut name={SIGN_PICTURE[id]} className={id === "book" ? "w-[86%]" : id === "plate" ? "w-[74%]" : id === "tea" ? "w-[58%]" : id === "pills" ? "w-[62%]" : "w-[62%]"} />
+              <Cut name={SIGN_PICTURE[id]} sizes="(min-width: 1024px) 28vw, 45vw" className={SIGN_WIDTH[id]} />
             </div>
             <p className="m-0 mt-4 max-w-[30ch] text-[18px] leading-[1.4] font-semibold md:text-[21px]">{s.list[id]}</p>
           </li>
@@ -201,7 +202,7 @@ function Who() {
       <a href="/for-families" className="panel on-petal group flex min-h-[420px] flex-col justify-between gap-10 p-7 text-foreground no-underline md:min-h-[540px] md:p-12">
         <div><h2 className="display m-0 max-w-[12ch] text-[clamp(36px,4.2vw,60px)]">{w.familiesT}</h2><p className="m-0 mt-5 max-w-[36ch] text-[20px]">{w.familiesB}</p></div>
         <span className="text-[21px] font-semibold underline decoration-2 underline-offset-[7px] group-hover:decoration-marigold">{w.familiesL}</span>
-        <Cut name="mug" className="absolute -right-[7%] -bottom-[10%] -z-10 w-[52%] rotate-[24deg]" />
+        <Cut name="mug" sizes="30vw" className="!absolute right-[-3%] bottom-[-3%] -z-10 w-[46%]" />
       </a>
       <a href="/for-therapists" className="panel on-night group flex min-h-[420px] flex-col justify-between gap-10 p-7 no-underline md:min-h-[540px] md:p-12">
         <div><h2 className="display m-0 max-w-[12ch] text-[clamp(36px,4.2vw,60px)] text-white">{w.therapistsT}</h2><p className="m-0 mt-5 max-w-[38ch] text-[20px] text-night-muted">{w.therapistsB}</p></div>

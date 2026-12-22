@@ -194,6 +194,8 @@
   /* A focused element is never hidden under the sticky header (WCAG 2.2, focus not obscured). */
   html { scroll-padding-top: 6rem; }
   ::selection { background: var(--marigold); color: var(--night); }
+  /* Until another language has loaded (public/theme.js). */
+  html[data-wait] #root { visibility: hidden; }
 }
 
 @layer components {
@@ -422,3 +424,7 @@ a.term:hover, a.term:focus-visible { text-decoration-style: solid; text-decorati
 @keyframes mark-lights { 0%, 100% { opacity: 1; } 25% { opacity: 0.18; } }
 a:hover > .logo .mark-lit { animation: mark-lights 640ms ease-out both; animation-delay: calc(var(--i, 0) * 90ms); }
 @media (prefers-reduced-motion: reduce) { .petal-opens, a:hover > .logo .mark-lit { animation: none; } }
+
+/* The berries in the breakfast test drift about, so they have to be watched. */
+.berry-rolls { animation: berry-rolls 4s ease-in-out infinite; }
+@keyframes berry-rolls { 0%, 100% { translate: 0 0; } 22% { translate: 24% -13%; } 48% { translate: -9% 21%; } 74% { translate: -23% -9%; } }

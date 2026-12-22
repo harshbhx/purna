@@ -1,4 +1,5 @@
 // What the name means, who makes Purna, what it holds to, and what the people who study neglect said about it. In English.
+import { Cut } from "@/components/site/cut";
 import { useEffect, useState } from "react";
 import { H2, Lede, Panel, Section } from "@/components/site/parts";
 import { SiteFrame, useSite } from "@/components/site/site";
@@ -64,7 +65,7 @@ export function About() {
             <Lede className="mt-6">Ask someone with left neglect to copy a daisy, and they will often draw petals only on its right. It’s one of the oldest bedside tests for neglect. Purna’s flower has both sides: the petals on the left are the ones that are lit.</Lede>
             <p className="m-0 mt-5 max-w-[52ch] text-[20px] text-muted-foreground md:text-[22px]">Every round grows one too. Each petal is something they found, in the direction it stood.</p>
           </div>
-          <picture><source type="image/avif" srcSet="/media/kit/drawing.avif" /><img src="/media/kit/drawing.webp" alt="A pencil drawing of a daisy with petals only on its right side." width={900} height={900} loading="lazy" className="mx-auto block h-auto w-full max-w-[420px]" /></picture>
+          <Cut name="drawing" alt="A pencil drawing of a daisy with petals only on its right side." sizes="(min-width: 1024px) 34vw, 80vw" className="mx-auto w-[78%] max-w-[460px]" />
         </div>
       </Section>
       <Panel on="night" labelledBy="story-h">
