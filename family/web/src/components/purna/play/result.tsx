@@ -35,7 +35,7 @@ export function Result({ session, comfort, step, lang, known, calm, onAgain, tab
     <div id="play-result" className="flex flex-col gap-16 md:gap-24">
       <section aria-labelledby="result-h" className="grid items-center gap-x-16 gap-y-10 lg:grid-cols-[1.08fr_1fr]">
         <RoundFlower petals={petals} left={[n.leftHits, n.leftTotal]} right={[n.rightHits, n.rightTotal]} label={sentence} blooms={!calm}
-          words={{ left: t.left, right: t.right, of: STRINGS[lang].ofN }} className="mx-auto w-full max-w-[640px]" />
+          words={{ left: t.left, right: t.right, of: STRINGS[lang].ofN }} className="mx-auto w-full max-w-[500px]" />
         <div className="flex flex-col items-start gap-5">
           <h1 id="result-h" tabIndex={-1} className="display m-0 text-[clamp(34px,4.1vw,56px)] leading-[1.05] text-balance outline-none">
             {simple ? <span id="play-simple">{sentence}</span> : sentence}

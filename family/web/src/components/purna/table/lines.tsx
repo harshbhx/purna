@@ -56,26 +56,26 @@ export function Lines({ lines, side, neglect, large, onMark, undone, keys }: {
     <svg viewBox={`${-W / 2 - 5} ${-D / 2 - 3} ${W + 10} ${D + 6}`} className="m-auto block h-auto max-h-full w-full cursor-crosshair select-none"
       onClick={(e) => { const p = point(e), i = p ? meant(p.y) : -1; if (p && i >= 0) onMark(i, reach(lines[i], p.x)); }}
       onMouseMove={(e) => { const p = point(e); if (p && line) setMarker(reach(line, p.x)); }}>
-      <rect x={-W / 2} y={-D / 2} width={W} height={D} rx="2" fill="#2a1a12" />
+      <rect x={-W / 2} y={-D / 2} width={W} height={D} rx="2" fill="#3b1f58" />
       {lines.map((l, i) => (
         <g key={i} opacity={i === now ? 1 : l.mark !== null ? 0.6 : 0.12}>
-          <line x1={l.x0} x2={l.x1} y1={l.u} y2={l.u} stroke="#f6ede1" strokeWidth={large ? 0.9 : 0.6} strokeLinecap="round" />
-          {l.mark !== null && <line x1={l.mark} x2={l.mark} y1={l.u - 1.6} y2={l.u + 1.6} stroke="#ffb347" strokeWidth=".5" />}
+          <line x1={l.x0} x2={l.x1} y1={l.u} y2={l.u} stroke="#ffffff" strokeWidth={large ? 0.9 : 0.6} strokeLinecap="round" />
+          {l.mark !== null && <line x1={l.mark} x2={l.mark} y1={l.u - 1.6} y2={l.u + 1.6} stroke="#ffb11a" strokeWidth=".5" />}
         </g>
       ))}
       {line && marker !== null && (
         <g pointerEvents="none">
-          <line x1={marker} x2={marker} y1={line.u - 2.4} y2={line.u + 2.4} stroke="#ffb347" strokeWidth=".45" />
-          <circle cx={marker} cy={line.u - 3} r=".7" fill="#ffb347" />
+          <line x1={marker} x2={marker} y1={line.u - 2.4} y2={line.u + 2.4} stroke="#ffb11a" strokeWidth=".45" />
+          <circle cx={marker} cy={line.u - 3} r=".7" fill="#ffb11a" />
         </g>
       )}
       {neglect !== "off" && (
         <>
           <defs>
             <linearGradient id="lines-fade" x1={side === "R" ? "1" : "0"} x2={side === "R" ? "0" : "1"} y1="0" y2="0">
-              <stop offset="0" stopColor="#120d0a" stopOpacity={strong ? 0.95 : 0.75} />
-              <stop offset={far - 0.25} stopColor="#120d0a" stopOpacity={strong ? 0.8 : 0.4} />
-              <stop offset={far} stopColor="#120d0a" stopOpacity="0" />
+              <stop offset="0" stopColor="#1f1030" stopOpacity={strong ? 0.95 : 0.75} />
+              <stop offset={far - 0.25} stopColor="#1f1030" stopOpacity={strong ? 0.8 : 0.4} />
+              <stop offset={far} stopColor="#1f1030" stopOpacity="0" />
             </linearGradient>
           </defs>
           <rect x={-W / 2} y={-D / 2} width={W} height={D} fill="url(#lines-fade)" pointerEvents="none" />
