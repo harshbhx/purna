@@ -10,7 +10,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const [src, out] = process.argv.slice(2).map((p) => resolve(p));
-const code = join(resolve(dirname(fileURLToPath(import.meta.url)), "..", ".."), "web", "src", "components", "site", "lamp-table");
+const web = join(resolve(dirname(fileURLToPath(import.meta.url)), "..", ".."), "web", "src"), code = join(web, "components", "site", "lamp-table");
 /** Where each finished picture goes, and how its lights are mixed. */
 const SHOTS = [
   { scene: "lamps", file: "how/lamps", moon: 1, beam: 0, reach: 0 },
@@ -18,7 +18,7 @@ const SHOTS = [
   { scene: "search", file: "how/search", moon: 1, beam: 0, reach: 0 },
   { scene: "day", file: "devices/table-by-day", moon: 1, beam: 0, reach: 0 },
 ];
-const { outputFiles } = await build({ stdin: { contents: `import { Stage } from "./stage"; window.Stage = Stage;`, resolveDir: code, loader: "ts" }, bundle: true, format: "iife", write: false });
+const { outputFiles } = await build({ stdin: { contents: `import { Stage } from "./stage"; window.Stage = Stage;`, resolveDir: code, loader: "ts" }, alias: { "@": web }, bundle: true, format: "iife", write: false });
 const server = createServer((q, r) => {
   const p = new URL(q.url, "http://x").pathname;
   if (p === "/") { r.setHeader("content-type", "text/html"); return r.end("<!doctype html><script src=/stage.js></script>"); }
