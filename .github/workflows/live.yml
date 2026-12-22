@@ -33,7 +33,7 @@ jobs:
       - name: Every page answers
         run: |
           # -L: while a saved version is live (family/versions), today's pages send people to it.
-          for p in / /play /install /docs /doctor /join /hackathon; do
+          for p in / /for-families /for-therapists /science /devices /about /updates /brand /guides /guides/what-is-spatial-neglect /docs /docs/safety /docs/privacy /play /xr /family /doctor /join /install /hackathon /sitemap.xml /robots.txt; do
             code=$(curl -sL -o /dev/null -w '%{http_code}' "https://purna.byharsh.cv$p")
             echo "$p $code"; [ "$code" = 200 ] || { echo "::error::$p returned $code"; exit 1; }
           done
