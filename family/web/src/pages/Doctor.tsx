@@ -211,7 +211,7 @@ export function Doctor() {
       {data && printing && <SummarySheet name={data.patient.name} sessions={data.sessions} plan={plan} notes={notes} note={isPlayed() && playedSessions().length > 0 ? "Played in a web browser at purna.byharsh.cv/play, not on the glasses." : demo ? "Example: simulated sessions, not a real person." : undefined} />}
       <main id="main" tabIndex={-1} className="outline-none mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-8 sm:px-5 md:py-10">
         {error && <div id="out"><Alert variant="danger">{error}</Alert></div>}
-        {demo && data && <Alert id="demo-banner" variant="warn">{data.patient.name === "You" ? "Your sessions from Try the table, kept only in this browser tab. Nothing was sent anywhere." : "Example: simulated sessions from Purna’s test players, not a real person. Saving notes is switched off here."}</Alert>}
+        {demo && data && <Alert id="demo-banner" variant="warn">{data.patient.name === "You" ? "The rounds you played in this browser tab, the way a therapist would see them. Nothing was sent to show this." : "Example: simulated sessions from Purna’s test players, not a real person. Saving notes is switched off here."}</Alert>}
         {!error && !data && <p className="text-muted-foreground">Loading…</p>}
         {data && (
           <div id="view" className="flex flex-col gap-6">

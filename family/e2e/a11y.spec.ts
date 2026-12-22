@@ -85,15 +85,35 @@ for (const scheme of ["light", "dark"] as const) {
       await ctx.close();
     });
 
-    test("the table in the browser: setup, the task and the result", async ({ page }) => {
-      await page.goto("/play");
-      await scan(page, "play setup");
-      await page.getByRole("button", { name: "Start" }).click();
-      await expect(page.locator("#play-table")).toBeVisible();
-      await scan(page, "play task");
-      await page.locator("#play-finish").click();
-      await expect(page.getByRole("heading", { name: "Your search" })).toBeVisible();
-      await scan(page, "play result");
+    test("a round in the browser: every step, on the live table and on the drawing", async ({ page }) => {
+      test.setTimeout(120_000);
+      for (const view of ["table", "drawing"]) {
+        await page.goto("/play");
+        await page.evaluate((v) => localStorage.setItem("purna.settings", JSON.stringify({ view: v })), view);
+        await page.reload();
+        await expect(page.getByRole("button", { name: "Start" })).toBeVisible();
+        await scan(page, `${view}: before a round`);
+        await page.getByRole("button", { name: "Settings" }).click();
+        await expect(page.getByRole("dialog")).toBeVisible();
+        await scan(page, `${view}: settings`, "[role=dialog]");
+        await page.getByRole("button", { name: "Done" }).click();
+        await page.getByRole("button", { name: "Start" }).click();
+        await scan(page, `${view}: practice`);
+        await page.getByRole("button", { name: "Skip" }).click();
+        await expect(page.locator("[data-stage=task]")).toBeVisible();
+        await scan(page, `${view}: the round`);
+        await page.locator("#play-pause").click();
+        await scan(page, `${view}: paused`);
+        await page.locator("#play-finish").click();
+        await expect(page.locator("#feel-h")).toBeVisible();
+        await scan(page, `${view}: how it felt`);
+        await page.locator("#comfort-dizzy").click();
+        await scan(page, `${view}: feeling dizzy`);
+        await page.locator("#play-see").click();
+        await expect(page.locator("#result-h")).toBeVisible();
+        await page.getByText("All the numbers").click();
+        await scan(page, `${view}: the result`);
+      }
     });
 
     test("the example therapist view, with its new charts and context card", async ({ page }) => {
