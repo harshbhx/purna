@@ -3,7 +3,7 @@
 // same table from above, with your search drawn on it. Everything a therapist may want to change is in Settings, and
 // nothing leaves the browser unless you press Save.
 import { Bell, ChevronLeft, ChevronRight, Eye, Pause, Play as PlayIcon, RotateCcw, SlidersHorizontal, Stethoscope, Undo2, Volume2 } from "lucide-react";
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { Suspense, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Face } from "@/components/purna/play/face";
 import { SaveCard } from "@/components/purna/play/save-card";
 import { SettingsSheet } from "@/components/purna/play/settings-sheet";
@@ -12,6 +12,7 @@ import { Replay } from "@/components/purna/replay";
 import { VIEW_CM } from "@/components/purna/table/camera";
 import { Drawing } from "@/components/purna/table/drawing";
 import { Lines, type LinesKeys } from "@/components/purna/table/lines";
+import { canDraw, LiveTable, searchLabel, useSearch } from "@/components/purna/table/search-on-table";
 import { SearchPath } from "@/components/purna/table/search-path";
 import type { Overhead } from "@/components/purna/table/table-view";
 import { useSite } from "@/components/site/site";
@@ -41,10 +42,6 @@ export const yawFor = (cx: number) => (Math.atan2(-cx, DIST) * 180) / Math.PI + 
 type Stage = "intro" | "check" | "practice" | "task" | "feel" | "result";
 type Cue = "none" | "hint1" | "hint2" | "centre";
 
-const LiveTable = lazy(() => import("@/components/purna/table/table-view"));
-function canDraw(): boolean {
-  try { return !!document.createElement("canvas").getContext("webgl2"); } catch { return false; }
-}
 const readActive = () => { try { return Number(sessionStorage.getItem(ACTIVE_KEY)) || 0; } catch { return 0; } };
 
 /** Challenge starts with drifting lamps, which are made for glasses: on a screen its round goes straight to the table. */
@@ -92,8 +89,6 @@ export function Play() {
   const [session, setSession] = useState<SessionJson | null>(null);
   const [comfort, setComfort] = useState<Comfort | null>(null);
   const [place, setPlace] = useState<Overhead | null>(null);
-  const [shown, setShown] = useState(0);                         // how much of the search has been played back
-  const [again, setAgain] = useState(0);
   const engine = useRef<PurnaEngine | null>(null);
   const t0 = useRef(0), cxRef = useRef(0), started = useRef(""), touchedAt = useRef(0), timers = useRef<number[]>([]);
   // True from the moment a round ends (or the rule is learnt) until the next table is set. A ref, because the next frame can
@@ -352,19 +347,7 @@ export function Play() {
   }
 
   // The result: your search, played back lamp by lamp on the same table.
-  const order = useMemo(() => session?.near.events.filter((e) => e.r === "lit").map((e) => e.id) ?? [], [session]);
-  const ready = stage === "result" && !!place;
-  useEffect(() => {
-    if (!ready) { setShown(0); return; }
-    if (calm || comfort === "dizzy") { setShown(order.length); return; }
-    const each = Math.min(450, Math.max(170, 3400 / Math.max(1, order.length)));
-    let n = 0;
-    setShown(0);
-    const id = window.setInterval(() => { n += 1; setShown(n); if (n >= order.length) window.clearInterval(id); }, each);
-    return () => window.clearInterval(id);
-  }, [ready, again, order, calm, comfort]);
-  const showing = useMemo(() => (stage === "result" ? new Set(order.slice(0, shown)) : lit), [stage, order, shown, lit]);
-
+  const search = useSearch(session, stage === "result" && !!place, calm || comfort === "dizzy");
   const near = session?.near, found = near ? near.leftHits + near.rightHits : 0, whole = near ? near.leftTotal + near.rightTotal : 0;
   const simple = session?.settings.feedback === "simple";
   const step = stage === "result" ? stepAfter(set.level, readPlayed()) : null;
@@ -379,7 +362,7 @@ export function Play() {
   const picture = halving ? (
     <div className="absolute inset-0 flex p-3 pt-28 pb-28 sm:p-10 sm:pt-28 sm:pb-24"><Lines lines={lines} side={set.side} neglect={set.neglect} large={set.large} onMark={mark} undone={undone} keys={linesKeys} /></div>
   ) : drawing ? (
-    stage === "result" && session ? (simple ? null : <div id="play-replay" className="absolute inset-0 flex bg-card p-3 sm:p-5"><Replay session={session} replayKey={again} className="m-auto max-h-full" /></div>)
+    stage === "result" && session ? (simple ? null : <div id="play-replay" className="absolute inset-0 flex bg-card p-3 sm:p-5"><Replay session={session} replayKey={search.again} className="m-auto max-h-full" /></div>)
       : playing || asking ? (
         <div className={cn("absolute inset-0 flex p-2 pt-28 pb-28 transition-opacity sm:p-10 sm:pt-28 sm:pb-24", (asking || paused) && "opacity-20")}>
           <Drawing t={t} items={items} lit={lit} theme={set.theme} side={set.side} large={set.large} neglect={set.neglect} cx={cx} cue={seenCue} beam={beam} held={held?.id ?? null} dwell={held?.p ?? 0} onPick={pick} onHover={set.dwell ? onHover : undefined} />
@@ -388,14 +371,14 @@ export function Play() {
   ) : (
     <Suspense fallback={null}>
       <LiveTable
-        items={items} lit={showing} theme={set.theme} side={set.side} large={set.large && stage !== "intro"} neglect={playing ? set.neglect : "off"}
+        items={items} lit={stage === "result" ? search.lit : lit} theme={set.theme} side={set.side} large={set.large && stage !== "intro"} neglect={playing ? set.neglect : "off"}
         cx={cx} cue={seenCue} beam={stage === "task" ? beam : 0} selected={playing && !paused && !over ? held?.id ?? sel : null} dwell={held?.p ?? 0} rocked={rocked} above={stage === "result"} dim={dim}
         onPick={playing ? pick : undefined} onTurn={playing ? turn : undefined} onHover={playing && set.dwell ? onHover : undefined}
         onOverhead={stage === "result" ? setPlace : undefined} onFail={() => setLive(false)}
       >
         {stage === "result" && place && session && !simple && (
           <div id="play-replay">
-            <SearchPath place={place} order={order} shown={shown} items={items} label={STRINGS[lang].replayAria(order.length, near!.leftTotal - near!.leftHits, near!.rightTotal - near!.rightHits, near!.fpChipLeft, near!.fpChipRight)} />
+            <SearchPath place={place} order={search.order} shown={search.shown} items={items} label={searchLabel(session, lang)} />
           </div>
         )}
       </LiveTable>
@@ -427,7 +410,7 @@ export function Play() {
           {stage === "result" && !drawing && (
             <div className="mt-3.5 flex items-center justify-between gap-x-6 gap-y-2 max-sm:flex-wrap">
               <p className="m-0 text-[16px] text-night-muted">{t.seeLine}{found < whole && <> {t.seeMissed}</>}</p>
-              <Button id="play-back" variant="night" onClick={() => setAgain((n) => n + 1)}><PlayIcon />{t.replay}</Button>
+              <Button id="play-back" variant="night" onClick={search.replay}><PlayIcon />{t.replay}</Button>
             </div>
           )}
         </div>
