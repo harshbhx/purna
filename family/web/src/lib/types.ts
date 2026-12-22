@@ -41,9 +41,11 @@ export interface Plan {
   /** What the person sees at the end (absent: the replay). */
   feedback?: "replay" | "simple";
 }
-export interface Me { patient: { name: string; createdAt?: string }; sessions: SessionCard[]; notes: Note[]; shares: Share[]; plan?: Plan | null }
-export interface DoctorData {
-  patient: { name: string }; expiresAt: string; sessions: SessionJson[]; notes: Note[]; plan?: Plan | null;
-  /** What the family ticked on each day: food, bump, person, sleeve, words, pills, or none (they looked, and noticed nothing). */
-  noticed?: { day: string; kinds: string[] }[];
-}
+/** What a family can say they noticed on a day, in the order it's shown; the server keeps the same list (family/src/lib/validate.ts).
+ *  "none" means they looked and there was nothing, and stands alone. It's their own note, not a validated scale: never add it up. */
+export const NOTICED = ["plate", "bumped", "person", "dressing", "reading", "pills", "none"] as const;
+export type NoticedKind = (typeof NOTICED)[number];
+/** One of the family's own calendar days (YYYY-MM-DD) and what they noticed then. */
+export interface NoticedDay { day: string; kinds: NoticedKind[] }
+export interface Me { patient: { name: string; createdAt?: string }; sessions: SessionCard[]; notes: Note[]; shares: Share[]; plan?: Plan | null; /** The last 90 days, newest first. */ noticed?: NoticedDay[] }
+export interface DoctorData { patient: { name: string }; expiresAt: string; sessions: SessionJson[]; notes: Note[]; plan?: Plan | null; /** The last 90 days, newest first. */ noticed?: NoticedDay[] }

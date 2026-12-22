@@ -10,6 +10,7 @@ import type { Comfort, Settings, Side } from "../../Assets/Scripts/Core/PurnaTyp
 import { summarySentence, type SessionJson } from "../../Assets/Scripts/Core/Report";
 import { scoreSoundCheck, soundCheckPlan, type SoundAnswer } from "../../Assets/Scripts/Core/SoundCheck";
 import type { ExampleClinic } from "../web/src/lib/clinic";
+import type { NoticedDay } from "../web/src/lib/types";
 
 const AS_OF = "2026-12-23", DAY = 86_400_000, zero = Date.parse(AS_OF + "T00:00:00.000Z");
 const at = (daysAgo: number, clock: string) => new Date(zero - daysAgo * DAY + Date.parse(`1970-01-01T${clock}:00.000Z`)).toISOString();
@@ -24,6 +25,7 @@ function rounds(player: Player, tag: number, habits: Habits, settings: Partial<S
     s.comfort = x.felt;
     if (x.check) { const played = soundCheckPlan(x.seed); s.soundCheck = scoreSoundCheck(played, x.check(played), s.settings.side === "R" ? "R" : "L"); }
     s.startedAt = started;
+    s.lensVersion += "-web";                                     // as if played on a screen, where most families start
     s.sessionId = makeSessionId(Date.parse(started), (tag * 100 + i + 1) / 1000);
     s.summary = summarySentence(s);
     return s;
@@ -78,8 +80,8 @@ const jean = rounds("leftHemianopia", 4, { edge: 40, cued: 40, pace: [1.3, 2.4],
   { ago: 1, at: "09:44", seed: 603, felt: "fine" },
 ]);
 
-/** "3: food sleeve, 2: none": days ago, and what the family ticked. */
-const noticed = (list: string) => list.split(",").map((x) => { const [ago, kinds] = x.split(":"); return { day: day(Number(ago)), kinds: kinds.trim().split(" ") }; }).sort((a, b) => a.day.localeCompare(b.day));
+/** "3: plate dressing, 2: none": days ago, and what the family ticked. Newest first, the way the API sends it. */
+const noticed = (list: string): NoticedDay[] => list.split(",").map((x) => { const [ago, kinds] = x.split(":"); return { day: day(Number(ago)), kinds: kinds.trim().split(" ") as NoticedDay["kinds"] }; }).sort((a, b) => b.day.localeCompare(a.day));
 
 export const exampleClinic: ExampleClinic = {
   asOf: AS_OF,
@@ -90,23 +92,23 @@ export const exampleClinic: ExampleClinic = {
         { id: "papa-2", text: "Thank you for writing down what happens at dinner, it helps. Same level again this week, so we can compare like with like.", createdAt: at(6, "16:20") },
         { id: "papa-1", text: "A round a day is plenty. Mornings seem better than evenings for him.", createdAt: at(12, "17:05") },
       ],
-      noticed: noticed("22: food bump, 21: food sleeve, 20: food, 19: food person, 18: bump food, 17: food, 16: sleeve food, 14: food bump, 13: food person, 12: food, 11: bump, 10: food sleeve, 9: none, 8: food, 7: food, 6: bump, 5: none, 4: food, 3: none, 2: none, 1: food"),
+      noticed: noticed("23: bumped, 22: plate bumped, 21: plate dressing, 20: plate, 19: plate person, 18: bumped plate, 17: plate, 16: dressing plate, 15: bumped, 14: plate bumped, 13: plate person, 12: plate, 11: bumped, 10: plate dressing, 9: none, 8: bumped, 6: plate, 5: none, 4: none, 3: plate, 2: none, 1: none"),
     },
     {
       id: "rosa", name: "Aunt Rosa", expiresAt: at(-6, "12:00"), sessions: rosa,
       plan: { preset: "easy", hintDelayS: 6, side: "R", cueMode: "light", adaptiveDelay: true, bellVolume: "normal", feedback: "simple", setAt: at(1, "13:10") },
       notes: [{ id: "rosa-1", text: "No round tomorrow. If the dizziness comes back, stop for the day and ring me before the next one. I’ve set an easy round for when she’s ready.", createdAt: at(1, "13:12") }],
-      noticed: noticed("17: words, 16: bump words, 14: words, 13: none, 11: words person, 10: words, 9: bump, 7: words, 6: words pills, 4: none, 3: words, 2: bump"),
+      noticed: noticed("17: reading, 16: bumped reading, 14: reading, 13: none, 11: reading person, 10: reading, 9: bumped, 7: reading, 6: reading pills, 4: none, 3: reading, 2: bumped"),
     },
     {
       id: "tom", name: "Grandad Tom", expiresAt: at(-4, "09:30"), sessions: tom, plan: null,
       notes: [{ id: "tom-1", text: "He picks up cups that are broken on their left. I’ll look at this with a paper test on Tuesday, so please bring his reading glasses.", createdAt: at(7, "15:45") }],
-      noticed: noticed("18: food, 17: food words, 15: food, 14: words, 12: food, 11: none, 9: food words, 8: food, 7: none, 5: food"),
+      noticed: noticed("18: plate, 17: plate reading, 15: plate, 14: reading, 12: plate, 11: none, 9: plate reading, 8: plate, 7: none, 5: plate"),
     },
     {
       id: "jean", name: "Nana Jean", expiresAt: at(-2, "20:00"), sessions: jean, plan: null,
       notes: [{ id: "jean-1", text: "I’m still waiting for the results of her eye test. Carry on with one round a day until then.", createdAt: at(4, "11:30") }],
-      noticed: noticed("12: bump person, 11: bump, 9: person, 8: none, 7: bump, 6: none, 4: bump, 3: none, 2: none, 1: person"),
+      noticed: noticed("12: bumped person, 11: bumped, 9: person, 8: none, 7: bumped, 6: none, 4: bumped, 3: none, 2: none, 1: person"),
     },
   ],
 };

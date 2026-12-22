@@ -101,7 +101,7 @@ describe("the example clinic", () => {
       const latest = new Date(c.people[0].sessions[0].startedAt);
       expect([latest.getHours(), latest.getMinutes()]).toEqual([10, 9]);
       expect(daysBetween(latest.toISOString(), now.toISOString())).toBe(1);
-      expect(c.people[0].noticed[0].day < c.people[0].noticed[1].day).toBe(true);
+      expect(c.people[0].noticed[0].day > c.people[0].noticed[1].day).toBe(true);
     }
   });
   it("lists rounds newest first, each from the real engine", () => {

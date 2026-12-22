@@ -1,7 +1,7 @@
 // The therapist's own list of people. It lives in this browser and nowhere else: the link a family sent, the name they
 // gave, and the name the therapist gave. Never a round, never a result: those are fetched each time someone is opened.
 import { dayToDay, sessionSide } from "./session";
-import type { DoctorData, Note, Plan, SessionJson } from "./types";
+import type { DoctorData, Note, NoticedDay, Plan, SessionJson } from "./types";
 
 export interface Person {
   /** Only for this list, so it can stand in the address. The link's key never does. */
@@ -110,7 +110,7 @@ export function signalOf(sessions: SessionJson[], p: { expiresAt?: string; stopp
 }
 
 /** The example clinic, as scripts/example-clinic.ts writes it. */
-export interface ExampleClinic { asOf: string; people: ({ id: string; name: string; plan: Plan | null; notes: Note[]; noticed: { day: string; kinds: string[] }[] } & Pick<DoctorData, "expiresAt" | "sessions">)[] }
+export interface ExampleClinic { asOf: string; people: ({ id: string; name: string; plan: Plan | null; notes: Note[]; noticed: NoticedDay[] } & Pick<DoctorData, "expiresAt" | "sessions">)[] }
 
 /** Moves the example so that the day it was written for is today, at the same times of day wherever it's opened. */
 export function exampleToday(c: ExampleClinic, now = new Date()): ExampleClinic {
