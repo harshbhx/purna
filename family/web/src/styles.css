@@ -229,9 +229,6 @@
   .on-dusk { background: var(--surface); }
   .on-petal { background: var(--petal-bg); }
   /* The name on the About page, half seen: the same word twice, the left half faint and the right half solid. */
-  .half-word { position: relative; line-height: 1.15 !important; }
-  .half-word > span { display: block; clip-path: inset(-20% -10% -20% 50%); }
-  .half-word::after { content: attr(data-word); position: absolute; inset: 0; opacity: .16; clip-path: inset(-20% 50% -20% -10%); }
 }
 
 @media print {
@@ -435,3 +432,56 @@ a:hover > .logo .mark-lit { animation: mark-lights 640ms ease-out both; animatio
 /* The berries in the breakfast test drift about, so they have to be watched. */
 .berry-rolls { animation: berry-rolls 4s ease-in-out infinite; }
 @keyframes berry-rolls { 0%, 100% { translate: 0 0; } 22% { translate: 24% -13%; } 48% { translate: -9% 21%; } 74% { translate: -23% -9%; } }
+
+/* The film at the top of the home page (components/site/home/story.tsx). First, how it stands without moving: four lines
+   under each other, each with its picture. The first one is laid out exactly like the film's first shot (lib/story.ts), so
+   when the film is ready it takes over from the still without a jump. */
+.story { position: relative; margin-top: -73px; background: var(--marigold); color: #2a1140; }
+@media (min-width: 768px) { .story { margin-top: -85px; } }
+.story-film, .story-turn { display: none; }
+.story-line { position: relative; isolation: isolate; }
+.story-line .display { text-wrap: balance; }
+.story-row { position: relative; display: grid; gap: 2rem 4rem; align-items: center; padding-block: 72px; }
+.story-line[data-line="0"] { container-type: size; height: 100svh; min-height: 600px; overflow: clip; }
+.story-line[data-line="0"] .story-row { height: 100%; padding-block: 0; }
+.story-night { background: #2a1140; color: #fff; }
+.story-still img { display: block; max-width: none; height: auto; user-select: none; }
+.story-still .story-plate { width: 100%; }
+.story-still .story-home { width: 100%; aspect-ratio: 16 / 11; object-fit: cover; border-radius: 40px; }
+.story-line[data-line="0"] .story-still { position: static; }
+.story-line[data-line="0"] .story-plate { position: absolute; z-index: -1; left: 50cqw; top: 70cqh; width: min(163.56cqw, 85.19cqh); translate: -50% -50%; }
+.story-line[data-line="0"] .story-words { align-self: start; padding-top: 92px; }
+.story-line[data-line="0"] .story-row { position: static; }
+@media (orientation: landscape) {
+  .story-row { grid-template-columns: 1fr 1fr; }
+  .story-line[data-line="0"] .story-words { align-self: center; padding-top: 72px; }
+  .story-line[data-line="0"] .story-plate { left: 71.5cqw; top: 53.5cqh; width: min(146.52cqh, 85.19cqw); }
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  /* data-still: this device can't or shouldn't run the film (story.tsx), so it stays as above. */
+  .story:not([data-still]) {
+    height: 430svh;
+    .story-pin { position: sticky; top: 0; height: 100dvh; overflow: clip; touch-action: pan-y; }
+    .story-film { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+    .story-line { position: absolute; inset: 0; height: auto; min-height: 0; container-type: size; background: none; pointer-events: none; }
+    .story-line a, .story-line button { pointer-events: auto; }
+    .story-line:not([data-line="0"]) { opacity: 0; }
+    .story-line:not([data-line="0"]) .story-still { display: none; }
+    .story-row { height: 100%; padding-block: 0; }
+    .story-words { align-self: start; padding-top: 92px; translate: 0 var(--rise, 0px); }
+    .story-turn {
+      position: absolute; left: 50cqw; top: 92.5cqh; translate: -50% -50%; display: inline-flex; align-items: center; gap: 10px; height: 54px; padding: 0 24px 0 20px; cursor: pointer;
+      border: 0; border-radius: 99px; background: #fff; color: #2a1140; font: 650 18px/1 var(--font-sans); box-shadow: 0 1px 2px rgb(74 32 6 / .25), 0 14px 34px -10px rgb(74 32 6 / .5); transition: scale .18s ease-out;
+    }
+    .story-turn:hover { scale: 1.04; }
+    .story-turn:focus-visible { outline: 3px solid #2a1140; outline-offset: 3px; }
+    .story-pin[data-held] { cursor: grabbing; user-select: none; }
+    &[data-on] .story-line[data-line="0"] .story-still { opacity: 0; }
+    @media (orientation: landscape) {
+      height: 520svh;
+      .story-words { align-self: center; padding-top: 0; }
+      .story-turn { left: 71.5cqw; top: 93cqh; }
+    }
+  }
+  html[data-film] .site-header { translate: 0 -110%; }
+}

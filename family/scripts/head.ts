@@ -22,7 +22,7 @@ export function headOf(p: Page): string {
   }
   L.push(`<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">`, `<meta name="theme-color" content="#170a26" media="(prefers-color-scheme: dark)">`,
     `<link rel="icon" href="/favicon.svg" type="image/svg+xml">`, `<link rel="icon" href="/favicon.ico" sizes="32x32">`, `<link rel="apple-touch-icon" href="/apple-touch-icon.png">`, `<link rel="manifest" href="/manifest.webmanifest">`);
-  for (const src of p.preload ?? []) L.push(`<link rel="preload" as="image" type="image/${src.split(".").pop()}" href="${src}" fetchpriority="high">`);
+  for (const { src, widths, sizes } of p.preload ?? []) L.push(`<link rel="preload" as="image" type="image/avif" imagesrcset="${src}-s.avif ${widths[0]}w, ${src}.avif ${widths[1]}w" imagesizes="${sizes}" fetchpriority="high">`);
   if (p.data) L.push(`<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": p.data }).replace(/</g, "\\u003c")}</script>`);
   return L.join("\n  ");
 }

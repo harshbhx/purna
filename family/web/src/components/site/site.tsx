@@ -46,14 +46,15 @@ function useSection() {
   }, []);
 }
 
-/** `plain`: no closing invitation. `english`: a page for professionals, written in English only. */
-export function SiteFrame({ at, plain = false, english = false, children }: { at?: NavId; plain?: boolean; english?: boolean; children: ReactNode }) {
+/** `plain`: no closing invitation. `english`: a page for professionals, written in English only. `film`: the page opens with
+ *  the film, and the header lies on top of it. */
+export function SiteFrame({ at, plain = false, english = false, film = false, children }: { at?: NavId; plain?: boolean; english?: boolean; film?: boolean; children: ReactNode }) {
   const { t, lang } = useSite();
   useSection();
   return (
     <div lang={lang}>
       <a href="#main" className="sr-only z-[60] rounded-full bg-primary px-6 py-3.5 font-semibold text-primary-foreground no-underline focus:not-sr-only focus:fixed focus:top-4 focus:left-4">{t.nav.skip}</a>
-      <SiteHeader at={at} />
+      <SiteHeader at={at} film={film} />
       <main id="main" tabIndex={-1} lang={english ? "en" : undefined} className="outline-none">{children}</main>
       <SiteFooter plain={plain} />
     </div>

@@ -11,8 +11,8 @@ export interface Page {
   hidden?: boolean;
   /** The picture a shared link shows: public/og/<card>.jpg, and its words. */
   card?: string; cardAlt?: string;
-  /** Pictures the first screen can't do without. */
-  preload?: string[];
+  /** Pictures the first screen can't do without, in the two widths they come in (`-s` is the smaller), as its <img> asks for them. */
+  preload?: { src: string; widths: [number, number]; sizes: string }[];
   /** Drawn ahead of time, so its words are in the HTML (web/src/prerender.tsx). */
   drawn?: boolean;
   /** Structured data for search engines. */
@@ -27,7 +27,7 @@ const crumbs = (name: string, path: string) => ({ "@type": "BreadcrumbList", ite
 
 export const PAGES: Page[] = [
   {
-    file: "index.html", path: "/", title: "Purna: practice for the side they miss after a stroke", drawn: true, card: "home", cardAlt: "Purna. He left half his plate. He wasn’t full.", preload: ["/media/kit/plate.avif"],
+    file: "index.html", path: "/", title: "Purna: practice for the side they miss after a stroke", drawn: true, card: "home", cardAlt: "Purna. He left half his plate. He wasn’t full.", preload: [{ src: "/media/story/rest", widths: [900, 1700], sizes: "(min-width: 900px) 80vw, 150vw" }],
     description: "After a stroke, many people stop noticing one side of the world. Purna is a few minutes of practice a day, at home, on the phone or laptop you already have. Free.",
     data: [
       ORG, { "@type": "WebSite", "@id": `${SITE}/#site`, name: "Purna", url: `${SITE}/`, publisher: { "@id": `${SITE}/#purna` }, inLanguage: ["en", "es", "fr", "pt", "hi"] },
