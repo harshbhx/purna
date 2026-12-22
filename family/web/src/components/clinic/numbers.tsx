@@ -59,7 +59,7 @@ export function Numbers({ sessions, show, onSee }: { /** Newest first. */ sessio
       <dl className="m-0 mt-4 grid gap-x-10 gap-y-1.5 text-[15px] text-muted-foreground md:grid-cols-2 2xl:grid-cols-3">
         {g.cols.filter((c) => c.means).map((c, i) => <div key={i} className="flex gap-2"><dt className="font-semibold whitespace-nowrap text-foreground">{c.h}</dt><dd className="m-0">{c.means}</dd></div>)}
       </dl>
-      <p className="m-0 mt-3 text-[15.5px]">Dotted words open their meaning. <a href="/docs#measures">Every definition and formula</a></p>
+      <p className="m-0 mt-3 text-[15.5px]">Dotted words open their meaning. <a href="/docs/measures">Every definition and formula</a></p>
     </div>
   );
 }

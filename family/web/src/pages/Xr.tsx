@@ -176,7 +176,7 @@ export function Xr() {
                   </p>
                 )}
                 <p id="xr-honest" className="m-0 mt-7 text-[16px] leading-normal text-night-muted">{x.testing}</p>
-                <p className="m-0 mt-2.5 text-[16px] leading-normal text-night-muted">{t.care} <a href="/docs#safety">{t.careLink}</a></p>
+                <p className="m-0 mt-2.5 text-[16px] leading-normal text-night-muted">{t.care} <a href="/docs/safety">{t.careLink}</a></p>
               </div>
             </div>
             {ready && !waiting && <TableDock title={t.onTable} value={set.theme} onChange={(theme) => change({ theme })} className="absolute bottom-5 left-1/2 z-10 -translate-x-1/2 landscape:right-[4vw] landscape:bottom-7 landscape:left-auto landscape:translate-x-0 portrait:max-w-[calc(100vw-24px)]" />}

@@ -86,7 +86,7 @@ export function RoundSheet({ c, earlier, later, onGo, onClose, onClosed }: { c: 
                   <section aria-labelledby="went-h">
                     <div className="flex flex-wrap items-baseline justify-between gap-x-6">
                       <h2 id="went-h" className="display m-0 text-[27px]">{r.wentH}</h2>
-                      <a href="/docs#measures" className="inline-flex min-h-12 items-center text-[17px]">{r.what}</a>
+                      <a href="/docs/measures" className="inline-flex min-h-12 items-center text-[17px]">{r.what}</a>
                     </div>
                     <dl className="m-0 mt-2">
                       {roundLines(session, lang).map((m) => (

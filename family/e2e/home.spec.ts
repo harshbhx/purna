@@ -103,7 +103,7 @@ test("every link on the public pages leads somewhere, and every picture loads", 
 });
 
 test("links in emails sent before the new site still land in the right place", async ({ page }) => {
-  for (const [old, now] of [["/#families", "/for-families"], ["/#therapists", "/for-therapists"], ["/#code", "/family"], ["/#get", "/devices"], ["/#feedback", "/about#feedback"], ["/#research", "/docs#research"], ["/#try", "/play"]]) {
+  for (const [old, now] of [["/#families", "/for-families"], ["/#therapists", "/for-therapists"], ["/#code", "/family"], ["/#get", "/devices"], ["/#feedback", "/about#feedback"], ["/#research", "/docs/research"], ["/#try", "/play"]]) {
     await page.goto("about:blank");
     await page.goto(old);
     await expect(page, old).toHaveURL(new RegExp(now.replace("/", "\\/") + "$"));

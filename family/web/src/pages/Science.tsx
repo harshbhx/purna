@@ -63,7 +63,7 @@ export function Science() {
         <dl className="m-0 mt-12 grid gap-x-14 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
           {MEASURES.map((x) => <div key={x.t}><dt className="display text-[27px] leading-[1.12]">{x.t}</dt><dd className="m-0 mt-2.5 max-w-[42ch] text-[18px] text-muted-foreground">{x.b}</dd></div>)}
         </dl>
-        <p className="m-0 mt-12 text-[19px]"><a href="/docs#measures">Every measure, with its formula</a></p>
+        <p className="m-0 mt-12 text-[19px]"><a href="/docs/measures">Every measure, with its formula</a></p>
       </Section>
       <Panel labelledBy="evidence-h">
         <H2 id="evidence-h">What the research says about practice</H2>
@@ -93,7 +93,7 @@ export function Science() {
           <div>
             <H2 id="bench-h">Tested on players who don’t exist</H2>
             <Lede className="mt-6">Before anyone real plays, simulated ones do: with neglect of either side, with a missing visual field, with both kinds, and with neither. Each must come out looking the way the research says it should. These are checks of the arithmetic, not evidence about people.</Lede>
-            <p className="m-0 mt-7 text-[19px]"><a href="/docs#results">What the bench shows</a></p>
+            <p className="m-0 mt-7 text-[19px]"><a href="/docs/results">What the bench shows</a></p>
           </div>
           <img src="/img/bench.svg" alt="Found on the left and on the right by each simulated player." width={720} height={420} loading="lazy" className="block h-auto w-full rounded-3xl bg-white p-5 md:rounded-[36px] md:p-8" />
         </div>
@@ -101,7 +101,7 @@ export function Science() {
       <Section labelledBy="next-h">
         <H2 id="next-h">What we’d like to find out next</H2>
         <Lede className="mt-6">Can people with neglect use Purna safely and comfortably, at home, with their family next to them? That’s the only question a first pilot would ask.</Lede>
-        <div className="mt-9 flex flex-wrap gap-3"><Button asChild size="xl"><a href="/for-therapists#pilot">Run it with us</a></Button><Button asChild size="xl" variant="outline"><a href="/docs#evidence">All the references</a></Button></div>
+        <div className="mt-9 flex flex-wrap gap-3"><Button asChild size="xl"><a href="/for-therapists#pilot">Run it with us</a></Button><Button asChild size="xl" variant="outline"><a href="/docs/evidence">All the references</a></Button></div>
       </Section>
     </SiteFrame>
   );

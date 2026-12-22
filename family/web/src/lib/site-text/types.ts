@@ -47,7 +47,7 @@ export interface SiteText {
     line: string; emergency: string; product: string; learn: string; company: string; legal: string; theme: string; light: string; dark: string; rights: string; made: string;
     links: {
       start: string; devices: string; families: string; therapists: string; code: string; guides: string; science: string; help: string; carers: string; safety: string;
-      about: string; brand: string; updates: string; contact: string; source: string; privacy: string; terms: string; access: string;
+      about: string; brand: string; updates: string; contact: string; source: string; privacy: string; terms: string; security: string; access: string;
     };
   };
   missing: { h: string; lede: string; home: string; link: string };

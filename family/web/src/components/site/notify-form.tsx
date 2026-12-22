@@ -76,7 +76,7 @@ export function NotifyForm() {
           <Button type="submit" size="xl" disabled={busy} className="shrink-0">{busy ? n.sending : n.send}</Button>
         </div>
         {problem && <Alert variant="danger">{n[problem]}</Alert>}
-        <p id="notify-note" className="m-0 text-[16px] text-muted-foreground">{n.privacy} <a href="/docs#privacy">{n.privacyLink}</a></p>
+        <p id="notify-note" className="m-0 text-[16px] text-muted-foreground">{n.privacy} <a href="/docs/privacy">{n.privacyLink}</a></p>
       </div>
     </form>
   );

@@ -123,7 +123,7 @@ export const en: SiteText = {
     product: "Product", learn: "Learn", company: "Company", legal: "Legal", theme: "Colours", light: "Light", dark: "Dark", rights: "Open source under the MIT licence.", made: "Made in Vadodara, India",
     links: {
       start: "Start a round", devices: "Devices", families: "For families", therapists: "For therapists", code: "Open your page", guides: "Guides", science: "Science", help: "Help centre", carers: "Guide for carers", safety: "Safety",
-      about: "About", brand: "Brand and press", updates: "What’s new", contact: "Contact", source: "Source code", privacy: "Privacy", terms: "Terms", access: "Accessibility",
+      about: "About", brand: "Brand and press", updates: "What’s new", contact: "Contact", source: "Source code", privacy: "Privacy", terms: "Terms", security: "Security", access: "Accessibility",
     },
   },
   missing: {
@@ -183,6 +183,6 @@ export const en: SiteText = {
     soonH: "Coming soon", soonB: "The Quest and SPECS versions are built, and run in the makers’ own simulators. We’ll call each one ready once we’ve tested it on the real thing.",
     tryH: "Have a headset already?", tryB: "You can open the early version in the headset’s browser. Please tell us what works and what doesn’t. Don’t use it with someone who has neglect yet.", tryCta: "Open the early version",
     marks: "Meta Quest and Meta VR Glasses are products of Meta. SPECS are made by Snap. Galaxy XR is made by Samsung. Purna isn’t affiliated with or endorsed by any of them.",
-    views: { quest: "The headset version, in a simulated Meta Quest 3.", specs: "The glasses version, in Snap’s own preview." },
+    views: { quest: "The headset version, running in a simulated Meta Quest 3.", specs: "The glasses version, drawn from its own code. Not a photo through the glasses." },
   },
 };

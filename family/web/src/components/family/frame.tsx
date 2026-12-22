@@ -51,7 +51,7 @@ export function Frame({ tab, news, children }: { tab: Tab; /** Something new on 
         <p className="m-0 max-w-[34ch] border-l-4 border-marigold pl-4 font-semibold text-foreground">{site.footer.emergency}</p>
         <p className="m-0 max-w-[44ch] lg:mr-auto">{site.footer.line}</p>
         <p className="m-0 flex flex-wrap gap-x-6 gap-y-1 *:inline-flex *:min-h-12 *:items-center lg:-mt-2.5 lg:shrink-0 lg:flex-nowrap">
-          <a href="/docs">{site.footer.links.help}</a><a href="/docs#safety">{site.footer.links.safety}</a><a href="/docs#privacy">{site.footer.links.privacy}</a>
+          <a href="/docs">{site.footer.links.help}</a><a href="/docs/safety">{site.footer.links.safety}</a><a href="/docs/privacy">{site.footer.links.privacy}</a>
         </p>
       </footer>
       <nav aria-label={t.yourPage} className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] lg:hidden">

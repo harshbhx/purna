@@ -70,7 +70,7 @@ describe("The home page", () => {
     expect(movedTo("#code")).toBe("/family");
     expect(movedTo("#get")).toBe("/devices");
     expect(movedTo("#feedback")).toBe("/about#feedback");
-    expect(movedTo("#research")).toBe("/docs#research");
+    expect(movedTo("#research")).toBe("/docs/research");
     expect(movedTo("#try")).toBe("/play");
     expect(movedTo("#k=" + "K".repeat(43))).toBe("/family#k=" + "K".repeat(43));
     for (const here of ["", "#how", "#devices", "#truth", "#main", "#tell-me"]) expect(movedTo(here), here).toBeNull();
@@ -163,7 +163,7 @@ describe("The other public pages", () => {
     show(<Therapists />);
     expect(screen.getByRole("heading", { level: 1, name: "See how they search when you’re not there." })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Open the example" }).getAttribute("href")).toBe("/doctor#demo");
-    expect(screen.getByRole("link", { name: "The five-minute briefing" }).getAttribute("href")).toBe("/docs#clinicians");
+    expect(screen.getByRole("link", { name: "The five-minute briefing" }).getAttribute("href")).toBe("/docs/clinicians");
     expect(document.getElementById("pilot")!.textContent).toMatch(/approved by its ethics committee.*not whether it treats anything/);
   });
 

@@ -24,7 +24,7 @@ const GARDEN: [number, number][] = [[1, 6], [2, 6], [1, 5], [3, 6], [2, 6], [3, 
 /** Links into the old one-page site, kept working: they're in emails people still have. */
 const MOVED: Record<string, string> = {
   families: "/for-families", therapists: "/for-therapists", code: "/family", get: "/devices", glasses: "/devices", feedback: "/about#feedback",
-  "feedback-list": "/about#feedback", research: "/docs#research", try: "/play", "try-round": "/play", read: "/for-therapists", limits: "#truth",
+  "feedback-list": "/about#feedback", research: "/docs/research", try: "/play", "try-round": "/play", read: "/for-therapists", limits: "#truth",
 };
 export function movedTo(hash: string): string | null {
   const h = hash.replace(/^#/, "");

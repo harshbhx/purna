@@ -73,7 +73,7 @@ describe("a round in the browser", () => {
   it("teaches the rule on three lamps the first time, one broken on each side, then sets the table and doesn't ask again", async () => {
     render(<SiteProvider><Play /></SiteProvider>);
     expect(screen.getByRole("heading", { level: 1, name: "Find the whole lamps." })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Read this first" }).getAttribute("href")).toBe("/docs#safety");
+    expect(screen.getByRole("link", { name: "Read this first" }).getAttribute("href")).toBe("/docs/safety");
     await click("play-start");
     expect(stage()).toBe("practice");
     expect(within(table()).getAllByRole("button")).toHaveLength(3);
