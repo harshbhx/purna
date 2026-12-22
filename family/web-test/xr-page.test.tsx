@@ -28,7 +28,7 @@ vi.mock("@/components/purna/table/search-on-table", async (actual) => ({
   canDraw: () => true,
   LiveTable: function Stand() { useLayoutEffect(() => { behind.words ??= wordsShown(); }, []); return null; },
 }));
-const wordsShown = () => { const h = document.querySelector("h1"); return !!h?.textContent && !h.closest(".invisible"); };
+const wordsShown = () => !!document.querySelector("h1")?.textContent;
 
 function fakeXr(modes: string[]) {
   Object.defineProperty(navigator, "xr", { configurable: true, value: { isSessionSupported: (m: string) => Promise.resolve(modes.includes(m)) } });
@@ -84,6 +84,7 @@ describe("the /xr page", () => {
       Object.defineProperty(navigator, "xr", { configurable: true, value: { isSessionSupported: () => slow } });
       await open();
       expect(wordsShown()).toBe(false);
+      expect(screen.queryByRole("button", { name: "Start in the headset" })).toBeNull();
       expect(behind.words).toBeNull();
       await act(async () => { await vi.advanceTimersByTimeAsync(1600); });
       expect(wordsShown()).toBe(true);
