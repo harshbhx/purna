@@ -21,7 +21,8 @@ export interface Person {
   openedAt: string;
 }
 
-const KEY = "purna.clinic", DAY = 86_400_000;
+export const CLINIC_KEY = "purna.clinic";
+const KEY = CLINIC_KEY, DAY = 86_400_000;
 export const callThem = (p: Pick<Person, "name" | "label">) => p.label || p.name;
 
 /** A short one-way mark (cyrb53). */
@@ -42,6 +43,11 @@ export function readPeople(): Person[] {
 /** False when this browser won't keep anything (private mode, or storage is off). */
 export function savePeople(people: Person[]): boolean {
   try { if (people.length) localStorage.setItem(KEY, JSON.stringify(people)); else localStorage.removeItem(KEY); return true; } catch { return false; }
+}
+
+/** Whether this browser keeps anything at all. */
+export function canKeep(): boolean {
+  try { localStorage.setItem("purna.probe", "1"); localStorage.removeItem("purna.probe"); return true; } catch { return false; }
 }
 
 /** The key in a link, however it was pasted: the whole address, a line of a message with the address in it, or the key alone. */

@@ -1,7 +1,7 @@
 // The therapist's page: a family's link, the list of people it joins, one person's page, and what goes back to the family.
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { exampleToday, readPeople, type ExampleClinic } from "@/lib/clinic";
+import { exampleToday, mark, readPeople, remember, savePeople, type ExampleClinic, type Person } from "@/lib/clinic";
 import type { DoctorData, SessionJson } from "@/lib/types";
 import { Doctor } from "@/pages/Doctor";
 import clinicJson from "../web/public/demo/clinic.json";
@@ -29,8 +29,9 @@ function serve(links: Record<string, Link>) {
   return calls;
 }
 const at = (hash: string) => history.replaceState(null, "", "/doctor" + hash);
-/** Someone's page is open. (jsdom puts a space before the part of the heading only screen readers get; browsers don't.) */
-const page = (name: string) => screen.findByRole("heading", { level: 1, name: (n) => n.replace(" :", ":") === `${name}: Purna practice` }, { timeout: 10_000 });
+/** Someone's page is open. (By its id: looking through roles is slow on a page this long.) */
+const page = (name: string) => waitFor(() => expect(document.getElementById("who")?.textContent).toBe(`${name}: Purna practice`), { timeout: 15_000 });
+const heading = () => document.getElementById("who")!.textContent;
 const text = (id: string) => document.getElementById(id)?.textContent;
 /** A window wide enough for the list to stand beside the page. */
 function wide() {
@@ -97,7 +98,7 @@ describe("a link from a family", () => {
     at("");
     serve({ [ROSA]: { name: "Aunt Rosa", sessions: rosa.sessions } });
     render(<Doctor />);
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("See how they search at home");
+    expect(heading()).toBe("See how they search at home");
     expect(screen.getByRole("link", { name: "Open an example" }).getAttribute("href")).toBe("/doctor#demo");
     expect(screen.queryByRole("alert")).toBeNull();
     const box = screen.getByLabelText("The link the family sent you");
@@ -136,33 +137,34 @@ describe("a link from a family", () => {
 });
 
 describe("the list of people", () => {
-  /** Two families' links, opened one after the other in this browser. */
-  async function two(links: Record<string, Link>) {
-    const calls = serve(links);
-    for (const [key, name] of [[PAPA, "Papa"], [ROSA, "Aunt Rosa"]]) { at("#t=" + key); const { unmount } = render(<Doctor />); await page(name); unmount(); }
+  /** A browser where these links have been opened before, in this order, and nothing is open now. `more`: links the server also knows. */
+  function known(links: Record<string, Link>, more: Record<string, Link> = {}) {
+    let list: Person[] = [];
+    for (const [key, d] of Object.entries(links)) list = remember(list, key, { patient: { name: d.name ?? "Papa" }, expiresAt: inDays(6), sessions: d.sessions ?? demo }).people;
+    savePeople(list.map((p, i) => ({ ...p, seen: mark((Object.values(links)[i].sessions ?? demo)[0].sessionId) })));
     at("");
-    calls.length = 0;
-    return calls;
+    return serve(Object.assign(links, more));
   }
   const family = (): Record<string, Link> => ({ [PAPA]: {}, [ROSA]: { name: "Aunt Rosa", sessions: rosa.sessions } });
 
   it("on a phone comes first: a name, the last round and one thing to know; opening someone and going back", async () => {
-    await two(family());
+    known(family());
+    sessionStorage.setItem("purna.doctorToken", ROSA);
     render(<Doctor />);
     // The list, not whoever this tab had open last.
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Your people");
+    expect(heading()).toBe("Your people");
     const row = await screen.findByRole("button", { name: /^Aunt Rosa/ });
     await waitFor(() => expect(row.textContent).toMatch(/2 days ago, round 8Felt dizzy last time$/));
     fireEvent.click(row);
     await page("Aunt Rosa");
     expect(location.hash).toBe(`#p/${readPeople()[1].id}`);
     fireEvent.click(screen.getByRole("button", { name: "Everyone on your list" }));
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Your people");
+    expect(heading()).toBe("Your people");
     expect(location.hash).toBe("");
   });
 
   it("renames someone for this therapist alone, and takes them off the list", async () => {
-    const calls = await two(family());
+    const calls = known(family());
     render(<Doctor />);
     fireEvent.click(await screen.findByRole("button", { name: "Rename or remove Papa" }));
     let dialog = await screen.findByRole("dialog", { name: "Papa" });
@@ -182,19 +184,19 @@ describe("the list of people", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Forget everyone on this device" }));
     expect(localStorage.getItem("purna.clinic")).toBeNull();
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("See how they search at home");
+    expect(heading()).toBe("See how they search at home");
   });
 
   it("keeps someone whose link has stopped, and next week's link opens the same person under the same name", async () => {
     const links = family();
-    await two(links);
+    known(links);
     const [papa] = readPeople();
     localStorage.setItem("purna.clinic", JSON.stringify(readPeople().map((p) => (p.id === papa.id ? { ...p, label: "Mr B" } : p))));
     links[PAPA].stopped = true;
     at(`#p/${papa.id}`);
     const old = render(<Doctor />);
     expect((await screen.findByRole("alert")).textContent).toBe("This link has expired. Ask the family for a new one.");
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Mr B");
+    expect(heading()).toBe("Mr B");
     expect(document.getElementById("table")).toBeNull();
     old.unmount();
 
@@ -209,7 +211,7 @@ describe("the list of people", () => {
 
   it("says who can't be reached, and tries again when asked", async () => {
     const links = family();
-    await two(links);
+    known(links);
     links[ROSA].down = true;
     at(`#p/${readPeople()[1].id}`);
     render(<Doctor />);
@@ -222,7 +224,7 @@ describe("the list of people", () => {
   it("stands beside the page on a wide screen, and says who has a round the therapist hasn't seen", async () => {
     const links = family();
     links[PAPA].sessions = demo.map((s, i) => ({ ...s, startedAt: inDays(-1 - i), comfort: "fine" as const }));
-    await two(links);
+    known(links);
     wide();
     links[PAPA].sessions = [{ ...demo[1], sessionId: "a-new-round", startedAt: inDays(0), comfort: "fine" }, ...links[PAPA].sessions];
     at(`#p/${readPeople()[1].id}`);
@@ -239,13 +241,34 @@ describe("the list of people", () => {
     expect(await screen.findByRole("dialog", { name: "Open a link" })).toBeTruthy();
   });
 
+  it("keeps the links opened in two tabs, whichever saves last, and follows the other tab", async () => {
+    const links = family();
+    at("#t=" + PAPA);
+    serve(links);
+    render(<Doctor />);
+    await page("Papa");
+    // Aunt Rosa's link opens in another tab, which knows nothing of this one's changes.
+    const other = { id: "rosa99", token: ROSA, name: "Aunt Rosa", openedAt: "" };
+    localStorage.setItem("purna.clinic", JSON.stringify([...readPeople(), other]));
+    fireEvent.click(screen.getByRole("button", { name: "Rename or remove" }));
+    fireEvent.change(await screen.findByLabelText("What you call them"), { target: { value: "Mr B" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await page("Mr B");
+    expect(readPeople().map((p) => p.label ?? p.name)).toEqual(["Mr B", "Aunt Rosa"]);
+    // Someone forgets everyone over there: this tab follows.
+    localStorage.removeItem("purna.clinic");
+    act(() => { window.dispatchEvent(new StorageEvent("storage", { key: "purna.clinic" })); });
+    expect(heading()).toBe("See how they search at home");
+    expect(sessionStorage.getItem("purna.doctorToken")).toBeNull();
+  });
+
   it("follows Back to the list, and a link opened over the page to someone new", async () => {
-    await two({ ...family(), [NEXT]: { name: "Grandad Tom", sessions: tom.sessions } });
+    known(family(), { [NEXT]: { name: "Grandad Tom", sessions: tom.sessions } });
     at(`#p/${readPeople()[0].id}`);
     render(<Doctor />);
     await page("Papa");
     act(() => { at(""); window.dispatchEvent(new PopStateEvent("popstate")); });
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Your people");
+    expect(heading()).toBe("Your people");
     act(() => { at("#t=" + NEXT); window.dispatchEvent(new HashChangeEvent("hashchange")); });
     await page("Grandad Tom");
     expect(readPeople().map((p) => p.name)).toEqual(["Papa", "Aunt Rosa", "Grandad Tom"]);
@@ -259,7 +282,7 @@ describe("the example clinic", () => {
   it("lists four simulated players, each with their own signal, and keeps none of them", async () => {
     at("#demo");
     render(<Doctor />);
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Example clinic");
+    expect(heading()).toBe("Example clinic");
     await screen.findByRole("button", { name: /^Papa/ });
     expect(Array.from(document.querySelectorAll(".cp-signal")).map((s) => s.textContent)).toEqual(["Found 5 of 6 on the left last time", "Felt dizzy last time", "No round for 6 days", "Link stops in 2 days"]);
     expect(calls).toEqual(["/demo/clinic.json"]);
@@ -302,7 +325,7 @@ describe("the example clinic", () => {
     await page("Grandad Tom");
     expect(location.hash).toBe("#demo/tom");
     fireEvent.click(rail.getByRole("button", { name: "Everyone at a glance" }));
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Example clinic");
+    expect(heading()).toBe("Example clinic");
     expect(location.hash).toBe("#demo");
   });
 

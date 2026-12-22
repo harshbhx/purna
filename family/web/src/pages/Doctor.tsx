@@ -13,7 +13,7 @@ import { SkipLink } from "@/components/purna/skip-link";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { api, ApiError, takeFragment } from "@/lib/api";
-import { callThem, exampleToday, mark, readPeople, remember, savePeople, type ExampleClinic, type Person } from "@/lib/clinic";
+import { callThem, canKeep, CLINIC_KEY, exampleToday, mark, readPeople, remember, savePeople, type ExampleClinic, type Person } from "@/lib/clinic";
 import { readPlayed } from "@/lib/session";
 import type { DoctorData, Plan } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -30,8 +30,9 @@ function readRoute(): Route {
   if (h === "#played" || /^#demo(\/|$)/.test(h)) return { mode: "example", who: /^#demo\/([a-z]+)$/.exec(h)?.[1] ?? null };
   return { mode: "clinic", who: /^#p\/([a-z0-9]{6})$/.exec(h)?.[1] ?? null };
 }
-/** Puts someone in the address. `push`: Back returns to where they were. */
+/** Puts someone in the address. `push`: Back returns to whoever was open before. */
 function setAddress(hash: string, push = false): void { history[push ? "pushState" : "replaceState"](null, "", location.pathname + location.search + hash); }
+const toTop = () => { window.scrollTo({ top: 0, behavior: "instant" }); window.setTimeout(() => document.getElementById("who")?.focus({ preventScroll: true }), 0); };
 
 /** Wide enough for the list to stand beside the page. */
 function useWide(): boolean {
@@ -59,12 +60,21 @@ export function Doctor() {
 function Workspace({ link: key, setLink: setKey, route, setRoute }: { /** A link's key, on its way to the list. */ link: string | null; setLink: (k: string | null) => void; route: Route; setRoute: (r: Route) => void }) {
   const [people, setPeople] = useState<Person[]>(() => (route.mode === "clinic" ? readPeople() : []));
   const [data, setData] = useState<Record<string, DoctorData>>({}), [away, setAway] = useState<Record<string, string>>({}), [error, setError] = useState<string | null>(null);
-  const [adding, setAdding] = useState(false), [editing, setEditing] = useState<string | null>(null), wide = useWide(), seen = useRef(new Map<string, string>()), opened = useRef(false);
-
-  /** Keeps the list, with the newest round each person has been seen with. The names on screen keep their "new" until the next visit. */
-  const keep = useCallback((list: Person[]) => { setPeople(list); savePeople(list.map((p) => (seen.current.has(p.id) ? { ...p, seen: seen.current.get(p.id) } : p))); }, []);
-  const latest = useRef(people);
+  const [adding, setAdding] = useState(false), [editing, setEditing] = useState<string | null>(null), wide = useWide(), opened = useRef(false);
+  const latest = useRef(people), kept = useRef(route.mode === "clinic" && canKeep());
+  /** The rounds each person had been seen with when the page opened: a new one stays marked until the next visit. */
+  const seenBefore = useRef(new Map(people.map((p) => [p.id, p.seen])));
   latest.current = people;
+
+  /** Changes the list. What the browser keeps is read again first, so two links opened in two tabs don't undo each other. */
+  const change = useCallback((f: (list: Person[]) => Person[]) => { const next = f(kept.current ? readPeople() : latest.current); if (kept.current) savePeople(next); latest.current = next; setPeople(next); }, []);
+  const changeOne = (id: string, x: Partial<Person>) => change((list) => list.map((p) => (p.id === id ? { ...p, ...x } : p)));
+  useEffect(() => {
+    if (!kept.current) return;
+    const on = (e: StorageEvent) => { if (e.key !== CLINIC_KEY && e.key !== null) return; const list = readPeople(); if (!list.length) tab.set(null); setPeople(list); };
+    window.addEventListener("storage", on);
+    return () => window.removeEventListener("storage", on);
+  }, []);
 
   useEffect(() => setError(null), [route.who]);
 
@@ -94,17 +104,17 @@ function Workspace({ link: key, setLink: setKey, route, setRoute }: { /** A link
     setError(null);
     api<DoctorData>("/doctor", { auth: k }).then((d) => {
       if (!mine) return;
-      const { people: list, id } = remember(latest.current, k, d);
+      let id = "";
+      change((list) => { const r = remember(list, k, d); id = r.id; return r.people; });
       tab.set(k);
       setData((x) => ({ ...x, [id]: d }));
-      keep(list);
       setAddress(`#p/${id}`);
       setRoute({ mode: "clinic", who: id });
       setKey(null);
     }).catch((e: Error) => {
       if (!mine) return;
       const known = latest.current.find((p) => p.token === k);
-      if (known && e instanceof ApiError && e.status === 410) { keep(latest.current.map((p) => (p === known ? { ...p, stopped: true } : p))); setAddress(`#p/${known.id}`); setRoute({ mode: "clinic", who: known.id }); } else setError(e.message);
+      if (known && e instanceof ApiError && e.status === 410) { changeOne(known.id, { stopped: true }); setAddress(`#p/${known.id}`); setRoute({ mode: "clinic", who: known.id }); } else setError(e.message);
       if (e instanceof ApiError && e.status >= 400 && e.status < 500) tab.set(null);
       setKey(null);
     });
@@ -119,10 +129,10 @@ function Workspace({ link: key, setLink: setKey, route, setRoute }: { /** A link
     api<DoctorData>("/doctor", { auth: waiting.token }).then((d) => {
       if (!mine) return;
       setData((x) => ({ ...x, [waiting.id]: d }));
-      keep(latest.current.map((p) => (p.id === waiting.id ? { ...p, name: d.patient.name, expiresAt: d.expiresAt } : p)));
+      changeOne(waiting.id, { name: d.patient.name, expiresAt: d.expiresAt });
     }).catch((e: Error) => {
       if (!mine) return;
-      if (e instanceof ApiError && e.status === 410) keep(latest.current.map((p) => (p.id === waiting.id ? { ...p, stopped: true } : p)));
+      if (e instanceof ApiError && e.status === 410) changeOne(waiting.id, { stopped: true });
       else setAway((x) => ({ ...x, [waiting.id]: e.message }));
     });
     return () => { mine = false; };
@@ -130,15 +140,15 @@ function Workspace({ link: key, setLink: setKey, route, setRoute }: { /** A link
 
   const person = people.find((p) => p.id === route.who) ?? null, theirs = person ? data[person.id] : undefined;
   // Opening someone counts as having seen their newest round.
-  useEffect(() => { if (route.mode === "clinic" && person && theirs?.sessions[0]) { seen.current.set(person.id, mark(theirs.sessions[0].sessionId)); tab.set(person.token); keep(latest.current); } }, [person?.id, theirs]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (route.mode === "clinic" && person && theirs?.sessions[0]) { tab.set(person.token); changeOne(person.id, { seen: mark(theirs.sessions[0].sessionId) }); } }, [person?.id, theirs]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const open = (id: string) => { setError(null); setAddress(route.mode === "example" ? `#demo/${id}` : `#p/${id}`, !wide); setRoute({ mode: route.mode, who: id }); window.scrollTo({ top: 0, behavior: "instant" }); window.setTimeout(() => document.getElementById("who")?.focus({ preventScroll: true }), 0); };
-  const toList = () => { setAddress(route.mode === "example" ? "#demo" : ""); setRoute({ mode: route.mode, who: null }); window.scrollTo({ top: 0, behavior: "instant" }); };
-  const rename = (id: string, label: string) => { const list = people.map((p) => (p.id === id ? { ...p, label: label || undefined } : p)); if (route.mode === "clinic") keep(list); else setPeople(list); };
+  const open = (id: string) => { setError(null); setAddress(route.mode === "example" ? `#demo/${id}` : `#p/${id}`, true); setRoute({ mode: route.mode, who: id }); toTop(); };
+  const toList = () => { setAddress(route.mode === "example" ? "#demo" : "", true); setRoute({ mode: route.mode, who: null }); toTop(); };
+  const rename = (id: string, label: string) => changeOne(id, { label: label || undefined });
   const forget = (id: string | null) => {
-    const gone = id === null ? people : people.filter((p) => p.id === id), list = id === null ? [] : people.filter((p) => p.id !== id);
+    const gone = people.filter((p) => id === null || p.id === id);
     if (gone.some((p) => p.token && p.token === tab.get())) tab.set(null);
-    if (route.mode === "clinic") keep(list); else setPeople(list);
+    change((list) => (id === null ? [] : list.filter((p) => p.id !== id)));
     if (gone.some((p) => p.id === route.who)) toList();
   };
 
@@ -158,7 +168,7 @@ function Workspace({ link: key, setLink: setKey, route, setRoute }: { /** A link
     };
   }, [person?.id, person?.token, route.mode]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const listed: Listed[] = people.map((p) => ({ person: p, data: data[p.id], away: !!away[p.id] })), example = route.mode === "example", edit = route.mode === "played" ? null : people.find((p) => p.id === editing) ?? null, opening = !!key;
+  const listed: Listed[] = people.map((p) => ({ person: { ...p, seen: seenBefore.current.get(p.id) ?? p.seen }, data: data[p.id], away: !!away[p.id] })), example = route.mode === "example", edit = route.mode === "played" ? null : people.find((p) => p.id === editing) ?? null, opening = !!key;
   const alone = route.mode === "played", rail = wide && !alone && (people.length > 0 || example);
   return (
     <div className={rail ? "clinic" : "min-h-dvh"}>
