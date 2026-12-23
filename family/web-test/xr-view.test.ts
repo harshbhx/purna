@@ -100,7 +100,7 @@ function screens(lang: (typeof LANGS)[number]["code"]): Record<string, ShelfSpec
     check: { title: t.check.h, line: t.check.lede, pills: [{ id: "start", label: w.go, main: true }], middle: "start" },
     learn: { pair: [w.broken, w.whole], pills: [{ id: "ok", label: w.ok, main: true }] }, attempt: { pair: [w.broken, w.whole], line: w.tryPull }, stuck: { pair: [w.broken, w.whole], line: w.tryPull, pills: [{ id: "ok", label: w.ok, main: true }] }, rise: { title: w.rise, line: w.riseB },
     round: { title: t.h.biscuits, line: w.pinchOther }, trigger: { title: t.h.biscuits, line: w.pull }, paused: { title: t.paused, pills: [{ id: "on", label: t.on, main: true }, { id: "finish", label: w.end }], middle: "on" },
-    feel: { title: t.feelH, pills: feel }, stop: { title: w.stop, line: w.stopB },
+    ended: { title: t.ended }, feel: { title: t.feelH, pills: feel }, stop: { title: w.stop, line: w.stopB },
     flower: { title: sentenceOf(t, round), line: w.rest, pills: [{ id: "done", label: w.enough, main: true }, { id: "again", label: t.again }], middle: "done" },
     see: { title: q.see, line: q.seeB, pills: yes, middle: "yes" }, reach: { title: q.reach, line: q.reachB, pills: [{ id: "skip", label: q.skip }] }, stand: { title: q.stand, pills: yes, middle: "yes" },
     hear: { title: q.hear, pills: [{ id: "bell:L", label: t.left }, { id: "bell:", label: q.none }, { id: "bell:R", label: t.right }] }, well: { title: q.well, pills: feel }, over: { title: q.over },

@@ -116,6 +116,8 @@ const UNSEEN_S = 6;
 const SKIP_S = 20, TRY_S = 25;
 /** The last words, before the headset closes by itself (seconds). */
 const RISE_S = 5;
+/** How long it says that a round is over, when the time was up, before it asks how that felt: as long as on a screen (pages/Play.tsx). */
+const ENDED_S = 2.6;
 /** One press can be felt twice, by a hand that shakes or a headset that takes one pinch for two (seconds). */
 const ONCE_S = 0.7;
 /** How far a look may slip off a button it's holding (cm); off a thing, by the rule the glasses have. */
@@ -319,7 +321,9 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
         if (from === "paused") { round?.e.resume(t); quiet(); } else { begin(t); find(FIND_S); aloud(w.find[set.theme], w.how(set.theme, by())); }
         break;
       case "paused": round?.e.pause(t); table.cue = "none"; voice.hush(); say({ title: w.paused, pills: [{ id: "on", label: w.on, main: true }, { id: "finish", label: end() }], middle: "on", easy: noticed(set.side) }); break;
-      case "feel": endRound(t); voice.hush(); quiet(); break;                                               // the question comes a moment later, once the last lamp has caught
+      // The question comes a moment later, once the last lamp has caught. When the time was up they may still have been looking:
+      // then it says first that the round is over, and never why.
+      case "feel": endRound(t); voice.hush(); if (timeUp()) { say({ title: w.ended }); aloud(w.ended); } else quiet(); break;
       case "dizzy": say({ title: w.stop, line: w.stopB }); aloud(w.stop, w.stopB); break;
       case "flower": voice.hush(); quiet(); if (kept) flower.grow(kept, t + 0.45, placement ? eye.y - tableNow.elements[13] : 40); break;
       case "done": voice.hush(); if (trial) { trial.hide(t); say({ title: w.test.over }); } else if (phone) quiet(); else { say({ title: w.rise, line: w.riseB }); aloud(w.rise, w.riseB); } break;
@@ -352,6 +356,8 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
     kept = o.keep(round.e, round.startedAt, t);
     rounds++;
   }
+
+  const timeUp = () => kept?.near.endedBy === "timeout";
 
   /** After the last petal: the sentence, and what to do next. Someone who's tired, or has practised a while, gets Done first. */
   let told = false;
@@ -499,7 +505,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
     if (screen === "learn" && !spoken.pills && (lesson.picked < 0 ? t - since > TRY_S : t - lesson.picked > 1)) sayRule(true);
     if (screen === "reach" && t - since > SKIP_S && !spoken.pills) say({ ...spoken, pills: [{ id: "skip", label: w.test.skip }] }, Infinity, over_);
     if (screen === "round" && round && placement && round.tick(t, headYawDeg(headQ, placement), (words) => { voice.hush(); say({ title: words }, BELL_S); })) go("over");      // the bell is heard on its own
-    if (screen === "feel" && !spoken.title && round && t - since > (round.found === round.whole ? 1.4 : 0.35)) {
+    if (screen === "feel" && spoken.title !== w.feel && round && t - since > (timeUp() ? ENDED_S : round.found === round.whole ? 1.4 : 0.35)) {
       say({ title: w.feel, pills: feelings() });
       aloud(w.feel, w.good, w.tired, w.dizzy);
     }

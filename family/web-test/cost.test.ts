@@ -53,7 +53,7 @@ async function sit(mode: "immersive-ar" | "immersive-vr", preset: Preset, theme:
     mode, sounds: { bell: "", light: "", tick: "" }, lang: "en", set: () => set, change: (p) => { if (p.learned) set.learn = false; }, deal: () => (engine = new PurnaEngine({ seed: 4242, preset, drift: false, far: false, side: "L", theme, hintDelayS: 60 })), keep: (e, at) => (kept = recordOf(e, at, "test", "webxr")), felt: (c: Comfort) => (kept = { ...kept!, comfort: c }), restDue: () => false, onStatus: (s) => { status = s; }, onEnd: () => {},
     words: () => ({
       place: x.set, placeHow: x.setPinch, placePull: x.setPull, placeOutline: x.setOutline, placeOutlinePull: x.setOutlinePull, placeHold: x.setHold, placeRaise: x.setRaise, startHold: x.startHold, startRaise: x.startRaise, choose: x.choose, theirs: x.theirs, start: x.go, check: none, miss: x.miss, left: t.left, right: t.right,
-      names: { lamps: "Lamps", flowers: "Daisies", cups: "Cups", apples: "Apples", biscuits: "Biscuits" }, whole: x.whole, broken: x.broken, ok: x.ok, tryIt: () => x.tryPinch, find: t.h, how: () => x.pinch, bell: t.bell, bellAhead: t.bellAhead, light: t.light, paused: t.paused, on: t.on, end: x.end, feel: t.feelH, good: x.good, tired: t.tired, dizzy: t.dizzy, stop: x.stop, stopB: x.stopB,
+      names: { lamps: "Lamps", flowers: "Daisies", cups: "Cups", apples: "Apples", biscuits: "Biscuits" }, ended: t.ended, whole: x.whole, broken: x.broken, ok: x.ok, tryIt: () => x.tryPinch, find: t.h, how: () => x.pinch, bell: t.bell, bellAhead: t.bellAhead, light: t.light, paused: t.paused, on: t.on, end: x.end, feel: t.feelH, good: x.good, tired: t.tired, dizzy: t.dizzy, stop: x.stop, stopB: x.stopB,
       result: (s) => sentenceOf(t, s), resultAloud: (s) => resultAloud(t, s), count: STRINGS.en.ofN, again: t.again, done: x.enough, thanks: x.thanks, rest: x.rest, rise: x.rise, riseB: x.riseB, test: {} as never,
     }),
   });
@@ -138,4 +138,11 @@ describe("a picture in a Quest 2", () => {
     await Promise.resolve();
     expect(gone).toHaveLength(18);
   }, 120_000);
+  it("says that a round is over before it asks how it felt, when the time was up", async () => {
+    const s = await sit("immersive-ar", "easy"), heard: string[] = [];
+    s.h.press(0, -0.3, -0.65); s.says(/today/); s.wait(3); s.press("start"); s.says(/whole ones/); s.tried(); s.light(2);
+    for (let i = 0; i < 200 * 24 && !/feel/.test(status!.caption); i++) { s.h.show(); if (status!.caption && status!.caption !== heard[heard.length - 1]) heard.push(status!.caption); }
+    expect(heard.slice(-2)).toEqual([PLAY.en.ended, PLAY.en.feelH]);
+    expect(status!.pills.map((p) => p.id)).toEqual(["fine", "tired", "dizzy"]);
+  });
 });

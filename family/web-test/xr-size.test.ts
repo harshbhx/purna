@@ -45,6 +45,7 @@ describe("the shelf", () => {
     learn: { pair: [w.broken, w.whole], pills: [{ id: "ok", label: w.ok, main: true }] },
     round: { title: t.h.biscuits, line: w.pinchOther },
     paused: { title: t.paused, pills: [{ id: "finish", label: w.end }, { id: "on", label: t.on, main: true }], middle: "on" },
+    ended: { title: t.ended },
     feel: { title: t.feelH, pills: [{ id: "fine", label: w.good, feel: "fine" }, { id: "tired", label: t.tired, feel: "tired" }, { id: "dizzy", label: t.dizzy, feel: "dizzy" }] },
     stop: { title: w.stop, line: w.stopB },
     flower: { title: sentenceOf(t, round(18, 20, 19, 20)), line: w.rest, pills: [{ id: "done", label: w.enough }, { id: "again", label: t.again, main: true }], middle: "again" },
