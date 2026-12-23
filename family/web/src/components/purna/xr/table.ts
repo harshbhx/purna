@@ -47,6 +47,16 @@ const WHAT: Record<Kind, number> = { lamps: 0, flowers: 1, cups: 2, apples: 3, b
 
 interface Batch { mesh: Mesh<InstancedBufferGeometry>; place: InstancedBufferAttribute; state: InstancedBufferAttribute; move: InstancedBufferAttribute; n: number }
 
+/** A few boxes as one shape, so they're one draw. */
+function joined(boxes: BoxGeometry[]): BufferGeometry {
+  const g = new BufferGeometry(), all = (name: "position" | "normal") => new BufferAttribute(new Float32Array(boxes.flatMap((b) => [...b.getAttribute(name).array])), 3);
+  g.setAttribute("position", all("position"));
+  g.setAttribute("normal", all("normal"));
+  g.setIndex(boxes.flatMap((b, i) => [...b.getIndex()!.array].map((v) => v + i * 24)));
+  for (const b of boxes) b.dispose();
+  return g;
+}
+
 export class Table {
   readonly group = new Group();
   readonly mood: Mood = { day: 0, moon: 0, clear: 0, pool: [35, 22.5, 17, 0] };
@@ -122,9 +132,9 @@ export class Table {
     this.pass(this.paint(BOARDS), boards);
     this.u.uWood.value = boards.texture;
     this.add(flat(EDGE.x * 2, EDGE.front - EDGE.back, (EDGE.front + EDGE.back) / 2), this.paint(TOP), 0);
-    const timber = this.paint(TIMBER), legs = [new BoxGeometry(EDGE.x * 2, 3.4, EDGE.front - EDGE.back).translate(0, -1.72, (EDGE.front + EDGE.back) / 2)];
-    for (const x of [-EDGE.x + 6, EDGE.x - 6]) for (const z of [EDGE.back + 6, EDGE.front - 6]) legs.push(new BoxGeometry(5, -FLOOR - 3, 5).translate(x, (FLOOR - 3) / 2, z));
-    for (const l of legs) this.add(l, timber, 0);
+    const boxes = [new BoxGeometry(EDGE.x * 2, 3.4, EDGE.front - EDGE.back).translate(0, -1.72, (EDGE.front + EDGE.back) / 2)];
+    for (const x of [-EDGE.x + 6, EDGE.x - 6]) for (const z of [EDGE.back + 6, EDGE.front - 6]) boxes.push(new BoxGeometry(5, -FLOOR - 3, 5).translate(x, (FLOOR - 3) / 2, z));
+    this.add(joined(boxes), this.paint(TIMBER), 0);
   }
 
   private batch(g: InstancedBufferGeometry, material: Material, order: number, room = MAX_ITEMS): Batch {

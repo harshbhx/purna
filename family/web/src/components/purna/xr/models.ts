@@ -20,7 +20,7 @@ export interface Model {
 const FILES: Partial<Record<Kind, { file: string; clear: boolean }>> = {
   lamps: { file: "lamp", clear: true }, flowers: { file: "daisy", clear: true }, cups: { file: "cup", clear: true }, apples: { file: "apple", clear: true }, biscuits: { file: "biscuit", clear: true }, mat: { file: "mat", clear: true },
 };
-/** The evening room, for the virtual one: a picture all round. */
+/** A picture of the evening room, all round, for the virtual one. While there's none, the headset paints its own (evening.ts). */
 export const ROOM: string | null = null;
 /** Reads a model's pictures straight from its file. three.js would hand them to the browser as blob: addresses, which this
  *  site's security policy doesn't let in. */
