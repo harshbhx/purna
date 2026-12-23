@@ -34,6 +34,20 @@ test("home opens on the plate: turn it, he eats the rest, and the whole home is 
   expect(problems).toEqual([]);
 });
 
+test("the film runs without a graphics chip too, and what's further down is there before anyone scrolls to it", async ({ page }) => {
+  await page.addInitScript(() => {
+    const get = HTMLCanvasElement.prototype.getContext as (this: HTMLCanvasElement, kind: string, how?: unknown) => unknown;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, how?: unknown) { return kind === "webgl2" ? null : get.call(this, kind, how); } as typeof HTMLCanvasElement.prototype.getContext;
+  });
+  await page.goto("/");
+  await expect(page.locator("#story")).toHaveAttribute("data-on", "true", { timeout: 20_000 });
+  await expect(page.locator(".story-film")).toHaveAttribute("data-by", "pen");
+  await film(page, 0.5);
+  // The purple rug round the table, near the bottom of the stage: his home has come into the picture.
+  await expect.poll(() => page.evaluate(() => { const c = document.querySelector<HTMLCanvasElement>(".story-film")!, d = c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4 * 97) if (d[i + 2] > d[i] + 25 && d[i + 2] > d[i + 1] + 40) n++; return n; }), { timeout: 20_000 }).toBeGreaterThan(100);
+  await expect.poll(() => page.$$eval("main img", (all) => all.filter((x) => !(x as HTMLImageElement).complete || (x as HTMLImageElement).loading === "lazy").length), { timeout: 60_000 }).toBe(0);
+});
+
 test("a mouse can take the plate by its edge and turn it", async ({ page, isMobile }) => {
   test.skip(isMobile, "on a phone, up and down scrolls");
   await page.goto("/");

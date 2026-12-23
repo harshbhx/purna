@@ -1,6 +1,7 @@
 // The language and words every public page shares, and the frame around them: header, main, footer.
 import { createContext, startTransition, StrictMode, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
+import { picturesAhead, whenQuiet } from "@/lib/ahead";
 import { getLang, keepLinkLang, saveLang, type Lang } from "@/lib/lang";
 import { en, loadText, type SiteText } from "@/lib/site-text";
 import { SiteFooter } from "./footer";
@@ -52,6 +53,8 @@ function useSection() {
 export function SiteFrame({ at, plain = false, english = false, film = false, children }: { at?: NavId; plain?: boolean; english?: boolean; film?: boolean; children: ReactNode }) {
   const { t, lang } = useSite();
   useSection();
+  // The film sees to this itself, once it has everything it needs (home/story.tsx).
+  useEffect(() => { if (film) return; let stop = () => {}; const off = whenQuiet(() => { stop = picturesAhead(); }); return () => { off(); stop(); }; }, [film]);
   return (
     <div lang={lang}>
       <a href="#main" className="sr-only z-[60] rounded-full bg-primary px-6 py-3.5 font-semibold text-primary-foreground no-underline focus:not-sr-only focus:fixed focus:top-4 focus:left-4">{t.nav.skip}</a>
