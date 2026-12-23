@@ -70,7 +70,13 @@ const PRESS_S = 0.14;
 const HALO_CM = 2.4;
 const between = (a: Rgb, b: Rgb, k: number): Rgb => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
 
-/** A button: a slab with soft edges that lifts a little when it's pointed at and goes in when it's pressed. */
+/**
+ * A button. Light on glass can't get darker than the room, so its four states differ in what's drawn and not only in how bright it is:
+ *   rest        a marigold slab, or a lilac line with a faint fill
+ *   pointed at  it stands out 4 mm, its line turns white and light spills past its edge
+ *   pressed     it goes in, a little smaller, and fills with pale light behind dark words
+ *   disabled    no slab and no fill: a thin dim line and dim words
+ */
 export class Pill {
   readonly obj: SceneObject;
   readonly width: number;
@@ -78,6 +84,7 @@ export class Pill {
   private body: SceneObject;
   private slabPaint: Material;
   private rimPaint: Material;
+  private haloPaint: Material;
   private label: Words;
   private caption: Words | null = null;
   private over = 0; // hands on it
@@ -85,27 +92,26 @@ export class Pill {
   private pressedFor = -1;
   private out = 0; // how far it stands out, cm
   private light = 0; // 0 at rest, 1 pointed at
-  private haloPaint: Material;
+  private down = 0; // 1 pressed
   private shown = 1;
 
   constructor(parent: SceneObject, private kit: KitAssets, readonly spec: PillSpec, distance = SHELF_CM, minWidth = 0) {
     const cap = cm(PILL_DEG, distance), k = distance / 100;
     this.height = 7.2 * k;
     this.width = Math.max(16 * k, minWidth, widthOf(spec.label, "bold") * cap + this.height * 0.82);
-  private down = 0; // 1 pressed
     this.obj = global.scene.createSceneObject("Button " + spec.label);
     this.obj.setParent(parent);
     this.body = global.scene.createSceneObject("Body");
     this.body.setParent(this.obj);
     const w = this.width, h = this.height, d = 1.2 * k, size = w.toFixed(1) + "x" + h.toFixed(1);
+    this.haloPaint = ownPaint(kit.base, WHITE, 0, false);
+    draw(this.body, "Halo", mesh("halo " + size, () => halo(w, h, HALO_CM * k)), this.haloPaint, 29);
     this.slabPaint = ownPaint(kit.base, spec.main ? MARIGOLD : VIOLET, 1, false);
     draw(this.body, "Slab", mesh("slab " + size, () => slab(w, h, d)), this.slabPaint, 30);
     this.rimPaint = ownPaint(kit.base, LILAC, 1, false);
     const edge = draw(this.body, "Edge", mesh("rim " + size, () => rim(w, h, 0.36 * k)), this.rimPaint, 31);
     edge.obj.getTransform().setLocalPosition(new vec3(0, 0, d + 0.02));
     this.label = new Words(this.body, "Label", kit, "bold", cap, spec.main ? NIGHT : WHITE, 32);
-    this.haloPaint = ownPaint(kit.base, WHITE, 0, false);
-    draw(this.body, "Halo", mesh("halo " + size, () => halo(w, h, HALO_CM * k)), this.haloPaint, 29);
     this.label.obj.getTransform().setLocalPosition(new vec3(0, 0, d + 0.06));
     this.label.say(spec.label);
     if (spec.caption) {
@@ -128,14 +134,14 @@ export class Pill {
 
   get state(): PillState { return this.spec.disabled ? "disabled" : this.pressedFor >= 0 ? "pressed" : this.over > 0 || this.looked ? "pointed at" : "rest"; }
   point(on: boolean) { this.over = Math.max(0, this.over + (on ? 1 : -1)); }
+  /** A look rests on it, or has moved on. */
+  look(on: boolean) { this.looked = on; }
   /** Goes in, then does its work a moment later, so the press is seen. */
   press(): boolean {
     if (this.spec.disabled || this.pressedFor >= 0 || this.shown < 0.6) return false;
     this.pressedFor = 0;
     this.kit.click(this.obj.getTransform().getWorldPosition());
     return true;
-  /** A look rests on it, or has moved on. */
-  look(on: boolean) { this.looked = on; }
   }
   fade(k: number) { this.shown = k; this.paint(); }
 
@@ -192,7 +198,13 @@ export interface ScreenSpec {
   pills?: PillSpec[][];
   /** Seconds the buttons wait, so there's time for the words first. */
   wait?: number;
+  /** Seconds between the title and the line. */
+  pause?: number;
 }
+
+/** The lowest row of buttons, in cm below the middle of the shelf: its middle, and where it ends. */
+const BUTTONS_AT = 8;
+export const BUTTONS_END = BUTTONS_AT + 7.2 / 2;
 
 /** Where words and choices stand: past the far edge of the table, a little below eye level, facing the person. */
 export class Shelf {
@@ -220,11 +232,9 @@ export class Shelf {
     const h = global.scene.createSceneObject("Screen");
     h.setParent(this.root);
     this.holder = h;
-    const rows = s.pills || [], gap = 2.2;
+    const rows = s.pills || [], gap = 2;
     // Built from the lowest row of buttons up, so the buttons are in the same place on every screen.
-  /** Seconds between the title and the line. */
-  pause?: number;
-    let y = rows.length ? -8 : -1;
+    let y = rows.length ? -BUTTONS_AT : -1;
     for (let r = rows.length - 1; r >= 0; r--) {
       const row = rows[r].map((p) => new Pill(h, this.kit, p));
       const wide = row.reduce((n, p) => n + p.width, 0) + gap * (row.length - 1);
@@ -307,6 +317,8 @@ export class Shelf {
     for (const p of this.pills) { const t = p.target("button " + p.spec.label); if (t) out.push(t); }
     return out;
   }
+  /** A look rests on this one, by its key (or on none of them). */
+  look(key: string | null) { for (const p of this.pills) p.look(key === "button " + p.spec.label); }
   labels(): string[] { return this.pills.map((p) => p.spec.label); }
   words(): { title: string; line: string } { return { title: this.title ? this.title.text : "", line: this.line ? this.line.text : "" }; }
   passingWords(): string { return this.passingLeft > 0 ? this.passing.text : ""; }
@@ -317,8 +329,6 @@ export class Shelf {
   /** Presses a button the way a pinch does. */
   press(label: string): boolean { const p = this.pill(label); return p ? p.press() : false; }
 }
-  /** A look rests on this one, by its key (or on none of them). */
-  look(key: string | null) { for (const p of this.pills) p.look(key === "button " + p.spec.label); }
 
 /** Purna's flower as a ring: it fills petal by petal while somebody looks and holds. */
 export class HoldRing {

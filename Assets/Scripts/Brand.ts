@@ -13,8 +13,9 @@ export const THREAD: Rgb = [1, 0.824, 0.478]; // the line of a search
 
 /** Sizes are angles, so they look the same from any chair. Capitals are never smaller than SMALL. */
 export const BIG_DEG = 3, TITLE_DEG = 1.8, LINE_DEG = 1.15, PILL_DEG = 1.3, SMALL = 1.1;
-/** Buttons and words stand on "the shelf": this far from the eyes, and this far below level. */
-export const SHELF_CM = 98, SHELF_DOWN_DEG = 12;
+/** Buttons and words stand on "the shelf": this far from the eyes, and this high over the table, but never lower than this below level.
+ *  Over most tables that's about 10 degrees down. */
+export const SHELF_CM = 98, SHELF_UP_CM = 20, SHELF_DOWN_DEG = 14;
 /** Everything that matters stays inside this, side to side. Older Spectacles show about 27 degrees across, SPECS about 32. */
 export const WIDE_DEG = 27;
 

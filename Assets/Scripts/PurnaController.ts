@@ -8,7 +8,7 @@
 // draws what comes back. Words and buttons are in Kit.ts, everything they say in Things.ts, the table's things in ThingView.ts.
 
 import { BeamView, TABLE_HALF_WIDTH_CM } from "./BeamView";
-import { LILAC, SHELF_CM, SHELF_DOWN_DEG } from "./Brand";
+import { LILAC, SHELF_CM, SHELF_DOWN_DEG, SHELF_UP_CM } from "./Brand";
 import { Chooser } from "./Chooser";
 import { roundFlower } from "./Core/Flower";
 import { HOLD_S, Hold, Target } from "./Core/Look";
@@ -17,9 +17,9 @@ import { EngineFrame, PurnaEngine } from "./Core/PurnaEngine";
 import { BELL_GAIN, Comfort, DWELL_S, Hand, Item, PRESETS, Phase, PinchKind, Preset, Settings, Side, THEMES, Theme, yawFromForward } from "./Core/PurnaTypes";
 import { SessionJson, logLine, simpleLine } from "./Core/Report";
 import { FamilySender, Plan } from "./FamilySender";
-import { FlowerView } from "./FlowerView";
+import { FlowerView, flowerPlace, petalMesh } from "./FlowerView";
 import { keep, keepRound, kept, keptRounds, keptSide, themeOf } from "./Keep";
-import { HoldRing, KitAssets, Pill, PillSpec, Shelf, catchAll } from "./Kit";
+import { BUTTONS_END, HoldRing, KitAssets, Pill, PillSpec, Shelf, catchAll } from "./Kit";
 import { Look, draw, mesh, paintOf, thingMesh } from "./Meshes";
 import { FURTHEST, NEAREST, PlaceMark, Spot, Surface, TABLE_D, TABLE_W, spotFor } from "./Place";
 import { ReplayView } from "./ReplayView";
@@ -161,6 +161,9 @@ export class PurnaController extends BaseScriptComponent {
   private stage: SceneObject | null = null; // the middle of the table, facing the person
   private front: SceneObject | null = null; // on the table where it's easiest to see together with the shelf: what's chosen, the lesson and the flower stand here
   private heading = 0;
+  /** Seen from the eyes when the table was placed: how far below them it is, how far away the front stands (cm along the floor), and
+   *  how far below level the buttons end (degrees). */
+  private seenFrom = { below: 37, front: FURTHEST, buttons: 17 };
   private shelf: Shelf | null = null;
   private kit: KitAssets;
   private foundAudio: AudioComponent;
@@ -290,10 +293,15 @@ export class PurnaController extends BaseScriptComponent {
     this.stage.getTransform().setWorldRotation(turn);
     // On a near table these go further back, so nobody has to bend their neck to see them.
     const far = Math.sqrt((at.x - eye.x) * (at.x - eye.x) + (at.z - eye.z) * (at.z - eye.z));
-    this.front.getTransform().setLocalPosition(new vec3(0, 0, Math.max(NEAREST - FURTHEST, Math.min(0, far - FURTHEST))));
-    const y = Math.max(eye.y - Math.sin(down) * SHELF_CM, at.y + 16.5), away = Math.cos(down) * SHELF_CM, s = this.shelf.root.getTransform();
+    const back = Math.max(NEAREST - FURTHEST, Math.min(0, far - FURTHEST));
+    this.front.getTransform().setLocalPosition(new vec3(0, 0, back));
+    const y = Math.max(eye.y - Math.sin(down) * SHELF_CM, at.y + SHELF_UP_CM), away = Math.cos(down) * SHELF_CM, s = this.shelf.root.getTransform();
     s.setWorldPosition(new vec3(eye.x - Math.sin(h) * away, y, eye.z - Math.cos(h) * away));
-    s.setWorldRotation(turn.multiply(quat.angleAxis(-Math.atan2(eye.y - y, away), vec3.right())));
+    const lean = Math.atan2(eye.y - y, away);
+    s.setWorldRotation(turn.multiply(quat.angleAxis(-lean, vec3.right())));
+    this.seenFrom.below = eye.y - at.y;
+    this.seenFrom.front = far - back;
+    this.seenFrom.buttons = ((lean + Math.atan2(BUTTONS_END, SHELF_CM)) * 180) / Math.PI;
   }
   private tableCenter(): vec3 {
     if (this.stage) return this.stage.getTransform().getWorldPosition();
@@ -389,9 +397,6 @@ export class PurnaController extends BaseScriptComponent {
   private placing(dt: number) {
     if (this.pinched) this.fixPlace(false);
     if (!this.mark) return;
-    // What the next screens need is built here, a piece every few frames, so nothing stutters later.
-    const next = this.toBuild[0];
-    if (next && ++this.buildTick % 4 === 0) { this.toBuild.shift(); thingMesh(next[0], next[1]); }
     this.mark.update(dt);
     if (this.placed) {
       if (this.mark.opened) this.choose();
@@ -546,6 +551,9 @@ export class PurnaController extends BaseScriptComponent {
     this.pairCode = "";
     this.logged = false;
     this.build();
+    // The flower at the end has a petal for each whole one, so its petals are already known.
+    const petals = roundFlower(this.engine.items("near"), []);
+    for (const p of petals) this.later.push(() => petalMesh(p, Math.max(4, petals.length)));
     print("[Purna] round: " + this.engine.settings.preset + ", " + this.engine.settings.theme + ", the " + (this.choice.side === "R" ? "right" : "left") + " side");
   }
 
@@ -576,6 +584,7 @@ export class PurnaController extends BaseScriptComponent {
     this.engine = null;
     this.frame = null;
     this.hold.clear();
+    this.restsOn = null;
   }
 
   /** The engine's places on the table are cm from its middle, and so are ours. */
@@ -584,7 +593,6 @@ export class PurnaController extends BaseScriptComponent {
     this.field = global.scene.createSceneObject("Round");
     this.field.setParent(this.stage);
     // Where the practice area ends: four faint corners, and nothing else that isn't part of the task.
-    this.restsOn = null;
     const c = draw(this.field, "Corners", mesh("corners", () => corners(TABLE_W, TABLE_D, 7, 0.7)), paintOf(this.diyaMaterial, LILAC, 0.45, false));
     c.obj.getTransform().setLocalPosition(new vec3(0, 0.05, 0));
     this.corners = c.obj;
@@ -713,7 +721,7 @@ export class PurnaController extends BaseScriptComponent {
     this.screen = "flower";
     this.flowerSaid = false;
     const lit = s.near.events.filter((e) => e.r === "lit").map((e) => e.id), n = s.near;
-    this.flower = new FlowerView(this.front, this.kit, roundFlower(n.items, lit), [n.leftHits, n.leftTotal], [n.rightHits, n.rightTotal], (at) => this.playAt(this.foundAudio, at, 0.35));
+    this.flower = new FlowerView(this.front, this.kit, roundFlower(n.items, lit), [n.leftHits, n.leftTotal], [n.rightHits, n.rightTotal], flowerPlace(this.seenFrom.front, this.seenFrom.below, this.seenFrom.buttons), (at) => this.playAt(this.foundAudio, at, 0.35));
   }
   private sayFlower() {
     if (!this.shelf || !this.lastSession) return;
@@ -770,6 +778,7 @@ export class PurnaController extends BaseScriptComponent {
   private update() {
     const t = this.now(), dt = Math.max(0, t - this.lastT), before = this.lastT;
     this.lastT = t;
+    this.buildAhead();
     if (this.loop && this.screen === "round" && dt > AWAY_S) this.pause(before);
     // Back after a rest: it begins again, because the chair or the table may have moved.
     if (this.loop && dt > BACK_S && (this.screen === "rest" || this.screen === "bye" || this.screen === "flower")) this.place();
@@ -852,6 +861,7 @@ export class PurnaController extends BaseScriptComponent {
     for (const g of all) if (g.key === key) seen = g;
     // While placing, the flower on the table is the ring.
     if (this.mark) this.mark.fill(key === "place" ? this.hold.progress : 0);
+    if (key !== this.restsOn) this.restOn(key);
     this.ring.show(key === "place" ? null : seen, this.hold.progress, eye);
     if (!fire || key === null) return;
     if (key === "place") this.fixPlace(true);
@@ -861,20 +871,10 @@ export class PurnaController extends BaseScriptComponent {
       if (this.chooser) this.chooser.pick(key);
       else this.pinchItem(Number(key.slice(6)));
     }
-    if (key !== this.restsOn) this.restOn(key);
   }
-  private toBuild: [Theme, Look][] = THEMES.reduce((all: [Theme, Look][], t) => all.concat([[t, "whole"], [t, "found"], [t, "brokenL"], [t, "brokenR"]]), []);
+  /** Shapes the next screens will need, built one every few frames while nothing else is going on, so nothing stutters when they're shown. */
+  private later: (() => void)[] = THEMES.reduce((all: (() => void)[], t) => all.concat((["whole", "found", "brokenL", "brokenR"] as Look[]).map((l) => () => { thingMesh(t, l); })), []);
   private buildTick = 0;
-  private heldDir: vec3 | null = null;
-  private heldFor = 0;
-  /** Whether the head has stayed within a few degrees for a moment. */
-  private stillFor(dt: number, dir: vec3): boolean {
-    if (!this.heldDir || this.heldDir.dot(dir) < 0.9965) { this.heldDir = dir; this.heldFor = 0; }
-    this.heldFor += dt;
-    return this.heldFor > 0.5;
-  }
-
-  /** A pinch (or a held look, or a test) on one thing. The engine decides what it means. */
   private buildAhead() {
     if (!this.later.length || ++this.buildTick % 4 !== 0) return;
     const next = this.later.shift();
@@ -894,6 +894,16 @@ export class PurnaController extends BaseScriptComponent {
     if (this.corner) this.corner.look(key === "corner");
     this.restsOn = key;
   }
+  private heldDir: vec3 | null = null;
+  private heldFor = 0;
+  /** Whether the head has stayed within a few degrees for a moment. */
+  private stillFor(dt: number, dir: vec3): boolean {
+    if (!this.heldDir || this.heldDir.dot(dir) < 0.9965) { this.heldDir = dir; this.heldFor = 0; }
+    this.heldFor += dt;
+    return this.heldFor > 0.5;
+  }
+
+  /** A pinch (or a held look, or a test) on one thing. The engine decides what it means. */
   pinchItem(id: number, hand?: Hand): PinchKind | null {
     if (!this.engine) return null;
     const t = this.now(), kind = this.engine.pinch(t, id, this.currentYaw(), hand);

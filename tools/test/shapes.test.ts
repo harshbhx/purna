@@ -93,7 +93,7 @@ describe("light, the flower and the buttons", () => {
     sound(s);
     for (const t of triangles(s)) expect(normal(t)[1]).toBeGreaterThan(-1e-9);
   });
-  const standing: [string, Shape][] = [["rim", S.rim(16, 7.2, 0.36)], ["shaft", S.shaft()], ["words", words("Where’s your table?", "bold")]];
+  const standing: [string, Shape][] = [["rim", S.rim(16, 7.2, 0.36)], ["shaft", S.shaft()], ["halo", S.halo(16, 7.2, 2.4)], ["words", words("Where’s your table?", "bold")]];
   for (const [name, s] of standing) it(`${name}: faces the person`, () => {
     sound(s);
     for (const t of triangles(s)) expect(normal(t)[2]).toBeGreaterThan(-1e-6);
@@ -107,8 +107,9 @@ describe("light, the flower and the buttons", () => {
   it("keeps its petals apart, however many there are", () => {
     for (let n = 4; n <= 24; n++) {
       const slice = Math.PI / Math.max(4, n);
-      for (const s of [S.petal(n), S.petal(n, true)]) {
+      for (const s of [S.petal(n), S.daisyPetal(n, "R", 90 / n, 0.42, n), S.daisyPetal(n, "L", 360 - 90 / n, 0.42, 3)]) {
         sound(s);
+        for (const t of triangles(s)) expect(normal(t)[1]).toBeGreaterThan(-1e-9); // it lies open, face up
         for (const c of corners(s)) {
           const far = Math.sqrt(c[0] * c[0] + c[2] * c[2]);
           expect(far).toBeLessThan(1.001);
@@ -117,13 +118,19 @@ describe("light, the flower and the buttons", () => {
       }
     }
   });
+  it("lights each petal for the way it points: one flower, one light, from the left", () => {
+    const bright = (angle: number, turn = 0) => { const c = corners(S.daisyPetal(8, "R", angle, turn, 1)); return c.reduce((sum, v) => sum + v[7], 0) / c.length; };
+    expect(Math.abs(bright(22.5) - bright(157.5))).toBeGreaterThan(0.01);
+    expect(bright(22.5, 0.42)).not.toBeCloseTo(bright(22.5), 3);
+  });
+  it("covers the petals' narrow ends with its heart", () => { for (let n = 4; n <= 24; n++) { expect(S.heartSize(n)).toBeGreaterThan(S.petalLine(n)[0][1] + 0.03); expect(S.heartSize(n)).toBeLessThan(0.45); } });
   it("lights the table where they looked, from left to right", () => {
     const s = S.lightMap([1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.5], 70, 45), bright = corners(s).filter((c) => c[9] > 0.45).map((c) => c[0]);
     expect(range(bright)[0]).toBeCloseTo(-35, 5);
     expect(range(bright)[1]).toBeCloseTo(35, 5);
     expect(corners(s).filter((c) => Math.abs(c[0]) < 20).every((c) => c[9] === 0)).toBe(true);
   });
-  it("makes the demo's hand", () => { sound(S.ball([1, 0.8, 0.6])); sound(S.bone([1, 0.8, 0.6])); sound(S.heart()); sound(S.mat()); sound(S.flame()); sound(S.flame(true)); });
+  it("makes the demo's hand", () => { sound(S.ball([1, 0.8, 0.6])); sound(S.bone([1, 0.8, 0.6])); sound(S.heart(0.42)); sound(S.mat()); sound(S.flame()); sound(S.flame(true)); });
 });
 
 describe("words", () => {

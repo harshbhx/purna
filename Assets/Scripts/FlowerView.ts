@@ -6,32 +6,53 @@ import { CALM, LILAC, LINE_DEG, MARIGOLD, Rgb, WHITE, cm, ease, smooth } from ".
 import { Petal } from "./Core/Flower";
 import { KitAssets, Words } from "./Kit";
 import { draw, mesh, ownPaint, paintOf, tint } from "./Meshes";
-import { heart, petal, petalGlow, petalOutline } from "./Shapes";
+import { daisyPetal, heart, heartSize, petalGlow, petalOutline } from "./Shapes";
 import { SAY } from "./Things";
 
-const ACROSS = 33, NEARER = 6; // cm; a little nearer than the middle, so nothing on the shelf stands behind it
-const TILT = 0.17; // radians, about 10 degrees: enough to see the far petals from above
+const ACROSS = 28; // cm
+const TILT = 0.42; // radians, about 24 degrees: its face is turned up to the person, so it looks round and every petal can be counted
+/** Drawn for eyes this far away along the floor (cm). Nearer it's made smaller and further away larger, so it always looks the same size. */
+const DRAWN_FOR = 63;
+/** Its far edge: how high over the table it stands, and how far behind the flower's middle. */
+const EDGE_UP = 13, EDGE_BACK = (ACROSS / 2) * Math.cos(TILT);
+/** Where the flower grows on a table `below` the eyes (cm), so that it's seen just under words and buttons that end `down` degrees below
+ *  level: how much nearer than `far` (cm along the floor), and its size. */
+export function flowerPlace(far: number, below: number, down: number): { nearer: number; size: number } {
+  const t = Math.tan(((down + 1.1) * Math.PI) / 180), away = below / (t * (1 + EDGE_BACK / DRAWN_FOR) + EDGE_UP / DRAWN_FOR), d = Math.max(far - 22, Math.min(far - 4, away));
+  return { nearer: far - d, size: d / DRAWN_FOR };
+}
 const HEART_S = 0.36, LINES_S = 0.5, PETAL_S = 0.42;
 const LIT: { L: Rgb; R: Rgb } = { L: MARIGOLD, R: WHITE };
 const NUMBER: { L: Rgb; R: Rgb } = { L: [1, 0.8, 0.32], R: WHITE }; // a lighter marigold, so it reads in a bright room too
 
 interface Grown { petal: SceneObject; glow: Material; line: Material; colour: Rgb; from: number; heard: boolean }
 
+/** One petal's mesh. Each points its own way, so each is lit for its own place; there are only as many kinds as a round can have. */
+export function petalMesh(p: Petal, n: number): RenderMesh {
+  const at = Math.round(p.angle * 10) / 10;
+  return mesh("daisy petal " + n + " " + at, () => daisyPetal(n, p.side, p.angle, TILT, Math.round(at)));
+}
+
 export class FlowerView {
   readonly root: SceneObject;
   private face: SceneObject;
   private t = 0;
   private middle: SceneObject;
+  private heart: number; // its size beside the petals
   private waiting: Material[] = [];
   private grown: Grown[] = [];
   private counts: Words[] = [];
   private lastAt: number;
-  constructor(parent: SceneObject, private kit: KitAssets, readonly petals: Petal[], left: [number, number], right: [number, number], private sound: (at: vec3) => void) {
+  constructor(parent: SceneObject, private kit: KitAssets, readonly petals: Petal[], left: [number, number], right: [number, number], at: { nearer: number; size: number }, private sound: (at: vec3) => void) {
     this.root = global.scene.createSceneObject("Flower");
     this.root.setParent(parent);
+    this.root.getTransform().setLocalPosition(new vec3(0, 0, at.nearer));
+    this.root.getTransform().setLocalScale(new vec3(at.size, at.size, at.size));
     this.face = global.scene.createSceneObject("Face");
     this.face.setParent(this.root);
-    const n = Math.max(4, petals.length), R = ACROSS / 2, found = petals.filter((p) => p.found).length;
+    const n = Math.max(4, petals.length), R = ACROSS / 2;
+    this.heart = heartSize(n);
+    const found = petals.filter((p) => p.found).length;
     // However many there are, the last petal has opened within about three and a half seconds.
     const apart = found > 1 ? Math.min(0.26, 2.9 / (found - 1)) : 0;
     this.lastAt = HEART_S + LINES_S + apart * Math.max(0, found - 1) + (found ? PETAL_S : 0);
@@ -44,22 +65,22 @@ export class FlowerView {
         tr.setLocalScale(new vec3(R, R, R));
         return d.obj;
       };
-      lie("Petal line ", mesh("petal line " + n, () => petalOutline(n, 0.022)), line, 0.1, 1);
+      lie("Petal line ", mesh("petal line " + n, () => petalOutline(n, 0.019)), line, 0.1, 1);
       if (!p.found) { this.waiting.push(line); continue; }
       const glow = ownPaint(kit.base, LIT[p.side], 0, false);
       lie("Petal glow ", mesh("petal glow " + n, () => petalGlow(n, 0.2)), glow, 0.05, 2);
-      const f = lie("Petal ", mesh("petal " + n, () => petal(n, true)), paintOf(kit.base, LIT[p.side], 1, true), 0, 3);
+      const f = lie("Petal ", petalMesh(p, n), paintOf(kit.base, WHITE, 1, true), 0, 3);
       f.enabled = false;
       this.grown.push({ petal: f, glow, line, colour: LIT[p.side], from: HEART_S + LINES_S + p.at * apart, heard: false });
     }
-    this.middle = draw(this.face, "Heart", mesh("heart", heart), paintOf(kit.base, WHITE, 1, true), 4).obj;
+    this.middle = draw(this.face, "Heart", mesh("heart", () => heart(TILT)), paintOf(kit.base, WHITE, 1, true), 4).obj;
     // The counts lie on the table on their own sides, tilted up to face the person.
     for (const [side, x, c] of [["L", -1, left], ["R", 1, right]] as ["L" | "R", number, [number, number]][]) {
       const holder = global.scene.createSceneObject("Count " + side);
       holder.setParent(this.root);
-      holder.getTransform().setLocalPosition(new vec3(x * 13, 0.4, NEARER + 20.5));
+      holder.getTransform().setLocalPosition(new vec3(x * 10.9, 0.4, 16.7));
       holder.getTransform().setLocalRotation(quat.angleAxis(-0.75, vec3.right()));
-      const number = new Words(holder, "Number", kit, "bold", cm(1.75, 61), NUMBER[side]), name = new Words(holder, "Side", kit, "text", cm(LINE_DEG, 61), WHITE);
+      const number = new Words(holder, "Number", kit, "bold", cm(1.6, 61), NUMBER[side]), name = new Words(holder, "Side", kit, "text", cm(LINE_DEG, 61), WHITE);
       number.say(SAY.of(c[0], c[1]));
       name.say(side === "L" ? SAY.left : SAY.right);
       number.obj.getTransform().setLocalPosition(new vec3(0, number.cap * 0.5, 0));
@@ -74,12 +95,12 @@ export class FlowerView {
 
   update(dt: number) {
     this.t += dt;
-    const R = ACROSS / 2, still = this.kit.still, h = Math.max(0.001, R * 0.2 * ease(this.t / HEART_S));
+    const R = ACROSS / 2, still = this.kit.still, h = Math.max(0.001, R * this.heart * ease(this.t / HEART_S));
     this.middle.getTransform().setLocalScale(new vec3(h, h, h));
     // It comes up out of the table and turns its face to the person as it opens; then it sways, just enough to be alive.
     const up = still ? 1 : smooth((this.t - HEART_S * 0.6) / Math.max(0.9, this.lastAt - HEART_S)), sway = still ? 0 : 0.012 * smooth((this.t - this.lastAt) / 2) * Math.sin(((this.t - this.lastAt) * Math.PI * 2) / 5.5);
     this.face.getTransform().setLocalRotation(quat.angleAxis(TILT * up + sway, vec3.right()));
-    this.face.getTransform().setLocalPosition(new vec3(0, 0.1 + R * 0.96 * Math.sin(TILT) * up, NEARER));
+    this.face.getTransform().setLocalPosition(new vec3(0, 0.1 + R * 0.96 * Math.sin(TILT) * up, 0));
     const line = smooth((this.t - HEART_S * 0.5) / LINES_S);
     for (const m of this.waiting) tint(m, LILAC, 0.95 * line);
     for (const g of this.grown) {

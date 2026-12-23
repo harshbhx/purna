@@ -311,7 +311,7 @@ describe("the round", () => {
     const petals: Any[] = [];
     studio.walk((o) => { if (/^Petal \d+$/.test(o.name)) petals.push(o.getTransform().s); });
     expect(petals).toHaveLength(8);
-    for (const s of petals) { expect(s.x).toBeCloseTo(16.5, 3); expect(s.z).toBeCloseTo(16.5, 3); }
+    for (const s of petals) { expect(s.x).toBeCloseTo(14, 3); expect(s.z).toBeCloseTo(14, 3); }
   });
 
   it("shares its paint: a round of 24 needs few materials", () => {

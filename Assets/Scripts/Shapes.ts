@@ -109,8 +109,9 @@ class Solid {
     for (let o = 0; o < v.length; o += 3) v[o + 1] -= low;
   }
 
-  /** Smooth, then lit from the left. `shadeAt` darkens what little light reaches (inside a bowl, under a rim). */
-  done(shadeAt?: (x: number, y: number, z: number, n: number[]) => number): Shape {
+  /** Smooth, then lit from the left. `shadeAt` darkens what little light reaches (inside a bowl, under a rim). `facing` says which way
+   *  a surface will face once the thing has been turned, when that isn't the way it faces here. */
+  done(shadeAt?: (x: number, y: number, z: number, n: number[]) => number, facing?: (n: number[]) => number[]): Shape {
     const p = this.at, i = this.index, n: number[] = p.map(() => 0);
     for (let t = 0; t < i.length; t += 3) {
       const a = i[t] * 3, b = i[t + 1] * 3, c = i[t + 2] * 3;
@@ -121,7 +122,7 @@ class Solid {
     const data: number[] = [];
     for (let v = 0; v < p.length / 3; v++) {
       const at = [p[v * 3], p[v * 3 + 1], p[v * 3 + 2]], f = unit([n[v * 3], n[v * 3 + 1], n[v * 3 + 2]]), glow = this.own[v * 2], shine = this.own[v * 2 + 1];
-      const light = paint(f, shadeAt ? shadeAt(at[0], at[1], at[2], f) : 1), gloss = shine * Math.pow(Math.max(0, f[0] * SHINE[0] + f[1] * SHINE[1] + f[2] * SHINE[2]), 42);
+      const g = facing ? facing(f) : f, light = paint(g, shadeAt ? shadeAt(at[0], at[1], at[2], f) : 1), gloss = shine * Math.pow(Math.max(0, g[0] * SHINE[0] + g[1] * SHINE[1] + g[2] * SHINE[2]), 42);
       data.push(at[0], at[1], at[2], f[0], f[1], f[2]);
       for (let k = 0; k < 3; k++) data.push(Math.min(1, this.colour[v * 3 + k] * (light + (1 - light) * glow) + gloss));
       data.push(1);
@@ -146,10 +147,10 @@ export const WICK_TOP = 3.0 / LAMP_D;
 /** How tall each thing is, for a hand or a look to find it (1 = its width). */
 export const TALL: { [t in Theme]: number } = { lamps: 0.39, flowers: 0.46, cups: 0.65, apples: 0.98, biscuits: 0.24 };
 
-/** The same profile with a round line through its points instead of straight ones. */
 /** How far each is tipped toward the person (radians), so its top can be seen from a chair. tools/scripts/models.py tips the daisy the same. */
 export const TIPPED: { [t in Theme]: number } = { lamps: 0, flowers: 0.46, cups: 0, apples: 0, biscuits: 0.12 };
 
+/** The same profile with a round line through its points instead of straight ones. */
 function rounded(p: Ring[]): Ring[] {
   const out: Ring[] = [];
   for (let i = 0; i < p.length - 1; i++) {
@@ -337,32 +338,56 @@ export function flame(core = false): Shape {
 
 // ---- The flower: the mark, a round, and the ring that fills while someone looks and holds ----
 
-/** One petal of a flower of `n`, as [half its width, how far out], from the heart to the tip; 1 is the flower's edge. The website's petal (lib/flower.ts). */
-export function petalLine(n: number): [number, number][] {
+/** One petal of a flower of `n`, as [half its width, how far out], from the heart to the tip; 1 is the flower's edge. The website's
+ *  petal (lib/flower.ts). `steps` is how many corners go up its side, and as many again round its tip. */
+export function petalLine(n: number, steps = 9): [number, number][] {
   const R = 49.5, sin = Math.sin(Math.PI / Math.max(4, n)), gap = 0.8 + 16 / Math.max(8, n), r0 = Math.min(21, 7.5 + Math.max(0, n - 8) * 0.42), w = (R * sin - gap / 2) / (1 + sin), rc = R - w, h = rc - r0;
   const out: [number, number][] = [];
-  for (let k = 0; k < 7; k++) {
-    const t = k / 7, u = 1 - t, on = (a: number, b: number, c: number, d: number) => u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * c + t * t * t * d;
+  for (let k = 0; k < steps; k++) {
+    const t = k / steps, u = 1 - t, on = (a: number, b: number, c: number, d: number) => u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * c + t * t * t * d;
     out.push([on(0, w * 0.5, w, w) / R, on(r0, r0 + h * 0.34, rc - h * 0.3, rc) / R]);
   }
-  for (let k = 0; k <= 7; k++) { const a = (k / 7) * (Math.PI / 2); out.push([(w * Math.cos(a)) / R, (rc + w * Math.sin(a)) / R]); }
+  for (let k = 0; k <= steps; k++) { const a = (k / steps) * (Math.PI / 2); out.push([(w * Math.cos(a)) / R, (rc + w * Math.sin(a)) / R]); }
   return out;
 }
-/** A petal lying on the table, pointing away from the person. Flat and white, or (`grown`) cupped like a real one, with its own light and shade. */
-export function petal(n: number, grown = false): Shape {
-  const s = new Solid(), rows = petalLine(n), W = grown ? 8 : 2, r0 = rows[0][1], widest = rows.reduce((w, r) => Math.max(w, r[0]), 0);
+/** How far the heart reaches: over the narrow ends of the petals, however many there are. */
+export function heartSize(n: number): number { return petalLine(n, 1)[0][1] + 0.05; }
+
+/** A flat white petal lying on the table and pointing away from the person: the mark's, and a petal of light. */
+export function petal(n: number): Shape {
+  const s = new Solid(), rows = petalLine(n);
   rows.forEach(([half, r], i) => {
-    const t = (r - r0) / (1 - r0), k = half / widest;
-    for (let j = 0; j <= W; j++) {
-      const a = (j / W) * 2 - 1, fold = Math.cos(a * Math.PI * 2.5); // two shallow folds run its whole length
-      // It climbs out from under the heart and comes to rest almost level, its edges a little higher than its middle.
-      const y = grown ? 0.015 + 0.1 * Math.sin(Math.PI * 0.6 * t) + (0.026 * a * a * step(0, 0.5, t) + 0.006 * fold * t) * k * k : 0;
-      const g = (0.62 + 0.38 * step(0, 0.5, t)) * (grown ? 0.95 + 0.05 * fold : 1);
-      s.corner(half * a, y, -r, grown ? [g, g, g] : [1, 1, 1], grown ? 0.4 : 1);
-      if (i < rows.length - 1 && j < W) { const p = i * (W + 1) + j, q = p + W + 1; s.tri(p, p + 1, q + 1); s.tri(p, q + 1, q); }
-    }
+    for (const a of [-1, 0, 1]) s.corner(half * a, 0, -r, [1, 1, 1], 1);
+    if (i < rows.length - 1) for (const p of [i * 3, i * 3 + 1]) { s.tri(p, p + 1, p + 4); s.tri(p, p + 4, p + 3); }
   });
   return s.done();
+}
+
+/** The daisy's own colours, from under the heart to the tip: marigold on the left, white on the right. */
+const RAY: { [s in Side]: [Rgb, Rgb, Rgb] } = { L: [[0.96, 0.36, 0.02], [1, 0.62, 0.06], [1, 0.76, 0.2]], R: [[0.74, 0.69, 0.84], [0.95, 0.93, 0.96], [1, 0.99, 0.97]] };
+/**
+ * A petal of the flower a round grows into. It lies open and points away from the person; the flower turns it to `angle` (degrees
+ * clockwise from the far end) and tips its face up by `tip` (radians), so the light is painted for where it will be. It's a daisy's
+ * petal: narrow and shaded where it leaves the heart, arched, its edges turned up a little, with soft veins that run to an uneven tip.
+ * `like` makes each one slightly its own.
+ */
+export function daisyPetal(n: number, side: Side, angle: number, tip: number, like = 0): Shape {
+  const s = new Solid(), line = petalLine(n, 12), r0 = line[0][1], w = line.reduce((m, p) => Math.max(m, p[0]), 0), rc = 1 - w, bend = w / 0.25, L = 15, W = 14; // a narrow petal bends less
+  const half = (r: number) => { for (let k = 1; k < line.length; k++) if (r <= line[k][1]) { const a = line[k - 1], b = line[k]; return a[0] + ((b[0] - a[0]) * (r - a[1])) / (b[1] - a[1] || 1); } return 0; };
+  const own = (k: number) => 2 * grain(like * 5 + k + 1) - 1, dip = (a: number, at: number, wide: number) => Math.exp(-((a - at) * (a - at)) / (wide * wide));
+  const [low, mid, high] = RAY[side];
+  for (let i = 0; i <= L; i++) for (let j = 0; j <= W; j++) {
+    // Every line of corners runs from the heart to the edge of the tip, so the veins fan out the way they do on a real one. Rows start
+    // straight and bend toward the round tip.
+    const a = Math.sin((j / W - 0.5) * Math.PI), edge = rc + w * (Math.sqrt(1 - a * a) - 0.07 * dip(a, 0.3 + 0.1 * own(1), 0.13) - 0.05 * dip(a, -0.33 + 0.1 * own(2), 0.13)), t = Math.pow(i / L, 0.9), row = r0 + (rc - r0) * t, r = row + (edge - rc) * t * t, u = (r - r0) / (1 - r0);
+    const x = a * (i === L ? w : half(row)), vein = j % 2 ? 0 : j === W / 2 ? 1.3 : 0.55 + 0.45 * grain(like + j), runs = step(0.02, 0.3, u) * (1 - 0.75 * step(0.6, 1, u));
+    const arch = 0.014 + (0.118 + 0.014 * own(3)) * Math.sin(Math.PI * 0.7 * u), cup = 0.05 * bend * a * a * step(0.05, 0.6, u), curl = (0.022 * bend * own(4) * a + 0.016 * own(5)) * step(0.62, 1, u);
+    const c = u < 0.4 ? mix(low, mid, step(0, 0.4, u)) : mix(mid, high, step(0.4, 0.95, u)), k = (1 - 0.06 * vein * runs) * (1 - 0.2 * Math.pow(Math.abs(a), 3) * (1 - step(0.2, 0.75, u)));
+    s.corner(x, arch + cup + curl - 0.0032 * bend * vein * runs, -r, [c[0] * k, c[1] * k, c[2] * k], 0.12);
+    if (i < L && j < W) { const p = i * (W + 1) + j, q = p + W + 1; s.tri(p, p + 1, q + 1); s.tri(p, q + 1, q); }
+  }
+  const turn = (-angle * Math.PI) / 180, ct = Math.cos(turn), st = Math.sin(turn), cp = Math.cos(tip), sp = Math.sin(tip);
+  return s.done(undefined, (f) => { const x = f[0] * ct + f[2] * st, z = f[2] * ct - f[0] * st; return [x, f[1] * cp - z * sp, f[1] * sp + z * cp]; });
 }
 /** The light a lit petal throws on the table: steady under it, gone `wide` past its edge. */
 export function petalGlow(n: number, wide: number): Shape {
@@ -387,7 +412,7 @@ export function petalGlow(n: number, wide: number): Shape {
 }
 /** A petal as a thin line, `wide` across: one that's still waiting. */
 export function petalOutline(n: number, wide: number): Shape {
-  const half = petalLine(n), loop = half.concat(half.slice(0, -1).reverse().map(([x, r]): [number, number] => [-x, r])).slice(0, -1), N = loop.length, data: number[] = [], index: number[] = [];
+  const half = petalLine(n, 14), loop = half.concat(half.slice(0, -1).reverse().map(([x, r]): [number, number] => [-x, r])).slice(0, -1), N = loop.length, data: number[] = [], index: number[] = [];
   for (let k = 0; k < N; k++) {
     const a = loop[(k + N - 1) % N], b = loop[(k + 1) % N], dx = b[0] - a[0], dr = b[1] - a[1], l = Math.sqrt(dx * dx + dr * dr) || 1;
     for (const e of [0, wide]) data.push(loop[k][0] - (dr / l) * e, 0, -(loop[k][1] + (dx / l) * e), 0, 1, 0, 1, 1, 1, 1);
@@ -395,17 +420,21 @@ export function petalOutline(n: number, wide: number): Shape {
   for (let k = 0; k < N; k++) { const a = k * 2, b = ((k + 1) % N) * 2; index.push(a, b, b + 1, a, b + 1, a + 1); }
   return { data, index };
 }
-/** The flower's heart: a dome of tiny buds, 1 cm to its edge. */
-export function heart(): Shape {
-  const s = new Solid();
-  s.turn([[1, 0], [1.02, 0.14], [0.9, 0.36], [0.66, 0.52], [0.36, 0.6], [0, 0.62]], { round: 28, colour: () => [1, 0.68, 0.16], glow: 0.35 });
-  for (let k = 1; k < 90; k++) {
-    const a = k * 2.39996, r = 0.96 * Math.sqrt(k / 90), y = 0.62 * Math.sqrt(Math.max(0, 1 - r * r * 0.92)) + 0.012, w = 0.055, x = r * Math.cos(a), z = r * Math.sin(a), c = mix([1, 0.92, 0.5], [1, 0.78, 0.26], r);
-    const top = s.corner(x, y + 0.05, z, c, 0.4), p: number[] = [];
-    for (let j = 0; j < 4; j++) p.push(s.corner(x + w * Math.cos((j * Math.PI) / 2 + a), y, z + w * Math.sin((j * Math.PI) / 2 + a), [1, 0.6, 0.1], 0.2));
-    for (let j = 0; j < 4; j++) s.tri(top, p[(j + 1) % 4], p[j]);
+/** The flower's heart: a low dome of small buds in the spiral every daisy has, 1 cm to its edge. Tipped like the petals. */
+export function heart(tip = 0): Shape {
+  const s = new Solid(), N = 190, H = 0.46;
+  s.turn([[0.9, -0.12], [1, -0.02], [0.97, 0.1], [0.84, 0.24], [0.6, 0.36], [0.3, 0.43], [0, 0.45]], { round: 30, colour: () => [0.93, 0.5, 0.05], glow: 0.3 });
+  for (let k = 0; k < N; k++) {
+    // Evenly over the dome, a quarter turn and a bit from each to the next, down past its edge.
+    const a = k * 2.39996, up = 1 - ((k + 0.5) / N) * 1.04, r = Math.sqrt(1 - up * up), c = Math.cos(a), d = Math.sin(a), y = H * up, n = unit([r * H * c, up, r * H * d]), w = 0.088 * (0.84 + 0.2 * r);
+    const out = [c * n[1], -(n[0] * c + n[2] * d), d * n[1]], at = (e: number, f: number, h: number): [number, number, number] => [r * c + out[0] * e - d * f + n[0] * h, y + out[1] * e + n[1] * h, r * d + out[2] * e + c * f + n[2] * h];
+    const warm = step(0.35, 1, r), bright = 0.92 + 0.08 * grain(k), lit = mix([1, 0.93, 0.45], [1, 0.76, 0.17], warm).map((v) => v * bright) as Rgb, low = mix([1, 0.72, 0.16], [0.97, 0.56, 0.06], warm), side: number[] = [];
+    const top = s.corner(...at(0, 0, w * 0.62), lit, 0.35);
+    for (let j = 0; j < 7; j++) { const t = (j * 2 * Math.PI) / 7; side.push(s.corner(...at(w * Math.cos(t), w * Math.sin(t), 0), low, 0.25)); }
+    for (let j = 0; j < 7; j++) s.tri(top, side[(j + 1) % 7], side[j]);
   }
-  return s.done();
+  const cp = Math.cos(tip), sp = Math.sin(tip);
+  return s.done(undefined, (f) => [f[0], f[1] * cp - f[2] * sp, f[1] * sp + f[2] * cp]);
 }
 
 // ---- What the person chooses with ----
@@ -430,6 +459,13 @@ export function rim(w: number, h: number, line: number): Shape {
   const data: number[] = [], index: number[] = [], p = outline(w, h, h / 2), N = p.length;
   for (const [x, y, nx, ny] of p) for (const into of [0, line]) data.push(x - nx * into, y - ny * into, 0, 0, 0, 1, 1, 1, 1, 1);
   for (let k = 0; k < N; k++) { const a = k * 2, b = ((k + 1) % N) * 2; index.push(a, b, b + 1, a, b + 1, a + 1); }
+  return { data, index };
+}
+/** Soft light round a button's edge, gone `out` past it. */
+export function halo(w: number, h: number, out: number): Shape {
+  const data: number[] = [], index: number[] = [], p = outline(w, h, h / 2), N = p.length, rows: [number, number][] = [[-0.12, 0], [0, 0.75], [0.3, 0.32], [0.65, 0.09], [1, 0]];
+  for (const [k, a] of rows) for (const [x, y, nx, ny] of p) data.push(x + nx * k * out, y + ny * k * out, 0, 0, 0, 1, 1, 1, 1, a);
+  for (let q = 0; q < rows.length - 1; q++) for (let k = 0; k < N; k++) { const m = (k + 1) % N, a = q * N + k, b = q * N + m, c = a + N, d = b + N; index.push(a, d, b, a, c, d); }
   return { data, index };
 }
 /** A round felt mat, 1 cm to its edge: soft, a little uneven, with a line of stitches. */
@@ -461,13 +497,6 @@ export function corners(w: number, d: number, long: number, line: number): Shape
 export function ball(c: Rgb): Shape {
   const s = new Solid(), rings: Ring[] = [];
   for (let k = 0; k <= 10; k++) { const a = -Math.PI / 2 + (Math.PI * k) / 10; rings.push([Math.max(0, 0.5 * Math.cos(a)), 0.5 * Math.sin(a)]); }
-/** Soft light round a button's edge, gone `out` past it. */
-export function halo(w: number, h: number, out: number): Shape {
-  const data: number[] = [], index: number[] = [], p = outline(w, h, h / 2), N = p.length, rows: [number, number][] = [[-0.12, 0], [0, 0.75], [0.3, 0.32], [0.65, 0.09], [1, 0]];
-  for (const [k, a] of rows) for (const [x, y, nx, ny] of p) data.push(x + nx * k * out, y + ny * k * out, 0, 0, 0, 1, 1, 1, 1, a);
-  for (let q = 0; q < rows.length - 1; q++) for (let k = 0; k < N; k++) { const m = (k + 1) % N, a = q * N + k, b = q * N + m, c = a + N, d = b + N; index.push(a, d, b, a, c, d); }
-  return { data, index };
-}
   s.turn(rings, { round: 16, colour: () => c });
   return s.done();
 }
