@@ -12,6 +12,7 @@
     "deploy": "vite build && wrangler d1 migrations apply purna --remote && wrangler deploy",
     "sample": "esbuild scripts/make-sample.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.tmp/make-sample.mjs && node .tmp/make-sample.mjs",
     "test:web": "vitest run -c vitest.web.config.ts",
+    "cost": "vitest run -c vitest.web.config.ts --reporter=default web-test/cost.test.ts",
     "test:e2e": "playwright test",
     "headsets": "playwright test -c playwright.headsets.config.ts",
     "look": "playwright test -c playwright.live.config.ts",

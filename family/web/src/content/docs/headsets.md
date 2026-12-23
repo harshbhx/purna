@@ -20,7 +20,7 @@ Every kind of headset on this page has played whole rounds with Purna in a simul
 ## The first five minutes
 
 1. **Sit at a table**, an arm's length from its near edge, with the lights on. A headset finds its way by looking around, so it gets lost in the dark.
-2. **Open the page** in the headset: `purna.byharsh.cv/xr`.
+2. **Open the page** in the headset: `purna.byharsh.cv/xr`. For a Quest there's no need to type: open [the headset page](/xr) on a laptop or phone, press **Send it to a Meta Quest**, and choose your headset. It has to be switched on, and signed in to the same Meta account.
 3. Press **Test this headset first**, then **Start the test**.
 4. **Allow** what the headset asks for. It may ask about your room, so it can find the table, and about your hands, so you can pinch. Purna never sees or keeps a picture of either.
 5. **Do five small things:** read two lines, light three lamps, say whether they stand on the table, say which side a bell came from, and say how you feel.
@@ -35,7 +35,7 @@ After that, press **Play a round**.
 |---|---|---|---|
 | **Meta Quest 3 and 3S** | Browser | Your own table, in colour. Your hands, or the controllers | It can find the table by itself |
 | **Meta Quest 2 and Pro** | Browser | Your own table. Quest 2 shows the room in grey | Set the room up first, with your table in it, in the headset's own settings. Without that, the outline goes where you look |
-| **Apple Vision Pro** | Safari | The evening room. Look at a lamp and pinch | Safari can't show a website in your own room. It asks twice: to open, and to follow your hands |
+| **Apple Vision Pro** | Safari | The evening room. Look at a lamp and pinch | Safari can't show a website in your own room. It asks once, before it opens. You see your own hands in there |
 | **Samsung Galaxy XR**, and others with Android XR | Chrome | Your own table. Your hands | It asks to map the room and to follow your hands |
 | **Pico 4 Ultra** | Browser | Your own table, in colour. Your hands, or the controllers | It doesn't tell websites where a table is. Put the outline on it yourself, then pinch |
 | **Snap SPECS and Spectacles** | The Browser Lens | Your own table, through clear lenses. A pinch | A notice covers the first three seconds, and a button on your palm leaves. There's also [a Lens of its own](setup.md) |
@@ -69,6 +69,8 @@ Meta VR Glasses are due in spring 2027. Their view is narrower than a Quest's, a
 | Everything is in the wrong place | Hold the headset's own button to bring it back in front of you. On your own table, the lamps stay on the table |
 | It stutters | Close everything else, and start the headset again |
 | The words are hard to read | Clean the lenses, and move the headset up or down until they're sharp |
+| There are fewer lamps than you expected (Spectacles, SPECS, Magic Leap) | Their view is smaller than the table. A lamp shows once all of it fits, so turn your head and the others appear |
+| It says "Paused" and you didn't press anything | It waits whenever the headset stops showing it: a menu, a message, or the headset off your head. Press **Go on** |
 
 ## What only a real headset can tell
 
@@ -78,4 +80,4 @@ A simulator shows that Purna opens, fits, and can be played to the end. It can't
 
 ## Where this comes from
 
-What each device can do is what its maker says, checked on 23 December 2026: [Meta](https://www.meta.com/help/quest/1406582186767703/) and [its notes on mixed reality](https://developers.meta.com/horizon/documentation/web/webxr-mixed-reality/), [Apple](https://developer.apple.com/videos/play/wwdc2024/10066/), [Android](https://developer.android.com/develop/xr/web), [Pico](https://developer.picoxr.com/pico4-ultra/), [Snap](https://developers.snap.com/spectacles/about-spectacles-features/webxr), [Magic Leap](https://developer-docs.magicleap.cloud/docs/guides/features/webxr-viewer/), [Valve's notes, as VR.org reported them](https://vr.org/articles/steamos-0-5-steam-frame-all-users-47-changes-webxr-chromium-157-2026) and [the list PlayCanvas keeps](https://developer.playcanvas.com/user-manual/xr/platforms/).
+What each device can do is what its maker says, checked on 23 December 2026: [Meta](https://www.meta.com/help/quest/1406582186767703/) its notes on [mixed reality](https://developers.meta.com/horizon/documentation/web/webxr-mixed-reality/) and on [sending a page to a headset](https://developers.meta.com/vr/documentation/web/web-launch/), [Apple](https://developer.apple.com/videos/play/wwdc2024/10066/), [Android](https://developer.android.com/develop/xr/web), [Pico](https://developer.picoxr.com/pico4-ultra/), [Snap](https://developers.snap.com/spectacles/about-spectacles-features/webxr), [Magic Leap](https://developer-docs.magicleap.cloud/docs/guides/features/webxr-viewer/), [Valve's notes, as VR.org reported them](https://vr.org/articles/steamos-0-5-steam-frame-all-users-47-changes-webxr-chromium-157-2026) and [the list PlayCanvas keeps](https://developer.playcanvas.com/user-manual/xr/platforms/).

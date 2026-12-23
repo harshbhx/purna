@@ -326,6 +326,7 @@
 #xr-live[data-camera] #xr-detail { margin-top: 6px; font-size: 18px; }
 #xr-live[data-camera] #xr-pills { gap: 10px; }
 #xr-live[data-camera] #xr-pills button { min-width: 96px; padding-inline: 22px; }
+#xr-live[data-camera] #xr-end { background: rgb(31 16 48 / 0.92); color: #fff; text-shadow: none; }      /* over whatever the camera sees */
 #xr-live[data-camera]:is([data-screen="round"], [data-screen="paused"], [data-screen="feel"], [data-screen="flower"]) #xr-end { display: none; }
 /* The result: the sentence, your search on the table, then what to do next. On a wide screen the table stays in view. */
 .play-result { display: grid; gap: 24px 56px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "pic" "rest"; }

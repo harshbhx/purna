@@ -49,12 +49,32 @@ export function placeInFront(head: Vector3, q: Quaternion): Placement {
   return { origin: head.clone(), yaw: headingOf(q) };
 }
 
+/** How far below someone's eyes a table can be: a high one in front of someone sitting, a low one in front of someone standing (m). */
+const HIGHEST = 0.3, LOWEST = 0.9;
+/** Their own table, where the headset can't say how high it is. They do, by looking at it: the middle goes where they look, 65 cm
+ *  ahead. Without this it would hang where a high table is, over the real one, and nothing they did could bring it down. */
+export function placeByLook(head: Vector3, q: Quaternion): Placement {
+  const p = placeInFront(head, q), f = new Vector3(0, 0, -1).applyQuaternion(q), down = (-f.y / Math.max(1e-3, Math.hypot(f.x, f.z))) * -NEAR_FIELD.centerZ * CM;
+  p.origin.y -= Math.min(LOWEST, Math.max(HIGHEST, down)) + NEAR_FIELD.centerY * CM;
+  return p;
+}
+
+/** Nothing to look at comes nearer than this (m, docs/02-DESIGN.md §9), and no table's middle nearer than an elbow. */
+const NEAREST = 0.5, ELBOW = 0.4;
+/** How far ahead the middle has to be for that, on a table so far below the eyes: the nearest things stand this side of it. */
+const farEnough = (down: number): number => Math.max(ELBOW, (NEAR_FIELD.depth / 2 - NEAR_FIELD.marginCm) * CM + Math.sqrt(Math.max(0, NEAREST ** 2 - down ** 2)));
 /** The table set on a real surface: its centre on the point found, facing the person. */
 export function placeOnSurface(hit: Vector3, head: Vector3): Placement {
-  const dx = hit.x - head.x, dz = hit.z - head.z;
-  const yaw = Math.hypot(dx, dz) < 1e-6 ? 0 : Math.atan2(-dx, -dz);
-  const centre = new Vector3(NEAR_FIELD.centerX, NEAR_FIELD.centerY, NEAR_FIELD.centerZ).multiplyScalar(CM).applyAxisAngle(UP, yaw);
-  return { origin: hit.clone().sub(centre), yaw };
+  const dx = hit.x - head.x, dz = hit.z - head.z, away = Math.hypot(dx, dz);
+  const yaw = away < 1e-6 ? 0 : Math.atan2(-dx, -dz);
+  const centre = new Vector3(NEAR_FIELD.centerX, NEAR_FIELD.centerY, NEAR_FIELD.centerZ).multiplyScalar(CM).applyAxisAngle(UP, yaw), out = Math.max(0, farEnough(head.y - hit.y) - away);
+  return { origin: hit.clone().add(new Vector3(-Math.sin(yaw) * out, 0, -Math.cos(yaw) * out)).sub(centre), yaw };
+}
+
+/** Whether someone isn't where the evening table was set for any more: they sat down or stood up, moved over, or (when `deg` is
+ *  given) turned away from it. Lengths in metres. */
+export function leftBehind(p: Placement, head: Vector3, q: Quaternion, up: number, across: number, deg = Infinity): boolean {
+  return Math.abs(head.y - p.origin.y) > up || Math.hypot(head.x - p.origin.x, head.z - p.origin.z) > across || Math.abs(headYawDeg(q, p)) > deg;
 }
 
 /** The table group's matrix: origin, turn, and centimetres to metres. */

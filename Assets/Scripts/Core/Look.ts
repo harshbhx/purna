@@ -6,7 +6,7 @@ import { clamp } from "./PurnaTypes";
 /** Buttons and choices take a little longer than things on the table (DWELL_S), so a resting look doesn't press one. */
 export const HOLD_S = 2;
 /** A look may slip this far past something's edge before it lets go: heads are never quite still. */
-const SLACK = 1.35;
+export const SLACK = 1.35;
 
 /** Something that can be looked at: where its middle is and half its size (cm), as seen from where the person sits. */
 export interface Target {

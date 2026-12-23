@@ -2,7 +2,7 @@
 // Set down, the eight petals open outward one by one, from the side they notice to the side they miss.
 import { Quaternion, Vector3 } from "three";
 import type { Side } from "../../../../../../Assets/Scripts/Core/PurnaTypes";
-import { couldBeTable, headingOf, placeInFront, placeOnSurface, Stillness, wrap, type Placement } from "@/lib/xr-math";
+import { couldBeTable, headingOf, placeByLook, placeOnSurface, Stillness, wrap, type Placement } from "@/lib/xr-math";
 import { smooth } from "./ease";
 import { lying } from "./flower";
 import type { Mark } from "./marks";
@@ -27,10 +27,11 @@ export class Placing {
     this.petals = Array.from({ length: 8 }, (_, i) => s.flat.take().cut(p).ink(i < 4 ? GLASS.white : GLASS.marigold));
   }
 
-  /** Where the table would go now. `found`: the level surface they're looking at, if the headset knows of one. */
+  /** Where the table would go now. `found`: the level surface they're looking at, if the headset knows of one. If it doesn't,
+   *  the outline goes where they look, up and down as well, so it can be laid on a table by eye. */
   follow(t: number, dt: number, was: Placement | null, found: Float32Array | undefined, head: Vector3, q: Quaternion): Placement {
     if (found && found[5] > 0.85 && couldBeTable(this.hit.set(found[12], found[13], found[14]), head)) { this.surface.copy(this.hit); this.foundAt = t; }
-    const want = t - this.foundAt < 1 ? placeOnSurface(this.surface, head) : placeInFront(head, q);
+    const want = t - this.foundAt < 1 ? placeOnSurface(this.surface, head) : placeByLook(head, q);
     // Softly, so a small shake of the head doesn't shake the table.
     if (was && !this.s.calm) { const k = 1 - Math.exp(-dt * 9); want.origin.lerpVectors(was.origin, want.origin, k); want.yaw = was.yaw + wrap(want.yaw - was.yaw) * k; }
     return want;

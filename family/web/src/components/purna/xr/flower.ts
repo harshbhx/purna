@@ -125,7 +125,7 @@ function bead(): BufferGeometry {
 
 /** Where the count of a side lies, from the middle of the table (cm), and how big its figures and its word are. Through a
  *  phone or a narrow view there's no room beside the flower, so both lie in front of it. */
-const COUNT = { out: ACROSS / 2 + 11.4, size: 6, word: 3.2 }, PHONE = { k: 0.52, out: 8.6, front: 4.4 }, NARROW = { k: 0.74, out: 11.6, front: 5.6 };
+const COUNT = { out: ACROSS / 2 + 11.4, size: 6, word: 3.2 }, PHONE = { k: 0.52, out: 8.6, front: 4.4 }, NARROW = { k: 0.6, out: 9, front: 5.2 };
 /** After it has opened, a petal that's still missing breathes once, slowly (seconds). */
 const BREATH = 2.8;
 
@@ -144,6 +144,8 @@ export class Flower {
   private line = { x: 0, y: 0, mid: 0 };
   private shown = 0; private going = false; private sung = 0; private rung = false;
   private each = EACH;
+  /** How big it is in this view, beside its usual size. */
+  private size = 1;
 
   constructor(private s: Stage) {
     const b = bead(), at = new Float32Array(FLORETS * 4), { flat } = s;
@@ -156,8 +158,8 @@ export class Flower {
     }
     this.heart.setAttribute("iAt", new InstancedBufferAttribute(at, 4));
     this.heart.instanceCount = FLORETS;
-    this.pm = new RawShaderMaterial({ glslVersion: GLSL3, vertexShader: VS, fragmentShader: FS, uniforms: { uFrom: { value: 3 }, uLit: { value: 0 } }, side: DoubleSide });
-    this.hm = new RawShaderMaterial({ glslVersion: GLSL3, vertexShader: HEART_VS, fragmentShader: HEART_FS, uniforms: { uHeart: { value: 0 }, uRound: { value: 3 } } });
+    this.pm = new RawShaderMaterial({ name: "petals", glslVersion: GLSL3, vertexShader: VS, fragmentShader: FS, uniforms: { uFrom: { value: 3 }, uLit: { value: 0 } }, side: DoubleSide });
+    this.hm = new RawShaderMaterial({ name: "the flower's heart", glslVersion: GLSL3, vertexShader: HEART_VS, fragmentShader: HEART_FS, uniforms: { uHeart: { value: 0 }, uRound: { value: 3 } } });
     this.meshes = [new Mesh(this.sheet, this.pm), new Mesh(this.heart, this.hm)];
     for (const m of this.meshes) { m.frustumCulled = false; m.renderOrder = 1; m.visible = false; this.group.add(m); }
     this.pools = [flat.take(), flat.take()];
@@ -168,7 +170,8 @@ export class Flower {
 
   /** Starts it growing, from a round's record. `down`: how far below the eyes the table is (cm), for the letters lying on it. */
   grow(round: SessionJson, t: number, down: number) {
-    const petals = flowerOf(round), n = petals.length, size = petalSize(n), k = R / 50, { sheet } = this.s, g = petalSheet(n);
+    const petals = flowerOf(round), n = petals.length, size = petalSize(n), k = R / 50, { sheet } = this.s, g = petalSheet(n), z = (this.size = this.s.phone ? 1 : this.s.fit.flower);
+    this.group.scale.setScalar(z);
     this.sheet.dispose();
     for (const a of ["position", "normal", "aOn"]) this.sheet.setAttribute(a, g.getAttribute(a));
     this.sheet.setIndex(g.getIndex());
@@ -200,14 +203,14 @@ export class Flower {
       c.scale(k, k);
       c.fill(path);
     });
-    this.line = { x: wide + pad * 2, y: long + pad * 2, mid: ((size.r0 + size.r1) / 2) * k };
+    this.line = { x: (wide + pad * 2) * z, y: (long + pad * 2) * z, mid: ((size.r0 + size.r1) / 2) * k * z };
     petals.forEach((p, i) => {
       const a = rad(p.angle), x = Math.sin(a) * this.line.mid, y = Math.cos(a) * this.line.mid;
-      if (p.found) this.shades[i].cut(shade).ink([0.03, 0.01, 0.06]).at(LYING, x + 0.9, y - 0.5, 0.05, wide + blur * 2, long + blur * 2, a).alpha(0);
+      if (p.found) this.shades[i].cut(shade).ink([0.03, 0.01, 0.06]).at(LYING, x + 0.9 * z, y - 0.5 * z, 0.05, (wide + blur * 2) * z, (long + blur * 2) * z, a).alpha(0);
       else { this.lines[i].cut(outline).ink(GLASS.white).alpha(0); this.lay(i, 1); }
     });
-    this.pools[0].cut(soft(sheet)).ink(GLASS.marigold).glow(1).at(LYING, -9, 0, 0.04, 46, 46);
-    this.pools[1].cut(soft(sheet)).ink([0.80, 0.74, 1.0]).glow(1).at(LYING, 9, 0, 0.04, 42, 42);
+    this.pools[0].cut(soft(sheet)).ink(GLASS.marigold).glow(1).at(LYING, -9 * z, 0, 0.04, 46 * z, 46 * z);
+    this.pools[1].cut(soft(sheet)).ink([0.80, 0.74, 1.0]).glow(1).at(LYING, 9 * z, 0, 0.04, 42 * z, 42 * z);
     this.write(0, round.near.leftHits, round.near.leftTotal, down);
     this.write(1, round.near.rightHits, round.near.rightTotal, down);
     this.from = t;
@@ -221,7 +224,7 @@ export class Flower {
   /** "2 of 6" and its side, lying beside the flower and turned a little toward the person, so they read from the chair. */
   private write(side: 0 | 1, found: number, of: number, down: number) {
     const { sheet, words, phone, fit } = this.s, c = this.counts[side], ahead = phone ? PHONE : fit.close < 0.75 ? NARROW : null, k = ahead?.k ?? 1, size = COUNT.size * k, small = COUNT.word * k;
-    const x = (side ? 1 : -1) * (ahead?.out ?? COUNT.out), front = ahead ? -R - ahead.front : 0, turn = Math.atan2(x, 65) * 0.55, tall = stretch(down, 62), fine = pxPerCm(74);
+    const x = (side ? 1 : -1) * (ahead?.out ?? COUNT.out), front = ahead ? -R * this.size - ahead.front : 0, turn = Math.atan2(x, 65) * 0.55, tall = stretch(down, 62), fine = pxPerCm(74);
     const number = sheet.word(words.count(found, of), { face: "display", weight: 820 }, size * fine), word = sheet.word(side ? words.right : words.left, { face: "text", weight: 600 }, small * fine);
     const put = (m: Mark, along: number, up: number, w: number, h: number) => m.at(LYING, x + Math.cos(turn) * along + Math.sin(turn) * up, front + Math.cos(turn) * up - Math.sin(turn) * along, 0.14, w, h, turn).alpha(0);
     put(c.number.cut(number).ink(GLASS.white), 0, 0, number.wide * size, (number.h / number.size) * size * tall);
