@@ -5,9 +5,9 @@ Purna began as a Lens for Snap's see-through glasses, and this repository is sti
 > **Where it stands.** The Lens was rebuilt on 23 December: the whole practice now happens inside the glasses, from finding the table to the flower at the end. That version has run in Node, through the whole loop, for every choice and both sides (`cd tools && npm test`). **It hasn't been seen in Lens Studio yet, and nobody has worn it.** [`laptop/LENS-CHECK.md`](laptop/LENS-CHECK.md) is the hour of work that finds out. The version before it was checked in the Lens Studio Preview.
 
 <div align="center">
-<img src="img/lens/loop.jpg" width="100%" alt="Six views through the glasses, on a wooden table in a living room. Purna's name over a flower opening on the table. What's on the table today, with a lamp, a daisy, a teacup, an apple and a biscuit. Leave the broken ones, find the whole ones, with one lamp of each. A round with three lamps lit. How did that feel, with Good, Tired and Dizzy. And the flower: five petals lit, three waiting, one of four on the left and four of four on the right.">
+<img src="img/lens/loop.jpg" width="100%" alt="Six views through the glasses, on a wooden table in a living room. Purna's name over a flower opening on the table. What's on the table today, with a lamp, a daisy, a teacup, an apple and a biscuit. Leave the broken ones, find the whole ones, with one lamp of each. A round with three lamps lit. How did that feel, with Good, Tired and Dizzy. And the flower: six petals lit, two waiting, two of four on the left and four of four on the right.">
 <br>
-<sub>Drawn from the Lens's own scripts, meshes and colours, outside Lens Studio, the way a display that only adds light would show them. The room is a 3D picture. These are not photographs through glasses.</sub>
+<sub>Drawn from the Lens's own code, not through the glasses: its scripts, meshes and colours, added as light to a 3D picture of a room.</sub>
 </div>
 
 ## Why glasses
@@ -20,16 +20,22 @@ Nobody takes the glasses off to press a button on a web page. There's never more
 
 1. **Place.** "Where's your table?" A flower opens on it. A pinch anywhere, and it stays there. If it's in the wrong place, *Move the table* lies at its near corner.
 2. **Choose.** "What's on the table today?" Clay lamps, daisies, teacups, apples or biscuits, standing on the table. Beside Start, the side they miss. If their therapist has chosen the round, it says so, and there's only Start.
-3. **Learn,** the first time only: two of them, twice as big. "Find the whole ones." "Leave the broken ones."
-4. **A round.** Only the table: no score, no clock, no arrows. A pinch from a hand resting in the lap is enough. Found, a lamp lights, a daisy turns marigold, a cup fills with tea, an apple turns gold, a biscuit is iced. If somebody is stuck, a bell rings from the side they're missing and a soft light stands on that edge of the table. It points to the side, never to a thing. The words for each sound show for two and a half seconds.
+3. **Learn,** the first time only. "Find the whole ones." "Leave the broken ones." Then two of them, twice as big, one of each. The button comes last.
+4. **A round.** Only the table: no score, no clock, no arrows. A pinch from a hand resting in the lap is enough. Found, a lamp lights, a daisy turns marigold, a cup fills with tea, an apple turns gold, a biscuit is iced. A broken one ticks and dims for a moment. If somebody is stuck, a bell rings from the side they're missing and a soft light stands on that edge of the table. It points to the side, never to a thing. The words for each sound show for two and a half seconds.
 5. **Where you looked.** A line of light joins what they found, in order. Then light fills the table where their head pointed.
 6. **How did that feel?** Good, Tired or Dizzy. Dizzy: "Take them off and sit back. Rest first." and nothing to press.
-7. **The flower.** What's left sinks into the table, and a daisy grows out of the middle of it: one petal for each thing that was there, in the direction it stood, opening in the order they were found. Marigold on the left, white on the right. The ones still waiting stay as a thin line. "1 of 4" and "4 of 4" lie beside it.
+7. **The flower.** What's left sinks into the table, and a daisy grows out of the middle of it and turns its face up: one petal for each whole thing that was there, in the direction it stood, opening in the order they were found. Marigold on the left, white on the right. The ones still waiting stay as a thin line. "2 of 4" and "4 of 4" lie beside it.
 8. **Another round, or Done.** Done offers *Send to family*. Nothing leaves the glasses until it's pressed. After ten minutes, or when they said they're tired, Done comes first.
 
 The first round is an easy one. After that it follows the last few, by the same rules as the website ([`Core/Next.ts`](../Assets/Scripts/Core/Next.ts)). If the glasses are put down in the middle, the round waits.
 
-**No pinch? Look and hold.** After ten seconds without one, "Or look at it and hold still." Whoever places the table that way can do everything that way: a small flower fills, petal by petal, over what they look at.
+**No pinch? Look and hold.** After ten seconds without one, "Or look at it and hold still." Whoever places the table that way can do everything that way: a small flower fills, petal by petal, over what they look at, and what they look at lights up the way it does for a hand.
+
+<div align="center">
+<img src="img/lens/buttons.jpg" width="80%" alt="The four states of a button. At rest: a marigold slab, or a lilac line. Pointed at: a white line with light spilling past its edge. Pressed: smaller, and full of pale light. Disabled: a thin dim line and dim words.">
+<br>
+<sub>A button at rest, pointed at, pressed and disabled. Drawn from the Lens's own code, not through the glasses.</sub>
+</div>
 
 ## Open it in Lens Studio
 
@@ -74,7 +80,7 @@ Assets/
     ├── ThingView.ts         one thing on the table: whole, broken, found
     ├── BeamView.ts  ReplayView.ts  FlowerView.ts   the hint's light, the search drawn back, the flower
     ├── Shapes.ts  Letters.ts       every shape and word as triangles, in plain numbers (tested without Lens Studio)
-    ├── Meshes.ts            the one table of what stands for each thing: the Blender model, or the shape made in code
+    ├── Meshes.ts            the one table of what stands for each thing: the Blender model, or the shape made in code; and everything that moves or fades
     ├── Data/                the Blender models and the brand's two typefaces, packed (made by tools/scripts)
     ├── Keep.ts  FamilySender.ts  Site.ts   what the glasses remember, sending a round, the site's address (one place)
     ├── Demo*.ts             the film's hand, person and captions

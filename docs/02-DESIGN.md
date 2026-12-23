@@ -21,17 +21,19 @@ Sections 1 to 8 are the Lens for Snap SPECS. Section 9 is the website.
 
 | What | Where | Size |
 |---|---|---|
-| The table | On the real one, found by the glasses' depth sensing, or 37 cm below the eyes; its middle 58 to 78 cm away, turned to the person once | 70 × 45, marked by four faint corners |
-| The shelf: words and buttons | Past the far edge, 98 cm away and 12° below eye level, facing them | everything within 27° side to side |
+| The table | On the real one, found by the glasses' depth sensing, or 37 cm below the eyes; its middle 58 to 78 cm away, turned to the person once | 70 × 45, marked by four faint corners, just outside a look straight ahead |
+| The shelf: words and buttons | Past the far edge, 98 cm away, facing them. 20 cm above the table, but never more than 14° below eye level: about 10° over most tables | everything within 27° side to side |
 | Things in a round | On the table, each on a faint ring of light, as wide as the engine says | 6 (Hard 5, Dense 4.5), drawn at 0.95 of that |
-| Things to choose from | In a shallow arc, each on a felt mat; the chosen one lifts 3 and turns once in 12 s | 7.6 across, 8.3 apart |
+| Things to choose from | In a shallow arc, each on a felt mat; the chosen one lifts 3 and turns once in 12 s | 6.2 (the apple) to 7.5 (the daisy), so all five look the same size; 8.1 apart |
 | The lesson | Side by side, the whole one on the side they notice | 12 |
 | The hint's light | On the table's edge, x = −35 or +35 | 25 tall, a bright middle of about 1.5 in a soft glow of 11 |
 | The bell | On the same edge | – |
-| The flower | A little nearer than the middle, tilted 10° up to them | 33 across |
+| The flower | Just under the words, so nearer on a high table and further back on a low one; its face tilted 24° up to them | 28 across at 63 cm, larger further away: always about 23° wide |
 | One corner button (Finish, or Move the table) | Lying at the near corner, on the side they notice | 4.5 tall |
 
 On a near table, what's chosen, the lesson and the flower move back up to 20 cm, so nobody has to bend their neck to see them together with the words. In a round the left and right thirds of the table need a head turn. That's intentional.
+
+**Every other screen fits in one look:** 30 by 34 degrees, with nothing on top of anything else, for a table 30 to 46 cm below the eyes. SPECS shows about 32 by 42 degrees. `tools/lens/view.ts` measures it and a test checks it.
 
 ## 3. Colour
 
@@ -62,21 +64,24 @@ Gabarito for titles, numbers and buttons, Atkinson Hyperlegible Next for the res
 
 Lines break as evenly as they can. Sentence case.
 
+**The flower** is a daisy: each petal narrow and shaded where it leaves the heart, arched, with soft veins that fan out to an uneven tip, and lit from the left for the way it points. A petal that's still waiting is a clean lilac line of the same shape.
+
 ## 5. Motion
 
 Between 0.22 and 0.42 s, quick and then settling. Things grow out of the table and sink back into it; nothing comes toward the face.
 
 | Moment | Motion |
 |---|---|
-| The first screen | The flower opens in 1.9 s, the right petals first and the missed side last, then breathes |
+| The first screen | The flower opens in 2.3 s: the four petals on the right, a breath, the four on the left in marigold, and one swell of light. The question comes at 3.8 s |
 | Placed | Its petals open outward from the right round to the left, 0.9 s |
 | A round begins | Everything comes up in no order within 0.7 s, so nothing says where to look first |
-| A button | Pointed at: it comes 4 mm nearer and its edge lights. Pressed: it goes in, 0.14 s. Switched off: a third as bright |
+| The lesson | The rule in words, then the two things, and 1.6 s after the words the button |
+| A broken one, pinched | It dims by half and comes back, 0.6 s |
 | Found | 0.42 s; a flame grows in 0.3 s and then sways, under once a second |
 | First hint | Two slow swells of the light, one a second |
 | Second hint | The light goes to the middle and back, 3 s |
 | The search | 0.4 s from one to the next, with a small light at the end of the line; then the light where they looked, 1.2 s |
-| The flower | Its heart, the thin lines of every petal, then the found ones one after another in the order they were found, all within about 4 s; the counts; the sentence; and 0.9 s later the buttons |
+| The flower | Its heart, the thin lines of every petal, then the found ones one after another in the order they were found, all within about 4 s, while its face turns up to them; the counts; the sentence; and 0.9 s later the buttons |
 
 With **still** on, nothing moves, turns or grows: things only fade.
 
@@ -89,7 +94,7 @@ The files are in `Assets/Audio/` (mono, 48 kHz, 16-bit WAV). They are original: 
 | Sound | File | Character | Where |
 |---|---|---|---|
 | light | `light.wav` | Warm, soft tone (like a small brass bowl, 660 Hz), 0.4 s, 15 ms attack, −6 dBFS | At what was found; quieter for each petal of the flower |
-| tick | `tick.wav` | Quiet wooden tick, 0.08 s, −14 dBFS | At a broken one |
+| tick | `tick.wav` | Quiet wooden tick, 0.08 s, −14 dBFS | At a broken one, which dims for a moment |
 | bell | `bell.wav` | Soft bell over 784 Hz, one strike, about 40 dB down by 1.5 s, −3 dBFS | The table's edge, on the side they're missing |
 | ui | `ui.wav` | Soft click, 0.05 s, −16 dBFS | A pressed button |
 | replay | `replay.wav` | Very soft high shimmer, 0.35 s, −20 dBFS | Not used now |
@@ -100,12 +105,13 @@ No music. No error buzz ever.
 
 - **Three ways, always:** a pinch from afar (a hand in the lap is enough), a pinch or a fingertip on the thing itself, or look and hold.
 - **Buttons** are 7 cm tall and at least 16 wide at a metre, 2 cm apart. They answer once they've come in, so nobody presses what they haven't seen.
+- **Four states,** and each differs in what's drawn, because light on glass can't get darker than the room behind it ([picture](img/lens/buttons.jpg)). At rest: a marigold slab, or a lilac line with a faint fill. Pointed at, by a hand or a look: 4 mm nearer, a white line, light past its edge. Pressed: 6 mm in and a little smaller, full of pale light behind dark words, for 0.14 s. Disabled: no slab and no fill, only a thin dim line and dim words.
 - **Look and hold:** 2 s for a button or a choice, 1.5 s for a thing on the table, 2.5 s to place the table. A look may slip a third past an edge before it lets go. Found things don't answer to it. Eight small petals fill above what's looked at; while placing, the flower on the table fills instead.
 - **A stray press never ends a round:** Finish opens Paused, and finishing is in there.
 
 ## 8. The words
 
-Everything the glasses say is in `Assets/Scripts/Things.ts`. "Round" and "practice", "the side they miss". Never "game", "rehab" or "score", and never an order like "Look left."
+Everything the glasses say is in `Assets/Scripts/Things.ts`. Words come first and the button last, in that order down the shelf and in time. "Round" and "practice", "the side they miss". Never "game", "rehab" or "score", and never an order like "Look left."
 
 The sentence at the end is the report's own (`simpleLine` in `Core/Report.ts`). Every other number is in the round that's sent, on the family's and the therapist's pages. It isn't on the glasses: somebody who has just finished needs to know it went well, not their search path.
 

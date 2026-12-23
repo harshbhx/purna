@@ -449,8 +449,8 @@ function outline(w: number, h: number, r: number): number[][] {
 export function slab(w: number, h: number, d: number): Shape {
   const s = new Solid(), line = outline(w, h, h / 2), N = line.length, soft = Math.min(0.55, d * 0.45);
   // From the back edge, round the front edge, to the middle of the face: [in from the outline, out from the back, how bright].
-  const rows = [[0.12, 0, 0.42], [0, d * 0.35, 0.5], [0, d - soft, 0.66], [soft * 0.3, d - soft * 0.3, 0.9], [soft, d, 1], [h / 2, d, 0.93]];
-  rows.forEach(([into, z, b]) => { for (const [x, y, nx, ny] of line) { const up = 0.5 + 0.5 * ny, g = Math.min(1, b * (into < soft ? 0.72 + 0.36 * up : 0.95 + 0.05 * up)); s.corner(x - nx * into, y - ny * into, z, [g, g, g], 1); } });
+  const rows = [[0.12, 0, 0.42], [0, d * 0.35, 0.5], [0, d - soft, 0.66], [soft * 0.3, d - soft * 0.3, 0.9], [soft, d, 1], [h / 2, d, 1]];
+  rows.forEach(([into, z, b]) => { for (const [x, y, nx, ny] of line) { const up = 0.5 + 0.5 * ny, g = Math.min(1, b * (into < soft ? 0.72 + 0.36 * up : 0.95 + 0.05 * (0.5 + (y - ny * into) / h))); s.corner(x - nx * into, y - ny * into, z, [g, g, g], 1); } });
   for (let q = 0; q < rows.length - 1; q++) for (let k = 0; k < N; k++) { const m = (k + 1) % N, a = q * N + k, b = q * N + m, c = a + N, e = b + N; s.tri(a, b, e); s.tri(a, e, c); }
   return s.done();
 }
