@@ -10,8 +10,12 @@ import { mat, pool } from "./Shapes";
 import { THINGS } from "./Things";
 import { TableAssets, ThingView } from "./ThingView";
 
-const SIZE = 7.6, APART = 8.3, FROM_MIDDLE = 2;
+const MAT = 3.95, APART = 8.1, FROM_MIDDLE = 2; // cm
+/** Tall things are made a little smaller and flat ones wider, so all five look the same size from the chair. */
+const SIZE: { [t in Theme]: number } = { lamps: 7.4, flowers: 7.5, cups: 6.7, apples: 6.2, biscuits: 7.2 };
 const LIFT = 3; // cm
+/** They stand in a shallow arc, the outer ones a little nearer. */
+const arc = (x: number) => FROM_MIDDLE + (x * x) / 300;
 
 interface Place { theme: Theme; view: ThingView; ring: Material; up: number; turn: number }
 
@@ -26,14 +30,14 @@ export class Chooser {
     this.root.setParent(parent);
     this.chosen = chosen;
     THEMES.forEach((theme, i) => {
-      const x = (i - (THEMES.length - 1) / 2) * APART, u = FROM_MIDDLE + (x * x) / 150;
+      const x = (i - (THEMES.length - 1) / 2) * APART, u = arc(x);
       const m = draw(this.root, "Mat", mesh("mat", mat), ownPaint(kit.base, WHITE, 0.8, false));
       m.obj.getTransform().setLocalPosition(new vec3(x, 0, u));
-      m.obj.getTransform().setLocalScale(new vec3(SIZE * 0.53, 4, SIZE * 0.53));
+      m.obj.getTransform().setLocalScale(new vec3(MAT, 4, MAT));
       const ring = ownPaint(kit.base, MARIGOLD, 0, false), r = draw(this.root, "Ring", mesh("pool ring", () => pool(0.55)), ring, 1);
       r.obj.getTransform().setLocalPosition(new vec3(x, 0.32, u));
-      r.obj.getTransform().setLocalScale(new vec3(SIZE * 0.72, 1, SIZE * 0.72));
-      const item: Item = { id: 9100 + i, space: "near", x, u, kind: "whole", chip: null, side: x < 0 ? "L" : "R", sizeCm: SIZE };
+      r.obj.getTransform().setLocalScale(new vec3(MAT * 1.36, 1, MAT * 1.36));
+      const item: Item = { id: 9100 + i, space: "near", x, u, kind: "whole", chip: null, side: x < 0 ? "L" : "R", sizeCm: SIZE[theme] };
       const view = new ThingView(this.root, item, theme, a, () => this.choose(theme));
       view.appear(0.05 * i);
       if (theme === chosen) view.find(true);
@@ -59,7 +63,7 @@ export class Chooser {
     this.name.say(THINGS[this.chosen].name);
     // In front of the chosen one, but never past the edge of the view.
     const most = Math.max(0, 17.5 - this.name.width / 2);
-    this.name.obj.getTransform().setLocalPosition(new vec3(Math.max(-most, Math.min(most, x)), 1.4, FROM_MIDDLE + 9.6 + (x * x) / 150));
+    this.name.obj.getTransform().setLocalPosition(new vec3(Math.max(-most, Math.min(most, x)), 1.4, arc(x) + 9.4));
   }
 
   update(dt: number, t: number) {
@@ -78,6 +82,8 @@ export class Chooser {
     }
   }
   targets(): Target[] { return this.places.filter((p) => p.theme !== this.chosen).map((p) => p.view.target()); }
+  /** A look rests on one of them, or has moved on. */
+  look(key: string, on: boolean) { for (const p of this.places) if (p.view.target().key === key) p.view.point(on); }
   /** A look held on one of them. */
   pick(key: string) { for (const p of this.places) if (p.view.target().key === key) this.choose(p.theme); }
 }

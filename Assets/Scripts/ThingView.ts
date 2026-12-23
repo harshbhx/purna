@@ -8,7 +8,7 @@ import { CALM, LILAC, MARIGOLD, ease, smooth } from "./Brand";
 import { Target } from "./Core/Look";
 import { Hand, Item, Side, Theme } from "./Core/PurnaTypes";
 import { Look, draw, halfMesh, lookOf, mesh, ownPaint, paintOf, thingMesh, tint } from "./Meshes";
-import { TALL, WICK_TOP, flame, petal, pool } from "./Shapes";
+import { TALL, TIPPED, WICK_TOP, flame, petal, pool } from "./Shapes";
 
 export interface TableAssets {
   /** UberUnlit with vertex colours: the light and shade are painted on the shapes, this tints and fades them. */
@@ -223,10 +223,18 @@ export class ThingView {
     this.root.enabled = this.grown > 0;
   }
 
-  /** While choosing: how high it stands and how far it has turned (radians). */
+  /** While choosing: how high it stands and how far it has turned (radians). What's tipped toward the person turns round its own
+   *  middle, so a daisy never shows its edge. */
   hold(up: number, turn: number) {
-    this.turning.getTransform().setLocalPosition(new vec3(0, up, 0));
-    this.turning.getTransform().setLocalRotation(quat.angleAxis(turn, vec3.up()));
+    const tip = TIPPED[this.theme], tr = this.turning.getTransform();
+    let round = quat.angleAxis(turn, vec3.up()), at = new vec3(0, up, 0);
+    if (tip > 0) {
+      round = quat.angleAxis(tip, vec3.right()).multiply(round).multiply(quat.angleAxis(-tip, vec3.right()));
+      const middle = new vec3(0, (this.size * TALL[this.theme]) / 2, 0);
+      at = at.add(middle).sub(round.multiplyVec3(middle));
+    }
+    tr.setLocalPosition(at);
+    tr.setLocalRotation(round);
   }
 
   update(dt: number, t: number) {

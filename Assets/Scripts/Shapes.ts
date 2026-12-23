@@ -147,6 +147,9 @@ export const WICK_TOP = 3.0 / LAMP_D;
 export const TALL: { [t in Theme]: number } = { lamps: 0.39, flowers: 0.46, cups: 0.65, apples: 0.98, biscuits: 0.24 };
 
 /** The same profile with a round line through its points instead of straight ones. */
+/** How far each is tipped toward the person (radians), so its top can be seen from a chair. tools/scripts/models.py tips the daisy the same. */
+export const TIPPED: { [t in Theme]: number } = { lamps: 0, flowers: 0.46, cups: 0, apples: 0, biscuits: 0.12 };
+
 function rounded(p: Ring[]): Ring[] {
   const out: Ring[] = [];
   for (let i = 0; i < p.length - 1; i++) {
@@ -185,12 +188,12 @@ export function thing(theme: Theme, gap: Side | null, found = false): Shape {
     s.turn([[0, 0.01], [0.16, 0.02], [0.185, 0.045], [0.12, 0.07], [0, 0.075]], { round: 16, colour: () => LEAF });
     daisyPetals(s, gap, found);
     s.turn([[0.02, 0.06], [0.142, 0.085], [0.152, 0.12], [0.132, 0.158], [0.09, 0.182], [0.04, 0.192], [0, 0.194]], { round: 20, colour: (q, a) => mix(found ? HEART_LIT : HEART, [1, 1, 1], 0.3 * grain(q * 7 + Math.round(a * 9))) });
-    s.tip(0.46); // it looks up at the person, so its petals can be counted
+    s.tip(TIPPED.flowers); // it looks up at the person, so its petals can be counted
     return s.done();
   }
   if (theme === "biscuits") {
     biscuit(s, gap, found);
-    s.tip(0.12);
+    s.tip(TIPPED.biscuits);
     return s.done();
   }
   const outside = 6, rim = 9;
