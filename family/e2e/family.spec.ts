@@ -174,6 +174,31 @@ test("every tab fits a small phone: nothing spills, nothing is hard to read or t
   }
 });
 
+test("whichever day it is, the picture of the day's small thing stands beside its words", async ({ page }) => {
+  await page.goto("/family#example");
+  await expect(page.locator("#tip")).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  const seen = new Set<string>();
+  for (let day = 0; day < 6; day++) {
+    for (const width of [320, 360, 412, 700, 1280]) {
+      await page.setViewportSize({ width, height: 780 });
+      const { words, over } = await page.locator("#tip").evaluate((tip) => {
+        const p = tip.querySelector("span[aria-hidden] > div")!.getBoundingClientRect(), all = document.createTreeWalker(tip.querySelector("[aria-live]")!, NodeFilter.SHOW_TEXT), over: string[] = [];
+        for (let n = all.nextNode() as Text | null; n; n = all.nextNode() as Text | null) {
+          const r = document.createRange();
+          r.selectNodeContents(n);
+          if ([...r.getClientRects()].some((b) => b.right > p.left + 1 && b.left < p.right - 1 && b.bottom > p.top + 1 && b.top < p.bottom - 1)) over.push(n.data);
+        }
+        return { words: tip.querySelector("p")!.textContent!, over };
+      });
+      seen.add(words);
+      expect(over, `${words} at ${width}`).toEqual([]);
+    }
+    await page.locator("#tip").getByRole("button", { name: "Another one" }).click();
+  }
+  expect(seen.size).toBe(6);
+});
+
 for (const scheme of ["light", "dark"] as const) {
   test.describe(`accessibility, ${scheme}`, () => {
     test.use({ colorScheme: scheme, contextOptions: { reducedMotion: "reduce" } });
