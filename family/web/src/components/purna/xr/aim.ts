@@ -1,32 +1,6 @@
-// What a ray meets: a pill, or a thing on the table. Plain sums in room centimetres, with nothing made anew each frame.
+// What a ray meets, and a fingertip: the pills. Which thing on the table a ray means is the engine's rule (Core/Aim). Plain sums
+// in room centimetres, with nothing made anew each frame.
 import type { Matrix4, Vector3 } from "three";
-
-/** How far along a ray (from `o`, one unit long in `d`) it meets a ball, or -1. */
-export function meetsBall(o: Vector3, d: Vector3, x: number, y: number, z: number, r: number): number {
-  const ax = x - o.x, ay = y - o.y, az = z - o.z, along = ax * d.x + ay * d.y + az * d.z;
-  const off = ax * ax + ay * ay + az * az - along * along, room = r * r - off;
-  return room < 0 || along < 0 ? -1 : Math.max(0, along - Math.sqrt(room));
-}
-
-/** How far to the side of a ray a point lies, as the ray sees it: the width of the gap over the way there. */
-export function aside(o: Vector3, d: Vector3, x: number, y: number, z: number): number {
-  const ax = x - o.x, ay = y - o.y, az = z - o.z, along = ax * d.x + ay * d.y + az * d.z;
-  return along <= 0 ? Infinity : Math.sqrt(Math.max(0, ax * ax + ay * ay + az * az - along * along)) / along;
-}
-
-/** The one thing on the table that a ray means. A hand held low sends its ray over nearer things on the way to the one it's
- *  aimed at, so the first one it meets isn't it: the one whose middle it passes closest to is. */
-export class Meant {
-  id = ""; far = Infinity;
-  private best = Infinity;
-  again() { this.id = ""; this.far = this.best = Infinity; }
-  try(id: string, o: Vector3, d: Vector3, x: number, y: number, z: number, r: number) {
-    const far = meetsBall(o, d, x, y, z, r);
-    if (far < 0) return;
-    const off = aside(o, d, x, y, z);
-    if (off < this.best) { this.best = off; this.id = id; this.far = far; }
-  }
-}
 
 /** How far along a ray it meets a rectangle lying in a frame (its middle at x, y, z; half its size hw, hh), or -1. */
 export function meetsPanel(o: Vector3, d: Vector3, f: Matrix4, x: number, y: number, z: number, hw: number, hh: number): number {
