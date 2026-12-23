@@ -5,9 +5,9 @@ import { cn } from "@/lib/utils";
 
 const STOPS: { t: string; b: ReactNode; at: "done" | "here" | "ahead" }[] = [
   { at: "done", t: "Built", b: <>The round and both pages work today. <a href="/results">Tested so far</a> with simulated players.</> },
-  { at: "here", t: "In preparation", b: <><b className="font-semibold text-foreground">We’re here.</b> <a href="/pilot">The plan for a first pilot</a> is a draft, for the doctor who leads it to change. Next it needs a clinic, and a yes from its ethics committee.</> },
+  { at: "here", t: "In preparation", b: <><b className="font-semibold text-foreground">We’re here.</b> <a href="/pilot">The plan for a first pilot</a> is a draft, and the doctor who leads it has the last word. Next it needs a clinic, and a yes from its ethics committee.</> },
   { at: "ahead", t: "The first pilot", b: "It asks one thing: can people with neglect use Purna at home, safely and comfortably, with their family beside them?" },
-  { at: "ahead", t: "A bigger study", b: "Only if the pilot says so. That’s where anyone could learn whether it helps in daily life. If it doesn’t say so, we change Purna or stop, and publish that too." },
+  { at: "ahead", t: "A bigger study", b: "Only if the pilot says so. That one could show whether it helps in daily life. If the pilot says no, we change Purna or stop, and publish that too." },
 ];
 
 export function Stands() {

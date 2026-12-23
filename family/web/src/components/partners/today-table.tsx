@@ -20,7 +20,7 @@ const ROWS: { what: string; about: string; well: ReactNode; stops: ReactNode; ou
   },
   {
     what: "Apps and home training", about: "From research groups",
-    well: <>Two small trials did better than what they were compared with: <Src s="negami">an app on a tablet</Src>, in hospital, and <Src s="rossit">ten sessions alone at home</Src>.</>,
+    well: <>In two small trials, people who trained did better than those they were compared with: <Src s="negami">with an app on a tablet</Src>, in hospital, and <Src s="rossit">in ten sessions alone at home</Src>.</>,
     stops: <>Each trial had 20 people. What’s missing is bigger ones that look at daily life.</>,
   },
   {
