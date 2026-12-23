@@ -57,7 +57,7 @@ export function SettingsSheet({ open, onOpenChange, value, onChange, live = fals
       <DialogContent id="settings" lang="en" className="top-0 right-0 left-auto h-dvh max-h-none w-full max-w-[600px] translate-x-0 translate-y-0 gap-0 rounded-none border-0 p-0 sm:p-0 data-[state=open]:animate-[fade-in_160ms_ease-out]">
         <div className="flex flex-col gap-1 border-b border-border px-5 pt-5 pb-4 pr-16 sm:px-8 sm:pt-7">
           <DialogTitle className="text-[26px] leading-tight">Settings</DialogTitle>
-          <DialogDescription>For a therapist or family member. The usual settings suit a first round, so there's nothing you have to change. They stay on this device.</DialogDescription>
+          <DialogDescription>For a therapist or family member. The usual settings suit a first round, so there’s nothing you have to change. They stay on this device.</DialogDescription>
         </div>
         <div className="flex flex-col gap-8 px-5 py-7 sm:px-8">
           {chosen && <Alert id="settings-chosen" variant="success">The next round is one chosen by the therapist, with its own level, side and hints. What you set here is for the rounds after it.</Alert>}
@@ -75,7 +75,7 @@ export function SettingsSheet({ open, onOpenChange, value, onChange, live = fals
           {Pick({ k: "level", title: "How much to find", help: "Automatic starts at Easy. Two rounds with everything found and no hints go up a step; a hard round goes down one.", options: [["auto", "Automatic"], ["easy", "Easy"], ["standard", "Standard"], ["hard", "Hard"], ["dense", "Dense"]] })}
           {onFixed && (
             <div className="-mt-3 flex flex-col items-start gap-3 rounded-[20px] bg-surface p-4 sm:p-5">
-              <p className="m-0 text-[15.5px] leading-normal"><b className="font-semibold">Or do a check.</b> <span className="text-muted-foreground">Twenty among twenty broken ones, the same kind of table every time and no hints, so one can be laid beside the next. Every two weeks is often enough.</span></p>
+              <p className="m-0 text-[15.5px] leading-normal"><b className="font-semibold">Or do a check.</b> <span className="text-muted-foreground">Twenty whole ones among twenty broken ones, the same kind of table every time and no hints, so one can be laid beside the next. Every two weeks is often enough.</span></p>
               <Button id="fixed-start" type="button" variant="outline" onClick={onFixed}>Make the next one a check</Button>
             </div>
           )}
