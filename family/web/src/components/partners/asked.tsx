@@ -1,5 +1,5 @@
-// Who shaped Purna: a clay lamp for each researcher or clinician we wrote to, lit where they wrote back, and the names of those
-// who agreed to be named. The counts come from lib/facts.ts, so a new reply lights one more lamp.
+// Who shaped Purna: a clay lamp for each researcher or clinician we wrote to, lit where they wrote back, the names of those
+// who agreed to be named, and the one contest it was in. The counts come from lib/facts.ts, so a new reply lights one more lamp.
 import { H2 } from "@/components/site/parts";
 import { FACTS, NAMED } from "@/lib/facts";
 import { cn } from "@/lib/utils";
@@ -46,10 +46,14 @@ export function Asked() {
       <div className="mt-11 md:mt-14"><Field cols={25} className="hidden md:block" /><Field cols={10} className="md:hidden" /></div>
       <p className="m-0 mt-9 max-w-[46ch] font-display text-[clamp(23px,2.5vw,33px)] leading-[1.28] font-medium tracking-[-0.012em] text-pretty">One lamp for each researcher or clinician we wrote to, in {FACTS.countries} countries and regions. The {FACTS.repliers} that are lit wrote back, and Purna changed {FACTS.feedbackPrs} times because of them. <a href="/about#feedback">What they said, and what changed</a></p>
       <h3 className="m-0 mt-12 font-sans text-[18px] font-semibold tracking-normal">With thanks to</h3>
-      <ul className="m-0 mt-4 grid list-none grid-cols-2 gap-x-6 gap-y-5 p-0 sm:gap-x-10 lg:grid-cols-4">
+      <ul className="m-0 mt-4 grid list-none gap-x-10 gap-y-3.5 p-0 min-[480px]:grid-cols-2 min-[480px]:gap-y-5 lg:grid-cols-4">
         {NAMED.map((x) => <li key={x.name} className="text-[18px] leading-snug"><b className="block font-semibold">{x.name}</b><span className="text-muted-foreground">{x.place}</span></li>)}
       </ul>
       <p className="m-0 mt-8 max-w-[62ch] text-[17px] text-muted-foreground">They gave feedback on a design, and are named with their written permission. None of them endorses Purna.</p>
+      <div className="mt-12 grid items-baseline gap-x-14 gap-y-3 border-t-2 border-border pt-9 lg:grid-cols-[auto_1fr]">
+        <p className="display m-0 text-[clamp(34px,3.6vw,48px)] leading-none">Top 10 of 212</p>
+        <p className="m-0 max-w-[60ch] text-[20px] text-pretty">entries in Learn AR with SPECS, Round 2, a contest by Devpost and Snap. That was the first version, for Snap’s glasses, and <a href="/hackathon">it still runs</a>.</p>
+      </div>
     </>
   );
 }

@@ -22,7 +22,6 @@ const ASKED: { q: string; a: ReactNode }[] = [
   { q: "What happens if Harsh stops?", a: "The code is open, under the MIT licence. Anyone may carry on with it." },
   { q: "Who can see people’s results?", a: <>The family, and whoever they send a link to. Nothing is sent until someone presses Save, and one button deletes it all. In a pilot, people would be known by a code, and the list of names would stay in the clinic.</> },
   { q: "What would make you stop?", a: <>The draft plan says it before anyone starts: if people can’t finish, if they feel unwell, if families find it hard to use, or if the therapists wouldn’t use it again. Then we change it or stop, and publish that. <a href="/pilot">The limits are in the plan</a>.</> },
-  { q: "Has it won anything?", a: <>It finished in the top 10 of 212 entries in Learn AR with SPECS, Round 2, a contest by Devpost and Snap, as a first version for Snap’s glasses. <a href="/hackathon">That version still runs</a>.</> },
 ];
 
 export function Partners() {
@@ -30,7 +29,7 @@ export function Partners() {
     <SiteFrame english plain>
       <section aria-labelledby="page-h" className="wrap grid items-start gap-x-14 gap-y-14 pt-10 pb-16 md:pt-14 md:pb-24 lg:grid-cols-[0.9fr_1.1fr]">
         <div className="lg:pt-4">
-          <h1 id="page-h" className="display m-0 text-[clamp(46px,5.7vw,82px)] text-balance">Purna is built. Help us find out if it helps.</h1>
+          <h1 id="page-h" className="display m-0 text-[clamp(46px,5.7vw,82px)] text-balance"><span className="block">Purna is built.</span> <span className="block">Help us find out if it helps.</span></h1>
           <Lede className="mt-7">It’s free home practice for people who stop noticing one side of the world after a stroke. It works today, on any phone, tablet or laptop. Now it needs <a href="#asks">a clinic, a small grant, and people who know more than we do</a>.</Lede>
           <div className="mt-9 flex flex-wrap items-center gap-3">
             <Button asChild size="xl"><a href="/play">Start a round</a></Button>
