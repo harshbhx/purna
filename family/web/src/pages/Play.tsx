@@ -22,6 +22,7 @@ import { Logo } from "@/components/purna/logo";
 import { Replay } from "@/components/purna/replay";
 import { VIEW_CM } from "@/components/purna/table/camera";
 import { Drawing } from "@/components/purna/table/drawing";
+import { FirstPicture } from "@/components/purna/table/first-picture";
 import { Lines, type LinesKeys } from "@/components/purna/table/lines";
 import { canDraw, LiveTable, searchLabel, useSearch } from "@/components/purna/table/search-on-table";
 import { SearchPath } from "@/components/purna/table/search-path";
@@ -38,7 +39,7 @@ import { forCheck, keepSettings, readSettings, stepAfter, withPlan, type PlaySet
 import { PLAY, sentences } from "@/lib/play-text";
 import { checkBefore, tableNext } from "@/lib/checks";
 import { addActive, pastDrift, readActive, recordOf, setTable } from "@/lib/round";
-import { lesson, SHOW, SHOW_LIT } from "@/lib/show-table";
+import { lesson, shapeNow, SHOW, SHOW_LIT } from "@/lib/show-table";
 import { readPlayed, savePlayed, toCard } from "@/lib/session";
 import { feelAloud, resultAloud } from "@/lib/spoken";
 import { asksForCheck } from "@/lib/start";
@@ -69,8 +70,8 @@ export function Play() {
   const [sheet, setSheet] = useState(false);
   const [live, setLive] = useState(canDraw);                     // this device can draw the live table
   const [stage, setStage] = useState<Stage>("intro");
-  const [tall] = useState(() => window.innerHeight > window.innerWidth);
-  const [items, setItems] = useState<Item[]>(tall ? SHOW.tall : SHOW.wide);
+  const [shape] = useState(shapeNow);
+  const [items, setItems] = useState<Item[]>(SHOW[shape]);
   const [lit, setLit] = useState<ReadonlySet<number>>(SHOW_LIT);
   const [cx, setCx] = useState(0);
   const [phase, setPhase] = useState("setup");
@@ -224,7 +225,7 @@ export function Play() {
     history.replaceState(null, "", location.pathname);
     setPicked("practice");
     if (stage === "intro") { document.getElementById("play-start")?.focus(); return; }
-    clear(tall ? SHOW.tall : SHOW.wide, "intro");
+    clear(SHOW[shape], "intro");
     setLit(SHOW_LIT);
     window.scrollTo(0, 0);
   }
@@ -423,8 +424,10 @@ export function Play() {
         </div>
       ) : <picture><source srcSet={`/media/table/${set.theme}.avif`} type="image/avif" /><img src={`/media/table/${set.theme}.webp`} alt="" className="absolute inset-0 size-full object-cover" /></picture>
   ) : (
+    <>
+    {stage === "intro" && <FirstPicture theme={set.theme} />}
     <Suspense fallback={null}>
-      <LiveTable
+      <LiveTable over={stage === "intro"}
         items={items} lit={stage === "result" ? search.lit : lit} theme={set.theme} side={set.side} large={set.large && stage !== "intro"} neglect={playing ? set.neglect : "off"}
         cx={cx} lean={head.lean} cue={seenCue} beam={stage === "task" ? beam : 0} selected={playing && !paused && !over ? held?.id ?? sel : null} dwell={held?.p ?? 0} rocked={rocked} above={stage === "result"} dim={dim}
         onPick={playing ? pick : undefined} onTurn={playing ? turn : undefined} onHover={playing && set.dwell ? onHover : undefined}
@@ -437,6 +440,7 @@ export function Play() {
         )}
       </LiveTable>
     </Suspense>
+    </>
   );
 
   const tablePicture = (

@@ -40,7 +40,7 @@ export function offline(): Plugin {
     closeBundle() {
       if (!existsSync(join(out, "play.html"))) return;
       const pages = OFFLINE_PAGES.map((p) => readFileSync(join(out, `${p.slice(1)}.html`), "utf8"));
-      const table = readdirSync(join(out, "media/table")).filter((f) => f.endsWith(".avif")).map((f) => `/media/table/${f}`);
+      const table = readdirSync(join(out, "media/table")).filter((f) => f.endsWith(".avif") && !f.startsWith("show-")).map((f) => `/media/table/${f}`);    // offline, the live table is already there
       const list = [...new Set([...files.map((f) => `/${f}`), ...pages.flatMap(named), ...table])].filter((f) => !OLD.test(f) && existsSync(join(out, f))).sort();
       const code = readFileSync(resolve(root, "sw.js"), "utf8"), hash = createHash("sha256").update(code);
       for (const p of pages) hash.update(p);
