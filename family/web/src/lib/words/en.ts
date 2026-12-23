@@ -208,6 +208,7 @@ export const PLAY_EN: PlayText = {
   fineB: "Good.", tiredB: "Thanks for saying. Rest now. The next round stays at the same level.",
   dizzyB: "Stop for today, and sit or lie down until it passes. If it’s sudden or severe, or comes with weakness, numbness, trouble speaking or a drooping face, call your local emergency number now. These can be signs of a stroke.",
   result: (l, lt, r, rt) => `You found ${l} of ${lt} on the left and ${r} of ${rt} on the right.`, all: "You found them all, on both sides.", none: "Thank you for practising.",
+  petals: "A petal for each one found.", dashed: "The dashed ones are still waiting.",
   hear: "Read it to me", hush: "Stop reading", aloud: "Read aloud", heard: (s, n, of) => `On the ${side(s, "left", "right")}, ${n} of ${of}.`, well: "Well done.",
   see: "See how it went", simple: (n, all) => (n === 0 ? "Thank you for practising today." : all ? `You found all ${n}. Well done.` : `You found ${n} today. Well done.`),
   more: "Next time there are more to find.", fewer: "Next time there are fewer to find.",
@@ -222,6 +223,6 @@ export const PLAY_EN: PlayText = {
     before: (day, l, lt, r, rt) => `The check on ${day}: ${l} of ${lt} on the left, ${r} of ${rt} on the right.`,
     chance: "A small change can be chance.", alone: "The next check can be laid beside this one. Two weeks is a good gap.",
   },
-  saveH: "Keep this flower", saveB: "Make a private page for the whole family. Every round is saved there, on any phone, and you don’t need an account.", saveName: "What does the family call you?", saveNamePh: "Dad", save: "Save it on a new page", saving: "Saving…",
+  saveH: "Keep this flower", saveRound: "Keep this round", saveB: "Make a private page for the whole family. Every round is saved there, on any phone, and you don’t need an account.", saveName: "What does the family call you?", saveNamePh: "Dad", save: "Save it on a new page", saving: "Saving…",
   saveTo: (n) => `Save it on ${n}’s page`, saved: (n) => `It’s on ${n}’s page.`, kept: (n) => (n ? `Kept on this device for now. It goes to ${n}’s page when you’re back online.` : "Kept on this device for now. It goes to the family’s page when you’re back online."), open: "Open the page", saveFail: "That didn’t save. Check your connection and try again.",
 };

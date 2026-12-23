@@ -34,6 +34,8 @@ export interface PlayText {
   feelH: string; fine: string; tired: string; dizzy: string; fineB: string; tiredB: string; dizzyB: string;
   see: string;
   result: (l: number, lt: number, r: number, rt: number) => string; all: string; none: string; simple: (n: number, all: boolean) => string;
+  /** Under the round's flower: what a petal is, and a dashed one. */
+  petals: string; dashed: string;
   /** Reading aloud: the button that reads the page out, the same button while it's reading, and the switch for the whole round.
    *  Then two lines that are only ever heard: what one side came to, and a word of praise. */
   hear: string; hush: string; aloud: string; heard: (s: Side, n: number, of: number) => string; well: string;
@@ -45,7 +47,8 @@ export interface PlayText {
   /** A check (Core/Check.ts): the same kind of table every time and no bell, to lay one beside the last. `beside`: for whoever
    *  is sitting with them. `before`: what the last one came to; `alone`: when there wasn't one. */
   check: { h: string; lede: string; beside: string; start: string; asked: string; usual: string; first: string; done: string; before: (day: string, l: number, lt: number, r: number, rt: number) => string; chance: string; alone: string };
-  saveH: string; saveB: string; saveName: string; saveNamePh: string; save: string; saving: string; saveTo: (name: string) => string; saved: (name: string) => string; kept: (name: string) => string; open: string; saveFail: string;
+  /** Keeping it. `saveRound`: when nothing was found, and there's no flower to speak of. */
+  saveH: string; saveRound: string; saveB: string; saveName: string; saveNamePh: string; save: string; saving: string; saveTo: (name: string) => string; saved: (name: string) => string; kept: (name: string) => string; open: string; saveFail: string;
 }
 
 /** Words, one sentence at a time. */

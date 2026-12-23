@@ -226,6 +226,7 @@ export const play: PlayText = {
   fineB: "Que bom.", tiredB: "Obrigado por contar. Agora descanse. A próxima rodada continua no mesmo nível.",
   dizzyB: "Pare por hoje, e sente-se ou deite-se até passar. Se começar de repente, for forte ou vier com fraqueza, dormência, dificuldade para falar ou rosto caído, ligue agora para o número de emergência da sua região. Podem ser sinais de AVC.",
   result: (l, lt, r, rt) => `Você encontrou ${l} de ${lt} à esquerda e ${r} de ${rt} à direita.`, all: "Você encontrou tudo, dos dois lados.", none: "Obrigado por praticar.",
+  petals: "Uma pétala para cada coisa encontrada.", dashed: "As tracejadas ainda esperam.",
   hear: "Leia para mim", hush: "Parar a leitura", aloud: "Ler em voz alta", heard: (s, n, of) => `À ${side(s, "esquerda", "direita")}, ${n} de ${of}.`, well: "Muito bem.",
   see: "Ver como foi", simple: (n, all) => (n === 0 ? "Obrigado por praticar hoje." : all ? `Você encontrou tudo, ${n} de ${n}. Muito bem.` : `Você encontrou ${n} hoje. Muito bem.`),
   more: "Na próxima vez, vai ter mais para encontrar.", fewer: "Na próxima vez, vai ter menos para encontrar.",
@@ -240,6 +241,6 @@ export const play: PlayText = {
     before: (day, l, lt, r, rt) => `A checagem de ${day}: ${l} de ${lt} à esquerda e ${r} de ${rt} à direita.`,
     chance: "Uma mudança pequena pode ser acaso.", alone: "A próxima checagem poderá ser comparada com esta. Duas semanas é um bom intervalo.",
   },
-  saveH: "Guarde esta flor", saveB: "Crie uma página privada para a família toda. Todas as rodadas ficam salvas lá, ela abre em qualquer celular e não precisa de conta.", saveName: "Como a família chama você?", saveNamePh: "Pai", save: "Salvar e criar nossa página", saving: "Salvando…",
+  saveH: "Guarde esta flor", saveRound: "Guarde esta rodada", saveB: "Crie uma página privada para a família toda. Todas as rodadas ficam salvas lá, ela abre em qualquer celular e não precisa de conta.", saveName: "Como a família chama você?", saveNamePh: "Pai", save: "Salvar e criar nossa página", saving: "Salvando…",
   saveTo: (n) => `Salvar na página de ${n}`, saved: (n) => `Já está na página de ${n}.`, kept: (n) => (n ? `Por enquanto, fica neste aparelho. Vai para a página de ${n} quando a conexão voltar.` : "Por enquanto, fica neste aparelho. Vai para a página da família quando a conexão voltar."), open: "Abrir a página", saveFail: "Não foi salvo. Confira sua conexão e tente de novo.",
 };

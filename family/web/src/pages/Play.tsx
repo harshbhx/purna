@@ -110,7 +110,8 @@ export function Play() {
   const waiting = family.waiting && !!family.waiting.check === checking ? family.waiting : null;
   const own = withPlan(kept, before ? waiting : family.playing), set = checking ? forCheck(own) : own;
   const drawing = !live || set.view === "drawing", playing = stage === "practice" || stage === "task";
-  const ob = OBJECTS[set.theme], lamps = set.theme === "lamps";
+  // What was played stays on the result's table, whatever is picked there for the next round.
+  const shown = stage === "result" && session ? session.settings : set, ob = OBJECTS[shown.theme], lamps = set.theme === "lamps";
   const isFirst = (s: string) => [t.first, t.firstOther, t.head.first, t.head.firstOther, t.check.first].includes(s);
 
   const change = (patch: Partial<PlaySettings>) => setKept((s) => {
@@ -454,7 +455,7 @@ export function Play() {
     {stage === "intro" && <FirstPicture theme={set.theme} />}
     <Suspense fallback={null}>
       <LiveTable over={stage === "intro"}
-        items={items} lit={stage === "result" ? search.lit : lit} theme={set.theme} side={set.side} large={set.large && stage !== "intro"} neglect={playing ? set.neglect : "off"}
+        items={items} lit={stage === "result" ? search.lit : lit} theme={shown.theme} side={shown.side} large={set.large && stage !== "intro"} neglect={playing ? set.neglect : "off"}
         cx={cx} lean={head.lean} cue={seenCue} beam={stage === "task" ? beam : 0} selected={playing && !paused && !over ? held?.id ?? sel : null} dwell={held?.p ?? 0} rocked={rocked} above={stage === "result"} dim={dim}
         onPick={playing ? pick : undefined} onTurn={playing ? turn : undefined} onHover={playing && set.dwell ? onHover : undefined}
         onOverhead={stage === "result" ? setPlace : undefined} onFail={() => setLive(false)}
@@ -473,7 +474,7 @@ export function Play() {
     <div
       id="play-table" ref={table} onKeyDown={onKey}
       {...(playing ? { tabIndex: 0, role: "application", "aria-label": t.table } : { tabIndex: -1 })}
-      data-view={drawing ? "drawing" : "table"} data-phase={phase} data-side={set.side} data-theme={set.theme} data-neglect={set.neglect} data-large={set.large ? "on" : "off"}
+      data-view={drawing ? "drawing" : "table"} data-phase={phase} data-side={shown.side} data-theme={shown.theme} data-neglect={set.neglect} data-large={set.large ? "on" : "off"}
       data-paused={paused ? "true" : "false"} data-lit={lit.size} data-yaw={Math.round(yawFor(cx))} data-items={items.length}
       className={cn("overflow-hidden outline-none", stage === "result" ? "relative aspect-[41/29] rounded-3xl md:rounded-[40px]" : "absolute inset-0 focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring")}
     >
@@ -601,6 +602,7 @@ export function Play() {
 
         {stage === "result" && session && (
           <Result session={session} comfort={comfort} step={step} lang={lang} known={family.page?.patient.name} calm={calm} onAgain={checking ? practise : begin} checkBefore={lastCheck}
+            things={!checking && <TableDock title={t.onTable} value={kept.theme} onChange={(theme) => change({ theme })} className="items-start bg-transparent p-0 shadow-none" />}
             table={simple ? null : tablePicture} replay={drawing ? undefined : search.replay} missed={found < whole}
             note={set.neglect !== "off" && (
               <Alert variant="warn" id="neglect-explained" lang="en"><Eye aria-hidden="true" /><NeglectNote session={session} strong={set.neglect === "strong"} one={ob.one} /></Alert>

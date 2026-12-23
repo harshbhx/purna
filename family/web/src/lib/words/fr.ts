@@ -229,6 +229,7 @@ export const play: PlayText = {
   fineB: "Très bien.", tiredB: "Merci de l’avoir dit. Reposez-vous maintenant. La prochaine séance restera au même niveau.",
   dizzyB: "Arrêtez pour aujourd’hui. Asseyez-vous ou allongez-vous jusqu’à ce que ça passe. Si c’est soudain ou très fort, ou s’il y a aussi une faiblesse, un engourdissement, du mal à parler ou un visage qui s’affaisse, appelez tout de suite le numéro d’urgence de votre pays. Ce sont peut-être les signes d’un AVC.",
   result: (l, lt, r, rt) => `Vous en avez trouvé ${l} sur ${lt} à gauche et ${r} sur ${rt} à droite.`, all: "Vous avez tout trouvé, des deux côtés.", none: "Merci pour cet entraînement.",
+  petals: "Un pétale pour chaque objet trouvé.", dashed: "Ceux en pointillé attendent encore.",
   hear: "Lisez-le-moi", hush: "Arrêter la lecture", aloud: "Lire à voix haute", heard: (s, n, of) => `À ${side(s, "gauche", "droite")}, ${n} sur ${of}.`, well: "Bravo.",
   see: "Voir comment ça s’est passé", simple: (n, all) => (n === 0 ? "Merci pour l’entraînement d’aujourd’hui." : all ? `Vous avez trouvé les ${n}. Bravo.` : `Vous en avez trouvé ${n} aujourd’hui. Bravo.`),
   more: "La prochaine fois, il y en aura plus à trouver.", fewer: "La prochaine fois, il y en aura moins à trouver.",
@@ -243,6 +244,6 @@ export const play: PlayText = {
     before: (day, l, lt, r, rt) => `Le contrôle du ${day} : ${l} sur ${lt} à gauche, ${r} sur ${rt} à droite.`,
     chance: "Un petit changement peut être dû au hasard.", alone: "Le prochain contrôle pourra être comparé à celui-ci. Deux semaines, c’est un bon intervalle.",
   },
-  saveH: "Garder cette fleur", saveB: "Créez une page privée pour toute la famille. Chaque séance y est gardée. On peut l’ouvrir sur n’importe quel téléphone, sans compte.", saveName: "Comment vous appelle-t-on en famille ?", saveNamePh: "Papa", save: "Enregistrer et créer notre page", saving: "Enregistrement…",
+  saveH: "Garder cette fleur", saveRound: "Garder cette séance", saveB: "Créez une page privée pour toute la famille. Chaque séance y est gardée. On peut l’ouvrir sur n’importe quel téléphone, sans compte.", saveName: "Comment vous appelle-t-on en famille ?", saveNamePh: "Papa", save: "Enregistrer et créer notre page", saving: "Enregistrement…",
   saveTo: (n) => `L’enregistrer sur la page ${de(n)}`, saved: (n) => `Elle est sur la page ${de(n)}.`, kept: (n) => (n ? `Gardé sur cet appareil pour l’instant. Ce sera sur la page ${de(n)} quand la connexion reviendra.` : "Gardé sur cet appareil pour l’instant. Ce sera sur la page de la famille quand la connexion reviendra."), open: "Ouvrir la page", saveFail: "Rien n’a été enregistré. Vérifiez votre connexion et réessayez.",
 };

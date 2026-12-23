@@ -1,6 +1,6 @@
 // /play in a browser that can't draw the live table (jsdom has no canvas), so the flat drawing stands in for it. The
 // live one runs in real Chrome in e2e/play.spec.ts.
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SiteProvider } from "@/components/site/site";
 import { SaveCard } from "@/components/purna/play/save-card";
@@ -145,6 +145,54 @@ describe("a round in the browser", () => {
     expect(table().dataset.lit).toBe("0");
     fireEvent.keyDown(document.getElementById("paused")!, { key: "Escape" });
     expect(table().dataset.paused).toBe("false");
+  });
+
+  it("has the rule on the pause, for whatever is on the table, and says that the round waits", async () => {
+    await round();
+    await click("play-pause");
+    const paused = () => document.getElementById("paused")!;
+    expect(document.getElementById(paused().getAttribute("aria-describedby")!)!.textContent).toBe("Find the whole lamps. Leave the broken ones.");
+    expect(paused().textContent).toContain("Take your time. The round waits for you.");
+    cleanup();
+    await round({ theme: "cups" });
+    await click("play-pause");
+    expect(paused().textContent).toContain("Find the whole cups. Leave the rest.");
+  });
+
+  it("puts another round first after the sentence, with the five things to choose from, and keeps what was played on the table", async () => {
+    await round();
+    fireEvent.click(within(table()).getAllByRole("button", { name: "Whole" })[0]);
+    await click("play-end");
+    await act(async () => { vi.advanceTimersByTime(300); });
+    await click("comfort-fine");
+    const order = [...document.querySelectorAll("#result-h, #play-again, #play-things, #save, #play-share")].map((e) => e.id);
+    expect(order).toEqual(["result-h", "play-again", "play-things", "save", "play-share"]);
+    expect(document.getElementById("petals-say")!.textContent).toBe("A petal for each one found. The dashed ones are still waiting.");
+    fireEvent.click(within(document.getElementById("play-things")!).getByRole("radio", { name: "Teacups" }));
+    expect(table().dataset.theme).toBe("lamps");
+    await click("play-again");
+    expect(stage()).toBe("practice");                                                  // a new thing, a new rule to learn
+    expect(table().dataset.theme).toBe("cups");
+  });
+
+  it("offers nothing to keep or send when they stop with nothing found, and asks to keep the round, not a flower, when the time ran out", async () => {
+    await round();
+    await finish();
+    await click("comfort-fine");
+    expect(document.getElementById("result-h")!.textContent).toBe("Thank you for practising.");
+    expect([document.getElementById("save"), document.getElementById("play-share")]).toEqual([null, null]);
+    expect(document.getElementById("play-again")).toBeTruthy();
+    cleanup();
+    let frame: FrameRequestCallback = () => {}, ms = 1000;
+    vi.stubGlobal("requestAnimationFrame", (f: FrameRequestCallback) => { frame = f; return 1; });
+    vi.spyOn(performance, "now").mockImplementation(() => ms);
+    await round();
+    ms += 91_000;
+    await act(async () => { frame(0); vi.advanceTimersByTime(3000); });
+    await act(async () => { vi.advanceTimersByTime(3000); });
+    await click("comfort-fine");
+    expect(document.getElementById("save-h")!.textContent).toBe("Keep this round");
+    expect(document.getElementById("play-share")).toBeNull();
   });
 
   it("ends by itself once everything is found, and only once even if a frame comes before the page has redrawn", async () => {
