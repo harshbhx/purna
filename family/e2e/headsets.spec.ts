@@ -54,6 +54,15 @@ async function toRound(page: Page, info: TestInfo, d: Device, more: Visit = {}) 
   await out.me.run(0.7);
   return out;
 }
+/** Before the first round they try it: the whole one stands on the side they notice, and once it's picked there's a button to go on. */
+async function tryIt(me: Person, side: "L" | "R" = "L", hand?: "left" | "right") {
+  const way = side === "R" ? -1 : 1, all = (await me.things()).filter((t) => t.seen > 0.5 && Math.abs(t.lift) < 1.5), at = async (to: 1 | -1) => { const it = all.find((t) => t.x * way * to > 4); if (!it) throw new Error(`nothing stands on ${to > 0 ? "the side they notice" : "the other side"}`); return me.onTable(it.x, 2.5, it.z); };
+  await me.press(await at(-1), hand);
+  await me.run(1.3);
+  expect((await me.words()).pills, "after the broken one there's nothing to go on with yet").toEqual([]);
+  for (let i = 0; i < 3 && !(await me.words()).pills.includes("ok"); i++) { await me.press(await at(1), hand); await me.run(1.6); }
+  expect((await me.words()).pills, "after the whole one there's a button to go on").toEqual(["ok"]);
+}
 const lamp = (me: Person, it: Spot, up = 1.2) => me.onTable(it.x, up, it.u);
 const count = async (me: Person) => Number((await me.words()).count.split(" ")[0] || 0);
 /** Lights one, and makes sure it was that one. */
@@ -128,7 +137,7 @@ for (const d of DEVICES) test.describe(d.name, () => {
       await me.run(0.9);
       if (!phone) await me.picture("learn", (await me.shelf()).at);
       await me.picture("learn-things", await me.onTable(0, 0, 0));
-      if (!phone) await fits(me, "ok");
+      if (!phone) await fits(me);
     });
     if (!phone) await step("light letters, with nothing as light between them", async () => {
       const [line] = (await me.lines()).sort((a, b) => b.wide - a.wide);
@@ -136,6 +145,10 @@ for (const d of DEVICES) test.describe(d.name, () => {
       const s = await me.shine(line.corners);
       expect(s.light, "the letters").toBeGreaterThan(0.75);
       expect(s.middle, "what's between them").toBeLessThan(0.35);
+    });
+    await step("they try it: the broken one stays as it is, the whole one lights", async () => {
+      await tryIt(me);
+      if (!phone) { await me.picture("learnt", await me.onTable(0, 0, 0)); await fits(me, "ok"); }
     });
     await step("a round begins with every lamp where it was dealt", async () => {
       await me.until(SAYS.round, () => me.button("ok"));
@@ -605,6 +618,7 @@ for (const d of DEVICES) test.describe(d.name, () => {
     await step(late ? "from the rule on they're the real ones" : "and play with them", async () => {
       await me.until(SAYS.learn, () => me.button("start"));
       await me.run(0.9);
+      await tryIt(me);
       await me.until(SAYS.round, () => me.button("ok"));
       await me.run(0.7);
       expect((await me.things()).filter((t) => Math.abs(t.lift) < 1).every((t) => t.model === late)).toBe(true);
@@ -635,6 +649,8 @@ for (const d of DEVICES) test.describe(d.name, () => {
       await fits(me, "start");
       await me.until(SAYS.learn, () => me.button("start", hand));
       await me.run(0.9);
+      await fits(me);
+      await tryIt(me, side, hand);
       await fits(me, "ok");
     });
     await step("every whole lamp lights", async () => {
@@ -668,7 +684,9 @@ for (const d of DEVICES) test.describe(d.name, () => {
     await next("choose", () => me.press(AHEAD));
     await look("choose", "start");
     await next("learn", () => me.button("start"));
-    await look("learn", "ok");
+    await look("learn");
+    await tryIt(me);
+    await look("learnt", "ok");
     await next("round", () => me.button("ok"));
     await look("round");
     await light(me, whole[0]);
@@ -798,6 +816,7 @@ for (const d of DEVICES) test.describe(d.name, () => {
       if (!phone) { await me.picture("check", (await me.shelf()).at); await fits(me, "start"); }
       await me.until(SAYS.learn, () => me.button("start"));
       await me.run(0.8);
+      await tryIt(me);
       await me.until(SAYS.round, () => me.button("ok"));
       await me.run(0.7);
       expect((await me.words()).count).toBe("0 of 20 found");
