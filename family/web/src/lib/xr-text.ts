@@ -27,7 +27,7 @@ export interface XrText {
   /** Beside the flower: the last button, and a word for someone who's tired or has practised for a while. */
   enough: string; thanks: string; rest: string;
   /** The ones that change when it's an Android phone in the hand, held up to the table: its camera opens, and people tap. */
-  phone: { start: string; opening: string; testing: string; setPinch: string; pinch: string; pinchOther: string; stop: string; closed: string; failed: string; tryPinch: string };
+  phone: { start: string; opening: string; testing: string; setPinch: string; pinch: string; pinchOther: string; stop: string; closed: string; failed: string; refused: string; tryPinch: string };
   /** On the page meanwhile, for whoever is watching; and by its Save button, when there was more than one round. */
   inside: string; count: (found: number, whole: number) => string; also: (before: number) => string;
 }
@@ -53,7 +53,7 @@ const en: XrText = {
     start: "Start with the camera", opening: "Opening the camera…", testing: "We’re still testing this version. It works in a simulator, and is waiting for its first test on a real phone.",
     setPinch: "Point the phone at it, then tap.", pinch: "Tap each one. Leave the broken ones.", pinchOther: "Tap each one. Leave the broken ones.",
     stop: "Put the phone down and sit back.",
-    closed: "The camera closed before the round began. Press Start to try again.", failed: "The camera didn’t open. Check that this page is allowed to use it, then try again.",
+    closed: "The camera closed before the round began. Press Start to try again.", failed: "The camera didn’t open. Check that this page is allowed to use it, then try again.", refused: "The camera wasn’t allowed. Press Start again, and choose Allow.",
   },
   inside: "In the headset now", count: (f, w) => `${f} of ${w} found`, also: (n) => (n === 1 ? "The round before it is saved too." : `The ${n} rounds before it are saved too.`),
 };
@@ -80,7 +80,7 @@ const other: Record<Exclude<Lang, "en">, XrText> = {
       start: "Empezar con la cámara", opening: "Abriendo la cámara…", testing: "Todavía estamos probando esta versión. Funciona en un simulador, y le falta la primera prueba en un teléfono real.",
       setPinch: "Apunta con el teléfono y toca.", pinch: "Toca cada una. Deja las rotas.", pinchOther: "Toca cada uno. Deja los rotos.",
       stop: "Deja el teléfono y apóyate en el respaldo.",
-      closed: "La cámara se cerró antes de empezar la ronda. Pulsa Empezar para probar otra vez.", failed: "La cámara no se abrió. Comprueba que esta página tenga permiso para usarla y prueba otra vez.",
+      closed: "La cámara se cerró antes de empezar la ronda. Pulsa Empezar para probar otra vez.", failed: "La cámara no se abrió. Comprueba que esta página tenga permiso para usarla y prueba otra vez.", refused: "No se permitió usar la cámara. Pulsa Empezar otra vez y elige Permitir.",
     },
     inside: "Ahora, en el visor", count: (f, w) => `${f} de ${w} encontrados`, also: (n) => (n === 1 ? "También se guarda la ronda anterior." : `También se guardan las ${n} rondas anteriores.`),
   },
@@ -106,7 +106,7 @@ const other: Record<Exclude<Lang, "en">, XrText> = {
       start: "Commencer avec la caméra", opening: "La caméra s’ouvre…", testing: "Nous testons encore cette version. Elle marche dans un simulateur, et attend son premier essai sur un vrai téléphone.",
       setPinch: "Visez-la avec le téléphone, puis touchez.", pinch: "Touchez-les une à une. Laissez les cassées.", pinchOther: "Touchez-les un à un. Laissez les abîmés.",
       stop: "Posez le téléphone et adossez-vous.",
-      closed: "La caméra s’est fermée avant le début de la séance. Appuyez sur Commencer pour réessayer.", failed: "La caméra ne s’est pas ouverte. Vérifiez que cette page a le droit de l’utiliser, puis réessayez.",
+      closed: "La caméra s’est fermée avant le début de la séance. Appuyez sur Commencer pour réessayer.", failed: "La caméra ne s’est pas ouverte. Vérifiez que cette page a le droit de l’utiliser, puis réessayez.", refused: "La caméra n’a pas été autorisée. Appuyez à nouveau sur Commencer, et choisissez Autoriser.",
     },
     inside: "En ce moment, dans le casque", count: (f, w) => `${f} trouvés sur ${w}`, also: (n) => (n === 1 ? "La séance d’avant est enregistrée aussi." : `Les ${n} séances d’avant sont enregistrées aussi.`),
   },
@@ -132,7 +132,7 @@ const other: Record<Exclude<Lang, "en">, XrText> = {
       start: "Começar com a câmera", opening: "Abrindo a câmera…", testing: "Ainda estamos testando esta versão. Ela funciona em um simulador, e falta o primeiro teste em um celular de verdade.",
       setPinch: "Aponte o celular para ela e toque.", pinch: "Toque em cada uma. Deixe as quebradas.", pinchOther: "Toque em cada um. Deixe os quebrados.",
       stop: "Deixe o celular de lado e encoste-se.",
-      closed: "A câmera fechou antes de a rodada começar. Toque em Começar para tentar de novo.", failed: "A câmera não abriu. Confira se esta página tem permissão para usá-la e tente de novo.",
+      closed: "A câmera fechou antes de a rodada começar. Toque em Começar para tentar de novo.", failed: "A câmera não abriu. Confira se esta página tem permissão para usá-la e tente de novo.", refused: "A câmera não foi permitida. Toque em Começar de novo e escolha Permitir.",
     },
     inside: "Agora, no headset", count: (f, w) => `${f} de ${w} encontrados`, also: (n) => (n === 1 ? "A rodada anterior também fica salva." : `As ${n} rodadas anteriores também ficam salvas.`),
   },
@@ -158,7 +158,7 @@ const other: Record<Exclude<Lang, "en">, XrText> = {
       start: "कैमरे से शुरू करें", opening: "कैमरा खुल रहा है…", testing: "इस रूप की जाँच अभी चल रही है। यह सिम्युलेटर में चलता है, असली फ़ोन पर पहला टेस्ट बाक़ी है।",
       setPinch: "फ़ोन को मेज़ की तरफ़ कीजिए, फिर छूइए।", pinch: "हर एक को छूइए। टूटे हुए छोड़ दीजिए।", pinchOther: "हर एक को छूइए। टूटे हुए छोड़ दीजिए।",
       stop: "फ़ोन रख दीजिए और टेक लगाकर बैठिए।",
-      closed: "राउंड शुरू होने से पहले ही कैमरा बंद हो गया। दोबारा कोशिश के लिए शुरू करें दबाइए।", failed: "कैमरा नहीं खुला। देखिए कि इस पेज को कैमरा इस्तेमाल करने की इजाज़त है, फिर दोबारा कोशिश कीजिए।",
+      closed: "राउंड शुरू होने से पहले ही कैमरा बंद हो गया। दोबारा कोशिश के लिए शुरू करें दबाइए।", failed: "कैमरा नहीं खुला। देखिए कि इस पेज को कैमरा इस्तेमाल करने की इजाज़त है, फिर दोबारा कोशिश कीजिए।", refused: "कैमरे की इजाज़त नहीं मिली। शुरू करें दोबारा दबाइए और Allow चुनिए।",
     },
     inside: "अभी हेडसेट में", count: (f, w) => `${w} में से ${f} मिले`, also: (n) => (n === 1 ? "इससे पहले वाला राउंड भी सेव है।" : `इससे पहले के ${n} राउंड भी सेव हैं।`),
   },

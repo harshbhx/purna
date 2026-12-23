@@ -139,13 +139,20 @@ describe("an Android phone, held up to the table", () => {
     localStorage.setItem("purna.settings", JSON.stringify({ dwell: true }));
     fakeXr(["immersive-ar"]);
     await open();
-    fireEvent.click(await screen.findByRole("button", { name: "Start with the camera" }));
+    const begin = await screen.findByRole("button", { name: "Start with the camera" });
+    expect(document.getElementById("xr-setup")!.textContent).not.toMatch(/pinch|headset/i);
+    headset.held = true;
+    fireEvent.click(begin);
     await waitFor(() => expect(headset.given).toBeTruthy());
     const words = headset.given!.words(true);
     expect(words.placeHow).toBe("Point the phone at it, then tap.");
     expect(words.how("lamps", "pinch")).toBe("Tap each one. Leave the broken ones.");
     expect(words.tryIt("pinch")).toBe("Try it. Tap the whole one.");
-    expect(document.getElementById("xr-setup")?.textContent ?? "").not.toMatch(/pinch|headset/i);
+    const o = headset.given!;
+    play(o, 2, 0);
+    act(() => { o.felt("fine"); o.onEnd({ rounds: 1, cut: false }); });
+    await waitFor(() => expect(document.getElementById("result-h")).toBeTruthy());
+    expect(document.getElementById("xr-rise")).toBeNull();                 // nothing was on their head
   });
 });
 
@@ -352,6 +359,7 @@ describe("the /xr page, when the headset comes off", () => {
     const n = third.kept.near;
     expect(document.getElementById("result-h")!.textContent).toBe(`You found ${n.leftHits} of ${n.leftTotal} on the left and ${n.rightHits} of ${n.rightTotal} on the right.`);
     expect(document.getElementById("save-also")!.textContent).toBe("The 2 rounds before it are saved too.");
+    expect(document.getElementById("xr-rise")!.textContent).toBe("Stay sitting for two minutes. Then get up slowly.");
   });
 
   it("Save sends every round of the sitting to the family's page, and a connection that drops on the way makes no second page", async () => {

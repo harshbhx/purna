@@ -276,7 +276,8 @@ export function Xr() {
                   ) : <Button id="xr-start" size="xl" variant="flame" className="mt-7 min-w-44" disabled={opening} onClick={() => void start()}>{trying ? <Stethoscope className="!size-6" /> : camera ? <Smartphone className="!size-6" /> : <Glasses className="!size-6" />}{opening ? x.opening : trying ? test.start : x.start}</Button>}
                   {note && <Alert id="xr-note" variant="danger" className="mt-5 text-[16px]"><span>{note.text}{note.why && <span lang="en" className="mt-1 block text-[14px] opacity-80">{note.why}</span>}</span></Alert>}
                   {note?.room && <Button id="xr-room" size="lg" variant="night" className="mt-4" disabled={opening} onClick={() => void start("immersive-vr")}>{x.tryRoom}</Button>}
-                  {ready && (
+                  {/* The test is for a headset nobody here has held. A phone shows by itself whether it works. */}
+                  {ready && (!camera || trying) && (
                     <p id="xr-try" className="m-0 mt-5 text-[17px] leading-normal">
                       <button type="button" className={PLAIN} onClick={() => { setTrying(!trying); setNote(null); document.getElementById("xr-start")?.focus(); }}>{trying ? test.usual : test.link}</button>
                       {!trying && <span className="text-night-muted"> {test.linkB}</span>}
@@ -315,6 +316,7 @@ export function Xr() {
           </div>
         </div>
 
+        {(stage === "report" || stage === "result") && !phone && <p id="xr-rise" className="m-0 mb-9 w-max max-w-full rounded-3xl bg-[var(--night-700)] px-6 py-3.5 text-[19px]"><b>{x.rise}</b> {x.riseB}</p>}
         {stage === "report" && report && <HeadsetResult report={report} t={test} onPlay={() => { setTrying(false); setStage("start"); }} onAgain={() => { setStage("start"); void start(); }} />}
         {stage === "feel" && <Feel t={t} comfort={comfort} onFelt={answered} onSee={() => setStage("result")} />}
 
