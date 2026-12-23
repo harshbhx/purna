@@ -13,6 +13,7 @@ writeFileSync(clip, gunzipSync(readFileSync(join(process.cwd(), "e2e/fixtures/ma
 
 test.use({ launchOptions: { args: ["--enable-unsafe-swiftshader", "--use-fake-device-for-media-stream", `--use-file-for-fake-video-capture=${clip}`] } });
 
+test.skip(({ browserName }) => browserName !== "chromium", "only Chrome has a stand-in camera, and lets a test answer its question");
 test.beforeEach(async ({ page }) => {
   await keepSettings(page, {});
   await page.addInitScript(() => {

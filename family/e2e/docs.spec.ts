@@ -15,9 +15,10 @@ test("the footer's Safety link opens the safety page, with the emergency line on
   await expect(page.locator("#emergency")).toContainText("emergency number");
 });
 
-test("addresses from older emails lead to the same page", async ({ page }) => {
+test("addresses from older emails lead to the same page", async ({ page: first, context }) => {
+  let page = first;
   for (const [old, now, title] of [["/docs#privacy", "/docs/privacy", "Privacy"], ["/docs#carers", "/docs/carers", "Guide for carers"], ["/docs#glossary/hemianopia", "/docs/glossary#hemianopia", "Glossary"]]) {
-    await page.goto("about:blank");
+    page = await context.newPage();                                            // a link in an email opens in a tab of its own
     await page.goto(old);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
     expect(new URL(page.url()).pathname + new URL(page.url()).hash).toBe(now);

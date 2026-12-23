@@ -5,6 +5,7 @@ import { watchConsole } from "./helpers";
 
 /** The pages the browser would print, and the size of the paper in millimetres. */
 async function printed(page: Page) {
+  if (page.context().browser()!.browserType().name() !== "chromium") return test.skip(true, "only Chrome prints to a file for a test");
   const pdf = (await page.pdf({ preferCSSPageSize: true })).toString("latin1"), [, w, h] = /\/MediaBox \[0 0 ([\d.]+) ([\d.]+)\]/.exec(pdf)!;
   return { pages: pdf.match(/\/Type\s*\/Page\b/g)!.length, paper: [w, h].map((v) => Math.round((Number(v) * 25.4) / 72)) };
 }

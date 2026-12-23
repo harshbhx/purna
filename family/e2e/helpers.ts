@@ -19,10 +19,13 @@ export async function sendDemoSessions(request: APIRequestContext): Promise<stri
   return code;
 }
 
+/** What Firefox writes down when a page is left while it was still fetching a font for it. The next page fetches it again. */
+const LEFT_BEHIND = /downloadable font: download failed .*status=2152398850/;
+
 /** Fails the test on any console error or uncaught exception (CSP violations show up as console errors), and when the graphics
  *  card refuses something: Chrome only warns about that, and what should have been drawn is simply missing. */
-export function watchConsole(page: Page, allow: RegExp[] = []): string[] {
-  const problems: string[] = [];
+export function watchConsole(page: Page, given: RegExp[] = []): string[] {
+  const problems: string[] = [], allow = [LEFT_BEHIND, ...given];
   page.on("console", (m) => {
     if ((m.type() === "error" || /WebGL: INVALID_/.test(m.text())) && !allow.some((re) => re.test(m.text()))) problems.push(m.text());
   });
