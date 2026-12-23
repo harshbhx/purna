@@ -125,6 +125,9 @@ class Chip implements Painter {
       queue.shift();
       const wide = one.b.width;
       one.b.close();
+      // Drawn once where nobody sees it: a chip does the last of the work on a picture when it's first used, and that shouldn't
+      // be in the middle of a scroll.
+      if (this.w) this.quad("picture", -4, -4, 2, 2, 0);
       one.ready({ wide, texture: one.texture });
     }
   }

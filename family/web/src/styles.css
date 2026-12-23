@@ -531,12 +531,12 @@ a.term:hover, a.term:focus-visible { text-decoration-style: solid; text-decorati
     height: 490svh;
     .story-pin { position: sticky; top: 0; height: 100lvh; overflow: clip; touch-action: pan-y; }     /* as tall as the screen ever gets: an address bar that slides away changes nothing */
     .story-film { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
-    .story-line { position: absolute; inset: 0 0 auto; height: 100svh; min-height: 0; container-type: size; background: none; pointer-events: none; }
+    .story-line { position: absolute; inset: 0 0 auto; height: 100svh; min-height: 0; container-type: size; background: none; pointer-events: none; will-change: opacity; }     /* each on a sheet of its own, so a line that fades isn't drawn again for every frame */
     .story-line a, .story-line button { pointer-events: auto; }
     .story-line:not([data-line="0"]) { opacity: 0; }
     .story-line:not([data-line="0"]) .story-still { display: none; }
     .story-row { height: 100%; padding-block: 0; }
-    .story-words { align-self: start; padding-top: 92px; }
+    .story-words { align-self: start; padding-top: 92px; will-change: translate; }
     .story-turn {
       position: absolute; left: 50cqw; top: 92.5cqh; translate: -50% -50%; display: inline-flex; align-items: center; gap: 10px; height: 54px; padding: 0 24px 0 20px; cursor: pointer;
       border: 0; border-radius: 99px; background: #fff; color: #2a1140; font: 650 18px/1 var(--font-sans); box-shadow: 0 1px 2px rgb(74 32 6 / .25), 0 14px 34px -10px rgb(74 32 6 / .5); transition: scale .18s ease-out;
