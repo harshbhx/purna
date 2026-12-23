@@ -26,10 +26,12 @@ export interface XrSet {
 }
 
 export interface XrWords {
-  place: string; placeHow: string; placeOutline: string; /** The same for someone who looks and holds, and the words that offer it where the first thing to press is Start. */ placeHold: string; startHold: string;
+  /** "Where's your table?", and how to say it's there: with a hand, a trigger, or by looking. `Raise`: while the headset sees no hand. */
+  place: string; placeHow: string; placePull: string; placeOutline: string; placeOutlinePull: string; placeHold: string; placeRaise: string;
+  /** The words that offer looking where the first thing to press is Start. */ startHold: string; startRaise: string;
   choose: string; theirs: string; /** Before a check: what it is, in place of "What's on the table today?", and its own word for Finish. */ check: { title: string; line: string; aloud: string[]; done: string }; start: string; miss: string; left: string; right: string; names: Record<Theme, string>;
   whole: string; broken: string; ok: string;
-  find: Record<Theme, string>; how: (theme: Theme, hold: boolean) => string;
+  find: Record<Theme, string>; how: (theme: Theme, by: By) => string;
   bell: (from: Side) => string; bellAhead: string; light: (from: Side) => string;
   paused: string; on: string; end: string;
   feel: string; good: string; tired: string; dizzy: string; stop: string; stopB: string;
@@ -39,6 +41,8 @@ export interface XrWords {
   /** A test of the headset itself (trial.ts). */
   test: XrTestWords;
 }
+/** What someone presses with, as far as the words go: a pinch (or a tap), a controller's trigger, or a look. */
+export type By = "pinch" | "trigger" | "look";
 export interface XrTestWords {
   see: string; seeB: string; yes: string; notWell: string; no: string; reach: string; reachB: string; skip: string;
   stand: string; hear: string; none: string; well: string; over: string;

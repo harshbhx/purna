@@ -75,7 +75,7 @@ describe("xrSupport", () => {
     expect(o.lang).toBe("en");
     expect(o.set().aloud).toBe(true);
     const { kept } = play(o, 3, 0);
-    for (const line of [w.place, w.placeHow, w.placeOutline, w.placeHold, w.startHold, w.choose, w.theirs, w.whole, w.broken, ...Object.values(w.find), w.how("lamps", false), w.how("cups", false), w.how("lamps", true), w.how("cups", true), w.feel, w.good, w.tired, w.dizzy, w.stop, w.stopB, w.thanks, w.rest, ...w.resultAloud(kept)]) expect(said, line).toContain(line);
+    for (const line of [w.place, w.placeHow, w.placePull, w.placeOutline, w.placeOutlinePull, w.placeHold, w.placeRaise, w.startHold, w.startRaise, w.choose, w.theirs, w.whole, w.broken, ...Object.values(w.find), ...(["pinch", "trigger", "look"] as const).flatMap((by) => [w.how("lamps", by), w.how("cups", by)]), w.feel, w.good, w.tired, w.dizzy, w.stop, w.stopB, w.thanks, w.rest, ...w.resultAloud(kept)]) expect(said, line).toContain(line);
   });
 
   it("stays quiet in there when reading aloud is switched off", async () => {
@@ -112,7 +112,7 @@ describe("an Android phone, held up to the table", () => {
     await waitFor(() => expect(headset.given).toBeTruthy());
     const { words } = headset.given!;
     expect(words.placeHow).toBe("Point the phone at it, then tap.");
-    expect(words.how("lamps", false)).toBe("Tap each one. Leave the broken ones.");
+    expect(words.how("lamps", "pinch")).toBe("Tap each one. Leave the broken ones.");
     expect(document.getElementById("xr-setup")?.textContent ?? "").not.toMatch(/pinch|headset/i);
   });
 });
@@ -228,7 +228,7 @@ describe("the /xr page, during a sitting", () => {
     const o = headset.given!;
     expect(o.set()).toMatchObject({ theme: "apples", side: "R", dwell: true, learn: true, theirs: false });
     expect(o.words).toMatchObject({ place: "Where’s your table?", placeHow: "Look at it, then pinch.", placeHold: "Look at it and hold still.", end: "Finish", feel: "How did that feel?" });
-    expect([o.words.how("cups", true), o.words.how("cups", false)]).toEqual([XR.en.holdOther, XR.en.pinchOther]);
+    expect([o.words.how("cups", "look"), o.words.how("cups", "pinch"), o.words.how("cups", "trigger")]).toEqual([XR.en.holdOther, XR.en.pinchOther, XR.en.pullOther]);
     expect(o.words.find.apples).toBe("Find the whole apples.");
     expect(o.deal(true).settings).toMatchObject({ side: "R", theme: "apples", input: "dwell", drift: false, far: false, bisect: false });
   });
