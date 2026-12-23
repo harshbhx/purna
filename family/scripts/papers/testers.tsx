@@ -6,7 +6,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { Logo } from "@/components/brand/flower";
 import { qrPath } from "@/components/family/qr";
 import { ASK, FELT, INSTEAD, MINUTES, NUDGES, PEOPLE, QUESTIONS, READY, SAY, TASKS, TRIPPED, WAIT, WENT } from "@/components/testers/kit";
-import { cupPlace, Ring } from "@/components/testers/ring";
+import { cupPlace } from "@/components/testers/cup";
+import { Ring } from "@/components/testers/ring";
 import { SITE } from "@/lib/facts";
 
 const ADDRESS = SITE.replace("https://", ""), COUNT = ["no", "one", "two", "three", "four", "five"];
