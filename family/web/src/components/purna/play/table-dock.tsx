@@ -11,7 +11,7 @@ export function Things({ name, value, onChange, named = false }: { name: string;
     <div className={cn("flex", named ? "flex-wrap gap-x-4 gap-y-4" : "gap-2 sm:gap-2.5")}>
       {THEMES.map((x) => (
         <label key={x} className={cn("group relative block cursor-pointer", named && "w-[84px] text-center")} title={named ? undefined : names[x]}>
-          <input type="radio" name={name} value={x} checked={x === value} onChange={() => onChange(x)} className="peer absolute inset-0 m-0 size-full cursor-pointer opacity-0" aria-label={names[x]} />
+          <input type="radio" name={name} value={x} checked={x === value} onChange={() => onChange(x)} className="peer absolute inset-0 z-10 m-0 size-full cursor-pointer opacity-0" aria-label={names[x]} />
           <picture>
             <source type="image/avif" srcSet={`/media/table/pick-${x}.avif`} />
             <img src={`/media/table/pick-${x}.webp`} alt="" width={96} height={96} draggable={false}
