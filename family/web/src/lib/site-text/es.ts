@@ -130,6 +130,7 @@ export const es: SiteText = {
     h: "Aquí no crece nada.", lede: "La página que buscas no existe o ha cambiado de sitio. A tus rondas no les pasa nada.", home: "Ir a la página de inicio",
     link: "¿Una familia te pasó un enlace? Pídele uno nuevo: los enlaces para terapeutas dejan de funcionar al cabo de un tiempo.",
   },
+  offline: { h: "Ahora mismo no hay internet.", lede: "Puedes jugar una ronda igualmente. Al pulsar Guardar, espera en este dispositivo y se envía cuando vuelvas a tener conexión.", again: "Volver a intentar" },
   code: {
     h: "Abre la página de tu familia", lede: "Después de la primera ronda, el visor o las gafas muestran un código como PETAL-7K3P. Escríbelo aquí una sola vez, y cada ronda aparecerá en tu página.",
     code: "Código", name: "¿Cómo le llamas?", namePh: "Papá", open: "Abrir la página", opening: "Abriendo…",

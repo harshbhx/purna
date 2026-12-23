@@ -71,6 +71,7 @@ export const family: Dict = {
     invite: "Convide a família", inviteB: "Irmãos, irmãs, quem dá uma mão.",
     print: "Imprima a folha da geladeira", printB: "O que ajuda, numa página só, para quem vier visitar. Está em inglês.",
     remind: "Crie um lembrete", remindB: "Na hora boa para você, no seu próprio calendário.",
+    home: "Ponha o Purna na tela de início", homeB: "Um toque e sua página abre, como qualquer app.",
   },
   newNote: "Um recado do terapeuta", allNotes: "Todos os recados",
 
@@ -139,6 +140,7 @@ export const family: Dict = {
     qr: "Um código QR que abre esta página em outro celular", copy: "Copiar o convite", line: (name) => `Esta é a página onde acompanhamos a prática de ${name}.`,
     remindH: "Um lembrete do seu jeito", remindB: "Escolha os dias e a hora. Ele fica no seu próprio calendário e, com um toque, abre uma rodada. O Purna nunca manda mensagens.",
     days: "Dias", time: "Hora", add: "Adicionar ao meu calendário", pick: "Escolha pelo menos um dia.", added: "Seu arquivo de calendário está pronto. Abra para adicionar o lembrete.",
+    homeH: "Purna na sua tela de início", homeB: "Sua página e uma rodada, a um toque. A rodada também funciona sem internet.", homeAdd: "Adicionar", homeIos: "No Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”.",
     event: "Uma rodada com o Purna", eventB: "Alguns minutos de prática para o lado que escapa, depois de um descanso.",
     dataH: "Tudo aqui é seu", dataB: "Baixe a página inteira em um arquivo. Ele é criado neste aparelho.",
     csv: "Planilha (CSV)", json: "Todos os detalhes (JSON)", getting: (n, of) => `Carregando a rodada ${n} de ${of}…`, got: "Baixado.",
@@ -221,5 +223,5 @@ export const play: PlayText = {
   private: "Nada saiu deste navegador.",
   share: "Enviar a flor", shareLine: (n) => (n ? `A flor de ${n}, da rodada de hoje.` : "A flor da rodada de hoje."), shared: "Salva como imagem.",
   saveH: "Guarde esta flor", saveB: "Crie uma página privada para a família toda. Todas as rodadas ficam salvas lá, ela abre em qualquer celular e não precisa de conta.", saveName: "Como a família chama você?", saveNamePh: "Pai", save: "Salvar e criar nossa página", saving: "Salvando…",
-  saveTo: (n) => `Salvar na página de ${n}`, saved: (n) => `Já está na página de ${n}.`, open: "Abrir a página", saveFail: "Não foi salvo. Confira sua conexão e tente de novo.",
+  saveTo: (n) => `Salvar na página de ${n}`, saved: (n) => `Já está na página de ${n}.`, kept: (n) => (n ? `Por enquanto, fica neste aparelho. Vai para a página de ${n} quando a conexão voltar.` : "Por enquanto, fica neste aparelho. Vai para a página da família quando a conexão voltar."), open: "Abrir a página", saveFail: "Não foi salvo. Confira sua conexão e tente de novo.",
 };

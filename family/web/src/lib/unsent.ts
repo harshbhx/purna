@@ -1,0 +1,105 @@
+// Rounds someone pressed Save on while Purna couldn't be reached. They wait on this device, for the page they were meant
+// for, and go out by themselves: when a page of Purna opens, when it's looked at again, when the internet is back. Pressing
+// Save is still the only thing that ever sends a round. Signing out, or deleting everything, takes them away.
+import { useEffect, useState } from "react";
+import { api, ApiError, getKey, setKey } from "./api";
+import type { SessionJson } from "./types";
+
+const KEY = "purna.unsent", TOLD = "purna:unsent";
+/** Enough for a month without the internet, and small enough for a phone's storage. */
+const MOST = 40;
+/** A round nobody could send for this long is let go (ms): 60 days. */
+const OLD = 60 * 86_400_000;
+/** Rounds the server wouldn't take, since this page opened: a page that's been deleted, most likely. */
+const refused = new Set<string>();
+interface Unsent {
+  session: SessionJson;
+  /** The key of the page it goes to; none when that page still has to be made, with this name. */
+  auth?: string; name: string;
+}
+
+export const newDeviceId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
+/** Makes a family page with this round on it; the key stays in this browser. */
+export async function makePage(session: SessionJson, name: string): Promise<string> {
+  const { pairCode } = await api<{ pairCode: string }>("/sessions", { method: "POST", body: { deviceId: newDeviceId(), session } });
+  const made = await api<{ familyKey: string; patient: { name: string } }>("/pair", { method: "POST", body: { code: pairCode, name } });
+  setKey(made.familyKey);
+  return made.patient.name;
+}
+/** Adds a round to the page this key opens. Doing it twice is harmless: the page keeps the first. */
+export const addRound = (session: SessionJson, auth: string | null = getKey()) => api("/me/import", { method: "POST", auth, body: { session } });
+
+/** Whether trying again later could work: no connection, too many at once, or trouble at Purna's end. */
+export const isAway = (e: unknown) => e instanceof ApiError && (e.status === 0 || e.status === 429 || e.status >= 500);
+
+export function readUnsent(): Unsent[] {
+  try {
+    const list = JSON.parse(localStorage.getItem(KEY) || "[]") as unknown;
+    return Array.isArray(list) ? list.filter((u): u is Unsent => !!u && typeof (u as Unsent).name === "string" && !!(u as Unsent).session?.sessionId) : [];
+  } catch { return []; }
+}
+function write(list: Unsent[]): boolean {
+  try {
+    if (list.length) localStorage.setItem(KEY, JSON.stringify(list));
+    else localStorage.removeItem(KEY);
+    window.dispatchEvent(new Event(TOLD));
+    return true;
+  } catch { return false; }
+}
+export const forgetUnsent = () => { write([]); };
+/** The name of a page that will be made here once there's internet. */
+export const pageToBe = (): string | null => (getKey() ? null : readUnsent().find((u) => !u.auth)?.name ?? null);
+
+/** Keeps these for later. False when this device can't: storage is blocked or full, or there are too many already. */
+export function keepUnsent(sessions: SessionJson[], name: string): boolean {
+  const have = readUnsent(), auth = getKey() ?? undefined;
+  for (const s of sessions) refused.delete(s.sessionId);
+  const add = sessions.filter((s) => !have.some((u) => u.session.sessionId === s.sessionId)).map((session) => ({ session, name, ...(auth ? { auth } : {}) }));
+  return have.length + add.length <= MOST && write([...have, ...add]);
+}
+
+/** Where a round is now: still waiting here, refused for good, or gone to its page. */
+export const whereIs = (sessionId: string): "here" | "refused" | "sent" => (refused.has(sessionId) ? "refused" : readUnsent().some((u) => u.session.sessionId === sessionId) ? "here" : "sent");
+
+/** Sends what's waiting, oldest first, and stops at the first one that can't go yet. */
+let going: Promise<void> | null = null;
+export const sendUnsent = (): Promise<void> => (going ??= run().finally(() => { going = null; }));
+async function run(): Promise<void> {
+  const left = new Set<string>();                               // looked at, and staying
+  for (;;) {
+    const u = readUnsent().find((x) => !left.has(x.session.sessionId));
+    if (!u) return;
+    const id = u.session.sessionId;
+    if (Date.now() - Date.parse(u.session.startedAt) > OLD) { write(readUnsent().filter((x) => x.session.sessionId !== id)); continue; }
+    const gone = () => write(readUnsent().filter((x) => x.session.sessionId !== id));
+    try {
+      if (u.auth) await addRound(u.session, u.auth);
+      else if (getKey()) { left.add(id); continue; }            // this device opened another page meanwhile: not ours to put it on
+      else {
+        await makePage(u.session, u.name);
+        // The others that were meant for this new page now have somewhere to go.
+        write(readUnsent().map((x) => (!x.auth && x.name === u.name ? { ...x, auth: getKey() ?? undefined } : x)));
+      }
+      gone();
+    } catch (e) {
+      if (isAway(e)) return;
+      refused.add(id);                                           // it will never go
+      gone();
+    }
+  }
+}
+
+/** How many rounds wait on this device. While a page of Purna is open, they go out as soon as they can. */
+export function useUnsent(): number {
+  const [n, setN] = useState(() => readUnsent().length);
+  useEffect(() => {
+    const count = () => setN(readUnsent().length), go = () => { if (document.visibilityState === "visible" && readUnsent().length) void sendUnsent(); };
+    go();
+    const id = window.setInterval(go, 60_000);
+    window.addEventListener(TOLD, count);
+    window.addEventListener("online", go);
+    document.addEventListener("visibilitychange", go);
+    return () => { window.clearInterval(id); window.removeEventListener(TOLD, count); window.removeEventListener("online", go); document.removeEventListener("visibilitychange", go); };
+  }, []);
+  return n;
+}

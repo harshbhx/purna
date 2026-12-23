@@ -76,6 +76,7 @@ export const family: Dict = {
     invite: "Invitez la famille", inviteB: "Frères, sœurs, tous ceux qui aident.",
     print: "Imprimez la fiche du frigo", printB: "Ce qui aide, sur une page, pour tous ceux qui passent à la maison. En anglais.",
     remind: "Ajoutez un rappel", remindB: "À l’heure qui vous convient, dans votre propre agenda.",
+    home: "Mettez Purna sur l’écran d’accueil", homeB: "Votre page en une touche, comme n’importe quelle appli.",
   },
   newNote: "Un mot du thérapeute", allNotes: "Tous ses messages",
 
@@ -144,6 +145,7 @@ export const family: Dict = {
     qr: "Un code carré qui ouvre cette page sur un autre téléphone", copy: "Copier l’invitation", line: (name) => `Voici la page où nous suivons l’entraînement ${de(name)}.`,
     remindH: "Un rappel à votre heure", remindB: "Choisissez les jours et l’heure. Le rappel se met dans votre propre agenda, et il ouvre une séance quand vous le touchez. Purna ne vous envoie jamais de message.",
     days: "Jours", time: "Heure", add: "Ajouter à mon agenda", pick: "Choisissez au moins un jour.", added: "Votre fichier d’agenda est prêt. Ouvrez-le pour ajouter le rappel.",
+    homeH: "Purna sur votre écran d’accueil", homeB: "Votre page et une séance, à portée de doigt. La séance marche aussi sans internet.", homeAdd: "L’ajouter", homeIos: "Dans Safari, touchez Partager, puis « Sur l’écran d’accueil ».",
     event: "Une séance avec Purna", eventB: "Quelques minutes d’entraînement du côté oublié, à un moment sans fatigue.",
     dataH: "Tout ce qui est ici est à vous", dataB: "Téléchargez toute la page en un seul fichier. Il est créé sur cet appareil.",
     csv: "Tableur (CSV)", json: "Tous les détails (JSON)", getting: (n, of) => `Séance ${n} sur ${of}…`, got: "Téléchargé.",
@@ -224,5 +226,5 @@ export const play: PlayText = {
   private: "Rien n’a quitté ce navigateur.",
   share: "Envoyer la fleur", shareLine: (n) => (n ? `La fleur ${de(n)}, après la séance du jour.` : "La fleur de la séance du jour."), shared: "Enregistrée en image.",
   saveH: "Garder cette fleur", saveB: "Créez une page privée pour toute la famille. Chaque séance y est gardée. On peut l’ouvrir sur n’importe quel téléphone, sans compte.", saveName: "Comment vous appelle-t-on en famille ?", saveNamePh: "Papa", save: "Enregistrer et créer notre page", saving: "Enregistrement…",
-  saveTo: (n) => `L’enregistrer sur la page ${de(n)}`, saved: (n) => `Elle est sur la page ${de(n)}.`, open: "Ouvrir la page", saveFail: "Rien n’a été enregistré. Vérifiez votre connexion et réessayez.",
+  saveTo: (n) => `L’enregistrer sur la page ${de(n)}`, saved: (n) => `Elle est sur la page ${de(n)}.`, kept: (n) => (n ? `Gardé sur cet appareil pour l’instant. Ce sera sur la page ${de(n)} quand la connexion reviendra.` : "Gardé sur cet appareil pour l’instant. Ce sera sur la page de la famille quand la connexion reviendra."), open: "Ouvrir la page", saveFail: "Rien n’a été enregistré. Vérifiez votre connexion et réessayez.",
 };

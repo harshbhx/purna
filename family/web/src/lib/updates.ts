@@ -3,6 +3,14 @@ export interface Update { day: string; when: string; title: string; items: { t: 
 
 export const UPDATES: Update[] = [
   {
+    day: "2026-12-23", when: "23 December 2026", title: "Made for every day at home",
+    items: [
+      { t: "Purna reads aloud.", b: "Neglect can hide half of a line of words. So a voice says each step of a round, in five languages, and never where to look." },
+      { t: "A round works without the internet.", b: "Open one once, and the table, the bell and the voice stay on that device. Save waits, and goes out when you’re back online." },
+      { t: "On the home screen.", b: "Add Purna to a phone, tablet or laptop like any other app. The button is on your page, under Family." },
+    ],
+  },
+  {
     day: "2026-12-23", when: "23 December 2026", title: "A flower for every round",
     items: [
       { t: "Every round grows a flower.", b: "One petal for each one they found, in the direction it stood. The empty petals show which side to practise." },

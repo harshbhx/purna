@@ -36,7 +36,7 @@ export interface PlayText {
   seeH: string; seeLine: string; seeMissed: string; replay: string; again: string; therapist: string; numbers: string; private: string;
   /** Sending the flower as a picture: the button, the line that goes with it, and what happened. */
   share: string; shareLine: (name: string | null) => string; shared: string;
-  saveH: string; saveB: string; saveName: string; saveNamePh: string; save: string; saving: string; saveTo: (name: string) => string; saved: (name: string) => string; open: string; saveFail: string;
+  saveH: string; saveB: string; saveName: string; saveNamePh: string; save: string; saving: string; saveTo: (name: string) => string; saved: (name: string) => string; kept: (name: string) => string; open: string; saveFail: string;
 }
 
 /** The one plain sentence a round comes to. */

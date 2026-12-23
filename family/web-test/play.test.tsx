@@ -12,6 +12,7 @@ import { keepSettings, nextRound, readSettings, stepAfter, USUAL } from "@/lib/p
 import { PLAY } from "@/lib/play-text";
 import { lesson } from "@/lib/show-table";
 import type { SessionJson } from "@/lib/types";
+import { readUnsent } from "@/lib/unsent";
 import { Play } from "@/pages/Play";
 import type { Item } from "../../Assets/Scripts/Core/PurnaTypes";
 import demoJson from "../web/public/demo/sessions.json";
@@ -367,14 +368,15 @@ describe("Save", () => {
     expect(calls).toEqual(["GET /me", "POST /me/import"]);
   });
 
-  it("offline, says so and never makes a second page over the one they have", async () => {
+  it("offline, keeps the round here and never makes a second page over the one they have", async () => {
     setKey(KEY);
     vi.stubGlobal("fetch", async () => { throw new TypeError("offline"); });
     render(<SaveCard session={demo[0]} t={PLAY.en} />);
     await waitFor(() => expect((document.getElementById("save-go") as HTMLButtonElement).disabled).toBe(false));
     expect(screen.queryByLabelText(PLAY.en.saveName)).toBeNull();
     fireEvent.click(document.getElementById("save-go")!);
-    expect((await screen.findByRole("alert")).textContent).toContain("That didn’t save");
+    expect((await screen.findByRole("status")).textContent).toBe("Kept on this device for now. It goes to the family’s page when you’re back online.");
+    expect(readUnsent().map((u) => [u.session.sessionId, u.auth])).toEqual([[demo[0].sessionId, KEY]]);
     expect(getKey()).toBe(KEY);
   });
 

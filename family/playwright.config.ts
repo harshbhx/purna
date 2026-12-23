@@ -17,6 +17,9 @@ export default defineConfig({
     // Runners have no GPU. Newer Chrome no longer falls back to software WebGL by itself, and without WebGL the 3D
     // glasses view on /play and the headset view on /xr can't run; this flag turns the fallback back on.
     launchOptions: { args: ["--enable-unsafe-swiftshader"] },
+    // The part that works without the internet has a test of its own (offline.spec.ts). Everywhere else it would only stand
+    // between a test and the server.
+    serviceWorkers: "block",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },

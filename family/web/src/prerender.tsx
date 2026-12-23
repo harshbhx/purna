@@ -15,13 +15,14 @@ import { Guide } from "@/pages/Guide";
 import { Guides } from "@/pages/Guides";
 import { Home } from "@/pages/Home";
 import { NotFound } from "@/pages/NotFound";
+import { Offline } from "@/pages/Offline";
 import { Science } from "@/pages/Science";
 import { Therapists } from "@/pages/Therapists";
 import { Updates } from "@/pages/Updates";
 
 const PAGES: Record<string, ReactNode> = {
   "index.html": <Home />, "for-families.html": <Families />, "for-therapists.html": <Therapists />, "science.html": <Science />, "devices.html": <Devices />,
-  "about.html": <About />, "updates.html": <Updates />, "brand.html": <Brand />, "404.html": <NotFound />,
+  "about.html": <About />, "updates.html": <Updates />, "brand.html": <Brand />, "404.html": <NotFound />, "offline.html": <Offline />,
   "guides.html": <Guides />, "docs.html": <Docs />,
 };
 const html = (page: ReactNode) => renderToString(<StrictMode><SiteProvider>{page}</SiteProvider></StrictMode>);

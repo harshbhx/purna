@@ -322,7 +322,7 @@ describe("the /xr page, when the headset comes off", () => {
     expect(document.getElementById("save-also")!.textContent).toBe("The 2 rounds before it are saved too.");
   });
 
-  it("Save sends every round of the sitting to the family's page, and trying again makes no second page", async () => {
+  it("Save sends every round of the sitting to the family's page, and a connection that drops on the way makes no second page", async () => {
     const sent: { path: string; id?: string }[] = [];
     let away = true;                                                    // the connection drops after the page is made
     vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
@@ -335,8 +335,8 @@ describe("the /xr page, when the headset comes off", () => {
     act(() => { o.felt("fine"); o.onEnd({ rounds: 2 }); });
     fireEvent.change(await screen.findByLabelText("What does the family call you?"), { target: { value: "Dad" } });
     fireEvent.click(document.getElementById("save-go")!);
-    await screen.findByRole("alert");
-    fireEvent.click(document.getElementById("save-go")!);
+    await screen.findByText(/^Kept on this device for now\. It goes to Dad’s page/);
+    fireEvent(window, new Event("online"));
     await screen.findByText("It’s on Dad’s page.");
     expect(sent.map((s) => s.path)).toEqual(["/sessions", "/pair", "/me/import", "/me/import"]);
     expect(sent[0].id).toBe(b.kept.sessionId);

@@ -51,6 +51,8 @@ export interface SiteText {
     };
   };
   missing: { h: string; lede: string; home: string; link: string };
+  /** In place of a page that can't be reached without the internet. */
+  offline: { h: string; lede: string; again: string };
   code: { h: string; lede: string; code: string; name: string; namePh: string; open: string; opening: string; errCode: string; errName: string; example: string; noCode: string; play: string };
   families: {
     h: string; lede: string; start: string; example: string;

@@ -69,6 +69,7 @@ export const EN = {
     invite: "Invite the family", inviteB: "Brothers, sisters, whoever helps.",
     print: "Print the fridge card", printB: "What helps, on one page, for everyone who visits.",
     remind: "Set a reminder", remindB: "A time that suits you, in your own calendar.",
+    home: "Put Purna on the home screen", homeB: "One tap to your page, like any other app.",
   },
   newNote: "A note from the therapist", allNotes: "All notes",
 
@@ -137,6 +138,7 @@ export const EN = {
     qr: "A square code that opens this page on another phone", copy: "Copy the invite", line: (name: string) => `Here’s the page where we follow ${name}’s practice.`,
     remindH: "A reminder that suits you", remindB: "Pick the days and a time. It goes into your own calendar, and opens a round when you tap it. Purna never messages you.",
     days: "Days", time: "Time", add: "Add to my calendar", pick: "Pick at least one day.", added: "Your calendar file is ready. Open it to add the reminder.",
+    homeH: "Purna on your home screen", homeB: "Your page and a round, one tap away. A round works without the internet too.", homeAdd: "Add it", homeIos: "In Safari, tap Share, then “Add to Home Screen”.",
     event: "A round with Purna", eventB: "A few minutes of practice for the side they miss, when they’re rested.",
     dataH: "Everything here is yours", dataB: "Download the whole page as one file. It’s made on this device.",
     csv: "Spreadsheet (CSV)", json: "Every detail (JSON)", getting: (n: number, of: number) => `Getting round ${n} of ${of}…`, got: "Downloaded.",
@@ -201,5 +203,5 @@ export const PLAY_EN: PlayText = {
   private: "Nothing has left this browser.",
   share: "Send the flower", shareLine: (n) => (n ? `${n}’s flower from today’s round.` : "The flower from today’s round."), shared: "Saved as a picture.",
   saveH: "Keep this flower", saveB: "Make a private page for the whole family. Every round is saved there, on any phone, and you don’t need an account.", saveName: "What does the family call you?", saveNamePh: "Dad", save: "Save it on a new page", saving: "Saving…",
-  saveTo: (n) => `Save it on ${n}’s page`, saved: (n) => `It’s on ${n}’s page.`, open: "Open the page", saveFail: "That didn’t save. Check your connection and try again.",
+  saveTo: (n) => `Save it on ${n}’s page`, saved: (n) => `It’s on ${n}’s page.`, kept: (n) => (n ? `Kept on this device for now. It goes to ${n}’s page when you’re back online.` : "Kept on this device for now. It goes to the family’s page when you’re back online."), open: "Open the page", saveFail: "That didn’t save. Check your connection and try again.",
 };

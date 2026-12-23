@@ -1,16 +1,45 @@
 {
+  "id": "/family",
   "name": "Purna",
   "short_name": "Purna",
-  "description": "See how each Purna round went, and share it with the therapist.",
+  "description": "A few minutes of practice a day for the side they miss after a stroke, and a page for the whole family.",
   "start_url": "/family",
   "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
   "lang": "en",
+  "categories": [
+    "health",
+    "lifestyle"
+  ],
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Start a round",
+      "short_name": "Round",
+      "url": "/play",
+      "icons": [
+        { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }
+      ]
+    },
+    {
+      "name": "Every round so far",
+      "short_name": "Rounds",
+      "url": "/family#rounds",
+      "icons": [
+        { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }
+      ]
+    }
+  ],
+  "screenshots": [
+    { "src": "/media/app/round.jpg", "sizes": "786x1702", "type": "image/jpeg", "form_factor": "narrow", "label": "A round: find the whole lamps, and leave the broken ones" },
+    { "src": "/media/app/flower.jpg", "sizes": "786x1702", "type": "image/jpeg", "form_factor": "narrow", "label": "After it, a flower: one petal for each one they found" },
+    { "src": "/media/app/today.jpg", "sizes": "786x1702", "type": "image/jpeg", "form_factor": "narrow", "label": "The family’s page: this week, and what you noticed at home" },
+    { "src": "/media/app/wide.jpg", "sizes": "1280x800", "type": "image/jpeg", "form_factor": "wide", "label": "A round on a laptop" }
   ]
 }
