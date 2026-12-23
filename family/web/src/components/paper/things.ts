@@ -74,10 +74,10 @@ const daisy = (keep: (angle: number) => boolean): Drawn => ({
 });
 
 // ---- a cup without a handle, so its two sides are the same
-const cupSide: Curve = [[42, -28], [41, 2], [31, 25], [17, 34]], cupFoot = [line([17, 34], [16, 40]), ...oval([0, 40], 16, 4, 0, 90)];
+const cupSide: Curve = [[41, -26.5], [40, 3], [30.5, 25.5], [17, 34.5]], cupFoot = [line([17, 34.5], [16, 40.5]), ...oval([0, 40.5], 16, 4, 0, 90)];
 /** Short strokes painted round its belly. */
-const strokes = [21, 44, 67, 90, 113, 136, 159].map((d): Curve => { const a = (d * Math.PI) / 180, on = (y: number, rx: number, ry: number): P => [rx * Math.cos(a), y + ry * Math.sin(a)]; return line(on(-13, 38, 10), on(-1, 34, 9.4)); });
-const cup: Drawn = { lines: [...oval([0, -28], 42, 10.5), ...both([cupSide, ...cupFoot])], marks: strokes, dots: [] };
+const strokes = [21, 44, 67, 90, 113, 136, 159].map((d): Curve => { const a = (d * Math.PI) / 180, on = (y: number, rx: number, ry: number): P => [rx * Math.cos(a), y + ry * Math.sin(a)]; return line(on(-12, 37, 10), on(0, 33, 9.4)); });
+const cup: Drawn = { lines: [...oval([0, -26.5], 41, 10.5), ...both([cupSide, ...cupFoot])], marks: strokes, dots: [] };
 
 // ---- an apple, and a biscuit, each with a bite out of it
 const appleHalf: Curve[] = [[[0, -26], [8, -37], [46, -39], [46, 0]], [[46, 0], [46, 29], [24, 48], [10, 44.5]], [[10, 44.5], [6, 43.3], [3, 42.6], [0, 42.6]]];
@@ -94,7 +94,7 @@ const lamp: Drawn = {
 
 export const THINGS: Record<Theme, { whole: Drawn; broken: Drawn }> = {
   flowers: { whole: daisy(() => true), broken: daisy((a) => a < 210 || a > 330) },
-  cups: { whole: cup, broken: broken(cup, both([...oval([0, -28], 42, 10.5, -90, 0), cupSide, ...cupFoot]), breakAt([-3, -50], [-5, -33], [-13, -25], [-11, -13], [-24, -5], [-23, 4], [-60, 18])) },
+  cups: { whole: cup, broken: broken(cup, both([...oval([0, -26.5], 41, 10.5, -90, 0), cupSide, ...cupFoot]), breakAt([-3, -50], [-5, -33], [-13, -25], [-11, -13], [-24, -5], [-23, 4], [-60, 18])) },
   apples: { whole: apple, broken: broken(apple, both(appleHalf), bite(-55, 6, 33, 3, 62)) },
   biscuits: { whole: biscuit, broken: broken(biscuit, biscuitEdge, bite(-56, 0, 36, 4, 66)) },
   lamps: { whole: lamp, broken: broken(lamp, both([...oval([0, -9], 48, 18, -90, 0), lampSide, ...lampFoot]), breakAt([-4, -50], [-6, -21], [-15, -13], [-13, -1], [-27, 5], [-26, 12], [-60, 25])) },

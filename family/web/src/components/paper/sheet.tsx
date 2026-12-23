@@ -29,9 +29,9 @@ export const ORDER: Theme[] = ["flowers", "cups", "apples", "biscuits", "lamps"]
 
 const Shape = ({ d }: { d: Drawn }) => <><path d={pathOf([...d.lines, ...d.marks])} fill="none" strokeLinecap="round" strokeLinejoin="round" style={{ stroke: "var(--line, #000)", strokeWidth: `var(--ink, ${LINE})` }} />{d.dots.map((o, i) => <circle key={i} cx={Math.round(o.at[0] * 10) / 10} cy={Math.round(o.at[1] * 10) / 10} r={o.r} style={{ fill: "var(--line, #000)" }} />)}</>;
 /** Every drawing, once, for everything on the page to use. It has to stand in the page before anything that uses it. */
-export const Ink = memo(() => (
+export const Ink = memo(({ only = THEMES }: { only?: Theme[] }) => (
   <svg width="0" height="0" aria-hidden="true" focusable="false" style={{ position: "absolute" }}>
-    <defs>{THEMES.flatMap((t) => (["whole", "broken"] as const).map((k) => <g key={t + k} id={`ink-${t}-${k}`}><Shape d={THINGS[t][k]} /></g>))}</defs>
+    <defs>{only.flatMap((t) => (["whole", "broken"] as const).map((k) => <g key={t + k} id={`ink-${t}-${k}`}><Shape d={THINGS[t][k]} /></g>))}</defs>
   </svg>
 ));
 Ink.displayName = "Ink";
@@ -48,6 +48,8 @@ export function inTurn(items: Item[]): Item[] {
 }
 
 const PLAY = `${SITE}/play`, HERE = `${SITE.replace("https://", "")}/paper`, code = qrPath(PLAY);
+/** The line of the drawings, in hundredths of a thing: about 0.6 mm on every sheet, whatever the size. */
+const THIN = [2.4, 2.7, 3.2];
 const WIDE = FIELD.width * 10, DEEP = FIELD.depth * 10, DISPLAY = { fontFamily: "var(--font-display)" }, PLAIN = { fontFamily: "var(--font-sans)" };
 /** A place to write on, `w` wide, with words before and after it. Drawn from its left end. */
 const Blank = ({ x, y, w }: { x: number; y: number; w: number }) => <path d={`M${x} ${y + 1}h${w}`} stroke="#000" strokeWidth=".3" />;
@@ -66,7 +68,7 @@ export const Sheet = memo(({ s, paper, side, line, lang = "en", dealt = false, c
     <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label={sheetLabel({ s, side, line, lang })} className={className} style={{ display: "block", width: "100%", height: "auto", background: "#fff", color: "#000", fontVariantNumeric: "lining-nums" }}>
       <text x={cx} y={cy - DEEP / 2 - 6.6} textAnchor="middle" fontSize="8.8" letterSpacing={lang === "hi" ? undefined : "-.12"} lang={lang} style={DISPLAY}><tspan fontWeight="800">{find}</tspan><tspan fontWeight="500" dx="2.6">{leave}</tspan></text>
       {line && <rect x={edge - 2.25} y={cy - DEEP / 2} width="4.5" height={DEEP} rx="2.25" fill="#ffb11a" stroke="#000" strokeWidth=".35" />}
-      <g transform={`translate(${cx} ${cy})`} data-things>
+      <g transform={`translate(${cx} ${cy})`} data-things style={{ "--ink": THIN[s.step - 1] } as React.CSSProperties}>
         {(dealt ? inTurn(items) : items).map((it, i) => <g key={it.id} data-item={it.kind} data-chip={it.chip ?? undefined} transform={`translate(${+(it.x * 10).toFixed(2)} ${+(it.u * 10).toFixed(2)})`}><g className={dealt ? "dealt" : undefined} style={dealt ? ({ "--i": i, "--from-x": `${-it.x * 10}px`, "--from-y": `${DEEP / 2 + 26 - it.u * 10}px` } as React.CSSProperties) : undefined}><Thing thing={s.thing} chip={it.chip} size={size} /></g></g>)}
       </g>
       <g fontSize="4.1" style={PLAIN}>

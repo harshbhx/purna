@@ -55,7 +55,10 @@ export const PAGES: Page[] = [
   {
     file: "paper.html", path: "/paper", title: "Visual scanning worksheets for spatial neglect, free to print", drawn: true, card: "paper", cardAlt: "Purna. Practice for the side they miss, on paper. A sheet of whole daisies and broken ones on a marigold table.",
     description: "A new sheet every time: daisies, cups, apples, biscuits or clay lamps, in three sizes, for left or right neglect after a stroke. With the key, and what to do when you sit beside them.",
-    data: [crumbs("Practice on paper", "/paper")],
+    data: [
+      crumbs("Practice on paper", "/paper"),
+      { "@type": "LearningResource", name: "Visual scanning worksheets for spatial neglect", url: `${SITE}/paper`, learningResourceType: "Worksheet", isAccessibleForFree: true, inLanguage: ["en", "es", "fr", "pt", "hi"], about: "Spatial neglect after a stroke", provider: ORG, encoding: { "@type": "MediaObject", contentUrl: `${SITE}/print/purna-on-paper.pdf`, encodingFormat: "application/pdf" } },
+    ],
   },
   { file: "play.html", path: "/play", title: "Start a round of Purna", card: "play", cardAlt: "Clay lamps on a dark table. Some are lit, two are broken.", description: "Find the whole lamps and leave the broken ones, on both sides of the table. A couple of minutes, on any phone, tablet or laptop. Free, no account." },
   { file: "family.html", path: "/family", title: "Your family’s page: Purna", card: "families", cardAlt: "Purna for families.", description: "One flower and one plain sentence after every round, for the whole family. Open your page with the code from your headset, or see an example." },

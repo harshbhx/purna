@@ -1,6 +1,6 @@
 // What somebody chose for their sheets, and how that stands in the address: /paper#C3&right opens many small cups for someone
 // who misses the right, freshly dealt every time, and /paper#C3-4827 opens that very sheet. Nothing is kept on the device.
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { readSettings, USUAL } from "@/lib/play-settings";
 import type { Side } from "../../../../../Assets/Scripts/Core/PurnaTypes";
@@ -18,7 +18,7 @@ export function toAddress(c: Choice, exact: boolean): string {
   return `#${[exact ? name : name.split("-")[0], c.side === "R" && "right", c.many > 1 && `${c.many}-sheets`, !c.line && "no-line"].filter(Boolean).join("&")}`;
 }
 export function fromAddress(hash: string): { c: Omit<Partial<Choice>, "s"> & { s: Omit<SheetId, "number"> & { number?: number } } } | null {
-  const [first, ...rest] = decodeURIComponent(hash.replace(/^#/, "")).split("&"), exact = readName(first), loose = exact ?? readName(`${first}-1000`);
+  const [first, ...rest] = hash.replace(/^#/, "").replace(/%26/gi, "&").split("&"), exact = readName(first), loose = exact ?? readName(`${first}-1000`);
   if (!loose) return null;
   const many = rest.map((r) => /^(5|10)-sheets$/.exec(r)?.[1]).find(Boolean);
   return { c: { s: exact ?? { thing: loose.thing, step: loose.step }, side: rest.includes("right") ? "R" : "L", line: !rest.includes("no-line"), many: (many ? Number(many) : 1) as Many } };
@@ -33,7 +33,7 @@ export interface Desk {
   /** Which sheet of the pile lies on top. */ at: number;
   /** The one that's sliding off, and how often that has happened. */ leaving: { s: SheetId; c: Choice } | null; turn: number;
   /** False until the page has come to life. */ live: boolean;
-  /** What the printer gets. It follows a moment behind `c`, and catches up before anything prints. */ job: Choice;
+  /** What the printer gets, and what the page shows of it. It follows a moment behind `c`, and catches up before anything prints. */ job: Choice;
   change: (patch: Partial<Omit<Choice, "s">> & { thing?: SheetId["thing"]; step?: Step }) => void;
   deal: () => void; next: () => void; open: (s: SheetId) => void; print: () => void; left: () => void;
 }
@@ -62,7 +62,8 @@ export function useDesk(still: boolean): Desk {
     return () => window.removeEventListener("hashchange", on);
   }, []);
   useEffect(() => { if (st.touched) history.replaceState(null, "", toAddress(st.c, st.exact)); }, [st]);
-  useEffect(() => { const t = setTimeout(() => setJob(st.c), 350); return () => clearTimeout(t); }, [st.c]);
+  // The sheets for the printer and their key are drawn once the new one lies still, so nothing stutters while it's dealt.
+  useEffect(() => { const t = setTimeout(() => startTransition(() => setJob(st.c)), still ? 150 : 1300); return () => clearTimeout(t); }, [st.c, still]);
   // However it's started, from the button or the browser's own menu, the printer gets what's on the screen, under the sheet's name.
   useEffect(() => {
     let title = "";

@@ -1,7 +1,7 @@
 /* Paper, on the screen and in the printer (components/paper). A leaf is a page whose every size is a part of its own width, so it's
    the same page whether it's a small picture or a sheet of A4. Always black on white, whatever the theme. */
 .leaf { container-type: inline-size; position: relative; overflow: hidden; aspect-ratio: var(--w) / var(--h); background: #fff; color: #000; font-family: var(--font-sans); }
-.leaf-in { --mm: calc(100cqw / var(--w)); position: absolute; inset: 0; display: grid; grid-template: 1fr auto / calc(var(--mm) * 88) 1fr; gap: calc(var(--mm) * 5) calc(var(--mm) * 13); padding: calc(var(--mm) * 13) calc(var(--mm) * 14) calc(var(--mm) * 9); font-size: calc(var(--mm) * 3.72); line-height: 1.34; }
+.leaf-in { --mm: calc(100cqw / var(--w)); position: absolute; inset: 0; display: grid; grid-template: 1fr auto / calc(var(--mm) * 88) 1fr; gap: calc(var(--mm) * 5) calc(var(--mm) * 13); padding: calc(var(--mm) * 13) calc(var(--mm) * 14) calc(var(--mm) * 9); font-size: calc(var(--mm) * 3.8); line-height: 1.33; }
 .leaf :is(p, ul, li) { margin: 0; padding: 0; list-style: none; }
 .leaf b { font-weight: 680; }
 .leaf-h { font-family: var(--font-display); font-weight: 800; font-size: calc(var(--mm) * 7.6); line-height: 1.04; letter-spacing: -0.025em; }
@@ -30,6 +30,7 @@
 .leaves { animation: leaves 560ms cubic-bezier(0.55, 0, 0.85, 0.35) forwards; }
 @keyframes leaves { to { transform: translate(128%, 9%) rotate(9deg); } }
 .dealt { animation: dealt 460ms cubic-bezier(0.18, 0.85, 0.3, 1) both; animation-delay: calc(var(--wait, 0ms) + var(--i) * var(--each, 24ms)); }
+@media (prefers-reduced-motion: reduce) { .dealt { animation: none; } .leaves { display: none; } }
 @keyframes dealt { from { opacity: 0; transform: translate(var(--from-x), var(--from-y)) rotate(-40deg) scale(0.7); } 25% { opacity: 1; } to { opacity: 1; transform: none; } }
 /* The page is drawn before anyone opens it, with one sheet on it. Where scripts run, that sheet waits empty for its things, so
    nobody sees one sheet turn into another; if the script never comes, they show after all. */

@@ -3,10 +3,13 @@
 // on the screen (components/paper). In English.
 import "@/components/paper/paper.css";
 import { paperCss, useDesk, type Desk } from "@/components/paper/choice";
+import { Asked, Beside, Helps } from "@/components/paper/around";
 import { Buttons, Choices, Pile } from "@/components/paper/desk";
 import { pile } from "@/components/paper/deal";
+import { ForTherapists } from "@/components/paper/for-therapists";
 import { LastPage } from "@/components/paper/last-page";
 import { Ink, PAPERS, Sheet } from "@/components/paper/sheet";
+import { Panel, Section } from "@/components/site/parts";
 import { SiteFrame, useSite } from "@/components/site/site";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import type { Lang } from "@/lib/lang";
@@ -22,7 +25,7 @@ Job.displayName = "Job";
 export function Paper() {
   const d = useDesk(useReducedMotion()), { lang } = useSite();
   return (
-    <SiteFrame english plain>
+    <SiteFrame english>
       <Ink />
       <div className="no-print">
         <section aria-labelledby="page-h" className="px-3 md:px-4">
@@ -31,7 +34,7 @@ export function Paper() {
               <div className="grid items-center gap-x-14 gap-y-9 lg:grid-cols-[minmax(0,390px)_minmax(0,1fr)]">
                 <div>
                   <h1 id="page-h" className="display m-0 text-[clamp(44px,4.6vw,62px)] text-balance">Practice for the side they miss, on paper.</h1>
-                  <p className="m-0 mt-5 text-[20px] leading-[1.45] text-pretty">Visual scanning worksheets for people who stop noticing one side after a stroke. A new one every time. Free, with nothing to sign up for.</p>
+                  <p className="m-0 mt-5 text-[20px] leading-[1.45] text-pretty">Visual scanning worksheets for people who stop noticing one side after a stroke. New every time, free, and nothing to sign up for.</p>
                   <div className="mt-7 max-lg:hidden"><Buttons d={d} /></div>
                 </div>
                 <Pile d={d} lang={lang} />
@@ -41,6 +44,10 @@ export function Paper() {
             </div>
           </div>
         </section>
+        <Panel on="petal" id="beside" labelledBy="beside-h"><Beside job={d.job} /></Panel>
+        <Panel on="night" id="helps" labelledBy="helps-h"><Helps /></Panel>
+        <Panel id="therapists" labelledBy="therapists-h"><ForTherapists d={d} /></Panel>
+        <Section id="asked" labelledBy="asked-h"><Asked /></Section>
       </div>
       <Job job={d.job} lang={lang} />
     </SiteFrame>

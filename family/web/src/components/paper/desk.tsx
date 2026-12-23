@@ -1,5 +1,5 @@
 // The table the sheets are dealt on: the sheet as it will print, the two buttons, and the few choices there are.
-import { useId, type ReactNode } from "react";
+import { useId, type CSSProperties, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import type { Lang } from "@/lib/lang";
 import { cn } from "@/lib/utils";
@@ -10,17 +10,20 @@ import { ORDER, PAPERS, Sheet, Thing, WORDS, type Paper } from "./sheet";
 
 /** Paper lies in light that comes from the left, like everything on Purna's table. */
 const LIES = "shadow-[12px_20px_40px_-14px_rgb(23_10_38/0.5)]";
+/** Ten sheets of daisies, easy to hard, with their key: made by scripts/papers/on-paper.print.ts. */
+export const READY = "/print/purna-on-paper.pdf";
 const COUNT: Record<number, string> = { 1: "One sheet", 5: "Five sheets, all different", 10: "Ten sheets, all different" };
 
 export function Pile({ d, lang }: { d: Desk; lang: Lang }) {
   const { c, sheets, at, leaving, turn, live } = d, { w, h } = PAPERS[c.paper], under = Math.min(sheets.length - 1, 4);
   return (
     <div className={cn("relative", !live && "waits")}>
-      <div className="relative" style={{ aspectRatio: `${w} / ${h}` }}>
+      <div className="relative" style={{ aspectRatio: `${w} / ${h}`, "--wait": leaving ? "240ms" : "0ms", "--each": sheets[at].step === 3 ? "14ms" : "21ms" } as CSSProperties}>
         {Array.from({ length: under }, (_, i) => under - i).map((k) => <span key={k} aria-hidden="true" className={cn("absolute inset-0 rounded-[3px] bg-white ring-1 ring-[#2a1140]/12", k === under && LIES)} style={{ transform: `translate(${k * 5}px, ${k * 5}px)` }} />)}
         <div key={turn} className={cn("absolute inset-0 overflow-hidden rounded-[3px]", LIES)}><Sheet s={sheets[at]} paper={c.paper} side={c.side} line={c.line} lang={lang} dealt={live} /></div>
         {leaving && <div key={`gone ${turn}`} aria-hidden="true" onAnimationEnd={d.left} className={cn("leaves pointer-events-none absolute inset-0 overflow-hidden rounded-[3px]", LIES)}><Sheet s={leaving.s} paper={leaving.c.paper} side={leaving.c.side} line={leaving.c.line} lang={lang} /></div>}
       </div>
+      {sheets.length > 1 && <p className="m-0 mt-8 flex flex-wrap items-center justify-end gap-x-5 text-[18px]"><span>Sheet {at + 1} of {sheets.length}</span><button type="button" onClick={d.next} className="inline-flex min-h-12 cursor-pointer items-center font-semibold underline decoration-2 underline-offset-4 hover:no-underline">See the next one</button></p>}
     </div>
   );
 }
@@ -70,7 +73,8 @@ export function Buttons({ d }: { d: Desk }) {
         <Button size="xl" onClick={d.print} className="sm:min-w-[168px]">Print</Button>
         <Button size="xl" variant="outline" onClick={d.deal} className="max-sm:px-7">{c.many > 1 ? `Another ${c.many === 5 ? "five" : "ten"}` : "Another one"}</Button>
       </div>
-      <p className="m-0 mt-5 text-[18px]">{COUNT[c.many]}, and a page for you with the key.</p>
+      <p className="m-0 mt-5 max-w-[40ch] text-[18px] text-pretty">{COUNT[c.many]}, and a page for you with the key. If your printer asks, choose landscape.</p>
+      <p className="m-0 mt-2.5 max-w-[40ch] text-[18px] text-pretty">No printer? Take <a href={READY} download>ten ready sheets</a> (PDF) to a print shop.</p>
       <p role="status" className="sr-only">{d.live ? `Sheet ${nameOf(sheets[at])}, ${at + 1} of ${sheets.length}. ${STEPS[c.s.step - 1].each} ${WORDS[c.s.thing].whole} to find.` : ""}</p>
     </div>
   );
