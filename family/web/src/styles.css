@@ -511,6 +511,7 @@ a.term:hover, a.term:focus-visible { text-decoration-style: solid; text-decorati
 @media (orientation: landscape) {
   .story-row { grid-template-columns: 1fr 1fr; }
   .story-line[data-line="0"] .story-words { align-self: center; padding-top: 72px; }
+  .story-line:is([data-line="0"], [data-line="1"]) .story-words { max-width: 522px; }     /* in any language, the words stop short of the plate */
   .story-line[data-line="0"] .story-plate { left: 71.5cqw; top: 53.5cqh; width: min(146.52cqh, 85.19cqw); }
 }
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {

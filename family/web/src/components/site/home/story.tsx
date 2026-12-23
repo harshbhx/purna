@@ -243,18 +243,18 @@ export function Story() {
       <div ref={pin} className="story-pin">
         <canvas ref={canvas} aria-hidden="true" className="story-film" />
         <Line i={0} still={<Pic name="rest" alt={h.picture} eager />} over={<button type="button" className="story-turn" onClick={() => run.current?.(AFTER_DINNER)}><RotateCw aria-hidden="true" className="size-[22px]" />{h.turn}</button>}>
-          <h1 id="hero-h" className="display m-0 text-[clamp(52px,7.7vw,136px)] leading-[0.93]">{h.lines[0]}</h1>
+          <h1 id="hero-h" className="display m-0 text-[clamp(52px,7.7vw,108px)] leading-[0.93]">{h.lines[0]}</h1>
           <p className="m-0 mt-5 max-w-[24ch] text-[clamp(20px,1.75vw,27px)] leading-[1.32] md:mt-7">{h.sub}</p>
           <div className="story-links mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 md:mt-9">{cta}<a href="/for-therapists" className="text-[18px] font-semibold text-inherit decoration-2 underline-offset-[6px]">{h.therapist}</a></div>
         </Line>
-        <Line i={1} still={<Pic name="clean" alt="" />}><p className="sr-only">{h.eaten}</p><p className="display m-0 text-[clamp(44px,5.5vw,98px)] leading-[0.96]">{h.lines[1]}</p></Line>
+        <Line i={1} still={<Pic name="clean" alt="" />}><p className="sr-only">{h.eaten}</p><p className="display m-0 text-[clamp(44px,5.5vw,84px)] leading-[0.96]">{h.lines[1]}</p></Line>
         <Line i={2} night still={<Pic name="home" alt="" wide />}>
           <p className="sr-only">{h.home}</p>
-          <p className="display m-0 text-[clamp(44px,6.1vw,108px)] leading-[0.95]">{h.lines[2]}</p>
+          <p className="display m-0 text-[clamp(44px,6.1vw,88px)] leading-[0.95]">{h.lines[2]}</p>
           <p className="m-0 mt-5 max-w-[26ch] text-[clamp(20px,1.75vw,27px)] leading-[1.32] md:mt-7">{h.homeSub}</p>
         </Line>
         <Line i={3} still={<Mark tone="marigold" className="mx-auto h-auto w-full max-w-[420px]" />}>
-          <p className="display m-0 text-[clamp(46px,6.5vw,114px)] leading-[0.95]">{h.lines[3]}</p>
+          <p className="display m-0 text-[clamp(46px,6.5vw,106px)] leading-[0.95]">{h.lines[3]}</p>
           <p className="m-0 mt-5 max-w-[30ch] text-[clamp(20px,1.75vw,27px)] leading-[1.32] md:mt-7">{h.ready}</p>
           <div className="story-links mt-6 md:mt-9"><Button asChild size="xl"><a href={start.href}>{start.words}</a></Button></div>
           <p id="honest-label" className="m-0 mt-5 max-w-[44ch] text-[17px]">{h.honest}</p>
