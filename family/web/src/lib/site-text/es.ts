@@ -132,6 +132,7 @@ export const es: SiteText = {
     link: "¿Una familia te pasó un enlace? Pídele uno nuevo: los enlaces para terapeutas dejan de funcionar al cabo de un tiempo.",
   },
   offline: { h: "Ahora mismo no hay internet.", lede: "Puedes jugar una ronda igualmente. Al pulsar Guardar, espera en este dispositivo y se envía cuando vuelvas a tener conexión.", again: "Volver a intentar" },
+  broken: { h: "Algo ha fallado aquí.", b: "Vuelve a abrir la página. No se ha perdido nada de lo que ya estaba guardado." },
   code: {
     h: "Abre la página de tu familia", lede: "Hay dos maneras de entrar. Basta con una, y una sola vez.",
     inviteH: "Con una invitación", inviteB: (family, show) => `En un teléfono que ya tenga la página, ábrela y pulsa “${family}”, luego “${show}”. Abre aquí el enlace, o apunta con la cámara de este teléfono al código cuadrado.`,

@@ -133,6 +133,7 @@ export const fr: SiteText = {
     link: "Une famille vous a envoyé un lien ? Demandez-en un nouveau : les liens pour les thérapeutes s’arrêtent au bout d’un certain temps.",
   },
   offline: { h: "Pas d’internet pour l’instant.", lede: "Une séance marche quand même. Quand vous appuyez sur Enregistrer, elle attend sur cet appareil et part dès que la connexion revient.", again: "Réessayer" },
+  broken: { h: "Quelque chose s’est mal passé.", b: "Ouvrez la page à nouveau. Rien de ce qui était enregistré n’est perdu." },
   code: {
     h: "Ouvrez la page de votre famille", lede: "Il y a deux façons d’entrer. Une seule suffit, et une seule fois.",
     inviteH: "Avec une invitation", inviteB: (family, show) => `Sur un téléphone qui a déjà la page, ouvrez-la et appuyez sur « ${family} », puis sur « ${show} ». Ouvrez le lien ici, ou visez le code carré avec l’appareil photo de ce téléphone.`,
