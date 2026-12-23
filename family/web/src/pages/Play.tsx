@@ -31,6 +31,7 @@ import { useSite } from "@/components/site/site";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
+import { useBack } from "@/lib/back";
 import { LangContext, presetName } from "@/lib/i18n";
 import { REACH, yawFor } from "@/lib/look";
 import { keepWorking } from "@/lib/offline";
@@ -225,14 +226,22 @@ export function Play() {
 
   /** They say they're done, or leave from the pause. */
   const finish = () => { engine.current?.finish(now()); endRound(); };
-  /** From a check to a usual round. */
-  function practise() {
-    history.replaceState(null, "", location.pathname);
-    setPicked("practice");
-    if (stage === "intro") { document.getElementById("play-start")?.focus(); return; }
+  /** The first screen again. A round left from its pause isn't kept, and one the therapist chose goes on waiting. */
+  function home() {
+    if (stage === "result") setPicked("practice");
+    else if (stage === "task") family.giveBack();
+    voice().hush();
     clear(SHOW[shape], "intro");
     setLit(SHOW_LIT);
     window.scrollTo(0, 0);
+    later(0, () => document.getElementById("play-start")?.focus({ preventScroll: true }));
+  }
+  /** A usual round instead of a check: the address stops asking for one, here and on the first screen that Back returns to. */
+  const usualAddress = () => history.replaceState(history.state, "", location.pathname);
+  function practise() {
+    usualAddress();
+    setPicked("practice");
+    if (stage === "intro") document.getElementById("play-start")?.focus(); else home();
   }
 
   function pick(it: Item) {
@@ -323,6 +332,18 @@ export function Play() {
   }
   useEffect(() => { if (paused) document.getElementById("play-resume")?.focus(); }, [paused]);
 
+  // The Back button never loses a round: it closes Settings, pauses, goes from the pause to the first screen, and only from
+  // there does it leave. At the question it goes on without an answer, because the round is kept by then.
+  const under = stage === "check" ? check?.back ?? "intro" : stage;
+  const steps = (under === "intro" ? 0 : under === "result" || paused ? 1 : 2) + (stage === "check" ? 2 : sheet ? 1 : 0);
+  useBack(steps, () => {
+    if (stage === "check") leaveCheck();
+    else if (sheet) setSheet(false);
+    else if (stage === "task" && !paused && !over) togglePause();
+    else if (session && (stage === "feel" || stage === "task" && over)) { timers.current.forEach(clearTimeout); aloud(...resultAloud(t, session)); setStage("result"); }
+    else home();
+  }, () => { if (picked === "practice" && asksForCheck()) usualAddress(); });
+
   // Line halving, when the therapist asked for it.
   function mark(index: number, x: number) {
     const e = engine.current;
@@ -339,7 +360,7 @@ export function Play() {
   }
 
   function onKey(ev: KeyboardEvent<HTMLDivElement>) {
-    if (!playing || ev.target !== ev.currentTarget) return;
+    if (!playing || ev.target !== ev.currentTarget || ev.altKey || ev.ctrlKey || ev.metaKey) return;   // Alt and the left arrow is the browser's Back
     const k = ev.key, done = () => ev.preventDefault();
     if (k === "p" || k === "P" || k === "Escape") { togglePause(); done(); return; }
     if (paused || over) return;

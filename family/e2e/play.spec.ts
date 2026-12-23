@@ -113,6 +113,31 @@ test("a check: the rule again, forty lamps, no hint however long it takes, and D
   expect(problems).toEqual([]);
 });
 
+test("Back undoes one step at a time, never loses a round, and leaves only from the first screen", async ({ page }) => {
+  const problems = watchConsole(page);
+  await keepSettings(page, { view: "drawing" });
+  await page.goto("/contact");
+  await page.goto("/play");
+  const stage = (s: string) => expect(page.locator(`[data-stage=${s}]`)).toBeVisible();
+  await openSettings(page);
+  await page.goBack();
+  await expect(page.getByRole("dialog", { name: "Settings" })).toHaveCount(0);
+  await page.locator("#play-start").click();
+  await stage("task");
+  await page.goBack();
+  await expect(page.getByRole("dialog", { name: "Paused" })).toBeVisible();
+  await page.getByRole("button", { name: "Carry on" }).click();
+  await page.getByRole("button", { name: "Finish", exact: true }).click();
+  await expect(page.locator("#feel-h")).toBeVisible();
+  await page.goBack();
+  await stage("result");
+  await page.goBack();
+  await stage("intro");
+  await page.goBack();
+  await expect(page).toHaveURL(/\/contact$/);
+  expect(problems).toEqual([]);
+});
+
 test("the live table answers a drag and a tap, on a phone and with a mouse", async ({ page, isMobile }) => {
   test.setTimeout(60_000);
   const problems = watchConsole(page);
