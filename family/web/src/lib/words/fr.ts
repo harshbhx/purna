@@ -3,6 +3,8 @@
 import type { Grammar } from "../i18n";
 import type { AlongText } from "../along-text";
 import type { PlayText } from "../play-text";
+import type { XrTestText } from "../xr-test-text";
+import type { XrText } from "../xr-text";
 import type { Dict } from "./en";
 import { side, turnOf } from "./say";
 
@@ -272,4 +274,56 @@ export const along: AlongText = {
   bell: (s) => (s === "C" ? "La cloche a sonné, droit devant." : `La cloche a sonné, à ${side(s, "gauche", "droite")}.`), light: (s) => `Une lumière s’est allumée, à ${side(s, "gauche", "droite")}.`, broken: "Un objet cassé a été touché.",
   bright: "Clair : sous ses yeux", dark: "Sombre : pas encore regardé", ring: "Cercle : encore à trouver",
   check: "Cette séance sert à mesurer, et la cloche ne sonne pas. Laissez la personne finir sans aide.",
+};
+
+/** A sitting in a headset. */
+export const xr: XrText = {
+  onTable: "Sur votre propre table.", inRoom: "À une table, dans une pièce calme.",
+  light: "Allumez chaque lampe entière et laissez les cassées.", lightOther: "Choisissez chaque objet entier et laissez les abîmés.",
+  start: "Commencer dans le casque", opening: "Le casque s’ouvre…",
+  awayH: "Purna pour les casques", awayB: "Ouvrez cette page dans le navigateur de votre casque : purna.byharsh.cv/xr. Il n’y a rien à installer.", screen: "Jouer sur cet écran", devices: "Quels casques, et quand ?", send: "L’envoyer à un Meta Quest",
+  testing: "Nous testons encore cette version. Elle marche dans des casques simulés, et attend son premier essai sur un vrai.",
+  closed: "Le casque s’est fermé avant le début de la séance. Appuyez sur Commencer pour réessayer.", cut: "Ce contrôle n’a pas été terminé, il ne compte donc pas. Appuyez sur Commencer pour réessayer.", failed: "Le casque ne s’est pas ouvert. Vérifiez que cette page est ouverte dans le navigateur du casque, puis réessayez.", refused: "Le casque a demandé une autorisation et ne l’a pas eue. Appuyez encore sur Commencer, puis choisissez Autoriser.", tryRoom: "Commencer plutôt dans la pièce virtuelle", viewer: "Commencer dans un casque en carton",
+  set: "Où est votre table ?", setPinch: "Regardez-la, puis pincez.", setPull: "Regardez-la, puis appuyez sur la gâchette.", setOutline: "Pincez quand le contour est dessus.", setOutlinePull: "Appuyez sur la gâchette quand le contour est dessus.",
+  setHold: "Regardez-la sans bouger.", setRaise: "Levez une main et pincez. Ou regardez-la sans bouger.", startHold: "Regardez « Commencer » sans bouger.", startRaise: "Levez une main et pincez « Commencer ». Ou regardez-le sans bouger.",
+  choose: "Que met-on sur la table ?", theirs: "Votre thérapeute a choisi cette séance.", go: "Commencer", miss: "Côté oublié",
+  whole: "Trouvez les entiers.", broken: "Laissez les abîmés.", ok: "C’est compris",
+  tryPinch: "À vous : pincez celui qui est entier.", tryPull: "À vous : visez celui qui est entier et appuyez sur la gâchette.", tryHold: "À vous : regardez celui qui est entier sans bouger.",
+  pinch: "Pincez-les une à une. Laissez les cassées.", pinchOther: "Pincez-les un à un. Laissez les abîmés.",
+  pull: "Visez chacune et appuyez sur la gâchette.", pullOther: "Visez chacun et appuyez sur la gâchette.",
+  hold: "Regardez chacune sans bouger.", holdOther: "Regardez chacun sans bouger.", end: "Terminer",
+  good: "Bien", stop: "Retirez le casque et adossez-vous.", stopB: "D’abord, reposez-vous.", rise: "Restez deux minutes sur votre chaise.", riseB: "Puis levez-vous doucement.",
+  enough: "Terminé", thanks: "Merci de l’avoir dit. Reposez-vous maintenant.", rest: "Dix minutes déjà. C’est l’heure d’une pause.",
+  phone: {
+    tryPinch: "À vous : touchez celui qui est entier.",
+    start: "Commencer avec la caméra", opening: "La caméra s’ouvre…", testing: "Nous testons encore cette version. Elle marche dans un simulateur, et attend son premier essai sur un vrai téléphone.",
+    setPinch: "Visez-la avec le téléphone, puis touchez.", pinch: "Touchez-les une à une. Laissez les cassées.", pinchOther: "Touchez-les un à un. Laissez les abîmés.",
+    stop: "Posez le téléphone et adossez-vous.",
+    closed: "La caméra s’est fermée avant le début de la séance. Appuyez sur Commencer pour réessayer.", failed: "La caméra ne s’est pas ouverte. Vérifiez que cette page a le droit de l’utiliser, puis réessayez.", refused: "La caméra n’a pas été autorisée. Appuyez à nouveau sur Commencer, et choisissez Autoriser.",
+  },
+  inside: "En ce moment, dans le casque", count: (f, w) => `${f} trouvés sur ${w}`, also: (n) => (n === 1 ? "La séance d’avant est enregistrée aussi." : `Les ${n} séances d’avant sont enregistrées aussi.`),
+};
+
+/** The test of the headset itself. */
+export const xrTest: XrTestText = {
+  words: {
+    see: "Arrivez-vous à lire ceci ?", seeB: "Et aussi cette ligne plus petite ?", yes: "Oui", notWell: "Pas bien", no: "Non", reach: "Allumez ces trois lampes.", reachB: "L’une est tout à gauche, une autre tout à droite.", skip: "Continuer sans",
+    stand: "Sont-elles posées sur la table ?", hear: "De quel côté était la cloche ?", none: "Aucun", well: "Comment vous sentez-vous ?", over: "Retirez le casque. La suite est sur la page.",
+  },
+  link: "Tester d’abord ce casque", linkB: "Cela prend deux minutes, et rien n’est envoyé.",
+  h: "Testez ce casque.", lede: "Deux minutes, cinq petites étapes. Le test vérifie ce qu’il faut à une séance : des mots lisibles, des boutons qui répondent, les deux bouts de la table, le son du bon côté et une image stable.", start: "Commencer le test", usual: "Plutôt jouer une séance",
+  readyH: "Purna marche sur ce casque.", soH: "Purna marche ici, avec quelques points à savoir.", notH: "Pas encore prêt sur ce casque.",
+  lines: {
+    opened: { yes: "Il s’ouvre.", so: "Il s’ouvre, en laissant de côté quelques options." },
+    read: { yes: "Les mots sont lisibles.", no: "Les mots se lisent mal. Nettoyez les verres, montez ou descendez un peu le casque, puis refaites le test." },
+    press: { yes: "On peut appuyer.", so: "On appuie en regardant sans bouger.", no: "Rien n’a pu être pressé." },
+    reach: { yes: "Toutes les lampes sont accessibles, d’un bout à l’autre de la table.", so: "Toutes les lampes sont accessibles, mais la tête a à peine tourné.", no: "Toutes les lampes n’ont pas pu être atteintes." },
+    stand: { yes: "Les lampes sont posées sur la table.", no: "Les lampes ne sont pas posées sur la table. Recommencez, en regardant le milieu de la table quand vous appuyez." },
+    surface: { yes: "Il trouve la table tout seul.", so: "Il ne trouve pas la table tout seul : le contour va où vous regardez." },
+    sound: { yes: "La cloche s’entend, et du bon côté.", no: "La cloche n’a pas été entendue du bon côté. Vérifiez le volume, et que les deux haut-parleurs sont bien sur les oreilles." },
+    pace: { yes: "L’image est stable.", so: "L’image est presque toujours stable.", no: "L’image saccade, et cela peut donner la nausée. Fermez tout le reste dans le casque et refaites le test." },
+    track: { yes: "Il n’a jamais perdu la position de la tête.", so: "Il a perdu la position de la tête un instant.", no: "Il perd sans cesse la position de la tête. Mettez plus de lumière et dégagez ses caméras." },
+    well: { yes: "C’était agréable.", no: "Ce n’était pas agréable. Ne l’utilisez pas encore pour vous entraîner." },
+  }, skip: "Le test s’est arrêté plus tôt : certaines parties n’ont pas été vérifiées.",
+  send: "Nous envoyer le rapport", sent: "Envoyé. Merci.", unsent: "L’envoi n’a pas marché. Copiez-le ou envoyez-le par e-mail.", copy: "Le copier", copied: "Copié", mail: "L’envoyer par e-mail", play: "Jouer une séance", again: "Refaire le test", details: "Tout ce qui a été mesuré", foot: "Il ne contient ni nom ni séance, et ne part d’ici que si vous l’envoyez.",
 };

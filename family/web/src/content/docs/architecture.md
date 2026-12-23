@@ -54,7 +54,7 @@ React 18, Vite and Tailwind, built into static files the same Worker serves. The
 - **The headset version** uses three.js and WebXR, downloaded only when a headset can open it.
 - **Turn with your head** uses Jeeliz FaceFilter: about half a megabyte, downloaded from this site when it's switched on, and run on the graphics card of the device. It's the only trained model in Purna. Everything else is rules you can read.
 - **The guides and these pages** are Markdown files. The build checks every link in them, and writes each one as finished HTML, so it opens without JavaScript.
-- **Light and dark** follow your system or the choice at the foot of every page. English comes first; the public pages, a round and the family's page load Español, Français, Português or हिन्दी when someone asks.
+- **Light and dark** follow your system or the choice at the foot of every page. English comes first; the public pages, a round and the family's page load Español, Français, Português or हिन्दी when someone asks, and only the one they asked for.
 
 ## The Lens
 

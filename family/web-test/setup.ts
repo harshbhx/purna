@@ -1,8 +1,12 @@
 // jsdom lacks a few browser APIs that the pages use.
 import { afterEach } from "vitest";
 import { cleanup } from "@testing-library/react";
+import { LANGS } from "@/lib/lang";
+import { learn } from "@/lib/words/learn";
 
 afterEach(() => cleanup());
+// A page fetches its language before it speaks it. Here every language is there from the start.
+await Promise.all(LANGS.map((l) => learn(l.code)));
 
 let reduce = false;
 export function setReducedMotion(on: boolean) { reduce = on; }

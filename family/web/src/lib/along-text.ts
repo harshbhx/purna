@@ -3,12 +3,8 @@
 import type { Side } from "../../../../Assets/Scripts/Core/PurnaTypes";
 import type { Ask, Now } from "./along";
 import type { LineIs } from "./along-watch";
-import type { Lang } from "./lang";
 import { along as en } from "./words/en";
-import { along as es } from "./words/es";
-import { along as fr } from "./words/fr";
-import { along as hi } from "./words/hi";
-import { along as pt } from "./words/pt";
+import { everywhere } from "./words/everywhere";
 
 export interface AlongText {
   /** On the page that plays: the button, and the card with the letters. `host`: the address without https://. */
@@ -41,4 +37,4 @@ export interface AlongText {
   check: string;
 }
 
-export const ALONG: Record<Lang, AlongText> = { en, es, fr, pt, hi };
+export const ALONG = everywhere(en);
