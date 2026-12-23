@@ -37,7 +37,7 @@ import { useSounds } from "@/lib/use-sounds";
 import { cn } from "@/lib/utils";
 import { useVoice } from "@/lib/voice";
 import type { HeadsetReport } from "@/lib/xr-report";
-import { modelName, onPhone, xrSupport } from "@/lib/xr-support";
+import { modelName, onPhone, saysWorn, xrSupport } from "@/lib/xr-support";
 import { XR_TEST } from "@/lib/xr-test-text";
 import { XR } from "@/lib/xr-text";
 import { makeSessionId, type PurnaEngine } from "../../../../Assets/Scripts/Core/PurnaEngine";
@@ -65,7 +65,7 @@ function seedFromUrl(): { seed?: number } {
 
 export function Xr() {
   const { t: site, lang } = useSite();
-  const [phone] = useState(onPhone), t = PLAY[lang], calm = useReducedMotion();
+  const [phone, setPhone] = useState(onPhone), t = PLAY[lang], calm = useReducedMotion();
   const [can, setCan] = useState<{ ar: boolean; vr: boolean } | null>(null);   // what this browser can open; null while asking
   const [waited, setWaited] = useState(false);                                 // it's taking too long to say
   const [room, setRoom] = useState<XrMode>("immersive-ar");
@@ -109,6 +109,7 @@ export function Xr() {
     });
     return () => { mine = false; window.clearTimeout(id); handle.current?.end(); };
   }, []);
+    void saysWorn().then((worn) => { if (mine && worn) setPhone(false); });
   useEffect(() => { if (stage === "feel" || stage === "result" || stage === "report") document.getElementById(`${stage}-h`)?.focus({ preventScroll: true }); }, [stage]);
 
   /** The settings as they stand this moment, for the headset, which outlives many renders. */
@@ -168,7 +169,8 @@ export function Xr() {
     window.scrollTo(0, 0);
     last.current = null;
     sitting.current = [];
-    const words: XrWords = {
+    // Whether it's held in the hand is known for sure only once it's open: people tap there, and pinch in a headset.
+    const words = (held: boolean): XrWords => { const x = held ? { ...XR[lang], ...XR[lang].phone } : XR[lang]; return {
       place: x.set, placeHow: x.setPinch, placeOutline: x.setOutline, placeHold: x.setHold, startHold: x.startHold,
       choose: x.choose, theirs: x.theirs, start: x.go,
       check: { title: t.check.h, line: sentences(t.check.lede).slice(1).join(" "), aloud: [t.check.h, t.check.lede], done: t.check.done }, miss: x.miss, left: t.left, right: t.right, names: site.table.names,
@@ -178,7 +180,7 @@ export function Xr() {
       feel: t.feelH, good: x.good, tired: t.tired, dizzy: t.dizzy, stop: x.stop, stopB: x.stopB,
       result: (s) => sentenceOf(t, s), resultAloud: (s) => resultAloud(t, s), count: STRINGS[lang].ofN, again: t.again, done: x.enough, thanks: x.thanks, rest: x.rest,
       test: test.words,
-    };
+    }; };
     const model = trying ? modelName() : null;
     try {
       const { startXr } = await (runner.current ??= import("@/components/purna/xr"));
@@ -202,6 +204,7 @@ export function Xr() {
       });
       setStage("running");
     } catch (err) {
+      if (as === "immersive-ar") setPhone(handle.current.held);
       setStage("start");
       const said = (err as Error).name === "NotAllowedError";
       setNote({ text: said ? x.refused : x.failed, why: said ? undefined : (err as Error).message, room: as === "immersive-ar" && !!can?.vr });

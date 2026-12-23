@@ -11,19 +11,19 @@ import { LANGS, type Lang } from "@/lib/lang";
 import { loadText } from "@/lib/site-text";
 import { spokenLines } from "@/lib/spoken";
 import type { SessionJson } from "@/lib/types";
-import { onPhone, xrSupport } from "@/lib/xr-support";
+import { heldInHand, mayBeHeld, modelName, onPhone, xrSupport } from "@/lib/xr-support";
 import { XR } from "@/lib/xr-text";
 import { Xr } from "@/pages/Xr";
 import type { PurnaEngine } from "../../Assets/Scripts/Core/PurnaEngine";
 
 // The headset view itself needs a GPU: here it's a stand-in that remembers what the page gave it, for the tests to call.
-const headset = vi.hoisted(() => ({ given: null as null | XrOptions, fail: null as null | string, pressed: [] as string[] }));
+const headset = vi.hoisted(() => ({ given: null as null | XrOptions, fail: null as null | string, pressed: [] as string[], held: false }));
 vi.mock("@/components/purna/xr", () => ({
   fetchModels: () => Promise.resolve(),
   startXr: (o: XrOptions) => {
     if (headset.fail) return Promise.reject(new Error(headset.fail));
     headset.given = o;
-    return Promise.resolve({ end: () => o.onEnd({ rounds: 0, cut: false }), press: (id: string) => headset.pressed.push(id) });
+    return Promise.resolve({ end: () => o.onEnd({ rounds: 0, cut: false }), press: (id: string) => headset.pressed.push(id), held: headset.held });
   },
 }));
 
@@ -66,12 +66,12 @@ function play(o: XrOptions, n: number, from: number): { e: PurnaEngine; kept: Se
 }
 const played = () => JSON.parse(sessionStorage.getItem("purna.played") ?? "[]") as SessionJson[];
 
-beforeEach(() => { localStorage.clear(); sessionStorage.clear(); headset.given = null; headset.fail = null; headset.pressed = []; behind.words = null; });
+beforeEach(() => { localStorage.clear(); sessionStorage.clear(); headset.given = null; headset.fail = null; headset.pressed = []; headset.held = false; behind.words = null; });
 afterEach(() => { delete (navigator as { xr?: unknown }).xr; vi.unstubAllGlobals(); });
 
 describe("xrSupport", () => {
   it("lets the headset read every step aloud, with a recording for each, unless someone switched that off", async () => {
-    const o = await enter(), { words: w } = o, said = spokenLines("en");
+    const o = await enter(), w = o.words(false), said = spokenLines("en");
     expect(o.lang).toBe("en");
     expect(o.set().aloud).toBe(true);
     const { kept } = play(o, 3, 0);
@@ -110,7 +110,7 @@ describe("an Android phone, held up to the table", () => {
     await open();
     fireEvent.click(await screen.findByRole("button", { name: "Start with the camera" }));
     await waitFor(() => expect(headset.given).toBeTruthy());
-    const { words } = headset.given!;
+    const words = headset.given!.words(true);
     expect(words.placeHow).toBe("Point the phone at it, then tap.");
     expect(words.how("lamps", false)).toBe("Tap each one. Leave the broken ones.");
     expect(document.getElementById("xr-setup")?.textContent ?? "").not.toMatch(/pinch|headset/i);
@@ -227,9 +227,9 @@ describe("the /xr page, during a sitting", () => {
     await waitFor(() => expect(headset.given).toBeTruthy());
     const o = headset.given!;
     expect(o.set()).toMatchObject({ theme: "apples", side: "R", dwell: true, learn: true, theirs: false });
-    expect(o.words).toMatchObject({ place: "Where’s your table?", placeHow: "Look at it, then pinch.", placeHold: "Look at it and hold still.", end: "Finish", feel: "How did that feel?" });
-    expect([o.words.how("cups", true), o.words.how("cups", false)]).toEqual([XR.en.holdOther, XR.en.pinchOther]);
-    expect(o.words.find.apples).toBe("Find the whole apples.");
+    expect(o.words(false)).toMatchObject({ place: "Where’s your table?", placeHow: "Look at it, then pinch.", placeHold: "Look at it and hold still.", end: "Finish", feel: "How did that feel?" });
+    expect([o.words(false).how("cups", true), o.words(false).how("cups", false)]).toEqual([XR.en.holdOther, XR.en.pinchOther]);
+    expect(o.words(false).find.apples).toBe("Find the whole apples.");
     expect(o.deal(true).settings).toMatchObject({ side: "R", theme: "apples", input: "dwell", drift: false, far: false, bisect: false });
   });
 
@@ -373,8 +373,8 @@ describe("the /xr page, when the headset comes off", () => {
       await waitFor(() => expect(headset.given).toBeTruthy());
       const o = headset.given!;
       expect(o.set()).toMatchObject({ check: true, theirs: false, theme: "lamps", side: "R", learn: true });
-      expect(o.words.check).toMatchObject({ title: "Time for a check.", line: "This time no bell rings. Press Done when you think you’ve found them all.", done: "Done" });
-      for (const l of o.words.check.aloud) expect(spokenLines("en"), l).toContain(l);
+      expect(o.words(false).check).toMatchObject({ title: "Time for a check.", line: "This time no bell rings. Press Done when you think you’ve found them all.", done: "Done" });
+      for (const l of o.words(false).check.aloud) expect(spokenLines("en"), l).toContain(l);
       act(() => o.change({ learned: true }));                                          // the rule comes back at every check
       expect(o.set().learn).toBe(true);
       const { e, kept } = play(o, 3, 0);
@@ -414,8 +414,8 @@ describe("the words", () => {
     fakeXr(["immersive-ar"]);
     await open("fr");
     fireEvent.click(await screen.findByRole("button", { name: "Commencer dans le casque" }));
-    await waitFor(() => expect(headset.given?.words.place).toBe("Où est votre table ?"));
-    expect(headset.given!.words.bell("L")).toContain("gauche");
-    expect(headset.given!.words.start).toBe("Commencer");
+    await waitFor(() => expect(headset.given?.words(false).place).toBe("Où est votre table ?"));
+    expect(headset.given!.words(false).bell("L")).toContain("gauche");
+    expect(headset.given!.words(false).start).toBe("Commencer");
   });
 });

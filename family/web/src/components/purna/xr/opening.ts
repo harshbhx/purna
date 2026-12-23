@@ -1,7 +1,7 @@
 // Opening a headset, whichever it is. Every extra is asked for and none is needed, and where a browser won't open with them
 // it's asked again for less, so one that nobody has tried yet still gets as far as it can.
 import { SRGBColorSpace, WebGLRenderer } from "three";
-import { takesLayers } from "@/lib/xr-support";
+import { mayBeHeld, takesLayers } from "@/lib/xr-support";
 import { listen, type Input } from "./pointing";
 
 /** It opened only when asked for less: without the extras, or without layers. */
@@ -11,7 +11,7 @@ export type Second = "" | "plain" | "layers";
  *  layers says whether it can use them. */
 function sessionInit(overlay: HTMLElement | null | undefined): XRSessionInit {
   const optionalFeatures = ["hit-test", "hand-tracking", "layers"];
-  if (!overlay) return { optionalFeatures };
+  if (!overlay || !mayBeHeld()) return { optionalFeatures };
   return { optionalFeatures: [...optionalFeatures, "dom-overlay"], domOverlay: { root: overlay } };
 }
 /** A "no" from the person, and a headset that's busy with something else: asking for less won't change either. */

@@ -20,7 +20,7 @@ import { after, type Screen, type Step } from "@/lib/xr-flow";
 import { headingOf, headYawDeg, placeInFront, shelfFrame, tableFrame, tableMatrix, wrap, type Placement } from "@/lib/xr-math";
 import { Pace } from "@/lib/xr-pace";
 import type { HeadsetReport } from "@/lib/xr-report";
-import { followsEyes } from "@/lib/xr-support";
+import { followsEyes, heldInHand } from "@/lib/xr-support";
 import { fitOf, USUAL_FIT, USUAL_VIEW, viewOf } from "@/lib/xr-view";
 import { Choosing, Lesson } from "./choosing";
 import { Flower, lying } from "./flower";
@@ -59,7 +59,8 @@ export interface XrStatus {
 export interface XrOptions {
   mode: XrMode;
   sounds: { bell: string; light: string; tick: string };
-  words: XrWords;
+  /** Every word it needs. `held`: it's a phone or a tablet, where people tap. */
+  words: (held: boolean) => XrWords;
   /** The language it reads aloud in. */
   lang: Lang;
   /** A page element to show over a phone's camera view (WebXR DOM overlay), where the device supports it. */
@@ -90,6 +91,8 @@ export interface XrHandle {
   end: () => void;
   /** Presses a button that's in view, by its id: for the page's own copy of it. */
   press: (id: string) => void;
+  /** It turned out to be a phone or a tablet, held in the hand. */
+  held: boolean;
 }
 
 /** How long the words for a new round, and for a hint, stay up (seconds). */
@@ -129,11 +132,11 @@ const letters = () => Promise.race([
   new Promise((ok) => setTimeout(ok, 1500)),
 ]);
 
-async function run(session: XRSession, o: XrOptions, plain: Second): Promise<XrHandle> {
-  const own = o.mode === "immersive-ar", w = o.words, adds = session.environmentBlendMode === "additive", calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  // On a phone the page lies over the camera's picture, with these words and real buttons of its own.
-  const phone = session.domOverlayState?.type === "screen";
-  if (phone) o.overlay?.setAttribute("data-camera", "");
+async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => boolean): Promise<XrHandle> {
+  const own = o.mode === "immersive-ar", phone = heldInHand(session), w = o.words(phone), adds = session.environmentBlendMode === "additive", calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // On a phone the page lies over the camera's picture, with these words and real buttons of its own. In a headset that hangs it
+  // in the room it stays empty: everything's in there already.
+  if (phone) o.overlay?.setAttribute("data-camera", ""); else if (session.domOverlayState && o.overlay) o.overlay.style.visibility = "hidden";
   let set = o.set();
 
   // ---- the stage -------------------------------------------------------------------------------------------------
@@ -537,10 +540,11 @@ async function run(session: XRSession, o: XrOptions, plain: Second): Promise<XrH
   }
   session.addEventListener("end", cleanup);
   status();
-  return { end: close, press: (id) => press(id, true) };
+  return { end: close, press: (id) => press(id, true), held: phone };
 }
 const LIE = lying(), UP = new Vector3(0, 1, 0);
   // Some browsers take a layer and never ask for a picture to put in it. Nobody should sit in the dark for that.
   const unseen = window.setTimeout(() => { if (seenAt < 0 && seen.older) { const older = seen.older; seen.second = "layers"; seen.older = null; void older().catch(() => {}); } }, UNSEEN_S * 1000);
 
     window.clearTimeout(unseen);
+    o.overlay?.style.removeProperty("visibility");

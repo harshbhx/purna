@@ -1,9 +1,18 @@
 // What this browser can open in a headset, without loading three.js: /xr asks this first, then fetches the headset view.
 
-/** A phone in the hand, not a headset: the same round over the camera's picture, but people tap instead of pinching. */
+/** A headset's own browser, by what it calls itself: only for what has to be known before anything can be asked. */
+const WORN = /OculusBrowser|PicoBrowser|Quest|\b[VX]R\b/;
+/** A phone in the hand, not a headset: the same round over the camera's picture, but people tap instead of pinching. It's a
+ *  guess, for the page's words. Once the camera or the headset is open, the session says which it is (heldInHand). */
 export function onPhone(ua: string = typeof navigator !== "undefined" ? navigator.userAgent : ""): boolean {
-  return /Android.*Mobile/.test(ua) && !/OculusBrowser|Quest|\b[VX]R\b/.test(ua);
+  return /Android.*Mobile/.test(ua) && !WORN.test(ua);
 }
+/** A phone or a tablet, for all we know: worth asking whether the page may lie over its camera's picture. A headset can say yes
+ *  to that as well (Meta's may), and hang the page in the room, in front of the table. */
+export const mayBeHeld = (ua: string = typeof navigator !== "undefined" ? navigator.userAgent : ""): boolean => /Android/.test(ua) && !WORN.test(ua);
+/** The page lies over the camera's picture, on a screen in somebody's hand. Chrome calls every overlay a "screen", a headset's
+ *  too, so what the session says about itself counts as well. */
+export const heldInHand = (s: Pick<XRSession, "domOverlayState" | "interactionMode">): boolean => s.domOverlayState?.type === "screen" && s.interactionMode !== "world-space";
 
 /** Safari on a headset, which means Apple Vision Pro: it has WebXR nowhere else. It follows the eyes, and says where they
  *  were only at the moment of a pinch. */
@@ -18,14 +27,15 @@ export function takesLayers(features: readonly string[] | undefined, ua: string 
   return !!features?.includes("layers") || /OculusBrowser|PicoBrowser/.test(ua);
 }
 
-/** The headset's own name, where its browser gives one: Chrome and Quest's do, Safari doesn't. */
+type Hints = { getHighEntropyValues?: (names: string[]) => Promise<Record<string, unknown>> };
+const hints = async (): Promise<Record<string, unknown>> => { try { return (await (navigator as { userAgentData?: Hints }).userAgentData?.getHighEntropyValues?.(["model", "platform", "platformVersion", "formFactors"])) ?? {}; } catch { return {}; } };
+/** The headset's own name and kind, where its browser gives them: Chrome and Quest's do, Safari doesn't. */
 export async function modelName(): Promise<string> {
-  type Hints = { getHighEntropyValues?: (names: string[]) => Promise<Record<string, unknown>> };
-  try {
-    const h = await (navigator as { userAgentData?: Hints }).userAgentData?.getHighEntropyValues?.(["model", "platform", "platformVersion"]);
-    return h ? [h.model, h.platform, h.platformVersion].filter((x) => typeof x === "string" && x).join(", ") : "";
-  } catch { return ""; }
+  const h = await hints();
+  return [h.model, h.platform, h.platformVersion, ...(Array.isArray(h.formFactors) ? h.formFactors : [])].filter((x) => typeof x === "string" && x).join(", ").slice(0, 120);
 }
+/** Whether the browser says it's worn on a head. Android's headsets run the phone's Chrome, and may call themselves one. */
+export const saysWorn = async (): Promise<boolean> => { const f = (await hints()).formFactors; return Array.isArray(f) && f.includes("XR"); };
 
 /** Passthrough (immersive-ar), a virtual room (immersive-vr), both, or neither. */
 export async function xrSupport(): Promise<{ ar: boolean; vr: boolean }> {
