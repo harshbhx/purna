@@ -116,10 +116,13 @@ describe("an Android phone, held up to the table", () => {
   });
   it("isn't one that says it's worn on the head, though it runs a phone's browser", async () => {
     vi.spyOn(navigator, "userAgent", "get").mockReturnValue(UA.phone);
-    vi.stubGlobal("navigator", Object.assign(Object.create(navigator), { userAgent: UA.phone, userAgentData: { getHighEntropyValues: async () => ({ model: "SM-I610", platform: "Android", platformVersion: "14", formFactors: ["XR"] }) }, xr: { isSessionSupported: async () => true } }));
-    await open();
-    expect(await screen.findByRole("button", { name: "Start in the headset" })).toBeTruthy();
-    expect(await modelName()).toBe("SM-I610, Android, 14, XR");
+    Object.defineProperty(navigator, "userAgentData", { configurable: true, value: { getHighEntropyValues: async () => ({ model: "SM-I610", platform: "Android", platformVersion: "14", formFactors: ["XR"] }) } });
+    try {
+      fakeXr(["immersive-ar", "immersive-vr"]);
+      await open();
+      expect(await screen.findByRole("button", { name: "Start in the headset" })).toBeTruthy();
+      expect(await modelName()).toBe("SM-I610, Android, 14, XR");
+    } finally { delete (navigator as { userAgentData?: unknown }).userAgentData; }
   });
   it("without a camera that can do it, is offered this screen, and a cardboard viewer only as a link", async () => {
     vi.spyOn(navigator, "userAgent", "get").mockReturnValue(UA.phone);
