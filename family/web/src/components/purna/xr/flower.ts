@@ -158,8 +158,8 @@ export class Flower {
     }
     this.heart.setAttribute("iAt", new InstancedBufferAttribute(at, 4));
     this.heart.instanceCount = FLORETS;
-    this.pm = new RawShaderMaterial({ glslVersion: GLSL3, vertexShader: VS, fragmentShader: FS, uniforms: { uFrom: { value: 3 }, uLit: { value: 0 } }, side: DoubleSide });
-    this.hm = new RawShaderMaterial({ glslVersion: GLSL3, vertexShader: HEART_VS, fragmentShader: HEART_FS, uniforms: { uHeart: { value: 0 }, uRound: { value: 3 } } });
+    this.pm = new RawShaderMaterial({ name: "petals", glslVersion: GLSL3, vertexShader: VS, fragmentShader: FS, uniforms: { uFrom: { value: 3 }, uLit: { value: 0 } }, side: DoubleSide });
+    this.hm = new RawShaderMaterial({ name: "the flower's heart", glslVersion: GLSL3, vertexShader: HEART_VS, fragmentShader: HEART_FS, uniforms: { uHeart: { value: 0 }, uRound: { value: 3 } } });
     this.meshes = [new Mesh(this.sheet, this.pm), new Mesh(this.heart, this.hm)];
     for (const m of this.meshes) { m.frustumCulled = false; m.renderOrder = 1; m.visible = false; this.group.add(m); }
     this.pools = [flat.take(), flat.take()];

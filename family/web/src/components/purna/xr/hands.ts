@@ -34,7 +34,7 @@ export class Hands {
 
   constructor(renderer: WebGLRenderer, scene: Object3D, private inputs: Input[]) {
     const g = new CapsuleGeometry(1, 1, 5, 12);
-    this.mesh = new InstancedMesh(g, new RawShaderMaterial({ glslVersion: GLSL3, vertexShader: VS, fragmentShader: FS }), BONES.length * 2 + 2);
+    this.mesh = new InstancedMesh(g, new RawShaderMaterial({ name: "hands", glslVersion: GLSL3, vertexShader: VS, fragmentShader: FS }), BONES.length * 2 + 2);
     this.mesh.instanceMatrix.setUsage(DynamicDrawUsage);
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = 1;
