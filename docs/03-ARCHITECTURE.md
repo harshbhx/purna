@@ -47,18 +47,19 @@ purna/                                  ← the Lens Studio project folder = the
 │   ├── migrations/                    0001 to 0009, applied in order
 │   ├── src/worker.ts (entry), src/api.ts (all /api/v1 routes), src/lib/   the server
 │   ├── web/     the React app (Vite root): one html file per page, and two templates for the guides and the help pages
-│   │   ├── public/   _headers (CSP), logos/, media/ (kit, story, shots, table, models), og/, print/, demo/, theme.js
+│   │   ├── public/   _headers (CSP), logos/, media/ (kit, story, shots, table, devices), models/, og/, print/, demo/, theme.js
 │   │   └── src/      pages/, content/{docs,guides} (Markdown), hooks/, styles.css (Tailwind v4 tokens),
 │   │                 components/{brand, site, reading, family, clinic, purna, ui}, lib/ (below), lib/site-text and lib/words (every word)
 │   ├── versions/                      saved versions of the whole site (README.md there)
 │   ├── scripts/                       what the build adds: pages.ts, head.ts, site.ts, markdown.ts, guides.ts, versions.ts;
-│   │   ├── brand/                     every picture we make: Blender scenes, the logo kit, share pictures, PDFs, screenshots
+│   │   ├── brand/                     what turns the renders into the site's pictures, and makes the logo kit, share pictures, PDFs, screenshots
 │   │   ├── make-sample.ts, example-clinic.ts   demo rounds from the real engine and simulated players
 │   │   └── move-house.mjs             the day the address changes (docs/15-MOVING-HOUSE.md)
 │   ├── samples/*.json                 the same demo rounds, one file each (also used by tests)
 │   ├── test/      Worker tests: api, validate, crypto, contract, notify, cleanup (+ helpers, migrations setup)
 │   ├── web-test/  component, page and library tests in jsdom
 │   └── e2e/       Playwright specs (real Chrome against wrangler dev, phone + desktop)
+├── design/blender/                     the scenes every picture and 3D model is made from, as Python for Blender (README.md there)
 ├── docs/                               start at docs/README.md; docs/img has the README's pictures and the bench chart
 ├── devpost/                            how the first version was planned and shown: the brief, the story, the film, the build log
 ├── .github/workflows/ci.yml            core, family, e2e and script checks on every push / PR
@@ -450,7 +451,7 @@ React 18 + Vite + Tailwind v4, built to `family/dist` and served by the same Wor
 
 **Languages.** Purna opens in English for everyone. Another language comes when someone picks it in the menu, or follows a link with `?lang=es`, and that device remembers (`lib/lang.ts`). `mountSite` wraps a page in `SiteProvider`, which holds the choice. The public pages' words are in `lib/site-text/<language>.ts`, fetched only when asked for; the family's page and a round are in `lib/words/<language>.ts`; a round in a headset in `lib/xr-text.ts`. `web-test/words.test.tsx` checks that every language says everything English says. The guides, the help pages and the therapist's page are in English.
 
-**The film at the top of the home page** (`components/site/home/story.tsx`, `lib/story.ts`). He left half his plate; turn it, and he eats the rest; then the view pulls back over the whole home. Our own Blender pictures (`scripts/brand/`), drawn on one canvas by how far the page has been scrolled: `momentAt` says what turns, fades and moves at each point, and is only numbers, so it's tested without a screen. The plate can also be turned by hand, or with a button. The first picture is an ordinary `<img>` in the HTML and the canvas takes over in place, so nothing waits for the film. With less motion asked for, data saver on or no JavaScript, the same four moments stand under each other as pictures.
+**The film at the top of the home page** (`components/site/home/story.tsx`, `lib/story.ts`). He left half his plate; turn it, and he eats the rest; then the view pulls back over the whole home, the dark comes over his left side, and the tablecloth grows into the page. Our own Blender pictures (`design/blender`, turned into web pictures by `scripts/brand/story.py`), drawn on one canvas by how far the page has been scrolled. The home is three pictures laid exactly over each other, each sharper and smaller than the last (the house, the table, his hands), so it stays sharp all the way out; the house comes in two shapes, wide and tall, and `homeFor` picks one: `momentAt` says what turns, fades and moves at each point, and is only numbers, so it's tested without a screen. The plate can also be turned by hand, or with a button. The first picture is an ordinary `<img>` in the HTML and the canvas takes over in place, so nothing waits for the film. With less motion asked for, data saver on or no JavaScript, the same four moments stand under each other as pictures.
 
 **The family's page** (`pages/Family.tsx`, `pages/FamilyApp.tsx`, `components/family`): four tabs kept in the address, so links and Back work: `#today` (or nothing), `#rounds`, `#therapist`, `#family`, and `#rounds/<id>` for one round, opened over whichever tab it came from; the example's are the same after `#example`. A bar along the bottom on a phone, in the top bar on a wide screen.
 
