@@ -90,6 +90,12 @@ describe("xrSupport", () => {
     Object.defineProperty(navigator, "xr", { configurable: true, value: { isSessionSupported: () => Promise.reject(new Error("blocked")) } });
     expect(await xrSupport()).toEqual({ ar: false, vr: false });
   });
+  it("doesn't believe Safari about someone's own room: visionOS 26 said yes and had none", async () => {
+    vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Safari/605.1.15");
+    fakeXr(["immersive-ar", "immersive-vr"]);
+    expect(await xrSupport()).toEqual({ ar: false, vr: true });
+    vi.restoreAllMocks();
+  });
 });
 
 describe("an Android phone, held up to the table", () => {
@@ -102,6 +108,28 @@ describe("an Android phone, held up to the table", () => {
   afterEach(() => vi.restoreAllMocks());
   it("is told apart from a headset and a laptop", () => {
     expect([UA.phone, UA.quest, UA.questMobile, UA.laptop].map(onPhone)).toEqual([true, false, false, false]);
+  });
+  it("is what the open session says it is: a headset can call the page over its picture a screen too", () => {
+    const s = (type?: XRDOMOverlayType, interactionMode?: XRInteractionMode) => heldInHand({ domOverlayState: type && { type }, interactionMode });
+    expect([s("screen", "screen-space"), s("screen"), s("screen", "world-space"), s("floating", "world-space"), s(undefined, "screen-space")]).toEqual([true, true, false, false, false]);
+    expect([UA.phone, UA.phone.replace("Mobile ", ""), UA.quest, UA.questMobile, UA.laptop].map(mayBeHeld)).toEqual([true, true, false, false, false]);
+  });
+  it("isn't one that says it's worn on the head, though it runs a phone's browser", async () => {
+    vi.spyOn(navigator, "userAgent", "get").mockReturnValue(UA.phone);
+    vi.stubGlobal("navigator", Object.assign(Object.create(navigator), { userAgent: UA.phone, userAgentData: { getHighEntropyValues: async () => ({ model: "SM-I610", platform: "Android", platformVersion: "14", formFactors: ["XR"] }) }, xr: { isSessionSupported: async () => true } }));
+    await open();
+    expect(await screen.findByRole("button", { name: "Start in the headset" })).toBeTruthy();
+    expect(await modelName()).toBe("SM-I610, Android, 14, XR");
+  });
+  it("without a camera that can do it, is offered this screen, and a cardboard viewer only as a link", async () => {
+    vi.spyOn(navigator, "userAgent", "get").mockReturnValue(UA.phone);
+    fakeXr(["immersive-vr"]);
+    await open();
+    expect((await screen.findByRole("link", { name: "Play on this screen" })).getAttribute("href")).toBe("/play");
+    expect(document.getElementById("xr-start")).toBeNull();
+    fireEvent.click(await screen.findByRole("button", { name: "Start in a cardboard viewer" }));
+    await waitFor(() => expect(headset.given?.mode).toBe("immersive-vr"));
+    expect(headset.given!.words(false).how("lamps", false)).toMatch(/pinch/i);
   });
   it("opens the camera, says tap and never pinch, and leaves out looking and holding still", async () => {
     vi.spyOn(navigator, "userAgent", "get").mockReturnValue(UA.phone);

@@ -35,7 +35,7 @@ After that, press **Play a round**.
 |---|---|---|---|
 | **Meta Quest 3 and 3S** | Browser | Your own table, in colour. Your hands, or the controllers | It can find the table by itself |
 | **Meta Quest 2 and Pro** | Browser | Your own table. Quest 2 shows the room in grey | Set the room up first, with your table in it, in the headset's own settings. Without that, the outline goes where you look |
-| **Apple Vision Pro** | Safari | The evening room. Look at a lamp and pinch | Safari can't show a website in your own room. It asks twice: to open, and to follow your hands |
+| **Apple Vision Pro** | Safari | The evening room. Look at a lamp and pinch | Safari can't show a website in your own room. It asks once, before it opens. You see your own hands in there |
 | **Samsung Galaxy XR**, and others with Android XR | Chrome | Your own table. Your hands | It asks to map the room and to follow your hands |
 | **Pico 4 Ultra** | Browser | Your own table, in colour. Your hands, or the controllers | It doesn't tell websites where a table is. Put the outline on it yourself, then pinch |
 | **Snap SPECS and Spectacles** | The Browser Lens | Your own table, through clear lenses. A pinch | A notice covers the first three seconds, and a button on your palm leaves. There's also [a Lens of its own](setup.md) |

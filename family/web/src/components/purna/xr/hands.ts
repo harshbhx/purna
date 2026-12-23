@@ -1,12 +1,13 @@
 // The person's hands in the evening room, where they can't see their own: a soft lilac glove, made of one capsule for each
-// bone and drawn all at once. With a controller in the hand, a small grip instead.
+// bone and drawn all at once. With a controller in the hand, a small grip instead. Nothing for a pinch that comes with the eyes:
+// that headset shows them their own hands.
+import type { Input } from "./pointing";
 import { CapsuleGeometry, DynamicDrawUsage, GLSL3, InstancedMesh, Matrix4, Quaternion, RawShaderMaterial, Vector3, type Group, type Object3D, type WebGLRenderer } from "three";
 
 /** Each finger from the wrist to its tip, by the joints WebXR names. */
 const FINGERS = ["thumb", "index-finger", "middle-finger", "ring-finger", "pinky-finger"].map((f) => ["wrist", `${f}-metacarpal`, `${f}-phalanx-proximal`, ...(f === "thumb" ? [] : [`${f}-phalanx-intermediate`]), `${f}-phalanx-distal`, `${f}-tip`]);
 const BONES = FINGERS.flatMap((f) => f.slice(1).map((to, i) => [f[i], to] as const));
 type Joint = Group & { jointRadius?: number };
-type HandSpace = Group & { joints?: Record<string, Joint> };
 
 const VS = `precision highp float;
 uniform mat4 projectionMatrix, modelViewMatrix; in vec3 position; in vec3 normal; in mat4 instanceMatrix; out vec3 vN; out vec3 vE;
@@ -27,30 +28,30 @@ void main(){
 
 export class Hands {
   private mesh: InstancedMesh;
-  private spaces: HandSpace[]; private grips: Group[];
+  private grips: Group[];
   private m = new Matrix4(); private q = new Quaternion(); private a = new Vector3(); private b = new Vector3(); private d = new Vector3(); private s = new Vector3();
   private up = new Vector3(0, 1, 0);
 
-  constructor(renderer: WebGLRenderer, scene: Object3D) {
+  constructor(renderer: WebGLRenderer, scene: Object3D, private inputs: Input[]) {
     const g = new CapsuleGeometry(1, 1, 5, 12);
     this.mesh = new InstancedMesh(g, new RawShaderMaterial({ glslVersion: GLSL3, vertexShader: VS, fragmentShader: FS }), BONES.length * 2 + 2);
     this.mesh.instanceMatrix.setUsage(DynamicDrawUsage);
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = 1;
     scene.add(this.mesh);
-    this.spaces = [0, 1].map((i) => renderer.xr.getHand(i) as HandSpace);
-    this.grips = [0, 1].map((i) => { const c = renderer.xr.getControllerGrip(i); scene.add(c); return c; });
+    this.grips = inputs.map((_, i) => { const c = renderer.xr.getControllerGrip(i); scene.add(c); return c; });
   }
   update() {
     let n = 0;
-    for (let h = 0; h < 2; h++) {
-      const j = this.spaces[h].joints, has = !!j?.["wrist"]?.visible;
-      if (has) for (let k = 0; k < BONES.length; k++) {
-        const from = j![BONES[k][0]], to = j![BONES[k][1]];
+    const room = this.mesh.instanceMatrix.count;
+    for (let h = 0; h < this.inputs.length; h++) {
+      const { source, hand } = this.inputs[h], j = source?.hand ? (hand.joints as Record<string, Joint> | undefined) : undefined;
+      if (j?.["wrist"]?.visible) for (let k = 0; k < BONES.length && n < room; k++) {
+        const from = j[BONES[k][0]], to = j[BONES[k][1]];
         if (!from?.visible || !to?.visible) continue;
-        const r = Math.min(from.jointRadius ?? 0.008, BONES[k][0] === "wrist" ? 0.013 : 0.02, (to.jointRadius ?? 0.008) * 1.25);
+        const r = Math.min(from.jointRadius || 0.008, BONES[k][0] === "wrist" ? 0.013 : 0.02, (to.jointRadius || 0.008) * 1.25);
         this.bone(n++, from.position, to.position, r);
-      } else if (this.grips[h].visible) {
+      } else if (source && !source.hand && source.targetRayMode === "tracked-pointer" && this.grips[h].visible && n < room) {
         this.a.set(0, 0, 0.05).applyMatrix4(this.grips[h].matrix);
         this.b.set(0, 0, -0.045).applyMatrix4(this.grips[h].matrix);
         this.bone(n++, this.a, this.b, 0.017);

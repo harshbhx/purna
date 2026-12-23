@@ -37,11 +37,12 @@ export async function modelName(): Promise<string> {
 /** Whether the browser says it's worn on a head. Android's headsets run the phone's Chrome, and may call themselves one. */
 export const saysWorn = async (): Promise<boolean> => { const f = (await hints()).formFactors; return Array.isArray(f) && f.includes("XR"); };
 
-/** Passthrough (immersive-ar), a virtual room (immersive-vr), both, or neither. */
+/** Passthrough (immersive-ar), a virtual room (immersive-vr), both, or neither. Safari on Vision Pro has said yes to passthrough
+ *  without having it (bugs.webkit.org 305459), so there it counts as no until somebody has seen it work. */
 export async function xrSupport(): Promise<{ ar: boolean; vr: boolean }> {
   const xr = typeof navigator !== "undefined" ? navigator.xr : undefined;
   if (!xr) return { ar: false, vr: false };
-  const ask = (m: XRSessionMode) => xr.isSessionSupported(m).catch(() => false);
+  const ask = async (m: XRSessionMode) => !(m === "immersive-ar" && followsEyes()) && xr.isSessionSupported(m).catch(() => false);
   const [ar, vr] = await Promise.all([ask("immersive-ar"), ask("immersive-vr")]);
   return { ar, vr };
 }

@@ -1,16 +1,17 @@
 // Opening a headset, whichever it is. Every extra is asked for and none is needed, and where a browser won't open with them
 // it's asked again for less, so one that nobody has tried yet still gets as far as it can.
 import { SRGBColorSpace, WebGLRenderer } from "three";
-import { mayBeHeld, takesLayers } from "@/lib/xr-support";
+import { followsEyes, mayBeHeld, takesLayers } from "@/lib/xr-support";
 import { listen, type Input } from "./pointing";
 
 /** It opened only when asked for less: without the extras, or without layers. */
 export type Second = "" | "plain" | "layers";
 
 /** The features worth asking for. None is required: everything works without each of them. Only a session that was asked for
- *  layers says whether it can use them. */
+ *  layers says whether it can use them. Vision Pro isn't asked to follow the hands: it asks the person a second time for that and
+ *  then hides their own hands, for the page to draw, though every press there comes from the eyes and a pinch anyway. */
 function sessionInit(overlay: HTMLElement | null | undefined): XRSessionInit {
-  const optionalFeatures = ["hit-test", "hand-tracking", "layers"];
+  const optionalFeatures = ["hit-test", ...(followsEyes() ? [] : ["hand-tracking"]), "layers"];
   if (!overlay || !mayBeHeld()) return { optionalFeatures };
   return { optionalFeatures: [...optionalFeatures, "dom-overlay"], domOverlay: { root: overlay } };
 }

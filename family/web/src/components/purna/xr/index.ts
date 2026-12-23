@@ -164,7 +164,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
   const shade = flat.take().cut(soft(sheet)).ink([0.02, 0, 0.04]);   // the shelf's shadow on the table
   const choosing = new Choosing(stage), lesson = new Lesson(stage), play = new Play(stage), placing = new Placing(stage), flower = new Flower(stage), shelf = new Shelf(slabs, over, sheet, calm, stage), trial = o.trying ? new Trial(stage) : null;
   table.group.add(flower.group);
-  const evening = own ? null : new Room(scene, renderer, ROOM), hands = own ? null : new Hands(renderer, scene);
+  const evening = own ? null : new Room(scene, renderer, ROOM), hands = own ? null : new Hands(renderer, scene, inputs);
 
   // ---- where things are -------------------------------------------------------------------------------------------
   const t0 = performance.now(), now = () => (performance.now() - t0) / 1000;
