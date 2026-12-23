@@ -27,8 +27,10 @@ export const LIMITS = {
 
 /** Rounds in the first part: this many tables, each searched by all five. */
 export const TABLES = 1000;
-/** Families in every part that looks at rounds over time, and the rounds each of them plays. */
-export const FAMILIES = 500, ROUNDS = 12;
+/** Families in every part that looks at rounds over time. Each plays one round a day, and is asked about after each of MARKS. */
+export const FAMILIES = 500, ROUNDS = 24, MARKS = [12, ROUNDS] as const;
+/** The day the rule for "more" and "less" changed (lib/change.ts), because of what the first one did on this page. */
+export const CHANGED_ON = "23 December 2026";
 /** An ordinary day moves the reach by about this much, up or down (cm, one standard deviation). The middle one makes two
  *  checks by the same person differ about as much as two Star Cancellation tests did for 85 people with neglect, tested twice
  *  within an hour: up to 15 stars more or 11 fewer, of 54 (Bailey, Riddoch and Crome, 2004, doi:10.1080/09602010343000282).
@@ -36,7 +38,9 @@ export const FAMILIES = 500, ROUNDS = 12;
 export const WOBBLES = [3, 5, 8] as const, WOBBLE = WOBBLES[1];
 /** That test: its stars, and the most that two tests of the same person can be expected to differ, fewer and more. */
 export const STARS = { of: 54, fewer: 11, more: 15 } as const;
-/** How much further they really reach by the last round than on the first day (cm). */
-export const GROWTHS = [5, 10, 15, 20] as const;
+/** Days may hang together: a good one tends to follow a good one. This much of each day is then left over from the one before. */
+export const TIED = 0.5;
+/** How much further they really come to look (cm): a little more with each of the first GROWS_OVER rounds, and then no more. */
+export const GROWTHS = [5, 10, 20] as const, GROWS_OVER = 12;
 /** Rounds before the therapist's findings are read for each of the five. */
 export const SAID_AFTER = 5;

@@ -7,16 +7,17 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { SiteProvider } from "@/components/site/site";
 import { stepOf, outOf100 } from "@/components/results/apart";
 import { DATA, type MeasureId } from "@/components/results/data";
-import { FAMILIES, GROWTHS, LIMITS, PLAYERS, ROUNDS, STARS, TABLES, WOBBLE, WOBBLES } from "@/components/results/limits";
+import { FAMILIES, GROWTHS, LIMITS, MARKS, PLAYERS, ROUNDS, STARS, TABLES, TIED, WOBBLE, WOBBLES } from "@/components/results/limits";
 import { COLUMNS } from "@/components/results/columns";
 import { MEASURES, NAMES } from "@/components/results/names";
 import { CAUGHT } from "@/components/results/strips";
-import { CHANGES, everSaid, foundIn, runOf, saidBy } from "@/components/results/wrong";
-import { changeOf } from "@/lib/family";
-import { findings } from "@/lib/findings";
+import { CHANGES, runOf, told, type At, type Which } from "@/components/results/wrong";
+import { headline } from "@/lib/findings";
+import { toCard } from "@/lib/session";
 import type { SessionCard } from "@/lib/types";
 import { compared, oneIn, Results } from "@/pages/Results";
-import { CHANGES as COUNTED, csvRow, CSV_HEADER, family, familySays, inOrder, onTable, person, saidAbout, searched, seen, therapistSays, twoChecks, verdict } from "../scripts/results";
+import { library } from "../scripts/markdown";
+import { answers, CHANGES as COUNTED, csvRow, CSV_HEADER, family, firstRule, inOrder, onTable, person, ruleNow, saidAbout, searched, seen, twoChecks, type Said } from "../scripts/results";
 import { setReducedMotion } from "./setup";
 
 const pub = join(process.cwd(), "web", "public"), csv = readFileSync(join(pub, "data", "purna-simulated-rounds.csv"), "utf8").trimEnd().split("\n"), rows = csv.slice(1).map((l) => l.split(","));
@@ -36,11 +37,14 @@ describe("the numbers are the engine's", () => {
     for (const n of [1, 500]) { const { a, b, by } = twoChecks(n, WOBBLE); [a, b].forEach((s, k) => expect(csv).toContain(csvRow("two checks", "leftNeglect", n, k + 1, person("leftNeglect", n).edge + by[k], s))); }
   });
 
-  it.each(DATA.change)("says to families what the two pages say now: $level, $grow cm further, days that differ by $wobble cm", (run) => {
-    for (const f of [1, 2, 250, FAMILIES]) {
-      const { rounds, reach } = family(f, run);
-      expect([verdict(rounds, familySays), verdict(rounds, therapistSays)], `family ${f}`).toEqual([run.family[f - 1], run.therapist[f - 1]]);
-      if (run.level === "home" && run.wobble === WOBBLE && [0, 10].includes(run.grow)) rounds.slice().reverse().forEach((s, k) => expect(csv).toContain(csvRow(run.grow ? "reach grows 10 cm" : "nothing changes", "leftNeglect", f, k + 1, reach[k], s)));
+  it.each(DATA.change)("tells families the same, by both rules: $level, $grow cm further, days that differ by $wobble cm and are tied by $tie", { timeout: 60_000 }, (run) => {
+    const SENTENCE: Record<Said, RegExp> = { m: /^Finding more on the left(?! without)/, h: /^Finding more on the left without a hint/, l: /^Finding less on the left/, s: /^No clear change on the left/, a: /^Finding everything on the left/ };
+    for (const f of [1, 250, FAMILIES]) {
+      const { rounds, reach } = family(f, run), cards = rounds.map(toCard), now = answers(cards, ruleNow);
+      expect([answers(cards, firstRule), now], `family ${f}`).toEqual([run.before.map((x) => x[f - 1]), run.now.map((x) => x[f - 1])]);
+      // The therapist reads the same answer as the family, or that nearly everything is found and something else stands out.
+      MARKS.forEach((n, k) => { const { line } = headline(rounds.slice(ROUNDS - n)); if (!/^Finds (nearly )?everything on both sides, but /.test(line)) expect(line, `family ${f} after ${n}`).toMatch(SENTENCE[now[k].toLowerCase() as Said]); });
+      if (run.level === "home" && run.wobble === WOBBLE && !run.tie && [0, 10].includes(run.grow)) rounds.slice().reverse().forEach((s, k) => expect(csv).toContain(csvRow(run.grow ? "reach grows 10 cm" : "nothing changes", "leftNeglect", f, k + 1, reach[k], s)));
     }
   });
 
@@ -60,14 +64,18 @@ describe("whoever downloads the file can work it out again", () => {
     for (const [name, what] of COLUMNS) expect(what, name).toMatch(/^[A-Z].*\.$/);
   });
 
-  it("tells every one of the families what the page says they were told, from the counts alone", () => {
-    const LETTER = { more: "m", less: "l", same: "s", all: "a" }, card = (r: string[]) => ({ leftHits: n(r, "found_left"), leftTotal: n(r, "whole_left"), rightHits: n(r, "found_right"), rightTotal: n(r, "whole_right"), preset: r[col("level")], side: "L" }) as SessionCard;
+  it("tells every one of the families what the page says they were told, by both rules, from what's in the file alone", { timeout: 60_000 }, () => {
+    // Everything either rule reads: the day, the level, the wait for a hint, and what was found on each side, with a hint and without.
+    const card = (r: string[]) => ({ id: `${r[3]}-${r[4]}`, startedAt: new Date(2026, 0, n(r, "round")!, 9).toISOString(), leftHits: n(r, "found_left"), leftTotal: n(r, "whole_left"), rightHits: n(r, "found_right"), rightTotal: n(r, "whole_right"), alone: n(r, "found_without_hint"), hintDelayS: n(r, "hint_wait_s"), preset: r[col("level")], side: "L", on: "browser", adaptive: true }) as SessionCard;
     for (const [study, grow] of [["nothing changes", 0], ["reach grows 10 cm", 10]] as const) {
-      const cards = of(study).map(card), said = Array.from({ length: FAMILIES }, (_, f) => {
-        const oldest = cards.slice(f * ROUNDS, (f + 1) * ROUNDS), each = Array.from({ length: ROUNDS - 3 }, (_, i) => LETTER[changeOf(oldest.slice(0, i + 4).reverse())!.is]), last = each[each.length - 1];
-        return each.some((v) => v === "m" || v === "l") ? last.toUpperCase() : last;
+      const cards = of(study).map(card), families = Array.from({ length: FAMILIES }, (_, f) => cards.slice(f * ROUNDS, (f + 1) * ROUNDS).reverse()), run = runOf(grow);
+      const first = families.map((c) => answers(c, firstRule)), last = families.map((c) => MARKS.map((m) => ruleNow(c.slice(ROUNDS - m))));
+      MARKS.forEach((m, k) => {
+        expect(first.map((x) => x[k]).join(""), `${study}, the first rule after ${m}`).toBe(run.before[k]);
+        expect(last.map((x) => x[k]).join(""), `${study}, now, after ${m}`).toBe(run.now[k].toLowerCase());
       });
-      expect(said.join(""), study).toBe(runOf(grow).family);
+      // Whoever looks after every round: the capitals, for the first hundred.
+      families.slice(0, 100).forEach((c, f) => expect(answers(c, ruleNow), `${study}, family ${f + 1}`).toEqual(run.now.map((x) => x[f])));
     }
   });
 
@@ -171,31 +179,43 @@ describe("the words agree with the numbers", () => {
     expect(three.noticed[ten]).toBeGreaterThan(one.noticed[ten] * 1.5);
   });
 
-  it("names the findings about change as the therapist reads them, and a steady level sees more", () => {
+  it("names the findings about change as the therapist reads them", () => {
     expect(Object.keys(CHANGES)).toEqual([...COUNTED]);
-    const titles: Record<string, string> = {};
-    for (let f = 1; f <= 40; f++) for (const x of findings(family(f, { grow: 20, wobble: WOBBLE, level: "home" }).rounds)) titles[x.id] = x.title;
-    for (const id of ["alone", "tidier", "turns"] as const) expect(CHANGES[id]).toBe(titles[id]);
-    const more = (level: "home" | "standard", grow: number) => { const s = saidBy(runOf(grow, level), "family"); return grow ? s.more : s.more + s.less; };
-    expect(more("standard", 10)).toBeGreaterThan(more("home", 10));
-    expect(more("standard", 0)).toBeGreaterThan(more("home", 0));
-    expect(foundIn(runOf(10, "standard"), "alone")).toBeGreaterThan(foundIn(runOf(10), "alone"));
-    expect([compared(27, 20), compared(21, 20), compared(10, 20)]).toEqual(["more often", "about as often", "less often"]);
+    const source = readFileSync(join(process.cwd(), "web/src/lib/findings.ts"), "utf8").split("\n");
+    for (const [id, title] of Object.entries(CHANGES)) expect(source.some((l, i) => `${l}${source[i + 1]}`.includes(`id: "${id}"`) && [title, title.replace("left", "${miss}")].some((t) => `${l}${source[i + 1]}`.includes(t))), title).toBe(true);
   });
 
-  it("says a false alarm as a share people can picture", () => {
-    expect([oneIn(0.2), oneIn(0.21), oneIn(0.5), oneIn(0.07)]).toEqual(["1 in 5", "1 in 5", "1 in 2", "1 in 14"]);
-    const { more, less, quiet } = saidBy(runOf(0), "family");
-    expect(more + less + quiet).toBe(FAMILIES);
-    expect(everSaid(runOf(0), "family")).toBeGreaterThanOrEqual(more + less);
-    // The therapist's page asks for a little more, so it's wrong less often; and how much days differ hardly matters.
-    const wrong = (page: "family" | "therapist", wobble: number) => { const s = saidBy(runOf(0, "home", wobble), page); return (s.more + s.less) / FAMILIES; };
-    expect(wrong("therapist", WOBBLE)).toBeLessThan(wrong("family", WOBBLE));
-    const each = WOBBLES.map((w) => wrong("family", w));
-    expect(Math.max(...each) - Math.min(...each)).toBeLessThan(0.05);
-    // The bigger the change, the more often it's seen.
-    const seenAt = GROWTHS.map((g) => saidBy(runOf(g), "family").more);
-    expect(seenAt).toEqual([...seenAt].sort((a, b) => a - b));
+  const share = (grow: number, rule: Which, at: At, what: "more" | "less" | "wrong" | "ever" = "more", more: Parameters<typeof runOf>[2] = {}, level: "home" | "standard" = "home") => { const t = told(runOf(grow, level, more), rule, at); return (what === "wrong" ? t.more + t.less : t[what]) / FAMILIES; };
+  it("the rule it has now is wrong far less often, whatever an ordinary day is like", () => {
+    for (const at of [0, 1] as const) {
+      expect(share(0, "now", at, "wrong") * 3).toBeLessThan(share(0, "before", at, "wrong"));
+      expect(share(0, "now", at, "wrong")).toBeLessThan(0.05);
+      expect(share(0, "now", at, "ever") * 3).toBeLessThan(share(0, "before", at, "ever"));
+      expect(share(0, "now", at, "ever")).toBeGreaterThan(share(0, "now", at, "wrong"));                    // it still adds up
+    }
+    const each = WOBBLES.map((wobble) => share(0, "now", 1, "wrong", { wobble }));
+    expect(Math.max(...each) - Math.min(...each)).toBeLessThan(0.03);                                          // "it hardly matters"
+    // Days that hang together fool it more often, though still less than they fooled the first.
+    const runs = (rule: Which) => share(0, rule, 1, "wrong", { tie: TIED });
+    expect(runs("now")).toBeGreaterThan(share(0, "now", 1, "wrong") * 1.5);
+    expect(runs("now") * 2).toBeLessThan(runs("before"));
+  });
+  it("and it says what that costs", () => {
+    for (const grow of [10, 20]) expect(share(grow, "now", 0)).toBeLessThan(share(grow, "before", 0));         // slower at first
+    expect(share(10, "now", 1)).toBeLessThan(share(10, "before", 1));
+    expect(share(10, "now", 1)).toBeGreaterThan(share(10, "now", 0) * 1.5);                                    // and then it comes
+    const seen = GROWTHS.map((g) => share(g, "now", 1));
+    expect(seen).toEqual([...seen].sort((a, b) => a - b));
+    // The first rule told people who got better that they got worse. A step back is noticed no sooner than a step forward.
+    expect(share(20, "before", 1, "less")).toBeGreaterThan(0.1);
+    expect(share(20, "now", 1, "less")).toBeLessThan(0.01);
+    expect(share(-10, "now", 1, "less")).toBeLessThan(share(10, "now", 1) + 0.05);
+    expect(share(10, "now", 1, "more", {}, "standard")).toBeGreaterThan(share(10, "now", 1));                  // a steady level sees more
+    expect([compared(27, 20), compared(21, 20), compared(10, 20)]).toEqual(["more often", "about as often", "less often"]);
+  });
+  it("says a share as people can picture it", () => {
+    expect([oneIn(0.2), oneIn(0.21), oneIn(0.5), oneIn(0.09), oneIn(0.034), oneIn(0.05)]).toEqual(["1 in 5", "1 in 5", "1 in 2", "1 in 11", "about 1 in 30", "about 1 in 20"]);
+    for (const c of DATA.change) for (const rule of ["before", "now"] as const) for (const at of [0, 1] as const) { const t = told(c, rule, at); expect([t.more + t.less + t.quiet, c[rule][at].length]).toEqual([FAMILIES, FAMILIES]); }
   });
 });
 
@@ -218,7 +238,25 @@ describe("the page", () => {
     expect(short.textContent).toContain("All of it simulated.");
     expect(links).toHaveLength(5);
     for (const a of links) expect(document.querySelector(`section${a.getAttribute("href")}`), a.textContent!).toBeTruthy();
-    expect(short.textContent).toContain(`${oneIn((saidBy(runOf(0), "family").more + saidBy(runOf(0), "family").less) / FAMILIES)} simulated families is told`);
+    const wrong = (rule: Which) => { const t = told(runOf(0), rule, 1); return oneIn((t.more + t.less) / FAMILIES); };
+    expect(short.textContent).toContain(`We tried our own rule, and changed it. It told ${wrong("before")} simulated families that something had changed when nothing had. Now it’s ${wrong("now")}, and a real change takes longer to show.`);
+  });
+
+  it("shows the price as plainly as the gain", () => {
+    const part = document.getElementById("wrong")!, heads = [...part.querySelectorAll("h3")], text = part.textContent!, pct = (n: number) => Math.round((n / FAMILIES) * 100);
+    expect(heads.slice(0, 2).map((h) => h.textContent)).toEqual([expect.stringMatching(/^1 in \d was told something changed\. Now it’s about 1 in \d+$/), "The price: a real change takes longer to show"]);
+    expect(new Set(heads.map((h) => /text-\[clamp[^\]]+\]/.exec(h.className)![0])).size).toBe(1);               // the same size
+    const [at12, at24, was12, was24] = [told(runOf(10), "now", 0), told(runOf(10), "now", 1), told(runOf(10), "before", 0), told(runOf(10), "before", 1)].map((t) => pct(t.more));
+    expect(text).toContain(`${at12} in 100 read “more” after twelve rounds and ${at24} after twenty-four. By the first rule it was ${was12} and ${was24}.`);
+    expect(text).toContain(`${pct(told(runOf(-10), "now", 1).less)} in 100 read “less” after twenty-four rounds. So Purna is no alarm.`);
+    // Every bar says its numbers for whoever listens: three sizes of change, two rules, after twelve rounds and after twenty-four.
+    expect([...part.querySelectorAll(".rw-row")].map((r) => r.querySelector("dt")!.textContent)).toEqual(Array.from({ length: 6 }, () => ["Before", "Now"]).flat());
+    for (const r of part.querySelectorAll(".rw-row .sr-only")) expect(r.textContent).toMatch(/^\d+% read “finding more”, \d+% “finding less”, and \d+% neither\.$/);
+  });
+
+  it("leads to headings that are there", () => {
+    const pages = library().pages;
+    for (const a of document.querySelectorAll<HTMLAnchorElement>('main a[href^="/docs/"][href*="#"]')) { const [path, id] = a.getAttribute("href")!.split("#"); expect(pages.find((p) => p.path === path)!.toc.map((t) => t.id), a.getAttribute("href")!).toContain(id); }
   });
 
   it("claims nothing about people, and keeps to the brand's words", () => {

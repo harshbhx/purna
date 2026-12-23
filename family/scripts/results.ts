@@ -3,7 +3,7 @@
 // bench's (tools/test/bench.ts), on the engine everybody uses, and what's said about them comes from the same rules as on the
 // family's page and the therapist's. Simulated players, not people.
 //
-// Run: npm run results (a few minutes). The same code always writes the same bytes: every bit of luck here has a fixed seed.
+// Run: npm run results (about five minutes). The same code always writes the same bytes: every bit of luck here has a fixed seed.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { runPerson, type Habits, type Player } from "../../tools/test/bench";
@@ -13,12 +13,14 @@ import { CHECK_FORMS, NEAR_FIELD, type CheckForm, type Preset } from "../../Asse
 import { foundBeforeHint, type SessionJson } from "../../Assets/Scripts/Core/Report";
 import { rng, type Rand } from "../../Assets/Scripts/Core/Rng";
 import { COLUMNS } from "../web/src/components/results/columns";
-import { FAMILIES, GROWTHS, LIMITS, PLAYERS, ROUNDS, SAID_AFTER, TABLES, WOBBLE, WOBBLES, type Range } from "../web/src/components/results/limits";
+import { FAMILIES, GROWS_OVER, GROWTHS, LIMITS, MARKS, PLAYERS, ROUNDS, SAID_AFTER, TABLES, TIED, WOBBLE, WOBBLES, type Range } from "../web/src/components/results/limits";
 import type { MeasureId, PairId, Results, Seen } from "../web/src/components/results/data";
-import { changeOf } from "../web/src/lib/family";
-import { findings, headline } from "../web/src/lib/findings";
+import { changeOf, ENOUGH } from "../web/src/lib/change";
+import { missingMore } from "../web/src/lib/clinic";
+import { findings } from "../web/src/lib/findings";
 import { nextRound } from "../web/src/lib/play-settings";
 import { toCard } from "../web/src/lib/session";
+import type { SessionCard } from "../web/src/lib/types";
 
 const to = (d: number) => (v: number) => { const x = Math.round(v * 10 ** d) / 10 ** d; return x === 0 ? 0 : x; };
 const r0 = to(0), r1 = to(1), r2 = to(2), r3 = to(3);
@@ -136,14 +138,17 @@ export const meansSomething = (counts: number[]) => times(12, (d) => d).find((d)
 
 // ---------- 4. How often is Purna wrong? ----------
 
-export interface How { /** How much further they really reach by the last round (cm). */ grow: number; wobble: number; /** The level Purna picks by itself, or Standard all the way. */ level: "home" | "standard" }
+export interface How { /** How much further they really come to look over the first rounds (cm). */ grow: number; wobble: number; /** How much of each day is left over from the one before. */ tie: number; /** The level Purna picks by itself, or Standard all the way. */ level: "home" | "standard" }
 export interface Family { /** Newest first, as everywhere. */ rounds: SessionJson[]; /** How far past the middle they'd look by themselves on each day, oldest first. */ reach: number[] }
 
-/** A dozen rounds by one simulated person who misses the left. The tables and the days' luck are the same whatever `how` says. */
-export function family(f: number, { grow, wobble, level }: How, rounds = ROUNDS, p: Player = "leftNeglect"): Family {
+/** The rounds of one simulated person who misses the left, one a day. The tables and the days' luck are the same whatever `how` says. */
+export function family(f: number, { grow, wobble, tie, level }: How, rounds = ROUNDS, p: Player = "leftNeglect"): Family {
   const h = person(p, f + TABLES), r = rng(f * 6151 + 3), out: SessionJson[] = [], reach: number[] = [];
+  let day = 0;
   for (let i = 0; i < rounds; i++) {
-    const by = bell(r) * wobble + (grow * i) / Math.max(1, rounds - 1), set = level === "home" ? nextRound("auto", out.slice(0, 3)) : { preset: "standard" as const, hintDelayS: 6 };
+    const luck = bell(r);
+    day = i ? tie * day + Math.sqrt(1 - tie * tie) * luck : luck;      // as wide a spread, however much is left over
+    const by = day * wobble + (grow * Math.min(i, GROWS_OVER - 1)) / (GROWS_OVER - 1), set = level === "home" ? nextRound("auto", out.slice(0, 3)) : { preset: "standard" as const, hintDelayS: 6 };
     const s = round(p, 100_000 + f * 100 + i, oneSided(p) ? onDay(h, by) : h, set);
     s.startedAt = new Date(Date.UTC(2026, 0, 1 + i, 9)).toISOString();
     s.sessionId = `s_${f}_${i}`;
@@ -154,21 +159,32 @@ export function family(f: number, { grow, wobble, level }: How, rounds = ROUNDS,
   return { rounds: out, reach };
 }
 
-/** What a page says about change, as one letter: more, less, the same (no clear change), all (nothing left to find) or unfair (the
- *  level changed in between, so it doesn't compare). */
-export type Said = "m" | "l" | "s" | "a" | "u";
-const FAMILY: Record<string, Said> = { more: "m", less: "l", same: "s", all: "a" };
-const LINES: [RegExp, Said][] = [[/^Finding more /, "m"], [/^Finding less /, "l"], [/^No clear change /, "s"], [/^Finding everything |^Finds (nearly )?everything /, "a"], [/^Not a fair comparison /, "u"]];
-export const familySays = (rounds: SessionJson[]): Said => FAMILY[changeOf(rounds.map(toCard))!.is];
-export function therapistSays(rounds: SessionJson[]): Said {
-  const { line } = headline(rounds, "Papa"), hit = LINES.find(([x]) => x.test(line));
-  if (!hit) throw new Error(`The therapist's page says something this script doesn't know: ${line}`);
-  return hit[1];
-}
-/** The verdict after the last round. A capital letter: from the fourth round on, it had said "more" or "less" at least once. */
-export function verdict(rounds: SessionJson[], says: (r: SessionJson[]) => Said): string {
-  const each = times(rounds.length - 3, (i) => says(rounds.slice(rounds.length - 4 - i))), last = each[each.length - 1];
-  return each.some((v) => v === "m" || v === "l") ? last.toUpperCase() : last;
+/** What both pages say about change, as one letter: more found, more of it found without a hint, less found, no clear change, or
+ *  everything found. */
+export type Said = "m" | "h" | "l" | "s" | "a";
+/** Newest first in, as everywhere. */
+export type Rule = (rounds: SessionCard[]) => Said;
+/** The rule Purna has now, the same one on the family's page and the therapist's (lib/change.ts). */
+export const ruleNow: Rule = (rounds) => { const c = changeOf(rounds)!; return c.is === "more" ? (c.by === "alone" ? "h" : "m") : c.is === "less" ? "l" : c.is === "all" ? "a" : "s"; };
+/** The rule the family's page had until 23 December 2026, kept only to show what the change did. The first three rounds were held
+ *  against the last three, whatever their level, and it was "more" or "less" as soon as they differed by over 5 points and by more
+ *  than one round usually differs from the next. */
+export const firstRule: Rule = (rounds) => {
+  const share = (cs: SessionCard[]) => sum(cs.map((c) => c.leftHits)) / Math.max(1, sum(cs.map((c) => c.leftTotal))), k = Math.min(3, Math.floor(rounds.length / 2)), from = share(rounds.slice(-k)), to = share(rounds.slice(0, k));
+  const each = rounds.slice().reverse().map((c) => share([c])), steps = each.slice(1).map((v, i) => Math.abs(v - each[i])).sort((a, b) => a - b), mid = steps.length >> 1, usual = steps.length % 2 ? steps[mid] : (steps[mid - 1] + steps[mid]) / 2;
+  return from >= 0.995 && to >= 0.995 ? "a" : Math.abs(to - from) <= Math.max(usual, 0.05) ? "s" : to > from ? "m" : "l";
+};
+/** What a rule answers after each of MARKS rounds. It's asked after every round from the fourth on, as someone does who looks each
+ *  time: a capital letter means that by then it had said "more" or "less" at least once. */
+export function answers(rounds: SessionCard[], rule: Rule): string[] {
+  const out: string[] = [];
+  let ever = false;
+  for (let n = ENOUGH; n <= rounds.length; n++) {
+    const v = rule(rounds.slice(rounds.length - n));
+    ever ||= v === "m" || v === "h" || v === "l";
+    if ((MARKS as readonly number[]).includes(n)) out.push(ever ? v.toUpperCase() : v);
+  }
+  return out;
 }
 /** The findings that say what kind of search it is. */
 const KINDS: [id: string, test: (f: ReturnType<typeof findings>[number]) => boolean][] = [
@@ -177,7 +193,7 @@ const KINDS: [id: string, test: (f: ReturnType<typeof findings>[number]) => bool
 ];
 /** The share of players of one kind for whom the therapist's page shows each of them after a few rounds at home, and none. */
 export function saidAbout(p: Player): { share: number[]; none: number } {
-  const each = times(FAMILIES, (i) => { const fs = findings(family(i + 1, { grow: 0, wobble: WOBBLE, level: "home" }, SAID_AFTER, p).rounds); return KINDS.map(([, test]) => fs.some(test)); });
+  const each = times(FAMILIES, (i) => { const fs = findings(family(i + 1, { grow: 0, wobble: WOBBLE, tie: 0, level: "home" }, SAID_AFTER, p).rounds); return KINDS.map(([, test]) => fs.some(test)); });
   return { share: KINDS.map((_, k) => r3(mean(each.map((x) => (x[k] ? 1 : 0))))), none: r3(mean(each.map((x) => (x.some(Boolean) ? 0 : 1)))) };
 }
 /** The findings that say something has changed, in the order components/results/wrong.tsx names them. */
@@ -190,8 +206,8 @@ export const CSV_HEADER = COLUMNS.map(([name]) => name);
 /** One round as a row. Empty where there's nothing to say: a player who looks everywhere has no reach. */
 export function csvRow(study: string, p: Player, who: number, nth: number, reach: number | null, s: SessionJson): string {
   const n = s.near, b = foundBeforeHint(s);
-  return ["simulated", study, NAMES[p], who, nth, s.settings.check ?? s.settings.seed, s.settings.check ? "check" : s.settings.preset, reach === null ? "" : r1(reach), n.leftTotal, n.leftHits, n.rightTotal, n.rightHits, n.fpChipLeft, n.fpChipRight, n.coc ?? "", MEASURES.start(s) ?? "",
-    s.head.maxLeftDeg, s.head.maxRightDeg, ...n.timeByColumnS.map((t) => t ?? ""), s.cues.hint1 + s.cues.hint2, s.cues.firstHintS ?? "", b ? b.found : "", n.bestR ?? "", n.crossings, n.revisits, s.durationS].join(",");
+  return ["simulated", study, NAMES[p], who, nth, s.settings.check ?? s.settings.seed, s.settings.check ? "check" : s.settings.preset, s.settings.check ? "" : s.settings.hintDelayS, reach === null ? "" : r1(reach), n.leftTotal, n.leftHits, n.rightTotal, n.rightHits, n.fpChipLeft, n.fpChipRight, n.coc ?? "", MEASURES.start(s) ?? "",
+    s.head.maxLeftDeg, s.head.maxRightDeg, ...n.timeByColumnS.map((t) => t ?? ""), s.cues.hint1 + s.cues.hint2, s.cues.firstHintS ?? "", b ? b.found : "", s.settings.check ? "" : toCard(s).alone ?? "", n.bestR ?? "", n.crossings, n.revisits, s.durationS].join(",");
 }
 
 // ---------- All of it ----------
@@ -251,18 +267,23 @@ function play(): { results: Results; csv: string } {
   const said = PLAYERS.map((p) => { played += FAMILIES * SAID_AFTER; return saidAbout(p); });
   say(`what the therapist's page says about each, after ${SAID_AFTER} rounds`);
 
-  // A dozen rounds in which nothing changes, or something does.
+  // Two dozen rounds in which nothing changes, or something does.
   const HOWS: How[] = [
-    ...[0, ...GROWTHS, -10].map((grow) => ({ grow, wobble: WOBBLE, level: "home" as const })), ...[0, ...GROWTHS].map((grow) => ({ grow, wobble: WOBBLE, level: "standard" as const })),
-    ...WOBBLES.filter((w) => w !== WOBBLE).flatMap((wobble) => [0, 10].map((grow) => ({ grow, wobble, level: "home" as const }))),
+    ...[0, ...GROWTHS, -10].map((grow) => ({ grow, wobble: WOBBLE, tie: 0, level: "home" as const })), ...[0, 10, 20].map((grow) => ({ grow, wobble: WOBBLE, tie: 0, level: "standard" as const })),
+    ...WOBBLES.filter((w) => w !== WOBBLE).flatMap((wobble) => [0, 10].map((grow) => ({ grow, wobble, tie: 0, level: "home" as const }))), ...[0, 10].map((grow) => ({ grow, wobble: WOBBLE, tie: TIED, level: "home" as const })),
   ];
   const change = HOWS.map((how) => {
     const many = times(FAMILIES, (i) => family(i + 1, how));
     played += FAMILIES * ROUNDS;
-    if (how.level === "home" && how.wobble === WOBBLE && (how.grow === 0 || how.grow === 10)) many.forEach((x, i) => x.rounds.slice().reverse().forEach((s, k) => rows.push(csvRow(how.grow ? "reach grows 10 cm" : "nothing changes", "leftNeglect", i + 1, k + 1, x.reach[k], s))));
-    const found = many.map((x) => new Set<string>(findings(x.rounds).map((f) => f.id)));
-    say(`${how.level === "home" ? "at home" : "kept on Standard"}, ${how.grow ? `reach changes by ${how.grow} cm` : "nothing changes"}, days differ by ${how.wobble} cm`);
-    return { ...how, family: many.map((x) => verdict(x.rounds, familySays)).join(""), therapist: many.map((x) => verdict(x.rounds, therapistSays)).join(""), findings: CHANGES.map((id) => found.filter((f) => f.has(id)).length), anyFinding: found.filter((f) => CHANGES.some((id) => f.has(id))).length };
+    if (how.level === "home" && how.wobble === WOBBLE && !how.tie && (how.grow === 0 || how.grow === 10)) many.forEach((x, i) => x.rounds.slice().reverse().forEach((s, k) => rows.push(csvRow(how.grow ? "reach grows 10 cm" : "nothing changes", "leftNeglect", i + 1, k + 1, x.reach[k], s))));
+    say(`${how.level === "home" ? "at home" : "kept on Standard"}, ${how.grow ? `reach changes by ${how.grow} cm` : "nothing changes"}, days differ by ${how.wobble} cm${how.tie ? ", and hang together" : ""}`);
+    const cards = many.map((x) => x.rounds.map(toCard)), said = (rule: Rule) => { const each = cards.map((c) => answers(c, rule)); return MARKS.map((_, k) => each.map((v) => v[k]).join("")) as [string, string]; };
+    const found = MARKS.map((n) => many.map((x) => new Set<string>(findings(x.rounds.slice(ROUNDS - n)).map((f) => f.id))));
+    return {
+      ...how, before: said(firstRule), now: said(ruleNow),
+      findings: found.map((at) => CHANGES.map((id) => at.filter((f) => f.has(id)).length)) as [number[], number[]], anyFinding: found.map((at) => at.filter((f) => CHANGES.some((id) => f.has(id))).length) as [number, number],
+      low: sum(many.map((x) => times(ROUNDS - ENOUGH, (i) => i).filter((i) => missingMore(x.rounds.slice(i))).length)),
+    };
   });
 
   const items = all.healthy[table - 1].near.items.map((i): [number, number, 0 | 1 | 2] => [i.x, i.u, i.kind === "whole" ? 0 : i.chip === "L" ? 1 : 2]);

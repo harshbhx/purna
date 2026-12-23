@@ -29,13 +29,17 @@ export interface Spread {
   /** How often this measure alone puts one of its rounds and one of the typical player's in the right order, from 0.5 to 1. */
   typical: Five<number>;
 }
+type Marks<T> = [after12: T, after24: T];
 export interface Change {
-  grow: number; wobble: number; level: "home" | "standard";
-  /** What each family's page, and each therapist's, said after the last round: m more, l less, s no clear change, a everything
-   *  found, u not a fair comparison. A capital: it had said "more" or "less" at least once along the way. */
-  family: string; therapist: string;
-  /** Families for whom each finding about change was shown (`CHANGES` in the script), and any of them. */
-  findings: number[]; anyFinding: number;
+  grow: number; wobble: number; /** How much of each day is left over from the one before: 0 or TIED. */ tie: number; level: "home" | "standard";
+  /** What each family was told after 12 rounds and after 24, by the first rule and by the one Purna has now: m more found, h more
+   *  of it found without a hint, l less, s no clear change, a everything found. A capital: by then it had been "more" or "less" at
+   *  least once. */
+  before: Marks<string>; now: Marks<string>;
+  /** Families for whose therapist each finding about change was shown (`CHANGES` in the script), and any of them. */
+  findings: Marks<number[]>; anyFinding: Marks<number>;
+  /** Rounds after which the therapist's list would say "Missing more than usual", of all those from the fifth on. */
+  low: number;
 }
 export interface Results {
   source: string; /** Rounds in all; rows in the CSV, and its size. */ played: number; rows: number; bytes: number;

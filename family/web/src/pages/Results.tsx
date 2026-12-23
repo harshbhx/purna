@@ -7,21 +7,24 @@ import { Forms, Places, Twice } from "@/components/results/check";
 import { COLUMNS } from "@/components/results/columns";
 import { DATA, type MeasureId, type PairId } from "@/components/results/data";
 import { Five, SPEED } from "@/components/results/five";
-import { FAMILIES, GROWTHS, LIMITS, ROUNDS, SAID_AFTER, STARS, TABLES, WOBBLE, WOBBLES, type Range } from "@/components/results/limits";
+import { CHANGED_ON, FAMILIES, GROWS_OVER, GROWTHS, LIMITS, ROUNDS, SAID_AFTER, STARS, TABLES, TIED, WOBBLE, WOBBLES, type Range } from "@/components/results/limits";
 import { inWords, MEASURES, NAMES } from "@/components/results/names";
 import { Searched, TableDefs } from "@/components/results/searched";
 import { CAUGHT, Strips } from "@/components/results/strips";
-import { Alarms, AllRuns, CHANGES, everSaid, Findings, foundIn, Heard, HeardKey, runOf, saidBy, type Page } from "@/components/results/wrong";
+import { Alarms, AllRuns, CHANGES, Findings, foundIn, runOf, told, Told, ToldKey, type At, type Which } from "@/components/results/wrong";
 import { H2, Lede, PageHead, Panel, Section } from "@/components/site/parts";
 import { SiteFrame } from "@/components/site/site";
 import { Button } from "@/components/ui/button";
 import { REPO } from "@/lib/facts";
+import { cn } from "@/lib/utils";
 
 const B = ({ children }: { children: ReactNode }) => <b className="font-semibold text-foreground">{children}</b>;
-const H3 = ({ children, className = "" }: { children: ReactNode; className?: string }) => <h3 className={`display m-0 max-w-[24ch] text-[clamp(30px,3.6vw,44px)] text-balance ${className}`}>{children}</h3>;
+const H3 = ({ children, className }: { children: ReactNode; className?: string }) => <h3 className={cn("display m-0 max-w-[24ch] text-[clamp(30px,3.6vw,44px)] text-balance", className)}>{children}</h3>;
+/** A number with the dot that stands for it: told "more", or "less". */
+const Mark = ({ k, n }: { k: "m" | "l"; n: number }) => <span className="whitespace-nowrap"><span aria-hidden="true" className={`rw-key rw-key-${k}`} /><B>{n}</B></span>;
 const num = (v: number) => v.toLocaleString("en-GB"), of100 = (v: number) => Math.round(v * 100), span = ([a, b]: Range, times = 1) => `${a * times} to ${b * times}`;
-/** "1 in 5", from a share. */
-export const oneIn = (share: number) => `1 in ${Math.max(1, Math.round(1 / share))}`;
+/** "1 in 5", from a share. Past 1 in 12 it's rounded to the nearest five, and says so: "about 1 in 30". */
+export const oneIn = (share: number) => { const n = 1 / share; return n > 12 ? `about 1 in ${Math.round(n / 5) * 5}` : `1 in ${Math.max(1, Math.round(n))}`; };
 /** How one share compares with another, both out of 100, in words. */
 export const compared = (now: number, then: number) => (Math.abs(now - then) <= 3 ? "about as often" : now > then ? "more often" : "less often");
 
@@ -55,10 +58,13 @@ const SAYS: Record<MeasureId, ReactNode> = {
 
 const check = DATA.check, middle = check.again.find((a) => a.wobble === WOBBLE)!, by = (k: number) => of100(middle.counts.slice(k).reduce((a, b) => a + b, 0) / TABLES), [once, , thrice] = check.several, ten = GROWTHS.indexOf(10);
 const furthestApart = Math.max(...check.forms.flatMap((f) => (["left", "right"] as const).map((side) => Math.max(...f.map((v) => v[side])) - Math.min(...f.map((v) => v[side])))));
-const still = runOf(0), alarms = saidBy(still, "family"), falseIn = (c: typeof still, page: Page = "family") => { const s = saidBy(c, page); return s.more + s.less; };
-const share = (n: number) => of100(n / FAMILIES), kept = { still: share(falseIn(runOf(0, "standard"))), ten: share(saidBy(runOf(10, "standard"), "family").more) }, home = { still: share(falseIn(still)), ten: share(saidBy(runOf(10), "family").more) };
+const share = (n: number) => of100(n / FAMILIES), still = runOf(0), inRuns = runOf(0, "home", { tie: TIED });
+/** How many families in whom nothing changed were told that something had. And of those who really came to look `grow` cm further, or
+ *  less far, how many in a hundred were told so. */
+const wrong = (rule: Which, at: At = 1, c = still) => { const t = told(c, rule, at); return t.more + t.less; }, noticed = (rule: Which, grow: number, at: At = 1, level: "home" | "standard" = "home") => { const t = told(runOf(grow, level), rule, at); return share(grow > 0 ? t.more : t.less); };
+const [then, now] = [told(still, "before", 1), told(still, "now", 1)], ever = (rule: Which, at: At) => share(told(still, rule, at).ever), punished = (rule: Which) => share(told(runOf(20), rule, 1).less), kept = runOf(0, "standard"), low = of100(still.low / (FAMILIES * (ROUNDS - 4)));
 /** The finding about change that's most often shown when nothing has. */
-const most = (Object.keys(CHANGES) as (keyof typeof CHANGES)[]).reduce((a, b) => (foundIn(still, b) > foundIn(still, a) ? b : a));
+const most = (Object.keys(CHANGES) as (keyof typeof CHANGES)[]).reduce((a, b) => (foundIn(still, 1, b) > foundIn(still, 1, a) ? b : a));
 const sided = (i: number) => of100(DATA.said.players[i].share[0] + DATA.said.players[i].share[1]), mildest = DATA.mild[DATA.mild.length - 1];
 const Stars = () => <a href="https://research.birmingham.ac.uk/en/publications/stability-of-three-tests-for-unilateral-neglect/">Bailey, Riddoch and Crome, 2004</a>;
 
@@ -80,7 +86,7 @@ export function Results() {
             <li><a href="#five">Five ways to search one table</a> look different, and you can watch them side by side.</li>
             <li><a href="#measures">No measure catches everyone.</a> The {inWords(MEASURES.length)} of them together do.</li>
             <li><a href="#check">A check says the same</a> on any of its four tables. Between two checks, a difference of {inWords(middle.needs)} lamps begins to mean something.</li>
-            <li><a href="#wrong">{oneIn(falseIn(still) / FAMILIES)} simulated families is told</a>, after {inWords(ROUNDS)} rounds, that something changed when nothing had.</li>
+            <li><a href="#wrong">We tried our own rule, and changed it.</a> It told {oneIn(wrong("before") / FAMILIES)} simulated families that something had changed when nothing had. Now it’s {oneIn(wrong("now") / FAMILIES)}, and a real change takes longer to show.</li>
             <li><a href="#yourself">Anyone can do all this again.</a> It takes one script, and gives the same numbers every time.</li>
           </ul>
         </div>
@@ -155,29 +161,33 @@ export function Results() {
 
       <Panel on="night" id="wrong" labelledBy="wrong-h">
         <H2 id="wrong-h">How often is Purna wrong?</H2>
-        <Lede className="mt-6">From the fourth round on, Purna says whether more is being found on the side they miss. So we simulated {FAMILIES} families in whom nothing changes, let each play {inWords(ROUNDS)} rounds, and read what they were told.</Lede>
-        <div className="mt-14 grid items-center gap-x-16 gap-y-10 lg:grid-cols-[1.05fr_1fr]">
-          <figure className="m-0"><Alarms /><figcaption className="mt-5 text-[17px] text-muted-foreground">Simulated. One dot for each family in whom nothing changed.</figcaption></figure>
-          <div className="flex max-w-[54ch] flex-col gap-5 text-[20px]">
-            <H3>{oneIn(falseIn(still) / FAMILIES)} is told something changed</H3>
-            <p className="m-0"><span className="whitespace-nowrap"><span aria-hidden="true" className="rw-key rw-key-m" /><B>{alarms.more}</B></span> families read that more is being found on the left than at the start, and <span className="whitespace-nowrap"><span aria-hidden="true" className="rw-key rw-key-l" /><B>{alarms.less}</B></span> that less is. It isn’t so in any of them.</p>
-            <p className="m-0"><B>It adds up.</B> In {everSaid(still, "family")} of the {FAMILIES}, whoever looked after every round had read one or the other at least once by the twelfth.</p>
-            <p className="m-0">The therapist’s page asks for a little more before it says so, and is wrong for {falseIn(still, "therapist")}.</p>
-            <p className="m-0"><B>So one “more” or “less” is a reason to look at the rounds.</B> By itself it isn’t news.</p>
-          </div>
+        <Lede className="mt-6">The family’s page and the therapist’s both say when more is being found on the side they miss, or less. So we simulated {FAMILIES} families in whom nothing changes, let each play {inWords(ROUNDS)} rounds, one a day, and read what they were told.</Lede>
+        <H3 className="mt-14 max-w-[34ch]"><span className="block">{oneIn(wrong("before") / FAMILIES)} was told something changed. </span>Now it’s {oneIn(wrong("now") / FAMILIES)}</H3>
+        <div className="mt-9 grid gap-x-16 gap-y-12 md:grid-cols-2">
+          <figure className="m-0"><Alarms rule="before" /><figcaption className="mt-5 text-[18px] leading-[1.55]"><B>Until {CHANGED_ON}.</B> <Mark k="m" n={then.more} /> read “more”, and <Mark k="l" n={then.less} /> read “less”.</figcaption></figure>
+          <figure className="m-0"><Alarms rule="now" /><figcaption className="mt-5 text-[18px] leading-[1.55]"><B>Now.</B> <Mark k="m" n={now.more} /> read “more”, and <Mark k="l" n={now.less} /> read “less”.</figcaption></figure>
         </div>
-        <H3 className="mt-24">And when something does change?</H3>
-        <p className="m-0 mt-4 mb-9 max-w-[62ch] text-[19px] text-muted-foreground">Now they really do look further to the left, a little more with every round: by {GROWTHS.slice(0, -1).join(", ")} or {GROWTHS[GROWTHS.length - 1]} cm at the twelfth. 10 cm is about the width of a hand. This is what each page says then.</p>
-        <HeardKey />
-        <div className="mt-9 grid gap-x-16 gap-y-14 lg:grid-cols-2"><Heard page="family" title="The family’s page" /><Heard page="therapist" title="The therapist’s page" /></div>
-        <p className="m-0 mt-7 text-[17px] text-muted-foreground">Simulated. {FAMILIES} families in every row, after {inWords(ROUNDS)} rounds.</p>
+        <p className="m-0 mt-6 text-[17px] text-muted-foreground">Simulated. One dot for each family in whom nothing changed, after {inWords(ROUNDS)} rounds. Whoever has a coloured one read something that isn’t so.</p>
         <div className="mt-10 grid gap-x-16 gap-y-6 text-[19px] text-muted-foreground lg:grid-cols-2">
-          <p className="m-0 max-w-[58ch]"><B>A steady level sees more, real or not.</B> At home, Purna picks the level. When a therapist keeps it on Standard instead, the family’s page sees 10 cm {compared(kept.ten, home.ten)}: {kept.ten} times in 100, not {home.ten}. With nothing to see, it’s wrong {compared(kept.still, home.still)}: {kept.still} times, not {home.still}.</p>
-          <p className="m-0 max-w-[58ch]"><B>Five of the therapist’s findings speak of change too.</B> With nothing changed, {share(foundIn(still))} pages in 100 show at least one, most often “{CHANGES[most]}”. “{CHANGES.alone}” shows {share(foundIn(runOf(10), "alone"))} times in 100 when they really look 10 cm further, and {share(foundIn(runOf(10, "standard"), "alone"))} on Standard.</p>
+          <p className="m-0 max-w-[58ch]"><B>We tried our own rule, and changed it.</B> It held the first three rounds against the last three, and a few good days were enough. Now every day is compared with every later day at the same level. Purna speaks only when chance alone would do that less than 1 time in 20, and a second day in a row agrees. <a href="/docs/measures#when-purna-says-more-or-less">The rule, step by step</a></p>
+          <p className="m-0 max-w-[58ch]"><B>Getting better no longer looks like getting worse.</B> When the level went up, the first rule took a harder table for finding less. That’s what it told {punished("before")} in 100 of those who had really come to look 20 cm further. Now only rounds at the same level are compared, and it’s {punished("now") || "none"}.</p>
+          <p className="m-0 max-w-[58ch]"><B>It still adds up.</B> Whoever looks after every round has more chances to be told wrongly: {ever("now", 0)} in 100 have been by the twelfth round, and {ever("now", 1)} by the {inWords(ROUNDS)}th. By the first rule it was {ever("before", 0)} and {ever("before", 1)}.</p>
+          <p className="m-0 max-w-[58ch]"><B>Good and bad days may come in runs.</B> In these families, one day says nothing about the next. When half of each day is left over from the one before, the rule is wrong for {share(wrong("now", 1, inRuns))} in 100, and the first one for {share(wrong("before", 1, inRuns))}. How it is for people, we don’t know yet.</p>
+        </div>
+        <H3 className="mt-24">The price: a real change takes longer to show</H3>
+        <p className="m-0 mt-4 mb-9 max-w-[62ch] text-[19px] text-muted-foreground">Now they really do come to look further to the left, by 10 or 20 cm: a little more with each of the first {inWords(GROWS_OVER)} rounds, and then no more. 10 cm is about the width of a hand. This is what they’re told.</p>
+        <ToldKey />
+        <div className="mt-10"><Told /></div>
+        <p className="m-0 mt-8 text-[17px] text-muted-foreground">Simulated. {FAMILIES} families in every bar. “Before” is until {CHANGED_ON}.</p>
+        <div className="mt-10 grid gap-x-16 gap-y-6 text-[19px] text-muted-foreground lg:grid-cols-2">
+          <p className="m-0 max-w-[58ch]"><B>“No clear change yet” doesn’t mean that nothing has changed.</B> Of those who come to look 10 cm further, {noticed("now", 10, 0)} in 100 read “more” after twelve rounds and {noticed("now", 10)} after {inWords(ROUNDS)}. By the first rule it was {noticed("before", 10, 0)} and {noticed("before", 10)}. We chose it this way round: a wrong “less” frightens a family, and a wrong “more” lets them down.</p>
+          <p className="m-0 max-w-[58ch]"><B>It’s as slow the other way.</B> Of those who come to look 10 cm less far, {noticed("now", -10)} in 100 read “less” after {inWords(ROUNDS)} rounds. So Purna is no alarm. If someone suddenly misses more, <a href="/docs/safety#emergencies">don’t wait for a page to say so</a>.</p>
+          <p className="m-0 max-w-[58ch]"><B>Two ways to know sooner.</B> A steady level: when a therapist keeps it on Standard, 10 cm shows {noticed("now", 10, 1, "standard")} times in 100, not {noticed("now", 10)}, and with nothing to see it’s wrong {compared(share(wrong("now", 1, kept)), share(wrong("now")))}. Or a few checks: the average of three before and three after shows the same 10 cm {of100(thrice.noticed[ten])} times in 100.</p>
+          <p className="m-0 max-w-[58ch]"><B>The therapist’s page says a little more.</B> Five of its findings speak of change, by the same rule. With nothing changed, {share(foundIn(still, 1))} pages in 100 show at least one, most often “{CHANGES[most]}”. Beside a name in the list, “Missing more on the left than usual” is about the last round alone, and with nothing changed it’s there after {low} rounds in 100.</p>
         </div>
         <details className="rr-more mt-5">
           <summary>Every run, and what we assumed</summary>
-          <p className="m-0 mb-5 max-w-[68ch] text-[18px] text-muted-foreground">Simulated. Everybody here misses the left, with habits drawn between the same limits as above. How far they look goes up and down from day to day by about {WOBBLE} cm: two days in three stay within that. We tried {WOBBLES[0]} and {WOBBLES[2]} cm too, and it hardly matters: out of 100 families in whom nothing changed, {WOBBLES.map((w) => share(falseIn(runOf(0, "home", w)))).join(", ")} were told that something had. All numbers are out of 100.</p>
+          <p className="m-0 mb-5 max-w-[68ch] text-[18px] text-muted-foreground">Simulated. Everybody here misses the left, with habits drawn between the same limits as above. How far they look goes up and down from day to day by about {WOBBLE} cm: two days in three stay within that. We tried {WOBBLES[0]} and {WOBBLES[2]} cm too, and it hardly matters: with nothing changed, the rule is wrong for {[...new Set(WOBBLES.map((w) => share(wrong("now", 1, runOf(0, "home", { wobble: w })))))].join(" or ")} in 100 whichever it is. “In runs” means that half of each day is left over from the one before. All numbers are out of 100.</p>
           <AllRuns />
         </details>
         <H3 className="mt-24">Does it know who it’s looking at?</H3>
@@ -190,7 +200,7 @@ export function Results() {
           <div><H2 id="people-h">What only people can show</H2><p className="m-0 mt-6 text-[20px]"><B>First pilot in preparation.</B></p><Button asChild size="xl" className="mt-6"><a href="/pilot">Read the plan</a></Button></div>
           <div className="flex max-w-[62ch] flex-col gap-5 text-[20px]">
             <p className="m-0"><B>Whether anyone searches like this.</B> Our players do what the research describes, and nothing else. People get bored, change their minds and look out of the window.</p>
-            <p className="m-0"><B>How much a search moves from one day to the next.</B> We took it from a paper test, done twice within an hour. Days may differ more, and everything we can say about change rests on it.</p>
+            <p className="m-0"><B>How much a search moves from one day to the next.</B> We took it from a paper test, done twice within an hour. Days may differ more, or hang together more, and everything we can say about change rests on it.</p>
             <p className="m-0"><B>Whether the numbers agree with the tests hospitals already use.</B> That takes both, with the same people, in the same week.</p>
             <p className="m-0"><B>Whether they can use it safely and comfortably at home.</B> That’s the one thing the first pilot asks.</p>
             <p className="m-0"><B>Whether practice changes anything away from the table.</B> Nobody knows yet, and it takes more than a first pilot to find out.</p>
@@ -209,10 +219,10 @@ export function Results() {
             </div>
           </div>
           <div className="flex flex-col gap-6 text-[19px]">
-            <p className="m-0 max-w-[60ch]">The CSV is {(DATA.bytes / 1e6).toFixed(1)} MB: {num(DATA.rows)} rounds, one to a row, and the first column of each says <i>simulated</i>. In it are all five players on {num(TABLES)} tables, {FAMILIES} families in whom nothing changed, the same families with a reach that grew by 10 cm, and {num(TABLES)} players who did a check twice.</p>
+            <p className="m-0 max-w-[60ch]">The CSV is {(DATA.bytes / 1e6).toFixed(1)} MB: {num(DATA.rows)} rounds, one to a row, and the first column of each says <i>simulated</i>. In it are all five players on {num(TABLES)} tables, {FAMILIES} families in whom nothing changed, the same families with a reach that grew by 10 cm, {inWords(ROUNDS)} rounds each, and {num(TABLES)} players who did a check twice.</p>
             <p className="m-0 max-w-[60ch]">Know a better rule for “more” and “less”? This is the file to try it on. How far each player really looked that day is in it, and it’s yours to use, <a href={`${REPO}/blob/main/LICENSE`}>under the MIT licence</a>.</p>
             <pre className="m-0 rounded-3xl bg-[#2a1140] p-6 text-[17px] leading-[1.6] whitespace-pre-wrap text-white [overflow-wrap:anywhere]"><code>{`git clone ${REPO}\ncd purna/tools && npm ci && npm test\ncd ../family && npm ci && npm run results`}</code></pre>
-            <p className="m-0 max-w-[60ch] text-[18px] text-muted-foreground">The last line plays every round again and takes a few minutes. The code: <a href={`${REPO}/blob/main/tools/test/bench.ts`}>the players</a>, <a href={`${REPO}/blob/main/family/scripts/results.ts`}>the script</a>, <a href={`${REPO}/blob/main/family/web/src/lib/findings.ts`}>the rules</a>. And <a href="/docs/results">the written record</a> of our other tests.</p>
+            <p className="m-0 max-w-[60ch] text-[18px] text-muted-foreground">The last line plays every round again and takes about ten minutes. The code: <a href={`${REPO}/blob/main/tools/test/bench.ts`}>the players</a>, <a href={`${REPO}/blob/main/family/scripts/results.ts`}>the script</a>, <a href={`${REPO}/blob/main/family/web/src/lib/findings.ts`}>the rules</a>. And <a href="/docs/results">the written record</a> of our other tests.</p>
           </div>
         </div>
         <details className="rr-more mt-10">

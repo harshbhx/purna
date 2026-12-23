@@ -1,71 +1,85 @@
-// How often Purna is wrong: what the family's page and the therapist's say about change when nothing changed, and when
-// something did; and what the therapist's findings say about each kind of search.
+// How often Purna is wrong. What both pages told families in whom nothing changed, by the rule Purna had until 23 December 2026
+// and by the one it has now; what the new one costs when something really does change; and what the therapist's findings say
+// about each kind of search.
 import { cn } from "@/lib/utils";
 import { DATA, type Change } from "./data";
-import { FAMILIES, GROWTHS, SAID_AFTER, WOBBLE } from "./limits";
-import { NAMES } from "./names";
+import { CHANGED_ON, FAMILIES, MARKS, SAID_AFTER, WOBBLE } from "./limits";
+import { inWords, NAMES } from "./names";
 
-export type Page = "family" | "therapist";
-export const runOf = (grow: number, level: Change["level"] = "home", wobble: number = WOBBLE) => DATA.change.find((c) => c.grow === grow && c.level === level && c.wobble === wobble)!;
-/** How many pages said each thing after the last round. */
-export function saidBy(c: Change, page: Page) {
-  const n = { m: 0, l: 0, s: 0, a: 0, u: 0 };
-  for (const x of c[page].toLowerCase()) n[x as keyof typeof n]++;
-  return { more: n.m, less: n.l, quiet: n.s + n.a + n.u };
+/** The first rule, or the one Purna has now. */
+export type Which = "before" | "now";
+/** After the first of MARKS, or after the second. */
+export type At = 0 | 1;
+export const runOf = (grow: number, level: Change["level"] = "home", { wobble = WOBBLE as number, tie = 0 } = {}) => DATA.change.find((c) => c.grow === grow && c.level === level && c.wobble === wobble && c.tie === tie)!;
+/** How many families were told each thing by then, and how many had been told "more" or "less" at least once. */
+export function told(c: Change, rule: Which, at: At) {
+  const n = { m: 0, h: 0, l: 0, s: 0, a: 0 }, said = c[rule][at];
+  for (const x of said.toLowerCase()) n[x as keyof typeof n]++;
+  return { more: n.m + n.h, alone: n.h, less: n.l, quiet: n.s + n.a, ever: said.replace(/[^A-Z]/g, "").length };
 }
-/** Pages that had said "more" or "less" at least once along the way. */
-export const everSaid = (c: Change, page: Page) => c[page].replace(/[^A-Z]/g, "").length;
 
-/** Five hundred families in whom nothing changed, one dot each. */
-export function Alarms() {
-  const { more, less } = saidBy(runOf(0), "family"), cols = 25, at = (i: number) => ({ cx: (i % cols) * 20 + 10, cy: Math.floor(i / cols) * 20 + 10 });
+/** Five hundred families in whom nothing changed, one dot each, and what they were told after the last round. */
+export function Alarms({ rule }: { rule: Which }) {
+  const { more, less } = told(runOf(0), rule, 1), cols = 25, at = (i: number) => ({ cx: (i % cols) * 20 + 10, cy: Math.floor(i / cols) * 20 + 10 });
   return (
-    <svg viewBox={`0 0 500 ${(FAMILIES / cols) * 20}`} role="img" aria-label={`${FAMILIES} dots, one for each family in whom nothing changed. ${more} were told that more is being found, ${less} that less is, and the other ${FAMILIES - more - less} heard nothing wrong. Simulated.`} className="block h-auto w-full">
+    <svg viewBox={`0 0 500 ${(FAMILIES / cols) * 20}`} role="img" aria-label={`${FAMILIES} dots, one for each family in whom nothing changed, ${rule === "now" ? "by the rule Purna has now" : `by the rule it had until ${CHANGED_ON}`}. After ${MARKS[1]} rounds ${more} were told that more is being found, ${less} that less is, and the other ${FAMILIES - more - less} heard nothing wrong. Simulated.`} className="block h-auto w-full">
       {Array.from({ length: FAMILIES }, (_, i) => (i < more ? <circle key={i} {...at(i)} r="8" className="rw-more" /> : i < more + less ? <circle key={i} {...at(i)} r="6.4" className="rw-less" /> : <circle key={i} {...at(i)} r="3.4" className="rw-quiet" />))}
     </svg>
   );
 }
 
-/** The findings that say something has changed, as the script counts them, by the titles the therapist reads. */
-export const CHANGES = { alone: "Finds more of the left before any hint", tidier: "Searches in a tidier order", turns: "Turns further to the left", "start-now": "Now starts on the left more often", waiting: "More of the left now comes only after a hint" } as const;
-/** How many therapist's pages showed one of them, or any (no id). */
-export const foundIn = (c: Change, id?: keyof typeof CHANGES) => (id ? c.findings[Object.keys(CHANGES).indexOf(id)] : c.anyFinding);
-
 const pct = (n: number) => Math.round((n / FAMILIES) * 100);
-/** What one of the two pages said after twelve rounds, for every size of real change. */
-export function Heard({ page, title }: { page: Page; title: string }) {
+const RULES: [rule: Which, name: string][] = [["before", "Before"], ["now", "Now"]];
+/** What both rules told families, one bar under the other: when nothing changes, and when they really come to look further. */
+export function Told() {
   return (
-    <div>
-      <h4 className="display m-0 text-[27px]">{title}</h4>
-      <dl className="m-0 mt-5 flex flex-col gap-4">
-        {[0, ...GROWTHS].map((g) => {
-          const { more, less } = saidBy(runOf(g), page), [m, l] = [pct(more), pct(less)], s = 100 - m - l;
-          return (
-            <div key={g}>
-              <dt className="text-[17px]">{g ? <>They look <b className="font-semibold">{g} cm</b> further</> : <b className="font-semibold">Nothing changes</b>}</dt>
-              <dd className="m-0 mt-1">
-                <span className="rw-bar" aria-hidden="true">{([["rw-m", m], ["rw-s", s], ["rw-l", l]] as const).map(([c, v]) => v > 0 && <span key={c} className={cn("rw-seg", c)} style={{ width: `${v}%` }}><span className={v < 10 ? "rw-one" : undefined}>{v}<i>%</i></span></span>)}</span>
-                <span className="sr-only">{m}% read “finding more”, {l}% “finding less”, and {s}% neither.</span>
-              </dd>
+    <div className="rw-told">
+      {([0, 1] as const).map((at) => (
+        <div key={at}>
+          <h4 className="display m-0 text-[27px]">After {inWords(MARKS[at])} rounds</h4>
+          {[0, 10, 20].map((g) => (
+            <div key={g} className="mt-6">
+              <p className="m-0 text-[17px]">{g ? <>They look <b className="font-semibold">{g} cm</b> further</> : <b className="font-semibold">Nothing changes</b>}</p>
+              <dl className="m-0 mt-1.5 flex flex-col gap-1">
+                {RULES.map(([rule, name]) => {
+                  const t = told(runOf(g), rule, at), [m, l] = [pct(t.more), pct(t.less)], s = 100 - m - l;
+                  return (
+                    <div key={rule} className="rw-row">
+                      <dt>{name}</dt>
+                      <dd className="m-0">
+                        <span className="rw-bar" aria-hidden="true">{([["rw-m", m], ["rw-s", s], ["rw-l", l]] as const).map(([c, v]) => v > 0 && <span key={c} className={cn("rw-seg", c)} style={{ width: `${v}%` }}><span className={v < 10 ? "rw-one" : undefined}>{v}<i>%</i></span></span>)}</span>
+                        <span className="sr-only">{m}% read “finding more”, {l}% “finding less”, and {s}% neither.</span>
+                      </dd>
+                    </div>
+                  );
+                })}
+              </dl>
             </div>
-          );
-        })}
-      </dl>
+          ))}
+        </div>
+      ))}
     </div>
   );
 }
-export const HeardKey = () => <ul className="m-0 flex list-none flex-wrap gap-x-8 gap-y-2.5 p-0 text-[17px]">{([["rw-m", "“Finding more”"], ["rw-s", "“No clear change”, or everything found"], ["rw-l", "“Finding less”"]] as const).map(([c, words]) => <li key={c} className="flex items-center gap-3"><span aria-hidden="true" className={cn("h-[22px] w-9 shrink-0 rounded-[7px]", c)} />{words}</li>)}</ul>;
+export const ToldKey = () => <ul className="m-0 flex list-none flex-wrap gap-x-8 gap-y-2.5 p-0 text-[17px]">{([["rw-m", "“Finding more”"], ["rw-s", "“No clear change”, or everything found"], ["rw-l", "“Finding less”"]] as const).map(([c, words]) => <li key={c} className="flex items-center gap-3"><span aria-hidden="true" className={cn("h-[22px] w-9 shrink-0 rounded-[7px]", c)} />{words}</li>)}</ul>;
 
-/** Every run in one table: the level, the size of an ordinary day, and what both pages said. */
+/** The findings that say something has changed, as the script counts them, by the titles the therapist reads. */
+export const CHANGES = { alone: "Finds more of the left without a hint", tidier: "Searches in a tidier order", turns: "Turns further to the left", "start-now": "Now starts on the left more often", waiting: "More of the left now comes only after a hint" } as const;
+/** How many therapist's pages showed one of them by then, or any (no id). */
+export const foundIn = (c: Change, at: At, id?: keyof typeof CHANGES) => (id ? c.findings[at][Object.keys(CHANGES).indexOf(id)] : c.anyFinding[at]);
+
+/** Every run in one table: the level, the size of an ordinary day, and what both rules said. */
 export function AllRuns() {
-  const level = { home: "Purna’s choice", standard: "Standard" }, heads = ["Really changed", "Level", "An ordinary day", "Family’s page: more, less", "Therapist’s page: more, less", "Either word at least once: family’s, therapist’s", "Any finding about change"];
+  const level = { home: "Purna’s choice", standard: "Standard" }, pair = (c: Change, rule: Which, at: At) => { const t = told(c, rule, at); return `${pct(t.more)}, ${pct(t.less)}`; };
+  const cols: [head: string, cell: (c: Change) => string][] = [
+    ["Level", (c) => level[c.level]], ["An ordinary day", (c) => `${c.wobble} cm${c.tie ? ", in runs" : ""}`],
+    ...([0, 1] as const).flatMap((at) => RULES.map(([rule]): [string, (c: Change) => string] => [`${rule === "now" ? "Now" : "First rule"}, ${MARKS[at]} rounds: more, less`, (c) => pair(c, rule, at)])),
+    [`At least once by the ${MARKS[1]}th: first rule, now`, (c) => `${pct(told(c, "before", 1).ever)}, ${pct(told(c, "now", 1).ever)}`], [`Any finding about change, ${MARKS[1]} rounds`, (c) => `${pct(foundIn(c, 1))}`],
+  ];
   return (
     <table className="rr-table rr-fold rr-runs">
-      <thead><tr>{heads.map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead>
-      <tbody>{DATA.change.map((c) => {
-        const f = saidBy(c, "family"), t = saidBy(c, "therapist"), cells = [level[c.level], `${c.wobble} cm`, `${pct(f.more)}, ${pct(f.less)}`, `${pct(t.more)}, ${pct(t.less)}`, `${pct(everSaid(c, "family"))}, ${pct(everSaid(c, "therapist"))}`, `${pct(foundIn(c))}`];
-        return <tr key={`${c.level}${c.grow}${c.wobble}`}><th scope="row">{c.grow === 0 ? "Nothing" : c.grow > 0 ? `${c.grow} cm further` : `${-c.grow} cm less far`}</th>{cells.map((v, i) => <td key={heads[i + 1]} data-h={heads[i + 1]}>{v}</td>)}</tr>;
-      })}</tbody>
+      <thead><tr><th scope="col">Really changed</th>{cols.map(([h]) => <th key={h} scope="col">{h}</th>)}</tr></thead>
+      <tbody>{DATA.change.map((c) => <tr key={`${c.level}${c.grow}${c.wobble}${c.tie}`}><th scope="row">{c.grow === 0 ? "Nothing" : c.grow > 0 ? `${c.grow} cm further` : `${-c.grow} cm less far`}</th>{cols.map(([h, cell]) => <td key={h} data-h={h}>{cell(c)}</td>)}</tr>)}</tbody>
     </table>
   );
 }

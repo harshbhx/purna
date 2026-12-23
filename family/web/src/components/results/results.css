@@ -146,6 +146,13 @@
 .rc-bar { width: 100%; max-width: 62px; border-radius: 7px 7px 0 0; background: color-mix(in srgb, var(--foreground) 30%, var(--background)); }
 .rc-far { background: var(--foreground); }
 
+/* What both rules said, one bar under the other: after twelve rounds, and beside it after twenty-four. */
+.rw-told { display: grid; gap: 56px 64px; }
+@media (min-width: 1024px) { .rw-told { grid-template-columns: 1fr 1fr; } }
+.rw-row { display: grid; grid-template-columns: 62px minmax(0, 1fr); align-items: center; font-size: 17px; }
+.rw-row dt { color: var(--muted-foreground); }
+.rw-row:last-child dt { color: var(--foreground); font-weight: 600; }
+
 /* How often it's wrong: more is a full marigold disc, less a ring, and nothing wrong a small dot. */
 .rw-more { fill: var(--marigold); }
 .rw-less { fill: none; stroke: var(--right); stroke-width: 3.4; }

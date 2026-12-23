@@ -25,8 +25,9 @@ export const MEASURES: Measure[] = [
   { id: "hints", name: "Hints needed", short: "Hints needed", ticks: [[0, "0"], [4, "4"], [8, "8"]] },
 ];
 
+const SMALL = ["none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
 /** Small numbers in words, as people say them. */
-export const inWords = (n: number) => ["none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"][n] ?? String(n);
+export const inWords = (n: number) => SMALL[n] ?? (n > 20 && n < 30 ? `twenty-${SMALL[n - 20]}` : String(n));
 
 /** The pairs a clinician asks about, as questions. */
 export const QUESTIONS: Record<PairId, string> = {
