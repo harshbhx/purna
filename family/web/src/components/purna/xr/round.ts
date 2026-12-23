@@ -105,12 +105,12 @@ export class Play {
     this.petals = Array.from({ length: 4 }, () => ({ mark: s.flat.take().cut(petal(s.sheet)).ink([1, 0.78, 0.36]).glow(0.7), at: -9, x: 0, z: 0 }));
   }
   /** Lays Finish at the near corner on the side they notice, just off the practice area, tilted up to face them. */
-  place(table: Matrix4, side: Side) {
+  place(table: Matrix4, side: Side, label: string) {
     const { s } = this, at = FINISH.clone().setX(FINISH.x * noticed(side)).applyMatrix4(table);
     const to = s.eye.clone().lerp(at, 0).sub(at), lean = new Vector3(to.x * 0.6, to.y, to.z).normalize();
     const x = new Vector3(lean.z, 0, -lean.x).normalize(), y = lean.clone().cross(x);
     this.frame.makeBasis(x.multiplyScalar(FINISH_SCALE), y.multiplyScalar(FINISH_SCALE), lean.multiplyScalar(FINISH_SCALE)).setPosition(at);
-    this.finish.set({ id: "finish", label: s.words.end }, { id: "finish", x: 0, y: 0, w: 19.5, h: 8.4, r: 4.2 }, s.sheet);
+    this.finish.set({ id: "finish", label }, { id: "finish", x: 0, y: 0, w: 19.5, h: 8.4, r: 4.2 }, s.sheet);
   }
   rise(x: number, z: number, t: number) { const p = this.petals.reduce((a, b) => (b.at < a.at ? b : a)); Object.assign(p, { at: t, x, z }); }
   glow(i: number, it: Thing, to: number, dt: number) { const g = this.glows[i].fade(to, dt); if (to > 0) g.at(LIE, it.x, -it.z, 0.05, it.size * 3, it.size * 3); }

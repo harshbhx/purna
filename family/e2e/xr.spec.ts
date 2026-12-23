@@ -155,6 +155,37 @@ test("a sitting of two rounds with a controller, never leaving the headset, then
   expect(problems).toEqual([]);
 });
 
+test("a check: what it is, the rule again, forty lamps and no hint however long it takes; Done ends it, and usual rounds follow", async ({ page }, info) => {
+  once(info.project.name);
+  test.setTimeout(240_000);
+  const problems = watchConsole(page);
+  await emulateQuest3(page);
+  await keepSettings(page, { practice: false, theme: "cups" });
+  await page.goto("/xr?check");
+  await expect(page.getByRole("heading", { level: 1, name: "Time for a check." })).toBeVisible();
+  await enter(page, "Where’s your table?");
+  await until(page, "Time for a check.", () => pull(page));
+  await expect(page.locator("#xr-detail")).toHaveText("This time no bell rings. Press Done when you think you’ve found them all.");
+  await until(page, "Leave the broken ones. Find the whole ones.", () => point(page, START));
+  await until(page, "Find the whole lamps.", () => point(page, GOT_IT));
+  await expect(page.locator("#xr-count")).toHaveText("0 of 20 found");
+  await expect(page.locator("#xr-finish")).toHaveText("Done");
+  await page.waitForTimeout(12_000);                                           // in practice, two hints would have come by now
+  await expect(page.locator("#xr-caption")).toHaveText("");
+  const [draws, triangles] = await cost(page);
+  expect(draws).toBeLessThan(MOST.draws);
+  expect(triangles).toBeLessThan(MOST.triangles * 1.6);                        // twice the lamps of any other round, and still inside Meta's advice for a Quest 2
+  await until(page, "How did that feel?", () => point(page, FINISH));
+  await until(page, "Thank you for practising.", () => point(page, onShelf(-20.8, 12.6)));
+  const [s] = (await savedRounds(page)) as unknown as { settings: Record<string, unknown>; cues: { hint1: number }; near: { items: unknown[] } }[];
+  expect(s.settings).toMatchObject({ check: "A", theme: "lamps", preset: "dense" });
+  expect([s.cues.hint1, s.near.items.length]).toEqual([0, 40]);
+  await until(page, "What’s on the table today?", () => point(page, MIDDLE));    // "Another round" is a usual one, with their cups back
+  await page.evaluate(() => window.__iwer.activeSession.end());
+  await expect(page.locator("#check-before")).toBeVisible();
+  expect(problems).toEqual([]);
+});
+
 test("with hands: a pinch from afar chooses apples and the other side, and closing the headset mid-round still keeps it", async ({ page }, info) => {
   once(info.project.name);
   test.setTimeout(200_000);
