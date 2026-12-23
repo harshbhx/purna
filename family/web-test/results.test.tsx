@@ -249,6 +249,8 @@ describe("the page", () => {
     fireEvent.change(slider, { target: { value: (slider as HTMLInputElement).max } });
     expect(lit()).toBe(all);
     expect(screen.getByRole("button", { name: "Play all five" })).toBeTruthy();
+    // On a phone there's room for "s" only; whoever listens hears the whole word, once.
+    expect([...document.querySelectorAll(".rf-time > *:not([aria-hidden])")].map((e) => e.textContent)).toEqual([String((slider as HTMLInputElement).max), "seconds"]);
   });
 
   it("gives both files to download, and the way to make them again", () => {

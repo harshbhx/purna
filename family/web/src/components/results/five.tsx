@@ -52,7 +52,7 @@ export function Five({ words, labels }: { /** What gives each one away. */ words
       <div className="rf-side">
         {/* On a phone this is a slim bar that stays in reach while the tables go by. */}
         <div className="rf-clock">
-          <p className="rf-time"><b className="display">{sec}</b> <span>s<i>econds</i></span></p>
+          <p className="rf-time"><b className="display">{sec}</b> <span aria-hidden="true" className="rf-s">s</span><span className="rf-seconds">seconds</span></p>
           <p className="rf-say">{at === null ? "All five have finished." : done ? `${inWords(done)[0].toUpperCase()}${inWords(done).slice(1)} of five ${done === 1 ? "has" : "have"} finished.` : "Nobody has finished yet."}</p>
           <input type="range" min={0} max={LAST} step={0.5} value={at ?? LAST} onChange={(e) => move(Number(e.target.value))} aria-label="Seconds since they sat down" aria-valuetext={`${sec} seconds. Found by each: ${players.map((s) => foundBy(s, at)).join(", ")}`} className="rt-range" />
           <Button className="rf-play h-12" onClick={press}>{running ? <Pause /> : <Play />}<span>{running ? "Pause" : at === null ? "Play all five" : "Carry on"}</span></Button>
