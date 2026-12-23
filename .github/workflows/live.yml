@@ -2,7 +2,8 @@ name: Live site
 
 # Purna Family deploys from main through Cloudflare Workers Builds (the Worker "purna-family" is connected
 # to this repo; no keys live in GitHub). This workflow checks the live site after each push to main and
-# once a day: health, every page and the security headers.
+# once a day: health, every page and the security headers, and then the way a person would, in Chrome. If the daily one
+# fails, GitHub sends an email.
 
 on:
   push:
@@ -64,3 +65,35 @@ jobs:
           echo "$h" | grep -qi "content-security-policy: default-src 'self'" || { echo "::error::CSP missing"; exit 1; }
           echo "$h" | grep -qi "x-content-type-options: nosniff" || { echo "::error::nosniff missing"; exit 1; }
           curl -s -o /dev/null -w '%{http_code}' https://purna.byharsh.cv/api/v1/nope | grep -q 404
+
+  look:
+    name: Open it in Chrome (${{ matrix.on }})
+    needs: live
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        on: [phone, laptop]
+    defaults:
+      run:
+        working-directory: family
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: family/package-lock.json
+      - run: npm ci
+      - name: Open the pages, play a round, send nothing (e2e-live)
+        run: npm run look -- --project=${{ matrix.on }}
+      - name: Keep the pictures for a week
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-${{ matrix.on }}
+          path: |
+            family/live-pictures
+            family/test-results/live
+          retention-days: 7

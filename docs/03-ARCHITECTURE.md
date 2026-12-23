@@ -63,7 +63,7 @@ purna/                                  ← the Lens Studio project folder = the
 ├── docs/                               start at docs/README.md; docs/img has the README's pictures and the bench chart
 ├── devpost/                            how the first version was planned and shown: the brief, the story, the film, the build log
 ├── .github/workflows/ci.yml            core, family, e2e and script checks on every push / PR
-├── .github/workflows/live.yml          after each push to main and daily: checks the live site (deploys run in Cloudflare Workers Builds)
+├── .github/workflows/live.yml          after each push to main and daily: checks the live site, then opens it in Chrome and plays a round (deploys run in Cloudflare Workers Builds)
 ├── .github/workflows/switch-version.yml  one button: show everyone a saved version of the site, or today's
 ├── AGENTS.md, README.md, LICENSE (MIT), .gitignore
 ```
@@ -499,7 +499,7 @@ Charts are drawn as SVG by React: left is always marigold's family and right vio
 - `family/`: vitest 4 with `@cloudflare/vitest-plugin` (the renamed `vitest-pool-workers`): real Worker + local D1, migrations applied in setup; jsdom unit tests for the browser code; Playwright end-to-end in Chrome.
 - The Lens: its own scripts run in `tools/` against a stand-in for Lens Studio (`tools/lens`), in CI; `PurnaSelfTest` runs inside Lens Studio, by hand (`06-TESTING.md` §3).
 - `.github/workflows/ci.yml`: every suite on push to `main` and on PRs, read-only permissions, coverage in the job summary, stale-artifact checks for the bench chart and demo data.
-- **CD is Cloudflare Workers Builds:** the Worker `purna-family` is connected to this repo (root `family/`, production branch `main`). Every push to `main` runs `npm run build`, then a deploy command that writes the D1 id from the build variable `PURNA_D1_DATABASE_ID` into `wrangler.toml`, applies D1 migrations and runs `wrangler deploy`. No Cloudflare keys live in GitHub. `.github/workflows/live.yml` then checks the live site (health, every page, security headers) after each push and daily. The Lens has no CD: it ships from Lens Studio.
+- **CD is Cloudflare Workers Builds:** the Worker `purna-family` is connected to this repo (root `family/`, production branch `main`). Every push to `main` runs `npm run build`, then a deploy command that writes the D1 id from the build variable `PURNA_D1_DATABASE_ID` into `wrangler.toml`, applies D1 migrations and runs `wrangler deploy`. No Cloudflare keys live in GitHub. `.github/workflows/live.yml` then checks the live site (health, every page, security headers) after each push and daily, and opens it in Chrome on a phone and a laptop: it plays a round to its flower, fails on any error in a page, stops anything that would write to the database, and keeps the pictures for a week (`family/e2e-live`, or `npm run look` by hand). The Lens has no CD: it ships from Lens Studio.
 - **Saved versions:** `family/versions/hackathon` is the site as it was entered in the hackathon, built once and served at `/hackathon` with a bar back to today's site. `family/versions/live` holds one word, `today` or a saved version's name; the build turns anything but `today` into redirects from every page to that version. The "Switch the live version" workflow changes that word. How to open, switch and save: [`family/versions/README.md`](../family/versions/README.md).
 
 Details: `06-TESTING.md`.

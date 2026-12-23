@@ -13,6 +13,7 @@
     "sample": "esbuild scripts/make-sample.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.tmp/make-sample.mjs && node .tmp/make-sample.mjs",
     "test:web": "vitest run -c vitest.web.config.ts",
     "test:e2e": "playwright test",
+    "look": "playwright test -c playwright.live.config.ts",
     "build": "vite build",
     "dev:web": "vite",
     "check:installers": "node scripts/check-installers.mjs",
