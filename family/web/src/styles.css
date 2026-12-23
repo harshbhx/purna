@@ -17,6 +17,8 @@
   src: url("../../node_modules/@fontsource-variable/gabarito/files/gabarito-latin-wght-normal.woff2") format("woff2-variations");
 }
 
+/* A phone held sideways: wide enough, and hardly any height. */
+@custom-variant sideways (@media (orientation: landscape) and (max-height: 500px));
 /* Dark mode follows the system unless the footer switch chose one (data-theme on <html>, set by public/theme.js). */
 @custom-variant dark {
   &:where([data-theme="dark"], [data-theme="dark"] *) { @slot; }

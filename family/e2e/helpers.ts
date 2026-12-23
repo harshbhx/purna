@@ -61,8 +61,11 @@ export async function keepSettings(page: Page, settings: Record<string, unknown>
   await page.addInitScript((s) => { if (!localStorage.getItem("purna.settings")) localStorage.setItem("purna.settings", s); }, JSON.stringify({ practice: false, ...settings }));
 }
 
-/** Pauses the round, finishes it there, and answers how it felt. */
+/** Finds one, if nothing has been found yet (an empty round has nothing to keep), then pauses the round, finishes it there,
+ *  and answers how it felt. */
 export async function finishRound(page: Page, felt: "fine" | "tired" | "dizzy" = "fine"): Promise<void> {
+  const table = page.locator("#play-table");
+  for (let i = 0; i < 16 && (await table.getAttribute("data-lit")) === "0"; i++) { await table.focus(); await page.keyboard.press("ArrowDown"); await page.keyboard.press("Enter"); }
   await page.locator("#play-pause").click();
   await page.locator("#play-finish").click();
   await expect(page.locator("#feel-h")).toBeFocused();

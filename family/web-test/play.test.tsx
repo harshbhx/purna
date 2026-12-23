@@ -1,6 +1,6 @@
 // /play in a browser that can't draw the live table (jsdom has no canvas), so the flat drawing stands in for it. The
 // live one runs in real Chrome in e2e/play.spec.ts.
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SiteProvider } from "@/components/site/site";
 import { SaveCard } from "@/components/purna/play/save-card";
@@ -62,7 +62,7 @@ describe("a round in the browser", () => {
     vi.stubGlobal("requestAnimationFrame", () => 0);
     vi.stubGlobal("cancelAnimationFrame", () => {});
   });
-  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); setReducedMotion(false); });
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.restoreAllMocks(); setReducedMotion(false); });
 
   it("turns where you look into a turn of the head the way the Lens does (positive is left)", () => {
     expect(yawFor(0)).toBe(0);
@@ -147,6 +147,54 @@ describe("a round in the browser", () => {
     expect(table().dataset.paused).toBe("false");
   });
 
+  it("has the rule on the pause, for whatever is on the table, and says that the round waits", async () => {
+    await round();
+    await click("play-pause");
+    const paused = () => document.getElementById("paused")!;
+    expect(document.getElementById(paused().getAttribute("aria-describedby")!)!.textContent).toBe("Find the whole lamps. Leave the broken ones.");
+    expect(paused().textContent).toContain("Take your time. The round waits for you.");
+    cleanup();
+    await round({ theme: "cups" });
+    await click("play-pause");
+    expect(paused().textContent).toContain("Find the whole cups. Leave the rest.");
+  });
+
+  it("puts another round first after the sentence, with the five things to choose from, and keeps what was played on the table", async () => {
+    await round();
+    fireEvent.click(within(table()).getAllByRole("button", { name: "Whole" })[0]);
+    await click("play-end");
+    await act(async () => { vi.advanceTimersByTime(300); });
+    await click("comfort-fine");
+    const order = [...document.querySelectorAll("#result-h, #play-again, #play-things, #save, #play-share")].map((e) => e.id);
+    expect(order).toEqual(["result-h", "play-again", "play-things", "save", "play-share"]);
+    expect(document.getElementById("petals-say")!.textContent).toBe("A petal for each one found. The dashed ones are still waiting.");
+    fireEvent.click(within(document.getElementById("play-things")!).getByRole("radio", { name: "Teacups" }));
+    expect(table().dataset.theme).toBe("lamps");
+    await click("play-again");
+    expect(stage()).toBe("practice");                                                  // a new thing, a new rule to learn
+    expect(table().dataset.theme).toBe("cups");
+  });
+
+  it("offers nothing to keep or send when they stop with nothing found, and asks to keep the round, not a flower, when the time ran out", async () => {
+    await round();
+    await finish();
+    await click("comfort-fine");
+    expect(document.getElementById("result-h")!.textContent).toBe("Thank you for practising.");
+    expect([document.getElementById("save"), document.getElementById("play-share")]).toEqual([null, null]);
+    expect(document.getElementById("play-again")).toBeTruthy();
+    cleanup();
+    let frame: FrameRequestCallback = () => {}, ms = 1000;
+    vi.stubGlobal("requestAnimationFrame", (f: FrameRequestCallback) => { frame = f; return 1; });
+    vi.spyOn(performance, "now").mockImplementation(() => ms);
+    await round();
+    ms += 91_000;
+    await act(async () => { frame(0); vi.advanceTimersByTime(3000); });
+    await act(async () => { vi.advanceTimersByTime(3000); });
+    await click("comfort-fine");
+    expect(document.getElementById("save-h")!.textContent).toBe("Keep this round");
+    expect(document.getElementById("play-share")).toBeNull();
+  });
+
   it("ends by itself once everything is found, and only once even if a frame comes before the page has redrawn", async () => {
     let frame: FrameRequestCallback = () => {};
     vi.stubGlobal("requestAnimationFrame", (f: FrameRequestCallback) => { frame = f; return 1; });
@@ -158,6 +206,37 @@ describe("a round in the browser", () => {
     await act(async () => { vi.advanceTimersByTime(1500); });
     await click("comfort-fine");
     expect(document.getElementById("result-h")!.textContent).toBe("You found them all, on both sides.");
+  });
+
+  it("says that the round is over when its time is up, for long enough to read, and only then asks how it felt", async () => {
+    let frame: FrameRequestCallback = () => {}, ms = 1000;
+    vi.stubGlobal("requestAnimationFrame", (f: FrameRequestCallback) => { frame = f; return 1; });
+    vi.spyOn(performance, "now").mockImplementation(() => ms);
+    await round();
+    fireEvent.click(within(table()).getAllByRole("button", { name: "Whole" })[0]);
+    ms += 89_000;
+    await act(async () => { frame(0); });
+    expect(says()).not.toContain("the end");
+    ms += 2_000;
+    await act(async () => { frame(0); frame(0); });
+    expect(says()!.trim()).toBe("That’s the end of this round. Well done.");
+    expect(document.getElementById("play-pause")).toBeNull();                          // nothing left to press, and nothing lights
+    fireEvent.click(within(table()).getAllByRole("button", { name: "Whole" })[0]);
+    expect(table().dataset.lit).toBe("1");
+    await act(async () => { vi.advanceTimersByTime(2000); });
+    expect(stage()).toBe("task");
+    await act(async () => { vi.advanceTimersByTime(1000); });
+    expect(stage()).toBe("feel");
+    expect(JSON.parse(sessionStorage.getItem("purna.played")!)[0].near).toMatchObject({ endedBy: "timeout" });
+  });
+
+  it("asks at once when they finish it themselves: they know it's over", async () => {
+    await round();
+    await click("play-pause");
+    await click("play-finish");
+    expect(document.body.textContent).not.toContain(PLAY.en.ended);
+    await act(async () => { vi.advanceTimersByTime(300); });
+    expect(stage()).toBe("feel");
   });
 
   it("goes straight to the table on Challenge: its drifting lamps are for glasses, and the record says they weren't shown", async () => {
@@ -218,6 +297,16 @@ describe("the settings", () => {
     expect(readSettings()).toEqual({ ...USUAL, level: "easy" });
     localStorage.setItem("purna.settings", "{not json");
     expect(readSettings()).toEqual(USUAL);
+  });
+
+  it("start with what anyone may want, end with what only a therapist looks for, and say nothing in small print", async () => {
+    keepSettings({ ...USUAL, practice: false });
+    render(<SiteProvider><Play /></SiteProvider>);
+    await click("play-settings");
+    const sheet = document.getElementById("settings")!, at = (words: string) => { const i = sheet.textContent!.indexOf(words); expect(i, words).toBeGreaterThan(-1); return i; };
+    const order = ["On the table", "Large and clear", "Read the words aloud", "Bell", "Which side gets missed?", "How much to find", "Look to pick", "Feel neglect", "For therapists", "Beam only", "line halving"].map(at);
+    expect(order).toEqual(order.slice().sort((a, b) => a - b));
+    expect(sheet.innerHTML).not.toMatch(/text-\[1[0-5](\.\d+)?px\]/);
   });
 
   it("open as one panel, teach the rule again for a new object, and go back to the usual in one press", async () => {

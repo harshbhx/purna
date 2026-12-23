@@ -31,6 +31,7 @@ import { useSite } from "@/components/site/site";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
+import { useBack } from "@/lib/back";
 import { LangContext, presetName } from "@/lib/i18n";
 import { REACH, yawFor } from "@/lib/look";
 import { keepWorking } from "@/lib/offline";
@@ -59,6 +60,8 @@ type Stage = "intro" | "check" | "practice" | "task" | "feel" | "result";
 type Cue = "none" | "hint1" | "hint2" | "centre";
 
 const NONE: ReadonlySet<number> = new Set();
+/** How long "That’s the end of this round" stands before the question (ms): time to read it, and to look up from the table. */
+const ENDED_MS = 2600;
 
 export function Play() {
   const { t: site, lang } = useSite();
@@ -107,7 +110,8 @@ export function Play() {
   const waiting = family.waiting && !!family.waiting.check === checking ? family.waiting : null;
   const own = withPlan(kept, before ? waiting : family.playing), set = checking ? forCheck(own) : own;
   const drawing = !live || set.view === "drawing", playing = stage === "practice" || stage === "task";
-  const ob = OBJECTS[set.theme], lamps = set.theme === "lamps";
+  // What was played stays on the result's table, whatever is picked there for the next round.
+  const played = stage === "result" ? session?.settings : undefined, shown = { theme: played?.theme ?? set.theme, side: played?.side ?? set.side }, ob = OBJECTS[shown.theme], lamps = set.theme === "lamps";
   const isFirst = (s: string) => [t.first, t.firstOther, t.head.first, t.head.firstOther, t.check.first].includes(s);
 
   const change = (patch: Partial<PlaySettings>) => setKept((s) => {
@@ -211,23 +215,34 @@ export function Play() {
     setSession(s);
     setPaused(false);
     setCue("none");
-    setSays("");
+    // The time was up while they may still have been looking: say that it's over before anything is asked, and never why.
+    const timeUp = s.near.endedBy === "timeout", all = s.near.leftHits + s.near.rightHits === s.near.leftTotal + s.near.rightTotal;
+    setSays(timeUp ? t.ended : "");
     voice().hush();
+    if (timeUp) aloud(t.ended);
     setOver(true);
     // Everything found: a moment to see the last lamp catch before the question.
-    later(s.near.leftHits + s.near.rightHits === s.near.leftTotal + s.near.rightTotal ? 1400 : 200, () => { setStage("feel"); aloud(...feelAloud(t)); });
+    later(timeUp ? ENDED_MS : all ? 1400 : 200, () => { setStage("feel"); after(...feelAloud(t)); });
   }
 
   /** They say they're done, or leave from the pause. */
   const finish = () => { engine.current?.finish(now()); endRound(); };
-  /** From a check to a usual round. */
-  function practise() {
-    history.replaceState(null, "", location.pathname);
-    setPicked("practice");
-    if (stage === "intro") { document.getElementById("play-start")?.focus(); return; }
+  /** The first screen again. A round left from its pause isn't kept, and one the therapist chose goes on waiting. */
+  function home() {
+    if (stage === "result") setPicked("practice");
+    else if (stage === "task") family.giveBack();
+    voice().hush();
     clear(SHOW[shape], "intro");
     setLit(SHOW_LIT);
     window.scrollTo(0, 0);
+    later(0, () => document.getElementById("play-start")?.focus({ preventScroll: true }));
+  }
+  /** A usual round instead of a check: the address stops asking for one, here and on the first screen that Back returns to. */
+  const usualAddress = () => history.replaceState(history.state, "", location.pathname);
+  function practise() {
+    usualAddress();
+    setPicked("practice");
+    if (stage === "intro") document.getElementById("play-start")?.focus(); else home();
   }
 
   function pick(it: Item) {
@@ -313,10 +328,22 @@ export function Play() {
     const f = paused ? e.resume(now()) : e.pause(now());
     setPaused(f.paused);
     setCue("none");
-    if (f.paused) aloud(t.pausedB);
+    if (f.paused) aloud(t.pausedB, t.h[set.theme], lamps ? t.leave : t.leaveOther);
     else { voice().hush(); table.current?.focus(); }
   }
   useEffect(() => { if (paused) document.getElementById("play-resume")?.focus(); }, [paused]);
+
+  // The Back button never loses a round: it closes Settings, pauses, goes from the pause to the first screen, and only from
+  // there does it leave. At the question it goes on without an answer, because the round is kept by then.
+  const under = stage === "check" ? check?.back ?? "intro" : stage;
+  const steps = (under === "intro" ? 0 : under === "result" || paused ? 1 : 2) + (stage === "check" ? 2 : sheet ? 1 : 0);
+  useBack(steps, () => {
+    if (stage === "check") leaveCheck();
+    else if (sheet) setSheet(false);
+    else if (stage === "task" && !paused && !over) togglePause();
+    else if (session && (stage === "feel" || stage === "task" && over)) { timers.current.forEach(clearTimeout); aloud(...resultAloud(t, session)); setStage("result"); }
+    else home();
+  }, () => { if (picked === "practice" && asksForCheck()) usualAddress(); });
 
   // Line halving, when the therapist asked for it.
   function mark(index: number, x: number) {
@@ -334,7 +361,7 @@ export function Play() {
   }
 
   function onKey(ev: KeyboardEvent<HTMLDivElement>) {
-    if (!playing || ev.target !== ev.currentTarget) return;
+    if (!playing || ev.target !== ev.currentTarget || ev.altKey || ev.ctrlKey || ev.metaKey) return;   // Alt and the left arrow is the browser's Back
     const k = ev.key, done = () => ev.preventDefault();
     if (k === "p" || k === "P" || k === "Escape") { togglePause(); done(); return; }
     if (paused || over) return;
@@ -410,8 +437,8 @@ export function Play() {
   const seenCue = set.cueMode === "sound" || cue === "centre" ? "none" : cue;
   const lineAt = lines.findIndex((l) => l.mark === null), halving = stage === "task" && phase === "bisect";
   const words = halving ? (lineAt < 0 ? "All marked. Tap a line to move its mark." : `Line ${lineAt + 1} of ${lines.length}. Tap its middle.`) : says;
-  const asking = stage === "feel" || stage === "check";
-  const dim = asking || paused ? 0.55 : 1;
+  const asking = stage === "feel" || stage === "check", ended = over && says === t.ended;
+  const dim = asking || paused || ended ? 0.55 : 1;
   const mirrored = set.side === "R";                             // Pause sits on the side that's easier to notice
 
   const picture = halving ? (
@@ -419,7 +446,7 @@ export function Play() {
   ) : drawing ? (
     stage === "result" && session ? (simple ? null : <div id="play-replay" className="absolute inset-0 flex bg-card p-3 sm:p-5"><Replay session={session} replayKey={search.again} className="m-auto max-h-full" /></div>)
       : playing || asking ? (
-        <div className={cn("absolute inset-0 flex p-2 pt-28 pb-28 transition-opacity sm:p-10 sm:pt-28 sm:pb-24", (asking || paused) && "opacity-20")}>
+        <div className={cn("absolute inset-0 flex p-2 pt-28 pb-28 transition-opacity sm:p-10 sm:pt-28 sm:pb-24", (asking || paused || ended) && "opacity-20")}>
           <Drawing t={t} items={items} lit={lit} theme={set.theme} side={set.side} large={set.large} neglect={set.neglect} cx={cx} cue={seenCue} beam={beam} held={held?.id ?? null} dwell={held?.p ?? 0} onPick={pick} onHover={set.dwell ? onHover : undefined} />
         </div>
       ) : <picture><source srcSet={`/media/table/${set.theme}.avif`} type="image/avif" /><img src={`/media/table/${set.theme}.webp`} alt="" className="absolute inset-0 size-full object-cover" /></picture>
@@ -428,7 +455,7 @@ export function Play() {
     {stage === "intro" && <FirstPicture theme={set.theme} />}
     <Suspense fallback={null}>
       <LiveTable over={stage === "intro"}
-        items={items} lit={stage === "result" ? search.lit : lit} theme={set.theme} side={set.side} large={set.large && stage !== "intro"} neglect={playing ? set.neglect : "off"}
+        items={items} lit={stage === "result" ? search.lit : lit} theme={shown.theme} side={shown.side} large={set.large && stage !== "intro"} neglect={playing ? set.neglect : "off"}
         cx={cx} lean={head.lean} cue={seenCue} beam={stage === "task" ? beam : 0} selected={playing && !paused && !over ? held?.id ?? sel : null} dwell={held?.p ?? 0} rocked={rocked} above={stage === "result"} dim={dim}
         onPick={playing ? pick : undefined} onTurn={playing ? turn : undefined} onHover={playing && set.dwell ? onHover : undefined}
         onOverhead={stage === "result" ? setPlace : undefined} onFail={() => setLive(false)}
@@ -447,9 +474,9 @@ export function Play() {
     <div
       id="play-table" ref={table} onKeyDown={onKey}
       {...(playing ? { tabIndex: 0, role: "application", "aria-label": t.table } : { tabIndex: -1 })}
-      data-view={drawing ? "drawing" : "table"} data-phase={phase} data-side={set.side} data-theme={set.theme} data-neglect={set.neglect} data-large={set.large ? "on" : "off"}
+      data-view={drawing ? "drawing" : "table"} data-phase={phase} data-side={shown.side} data-theme={shown.theme} data-neglect={set.neglect} data-large={set.large ? "on" : "off"}
       data-paused={paused ? "true" : "false"} data-lit={lit.size} data-yaw={Math.round(yawFor(cx))} data-items={items.length}
-      className={cn("overflow-hidden outline-none", stage === "result" ? "relative aspect-[41/29] rounded-3xl md:rounded-[40px]" : "absolute inset-0 focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring")}
+      className={cn("overflow-hidden outline-none", stage === "result" ? "relative aspect-[41/29] rounded-3xl md:rounded-[40px]" : stage === "intro" ? "portrait:relative portrait:[grid-area:1/1] landscape:absolute landscape:inset-0" : "absolute inset-0 focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring")}
     >
       {picture}
     </div>
@@ -467,58 +494,71 @@ export function Play() {
           </div>
         </header>
       )}
-      <main id="main" tabIndex={-1} className={cn("relative flex-1 outline-none", stage === "result" && "wrap pt-[88px] pb-16 md:pt-[112px]")}>
+      <main id="main" tabIndex={-1} className={cn("relative flex-1 outline-none", stage === "result" && "wrap pt-[88px] pb-16 md:pt-[112px]", stage === "intro" && "grid grid-cols-[minmax(0,1fr)] content-start landscape:min-h-dvh landscape:content-center")}>
         {stage !== "result" && tablePicture}
 
+        {/* On a wide screen the words stand beside the lamps, one under the other. On a phone the first screen is the words, the
+            table and what's on it, so there's always something of the pictures to scroll to; the bell and turning with the head
+            come under that. */}
         {stage === "intro" && (
-          <div className="relative flex min-h-dvh flex-col justify-between gap-5">
-            <div className="relative landscape:min-h-dvh">
-            <div className="play-shade absolute inset-x-0 top-0 -bottom-16 landscape:bottom-0" aria-hidden="true" />
-            <div id="play-intro" className="wrap relative flex flex-col justify-start pt-[88px] pb-6 landscape:min-h-dvh landscape:justify-center landscape:pt-24 landscape:pb-10">
-              <div className="flex max-w-[33rem] flex-col items-start landscape:max-w-[min(33rem,46vw)] [&_p]:text-pretty">
-                <h1 className="display m-0 text-[clamp(44px,6vw,80px)] landscape:text-[clamp(36px,min(5.6vw,12vh),80px)]">{checking ? t.check.h : t.h[set.theme]}</h1>
-                <p className="m-0 mt-4 text-[clamp(18px,1.6vw,21px)] leading-normal">{checking ? t.check.lede : lamps ? t.lede : t.ledeOther}</p>
-                <HearIt t={t} talking={talking} onHear={hear} />
-                <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-5">
-                  <Button id="play-start" size="xl" variant="flame" className="min-w-44" onClick={begin}>{checking ? t.check.start : t.start}</Button>
-                  {!waiting && (
-                    <fieldset id="play-side" className="m-0 border-0 p-0">
-                      <legend className="mb-1.5 p-0 text-[16px] text-night-muted">{t.sideH}</legend>
-                      <div className="seg">
-                        {(["L", "R"] as Side[]).map((v) => <label key={v}><input type="radio" name="missed-side" value={v} checked={set.side === v} onChange={() => change({ side: v })} /><span>{v === "L" ? t.left : t.right}</span></label>)}
-                      </div>
-                    </fieldset>
-                  )}
+          <>
+            <div className="flex flex-col justify-between gap-5 portrait:[grid-area:1/1] portrait:min-h-dvh landscape:contents">
+              <div className="relative landscape:contents">
+                <div className="play-shade absolute inset-x-0 top-0 -bottom-16 landscape:bottom-0" aria-hidden="true" />
+                <div id="play-intro" className="wrap relative pt-20 pb-6 sm:pt-28 landscape:pt-24 landscape:pb-0">
+                  <div className="flex max-w-[33rem] flex-col items-start landscape:max-w-[min(33rem,46vw)] [&_p]:text-pretty">
+                    <h1 className="display m-0 text-[clamp(38px,11.4vw,44px)] sm:text-[clamp(44px,6vw,80px)] landscape:text-[clamp(36px,min(5.6vw,12vh),80px)]">{checking ? t.check.h : t.h[set.theme]}</h1>
+                    <p className={cn("m-0 mt-3 leading-normal sm:mt-4", set.large ? "text-[clamp(22px,2vw,26px)]" : "text-[clamp(18px,1.6vw,21px)]")}>{checking ? t.check.lede : lamps ? t.lede : t.ledeOther}</p>
+                    <div className="mt-6 flex flex-wrap items-center gap-2.5 sm:mt-7 sm:gap-3">
+                      <Button id="play-start" size="xl" variant="flame" className="min-w-32 max-sm:px-5 sm:min-w-44" onClick={begin}>{checking ? t.check.start : t.start}</Button>
+                      <HearIt t={t} talking={talking} onHear={hear} className="max-sm:px-4" />
+                    </div>
+                    {!waiting && (
+                      <fieldset id="play-side" aria-describedby="side-b" className="m-0 mt-5 border-0 p-0 sm:mt-6">
+                        <legend className="mb-1.5 p-0 text-[17px]">{t.sideH}</legend>
+                        <div className="flex items-center gap-3 sm:gap-4">
+                          <div className="seg shrink-0">
+                            {(["L", "R"] as Side[]).map((v) => <label key={v}><input type="radio" name="missed-side" value={v} checked={set.side === v} onChange={() => change({ side: v })} /><span>{v === "L" ? t.left : t.right}</span></label>)}
+                          </div>
+                          {set.side === "L" && <span id="side-b" className="min-w-0 text-[16px] leading-snug text-balance text-night-muted">{t.sideB}</span>}
+                        </div>
+                      </fieldset>
+                    )}
+                    {(waiting || checking) && (
+                      <p id="play-chosen" className="m-0 mt-5 text-[17px] leading-normal">
+                        {waiting && <>{checking ? t.check.asked : t.chosen(presetName(waiting.preset, lang), waiting.hintDelayS)}{" "}</>}
+                        <button id="play-usual" type="button" className="cursor-pointer rounded-sm border-0 bg-transparent p-0 text-link underline underline-offset-4 outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring" onClick={() => { if (checking) { practise(); return; } family.drop(); document.getElementById("play-start")?.focus(); }}>{checking ? t.check.usual : t.usual}</button>
+                      </p>
+                    )}
+                    {checking && <p id="play-beside" className="m-0 mt-5 text-[16px] leading-normal text-night-muted">{t.check.beside}</p>}
+                    <p className="m-0 mt-5 text-[16px] leading-normal text-night-muted">{t.care} <a href="/docs/safety">{t.careLink}</a></p>
+                  </div>
                 </div>
-                {(waiting || checking) && (
-                  <p id="play-chosen" className="m-0 mt-5 text-[17px] leading-normal">
-                    {waiting && <>{checking ? t.check.asked : t.chosen(presetName(waiting.preset, lang), waiting.hintDelayS)}{" "}</>}
-                    <button id="play-usual" type="button" className="cursor-pointer rounded-sm border-0 bg-transparent p-0 text-link underline underline-offset-4 outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring" onClick={() => { if (checking) { practise(); return; } family.drop(); document.getElementById("play-start")?.focus(); }}>{checking ? t.check.usual : t.usual}</button>
-                  </p>
-                )}
-                {head.can && !drawing && <HeadSwitch t={t.head} state={head.state} on={head.on} onSet={head.set} />}
-                {checking ? <p id="play-beside" className="m-0 mt-6 text-[16px] leading-normal text-night-muted">{t.check.beside}</p>
-                  : set.cueMode !== "light" && <p className="m-0 mt-6 flex gap-2.5 text-[16px] leading-normal text-night-muted"><Bell className="mt-0.5 size-5 shrink-0" aria-hidden="true" />{t.sound(set.side)}</p>}
-                <p className="m-0 mt-2 text-[16px] leading-normal text-night-muted">{t.care} <a href="/docs/safety">{t.careLink}</a></p>
               </div>
+              {!checking && <TableDock title={t.onTable} value={set.theme} onChange={(theme) => change({ theme })} className="z-10 mx-auto mb-5 w-max landscape:absolute landscape:right-[4vw] landscape:bottom-7 landscape:mb-0 portrait:relative portrait:max-w-[calc(100vw-24px)]" />}
             </div>
+            <div className="wrap relative portrait:[grid-area:2/1] portrait:pt-2 portrait:pb-10 landscape:pb-10">
+              {!checking && set.cueMode !== "light" && <p className="m-0 mt-2 flex gap-2.5 text-[16px] leading-normal text-night-muted landscape:max-w-[min(33rem,46vw)]"><Bell className="mt-0.5 size-5 shrink-0" aria-hidden="true" />{t.sound(set.side)}</p>}
+              {head.can && !drawing && <HeadSwitch t={t.head} state={head.state} on={head.on} onSet={head.set} />}
             </div>
-            {!checking && <TableDock title={t.onTable} value={set.theme} onChange={(theme) => change({ theme })} className="z-10 mx-auto mb-5 w-max landscape:absolute landscape:right-[4vw] landscape:bottom-7 landscape:mb-0 portrait:relative portrait:max-w-[calc(100vw-24px)]" />}
-          </div>
+          </>
         )}
 
         {playing && (
           <>
             <h1 className="sr-only">{t.h[set.theme]}</h1>
-            <p id="play-says" aria-live="assertive" className={cn("pointer-events-none absolute inset-x-4 top-[78px] z-10 m-0 flex justify-center text-center sm:top-5", !words && "opacity-0")}>
-              {words && <span className={cn("flex max-w-[34rem] items-center gap-2.5 rounded-3xl bg-[rgb(23_10_38/0.86)] px-6 py-3.5 text-[clamp(19px,2vw,24px)] leading-snug font-semibold text-balance", checking && stage === "task" ? "sm:mx-60" : "sm:mx-36")}>{cue !== "none" && <Bell className="size-5 shrink-0 text-flame" aria-hidden="true" />}<span>{sentences(words).map((s, i) => <Fragment key={s}>{i > 0 && " "}<span className="inline-block">{s}</span></Fragment>)}</span></span>}
+            <p id="play-says" aria-live="assertive" className={cn("pointer-events-none absolute z-10 m-0 flex text-center", ended ? "inset-0 animate-[fade-in_.3s_ease-out] flex-col items-center justify-center gap-2 bg-[rgb(23_10_38/0.84)] px-6" : "inset-x-4 top-[78px] justify-center lg:top-5 sideways:top-5", (!words || paused) && "opacity-0")}>
+              {ended ? sentences(words).map((s) => <Fragment key={s}><span className="display text-[clamp(34px,5vw,56px)] leading-tight text-balance">{s}</span> </Fragment>) : words && <span className={cn("flex max-w-[34rem] items-center gap-2.5 rounded-3xl bg-[rgb(23_10_38/0.86)] px-6 py-3.5 leading-snug font-semibold text-balance lg:mx-76 sideways:mx-38", set.large ? "text-[clamp(23px,2.6vw,31px)]" : "text-[clamp(19px,2vw,24px)]")}>{cue !== "none" && <Bell className="size-5 shrink-0 text-flame" aria-hidden="true" />}<span>{sentences(words).map((s, i) => <Fragment key={s}>{i > 0 && " "}<span className="inline-block">{s}</span></Fragment>)}</span></span>}
             </p>
             {!paused && !over && (
               <>
-                <div className={cn("absolute top-4 z-20 flex gap-2 sm:top-5", mirrored ? "left-4 sm:left-5" : "right-4 sm:right-5")}>
+                {/* Pause is always the outer one, on the side they notice; Finish is beside it, and quiet: the round ends by itself too.
+                    A check doesn't, so there Done is the outer one, and bright. */}
+                <div className={cn("absolute top-4 z-20 flex gap-2 sm:top-5", mirrored ? "left-4 sm:left-5" : "right-4 flex-row-reverse sm:right-5", "sideways:flex-col")}>
                   {stage === "practice" ? !lit.size && <Button id="play-skip" variant="night" size="lg" className="bg-[rgb(23_10_38/0.72)]" onClick={startRound}>{t.skip}</Button>
                     : <Button id="play-pause" variant="night" size="lg" className="bg-[rgb(23_10_38/0.72)]" aria-keyshortcuts="P" onClick={togglePause}><Pause className="!size-5" />{t.pause}</Button>}
-                  {stage === "task" && checking && <Button id="play-done" variant="flame" size="lg" className={cn(mirrored && "-order-1")} onClick={finish}>{t.check.done}</Button>}
+                  {stage === "task" && (checking ? <Button id="play-done" variant="flame" size="lg" className="-order-1" onClick={finish}>{t.check.done}</Button>
+                    : !halving && <Button id="play-end" variant="night" size="lg" className="bg-[rgb(23_10_38/0.72)]" onClick={finish}>{t.end}</Button>)}
                 </div>
                 {halving ? (
                   <div lang="en" className="absolute inset-x-4 bottom-5 z-20 flex justify-center gap-2">
@@ -537,8 +577,9 @@ export function Play() {
               </>
             )}
             {paused && (
-              <Over id="paused" role="dialog" labelled="paused-h" onKeyDown={(e) => { if (["p", "P", "Escape"].includes(e.key)) { e.preventDefault(); togglePause(); } }}>
+              <Over id="paused" role="dialog" labelled="paused-h" described="paused-rule" onKeyDown={(e) => { if (["p", "P", "Escape"].includes(e.key)) { e.preventDefault(); togglePause(); } }}>
                 <h2 id="paused-h" className="display m-0 text-[clamp(34px,5vw,52px)] leading-tight">{t.paused}</h2>
+                <p id="paused-rule" className={cn("m-0 max-w-[34rem] leading-snug font-semibold text-balance", set.large ? "text-[clamp(26px,3vw,34px)]" : "text-[clamp(21px,2.3vw,26px)]")}>{t.h[set.theme]} {lamps ? t.leave : t.leaveOther}</p>
                 <p className="m-0 text-[19px] text-night-muted">{t.pausedB}</p>
                 <div className="mt-3 flex flex-wrap justify-center gap-3">
                   <Button id="play-resume" size="xl" variant="flame" onClick={togglePause}><PlayIcon className="!size-5" />{t.on}</Button>
@@ -571,6 +612,7 @@ export function Play() {
 
         {stage === "result" && session && (
           <Result session={session} comfort={comfort} step={step} lang={lang} known={family.page?.patient.name} calm={calm} onAgain={checking ? practise : begin} checkBefore={lastCheck}
+            things={!checking && <TableDock title={t.onTable} value={kept.theme} onChange={(theme) => change({ theme })} className="items-start bg-transparent p-0 shadow-none" />}
             table={simple ? null : tablePicture} replay={drawing ? undefined : search.replay} missed={found < whole}
             note={set.neglect !== "off" && (
               <Alert variant="warn" id="neglect-explained" lang="en"><Eye aria-hidden="true" /><NeglectNote session={session} strong={set.neglect === "strong"} one={ob.one} /></Alert>

@@ -18,6 +18,8 @@ export function useFamily() {
     playing: chosen?.used ? chosen.plan : null,
     /** Starts a round: a waiting choice becomes the one being played, and one already played is gone. */
     take: () => setChosen(waiting && { plan: waiting, used: true }),
+    /** Its round was left before anything was kept: it goes on waiting. */
+    giveBack: () => setChosen((c) => c && { ...c, used: false }),
     /** Sets the choice aside, for the usual round. */
     drop: () => setChosen(null),
   };

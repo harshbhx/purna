@@ -173,7 +173,7 @@ describe("a round, heard", () => {
     expect(said.at(-1)).toBe(t.first);
     await click("play-pause");
     await settle();
-    expect(said.at(-1)).toBe(t.pausedB);
+    for (const w of [t.pausedB, t.h.lamps, t.leave]) { expect(said.at(-1)).toBe(w); await done(); }   // the rule again, and never where to look
     await click("play-finish");
     await wait(1500);
     for (const w of feelAloud(t)) { expect(said.at(-1)).toBe(w); await done(); }
@@ -182,6 +182,25 @@ describe("a round, heard", () => {
     expect(said.at(-1)).toBe(t.none);
     await done();
     expect(said.at(-1)).toBe(t.tiredB);
+  });
+
+  it("says that the time is up before it asks anything, one after the other", async () => {
+    let frame: FrameRequestCallback = () => {}, ms = 1000;
+    vi.stubGlobal("requestAnimationFrame", (f: FrameRequestCallback) => { frame = f; return 1; });
+    vi.spyOn(performance, "now").mockImplementation(() => ms);
+    keepSettings({ ...USUAL, practice: false });
+    show();
+    await click("play-start");
+    ms += 91_000;
+    await act(async () => { frame(0); frame(0); });
+    await settle();
+    expect(said.at(-1)).toBe(t.ended);
+    await wait(3000);
+    expect(document.getElementById("feel-h")).toBeTruthy();
+    expect(said.at(-1)).toBe(t.ended);                             // the question waits until that has been said
+    await done();
+    expect(said.at(-1)).toBe(t.feelH);
+    vi.restoreAllMocks();
   });
 
   it("reads the advice out when someone feels dizzy", async () => {

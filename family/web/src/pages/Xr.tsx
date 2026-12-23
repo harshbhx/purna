@@ -21,6 +21,7 @@ import { useSite } from "@/components/site/site";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
+import { useBack } from "@/lib/back";
 import { LangContext, presetName, STRINGS } from "@/lib/i18n";
 import { checkBefore, tableNext } from "@/lib/checks";
 import { forCheck, keepSettings, readSettings, stepAfter, withPlan, type PlaySettings } from "@/lib/play-settings";
@@ -222,6 +223,15 @@ export function Xr() {
     setComfort(c);
     if (c !== "dizzy") setStage("result");
   }
+
+  // The Back button, as on /play: it closes Settings, ends the sitting in the headset, and goes back to the first screen
+  // before it leaves. The entries it needs are added on Start, because that's when somebody presses something here.
+  useBack((stage === "start" ? (opening ? 2 : 0) : stage === "result" ? 1 : 2) + (sheet ? 1 : 0), () => {
+    if (sheet) setSheet(false);
+    else if (stage === "running") handle.current?.end();
+    else if (stage === "feel") setStage("result");
+    else if (!opening) { setStage("start"); window.scrollTo(0, 0); }
+  });
 
   const lastCheck = checkBefore(session, [...readPlayed().map(toCard), ...(family.page?.sessions ?? [])]);
   const missed = !!session && session.near.leftHits + session.near.rightHits < session.near.leftTotal + session.near.rightTotal;

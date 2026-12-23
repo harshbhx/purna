@@ -28,7 +28,7 @@ You make Purna work: you set it up, you sit nearby, and you keep it gentle. This
 ## During a round
 
 - **Stay close, and stay quiet.** Purna reads each step aloud, so you don't have to. If they get stuck, a bell rings and light comes from the side they miss. Don't point, and don't say "there's one on the left": finding it is the practice.
-- **Pause** stops everything, the clock included. **Finish here** ends the round early, and that's fine.
+- **Pause** stops everything, the clock included, and says the rule again. **Finish** ends the round whenever they've had enough, and that's fine. The phone's own Back button only pauses, so a round isn't lost by accident.
 - **Upset?** Stop. A short round that ends well is better than a long one that doesn't.
 
 ## After a round
