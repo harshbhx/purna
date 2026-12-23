@@ -70,7 +70,7 @@ export function PersonPage({ person, data, mode, onBack, onEdit, actions }: {
             {onEdit && <Button variant="ghost" className="no-print -mr-2 text-[16px] max-sm:w-11 max-sm:px-0" onClick={onEdit}><Pencil /><span className="max-sm:sr-only">Rename or remove</span></Button>}
           </div>
           {mode !== "clinic" && <Alert id="demo-banner" variant="warn" className="py-3 text-[16px]">{mode === "played" ? "The rounds you played in this browser tab, the way a therapist would see them. Nothing was sent to show this." : "An example: rounds by a simulated player, not a real person. Nothing you do here is saved."}</Alert>}
-          <FirstLook sessions={practice} name={name} />
+          <FirstLook sessions={practice} />
         </div>
 
         {ss.length > 0 && (

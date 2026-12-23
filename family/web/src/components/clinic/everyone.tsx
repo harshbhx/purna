@@ -25,7 +25,7 @@ export function Everyone({ people, onOpen }: { people: Listed[]; onOpen: (id: st
               <td><span className="flex items-center gap-2.5">{(pair ? [pair.first, pair.now] : ss.length ? [ss.slice(0, 1)] : []).map((x, i) => <span key={i} className="size-15 shrink-0"><Flower petals={flowerOfAll(x)} ground="page" /></span>)}{!ss.length && <span className="size-15 shrink-0 opacity-60"><Flower petals={BUD} ground="page" /></span>}</span></td>
               <th scope="row" className="text-left font-normal">
                 <button type="button" onClick={(e) => { e.stopPropagation(); onOpen(p.id); }} className="ce-name display">{callThem(p)}</button>
-                <span className="mt-0.5 block max-w-[46ch] text-[16px] leading-snug text-pretty text-muted-foreground tabular-nums">{ss.length ? headline(ss, callThem(p)).line : p.stopped ? "Ask the family for a new link." : away ? "Couldn’t be reached just now." : data ? "No rounds yet." : "Opening…"}</span>
+                <span className="mt-0.5 block max-w-[46ch] text-[16px] leading-snug text-pretty text-muted-foreground tabular-nums">{ss.length ? headline(ss).line : p.stopped ? "Ask the family for a new link." : away ? "Couldn’t be reached just now." : data ? "No rounds yet." : "Opening…"}</span>
               </th>
               <td className="@max-[880px]:hidden">
                 <span aria-hidden="true" className="ce-days">{days.map((d) => <i key={d} className={played.has(d) ? "ch-round" : "ch-none"} />)}</span>

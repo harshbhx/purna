@@ -37,7 +37,9 @@ describe("the progress note", () => {
   it("follows the side being practised, the plan, and what can't be compared", () => {
     const text = note(rosa);
     expect(text).toContain("Practising for the right side. Level: Easy (8 targets, 8 distractors) and Standard (12 targets, 12 distractors).");
-    expect(text).toContain("Not a fair comparison yet: 83% found on the right in the first 3 rounds, 61% in the last 3.");
+    expect(text).toContain("No clear change on the right at Standard yet: 75% in the first 2 rounds, 58% in the last 2.");
+    expect(text).toContain("Found on the right at Standard: 9 of 12 (75%) in the first 2 rounds, 7 of 12 (58%) in the last 2.");
+    expect(text).toContain("The level changed: 3 rounds at Easy, 5 rounds at Standard.");
     expect(text).toContain("Felt dizzy in the latest round:");
     expect(text).toMatch(/Next round set on .+: Easy level, right side, beam only, hint after 6 s, following their pace, one plain line at the end\.$/);
   });

@@ -1,5 +1,4 @@
 // Turns a purna.session.v1 into what the screens show.
-import { practiceOf } from "./checks";
 import { fix, pct, titleCase } from "./format";
 import type { SessionCard, SessionJson } from "./types";
 import { absoluteCoc, searchStart, thirdOf } from "../../../../Assets/Scripts/Core/Metrics";
@@ -212,53 +211,6 @@ export function therapistRows(s: SessionJson): [string, string][] {
   if (s.settings.input === "dwell") rows.push(["Input", "Look to light (hold 1.5 s)"]);
   rows.push(["Version", s.lensVersion], ["Session id", s.sessionId]);
   return rows;
-}
-
-/** First-three vs last-three comparison for the therapist's summary tiles; null when there are fewer than 4 sessions. */
-export function progress(all: SessionJson[]) {
-  const sessionsNewestFirst = practiceOf(all);
-  if (sessionsNewestFirst.length < 4) return null;
-  const k = Math.min(3, Math.floor(sessionsNewestFirst.length / 2));
-  const last = sessionsNewestFirst.slice(0, k);
-  const first = sessionsNewestFirst.slice(-k);
-  // The share found on the neglected side (the newest session's side).
-  const right = patientSide(sessionsNewestFirst) === "R";
-  const leftPct = (ss: SessionJson[]) =>
-    ss.reduce((a, s) => a + (right ? s.near.rightHits : s.near.leftHits), 0) / Math.max(1, ss.reduce((a, s) => a + (right ? s.near.rightTotal : s.near.leftTotal), 0));
-  const mean = (ss: SessionJson[], f: (s: SessionJson) => number) => ss.reduce((a, s) => a + f(s), 0) / ss.length;
-  return {
-    k,
-    side: right ? ("R" as const) : ("L" as const),
-    left: [leftPct(first), leftPct(last)] as const,
-    coc: [mean(first, (s) => s.near.coc ?? 0), mean(last, (s) => s.near.coc ?? 0)] as const,
-    hints: [mean(first, (s) => s.cues.hint1 + s.cues.hint2), mean(last, (s) => s.cues.hint1 + s.cues.hint2)] as const,
-  };
-}
-
-/**
- * The first thing a therapist wants to know, in one sentence: is more being found on the neglected side than at the start?
- * "More" or "less" is only said when the change is bigger than the person's own usual change from one round to the next,
- * and comes to at least two whole ones over the rounds compared: a single one can be luck.
- */
-export function answer(all: SessionJson[], name: string): { line: string; why: string } {
-  const sessionsNewestFirst = practiceOf(all);
-  const newest = sessionsNewestFirst[0];
-  if (!newest) return { line: "No rounds yet.", why: "They show up here after the first one." };
-  const p = progress(sessionsNewestFirst), right = sessionSide(newest) === "R", side = right ? "right" : "left", played = sessionsNewestFirst.length;
-  if (!p) {
-    const n = newest.near, all = n.leftHits + n.rightHits === n.leftTotal + n.rightTotal;
-    return { line: all ? "Last time: found everything, on both sides." : `Last time: found ${n.leftHits} of ${n.leftTotal} on the left and ${n.rightHits} of ${n.rightTotal} on the right.`, why: `${played} of 4 rounds before Purna compares the start with now.` };
-  }
-  const of = (s: SessionJson) => (right ? s.near.rightTotal : s.near.leftTotal), sum = (ss: SessionJson[]) => ss.reduce((a, s) => a + of(s), 0);
-  const shares = sessionsNewestFirst.slice().reverse().map((s) => (right ? s.near.rightHits : s.near.leftHits) / Math.max(1, of(s)));
-  const usual = dayToDay(shares)?.spread ?? 0, two = 2 / Math.max(1, Math.min(sum(sessionsNewestFirst.slice(0, p.k)), sum(sessionsNewestFirst.slice(-p.k))));
-  const [a, b] = p.left, pct = (v: number) => `${Math.round(v * 100)}%`, d = b - a, points = Math.round(usual * 100);
-  const were = `${pct(a)} in the first ${p.k === 1 ? "round" : `${p.k} rounds`}, ${pct(b)} in the last ${p.k === 1 ? "one" : p.k}.`;
-  if (a >= 0.995 && b >= 0.995) return { line: `Finding everything on the ${side}, from the first round to the last.`, why: "Scores at the top can’t show change. A harder level can." };
-  if (Math.abs(d) <= usual || Math.abs(d) < two - 0.001) {
-    return { line: `No clear change on the ${side} yet: ${were}`, why: Math.abs(d) <= usual ? `${name}’s score usually moves about ${points} points from one round to the next, so a change this size may be chance.` : "That’s a difference of about one, over all those rounds. It may be chance." };
-  }
-  return { line: `Finding ${d > 0 ? "more" : "less"} on the ${side}: ${were}`, why: `${points ? `That’s more than the ${points} points ${name}’s score usually moves from one round to the next.` : `${name}’s score hardly moves from one round to the next, so this stands out.`} It says nothing yet about daily life.` };
 }
 
 /**

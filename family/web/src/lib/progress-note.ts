@@ -53,8 +53,8 @@ export function progressNote({ name, sessions: every, plan, noticed = [], headin
   // What the rounds measured.
   const measured = [`Table search (cancellation) ${list([...new Set(sessions.map(playedOn))].map((d) => PLAYED[d]))}. Practising for the ${side} side. Level: ${list(levels.map((l) => `${titleCase(l)} (${PRESETS[l].near} targets, ${PRESETS[l].near} distractors)`))}.`];
   if (pair) {
-    const { k, first, now: last } = pair, before = [first, last].map((ss) => { const b = ss.map(foundBeforeHint); return b.every((x) => x !== null) ? `${sum(b.map((x) => x!.found))} of ${sum(b.map((x) => x!.total))}` : null; });
-    measured.push(`Found on the ${side}: ${hits(first, right)} in the first ${k} rounds, ${hits(last, right)} in the last ${k}. On the ${other}: ${hits(first, !right)}, then ${hits(last, !right)}.`);
+    const { k, first, now: last, at } = pair, before = [first, last].map((ss) => { const b = ss.map(foundBeforeHint); return b.every((x) => x !== null) ? `${sum(b.map((x) => x!.found))} of ${sum(b.map((x) => x!.total))}` : null; });
+    measured.push(`Found on the ${side}${at}: ${hits(first, right)} in the first ${k} rounds, ${hits(last, right)} in the last ${k}. On the ${other}: ${hits(first, !right)}, then ${hits(last, !right)}.`);
     if (before[0] && before[1]) measured.push(`Found on the ${side} before any hint: ${before[0]}, then ${before[1]}. Hints a round: ${mean(first, hints)!.toFixed(1)}, then ${mean(last, hints)!.toFixed(1)}.`);
     measured.push(`Centre of Cancellation, on average: ${fix(mean(first, (s) => s.near.coc))}, then ${fix(mean(last, (s) => s.near.coc))} (−1 left, 0 even, +1 right).`);
   }
@@ -65,7 +65,7 @@ export function progressNote({ name, sessions: every, plan, noticed = [], headin
   if (also.length) measured.push(`Also seen: ${also.map((f) => `${low(f.title)} (${low(f.numbers.split(". ")[0].replace(/\.$/, ""))})`).join("; ")}.`);
 
   // What that adds up to, and what it can't say.
-  const h = headline(sessions, name), care = found.filter((f) => ["few", "level", "tired", "dizzy", "bell", "screens"].includes(f.id)).map((f) => `${f.title}: ${f.numbers.replace(/\.$/, "")}.`);
+  const h = headline(sessions), care = found.filter((f) => ["few", "level", "tired", "dizzy", "bell", "screens"].includes(f.id)).map((f) => `${f.title}: ${f.numbers.replace(/\.$/, "")}.`);
   const reads = [...(pair ? [`${h.line} ${h.why}`] : care.length ? [] : [h.why]), ...(found.some((f) => f.id === "objects" && f.read?.startsWith("Possible")) ? ["The broken ones touched raise the question of object-centred neglect."] : []), ...care,
     "Home practice results on a task that isn’t validated, with no norms and no cut-offs. They can’t tell neglect from a visual field cut and don’t replace standard assessment."];
 

@@ -51,7 +51,7 @@ Now and then your page says it's a good time for **a check**. It looks like any 
 It opens with **Your page** in the menu, on this device. You don't need an account.
 
 - **Today** has the days you practised this week, the latest round, and one question: *What did you notice today?* Food left on one side, a missed sleeve, a bumped door. Tap what you saw, and it sits next to the rounds.
-- **Rounds** keeps every round as a flower. From four rounds on, it says whether the side they miss is changing. The soft band is their usual ups and downs. **A change inside it may be chance,** so look at weeks, not single days. The checks are there too, one under the other.
+- **Rounds** keeps every round as a flower. From four rounds on, it says whether the side they miss is changing. The soft band is their usual ups and downs. **One good day can be chance,** so Purna only says *more* or *less* [when it keeps up over days](measures.md#when-purna-says-more-or-less). The checks are there too, one under the other.
 - **Therapist** makes a link for them. It works for 7 days, and you can stop it at any time. They can leave you a note there and choose the next round. Purna then offers that round first, and you can still play the usual one if the day calls for it.
 - **Family** has the invite for a brother, a sister or another carer, a reminder for your own calendar, a file with everything on the page, and **Delete everything**.
 

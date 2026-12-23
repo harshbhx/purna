@@ -5,7 +5,7 @@ import { Flower } from "@/components/brand/flower";
 import { CheckStrips, stripOf } from "@/components/purna/check-strips";
 import { Button } from "@/components/ui/button";
 import { checkDue, checksOf, practiceOf } from "@/lib/checks";
-import { changeOf, ENOUGH } from "@/lib/family";
+import { changeOf, ENOUGH, type Change } from "@/lib/change";
 import { petalPath, sideAngles } from "@/lib/flower";
 import { fmtDate } from "@/lib/format";
 import { foundWords, useLang, useT } from "@/lib/i18n";
@@ -23,30 +23,30 @@ const BED = 24;
 
 export function Rounds() {
   const t = useT().rounds, lang = useLang(), { me } = useApp(), practice = practiceOf(me.sessions), n = practice.length;
-  const enough = n >= ENOUGH, first = practice[n - 1];
+  const c = useMemo(() => changeOf(me.sessions), [me.sessions]), first = practice[n - 1];
   return (
     <>
       <TabTitle sub={first && t.since(n, fmtDate(first.startedAt, { day: "numeric", month: "long" }, lang))}>{t.h}</TabTitle>
       <div className="flex flex-col gap-3 lg:gap-4">
-        {enough && <Changing />}
+        {c && <Changing c={c} />}
         <Garden />
-        {!enough && <NotYet n={n} />}
+        {!c && <NotYet n={Math.min(ENOUGH - 1, practice.filter((x) => x.side === practice[0].side).length)} />}
         <Checks />
       </div>
     </>
   );
 }
 
-function Changing() {
-  const t = useT().rounds, { me, to } = useApp(), c = changeOf(me.sessions)!, name = me.patient.name;
+function Changing({ c }: { c: Change }) {
+  const t = useT().rounds, { me, to } = useApp(), name = me.patient.name, alone = c.by === "alone";
   const oldest = useMemo(() => practiceOf(me.sessions).reverse(), [me.sessions]);
   return (
     <Block on="night" id="change">
       <div className="grid gap-x-14 gap-y-9 lg:grid-cols-[1fr_1.5fr]">
         <div className="flex flex-col gap-4 lg:pt-1">
-          <BlockH id="change" className="text-[clamp(33px,3.6vw,48px)] leading-[1.03]">{t.change[c.is](c.side)}</BlockH>
+          <BlockH id="change" className="text-[clamp(33px,3.6vw,48px)] leading-[1.03]">{alone ? t.change.alone(c.side) : t.change[c.is](c.side)}</BlockH>
           <div className="flex max-w-[44ch] flex-col gap-3 text-[18px] leading-normal text-night-muted">
-            {c.is !== "all" && <p className="m-0 font-semibold text-white">{t.counts(...c.first, ...c.last, c.k)}</p>}
+            {c.is !== "all" && <p className="m-0 font-semibold text-white">{(alone ? t.alone : t.counts)(...c.first, ...c.last, c.k)}</p>}
             <p className="m-0">{t.why[c.is](name)}{c.mixed && ` ${t.mixed}`}</p>
           </div>
         </div>

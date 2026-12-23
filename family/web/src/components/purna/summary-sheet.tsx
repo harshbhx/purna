@@ -26,7 +26,7 @@ const ROWS = 10, FEWER = 8;          // fewer when the checks need the room, so 
 export function SummarySheet({ name, sessions, plan, notes, note, source }: { name: string; /** Newest first. */ sessions: SessionJson[]; plan: Plan | null; notes: Note[]; note?: string; source?: string }) {
   const practice = practiceOf(sessions), checks = checksOf(sessions), latest = practice[0] ?? sessions[0], first = sessions[sessions.length - 1], last = sessions[0], listed = practice.slice(0, checks.length ? FEWER : ROWS);
   if (!latest) return null;
-  const right = patientSide(sessions) === "R", [side, other] = right ? ["Right", "Left"] : ["Left", "Right"], pair = ends(sessions), k = pair?.k ?? 0, said = headline(sessions, name), all = findings(sessions);
+  const right = patientSide(sessions) === "R", [side, other] = right ? ["Right", "Left"] : ["Left", "Right"], pair = ends(sessions), k = pair?.k ?? 0, said = headline(sessions), all = findings(sessions);
   const share = (s: SessionJson, r: boolean) => { const [h, t] = r ? [s.near.rightHits, s.near.rightTotal] : [s.near.leftHits, s.near.leftTotal]; return t ? (h / t) * 100 : null; };
   const lines = (s: SessionJson) => s.bisection?.meanDevPct ?? null, before = (s: SessionJson) => { const b = foundBeforeHint(s); return b && b.total ? (b.found / b.total) * 100 : null; };
   const row = (measure: string, get: (s: SessionJson) => number | null, d: number, unit: string) => {
@@ -63,7 +63,7 @@ export function SummarySheet({ name, sessions, plan, notes, note, source }: { na
 
       <div className="ss-two">
         <section className="ss-sec">
-          <h2>Results<em>{pair ? `mean of the first ${k} rounds, and of the last ${k}` : "compared from 4 rounds on"}</em></h2>
+          <h2>Results<em>{pair ? `mean of the first ${k} rounds, and of the last ${k}${pair.at}` : "compared from 4 rounds on"}</em></h2>
           <table className="ss-results">
             <thead><tr><th>Measure</th><th>Latest</th><th>First {k || ""}</th><th>Last {k || ""}</th><th>Change</th></tr></thead>
             <tbody>{rows.map((r) => <tr key={r.measure}><th scope="row">{r.measure}</th><td className="ss-strong">{r.latest}</td><td>{r.a}</td><td>{r.b}</td><td className="ss-strong">{r.change}</td></tr>)}</tbody>
