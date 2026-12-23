@@ -64,7 +64,7 @@ describe("the search player", () => {
     fireEvent.click(within(flowers).getAllByRole("button")[5]);
     expect((document.getElementById("show-round") as HTMLSelectElement).value).toBe(papa[papa.length - 6].sessionId);
     expect(within(flowers).getAllByRole("button")[5].getAttribute("aria-pressed")).toBe("true");
-    expect(within(flowers).getAllByRole("button")[0].getAttribute("aria-label")).toMatch(/, shown beside it$/);
+    expect(within(flowers).getByRole("button", { name: /^[\w ]+, \d of \d on the left, \d of \d on the right, shown beside it$/ })).toBe(within(flowers).getAllByRole("button")[0]);
     fireEvent.change(document.getElementById("compare-round")!, { target: { value: papa[1].sessionId } });
     // The newer of the two moves to the right.
     expect(Array.from(document.querySelectorAll("figure select")).map((s) => s.id)).toEqual(["show-round", "compare-round"]);
