@@ -46,4 +46,4 @@ The build reads every page. It stops, with the name of the file, at a link or a 
 
 ## Two words to know
 
-**Logic proven** means that tests or a simulator show it works. **Feel unproven** means that only real people can tell, and none have yet.
+**Logic proven** means that tests or a simulator show it works. **Feel unproven** means that only real people can tell. The [first pilot](https://purna.byharsh.cv/pilot) with them is in preparation.

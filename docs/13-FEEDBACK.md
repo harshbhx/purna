@@ -7,7 +7,7 @@ Purna is made by an engineering student, not a clinician. So before asking anyon
 - **19** merged changes came from what they said.
 - **0** endorsements asked for.
 
-Their words are shortened and put in ours. This is feedback on a design, not an endorsement: nobody has tried Purna with patients yet. A person is named only with their written permission, and described by role until then. The same list, easier to read, is on [the About page](https://purna.byharsh.cv/about#feedback).
+Their words are shortened and put in ours. This is feedback on a design, given before any pilot, and not an endorsement. The first pilot is in preparation. A person is named only with their written permission, and described by role until then. The same list, easier to read, is on [the About page](https://purna.byharsh.cv/about#feedback).
 
 ## What they said, and what changed
 

@@ -112,7 +112,7 @@ The whole list is in `docs/laptop/LENS-CHECK.md`. The short one:
 
 ## 6. What tests can't tell
 
-Automatic tests can't say how any of this feels, and nothing here has been tried by someone with neglect. Still to check, on the real thing:
+Automatic tests can't say how any of this feels. Purna has been tested so far only with simulated players, and the first pilot with people who have neglect is in preparation. Still to check, on the real thing:
 
 - **A Meta Quest 3 or 3S:** the words' size, where the lamps sit on a real table, pinching from a chair, a fingertip on the shelf's buttons, the bell's direction, the frame rate, comfort over a few minutes.
 - **A Samsung Galaxy XR:** whether `/xr` opens at all.

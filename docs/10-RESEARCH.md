@@ -88,7 +88,7 @@ Last updated: 30 Nov 2026.
 
 ## 7b. Expert feedback (personal communications)
 
-Replies to our questions by email. Each changed the design; none is an endorsement, and nobody has tried Purna with patients. Named only with permission.
+Replies to our questions by email. Each changed the design. It's feedback on a design, given before any pilot, and none of it is an endorsement. Named only with permission.
 
 | ID | What they said | From | What Purna does |
 |---|---|---|---|
