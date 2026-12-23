@@ -60,7 +60,11 @@ export class Surface {
   }
 }
 
-const BLOOM_S = 1.9; // the eight petals, one after another: the right side first, and last the side that's missed
+/** When each petal opens: the four on the right, a breath, then the four on the left in marigold. */
+const PETAL_S = 0.21, BREATH = 0.25;
+const opensAt = (k: number) => 0.15 + k * PETAL_S + (k >= 4 ? BREATH : 0);
+/** Every petal is open. */
+export const BLOOM_S = opensAt(7) + CALM;
 
 /** The corners and Purna's flower, lying on the table. */
 export class PlaceMark {
@@ -68,6 +72,7 @@ export class PlaceMark {
   private petals: { obj: SceneObject; paint: Material; glow: Material; light: SceneObject; lit: boolean }[] = [];
   private cornerPaint: Material;
   private t = 0;
+  private asked = -1; // seconds since somebody was asked for their table
   private opening = -1;
   private filled = 0;
   constructor(parent: SceneObject, private kit: KitAssets) {
@@ -85,6 +90,8 @@ export class PlaceMark {
     }
     this.update(0);
   }
+  /** Shows how much room it takes: the corners come in with the question. */
+  ask() { if (this.asked < 0) this.asked = 0; }
   /** The petals open outward one after another, from the right round to the left. */
   open() { if (this.opening < 0) this.opening = 0; }
   get opened(): boolean { return this.opening >= 1; }
@@ -92,11 +99,14 @@ export class PlaceMark {
   fill(progress: number) { this.filled = progress; }
   update(dt: number) {
     this.t += dt;
+    if (this.asked >= 0) this.asked += dt;
     if (this.opening >= 0) this.opening = Math.min(1, this.opening + dt / 0.9);
-    const still = this.kit.still, breath = Math.sin((this.t * Math.PI * 2) / 3.2), size = cm(6.4, 80), going = Math.max(0, this.opening), corner = smooth((this.t - 0.4) / CALM);
+    const still = this.kit.still, breath = Math.sin((this.t * Math.PI * 2) / 3.2), size = cm(6.4, 80), going = Math.max(0, this.opening), corner = smooth(this.asked / CALM);
+    // Once it's all open, one swell of light: it's ready.
+    const swell = still ? 0 : 0.35 * Math.sin(Math.PI * Math.max(0, Math.min(1, (this.t - BLOOM_S + 0.15) / 0.9)));
     tint(this.cornerPaint, MARIGOLD, 0.95 * corner * (1 - smooth(going)));
     this.petals.forEach((p, k) => {
-      const come = ease((this.t - (k * BLOOM_S) / 9) / CALM), o = this.opening < 0 ? 0 : Math.max(0, Math.min(1, this.opening * 1.9 - k * 0.12)), out = ease(o);
+      const come = ease((this.t - opensAt(k)) / CALM), o = this.opening < 0 ? 0 : Math.max(0, Math.min(1, this.opening * 1.9 - k * 0.12)), out = ease(o);
       const s = size * (still ? 1 : (1 + 0.045 * breath) * (1 + 1.6 * out)), a = (k + 0.5) * (Math.PI / 4), away = still ? 0 : size * 1.1 * out, held = smooth(this.filled * 8 - k);
       for (const [obj, up] of [[p.obj, 0.12], [p.light, 0.06]] as [SceneObject, number][]) {
         obj.getTransform().setLocalScale(new vec3(s, s, still ? s : s * (0.15 + 0.85 * come)));
@@ -105,7 +115,7 @@ export class PlaceMark {
       // While it fills, the petals still to come wait dimmer.
       const colour = p.lit || held > 0.5 ? MARIGOLD : LILAC, there = smooth(come) * (1 - smooth(o)) * (this.filled > 0.04 ? 0.35 + 0.65 * held : 1);
       tint(p.paint, colour, (p.lit || held > 0.5 ? 1 : 0.85) * there);
-      tint(p.glow, colour, (0.55 + (still ? 0 : 0.25 * breath)) * there);
+      tint(p.glow, colour, Math.min(1, 0.55 + (still ? 0 : 0.2 * breath) + swell) * there);
     });
   }
 }

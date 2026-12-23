@@ -31,8 +31,9 @@ import { TableAssets, ThingView } from "./ThingView";
 /** Where in the loop somebody is. */
 export type Screen = "none" | "place" | "choose" | "learn" | "round" | "paused" | "replay" | "feel" | "rest" | "flower" | "bye";
 
-/** The name and what it's for, while the flower opens on the table. A pinch goes straight on. */
-const HELLO_S = 2.8;
+/** The name and what it's for, while the flower opens on the table: about a second and a half to read them once it's open. A pinch
+ *  goes straight on. */
+const HELLO_S = 3.8;
 /** After this long without a pinch, the first screen offers look and hold as well. */
 const OFFER_HOLD_S = 10;
 /** No frame for this long means the glasses were put down or their menu was open: the round waits. */
@@ -352,7 +353,7 @@ export class PurnaController extends BaseScriptComponent {
     this.placingFor = 0;
     this.surface = new Surface();
     if (this.stage) this.mark = new PlaceMark(this.stage, this.kit);
-    if (this.shelf) this.shelf.show({ title: SAY.purna, line: SAY.tagline, big: true });
+    if (this.shelf) this.shelf.show({ title: SAY.purna, line: SAY.tagline, big: true, pause: 0.7 });
     this.catchPinches();
   }
   /** While placing, a pinch counts wherever the hand points: big clear targets stand behind and under everything. */
@@ -407,7 +408,10 @@ export class PurnaController extends BaseScriptComponent {
     const before = this.placingFor;
     this.placingFor += dt;
     if (!this.shelf) return;
-    if (before < HELLO_S && this.placingFor >= HELLO_S) this.shelf.show({ title: SAY.place, line: this.byLook ? SAY.placeLook : SAY.placeHow });
+    if (before < HELLO_S && this.placingFor >= HELLO_S) {
+      this.shelf.show({ title: SAY.place, line: this.byLook ? SAY.placeLook : SAY.placeHow });
+      this.mark.ask();
+    }
     if (!this.byLook && before < OFFER_HOLD_S && this.placingFor >= OFFER_HOLD_S) this.shelf.reline(SAY.placeHold);
   }
 
