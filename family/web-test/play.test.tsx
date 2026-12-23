@@ -200,7 +200,7 @@ describe("a round in the browser", () => {
     render(<SiteProvider first={text}><Play /></SiteProvider>);
     expect(screen.getByRole("heading", { level: 1, name: "Encuentra las lámparas enteras." })).toBeTruthy();
     await click("play-start");
-    expect(within(table()).getAllByRole("button", { name: "Entero" }).length).toBeGreaterThan(0);
+    expect(within(table()).getAllByRole("button", { name: "Entera" }).length).toBeGreaterThan(0);
     await finish();
     await click("comfort-tired");
     expect(document.getElementById("play-measures")!.textContent).toContain("Cómo se sintió");
