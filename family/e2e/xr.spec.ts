@@ -41,6 +41,8 @@ const onShelf = (x: number, up: number) => cm(x, -28.8 + up, -96.5 - up * 0.15);
 const MIDDLE = onShelf(0, 7.8), FINISH = onTable(44, 18.5, 3.2);
 /** While choosing, the shelf hangs higher, clear of the chosen thing in front of it; and a little higher over the lesson's lamps. */
 const START = onShelf(0, 17), SIDE = onShelf(23, 17), GOT_IT = onShelf(0, 11.4);
+/** The rule is there to be tried: the whole one on the side they notice, and the broken one across from it. */
+const TRY = onTable(17, 0, 4), LEAVE = onTable(-17, 0, 4);
 /** One of the five things to choose from: 0 is the lamp in the middle, and 2 the apple, furthest toward the side they notice. */
 const THING = (slot: number) => onTable(slot * 18.8, -4 + slot * slot * 2.7, 5);
 
@@ -79,6 +81,8 @@ async function enter(page: Page, words: string) {
   await expect(page.locator("#xr-live")).toBeVisible();
   await says(page, words);
 }
+/** Picks the whole one in the lesson, until it's lit and the button that goes on has come. */
+const tried = (page: Page, act: () => Promise<unknown>) => expect(async () => { await act(); await expect(page.locator("#xr-ok")).toBeVisible({ timeout: 2500 }); }).toPass({ timeout: 45_000 });
 const once = (project: string) => test.skip(project === "phone", "the headset emulator runs once, at desktop size");
 
 test("without a headset, /xr says where to open it and offers the round on this screen", async ({ page }) => {
@@ -110,7 +114,15 @@ test("a sitting of two rounds with a controller, never leaving the headset, then
 
   // Lamps stand in the middle, chosen already, right under Start.
   await until(page, "Leave the broken ones. Find the whole ones.", () => point(page, START)); // the rule, before the first round only
+  // It says how, and waits for them to do it. The broken one only ticks.
+  await expect(page.locator("#xr-detail")).toHaveText("Try it. Point at the whole one and pull the trigger.");
+  await page.waitForTimeout(800);
+  await point(page, LEAVE);
+  await page.waitForTimeout(1500);
+  await expect(page.locator("#xr-ok")).toHaveCount(0);
+  await tried(page, () => point(page, TRY));
   await until(page, "Find the whole lamps.", () => point(page, GOT_IT));
+  await expect(page.locator("#xr-detail")).toHaveText("Point at each one and pull the trigger.");
   await expect(page.locator("#xr-count")).toHaveText("0 of 8 found");
 
   // Finish at once: the round is kept, and nothing is asked twice.
@@ -141,7 +153,8 @@ test("a sitting of two rounds with a controller, never leaving the headset, then
 
   // Someone who's tired gets Done in the middle, and the page has nothing left to ask.
   await expect(page.locator("#xr-detail")).toHaveText("Thanks for saying. Rest now.");
-  await point(page, onShelf(0, 17.8)); // "Another round" is too long to stand beside it, so it stands under it
+  await until(page, "Stay sitting for two minutes.", () => point(page, onShelf(0, 17.8))); // "Another round" is too long to stand beside it, so it stands under it
+  await expect(page.locator("#xr-detail")).toHaveText("Then get up slowly.");
   await expect(page.locator("#result-h")).toHaveText(new RegExp(whole.x < 0 ? "1 of . on the left" : "1 of . on the right"), { timeout: 20_000 });
   await expect(page.getByRole("heading", { name: "How did that feel?" })).toHaveCount(0);
   await expect(page.locator("#xr-replay canvas")).toBeVisible();
@@ -174,6 +187,7 @@ test("a check: what it is, the rule again, forty lamps and no hint however long 
   await until(page, "Time for a check.", () => pull(page));
   await expect(page.locator("#xr-detail")).toHaveText("This time no bell rings. Press Done when you think you’ve found them all.");
   await until(page, "Leave the broken ones. Find the whole ones.", () => point(page, START));
+  await tried(page, () => point(page, TRY));
   await until(page, "Find the whole lamps.", () => point(page, GOT_IT));
   await expect(page.locator("#xr-count")).toHaveText("0 of 20 found");
   await expect(page.locator("#xr-finish")).toHaveText("Done");
@@ -210,6 +224,7 @@ test("with hands: a pinch from afar chooses apples and the other side, and closi
   await expect(page.locator("#xr-side")).toHaveText("They miss: Left");
   await expect(async () => { await aim(page, THING(2), "hands"); await pinch(page); expect(await page.evaluate(() => JSON.parse(localStorage.getItem("purna.settings")!).theme)).toBe("apples"); }).toPass({ timeout: 40_000 });
   await until(page, "Leave the broken ones. Find the whole ones.", async () => { await aim(page, START, "hands"); await pinch(page); }); // a new thing, so the rule again
+  await tried(page, async () => { await aim(page, TRY, "hands"); await pinch(page); });
   await until(page, "Find the whole apples.", async () => { await aim(page, onShelf(0, 16), "hands"); await pinch(page); }); // apples are tall
   await page.evaluate(() => void window.__iwer.activeSession.end());
   await expect(page.getByRole("heading", { name: "How did that feel?" })).toBeFocused({ timeout: 20_000 });

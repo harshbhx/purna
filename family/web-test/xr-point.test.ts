@@ -183,6 +183,13 @@ describe("look and hold", () => {
     expect(pressed).toHaveLength(1);
   });
 
+  it("says what it's on already, so a look that slips off its edge can be forgiven", () => {
+    const asked: (string | undefined)[] = [], find = aim.find as unknown as (o: Vector3, d: Vector3, hit: object) => void;
+    gaze = new Gaze(sheet, cursors, { dot: () => {} } as unknown as Pointing, { ...aim, find: (o: Vector3, d: Vector3, hit: object, held?: string) => { asked.push(held); find(o, d, hit); } } as unknown as Aim, { button: 2, thing: 1.5 });
+    id = "item:3"; button = false; look(0.04);
+    expect(asked).toEqual(["", "item:3"]);
+  });
+
   // A hint comes every six seconds, and its words once held Finish back again each time.
   it("Finish isn't held back by a hint's words", () => {
     id = "finish"; lying = true;

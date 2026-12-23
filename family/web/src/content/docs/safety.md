@@ -70,6 +70,7 @@ These versions are still being tested. When you use one:
 - Follow its maker's own safety advice, such as [Snap's for Spectacles](https://support.spectacles.com/hc/en-us/articles/26661227553300-Safety-Warnings-Spectacles-24). Snap advises asking a doctor first for anyone who is pregnant, or has a serious medical, vision or psychiatric condition.
 - Keep it at a distance from pacemakers, hearing aids, insulin pumps and other medical devices, and stop if you notice any interference.
 - Put it on and take it off sitting down, and keep pets and people out of reach.
+- **When it comes off, stay sitting for two minutes,** then get up slowly. People can sway a little more for a minute or two after a headset, and someone with neglect falls more easily to begin with.
 - Don't use it for long stretches, or in the heat.
 
 ## How Purna is made to be gentle
@@ -95,3 +96,4 @@ Please tell us, even if nothing happened: [Report a problem](report.md). For any
 - [Snap: safety warnings for Spectacles](https://support.spectacles.com/hc/en-us/articles/26661227553300-Safety-Warnings-Spectacles-24), and [who can use them](https://support.spectacles.com/hc/en-us/articles/30247528956052-Age-Restrictions).
 - [W3C: the limit of three flashes a second](https://www.w3.org/WAI/WCAG20/Understanding/three-flashes-or-below-threshold).
 - [Seizures after a stroke, a review of 128 studies, 2023](https://doaj.org/article/61eb6837ea194f9a896517436d04e9a0).
+- [How older women stood after 20 minutes in a headset, 2021](https://www.academia.edu/45111503/Altered_postural_stability_in_elderly_women_following_a_single_session_of_head_mounted_display_virtual_reality), and [falls in hospital, with and without neglect](https://pmc.ncbi.nlm.nih.gov/articles/PMC4519421).
