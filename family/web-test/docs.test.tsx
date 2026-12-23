@@ -123,8 +123,8 @@ describe("the front page of help", { timeout: 30_000 }, () => {
   });
 
   it.each([
-    ["half plate", "/guides/eating-half-the-plate"], ["driving", "/guides/a-safer-home"], ["password", "/docs/security"], ["hemianopia", "/docs/glossary#hemianopia"],
-    ["why does he only eat half his plate?", "/guides/eating-half-the-plate"], ["how do i delete my data", "/docs/privacy#delete-everything"], ["can she drive", "/guides/a-safer-home"], ["what is neglect", "/guides/what-is-spatial-neglect"], ["he says he's fine", "/guides/when-they-dont-know"], ["the camera doesn't work", "/docs/trouble"],
+    ["half plate", "/guides/eating-half-the-plate"], ["driving", "/guides/driving-with-neglect"], ["password", "/docs/security"], ["hemianopia", "/docs/glossary#hemianopia"],
+    ["why does he only eat half his plate?", "/guides/eating-half-the-plate"], ["how do i delete my data", "/docs/privacy#delete-everything"], ["can she drive", "/guides/driving-with-neglect"], ["what is neglect", "/guides/what-is-spatial-neglect"], ["he says he's fine", "/guides/when-they-dont-know"], ["the camera doesn't work", "/docs/trouble"],
     ["cost", "/docs/overview"], ["seizure", "/docs/safety"], ["no sound", "/docs/trouble"],
     ["how long does it last", "/guides/how-long-does-neglect-last"], ["will he get better?", "/guides/how-long-does-neglect-last"],
     ["she forgets her left arm", "/guides/forgetting-one-side-of-the-body"], ["shaving", "/guides/forgetting-one-side-of-the-body"],
