@@ -71,6 +71,13 @@
   .rs-axis > :nth-child(odd) { display: none; }
 }
 
+/* What it all comes to, in five lines. */
+.rr-short { margin: 0; padding: 0; list-style: none; font-size: 20px; line-height: 1.45; }
+.rr-short li { padding: 15px 0; border-top: 2px solid var(--border); }
+.rr-short li:first-child { padding-top: 0; border-top: 0; }
+.rr-short a { padding-block: 9px; font-weight: 600; }
+@media (min-width: 768px) { .rr-short { font-size: 22px; } }
+
 /* Tables: lines, not cages. On a phone the rows of a wide one stand by themselves, the column's name in front of each number. */
 .rr-more > summary { display: inline-flex; min-height: 48px; align-items: center; font-size: 18px; font-weight: 600; color: var(--link); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; cursor: pointer; list-style: none; }
 .rr-more > summary::-webkit-details-marker { display: none; }

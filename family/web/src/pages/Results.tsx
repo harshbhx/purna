@@ -72,6 +72,19 @@ export function Results() {
         <Button asChild size="xl" variant="outline"><a href="#yourself">Get the data</a></Button>
       </PageHead>
 
+      <section aria-labelledby="short-h" className="wrap pb-16 md:pb-24">
+        <div className="grid gap-x-16 gap-y-7 border-t-2 border-border pt-10 lg:grid-cols-[1fr_2fr] lg:pt-12">
+          <div><h2 id="short-h" className="display m-0 text-[clamp(30px,3.6vw,44px)]">In short</h2><p className="m-0 mt-3 text-[18px] text-muted-foreground">All of it simulated.</p></div>
+          <ul className="rr-short">
+            <li><a href="#five">Five ways to search one table</a> look different, and you can watch them side by side.</li>
+            <li><a href="#measures">No measure catches everyone.</a> The {inWords(MEASURES.length)} of them together do.</li>
+            <li><a href="#check">A check says the same</a> on any of its four tables. Between two checks, a difference of {inWords(middle.needs)} lamps begins to mean something.</li>
+            <li><a href="#wrong">{oneIn(falseIn(still) / FAMILIES)} simulated families is told</a>, after {inWords(ROUNDS)} rounds, that something changed when nothing had.</li>
+            <li><a href="#yourself">Anyone can do all this again.</a> It takes one script, and gives the same numbers every time.</li>
+          </ul>
+        </div>
+      </section>
+
       <Panel on="night" id="five" labelledBy="five-h">
         <H2 id="five-h">Five ways to search one table</H2>
         <Lede className="mt-6">Light every whole lamp, leave the broken ones. Five simulated players do that on the same table, and each of the last four gives itself away somewhere. Press play to watch them, {inWords(SPEED)} times as fast.</Lede>

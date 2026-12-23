@@ -132,6 +132,12 @@ describe("the words agree with the numbers", () => {
     expect(NAMES.filter((_, i) => s.typical[i] >= CAUGHT).map((p) => p.id).sort()).toEqual([...STANDS_OUT[id]].sort());
   });
 
+  it("no measure catches everyone, and together they do", () => {
+    const others = NAMES.slice(1).map((p) => p.id), caught = DATA.spread.map((s) => others.filter((_, i) => s.typical[i + 1] >= CAUGHT));
+    expect(Math.max(...caught.map((c) => c.length))).toBeLessThan(others.length);
+    expect(new Set(caught.flat())).toEqual(new Set(others));
+  });
+
   it("the measures it calls useless are, and the ones it trusts can be", () => {
     const at = (pair: string, m: MeasureId) => outOf100(DATA.apart.find((a) => a.id === pair)!.right[MEASURES.findIndex((x) => x.id === m)]);
     expect(stepOf(at("object", "left"))).toBe(3);
@@ -204,6 +210,14 @@ describe("the page", () => {
     expect(top).toContain("How people search, only people can show. The first pilot with people who have neglect is in preparation.");
     expect(words()).toContain("First pilot in preparation.");
     expect(screen.getByRole("link", { name: "Read the plan" }).getAttribute("href")).toBe("/pilot");
+  });
+
+  it("begins with what it all comes to, and each line leads to its part of the page", () => {
+    const short = screen.getByRole("region", { name: "In short" }), links = within(short).getAllByRole("link");
+    expect(short.textContent).toContain("All of it simulated.");
+    expect(links).toHaveLength(5);
+    for (const a of links) expect(document.querySelector(`section${a.getAttribute("href")}`), a.textContent!).toBeTruthy();
+    expect(short.textContent).toContain(`${oneIn((saidBy(runOf(0), "family").more + saidBy(runOf(0), "family").less) / FAMILIES)} simulated families is told`);
   });
 
   it("claims nothing about people, and keeps to the brand's words", () => {
