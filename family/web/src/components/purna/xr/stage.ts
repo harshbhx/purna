@@ -76,9 +76,10 @@ export type Touch = (id: string, x: number, y: number, z: number, r: number) => 
 /** 1 when the side they notice is the right, -1 when it's the left: what they need stands in the middle or over there. */
 export const noticed = (side: Side): 1 | -1 => (side === "R" ? -1 : 1);
 
-/** Through a phone the view is narrow: what people choose from is this much smaller and closer together, so all five fit. */
+/** How much smaller and closer together what people choose from is, so that all five are in view at once. A phone is held
+ *  nearer than eyes would be, and its own words lie over the picture, so it never gets the full size. */
 const PHONE = 0.6;
-export const closeness = (s: Stage): number => (s.phone ? PHONE : s.fit.close);
+export const closeness = (s: Stage): number => (s.phone ? Math.min(PHONE, s.fit.close) : s.fit.close);
 
 /** On clear lenses everything stands in plain daylight: what isn't light there isn't there at all. */
 export const CLEAR: Omit<Mood, "pool"> = { day: 0.5, moon: 0, clear: 0.34 };

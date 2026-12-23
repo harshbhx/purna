@@ -45,7 +45,7 @@ describe("a headset's view", () => {
   it("changes nothing where there's room for everything", () => {
     const f = fitOf(viewOf(VIEWS.wide));
     expect(degFor(f.wide, AWAY)).toBeCloseTo(46, 6);
-    expect([f.big, f.close]).toEqual([1, 1]);
+    expect([f.big, f.close, f.flower]).toEqual([1, 1, 1]);
   });
   it("brings things closer together in a narrow one, and makes letters bigger in a coarse one", () => {
     expect(fitOf(viewOf(VIEWS.small)).close).toBeCloseTo(0.4, 1);
@@ -63,6 +63,14 @@ describe("a headset's view", () => {
   it("has all five things to choose from in view at once, even in the narrowest", () => {
     // The last mat ends 46.2 cm from the middle, and someone looking down at it is 70 cm away.
     for (const [name, eyes] of Object.entries(VIEWS)) { const v = viewOf(eyes), half = 70 * Math.tan((v.wide * Math.PI) / 360); expect(46.2 * fitOf(v).close, name).toBeLessThan(half * 0.95); }
+  });
+  it("shows the whole flower to both eyes, and its counts with it, in the narrowest too", () => {
+    for (const [name, eyes] of Object.entries({ ...VIEWS, phone: [eye(16.5, 16.5, 34, 34)] })) {
+      const v = viewOf(eyes), half = 70 * Math.tan((v.wide * Math.PI) / 360) - (v.eyes > 1 ? 3.2 : 0), k = fitOf(v).flower;
+      expect(17 * k, name).toBeLessThan(half - 3.5);
+      expect(k, name).toBeGreaterThanOrEqual(0.6);
+    }
+    expect(fitOf(viewOf(VIEWS.tall)).flower).toBe(1);
   });
 });
 
