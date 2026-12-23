@@ -113,7 +113,8 @@ export function SettingsSheet({ open, onOpenChange, value, onChange, live = fals
             {Pick({ k: "neglect", title: "Feel neglect", help: <>A rough idea, not how every person has it. <b className="font-semibold text-foreground">Mild:</b> the {sw} of whatever you look at fades, and your view keeps sliding back to the {other}. <b className="font-semibold text-foreground">Strong:</b> the {sw} half of each {ob.one} slips away too, and the bell from the {sw} is faint.</>, options: [["off", "Off"], ["mild", "Mild"], ["strong", "Strong"]] })}
           </div>}
         </div>
-        <div className="sticky bottom-0 mt-auto flex flex-wrap items-center gap-3 border-t border-border bg-card px-5 py-4 sm:px-8">
+        {/* Over everything that scrolls behind it: the pictures' own buttons are lifted, and would take a tap meant for Done. */}
+        <div className="sticky bottom-0 z-20 mt-auto flex flex-wrap items-center gap-3 border-t border-border bg-card px-5 py-4 sm:px-8">
           <Button id="settings-done" size="lg" onClick={() => onOpenChange(false)}>Done</Button>
           {!usual && <Button id="settings-usual" variant="ghost" onClick={() => onChange({ ...USUAL, practice: value.practice })}><RotateCcw />Back to the usual settings</Button>}
         </div>
