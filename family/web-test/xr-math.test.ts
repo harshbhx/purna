@@ -1,7 +1,7 @@
 // The headset view's sums: where the table and the shelf stand, which way the head points, and what a ray meets.
 import { Matrix4, Quaternion, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
-import { meetsBall, meetsPanel, overPanel } from "@/components/purna/xr/aim";
+import { meetsPanel, overPanel } from "@/components/purna/xr/aim";
 import { couldBeTable, handOf, headingOf, headYawDeg, placeInFront, placeOnSurface, shelfFrame, Stillness, tableFrame, tablePoint, wrap } from "@/lib/xr-math";
 
 const turn = (deg: number) => new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), (deg * Math.PI) / 180);
@@ -146,12 +146,6 @@ describe("tableFrame", () => {
 
 describe("what a ray meets", () => {
   const o = new Vector3(0, 0, 0), ahead = new Vector3(0, 0, -1), f = new Matrix4().makeTranslation(0, 0, -100);
-  it("a ball: how far, and nothing beside it or behind", () => {
-    expect(meetsBall(o, ahead, 0, 0, -50, 4)).toBeCloseTo(46);
-    expect(meetsBall(o, ahead, 3, 0, -50, 4)).toBeGreaterThan(46);
-    expect(meetsBall(o, ahead, 5, 0, -50, 4)).toBe(-1);
-    expect(meetsBall(o, ahead, 0, 0, 50, 4)).toBe(-1);
-  });
   it("a button: only over its face", () => {
     expect(meetsPanel(o, ahead, f, 0, 0, 0, 8, 4)).toBeCloseTo(100);
     expect(meetsPanel(o, ahead, f, 7, 3, 0, 8, 4)).toBeCloseTo(100);

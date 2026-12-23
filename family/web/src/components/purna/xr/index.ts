@@ -10,6 +10,7 @@
 // Rules, as on the Lens: during a round there's nothing in view but the table: no score, no timer, and nothing ever points
 // at one thing on it. Every sound also shows as words. Nothing is fixed to the head. The light never flickers.
 import { AudioContext as ThreeAudioContext, Color, Group, Matrix4, PerspectiveCamera, Quaternion, Scene, Vector3, type Vector4 } from "three";
+import { Meant } from "../../../../../../Assets/Scripts/Core/Aim";
 import type { PurnaEngine } from "../../../../../../Assets/Scripts/Core/PurnaEngine";
 import { DWELL_S, NEAR_FIELD, type Comfort, type Hand, type Theme, type Side } from "../../../../../../Assets/Scripts/Core/PurnaTypes";
 import type { Lang } from "@/lib/lang";
@@ -21,7 +22,6 @@ import { Pace } from "@/lib/xr-pace";
 import type { HeadsetReport } from "@/lib/xr-report";
 import { followsEyes } from "@/lib/xr-support";
 import { fitOf, USUAL_FIT, USUAL_VIEW, viewOf } from "@/lib/xr-view";
-import { Meant } from "./aim";
 import { Choosing, Lesson } from "./choosing";
 import { Flower, lying } from "./flower";
 import { Hands } from "./hands";
@@ -151,7 +151,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second): Promise<XrH
   spot.add(table.group);
   table.group.position.set(NEAR_FIELD.centerX, NEAR_FIELD.centerY, NEAR_FIELD.centerZ);
   scene.add(room, spot);
-  const flat = new Marks(sheet, 160, 2), slabs = new Slabs(8, 3), over = new Marks(sheet, 40, 4), cursors = new Marks(sheet, 8, 9, false);
+  const flat = new Marks(sheet, 160, 2), slabs = new Slabs(8, 3, adds), over = new Marks(sheet, 40, 4), cursors = new Marks(sheet, 8, 9, false);
   table.group.add(flat.mesh);
   room.add(slabs.mesh, over.mesh, cursors.mesh);
 

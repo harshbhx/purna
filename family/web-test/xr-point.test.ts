@@ -1,55 +1,12 @@
-// Pointing and pressing in a headset, with stand-ins for its hands: which thing a ray means, hands that go out of sight,
-// hands that only rest, a tap on the button that lies on the table, and look and hold that never presses by accident.
+// Pointing and pressing in a headset, with stand-ins for its hands: hands that go out of sight, hands that only rest, a tap on
+// the button that lies on the table, and look and hold that never presses by accident. Which thing a ray means is the engine's
+// rule (tools/test/aim.test.ts).
 import { Group, Quaternion, Vector3, type XRTargetRaySpace } from "three";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { PurnaEngine } from "../../Assets/Scripts/Core/PurnaEngine";
-import type { Preset } from "../../Assets/Scripts/Core/PurnaTypes";
-import { aside, Meant, meetsBall } from "@/components/purna/xr/aim";
+import { Meant } from "../../Assets/Scripts/Core/Aim";
 import type { Marks } from "@/components/purna/xr/marks";
 import { Gaze, Pointing, type Aim, type Input } from "@/components/purna/xr/pointing";
 import type { Sheet } from "@/components/purna/xr/sheet";
-
-describe("which thing on the table a ray means", () => {
-  it("is the one it passes closest to, and not a nearer one it only brushes", () => {
-    const o = new Vector3(0, 0, 0), d = new Vector3(0, 0, -1), m = new Meant();
-    m.try("near", o, d, 4, 0, -40, 5);
-    expect(m.id).toBe("near");
-    m.try("aimed at", o, d, 0.4, 0, -80, 5);
-    expect(m.id).toBe("aimed at");
-    m.try("missed", o, d, 9, 0, -30, 5);
-    expect(m.id).toBe("aimed at");
-    m.again();
-    expect(m.id).toBe("");
-    expect(aside(o, d, 3, 0, -30)).toBeCloseTo(0.1, 9);
-    expect(aside(o, d, 3, 0, 30)).toBe(Infinity);
-  });
-
-  /** How many whole lamps light when a hand beside the chest points at each, with a degree of wobble. `low`: how far the table
-   *  is below the eyes (cm). */
-  function hits(preset: Preset, low: number, pick: (o: Vector3, d: Vector3, all: { id: string; x: number; y: number; z: number; r: number }[]) => string) {
-    let seed = 7, good = 0, all = 0;
-    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647), wobble = () => (rnd() + rnd() + rnd() - 1.5) * 2 * Math.tan(Math.PI / 180);
-    for (let s = 1; s <= 24; s++) {
-      const e = new PurnaEngine({ preset, seed: s }), items = e.items("near"), balls = items.map((i) => ({ id: String(i.id), x: i.x, y: -low + 1.2, z: -65 + i.u, r: i.sizeCm / 2 + 1.2 })), o = new Vector3(17, -20, -30);
-      items.forEach((it, i) => {
-        if (it.kind !== "whole") return;
-        const b = balls[i], to = new Vector3(b.x, b.y, b.z).sub(o), far = to.length();
-        to.add(new Vector3(wobble() * far, wobble() * far, wobble() * far)).normalize();
-        all++;
-        if (pick(o, to, balls) === b.id) good++;
-      });
-    }
-    return good / all;
-  }
-  const meant = (o: Vector3, d: Vector3, all: { id: string; x: number; y: number; z: number; r: number }[]) => { const m = new Meant(); for (const b of all) m.try(b.id, o, d, b.x, b.y, b.z, b.r); return m.id; };
-  const first = (o: Vector3, d: Vector3, all: { id: string; x: number; y: number; z: number; r: number }[]) => all.map((b) => ({ id: b.id, far: meetsBall(o, d, b.x, b.y, b.z, b.r) })).filter((b) => b.far >= 0).sort((a, b) => a.far - b.far)[0]?.id ?? "";
-  // 30 cm: the evening room's table, and one set in the air. 45 cm: a real one, from a chair. On the hardest level the lamps
-  // stand so close that a degree of wobble is a third of the way to the next.
-  it.each([["easy", 30, 0.95], ["standard", 30, 0.95], ["hard", 30, 0.95], ["dense", 30, 0.9], ["easy", 45, 0.98], ["standard", 45, 0.98], ["dense", 45, 0.95]] as [Preset, number, number][])("so a hand lights the lamp it's aimed at: %s, a table %i cm below the eyes", (preset, low, least) => {
-    expect(hits(preset, low, meant)).toBeGreaterThan(least);
-  });
-  it("which the first one met wouldn't be, on a table that high", () => expect(hits("standard", 30, first)).toBeLessThan(0.6));
-});
 
 // ---- a hand, a table and two buttons, without a headset -----------------------------------------------------------------
 const mark = (): unknown => new Proxy({}, { get: (_, k) => (k === "then" ? undefined : () => mark()) });

@@ -47,14 +47,16 @@ export interface Fit {
 
 /** The shelf never takes more than 46 degrees, however wide the view, and leaves an edge free in a narrow one. */
 const MOST_WIDE = 46, SHARE = 0.88;
-/** The five things to choose from and their mats, as they were designed, from end to end (degrees). */
-const CHOICES_WIDE = 67;
+/** From the middle to the outer edge of the last of the five things to choose from, as they were designed, and how far away
+ *  they are from someone who looks down at them (cm). All five have to be in view at once, because nobody looks for
+ *  what they don't know is there. */
+const CHOICES_HALF = 46.2, CHOICES_AWAY = 70;
 
 export function fitOf(v: View): Fit {
   const room = Math.min(MOST_WIDE, v.wide * SHARE);
   // Under 13 pixels a degree a capital in a line would be 15 pixels tall or less. Only where there's room for it to grow.
   const big = v.sharp < 13 ? Math.min(1.25, Math.max(1, (v.wide * SHARE) / 34)) : 1;
-  return { wide: cmFor(Math.min(room, (v.wide * SHARE) / big), 100), big, close: Math.min(1, Math.max(0.5, (v.wide * 0.96) / CHOICES_WIDE)) };
+  return { wide: cmFor(Math.min(room, (v.wide * SHARE) / big), 100), big, close: Math.min(1, Math.max(0.38, (Math.tan(v.wide / 2 / DEG) * CHOICES_AWAY * 0.93) / CHOICES_HALF)) };
 }
 
 /** The fit on a view as wide as the design's own. */

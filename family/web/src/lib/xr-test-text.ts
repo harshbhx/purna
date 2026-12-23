@@ -89,7 +89,7 @@ const other: Record<Exclude<Lang, "en">, XrTestText> = {
     },
     link: "Testar primeiro este headset", linkB: "Leva dois minutos, e nada é enviado.",
     h: "Teste este headset.", lede: "Dois minutos, cinco passos curtos. O teste confere o que uma rodada precisa: palavras que dão para ler, apertar, as duas pontas da mesa, som do lado certo e uma imagem estável.", start: "Começar o teste", usual: "Jogar uma rodada em vez disso",
-    readyH: "A Purna funciona neste headset.", soH: "A Purna funciona aqui, com algumas coisas a saber.", notH: "Ainda não está pronto neste headset.",
+    readyH: "O Purna funciona neste headset.", soH: "A Purna funciona aqui, com algumas coisas a saber.", notH: "Ainda não está pronto neste headset.",
     lines: {
       opened: { yes: "Ele abre.", so: "Ele abre, deixando alguns extras de fora." },
       read: { yes: "Dá para ler as palavras.", no: "Não dá para ler bem as palavras. Limpe as lentes, suba ou desça um pouco o headset e teste de novo." },

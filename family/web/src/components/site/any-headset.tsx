@@ -1,0 +1,75 @@
+// Whatever headset someone has. The three kinds there are, at the same moment of the same round; a test of one's own; and the
+// ones whole sittings have been played on in a simulator (data/headsets.json, written by `npm run headsets`).
+import { Check } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import played from "@/data/headsets.json";
+import { fmtDate } from "@/lib/format";
+import { H2, Lede, Panel, Section, Still, Ticks } from "./parts";
+import { useSite } from "./site";
+
+type Opens = "own" | "clear" | "room" | "phone";
+type Press = "hands" | "controllers" | "eyes" | "head" | "tap";
+export interface PlayedOn { id: string; name: string; opens: Opens; presses: Press[]; /** Whole rounds, every lamp found. */ rounds: number }
+const KINDS = ["cameras", "clear", "room"] as const;
+
+export function AnyHeadset() {
+  const { t, lang } = useSite(), d = t.devicesPage, a = d.any, list = played.headsets as PlayedOn[];
+  return (
+    <>
+      <Panel on="night" id="any" labelledBy="any-h">
+        <div className="grid items-end gap-x-16 gap-y-6 lg:grid-cols-[1fr_1.1fr]"><H2 id="any-h">{a.h}</H2><Lede>{a.lede}</Lede></div>
+        <ul className="m-0 mt-12 grid list-none gap-x-5 gap-y-14 p-0 md:mt-16 md:grid-cols-3 lg:gap-x-7">
+          {a.kinds.map((k, i) => (
+            <li key={k.t}>
+              <Still src={`devices/${KINDS[i]}`} alt="" width={1000} height={1250} className="aspect-[4/5] rounded-3xl object-cover lg:rounded-[36px]" />
+              <h3 className="display m-0 mt-6 text-[clamp(23px,2vw,28px)] leading-[1.1] text-balance">{k.t}</h3>
+              <p className="m-0 mt-3 max-w-[40ch] text-[18px] leading-normal text-pretty">{k.b}</p>
+              <p className="m-0 mt-3 text-[16px] text-muted-foreground">{k.which}</p>
+            </li>
+          ))}
+        </ul>
+        <p className="m-0 mt-12 text-[16px] text-muted-foreground">{a.foot}</p>
+      </Panel>
+      <Section id="test" labelledBy="try-h">
+        <div className="grid items-center gap-x-20 gap-y-14 lg:grid-cols-[1.05fr_1fr]">
+          <div>
+            <H2 id="try-h">{d.tryH}</H2>
+            <Lede className="mt-6">{d.tryB}</Lede>
+            <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
+              <Button asChild size="xl"><a href="/xr?test">{d.tryCta}</a></Button>
+              <a href="/docs/headsets" className="text-[18px]">{a.setup}</a>
+            </div>
+          </div>
+          <figure className="m-0">
+            <div className="on-night rounded-[32px] px-7 py-9 sm:px-10 sm:py-11 md:rounded-[40px]">
+              <p className="display m-0 mb-8 max-w-[13ch] text-[clamp(30px,3.1vw,42px)] text-balance">{a.report.h}</p>
+              <Ticks items={a.report.lines} />
+            </div>
+            <figcaption className="mt-4 text-[16px] text-muted-foreground">{a.report.foot}</figcaption>
+          </figure>
+        </div>
+      </Section>
+      <Section labelledBy="played-h" className="pt-0 md:pt-0">
+        <div className="grid items-start gap-x-20 gap-y-10 lg:grid-cols-[1fr_1.35fr]">
+          <div className="lg:sticky lg:top-28">
+            <H2 id="played-h" className="text-[clamp(32px,3.6vw,48px)]">{a.listH}</H2>
+            <Lede className="mt-5">{a.listB}</Lede>
+            <p className="m-0 mt-5 text-[16px] text-muted-foreground">{a.asOf(fmtDate(played.date, { day: "numeric", month: "long", year: "numeric" }, lang))}</p>
+          </div>
+          <ul id="played" className="m-0 flex list-none flex-col border-b-2 border-border p-0">
+            {list.map((h) => (
+              <li key={h.id} className="grid grid-cols-[28px_1fr] items-start gap-x-4 gap-y-1 border-t-2 border-border py-4 sm:grid-cols-[28px_1fr_auto]">
+                <span aria-hidden="true" className="mt-0.5 grid size-7 place-items-center rounded-full bg-marigold text-[#2a1140]"><Check strokeWidth={3} className="size-4" /></span>
+                <div>
+                  <h3 className="m-0 text-[20px] leading-snug font-semibold">{h.name}</h3>
+                  <p className="m-0 mt-0.5 text-[17px] text-muted-foreground">{a.opens[h.opens]}: {h.presses.map((p) => a.presses[p]).join(", ")}</p>
+                </div>
+                <p className="m-0 pt-0.5 text-[17px] text-muted-foreground tabular-nums max-sm:col-start-2">{a.rounds(h.rounds)}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </Section>
+    </>
+  );
+}

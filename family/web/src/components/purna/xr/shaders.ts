@@ -21,7 +21,8 @@ void main(){ vP = position; vN = normal; gl_Position = uVP * vec4(position, 1.);
 /** Where a thing stands, how it's turned, and how far it has risen or sunk. Below the table's top it isn't there.
  *
  *  Clear lenses (uAdds) show things only in the middle of what someone sees, and a whole lamp cut off by that line looks like
- *  a broken one. So there a thing comes into view all at once: when the box round it, flame and all, is inside the line. */
+ *  a broken one. So there a thing comes into view all at once: when the box round it, flame and all, is inside the line.
+ *  Until then it isn't drawn at all, or it would leave a dark hole of its own shape in the lamplight behind it. */
 const STANDING = `
 in vec4 iPlace; in vec4 iState; in vec4 iMove;                       // x, z, size; lit, seen, lean, pointed at; lift, turn
 uniform mat4 uVP; uniform float uAdds; flat out float vWhole;
@@ -59,7 +60,7 @@ void main(){
   p = vec3(ca * p.x - sa * p.y, sa * p.x + ca * p.y, p.z); n = vec3(ca * n.x - sa * n.y, sa * n.x + ca * n.y, n.z);       // a small rock when a broken one is touched
   p.y += abs(sa) * 0.2;
   vP = vec3(iPlace.x, iMove.x, iPlace.y) + p * s; vN = n; vMat = aMat; vChip = aMat.y; vPlace = iPlace; vState = iState;
-  gl_Position = uVP * vec4(vP, 1.); vWhole = whole();
+  gl_Position = uVP * vec4(vP, 1.); vWhole = whole(); if (vWhole < 0.004) gl_Position = vec4(2., 2., 2., 1.);
 }`, shownWhole(MESH).replace(PRECISE, `${PRECISE}
 #define OUTWARD normalize(vec3(vOut.x, 0.0001, vOut.z))
 centroid in vec3 vOut;`).replace("void main(){ lit();", "void main(){ if (vP.y < -0.02) discard; lit();")];
@@ -77,7 +78,7 @@ void main(){
   p = vec3(ca * p.x - sa * p.y, sa * p.x + ca * p.y, p.z); n = vec3(ca * n.x - sa * n.y, sa * n.x + ca * n.y, n.z);
   p.y += abs(sa) * 0.2;
   vP = vec3(iPlace.x, iMove.x, iPlace.y) + p * s; vN = n; vPlace = iPlace; vState = iState;
-  gl_Position = uVP * vec4(vP, 1.); vWhole = whole();
+  gl_Position = uVP * vec4(vP, 1.); vWhole = whole(); if (vWhole < 0.004) gl_Position = vec4(2., 2., 2., 1.);
 }`, shownWhole(HEAD + NOISE + `
 in vec3 vP; in vec3 vN; in vec3 vL; in vec3 vOut; in vec2 vUv; flat in vec4 vPlace; flat in vec4 vState; out vec4 o;
 uniform int uN; uniform vec4 uLamp[${MAX_LIT}]; uniform sampler2D uMap, uBase, uRelief, uRough; uniform vec3 uEye, uBeam; uniform float uMoon, uDay, uGlow, uClear, uWhat;
@@ -138,7 +139,7 @@ void main(){
   float s = iPlace.z, tall = (uKind < 0.5 ? 0.42 : 0.95) * s; vec3 base = vec3(iPlace.x, iMove.x + (uKind < 0.5 ? 0.372 : 0.62) * s, iPlace.y);
   vec3 u = normalize(mix(vec3(0., 1., 0.), uUp, 0.45));
   vL = vec2(p.x * 0.72, mix(-0.3, 1.35, p.y * 0.5 + 0.5)); vLit = iState.x; vSeen = iState.y * up_; vSeed = fract(iPlace.x * 0.37 + iPlace.y * 0.71);
-  gl_Position = uVP * vec4(base + (uRight * vL.x + u * vL.y) * tall, 1.); vWhole = whole();
+  gl_Position = uVP * vec4(base + (uRight * vL.x + u * vL.y) * tall, 1.); vWhole = whole(); if (vWhole < 0.004) gl_Position = vec4(2., 2., 2., 1.);
 }`, shownWhole(FLAMES)];
 
 /** What a lens would add round each flame, laid over everything and never cut by the bowl. */
@@ -149,7 +150,7 @@ void main(){
   float up_ = smoothstep(-2.4, -0.4, iMove.x);
   if (iState.x * iState.y * up_ < 0.02) { gl_Position = vec4(2., 2., 2., 1.); return; }
   float s = iPlace.z; vL = p; vLit = min(iState.x, 1.3) * iState.y * up_;
-  gl_Position = uVP * vec4(vec3(iPlace.x, iMove.x + 0.60 * s, iPlace.y) + (uRight * p.x + uUp * p.y) * s * 1.55, 1.); vWhole = whole();
+  gl_Position = uVP * vec4(vec3(iPlace.x, iMove.x + 0.60 * s, iPlace.y) + (uRight * p.x + uUp * p.y) * s * 1.55, 1.); vWhole = whole(); if (vWhole < 0.004) gl_Position = vec4(2., 2., 2., 1.);
 }`, bare(HEAD) + `
 in vec2 vL; flat in float vLit; flat in float vWhole; out vec4 o;
 void main(){

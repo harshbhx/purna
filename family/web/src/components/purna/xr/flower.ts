@@ -220,7 +220,7 @@ export class Flower {
 
   /** "2 of 6" and its side, lying beside the flower and turned a little toward the person, so they read from the chair. */
   private write(side: 0 | 1, found: number, of: number, down: number) {
-    const { sheet, words, phone, fit } = this.s, c = this.counts[side], ahead = phone ? PHONE : fit.close < 0.8 ? NARROW : null, k = ahead?.k ?? 1, size = COUNT.size * k, small = COUNT.word * k;
+    const { sheet, words, phone, fit } = this.s, c = this.counts[side], ahead = phone ? PHONE : fit.close < 0.75 ? NARROW : null, k = ahead?.k ?? 1, size = COUNT.size * k, small = COUNT.word * k;
     const x = (side ? 1 : -1) * (ahead?.out ?? COUNT.out), front = ahead ? -R - ahead.front : 0, turn = Math.atan2(x, 65) * 0.55, tall = stretch(down, 62), fine = pxPerCm(74);
     const number = sheet.word(words.count(found, of), { face: "display", weight: 820 }, size * fine), word = sheet.word(side ? words.right : words.left, { face: "text", weight: 600 }, small * fine);
     const put = (m: Mark, along: number, up: number, w: number, h: number) => m.at(LYING, x + Math.cos(turn) * along + Math.sin(turn) * up, front + Math.cos(turn) * up - Math.sin(turn) * along, 0.14, w, h, turn).alpha(0);

@@ -48,9 +48,13 @@ describe("a headset's view", () => {
     expect([f.big, f.close]).toEqual([1, 1]);
   });
   it("brings things closer together in a narrow one, and makes letters bigger in a coarse one", () => {
-    expect(fitOf(viewOf(VIEWS.small)).close).toBe(0.5);
-    expect(fitOf(viewOf(VIEWS.tall)).close).toBeCloseTo(0.63, 1);
+    expect(fitOf(viewOf(VIEWS.small)).close).toBeCloseTo(0.4, 1);
+    expect(fitOf(viewOf(VIEWS.tall)).close).toBeCloseTo(0.57, 1);
     expect(fitOf(viewOf(VIEWS.cardboard)).big).toBeGreaterThan(1.1);
+  });
+  it("has all five things to choose from in view at once, even in the narrowest", () => {
+    // The last mat ends 46.2 cm from the middle, and someone looking down at it is 70 cm away.
+    for (const [name, eyes] of Object.entries(VIEWS)) { const v = viewOf(eyes), half = 70 * Math.tan((v.wide * Math.PI) / 360); expect(46.2 * fitOf(v).close, name).toBeLessThan(half * 0.95); }
   });
 });
 
