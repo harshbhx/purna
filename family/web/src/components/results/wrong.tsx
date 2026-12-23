@@ -60,7 +60,7 @@ export const HeardKey = () => <ul className="m-0 flex list-none flex-wrap gap-x-
 export function AllRuns() {
   const level = { home: "Purna’s choice", standard: "Standard" }, heads = ["Really changed", "Level", "An ordinary day", "Family’s page: more, less", "Therapist’s page: more, less", "Either word at least once: family’s, therapist’s", "Any finding about change"];
   return (
-    <table className="rr-table rr-fold">
+    <table className="rr-table rr-fold rr-runs">
       <thead><tr>{heads.map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead>
       <tbody>{DATA.change.map((c) => {
         const f = saidBy(c, "family"), t = saidBy(c, "therapist"), cells = [level[c.level], `${c.wobble} cm`, `${pct(f.more)}, ${pct(f.less)}`, `${pct(t.more)}, ${pct(t.less)}`, `${pct(everSaid(c, "family"))}, ${pct(everSaid(c, "therapist"))}`, `${pct(foundIn(c))}`];
