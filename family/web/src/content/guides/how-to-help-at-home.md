@@ -8,7 +8,7 @@ ground: petal
 description: Where to sit, what to say in place of "look left", what goes on which side of the room, and how to pick the right moment.
 published: 2026-12-23
 reviewed: 2026-12-23
-related: [when-they-dont-know, meals-pills-and-reading, a-safer-home]
+related: [when-they-dont-know, a-safer-home, looking-after-yourself]
 keywords: carer caring husband wife mum dad talk say sit side tv chair tired visitors tips
 ---
 # How to help at home: where to sit, what to say, what not to say
@@ -62,7 +62,7 @@ Neglect gets worse with tiredness, and about half of the people who've had a str
 > [!IMPORTANT]
 > **Look after yourself too**
 >
-> Ask for help before you need it. Take time off, and don't feel guilty about it. Say it out loud when it gets hard. Ask the hospital or your stroke association about a carers' group. If you're worn out most days, tell your own doctor.
+> Ask for help before you need it. Take time off, and don't feel guilty about it. Say it out loud when it gets hard. Ask the hospital or your stroke association about a carers' group. If you're worn out most days, tell your own doctor. There's [a page about that](looking-after-yourself.md).
 
 ## Questions people ask
 

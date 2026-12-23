@@ -8,7 +8,7 @@ ground: petal
 description: One sleeve on, half the face shaved, a hand hanging by the wheel. What neglect of the body is, where an arm gets hurt, and how to dress and wash.
 published: 2026-12-23
 reviewed: 2026-12-23
-related: [how-to-help-at-home, how-therapists-test-for-neglect]
+related: [doorways-and-wheelchairs, how-to-help-at-home, how-therapists-test-for-neglect]
 invite: no
 keywords: arm leg body personal neglect dressing dress clothes sleeve shaving shave washing bath shower hair make-up lipstick forgets ignores left arm not mine sleeping on it burn
 ---

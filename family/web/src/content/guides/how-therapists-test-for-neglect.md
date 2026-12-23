@@ -7,7 +7,7 @@ ground: petal
 description: Finding shapes on a page, marking the middle of a line, copying a flower, getting dressed. What each test shows, and why one is never enough.
 published: 2026-12-23
 reviewed: 2026-12-23
-related: [neglect-or-visual-field-loss, questions-for-the-therapist, practising-at-home]
+related: [forgetting-one-side-of-the-body, neglect-or-visual-field-loss, questions-for-the-therapist]
 keywords: test tests assessment bells cancellation line bisection clock drawing score diagnosis occupational therapist neuropsychologist
 ---
 # How therapists test for neglect
@@ -46,7 +46,7 @@ Paper can miss what breakfast shows. So therapists also watch everyday things: w
 
 - **The visual field,** because [a missing part of it](neglect-or-visual-field-loss.md) can look like neglect.
 - **Hearing,** because some people miss sounds from one side too.
-- **Their own body.** In one test, small tufts are stuck to their clothes, and they're asked to find them all.
+- **Their own body.** In one test, small tufts are stuck to their clothes, and they're asked to find them all. Some people [forget one side of themselves](forgetting-one-side-of-the-body.md), and nothing on the table.
 
 ## What a result does and doesn't mean
 

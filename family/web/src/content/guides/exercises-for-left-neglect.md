@@ -8,7 +8,7 @@ ground: petal
 description: What therapists use for left neglect, what's known about each, and three exercises with a tray, some tape and the cutlery drawer.
 published: 2026-12-23
 reviewed: 2026-12-23
-related: [practising-at-home, how-long-does-neglect-last]
+related: [practising-at-home, how-long-does-neglect-last, prism-glasses-and-eye-patches]
 keywords: exercise exercises activities worksheets left side neglect home therapy scanning visual training stroke free printable kitchen games
 ---
 # Exercises for left neglect you can do at home

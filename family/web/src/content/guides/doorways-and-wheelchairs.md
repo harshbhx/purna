@@ -7,7 +7,7 @@ ground: night
 description: Why the shoulder catches the frame, why it isn't always the side they miss, what helps at a door, and four places to look before you push a wheelchair.
 published: 2026-12-23
 reviewed: 2026-12-23
-related: [a-safer-home, forgetting-one-side-of-the-body]
+related: [a-safer-home, forgetting-one-side-of-the-body, driving-with-neglect]
 keywords: bump bumps bumping door frame doorway corridor hallway walls wheelchair wheel brake footplate hand spokes shoulder bruises walking veers drifts powered
 ---
 # Why does he keep bumping into doorways after a stroke?

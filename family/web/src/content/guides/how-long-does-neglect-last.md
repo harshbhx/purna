@@ -8,7 +8,7 @@ ground: night
 description: What studies counted in the first weeks, after six months and after a year, why it differs so much from person to person, and what to do with the waiting.
 published: 2026-12-23
 reviewed: 2026-12-23
-related: [what-is-spatial-neglect]
+related: [what-is-spatial-neglect, exercises-for-left-neglect, looking-after-yourself]
 keywords: how long recover recovery time get better permanent go away weeks months years chronic improve prognosis will he ever
 ---
 # How long does neglect last after a stroke?
@@ -43,7 +43,7 @@ These are odds for a crowd. Nobody can read one person's future in them.
 
 A good morning and a bad evening don't mean that it's getting worse. [Tiredness makes neglect stronger](https://kesslerfoundation.org/guide-spatial-neglect-stroke-survivors-and-family-caregivers), and so does a noisy room.
 
-It can hide as well. At a quiet table, with time, some people make up for what they miss and pass a paper test. [Give them two things to do at once, and it's back](https://pmc.ncbi.nlm.nih.gov/articles/PMC3398353). So a clean test isn't a yes to crossing a road alone, or to driving.
+It can hide as well. At a quiet table, with time, some people make up for what they miss and pass a paper test. [Give them two things to do at once, and it's back](https://pmc.ncbi.nlm.nih.gov/articles/PMC3398353). So a clean test isn't a yes to crossing a road alone, or to [driving](driving-with-neglect.md).
 
 ## After six months
 
@@ -74,7 +74,7 @@ Nobody can say that it is, and nobody can promise you more. Ask their therapist 
 
 ### Does practice make it go away faster?
 
-Nobody knows. Practice makes people better at looking. That it shortens the time hasn't been shown.
+Nobody knows. [Practice makes people better at looking](exercises-for-left-neglect.md). That it shortens the time hasn't been shown.
 
 ## Sources
 

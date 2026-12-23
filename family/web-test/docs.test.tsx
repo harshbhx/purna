@@ -126,12 +126,8 @@ describe("the front page of help", { timeout: 30_000 }, () => {
     ["half plate", "/guides/eating-half-the-plate"], ["driving", "/guides/driving-with-neglect"], ["password", "/docs/security"], ["hemianopia", "/docs/glossary#hemianopia"],
     ["why does he only eat half his plate?", "/guides/eating-half-the-plate"], ["how do i delete my data", "/docs/privacy#delete-everything"], ["can she drive", "/guides/driving-with-neglect"], ["what is neglect", "/guides/what-is-spatial-neglect"], ["he says he's fine", "/guides/when-they-dont-know"], ["the camera doesn't work", "/docs/trouble"],
     ["cost", "/docs/overview"], ["seizure", "/docs/safety"], ["no sound", "/docs/trouble"],
-    ["how long does it last", "/guides/how-long-does-neglect-last"], ["will he get better?", "/guides/how-long-does-neglect-last"],
-    ["she forgets her left arm", "/guides/forgetting-one-side-of-the-body"], ["shaving", "/guides/forgetting-one-side-of-the-body"],
-    ["left neglect exercises", "/guides/exercises-for-left-neglect"],
-    ["he keeps bumping into doors", "/guides/doorways-and-wheelchairs"], ["wheelchair", "/guides/doorways-and-wheelchairs"],
-    ["prism glasses", "/guides/prism-glasses-and-eye-patches"], ["eye patch", "/guides/prism-glasses-and-eye-patches"],
-    ["i'm exhausted", "/guides/looking-after-yourself"], ["caregiver burnout", "/guides/looking-after-yourself"],
+    ["how long does it last", "/guides/how-long-does-neglect-last"], ["will he get better?", "/guides/how-long-does-neglect-last"], ["left neglect exercises", "/guides/exercises-for-left-neglect"], ["he keeps bumping into doors", "/guides/doorways-and-wheelchairs"], ["wheelchair", "/guides/doorways-and-wheelchairs"],
+    ["she forgets her left arm", "/guides/forgetting-one-side-of-the-body"], ["shaving", "/guides/forgetting-one-side-of-the-body"], ["prism glasses", "/guides/prism-glasses-and-eye-patches"], ["eye patch", "/guides/prism-glasses-and-eye-patches"], ["i'm exhausted", "/guides/looking-after-yourself"], ["caregiver burnout", "/guides/looking-after-yourself"],
   ])("finds something useful for “%s”", (typed, path) => {
     expect(find(search, typed).slice(0, 3).map((h) => (path.includes("#") ? h.path : h.path.split("#")[0]))).toContain(path);
   });

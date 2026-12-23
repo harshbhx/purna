@@ -7,7 +7,7 @@ ground: dusk
 description: Nobody knows the perfect amount. What studies tried, what a good few minutes look like, and the signs that say stop.
 published: 2026-12-23
 reviewed: 2026-12-23
-related: [how-therapists-test-for-neglect, questions-for-the-therapist, how-to-help-at-home]
+related: [exercises-for-left-neglect, questions-for-the-therapist, how-therapists-test-for-neglect]
 keywords: exercise exercises training therapy how often how long minutes daily app does it work cure
 ---
 # Practising at home: how much, how often, when to stop
@@ -21,7 +21,7 @@ Nobody knows the right amount yet, so let their therapist set it, and let tiredn
 - It can be done at home. In one study people did two sessions with a therapist, then ten on their own over two weeks.
 - How long and how often is an open question. Any page that gives you an exact number is guessing.
 
-That's why the first step is a question, not an exercise.
+That's why the first step is a question, not an exercise. Once you have an answer, here are [three to do in the kitchen](exercises-for-left-neglect.md).
 
 ## Before the first time
 
