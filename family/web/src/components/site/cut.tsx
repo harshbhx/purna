@@ -13,7 +13,7 @@ export function Cut({ name, alt = "", eager = false, sizes = "(min-width: 1024px
         <source type="image/avif" srcSet={set("avif")} sizes={sizes} />
         <img
           src={`/media/kit/${name}.webp`} srcSet={set("webp")} sizes={sizes} alt={alt} width={w} height={h} draggable={false} loading={eager ? "eager" : "lazy"} {...(eager ? { fetchpriority: "high" } : {})} decoding="async"
-          className="absolute block h-auto max-w-none select-none" style={{ left: `${(-l / bw) * 100}%`, top: `${(-t / bh) * 100}%`, width: `${(w / bw) * 100}%` }}
+          className="pointer-events-none absolute block h-auto max-w-none select-none" style={{ left: `${(-l / bw) * 100}%`, top: `${(-t / bh) * 100}%`, width: `${(w / bw) * 100}%` }}
         />
       </picture>
     </div>
