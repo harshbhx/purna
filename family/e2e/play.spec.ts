@@ -116,7 +116,7 @@ test("a check: the rule again, forty lamps, no hint however long it takes, and D
 test("Back undoes one step at a time, never loses a round, and leaves only from the first screen", async ({ page }) => {
   const problems = watchConsole(page);
   await keepSettings(page, { view: "drawing" });
-  await page.goto("/contact");
+  await page.goto("/about");
   await page.goto("/play");
   const stage = (s: string) => expect(page.locator(`[data-stage=${s}]`)).toBeVisible();
   await openSettings(page);
@@ -134,7 +134,7 @@ test("Back undoes one step at a time, never loses a round, and leaves only from 
   await page.goBack();
   await stage("intro");
   await page.goBack();
-  await expect(page).toHaveURL(/\/contact$/);
+  await expect(page).toHaveURL(/\/about$/);
   expect(problems).toEqual([]);
 });
 
