@@ -30,6 +30,20 @@ export function wrap(a: number): number {
   return (t < 0 ? t + 2 * Math.PI : t) - Math.PI;
 }
 
+/** How long the head has stayed on one place: a small sway doesn't count as moving. */
+export class Stillness {
+  private at: { yaw: number; pitch: number; since: number } | null = null;
+  /** Seconds since it came to rest where it is now (angles in radians). */
+  seconds(t: number, yaw: number, pitch: number): number {
+    const a = this.at;
+    if (a && Math.hypot(wrap(yaw - a.yaw), pitch - a.pitch) <= 0.07) return t - a.since;
+    this.at = { yaw, pitch, since: t };
+    return 0;
+  }
+  /** Starts counting afresh. */
+  again() { this.at = null; }
+}
+
 /** The table set where the head is, facing where it looks: centre 65 cm ahead and 30 cm below the eyes. */
 export function placeInFront(head: Vector3, q: Quaternion): Placement {
   return { origin: head.clone(), yaw: headingOf(q) };

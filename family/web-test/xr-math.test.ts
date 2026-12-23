@@ -2,10 +2,26 @@
 import { Matrix4, Quaternion, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import { meetsBall, meetsPanel, overPanel } from "@/components/purna/xr/aim";
-import { couldBeTable, handOf, headingOf, headYawDeg, placeInFront, placeOnSurface, shelfFrame, tableFrame, tablePoint, wrap } from "@/lib/xr-math";
+import { couldBeTable, handOf, headingOf, headYawDeg, placeInFront, placeOnSurface, shelfFrame, Stillness, tableFrame, tablePoint, wrap } from "@/lib/xr-math";
 
 const turn = (deg: number) => new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), (deg * Math.PI) / 180);
 const close = (a: Vector3, b: Vector3) => expect(a.distanceTo(b)).toBeLessThan(1e-6);
+
+describe("Stillness", () => {
+  it("counts while the head stays, forgives a small sway, and starts again when it moves or is told to", () => {
+    const s = new Stillness();
+    expect(s.seconds(10, 0, -0.4)).toBe(0);
+    expect(s.seconds(11, 0.05, -0.42)).toBe(1);
+    expect(s.seconds(12.5, -0.03, -0.38)).toBe(2.5);
+    expect(s.seconds(13, 0.2, -0.4)).toBe(0);       // looked somewhere else
+    expect(s.seconds(14, 0.2, -0.4)).toBe(1);
+    s.again();                                       // the headset hasn't found a table there yet
+    expect(s.seconds(15, 0.2, -0.4)).toBe(0);
+    const behind = new Stillness();
+    behind.seconds(0, Math.PI - 0.02, 0);
+    expect(behind.seconds(1, -Math.PI + 0.02, 0)).toBe(1); // facing backwards, either side of the join
+  });
+});
 
 describe("headingOf", () => {
   it("is 0 straight ahead and positive when the head turns left", () => {

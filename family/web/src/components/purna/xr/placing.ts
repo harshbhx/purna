@@ -2,7 +2,7 @@
 // Set down, the eight petals open outward one by one, from the side they notice to the side they miss.
 import { Quaternion, Vector3 } from "three";
 import type { Side } from "../../../../../../Assets/Scripts/Core/PurnaTypes";
-import { couldBeTable, headingOf, placeInFront, placeOnSurface, wrap, type Placement } from "@/lib/xr-math";
+import { couldBeTable, headingOf, placeInFront, placeOnSurface, Stillness, wrap, type Placement } from "@/lib/xr-math";
 import { smooth } from "./ease";
 import { lying } from "./flower";
 import type { Mark } from "./marks";
@@ -18,7 +18,7 @@ const HOLD_S = 2.5;
 export class Placing {
   private corners: Mark[]; private petals: Mark[];
   private surface = new Vector3(); private foundAt = -9; private hit = new Vector3();
-  private held: { yaw: number; pitch: number; since: number } | null = null;
+  private held = new Stillness();
   private set = -1;
 
   constructor(private s: Stage) {
@@ -35,11 +35,11 @@ export class Placing {
     if (was && !this.s.calm) { const k = 1 - Math.exp(-dt * 9); want.origin.lerpVectors(was.origin, want.origin, k); want.yaw = was.yaw + wrap(want.yaw - was.yaw) * k; }
     return want;
   }
-  /** Look and hold: true once the head has stayed where it is for a moment. */
-  still(t: number, ahead: Vector3, q: Quaternion): boolean {
-    const yaw = headingOf(q), pitch = Math.asin(Math.max(-1, Math.min(1, ahead.y))), h = this.held;
-    if (!h || Math.hypot(wrap(yaw - h.yaw), pitch - h.pitch) > 0.07) { this.held = { yaw, pitch, since: t }; return false; }
-    return t - h.since > HOLD_S;
+  /** Look and hold: true once the head has stayed where it is for a moment. `looking`: the headset can find surfaces and is
+   *  still at it, so the wait only starts when there's a table to hold still on. A phone can need a few seconds for that. */
+  still(t: number, ahead: Vector3, q: Quaternion, looking: boolean): boolean {
+    if (looking && t - this.foundAt > 1) { this.held.again(); return false; }
+    return this.held.seconds(t, headingOf(q), Math.asin(Math.max(-1, Math.min(1, ahead.y)))) > HOLD_S;
   }
   /** Set down. */
   open(t: number) { this.set = t; this.s.sound.light(0, 0, 0.7); }

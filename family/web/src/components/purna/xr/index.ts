@@ -81,6 +81,8 @@ export interface XrHandle {
 const FIND_S = 7, BELL_S = 2.5;
 /** Look and hold: how long for a button (seconds). */
 const HOLD_S = 2;
+/** Look and hold: how long the headset may take to find the table before it's set in front of them anyway (seconds). */
+const LOOK_S = 8;
 /** The evening table settles in front of the person during their first moment, then stays put (seconds). */
 const SETTLE_S = 0.9;
 /** How long the advice stays up after "Dizzy" before the headset closes by itself (seconds). */
@@ -306,7 +308,7 @@ async function run(session: XRSession, o: XrOptions): Promise<XrHandle> {
     strayed = Math.abs(wrap(headingOf(headQ) - said)) > 0.7 ? (strayed < 0 ? t : strayed) : -1;
     if (strayed >= 0 && t - strayed > 0.7 && shelf.up) shelf.hide();
     else if (!shelf.up && shelf.seen <= 0.01) sayPlace();
-    if (set.dwell && placing.still(t, ahead, headQ)) setTable();
+    if (set.dwell && placing.still(t, ahead, headQ, !!hitSource && t - since < LOOK_S)) setTable();
   }
 
   function frame(_time: number, xf?: XRFrame) {
