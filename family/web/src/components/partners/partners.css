@@ -27,10 +27,6 @@
 @keyframes pt-no { 25% { translate: -.9px 0; } 60% { translate: .8px 0; } }
 @media (prefers-reduced-motion: reduce) { .pt-hint, .pt-rings > g, .pt-no { animation: none; } .pt-beam, .pt-bell { transition: none; } }
 
-/* The shared buttons and questions carry outline-none, which also switches off the ring they ask for in focus. This gives the
-   ring back to whoever goes through the page by keyboard. */
-:focus-visible { --tw-outline-style: solid; }
-
 /* The tables: lines, not cages. On a phone every row stands by itself, with the column's name in front of each cell. */
 .pt-rows :is(tbody th, td) { padding: 26px 32px 26px 0; border-top: 2px solid var(--border); }
 .pt-rows tr > :last-child { padding-right: 0; }
