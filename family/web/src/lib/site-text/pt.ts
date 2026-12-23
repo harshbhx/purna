@@ -124,7 +124,7 @@ export const pt: SiteText = {
     links: {
       start: "Começar uma rodada", devices: "Aparelhos", families: "Para famílias", therapists: "Para terapeutas", code: "Abrir sua página", guides: "Guias", science: "Ciência", help: "Central de ajuda", carers: "Guia para cuidadores", safety: "Praticar com segurança",
       about: "Sobre o Purna", brand: "Marca e imprensa", updates: "Novidades", contact: "Contato", source: "Código-fonte", privacy: "Privacidade", terms: "Termos", security: "Segurança dos dados", access: "Acessibilidade",
-      results: "Resultados dos testes", pilot: "O primeiro teste piloto", partners: "Parceiros e financiadores", trust: "Confiança",
+      results: "Resultados dos testes", pilot: "O primeiro teste piloto", partners: "Parceiros e financiadores", trust: "Confiança", testers: "Ajude a testar",
     },
   },
   missing: {

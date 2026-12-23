@@ -125,7 +125,7 @@ export const hi: SiteText = {
     links: {
       start: "राउंड शुरू करें", devices: "डिवाइस", families: "परिवारों के लिए", therapists: "थेरेपिस्ट के लिए", code: "अपना पेज खोलें", guides: "गाइड", science: "विज्ञान", help: "मदद केंद्र", carers: "देखभाल करने वालों की गाइड", safety: "सावधानियाँ",
       about: "Purna के बारे में", brand: "ब्रांड और प्रेस", updates: "नया क्या है", contact: "संपर्क", source: "सोर्स कोड", privacy: "प्राइवेसी", terms: "शर्तें", security: "डेटा की सुरक्षा", access: "सुलभता",
-      results: "टेस्ट के नतीजे", pilot: "पहली पायलट स्टडी", partners: "साझेदार और फ़ंडर", trust: "भरोसा",
+      results: "टेस्ट के नतीजे", pilot: "पहली पायलट स्टडी", partners: "साझेदार और फ़ंडर", trust: "भरोसा", testers: "आज़माने में मदद करें",
     },
   },
   missing: {
