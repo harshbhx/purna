@@ -1,11 +1,26 @@
 // What stands around the sheets on the page: how to sit down to one, whether it helps, and what people ask.
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { H2, Questions } from "@/components/site/parts";
 import { KESSLER } from "@/lib/facts";
 import { ADVICE } from "./advice";
 import type { Desk } from "./choice";
 import { nameOf, pile } from "./deal";
 import { LastPage } from "./last-page";
+import { PAPERS } from "./sheet";
+
+/** A page laid out at its full size and then made smaller, so its lines break where they'll break on paper. */
+function Shrunk({ w, h, children }: { w: number; h: number; children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null), [k, setK] = useState(0.47), full = Math.round((w * 96) / 25.4);
+  useEffect(() => {
+    const el = box.current!, fit = () => { if (el.clientWidth) setK(el.clientWidth / full); };
+    fit();
+    if (typeof ResizeObserver === "undefined") return;
+    const seen = new ResizeObserver(fit);
+    seen.observe(el);
+    return () => seen.disconnect();
+  }, [full]);
+  return <div ref={box} className="relative overflow-hidden bg-white" style={{ aspectRatio: `${w} / ${h}` }}><div className="absolute top-0 left-0 origin-top-left" style={{ width: full, scale: String(k) }}>{children}</div></div>;
+}
 
 /** What to do, in the words of the last page, and that page itself with the key to the sheets above. */
 export function Beside({ job }: { job: Desk["job"] }) {
@@ -20,7 +35,7 @@ export function Beside({ job }: { job: Desk["job"] }) {
         <p className="m-0 border-t-2 border-petal-line pt-5 text-[17px] text-muted-foreground">From <a href={KESSLER}>Kessler Foundation’s guide for families</a> and <a href="/guides">our own guides</a>, in our words. No clinician has reviewed it yet.</p>
       </div>
       <figure className="m-0 lg:sticky lg:top-28">
-        <div role="img" aria-label={`The page that prints last: these seven things to do, and the key to ${sheets.length > 1 ? `the ${sheets.length} sheets` : `sheet ${nameOf(sheets[0])}`}, with every whole one in a ring.`} className="shadow-[12px_20px_40px_-14px_rgb(23_10_38/0.5)]"><LastPage sheets={sheets} paper={job.paper} /></div>
+        <div role="img" aria-label={`The page that prints last: these seven things to do, and the key to ${sheets.length > 1 ? `the ${sheets.length} sheets` : `sheet ${nameOf(sheets[0])}`}, with every whole one in a ring.`} className="shadow-[12px_20px_40px_-14px_rgb(23_10_38/0.5)]"><Shrunk w={PAPERS[job.paper].w} h={PAPERS[job.paper].h}><LastPage sheets={sheets} paper={job.paper} /></Shrunk></div>
         <figcaption className="mt-7 max-w-[46ch] text-[18px] text-muted-foreground">You don’t have to remember it. It prints as the last page, next to the key, so nobody hands the answers over by mistake.</figcaption>
       </figure>
     </div>

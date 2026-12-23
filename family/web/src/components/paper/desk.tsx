@@ -17,9 +17,9 @@ const COUNT: Record<number, string> = { 1: "One sheet", 5: "Five sheets, all dif
 export function Pile({ d, lang }: { d: Desk; lang: Lang }) {
   const { c, sheets, at, leaving, turn, live } = d, { w, h } = PAPERS[c.paper], under = Math.min(sheets.length - 1, 4);
   return (
-    <div className={cn("relative", !live && "waits")}>
+    <div className={cn("relative [--off:3px] md:[--off:5px]", !live && "waits")}>
       <div className="relative" style={{ aspectRatio: `${w} / ${h}`, "--wait": leaving ? "240ms" : "0ms", "--each": sheets[at].step === 3 ? "14ms" : "21ms" } as CSSProperties}>
-        {Array.from({ length: under }, (_, i) => under - i).map((k) => <span key={k} aria-hidden="true" className={cn("absolute inset-0 rounded-[3px] bg-white ring-1 ring-[#2a1140]/12", k === under && LIES)} style={{ transform: `translate(${k * 5}px, ${k * 5}px)` }} />)}
+        {Array.from({ length: under }, (_, i) => under - i).map((k) => <span key={k} aria-hidden="true" className={cn("absolute inset-0 rounded-[3px] bg-white ring-1 ring-[#2a1140]/12", k === under && LIES)} style={{ translate: `calc(${k} * var(--off)) calc(${k} * var(--off))` }} />)}
         <div key={turn} className={cn("absolute inset-0 overflow-hidden rounded-[3px]", LIES)}><Sheet s={sheets[at]} paper={c.paper} side={c.side} line={c.line} lang={lang} dealt={live} /></div>
         {leaving && <div key={`gone ${turn}`} aria-hidden="true" onAnimationEnd={d.left} className={cn("leaves pointer-events-none absolute inset-0 overflow-hidden rounded-[3px]", LIES)}><Sheet s={leaving.s} paper={leaving.c.paper} side={leaving.c.side} line={leaving.c.line} lang={lang} /></div>}
       </div>
@@ -55,12 +55,12 @@ export function Choices({ d }: { d: Desk }) {
         {(t, on) => <span className={cn("flex w-[98px] flex-col items-center gap-1.5 rounded-2xl px-1 pt-2.5 pb-2 text-[17px] leading-tight transition-colors", on ? "bg-white font-semibold ring-[3px] ring-[#2a1140]" : "bg-white/55 hover:bg-white/85")}><svg viewBox="-54 -54 108 108" aria-hidden="true" className="size-[58px]"><Thing thing={t} size={100} /></svg>{WORDS[t].many}</span>}
       </Ask>
       <Ask ask="The side they miss" value={c.side} options={["L", "R"] as Side[]} onPick={(side) => change({ side })}>{(s, on) => <span className={pill(on)}>{s === "L" ? "Left" : "Right"}</span>}</Ask>
-      <Ask ask="How many, and how big" value={c.s.step} options={[1, 2, 3] as Step[]} onPick={(step) => change({ step })}>{(k, on) => <span className={pill(on)}>{STEPS[k - 1].name}<small className="text-[17px] font-normal">{STEPS[k - 1].each} to find</small></span>}</Ask>
+      <Ask ask="How many, and how big" value={c.s.step} options={[1, 2, 3] as Step[]} onPick={(step) => change({ step })}>{(k, on) => <span className={pill(on)}>{STEPS[k - 1].name}<span className="sr-only">: </span><small className="text-[17px] font-normal">{STEPS[k - 1].each} to find</small></span>}</Ask>
       <div className="flex flex-wrap gap-x-12 gap-y-9">
         <Ask ask="Different sheets" value={c.many} options={[1, 5, 10] as const} onPick={(many) => change({ many })}>{(k, on) => <span className={pill(on)}>{k}</span>}</Ask>
         <Ask ask="Paper" value={c.paper} options={["a4", "letter"] as Paper[]} onPick={(paper) => change({ paper })}>{(p, on) => <span className={pill(on)}>{PAPERS[p].name}</span>}</Ask>
       </div>
-      <label className="flex min-h-12 w-fit cursor-pointer items-center gap-4 text-[18px] md:col-span-2"><input type="checkbox" role="switch" checked={c.line} onChange={(e) => change({ line: e.target.checked })} className="switch [--flame:#2a1140] checked:before:!bg-white" /><span><b className="font-semibold">A bright line down the {away},</b> to show where the page starts</span></label>
+      <label className="flex min-h-12 w-fit cursor-pointer items-center gap-4 text-[18px] md:col-span-2"><input type="checkbox" role="switch" checked={c.line} onChange={(e) => change({ line: e.target.checked })} className="switch [--flame:#2a1140] checked:before:!bg-white" /><span><b className="font-semibold">A bright line down the {away},</b> to show {away === "left" ? "where the page starts" : "how far the page goes"}</span></label>
     </div>
   );
 }

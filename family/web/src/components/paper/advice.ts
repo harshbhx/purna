@@ -3,7 +3,7 @@
 // bright line at the edge of a page, and Core/Next.ts, which moves a round on the screen up and down by the same rule.
 export const ADVICE: { t: string; b: string }[] = [
   { t: "Get set.", b: "A quiet room, a steady chair, reading glasses on. Sit on the side they miss. Put the sheet straight in front of them, tape it down, and leave it there." },
-  { t: "Say what to do, once.", b: "Read the top line aloud. If there’s a bright line down the edge, find it together: that’s where the page starts. A ring, a cross, a dot: any mark will do." },
+  { t: "Say what to do, once.", b: "Read the top line aloud. If there’s a bright line down the edge, find it together first: the page goes all the way there. A ring, a cross, a dot: any mark will do." },
   { t: "Then let them look.", b: "The looking is the practice, so don’t point. And don’t say “look left”: the word may not mean to them what it did. Say “there’s one more, near me”." },
   { t: "Count together.", b: "Wait until they say they’re done. If some are left, say how many, and let them look once more." },
   { t: "Stop while it’s going well.", b: "One sheet or two is plenty. Sighing, slowing down and more slips mean it’s time. Dizzy or sick? Stop for the day." },

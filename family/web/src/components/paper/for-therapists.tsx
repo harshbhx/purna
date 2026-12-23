@@ -34,9 +34,11 @@ function Rules({ s }: { s: SheetId }) {
 }
 
 const ROWS: [what: string, say: (step: (typeof STEPS)[number]) => string][] = [
-  ["Whole ones on each side", (s) => String(s.each / 2)], ["Broken ones on each side", (s) => String(s.each / 2)], ["Of those, missing the left piece", (s) => String(s.each / 4)], ["Missing the right piece", (s) => String(s.each / 4)],
-  ["How big a thing is", (s) => mm(s.size)], ["Least from one middle to the next", (s) => mm(s.apart)],
+  ["Whole ones on each side", (s) => String(s.each / 2)], ["Broken ones on each side", (s) => String(s.each / 2)], ["Of those, gap on the left", (s) => String(s.each / 4)], ["Of those, gap on the right", (s) => String(s.each / 4)],
+  ["Size of each one", (s) => mm(s.size)], ["From middle to middle, at least", (s) => mm(s.apart)],
 ];
+
+const ROW = "grid grid-cols-3 gap-x-4 gap-y-1 py-3.5 sm:grid-cols-[1.9fr_1fr_1fr_1.15fr]";
 
 /** The number at the foot of a sheet opens it again. */
 function Again({ d }: { d: Desk }) {
@@ -72,11 +74,11 @@ export function ForTherapists({ d }: { d: Desk }) {
       </div>
       <div className="mt-16 grid gap-x-16 gap-y-14 lg:grid-cols-[1.35fr_1fr]">
         <div>
-          <table className="w-full border-collapse text-left text-[18px]">
-            <caption className="sr-only">What’s on a sheet, at each of the three steps</caption>
-            <thead><tr><td className="pb-3" />{STEPS.map((s) => <th key={s.name} scope="col" className="display w-[21%] pb-3 pl-3 align-bottom text-[19px] leading-[1.1] md:text-[22px]">{s.name}</th>)}</tr></thead>
-            <tbody>{ROWS.map(([what, say]) => <tr key={what} className="border-t-2 border-border last:border-b-2"><th scope="row" className="py-3.5 pr-2 align-top leading-snug font-normal">{what}</th>{STEPS.map((s) => <td key={s.name} className="py-3.5 pl-3 align-top font-semibold">{say(s)}</td>)}</tr>)}</tbody>
-          </table>
+          {/* On a phone each row's name stands over its three numbers. The roles are written out, because a table that's laid out as something else stops being one for a screen reader. */}
+          <div role="table" aria-label="What’s on a sheet, at each of the three steps" className="text-[18px]">
+            <div role="row" className={ROW}><span role="columnheader" className="max-sm:sr-only"><span className="sr-only">What</span></span>{STEPS.map((s) => <span key={s.name} role="columnheader" className="display self-end text-[19px] leading-[1.1] md:text-[20px]">{s.name}</span>)}</div>
+            {ROWS.map(([what, say]) => <div key={what} role="row" className={`${ROW} border-t-2 border-border last:border-b-2`}><span role="rowheader" className="leading-snug max-sm:col-span-3 max-sm:text-muted-foreground">{what}</span>{STEPS.map((s) => <span key={s.name} role="cell" className="font-semibold">{say(s)}</span>)}</div>)}
+          </div>
         </div>
         <div>
           <h3 className="display m-0 text-[27px]">The same sheet again</h3>

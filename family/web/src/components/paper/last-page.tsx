@@ -16,7 +16,7 @@ export function LastPage({ sheets, paper }: { sheets: SheetId[]; paper: Paper })
         <div className="leaf-do">
           <p className="leaf-h">For you, beside them</p>
           <ul>{ADVICE.map((a) => <li key={a.t}><b>{a.t}</b> {a.b}</li>)}</ul>
-          <p className="leaf-now">A drooping face, a weak arm, sudden trouble speaking: it can be a stroke. {paper === "a4" ? "Call 112 now, or 999 in the UK." : "Call 911 now."}</p>
+          <p className="leaf-now">A drooping face, a weak arm, sudden trouble speaking: it can be a stroke. Call your emergency number now: {paper === "a4" ? "112 in India and the EU, 999 in the UK" : "911 in the US and Canada"}.</p>
         </div>
         <div className="leaf-key">
           <p className="leaf-h">The key</p>

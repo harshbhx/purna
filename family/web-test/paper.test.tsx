@@ -122,6 +122,10 @@ describe("the page", () => {
     expect(sheets[0]).toMatch(/Circle every whole apple\. Leave the bitten ones\. 6 whole apples and 6 bitten apples stand on the left half.*A bright line runs down the right edge/);
     expect([...job.children].slice(1, 6).some((p) => p.querySelector(".leaf-key"))).toBe(false);
     expect(job.lastElementChild!.textContent).toContain(ADVICE[0].b);
+    expect(job.lastElementChild!.textContent).toMatch(/Call your emergency number now: 112 in India and the EU, 999 in the UK\./);
+    fireEvent.click(screen.getByRole("radio", { name: "Letter" })); fireEvent.click(screen.getAllByRole("button", { name: "Print" })[0]);
+    expect(job.lastElementChild!.textContent).toMatch(/now: 911 in the US and Canada\./);
+    expect(job.querySelector("style")!.textContent).toBe(paperCss("letter"));
   });
   it("deals another one, opens one by its number, and says so when a number isn't one", () => {
     const { desk } = show(), first = desk();
