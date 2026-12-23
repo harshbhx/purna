@@ -166,22 +166,23 @@ jobs:
             family/test-results
           retention-days: 7
 
-  # The same rounds and pages in the engines Purna isn't written in. On a Mac, because only there is Safari's engine Apple's own:
-  # built for Linux it treats a pressed link differently, and that once hid a search whose answers couldn't be opened.
+  # The same rounds and pages in the engines Purna isn't written in. Safari's is Apple's own only on a Mac: built for Linux it
+  # treats a pressed link differently, and that once hid a search whose answers couldn't be opened. Firefox is the same
+  # everywhere, and draws a table many times quicker on a Linux machine without a graphics chip than on a Mac without one.
   browsers:
     name: ${{ matrix.name }}
     needs: [changes, family]
     if: needs.changes.outputs.family == 'true'
-    runs-on: macos-latest
+    runs-on: ${{ matrix.on }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { name: "Safari, iPhone (1 of 2)", engine: webkit, tests: "--project=iphone --shard=1/2" }
-          - { name: "Safari, iPhone (2 of 2)", engine: webkit, tests: "--project=iphone --shard=2/2" }
-          - { name: "Safari, iPad", engine: webkit, tests: "--project=ipad" }
-          - { name: "Firefox", engine: firefox, tests: "--project=firefox" }
+          - { name: "Safari, iPhone (1 of 2)", on: macos-latest, engine: webkit, tests: "--project=iphone --shard=1/2" }
+          - { name: "Safari, iPhone (2 of 2)", on: macos-latest, engine: webkit, tests: "--project=iphone --shard=2/2" }
+          - { name: "Safari, iPad", on: macos-latest, engine: webkit, tests: "--project=ipad" }
+          - { name: "Firefox", on: ubuntu-latest, engine: firefox, tests: "--project=firefox" }
     defaults:
       run:
         working-directory: family
@@ -193,7 +194,7 @@ jobs:
           cache: npm
           cache-dependency-path: family/package-lock.json
       - run: npm ci
-      - run: npx playwright install ${{ matrix.engine }}
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
       - name: Playwright against the built app on wrangler dev + fresh local D1
         run: npm run test:browsers -- ${{ matrix.tests }}
       - name: Upload report on failure
