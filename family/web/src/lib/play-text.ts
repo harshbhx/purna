@@ -14,8 +14,9 @@ export interface PlayText {
   table: string; whole: string; done: string; broken: (s: Side) => string;
   /** What to look for, for each thing that can stand on the table. */
   h: Record<Theme, string>; lede: string; ledeOther: string;
-  /** The dock that changes what's on the table, and the side the round is about. */
-  onTable: string; sideH: string; left: string; right: string;
+  /** The dock that changes what's on the table, and the side the round is about: a question for anyone who's there, the
+   *  person, whoever helps, or someone only trying it out. `sideB`: for whoever doesn't know. */
+  onTable: string; sideH: string; sideB: string; left: string; right: string;
   start: string; starting: string; sound: (s: Side) => string; care: string; careLink: string; settings: string;
   /** Before a round the therapist chose, and the way back to the usual one. */
   chosen: (level: string, seconds: number) => string; usual: string;

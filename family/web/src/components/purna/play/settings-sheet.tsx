@@ -71,7 +71,7 @@ export function SettingsSheet({ open, onOpenChange, value, onChange, live = fals
               </div>
             </fieldset>
           )}
-          {Pick({ k: "side", title: "Which side is harder to notice?", help: "Left after a stroke on the right side of the brain, which is more common; right after a stroke on the left side. Hints come from this side.", options: [["L", "Left"], ["R", "Right"]] })}
+          {Pick({ k: "side", title: "Which side gets missed?", help: "Left after a stroke on the right side of the brain, which is more common; right after a stroke on the left side. Hints come from this side.", options: [["L", "Left"], ["R", "Right"]] })}
           {Pick({ k: "level", title: "How much to find", help: "Automatic starts at Easy. Two rounds with everything found and no hints go up a step; a hard round goes down one.", options: [["auto", "Automatic"], ["easy", "Easy"], ["standard", "Standard"], ["hard", "Hard"], ["dense", "Dense"]] })}
           {onFixed && (
             <div className="-mt-3 flex flex-col items-start gap-3 rounded-[20px] bg-surface p-4 sm:p-5">

@@ -476,7 +476,7 @@ export function Play() {
       {...(playing ? { tabIndex: 0, role: "application", "aria-label": t.table } : { tabIndex: -1 })}
       data-view={drawing ? "drawing" : "table"} data-phase={phase} data-side={shown.side} data-theme={shown.theme} data-neglect={set.neglect} data-large={set.large ? "on" : "off"}
       data-paused={paused ? "true" : "false"} data-lit={lit.size} data-yaw={Math.round(yawFor(cx))} data-items={items.length}
-      className={cn("overflow-hidden outline-none", stage === "result" ? "relative aspect-[41/29] rounded-3xl md:rounded-[40px]" : "absolute inset-0 focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring")}
+      className={cn("overflow-hidden outline-none", stage === "result" ? "relative aspect-[41/29] rounded-3xl md:rounded-[40px]" : stage === "intro" ? "portrait:relative portrait:[grid-area:1/1] landscape:absolute landscape:inset-0" : "absolute inset-0 focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring")}
     >
       {picture}
     </div>
@@ -494,44 +494,54 @@ export function Play() {
           </div>
         </header>
       )}
-      <main id="main" tabIndex={-1} className={cn("relative flex-1 outline-none", stage === "result" && "wrap pt-[88px] pb-16 md:pt-[112px]")}>
+      <main id="main" tabIndex={-1} className={cn("relative flex-1 outline-none", stage === "result" && "wrap pt-[88px] pb-16 md:pt-[112px]", stage === "intro" && "grid grid-cols-[minmax(0,1fr)] content-start landscape:min-h-dvh landscape:content-center")}>
         {stage !== "result" && tablePicture}
 
+        {/* On a wide screen the words stand beside the lamps, one under the other. On a phone the first screen is the words, the
+            table and what's on it, so there's always something of the pictures to scroll to; the bell and turning with the head
+            come under that. */}
         {stage === "intro" && (
-          <div className="relative flex min-h-dvh flex-col justify-between gap-5">
-            <div className="relative landscape:min-h-dvh">
-            <div className="play-shade absolute inset-x-0 top-0 -bottom-16 landscape:bottom-0" aria-hidden="true" />
-            <div id="play-intro" className="wrap relative flex flex-col justify-start pt-[88px] pb-6 landscape:min-h-dvh landscape:justify-center landscape:pt-24 landscape:pb-10">
-              <div className="flex max-w-[33rem] flex-col items-start landscape:max-w-[min(33rem,46vw)] [&_p]:text-pretty">
-                <h1 className="display m-0 text-[clamp(44px,6vw,80px)] landscape:text-[clamp(36px,min(5.6vw,12vh),80px)]">{checking ? t.check.h : t.h[set.theme]}</h1>
-                <p className="m-0 mt-4 text-[clamp(18px,1.6vw,21px)] leading-normal">{checking ? t.check.lede : lamps ? t.lede : t.ledeOther}</p>
-                <HearIt t={t} talking={talking} onHear={hear} />
-                <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-5">
-                  <Button id="play-start" size="xl" variant="flame" className="min-w-44" onClick={begin}>{checking ? t.check.start : t.start}</Button>
-                  {!waiting && (
-                    <fieldset id="play-side" className="m-0 border-0 p-0">
-                      <legend className="mb-1.5 p-0 text-[16px] text-night-muted">{t.sideH}</legend>
-                      <div className="seg">
-                        {(["L", "R"] as Side[]).map((v) => <label key={v}><input type="radio" name="missed-side" value={v} checked={set.side === v} onChange={() => change({ side: v })} /><span>{v === "L" ? t.left : t.right}</span></label>)}
-                      </div>
-                    </fieldset>
-                  )}
+          <>
+            <div className="flex flex-col justify-between gap-5 portrait:[grid-area:1/1] portrait:min-h-dvh landscape:contents">
+              <div className="relative landscape:contents">
+                <div className="play-shade absolute inset-x-0 top-0 -bottom-16 landscape:bottom-0" aria-hidden="true" />
+                <div id="play-intro" className="wrap relative pt-20 pb-6 sm:pt-28 landscape:pt-24 landscape:pb-0">
+                  <div className="flex max-w-[33rem] flex-col items-start landscape:max-w-[min(33rem,46vw)] [&_p]:text-pretty">
+                    <h1 className="display m-0 text-[clamp(38px,11.4vw,44px)] sm:text-[clamp(44px,6vw,80px)] landscape:text-[clamp(36px,min(5.6vw,12vh),80px)]">{checking ? t.check.h : t.h[set.theme]}</h1>
+                    <p className="m-0 mt-3 text-[clamp(18px,1.6vw,21px)] leading-normal sm:mt-4">{checking ? t.check.lede : lamps ? t.lede : t.ledeOther}</p>
+                    <div className="mt-6 flex flex-wrap items-center gap-2.5 sm:mt-7 sm:gap-3">
+                      <Button id="play-start" size="xl" variant="flame" className="min-w-32 max-sm:px-5 sm:min-w-44" onClick={begin}>{checking ? t.check.start : t.start}</Button>
+                      <HearIt t={t} talking={talking} onHear={hear} className="max-sm:px-4" />
+                    </div>
+                    {!waiting && (
+                      <fieldset id="play-side" aria-describedby="side-b" className="m-0 mt-5 border-0 p-0 sm:mt-6">
+                        <legend className="mb-1.5 p-0 text-[17px]">{t.sideH}</legend>
+                        <div className="flex items-center gap-3 sm:gap-4">
+                          <div className="seg shrink-0">
+                            {(["L", "R"] as Side[]).map((v) => <label key={v}><input type="radio" name="missed-side" value={v} checked={set.side === v} onChange={() => change({ side: v })} /><span>{v === "L" ? t.left : t.right}</span></label>)}
+                          </div>
+                          {set.side === "L" && <span id="side-b" className="min-w-0 text-[16px] leading-snug text-balance text-night-muted">{t.sideB}</span>}
+                        </div>
+                      </fieldset>
+                    )}
+                    {(waiting || checking) && (
+                      <p id="play-chosen" className="m-0 mt-5 text-[17px] leading-normal">
+                        {waiting && <>{checking ? t.check.asked : t.chosen(presetName(waiting.preset, lang), waiting.hintDelayS)}{" "}</>}
+                        <button id="play-usual" type="button" className="cursor-pointer rounded-sm border-0 bg-transparent p-0 text-link underline underline-offset-4 outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring" onClick={() => { if (checking) { practise(); return; } family.drop(); document.getElementById("play-start")?.focus(); }}>{checking ? t.check.usual : t.usual}</button>
+                      </p>
+                    )}
+                    {checking && <p id="play-beside" className="m-0 mt-5 text-[16px] leading-normal text-night-muted">{t.check.beside}</p>}
+                    <p className="m-0 mt-5 text-[16px] leading-normal text-night-muted">{t.care} <a href="/docs/safety">{t.careLink}</a></p>
+                  </div>
                 </div>
-                {(waiting || checking) && (
-                  <p id="play-chosen" className="m-0 mt-5 text-[17px] leading-normal">
-                    {waiting && <>{checking ? t.check.asked : t.chosen(presetName(waiting.preset, lang), waiting.hintDelayS)}{" "}</>}
-                    <button id="play-usual" type="button" className="cursor-pointer rounded-sm border-0 bg-transparent p-0 text-link underline underline-offset-4 outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring" onClick={() => { if (checking) { practise(); return; } family.drop(); document.getElementById("play-start")?.focus(); }}>{checking ? t.check.usual : t.usual}</button>
-                  </p>
-                )}
-                {head.can && !drawing && <HeadSwitch t={t.head} state={head.state} on={head.on} onSet={head.set} />}
-                {checking ? <p id="play-beside" className="m-0 mt-6 text-[16px] leading-normal text-night-muted">{t.check.beside}</p>
-                  : set.cueMode !== "light" && <p className="m-0 mt-6 flex gap-2.5 text-[16px] leading-normal text-night-muted"><Bell className="mt-0.5 size-5 shrink-0" aria-hidden="true" />{t.sound(set.side)}</p>}
-                <p className="m-0 mt-2 text-[16px] leading-normal text-night-muted">{t.care} <a href="/docs/safety">{t.careLink}</a></p>
               </div>
+              {!checking && <TableDock title={t.onTable} value={set.theme} onChange={(theme) => change({ theme })} className="z-10 mx-auto mb-5 w-max landscape:absolute landscape:right-[4vw] landscape:bottom-7 landscape:mb-0 portrait:relative portrait:max-w-[calc(100vw-24px)]" />}
             </div>
+            <div className="wrap relative portrait:[grid-area:2/1] portrait:pt-2 portrait:pb-10 landscape:pb-10">
+              {!checking && set.cueMode !== "light" && <p className="m-0 mt-2 flex gap-2.5 text-[16px] leading-normal text-night-muted landscape:max-w-[min(33rem,46vw)]"><Bell className="mt-0.5 size-5 shrink-0" aria-hidden="true" />{t.sound(set.side)}</p>}
+              {head.can && !drawing && <HeadSwitch t={t.head} state={head.state} on={head.on} onSet={head.set} />}
             </div>
-            {!checking && <TableDock title={t.onTable} value={set.theme} onChange={(theme) => change({ theme })} className="z-10 mx-auto mb-5 w-max landscape:absolute landscape:right-[4vw] landscape:bottom-7 landscape:mb-0 portrait:relative portrait:max-w-[calc(100vw-24px)]" />}
-          </div>
+          </>
         )}
 
         {playing && (

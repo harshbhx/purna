@@ -186,7 +186,7 @@ export const PLAY_EN: PlayText = {
   whole: "Whole", done: "Found", broken: (s) => `Broken on the ${side(s, "left", "right")}`,
   h: { lamps: "Find the whole lamps.", flowers: "Find the whole daisies.", cups: "Find the whole cups.", apples: "Find the whole apples.", biscuits: "Find the whole biscuits." },
   lede: "Light every whole lamp and leave the broken ones. Look on both sides of the table.", ledeOther: "Tap every whole one and leave the rest. Look on both sides of the table.",
-  onTable: "On the table", sideH: "The side they miss", left: "Left", right: "Right",
+  onTable: "On the table", sideH: "Which side gets missed?", sideB: "Not sure? Leave it on Left.", left: "Left", right: "Right",
   start: "Start", starting: "Getting the table ready…", sound: (s) => `Turn the sound on if you can. If you’re stuck, a bell rings from the ${side(s, "left", "right")}.`,
   care: "Practising after a stroke? Have someone sit with you.", careLink: "Read this first", settings: "Settings",
   chosen: (level, s) => `Your therapist chose this round: ${level}, with a hint after ${s} seconds.`, usual: "Play the usual round instead",

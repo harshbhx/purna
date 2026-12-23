@@ -204,7 +204,7 @@ export const play: PlayText = {
   whole: "Inteiro", done: "Encontrado", broken: (s) => `Falta um pedaço à ${side(s, "esquerda", "direita")}`,
   h: { lamps: "Encontre as lamparinas inteiras.", flowers: "Encontre as margaridas inteiras.", cups: "Encontre as xícaras inteiras.", apples: "Encontre as maçãs inteiras.", biscuits: "Encontre os biscoitos inteiros." },
   lede: "Acenda todas as lamparinas inteiras e deixe as quebradas. Olhe dos dois lados da mesa.", ledeOther: "Toque em tudo que está inteiro e deixe o resto. Olhe dos dois lados da mesa.",
-  onTable: "Na mesa", sideH: "O lado que escapa", left: "Esquerda", right: "Direita",
+  onTable: "Na mesa", sideH: "Que lado escapa?", sideB: "Não sabe? Deixe em Esquerda.", left: "Esquerda", right: "Direita",
   start: "Começar", starting: "Preparando a mesa…", sound: (s) => `Ligue o som, se puder. Se você travar, um sino toca do lado ${side(s, "esquerdo", "direito")}.`,
   care: "Vai praticar depois de um AVC? Peça para alguém ficar com você.", careLink: "Leia isto antes (em inglês)", settings: "Ajustes",
   chosen: (level, s) => `Seu terapeuta escolheu esta rodada: nível ${level.toLowerCase()}, com uma dica depois de ${s} segundos.`, usual: "Fazer a rodada de sempre",

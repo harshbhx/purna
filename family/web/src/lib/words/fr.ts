@@ -207,7 +207,7 @@ export const play: PlayText = {
   whole: "Entier", done: "Trouvé", broken: (s) => `Cassé à ${side(s, "gauche", "droite")}`,
   h: { lamps: "Trouvez les lampes entières.", flowers: "Trouvez les fleurs entières.", cups: "Trouvez les tasses entières.", apples: "Trouvez les pommes entières.", biscuits: "Trouvez les sablés entiers." },
   lede: "Allumez toutes les lampes entières et laissez les cassées. Regardez des deux côtés de la table.", ledeOther: "Touchez tout ce qui est entier et laissez le reste. Regardez des deux côtés de la table.",
-  onTable: "Sur la table", sideH: "Le côté oublié", left: "Gauche", right: "Droite",
+  onTable: "Sur la table", sideH: "Quel côté est oublié ?", sideB: "Vous ne savez pas ? Laissez sur Gauche.", left: "Gauche", right: "Droite",
   start: "Commencer", starting: "La table se prépare…", sound: (s) => `Mettez le son si vous pouvez. Si ça bloque, une cloche sonne à ${side(s, "gauche", "droite")}.`,
   care: "Vous vous entraînez après un AVC ? Demandez à quelqu’un de rester avec vous.", careLink: "À lire d’abord (en anglais)", settings: "Réglages",
   chosen: (level, s) => `Votre thérapeute a choisi cette séance : niveau ${level.toLowerCase()}, avec un indice après ${s} secondes.`, usual: "Faire plutôt la séance habituelle",

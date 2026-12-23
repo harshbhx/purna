@@ -203,7 +203,7 @@ export const play: PlayText = {
   whole: "Entera", done: "Encontrada", broken: (s) => `Le falta un trozo a la ${side(s, "izquierda", "derecha")}`,
   h: { lamps: "Encuentra las lámparas enteras.", flowers: "Encuentra las margaritas enteras.", cups: "Encuentra las tazas enteras.", apples: "Encuentra las manzanas enteras.", biscuits: "Encuentra las galletas enteras." },
   lede: "Enciende todas las lámparas enteras y deja las rotas. Mira a los dos lados de la mesa.", ledeOther: "Toca todas las enteras y deja las demás. Mira a los dos lados de la mesa.",
-  onTable: "En la mesa", sideH: "El lado que se le escapa", left: "Izquierda", right: "Derecha",
+  onTable: "En la mesa", sideH: "¿Qué lado se escapa?", sideB: "¿No lo sabes? Déjalo en Izquierda.", left: "Izquierda", right: "Derecha",
   start: "Empezar", starting: "Preparando la mesa…", sound: (s) => `Activa el sonido si puedes. Si te atascas, suena una campana desde la ${side(s, "izquierda", "derecha")}.`,
   care: "¿Practicas después de un ictus? Que alguien se siente contigo.", careLink: "Lee esto antes (en inglés)", settings: "Ajustes",
   chosen: (level, s) => `Tu terapeuta eligió esta ronda: nivel ${level.toLowerCase()}, con una pista a los ${s} segundos.`, usual: "Hacer la ronda de siempre",
