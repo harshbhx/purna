@@ -111,10 +111,10 @@ test("plays the search, from the keyboard too, and shows any round from its date
   await expect(page.locator("#search-h")).toBeInViewport();
 });
 
-test("prints one page: only the report shows, with the answer, the numbers and the latest search", async ({ page, isMobile }) => {
+for (const { id, name, checks } of [{ id: "papa", name: "Papa", checks: 3 }, { id: "rosa", name: "Aunt Rosa", checks: 1 }]) test(`prints one page for ${name}: only the report shows, with the answer, the numbers, the checks and the latest search`, async ({ page, isMobile }) => {
   test.skip(isMobile, "printing is a desktop task");
-  await page.goto("/doctor#demo/papa");
-  await who(page, "Papa");
+  await page.goto(`/doctor#demo/${id}`);
+  await who(page, name);
   // Read the page as it is at the moment it prints, at the width of US Letter between its margins (the smaller of the two papers).
   await page.setViewportSize({ width: 726, height: 979 });
   await page.emulateMedia({ media: "print" });
@@ -124,18 +124,18 @@ test("prints one page: only the report shows, with the answer, the numbers and t
       (window as unknown as { snap: unknown }).snap = {
         shown: getComputedStyle(sheet).display !== "none", rest: getComputedStyle(document.getElementById("root")!).display,
         height: sheet.getBoundingClientRect().height, wide: sheet.scrollWidth - sheet.clientWidth, text: sheet.textContent,
-        rounds: sheet.querySelectorAll(".ss-table tbody tr").length, searches: sheet.querySelectorAll("[role=img][aria-label^='Table seen from above']").length,
+        rounds: sheet.querySelectorAll(".ss-table tbody tr").length, checks: sheet.querySelectorAll(".ss-checks p").length, searches: sheet.querySelectorAll("[role=img][aria-label^='Table seen from above']").length,
       };
     };
     (document.getElementById("print-summary") as HTMLButtonElement).click();
   });
-  type Snap = { shown: boolean; rest: string; height: number; wide: number; text: string; rounds: number; searches: number };
+  type Snap = { shown: boolean; rest: string; height: number; wide: number; text: string; rounds: number; checks: number; searches: number };
   await expect.poll(() => page.evaluate(() => !!(window as unknown as { snap?: Snap }).snap)).toBe(true);
   const snap = await page.evaluate(() => (window as unknown as { snap: Snap }).snap);
-  expect(snap).toMatchObject({ shown: true, rest: "none", rounds: 10, searches: 1 });
+  expect(snap).toMatchObject({ shown: true, rest: "none", rounds: 8, checks, searches: 1 });
   expect(snap.height).toBeLessThanOrEqual(979);                   // 259 mm: Letter without its margins
   expect(snap.wide).toBeLessThanOrEqual(0);
-  for (const words of ["Home practice report for spatial neglect", "Papa", "Finding more on the left", "How rounds felt", "Practice record, not a diagnosis."]) expect(snap.text).toContain(words);
+  for (const words of ["Home practice report for spatial neglect", name, "How rounds felt", "Practice record, not a diagnosis."]) expect(snap.text).toContain(words);
   // Afterwards the report is gone and the page is back.
   await page.emulateMedia({ media: "screen" });
   await expect(page.locator("#summary-sheet")).toHaveCount(0);
@@ -176,12 +176,14 @@ test("the therapists page links to an example clinic that works without any link
   await expect(page.locator("#findings-list > li").first().locator("details p")).toBeVisible();
   await expect(page.locator("#attention-over-time tbody tr")).toHaveCount(11);
   await expect(page.locator("#home-notes tr[data-kind]")).toHaveCount(4);
-  await expect(page.locator("#progress-note")).toHaveValue(/^Purna home practice, Papa\. 11 rounds/);
+  await expect(page.locator("#progress-note")).toHaveValue(/^Purna home practice, Papa\. 11 rounds and 3 checks, /);
+  await expect(page.locator("#check-said")).toContainText(/^Found on the left: 2.of.10 on /);
+  await expect(page.locator("#checks tbody tr")).toHaveCount(3);
   await expect(page.locator("#reference")).toContainText("0.081");
   // The numbers come a few columns at a time and stay inside the page.
   for (const name of ["How they searched", "Hints", "The round", "What was found"]) {
     await page.locator("#numbers").getByRole("radio", { name }).check();
-    await expect(page.locator("#table tbody tr")).toHaveCount(11);
+    await expect(page.locator("#table tbody tr")).toHaveCount(11 + 3);                    // his rounds and his checks
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   }
   // Someone else, whose rounds say something different.
