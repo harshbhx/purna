@@ -625,7 +625,7 @@ export class PurnaController extends BaseScriptComponent {
     this.cornerButton(this.field, this.cueSide, SAY.finish, () => this.pause());
   }
   private cornerButton(parent: SceneObject, side: Side, label: string, press: () => void) {
-    this.corner = new Pill(parent, this.kit, { label, press }, 62);
+    this.corner = new Pill(parent, this.kit, { label, press, quiet: true }, 62);
     this.corner.fade(0);
     this.cornerFor = 0;
     this.corner.obj.getTransform().setLocalRotation(quat.angleAxis(-0.75, vec3.right()));
@@ -633,7 +633,7 @@ export class PurnaController extends BaseScriptComponent {
   }
   /** It ends where the practice area does, so it's out of the way of a look straight ahead. */
   private cornerAt(side: Side) {
-    if (this.corner) this.corner.put((TABLE_W / 2 - this.corner.width / 2) * (side === "R" ? -1 : 1), 1.4, 28.5);
+    if (this.corner) this.corner.put((TABLE_W / 2 - this.corner.width / 2) * (side === "R" ? -1 : 1), 1.4, 31);
   }
 
   // ---- Paused ----

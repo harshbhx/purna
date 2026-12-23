@@ -63,6 +63,8 @@ export interface PillSpec {
   /** A word or two above it, when the label needs them. */
   caption?: string;
   disabled?: boolean;
+  /** Dimmer until somebody points at it: for a button that stays in view while people do something else. */
+  quiet?: boolean;
   press: () => void;
 }
 export type PillState = "rest" | "pointed at" | "pressed" | "disabled";
@@ -167,7 +169,7 @@ export class Pill {
     return true;
   }
   private paint() {
-    const a = this.shown, l = this.light, d = this.down, off = this.spec.disabled === true, small = this.kit.still ? 1 : 1 - 0.045 * d;
+    const l = this.light, a = this.shown * (this.spec.quiet ? 0.62 + 0.38 * l : 1), d = this.down, off = this.spec.disabled === true, small = this.kit.still ? 1 : 1 - 0.045 * d;
     moveTo(this.body, 0, 0, this.kit.still ? 0 : this.out);
     sizeTo(this.body, small, small, 1);
     if (off) {
