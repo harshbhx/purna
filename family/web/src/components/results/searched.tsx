@@ -48,9 +48,11 @@ const Search = memo(function Search({ items, seen, shown, over, id }: { items: T
       })}
       {over && items.map(([x, u, k], i) => (k === 0 && !lit.has(i) ? <circle key={`${id}${i}`} cx={x} cy={u + 0.2} r="4.3" className="rt-missed" /> : null))}
       {now.filter(([, , w]) => w === 3).map(([, i]) => <g key={i} transform={`translate(${items[i][0] + (items[i][2] === 1 ? -2.4 : 2.4)} ${items[i][1] - 1.9})`} className="rt-cross"><circle r="1.95" /><path d="M-.78,-.78L.78,.78M.78,-.78L-.78,.78" /></g>)}
-      {found.map(([, i, w], n) => (w === 2 ? <path key={i} d={BELL} transform={`translate(${items[i][0] + 3} ${items[i][1] - 3})`} className="rt-bell" /> : n === 0 || (n === last && over) ? (
-        <g key={i} transform={`translate(${items[i][0] + 3} ${items[i][1] - 3.2})`} className="rt-n"><circle r="2.35" /><text y="1.15" textAnchor="middle">{n + 1}</text></g>
-      ) : null))}
+      {found.map(([, i, w], n) => {
+        const [x, u] = items[i], beside = x > 27 ? -3 : 3;            // a badge stands on the table's side of a lamp at the edge
+        if (w === 2) return <path key={i} d={BELL} transform={`translate(${x + beside} ${u - 3})`} className="rt-bell" />;
+        return n === 0 || (n === last && over) ? <g key={i} transform={`translate(${x + beside} ${u - 3.2})`} className="rt-n"><circle r="2.35" /><text y="1.15" textAnchor="middle">{n + 1}</text></g> : null;
+      })}
     </>
   );
 });

@@ -48,7 +48,7 @@ const SAYS: Record<MeasureId, ReactNode> = {
   gapRight: "Nobody stands out, and nobody should. It’s here to be held against the one before.",
   start: <>We built this in, because people with left neglect often <a href="https://doi.org/10.1136/jnnp.73.2.160">start on the right</a>. So it only shows that Purna writes it down.</>,
   turn: "Less far for whoever misses the left. Further for whoever can’t see it, and knows.",
-  extra: <>Slow there for two reasons: one waits for the bell, the other has to turn further. It can’t say which. In {blank} rounds by the first, nothing was found there to time.</>,
+  extra: <>Sees whoever is slow on one side, but not why: some wait for the bell, one has to turn further. In {blank} rounds, whoever misses the left found nothing there to time.</>,
   hints: "Whoever gets stuck gets a bell, on either side. It doesn’t say why they were stuck.",
 };
 
@@ -157,7 +157,7 @@ export function Results() {
         <div className="mt-9 grid gap-x-16 gap-y-14 lg:grid-cols-2"><Heard page="family" title="The family’s page" /><Heard page="therapist" title="The therapist’s page" /></div>
         <p className="m-0 mt-7 text-[17px] text-muted-foreground">Simulated. {FAMILIES} families in every row, after {inWords(ROUNDS)} rounds.</p>
         <div className="mt-10 grid gap-x-16 gap-y-6 text-[19px] text-muted-foreground lg:grid-cols-2">
-          <p className="m-0 max-w-[58ch]"><B>A steady level sees more.</B> At home, Purna picks the level. When a therapist keeps it on Standard instead, the family’s page sees 10 cm {compared(kept.ten, home.ten)}: {kept.ten} times in 100, not {home.ten}. With nothing to see, it’s wrong {compared(kept.still, home.still)}: {kept.still} times, not {home.still}.</p>
+          <p className="m-0 max-w-[58ch]"><B>A steady level sees more, real or not.</B> At home, Purna picks the level. When a therapist keeps it on Standard instead, the family’s page sees 10 cm {compared(kept.ten, home.ten)}: {kept.ten} times in 100, not {home.ten}. With nothing to see, it’s wrong {compared(kept.still, home.still)}: {kept.still} times, not {home.still}.</p>
           <p className="m-0 max-w-[58ch]"><B>Five of the therapist’s findings speak of change too.</B> With nothing changed, {share(foundIn(still))} pages in 100 show at least one, most often “{CHANGES[most]}”. “{CHANGES.alone}” shows {share(foundIn(runOf(10), "alone"))} times in 100 when they really look 10 cm further, and {share(foundIn(runOf(10, "standard"), "alone"))} on Standard.</p>
         </div>
         <details className="rr-more mt-5">
@@ -196,7 +196,7 @@ export function Results() {
           <div className="flex flex-col gap-6 text-[19px]">
             <p className="m-0 max-w-[60ch]">The CSV has {num(DATA.rows)} rounds, one to a row, and the first column of each says <i>simulated</i>: all five players on {num(TABLES)} tables, {FAMILIES} families in whom nothing changed, the same families with a reach that grew by 10 cm, and {num(TABLES)} people who did a check twice.</p>
             <p className="m-0 max-w-[60ch]">Know a better rule for “more” and “less”? This is the file to try it on. How far each player really looked that day is in it.</p>
-            <pre className="m-0 overflow-x-auto rounded-3xl bg-[#2a1140] p-6 text-[16px] leading-[1.7] text-white" tabIndex={0} aria-label="The commands"><code>{`git clone ${REPO}\ncd purna/tools && npm ci && npm test\ncd ../family && npm ci && npm run results`}</code></pre>
+            <pre className="m-0 rounded-3xl bg-[#2a1140] p-6 text-[17px] leading-[1.6] whitespace-pre-wrap text-white [overflow-wrap:anywhere]"><code>{`git clone ${REPO}\ncd purna/tools && npm ci && npm test\ncd ../family && npm ci && npm run results`}</code></pre>
             <p className="m-0 max-w-[60ch] text-[18px] text-muted-foreground">The last line plays every round again and takes a few minutes. The code: <a href={`${REPO}/blob/main/tools/test/bench.ts`}>the players</a>, <a href={`${REPO}/blob/main/family/scripts/results.ts`}>the script</a>, <a href={`${REPO}/blob/main/family/web/src/lib/findings.ts`}>the rules</a>. And <a href="/docs/results">the written record</a> of our other tests.</p>
           </div>
         </div>

@@ -44,7 +44,7 @@ export function Heard({ page, title }: { page: Page; title: string }) {
             <div key={g}>
               <dt className="text-[17px]">{g ? <>They look <b className="font-semibold">{g} cm</b> further</> : <b className="font-semibold">Nothing changes</b>}</dt>
               <dd className="m-0 mt-1">
-                <span className="rw-bar" aria-hidden="true">{([["rw-m", m], ["rw-s", s], ["rw-l", l]] as const).map(([c, v]) => v > 0 && <span key={c} className={cn("rw-seg", c)} style={{ width: `${v}%` }}><span>{v}%</span></span>)}</span>
+                <span className="rw-bar" aria-hidden="true">{([["rw-m", m], ["rw-s", s], ["rw-l", l]] as const).map(([c, v]) => v > 0 && <span key={c} className={cn("rw-seg", c)} style={{ width: `${v}%` }}><span className={v < 10 ? "rw-one" : undefined}>{v}%</span></span>)}</span>
                 <span className="sr-only">{m}% read “finding more”, {l}% “finding less”, and {s}% neither.</span>
               </dd>
             </div>
