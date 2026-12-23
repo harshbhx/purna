@@ -1,7 +1,7 @@
 // The language and words every public page shares, and the frame around them: header, main, footer.
 import { createContext, startTransition, StrictMode, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
-import { getLang, saveLang, type Lang } from "@/lib/lang";
+import { getLang, keepLinkLang, saveLang, type Lang } from "@/lib/lang";
 import { en, loadText, type SiteText } from "@/lib/site-text";
 import { SiteFooter } from "./footer";
 import { SiteHeader, type NavId } from "./header";
@@ -21,6 +21,7 @@ export function SiteProvider({ first, children }: { first?: { lang: Lang; text: 
 /** Puts a page on screen in the visitor's language. A page drawn ahead of time (src/prerender.tsx) is taken over where it
  *  stands. Anything else renders as a transition, so React works in small slices and a long page never blocks a slow phone. */
 export function mountSite(page: ReactNode): void {
+  keepLinkLang();
   const root = document.getElementById("root")!, lang = getLang();
   const tree = (first?: { lang: Lang; text: SiteText }) => <StrictMode><SiteProvider first={first}>{page}</SiteProvider></StrictMode>;
   if (lang === "en" && root.hasChildNodes()) { startTransition(() => { hydrateRoot(root, tree()); }); return; }

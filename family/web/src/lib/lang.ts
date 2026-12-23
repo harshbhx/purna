@@ -13,12 +13,25 @@ export const LANGS: { code: Lang; name: string; english: string }[] = [
 const KEY = "purna.lang";
 const known = (v: string | null): Lang | null => (LANGS.some((l) => l.code === v) ? (v as Lang) : null);
 
-/** The language the visitor asked for, in this link (?lang=es) or on an earlier visit; null if they never did. */
+const inLink = (): Lang | null => (typeof location === "undefined" ? null : known(new URLSearchParams(location.search).get("lang")));
+
+/** The language the visitor asked for: in this link (?lang=es), earlier in this visit, or on an earlier one. Null if they
+ *  never did. */
 export function chosenLang(): Lang | null {
   if (typeof location === "undefined") return null;
-  const here = known(new URLSearchParams(location.search).get("lang"));
+  const here = inLink();
   if (here) return here;
-  try { return known(localStorage.getItem(KEY)); } catch { return null; }
+  try { return known(sessionStorage.getItem(KEY)) ?? known(localStorage.getItem(KEY)); } catch { return null; }
+}
+/** A link in a language keeps it for the whole visit, so the next page speaks it too; and for good on a device where nobody
+ *  has chosen one. */
+export function keepLinkLang(): void {
+  const here = inLink();
+  if (!here) return;
+  try {
+    sessionStorage.setItem(KEY, here);
+    if (!known(localStorage.getItem(KEY))) localStorage.setItem(KEY, here);
+  } catch { /* private mode: it lasts this page */ }
 }
 /** The language to show: the visitor's own choice, else English. The browser's settings never decide. */
 export const getLang = (): Lang => chosenLang() ?? "en";
@@ -34,7 +47,13 @@ export function browserLang(langs: readonly string[] = typeof navigator === "und
   }
   return null;
 }
+/** Their own choice, from the menu. It counts for more than the link they came by, so that leaves the address. */
 export function saveLang(l: Lang): void {
-  try { localStorage.setItem(KEY, l); } catch { /* private mode: the choice lasts this visit */ }
+  try { localStorage.setItem(KEY, l); sessionStorage.removeItem(KEY); } catch { /* private mode: the choice lasts this page */ }
+  if (inLink()) {
+    const u = new URL(location.href);
+    u.searchParams.delete("lang");
+    history.replaceState(history.state, "", u.pathname + u.search + u.hash);
+  }
   if (typeof document !== "undefined") document.documentElement.lang = l;
 }

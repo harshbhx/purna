@@ -4,7 +4,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SiteProvider } from "@/components/site/site";
 import { foundWords, measuresIn, presetName, roundLines, STRINGS } from "@/lib/i18n";
-import { browserLang, chosenLang, getLang, LANGS } from "@/lib/lang";
+import { browserLang, chosenLang, getLang, keepLinkLang, LANGS, saveLang } from "@/lib/lang";
 import { PLAY } from "@/lib/play-text";
 import { en, loadText } from "@/lib/site-text";
 import type { SessionJson } from "@/lib/types";
@@ -20,8 +20,8 @@ const demo = demoJson as unknown as SessionJson[];
 const show = () => render(<SiteProvider><Home /></SiteProvider>);
 const footer = () => within(screen.getByRole("contentinfo"));
 
-beforeEach(() => { localStorage.clear(); setReducedMotion(true); history.replaceState(null, "", "/"); });
-afterEach(() => { localStorage.clear(); setReducedMotion(false); history.replaceState(null, "", "/"); document.documentElement.lang = "en"; vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+beforeEach(() => { localStorage.clear(); sessionStorage.clear(); setReducedMotion(true); history.replaceState(null, "", "/"); });
+afterEach(() => { localStorage.clear(); sessionStorage.clear(); setReducedMotion(false); history.replaceState(null, "", "/"); document.documentElement.lang = "en"; vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 describe("choosing a language", () => {
   it("opens in English whatever the browser prefers, and puts that language next to it in the menu", () => {
@@ -55,6 +55,27 @@ describe("choosing a language", () => {
     expect(browserLang(["hi-IN", "en"])).toBe("hi");
     expect(browserLang(["de-DE", "fr"])).toBe("fr");
     expect(browserLang(["de-DE"])).toBeNull();
+  });
+
+  it("keeps a link's language for the whole visit, and for good only where nobody has chosen one", () => {
+    const go = (to: string) => { history.replaceState(null, "", to); keepLinkLang(); };
+    go("/?lang=es");
+    go("/play");
+    expect(getLang()).toBe("es");
+    expect(localStorage.getItem("purna.lang")).toBe("es");
+    saveLang("en");
+    go("/family");
+    expect(getLang()).toBe("en");
+    // Someone sends this English reader a French link: French for this visit, and their own choice is still there tomorrow.
+    go("/science?lang=fr");
+    go("/play");
+    expect(getLang()).toBe("fr");
+    expect(localStorage.getItem("purna.lang")).toBe("en");
+    // Choosing from the menu counts for more than the link, so that leaves the address.
+    go("/science?lang=fr&x=1#sources");
+    saveLang("hi");
+    expect(location.search + location.hash).toBe("?x=1#sources");
+    expect(getLang()).toBe("hi");
   });
 });
 
