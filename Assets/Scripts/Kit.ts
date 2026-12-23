@@ -234,7 +234,7 @@ export class Shelf {
     this.holder = h;
     const rows = s.pills || [], gap = 2;
     // Built from the lowest row of buttons up, so the buttons are in the same place on every screen.
-    let y = rows.length ? -BUTTONS_AT : -1;
+    let y = -BUTTONS_AT;
     for (let r = rows.length - 1; r >= 0; r--) {
       const row = rows[r].map((p) => new Pill(h, this.kit, p));
       const wide = row.reduce((n, p) => n + p.width, 0) + gap * (row.length - 1);
@@ -263,6 +263,14 @@ export class Shelf {
     this.settle();
   }
 
+    // Words stand on the buttons; without any, they stand round the middle, so a few lines never climb above eye level.
+    const tall = (this.line ? this.line.height + 2.8 : 0) + (this.title ? this.title.height : 0);
+    y = rows.length ? y - 7.2 / 2 + 0.9 : 4 - tall / 2;
+    if (this.line) {
+      this.line.obj.getTransform().setLocalPosition(new vec3(0, y + this.line.height / 2, 0));
+      y += this.line.height + 2.8;
+    }
+    if (this.title) this.title.obj.getTransform().setLocalPosition(new vec3(0, y + this.title.height / 2, 0));
   /** Changes the line without bringing the whole screen in again. */
   reline(text: string) {
     if (this.line) this.line.sayWithin(text, cm(WIDE_DEG, SHELF_CM));

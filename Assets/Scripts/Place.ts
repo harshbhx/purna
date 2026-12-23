@@ -79,7 +79,7 @@ export class PlaceMark {
     this.root = global.scene.createSceneObject("Place");
     this.root.setParent(parent);
     this.cornerPaint = ownPaint(kit.base, MARIGOLD, 0, false);
-    const c = draw(this.root, "Corners", mesh("corners", () => corners(TABLE_W, TABLE_D, 7, 0.7)), this.cornerPaint);
+    const c = draw(this.root, "Corners", mesh("corners", () => corners(TABLE_W, TABLE_D, 5, 0.7)), this.cornerPaint);
     c.obj.getTransform().setLocalPosition(new vec3(0, 0.1, 0));
     for (let k = 0; k < 8; k++) {
       const lit = k >= 4, colour = lit ? MARIGOLD : LILAC, paint = ownPaint(kit.base, colour, 0, false), glow = ownPaint(kit.base, colour, 0, false), turn = quat.angleAxis((-(k + 0.5) * Math.PI) / 4, vec3.up());
@@ -90,7 +90,8 @@ export class PlaceMark {
     }
     this.update(0);
   }
-  /** Shows how much room it takes: the corners come in with the question. */
+  /** Shows how much room it takes: the corners come in with the question. They sit just outside a look straight at the flower, and show when
+   *  somebody looks round. */
   ask() { if (this.asked < 0) this.asked = 0; }
   /** The petals open outward one after another, from the right round to the left. */
   open() { if (this.opening < 0) this.opening = 0; }

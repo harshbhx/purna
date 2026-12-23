@@ -593,7 +593,7 @@ export class PurnaController extends BaseScriptComponent {
     this.field = global.scene.createSceneObject("Round");
     this.field.setParent(this.stage);
     // Where the practice area ends: four faint corners, and nothing else that isn't part of the task.
-    const c = draw(this.field, "Corners", mesh("corners", () => corners(TABLE_W, TABLE_D, 7, 0.7)), paintOf(this.diyaMaterial, LILAC, 0.45, false));
+    const c = draw(this.field, "Corners", mesh("corners", () => corners(TABLE_W, TABLE_D, 5, 0.7)), paintOf(this.diyaMaterial, LILAC, 0.45, false));
     c.obj.getTransform().setLocalPosition(new vec3(0, 0.05, 0));
     this.corners = c.obj;
     this.beam = new BeamView(this.field, this.diyaMaterial, this.still);
