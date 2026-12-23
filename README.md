@@ -14,6 +14,8 @@
 
 After a stroke, many people stop noticing one side of the world, usually the left. They leave half the plate, miss the first words of every line, catch a shoulder on the door, and most of the time they don't know it. Doctors call it **spatial neglect**. It follows about 4 in 10 strokes on the right side of the brain.
 
+<img src="docs/img/readme/home.webp" width="100%" alt="A whole home seen from above, with two people at a marigold table on a violet rug. The right half is in daylight. The left half, with the bedroom, the bathroom and the garden, is dark. On the dark: You can't turn the whole world round. The door, his pills, you: all on the side he misses.">
+
 Therapists practise it with paper: find every target on the sheet. **Purna** puts that search on a table, on the phone or laptop a family already has. It takes a few minutes, it's free, and the family and the therapist can both see how the search went. *Purna*, पूर्ण, means whole.
 
 > [!IMPORTANT]
@@ -55,10 +57,18 @@ Both example pages were made with simulated players.
 | **Phone, tablet, laptop** | Ready today | [purna.byharsh.cv/play](https://purna.byharsh.cv/play). Nothing to install, no account. In English, and in Español, Français, Português and हिन्दी for whoever picks one. |
 | **Meta Quest 3 and 3S** | Coming soon | Built, and works in Meta's simulator. It opens in the headset's own browser, at [purna.byharsh.cv/xr](https://purna.byharsh.cv/xr). |
 | **Samsung Galaxy XR** | Coming soon | The same version as Quest. Not tested on one yet. |
-| **Snap SPECS** | Coming soon | Built in Lens Studio, and works in its Preview. [About the Lens](docs/14-LENS.md) |
+| **Snap SPECS** | Coming soon | The first version runs in Lens Studio's Preview. The new one, below, is tested in code and waits for its first run there. [About the Lens](docs/14-LENS.md) |
 | **Meta VR Glasses** | Next | Meta plans to sell them in the first half of 2027. |
 
 We'll call each one ready once we've tested it on the real thing. [Tell me when it's ready](https://purna.byharsh.cv/devices#tell-me): leave an email, and we write once.
+
+<img src="family/web/public/media/devices/own-wide.webp" width="100%" alt="A living room, and on its wooden table two dozen clay lamps that aren't really there. The ones found so far are lit, mostly on the right. A panel at the far edge says: Find the whole lamps. Pinch each one. Leave the broken ones. A soft light falls on the left end of the table.">
+
+*The headset version, running in a simulated Meta Quest 3, over a photo of a room.*
+
+<img src="docs/img/lens/loop.jpg" width="100%" alt="Six moments on the glasses, over a wooden table: the flower opening under the name Purna; five things on mats to choose from; a broken lamp and a whole one, with Find the whole ones; the round, with some lamps lit; How did that feel, with the search drawn between the lamps; and the flower at the end, two of four petals lit on the left and all four on the right.">
+
+*The glasses version, drawn from its own code. Not a photo through the glasses.*
 
 ## What we know, and what we don't
 

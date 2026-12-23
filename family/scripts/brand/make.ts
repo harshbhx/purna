@@ -135,6 +135,11 @@ async function readme() {
   await png(doc(`body{width:1760px;height:800px;background:transparent}.p{position:relative;width:100%;height:100%;overflow:hidden;border-radius:56px;background:${MARIGOLD}}.pic{position:absolute}.logo{position:absolute;left:88px;top:84px;width:330px}.logo svg{display:block;width:100%}h1{position:absolute;left:88px;top:262px;max-width:860px;font-size:122px}p{position:absolute;left:88px;bottom:84px;max-width:700px;font-size:31px;line-height:1.4}`,
     `<div class="p">${thing("plate", 880, 990, 92)}<div class="logo">${logo(NIGHT, WHITE)}</div><h1 class="d">${en.tagline}</h1><p>Free practice at home for people who stop noticing one side of the world after a stroke.</p></div>`), 1760, 800, tmp, true);
   webp(tmp, "hero.webp");
+  // His home from above, with the side he misses in the dark: the picture the home page's film comes to.
+  await png(doc(`body{width:1760px;height:898px;background:transparent}.p{position:relative;width:100%;height:100%;overflow:hidden;border-radius:56px;background:${NIGHT};color:#fff}.pic{position:absolute;inset:0;width:100%;height:100%}
+    .veil{position:absolute;inset:0;background:linear-gradient(90deg,rgb(31 14 50/.95),rgb(31 14 50/.88) 36%,rgb(31 14 50/0) 58%)}h1{position:absolute;left:88px;top:252px;width:640px;font-size:104px}p{position:absolute;left:92px;top:628px;width:560px;font:400 34px/1.35 Atkinson}`,
+    `<div class="p"><img class="pic" src="${pic("story/home-wide.webp")}"><div class="veil"></div><h1 class="d">${en.hero.lines[2]}</h1><p>${en.hero.homeSub}</p></div>`), 1760, 898, tmp, true);
+  webp(tmp, "home.webp");
   // How a round ends: four of six found on the left, all six on the right.
   const flower = flowerFrom(4, 6, 6, 6).map((p) => `<path d="${petalFor(12)}" transform="rotate(${p.angle} 50 50)" ${p.found ? `fill="${p.side === "L" ? MARIGOLD : WHITE}"` : 'fill="none" stroke="#a88cc8" stroke-width="1" stroke-dasharray="2.4 2"'}/>`).join("");
   await png(doc(`body{width:1200px;height:960px;background:${NIGHT};color:#fff;position:relative}svg{position:absolute;left:265px;top:70px;width:670px}.n{position:absolute;bottom:64px;font-size:76px}.n small{display:block;margin-top:14px;font:400 32px/1 Atkinson;letter-spacing:0;color:#cdb9e4}`,
