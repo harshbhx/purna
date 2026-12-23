@@ -4,20 +4,20 @@
 import { Side, Theme } from "./Core/PurnaTypes";
 
 export interface ThingWords {
-  /** Its name, under the title while choosing. */
+  /** Its name, in front of it while choosing. */
   name: string;
-  /** The first-time lesson, under the whole one and under the broken one. */
+  /** The first-time lesson: what to find, and what to leave. */
   whole: string;
   broken: string;
   /** For the captions in the demo. */
   many: string;
 }
 export const THINGS: { [t in Theme]: ThingWords } = {
-  lamps: { name: "Clay lamps", whole: "Find the\nwhole ones.", broken: "Leave the\nbroken ones.", many: "Clay lamps" },
-  flowers: { name: "Daisies", whole: "Find the\nwhole ones.", broken: "Leave the ones with\npetals missing.", many: "Daisies" },
-  cups: { name: "Teacups", whole: "Find the\nwhole ones.", broken: "Leave the\nbroken ones.", many: "Teacups" },
-  apples: { name: "Apples", whole: "Find the\nwhole ones.", broken: "Leave the\nbitten ones.", many: "Apples" },
-  biscuits: { name: "Biscuits", whole: "Find the\nwhole ones.", broken: "Leave the\nbitten ones.", many: "Biscuits" },
+  lamps: { name: "Clay lamps", whole: "Find the whole ones.", broken: "Leave the broken ones.", many: "Clay lamps" },
+  flowers: { name: "Daisies", whole: "Find the whole ones.", broken: "Leave the ones with petals missing.", many: "Daisies" },
+  cups: { name: "Teacups", whole: "Find the whole ones.", broken: "Leave the broken ones.", many: "Teacups" },
+  apples: { name: "Apples", whole: "Find the whole ones.", broken: "Leave the bitten ones.", many: "Apples" },
+  biscuits: { name: "Biscuits", whole: "Find the whole ones.", broken: "Leave the bitten ones.", many: "Biscuits" },
 };
 
 const way = (s: Side) => (s === "R" ? "right" : "left");

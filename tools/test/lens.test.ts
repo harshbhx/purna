@@ -83,6 +83,8 @@ describe("the whole loop, with pinches", () => {
     studio.run(1);
     pinch("Button " + SAY.gotIt);
     expect(await until(() => c.getState().screen === "round")).toBe(true);
+    expect(c.press(SAY.gotIt)).toBe(false); // the words first; the button comes last
+    studio.run(1.5);
     studio.run(1);
     const s = c.getState(), whole = s.items.filter((i: Any) => i.kind === "whole");
     expect(s.cueSide).toBe(side);
@@ -117,7 +119,7 @@ const walkTo = async (c: Any, where: "choose" | "round") => {
   if (where === "choose") return;
   c.press(SAY.start);
   await until(() => c.getState().screen !== "choose");
-  if (c.getState().screen === "learn") { studio.run(1); c.press(SAY.gotIt); }
+  if (c.getState().screen === "learn") { studio.run(2.5); c.press(SAY.gotIt); }
   await until(() => c.getState().screen === "round");
 };
 const finish = async (c: Any, right: number, left: number) => {

@@ -198,6 +198,8 @@ export class Shelf {
     this.holder = h;
     const rows = s.pills || [], gap = 2.2;
     // Built from the lowest row of buttons up, so the buttons are in the same place on every screen.
+  /** Seconds between the title and the line. */
+  pause?: number;
     let y = rows.length ? -8 : -1;
     for (let r = rows.length - 1; r >= 0; r--) {
       const row = rows[r].map((p) => new Pill(h, this.kit, p));
@@ -251,7 +253,7 @@ export class Shelf {
   }
 
   update(dt: number) {
-    if (this.t < CALM + (this.spec.wait || 0)) {
+    if (this.t < CALM + Math.max(this.spec.wait || 0, this.spec.pause || 0)) {
       this.t += dt;
       this.settle();
     }
@@ -268,10 +270,10 @@ export class Shelf {
 
   private settle() {
     if (!this.holder) return;
-    const k = ease(this.t / CALM), later = ease((this.t - (this.spec.wait || 0)) / CALM);
+    const k = ease(this.t / CALM), second = ease((this.t - (this.spec.pause || 0)) / CALM), later = ease((this.t - (this.spec.wait || 0)) / CALM);
     this.holder.getTransform().setLocalPosition(new vec3(0, this.kit.still ? 0 : -3 * (1 - k), 0));
     if (this.title) this.title.fade(k);
-    if (this.line) this.line.fade(k);
+    if (this.line) this.line.fade(second);
     for (const p of this.pills) p.fade(later);
   }
 
@@ -337,15 +339,4 @@ export function catchAll(o: SceneObject, size: vec3, then: () => void) {
   const it = o.createComponent(Interactable.getTypeName()) as Interactable;
   it.targetingMode = 3;
   it.onTriggerStart.add(() => then());
-}
-
-/** Words lying on the table in front of something, tilted up to the person. */
-export class TableWords {
-  readonly obj: SceneObject;
-  constructor(parent: SceneObject, kit: KitAssets, text: string, distance = 70) {
-    const w = new Words(parent, "Words", kit, "bold", cm(LINE_DEG * 1.05, distance));
-    w.say(text);
-    this.obj = w.obj;
-    this.obj.getTransform().setLocalRotation(quat.angleAxis(-0.66, vec3.right()));
-  }
 }

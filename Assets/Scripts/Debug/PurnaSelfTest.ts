@@ -308,7 +308,7 @@ export class PurnaSelfTest extends BaseScriptComponent {
     this.expect("c7", "and what was chosen is still chosen", 4, (s) => s.screen === "choose", (s) => s.theme === thing);
     this.press(SAY.start);
     this.expect("c7", "the first time, it shows the rule", 4, (s) => s.screen === "learn", (s) => s.buttons.join() === SAY.gotIt);
-    this.press(SAY.gotIt);
+    this.press(SAY.gotIt, 2.4); // the words come first, and the button last
     this.expect("c7", "then an easy round, with what was chosen", 4, (s) => s.screen === "round", (s) => s.items.length === 16 && s.theme === thing && s.cueSide === "L" && s.buttons.length === 0);
     this.step({
       begin: () => { frames = 0; from = getTime(); }, until: () => { frames++; return getTime() - from >= 3; }, timeoutS: 8,

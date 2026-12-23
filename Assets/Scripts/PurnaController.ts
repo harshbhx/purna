@@ -19,7 +19,7 @@ import { SessionJson, logLine, simpleLine } from "./Core/Report";
 import { FamilySender, Plan } from "./FamilySender";
 import { FlowerView } from "./FlowerView";
 import { keep, keepRound, kept, keptRounds, keptSide, themeOf } from "./Keep";
-import { HoldRing, KitAssets, Pill, PillSpec, Shelf, TableWords, catchAll } from "./Kit";
+import { HoldRing, KitAssets, Pill, PillSpec, Shelf, catchAll } from "./Kit";
 import { Look, draw, mesh, paintOf, thingMesh } from "./Meshes";
 import { FURTHEST, NEAREST, PlaceMark, Spot, Surface, TABLE_D, TABLE_W, spotFor } from "./Place";
 import { ReplayView } from "./ReplayView";
@@ -454,7 +454,8 @@ export class PurnaController extends BaseScriptComponent {
     else this.learn();
   }
 
-  /** The first time: one whole and one broken, twice their size, side by side. The whole one is on the side the person notices. */
+  /** The first time: the rule in words, then one whole and one broken, twice their size, and last the button. The whole one is on the
+   *  side the person notices. */
   private learn() {
     this.clearTable();
     this.ready();
@@ -464,20 +465,14 @@ export class PurnaController extends BaseScriptComponent {
     root.setParent(this.front);
     for (const whole of [true, false]) {
       const x = (whole ? easy : -easy) * 9.6;
-      const item: Item = { id: whole ? 9001 : 9002, space: "near", x, u: -1, kind: whole ? "whole" : "chipped", chip: whole ? null : this.choice.side, side: x < 0 ? "L" : "R", sizeCm: 12 };
+      const item: Item = { id: whole ? 9001 : 9002, space: "near", x, u: 3, kind: whole ? "whole" : "chipped", chip: whole ? null : this.choice.side, side: x < 0 ? "L" : "R", sizeCm: 12 };
       const v = new ThingView(root, item, this.choice.theme, this.getAssets(), (it) => { if (it.id === 9002) v.tick(); });
-      v.appear(whole ? 0 : 0.15);
+      v.appear(whole ? 0.3 : 0.5);
       views.push(v);
       if (whole) v.find(true);
-      this.shelfWords(root, whole ? words.whole : words.broken, x);
     }
     this.lesson = { root, views };
-    this.shelf.show({ pills: [[{ label: SAY.gotIt, main: true, press: () => { keep("learned", "yes"); this.begin(); } }]] });
-  }
-  /** Words lying on the table in front of something, tilted up to the person. */
-  private shelfWords(parent: SceneObject, text: string, x: number) {
-    const w = new TableWords(parent, this.kit, text);
-    w.obj.getTransform().setLocalPosition(new vec3(x, 1.4, 13.4));
+    this.shelf.show({ title: words.whole, line: words.broken, pause: 0.5, wait: 1.6, pills: [[{ label: SAY.gotIt, main: true, press: () => { keep("learned", "yes"); this.begin(); } }]] });
   }
 
   /** The round the loop comes to: as hard as the last few say, or as the therapist chose. */
