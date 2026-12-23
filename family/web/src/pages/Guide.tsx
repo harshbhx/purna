@@ -32,7 +32,7 @@ export function Guide({ page }: { page: Page }) {
           <OnThisPage toc={page.toc} className="sticky top-32 hidden self-start lg:block" />
           <div className="min-w-0 max-w-[720px] print:max-w-none">
             <Prose blocks={page.blocks} size="guide" />
-            <TryRound />
+            {!page.quiet && <TryRound />}
             <section aria-labelledby="sources-h" className="mt-16 border-t-2 border-border pt-9 print:mt-6 print:border-t print:pt-4">
               <h2 id="sources-h" className="display m-0 text-[27px] print:text-[13pt]">Where this comes from</h2>
               <div className="reading reading-sources mt-5 !text-[17px] print:mt-2 print:!text-[9pt]"><Pieces list={page.sources} /></div>

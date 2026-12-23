@@ -49,6 +49,8 @@ export interface Page extends PageMeta {
   sources: Block[];
   terms: Record<string, [string, string]>;
   related: PageMeta[];
+  /** No invitation to try a round (`invite: no`), where it has no place: a forgotten arm, driving, someone who's worn out. */
+  quiet: boolean;
   prev: PageMeta | null; next: PageMeta | null;
 }
 /** One piece of a page the search can find: a heading and the words under it. */
