@@ -35,6 +35,13 @@ describe("what the help pages say", () => {
     for (const must of ["local emergency number", "911", "999", "112", "**B**alance", "**E**yes", "**F**ace", "**A**rm", "**S**peech", "**T**ime", "seizure", "Stop straight away", "keep real lamps, candles and open flames away", "three times a second", "18 and over", "can't detect a stroke"]) expect(s.includes(must), must).toBe(true);
   });
 
+  it("says who should ask a doctor before wearing a headset, and what each maker asks", () => {
+    const s = raw("safety"), h = raw("headsets");
+    for (const must of ["Ask their doctor first", "a seizure or a blackout", "inner ear", "migraine", "a heart condition", "an eye condition", "neck", "a pregnancy", "pacemaker", "at least 15 cm", "stop if you notice any interference"]) expect(s.includes(must), must).toBe(true);
+    for (const maker of ["Meta Quest 3", "Apple Vision Pro", "Samsung Galaxy XR", "Pico 4", "Snap Spectacles"]) expect(h.includes(`**[${maker}](https://`), maker).toBe(true);
+    for (const must of ["Before the very first time", "Sit down", "One headset for several people", "for every person", "Wash your hands", "Disinfect with what the headset's maker allows"]) expect(h.includes(must), must).toBe(true);
+  });
+
   it("never claims to be approved, and says it isn't a medical device wherever that matters", () => {
     for (const id of ["overview", "safety", "clinicians", "terms"]) expect(/not a medical device/i.test(raw(id)), id).toBe(true);
     for (const p of help) expect(/\b(is|are|has been) (FDA[- ])?(approved|cleared|certified)\b/i.exec(raw(p.id))?.[0], p.id).toBeUndefined();
@@ -151,6 +158,9 @@ describe("reading the Markdown", () => {
     expect(front).toEqual({ menu: "A: b", order: "3", related: ["safety", "guides/x"], summary: ["One.", "Two: 2."] });
     expect(body).toBe("# T\n");
     expect(() => frontMatter("# T\n", "x.md")).toThrow(/x\.md/);
+  });
+  it("keeps a number beside its unit, so a line never ends between the two", () => {
+    expect(JSON.stringify(page("headsets").blocks)).toContain("More than 15\u00a0cm");
   });
   it("names a heading's address the way people would type it", () => {
     expect(slugOf("What's proven, and what isn’t")).toBe("whats-proven-and-what-isnt");

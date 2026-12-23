@@ -18,7 +18,7 @@ You make Purna work: you set it up, you sit nearby, and you keep it gentle. This
 ## The first round
 
 1. Read [Safety](safety.md), and ask their doctor or therapist whether practising at home is right for them now.
-2. Open [purna.byharsh.cv/play](/play) on a tablet or a computer. A phone works too, but a bigger screen is easier to see.
+2. Open [purna.byharsh.cv/play](/play) on a tablet or a computer. A phone works too, but a bigger screen is easier to see. Not a headset yet: that's [still being tested](headsets.md#what-only-a-real-headset-can-tell).
 3. Choose what's on the table, and the side they miss. Clay lamps and the left are set already.
 4. Sit them facing the middle of the screen, in a steady chair, with the sound on.
 5. If the device has a camera, switch on **Turn with your head** and the table follows their face. It's worth trying, because turning the head is the habit to practise. The picture [never leaves the device](privacy.md#the-camera).
