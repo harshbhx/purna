@@ -3,13 +3,14 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { Course, Facing, leftShare, Pace, places } from "@/components/clinic/course";
+import { practiceOf } from "@/lib/checks";
 import { exampleToday, type ExampleClinic } from "@/lib/clinic";
 import type { SessionJson } from "@/lib/types";
 import clinicJson from "../web/public/demo/clinic.json";
 import demoJson from "../web/public/demo/sessions.json";
 
 const demo = (demoJson as unknown as SessionJson[]).slice().sort((a, b) => b.startedAt.localeCompare(a.startedAt)), oldestFirst = demo.slice().reverse();
-const [papa, rosa, , jean] = exampleToday(clinicJson as unknown as ExampleClinic).people;
+const [papa, rosa, , jean] = exampleToday(clinicJson as unknown as ExampleClinic).people.map((p) => ({ ...p, sessions: practiceOf(p.sessions) }));   // as the page gives them
 const reading = () => document.getElementById("course-reading")!.textContent!.replace(/\s+/g, " ");
 const day = (n: number) => new Date(Date.UTC(2026, 11, n, 10)).toISOString();
 

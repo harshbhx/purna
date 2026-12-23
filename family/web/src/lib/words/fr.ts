@@ -80,6 +80,13 @@ export const family: Dict = {
   },
   newNote: "Un mot du thérapeute", allNotes: "Tous ses messages",
 
+  check: {
+    h: "Le contrôle", b: "Le même genre de table à chaque fois, et sans cloche, pour pouvoir comparer l’un avec le suivant. Laissez la personne le faire sans aide.", start: "Commencer un contrôle",
+    first: "Le bon moment pour le premier, c’est après quelques séances d’entraînement.", from: (day) => `Le prochain vaut la peine à partir du ${day}.`, due: "C’est le moment du prochain.",
+    key: "Chaque point est une lampe entière, du bout gauche de la table au bout droit. Celles qui brillent ont été trouvées.",
+    chance: "Un petit changement peut être dû au hasard. Personne ne sait encore de combien un contrôle varie tout seul.",
+    latest: "Le dernier contrôle", planned: "Le thérapeute a demandé un contrôle.", today: "C’est aussi le bon moment pour un contrôle.",
+  },
   // Rounds
   rounds: {
     h: "Séances", since: (n, when) => (n === 1 ? "Une séance pour l’instant." : `${n} séances depuis le ${when}.`),
@@ -225,6 +232,14 @@ export const play: PlayText = {
   seeH: "Où vous avez regardé", seeLine: "La ligne, c’est votre recherche, dans l’ordre.", seeMissed: "Les cercles montrent ce qui attend encore.", replay: "Revoir", again: "Une autre séance", therapist: "Montrer à un thérapeute", numbers: "Tous les chiffres",
   private: "Rien n’a quitté ce navigateur.",
   share: "Envoyer la fleur", shareLine: (n) => (n ? `La fleur ${de(n)}, après la séance du jour.` : "La fleur de la séance du jour."), shared: "Enregistrée en image.",
+  check: {
+    h: "C’est l’heure du contrôle.", lede: "Allumez toutes les lampes entières, comme d’habitude. Cette fois, aucune cloche ne sonne. Appuyez sur Terminé quand vous pensez les avoir toutes trouvées.",
+    beside: "Vous accompagnez quelqu’un ? Laissez la personne faire celui-ci sans aide, pour pouvoir le comparer au précédent.",
+    start: "Commencer le contrôle", asked: "Votre thérapeute a demandé ce contrôle.", usual: "Faire plutôt la séance habituelle",
+    first: "Allumez toutes les lampes entières. Appuyez sur Terminé quand vous avez fini.", done: "Terminé",
+    before: (day, l, lt, r, rt) => `Le contrôle du ${day} : ${l} sur ${lt} à gauche, ${r} sur ${rt} à droite.`,
+    chance: "Un petit changement peut être dû au hasard.", alone: "Le prochain contrôle pourra être comparé à celui-ci. Deux semaines, c’est un bon intervalle.",
+  },
   saveH: "Garder cette fleur", saveB: "Créez une page privée pour toute la famille. Chaque séance y est gardée. On peut l’ouvrir sur n’importe quel téléphone, sans compte.", saveName: "Comment vous appelle-t-on en famille ?", saveNamePh: "Papa", save: "Enregistrer et créer notre page", saving: "Enregistrement…",
   saveTo: (n) => `L’enregistrer sur la page ${de(n)}`, saved: (n) => `Elle est sur la page ${de(n)}.`, kept: (n) => (n ? `Gardé sur cet appareil pour l’instant. Ce sera sur la page ${de(n)} quand la connexion reviendra.` : "Gardé sur cet appareil pour l’instant. Ce sera sur la page de la famille quand la connexion reviendra."), open: "Ouvrir la page", saveFail: "Rien n’a été enregistré. Vérifiez votre connexion et réessayez.",
 };

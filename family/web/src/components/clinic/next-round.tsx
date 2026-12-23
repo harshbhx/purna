@@ -1,7 +1,7 @@
 // The next round. Purna suggests one by a simple rule; a therapist can set it instead, or ask for a check, and sees what the
 // person will meet. It's used once, and the family can still play another.
 import { Check } from "lucide-react";
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { chippedPath } from "@/components/purna/replay";
@@ -52,8 +52,8 @@ const RULES: ["first" | "dizzy" | "tired" | "up" | "down" | "same", string][] = 
   ["down", "Less than half found on the side they miss, with 3 hints or more: a step easier."], ["same", "Otherwise: the same again."],
 ];
 
-export function NextRound({ sessions, plan, example, onSave, onClear }: {
-  /** Newest first. */ sessions: SessionJson[]; plan: Plan | null; example: boolean; /** Throws with a plain message when it can't be saved. */ onSave: (f: PlanForm) => Promise<void>; onClear: () => Promise<void>;
+export function NextRound({ sessions, plan, example, ask = 0, onSave, onClear }: {
+  /** Newest first. */ sessions: SessionJson[]; plan: Plan | null; example: boolean; /** Goes up when "Ask for a check next" is pressed further up the page: opens the form on a check. */ ask?: number; /** Throws with a plain message when it can't be saved. */ onSave: (f: PlanForm) => Promise<void>; onClear: () => Promise<void>;
 }) {
   const [choosing, setChoosing] = useState(false), [draft, setDraft] = useState<PlanForm | null>(null), [msg, setMsg] = useState<{ kind: "success" | "danger"; text: string } | null>(null);
   const briefs = useMemo(() => sessions.map(briefOf), [sessions]), suggested = suggestNext(briefs), check = sessions.find((s) => s.soundCheck), next = chooseNext(briefs, plan);
@@ -62,6 +62,7 @@ export function NextRound({ sessions, plan, example, onSave, onClear }: {
     ? { preset: plan.preset, hintDelayS: plan.hintDelayS, side: plan.side === "R" ? "R" : "L", cueMode: plan.cueMode ?? "both", adaptiveDelay: plan.adaptiveDelay !== false, bellVolume: plan.bellVolume ?? "normal", feedback: plan.feedback ?? "replay", check: plan.check === true }
     : { preset: suggested.preset, hintDelayS: suggested.hintDelayS, side: patientSide(sessions), cueMode: check?.soundCheck?.suggested ?? "both", adaptiveDelay: true, bellVolume: "normal", feedback: "replay", check: false });
   const set = (x: Partial<PlanForm>) => { setDraft({ ...f, ...x }); setMsg(null); };
+  useEffect(() => { if (ask) { setChoosing(true); set({ check: true }); } }, [ask]); // eslint-disable-line react-hooks/exhaustive-deps
   const save = async (e: FormEvent) => {
     e.preventDefault();
     try { await onSave(f); setDraft(null); setMsg({ kind: "success", text: example ? `Example only, not saved. The next round would be ${planWords(f)}.` : `Saved. The next round will be ${planWords(f)}.` }); } catch (x) { setMsg({ kind: "danger", text: (x as Error).message }); }

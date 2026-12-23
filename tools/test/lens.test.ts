@@ -200,6 +200,41 @@ describe("what the glasses remember and are told", () => {
     expect([s.preset, s.side, s.cueMode, s.feedback, s.hintDelayS]).toEqual(["hard", "R", "sound", "simple", 10]);
     expect(c.plan).toBeNull();
   });
+
+  it("plays the check their therapist asked for: lamps, the rule again, the next of the four tables, no hints; then their own things are back", async () => {
+    const { c } = lens({}, { side: "L", theme: "cups", learned: "yes", sent: "yes", check: "B" });
+    let plan: Any = { preset: "dense", side: "R", hintDelayS: 6, check: true };
+    studio.answer = () => ({ status: 200, body: { plan } });
+    studio.fire("OnStartEvent");
+    await until(() => c.plan !== null);
+    plan = null;
+    c.fixPlace(false);
+    await until(() => c.getState().screen === "choose");
+    studio.run(1);
+    expect([flat(c.getState().title), flat(c.getState().line)]).toEqual([SAY.check, SAY.checkHow]);
+    expect(c.getState().buttons).toEqual([SAY.start]);
+    c.press(SAY.start);
+    await until(() => c.getState().screen === "learn");                      // shown again, though these glasses have seen it
+    studio.run(2.5);
+    c.press(SAY.gotIt);
+    await until(() => c.getState().screen === "round");
+    const s = c.engine.settings;
+    expect([s.check, s.preset, s.side, s.theme]).toEqual(["C", "dense", "R", "lamps"]);
+    expect(c.getState().items).toHaveLength(40);
+    studio.run(30);                                                          // a long quiet while, and nothing rings
+    expect([c.getState().hint1Count, c.getState().bellCount]).toEqual([0, 0]);
+    await finish(c, 3, 10);
+    c.press(SAY.good);
+    await until(() => c.getState().flowerOpen);
+    studio.run(2);
+    expect(c.getState().session.settings.check).toBe("C");
+    expect(studio.store["purna.check"]).toBe("C");
+    c.press(SAY.again);
+    await until(() => c.getState().screen === "choose");
+    studio.run(1);
+    expect(flat(c.getState().title)).toBe(SAY.choose);
+    expect(c.getState().theme).toBe("cups");
+  });
 });
 
 describe("the end of a sitting", () => {

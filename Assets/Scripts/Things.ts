@@ -35,6 +35,8 @@ export const SAY = {
   sideHow: "The side they miss",
   move: "Move the table",
   therapist: "Your therapist chose this round.",
+  check: "Time for a check.",
+  checkHow: "This time no bell rings. Press Finish when you’ve found them all.",
   gotIt: "Got it",
   bell: (s: Side) => "A bell rings from the " + way(s) + ".",
   bellAhead: "A bell rings from straight ahead.",

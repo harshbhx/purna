@@ -84,7 +84,7 @@ describe("a round in the browser", () => {
     }
     fireEvent.click(within(table()).getByRole("button", { name: "Whole" }));
     expect(says()).toBe("That’s it. Now find them all.");
-    expect(within(table()).getByRole("button", { name: "Done" })).toBeTruthy();
+    expect(within(table()).getByRole("button", { name: "Found" })).toBeTruthy();
     await act(async () => { vi.advanceTimersByTime(2000); });
     expect(stage()).toBe("task");
     expect(within(table()).getAllByRole("button")).toHaveLength(16);
@@ -103,7 +103,7 @@ describe("a round in the browser", () => {
     expect(Number(table().dataset.yaw)).toBeGreaterThan(0);
     const whole = near.find((d) => d.getAttribute("aria-label") === "Whole")!;
     fireEvent.click(whole);
-    expect(whole.getAttribute("aria-label")).toBe("Done");
+    expect(whole.getAttribute("aria-label")).toBe("Found");
     expect(table().dataset.lit).toBe("1");
 
     await finish();

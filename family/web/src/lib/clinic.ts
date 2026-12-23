@@ -1,5 +1,6 @@
 // The therapist's own list of people. It lives in this browser and nowhere else: the link a family sent, the name they
 // gave, and the name the therapist gave. Never a round, never a result: those are fetched each time someone is opened.
+import { formOf, practiceOf } from "./checks";
 import { dayToDay, sessionSide } from "./session";
 import type { DoctorData, Note, NoticedDay, Plan, SessionJson } from "./types";
 
@@ -88,8 +89,8 @@ const share = (s: SessionJson, side: "L" | "R") => { const n = s.near, [h, t] = 
  * Is the latest round lower on the side they miss than it usually is? Only at the same level, only with four rounds
  * before it, and only when it's at least two fewer than the last three on average and more than their usual ups and downs.
  */
-export function missingMore(newestFirst: SessionJson[]): boolean {
-  const [now, ...before] = newestFirst;
+export function missingMore(all: SessionJson[]): boolean {
+  const [now, ...before] = practiceOf(all);
   if (!now || before.length < 4) return false;
   const side = sessionSide(now), total = side === "R" ? now.near.rightTotal : now.near.leftTotal, last3 = before.slice(0, 3);
   if (!total || last3.some((s) => s.settings.preset !== now.settings.preset || sessionSide(s) !== side)) return false;
@@ -112,7 +113,7 @@ export function signalOf(sessions: SessionJson[], p: { expiresAt?: string; stopp
   if (s.comfort === "tired" && sessions[1]?.comfort === "tired") return { kind: "tired", text: "Felt tired the last two times", look: true };
   if (n.leftHits === n.leftTotal && n.rightHits === n.rightTotal) return { kind: "all", text: "Found everything last time", look: false };
   const [h, t] = side === "right" ? [n.rightHits, n.rightTotal] : [n.leftHits, n.leftTotal];
-  return { kind: "last", text: `Found ${h} of ${t} on the ${side} last time`, look: false };
+  return { kind: "last", text: formOf(s) ? `Found ${h} of ${t} on the ${side} in a check` : `Found ${h} of ${t} on the ${side} last time`, look: false };
 }
 
 /** The example clinic, as scripts/example-clinic.ts writes it. */

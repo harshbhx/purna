@@ -17,12 +17,12 @@ describe("csv", () => {
     for (const evil of ['=HYPERLINK("x")', "+cmd", "-cmd|' /C calc'!A0", "@SUM(A1)", "\tx", "\rx"]) expect(csvCell(evil).startsWith("\"'")).toBe(true);
     expect(csvCell(-0.21)).toBe('"-0.21"');
   });
-  it("has one header and one 41-column row per session, ending in CRLF", () => {
+  it("has one header and one 42-column row per session, ending in CRLF", () => {
     const csv = toCsv(demo);
     const rows = csv.trimEnd().split("\r\n");
     expect(rows).toHaveLength(demo.length + 1);
-    expect(rows[0].split(",")).toHaveLength(41);
-    for (const r of rows.slice(1)) expect(r.match(/","/g)!.length + 1).toBe(41);
+    expect(rows[0].split(",")).toHaveLength(42);
+    for (const r of rows.slice(1)) expect(r.match(/","/g)!.length + 1).toBe(42);
     expect(csv.endsWith("\r\n")).toBe(true);
   });
   it("says how many on the neglected side were found before the first hint, in two plain cells", () => {
@@ -133,9 +133,9 @@ describe("session helpers", () => {
     expect(glasses["Played on"]).toBe("Glasses");
     expect(glasses["Head: max left / right"]).toBeTruthy();
     const csv = toCsv([on("0.1.0-web"), on("0.1.0-webxr")]).split("\r\n");
-    expect(csv[0].endsWith(',"played_on"')).toBe(true);
-    expect(csv[1].endsWith(',"browser"')).toBe(true);
-    expect(csv[2].endsWith(',"headset"')).toBe(true);
+    expect(csv[0].endsWith(',"played_on","check_table"')).toBe(true);
+    expect(csv[1].endsWith(',"browser",""')).toBe(true);
+    expect(csv[2].endsWith(',"headset",""')).toBe(true);
   });
   it("compares the first three sessions with the last three", () => {
     const p = progress(newestFirst)!;

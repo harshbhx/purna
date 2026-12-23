@@ -51,6 +51,10 @@ A fourth searcher is the left-neglect searcher mirrored, on sessions set for the
 
 A fifth searcher has a left field cut but no neglect. It knows that side is missing, turns further toward it, and takes longer there. Over 50 layouts it finds everything on the left and needs no hints. Its head points left about 50% of the time, against about 40% for a typical searcher and 4% for neglect, and it halves lines about 10% toward the blind side, the opposite of neglect. So the measures don't read it as neglect. Whether that holds for real people with hemianopia is a question for a pilot.
 
+### The check
+
+A [check](measures.md#the-check) has four fixed tables, so finding more must never mean an easier table. Two tests hold them to that on every change. Wherever a search stops, anywhere from the middle to the edge, the count of whole ones is the same on all four tables and on both sides, give or take one. And the simulated searchers get the same answer on every table: the typical one finds all twenty, and the left-neglect one misses the left on each. How much a check moves by chance with a real person can't be simulated.
+
 ### Line halving
 
 On 100 layouts with the line-halving warm-up, the typical searcher marked the middles −0.1% from true on average, the left-neglect searcher +17.4% (to the right), the object-neglect searcher +5.0%, and the right-neglect searcher −17.4% (to the left). The table task that follows runs as normal.

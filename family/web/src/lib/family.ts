@@ -1,5 +1,6 @@
 // What the family's page works out for itself: the days of this week, and whether the side they miss is changing. Days are
 // the family's own calendar days, wherever they are.
+import { practiceOf } from "./checks";
 import { dayToDay, patientSide } from "./session";
 import type { SessionCard } from "./types";
 
@@ -40,7 +41,8 @@ export interface Change {
 
 /** Is more being found on the side they miss than at the start? The same reading as the therapist's (`answer` in
  *  lib/session.ts), from the rounds' counts. Null before there are enough rounds. */
-export function changeOf(newestFirst: SessionCard[]): Change | null {
+export function changeOf(all: SessionCard[]): Change | null {
+  const newestFirst = practiceOf(all);
   if (newestFirst.length < ENOUGH) return null;
   const side = patientSide(newestFirst), k = Math.min(3, Math.floor(newestFirst.length / 2));
   const hits = (c: SessionCard) => (side === "R" ? c.rightHits : c.leftHits), of = (c: SessionCard) => (side === "R" ? c.rightTotal : c.leftTotal);

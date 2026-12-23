@@ -3,6 +3,7 @@
 //
 // These are observations about a search on a table, never a diagnosis. The limits below are ours: they're there so that
 // one unlucky round can't make a finding, and they aren't cut-offs from any published test.
+import { practiceOf } from "./checks";
 import { fmtDate } from "./format";
 import { answer, playedOn, sessionSide } from "./session";
 import type { SessionJson } from "./types";
@@ -82,8 +83,9 @@ function touched(ss: SessionJson[]) {
   return { out, slips };
 }
 
-/** First and latest rounds to compare, three each at most, never the same round in both. Null under four rounds. */
-export function ends(newestFirst: SessionJson[]): { k: number; first: SessionJson[]; now: SessionJson[] } | null {
+/** First and latest rounds of practice to compare, three each at most, never the same round in both. Null under four rounds. */
+export function ends(all: SessionJson[]): { k: number; first: SessionJson[]; now: SessionJson[] } | null {
+  const newestFirst = practiceOf(all);
   if (newestFirst.length < COMPARE) return null;
   const k = Math.min(3, Math.floor(newestFirst.length / 2));
   return { k, first: newestFirst.slice(-k), now: newestFirst.slice(0, k) };
@@ -97,8 +99,10 @@ const ORDER: Finding["id"][] = ["side", "opposite", "both", "everything", "where
 /** What the sound check found, after "they" or "In the sound check on 5 Dec,". */
 export const bellsPlaced = (c: NonNullable<SessionJson["soundCheck"]>) => `placed ${c.leftCorrect} of ${c.leftTotal} bells on the left and ${c.rightCorrect} of ${c.rightTotal} on the right${c.wrongSide ? `, and heard ${c.wrongSide} on the wrong side` : ""}`;
 
-/** Everything the rounds can say, most useful first. Newest round first in; empty when there are no rounds. */
-export function findings(newestFirst: SessionJson[]): Finding[] {
+/** Everything the rounds of practice can say, most useful first. Newest round first in; empty when there are none. Checks
+ *  are read by themselves (components/clinic/check-part.tsx), but how one felt still counts here. */
+export function findings(every: SessionJson[]): Finding[] {
+  const newestFirst = practiceOf(every);
   const newest = newestFirst[0];
   if (!newest) return [];
   const all = usable(newestFirst), ss = all.slice(0, RECENT), n = ss.length, side = sessionSide(newest), miss = word(side), good = word(other(side));
@@ -235,10 +239,10 @@ export function findings(newestFirst: SessionJson[]): Finding[] {
 
   // What to keep in mind.
   if (newestFirst.length < COMPARE) add({ id: "few", group: "care", title: "Too few rounds to say much yet", numbers: `${newestFirst.length} of ${COMPARE} rounds before Purna compares the start with now.${n < NEED ? ` Findings start at ${NEED}.` : ""}`, rule: "One round says little about a person: tiredness, mood and the day all play a part." });
-  const recent = newestFirst.slice(0, RECENT), dizzy = recent.filter((s) => s.comfort === "dizzy"), tired = recent.filter((s) => s.comfort === "tired"), on = (x: SessionJson[]) => x.map((s) => fmtDate(s.startedAt)).reverse().join(" and ");
+  const recent = every.slice(0, RECENT), dizzy = recent.filter((s) => s.comfort === "dizzy"), tired = recent.filter((s) => s.comfort === "tired"), on = (x: SessionJson[]) => x.map((s) => fmtDate(s.startedAt)).reverse().join(" and ");
   if (dizzy.length) add({ id: "dizzy", group: "care", title: `Felt dizzy ${recent[0].comfort === "dizzy" ? "in the latest round" : "in a recent round"}`, numbers: `${times(dizzy.length)[0].toUpperCase()}${times(dizzy.length).slice(1)} in the last ${recent.length} rounds: ${on(dizzy)}.`, read: "Purna told them to stop for the day, and suggests an easy round next.", rule: `Shown when any of the last ${RECENT} rounds ended with “Dizzy”.`, term: "comfort-check", round: dizzy[0].sessionId });
   if (tired.length >= 2) add({ id: "tired", group: "care", title: "Often tired afterwards", numbers: `${tired.length} of the last ${recent.length} rounds: ${on(tired)}.`, read: "Tiredness lowers scores. You can leave those rounds out of the chart.", rule: `Shown when at least 2 of the last ${RECENT} rounds ended with “Tired”.`, term: "post-stroke-fatigue", round: tired[0].sessionId });
-  const heard = newestFirst.find((s) => s.soundCheck), c = heard?.soundCheck;
+  const heard = every.find((s) => s.soundCheck), c = heard?.soundCheck;
   if (heard && c && c.suggested === "light") add({ id: "bell", group: "care", title: "A bell may point the wrong way", numbers: `In the sound check on ${fmtDate(heard.startedAt)}, ${bellsPlaced(c)}.`, read: (newest.settings.cueMode ?? "both") === "light" ? "Hints are light alone, as the check suggests." : "The latest round still used the bell. Light alone may suit them better.", rule: "Shown when fewer than 2 of 3 bells were placed right on either side, or one from the side they miss was heard on the other.", term: "hint" });
   if (pair) {
     const name = (x: SessionJson[]) => [...new Set(x.map((s) => s.settings.preset))].map((v) => v[0].toUpperCase() + v.slice(1)).reverse().join(" and "), a = name(pair.first), b = name(pair.now);
@@ -257,7 +261,8 @@ const load = (ss: SessionJson[]) => mean(ss.map((s) => PRESETS[s.settings.preset
  * The first sentence of someone's page. It's `answer` (lib/session.ts), except when that would miss the point: when the
  * two ends weren't the same level, or when nearly everything is found and something else stands out.
  */
-export function headline(newestFirst: SessionJson[], name: string): { line: string; why: string } {
+export function headline(all: SessionJson[], name: string): { line: string; why: string } {
+  const newestFirst = practiceOf(all);
   const said = answer(newestFirst, name), pair = ends(newestFirst);
   if (!pair) return said;
   const side = sessionSide(newestFirst[0]), share = (ss: SessionJson[], x: Side) => sum(ss.map((s) => hits(s, x))) / Math.max(1, sum(ss.map((s) => total(s, x))));

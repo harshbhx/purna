@@ -1,12 +1,12 @@
 // Makes demo sessions from the real Purna engine driven by the simulated players in tools/test/bench.ts.
-// Output: samples/*.json (one purna.session.v1 each), web/public/demo/sessions.json (the same, for the example family page)
-// and web/public/demo/clinic.json (the example clinic, scripts/example-clinic.ts). Simulated players, not patients.
+// Output: samples/*.json (one purna.session.v1 each), web/public/demo/sessions.json (the same, for the example family page),
+// web/public/demo/checks.json (that family's checks) and web/public/demo/clinic.json (the example clinic, scripts/example-clinic.ts). Simulated players, not patients.
 // Usage: npm run sample            (writes files)
 //        npm run sample -- --post https://purna.byharsh.cv <deviceId>   (also sends them)
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { runPlayer, type Player } from "../../tools/test/bench";
+import { runPerson, runPlayer, type Player } from "../../tools/test/bench";
 import { makeSessionId } from "../../Assets/Scripts/Core/PurnaEngine";
 import type { Comfort } from "../../Assets/Scripts/Core/PurnaTypes";
 import { summarySentence } from "../../Assets/Scripts/Core/Report";
@@ -47,9 +47,18 @@ const out = plan.map((p, i) => {
   writeFileSync(file, JSON.stringify(s, null, 2) + "\n");
   return s;
 });
+// Two checks, before and after most of that practice (Core/Check.ts).
+const checks = ([[13, "A", 6, 9], [3, "B", 18, 31]] as const).map(([day, form, edge, seed], i) => {
+  const s = runPerson("leftNeglect", seed, { edge, cued: edge, pace: [1.4, 3.1], patience: 18, repeats: 0.1 }, { check: form }), t = base - day * 86400000 + 7 * 3600000;
+  s.comfort = "fine";
+  s.startedAt = new Date(t).toISOString();
+  s.sessionId = makeSessionId(t, (i + 91) / 100);
+  return s;
+});
 // The example family page and the previews on the public pages read this copy.
 mkdirSync(join(process.cwd(), "web", "public", "demo"), { recursive: true });
 writeFileSync(join(process.cwd(), "web", "public", "demo", "sessions.json"), JSON.stringify(out) + "\n");
+writeFileSync(join(process.cwd(), "web", "public", "demo", "checks.json"), JSON.stringify(checks) + "\n");
 writeFileSync(join(process.cwd(), "web", "public", "demo", "clinic.json"), JSON.stringify(exampleClinic) + "\n");
 console.log(`wrote ${out.length} sessions to samples/ and web/public/demo/sessions.json, and ${exampleClinic.people.length} people to web/public/demo/clinic.json`);
 

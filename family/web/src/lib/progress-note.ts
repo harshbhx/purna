@@ -1,5 +1,6 @@
 // A progress note written from the numbers, for a therapist to check, change and paste into their own records. It keeps to
 // what the rounds show and says what they can't: no judgement in it that isn't theirs to make.
+import { checksOf, practiceOf } from "./checks";
 import { ends, findings, headline } from "./findings";
 import { fix, fmtDate, titleCase } from "./format";
 import { SEEN, SEEN_KINDS, twoWeeks } from "./noticed-weeks";
@@ -17,21 +18,30 @@ const PLAYED = { browser: "on a screen, in a browser", headset: "in a headset", 
 
 /** A plan in one line, for a record. */
 export function planLine(p: Plan): string {
+  if (p.check) return `a check on the ${p.side === "R" ? "right" : "left"} side (a fixed table, no hints)`;
   const bell = p.cueMode !== "light" && p.bellVolume && p.bellVolume !== "normal" ? ` (${BELL_WORDS[p.bellVolume].toLowerCase()} bell)` : "";
   return `${titleCase(p.preset)} level, ${p.side === "R" ? "right" : "left"} side, ${CUE_WORDS[p.cueMode ?? "both"].toLowerCase()}${bell}, hint after ${p.hintDelayS} s${p.adaptiveDelay === false ? "" : ", following their pace"}${p.feedback === "simple" ? ", one plain line at the end" : ""}`;
 }
 
+/** The checks, for a record: what they are, then one line for each. */
+function checkLines(checks: SessionJson[]): string[] {
+  if (!checks.length) return [];
+  const one = (s: SessionJson) => `${long(s.startedAt)}: left ${s.near.leftHits} of ${s.near.leftTotal}, right ${s.near.rightHits} of ${s.near.rightTotal}, Centre of Cancellation ${fix(s.near.coc)}${s.near.fpChipLeft + s.near.fpChipRight ? `, broken ones touched ${s.near.fpChipLeft} (gap left) and ${s.near.fpChipRight} (gap right)` : ""}`;
+  return [`Checks (${PRESETS.dense.near} targets and ${PRESETS.dense.near} distractors on one of four fixed tables, no hints), oldest first. ${checks.slice().reverse().map(one).join(". ")}. How much a check moves by chance isn’t known yet.`];
+}
+
 /** The note. `headings`: under S, O, A and P, spelled out; without them, the same four paragraphs. */
-export function progressNote({ name, sessions, plan, noticed = [], headings, now = new Date() }: {
+export function progressNote({ name, sessions: every, plan, noticed = [], headings, now = new Date() }: {
   name: string; /** Newest first. */ sessions: SessionJson[]; plan: Plan | null; noticed?: NoticedDay[]; headings: boolean; now?: Date;
 }): string {
-  const newest = sessions[0];
-  if (!newest) return `${name}: no rounds with Purna yet.`;
-  const oldest = sessions[sessions.length - 1], right = sessionSide(newest) === "R", [side, other] = right ? ["right", "left"] : ["left", "right"], pair = ends(sessions), found = findings(sessions);
+  // Everything about how practice is going comes from the rounds of practice; the checks have a line of their own.
+  const checks = checksOf(every), sessions = practiceOf(every), newest = sessions[0];
+  if (!newest) return checks.length ? `Purna home practice, ${name}. No rounds of practice yet.\n\n${checkLines(checks).join("\n")}` : `${name}: no rounds with Purna yet.`;
+  const oldest = sessions[sessions.length - 1], right = sessionSide(newest) === "R", [side, other] = right ? ["right", "left"] : ["left", "right"], pair = ends(sessions), found = findings(every);
   const hits = (ss: SessionJson[], r: boolean) => { const h = sum(ss.map((s) => (r ? s.near.rightHits : s.near.leftHits))), t = sum(ss.map((s) => (r ? s.near.rightTotal : s.near.leftTotal))); return `${h} of ${t}${t ? ` (${Math.round((h / t) * 100)}%)` : ""}`; };
   const mean = (ss: SessionJson[], f: (s: SessionJson) => number | null) => { const v = ss.map(f).filter((x): x is number => x !== null); return v.length ? sum(v) / v.length : null; };
   const hints = (s: SessionJson) => s.cues.hint1 + s.cues.hint2, levels = [...new Set(sessions.map((s) => s.settings.preset))].reverse(), felt = { fine: 0, tired: 0, dizzy: 0 };
-  sessions.forEach((s) => { if (s.comfort) felt[s.comfort]++; });
+  every.forEach((s) => { if (s.comfort) felt[s.comfort]++; });
 
   // What they and the family say.
   const said = [`Felt fine after ${rounds(felt.fine)}, tired after ${felt.tired}, dizzy after ${felt.dizzy}.`], w = twoWeeks(noticed, now);
@@ -51,6 +61,7 @@ export function progressNote({ name, sessions, plan, noticed = [], headings, now
   const n = newest.near;
   measured.push(`Latest round, ${long(newest.startedAt)}: left ${n.leftHits} of ${n.leftTotal}, right ${n.rightHits} of ${n.rightTotal}, ${hints(newest)} hint${hints(newest) === 1 ? "" : "s"}, Centre of Cancellation ${fix(n.coc)}${newest.bisection ? `, line middles ${bisectWords(newest.bisection.meanDevPct).toLowerCase()}` : ""}.`);
   const also = found.filter((f) => ["where", "start", "cued", "waiting", "slower", "objects", "broken", "halving", "back", "turns-little"].includes(f.id));
+  measured.push(...checkLines(checks));
   if (also.length) measured.push(`Also seen: ${also.map((f) => `${low(f.title)} (${low(f.numbers.split(". ")[0].replace(/\.$/, ""))})`).join("; ")}.`);
 
   // What that adds up to, and what it can't say.
@@ -59,9 +70,10 @@ export function progressNote({ name, sessions, plan, noticed = [], headings, now
     "Home practice results on a task that isn’t validated, with no norms and no cut-offs. They can’t tell neglect from a visual field cut and don’t replace standard assessment."];
 
   // What happens next.
-  const next = suggestNext(sessions.slice(0, 3).map(briefOf)), ahead = [plan ? `Next round set on ${long(plan.setAt)}: ${planLine(plan)}.` : `No round set. Purna suggests: ${next.reason}`];
+  const next = suggestNext(every.map(briefOf)), ahead = [plan ? `Next round set on ${long(plan.setAt)}: ${planLine(plan)}.` : `No round set. Purna suggests: ${next.reason}`];
 
   const parts: [string, string[]][] = [["Subjective", said], ["Objective", measured], ["Assessment", reads], ["Plan", ahead]];
-  const span = sessions.length > 1 ? `${rounds(sessions.length)}, ${long(oldest.startedAt)} to ${long(newest.startedAt)}` : `1 round, ${long(newest.startedAt)}`;
+  const n1 = checks.length ? ` and ${checks.length} check${checks.length === 1 ? "" : "s"}` : "", from = every[every.length - 1], to = every[0];
+  const span = every.length > 1 ? `${rounds(sessions.length)}${n1}, ${long(from.startedAt)} to ${long(to.startedAt)}` : `1 round, ${long(newest.startedAt)}`;
   return [`Purna home practice, ${name}. ${span}.`, ...parts.map(([t, x]) => (headings ? `${t}\n${x.join("\n")}` : x.join(" ")))].join("\n\n");
 }

@@ -20,11 +20,12 @@ function lastRound(now: Date): Date {
 }
 
 export async function loadExample(now = new Date()): Promise<{ me: Me; sessions: SessionJson[] }> {
-  const raw = (await import("../../public/demo/sessions.json")).default as unknown as SessionJson[];
-  const newest = Math.max(...raw.map((s) => Date.parse(s.startedAt))), last = lastRound(now);
-  const sessions = raw.map((s) => {
-    const ago = Math.round((newest - Date.parse(s.startedAt)) / 86400000), d = daysFrom(last, -ago);
-    const at = ago === 0 ? last : new Date(d.getFullYear(), d.getMonth(), d.getDate(), 9, 30);
+  const [rounds, checks] = (await Promise.all([import("../../public/demo/sessions.json"), import("../../public/demo/checks.json")])).map((m) => m.default as unknown as SessionJson[]);
+  const newest = Math.max(...rounds.map((s) => Date.parse(s.startedAt))), last = lastRound(now);
+  // A round in the morning, a check late in the afternoon.
+  const sessions = [...rounds, ...checks].map((s) => {
+    const ago = Math.floor((newest - Date.parse(s.startedAt)) / 86400000 + 0.5), d = daysFrom(last, -ago);
+    const at = ago === 0 ? last : new Date(d.getFullYear(), d.getMonth(), d.getDate(), s.settings.check ? 16 : 9, 30);
     return { ...s, startedAt: at.toISOString() };
   }).sort((a, b) => b.startedAt.localeCompare(a.startedAt));
   const note = (id: string, ago: number, text: string) => { const d = daysFrom(last, -ago); return { id, text, createdAt: new Date(d.getFullYear(), d.getMonth(), d.getDate(), 16, 20).toISOString() }; };
