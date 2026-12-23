@@ -584,6 +584,7 @@ export class PurnaController extends BaseScriptComponent {
     this.field = global.scene.createSceneObject("Round");
     this.field.setParent(this.stage);
     // Where the practice area ends: four faint corners, and nothing else that isn't part of the task.
+    this.restsOn = null;
     const c = draw(this.field, "Corners", mesh("corners", () => corners(TABLE_W, TABLE_D, 7, 0.7)), paintOf(this.diyaMaterial, LILAC, 0.45, false));
     c.obj.getTransform().setLocalPosition(new vec3(0, 0.05, 0));
     this.corners = c.obj;
@@ -860,6 +861,7 @@ export class PurnaController extends BaseScriptComponent {
       if (this.chooser) this.chooser.pick(key);
       else this.pinchItem(Number(key.slice(6)));
     }
+    if (key !== this.restsOn) this.restOn(key);
   }
   private toBuild: [Theme, Look][] = THEMES.reduce((all: [Theme, Look][], t) => all.concat([[t, "whole"], [t, "found"], [t, "brokenL"], [t, "brokenR"]]), []);
   private buildTick = 0;
@@ -873,6 +875,25 @@ export class PurnaController extends BaseScriptComponent {
   }
 
   /** A pinch (or a held look, or a test) on one thing. The engine decides what it means. */
+  private buildAhead() {
+    if (!this.later.length || ++this.buildTick % 4 !== 0) return;
+    const next = this.later.shift();
+    if (next) next();
+  }
+  /** What a look rests on is lit the way it is when a hand points at it. */
+  private restsOn: string | null = null;
+  private restOn(key: string | null) {
+    const thing = (k: string | null, on: boolean) => {
+      if (k === null || k.indexOf("thing ") !== 0) return;
+      if (this.chooser) this.chooser.look(k, on);
+      for (const v of this.views) if (v.item.id === Number(k.slice(6))) v.point(on);
+    };
+    thing(this.restsOn, false);
+    thing(key, true);
+    if (this.shelf) this.shelf.look(key);
+    if (this.corner) this.corner.look(key === "corner");
+    this.restsOn = key;
+  }
   pinchItem(id: number, hand?: Hand): PinchKind | null {
     if (!this.engine) return null;
     const t = this.now(), kind = this.engine.pinch(t, id, this.currentYaw(), hand);

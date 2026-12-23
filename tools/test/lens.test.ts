@@ -7,7 +7,7 @@ import { FakeMaterial, FakeObject, Interactable, studio } from "../lens/studio";
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 const G = globalThis as Any;
 const script = (name: string): Promise<Any> => import(/* @vite-ignore */ new URL("../../Assets/Scripts/" + name + ".ts", import.meta.url).href);
-let PurnaController: Any, PurnaSelfTest: Any, DemoDirector: Any, THEMES: string[], SAY: Any, THINGS: Any;
+let PurnaController: Any, PurnaSelfTest: Any, DemoDirector: Any, THEMES: string[], SAY: Any, THINGS: Any, kit: Any;
 beforeAll(async () => {
   ({ PurnaController } = await script("PurnaController"));
   ({ PurnaSelfTest } = await script("Debug/PurnaSelfTest"));
@@ -15,6 +15,7 @@ beforeAll(async () => {
   ({ THEMES } = await script("Core/PurnaTypes"));
   ({ SAY, THINGS } = await script("Things"));
 }, 60_000);
+  kit = await script("Kit");
 
 const V = (x: number, y: number, z: number) => new G.vec3(x, y, z);
 const object = (name: string) => { const o = new FakeObject(name); o.setParent(null); return o; };

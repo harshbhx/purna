@@ -9,7 +9,7 @@ import { BIG_DEG, CALM, LILAC, LINE_DEG, MARIGOLD, NIGHT, PILL_DEG, QUICK, Rgb, 
 import { Target } from "./Core/Look";
 import { Face, LINE, widthOf, words, wrap } from "./Letters";
 import { draw, mesh, ownPaint, tint, toMesh } from "./Meshes";
-import { petal, petalOutline, rim, slab } from "./Shapes";
+import { halo, petal, petalOutline, rim, slab } from "./Shapes";
 
 export interface KitAssets {
   /** UberUnlit with vertex colours: every drawing's paint is made from it. */
@@ -65,8 +65,10 @@ export interface PillSpec {
   disabled?: boolean;
   press: () => void;
 }
-type PillState = "rest" | "pointed at" | "pressed" | "disabled";
+export type PillState = "rest" | "pointed at" | "pressed" | "disabled";
 const PRESS_S = 0.14;
+const HALO_CM = 2.4;
+const between = (a: Rgb, b: Rgb, k: number): Rgb => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
 
 /** A button: a slab with soft edges that lifts a little when it's pointed at and goes in when it's pressed. */
 export class Pill {
@@ -78,16 +80,19 @@ export class Pill {
   private rimPaint: Material;
   private label: Words;
   private caption: Words | null = null;
-  private over = 0; // hands (or looks) on it
+  private over = 0; // hands on it
+  private looked = false; // or a look that rests on it
   private pressedFor = -1;
   private out = 0; // how far it stands out, cm
   private light = 0; // 0 at rest, 1 pointed at
+  private haloPaint: Material;
   private shown = 1;
 
   constructor(parent: SceneObject, private kit: KitAssets, readonly spec: PillSpec, distance = SHELF_CM, minWidth = 0) {
     const cap = cm(PILL_DEG, distance), k = distance / 100;
     this.height = 7.2 * k;
-    this.width = Math.max(16 * k, minWidth, widthOf(spec.label, "bold") * cap + this.height * 0.9);
+    this.width = Math.max(16 * k, minWidth, widthOf(spec.label, "bold") * cap + this.height * 0.82);
+  private down = 0; // 1 pressed
     this.obj = global.scene.createSceneObject("Button " + spec.label);
     this.obj.setParent(parent);
     this.body = global.scene.createSceneObject("Body");
@@ -99,6 +104,8 @@ export class Pill {
     const edge = draw(this.body, "Edge", mesh("rim " + size, () => rim(w, h, 0.36 * k)), this.rimPaint, 31);
     edge.obj.getTransform().setLocalPosition(new vec3(0, 0, d + 0.02));
     this.label = new Words(this.body, "Label", kit, "bold", cap, spec.main ? NIGHT : WHITE, 32);
+    this.haloPaint = ownPaint(kit.base, WHITE, 0, false);
+    draw(this.body, "Halo", mesh("halo " + size, () => halo(w, h, HALO_CM * k)), this.haloPaint, 29);
     this.label.obj.getTransform().setLocalPosition(new vec3(0, 0, d + 0.06));
     this.label.say(spec.label);
     if (spec.caption) {
@@ -119,7 +126,7 @@ export class Pill {
     this.paint();
   }
 
-  get state(): PillState { return this.spec.disabled ? "disabled" : this.pressedFor >= 0 ? "pressed" : this.over > 0 ? "pointed at" : "rest"; }
+  get state(): PillState { return this.spec.disabled ? "disabled" : this.pressedFor >= 0 ? "pressed" : this.over > 0 || this.looked ? "pointed at" : "rest"; }
   point(on: boolean) { this.over = Math.max(0, this.over + (on ? 1 : -1)); }
   /** Goes in, then does its work a moment later, so the press is seen. */
   press(): boolean {
@@ -127,15 +134,21 @@ export class Pill {
     this.pressedFor = 0;
     this.kit.click(this.obj.getTransform().getWorldPosition());
     return true;
+  /** A look rests on it, or has moved on. */
+  look(on: boolean) { this.looked = on; }
   }
   fade(k: number) { this.shown = k; this.paint(); }
 
   /** True once, when a press has finished going in. */
   update(dt: number): boolean {
-    const s = this.state, k = Math.min(1, dt / (QUICK / 3));
-    this.out += ((s === "pressed" ? -0.6 : s === "pointed at" ? 0.4 : 0) - this.out) * k;
-    this.light += ((s === "pressed" || s === "pointed at" ? 1 : 0) - this.light) * k;
-    this.paint();
+    const s = this.state, k = Math.min(1, dt / (QUICK / 3)), to = s === "pressed" ? -0.6 : s === "pointed at" ? 0.4 : 0, lit = s === "pressed" || s === "pointed at" ? 1 : 0, down = s === "pressed" ? 1 : 0;
+    // Nothing to do while it rests: most buttons do, most of the time.
+    if (Math.abs(this.out - to) + Math.abs(this.light - lit) + Math.abs(this.down - down) > 0.004) {
+      this.out += (to - this.out) * k;
+      this.light += (lit - this.light) * k;
+      this.down += (down - this.down) * Math.min(1, dt / 0.04); // it's over quickly, so it's plain at once
+      this.paint();
+    }
     if (this.pressedFor < 0) return false;
     this.pressedFor += dt;
     if (this.pressedFor < PRESS_S) return false;
@@ -143,12 +156,23 @@ export class Pill {
     return true;
   }
   private paint() {
-    const a = this.shown * (this.spec.disabled ? 0.35 : 1), l = this.light;
-    this.body.getTransform().setLocalPosition(new vec3(0, 0, this.kit.still ? 0 : this.out));
-    if (this.spec.main) tint(this.slabPaint, [1, MARIGOLD[1] + 0.08 * l, MARIGOLD[2] + 0.14 * l], a);
-    else tint(this.slabPaint, VIOLET, a * (0.34 + 0.34 * l));
-    tint(this.rimPaint, this.spec.main ? [1, 0.86 + 0.14 * l, 0.5 + 0.5 * l] : [LILAC[0] + (1 - LILAC[0]) * l, LILAC[1] + (1 - LILAC[1]) * l, 1], a);
-    this.label.fade(a);
+    const a = this.shown, l = this.light, d = this.down, off = this.spec.disabled === true, small = this.kit.still ? 1 : 1 - 0.045 * d, tr = this.body.getTransform();
+    tr.setLocalPosition(new vec3(0, 0, this.kit.still ? 0 : this.out));
+    tr.setLocalScale(new vec3(small, small, 1));
+    if (off) {
+      tint(this.slabPaint, VIOLET, 0);
+      tint(this.rimPaint, LILAC, 0.42 * a);
+      this.label.fade(0.5 * a, LILAC);
+    } else if (this.spec.main) {
+      tint(this.slabPaint, between(between(MARIGOLD, [1, 0.78, 0.3], l), [1, 0.93, 0.7], d), a);
+      tint(this.rimPaint, between([1, 0.86, 0.5], WHITE, l), a);
+      this.label.fade(a);
+    } else {
+      tint(this.slabPaint, between(VIOLET, [0.86, 0.78, 1], d), a * (0.34 + 0.3 * l + 0.36 * d));
+      tint(this.rimPaint, between(LILAC, WHITE, l), a);
+      this.label.fade(a, between(WHITE, NIGHT, d));
+    }
+    tint(this.haloPaint, this.spec.main ? [1, 0.84, 0.46] : LILAC, off ? 0 : a * l * (1 - 0.7 * d));
     if (this.caption) this.caption.fade(a);
   }
   /** Where a look has to rest to press it. */
@@ -293,6 +317,8 @@ export class Shelf {
   /** Presses a button the way a pinch does. */
   press(label: string): boolean { const p = this.pill(label); return p ? p.press() : false; }
 }
+  /** A look rests on this one, by its key (or on none of them). */
+  look(key: string | null) { for (const p of this.pills) p.look(key === "button " + p.spec.label); }
 
 /** Purna's flower as a ring: it fills petal by petal while somebody looks and holds. */
 export class HoldRing {

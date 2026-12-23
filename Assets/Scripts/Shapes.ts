@@ -461,6 +461,13 @@ export function corners(w: number, d: number, long: number, line: number): Shape
 export function ball(c: Rgb): Shape {
   const s = new Solid(), rings: Ring[] = [];
   for (let k = 0; k <= 10; k++) { const a = -Math.PI / 2 + (Math.PI * k) / 10; rings.push([Math.max(0, 0.5 * Math.cos(a)), 0.5 * Math.sin(a)]); }
+/** Soft light round a button's edge, gone `out` past it. */
+export function halo(w: number, h: number, out: number): Shape {
+  const data: number[] = [], index: number[] = [], p = outline(w, h, h / 2), N = p.length, rows: [number, number][] = [[-0.12, 0], [0, 0.75], [0.3, 0.32], [0.65, 0.09], [1, 0]];
+  for (const [k, a] of rows) for (const [x, y, nx, ny] of p) data.push(x + nx * k * out, y + ny * k * out, 0, 0, 0, 1, 1, 1, 1, a);
+  for (let q = 0; q < rows.length - 1; q++) for (let k = 0; k < N; k++) { const m = (k + 1) % N, a = q * N + k, b = q * N + m, c = a + N, d = b + N; index.push(a, d, b, a, c, d); }
+  return { data, index };
+}
   s.turn(rings, { round: 16, colour: () => c });
   return s.done();
 }
