@@ -25,14 +25,16 @@ export function Lede({ children, className }: { children: ReactNode; className?:
 }
 
 /** The first block of every page but the home page. `bare`: no margins of its own, for use beside a picture. */
-export function PageHead({ h, lede, bare = false, className, children }: { h: string; lede: string; bare?: boolean; className?: string; children?: ReactNode }) {
-  return (
-    <section aria-labelledby="page-h" className={cn(!bare && "wrap pt-12 pb-16 md:pt-20 md:pb-24")}>
-      <h1 id="page-h" className={cn("display m-0 max-w-[13ch] text-[clamp(46px,7.2vw,96px)] text-balance", className)}>{h}</h1>
+export function PageHead({ h, lede, bare = false, className, picture, children }: { h: string; lede: string; bare?: boolean; className?: string; picture?: ReactNode; children?: ReactNode }) {
+  const words = (
+    <>
+      <h1 id="page-h" className={cn("display m-0 max-w-[13ch] text-balance", picture ? "text-[clamp(46px,6.2vw,88px)]" : "text-[clamp(46px,7.2vw,96px)]", className)}>{h}</h1>
       <Lede className="mt-7">{lede}</Lede>
       {children && <div className="mt-9 flex flex-wrap items-center gap-3">{children}</div>}
-    </section>
+    </>
   );
+  if (picture) return <section aria-labelledby="page-h" className="wrap grid items-center gap-x-14 gap-y-12 pt-12 pb-16 md:pt-16 md:pb-24 lg:grid-cols-[1.1fr_1fr]"><div>{words}</div>{picture}</section>;
+  return <section aria-labelledby="page-h" className={cn(!bare && "wrap pt-12 pb-16 md:pt-20 md:pb-24")}>{words}</section>;
 }
 
 /** A short list where every line is something you get. */

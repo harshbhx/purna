@@ -47,7 +47,7 @@ purna/                                  ← the Lens Studio project folder = the
 │   ├── migrations/                    0001 to 0009, applied in order
 │   ├── src/worker.ts (entry), src/api.ts (all /api/v1 routes), src/lib/   the server
 │   ├── web/     the React app (Vite root): one html file per page, and two templates for the guides and the help pages
-│   │   ├── public/   _headers (CSP), logos/, media/ (kit, story, shots, table, devices), models/, og/, print/, demo/, theme.js
+│   │   ├── public/   _headers (CSP), logos/, media/ (kit, story, scenes, shots, table, devices), models/, og/, print/, demo/, theme.js
 │   │   └── src/      pages/, content/{docs,guides} (Markdown), hooks/, styles.css (Tailwind v4 tokens),
 │   │                 components/{brand, site, reading, family, clinic, purna, ui}, lib/ (below), lib/site-text and lib/words (every word)
 │   ├── versions/                      saved versions of the whole site (README.md there)

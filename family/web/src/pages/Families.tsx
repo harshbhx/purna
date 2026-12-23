@@ -1,7 +1,7 @@
 // For the wife, the daughter, the brother. What to do today first, what Purna gives them second.
 import type { ReactNode } from "react";
 import { Device } from "@/components/site/device";
-import { H2, Lede, PageHead, Panel, Section } from "@/components/site/parts";
+import { H2, Lede, PageHead, Panel, Section, Still } from "@/components/site/parts";
 import { SiteFrame, useSite } from "@/components/site/site";
 import { Button } from "@/components/ui/button";
 import { KESSLER } from "@/lib/facts";
@@ -10,7 +10,8 @@ export function Families() {
   const { t } = useSite(), f = t.families;
   return (
     <SiteFrame at="families">
-      <PageHead h={f.h} lede={f.lede}>
+      {/* Her hand next to his, on the side he misses. */}
+      <PageHead h={f.h} lede={f.lede} picture={<Still src="scenes/hands" alt="" width={1120} height={1120} eager className="rounded-3xl md:rounded-[48px]" />}>
         <Button asChild size="xl"><a href="/play">{f.start}</a></Button>
         <Button asChild size="xl" variant="outline"><a href="/family#example">{f.example}</a></Button>
       </PageHead>

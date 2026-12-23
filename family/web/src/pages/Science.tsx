@@ -2,7 +2,7 @@
 import type { ReactNode } from "react";
 import { Cut } from "@/components/site/cut";
 import { LineTest } from "@/components/site/line-test";
-import { H2, Lede, PageHead, Panel, Section } from "@/components/site/parts";
+import { H2, Lede, PageHead, Still, Panel, Section } from "@/components/site/parts";
 import { SiteFrame } from "@/components/site/site";
 import { Button } from "@/components/ui/button";
 
@@ -29,7 +29,8 @@ const EVIDENCE: { claim: string; body: ReactNode }[] = [
 export function Science() {
   return (
     <SiteFrame at="science" english>
-      <PageHead h="What we know, and what nobody knows yet." lede="Purna is built on tests that therapists have used for decades. That makes it a sensible way to practise and to watch a search. It doesn’t make it a treatment, and we don’t call it one." />
+      <PageHead h="What we know, and what nobody knows yet." lede="Purna is built on tests that therapists have used for decades. That makes it a sensible way to practise and to watch a search. It doesn’t make it a treatment, and we don’t call it one."
+        picture={<Still src="scenes/half-home" alt="A home seen from above, with a man at the table in the middle. The right half is in daylight. The left half is dark." width={1200} height={1200} eager className="rounded-3xl md:rounded-[48px]" />} />
       <Panel on="petal" labelledBy="what-h">
         <div className="grid gap-x-16 gap-y-12 lg:grid-cols-2">
           <div>
