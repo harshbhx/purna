@@ -81,6 +81,28 @@ describe("with hands", () => {
     expect(pressed).toEqual(["other R a hand", "lamp L a hand"]);
   });
 
+  it("when that hand lies down, the other one takes over as soon as it moves", () => {
+    right.say("selectstart"); right.say("select"); right.say("selectend");
+    pass(3.2);                                                                                // the right one rests in the lap
+    pass(0.5, true, (k) => left.aim(LEFT.clone().setX(LEFT.x - 4 * k), LAMP));
+    expect([...pointing.on]).toEqual(["lamp"]);
+    pass(0.2, true, (k) => right.aim(RIGHT.clone().setX(RIGHT.x + 4 * k), OTHER));            // and has it back when it's lifted
+    expect([...pointing.on]).toEqual(["other"]);
+  });
+
+  it("knows a trigger from a hand, by what's there and then by what pressed last", () => {
+    expect(pointing.trigger).toBe(false);
+    const stick = new Hand("right", false), both = new Pointing([left.input, stick.input], new Group(), new Group(), sheet, cursors, aim);
+    expect(both.trigger).toBe(false);                                                         // a hand comes first where both are there
+    stick.aim(RIGHT, OTHER);
+    stick.say("selectstart"); stick.say("select"); stick.say("selectend");
+    expect(both.trigger).toBe(true);
+    const only = new Pointing([stick.input], new Group(), new Group(), sheet, cursors, aim);
+    expect(only.trigger).toBe(true);
+    stick.space.visible = false;
+    expect(only.trigger).toBe(false);
+  });
+
   it("anywhere else both hands may point, however still they are", () => {
     pass(5, false);
     expect([...pointing.on].sort()).toEqual(["lamp", "other"]);
@@ -158,6 +180,13 @@ describe("look and hold", () => {
     id = "finish"; lying = true; look(4);
     expect(pressed).toHaveLength(0);
     look(0.3);
+    expect(pressed).toHaveLength(1);
+  });
+
+  // A hint comes every six seconds, and its words once held Finish back again each time.
+  it("Finish isn't held back by a hint's words", () => {
+    id = "finish"; lying = true;
+    for (let i = 0; i < 4; i++) { gaze.fresh(t, 7); look(1.05); }
     expect(pressed).toHaveLength(1);
   });
 

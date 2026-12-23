@@ -234,7 +234,7 @@ export class Table {
       const it = this.things[i], seen = it.seen;
       if (seen <= 0.004) continue;
       const lean = this.calm ? 0 : rocking(t - it.rocked), up_ = Math.min(1, Math.max(0, 1 + it.lift / 2));
-      const shape = this.kinds[i];
+      const shape = (this.kinds[i] ??= this.kind(it.theme, it.gap, it.among));        // the felt mats have no other shape than their model, which can arrive while they're out
       if (shape) this.put(shape, it, lean);
       if (it.theme === "lamps") { this.put(this.flames, it, 0); this.put(this.glows, it, 0); } else if (it.theme === "cups") this.put(this.steam, it, 0);
       // The higher it's lifted, the fainter its shadow; once it's under the table it has none.
