@@ -81,6 +81,23 @@ test("a mouse can take the plate by its edge and turn it", async ({ page, isMobi
   expect(at).toBeLessThan(0.24);
 });
 
+test("one page fades into the next, and the browser may fetch it as soon as somebody reaches for the link", async ({ page, request }) => {
+  await page.addInitScript(() => addEventListener("pagereveal", (e) => { (window as { faded?: boolean }).faded = !!(e as Event & { viewTransition?: unknown }).viewTransition; }));
+  const faded = () => page.evaluate(() => (window as { faded?: boolean }).faded);
+  const res = await page.goto("/for-families");
+  expect(res!.headers()["speculation-rules"]).toBe('"/speculation.json"');
+  const rules = await request.get("/speculation.json");
+  expect(rules.headers()["content-type"]).toContain("application/speculationrules+json");
+  expect((await rules.json()).prefetch).toHaveLength(1);
+  await page.getByRole("contentinfo").getByRole("link", { name: "Science" }).click();
+  await expect(page).toHaveURL(/\/science$/);
+  await expect.poll(faded).toBe(true);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.getByRole("contentinfo").getByRole("link", { name: "About" }).click();
+  await expect(page).toHaveURL(/\/about$/);
+  await expect.poll(faded).toBe(false);
+});
+
 test("with reduced motion the same four lines stand still, each with its picture", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");

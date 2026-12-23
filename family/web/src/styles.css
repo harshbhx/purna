@@ -500,6 +500,12 @@ a.term:hover, a.term:focus-visible { text-decoration-style: solid; text-decorati
 }
 .print-only { display: none; }
 
+/* From one page to the next: a short fade, with the header standing still. Nothing flashes white in between. */
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+::view-transition-old(root), ::view-transition-new(root), ::view-transition-group(site-header) { animation-duration: 180ms; }
+.site-header { view-transition-name: site-header; }
+
 /* The film at the top of the home page (components/site/home/story.tsx). First, how it stands without moving: four lines
    under each other, each with its picture. The first one is laid out exactly like the film's first shot (lib/story.ts), so
    when the film is ready it takes over from the still without a jump. */
