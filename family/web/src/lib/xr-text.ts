@@ -6,7 +6,7 @@ import type { Lang } from "./lang";
 export interface XrText {
   lede: string; ledeOther: string; start: string; opening: string;
   /** For a visitor without a headset. */
-  awayH: string; awayB: string; screen: string; devices: string;
+  awayH: string; awayB: string; screen: string; devices: string; /** Opens this page in their Quest, from a laptop or a phone. */ send: string;
   testing: string; closed: string; /** Closed in the middle of a check: it isn't kept. */ cut: string; failed: string;
   /** It asked for permission and was told no; and the way out when their own room won't open but a virtual one would. */ refused: string; tryRoom: string;
   /** Finding the table: a title and what to do. `setOutline` is for a headset that can't tell where a table is. */
@@ -31,7 +31,7 @@ export interface XrText {
 const en: XrText = {
   lede: "On your own table. Pinch every whole lamp to light it, and leave the broken ones.", ledeOther: "On your own table. Pinch every whole one, and leave the broken ones.",
   start: "Start in the headset", opening: "Opening the headset…",
-  awayH: "Purna for headsets", awayB: "Open this page in your headset’s own browser: purna.byharsh.cv/xr. There’s nothing to install.", screen: "Play on this screen", devices: "Which headsets, and when?",
+  awayH: "Purna for headsets", awayB: "Open this page in your headset’s own browser: purna.byharsh.cv/xr. There’s nothing to install.", screen: "Play on this screen", devices: "Which headsets, and when?", send: "Send it to a Meta Quest",
   testing: "We’re still testing this version. It works in simulated headsets, and is waiting for its first test on a real one.",
   closed: "The headset closed before the round began. Press Start to try again.", cut: "That check wasn’t finished, so it isn’t counted. Press Start to try again.", failed: "The headset didn’t open. Check that this page is open in the headset’s own browser, then try again.", refused: "The headset asked for permission and didn’t get it. Press Start again, and choose Allow.", tryRoom: "Start in a virtual room instead",
   set: "Where’s your table?", setPinch: "Look at it, then pinch.", setHold: "Look at it and hold still.", setOutline: "Pinch when the outline is on it.", startHold: "Look at Start and hold still.",
@@ -53,7 +53,7 @@ const other: Record<Exclude<Lang, "en">, XrText> = {
   es: {
     lede: "En tu propia mesa. Pellizca cada lámpara entera para encenderla y deja las rotas.", ledeOther: "En tu propia mesa. Pellizca cada objeto entero y deja los rotos.",
     start: "Empezar en el visor", opening: "Abriendo el visor…",
-    awayH: "Purna para visores", awayB: "Abre esta página en el navegador de tu visor: purna.byharsh.cv/xr. No hay nada que instalar.", screen: "Jugar en esta pantalla", devices: "¿Qué visores, y cuándo?",
+    awayH: "Purna para visores", awayB: "Abre esta página en el navegador de tu visor: purna.byharsh.cv/xr. No hay nada que instalar.", screen: "Jugar en esta pantalla", devices: "¿Qué visores, y cuándo?", send: "Enviarla a un Meta Quest",
     testing: "Todavía estamos probando esta versión. Funciona en visores simulados, y le falta la primera prueba en uno real.",
     closed: "El visor se cerró antes de empezar la ronda. Pulsa Empezar para probar otra vez.", cut: "Esa revisión quedó a medias, así que no cuenta. Pulsa Empezar para probar otra vez.", failed: "El visor no se abrió. Comprueba que esta página esté abierta en el navegador del propio visor y prueba otra vez.", refused: "El visor pidió permiso y no lo obtuvo. Pulsa Empezar otra vez y elige Permitir.", tryRoom: "Empezar en la sala virtual",
     set: "¿Dónde está tu mesa?", setPinch: "Mírala y pellizca.", setHold: "Mírala sin moverte.", setOutline: "Pellizca cuando el contorno esté sobre ella.", startHold: "Mira «Empezar» sin moverte.",
@@ -75,7 +75,7 @@ const other: Record<Exclude<Lang, "en">, XrText> = {
   fr: {
     lede: "Sur votre propre table. Pincez chaque lampe entière pour l’allumer et laissez les cassées.", ledeOther: "Sur votre propre table. Pincez chaque objet entier et laissez les abîmés.",
     start: "Commencer dans le casque", opening: "Le casque s’ouvre…",
-    awayH: "Purna pour les casques", awayB: "Ouvrez cette page dans le navigateur de votre casque : purna.byharsh.cv/xr. Il n’y a rien à installer.", screen: "Jouer sur cet écran", devices: "Quels casques, et quand ?",
+    awayH: "Purna pour les casques", awayB: "Ouvrez cette page dans le navigateur de votre casque : purna.byharsh.cv/xr. Il n’y a rien à installer.", screen: "Jouer sur cet écran", devices: "Quels casques, et quand ?", send: "L’envoyer à un Meta Quest",
     testing: "Nous testons encore cette version. Elle marche dans des casques simulés, et attend son premier essai sur un vrai.",
     closed: "Le casque s’est fermé avant le début de la séance. Appuyez sur Commencer pour réessayer.", cut: "Ce contrôle n’a pas été terminé, il ne compte donc pas. Appuyez sur Commencer pour réessayer.", failed: "Le casque ne s’est pas ouvert. Vérifiez que cette page est ouverte dans le navigateur du casque, puis réessayez.", refused: "Le casque a demandé une autorisation et ne l’a pas eue. Appuyez encore sur Commencer, puis choisissez Autoriser.", tryRoom: "Commencer plutôt dans la pièce virtuelle",
     set: "Où est votre table ?", setPinch: "Regardez-la, puis pincez.", setHold: "Regardez-la sans bouger.", setOutline: "Pincez quand le contour est dessus.", startHold: "Regardez « Commencer » sans bouger.",
@@ -97,7 +97,7 @@ const other: Record<Exclude<Lang, "en">, XrText> = {
   pt: {
     lede: "Na sua própria mesa. Pince cada lamparina inteira para acendê-la e deixe as quebradas.", ledeOther: "Na sua própria mesa. Pince cada objeto inteiro e deixe os quebrados.",
     start: "Começar no headset", opening: "Abrindo o headset…",
-    awayH: "Purna para headsets", awayB: "Abra esta página no navegador do seu headset: purna.byharsh.cv/xr. Não há nada para instalar.", screen: "Jogar nesta tela", devices: "Quais headsets, e quando?",
+    awayH: "Purna para headsets", awayB: "Abra esta página no navegador do seu headset: purna.byharsh.cv/xr. Não há nada para instalar.", screen: "Jogar nesta tela", devices: "Quais headsets, e quando?", send: "Enviar para um Meta Quest",
     testing: "Ainda estamos testando esta versão. Ela funciona em headsets simulados, e falta o primeiro teste em um de verdade.",
     closed: "O headset fechou antes de a rodada começar. Toque em Começar para tentar de novo.", cut: "Essa checagem ficou pela metade, então não conta. Toque em Começar para tentar de novo.", failed: "O headset não abriu. Confira se esta página está aberta no navegador do próprio headset e tente de novo.", refused: "O headset pediu permissão e não recebeu. Toque em Começar de novo e escolha Permitir.", tryRoom: "Começar na sala virtual",
     set: "Onde está a sua mesa?", setPinch: "Olhe para ela e pince.", setHold: "Olhe para ela sem se mexer.", setOutline: "Pince quando o contorno estiver sobre ela.", startHold: "Olhe para “Começar” sem se mexer.",
@@ -119,7 +119,7 @@ const other: Record<Exclude<Lang, "en">, XrText> = {
   hi: {
     lede: "आपकी अपनी मेज़ पर। हर साबुत दीये को चुटकी से जलाइए और टूटे हुए छोड़ दीजिए।", ledeOther: "आपकी अपनी मेज़ पर। हर साबुत चीज़ को चुटकी से चुनिए और टूटी हुई छोड़ दीजिए।",
     start: "हेडसेट में शुरू करें", opening: "हेडसेट खुल रहा है…",
-    awayH: "हेडसेट के लिए Purna", awayB: "यह पेज अपने हेडसेट के ब्राउज़र में खोलिए: purna.byharsh.cv/xr। कुछ इंस्टॉल नहीं करना है।", screen: "इसी स्क्रीन पर खेलें", devices: "कौन से हेडसेट, और कब?",
+    awayH: "हेडसेट के लिए Purna", awayB: "यह पेज अपने हेडसेट के ब्राउज़र में खोलिए: purna.byharsh.cv/xr। कुछ इंस्टॉल नहीं करना है।", screen: "इसी स्क्रीन पर खेलें", devices: "कौन से हेडसेट, और कब?", send: "इसे Meta Quest पर भेजिए",
     testing: "इस रूप की जाँच अभी चल रही है। यह सिम्युलेटर वाले हेडसेट में चलता है, असली पर पहला टेस्ट बाक़ी है।",
     closed: "राउंड शुरू होने से पहले ही हेडसेट बंद हो गया। दोबारा कोशिश के लिए शुरू करें दबाइए।", cut: "यह चेक पूरा नहीं हुआ, इसलिए इसे गिना नहीं गया। दोबारा कोशिश के लिए शुरू करें दबाइए।", failed: "हेडसेट नहीं खुला। देखिए कि यह पेज हेडसेट के अपने ब्राउज़र में खुला है, फिर दोबारा कोशिश कीजिए।", refused: "हेडसेट ने इजाज़त माँगी थी और नहीं मिली। फिर से शुरू करें दबाइए और Allow चुनिए।", tryRoom: "इसकी जगह वर्चुअल कमरे में शुरू करें",
     set: "आपकी मेज़ कहाँ है?", setPinch: "उसे देखिए, फिर चुटकी बनाइए।", setHold: "उसे देखिए और स्थिर रहिए।", setOutline: "जब घेरा मेज़ पर आ जाए, तब चुटकी बनाइए।", startHold: "“शुरू करें” को देखिए और स्थिर रहिए।",

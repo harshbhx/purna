@@ -30,6 +30,7 @@ import { readPlayed, savePlayed, toCard } from "@/lib/session";
 import { shapeNow, SHOW, SHOW_LIT } from "@/lib/show-table";
 import { resultAloud } from "@/lib/spoken";
 import { asksForCheck } from "@/lib/start";
+import { SITE } from "@/lib/facts";
 import type { Plan, SessionJson } from "@/lib/types";
 import { useFamily } from "@/lib/use-family";
 import { useSounds } from "@/lib/use-sounds";
@@ -91,6 +92,8 @@ export function Xr() {
   const checking = isCheck(picked, family.waiting), waiting = planFor(checking, family.waiting);
   const own = withPlan(kept, stage === "start" ? waiting : family.playing), set = checking ? forCheck(own) : own;
   const lamps = set.theme === "lamps", ready = !!can && (can.ar || can.vr), told = !!can || waited, away = told && !ready;
+  // Meta opens a page in somebody's headset when they press this and are signed in there (developers.meta.com, "Web Launch").
+  const toQuest = `https://www.oculus.com/open_url/?url=${encodeURIComponent(`${SITE}/xr${trying ? "?test" : ""}`)}`;
   // An Android phone that can show the table through its camera says "tap" and "camera"; one that can't is told about headsets.
   // In a cardboard viewer the same phone is a headset like any other.
   const camera = phone && !away && room === "immersive-ar", x = camera ? { ...XR[lang], ...XR[lang].phone } : XR[lang], test = XR_TEST[lang];
@@ -257,7 +260,8 @@ export function Xr() {
                   {ready && !trying && <HearIt t={t} talking={talking} onHear={() => { if (talking) { voice().hush(); return; } void unlock(); voice().say(...(checking ? [t.check.h, t.check.lede] : [t.h[set.theme], lamps ? x.lede : x.ledeOther])); }} />}
                   {away ? (
                     <div id="xr-none" className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
-                      <Button size="xl" variant="flame" asChild><a href="/play" className="no-underline">{x.screen}</a></Button>
+                      <Button size="xl" variant="flame" asChild>{trying ? <a href={toQuest} target="_blank" rel="noopener" className="no-underline">{x.send}</a> : <a href="/play" className="no-underline">{x.screen}</a>}</Button>
+                      {trying ? <a href="/play" className="text-[17px]">{x.screen}</a> : <a href={toQuest} target="_blank" rel="noopener" className="text-[17px]">{x.send}</a>}
                       <a href="/devices" className="text-[17px]">{x.devices}</a>
                     </div>
                   ) : <Button id="xr-start" size="xl" variant="flame" className="mt-7 min-w-44" disabled={opening} onClick={() => void start()}>{trying ? <Stethoscope className="!size-6" /> : camera ? <Smartphone className="!size-6" /> : <Glasses className="!size-6" />}{opening ? x.opening : trying ? test.start : x.start}</Button>}

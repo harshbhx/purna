@@ -89,6 +89,11 @@ test("without a headset, /xr says where to open it and offers the round on this 
   await expect(page.locator("#xr-honest")).toContainText("waiting for its first test on a real one");
   await expect(page.locator("#xr-start")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Which headsets, and when?" })).toHaveAttribute("href", "/devices");
+  // From a laptop or a phone it can be sent into a Quest, and so can the test of one.
+  const quest = page.getByRole("link", { name: "Send it to a Meta Quest" });
+  await expect(quest).toHaveAttribute("href", "https://www.oculus.com/open_url/?url=https%3A%2F%2Fpurna.byharsh.cv%2Fxr");
+  await page.goto("/xr?test");
+  await expect(quest).toHaveAttribute("href", "https://www.oculus.com/open_url/?url=https%3A%2F%2Fpurna.byharsh.cv%2Fxr%3Ftest");
   await page.getByRole("link", { name: "Play on this screen" }).click();
   await expect(page.locator("#play-start")).toBeVisible();
   expect(problems).toEqual([]);
