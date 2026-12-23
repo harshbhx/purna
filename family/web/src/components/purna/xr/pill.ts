@@ -21,7 +21,7 @@ export function faceCut(sheet: Sheet, feel: Comfort, px: number): Cut {
     g.scale(px / 48, px / 48);
     g.lineCap = g.lineJoin = "round";
     for (const l of FACES[feel]) { g.save(); g.translate(l.right ?? 0, 0); g.lineWidth = l.wide ?? FACE_LINE; g.stroke(new Path2D(l.d)); g.restore(); }
-  });
+  }, true);
 }
 
 export class Pill {

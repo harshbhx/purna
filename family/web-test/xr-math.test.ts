@@ -2,7 +2,7 @@
 import { Matrix4, Quaternion, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import { meetsPanel, overPanel } from "@/components/purna/xr/aim";
-import { couldBeTable, handOf, headingOf, headYawDeg, placeInFront, placeOnSurface, shelfFrame, Stillness, tableFrame, tablePoint, wrap } from "@/lib/xr-math";
+import { couldBeTable, handOf, headingOf, headYawDeg, leftBehind, placeByLook, placeInFront, placeOnSurface, shelfFrame, Stillness, tableFrame, tablePoint, wrap } from "@/lib/xr-math";
 
 const turn = (deg: number) => new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), (deg * Math.PI) / 180);
 const close = (a: Vector3, b: Vector3) => expect(a.distanceTo(b)).toBeLessThan(1e-6);
@@ -67,6 +67,42 @@ describe("placement", () => {
     // A diya nearer the person (u > 0) sits closer to the head than the centre does.
     const near = tablePoint(p, 0, -30, -65 + 15);
     expect(near.distanceTo(head)).toBeLessThan(hit.distanceTo(head));
+  });
+
+  it("on a surface right under their chin: further out on the same table, so nothing stands nearer than it should", () => {
+    const head = new Vector3(0.1, 1.2, 0);
+    for (const down of [0.2, 0.3, 0.42, 0.55, 0.9]) {
+      const p = placeOnSurface(new Vector3(0.1, 1.2 - down, -0.26), head), mid = tablePoint(p, 0, -30, -65);
+      expect(mid.y).toBeCloseTo(1.2 - down, 6);
+      expect(mid.x).toBeCloseTo(0.1, 6);
+      expect(tablePoint(p, 0, -30, -65 + 18.5).distanceTo(head), `${down} m down`).toBeGreaterThan(0.499);   // the nearest thing in a round is 18.5 cm this side of the middle
+    }
+    // A table at a usual distance stays exactly where it was found.
+    close(tablePoint(placeOnSurface(new Vector3(0.1, 0.75, -0.55), head), 0, -30, -65), new Vector3(0.1, 0.75, -0.55));
+  });
+
+  it("by eye, where the headset can't find the table: the middle goes where they look, so it can be laid on any table", () => {
+    const head = new Vector3(0.2, 1.22, -0.1), tip = (deg: number) => turn(20).multiply(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), (-deg * Math.PI) / 180));
+    for (const down of [0.32, 0.4, 0.47, 0.6]) {                        // looking at the middle of a table so far below the eyes
+      const p = placeByLook(head, tip((Math.atan2(down, 0.65) * 180) / Math.PI)), mid = tablePoint(p, 0, -30, -65);
+      expect(head.y - mid.y).toBeCloseTo(down, 6);
+      expect(Math.hypot(mid.x - head.x, mid.z - head.z)).toBeCloseTo(0.65, 6);
+      expect(headYawDeg(turn(20), p)).toBeCloseTo(0, 1);
+    }
+    // Looking level, or at the ceiling, it waits where a high table is; looking into their lap, it stays on this side of the floor.
+    for (const deg of [0, -40]) close(tablePoint(placeByLook(head, tip(deg)), 0, -30, -65), tablePoint(placeInFront(head, turn(20)), 0, -30, -65));
+    expect(head.y - tablePoint(placeByLook(head, tip(85)), 0, -30, -65).y).toBeCloseTo(0.9, 6);
+  });
+});
+
+describe("leftBehind", () => {
+  it("knows when someone who opened the evening room standing has sat down, and lets them lean in for a look", () => {
+    const standing = placeInFront(new Vector3(0, 1.62, 0), turn(0)), at = (x: number, y: number, z: number, deg = 0) => leftBehind(standing, new Vector3(x, y, z), turn(deg), 0.25, 0.6);
+    expect(at(0, 1.18, 0.1)).toBe(true);           // sat down
+    expect(at(0.7, 1.6, 0)).toBe(true);            // moved to the next chair
+    expect(at(0, 1.48, -0.3)).toBe(false);         // leans over the table
+    expect(at(0, 1.62, 0, 90)).toBe(false);        // looks out of the window
+    expect(leftBehind(standing, new Vector3(0, 1.62, 0), turn(40), 0.12, 0.3, 25)).toBe(true);   // a round begins, and they face another way
   });
 });
 

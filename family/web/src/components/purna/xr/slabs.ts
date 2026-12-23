@@ -146,7 +146,7 @@ export class Slabs {
     this.N = slot("iNow");
     g.instanceCount = 0;
     const m = new RawShaderMaterial({
-      glslVersion: GLSL3, vertexShader: VS, fragmentShader: FS, transparent: true, premultipliedAlpha: true,
+      name: "panels and buttons", glslVersion: GLSL3, vertexShader: VS, fragmentShader: FS, transparent: true, premultipliedAlpha: true,
       uniforms: { uOver: { value: this.over }, uHeld: { value: this.held }, uSun: { value: new Vector3(-0.42, 0.86, 0.3).normalize() }, uAdds: { value: adds ? 1 : 0 } },
     });
     this.mesh = new Mesh(g, m);
@@ -161,7 +161,10 @@ export class Slabs {
   flush() {
     if (!this.moved) return;
     this.moved = false;
-    for (const a of this.all) a.needsUpdate = true;
+    let any = false;
+    for (let i = 3; i < this.used * 4 && !any; i += 4) any = this.O[i] >= 0.004;
+    this.mesh.visible = any;
+    if (any) for (const a of this.all) a.needsUpdate = true;
   }
   dispose() { this.mesh.geometry.dispose(); this.mesh.material.dispose(); }
 }

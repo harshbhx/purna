@@ -3,7 +3,7 @@
 import type { Vector3 } from "three";
 import type { BellVolume, Side, Theme } from "../../../../../../Assets/Scripts/Core/PurnaTypes";
 import type { SessionJson } from "@/lib/types";
-import type { Fit } from "@/lib/xr-view";
+import { sized, type Fit } from "@/lib/xr-view";
 import type { Marks } from "./marks";
 import type { Sheet } from "./sheet";
 import type { Slabs } from "./slabs";
@@ -26,19 +26,23 @@ export interface XrSet {
 }
 
 export interface XrWords {
-  place: string; placeHow: string; placeOutline: string; /** The same for someone who looks and holds, and the words that offer it where the first thing to press is Start. */ placeHold: string; startHold: string;
+  /** "Where's your table?", and how to say it's there: with a hand, a trigger, or by looking. `Raise`: while the headset sees no hand. */
+  place: string; placeHow: string; placePull: string; placeOutline: string; placeOutlinePull: string; placeHold: string; placeRaise: string;
+  /** The words that offer looking where the first thing to press is Start. */ startHold: string; startRaise: string;
   choose: string; theirs: string; /** Before a check: what it is, in place of "What's on the table today?", and its own word for Finish. */ check: { title: string; line: string; aloud: string[]; done: string }; start: string; miss: string; left: string; right: string; names: Record<Theme, string>;
-  whole: string; broken: string; ok: string;
-  find: Record<Theme, string>; how: (theme: Theme, hold: boolean) => string;
+  whole: string; broken: string; /** Under the two, until the whole one has been picked. */ tryIt: (by: By) => string; ok: string;
+  find: Record<Theme, string>; how: (theme: Theme, by: By) => string;
   bell: (from: Side) => string; bellAhead: string; light: (from: Side) => string;
   paused: string; on: string; end: string;
-  feel: string; good: string; tired: string; dizzy: string; stop: string; stopB: string;
+  feel: string; good: string; tired: string; dizzy: string; stop: string; stopB: string; rise: string; riseB: string;
   /** The one plain sentence a round comes to, and a count: "2 of 6". */
   result: (s: SessionJson) => string; resultAloud: (s: SessionJson) => string[]; count: (found: number, of: number) => string;
   again: string; done: string; thanks: string; rest: string;
   /** A test of the headset itself (trial.ts). */
   test: XrTestWords;
 }
+/** What someone presses with, as far as the words go: a pinch (or a tap), a controller's trigger, or a look. */
+export type By = "pinch" | "trigger" | "look";
 export interface XrTestWords {
   see: string; seeB: string; yes: string; notWell: string; no: string; reach: string; reachB: string; skip: string;
   stand: string; hear: string; none: string; well: string; over: string;
@@ -72,9 +76,10 @@ export type Touch = (id: string, x: number, y: number, z: number, r: number) => 
 /** 1 when the side they notice is the right, -1 when it's the left: what they need stands in the middle or over there. */
 export const noticed = (side: Side): 1 | -1 => (side === "R" ? -1 : 1);
 
-/** Through a phone the view is narrow: what people choose from is this much smaller and closer together, so all five fit. */
+/** How much smaller and closer together things on the table stand that would reach so far out (cm), so that all of them are in
+ *  view at once. A phone is held nearer than eyes would be, and its own words lie over the picture, so it never gets the full size. */
 const PHONE = 0.6;
-export const closeness = (s: Stage): number => (s.phone ? PHONE : s.fit.close);
+export const closeness = (s: Stage, half: number): number => sized(s.fit, half, s.phone ? PHONE : 1);
 
 /** On clear lenses everything stands in plain daylight: what isn't light there isn't there at all. */
 export const CLEAR: Omit<Mood, "pool"> = { day: 0.5, moon: 0, clear: 0.34 };

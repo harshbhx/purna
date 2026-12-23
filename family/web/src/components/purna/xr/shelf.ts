@@ -11,7 +11,7 @@ import { Pill } from "./pill";
 import type { Sheet } from "./sheet";
 import { GLASS, type Slab, type Slabs } from "./slabs";
 
-const THICK = 1, ROWS = 8, PILLS = 3;
+const THICK = 1, PILLS = 3;
 /** How long the pane takes to come, to change, and to go (seconds). */
 const COME = 0.36, CHANGE = 0.32, GO = 0.2;
 
@@ -20,11 +20,10 @@ class Leaf {
   rows: { mark: Mark; x: number; y: number; w: number; h: number; on: boolean }[] = [];
   pills: Pill[] = [];
   seen = 0;
-  constructor(slabs: Slabs, marks: Marks) {
-    for (let i = 0; i < PILLS; i++) this.pills.push(new Pill(slabs, marks));
-    for (let i = 0; i < ROWS; i++) this.rows.push({ mark: marks.take(), x: 0, y: 0, w: 0, h: 0, on: false });
-  }
+  constructor(slabs: Slabs, private marks: Marks) { for (let i = 0; i < PILLS; i++) this.pills.push(new Pill(slabs, marks)); }
   set(spec: ShelfSpec, laid: Laid, sheet: Sheet) {
+    // As many as the words need: a line left out would change what they say.
+    while (this.rows.length < laid.rows.length) this.rows.push({ mark: this.marks.take(), x: 0, y: 0, w: 0, h: 0, on: false });
     this.rows.forEach((r, i) => {
       const from = laid.rows[i];
       r.on = !!from;
