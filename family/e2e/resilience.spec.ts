@@ -1,6 +1,6 @@
 // What happens when things go wrong: a wrong address, a narrow screen, a server that is down, storage that is blocked.
 import { expect, test } from "@playwright/test";
-import { watchConsole } from "./helpers";
+import { keepSettings, watchConsole } from "./helpers";
 
 test("an unknown address gets a real 404 page with ways back", async ({ page, request }) => {
   expect((await request.get("/this-page-does-not-exist")).status()).toBe(404);
@@ -39,6 +39,33 @@ test("a server that is down gives a plain message, never a raw error", async ({ 
   await page.goto("/join#k=" + "y".repeat(43));
   await expect(page.locator("body")).not.toContainText("boom");
   await expect(page.locator("body")).not.toContainText("undefined");
+});
+
+test("on a weak line, a part that doesn't arrive never takes the page with it", async ({ page }) => {
+  const lose = (name: string) => page.route((u) => u.pathname.startsWith(`/assets/${name}-`), (r) => r.abort());
+  // The live table: the round is there all the same, on the simple drawing.
+  await keepSettings(page, {});
+  await lose("table-view");
+  await page.goto("/play");
+  await expect(page.getByRole("heading", { level: 1, name: "Find the whole lamps." })).toBeVisible();
+  await expect(page.locator("#play-table")).toHaveAttribute("data-view", "drawing");
+  await page.getByRole("button", { name: "Start" }).click();
+  await expect(page.locator("[data-stage=task]")).toBeVisible();
+  // The family's page: it says so, and opens as soon as the line is back.
+  for (const name of ["FamilyApp", "example"]) {
+    await lose(name);
+    await page.goto("/family#example");
+    await page.reload();
+    await expect(page.getByRole("heading", { level: 1, name: "We can’t reach Purna just now" })).toBeVisible();
+    await page.unrouteAll();
+    await page.getByRole("button", { name: "Try again" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "We can’t reach Purna just now" })).toHaveCount(0);
+    await expect(page.locator("#tab-h, h1").first()).toBeVisible();
+  }
+  // And the help pages can be read without any of their code.
+  await page.route("**/*.js", (r) => r.abort());
+  await page.goto("/docs/safety");
+  await expect(page.locator("#emergency")).toContainText("emergency number");
 });
 
 test("with browser storage blocked, every page still opens", async ({ browser }) => {
