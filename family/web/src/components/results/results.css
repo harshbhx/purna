@@ -1,0 +1,185 @@
+/* /results. The table is in centimetres and always stands in the evening, in both themes; the charts take the page's ink. */
+
+/* No single word left over on a last line, and a ring round whatever the keyboard is on: the shared button's own ring doesn't
+   show (its outline-none also takes the style away from its focus-visible:outline-3). */
+#main :is(p, dd, li, figcaption) { text-wrap: pretty; }
+#main :is(a, button):focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
+
+.rt { border-radius: 22px; }
+.rt-top { fill: #12061d; }
+.rt-pale { stop-color: #6f4f9b; }
+.rt-light { transition: opacity .5s; }
+.rt-middle { stroke: #fff; stroke-opacity: .3; stroke-width: .24; stroke-dasharray: 1.1 1.1; }
+.rt-under { stroke: #170a26; stroke-opacity: .55; stroke-width: 1.2; stroke-linecap: round; }
+.rt-line { stroke: #ffe3b3; stroke-width: .5; stroke-linecap: round; }
+.rt-missed { fill: none; stroke: #fff; stroke-width: .68; stroke-dasharray: 1.7 1.3; stroke-linecap: round; }
+.rt-n circle { fill: #fff; stroke: #170a26; stroke-width: .4; }
+.rt-n text { fill: #2a1140; font: 800 3.3px var(--font-display); }
+.rt-bell { fill: var(--marigold); stroke: #170a26; stroke-width: .5; stroke-linejoin: round; paint-order: stroke; }
+.rt-cross circle { fill: #ffa3b1; stroke: #170a26; stroke-width: .4; }
+.rt-cross path { stroke: #3a0d1b; stroke-width: .7; stroke-linecap: round; }
+
+/* The clock's slider. */
+.rt-range { appearance: none; display: block; width: 100%; height: 48px; margin: 0; background: linear-gradient(rgb(255 255 255 / .28), rgb(255 255 255 / .28)) center / 100% 5px no-repeat; cursor: pointer; }
+.rt-range::-webkit-slider-runnable-track { height: 48px; background: none; }
+.rt-range::-moz-range-track { height: 5px; background: none; }
+.rt-range::-webkit-slider-thumb { appearance: none; width: 28px; height: 28px; margin-top: 10px; border: 0; border-radius: 50%; background: var(--marigold); box-shadow: 0 0 0 5px var(--night-700); }
+.rt-range::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: var(--marigold); }
+.rt-range:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; border-radius: 12px; }
+
+/* The five tables, and the clock they share: beside them on a wide screen, a slim bar above them on a phone. */
+.rf { display: flex; flex-direction: column; gap: 52px; margin-top: 44px; }
+.rf-side { display: contents; }
+.rf-clock { position: sticky; top: 82px; z-index: 5; order: -1; display: grid; grid-template-columns: 50px minmax(0, 1fr) 48px; align-items: center; column-gap: 16px; margin-inline: -8px; padding: 8px 8px 8px 20px; border-radius: 99px; background: var(--night-700); box-shadow: 0 0 0 5px var(--night); }
+.rf-time { margin: 0; font-size: 17px; white-space: nowrap; }
+.rf-time b { font-size: 24px; font-variant-numeric: tabular-nums; }
+.rf-seconds, .rf-say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.rf-play { width: 48px; padding: 0; }
+.rf-play span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.rf-count { flex: none; margin: 0; font: 700 19px/1.2 var(--font-display); font-variant-numeric: tabular-nums; color: var(--marigold); }
+.rf-key { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; font-size: 17px; color: var(--muted-foreground); }
+.rf-key li { display: flex; align-items: center; gap: 12px; }
+@media (min-width: 768px) {
+  .rf { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px 28px; margin-top: 56px; }
+  .rf-side { display: flex; flex-direction: column; gap: 28px; }
+  .rf-clock { position: static; display: block; margin: 0; padding: 26px 24px 24px; border-radius: 22px; box-shadow: none; }
+  .rf-time b { font-size: 60px; line-height: 1; }
+  .rf-s { display: none; }
+  .rf-seconds { position: static; clip-path: none; font: 750 27px var(--font-display); letter-spacing: -.02em; }
+  .rf-say { position: static; width: auto; height: auto; margin: 8px 0 18px; clip-path: none; white-space: normal; font-size: 17px; color: var(--muted-foreground); }
+  .rf-play { width: 100%; margin-top: 14px; }
+  .rf-play span { position: static; width: auto; height: auto; clip-path: none; }
+}
+@media (min-width: 1024px) { .rf { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* What each measure catches: a name, a row of bars, and the middle round. Charts side by side stand on one line. */
+.rs { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; }
+.rs-row { display: grid; grid-template-columns: 146px minmax(0, 1fr) 50px; align-items: end; column-gap: 10px; padding-top: 6px; font-size: 17px; line-height: 1.2; color: var(--muted-foreground); }
+.rs-row > svg { display: block; width: 100%; height: 30px; border-bottom: 1.5px solid var(--border); }
+.rs-row path { fill: color-mix(in srgb, var(--foreground) 30%, var(--background)); }
+.rs-caught { color: var(--foreground); font-weight: 650; }
+.rs-caught path { fill: var(--foreground); }
+.rs-row > span:first-child, .rs-mid { white-space: nowrap; }
+.rs-mid { text-align: right; font-variant-numeric: tabular-nums; }
+.rs-axis { padding-top: 0; }
+/* On the smallest phones the names go above the bars, so that the bars get the whole width. */
+.rs-bars { container: rs-bars / inline-size; }
+@container rs-bars (max-width: 325px) {
+  .rs-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 3px; padding-top: 11px; }
+  .rs-row > :nth-child(2) { grid-area: 2 / 1 / 3 / 3; }
+  .rs-axis { padding-top: 0; }
+  .rs-axis > :nth-child(odd) { display: none; }
+}
+
+/* What it all comes to, in five lines. */
+.rr-short { margin: 0; padding: 0; list-style: none; font-size: 20px; line-height: 1.45; }
+.rr-short li { padding: 15px 0; border-top: 2px solid var(--border); }
+.rr-short li:first-child { padding-top: 0; border-top: 0; }
+.rr-short a { padding-block: 9px; font-weight: 600; }
+@media (min-width: 768px) { .rr-short { font-size: 22px; } }
+
+/* Tables: lines, not cages. On a phone the rows of a wide one stand by themselves, the column's name in front of each number. */
+.rr-more > summary { display: inline-flex; min-height: 48px; align-items: center; font-size: 18px; font-weight: 600; color: var(--link); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; cursor: pointer; list-style: none; }
+.rr-more > summary::-webkit-details-marker { display: none; }
+.rr-more > summary:hover { text-decoration-thickness: 3px; }
+.rr-more > summary:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; border-radius: 8px; }
+.rr-more[open] > summary { margin-bottom: 14px; }
+.rr-table { width: 100%; border-collapse: collapse; font-size: 17px; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.rr-table :is(th, td) { padding: 13px 18px 13px 0; border-top: 2px solid var(--border); text-align: left; vertical-align: top; font-weight: 400; }
+.rr-table thead th { padding-top: 0; border-top: 0; font-weight: 600; color: var(--muted-foreground); vertical-align: bottom; }
+.rr-table tbody th { font-weight: 600; }
+.rr-table tr > :last-child { padding-right: 0; }
+.rr-pairs { max-width: 900px; }
+.rr-pairs tbody th { font-weight: 400; }
+.rr-pairs td { width: 36%; font-weight: 600; }
+@media (min-width: 1024px) { .rr-runs tbody :is(th, td) { white-space: nowrap; } }
+@media (max-width: 767px) {
+  .rr-fold, .rr-fold :is(tbody, tr, th, td) { display: block; }
+  .rr-fold thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .rr-fold tr { padding: 16px 0; border-top: 2px solid var(--border); }
+  .rr-fold tbody :is(th, td) { padding: 0; border: 0; }
+  .rr-fold tbody th { margin-bottom: 6px; font-size: 19px; }
+  .rr-fold td { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; padding-block: 3px; }
+  .rr-fold td > span { text-align: right; }
+  .rr-fold td::before { content: attr(data-h); color: var(--muted-foreground); }
+}
+
+.rr-columns { margin: 0; font-size: 17px; line-height: 1.45; }
+.rr-columns > div { padding: 11px 0; border-top: 2px solid var(--border); break-inside: avoid; }
+.rr-columns code { font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
+.rr-columns dd { margin: 1px 0 0; color: var(--muted-foreground); }
+@media (min-width: 1024px) { .rr-columns { columns: 2; column-gap: 64px; } }
+
+/* Which measure tells which two apart: the better the measure, the fuller its disc. */
+.ra-table { width: 100%; border-collapse: collapse; }
+.ra-table thead th { padding: 0 5px 16px; vertical-align: bottom; font-size: 17px; line-height: 1.2; font-weight: 600; color: var(--muted-foreground); text-align: center; hyphens: manual; }
+.ra-table tbody th { font: 700 20px/1.2 var(--font-display); letter-spacing: -.01em; }
+.ra-table tr > th:first-child { width: 25%; padding-left: 0; padding-right: 20px; text-align: left; }
+.ra-table tbody tr { border-top: 2px solid var(--border); }
+.ra-table td { padding: 8px 0; text-align: center; }
+.ra-disc { display: inline-grid; flex: none; place-items: center; width: 56px; height: 56px; border: 2.5px solid transparent; border-radius: 50%; font: 750 21px/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.ra-small { width: 40px; height: 40px; font-size: 17px; }
+.ra-0 { background: var(--primary); color: var(--primary-foreground); }
+.ra-1 { background: var(--lilac); color: #2a1140; }
+.ra-2 { border-color: var(--lilac); }
+.ra-3 { color: var(--muted-foreground); font-weight: 500; }
+.ra-fold { border-bottom: 2px solid var(--border); }
+.ra-fold:first-child { border-top: 2px solid var(--border); }
+.ra-fold[open] { padding-bottom: 22px; }
+.ra-fold > summary { display: flex; min-height: 68px; align-items: center; justify-content: space-between; gap: 18px; padding-block: 12px; cursor: pointer; list-style: none; }
+.ra-fold > summary::-webkit-details-marker { display: none; }
+.ra-fold > summary:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; border-radius: 10px; }
+.ra-plus { position: relative; flex: none; width: 18px; height: 18px; }
+.ra-plus::before, .ra-plus::after { content: ""; position: absolute; top: 7.5px; left: 0; width: 18px; height: 3px; border-radius: 2px; background: currentColor; transition: rotate .2s; }
+.ra-plus::after { rotate: 90deg; }
+.ra-fold[open] .ra-plus::after { rotate: 0deg; }
+.ra-milder { max-width: 900px; }
+.ra-milder td:last-child, .ra-milder thead th:last-child { background: color-mix(in srgb, var(--foreground) 6%, transparent); }
+.ra-milder thead th:last-child { padding-top: 14px; border-radius: 20px 20px 0 0; color: var(--foreground); }
+.ra-milder tbody tr:last-child td:last-child { border-radius: 0 0 20px 20px; }
+@media (max-width: 767px) { .ra-milder .ra-disc { width: 48px; height: 48px; font-size: 19px; } .ra-milder tr > th:first-child { width: 33%; padding-right: 6px; } .ra-milder tbody th { font-size: 17.5px; white-space: nowrap; } .ra-milder thead th { padding-inline: 3px; } }
+
+/* The check. */
+.rc-ring { fill: none; stroke: color-mix(in srgb, var(--foreground) 40%, transparent); stroke-width: 1.3; }
+.rc-fill { fill: var(--foreground); }
+.rc-middle { stroke: var(--input); stroke-width: 1.6; stroke-dasharray: 4 4; }
+.rc-bar { width: 100%; max-width: 62px; border-radius: 7px 7px 0 0; background: color-mix(in srgb, var(--foreground) 30%, var(--background)); }
+.rc-far { background: var(--foreground); }
+
+/* What both rules said, one bar under the other: after twelve rounds, and beside it after twenty-four. */
+.rw-told { display: grid; gap: 56px 64px; }
+@media (min-width: 1024px) { .rw-told { grid-template-columns: 1fr 1fr; } }
+.rw-row { display: grid; grid-template-columns: 62px minmax(0, 1fr); align-items: center; font-size: 17px; }
+.rw-row dt { color: var(--muted-foreground); }
+.rw-row:last-child dt { color: var(--foreground); font-weight: 600; }
+
+/* How often it's wrong: more is a full marigold disc, less a ring, and nothing wrong a small dot. */
+.rw-more { fill: var(--marigold); }
+.rw-less { fill: none; stroke: var(--right); stroke-width: 3.4; }
+.rw-quiet { fill: color-mix(in srgb, var(--foreground) 34%, transparent); }
+.rw-key { display: inline-block; width: 17px; height: 17px; margin-right: 7px; border-radius: 50%; vertical-align: -1.5px; }
+.rw-key-m { background: var(--marigold); }
+.rw-key-l { border: 4px solid var(--right); }
+.rw-bar { display: flex; gap: 2px; height: 36px; }
+.rw-seg { display: grid; container-type: inline-size; min-width: 0; align-items: center; border-radius: 8px; font: 700 17px/1 var(--font-display); }
+/* What fits: the number and its sign, the number alone, or nothing. The words for a screen reader have them all. */
+.rw-seg > span, .rw-seg i { display: none; text-align: center; font-style: normal; }
+@container (min-width: 16px) { .rw-seg > .rw-one { display: block; } }
+@container (min-width: 25px) { .rw-seg > span { display: block; } }
+@container (min-width: 27px) { .rw-seg > .rw-one i { display: inline; } }
+@container (min-width: 37px) { .rw-seg i { display: inline; } }
+@container (min-width: 64px) { .rw-seg > span { padding-left: 11px; text-align: left; } }
+.rw-m { background: var(--marigold); color: #2a1140; }
+.rw-s { background: color-mix(in srgb, var(--foreground) 15%, transparent); color: var(--foreground); }
+.rw-l { background: var(--right); color: #2a1140; }
+.rw-ring { border-color: #ffa3b1; }
+@media (max-width: 1023px) {
+  .rw-said, .rw-said :is(tbody, tr, th, td) { display: block; }
+  .rw-said thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .rw-said tbody tr { padding: 18px 0; }
+  .rw-said tr > th:first-child { width: auto; padding-bottom: 10px; font-size: 22px; }
+  .rw-said td { display: flex; align-items: center; gap: 14px; padding: 3px 0; text-align: left; font-size: 17px; line-height: 1.3; }
+  .rw-said td::after { content: attr(data-h); }
+  .rw-said td.rw-zero { display: none; }
+  .rw-said .ra-disc { width: 40px; height: 40px; font-size: 17px; }
+}

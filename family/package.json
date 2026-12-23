@@ -11,6 +11,7 @@
     "db:migrate:remote": "wrangler d1 migrations apply purna --remote",
     "deploy": "vite build && wrangler d1 migrations apply purna --remote && wrangler deploy",
     "sample": "esbuild scripts/make-sample.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.tmp/make-sample.mjs && node .tmp/make-sample.mjs",
+    "results": "esbuild scripts/results.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.tmp/results.mjs && node .tmp/results.mjs",
     "test:web": "vitest run -c vitest.web.config.ts",
     "test:e2e": "playwright test",
     "look": "playwright test -c playwright.live.config.ts",
@@ -18,6 +19,7 @@
     "dev:web": "vite",
     "check:installers": "node scripts/check-installers.mjs",
     "save-version": "node scripts/save-version.mjs",
+    "posters": "node scripts/posters.mjs",
     "voice:lines": "mkdir -p .tmp/voice && esbuild scripts/voice/lines.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.tmp/voice/lines.mjs && node .tmp/voice/lines.mjs > .tmp/voice/lines.json",
     "voice": "npm run --silent voice:lines && python3 scripts/voice/record.py",
     "brand": "esbuild scripts/brand/make.ts --bundle --platform=node --format=esm --packages=external --outfile=.tmp/brand/make.mjs --log-level=warning && node .tmp/brand/make.mjs"
