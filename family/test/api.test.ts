@@ -3,7 +3,7 @@
 import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import { normalizePairCode, PAIR_ALPHABET, newPairCode } from "../src/lib/crypto";
-import { call, deviceId, paired, session } from "./helpers";
+import { call, check, deviceId, paired, session } from "./helpers";
 
 type J = Record<string, any>;
 const body = async (r: Response) => (await r.json()) as J;
@@ -62,6 +62,17 @@ describe("POST /sessions (from the Lens)", () => {
     // A round from before flowers were kept still opens; it just has none.
     await env.DB.prepare("UPDATE sessions SET petals = NULL WHERE id = ?").bind(s.sessionId).run();
     expect((await body(await call("/api/v1/me", { auth: key }))).sessions.find((x: J) => x.id === s.sessionId).petals).toBeNull();
+  });
+
+  it("tells a check apart from practice in the family's list, and turns away one with hints", async () => {
+    const { key, firstSessionId } = await paired(), s = check("C");
+    expect((await call("/api/v1/me/import", { body: { session: s }, auth: key })).status).toBe(201);
+    const { sessions } = await body(await call("/api/v1/me", { auth: key })), by = (id: string) => sessions.find((c: J) => c.id === id);
+    expect(by(s.sessionId)).toMatchObject({ check: "C", leftTotal: 10, rightTotal: 10, hints: 0 });
+    expect(by(firstSessionId).check).toBeNull();
+    for (const bad of [{ ...check(), settings: { ...s.settings, check: "E" } }, { ...check(), cues: { ...s.cues, hint1: 1 } }]) {
+      expect((await call("/api/v1/me/import", { body: { session: bad }, auth: key })).status).toBe(400);
+    }
   });
 
   it("is idempotent for a resend of the same session", async () => {
@@ -375,6 +386,24 @@ describe("therapist sets the next session", () => {
     expect(me.plan).toBeNull();
     // Each round carries its wait before a hint, so the next automatic one can go on from there.
     expect(me.sessions.map((c: { hintDelayS: number }) => c.hintDelayS)).toEqual(me.sessions.map(() => session().settings.hintDelayS));
+  });
+
+  it("can ask for a check, which only a check answers; and a check leaves the practice they chose waiting", async () => {
+    const { dev, key } = await paired("Papa");
+    const sh = await body(await call("/api/v1/me/shares", { auth: key, body: {} }));
+    const send = (s: unknown) => call("/api/v1/sessions", { body: { deviceId: dev, session: s } }), waiting = async () => (await body(await call("/api/v1/me", { auth: key }))).plan;
+    const set = await call("/api/v1/doctor/plan", { auth: sh.token, body: { check: true, side: "R", preset: "easy", cueMode: "sound" } });
+    expect(set.status).toBe(201);
+    expect((await body(set)).plan).toMatchObject({ check: true, side: "R", preset: "dense" });
+    expect(await waiting()).toMatchObject({ check: true, side: "R" });
+    await send(session());                                         // practice in between
+    expect(await waiting()).toMatchObject({ check: true });
+    await send(check());
+    expect(await waiting()).toBeNull();
+    await call("/api/v1/doctor/plan", { auth: sh.token, body: { preset: "easy", hintDelayS: 4 } });
+    await call("/api/v1/me/import", { auth: key, body: { session: { ...check(), startedAt: new Date(Date.now() + 1000).toISOString() } } });
+    expect(await waiting()).toMatchObject({ preset: "easy", check: false });
+    expect((await call("/api/v1/doctor/plan", { auth: sh.token, body: { check: "yes" } })).status).toBe(400);
   });
 
   it("can be cleared, validates its fields, and needs a live doctor link", async () => {

@@ -3,6 +3,7 @@
 
 import { describe, expect, it } from "vitest";
 import { runPlayer, type Player } from "../../tools/test/bench";
+import { CHECK_FORMS } from "../../Assets/Scripts/Core/PurnaTypes";
 import { validateSession } from "../src/lib/validate";
 
 const players: Player[] = ["healthy", "leftNeglect", "objectNeglect"];
@@ -31,4 +32,10 @@ describe("engine → Purna Family contract", () => {
       }
     }
   }
+
+  it("every table of a check, on either side: each player's record validates", () => {
+    for (const player of [...players, "rightNeglect", "leftHemianopia"] as Player[]) {
+      for (const check of CHECK_FORMS) expect(() => validateSession(JSON.parse(JSON.stringify(runPlayer(player, 7, { check }))))).not.toThrow();
+    }
+  });
 });

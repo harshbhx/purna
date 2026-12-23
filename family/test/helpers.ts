@@ -1,4 +1,6 @@
 import { exports } from "cloudflare:workers";
+import type { CheckForm } from "../../Assets/Scripts/Core/PurnaTypes";
+import { runPlayer } from "../../tools/test/bench";
 import sample from "../samples/01-leftNeglect.json";
 
 export const ORIGIN = "https://purna.byharsh.cv";
@@ -21,6 +23,12 @@ let n = 0;
 export function session(over: Record<string, unknown> = {}) {
   n++;
   return { ...structuredClone(sample), sessionId: `s_test_${n}_${Math.random().toString(36).slice(2, 8)}`, ...over };
+}
+
+/** A check by a simulated player, with a fresh id. */
+export function check(form: CheckForm = "A") {
+  n++;
+  return { ...runPlayer("leftNeglect", n, { check: form }), sessionId: `s_check_${n}_${Math.random().toString(36).slice(2, 8)}` };
 }
 
 export function deviceId(): string {
