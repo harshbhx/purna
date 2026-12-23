@@ -5,7 +5,7 @@ import { BufferAttribute, BufferGeometry, DoubleSide, GLSL3, Group, InstancedBuf
 import { flowerOf, petalFor, petalSize, type Petal } from "@/lib/flower";
 import type { SessionJson } from "@/lib/types";
 import { pxPerCm, stretch } from "@/lib/xr-size";
-import { settle, smooth, toward } from "./ease";
+import { between, settle, smooth, toward } from "./ease";
 import type { Mark } from "./marks";
 import { dot, soft } from "./pieces";
 import { GLASS } from "./slabs";
@@ -23,7 +23,7 @@ in vec3 position; in vec3 normal; in vec2 aOn; in vec4 iPetal; in vec2 iWay;    
 out vec3 vP; out vec3 vN; out vec2 vOn; flat out vec4 vPetal; flat out float vSeen; out vec3 vEye;
 void main(){
   if (iPetal.z * iWay.x < 0.004) { gl_Position = vec4(2., 2., 2., 1.); return; }
-  float open = iPetal.z, k = 0.25 + 0.75 * open, up = (1. - open) * 1.35 + iPetal.w * 0.05, roll = iPetal.w * 0.07;
+  float open = iPetal.z, k = 0.25 + 0.75 * open, up = (1. - open) * 1.35 + iPetal.w * 0.04 + 0.20 * max(0., cos(iPetal.x)), roll = iPetal.w * 0.07;   // the far ones lift a little, to be seen
   vec3 p = position, n = normal;
   p.xy = mat2(cos(roll), sin(roll), -sin(roll), cos(roll)) * p.xy; n.xy = mat2(cos(roll), sin(roll), -sin(roll), cos(roll)) * n.xy;
   vec2 q = vec2(p.y - 1.1, p.z - uFrom) * k; float c = cos(up), s = sin(up);                 // it opens from the heart, like a hand
@@ -84,19 +84,21 @@ void main(){
 }`;
 
 /** A petal as a sheet of points, open: narrow where it leaves the heart, round at the end, a soft arch between, its edges
- *  curling up near the heart and down at the tip. Its outline is the page's petal, point for point. */
+ *  curling up near the heart and falling away further out. Its outline is the page's petal, point for point. */
 export function petalSheet(n: number): BufferGeometry {
   const { r0, r1, w } = petalSize(n), k = R / 50, from = r0 * k, wide = w * k, to = r1 * k, cap = to - wide, L = 22, W = 12;
   const pos: number[] = [], on: number[] = [], index: number[] = [];
+  // Along the middle it rises from the heart and settles again; from there its edges fall away evenly, round the end too.
+  const arch = Math.max(0.8, (0.5 * wide - 0.7) / 0.77), fall = 0.7 + 0.77 * arch - 0.5 * wide;
   for (let i = 0; i <= L; i++) {
     // Two thirds of the rows go to the body and the rest round the end, where the outline turns fastest.
     const u = i / 14, turn = ((i - 14) / (L - 14)) * (Math.PI / 2), b = 1 - u;
     const r = i <= 14 ? from + (cap - from) * (3 * b * b * u * 0.34 + 3 * b * u * u * 0.7 + u ** 3) : cap + wide * Math.sin(turn);
     const half = Math.max(0.02, i <= 14 ? wide * (3 * b * b * u * 0.5 + 3 * b * u * u + u ** 3) : wide * Math.cos(turn)), q = (r - from) / (to - from);
     for (let j = 0; j <= W; j++) {
-      const s = (j / W) * 2 - 1, curl = 0.42 * (1 - smooth(q * 1.5)) - 0.20 * smooth((q - 0.45) * 1.9);
+      const s = (j / W) * 2 - 1, x = half * s, off = (x * x + Math.max(0, r - cap) ** 2) / wide, curl = between(0.42, -0.5, smooth(q * 1.5));
       const fold = 0.12 * Math.exp(-(((Math.abs(s) - 0.36) / 0.14) ** 2)) * Math.sin(Math.PI * Math.min(1, q * 1.1));
-      pos.push(half * s, Math.max(0.3, 1.1 + 2.2 * Math.sin(Math.PI * Math.min(1, q * 0.94 + 0.04) ** 0.82) - 0.45 * q + curl * s * s * half - fold), r);
+      pos.push(x, Math.max(0.3, 1.1 + arch * Math.sin(Math.PI * 0.72 * q ** 0.8) - fall * q + curl * off - fold), r);
       on.push(q, s);
       if (i < L && j < W) { const p = i * (W + 1) + j, t = p + W + 1; index.push(p, t, t + 1, p, t + 1, p + 1); }
     }
