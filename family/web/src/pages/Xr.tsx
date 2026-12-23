@@ -91,7 +91,9 @@ export function Xr() {
   const { unlock, context } = useSounds(), { voice, talking } = useVoice(context, lang);
   const checking = isCheck(picked, family.waiting), waiting = planFor(checking, family.waiting);
   const own = withPlan(kept, stage === "start" ? waiting : family.playing), set = checking ? forCheck(own) : own;
-  const lamps = set.theme === "lamps", ready = !!can && (can.ar || can.vr), told = !!can || waited, away = told && !ready;
+  // Every Android phone offers a virtual room, for a cardboard viewer. Where that's all it has, it's a phone without a headset,
+  // and the viewer is a link for the few who have one: to anybody else it's their screen split in two.
+  const viewer = phone && !!can && !can.ar && can.vr, lamps = set.theme === "lamps", ready = !!can && (can.ar || can.vr) && !viewer, told = !!can || waited, away = told && !ready;
   // Meta opens a page in somebody's headset when they press this and are signed in there (developers.meta.com, "Web Launch").
   const toQuest = `https://www.oculus.com/open_url/?url=${encodeURIComponent(`${SITE}/xr${trying ? "?test" : ""}`)}`;
   // An Android phone that can show the table through its camera says "tap" and "camera"; one that can't is told about headsets.
@@ -266,6 +268,7 @@ export function Xr() {
                       <Button size="xl" variant="flame" asChild>{trying ? <a href={toQuest} target="_blank" rel="noopener" className="no-underline">{x.send}</a> : <a href="/play" className="no-underline">{x.screen}</a>}</Button>
                       {trying ? <a href="/play" className="text-[17px]">{x.screen}</a> : <a href={toQuest} target="_blank" rel="noopener" className="text-[17px]">{x.send}</a>}
                       <a href="/devices" className="text-[17px]">{x.devices}</a>
+                      {viewer && <button id="xr-viewer" type="button" className={cn(PLAIN, "text-[17px]")} disabled={opening} onClick={() => void start("immersive-vr")}>{x.viewer}</button>}
                     </div>
                   ) : <Button id="xr-start" size="xl" variant="flame" className="mt-7 min-w-44" disabled={opening} onClick={() => void start()}>{trying ? <Stethoscope className="!size-6" /> : camera ? <Smartphone className="!size-6" /> : <Glasses className="!size-6" />}{opening ? x.opening : trying ? test.start : x.start}</Button>}
                   {note && <Alert id="xr-note" variant="danger" className="mt-5 text-[16px]"><span>{note.text}{note.why && <span lang="en" className="mt-1 block text-[14px] opacity-80">{note.why}</span>}</span></Alert>}
