@@ -11,6 +11,13 @@ export function followsEyes(ua: string = typeof navigator !== "undefined" ? navi
   return /Version\/[\d.]+.* Safari\//.test(ua) && !/Chrome|Chromium|Android|CriOS/.test(ua);
 }
 
+/** Whether its pictures go to it as WebXR layers. Several browsers offer them and can't use them: Chrome on a PC takes one and
+ *  never asks for the next picture, Chrome on an Android phone never shows it (three.js issue 35314). They work where the
+ *  session says it has them, and in Meta's and Pico's browsers, whatever it says. The older way is for everybody else. */
+export function takesLayers(features: readonly string[] | undefined, ua: string = typeof navigator !== "undefined" ? navigator.userAgent : ""): boolean {
+  return !!features?.includes("layers") || /OculusBrowser|PicoBrowser/.test(ua);
+}
+
 /** The headset's own name, where its browser gives one: Chrome and Quest's do, Safari doesn't. */
 export async function modelName(): Promise<string> {
   type Hints = { getHighEntropyValues?: (names: string[]) => Promise<Record<string, unknown>> };

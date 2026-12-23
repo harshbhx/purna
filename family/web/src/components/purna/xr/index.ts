@@ -112,6 +112,8 @@ const AWAY_S = 4;
 
 /** Opens the headset. Call it straight from a click: browsers only open headset sessions from a user gesture. */
 export async function startXr(o: XrOptions): Promise<XrHandle> {
+/** A picture that goes to the headset as a layer has this long to be asked for (seconds). Then it's drawn the older way. */
+const UNSEEN_S = 6;
   const xr = navigator.xr;
   if (!xr) throw new Error("This browser has no WebXR.");
   // Sound needs the same gesture: wake the audio context now, before anything waits. No sound is no reason to stop.
@@ -135,7 +137,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second): Promise<XrH
   let set = o.set();
 
   // ---- the stage -------------------------------------------------------------------------------------------------
-  const { renderer, inputs, second, close: putAway } = await present(session, own);
+  const seen = await present(session, own), { renderer, inputs, close: putAway } = seen;
   renderer.xr.setFoveation(own ? 0.5 : 0.7);
   const ref = renderer.xr.getReferenceSpace()!;
   await letters();
@@ -468,7 +470,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second): Promise<XrH
     slabs.flush();
     over.flush();
     cursors.flush();
-    renderer.render(scene, camera);
+    if (pose || !seen.older) renderer.render(scene, camera);   // without a place for the head there's no layer to draw into, only the last one, which is being shown
     cost();
   }
 
@@ -491,7 +493,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second): Promise<XrH
     let sound = "none";
     try { sound = ThreeAudioContext.getContext().state; } catch { /* no Web Audio here */ }
     return {
-      gpu: String(gl.getParameter(named ? named.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? ""), mode: o.mode, blend: session.environmentBlendMode ?? "", features: [...(session.enabledFeatures ?? [])], second: second || plain,
+      gpu: String(gl.getParameter(named ? named.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? ""), mode: o.mode, blend: session.environmentBlendMode ?? "", features: [...(session.enabledFeatures ?? [])], second: seen.second || plain,
       view: { ...firstLook.view, width: firstLook.width, height: firstLook.height }, eyes: firstLook.eyes, inputs: inputs.flatMap((p) => p.seen), surface: foundAfter, sound,
       pace: { rate, frames: pace.frames, middle: pace.at(0.5), slow: pace.at(0.95), longest: pace.longest, late: pace.lateShare, eased: pace.eased }, lost: { times: losses, seconds: lostFor + (lostAt >= 0 ? now() - lostAt : 0) },
       ...answers, reached: trial.reached, heard: trial.heard, held: holding,
@@ -538,3 +540,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second): Promise<XrH
   return { end: close, press: (id) => press(id, true) };
 }
 const LIE = lying(), UP = new Vector3(0, 1, 0);
+  // Some browsers take a layer and never ask for a picture to put in it. Nobody should sit in the dark for that.
+  const unseen = window.setTimeout(() => { if (seenAt < 0 && seen.older) { const older = seen.older; seen.second = "layers"; seen.older = null; void older().catch(() => {}); } }, UNSEEN_S * 1000);
+
+    window.clearTimeout(unseen);
