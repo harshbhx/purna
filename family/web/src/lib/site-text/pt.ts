@@ -17,9 +17,9 @@ export const pt: SiteText = {
   },
   show: {
     h: "Uma rodada. Todos veem como foi.",
-    round: { t: "A rodada", b: "Procure as coisas inteiras e deixe as quebradas. Travou? Um sino toca do lado que escapa.", alt: "Um tablet com uma rodada: lamparinas de barro numa mesa de madeira escura. As que já foram encontradas estão acesas. A maioria está à direita." },
+    round: { t: "A rodada", b: "Procure as coisas inteiras e deixe as quebradas. Travou? Um sino toca do lado que escapa.", alt: "Um tablet com uma rodada: lamparinas de barro numa mesa de madeira escura. As que já foram encontradas estão acesas." },
     family: { t: "Sua página", b: "Uma flor e uma frase depois de cada rodada, onde você estiver.", alt: "Um celular com a página da família: uma flor com algumas pétalas da esquerda ainda vazias, e a frase “Encontrou 4 de 6 à esquerda e 6 de 6 à direita.”" },
-    therapist: { t: "A página do terapeuta", b: "Cada busca, do jeito que foi. E é ali que se escolhe a próxima rodada.", alt: "Um notebook com a página do terapeuta: a busca, desenhada como uma linha sobre a mesa, e um gráfico do lado esquerdo ao longo de três semanas." },
+    therapist: { t: "A página do terapeuta", b: "Cada busca, do jeito que foi. E é ali que se escolhe a próxima rodada.", alt: "Um notebook com a página do terapeuta: a lista de pessoas, uma frase sobre o que mudou e duas flores, uma das primeiras rodadas e outra das últimas." },
     example: "Páginas de exemplo, feitas com pessoas simuladas.",
   },
   notice: {

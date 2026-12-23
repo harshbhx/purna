@@ -18,9 +18,9 @@ export const fr: SiteText = {
   },
   show: {
     h: "Une séance. Chacun voit comment ça s’est passé.",
-    round: { t: "La séance", b: "Trouver ce qui est entier, laisser ce qui est cassé. Ça bloque ? Une cloche sonne du côté oublié.", alt: "Une tablette pendant une séance : des lampes en argile sur une table en bois sombre. Celles déjà trouvées sont allumées. La plupart sont à droite." },
+    round: { t: "La séance", b: "Trouver ce qui est entier, laisser ce qui est cassé. Ça bloque ? Une cloche sonne du côté oublié.", alt: "Une tablette pendant une séance : des lampes en argile sur une table en bois sombre. Celles déjà trouvées sont allumées." },
     family: { t: "Votre page", b: "Une fleur et une phrase après chaque séance, où que vous soyez.", alt: "Un téléphone avec la page de la famille : une fleur dont quelques pétales de gauche sont encore vides, et la phrase « 4 sur 6 trouvés à gauche et 6 sur 6 à droite. »" },
-    therapist: { t: "La page du thérapeute", b: "Chaque recherche s’y rejoue, et la prochaine séance s’y règle.", alt: "Un ordinateur avec la page du thérapeute : la recherche tracée d’une ligne sur la table, et une courbe du côté gauche sur trois semaines." },
+    therapist: { t: "La page du thérapeute", b: "Chaque recherche s’y rejoue, et la prochaine séance s’y règle.", alt: "Un ordinateur avec la page du thérapeute : la liste des personnes, une phrase sur ce qui a changé, et deux fleurs, l’une des premières séances, l’autre des dernières." },
     example: "Des pages d’exemple, faites avec des séances simulées par ordinateur.",
   },
   notice: {

@@ -17,9 +17,9 @@ export const es: SiteText = {
   },
   show: {
     h: "Una ronda. Todos ven cómo fue.",
-    round: { t: "La ronda", b: "Busca las cosas enteras y deja las rotas. ¿Se atasca? Suena una campana desde el lado que se le escapa.", alt: "Una tableta con una ronda: lámparas de barro sobre una mesa de madera oscura. Las que ya ha encontrado están encendidas. La mayoría están a la derecha." },
+    round: { t: "La ronda", b: "Busca las cosas enteras y deja las rotas. ¿Se atasca? Suena una campana desde el lado que se le escapa.", alt: "Una tableta con una ronda: lámparas de barro sobre una mesa de madera oscura. Las que ya ha encontrado están encendidas." },
     family: { t: "Tu página", b: "Una flor y una frase después de cada ronda, estés donde estés.", alt: "Un teléfono con la página de la familia: una flor con algunos pétalos de la izquierda todavía vacíos, y la frase “Encontró 4 de 6 a la izquierda y 6 de 6 a la derecha.”" },
-    therapist: { t: "La página de su terapeuta", b: "Ve cada búsqueda tal como fue y elige la próxima ronda.", alt: "Un portátil con la página del terapeuta: la búsqueda, dibujada como una línea sobre la mesa, y un gráfico del lado izquierdo a lo largo de tres semanas." },
+    therapist: { t: "La página de su terapeuta", b: "Ve cada búsqueda tal como fue y elige la próxima ronda.", alt: "Un portátil con la página del terapeuta: la lista de personas, una frase sobre lo que ha cambiado y dos flores, una de las primeras rondas y otra de las últimas." },
     example: "Páginas de ejemplo, hechas con personas simuladas.",
   },
   notice: {

@@ -17,9 +17,9 @@ export const en: SiteText = {
   },
   show: {
     h: "One round. Everyone sees how it went.",
-    round: { t: "The round", b: "Find the whole ones, leave the broken ones. Stuck? A bell rings from the side they miss.", alt: "A tablet with a round on it: clay lamps on a dark wooden table. The ones found so far are lit. Most of them are on the right." },
+    round: { t: "The round", b: "Find the whole ones, leave the broken ones. Stuck? A bell rings from the side they miss.", alt: "A tablet with a round on it: clay lamps on a dark wooden table. The ones found so far are lit." },
     family: { t: "Your page", b: "One flower and one sentence after every round, wherever you are.", alt: "A phone with the family page on it: a flower with some of its left petals still empty, and the sentence “Found 4 of 6 on the left and 6 of 6 on the right.”" },
-    therapist: { t: "Their therapist’s page", b: "Every search played back, and the next round set by them.", alt: "A laptop with the therapist’s page on it: the search drawn as a line over the table, and a chart of the left side over three weeks." },
+    therapist: { t: "Their therapist’s page", b: "Every search played back, and the next round set by them.", alt: "A laptop with the therapist’s page on it: the list of people, one sentence about what has changed, and two flowers side by side, for the first rounds and the latest." },
     example: "Example pages, made with simulated players.",
   },
   notice: {
