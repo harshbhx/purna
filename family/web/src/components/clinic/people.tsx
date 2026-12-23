@@ -76,7 +76,7 @@ export function Rail({ people, at, example, onOpen, onAll, onEdit, onAdd, onForg
       <PeopleList people={people} at={at} onOpen={onOpen} onEdit={onEdit} />
       {!example && <Button variant="outline" className="mx-2.5 mt-4 self-start" onClick={onAdd}><Link2 />Open a link</Button>}
       <div className="mt-auto px-2.5 pt-10 text-[15px] leading-normal text-muted-foreground">
-        {example ? <p className="m-0">Four simulated players, not real people. <a href="/for-therapists#pilot">Try it with someone real</a></p> : <Kept onForgetAll={onForgetAll} />}
+        {example ? <p className="m-0">Four simulated players, not real people. <a href="/pilot">The first pilot</a> is in preparation.</p> : <Kept onForgetAll={onForgetAll} />}
       </div>
     </aside>
   );
