@@ -514,15 +514,15 @@ Fonts are bundled with the site: Gabarito for headlines and figures, Atkinson Hy
 
 | A Quest 2 picture, sums for each point (simulated) | Before 23 December 2026 | Now |
 |---|---|---|
-| Evening room, choosing | 209 | 110 |
-| Evening room, 40 lamps, none lit | 148 | 79 |
-| Evening room, 40 lamps, 19 lit | 617 | 103 |
-| The same, while one more catches | 897 | 117 |
-| Evening room, how it felt | 644 | 129 |
+| Evening room, choosing | 209 | 118 |
+| Evening room, 40 lamps, none lit | 148 | 87 |
+| Evening room, 40 lamps, 19 lit | 617 | 111 |
+| The same, while one more catches | 897 | 125 |
+| Evening room, how it felt | 644 | 137 |
 | Their own table, choosing | 124 | 76 |
 | Their own table, 16 lamps, 7 lit | 96 | 41 |
 
-It used to grow with every lamp somebody found. What changed, in `xr/table.ts` and `xr/shaders.ts`: **the light on the table** is kept in a small picture seen from above, and only the lamp that's catching is added to it; **the shine of the flames on the wood** is worked out once a frame in a picture of 360 × 108, for each eye, and only read by the wood; **each thing** is lit by its own flame and the strongest two or three beside it, and all the others together are six numbers (a curve through how far a surface faces them); **what's laid on the person's own table** is painted from above when something changes. Glows end where they're fainter than half a step of the display. It looks the same: in ten frames drawn by the old code and the new, in both rooms and on clear lenses, a point differs by 0.04 to 1.2 steps of 255 on average.
+It used to grow with every lamp somebody found. What changed, in `xr/table.ts` and `xr/shaders.ts`: **the light on the table** is kept in a small picture seen from above, and only the lamp that's catching is added to it; **the shine of the flames on the wood** is worked out once a frame in a picture of 360 × 108, for each eye, and only read by the wood; **each thing** is lit by its own flame and the strongest two or three beside it, and all the others together are six numbers (a curve through how far a surface faces them); **what's laid on the person's own table** is painted from above when something changes. Glows end where they're fainter than half a step of the display. The rendered evening room takes 30 sums at a point of it, 8 more over the whole picture than the painted one on a ball did. It looks the same: in ten frames drawn by the old code and the new, in both rooms and on clear lenses, a point differs by 0.04 to 1.2 steps of 255 on average.
 
 **How rough it is.** It counts sums, not memory, heat or the smoothing of edges, and no headset has confirmed it. Two things are known from real ones, both in [three.js issue 21578](https://github.com/mrdoob/three.js/issues/21578): its standard material filling the view ran at about 70 pictures a second on a Quest 2, and cost about 97 instructions a point on a Quest 3. So about 100 to 130 sums at every point is what a Quest 2 can surely do, and what these limits hold to. Timed side by side in software, the table's top takes 1.4 times as long a point as that material and a lamp 4.7 times; before, with 8 lamps lit, it was 6.2 and 9.1 times. The counter agrees with those to within a factor of two. `lib/xr-pace.ts` still watches the real thing, and draws less when pictures come late.
 
