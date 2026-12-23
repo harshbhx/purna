@@ -11,6 +11,7 @@ import { resolve } from "node:path";
 import { SITE } from "../../web/src/lib/facts";
 import { flowerFrom, MARK, MARK_ANGLES, MARK_SMALL, petalFor } from "../../web/src/lib/flower";
 import { en } from "../../web/src/lib/site-text/en";
+import { CUP, OUT } from "../../web/src/components/testers/cup";
 import { library } from "../markdown";
 import { kit } from "./kit";
 import { paper } from "./paper";
@@ -56,6 +57,8 @@ async function cards(one?: string) {
   mkdirSync(out, { recursive: true });
   const base = `body{width:1200px;height:630px;overflow:hidden;position:relative}.logo{position:absolute;left:64px;bottom:56px;width:236px}.logo svg{display:block;width:100%}h1{position:absolute;left:64px;top:60px;font-size:96px;max-width:620px}.pic{position:absolute}`;
   const garden = [2, 4, 6].map((l, i) => `<svg viewBox="0 0 100 100" style="width:${[190, 250, 330][i]}px">${flowerFrom(l, 6, 6, 6).map((p) => `<path d="${petalFor(12)}" transform="rotate(${p.angle} 50 50)" ${p.found ? `fill="${p.side === "L" ? MARIGOLD : WHITE}"` : 'fill="none" stroke="#a88cc8" stroke-width="1" stroke-dasharray="2.4 2"'}/>`).join("")}</svg>`).join("");
+  // A cup of tea whose middle is at x, y, with thirty dots round it: one for each second you wait before you help.
+  const tea = (r: number, x: number, y: number) => thing("mug", (616 * r) / CUP.r, x - ((CUP.x - 52) * r) / CUP.r, y - ((CUP.y - 52) * r) / CUP.r) + `<svg viewBox="-300 -300 600 600" style="position:absolute;width:600px;left:${x - 300}px;top:${y - 300}px">${Array.from({ length: 30 }, (_, i) => `<circle r="12" transform="rotate(${i * 12}) translate(0 ${-OUT * r})" ${i > 0 && i < 18 ? `fill="${NIGHT}"` : `fill="none" stroke="${NIGHT}" stroke-width="4.4"`}/>`).join("")}</svg>`;
   const C: Record<string, [string, string, string]> = {
     home: [`body{background:${MARIGOLD}}h1{font-size:104px;max-width:540px}`, en.hero.lines[0], plate("half", 521.7, 936, 315.2)],
     families: [`body{background:#fff3da}.pic{width:760px;left:640px;top:70px}`, "They aren’t ignoring you.", `<img class="pic" src="${pic("kit/mug.webp")}">`],
@@ -68,6 +71,7 @@ async function cards(one?: string) {
     pilot: [`body{background:${NIGHT};color:#fff}.pic{width:980px;left:420px;top:-160px}h1{font-size:88px;max-width:460px}`, "The first pilot needs a clinic.", `<img class="pic" src="${pic("story/table.webp")}">`],
     trust: [`body{background:#fff}h1{font-size:112px;max-width:520px}`, "Check for yourself.", thing("book", 700, 560, 74) + thing("glasses", 380, 676, 300, -14)],
     partners: [`body{background:#fff3da}.pic{width:640px;left:560px;top:-30px;height:690px;object-fit:cover;object-position:100% 50%}h1{font-size:88px;max-width:480px}`, "Help us find out if it helps.", `<img class="pic" src="${pic("scenes/hands.webp")}">`],
+    testers: [`body{background:${MARIGOLD}}h1{font-size:88px;max-width:500px}`, "Twenty minutes, and a cup of tea.", tea(132, 862, 315)],
     play: [`body{background:#170a26;color:#fff}.pic{inset:0;width:1200px;height:630px;object-fit:cover}.shade{position:absolute;inset:0;background:linear-gradient(90deg,rgb(23 10 38/.92) 24%,rgb(23 10 38/.2) 64%,transparent)}h1{max-width:560px}`, "Find the whole ones.", `<img class="pic" src="${pic("table/lamps.webp")}"><div class="shade"></div>`],
   };
   for (const [name, [css, h, art]] of Object.entries(C)) {
