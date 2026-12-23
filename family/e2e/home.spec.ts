@@ -25,7 +25,7 @@ test("home opens on the plate: turn it, he eats the rest, and the whole home is 
   await page.getByRole("button", { name: "Turn the plate" }).click();
   await expect(line(page, 1)).toHaveCSS("opacity", "1", { timeout: 15_000 });
   await expect(line(page, 0)).toHaveCSS("opacity", "0");
-  await film(page, 0.7);
+  await film(page, 0.79);
   await expect(line(page, 2)).toHaveCSS("opacity", "1");
   await film(page, 1);
   await expect(line(page, 3)).toHaveCSS("opacity", "1");

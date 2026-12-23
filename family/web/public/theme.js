@@ -7,4 +7,6 @@
     if (t === "light" || t === "dark") d.setAttribute("data-theme", t);
     if (l && !/[?&]lang=en\b/.test(location.search)) { d.setAttribute("data-wait", ""); setTimeout(function () { d.removeAttribute("data-wait"); }, 2000); }
   } catch (e) { /* private mode: follow the system, in English */ }
+  // From the first press on a link to a part of the page, the page glides there (styles.css).
+  addEventListener("click", function (e) { if (e.target.closest && e.target.closest('a[href*="#"]')) d.setAttribute("data-glide", ""); }, true);
 })();

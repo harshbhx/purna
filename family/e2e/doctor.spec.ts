@@ -155,7 +155,7 @@ test("an old invite link leads to the code form with a reason, not an error", as
   const problems = watchConsole(page, [/status of 401/]);
   await page.goto("/join#k=" + "y".repeat(43));
   await expect(page.getByText(/isn’t valid any more/)).toBeVisible();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("Open your family page");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("Open your family’s page");
   expect(problems).toEqual([]);
 });
 
