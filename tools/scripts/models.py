@@ -113,6 +113,18 @@ def emptied(m, skin, width):
     return dict(P=V * width, N=normals(V, F), T=None, UV=None, F=F, base=None, normal=None), (np.concatenate([skin[0], add]), np.concatenate([N, unit(f[inside])]), np.concatenate([C, cream]))
 
 
+def filled(m, skin, width, high=0.55):
+    """The empty cup with tea in it, high enough to be seen over the rim from a chair: in the model it stands too low for that."""
+    P, N = skin[0] / width, skin[1]; r = np.hypot(P[:, 0], P[:, 2]); inner = (N[:, 0] * P[:, 0] + N[:, 2] * P[:, 2] < -0.3 * r) & (np.abs(P[:, 1] - high) < 0.012); R = float(np.median(r[inner])) + 0.004; n = 40; a = np.arange(n) * 2 * np.pi / n
+    rings = [(R, high + 0.006, 0.35), (R * 0.93, high, 0.0), (R * 0.45, high, 0.0)]; first = len(m["V"]); V, C, F = [], [], []
+    for r1, y, cream in rings: V += [(r1 * np.cos(t), y, r1 * np.sin(t)) for t in a]; C += [np.array([1, 0.5, 0.13]) * (1 - cream) + np.array([1, 0.93, 0.83]) * cream] * n
+    V.append((0, high, 0)); C.append(np.array([1, 0.6, 0.2]))
+    for k in range(n):
+        j = (k + 1) % n; F += [(q * n + k, (q + 1) * n + k, (q + 1) * n + j) for q in (0, 1)] + [(q * n + k, (q + 1) * n + j, q * n + j) for q in (0, 1)] + [(2 * n + k, 3 * n, 2 * n + j)]
+    V = np.array(V) * width; one = np.zeros(len(V))
+    return dict(V=np.concatenate([m["V"], V]), F=np.concatenate([m["F"], np.array(F) + first]), N=np.concatenate([m["N"], np.tile([0.0, 1, 0], (len(V), 1))]), C=np.concatenate([m["C"], C]), glow=np.concatenate([m["glow"], one + 0.8]), gleam=np.concatenate([m["gleam"], one]))
+
+
 def normals(V, F): f = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]); N = np.zeros_like(V); np.add.at(N, F.ravel(), np.repeat(f, 3, axis=0)); return unit(N)
 
 
@@ -235,8 +247,6 @@ def found(theme, m, width):
         f["C"] = C * (1 - petals - heart) + (np.array([1, 0.5, 0.04]) * (1 - t) + np.array(PETAL_LIT) * t) * (0.55 + 0.45 * b) * petals + np.array(HEART_LIT) * (0.5 + 0.5 * b) * heart
     if theme == "apples":  # the red turns gold; the stalk stays as it is
         k = smooth(0.25, 0.5, C[:, 0] - C[:, 1])[:, None]; b = C.max(1, keepdims=True); f["C"] = C * (1 - k) + np.array([1, 0.72, 0.1]) * (0.94 + 0.06 * smooth(0.2, 0.5, C[:, 1:2] / b)) * k; f["glow"] = m["glow"] * 0.3
-    if theme == "cups":  # the tea is warm and golden
-        k = (smooth(0.8, 0.95, m["N"][:, 1]) * (1 - smooth(0.36, 0.42, r)) * smooth(0.25, 0.3, V[:, 1]))[:, None]; f["C"] = C * (1 - 0.8 * k) + np.array([1, 0.62, 0.2]) * 0.8 * k; f["glow"] = 0.6 * k[:, 0]
     return f
 
 
@@ -251,18 +261,17 @@ def main(folder):
         if theme == "apples":  # its streaks, softer: at arm's length on a see-through display they'd make a pumpkin of it
             S = skin[2]; red = smooth(0.15, 0.3, S[:, 0] - S[:, 2])[:, None]; skin = (skin[0], skin[1], S + 0.6 * red * (np.median(S, 0) - S))
         if theme == "flowers": meshes, skin = tipped(meshes, skin)
-        rim, floor = wall(theme, skin, width) if theme in BOWLS else (0, 0); full, worn = meshes["whole"], skin
-        if theme == "cups": meshes["whole"], skin = emptied(full, skin, width)
+        rim, floor = wall(theme, skin, width) if theme in BOWLS else (0, 0)
+        if theme == "cups": meshes["whole"], skin = emptied(meshes["whole"], skin, width)
         ours = []
         if theme != "flowers":
             for look in ("brokenL", "brokenR"):  # a broken cup is empty too, so it's always cut from the empty one
                 if theme != "cups" and gone(theme, meshes["whole"], meshes[look], width) >= BIG_ENOUGH: continue
                 meshes[look] = broken(meshes["whole"], look[-1], width, rim, floor, BOWLS[theme]["inner"]) if theme in BOWLS else bitten(meshes["whole"], look[-1], width); ours.append(look)
         low = {look: simpler(m, width, TRIANGLES if look == "whole" else TRIANGLES + 250, skin, SHINE.get(theme, 0)) for look, m in meshes.items()}
-        if theme == "cups": low["found"] = simpler(full, width, TRIANGLES, worn, SHINE["cups"])
         top = np.percentile(skin[2].max(1), 97)
         for m in low.values(): m["C"] = bright(m["C"], top, WHITES if theme == "flowers" else LIFT); m["glow"] += GLOW.get(theme, 0); edges(theme, m, width, floor)
-        low["found"] = found(theme, low.get("found") or low["whole"], width)
+        low["found"] = filled(low["whole"], skin, width) if theme == "cups" else found(theme, low["whole"], width)
         for m in low.values(): m["C"], m["glow"] = np.minimum(1, m["C"] + m["gleam"][:, None]), np.maximum(m["glow"], m["gleam"])
         out[theme] = {look: pack(low[look], width) for look in ("whole", "found", "brokenL", "brokenR")}
         print(f"{theme}: " + ", ".join(f"{look} {len(m['F'])} triangles" for look, m in low.items()) + f", {sum(map(len, out[theme].values())) // 1024} kB" + (f"; {' and '.join(ours)} cut here" if ours else ""))
