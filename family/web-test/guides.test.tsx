@@ -11,8 +11,8 @@ const { pages } = library(), guides = pages.filter((p) => p.shelf === "guides");
 const all = (p: (typeof pages)[number]) => `${p.title} ${words(p.lede)} ${plain(p.blocks)}`;
 
 describe("the guides", () => {
-  it("answers ten real questions, five hundred to nine hundred words each", () => {
-    expect(guides).toHaveLength(10);
+  it("answers real questions, five hundred to nine hundred words each", () => {
+    expect(guides).toHaveLength(11);
     for (const g of guides) {
       const n = words(g.lede).split(" ").length + wordCount(g.blocks);
       expect(n, `${g.id}: ${n} words`).toBeGreaterThanOrEqual(500);

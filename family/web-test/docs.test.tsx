@@ -126,6 +126,7 @@ describe("the front page of help", { timeout: 30_000 }, () => {
     ["half plate", "/guides/eating-half-the-plate"], ["driving", "/guides/a-safer-home"], ["password", "/docs/security"], ["hemianopia", "/docs/glossary#hemianopia"],
     ["why does he only eat half his plate?", "/guides/eating-half-the-plate"], ["how do i delete my data", "/docs/privacy#delete-everything"], ["can she drive", "/guides/a-safer-home"], ["what is neglect", "/guides/what-is-spatial-neglect"], ["he says he's fine", "/guides/when-they-dont-know"], ["the camera doesn't work", "/docs/trouble"],
     ["cost", "/docs/overview"], ["seizure", "/docs/safety"], ["no sound", "/docs/trouble"],
+    ["how long does it last", "/guides/how-long-does-neglect-last"], ["will he get better?", "/guides/how-long-does-neglect-last"],
   ])("finds something useful for “%s”", (typed, path) => {
     expect(find(search, typed).slice(0, 3).map((h) => (path.includes("#") ? h.path : h.path.split("#")[0]))).toContain(path);
   });
