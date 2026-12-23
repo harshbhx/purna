@@ -327,7 +327,7 @@ export function Play() {
     const f = paused ? e.resume(now()) : e.pause(now());
     setPaused(f.paused);
     setCue("none");
-    if (f.paused) aloud(t.pausedB);
+    if (f.paused) aloud(t.pausedB, t.h[set.theme], lamps ? t.leave : t.leaveOther);
     else { voice().hush(); table.current?.focus(); }
   }
   useEffect(() => { if (paused) document.getElementById("play-resume")?.focus(); }, [paused]);
@@ -536,7 +536,7 @@ export function Play() {
         {playing && (
           <>
             <h1 className="sr-only">{t.h[set.theme]}</h1>
-            <p id="play-says" aria-live="assertive" className={cn("pointer-events-none absolute z-10 m-0 flex text-center", ended ? "inset-0 animate-[fade-in_.3s_ease-out] flex-col items-center justify-center gap-2 bg-[rgb(23_10_38/0.84)] px-6" : "inset-x-4 top-[78px] justify-center lg:top-5 sideways:top-5", !words && "opacity-0")}>
+            <p id="play-says" aria-live="assertive" className={cn("pointer-events-none absolute z-10 m-0 flex text-center", ended ? "inset-0 animate-[fade-in_.3s_ease-out] flex-col items-center justify-center gap-2 bg-[rgb(23_10_38/0.84)] px-6" : "inset-x-4 top-[78px] justify-center lg:top-5 sideways:top-5", (!words || paused) && "opacity-0")}>
               {ended ? sentences(words).map((s) => <Fragment key={s}><span className="display text-[clamp(34px,5vw,56px)] leading-tight text-balance">{s}</span> </Fragment>) : words && <span className="flex max-w-[34rem] items-center gap-2.5 rounded-3xl bg-[rgb(23_10_38/0.86)] px-6 py-3.5 text-[clamp(19px,2vw,24px)] leading-snug font-semibold text-balance lg:mx-76 sideways:mx-38">{cue !== "none" && <Bell className="size-5 shrink-0 text-flame" aria-hidden="true" />}<span>{sentences(words).map((s, i) => <Fragment key={s}>{i > 0 && " "}<span className="inline-block">{s}</span></Fragment>)}</span></span>}
             </p>
             {!paused && !over && (
@@ -566,8 +566,9 @@ export function Play() {
               </>
             )}
             {paused && (
-              <Over id="paused" role="dialog" labelled="paused-h" onKeyDown={(e) => { if (["p", "P", "Escape"].includes(e.key)) { e.preventDefault(); togglePause(); } }}>
+              <Over id="paused" role="dialog" labelled="paused-h" described="paused-rule" onKeyDown={(e) => { if (["p", "P", "Escape"].includes(e.key)) { e.preventDefault(); togglePause(); } }}>
                 <h2 id="paused-h" className="display m-0 text-[clamp(34px,5vw,52px)] leading-tight">{t.paused}</h2>
+                <p id="paused-rule" className="m-0 max-w-[34rem] text-[clamp(21px,2.3vw,26px)] leading-snug font-semibold text-balance">{t.h[set.theme]} {lamps ? t.leave : t.leaveOther}</p>
                 <p className="m-0 text-[19px] text-night-muted">{t.pausedB}</p>
                 <div className="mt-3 flex flex-wrap justify-center gap-3">
                   <Button id="play-resume" size="xl" variant="flame" onClick={togglePause}><PlayIcon className="!size-5" />{t.on}</Button>

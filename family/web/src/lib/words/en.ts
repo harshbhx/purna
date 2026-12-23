@@ -192,7 +192,7 @@ export const PLAY_EN: PlayText = {
   chosen: (level, s) => `Your therapist chose this round: ${level}, with a hint after ${s} seconds.`, usual: "Play the usual round instead",
   ask: "One of these is whole. Tap it.", no: "That one has a piece missing. Try another one.", yes: "That’s it. Now find them all.", skip: "Skip",
   first: "Light every whole lamp. Drag to look around.", firstOther: "Tap every whole one. Drag to look around.",
-  lookL: "Look left", lookR: "Look right", pause: "Pause", paused: "Paused", pausedB: "Take your time. Nothing counts down.", on: "Carry on", end: "Finish", finish: "Finish here",
+  lookL: "Look left", lookR: "Look right", pause: "Pause", paused: "Paused", pausedB: "Take your time. The round waits for you.", leave: "Leave the broken ones.", leaveOther: "Leave the rest.", on: "Carry on", end: "Finish", finish: "Finish here",
   ended: "That’s the end of this round. Well done.",
   rest: "You’ve been practising for about ten minutes. A short rest helps.",
   bell: (s) => `A bell rings from the ${side(s, "left", "right")}.`, bellAhead: "A bell rings from straight ahead.", light: (s) => `Light comes from the ${side(s, "left", "right")}.`,

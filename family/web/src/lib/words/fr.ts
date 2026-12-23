@@ -213,7 +213,7 @@ export const play: PlayText = {
   chosen: (level, s) => `Votre thérapeute a choisi cette séance : niveau ${level.toLowerCase()}, avec un indice après ${s} secondes.`, usual: "Faire plutôt la séance habituelle",
   ask: "Un seul de ces objets est entier. Touchez-le.", no: "Là, il manque un morceau. Essayez-en un autre.", yes: "C’est ça. Maintenant, trouvez-les tous.", skip: "Passer",
   first: "Allumez toutes les lampes entières. Faites glisser pour regarder autour.", firstOther: "Touchez tout ce qui est entier. Faites glisser pour regarder autour.",
-  lookL: "Regarder à gauche", lookR: "Regarder à droite", pause: "Pause", paused: "En pause", pausedB: "Prenez votre temps. Aucun chrono ne tourne.", on: "Continuer", end: "Terminer", finish: "S’arrêter ici",
+  lookL: "Regarder à gauche", lookR: "Regarder à droite", pause: "Pause", paused: "En pause", pausedB: "Prenez votre temps. La séance vous attend.", leave: "Laissez les cassées.", leaveOther: "Laissez le reste.", on: "Continuer", end: "Terminer", finish: "S’arrêter ici",
   ended: "Cette séance est terminée. Bravo.",
   rest: "Vous vous entraînez depuis une dizaine de minutes. Une petite pause fait du bien.",
   bell: (s) => `Une cloche sonne à ${side(s, "gauche", "droite")}.`, bellAhead: "Une cloche sonne droit devant.", light: (s) => `Une lumière vient de la ${side(s, "gauche", "droite")}.`,

@@ -20,7 +20,9 @@ export interface PlayText {
   /** Before a round the therapist chose, and the way back to the usual one. */
   chosen: (level: string, seconds: number) => string; usual: string;
   ask: string; no: string; yes: string; skip: string;
-  first: string; firstOther: string; lookL: string; lookR: string; pause: string; paused: string; pausedB: string; on: string; rest: string;
+  first: string; firstOther: string; lookL: string; lookR: string; pause: string; paused: string; pausedB: string; on: string;
+  /** The rule again, on the pause: `h`, and then this, for lamps and for anything else. Never where to look: that's a hint. */
+  leave: string; leaveOther: string; rest: string;
   /** Ending a round: during it, in the word a headset has (lib/xr-text), and from its pause. */
   end: string; finish: string;
   /** Said once when the time for a round is up, before anything is asked: it stops while they may still be looking. */

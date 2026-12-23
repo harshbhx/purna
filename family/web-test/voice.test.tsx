@@ -173,7 +173,7 @@ describe("a round, heard", () => {
     expect(said.at(-1)).toBe(t.first);
     await click("play-pause");
     await settle();
-    expect(said.at(-1)).toBe(t.pausedB);
+    for (const w of [t.pausedB, t.h.lamps, t.leave]) { expect(said.at(-1)).toBe(w); await done(); }   // the rule again, and never where to look
     await click("play-finish");
     await wait(1500);
     for (const w of feelAloud(t)) { expect(said.at(-1)).toBe(w); await done(); }
