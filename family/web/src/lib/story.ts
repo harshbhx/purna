@@ -15,6 +15,8 @@ export type Ends = readonly [number, number, number, number];
 const NO_WORDS: Ends = [0, 0, 0, 0];
 /** What's left free between the words and the picture under them, in pixels. */
 const AIR = 14;
+/** On a phone held sideways (hardly any height) the page's top bar takes a good part of it, and the pictures stand under that. */
+const short = (h: number) => h <= 500, bar = (w: number) => (w < 768 ? 73 : 85);
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 /** From 0 to 1 between a and b. */
@@ -63,7 +65,8 @@ const HOUSE = { up: 490, down: 372 } as const;
  *  and goes). */
 export function shotAt(w: number, h: number, pull: number, all = h, ends = NO_WORDS): Shot {
   const tall = h > w, home = HOME[homeFor(w, h)], d = plateOn(w, h, ends[0]);
-  const near: Shot = tall ? { x: w / 2, y: Math.max(h * 0.7, ends[0] + AIR + d / 2), s: d / 27 } : { x: w * 0.715, y: h * 0.535, s: Math.min(h * 0.86, w * 0.5) / 27 };
+  const near: Shot = tall ? { x: w / 2, y: Math.max(h * 0.7, ends[0] + AIR + d / 2), s: d / 27 }
+    : { x: w * 0.715, y: short(h) ? (h + bar(w)) / 2 : h * 0.535, s: Math.min(short(h) ? h - bar(w) - 16 : h * 0.86, w * 0.5) / 27 };
   // As far back as the picture reaches. The house stands clear of the words: a little to the right, or on a phone under them,
   // as long as his front door is still in view.
   const s1 = Math.max(w / home.w, all / home.h), within = (v: number, before: number, size: number, all: number) => Math.min(before * s1, Math.max(all - (size - before) * s1, v));
@@ -80,6 +83,7 @@ export function clothAt(w: number, h: number, far: Shot, bloom: number): { x: nu
 /** Where the flower opens, and how big: from the middle of the table to the plate's side of the words. On a short phone it
  *  comes up from the bottom of the screen, because nothing may lie over the words. */
 export function flowerAt(w: number, h: number, k: number, start = { x: w / 2, y: h / 2 }, ends = NO_WORDS): { x: number; y: number; r: number } {
-  const tall = h > w, r = Math.min(w * 0.43, h * 0.235), end = tall ? { x: w / 2, y: Math.max(h * 0.72, ends[3] + AIR + r), r } : { x: w * 0.735, y: h * 0.53, r: Math.min(h * 0.4, w * 0.215) };
+  const tall = h > w, r = Math.min(w * 0.43, h * 0.235), end = tall ? { x: w / 2, y: Math.max(h * 0.72, ends[3] + AIR + r), r }
+    : short(h) ? { x: w * 0.77, y: (h + bar(w)) / 2, r: Math.min((h - bar(w)) / 2 - 10, w * 0.2) } : { x: w * 0.735, y: h * 0.53, r: Math.min(h * 0.4, w * 0.215) };
   return { x: mix(start.x, end.x, k), y: mix(start.y, end.y, k), r: end.r };
 }
