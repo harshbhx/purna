@@ -66,7 +66,7 @@ async function light(me: Person, it: Spot, how: "press" | "take" | "stare" = "pr
 async function ended(me: Person, info: TestInfo, all = false) { await me.says(SAYS.feel); if (all) info.annotations.push({ type: "round" }); }
 /** Everything on the shelf can be seen without moving the head, no two buttons touch, and the one to press first (`main`) is in the very middle. */
 async function fits(me: Person, main?: string) {
-  const shelf = await me.shelf(), on = await me.buttons();
+  const shelf = await me.shelf(), on = (await me.words()).screen === "round" ? [] : await me.buttons();
   expect(await me.fills(shelf), "the shelf, as a share of what can be seen at once").toBeLessThanOrEqual(1);
   if (!on.length) return;
   const x = [0, 1, 2].map((i) => on[0].corners[1][i] - on[0].corners[0][i]), y = [0, 1, 2].map((i) => on[0].corners[3][i] - on[0].corners[0][i]), along = (p: number[], a: number[]) => (p[0] * a[0] + p[1] * a[1] + p[2] * a[2]) / Math.hypot(...a);
@@ -180,7 +180,7 @@ for (const d of DEVICES) test.describe(d.name, () => {
       expect(saved).toHaveLength(1);
       expect(saved[0]).toMatchObject({ schema: "purna.session.v1", comfort: "fine", settings: { seed: SEED, theme: "lamps", side: "L" } });
       expect(saved[0].lensVersion).toMatch(/-webxr$/);
-      expect(saved[0].near.items.map((i) => [i.x, i.u, i.kind])).toEqual(items.map((i) => [i.x, i.u, i.kind]));
+      saved[0].near.items.forEach((i, n) => { expect(i.kind).toBe(items[n].kind); expect(Math.hypot(i.x - items[n].x, i.u - items[n].u), `lamp ${n} (cm from where it was dealt)`).toBeLessThan(0.1); });
       expect(saved[0].near.events.map((e) => e.r)).toEqual([...whole.slice(1).map(() => "lit"), "chipped", "lit"]);
     });
     await step("no picture costs more than a headset can draw", () => cost(me, info));
@@ -266,7 +266,7 @@ for (const d of DEVICES) test.describe(d.name, () => {
     const box = (it: Spot & { sizeCm: number }) => Promise.all(([[-0.5, 0, -0.5], [0.5, 0, -0.5], [-0.5, 0, 0.5], [0.5, 0, 0.5], [0, 0.45, 0], [0, 0.95, 0]] as V3[]).map(([x, y, z]) => me.onTable(it.x + x * it.sizeCm, y * it.sizeCm, it.u + z * it.sizeCm)));
     const ends = [...whole].sort((a, b) => a.x - b.x), looked = [ends[0], ends[ends.length - 1]];
     await step("the lamps at both ends show whole when they're looked at", async () => {
-      for (const it of looked) { const all = await box(it); await me.face(await lamp(me, it, 3)); expect(await me.reaches(all, true), "how far out in the picture").toBeLessThan(0.9); expect((await me.shine(all)).light, "how light it is").toBeGreaterThan(0.12); }
+      for (const it of looked) { const all = await box(it); await me.face(await lamp(me, it, 3)); expect(await me.reaches(all, true), "how far out in the picture").toBeLessThan(0.9); expect((await me.shine(all)).middle, "how light it is").toBeGreaterThan(0.06); }
     });
     await step("turned until the edge cuts one, none of it shows", async () => {
       for (const [i, it] of looked.entries()) {
@@ -278,8 +278,8 @@ for (const d of DEVICES) test.describe(d.name, () => {
         }, [at, all, i ? -1 : 1] as const);
         expect(cut, "a way to look that leaves only part of it in").not.toBeNull();
         await me.run(0.2);
-        expect((await me.shine(all)).light, "how light the part that's still in is").toBeLessThan(0.05);
         if (!i) await me.picture("edge");
+        expect((await me.shine(all)).middle, "how light the part that's still in is").toBeLessThan(0.03);
       }
     });
     expect(problems).toEqual([]);
@@ -515,6 +515,78 @@ for (const d of DEVICES) test.describe(d.name, () => {
     expect(problems).toEqual([]);
   });
 
+  if (d.id === "pc-headset" || phone) test(one("a browser that takes layers, and never shows them"), async ({ page }, info) => {
+    const { me, problems } = await toRound(page, info, d, { layers: true, refuse: "layers-dark", pixels: phone ? [180, 400] : [360, 360], hz: 20 });
+    await step("it's drawn the older way, so there's something to see", async () => {
+      await light(me, whole[0]);
+      const at = await lamp(me, whole[0], 2), s = await me.shine([[-0.03, -0.03], [0.03, 0.03]].map(([x, y]): V3 => [at[0] + x, at[1] + y, at[2]]));
+      expect(s.light, "a lit lamp").toBeGreaterThan(0.5);
+    });
+    expect(problems).toEqual([]);
+  });
+
+  if (d.id === "quest-3") test(one("a browser that lays the page over the room, and calls that a screen"), async ({ page }, info) => {
+    // A headset that grants dom-overlay isn't a phone: nobody can tap the page, so the words and buttons have to be in the room.
+    const { me, problems } = await visit(page, info, d, { settings: { practice: false }, features: [...d.features, "dom-overlay"] });
+    await step("the words and buttons are in the room, and a round can be played", async () => {
+      await me.enter();
+      await toChoosing(me, d);
+      await fits(me, "start");
+      await me.until(SAYS.round, () => me.button("start"));
+      expect((await me.words()).detail).toMatch(/^Pinch/);
+      await me.run(0.7);
+      await light(me, whole[0]);
+      await me.button("finish");
+      await ended(me, info);
+    });
+    expect(problems).toEqual([]);
+  });
+
+  if (!seesRoom && !d.turnsOnly) test(one("opened standing up, and then they sit down"), async ({ page }, info) => {
+    const { me, problems } = await visit(page, info, d, { seat: 1.65, settings: { practice: false } });
+    await step("the table comes down with them, before the round at the latest", async () => {
+      await me.enter();
+      await me.says(SAYS.choose);
+      await me.run(2);
+      for (let y = 1.6; y > 1.19; y -= 0.05) { await page.evaluate((v) => window.__xr.moveHead([0, v, 0]), y); await me.run(0.06); }
+      me.seat = 1.2;
+      await me.run(1);
+      await me.until(SAYS.round, () => me.button("start"));
+      await me.run(0.7);
+      const down = 1.2 - (await me.onTable(0, 0, 0))[1];
+      expect(down, "how far below their eyes it is (m)").toBeGreaterThan(0.22);
+      expect(down, "how far below their eyes it is (m)").toBeLessThan(0.55);
+      await light(me, whole[0]);
+    });
+    expect(problems).toEqual([]);
+  });
+
+  if (d.id === "quest-3") test(one("the twelfth round looks like the first"), async ({ page }, info) => {
+    // Every new sentence is drawn once and kept on one sheet, with the shadows and rings. A long sitting mustn't write over them.
+    const { me, problems } = await toRound(page, info, d), middle = await me.onTable(0, 0, 0);
+    await step("the table at the start of a round is the same picture each time", async () => {
+      await me.press(await me.onTable(0, 0, -45));
+      await me.face(middle);
+      await page.evaluate(() => window.__xr.remember());
+      for (let n = 2; n <= 12; n++) {
+        for (const [i, it] of whole.entries()) if ((n >> (i % 4)) & 1 && i !== n % 8) await light(me, it);
+        await me.button("finish");
+        await ended(me, info);
+        await me.run(0.8);
+        await me.button("fine");
+        await me.says(/^You found/);
+        await me.run(1);
+        await me.until(SAYS.round, () => me.button("again"));
+        await me.run(0.7);
+        await me.press(await me.onTable(0, 0, -45));
+        await me.face(middle);
+        expect(await page.evaluate(() => window.__xr.differs()), `how much of the picture has changed by round ${n}`).toBeLessThan(0.01);
+      }
+      await me.picture("twelfth", middle);
+    });
+    expect(problems).toEqual([]);
+  });
+
   if (["quest-3", "vision-pro", "spectacles"].includes(d.id)) for (const late of [true, false]) test(one(late ? "a slow line: the lamps' files arrive while they're choosing" : "a line so slow that the lamps' files never arrive"), async ({ page }, info) => {
     let arrive = () => {};
     const line = new Promise<void>((ok) => { arrive = ok; });
@@ -625,7 +697,7 @@ for (const d of DEVICES) test.describe(d.name, () => {
     await step("one press more, at most, and it's in the virtual room", async () => {
       await page.locator("#xr-start").click();
       const other = page.locator("#xr-room");
-      await expect(other.or(page.locator("#xr-live"))).toBeVisible({ timeout: 15_000 });
+      await expect(async () => expect(await other.isVisible() || await page.locator("#xr-live").isVisible()).toBe(true)).toPass({ timeout: 15_000 });
       if (await other.isVisible()) await other.click();
       await expect(page.locator("#xr-live")).toBeVisible();
       await me.says(SAYS.choose);

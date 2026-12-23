@@ -80,7 +80,7 @@ export class Person {
     for (let s = 0; s < most; s += 0.2) {
       const [pane] = await this.panes();
       if (pane) return pane;
-      const all = [...(await this.lines()), ...(await this.buttons())].flatMap((b) => b.corners);
+      const all = [...(await this.lines()), ...((await this.words()).screen === "round" ? [] : await this.buttons())].flatMap((b) => b.corners);              // Finish lies on the table in a round
       if (all.length) return { id: "shelf", at: [0, 1, 2].map((i) => (Math.min(...all.map((p) => p[i])) + Math.max(...all.map((p) => p[i]))) / 2) as V3, wide: 0, high: 0, corners: all };
       await this.run(0.2);
     }
@@ -158,9 +158,9 @@ export class Person {
     if (through) { await this.run(0.08); await this.page.evaluate(() => window.__xr.finish()); }
     await this.run(0.12);
   }
-  /** Presses a button by what it's called. On a phone it's the page's own, over the camera's picture. */
+  /** Presses a button by what it's called. On a phone it's the page's own, over the camera's picture, where the browser lays it there. */
   async button(id: string, side: "left" | "right" = "right") {
-    if (this.how === "taps") {
+    if (this.how === "taps" && await this.page.evaluate(() => !!document.querySelector("[data-pretend-overlay]"))) {
       for (let s = 0; s < 6 && !(await this.words()).pills.includes(id); s += 0.2) await this.run(0.2);
       const b = await this.page.locator(`[id="xr-${id}"]`).boundingBox();
       if (!b) throw new Error(`no ${id} button over the camera`);

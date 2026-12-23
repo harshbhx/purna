@@ -23,7 +23,7 @@ export interface Told {
   /** Its browser says nothing about its lenses, its features or its pictures a second. */
   bare: boolean;
   /** What it says and does when it's asked to open: see `refuse` below. */
-  refuse: "" | "first" | "extras" | "ar-lie" | "layers";
+  refuse: "" | "first" | "extras" | "ar-lie" | "layers" | "layers-dark";
 }
 type V3 = [number, number, number];
 /** Something flat that's drawn in the room: a button, or the pane behind the words ("pane"). Metres. */
@@ -39,6 +39,9 @@ export interface Pretend {
   keep: () => Promise<Kept>;
   /** Draws the next picture, and says how light it is round some places in the room. */
   shine: (round: V3[]) => Promise<Shine>;
+  /** Draws the next picture and keeps it in mind; or says how much of the next one is different (a share of its points). */
+  remember: () => void;
+  differs: () => number;
   /** Turns the head to face a place, over a moment (seconds). */
   face: (to: V3, seconds: number) => Promise<void>;
   headAt: () => { at: V3; q: [number, number, number, number] };
@@ -188,6 +191,9 @@ export function pretend(d: Told): void {
   }
   if (!d.features.includes("hit-test")) delete I.XRSession.prototype.requestHitTestSource;
 
+  // Chrome from 147 on takes a layer on any device, and shows it on few: on a PC and on a phone nothing is seen (three.js issue 35314).
+  let dark = false;
+  if (d.refuse === "layers-dark") { const make = w.XRWebGLBinding.prototype.createProjectionLayer; w.XRWebGLBinding.prototype.createProjectionLayer = function (...a: any[]) { dark = true; return make.apply(this, a); }; }
   if (d.refuse === "layers") w.XRWebGLBinding.prototype.createProjectionLayer = () => { throw new DOMException("Failed to create a projection layer.", "OperationError"); };
 
   // "local" starts where the head is, level with the floor and facing the way it faces (WebXR, 9.2). IWER tips it with the head.
@@ -282,8 +288,9 @@ export function pretend(d: Told): void {
     g.bindFramebuffer(g.FRAMEBUFFER, null);
     g.readPixels(0, 0, pw, ph, g.RGBA, g.UNSIGNED_BYTE, px);
     g.bindFramebuffer(g.FRAMEBUFFER, was);
-    return px;
+    return dark ? px.fill(0) : px;
   }
+  let kept: Uint8Array | null = null;
   /** Every slab in the room: `button` for the ones people press, or the panes behind them. */
   function slabs(button: boolean): Button[][] {
     return parts(["iO", "iSize", "iNow"]).map((mesh) => {
@@ -318,6 +325,8 @@ export function pretend(d: Told): void {
       await breathe();
       return { dark: pick(light, 0.1), middle: pick(light, 0.5), light: pick(light, 0.98), solid: pick(solid, 0.5) };
     },
+    remember() { kept = picture(); },
+    differs() { const now = picture(), was = kept!; let n = 0; for (let i = 0; i < now.length; i += 4) if (Math.abs(now[i] - was[i]) + Math.abs(now[i + 1] - was[i + 1]) + Math.abs(now[i + 2] - was[i + 2]) + Math.abs(now[i + 3] - was[i + 3]) > 60) n++; return (n * 4) / now.length; },
     async keep() {
       const px = picture(), [pw, ph] = d.pixels;
       const paint = async (pick: (i: number, o: Uint8ClampedArray, j: number) => void) => {
