@@ -299,6 +299,16 @@ describe("the settings", () => {
     expect(readSettings()).toEqual(USUAL);
   });
 
+  it("start with what anyone may want, end with what only a therapist looks for, and say nothing in small print", async () => {
+    keepSettings({ ...USUAL, practice: false });
+    render(<SiteProvider><Play /></SiteProvider>);
+    await click("play-settings");
+    const sheet = document.getElementById("settings")!, at = (words: string) => { const i = sheet.textContent!.indexOf(words); expect(i, words).toBeGreaterThan(-1); return i; };
+    const order = ["On the table", "Large and clear", "Read the words aloud", "Bell", "Which side gets missed?", "How much to find", "Look to pick", "Feel neglect", "For therapists", "Beam only", "line halving"].map(at);
+    expect(order).toEqual(order.slice().sort((a, b) => a - b));
+    expect(sheet.innerHTML).not.toMatch(/text-\[1[0-5](\.\d+)?px\]/);
+  });
+
   it("open as one panel, teach the rule again for a new object, and go back to the usual in one press", async () => {
     keepSettings({ ...USUAL, practice: false });
     render(<SiteProvider><Play /></SiteProvider>);

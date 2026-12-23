@@ -508,7 +508,7 @@ export function Play() {
                 <div id="play-intro" className="wrap relative pt-20 pb-6 sm:pt-28 landscape:pt-24 landscape:pb-0">
                   <div className="flex max-w-[33rem] flex-col items-start landscape:max-w-[min(33rem,46vw)] [&_p]:text-pretty">
                     <h1 className="display m-0 text-[clamp(38px,11.4vw,44px)] sm:text-[clamp(44px,6vw,80px)] landscape:text-[clamp(36px,min(5.6vw,12vh),80px)]">{checking ? t.check.h : t.h[set.theme]}</h1>
-                    <p className="m-0 mt-3 text-[clamp(18px,1.6vw,21px)] leading-normal sm:mt-4">{checking ? t.check.lede : lamps ? t.lede : t.ledeOther}</p>
+                    <p className={cn("m-0 mt-3 leading-normal sm:mt-4", set.large ? "text-[clamp(22px,2vw,26px)]" : "text-[clamp(18px,1.6vw,21px)]")}>{checking ? t.check.lede : lamps ? t.lede : t.ledeOther}</p>
                     <div className="mt-6 flex flex-wrap items-center gap-2.5 sm:mt-7 sm:gap-3">
                       <Button id="play-start" size="xl" variant="flame" className="min-w-32 max-sm:px-5 sm:min-w-44" onClick={begin}>{checking ? t.check.start : t.start}</Button>
                       <HearIt t={t} talking={talking} onHear={hear} className="max-sm:px-4" />
@@ -548,7 +548,7 @@ export function Play() {
           <>
             <h1 className="sr-only">{t.h[set.theme]}</h1>
             <p id="play-says" aria-live="assertive" className={cn("pointer-events-none absolute z-10 m-0 flex text-center", ended ? "inset-0 animate-[fade-in_.3s_ease-out] flex-col items-center justify-center gap-2 bg-[rgb(23_10_38/0.84)] px-6" : "inset-x-4 top-[78px] justify-center lg:top-5 sideways:top-5", (!words || paused) && "opacity-0")}>
-              {ended ? sentences(words).map((s) => <Fragment key={s}><span className="display text-[clamp(34px,5vw,56px)] leading-tight text-balance">{s}</span> </Fragment>) : words && <span className="flex max-w-[34rem] items-center gap-2.5 rounded-3xl bg-[rgb(23_10_38/0.86)] px-6 py-3.5 text-[clamp(19px,2vw,24px)] leading-snug font-semibold text-balance lg:mx-76 sideways:mx-38">{cue !== "none" && <Bell className="size-5 shrink-0 text-flame" aria-hidden="true" />}<span>{sentences(words).map((s, i) => <Fragment key={s}>{i > 0 && " "}<span className="inline-block">{s}</span></Fragment>)}</span></span>}
+              {ended ? sentences(words).map((s) => <Fragment key={s}><span className="display text-[clamp(34px,5vw,56px)] leading-tight text-balance">{s}</span> </Fragment>) : words && <span className={cn("flex max-w-[34rem] items-center gap-2.5 rounded-3xl bg-[rgb(23_10_38/0.86)] px-6 py-3.5 leading-snug font-semibold text-balance lg:mx-76 sideways:mx-38", set.large ? "text-[clamp(23px,2.6vw,31px)]" : "text-[clamp(19px,2vw,24px)]")}>{cue !== "none" && <Bell className="size-5 shrink-0 text-flame" aria-hidden="true" />}<span>{sentences(words).map((s, i) => <Fragment key={s}>{i > 0 && " "}<span className="inline-block">{s}</span></Fragment>)}</span></span>}
             </p>
             {!paused && !over && (
               <>
@@ -579,7 +579,7 @@ export function Play() {
             {paused && (
               <Over id="paused" role="dialog" labelled="paused-h" described="paused-rule" onKeyDown={(e) => { if (["p", "P", "Escape"].includes(e.key)) { e.preventDefault(); togglePause(); } }}>
                 <h2 id="paused-h" className="display m-0 text-[clamp(34px,5vw,52px)] leading-tight">{t.paused}</h2>
-                <p id="paused-rule" className="m-0 max-w-[34rem] text-[clamp(21px,2.3vw,26px)] leading-snug font-semibold text-balance">{t.h[set.theme]} {lamps ? t.leave : t.leaveOther}</p>
+                <p id="paused-rule" className={cn("m-0 max-w-[34rem] leading-snug font-semibold text-balance", set.large ? "text-[clamp(26px,3vw,34px)]" : "text-[clamp(21px,2.3vw,26px)]")}>{t.h[set.theme]} {lamps ? t.leave : t.leaveOther}</p>
                 <p className="m-0 text-[19px] text-night-muted">{t.pausedB}</p>
                 <div className="mt-3 flex flex-wrap justify-center gap-3">
                   <Button id="play-resume" size="xl" variant="flame" onClick={togglePause}><PlayIcon className="!size-5" />{t.on}</Button>
