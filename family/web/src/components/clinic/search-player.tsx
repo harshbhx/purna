@@ -138,10 +138,10 @@ export function RoundStrip({ sessions, show, compare, onShow, onCompare }: { ses
         {list.map((s) => {
           const on = s.sessionId === show, also = s.sessionId === compare && !on, n = s.near;
           return (
-            <button key={s.sessionId} type="button" aria-pressed={on} onClick={() => onShow(s.sessionId)} className={cn("cr-round", on && "cr-on", also && "cr-also")}
-              aria-label={`${fmtDate(s.startedAt, { day: "numeric", month: "long" })}: ${n.leftHits} of ${n.leftTotal} on the left, ${n.rightHits} of ${n.rightTotal} on the right${also ? ", shown beside it" : ""}`}>
-              <span className="size-11 sm:size-12"><Flower petals={flowerOf(s)} ground="page" /></span>
+            <button key={s.sessionId} type="button" aria-pressed={on} onClick={() => onShow(s.sessionId)} className={cn("cr-round", on && "cr-on", also && "cr-also")}>
+              <span aria-hidden="true" className="size-11 sm:size-12"><Flower petals={flowerOf(s)} ground="page" /></span>
               <span className="text-[14px] leading-none whitespace-nowrap tabular-nums">{fmtDate(s.startedAt)}</span>
+              <span className="sr-only">: {n.leftHits} of {n.leftTotal} on the left, {n.rightHits} of {n.rightTotal} on the right{also ? ", shown beside it" : ""}</span>
             </button>
           );
         })}
