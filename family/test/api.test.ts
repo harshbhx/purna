@@ -1,6 +1,6 @@
 // Purna Family API against the real Worker and a local D1 (docs/06-TESTING.md §3).
 
-import { env } from "cloudflare:workers";
+import { env, exports } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import { normalizePairCode, PAIR_ALPHABET, newPairCode } from "../src/lib/crypto";
 import { call, check, deviceId, paired, session } from "./helpers";
@@ -62,6 +62,14 @@ describe("POST /sessions (from the Lens)", () => {
     // A round from before flowers were kept still opens; it just has none.
     await env.DB.prepare("UPDATE sessions SET petals = NULL WHERE id = ?").bind(s.sessionId).run();
     expect((await body(await call("/api/v1/me", { auth: key }))).sessions.find((x: J) => x.id === s.sessionId).petals).toBeNull();
+  });
+
+  it("answers only over HTTPS, except on the computer it's being worked on", async () => {
+    const at = (origin: string) => exports.default.fetch(new Request(`${origin}/api/v1/health`));
+    expect((await at("http://purna.byharsh.cv")).status).toBe(403);
+    expect((await body(await at("http://purna.byharsh.cv"))).error.code).toBe("https_only");
+    expect((await at("https://purna.byharsh.cv")).status).toBe(200);
+    expect((await at("http://127.0.0.1:8799")).status).toBe(200);
   });
 
   it("says in the list what was found without a hint, and how and where a round was played", async () => {
