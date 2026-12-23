@@ -194,6 +194,7 @@ export const PLAY_EN: PlayText = {
   fineB: "Good.", tiredB: "Thanks for saying. Rest now. The next round stays at the same level.",
   dizzyB: "Stop for today, and sit or lie down until it passes. If it’s sudden or severe, or comes with weakness, numbness, trouble speaking or a drooping face, call your local emergency number now. These can be signs of a stroke.",
   result: (l, lt, r, rt) => `You found ${l} of ${lt} on the left and ${r} of ${rt} on the right.`, all: "You found them all, on both sides.", none: "Thank you for practising.",
+  hear: "Read it to me", hush: "Stop reading", aloud: "Read aloud", heard: (s, n, of) => `On the ${side(s, "left", "right")}, ${n} of ${of}.`, well: "Well done.",
   see: "See how it went", simple: (n, all) => (n === 0 ? "Thank you for practising today." : all ? `You found all ${n}. Well done.` : `You found ${n} today. Well done.`),
   more: "Next time there are more to find.", fewer: "Next time there are fewer to find.",
   seeH: "Where you looked", seeLine: "The line is your search, in order.", seeMissed: "The rings are the ones still waiting.", replay: "Play it back", again: "Another round", therapist: "Show a therapist", numbers: "All the numbers",

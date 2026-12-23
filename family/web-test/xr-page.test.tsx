@@ -9,6 +9,7 @@ import type { XrOptions } from "@/components/purna/xr";
 import { keepSettings, USUAL } from "@/lib/play-settings";
 import { LANGS, type Lang } from "@/lib/lang";
 import { loadText } from "@/lib/site-text";
+import { spokenLines } from "@/lib/spoken";
 import type { SessionJson } from "@/lib/types";
 import { onPhone, xrSupport } from "@/lib/xr-support";
 import { XR } from "@/lib/xr-text";
@@ -69,6 +70,19 @@ beforeEach(() => { localStorage.clear(); sessionStorage.clear(); headset.given =
 afterEach(() => { delete (navigator as { xr?: unknown }).xr; vi.unstubAllGlobals(); });
 
 describe("xrSupport", () => {
+  it("lets the headset read every step aloud, with a recording for each, unless someone switched that off", async () => {
+    const o = await enter(), { words: w } = o, said = spokenLines("en");
+    expect(o.lang).toBe("en");
+    expect(o.set().aloud).toBe(true);
+    const { kept } = play(o, 3, 0);
+    for (const line of [w.place, w.placeHow, w.placeOutline, w.choose, w.theirs, w.whole, w.broken, ...Object.values(w.find), w.how("lamps"), w.how("cups"), w.feel, w.good, w.tired, w.dizzy, w.stop, w.stopB, w.thanks, w.rest, ...w.resultAloud(kept)]) expect(said, line).toContain(line);
+  });
+
+  it("stays quiet in there when reading aloud is switched off", async () => {
+    keepSettings({ ...USUAL, aloud: false });
+    expect((await enter()).set().aloud).toBe(false);
+  });
+
   it("is nothing without WebXR, and follows isSessionSupported with it", async () => {
     expect(await xrSupport()).toEqual({ ar: false, vr: false });
     fakeXr(["immersive-vr"]);

@@ -6,9 +6,10 @@
 //
 // Someone who misses the left misses it on this screen too. So while they play, Pause sits on the side they notice, words
 // are in the middle, and nothing they need is only on the side they miss.
-import { Bell, ChevronLeft, ChevronRight, Eye, Pause, Play as PlayIcon, SlidersHorizontal, Undo2, Volume2 } from "lucide-react";
+import { Bell, ChevronLeft, ChevronRight, Eye, Pause, Play as PlayIcon, SlidersHorizontal, Undo2 } from "lucide-react";
 import { Suspense, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Feel } from "@/components/purna/play/feel";
+import { AloudSwitch, HearIt } from "@/components/purna/play/hear-it";
 import { HeadSwitch } from "@/components/purna/play/head-switch";
 import { Over } from "@/components/purna/play/over";
 import { Result } from "@/components/purna/play/result";
@@ -31,17 +32,19 @@ import { REACH, yawFor } from "@/lib/look";
 import { OBJECTS } from "@/lib/objects";
 import { keepSettings, readSettings, stepAfter, withPlan, type PlaySettings } from "@/lib/play-settings";
 import { PLAY } from "@/lib/play-text";
-import { addActive, pastDrift, recordOf, setTable } from "@/lib/round";
+import { addActive, pastDrift, readActive, recordOf, setTable } from "@/lib/round";
 import { lesson, SHOW, SHOW_LIT } from "@/lib/show-table";
 import { readPlayed, savePlayed } from "@/lib/session";
+import { feelAloud, resultAloud } from "@/lib/spoken";
 import type { SessionJson } from "@/lib/types";
 import { useFamily } from "@/lib/use-family";
 import { useHead } from "@/lib/use-head";
 import { useSounds } from "@/lib/use-sounds";
+import { useVoice } from "@/lib/voice";
 import { cn } from "@/lib/utils";
 import type { BisectLine } from "../../../../Assets/Scripts/Core/Bisect";
 import { makeSessionId, type PurnaEngine } from "../../../../Assets/Scripts/Core/PurnaEngine";
-import { BELL_GAIN, DWELL_S, type Comfort, type Item, type Side } from "../../../../Assets/Scripts/Core/PurnaTypes";
+import { BELL_GAIN, BREAK_AFTER_S, DWELL_S, type Comfort, type Item, type Side } from "../../../../Assets/Scripts/Core/PurnaTypes";
 import { scoreSoundCheck, soundCheckPlan, type SoundAnswer, type SoundCheckResult } from "../../../../Assets/Scripts/Core/SoundCheck";
 
 type Stage = "intro" | "check" | "practice" | "task" | "feel" | "result";
@@ -85,7 +88,7 @@ export function Play() {
   const settled = useRef(false);
   const hover = useRef<{ id: number; since: number } | null>(null);
   const table = useRef<HTMLDivElement>(null), linesKeys = useRef<LinesKeys | null>(null);
-  const { unlock, play } = useSounds();
+  const { unlock, play, context } = useSounds(), { voice, talking } = useVoice(context, lang);
   const now = () => (performance.now() - t0.current) / 1000;
   const later = (ms: number, f: () => void) => { timers.current.push(window.setTimeout(f, ms)); };
   // Before a round, the settings it will have; during and after one, the settings it has.
@@ -102,6 +105,12 @@ export function Play() {
     return n;
   });
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
+
+  /** Reads these out instead of what's being read, or `after` it, if this device reads aloud. */
+  const aloud = (...lines: string[]) => { if (set.aloud) voice().say(...lines); };
+  const after = (...lines: string[]) => { if (set.aloud) voice().then(...lines); };
+  /** The button on the first screen: reads it out, whatever the setting. */
+  const hear = () => { if (talking) { voice().hush(); return; } void unlock(); voice().say(t.h[set.theme], lamps ? t.lede : t.ledeOther); };
 
   /** Rings the bell from a side. Large and clear rings louder; strong Feel neglect dulls the side it's about, as neglect can. */
   const ring = (from: Side | null) => play("bell", from === null ? 0 : from === "R" ? 1 : -1, BELL_GAIN[set.bellVolume] * (set.large ? 1.7 : 1) * (set.neglect === "strong" && from === set.side ? 0.4 : 1));
@@ -121,7 +130,7 @@ export function Play() {
   // If the camera loses them during a round, the words say so, and stop saying it once they're back.
   useEffect(() => {
     if (!playing) return;
-    if (head.state === "lost") setSays((s) => (!s || isFirst(s) ? t.head.lost : s));
+    if (head.state === "lost") { setSays((s) => (!s || isFirst(s) ? t.head.lost : s)); aloud(t.head.lost); }
     else setSays((s) => (s === t.head.lost ? "" : s));
   }, [head.state, playing]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -148,11 +157,14 @@ export function Play() {
     void unlock();
     window.scrollTo(0, 0);
     setSheet(false);
+    voice().hush();
     if (!set.practice) { startRound(); return; }
+    if (set.aloud) voice().ready(t.no, t.yes, firstWords);
     t0.current = performance.now();
     engine.current = null;
     clear(lesson(set.side), "practice");
     setSays(t.ask);
+    aloud(t.ask);
   }
 
   function startRound() {
@@ -170,6 +182,7 @@ export function Play() {
     setPhase(pastDrift(e, 0, e.start(0).phase));
     clear(e.items("near"), "task");
     setSays(firstWords);
+    after(firstWords);
     later(7000, () => setSays((s) => (isFirst(s) ? "" : s)));
   }
 
@@ -184,9 +197,10 @@ export function Play() {
     setPaused(false);
     setCue("none");
     setSays("");
+    voice().hush();
     setOver(true);
     // Everything found: a moment to see the last lamp catch before the question.
-    later(s.near.leftHits + s.near.rightHits === s.near.leftTotal + s.near.rightTotal ? 1400 : 200, () => setStage("feel"));
+    later(s.near.leftHits + s.near.rightHits === s.near.leftTotal + s.near.rightTotal ? 1400 : 200, () => { setStage("feel"); aloud(...feelAloud(t)); });
   }
 
   function pick(it: Item) {
@@ -195,11 +209,12 @@ export function Play() {
     setSel(null);
     const pan = it.x / 35;
     if (stage === "practice") {
-      if (it.kind === "chipped") { play("tick", pan); setRocked((r) => ({ id: it.id, n: (r?.n ?? 0) + 1 })); setSays(t.no); return; }
+      if (it.kind === "chipped") { play("tick", pan); setRocked((r) => ({ id: it.id, n: (r?.n ?? 0) + 1 })); setSays(t.no); aloud(t.no); return; }
       settled.current = true;
       play("light", pan);
       setLit(new Set([it.id]));
       setSays(t.yes);
+      aloud(t.yes);
       later(1900, () => startRoundNow.current());
       return;
     }
@@ -230,6 +245,7 @@ export function Play() {
     if (set.neglect !== "off" && !f.paused && f.phase === "near" && t1 - touchedAt.current > 1.2) slide((set.neglect === "strong" ? 3 : 1.5) * dt * (set.side === "R" ? -1 : 1));
     if (f.cue !== "none") {
       const from: Side = f.cueSide === "R" ? "R" : "L", centre = f.cue === "hint1" && !!f.cueCentre, bell = f.cue === "hint1" ? f.cueSound || centre : !f.cueLight;
+      voice().hush();                                              // the bell is heard on its own, and its words are only shown
       if (bell) ring(centre ? null : from);
       setCue(centre ? "centre" : f.cue);
       setSays(centre ? t.bellAhead : bell ? t.bell(from) : t.light(from));
@@ -270,7 +286,8 @@ export function Play() {
     const f = paused ? e.resume(now()) : e.pause(now());
     setPaused(f.paused);
     setCue("none");
-    if (!f.paused) table.current?.focus();
+    if (f.paused) aloud(t.pausedB);
+    else { voice().hush(); table.current?.focus(); }
   }
   useEffect(() => { if (paused) document.getElementById("play-resume")?.focus(); }, [paused]);
 
@@ -322,12 +339,15 @@ export function Play() {
     savePlayed(s, true);
     setSession(s);
     setComfort(c);
-    if (c !== "dizzy") setStage("result");
+    if (c === "dizzy") { aloud(t.dizzyB); return; }
+    aloud(...resultAloud(t, s), ...(c === "tired" ? [t.tiredB] : readActive() >= BREAK_AFTER_S ? [t.rest] : []));
+    setStage("result");
   }
 
   // The sound check: six bells, three from each side in a random order. Say where each one came from.
   const ringCheck = (order: Side[], i: number) => { if (i < order.length) ring(order[i]); };
   function startCheck() {
+    voice().hush();
     void unlock().then(() => {
       const order = soundCheckPlan(Math.floor(Math.random() * 1e6));
       setSheet(false);
@@ -426,6 +446,7 @@ export function Play() {
               <div className="flex max-w-[33rem] flex-col items-start landscape:max-w-[min(33rem,46vw)] [&_p]:text-pretty">
                 <h1 className="display m-0 text-[clamp(44px,6vw,80px)] landscape:text-[clamp(36px,min(5.6vw,12vh),80px)]">{t.h[set.theme]}</h1>
                 <p className="m-0 mt-4 text-[clamp(18px,1.6vw,21px)] leading-normal">{lamps ? t.lede : t.ledeOther}</p>
+                <HearIt t={t} talking={talking} onHear={hear} />
                 <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-5">
                   <Button id="play-start" size="xl" variant="flame" className="min-w-44" onClick={begin}>{t.start}</Button>
                   {!waiting && (
@@ -444,7 +465,7 @@ export function Play() {
                   </p>
                 )}
                 {head.can && !drawing && <HeadSwitch t={t.head} state={head.state} on={head.on} onSet={head.set} />}
-                {set.cueMode !== "light" && <p className="m-0 mt-6 flex gap-2.5 text-[16px] leading-normal text-night-muted"><Volume2 className="mt-0.5 size-5 shrink-0" aria-hidden="true" />{t.sound(set.side)}</p>}
+                {set.cueMode !== "light" && <p className="m-0 mt-6 flex gap-2.5 text-[16px] leading-normal text-night-muted"><Bell className="mt-0.5 size-5 shrink-0" aria-hidden="true" />{t.sound(set.side)}</p>}
                 <p className="m-0 mt-2 text-[16px] leading-normal text-night-muted">{t.care} <a href="/docs/safety">{t.careLink}</a></p>
               </div>
             </div>
@@ -489,6 +510,7 @@ export function Play() {
                   <Button id="play-resume" size="xl" variant="flame" onClick={togglePause}><PlayIcon className="!size-5" />{t.on}</Button>
                   <Button id="play-finish" size="xl" variant="night" onClick={() => { engine.current?.finish(now()); endRound(); }}>{t.finish}</Button>
                 </div>
+                <AloudSwitch t={t} on={set.aloud} onSet={(on) => { change({ aloud: on }); if (on) voice().say(t.pausedB); else voice().hush(); }} />
                 {head.can && !drawing && <HeadSwitch t={t.head} state={head.state} on={head.on} onSet={head.set} />}
               </Over>
             )}

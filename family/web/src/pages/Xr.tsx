@@ -6,6 +6,7 @@ import { Glasses, SlidersHorizontal, Smartphone, Square } from "lucide-react";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/purna/logo";
 import { Feel } from "@/components/purna/play/feel";
+import { HearIt } from "@/components/purna/play/hear-it";
 import { Result } from "@/components/purna/play/result";
 import { SettingsSheet } from "@/components/purna/play/settings-sheet";
 import { TableDock } from "@/components/purna/play/table-dock";
@@ -21,9 +22,12 @@ import { PLAY, sentenceOf } from "@/lib/play-text";
 import { addActive, readActive, recordOf, setTable } from "@/lib/round";
 import { readPlayed, savePlayed } from "@/lib/session";
 import { SHOW, SHOW_LIT } from "@/lib/show-table";
+import { resultAloud } from "@/lib/spoken";
 import type { SessionJson } from "@/lib/types";
 import { useFamily } from "@/lib/use-family";
+import { useSounds } from "@/lib/use-sounds";
 import { cn } from "@/lib/utils";
+import { useVoice } from "@/lib/voice";
 import { onPhone, xrSupport } from "@/lib/xr-support";
 import { XR } from "@/lib/xr-text";
 import { makeSessionId, type PurnaEngine } from "../../../../Assets/Scripts/Core/PurnaEngine";
@@ -67,6 +71,7 @@ export function Xr() {
   // three.js and the headset view load only once this browser can use them, and before Start is pressed: a headset
   // session has to be asked for straight from the click.
   const runner = useRef<Promise<Runner> | null>(null);
+  const { unlock, context } = useSounds(), { voice, talking } = useVoice(context, lang);
   const { waiting } = family, set = withPlan(kept, stage === "start" ? waiting : family.playing);
   const lamps = set.theme === "lamps", ready = !!can && (can.ar || can.vr), told = !!can || waited, away = told && !ready;
   // An Android phone that can show the table through its camera says "tap" and "camera"; one that can't is told about headsets.
@@ -99,7 +104,7 @@ export function Xr() {
   /** What the next round will be played with: this device's settings, with the therapist's choices for it on top. */
   function nextSet(): XrSet {
     const { kept, family } = latest.current, use = withPlan(kept, family.waiting);
-    return { theme: use.theme, side: use.side, large: use.large, bellVolume: use.bellVolume, dwell: use.dwell, learn: use.practice, theirs: !!family.waiting };
+    return { theme: use.theme, side: use.side, large: use.large, bellVolume: use.bellVolume, dwell: use.dwell, learn: use.practice, theirs: !!family.waiting, aloud: use.aloud };
   }
   function deal(): PurnaEngine {
     const { kept, family } = latest.current;
@@ -129,6 +134,7 @@ export function Xr() {
     setNote(null);
     setSheet(false);
     setOpening(true);
+    voice().hush();
     window.scrollTo(0, 0);
     last.current = null;
     sitting.current = [];
@@ -140,12 +146,12 @@ export function Xr() {
       find: t.h, how: (theme) => (theme === "lamps" ? (dwell ? x.hold : x.pinch) : dwell ? x.holdOther : x.pinchOther),
       bell: t.bell, bellAhead: t.bellAhead, light: t.light, paused: t.paused, on: t.on, end: x.end,
       feel: t.feelH, good: x.good, tired: t.tired, dizzy: t.dizzy, stop: x.stop, stopB: x.stopB,
-      result: (s) => sentenceOf(t, s), count: STRINGS[lang].ofN, again: t.again, done: x.enough, thanks: x.thanks, rest: x.rest,
+      result: (s) => sentenceOf(t, s), resultAloud: (s) => resultAloud(t, s), count: STRINGS[lang].ofN, again: t.again, done: x.enough, thanks: x.thanks, rest: x.rest,
     };
     try {
       const { startXr } = await (runner.current ??= import("@/components/purna/xr"));
       handle.current = await startXr({
-        mode: room, sounds: { bell: bellUrl, light: lightUrl, tick: tickUrl }, words, overlay: overlay.current,
+        mode: room, sounds: { bell: bellUrl, light: lightUrl, tick: tickUrl }, words, lang, overlay: overlay.current,
         set: nextSet, change: ({ learned, ...patch }) => change({ ...patch, ...(learned ? { practice: false } : {}) }),
         deal, keep, felt, restDue: () => readActive() >= BREAK_AFTER_S, onStatus: setStatus,
         onEnd: () => {
@@ -215,6 +221,7 @@ export function Xr() {
                 <div className="flex max-w-[34rem] flex-col items-start landscape:max-w-[min(34rem,46vw)] [&_p]:text-pretty">
                   <h1 className="display m-0 text-[clamp(44px,6vw,80px)] landscape:text-[clamp(36px,min(5.6vw,12vh),80px)]">{away ? x.awayH : t.h[set.theme]}</h1>
                   <p className="m-0 mt-4 text-[clamp(18px,1.6vw,21px)] leading-normal">{away ? x.awayB : lamps ? x.lede : x.ledeOther}</p>
+                  {ready && <HearIt t={t} talking={talking} onHear={() => { if (talking) { voice().hush(); return; } void unlock(); voice().say(t.h[set.theme], lamps ? x.lede : x.ledeOther); }} />}
                   {away ? (
                     <div id="xr-none" className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
                       <Button size="xl" variant="flame" asChild><a href="/play" className="no-underline">{x.screen}</a></Button>

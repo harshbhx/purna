@@ -28,6 +28,9 @@ export interface PlayText {
   feelH: string; fine: string; tired: string; dizzy: string; fineB: string; tiredB: string; dizzyB: string;
   see: string;
   result: (l: number, lt: number, r: number, rt: number) => string; all: string; none: string; simple: (n: number, all: boolean) => string;
+  /** Reading aloud: the button that reads the page out, the same button while it's reading, and the switch for the whole round.
+   *  Then two lines that are only ever heard: what one side came to, and a word of praise. */
+  hear: string; hush: string; aloud: string; heard: (s: Side, n: number, of: number) => string; well: string;
   more: string; fewer: string;
   /** The search drawn on the table: its heading, and what the marks on it mean. */
   seeH: string; seeLine: string; seeMissed: string; replay: string; again: string; therapist: string; numbers: string; private: string;

@@ -293,6 +293,13 @@
 .switch:checked::before { translate: 22px 0; background: #2a1140; }
 .switch:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
 @media (forced-colors: active) { .switch, .switch::before { forced-color-adjust: none; border-color: ButtonText; background: ButtonText; } .switch { background: ButtonFace; } .switch:checked { background: Highlight; } }
+/* While Purna reads aloud: three bars, the height of a voice. */
+.talking { display: inline-flex; align-items: center; gap: 3px; width: 20px; height: 20px; justify-content: center; }
+.talking i { width: 4px; height: 18px; border-radius: 2px; background: currentColor; transform: scaleY(0.4); animation: talking 780ms ease-in-out infinite alternate; }
+.talking i:nth-child(2) { animation-delay: -300ms; }
+.talking i:nth-child(3) { animation-delay: -540ms; }
+@keyframes talking { to { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { .talking i { animation: none; } .talking i:nth-child(2) { transform: scaleY(1); } }
 .seg { display: inline-flex; flex-wrap: wrap; gap: 2px; border-radius: 26px; padding: 4px; background: var(--muted); width: fit-content; }
 .seg label { position: relative; cursor: pointer; }
 .seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }

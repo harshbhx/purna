@@ -35,12 +35,13 @@ We aim for WCAG 2.1 level AA. Every change is checked automatically with axe on 
 - **Hints in sound, light and words.** The bell comes with light from the same side and a line of text, so it works for people with hearing loss. The therapist can also choose one of the two alone.
 - **Whole and broken differ only in shape,** never in colour, so colour vision doesn't matter.
 - **No flashing.** Nothing changes brightness more than three times a second.
+- **Read aloud.** Neglect can hide the left half of a line of words, the way it hides the left half of a plate. So a voice reads each step of a round: what to do, how did that feel, and what was found. It never says where to look, and it stops for the bell. Switch it off in Settings, or while a round is paused.
 - **No reading and no speaking needed.** Stroke can affect both.
 - **No reaching.** On a screen the table turns to you. On glasses everything can be pinched from a hand resting in the lap.
 
 ## Languages
 
-The public pages, a round and the family's page can be read in English, Español, Français, Português and हिन्दी, chosen from the language menu and remembered on this device. A round needs no reading, so it also works for people who read another language or live with aphasia.
+The public pages, a round and the family's page can be read in English, Español, Français, Português and हिन्दी, chosen from the language menu and remembered on this device. A round is read aloud in the same five. The voice is made by a computer, with [Kokoro](https://github.com/hexgrad/kokoro), an open model, and nobody has corrected it by ear in every language yet. A round needs no reading, so it also works for people who read another language or live with aphasia.
 
 ## What isn't good enough yet
 

@@ -18,6 +18,8 @@ export interface XrSet {
   learn: boolean;
   /** Their therapist chose this round. */
   theirs: boolean;
+  /** Read the words aloud. */
+  aloud: boolean;
 }
 
 export interface XrWords {
@@ -29,7 +31,7 @@ export interface XrWords {
   paused: string; on: string; end: string;
   feel: string; good: string; tired: string; dizzy: string; stop: string; stopB: string;
   /** The one plain sentence a round comes to, and a count: "2 of 6". */
-  result: (s: SessionJson) => string; count: (found: number, of: number) => string;
+  result: (s: SessionJson) => string; resultAloud: (s: SessionJson) => string[]; count: (found: number, of: number) => string;
   again: string; done: string; thanks: string; rest: string;
 }
 

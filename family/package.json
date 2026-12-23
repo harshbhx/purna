@@ -18,6 +18,8 @@
     "dev:web": "vite",
     "check:installers": "node scripts/check-installers.mjs",
     "save-version": "node scripts/save-version.mjs",
+    "voice:lines": "mkdir -p .tmp/voice && esbuild scripts/voice/lines.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.tmp/voice/lines.mjs && node .tmp/voice/lines.mjs > .tmp/voice/lines.json",
+    "voice": "npm run --silent voice:lines && python3 scripts/voice/record.py",
     "brand": "esbuild scripts/brand/make.ts --bundle --platform=node --format=esm --packages=external --outfile=.tmp/brand/make.mjs --log-level=warning && node .tmp/brand/make.mjs"
   },
   "devDependencies": {
