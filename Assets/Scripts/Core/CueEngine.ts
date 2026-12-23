@@ -1,11 +1,11 @@
 // Hint timing and beam fading (docs/01-PRD.md L4-L6).
-// A "stuck spell" starts at task start or at the last lit diya. While whole diyas on the neglected side
+// A "stuck spell" starts at task start or at the last found one. While whole ones on the neglected side
 // (left by default, right when the setup says so) are still dark: Hint 1 after `delay` seconds, Hint 2
-// after 2 x `delay`, then silence until a diya is lit.
-// Hints only point to the side; nothing here knows which diya is missing, on purpose.
+// after 2 x `delay`, then silence until a thing is lit.
+// Hints only point to the side; nothing here knows which thing is missing, on purpose.
 //
 // Adaptive wait (Settings.adaptiveDelay): there is no evidence for one fixed wait, so the wait can follow the
-// person's own pace. Every diya found with no hint in its spell is a sample of how long this person takes on
+// person's own pace. Every thing found with no hint in its spell is a sample of how long this person takes on
 // their own. After each one the wait moves halfway toward twice the median of the last few such samples,
 // and stays between half and double the therapist's starting wait (never under 2 s, unless the therapist started
 // lower, and never over 30 s).
@@ -135,7 +135,7 @@ export class CueTracker {
     this.uncuedLeftStreak = 0;
   }
 
-  /** A whole diya was lit. Ends the stuck spell; may dim the beam; an unhinted find tunes an adaptive wait. */
+  /** A whole one was lit. Ends the stuck spell; may dim the beam; an unhinted find tunes an adaptive wait. */
   onLit(t: number, side: Side): void {
     if (this.adaptive && this.spellLevel === 0) {
       const gap = t - this.lastLitT;

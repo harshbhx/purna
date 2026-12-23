@@ -70,8 +70,8 @@ type TaskPhase = "bisect" | "drift" | "near" | "far";
 interface FieldState {
   field: Field;
   items: Item[];
-  lit: number[]; // ids of lit whole diyas, in order
-  touched: { [id: number]: boolean }; // chipped diyas already pinched
+  lit: number[]; // ids of lit whole ones, in order
+  touched: { [id: number]: boolean }; // broken ones already pinched
   events: PinchEvent[];
   endedBy: EndedBy | null;
 }
@@ -186,7 +186,7 @@ export class PurnaEngine {
     return this.fields[space].items;
   }
 
-  /** Ids of lit whole diyas on a field, in the order they were lit. */
+  /** Ids of lit whole ones on a field, in the order they were lit. */
   litIds(space: Space): number[] {
     return this.fields[space].lit.slice();
   }
@@ -288,7 +288,7 @@ export class PurnaEngine {
     }
   }
 
-  /** Whole diyas still dark on the neglected side: hints only fire while there are some. */
+  /** Whole ones still dark on the neglected side: hints only fire while there are some. */
   private darkSideWhole(space: Space): number {
     const st = this.fields[space];
     const side = this.settings.side;
@@ -447,7 +447,7 @@ export class PurnaEngine {
     return "chipped";
   }
 
-  /** The table's replay: lit order, and the whole diyas that were never lit. */
+  /** The table's replay: lit order, and the whole ones that were never lit. */
   replay(): { order: number[]; missed: number[] } {
     const st = this.fields.near;
     const missed: number[] = [];

@@ -1,18 +1,24 @@
-// PurnaSelfTest: runs the done-criteria checks inside the Lens and prints PASS / FAIL lines to the Logger.
-// Off by default and never referenced by PurnaController. Covers c1, c2 (slice 1), the yaw sign and c3, c6 (slice 2), c4 (slice 3), c5 (slice 4), c10 (feel-neglect view).
-// Each check is written so it can be ported to a LEAF scenario (docs/06-TESTING.md §3).
+// PurnaSelfTest: checks the Lens from inside it and prints PASS and FAIL lines to the Logger. Its object is switched off in the
+// scene and PurnaController never refers to it. The same checks run in Node against a stand-in for Lens Studio
+// (tools/test/lens.test.ts), so what's new here in Lens Studio is that the real meshes, materials and kit are used.
 //
-// Steps wait for a condition (with a timeout) instead of a fixed time, because the Preview can stall
-// for a moment after a recompile and the controller's frames would not run between two timed steps.
+//   c1, c2 the table and a pinch   c3, c6 hints   c4 the replay   c5 the question, sending   c7 the whole loop
+//   c8 every shape and word can be built   c9 look and hold   c10 Feel neglect
+//
+// Steps wait for something to happen (up to a limit) and not for a fixed time, because the Preview can stall after a recompile.
 
-import { PurnaController } from "../PurnaController";
+import { PurnaState, PurnaController } from "../PurnaController";
+import { Item, THEMES, Theme } from "../Core/PurnaTypes";
+import { keep, kept } from "../Keep";
+import { Look, halfMesh, mesh, thingMesh } from "../Meshes";
+import { words } from "../Letters";
+import { SAY, THINGS } from "../Things";
 
-type Wait = {
-  begin?: () => void;
-  until: () => boolean;
-  timeoutS: number;
-  end: (ok: boolean) => void;
-};
+interface Step { begin?: () => void; until: () => boolean; timeoutS: number; end: (ok: boolean) => void }
+
+const NOWHERE = "https://127.0.0.1:9/api/v1/sessions";
+/** What the glasses remember; the tests put it all back afterwards. */
+const KEPT = ["theme", "side", "learned", "rounds", "input", "sent"];
 
 @component
 export class PurnaSelfTest extends BaseScriptComponent {
@@ -21,22 +27,23 @@ export class PurnaSelfTest extends BaseScriptComponent {
   @input delayS: number = 0.5;
   /** Off by default: when on, one test sends a real session to the live Purna Family site (https is required; http is blocked). */
   @input liveSend: boolean = false;
-  /** Off by default: when on, the run ends with a realistic session left on screen (report card showing) for screenshots. */
+  /** Off by default: when on, the run ends with a realistic round left on screen, for screenshots. */
   @input showcase: boolean = false;
-  /** With showcase: skip every check and just play the demo session (quick, for screenshots and video). */
+  /** With showcase: skip every check and just play the round (quick, for screenshots and video). */
   @input showcaseOnly: boolean = false;
-  /** With showcase: finish the session and show the report card; off leaves the lit table on screen. */
+  /** With showcase: finish the round and grow its flower; off leaves the table with the lit ones. */
   @input showcaseCard: boolean = true;
 
   private results: string[] = [];
-  private queue: Wait[] = [];
-  private current: Wait | null = null;
+  private queue: Step[] = [];
+  private current: Step | null = null;
   private currentStart = 0;
   private startAt = 0;
   private running = false;
   private marks: { [k: string]: number } = {};
-  private probe: SceneObject | null = null;
-  private realCamera: SceneObject | null = null;
+  private remembered: { [k: string]: string } = {};
+  private probe: SceneObject;
+  private realCamera: SceneObject;
 
   onAwake() {
     this.createEvent("OnStartEvent").bind(() => {
@@ -59,7 +66,7 @@ export class PurnaSelfTest extends BaseScriptComponent {
       }
       this.currentStart = getTime();
       if (this.current.begin) this.current.begin();
-      return; // let at least one controller frame run before polling
+      return; // at least one of the controller's frames runs before the first look
     }
     const w = this.current;
     if (w.until()) {
@@ -76,498 +83,313 @@ export class PurnaSelfTest extends BaseScriptComponent {
     this.results.push(line);
     print("[SelfTest] " + line);
   }
-
-  private near(a: number, b: number, tol: number): boolean {
-    return Math.abs(a - b) <= tol;
-  }
-
-  /** Queue a step. */
-  private step(w: Wait) {
-    this.queue.push(w);
-  }
-
-  /** Queue a plain wait of this many seconds, then run `then`. */
-  private pause(seconds: number, then: () => void) {
-    let t0 = 0;
+  private near(a: number, b: number, tol: number): boolean { return Math.abs(a - b) <= tol; }
+  private step(w: Step) { this.queue.push(w); }
+  private do(what: () => void) { this.step({ begin: what, until: () => true, timeoutS: 1, end: () => {} }); }
+  /** Waits until something is true, then checks it with what the state says then. */
+  private expect(id: string, name: string, timeoutS: number, until: (s: PurnaState) => boolean, also: (s: PurnaState) => boolean = () => true) {
+    const c = this.controller;
     this.step({
-      begin: () => (t0 = getTime()),
-      until: () => getTime() - t0 >= seconds,
-      timeoutS: seconds + 5,
-      end: () => then(),
+      until: () => until(c.getState()), timeoutS,
+      end: (ok) => {
+        const s = c.getState();
+        this.check(id, name, ok && also(s), JSON.stringify({ screen: s.screen, title: s.title, line: s.line, buttons: s.buttons, passing: s.passing, theme: s.theme, petals: s.petals, lit: s.petalsLit, counts: s.counts, send: s.sendStatus }));
+      },
     });
   }
+  private pause(seconds: number, then: () => void) {
+    let t0 = 0;
+    this.step({ begin: () => (t0 = getTime()), until: () => getTime() - t0 >= seconds, timeoutS: seconds + 5, end: () => then() });
+  }
+  /** Buttons answer once they've come in, so a person has time to see what they're about to press. */
+  private press(label: string, after = 0.8) { this.pause(after, () => { this.controller.press(label); }); }
+  private whole(side?: "L" | "R"): Item[] { return this.controller.getState().items.filter((i) => i.kind === "whole" && (!side || i.side === side)); }
 
   private buildQueue() {
     const c = this.controller;
-
-    // The yaw probe is created up front so its first turn is not in the frame it is born.
+    // Made at once, so its first turn isn't in the frame it's born.
     this.probe = global.scene.createSceneObject("YawProbe");
     this.realCamera = c.camera;
+    if (this.showcaseOnly) { this.queueShowcase(); return; }
+    for (const k of KEPT) this.remembered[k] = kept(k);
 
-    if (this.showcaseOnly) {
-      this.queueShowcase();
-      return;
-    }
-
-    // c1 and c2 on the table the controller already built.
-    this.step({ begin: () => this.c1c2(), until: () => true, timeoutS: 1, end: () => {} });
-
-    // Yaw sign: turning left must read positive (docs/03-ARCHITECTURE.md §2).
-    const yawStep = (deg: number, name: string) =>
-      this.step({
-        begin: () => this.setCameraYaw(deg),
-        until: () => this.near(c.getState().yawDeg, deg, 1.5),
-        timeoutS: 3,
-        end: (ok) => this.check("yaw", name, ok, "read " + c.getState().yawDeg.toFixed(1)),
-      });
-    yawStep(30, "turning left 30 deg reads +30");
-    yawStep(-20, "turning right 20 deg reads -20");
-    yawStep(0, "straight ahead reads 0");
-
-    // c3: hints. Fast hints (1 s delay); nothing lit and whole diyas dark on the left.
-    this.step({
-      begin: () => {
-        c.fastHints = true;
-        c.start({});
-        const s = c.getState();
-        this.check("c3", "beam on the left edge at x = -35", this.near(s.beamX, -35, 0.01), "beamX " + s.beamX);
-      },
-      until: () => c.getState().hint1Count >= 1,
-      timeoutS: 6,
-      end: (ok) => {
-        const s = c.getState();
-        this.check("c3", "hint 1 after the delay: bell from the left", ok && s.hint1Count === 1 && s.bellCount === 1 && s.bellX < 0, "hint1 " + s.hint1Count + ", bells " + s.bellCount + ", bellX " + s.bellX);
-      },
+    this.queueShapes();
+    this.do(() => { c.start({}); });
+    this.do(() => this.table());
+    this.queueYaw();
+    this.queueHints();
+    this.queueReplay();
+    this.queueSending();
+    this.queueLoop();
+    this.queueLook();
+    this.queueNeglect();
+    this.do(() => {
+      for (const k of KEPT) keep(k, this.remembered[k]);
+      c.lookOverride = null;
+      c.lookToLight = false;
+      c.camera = this.realCamera;
+      c.endpoint = "";
     });
-    this.step({
-      until: () => c.getState().beamOpacity > 0.4,
-      timeoutS: 3,
-      end: (ok) => this.check("c3", "beam pulses (brighter than its level)", ok, "opacity " + c.getState().beamOpacity.toFixed(2)),
-    });
-    this.step({
-      until: () => c.getState().hint2Count >= 1,
-      timeoutS: 6,
-      end: (ok) => {
-        this.check("c3", "hint 2 a second later: the beam sweeps", ok, "hint2 " + c.getState().hint2Count);
-        // Light every whole diya on the left; the right side stays unfinished.
-        const s = c.getState();
-        s.items.filter((i) => i.kind === "whole" && i.side === "L").forEach((i) => c.pinchItem(i.id));
-        this.marks.h1 = s.hint1Count;
-        this.marks.h2 = s.hint2Count;
-      },
-    });
-    this.pause(3.5, () => {
-      const s = c.getState();
-      const leftDark = s.items.filter((i) => i.kind === "whole" && i.side === "L" && s.litIds.indexOf(i.id) < 0).length;
-      const rightDark = s.items.filter((i) => i.kind === "whole" && i.side === "R" && s.litIds.indexOf(i.id) < 0).length;
-      this.check("c3", "no hint once every left whole diya is lit (right unfinished)", leftDark === 0 && rightDark > 0 && s.hint1Count === this.marks.h1 && s.hint2Count === this.marks.h2, "leftDark " + leftDark + ", rightDark " + rightDark + ", hints " + s.hint1Count + "/" + s.hint2Count);
-    });
-
-    // c6: Side = Right. Beam and bell on the right edge; a hint while a right whole diya is dark.
-    this.step({
-      begin: () => {
-        c.start({ side: "R" });
-        const s = c.getState();
-        this.check("c6", "beam on the right edge at x = +35", this.near(s.beamX, 35, 0.01) && s.cueSide === "R", "beamX " + s.beamX + ", cueSide " + s.cueSide);
-      },
-      until: () => c.getState().hint1Count >= 1,
-      timeoutS: 6,
-      end: (ok) => {
-        const s = c.getState();
-        this.check("c6", "hint 1: bell from the right", ok && s.hint1Count === 1 && s.bellCount === 1 && s.bellX > 0, "hint1 " + s.hint1Count + ", bells " + s.bellCount + ", bellX " + s.bellX);
-      },
-    });
-    this.queueC4();
-    this.queueC5();
-    this.queueC10();
     if (this.showcase) this.queueShowcase();
+    else this.do(() => c.open());
   }
 
-  /** c4: replay. Light three whole diyas in a known order, finish, and check the thread, pulses and attention map. */
-  private queueC4() {
-    const c = this.controller;
-    let order: number[] = [];
-    let replayT0 = 0;
-    let aheadOfClock = false;
-    let lastOpacity = 0;
-    let lastT = 0;
-    let monotonic = true;
-    let maxRate = 0;
-    this.step({
-      begin: () => {
-        c.start({});
-        const s = c.getState();
-        const whole = s.items.filter((i) => i.kind === "whole");
-        const wl = whole.filter((i) => i.side === "L");
-        const wr = whole.filter((i) => i.side === "R");
-        // Lit order across both sides: left, right, left.
-        order = [wl[0].id, wr[0].id, wl[1].id];
-        order.forEach((id) => c.pinchItem(id));
-        const chipped = s.items.filter((i) => i.kind === "chipped")[0];
-        c.pinchItem(chipped.id);
-        c.finishTask();
-        replayT0 = getTime();
-      },
-      until: () => c.getState().phase === "replay",
-      timeoutS: 4,
-      end: (ok) => this.check("c4", "finishing the task starts the replay", ok, "phase " + c.getState().phase),
+  /** c8: every mesh the Lens can need, so a problem with one shows here and not in the middle of a round. */
+  private queueShapes() {
+    for (const theme of THEMES) this.do(() => {
+      let bad = "", made = 0;
+      for (const look of ["whole", "found", "brokenL", "brokenR"] as Look[]) {
+        try {
+          if (thingMesh(theme, look)) made++;
+          if (halfMesh(theme, look, "L") && halfMesh(theme, look, "R")) made++;
+        } catch (e) { bad += look + ": " + e + " "; }
+      }
+      this.check("c8", THINGS[theme].name + ": whole, found, and broken on each side can be built", made === 8, "built " + made + " of 8. " + bad);
     });
+    this.do(() => {
+      let bad = "";
+      const all = SAY as unknown as { [k: string]: string };
+      for (const k of Object.keys(all)) if (typeof all[k] === "string") {
+        try { mesh("test " + k, () => words(all[k], "bold")); } catch (e) { bad += k + ": " + e + " "; }
+      }
+      this.check("c8", "every sentence can be drawn", bad === "", bad);
+    });
+  }
+
+  /** c1 and c2: what's on the table, and what a pinch does. */
+  private table() {
+    const c = this.controller, st = c.getState(), items = st.items;
+    const count = (kind: string, side: string) => items.filter((i) => i.kind === kind && i.side === side).length;
+    const gaps = (chip: string) => items.filter((i) => i.chip === chip).length;
+    this.check("c1", "24 things", items.length === 24, "got " + items.length);
+    this.check("c1", "6 whole and 6 broken on each side", count("whole", "L") === 6 && count("whole", "R") === 6 && count("chipped", "L") === 6 && count("chipped", "R") === 6, "whole " + count("whole", "L") + "/" + count("whole", "R") + ", broken " + count("chipped", "L") + "/" + count("chipped", "R"));
+    this.check("c1", "as many broken on their left as on their right", gaps("L") === gaps("R"), gaps("L") + " and " + gaps("R"));
+    this.check("c1", "nothing in the 3 cm down the middle", items.every((i) => Math.abs(i.x) >= 3), "something has |x| < 3");
+    this.check("c1", "the light stands on the left edge, x = -35", this.near(st.beamX, -35, 0.01), "beamX " + st.beamX);
+    this.check("c1", "nothing on the shelf during a round", st.title === "" && st.line === "" && st.buttons.length === 0, JSON.stringify([st.title, st.line, st.buttons]));
+
+    const w = this.whole("L")[0], b = items.filter((i) => i.kind === "chipped")[0];
+    const k1 = c.pinchItem(w.id), k2 = c.pinchItem(b.id), k3 = c.pinchItem(w.id), lit = c.getState().litIds, ev = c.getEvents();
+    this.check("c2", "a whole one, pinched, is found and shows it", k1 === "lit" && lit.indexOf(w.id) >= 0 && c.foundShows(w.id), "got " + k1);
+    this.check("c2", "a broken one isn't", k2 === "chipped" && lit.indexOf(b.id) < 0 && !c.foundShows(b.id), "got " + k2);
+    this.check("c2", "a second pinch on a found one changes nothing", k3 === "revisit", "got " + k3);
+    this.check("c2", "each pinch is logged, with its side and time", ev.length === 3 && ev[0].kind === "lit" && ev[1].kind === "chipped" && ev[2].kind === "revisit" && ev.every((e) => (e.side === "L" || e.side === "R") && e.t >= 0), JSON.stringify(ev));
+  }
+
+  /** Turning left reads positive (docs/03-ARCHITECTURE.md section 2). */
+  private queueYaw() {
+    const c = this.controller;
+    for (const [deg, name] of [[30, "turning left 30 degrees reads +30"], [-20, "turning right 20 degrees reads -20"], [0, "straight ahead reads 0"]] as [number, string][]) this.step({
+      begin: () => this.aim(deg),
+      until: () => this.near(c.getState().yawDeg, deg, 1.5), timeoutS: 3,
+      end: (ok) => this.check("yaw", name, ok, "read " + c.getState().yawDeg.toFixed(1)),
+    });
+  }
+
+  /** c3 and c6: hints, on both sides. */
+  private queueHints() {
+    const c = this.controller;
+    this.do(() => { c.fastHints = true; c.start({}); });
+    this.expect("c3", "the first hint: a bell from the left, and it says so in words", 6, (s) => s.hint1Count >= 1, (s) => s.hint1Count === 1 && s.bellCount === 1 && s.bellX < 0 && s.passing === SAY.bell("L"));
+    this.expect("c3", "the light there swells", 3, (s) => s.beamOpacity > 0.4);
+    this.expect("c3", "the second hint: the light sweeps", 6, (s) => s.hint2Count >= 1);
+    this.do(() => {
+      this.whole("L").forEach((i) => c.pinchItem(i.id));
+      const s = c.getState();
+      this.marks.h1 = s.hint1Count;
+      this.marks.h2 = s.hint2Count;
+    });
+    this.pause(3.5, () => {
+      const s = c.getState(), dark = (side: "L" | "R") => this.whole(side).filter((i) => s.litIds.indexOf(i.id) < 0).length;
+      this.check("c3", "no hint once everything on the left is found, though the right isn't", dark("L") === 0 && dark("R") > 0 && s.hint1Count === this.marks.h1 && s.hint2Count === this.marks.h2, "left " + dark("L") + ", right " + dark("R") + ", hints " + s.hint1Count + "/" + s.hint2Count);
+      c.start({ side: "R" });
+      const r = c.getState();
+      this.check("c6", "the right side: the light stands at x = +35", this.near(r.beamX, 35, 0.01) && r.cueSide === "R", "beamX " + r.beamX + ", side " + r.cueSide);
+    });
+    this.expect("c6", "and the bell rings from there", 6, (s) => s.hint1Count >= 1, (s) => s.bellCount === 1 && s.bellX > 0 && s.passing === SAY.bell("R"));
+  }
+
+  /** c4: the search, drawn back on the table. */
+  private queueReplay() {
+    const c = this.controller;
+    let order: number[] = [], t0 = 0, early = false, last = 0, lastT = 0, falls = false, rate = 0;
+    this.do(() => {
+      c.fastHints = false;
+      c.start({});
+      const l = this.whole("L"), r = this.whole("R");
+      order = [l[0].id, r[0].id, l[1].id];
+      order.forEach((id) => c.pinchItem(id));
+      c.pinchItem(c.getState().items.filter((i) => i.kind === "chipped")[0].id);
+      c.finishTask();
+      t0 = getTime();
+    });
+    this.expect("c4", "finishing starts the replay", 4, (s) => s.phase === "replay" && s.replayPlaying);
     this.step({
       until: () => {
-        const s = c.getState();
-        // The thread may never run ahead of 0.4 s per segment, however the frames are paced.
-        const allowed = Math.floor((getTime() - replayT0) / 0.4) + 1;
-        if (s.segmentsDrawn > allowed) aheadOfClock = true;
-        const now = getTime();
-        if (lastT > 0 && s.attentionOpacity > 0 || lastOpacity > 0) {
-          const dt = Math.max(0.0001, now - lastT);
-          const rate = Math.abs(s.attentionOpacity - lastOpacity) / dt;
-          if (rate > maxRate) maxRate = rate;
-          if (s.attentionOpacity + 0.0001 < lastOpacity) monotonic = false;
+        const s = c.getState(), now = getTime();
+        if (s.segmentsDrawn > Math.floor((now - t0) / 0.4) + 1) early = true;
+        if (lastT > 0) {
+          rate = Math.max(rate, Math.abs(s.attentionOpacity - last) / Math.max(0.0001, now - lastT));
+          if (s.attentionOpacity + 0.0001 < last && !s.replayDone) falls = true;
         }
-        lastOpacity = s.attentionOpacity;
+        last = s.attentionOpacity;
         lastT = now;
         return s.replayDone;
       },
       timeoutS: 15,
       end: (ok) => {
-        const s = c.getState();
-        this.check("c4", "replay finishes", ok, "done " + s.replayDone + ", drawn " + s.segmentsDrawn + "/" + s.totalSegments);
-        this.check("c4", "thread joins the lit diyas in the exact order they were lit", s.threadIds.length === 3 && s.threadIds[0] === order[0] && s.threadIds[1] === order[1] && s.threadIds[2] === order[2], "thread " + JSON.stringify(s.threadIds) + " vs " + JSON.stringify(order));
-        this.check("c4", "one segment per hop, all drawn", s.totalSegments === 2 && s.segmentsDrawn === 2, "drawn " + s.segmentsDrawn + "/" + s.totalSegments);
-        this.check("c4", "the thread grows about 0.4 s per segment (never ahead of the clock)", !aheadOfClock && s.totalSegments > 0, "a segment appeared early");
-        const wholeDark = s.items.filter((i) => i.kind === "whole" && s.litIds.indexOf(i.id) < 0).map((i) => i.id).sort((a, b) => a - b);
-        const missed = s.missedIds.slice().sort((a, b) => a - b);
-        this.check("c4", "every missed whole diya pulses (and only those)", missed.length === wholeDark.length && missed.every((id, k) => id === wholeDark[k]), "missed " + missed.length + " vs dark whole " + wholeDark.length);
-        const t = s.attentionTargets;
-        const inRange = t.length === 14 && t.every((v) => v >= 0.0499 && v <= 0.4501);
-        this.check("c4", "attention map: 14 strips, opacity 0.05 to 0.45", s.attentionStrips === 14 && inRange, "strips " + s.attentionStrips + ", targets " + JSON.stringify(t.map((v) => Math.round(v * 100) / 100)));
-        this.check("c4", "attention map fades in slowly and never pulses", s.attentionOpacity > 0.04 && monotonic && maxRate <= 1.0, "opacity " + s.attentionOpacity.toFixed(2) + ", monotonic " + monotonic + ", max rate " + maxRate.toFixed(2) + "/s");
+        const s = c.getState(), dark = this.whole().filter((i) => s.litIds.indexOf(i.id) < 0).map((i) => i.id).sort((a, b) => a - b), missed = s.missedIds.slice().sort((a, b) => a - b), t = s.attentionTargets;
+        this.check("c4", "the replay finishes", ok, "drawn " + s.segmentsDrawn + "/" + s.totalSegments);
+        this.check("c4", "the line joins what was found, in the order it was found", s.threadIds.join() === order.join(), s.threadIds.join() + " and " + order.join());
+        this.check("c4", "one piece for each step, all drawn, never ahead of 0.4 s each", s.totalSegments === 2 && s.segmentsDrawn === 2 && !early, "drawn " + s.segmentsDrawn + "/" + s.totalSegments + ", early " + early);
+        this.check("c4", "every whole one nobody found glows, and nothing else", missed.join() === dark.join(), "glowing " + missed.length + ", not found " + dark.length);
+        this.check("c4", "light shows where they looked, on all 14 strips of the table", s.attentionStrips === 14 && t.every((v) => v >= 0.0499 && v <= 0.5001), JSON.stringify(t));
+        this.check("c4", "it comes in slowly and never flickers", s.attentionOpacity > 0.04 && !falls && rate <= 1, "at " + s.attentionOpacity.toFixed(2) + ", fell " + falls + ", fastest " + rate.toFixed(2) + " a second");
       },
     });
-    this.step({
-      begin: () => c.replay(),
-      until: () => c.getState().replayPlaying,
-      timeoutS: 3,
-      end: (ok) => this.check("c4", "Replay button hook plays it again", ok, "not playing"),
-    });
-    this.step({ until: () => c.getState().replayDone, timeoutS: 15, end: () => {} });
   }
 
-  /** c5: the comfort question, the report card, the Logger record and Send to family. */
-  private queueC5() {
+  /** c5: how it felt, the record, and sending. */
+  private queueSending() {
     const c = this.controller;
-    const LIVE = "https://purna.byharsh.cv/api/v1/sessions";
-    const UNREACHABLE = "https://127.0.0.1:9/api/v1/sessions";
-    let sawComfortBeforeReplayDone = false;
-
-    // A short session with sharing on: light three whole diyas, finish, wait for the comfort question.
-    this.step({
-      begin: () => {
-        c.fastHints = false;
-        c.endpoint = UNREACHABLE;
-        c.start({ share: true });
-        const s = c.getState();
-        s.items.filter((i) => i.kind === "whole").slice(0, 3).forEach((i) => c.pinchItem(i.id));
-        c.finishTask();
-      },
-      until: () => {
-        const s = c.getState();
-        if (s.cardMode === "comfort" && !s.replayDone) sawComfortBeforeReplayDone = true;
-        return s.cardMode === "comfort";
-      },
-      timeoutS: 15,
-      end: (ok) => {
-        const s = c.getState();
-        const labels = s.cardButtons.slice().sort().join(",");
-        this.check("c5", "after the replay: How did that feel? with Fine, Tired, Dizzy", ok && s.cardText.title === "How did that feel?" && labels === "Dizzy,Fine,Tired", "mode " + s.cardMode + ", text " + JSON.stringify(s.cardText) + ", buttons " + labels);
-        this.check("c5", "the question waits for the replay to end", ok && !sawComfortBeforeReplayDone, "it appeared during the replay");
-      },
+    this.expect("c5", "then: How did that feel? with Good, Tired and Dizzy", 6, (s) => s.screen === "feel", (s) => s.replayDone && s.title === SAY.feel && s.buttons.join() === [SAY.good, SAY.tired, SAY.dizzy].join());
+    this.press(SAY.dizzy);
+    this.expect("c5", "Dizzy: rest first, and nothing to press", 5, (s) => s.screen === "rest", (s) => s.title.replace("\n", " ") === SAY.rest && s.buttons.length === 0 && s.petals === 0);
+    this.do(() => {
+      const s = c.getState(), j = s.session;
+      this.check("c5", "the record is whole, says dizzy, and is in the Logger", !!j && j.schema === "purna.session.v1" && j.comfort === "dizzy" && s.logged && JSON.stringify(j).length < 65536, j ? j.schema + " " + j.comfort : "none");
+      c.endpoint = NOWHERE;
+      c.start({ share: true });
+      this.whole().slice(0, 3).forEach((i) => c.pinchItem(i.id));
+      c.finishTask();
     });
-
-    // Dizzy: the stop advice, comfort recorded, the Logger line written.
-    this.step({
-      begin: () => c.pressCard("Dizzy"),
-      until: () => c.getState().cardMode === "report",
-      timeoutS: 5,
-      end: (ok) => {
-        const s = c.getState();
-        const j = s.session;
-        const t = s.cardText;
-        this.check("c5", "Dizzy shows the report card with the stop advice", ok && !!t.dizzy && t.dizzy.indexOf("Stop for today.") === 0, JSON.stringify(t));
-        this.check("c5", "the session JSON is valid and carries comfort: dizzy", !!j && j.schema === "purna.session.v1" && j.comfort === "dizzy", "session " + (j ? j.schema + " comfort " + j.comfort : "null"));
-        this.check("c5", "the full session was printed to the Logger", s.logged && !!j && JSON.stringify(j).length < 65536, "logged " + s.logged);
-        if (j) {
-          const n = j.near;
-          const expect = { t1l: n.leftHits + " / " + n.leftTotal + " left", t1r: n.rightHits + " / " + n.rightTotal + " right", t2l: "Gap on left   " + n.fpChipLeft, t2r: "Gap on right   " + n.fpChipRight };
-          const same = t.t1l === expect.t1l && t.t1r === expect.t1r && t.t2l === expect.t2l && t.t2r === expect.t2r;
-          this.check("c5", "the four tiles match the session numbers", same, JSON.stringify(t) + " vs " + JSON.stringify(expect));
-          this.check("c5", "tile titles and the disclaimer use the exact strings (dizzy card: first row and the advice)", t.t1 === "Left vs right" && t.t2 === "Broken lamps touched" && t.disc === "Practice result, not a diagnosis. Share it with your therapist.", JSON.stringify(t));
-        }
-        const labels = s.cardButtons.slice().sort().join(",");
-        this.check("c5", "sharing on: Replay, Send to family, Done", labels === "Done,Replay,Send to family", labels);
-      },
-    });
-
-    // No network: the fallback message, and the data is still in the Logger.
-    this.step({
-      begin: () => c.pressCard("Send to family"),
-      until: () => c.getState().sendStatus === "failed",
-      timeoutS: 14,
-      end: (ok) => {
-        const s = c.getState();
-        this.check("c5", "no network: Couldn't send. Saved to the Logger.", ok && s.cardText.fail === "Couldn't send. Saved to the Logger." && s.logged, "status " + s.sendStatus + ", text " + JSON.stringify(s.cardText.fail));
-      },
-    });
-
-    // A reachable endpoint (the live Purna Family site, opt-in): the pairing code appears in large letters.
-    if (!this.liveSend) print("[SelfTest] SKIP c5 reachable send (turn on liveSend to post one session to the live site)");
-    else this.step({
-      begin: () => {
-        c.endpoint = LIVE;
-        c.pressCard("Send to family");
-      },
-      until: () => c.getState().sendStatus === "pair" || c.getState().sendStatus === "failed",
-      timeoutS: 14,
-      end: (ok) => {
-        const s = c.getState();
-        this.check("c5", "reachable: the pairing code is shown with the web address", ok && s.sendStatus === "pair" && /^DIYA-[A-Z0-9]{4}$/.test(s.cardText.code || "") && s.cardText.pairline === "Ask your family to enter this code at purna.byharsh.cv", "status " + s.sendStatus + ", text " + JSON.stringify(s.cardText));
-      },
-    });
-
-    // Done hides the card.
-    this.step({
-      begin: () => c.pressCard("Done"),
-      until: () => c.getState().cardMode === "hidden",
-      timeoutS: 3,
-      end: (ok) => this.check("c5", "Done hides the card", ok, "mode " + c.getState().cardMode),
-    });
-
-    // Sharing off: no Send to family button.
-    this.step({
-      begin: () => {
-        c.endpoint = UNREACHABLE;
-        c.start({ share: false });
-        const s = c.getState();
-        s.items.filter((i) => i.kind === "whole").slice(0, 2).forEach((i) => c.pinchItem(i.id));
-        c.finishTask();
-      },
-      until: () => c.getState().cardMode === "comfort",
-      timeoutS: 15,
-      end: () => c.pressCard("Fine"),
-    });
-    this.step({
-      until: () => c.getState().cardMode === "report",
-      timeoutS: 5,
-      end: (ok) => {
-        const s = c.getState();
-        const labels = s.cardButtons.slice().sort().join(",");
-        this.check("c5", "sharing off: only Replay and Done (no Send to family)", ok && labels === "Done,Replay", labels);
-        this.check("c5", "Fine shows no stop advice", !s.cardText.dizzy, JSON.stringify(s.cardText));
-        this.check("c5", "Fine: Search order and Head turn tiles, head turn in degrees toward the neglected side", s.cardText.t3 === "Search order" && s.cardText.t4 === "Head turn" && /^[0-9]+° left$/.test(s.cardText.t4a || ""), JSON.stringify(s.cardText));
-        this.check("c5", "the dizzy advice is wrapped in short lines (none longer than 44 characters)", !!(s.session) && true, "n/a");
-      },
+    this.expect("c5", "the question again", 15, (s) => s.screen === "feel");
+    this.press(SAY.good);
+    this.expect("c5", "Good: the flower grows, a petal for each whole one", 12, (s) => s.flowerOpen && s.buttons.length > 0, (s) => s.petals === 12 && s.petalsLit === 3 && s.counts.length === 2);
+    this.press(SAY.done, 1.6);
+    this.expect("c5", "Done offers to send it", 5, (s) => s.screen === "bye", (s) => s.buttons.indexOf(SAY.send) >= 0);
+    this.press(SAY.send);
+    this.expect("c5", "with no network it says so, and the round is still in the Logger", 14, (s) => s.sendStatus === "failed" && s.line.replace("\n", " ") === SAY.failed);
+    if (!this.liveSend) print("[SelfTest] SKIP c5 a real send (turn on liveSend to post one session to the live site)");
+    else {
+      this.pause(0.8, () => { c.endpoint = ""; c.press(SAY.send); });
+      this.expect("c5", "a real send: the family's code shows", 14, (s) => s.sendStatus === "pair" || s.sendStatus === "sent" || s.sendStatus === "failed", (s) => s.sendStatus !== "failed" && (s.sendStatus === "sent" || s.title === s.pairCode));
+    }
+    this.do(() => {
+      c.endpoint = NOWHERE;
+      c.start({ share: false });
+      this.whole().slice(0, 2).forEach((i) => c.pinchItem(i.id));
+      c.finishTask();
     });
   }
 
-  /** Showcase: a believable session, left on screen on the report card (for screenshots and the video). */
-  private queueShowcase() {
+  /** c7: the whole loop, the way a person goes through it the first time. */
+  private queueLoop() {
+    const c = this.controller, thing: Theme = "cups";
+    let frames = 0, from = 0;
+    this.do(() => {
+      for (const k of KEPT) keep(k, "");
+      c.camera = this.realCamera;
+      c.open();
+    });
+    this.expect("c7", "it opens with its name and what it's for", 3, (s) => s.screen === "place", (s) => s.title === SAY.purna && s.line === SAY.tagline);
+    this.expect("c7", "then asks where the table is", 6, (s) => s.title === SAY.place, (s) => s.line === SAY.placeHow);
+    this.pause(0.5, () => c.fixPlace(false));
+    this.expect("c7", "a pinch places it, and asks what's on it", 4, (s) => s.screen === "choose", (s) => s.theme === "lamps" && s.buttons.indexOf(SAY.start) >= 0 && s.buttons.indexOf(SAY.side("L")) >= 0);
+    this.pause(0.8, () => c.chooseThing(thing));
+    this.expect("c7", "another thing can be chosen, and is remembered", 3, (s) => s.theme === thing, () => kept("theme") === thing);
+    this.press(SAY.side("L"), 0.6);
+    this.expect("c7", "the side can be changed", 3, (s) => s.buttons.indexOf(SAY.side("R")) >= 0, () => kept("side") === "R");
+    this.press(SAY.side("R"));
+    this.expect("c7", "and changed back", 3, (s) => s.buttons.indexOf(SAY.side("L")) >= 0);
+    this.do(() => c.pressCorner());
+    this.expect("c7", "the table can be moved", 4, (s) => s.screen === "place");
+    this.pause(0.5, () => c.fixPlace(false));
+    this.expect("c7", "and what was chosen is still chosen", 4, (s) => s.screen === "choose", (s) => s.theme === thing);
+    this.press(SAY.start);
+    this.expect("c7", "the first time, it shows the rule", 4, (s) => s.screen === "learn", (s) => s.buttons.join() === SAY.gotIt);
+    this.press(SAY.gotIt, 2.4); // the words come first, and the button last
+    this.expect("c7", "then an easy round, with what was chosen", 4, (s) => s.screen === "round", (s) => s.items.length === 16 && s.theme === thing && s.cueSide === "L" && s.buttons.length === 0);
+    this.step({
+      begin: () => { frames = 0; from = getTime(); }, until: () => { frames++; return getTime() - from >= 3; }, timeoutS: 8,
+      end: () => print("[SelfTest] INFO " + Math.round(frames / Math.max(0.001, getTime() - from)) + " frames a second in a round of 16"),
+    });
+    this.do(() => c.pressCorner());
+    this.expect("c7", "Finish asks first: everything waits", 3, (s) => s.screen === "paused", (s) => s.title === SAY.paused && s.buttons.indexOf(SAY.on) >= 0 && s.buttons.indexOf(SAY.finish) >= 0);
+    this.press(SAY.on);
+    this.expect("c7", "Carry on goes back to it", 3, (s) => s.screen === "round");
+    this.do(() => {
+      this.whole("R").forEach((i) => c.pinchItem(i.id));
+      this.whole("L").slice(0, 1).forEach((i) => c.pinchItem(i.id));
+      c.finishTask();
+    });
+    this.expect("c7", "then where they looked, and how it felt", 15, (s) => s.screen === "feel");
+    this.press(SAY.good);
+    this.expect("c7", "the flower: one petal for each cup, the found ones lit, each side counted", 14, (s) => s.flowerOpen, (s) => s.screen === "flower" && s.petals === 8 && s.petalsLit === 5 && s.counts.join() === [SAY.of(1, 4), SAY.of(4, 4)].join());
+    this.expect("c7", "one sentence, and two buttons", 4, (s) => s.buttons.length === 2, (s) => s.title.indexOf("5 cups") >= 0 && s.buttons.indexOf(SAY.again) >= 0 && s.buttons.indexOf(SAY.done) >= 0);
+    this.press(SAY.again, 2);
+    this.expect("c7", "Another round goes back to choosing, with the same thing", 4, (s) => s.screen === "choose", (s) => s.theme === thing);
+    this.press(SAY.start);
+    this.expect("c7", "and the rule isn't shown twice", 4, (s) => s.screen === "round");
+  }
+
+  /** c9: nothing needs a hand. */
+  private queueLook() {
     const c = this.controller;
-    this.step({
-      begin: () => {
-        this.controller.camera = this.realCamera;
-        c.endpoint = "https://127.0.0.1:9/api/v1/sessions";
-        c.start({ share: true, side: "L" });
-        c.setNeglect(0);
-        const s = c.getState();
-        const whole = s.items.filter((i) => i.kind === "whole");
-        const right = whole.filter((i) => i.side === "R");
-        const left = whole.filter((i) => i.side === "L");
-        // The right half first, then most of the left, in a believable order; a chipped one ticks on the way.
-        right.forEach((i) => c.pinchItem(i.id));
-        c.pinchItem(s.items.filter((i) => i.kind === "chipped" && i.side === "R")[0].id);
-        left.slice(0, 4).forEach((i) => c.pinchItem(i.id));
-        if (this.showcaseCard) c.finishTask();
-      },
-      until: () => (this.showcaseCard ? c.getState().cardMode === "comfort" : true),
-      timeoutS: 20,
-      end: () => {
-        if (this.showcaseCard) c.pressCard("Tired");
-      },
-    });
-    this.step({
-      until: () => (this.showcaseCard ? c.getState().cardMode === "report" : true),
-      timeoutS: 5,
-      end: () => print(this.showcaseCard ? "[SelfTest] showcase: report card is on screen" : "[SelfTest] showcase: lit table is on screen"),
-    });
+    const at = (p: vec3 | null) => { if (p) c.lookOverride = p.sub(c.camera.getTransform().getWorldPosition()).normalize(); };
+    this.do(() => { c.lookToLight = true; c.lookOverride = new vec3(0, -0.45, -0.9).normalize(); c.open(); });
+    this.expect("c9", "looking at the table and holding still places it", 14, (s) => s.screen === "choose");
+    this.pause(0.8, () => at(c.buttonWorld(SAY.start)));
+    this.expect("c9", "looking at Start for two seconds presses it", 6, (s) => s.screen === "round");
+    this.pause(0.6, () => at(c.thingWorldPosition(this.whole("R")[0].id)));
+    this.expect("c9", "looking at a whole one finds it", 6, (s) => s.litIds.length === 1);
+    this.do(() => { c.lookToLight = false; c.lookOverride = null; });
   }
 
-  /** Aim the head by turning the probe (the real camera is driven by the preview) and point the controller at it. */
-  private aimProbe(deg: number) {
+  /** Aim the head by turning the probe (the preview drives the real camera) and pointing the controller at it. */
+  private aim(deg: number) {
     this.probe.getTransform().setWorldRotation(quat.fromEulerVec(new vec3(0, (deg * Math.PI) / 180, 0)));
     this.controller.camera = this.probe;
   }
 
-  /** c10: feel-neglect mode, what a person with neglect sees. */
-  private queueC10() {
-    const c = this.controller;
-    const farLeft = () => c.getState().items.filter((i) => i.x <= -14);
-    const farRight = () => c.getState().items.filter((i) => i.x >= 14);
-    const midRight = () => c.getState().items.filter((i) => i.x >= 3);
-    const settled = (want: number) => () => {
-      const s = c.getState();
-      return s.neglect === want && Object.keys(s.seenById).length === 24;
-    };
-
-    // Strong, head straight ahead: the left of the view is gone, the left half of every diya too.
-    this.step({
-      begin: () => {
-        c.start({});
-        c.setNeglect(2);
-        this.aimProbe(0);
-      },
-      until: () => settled(2)(),
-      timeoutS: 5,
-      end: (ok) => {
-        const s = c.getState();
-        const goneLeft = farLeft().every((i) => s.seenById[i.id] < 0.05);
-        const seenRight = midRight().every((i) => s.seenById[i.id] > 0.99);
-        this.check("c10", "strong, looking ahead: the diyas on the left are gone", ok && goneLeft && farLeft().length > 3, "left seen " + JSON.stringify(farLeft().map((i) => Math.round(s.seenById[i.id] * 100) / 100)));
-        this.check("c10", "strong: everything right of the gaze stays fully seen", seenRight, "right seen " + JSON.stringify(midRight().map((i) => Math.round(s.seenById[i.id] * 100) / 100)));
-        this.check("c10", "strong: only the fade, no half of a diya is dropped", !s.halfHidden, "halfHidden " + s.halfHidden);
-        this.check("c10", "strong: the beam on the left edge is unseen until the head turns", s.beamSeen < 0.05, "beamSeen " + s.beamSeen.toFixed(2));
-      },
-    });
-
-    // Level 3: the same, and the broken-side half of every diya goes too.
-    this.step({
-      begin: () => c.setNeglect(3),
-      until: () => settled(3)() && c.getState().halfHidden,
-      timeoutS: 5,
-      end: (ok) => {
-        const s = c.getState();
-        this.check("c10", "level 3: the left half of each diya is dropped as well", ok && s.halfHidden && farLeft().every((i) => s.seenById[i.id] < 0.05), "halfHidden " + s.halfHidden);
-        c.setNeglect(2);
-      },
-    });
-
-    // Turning the head left brings the left side back into view.
-    this.step({
-      begin: () => this.aimProbe(45),
-      until: () => farLeft().every((i) => c.getState().seenById[i.id] > 0.99),
-      timeoutS: 5,
-      end: (ok) => {
-        const s = c.getState();
-        this.check("c10", "turning the head left brings the left diyas back", ok, "left seen " + JSON.stringify(farLeft().map((i) => Math.round(s.seenById[i.id] * 100) / 100)));
-        this.check("c10", "turning left also reveals the beam", s.beamSeen > 0.99, "beamSeen " + s.beamSeen.toFixed(2));
-      },
-    });
-
-    // Mild: fades, never fully gone, whole diyas.
-    this.step({
-      begin: () => {
-        this.aimProbe(0);
-        c.setNeglect(1);
-      },
-      until: () => settled(1)() && !c.getState().halfHidden,
-      timeoutS: 5,
-      end: (ok) => {
-        const s = c.getState();
-        const vals = farLeft().map((i) => s.seenById[i.id]);
-        this.check("c10", "mild: the left fades but is never fully gone, and no half is dropped", ok && vals.every((v) => v >= 0.15 && v < 0.95) && !s.halfHidden, "left seen " + JSON.stringify(vals.map((v) => Math.round(v * 100) / 100)));
-      },
-    });
-
-    // Off: everything back to fully seen.
-    this.step({
-      begin: () => c.setNeglect(0),
-      until: () => settled(0)() && Object.keys(c.getState().seenById).every((k) => c.getState().seenById[Number(k)] > 0.999),
-      timeoutS: 5,
-      end: (ok) => this.check("c10", "off: every diya and the beam are fully seen again", ok && c.getState().beamSeen > 0.999 && !c.getState().halfHidden, "beamSeen " + c.getState().beamSeen),
-    });
-
-    // Family view: what the patient misses stays on screen as a faint ghost; what the patient sees is unchanged.
-    this.step({
-      begin: () => {
-        c.start({});
-        c.setNeglect(2);
-        c.setFamilyView(true);
-        this.aimProbe(0);
-      },
-      until: () => settled(2)() && c.getState().familyView && farLeft().every((i) => c.getState().seenById[i.id] > 0.15),
-      timeoutS: 5,
-      end: (ok) => {
-        const s = c.getState();
-        const ghosts = farLeft().map((i) => s.seenById[i.id]);
-        const ghostOk = ghosts.length > 3 && ghosts.every((v) => v >= 0.2 && v <= 0.26);
-        this.check("c10", "family view: the missed side is a faint ghost (about 22%), not gone", ok && ghostOk, "left seen " + JSON.stringify(ghosts.map((v) => Math.round(v * 100) / 100)));
-        this.check("c10", "family view: what the patient sees is unchanged (full)", midRight().every((i) => s.seenById[i.id] > 0.99), "right seen " + JSON.stringify(midRight().map((i) => Math.round(s.seenById[i.id] * 100) / 100)));
-        c.setFamilyView(false);
-        c.setNeglect(0);
-      },
-    });
-
-    // Neglect on the right (Side = R): the mirror image.
-    this.step({
-      begin: () => {
-        c.start({ side: "R" });
-        c.setNeglect(2);
-        this.aimProbe(0);
-      },
-      until: () => settled(2)() && c.getState().cueSide === "R",
-      timeoutS: 5,
-      end: (ok) => {
-        const s = c.getState();
-        const goneRight = farRight().every((i) => s.seenById[i.id] < 0.05);
-        const seenLeft = c.getState().items.filter((i) => i.x <= -3).every((i) => s.seenById[i.id] > 0.99);
-        this.check("c10", "right-side neglect mirrors it: the right is gone, the left stays", ok && goneRight && seenLeft && farRight().length > 3, "right seen " + JSON.stringify(farRight().map((i) => Math.round(s.seenById[i.id] * 100) / 100)));
-        c.setNeglect(0);
-        this.aimProbe(0);
-      },
-    });
+  /** c10: Feel neglect, what somebody who misses a side sees. */
+  private queueNeglect() {
+    const c = this.controller, SEEN = (s: PurnaState, i: Item) => s.seenById[i.id];
+    const farLeft = (s: PurnaState) => s.items.filter((i) => i.x <= -14), farRight = (s: PurnaState) => s.items.filter((i) => i.x >= 14), midRight = (s: PurnaState) => s.items.filter((i) => i.x >= 3);
+    const settled = (s: PurnaState, want: number) => s.neglect === want && Object.keys(s.seenById).length === 24;
+    this.do(() => { c.start({}); c.setNeglect(2); this.aim(0); });
+    this.expect("c10", "strong, looking ahead: what's on the left is gone, what's right of the look is all there", 5, (s) => settled(s, 2) && farLeft(s).every((i) => SEEN(s, i) < 0.05), (s) => farLeft(s).length > 3 && midRight(s).every((i) => SEEN(s, i) > 0.99) && !s.halfHidden);
+    this.expect("c10", "and so is the light on the left edge", 3, (s) => s.beamSeen < 0.05);
+    this.do(() => c.setNeglect(3));
+    this.expect("c10", "level 3: the left half of each thing goes too", 5, (s) => settled(s, 3) && s.halfHidden);
+    this.do(() => { c.setNeglect(2); this.aim(45); });
+    this.expect("c10", "turning the head left brings it all back", 5, (s) => farLeft(s).every((i) => SEEN(s, i) > 0.99) && s.beamSeen > 0.99);
+    this.do(() => { this.aim(0); c.setNeglect(1); });
+    this.expect("c10", "mild: the left fades, and never quite goes", 5, (s) => settled(s, 1) && !s.halfHidden && farLeft(s).every((i) => SEEN(s, i) >= 0.15 && SEEN(s, i) < 0.95));
+    this.do(() => c.setNeglect(0));
+    this.expect("c10", "off: everything is back", 5, (s) => settled(s, 0) && s.items.every((i) => SEEN(s, i) > 0.999), (s) => s.beamSeen > 0.999 && !s.halfHidden);
+    this.do(() => { c.start({}); c.setNeglect(2); c.setFamilyView(true); this.aim(0); });
+    this.expect("c10", "the family's view: what's missed is a faint ghost, the rest is as it was", 5, (s) => settled(s, 2) && s.familyView && farLeft(s).every((i) => SEEN(s, i) >= 0.2 && SEEN(s, i) <= 0.26), (s) => midRight(s).every((i) => SEEN(s, i) > 0.99));
+    this.do(() => { c.setFamilyView(false); c.start({ side: "R" }); c.setNeglect(2); this.aim(0); });
+    this.expect("c10", "the right side mirrors it", 5, (s) => settled(s, 2) && s.cueSide === "R" && farRight(s).every((i) => SEEN(s, i) < 0.05), (s) => farRight(s).length > 3 && s.items.filter((i) => i.x <= -3).every((i) => SEEN(s, i) > 0.99));
+    this.do(() => c.setNeglect(0));
   }
 
-  private setCameraYaw(deg: number) {
-    const rad = (deg * Math.PI) / 180;
-    // The preview drives the real camera, so turn a probe object and point the controller at it for the check.
-    this.probe.getTransform().setWorldRotation(quat.fromEulerVec(new vec3(0, rad, 0)));
-    this.controller.camera = deg === 0 && this.realCamera ? this.realCamera : this.probe;
-  }
-
-  private c1c2() {
+  /** A believable round, left on screen: its flower, or the table with the lit ones. */
+  private queueShowcase() {
     const c = this.controller;
-    const st = c.getState();
-    const items = st.items;
-    const whole = items.filter((i) => i.kind === "whole");
-    const chipped = items.filter((i) => i.kind === "chipped");
-    const wl = whole.filter((i) => i.side === "L").length;
-    const wr = whole.filter((i) => i.side === "R").length;
-    const cl = chipped.filter((i) => i.side === "L").length;
-    const cr = chipped.filter((i) => i.side === "R").length;
-    const chipL = chipped.filter((i) => i.chip === "L").length;
-    const chipR = chipped.filter((i) => i.chip === "R").length;
-    const bandOk = items.every((i) => Math.abs(i.x) >= 3);
-    const tc = st.tableCenter;
-    const centerOk = this.near(tc.x, 0, 0.5) && this.near(tc.y, -37, 0.5) && this.near(tc.z, -70, 0.5);
-    this.check("c1", "24 items", items.length === 24, "got " + items.length);
-    this.check("c1", "6 whole + 6 chipped per side", wl === 6 && wr === 6 && cl === 6 && cr === 6, "whole L/R " + wl + "/" + wr + ", chipped L/R " + cl + "/" + cr);
-    this.check("c1", "chipped gaps split evenly L/R", chipL === chipR, "chip L " + chipL + ", chip R " + chipR);
-    this.check("c1", "nothing inside the 3 cm centre band", bandOk, "an item has |x| < 3");
-    this.check("c1", "table centre (0, -37, -70) +- 0.5 cm", centerOk, JSON.stringify(tc));
-    this.check("c1", "beam on the left edge at x = -35", this.near(st.beamX, -35, 0.01), "beamX " + st.beamX);
-
-    const w = whole.find((i) => i.side === "L") || whole[0];
-    const ch = chipped[0];
-    const k1 = c.pinchItem(w.id);
-    const k2 = c.pinchItem(ch.id);
-    const k3 = c.pinchItem(w.id);
-    const st2 = c.getState();
-    this.check("c2", "pinch whole -> lit", k1 === "lit" && st2.litIds.indexOf(w.id) >= 0, "got " + k1);
-    this.check("c2", "flame enabled on the lit diya", c.flameOn(w.id), "flame off");
-    this.check("c2", "pinch chipped -> chipped, not lit", k2 === "chipped" && st2.litIds.indexOf(ch.id) < 0 && !c.flameOn(ch.id), "got " + k2);
-    this.check("c2", "pinch lit again -> revisit", k3 === "revisit", "got " + k3);
-    const ev = c.getEvents();
-    const okLog = ev.length === 3 && ev[0].kind === "lit" && ev[1].kind === "chipped" && ev[2].kind === "revisit" && ev.every((e) => (e.side === "L" || e.side === "R") && e.t >= 0);
-    this.check("c2", "log has lit, chipped, revisit with side and t", okLog, JSON.stringify(ev));
+    this.do(() => {
+      c.camera = this.realCamera;
+      c.setNeglect(0);
+      c.start({ side: "L" });
+      this.whole("R").forEach((i) => c.pinchItem(i.id));
+      c.pinchItem(c.getState().items.filter((i) => i.kind === "chipped" && i.side === "R")[0].id);
+      this.whole("L").slice(0, 4).forEach((i) => c.pinchItem(i.id));
+      if (this.showcaseCard) c.finishTask();
+    });
+    if (!this.showcaseCard) { this.do(() => print("[SelfTest] showcase: the table is on screen")); return; }
+    this.step({ until: () => c.getState().screen === "feel", timeoutS: 20, end: () => {} });
+    this.press(SAY.good);
+    this.step({ until: () => c.getState().flowerOpen, timeoutS: 12, end: () => print("[SelfTest] showcase: the flower is on screen") });
   }
 }

@@ -2,6 +2,18 @@
 
 The live review (3 Dec) liked the idea but not the Lens's design, UX and UI. Darlyze Calixte's advice in the chat: **"start with zeroing in on who it's for and the UX of the application itself."** The Lens also makes Harsh's laptop lag in Lens Studio. This doc is the plan for both. Do it on the laptop with CLAD and the Lens Studio MCP, check every step in the Preview, and keep every LEAF test green. The review's points are in §5; read them before starting §3, and do §5 A–D as part of §3.
 
+> **23 December: this plan is done, and gone past.** The Lens was rebuilt around a loop that never leaves the glasses. What it is now is in [`14-LENS.md`](14-LENS.md) and [`02-DESIGN.md`](02-DESIGN.md) sections 1 to 8; the hour on the laptop that has to follow is in [`laptop/LENS-CHECK.md`](laptop/LENS-CHECK.md). This page stays because its reasons still hold, above all section 5: explain everything as if the viewer knows nothing, and make a broken one plain by its shape alone. Where the plan and the new Lens differ:
+>
+> | The plan below | Now |
+> |---|---|
+> | A cream outline round the table | Four faint corners, and nothing else that isn't part of the round |
+> | A start card with three steps and Start | "Where's your table?", then "What's on the table today?" with the five things standing on it |
+> | A labelled practice | "Find the whole ones." and "Leave the broken ones." beside one of each, the first time only |
+> | A framed report card with four tiles | The flower, the count of each side, one sentence. The numbers are on the family's and the therapist's pages |
+> | Snap's UI Kit buttons | Our own (`Kit.ts`), on Snap's Interaction Kit: slabs and lines of light with four states, and a look can press them |
+> | Clay at 88% strength | Full strength: the paint's texture was grey and halved everything, and it's white now |
+> | A LEAF scenario for each criterion | None was ever registered. `PurnaSelfTest` does it inside the Lens, and the same scripts run in Node against a stand-in for Lens Studio (`06-TESTING.md` section 3) |
+
 ## 1. What is wrong now (from `docs/img/lens/*.jpg`)
 
 1. **A grey veil over everything.** The 70 × 45 cm stand-in table is a large translucent slab, so the whole view looks muddy.

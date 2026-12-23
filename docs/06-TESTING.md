@@ -1,6 +1,6 @@
 # 06 — Testing
 
-Three layers: **vitest** proves the logic, **LEAF** proves the Lens in the preview, **people** prove the feel. Label every claim "logic proven" or "feel unproven".
+Four layers: **vitest** proves the logic, **a stand-in for Lens Studio** proves the Lens's scripts run, **the Lens's own test** proves them in Lens Studio, and **people** prove the feel. Label every claim "logic proven" or "feel unproven".
 
 ---
 
@@ -41,25 +41,37 @@ Line halving (100 layouts each, `bisect: true`): healthy −0.1%, left neglect +
 
 Honest note: with cueing, a mild left-neglect searcher sometimes finds every left diya (4 of 200 seeds). The head-turn and hint measures still separate it on every seed.
 
-## 3. LEAF scenarios (`Assets/Tests`, run in Lens Studio)
+## 3. The Lens
 
-All use `PurnaController.seed = 4127`, `autoStart = true`, and the yaw override; c3 uses `fastHints` (delay 1 s). Read results through `getState()`. Run each at least 3 times after a change to the Lens.
+Lens Studio runs only on a Mac or Windows with its window open, so the Lens is checked in three steps, each nearer the real thing.
 
-| ID | Criterion | Steps | Asserts |
-|---|---|---|---|
-| c1 | Table sets up | Start (Standard) | 24 items; 6 whole + 6 chipped per side; chipped gaps 3 L + 3 R per side; all \|x\| ≥ 3; table centre (0, −30, −65) ± 0.5 cm; beam at x = −35 |
-| c2 | Pinches | Pinch a whole, a chipped, the same whole again | litIds contains the whole; flame enabled; chipped not lit; log has `lit`, `chipped`, `revisit` with side and t |
-| c3 | Hints | Light 2 right whole; wait 1.1 s → hint1; wait 1.1 s → hint2; light all left whole; wait 3 s | `hint1Count` 1 then `hint2Count` 1; bell AudioComponent played; no further hints after left complete |
-| c4 | Replay | Light 5 diyas in a known order, finish | Replay segment count = 4; segment order matches; missed whole ids pulsing |
-| c5 | Report + send | Finish; endpoint = `https://invalid.example/api` | Tiles show the engine's numbers; Logger contains one `PURNA_SESSION ` line that parses; "Couldn't send. Saved to the Logger." visible |
-| c7 | Line halving | `bisect: true`; mark each of the five lines at its true middle with a test hook | Lines appear one at a time; phase moves to near after the fifth; Logger session has `bisection.meanDevPct` ≈ 0 |
-| c8 | Pause and comfort | `fastHints`; pause during near; wait 3 s; resume; finish; choose Dizzy | No hint and no phase change while paused; resume continues; dizzy text visible; Logger session has `comfort: "dizzy"` and `rest.pauses: 1` |
-| c9 | Look to light + large | `input: "dwell"`, `large: true`; yaw override on a whole diya for 1.6 s, then on a chipped one | The whole diya lights, the chipped one only ticks; diyas are `engine.nearSizeCm()` wide; Logger settings have `input: "dwell"`, `large: true` |
-| c6 | Right side + objects | Setup Side = Right, Objects = Apples; `fastHints`; light every left whole item only | Beam and bell at the table's right edge; a hint fires while a right whole apple is dark; Logger session has `settings.side = "R"` and `settings.theme = "apples"` |
-| a1 | Drift (add-on) | Run drift 5 s at fixed timestep | Every drift item's x decreases each frame; a pinch during a flicker counts |
-| a2 | Far board (add-on) | Enable far; light 2 board diyas with far pinch | Report JSON `far` present; Left vs right tile shows Table and Board rows |
+**In Node, on every change** (`cd tools && npm test`, and in CI). `tools/lens/studio.ts` is a stand-in for Lens Studio: a scene with real positions, sizes, meshes, materials, timers, storage and a pretend network. It's as strict as Lens Studio about using something after it's destroyed. The Lens's own scripts run in it, unchanged:
 
-If LEAF can move the preview camera in this Lens Studio version, add one extra check to c3 that rotates the camera left and sees yaw > 0. Never depend on it.
+| File | What it proves |
+|---|---|
+| `lens.test.ts` | The Lens's own self-test passes. The whole loop works by pinching, for all five things and both sides. Look and hold works. The choice, the side and the last rounds are remembered, and nonsense in the store does no harm. The therapist's round is played once, and nobody is asked for one until a round has been sent. Nothing is sent until the button is pressed, then every round of the sitting. Dizzy shows rest and nothing to press. The round waits when the glasses are put down. Nothing follows the head. With **still** on, nothing moves. **Every screen but the round fits in 30 by 34 degrees with nothing on top of anything else,** on a high, a usual and a low table, for both sides (`tools/lens/view.ts` measures what's seen from the chair). A button's four states differ in what's drawn. A broken one answers with something to see. The demo plays to its end |
+| `shapes.test.ts` | Every shape, coded or from Blender: sound triangles that face outward, the right size, under 2,400 triangles; whole ones have no left or right; a broken one is the whole one less a piece from its own half, in the same colours. The flower's petals never meet, however many there are, and each is lit for the way it points. Every sentence has its letters in both typefaces, fits the view, and says none of the words we don't use |
+| `flower.test.ts` | One petal for each whole one, on its own side, and the same flower as the website draws |
+| `look.test.ts` | A look counts once, forgives a shaky head, and lets go when it moves off |
+
+`npm run typecheck` also checks the Lens against `tools/lens/globals.d.ts`, our own description of the parts of Lens Studio it uses. **None of this shows how it looks or feels.**
+
+**In Lens Studio** (`docs/laptop/LENS-CHECK.md`). Switch the object `Debug` on and read the Logger: `PurnaSelfTest` runs these with the real meshes, materials and Interaction Kit, and prints PASS or FAIL.
+
+| ID | What it checks |
+|---|---|
+| c1, c2 | What's on the table; a pinch finds a whole one and not a broken one, and each is logged |
+| c3, c6 | The first and second hint, from the left and from the right, each with its words; none once that side is done |
+| c4 | The search played back: the right order, never early, the missed ones glowing, the light coming in slowly |
+| c5 | How it felt, the record in the Logger, resting when dizzy, and sending with no network |
+| c7 | The whole loop, first time: place, choose, move the table, learn, round, pause, the flower and its counts, another round |
+| c8 | Every mesh and every sentence can be built |
+| c9 | The same with looks alone |
+| c10 | Feel neglect, mild, strong and strongest, both sides, and the family's view |
+
+LEAF (Snap's test package) is in the project, but no scenario was ever registered with it. This test does that job.
+
+**On the glasses:** nothing yet. `docs/laptop/LENS-CHECK.md` lists what nobody has seen.
 
 ## 4. Purna Family tests (`family/test`, `family/web-test`, `family/e2e`)
 
@@ -72,7 +84,7 @@ If LEAF can move the preview camera in this Lens Studio version, add one extra c
 
 In CI the phone and the computer halves of the end-to-end tests run side by side.
 
-**Only what a change affects.** CI (`.github/workflows/ci.yml`) starts with a job that reads which files a pull request changes and runs only the suites they reach: `tools/` runs Core and the bench, `family/` runs the Worker, web and end-to-end suites, and anything in `Assets/Scripts/Core/` (the engine the Lens, the server and the browser share) or the workflow itself runs everything. Docs-only and film-only changes run none. Every push to main and every manual run still runs all of them before Workers Builds deploys. The job summary lists what ran and why. Locally, `npm run test:changed` in `tools/` or `family/` asks vitest for just the test files whose imports reach a file changed since `origin/main` (for example, a change to the try-a-round widget runs 4 of the 14 web test files and no server tests).
+**Only what a change affects.** CI (`.github/workflows/ci.yml`) starts with a job that reads which files a pull request changes and runs only the suites they reach: `tools/` or `Assets/` runs Core, the bench and the Lens, `family/` runs the Worker, web and end-to-end suites, and anything in `Assets/Scripts/Core/` (the engine the Lens, the server and the browser share) or the workflow itself runs everything. Docs-only and film-only changes run none. Every push to main and every manual run still runs all of them before Workers Builds deploys. The job summary lists what ran and why. Locally, `npm run test:changed` in `tools/` or `family/` asks vitest for just the test files whose imports reach a file changed since `origin/main` (for example, a change to the try-a-round widget runs 4 of the 14 web test files and no server tests).
 
 The **contract test** runs the real engine with the simulated players through every preset × far board × warm-up and checks each session passes the server's validator and fits in 64 KB, so the Lens and Purna Family can't drift apart.
 
@@ -89,12 +101,14 @@ API coverage:
 
 ## 5. The Lens, by hand (after each change in Lens Studio)
 
-- [ ] Interactive Preview: from the seat, the start card and the middle of the table are in view with the head straight.
+The whole list is in `docs/laptop/LENS-CHECK.md`. The short one:
+
+- [ ] Interactive Preview: from the seat, the words, the buttons and the middle of the table are in view together.
 - [ ] Turning left with right-drag brings the left lamps into view; turning back hides them.
 - [ ] No text, score or timer appears during the task.
 - [ ] The bell clearly comes from the left (headphones).
 - [ ] The broken rims are readable at 65 cm; nothing is dark.
-- [ ] The report reads easily; the buttons are big.
+- [ ] The flower and its two counts are in view together, and read easily.
 
 ## 6. What tests can't tell
 

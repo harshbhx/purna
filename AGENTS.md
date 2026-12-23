@@ -5,7 +5,7 @@ Purna is practice for spatial neglect after a stroke. One engine runs it in a br
 ## Where things are
 - `Assets/Scripts/Core/`: pure TypeScript logic (layout, hints, metrics, report). **Done and tested. CLAD must use `PurnaEngine` and never reimplement it.**
 - `Assets/Scripts/*.ts` (outside Core): Lens components, built by CLAD in Lens Studio (`docs/14-LENS.md`).
-- `tools/`: vitest for Core + the patient bench. `family/`: the Worker, migrations, web app, tests.
+- `tools/`: vitest for Core + the patient bench, and for the Lens's own scripts against a stand-in for Lens Studio (`tools/lens`). `family/`: the Worker, migrations, web app, tests.
 - `docs/`: requirements, design, architecture, testing, research, feedback. `devpost/`: how the first version was planned and shown, kept as it was; its `design-brief.md` is still the brief CLAD builds from.
 
 ## Rules

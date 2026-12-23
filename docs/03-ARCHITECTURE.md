@@ -28,14 +28,16 @@ purna/                                  ← the Lens Studio project folder = the
 │   │   │   ├── Metrics.ts              per-field results, head stats
 │   │   │   ├── Report.ts               session JSON, summary sentence, Logger line
 │   │   │   ├── Next.ts                 suggestNext(): next session's level and hint delay
+│   │   │   ├── Flower.ts               a round as a flower: one petal for each whole thing, in its direction
+│   │   │   ├── Look.ts                 look and hold, for anyone who can't pinch
 │   │   │   └── PurnaEngine.ts          the one object the Lens talks to
-│   │   ├── PurnaController.ts          ← CLAD: feeds the engine, draws its output
-│   │   ├── FieldView.ts, DiyaView.ts, BeamView.ts, HintAudio.ts,
-│   │   ├── ReplayView.ts, SetupPanel.ts, ReportCard.ts, FamilySender.ts
-│   │   └── Debug/PurnaSelfTest.ts, Debug/PurnaDemoDirector.ts   (off by default)
-│   ├── Audio/                          light, tick, bell, ui, replay .wav (original, from tools/scripts/sounds.ts)
-│   └── Tests/                          ← CLAD: LEAF scenarios c1–c5 (+ a1, a2)
-├── tools/                              ← Node tests for Core (vitest) + patient bench
+│   │   ├── PurnaController.ts          the loop on the glasses: feeds the engine, draws its output
+│   │   ├── Kit.ts, Place.ts, Chooser.ts, ThingView.ts, BeamView.ts, ReplayView.ts, FlowerView.ts
+│   │   ├── Shapes.ts, Letters.ts, Models.ts, Data/   everything drawn, as plain numbers (no Lens calls)
+│   │   ├── Meshes.ts, Brand.ts, Things.ts, Keep.ts, Site.ts, FamilySender.ts
+│   │   └── Debug/PurnaSelfTest.ts, Demo*.ts   (off by default)
+│   └── Audio/                          light, tick, bell, ui, replay .wav (original, from tools/scripts/sounds.ts)
+├── tools/                              ← Node tests for Core and the Lens (vitest) + patient bench
 │   ├── package.json, vitest.config.ts, tsconfig.json (Core, ES2019), tsconfig.test.json
 │   ├── test/*.test.ts, test/bench.ts
 │   └── scripts/bench-chart.ts         draws docs/img/bench.svg from the bench
@@ -111,7 +113,7 @@ export interface Item { id: number; space: Space; x: number; u: number;
 export interface Settings { seed: number; preset: "easy"|"standard"|"hard"|"dense"|"challenge"; hintDelayS: number;
   beamStart: number /*0..3*/; drift: boolean; far: boolean; share: boolean;
   driftS: number /*45*/; nearS: number /*90*/; farS: number /*60*/;
-  side: Side; theme: "lamps"|"cups"|"apples";
+  side: Side; theme: "lamps"|"flowers"|"cups"|"apples"|"biscuits";
   bisect: boolean; bisectS: number /*40*/;      // line-halving warm-up before the table
   large: boolean;                               // items ×1.3, gaps ×1.05, brighter, louder bell
   input: InputMode;                             // "dwell" = look to light (1.5 s)
@@ -218,38 +220,35 @@ Engine rules (match `01-PRD.md` L2–L14):
 
 ---
 
-## 4. Lens scene and components (CLAD builds these)
+## 4. Lens scene and components
+
+The scene file holds almost nothing: the camera, Snap's Interaction Kit, a stand-in table that marks the table's place while building (hidden when the Lens runs), and one object, `Purna`, with `PurnaController`. `Demo` and `Debug` are switched off. Everything else is made by scripts at run time:
 
 ```
-Scene
-├── Camera Object                        (Base Template)
-├── SpectaclesInteractionKit             (keep; delete SIKExamples)
-├── PreviewTable (stand-in)              70×45×2 cm box, light matte, hidden on device
-├── PreviewBoard (stand-in)              200×90×2 cm, hidden on device (add-on)
-└── Purna                                PurnaController
-    ├── Field                            FieldView: spawns Diya prefabs from engine.items()
-    ├── Beam                             BeamView: setLevel(0..3), pulse(), sweep()
-    ├── HintSpeaker                      AudioComponent (spatial) at (−35, −27, −65) + HintAudio
-    ├── Replay                           ReplayView: play(orderPositions, missedIds)
-    ├── SetupPanel                       UI Kit frame → engine settings → Start
-    ├── ReportCard                       UI Kit frame: 4 tiles + Replay / Send to family / Done
-    ├── FamilySender                     InternetModule fetch → /api/v1/sessions
-    └── Debug (disabled)                 PurnaSelfTest, PurnaDemoDirector
-Prefab Diya = clay mesh (whole | chipped-left | chipped-right) + Flame (disabled) + Collider + SIK Interactable + DiyaView
+Purna                          PurnaController
+Table                          where the person put it, turned to them once
+├── Shelf                      Kit.ts: the title, the line and the buttons, past the far edge
+├── Front                      Chooser, the lesson or FlowerView, where they're easiest to see with the words
+└── Round                      ThingView × 16 to 40, BeamView, ReplayView, one corner button
 ```
 
-`PurnaController` per frame:
-1. `yaw = yawOverrideDeg ?? yawFromForward(camera.back.x, camera.back.z)`.
-2. `f = engine.tick(getTime(), yaw)`.
-3. If `f.phaseChanged`: FieldView rebuilds from `engine.items(...)`; show/hide stand-ins; on `replay` call ReplayView with `engine.replay()`; then ReportCard.
-4. `BeamView.setLevel(f.beamLevel)`. If `f.cue === "hint1"`: `HintAudio.play()` + `BeamView.pulse(2)`. If `"hint2"`: `BeamView.sweep(3)`.
-5. Drift: move drift diyas to `f.drift[i].x`; flicker the one with `flicker: true`.
+**The loop** is `PurnaController.screen`: `place` → `choose` → `learn` (once) → `round` ⇄ `paused` → `replay` → `feel` → `flower` (or `rest`, when dizzy) → `choose` again, or `bye`. If the first screen can't be made, a plain round starts by itself, so there's always something to practise with.
 
-On a SIK trigger on a diya: `kind = engine.pinch(getTime(), id, yaw)` → `lit`: DiyaView.light() + tone; `chipped`: tick sound; `revisit`: nothing.
+**In a round, every frame:**
+1. `yaw` = the head's direction from straight at the table (`yawFromForward`, less the way the table faces), or `yawOverrideDeg` in tests.
+2. `f = engine.tick(now(), yaw)`.
+3. `BeamView.setLevel(f.beamLevel)`. On `hint1`: the bell and two swells of the light, as far as the cue mode allows; on `hint2`: the light goes to the middle and back. Each shows its words.
+4. When the phase turns to `replay`, `ReplayView` plays `engine.replay()` and `engine.attention()`.
 
-On report: `json = engine.report(new Date().toISOString(), newSessionId())`; `print(logLine(json))`; fill tiles; if `settings.share`, show Send to family.
+**A pinch** (or a look held on something) calls `engine.pinch(t, id, yaw, hand)`: `lit` → `ThingView.find()`, `chipped` → a tick, `revisit` → nothing.
 
-**Inputs for tests** on `PurnaController`: `yawOverrideDeg: number` (NaN = off), `seed: number`, `autoStart: boolean`, `fastHints: boolean` (hint delay 1 s, for LEAF speed). Public `getState()` returns `{ phase, beamLevel, hint1Count, hint2Count, items, litIds, lastCue }` for LEAF.
+**After "How did that feel?"** `engine.report()` makes the session: one line in the Logger, kept for *Send to family*, and its flower from `Core/Flower.ts`.
+
+**What stands for each thing** is one table, `Meshes.ts`: the model from Blender in `Data/Models.ts`, or the shape made in code. Both are plain triangles in the same format, so either can stand in for the other.
+
+**Snap's Interaction Kit** does all the pointing and pinching: a button or a thing is a collider and an `Interactable`. Nothing is destroyed inside one of its events; it waits for the next frame.
+
+**For tests** `PurnaController` has `useYawOverride` and `yawOverrideDeg`, `seed`, `autoStart`, `showIntro`, `fastHints` (hints after 1 s) and `lookOverride`; `getState()` says everything that's on the glasses, as words and numbers.
 
 ---
 
@@ -294,7 +293,7 @@ Printed to the Logger as one line `PURNA_SESSION {json}` and POSTed to Purna Fam
 
 Field definitions:
 - `settings.side` (optional; older builds leave it out, meaning `"L"`): the neglected side, `"L"` | `"R"`. Hints, the beam and the warm-up point there; every measure below is the same either way, so left and right sessions compare directly. The summary's last clause names the turn toward that side.
-- `settings.theme` (optional; absent means `"lamps"`): what sits on the table, `"lamps"` | `"cups"` | `"apples"`. Only the look changes: whole vs chipped lamps, whole vs chipped cups, whole vs bitten apples, with the gap on the left or right exactly as before.
+- `settings.theme` (optional; absent means `"lamps"`): what sits on the table, `"lamps"` | `"flowers"` | `"cups"` | `"apples"` | `"biscuits"`. Only the look changes: chipped lamps and cups, daisies with torn petals, bitten apples and biscuits, with the gap on the left or right exactly as before.
 - `events[].r`: `lit` | `chipped` | `revisit`. `t` = seconds since that task started.
 - `leftHits/rightHits`: lit whole diyas per side; `*Total`: whole diyas per side.
 - `fpChipLeft/Right`: chipped diyas pinched, by the side the **gap** is on (object-centred).
@@ -497,7 +496,7 @@ Charts are drawn as SVG by React: left is always marigold's family and right vio
 
 - `tools/`: vitest on Core + patient bench + sounds (each WAV checked against 02-DESIGN §6 and byte for byte against the committed file), coverage ≥ 85% on `Assets/Scripts/Core`.
 - `family/`: vitest 4 with `@cloudflare/vitest-plugin` (the renamed `vitest-pool-workers`): real Worker + local D1, migrations applied in setup; jsdom unit tests for the browser code; Playwright end-to-end in Chrome.
-- LEAF scenarios in `Assets/Tests` run in Lens Studio (not in CI).
+- The Lens: its own scripts run in `tools/` against a stand-in for Lens Studio (`tools/lens`), in CI; `PurnaSelfTest` runs inside Lens Studio, by hand (`06-TESTING.md` §3).
 - `.github/workflows/ci.yml`: every suite on push to `main` and on PRs, read-only permissions, coverage in the job summary, stale-artifact checks for the bench chart and demo data.
 - **CD is Cloudflare Workers Builds:** the Worker `purna-family` is connected to this repo (root `family/`, production branch `main`). Every push to `main` runs `npm run build`, then a deploy command that writes the D1 id from the build variable `PURNA_D1_DATABASE_ID` into `wrangler.toml`, applies D1 migrations and runs `wrangler deploy`. No Cloudflare keys live in GitHub. `.github/workflows/live.yml` then checks the live site (health, every page, security headers) after each push and daily. The Lens has no CD: it ships from Lens Studio.
 - **Saved versions:** `family/versions/hackathon` is the site as it was entered in the hackathon, built once and served at `/hackathon` with a bar back to today's site. `family/versions/live` holds one word, `today` or a saved version's name; the build turns anything but `today` into redirects from every page to that version. The "Switch the live version" workflow changes that word. How to open, switch and save: [`family/versions/README.md`](../family/versions/README.md).

@@ -43,9 +43,8 @@ say "Opening Purna in $(basename "$app" .app)"
 open -a "$app" "$DIR/purna.esproj"
 cat <<'EOF'
 
-  Purna is open. Press Preview: a whole session plays by itself (the right half, the bell from the
-  left, the head turn, the replay and the report). To play it yourself, select DemoDirector in the
-  Scene Hierarchy and untick autoRun; in Interactive Preview, right-drag turns your head and a click
-  is a pinch.
+  Purna is open. Press Preview. A click is a pinch, and right-drag turns your head: look down at the
+  table, click to place it, choose what stands on it, and press Start. Find the whole ones; if you
+  stop, a bell rings from the left. To watch a round play by itself, switch the object Demo on.
   No glasses needed. Purna is a practice tool, not a medical device.
 EOF
