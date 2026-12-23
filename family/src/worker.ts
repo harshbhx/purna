@@ -4,6 +4,8 @@
 import { handleApi, type Env } from "./api";
 import { cleanup } from "./cleanup";
 
+export { WatchRoom } from "./room";
+
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);

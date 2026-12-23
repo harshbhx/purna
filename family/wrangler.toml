@@ -55,6 +55,23 @@ namespace_id = "26014"
   limit = 10
   period = 60
 
+[[ratelimits]]
+name = "ALONG_LIMIT"
+namespace_id = "26015"
+  [ratelimits.simple]
+  limit = 10
+  period = 60
+
+# The rooms for watching a round along (src/room.ts). Once this has been deployed, Cloudflare can't roll the Worker back to a
+# version from before it: go back by deploying older code with this class still in it.
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "WatchRoom"
+
+[exports.WatchRoom]
+type = "durable-object"
+storage = "sqlite"
+
 # Daily retention clean-up at 03:17 UTC (src/cleanup.ts).
 [triggers]
 crons = ["17 3 * * *"]

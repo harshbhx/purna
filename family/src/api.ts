@@ -9,6 +9,8 @@ import { callerIp, enforce, RETRY_AFTER_S, type RateLimiter } from "./lib/limits
 import { petalsOf } from "./lib/petals";
 import { foundAlone, playedWith } from "./lib/round";
 import { cleanEmail, cleanName, cleanNote, cleanNoticed, NOTICED, validateSession, validDeviceId } from "./lib/validate";
+import { newRoom, type WatchRoom } from "./room";
+import { CLOSED } from "../web/src/lib/along";
 
 export interface Env {
   DB: D1Database;
@@ -22,6 +24,10 @@ export interface Env {
   NOTE_LIMIT: RateLimiter;
   /** 10 changes a minute per caller IP to the "tell me when it's ready" list, and 10 reports about a headset. */
   NOTIFY_LIMIT: RateLimiter;
+  /** 10 a minute per caller IP, for each of: making a room to watch along in, coming back to one's own, and joining one. */
+  ALONG_LIMIT: RateLimiter;
+  /** The rooms for watching a round along (room.ts), each found by its letters. */
+  ROOMS: DurableObjectNamespace<WatchRoom>;
 }
 
 export const API_VERSION = "1.0.0";
@@ -562,6 +568,39 @@ async function postHeadset(req: Request, env: Env): Promise<Response> {
   return json(201, { ok: true });
 }
 
+// ---------- watching a round along ----------
+
+/** Makes a room for this sitting. The letters are for whoever may watch, the key only for the page that plays. */
+async function postAlong(req: Request, env: Env): Promise<Response> {
+  const ip = callerIp(req);
+  if (ip) await enforce(env.ALONG_LIMIT, `make:${ip}`);
+  const key = newSecret(), print = await sha256(key);
+  for (let i = 0; i < 4; i++) {
+    const room = newRoom(), until = await env.ROOMS.getByName(room).open(print);
+    if (until) return json(201, { room, key, until: new Date(until).toISOString() });
+  }
+  throw new HttpError(503, "busy", "Couldn't make a room. Try again.");
+}
+
+const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/;
+/** A line into a room, for the page that plays (`own`) or for one that watches. */
+async function openLine(req: Request, room: string, own: boolean, env: Env): Promise<Response> {
+  if (req.headers.get("upgrade")?.toLowerCase() !== "websocket") throw new HttpError(426, "not_a_socket", "This address is for a WebSocket.");
+  // Browsers let any page open a line to any address, without asking first. They do say which page it was.
+  const from = req.headers.get("origin"), page = from && URL.canParse(from) ? new URL(from).hostname : "", here = new URL(req.url).hostname;
+  if (from && page !== here && !(LOCAL.test(page) && LOCAL.test(here))) throw new HttpError(403, "elsewhere", "Only Purna's own pages can watch along.");
+  const ip = callerIp(req);
+  if (ip && !(await env.ALONG_LIMIT.limit({ key: `${own ? "own" : "join"}:${ip}` })).success) {
+    // Said by closing the line, because a page can't read why one was refused.
+    const { 0: client, 1: server } = new WebSocketPair();
+    server.accept();
+    server.send(JSON.stringify({ k: "bye", why: CLOSED.often }));
+    server.close(CLOSED.often, "often");
+    return new Response(null, { status: 101, webSocket: client });
+  }
+  return env.ROOMS.getByName(room).fetch(req);
+}
+
 // ---------- router ----------
 
 export async function handleApi(req: Request, env: Env): Promise<Response> {
@@ -572,13 +611,16 @@ export async function handleApi(req: Request, env: Env): Promise<Response> {
   const isSessions = path === "/api/v1/sessions" || !!deviceNext;
   try {
     // A key or a round never crosses the internet in the open. (A copy being worked on answers on this computer's own address.)
-    if (url.protocol === "http:" && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(url.hostname)) throw new HttpError(403, "https_only", "Purna only answers over HTTPS.");
+    if (url.protocol === "http:" && !LOCAL.test(url.hostname)) throw new HttpError(403, "https_only", "Purna only answers over HTTPS.");
     if (path === "/api/v1/health" && m === "GET") return json(200, { ok: true, version: API_VERSION });
     if (isSessions && m === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
     if (isSessions && m === "POST") return await postSession(req, env);
     if (deviceNext && m === "GET") return await getDeviceNext(deviceNext[1], env);
     if (path === "/api/v1/pair" && m === "POST") return await postPair(req, env);
     if (path === "/api/v1/headsets" && m === "POST") return await postHeadset(req, env);
+    if (path === "/api/v1/along" && m === "POST") return await postAlong(req, env);
+    const line = /^\/api\/v1\/along\/([A-Z]{6})(\/own)?$/.exec(path);
+    if (line && m === "GET") return await openLine(req, line[1], !!line[2], env);
     if (path === "/api/v1/notify" && m === "POST") return await postNotify(req, env);
     if (path === "/api/v1/notify" && m === "DELETE") return await deleteNotify(req, env);
 
