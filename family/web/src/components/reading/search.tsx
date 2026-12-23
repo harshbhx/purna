@@ -5,6 +5,7 @@ import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type R
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { find } from "@/lib/find";
 import { mailto } from "@/lib/facts";
+import { whenLeft } from "@/lib/left";
 import type { Findable } from "@/lib/reading";
 import { cn } from "@/lib/utils";
 
@@ -21,10 +22,7 @@ export function HelpSearch({ floating = false, input, className }: { /** The ans
   const open = asked && !!list && !away;
   useEffect(() => {
     if (!floating || !open) return;
-    const out = (e: Event) => { if (!form.current?.contains(e.target as Node)) setAway(true); };
-    document.addEventListener("pointerdown", out);
-    document.addEventListener("focusin", out);
-    return () => { document.removeEventListener("pointerdown", out); document.removeEventListener("focusin", out); };
+    return whenLeft(form, () => setAway(true));
   }, [floating, open]);
   // Up and down walk through the answers, from the box and back to it.
   const walk = (e: KeyboardEvent) => {
