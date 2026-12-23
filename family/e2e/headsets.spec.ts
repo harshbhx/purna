@@ -277,7 +277,8 @@ for (const d of DEVICES) test.describe(d.name, () => {
 
   if (seesRoom && d.ownRoom === "clear") test(one("a lamp at the edge of clear lenses shows whole, or not at all"), async ({ page }, info) => {
     // Clear lenses show things only in the middle of what somebody sees. A whole lamp cut off by that edge would look like a broken one.
-    const { me, problems } = await toRound(page, info, d);
+    // Hints ring and don't shine, because the light of one would lie right where the lamp isn't.
+    const { me, problems } = await toRound(page, info, d, { settings: { practice: false, cueMode: "sound" } });
     const box = (it: Spot & { sizeCm: number }) => Promise.all(([[-0.5, 0, -0.5], [0.5, 0, -0.5], [-0.5, 0, 0.5], [0.5, 0, 0.5], [0, 0.45, 0], [0, 0.95, 0]] as V3[]).map(([x, y, z]) => me.onTable(it.x + x * it.sizeCm, y * it.sizeCm, it.u + z * it.sizeCm)));
     const ends = [...whole].sort((a, b) => a.x - b.x), looked = [ends[0], ends[ends.length - 1]];
     await step("the lamps at both ends show whole when they're looked at", async () => {
