@@ -61,6 +61,7 @@ export class Room {
   private bin: { dispose: () => void }[] = [];
   /** How far the sketch has come up, and the picture over it; -1 before there is any. */
   private came = -1; private real = -1; private gone = false;
+  private sketched: WebGLCubeRenderTarget | null = null;
 
   constructor(scene: Object3D, private renderer: WebGLRenderer, url: string | null) {
     const { x, floor, top, ahead, behind } = WALLS, box = new BoxGeometry(2 * x, top - floor, ahead + behind).translate(0, (top + floor) / 2, (behind - ahead) / 2);
@@ -103,7 +104,7 @@ export class Room {
   }
 
   private sketch() {
-    const into = this.cube(SKETCH), u = { uSide: { value: SIDES[0] as Matrix3 }, uAhead: { value: AHEAD } }, paint = this.paint(EVENING, u);
+    const into = this.sketched = this.cube(SKETCH), u = { uSide: { value: SIDES[0] as Matrix3 }, uAhead: { value: AHEAD } }, paint = this.paint(EVENING, u);
     SIDES.forEach((m, i) => this.jobs.push(() => {
       u.uSide.value = m;
       into.texture.mipmapsAutoUpdate = i === 5;
@@ -146,7 +147,9 @@ export class Room {
     if (this.came < 0) return;
     const u = this.mesh.material.uniforms;
     this.came = Math.min(1, this.came + dt / 2.6);
-    if (this.real >= 0) this.real = Math.min(1, this.real + dt / 3.2);
+    if (this.real >= 0 && this.real < 1) this.real = Math.min(1, this.real + dt / 3.2);
+    // Once the picture has taken over nobody sees the sketch again.
+    if (this.real === 1 && this.sketched) { this.sketched.dispose(); this.sketched = null; u.uSketch.value = null; }
     this.mesh.visible = true;
     u.uSeen.value = smooth(this.came);
     u.uReal.value = smooth(Math.max(0, this.real));
