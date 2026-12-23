@@ -77,9 +77,13 @@ export class Table {
   private inverse = new Matrix4(); private eye = new Vector3(); private look = new Vector3();
   private drawn = NaN;
   private quad: { scene: Scene; mesh: Mesh; camera: OrthographicCamera };
+  /** How the things themselves are drawn. */
+  private solid: ShaderMaterialParameters = {};
 
   /** `own`: their own table, seen through the headset. `adds`: through clear lenses, which can only add light to it. */
   constructor(private renderer: WebGLRenderer, private own: boolean, private calm: boolean, adds = false) {
+    // There things fade in over the light on the table, so they have to be drawn after it and laid over it.
+    if (adds) this.solid = { transparent: true, premultipliedAlpha: true };
     this.map = this.keep(new WebGLRenderTarget(224, 160, { type: HalfFloatType, minFilter: LinearFilter, magFilter: LinearFilter, depthBuffer: false }));
     this.u = {
       uVP: { value: new Matrix4() }, uEye: { value: new Vector3() }, uRight: { value: new Vector3(1, 0, 0) }, uUp: { value: new Vector3(0, 1, 0) },
@@ -94,7 +98,7 @@ export class Table {
     this.quad.mesh.frustumCulled = false;
     this.quad.scene.add(this.quad.mesh);
     this.light = this.paint(MAP_PASS);
-    this.clay = this.paint(SHAPES);
+    this.clay = this.paint(SHAPES, this.solid);
     this.top();
     const see: ShaderMaterialParameters = { transparent: true, premultipliedAlpha: true, depthWrite: false };
     this.flames = this.card(this.paint(FLAME, see, { uKind: { value: 0 } }), 6);
@@ -160,7 +164,7 @@ export class Table {
       for (const a of ["position", "normal", "uv"]) g.setAttribute(a, from.getAttribute(a));
       g.setIndex(from.getIndex());
       let paint = this.skins.get(theme);
-      if (!paint) this.skins.set(theme, (paint = this.paint(MODEL, { side: DoubleSide }, { uBase: { value: model.base }, uRelief: { value: model.relief }, uRough: { value: model.rough }, uWide: { value: model.wide }, uWhat: { value: WHAT[theme] } })));
+      if (!paint) this.skins.set(theme, (paint = this.paint(MODEL, { side: DoubleSide, ...this.solid }, { uBase: { value: model.base }, uRelief: { value: model.relief }, uRough: { value: model.rough }, uWide: { value: model.wide }, uWhat: { value: WHAT[theme] } })));
       return this.made_(key, this.batch(g, paint, 1));
     }
     if (theme === "mat") return null;
