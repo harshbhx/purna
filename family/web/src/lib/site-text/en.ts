@@ -124,6 +124,7 @@ export const en: SiteText = {
     links: {
       start: "Start a round", devices: "Devices", families: "For families", therapists: "For therapists", code: "Open your page", guides: "Guides", science: "Science", help: "Help centre", carers: "Guide for carers", safety: "Safety",
       about: "About", brand: "Brand and press", updates: "What’s new", contact: "Contact", source: "Source code", privacy: "Privacy", terms: "Terms", security: "Security", access: "Accessibility",
+      results: "Test results", pilot: "The first pilot", partners: "Partners and funders", trust: "Trust",
     },
   },
   missing: {

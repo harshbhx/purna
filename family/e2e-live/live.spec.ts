@@ -94,7 +94,7 @@ test("the example clinic", async ({ page, look }) => {
 });
 
 test("the headset's page, the guides, the help", async ({ page, look }) => {
-  for (const [path, name] of [["/xr", "headset"], ["/for-families", "families"], ["/for-therapists", "therapists"], ["/guides", "guides"], ["/docs", "help"], ["/science", "science"], ["/brand", "brand"]] as const) {
+  for (const [path, name] of [["/xr", "headset"], ["/for-families", "families"], ["/for-therapists", "therapists"], ["/guides", "guides"], ["/docs", "help"], ["/science", "science"], ["/brand", "brand"], ["/results", "results"], ["/pilot", "pilot"], ["/trust", "trust"], ["/partners", "partners"]] as const) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
     await page.waitForTimeout(700);

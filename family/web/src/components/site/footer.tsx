@@ -17,9 +17,9 @@ export function SiteFooter({ plain = false }: { plain?: boolean }) {
   const l = t.footer.links;
   const cols: { title: string; links: [string, string][] }[] = [
     { title: t.footer.product, links: [["/play", l.start], ["/family", l.code], ["/for-families", l.families], ["/for-therapists", l.therapists], ["/devices", l.devices]] },
-    { title: t.footer.learn, links: [["/guides", l.guides], ["/science", l.science], ["/docs", l.help], ["/docs/carers", l.carers], ["/docs/safety", l.safety]] },
-    { title: t.footer.company, links: [["/about", l.about], ["/updates", l.updates], ["/brand", l.brand], ["/about#contact", l.contact], [REPO, l.source]] },
-    { title: t.footer.legal, links: [["/docs/privacy", l.privacy], ["/docs/terms", l.terms], ["/docs/security", l.security], ["/docs/accessibility", l.access]] },
+    { title: t.footer.learn, links: [["/guides", l.guides], ["/science", l.science], ["/results", l.results], ["/docs", l.help], ["/docs/carers", l.carers], ["/docs/safety", l.safety]] },
+    { title: t.footer.company, links: [["/about", l.about], ["/pilot", l.pilot], ["/partners", l.partners], ["/updates", l.updates], ["/brand", l.brand], ["/about#contact", l.contact], [REPO, l.source]] },
+    { title: t.footer.legal, links: [["/trust", l.trust], ["/docs/privacy", l.privacy], ["/docs/terms", l.terms], ["/docs/security", l.security], ["/docs/accessibility", l.access]] },
   ];
   return (
     <>
