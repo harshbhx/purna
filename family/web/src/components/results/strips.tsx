@@ -24,9 +24,9 @@ function Chart({ s, m, children }: { s: Spread; m: Measure; children: ReactNode 
   return (
     <figure id={`m-${s.id}`} className="rs m-0">
       <figcaption><h3 className="display m-0 text-[25px] leading-[1.12] text-balance">{m.name}</h3><p className="m-0 mt-2 max-w-[44ch] text-[17px] leading-[1.48] text-muted-foreground">{children}</p></figcaption>
-      <div role="img" aria-label={`${m.name}. ${NAMES.map((p, i) => `${p.title}: ${say(s.usual[i][2], m)} in the middle, half the rounds from ${say(s.usual[i][1], m)} to ${say(s.usual[i][3], m)}`).join(". ")}.`} className="mt-4">
+      <div role="img" aria-label={`${m.name}. ${NAMES.map((p, i) => `${p.title}: ${say(s.usual[i][2], m)} in the middle, half the rounds from ${say(s.usual[i][1], m)} to ${say(s.usual[i][3], m)}`).join(". ")}.`} className="rs-bars mt-4">
         {NAMES.map((p, i) => <div key={p.id} className={cn("rs-row", s.typical[i] >= CAUGHT && "rs-caught")}><span>{p.short}</span><Bars counts={s.counts[i]} /><span className="rs-mid">{say(s.usual[i][2], m)}</span></div>)}
-        <div className="rs-row rs-axis"><span /><span className="relative block h-6">{m.ticks.map(([v, words], i) => <span key={v} className={cn("absolute top-0.5 whitespace-nowrap", i === 1 && "-translate-x-1/2", i === 2 && "right-0")} style={i === 1 ? { left: `${at(v)}%` } : undefined}>{words}</span>)}</span><span /></div>
+        <div className="rs-row rs-axis"><span /><span className="relative block h-6">{m.ticks.map(([v, words], i) => <span key={v} className={cn("absolute top-0.5 whitespace-nowrap", i === m.ticks.length - 1 ? "right-0" : i > 0 && "-translate-x-1/2")} style={i > 0 && i < m.ticks.length - 1 ? { left: `${at(v)}%` } : undefined}>{words}</span>)}</span><span /></div>
       </div>
     </figure>
   );

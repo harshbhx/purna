@@ -19,7 +19,7 @@ export const MEASURES: Measure[] = [
   { id: "coc", name: "Centre of Cancellation", short: "Centre of Cancel\u00adlation", ticks: [[-0.7, "left"], [0, "0"], [0.7, "right"]] },
   { id: "gapLeft", name: "Broken ones touched, gap on their left", short: "Broken, gap left", ticks: [[0, "0"], [3, "3"], [6, "6 of 6"]] },
   { id: "gapRight", name: "Broken ones touched, gap on their right", short: "Broken, gap right", ticks: [[0, "0"], [3, "3"], [6, "6 of 6"]] },
-  { id: "start", name: "Where the search began", short: "Where it began", ticks: [[-1, "left"], [0, "middle"], [1, "right"]] },
+  { id: "start", name: "Where the search began", short: "Where it began", ticks: [[-1, "left"], [1, "right"]] },
   { id: "turn", name: "Furthest turn to the left", short: "Furthest turn", ticks: [[8, "8°"], [28, "28°"], [48, "48°"]], unit: "°" },
   { id: "extra", name: "Extra time for each find on the left", short: "Extra time", ticks: [[-5, "−5 s"], [0, "0"], [8, "+8 s"]], unit: "\u00a0s" },
   { id: "hints", name: "Hints needed", short: "Hints needed", ticks: [[0, "0"], [4, "4"], [8, "8"]] },
