@@ -29,12 +29,12 @@ function Field({ cols, className }: { cols: number; className?: string }) {
   const n = FACTS.emails, lit = litLamps(n, FACTS.repliers, cols), rows = Math.ceil(n / cols), W = 10.4, H = cols > 10 ? 11.6 : 9.8;
   return (
     <svg viewBox={`0 0 ${cols * W} ${rows * H}`} role="img" aria-label={`${n} small clay lamps. ${FACTS.repliers} of them are lit.`} className={cn("h-auto w-full overflow-visible", className)}>
-      <defs><radialGradient id={`pa-glow-${cols}`}><stop offset="0" stopColor="#ffb11a" stopOpacity=".55" /><stop offset="1" stopColor="#ffb11a" stopOpacity="0" /></radialGradient></defs>
-      {Array.from({ length: n }, (_, i) => (
-        <g key={i} transform={`translate(${(i % cols) * W + W / 2} ${Math.floor(i / cols) * H + H * 0.62})`} data-lit={lit.has(i) || undefined}>
-          {lit.has(i) ? <><circle cy="-1.4" r="8.5" fill={`url(#pa-glow-${cols})`} /><path d={BOWL} fill="#e8742f" /><path d={OPEN} fill="#ffc45c" /><path d={FLAME} fill="#ffb11a" /></> : <><path d={BOWL} fill="#6b4654" /><path d={OPEN} fill="#38202f" /></>}
-        </g>
-      ))}
+      <defs>
+        <radialGradient id={`pa-glow-${cols}`}><stop offset="0" stopColor="#ffb11a" stopOpacity=".55" /><stop offset="1" stopColor="#ffb11a" stopOpacity="0" /></radialGradient>
+        <g id={`pa-lit-${cols}`}><circle cy="-1.4" r="8.5" fill={`url(#pa-glow-${cols})`} /><path d={BOWL} fill="#e8742f" /><path d={OPEN} fill="#ffc45c" /><path d={FLAME} fill="#ffb11a" /></g>
+        <g id={`pa-dark-${cols}`}><path d={BOWL} fill="#6b4654" /><path d={OPEN} fill="#38202f" /></g>
+      </defs>
+      {Array.from({ length: n }, (_, i) => <use key={i} href={`#pa-${lit.has(i) ? "lit" : "dark"}-${cols}`} x={((i % cols) * W + W / 2).toFixed(1)} y={(Math.floor(i / cols) * H + H * 0.62).toFixed(1)} />)}
     </svg>
   );
 }
