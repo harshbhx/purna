@@ -83,7 +83,7 @@ See [Accessibility](accessibility.md) for what these checks can't catch.
 ## What only people and real devices can show
 
 - **Whether people with neglect can use it safely and comfortably, at home.** That's the one question of the [first pilot](/pilot), now in preparation.
-- **How it feels on real glasses, or in a real headset.** Both versions are tested in simulators, and waiting for the real thing.
+- **How it feels on real glasses, or in a real headset.** Both versions are waiting for their first test on the real thing.
 - **Whether Purna's measures agree with standard assessments,** and whether practice changes anything in daily life. Those take bigger studies.
 
 [Evidence and limits](evidence.md#what-comes-next) says what comes first, and what after that.

@@ -182,7 +182,7 @@ export const en: SiteText = {
       { t: "Tablet", b: "The easiest to share. Stand it on the table between you." },
       { t: "Laptop or computer", b: "The biggest view. Look around with the mouse, or switch on the camera and turn your head: the table follows. Headphones help you hear where the bell comes from." },
     ],
-    soonH: "Coming soon", soonB: "The Quest and SPECS versions are built, and run in the makers’ own simulators. We’ll call each one ready once we’ve tested it on the real thing.",
+    soonH: "Coming soon", soonB: "The Quest and SPECS versions are built, and the Quest one runs in Meta’s own simulator. We’ll call each one ready once we’ve tested it on the real thing.",
     tryH: "Have a headset already?", tryB: "You can open the early version in the headset’s browser. Please tell us what works and what doesn’t. Don’t use it with someone who has neglect yet.", tryCta: "Open the early version",
     marks: "Meta Quest and Meta VR Glasses are products of Meta. SPECS are made by Snap. Galaxy XR is made by Samsung. Purna isn’t affiliated with or endorsed by any of them.",
     views: { quest: "The headset version, running in a simulated Meta Quest 3, over a photo of a room.", specs: "The glasses version, drawn from its own code. Not a photo through the glasses." },

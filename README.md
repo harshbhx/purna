@@ -75,7 +75,7 @@ We'll call each one ready once we've tested it on the real thing. [Tell me when 
 
 **We know** that it works today in any modern browser, that it scores a search the way published tests do, and that it tells simulated ways of searching apart. Hundreds of automatic tests check every change before it goes live.
 
-**We don't know** whether practising with Purna helps in daily life. Past treatments have mostly not worked well, and it takes studies to tell. We also don't know how it feels on a real headset: that version runs in the makers' own simulators, and waits for its first test on the real thing.
+**We don't know** whether practising with Purna helps in daily life. Past treatments have mostly not worked well, and it takes studies to tell. We also don't know how it feels on a real headset: that version runs in Meta's own simulator, and waits for its first test on the real thing.
 
 **In preparation:** the first pilot. It asks one thing: can people with neglect use Purna safely and comfortably, at home, with their family beside them? It needs a clinic to lead it. If you treat neglect, read [the plan](https://purna.byharsh.cv/pilot) or the [five-minute briefing](https://purna.byharsh.cv/docs/clinicians), or write to [harshbhx@gmail.com](mailto:harshbhx@gmail.com).
 
