@@ -27,7 +27,7 @@ You make Purna work: you set it up, you sit nearby, and you keep it gentle. This
 
 ## During a round
 
-- **Stay close, and stay quiet.** If they get stuck, a bell rings and light comes from the side they miss. Don't point, and don't say "there's one on the left": finding it is the practice.
+- **Stay close, and stay quiet.** Purna reads each step aloud, so you don't have to. If they get stuck, a bell rings and light comes from the side they miss. Don't point, and don't say "there's one on the left": finding it is the practice.
 - **Pause** stops everything, the clock included. **Finish here** ends the round early, and that's fine.
 - **Upset?** Stop. A short round that ends well is better than a long one that doesn't.
 
@@ -69,6 +69,7 @@ Purna picks how much there is to find from how the last rounds went. Keep the re
 | Setting | When it helps |
 |---|---|
 | **Large and clear** | Small things are hard to see, or the bell is hard to hear |
+| **Read aloud** | On from the start: a voice says each step, for anyone who finds reading hard. Off, if it's one sound too many |
 | **Look to pick** | Tapping is hard. Resting on one for 1.5 seconds picks it |
 | **Simple drawing** | They use a screen reader or a switch, or the picture is too much |
 | **One plain line at the end** | The result is a lot to take in |

@@ -15,17 +15,19 @@ export interface PlaySettings {
   bisect: boolean; dwell: boolean; large: boolean;
   cueMode: CueMode; adaptive: boolean; alertTone: boolean; bellVolume: BellVolume;
   hand: HandChoice; simple: boolean; neglect: FeelLevel;
+  /** Read the words of a round aloud. */
+  aloud: boolean;
 }
 
 export const USUAL: PlaySettings = {
   level: "auto", side: "L", theme: "lamps", view: "table", practice: true, bisect: false, dwell: false, large: false,
-  cueMode: "both", adaptive: true, alertTone: false, bellVolume: "normal", hand: "either", simple: false, neglect: "off",
+  cueMode: "both", adaptive: true, alertTone: false, bellVolume: "normal", hand: "either", simple: false, neglect: "off", aloud: true,
 };
 const CHOICES: { [K in keyof PlaySettings]: readonly PlaySettings[K][] } = {
   level: ["auto", "easy", "standard", "hard", "dense"], side: ["L", "R"], theme: THEMES, view: ["table", "drawing"],
   practice: [true, false], bisect: [true, false], dwell: [true, false], large: [true, false], cueMode: ["both", "sound", "light"],
   adaptive: [true, false], alertTone: [true, false], bellVolume: ["soft", "normal", "loud"], hand: ["L", "R", "either"], simple: [true, false],
-  neglect: ["off"],
+  neglect: ["off"], aloud: [true, false],
 };
 const KEY = "purna.settings";
 

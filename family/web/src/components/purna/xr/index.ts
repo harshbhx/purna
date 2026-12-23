@@ -12,7 +12,9 @@
 import { AudioContext as ThreeAudioContext, Color, Group, PerspectiveCamera, Quaternion, Scene, SRGBColorSpace, Vector3, WebGLRenderer } from "three";
 import type { PurnaEngine } from "../../../../../../Assets/Scripts/Core/PurnaEngine";
 import { DWELL_S, NEAR_FIELD, type Comfort, type Hand, type Theme, type Side } from "../../../../../../Assets/Scripts/Core/PurnaTypes";
+import type { Lang } from "@/lib/lang";
 import type { SessionJson } from "@/lib/types";
+import { Voice } from "@/lib/voice";
 import { after, type Screen, type Step } from "@/lib/xr-flow";
 import { headingOf, headYawDeg, placeInFront, shelfFrame, tableFrame, tableMatrix, wrap, type Placement } from "@/lib/xr-math";
 import { meetsBall } from "./aim";
@@ -52,6 +54,8 @@ export interface XrOptions {
   mode: XrMode;
   sounds: { bell: string; light: string; tick: string };
   words: XrWords;
+  /** The language it reads aloud in. */
+  lang: Lang;
   /** A page element to show over a phone's camera view (WebXR DOM overlay), where the device supports it. */
   overlay?: HTMLElement | null;
   /** The settings as they stand now: asked again before every round. */
@@ -177,6 +181,9 @@ async function run(session: XRSession, o: XrOptions): Promise<XrHandle> {
   }
 
   // ---- what's said ------------------------------------------------------------------------------------------------
+  // Read out as well as shown, from no side in particular: the voice is in both ears, like someone sitting with them.
+  const voice = new Voice(() => { try { const context = ThreeAudioContext.getContext() as AudioContext; return { context, out: context.destination }; } catch { return null; } }, o.lang);
+  const aloud = (...lines: string[]) => { if (set.aloud) voice.say(...lines); };
   let spoken: ShelfSpec = {}, spokenUntil = Infinity, said = 0, strayed = -1, lastStatus = "";
   /** Puts words on the shelf. `tops`: the highest edges in front of it, in the table's centimetres, for it to hang clear of. */
   function say(spec: ShelfSpec, forS = Infinity, tops: { y: number; z: number }[] = []) {
@@ -199,7 +206,8 @@ async function run(session: XRSession, o: XrOptions): Promise<XrHandle> {
     lastStatus = key;
     o.onStatus(s);
   }
-  const sayPlace = () => { said = headingOf(headQ); strayed = -1; say({ title: w.place, line: set.dwell || hitSource ? w.placeHow : w.placeOutline }); };
+  const sayPlace = () => { said = headingOf(headQ); strayed = -1; say({ title: w.place, line: placeLine() }); };
+  const placeLine = () => (set.dwell || hitSource ? w.placeHow : w.placeOutline);
   const sayChoice = () => say(set.theirs ? { title: w.theirs, pills: [{ id: "start", label: w.start, main: true }] }
     : { title: w.choose, pills: [{ id: "start", label: w.start, main: true }, { id: "side", label: set.side === "R" ? w.right : w.left, above: w.miss }], middle: "start", easy: noticed(set.side) }, Infinity, choosing.tops);
 
@@ -219,17 +227,17 @@ async function run(session: XRSession, o: XrOptions): Promise<XrHandle> {
     if (from === "learn") { lesson.hide(t); o.change({ learned: true }); }
     if (from === "flower") { flower.sink(); round = null; }
     switch (screen) {
-      case "place": sayPlace(); break;
-      case "choose": set = o.set(); choosing.show(t, set.theme, set.side, set.theirs); sayChoice(); break;
-      case "learn": lesson.show(t, set.theme, set.side); say({ pair: noticed(set.side) > 0 ? [w.broken, w.whole] : [w.whole, w.broken], pills: [{ id: "ok", label: w.ok, main: true }] }, Infinity, lesson.tops); break;
+      case "place": sayPlace(); aloud(w.place, placeLine()); break;
+      case "choose": set = o.set(); choosing.show(t, set.theme, set.side, set.theirs); sayChoice(); aloud(set.theirs ? w.theirs : w.choose); break;
+      case "learn": lesson.show(t, set.theme, set.side); say({ pair: noticed(set.side) > 0 ? [w.broken, w.whole] : [w.whole, w.broken], pills: [{ id: "ok", label: w.ok, main: true }] }, Infinity, lesson.tops); aloud(w.whole, w.broken); break;
       case "round":
-        if (from === "paused") { round?.e.resume(t); quiet(); } else { begin(t); say({ title: w.find[set.theme], line: w.how(set.theme) }, FIND_S); }
+        if (from === "paused") { round?.e.resume(t); quiet(); } else { begin(t); say({ title: w.find[set.theme], line: w.how(set.theme) }, FIND_S); aloud(w.find[set.theme], w.how(set.theme)); }
         break;
-      case "paused": round?.e.pause(t); table.cue = "none"; say({ title: w.paused, pills: [{ id: "on", label: w.on, main: true }, { id: "finish", label: w.end }], middle: "on", easy: noticed(set.side) }); break;
-      case "feel": endRound(t); quiet(); break;                                               // the question comes a moment later, once the last lamp has caught
-      case "dizzy": say({ title: w.stop, line: w.stopB }); break;
-      case "flower": quiet(); if (kept) flower.grow(kept, t + 0.45, placement ? eye.y - tableNow.elements[13] : 40); break;
-      case "done": quiet(); break;
+      case "paused": round?.e.pause(t); table.cue = "none"; voice.hush(); say({ title: w.paused, pills: [{ id: "on", label: w.on, main: true }, { id: "finish", label: w.end }], middle: "on", easy: noticed(set.side) }); break;
+      case "feel": endRound(t); voice.hush(); quiet(); break;                                               // the question comes a moment later, once the last lamp has caught
+      case "dizzy": say({ title: w.stop, line: w.stopB }); aloud(w.stop, w.stopB); break;
+      case "flower": voice.hush(); quiet(); if (kept) flower.grow(kept, t + 0.45, placement ? eye.y - tableNow.elements[13] : 40); break;
+      case "done": voice.hush(); quiet(); break;
     }
   }
 
@@ -254,6 +262,7 @@ async function run(session: XRSession, o: XrOptions): Promise<XrHandle> {
     const rest = o.restDue(), tired = s.comfort === "tired", stop = rest || tired, main = stop ? "done" : "again";
     const pills = [{ id: "done", label: w.done, main: stop }, { id: "again", label: w.again, main: !stop }];
     say({ title: w.result(s), line: rest ? w.rest : tired ? w.thanks : undefined, pills, middle: main, easy: noticed(set.side) });
+    aloud(...w.resultAloud(s), ...(rest ? [w.rest] : tired ? [w.thanks] : []));
   }
 
   // ---- pointing and pressing --------------------------------------------------------------------------------------
@@ -328,10 +337,11 @@ async function run(session: XRSession, o: XrOptions): Promise<XrHandle> {
 
     // Time passes, and what it brings.
     if (screen === "place") place(t, dt, xf);
-    if (screen === "round" && round && placement && round.tick(t, headYawDeg(headQ, placement), (words) => say({ title: words }, BELL_S))) go("over");
+    if (screen === "round" && round && placement && round.tick(t, headYawDeg(headQ, placement), (words) => { voice.hush(); say({ title: words }, BELL_S); })) go("over");      // the bell is heard on its own
     if (screen === "feel" && !spoken.title && round && t - since > (round.found === round.whole ? 1.4 : 0.35)) {
       const q = (id: Comfort, label: string): PillSpec => ({ id, label, feel: id });
       say({ title: w.feel, pills: [q("fine", w.good), q("tired", w.tired), q("dizzy", w.dizzy)] });
+      aloud(w.feel, w.good, w.tired, w.dizzy);
     }
     if (screen !== "flower") told = false;
     else if (!told && kept && flower.ready(t)) { told = true; sentence(kept); }
@@ -404,6 +414,7 @@ async function run(session: XRSession, o: XrOptions): Promise<XrHandle> {
     // Closed in the middle of a round: it still counts, as far as it got.
     if (screen === "round" || screen === "paused") endRound(now());
     stage.sound.stop();
+    voice.hush();
     for (const x of [table, flower, flat, slabs, over, cursors, pointing, hands, evening, sheet]) x?.dispose();
     renderer.dispose();
     renderer.forceContextLoss();                  // a headset's memory is small: give it back now, not whenever

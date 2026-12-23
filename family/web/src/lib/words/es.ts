@@ -213,6 +213,7 @@ export const play: PlayText = {
   fineB: "Muy bien.", tiredB: "Gracias por decirlo. Ahora descansa. La próxima ronda será del mismo nivel.",
   dizzyB: "Déjalo por hoy, y siéntate o recuéstate hasta que se pase. Si es repentino o fuerte, o viene con debilidad, adormecimiento, problemas para hablar o la cara caída, llama ya al número de emergencias de tu país. Pueden ser señales de un ictus.",
   result: (l, lt, r, rt) => `Has encontrado ${l} de ${lt} a la izquierda y ${r} de ${rt} a la derecha.`, all: "Lo has encontrado todo, a los dos lados.", none: "Gracias por practicar.",
+  hear: "Léemelo", hush: "Dejar de leer", aloud: "Leer en voz alta", heard: (s, n, of) => `A la ${side(s, "izquierda", "derecha")}, ${n} de ${of}.`, well: "Muy bien.",
   see: "Ver cómo fue", simple: (n, all) => (n === 0 ? "Gracias por practicar hoy." : all ? `Has encontrado las ${n}. Muy bien.` : `Hoy has encontrado ${n}. Muy bien.`),
   more: "La próxima vez habrá más por encontrar.", fewer: "La próxima vez habrá menos por encontrar.",
   seeH: "Dónde miraste", seeLine: "La línea es tu búsqueda, en orden.", seeMissed: "Los círculos son lo que todavía espera.", replay: "Verla otra vez", again: "Otra ronda", therapist: "Mostrar a un terapeuta", numbers: "Todos los números",

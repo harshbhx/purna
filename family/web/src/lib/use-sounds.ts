@@ -12,6 +12,9 @@ export function useSounds() {
   const buffers = useRef<Partial<Record<SoundName, AudioBuffer>>>({});
   const unlock = useCallback(async () => {
     if (ctx.current || typeof AudioContext === "undefined") return;
+    // On an iPhone set to silent, a page makes no sound unless it says that sound is what it's for, like a video does.
+    const phone = navigator as Navigator & { audioSession?: { type: string } };
+    if (phone.audioSession) phone.audioSession.type = "playback";
     const c = (ctx.current = new AudioContext());
     await Promise.all((Object.entries({ bell: bellUrl, light: lightUrl, tick: tickUrl }) as [SoundName, string][]).map(async ([k, url]) => {
       try { buffers.current[k] = await c.decodeAudioData(await (await fetch(url)).arrayBuffer()); } catch { /* no sound is fine */ }
@@ -29,5 +32,5 @@ export function useSounds() {
     src.start();
   }, []);
   useEffect(() => () => { void ctx.current?.close(); ctx.current = null; }, []);
-  return { unlock, play };
+  return { unlock, play, context: ctx };
 }

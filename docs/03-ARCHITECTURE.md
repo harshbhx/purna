@@ -57,6 +57,7 @@ purna/                                  ← the Lens Studio project folder = the
 │   │   └── move-house.mjs             the day the address changes (docs/15-MOVING-HOUSE.md)
 │   ├── samples/*.json                 the same demo rounds, one file each (also used by tests)
 │   ├── test/      Worker tests: api, validate, crypto, contract, notify, cleanup (+ helpers, migrations setup)
+│   ├── scripts/voice/  records the voice that reads a round aloud (web/public/voice), and listens to it
 │   ├── web-test/  component, page and library tests in jsdom
 │   └── e2e/       Playwright specs (real Chrome against wrangler dev, phone + desktop)
 ├── design/blender/                     the scenes every picture and 3D model is made from, as Python for Blender (README.md there)

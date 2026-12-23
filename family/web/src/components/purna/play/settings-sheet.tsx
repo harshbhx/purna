@@ -75,6 +75,7 @@ export function SettingsSheet({ open, onOpenChange, value, onChange, live = fals
             <legend className="mb-3 text-[16px] font-semibold">On the table</legend>
             <Things named name="play-theme" value={value.theme} onChange={(theme) => onChange({ theme })} />
           </fieldset>
+          <Tick k="aloud" id="opt-aloud" title="Read the words aloud.">For anyone who finds reading hard after a stroke. The voice says what to do and what was found, never where to look.</Tick>
           <div className="flex flex-col gap-6 border-t border-border pt-7">
             <h3 className="m-0 text-[20px]">Hints</h3>
             {Pick({ k: "cueMode", title: "How a hint arrives", help: <>Neglect can affect hearing too. Then a bell from the {sw} may be missed, or heard on the wrong side.{onCheck && " The sound check plays six bells and suggests which to use."}</>, options: [["both", CUE_WORDS.both], ["sound", CUE_WORDS.sound], ["light", CUE_WORDS.light]] })}
