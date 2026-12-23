@@ -74,7 +74,7 @@ export function SummarySheet({ name, sessions, plan, notes, note, source }: { na
 
       {checks.length > 0 && (
         <section className="ss-sec">
-          <h2>Checks<em>the same kind of table every time, no hints: these can be compared as they stand</em></h2>
+          <h2>Checks<em>the same kind of table every time, no hints. One or two either way may be chance</em></h2>
           <div className="ss-checks">{(checks.length > 4 ? [...checks.slice(0, 3), checks[checks.length - 1]] : checks).slice().reverse().map((s) => { const n = s.near, reach = reachOf(s); return <p key={s.sessionId}><b>{fmtDate(s.startedAt)}</b><span>{n.leftHits}/{n.leftTotal}</span>{reach && <Dots reach={reach} paper />}<span>{n.rightHits}/{n.rightTotal}</span><span className="ss-coc">CoC {fix(n.coc)}</span></p>; })}</div>
         </section>
       )}

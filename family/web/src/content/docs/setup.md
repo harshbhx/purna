@@ -48,7 +48,7 @@ The level, the side and the hints are set in Lens Studio for now. The other sett
 1. Turn **Share with family** on before Start.
 2. At the end, press **Send to family**. The first time, the glasses show a code like `PETAL-7K3P`. It works for 72 hours.
 3. On any phone or computer, open [purna.byharsh.cv/family](/family), and type the code and what you call the person.
-4. From then on, rounds from those glasses arrive by themselves.
+4. From then on those glasses are linked: each time you press **Send to family**, that round goes straight to the page. Nothing is sent until you do.
 
 ## If something goes wrong
 
