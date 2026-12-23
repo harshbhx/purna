@@ -300,5 +300,10 @@ describe("the page", () => {
     const scripts = (dir: string) => JSON.parse(readFileSync(join(process.cwd(), dir, "package.json"), "utf8")).scripts;
     expect(document.querySelector("#yourself pre")!.textContent).toContain("npm run results");
     expect(scripts(".").results && scripts("../tools").test).toBeTruthy();
+    // The code it points to is where it says: the players, the script and the rule.
+    const code = [...document.querySelectorAll<HTMLAnchorElement>('#yourself a[href*="/blob/main/"]')].map((x) => x.href.split("/blob/main/")[1]);
+    expect(code).toHaveLength(4);
+    for (const file of code) expect(existsSync(join(process.cwd(), "..", file)), file).toBe(true);
+    expect(code).toContain("family/web/src/lib/change.ts");
   });
 });
