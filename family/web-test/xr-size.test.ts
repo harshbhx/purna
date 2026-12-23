@@ -70,6 +70,14 @@ describe("the shelf", () => {
       expect(Math.sign(other.x)).toBe(easy);
     }
   });
+  // The words on this one are the longest that share a row with Start, and once pushed it off the middle. Portuguese needs
+  // more room than there is: there the row stands in the middle as a whole.
+  it("keeps Start in the very middle, wherever the words beside it leave room for that", () => {
+    for (const code of ["en", "es", "fr", "hi"] as const) for (const side of [PLAY[code].left, PLAY[code].right]) {
+      const { pills } = layout({ title: XR[code].choose, pills: [{ id: "start", label: XR[code].go, main: true }, { id: "side", label: side, above: XR[code].miss }], middle: "start" }, (t, s) => measure(t, s) * 1.04);
+      expect(pills.find((p) => p.id === "start")!.x, `${code} ${side}`).toBe(0);
+    }
+  });
   it("never lets words and buttons touch", () => {
     for (const [name, spec] of Object.entries(screens)) {
       const laid = layout(spec, measure), top = Math.max(0, ...laid.pills.map((p) => p.y + p.h / 2));

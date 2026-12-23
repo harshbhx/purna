@@ -23,8 +23,10 @@ declare global { interface Window { __iwer: Device } }
 async function emulateQuest3(page: Page) {
   await page.addInitScript({ path: iwerPath });
   await page.addInitScript(() => {
-    const w = window as unknown as { IWER: { XRDevice: new (c: unknown) => { installRuntime: (o: { forceInstall: boolean }) => void }; metaQuest3: unknown }; __iwer: unknown };
-    const d = new w.IWER.XRDevice(w.IWER.metaQuest3);
+    const w = window as unknown as { IWER: { XRDevice: new (c: unknown, o?: { fovy: number }) => { installRuntime: (o: { forceInstall: boolean }) => void }; metaQuest3: unknown }; __iwer: unknown };
+    // Seen through a narrower window than a real one, so that a degree has as many pixels as words need: in a coarser picture
+    // than any headset has today, the shelf would draw everything bigger (lib/xr-view.ts).
+    const d = new w.IWER.XRDevice(w.IWER.metaQuest3, { fovy: 1.05 });
     d.installRuntime({ forceInstall: true }); // Chrome has its own navigator.xr, with no headset behind it
     w.__iwer = d;
   });
