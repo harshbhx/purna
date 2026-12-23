@@ -871,8 +871,9 @@ for (const d of DEVICES) test.describe(d.name, () => {
     });
     await step("how they feel, and then it closes by itself", async () => { await me.says("How do you feel?"); await looks("test-well"); await me.button("fine"); await me.run(5); await out(me); });
     await step("the page says it works here, and what was measured", async () => {
+      // "so" is "works, with something to know": here, that looking and holding still is the way to press.
       await expect(page.locator("#xr-report")).toBeVisible();
-      for (const [line, is] of [["opened", "yes"], ["read", "yes"], ["press", "yes"], ["reach", "yes"], ["stand", "yes"], ["sound", "yes"], ["pace", "yes"], ["track", "yes"], ["well", "yes"]]) await expect(page.locator(`[data-line="${line}"]`), line).toHaveAttribute("data-is", is);
+      for (const [line, is] of [["opened", "yes"], ["read", "yes"], ["press", d.input === "head" ? "so" : "yes"], ["reach", "yes"], ["stand", "yes"], ["sound", "yes"], ["pace", "yes"], ["track", "yes"], ["well", "yes"]]) await expect(page.locator(`[data-line="${line}"]`), line).toHaveAttribute("data-is", is);
       const text = (await page.locator("#report-text").textContent())!;
       expect(text).toContain(`Opened: ${d.opens}, ${d.bare ? "" : seesRoom ? (d.ownRoom === "clear" ? "additive" : "alpha-blend") : "opaque"}`);
       await me.picture("test-report");
