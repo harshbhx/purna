@@ -148,7 +148,7 @@ describe("What it says", () => {
 
 describe("Where it leads", () => {
   /** Files that come with other changes. Once one is here, the test says to take it off this list, and from then on looks for it. */
-  const COMING = ["/print/pilot-plan.pdf", "/print/pilot-papers.docx", "/print/it-answers.pdf", "/data/purna-simulated-rounds.csv"], here = (file: string) => existsSync(join(process.cwd(), "web/public", file));
+  const COMING: string[] = [], here = (file: string) => existsSync(join(process.cwd(), "web/public", file));
   const reading = library().pages.map((p) => p.path), pages = new Set([...PAGES.map((p) => p.path), ...reading, "/hackathon"]), app = ["#demo", "#example"];
 
   it("has no link that goes nowhere", () => {
