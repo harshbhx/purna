@@ -10,6 +10,7 @@ import { HearIt } from "@/components/purna/play/hear-it";
 import { Result } from "@/components/purna/play/result";
 import { SettingsSheet } from "@/components/purna/play/settings-sheet";
 import { TableDock } from "@/components/purna/play/table-dock";
+import { FirstPicture } from "@/components/purna/table/first-picture";
 import { canDraw, LiveTable, SearchOnTable } from "@/components/purna/table/search-on-table";
 import type { XrHandle, XrMode, XrSet, XrStatus, XrWords } from "@/components/purna/xr";
 import { useSite } from "@/components/site/site";
@@ -22,7 +23,7 @@ import { forCheck, keepSettings, readSettings, stepAfter, withPlan, type PlaySet
 import { PLAY, sentenceOf, sentences } from "@/lib/play-text";
 import { addActive, readActive, recordOf, setTable } from "@/lib/round";
 import { readPlayed, savePlayed, toCard } from "@/lib/session";
-import { SHOW, SHOW_LIT } from "@/lib/show-table";
+import { shapeNow, SHOW, SHOW_LIT } from "@/lib/show-table";
 import { resultAloud } from "@/lib/spoken";
 import { asksForCheck } from "@/lib/start";
 import type { Plan, SessionJson } from "@/lib/types";
@@ -66,7 +67,7 @@ export function Xr() {
   const [status, setStatus] = useState<XrStatus | null>(null);
   const [session, setSession] = useState<SessionJson | null>(null), [comfort, setComfort] = useState<Comfort | null>(null);
   const [again, setAgain] = useState(0), [live, setLive] = useState(canDraw);
-  const [tall] = useState(() => window.innerHeight > window.innerWidth);
+  const [shape] = useState(shapeNow);
   const handle = useRef<XrHandle | null>(null);
   /** The last round played: its engine, when it began, and its record. The headset asks for the next one long after this
    *  page last drew itself, so what it needs is kept here and never read from an old render. */
@@ -222,9 +223,9 @@ export function Xr() {
                 <img src="/media/devices/own-wide.webp" alt="" className="absolute inset-0 size-full object-cover object-[100%_50%] portrait:top-auto portrait:h-auto portrait:[mask-image:linear-gradient(to_bottom,transparent_4%,#000_36%)]" />
               </picture>
             ) : live && stage === "start" ? told && (
-              <Suspense fallback={null}>
-                <LiveTable items={tall ? SHOW.tall : SHOW.wide} lit={SHOW_LIT} theme={set.theme} side={set.side} large={false} neglect="off" cx={0} cue="none" beam={0} selected={null} dwell={0} rocked={null} above={false} dim={1} onFail={() => setLive(false)} />
-              </Suspense>
+              <><FirstPicture theme={set.theme} /><Suspense fallback={null}>
+                <LiveTable over items={SHOW[shape]} lit={SHOW_LIT} theme={set.theme} side={set.side} large={false} neglect="off" cx={0} cue="none" beam={0} selected={null} dwell={0} rocked={null} above={false} dim={1} onFail={() => setLive(false)} />
+              </Suspense></>
             ) : <picture><source srcSet={`/media/table/${set.theme}.avif`} type="image/avif" /><img src={`/media/table/${set.theme}.webp`} alt="" className="absolute inset-0 size-full object-cover" /></picture>}
           </div>
         )}
