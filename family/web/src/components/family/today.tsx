@@ -177,7 +177,7 @@ function SmallThing({ className }: { className?: string }) {
   return (
     <Block on="marigold" id="tip" className={cn("justify-between gap-6", className)}>
       <div aria-live="polite" className="flow-root">
-        <Fit key={i} name={PICTURES[i]} h={168} className="float-right mb-3 ml-5 w-[112px] max-sm:!h-[108px] sm:ml-8 sm:w-[190px]" />
+        <Fit key={i} name={PICTURES[i]} h={168} className="float-right mb-3 ml-5 w-[112px] max-sm:[--h:108px] sm:ml-8 sm:w-[190px]" />
         <h2 id="tip-h" className="m-0 font-sans text-[19px] leading-snug font-semibold tracking-normal">{t.tip.h}</h2>
         <p className="display m-0 mt-3 text-[clamp(29px,3.1vw,42px)] leading-[1.05]">{tips[i].t}</p>
         <p className="m-0 mt-3 max-w-[46ch] text-[19px] leading-normal">{tips[i].b}</p>
