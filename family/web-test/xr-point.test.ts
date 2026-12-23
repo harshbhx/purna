@@ -169,6 +169,15 @@ describe("look and hold", () => {
     expect(pressed).toHaveLength(2);
   });
 
+  it("a lamp that a tap or a hand has lit isn't pressed once more by the look that was on it", () => {
+    id = "item:3"; button = false; look(0.5);
+    gaze.done("item:9"); gaze.done("item:3");
+    look(6);
+    expect(pressed).toHaveLength(0);
+    id = "item:4"; look(1.8);
+    expect(pressed).toHaveLength(1);
+  });
+
   it("words that come up don't hold back a lamp", () => {
     id = "item:3"; button = false; look(1);
     gaze.fresh(t, 8);                                                                         // "The bell rang on the left."

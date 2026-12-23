@@ -388,7 +388,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
     },
     press(id, button, hand, by = "") {
       if (echo(id, button)) return;
-      if (by === "a look") looking.used(); else if (id || screen === "place") pressed(id);
+      if (by === "a look") looking.used(); else { gaze.done(id); if (id || screen === "place") pressed(id); }
       if (screen === "place") { if (seenAt >= 0) setTable(); }
       else if (screen === "flower" && !told) flower.hurry(now());
       else if (id) press(id, button, hand, by);
