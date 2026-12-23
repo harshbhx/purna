@@ -27,7 +27,7 @@ export const EN = {
   tabs: { today: "Today", rounds: "Rounds", therapist: "Therapist", family: "Family" },
   start: "Start a round",
   practiceOf: (name: string) => `${name}’s practice`,
-  example: "Example",
+  example: "Example", exampleName: "Papa",
   exampleB: "Papa is made up, and so are his rounds. To start a page of your own, play a round and press Save.",
   exampleLeave: "I have a code",
   away: { h: "We can’t reach Purna just now", b: "Your page is safe. Check your connection, then try again.", again: "Try again" },

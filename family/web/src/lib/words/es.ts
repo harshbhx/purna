@@ -28,7 +28,7 @@ export const family: Dict = {
   tabs: { today: "Hoy", rounds: "Rondas", therapist: "Terapeuta", family: "Familia" },
   start: "Empezar una ronda",
   practiceOf: (name) => `La práctica de ${name}`,
-  example: "Ejemplo",
+  example: "Ejemplo", exampleName: "Papá",
   exampleB: "Este papá es inventado, y sus rondas también. Para empezar tu propia página, haz una ronda y pulsa Guardar.",
   exampleLeave: "Tengo un código",
   away: { h: "Ahora mismo no podemos conectar con Purna", b: "Tu página está a salvo. Revisa tu conexión y vuelve a intentarlo.", again: "Volver a intentar" },

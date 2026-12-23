@@ -34,7 +34,7 @@ export const family: Dict = {
   tabs: { today: "Aujourd’hui", rounds: "Séances", therapist: "Thérapeute", family: "Famille" },
   start: "Commencer une séance",
   practiceOf: (name) => `L’entraînement ${de(name)}`,
-  example: "Exemple",
+  example: "Exemple", exampleName: "Papa",
   exampleB: "Papa est inventé, et ses séances aussi. Pour commencer votre propre page, faites une séance et enregistrez-la.",
   exampleLeave: "J’ai un code",
   away: { h: "Impossible de joindre Purna pour l’instant", b: "Rien n’est perdu, votre page est bien gardée. Vérifiez votre connexion, puis réessayez.", again: "Réessayer" },
@@ -222,6 +222,6 @@ export const play: PlayText = {
   seeH: "Où vous avez regardé", seeLine: "La ligne, c’est votre recherche, dans l’ordre.", seeMissed: "Les cercles montrent ce qui attend encore.", replay: "Revoir", again: "Une autre séance", therapist: "Montrer à un thérapeute", numbers: "Tous les chiffres",
   private: "Rien n’a quitté ce navigateur.",
   share: "Envoyer la fleur", shareLine: (n) => (n ? `La fleur ${de(n)}, après la séance du jour.` : "La fleur de la séance du jour."), shared: "Enregistrée en image.",
-  saveH: "Garder cette fleur", saveB: "Créez une page privée pour toute la famille. Chaque séance y est gardée. On peut l’ouvrir sur n’importe quel téléphone, sans compte.", saveName: "Comment vous appelle-t-on en famille ?", saveNamePh: "Papa", save: "Créer notre page", saving: "Enregistrement…",
-  saveTo: (n) => `La garder sur la page ${de(n)}`, saved: (n) => `Elle est sur la page ${de(n)}.`, open: "Ouvrir la page", saveFail: "Rien n’a été enregistré. Vérifiez votre connexion et réessayez.",
+  saveH: "Garder cette fleur", saveB: "Créez une page privée pour toute la famille. Chaque séance y est gardée. On peut l’ouvrir sur n’importe quel téléphone, sans compte.", saveName: "Comment vous appelle-t-on en famille ?", saveNamePh: "Papa", save: "Enregistrer et créer notre page", saving: "Enregistrement…",
+  saveTo: (n) => `L’enregistrer sur la page ${de(n)}`, saved: (n) => `Elle est sur la page ${de(n)}.`, open: "Ouvrir la page", saveFail: "Rien n’a été enregistré. Vérifiez votre connexion et réessayez.",
 };

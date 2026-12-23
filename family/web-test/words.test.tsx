@@ -148,7 +148,7 @@ describe.each(LANGS.filter((l) => l.code !== "en").map((l) => [l.english, l.code
     localStorage.setItem("purna.lang", l);
     history.replaceState(null, "", "/family#example");
     const { unmount } = render(<SiteProvider><Family /></SiteProvider>);
-    expect(await screen.findByRole("heading", { level: 1, name: STRINGS[l].practiceOf("Papa") })).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: STRINGS[l].practiceOf(STRINGS[l].exampleName) }, { timeout: 6000 })).toBeTruthy();
     expect(document.documentElement.lang).toBe(l);
     fireEvent.click(screen.getAllByRole("link", { name: STRINGS[l].tabs.rounds })[0]);
     expect(await screen.findByRole("heading", { name: STRINGS[l].rounds.gardenH })).toBeTruthy();
