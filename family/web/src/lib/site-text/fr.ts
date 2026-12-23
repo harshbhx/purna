@@ -161,7 +161,7 @@ export const fr: SiteText = {
       { t: "Les semaines en une ligne", b: "Une ligne toute simple montre comment va ce côté au fil du temps." },
       { t: "Ce que vous remarquez compte aussi", b: "De la nourriture laissée d’un côté, une manche oubliée, un thé froid. Touchez ce que vous avez remarqué aujourd’hui : cela s’affiche à côté des séances." },
       { t: "Un seul lien pour le thérapeute", b: "Il donne accès à tout, sans compte à créer. Vous pouvez l’arrêter à tout moment." },
-      { t: "Toute la famille peut regarder", b: "Frères, sœurs et enfants vous rejoignent avec un seul lien d’invitation." },
+      { t: "Toute la famille peut regarder", b: "Frères, sœurs et enfants vous rejoignent avec un seul lien d’invitation. Et même de loin, on peut suivre une séance en direct." },
       { t: "Un rappel à votre heure", b: "Notez un moment dans votre propre agenda. Certains jours, une seule séance suffit largement." },
     ],
     firstH: "Votre première séance ensemble",

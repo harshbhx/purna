@@ -29,6 +29,8 @@ Every kind of headset on this page has played whole rounds with Purna in a simul
 
 After that, press **Play a round**.
 
+**Sitting beside them?** You can't see what they see, but your phone can show you. Press **Let someone watch along** on the headset page before the round, and type its six letters at [purna.byharsh.cv/along](/along). [How that works](carers.md#watching-along).
+
 ## Device by device
 
 | Device | Open it in | What you get | Good to know |

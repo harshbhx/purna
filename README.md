@@ -67,6 +67,16 @@ We'll call each one ready once we've tested it on the real thing. [Tell me when 
 
 *The headset version, running in a simulated Meta Quest 3, over a photo of a room.*
 
+<table>
+<tr>
+<td width="46%"><img src="family/web/public/media/along/table.webp" alt="An example round from above. The right half of the table is bright and three clay lamps are lit there. The left half is dark, with dashed rings round the whole lamps still to find. At the near edge, a head from above, turned to the right."></td>
+<td width="54%" valign="top">
+<b>See it with them: <a href="https://purna.byharsh.cv/along">watch along</a>.</b> The page that plays shows six letters. Type them on another phone, in the next chair or in another town, and you see the table live: bright where they look, dark where they haven't looked yet, and a ring round each one still to find.<br><br>
+You can pause the round. Whoever plays always sees that somebody is there, and nothing of it is kept.
+</td>
+</tr>
+</table>
+
 **No headset? [Look through any of sixteen](https://purna.byharsh.cv/look)** in your browser, with a mouse or a finger. It's the same round, on a pretend headset. Nobody has worn a real one yet.
 
 <img src="docs/img/lens/loop.jpg" width="100%" alt="Six moments on the glasses, over a wooden table: the flower opening under the name Purna; five things on mats to choose from; a broken lamp and a whole one, with Find the whole ones; the round, with some lamps lit; How did that feel, with the search drawn between the lamps; and the flower at the end, two of four petals lit on the left and all four on the right.">

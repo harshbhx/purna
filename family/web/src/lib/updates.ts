@@ -3,6 +3,15 @@ export interface Update { day: string; when: string; title: string; items: { t: 
 
 export const UPDATES: Update[] = [
   {
+    day: "2026-12-24", when: "24 December 2026", title: "See a round while it happens",
+    items: [
+      { t: "Six letters are all it takes.", b: "Press “Let someone watch along” before a round. A daughter abroad, or a therapist on a call, types them on a phone and sees the table." },
+      { t: "A light shows where they look.", b: "What they haven’t looked at yet stays dark. In a headset it’s the way to see what only the person inside can see." },
+      { t: "Nobody is watched in secret.", b: "A sign says so for as long as anybody is there. Nothing is kept, and the letters stop when the page closes." },
+    ],
+    link: { href: "/along", words: "Watch along" },
+  },
+  {
     day: "2026-12-24", when: "24 December 2026", title: "Look through a headset you don’t have",
     items: [
       { t: "Sixteen to choose from.", b: "Meta Quest, Vision Pro, Snap’s glasses and more. Pick one, and see a round the way it shows it." },

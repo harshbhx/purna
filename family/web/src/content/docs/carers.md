@@ -3,7 +3,7 @@ menu: Guide for carers
 group: families
 order: 3
 description: The first round, step by step. What to do during it and after it, your family's page, and which settings are worth knowing.
-reviewed: 2026-12-23
+reviewed: 2026-12-24
 summary:
   - Press Start, sit next to them, and save the round to your family's page.
   - Encourage, don't point. Pause when they're tired, and stop if they feel unwell.
@@ -30,6 +30,20 @@ You make Purna work: you set it up, you sit nearby, and you keep it gentle. This
 - **Stay close, and stay quiet.** Purna reads each step aloud, so you don't have to. If they get stuck, a bell rings and light comes from the side they miss. Don't point, and don't say "there's one on the left": finding it is the practice.
 - **Pause** stops everything, the clock included, and says the rule again. **Finish** ends the round whenever they've had enough, and that's fine. The phone's own Back button only pauses, so a round isn't lost by accident.
 - **Upset?** Stop. A short round that ends well is better than a long one that doesn't.
+
+## Watching along
+
+A daughter abroad, or you in the next chair while they wear a headset: anybody can see a round while it's played, on a phone or a computer of their own.
+
+1. Before the round, press **Let someone watch along** on the page where they play. It shows six letters.
+2. Whoever wants to watch opens [purna.byharsh.cv/along](/along) and types them.
+3. They see the table from above. It's bright where your person looks now and dark where they haven't looked yet, and a dashed ring stands round each one still to find.
+
+They can press **Pause**, and from the pause **Carry on** or **Finish**. They can't light anything or ring the bell. A sign on the screen says that somebody is watching, for as long as it's true, and **Stop sharing** ends it. [Nothing of it is kept](privacy.md#watching-along).
+
+- **Ask first.** Some people like the company, and some would rather not be watched.
+- **Watching isn't being there.** Someone still sits with them, as for any round.
+- **Keep the answers to yourself.** You can see what they're missing, and it's hard not to say it. Finding it is the practice.
 
 ## After a round
 

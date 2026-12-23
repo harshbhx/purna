@@ -45,6 +45,17 @@ export function Therapists() {
           {SEE.map((x) => <div key={x.t}><dt className="display text-[27px] leading-[1.12]">{x.t}</dt><dd className="m-0 mt-2.5 max-w-[42ch] text-[18px] text-muted-foreground">{x.b}</dd></div>)}
         </dl>
       </Section>
+      <Panel on="night" labelledBy="along-h">
+        <div className="grid items-center gap-x-16 gap-y-12 lg:grid-cols-[1fr_1.12fr]">
+          <div>
+            <H2 id="along-h">Or watch it as it happens</H2>
+            <Lede className="mt-6">Beside them, or on a call from anywhere. They read you six letters, and you see the table on your own phone: bright where they look, dark where they haven’t looked yet. When they wear a headset, it shows you what you can’t see from outside.</Lede>
+            <Ticks className="mt-7" items={["You can pause the round", "They always see that somebody is watching", "Nothing of it is kept"]} />
+            <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4"><Button asChild size="xl" variant="flame"><a href="/along">Type the letters</a></Button><a className="text-[19px]" href="/docs/therapists#watching-a-round-as-it-happens">How it works</a></div>
+          </div>
+          <img src="/media/along/table.webp" width={1400} height={1091} loading="lazy" alt="An example round from above. The right half of the table is bright and three clay lamps are lit there. The left half is dark, with dashed rings round the whole lamps still to find. At the near edge, a head from above, turned to the right." className="h-auto w-full" />
+        </div>
+      </Panel>
       <Panel labelledBy="week-h">
         <H2 id="week-h">How it fits a week</H2>
         <ol className="m-0 mt-12 grid list-none gap-x-10 gap-y-11 p-0 md:grid-cols-2 lg:grid-cols-4">
