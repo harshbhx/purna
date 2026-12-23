@@ -5,7 +5,7 @@ import {
   BoxGeometry, BufferAttribute, BufferGeometry, DoubleSide, Group, GLSL3, HalfFloatType, InstancedBufferAttribute, InstancedBufferGeometry, InterleavedBuffer,
   InterleavedBufferAttribute, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, MirroredRepeatWrapping, NoColorSpace, OrthographicCamera,
   PlaneGeometry, RawShaderMaterial, Scene, Vector2, Vector3, Vector4, WebGLRenderTarget,
-  type Camera, type IUniform, type Material, type ShaderMaterialParameters, type WebGLRenderer,
+  type Camera, type IUniform, type Material, type ShaderMaterialParameters, type Texture, type WebGLRenderer,
 } from "three";
 import type { Side } from "../../../../../../Assets/Scripts/Core/PurnaTypes";
 import { hintLight, rocking, type Cue } from "../table/motion";
@@ -205,6 +205,22 @@ export class Table {
   }
   private made_(key: string, b: Batch) { this.batches.set(key, b); this.made.push(b); return b; }
 
+  private cold: Texture[] = []; private warm = new Set<Kind>();
+  /** Hands the graphics chip the models' pictures one a frame, as soon as they've arrived. All eighteen in the frame where the
+   *  first five things rise would stop the headset's picture just then. */
+  private warmUp() {
+    for (const k of Object.keys(WHAT) as Kind[]) {
+      const m = this.warm.has(k) ? null : modelOf(k);
+      if (!m) continue;
+      this.warm.add(k);
+      this.cold.push(m.base, m.relief, m.rough);
+      const b = this.kind(k, null, false);
+      if (b && this.warm.size === 1) this.renderer.compile(b.mesh, this.quad.camera, this.quad.scene);      // they all share one program
+    }
+    const next = this.cold.shift();
+    if (next) this.renderer.initTexture(next);
+  }
+
   /** What one part of a sitting has on the table from now on. Each part looks after its own, so the last ones can sink away
    *  while the next ones rise. The far ones come first, so flames lie over each other the right way round. */
   stand(by: string, things: Thing[]) {
@@ -321,6 +337,7 @@ export class Table {
   /** Once a frame. `head`: where the eyes are, in the headset's space. */
   update(t: number, dt: number, head: Vector3) {
     const { u, group, mood, to } = this, ease = this.calm ? 1 : 1 - Math.exp(-dt * 9);
+    this.warmUp();
     group.updateWorldMatrix(true, false);
     this.inverse.copy(group.matrixWorld).invert();
     this.eye.copy(head).applyMatrix4(this.inverse);
@@ -398,5 +415,10 @@ export class Table {
     if (b.by) b.by.near.needsUpdate = b.by.rest.needsUpdate = true;
   }
 
-  dispose() { for (const x of this.bin) x.dispose(); }
+  /** The models stay with the page for the next sitting. What this one gave the graphics chip of them doesn't: each picture that
+   *  isn't let go keeps the whole renderer it was drawn with. */
+  dispose() {
+    for (const x of this.bin) x.dispose();
+    for (const k of this.warm) { const m = modelOf(k); for (const t of m ? [m.base, m.relief, m.rough] : []) t.dispose(); }
+  }
 }

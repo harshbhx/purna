@@ -106,6 +106,7 @@ export class Sheet {
     if (!this.fresh.length) return;
     if (!this.sent) { this.texture.needsUpdate = true; this.sent = true; this.fresh = []; return; }
     for (const c of this.fresh) {
+      this.texture.mipmapsAutoUpdate = c === this.fresh[this.fresh.length - 1];             // the smaller sizes of the whole sheet are made once, not for every word
       const x = Math.round(c.u * SIZE), y = Math.round(c.v * SIZE), piece = document.createElement("canvas");
       piece.width = c.w;
       piece.height = c.h;
