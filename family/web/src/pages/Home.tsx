@@ -105,7 +105,10 @@ function OwnTable() {
           </picture>
         </div>
         <div className="wrap pt-4 pb-16 md:pb-24">
-          <p className="m-0 text-[16px] text-muted-foreground">{seen.quest}</p>
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-5">
+            <Button asChild size="lg"><a href="/look">{t.devicesPage.any.look}</a></Button>
+            <p className="m-0 max-w-[60ch] text-[16px] text-muted-foreground">{seen.quest}</p>
+          </div>
           <div className="mt-14 grid items-start gap-x-16 gap-y-14 md:mt-20 lg:grid-cols-[1.1fr_1fr]">
             <div>
               <figure className="m-0">

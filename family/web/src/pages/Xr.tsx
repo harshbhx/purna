@@ -266,6 +266,7 @@ export function Xr() {
                     <div id="xr-none" className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
                       <Button size="xl" variant="flame" asChild>{trying ? <a href={toQuest} target="_blank" rel="noopener" className="no-underline">{x.send}</a> : <a href="/play" className="no-underline">{x.screen}</a>}</Button>
                       {trying ? <a href="/play" className="text-[17px]">{x.screen}</a> : <a href={toQuest} target="_blank" rel="noopener" className="text-[17px]">{x.send}</a>}
+                      <a href="/look" className="text-[17px]">{site.devicesPage.any.look}</a>
                       <a href="/devices" className="text-[17px]">{x.devices}</a>
                       {viewer && <button id="xr-viewer" type="button" className={cn(PLAIN, "text-[17px]")} disabled={opening} onClick={() => void start("immersive-vr")}>{x.viewer}</button>}
                     </div>

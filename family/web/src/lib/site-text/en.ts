@@ -199,6 +199,7 @@ export const en: SiteText = {
         { t: "A quiet room at dusk", b: "Where a headset can’t show your room, there’s a table by a window.", which: "Apple Vision Pro, Steam Frame, PC headsets" },
       ],
       foot: "All three are simulated, the first two over a photo of a room.",
+      look: "Look through any headset",
       setup: "How to set one up",
       report: { h: "Purna works on this headset.", lines: ["The words can be read.", "Pressing works.", "Every lamp can be reached, from one end of the table to the other.", "The bell can be heard, from the correct side.", "The picture is steady."], foot: "An example, from a simulated Quest 3." },
       listH: "Played from start to finish, in a simulator",

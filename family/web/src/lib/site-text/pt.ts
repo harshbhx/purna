@@ -199,6 +199,7 @@ export const pt: SiteText = {
         { t: "Uma sala tranquila ao anoitecer", b: "Se o headset não consegue mostrar o seu cômodo, há uma mesa perto de uma janela.", which: "Apple Vision Pro, Steam Frame, headsets de PC" },
       ],
       foot: "As três são simuladas; as duas primeiras, sobre a foto de um quarto.",
+      look: "Olhe através de qualquer headset (em inglês)",
       setup: "Como preparar um headset (em inglês)",
       report: { h: "O Purna funciona neste headset.", lines: ["Dá para ler as palavras.", "Dá para apertar.", "Dá para alcançar todas as lamparinas, de uma ponta da mesa à outra.", "Dá para ouvir o sino, e do lado certo.", "A imagem é estável."], foot: "Um exemplo, de um Quest 3 simulado." },
       listH: "Testado do começo ao fim, num simulador",
