@@ -1,9 +1,12 @@
 // The first pilot, in one place: what the page says and what the papers say (scripts/papers/pilot) both come from here, so a
 // number can't be one thing on the screen and another on paper. It's a draft for a lead doctor to change. Nothing here names
 // a hospital, a doctor, a date or a sum of money, because none of them is settled.
+import { REPO } from "@/lib/facts";
 import { SESSIONS } from "./line";
 
 export const DRAFT = "Draft for your ethics committee to change";
+/** At the top of every Hindi and Gujarati paper, in English and in the language itself. */
+export const UNCHECKED = "Draft translation, not yet checked by a translator";
 export const QUESTION = "Can people with neglect use Purna safely and comfortably at home, with their family beside them?";
 /** Where it stands. The same words everywhere on the site. */
 export const STANDS = "Tested so far with simulated players. The first pilot with people who have neglect is in preparation.";
@@ -11,7 +14,7 @@ export const STANDS = "Tested so far with simulated players. The first pilot wit
 /** Everything that is a number. */
 export const N = {
   /** People with neglect who start, and how many must finish. */ start: 15, finish: 10,
-  /** Healthy people of a similar age, who do the check twice. */ healthy: 20,
+  /** Healthy people of a similar age, and how often each does the check. */ healthy: 20, healthyChecks: 2,
   sessions: SESSIONS, minutes: [15, 20], weeks: 4, clinicVisits: 3, calls: 2, practised: 2,
   /** Purna's own check (Core/Check.ts): how often each person does it, how many whole lamps are on it, with as many broken
    *  ones, and the most minutes it takes. Four checks and four tables, so nobody meets a table twice. */
@@ -67,7 +70,7 @@ export const CLINIC_BRINGS = ["A doctor who leads, and decides", "A therapist, f
 export const PURNA_BRINGS = ["The software, free, and set up for the plan", "Every number as a file, with the checks marked", "Help from Harsh, who built it"];
 export const GRANT_BRINGS = ["Tablets", "The assessor’s fee", "Travel", "Forms and printing"];
 /** What that comes to for a clinic, for everyone who starts. */
-export const LOAD = { sessions: N.start * N.practised, calls: N.start * N.calls, tests: N.start * 2, checks: N.healthy * 2 };
+export const LOAD = { sessions: N.start * N.practised, calls: N.start * N.calls, tests: N.start * 2, checks: N.healthy * N.healthyChecks };
 
 /** How long each step takes. No dates: they depend on the clinic and its committee. */
 export const STEPS = [
@@ -90,14 +93,20 @@ export const BIGGER = [
 /** If nobody out of `n` is seriously harmed, the true chance of it could still be this high (95% confidence, one-sided). */
 export const couldStillBe = (n: number) => 1 - 0.05 ** (1 / n);
 
-/** The papers in web/public/print, made by scripts/papers/pilot. */
-export const PAPERS = [
+/** The languages the papers come in: how each writes itself, and what a clinic calls it. */
+export const LANGS = [{ id: "en", name: "English", english: "English" }, { id: "hi", name: "हिन्दी", english: "Hindi" }, { id: "gu", name: "ગુજરાતી", english: "Gujarati" }] as const;
+export interface PaperOnPage { file: string; t: string; pages: 1 | 2; b: string; /** Its name in Hindi and Gujarati, when it comes in them. */ own?: { hi: string; gu: string } }
+/** The papers in web/public/print, made by scripts/papers/pilot. A translation has the same name with -hi or -gu after it. */
+export const PAPERS: PaperOnPage[] = [
   { file: "pilot-plan", t: "The plan", pages: 2, b: "Everything on this page, on two pages, for a file or a meeting." },
-  { file: "pilot-information-sheet", t: "The information sheet", pages: 2, b: "For the person and the family, in large print. It’s made to be read aloud, and it has a bright line down both sides." },
-  { file: "pilot-consent-form", t: "The consent form", pages: 1, b: "Places for the person, someone from the family or a witness, and the clinician." },
-  { file: "pilot-home-card", t: "The home card", pages: 1, b: "For the fridge: ten sessions to tick, how each one felt, when to stop and who to call." },
+  { file: "pilot-information-sheet", t: "The information sheet", pages: 2, b: "For the person and the family. Large print, made to be read aloud.", own: { hi: "जानकारी वाला पर्चा", gu: "માહિતીવાળો કાગળ" } },
+  { file: "pilot-consent-form", t: "The consent form", pages: 1, b: "For the person, someone from the family or a witness, and the clinician.", own: { hi: "सहमति का फ़ॉर्म", gu: "સંમતિનું ફોર્મ" } },
+  { file: "pilot-home-card", t: "The home card", pages: 1, b: "For the fridge: ten sessions to tick, when to stop, and who to call.", own: { hi: "फ़्रिज वाला कार्ड", gu: "ફ્રિજ પરનું કાર્ડ" } },
+  { file: "pilot-volunteers", t: "The volunteers’ paper", pages: 2, b: `For the ${N.healthy} healthy people: what it is on the front, the form on the back.`, own: { hi: "स्वस्थ लोगों का पर्चा", gu: "તંદુરસ્ત લોકોનો કાગળ" } },
   { file: "pilot-visit-form", t: "The visit form", pages: 1, b: "What the assessor writes down, once before and once after." },
-] as const;
+];
+/** Every sentence of the translations beside its way back into English, for whoever checks them. */
+export const SIDE_BY_SIDE = `${REPO}/blob/main/docs/pilot-translations.md`;
 
 /** Where the rules come from. Each one was opened and read. */
 export const SOURCES = {
