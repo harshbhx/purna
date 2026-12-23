@@ -68,7 +68,7 @@ export function Family() {
   if (view.kind === "open") {
     return (
       <Suspense fallback={<Opening word={t.code.opening} />}>
-        <FamilyApp key={view.demo ? "example" : "own"} me={view.me} demo={view.demo} familyKey={view.demo ? null : key} place={place} go={go} full={view.demo ? example.current : full.current}
+        <FamilyApp key={view.demo ? "example" : "own"} me={view.demo ? { ...view.me, patient: { ...view.me.patient, name: words.exampleName } } : view.me} demo={view.demo} familyKey={view.demo ? null : key} place={place} go={go} full={view.demo ? example.current : full.current}
           onReload={reload} onSignOut={() => leave("signedOut")} onDeleted={() => leave("deleted")} />
       </Suspense>
     );

@@ -10,12 +10,12 @@ export function Things({ name, value, onChange, named = false }: { name: string;
   return (
     <div className={cn("flex", named ? "flex-wrap gap-x-4 gap-y-4" : "gap-2 sm:gap-2.5")}>
       {THEMES.map((x) => (
-        <label key={x} className={cn("group relative block cursor-pointer", named && "w-[84px] text-center")} title={named ? undefined : names[x]}>
-          <input type="radio" name={name} value={x} checked={x === value} onChange={() => onChange(x)} className="peer absolute inset-0 m-0 size-full cursor-pointer opacity-0" aria-label={names[x]} />
+        <label key={x} className={cn("group relative block min-w-0 cursor-pointer", named && "w-[84px] text-center")} title={named ? undefined : names[x]}>
+          <input type="radio" name={name} value={x} checked={x === value} onChange={() => onChange(x)} className="peer absolute inset-0 z-10 m-0 size-full cursor-pointer opacity-0" aria-label={names[x]} />
           <picture>
             <source type="image/avif" srcSet={`/media/table/pick-${x}.avif`} />
             <img src={`/media/table/pick-${x}.webp`} alt="" width={96} height={96} draggable={false}
-              className={cn("mx-auto block rounded-full border-[3px] object-cover transition-[border-color,transform] duration-200 ease-out-soft group-hover:scale-105", named ? "size-[76px]" : "size-[56px] sm:size-[68px]", x === value ? "border-marigold" : named ? "border-transparent" : "border-transparent opacity-85 group-hover:opacity-100")} />
+              className={cn("mx-auto block aspect-square h-auto max-w-full rounded-full border-[3px] object-cover transition-[border-color,transform] duration-200 ease-out-soft group-hover:scale-105", named ? "w-[76px]" : "w-[56px] sm:w-[68px]", x === value ? "border-marigold" : named ? "border-transparent" : "border-transparent opacity-85 group-hover:opacity-100")} />
           </picture>
           {named && <span aria-hidden="true" className={cn("mt-2 block text-[16px] leading-tight", x === value ? "font-semibold" : "text-muted-foreground")}>{names[x]}</span>}
           <span aria-hidden="true" className={cn("pointer-events-none absolute -inset-1 peer-focus-visible:outline-3 peer-focus-visible:outline-offset-1 peer-focus-visible:outline-ring", named ? "rounded-2xl" : "rounded-full peer-focus-visible:outline-marigold")} />

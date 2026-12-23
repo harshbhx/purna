@@ -301,7 +301,7 @@
 
 /* /play. Before a round, a shade keeps the words readable: beside the lamps on a wide screen, above them on a tall one,
    where it's as tall as the words are, in any language. */
-.play-shade { background: linear-gradient(to bottom, rgb(23 10 38 / 0.94), rgb(23 10 38 / 0.92) calc(100% - 130px), transparent); }
+.play-shade { background: linear-gradient(to bottom, rgb(23 10 38 / 0.94), rgb(23 10 38 / 0.9) calc(100% - 92px), transparent); }
 @media (min-aspect-ratio: 1/1) { .play-shade { background: linear-gradient(94deg, rgb(23 10 38 / 0.97), rgb(23 10 38 / 0.93) 30%, rgb(23 10 38 / 0.62) 46%, transparent 64%); } }
 /* On a phone /xr's words lie over the camera's picture: on a card at the top, with the buttons at the foot, so the table
    between them stays clear. During a round there's nothing in view but the table: no count, and one way to stop. */

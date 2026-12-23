@@ -419,9 +419,10 @@ export function Play() {
         {stage !== "result" && tablePicture}
 
         {stage === "intro" && (
-          <div className="relative landscape:min-h-dvh">
-            <div className="play-shade absolute inset-0" aria-hidden="true" />
-            <div id="play-intro" className="wrap relative flex flex-col justify-start pt-[88px] pb-[120px] landscape:min-h-dvh landscape:justify-center landscape:pt-24 landscape:pb-10">
+          <div className="relative flex min-h-dvh flex-col justify-between gap-5">
+            <div className="relative landscape:min-h-dvh">
+            <div className="play-shade absolute inset-x-0 top-0 -bottom-16 landscape:bottom-0" aria-hidden="true" />
+            <div id="play-intro" className="wrap relative flex flex-col justify-start pt-[88px] pb-6 landscape:min-h-dvh landscape:justify-center landscape:pt-24 landscape:pb-10">
               <div className="flex max-w-[33rem] flex-col items-start landscape:max-w-[min(33rem,46vw)] [&_p]:text-pretty">
                 <h1 className="display m-0 text-[clamp(44px,6vw,80px)] landscape:text-[clamp(36px,min(5.6vw,12vh),80px)]">{t.h[set.theme]}</h1>
                 <p className="m-0 mt-4 text-[clamp(18px,1.6vw,21px)] leading-normal">{lamps ? t.lede : t.ledeOther}</p>
@@ -447,7 +448,8 @@ export function Play() {
                 <p className="m-0 mt-2 text-[16px] leading-normal text-night-muted">{t.care} <a href="/docs/safety">{t.careLink}</a></p>
               </div>
             </div>
-            <TableDock title={t.onTable} value={set.theme} onChange={(theme) => change({ theme })} className="absolute bottom-5 left-1/2 z-10 -translate-x-1/2 landscape:right-[4vw] landscape:bottom-7 landscape:left-auto landscape:translate-x-0 portrait:max-w-[calc(100vw-24px)]" />
+            </div>
+            <TableDock title={t.onTable} value={set.theme} onChange={(theme) => change({ theme })} className="z-10 mx-auto mb-5 w-max landscape:absolute landscape:right-[4vw] landscape:bottom-7 landscape:mb-0 portrait:relative portrait:max-w-[calc(100vw-24px)]" />
           </div>
         )}
 

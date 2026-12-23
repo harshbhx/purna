@@ -3,7 +3,7 @@
 (function () {
   var d = document.documentElement;
   try {
-    var t = localStorage.getItem("purna.theme"), l = /[?&]lang=(es|fr|pt|hi)\b/.exec(location.search) || /^(es|fr|pt|hi)$/.exec(localStorage.getItem("purna.lang") || "");
+    var t = localStorage.getItem("purna.theme"), l = /[?&]lang=(es|fr|pt|hi)\b/.exec(location.search) || /^(es|fr|pt|hi)$/.exec(sessionStorage.getItem("purna.lang") || localStorage.getItem("purna.lang") || "");
     if (t === "light" || t === "dark") d.setAttribute("data-theme", t);
     if (l && !/[?&]lang=en\b/.test(location.search)) { d.setAttribute("data-wait", ""); setTimeout(function () { d.removeAttribute("data-wait"); }, 2000); }
   } catch (e) { /* private mode: follow the system, in English */ }

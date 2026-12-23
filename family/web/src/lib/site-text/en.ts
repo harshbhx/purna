@@ -17,9 +17,9 @@ export const en: SiteText = {
   },
   show: {
     h: "One round. Everyone sees how it went.",
-    round: { t: "The round", b: "Find the whole ones, leave the broken ones. Stuck? A bell rings from the side they miss.", alt: "A tablet with a round on it: clay lamps on a dark wooden table. The ones found so far are lit. Most of them are on the right." },
+    round: { t: "The round", b: "Find the whole ones, leave the broken ones. Stuck? A bell rings from the side they miss.", alt: "A tablet with a round on it: clay lamps on a dark wooden table. The ones found so far are lit." },
     family: { t: "Your page", b: "One flower and one sentence after every round, wherever you are.", alt: "A phone with the family page on it: a flower with some of its left petals still empty, and the sentence “Found 4 of 6 on the left and 6 of 6 on the right.”" },
-    therapist: { t: "Their therapist’s page", b: "Every search played back, and the next round set by them.", alt: "A laptop with the therapist’s page on it: the search drawn as a line over the table, and a chart of the left side over three weeks." },
+    therapist: { t: "Their therapist’s page", b: "Every search played back, and the next round set by them.", alt: "A laptop with the therapist’s page on it: the list of people, one sentence about what has changed, and two flowers side by side, for the first rounds and the latest." },
     example: "Example pages, made with simulated players.",
   },
   notice: {
@@ -93,7 +93,7 @@ export const en: SiteText = {
       quest: { name: "Meta Quest 3 and 3S", short: "Built, not tried on one yet", line: "The lamps stand on your own table, and you pick them with your hands.", state: "Built. Waiting for its first test on a real headset.", body: "Your room shows through the headset, so the table is really there. Pinch with your fingers to pick a lamp, or rest your view on it if pinching is hard. It opens in the headset’s own browser, with nothing to install." },
       specs: { name: "Snap SPECS", short: "Built, not tried on them yet", line: "See-through glasses, so nobody is shut away in a headset.", state: "Built in Snap’s own tools. Waiting for its first test on real glasses.", body: "SPECS are glasses you look through. The lamps are drawn on your real table, and the bell comes from the side that’s missed. You pick one with a pinch, with your hand resting in your lap." },
       galaxy: { name: "Samsung Galaxy XR", short: "Opens the Quest version", line: "Opens in the headset’s own browser, like on Quest.", state: "Uses the Quest version. Not tested on one yet.", body: "Galaxy XR has its own Chrome browser, which should open the same version as Quest: your own table, your own hands, nothing to install." },
-      metaglasses: { name: "Meta VR Glasses", short: "On sale from spring 2027", line: "Light to wear. Look at a lamp and pinch to pick it.", state: "Meta plans to sell them from spring 2027. They’re next on our list.", body: "Meta’s next device weighs about 100 grams, with a small pack for your pocket, and it knows where your eyes point. You look at a lamp and pinch: no controller, no reaching. That suits a weak arm." },
+      metaglasses: { name: "Meta VR Glasses", short: "On sale in the first half of 2027", line: "Light to wear. Look at a lamp and pinch to pick it.", state: "Meta plans to sell them in the first half of 2027. They’re next on our list.", body: "Meta’s next device weighs about 100 grams, with a small pack for your pocket, and it knows where your eyes point. You look at a lamp and pinch: no controller, no reaching. That suits a weak arm." },
     },
   },
   notify: {

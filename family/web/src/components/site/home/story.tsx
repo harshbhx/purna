@@ -234,7 +234,7 @@ export function Story() {
 
   const cta = <Button asChild size="xl"><a id="start" href={start.href}>{start.words}</a></Button>;
   return (
-    <section ref={root} id="story" data-on={on || undefined} aria-labelledby="hero-h" className="story">
+    <section ref={root} id="story" data-on={on || undefined} aria-labelledby="hero-h" className="story on-marigold">
       <div ref={pin} className="story-pin">
         <canvas ref={canvas} aria-hidden="true" className="story-film" />
         <Line i={0} still={<Pic name="rest" alt={h.picture} eager />} over={<button type="button" className="story-turn" onClick={() => run.current?.(AFTER_DINNER)}><RotateCw aria-hidden="true" className="size-[22px]" />{h.turn}</button>}>
@@ -262,7 +262,7 @@ export function Story() {
 /** One of the four lines. In the film they share the screen and take turns; without it each stands on its own. */
 function Line({ i, night = false, still, over, children }: { i: number; night?: boolean; still: ReactNode; over?: ReactNode; children: ReactNode }) {
   return (
-    <div data-line={i} className={cn("story-line", night && "story-night")}>
+    <div data-line={i} className={cn("story-line", night && "story-night on-night")}>
       <div className="wrap story-row"><div className="story-words">{children}</div><div className="story-still">{still}</div></div>
       {over}
     </div>

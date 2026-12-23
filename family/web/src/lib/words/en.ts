@@ -27,7 +27,7 @@ export const EN = {
   tabs: { today: "Today", rounds: "Rounds", therapist: "Therapist", family: "Family" },
   start: "Start a round",
   practiceOf: (name: string) => `${name}’s practice`,
-  example: "Example",
+  example: "Example", exampleName: "Papa",
   exampleB: "Papa is made up, and so are his rounds. To start a page of your own, play a round and press Save.",
   exampleLeave: "I have a code",
   away: { h: "We can’t reach Purna just now", b: "Your page is safe. Check your connection, then try again.", again: "Try again" },
@@ -199,6 +199,6 @@ export const PLAY_EN: PlayText = {
   seeH: "Where you looked", seeLine: "The line is your search, in order.", seeMissed: "The rings are the ones still waiting.", replay: "Play it back", again: "Another round", therapist: "Show a therapist", numbers: "All the numbers",
   private: "Nothing has left this browser.",
   share: "Send the flower", shareLine: (n) => (n ? `${n}’s flower from today’s round.` : "The flower from today’s round."), shared: "Saved as a picture.",
-  saveH: "Keep this flower", saveB: "Make a private page for the whole family. Every round is saved there, on any phone, and you don’t need an account.", saveName: "What does the family call you?", saveNamePh: "Dad", save: "Make our page", saving: "Saving…",
-  saveTo: (n) => `Keep it on ${n}’s page`, saved: (n) => `It’s on ${n}’s page.`, open: "Open the page", saveFail: "That didn’t save. Check your connection and try again.",
+  saveH: "Keep this flower", saveB: "Make a private page for the whole family. Every round is saved there, on any phone, and you don’t need an account.", saveName: "What does the family call you?", saveNamePh: "Dad", save: "Save it on a new page", saving: "Saving…",
+  saveTo: (n) => `Save it on ${n}’s page`, saved: (n) => `It’s on ${n}’s page.`, open: "Open the page", saveFail: "That didn’t save. Check your connection and try again.",
 };

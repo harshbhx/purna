@@ -1,101 +1,227 @@
-// French: the family's page, the lines made from a round's numbers, and a round itself.
+// French: the family's page, the lines made from a round's numbers, and a round itself. "Round" is « séance », "the side they
+// miss" is « le côté oublié », as on the public pages. The sentences are built so they never have to guess « il » or « elle ».
 import type { Grammar } from "../i18n";
 import type { PlayText } from "../play-text";
 import type { Dict } from "./en";
-import { plural, side, turnOf } from "./say";
+import { side, turnOf } from "./say";
 
-export const family: Partial<Dict> = {
-  example: "Exemple",
-  signOut: "Se déconnecter ici",
-  practiceOf: (name) => `Entraînement de ${name}`,
-  latest: "Dernière partie",
-  allFound: "Tout a été trouvé, des deux côtés.",
-  found: (l, lt, r, rt) => `${l} sur ${lt} trouvés à gauche et ${r} sur ${rt} à droite.`,
-  see: "Voir la recherche",
-  start: "Commencer une partie",
-  importLogger: "Ajouter une partie à la main",
-  deleteAll: "Tout supprimer",
-  left: "Gauche",
-  right: "Droite",
-  notDiagnosis: "Résultat d’entraînement, pas un diagnostic. Partagez-le avec votre thérapeute.",
-  copied: "Copié ✓",
-  copyThis: "Copiez ceci :",
-  importTitle: "Ajouter une partie à la main",
-  importHelp: "Pour les personnes qui testent les lunettes. Si une partie n’a pas pu être envoyée, copiez la ligne qui commence par PURNA_SESSION dans le Logger de Lens Studio et collez-la ici.",
-  sessionLine: "Ligne de séance",
-  importBtn: "Importer",
-  imported: "Importé ✓",
-  alreadyHere: "Déjà là. Rien n’a changé.",
-  notASession: "Cela ne ressemble pas à une séance Purna. Copiez toute la ligne qui commence par PURNA_SESSION.",
-  deleteTitle: "Tout supprimer ?",
-  deleteHelp: "Supprime toutes les parties, notes et liens du médecin, et dissocie les lunettes ou le casque. C’est irréversible.",
-  typeToConfirm: (name) => `Tapez « ${name} » pour confirmer`,
-  cancel: "Annuler",
-  signedOut: "Déconnecté sur cet appareil. Utilisez votre lien d’invitation pour revenir.",
-  deleted: "Tout est supprimé. Pour recommencer, jouez une partie et appuyez sur Enregistrer.",
-  keyGone: "Ce lien familial n’est plus valable. Demandez un nouveau lien d’invitation à votre famille, ou jouez une partie et appuyez sur Enregistrer pour commencer une nouvelle page.",
-  measures: { sides: "Gauche ou droite", chipped: "Objets abîmés touchés", order: "Ordre de recherche", head: "A tourné pour regarder" },
-  replayAria: (lit, mL, mR, cL, cR) => `La table vue d’en haut. ${lit} trouvés, numérotés dans l’ordre. Manqués : ${mL} à gauche, ${mR} à droite. Objets abîmés touchés : ${cL} avec le manque à gauche, ${cR} avec le manque à droite.`,
-  replayLeft: "← Gauche",
-  replayRight: "Droite →",
-  replaySeat: "la personne est assise ici",
-  attentionAria: (leftPct) => ` La lumière chaude sur la table montre vers où la personne se tournait : ${leftPct}% du temps, la moitié gauche.`,
-  planSet: (level, delay) => `Le thérapeute a choisi la prochaine partie : ${level}, un indice après ${delay} s.`,
-  noSessions: "Aucune partie pour l’instant",
-  trendAria: (n, l0, l1, r0, r1) => `Sur ${n} ${n === 1 ? "partie" : "parties"} : à gauche, de ${l0} à ${l1} ; à droite, de ${r0} à ${r1}.`,
+/** « trois », for a number of days, rounds or questions. */
+const WORDS = ["aucun", "un", "deux", "trois", "quatre", "cinq", "six", "sept"];
+const Up = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+/** In French, nought and one are both singular. */
+const count = (n: number, one: string, more: string) => (n < 2 ? one : more);
+const times = (n: number) => (n === 1 ? "une fois" : n === 2 ? "deux fois" : `${n} fois`);
+/** « de Papa », « d’Ana ». */
+const de = (name: string) => (/^(?:[aeiouàâäéèêëîïôöùûüœæ]|h[eéèêiîoôuy]|yv)/i.test(name) ? `d’${name}` : `de ${name}`);
+
+export const family: Dict = {
+  // Found and missed, wherever a round is shown
+  left: "Gauche", right: "Droite",
   ofN: (a, b) => `${a} sur ${b}`,
-  felt: (c) => (c === "fine" ? "Bien ressenti" : c === "tired" ? "Fatigué" : "Étourdi"),
+  allFound: "Tout a été trouvé, des deux côtés.",
+  found: (l, lt, r, rt) => `${l} sur ${lt} ${count(l, "trouvé", "trouvés")} à gauche et ${r} sur ${rt} à droite.`,
+  felt: (c) => (c === "fine" ? "Tout allait bien" : c === "tired" ? "De la fatigue" : "Des vertiges"),
+  measures: { sides: "Gauche et droite", chipped: "Objets cassés touchés", order: "Ordre de la recherche", head: "Tourné pour regarder" },
+  notDiagnosis: "Un résultat d’entraînement, pas un diagnostic. Partagez-le avec votre thérapeute.",
+  replayAria: (lit, mL, mR, cL, cR) => `La table vue d’en haut. Trouvés : ${lit}, numérotés dans l’ordre. Manqués : ${mL} à gauche, ${mR} à droite. Objets cassés touchés, selon le côté cassé : ${cL} à gauche, ${cR} à droite.`,
+  replayLeft: "← Gauche", replayRight: "Droite →", replaySeat: "sa place",
+  attentionAria: (leftPct) => ` La lumière chaude sur la table montre vers où la personne se tournait : ${leftPct} % du temps, vers la moitié gauche.`,
+  noSessions: "Pas encore de séance",
+  trendAria: (n, l0, l1, r0, r1) => `Sur ${n} ${count(n, "séance", "séances")}, trouvé à gauche : de ${l0} à ${l1} ; trouvé à droite : de ${r0} à ${r1}.`,
+
+  // The family's page: its frame
+  yourPage: "Votre page",
+  tabs: { today: "Aujourd’hui", rounds: "Séances", therapist: "Thérapeute", family: "Famille" },
+  start: "Commencer une séance",
+  practiceOf: (name) => `L’entraînement ${de(name)}`,
+  example: "Exemple", exampleName: "Papa",
+  exampleB: "Papa est inventé, et ses séances aussi. Pour commencer votre propre page, faites une séance et enregistrez-la.",
+  exampleLeave: "J’ai un code",
+  away: { h: "Impossible de joindre Purna pour l’instant", b: "Rien n’est perdu, votre page est bien gardée. Vérifiez votre connexion, puis réessayez.", again: "Réessayer" },
+  signedOut: "Vous avez quitté cette page sur cet appareil. Pour revenir, utilisez votre lien d’invitation.",
+  deleted: "Tout est effacé. Pour recommencer, faites une séance et enregistrez-la.",
+  keyGone: "Ce lien de famille ne marche plus. Demandez une nouvelle invitation à votre famille, ou faites une séance et enregistrez-la pour commencer une nouvelle page.",
+  copyThis: "Copiez ceci :", copied: "Copié",
+  close: "Fermer",
+
+  // Today
+  week: {
+    h: "Cette semaine",
+    days: (n) => (n >= 7 ? "Une séance chaque jour cette semaine." : `${Up(WORDS[n])} ${count(n, "jour", "jours")} avec une séance cette semaine.`),
+    first: "Le premier pétale s’est ouvert.", fresh: "Une nouvelle semaine.", none: "Pas encore de séance cette semaine.", never: "La première séance viendra ici.",
+    each: "Chaque jour avec une séance ouvre un pétale. Les jours de repos, c’est très bien.",
+    before: (n) => `La semaine dernière, il y a eu ${WORDS[n]} ${count(n, "jour", "jours")} avec une séance. Les jours de repos, c’est très bien aussi.`,
+    few: "Quelques minutes suffisent, un jour qui vous convient à tous les deux.",
+    neverB: "Faites-en une, enregistrez-la, et sa fleur apparaîtra sur cette page.",
+    aria: (lit, today) => `${lit ? `Jours avec une séance cette semaine : ${lit}.` : "Pas encore de séance cette semaine."} Aujourd’hui, c’est ${today}.`,
+  },
+  planSet: (level, delay) => `Le thérapeute a choisi votre prochaine séance : niveau ${level.toLowerCase()}, un indice après ${delay} s.`,
+  latest: "La dernière séance", firstRound: "La première séance", see: "Voir cette séance",
+  dizzy: "En cas de vertiges, on arrête pour la journée. Si cela se répète, parlez-en au thérapeute.",
+  noticed: {
+    h: { today: "Qu’avez-vous remarqué aujourd’hui ?", yesterday: "Qu’avez-vous remarqué hier ?" },
+    when: { today: "Aujourd’hui", yesterday: "Hier", label: "Quel jour" },
+    b: "Touchez ce que vous avez vu. Le thérapeute le voit à côté des séances.", bNobody: "Touchez ce que vous avez vu. Quand vous partagerez cette page, le thérapeute le verra à côté des séances.",
+    own: "Ce sont vos propres notes, pas un test.",
+    kinds: { plate: "De la nourriture laissée d’un côté", bumped: "Un choc, ou quelque chose de renversé", person: "Quelqu’un ou quelque chose d’oublié de ce côté", dressing: "Une manche ou la moitié du visage oubliée", reading: "Des mots sautés en lisant", pills: "Des médicaments oubliés", none: "Rien" },
+    none: { today: "Rien aujourd’hui", yesterday: "Rien hier" },
+    said: { saving: "Enregistrement…", saved: "Enregistré.", kept: "Gardé sur cet appareil pour l’instant. Ce sera envoyé quand la connexion reviendra.", refused: "Rien n’a été enregistré, tout est redevenu comme avant. Merci de réessayer.", example: "C’est un exemple : rien n’est enregistré." },
+    lately: "Ces deux dernières semaines", days: (n) => `${n} ${count(n, "jour", "jours")}`,
+  },
+  tip: { h: "Une petite chose pour aujourd’hui", another: "Une autre" },
+  steps: {
+    h: "Premiers pas", done: (n, of) => `${n} ${count(n, "étape", "étapes")} sur ${of}`, hide: "Ranger cette liste", ticked: "c’est fait",
+    round: "La première séance est enregistrée", roundB: "Sa fleur est sur cette page.", roundYet: "Faites une séance et enregistrez-la", roundYetB: "Sa fleur viendra sur cette page.",
+    share: "Partagez avec le thérapeute", shareB: "Un lien, et aucun compte à créer.",
+    invite: "Invitez la famille", inviteB: "Frères, sœurs, tous ceux qui aident.",
+    print: "Imprimez la fiche du frigo", printB: "Ce qui aide, sur une page, pour tous ceux qui passent à la maison. En anglais.",
+    remind: "Ajoutez un rappel", remindB: "À l’heure qui vous convient, dans votre propre agenda.",
+  },
+  newNote: "Un mot du thérapeute", allNotes: "Tous ses messages",
+
+  // Rounds
+  rounds: {
+    h: "Séances", since: (n, when) => (n === 1 ? "Une séance pour l’instant." : `${n} séances depuis le ${when}.`),
+    gardenH: "Chaque séance est une fleur", gardenB: "La plus ancienne d’abord. Ouvrez-en une pour revoir la recherche.",
+    next: "Prochaine séance", earlier: (n) => `Voir ${n} ${count(n, "séance plus ancienne", "séances plus anciennes")}`,
+    of4: (n) => `${n} ${count(n, "séance", "séances")} sur 4 avant de comparer`,
+    of4B: "Une seule séance peut bien ou mal se passer par hasard. À partir de quatre, cette page dit si quelque chose change du côté oublié.",
+    change: {
+      all: (s) => `Tout est trouvé à ${side(s, "gauche", "droite")}, de la première séance à la dernière.`,
+      same: (s) => `Pas encore de changement net à ${side(s, "gauche", "droite")}.`,
+      more: (s) => `Plus d’objets trouvés à ${side(s, "gauche", "droite")} qu’au début.`,
+      less: (s) => `Moins d’objets trouvés à ${side(s, "gauche", "droite")} qu’au début.`,
+    },
+    counts: (a, aOf, b, bOf, k) => `${a} sur ${aOf} dans les ${WORDS[k]} premières séances, ${b} sur ${bOf} dans les ${WORDS[k]} dernières.`,
+    why: {
+      all: () => "Quand tout est trouvé, aucun changement ne peut se voir. Avec un niveau plus difficile, oui, si le thérapeute est d’accord.",
+      same: (name) => `Les séances ${de(name)} varient déjà à peu près autant d’une fois à l’autre : c’est peut-être le hasard.`,
+      more: (name) => `C’est plus que les hauts et les bas habituels ${de(name)}. Cela ne dit encore rien de la vie de tous les jours.`,
+      less: (name) => `C’est plus que les hauts et les bas habituels ${de(name)}. La fatigue peut suffire, un niveau plus difficile aussi. Si cela dure, parlez-en au thérapeute. Si c’est venu d’un coup, appelez son médecin.`,
+    },
+    mixed: "Les séances n’étaient pas toutes au même niveau : à prendre avec prudence.",
+    chart: "Trouvés à chaque séance", missed: (s) => `${side(s, "Gauche", "Droite")}, le côté oublié`,
+    all: "Tout", half: "50 %", none: "Rien",
+    band: (name) => `Les hauts et les bas habituels ${de(name)}`,
+    table: "Afficher les chiffres", noTable: "Masquer les chiffres", day: "Jour",
+  },
+  round: {
+    searchH: "La recherche", legend: "La ligne, c’est la recherche, dans l’ordre. Les cercles en pointillé montrent ce qui a été manqué.", again: "Revoir",
+    getting: "La recherche arrive…", failed: "Impossible d’afficher cette recherche.",
+    wentH: "Comment ça s’est passé", what: "Ce que cela veut dire (en anglais)",
+    send: "Envoyer la fleur", line: (name) => `La fleur ${de(name)}, après une séance d’entraînement.`, sent: "Enregistrée en image.",
+    details: "Détails pour le thérapeute (en anglais)", earlier: "Séance précédente", later: "Séance suivante",
+  },
+
+  // The therapist
+  therapist: {
+    h: "Associez le thérapeute",
+    b: "Un seul lien lui montre chaque séance, ce qui a été manqué et ce que vous avez remarqué. Sans compte à créer.",
+    make: "Créer un lien", making: "Création…", works: "Il marche pendant 7 jours. Vous pouvez l’arrêter à tout moment.",
+    ready: "Votre lien est prêt", readyB: (until) => `Faites scanner ce code au rendez-vous, ou envoyez le lien. Il marche jusqu’au ${until}.`,
+    qr: "Un code carré qui ouvre le lien du thérapeute", copy: "Copier le lien", whatsapp: "WhatsApp", email: "E-mail", more: "Envoyer autrement",
+    line: (name, until) => `Voici les séances d’entraînement ${de(name)} avec Purna. Le lien marche jusqu’au ${until}.`, subject: (name) => `L’entraînement ${de(name)} avec Purna`,
+    linksH: "Les liens qui marchent en ce moment", until: (when) => `Marche jusqu’au ${when}`, show: "Afficher", stop: "Arrêter", another: "En créer un autre",
+    stopped: "C’est arrêté. Ce lien ne marche plus.", elsewhere: "Créé sur un autre appareil",
+    exampleB: "Sur votre propre page, c’est ici que vous créez un lien. Vous l’envoyez, ou vous le faites scanner au rendez-vous.", exampleSee: "Voir ce que voit un thérapeute (en anglais)",
+    notesH: "Les messages du thérapeute", notesNone: "Quand le thérapeute vous écrira un mot depuis votre lien, vous le trouverez ici.",
+    askH: "De bonnes questions pour le prochain rendez-vous", askB: "Cochez celles que vous voulez poser, puis copiez-les.",
+    ask: [
+      "Est-ce une négligence spatiale, un trouble du champ visuel, ou les deux ?",
+      "De quel côté faut-il poser les choses, et à quel moment ?",
+      "À quel rythme s’entraîner, et pendant combien de temps ?",
+      "Marcher, cuisiner, prendre ses médicaments sans aide : est-ce sans danger ?",
+      "Quand ferez-vous un nouveau test ?",
+    ],
+    askCopy: (n) => (n === 0 || n === 5 ? "Copier les cinq" : `Copier ${n === 1 ? "une question" : `${WORDS[n]} questions`}`),
+  },
+
+  // The family
+  family: {
+    h: "Invitez la famille",
+    b: "Frères, sœurs, enfants, aide à domicile. Toute personne invitée voit tout ce qui est ici et peut en ajouter : n’envoyez l’invitation qu’à des gens de confiance.",
+    show: "Afficher l’invitation", title: "Inviter la famille", titleB: "Il suffit d’ouvrir le lien ou de scanner le code, et cette page s’ouvre aussi sur leur téléphone.",
+    qr: "Un code carré qui ouvre cette page sur un autre téléphone", copy: "Copier l’invitation", line: (name) => `Voici la page où nous suivons l’entraînement ${de(name)}.`,
+    remindH: "Un rappel à votre heure", remindB: "Choisissez les jours et l’heure. Le rappel se met dans votre propre agenda, et il ouvre une séance quand vous le touchez. Purna ne vous envoie jamais de message.",
+    days: "Jours", time: "Heure", add: "Ajouter à mon agenda", pick: "Choisissez au moins un jour.", added: "Votre fichier d’agenda est prêt. Ouvrez-le pour ajouter le rappel.",
+    event: "Une séance avec Purna", eventB: "Quelques minutes d’entraînement du côté oublié, à un moment sans fatigue.",
+    dataH: "Tout ce qui est ici est à vous", dataB: "Téléchargez toute la page en un seul fichier. Il est créé sur cet appareil.",
+    csv: "Tableur (CSV)", json: "Tous les détails (JSON)", getting: (n, of) => `Séance ${n} sur ${of}…`, got: "Téléchargé.",
+    deviceH: "Cette page", since: (name, when) => `Pour ${name}, depuis le ${when}`, look: "Clair ou sombre", language: "Langue",
+    exampleB: "Sur votre propre page, c’est ici que vous invitez la famille, que vous téléchargez tout, et que vous effacez tout quand vous voulez.",
+    diary: { head: ["Jour", "Heure", "Quoi", "Niveau", "Trouvés à gauche", "Total à gauche", "Trouvés à droite", "Total à droite", "Indices", "Ressenti", "En mots"], round: "Séance", noticed: "Remarqué", note: "Mot du thérapeute" },
+  },
+  signOut: "Se déconnecter de cet appareil",
+  importLogger: "Ajouter une séance à la main", importTitle: "Ajouter une séance à la main",
+  importHelp: "Pour les personnes qui testent les lunettes. Si une séance n’a pas pu être envoyée, copiez la ligne qui commence par PURNA_SESSION dans le Lens Studio Logger, et collez-la ici.",
+  sessionLine: "Ligne de séance", importBtn: "Importer", imported: "Importée", alreadyHere: "Elle est déjà là. Rien n’a changé.",
+  notASession: "Cela ne ressemble pas à une séance Purna. Copiez toute la ligne qui commence par PURNA_SESSION.",
+  deleteAll: "Tout effacer", deleteTitle: "Tout effacer ?",
+  deleteHelp: "Efface chaque séance, chaque message, chaque lien et tout ce que vous avez remarqué, pour toute la famille. Les lunettes ou le casque sont dissociés aussi. C’est définitif.",
+  typeToConfirm: (name) => `Tapez « ${name} » pour confirmer`, cancel: "Annuler",
 };
 
 export const grammar: Grammar = {
-  preset: { easy: "Facile", standard: "Normal", hard: "Difficile" },
-  lines: (s, right) => grammar.rows(s, right),
+  preset: { easy: "Facile", standard: "Normal", hard: "Difficile", dense: "Chargé", challenge: "Défi" },
+  lines: (s, right) => {
+    const n = s.near, deg = turnOf(s, right), to = right ? "droite" : "gauche", gap = (k: number, at: string) => (k ? [`${k} ${count(k, "cassé", "cassés")} à ${at}`] : []);
+    const broken = [...gap(n.fpChipLeft, "gauche"), ...gap(n.fpChipRight, "droite")];
+    const path = [n.crossings ? `se croise ${times(n.crossings)}` : "", n.revisits ? `revient sur ${n.revisits} ${count(n.revisits, "objet déjà trouvé", "objets déjà trouvés")}` : ""].filter(Boolean).join(", ");
+    return [
+      { label: "Gauche et droite", value: `${n.leftHits} sur ${n.leftTotal} à gauche, ${n.rightHits} sur ${n.rightTotal} à droite` },
+      { label: "Objets cassés touchés", value: broken.length ? broken.join(", ") : "Aucun" },
+      { label: "Le trajet", value: n.bestR === null ? "Trop court pour le dire" : Up(path) || "Ne se croise jamais" },
+      { label: "Tourné pour regarder", value: deg > 0 ? `Jusqu’à ${deg}° vers la ${to}` : `Jamais vers la ${to}` },
+    ];
+  },
   rows: (s, right) => {
-    const n = s.near, m = family.measures!, chips = n.fpChipLeft + n.fpChipRight;
+    const n = s.near, m = family.measures, deg = turnOf(s, right), to = right ? "droite" : "gauche";
     return [
       { label: m.sides, value: `Gauche ${n.leftHits}/${n.leftTotal}, droite ${n.rightHits}/${n.rightTotal}` },
-      { label: m.chipped, value: chips === 0 ? "Aucun" : `Manque à gauche : ${n.fpChipLeft}, manque à droite : ${n.fpChipRight}` },
-      { label: m.order, value: n.bestR === null ? "Trop peu pour le dire" : `Ordre ${n.bestR.toFixed(2)}, ${n.crossings} ${plural(n.crossings, "croisement", "croisements")}, ${n.revisits} ${plural(n.revisits, "retour", "retours")}` },
-      { label: m.head, value: turnOf(s, right) > 0 ? `Jusqu’à ${turnOf(s, right)}° vers la ${right ? "droite" : "gauche"}` : `N’a pas tourné vers la ${right ? "droite" : "gauche"}` },
+      { label: m.chipped, value: n.fpChipLeft + n.fpChipRight === 0 ? "Aucun" : `Cassés à gauche : ${n.fpChipLeft}, cassés à droite : ${n.fpChipRight}` },
+      { label: m.order, value: n.bestR === null ? "Trop court pour le dire" : `Ordre ${n.bestR.toFixed(2).replace(".", ",")}, ${n.crossings} ${count(n.crossings, "croisement", "croisements")}, ${n.revisits} ${count(n.revisits, "retour", "retours")}` },
+      { label: m.head, value: deg > 0 ? `Jusqu’à ${deg}° vers la ${to}` : `Jamais vers la ${to}` },
     ];
   },
   extras: {
-    bisect: "Milieu des lignes", slips: "Glissements possibles", rests: "Pauses", felt: "Ressenti",
-    dev: (p) => (p === null ? "Aucune ligne marquée" : Math.round(Math.abs(p)) === 0 ? "Au centre" : `${Math.round(Math.abs(p))} % vers la ${p > 0 ? "droite" : "gauche"}`),
-    slipN: (n) => `${n} ${plural(n, "objet abîmé touché", "objets abîmés touchés")} juste après un voisin`,
-    restN: (n, sec) => `${n} ${plural(n, "pause", "pauses")}, ${sec} s`,
+    bisect: "Milieu des lignes", slips: "Peut-être par accident", rests: "Pauses", felt: "Ressenti",
+    dev: (p) => (p === null ? "Aucune ligne marquée" : Math.round(Math.abs(p)) === 0 ? "Bien au milieu" : `${Math.round(Math.abs(p))} % vers la ${p > 0 ? "droite" : "gauche"}`),
+    slipN: (n) => `${n} ${count(n, "objet cassé touché", "objets cassés touchés")} juste après son voisin`,
+    restN: (n, sec) => `${n} ${count(n, "pause", "pauses")}, ${sec} s`,
   },
 };
 
-export const play: Partial<PlayText> = {
-  table: "La table. Les flèches gauche et droite regardent autour, haut et bas choisissent une lampe, Entrée l’allume et P met en pause.",
-  whole: "Entier", done: "Fait", broken: (s) => `Cassé à ${side(s, "gauche", "droite")}`,
-  h: { lamps: "Trouvez les lampes entières.", flowers: "Trouvez les objets entiers.", cups: "Trouvez les objets entiers.", apples: "Trouvez les objets entiers.", biscuits: "Trouvez les objets entiers." },
-  lede: "Allumez toutes les lampes entières et laissez les cassées. Regardez des deux côtés de la table.", ledeOther: "Touchez tous les objets entiers et laissez les abîmés. Regardez des deux côtés de la table.",
-  start: "Commencer", starting: "La table se prépare…", sound: (s) => `Mettez le son si vous pouvez. Si vous êtes bloqué, une cloche sonne depuis la ${side(s, "gauche", "droite")}.`,
-  care: "Vous vous entraînez après un AVC ? Demandez à quelqu’un de rester avec vous.", careLink: "À lire d’abord (en anglais)", settings: "Réglages",
-  chosen: (level, s) => `Votre thérapeute a choisi cette partie : ${level}, avec un indice après ${s} secondes.`, usual: "Jouer la partie habituelle",
-  ask: "L’une d’elles est entière. Touchez-la.", no: "Il manque un morceau à celle-là. Essayez-en une autre.", yes: "C’est ça. Maintenant, trouvez-les toutes.", skip: "Passer",
-  first: "Allumez toutes les lampes entières. Faites glisser pour regarder autour.", firstOther: "Touchez tous les objets entiers. Faites glisser pour regarder autour.",
-  lookL: "Regarder à gauche", lookR: "Regarder à droite", pause: "Pause", paused: "En pause", pausedB: "Prenez votre temps. Il n’y a pas de compte à rebours.", on: "Continuer", finish: "Terminer ici",
-  rest: "Vous vous entraînez depuis une dizaine de minutes. Une courte pause aide.",
-  bell: (s) => `Une cloche sonne depuis la ${side(s, "gauche", "droite")}.`, bellAhead: "Une cloche sonne droit devant.", light: (s) => `La lumière vient de la ${side(s, "gauche", "droite")}.`,
+export const play: PlayText = {
+  table: "La table. Les flèches gauche et droite tournent la vue, haut et bas choisissent une lampe, Entrée l’allume, et P met en pause.",
+  whole: "Entier", done: "Trouvé", broken: (s) => `Cassé à ${side(s, "gauche", "droite")}`,
+  h: { lamps: "Trouvez les lampes entières.", flowers: "Trouvez les fleurs entières.", cups: "Trouvez les tasses entières.", apples: "Trouvez les pommes entières.", biscuits: "Trouvez les sablés entiers." },
+  lede: "Allumez toutes les lampes entières et laissez les cassées. Regardez des deux côtés de la table.", ledeOther: "Touchez tout ce qui est entier et laissez le reste. Regardez des deux côtés de la table.",
+  onTable: "Sur la table", sideH: "Le côté oublié", left: "Gauche", right: "Droite",
+  start: "Commencer", starting: "La table se prépare…", sound: (s) => `Mettez le son si vous pouvez. Si ça bloque, une cloche sonne à ${side(s, "gauche", "droite")}.`,
+  care: "Vous vous entraînez après un AVC ? Demandez à quelqu’un de rester avec vous.", careLink: "À lire d’abord (en anglais)", settings: "Réglages",
+  chosen: (level, s) => `Votre thérapeute a choisi cette séance : niveau ${level.toLowerCase()}, avec un indice après ${s} secondes.`, usual: "Faire plutôt la séance habituelle",
+  ask: "Un seul de ces objets est entier. Touchez-le.", no: "Là, il manque un morceau. Essayez-en un autre.", yes: "C’est ça. Maintenant, trouvez-les tous.", skip: "Passer",
+  first: "Allumez toutes les lampes entières. Faites glisser pour regarder autour.", firstOther: "Touchez tout ce qui est entier. Faites glisser pour regarder autour.",
+  lookL: "Regarder à gauche", lookR: "Regarder à droite", pause: "Pause", paused: "En pause", pausedB: "Prenez votre temps. Aucun chrono ne tourne.", on: "Continuer", finish: "S’arrêter ici",
+  rest: "Vous vous entraînez depuis une dizaine de minutes. Une petite pause fait du bien.",
+  bell: (s) => `Une cloche sonne à ${side(s, "gauche", "droite")}.`, bellAhead: "Une cloche sonne droit devant.", light: (s) => `Une lumière vient de la ${side(s, "gauche", "droite")}.`,
   head: {
-    turn: "Tourner avec la tête", about: "La table suit votre visage. Elle utilise la caméra, et l’image ne quitte jamais cet appareil.",
+    turn: "Tourner avec la tête", about: "La table suit votre visage. La caméra sert à cela, et l’image ne quitte jamais cet appareil.",
     starting: "La caméra démarre…", finding: "Regardez l’écran bien en face.", on: "Tournez la tête. La table vous suit.",
-    lost: "Aucun visage en vue. Asseyez-vous face à l’écran ou utilisez les flèches.",
-    denied: "La caméra est bloquée pour cette page. Autorisez-la dans la barre d’adresse du navigateur ou utilisez les flèches.",
+    lost: "Aucun visage en vue. Asseyez-vous face à l’écran, ou utilisez les flèches.",
+    denied: "La caméra est bloquée pour cette page. Autorisez-la dans la barre d’adresse du navigateur, ou utilisez les flèches.",
     missing: "Il n’y a pas de caméra ici. Les flèches marchent tout aussi bien.", failed: "La caméra n’a pas démarré. Les flèches marchent tout aussi bien.",
-    first: "Allumez toutes les lampes entières. Tournez la tête pour regarder autour.", firstOther: "Touchez tous les objets entiers. Tournez la tête pour regarder autour.",
+    first: "Allumez toutes les lampes entières. Tournez la tête pour regarder autour.", firstOther: "Touchez tout ce qui est entier. Tournez la tête pour regarder autour.",
   },
-  feelH: "Comment vous sentez-vous ?", fine: "Bien", tired: "Fatigué", dizzy: "Étourdi",
-  fineB: "Très bien.", tiredB: "Merci de l’avoir dit. Reposez-vous. La prochaine partie reste au même niveau.",
-  dizzyB: "Arrêtez pour aujourd’hui et restez assis ou allongé jusqu’à ce que ça passe. Si c’est soudain ou violent, ou accompagné de faiblesse, d’engourdissement, de difficulté à parler ou d’un visage qui tombe, appelez tout de suite votre numéro d’urgence local. Ce peuvent être les signes d’un AVC.",
-  result: (l, lt, r, rt) => `Vous en avez trouvé ${l} sur ${lt} à gauche et ${r} sur ${rt} à droite.`, all: "Vous avez tout trouvé, des deux côtés.", none: "Merci de vous être entraîné.",
-  see: "Voir le résultat", simple: (n, all) => (n === 0 ? "Merci de vous être entraîné aujourd’hui." : all ? `Vous avez trouvé les ${n}. Bravo.` : `Vous en avez trouvé ${n} aujourd’hui. Bravo.`),
+  feelH: "Comment vous sentez-vous ?", fine: "Bien", tired: "Je fatigue", dizzy: "La tête me tourne",
+  fineB: "Très bien.", tiredB: "Merci de l’avoir dit. Reposez-vous maintenant. La prochaine séance restera au même niveau.",
+  dizzyB: "Arrêtez pour aujourd’hui. Asseyez-vous ou allongez-vous jusqu’à ce que ça passe. Si c’est soudain ou très fort, ou s’il y a aussi une faiblesse, un engourdissement, du mal à parler ou un visage qui s’affaisse, appelez tout de suite le numéro d’urgence de votre pays. Ce sont peut-être les signes d’un AVC.",
+  result: (l, lt, r, rt) => `Vous en avez trouvé ${l} sur ${lt} à gauche et ${r} sur ${rt} à droite.`, all: "Vous avez tout trouvé, des deux côtés.", none: "Merci pour cet entraînement.",
+  see: "Voir comment ça s’est passé", simple: (n, all) => (n === 0 ? "Merci pour l’entraînement d’aujourd’hui." : all ? `Vous avez trouvé les ${n}. Bravo.` : `Vous en avez trouvé ${n} aujourd’hui. Bravo.`),
   more: "La prochaine fois, il y en aura plus à trouver.", fewer: "La prochaine fois, il y en aura moins à trouver.",
-  seeLine: "La ligne, c’est votre recherche, dans l’ordre.", seeMissed: "Les anneaux montrent ce qui attend encore.", replay: "Revoir", again: "Rejouer", therapist: "Montrer à un thérapeute (en anglais)", numbers: "Tous les chiffres",
+  seeH: "Où vous avez regardé", seeLine: "La ligne, c’est votre recherche, dans l’ordre.", seeMissed: "Les cercles montrent ce qui attend encore.", replay: "Revoir", again: "Une autre séance", therapist: "Montrer à un thérapeute", numbers: "Tous les chiffres",
   private: "Rien n’a quitté ce navigateur.",
-  saveH: "Gardez-le pour votre famille", saveB: "Créez une page privée où votre famille peut suivre chaque partie, sur n’importe quel téléphone. Sans compte.", saveName: "Comment vous appellent-ils ?", saveNamePh: "Papa", save: "Créer notre page", saving: "Enregistrement…",
-  saveTo: (n) => `Enregistrer sur la page de ${n}`, saved: (n) => `Enregistré sur la page de ${n}.`, open: "Ouvrir la page", saveFail: "Rien n’a été enregistré. Vérifiez votre connexion et réessayez.",
+  share: "Envoyer la fleur", shareLine: (n) => (n ? `La fleur ${de(n)}, après la séance du jour.` : "La fleur de la séance du jour."), shared: "Enregistrée en image.",
+  saveH: "Garder cette fleur", saveB: "Créez une page privée pour toute la famille. Chaque séance y est gardée. On peut l’ouvrir sur n’importe quel téléphone, sans compte.", saveName: "Comment vous appelle-t-on en famille ?", saveNamePh: "Papa", save: "Enregistrer et créer notre page", saving: "Enregistrement…",
+  saveTo: (n) => `L’enregistrer sur la page ${de(n)}`, saved: (n) => `Elle est sur la page ${de(n)}.`, open: "Ouvrir la page", saveFail: "Rien n’a été enregistré. Vérifiez votre connexion et réessayez.",
 };
