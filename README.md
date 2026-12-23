@@ -56,7 +56,7 @@ Both example pages were made with simulated players.
 | **Meta Quest 3 and 3S** | Coming soon | Built, and works in Meta's simulator. It opens in the headset's own browser, at [purna.byharsh.cv/xr](https://purna.byharsh.cv/xr). |
 | **Samsung Galaxy XR** | Coming soon | The same version as Quest. Not tested on one yet. |
 | **Snap SPECS** | Coming soon | Built in Lens Studio, and works in its Preview. [About the Lens](docs/14-LENS.md) |
-| **Meta VR Glasses** | Next | Meta plans to sell them from spring 2027. |
+| **Meta VR Glasses** | Next | Meta plans to sell them in the first half of 2027. |
 
 We'll call each one ready once we've tested it on the real thing. [Tell me when it's ready](https://purna.byharsh.cv/devices#tell-me): leave an email, and we write once.
 
