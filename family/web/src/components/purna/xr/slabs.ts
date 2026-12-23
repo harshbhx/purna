@@ -49,7 +49,7 @@ void main(){
 
 const FS = `precision highp float;
 in vec3 vQ; in vec3 vN; in vec3 vL; flat in vec4 vSize; flat in vec4 vFill; flat in vec4 vRim; flat in vec4 vNow; flat in float vSeen; out vec4 o;
-uniform vec4 uOver[3]; uniform vec4 uHeld[3]; uniform vec3 uSun;
+uniform vec4 uOver[3]; uniform vec4 uHeld[3]; uniform vec3 uSun; uniform float uAdds;
 float box(vec2 p, vec2 h, float r){ vec2 q = abs(p) - h + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }
 void main(){
   float d = -box(vQ.xy, vSize.xy, vSize.w), px = fwidth(d) + 1e-4, up = vQ.y / vSize.y, across = vQ.x / vSize.x;
@@ -72,7 +72,8 @@ void main(){
     float point = vNow.x, press = vNow.y, off = vNow.z;
     c *= mix(0.94, 1.06, smoothstep(-1., 1., up)) * (1. - 0.10 * press);
     c += (1. - face) * (sun * 0.30 - 0.10 - 0.10 * max(-vL.y, 0.));
-    c = mix(c, vRim.rgb, (1. - smoothstep(0.10, 0.10 + px + 0.16, d)) * face * vRim.a);
+    float edge = 0.10 + 0.16 * uAdds;                                                       // a line of light has to do on clear lenses what a dark face does elsewhere
+    c = mix(c, vRim.rgb, (1. - smoothstep(edge, edge + px + 0.16, d)) * face * vRim.a);
     c = mix(c, mix(vec3(1.0, 0.84, 0.50), vec3(1.), vNow.w - 1.), (1. - smoothstep(0.12, 0.40 + px, d)) * point * 0.95);   // pointed at: its edge lights up
     c += point * 0.05;
     c = mix(c, vec3(0.20, 0.13, 0.28), off * 0.75);
@@ -112,6 +113,8 @@ export const GLASS = {
   panel: rgb("#1f1030"), solid: 0.92, hair: rgb("#c8a9f0"), hairline: 0.35,
   main: rgb("#ffb11a"), mainRim: rgb("#ffd27a"), night: rgb("#2a1140"),
   pill: rgb("#3b1f58"), pillRim: rgb("#c8a9f0"),
+  /** On clear lenses, where dark letters would be holes with the room behind them: white ones on a marigold edge. */
+  glow: rgb("#6b4300"), glowRim: rgb("#ffb11a"),
   white: [1, 1, 1] as const, soft: rgb("#cdbfe0"), marigold: rgb("#ffb11a"), lilac: rgb("#c8a9f0"), violet: rgb("#5b2f8f"),
 };
 
@@ -125,7 +128,8 @@ export class Slabs {
   readonly over = [new Vector4(), new Vector4(), new Vector4()];
   readonly held = [new Vector4(), new Vector4(), new Vector4()];
 
-  constructor(private room: number, order: number) {
+  /** `adds`: through clear lenses, which can only add light. */
+  constructor(private room: number, order: number, readonly adds = false) {
     const g = slabGeometry(), slot = (name: string) => {
       const a = new InstancedBufferAttribute(new Float32Array(room * 4), 4);
       a.setUsage(35048);                                                                    // DYNAMIC_DRAW
@@ -143,7 +147,7 @@ export class Slabs {
     g.instanceCount = 0;
     const m = new RawShaderMaterial({
       glslVersion: GLSL3, vertexShader: VS, fragmentShader: FS, transparent: true, premultipliedAlpha: true,
-      uniforms: { uOver: { value: this.over }, uHeld: { value: this.held }, uSun: { value: new Vector3(-0.42, 0.86, 0.3).normalize() } },
+      uniforms: { uOver: { value: this.over }, uHeld: { value: this.held }, uSun: { value: new Vector3(-0.42, 0.86, 0.3).normalize() }, uAdds: { value: adds ? 1 : 0 } },
     });
     this.mesh = new Mesh(g, m);
     this.mesh.frustumCulled = false;

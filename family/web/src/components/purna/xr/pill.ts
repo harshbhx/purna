@@ -35,7 +35,7 @@ export class Pill {
   private slab: Slab; private word: Mark; private above: Mark; private face: Mark;
   private size = 1; private wide = 0; private tall = 0; private drop = 0; private aboveW = 0; private aboveH = 0;
 
-  constructor(slabs: Slabs, marks: Marks) {
+  constructor(private slabs: Slabs, marks: Marks) {
     this.slab = slabs.take();
     this.word = marks.take();
     this.above = marks.take();
@@ -51,7 +51,8 @@ export class Pill {
     this.wantPoint = this.wantPress = false;
     this.off = spec.off ? 1 : 0;
     const em = sizeOf("pill"), w = sheet.word(spec.label, TYPE.pill, em * pxPerCm(AWAY));
-    this.word.cut(w).ink(spec.main ? GLASS.night : GLASS.white);
+    const light = this.slabs.adds;
+    this.word.cut(w).ink(spec.main && !light ? GLASS.night : GLASS.white);
     this.wide = w.wide * em * scale;
     this.tall = (w.h / w.size) * em * scale;
     // Capitals sit in the middle of the pill, not the line they're on.
@@ -63,7 +64,8 @@ export class Pill {
       this.aboveH = (a.h / a.size) * s * scale;
     }
     if (spec.feel) this.face.cut(faceCut(sheet, spec.feel, 150)).ink(GLASS.white);
-    this.slab.skin(spec.main ? GLASS.main : GLASS.pill, 1, spec.main ? GLASS.mainRim : GLASS.pillRim, spec.main ? 0.5 : 0.6);
+    if (light) this.slab.skin(spec.main ? GLASS.glow : GLASS.pill, 1, spec.main ? GLASS.glowRim : GLASS.pillRim, spec.main ? 1 : 0.6);
+    else this.slab.skin(spec.main ? GLASS.main : GLASS.pill, 1, spec.main ? GLASS.mainRim : GLASS.pillRim, spec.main ? 0.5 : 0.6);
     this.live = false;
   }
   clear() { this.spec = null; this.live = false; this.seen = 0; this.draw(null); }

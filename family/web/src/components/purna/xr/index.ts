@@ -151,7 +151,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second): Promise<XrH
   spot.add(table.group);
   table.group.position.set(NEAR_FIELD.centerX, NEAR_FIELD.centerY, NEAR_FIELD.centerZ);
   scene.add(room, spot);
-  const flat = new Marks(sheet, 160, 2), slabs = new Slabs(8, 3), over = new Marks(sheet, 40, 4), cursors = new Marks(sheet, 8, 9, false);
+  const flat = new Marks(sheet, 160, 2), slabs = new Slabs(8, 3, adds), over = new Marks(sheet, 40, 4), cursors = new Marks(sheet, 8, 9, false);
   table.group.add(flat.mesh);
   room.add(slabs.mesh, over.mesh, cursors.mesh);
 
