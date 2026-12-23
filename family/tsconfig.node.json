@@ -21,6 +21,8 @@
   "include": [
     "e2e/**/*.ts",
     "playwright.config.ts",
+    "e2e-live/**/*.ts",
+    "playwright.live.config.ts",
     "vite.config.ts",
     "scripts/versions.ts",
     "scripts/site.ts",

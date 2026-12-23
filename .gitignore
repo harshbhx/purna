@@ -16,6 +16,7 @@ Workspaces/
 .DS_Store
 playwright-report/
 test-results/
+live-pictures/
 family/dist/
 
 # Shipped by Lens Studio
