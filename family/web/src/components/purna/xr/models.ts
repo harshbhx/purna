@@ -18,7 +18,7 @@ export interface Model {
 /** The files that are in place, in public/models. `clear`: its broken ones can be told from the whole ones at a glance, at the
  *  size they have in a round; until then a round uses the shapes made in code, and the model is only for choosing. */
 const FILES: Partial<Record<Kind, { file: string; clear: boolean }>> = {
-  lamps: { file: "lamp", clear: false }, cups: { file: "cup", clear: false }, apples: { file: "apple", clear: true }, biscuits: { file: "biscuit", clear: true }, mat: { file: "mat", clear: true },
+  lamps: { file: "lamp", clear: true }, flowers: { file: "daisy", clear: true }, cups: { file: "cup", clear: true }, apples: { file: "apple", clear: true }, biscuits: { file: "biscuit", clear: true }, mat: { file: "mat", clear: true },
 };
 /** The evening room, for the virtual one: a picture all round. */
 export const ROOM: string | null = null;
