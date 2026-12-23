@@ -3,7 +3,7 @@ export interface Update { day: string; when: string; title: string; items: { t: 
 
 export const UPDATES: Update[] = [
   {
-    day: "2026-12-23", when: "23 December 2026", title: "Whatever headset you have",
+    day: "2026-12-24", when: "24 December 2026", title: "Whatever headset you have",
     items: [
       { t: "Purna fits itself to the headset.", b: "Your own room, through cameras or through clear lenses, or a quiet room at dusk. Hands, controllers, eyes or a look: whichever it has." },
       { t: "Test one in two minutes.", b: "Read a line, light three lamps, listen for a bell. Then it says what works on yours, and what to do about the rest." },
@@ -14,7 +14,7 @@ export const UPDATES: Update[] = [
     link: { href: "/devices#any", words: "Which headsets, and how to test one" },
   },
   {
-    day: "2026-12-23", when: "23 December 2026", title: "Practice on paper, for the days without a screen",
+    day: "2026-12-24", when: "24 December 2026", title: "Practice on paper, for the days without a screen",
     items: [
       { t: "A new sheet every time.", b: "Daisies, cups, apples, biscuits or clay lamps, few and big or many and small. A pencil is all it takes." },
       { t: "The answers on a page of their own.", b: "Beside the key it says what helps, and what not to say. Nobody has to remember it." },
@@ -23,7 +23,7 @@ export const UPDATES: Update[] = [
     link: { href: "/paper", words: "Print a sheet" },
   },
   {
-    day: "2026-12-23", when: "23 December 2026", title: "What a slow walk through Purna found",
+    day: "2026-12-24", when: "24 December 2026", title: "What a slow walk through Purna found",
     items: [
       { t: "A round says when it’s over.", b: "It used to stop while people were still looking. And Finish now stands beside Pause, for whoever is done sooner." },
       { t: "Back doesn’t lose a round.", b: "The first press only pauses it. In the settings it closes them." },

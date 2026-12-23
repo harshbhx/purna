@@ -75,7 +75,7 @@ export function Xr() {
   const [kept, setKept] = useState(readSettings), [sheet, setSheet] = useState(false);
   const family = useFamily(), [picked, setPicked] = useState<Picked>(() => (asksForCheck() ? "check" : null));
   const [stage, setStage] = useState<Stage>("start"), [opening, setOpening] = useState(false);
-  const [note, setNote] = useState<{ text: string; why?: string; room?: boolean } | null>(null);
+  const [note, setNote] = useState<{ text: string; why?: string; room?: boolean; /** Only opening the page anew helps. */ anew?: boolean } | null>(null);
   const [trying, setTrying] = useState(() => new URLSearchParams(location.search).has("test")), [report, setReport] = useState<HeadsetReport | null>(null);
   const [status, setStatus] = useState<XrStatus | null>(null);
   const [session, setSession] = useState<SessionJson | null>(null), [comfort, setComfort] = useState<Comfort | null>(null);
@@ -111,7 +111,7 @@ export function Xr() {
       if (!mine) return;
       setCan(s);
       if (!s.ar && s.vr) setRoom("immersive-vr");
-      if (s.ar || s.vr) (runner.current = import("@/components/purna/xr")).then((m) => m.fetchModels(), () => { /* offline: Start tries again */ });
+      if (s.ar || s.vr) (runner.current = import("@/components/purna/xr")).then((m) => m.fetchModels(), () => { /* on a weak line it may not come: Start says so */ });
     });
     void saysWorn().then((worn) => { if (mine && worn) setPhone(false); });
     return () => { mine = false; window.clearTimeout(id); handle.current?.end(); };
@@ -188,8 +188,12 @@ export function Xr() {
       test: test.words,
     }; };
     const model = trying ? modelName() : null;
+    // What runs in the headset is a part of its own. Where it didn't arrive, the browser won't ask for it again until the page
+    // is opened anew.
+    const inside = await (runner.current ??= import("@/components/purna/xr")).catch(() => null);
+    if (!inside) { setStage("start"); setOpening(false); setNote({ text: site.offline.h, anew: true }); return; }
     try {
-      const { startXr } = await (runner.current ??= import("@/components/purna/xr"));
+      const { startXr } = inside;
       handle.current = await startXr({
         mode: as, sounds: { bell: bellUrl, light: lightUrl, tick: tickUrl }, words, lang, overlay: overlay.current,
         set: nextSet, change: ({ learned, ...patch }) => change({ ...patch, ...(learned && !coming().check ? { practice: false } : {}) }),   // a check shows the rule every time
@@ -285,6 +289,7 @@ export function Xr() {
                     </div>
                   ) : <Button id="xr-start" size="xl" variant="flame" className="mt-7 min-w-44" disabled={opening} onClick={() => void start()}>{trying ? <Stethoscope className="!size-6" /> : camera ? <Smartphone className="!size-6" /> : <Glasses className="!size-6" />}{opening ? x.opening : trying ? test.start : x.start}</Button>}
                   {note && <Alert id="xr-note" variant="danger" className="mt-5 text-[16px]"><span>{note.text}{note.why && <span lang="en" className="mt-1 block text-[14px] opacity-80">{note.why}</span>}</span></Alert>}
+                  {note?.anew && <Button id="xr-anew" size="lg" variant="night" className="mt-4" onClick={() => location.reload()}>{site.offline.again}</Button>}
                   {note?.room && <Button id="xr-room" size="lg" variant="night" className="mt-4" disabled={opening} onClick={() => void start("immersive-vr")}>{x.tryRoom}</Button>}
                   {/* The test is for a headset nobody here has held. A phone shows by itself whether it works. */}
                   {ready && (!camera || trying) && (

@@ -3,6 +3,7 @@
 // only; the page loads nothing extra. Not a real headset: it proves the logic, not the feel. Here time is real and every frame
 // is drawn; every other headset is in headsets.spec.ts, where time is stepped by hand.
 import { expect, test, type Page } from "@playwright/test";
+import { readdirSync, readFileSync } from "node:fs";
 import { Quaternion, Vector3 } from "three";
 import { COST, IWER, savedRounds, SEED } from "./headsets/shared";
 import { keepSettings, watchConsole } from "./helpers";
@@ -92,6 +93,19 @@ test("without a headset, /xr says where to open it and offers the round on this 
   await page.getByRole("link", { name: "Play on this screen" }).click();
   await expect(page.locator("#play-start")).toBeVisible();
   expect(problems).toEqual([]);
+});
+
+test("when what runs in the headset didn't arrive, Start says so, and the page can be opened anew", async ({ page }) => {
+  const part = readdirSync("dist/assets").find((f) => f.endsWith(".js") && readFileSync(`dist/assets/${f}`, "utf8").includes("requestSession"))!;
+  await emulateQuest3(page);
+  await page.route(`**/assets/${part}`, (r) => r.abort());
+  await page.goto("/xr");
+  await page.locator("#xr-start").click();
+  await expect(page.locator("#xr-note")).toHaveText("No internet just now.");
+  await page.unrouteAll();
+  await page.locator("#xr-anew").click();
+  await expect(page.locator("#xr-start")).toBeEnabled();
+  await expect(page.locator("#xr-note")).toHaveCount(0);
 });
 
 test("a sitting of two rounds with a controller, never leaving the headset, then the flower and Save on the page", async ({ page }, info) => {
