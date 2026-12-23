@@ -17,7 +17,7 @@ Purna is offered by Harsh Bhanushali, an individual in Vadodara, India. There's 
 
 ## What Purna is
 
-An early version of a home practice tool for people with spatial neglect after a stroke. It's offered free, as it is.
+An early version of a home practice tool for people with spatial neglect after a stroke, offered free, as it is. It's been tested so far only with simulated players. The [first pilot](/pilot) with people who have neglect is in preparation.
 
 ## What Purna is not
 

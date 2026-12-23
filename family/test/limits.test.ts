@@ -1,4 +1,5 @@
-// Rate limits on the routes anyone can reach: pairing (per caller IP), sessions (per glasses), doctor notes (per link).
+// Rate limits: pairing (per caller IP), sessions (per glasses), rounds and links on a family's page (per family), doctor notes
+// (per link).
 // Each test uses its own IP, device or link, because the limiter's counters last the whole minute.
 import { describe, expect, it } from "vitest";
 import { call, deviceId, paired, session } from "./helpers";
@@ -55,6 +56,19 @@ describe("Session limit", () => {
     await expectSlowDown(r);
     const other = await call("/api/v1/sessions", { body: { deviceId: deviceId(), session: session() } });
     expect(other.status).toBe(201);
+  });
+});
+
+describe("Limits on one family's page", () => {
+  it("takes 20 rounds a minute and 10 new links, then slows that family down, and only that family", async () => {
+    const [{ key }, { key: other }] = [await paired("Papa"), await paired("Ba")];
+    for (let i = 0; i < 20; i++) expect((await call("/api/v1/me/import", { body: { session: session() }, auth: key })).status).toBe(201);
+    await expectSlowDown(await call("/api/v1/me/import", { body: { session: session() }, auth: key }));
+    expect((await call("/api/v1/me/import", { body: { session: session() }, auth: other })).status).toBe(201);
+    for (let i = 0; i < 10; i++) expect((await call("/api/v1/me/shares", { body: { days: 7 }, auth: key })).status).toBe(201);
+    await expectSlowDown(await call("/api/v1/me/shares", { body: { days: 7 }, auth: key }));
+    // A key nobody has is turned away before anything is counted.
+    expect((await call("/api/v1/me/import", { body: { session: session() }, auth: "z".repeat(43) })).status).toBe(401);
   });
 });
 

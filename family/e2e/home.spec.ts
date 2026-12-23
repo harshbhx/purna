@@ -29,7 +29,7 @@ test("home opens on the plate: turn it, he eats the rest, and the whole home is 
   await expect(line(page, 2)).toHaveCSS("opacity", "1");
   await film(page, 1);
   await expect(line(page, 3)).toHaveCSS("opacity", "1");
-  await expect(page.locator("#honest-label")).toHaveText("A practice tool, not a medical device. Not yet tried with patients.");
+  await expect(page.locator("#honest-label")).toHaveText("A practice tool, not a medical device. First pilot in preparation.");
   await expect(page.locator("#honest-label")).toBeInViewport();
   expect(problems).toEqual([]);
 });

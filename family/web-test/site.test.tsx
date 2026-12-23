@@ -35,7 +35,7 @@ describe("The home page", () => {
     expect(document.getElementById("start")!.getAttribute("href")).toBe("/play");
     expect(screen.getAllByRole("link", { name: "Start a round" }).every((a) => a.getAttribute("href") === "/play")).toBe(true);
     expect(screen.getByRole("link", { name: "I’m a therapist" }).getAttribute("href")).toBe("/for-therapists");
-    expect(document.getElementById("honest-label")!.textContent).toBe("A practice tool, not a medical device. Not yet tried with patients.");
+    expect(document.getElementById("honest-label")!.textContent).toBe("A practice tool, not a medical device. First pilot in preparation.");
     expect(screen.getByRole("img", { name: en.hero.picture })).toBeTruthy();
     expect(within(document.getElementById("how")!).getAllByRole("img")).toHaveLength(3);
   });
@@ -164,7 +164,9 @@ describe("The other public pages", () => {
     expect(screen.getByRole("heading", { level: 1, name: "See how they search when you’re not there." })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Open the example" }).getAttribute("href")).toBe("/doctor#demo");
     expect(screen.getByRole("link", { name: "The five-minute briefing" }).getAttribute("href")).toBe("/docs/clinicians");
-    expect(document.getElementById("pilot")!.textContent).toMatch(/approved by its ethics committee.*not whether it treats anything/);
+    const pilot = document.getElementById("pilot")!;
+    expect(pilot.textContent).toMatch(/only with simulated players.*in preparation.*ethics committee.*not whether it treats anything/);
+    expect(within(pilot).getByRole("link", { name: "Read the whole plan" }).getAttribute("href")).toBe("/pilot");
   });
 
   it("therapists: the pilot form writes an email in their own mail app, and sends nothing itself", () => {
@@ -176,13 +178,15 @@ describe("The other public pages", () => {
     expect(document.querySelector("#pilot form")!.getAttribute("action")).toBeNull();
   });
 
-  it("science: every claim has a source, and it says where Purna stops", () => {
+  it("science: every claim has a source, and it says where Purna stops and what comes next", () => {
     show(<Science />);
     expect(screen.getByRole("heading", { level: 1, name: "What we know, and what nobody knows yet." })).toBeTruthy();
     const rows = within(screen.getByRole("region", { name: "What the research says about practice" }));
     expect(rows.getAllByRole("link").length).toBeGreaterThanOrEqual(6);
     for (const a of rows.getAllByRole("link")) expect(a.getAttribute("href")).toMatch(/^https:\/\//);
-    expect(document.body.textContent).toMatch(/Nobody with neglect has used it yet/);
+    expect(document.body.textContent).toMatch(/tested so far only with simulated players/);
+    expect(within(screen.getByRole("region", { name: "Five simulated players go first" })).getByRole("link").getAttribute("href")).toBe("/results");
+    expect(within(screen.getByRole("region", { name: "The first pilot asks one thing" })).getByRole("link", { name: "See the plan" }).getAttribute("href")).toBe("/pilot");
   });
 
   it("devices: what runs today, what's next, the early version, and whose products these are", () => {
@@ -205,7 +209,7 @@ describe("The other public pages", () => {
     const files = [...document.querySelectorAll<HTMLAnchorElement>("a[download]")].map((a) => a.getAttribute("href")!);
     expect(files).toEqual(expect.arrayContaining(["/logos/purna-brand.zip", "/logos/purna-logo.svg", "/logos/purna-logo-night.png"]));
     const text = document.getElementById("facts")!.textContent!;
-    expect(text).toMatch(/not a medical device, and it hasn’t been tried with patients yet/);
+    expect(text).toMatch(/not a medical device/);
     expect(text).not.toMatch(/proven|clinically|cure|patients love/i);
   });
 

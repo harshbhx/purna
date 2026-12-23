@@ -10,7 +10,7 @@ export const fr: SiteText = {
     sub: "Après un AVC, un côté du monde peut disparaître.",
     homeSub: "La porte, ses médicaments, vous : tout est du côté oublié.",
     ready: "Quelques minutes par jour, sur le téléphone, la tablette ou l’ordinateur que vous avez déjà. C’est gratuit.",
-    honest: "Un outil d’entraînement, pas un dispositif médical. Pas encore essayé avec des patients.",
+    honest: "Un outil d’entraînement, pas un dispositif médical. Premier essai pilote en préparation.",
     turn: "Tourner l’assiette", start: "Commencer une séance", startXr: "Commencer dans ce casque", therapist: "Je suis thérapeute",
     picture: "Une assiette vue d’en haut. La moitié droite a été mangée, exactement jusqu’au milieu. À gauche, personne n’a touché au riz, aux petits pois ni aux carottes.",
     eaten: "La même assiette, après un demi-tour. Le reste du repas se trouvait maintenant à sa droite, et il l’a mangé.",
@@ -45,7 +45,7 @@ export const fr: SiteText = {
       daisy: "Il manque la moitié des pétales.",
     },
     common: "La négligence suit environ 4 AVC sur 10 du côté droit du cerveau, et environ 2 sur 10 du côté gauche.",
-    source: "Synthèse de l’université d’East Anglia",
+    source: "Esposito et al., 2021, synthèse de 41 études",
     foot: "Si vous reconnaissez ces signes, parlez-en à son médecin ou à son thérapeute.",
   },
   how: {
@@ -82,8 +82,8 @@ export const fr: SiteText = {
   truth: {
     h: "Ce qu’on sait, et ce qu’on ne sait pas", known: "On le sait", unknown: "On ne le sait pas encore",
     knownItems: ["Purna marche dans tout navigateur récent, d’une seule main.", "Il compte une recherche comme le font les tests papier publiés.", "Rien n’y clignote, et il n’enregistre jamais de visage ni de lieu."],
-    unknownItems: ["Si cela aide dans la vie de tous les jours. Aucune personne qui a une négligence spatiale ne l’a encore essayé.", "Ce que cela donne dans un vrai casque. Jusqu’ici, nous ne l’avons fait tourner que dans des simulateurs."],
-    next: "La suite : un premier petit essai pilote, mené par une clinique.", nextLink: "Menons-le ensemble",
+    unknownItems: ["Si cela aide dans la vie de tous les jours. Un essai pilote est la première étape pour le savoir.", "Ce que cela donne dans un vrai casque. Jusqu’ici, nous ne l’avons fait tourner que dans des simulateurs."],
+    next: "Jusqu’ici, Purna a été testé avec des séances simulées par ordinateur. Le premier essai pilote avec des personnes qui ont une négligence spatiale est en préparation.", nextLink: "Voir le plan (en anglais)",
   },
   devices: {
     h: "Bientôt, sur votre propre table",
@@ -91,8 +91,8 @@ export const fr: SiteText = {
     now: "Prêt aujourd’hui", nowT: "Téléphone, tablette ou ordinateur", nowB: "Ouvrez ce site et commencez. Rien à installer, pas de compte à créer.",
     soon: "Bientôt", more: "Tout sur les appareils",
     list: {
-      quest: { name: "Meta Quest 3 et 3S", short: "Développé, pas encore essayé en vrai", line: "Les lampes se posent sur votre propre table, et vous les choisissez de la main.", state: "Développé. En attente d’un premier essai sur un vrai casque.", body: "Vous voyez votre pièce à travers le casque : la table est vraiment là. Pincez les doigts pour choisir une lampe, ou gardez le regard dessus si pincer est difficile. Tout s’ouvre dans le navigateur du casque, sans rien installer." },
-      specs: { name: "Snap SPECS", short: "Développé, pas encore essayé en vrai", line: "Des lunettes transparentes : personne n’est enfermé dans un casque.", state: "Développé pour Lens Studio, l’outil de Snap. En attente d’un premier essai sur de vraies lunettes.", body: "On voit à travers les SPECS. Les lampes sont dessinées sur votre vraie table, et la cloche vient du côté oublié. Vous choisissez une lampe d’un pincement, la main posée sur les genoux." },
+      quest: { name: "Meta Quest 3 et 3S", short: "Développé, en attente d’un vrai casque", line: "Les lampes se posent sur votre propre table, et vous les choisissez de la main.", state: "Développé. En attente d’un premier essai sur un vrai casque.", body: "Vous voyez votre pièce à travers le casque : la table est vraiment là. Pincez les doigts pour choisir une lampe, ou gardez le regard dessus si pincer est difficile. Tout s’ouvre dans le navigateur du casque, sans rien installer." },
+      specs: { name: "Snap SPECS", short: "Développé, en attente de vraies lunettes", line: "Des lunettes transparentes : personne n’est enfermé dans un casque.", state: "Développé pour Lens Studio, l’outil de Snap. En attente d’un premier essai sur de vraies lunettes.", body: "On voit à travers les SPECS. Les lampes sont dessinées sur votre vraie table, et la cloche vient du côté oublié. Vous choisissez une lampe d’un pincement, la main posée sur les genoux." },
       galaxy: { name: "Samsung Galaxy XR", short: "Ouvre la version Quest", line: "S’ouvre dans le navigateur du casque, comme sur Quest.", state: "Utilise la version Quest. Pas encore essayé dessus.", body: "Le Galaxy XR a son propre navigateur Chrome, qui devrait ouvrir la même version que Quest : votre table, vos mains, rien à installer." },
       metaglasses: { name: "Meta VR Glasses", short: "En vente dès le printemps 2027", line: "Légères à porter. Regardez une lampe et pincez pour la choisir.", state: "Meta prévoit de les vendre à partir du printemps 2027. Ce sont les prochaines sur notre liste.", body: "Le prochain appareil de Meta pèse environ 100 grammes, avec un petit boîtier à glisser dans la poche, et il sait où se posent vos yeux. Vous regardez une lampe et vous pincez : pas de manette, pas de bras à tendre. C’est plus simple quand un bras est faible." },
     },
@@ -108,7 +108,7 @@ export const fr: SiteText = {
   faq: {
     h: "Les questions qu’on nous pose",
     list: [
-      { q: "Est-ce un traitement ?", a: "Non, c’est de l’entraînement, et aucune personne qui a une négligence spatiale ne l’a encore essayé. Demandez l’avis de son médecin ou de son thérapeute avant de commencer." },
+      { q: "Est-ce un traitement ?", a: "Non, c’est de l’entraînement, et personne ne sait encore si cela aide dans la vie de tous les jours. Jusqu’ici, Purna n’a été testé qu’avec des séances simulées par ordinateur. Le premier essai pilote avec des personnes qui ont une négligence spatiale est en préparation. Demandez l’avis de son médecin ou de son thérapeute avant de commencer." },
       { q: "Combien ça coûte ?", a: "Rien. Purna est gratuit, et son code est ouvert : tout le monde peut le lire." },
       { q: "À quel rythme s’entraîner ?", a: "Demandez à son thérapeute. Une séance dure deux ou trois minutes, et un peu, c’est déjà très bien. Arrêtez quand la fatigue vient. En cas de vertige ou de malaise, arrêtez pour la journée." },
       { q: "Une main est faible. Est-ce possible quand même ?", a: "Oui, une seule main suffit. Et dans les réglages (en anglais), « Look to pick » permet de choisir en restant un instant sur un objet : sans toucher, sans pincer." },
@@ -125,6 +125,7 @@ export const fr: SiteText = {
     links: {
       start: "Commencer une séance", devices: "Appareils", families: "Pour les familles", therapists: "Pour les thérapeutes", code: "Ouvrir votre page", guides: "Nos guides", science: "La science", help: "Centre d’aide", carers: "Guide des aidants", safety: "Consignes de sécurité",
       about: "À propos", brand: "Marque et presse", updates: "Nouveautés", contact: "Contact", source: "Code source", privacy: "Confidentialité", terms: "Conditions", security: "Sécurité des données", access: "Accessibilité",
+      results: "Résultats des tests", pilot: "Le premier essai pilote", partners: "Partenaires et financeurs", trust: "Confiance",
     },
   },
   missing: {
@@ -182,7 +183,7 @@ export const fr: SiteText = {
       { t: "Tablette", b: "La plus facile à partager. Posez-la debout sur la table, entre vous." },
       { t: "Ordinateur portable ou fixe", b: "La plus grande vue. Regardez autour avec la souris, ou allumez la caméra et tournez la tête : la table vous suit. Avec des écouteurs, on entend mieux d’où vient la cloche." },
     ],
-    soonH: "Bientôt", soonB: "Les versions Quest et SPECS sont développées, et tournent dans les simulateurs des fabricants. Nous dirons que chacune est prête quand nous l’aurons essayée sur le vrai appareil.",
+    soonH: "Bientôt", soonB: "Les versions Quest et SPECS sont développées, et celle pour Quest tourne dans le simulateur de Meta. Nous dirons que chacune est prête quand nous l’aurons essayée sur le vrai appareil.",
     tryH: "Vous avez déjà un casque ?", tryB: "Vous pouvez ouvrir la toute première version dans le navigateur du casque. Dites-nous ce qui marche et ce qui ne marche pas. Ne l’utilisez pas encore avec une personne qui a une négligence spatiale.", tryCta: "Ouvrir la première version",
     marks: "Meta Quest et Meta VR Glasses sont des produits de Meta. Les SPECS sont fabriquées par Snap. Le Galaxy XR est fabriqué par Samsung. Purna n’est ni affilié à ces entreprises, ni approuvé par elles.",
     views: { quest: "La version casque, dans un Meta Quest 3 simulé, devant la photo d’un salon.", specs: "La version lunettes, dessinée à partir de son propre code. Ce n’est pas une photo prise à travers les lunettes." },

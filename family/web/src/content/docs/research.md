@@ -2,18 +2,18 @@
 menu: The library
 group: research
 order: 2
-description: The question Purna asks, every source we read and what we took from it, how it compares, and the pilot we'd like to run.
+description: The question Purna asks, every source we read and what we took from it, how it compares, and the thinking behind the first pilot.
 reviewed: 2026-12-23
 summary:
   - Almost 12 million strokes a year, and rehabilitation is out of reach for many.
   - Every source was opened and read, with what Purna took from it.
-  - "The pilot we propose: supervised first, then two weeks at home."
+  - "The first pilot, in preparation: supervised first, then two weeks at home."
 related: [evidence, clinicians, results]
 keywords: research library sources references pilot study protocol negami vr comparison india world open questions
 ---
 # The library
 
-The question Purna asks, every source we read, how Purna compares with what already exists, and the study we'd like to run next. [Evidence and limits](evidence.md) is the short argument; this page is the full library behind it.
+The question Purna asks, every source we read, how Purna compares with what already exists, and the first pilot, now in preparation. [Evidence and limits](evidence.md) is the short argument; this page is the full library behind it.
 
 ## The question
 
@@ -28,7 +28,7 @@ Purna doesn't ask whether glasses treat neglect. The evidence that any neglect t
 | There are almost 12 million new strokes each year; one in four people over 25 will have a stroke in their lifetime | [World Stroke Organization fact sheet 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC11786524/) |
 | An estimated 2.4 billion people live with a condition that could benefit from rehabilitation | [WHO, Rehabilitation](https://www.who.int/news-room/fact-sheets/detail/rehabilitation) |
 | In low- and middle-income countries, more than half of the people who need rehabilitation don't receive it | [WHO, Bulletin 2022](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9589387/) |
-| Neglect follows roughly 40% of right-hemisphere and 20% of left-hemisphere strokes | [UEA review](https://ueaeprints.uea.ac.uk/id/eprint/78250/1/Accepted_Manuscript.pdf) |
+| Neglect follows roughly 40% of right-hemisphere and 20% of left-hemisphere strokes | [Esposito et al., 2021, a review of 41 studies](https://doi.org/10.1016/j.rehab.2020.10.010) |
 | One example of the gap: in a multicentre study in India, 76% of survivors got physiotherapy but only 7.6% got occupational therapy, the discipline that usually treats neglect | [INSPIRE](https://pubmed.ncbi.nlm.nih.gov/37114983/) |
 | Another: India has about 1,000 rehabilitation physicians for a population of over a billion | [WHO STARS review](https://bvbvf1.bib-bvb.de/vufind/PrimoRecord/cdi_proquest_journals_2921226767) |
 
@@ -113,7 +113,7 @@ The pattern is the same in many countries: therapy time is scarce, clinics are f
 | What you look at | A sheet on the desk | The table through a tablet screen | A virtual room | A table on a screen today; the real table through clear lenses next |
 | Hands | A pen | Touching the screen | Controllers | A tap on a screen; a pinch in the air with glasses |
 | Measures head turns | No | No | Yes | Yes, in a headset or glasses. On a screen, the turn of the view |
-| Tested with patients | Decades of use | Yes, including a randomised trial ([JMIR 2023](https://games.jmir.org/2023/1/e40651), [RCT](https://homepage.uni-tuebingen.de/karnath/pdfs_Pub/Stammler%20et%20al_Arch%20Phys%20Med%20Rehabil_2023.pdf)) | Yes ([EPFL](https://link.springer.com/article/10.1186/s12984-023-01156-1)) | **Not yet** |
+| Tested with people who have neglect | Decades of use | Yes, including a randomised trial ([JMIR 2023](https://games.jmir.org/2023/1/e40651), [RCT](https://homepage.uni-tuebingen.de/karnath/pdfs_Pub/Stammler%20et%20al_Arch%20Phys%20Med%20Rehabil_2023.pdf)) | Yes ([EPFL](https://link.springer.com/article/10.1186/s12984-023-01156-1)) | **First pilot in preparation** |
 
 Negami showed that patients like neglect practice on a tablet. Purna's bet is that on glasses, finding what's on the missed side takes a real turn of the head, which is both the exercise and something the glasses can measure.
 
@@ -131,13 +131,15 @@ Negami showed that patients like neglect practice on a tablet. Purna's bet is th
 | Do therapists find the report useful? | Interviews and a short usability questionnaire after reading real reports |
 | Could AR reach personal neglect too? | Purna covers peripersonal space only. A separate task inspired by the Fluff Test could: virtual cotton tufts on both sleeves and thighs to find and touch, recording which are missed and how each side of the body is explored, compared with the original test. On the roadmap, not built |
 
-## A pilot we'd like to run
+## The first pilot
 
-This is a proposal, not a study that has started. It would need ethics approval and a clinical partner.
+It's in preparation, and no study has started. It needs a clinic to lead it, and approval from that clinic's ethics committee. [The plan](/pilot) is the short version, and a draft for that clinic to change. This is the thinking behind it.
 
-- **Who:** adults with left spatial neglect after a stroke who are already under a therapist's care, can sit at a table for ten minutes, and have no history of seizures.
-- **Design:** two supervised sessions with the therapist, then two weeks of home sessions with a carer nearby, following the pattern of [Rossit et al.](https://research-portal.uea.ac.uk/en/publications/efficacy-of-home-based-visuomotor-feedback-training-in-stroke-pat/).
+- **Who:** adults with spatial neglect after a stroke, on either side, who are already under a therapist's care, can sit at a table for ten minutes, and have no history of seizures.
+- **Design:** four weeks. Two sessions with a therapist in the first, ten at home in the next two with someone from the family beside them, and the same tests again in the last, following the pattern of [Rossit and colleagues](https://research-portal.uea.ac.uk/en/publications/efficacy-of-home-based-visuomotor-feedback-training-in-stroke-pat/).
 - **Measures:** comfort and fatigue, sessions completed, pinch or tap accuracy and Purna's own results, plus independent, validated neglect assessments before and after the training weeks: KF-NAP Plus (the extended Catherine Bergego Scale, for everyday activities) and a cancellation test, scored by a rater who doesn't know who trained how much.
+- **Four checks,** two of them in the first week. How much they differ then says how much [a check](measures.md#the-check) moves by itself, before anything has had time to change. Twenty healthy people of a similar age do it twice first.
+- **People who lost part of their sight, but don't have neglect,** come first in the study after it.
 - **Before it: set the wait from data.** The wait before the bell is in effect a threshold between ordinary searching and a neglect-related delay. Set its default from a few sessions with healthy older adults and stroke survivors without neglect, not by choice.
 - **Tracked across sessions:** how many on the neglected side are found before the first hint, with the hint delay and difficulty kept the same, so a rise means the person is starting to search that side on their own. Purna reports it as "Found before the first hint".
 - **Transfer and dose:** an everyday check with no cue (finding objects on a real tray) before and after, and, later, whether shorter, more frequent sessions beat the same weekly time in fewer sittings. Four minutes is a starting point, not a dose.

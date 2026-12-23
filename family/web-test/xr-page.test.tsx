@@ -126,7 +126,7 @@ describe("the /xr page, before a sitting", () => {
     expect(screen.getByRole("link", { name: "Which headsets, and when?" }).getAttribute("href")).toBe("/devices");
     expect(screen.queryByRole("button", { name: "Start in the headset" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Settings" })).toBeNull();
-    expect(document.getElementById("xr-honest")!.textContent).toContain("hasn’t been tried on a real one yet");
+    expect(document.getElementById("xr-honest")!.textContent).toContain("waiting for its first test on a real one");
   });
 
   // Drawing the table can keep a slow device busy for seconds: the words must be there by then.

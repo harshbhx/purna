@@ -22,7 +22,7 @@ Everything must be green before a pull request. CI runs the same, and also fails
 
 1. **Core stays portable.** `Assets/Scripts/Core` has no Lens Studio globals, no DOM, no Node APIs. The Lens, Node and the browser all run it.
 2. **The session contract moves together.** Changing `purna.session.v1` means changing Core, `family/src/lib/validate.ts` and `docs/03-ARCHITECTURE.md` in the same pull request.
-3. **No medical claims.** Purna says "practice", never "treatment" or "therapy", and every result says "Practice result, not a diagnosis". Label what you've checked: "logic proven" (tests or the preview) or "feel unproven" (only real people can tell).
+3. **No medical claims.** Purna says "practice", never "treatment" or "therapy", and every result says "Practice result, not a diagnosis". Label what you've checked: "logic proven" (tests or the preview) or "feel unproven" (only real people can tell). Say where Purna stands and never further: tested so far only with simulated players, first pilot in preparation. Rule 7 in [`AGENTS.md`](AGENTS.md) has the exact words.
 4. **Nothing flashes.** Nothing in the Lens or on the site may change brightness more than three times a second.
 5. **Privacy by default.** No analytics, no third-party scripts, no new personal data without a reason written in the privacy page.
 6. **Accessible or it doesn't merge.** New screens get an axe scan in `e2e/a11y.spec.ts` in light and dark.

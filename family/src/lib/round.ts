@@ -1,0 +1,16 @@
+// What the server and the pages both read off a round, so that neither can say it differently.
+
+/**
+ * Where a round was played. Glasses and headsets follow the head; on a screen the view is turned by hand, so its angles
+ * say how far someone looked along the table, not how far they turned their head. The browser pages mark their rounds
+ * with an ending on the version: `-web` on /play, `-web-head` there when the camera turned the view with their head (the
+ * view goes a little further than the head did), and `-webxr` on /xr.
+ */
+export type PlayedOn = "glasses" | "headset" | "browser";
+export const playedWith = (version: string): PlayedOn => (version.endsWith("-webxr") ? "headset" : /-web(-head)?$/.test(version) ? "browser" : "glasses");
+
+/** How many they found without a hint on the side they miss; null for a check, which gives none, and for older rounds. */
+export const foundAlone = (r: { side?: string | null; check?: unknown; leftHits: number; rightHits: number; cuedLeft?: number | null; cuedRight?: number | null }): number | null => {
+  const cued = r.side === "R" ? r.cuedRight : r.cuedLeft;
+  return r.check || typeof cued !== "number" ? null : (r.side === "R" ? r.rightHits : r.leftHits) - cued;
+};

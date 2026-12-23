@@ -34,7 +34,7 @@ The version for glasses follows the same rules: [the Lens](docs/14-LENS.md).
 
 ## Known gaps
 
-- **Nobody with neglect has used Purna yet.** Automatic checks can't say whether it's comfortable or clear for a stroke survivor. That takes real people and their therapists.
+- **It's been tested so far only with simulated players.** Automatic checks can't say whether it's comfortable or clear for a stroke survivor. That takes real people and their therapists, and the [first pilot](https://purna.byharsh.cv/pilot) with people who have neglect is in preparation.
 - Finding things on a table is a task for the eyes. Simple drawing makes it possible with a screen reader, but it isn't the same exercise.
 - The guides, the help pages, the therapist's page, the printed report and a round's settings are in English only.
 - Automatic tools find roughly a third to a half of the problems. We'd rather hear about the rest than guess.

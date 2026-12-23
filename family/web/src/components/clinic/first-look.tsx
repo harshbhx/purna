@@ -35,8 +35,8 @@ function Rounds({ ss, title }: { ss: SessionJson[]; title: string }) {
   );
 }
 
-export function FirstLook({ sessions, name }: { sessions: SessionJson[]; name: string }) {
-  const said = headline(sessions, name), pair = ends(sessions), left = COMPARE - sessions.length;
+export function FirstLook({ sessions }: { sessions: SessionJson[] }) {
+  const said = headline(sessions), pair = ends(sessions), left = COMPARE - sessions.length;
   return (
     <section id="first-look" aria-labelledby="answer" className="on-night panel scroll-mt-32 !rounded-[32px]">
       <div className="grid items-center gap-x-12 gap-y-9 p-6 sm:p-9 xl:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)] xl:p-11">
@@ -45,7 +45,7 @@ export function FirstLook({ sessions, name }: { sessions: SessionJson[]; name: s
           <p className="m-0 mt-4 max-w-[52ch] text-[17px] text-muted-foreground">{said.why}</p>
         </div>
         {pair ? (
-          <div className="grid grid-cols-2 gap-5 sm:gap-9"><Rounds ss={pair.first} title={`First ${pair.k} rounds`} /><Rounds ss={pair.now} title={`Latest ${pair.k} rounds`} /></div>
+          <div className="grid grid-cols-2 gap-5 sm:gap-9"><Rounds ss={pair.first} title={`First ${pair.k} rounds${pair.at}`} /><Rounds ss={pair.now} title={`Latest ${pair.k} rounds${pair.at}`} /></div>
         ) : !sessions.length ? (
           <div className="mx-auto w-full max-w-[190px]"><Flower petals={BUD} className="aspect-square" /></div>
         ) : (

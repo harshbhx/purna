@@ -5,6 +5,7 @@ import { newId, newPairCode, newSecret, normalizePairCode, sha256 } from "./lib/
 import { bearer, errorResponse, HttpError, json, readJson } from "./lib/http";
 import { callerIp, enforce, RETRY_AFTER_S, type RateLimiter } from "./lib/limits";
 import { petalsOf } from "./lib/petals";
+import { foundAlone, playedWith } from "./lib/round";
 import { cleanEmail, cleanName, cleanNote, cleanNoticed, NOTICED, validateSession, validDeviceId } from "./lib/validate";
 
 export interface Env {
@@ -12,9 +13,10 @@ export interface Env {
   ASSETS: Fetcher;
   /** 10 pairing attempts a minute per caller IP: slows down guessing pairing codes. */
   PAIR_LIMIT: RateLimiter;
-  /** 20 sessions a minute per glasses (deviceId). */
+  /** 20 rounds a minute per glasses (deviceId), and 20 a minute added to one family's page. */
   SESSION_LIMIT: RateLimiter;
-  /** 10 notes a minute per doctor link, on top of the 50-note cap per link; and 10 changes a minute to what a family noticed. */
+  /** 10 notes a minute per doctor link, on top of the 50-note cap per link; and for one family, 10 changes a minute to what
+   *  they noticed and 10 new links for a therapist. */
   NOTE_LIMIT: RateLimiter;
   /** 10 changes a minute per caller IP to the "tell me when it's ready" list. */
   NOTIFY_LIMIT: RateLimiter;
@@ -59,6 +61,11 @@ interface SessionRow {
   hint_delay_s?: number | null;
   petals?: string | null;
   check_form?: string | null;
+  version?: string | null;
+  large?: number | null;
+  adaptive?: number | null;
+  cued_left?: number | null;
+  cued_right?: number | null;
 }
 
 function pct(hits: number, total: number): number | null {
@@ -87,6 +94,10 @@ function card(r: SessionRow) {
     comfort: r.comfort === "fine" || r.comfort === "tired" || r.comfort === "dizzy" ? r.comfort : null,
     petals: r.petals ?? null,
     check: r.check_form ?? null,
+    alone: foundAlone({ side: r.side, check: r.check_form, leftHits: r.left_hits, rightHits: r.right_hits, cuedLeft: r.cued_left, cuedRight: r.cued_right }),
+    on: playedWith(r.version ?? ""),
+    large: r.large === 1,
+    adaptive: r.adaptive === 1,
   };
 }
 
@@ -239,7 +250,9 @@ async function getMe(p: PatientRow, env: Env): Promise<Response> {
       `SELECT id, started_at, preset, summary, left_hits, left_total, right_hits, right_total, coc, hints, max_left_deg, ended_by, petals,
          json_extract(json, '$.settings.side') AS side, json_extract(json, '$.head.maxRightDeg') AS max_right_deg,
          json_extract(json, '$.comfort') AS comfort, json_extract(json, '$.settings.hintDelayS') AS hint_delay_s,
-         json_extract(json, '$.settings.check') AS check_form
+         json_extract(json, '$.settings.check') AS check_form, json_extract(json, '$.lensVersion') AS version,
+         json_extract(json, '$.settings.large') AS large, json_extract(json, '$.settings.adaptiveDelay') AS adaptive,
+         json_extract(json, '$.near.cuedFinds.left') AS cued_left, json_extract(json, '$.near.cuedFinds.right') AS cued_right
        FROM sessions WHERE patient_id = ? ORDER BY started_at DESC LIMIT ${MAX_SESSIONS_LISTED}`,
     ).bind(p.id),
     env.DB.prepare("SELECT id, text, created_at FROM notes WHERE patient_id = ? ORDER BY created_at DESC LIMIT 100").bind(p.id),
@@ -547,6 +560,8 @@ export async function handleApi(req: Request, env: Env): Promise<Response> {
   const deviceNext = /^\/api\/v1\/devices\/([^/]{1,64})\/next$/.exec(path);
   const isSessions = path === "/api/v1/sessions" || !!deviceNext;
   try {
+    // A key or a round never crosses the internet in the open. (A copy being worked on answers on this computer's own address.)
+    if (url.protocol === "http:" && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(url.hostname)) throw new HttpError(403, "https_only", "Purna only answers over HTTPS.");
     if (path === "/api/v1/health" && m === "GET") return json(200, { ok: true, version: API_VERSION });
     if (isSessions && m === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
     if (isSessions && m === "POST") return await postSession(req, env);
@@ -559,9 +574,17 @@ export async function handleApi(req: Request, env: Env): Promise<Response> {
       if (m === "GET") return await getMe(await family(req, env), env);
       if (m === "DELETE") return await deleteMe(await family(req, env), req, env);
     }
-    if (path === "/api/v1/me/import" && m === "POST") return await postImport(await family(req, env), req, env);
+    if (path === "/api/v1/me/import" && m === "POST") {
+      const p = await family(req, env);
+      await enforce(env.SESSION_LIMIT, `import:${p.id}`);
+      return await postImport(p, req, env);
+    }
     if (path === "/api/v1/me/noticed" && m === "PUT") return await putNoticed(await family(req, env), req, env);
-    if (path === "/api/v1/me/shares" && m === "POST") return await postShare(await family(req, env), req, env);
+    if (path === "/api/v1/me/shares" && m === "POST") {
+      const p = await family(req, env);
+      await enforce(env.NOTE_LIMIT, `share:${p.id}`);
+      return await postShare(p, req, env);
+    }
     let mm = /^\/api\/v1\/me\/shares\/([A-Za-z0-9_-]{1,40})$/.exec(path);
     if (mm && m === "DELETE") return await deleteShare(await family(req, env), mm[1], env);
     mm = /^\/api\/v1\/me\/sessions\/([A-Za-z0-9_-]{1,64})$/.exec(path);

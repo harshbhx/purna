@@ -36,6 +36,7 @@ If you use Purna, the [help centre](https://purna.byharsh.cv/docs) and the [guid
 | [Saved versions](../family/versions/README.md) | The site as it was, and how to switch to it and back |
 | [Moving to a new address](15-MOVING-HOUSE.md) | One script that changes the address everywhere |
 | [Security](../SECURITY.md), [Accessibility](../ACCESSIBILITY.md) | What's in place, and what isn't good enough yet |
+| [Risks](16-RISKS.md) | What could go wrong when someone practises, what's done about it, and what's left |
 | [`devpost/`](../devpost) | How the first version was planned and shown. Kept as it was |
 
 ## Writing a guide or a help page
@@ -46,4 +47,4 @@ The build reads every page. It stops, with the name of the file, at a link or a 
 
 ## Two words to know
 
-**Logic proven** means that tests or a simulator show it works. **Feel unproven** means that only real people can tell, and none have yet.
+**Logic proven** means that tests or a simulator show it works. **Feel unproven** means that only real people can tell. The [first pilot](https://purna.byharsh.cv/pilot) with them is in preparation.

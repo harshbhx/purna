@@ -19,7 +19,7 @@ After a stroke, many people stop noticing one side of the world, usually the lef
 Therapists practise it with paper: find every target on the sheet. **Purna** puts that search on a table, on the phone or laptop a family already has. It takes a few minutes, it's free, and the family and the therapist can both see how the search went. *Purna*, पूर्ण, means whole.
 
 > [!IMPORTANT]
-> Purna is a practice tool, not a medical device. It doesn't diagnose or treat anything, and nobody with neglect has tried it yet. Read the **[safety page](https://purna.byharsh.cv/docs/safety)** first. If you think someone is having a stroke, call your local emergency number now.
+> Purna is a practice tool, not a medical device. It doesn't diagnose or treat anything. It's been tested so far only with simulated players, and the [first pilot](https://purna.byharsh.cv/pilot) with people who have neglect is in preparation. Read the **[safety page](https://purna.byharsh.cv/docs/safety)** first. If you think someone is having a stroke, call your local emergency number now.
 
 ## How a round goes
 
@@ -47,6 +47,7 @@ With a camera, <b>Turn with your head</b> lets them look around the way they wou
 | **The person who misses a side** | A few calm minutes of looking for things, at their own table, with someone they trust | [Start a round](https://purna.byharsh.cv/play) |
 | **Their family** | One flower and one plain sentence after every round, shared with whoever they choose. And [guides](https://purna.byharsh.cv/guides) for the evenings when there's nobody to ask | [An example page](https://purna.byharsh.cv/family#example) |
 | **Their therapist** | Every search played back, both kinds of neglect kept apart, what the hint changed, and the next round to set. No account | [An example page](https://purna.byharsh.cv/doctor#demo) |
+| **A clinic, a funder, an ethics committee** | The plan for the first pilot, every test result, the risks and where the data goes, and Purna on one page | [Pilot](https://purna.byharsh.cv/pilot), [results](https://purna.byharsh.cv/results), [trust](https://purna.byharsh.cv/trust), [partners](https://purna.byharsh.cv/partners) |
 
 Both example pages were made with simulated players.
 
@@ -74,9 +75,9 @@ We'll call each one ready once we've tested it on the real thing. [Tell me when 
 
 **We know** that it works today in any modern browser, that it scores a search the way published tests do, and that it tells simulated ways of searching apart. Hundreds of automatic tests check every change before it goes live.
 
-**We don't know** whether practising with Purna helps in daily life. Nobody with neglect has used it, and past treatments have mostly not worked well. We also don't know how it feels on a real headset: so far it has only run in the makers' own simulators.
+**We don't know** whether practising with Purna helps in daily life. Past treatments have mostly not worked well, and it takes studies to tell. We also don't know how it feels on a real headset: that version runs in Meta's own simulator, and waits for its first test on the real thing.
 
-**Next** comes a first small pilot, led by a clinic. If you treat neglect, start with the [five-minute briefing](https://purna.byharsh.cv/docs/clinicians) or write to [harshbhx@gmail.com](mailto:harshbhx@gmail.com).
+**In preparation:** the first pilot. It asks one thing: can people with neglect use Purna safely and comfortably, at home, with their family beside them? It needs a clinic to lead it. If you treat neglect, read [the plan](https://purna.byharsh.cv/pilot) or the [five-minute briefing](https://purna.byharsh.cv/docs/clinicians), or write to [harshbhx@gmail.com](mailto:harshbhx@gmail.com).
 
 <img src="docs/img/bench.svg" align="right" width="390" hspace="24" alt="Bar charts, averages of 200 rounds for each of three simulated players. Found on the left: typical 100%, left neglect 65%, object neglect 100%. Hints needed in a round: 0, 2.9, 0. Broken ones picked with the gap on their left: 0, 0, 5.6. Furthest turn of the head to the left: 27, 16 and 29 degrees.">
 
@@ -84,7 +85,7 @@ We'll call each one ready once we've tested it on the real thing. [Tell me when 
 
 Three simulated players search the same 200 tables, and the measures tell them apart: one searches everywhere, one misses the left of the table, and one misses the left side of each thing.
 
-Simulated players aren't patients. This shows that the arithmetic separates ways of searching, and says nothing yet about people. [Results so far](https://purna.byharsh.cv/docs/results), [what the numbers mean](https://purna.byharsh.cv/docs/measures).
+They're scripts, so this shows that the arithmetic tells ways of searching apart, and says nothing yet about people. [All the test results](https://purna.byharsh.cv/results), [what the numbers mean](https://purna.byharsh.cv/docs/measures).
 
 ### Shaped by the people who study it
 
@@ -141,6 +142,6 @@ Purna began as a Lens for Snap SPECS in [Learn AR with SPECS](https://learn-spec
 
 ## Licence
 
-[MIT](LICENSE). The fonts and other people's code keep [their own licences](family/THIRD_PARTY.md). If you build on it, please keep the warnings: it's a practice tool, and it hasn't been tried with patients.
+[MIT](LICENSE). The fonts and other people's code keep [their own licences](family/THIRD_PARTY.md). If you build on it, please keep the warnings: it's a practice tool, not a medical device, tested so far only with simulated players.
 
 Made by [Harsh Bhanushali](https://github.com/harshbhx) in Vadodara, India. Meta Quest and Meta VR Glasses are products of Meta, SPECS are made by Snap and Galaxy XR by Samsung. Purna isn't affiliated with or endorsed by any of them.

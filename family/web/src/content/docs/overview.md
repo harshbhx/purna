@@ -79,6 +79,6 @@ Nothing. Purna is free, and its code is open for anyone to read.
 | Purna in the browser | Works on phones, tablets and computers |
 | Turning the view with the head, through the camera | New. Checked with a simulated face, so tell us how it goes on your device |
 | The family's page and the therapist's page | Work today |
-| Snap SPECS | Built in Snap's own tools. Not yet tried on real glasses. See [Setting up the glasses](setup.md) |
-| Meta Quest and Android XR | Built, and opens in the headset's browser. Not yet tried on a real headset |
-| Use with patients | **Not yet tried.** Nothing about how it feels or helps has been tested with stroke survivors |
+| Snap SPECS | Built in Snap's own tools. Waiting for its first test on real glasses. See [Setting up the glasses](setup.md) |
+| Meta Quest and Android XR | Built, and opens in the headset's browser. Waiting for its first test on a real headset |
+| With people who have neglect | **First pilot in preparation.** Tested so far with simulated players. How it feels, and whether it helps, nobody knows yet. [The plan](/pilot) |

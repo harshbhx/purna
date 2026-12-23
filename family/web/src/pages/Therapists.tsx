@@ -10,7 +10,7 @@ const SEE = [
   { t: "Two kinds of neglect, kept apart", b: "Some things are broken on their left, some on their right. So missing the left of the table and missing the left of each thing are counted separately, as in the Ota and Apples tests." },
   { t: "What the bell changed", b: "What they found before the first hint and what they only found after one. If someone starts waiting for the bell, you’ll see it." },
   { t: "One number you know", b: "The Centre of Cancellation, worked out the way it is for paper tests, for every round and over time." },
-  { t: "Change you can trust", b: "Their usual ups and downs are drawn as a band. A change inside it may be chance, and the page says so." },
+  { t: "Change you can trust", b: "Every day is set against every later one at the same level. The page only says more or less when chance would rarely do that." },
   { t: "What happens at home", b: "Food left on one side, a missed sleeve, a bumped door. The family taps what they noticed, and it sits next to the rounds." },
 ];
 const WEEK = [
@@ -23,7 +23,7 @@ const ASKED = [
   { q: "Who is it for?", a: "Adults with left or right spatial neglect after a stroke who can sit safely, understand “find the whole ones” after a short demonstration, and point or tap with one hand. With severe neglect, start with you in the room." },
   { q: "Who should not use it?", a: <>Anyone who is medically unstable or can’t sit safely, and anyone with photosensitive epilepsy until their doctor agrees. Nothing in Purna flashes. The <a href="/docs/safety">safety guide</a> has the full list.</> },
   { q: "Is it a test for neglect?", a: "No. It isn’t validated, it has no norms and no cut-off, and it can’t tell neglect from a visual field cut. Use your own assessment, and use Purna to see what happens between assessments." },
-  { q: "Does it work?", a: <>Nobody knows yet. No one with neglect has used it, and whether the treatments tried so far help daily life is still very uncertain. The <a href="/science">science page</a> says what is known and what isn’t.</> },
+  { q: "Does it work?", a: <>Nobody knows yet whether it helps in daily life. That’s still very uncertain even for the treatments tried so far. Purna has been tested so far only with simulated players. <a href="/pilot">The first pilot</a> with people who have neglect is in preparation, to see whether Purna is safe and comfortable at home. The <a href="/science">science page</a> says what is known and what isn’t.</> },
   { q: "What do I need?", a: "A browser. The family sends you a link; there’s no account and nothing to install. Links stop by themselves, and the family can stop one at any time." },
   { q: "What does Purna store?", a: <>The rounds, a name the family chose (it can be “Dad”), and your notes. No faces, no photos, no location. Everything can be deleted with one button. <a href="/docs/privacy">Privacy, in full</a>.</> },
 ];
@@ -64,10 +64,11 @@ export function Therapists() {
         </div>
       </Section>
       <Panel on="petal" id="pilot" labelledBy="pilot-h">
-        <div className="grid gap-x-16 gap-y-12 lg:grid-cols-[1.05fr_1fr]">
+        <div className="grid items-start gap-x-16 gap-y-12 lg:grid-cols-[1.05fr_1fr]">
           <div>
             <H2 id="pilot-h">Run the first pilot with us</H2>
-            <Lede className="mt-6">Purna hasn’t been used with patients yet. We’re looking for one clinic to lead a small, supervised pilot, approved by its ethics committee. It would ask whether people with neglect can use Purna safely and comfortably, not whether it treats anything.</Lede>
+            <Lede className="mt-6">Purna has been tested so far only with simulated players. The first pilot with people who have neglect is in preparation. It needs one clinic to lead it, and a yes from that clinic’s ethics committee. It asks whether people can use Purna safely and comfortably at home, not whether it treats anything.</Lede>
+            <p className="m-0 mt-5 text-[19px]"><a href="/pilot">Read the whole plan</a></p>
             <h3 className="display m-0 mt-10 mb-5 text-[26px]">What we’d bring</h3>
             <Ticks items={["The software, free, set up for your protocol", "Every number as a file you can analyse yourself", "Changes you ask for before you start", "Technical help from Harsh, who built it"]} />
           </div>

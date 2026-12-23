@@ -131,7 +131,7 @@ describe("a check in the engine", () => {
 });
 
 describe("simulated players on a check", () => {
-  // Simulated players, not patients. The same player should come out the same on every table; different ones should not.
+  // Simulated players, each a script. The same one should come out the same on every table; different ones should not.
   const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
   const run = (p: Player) => CHECK_FORMS.map((check) => Array.from({ length: 12 }, (_, i) => runPlayer(p, i + 1, { check })));
   const left = (s: { near: { leftHits: number } }) => s.near.leftHits;
