@@ -32,7 +32,7 @@ export function Beside({ job }: { job: Desk["job"] }) {
         <dl className="m-0 mt-10">
           {ADVICE.map((a) => <div key={a.t} className="grid gap-x-8 gap-y-1.5 border-t-2 border-petal-line py-5 sm:grid-cols-[minmax(0,190px)_1fr]"><dt className="display text-[23px] leading-[1.12] text-balance">{a.t}</dt><dd className="m-0 text-[19px] text-pretty">{a.b}</dd></div>)}
         </dl>
-        <p className="m-0 border-t-2 border-petal-line pt-5 text-[17px] text-muted-foreground">From <a href={KESSLER}>Kessler Foundation’s guide for families</a> and <a href="/guides">our own guides</a>, in our words. No clinician has reviewed it yet.</p>
+        <p className="m-0 border-t-2 border-petal-line pt-5 text-[17px] text-muted-foreground">Where to sit, the quiet room and why not to say “look left” come from <a href={KESSLER}>Kessler Foundation’s guide for families</a>. The rest is our own, as in <a href="/guides">our guides</a>. No clinician has reviewed it yet.</p>
       </div>
       <figure className="m-0 lg:sticky lg:top-28">
         <div role="img" aria-label={`The page that prints last: these seven things to do, and the key to ${sheets.length > 1 ? `the ${sheets.length} sheets` : `sheet ${nameOf(sheets[0])}`}, with every whole one in a ring.`} className="shadow-[12px_20px_40px_-14px_rgb(23_10_38/0.5)]"><Shrunk w={PAPERS[job.paper].w} h={PAPERS[job.paper].h}><LastPage sheets={sheets} paper={job.paper} /></Shrunk></div>
@@ -42,14 +42,16 @@ export function Beside({ job }: { job: Desk["job"] }) {
   );
 }
 
+const COCHRANE = "https://pmc.ncbi.nlm.nih.gov/articles/PMC8247630/";
+/** The numbers are from the review's first summary table: visual treatments, tests of neglect, straight after (7 trials, 142 people). */
 export function Helps() {
   const big = "display m-0 text-[clamp(32px,3.9vw,54px)] text-balance", say = "m-0 mt-5 max-w-[44ch] text-[20px] leading-[1.5] text-muted-foreground";
   return (
     <>
       <H2 id="helps-h">Does it help?</H2>
       <div className="mt-12 grid gap-x-16 gap-y-12 md:grid-cols-2">
-        <div><p className={big}>With searching, yes.</p><p className={say}>People who practise looking across a page get better at looking across a page. That’s what the studies find. <a href="https://www.ncbi.nlm.nih.gov/books/NBK585577/">Clinical Pathways in Stroke Rehabilitation, 2021</a></p></div>
-        <div><p className={big}>With daily life, nobody knows.</p><p className={say}>A review of 65 trials with 1,951 people couldn’t say whether any treatment for neglect makes daily life easier. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8247630/">Cochrane review, 2021</a></p></div>
+        <div><p className={big}>With searching, perhaps.</p><p className={say}>A handbook on stroke care says practising a search makes people better at searching, but that the evidence is too weak to recommend it. <a href="https://www.ncbi.nlm.nih.gov/books/NBK585577/">Clinical Pathways in Stroke Rehabilitation, 2021</a></p><p className={say}>Seven trials of ways to get the eyes searching, with 142 people, showed no clear gain on tests of neglect. <a href={COCHRANE}>Cochrane review, 2021</a></p></div>
+        <div><p className={big}>With daily life, nobody knows.</p><p className={say}>A review of 65 trials with 1,951 people couldn’t say whether any treatment for neglect makes daily life easier. <a href={COCHRANE}>Cochrane review, 2021</a></p></div>
       </div>
       <div className="mt-14 border-t-2 border-border pt-8"><p className="m-0 max-w-[58ch] text-[20px] leading-[1.5]">So this is practice, not treatment. Ask their therapist whether it suits them now, how often, and on which side. Do it beside what they’ve been given to do, never in its place.</p></div>
     </>

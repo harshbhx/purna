@@ -144,8 +144,8 @@ describe("the page", () => {
   it("is honest: practice and no test, with a source beside each claim", () => {
     show();
     const helps = document.getElementById("helps")!;
-    expect(helps.textContent).toMatch(/65 trials with 1,951 people couldn’t say/);
-    expect(within(helps).getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(["https://www.ncbi.nlm.nih.gov/books/NBK585577/", "https://pmc.ncbi.nlm.nih.gov/articles/PMC8247630/"]);
+    expect(helps.textContent).toMatch(/too weak to recommend it.*Seven trials.*142 people, showed no clear gain on tests of neglect.*65 trials with 1,951 people couldn’t say/);
+    expect(within(helps).getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(["https://www.ncbi.nlm.nih.gov/books/NBK585577/", "https://pmc.ncbi.nlm.nih.gov/articles/PMC8247630/", "https://pmc.ncbi.nlm.nih.gov/articles/PMC8247630/"]);
     expect(document.getElementById("therapists")!.textContent).toMatch(/No norms\. Nobody has measured/);
     expect(document.getElementById("main")!.textContent).not.toMatch(/rehab(?!ilitation, 2021)|\brecover|\bcure|\bpatients?\b|\bgame|proven/i);
   });
