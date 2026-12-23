@@ -50,6 +50,21 @@ On the therapist's page, warm light on the table shows where they faced during t
 - **Fewer to find, bigger jumps.** On Standard there are 6 whole ones a side, so missing one changes that side's score by about 17 points.
 - **Ask the therapist** what the numbers mean for this person.
 
+## The check
+
+A round of practice follows the person. The table is new every time, the level goes up and down, and hints help. That's good for practising, and it makes one round hard to lay beside another. So there's a second kind of round, **the check**.
+
+- It's the same kind of table every time: twenty whole lamps among twenty broken ones, on one of four fixed tables. They're used in turn, so nobody learns one by heart.
+- There's no bell, no light and no level. The rule is shown first, every time.
+- It ends when they press **Done**, when everything is found, or after five minutes.
+- Let them do it by themselves. If you sit with them, don't help with this one.
+
+So "4 of 10 on the left" and, two weeks later, "7 of 10 on the left" were asked the same question. Purna suggests the first check after four rounds and one every two weeks after that, which is our choice and not from a study. A therapist can ask for one at any time.
+
+**What it can't say yet:** how much a check moves by itself from one day to the next. Nobody has measured that with people who have neglect. Until someone has, one or two more, or fewer, may be chance.
+
+Practice and checks are never mixed. The chart, "finding more" and the next level come from practice; the checks have their own part on both pages.
+
 ## For therapists: definitions
 
 All positions are in centimetres on the table, with x negative to the left. An item counts as left if x < −3 cm and right if x > 3 cm; nothing is placed in between.
@@ -66,6 +81,7 @@ All positions are in centimetres on the table, with x negative to the left. An i
 | Revisits | Touches on an item already found |
 | Search started | Normalised x of the first whole item found, 2·(x − xmin)/(xmax − xmin) − 1, named by third (left < −⅓ < middle < ⅓ < right). Typical searchers usually start on the left; a start on the far side from the neglected one is among the most sensitive signs of neglect in cancellation tests, sometimes with no omissions at all (Azouvi et al., 2002). Worked out from the session's own events, so older sessions have it too |
 | Time by third | Mean seconds to find an item in the left, centre and right thirds (time since the previous find or the start) |
+| Check | A round with fixed settings: 20 whole and 20 broken lamps of 4.5 cm, no hints, 300 s at most. Its four tables have ten whole and ten broken ones on each side, at the same ten distances from the middle give or take 1.3 cm, half of each near and half far, with the gaps split evenly between left and right. So wherever a search stops, the count is the same on any table, give or take one. For someone practising the right side each table is its own mirror image |
 | Hints | How many first hints (bell and light) and second hints (the sweep of light) |
 | Found before the first hint | Whole items on the neglected side found before any hint came. With the wait and the level kept the same, a rise means more searching there without help |
 | Found after a hint | Whole items on each side found after a hint in that stuck spell, out of all found there; the rest were found on the person's own. A rising share can mean the person waits for the bell instead of searching, even while the totals look fine. Empty for older sessions |

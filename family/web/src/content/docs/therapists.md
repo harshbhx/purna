@@ -46,6 +46,12 @@ You can choose instead: the level, the wait before a hint (4, 6 or 10 seconds) a
 | Tapping is hard | **Look to pick**, in Settings: a hold of 1.5 seconds replaces the tap. With apraxia, have someone sit with them to start, pause and finish |
 | They find everything | **Dense** for a finer Centre of Cancellation, or **Challenge**: the same table, with a hint only after 10 seconds or more |
 
+## Comparing like with like
+
+Practice follows the person, so two rounds were rarely the same task. For a number you can lay beside an earlier one, ask for a **check**: twenty whole ones among twenty broken ones, on one of four fixed tables, without hints. Under **Checks**, press **Ask for a check next**, or choose **A check** when you set the next round. Without a request, the family's page suggests one every two weeks.
+
+Each check is drawn as a row of twenty dots, from the far left of the table to the far right, so you can see how far the search reached. [What a check is, and what it can't say yet](measures.md#the-check).
+
 ## Your people
 
 A family's link opens one person's page, for 7 days. You don't need an account.
@@ -62,6 +68,7 @@ It answers in the order you'd ask.
 - **What the rounds show.** Each finding comes from one rule you can open and check, and leads to the search it came from. None of them is a diagnosis.
 - **The search, then and now.** Two rounds on their tables, played back on one clock: the path in order, what was missed, the broken ones touched, the hints. The same is there in words.
 - **Over time.** Both sides, how the ones on the missed side were found, the hints, how it felt, the Centre of Cancellation, where they faced, and the pace. The band is their usual change. You can leave out the rounds that felt tired or dizzy.
+- **Checks.** The same kind of table every time, one under the other, with the first and the latest side by side.
 - **At home.** What the family noticed on ordinary days: food left on one side, a missed sleeve, a bumped door. It's what they saw, not a measurement.
 - **Set the next round,** and **Write to the family.** They see your note on their page, with the date.
 - **Take it with you.** A note to paste into your own system, one page to print, and every number as a CSV file.

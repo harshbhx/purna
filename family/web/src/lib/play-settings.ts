@@ -47,17 +47,23 @@ export function keepSettings(s: PlaySettings): void {
 /** This device's settings for a round, with the therapist's choices for it on top. */
 export function withPlan(s: PlaySettings, p: Plan | null): PlaySettings {
   if (!p) return s;
+  if (p.check) return { ...s, side: p.side ?? "L", simple: p.feedback === "simple" };
   return { ...s, level: p.preset, side: p.side ?? "L", cueMode: p.cueMode ?? "both", adaptive: p.adaptiveDelay !== false, bellVolume: p.bellVolume ?? "normal", simple: p.feedback === "simple" };
 }
+
+/** What a check fixes about a round, whatever this device is set to (Core/PurnaTypes, withDefaults). The rule is shown again
+ *  each time, so everyone starts from the same place. */
+export const forCheck = (s: PlaySettings): PlaySettings => ({ ...s, theme: "lamps", practice: true, bisect: false, adaptive: false, alertTone: false, neglect: "off" });
 
 /** The last few rounds, newest first: the ones played in this tab and the ones on the family's page. */
 function recent(played: SessionJson[], saved: SessionCard[]): SessionBrief[] {
   const here = new Set(played.map((s) => s.sessionId));
   const all = played.map((s) => ({ at: s.startedAt, brief: briefOf(s) }));
   for (const c of saved) {
-    if (!here.has(c.id)) all.push({ at: c.startedAt, brief: { preset: c.preset as Preset, hintDelayS: c.hintDelayS ?? 6, leftHits: c.leftHits, leftTotal: c.leftTotal, rightHits: c.rightHits, rightTotal: c.rightTotal, hints: c.hints, side: c.side, comfort: c.comfort ?? undefined } });
+    if (!here.has(c.id)) all.push({ at: c.startedAt, brief: { preset: c.preset as Preset, hintDelayS: c.hintDelayS ?? 6, leftHits: c.leftHits, leftTotal: c.leftTotal, rightHits: c.rightHits, rightTotal: c.rightTotal, hints: c.hints, side: c.side, comfort: c.comfort ?? undefined, ...(c.check ? { check: c.check } : {}) } });
   }
-  return all.sort((a, b) => b.at.localeCompare(a.at)).slice(0, 3).map((x) => x.brief);
+  // A check doesn't move the level (Core/Next), but how the last one felt still counts.
+  return all.sort((a, b) => b.at.localeCompare(a.at)).map((x) => x.brief).filter((b, i) => i === 0 || !b.check).slice(0, 4);
 }
 
 /**
@@ -68,14 +74,14 @@ function recent(played: SessionJson[], saved: SessionCard[]): SessionBrief[] {
 export function nextRound(level: Level, played: SessionJson[], saved: SessionCard[] = []): { preset: Preset; hintDelayS: number } {
   if (level !== "auto") return { preset: level, hintDelayS: 6 };
   const last = recent(played, saved);
-  if (!last.length) return { preset: "easy", hintDelayS: 6 };
+  if (last.every((b) => b.check)) return { preset: "easy", hintDelayS: 6 };
   const n = suggestNext(last);
   return { preset: n.preset, hintDelayS: n.hintDelayS };
 }
 
 /** Whether the next automatic round has more or fewer to find than the one just played. */
 export function stepAfter(level: Level, played: SessionJson[], saved: SessionCard[] = []): "more" | "fewer" | null {
-  if (level !== "auto" || !played.length) return null;
+  if (level !== "auto" || !played.length || played[0].settings.check) return null;
   const d = PRESETS[nextRound(level, played, saved).preset].near - PRESETS[played[0].settings.preset].near;
   return d > 0 ? "more" : d < 0 ? "fewer" : null;
 }

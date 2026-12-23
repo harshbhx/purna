@@ -3,7 +3,7 @@
 
 import { FieldResult, HeadStats } from "./Metrics";
 import { BisectResult } from "./Bisect";
-import { BellVolume, HandChoice, Comfort, CueMode, Feedback, InputMode, Preset, Side, Theme } from "./PurnaTypes";
+import { BellVolume, CheckForm, HandChoice, Comfort, CueMode, Feedback, InputMode, Preset, Side, Theme } from "./PurnaTypes";
 import { SoundCheckResult } from "./SoundCheck";
 
 export const SESSION_SCHEMA = "purna.session.v1";
@@ -38,6 +38,8 @@ export interface SessionJson {
     feedback?: Feedback;
     /** Whether every second Hint 1 was a centre tone; absent (older builds) means off. */
     alertTone?: boolean;
+    /** Only on a check: which of its fixed tables it was (Check.ts). A check has no hints. */
+    check?: CheckForm;
   };
   near: FieldResult;
   far: FieldResult | null;
@@ -67,6 +69,7 @@ function hintsText(n: number): string {
 export function summarySentence(s: SessionJson): string {
   const n = s.near;
   let out =
+    (s.settings.check ? "Check, table " + s.settings.check + ". " : "") +
     "Found " +
     n.leftHits +
     " of " +
@@ -88,7 +91,7 @@ export function summarySentence(s: SessionJson): string {
       s.far.rightTotal +
       " right. ";
   }
-  out += hintsText(s.cues.hint1 + s.cues.hint2);
+  out += s.settings.check ? "No hints are given in a check." : hintsText(s.cues.hint1 + s.cues.hint2);
   const right = s.settings.side === "R";
   const deg = Math.round(right ? s.head.maxRightDeg : s.head.maxLeftDeg);
   const way = right ? "right" : "left";
@@ -108,8 +111,10 @@ export function summarySentence(s: SessionJson): string {
  */
 /** Whole items on the neglected side found before the first hint on the table (all of them when no hint came).
  *  A clinician suggested tracking this across sessions: more found before the cue means the person is starting
- *  to explore that side on their own. Null for older sessions that had a hint but didn't record when it came. */
+ *  to explore that side on their own. Null for a check, which gives none, and for older sessions that had a hint but
+ *  didn't record when it came. */
 export function foundBeforeHint(s: SessionJson): { found: number; total: number; side: Side } | null {
+  if (s.settings.check) return null;
   const side: Side = s.settings.side === "R" ? "R" : "L";
   const n = s.near;
   const first = s.cues.firstHintS;
@@ -132,7 +137,7 @@ export function foundBeforeHint(s: SessionJson): { found: number; total: number;
  *  A researcher suggested reporting cued and uncued finds apart: if the person starts waiting for the bell rather than
  *  searching, the cued share rises while the totals look fine. */
 export function findsAfterHint(s: SessionJson): { left: number; leftHits: number; right: number; rightHits: number } | null {
-  const c = s.near.cuedFinds;
+  const c = s.settings.check ? undefined : s.near.cuedFinds;
   if (!c) return null;
   return { left: c.left, leftHits: s.near.leftHits, right: c.right, rightHits: s.near.rightHits };
 }

@@ -55,6 +55,12 @@ export const CHALLENGE_MIN_DELAY_S = 10;
 export type Theme = "lamps" | "flowers" | "cups" | "apples" | "biscuits";
 export const THEMES: Theme[] = ["lamps", "flowers", "cups", "apples", "biscuits"];
 
+/** The tables of a check (Check.ts), taken in turn. */
+export type CheckForm = "A" | "B" | "C" | "D";
+export const CHECK_FORMS: CheckForm[] = ["A", "B", "C", "D"];
+/** A check ends when they say they're done. If nobody does, it ends after this long (s). */
+export const CHECK_LIMIT_S = 300;
+
 /** The other side. */
 export function otherSide(s: Side): Side {
   return s === "L" ? "R" : "L";
@@ -165,6 +171,8 @@ export interface Settings {
   input: InputMode;
   /** Practice already done in this sitting (seconds); with this session it decides when to suggest a break. */
   priorActiveS: number;
+  /** A check on this table instead of a round of practice (Check.ts); null for practice. */
+  check: CheckForm | null;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -191,6 +199,7 @@ export const DEFAULT_SETTINGS: Settings = {
   large: false,
   input: "pinch",
   priorActiveS: 0,
+  check: null,
 };
 
 export function clamp(v: number, lo: number, hi: number): number {
@@ -222,6 +231,7 @@ export function withDefaults(s?: Partial<Settings>): Settings {
     large: DEFAULT_SETTINGS.large,
     input: DEFAULT_SETTINGS.input,
     priorActiveS: DEFAULT_SETTINGS.priorActiveS,
+    check: DEFAULT_SETTINGS.check,
   };
   if (s) {
     if (typeof s.seed === "number" && isFinite(s.seed)) out.seed = Math.floor(s.seed);
@@ -247,6 +257,17 @@ export function withDefaults(s?: Partial<Settings>): Settings {
     if (typeof s.large === "boolean") out.large = s.large;
     if (s.input === "pinch" || s.input === "dwell") out.input = s.input;
     if (typeof s.priorActiveS === "number" && isFinite(s.priorActiveS) && s.priorActiveS >= 0) out.priorActiveS = s.priorActiveS;
+    if (s.check && CHECK_FORMS.indexOf(s.check) >= 0) out.check = s.check;
+  }
+  // A check is the same every time: one level, one kind of thing, no warm-ups, no hints, and nobody hurried.
+  if (out.check) {
+    out.seed = CHECK_FORMS.indexOf(out.check);
+    out.preset = "dense";
+    out.theme = "lamps";
+    out.drift = out.far = out.bisect = false;
+    out.beamStart = 0;
+    out.adaptiveDelay = out.alertTone = false;
+    out.nearS = CHECK_LIMIT_S;
   }
   // Challenge always brings the drifting lamps and a longer wait before a hint.
   if (out.preset === "challenge") {

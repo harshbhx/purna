@@ -41,7 +41,7 @@ describe("the next round, set by a therapist", () => {
     fireEvent.click(f().getByRole("radio", { name: "4 s" }));
     expect(meets()).toBe("What they’ll meet. 8 whole ones among 8 broken ones. After 4 seconds with nothing found, a bell rings from the left and light comes from that end of the table; from then on the wait follows their own pace. It ends with their search drawn back on the table.");
     await save("Set the next round", /^Saved\. The next round will be Easy, bell and beam, hint after 4 s adapting to their pace, left side\.$/);
-    expect(saved[0]).toEqual({ preset: "easy", hintDelayS: 4, side: "L", cueMode: "both", adaptiveDelay: true, bellVolume: "normal", feedback: "replay" });
+    expect(saved[0]).toEqual({ preset: "easy", hintDelayS: 4, side: "L", cueMode: "both", adaptiveDelay: true, bellVolume: "normal", feedback: "replay", check: false });
     expect(document.getElementById("next-step")!.textContent).toMatch(/^Set by you on 3 Dec: Easy, hint after 4 s/);
 
     fireEvent.click(f().getByRole("radio", { name: "Right" }));
@@ -70,6 +70,22 @@ describe("the next round, set by a therapist", () => {
     expect(document.getElementById("next-step")!.textContent).toMatch(/^Purna suggests: /);
   });
 
+  it("can ask for a check, where only the side and the ending are left to choose", async () => {
+    const saved: PlanForm[] = [];
+    render(<Form onSave={(x) => saved.push(x)} />);
+    fireEvent.click(screen.getByRole("button", { name: "Choose it yourself" }));
+    fireEvent.click(f().getByRole("radio", { name: "A check" }));
+    for (const legend of ["Level", "Hint given by", "Bell loudness", "Wait before a hint"]) expect(f().queryByRole("group", { name: legend }), legend).toBeNull();
+    expect(meets()).toMatch(/20 whole ones among 20 broken ones, on one of four fixed tables taken in turn\. No bell, no light and no countdown\. They press Done/);
+    expect(screen.getByRole("img", { name: "The table seen from above: 20 whole and 20 broken, with no hints." })).toBeTruthy();
+    fireEvent.click(f().getByRole("radio", { name: "Right" }));
+    await save("Set the next round", /a check, right side\.$/);
+    expect(saved[0]).toMatchObject({ check: true, side: "R" });
+    expect(document.getElementById("next-step")!.textContent).toBe("Set by you on 3 Dec: a check, right side.");
+    fireEvent.click(f().getByRole("radio", { name: "Practice" }));
+    expect(f().getByRole("group", { name: "Level" })).toBeTruthy();
+  });
+
   it("opens on what's already set, and says why when it can't be saved", async () => {
     render(<NextRound sessions={demo} plan={{ preset: "hard", hintDelayS: 10, side: "R", setAt: plan.setAt }} example={false} onSave={async () => { throw new Error("This link has expired. Ask the family for a new one."); }} onClear={async () => {}} />);
     for (const name of ["Hard", "10 s", "Right", "Bell and beam", "Normal", "Their search"]) expect((f().getByRole("radio", { name }) as HTMLInputElement).checked, name).toBe(true);
@@ -80,7 +96,7 @@ describe("the next round, set by a therapist", () => {
   it("previews every level as that level really is", () => {
     for (const [preset, n] of [["easy", 8], ["standard", 12], ["hard", 16], ["dense", 20], ["challenge", 20]] as const) {
       expect(PRESETS[preset].near, preset).toBe(n);
-      expect(willMeet({ preset, hintDelayS: 6, side: "L", cueMode: "sound", adaptiveDelay: false, bellVolume: "soft", feedback: "replay" }), preset).toContain(`${n} whole ones among ${n} broken ones. After 6 seconds with nothing found, a soft bell rings from the left. `);
+      expect(willMeet({ preset, hintDelayS: 6, side: "L", cueMode: "sound", adaptiveDelay: false, bellVolume: "soft", feedback: "replay", check: false }), preset).toContain(`${n} whole ones among ${n} broken ones. After 6 seconds with nothing found, a soft bell rings from the left. `);
     }
   });
 });

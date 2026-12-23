@@ -17,7 +17,6 @@ import { shareFlower } from "@/lib/share-flower";
 import type { SessionCard, SessionJson } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useApp } from "./app";
-import { MANY } from "./flowers";
 
 /** Gets a round in full, once. */
 export function useRound(id: string | null): { session: SessionJson | null; failed: boolean; again: () => void } {
@@ -58,7 +57,7 @@ export function RoundSheet({ c, earlier, later, onGo, onClose, onClosed }: { c: 
                 <DialogPrimitive.Title id="detail-title" className="m-0 ml-2 font-sans text-[18px] leading-tight font-semibold tracking-normal text-night-muted">{fmtWhen(c.startedAt, lang)}</DialogPrimitive.Title>
               </div>
               <div className="flex flex-1 flex-col justify-center gap-7 pt-8 lg:gap-9 lg:pt-4">
-                <RoundFlower key={c.id + (session ? "" : "-soon")} petals={petals} left={[c.leftHits, c.leftTotal]} right={[c.rightHits, c.rightTotal]} words={{ left: t.left, right: t.right, of: t.ofN }} label={sentence} blooms={!!session && !calm} className={cn("mx-auto w-full max-w-[min(430px,44dvh)] max-lg:max-w-[min(300px,42dvh)] [&_.display]:text-[32px]", petals.length > 14 && MANY)} />
+                <RoundFlower key={c.id + (session ? "" : "-soon")} petals={petals} left={[c.leftHits, c.leftTotal]} right={[c.rightHits, c.rightTotal]} words={{ left: t.left, right: t.right, of: t.ofN }} label={sentence} blooms={!!session && !calm} className="mx-auto w-full max-w-[min(430px,44dvh)] max-lg:max-w-[min(300px,42dvh)] [&_.display]:text-[32px]" />
                 <div className="flex flex-col items-start gap-5">
                   <DialogPrimitive.Description id="detail-summary" className="display m-0 text-[clamp(28px,2.7vw,37px)] leading-[1.08] text-balance text-white">{sentence}</DialogPrimitive.Description>
                   <div className="flex w-full flex-wrap items-center gap-x-5 gap-y-3">

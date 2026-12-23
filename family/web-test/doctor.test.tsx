@@ -62,7 +62,7 @@ describe("a link from a family", () => {
     expect(document.querySelectorAll("#findings-list > li").length).toBeGreaterThan(2);
     expect(document.querySelectorAll("#table tbody tr")).toHaveLength(9);
     // The parts of the page, in the order a therapist asks for them.
-    expect(within(screen.getByRole("navigation", { name: "On this page" })).getAllByRole("button").map((b) => b.textContent)).toEqual(["Findings", "Search", "Over time", "At home", "Next round", "Notes", "Take away", "Numbers"]);
+    expect(within(screen.getByRole("navigation", { name: "On this page" })).getAllByRole("button").map((b) => b.textContent)).toEqual(["Findings", "Search", "Over time", "Checks", "At home", "Next round", "Notes", "Take away", "Numbers"]);
   });
 
   it("sends a note and shows it with the ones before", async () => {
@@ -320,7 +320,7 @@ describe("the example clinic", () => {
     expect(rail.getByRole("button", { name: "Everyone at a glance" }).getAttribute("aria-current")).toBe("true");
     const rows = within(table).getAllByRole("row").slice(1).map((r) => r.textContent);
     expect(rows.map((r) => /^(Aunt Rosa|Grandad Tom|Nana Jean|Papa)/.exec(r!)?.[0])).toEqual(["Aunt Rosa", "Grandad Tom", "Nana Jean", "Papa"]);
-    expect(rows[3]).toBe("PapaFinding more on the left: 28% in the first 3 rounds, 78% in the last 3.7 roundsFound 5 of 6 on the left last time");
+    expect(rows[3]).toBe("PapaFinding more on the left: 28% in the first 3 rounds, 78% in the last 3.7 rounds and 2 checksFound 5 of 6 on the left last time");
     fireEvent.click(within(table).getByRole("button", { name: "Grandad Tom" }));
     await page("Grandad Tom");
     expect(location.hash).toBe("#demo/tom");
@@ -366,7 +366,7 @@ describe("the example clinic", () => {
     expect(document.getElementById("summary-sheet")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Print the report" }));
     await waitFor(() => expect(printed).toHaveLength(1));
-    for (const words of ["Home practice report for spatial neglect", "Aunt Rosa", "Practising for the right side, played by a simulated player", "Example: rounds by a simulated player, not a real person.", "Misses more on the right.", "Right side found50%", "Easy level, right side, beam only, hint after 6 s, following their pace", "No round tomorrow.", "fine 5, tired 2, dizzy 1", "Practice record, not a diagnosis.", "not a medical device"]) expect(printed[0]).toContain(words);
+    for (const words of ["Home practice report for spatial neglect", "Aunt Rosa", "Practising for the right side, played by a simulated player", "Example: rounds by a simulated player, not a real person.", "Misses more on the right.", "Right side found50%", "Easy level, right side, beam only, hint after 6 s, following their pace", "No round tomorrow.", "fine 6, tired 2, dizzy 1", "Practice record, not a diagnosis.", "not a medical device"]) expect(printed[0]).toContain(words);
     expect(printed[0]).not.toMatch(/−0(\.0+)?[%°]?(?![.\d])/);
     await waitFor(() => expect(document.getElementById("summary-sheet")).toBeNull());
     expect(document.body.classList.contains("printing-summary")).toBe(false);

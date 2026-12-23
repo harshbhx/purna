@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { formOf, practiceOf } from "@/lib/checks";
 import { callThem, daysBetween, keyIn, signalOf, type Person, type Signal } from "@/lib/clinic";
 import { flowerOf } from "@/lib/flower";
 import { fmtDate } from "@/lib/format";
@@ -35,7 +36,7 @@ function Row({ who, on, big, onOpen, onEdit }: { who: Listed; on: boolean; big: 
         <span className={cn("shrink-0", big ? "size-15" : "size-12", !s && "opacity-60")}><Flower petals={s ? flowerOf(s) : BUD} ground="page" /></span>
         <span className="min-w-0 flex-1">
           <span className={cn("block truncate font-semibold", big ? "text-[20px]" : "text-[17.5px]")}>{name}</span>
-          <span className="block text-[15px] leading-snug text-muted-foreground">{s ? `${when(s.startedAt)}, round ${data!.sessions.length}` : p.stopped ? "Ask for a new link" : away ? "Couldn’t be reached just now" : data ? "No rounds yet" : "Opening…"}</span>
+          <span className="block text-[15px] leading-snug text-muted-foreground">{s ? `${when(s.startedAt)}, ${formOf(s) ? "a check" : `round ${practiceOf(data!.sessions).length}`}` : p.stopped ? "Ask for a new link" : away ? "Couldn’t be reached just now" : data ? "No rounds yet" : "Opening…"}</span>
           {signal && <span className={cn("cp-signal", signal.look && "cp-look")}><Icon aria-hidden="true" />{signal.text}</span>}
         </span>
       </button>

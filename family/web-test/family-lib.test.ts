@@ -2,6 +2,7 @@
 // reminder, the diary, and the example family.
 import { describe, expect, it } from "vitest";
 import { makeReminder, nextTime } from "@/lib/calendar";
+import { checksOf, formOf, practiceOf } from "@/lib/checks";
 import { loadExample } from "@/lib/example";
 import { changeOf, dateOf, dayKey, daysFrom, noticedLately, weekOf } from "@/lib/family";
 import { placeHash, readPlace } from "@/lib/family-place";
@@ -71,7 +72,7 @@ describe("Is the side they miss changing?", () => {
 describe("A round's flower in a list", () => {
   it("is the same flower as the round's own, petal by petal", () => {
     for (const s of demo) {
-      const c = { ...toCard(s), petals: petalsOf(s.near) }, pick = (p: Petal) => [p.angle, p.side, p.found];
+      const c = toCard(s), pick = (p: Petal) => [p.angle, p.side, p.found];
       expect(flowerOfCard(c).map(pick)).toEqual(flowerOf(s).map(pick));
     }
   });
@@ -163,7 +164,7 @@ describe("Download everything", () => {
   it("the JSON holds every round in full", async () => {
     const { me, sessions } = await loadExample();
     const all = JSON.parse(everything(me, me.noticed!, sessions));
-    expect(all.rounds).toHaveLength(9);
+    expect(all.rounds).toHaveLength(9 + 2);                  // nine rounds of practice and two checks
     expect(all.rounds[0].near.items.length).toBeGreaterThan(10);
     expect(all).toMatchObject({ name: "Papa", from: "Purna" });
   });
@@ -183,7 +184,8 @@ describe("The example family", () => {
       expect(dayKey(new Date(me.sessions[0].startedAt))).toBe(dayKey(now));
       expect(new Date(me.sessions[0].startedAt) < now).toBe(true);
       expect(weekOf(me.sessions.map((s) => s.startedAt), now).count).toBeGreaterThan(0);
-      expect(me.sessions).toHaveLength(9);
+      expect(practiceOf(me.sessions)).toHaveLength(9);
+      expect(checksOf(me.sessions).map(formOf)).toEqual(["B", "A"]);
     }
     const midnight = at(2026, 12, 23, 0, 10), { me } = await loadExample(midnight);
     expect(new Date(me.sessions[0].startedAt) < midnight).toBe(true);

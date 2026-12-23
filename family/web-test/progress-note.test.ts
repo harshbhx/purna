@@ -12,15 +12,17 @@ const note = (p: (typeof people)[number], over = {}) => progressNote({ name: p.n
 describe("the progress note", () => {
   it("says what was measured, in the order a record is read, with its numbers and its limits", () => {
     const text = note(papa);
-    expect(text.split("\n\n").map((p) => p.split("\n")[0])).toEqual([expect.stringMatching(/^Purna home practice, Papa\. 11 rounds, .+ to .+\.$/), "Subjective", "Objective", "Assessment", "Plan"]);
+    expect(text.split("\n\n").map((p) => p.split("\n")[0])).toEqual([expect.stringMatching(/^Purna home practice, Papa\. 11 rounds and 3 checks, .+ to .+\.$/), "Subjective", "Objective", "Assessment", "Plan"]);
     for (const words of [
-      "Felt fine after 9 rounds, tired after 2, dizzy after 0.",
+      "Felt fine after 12 rounds, tired after 2, dizzy after 0.",
       "Practising for the left side. Level: Standard (12 targets, 12 distractors).",
       "Found on the left: 5 of 18 (28%) in the first 3 rounds, 14 of 18 (78%) in the last 3. On the right: 18 of 18 (100%), then 18 of 18 (100%).",
       "Found on the left before any hint: 1 of 18, then 10 of 18. Hints a round: 3.0, then 3.0.",
       "Centre of Cancellation, on average: 0.42, then 0.10 (−1 left, 0 even, +1 right).",
       "starts on the right, away from the side they miss (the first find was in the right third of the table in 5 of the last 5 rounds)",
       "Finding more on the left: 28% in the first 3 rounds, 78% in the last 3.",
+      "Checks (20 targets and 20 distractors on one of four fixed tables, no hints), oldest first. December 3, 2026: left 2 of 10, right 10 of 10, Centre of Cancellation 0.44. December 13, 2026: left 4 of 10,",
+      "How much a check moves by chance isn’t known yet.",
       "They can’t tell neglect from a visual field cut and don’t replace standard assessment.",
       "No round set. Purna suggests: Same as last time: Standard, hint after 6 s.",
     ]) expect(text).toContain(words);

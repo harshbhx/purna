@@ -36,8 +36,14 @@ export interface PlayText {
   seeH: string; seeLine: string; seeMissed: string; replay: string; again: string; therapist: string; numbers: string; private: string;
   /** Sending the flower as a picture: the button, the line that goes with it, and what happened. */
   share: string; shareLine: (name: string | null) => string; shared: string;
+  /** A check (Core/Check.ts): the same kind of table every time and no bell, to lay one beside the last. `beside`: for whoever
+   *  is sitting with them. `before`: what the last one came to; `alone`: when there wasn't one. */
+  check: { h: string; lede: string; beside: string; start: string; asked: string; usual: string; first: string; done: string; before: (day: string, l: number, lt: number, r: number, rt: number) => string; chance: string; alone: string };
   saveH: string; saveB: string; saveName: string; saveNamePh: string; save: string; saving: string; saveTo: (name: string) => string; saved: (name: string) => string; kept: (name: string) => string; open: string; saveFail: string;
 }
+
+/** Words, one sentence at a time. */
+export const sentences = (words: string): string[] => (words.match(/[^.!?।]+[.!?।]*/g) ?? [words]).map((s) => s.trim());
 
 /** The one plain sentence a round comes to. */
 export function sentenceOf(t: PlayText, s: SessionJson): string {

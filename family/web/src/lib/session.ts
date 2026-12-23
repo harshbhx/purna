@@ -1,7 +1,9 @@
 // Turns a purna.session.v1 into what the screens show.
+import { practiceOf } from "./checks";
 import { fix, pct, titleCase } from "./format";
 import type { SessionCard, SessionJson } from "./types";
 import { absoluteCoc, searchStart, thirdOf } from "../../../../Assets/Scripts/Core/Metrics";
+import { petalsOf } from "../../../src/lib/petals";
 import { NEAR_FIELD } from "../../../../Assets/Scripts/Core/PurnaTypes";
 import { findsAfterHint, foundBeforeHint } from "../../../../Assets/Scripts/Core/Report";
 
@@ -46,6 +48,9 @@ export function startWords(s: SessionJson): string | null {
   return `${third[0].toUpperCase()}${third.slice(1)} third (${x.toFixed(2)})${away ? ", away from the neglected side" : ""}`;
 }
 
+/** What kind of round it was, in a word or two: its level, or a check and its table. */
+export const levelWords = (s: SessionJson): string => (s.settings.check ? `Check, table ${s.settings.check}` : titleCase(s.settings.preset));
+
 /** The neglected side a session was set for; sessions from before the setting are left. */
 export const sessionSide = (s: SessionJson): "L" | "R" => (s.settings?.side === "R" ? "R" : "L");
 /** The patient's side: the newest session's. */
@@ -56,13 +61,14 @@ export const patientSide = (newestFirst: { side?: "L" | "R" }[] | SessionJson[])
   return (first as { side?: "L" | "R" }).side === "R" ? "R" : "L";
 };
 
+/** A round as the server lists it, from the round itself. */
 export function toCard(s: SessionJson): SessionCard {
   const n = s.near;
   return {
     id: s.sessionId, startedAt: s.startedAt, preset: s.settings.preset, summary: s.summary,
     leftHits: n.leftHits, leftTotal: n.leftTotal, rightHits: n.rightHits, rightTotal: n.rightTotal,
     leftPct: n.leftTotal ? n.leftHits / n.leftTotal : null, rightPct: n.rightTotal ? n.rightHits / n.rightTotal : null,
-    coc: n.coc, hints: s.cues.hint1 + s.cues.hint2, hintDelayS: s.settings.hintDelayS, maxLeftDeg: s.head.maxLeftDeg, endedBy: n.endedBy, side: sessionSide(s), maxRightDeg: s.head.maxRightDeg, comfort: s.comfort ?? null,
+    coc: n.coc, hints: s.cues.hint1 + s.cues.hint2, hintDelayS: s.settings.hintDelayS, maxLeftDeg: s.head.maxLeftDeg, endedBy: n.endedBy, side: sessionSide(s), maxRightDeg: s.head.maxRightDeg, comfort: s.comfort ?? null, check: s.settings.check ?? null, petals: petalsOf(n),
   };
 }
 
@@ -101,6 +107,7 @@ export const BELL_WORDS: Record<string, string> = { soft: "Soft", normal: "Norma
 
 /** How the hint was given and how long it waited, in a few words: "Bell and beam, wait adapted 6 → 4.2 s". */
 export function cueWords(s: SessionJson): string {
+  if (s.settings.check) return "None in a check";
   const mode = CUE_WORDS[s.settings.cueMode ?? "both"];
   if (!s.settings.adaptiveDelay) return `${mode}, fixed ${s.settings.hintDelayS} s wait`;
   const end = s.cues.delayEndS ?? s.settings.hintDelayS;
@@ -160,20 +167,23 @@ export function afterHintWords(s: SessionJson): string | null {
 
 export function therapistRows(s: SessionJson): [string, string][] {
   const n = s.near;
-  const rows: [string, string][] = [
-    ["Started", new Date(s.startedAt).toLocaleString()],
-    ["Played on", playedOnWords(s)],
-    ["Duration", s.durationS.toFixed(0) + " s"],
-    ["Difficulty", titleCase(s.settings.preset)],
-    ["Neglected side", sessionSide(s) === "R" ? "Right" : "Left"],
+  const hints: [string, string][] = s.settings.check ? [["Hints", "None in a check"]] : [
     ["Hint after", s.settings.hintDelayS + " s" + (s.settings.adaptiveDelay ? ` at the start, then adapted (ended at ${s.cues.delayEndS ?? s.settings.hintDelayS} s)` : "")],
-    ...(s.settings.feedback === "simple" ? [["At the end", "One plain line (no replay)"] as [string, string]] : []),
     ["Hint given by", CUE_WORDS[s.settings.cueMode ?? "both"] + (s.settings.cueMode !== "light" && s.settings.bellVolume && s.settings.bellVolume !== "normal" ? `, ${s.settings.bellVolume} bell` : "")],
     ["Beam start / end", `${s.settings.beamStart} / ${s.cues.beamEnd}`],
     ["Hints (first / second)", `${s.cues.hint1} / ${s.cues.hint2}`],
     ...(beforeHintWords(s) ? [["Found before the first hint", beforeHintWords(s)!] as [string, string]] : []),
     ...(afterHintWords(s) ? [["Found after a hint", afterHintWords(s)!] as [string, string]] : []),
     ...(s.settings.alertTone ? [["Bell from the middle", `${s.cues.centreTones ?? 0} of ${s.cues.hint1} first hints`] as [string, string]] : []),
+  ];
+  const rows: [string, string][] = [
+    ["Started", new Date(s.startedAt).toLocaleString()],
+    ["Played on", playedOnWords(s)],
+    ["Duration", s.durationS.toFixed(0) + " s"],
+    ["Difficulty", levelWords(s)],
+    ["Neglected side", sessionSide(s) === "R" ? "Right" : "Left"],
+    ...hints,
+    ...(s.settings.feedback === "simple" ? [["At the end", "One plain line (no replay)"] as [string, string]] : []),
     ["Table ended by", n.endedBy],
     ["Left found", `${n.leftHits}/${n.leftTotal} (${pct(n.leftTotal ? n.leftHits / n.leftTotal : null)})`],
     ["Right found", `${n.rightHits}/${n.rightTotal} (${pct(n.rightTotal ? n.rightHits / n.rightTotal : null)})`],
@@ -207,7 +217,8 @@ export function therapistRows(s: SessionJson): [string, string][] {
 }
 
 /** First-three vs last-three comparison for the therapist's summary tiles; null when there are fewer than 4 sessions. */
-export function progress(sessionsNewestFirst: SessionJson[]) {
+export function progress(all: SessionJson[]) {
+  const sessionsNewestFirst = practiceOf(all);
   if (sessionsNewestFirst.length < 4) return null;
   const k = Math.min(3, Math.floor(sessionsNewestFirst.length / 2));
   const last = sessionsNewestFirst.slice(0, k);
@@ -231,7 +242,8 @@ export function progress(sessionsNewestFirst: SessionJson[]) {
  * "More" or "less" is only said when the change is bigger than the person's own usual change from one round to the next,
  * and comes to at least two whole ones over the rounds compared: a single one can be luck.
  */
-export function answer(sessionsNewestFirst: SessionJson[], name: string): { line: string; why: string } {
+export function answer(all: SessionJson[], name: string): { line: string; why: string } {
+  const sessionsNewestFirst = practiceOf(all);
   const newest = sessionsNewestFirst[0];
   if (!newest) return { line: "No rounds yet.", why: "They show up here after the first one." };
   const p = progress(sessionsNewestFirst), right = sessionSide(newest) === "R", side = right ? "right" : "left", played = sessionsNewestFirst.length;

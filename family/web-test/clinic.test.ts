@@ -107,7 +107,7 @@ describe("the example clinic", () => {
   it("lists rounds newest first, each from the real engine", () => {
     for (const p of clinic.people) {
       expect(p.sessions.map((s) => s.startedAt)).toEqual(p.sessions.map((s) => s.startedAt).sort().reverse());
-      for (const s of p.sessions) { expect(s.schema).toBe("purna.session.v1"); expect(s.summary).toMatch(/^Found \d of \d on the left/); }
+      for (const s of p.sessions) { expect(s.schema).toBe("purna.session.v1"); expect(s.summary).toMatch(s.settings.check ? /^Check, table [A-D]\. Found \d+ of 10 on the left/ : /^Found \d of \d on the left/); }
     }
   });
 });

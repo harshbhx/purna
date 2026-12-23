@@ -1,16 +1,17 @@
-// The next round. Purna suggests one by a simple rule; a therapist can set it instead, and sees what the person will meet.
-// It's used once, and the family can still play another.
+// The next round. Purna suggests one by a simple rule; a therapist can set it instead, or ask for a check, and sees what the
+// person will meet. It's used once, and the family can still play another.
 import { Check } from "lucide-react";
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { chippedPath } from "@/components/purna/replay";
 import { bellsPlaced } from "@/lib/findings";
 import { BELL_WORDS, CUE_WORDS, patientSide } from "@/lib/session";
 import type { Plan, SessionJson } from "@/lib/types";
+import { checkItems } from "../../../../../Assets/Scripts/Core/Check";
 import { generateLayout } from "../../../../../Assets/Scripts/Core/Layout";
-import { briefOf, chooseNext, HINT_DELAYS, PRESET_CHOICES, suggestNext } from "../../../../../Assets/Scripts/Core/Next";
-import { NEAR_FIELD, PRESETS } from "../../../../../Assets/Scripts/Core/PurnaTypes";
+import { briefOf, chooseNext, HINT_DELAYS, nextCheck, PRESET_CHOICES, suggestNext } from "../../../../../Assets/Scripts/Core/Next";
+import { NEAR_FIELD, PRESETS, type CheckForm } from "../../../../../Assets/Scripts/Core/PurnaTypes";
 import { Choice } from "./parts";
 
 export type PlanForm = Required<Omit<Plan, "setAt">>;
@@ -18,26 +19,28 @@ const LEVEL: Record<Plan["preset"], string> = { easy: "Easy", standard: "Standar
 const WORD = { L: "left", R: "right" };
 
 /** A plan in a few words, for the messages on this page. */
-export const planWords = (f: PlanForm) => `${LEVEL[f.preset]}, ${CUE_WORDS[f.cueMode].toLowerCase()}${f.cueMode !== "light" && f.bellVolume !== "normal" ? ` (${f.bellVolume} bell)` : ""}, hint after ${f.hintDelayS} s${f.adaptiveDelay ? " adapting to their pace" : ""}, ${WORD[f.side]} side${f.feedback === "simple" ? ", one plain line at the end" : ""}`;
+export const planWords = (f: PlanForm) => f.check ? `a check, ${WORD[f.side]} side${f.feedback === "simple" ? ", one plain line at the end" : ""}` : `${LEVEL[f.preset]}, ${CUE_WORDS[f.cueMode].toLowerCase()}${f.cueMode !== "light" && f.bellVolume !== "normal" ? ` (${f.bellVolume} bell)` : ""}, hint after ${f.hintDelayS} s${f.adaptiveDelay ? " adapting to their pace" : ""}, ${WORD[f.side]} side${f.feedback === "simple" ? ", one plain line at the end" : ""}`;
 
 /** What the person will meet, in one or two sentences. */
 export function willMeet(f: PlanForm): string {
+  const end = `It ends with ${f.feedback === "simple" ? "one plain line about what they found" : "their search drawn back on the table"}.`;
+  if (f.check) return `The same kind of table every time: 20 whole ones among 20 broken ones, on one of four fixed tables taken in turn. No bell, no light and no countdown. They press Done when they think they’ve found them all. ${end}`;
   const n = PRESETS[f.preset].near, side = WORD[f.side], bell = { soft: "a soft bell", normal: "a bell", loud: "a loud bell" }[f.bellVolume];
   const hint = f.cueMode === "sound" ? `${bell} rings from the ${side}` : f.cueMode === "light" ? `light comes from the ${side} end of the table` : `${bell} rings from the ${side} and light comes from that end of the table`;
-  return `${f.preset === "challenge" ? "First, a short warm-up with ones that drift. Then " : ""}${n} whole ones among ${n} broken ones. After ${f.hintDelayS} seconds with nothing found, ${hint}${f.adaptiveDelay ? "; from then on the wait follows their own pace" : ""}. It ends with ${f.feedback === "simple" ? "one plain line about what they found" : "their search drawn back on the table"}.`;
+  return `${f.preset === "challenge" ? "First, a short warm-up with ones that drift. Then " : ""}${n} whole ones among ${n} broken ones. After ${f.hintDelayS} seconds with nothing found, ${hint}${f.adaptiveDelay ? "; from then on the wait follows their own pace" : ""}. ${end}`;
 }
 
-/** The table they'll meet: a real layout for that level, and where the hint comes from. */
-function Preview({ f }: { f: PlanForm }) {
-  const p = PRESETS[f.preset], items = useMemo(() => generateLayout(NEAR_FIELD, p.near, p.near, 12, p.nearSizeCm, p.nearGapCm), [p]), right = f.side === "R", loud = { soft: 1, normal: 2, loud: 3 }[f.bellVolume];
+/** The table they'll meet: a real layout for that level and where the hint comes from, or the check's own table. */
+function Preview({ f, form }: { f: PlanForm; form: CheckForm }) {
+  const p = PRESETS[f.check ? "dense" : f.preset], items = useMemo(() => (f.check ? checkItems(form, f.side) : generateLayout(NEAR_FIELD, p.near, p.near, 12, p.nearSizeCm, p.nearGapCm)), [p, f.check, f.side, form]), right = f.side === "R", loud = { soft: 1, normal: 2, loud: 3 }[f.bellVolume];
   return (
-    <svg viewBox="-36 -23.5 72 47" role="img" aria-label={`The table seen from above: ${p.near} whole and ${p.near} broken, with the hint coming from the ${WORD[f.side]}.`} className="block h-auto w-full">
+    <svg viewBox="-36 -23.5 72 47" role="img" aria-label={`The table seen from above: ${p.near} whole and ${p.near} broken, ${f.check ? "with no hints" : `with the hint coming from the ${WORD[f.side]}`}.`} className="block h-auto w-full">
       <defs><linearGradient id="cn-beam" x1={right ? 1 : 0} x2={right ? 0 : 1} y1="0" y2="0"><stop offset="0" stopColor="#ffb11a" stopOpacity=".95" /><stop offset="1" stopColor="#ffb11a" stopOpacity="0" /></linearGradient></defs>
       <rect x="-36" y="-23.5" width="72" height="47" rx="2.6" className="ct-top" />
-      {f.cueMode !== "sound" && <rect x={right ? 14 : -36} y="-23.5" width="22" height="47" rx="2.6" fill="url(#cn-beam)" />}
+      {!f.check && f.cueMode !== "sound" && <rect x={right ? 14 : -36} y="-23.5" width="22" height="47" rx="2.6" fill="url(#cn-beam)" />}
       <line x1="0" x2="0" y1="-23.5" y2="23.5" className="ct-middle" />
       {items.map((i) => (i.kind === "whole" ? <circle key={i.id} cx={i.x} cy={i.u} r={p.nearSizeCm * 0.34} className="cn-whole" /> : <path key={i.id} d={chippedPath(i.x, i.u, p.nearSizeCm * 0.31, i.chip)} className="cn-broken" />))}
-      {f.cueMode !== "light" && <g transform={`translate(${right ? 31.5 : -31.5} 0)`} className="cn-bell"><circle r="3.6" /><path d="M0,-1.9 C1.35,-1.9 1.8,-0.9 1.8,0.1 C1.8,0.8 2,1.1 2.3,1.5 H-2.3 C-2,1.1 -1.8,0.8 -1.8,0.1 C-1.8,-0.9 -1.35,-1.9 0,-1.9 Z" />{Array.from({ length: loud }, (_, i) => <path key={i} d={`M${(right ? -1 : 1) * (5 + i * 1.7)},${-2 - i * 0.7} q${(right ? -1 : 1) * (1.2 + i * 0.2)},${2 + i * 0.7} 0,${4 + i * 1.4}`} className="cn-wave" />)}</g>}
+      {!f.check && f.cueMode !== "light" && <g transform={`translate(${right ? 31.5 : -31.5} 0)`} className="cn-bell"><circle r="3.6" /><path d="M0,-1.9 C1.35,-1.9 1.8,-0.9 1.8,0.1 C1.8,0.8 2,1.1 2.3,1.5 H-2.3 C-2,1.1 -1.8,0.8 -1.8,0.1 C-1.8,-0.9 -1.35,-1.9 0,-1.9 Z" />{Array.from({ length: loud }, (_, i) => <path key={i} d={`M${(right ? -1 : 1) * (5 + i * 1.7)},${-2 - i * 0.7} q${(right ? -1 : 1) * (1.2 + i * 0.2)},${2 + i * 0.7} 0,${4 + i * 1.4}`} className="cn-wave" />)}</g>}
     </svg>
   );
 }
@@ -49,16 +52,17 @@ const RULES: ["first" | "dizzy" | "tired" | "up" | "down" | "same", string][] = 
   ["down", "Less than half found on the side they miss, with 3 hints or more: a step easier."], ["same", "Otherwise: the same again."],
 ];
 
-export function NextRound({ sessions, plan, example, onSave, onClear }: {
-  /** Newest first. */ sessions: SessionJson[]; plan: Plan | null; example: boolean; /** Throws with a plain message when it can't be saved. */ onSave: (f: PlanForm) => Promise<void>; onClear: () => Promise<void>;
+export function NextRound({ sessions, plan, example, ask = 0, onSave, onClear }: {
+  /** Newest first. */ sessions: SessionJson[]; plan: Plan | null; example: boolean; /** Goes up when "Ask for a check next" is pressed further up the page: opens the form on a check. */ ask?: number; /** Throws with a plain message when it can't be saved. */ onSave: (f: PlanForm) => Promise<void>; onClear: () => Promise<void>;
 }) {
   const [choosing, setChoosing] = useState(false), [draft, setDraft] = useState<PlanForm | null>(null), [msg, setMsg] = useState<{ kind: "success" | "danger"; text: string } | null>(null);
-  const briefs = sessions.slice(0, 3).map(briefOf), suggested = suggestNext(briefs), check = sessions.find((s) => s.soundCheck), next = chooseNext(briefs, plan);
+  const briefs = useMemo(() => sessions.map(briefOf), [sessions]), suggested = suggestNext(briefs), check = sessions.find((s) => s.soundCheck), next = chooseNext(briefs, plan);
   const applied = !briefs.length ? "first" : briefs[0]?.comfort === "dizzy" ? "dizzy" : briefs[0]?.comfort === "tired" ? "tired" : suggested.change === "harder" ? "up" : suggested.change === "easier" ? "down" : "same";
   const f: PlanForm = draft ?? (plan
-    ? { preset: plan.preset, hintDelayS: plan.hintDelayS, side: plan.side === "R" ? "R" : "L", cueMode: plan.cueMode ?? "both", adaptiveDelay: plan.adaptiveDelay !== false, bellVolume: plan.bellVolume ?? "normal", feedback: plan.feedback ?? "replay" }
-    : { preset: suggested.preset, hintDelayS: suggested.hintDelayS, side: patientSide(sessions), cueMode: check?.soundCheck?.suggested ?? "both", adaptiveDelay: true, bellVolume: "normal", feedback: "replay" });
+    ? { preset: plan.preset, hintDelayS: plan.hintDelayS, side: plan.side === "R" ? "R" : "L", cueMode: plan.cueMode ?? "both", adaptiveDelay: plan.adaptiveDelay !== false, bellVolume: plan.bellVolume ?? "normal", feedback: plan.feedback ?? "replay", check: plan.check === true }
+    : { preset: suggested.preset, hintDelayS: suggested.hintDelayS, side: patientSide(sessions), cueMode: check?.soundCheck?.suggested ?? "both", adaptiveDelay: true, bellVolume: "normal", feedback: "replay", check: false });
   const set = (x: Partial<PlanForm>) => { setDraft({ ...f, ...x }); setMsg(null); };
+  useEffect(() => { if (ask) { setChoosing(true); set({ check: true }); } }, [ask]); // eslint-disable-line react-hooks/exhaustive-deps
   const save = async (e: FormEvent) => {
     e.preventDefault();
     try { await onSave(f); setDraft(null); setMsg({ kind: "success", text: example ? `Example only, not saved. The next round would be ${planWords(f)}.` : `Saved. The next round will be ${planWords(f)}.` }); } catch (x) { setMsg({ kind: "danger", text: (x as Error).message }); }
@@ -85,19 +89,23 @@ export function NextRound({ sessions, plan, example, onSave, onClear }: {
           {open && (
             <form id="plan-form" onSubmit={(e) => void save(e)} className="mt-6 flex flex-col gap-6">
               <div className="flex flex-col gap-2">
+                <Choice name="plan-kind" legend="What they’ll do" value={f.check ? "check" : "practice"} options={[["practice", "Practice"], ["check", "A check"]]} onChange={(k) => set({ check: k === "check" })} />
+                {f.check && <p className="m-0 max-w-[60ch] text-[15.5px]">For comparing one with the last. It never changes the level of their practice. Nobody knows yet how much a check moves by chance, so read a small change with care.</p>}
+              </div>
+              {!f.check && <div className="flex flex-col gap-2">
                 <Choice name="plan-preset" legend="Level" value={f.preset} options={PRESET_CHOICES.map((p) => [p, LEVEL[p]])} onChange={(p) => set({ preset: p, hintDelayS: p === "challenge" ? 10 : f.hintDelayS })} />
                 {(f.preset === "dense" || f.preset === "challenge") && <p className="m-0 max-w-[60ch] text-[15.5px]">{f.preset === "dense" ? "20 smaller ones of each kind, for a finer Centre of Cancellation." : "The Dense table, with a hint only after 10 s or more. For someone who finds everything on Hard."}</p>}
-              </div>
+              </div>}
               <Choice name="plan-side" legend="Side to practise" value={f.side} options={[["L", "Left"], ["R", "Right"]]} onChange={(side) => set({ side })} />
-              <div className="flex flex-col gap-2">
+              {!f.check && <div className="flex flex-col gap-2">
                 <Choice name="plan-cue" legend="Hint given by" value={f.cueMode} options={[["both", CUE_WORDS.both], ["sound", CUE_WORDS.sound], ["light", CUE_WORDS.light]]} onChange={(cueMode) => set({ cueMode })} />
                 <p className="m-0 max-w-[60ch] text-[15.5px]">Neglect can affect hearing too, and then a bell may point the wrong way. {check?.soundCheck ? `In the last sound check they ${bellsPlaced(check.soundCheck)}. It suggests ${CUE_WORDS[check.soundCheck.suggested].toLowerCase()}.` : "The sound check in Settings suggests which to use."}</p>
-              </div>
-              {f.cueMode !== "light" && <div id="plan-bell"><Choice name="plan-bell" legend="Bell loudness" value={f.bellVolume} options={[["soft", BELL_WORDS.soft], ["normal", BELL_WORDS.normal], ["loud", BELL_WORDS.loud]]} onChange={(bellVolume) => set({ bellVolume })} /></div>}
-              <div className="flex flex-col gap-3">
+              </div>}
+              {!f.check && f.cueMode !== "light" && <div id="plan-bell"><Choice name="plan-bell" legend="Bell loudness" value={f.bellVolume} options={[["soft", BELL_WORDS.soft], ["normal", BELL_WORDS.normal], ["loud", BELL_WORDS.loud]]} onChange={(bellVolume) => set({ bellVolume })} /></div>}
+              {!f.check && <div className="flex flex-col gap-3">
                 <Choice name="plan-delay" legend="Wait before a hint" value={f.hintDelayS} options={HINT_DELAYS.map((d) => [d, `${d} s`])} off={(d) => f.preset === "challenge" && d < 10} onChange={(hintDelayS) => set({ hintDelayS })} />
                 <label className="flex max-w-[60ch] items-start gap-3.5 text-[16px] leading-normal"><input id="plan-adaptive" type="checkbox" className="switch mt-0.5" checked={f.adaptiveDelay} onChange={(e) => set({ adaptiveDelay: e.target.checked })} /><span><b className="font-semibold">Follow their pace.</b> The wait starts there, then moves with how quickly they find things on their own, between half and double.</span></label>
-              </div>
+              </div>}
               <div id="plan-feedback" className="flex flex-col gap-2">
                 <Choice name="plan-feedback" legend="At the end, they see" value={f.feedback} options={[["replay", "Their search"], ["simple", "One plain line"]]} onChange={(feedback) => set({ feedback })} />
                 <p className="m-0 max-w-[60ch] text-[15.5px]">With severe neglect, the {WORD[f.side]} of the picture may be missed too. You get every number either way.</p>
@@ -108,7 +116,7 @@ export function NextRound({ sessions, plan, example, onSave, onClear }: {
           )}
         </div>
         <figure className="m-0 self-start xl:sticky xl:top-36">
-          <Preview f={f} />
+          <Preview f={f} form={nextCheck(briefs)} />
           <figcaption id="will-meet" aria-live="polite" className="mt-4 text-[17px] leading-normal"><b className="font-semibold">What they’ll meet.</b> {willMeet(f)}</figcaption>
         </figure>
       </div>

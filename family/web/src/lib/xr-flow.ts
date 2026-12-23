@@ -11,7 +11,7 @@ export type Step = "set" | "start" | "ok" | "finish" | "over" | "menu" | "on" | 
 export interface Sitting {
   /** The rule (whole or broken) hasn't been shown for what's on the table. */
   learn: boolean;
-  /** The round just played was the one their therapist chose, so nobody has picked what's on the table yet. */
+  /** The round just played was a check, or one their therapist chose, so nobody has picked what's on the table yet. */
   theirs: boolean;
 }
 

@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
+import checks from "../web/public/demo/checks.json" with { type: "json" };
 import { familyTab, pairFamily, sendDemoSessions, therapistLink, watchConsole } from "./helpers";
 
 const bearer = (token: string) => ({ headers: { authorization: `Bearer ${token}` } });
@@ -152,6 +153,7 @@ test("Back closes a round and goes back a tab; Enter opens a round and Escape gi
 test("every tab fits a small phone: nothing spills, nothing is hard to read or to tap", async ({ page, request }) => {
   test.setTimeout(60_000);
   const key = await pairFamily(request, "Papa");
+  for (const s of checks) expect((await request.post("/api/v1/me/import", { ...bearer(key), data: { session: { ...s, sessionId: `${s.sessionId}_${key.slice(0, 6)}` } } })).status()).toBe(201);
   await page.goto("/join#k=" + key);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   for (const width of [320, 360, 768]) {

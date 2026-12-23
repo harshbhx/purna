@@ -2,8 +2,9 @@
 // the next round is as hard as it should be. No names and nothing about the person. If storage isn't there, nothing breaks: the
 // Lens starts as if it were the first time.
 
+import { nextForm } from "./Core/Check";
 import { SessionBrief } from "./Core/Next";
-import { PRESETS, Side, THEMES, Theme } from "./Core/PurnaTypes";
+import { CheckForm, PRESETS, Side, THEMES, Theme } from "./Core/PurnaTypes";
 
 export function keep(key: string, value: string) {
   try { global.persistentStorageSystem.store.putString("purna." + key, value); } catch (e) { /* it just isn't remembered */ }
@@ -29,4 +30,10 @@ export function keptRounds(): SessionBrief[] {
     return [];
   }
 }
-export function keepRound(b: SessionBrief) { keep("rounds", JSON.stringify([b].concat(keptRounds()).slice(0, ROUNDS))); }
+export function keepRound(b: SessionBrief) {
+  keep("rounds", JSON.stringify([b].concat(keptRounds()).slice(0, ROUNDS)));
+  // Two checks are weeks apart, so the last one's table is kept by itself: by then its round is long gone from the list.
+  if (b.check) keep("check", b.check);
+}
+/** The table for the next check. */
+export const nextCheckTable = (): CheckForm => nextForm(kept("check") as CheckForm);

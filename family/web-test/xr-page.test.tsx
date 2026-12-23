@@ -23,7 +23,7 @@ vi.mock("@/components/purna/xr", () => ({
   startXr: (o: XrOptions) => {
     if (headset.fail) return Promise.reject(new Error(headset.fail));
     headset.given = o;
-    return Promise.resolve({ end: () => o.onEnd({ rounds: 0 }), press: (id: string) => headset.pressed.push(id) });
+    return Promise.resolve({ end: () => o.onEnd({ rounds: 0, cut: false }), press: (id: string) => headset.pressed.push(id) });
   },
 }));
 
@@ -269,7 +269,7 @@ describe("the /xr page, when the headset comes off", () => {
     expect(played()[0].comfort).toBeUndefined();
     act(() => { expect(o.felt("tired").comfort).toBe("tired"); });
     expect(played()).toHaveLength(1);
-    act(() => o.onEnd({ rounds: 1 }));
+    act(() => o.onEnd({ rounds: 1, cut: false }));
     await waitFor(() => expect(document.getElementById("result-h")).toBe(document.activeElement));
     expect(screen.queryByRole("heading", { name: "How did that feel?" })).toBeNull();
     expect(document.getElementById("save-h")).toBeTruthy();
@@ -283,7 +283,7 @@ describe("the /xr page, when the headset comes off", () => {
   it("closed before anyone was asked: the page asks, once", async () => {
     const o = await enter();
     play(o, 1, 0);
-    act(() => o.onEnd({ rounds: 1 }));
+    act(() => o.onEnd({ rounds: 1, cut: false }));
     expect(await screen.findByRole("heading", { name: "How did that feel?" })).toBe(document.activeElement);
     fireEvent.click(document.getElementById("comfort-fine")!);
     await waitFor(() => expect(document.getElementById("result-h")).toBe(document.activeElement));
@@ -294,7 +294,7 @@ describe("the /xr page, when the headset comes off", () => {
   it("after Dizzy, says what to do first and offers no other round", async () => {
     const o = await enter();
     play(o, 1, 0);
-    act(() => { o.felt("dizzy"); o.onEnd({ rounds: 1 }); });
+    act(() => { o.felt("dizzy"); o.onEnd({ rounds: 1, cut: false }); });
     expect((await screen.findByText(/call your local emergency number/)).closest("#dizzy-advice")).toBeTruthy();
     expect(document.getElementById("comfort-fine")).toBeNull();
     fireEvent.click(document.getElementById("play-see")!);
@@ -315,7 +315,7 @@ describe("the /xr page, when the headset comes off", () => {
     expect(new Set(played().map((s) => s.sessionId)).size).toBe(3);
     expect(Number(sessionStorage.getItem("purna.activeS"))).toBe(60);
     expect(o.restDue()).toBe(false);
-    act(() => o.onEnd({ rounds: 3 }));
+    act(() => o.onEnd({ rounds: 3, cut: false }));
     await waitFor(() => expect(document.getElementById("result-h")).toBeTruthy());
     const n = third.kept.near;
     expect(document.getElementById("result-h")!.textContent).toBe(`You found ${n.leftHits} of ${n.leftTotal} on the left and ${n.rightHits} of ${n.rightTotal} on the right.`);
@@ -332,7 +332,7 @@ describe("the /xr page, when the headset comes off", () => {
       return new Response(JSON.stringify(path === "/sessions" ? { pairCode: "PETAL-1" } : path === "/pair" ? { familyKey: "k".repeat(40), patient: { name: "Dad" } } : {}), { status: 201, headers: { "content-type": "application/json" } });
     }));
     const o = await enter(), a = play(o, 3, 0), b = play(o, 4, 100);
-    act(() => { o.felt("fine"); o.onEnd({ rounds: 2 }); });
+    act(() => { o.felt("fine"); o.onEnd({ rounds: 2, cut: false }); });
     fireEvent.change(await screen.findByLabelText("What does the family call you?"), { target: { value: "Dad" } });
     fireEvent.click(document.getElementById("save-go")!);
     await screen.findByText(/^Kept on this device for now\. It goes to Dad’s page/);
@@ -360,6 +360,41 @@ describe("the /xr page, when the headset comes off", () => {
     const usual = play(o, 1, 100);
     expect(usual.e.settings).toMatchObject({ side: "L", cueMode: "both" });
     expect(played()).toHaveLength(2);
+  });
+
+  it("plays a check from /xr?check: lamps whatever is usual, the rule again, the fixed table, then usual rounds", async () => {
+    history.replaceState(null, "", "/xr?check");
+    try {
+      keepSettings({ ...USUAL, practice: false, theme: "cups", side: "R" });
+      fakeXr(["immersive-ar"]);
+      await open();
+      expect(await screen.findByRole("heading", { level: 1, name: "Time for a check." })).toBeTruthy();
+      fireEvent.click(await start());
+      await waitFor(() => expect(headset.given).toBeTruthy());
+      const o = headset.given!;
+      expect(o.set()).toMatchObject({ check: true, theirs: false, theme: "lamps", side: "R", learn: true });
+      expect(o.words.check).toMatchObject({ title: "Time for a check.", line: "This time no bell rings. Press Done when you think you’ve found them all.", done: "Done" });
+      for (const l of o.words.check.aloud) expect(spokenLines("en"), l).toContain(l);
+      act(() => o.change({ learned: true }));                                          // the rule comes back at every check
+      expect(o.set().learn).toBe(true);
+      const { e, kept } = play(o, 3, 0);
+      expect(e.settings).toMatchObject({ check: "A", side: "R", theme: "lamps" });
+      expect(e.items("near")).toHaveLength(40);
+      expect(kept.settings.check).toBe("A");
+      expect(o.set()).toMatchObject({ check: false, theme: "cups", learn: false });
+      act(() => { o.felt("fine"); o.onEnd({ rounds: 1, cut: false }); });
+      expect((await screen.findByText(/The next check can be laid beside this one\./)).id).toBe("check-before");
+    } finally { history.replaceState(null, "", "/"); }
+  });
+
+  it("doesn't count a check that was cut short, and says so", async () => {
+    history.replaceState(null, "", "/xr?check");
+    try {
+      const o = await enter();
+      act(() => { o.deal().start(0); o.onEnd({ rounds: 0, cut: true }); });
+      expect((await screen.findByText(XR.en.cut)).closest("[id]")!.id).toBe("xr-note");
+      expect(played()).toHaveLength(0);
+    } finally { history.replaceState(null, "", "/"); }
   });
 });
 

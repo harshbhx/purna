@@ -6,7 +6,7 @@
 // (web/src/lib/clinic.ts), so "no round for 6 days" stays true whenever someone looks.
 import { runPerson, type Habits, type Player } from "../../tools/test/bench";
 import { makeSessionId } from "../../Assets/Scripts/Core/PurnaEngine";
-import type { Comfort, Settings, Side } from "../../Assets/Scripts/Core/PurnaTypes";
+import type { CheckForm, Comfort, Settings, Side } from "../../Assets/Scripts/Core/PurnaTypes";
 import { summarySentence, type SessionJson } from "../../Assets/Scripts/Core/Report";
 import { scoreSoundCheck, soundCheckPlan, type SoundAnswer } from "../../Assets/Scripts/Core/SoundCheck";
 import type { ExampleClinic } from "../web/src/lib/clinic";
@@ -32,18 +32,24 @@ function rounds(player: Player, tag: number, habits: Habits, settings: Partial<S
   }).reverse(); // newest first, as the API sends them
 }
 
+/** A check (Core/Check.ts), with the same habits as the practice around it: the table is always the same, so what changes is the person. */
+const check = (ago: number, clock: string, seed: number, form: CheckForm, h: Partial<Habits> = {}): Round => ({ ago, at: clock, seed, felt: "fine", h, set: { check: form } });
+
 /** Left neglect, easing over three weeks: starts on the right, needs the bell, and reaches further left as the days go by. */
 const papa = rounds("leftNeglect", 1, { edge: 5, cued: 15, pace: [1.4, 3.3], repeats: 0.16, patience: 20, strays: 0.03 }, {}, [
   { ago: 21, at: "10:12", seed: 11, felt: "fine", h: { edge: 2, cued: 13, lean: 0.23 }, set: { bisect: true }, check: (p) => p },
+  check(20, "16:35", 21, "A", { edge: 6 }),
   { ago: 19, at: "10:05", seed: 32, felt: "fine", h: { edge: 5, cued: 15 } },
   { ago: 17, at: "10:31", seed: 48, felt: "tired", h: { edge: 4, cued: 17 } },
   { ago: 15, at: "10:08", seed: 65, felt: "fine", h: { edge: 8, cued: 20, lean: 0.19 }, set: { bisect: true } },
   { ago: 13, at: "17:46", seed: 86, felt: "tired", h: { edge: 7, cued: 18 } },
   { ago: 11, at: "10:14", seed: 104, felt: "fine", h: { edge: 9, cued: 20 } },
+  check(10, "16:20", 115, "B", { edge: 13 }),
   { ago: 9, at: "10:02", seed: 124, felt: "fine", h: { edge: 13, cued: 25, lean: 0.16 }, set: { bisect: true } },
   { ago: 7, at: "10:20", seed: 146, felt: "fine", h: { edge: 14, cued: 23 } },
   { ago: 5, at: "10:11", seed: 161, felt: "fine", h: { edge: 16, cued: 26 } },
   { ago: 3, at: "10:26", seed: 194, felt: "fine", h: { edge: 18, cued: 29, lean: 0.12 }, set: { bisect: true } },
+  check(2, "16:42", 210, "C", { edge: 21 }),
   { ago: 1, at: "10:09", seed: 232, felt: "fine", h: { edge: 20, cued: 28 } },
 ]);
 
@@ -52,6 +58,7 @@ const rosa = rounds("rightNeglect", 2, { edge: 14, cued: 24, pace: [1.6, 3.4], r
   { ago: 18, at: "15:04", seed: 400, felt: "fine", h: { edge: 15 }, set: { preset: "easy" }, check: (p) => p.map((side, i) => (side === "R" && i % 3 !== 0 ? "L" : side)) },
   { ago: 16, at: "15:20", seed: 403, felt: "fine", h: { edge: 15 }, set: { preset: "easy" } },
   { ago: 14, at: "15:02", seed: 421, felt: "fine", h: { edge: 20, cued: 31 }, set: { preset: "easy" } },
+  check(13, "11:10", 430, "A", { edge: 14 }),
   { ago: 11, at: "15:41", seed: 442, felt: "tired" },
   { ago: 9, at: "15:13", seed: 486, felt: "fine", h: { edge: 18, cued: 27 } },
   { ago: 6, at: "15:08", seed: 453, felt: "tired" },
@@ -64,6 +71,7 @@ const tom = rounds("objectNeglect", 3, { edge: 40, cued: 40, pace: [1.3, 2.8], f
   { ago: 19, at: "11:35", seed: 552, felt: "fine", h: { passed: 0.07 }, set: { bisect: true }, check: (p) => p },
   { ago: 17, at: "11:40", seed: 501, felt: "fine" },
   { ago: 15, at: "11:28", seed: 521, felt: "fine", h: { passed: 0.07 } },
+  check(13, "16:05", 510, "A"),
   { ago: 12, at: "12:02", seed: 502, felt: "fine", set: { bisect: true } },
   { ago: 10, at: "11:51", seed: 517, felt: "tired" },
   { ago: 8, at: "11:37", seed: 505, felt: "fine" },

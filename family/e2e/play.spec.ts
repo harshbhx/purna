@@ -75,6 +75,44 @@ test("a first round: learn the rule on three lamps, search the live table, say h
   expect(problems).toEqual([]);
 });
 
+test("a check: the rule again, forty lamps, no hint however long it takes, and Done ends it; the next one lies beside it", async ({ page }) => {
+  test.setTimeout(90_000);
+  const problems = watchConsole(page), calls = watchApi(page);
+  await keepSettings(page, { practice: false, view: "drawing", level: "hard", theme: "cups" });
+  const once = async (light: number, wait: number) => {
+    await page.locator("#play-start").click();
+    await expect(says(page)).toHaveText("One of these is whole. Tap it.");
+    await dark(page).first().click();
+    await expect(page.locator("[data-stage=task]")).toBeVisible({ timeout: 10_000 });
+    await expect(table(page).locator("[role=button]")).toHaveCount(40);
+    for (let i = 0; i < light; i++) { await dark(page).first().focus(); await page.keyboard.press("Enter"); }
+    if (wait) { await page.waitForTimeout(wait); await expect(says(page)).not.toContainText(/bell|light comes/i); }
+    await page.getByRole("button", { name: "Done", exact: true }).click();
+    await page.getByRole("button", { name: "Fine", exact: true }).click();
+    await expect(page.locator("#result-h")).toBeFocused();
+  };
+  await page.goto("/play?check");
+  await expect(page.getByRole("heading", { level: 1, name: "Time for a check." })).toBeVisible();
+  await once(5, 14_000);
+  await expect(page.locator("#check-before")).toContainText("The next check can be laid beside this one.");
+  await page.goto("/play?check");
+  await once(7, 0);
+  await expect(page.locator("#check-before")).toHaveText(/^The check on .+: \d of 10 on the left, \d of 10 on the right\. A small change can be chance\.$/);
+  const [b, a] = (await played(page)) as unknown as { settings: Record<string, unknown>; cues: { hint1: number; hint2: number }; near: { leftHits: number; rightHits: number; endedBy: string } }[];
+  expect([a.settings.check, b.settings.check]).toEqual(["A", "B"]);
+  for (const s of [a, b]) {
+    expect(s.settings).toMatchObject({ preset: "dense", theme: "lamps", hintDelayS: 6 });
+    expect(s.cues).toMatchObject({ hint1: 0, hint2: 0 });
+    expect(s.near.endedBy).toBe("finish");
+  }
+  expect([a.near.leftHits + a.near.rightHits, b.near.leftHits + b.near.rightHits]).toEqual([5, 7]);
+  await page.getByRole("button", { name: "Play a usual round instead" }).click();
+  await expect(page.locator("#play-start")).toBeVisible();
+  await expect(page).toHaveURL(/\/play$/);
+  expect(calls).toEqual([]);
+  expect(problems).toEqual([]);
+});
+
 test("the live table answers a drag and a tap, on a phone and with a mouse", async ({ page, isMobile }) => {
   test.setTimeout(60_000);
   const problems = watchConsole(page);

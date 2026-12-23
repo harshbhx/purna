@@ -3,6 +3,15 @@ export interface Update { day: string; when: string; title: string; items: { t: 
 
 export const UPDATES: Update[] = [
   {
+    day: "2026-12-23", when: "23 December 2026", title: "A check, to compare like with like",
+    items: [
+      { t: "The same kind of table every time.", b: "Practice follows the person, so two rounds are hard to compare. A check never changes: twenty lamps to find, no bell, no hurry." },
+      { t: "Laid side by side.", b: "Every check is a row of dots, from the far left of the table to the far right. As more is found on a side, the bright part grows toward it." },
+      { t: "Every two weeks, or when the therapist asks.", b: "Your page says when it’s a good time for one. Nobody knows yet how much a check moves by chance, and the page says that too." },
+    ],
+    link: { href: "/docs/measures#the-check", words: "What a check is" },
+  },
+  {
     day: "2026-12-23", when: "23 December 2026", title: "Made for every day at home",
     items: [
       { t: "Purna reads aloud.", b: "Neglect can hide half of a line of words. So a voice says each step of a round, in five languages, and never where to look." },

@@ -71,8 +71,8 @@ export interface XrOptions {
   /** Whether it's time for a rest (about ten minutes of practice in one sitting). */
   restDue: () => boolean;
   onStatus: (s: XrStatus) => void;
-  /** The session is over. `rounds`: how many were played and kept. */
-  onEnd: (r: { rounds: number }) => void;
+  /** The session is over. `rounds`: how many were played and kept. `cut`: it was closed in the middle of a check. */
+  onEnd: (r: { rounds: number; cut: boolean }) => void;
 }
 
 export interface XrHandle {
@@ -200,7 +200,7 @@ async function run(session: XRSession, o: XrOptions): Promise<XrHandle> {
   }
   function quiet() { spoken = {}; spokenUntil = Infinity; shelf.hide(); status(); }
   function status() {
-    const pills = [...(spoken.pills ?? []), ...(screen === "round" ? [{ id: "finish", label: w.end } as PillSpec] : [])].map((p) => ({ id: p.id, label: p.above ? `${p.above}: ${p.label}` : p.label, main: !!p.main }));
+    const pills = [...(spoken.pills ?? []), ...(screen === "round" ? [{ id: "finish", label: end() } as PillSpec] : [])].map((p) => ({ id: p.id, label: p.above ? `${p.above}: ${p.label}` : p.label, main: !!p.main }));
     const s: XrStatus = { screen, found: round?.found ?? 0, whole: round?.whole ?? 0, caption: spoken.title ?? spoken.pair?.join(" ") ?? "", detail: spoken.line ?? "", pills }, key = JSON.stringify(s);
     if (key === lastStatus) return;
     lastStatus = key;
@@ -208,12 +208,16 @@ async function run(session: XRSession, o: XrOptions): Promise<XrHandle> {
   }
   const sayPlace = () => { said = headingOf(headQ); strayed = -1; say({ title: w.place, line: placeLine() }); };
   const placeLine = () => (set.dwell || hitSource ? w.placeHow : w.placeOutline);
-  const sayChoice = () => say(set.theirs ? { title: w.theirs, pills: [{ id: "start", label: w.start, main: true }] }
-    : { title: w.choose, pills: [{ id: "start", label: w.start, main: true }, { id: "side", label: set.side === "R" ? w.right : w.left, above: w.miss }], middle: "start", easy: noticed(set.side) }, Infinity, choosing.tops);
+  /** The word on the button that ends a round. */
+  const end = () => (set.check ? w.check.done : w.end);
+  function sayChoice() {
+    const pills: PillSpec[] = [{ id: "start", label: w.start, main: true }, ...(set.theirs ? [] : [{ id: "side", label: set.side === "R" ? w.right : w.left, above: w.miss }])];
+    say({ title: set.check ? w.check.title : set.theirs ? w.theirs : w.choose, line: set.check ? w.check.line : undefined, pills, middle: "start", easy: noticed(set.side) }, Infinity, choosing.tops);
+  }
 
   // ---- from one screen to the next ----------------------------------------------------------------------------------
   function go(step: Step) {
-    const next = after(screen, step, { learn: o.set().learn, theirs: set.theirs });
+    const next = after(screen, step, { learn: o.set().learn, theirs: set.theirs || set.check });
     if (next === screen) return;
     const from = screen;
     screen = next;
@@ -228,12 +232,12 @@ async function run(session: XRSession, o: XrOptions): Promise<XrHandle> {
     if (from === "flower") { flower.sink(); round = null; }
     switch (screen) {
       case "place": sayPlace(); aloud(w.place, placeLine()); break;
-      case "choose": set = o.set(); choosing.show(t, set.theme, set.side, set.theirs); sayChoice(); aloud(set.theirs ? w.theirs : w.choose); break;
+      case "choose": set = o.set(); choosing.show(t, set.theme, set.side, set.theirs || set.check); sayChoice(); aloud(...(set.check ? w.check.aloud : [set.theirs ? w.theirs : w.choose])); break;
       case "learn": lesson.show(t, set.theme, set.side); say({ pair: noticed(set.side) > 0 ? [w.broken, w.whole] : [w.whole, w.broken], pills: [{ id: "ok", label: w.ok, main: true }] }, Infinity, lesson.tops); aloud(w.whole, w.broken); break;
       case "round":
         if (from === "paused") { round?.e.resume(t); quiet(); } else { begin(t); say({ title: w.find[set.theme], line: w.how(set.theme) }, FIND_S); aloud(w.find[set.theme], w.how(set.theme)); }
         break;
-      case "paused": round?.e.pause(t); table.cue = "none"; voice.hush(); say({ title: w.paused, pills: [{ id: "on", label: w.on, main: true }, { id: "finish", label: w.end }], middle: "on", easy: noticed(set.side) }); break;
+      case "paused": round?.e.pause(t); table.cue = "none"; voice.hush(); say({ title: w.paused, pills: [{ id: "on", label: w.on, main: true }, { id: "finish", label: end() }], middle: "on", easy: noticed(set.side) }); break;
       case "feel": endRound(t); voice.hush(); quiet(); break;                                               // the question comes a moment later, once the last lamp has caught
       case "dizzy": say({ title: w.stop, line: w.stopB }); aloud(w.stop, w.stopB); break;
       case "flower": voice.hush(); quiet(); if (kept) flower.grow(kept, t + 0.45, placement ? eye.y - tableNow.elements[13] : 40); break;
@@ -247,7 +251,7 @@ async function run(session: XRSession, o: XrOptions): Promise<XrHandle> {
     // In the evening room the table stays where it is, unless the person has turned or moved away from it.
     if (!own && placement && (Math.abs(headYawDeg(headQ, placement)) > 25 || Math.hypot(head.x - placement.origin.x, head.z - placement.origin.z) > 0.3)) setAt(placeInFront(head, headQ));
     round = new Round(play, o.deal(), set, t);
-    if (!phone) play.place(tableNow, set.side);
+    if (!phone) play.place(tableNow, set.side, end());
   }
   function endRound(t: number) {
     if (!round || round.over >= 0) return;
@@ -298,7 +302,7 @@ async function run(session: XRSession, o: XrOptions): Promise<XrHandle> {
     if (id in STEPS) go(STEPS[id]);
     else if (screen === "feel" && (id === "fine" || id === "tired" || id === "dizzy")) { kept = o.felt(id); go(id); }
     else if (screen === "choose" && id === "side") { set = { ...set, side: set.side === "R" ? "L" : "R" }; o.change({ side: set.side }); choosing.turn(now()); sayChoice(); }
-    else if (screen === "choose" && id.startsWith("thing:") && !set.theirs) {
+    else if (screen === "choose" && id.startsWith("thing:") && !set.theirs && !set.check) {
       const theme = id.slice(6) as Theme, it = choosing.at(theme);
       if (theme === set.theme || !it) return;
       set = { ...set, theme };
@@ -411,15 +415,17 @@ async function run(session: XRSession, o: XrOptions): Promise<XrHandle> {
     o.overlay?.removeEventListener("beforexrselect", onPageButton);
     o.overlay?.removeAttribute("data-camera");
     hitSource?.cancel();
-    // Closed in the middle of a round: it still counts, as far as it got.
-    if (screen === "round" || screen === "paused") endRound(now());
+    // Closed in the middle of a round: it still counts, as far as it got. A check doesn't, because half of one can't be laid
+    // beside a whole one.
+    const during = screen === "round" || screen === "paused", cut = during && set.check;
+    if (during && !cut) endRound(now());
     stage.sound.stop();
     voice.hush();
     for (const x of [table, flower, flat, slabs, over, cursors, pointing, hands, evening, sheet]) x?.dispose();
     renderer.dispose();
     renderer.forceContextLoss();                  // a headset's memory is small: give it back now, not whenever
     holder.remove();
-    o.onEnd({ rounds });
+    o.onEnd({ rounds, cut });
   }
   session.addEventListener("end", cleanup);
   status();

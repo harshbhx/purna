@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { RoundFlower } from "@/components/brand/round-flower";
 import { useSite } from "@/components/site/site";
 import { Button } from "@/components/ui/button";
+import { checkDue } from "@/lib/checks";
 import { KESSLER } from "@/lib/facts";
 import { dayKey, dateOf, daysFrom, noticedLately, weekOf } from "@/lib/family";
 import { flowerOf, flowerOfCard, petalFor } from "@/lib/flower";
@@ -12,12 +13,11 @@ import type { Step } from "@/lib/here";
 import { foundWords, locale, presetName, useLang, useT } from "@/lib/i18n";
 import { useInstall } from "@/lib/install";
 import type { KitName } from "@/lib/kit";
-import { startHref } from "@/lib/start";
+import { checkHref, startHref } from "@/lib/start";
 import { NOTICED, type NoticedKind, type SessionCard } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useApp } from "./app";
 import { Block, BlockH, Small } from "./block";
-import { MANY } from "./flowers";
 import { TabTitle } from "./frame";
 import { Fit, NoticedPicture } from "./pictures";
 import { WeekFlower } from "./week-flower";
@@ -55,7 +55,7 @@ function ExampleNote() {
 }
 
 function ThisWeek({ className }: { className?: string }) {
-  const t = useT(), lang = useLang(), { me } = useApp(), w = t.week;
+  const t = useT(), lang = useLang(), { me, demo } = useApp(), w = t.week, asked = !!me.plan?.check, due = checkDue(me.sessions);
   const { days, count, before } = useMemo(() => weekOf(me.sessions.map((s) => s.startedAt)), [me.sessions]);
   const first = me.sessions.length === 1 && count === 1, never = !me.sessions.length;
   const line = never ? w.never : first ? w.first : count ? w.days(count) : before ? w.fresh : w.none;
@@ -75,10 +75,11 @@ function ThisWeek({ className }: { className?: string }) {
           <div className="flex w-full flex-col items-start gap-4">
             {me.plan && (
               <p id="plan-note" className="m-0 flex items-start gap-3 rounded-2xl bg-night-raised px-4 py-3 text-[17px] leading-snug">
-                <Stethoscope aria-hidden="true" className="mt-0.5 size-[21px] shrink-0 text-marigold" />{t.planSet(presetName(me.plan.preset, lang), me.plan.hintDelayS)}
+                <Stethoscope aria-hidden="true" className="mt-0.5 size-[21px] shrink-0 text-marigold" />{asked ? t.check.planned : t.planSet(presetName(me.plan.preset, lang), me.plan.hintDelayS)}
               </p>
             )}
-            <Button asChild size="xl" className="max-sm:w-full"><a id="start-round" href={startHref()}>{t.start}</a></Button>
+            <Button asChild size="xl" className="max-sm:w-full"><a id="start-round" href={asked ? checkHref() : startHref()}>{asked ? t.check.start : t.start}</a></Button>
+            {!asked && !demo && due && due.getTime() <= Date.now() && <p id="check-due" className="m-0 text-[17px] leading-snug text-night-muted">{t.check.today} <a href={checkHref()} className="inline-flex min-h-12 items-center">{t.check.start}</a></p>}
           </div>
         </div>
       </div>
@@ -93,10 +94,10 @@ function Latest({ c, className }: { c: SessionCard; className?: string }) {
   return (
     <Block id="latest" className={cn("justify-between gap-6", className)}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-1">
-        <h2 id="latest-h" className="m-0 font-sans text-[19px] font-semibold tracking-normal">{me.sessions.length === 1 ? t.firstRound : t.latest}</h2>
+        <h2 id="latest-h" className="m-0 font-sans text-[19px] font-semibold tracking-normal">{c.check ? t.check.latest : me.sessions.length === 1 ? t.firstRound : t.latest}</h2>
         <span className="when text-[17px] text-muted-foreground">{fmtWhen(c.startedAt, lang)}</span>
       </div>
-      <RoundFlower petals={petals} left={[c.leftHits, c.leftTotal]} right={[c.rightHits, c.rightTotal]} words={{ left: t.left, right: t.right, of: t.ofN }} label={foundWords(c, lang)} ground="page" className={cn("latest-round mx-auto w-full max-w-[264px] sm:max-w-[300px] [&_.display]:text-[30px]", petals.length > 14 && MANY)} />
+      <RoundFlower petals={petals} left={[c.leftHits, c.leftTotal]} right={[c.rightHits, c.rightTotal]} words={{ left: t.left, right: t.right, of: t.ofN }} label={foundWords(c, lang)} ground="page" className="latest-round mx-auto w-full max-w-[264px] sm:max-w-[300px] [&_.display]:text-[30px]" />
       <div className="flex flex-col items-start gap-4">
         <p className="line display m-0 text-[clamp(25px,2.3vw,31px)] leading-[1.12] font-bold text-balance">{foundWords(c, lang)}</p>
         <div className="flex w-full flex-wrap items-center justify-between gap-3">
