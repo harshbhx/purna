@@ -54,7 +54,7 @@ export const PAGES: Page[] = [
   { file: "partners.html", path: "/partners", title: "For partners and funders: Purna on one page", drawn: true, card: "partners", cardAlt: "Purna. Help us find out if it helps. A hand reaches across a marigold table for another hand.", description: "The problem in numbers, what’s built, who shaped it, what comes next, and everything to download.", data: [ORG, crumbs("For partners and funders", "/partners")] },
   {
     file: "paper.html", path: "/paper", title: "Visual scanning worksheets for spatial neglect, free to print", drawn: true, card: "paper", cardAlt: "Purna. Practice for the side they miss, on paper. A sheet of whole daisies and broken ones on a marigold table.",
-    description: "A new sheet every time: daisies, cups, apples, biscuits or clay lamps, in three sizes, for left or right neglect after a stroke. With the key, and what to do when you sit beside them.",
+    description: "A new sheet every time, for left or right neglect after a stroke: daisies, cups, apples, biscuits or clay lamps, in three sizes. With the key, and what to do beside them.",
     data: [
       crumbs("Practice on paper", "/paper"),
       { "@type": "LearningResource", name: "Visual scanning worksheets for spatial neglect", url: `${SITE}/paper`, learningResourceType: "Worksheet", isAccessibleForFree: true, inLanguage: ["en", "es", "fr", "pt", "hi"], about: "Spatial neglect after a stroke", provider: ORG, encoding: { "@type": "MediaObject", contentUrl: `${SITE}/print/purna-on-paper.pdf`, encodingFormat: "application/pdf" } },

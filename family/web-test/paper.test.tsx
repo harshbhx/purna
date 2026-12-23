@@ -149,7 +149,7 @@ describe("the page", () => {
     expect(document.getElementById("therapists")!.textContent).toMatch(/No norms\. Nobody has measured/);
     expect(document.getElementById("main")!.textContent).not.toMatch(/rehab(?!ilitation, 2021)|\brecover|\bcure|\bpatients?\b|\bgame|proven/i);
   });
-  it("is in the list of pages, under the words people search for", () => { const p = PAGES.find((x) => x.path === "/paper")!; expect(p.title).toMatch(/visual scanning worksheets/i); expect(p.title.length).toBeLessThanOrEqual(65); expect(p.description!.length).toBeLessThanOrEqual(200); });
+  it("is in the list of pages, under the words people search for", () => { const p = PAGES.find((x) => x.path === "/paper")!; expect(p.title).toMatch(/visual scanning worksheets/i); expect(p.title.length).toBeLessThanOrEqual(65); expect(p.description!.length).toBeLessThanOrEqual(170); });
 });
 
 describe("the ten ready sheets", () => {
