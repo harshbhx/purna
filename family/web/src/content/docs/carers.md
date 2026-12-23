@@ -62,6 +62,10 @@ It opens with **Your page** in the menu, on this device. You don't need an accou
 
 There's a longer list you can print in [Questions to ask the therapist](../guides/questions-for-the-therapist.md).
 
+## Make it easy to come back to
+
+On your page, under **Family**, you can put Purna on the home screen like any other app, and add a reminder to your own calendar. A round works without the internet too, on a phone where you've opened one before.
+
 ## Settings worth knowing
 
 Purna picks how much there is to find from how the last rounds went. Keep the rest the same from round to round where you can, so your page compares like with like.

@@ -10,6 +10,7 @@ import { flowerOf, flowerOfCard, petalFor } from "@/lib/flower";
 import { fmtDate, fmtWhen } from "@/lib/format";
 import type { Step } from "@/lib/here";
 import { foundWords, locale, presetName, useLang, useT } from "@/lib/i18n";
+import { useInstall } from "@/lib/install";
 import type { KitName } from "@/lib/kit";
 import { startHref } from "@/lib/start";
 import { NOTICED, type NoticedKind, type SessionCard } from "@/lib/types";
@@ -206,7 +207,7 @@ function NewNote({ text, at, className }: { text: string; at: string; className?
 
 /** What a new page is worth setting up, ticking itself off. Each one done is a petal. */
 function FirstSteps({ className }: { className?: string }) {
-  const t = useT().steps, { me, shares, here, keep, to } = useApp();
+  const t = useT().steps, { me, shares, here, keep, to } = useApp(), { way } = useInstall();
   const done = here.steps ?? [];
   const mark = (s: Step) => { if (done.indexOf(s) < 0) keep({ steps: [...done, s] }); };
   // A link that's working says it for itself, whichever phone it was made on.
@@ -217,15 +218,16 @@ function FirstSteps({ className }: { className?: string }) {
     { id: "invite", h: t.invite, b: t.inviteB, ok: done.indexOf("invite") >= 0, href: to("family") },
     { id: "print", h: t.print, b: t.printB, ok: done.indexOf("print") >= 0, href: "/print/fridge-card.pdf", onClick: () => mark("print"), file: true },
     { id: "remind", h: t.remind, b: t.remindB, ok: done.indexOf("remind") >= 0, href: to("family") },
+    ...(way ? [{ id: "home", h: t.home, b: t.homeB, ok: way === "on", href: to("family") }] : []),
   ];
   const n = steps.filter((s) => s.ok).length;
   if (here.hidden || n === steps.length) return null;
-  const petal = petalFor(5);
+  const petal = petalFor(steps.length);
   return (
     <Block on="plain" id="steps" className={cn("gap-6", className)}>
       <div className="flex items-center gap-5">
         <svg viewBox="0 0 100 100" aria-hidden="true" className="size-[72px] shrink-0 overflow-visible">
-          {steps.map((s, i) => <path key={s.id} d={petal} transform={`rotate(${i * 72} 50 50)`} className={s.ok ? "fill-marigold" : "fill-dusk-deep dark:fill-night-raised"} />)}
+          {steps.map((s, i) => <path key={s.id} d={petal} transform={`rotate(${(i * 360) / steps.length} 50 50)`} className={s.ok ? "fill-marigold" : "fill-dusk-deep dark:fill-night-raised"} />)}
         </svg>
         <div className="min-w-0 flex-1">
           <BlockH id="steps">{t.h}</BlockH>
@@ -233,7 +235,7 @@ function FirstSteps({ className }: { className?: string }) {
         </div>
         <button type="button" onClick={() => keep({ hidden: true })} aria-label={t.hide} title={t.hide} className="grid size-12 shrink-0 cursor-pointer place-items-center self-start rounded-full text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:outline-3 focus-visible:outline-ring"><X aria-hidden="true" className="size-6" /></button>
       </div>
-      <ul className="m-0 grid list-none gap-x-8 p-0 lg:grid-cols-5 lg:gap-x-6">
+      <ul className={cn("m-0 grid list-none gap-x-8 p-0 lg:gap-x-6", steps.length > 5 ? "lg:grid-cols-3" : "lg:grid-cols-5")}>
         {steps.map((s) => {
           const words: ReactNode = (
             <>

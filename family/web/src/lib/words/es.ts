@@ -70,6 +70,7 @@ export const family: Dict = {
     invite: "Invita a la familia", inviteB: "Hermanos, hermanas, quien eche una mano.",
     print: "Imprime la hoja de la nevera", printB: "Lo que ayuda, en una página, para quien venga de visita. Está en inglés.",
     remind: "Pon un recordatorio", remindB: "A la hora que te venga bien, en tu propio calendario.",
+    home: "Pon Purna en la pantalla de inicio", homeB: "Un toque y abres tu página, como cualquier otra app.",
   },
   newNote: "Una nota de su terapeuta", allNotes: "Todas las notas",
 
@@ -138,6 +139,7 @@ export const family: Dict = {
     qr: "Un código QR que abre esta página en otro teléfono", copy: "Copiar la invitación", line: (name) => `Esta es la página donde seguimos la práctica de ${name}.`,
     remindH: "Un recordatorio a tu medida", remindB: "Elige los días y la hora. Queda en tu propio calendario y, al tocarlo, abre una ronda. Purna nunca te envía mensajes.",
     days: "Días", time: "Hora", add: "Añadir a mi calendario", pick: "Elige al menos un día.", added: "Tu archivo de calendario está listo. Ábrelo para añadir el recordatorio.",
+    homeH: "Purna en tu pantalla de inicio", homeB: "Tu página y una ronda, a un toque. La ronda también funciona sin internet.", homeAdd: "Añadir", homeIos: "En Safari, toca Compartir y luego «Añadir a pantalla de inicio».",
     event: "Una ronda con Purna", eventB: "Unos minutos de práctica para el lado que se le escapa, cuando haya descansado.",
     dataH: "Todo lo que hay aquí es tuyo", dataB: "Descarga la página entera en un archivo. Se crea en este dispositivo.",
     csv: "Hoja de cálculo (CSV)", json: "Todos los detalles (JSON)", getting: (n, of) => `Cargando la ronda ${n} de ${of}…`, got: "Descargado.",

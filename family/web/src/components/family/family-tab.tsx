@@ -1,5 +1,5 @@
 // The family: who else can see this page, a reminder in their own calendar, everything as a file, and the way out.
-import { CalendarPlus, Download, FileUp, LogOut, QrCode, Trash2 } from "lucide-react";
+import { CalendarPlus, Download, FileUp, LogOut, Plus, QrCode, Share, Trash2 } from "lucide-react";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { LanguageMenu } from "@/components/site/language-menu";
 import { useSite } from "@/components/site/site";
@@ -14,6 +14,7 @@ import { makeReminder } from "@/lib/calendar";
 import { fmtDate } from "@/lib/format";
 import type { Step } from "@/lib/here";
 import { foundWords, locale, presetName, useLang, useT } from "@/lib/i18n";
+import { useInstall } from "@/lib/install";
 import { diary, everyRound, everything, fileName, saveFile } from "@/lib/my-data";
 import { applyTheme, useResolvedTheme, type Theme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
@@ -32,6 +33,7 @@ export function FamilyTab({ onSignOut, onDeleted }: { onSignOut: () => void; onD
       <div className="grid gap-3 lg:grid-cols-12 lg:gap-4">
         <Invite />
         <Reminder />
+        <HomeScreen />
         {!demo && <YourData />}
         <ThisPage onSignOut={onSignOut} onDeleted={onDeleted} />
       </div>
@@ -99,6 +101,23 @@ function Reminder() {
         </div>
         <p id="remind-said" role="status" className={cn("m-0 text-[17px] empty:hidden", said?.kind === "danger" ? "font-semibold text-danger" : "text-muted-foreground")}>{said?.text}</p>
       </form>
+    </Block>
+  );
+}
+
+/** Purna as an app on this phone or computer, where the browser can do that and it isn't there yet. */
+function HomeScreen() {
+  const t = useT().family, { way, add } = useInstall();
+  if (way !== "ask" && way !== "ios") return null;
+  return (
+    <Block on="plain" id="home-screen" className="flex-row flex-wrap items-center gap-x-6 gap-y-5 lg:col-span-12">
+      <img src="/icon-192.png" alt="" width={84} height={84} className="size-[84px] shrink-0 rounded-[22px]" />
+      <div className="min-w-[15rem] flex-1">
+        <BlockH id="home-screen">{t.homeH}</BlockH>
+        <Small className="mt-1.5 max-w-[56ch] text-[18px]">{t.homeB}</Small>
+      </div>
+      {way === "ask" ? <Button id="home-add" size="xl" className="max-sm:w-full" onClick={add}><Plus className="!size-6" />{t.homeAdd}</Button>
+        : <p id="home-ios" className="m-0 flex max-w-[30ch] items-start gap-3 text-[18px] font-semibold"><Share aria-hidden="true" className="mt-0.5 size-6 shrink-0" />{t.homeIos}</p>}
     </Block>
   );
 }

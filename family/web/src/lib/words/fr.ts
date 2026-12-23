@@ -76,6 +76,7 @@ export const family: Dict = {
     invite: "Invitez la famille", inviteB: "Frères, sœurs, tous ceux qui aident.",
     print: "Imprimez la fiche du frigo", printB: "Ce qui aide, sur une page, pour tous ceux qui passent à la maison. En anglais.",
     remind: "Ajoutez un rappel", remindB: "À l’heure qui vous convient, dans votre propre agenda.",
+    home: "Mettez Purna sur l’écran d’accueil", homeB: "Votre page en une touche, comme n’importe quelle appli.",
   },
   newNote: "Un mot du thérapeute", allNotes: "Tous ses messages",
 
@@ -144,6 +145,7 @@ export const family: Dict = {
     qr: "Un code carré qui ouvre cette page sur un autre téléphone", copy: "Copier l’invitation", line: (name) => `Voici la page où nous suivons l’entraînement ${de(name)}.`,
     remindH: "Un rappel à votre heure", remindB: "Choisissez les jours et l’heure. Le rappel se met dans votre propre agenda, et il ouvre une séance quand vous le touchez. Purna ne vous envoie jamais de message.",
     days: "Jours", time: "Heure", add: "Ajouter à mon agenda", pick: "Choisissez au moins un jour.", added: "Votre fichier d’agenda est prêt. Ouvrez-le pour ajouter le rappel.",
+    homeH: "Purna sur votre écran d’accueil", homeB: "Votre page et une séance, à portée de doigt. La séance marche aussi sans internet.", homeAdd: "L’ajouter", homeIos: "Dans Safari, touchez Partager, puis « Sur l’écran d’accueil ».",
     event: "Une séance avec Purna", eventB: "Quelques minutes d’entraînement du côté oublié, à un moment sans fatigue.",
     dataH: "Tout ce qui est ici est à vous", dataB: "Téléchargez toute la page en un seul fichier. Il est créé sur cet appareil.",
     csv: "Tableur (CSV)", json: "Tous les détails (JSON)", getting: (n, of) => `Séance ${n} sur ${of}…`, got: "Téléchargé.",
