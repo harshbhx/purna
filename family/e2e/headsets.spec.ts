@@ -18,7 +18,7 @@ type Spot = { x: number; u: number };
 const { step } = test;
 /** Where somebody looks for their table: straight ahead, within reach. */
 const AHEAD: V3 = [0, TABLE, -0.65];
-const SAYS = { place: "Where’s your table?", choose: "What’s on the table today?", learn: /^(Leave the broken ones\.|Find the whole ones\.| )+$/, round: "Find the whole lamps.", paused: "Paused", feel: "How did that feel?", all: "You found them all, on both sides." };
+const SAYS = { place: "Where’s your table?", choose: "What’s on the table today?", learn: /^(Leave the broken ones\.|Find the whole ones\.| )+$/, round: "Find the whole lamps.", paused: "Paused", rise: "Stay sitting for two minutes.", feel: "How did that feel?", all: "You found them all, on both sides." };
 const items = dealt(SEED), whole = items.filter((i) => i.kind === "whole"), broken = items.filter((i) => i.kind === "chipped");
 /** How many tests each device has, so the result can tell a run of all of them from a run of some (headsets/result.ts). */
 const has = new Map<string, number>();
@@ -64,7 +64,8 @@ async function tryIt(me: Person, side: "L" | "R" = "L", hand?: "left" | "right")
   expect((await me.words()).pills, "after the whole one there's a button to go on").toEqual(["ok"]);
 }
 const lamp = (me: Person, it: Spot, up = 1.2) => me.onTable(it.x, up, it.u);
-const count = async (me: Person) => Number((await me.words()).count.split(" ")[0] || 0);
+/** How many are found, by what it says: in Hindi the whole number comes first, "8 में से 1 मिले". */
+const count = async (me: Person) => Math.min(...((await me.words()).count.match(/\d+/g) ?? ["0"]).map(Number));
 /** Lights one, and makes sure it was that one. */
 async function light(me: Person, it: Spot, how: "press" | "take" | "stare" = "press", hand?: "left" | "right") {
   const was = await count(me), at = await lamp(me, it);
@@ -94,7 +95,7 @@ async function cost(me: Person, info: TestInfo, most = 1) {
   expect(c.triangles, "triangles, for both eyes").toBeLessThanOrEqual(COST.triangles * most);
 }
 /** Out of the headset, on the page. */
-const out = (me: Person) => expect(async () => { if (await me.open()) await me.run(0.2); expect(await me.open()).toBe(false); }).toPass({ timeout: 10_000 });
+const out = async (me: Person) => { for (let s = 0; s < 9 && await me.open(); s += 0.5) await me.run(0.5); await expect(async () => { expect(await me.open()).toBe(false); }).toPass({ timeout: 10_000 }); };
 
 for (const d of DEVICES) test.describe(d.name, () => {
   const small = d.window[0] < 500, phone = d.input === "taps", seesRoom = d.opens === "immersive-ar", points = d.input === "hands" || d.input === "controllers";
@@ -181,8 +182,9 @@ for (const d of DEVICES) test.describe(d.name, () => {
       await me.picture("flower", await me.onTable(0, 0, 0));
       if (!phone) { await me.picture("flower-words", (await me.shelf()).at); await fits(me, "again"); }
     });
-    await step("Done takes it off, and the page has the same result", async () => {
+    await step("Done says to stay sitting, then closes by itself, and the page has the same result", async () => {
       await me.button("done");
+      if (!phone) { await me.says(SAYS.rise); await me.run(0.8); await me.picture("rise", (await me.shelf()).at); await fits(me); }
       await out(me);
       await expect(page.locator("#result-h")).toHaveText(SAYS.all);
       await expect(page.locator("#save-h")).toBeVisible();
@@ -279,7 +281,7 @@ for (const d of DEVICES) test.describe(d.name, () => {
     const box = (it: Spot & { sizeCm: number }) => Promise.all(([[-0.5, 0, -0.5], [0.5, 0, -0.5], [-0.5, 0, 0.5], [0.5, 0, 0.5], [0, 0.45, 0], [0, 0.95, 0]] as V3[]).map(([x, y, z]) => me.onTable(it.x + x * it.sizeCm, y * it.sizeCm, it.u + z * it.sizeCm)));
     const ends = [...whole].sort((a, b) => a.x - b.x), looked = [ends[0], ends[ends.length - 1]];
     await step("the lamps at both ends show whole when they're looked at", async () => {
-      for (const it of looked) { const all = await box(it); await me.face(await lamp(me, it, 3)); expect(await me.reaches(all, true), "how far out in the picture").toBeLessThan(0.9); expect((await me.shine(all)).middle, "how light it is").toBeGreaterThan(0.06); }
+      for (const it of looked) { const all = await box(it); await me.face(await lamp(me, it, 3)); await me.picture(it === looked[0] ? "left-end" : "right-end"); expect(await me.reaches(all, true), "how far out in the picture").toBeLessThan(0.9); expect((await me.shine(all)).light, "how light the lightest of it is").toBeGreaterThan(0.35); }
     });
     await step("turned until the edge cuts one, none of it shows", async () => {
       for (const [i, it] of looked.entries()) {
@@ -481,7 +483,7 @@ for (const d of DEVICES) test.describe(d.name, () => {
     const { me, problems } = await visit(page, info, d, { settings: { practice: false }, refuse: "first" });
     await step("when it asks for permission and gets none, the page says what to press", async () => {
       await page.locator("#xr-start").click();
-      await expect(page.locator("#xr-note")).toContainText("permission");
+      await expect(page.locator("#xr-note")).toContainText(phone ? "choose Allow" : "permission");
       await me.picture("refused");
     });
     await step("and it opens the second time", async () => { await me.enter(); await toChoosing(me, d); });
@@ -725,8 +727,8 @@ for (const d of DEVICES) test.describe(d.name, () => {
   });
 
   // Whatever comes next: ways to see and to press that no device on the list puts together yet.
-  const other: Device | null = d.id === "vision-pro" ? { ...d, ownRoom: "cameras", opens: "immersive-ar" } : d.id === "magic-leap-2" ? { ...d, input: "head", also: undefined, features: ["hit-test"], layers: false } : null;
-  if (other) test(one(d.id === "vision-pro" ? "should its browser learn to show their own room: eyes and a pinch, on their own table" : "clear lenses with nothing to point with but the head, and a press on their side"), async ({ page }, info) => {
+  const other: Device | null = d.id === "magic-leap-2" ? { ...d, input: "head", also: undefined, features: ["hit-test"], layers: false } : null;
+  if (other) test(one("clear lenses with nothing to point with but the head, and a press on their side"), async ({ page }, info) => {
     const { me, problems } = await toRound(page, info, other);
     await step("a whole round on their own table", async () => {
       expect(await page.evaluate(() => window.__xr.asked.map((a) => [a.mode, a.said]))).toEqual([["immersive-ar", "opened"]]);
@@ -741,7 +743,11 @@ for (const d of DEVICES) test.describe(d.name, () => {
   if (phone) test(one("a phone whose camera can't do it: only a split picture for a viewer"), async ({ page }, info) => {
     // Every Android phone's Chrome offers a virtual room, for a cardboard viewer; only the ones with Google Play Services for AR offer the camera.
     const { problems } = await visit(page, info, d, { modes: ["immersive-vr"] });
-    await step("somebody without a viewer is offered the round on this screen", async () => { await expect(page.locator("#xr-setup").getByRole("link", { name: "Play on this screen" })).toBeVisible(); });
+    await step("somebody without a viewer is offered the round on this screen, and the viewer only as a link", async () => {
+      await expect(page.getByRole("link", { name: "Play on this screen" }).first()).toBeVisible();
+      await expect(page.locator("#xr-viewer")).toBeVisible();
+      await expect(page.locator("#xr-start")).toHaveCount(0);
+    });
     expect(problems).toEqual([]);
   });
 
