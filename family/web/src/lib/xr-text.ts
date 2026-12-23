@@ -21,7 +21,7 @@ export interface XrText {
   /** Beside the flower: the last button, and a word for someone who's tired or has practised for a while. */
   enough: string; thanks: string; rest: string;
   /** The ones that change when it's an Android phone in the hand, held up to the table: its camera opens, and people tap. */
-  phone: { lede: string; ledeOther: string; start: string; opening: string; testing: string; setPinch: string; pinch: string; pinchOther: string; closed: string; failed: string };
+  phone: { lede: string; ledeOther: string; start: string; opening: string; testing: string; setPinch: string; pinch: string; pinchOther: string; stop: string; closed: string; failed: string };
   /** On the page meanwhile, for whoever is watching; and by its Save button, when there was more than one round. */
   inside: string; count: (found: number, whole: number) => string; also: (before: number) => string;
 }
@@ -42,6 +42,7 @@ const en: XrText = {
     lede: "On your own table. Tap every whole lamp to light it, and leave the broken ones.", ledeOther: "On your own table. Tap every whole one, and leave the broken ones.",
     start: "Start with the camera", opening: "Opening the camera…", testing: "We’re still testing this version. It works in a simulator, and hasn’t been tried on a real phone yet.",
     setPinch: "Point the phone at it, then tap.", pinch: "Tap each one. Leave the broken ones.", pinchOther: "Tap each one. Leave the broken ones.",
+    stop: "Put the phone down and sit back.",
     closed: "The camera closed before the round began. Press Start to try again.", failed: "The camera didn’t open. Check that this page is allowed to use it, then try again.",
   },
   inside: "In the headset now", count: (f, w) => `${f} of ${w} found`, also: (n) => (n === 1 ? "The round before it is saved too." : `The ${n} rounds before it are saved too.`),
