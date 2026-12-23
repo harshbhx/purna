@@ -1,6 +1,6 @@
 // Makes demo sessions from the real Purna engine driven by the simulated players in tools/test/bench.ts.
 // Output: samples/*.json (one purna.session.v1 each), web/public/demo/sessions.json (the same, for the example family page)
-// and web/public/demo/clinic.json (the example clinic, scripts/example-clinic.ts). Simulated players, not patients.
+// and web/public/demo/clinic.json (the example clinic, scripts/example-clinic.ts). Every round is by a simulated player.
 // Usage: npm run sample            (writes files)
 //        npm run sample -- --post https://purna.byharsh.cv <deviceId>   (also sends them)
 

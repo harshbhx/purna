@@ -1,4 +1,4 @@
-// Patient bench (simulated players, not patients): Purna's measures must separate the search styles on
+// Patient bench (simulated players, each a script): Purna's measures must separate the search styles on
 // the same layouts, including a field cut without neglect. See docs/06-TESTING.md §2.
 
 import { describe, expect, it } from "vitest";
