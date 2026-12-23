@@ -15,7 +15,7 @@ export const WORKS: Line[] = [
 ];
 export const BUILT: Line[] = [
   { what: "In a headset", b: "On your own table, for Meta Quest 3 and Android XR. Played in Meta’s simulator so far.", do: "See how far it is", href: "/devices" },
-  { what: "Through glasses", b: "For Snap SPECS. Run in Snap’s own tools so far.", do: "See how far it is", href: "/devices" },
+  { what: "Through glasses", b: "For Snap SPECS. The first version ran in Snap’s own tools. The new one still has to.", do: "See how far it is", href: "/devices" },
 ];
 
 const List = ({ list }: { list: Line[] }) => (
