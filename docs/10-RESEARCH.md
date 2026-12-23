@@ -45,7 +45,7 @@ Last updated: 30 Nov 2026.
 | E4 | Optokinetic stimulation projected onto a see-through head-mounted display improved hemispatial neglect | [Choi et al. 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4678567) | The direct precedent for glasses |
 | E5 | Home visuomotor training: 2 supervised sessions, then 10 self-run sessions over 2 weeks | [Rossit et al. 2017](https://research-portal.uea.ac.uk/en/publications/efficacy-of-home-based-visuomotor-feedback-training-in-stroke-pat/) | The therapist runs session 1; the patient self-runs after |
 | E6 | Prism adaptation was delivered at home with help from caregivers and family | [Fortis et al. 2018](https://archive-ouverte.unige.ch/unige:114458) | The carer starts the session; therapy design stays the therapist's |
-| E7 | Survivors, carers and clinicians were positive about self-administered VR telerehabilitation for neglect | [UEA end-user study](https://ueaeprints.uea.ac.uk/id/eprint/76987/1/Accepted_Manuscript.pdf) | Supports self-run sessions and Purna Family |
+| E7 | Seven stroke survivors, five of them with neglect, three carers and six clinicians liked the idea of doing exercises for neglect by themselves, at home. They tried them on a big screen with a camera that follows the body. Nobody wore a headset | [UEA end-user study](https://ueaeprints.uea.ac.uk/id/eprint/76987/1/Accepted_Manuscript.pdf) | Supports self-run sessions and Purna Family |
 | E8 | Home-based computerised neglect therapy (c-SIGHT) is being trialled as telerehabilitation | [NCT04752982](https://clinicaltrials.gov/study/NCT04752982) | Home neglect therapy is an active research direction |
 
 ## 5. How Purna measures
@@ -67,7 +67,7 @@ Last updated: 30 Nov 2026.
 | # | What | Source | How Purna differs |
 |---|---|---|---|
 | A1 | **Negami**: tablet AR app for neglect; patients rated it well on motivation, satisfaction and fun; tested in a randomised trial | [JMIR Serious Games 2023](https://games.jmir.org/2023/1/e40651), [RCT](https://homepage.uni-tuebingen.de/karnath/pdfs_Pub/Stammler%20et%20al_Arch%20Phys%20Med%20Rehabil_2023.pdf) | Purna is hands-free and head-worn; the head turn is the exercise and a measurement |
-| A2 | VR neglect batteries and VR telerehab | E7, M5, M6 | VR hides the real home; Purna uses the real table |
+| A2 | VR neglect batteries | M5, M6 | VR hides the real home; Purna uses the real table |
 | A3 | Halo (Harsh, 2nd place, Build With AI: Basics) | [devpost.com/software/halo-az5yd4](https://devpost.com/software/halo-az5yd4) | Same values: an invisible disability, honest uncertainty, "a wrong hint is worse than no hint". Face recognition is out of scope here, so Halo itself wasn't ported |
 
 ## 7. Platform and privacy facts that shaped the design

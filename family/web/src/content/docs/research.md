@@ -74,7 +74,7 @@ The pattern is the same in many countries: therapy time is scarce, clinics are f
 | Optokinetic stimulation on a see-through head-mounted display improved hemispatial neglect | [Choi et al. 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4678567) | The closest precedent for glasses |
 | Home visuomotor training: two supervised sessions, then ten self-run | [Rossit et al. 2017](https://research-portal.uea.ac.uk/en/publications/efficacy-of-home-based-visuomotor-feedback-training-in-stroke-pat/) | The therapist can run session one; the person practises at home |
 | Prism adaptation was delivered at home with help from family | [Fortis et al. 2018](https://archive-ouverte.unige.ch/unige:114458) | The carer starts the session; the therapist designs the plan |
-| Survivors, carers and clinicians were positive about self-administered VR telerehabilitation for neglect | [UEA end-user study](https://ueaeprints.uea.ac.uk/id/eprint/76987/1/Accepted_Manuscript.pdf) | Self-run sessions with a page for the family |
+| Seven stroke survivors, five of them with neglect, three carers and six clinicians liked the idea of doing exercises for neglect by themselves, at home. They tried them on a big screen with a camera that follows the body. Nobody wore a headset | [UEA end-user study](https://ueaeprints.uea.ac.uk/id/eprint/76987/1/Accepted_Manuscript.pdf) | Self-run sessions with a page for the family |
 | Home computerised neglect therapy is being trialled as telerehabilitation | [NCT04752982](https://clinicaltrials.gov/study/NCT04752982) | Home neglect practice is an active research direction |
 
 ### Scoring a search
