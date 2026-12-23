@@ -12,7 +12,7 @@ const all = (p: (typeof pages)[number]) => `${p.title} ${words(p.lede)} ${plain(
 
 describe("the guides", () => {
   it("answers real questions, five hundred to nine hundred words each", () => {
-    expect(guides).toHaveLength(16);
+    expect(guides).toHaveLength(17);
     for (const g of guides) {
       const n = words(g.lede).split(" ").length + wordCount(g.blocks);
       expect(n, `${g.id}: ${n} words`).toBeGreaterThanOrEqual(500);

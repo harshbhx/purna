@@ -71,6 +71,7 @@ export const GUIDE_GROUPS = [
   { id: "understand", title: "What’s happening", line: "The word for it, and what it’s like from the inside." },
   { id: "home", title: "At home", line: "Small changes you can make today." },
   { id: "clinic", title: "With their therapist", line: "How it’s tested, what else there is, and what to ask." },
+  { id: "you", title: "And you", line: "For whoever looks after them." },
 ] as const;
 export const HELP_GROUPS = [
   { id: "families", title: "Families", line: "Your first round, your page, and what to do when something isn’t right." },
