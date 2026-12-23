@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { litLamps } from "@/components/partners/asked";
 import { ASKS } from "@/components/partners/asks";
-import { NUMBERS, SOURCES } from "@/components/partners/numbers";
+import { COMMON, NUMBERS, SOURCES } from "@/components/partners/numbers";
 import { ONE_PAGE, SHELF } from "@/components/partners/shelf";
 import { beats, missed, sentence, THEIRS } from "@/components/partners/two-searches";
 import { READERS } from "@/components/partners/write";
@@ -108,8 +108,8 @@ describe("What it says", () => {
     const asked = screen.getByRole("region", { name: `We asked ${FACTS.emails} people what was wrong with it` });
     expect(asked.textContent).toContain(`The ${FACTS.repliers} that are lit wrote back, and Purna changed ${FACTS.feedbackPrs} times`);
     for (const field of within(asked).getAllByRole("img")) {
-      expect(field.querySelectorAll("svg > g")).toHaveLength(FACTS.emails);
-      expect(field.querySelectorAll("g[data-lit]")).toHaveLength(FACTS.repliers);
+      expect(field.querySelectorAll("use")).toHaveLength(FACTS.emails);
+      expect(field.querySelectorAll('use[href^="#pa-lit"]')).toHaveLength(FACTS.repliers);
     }
     for (const cols of [10, 25]) expect(litLamps(200, 200, cols).size).toBe(200);
   });
@@ -128,6 +128,14 @@ describe("What it says", () => {
     for (const row of others) expect(row.querySelectorAll('a[href^="https://"]').length, row.textContent!).toBeGreaterThan(0);
   });
 
+  // Read in the sources themselves: 38% and 18%; 64.9% and 94.1% went home; 7.6% and 76%.
+  it("rounds what the sources say, and nothing more", () => {
+    expect([COMMON.right, COMMON.left]).toEqual([38, 18].map((x) => Math.round(x / COMMON.of)));
+    expect([NUMBERS[0].n, NUMBERS[1].n]).toEqual([64.9, 7.6].map((x) => `${Math.round(x)} in 100`));
+    expect(NUMBERS[0].what).toContain(`Without neglect, ${Math.round(94.1)} in 100 did`);
+    expect(NUMBERS[1].what).toContain("76 in 100 got physiotherapy");
+  });
+
   it("says where the pilot stands, and promises nothing", () => {
     show();
     const words = main().textContent!;
@@ -139,8 +147,8 @@ describe("What it says", () => {
 });
 
 describe("Where it leads", () => {
-  /** Files other people are making at the same time. Take them off this list once they're in, and the test looks for them too. */
-  const COMING = ["/print/pilot-plan.pdf"];
+  /** Files that come with other changes. Once one is here, the test says to take it off this list, and from then on looks for it. */
+  const COMING = ["/print/pilot-plan.pdf", "/print/pilot-papers.docx", "/print/it-answers.pdf", "/data/purna-simulated-rounds.csv"], here = (file: string) => existsSync(join(process.cwd(), "web/public", file));
   const reading = library().pages.map((p) => p.path), pages = new Set([...PAGES.map((p) => p.path), ...reading, "/hackathon"]), app = ["#demo", "#example"];
 
   it("has no link that goes nowhere", () => {
@@ -150,7 +158,7 @@ describe("Where it leads", () => {
       if (/^(https:\/\/|mailto:)/.test(href)) continue;
       const [path, id] = href.split("#");
       if (!path) { expect(!!document.getElementById(id), href).toBe(true); continue; }
-      if (/\.\w+$/.test(path)) { if (!COMING.includes(path)) expect(existsSync(join(process.cwd(), "web/public", path)), href).toBe(true); continue; }
+      if (/\.\w+$/.test(path)) { expect(here(path), here(path) ? `${path} is here now: take it off COMING` : `${path} isn't there`).toBe(!COMING.includes(path)); continue; }
       expect(pages.has(path), href).toBe(true);
       const drawn = id && !app.includes(`#${id}`) ? draw(PAGES.find((p) => p.path === path)?.file ?? "") : null;
       if (drawn) expect(!!doc(drawn).getElementById(id), href).toBe(true);
