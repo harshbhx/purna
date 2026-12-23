@@ -49,6 +49,7 @@ export const EN = {
     aria: (lit: string, today: string) => `${lit ? `Days with a round this week: ${lit}.` : "No rounds yet this week."} Today is ${today}.`,
   },
   planSet: (level: string, delay: number) => `The therapist chose your next round: ${level}, a hint after ${delay} s.`,
+  petals: "A petal for each one found.", dashed: "A dashed one was missed.",
   latest: "The latest round", firstRound: "The first round", see: "See this round",
   dizzy: "Dizziness is a reason to stop for the day. If it keeps happening, tell the therapist.",
   noticed: {

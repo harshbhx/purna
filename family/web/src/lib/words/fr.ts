@@ -56,6 +56,7 @@ export const family: Dict = {
     aria: (lit, today) => `${lit ? `Jours avec une séance cette semaine : ${lit}.` : "Pas encore de séance cette semaine."} Aujourd’hui, c’est ${today}.`,
   },
   planSet: (level, delay) => `Le thérapeute a choisi votre prochaine séance : niveau ${level.toLowerCase()}, un indice après ${delay} s.`,
+  petals: "Un pétale pour chaque objet trouvé.", dashed: "Ceux en pointillé ont été oubliés.",
   latest: "La dernière séance", firstRound: "La première séance", see: "Voir cette séance",
   dizzy: "En cas de vertiges, on arrête pour la journée. Si cela se répète, parlez-en au thérapeute.",
   noticed: {

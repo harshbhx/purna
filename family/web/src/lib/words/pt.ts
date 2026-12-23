@@ -51,6 +51,7 @@ export const family: Dict = {
     aria: (lit, today) => `${lit ? `Dias com uma rodada nesta semana: ${lit}.` : "Nenhuma rodada ainda nesta semana."} Hoje é ${today}.`,
   },
   planSet: (level, delay) => `O terapeuta escolheu a próxima rodada: nível ${level.toLowerCase()}, com uma dica depois de ${delay} s.`,
+  petals: "Uma pétala para cada coisa encontrada.", dashed: "As tracejadas são o que escapou.",
   latest: "A última rodada", firstRound: "A primeira rodada", see: "Ver esta rodada",
   dizzy: "Se houver tontura, é melhor parar por hoje. Se ela se repetir, conte ao terapeuta.",
   noticed: {
