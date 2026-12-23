@@ -16,15 +16,18 @@ export const SHELF: { why: string; things: Thing[] }[] = [
   { why: "To plan a pilot", things: [
     { name: "The first pilot", note: "Who, how long, what’s measured, what stops it", href: "/pilot" },
     { name: "The plan", note: "PDF, a draft to change", href: "/print/pilot-plan.pdf" },
+    { name: "All its papers in Word", note: "The plan, the information sheet, the consent form and more", href: "/print/pilot-papers.docx", save: true },
     { name: "Briefing for clinicians", note: "Five minutes to read", href: "/docs/clinicians" },
   ] },
   { why: "To check the evidence", things: [
-    { name: "Test results", note: "From simulated players, with the data", href: "/results" },
+    { name: "Test results", note: "From simulated players, and how often it’s wrong", href: "/results" },
+    { name: "Every simulated round", note: "CSV, to work with yourself", href: "/data/purna-simulated-rounds.csv", save: true },
     { name: "The science", note: "What’s known, and what nobody knows yet", href: "/science" },
     { name: "Every source we read", note: "And what we took from it", href: "/docs/research" },
   ] },
   { why: "To check safety and data", things: [
     { name: "Trust", note: "Risks, privacy, security, and what isn’t solved", href: "/trust" },
+    { name: "Answers for your IT team", note: "PDF, two pages", href: "/print/it-answers.pdf" },
     { name: "Safety", note: "What families read before the first round", href: "/docs/safety" },
     { name: "Privacy", note: "What’s kept, for how long, and how it’s deleted", href: "/docs/privacy" },
   ] },
