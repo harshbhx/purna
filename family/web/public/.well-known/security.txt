@@ -1,0 +1,8 @@
+# Purna: free home practice for people who stop noticing one side of the world after a stroke.
+# Found a way to see or change what isn't yours? Please write to us before you tell anyone else.
+# What's in place, what isn't solved yet, and how we treat people who look: the policy below.
+Contact: mailto:harshbhx@gmail.com
+Expires: 2027-11-30T23:59:59Z
+Preferred-Languages: en
+Canonical: https://purna.byharsh.cv/.well-known/security.txt
+Policy: https://purna.byharsh.cv/docs/security
