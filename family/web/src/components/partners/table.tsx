@@ -24,7 +24,7 @@ export function SmallTable({ items, found, given, view = VIEW, hint = null, over
   const at = new Map(items.map((i) => [i.id, i])), lit = new Set([...found.map((f) => f.id), ...(given === undefined ? [] : [given])]), path = found.map((f) => ({ ...at.get(f.id)!, cued: f.cued }));
   const seen = view === VIEW ? items : items.filter((i) => i.x < view.x + view.w && i.u > view.y && i.u < view.y + view.h);
   return (
-    <svg viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`} className={cn("pt block h-auto w-full select-none", className)} {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}>
+    <svg viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`} preserveAspectRatio={view === VIEW ? undefined : "xMinYMid slice"} className={cn("pt block h-auto w-full select-none", className)} {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}>
       <defs>
         <radialGradient id="nt-glow"><stop offset="0" stopColor="#ffb11a" stopOpacity=".5" /><stop offset="1" stopColor="#ffb11a" stopOpacity="0" /></radialGradient>
         <linearGradient id="pt-beam" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stopColor="#ffb11a" stopOpacity=".95" /><stop offset="1" stopColor="#ffb11a" stopOpacity="0" /></linearGradient>

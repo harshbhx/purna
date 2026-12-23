@@ -16,7 +16,7 @@ import type { SessionJson } from "@/lib/types";
 
 const S = theirs as unknown as SessionJson, ADDRESS = SITE.replace("https://", "");
 /** The part of the table where the bell rings. */
-const SIDE = { x: -36, y: -11.4, w: 55, h: 26 };
+const SIDE = { x: -36, y: -10.4, w: 55, h: 25.4 };
 const lamp = (id: number, x: number, chip: "L" | "R" | null) => ({ id, x, u: 0, kind: chip ? "chipped" as const : "whole" as const, chip, scale: 1.7 });
 
 const Figure = ({ n, children, s }: { n: string; children: ReactNode; s: Source }) => (
@@ -33,6 +33,7 @@ function Sheet() {
         <Logo tone="marigold" className="logo" />
         <h1 className="d">Purna is built.<br />Help us find out if it helps.</h1>
         <p className="lede">Free home practice for people who stop noticing one side of the world after a stroke. It works today, on any phone, tablet or laptop.</p>
+        <p className="top">Top 10 of 212 entries in Learn AR with SPECS, Round 2, a contest by Devpost and Snap.</p>
         <img src="web/public/media/kit/plate-half.webp" alt="A dinner plate seen from above. The food on its right half has been eaten. The left half hasn’t been touched." />
       </header>
 
@@ -123,14 +124,14 @@ body{width:210mm;height:297mm;font:400 9.6pt/1.36 Digits,Atkinson,sans-serif;col
 main{height:297mm;padding:0 13mm 8.5mm;display:flex;flex-direction:column;justify-content:space-between}
 .d{font-family:Gabarito;font-weight:800;letter-spacing:-.024em;line-height:1.02;text-wrap:balance}
 b{font-weight:650}a{color:inherit;text-decoration-thickness:.6pt;text-underline-offset:1.6pt}ul,ol{list-style:none}p{text-wrap:pretty}
-header{position:relative;margin:0 -13mm;padding:8.5mm 76mm 9mm 13mm;background:var(--marigold);border-radius:0 0 9mm 9mm}
-.logo{display:block;width:32mm;height:auto}h1{font-size:27.5pt;margin-top:5.4mm}.lede{margin-top:3mm;font-size:11pt;line-height:1.38}
-header img{position:absolute;right:3mm;top:7mm;width:71mm;display:block}
+header{position:relative;margin:0 -13mm;padding:8.5mm 76mm 6.6mm 13mm;background:var(--marigold);border-radius:0 0 9mm 9mm}
+.logo{display:block;width:32mm;height:auto}h1{font-size:27.5pt;margin-top:5.4mm}.lede{margin-top:3mm;font-size:11pt;line-height:1.38}.top{margin-top:2.4mm;font-size:8.8pt;white-space:nowrap}
+header img{position:absolute;right:3mm;top:10.6mm;width:71mm;display:block}
 h2{font-size:14.5pt;margin-bottom:2.4mm}
 .three{display:grid;grid-template-columns:repeat(3,1fr);gap:7.5mm}
 .n{font-size:26pt;line-height:1;margin-bottom:1.2mm}.s{margin-top:1.1mm;font-size:8.1pt;line-height:1.3;color:#4a3560}
 .row{display:flex;justify-content:space-between;align-items:baseline}.row .q{font-size:8.4pt}
-.pic{overflow:hidden;border-radius:3.6mm;height:27mm;background:var(--night);display:grid;place-items:center}.pic svg{display:block;width:100%;height:100%}.pic .pt{border-radius:0}.pic svg:not(.pt):not([viewBox^="-24"]){height:23mm;width:23mm}
+.pic{overflow:hidden;border-radius:3.6mm;height:26mm;background:var(--night);display:grid;place-items:center}.pic svg{display:block;width:100%;height:100%}.pic .pt{border-radius:0}.pic svg:not(.pt):not([viewBox^="-24"]){height:23mm;width:23mm}
 h3{font-size:12pt;margin:2.4mm 0 .7mm}.after{margin-top:2.2mm}.q{color:#4a3560}p.q{margin-top:1.4mm}
 .facts{border-top:.5mm solid var(--night);padding-top:3.6mm;grid-template-columns:.92fr 1fr 1.24fr}
 .facts li{position:relative;padding-left:4.8mm;line-height:1.3}.facts li+li{margin-top:1mm}
