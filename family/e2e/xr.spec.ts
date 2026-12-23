@@ -136,7 +136,7 @@ test("a sitting of two rounds with a controller, never leaving the headset, then
 
   // Someone who's tired gets Done in the middle, and the page has nothing left to ask.
   await expect(page.locator("#xr-detail")).toHaveText("Thanks for saying. Rest now.");
-  await point(page, MIDDLE);
+  await point(page, onShelf(0, 17.8)); // "Another round" is too long to stand beside it, so it stands under it
   await expect(page.locator("#result-h")).toHaveText(new RegExp(whole.x < 0 ? "1 of . on the left" : "1 of . on the right"), { timeout: 20_000 });
   await expect(page.getByRole("heading", { name: "How did that feel?" })).toHaveCount(0);
   await expect(page.locator("#xr-replay canvas")).toBeVisible();
