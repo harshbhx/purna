@@ -4,8 +4,12 @@
 |---|---|---|
 | Component patterns from [shadcn/ui](https://ui.shadcn.com) (button, input, label, textarea, badge, card, alert, dialog, table, collapsible), written for Purna's tokens | `web/src/components/ui/` | MIT |
 | [Radix UI](https://www.radix-ui.com) primitives, [lucide](https://lucide.dev) icons | npm dependencies | MIT / ISC |
+| [uqr](https://github.com/unjs/uqr) by Anthony Fu, from Project Nayuki's QR Code generator: the square codes on the family's page, made in the browser | npm dependency | MIT |
 | [three.js](https://threejs.org) for the headset view on `/xr` (WebXR) | npm dependency | MIT |
 | [Jeeliz FaceFilter](https://github.com/jeeliz/jeelizFaceFilter) by WebAR.rocks: the face tracker for "Turn with your head" on `/play`, with its `NN_LIGHT_1` face model. Runs in the browser; loads only when switched on | npm dependency | Apache License 2.0 |
+| [mdast-util-from-markdown](https://github.com/syntax-tree/mdast-util-from-markdown), [mdast-util-gfm-table](https://github.com/syntax-tree/mdast-util-gfm-table) and [micromark-extension-gfm-table](https://github.com/micromark/micromark-extension-gfm-table): they read the Markdown of the guides and the help pages | build only (`scripts/markdown.ts`); never shipped | MIT |
 | [IWER](https://github.com/meta-quest/immersive-web-emulation-runtime), Meta's WebXR emulator, for the emulated Quest 3 in `e2e/xr.spec.ts` | dev dependency, tests only; never shipped | MIT |
+| [Reading Room](https://polyhaven.com/a/reading_room), a photo of a room from Poly Haven, behind the pictures of the headset version | `web/public/media/devices/quest`, `own-wide` and `own-tall` | CC0 |
+| [Gabarito](https://github.com/naipefoundry/gabarito) by the Gabarito Project Authors, via `@fontsource-variable/gabarito` (headlines, and the figures in running text) | bundled by Vite | SIL Open Font License 1.1 (`web/public/fonts/OFL.txt`) |
 | Atkinson Hyperlegible Next and Atkinson Hyperlegible Mono by the Braille Institute of America, via `@fontsource-variable/atkinson-hyperlegible-next` and `@fontsource-variable/atkinson-hyperlegible-mono` (Latin and Latin Extended subsets) | bundled by Vite | SIL Open Font License 1.1 (`web/public/fonts/OFL.txt`) |
 | Mukta font by Ek Type, via `@fontsource/mukta` (Devanagari subset, weights 400 to 600) | bundled by Vite | SIL Open Font License 1.1 (`web/public/fonts/OFL.txt`) |

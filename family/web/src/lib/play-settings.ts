@@ -1,7 +1,7 @@
 // What a therapist (or the family) can change about a round on /play. The usual settings suit a first round, so nobody
 // has to open them. They stay on this device, except Feel neglect, which is something to try once, not a way to practise.
 import { briefOf, suggestNext, type SessionBrief } from "../../../../Assets/Scripts/Core/Next";
-import { PRESETS, type BellVolume, type CueMode, type HandChoice, type Preset, type Side, type Theme } from "../../../../Assets/Scripts/Core/PurnaTypes";
+import { PRESETS, THEMES, type BellVolume, type CueMode, type HandChoice, type Preset, type Side, type Theme } from "../../../../Assets/Scripts/Core/PurnaTypes";
 import type { FeelLevel } from "./feel-neglect";
 import type { Plan, SessionCard, SessionJson } from "./types";
 
@@ -22,7 +22,7 @@ export const USUAL: PlaySettings = {
   cueMode: "both", adaptive: true, alertTone: false, bellVolume: "normal", hand: "either", simple: false, neglect: "off",
 };
 const CHOICES: { [K in keyof PlaySettings]: readonly PlaySettings[K][] } = {
-  level: ["auto", "easy", "standard", "hard", "dense"], side: ["L", "R"], theme: ["lamps", "cups", "apples"], view: ["table", "drawing"],
+  level: ["auto", "easy", "standard", "hard", "dense"], side: ["L", "R"], theme: THEMES, view: ["table", "drawing"],
   practice: [true, false], bisect: [true, false], dwell: [true, false], large: [true, false], cueMode: ["both", "sound", "light"],
   adaptive: [true, false], alertTone: [true, false], bellVolume: ["soft", "normal", "loud"], hand: ["L", "R", "either"], simple: [true, false],
   neglect: ["off"],

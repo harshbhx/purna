@@ -1,23 +1,30 @@
-// The home page: what neglect is, what a round is like, which screens it runs on, who it's for, and what isn't known.
-// It opens on the table itself. The right half is lit, the left is dark, and the page does what the game does.
-import { ArrowRight, Play } from "lucide-react";
-import { useEffect, useState } from "react";
-import { FamilyPreview, SearchPreview } from "@/components/site/previews";
-import { DeviceList } from "@/components/site/device-list";
-import { LampTable } from "@/components/site/lamp-table";
-import type { Mood } from "@/components/site/lamp-table/motion";
-import { LineTest } from "@/components/site/line-test";
-import { H2, Lede, Midline, Section, Still } from "@/components/site/parts";
+// The home page, in the order a wife or a daughter needs it: her own kitchen table, what Purna is, why it happens (felt, not
+// explained), that it's a known thing with a name, how a round goes, what they get afterwards, and only then who's behind it.
+import { useEffect } from "react";
+import { FlowerTile } from "@/components/brand/flower";
+import { Cut } from "@/components/site/cut";
+import { Device } from "@/components/site/device";
+import { Notice } from "@/components/site/home/notice";
+import { Story } from "@/components/site/home/story";
+import { PickTable } from "@/components/site/home/pick-table";
+import { NotifyForm } from "@/components/site/notify-form";
+import { H2, Lede, Panel, Questions, Section, Still, Ticks } from "@/components/site/parts";
 import { SiteFrame, useSite } from "@/components/site/site";
 import { Button } from "@/components/ui/button";
-import { FACTS, NAMED } from "@/lib/facts";
-import { inHeadset, startHref } from "@/lib/start";
-import { cn } from "@/lib/utils";
+import { FACTS, NAMED, mailto } from "@/lib/facts";
+import { flowerFrom } from "@/lib/flower";
+import { SIGN_IDS, type SignId } from "@/lib/site-text";
+import type { KitName } from "@/lib/kit";
+
+const SIGN_PICTURE: Record<SignId, KitName> = { plate: "plate", tea: "mug", pills: "pills", book: "book", clock: "clock", daisy: "drawing" };
+const SIGN_WIDTH: Record<SignId, string> = { plate: "w-[60%]", tea: "w-[48%]", pills: "w-[24%]", book: "w-[76%]", clock: "w-[56%]", daisy: "w-[44%]" };
+/** An example of twelve rounds: found on the left of six, and on the right of six. It goes up and down, as real ones do. */
+const GARDEN: [number, number][] = [[1, 6], [2, 6], [1, 5], [3, 6], [2, 6], [3, 6], [4, 6], [3, 6], [5, 6], [4, 6], [5, 6], [6, 6]];
 
 /** Links into the old one-page site, kept working: they're in emails people still have. */
 const MOVED: Record<string, string> = {
   families: "/for-families", therapists: "/for-therapists", code: "/family", get: "/devices", glasses: "/devices", feedback: "/about#feedback",
-  "feedback-list": "/about#feedback", research: "/docs#research", try: "/play", "try-round": "/play", read: "/for-therapists", limits: "#truth",
+  "feedback-list": "/about#feedback", research: "/docs/research", try: "/play", "try-round": "/play", read: "/for-therapists", limits: "#truth",
 };
 export function movedTo(hash: string): string | null {
   const h = hash.replace(/^#/, "");
@@ -26,140 +33,222 @@ export function movedTo(hash: string): string | null {
 
 export function Home() {
   const { t } = useSite();
-  useEffect(() => {
-    const to = movedTo(location.hash);
-    if (to) location.replace(to);
-  }, []);
+  useEffect(() => { const to = movedTo(location.hash); if (to) location.replace(to); }, []);
   return (
-    <SiteFrame at="home" over>
-      <Hero />
-      <Section labelledBy="neglect-h">
-        <div className="grid gap-x-16 gap-y-14 lg:grid-cols-[1.02fr_1fr] lg:items-start">
-          <div>
-            <H2 id="neglect-h">{t.neglect.h}</H2>
-            <p className="m-0 mt-7 max-w-[44ch] text-[21px] leading-[1.5] md:text-[24px]">{t.neglect.p1}</p>
-            <p className="m-0 mt-5 max-w-[54ch] text-[18px] text-muted-foreground">{t.neglect.p2} (<a href="https://ueaeprints.uea.ac.uk/id/eprint/78250/1/Accepted_Manuscript.pdf">{t.neglect.source}</a>)</p>
-          </div>
-          <div className="lg:pt-3"><LineTest /></div>
+    <SiteFrame at="home" film>
+      <Story />
+      <Show />
+      <Panel labelledBy="notice-h" id="notice-it">
+        <H2 id="notice-h">{t.notice.h}</H2>
+        <Lede className="mt-5 mb-10 md:mb-14">{t.notice.lede}</Lede>
+        <Notice />
+      </Panel>
+      <Signs />
+      <How />
+      <Section labelledBy="table-h"><PickTable /></Section>
+      <Garden />
+      <Who />
+      <People />
+      <Truth />
+      <OwnTable />
+      <Section id="questions" labelledBy="faq-h">
+        <div className="grid gap-x-16 gap-y-10 lg:grid-cols-[1fr_1.6fr]">
+          <H2 id="faq-h">{t.faq.h}</H2>
+          <Questions list={t.faq.list} />
         </div>
-      </Section>
-      <Midline at={64} />
-      <Section id="how" labelledBy="how-h">
-        <div className="flex flex-col gap-5">
-          <H2 id="how-h">{t.how.h}</H2>
-          <Lede>{t.how.lede}</Lede>
-        </div>
-        <ol className="m-0 mt-12 grid list-none gap-x-8 gap-y-12 p-0 md:mt-16 md:grid-cols-3">
-          {t.how.steps.map((s, i) => (
-            <li key={s.t} className="flex flex-col">
-              <Still src={`how/${["lamps", "bell", "search"][i]}`} alt={s.alt} width={1080} height={1080} className="aspect-square rounded-2xl" />
-              <h3 className="m-0 mt-6 text-[23px] leading-snug font-semibold">{s.t}</h3>
-              <p className="m-0 mt-2 max-w-[42ch] text-[17px] text-muted-foreground">{s.b}</p>
-            </li>
-          ))}
-        </ol>
-        <Button asChild size="lg" className="mt-12"><a href={startHref()} className="no-underline">{t.how.cta}</a></Button>
-      </Section>
-      <Midline at={59} />
-      <Section id="devices" labelledBy="devices-h">
-        <div className="grid gap-x-16 gap-y-12 lg:grid-cols-[1fr_1.18fr]">
-          <div>
-            <H2 id="devices-h">{t.devices.h}</H2>
-            <Lede className="mt-6">{t.devices.lede}</Lede>
-            <h3 className="m-0 mt-10 text-[23px] font-semibold">{t.devices.nowT}</h3>
-            <p className="m-0 mt-1.5 max-w-[40ch] text-[17px] text-muted-foreground"><b className="font-semibold text-success">{t.devices.now}.</b> {t.devices.nowB}</p>
-            <Button asChild size="lg" className="mt-6"><a href={startHref()} className="no-underline">{t.hero.start}</a></Button>
-          </div>
-          <div>
-            <h3 className="m-0 mb-4 text-[17px] font-semibold text-muted-foreground">{t.devices.soon}</h3>
-            <DeviceList />
-            <div className="mt-6 flex flex-wrap gap-x-8 gap-y-3">
-              <TextLink href="/devices#tell-me">{t.notify.h}</TextLink>
-              <TextLink href="/devices">{t.devices.more}</TextLink>
-            </div>
-          </div>
-        </div>
-      </Section>
-      <Midline at={55} />
-      <Section>
-        <div className="grid gap-x-14 gap-y-16 lg:grid-cols-2 lg:grid-rows-[auto_auto] lg:gap-y-10">
-          <Half h={t.who.familiesT} b={t.who.familiesB} href="/for-families" link={t.who.familiesL}><FamilyPreview label={t.who.familyAlt} /></Half>
-          <Half h={t.who.therapistsT} b={t.who.therapistsB} href="/for-therapists" link={t.who.therapistsL}><SearchPreview label={t.who.therapistAlt} /></Half>
-        </div>
-      </Section>
-      <Midline at={52} />
-      <Section id="people" labelledBy="people-h">
-        <div className="grid gap-x-16 gap-y-10 lg:grid-cols-[1fr_1.18fr]">
-          <div>
-            <H2 id="people-h">{t.people.h}</H2>
-            <p className="m-0 mt-6 max-w-[48ch] text-[19px] leading-[1.55] text-muted-foreground">{t.people.body({ emails: FACTS.emails, countries: FACTS.countries, repliers: FACTS.repliers, changes: FACTS.feedbackPrs })}</p>
-            <TextLink href="/about#feedback" className="mt-6">{t.people.more}</TextLink>
-          </div>
-          <div>
-            <h3 className="m-0 text-[17px] font-semibold text-muted-foreground">{t.people.thanks}</h3>
-            <ul className="m-0 mt-4 grid list-none gap-x-8 gap-y-5 p-0 sm:grid-cols-2">
-              {NAMED.map((p) => <li key={p.name}><span className="block text-[19px] leading-snug font-semibold">{p.name}</span><span className="block text-[16px] text-muted-foreground">{p.place}</span></li>)}
-            </ul>
-            <p className="m-0 mt-8 max-w-[58ch] text-[16px] text-muted-foreground">{t.people.caveat}</p>
-          </div>
-        </div>
-      </Section>
-      <Midline at={50} />
-      <Section id="truth" labelledBy="truth-h">
-        <H2 id="truth-h">{t.truth.h}</H2>
-        <div className="mt-12 grid gap-x-16 gap-y-12 md:grid-cols-2">
-          {([[t.truth.known, t.truth.knownItems], [t.truth.unknown, t.truth.unknownItems]] as [string, string[]][]).map(([h, items]) => (
-            <div key={h}>
-              <h3 className="m-0 text-[23px] font-semibold">{h}</h3>
-              <ul className="m-0 mt-4 flex list-none flex-col gap-4 p-0 text-[18px]">{items.map((x) => <li key={x} className="max-w-[52ch]">{x}</li>)}</ul>
-            </div>
-          ))}
-        </div>
-        <p className="m-0 mt-14 text-[21px] font-semibold md:text-[24px]">{t.truth.next} <a href="/for-therapists#pilot">{t.truth.nextLink}</a></p>
       </Section>
     </SiteFrame>
   );
 }
 
-function Hero() {
-  const { t, lang } = useSite();
-  const [mood, setMood] = useState<Mood>("waiting");
-  const [headset] = useState(inHeadset);
+/** The three things you get, on the three screens they're used on. */
+function Show() {
+  const { t } = useSite(), s = t.show;
   return (
-    <section aria-labelledby="hero-h" className="hero band-night relative isolate overflow-hidden">
-      <LampTable alt={t.hero.picture} onMood={setMood} className="-z-10" />
-      <div aria-hidden="true" className="hero-shade pointer-events-none absolute inset-0 -z-10" />
-      <div className="wrap pointer-events-none pt-[clamp(92px,12.5vh,168px)] pb-3 [&_a]:pointer-events-auto">
-        {/* "Look left." is short; the other languages need a size smaller to keep their longest word on a phone. */}
-        <h1 id="hero-h" className={cn("display m-0 tracking-[-0.024em]", lang === "en" ? "text-[clamp(66px,min(11vw,19vh),152px)] leading-[0.94]" : "max-w-[9em] text-[clamp(48px,min(8.4vw,14vh),116px)] leading-[1]")}>{t.hero.look} {t.hero.left}</h1>
-        <p className="m-0 mt-6 max-w-[34ch] text-[19px] leading-[1.45] text-[oklch(0.93_0.012_85)] sm:max-w-[40ch] md:mt-8 md:text-[23px]">{t.hero.body}</p>
-        <div className="mt-7 flex flex-wrap items-center gap-3 md:mt-8">
-          <Button asChild variant="flame" size="xl" className="max-sm:min-h-14 max-sm:px-6"><a id="start" href={startHref()} className="no-underline">{headset ? t.hero.startXr : t.hero.start}</a></Button>
-          <Button asChild variant="night" size="xl" className="px-6 max-sm:min-h-14 max-sm:px-4 max-sm:text-[17px]"><a id="film" href={FACTS.video} className="no-underline"><Play aria-hidden="true" className="!size-5" />{t.hero.film}</a></Button>
+    <Section labelledBy="show-h" className="pb-14 md:pb-20">
+      <H2 id="show-h" className="mx-auto max-w-[18ch] text-center">{s.h}</H2>
+      <div className="relative mx-auto mt-12 max-w-[1080px] md:mt-16">
+        <Device kind="laptop" src="therapist" alt={s.therapist.alt} className="mx-auto w-full md:w-[76%]" />
+        <Device kind="tablet" src="round" alt={s.round.alt} className="mt-6 w-full md:absolute md:bottom-[-5%] md:left-0 md:mt-0 md:w-[45%]" />
+        <Device kind="phone" src="family" alt={s.family.alt} className="mx-auto mt-6 w-[62%] md:absolute md:right-[2%] md:bottom-[-9%] md:mt-0 md:w-[19.5%]" />
+      </div>
+      <div className="mt-12 grid gap-x-12 gap-y-9 md:mt-24 md:grid-cols-3">
+        {[s.round, s.family, s.therapist].map((x) => (
+          <div key={x.t}>
+            <h3 className="display m-0 text-[28px]">{x.t}</h3>
+            <p className="m-0 mt-2.5 max-w-[38ch] text-[19px] text-muted-foreground">{x.b}</p>
+          </div>
+        ))}
+      </div>
+      <p className="m-0 mt-8 text-[16px] text-muted-foreground">{s.example}</p>
+    </Section>
+  );
+}
+
+/** The same round on their own table, in a headset and through glasses: built, and waiting for the real thing. */
+function OwnTable() {
+  const { t } = useSite(), d = t.devices, seen = t.devicesPage.views;
+  return (
+    <section id="devices" aria-labelledby="devices-h" className="scroll-mt-24 px-3 py-1.5 md:px-4 md:py-2">
+      <div className="panel on-petal">
+        <div className="relative">
+          {/* On a wide screen the words stand on the white wall in the picture, so they're night in dark mode too. */}
+          <div className="wrap pt-16 pb-9 md:pt-24 lg:absolute lg:inset-x-0 lg:top-0 lg:z-10 lg:pt-[4vw] lg:pb-0 lg:text-[#2a1140]">
+            <H2 id="devices-h" className="max-w-[13ch] lg:text-[clamp(44px,4.9vw,76px)]">{d.h}</H2>
+            <p className="m-0 mt-4 max-w-[34ch] text-[20px] leading-[1.45] lg:mt-4 lg:max-w-[min(32vw,31ch)] lg:text-[clamp(17px,1.5vw,22px)]">{d.list.quest.line}</p>
+          </div>
+          <picture>
+            <source media="(max-width: 700px)" type="image/avif" srcSet="/media/devices/own-tall.avif" width={1080} height={1100} />
+            <source media="(max-width: 700px)" type="image/webp" srcSet="/media/devices/own-tall.webp" width={1080} height={1100} />
+            <source type="image/avif" srcSet="/media/devices/own-wide-s.avif 1200w, /media/devices/own-wide.avif 2400w" sizes="100vw" />
+            <img src="/media/devices/own-wide.webp" srcSet="/media/devices/own-wide-s.webp 1200w, /media/devices/own-wide.webp 2400w" sizes="100vw" alt="" width={2400} height={1324} loading="lazy" decoding="async" className="block h-auto w-full" />
+          </picture>
         </div>
-        <p className="m-0 mt-4 max-w-[36ch] text-[16px] text-[oklch(0.9_0.012_85)] sm:max-w-none md:mt-5">{t.hero.ready}</p>
-      </div>
-      <div className="wrap pointer-events-none flex flex-col gap-1.5 self-end pb-5 text-[15px] md:flex-row md:items-end md:justify-between md:gap-8 md:pb-7 md:text-[16px]">
-        <p id="hero-caption" className="m-0 max-w-[52ch] font-semibold">{mood === "waiting" ? t.hero.tap : mood === "whole" ? t.hero.whole : t.hero.bell}</p>
-        <p id="honest-label" className="m-0 max-w-[60ch] text-[oklch(0.86_0.012_85)]">{t.hero.honest}</p>
+        <div className="wrap pt-4 pb-16 md:pb-24">
+          <p className="m-0 text-[16px] text-muted-foreground">{seen.quest}</p>
+          <div className="mt-14 grid items-start gap-x-16 gap-y-14 md:mt-20 lg:grid-cols-[1.1fr_1fr]">
+            <div>
+              <figure className="m-0">
+                <Still src="devices/specs" alt="" width={1400} height={933} className="aspect-[3/2] rounded-3xl object-cover md:rounded-[36px]" />
+                <figcaption className="mt-3.5 text-[16px] text-muted-foreground">{seen.specs}</figcaption>
+              </figure>
+              <Lede className="mt-8">{d.lede}</Lede>
+              <p className="m-0 mt-5 text-[19px]"><a href="/devices">{d.more}</a></p>
+            </div>
+            <div id="tell-me" className="scroll-mt-28"><h3 className="display m-0 mb-1.5 text-[28px]">{t.notify.h}</h3><p className="m-0 mb-7 text-[19px] text-muted-foreground">{t.notify.b}</p><NotifyForm /></div>
+          </div>
+        </div>
       </div>
     </section>
   );
 }
 
-function Half({ h, b, href, link, children }: { h: string; b: string; href: string; link: string; children: React.ReactNode }) {
+function Signs() {
+  const { t } = useSite(), s = t.signs;
   return (
-    <section className="grid gap-y-10 lg:row-span-2 lg:grid-rows-subgrid">
-      <div>
-        <h2 className="display m-0 text-[clamp(30px,3.4vw,42px)] leading-[1.08]">{h}</h2>
-        <p className="m-0 mt-4 max-w-[46ch] text-[19px] leading-[1.55] text-muted-foreground">{b}</p>
-        <TextLink href={href} className="mt-5">{link}</TextLink>
+    <Section labelledBy="signs-h">
+      <div className="grid items-end gap-x-16 gap-y-6 lg:grid-cols-[1.25fr_1fr]">
+        <H2 id="signs-h">{s.h}</H2>
+        <Lede>{s.lede}</Lede>
       </div>
-      <div>{children}</div>
+      <ul className="m-0 mt-12 grid list-none grid-cols-2 gap-x-6 gap-y-10 p-0 md:mt-16 lg:grid-cols-3 lg:gap-x-10 lg:gap-y-14">
+        {SIGN_IDS.map((id) => (
+          <li key={id}>
+            <div className="grid aspect-[5/4] place-items-center overflow-clip rounded-3xl bg-dusk md:rounded-[40px] dark:bg-night-raised">
+              <Cut name={SIGN_PICTURE[id]} sizes="(min-width: 1024px) 28vw, 45vw" className={SIGN_WIDTH[id]} />
+            </div>
+            <p className="m-0 mt-4 max-w-[30ch] text-[18px] leading-[1.4] font-semibold md:text-[21px]">{s.list[id]}</p>
+          </li>
+        ))}
+      </ul>
+      <p className="m-0 mt-12 max-w-[60ch] text-[20px] md:mt-16 md:text-[22px]">{s.common} <a href="https://ueaeprints.uea.ac.uk/id/eprint/78250/1/Accepted_Manuscript.pdf" className="text-[17px]">{s.source}</a></p>
+      <p className="m-0 mt-3 max-w-[60ch] text-[20px] md:text-[22px]"><b className="font-semibold">{s.foot}</b></p>
+    </Section>
+  );
+}
+
+function How() {
+  const { t } = useSite(), h = t.how;
+  const pictures = ["how-whole", "how-bell"];
+  return (
+    <Panel on="night" id="how" labelledBy="how-h">
+      <H2 id="how-h">{h.h}</H2>
+      <Lede className="mt-5">{h.lede}</Lede>
+      <ol className="m-0 mt-12 grid list-none gap-x-8 gap-y-14 p-0 md:mt-16 lg:grid-cols-3">
+        {h.steps.map((x, i) => (
+          <li key={x.t} className="flex flex-col">
+            {i < 2 ? <Still src={`table/${pictures[i]}`} alt={x.alt} width={1200} height={960} className="aspect-[5/4] rounded-3xl object-cover md:rounded-[36px]" />
+              : <div role="img" aria-label={x.alt} className="grid aspect-[5/4] place-items-center rounded-3xl bg-night-raised p-[9%] md:rounded-[36px]"><div className="aspect-square h-full"><FlowerTile petals={flowerFrom(4, 6, 6, 6)} className="size-full rounded-none !bg-transparent !p-0" /></div></div>}
+            <h3 className="display m-0 mt-6 text-[clamp(26px,2.4vw,32px)]">{x.t}</h3>
+            <p className="m-0 mt-2.5 max-w-[40ch] text-[19px] text-muted-foreground">{x.b}</p>
+          </li>
+        ))}
+      </ol>
+      <Button asChild size="xl" className="mt-12"><a href="/play">{h.cta}</a></Button>
+    </Panel>
+  );
+}
+
+function Garden() {
+  const { t } = useSite(), g = t.garden;
+  return (
+    <Panel labelledBy="garden-h">
+      <div className="grid items-end gap-x-16 gap-y-6 lg:grid-cols-[1fr_1fr]">
+        <H2 id="garden-h" className="text-[clamp(44px,6.4vw,92px)]">{g.h}</H2>
+        <Lede>{g.b}</Lede>
+      </div>
+      <figure className="m-0 mt-12 md:mt-16">
+        <div role="img" aria-label={g.alt} className="grid grid-cols-4 gap-2.5 sm:grid-cols-6 sm:gap-3.5 xl:grid-cols-12 xl:gap-2.5">
+          {GARDEN.map(([l, r], i) => <FlowerTile key={i} petals={flowerFrom(l, 6, r, 6)} />)}
+        </div>
+        <figcaption className="mt-5 flex flex-wrap justify-between gap-x-10 gap-y-2 text-[17px]"><span className="font-semibold">{g.first}</span><span className="font-semibold xl:order-3">{g.last}</span><span className="max-w-[64ch] text-muted-foreground max-xl:w-full">{g.caption}</span></figcaption>
+      </figure>
+    </Panel>
+  );
+}
+
+/** Two doors: the people at home, and the people who treat them. */
+function Who() {
+  const { t } = useSite(), w = t.who;
+  return (
+    <section className="grid gap-3 px-3 py-1.5 md:grid-cols-2 md:gap-4 md:px-4 md:py-2">
+      <a href="/for-families" className="panel on-petal group flex min-h-[420px] flex-col justify-between gap-10 p-7 text-foreground no-underline md:min-h-[540px] md:p-12">
+        <div><h2 className="display m-0 max-w-[12ch] text-[clamp(36px,4.2vw,60px)]">{w.familiesT}</h2><p className="m-0 mt-5 max-w-[36ch] text-[20px]">{w.familiesB}</p></div>
+        <span className="text-[21px] font-semibold underline decoration-2 underline-offset-[7px] group-hover:decoration-marigold">{w.familiesL}</span>
+        <Cut name="mug" sizes="30vw" className="!absolute right-[-3%] bottom-[-3%] -z-10 w-[46%]" />
+      </a>
+      <a href="/for-therapists" className="panel on-night group flex min-h-[420px] flex-col justify-between gap-10 p-7 no-underline md:min-h-[540px] md:p-12">
+        <div><h2 className="display m-0 max-w-[12ch] text-[clamp(36px,4.2vw,60px)] text-white">{w.therapistsT}</h2><p className="m-0 mt-5 max-w-[38ch] text-[20px] text-night-muted">{w.therapistsB}</p></div>
+        <span className="text-[21px] font-semibold text-white underline decoration-marigold decoration-2 underline-offset-[7px]">{w.therapistsL}</span>
+        <Trail />
+      </a>
     </section>
   );
 }
 
-export function TextLink({ href, className, children }: { href: string; className?: string; children: React.ReactNode }) {
-  return <a href={href} className={cn("flex w-fit items-center gap-2 text-[18px] font-semibold underline-offset-[5px]", className)}>{children}<ArrowRight aria-hidden="true" className="size-[18px]" /></a>;
+/** A search over the table, as the therapist sees it: found in order, two still waiting on the left. */
+function Trail() {
+  const pts = [[330, 96], [372, 178], [300, 214], [236, 120], [268, 292], [180, 236], [352, 306]], missed = [[92, 116], [64, 262]];
+  return (
+    <svg viewBox="0 0 440 380" aria-hidden="true" className="absolute right-[-3%] bottom-[-7%] -z-10 w-[62%]">
+      <rect x="10" y="40" width="420" height="320" rx="34" fill="#3b1f58" />
+      <polyline points={pts.map((p) => p.join(",")).join(" ")} fill="none" stroke="#fff" strokeWidth="3" strokeLinejoin="round" opacity="0.75" />
+      {pts.map(([x, y], i) => <g key={i}><circle cx={x} cy={y} r="17" fill="#ffb11a" /><text x={x} y={y + 6} textAnchor="middle" fontSize="17" fontWeight="700" fill="#2a1140">{i + 1}</text></g>)}
+      {missed.map(([x, y]) => <circle key={x} cx={x} cy={y} r="17" fill="none" stroke="#fff" strokeWidth="3" strokeDasharray="7 6" />)}
+    </svg>
+  );
+}
+
+function People() {
+  const { t } = useSite(), p = t.people;
+  return (
+    <Section labelledBy="people-h">
+      <H2 id="people-h">{p.h}</H2>
+      <p className="m-0 mt-8 max-w-[40ch] font-display text-[clamp(25px,2.9vw,40px)] leading-[1.25] font-medium tracking-[-0.012em] text-pretty">{p.body({ emails: FACTS.emails, countries: FACTS.countries, repliers: FACTS.repliers, changes: FACTS.feedbackPrs })}</p>
+      <h3 className="m-0 mt-12 font-sans text-[18px] font-semibold tracking-normal">{p.thanks}</h3>
+      <ul lang="en" className="m-0 mt-4 grid list-none grid-cols-2 gap-x-6 gap-y-5 p-0 sm:gap-x-10 lg:grid-cols-4">
+        {NAMED.map((x) => <li key={x.name} className="text-[18px] leading-snug"><b className="block font-semibold">{x.name}</b><span className="text-muted-foreground">{x.place}</span></li>)}
+      </ul>
+      <p className="m-0 mt-8 max-w-[66ch] text-[17px] text-muted-foreground">{p.caveat} <a href="/about#feedback" className="whitespace-nowrap">{p.more}</a></p>
+    </Section>
+  );
+}
+
+function Truth() {
+  const { t } = useSite(), x = t.truth;
+  return (
+    <Panel labelledBy="truth-h">
+      <H2 id="truth-h">{x.h}</H2>
+      <div className="mt-12 grid gap-x-16 gap-y-12 lg:grid-cols-2">
+        <div><h3 className="display m-0 mb-5 text-[28px]">{x.known}</h3><Ticks items={x.knownItems} /></div>
+        <div>
+          <h3 className="display m-0 mb-5 text-[28px]">{x.unknown}</h3>
+          <ul className="m-0 flex list-none flex-col gap-3.5 p-0 text-[19px]">
+            {x.unknownItems.map((u) => <li key={u} className="flex items-start gap-3"><span aria-hidden="true" className="mt-[5px] size-[22px] shrink-0 rounded-full border-[2.5px] border-dashed border-input" /><span>{u}</span></li>)}
+          </ul>
+        </div>
+      </div>
+      <p className="m-0 mt-12 text-[21px]"><b className="font-semibold">{x.next}</b> <a href={mailto("A first pilot of Purna")}>{x.nextLink}</a></p>
+    </Panel>
+  );
 }

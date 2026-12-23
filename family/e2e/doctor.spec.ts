@@ -1,64 +1,142 @@
-// The therapist's link from the doctor's side: lifetime, stopping it, printing, bad links.
-import { expect, test } from "@playwright/test";
-import { pairFamily, watchConsole } from "./helpers";
+// The therapist's side of a family's link: how long it lasts, the list it joins, the search, the printed report, bad links,
+// and the example clinic.
+import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { familyTab, pairFamily, therapistLink, watchConsole } from "./helpers";
+
+/** A family with nine rounds shares its page: the therapist's link. */
+async function share(request: APIRequestContext, name: string): Promise<string> {
+  const key = await pairFamily(request, name);
+  const r = await request.post("/api/v1/me/shares", { headers: { authorization: `Bearer ${key}` }, data: { days: 7 } });
+  expect(r.status()).toBe(201);
+  return `/doctor#t=${(await r.json()).token}`;
+}
+const who = (page: Page, name: string) => expect(page.getByRole("heading", { level: 1, name: `${name}: Purna practice` })).toBeVisible();
 
 test("stopping a link ends it at once for the doctor", async ({ page, browser, request }) => {
   const key = await pairFamily(request, "Dada");
   await page.goto(`/join#k=${key}`);
-  await page.getByRole("button", { name: /Share with doctor/ }).click();
-  await page.getByRole("button", { name: "Make a 7-day link" }).click();
-  const link = (await page.locator("#share-new .linkbox").textContent())!;
+  // What they noticed today goes along with the rounds.
+  await page.getByRole("button", { name: "Missed pills" }).click();
+  await expect(page.locator("#noticed-said")).toHaveText("Saved.");
+  const link = await therapistLink(page);
 
   const ctx = await browser.newContext();
   const doctor = await ctx.newPage();
   const problems = watchConsole(doctor, [/status of 410/]);
-  await doctor.goto(new URL(link).pathname + new URL(link).hash);
-  await expect(doctor.getByRole("heading", { name: "Dada: Purna practice" })).toBeVisible();
+  await doctor.goto(link.pathname + link.hash);
+  await who(doctor, "Dada");
   // The link is valid for 7 days, and the page says so.
   await expect(doctor.getByText(/This link works until/)).toBeVisible();
+  await expect(doctor.locator("#home-notes tr[data-kind=pills]")).toContainText("1 day");
 
-  await page.getByRole("button", { name: "Stop sharing" }).click();
+  // A note goes back to them.
+  await doctor.getByLabel("Add a note for the family").fill("Good effort. A round a day is plenty.");
+  await doctor.getByRole("button", { name: "Save note" }).click();
+  await expect(doctor.locator("#note-form").getByRole("status")).toContainText("Saved");
+  await expect(doctor.locator("#notes-sent .note")).toContainText("A round a day is plenty.");
+  await page.reload();
+  await expect(page.locator("#notes .note")).toContainText("A round a day is plenty.");
+
+  await page.getByRole("button", { name: "Stop", exact: true }).click();
   await expect(page.getByText("Stopped. That link no longer works.")).toBeVisible();
 
   await doctor.reload();
   await expect(doctor.getByRole("alert")).toHaveText("This link has expired. Ask the family for a new one.");
   await expect(doctor.locator("#table")).toHaveCount(0);
+  // The name stays on the list, so next week's link has somewhere to go.
+  await expect(doctor.getByRole("heading", { level: 1 })).toHaveText("Dada");
   expect(problems).toEqual([]);
   await ctx.close();
 });
 
-test("prints a one-page summary: only the sheet shows, with the numbers, how sessions felt and the latest replay", async ({ page, request, isMobile }) => {
+test("two families' links make a list, kept in this browser alone, and next week's link finds the same person", async ({ page, request, isMobile }) => {
+  const problems = watchConsole(page);
+  const nana = await pairFamily(request, "Nana"), auth = { authorization: `Bearer ${nana}` };
+  const link = async () => `/doctor#t=${(await (await request.post("/api/v1/me/shares", { headers: auth, data: { days: 7 } })).json()).token}`;
+  await page.goto(await share(request, "Mummy"));
+  await who(page, "Mummy");
+  await page.goto("about:blank");
+  await page.goto(await link());
+  await who(page, "Nana");
+  expect(page.url()).toMatch(/\/doctor#p\/[a-z0-9]{6}$/);
+  // On a phone the list is a screen of its own; on a computer it stands beside the page.
+  const list = page.locator(".people");
+  if (isMobile) await page.getByRole("button", { name: "Everyone on your list" }).click();
+  await expect(list.getByRole("button", { name: /^(Mummy|Nana)/ })).toHaveCount(2);
+  await expect(list.getByRole("button", { name: /^Mummy/ })).toContainText("round 9");
+
+  await list.getByRole("button", { name: "Rename or remove Nana" }).click();
+  await page.getByLabel("What you call them").fill("Mrs C, bed 4");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(list.getByRole("button", { name: /^Mrs C, bed 4/ })).toBeVisible();
+  const kept = await page.evaluate(() => localStorage.getItem("purna.clinic")!);
+  for (const gone of ["sessionId", "startedAt", "Hits", "coc"]) expect(kept).not.toContain(gone);
+
+  // A reload keeps the list; another link for Nana opens the same place on it, still under the therapist's name for her.
+  await page.reload();
+  await expect(list.getByRole("button", { name: /^(Mummy|Mrs C)/ })).toHaveCount(2);
+  await page.goto("about:blank");
+  await page.goto(await link());
+  await who(page, "Mrs C, bed 4");
+  if (isMobile) await page.getByRole("button", { name: "Everyone on your list" }).click();
+  await expect(list.locator("li")).toHaveCount(2);
+  await page.getByRole("button", { name: "Forget everyone on this device" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("See how they search at home");
+  expect(await page.evaluate(() => localStorage.getItem("purna.clinic"))).toBeNull();
+  expect(problems).toEqual([]);
+});
+
+test("plays the search, from the keyboard too, and shows any round from its date", async ({ page, request }) => {
+  await page.goto(await share(request, "Papa"));
+  await who(page, "Papa");
+  const time = page.locator("#search-time"), at = async () => Number(await time.inputValue()), end = await at();
+  await page.locator("#search").getByRole("radio", { name: "4×" }).check();
+  await page.locator("#search-play").click();
+  await expect(page.locator("#search-play")).toHaveText("Pause");
+  await expect.poll(at).toBeGreaterThan(2);
+  await time.press("Space");
+  const held = await at();
+  expect(held).toBeLessThan(end);
+  await time.press("ArrowRight");
+  expect(await at()).toBeGreaterThan(held);
+  await time.press("End");
+  expect(await at()).toBe(end);
+  await time.press("Home");
+  expect(await at()).toBe(0);
+  await expect(page.locator("#search figure .ct-badge")).toHaveCount(0);
+
+  const third = page.locator("#table .open-session").nth(2), date = await third.innerText();
+  await third.click();
+  await expect(page.locator("#show-round option:checked")).toContainText(date.replace(/[^\d]/g, ""));
+  await expect(page.locator("#search-h")).toBeInViewport();
+});
+
+test("prints one page: only the report shows, with the answer, the numbers and the latest search", async ({ page, isMobile }) => {
   test.skip(isMobile, "printing is a desktop task");
-  const key = await pairFamily(request, "Mummy");
-  const r = await request.post("/api/v1/me/shares", { headers: { authorization: `Bearer ${key}` }, data: { days: 7 } });
-  const { token } = await r.json();
-  await page.goto(`/doctor#t=${token}`);
-  await expect(page.getByRole("heading", { name: "Mummy: Purna practice" })).toBeVisible();
-  // Check the page as it is at the moment it prints: only the sheet shows.
+  await page.goto("/doctor#demo/papa");
+  await who(page, "Papa");
+  // Read the page as it is at the moment it prints, at the width of US Letter between its margins (the smaller of the two papers).
+  await page.setViewportSize({ width: 726, height: 979 });
   await page.emulateMedia({ media: "print" });
   await page.evaluate(() => {
     window.print = () => {
       const sheet = document.getElementById("summary-sheet")!;
       (window as unknown as { snap: unknown }).snap = {
-        sheetShown: getComputedStyle(sheet).display !== "none",
-        mainHidden: getComputedStyle(document.getElementById("root")!).display === "none", // the whole app is hidden
-        text: sheet.textContent,
-        rows: sheet.querySelectorAll(".ss-table tbody tr").length,
-        replays: sheet.querySelectorAll("[role=img][aria-label^='Table seen from above']").length,
+        shown: getComputedStyle(sheet).display !== "none", rest: getComputedStyle(document.getElementById("root")!).display,
+        height: sheet.getBoundingClientRect().height, wide: sheet.scrollWidth - sheet.clientWidth, text: sheet.textContent,
+        rounds: sheet.querySelectorAll(".ss-table tbody tr").length, searches: sheet.querySelectorAll("[role=img][aria-label^='Table seen from above']").length,
       };
     };
     (document.getElementById("print-summary") as HTMLButtonElement).click();
   });
-  await expect.poll(() => page.evaluate(() => (window as unknown as { snap?: unknown }).snap)).toBeTruthy();
-  const snap = await page.evaluate(() => (window as unknown as { snap: { sheetShown: boolean; mainHidden: boolean; text: string; rows: number; replays: number } }).snap);
-  expect(snap.sheetShown).toBe(true);
-  expect(snap.mainHidden).toBe(true);
-  expect(snap.text).toContain("Practice report for spatial neglect");
-  expect(snap.text).toContain("Mummy");
-  expect(snap.text).toContain("How sessions felt");
-  expect(snap.rows).toBe(9);
-  expect(snap.replays).toBe(1);
-  // Afterwards the sheet is hidden again and the page is back.
+  type Snap = { shown: boolean; rest: string; height: number; wide: number; text: string; rounds: number; searches: number };
+  await expect.poll(() => page.evaluate(() => !!(window as unknown as { snap?: Snap }).snap)).toBe(true);
+  const snap = await page.evaluate(() => (window as unknown as { snap: Snap }).snap);
+  expect(snap).toMatchObject({ shown: true, rest: "none", rounds: 10, searches: 1 });
+  expect(snap.height).toBeLessThanOrEqual(979);                   // 259 mm: Letter without its margins
+  expect(snap.wide).toBeLessThanOrEqual(0);
+  for (const words of ["Home practice report for spatial neglect", "Papa", "Finding more on the left", "How rounds felt", "Practice record, not a diagnosis."]) expect(snap.text).toContain(words);
+  // Afterwards the report is gone and the page is back.
   await page.emulateMedia({ media: "screen" });
   await expect(page.locator("#summary-sheet")).toHaveCount(0);
   await expect(page.locator("body")).not.toHaveClass(/printing-summary/);
@@ -77,33 +155,52 @@ test("an old invite link leads to the code form with a reason, not an error", as
   const problems = watchConsole(page, [/status of 401/]);
   await page.goto("/join#k=" + "y".repeat(43));
   await expect(page.getByText(/isn’t valid any more/)).toBeVisible();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("Open your family page");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("Open your family’s page");
   expect(problems).toEqual([]);
 });
 
-test("the therapists page links to an example that works without any link from a family", async ({ page }) => {
+test("the therapists page links to an example clinic that works without any link from a family", async ({ page, isMobile }) => {
   const problems = watchConsole(page);
   await page.goto("/for-therapists");
-  await page.getByRole("link", { name: "Open an example" }).click();
+  await page.locator("a[href='/doctor#demo']").first().click();
   await expect(page).toHaveURL(/\/doctor#demo$/);
-  await expect(page.getByRole("heading", { name: "Papa: Purna practice" })).toBeVisible();
+  await expect(page.locator(".people li")).toHaveCount(4);
+  // On a phone the list comes first; on a computer everyone at a glance, beside it.
+  if (!isMobile) await expect(page.locator("#everyone tbody tr").first()).toContainText("Aunt Rosa");
+  await page.locator(".people").getByRole("button", { name: /^Papa/ }).click();
+  await who(page, "Papa");
   await expect(page.locator("#demo-banner")).toContainText("not a real person");
-  await expect(page.locator("#table tbody tr")).toHaveCount(9);
-  // The page opens with the answer, then the chart, the latest search and the next session.
-  await expect(page.locator("#answer")).toHaveText("Finding more on the left: 44% in the first 3 sessions, 94% in the last 3.");
-  await expect(page.locator("#latest .one-session [role=img]")).toBeVisible();
-  await expect(page.locator("#next-step")).toContainText("Purna suggests:");
-  await expect(page.locator("#plan-form")).toHaveCount(0);
-  await page.getByRole("button", { name: "Choose it yourself" }).click();
-  await expect(page.locator("#plan-form")).toBeVisible();
-  // Any session in the table opens from its date.
-  await page.locator("#table .open-session").nth(3).click();
-  await expect(page.getByRole("dialog").locator(".one-session [role=img]")).toBeVisible();
-  await page.keyboard.press("Escape");
+  await expect(page.locator("#answer")).toHaveText("Finding more on the left: 28% in the first 3 rounds, 78% in the last 3.");
+  await expect(page.locator("#findings-list > li").first()).toContainText("Misses more on the left");
+  await page.locator("#findings-list > li").first().getByText("The rule").click();
+  await expect(page.locator("#findings-list > li").first().locator("details p")).toBeVisible();
+  await expect(page.locator("#attention-over-time tbody tr")).toHaveCount(11);
+  await expect(page.locator("#home-notes tr[data-kind]")).toHaveCount(4);
+  await expect(page.locator("#progress-note")).toHaveValue(/^Purna home practice, Papa\. 11 rounds/);
   await expect(page.locator("#reference")).toContainText("0.081");
-  // Where they looked: one row per session with a map, oldest first.
-  await expect(page.getByRole("heading", { name: "Where they looked, over time" })).toBeVisible();
-  await expect(page.locator("#attention-over-time tbody tr").first()).toBeVisible();
-  await expect(page.locator("#note-form")).toHaveCount(0);
+  // The numbers come a few columns at a time and stay inside the page.
+  for (const name of ["How they searched", "Hints", "The round", "What was found"]) {
+    await page.locator("#numbers").getByRole("radio", { name }).check();
+    await expect(page.locator("#table tbody tr")).toHaveCount(11);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  }
+  // Someone else, whose rounds say something different.
+  if (isMobile) await page.getByRole("button", { name: "Everyone on your list" }).click();
+  await page.locator(".people").getByRole("button", { name: /^Grandad Tom/ }).click();
+  await who(page, "Grandad Tom");
+  await expect(page.locator("#findings-list")).toContainText("Takes things broken on their left for whole");
   expect(problems).toEqual([]);
+});
+
+test("nobody's page runs off its sides, from a small phone to a wide screen", async ({ page, isMobile }) => {
+  test.skip(isMobile, "one run is enough: the sizes are set here");
+  for (const width of [360, 834, 1100, 1440, 1600]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const id of ["papa", "rosa", "tom", "jean"]) {
+      await page.goto(`/doctor#demo/${id}`);
+      await expect(page.locator("#table tbody tr").first()).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${id} at ${width}`).toBeLessThanOrEqual(0);
+      await page.goto("about:blank");
+    }
+  }
 });

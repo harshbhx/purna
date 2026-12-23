@@ -1,7 +1,7 @@
 // /play: a round in the browser on the real engine, from the first three lamps to Save; the therapist's next-session plan;
 // and the theme switch.
 import { expect, test, type Page } from "@playwright/test";
-import { finishRound, keepSettings, openSettings, pairFamily, watchConsole } from "./helpers";
+import { familyTab, finishRound, keepSettings, openSettings, pairFamily, therapistLink, watchConsole } from "./helpers";
 
 type Saved = { settings: Record<string, unknown>; comfort?: string; soundCheck?: unknown; cues: { waits: number[] }; rest: { pauses: number }; bisection: { lines: { mark: number | null }[]; meanDevPct: number; corrections: number } };
 const played = (page: Page) => page.evaluate(() => JSON.parse(sessionStorage.getItem("purna.played") || "[]") as Saved[]);
@@ -22,6 +22,12 @@ async function lightAllInView(page: Page) {
 test("a first round: learn the rule on three lamps, search the live table, say how it felt, see the search", async ({ page }) => {
   test.setTimeout(90_000);
   const problems = watchConsole(page), calls = watchApi(page);
+  // Everything the page says over the table, in order: some lines are only there for two seconds.
+  await page.addInitScript(() => {
+    const said: string[] = []; (window as unknown as { said: string[] }).said = said;
+    new MutationObserver(() => { const s = document.getElementById("play-says")?.textContent; if (s && s !== said[said.length - 1]) said.push(s); }).observe(document, { subtree: true, childList: true, characterData: true });
+  });
+  const said = () => page.evaluate(() => (window as unknown as { said: string[] }).said);
   await page.goto("/play");
   await expect(page.getByRole("heading", { level: 1, name: "Find the whole lamps." })).toBeVisible();
   await expect(table(page).locator("canvas")).toBeVisible();
@@ -35,12 +41,12 @@ test("a first round: learn the rule on three lamps, search the live table, say h
     await page.keyboard.press("Enter");
     if ((await table(page).getAttribute("data-lit")) === "0") await expect(says(page)).toHaveText("That one has a piece missing. Try another one.");
   }
-  await expect(says(page)).toHaveText("That’s it. Now find them all.");
+  await expect.poll(said).toContain("That’s it. Now find them all.");
 
   // The round itself: sixteen lamps, eight of them whole. Nothing on the screen counts them.
   await expect(page.locator("[data-stage=task]")).toBeVisible({ timeout: 10_000 });
   await expect(table(page)).toHaveAttribute("data-items", "16");
-  await expect(says(page)).toHaveText("Light every whole lamp. Drag to look around.");
+  await expect.poll(said).toContain("Light every whole lamp. Drag to look around.");
   await expect(page.locator("main")).not.toContainText(/\d/);
   for (let i = 0; i < 20 && Number(await table(page).getAttribute("data-lit")) < 2; i++) {
     await page.keyboard.press("ArrowDown");
@@ -53,6 +59,9 @@ test("a first round: learn the rule on three lamps, search the live table, say h
   await finishRound(page);
   await expect(page.locator("#result-h")).toBeFocused();
   await expect(page.locator("#result-h")).toHaveText(/^You found \d of 4 on the left and \d of 4 on the right\.$/);
+  // The flower first: four petals a side, one for each whole lamp.
+  await expect(page.locator("#play-result [role=group] svg").first().locator("> g")).toHaveCount(8);
+  await page.locator("#see-h").scrollIntoViewIfNeeded();
   await expect(page.locator("#play-replay svg")).toHaveAttribute("aria-label", /^Table seen from above/);
   await expect(page.locator("#play-replay text").nth(1)).toHaveText("2", { timeout: 15_000 });
   await expect(page.locator("#play-replay .missed").first()).toBeVisible({ timeout: 15_000 });
@@ -150,18 +159,19 @@ test("Save makes a family page from a name; the next round goes to the same page
   await page.getByRole("button", { name: "Start" }).click();
   await finishRound(page);
   expect(calls).toEqual([]);
-  await page.getByLabel("What do they call you?").fill("Nani");
-  await page.getByRole("button", { name: "Make our page" }).click();
-  await expect(page.locator("#save")).toContainText("Saved to Nani’s page.");
+  await page.getByLabel("What does the family call you?").fill("Nani");
+  await page.getByRole("button", { name: "Save it on a new page" }).click();
+  await expect(page.locator("#save")).toContainText("It’s on Nani’s page.");
   expect(calls).toEqual(["POST /api/v1/sessions", "POST /api/v1/pair"]);
   await page.locator("#play-again").click();
   await finishRound(page);
-  await page.getByRole("button", { name: "Save to Nani’s page" }).click();
-  await expect(page.locator("#save")).toContainText("Saved to Nani’s page.");
+  await page.getByRole("button", { name: "Save it on Nani’s page" }).click();
+  await expect(page.locator("#save")).toContainText("It’s on Nani’s page.");
   await page.getByRole("link", { name: "Open the page" }).click();
-  await expect(page.getByRole("heading", { name: "Nani’s practice" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Nani’s practice" })).toBeVisible();
   await expect(page.locator("#latest .latest-round")).toHaveCount(1);
-  await expect(page.locator("#earlier .session-card")).toHaveCount(1);
+  await familyTab(page, "Rounds");
+  await expect(page.locator("#garden .session-card")).toHaveCount(2);
   expect(problems).toEqual([]);
 });
 
@@ -231,7 +241,27 @@ test("the right side and apples: hints come from the right, Pause moves to the l
   expect((await played(page))[0].settings).toMatchObject({ side: "R", theme: "apples" });
   // The choices are still there next time.
   await page.reload();
-  await expect(page.getByRole("heading", { level: 1, name: "Find the whole ones." })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Find the whole apples." })).toBeVisible();
+  expect(problems).toEqual([]);
+});
+
+test("one tap changes what's on the table, lamps first, and the round uses it", async ({ page }) => {
+  const problems = watchConsole(page);
+  await keepSettings(page, { view: "drawing" });
+  await page.goto("/play");
+  const things = page.locator("#play-things").getByRole("radio");
+  await expect(things).toHaveCount(5);
+  await expect(things.first()).toBeChecked();
+  await expect(things.first()).toHaveAccessibleName("Clay lamps");
+  for (const [name, title] of [["Daisies", "Find the whole daisies."], ["Teacups", "Find the whole cups."], ["Biscuits", "Find the whole biscuits."]] as const) {
+    await page.locator("#play-things").getByRole("radio", { name }).check();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+  }
+  await page.getByRole("button", { name: "Start" }).click();
+  await page.getByRole("button", { name: "Skip" }).click();                       // a new thing brings its three to learn on
+  await expect(table(page)).toHaveAttribute("data-theme", "biscuits");
+  await finishRound(page);
+  expect((await played(page))[0].settings).toMatchObject({ theme: "biscuits" });
   expect(problems).toEqual([]);
 });
 
@@ -278,8 +308,8 @@ test("the sound check: bells that aren't placed mean light alone, and the sessio
   expect(saved.cues.waits[0]).toBe(6);
   expect(saved.soundCheck).toMatchObject({ leftCorrect: 0, rightCorrect: 0, missed: 6, suggested: "light" });
   await page.getByRole("link", { name: "Show a therapist" }).click();
-  await page.getByRole("button", { name: "Every number" }).click();
-  await expect(page.locator("#latest")).toContainText("Hint given byBeam only");
+  await page.locator("#search-numbers").click();
+  await expect(page.locator("#search").getByRole("row", { name: /^Hint given by/ })).toContainText("Beam only");
   expect(problems).toEqual([]);
 });
 
@@ -339,22 +369,23 @@ test("look to light: resting the pointer on a whole one lights it without a tap"
   expect((await played(page))[0].settings.input).toBe("dwell");
 });
 
-for (const [locale, title, seen] of [["es-ES", "Encuentra las lámparas enteras.", "Has encontrado"], ["hi-IN", "साबुत दीये ढूँढिए।", "मिले"]] as const) {
-  test.describe(`a browser set to ${locale}`, () => {
-    test.use({ locale });
-    test("plays the whole round in its own language", async ({ page }) => {
-      const problems = watchConsole(page);
-      await keepSettings(page, { view: "drawing" });
-      await page.goto("/play");
-      await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
-      await page.locator("#play-start").click();
-      await table(page).locator('[role=button][tabindex="0"][aria-pressed="false"]').first().focus();
-      await page.keyboard.press("Enter");
-      await finishRound(page);
-      await expect(page.locator("#result-h")).toContainText(seen);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-      expect(problems).toEqual([]);
-    });
+for (const [lang, seen] of [["es", /\d de 4/], ["fr", /\d sur 4/], ["pt", /\d de 4/], ["hi", /4 में से \d/]] as const) {
+  test(`a whole round in ${lang}, once someone has asked for it`, async ({ page }) => {
+    const problems = watchConsole(page);
+    await keepSettings(page, { view: "drawing" });
+    await page.goto(`/play?lang=${lang}`);
+    await expect(page.locator("html")).toHaveAttribute("lang", lang);
+    await expect(page.getByRole("heading", { level: 1 })).not.toHaveText("Find the whole lamps.");
+    await page.locator("#play-start").click();
+    await table(page).locator('[role=button][tabindex="0"][aria-pressed="false"]').first().focus();
+    await page.keyboard.press("Enter");
+    await finishRound(page);
+    await expect(page.locator("#result-h")).toHaveText(seen);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    // And the device remembers.
+    await page.goto("/play");
+    await expect(page.locator("html")).toHaveAttribute("lang", lang);
+    expect(problems).toEqual([]);
   });
 }
 
@@ -364,10 +395,7 @@ test("the therapist chooses the next round; the family sees it and plays it, and
   const key = await pairFamily(request, "Nana");
   await keepSettings(page, { view: "drawing" });
   await page.goto(`/join#k=${key}`);
-  await page.getByRole("button", { name: /Share with doctor/ }).click();
-  await page.getByRole("button", { name: "Make a 7-day link" }).click();
-  const link = new URL((await page.locator("#share-new .linkbox").textContent())!);
-  await page.keyboard.press("Escape");
+  const link = await therapistLink(page);
 
   const ctx = await browser.newContext();
   const doctor = await ctx.newPage(), form = doctor.locator("#plan-form");
@@ -376,10 +404,11 @@ test("the therapist chooses the next round; the family sees it and plays it, and
   await form.getByRole("radio", { name: "Easy" }).check();
   await form.getByRole("radio", { name: "4 s" }).check();
   await form.getByRole("radio", { name: "Right" }).check();
-  await form.getByRole("button", { name: "Set next session" }).click();
-  await expect(form).toContainText("Saved. The next session will be Easy, bell and beam, hint after 4 s adapting to their pace, right side.");
+  await form.getByRole("button", { name: "Set the next round" }).click();
+  await expect(form).toContainText("Saved. The next round will be Easy, bell and beam, hint after 4 s adapting to their pace, right side.");
   await expect(doctor.locator("#next-step")).toContainText("Set by you");
 
+  await familyTab(page, "Today");
   await page.reload();
   await expect(page.locator("#plan-note")).toContainText("Easy, a hint after 4 s");
   await page.locator("#start-round").click();
@@ -388,18 +417,18 @@ test("the therapist chooses the next round; the family sees it and plays it, and
   await expect(table(page)).toHaveAttribute("data-side", "R");
   await finishRound(page);
   expect((await played(page))[0].settings).toMatchObject({ preset: "easy", hintDelayS: 4, side: "R" });
-  await page.getByRole("button", { name: "Save to Nana’s page" }).click();
+  await page.getByRole("button", { name: "Save it on Nana’s page" }).click();
   await page.getByRole("link", { name: "Open the page" }).click();
-  await expect(page.getByRole("heading", { name: "Nana’s practice" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Nana’s practice" })).toBeVisible();
   await expect(page.locator("#plan-note")).toHaveCount(0);
 
   // Used once: the therapist sees Purna's own suggestion again. A choice can also be taken back.
   await doctor.reload();
   await expect(doctor.locator("#next-step")).toContainText("Purna suggests:");
   await doctor.getByRole("button", { name: "Choose it yourself" }).click();
-  await form.getByRole("button", { name: "Set next session" }).click();
+  await form.getByRole("button", { name: "Set the next round" }).click();
   await form.getByRole("button", { name: "Clear" }).click();
-  await expect(form).toContainText("Cleared. Purna will suggest the next session itself.");
+  await expect(form).toContainText("Cleared. Purna will suggest the next round itself.");
   await ctx.close();
   await page.reload();
   await expect(page.locator("#latest .latest-round")).toBeVisible();
@@ -408,11 +437,11 @@ test("the therapist chooses the next round; the family sees it and plays it, and
 });
 
 test("the example therapist view lets you try setting a plan without saving", async ({ page }) => {
-  await page.goto("/doctor#demo");
+  await page.goto("/doctor#demo/papa");
   await page.getByRole("button", { name: "Choose it yourself" }).click();
   const form = page.locator("#plan-form");
   await form.getByRole("radio", { name: "Hard" }).check();
-  await form.getByRole("button", { name: "Set next session" }).click();
+  await form.getByRole("button", { name: "Set the next round" }).click();
   await expect(form).toContainText("Example only, not saved");
 });
 

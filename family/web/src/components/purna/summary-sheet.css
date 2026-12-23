@@ -1,0 +1,59 @@
+/* The one-page practice report (summary-sheet.tsx). Hidden on screen; when it prints, only it shows. Always ink on white,
+   whatever the theme: night for the words, marigold and violet only where they mean left and right. It fits one page of A4
+   or of US Letter. */
+.summary-sheet { display: none; }
+@media print {
+  @page { margin: 10mm 12mm; }
+  body.printing-summary > *:not(#summary-sheet) { display: none !important; }
+  html:has(> body.printing-summary), body.printing-summary { background: #fff !important; color-scheme: light !important; } /* or the page's margins stay dark */
+  body.printing-summary .summary-sheet {
+    --night: #2a1140; --marigold: #ffb11a; --foreground: #2a1140; --muted-foreground: #5f4c72; --background: #fff; --surface: #fff; --card: #fff; --border: #d9cfe6; --left: #c97400; --right: #5b2f8f; --flame: #ffb11a; --danger: #b3203c;
+    display: block; box-sizing: border-box; color: #2a1140; font-family: var(--font-sans); font-size: 8.7pt; line-height: 1.36; font-variant-numeric: tabular-nums; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .summary-sheet :is(p, h1, h2, ul, figure) { margin: 0; }
+  .ss-letter { display: flex; align-items: center; justify-content: space-between; padding-bottom: 5.5pt; border-bottom: 2.2pt solid var(--marigold); }
+  .ss-logo { height: 23pt !important; }
+  .ss-letter div { display: flex; flex-direction: column; text-align: right; font-size: 8.4pt; color: var(--muted-foreground); }
+  .ss-letter b { font-size: 10pt; color: var(--night); }
+  .ss-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16pt; align-items: center; padding-top: 7pt; }
+  .ss-top h1 { font-size: 19pt; font-weight: 800; letter-spacing: -0.025em; line-height: 1; }
+  .ss-meta { margin-top: 3pt !important; color: var(--muted-foreground); }
+  .ss-answer { margin-top: 6pt !important; font-family: var(--font-display); font-size: 14.5pt; font-weight: 750; letter-spacing: -0.02em; line-height: 1.13; text-wrap: balance; }
+  .ss-why { margin-top: 2.5pt !important; }
+  .ss-demo { margin-top: 5pt !important; font-weight: 650; }
+  .ss-flowers { display: flex; gap: 12pt; }
+  .ss-flowers figure { width: 25.5mm; text-align: center; }
+  .ss-flowers figcaption { margin-top: 3pt; font-size: 8pt; font-weight: 600; }
+  .ss-sec { min-width: 0; margin-top: 5.5pt; break-inside: avoid; }
+  .ss-sec h2 { display: flex; align-items: baseline; justify-content: space-between; gap: 8pt; margin-bottom: 2.5pt; padding-bottom: 1.5pt; border-bottom: .9pt solid var(--night); font-size: 10.4pt; font-weight: 750; letter-spacing: -0.01em; line-height: 1.2; }
+  .ss-sec h2 em { font-family: var(--font-sans); font-style: normal; font-weight: 400; font-size: 7.6pt; letter-spacing: 0; color: var(--muted-foreground); }
+  .ss-find { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5pt 14pt; padding: 0; list-style: none; font-size: 8.4pt; line-height: 1.32; }
+  .ss-results, .ss-table { width: 100%; border-collapse: collapse; }
+  .ss-results th, .ss-results td { padding: 1.4pt 5pt; border-bottom: .5pt solid var(--border); text-align: right; font-weight: 400; }
+  .ss-results th:first-child, .ss-table th, .ss-table td { padding-left: 0; text-align: left; }
+  .ss-results tbody th { font-weight: 600; }
+  .ss-results thead th, .ss-table thead th { font-size: 7.5pt; font-weight: 600; color: var(--muted-foreground); }
+  .ss-results th:last-child, .ss-results td:last-child { padding-right: 0; }
+  .ss-results .ss-strong { font-weight: 700; }
+  .ss-two { display: grid; grid-template-columns: 1.22fr 1fr; gap: 16pt; }
+  .ss-wide { grid-template-columns: 2.02fr 1fr; }
+  .ss-two svg { display: block; width: 100%; height: auto; }
+  .ss-wide svg { margin-bottom: -12.5%; } /* the drawing keeps room for words that aren't printed */
+  .ss-course text { fill: var(--muted-foreground); font: 400 9.4px var(--font-sans); }
+  .ss-cap { font-size: 7.4pt; color: var(--muted-foreground); }
+  .ss-table { font-size: 7.9pt; }
+  .ss-table th, .ss-table td { padding: 1pt 4pt 1pt 0; border-bottom: .5pt solid var(--border); white-space: nowrap; }
+  .ss-table tbody tr:first-child td { font-weight: 650; }
+  .ss-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14pt; }
+  .ss-quiet { color: var(--muted-foreground); font-size: 8pt; }
+  .ss-note { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+  .ss-read { margin-top: 5pt !important; font-size: 7.4pt; line-height: 1.32; color: var(--muted-foreground); }
+  .ss-sign { display: grid; grid-template-columns: 1.4fr 1.4fr 1fr; gap: 14pt; margin-top: 6pt; font-size: 8pt; color: var(--muted-foreground); }
+  .ss-sign p { display: flex; align-items: flex-end; gap: 5pt; }
+  .ss-sign span { flex: 1; height: 12pt; border-bottom: .8pt solid var(--night); }
+  .ss-foot { margin-top: 6pt; padding-top: 4pt; border-top: 1.4pt solid var(--marigold); font-size: 7.4pt; line-height: 1.32; }
+  .ss-legal { display: flex; justify-content: space-between; margin-top: 1.5pt !important; color: var(--muted-foreground); }
+  .summary-sheet .diya-dark { fill: none; stroke: var(--left); }
+  .summary-sheet .diya-chip { stroke: #a899b8; }
+  .summary-sheet .rp-text { display: none; }
+}

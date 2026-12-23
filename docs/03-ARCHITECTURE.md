@@ -28,33 +28,38 @@ purna/                                  ← the Lens Studio project folder = the
 │   │   │   ├── Metrics.ts              per-field results, head stats
 │   │   │   ├── Report.ts               session JSON, summary sentence, Logger line
 │   │   │   ├── Next.ts                 suggestNext(): next session's level and hint delay
+│   │   │   ├── Flower.ts               a round as a flower: one petal for each whole thing, in its direction
+│   │   │   ├── Look.ts                 look and hold, for anyone who can't pinch
 │   │   │   └── PurnaEngine.ts          the one object the Lens talks to
-│   │   ├── PurnaController.ts          ← CLAD: feeds the engine, draws its output
-│   │   ├── FieldView.ts, DiyaView.ts, BeamView.ts, HintAudio.ts,
-│   │   ├── ReplayView.ts, SetupPanel.ts, ReportCard.ts, FamilySender.ts
-│   │   └── Debug/PurnaSelfTest.ts, Debug/PurnaDemoDirector.ts   (off by default)
-│   ├── Audio/                          light, tick, bell, ui, replay .wav (original, from tools/scripts/sounds.ts)
-│   └── Tests/                          ← CLAD: LEAF scenarios c1–c5 (+ a1, a2)
-├── tools/                              ← Node tests for Core (vitest) + patient bench
+│   │   ├── PurnaController.ts          the loop on the glasses: feeds the engine, draws its output
+│   │   ├── Kit.ts, Place.ts, Chooser.ts, ThingView.ts, BeamView.ts, ReplayView.ts, FlowerView.ts
+│   │   ├── Shapes.ts, Letters.ts, Models.ts, Data/   everything drawn, as plain numbers (no Lens calls)
+│   │   ├── Meshes.ts, Brand.ts, Things.ts, Keep.ts, Site.ts, FamilySender.ts
+│   │   └── Debug/PurnaSelfTest.ts, Demo*.ts   (off by default)
+│   └── Audio/                          light, tick, bell, ui, replay .wav (original, from tools/scripts/sounds.ts)
+├── tools/                              ← Node tests for Core and the Lens (vitest) + patient bench
 │   ├── package.json, vitest.config.ts, tsconfig.json (Core, ES2019), tsconfig.test.json
 │   ├── test/*.test.ts, test/bench.ts
 │   └── scripts/bench-chart.ts         draws docs/img/bench.svg from the bench
 │       scripts/sounds.ts, make-sounds.ts   synthesise Assets/Audio/*.wav (npm run sounds)
 ├── family/                             ← Purna Family (Cloudflare)
-│   ├── wrangler.toml, package.json, tsconfig.json, vitest.config.ts
-│   ├── migrations/0001_init.sql
-│   ├── src/worker.ts (entry), src/api.ts (all /api/v1 routes), src/lib/{http,crypto,validate}.ts
-│   ├── web/     the React app (Vite root): one html file per page (index, family, for-families, for-therapists, devices, about, play, xr, docs, doctor, join, install, 404)
-│   │   ├── public/   _headers (CSP), favicon.svg, fonts/OFL.txt (font licences), demo/sessions.json, media/table (the home page's lights)
-│   │   └── src/      pages/, components/{ui (shadcn/ui), site (the public pages' shell and pieces), purna (the product's own)},
-│   │                 lib/ (api, csv, format, session, site-text: every public word in five languages), hooks/, styles.css (Tailwind v4 tokens)
-│   ├── dist/    build output the Worker serves (git-ignored)
-│   ├── scripts/make-sample.ts         demo sessions from the real engine + simulated players
-│   ├── scripts/hero/                  the home page's pictures: Blender renders each light, then they're packed for the browser
-│   ├── samples/*.json                 the same demo sessions, one file each (also used by tests)
-│   ├── test/      Worker tests: api, validate, crypto, contract (+ helpers, migrations setup)
-│   ├── web-test/  React component, page and library tests in jsdom
-│   └── e2e/       Playwright specs (real Chrome vs wrangler dev, phone + desktop)
+│   ├── wrangler.toml, package.json, tsconfig*.json, vitest.config.ts, vitest.web.config.ts, vite.config.ts
+│   ├── migrations/                    0001 to 0009, applied in order
+│   ├── src/worker.ts (entry), src/api.ts (all /api/v1 routes), src/lib/   the server
+│   ├── web/     the React app (Vite root): one html file per page, and two templates for the guides and the help pages
+│   │   ├── public/   _headers (CSP), logos/, media/ (kit, story, scenes, shots, table, devices), models/, og/, print/, demo/, theme.js
+│   │   └── src/      pages/, content/{docs,guides} (Markdown), hooks/, styles.css (Tailwind v4 tokens),
+│   │                 components/{brand, site, reading, family, clinic, purna, ui}, lib/ (below), lib/site-text and lib/words (every word)
+│   ├── versions/                      saved versions of the whole site (README.md there)
+│   ├── scripts/                       what the build adds: pages.ts, head.ts, site.ts, markdown.ts, guides.ts, versions.ts;
+│   │   ├── brand/                     what turns the renders into the site's pictures, and makes the logo kit, share pictures, PDFs, screenshots
+│   │   ├── make-sample.ts, example-clinic.ts   demo rounds from the real engine and simulated players
+│   │   └── move-house.mjs             the day the address changes (docs/15-MOVING-HOUSE.md)
+│   ├── samples/*.json                 the same demo rounds, one file each (also used by tests)
+│   ├── test/      Worker tests: api, validate, crypto, contract, notify, cleanup (+ helpers, migrations setup)
+│   ├── web-test/  component, page and library tests in jsdom
+│   └── e2e/       Playwright specs (real Chrome against wrangler dev, phone + desktop)
+├── design/blender/                     the scenes every picture and 3D model is made from, as Python for Blender (README.md there)
 ├── docs/                               start at docs/README.md; docs/img has the README's pictures and the bench chart
 ├── devpost/                            how the first version was planned and shown: the brief, the story, the film, the build log
 ├── .github/workflows/ci.yml            core, family, e2e and script checks on every push / PR
@@ -109,7 +114,7 @@ export interface Item { id: number; space: Space; x: number; u: number;
 export interface Settings { seed: number; preset: "easy"|"standard"|"hard"|"dense"|"challenge"; hintDelayS: number;
   beamStart: number /*0..3*/; drift: boolean; far: boolean; share: boolean;
   driftS: number /*45*/; nearS: number /*90*/; farS: number /*60*/;
-  side: Side; theme: "lamps"|"cups"|"apples";
+  side: Side; theme: "lamps"|"flowers"|"cups"|"apples"|"biscuits";
   bisect: boolean; bisectS: number /*40*/;      // line-halving warm-up before the table
   large: boolean;                               // items ×1.3, gaps ×1.05, brighter, louder bell
   input: InputMode;                             // "dwell" = look to light (1.5 s)
@@ -216,38 +221,35 @@ Engine rules (match `01-PRD.md` L2–L14):
 
 ---
 
-## 4. Lens scene and components (CLAD builds these)
+## 4. Lens scene and components
+
+The scene file holds almost nothing: the camera, Snap's Interaction Kit, a stand-in table that marks the table's place while building (hidden when the Lens runs), and one object, `Purna`, with `PurnaController`. `Demo` and `Debug` are switched off. Everything else is made by scripts at run time:
 
 ```
-Scene
-├── Camera Object                        (Base Template)
-├── SpectaclesInteractionKit             (keep; delete SIKExamples)
-├── PreviewTable (stand-in)              70×45×2 cm box, light matte, hidden on device
-├── PreviewBoard (stand-in)              200×90×2 cm, hidden on device (add-on)
-└── Purna                                PurnaController
-    ├── Field                            FieldView: spawns Diya prefabs from engine.items()
-    ├── Beam                             BeamView: setLevel(0..3), pulse(), sweep()
-    ├── HintSpeaker                      AudioComponent (spatial) at (−35, −27, −65) + HintAudio
-    ├── Replay                           ReplayView: play(orderPositions, missedIds)
-    ├── SetupPanel                       UI Kit frame → engine settings → Start
-    ├── ReportCard                       UI Kit frame: 4 tiles + Replay / Send to family / Done
-    ├── FamilySender                     InternetModule fetch → /api/v1/sessions
-    └── Debug (disabled)                 PurnaSelfTest, PurnaDemoDirector
-Prefab Diya = clay mesh (whole | chipped-left | chipped-right) + Flame (disabled) + Collider + SIK Interactable + DiyaView
+Purna                          PurnaController
+Table                          where the person put it, turned to them once
+├── Shelf                      Kit.ts: the title, the line and the buttons, past the far edge
+├── Front                      Chooser, the lesson or FlowerView, where they're easiest to see with the words
+└── Round                      ThingView × 16 to 40, BeamView, ReplayView, one corner button
 ```
 
-`PurnaController` per frame:
-1. `yaw = yawOverrideDeg ?? yawFromForward(camera.back.x, camera.back.z)`.
-2. `f = engine.tick(getTime(), yaw)`.
-3. If `f.phaseChanged`: FieldView rebuilds from `engine.items(...)`; show/hide stand-ins; on `replay` call ReplayView with `engine.replay()`; then ReportCard.
-4. `BeamView.setLevel(f.beamLevel)`. If `f.cue === "hint1"`: `HintAudio.play()` + `BeamView.pulse(2)`. If `"hint2"`: `BeamView.sweep(3)`.
-5. Drift: move drift diyas to `f.drift[i].x`; flicker the one with `flicker: true`.
+**The loop** is `PurnaController.screen`: `place` → `choose` → `learn` (once) → `round` ⇄ `paused` → `replay` → `feel` → `flower` (or `rest`, when dizzy) → `choose` again, or `bye`. If the first screen can't be made, a plain round starts by itself, so there's always something to practise with.
 
-On a SIK trigger on a diya: `kind = engine.pinch(getTime(), id, yaw)` → `lit`: DiyaView.light() + tone; `chipped`: tick sound; `revisit`: nothing.
+**In a round, every frame:**
+1. `yaw` = the head's direction from straight at the table (`yawFromForward`, less the way the table faces), or `yawOverrideDeg` in tests.
+2. `f = engine.tick(now(), yaw)`.
+3. `BeamView.setLevel(f.beamLevel)`. On `hint1`: the bell and two swells of the light, as far as the cue mode allows; on `hint2`: the light goes to the middle and back. Each shows its words.
+4. When the phase turns to `replay`, `ReplayView` plays `engine.replay()` and `engine.attention()`.
 
-On report: `json = engine.report(new Date().toISOString(), newSessionId())`; `print(logLine(json))`; fill tiles; if `settings.share`, show Send to family.
+**A pinch** (or a look held on something) calls `engine.pinch(t, id, yaw, hand)`: `lit` → `ThingView.find()`, `chipped` → a tick, `revisit` → nothing.
 
-**Inputs for tests** on `PurnaController`: `yawOverrideDeg: number` (NaN = off), `seed: number`, `autoStart: boolean`, `fastHints: boolean` (hint delay 1 s, for LEAF speed). Public `getState()` returns `{ phase, beamLevel, hint1Count, hint2Count, items, litIds, lastCue }` for LEAF.
+**After "How did that feel?"** `engine.report()` makes the session: one line in the Logger, kept for *Send to family*, and its flower from `Core/Flower.ts`.
+
+**What stands for each thing** is one table, `Meshes.ts`: the model from Blender in `Data/Models.ts`, or the shape made in code. Both are plain triangles in the same format, so either can stand in for the other.
+
+**Snap's Interaction Kit** does all the pointing and pinching: a button or a thing is a collider and an `Interactable`. Nothing is destroyed inside one of its events; it waits for the next frame.
+
+**For tests** `PurnaController` has `useYawOverride` and `yawOverrideDeg`, `seed`, `autoStart`, `showIntro`, `fastHints` (hints after 1 s) and `lookOverride`; `getState()` says everything that's on the glasses, as words and numbers.
 
 ---
 
@@ -292,7 +294,7 @@ Printed to the Logger as one line `PURNA_SESSION {json}` and POSTed to Purna Fam
 
 Field definitions:
 - `settings.side` (optional; older builds leave it out, meaning `"L"`): the neglected side, `"L"` | `"R"`. Hints, the beam and the warm-up point there; every measure below is the same either way, so left and right sessions compare directly. The summary's last clause names the turn toward that side.
-- `settings.theme` (optional; absent means `"lamps"`): what sits on the table, `"lamps"` | `"cups"` | `"apples"`. Only the look changes: whole vs chipped lamps, whole vs chipped cups, whole vs bitten apples, with the gap on the left or right exactly as before.
+- `settings.theme` (optional; absent means `"lamps"`): what sits on the table, `"lamps"` | `"flowers"` | `"cups"` | `"apples"` | `"biscuits"`. Only the look changes: chipped lamps and cups, daisies with torn petals, bitten apples and biscuits, with the gap on the left or right exactly as before.
 - `events[].r`: `lit` | `chipped` | `revisit`. `t` = seconds since that task started.
 - `leftHits/rightHits`: lit whole diyas per side; `*Total`: whole diyas per side.
 - `fpChipLeft/Right`: chipped diyas pinched, by the side the **gap** is on (object-centred).
@@ -354,13 +356,14 @@ Auth: `Authorization: Bearer <familyKey>` for `/me/*`; `Bearer <shareToken>` for
 |---|---|---|---|
 | `POST /sessions` | none (from the Lens) | `{ deviceId, session }` | `201 { sessionId, linked, pairCode? , pairExpiresAt? }` |
 | `POST /pair` | none | `{ code, name }` | `200 { familyKey, patient: { name } }` · `404` bad/expired code · `409` already paired |
-| `GET /me` | family | – | `{ patient, sessions: [SessionCard], notes: [Note], shares: [Share] }` |
+| `GET /me` | family | – | `{ patient, sessions: [SessionCard], notes: [Note], shares: [Share], noticed: [{ day, kinds }] }` |
 | `GET /me/sessions/:id` | family | – | `{ session }` (full JSON) |
 | `POST /me/import` | family | `{ session }` | `201 { sessionId }`; a round played after the therapist's plan was set uses the plan up |
+| `PUT /me/noticed` | family | `{ day, kinds }`: a calendar day (`YYYY-MM-DD`) in the last 60 days, or tomorrow; kinds from `plate`, `bumped`, `person`, `dressing`, `reading`, `pills`, or `none` alone | `200 { day, kinds }`: that day is now exactly this set; `[]` clears it. `400 bad_day`, `400 bad_kinds`; 10/min per family |
 | `POST /me/shares` | family | `{ days?: 7 }` (1–14) | `201 { id, token, expiresAt }` (token shown once) |
 | `DELETE /me/shares/:id` | family | – | `204` |
 | `DELETE /me` | family | `{ confirm: <display name> }` | `204` (everything removed) |
-| `GET /doctor` | share | – | `{ patient: { name }, sessions: [full JSON], notes }` · `410` expired/revoked |
+| `GET /doctor` | share | – | `{ patient: { name }, sessions: [full JSON], notes, noticed }` · `410` expired/revoked |
 | `POST /doctor/notes` | share | `{ text }` (1–1000 chars) | `201 { id, createdAt }` |
 | `POST /doctor/plan` | share | `{ preset, hintDelayS, side?, cueMode?, adaptiveDelay?, bellVolume?, feedback? }` (easy/standard/hard/dense/challenge; 4, 6 or 10; side "L" or "R", default "L"; cueMode "both", "sound" or "light", default "both"; adaptiveDelay default true; bellVolume "soft", "normal" or "loud", default "normal"; feedback "replay" or "simple", default "replay") | `201 { plan: { preset, hintDelayS, setAt, side, cueMode, adaptiveDelay, bellVolume, feedback } }`; replaces any earlier plan |
 | `DELETE /doctor/plan` | share | – | `204` |
@@ -369,11 +372,13 @@ Auth: `Authorization: Bearer <familyKey>` for `/me/*`; `Bearer <shareToken>` for
 | `DELETE /notify` | none | `{ email, device }` | `204`, the same whether or not it was there |
 | `GET /health` | none | – | `{ ok: true, version }` |
 
-`SessionCard` = `{ id, startedAt, preset, hintDelayS, summary, leftHits, leftTotal, rightHits, rightTotal, leftPct, rightPct, coc, hints, maxLeftDeg, maxRightDeg, side, comfort, endedBy }`. `GET /me` and `GET /doctor` also return `plan` (or `null`).
+`SessionCard` = `{ id, startedAt, preset, hintDelayS, summary, leftHits, leftTotal, rightHits, rightTotal, leftPct, rightPct, coc, hints, maxLeftDeg, maxRightDeg, side, comfort, endedBy, petals }`. `petals` is the round's flower as text, `"110111/111111"`: which of the whole ones were found, the left side then the right, each from the far edge of the table to the near one (`src/lib/petals.ts`, kept in `sessions.petals` since `migrations/0009_petals.sql`; `null` on rounds saved before that, whose flower is drawn from the counts). `GET /me` and `GET /doctor` also return `plan` (or `null`).
+
+**What the family noticed:** six things a family can tap for a day (food left on one side, bumped into something, missed someone or something on that side, missed a sleeve or half the face, missed words when reading, missed pills), or "nothing today". One row per family, day and kind in `noticed` (`migrations/0008_noticed.sql`), so sending a day again changes nothing; if two people save the same day at once, the later set stands, whole. `noticed` in `GET /me` and `GET /doctor` is the last 90 days, newest first, kinds always in the order above; a day nobody said anything about isn't in it, and `["none"]` means someone looked. These are the family's own notes, not a validated scale: nothing adds them up into a score. Removed by Delete everything.
 
 **Therapist plan:** the doctor link can set the next session's level, hint delay and neglected side (`side`, added in `migrations/0003_plan_side.sql`; existing plans are left). The Lens asks `GET /devices/:deviceId/next` when its setup panel opens and preselects it with Core `chooseNext(briefs, plan)` ("Set by your therapist on 3 Dec: Easy, hint after 4 s." or "…, right side."); without a plan, or offline, it falls back to `suggestNext`. In the browser, `/play` asks `GET /me` when the device has a family key, offers the plan before the next round (`withPlan` in `lib/play-settings.ts`) and plays it once. The next session from that patient's glasses, or the first round saved from a browser that was played after the plan was set, deletes the plan. The plan can also set what the person sees at the end, the replay or one plain line (`feedback`, `migrations/0006_plan_feedback.sql`). One row per patient in `plans` (`migrations/0002_plans.sql`), removed by Delete everything.
 
-**Pairing flow:** a session from an unknown `deviceId` is stored unlinked; the device gets a code `DIYA-XXXX` (alphabet `23456789ABCDEFGHJKMNPQRSTUVWXYZ`, 72 h). Later sends from the same unpaired device get the same code until it expires, then a fresh one. `POST /pair` accepts the code typed loosely (`diya 7k3p`, `7K3P`), creates the patient, links the device and all its earlier sessions. The code is **kept** on the paired device so a second attempt gets `409 Already paired` rather than `404`. Later sessions from that device link automatically. A resend of the same `sessionId` from the same device is a no-op `200`.
+**Pairing flow:** a session from an unknown `deviceId` is stored unlinked; the device gets a code `PETAL-XXXX` (alphabet `23456789ABCDEFGHJKMNPQRSTUVWXYZ`, 72 h). Later sends from the same unpaired device get the same code until it expires, then a fresh one. `POST /pair` accepts the code typed loosely (`diya 7k3p`, `7K3P`), creates the patient, links the device and all its earlier sessions. The code is **kept** on the paired device so a second attempt gets `409 Already paired` rather than `404`. Later sessions from that device link automatically. A resend of the same `sessionId` from the same device is a no-op `200`.
 
 **Guessing codes:** 4-character codes (31⁴ ≈ 920k) live 72 h. Pairing is limited to 10 tries a minute per caller IP (§6.4), so one caller would need weeks to cover the space; many IPs together still could, and the prize would be an unnamed stranger's practice numbers. Longer codes or a global limit are the next step before real patient use.
 
@@ -408,6 +413,18 @@ CREATE TABLE notes (
 );
 ```
 
+Later: `plans` (0002 to 0006), `notify` (0007), `noticed` (0008, below) and the column `sessions.petals` (0009).
+
+```sql
+CREATE TABLE noticed (
+  patient_id TEXT NOT NULL REFERENCES patients(id) ON DELETE CASCADE,
+  day TEXT NOT NULL CHECK (day GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  kind TEXT NOT NULL CHECK (kind IN ('plate', 'bumped', 'person', 'dressing', 'reading', 'pills', 'none')),
+  created_at INTEGER NOT NULL,
+  PRIMARY KEY (patient_id, day, kind)
+);
+```
+
 D1 enforces foreign keys; `DELETE /me` still deletes child rows explicitly in one batch so nothing depends on cascade behaviour.
 
 **The "tell me when it's ready" list** (`migrations/0007_notify.sql`) is its own table, `notify (email, device, lang, created_at)`, linked to nothing else. When Purna is ready for a device:
@@ -423,41 +440,56 @@ D1 enforces foreign keys; `DELETE /me` still deletes child rows explicitly in on
 - `deviceId` = 32 hex chars. `name` 1–40 chars, trimmed. Note text 1–1000 chars.
 - `POST /sessions` allows CORS `*` (no cookies are ever used). All other routes are same-origin.
 - Retention (`src/cleanup.ts`, daily cron `17 3 * * *`): sessions from glasses never paired are deleted 30 days after arriving; unpaired glasses with no sessions and an expired code are deleted; doctor links are deleted 30 days after they expire or are stopped (notes stay). Addresses on the `notify` list are deleted after two years. Paired families' data stays until "Delete everything".
-- Rate limits (Cloudflare's Rate Limiting binding, `src/lib/limits.ts`): `POST /pair` 10 a minute per caller IP (`CF-Connecting-IP`, which Cloudflare sets and clients can't forge; no IP in local dev means no limit), `POST /sessions` 20 a minute per `deviceId`, `POST /doctor/notes` 10 a minute per doctor link on top of the 50-note cap, `/notify` 10 a minute per caller IP. Over the limit: `429 slow_down` with `Retry-After: 60` and a plain message. The binding counts per Cloudflare location and is approximate, so these slow down guessing and floods rather than set exact quotas; a strict global limit would need a Durable Object.
+- Rate limits (Cloudflare's Rate Limiting binding, `src/lib/limits.ts`): `POST /pair` 10 a minute per caller IP (`CF-Connecting-IP`, which Cloudflare sets and clients can't forge; no IP in local dev means no limit), `POST /sessions` 20 a minute per `deviceId`, `POST /doctor/notes` 10 a minute per doctor link on top of the 50-note cap, `PUT /me/noticed` 10 a minute per family (the same binding, its own key), `/notify` 10 a minute per caller IP. Over the limit: `429 slow_down` with `Retry-After: 60` and a plain message. The binding counts per Cloudflare location and is approximate, so these slow down guessing and floods rather than set exact quotas; a strict global limit would need a Durable Object.
 - Responses never echo raw input in HTML; the web app renders all text with `textContent`.
 
 ### 6.5 Web app (`family/web`)
 
-React 18 + Vite + Tailwind v4, built to `family/dist` and served by the same Worker (`[assets] directory = "./dist"`). Every page is its own html file and entry, so each has its own title and preview tags and loads only what it needs. Three groups of components: `components/ui` (shadcn/ui patterns over Radix primitives), `components/site` (header, footer, language menu, the lamp table, device list, code form and the other pieces of the public pages) and `components/purna` (charts, replay, a round on `/play`, the headset view). `mountSite` wraps a page in `SiteProvider`, which picks the language (the visitor's choice, then the browser's, then English) and loads its words from `lib/site-text`; English ships with the page and the others are fetched when needed.
+React 18 + Vite + Tailwind v4, built to `family/dist` and served by the same Worker (`[assets] directory = "./dist"`). Every page is its own html file and entry, so each loads only what it needs. Seven groups of components: `ui` (shadcn/ui patterns over Radix primitives), `brand` (the flower and the logo), `site` (the public pages: header, footer, language menu, pictures and the home page's parts), `reading` (guides and help), `family` (the family's page), `clinic` (the therapist's page) and `purna` (the round: table, sounds, settings, results, the headset).
 
-**The lamp table** (`components/site/lamp-table`): the room was rendered in Blender once per light, as one grey picture each (the cube root of brightness, so dark tones survive eight bits), plus one small picture with every surface's colour. `gl.ts` and `stage.ts` add them up in WebGL2 with a weight each, draw the flames, and apply the glow and tone curve; `motion.ts` decides which lamps are lit from the clock alone, so it's tested without a screen. It starts after the page has loaded and is idle, runs at about 30 frames a second only while on screen, and falls back to the still picture without WebGL2, with data saver on, or when frames take too long.
+**What the build adds** (`scripts/site.ts`). `scripts/pages.ts` lists every page once: its address, title, description, share picture and data for search engines. From that list come each page's `<head>`, the sitemap and `robots.txt`. The public pages are also drawn at build time (`web/src/prerender.tsx`), so their words are in the HTML before any script runs, for search engines, slow phones and people without JavaScript; the browser takes over with `hydrateRoot`. `scripts/guides.ts` does the same for the guides (`/guides/<name>`) and the help pages (`/docs/<name>`), one file each, from the Markdown in `web/src/content` (`scripts/markdown.ts` reads and checks it: every link has to lead somewhere). `scripts/versions.ts` adds the saved versions last.
 
-**The live table** (`components/purna/table`): the same table, drawn from any seat. `shapes.ts` builds the lamp, cup and apple (whole, or with a bite out of either side) as turned shapes; `camera.ts` decides what's in view (37 cm of the 70 cm table, what the glasses show at 65 cm) and lifts the view straight up for the result; `shaders.ts` and `scene.ts` draw it in WebGL2: the wood (made once), lamplight and bowl shadows on the table from above (only when a lamp changes), the shine of each flame, the room, the objects, the flames, then the glow and tone curve shared with the home page (`lib/gl.ts`). `table-view.tsx` runs it in React: drags, taps and easing. `pace.ts` watches how long frames take: a device that can't keep up gets a softer picture, but never so soft that a broken edge is hard to see. If even that's too slow, the flames hold still and the table is drawn only when something changes: soft while it turns, sharp when it rests. Anyone who asked for less motion gets it drawn that way from the start. `drawing.tsx` is the flat version, used without WebGL2 or when chosen. `search-on-table.tsx` shows a finished round on either one, lamp by lamp: the result on `/play` and a round opened on the family page use it. No library: about 13 KB gzipped, loaded when the page needs it.
+**Languages.** Purna opens in English for everyone. Another language comes when someone picks it in the menu, or follows a link with `?lang=es`, and that device remembers (`lib/lang.ts`). `mountSite` wraps a page in `SiteProvider`, which holds the choice. The public pages' words are in `lib/site-text/<language>.ts`, fetched only when asked for; the family's page and a round are in `lib/words/<language>.ts`; a round in a headset in `lib/xr-text.ts`. `web-test/words.test.tsx` checks that every language says everything English says. The guides, the help pages and the therapist's page are in English.
 
-**A round** (`pages/Play.tsx`): `intro` → `practice` (three lamps, the first time) → `task` → `feel` → `result`, plus `check` for the sound check. The page tells the engine the time and where you're looking (yaw = atan(−x/65)) once a frame and acts on what comes back. `lib/play-settings.ts` keeps the settings on the device and picks the next level, from the rounds in this tab and those on the family page; `lib/play-text.ts` has the words. `components/purna/play/save-card.tsx` is Save: with a family key it calls `POST /me/import`; without one it sends the round as a new random device (`POST /sessions`), pairs that device's code with the name typed (`POST /pair`) and keeps the key.
+**The film at the top of the home page** (`components/site/home/story.tsx`, `lib/story.ts`). He left half his plate; turn it, and he eats the rest; then the view pulls back over the whole home, the dark comes over his left side, and the tablecloth grows into the page. Our own Blender pictures (`design/blender`, turned into web pictures by `scripts/brand/story.py`), drawn on one canvas by how far the page has been scrolled. The home is three pictures laid exactly over each other, each sharper and smaller than the last (the house, the table, his hands), so it stays sharp all the way out; the house comes in two shapes, wide and tall, and `homeFor` picks one: `momentAt` says what turns, fades and moves at each point, and is only numbers, so it's tested without a screen. The plate can also be turned by hand, or with a button. The first picture is an ordinary `<img>` in the HTML and the canvas takes over in place, so nothing waits for the film. With less motion asked for, data saver on or no JavaScript, the same four moments stand under each other as pictures.
+
+**The family's page** (`pages/Family.tsx`, `pages/FamilyApp.tsx`, `components/family`): four tabs kept in the address, so links and Back work: `#today` (or nothing), `#rounds`, `#therapist`, `#family`, and `#rounds/<id>` for one round, opened over whichever tab it came from; the example's are the same after `#example`. A bar along the bottom on a phone, in the top bar on a wide screen.
+
+- **Today:** this week as a flower of seven petals, Start a round (and the therapist's choice of the next one), the latest round, what they noticed, one piece of Kessler Foundation's advice, the newest note, and a short list of first steps on a new page.
+- **Rounds:** from four rounds on, whether the side they miss is changing (`changeOf` in `lib/family.ts`: the same reading as the therapist's `answer()`, and a test keeps them agreeing), one line for that side with the other one quiet behind it, and the garden, every round as its flower. Before four, only how many there are to go.
+- **Therapist:** the 7-day link as a code to scan, WhatsApp, email or the phone's share menu; notes; questions for the next visit.
+- **Family:** the invite, a reminder as a calendar file, everything as a spreadsheet or as JSON, language, light or dark, sign out, delete.
+
+A tap on something noticed shows at once and is kept on the device (`lib/noticed.ts`) until the server has it: offline, or when the server is busy, it waits and goes out later; only a tap the server refuses is taken back, and the page says so. What waits is kept as taps, not as the day's set, so it adds to what someone else saved in the meantime. `lib/here.ts` holds that, the links made on this device, the steps done and the questions ticked, in one entry (`purna.here`) tied to the family key and gone with it. The QR code (`uqr`), the calendar file, the diary and the JSON are all made in the browser.
+
+**The therapist's page** (`pages/Doctor.tsx`, `components/clinic`). A family's link opens one person's page and puts them on a list that this browser keeps (`lib/clinic.ts`): there's no account, and the list never leaves the device. The page answers in the order a therapist asks. Has it changed: the first and latest rounds as flowers and one sentence. What the rounds show: findings, each from one rule with its numbers (`lib/findings.ts`). How they search: one or two rounds played back on one clock (`lib/search-time.ts`, `search-player.tsx`), by pointer, keys or in words. Then the weeks, what the family noticed at home, the next round, notes, a progress note to paste (`lib/progress-note.ts`), one page to print and every number as CSV. `#demo` is an example clinic of four simulated players (`scripts/example-clinic.ts`).
+
+**The live table** (`components/purna/table`): the same table, drawn from any seat. `shapes.ts` builds the lamp, daisy, cup, apple and biscuit (whole, or with a piece missing on either side); `camera.ts` decides what's in view (37 cm of the 70 cm table, what the glasses show at 65 cm) and lifts the view straight up for the result; `shaders.ts` and `scene.ts` draw it in WebGL2: the wood (made once), lamplight and bowl shadows on the table from above (only when a lamp changes), the shine of each flame, the room, the objects, the flames, then the glow and tone curve (`lib/gl.ts`). `table-view.tsx` runs it in React: drags, taps and easing. `pace.ts` watches how long frames take: a device that can't keep up gets a softer picture, but never so soft that a broken edge is hard to see. If even that's too slow, the flames hold still and the table is drawn only when something changes: soft while it turns, sharp when it rests. Anyone who asked for less motion gets it drawn that way from the start. `drawing.tsx` is the flat version, used without WebGL2 or when chosen. `search-on-table.tsx` shows a finished round on either one, lamp by lamp: the result on `/play` and a round opened on the family page use it. No library: about 13 KB gzipped, loaded when the page needs it.
+
+**A round** (`pages/Play.tsx`): `intro` → `practice` (three lamps, the first time) → `task` → `feel` → `result`, plus `check` for the sound check. The page tells the engine the time and where you're looking (yaw = atan(−x/65)) once a frame and acts on what comes back. `lib/play-settings.ts` keeps the settings on the device and picks the next level, from the rounds in this tab and those on the family page; `lib/play-text.ts` has the words. Afterwards the round's flower opens first, with one sentence (`play/result.tsx`); the search, the numbers and Save come under it. `components/purna/play/save-card.tsx` is Save: with a family key it calls `POST /me/import`; without one it sends the round as a new random device (`POST /sessions`), pairs that device's code with the name typed (`POST /pair`) and keeps the key.
 
 **Turn with your head** (`/play`): `lib/use-head.ts` opens the camera while there's a table to look along and closes it with the round, the switch or the page. `lib/follow-head.ts`, a chunk of its own that loads once it's switched on, runs the face tracker (Jeeliz FaceFilter with its light face model, about 0.5 MB from this site) on the graphics card; it needs no `eval`, worker or other host, so the CSP is unchanged. `lib/look.ts` turns its readings into where to look: only numbers, tested without a camera. `Permissions-Policy` allows the camera on `/play` alone. No picture is drawn, kept or sent.
 
-Fonts are bundled with the site: Atkinson Hyperlegible Next and Mono, and Mukta for Devanagari. CSP keeps `script-src 'self'` with no inline scripts; `style-src` allows `'unsafe-inline'` because Radix's scroll lock sets inline styles. All user text is rendered by React as text. Loading: the dashboard is a lazy chunk (fetched after pairing or "See an example"); three.js loads in its own chunk only on `/xr`, once a headset can use it, and markdown only on the help pages. First load of `/` is about 96 KB of JavaScript gzipped (22 Dec 2026). Media under `/media/` is cached for a week; hashed files under `/assets/` for a year.
+Fonts are bundled with the site: Gabarito for headlines and figures, Atkinson Hyperlegible Next and Mono for reading, Mukta for Devanagari. CSP keeps `script-src 'self'` with no inline scripts; `style-src` allows `'unsafe-inline'` because Radix's scroll lock sets inline styles. All user text is rendered by React as text. Loading: the family's page is a lazy chunk (fetched after pairing or "See an example"); three.js loads in its own chunk only on `/xr`, once a headset can use it. Media under `/media/`, and the headset's models under `/models/`, are cached for a week; hashed files under `/assets/` for a year.
 
 | Page | Purpose |
 |---|---|
-| `/` | Home: what neglect is, how a round goes, devices, families, therapists, the people behind it, what isn't known. Links into the old one-page site (`/#families`, `/#k=<key>` and so on) are sent to the page that replaced them |
-| `/for-families`, `/for-therapists`, `/devices`, `/about` | One public page each. `/devices` lists what works today and what's coming; `/about#feedback` lists every reply and what it changed |
-| `/family` | The code form (code + name) and **See an example**; with a key in localStorage, the family's page: Start a round, the latest round, the chart, notes, earlier rounds, Share with doctor, Invite family, and under Manage, Add a round by hand and Delete everything. `#example` opens the example (from `demo/sessions.json`, labelled simulated); `#k=<key>` saves a family key from an old invite |
-| A round (a dialog on `/family`) | one plain sentence, the search on the table, the measures, every number for the therapist |
+| `/` | Home: the plate, a round, what neglect is, how a round goes, devices, who it's for, the people behind it, what isn't known. Links into the old one-page site (`/#families`, `/#k=<key>` and so on) are sent to the page that replaced them |
+| `/for-families`, `/for-therapists`, `/science`, `/devices`, `/about`, `/updates`, `/brand` | One public page each. `/science` has the studies behind Purna and what nobody knows yet; `/devices` what works today and what's coming; `/about#feedback` every reply and what it changed; `/updates` every change people can see; `/brand` the logo, the colours and the facts |
+| `/guides`, `/guides/<name>` | Ten plain guides for the people at home, each with its sources and a picture of its own to share |
+| `/family` | The code form (code + name) and **See an example**; with a key in localStorage, the family's page (below). `#example` opens the same page for a made-up family (`lib/example.ts`: the demo rounds, moved to end today, labelled); `#k=<key>` saves a family key from an old invite |
 | `/join#k=<key>` | Saves the family key, redirects to `/family` |
-| `/doctor#t=<token>` | Read-only: the answer in one sentence (`answer()` in `lib/session.ts`), the chart, the latest search, the next session, notes (≤ 50 per link), every session, CSV download (formula-safe) and the printed report. The token moves from the URL to sessionStorage on load |
-| `/docs#<page>` | The docs: safety, setup, guides, measures, privacy, terms, accessibility, evidence, report. Markdown in `web/src/content/docs`, rendered with react-markdown (no raw HTML) |
-| `/doctor#demo` | The same view filled from `demo/sessions.json`, labelled as simulated, notes off. No API call |
+| `/doctor#t=<token>` | The therapist's page (above). The token moves from the address to this browser's list on load; `#p/<id>` is someone already on the list |
+| `/docs`, `/docs/<name>` | The help centre: first steps, safety, the measures, your data, research, for developers. Search runs in the browser. Old addresses like `/docs#safety` are sent on by `public/help-links.js` |
+| `/doctor#demo`, `#demo/<id>` | The example clinic, from `demo/clinic.json`: simulated players, labelled, nothing saved. No API call |
 | `/play` | **A round in the browser** on the real `PurnaEngine` (below). Sessions stay in sessionStorage; **Save** sends one, and only when pressed |
-| `/docs#glossary/<slug>` | One glossary entry. `web/src/data/glossary.ts` holds every term; `lib/terms.tsx` wraps the first use of each on a page in `<Term>` (a link with `aria-describedby` and a hover/focus/tap card in a portal) |
-| `/xr` | **A round in a headset**, in its own browser over WebXR (Meta Quest, Android XR, an Android phone). The page is `/play`'s: `lib/round.ts` sets the table and keeps the record for both, and `play/feel.tsx` and `play/result.tsx` end both. `components/purna/xr-table.ts` runs the session on the same `PurnaEngine`: passthrough (`immersive-ar`), with the table set on a real surface by hit-test or 65 cm ahead and 30 cm below the eyes (`lib/xr-math.ts`), or a virtual evening room (`immersive-vr`), where it's already there and never moves with the head. Hands, controllers, eyes with a pinch and a phone's tap all arrive as WebXR selects and hit a hidden sphere round each lamp; look and hold needs no hands. `xr-look.ts` draws `/play`'s lamps with `/play`'s shaders (`table/shaders-xr.ts`), once for each eye. Head yaw comes from the viewer pose relative to the table. The bell is a `PositionalAudio` at the cue side; every sound shows as words. The round pauses when the headset's menu opens, and the session closes 2.5 s after the end. `?seed=` repeats a layout. Checked in an emulated Quest 3 (IWER) only |
+| `/docs/glossary#<slug>` | One glossary entry. `web/src/data/glossary.ts` holds every term; `lib/terms.tsx` wraps the first use of each on a page in `<Term>` (a link with `aria-describedby` and a hover/focus/tap card in a portal) |
+| `/xr` | **A sitting in a headset**, in its own browser over WebXR (Meta Quest, Android XR, an Android phone). The page is `/play`'s: `lib/round.ts` sets the table and keeps the record for both, and `play/feel.tsx` and `play/result.tsx` end both. The page owns the settings, deals each table and keeps each round the moment it ends; `components/purna/xr/index.ts` opens one session for the whole sitting and runs the frame, and `lib/xr-flow.ts` says which screen comes next. The screens (`placing`, `choosing`, `round`, `flower`), the shelf (`shelf`, `pill`, `layout`), the table and its light (`table`, `shaders`, `models`), pointing (`pointing`, `hands`, `aim`) and sound are a file each. The same `PurnaEngine` decides everything in a round. Two sessions: passthrough (`immersive-ar`), with the table set on a real surface by hit-test or 65 cm ahead and 30 cm below the eyes (`lib/xr-math.ts`), or the evening room (`immersive-vr`), painted once by the headset itself (`evening.ts`). Hands, controllers, eyes with a pinch and a phone's tap all arrive as WebXR selects; look and hold needs no hands. The round pauses when the headset's menu opens. Answering *How did that feel?* inside means the page doesn't ask again, and its Save takes the sitting's earlier rounds along. **Cost:** words and flat marks share one sheet and one draw, things of a kind are instanced, and the lamplight is worked out again only when something changed: about 35 draws and 240,000 triangles for both eyes on a usual table and 410,000 on the fullest, with a test that fails above 40 draws or 450,000 (Meta advises 200 draws at most, and 750,000 triangles on a Quest 2). Nothing is made in the frame loop, and there's no post-processing. `?seed=` repeats a layout. Checked in an emulated Quest 3 (IWER) only |
 | `/doctor#played` | The therapist view filled with the sessions played on `/play` or `/xr` in this tab |
 
 **Theme:** light and dark follow the system until a button in the footer is pressed; the choice is saved per device (`purna.theme`) and `public/theme.js` (a same-origin script, so the CSP holds) applies it before the page paints. CSS dark tokens apply under `[data-theme=dark]`, or under the system setting when no choice is saved.
 
-Charts are hand-drawn SVG (`assets/charts.js`): trend = two lines (left %, right %) over session dates; replay = table rectangle, diyas as circles (whole/chipped icons), thread in lit order.
+Charts are drawn as SVG by React: left is always marigold's family and right violet's, and the shapes differ too.
 
 ---
 
@@ -465,7 +497,7 @@ Charts are hand-drawn SVG (`assets/charts.js`): trend = two lines (left %, right
 
 - `tools/`: vitest on Core + patient bench + sounds (each WAV checked against 02-DESIGN §6 and byte for byte against the committed file), coverage ≥ 85% on `Assets/Scripts/Core`.
 - `family/`: vitest 4 with `@cloudflare/vitest-plugin` (the renamed `vitest-pool-workers`): real Worker + local D1, migrations applied in setup; jsdom unit tests for the browser code; Playwright end-to-end in Chrome.
-- LEAF scenarios in `Assets/Tests` run in Lens Studio (not in CI).
+- The Lens: its own scripts run in `tools/` against a stand-in for Lens Studio (`tools/lens`), in CI; `PurnaSelfTest` runs inside Lens Studio, by hand (`06-TESTING.md` §3).
 - `.github/workflows/ci.yml`: every suite on push to `main` and on PRs, read-only permissions, coverage in the job summary, stale-artifact checks for the bench chart and demo data.
 - **CD is Cloudflare Workers Builds:** the Worker `purna-family` is connected to this repo (root `family/`, production branch `main`). Every push to `main` runs `npm run build`, then a deploy command that writes the D1 id from the build variable `PURNA_D1_DATABASE_ID` into `wrangler.toml`, applies D1 migrations and runs `wrangler deploy`. No Cloudflare keys live in GitHub. `.github/workflows/live.yml` then checks the live site (health, every page, security headers) after each push and daily. The Lens has no CD: it ships from Lens Studio.
 - **Saved versions:** `family/versions/hackathon` is the site as it was entered in the hackathon, built once and served at `/hackathon` with a bar back to today's site. `family/versions/live` holds one word, `today` or a saved version's name; the build turns anything but `today` into redirects from every page to that version. The "Switch the live version" workflow changes that word. How to open, switch and save: [`family/versions/README.md`](../family/versions/README.md).

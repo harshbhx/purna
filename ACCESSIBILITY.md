@@ -1,48 +1,44 @@
 # Accessibility
 
-Purna is for people after a stroke, and for their families and therapists, many of whom are older. Accessibility is part of whether it works at all, not a feature on top. This page says what we check, what we know isn't good enough yet, and how to tell us.
+Purna is for people living with the effects of a stroke, and for their families and therapists, many of whom are older. If it can't be used with one hand, tired eyes or a screen reader, it doesn't work. This page is for people who build it or check it. The same statement in plain words is on the site: [purna.byharsh.cv/docs/accessibility](https://purna.byharsh.cv/docs/accessibility).
 
-> [!NOTE]
-> The same statement, in plain words for families, is on the site: [purna.byharsh.cv/docs#accessibility](https://purna.byharsh.cv/docs#accessibility).
+**What we aim for:** [WCAG 2.1](https://www.w3.org/TR/WCAG21/), level AA. This is our own check, not an audit by somebody else.
 
-## Purna Family (the website)
+## What's checked on every change
 
-**Target:** [WCAG 2.1](https://www.w3.org/TR/WCAG21/) level AA.
-
-**How we check it, on every pull request** (`family/e2e`, real Chrome on a phone and a desktop size):
+In real Chrome, at a phone's size and a computer's (`family/e2e`).
 
 | Check | How |
 |---|---|
-| Automated WCAG 2.1 A and AA rules | [axe-core](https://github.com/dequelabs/axe-core) scans every screen and every dialog, in **light and dark** mode (`e2e/a11y.spec.ts`) |
-| Keyboard only | A test walks the site with the keyboard: the skip link, tabs with arrow keys, dialogs that open with Enter, close with Escape and give focus back (`e2e/keyboard.spec.ts`) |
-| Reflow | No sideways scrolling from 320 px to 1440 px wide |
-| Reduced motion | With `prefers-reduced-motion`, the night table shows the whole table at once and nothing animates |
-| Language | The family's own screens switch to English, Español, Français, Português or हिन्दी, with `lang` set so screen readers pronounce them; summaries and report rows are composed in each language's word order; the dashboard stays usable and axe-clean in every one |
-| Low vision and hearing | **Large and clear**: items 30% bigger, a brighter table, stronger outlines, a louder bell (on /play and planned for the Lens) |
-| Motor | **Look to light**: a 1.5-second gaze replaces the pinch; a possible-slip flag stops a shaky hand being read as neglect; nobody has to reach across the body |
-| Fatigue | Pause any time (open palm or a button, the clock stops), a break after 10 minutes, and a Fine / Tired / Dizzy check after each session |
+| WCAG 2.1 A and AA rules | [axe-core](https://github.com/dequelabs/axe-core) on every kind of page and dialog, in light and dark (`e2e/a11y.spec.ts`) |
+| Keyboard only | A test walks the site: the skip link, dialogs that open with Enter, close with Escape and give focus back (`e2e/keyboard.spec.ts`), and the help centre's search (`e2e/docs.spec.ts`) |
+| Narrow screens | Nothing sticks out, from 320 pixels wide |
+| Without JavaScript | The public pages, the guides and the help pages arrive as finished HTML, and a test reads the guides and the help pages that way |
+| Less motion | With `prefers-reduced-motion`, animations show their last frame |
+| Colour | Left and right differ in shape and in words as well as in colour. Contrast is at least 4.5 to 1: [the brand's colours](docs/brand/README.md#colour) |
 
-**What's in place:** a skip link on every page; visible focus; labels on every input; charts and replays have text equivalents (each replay describes what was found and missed, and how long the head pointed left); tables that scroll sideways are focusable regions; links in text are underlined; no meaning carried by colour alone (left and right also differ by line style); a light/dark switch in every header that remembers your choice; no cookies and no sign-up forms.
+## In a round
 
-**The browser table (`/play`)** is a visual search task by design, so it can't be fully equivalent without sight. Everything in it works from the keyboard: arrow keys turn the head, Tab moves between the diyas in view, Enter lights one. Each diya has a name ("Whole diya", "Chipped diya, gap on the left"), the bell is also shown as a caption and announced to screen readers, and the result is a text report.
-
-## The Lens (on the glasses)
-
-| What | Why |
+| For | There is |
 |---|---|
-| Every diya can be pinched with a ray from a hand resting in the lap | A right-hemisphere stroke often weakens the left arm; lighting a left diya must never mean reaching across the body |
-| **Look to light** (add-on): hold the head on a diya for 1.5 s to light it | For people who can't pinch |
-| Hints are both sound (a bell from the left) and light (a beam on the left edge) | Works with hearing loss or with the sound off |
-| Nothing changes brightness more than three times a second | WCAG 2.3.1; about 1 in 10 stroke survivors develops epilepsy |
-| No reading needed during the task; no score, timer or failure sound | Stroke can affect reading and mood; the task should feel like lighting lamps, not a test |
-| Big targets (diyas ≥ 5 cm, buttons ≥ 4 cm tall), warm bright colours | The display is additive: dark colours vanish |
+| Someone who misses the left | Nothing they need sits only on that side. Pause is on the side they notice, and words are in the middle |
+| One hand, or a weak one | Taps, two big arrows, the arrow keys, or the head with a camera. **Look to pick** needs no tap: hold still on one for 1.5 seconds. Nothing asks anyone to reach across their body |
+| Low vision | **Large and clear**: everything 30% bigger, a brighter table, a louder bell |
+| Hearing loss | The bell comes with light from the same side and a line of words |
+| A screen reader or a switch | **Simple drawing**: the table from above, flat, where every item is a button with a name |
+| Aphasia | No reading and no speaking during a round |
+| A risk of seizures | Nothing changes brightness more than three times a second (WCAG 2.3.1) |
+| Tiredness | Pause at any time, a break after 10 minutes, and one question at the end: Fine, Tired or Dizzy |
+
+The version for glasses follows the same rules: [the Lens](docs/14-LENS.md).
 
 ## Known gaps
 
-- **Nobody with neglect has used Purna yet.** Automated checks can't tell us whether it's comfortable or clear for a stroke survivor. That needs sessions with real people and their therapists.
-- The glasses' text (setup panel and report) is English for now; the task itself uses no words. The therapist view and the printed summary are English.
-- Automated tools find roughly a third to a half of accessibility problems. We'd rather hear about the rest than guess.
+- **Nobody with neglect has used Purna yet.** Automatic checks can't say whether it's comfortable or clear for a stroke survivor. That takes real people and their therapists.
+- Finding things on a table is a task for the eyes. Simple drawing makes it possible with a screen reader, but it isn't the same exercise.
+- The guides, the help pages, the therapist's page, the printed report and a round's settings are in English only.
+- Automatic tools find roughly a third to a half of the problems. We'd rather hear about the rest than guess.
 
 ## Tell us
 
-Open an [accessibility issue](https://github.com/harshbhx/purna/issues/new?template=accessibility.yml), or email **harshbhx@gmail.com**. Say what you were trying to do, what got in the way, and what you use (screen reader, magnifier, keyboard, switch, voice). We aim to reply within 3 days.
+Open an [accessibility issue](https://github.com/harshbhx/purna/issues/new?template=accessibility.yml), or email **harshbhx@gmail.com**. Say what you wanted to do, what got in the way, and what you use (a screen reader, a magnifier, a keyboard, a switch, your voice). You'll have an answer within three days.

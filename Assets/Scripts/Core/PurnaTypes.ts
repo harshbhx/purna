@@ -48,28 +48,31 @@ export type Feedback = "replay" | "simple";
 export const FEEDBACKS: Feedback[] = ["replay", "simple"];
 /** Challenge's hint wait is at least this long (s). */
 export const CHALLENGE_MIN_DELAY_S = 10;
-/** What sits on the table. The task and every measure are identical; only the look changes. */
-export type Theme = "lamps" | "cups" | "apples";
-export const THEMES: Theme[] = ["lamps", "cups", "apples"];
+/**
+ * What stands on the table: clay lamps (the first choice), or whatever feels like home. The task and every measure are
+ * identical; only the look changes. A session that doesn't say had lamps.
+ */
+export type Theme = "lamps" | "flowers" | "cups" | "apples" | "biscuits";
+export const THEMES: Theme[] = ["lamps", "flowers", "cups", "apples", "biscuits"];
 
 /** The other side. */
 export function otherSide(s: Side): Side {
   return s === "L" ? "R" : "L";
 }
 
-/** One diya on a field, in field-relative coordinates (docs/03-ARCHITECTURE.md §2). */
+/** One thing on a field, in field-relative coordinates (docs/03-ARCHITECTURE.md §2). */
 export interface Item {
   id: number;
   space: Space;
   x: number; // across the field, left negative
   u: number; // along the field's depth (table: + is nearer the user; board: + is up)
   kind: ItemKind;
-  chip: Side | null; // which side of the diya is missing (object-centred), null if whole
+  chip: Side | null; // which side of the thing is missing (object-centred), null if whole
   side: Side; // which half of the field it sits in (egocentric)
   sizeCm: number;
 }
 
-/** A rectangle the diyas sit on: the near table (flat) or the far board (upright). */
+/** A rectangle the things sit on: the near table (flat) or the far board (upright). */
 export interface Field {
   space: Space;
   centerX: number;
@@ -107,10 +110,10 @@ export const FAR_FIELD: Field = {
 };
 
 export interface PresetSpec {
-  near: number; // whole diyas on the table (chipped = the same number)
+  near: number; // whole ones on the table (chipped = the same number)
   nearSizeCm: number;
   nearGapCm: number;
-  far: number; // whole diyas on the board (chipped = the same number)
+  far: number; // whole ones on the board (chipped = the same number)
 }
 
 export const PRESETS: { [k in Preset]: PresetSpec } = {
@@ -126,7 +129,7 @@ export const PRESETS: { [k in Preset]: PresetSpec } = {
 };
 
 export const FAR_SIZE_CM = 18;
-export const FAR_GAP_CM = 22; // 24 cm can't fit Hard's 20 board diyas reliably; 22 fits every seed tested
+export const FAR_GAP_CM = 22; // 24 cm can't fit Hard's 20 board things reliably; 22 fits every seed tested
 
 export interface Settings {
   seed: number;
@@ -238,7 +241,7 @@ export function withDefaults(s?: Partial<Settings>): Settings {
     if (typeof s.nearS === "number" && isFinite(s.nearS)) out.nearS = s.nearS;
     if (typeof s.farS === "number" && isFinite(s.farS)) out.farS = s.farS;
     if (s.side === "L" || s.side === "R") out.side = s.side;
-    if (s.theme === "lamps" || s.theme === "cups" || s.theme === "apples") out.theme = s.theme;
+    if (s.theme !== undefined && THEMES.indexOf(s.theme) >= 0) out.theme = s.theme;
     if (typeof s.bisect === "boolean") out.bisect = s.bisect;
     if (typeof s.bisectS === "number" && isFinite(s.bisectS) && s.bisectS > 0) out.bisectS = s.bisectS;
     if (typeof s.large === "boolean") out.large = s.large;

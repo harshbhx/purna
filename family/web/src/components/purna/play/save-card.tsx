@@ -19,8 +19,9 @@ export async function makePage(session: SessionJson, name: string): Promise<stri
   return made.patient.name;
 }
 
-/** `known`: the name on the family page this device has, when it's already been asked for. */
-export function SaveCard({ session, t, known }: { session: SessionJson; t: PlayText; known?: string }) {
+/** `known`: the name on the family page this device has, when it's already been asked for. `also`: the rounds before this one
+ *  in the same sitting, which nobody could save from inside a headset; they go with it, and `alsoSays` says so. */
+export function SaveCard({ session, t, known, also = [], alsoSays }: { session: SessionJson; t: PlayText; known?: string; also?: SessionJson[]; alsoSays?: string }) {
   // "asking": there's a page on this device and its name is on the way. "away": it couldn't be reached just now.
   const [page, setPage] = useState<{ is: "none" | "asking" | "known" | "away"; name: string }>(() => (known && getKey() ? { is: "known", name: known } : { is: getKey() ? "asking" : "none", name: "" }));
   const [typed, setTyped] = useState("");
@@ -46,39 +47,46 @@ export function SaveCard({ session, t, known }: { session: SessionJson; t: PlayT
     setBusy(true);
     setFailed(false);
     try {
-      if (page.is === "none") setSaved(await makePage(session, typed.trim()));
-      else {
-        const name = page.is === "known" ? page.name : await look();
-        if (name === null) return;                // the old page is gone: ask for a name instead
-        await api("/me/import", { method: "POST", auth: getKey(), body: { session } });
-        setSaved(name);
+      const add = (s: SessionJson) => api("/me/import", { method: "POST", auth: getKey(), body: { session: s } });
+      let name = page.name;
+      if (page.is === "none") {
+        name = await makePage(session, typed.trim());
+        setPage({ is: "known", name });           // if a round before it fails now, trying again must not make a second page
+      } else {
+        const found = page.is === "known" ? page.name : await look();
+        if (found === null) return;               // the old page is gone: ask for a name instead
+        name = found;
+        await add(session);
       }
+      for (const s of also) await add(s);         // saving one twice is harmless: the page keeps the first
+      setSaved(name);
     } catch { setFailed(true); } finally { setBusy(false); }
   }
 
   return (
-    <section id="save" aria-labelledby="save-h" className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5 sm:p-6">
-      <h2 id="save-h" className="m-0 text-[21px] leading-tight">{t.saveH}</h2>
+    <section id="save" aria-labelledby="save-h" className="on-marigold flex w-full flex-col gap-3.5 rounded-3xl p-6 sm:p-7">
+      <h2 id="save-h" className="display m-0 text-[28px] leading-tight">{t.saveH}</h2>
       {saved !== null ? (
         <div role="status" className="flex flex-col items-start gap-4">
-          <p className="m-0 flex items-center gap-2 text-[17px]"><Check className="size-5 shrink-0 text-flame" aria-hidden="true" />{t.saved(saved)}</p>
-          <Button asChild variant="flame" size="lg"><a href="/family" className="no-underline">{t.open}</a></Button>
+          <p className="m-0 flex items-center gap-2.5 text-[19px] font-semibold"><Check className="size-6 shrink-0" aria-hidden="true" strokeWidth={2.6} />{t.saved(saved)}</p>
+          <Button asChild size="lg"><a href="/family">{t.open}</a></Button>
         </div>
       ) : (
-        <form onSubmit={save} className="flex flex-col gap-3">
+        <form onSubmit={save} className="flex flex-col gap-3.5">
           {page.is === "none" && (
             <>
-              <p className="m-0 text-[16px] text-muted-foreground">{t.saveB}</p>
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="save-name" className="text-[16px]">{t.saveName}</Label>
-                <Input id="save-name" name="nickname" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={t.saveNamePh} maxLength={40} required pattern=".*\S.*" autoComplete="off" className="h-12 text-[17px]" />
+              <p className="m-0 text-[18px] leading-normal">{t.saveB}</p>
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="save-name">{t.saveName}</Label>
+                <Input id="save-name" name="nickname" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={t.saveNamePh} maxLength={40} required pattern=".*\S.*" autoComplete="off" className="border-transparent" />
               </div>
             </>
           )}
-          <Button id="save-go" type="submit" variant="flame" size="lg" className="self-start" disabled={busy || page.is === "asking"}>
+          {also.length > 0 && alsoSays && <p id="save-also" className="m-0 text-[18px] leading-normal">{alsoSays}</p>}
+          <Button id="save-go" type="submit" size="lg" className="self-start" disabled={busy || page.is === "asking"}>
             {busy ? t.saving : page.is === "known" ? t.saveTo(page.name) : page.is === "none" ? t.save : t.saveH}
           </Button>
-          {failed && <p role="alert" className="m-0 text-[16px] font-semibold text-danger">{t.saveFail}</p>}
+          {failed && <p role="alert" className="m-0 text-[17px] font-semibold">{t.saveFail}</p>}
         </form>
       )}
     </section>

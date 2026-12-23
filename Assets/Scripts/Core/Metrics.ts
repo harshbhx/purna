@@ -1,5 +1,5 @@
 // Turns one task's pinch log into the measures on the report (docs/03-ARCHITECTURE.md §5).
-// Egocentric = which half of the table; object-centred = which side of each diya's gap.
+// Egocentric = which half of the table; object-centred = which side of each thing's gap.
 
 import { EndedBy, Field, Hand, Item, round1, round3, usableX } from "./PurnaTypes";
 import { Pt, bestR, countCrossings, meanStep } from "./PathMetrics";
@@ -79,7 +79,7 @@ function byId(items: Item[]): { [id: number]: Item } {
 }
 
 /**
- * Where the search started: the normalised x of the first diya lit, -1 (left edge) .. +1 (right edge), or null
+ * Where the search started: the normalised x of the first thing lit, -1 (left edge) .. +1 (right edge), or null
  * if nothing was lit. In cancellation tests the starting point is among the most sensitive signs of neglect:
  * typical searchers usually start on the left, people with left neglect on the right, sometimes even with no
  * omissions (Azouvi et al., 2002). Computed from the session's own events, so older sessions have it too.
@@ -98,7 +98,7 @@ export function thirdOf(x: number): "left" | "middle" | "right" {
   return x < -1 / 3 ? "left" : x > 1 / 3 ? "right" : "middle";
 }
 
-/** Centre of Cancellation: mean normalised x of lit whole diyas, -1 (left edge) .. +1 (right edge). */
+/** Centre of Cancellation: mean normalised x of lit whole ones, -1 (left edge) .. +1 (right edge). */
 export function centreOfCancellation(field: Field, xs: number[]): number | null {
   if (xs.length === 0) return null;
   const ux = usableX(field);

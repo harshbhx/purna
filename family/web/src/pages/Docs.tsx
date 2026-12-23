@@ -1,426 +1,198 @@
-// Help (/docs): safety, guides, privacy and terms, written in markdown (web/src/content/docs) and rendered as React
-// elements (react-markdown, no raw HTML). One page per hash: /docs#safety, /docs#setup, …
-// Layout: the menu and search on the left, the page in the middle, "On this page" on the right (wide screens).
-import { ArrowLeft, ArrowRight, Check, ChevronDown, Search, TriangleAlert } from "lucide-react";
-import { Children, isValidElement, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import Markdown, { type Components } from "react-markdown";
-import remarkGfm from "remark-gfm";
-import { SkipLink } from "@/components/purna/skip-link";
-import { SiteFooter } from "@/components/site/footer";
-import { SiteHeader } from "@/components/site/header";
+// The help centre (/docs) and its pages (/docs/<name>). The words are in content/docs, checked and drawn ahead of time by
+// scripts/guides.ts, so a page is there before this runs. Old addresses with a # (/docs#safety, in emails people still have)
+// are sent on by public/help-links.js.
+import pages from "virtual:purna/pages";
+import { ChevronDown, Search } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { Prose, Words } from "@/components/reading/prose";
+import { OnThisPage, PageActions, Trail } from "@/components/reading/parts";
+import { HelpSearch, SearchDialog, useSlash } from "@/components/reading/search";
+import { SiteFrame } from "@/components/site/site";
+import { FlowerTile } from "@/components/brand/flower";
 import { Button } from "@/components/ui/button";
-import { mailto } from "@/lib/facts";
+import type { GlossaryTerm } from "@/data/glossary";
+import { mailto, REPO } from "@/lib/facts";
+import { flowerFrom } from "@/lib/flower";
+import { HELP_GROUPS, longDate, type Page, type PageMeta } from "@/lib/reading";
 import { cn } from "@/lib/utils";
-import { termLinker } from "@/lib/terms";
-import { GLOSSARY } from "@/data/glossary";
-import overview from "@/content/docs/overview.md?raw";
-import safety from "@/content/docs/safety.md?raw";
-import setup from "@/content/docs/setup.md?raw";
-import carers from "@/content/docs/carers.md?raw";
-import therapists from "@/content/docs/therapists.md?raw";
-import measures from "@/content/docs/measures.md?raw";
-import privacy from "@/content/docs/privacy.md?raw";
-import terms from "@/content/docs/terms.md?raw";
-import accessibility from "@/content/docs/accessibility.md?raw";
-import evidence from "@/content/docs/evidence.md?raw";
-import report from "@/content/docs/report.md?raw";
-import results from "@/content/docs/results.md?raw";
-import glossary from "@/content/docs/glossary.md?raw";
-import architecture from "@/content/docs/architecture.md?raw";
-import research from "@/content/docs/research.md?raw";
-import clinicians from "@/content/docs/clinicians.md?raw";
 
-export interface DocPage { id: string; title: string; group: string; body: string; desc: string; summary?: string[]; related?: string[] }
+export const HELP = pages.filter((p) => p.shelf === "docs");
+const inGroup = (id: string) => HELP.filter((p) => p.group === id);
+const page = (id: string) => HELP.find((p) => p.id === id)!;
 
-export const DOCS: DocPage[] = [
-  { id: "overview", title: "Overview", group: "Start here", body: overview, desc: "What Purna is, who it's for, and where to begin.", related: ["safety", "carers", "results"] },
-  { id: "safety", title: "Safety", group: "Start here", body: safety, desc: "Read before the first round: who shouldn't use it, a safe space, when to stop.",
-    summary: ["Purna can't detect a stroke: know the warning signs and call your local emergency number", "Ask a doctor first, above all after a seizure; adults only", "Sit down, with someone nearby; stop at dizziness, headache or any new symptom"], related: ["setup", "carers", "report"] },
-  { id: "carers", title: "Guide for carers", group: "Start here", body: carers, desc: "The first time, during a round, after it, and your family's page.",
-    summary: ["Press Start, sit nearby, and save the round to your family's page", "Encourage, don't point; pause when tired, stop if dizzy", "Look at weeks, not single days, and share the page with the therapist"], related: ["safety", "therapists", "privacy"] },
-  { id: "therapists", title: "Guide for therapists", group: "Start here", body: therapists, desc: "Start in five minutes, choose the next session, read their page, and know its limits.",
-    summary: ["The family's link shows whether more is being found, and every search behind it", "Purna suggests the next session; you can choose it instead", "Published cut-offs don't carry over, and it hasn't been used with patients yet"], related: ["measures", "results", "evidence"] },
-  { id: "measures", title: "What the numbers mean", group: "Using Purna", body: measures, desc: "Each result in plain words, then exactly how it's worked out.",
-    summary: ["Four results: left vs right, broken ones touched, search order, turned to look", "Plus where they looked, line halving, possible slips and how it felt", "Definitions and formulas for therapists"], related: ["results", "glossary", "therapists"] },
-  { id: "setup", title: "Setting up the glasses", group: "Using Purna", body: setup, desc: "For people testing the glasses version before it's published.",
-    summary: ["Not published yet: to practise today, play in the browser", "To test it, send it to the glasses from Lens Studio", "Sharing is off until you turn it on; the first time, the glasses show a code"], related: ["safety", "carers", "measures"] },
-  { id: "glossary", title: "Glossary", group: "Using Purna", body: glossary, desc: "Every term used here, from allocentric neglect to WCAG, in plain words.", related: ["measures", "evidence"] },
-  { id: "clinicians", title: "For clinicians", group: "For clinicians and researchers", body: clinicians, desc: "A five-minute briefing: what Purna is, what we ask of you, what's proven and what isn't.",
-    summary: ["A practice tool, not a medical device; not yet tried with patients", "Play a round and see the therapist's page in five minutes", "We ask for your judgement, not an endorsement"], related: ["therapists", "research", "measures"] },
-  { id: "evidence", title: "Evidence and limits", group: "For clinicians and researchers", body: evidence, desc: "The research behind every design choice, with sources, and what isn't known.",
-    summary: ["Every design choice traces to a published finding, linked here", "Whether neglect training helps daily life is uncertain, so Purna claims nothing", "Next: clinician review, then an ethics-approved pilot"], related: ["results", "glossary", "research"] },
-  { id: "research", title: "Research", group: "For clinicians and researchers", body: research, desc: "The question Purna asks, every source we read, how it compares, and the pilot we'd like to run.",
-    summary: ["Almost 12 million strokes a year; rehab is out of reach for many", "Every source opened and read, with what Purna took from it", "A pilot proposal: supervised first, then two weeks at home"], related: ["evidence", "clinicians", "results"] },
-  { id: "results", title: "Results so far", group: "For clinicians and researchers", body: results, desc: "What we tested and the numbers: the patient bench, the automated tests, accessibility.",
-    summary: ["The measures separate four simulated search styles on 200 layouts each, right neglect included", "Hundreds of automated tests run on every change", "Nothing yet from patients, real glasses or a real headset"], related: ["evidence", "measures", "architecture"] },
-  { id: "architecture", title: "How it's built", group: "For clinicians and researchers", body: architecture, desc: "One engine in three places, the data contract, the server, security, tests and releases.",
-    summary: ["One engine runs on the glasses, in the tests and in the browser", "Every round is one checked, versioned document", "Automated tests gate every change; Cloudflare deploys from main"], related: ["results", "privacy", "evidence"] },
-  { id: "privacy", title: "Privacy", group: "Policies and contact", body: privacy, desc: "What's stored, where, for how long, and your rights wherever you live.",
-    summary: ["Nothing leaves your browser until you press Save", "No camera, microphone or location, and no tracking", "Delete everything removes it all, any time"], related: ["terms", "architecture", "report"] },
-  { id: "terms", title: "Terms of use", group: "Policies and contact", body: terms, desc: "Plain-language terms for using Purna and Purna Family.", related: ["privacy", "safety"] },
-  { id: "accessibility", title: "Accessibility", group: "Policies and contact", body: accessibility, desc: "What we check, what isn't perfect yet, and how to tell us.", related: ["results", "report"] },
-  { id: "report", title: "Report a problem", group: "Policies and contact", body: report, desc: "Safety concerns, bugs and security problems: how to reach us.", related: ["safety", "privacy"] },
-];
+// ---------- the front page ----------
 
-
-const SOURCE = "https://github.com/harshbhx/purna/blob/main/family/web/src/content/docs/";
-const pageFromHash = (): DocPage => DOCS.find((d) => d.id === location.hash.slice(1).split("/")[0]) ?? DOCS[0];
-/** "/docs#glossary/hemianopia" points at one glossary entry. */
-const termFromHash = () => (location.hash.startsWith("#glossary/") ? location.hash.slice("#glossary/".length) : null);
-
-const text = (n: ReactNode): string =>
-  Children.toArray(n).map((c) => (typeof c === "string" || typeof c === "number" ? String(c) : isValidElement<{ children?: ReactNode }>(c) ? text(c.props.children) : "")).join("");
-const slug = (s: string) => "sec-" + s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const plain = (md: string) => md.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/[*_`>#|]/g, "").replace(/\s+/g, " ").trim();
-
-/** Splits markdown at each "## " heading (outside code fences), so each section renders as its own small piece of work and
- *  React can yield between them: a long page never blocks a slow phone. */
-export function sectionsOf(md: string): string[] {
-  const out: string[] = [];
-  let cur: string[] = [], fence = false;
-  for (const line of md.split("\n")) {
-    if (/^\s*(```|~~~)/.test(line)) fence = !fence;
-    if (!fence && line.startsWith("## ") && cur.some((l) => l.trim() !== "")) { out.push(cur.join("\n")); cur = []; }
-    cur.push(line);
-  }
-  if (cur.some((l) => l.trim() !== "")) out.push(cur.join("\n"));
-  return out;
-}
-
-/** Splits a page into its title, its first paragraph (the lead) and the rest. */
-function parts(body: string) {
-  const lines = body.split("\n");
-  const title = (lines.find((l) => l.startsWith("# ")) ?? "# ").slice(2).trim();
-  const after = lines.slice(lines.findIndex((l) => l.startsWith("# ")) + 1);
-  let i = 0;
-  while (i < after.length && after[i].trim() === "") i++;
-  const leadLines: string[] = [];
-  if (after[i] && !after[i].startsWith(">") && !after[i].startsWith("#") && !after[i].startsWith("|")) {
-    while (i < after.length && after[i].trim() !== "") leadLines.push(after[i++]);
-  }
-  const rest = after.slice(i).join("\n");
-  const sections = rest.split("\n").filter((l) => l.startsWith("## ")).map((l) => l.slice(3).trim());
-  const reviewed = /Last reviewed: ([^.]+)\./.exec(body)?.[1] ?? null;
-  const minutes = Math.max(1, Math.round(plain(body).split(" ").length / 200));
-  return { title, lead: leadLines.join(" "), rest, sections, reviewed, minutes };
-}
-
-function mdWith(link: (c: ReactNode) => ReactNode): Components {
-  return {
-  ...MD,
-  p: ({ children }) => <p className="m-0 mt-4 max-w-[70ch] text-[17px] leading-[1.7]">{link(children)}</p>,
-  li: ({ children }) => <li>{link(children)}</li>,
-  td: ({ children }) => <td className="border-b border-border px-4 py-3 align-top leading-relaxed">{link(children)}</td>,
-  };
-}
-
-const MD: Components = {
-  h2: ({ children }) => <h2 id={slug(text(children))} className="doc-h2 mb-0 text-[25px] leading-tight font-semibold tracking-[-0.02em]">{children}</h2>,
-  h3: ({ children }) => <h3 className="m-0 mt-8 text-[19px] font-semibold tracking-[-0.01em]">{children}</h3>,
-  p: ({ children }) => <p className="m-0 mt-4 max-w-[70ch] text-[17px] leading-[1.7]">{children}</p>,
-  ul: ({ children }) => <ul className="doc-list m-0 mt-4 flex max-w-[70ch] flex-col gap-2 p-0 text-[17px] leading-[1.65]">{children}</ul>,
-  ol: ({ children }) => <ol className="m-0 mt-4 flex max-w-[70ch] list-decimal flex-col gap-2 pl-6 text-[17px] leading-[1.65] marker:font-semibold marker:text-link">{children}</ol>,
-  blockquote: ({ children }) => (
-    <div className="doc-callout mt-6 flex gap-3 max-w-[74ch] rounded-xl bg-warn-bg px-5 py-4 [&_p]:mt-0 [&_p]:text-[17px] [&_p]:leading-[1.55] [&_p+p]:mt-2">
-      <TriangleAlert className="mt-1 size-[18px] shrink-0 text-warn" aria-hidden="true" />
-      <div className="min-w-0">{children}</div>
-    </div>
-  ),
-  a: ({ href, children }) => <a href={href}>{children}</a>,
-  img: ({ src, alt }) => <img src={src} alt={alt ?? ""} loading="lazy" className="mt-6 block h-auto w-full rounded-2xl border border-border bg-card" />,
-  code: ({ children }) => <code className="rounded-md border border-border bg-muted px-1.5 py-0.5 font-mono text-[0.86em]">{children}</code>,
-  table: ({ children }) => (
-    <div role="region" aria-label="Table, scrolls sideways on small screens" tabIndex={0} className="doc-table mt-6 max-w-full overflow-x-auto rounded-xl border border-border bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
-      <table className="w-full border-collapse text-left text-[16px]">{children}</table>
-    </div>
-  ),
-  th: ({ children }) => <th className="border-b border-border bg-muted/50 px-4 py-2.5 align-bottom text-[15px] font-semibold">{children}</th>,
-  td: ({ children }) => <td className="border-b border-border px-4 py-3 align-top leading-relaxed">{children}</td>,
+const OFTEN: [id: string, words: string][] = [["safety", "Is it safe?"], ["carers", "The first round"], ["measures", "What the numbers mean"], ["privacy", "Delete everything"], ["trouble", "Something isn’t working"]];
+const DOOR: Record<string, string> = {
+  families: "on-petal lg:col-span-7", therapists: "on-night lg:col-span-5", data: "on-dusk lg:col-span-4", research: "bg-dusk-deep dark:bg-night-raised lg:col-span-4", developers: "border-2 border-border lg:col-span-4",
 };
+/** A shelf's pages that live elsewhere on the site. */
+const ALSO: Record<string, [href: string, words: string]> = { families: ["/guides/questions-for-the-therapist", "Questions for the therapist"], research: ["/science", "The short version"], developers: [REPO, "The source code"] };
 
-/** Help pages as a plain list: the name, and what's on it. */
-function PageList({ pages }: { pages: DocPage[] }) {
+export function Docs() {
+  const go = useCallback(() => document.querySelector<HTMLInputElement>("#help-search input")?.focus(), []);
+  useSlash(go);
   return (
-    <ul className="m-0 mt-3 list-none border-t border-border p-0">
-      {pages.map((d) => (
-        <li key={d.id} className="border-b border-border">
-          <a href={`#${d.id}`} className="doc-card group block py-4 no-underline">
-            <span className="block text-[19px] leading-snug font-semibold text-link underline-offset-4 group-hover:underline">{d.title}</span>
-            <span className="mt-1 block max-w-[64ch] text-[17px] leading-snug text-muted-foreground">{d.desc}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
+    <SiteFrame at="help" plain english>
+      {/* The answers to a search hang over the edge of this panel, so it doesn't clip. */}
+      <section aria-labelledby="page-h" className="relative z-20 px-3 md:px-4">
+        <div className="panel on-marigold !overflow-visible">
+          <div className="wrap flex flex-col items-center pt-14 pb-12 text-center md:pt-24 md:pb-20">
+            <h1 id="page-h" className="display m-0 text-[clamp(46px,7.4vw,108px)] text-balance">How can we help?</h1>
+            <div id="help-search" className="mt-9 w-full max-w-[780px] text-left md:mt-11"><HelpSearch floating /></div>
+            <ul aria-label="Asked most" className="m-0 mt-5 flex max-w-[1000px] list-none flex-wrap justify-center gap-2.5 p-0">
+              {OFTEN.map(([id, w]) => <li key={id}><a href={id === "privacy" ? "/docs/privacy#delete-everything" : page(id).path} className="inline-flex min-h-11 items-center rounded-full bg-[#2a1140]/9 px-5 py-2 text-[17px] text-foreground no-underline transition-colors hover:bg-[#2a1140]/17">{w}</a></li>)}
+            </ul>
+          </div>
+        </div>
+      </section>
+      <div className="mt-3 grid gap-3 px-3 md:mt-4 md:gap-4 md:px-4 lg:grid-cols-12">
+        {HELP_GROUPS.map((g) => {
+          const big = g.id === "families" || g.id === "therapists", also = ALSO[g.id];
+          return (
+            <section key={g.id} aria-labelledby={`${g.id}-h`} className={cn("panel flex flex-col p-7 md:p-10", DOOR[g.id])}>
+              <h2 id={`${g.id}-h`} className={cn("display m-0", big ? "text-[clamp(38px,4.4vw,64px)]" : "text-[clamp(31px,2.9vw,42px)]")}>{g.title}</h2>
+              <p className="m-0 mt-3 max-w-[40ch] text-[19px] text-pretty leading-[1.4] text-muted-foreground">{g.line}</p>
+              <ul className={cn("m-0 mt-auto list-none p-0 pt-9", big && "md:pt-14", g.id === "families" && "grid gap-x-12 sm:grid-cols-2")}>
+                {[...inGroup(g.id).map((p): [string, string] => [p.path, p.menu]), ...(also ? [also] : [])].map(([href, w]) => (
+                  <li key={href} className="border-t-2 border-border"><a href={href} className="block py-3.5 text-[19px] leading-snug font-semibold no-underline decoration-2 underline-offset-[5px] hover:underline">{w}</a></li>
+                ))}
+              </ul>
+            </section>
+          );
+        })}
+      </div>
+      <section aria-labelledby="other-h" className="wrap grid gap-x-16 gap-y-12 py-20 md:py-28 lg:grid-cols-2">
+        <div className="grid grid-cols-[auto_1fr] items-start gap-x-6">
+          <FlowerTile petals={flowerFrom(4, 4, 4, 4)} className="w-[76px] md:w-[92px]" />
+          <div>
+            <h2 id="other-h" className="display m-0 text-[clamp(28px,2.7vw,38px)]">About neglect itself</h2>
+            <p className="m-0 mt-3 max-w-[46ch] text-[19px] text-muted-foreground">What it is, what helps at home, what to ask the therapist. The guides are for anyone, with or without Purna.</p>
+            <p className="m-0 mt-4 text-[19px] font-semibold"><a href="/guides">Read the guides</a></p>
+          </div>
+        </div>
+        <div>
+          <h2 className="display m-0 text-[clamp(28px,2.7vw,38px)]">Still stuck? Write to us.</h2>
+          <p className="m-0 mt-3 max-w-[50ch] text-[19px] text-pretty text-muted-foreground">Harsh, who makes Purna, reads every email and answers within three days. For anything urgent about someone’s health, call their doctor or your emergency number first.</p>
+          <div className="mt-6 flex flex-wrap gap-3"><Button asChild size="lg"><a href={mailto("Help with Purna")}>Write an email</a></Button><Button asChild size="lg" variant="outline"><a href="/docs/report">Report a problem</a></Button></div>
+          <Emergency className="mt-9" />
+        </div>
+      </section>
+    </SiteFrame>
   );
 }
 
-function useActiveSection(ids: string[]) {
-  const [active, setActive] = useState<string | null>(ids[0] ?? null);
-  useEffect(() => {
-    setActive(ids[0] ?? null);
-    if (typeof IntersectionObserver === "undefined" || !ids.length) return;
-    const els = ids.map((id) => document.getElementById(id)).filter((e): e is HTMLElement => !!e);
-    const io = new IntersectionObserver(
-      (entries) => {
-        const seen = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (seen[0]) setActive(seen[0].target.id);
-      },
-      { rootMargin: "-90px 0px -65% 0px" },
-    );
-    els.forEach((e) => io.observe(e));
-    return () => io.disconnect();
-  }, [ids.join("|")]); // eslint-disable-line react-hooks/exhaustive-deps
-  return active;
+function Emergency({ className }: { className?: string }) {
+  return (
+    <p id="emergency" className={cn("no-print m-0 border-l-[5px] border-danger pl-5 text-[17px] leading-[1.45]", className)}>
+      Purna can’t detect a stroke. A drooping face, a weak arm, or sudden trouble speaking or seeing: <b className="font-semibold">call your local emergency number now.</b> <a href="/docs/safety#emergencies">The signs</a>
+    </p>
+  );
 }
 
-export function Docs() {
-  const [page, setPage] = useState<DocPage>(pageFromHash);
-  const [q, setQ] = useState("");
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [copied, setCopied] = useState(false);
-  async function copyLink() {
-    const url = `${location.origin}/docs#${page.id}`;
-    try { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { /* no clipboard: the address bar has it */ }
-  }
-  useEffect(() => {
-    const on = () => {
-      setPage(pageFromHash());
-      setQ("");
-      setMenuOpen(false);
-      const t = termFromHash();
-      if (t) { requestAnimationFrame(() => { const el = document.getElementById(`term-${t}`); el?.scrollIntoView({ block: "center" }); el?.focus({ preventScroll: true }); }); return; }
-      window.scrollTo({ top: 0, behavior: "instant" });
-      document.getElementById("doc-body")?.focus({ preventScroll: true });
-    };
-    window.addEventListener("hashchange", on);
-    return () => window.removeEventListener("hashchange", on);
-  }, []);
-  useEffect(() => { document.title = `${page.title}: Purna help`; }, [page]);
-  useEffect(() => {
-    // "/" jumps to the search box, as on most docs sites.
-    const on = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement | null;
-      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey || t?.closest("input, textarea, select, [contenteditable]")) return;
-      e.preventDefault();
-      setMenuOpen(true);
-      // On a phone the search sits in the folded menu, so focus it once the menu has opened.
-      requestAnimationFrame(() => document.getElementById("doc-search")?.focus());
-    };
-    window.addEventListener("keydown", on);
-    return () => window.removeEventListener("keydown", on);
-  }, []);
-  useEffect(() => {
-    const t = termFromHash();
-    if (t) requestAnimationFrame(() => document.getElementById(`term-${t}`)?.scrollIntoView({ block: "center" }));
-  }, []);
+// ---------- one page ----------
 
-  const p = useMemo(() => parts(page.body), [page]);
-  const isHome = page.id === "overview";
-  const chunks = useMemo(() => sectionsOf(p.rest), [p.rest]);
-  const isGlossary = page.id === "glossary";
-  const letters = useMemo(() => [...new Set(GLOSSARY.map((t) => t.name[0].toUpperCase()))].sort(), []);
-  const sections = isGlossary ? letters : p.sections;
-  // One set of seen terms for the whole page, emptied at every render so each term is explained at its first use.
-  const seen = useRef(new Set<string>()).current;
-  seen.clear();
-  const components = useMemo(() => mdWith(termLinker(seen)), [seen]);
-  const ids = useMemo(() => sections.map(slug), [sections]);
-  const active = useActiveSection(ids);
-
-  const i = DOCS.indexOf(page);
-  const prev = DOCS[i - 1], next = DOCS[i + 1];
-  const groups = [...new Set(DOCS.map((d) => d.group))];
-  const results = q.trim().length < 2 ? [] : DOCS.filter((d) => (d.title + " " + d.desc + " " + plain(d.body)).toLowerCase().includes(q.trim().toLowerCase()));
-
+/** Every page, by shelf. Beside a page only its own shelf is open; `all` opens them all (the menu on a phone). */
+function Menu({ now, group, all = false }: { now: string; group: string; all?: boolean }) {
   return (
-    <div className="flex min-h-dvh flex-col bg-background">
-      <SkipLink />
-      <SiteHeader />
-      <div className="no-print bg-danger-bg">
-        <p id="emergency" className="wrap my-0 py-2.5 text-[15px] leading-snug">
-          Purna can’t detect a stroke. Sudden face drooping, arm weakness, speech or vision problems: <b className="font-semibold">call your local emergency number now.</b> <a href="#safety">Signs to look for</a>
-        </p>
-      </div>
+    <nav aria-label="Help pages" className="flex flex-col gap-1">
+      {HELP_GROUPS.map((g) => (
+        <details key={g.id} open={all || g.id === group} className="group/shelf">
+          <summary className="-mx-3.5 flex min-h-11 cursor-pointer list-none items-center justify-between rounded-xl px-3.5 text-[17px] font-semibold outline-none hover:bg-muted focus-visible:outline-3 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">{g.title}<ChevronDown aria-hidden="true" className="size-4.5 text-muted-foreground transition-transform group-open/shelf:rotate-180" /></summary>
+          <ul className="m-0 list-none p-0 pt-0.5 pb-4">
+            {inGroup(g.id).map((p) => (
+              <li key={p.id}><a href={p.path} aria-current={p.id === now ? "page" : undefined} className={cn("-mx-3.5 block rounded-xl px-3.5 py-[7px] text-[17px] leading-snug text-foreground no-underline hover:bg-muted", p.id === now ? "bg-petal font-semibold hover:bg-petal" : "text-muted-foreground")}>{p.menu}</a></li>
+            ))}
+          </ul>
+        </details>
+      ))}
+    </nav>
+  );
+}
 
-      <main id="main" tabIndex={-1} className="wrap grid flex-1 gap-10 py-8 outline-none md:py-12 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-12 xl:grid-cols-[232px_minmax(0,1fr)_200px] [&>*]:min-w-0">
-        <aside className="doc-side no-print lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto lg:pr-3">
-          <button
-            type="button"
-            id="doc-menu"
-            aria-expanded={menuOpen}
-            aria-controls="doc-menu-panel"
-            onClick={() => setMenuOpen((o) => !o)}
-            className="flex h-12 w-full items-center gap-3 rounded-xl border border-border bg-card px-4 text-left text-[17px] lg:hidden"
-          >
-            <span className="min-w-0 flex-1 truncate font-semibold">{page.title}</span>
-            <span className="text-[15px] text-muted-foreground">All pages</span>
-            <ChevronDown className={cn("size-4 shrink-0 transition-transform", menuOpen && "rotate-180")} aria-hidden="true" />
-          </button>
+const Step = ({ to, next }: { to: PageMeta; next?: boolean }) => (
+  <a href={to.path} className={cn("group flex flex-col gap-1 rounded-3xl bg-surface p-6 text-foreground no-underline md:p-7", next && "sm:items-end sm:text-right")}>
+    <span className="text-[16px] text-muted-foreground">{next ? "Next" : "Before this"}</span>
+    <span className="display text-[23px] leading-[1.15] decoration-2 underline-offset-4 group-hover:underline">{to.menu}</span>
+  </a>
+);
 
-          <div id="doc-menu-panel" className={cn("mt-3 lg:mt-0 lg:block", menuOpen ? "block" : "hidden")}>
-            <label className="relative block">
-              <span className="sr-only">Search the help pages</span>
-              <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-              <input
-                id="doc-search"
-                type="search"
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-                placeholder="Search help"
-                aria-keyshortcuts="/"
-                className="h-11 w-full rounded-xl border border-border bg-card pr-10 pl-9 text-[16px] outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
-              />
-              {!q && <kbd aria-hidden="true" className="pointer-events-none absolute top-1/2 right-2.5 hidden -translate-y-1/2 rounded-md border border-border bg-muted px-1.5 text-[13px] leading-5 text-muted-foreground lg:block">/</kbd>}
-            </label>
-            {q.trim().length >= 2 && (
-              <div className="mt-3 rounded-xl border border-border bg-card p-2" aria-live="polite">
-                <p className="m-0 px-2 py-1 text-[15px] text-muted-foreground">{results.length ? `${results.length} page${results.length > 1 ? "s" : ""} mention “${q.trim()}”` : `Nothing mentions “${q.trim()}”`}</p>
-                <ul aria-label="Search results" className="m-0 list-none p-0">
-                  {results.map((d) => (
-                    <li key={d.id}>
-                      <a href={`#${d.id}`} className="block rounded-lg px-2 py-1.5 no-underline hover:bg-muted">
-                        <span className="block text-[16px] text-foreground">{d.title}</span>
-                        <span className="block text-[15px] leading-snug text-muted-foreground">{d.desc}</span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            <nav aria-label="Documentation" className="mt-5">
-              {groups.map((g) => {
-                const pages = DOCS.filter((d) => d.group === g);
-                return (
-                  <div key={g} className="doc-group mb-5">
-                    <h2 className="m-0 mb-1 px-3 text-[15px] font-semibold text-muted-foreground">{g}</h2>
-                    <ul className="m-0 list-none p-0">
-                      {pages.map((d) => (
-                        <li key={d.id}>
-                          <a href={`#${d.id}`} aria-current={d.id === page.id ? "page" : undefined} className={cn("doc-nav block rounded-lg px-3 py-1 text-[16px] text-foreground no-underline hover:bg-muted", d.id === page.id && "doc-nav-on font-semibold")}>{d.title}</a>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                );
-              })}
-            </nav>
-
+export function DocPage({ page: p, glossary }: { page: Page; glossary?: GlossaryTerm[] }) {
+  const [finding, setFinding] = useState(false);
+  useSlash(useCallback(() => setFinding(true), []));
+  useEffect(() => { document.title = `${p.menu} | Purna help`; }, [p]);
+  const letters = glossary ? [...new Set(glossary.map((t) => t.name[0].toUpperCase()))].sort() : [];
+  return (
+    <SiteFrame at="help" plain english>
+      <div className="reading-page wrap grid grid-cols-[minmax(0,1fr)] gap-x-12 pt-6 pb-20 md:pt-10 md:pb-28 lg:grid-cols-[232px_minmax(0,1fr)] xl:grid-cols-[232px_minmax(0,1fr)_204px] xl:gap-x-16 print:block print:p-0">
+        <div className="no-print lg:sticky lg:top-[108px] lg:max-h-[calc(100dvh-124px)] lg:self-start lg:overflow-y-auto lg:pr-4 lg:pb-6 lg:pl-3.5 lg:-ml-3.5">
+          <div className="flex gap-2.5 lg:block">
+            {/* On a phone every page of the help centre folds into one line that says where you are; it opens without a script. */}
+            <details className="group min-w-0 flex-1 rounded-3xl bg-surface lg:hidden">
+              <summary className="flex min-h-[54px] cursor-pointer list-none items-center gap-3 rounded-3xl px-5 text-[17px] outline-none focus-visible:outline-3 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+                <span className="min-w-0 flex-1 truncate font-semibold">{p.menu}</span><span className="shrink-0 text-[16px] text-muted-foreground">All help</span><ChevronDown aria-hidden="true" className="size-5 shrink-0 transition-transform group-open:rotate-180" />
+              </summary>
+              <div className="px-5 pt-3 pb-7"><Menu now={p.id} group={p.group} all /></div>
+            </details>
+            <Button type="button" variant="outline" onClick={() => setFinding(true)} aria-keyshortcuts="/" className="h-[54px] shrink-0 justify-start max-lg:w-[54px] max-lg:px-0 max-lg:[&]:justify-center lg:mb-5 lg:h-12 lg:w-full lg:font-normal">
+              <Search aria-hidden="true" className="!size-5" /><span className="max-lg:sr-only">Search help</span><kbd aria-hidden="true" className="ml-auto hidden rounded-md border-2 border-border px-1.5 font-sans text-[14px] leading-5 text-muted-foreground lg:block">/</kbd>
+            </Button>
           </div>
-        </aside>
+          <div className="hidden lg:block"><Menu now={p.id} group={p.group} /></div>
+        </div>
 
-        <article id="doc-body" tabIndex={-1} className="doc outline-none" aria-labelledby="doc-title">
-          <header className="doc-header">
-            <h1 id="doc-title" className="display m-0 text-[36px] leading-[1.06] text-balance md:text-[46px]">{p.title}</h1>
-            {p.lead && (
-              <div className="doc-lead mt-5 max-w-[62ch] text-[19px] leading-[1.55] text-muted-foreground [&_p]:m-0">
-                <Markdown remarkPlugins={[remarkGfm]} components={{ a: MD.a, p: ({ children }) => <p>{children}</p> }}>{p.lead}</Markdown>
-              </div>
-            )}
-            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-border pb-6 text-[15px] text-muted-foreground">
-              {p.reviewed && <span>Reviewed {p.reviewed}</span>}
-              <span>{p.minutes} min read</span>
-              <Button type="button" variant="outline" size="sm" className="no-print sm:ml-auto" onClick={copyLink}>{copied ? "Link copied" : "Copy link"}</Button>
-              <span role="status" className="sr-only">{copied ? "Link copied" : ""}</span>
-            </div>
-          </header>
-
-          {page.summary && (
-            <section aria-labelledby="in-short" className="doc-short mt-8 max-w-[74ch] rounded-xl bg-surface px-6 py-5">
-              <h2 id="in-short" className="m-0 text-[17px] font-semibold">In short</h2>
-              <ul className="m-0 mt-2.5 grid list-none gap-2.5 p-0 text-[17px] leading-snug">
-                {page.summary.map((t) => <li key={t} className="flex gap-2.5"><Check className="mt-1 size-4 shrink-0 text-success" aria-hidden="true" />{t}</li>)}
-              </ul>
+        <article id="doc-body" aria-labelledby="page-h" className="mt-9 min-w-0 lg:mt-0 print:mt-0">
+          <Trail to="/docs" name="Help" group={HELP_GROUPS.find((g) => g.id === p.group)!.title} />
+          <h1 id="page-h" className="display m-0 mt-4 max-w-[16ch] text-[clamp(41px,4.9vw,68px)] leading-[1] text-balance print:mt-0 print:text-[25pt]">{p.title}</h1>
+          <p className="m-0 mt-6 max-w-[703px] text-[20px] leading-[1.45] text-pretty text-muted-foreground md:text-[22px] print:mt-3 print:max-w-none print:text-[12.5pt] print:text-black"><Words of={p.lede} /></p>
+          <p className="m-0 mt-5 text-[16px] text-muted-foreground print:mt-2 print:text-[9pt]">Last reviewed {longDate(p.reviewed)}. {p.minutes} minute read.</p>
+          {p.group === "families" && <Emergency className="mt-8 max-w-[703px]" />}
+          {p.summary.length > 0 && (
+            <section aria-labelledby="short-h" className="on-petal mt-9 max-w-[703px] rounded-3xl p-6 md:rounded-[32px] md:p-9 print:mt-4 print:max-w-none print:p-0">
+              <h2 id="short-h" className="display m-0 text-[24px] print:text-[13pt]">In short</h2>
+              <div className="reading mt-3 !text-[18.5px] print:mt-1.5 print:!text-[11pt]"><ul>{p.summary.map((s, i) => <li key={i}><Words of={s} /></li>)}</ul></div>
             </section>
           )}
-
-          <div className="doc-body">
-            {chunks.map((chunk, i) => (
-              <div key={`${page.id}-${i}`} className="doc-chunk">
-                <Markdown remarkPlugins={[remarkGfm]} components={{ ...(isGlossary ? MD : components), h1: () => null }}>
-                  {chunk}
-                </Markdown>
-                {isHome && i === 0 && (
-                  <div className="mt-12 flex flex-col gap-10">
-                    {groups.map((g) => (
-                      <section key={g} aria-label={g}>
-                        <h2 className="m-0 text-[17px] font-semibold text-muted-foreground">{g}</h2>
-                        <PageList pages={DOCS.filter((d) => d.group === g && d.id !== "overview")} />
-                      </section>
+          <div className="mt-11 md:mt-14 print:mt-5"><Prose blocks={p.blocks} terms={p.terms} /></div>
+          {glossary && (
+            <div className="reading">
+              {letters.map((L) => (
+                <section key={L} aria-label={L} className="grid gap-x-8 border-t-2 border-border pt-7 pb-4 not-first:mt-6 sm:grid-cols-[64px_1fr]">
+                  <h2 className="display !m-0 !text-[34px] text-link">{L}</h2>
+                  <dl className="m-0 flex flex-col gap-7">
+                    {glossary.filter((t) => t.name[0].toUpperCase() === L).map((t) => (
+                      <div key={t.slug} id={t.slug} className="scroll-mt-32 rounded-2xl target:bg-petal target:shadow-[0_0_0_14px_var(--petal-bg)]">
+                        <dt className="text-[20px] leading-snug font-semibold">{t.name}</dt><dd className="m-0 mt-1 text-muted-foreground">{t.short.split("*").map((s, i) => (i % 2 ? <em key={i}>{s}</em> : s))}</dd>
+                      </div>
                     ))}
-                  </div>
-                )}
-              </div>
-            ))}
-            {isGlossary && letters.map((L) => (
-              <section key={L} aria-labelledby={slug(L)}>
-                <h2 id={slug(L)} className="doc-h2 m-0 mt-10 scroll-mt-24 text-[25px] font-semibold">{L}</h2>
-                <dl className="m-0 mt-3">
-                  {GLOSSARY.filter((t) => t.name[0].toUpperCase() === L).map((t) => (
-                    <div key={t.slug} id={`term-${t.slug}`} tabIndex={-1} className="glossary-term scroll-mt-28 border-t border-border py-4 outline-none">
-                      <dt className="text-[18px] font-semibold">{t.name}</dt>
-                      <dd className="m-0 mt-1 max-w-[70ch] text-[17px] leading-relaxed text-muted-foreground [&_p]:m-0"><Markdown components={{ a: MD.a, p: ({ children }) => <p>{children}</p> }}>{t.short}</Markdown></dd>
-                    </div>
-                  ))}
-                </dl>
-              </section>
-            ))}
-          </div>
-
-          {page.related && page.related.length > 0 && (
-            <section aria-labelledby="related-h" className="no-print mt-16">
-              <h2 id="related-h" className="m-0 text-[17px] font-semibold text-muted-foreground">Read next</h2>
-              <PageList pages={page.related.map((id) => DOCS.find((d) => d.id === id)).filter((d): d is DocPage => !!d)} />
+                  </dl>
+                </section>
+              ))}
+            </div>
+          )}
+          {p.sources.length > 0 && (
+            <section aria-labelledby="sources-h" className="mt-14 max-w-[703px] border-t-2 border-border pt-8 print:mt-6 print:max-w-none print:border-t print:pt-4">
+              <h2 id="sources-h" className="display m-0 text-[25px] print:text-[13pt]">Sources</h2>
+              <div className="reading-sources mt-4 print:mt-2"><Prose blocks={p.sources} className="!text-[17px] print:!text-[9pt]" /></div>
             </section>
           )}
-
-          <p className="no-print m-0 mt-10 text-[16px] text-muted-foreground">
-            Something unclear or wrong? <a href={mailto(`Purna help: ${page.title}`)}>Write to us</a>, or <a href={`${SOURCE}${page.id}.md`}>suggest an edit on GitHub</a>.
-          </p>
-
-          <nav aria-label="Previous and next page" className="no-print mt-6 grid gap-3 sm:grid-cols-2">
-            {prev ? (
-              <a href={`#${prev.id}`} className="doc-card flex flex-col gap-1 rounded-xl border border-border p-4 no-underline hover:border-foreground/40">
-                <span className="flex items-center gap-1.5 text-[15px] text-muted-foreground"><ArrowLeft className="size-3.5" aria-hidden />Previous</span>
-                <span className="text-[17px] font-semibold text-foreground">{prev.title}</span>
-              </a>
-            ) : <span className="hidden sm:block" />}
-            {next ? (
-              <a href={`#${next.id}`} className="doc-card flex flex-col items-end gap-1 rounded-xl border border-border p-4 text-right no-underline hover:border-foreground/40">
-                <span className="flex items-center gap-1.5 text-[15px] text-muted-foreground">Next<ArrowRight className="size-3.5" aria-hidden /></span>
-                <span className="text-[17px] font-semibold text-foreground">{next.title}</span>
-              </a>
-            ) : <span className="hidden sm:block" />}
-          </nav>
-        </article>
-
-        {sections.length > 1 && (
-          <aside className="no-print hidden xl:sticky xl:top-24 xl:block xl:self-start">
-            <nav aria-label="On this page">
-              <h2 className="m-0 mb-2 text-[15px] font-semibold text-muted-foreground">On this page</h2>
-              <ul className="m-0 list-none border-l border-border p-0">
-                {sections.map((s) => {
-                  const id = slug(s);
-                  const on = active === id;
-                  return (
-                    <li key={id}>
-                      <button
-                        type="button"
-                        aria-current={on ? "location" : undefined}
-                        onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" })}
-                        className={cn("-ml-px block w-full border-l-2 py-1.5 pr-1 pl-3 text-left text-[15px] leading-snug", on ? "border-primary font-semibold text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}
-                      >
-                        {s}
-                      </button>
-                    </li>
-                  );
-                })}
+          {p.related.length > 0 && (
+            <section aria-labelledby="related-h" className="no-print mt-14 max-w-[703px]">
+              <h2 id="related-h" className="display m-0 text-[25px]">Read next</h2>
+              <ul className="m-0 mt-4 list-none p-0">
+                {p.related.map((r) => (
+                  <li key={r.path} className="border-t-2 border-border py-4"><a href={r.path} className="text-[19px] font-semibold">{r.menu}</a><p className="m-0 mt-1 text-[17px] leading-snug text-muted-foreground">{r.description}</p></li>
+                ))}
               </ul>
-            </nav>
-          </aside>
-        )}
-      </main>
-      <SiteFooter plain />
-    </div>
+            </section>
+          )}
+          <PageActions title={p.title} className="mt-9" />
+          <p className="no-print m-0 mt-6 max-w-[66ch] text-[17px] text-muted-foreground">Something unclear, or wrong? <a href={mailto(`Help page: ${p.menu}`)}>Write to us</a>, or <a href={`${REPO}/blob/main/family/web/src/content/docs/${p.id}.md`}>change it on GitHub</a>.</p>
+          <nav aria-label="Previous and next page" className="no-print mt-12 grid max-w-[703px] gap-3 sm:grid-cols-2">{p.prev ? <Step to={p.prev} /> : <span className="hidden sm:block" />}{p.next && <Step to={p.next} next />}</nav>
+        </article>
+        <OnThisPage toc={p.toc} className="sticky top-[108px] hidden self-start xl:block" />
+      </div>
+      <SearchDialog open={finding} onOpenChange={setFinding} />
+    </SiteFrame>
   );
 }

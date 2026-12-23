@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api, ApiError, clearKey, getKey, parseImport, setKey, takeFragment } from "@/lib/api";
 import { CSV_HEADER, csvCell, toCsv } from "@/lib/csv";
 import { afterHintWords, answer, beforeHintWords, playedOn } from "@/lib/session";
-import { fix, fmtWhen, pct } from "@/lib/format";
+import { fix, fmtWhen, pct, signed } from "@/lib/format";
 import { cueWords, handWords, measures, progress, soundCheckLine, startWords, therapistRows, toCard } from "@/lib/session";
 import type { SessionJson } from "@/lib/types";
 import demoJson from "../web/public/demo/sessions.json";
@@ -146,8 +146,8 @@ describe("session helpers", () => {
   });
   it("says in one sentence whether more is being found, and only when the change is bigger than the usual one", () => {
     expect(answer(newestFirst, "Papa")).toEqual({
-      line: "Finding more on the left: 44% in the first 3 sessions, 94% in the last 3.",
-      why: "That's more than the 17 points Papa's score usually moves from one session to the next. It says nothing yet about daily life.",
+      line: "Finding more on the left: 44% in the first 3 rounds, 94% in the last 3.",
+      why: "That’s more than the 17 points Papa’s score usually moves from one round to the next. It says nothing yet about daily life.",
     });
     expect(answer(newestFirst.slice().reverse(), "Papa").line).toMatch(/^Finding less on the left: 94% .*, 44% /);
     // The same days in a flat order: the difference is inside the usual change, so it isn't called one.
@@ -155,15 +155,22 @@ describe("session helpers", () => {
     expect(answer(flat, "Papa").line).toMatch(/^No clear change on the left yet: /);
     expect(answer(flat, "Papa").why).toContain("may be chance");
     const top = newestFirst.slice(0, 5).map((s) => ({ ...s, near: { ...s.near, leftHits: 6, leftTotal: 6 } }));
-    expect(answer(top, "Papa").line).toBe("Finding everything on the left, from the first session to the last.");
+    expect(answer(top, "Papa").line).toBe("Finding everything on the left, from the first round to the last.");
+    // Always the same score, then one more found: one can be luck, however steady they were. Two aren't.
+    const steady = (...found: number[]) => found.map((leftHits, i) => ({ ...newestFirst[0], sessionId: "s" + i, near: { ...newestFirst[0].near, leftHits, leftTotal: 6 } }));
+    expect(answer(steady(5, 4, 4, 4, 4, 4), "Papa")).toEqual({ line: "No clear change on the left yet: 67% in the first 3 rounds, 72% in the last 3.", why: "That’s a difference of about one, over all those rounds. It may be chance." });
+    expect(answer(steady(5, 5, 4, 4, 4, 4), "Papa").why).toBe("Papa’s score hardly moves from one round to the next, so this stands out. It says nothing yet about daily life.");
     expect(answer(newestFirst.slice(1, 3), "Papa").line).toMatch(/^Last time: found \d of 6 on the left and \d of 6 on the right\.$/);
-    expect(answer([], "Papa").line).toBe("No sessions yet.");
+    expect(answer(newestFirst.slice(1, 3), "Papa").why).toBe("2 of 4 rounds before Purna compares the start with now.");
+    expect(answer([], "Papa").line).toBe("No rounds yet.");
     const right = newestFirst.map((s) => ({ ...s, settings: { ...s.settings, side: "R" as const }, near: { ...s.near, rightHits: s.near.leftHits, rightTotal: s.near.leftTotal } }));
     expect(answer(right, "Papa").line).toMatch(/^Finding more on the right: 44%/);
   });
   it("formats numbers and times plainly", () => {
     expect(pct(0.834)).toBe("83%");
     expect(fix(-0.013)).toBe("−0.01");
+    expect([fix(-0.001), fix(-0.4, 0), fix(0), fix(null)]).toEqual(["0.00", "0", "0.00", "–"]);          // never "−0"
+    expect([signed(0.42), signed(-0.42), signed(0.001), signed(6.4, 0), signed(undefined)]).toEqual(["+0.42", "−0.42", "0.00", "+6", "–"]);
     expect(fmtWhen(new Date().toISOString())).toMatch(/^Today, /);
   });
 });

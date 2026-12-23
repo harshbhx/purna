@@ -18,7 +18,8 @@ concurrency:
 
 jobs:
   # A pull request runs only the suites for what it touches. Anything that reaches the shared engine
-  # (Assets/Scripts/Core) runs everything that depends on it, and so does a change to this workflow.
+  # (Assets/Scripts/Core) runs everything that depends on it, and so does a change to this workflow. The Lens's other
+  # scripts run in the core suite too, against a stand-in for Lens Studio (tools/lens).
   # Pushes to main and manual runs always run every suite, before Workers Builds deploys.
   changes:
     name: What this change touches
@@ -46,7 +47,7 @@ jobs:
           hit() { [ -n "$all" ] || grep -qE "$1" changed.txt; }
           shared='^(Assets/Scripts/Core/|\.github/workflows/)'
           core=false; family=false; scripts=false
-          if hit "$shared|^tools/|^docs/img/bench\.svg|^family/web/public/img/bench\.svg"; then core=true; fi
+          if hit "$shared|^Assets/|^tools/|^docs/img/bench\.svg|^family/web/public/img/bench\.svg"; then core=true; fi
           if hit "$shared|^family/|^setup.(sh|ps1)$"; then family=true; fi
           if hit '^\.github/workflows/|^setup\.sh$'; then scripts=true; fi
           { echo "core=$core"; echo "family=$family"; echo "scripts=$scripts"; } >> "$GITHUB_OUTPUT"
@@ -76,7 +77,7 @@ jobs:
           cache: npm
           cache-dependency-path: tools/package-lock.json
       - run: npm ci
-      - name: Typecheck (Core at ES2019 for Lens Studio, tests and scripts at ES2022)
+      - name: Typecheck (Core and the Lens at ES2019 for Lens Studio, tests and scripts at ES2022)
         run: npm run typecheck
       - name: Unit tests + patient bench, coverage ≥ 85%
         run: npm test

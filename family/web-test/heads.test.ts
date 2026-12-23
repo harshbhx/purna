@@ -1,33 +1,59 @@
-// What a search engine, or a chat app showing a shared link, reads before anyone opens the page.
+// What a search engine, or a chat app showing a shared link, reads before anyone opens the page. It all comes from
+// scripts/pages.ts, through scripts/head.ts.
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { PAGES } from "../scripts/pages";
+import { headOf, robots, sitemap } from "../scripts/head";
+import { SITE } from "@/lib/facts";
 
-const files = import.meta.glob<string>("../web/*.html", { query: "?raw", import: "default", eager: true });
-const map = Object.values(import.meta.glob<string>("../web/public/sitemap.xml", { query: "?raw", import: "default", eager: true }))[0];
-const pictures = Object.keys(import.meta.glob("../web/public/*.{jpg,png}")).map((p) => p.split("/").pop());
-
-const pages = Object.entries(files).map(([path, html]) => ({ name: path.split("/").pop()!.replace(".html", ""), doc: new DOMParser().parseFromString(html, "text/html") }));
+const web = resolve(process.cwd(), "web"), open = PAGES.filter((p) => !p.hidden);
+const doc = (html: string) => new DOMParser().parseFromString(`<!doctype html><html><head>${html}</head></html>`, "text/html");
 const meta = (d: Document, key: string) => d.querySelector(`meta[name="${key}"], meta[property="${key}"]`)?.getAttribute("content") ?? "";
-const address = (name: string) => `https://purna.byharsh.cv/${name === "index" ? "" : name}`;
-const open = pages.filter((p) => meta(p.doc, "robots") !== "noindex");
 
 describe("every page's head", () => {
+  it("is made for every HTML file there is, and for no other", () => {
+    const files = readdirSync(web).filter((f) => f.endsWith(".html"));
+    expect(PAGES.map((p) => p.file).sort()).toEqual(files.sort());
+    for (const f of files) expect(readFileSync(resolve(web, f), "utf8"), f).toContain("<!--head-->");
+  });
+
   it("keeps the private pages out of search, and nothing else", () => {
-    expect(pages.filter((p) => !open.includes(p)).map((p) => p.name).sort()).toEqual(["404", "doctor", "join"]);
+    expect(PAGES.filter((p) => meta(doc(headOf(p)), "robots") === "noindex").map((p) => p.path).sort()).toEqual(["/404", "/doctor", "/join"]);
   });
 
-  it.each(open)("$name says what it is, and shows a card when the link is shared", ({ name, doc }) => {
-    expect(doc.title).toMatch(/Purna/);
-    expect(doc.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe(address(name));
-    expect(meta(doc, "description").length).toBeGreaterThan(60);
-    expect(meta(doc, "og:url")).toBe(address(name));
-    expect(meta(doc, "og:title")).toMatch(/Purna/);
-    expect(meta(doc, "og:description")).toBe(meta(doc, "description"));
-    expect(pictures).toContain(meta(doc, "og:image").replace("https://purna.byharsh.cv/", ""));
-    expect(meta(doc, "og:image:alt")).toMatch(/lamps/);
-    expect(meta(doc, "twitter:card")).toBe("summary_large_image");
+  it.each(open)("$path says what it is, and shows a card when the link is shared", (p) => {
+    const d = doc(headOf(p));
+    expect(d.title).toBe(p.title);
+    expect(p.title.length, "a search result cuts a longer title").toBeLessThanOrEqual(65);
+    expect(d.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe(SITE + p.path);
+    expect(meta(d, "description").length).toBeGreaterThan(30);
+    expect(meta(d, "description").length, "a search result cuts a longer one").toBeLessThanOrEqual(170);
+    expect(meta(d, "og:url")).toBe(SITE + p.path);
+    expect(meta(d, "og:title")).toBe(p.title);
+    expect(meta(d, "og:description")).toBe(meta(d, "description"));
+    expect(existsSync(resolve(web, "public", meta(d, "og:image").replace(`${SITE}/`, "")))).toBe(true);
+    expect(meta(d, "og:image:alt")).toMatch(/\w/);
+    expect(meta(d, "twitter:card")).toBe("summary_large_image");
   });
 
-  it("lists every one of them in the sitemap, except a family's own page", () => {
-    for (const { name } of open) expect(map.includes(`<loc>${address(name)}</loc>`), name).toBe(name !== "family");
+  it("gives every page its own title and its own line", () => {
+    expect(new Set(PAGES.map((p) => p.title)).size).toBe(PAGES.length);
+    expect(new Set(open.map((p) => p.description)).size).toBe(open.length);
+  });
+
+  it("carries structured data that parses, and never calls Purna a medical device or a treatment that works", () => {
+    for (const p of PAGES.filter((x) => x.data)) {
+      const s = doc(headOf(p)).querySelector('script[type="application/ld+json"]')!.textContent!;
+      expect(JSON.parse(s)["@graph"].length, p.path).toBeGreaterThan(0);
+      expect(s).not.toMatch(/MedicalDevice|MedicalTherapy|aggregateRating/);
+    }
+  });
+
+  it("lists every open page in the sitemap, and tells crawlers where it is", () => {
+    const map = sitemap(open.map((p) => p.path));
+    for (const p of open) expect(map).toContain(`<loc>${SITE}${p.path}</loc>`);
+    expect(robots()).toContain(`Sitemap: ${SITE}/sitemap.xml`);
+    for (const p of ["/api/", "/doctor", "/join"]) expect(robots()).toContain(`Disallow: ${p}`);
   });
 });

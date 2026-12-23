@@ -1,132 +1,300 @@
-// The family dashboard's tools against a fake server: share and stop sharing, invite, import, delete.
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+// What a family can do on their page, against a fake server: say what they noticed, share with the therapist, invite,
+// set a reminder, take everything away, and delete it.
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { qrPath } from "@/components/family/qr";
 import { clearKey, setKey } from "@/lib/api";
-import { logLine } from "../../Assets/Scripts/Core/Report";
-import { toCard } from "@/lib/session";
-import type { SessionJson } from "@/lib/types";
+import { dayKey, daysFrom } from "@/lib/family";
+import type { Me } from "@/lib/types";
 import { Family } from "@/pages/Family";
-import demoJson from "../web/public/demo/sessions.json";
+import { logLine } from "../../Assets/Scripts/Core/Report";
+import { demo, fakeServer, json, KEY, meOf, opened, press, refusal, roundsUntil, tabLink, TOKEN, type Call } from "./fake-family";
 import { setReducedMotion } from "./setup";
 
-const demo = demoJson as unknown as SessionJson[];
-const sorted = demo.slice().sort((a, b) => b.startedAt.localeCompare(a.startedAt));
-const KEY = "K".repeat(43);
+const rounds = roundsUntil(1), today = dayKey(new Date()), yesterday = dayKey(daysFrom(new Date(), -1));
+const me = (over: Partial<Me> = {}) => () => meOf(rounds, over);
+const puts = (calls: Call[]) => calls.filter((c) => c.method === "PUT").map((c) => c.body);
+const tile = (name: string) => screen.getByRole("button", { name });
+const pressed = (name: string) => tile(name).getAttribute("aria-pressed") === "true";
+const said = () => document.getElementById("noticed-said")!.textContent;
+async function open(at = "") {
+  history.replaceState(null, "", "/family" + at);
+  const page = render(<Family />);
+  if (at) await screen.findByRole("heading", { level: 1 });
+  else await opened();
+  return page;
+}
 
-type Call = { method: string; path: string; auth: string | null; body: unknown };
+beforeEach(() => { localStorage.clear(); setKey(KEY); setReducedMotion(true); });
+afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); setReducedMotion(false); localStorage.clear(); });
 
-function fakeServer(over: Partial<Record<string, (c: Call) => Response>> = {}) {
-  const calls: Call[] = [];
-  const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { "content-type": "application/json" } });
-  const routes: Record<string, (c: Call) => Response> = {
-    "GET /api/v1/me": () => json({ patient: { name: "Nani" }, sessions: sorted.map(toCard), notes: [], shares: [] }),
-    "POST /api/v1/me/shares": () => json({ id: "sh_1", token: "T".repeat(43), expiresAt: "2026-12-10T00:00:00.000Z" }, 201),
-    "DELETE /api/v1/me/shares/sh_1": () => new Response(null, { status: 204 }),
-    "POST /api/v1/me/import": () => json({ sessionId: "s1" }, 201),
-    "DELETE /api/v1/me": (c) => ((c.body as { confirm: string }).confirm === "Nani" ? new Response(null, { status: 204 }) : json({ error: { code: "bad_confirm", message: "Type the name exactly as shown." } }, 400)),
-    ...over,
-  };
-  vi.stubGlobal("fetch", async (url: string, init: RequestInit = {}) => {
-    const method = (init.method ?? "GET").toUpperCase();
-    const path = new URL(url, "https://purna.byharsh.cv").pathname;
-    const c: Call = { method, path, auth: new Headers(init.headers).get("authorization"), body: init.body ? JSON.parse(String(init.body)) : null };
-    calls.push(c);
-    const h = routes[`${method} ${path}`];
-    return h ? h(c) : json({ error: { code: "not_found", message: "Not found" } }, 404);
+describe("What did you notice today?", () => {
+  it("a tap shows at once and saves the whole day with the family's key; another tap takes it back", async () => {
+    const calls = fakeServer(me());
+    await open();
+    fireEvent.click(tile("Left food on one side"));
+    expect(pressed("Left food on one side")).toBe(true);
+    await waitFor(() => expect(said()).toBe("Saved."));
+    expect(calls.find((c) => c.method === "PUT")).toMatchObject({ path: "/me/noticed", auth: `Bearer ${KEY}`, body: { day: today, kinds: ["plate"] } });
+    fireEvent.click(tile("Left food on one side"));
+    expect(pressed("Left food on one side")).toBe(false);
+    await waitFor(() => expect(puts(calls)).toEqual([{ day: today, kinds: ["plate"] }, { day: today, kinds: [] }]));
   });
-  return calls;
-}
 
-async function openDash() {
-  render(<Family />);
-  await screen.findByRole("heading", { name: "Nani’s practice" });
-}
+  it("a few taps in a row go together, and “nothing today” stands alone", async () => {
+    const calls = fakeServer(me());
+    await open();
+    ["Missed pills", "Bumped or knocked something", "Missed words when reading"].map(tile).forEach((b) => fireEvent.click(b));
+    await waitFor(() => expect(puts(calls)).toEqual([{ day: today, kinds: ["bumped", "reading", "pills"] }]));
+    fireEvent.click(tile("Nothing today"));
+    expect([pressed("Nothing today"), pressed("Missed pills")]).toEqual([true, false]);
+    await waitFor(() => expect(puts(calls).pop()).toEqual({ day: today, kinds: ["none"] }));
+    fireEvent.click(tile("Missed pills"));
+    expect(pressed("Nothing today")).toBe(false);
+    await waitFor(() => expect(puts(calls).pop()).toEqual({ day: today, kinds: ["pills"] }));
+  });
 
-describe("Dashboard tools", () => {
-  beforeEach(() => { clearKey(); setKey(KEY); setReducedMotion(true); history.replaceState(null, "", "/family"); });
-  afterEach(() => { vi.unstubAllGlobals(); setReducedMotion(false); clearKey(); });
+  it("yesterday can still be filled in", async () => {
+    const calls = fakeServer(me({ noticed: [{ day: yesterday, kinds: ["dressing"] }] }));
+    await open();
+    expect(pressed("Missed a sleeve or half the face")).toBe(false);
+    fireEvent.click(screen.getByRole("radio", { name: "Yesterday" }));
+    expect(screen.getByRole("heading", { name: "What did you notice yesterday?" })).toBeTruthy();
+    expect(pressed("Missed a sleeve or half the face")).toBe(true);
+    fireEvent.click(tile("Missed pills"));
+    await waitFor(() => expect(puts(calls)).toEqual([{ day: yesterday, kinds: ["dressing", "pills"] }]));
+  });
 
-  it("makes a 7-day doctor link with the family key, lists it, and stops it", async () => {
-    const calls = fakeServer();
-    await openDash();
-    fireEvent.click(screen.getByRole("button", { name: /Share with doctor/ }));
-    const dialog = await screen.findByRole("dialog", { name: "Share with doctor" });
-    fireEvent.click(within(dialog).getByRole("button", { name: "Make a 7-day link" }));
-    await waitFor(() => expect(dialog.querySelector("#share-new")!.textContent).toContain("/doctor#t=" + "T".repeat(43)));
-    const post = calls.find((c) => c.method === "POST" && c.path === "/api/v1/me/shares")!;
-    expect(post.auth).toBe(`Bearer ${KEY}`);
-    expect(post.body).toEqual({ days: 7 });
+  it("offline, the tap stays, says so, survives closing the page, and goes out when the connection is back", async () => {
+    let up = false;
+    const calls = fakeServer(me(), [], { "PUT /me/noticed": (c) => { if (!up) throw new TypeError("offline"); return json(c.body); } });
+    const page = await open();
+    fireEvent.click(tile("Missed pills"));
+    await waitFor(() => expect(said()).toMatch(/^Kept on this device for now/));
+    expect(pressed("Missed pills")).toBe(true);
+    page.unmount();
+    await open();
+    expect(pressed("Missed pills")).toBe(true);
+    up = true;
+    await act(async () => { window.dispatchEvent(new Event("online")); });
+    await waitFor(() => expect(said()).toBe("Saved."));
+    expect(puts(calls).pop()).toEqual({ day: today, kinds: ["pills"] });
+    expect(localStorage.getItem("purna.here")).not.toContain("pills");
+  });
 
-    fireEvent.click(within(dialog).getByRole("button", { name: "Stop sharing" }));
-    await waitFor(() => expect(within(dialog).getByText("Stopped. That link no longer works.")).toBeTruthy());
-    expect(calls.some((c) => c.method === "DELETE" && c.path === "/api/v1/me/shares/sh_1")).toBe(true);
-    expect(within(dialog).queryByRole("button", { name: "Stop sharing" })).toBeNull();
+  it("what waited is added to what someone else said about that day in the meantime", async () => {
+    localStorage.setItem("purna.here", JSON.stringify({ of: KEY.slice(0, 8), unsent: { [today]: { plate: true, none: false } } }));
+    const calls = fakeServer(me({ noticed: [{ day: today, kinds: ["pills"] }] }));
+    await open();
+    await waitFor(() => expect(puts(calls)).toEqual([{ day: today, kinds: ["plate", "pills"] }]));
+  });
+
+  it("a tap the server refuses goes back to the way it was, and says so", async () => {
+    fakeServer(me({ noticed: [{ day: today, kinds: ["plate"] }] }), [], { "PUT /me/noticed": () => refusal("day must be within the last 60 days.", 400, "bad_day") });
+    await open();
+    fireEvent.click(tile("Missed pills"));
+    expect(pressed("Missed pills")).toBe(true);
+    await waitFor(() => expect(said()).toMatch(/^That didn’t save/));
+    expect([pressed("Missed pills"), pressed("Left food on one side")]).toEqual([false, true]);
+  });
+
+  it("when the server is busy it waits instead of giving up", async () => {
+    fakeServer(me(), [], { "PUT /me/noticed": () => refusal("Too many tries", 429, "slow_down") });
+    await open();
+    fireEvent.click(tile("Missed pills"));
+    await waitFor(() => expect(said()).toMatch(/^Kept on this device/));
+    expect(pressed("Missed pills")).toBe(true);
+  });
+
+  it("counts days over two weeks, and never adds them up into a score", async () => {
+    fakeServer(me({ noticed: [{ day: today, kinds: ["plate", "pills"] }, { day: yesterday, kinds: ["plate"] }] }));
+    await open();
+    expect([...document.querySelectorAll("#noticed-lately li")].map((l) => l.textContent)).toEqual(["Left food on one side: 2 days", "Missed pills: 1 day"]);
+    expect(document.getElementById("noticed")!.textContent).toContain("not a test");
+  });
+});
+
+describe("The therapist", () => {
+  it("makes a 7-day link with a code to scan, keeps it on this device to show again, and stops it", async () => {
+    const calls = fakeServer(me());
+    await open("#therapist");
+    fireEvent.click(screen.getByRole("button", { name: "Make a link" }));
+    const url = `${location.origin}/doctor#t=${TOKEN}`;
+    await waitFor(() => expect(document.querySelector("#share-new .linkbox")!.textContent).toBe(url));
+    expect(calls.find((c) => c.path === "/me/shares")).toMatchObject({ method: "POST", auth: `Bearer ${KEY}`, body: { days: 7 } });
+    expect(document.querySelector("#share-new [data-qr]")!.getAttribute("d")).toBe(qrPath(url).d);
+    const wa = decodeURIComponent(screen.getByRole("link", { name: "WhatsApp" }).getAttribute("href")!);
+    expect(wa).toContain("https://wa.me/?text=Here are Nani’s practice rounds with Purna.");
+    expect(wa.endsWith(url)).toBe(true);
+    expect(screen.getByRole("link", { name: "Email" }).getAttribute("href")).toMatch(/^mailto:\?subject=Nani/);
+    // Away and back: it's still there to show at the appointment.
+    await press(tabLink("Today"));
+    await press(tabLink("Therapist"));
+    expect(document.querySelector("#share-new .linkbox")!.textContent).toBe(url);
+    fireEvent.click(screen.getByRole("button", { name: "Stop" }));
+    expect(await screen.findByText("Stopped. That link no longer works.")).toBeTruthy();
+    expect(calls.some((c) => c.method === "DELETE" && c.path === "/me/shares/sh_1")).toBe(true);
+    expect(document.getElementById("share-new")).toBeNull();
+    expect(localStorage.getItem("purna.here")).not.toContain(TOKEN);
+  });
+
+  it("a link made on another phone can be stopped here, but its address isn't known here", async () => {
+    fakeServer(me({ shares: [{ id: "sh_1", createdAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 3 * 86400000).toISOString() }] }));
+    await open("#therapist");
+    expect(document.getElementById("share-list")!.textContent).toContain("Made on another device");
+    expect(document.getElementById("share-new")).toBeNull();
+    expect(screen.getByRole("button", { name: "Stop" })).toBeTruthy();
   });
 
   it("shows the server's words when a link can't be made", async () => {
-    fakeServer({ "POST /api/v1/me/shares": () => new Response(JSON.stringify({ error: { code: "x", message: "Too many links. Stop one first." } }), { status: 429 }) });
-    await openDash();
-    fireEvent.click(screen.getByRole("button", { name: /Share with doctor/ }));
-    const dialog = await screen.findByRole("dialog", { name: "Share with doctor" });
-    fireEvent.click(within(dialog).getByRole("button", { name: "Make a 7-day link" }));
-    expect(await within(dialog).findByText("Too many links. Stop one first.")).toBeTruthy();
+    fakeServer(me(), [], { "POST /me/shares": () => refusal("Too many links. Stop one first.", 429) });
+    await open("#therapist");
+    fireEvent.click(screen.getByRole("button", { name: "Make a link" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("Too many links. Stop one first.");
   });
 
-  it("gives an invite link that carries the key in the fragment, never the query", async () => {
-    fakeServer();
-    await openDash();
-    fireEvent.click(screen.getByRole("button", { name: /Invite family/ }));
-    const dialog = await screen.findByRole("dialog", { name: "Invite family" });
-    const link = dialog.querySelector("#invite-link")!.textContent!;
+  it("their notes are a thread, the newest is on Today, and a new one is marked until it's been read", async () => {
+    const notes = [{ id: "b", text: "Try two rounds on Friday.", createdAt: new Date(Date.now() - 3600_000).toISOString() }, { id: "a", text: "A good start.", createdAt: new Date(Date.now() - 9 * 86400000).toISOString() }];
+    fakeServer(me({ notes }));
+    await open();
+    expect(document.querySelector("#new-note blockquote")!.textContent).toBe("Try two rounds on Friday.");
+    expect(tabLink("Therapist").textContent).toContain("A note from the therapist");
+    await press(tabLink("Therapist"));
+    expect([...document.querySelectorAll("#notes .note p")].map((p) => p.textContent)).toEqual(notes.map((n) => n.text));
+    await press(tabLink("Today"));
+    expect(tabLink("Therapist").textContent).toBe("Therapist");
+  });
+
+  it("the round they chose next is said beside Start", async () => {
+    fakeServer(me({ plan: { preset: "easy", hintDelayS: 4, setAt: new Date().toISOString(), side: "L" } }));
+    await open();
+    expect(document.getElementById("plan-note")!.textContent).toBe("The therapist chose your next round: Easy, a hint after 4 s.");
+  });
+
+  it("questions for the visit: tick some and copy only those", async () => {
+    const writeText = vi.fn(async (_: string) => {});
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+    fakeServer(me());
+    await open("#therapist");
+    fireEvent.click(screen.getByRole("button", { name: "Copy all five" }));
+    await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
+    expect(writeText.mock.calls[0][0].split("\n")).toHaveLength(5);
+    fireEvent.click(screen.getByLabelText("When will you test again?"));
+    fireEvent.click(screen.getByLabelText("Is it neglect, a problem with the visual field, or both?"));
+    fireEvent.click(document.querySelector("#ask button")!);
+    await waitFor(() => expect(writeText).toHaveBeenLastCalledWith("Is it neglect, a problem with the visual field, or both?\nWhen will you test again?"));
+  });
+});
+
+describe("The family", () => {
+  /** What the page hands to the browser's downloads. */
+  function downloads() {
+    const files: { name: string; text: Promise<string>; type: string }[] = [];
+    let blob: Blob;
+    vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: (b: Blob) => { blob = b; return "blob:x"; }, revokeObjectURL: () => {} }));
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) { files.push({ name: this.download, type: blob.type, text: new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.readAsText(blob); }) }); });
+    return files;
+  }
+
+  it("gives an invite that carries the key after the #, never where a server could see it, as a link and a code", async () => {
+    fakeServer(me());
+    await open("#family");
+    fireEvent.click(screen.getByRole("button", { name: "Show the invite" }));
+    const dialog = await screen.findByRole("dialog", { name: "Invite family" }), link = dialog.querySelector("#invite-link .linkbox")!.textContent!;
     expect(link).toBe(`${location.origin}/join#k=${KEY}`);
     expect(link).not.toContain("?");
+    expect(within(dialog).getByRole("img", { name: /opens this page on another phone/ })).toBeTruthy();
+  });
+
+  it("makes a reminder for the days and time they pick, on this device", async () => {
+    const calls = fakeServer(me()), files = downloads();
+    await open("#family");
+    fireEvent.click(screen.getByRole("checkbox", { name: "Friday" }));       // Monday, Wednesday and Friday to begin with
+    fireEvent.change(screen.getByLabelText("Time"), { target: { value: "18:30" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add to my calendar" }));
+    expect(files[0]).toMatchObject({ name: "purna.ics", type: "text/calendar;charset=utf-8" });
+    const ics = await files[0].text;
+    expect(ics).toContain("RRULE:FREQ=WEEKLY;BYDAY=MO,WE\r\n");
+    expect(ics).toMatch(/DTSTART:\d{8}T183000\r\n/);
+    expect(ics).toContain(`URL:${location.origin}/play`);
+    expect(document.getElementById("remind-said")!.textContent).toMatch(/calendar file is ready/);
+    for (const d of ["Monday", "Wednesday"]) fireEvent.click(screen.getByRole("checkbox", { name: d }));
+    fireEvent.click(screen.getByRole("button", { name: "Add to my calendar" }));
+    expect(document.getElementById("remind-said")!.textContent).toBe("Pick at least one day.");
+    expect(files).toHaveLength(1);
+    expect(calls.every((c) => c.method === "GET")).toBe(true);
+  });
+
+  it("downloads everything: a spreadsheet of every day, or every detail of every round", async () => {
+    const calls = fakeServer(me({ noticed: [{ day: today, kinds: ["plate", "pills"] }], notes: [{ id: "n", text: "A good start.", createdAt: new Date().toISOString() }] }), rounds), files = downloads();
+    await open("#family");
+    fireEvent.click(screen.getByRole("button", { name: "Spreadsheet (CSV)" }));
+    const csv = await files[0].text;
+    expect(files[0].name).toBe(`purna-nani-${today}.csv`);
+    expect(csv.trimEnd().split("\r\n")).toHaveLength(1 + 9 + 1 + 1);
+    expect(csv).toContain("Left food on one side; Missed pills");
+    fireEvent.click(screen.getByRole("button", { name: "Every detail (JSON)" }));
+    await waitFor(() => expect(files).toHaveLength(2));
+    const all = JSON.parse(await files[1].text);
+    expect(all.rounds.map((s: { sessionId: string }) => s.sessionId)).toEqual(rounds.map((s) => s.sessionId));
+    expect(all.noticed).toEqual([{ day: today, kinds: ["plate", "pills"] }]);
+    expect(calls.filter((c) => c.path.startsWith("/me/sessions/"))).toHaveLength(9);
+    expect(JSON.stringify(all)).not.toContain(KEY);
   });
 
   it("imports a Logger line, refuses anything else, and reloads", async () => {
-    const calls = fakeServer();
-    await openDash();
+    const calls = fakeServer(me());
+    await open("#family");
     fireEvent.click(screen.getByRole("button", { name: "Add a round by hand" }));
-    const dialog = await screen.findByRole("dialog", { name: "Add a round by hand" });
-    const box = within(dialog).getByLabelText("Session line");
-
+    const dialog = await screen.findByRole("dialog", { name: "Add a round by hand" }), box = within(dialog).getByLabelText("Session line");
     fireEvent.change(box, { target: { value: "hello" } });
     fireEvent.click(within(dialog).getByRole("button", { name: "Import" }));
-    expect(await within(dialog).findByText(/doesn't look like a Purna session/)).toBeTruthy();
-    expect(calls.some((c) => c.path === "/api/v1/me/import")).toBe(false);
-
-    const before = calls.filter((c) => c.path === "/api/v1/me").length;
+    expect(await within(dialog).findByText(/doesn’t look like a Purna session/)).toBeTruthy();
+    expect(calls.some((c) => c.path === "/me/import")).toBe(false);
+    const before = calls.filter((c) => c.path === "/me").length;
     fireEvent.change(box, { target: { value: "12:01:03 " + logLine(demo[0]) } });
     fireEvent.click(within(dialog).getByRole("button", { name: "Import" }));
-    expect(await within(dialog).findByText("Imported ✓")).toBeTruthy();
-    const imp = calls.find((c) => c.path === "/api/v1/me/import")!;
-    expect((imp.body as { session: SessionJson }).session.sessionId).toBe(demo[0].sessionId);
-    expect(calls.filter((c) => c.path === "/api/v1/me").length).toBe(before + 1);
+    expect(await within(dialog).findByText("Imported")).toBeTruthy();
+    expect(calls.find((c) => c.path === "/me/import")!.body.session.sessionId).toBe(demo[0].sessionId);
+    expect(calls.filter((c) => c.path === "/me").length).toBe(before + 1);
   });
 
-  it("deletes only with the exact name, then goes back to the code form with a plain message", async () => {
-    const calls = fakeServer();
-    await openDash();
-    fireEvent.click(screen.getByRole("button", { name: /Delete everything/ }));
-    const dialog = await screen.findByRole("dialog", { name: "Delete everything?" });
-    const input = within(dialog).getByLabelText("Type “Nani” to confirm");
-
+  it("deletes only with the exact name, then goes back to the code form with nothing left on the device", async () => {
+    const calls = fakeServer(me());
+    await open("#family");
+    fireEvent.click(screen.getByRole("button", { name: "Delete everything" }));
+    const dialog = await screen.findByRole("dialog", { name: "Delete everything?" }), input = within(dialog).getByLabelText("Type “Nani” to confirm");
     fireEvent.change(input, { target: { value: "nani" } });
     fireEvent.click(within(dialog).getByRole("button", { name: "Delete everything" }));
     expect(await within(dialog).findByText("Type the name exactly as shown.")).toBeTruthy();
-
     fireEvent.change(input, { target: { value: "Nani" } });
     fireEvent.click(within(dialog).getByRole("button", { name: "Delete everything" }));
-    expect(await screen.findByText(/Everything is deleted/)).toBeTruthy();
-    expect(calls.filter((c) => c.method === "DELETE" && c.path === "/api/v1/me").map((c) => c.body)).toEqual([{ confirm: "nani" }, { confirm: "Nani" }]);
+    expect(await screen.findByText(/^Everything is deleted/)).toBeTruthy();
+    expect(calls.filter((c) => c.method === "DELETE" && c.path === "/me").map((c) => c.body)).toEqual([{ confirm: "nani" }, { confirm: "Nani" }]);
     expect(localStorage.length).toBe(0);
+    expect(location.hash).toBe("");
   });
 
-  it("signing out forgets the key on this device only", async () => {
-    const calls = fakeServer();
-    await openDash();
-    fireEvent.click(screen.getByRole("button", { name: /Sign out here/ }));
-    expect(await screen.findByText(/Signed out on this device/)).toBeTruthy();
+  it("signing out forgets the page on this device only", async () => {
+    const calls = fakeServer(me());
+    await open("#therapist");
+    fireEvent.click(screen.getByLabelText("When will you test again?"));
+    expect(localStorage.getItem("purna.here")).toContain("ask");
+    await press(tabLink("Family"));
+    fireEvent.click(screen.getByRole("button", { name: "Sign out on this device" }));
+    expect(await screen.findByText(/^Signed out on this device/)).toBeTruthy();
     expect(localStorage.length).toBe(0);
     expect(calls.every((c) => c.method === "GET")).toBe(true);
+  });
+
+  it("another family on this device never sees what this one left behind", async () => {
+    fakeServer(me());
+    await open("#therapist");
+    fireEvent.click(screen.getByRole("button", { name: "Make a link" }));
+    await waitFor(() => expect(localStorage.getItem("purna.here")).toContain(TOKEN));
+    clearKey();
+    setKey("Z".repeat(43));
+    const { readHere } = await import("@/lib/here");
+    expect(readHere()).toEqual({});
   });
 });

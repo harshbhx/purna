@@ -1,0 +1,52 @@
+// The What's new page. Write what a person will notice, not how it was built.
+export interface Update { day: string; when: string; title: string; items: { t: string; b: string }[]; link?: { href: string; words: string } }
+
+export const UPDATES: Update[] = [
+  {
+    day: "2026-12-23", when: "23 December 2026", title: "A flower for every round",
+    items: [
+      { t: "Every round grows a flower.", b: "One petal for each one they found, in the direction it stood. The empty petals show which side to practise." },
+      { t: "Pick what’s on the table.", b: "Clay lamps, daisies, teacups, apples or biscuits. The round and the results stay the same." },
+      { t: "See his home the way he does.", b: "The home page opens on his plate. Turn it, and the view pulls back over the whole house, with his left side in the dark." },
+      { t: "A new page for the family.", b: "This week at a glance, a garden of every round, and a place to tap what you noticed at home today." },
+      { t: "A new page for therapists.", b: "What changed, in plain words with the numbers behind them, every search played back, and a progress note ready to copy." },
+      { t: "The side they miss, on the first screen.", b: "Left or right, before you press Start." },
+      { t: "The whole round inside a headset.", b: "Choose, learn, look and see your flower without taking it off. Played in Meta’s simulator, not on a real headset yet." },
+      { t: "English first.", b: "Spanish, French, Portuguese and Hindi are one tap away, behind the globe." },
+      { t: "A black patch is gone.", b: "On rare tables a dark patch could cover a lamp. It can’t any more." },
+    ],
+  },
+  {
+    day: "2026-12-22", when: "22 December 2026", title: "Turn with your head",
+    items: [
+      { t: "The table follows your face.", b: "Switch on the camera on a laptop, turn your head, and the view turns with you. The picture never leaves your device." },
+      { t: "One thing on the screen at a time.", b: "A real table and a Start button. The first time, three lamps teach the rule." },
+      { t: "Tell me when it’s ready.", b: "Leave an email for your headset or glasses, and get one message when Purna works on them." },
+      { t: "Faster on slow phones.", b: "The words come first, and the table settles to what the phone can draw." },
+    ],
+  },
+  { day: "2026-12-18", when: "18 December 2026", title: "Purna opens in a headset", items: [{ t: "On your own table, in the headset’s browser.", b: "Built for Meta Quest 3 and Android XR, and played in Meta’s simulator. Not tried on a real headset yet." }], link: { href: "/devices", words: "Where Purna runs" } },
+  {
+    day: "2026-12-07", when: "7 December 2026", title: "The hackathon version",
+    items: [{ t: "Top 10 of 212 entries.", b: "Purna was entered in Learn AR with SPECS, a contest by Devpost and Snap. That version is kept, whole and working." }, { t: "A one-page report.", b: "Print it, or save it as a PDF, for the next appointment." }],
+    link: { href: "/hackathon", words: "See Purna as it was that day" },
+  },
+  {
+    day: "2026-12-04", when: "4 December 2026", title: "What the experts said, built in",
+    items: [
+      { t: "Whole and broken differ only in shape.", b: "Never in colour, so a round tests attention and not colour vision." },
+      { t: "Found before the bell, and after it.", b: "Counted apart, so waiting for the bell can’t look like progress." },
+      { t: "A safer start.", b: "A steady chair with a back first, and what to do if someone leans to one side." },
+    ],
+    link: { href: "/about#feedback", words: "Everything they said, and what changed" },
+  },
+  {
+    day: "2026-11-30", when: "30 November 2026", title: "Hints that fit the person",
+    items: [
+      { t: "A twenty-second sound check.", b: "It finds out whether a bell from the missed side can be heard in the right place." },
+      { t: "A wait that follows their pace.", b: "And the therapist can choose the bell, the light, or both, and how loud." },
+      { t: "Checked against a missing visual field.", b: "A simulated player with a field cut, and no neglect, isn’t read as neglect." },
+    ],
+  },
+  { day: "2026-11-28", when: "28 November 2026", title: "The first Purna", items: [{ t: "A table of clay lamps.", b: "In the simulator for Snap’s glasses and in the browser, with a page for the family and a link for the therapist." }] },
+];

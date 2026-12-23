@@ -17,10 +17,10 @@ export function Feel({ t, comfort, onFelt, onSee }: { t: PlayText; comfort: Comf
   }
   return (
     <Over id="comfort-card">
-      <h2 id="feel-h" tabIndex={-1} className="display m-0 text-[clamp(32px,4.6vw,50px)] leading-tight text-balance outline-none">{t.feelH}</h2>
+      <h2 id="feel-h" tabIndex={-1} className="display m-0 text-[clamp(36px,5vw,60px)] leading-tight text-balance outline-none">{t.feelH}</h2>
       <div role="group" aria-labelledby="feel-h" className="mt-3 flex w-full max-w-[44rem] flex-col gap-3 sm:flex-row">
         {(["fine", "tired", "dizzy"] as Comfort[]).map((c) => (
-          <Button key={c} id={`comfort-${c}`} variant="night" className="h-auto min-h-[84px] flex-1 gap-4 rounded-2xl bg-black/45 px-5 text-[22px] whitespace-normal sm:min-h-[150px] sm:flex-col sm:gap-3 [&_svg]:size-11 sm:[&_svg]:size-14" onClick={() => onFelt(c)}>
+          <Button key={c} id={`comfort-${c}`} variant="night" className="h-auto min-h-[88px] flex-1 gap-4 rounded-3xl bg-[rgb(59_31_88/0.75)] px-5 text-[24px] whitespace-normal hover:border-marigold hover:bg-marigold hover:text-[#2a1140] sm:min-h-[190px] sm:flex-col sm:gap-4 [&_svg]:size-12 sm:[&_svg]:size-[72px]" onClick={() => onFelt(c)}>
             <Face feel={c} />{t[c]}
           </Button>
         ))}

@@ -1,9 +1,8 @@
 // The language and words every public page shares, and the frame around them: header, main, footer.
 import { createContext, startTransition, StrictMode, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { createRoot } from "react-dom/client";
-import { getLang, saveLang, type Lang } from "@/lib/lang";
+import { createRoot, hydrateRoot } from "react-dom/client";
+import { getLang, keepLinkLang, saveLang, type Lang } from "@/lib/lang";
 import { en, loadText, type SiteText } from "@/lib/site-text";
-import { cn } from "@/lib/utils";
 import { SiteFooter } from "./footer";
 import { SiteHeader, type NavId } from "./header";
 
@@ -19,17 +18,21 @@ export function SiteProvider({ first, children }: { first?: { lang: Lang; text: 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
-/** Puts a page on screen in the visitor's language. It renders as a transition, so React works in small slices and a
- *  long page never blocks a slow phone. */
+/** Puts a page on screen in the visitor's language. A page drawn ahead of time (src/prerender.tsx) is taken over where it
+ *  stands. Anything else renders as a transition, so React works in small slices and a long page never blocks a slow phone. */
 export function mountSite(page: ReactNode): void {
-  void loadText(getLang()).then((first) => {
-    const root = createRoot(document.getElementById("root")!);
-    startTransition(() => root.render(<StrictMode><SiteProvider first={first}>{page}</SiteProvider></StrictMode>));
+  keepLinkLang();
+  const root = document.getElementById("root")!, lang = getLang();
+  const tree = (first?: { lang: Lang; text: SiteText }) => <StrictMode><SiteProvider first={first}>{page}</SiteProvider></StrictMode>;
+  if (lang === "en" && root.hasChildNodes()) { startTransition(() => { hydrateRoot(root, tree()); }); return; }
+  void loadText(lang).then((first) => {
+    startTransition(() => createRoot(root).render(tree(first)));
+    document.documentElement.removeAttribute("data-wait");           // set by public/theme.js when the drawn page isn't in their language
   });
 }
 
-/** Pages are drawn after they load, so by the time a section exists the browser has stopped looking for the "#section" in
- *  the address. This goes there: once the page is up, and again if the right letters arrive and move things. */
+/** Some pages are drawn after they load, so by the time a section exists the browser has stopped looking for the "#section"
+ *  in the address. This goes there: once the page is up, and again if the right letters arrive and move things. */
 function useSection() {
   useEffect(() => {
     const id = location.hash.slice(1), go = () => document.getElementById(id)?.scrollIntoView?.({ behavior: "instant" });
@@ -44,15 +47,16 @@ function useSection() {
   }, []);
 }
 
-/** `over`: the page starts under the header, with a dark picture (the home page). `plain`: no closing picture. */
-export function SiteFrame({ at, over = false, plain = false, children }: { at?: NavId; over?: boolean; plain?: boolean; children: ReactNode }) {
+/** `plain`: no closing invitation. `english`: a page for professionals, written in English only. `film`: the page opens with
+ *  the film, and the header lies on top of it. */
+export function SiteFrame({ at, plain = false, english = false, film = false, children }: { at?: NavId; plain?: boolean; english?: boolean; film?: boolean; children: ReactNode }) {
   const { t, lang } = useSite();
   useSection();
   return (
     <div lang={lang}>
-      <a href="#main" className="sr-only z-[60] rounded-xl bg-card px-4 py-3 font-semibold text-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3">{t.nav.skip}</a>
-      <SiteHeader at={at} over={over} />
-      <main id="main" tabIndex={-1} className={cn("outline-none", over && "-mt-[69px] md:-mt-[77px]")}>{children}</main>
+      <a href="#main" className="sr-only z-[60] rounded-full bg-primary px-6 py-3.5 font-semibold text-primary-foreground no-underline focus:not-sr-only focus:fixed focus:top-4 focus:left-4">{t.nav.skip}</a>
+      <SiteHeader at={at} film={film} />
+      <main id="main" tabIndex={-1} lang={english ? "en" : undefined} className="outline-none">{children}</main>
       <SiteFooter plain={plain} />
     </div>
   );

@@ -1,0 +1,60 @@
+// Every page of the site: its address, its name in a search result, and the line under it. The heads of the HTML files, the
+// sitemap and robots.txt are all made from this one list (scripts/site.ts), so nothing is written twice.
+import { FACTS, REPO, SITE } from "../web/src/lib/facts";
+import { en } from "../web/src/lib/site-text/en";
+
+export interface Page {
+  /** The HTML file in web/, and the address it's served at. */
+  file: string; path: string;
+  title: string; description?: string;
+  /** Private views and dead ends stay out of search engines and the sitemap. */
+  hidden?: boolean;
+  /** The picture a shared link shows: public/og/<card>.jpg, and its words. */
+  card?: string; cardAlt?: string;
+  /** Pictures the first screen can't do without, in the two widths they come in (`-s` is the smaller), as its <img> asks for them. */
+  preload?: { src: string; widths: [number, number]; sizes: string }[];
+  /** Drawn ahead of time, so its words are in the HTML (web/src/prerender.tsx). */
+  drawn?: boolean;
+  /** Structured data for search engines. */
+  data?: object[];
+  /** For a guide: the days it was first written and last checked. */
+  article?: { published: string; changed: string };
+}
+
+export const ORG = {
+  "@type": "Organization", "@id": `${SITE}/#purna`, name: "Purna", url: `${SITE}/`, logo: `${SITE}/icon-512.png`, slogan: en.tagline,
+  description: "Free practice for people who stop noticing one side of the world after a stroke.", founder: { "@type": "Person", name: "Harsh Bhanushali" }, sameAs: [REPO, FACTS.video],
+};
+/** Where a page sits: crumbs("Guides", "/guides"), or crumbs("Guides", "/guides", "What is spatial neglect?", "/guides/what-is-spatial-neglect"). */
+export const crumbs = (...trail: string[]) => ({
+  "@type": "BreadcrumbList",
+  itemListElement: ["Purna", "/", ...trail].flatMap((name, i, all) => (i % 2 ? [] : [{ "@type": "ListItem", position: i / 2 + 1, name, item: SITE + all[i + 1] }])),
+});
+
+export const PAGES: Page[] = [
+  {
+    file: "index.html", path: "/", title: "Purna: practice for the side they miss after a stroke", drawn: true, card: "home", cardAlt: "Purna. He left half his plate. He wasn’t full.", preload: [{ src: "/media/story/rest", widths: [900, 1700], sizes: "(min-width: 900px) 80vw, 150vw" }],
+    description: "After a stroke, many people stop noticing one side of the world. Purna is a few minutes of practice a day, at home, on the phone or laptop you already have. Free.",
+    data: [
+      ORG, { "@type": "WebSite", "@id": `${SITE}/#site`, name: "Purna", url: `${SITE}/`, publisher: { "@id": `${SITE}/#purna` }, inLanguage: ["en", "es", "fr", "pt", "hi"] },
+      { "@type": "WebApplication", name: "Purna", url: `${SITE}/play`, applicationCategory: "HealthApplication", operatingSystem: "Any modern browser", offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, isAccessibleForFree: true, description: "Practice for noticing the side a person misses after a stroke. A practice tool, not a medical device." },
+      { "@type": "FAQPage", mainEntity: en.faq.list.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+    ],
+  },
+  { file: "for-families.html", path: "/for-families", title: "For families: what helps when they stop noticing one side", drawn: true, card: "families", cardAlt: "Purna for families. They aren’t ignoring you.", description: "Food left on half the plate, a shoulder that catches the door. What helps at home today, how to practise together, and what you’ll see after each round.", data: [crumbs("For families", "/for-families")] },
+  { file: "for-therapists.html", path: "/for-therapists", title: "For therapists: home practice for spatial neglect you can see", drawn: true, card: "therapists", cardAlt: "Purna for therapists. See how they search when you’re not there.", description: "Every search played back, both kinds of neglect kept apart, what the hint changed, and the next round set by you. Free, with no account and nothing to install.", data: [crumbs("For therapists", "/for-therapists")] },
+  { file: "science.html", path: "/science", title: "The science: what’s known about neglect, and what isn’t", drawn: true, card: "science", cardAlt: "Purna. What we know, and what nobody knows yet.", description: "What spatial neglect is, what a round measures, what the research says about practice, and where Purna stops. A source behind every claim.", data: [crumbs("Science", "/science")] },
+  { file: "devices.html", path: "/devices", title: "Where Purna runs: phone, tablet, laptop, and soon headsets", drawn: true, card: "devices", cardAlt: "Purna. Today on the screen you have, next on your own table.", description: "Ready today in any modern browser. Coming to Meta Quest 3 and 3S, Snap SPECS, Samsung Galaxy XR and Meta VR Glasses.", data: [crumbs("Devices", "/devices")] },
+  { file: "about.html", path: "/about", title: "About Purna: who makes it, and who told us what was wrong", drawn: true, card: "about", cardAlt: "Purna means whole.", description: "Purna means whole. Who makes it, what it holds to, and what 29 researchers and clinicians said about it.", data: [ORG, crumbs("About", "/about")] },
+  { file: "updates.html", path: "/updates", title: "What’s new in Purna", drawn: true, card: "home", cardAlt: "Purna. Practice for the side they miss.", description: "Every change people can see, newest first.", data: [crumbs("What’s new", "/updates")] },
+  { file: "brand.html", path: "/brand", title: "Brand and press: the Purna logo, colours and facts", drawn: true, card: "brand", cardAlt: "Purna’s flower, eight petals, the left four lit.", description: "The logo to download, the colours, the type, how Purna talks, screenshots, and facts for anyone writing about it.", data: [crumbs("Brand and press", "/brand")] },
+  { file: "play.html", path: "/play", title: "Start a round of Purna", card: "play", cardAlt: "Clay lamps on a dark table. Some are lit, two are broken.", description: "Find the whole lamps and leave the broken ones, on both sides of the table. A couple of minutes, on any phone, tablet or laptop. Free, no account." },
+  { file: "family.html", path: "/family", title: "Your family’s page: Purna", card: "families", cardAlt: "Purna for families.", description: "One flower and one plain sentence after every round, for the whole family. Open your page with the code from your headset, or see an example." },
+  { file: "guides.html", path: "/guides", title: "Spatial neglect after a stroke: plain guides for families | Purna", drawn: true, card: "families", cardAlt: "Purna for families.", description: "Why half the plate is left, how to help at home, what to ask the therapist. Short, plain answers about spatial neglect, each with its sources.", data: [ORG, crumbs("Guides", "/guides")] },
+  { file: "docs.html", path: "/docs", title: "Help centre: safety, first steps, your data | Purna", drawn: true, card: "home", cardAlt: "Purna. Practice for the side they miss.", description: "Safety first, a page for families and one for therapists, what the numbers mean, and how your data is kept and deleted.", data: [crumbs("Help", "/docs")] },
+  { file: "xr.html", path: "/xr", title: "Purna in a headset: an early version", card: "devices", cardAlt: "Purna. Next, on your own table.", description: "A round of Purna on your own table, in your headset’s browser. Nothing to install. Still being tested, on Meta Quest and Android XR." },
+  { file: "install.html", path: "/install", title: "Open Purna’s Lens in Lens Studio", card: "devices", cardAlt: "Purna. Next, on your own table.", description: "One command downloads the Purna Lens and opens it in Lens Studio on a Mac or Windows. What it downloads and changes, listed before you run it." },
+  { file: "doctor.html", path: "/doctor", title: "Therapist’s page: Purna", hidden: true },
+  { file: "join.html", path: "/join", title: "Joining a family’s page: Purna", hidden: true },
+  { file: "404.html", path: "/404", title: "Page not found: Purna", hidden: true, drawn: true },
+];

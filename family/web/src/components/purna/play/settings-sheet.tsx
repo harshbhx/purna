@@ -2,7 +2,7 @@
 // therapist's page. Each change is kept on this device as soon as it's made.
 import { Ear, RotateCcw } from "lucide-react";
 import type { ReactNode } from "react";
-import type { XrMode } from "@/components/purna/xr-table";
+import type { XrMode } from "@/components/purna/xr";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -10,6 +10,7 @@ import { OBJECTS, sideWord } from "@/lib/objects";
 import { USUAL, type PlaySettings } from "@/lib/play-settings";
 import { BELL_WORDS, CUE_WORDS } from "@/lib/session";
 import { DWELL_S } from "../../../../../../Assets/Scripts/Core/PurnaTypes";
+import { Things } from "./table-dock";
 import { soundCheckWords, type SoundCheckResult } from "../../../../../../Assets/Scripts/Core/SoundCheck";
 
 type Key = keyof PlaySettings;
@@ -70,7 +71,10 @@ export function SettingsSheet({ open, onOpenChange, value, onChange, live = fals
           )}
           {Pick({ k: "side", title: "Which side is harder to notice?", help: "Left after a stroke on the right side of the brain, which is more common; right after a stroke on the left side. Hints come from this side.", options: [["L", "Left"], ["R", "Right"]] })}
           {Pick({ k: "level", title: "How much to find", help: "Automatic starts at Easy. Two rounds with everything found and no hints go up a step; a hard round goes down one.", options: [["auto", "Automatic"], ["easy", "Easy"], ["standard", "Standard"], ["hard", "Hard"], ["dense", "Dense"]] })}
-          {Pick({ k: "theme", title: "On the table", options: [["lamps", OBJECTS.lamps.label], ["cups", OBJECTS.cups.label], ["apples", OBJECTS.apples.label]] })}
+          <fieldset className="m-0 flex flex-col gap-3 border-0 p-0">
+            <legend className="mb-3 text-[16px] font-semibold">On the table</legend>
+            <Things named name="play-theme" value={value.theme} onChange={(theme) => onChange({ theme })} />
+          </fieldset>
           <div className="flex flex-col gap-6 border-t border-border pt-7">
             <h3 className="m-0 text-[20px]">Hints</h3>
             {Pick({ k: "cueMode", title: "How a hint arrives", help: <>Neglect can affect hearing too. Then a bell from the {sw} may be missed, or heard on the wrong side.{onCheck && " The sound check plays six bells and suggests which to use."}</>, options: [["both", CUE_WORDS.both], ["sound", CUE_WORDS.sound], ["light", CUE_WORDS.light]] })}
@@ -85,7 +89,7 @@ export function SettingsSheet({ open, onOpenChange, value, onChange, live = fals
           <div className="flex flex-col gap-6 border-t border-border pt-7">
             <h3 className="m-0 text-[20px]">Seeing and touching</h3>
             <Tick k="large" id="opt-large" title="Large and clear.">Bigger {ob.many}, more contrast and a louder bell, for people who also see less well.</Tick>
-            <Tick k="dwell" id="opt-dwell" title="Look to light.">{headset ? <>Look at a {ob.one} and hold still for {DWELL_S} seconds instead of pinching.</> : <>Rest the pointer on a {ob.one} for {DWELL_S} seconds instead of tapping.</>} For a weak or shaky hand.</Tick>
+            <Tick k="dwell" id="opt-dwell" title="Look to pick.">{headset ? <>Look at a {ob.one} and hold still for {DWELL_S} seconds instead of pinching.</> : <>Rest the pointer on a {ob.one} for {DWELL_S} seconds instead of tapping.</>} For a weak or shaky hand.</Tick>
             {live && Pick({ k: "view", title: "The picture", help: "The drawing shows the table flat, from above. Each item is a button, for a screen reader or a switch.", options: [["table", "Real table"], ["drawing", "Simple drawing"]] })}
             {!headset && Pick({ k: "hand", title: "Hand they'll use", help: "Each hand can do differently, so the report says which one it was.", options: [["L", "Left hand"], ["R", "Right hand"], ["either", "Either hand"]] })}
           </div>

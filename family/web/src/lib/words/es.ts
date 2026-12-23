@@ -1,0 +1,223 @@
+// Spanish: the family's page, the lines made from a round's numbers, and a round itself.
+import type { Grammar } from "../i18n";
+import type { PlayText } from "../play-text";
+import type { Dict } from "./en";
+import { plural, side, turnOf } from "./say";
+
+/** "cuatro", for a number of days, rounds or questions. */
+const DAYS = ["ningún", "un", "dos", "tres", "cuatro", "cinco", "seis", "siete"];
+const Up = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+export const family: Dict = {
+  // Found and missed, wherever a round is shown
+  left: "Izquierda", right: "Derecha",
+  ofN: (a, b) => `${a} de ${b}`,
+  allFound: "Lo encontró todo, a los dos lados.",
+  found: (l, lt, r, rt) => `Encontró ${l} de ${lt} a la izquierda y ${r} de ${rt} a la derecha.`,
+  felt: (c) => (c === "fine" ? "Se sintió bien" : c === "tired" ? "Sintió cansancio" : "Sintió mareo"),
+  measures: { sides: "Izquierda y derecha", chipped: "Cosas rotas que tocó", order: "Orden de búsqueda", head: "Giró para mirar" },
+  notDiagnosis: "Es el resultado de una práctica, no un diagnóstico. Compártelo con tu terapeuta.",
+  replayAria: (lit, mL, mR, cL, cR) => `La mesa vista desde arriba. Encontró ${lit}, y los números dicen en qué orden. Sin encontrar: ${mL} a la izquierda, ${mR} a la derecha. Cosas rotas que tocó: ${cL} con el hueco a la izquierda, ${cR} con el hueco a la derecha.`,
+  replayLeft: "← Izquierda", replayRight: "Derecha →", replaySeat: "aquí se sienta",
+  attentionAria: (leftPct) => ` La luz cálida sobre la mesa muestra hacia dónde tenía la cabeza: el ${leftPct}\u00a0% del tiempo, hacia la mitad izquierda.`,
+  noSessions: "Todavía no hay rondas",
+  trendAria: (n, l0, l1, r0, r1) => `En ${n} ${plural(n, "ronda", "rondas")}, lo encontrado a la izquierda pasó del ${l0} al ${l1}; a la derecha, del ${r0} al ${r1}.`,
+
+  // The family's page: its frame
+  yourPage: "Tu página",
+  tabs: { today: "Hoy", rounds: "Rondas", therapist: "Terapeuta", family: "Familia" },
+  start: "Empezar una ronda",
+  practiceOf: (name) => `La práctica de ${name}`,
+  example: "Ejemplo", exampleName: "Papá",
+  exampleB: "Este papá es inventado, y sus rondas también. Para empezar tu propia página, haz una ronda y pulsa Guardar.",
+  exampleLeave: "Tengo un código",
+  away: { h: "Ahora mismo no podemos conectar con Purna", b: "Tu página está a salvo. Revisa tu conexión y vuelve a intentarlo.", again: "Volver a intentar" },
+  signedOut: "Sesión cerrada en este dispositivo. Para volver, usa tu enlace de invitación.",
+  deleted: "Todo está borrado. Para empezar de nuevo, haz una ronda y pulsa Guardar.",
+  keyGone: "Este enlace de la familia ya no es válido. Pide a tu familia un enlace de invitación nuevo, o haz una ronda y pulsa Guardar para empezar otra página.",
+  copyThis: "Copia esto:", copied: "Copiado",
+  close: "Cerrar",
+
+  // Today
+  week: {
+    h: "Esta semana",
+    days: (n) => (n >= 7 ? "Práctica todos los días de la semana." : `${Up(DAYS[n])} ${plural(n, "día", "días")} de práctica esta semana.`),
+    first: "El primer pétalo ya brilla.", fresh: "Una semana nueva.", none: "Esta semana aún no hay rondas.", never: "Aquí irá la primera ronda.",
+    each: "Cada día con una ronda enciende un pétalo. Descansar también está bien.",
+    before: (n) => `La semana pasada hubo ${DAYS[n]} ${plural(n, "día", "días")} de práctica. Descansar también está bien.`,
+    few: "Bastan unos minutos, el día que les venga bien a los dos.",
+    neverB: "Haz una, pulsa Guardar, y su flor aparecerá en esta página.",
+    aria: (lit, today) => `${lit ? `Días con una ronda esta semana: ${lit}.` : "Esta semana aún no hay rondas."} Hoy es ${today}.`,
+  },
+  planSet: (level, delay) => `Su terapeuta eligió la próxima ronda: nivel ${level.toLowerCase()}, con una pista a los ${delay} s.`,
+  latest: "La última ronda", firstRound: "La primera ronda", see: "Ver esta ronda",
+  dizzy: "Si hay mareo, es mejor dejarlo por hoy. Si se repite, díselo a su terapeuta.",
+  noticed: {
+    h: { today: "¿Qué has notado hoy?", yesterday: "¿Qué notaste ayer?" },
+    when: { today: "Hoy", yesterday: "Ayer", label: "Qué día" },
+    b: "Toca lo que hayas visto. Su terapeuta lo ve junto a las rondas.", bNobody: "Toca lo que hayas visto. Cuando compartas esta página, su terapeuta lo verá junto a las rondas.",
+    own: "Son notas tuyas, no un examen.",
+    kinds: { plate: "Dejó comida en un lado", bumped: "Chocó con algo o lo tiró", person: "No notó a alguien o algo en ese lado", dressing: "Una manga sin poner, o media cara sin lavar", reading: "Se saltó palabras al leer", pills: "Dejó pastillas sin tomar", none: "Nada" },
+    none: { today: "Hoy, nada", yesterday: "Ayer, nada" },
+    said: { saving: "Guardando…", saved: "Guardado.", kept: "Por ahora se queda en este dispositivo. Se enviará cuando vuelvas a tener conexión.", refused: "No se guardó, así que todo sigue como estaba. Inténtalo de nuevo.", example: "Esto es un ejemplo, así que no se guarda." },
+    lately: "En las últimas dos semanas", days: (n) => `${n} ${plural(n, "día", "días")}`,
+  },
+  tip: { h: "Algo pequeño para hoy", another: "Otra idea" },
+  steps: {
+    h: "Primeros pasos", done: (n, of) => `Llevas ${n} de ${of}`, hide: "Ocultar esta lista", ticked: "hecho",
+    round: "La primera ronda está guardada", roundB: "Su flor está en esta página.", roundYet: "Haz una ronda y guárdala", roundYetB: "Su flor aparecerá en esta página.",
+    share: "Comparte con su terapeuta", shareB: "Un enlace, y no tiene que crear ninguna cuenta.",
+    invite: "Invita a la familia", inviteB: "Hermanos, hermanas, quien eche una mano.",
+    print: "Imprime la hoja de la nevera", printB: "Lo que ayuda, en una página, para quien venga de visita. Está en inglés.",
+    remind: "Pon un recordatorio", remindB: "A la hora que te venga bien, en tu propio calendario.",
+  },
+  newNote: "Una nota de su terapeuta", allNotes: "Todas las notas",
+
+  // Rounds
+  rounds: {
+    h: "Rondas", since: (n, when) => (n === 1 ? "Una ronda por ahora." : `${n} rondas desde el ${when}.`),
+    gardenH: "Cada ronda es una flor", gardenB: "Las más antiguas, primero. Abre una para ver la búsqueda.",
+    next: "Próxima ronda", earlier: (n) => `Ver ${n} ${plural(n, "ronda anterior", "rondas anteriores")}`,
+    of4: (n) => `${n} de 4 rondas antes de comparar`,
+    of4B: "Una sola ronda puede salir bien o mal por casualidad. A partir de la cuarta, esta página dice si el lado que se le escapa está cambiando.",
+    change: {
+      all: (s) => `Lo encuentra todo a la ${side(s, "izquierda", "derecha")}, de la primera ronda a la última.`,
+      same: (s) => `Todavía no hay un cambio claro a la ${side(s, "izquierda", "derecha")}.`,
+      more: (s) => `Encuentra más a la ${side(s, "izquierda", "derecha")} que al principio.`,
+      less: (s) => `Encuentra menos a la ${side(s, "izquierda", "derecha")} que al principio.`,
+    },
+    counts: (a, aOf, b, bOf, k) => `${a} de ${aOf} en las primeras ${DAYS[k]} rondas, ${b} de ${bOf} en las últimas ${DAYS[k]}.`,
+    why: {
+      all: () => "Cuando todo sale tan bien, no se puede ver un cambio. Con un nivel más difícil sí, si su terapeuta está de acuerdo.",
+      same: (name) => `Las rondas de ${name} ya suben y bajan más o menos así: puede ser casualidad.`,
+      more: (name) => `Es más que los altibajos normales de ${name}. Todavía no dice nada de su vida diaria.`,
+      less: (name) => `Es más que los altibajos normales de ${name}. El cansancio puede causarlo, y un nivel más difícil también. Si sigue así, díselo a su terapeuta. Si empezó de repente, llama a su médico.`,
+    },
+    mixed: "No todas las rondas fueron del mismo nivel, así que tómalo con cautela.",
+    chart: "Lo que encontró en cada ronda", missed: (s) => `${side(s, "Izquierda", "Derecha")}, el lado que se le escapa`,
+    all: "Todo", half: "Mitad", none: "Nada",
+    band: (name) => `Los altibajos normales de ${name}`,
+    table: "Ver los números", noTable: "Ocultar los números", day: "Día",
+  },
+  round: {
+    searchH: "La búsqueda", legend: "La línea es la búsqueda, en orden. Los círculos discontinuos son lo que se le escapó.", again: "Verla otra vez",
+    getting: "Cargando la búsqueda…", failed: "No pudimos cargar esta búsqueda.",
+    wentH: "Cómo fue", what: "Qué significa cada cosa",
+    send: "Enviar la flor", line: (name) => `La flor de ${name}, de una ronda de práctica.`, sent: "Guardada como imagen.",
+    details: "Detalles para su terapeuta", earlier: "Ronda anterior", later: "Ronda siguiente",
+  },
+
+  // The therapist
+  therapist: {
+    h: "Incluye a su terapeuta",
+    b: "Con un enlace ve todas las rondas, lo que quedó sin encontrar y lo que tú notaste. No necesita una cuenta.",
+    make: "Crear un enlace", making: "Creándolo…", works: "Funciona durante 7 días. Puedes desactivarlo cuando quieras.",
+    ready: "Tu enlace está listo", readyB: (until) => `Que lo escanee en la consulta, o envíale el enlace. Funciona hasta el ${until}.`,
+    qr: "Un código QR que abre el enlace para su terapeuta", copy: "Copiar el enlace", whatsapp: "WhatsApp", email: "Correo", more: "Más formas de enviarlo",
+    line: (name, until) => `Aquí están las rondas de práctica de ${name} con Purna. El enlace funciona hasta el ${until}.`, subject: (name) => `La práctica de ${name} con Purna`,
+    linksH: "Enlaces que funcionan ahora", until: (when) => `Funciona hasta el ${when}`, show: "Mostrar", stop: "Desactivar", another: "Crear otro",
+    stopped: "Desactivado. Ese enlace ya no funciona.", elsewhere: "Creado en otro dispositivo",
+    exampleB: "En tu propia página, aquí creas un enlace y lo envías, o dejas que lo escaneen en la consulta.", exampleSee: "Ver lo que ve su terapeuta",
+    notesH: "Notas de su terapeuta", notesNone: "Cuando su terapeuta escriba una nota en tu enlace, aparecerá aquí.",
+    askH: "Buenas preguntas para la próxima cita", askB: "Marca las que quieras hacer y cópialas.",
+    ask: [
+      "¿Es negligencia, un problema del campo visual o las dos cosas?",
+      "¿En qué lado conviene poner las cosas, y cuándo?",
+      "¿Cada cuánto conviene practicar, y durante cuánto tiempo?",
+      "¿Es seguro que camine, cocine o tome las pastillas a solas?",
+      "¿Cuándo le repetirán las pruebas?",
+    ],
+    askCopy: (n) => (n === 0 || n === 5 ? "Copiar las cinco" : n === 1 ? "Copiar una pregunta" : `Copiar ${DAYS[n]} preguntas`),
+  },
+
+  // The family
+  family: {
+    h: "Incluye a la familia",
+    b: "Hermanos, hermanas, hijos, quien ayude a cuidar. Con la invitación se ve todo lo que hay aquí y se puede añadir más, así que envíala solo a gente de confianza.",
+    show: "Mostrar la invitación", title: "Invitar a la familia", titleB: "Al abrir el enlace o escanear el código, esta página se abre también en su teléfono.",
+    qr: "Un código QR que abre esta página en otro teléfono", copy: "Copiar la invitación", line: (name) => `Esta es la página donde seguimos la práctica de ${name}.`,
+    remindH: "Un recordatorio a tu medida", remindB: "Elige los días y la hora. Queda en tu propio calendario y, al tocarlo, abre una ronda. Purna nunca te envía mensajes.",
+    days: "Días", time: "Hora", add: "Añadir a mi calendario", pick: "Elige al menos un día.", added: "Tu archivo de calendario está listo. Ábrelo para añadir el recordatorio.",
+    event: "Una ronda con Purna", eventB: "Unos minutos de práctica para el lado que se le escapa, cuando haya descansado.",
+    dataH: "Todo lo que hay aquí es tuyo", dataB: "Descarga la página entera en un archivo. Se crea en este dispositivo.",
+    csv: "Hoja de cálculo (CSV)", json: "Todos los detalles (JSON)", getting: (n, of) => `Cargando la ronda ${n} de ${of}…`, got: "Descargado.",
+    deviceH: "Esta página", since: (name, when) => `Para ${name}, desde el ${when}`, look: "Claro u oscuro", language: "Idioma",
+    exampleB: "En tu propia página, desde aquí invitas a la familia, lo descargas todo y lo borras cuando quieras.",
+    diary: { head: ["Fecha", "Hora", "Qué", "Nivel", "Encontradas a la izquierda", "Total a la izquierda", "Encontradas a la derecha", "Total a la derecha", "Pistas", "Cómo se sintió", "En palabras"], round: "Ronda", noticed: "Lo que notaste", note: "Nota de su terapeuta" },
+  },
+  signOut: "Cerrar sesión en este dispositivo",
+  importLogger: "Añadir una ronda a mano", importTitle: "Añadir una ronda a mano",
+  importHelp: "Para quienes prueban las gafas. Si una ronda no se pudo enviar, copia la línea que empieza por PURNA_SESSION en el Lens Studio Logger y pégala aquí.",
+  sessionLine: "Línea de la sesión", importBtn: "Importar", imported: "Importada", alreadyHere: "Ya estaba aquí. No cambió nada.",
+  notASession: "Eso no parece una sesión de Purna. Copia la línea completa que empieza por PURNA_SESSION.",
+  deleteAll: "Borrar todo", deleteTitle: "¿Borrar todo?",
+  deleteHelp: "Borra todas las rondas, las notas, los enlaces y lo que has notado, para toda la familia. También desvincula las gafas o el visor. No se puede deshacer.",
+  typeToConfirm: (name) => `Escribe “${name}” para confirmar`, cancel: "Cancelar",
+};
+
+const times = (n: number) => (n === 1 ? "una vez" : n === 2 ? "dos veces" : `${n} veces`);
+
+export const grammar: Grammar = {
+  preset: { easy: "Fácil", standard: "Normal", hard: "Difícil", dense: "Denso", challenge: "Reto" },
+  lines: (s, right) => {
+    const n = s.near, deg = turnOf(s, right), where = right ? "derecha" : "izquierda", gap = (k: number, at: string) => (k ? [`${k} con el hueco a la ${at}`] : []);
+    const broken = [...gap(n.fpChipLeft, "izquierda"), ...gap(n.fpChipRight, "derecha")];
+    const crossed = n.crossings ? `Se cruzó ${times(n.crossings)}` : "", back = n.revisits ? `${crossed ? "volvió" : "Volvió"} a ${n.revisits} que ya había encontrado` : "";
+    return [
+      { label: "Izquierda y derecha", value: `${n.leftHits} de ${n.leftTotal} a la izquierda, ${n.rightHits} de ${n.rightTotal} a la derecha` },
+      { label: "Cosas rotas que tocó", value: broken.length ? broken.join(", ") : "Ninguna" },
+      { label: "El recorrido", value: n.bestR === null ? "Muy corto para saberlo" : [crossed, back].filter(Boolean).join(" y ") || "No se cruzó nunca" },
+      { label: "Giró para mirar", value: deg > 0 ? `Hasta ${deg}° a la ${where}` : `No giró a la ${where}` },
+    ];
+  },
+  rows: (s, right) => {
+    const n = s.near, m = family.measures, chips = n.fpChipLeft + n.fpChipRight, where = right ? "derecha" : "izquierda";
+    return [
+      { label: m.sides, value: `Izquierda ${n.leftHits}/${n.leftTotal}, derecha ${n.rightHits}/${n.rightTotal}` },
+      { label: m.chipped, value: chips === 0 ? "Ninguna" : `Hueco a la izquierda: ${n.fpChipLeft}, hueco a la derecha: ${n.fpChipRight}` },
+      { label: m.order, value: n.bestR === null ? "Muy pocas para saberlo" : `Orden ${n.bestR.toFixed(2)}, ${n.crossings} ${plural(n.crossings, "cruce", "cruces")}, ${n.revisits} ${plural(n.revisits, "repetida", "repetidas")}` },
+      { label: m.head, value: turnOf(s, right) > 0 ? `Hasta ${turnOf(s, right)}° a la ${where}` : `No giró a la ${where}` },
+    ];
+  },
+  extras: {
+    bisect: "Mitad de las líneas", slips: "Posibles toques sin querer", rests: "Pausas", felt: "Cómo se sintió",
+    dev: (p) => (p === null ? "Ninguna línea marcada" : Math.round(Math.abs(p)) === 0 ? "En el centro" : `${Math.round(Math.abs(p))}\u00a0% a la ${p > 0 ? "derecha" : "izquierda"}`),
+    slipN: (n) => `${n} ${plural(n, "cosa rota tocada", "cosas rotas tocadas")} justo después de la de al lado`,
+    restN: (n, sec) => `${n} ${plural(n, "pausa", "pausas")}, ${sec} s`,
+  },
+};
+
+export const play: PlayText = {
+  table: "La mesa. Con las flechas izquierda y derecha miras alrededor, con arriba y abajo eliges una lámpara, Enter la enciende y P hace una pausa.",
+  whole: "Entera", done: "Encontrada", broken: (s) => `Le falta un trozo a la ${side(s, "izquierda", "derecha")}`,
+  h: { lamps: "Encuentra las lámparas enteras.", flowers: "Encuentra las margaritas enteras.", cups: "Encuentra las tazas enteras.", apples: "Encuentra las manzanas enteras.", biscuits: "Encuentra las galletas enteras." },
+  lede: "Enciende todas las lámparas enteras y deja las rotas. Mira a los dos lados de la mesa.", ledeOther: "Toca todas las enteras y deja las demás. Mira a los dos lados de la mesa.",
+  onTable: "En la mesa", sideH: "El lado que se le escapa", left: "Izquierda", right: "Derecha",
+  start: "Empezar", starting: "Preparando la mesa…", sound: (s) => `Activa el sonido si puedes. Si te atascas, suena una campana desde la ${side(s, "izquierda", "derecha")}.`,
+  care: "¿Practicas después de un ictus? Que alguien se siente contigo.", careLink: "Lee esto antes (en inglés)", settings: "Ajustes",
+  chosen: (level, s) => `Tu terapeuta eligió esta ronda: nivel ${level.toLowerCase()}, con una pista a los ${s} segundos.`, usual: "Hacer la ronda de siempre",
+  ask: "Una de estas está entera. Tócala.", no: "A esa le falta un trozo. Prueba con otra.", yes: "Eso es. Ahora encuéntralas todas.", skip: "Saltar",
+  first: "Enciende todas las lámparas enteras. Arrastra para mirar alrededor.", firstOther: "Toca todas las enteras. Arrastra para mirar alrededor.",
+  lookL: "Mirar a la izquierda", lookR: "Mirar a la derecha", pause: "Pausa", paused: "En pausa", pausedB: "Tómate tu tiempo. Aquí no corre el reloj.", on: "Seguir", finish: "Terminar aquí",
+  rest: "Llevas unos diez minutos practicando. Un descanso corto ayuda.",
+  bell: (s) => `Suena una campana desde la ${side(s, "izquierda", "derecha")}.`, bellAhead: "Suena una campana justo enfrente.", light: (s) => `Llega luz desde la ${side(s, "izquierda", "derecha")}.`,
+  head: {
+    turn: "Girar con la cabeza", about: "La mesa sigue tu cara. Usa la cámara, y la imagen nunca sale de este dispositivo.",
+    starting: "Encendiendo la cámara…", finding: "Mira de frente a la pantalla.", on: "Gira la cabeza. La mesa te sigue.",
+    lost: "No se ve ninguna cara. Siéntate frente a la pantalla, o usa las flechas.",
+    denied: "La cámara está bloqueada en esta página. Permítela en la barra de direcciones del navegador, o usa las flechas.",
+    missing: "Aquí no hay ninguna cámara. Con las flechas funciona igual de bien.", failed: "La cámara no se encendió. Con las flechas funciona igual de bien.",
+    first: "Enciende todas las lámparas enteras. Gira la cabeza para mirar alrededor.", firstOther: "Toca todas las enteras. Gira la cabeza para mirar alrededor.",
+  },
+  feelH: "¿Cómo te has sentido?", fine: "Bien", tired: "Con cansancio", dizzy: "Con mareo",
+  fineB: "Muy bien.", tiredB: "Gracias por decirlo. Ahora descansa. La próxima ronda será del mismo nivel.",
+  dizzyB: "Déjalo por hoy, y siéntate o recuéstate hasta que se pase. Si es repentino o fuerte, o viene con debilidad, adormecimiento, problemas para hablar o la cara caída, llama ya al número de emergencias de tu país. Pueden ser señales de un ictus.",
+  result: (l, lt, r, rt) => `Has encontrado ${l} de ${lt} a la izquierda y ${r} de ${rt} a la derecha.`, all: "Lo has encontrado todo, a los dos lados.", none: "Gracias por practicar.",
+  see: "Ver cómo fue", simple: (n, all) => (n === 0 ? "Gracias por practicar hoy." : all ? `Has encontrado las ${n}. Muy bien.` : `Hoy has encontrado ${n}. Muy bien.`),
+  more: "La próxima vez habrá más por encontrar.", fewer: "La próxima vez habrá menos por encontrar.",
+  seeH: "Dónde miraste", seeLine: "La línea es tu búsqueda, en orden.", seeMissed: "Los círculos son lo que todavía espera.", replay: "Verla otra vez", again: "Otra ronda", therapist: "Mostrar a un terapeuta", numbers: "Todos los números",
+  private: "Nada ha salido de este navegador.",
+  share: "Enviar la flor", shareLine: (n) => (n ? `La flor de ${n}, de la ronda de hoy.` : "La flor de la ronda de hoy."), shared: "Guardada como imagen.",
+  saveH: "Guarda esta flor", saveB: "Crea una página privada para toda la familia. Ahí se guardan todas las rondas, se abre en cualquier teléfono y no hace falta una cuenta.", saveName: "¿Cómo te llama tu familia?", saveNamePh: "Papá", save: "Guardar y crear nuestra página", saving: "Guardando…",
+  saveTo: (n) => `Guardar en la página de ${n}`, saved: (n) => `Ya está en la página de ${n}.`, open: "Abrir la página", saveFail: "No se guardó. Revisa tu conexión e inténtalo de nuevo.",
+};

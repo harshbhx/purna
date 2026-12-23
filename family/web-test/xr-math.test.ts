@@ -1,10 +1,27 @@
-// The headset view's placement and head-yaw maths.
-import { Quaternion, Vector3 } from "three";
+// The headset view's sums: where the table and the shelf stand, which way the head points, and what a ray meets.
+import { Matrix4, Quaternion, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
-import { handOf, headingOf, headYawDeg, placeInFront, placeOnSurface, tablePoint, wrap } from "@/lib/xr-math";
+import { meetsBall, meetsPanel, overPanel } from "@/components/purna/xr/aim";
+import { couldBeTable, handOf, headingOf, headYawDeg, placeInFront, placeOnSurface, shelfFrame, Stillness, tableFrame, tablePoint, wrap } from "@/lib/xr-math";
 
 const turn = (deg: number) => new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), (deg * Math.PI) / 180);
 const close = (a: Vector3, b: Vector3) => expect(a.distanceTo(b)).toBeLessThan(1e-6);
+
+describe("Stillness", () => {
+  it("counts while the head stays, forgives a small sway, and starts again when it moves or is told to", () => {
+    const s = new Stillness();
+    expect(s.seconds(10, 0, -0.4)).toBe(0);
+    expect(s.seconds(11, 0.05, -0.42)).toBe(1);
+    expect(s.seconds(12.5, -0.03, -0.38)).toBe(2.5);
+    expect(s.seconds(13, 0.2, -0.4)).toBe(0);       // looked somewhere else
+    expect(s.seconds(14, 0.2, -0.4)).toBe(1);
+    s.again();                                       // the headset hasn't found a table there yet
+    expect(s.seconds(15, 0.2, -0.4)).toBe(0);
+    const behind = new Stillness();
+    behind.seconds(0, Math.PI - 0.02, 0);
+    expect(behind.seconds(1, -Math.PI + 0.02, 0)).toBe(1); // facing backwards, either side of the join
+  });
+});
 
 describe("headingOf", () => {
   it("is 0 straight ahead and positive when the head turns left", () => {
@@ -69,5 +86,84 @@ describe("handOf", () => {
     expect(handOf("right")).toBe("R");
     expect(handOf("none")).toBeUndefined();
     expect(handOf(undefined)).toBeUndefined();
+  });
+});
+
+describe("couldBeTable", () => {
+  const head = new Vector3(0, 1.2, 0);
+  it("is a surface in front of the person, within reach, below their eyes and above the floor", () => {
+    expect(couldBeTable(new Vector3(0, 0.75, -0.6), head)).toBe(true);
+    expect(couldBeTable(new Vector3(0, 0, -0.6), head)).toBe(false);     // the floor
+    expect(couldBeTable(new Vector3(0, 0.75, -2.5), head)).toBe(false);  // a table across the room
+    expect(couldBeTable(new Vector3(0, 1.15, -0.6), head)).toBe(false);  // a shelf at eye level
+  });
+});
+
+describe("the shelf", () => {
+  const degrees = (rad: number) => (rad * 180) / Math.PI;
+  /** Where a point of the shelf is, seen from the eyes: how far, how far below straight ahead, and to which side. */
+  const seen = (f: Matrix4, eye: Vector3, x: number, y: number) => { const p = new Vector3(x, y, 0).applyMatrix4(f).sub(eye); return { far: p.length(), down: degrees(Math.atan2(-p.y, Math.hypot(p.x, p.z))), side: p.x }; };
+
+  it("stands on the far edge of the table, about a metre away and a little below eye level, whatever the table", () => {
+    for (const [down, along] of [[0.3, 0.65], [0.45, 0.65], [0.5, 0.5], [0.42, 0.8]]) {
+      const head = new Vector3(0, 1.2, 0), p = placeOnSurface(new Vector3(0, 1.2 - down, -along), head), eye = head.clone().multiplyScalar(100), f = shelfFrame(eye, p, 25);
+      const mid = seen(f, eye, 0, 12.5), foot = seen(f, eye, 0, 0);
+      expect(mid.far).toBeGreaterThan(92);
+      expect(mid.far).toBeLessThan(122);
+      expect(mid.down).toBeGreaterThan(6);
+      expect(mid.down).toBeLessThan(19);
+      expect(foot.down).toBeLessThan(25);
+      // Never through the table's top.
+      expect(new Vector3(0, 0, 0).applyMatrix4(f).y).toBeGreaterThan((1.2 - down) * 100);
+    }
+  });
+  it("faces the eyes, so its words aren't slanted", () => {
+    const head = new Vector3(0.1, 1.25, 0.05), eye = head.clone().multiplyScalar(100), f = shelfFrame(eye, placeOnSurface(new Vector3(0.4, 0.8, -0.5), head), 25);
+    const out = new Vector3().setFromMatrixColumn(f, 2).normalize(), mid = new Vector3(0, 12.5, 0).applyMatrix4(f);
+    expect(degrees(out.angleTo(eye.clone().sub(mid)))).toBeLessThan(2);
+    expect(new Vector3().setFromMatrixColumn(f, 0).y).toBeCloseTo(0, 9);  // and level
+  });
+  it("grows with its distance, so everything on it keeps its size in degrees", () => {
+    const head = new Vector3(0, 1.2, 0), eye = head.clone().multiplyScalar(100);
+    for (const along of [0.65, 0.85, 1.05]) {
+      const f = shelfFrame(eye, placeOnSurface(new Vector3(0, 0.78, -along), head), 25), l = new Vector3(-10, 12, 0).applyMatrix4(f).sub(eye), r = new Vector3(10, 12, 0).applyMatrix4(f).sub(eye);
+      expect(degrees(l.angleTo(r))).toBeCloseTo(11.4, 0);
+    }
+  });
+  it("before there's a table, hangs in front of the person the way they face", () => {
+    const eye = new Vector3(0, 120, 0), f = shelfFrame(eye, null, 12, Math.PI / 2), p = new Vector3(0, 6, 0).applyMatrix4(f).sub(eye);
+    expect(p.x).toBeCloseTo(-98, 0);
+    expect(p.y).toBeCloseTo(-17, 0);
+  });
+});
+
+describe("tableFrame", () => {
+  it("is the table's middle on its surface, in room centimetres", () => {
+    const head = new Vector3(0.2, 1.4, -0.1), p = placeInFront(head, turn(30)), f = tableFrame(p);
+    for (const [x, y, z] of [[0, 0, 0], [-20, 3, 11]]) close(new Vector3(x, y, z).applyMatrix4(f).multiplyScalar(0.01), tablePoint(p, x, -30 + y, -65 + z));
+  });
+});
+
+describe("what a ray meets", () => {
+  const o = new Vector3(0, 0, 0), ahead = new Vector3(0, 0, -1), f = new Matrix4().makeTranslation(0, 0, -100);
+  it("a ball: how far, and nothing beside it or behind", () => {
+    expect(meetsBall(o, ahead, 0, 0, -50, 4)).toBeCloseTo(46);
+    expect(meetsBall(o, ahead, 3, 0, -50, 4)).toBeGreaterThan(46);
+    expect(meetsBall(o, ahead, 5, 0, -50, 4)).toBe(-1);
+    expect(meetsBall(o, ahead, 0, 0, 50, 4)).toBe(-1);
+  });
+  it("a button: only over its face", () => {
+    expect(meetsPanel(o, ahead, f, 0, 0, 0, 8, 4)).toBeCloseTo(100);
+    expect(meetsPanel(o, ahead, f, 7, 3, 0, 8, 4)).toBeCloseTo(100);
+    expect(meetsPanel(o, ahead, f, 9, 0, 0, 8, 4)).toBe(-1);
+    expect(meetsPanel(o, new Vector3(0, 0, 1), f, 0, 0, 0, 8, 4)).toBe(-1);
+    const bigger = new Matrix4().makeScale(1.5, 1.5, 1.5).setPosition(0, 0, -100);
+    expect(meetsPanel(o, ahead, bigger, 5, 0, 0, 8, 4)).toBeCloseTo(100);  // half its width is 12 cm now
+    expect(meetsPanel(o, ahead, bigger, 9, 0, 0, 8, 4)).toBe(-1);
+  });
+  it("a fingertip: how far in front of the button, and negative once it's through", () => {
+    expect(overPanel(new Vector3(0, 0, -98), f, 0, 0, 0, 8, 4)).toBeCloseTo(2);
+    expect(overPanel(new Vector3(0, 0, -100.5), f, 0, 0, 0, 8, 4)).toBeCloseTo(-0.5);
+    expect(overPanel(new Vector3(20, 0, -98), f, 0, 0, 0, 8, 4)).toBe(Infinity);
   });
 });

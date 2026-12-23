@@ -20,7 +20,7 @@ export function applyTheme(t: Theme): void {
 
 /** The theme in use right now, kept up to date when the switch or the system setting changes it. */
 export function useResolvedTheme(): Theme {
-  const [theme, setTheme] = useState<Theme>(() => (typeof document === "undefined" ? "light" : currentTheme()));
+  const [theme, setTheme] = useState<Theme>("light");            // as the page is drawn ahead of time; the real one a moment later
   useEffect(() => {
     const on = () => setTheme(currentTheme());
     on();

@@ -1,25 +1,28 @@
-// DemoDirector: performs a whole believable session on the Lens's own clock, so the video shows it hands-free.
-// A person searches the table: the right half first, then a pause, the bell and the beam from the left, a head turn
-// to the left, the left half, the replay, "Fine", and the report card. A stylised hand rests near the lap and pinches
+// DemoDirector: performs a whole believable round on the Lens's own clock, so a video shows it hands-free.
+// A person searches the table: the right half first, then a pause, the bell and the light from the left, a head turn
+// to the left, the left half, where they looked, "Good", and the flower. A stylised hand rests near the lap and pinches
 // with a ray (nothing reaches across the body). Everything is keyed to the controller's clock, so with
 // clockFromCamera on, the recorder steps time exactly one frame at a time and the result is frame-accurate.
 //
-// Off by default; never referenced by PurnaController. The patient's head yaw is driven from here (the controller's
-// yaw override), so the preview camera can be anywhere: the patient's eyes, or a family member's seat.
+// Its object is switched off in the scene; never referenced by PurnaController. The person's head yaw is driven from here (the
+// controller's yaw override), so the preview camera can be anywhere: the person's own eyes, or a seat across the table.
 
 import { PurnaController } from "./PurnaController";
 import { DemoHand } from "./DemoHand";
 import { DemoBitmoji } from "./DemoBitmoji";
+import { WHITE } from "./Brand";
 import { Item } from "./Core/PurnaTypes";
+import { Words } from "./Kit";
+import { SAY, THINGS } from "./Things";
 
 const YAW_MAX = 33; // degrees to the left
 const TURN_S = 0.95; // about 35 degrees a second on average, eased in and out
 const BACK_S = 1.2;
-const YAW_BACK = 4; // looks down at the card afterwards
+const YAW_BACK = 4; // looks back at the middle afterwards
 const HAND_REST_PINCH = new vec3(16, -44, -36); // where the pinch point rests, relative to the eyes looking straight ahead (below the view)
 const SHOULDER = new vec3(18, -37, 0); // right shoulder, relative to the eyes
 const REACH_MAX_CM = 50; // how far the hand can go from the shoulder; beyond that SPECS's pointer ray carries on to the target
-const LAMP_PINCH_UP_CM = 2.6; // the pinch grips the rim, a little above the table
+const PINCH_UP_CM = 2.6; // the pinch is a little above the table
 const REACH_S = 1.5; // hand rises from the lap to the lamp
 const CLOSE_S = 0.25; // thumb and index close
 const HOLD_S = 0.3; // held closed on the lamp
@@ -46,89 +49,29 @@ function minJerk(x: number): number {
 }
 
 /**
- * Narrator (docs/12-LENS-REDESIGN.md section 5C): the live review couldn't tell what was happening in the Preview,
- * so the demo says it, one plain line at a time, in a band low in the view. Demo only: it is part of DemoDirector,
- * which does nothing unless autoRun is on, so the real task never shows it.
+ * Narrator (docs/12-LENS-REDESIGN.md section 5C): the live review couldn't tell what was happening in the Preview, so the demo says it,
+ * one plain line at a time, at the top of the view. Demo only, and the one thing that moves with the head: a film's captions.
  */
-interface Line {
-  from: number;
-  to: number;
-  text: string;
-}
-const CAPTION_CM = 58; // how far in front of the eyes the caption floats
-const CAPTION_DROP_CM = 13; // how far below the line of sight
-const CAPTION_SIZE = 52; // Text units: about 1.2 cm letters at 58 cm
+interface Line { from: number; to: number; text: string }
+const CAPTION_CM = 58, CAPTION_UP_CM = 18.5; // in front of the eyes, and above everything on the shelf
 const CAPTION_FADE_S = 0.35;
-const CAPTION_CHARS = 32; // characters per line
-
-function wrapWords(s: string, max: number): string {
-  const words = s.split(" ");
-  const lines: string[] = [];
-  let cur = "";
-  for (const w of words) {
-    if (cur.length > 0 && (cur + " " + w).length > max) {
-      lines.push(cur);
-      cur = w;
-    } else cur = cur.length > 0 ? cur + " " + w : w;
-  }
-  if (cur.length > 0) lines.push(cur);
-  return lines.join("\n");
-}
 
 class Narrator {
-  private obj: SceneObject;
-  private text: Text;
+  private words: Words;
   private lines: Line[] = [];
-  constructor(camera: SceneObject) {
-    this.obj = global.scene.createSceneObject("Narrator");
-    this.obj.setParent(camera);
-    // The camera looks along its local -z (its `back` vector), so the band sits in front of it and a little low.
-    this.obj.getTransform().setLocalPosition(new vec3(0, -CAPTION_DROP_CM, -CAPTION_CM));
-    this.text = this.obj.createComponent("Component.Text") as Text;
-    this.text.size = CAPTION_SIZE;
-    this.text.horizontalAlignment = HorizontalAlignment.Center;
-    this.text.verticalAlignment = VerticalAlignment.Center;
-    this.text.horizontalOverflow = HorizontalOverflow.Overflow;
-    this.text.verticalOverflow = VerticalOverflow.Overflow;
-    this.text.layoutRect = Rect.create(-22, 22, -3.2, 3.2);
-    this.text.textFill.color = new vec4(1, 0.96, 0.9, 0);
-    this.text.setRenderOrder(20);
-    // A dark band behind the words, so they read over a bright room. Older Lens Studio versions may lack it.
-    try {
-      this.text.backgroundSettings.enabled = true;
-      this.text.backgroundSettings.fill.color = new vec4(0.06, 0.04, 0.03, 0);
-      this.text.backgroundSettings.margins = Rect.create(1.2, 1.2, 0.6, 0.6);
-    } catch (e) {
-      print("[Demo] narrator: no text background in this Lens Studio version");
-    }
-    this.text.text = "";
+  constructor(camera: SceneObject, base: Material) {
+    this.words = new Words(camera, "Narrator", { base, click: () => {}, still: false }, "text", 1.15, WHITE, 60);
+    this.words.obj.getTransform().setLocalPosition(new vec3(0, CAPTION_UP_CM, -CAPTION_CM)); // the camera looks along its own -z
   }
-  setLines(lines: Line[]) {
-    // Break each caption into short lines by hand, so it always fits inside the view.
-    this.lines = lines.map((l) => ({ from: l.from, to: l.to, text: wrapWords(l.text, CAPTION_CHARS) }));
-  }
-  /** Show the line for time t, fading in and out (one slow fade, never a flash). */
+  setLines(lines: Line[]) { this.lines = lines; }
+  /** The line for this moment, fading in and out (one slow fade, never a flash). */
   update(t: number) {
-    let line: Line | null = null;
-    for (const l of this.lines) if (t >= l.from && t < l.to) line = l;
-    if (!line) {
-      this.setAlpha(0);
+    for (const l of this.lines) if (t >= l.from && t < l.to) {
+      this.words.sayWithin(l.text, 27);
+      this.words.fade(Math.max(0, Math.min(1, (t - l.from) / CAPTION_FADE_S, (l.to - t) / CAPTION_FADE_S)));
       return;
     }
-    if (this.text.text !== line.text) this.text.text = line.text;
-    const k = Math.min(1, (t - line.from) / CAPTION_FADE_S, (line.to - t) / CAPTION_FADE_S);
-    this.setAlpha(Math.max(0, k));
-  }
-  private setAlpha(a: number) {
-    this.text.textFill.color = new vec4(1, 0.96, 0.9, a);
-    try {
-      this.text.backgroundSettings.fill.color = new vec4(0.06, 0.04, 0.03, 0.72 * a);
-    } catch (e) {
-      // no background in this version
-    }
-  }
-  destroy() {
-    this.obj.destroy();
+    this.words.say("");
   }
 }
 
@@ -156,7 +99,7 @@ export class DemoDirector extends BaseScriptComponent {
   /** "patient": the patient's own view (neglect shown). "family": seen from in front, the person only (no Lens content: a person without glasses sees none). */
   @input pov: string = "patient";
   @input autoRun: boolean = true;
-  /** "session": the whole task, then the report. "intro": the start card and the practice only. */
+  /** "session": a whole round, then the flower. "intro": placing the table, choosing and the first lesson. */
   @input mode: string = "session";
   /** Plain-English captions that say what is happening (for judges and videos). Only ever shown in the demo. */
   @input narrate: boolean = true;
@@ -172,11 +115,12 @@ export class DemoDirector extends BaseScriptComponent {
   private tTurn = 0;
   private tFin = 0;
   private finished = false;
-  private cardAction: Action | null = null;
+  private goodAction: Action | null = null;
   private lastT = 0;
   private running = false;
   private endAt = 0;
   private narrator: Narrator | null = null;
+  private placeAt = -1;
   private smoothPos: vec3 | null = null;
 
   onAwake() {
@@ -184,7 +128,7 @@ export class DemoDirector extends BaseScriptComponent {
     if (this.autoRun && this.controller) {
       this.controller.useYawOverride = true;
       this.controller.yawOverrideDeg = 0;
-      // The session needs the task running at once; the intro mode wants the start card first.
+      // The session needs the round running at once; the intro mode wants the first screens.
       this.controller.showIntro = this.mode === "intro";
     }
     this.createEvent("OnStartEvent").bind(() => {
@@ -208,19 +152,19 @@ export class DemoDirector extends BaseScriptComponent {
 
     const parent = c.getSceneObject();
     const assets = c.getAssets();
-    this.hand = new DemoHand(parent, assets.body, HAND_REST_PINCH, 0);
+    this.hand = new DemoHand(parent, assets.base, HAND_REST_PINCH, 0);
     this.hand.hideMesh();
-    this.bm = new DemoBitmoji(assets.body);
+    this.bm = new DemoBitmoji(assets.base);
     this.bm.setVisible(family);
     if (this.mode === "intro") this.planIntro(c);
     else this.planSession(c);
     this.waitReady = true; // the person downloads first; the schedule line below tells the recorder to start
   }
 
-  private lampTarget(c: PurnaController, id: number): () => vec3 | null {
+  private thingTarget(c: PurnaController, id: number): () => vec3 | null {
     return () => {
-      const w = c.diyaWorldPosition(id);
-      return w ? new vec3(w.x, w.y + LAMP_PINCH_UP_CM, w.z + 0.8) : null;
+      const w = c.thingWorldPosition(id);
+      return w ? new vec3(w.x, w.y + PINCH_UP_CM, w.z + 0.8) : null;
     };
   }
 
@@ -238,7 +182,7 @@ export class DemoDirector extends BaseScriptComponent {
     let lastFire = 0;
     let prev: Action | null = null;
     const add = (it: Item, last: boolean) => {
-      const a: Action = { t0: t, look: LOOK_S[n % LOOK_S.length], target: this.lampTarget(c, it.id), fire: () => c.pinchItem(it.id), fired: false, lower: last };
+      const a: Action = { t0: t, look: LOOK_S[n % LOOK_S.length], target: this.thingTarget(c, it.id), fire: () => c.pinchItem(it.id), fired: false, lower: last };
       if (prev) {
         a.prev = prev.target; // keep the hand up and go straight from the last lamp
         prev.lower = false;
@@ -258,7 +202,7 @@ export class DemoDirector extends BaseScriptComponent {
     left.forEach((it, i) => add(it, i === left.length - 1));
     this.tFin = t;
     this.yawKeys.push([this.tFin, YAW_MAX], [this.tFin + BACK_S, YAW_BACK]);
-    this.endAt = this.tFin + 18;
+    this.endAt = Math.min(this.tFin + 18, 49); // the recorder's clock runs out at 50 seconds
     if (this.narrate && this.pov !== "family") this.setNarration(c, lastFire); // captions ride on the wearer's camera: the front view has none
   }
 
@@ -266,50 +210,39 @@ export class DemoDirector extends BaseScriptComponent {
     c.setNeglect(0);
     c.setFamilyView(false);
     this.yawKeys = [[0, 0]];
-    // First pinch: the Start button. Second: the whole practice lamp.
-    const startBtn = () => {
-      const i = c.getIntro();
-      return i ? i.startButtonWorld() : null;
-    };
-    const a1: Action = { t0: 3.4, look: 1.2, target: startBtn, fire: () => c.getIntro() && c.getIntro().press("Start"), fired: false };
-    const a2: Action = {
-      t0: actionEnd(a1) + 1.8,
-      look: 1.0,
-      target: () => {
-        const i = c.getIntro();
-        const w = i ? i.lampWorld("whole") : null;
-        return w ? new vec3(w.x, w.y + LAMP_PINCH_UP_CM, w.z + 0.8) : null;
-      },
-      fire: () => c.getIntro() && c.getIntro().pinched(9001),
-      fired: false,
-    };
-    this.actions = [a1, a2];
-    this.endAt = actionEnd(a2) + 4;
+    c.teach = true;
+    // The name shows, the table is placed, then two pinches: Start, and Got it.
+    const button = (label: string) => () => c.buttonWorld(label), placeAt = 6.4;
+    const start: Action = { t0: placeAt + 3.2, look: 1.4, target: button(SAY.start), fire: () => c.press(SAY.start), fired: false };
+    const gotIt: Action = { t0: actionEnd(start) + 2.6, look: 1.2, target: button(SAY.gotIt), fire: () => c.press(SAY.gotIt), fired: false };
+    this.placeAt = placeAt;
+    this.actions = [start, gotIt];
+    this.endAt = actionEnd(gotIt) + 3;
     if (this.narrate && c.camera) {
-      this.narrator = new Narrator(c.camera);
+      this.narrator = new Narrator(c.camera, c.getAssets().base);
       this.narrator.setLines([
-        { from: 0.3, to: 3.3, text: "Purna starts with a card: who it is for, and what to do." },
-        { from: 3.3, to: actionEnd(a1) + 0.4, text: "One big Start button. A pinch presses it." },
-        { from: actionEnd(a1) + 0.5, to: a2.t0 + 2.2, text: "First, a quick try: one whole lamp, one broken lamp." },
-        { from: a2.t0 + 2.2, to: actionEnd(a2) + 3, text: "Pinch the whole lamp to light it. Leave the broken one." },
+        { from: 0.3, to: 3.6, text: "Purna opens on the person's own table." },
+        { from: 3.9, to: placeAt, text: "First, the glasses ask where the table is. Look at it, and pinch." },
+        { from: placeAt + 1.2, to: start.t0 + 2.4, text: "Then somebody chooses what stands on it." },
+        { from: start.t0 + 3.4, to: gotIt.t0 + 1.6, text: "The first time, two of them show the rule: find the whole ones, leave the broken ones." },
       ]);
     }
   }
 
   private setNarration(c: PurnaController, lastFire: number) {
     if (!c.camera) return;
-    // Times follow the schedule above, so the words always match what is on screen.
-    const bell = lastFire + 6;
-    this.narrator = new Narrator(c.camera);
+    // Times follow the schedule above, so the words always match what's on screen.
+    const bell = lastFire + 6, words = THINGS[c.getState().theme];
+    this.narrator = new Narrator(c.camera, c.getAssets().base);
     this.narrator.setLines([
-      { from: 0.2, to: 3.6, text: "This is a person's own table, seen through Snap Spectacles." },
-      { from: 3.6, to: 7.0, text: "Clay lamps sit on it. Some are whole, some are broken." },
-      { from: 7.0, to: Math.max(10.4, lastFire + 0.8), text: "The task: pinch every whole lamp to light it. Leave the broken ones." },
-      { from: Math.max(10.4, lastFire + 0.8), to: bell - 0.2, text: "After a stroke, many people miss things on their left. The left side is still dark." },
-      { from: bell - 0.2, to: this.tTurn + TURN_S + 0.4, text: "Stuck? A bell rings from the left, and a soft light glows at the table's left edge." },
-      { from: this.tTurn + TURN_S + 0.4, to: this.tFin, text: "They turn their head left, and find the rest." },
-      { from: this.tFin + 0.3, to: this.tFin + 6.5, text: "A thread of light replays their search, so the half they skipped shows." },
-      { from: this.tFin + 6.5, to: this.endAt, text: "Then a short summary for them, and a private link for their therapist." },
+      { from: 0.2, to: 3.6, text: "This is a person's own table, seen through Snap's glasses." },
+      { from: 3.6, to: 7.0, text: words.many + " stand on it. Some are whole, and some have a piece missing." },
+      { from: 7.0, to: Math.max(10.4, lastFire + 0.8), text: "The round: pinch every whole one. Leave the rest." },
+      { from: Math.max(10.4, lastFire + 0.8), to: bell - 0.2, text: "After a stroke, many people miss one side. Here, the left is still waiting." },
+      { from: bell - 0.2, to: this.tTurn + TURN_S + 0.4, text: "Stuck? A bell rings from the left, and a soft light glows at that edge." },
+      { from: this.tTurn + TURN_S + 0.4, to: this.tFin, text: "They turn their head, and find the rest." },
+      { from: this.tFin + 0.3, to: this.tFin + 5.4, text: "A line of light plays their search back." },
+      { from: this.tFin + 9.4, to: this.endAt, text: "Then the round grows into a flower: a petal for each one, lit if they found it." },
     ]);
   }
 
@@ -399,14 +332,18 @@ export class DemoDirector extends BaseScriptComponent {
     c.yawOverrideDeg = yaw;
     this.yawV = yaw;
 
-    // End of the search: finish, then press Fine when the question shows.
+    if (this.placeAt >= 0 && t >= this.placeAt) {
+      this.placeAt = -1;
+      c.fixPlace(false);
+    }
+    // End of the search: finish, then press Good when the question shows.
     if (this.mode === "session" && !this.finished && t >= this.tFin) {
       this.finished = true;
       c.finishTask();
     }
-    if (this.mode === "session" && this.finished && !this.cardAction && c.getState().cardMode === "comfort") {
-      this.cardAction = { t0: t + 0.4, look: 1.0, target: () => c.cardWorldPosition(), fire: () => c.pressCard("Fine"), fired: false };
-      this.actions.push(this.cardAction);
+    if (this.mode === "session" && this.finished && !this.goodAction && c.getState().screen === "feel") {
+      this.goodAction = { t0: t + 0.3, look: 0.8, target: () => c.buttonWorld(SAY.good), fire: () => c.press(SAY.good), fired: false };
+      this.actions.push(this.goodAction);
     }
 
     const rest = this.restPinch(yaw);

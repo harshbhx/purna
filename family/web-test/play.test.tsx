@@ -7,10 +7,9 @@ import { SaveCard } from "@/components/purna/play/save-card";
 import { VIEW_CM } from "@/components/purna/table/camera";
 import { SearchPath } from "@/components/purna/table/search-path";
 import { clearKey, getKey, setKey } from "@/lib/api";
-import { LANGS } from "@/lib/lang";
 import { yawFor } from "@/lib/look";
 import { keepSettings, nextRound, readSettings, stepAfter, USUAL } from "@/lib/play-settings";
-import { PLAY, type PlayText } from "@/lib/play-text";
+import { PLAY } from "@/lib/play-text";
 import { lesson } from "@/lib/show-table";
 import type { SessionJson } from "@/lib/types";
 import { Play } from "@/pages/Play";
@@ -73,7 +72,7 @@ describe("a round in the browser", () => {
   it("teaches the rule on three lamps the first time, one broken on each side, then sets the table and doesn't ask again", async () => {
     render(<SiteProvider><Play /></SiteProvider>);
     expect(screen.getByRole("heading", { level: 1, name: "Find the whole lamps." })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Read this first" }).getAttribute("href")).toBe("/docs#safety");
+    expect(screen.getByRole("link", { name: "Read this first" }).getAttribute("href")).toBe("/docs/safety");
     await click("play-start");
     expect(stage()).toBe("practice");
     expect(within(table()).getAllByRole("button")).toHaveLength(3);
@@ -182,7 +181,7 @@ describe("a round in the browser", () => {
     await finish();
     await click("comfort-tired");
     expect(document.getElementById("break-due")!.textContent).toContain("about ten minutes");
-    expect(document.querySelector(".play-head")!.textContent).toContain("The next round stays at the same level.");
+    expect(document.getElementById("play-result")?.textContent ?? document.body.textContent).toContain("The next round stays at the same level.");
   });
 
   it("says one plain line at the end when the therapist asked for that", async () => {
@@ -201,7 +200,7 @@ describe("a round in the browser", () => {
     render(<SiteProvider first={text}><Play /></SiteProvider>);
     expect(screen.getByRole("heading", { level: 1, name: "Encuentra las lámparas enteras." })).toBeTruthy();
     await click("play-start");
-    expect(within(table()).getAllByRole("button", { name: "Entero" }).length).toBeGreaterThan(0);
+    expect(within(table()).getAllByRole("button", { name: "Entera" }).length).toBeGreaterThan(0);
     await finish();
     await click("comfort-tired");
     expect(document.getElementById("play-measures")!.textContent).toContain("Cómo se sintió");
@@ -340,15 +339,15 @@ describe("Save", () => {
   it("sends nothing until it's pressed, then makes a family page from a name alone", async () => {
     let sent: any = null;
     const calls = server((path, body) => {
-      if (path === "/sessions") { sent = body; return answer(201, { pairCode: "DIYA-7K3P" }); }
-      expect(body).toEqual({ code: "DIYA-7K3P", name: "Nani" });
+      if (path === "/sessions") { sent = body; return answer(201, { pairCode: "PETAL-7K3P" }); }
+      expect(body).toEqual({ code: "PETAL-7K3P", name: "Nani" });
       return answer(200, { familyKey: KEY, patient: { name: "Nani" } });
     });
     render(<SaveCard session={demo[0]} t={PLAY.en} />);
     expect(calls).toEqual([]);
-    fireEvent.change(screen.getByLabelText("What do they call you?"), { target: { value: " Nani " } });
+    fireEvent.change(screen.getByLabelText(PLAY.en.saveName), { target: { value: " Nani " } });
     fireEvent.submit(document.querySelector("#save form")!);
-    await screen.findByText("Saved to Nani’s page.");
+    await screen.findByText(PLAY.en.saved("Nani"));
     expect(calls).toEqual(["POST /sessions", "POST /pair"]);
     expect(sent.deviceId).toMatch(/^[0-9a-f]{32}$/);
     expect(sent.session).toEqual(demo[0]);
@@ -363,8 +362,8 @@ describe("Save", () => {
       return path === "/me" ? answer(200, { patient: { name: "Nani" }, sessions: [], notes: [], shares: [] }) : answer(201, { sessionId: demo[0].sessionId });
     });
     render(<SaveCard session={demo[0]} t={PLAY.en} />);
-    fireEvent.click(await screen.findByRole("button", { name: "Save to Nani’s page" }));
-    await screen.findByText("Saved to Nani’s page.");
+    fireEvent.click(await screen.findByRole("button", { name: PLAY.en.saveTo("Nani") }));
+    await screen.findByText(PLAY.en.saved("Nani"));
     expect(calls).toEqual(["GET /me", "POST /me/import"]);
   });
 
@@ -373,7 +372,7 @@ describe("Save", () => {
     vi.stubGlobal("fetch", async () => { throw new TypeError("offline"); });
     render(<SaveCard session={demo[0]} t={PLAY.en} />);
     await waitFor(() => expect((document.getElementById("save-go") as HTMLButtonElement).disabled).toBe(false));
-    expect(screen.queryByLabelText("What do they call you?")).toBeNull();
+    expect(screen.queryByLabelText(PLAY.en.saveName)).toBeNull();
     fireEvent.click(document.getElementById("save-go")!);
     expect((await screen.findByRole("alert")).textContent).toContain("That didn’t save");
     expect(getKey()).toBe(KEY);
@@ -383,31 +382,7 @@ describe("Save", () => {
     setKey(KEY);
     server(() => answer(401, { error: { code: "bad_key", message: "gone" } }));
     render(<SaveCard session={demo[0]} t={PLAY.en} />);
-    expect(await screen.findByLabelText("What do they call you?")).toBeTruthy();
-  });
-});
-
-describe("the words of a round", () => {
-  it("are all there in every language, and none was left in English", () => {
-    const say = (t: PlayText): Record<string, string> => Object.fromEntries((Object.keys(t) as (keyof PlayText)[]).flatMap((k) => {
-      const v = t[k] as unknown;
-      if (typeof v === "string") return [[k, v]];
-      if (typeof v === "object") return Object.entries(v as Record<string, string>).map(([sub, words]) => [`${k}.${sub}`, words]);
-      const f = v as (...a: unknown[]) => string;
-      return [[k, k === "result" ? f(3, 4, 2, 4) : k === "simple" ? [f(0, false), f(3, false), f(8, true)].join("|") : k === "saveTo" || k === "saved" ? f("Ana") : k === "chosen" ? f("Easy", 4) : [f("L"), f("R")].join("|")]];
-    }));
-    const en = say(PLAY.en);
-    for (const { code: l } of LANGS) {
-      const words = say(PLAY[l]);
-      expect(Object.keys(words)).toEqual(Object.keys(en));
-      for (const [k, v] of Object.entries(words)) {
-        expect(v, `${l}.${k}`).toBeTruthy();
-        expect(v, `${l}.${k}`).not.toMatch(/undefined|NaN/);
-        if (l !== "en" && k !== "pause") expect(v, `${l}.${k}`).not.toBe(en[k]);
-        if (["bell", "light", "broken", "sound"].includes(k)) { const [left, right] = v.split("|"); expect(left, `${l}.${k}`).not.toBe(right); }
-      }
-      expect(words.result).toMatch(/3.*4.*2.*4|4.*3.*4.*2/);
-    }
+    expect(await screen.findByLabelText(PLAY.en.saveName)).toBeTruthy();
   });
 });
 

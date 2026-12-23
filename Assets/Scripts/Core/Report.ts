@@ -137,10 +137,13 @@ export function findsAfterHint(s: SessionJson): { left: number; leftHits: number
   return { left: c.left, leftHits: s.near.leftHits, right: c.right, rightHits: s.near.rightHits };
 }
 
+/** What one of them is called in the closing line. */
+const ONE: { [t in Theme]: string } = { lamps: "lamp", flowers: "flower", cups: "cup", apples: "apple", biscuits: "biscuit" };
+
 export function simpleLine(s: SessionJson): string {
   const found = s.near.leftHits + s.near.rightHits + (s.far ? s.far.leftHits + s.far.rightHits : 0);
   const total = s.near.leftTotal + s.near.rightTotal + (s.far ? s.far.leftTotal + s.far.rightTotal : 0);
-  const one = s.settings.theme === "cups" ? "cup" : s.settings.theme === "apples" ? "apple" : "lamp";
+  const one = ONE[s.settings.theme || "lamps"] || ONE.lamps;
   if (total > 0 && found === total) return "You found all " + total + " " + one + "s. Well done.";
   if (found === 0) return "Thank you for practising today.";
   return "You found " + found + " " + one + (found === 1 ? "" : "s") + " today. Well done.";

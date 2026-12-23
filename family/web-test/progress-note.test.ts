@@ -1,0 +1,92 @@
+// The progress note (lib/progress-note.ts), and what a family noticed at home (lib/noticed.ts).
+import { describe, expect, it } from "vitest";
+import { exampleToday, type ExampleClinic } from "@/lib/clinic";
+import { dayKey, SEEN, SEEN_KINDS, twoWeeks } from "@/lib/noticed-weeks";
+import { planLine, progressNote } from "@/lib/progress-note";
+import { NOTICED, type NoticedDay, type Plan } from "@/lib/types";
+import clinicJson from "../web/public/demo/clinic.json";
+
+const now = new Date(2026, 11, 23, 9), people = exampleToday(clinicJson as unknown as ExampleClinic, now).people, [papa, rosa, tom, jean] = people;
+const note = (p: (typeof people)[number], over = {}) => progressNote({ name: p.name, sessions: p.sessions, plan: p.plan, noticed: p.noticed, headings: true, now, ...over });
+
+describe("the progress note", () => {
+  it("says what was measured, in the order a record is read, with its numbers and its limits", () => {
+    const text = note(papa);
+    expect(text.split("\n\n").map((p) => p.split("\n")[0])).toEqual([expect.stringMatching(/^Purna home practice, Papa\. 11 rounds, .+ to .+\.$/), "Subjective", "Objective", "Assessment", "Plan"]);
+    for (const words of [
+      "Felt fine after 9 rounds, tired after 2, dizzy after 0.",
+      "Practising for the left side. Level: Standard (12 targets, 12 distractors).",
+      "Found on the left: 5 of 18 (28%) in the first 3 rounds, 14 of 18 (78%) in the last 3. On the right: 18 of 18 (100%), then 18 of 18 (100%).",
+      "Found on the left before any hint: 1 of 18, then 10 of 18. Hints a round: 3.0, then 3.0.",
+      "Centre of Cancellation, on average: 0.42, then 0.10 (−1 left, 0 even, +1 right).",
+      "starts on the right, away from the side they miss (the first find was in the right third of the table in 5 of the last 5 rounds)",
+      "Finding more on the left: 28% in the first 3 rounds, 78% in the last 3.",
+      "They can’t tell neglect from a visual field cut and don’t replace standard assessment.",
+      "No round set. Purna suggests: Same as last time: Standard, hint after 6 s.",
+    ]) expect(text).toContain(words);
+  });
+
+  it("carries the family's own notes as theirs, and says nothing about home without any", () => {
+    expect(note(papa)).toMatch(/The family made notes on 12 of the last 14 days \(10 of the 14 before\): left food on one side on 5 days \(8 before\), .+\. Their own observations, not a scale\./);
+    expect(note(papa, { noticed: [] })).not.toContain("family");
+    expect(note(papa, { noticed: [{ day: dayKey(now, 1), kinds: ["none"] }] })).toContain("The family made notes on 1 of the last 14 days (0 of the 14 before): nothing noticed.");
+  });
+
+  it("follows the side being practised, the plan, and what can't be compared", () => {
+    const text = note(rosa);
+    expect(text).toContain("Practising for the right side. Level: Easy (8 targets, 8 distractors) and Standard (12 targets, 12 distractors).");
+    expect(text).toContain("Not a fair comparison yet: 83% found on the right in the first 3 rounds, 61% in the last 3.");
+    expect(text).toContain("Felt dizzy in the latest round:");
+    expect(text).toMatch(/Next round set on .+: Easy level, right side, beam only, hint after 6 s, following their pace, one plain line at the end\.$/);
+  });
+
+  it("raises object-centred neglect as a question, only where the rounds do", () => {
+    expect(note(tom)).toContain("The broken ones touched raise the question of object-centred neglect.");
+    for (const p of [papa, rosa, jean]) expect(note(p)).not.toContain("object-centred");
+  });
+
+  it("never diagnoses, scores or judges, for anyone", () => {
+    for (const p of people) for (const headings of [true, false]) {
+      const text = note(p, { headings });
+      expect(text).not.toMatch(/\babnormal|impair|deficit|severe|diagnos|patient|\bNaN\b|undefined|null|−0\.0+\b/i);
+      expect(text).not.toContain("—");
+      expect(/^Subjective$/m.test(text)).toBe(headings);
+    }
+  });
+
+  it("works with one round, and with none", () => {
+    const one = note(papa, { sessions: papa.sessions.slice(-1) });
+    expect(one).toMatch(/^Purna home practice, Papa\. 1 round, /);
+    expect(one).not.toContain("first 3 rounds");
+    expect(one).toContain("Latest round, ");
+    expect(note(papa, { sessions: [] })).toBe("Papa: no rounds with Purna yet.");
+  });
+
+  it("writes a plan in one line, with what older plans leave out filled in", () => {
+    const plan: Plan = { preset: "easy", hintDelayS: 4, setAt: now.toISOString() };
+    expect(planLine(plan)).toBe("Easy level, left side, bell and beam, hint after 4 s, following their pace");
+    expect(planLine({ ...plan, preset: "hard", side: "R", cueMode: "sound", bellVolume: "loud", adaptiveDelay: false, feedback: "simple" })).toBe("Hard level, right side, bell only (loud bell), hint after 4 s, one plain line at the end");
+    expect(planLine({ ...plan, cueMode: "light", bellVolume: "loud" })).toBe("Easy level, left side, beam only, hint after 4 s, following their pace");
+  });
+});
+
+describe("what the family noticed", () => {
+  it("has the family's words for everything they can tap", () => {
+    expect(SEEN_KINDS).toEqual(NOTICED.filter((k) => k !== "none"));
+    expect(Object.keys(SEEN)).toEqual([...SEEN_KINDS]);
+  });
+
+  it("counts days, today among them, in the last two weeks and the two before", () => {
+    const at = (ago: number, ...kinds: NoticedDay["kinds"]) => ({ day: dayKey(now, ago), kinds });
+    const w = twoWeeks([at(0, "plate"), at(13, "plate", "pills"), at(14, "plate"), at(27, "none"), at(28, "plate")], now);
+    expect(w.notes).toEqual([2, 2]);
+    expect(w.of("plate")).toEqual([2, 1]);
+    expect(w.of("pills")).toEqual([1, 0]);
+    expect(w.of("none")).toEqual([0, 1]);
+  });
+
+  it("names days by the calendar here, over the end of a month or a year", () => {
+    expect(dayKey(new Date(2027, 0, 2, 0, 5), 3)).toBe("2026-12-30");
+    expect(dayKey(new Date(2026, 1, 28, 23, 59), 0)).toBe("2026-02-28");
+  });
+});

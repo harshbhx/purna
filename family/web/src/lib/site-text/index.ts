@@ -1,10 +1,10 @@
-// The public pages' words. English ships with the page; the other languages load only for people who read them.
+// The words of the pages families read. English ships with the page; another language loads only when someone asks for it.
 import type { Lang } from "@/lib/lang";
 import { en } from "./en";
 import type { SiteText } from "./types";
 
-export type { DeviceId, SiteText } from "./types";
-export { DEVICE_IDS } from "./types";
+export type { DeviceId, GoneId, SignId, SiteText } from "./types";
+export { DEVICE_IDS, GONE_IDS, SIGN_IDS } from "./types";
 
 const LOADERS: Record<Exclude<Lang, "en">, () => Promise<SiteText>> = {
   es: () => import("./es").then((m) => m.es),

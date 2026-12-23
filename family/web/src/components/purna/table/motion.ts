@@ -1,5 +1,7 @@
 // How the table moves, for the screen and the headset alike: a lamp catching, a broken one rocking, a hint coming in.
-export { catching } from "@/components/site/lamp-table/motion";
+
+/** A lamp catching: a quick flare that settles at 1 (x = seconds since it was lit). */
+export const catching = (x: number) => (x <= 0 ? 0 : 1 + 0.5 * Math.exp(-5 * x) - 1.5 * Math.exp(-11 * x));
 
 export type Cue = "none" | "hint1" | "hint2";
 /** The steady light at the end of the table, by the engine's beam level. */

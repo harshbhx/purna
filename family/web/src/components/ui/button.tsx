@@ -4,25 +4,27 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl text-[16px] font-semibold transition-[background,color,transform,filter] duration-150 outline-none select-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 active:translate-y-px [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full text-[17px] font-semibold no-underline transition-[background-color,color,border-color,transform,box-shadow] duration-200 ease-out-soft outline-none select-none focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 active:scale-[0.975] [&_svg]:pointer-events-none [&_svg]:size-[18px] [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:brightness-[1.08]",
-        outline: "border border-input bg-card text-foreground hover:bg-muted",
-        ghost: "text-foreground hover:bg-muted",
-        flame: "bg-flame text-[oklch(0.2_0.03_50)] hover:brightness-[1.07]",
-        night: "border border-white/40 bg-black/20 text-night-foreground hover:bg-white/10",
-        destructive: "bg-danger text-white hover:bg-danger/90 dark:text-[#2a1212]",
-        "destructive-outline": "border border-danger/40 bg-card text-danger hover:bg-danger-bg",
-        link: "h-auto px-0 text-link underline underline-offset-4 hover:opacity-80",
+        /** Ink on light grounds, marigold on night: the one thing to do. */
+        default: "bg-primary text-primary-foreground hover:bg-[color-mix(in_oklch,var(--primary)_86%,var(--marigold))]",
+        flame: "bg-marigold text-[#2a1140] hover:bg-marigold-hot",
+        outline: "border-2 border-input/55 bg-transparent text-foreground hover:border-foreground hover:bg-foreground/5",
+        soft: "bg-muted text-foreground hover:bg-dusk-deep dark:hover:bg-night-raised",
+        ghost: "text-foreground hover:bg-foreground/8",
+        night: "border-2 border-white/38 bg-white/5 text-white hover:border-white hover:bg-white/12",
+        destructive: "bg-danger text-white hover:brightness-95 dark:text-[#2a1212]",
+        "destructive-outline": "border-2 border-danger/45 bg-transparent text-danger hover:border-danger hover:bg-danger-bg",
+        link: "h-auto px-0 text-link underline underline-offset-4 hover:no-underline",
       },
       size: {
-        default: "h-11 px-4",
-        sm: "h-9 px-3.5 text-sm",
+        default: "h-11 px-5",
+        sm: "h-9 px-4 text-[15px]",
         // The two big ones wrap rather than spill: the same label can be twice as long in French.
-        lg: "min-h-12 max-w-full shrink px-6 py-2 text-center text-[17px] leading-tight whitespace-normal",
-        xl: "min-h-[60px] max-w-full shrink rounded-2xl px-8 py-2.5 text-center text-[19px] leading-tight whitespace-normal",
+        lg: "min-h-[52px] max-w-full shrink px-7 py-2 text-center text-[18px] leading-tight whitespace-normal",
+        xl: "min-h-[62px] max-w-full shrink px-9 py-2.5 text-center text-[20px] leading-tight whitespace-normal",
         icon: "size-11",
       },
     },

@@ -4,16 +4,17 @@ import type { SessionJson } from "../../Assets/Scripts/Core/Report";
 import { newId, newPairCode, newSecret, normalizePairCode, sha256 } from "./lib/crypto";
 import { bearer, errorResponse, HttpError, json, readJson } from "./lib/http";
 import { callerIp, enforce, RETRY_AFTER_S, type RateLimiter } from "./lib/limits";
-import { cleanEmail, cleanName, cleanNote, validateSession, validDeviceId } from "./lib/validate";
+import { petalsOf } from "./lib/petals";
+import { cleanEmail, cleanName, cleanNote, cleanNoticed, NOTICED, validateSession, validDeviceId } from "./lib/validate";
 
 export interface Env {
   DB: D1Database;
   ASSETS: Fetcher;
-  /** 10 pairing attempts a minute per caller IP: slows down guessing DIYA codes. */
+  /** 10 pairing attempts a minute per caller IP: slows down guessing pairing codes. */
   PAIR_LIMIT: RateLimiter;
   /** 20 sessions a minute per glasses (deviceId). */
   SESSION_LIMIT: RateLimiter;
-  /** 10 notes a minute per doctor link, on top of the 50-note cap per link. */
+  /** 10 notes a minute per doctor link, on top of the 50-note cap per link; and 10 changes a minute to what a family noticed. */
   NOTE_LIMIT: RateLimiter;
   /** 10 changes a minute per caller IP to the "tell me when it's ready" list. */
   NOTIFY_LIMIT: RateLimiter;
@@ -23,6 +24,7 @@ export const API_VERSION = "1.0.0";
 const PAIR_TTL_MS = 72 * 3600 * 1000;
 const DAY_MS = 24 * 3600 * 1000;
 const MAX_SESSIONS_LISTED = 200;
+const NOTICED_LISTED_DAYS = 90;
 
 const CORS = {
   "access-control-allow-origin": "*",
@@ -55,6 +57,7 @@ interface SessionRow {
   max_right_deg?: number | null;
   comfort?: string | null;
   hint_delay_s?: number | null;
+  petals?: string | null;
 }
 
 function pct(hits: number, total: number): number | null {
@@ -81,14 +84,15 @@ function card(r: SessionRow) {
     maxRightDeg: r.max_right_deg ?? 0,
     hintDelayS: r.hint_delay_s ?? 6,
     comfort: r.comfort === "fine" || r.comfort === "tired" || r.comfort === "dizzy" ? r.comfort : null,
+    petals: r.petals ?? null,
   };
 }
 
 function insertSession(env: Env, s: SessionJson, deviceId: string | null, patientId: string | null, now: number) {
   return env.DB.prepare(
     `INSERT INTO sessions (id, device_id, patient_id, received_at, started_at, preset, left_hits, left_total,
-       right_hits, right_total, coc, hints, max_left_deg, ended_by, summary, json)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       right_hits, right_total, coc, hints, max_left_deg, ended_by, summary, json, petals)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   ).bind(
     s.sessionId,
     deviceId,
@@ -106,6 +110,7 @@ function insertSession(env: Env, s: SessionJson, deviceId: string | null, patien
     s.near.endedBy,
     s.summary,
     JSON.stringify(s),
+    petalsOf(s.near),
   );
 }
 
@@ -179,13 +184,14 @@ async function postPair(req: Request, env: Env): Promise<Response> {
   if (ip) await enforce(env.PAIR_LIMIT, `pair:${ip}`);
   const body = await readJson(req);
   const code = typeof body.code === "string" ? normalizePairCode(body.code) : null;
-  if (!code) throw new HttpError(400, "bad_code", "That code doesn't look right. It's like DIYA-7K3P.");
+  if (!code) throw new HttpError(400, "bad_code", "That code doesn't look right. It's like PETAL-7K3P.");
   const name = cleanName(body.name);
   if (!name) throw new HttpError(400, "bad_name", "Type a name between 1 and 40 characters.");
   const now = Date.now();
 
-  const device = await env.DB.prepare("SELECT device_id, patient_id, pair_expires_at FROM devices WHERE pair_code = ?")
-    .bind(code)
+  // Codes given out before 24 December 2026 are kept as DIYA-XXXX, and last 72 hours.
+  const device = await env.DB.prepare("SELECT device_id, patient_id, pair_expires_at FROM devices WHERE pair_code IN (?, ?) ORDER BY pair_code DESC")
+    .bind(code, code.replace("PETAL", "DIYA"))
     .first<{ device_id: string; patient_id: string | null; pair_expires_at: number | null }>();
   if (!device) throw new HttpError(404, "unknown_code", "We couldn't find that code. Check it on the glasses.");
   // The code stays on a paired device so a second attempt gets a clear answer instead of "not found".
@@ -221,15 +227,16 @@ async function family(req: Request, env: Env): Promise<PatientRow> {
 
 async function getMe(p: PatientRow, env: Env): Promise<Response> {
   const now = Date.now();
-  const [sessions, notes, shares] = await env.DB.batch([
+  const [sessions, notes, shares, noticed] = await env.DB.batch([
     env.DB.prepare(
-      `SELECT id, started_at, preset, summary, left_hits, left_total, right_hits, right_total, coc, hints, max_left_deg, ended_by,
+      `SELECT id, started_at, preset, summary, left_hits, left_total, right_hits, right_total, coc, hints, max_left_deg, ended_by, petals,
          json_extract(json, '$.settings.side') AS side, json_extract(json, '$.head.maxRightDeg') AS max_right_deg,
          json_extract(json, '$.comfort') AS comfort, json_extract(json, '$.settings.hintDelayS') AS hint_delay_s
        FROM sessions WHERE patient_id = ? ORDER BY started_at DESC LIMIT ${MAX_SESSIONS_LISTED}`,
     ).bind(p.id),
     env.DB.prepare("SELECT id, text, created_at FROM notes WHERE patient_id = ? ORDER BY created_at DESC LIMIT 100").bind(p.id),
     env.DB.prepare("SELECT id, expires_at, created_at FROM shares WHERE patient_id = ? AND revoked = 0 AND expires_at > ? ORDER BY created_at DESC").bind(p.id, now),
+    noticedLately(env, p.id, now),
   ]);
   const plan = await activePlan(env, p.id);
   return json(200, {
@@ -246,7 +253,36 @@ async function getMe(p: PatientRow, env: Env): Promise<Response> {
       expiresAt: new Date(s.expires_at).toISOString(),
       createdAt: new Date(s.created_at).toISOString(),
     })),
+    noticed: byDay(noticed.results as unknown as NoticedRow[]),
   });
+}
+
+interface NoticedRow { day: string; kind: string }
+
+/** What the family noticed in the last 90 days, for the family and for the therapist's link. */
+function noticedLately(env: Env, patientId: string, now: number) {
+  const since = new Date(now - NOTICED_LISTED_DAYS * DAY_MS).toISOString().slice(0, 10);
+  return env.DB.prepare("SELECT day, kind FROM noticed WHERE patient_id = ? AND day >= ? ORDER BY day DESC").bind(patientId, since);
+}
+
+/** One entry per day, newest first, its kinds always in the same order. */
+function byDay(rows: NoticedRow[]): { day: string; kinds: string[] }[] {
+  const days = new Map<string, string[]>();
+  for (const r of rows) days.set(r.day, [...(days.get(r.day) ?? []), r.kind]);
+  return [...days].map(([day, kinds]) => ({ day, kinds: NOTICED.filter((k) => kinds.indexOf(k) >= 0) }));
+}
+
+/** Sets one day to exactly what was sent, in one transaction. Sending it again changes nothing; two people saving the same
+ *  day at once leaves the later set, whole. What was already there keeps the time it was first said. */
+async function putNoticed(p: PatientRow, req: Request, env: Env): Promise<Response> {
+  await enforce(env.NOTE_LIMIT, `noticed:${p.id}`);
+  const now = Date.now();
+  const { day, kinds } = cleanNoticed(await readJson(req), now), list = JSON.stringify(kinds);
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM noticed WHERE patient_id = ? AND day = ? AND kind NOT IN (SELECT value FROM json_each(?))").bind(p.id, day, list),
+    env.DB.prepare("INSERT INTO noticed (patient_id, day, kind, created_at) SELECT ?, ?, value, ? FROM json_each(?) WHERE true ON CONFLICT DO NOTHING").bind(p.id, day, now, list),
+  ]);
+  return json(200, { day, kinds });
 }
 
 async function getMySession(p: PatientRow, id: string, env: Env): Promise<Response> {
@@ -303,6 +339,7 @@ async function deleteMe(p: PatientRow, req: Request, env: Env): Promise<Response
   await env.DB.batch([
     env.DB.prepare("DELETE FROM notes WHERE patient_id = ?").bind(p.id),
     env.DB.prepare("DELETE FROM plans WHERE patient_id = ?").bind(p.id),
+    env.DB.prepare("DELETE FROM noticed WHERE patient_id = ?").bind(p.id),
     env.DB.prepare("DELETE FROM shares WHERE patient_id = ?").bind(p.id),
     env.DB.prepare("DELETE FROM sessions WHERE patient_id = ?").bind(p.id),
     env.DB.prepare("DELETE FROM sessions WHERE device_id IN (SELECT device_id FROM devices WHERE patient_id = ?)").bind(p.id),
@@ -331,9 +368,10 @@ async function doctor(req: Request, env: Env): Promise<{ share: { id: string; ex
 
 async function getDoctor(req: Request, env: Env): Promise<Response> {
   const { share, patient } = await doctor(req, env);
-  const [sessions, notes] = await env.DB.batch([
+  const [sessions, notes, noticed] = await env.DB.batch([
     env.DB.prepare(`SELECT json FROM sessions WHERE patient_id = ? ORDER BY started_at DESC LIMIT ${MAX_SESSIONS_LISTED}`).bind(patient.id),
     env.DB.prepare("SELECT id, text, created_at FROM notes WHERE patient_id = ? ORDER BY created_at DESC LIMIT 100").bind(patient.id),
+    noticedLately(env, patient.id, Date.now()),
   ]);
   const plan = await activePlan(env, patient.id);
   return json(200, {
@@ -346,6 +384,7 @@ async function getDoctor(req: Request, env: Env): Promise<Response> {
       text: n.text,
       createdAt: new Date(n.created_at).toISOString(),
     })),
+    noticed: byDay(noticed.results as unknown as NoticedRow[]),
   });
 }
 
@@ -509,6 +548,7 @@ export async function handleApi(req: Request, env: Env): Promise<Response> {
       if (m === "DELETE") return await deleteMe(await family(req, env), req, env);
     }
     if (path === "/api/v1/me/import" && m === "POST") return await postImport(await family(req, env), req, env);
+    if (path === "/api/v1/me/noticed" && m === "PUT") return await putNoticed(await family(req, env), req, env);
     if (path === "/api/v1/me/shares" && m === "POST") return await postShare(await family(req, env), req, env);
     let mm = /^\/api\/v1\/me\/shares\/([A-Za-z0-9_-]{1,40})$/.exec(path);
     if (mm && m === "DELETE") return await deleteShare(await family(req, env), mm[1], env);

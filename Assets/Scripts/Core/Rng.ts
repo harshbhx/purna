@@ -1,5 +1,5 @@
 // Seeded random numbers (mulberry32). The same seed always gives the same layout,
-// so LEAF scenarios and Node tests know exactly where every diya is.
+// so LEAF scenarios and Node tests know exactly where every thing is.
 
 export type Rand = () => number;
 

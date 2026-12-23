@@ -1,0 +1,69 @@
+// The film at the top of the home page, as numbers: what's on screen at each point of the scroll, and where the camera is.
+// It looks straight down, so pulling back is only a change of scale. Lengths are centimetres round the middle of his plate.
+export interface Moment {
+  /** How far the plate has turned, clockwise, in degrees. */ angle: number;
+  /** How much of the rest he has eaten: 0 none, 8 all of it. */ eaten: number;
+  /** The camera: 0 on the plate, 1 above the whole home. */ pull: number;
+  /** Evening over the side he misses. */ veil: number;
+  /** The end: the tablecloth grows until it is all there is, and the flower opens on it. */ bloom: number;
+  /** How much of each of the four lines is showing. */ lines: readonly [number, number, number, number];
+}
+export interface Shot { /** Where the middle of the plate is, in pixels. */ x: number; y: number; /** Pixels to a centimetre. */ s: number }
+
+const clamp = (v: number) => Math.min(1, Math.max(0, v));
+/** From 0 to 1 between a and b. */
+const from = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
+export const smooth = (x: number) => x * x * (3 - 2 * x);
+const mix = (a: number, b: number, k: number) => a + (b - a) * k;
+
+/** When things happen, as parts of the scroll. The lines: when each comes and goes. */
+const TURN = [0.035, 0.215] as const, EAT = [0.23, 0.355] as const, PULL = [0.36, 0.635] as const, NIGHTFALL = [0.655, 0.735] as const;
+const LINES = [[-1, 0.09], [0.185, 0.335], [0.7, 0.85], [0.925, 2]] as const;
+
+export function momentAt(p: number): Moment {
+  return {
+    angle: 180 * smooth(from(p, ...TURN)), eaten: 8 * from(p, ...EAT), pull: smooth(from(p, ...PULL)),
+    veil: smooth(from(p, ...NIGHTFALL)) * (1 - from(p, 0.915, 0.93)), bloom: from(p, 0.87, 0.965),
+    lines: LINES.map(([a, b]) => smooth(from(p, a, a + 0.035)) * (1 - smooth(from(p, b, b + 0.03)))) as unknown as Moment["lines"],
+  };
+}
+/** The place in the scroll where the plate has turned this far: turning it by hand moves the page there. */
+export function scrollForAngle(deg: number): number {
+  const y = clamp(deg / 180), x = 0.5 - Math.sin(Math.asin(1 - 2 * y) / 3);
+  return mix(TURN[0], TURN[1], x);
+}
+/** The plate pictures are squares of the table this wide, round the middle of the plate. */
+export const SQUARE = 46;
+/** Where the button takes you: he has turned it and eaten the rest. */
+export const AFTER_DINNER = 0.32;
+
+/** The pictures he and his home are drawn in, in centimetres round the middle of his plate: how far each reaches to the left,
+ *  how far beyond him, and its size. The hands are the sharper inset of the table, and the table of the home. The home comes
+ *  in two shapes, because it has to fill a laptop and a phone: the same house with more of its garden to the sides, or before
+ *  and behind. */
+export const HANDS = { left: 76, up: 74, w: 128, h: 120 } as const;
+export const TABLE = { left: 150, up: 190, w: 300, h: 300 } as const;
+export const HOME = { wide: { left: 1060, up: 545, w: 1960, h: 1000 }, tall: { left: 500, up: 1295, w: 1000, h: 2200 } } as const;
+export const homeFor = (w: number, h: number): keyof typeof HOME => (h > w ? "tall" : "wide");
+
+/** The first shot leaves room for the words: beside the plate on a wide screen, above it on a tall one. The last one shows
+ *  the whole home. */
+export function shotAt(w: number, h: number, pull: number): Shot {
+  const tall = h > w, home = HOME[homeFor(w, h)];
+  const near: Shot = tall ? { x: w / 2, y: h * 0.7, s: Math.min(w * 0.96, h * 0.5) / 27 } : { x: w * 0.715, y: h * 0.535, s: Math.min(h * 0.86, w * 0.5) / 27 };
+  // As far back as the picture reaches. The house stands clear of the words: a little to the right, or on a phone a little down.
+  const s1 = Math.max(w / home.w, h / home.h), within = (v: number, before: number, size: number, all: number) => Math.min(before * s1, Math.max(all - (size - before) * s1, v));
+  const far: Shot = { x: within(w * (tall ? 0.5 : 0.575), home.left, home.w, w), y: within(h * (tall ? 0.585 : 0.5) + 46 * s1, home.up, home.h, h), s: s1 };
+  return { x: mix(near.x, far.x, pull), y: mix(near.y, far.y, pull), s: near.s * (far.s / near.s) ** pull };
+}
+/** The tablecloth at the end: a circle round the middle of the table (46 cm beyond his plate, 78 cm to its edge) that grows
+ *  until it covers the screen. */
+export function clothAt(w: number, h: number, far: Shot, bloom: number): { x: number; y: number; r: number; full: boolean } {
+  const x = far.x, y = far.y - 46 * far.s, k = smooth(clamp(bloom / 0.45)), r0 = 77 * far.s, r1 = Math.hypot(Math.max(x, w - x), Math.max(y, h - y)) + 2;
+  return { x, y, r: r0 * (r1 / r0) ** k, full: k >= 1 };
+}
+/** Where the flower opens, and how big: from the middle of the table to the plate's side of the words. */
+export function flowerAt(w: number, h: number, k: number, start = { x: w / 2, y: h / 2 }): { x: number; y: number; r: number } {
+  const tall = h > w, end = tall ? { x: w / 2, y: h * 0.72, r: Math.min(w * 0.43, h * 0.235) } : { x: w * 0.735, y: h * 0.53, r: Math.min(h * 0.4, w * 0.215) };
+  return { x: mix(start.x, end.x, k), y: mix(start.y, end.y, k), r: end.r };
+}

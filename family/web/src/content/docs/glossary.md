@@ -1,7 +1,14 @@
+---
+menu: Glossary
+group: therapists
+order: 4
+description: Every special word on this site, from allocentric neglect to WCAG, in plain language.
+reviewed: 2026-12-23
+related: [measures, therapists, guides/what-is-spatial-neglect]
+keywords: words terms meaning definition
+---
 # Glossary
 
-The words used across Purna and these docs, in plain language. Medical terms are explained as they're used here, not as full clinical definitions.
+The words used across Purna, in plain language. Medical terms are explained the way they're used here, not as full clinical definitions.
 
-Every word below is also explained where it appears in these docs: words with a dotted underline show their meaning when you point at them, tap them or move to them with the keyboard.
-
-Last reviewed: 22 December 2026.
+On the help pages, a word with a dotted underline shows its meaning when you point at it, tap it or move to it with the keyboard.

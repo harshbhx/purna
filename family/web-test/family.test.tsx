@@ -1,27 +1,25 @@
-// /family: the code form until there's a key, the example, the dashboard, and a session's report.
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+// /family: the code form until there's a key, the example, a page after its very first round, its four tabs, and a round.
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { clearKey, setKey } from "@/lib/api";
-import { toCard } from "@/lib/session";
-import type { SessionJson } from "@/lib/types";
+import { getKey, setKey } from "@/lib/api";
 import { Family } from "@/pages/Family";
-import demoJson from "../web/public/demo/sessions.json";
+import { back, demo, fakeServer, json, KEY, meOf, opened, press, refusal, roundsUntil, tabLink } from "./fake-family";
 import { setReducedMotion } from "./setup";
 
-const demo = demoJson as unknown as SessionJson[];
-const sorted = demo.slice().sort((a, b) => b.startedAt.localeCompare(a.startedAt));
+const started = () => { localStorage.clear(); setReducedMotion(true); history.replaceState(null, "", "/family"); };
+const over = () => { vi.unstubAllGlobals(); setReducedMotion(false); localStorage.clear(); };
 
-describe("The family page", () => {
-  beforeEach(() => { clearKey(); setReducedMotion(true); history.replaceState(null, "", "/family"); });
-  afterEach(() => { vi.unstubAllGlobals(); setReducedMotion(false); });
+describe("Getting to the page", () => {
+  beforeEach(started);
+  afterEach(over);
 
   it("asks for the code, and shows the server's message on a bad one", async () => {
-    vi.stubGlobal("fetch", async () => new Response(JSON.stringify({ error: { code: "unknown_code", message: "We couldn't find that code. Check it on the glasses." } }), { status: 404 }));
+    vi.stubGlobal("fetch", async () => refusal("We couldn't find that code. Check it on the glasses.", 404, "unknown_code"));
     render(<Family />);
-    expect(screen.getByRole("heading", { level: 1, name: "Open your family page" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1, name: "Open your family’s page" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Open the page" }));
     expect(screen.getByRole("alert").textContent).toMatch(/Type the code first/);
-    fireEvent.change(screen.getByLabelText("Code"), { target: { value: "DIYA-2222" } });
+    fireEvent.change(screen.getByLabelText("Code"), { target: { value: "PETAL-2222" } });
     fireEvent.click(screen.getByRole("button", { name: "Open the page" }));
     expect(screen.getByRole("alert").textContent).toMatch(/Type what you call them/);
     fireEvent.change(screen.getByLabelText("What do you call them?"), { target: { value: "Papa" } });
@@ -29,52 +27,246 @@ describe("The family page", () => {
     await waitFor(() => expect(screen.getByRole("alert").textContent).toBe("We couldn't find that code. Check it on the glasses."));
   });
 
-  it("opens a labelled example with every demo session, and leaves it again", async () => {
+  it("opens a labelled example that asks nobody for anything, and leaves it again", async () => {
+    const calls = fakeServer(() => meOf([]));
     render(<Family />);
-    fireEvent.click(screen.getByRole("button", { name: "See an example first" }));
-    expect(await screen.findByRole("heading", { name: "Papa’s practice" })).toBeTruthy();
-    expect(screen.getByText(/made-up rounds/)).toBeTruthy();
+    await press(screen.getByRole("link", { name: "See an example first" }));
+    await opened("Papa");
+    expect(document.getElementById("demo-badge")!.textContent).toBe("Example");
+    expect(document.getElementById("demo-note")!.textContent).toMatch(/made up/);
     expect(document.getElementById("start-round")!.getAttribute("href")).toBe("/play");
-    // The latest one large, a few earlier ones as lines, and the rest a press away.
-    expect(document.querySelectorAll("#latest .latest-round")).toHaveLength(1);
-    expect(document.querySelectorAll("#earlier .session-card")).toHaveLength(5);
-    fireEvent.click(screen.getByRole("button", { name: `Show all ${demo.length - 1}` }));
-    expect(document.querySelectorAll("#earlier .session-card")).toHaveLength(demo.length - 1);
-    expect(screen.queryByRole("button", { name: /Share with doctor/ })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "I have a code" }));
-    expect(await screen.findByRole("heading", { level: 1, name: "Open your family page" })).toBeTruthy();
+    // The rounds are made up, so they're this week's, and today's petal is lit.
+    expect(document.querySelector("#week [data-today]")!.hasAttribute("data-lit")).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Missed pills" }));
+    expect(screen.getByRole("button", { name: "Missed pills" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByText("This is an example, so it isn’t saved.")).toBeTruthy();
+    await press(tabLink("Therapist"));
+    expect(location.hash).toBe("#example/therapist");
+    expect(screen.queryByRole("button", { name: "Make a link" })).toBeNull();
+    expect(screen.getByRole("link", { name: "See what a therapist sees" }).getAttribute("href")).toBe("/doctor#demo");
+    await press(tabLink("Family"));
+    expect(screen.queryByRole("button", { name: /Delete everything|Show the invite|Sign out/ })).toBeNull();
+    await press(tabLink("Today"));
+    await press(screen.getByRole("link", { name: "I have a code" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Open your family’s page" })).toBeTruthy();
     expect(location.hash).toBe("");
+    expect(calls).toEqual([]);
+    expect(localStorage.length).toBe(0);
   });
 
-  it("opens the example straight from its link", async () => {
+  it("opens the example straight from its link, on any tab", async () => {
     history.replaceState(null, "", "/family#example");
+    const { unmount } = render(<Family />);
+    await opened("Papa");
+    unmount();
+    history.replaceState(null, "", "/family#example/rounds");
     render(<Family />);
-    expect(await screen.findByRole("heading", { name: "Papa’s practice" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: "Rounds" })).toBeTruthy();
+    expect(document.querySelectorAll("#garden .session-card")).toHaveLength(demo.length);
   });
 
-  it("with a key, loads the dashboard; a dead key goes back to the form with a reason", async () => {
-    setKey("K".repeat(43));
-    vi.stubGlobal("fetch", async () => new Response(JSON.stringify({ patient: { name: "Nani" }, sessions: sorted.map(toCard), notes: [], shares: [] }), { status: 200 }));
+  it("with a key it opens; a dead key goes back to the form with a reason", async () => {
+    setKey(KEY);
+    const calls = fakeServer(() => meOf(roundsUntil(1)));
     const { unmount } = render(<Family />);
-    expect(await screen.findByRole("heading", { name: "Nani’s practice" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /Share with doctor/ })).toBeTruthy();
+    await opened();
+    expect(calls[0]).toMatchObject({ method: "GET", path: "/me", auth: `Bearer ${KEY}` });
     unmount();
-
-    vi.stubGlobal("fetch", async () => new Response(JSON.stringify({ error: { code: "bad_key", message: "x" } }), { status: 401 }));
+    fakeServer(() => meOf([]), [], { "GET /me": () => refusal("x", 401, "bad_key") });
     render(<Family />);
     expect(await screen.findByText(/isn’t valid any more/)).toBeTruthy();
-    expect(screen.getByRole("heading", { level: 1, name: "Open your family page" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1, name: "Open your family’s page" })).toBeTruthy();
+    expect(getKey()).toBeNull();
   });
 
-  it("opens a session with its replay, the four measures and how it felt", async () => {
-    history.replaceState(null, "", "/family#example");
+  it("offline, it keeps the key and offers to try again, instead of asking for a code", async () => {
+    setKey(KEY);
+    let up = false;
+    fakeServer(() => meOf(roundsUntil(1)), [], { "GET /me": () => { if (!up) throw new TypeError("offline"); return json(meOf(roundsUntil(1))); } });
     render(<Family />);
-    await screen.findByRole("heading", { name: "Papa’s practice" });
-    fireEvent.click(screen.getAllByRole("button", { name: /^Open the round from/ })[2]);
-    const dialog = await screen.findByRole("dialog");
-    expect(within(dialog).getByRole("img", { name: /Table seen from above/ })).toBeTruthy();
-    expect(dialog.querySelectorAll(".measure").length).toBeGreaterThanOrEqual(5); // four, plus "Felt" (and line halving on some days)
-    fireEvent.click(within(dialog).getByRole("button", { name: /Details for the therapist/ }));
-    expect(within(dialog).getByText("Centre of Cancellation")).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: "We can’t reach Purna just now" })).toBeTruthy();
+    expect(screen.queryByLabelText("Code")).toBeNull();
+    expect(getKey()).toBe(KEY);
+    up = true;
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    await opened();
+  });
+});
+
+describe("After the very first round", () => {
+  beforeEach(() => { started(); setKey(KEY); });
+  afterEach(over);
+
+  it("there's a lit petal, a flower, one sentence, and a short list that has started ticking itself off", async () => {
+    const [first] = roundsUntil(0, 1), n = first.near;
+    fakeServer(() => meOf([first]), [first]);
+    render(<Family />);
+    await opened();
+    expect(document.getElementById("week-line")!.textContent).toBe("The first petal is lit.");
+    expect(document.querySelectorAll("#week [data-lit]")).toHaveLength(1);
+    expect(document.querySelectorAll("#week [data-day]")).toHaveLength(7);
+    const round = within(document.getElementById("latest")!);
+    expect(round.getByRole("heading", { name: "The first round" })).toBeTruthy();
+    expect(round.getByText(`Found ${n.leftHits} of ${n.leftTotal} on the left and ${n.rightHits} of ${n.rightTotal} on the right.`)).toBeTruthy();
+    expect(document.getElementById("steps")!.textContent).toContain("1 of 5 done");
+    expect(document.querySelector("[data-step=print] a")!.getAttribute("href")).toBe("/print/fridge-card.pdf");
+    // Nobody has a link yet, so it doesn't claim that a therapist is reading.
+    expect(document.getElementById("noticed")!.textContent).toContain("When you share this page");
+  });
+
+  it("the list ticks what's been done, and can be put away for good", async () => {
+    fakeServer(() => meOf(roundsUntil(0, 1), { shares: [{ id: "sh_9", createdAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 1e8).toISOString() }] }));
+    const { unmount } = render(<Family />);
+    await opened();
+    await waitFor(() => expect(document.querySelector("[data-step=share]")!.hasAttribute("data-done")).toBe(true));
+    fireEvent.click(document.querySelector("[data-step=print] a")!);
+    expect(document.getElementById("steps")!.textContent).toContain("3 of 5 done");
+    fireEvent.click(screen.getByRole("button", { name: "Put this list away" }));
+    expect(document.getElementById("steps")).toBeNull();
+    unmount();
+    render(<Family />);
+    await opened();
+    expect(document.getElementById("steps")).toBeNull();
+  });
+
+  it("rounds says how many there are to go, and draws no chart", async () => {
+    history.replaceState(null, "", "/family#rounds");
+    fakeServer(() => meOf(roundsUntil(0, 1)));
+    render(<Family />);
+    expect(await screen.findByRole("heading", { name: "1 of 4 rounds before Purna compares" })).toBeTruthy();
+    expect(screen.getByText("One round so far.")).toBeTruthy();
+    expect(document.getElementById("trend")).toBeNull();
+    expect(document.querySelectorAll("#garden .session-card")).toHaveLength(1);
+    expect(screen.getByRole("link", { name: "Next round" }).getAttribute("href")).toBe("/play");
+  });
+
+  it("a new week is a new week, never a broken streak", async () => {
+    fakeServer(() => meOf(roundsUntil(9, 1)));
+    render(<Family />);
+    await opened();
+    expect(document.getElementById("week-line")!.textContent).toMatch(/^(A new week\.|No rounds yet this week\.)$/);
+    expect(document.body.textContent).not.toMatch(/streak|missed a day|No practice since/i);
+  });
+});
+
+describe("Tabs and rounds", () => {
+  beforeEach(() => { started(); setKey(KEY); });
+  afterEach(over);
+  const rounds = roundsUntil(1);
+
+  it("each tab has its own address, takes the focus to its title, and Back goes back", async () => {
+    fakeServer(() => meOf(rounds), rounds);
+    render(<Family />);
+    await opened();
+    expect(tabLink("Today").getAttribute("aria-current")).toBe("page");
+    await press(tabLink("Rounds"));
+    expect(location.hash).toBe("#rounds");
+    expect(document.activeElement).toBe(screen.getByRole("heading", { level: 1, name: "Rounds" }));
+    expect(tabLink("Rounds").getAttribute("aria-current")).toBe("page");
+    expect(document.title).toBe("Rounds: Nani’s practice, Purna");
+    await press(tabLink("Family"));
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Bring the family in");
+    await back();
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Rounds");
+    await back();
+    await opened();
+  });
+
+  it("from four rounds on: one sentence about the side they miss, a line, and any round's numbers in words", async () => {
+    history.replaceState(null, "", "/family#rounds");
+    fakeServer(() => meOf(rounds), rounds);
+    render(<Family />);
+    expect(await screen.findByRole("heading", { name: "Finding more on the left than at the start." })).toBeTruthy();
+    expect(screen.getByText("8 of 18 in the first three rounds, 17 of 18 in the last three.")).toBeTruthy();
+    expect(screen.getByText(/usual ups and downs\. It doesn’t say anything yet about daily life/)).toBeTruthy();
+    const line = screen.getByRole("slider", { name: "Found in each round" });
+    expect(line.getAttribute("aria-valuetext")).toContain("Found them all".slice(0, 5));
+    expect(line.getAttribute("aria-valuenow")).toBe("9");
+    fireEvent.keyDown(line, { key: "Home" });
+    expect(line.getAttribute("aria-valuetext")).toContain("Found 2 of 6 on the left and 6 of 6 on the right.");
+    fireEvent.keyDown(line, { key: "ArrowRight" });
+    expect(line.getAttribute("aria-valuetext")).toContain("Found 3 of 6 on the left");
+    expect(within(document.getElementById("trend")!).getByRole("link", { name: "See this round" }).getAttribute("href")).toBe(`#rounds/${rounds[7].sessionId}`);
+    fireEvent.click(screen.getByRole("button", { name: "Show the numbers" }));
+    expect(document.querySelectorAll("#numbers tbody tr")).toHaveLength(9);
+  });
+
+  it("the garden reads oldest to newest, and keeps a long one short until it's asked", async () => {
+    history.replaceState(null, "", "/family#rounds");
+    const many = Array.from({ length: 4 }, (_, k) => roundsUntil(1 + k * 14).map((s) => ({ ...s, sessionId: `${s.sessionId}_${k}` }))).flat();
+    fakeServer(() => meOf(many), many);
+    render(<Family />);
+    fireEvent.click(await screen.findByRole("button", { name: "Show 12 earlier rounds" }));
+    const ids = [...document.querySelectorAll("#garden .session-card")].map((a) => a.getAttribute("data-round"));
+    expect(ids).toEqual(many.map((s) => s.sessionId).reverse());
+  });
+
+  it("a round opens over the page it was opened from, with its search, its lines and the therapist's numbers folded away", async () => {
+    fakeServer(() => meOf(rounds), rounds);
+    render(<Family />);
+    await opened();
+    const link = document.getElementById("see-latest")!;
+    await press(link);
+    expect(location.hash).toBe(`#rounds/${rounds[0].sessionId}`);
+    const sheet = await screen.findByRole("dialog");
+    expect(await within(sheet).findByRole("img", { name: /Table seen from above/ })).toBeTruthy();
+    expect(sheet.querySelectorAll(".measure").length).toBeGreaterThanOrEqual(5);        // four, how it felt, and line halving that day
+    expect(sheet.textContent).toContain("Felt fine");
+    expect(sheet.textContent).toContain("not a diagnosis");
+    expect(within(sheet).queryByText("Centre of Cancellation")).toBeNull();
+    fireEvent.click(within(sheet).getByRole("button", { name: "Details for the therapist" }));
+    expect(within(sheet).getByText("Centre of Cancellation")).toBeTruthy();
+    // To the one before, and closing still goes back to Today, where it was opened.
+    expect(within(sheet).getByRole("button", { name: "Later round" }).hasAttribute("disabled")).toBe(true);
+    await press(within(sheet).getByRole("button", { name: "Earlier round" }));
+    expect(location.hash).toBe(`#rounds/${rounds[1].sessionId}`);
+    await press(within(screen.getByRole("dialog")).getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull(), { timeout: 4000 });
+    expect(location.hash).toBe("");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Nani’s practice");
+    await waitFor(() => expect(document.activeElement).toBe(link));
+  });
+
+  it("a round opened from a link closes onto the rounds", async () => {
+    history.replaceState(null, "", `/family#rounds/${rounds[2].sessionId}`);
+    fakeServer(() => meOf(rounds), rounds);
+    render(<Family />);
+    await press(within(await screen.findByRole("dialog")).getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(location.hash).toBe("#rounds");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Rounds");
+  });
+
+  it("a search that won't load says so and can be asked for again", async () => {
+    const path = `GET /me/sessions/${rounds[0].sessionId}`;
+    let up = false;
+    fakeServer(() => meOf(rounds), rounds, { [path]: () => (up ? json({ session: rounds[0] }) : refusal("x", 500)) });
+    render(<Family />);
+    await opened();
+    await press(document.getElementById("see-latest")!);
+    const sheet = await screen.findByRole("dialog");
+    expect((await within(sheet).findByRole("alert")).textContent).toBe("We couldn’t get this search.");
+    up = true;
+    fireEvent.click(within(sheet).getByRole("button", { name: "Try again" }));
+    expect(await within(sheet).findByRole("img", { name: /Table seen from above/ })).toBeTruthy();
+  });
+
+  it("looks for news when it's looked at again, and a failed look changes nothing", async () => {
+    let answer = () => json(meOf(rounds.slice(1)));
+    fakeServer(() => meOf(rounds), rounds, { "GET /me": () => answer() });
+    history.replaceState(null, "", "/family#rounds");
+    render(<Family />);
+    await screen.findByText(/^8 rounds since/);
+    const now = Date.now(), look = () => act(async () => { document.dispatchEvent(new Event("visibilitychange")); });
+    const clock = vi.spyOn(Date, "now");
+    answer = () => refusal("down", 500);
+    clock.mockReturnValue(now + 120_000);
+    await look();
+    expect(screen.getByText(/^8 rounds since/)).toBeTruthy();
+    answer = () => json(meOf(rounds));
+    clock.mockReturnValue(now + 300_000);
+    await look();
+    expect(await screen.findByText(/^9 rounds since/)).toBeTruthy();
+    clock.mockRestore();
   });
 });

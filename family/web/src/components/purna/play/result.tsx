@@ -1,59 +1,90 @@
-// What a round came to, in the order people want it: one sentence, what to do next, Save, then every number folded away.
-// The search itself, drawn on the table, sits between the two parts (.play-result in styles.css lays them out).
-import { ChevronRight, RotateCcw, Stethoscope } from "lucide-react";
-import type { ReactNode } from "react";
+// What a round came to, in the order people want it: the flower, one sentence, keeping it, then the search on the table
+// and every number folded away. The person who played sees the flower first, in the middle; the rest is for whoever is
+// sitting with them.
+import { ChevronRight, Play as PlayIcon, RotateCcw, Send, Stethoscope } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { RoundFlower } from "@/components/brand/round-flower";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { flowerOf } from "@/lib/flower";
+import { fmtDate } from "@/lib/format";
 import { measuresIn, STRINGS } from "@/lib/i18n";
 import type { Lang } from "@/lib/lang";
 import { sideWord } from "@/lib/objects";
-import { PLAY } from "@/lib/play-text";
+import { PLAY, sentenceOf } from "@/lib/play-text";
 import { readActive } from "@/lib/round";
 import { bisectWords, measures } from "@/lib/session";
+import { shareFlower } from "@/lib/share-flower";
 import type { SessionJson } from "@/lib/types";
 import type { Comfort } from "../../../../../../Assets/Scripts/Core/PurnaTypes";
 import { SaveCard } from "./save-card";
 
-export function ResultHead({ session, comfort, step, lang }: { session: SessionJson; comfort: Comfort | null; step: "more" | "fewer" | null; lang: Lang }) {
-  const t = PLAY[lang], n = session.near, found = n.leftHits + n.rightHits, whole = n.leftTotal + n.rightTotal;
+export function Result({ session, comfort, step, lang, known, calm, onAgain, table, replay, missed, note, also, alsoSays }: {
+  session: SessionJson; comfort: Comfort | null; step: "more" | "fewer" | null; lang: Lang;
+  /** The name on the family page this device has. */
+  known?: string; calm: boolean; onAgain: () => void;
+  /** The search, drawn on the table; none when the therapist asked for one plain line. `replay` plays it back. */
+  table: ReactNode | null; replay?: () => void; missed: boolean; note?: ReactNode;
+  /** The rounds before this one in the same sitting, to save with it, and the words that say so. */
+  also?: SessionJson[]; alsoSays?: string;
+}) {
+  const t = PLAY[lang], n = session.near, right = session.settings.side === "R";
+  const simple = session.settings.feedback === "simple", petals = flowerOf(session), sentence = sentenceOf(t, session);
+  const [sent, setSent] = useState(false);
+  const share = async () => { setSent((await shareFlower(petals, sentence, fmtDate(session.startedAt, { weekday: "long", day: "numeric", month: "long" }, lang), t.shareLine(known ?? null))) === "saved"); };
   return (
-    <div className="play-head flex flex-col gap-3">
-      <h1 id="result-h" tabIndex={-1} className="display m-0 text-[clamp(31px,3.5vw,46px)] leading-[1.1] text-balance outline-none">
-        {session.settings.feedback === "simple" ? <span id="play-simple">{t.simple(found, found === whole)}</span> : found === whole ? t.all : found === 0 ? t.none : t.result(n.leftHits, n.leftTotal, n.rightHits, n.rightTotal)}
-      </h1>
-      {comfort === "tired" && <p className="m-0 text-[18px] text-night-muted">{t.tiredB}</p>}
-      {comfort === "fine" && step && <p className="m-0 text-[18px] text-night-muted">{step === "more" ? t.more : t.fewer}</p>}
-      {comfort === "dizzy" && <Alert variant="danger">{t.dizzyB}</Alert>}
-    </div>
-  );
-}
-
-/** `known`: the name on the family page this device has. `children`: anything to say before the buttons. */
-export function ResultRest({ session, comfort, lang, known, onAgain, children }: { session: SessionJson; comfort: Comfort | null; lang: Lang; known?: string; onAgain: () => void; children?: ReactNode }) {
-  const t = PLAY[lang], right = session.settings.side === "R";
-  return (
-    <div className="play-rest flex flex-col gap-6">
-      {children}
-      {readActive() >= 600 && comfort !== "dizzy" && <Alert id="break-due">{t.rest}</Alert>}
-      <div className="flex flex-wrap gap-3">
-        {comfort !== "dizzy" && <Button id="play-again" size="xl" variant="flame" onClick={onAgain}><RotateCcw className="!size-5" />{t.again}</Button>}
-        <Button id="play-doctor" size="xl" variant="night" asChild><a href="/doctor#played" className="no-underline"><Stethoscope className="!size-5" />{t.therapist}</a></Button>
-      </div>
-      <SaveCard key={session.sessionId} session={session} t={t} known={known} />
-      <details id="play-numbers" className="group rounded-2xl border border-border px-5 sm:px-6">
-        <summary className="flex min-h-14 cursor-pointer items-center justify-between gap-4 text-[18px] font-semibold">{t.numbers}<ChevronRight className="size-5 transition-transform group-open:rotate-90" aria-hidden="true" /></summary>
-        <dl id="play-measures" className="m-0 grid gap-2.5 pb-5">
-          {(lang === "en" ? measures(session) : measuresIn(session, lang)).map((m) => (
-            <div key={m.label} className="flex justify-between gap-5 border-t border-border pt-2.5 text-[16px]"><dt className="text-night-muted">{m.label}</dt><dd className="m-0 text-right font-semibold tabular-nums">{m.value}</dd></div>
-          ))}
-        </dl>
-        {session.bisection && (
-          <p id="bisect-note" lang="en" className="m-0 pb-5 text-[15px] text-night-muted">
-            Line halving: the middles were marked {bisectWords(session.bisection.meanDevPct).toLowerCase()} on average. People with {sideWord(right ? "R" : "L")} neglect often mark toward the {right ? "left" : "right"}. It's a trend to watch, never a pass or fail.
-          </p>
-        )}
-      </details>
-      <p className="m-0 text-[15px] text-night-muted">{STRINGS[lang].notDiagnosis}</p>
+    <div id="play-result" className="flex flex-col gap-16 md:gap-24">
+      <section aria-labelledby="result-h" className="grid items-center gap-x-16 gap-y-10 lg:grid-cols-[1.08fr_1fr]">
+        <RoundFlower petals={petals} left={[n.leftHits, n.leftTotal]} right={[n.rightHits, n.rightTotal]} label={sentence} blooms={!calm}
+          words={{ left: t.left, right: t.right, of: STRINGS[lang].ofN }} className="mx-auto w-full max-w-[500px]" />
+        <div className="flex flex-col items-start gap-5">
+          <h1 id="result-h" tabIndex={-1} className="display m-0 text-[clamp(34px,4.1vw,56px)] leading-[1.05] text-balance outline-none">
+            {simple ? <span id="play-simple">{sentence}</span> : sentence}
+          </h1>
+          {comfort === "tired" && <p className="m-0 text-[19px] text-night-muted">{t.tiredB}</p>}
+          {comfort === "fine" && step && <p className="m-0 text-[19px] text-night-muted">{step === "more" ? t.more : t.fewer}</p>}
+          {comfort === "dizzy" && <Alert variant="danger">{t.dizzyB}</Alert>}
+          {readActive() >= 600 && comfort !== "dizzy" && <Alert id="break-due">{t.rest}</Alert>}
+          {note}
+          <SaveCard key={session.sessionId} session={session} t={t} known={known} also={also} alsoSays={alsoSays} />
+          <div className="flex flex-wrap gap-3">
+            {comfort !== "dizzy" && <Button id="play-again" size="lg" variant="night" onClick={onAgain}><RotateCcw />{t.again}</Button>}
+            <Button id="play-share" size="lg" variant="night" onClick={() => void share()}><Send />{t.share}</Button>
+          </div>
+          <p role="status" className="m-0 text-[16px] text-night-muted empty:hidden">{sent && t.shared}</p>
+        </div>
+      </section>
+      {table && (
+        <section aria-labelledby="see-h">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
+            <div>
+              <h2 id="see-h" className="display m-0 text-[clamp(30px,3.4vw,44px)]">{t.seeH}</h2>
+              <p className="m-0 mt-2 max-w-[60ch] text-[18px] text-night-muted">{!!n.events.length && <>{t.seeLine} </>}{missed && t.seeMissed}</p>
+            </div>
+            {replay && <Button id="play-back" size="lg" variant="night" onClick={replay}><PlayIcon />{t.replay}</Button>}
+          </div>
+          {table}
+        </section>
+      )}
+      <section className="flex flex-col gap-5">
+        <details id="play-numbers" className="group rounded-3xl bg-night-raised px-6 sm:px-8">
+          <summary className="flex min-h-[72px] cursor-pointer list-none items-center justify-between gap-4 text-[21px] font-semibold outline-none focus-visible:outline-3 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">{t.numbers}<ChevronRight className="size-6 transition-transform group-open:rotate-90" aria-hidden="true" /></summary>
+          <dl id="play-measures" className="m-0 grid gap-x-14 pb-6 lg:grid-cols-2">
+            {(lang === "en" ? measures(session) : measuresIn(session, lang)).map((m) => (
+              <div key={m.label} className="flex justify-between gap-5 border-t border-border py-3 text-[17px]"><dt className="text-night-muted">{m.label}</dt><dd className="m-0 text-right font-semibold tabular-nums">{m.value}</dd></div>
+            ))}
+          </dl>
+          {session.bisection && (
+            <p id="bisect-note" lang="en" className="m-0 pb-6 text-[16px] text-night-muted">
+              Line halving: the middles were marked {bisectWords(session.bisection.meanDevPct).toLowerCase()} on average. People with {sideWord(right ? "R" : "L")} neglect often mark toward the {right ? "left" : "right"}. It's a trend to watch, never a pass or fail.
+            </p>
+          )}
+        </details>
+        <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-4">
+          <p className="m-0 max-w-[60ch] text-[16px] text-night-muted">{STRINGS[lang].notDiagnosis}</p>
+          <Button id="play-doctor" variant="night" asChild><a href="/doctor#played"><Stethoscope />{t.therapist}</a></Button>
+        </div>
+      </section>
     </div>
   );
 }

@@ -23,6 +23,12 @@
     "playwright.config.ts",
     "vite.config.ts",
     "scripts/versions.ts",
+    "scripts/site.ts",
+    "scripts/pages.ts",
+    "scripts/head.ts",
+    "scripts/brand/make.ts",
+    "scripts/markdown.ts",
+    "scripts/guides.ts",
     "vitest.web.config.ts"
   ]
 }

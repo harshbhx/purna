@@ -12,9 +12,16 @@ export const FACTS = {
   video: "https://youtu.be/00wMHZuHJaA",
 } as const;
 
+/** Where Purna lives. One place to change when it moves (docs/15-MOVING-HOUSE.md lists the rest). */
+export const SITE = "https://purna.byharsh.cv";
+/** The code, open for anyone to read. */
+export const REPO = "https://github.com/harshbhx/purna";
 /** Where people write to us. */
 export const CONTACT = "harshbhx@gmail.com";
 export const mailto = (subject: string) => `mailto:${CONTACT}?subject=${encodeURIComponent(subject)}`;
+
+/** Kessler Foundation's guide for families, the source of the advice on /for-families and on the family's page. */
+export const KESSLER = "https://kesslerfoundation.org/guide-spatial-neglect-stroke-survivors-and-family-caregivers";
 
 /** Everyone who agreed in writing to be named. Order: when they first wrote. None of them endorses Purna. */
 export const NAMED: { name: string; place: string }[] = [

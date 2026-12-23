@@ -1,9 +1,15 @@
-// English, Spanish, French, Portuguese and Hindi for the family's own screens (dashboard, its dialogs, a session, join and sign-in messages).
-// The therapist view stays in English. Sentences built from numbers have their own functions, so Hindi word
-// and Spanish word order is right rather than translated word by word.
+// Every word on the family's page (/family), and the few a round shares with it, in the reader's language. The words live in
+// lib/words, one file for each language; anything not translated yet shows in English (`say`). The therapist's page stays in
+// English. Sentences made from numbers have their own functions, so each language keeps its own word order.
 import { createContext, useContext } from "react";
 import type { Lang } from "./lang";
+import { measures } from "./session";
 import type { SessionJson } from "./types";
+import { EN, linesEn, type Dict } from "./words/en";
+import * as es from "./words/es";
+import * as fr from "./words/fr";
+import * as hi from "./words/hi";
+import * as pt from "./words/pt";
 
 export * from "./lang";
 
@@ -11,474 +17,25 @@ export const LangContext = createContext<Lang>("en");
 export const useLang = () => useContext(LangContext);
 export const locale = (l: Lang) => (l === "hi" ? "hi-IN" : l === "en" ? undefined : l);
 
-const EN = {
-  example: "Example",
-  signOut: "Sign out here",
-  practiceOf: (name: string) => `${name}’s practice`,
-  shareDoctor: "Share with doctor",
-  inviteFamily: "Invite family",
-  demoAlert: "An example with made-up rounds. Play one and press Save to start a page of your own.",
-  noPractice: "No rounds yet. Play one, press Save, and it shows up here.",
-  since: (when: string, _isDate: boolean) => `No practice since ${when}. How about a few minutes today?`,
-  latest: "Latest round",
-  allFound: "Found them all, on both sides.",
-  found: (l: number, lt: number, r: number, rt: number) => `Found ${l} of ${lt} on the left and ${r} of ${rt} on the right.`,
-  see: "See the search",
-  start: "Start a round",
-  earlier: "Earlier rounds",
-  showAll: (n: number) => `Show all ${n}`,
-  overTime: "Over time",
-  overTimeHelp: "How much they found on each side. The solid line is the left.",
-  band: (name: string) => `Shaded: ${name}’s usual change from one round to the next. A change inside it may be chance.`,
-  notesTitle: "Notes from the therapist",
-  notesEmpty: "When a therapist writes a note on the link you share, it shows here.",
-  manage: "Manage",
-  importLogger: "Add a round by hand",
-  deleteAll: "Delete everything",
-  openSession: "Open the round from",
-  allBadge: "All found",
-  hints: (n: number) => (n === 1 ? "1 hint" : `${n} hints`),
-  left: "Left",
-  right: "Right",
-  replay: "Replay",
-  replayLegend: "The line is the search, in order. The rings are the ones they missed.",
-  notDiagnosis: "Practice result, not a diagnosis. Share it with your therapist.",
-  detailsTherapist: "Details for the therapist",
-  shareTitle: "Share with doctor",
-  shareHelp: "Makes a read-only link to every round. It stops working after 7 days, or when you stop it here.",
-  makeLink: "Make a 7-day link",
-  shareOnce: "Send this to the therapist. You’ll only see it once, so copy it now.",
-  copyLink: "Copy link",
-  copyInvite: "Copy invite link",
-  copied: "Copied ✓",
-  copyThis: "Copy this:",
-  activeLinks: "Active links",
-  madeUntil: (made: string, until: string) => `Made ${made}, works until ${until}`,
-  stopSharing: "Stop sharing",
-  stopped: "Stopped. That link no longer works.",
-  inviteTitle: "Invite family",
-  inviteHelp: "Send this link to a brother, sister or carer. Anyone with it can see this practice, so share it only with family.",
-  importTitle: "Add a round by hand",
-  importHelp: "For people testing the glasses. If a round couldn’t be sent, copy the line that starts with PURNA_SESSION from the Lens Studio Logger and paste it here.",
-  sessionLine: "Session line",
-  importBtn: "Import",
-  imported: "Imported ✓",
-  alreadyHere: "Already here. Nothing changed.",
-  notASession: "That doesn't look like a Purna session. Copy the whole line that starts with PURNA_SESSION.",
-  deleteTitle: "Delete everything?",
-  deleteHelp: "Removes every round, note and doctor link, and unlinks any glasses or headset. This can’t be undone.",
-  typeToConfirm: (name: string) => `Type “${name}” to confirm`,
-  cancel: "Cancel",
-  signedOut: "Signed out on this device. Use your invite link to come back.",
-  deleted: "Everything is deleted. To start again, play a round and press Save.",
-  keyGone: "This family link isn’t valid any more. Ask your family for a new invite link, or play a round and press Save to start a new page.",
-  measures: { sides: "Left vs right", chipped: "Broken ones touched", order: "Search order", head: "Turned to look" },
-  replayAria: (lit: number, mL: number, mR: number, cL: number, cR: number) => `Table seen from above. ${lit} found, numbered in order. Missed: ${mL} on the left, ${mR} on the right. Broken ones touched: ${cL} with the gap on the left, ${cR} with the gap on the right.`,
-  replayLeft: "← Left",
-  replayRight: "Right →",
-  replaySeat: "they sit here",
-  attentionAria: (leftPct: number) => ` Warm light on the table shows where they faced: ${leftPct}% of the time, the left half.`,
-  planSet: (level: string, delay: number, date: string) => `The therapist chose the next round on ${date}: ${level}, a hint after ${delay} s.`,
-  language: "Language",
-  noSessions: "No rounds yet",
-  trendAria: (n: number, l0: string, l1: string, r0: string, r1: string) => `Over ${n} round${n === 1 ? "" : "s"}: found on the left went from ${l0} to ${l1}; on the right, from ${r0} to ${r1}.`,
-  foundOf: (label: string, h: number, t: number) => `${label}: ${h} of ${t} found`,
-  felt: (c: "fine" | "tired" | "dizzy"): string => (c === "fine" ? "Felt fine" : c === "tired" ? "Felt tired" : "Felt dizzy"),
-};
+/** Another language: its own words where it has them, English where it doesn't yet. */
+const say = (own: Partial<Dict>): Dict => ({ ...EN, ...own });
 
-type Dict = typeof EN;
-
-const HI: Dict = {
-  example: "उदाहरण",
-  signOut: "साइन आउट",
-  practiceOf: (name) => `${name} का अभ्यास`,
-  shareDoctor: "डॉक्टर के साथ साझा करें",
-  inviteFamily: "परिवार को जोड़ें",
-  demoAlert: "यह बनावटी राउंड वाला एक उदाहरण है। एक राउंड खेलिए और सेव दबाइए, आपका अपना पेज बन जाएगा।",
-  noPractice: "अभी कोई राउंड नहीं हुआ। एक खेलिए, सेव दबाइए, और वह यहाँ दिखेगा।",
-  since: (when) => `${when} के बाद से कोई अभ्यास नहीं हुआ। आज कुछ मिनट निकालें?`,
-  latest: "सबसे नया राउंड",
-  allFound: "दोनों तरफ़ सारे मिले।",
-  found: (l, lt, r, rt) => `बाईं ओर ${lt} में से ${l} और दाईं ओर ${rt} में से ${r} मिले।`,
-  see: "खोज देखें",
-  start: "राउंड शुरू करें",
-  earlier: "पिछले राउंड",
-  showAll: (n) => `सभी ${n} दिखाएँ`,
-  overTime: "समय के साथ",
-  overTimeHelp: "हर तरफ़ कितना मिला। ठोस रेखा बाईं ओर की है।",
-  band: (name) => `छायांकित पट्टी: एक राउंड से अगले राउंड तक ${name} का सामान्य बदलाव। इसके भीतर का बदलाव संयोग हो सकता है।`,
-  notesTitle: "थेरेपिस्ट के नोट",
-  notesEmpty: "आपके साझा किए लिंक पर थेरेपिस्ट जब नोट लिखेंगे, वह यहाँ दिखेगा।",
-  manage: "प्रबंधन",
-  importLogger: "राउंड हाथ से जोड़ें",
-  deleteAll: "सब कुछ मिटाएँ",
-  openSession: "यह राउंड खोलें:",
-  allBadge: "सारे मिले",
-  hints: (n) => `${n} संकेत`,
-  left: "बायाँ",
-  right: "दायाँ",
-  replay: "फिर से चलाएँ",
-  replayLegend: "यह रेखा खोज है, क्रम से। घेरे वे हैं जो छूट गए।",
-  notDiagnosis: "यह अभ्यास का परिणाम है, निदान नहीं। इसे अपने थेरेपिस्ट को दिखाएँ।",
-  detailsTherapist: "थेरेपिस्ट के लिए विवरण",
-  shareTitle: "डॉक्टर के साथ साझा करें",
-  shareHelp: "हर राउंड का एक केवल-देखने वाला लिंक बनाता है। यह 7 दिन बाद, या यहाँ रोकने पर, काम करना बंद कर देता है।",
-  makeLink: "7 दिन का लिंक बनाएँ",
-  shareOnce: "यह लिंक थेरेपिस्ट को भेजें। यह सिर्फ़ एक बार दिखेगा, इसलिए अभी कॉपी कर लें।",
-  copyLink: "लिंक कॉपी करें",
-  copyInvite: "आमंत्रण लिंक कॉपी करें",
-  copied: "कॉपी हो गया ✓",
-  copyThis: "इसे कॉपी करें:",
-  activeLinks: "चालू लिंक",
-  madeUntil: (made, until) => `${made} को बना, ${until} तक चलेगा`,
-  stopSharing: "साझा करना बंद करें",
-  stopped: "बंद कर दिया। वह लिंक अब काम नहीं करेगा।",
-  inviteTitle: "परिवार को जोड़ें",
-  inviteHelp: "यह लिंक भाई, बहन या देखभाल करने वाले को भेजें। जिसके पास यह लिंक है वह यह अभ्यास देख सकता है, इसलिए इसे सिर्फ़ परिवार के साथ साझा करें।",
-  importTitle: "राउंड हाथ से जोड़ें",
-  importHelp: "चश्मे की जाँच करने वालों के लिए। अगर राउंड भेजा नहीं जा सका, तो Lens Studio Logger से PURNA_SESSION से शुरू होने वाली पंक्ति कॉपी करके यहाँ चिपकाएँ।",
-  sessionLine: "सत्र की पंक्ति",
-  importBtn: "जोड़ें",
-  imported: "जुड़ गया ✓",
-  alreadyHere: "यह पहले से यहाँ है। कुछ नहीं बदला।",
-  notASession: "यह Purna सत्र नहीं लगता। PURNA_SESSION से शुरू होने वाली पूरी पंक्ति कॉपी करें।",
-  deleteTitle: "सब कुछ मिटाएँ?",
-  deleteHelp: "हर राउंड, नोट और डॉक्टर लिंक हट जाएगा, और जुड़ा चश्मा या हेडसेट अलग हो जाएगा। इसे वापस नहीं लाया जा सकता।",
-  typeToConfirm: (name) => `पुष्टि के लिए “${name}” लिखें`,
-  cancel: "रद्द करें",
-  signedOut: "इस डिवाइस से साइन आउट हो गए। वापस आने के लिए अपना आमंत्रण लिंक खोलें।",
-  deleted: "सब कुछ मिट गया। फिर से शुरू करने के लिए एक राउंड खेलिए और सेव दबाइए।",
-  keyGone: "यह पारिवारिक लिंक अब मान्य नहीं है। परिवार से नया आमंत्रण लिंक माँगिए, या एक राउंड खेलकर सेव दबाइए और नया पेज शुरू कीजिए।",
-  replayAria: (lit, mL, mR, cL, cR) => `ऊपर से दिखती मेज़। ${lit} मिले, क्रम से अंकित। छूटे: बाईं ओर ${mL}, दाईं ओर ${mR}। टूटे हुए जो छुए गए: बाईं दरार वाले ${cL}, दाईं दरार वाले ${cR}।`,
-  replayLeft: "← बायाँ",
-  replayRight: "दायाँ →",
-  replaySeat: "वे यहाँ बैठते हैं",
-  attentionAria: (leftPct) => ` मेज़ पर गर्म रोशनी दिखाती है कि वे किस ओर मुड़े थे: ${leftPct}% समय बायाँ हिस्सा।`,
-  planSet: (level, delay, date) => `थेरेपिस्ट ने ${date} को अगला राउंड चुना: ${level}, ${delay} सेकंड बाद संकेत।`,
-  measures: { sides: "बायाँ बनाम दायाँ", chipped: "छुए गए टूटे हुए", order: "खोजने का क्रम", head: "देखने के लिए मुड़े" },
-  language: "भाषा",
-  noSessions: "अभी कोई राउंड नहीं",
-  trendAria: (n, l0, l1, r0, r1) => `${n} राउंड में: बाईं ओर मिले ${l0} से ${l1} हुए; दाईं ओर ${r0} से ${r1}।`,
-  foundOf: (label, h, t) => `${label}: ${t} में से ${h} मिले`,
-  felt: (c) => (c === "fine" ? "ठीक लगा" : c === "tired" ? "थकान लगी" : "चक्कर आया"),
-};
-
-const ES: Dict = {
-  example: "Ejemplo",
-  signOut: "Cerrar sesión aquí",
-  practiceOf: (name) => `Práctica de ${name}`,
-  shareDoctor: "Compartir con el médico",
-  inviteFamily: "Invitar a la familia",
-  demoAlert: "Un ejemplo con rondas inventadas. Juega una y pulsa Guardar para empezar tu propia página.",
-  noPractice: "Aún no hay rondas. Juega una, pulsa Guardar y aparecerá aquí.",
-  since: (when) => `Sin práctica desde el ${when}. ¿Qué tal unos minutos hoy?`,
-  latest: "Última ronda",
-  allFound: "Lo encontró todo, a los dos lados.",
-  found: (l, lt, r, rt) => `Encontró ${l} de ${lt} a la izquierda y ${r} de ${rt} a la derecha.`,
-  see: "Ver la búsqueda",
-  start: "Empezar una ronda",
-  earlier: "Rondas anteriores",
-  showAll: (n) => `Ver las ${n}`,
-  overTime: "Con el tiempo",
-  overTimeHelp: "Cuánto encontró en cada lado. La línea continua es la izquierda.",
-  band: (name) => `Sombreado: el cambio habitual de ${name} de una ronda a la siguiente. Un cambio dentro de esa franja puede ser casualidad.`,
-  notesTitle: "Notas del terapeuta",
-  notesEmpty: "Cuando un terapeuta escriba una nota en el enlace que compartas, aparecerá aquí.",
-  manage: "Gestionar",
-  importLogger: "Añadir una ronda a mano",
-  deleteAll: "Borrar todo",
-  openSession: "Abrir la ronda del",
-  allBadge: "Todo encontrado",
-  hints: (n) => (n === 1 ? "1 pista" : `${n} pistas`),
-  left: "Izquierda",
-  right: "Derecha",
-  replay: "Repetir",
-  replayLegend: "La línea es la búsqueda, en orden. Los anillos son los que no encontró.",
-  notDiagnosis: "Resultado de práctica, no un diagnóstico. Compártelo con tu terapeuta.",
-  detailsTherapist: "Detalles para el terapeuta",
-  shareTitle: "Compartir con el médico",
-  shareHelp: "Crea un enlace de solo lectura a todas las rondas. Deja de funcionar a los 7 días, o cuando lo detengas aquí.",
-  makeLink: "Crear un enlace de 7 días",
-  shareOnce: "Envía esto al terapeuta. Solo lo verás una vez, así que cópialo ahora.",
-  copyLink: "Copiar enlace",
-  copyInvite: "Copiar enlace de invitación",
-  copied: "Copiado ✓",
-  copyThis: "Copia esto:",
-  activeLinks: "Enlaces activos",
-  madeUntil: (made, until) => `Creado el ${made}, funciona hasta el ${until}`,
-  stopSharing: "Dejar de compartir",
-  stopped: "Detenido. Ese enlace ya no funciona.",
-  inviteTitle: "Invitar a la familia",
-  inviteHelp: "Envía este enlace a un hermano, una hermana o un cuidador. Cualquiera que lo tenga puede ver esta práctica, así que compártelo solo con la familia.",
-  importTitle: "Añadir una ronda a mano",
-  importHelp: "Para quienes prueban las gafas. Si una ronda no se pudo enviar, copia la línea que empieza por PURNA_SESSION en el Logger de Lens Studio y pégala aquí.",
-  sessionLine: "Línea de la sesión",
-  importBtn: "Importar",
-  imported: "Importado ✓",
-  alreadyHere: "Ya estaba aquí. No cambió nada.",
-  notASession: "Eso no parece una sesión de Purna. Copia la línea completa que empieza por PURNA_SESSION.",
-  deleteTitle: "¿Borrar todo?",
-  deleteHelp: "Borra todas las rondas, notas y enlaces del médico, y desvincula las gafas o el visor. No se puede deshacer.",
-  typeToConfirm: (name) => `Escribe “${name}” para confirmar`,
-  cancel: "Cancelar",
-  signedOut: "Sesión cerrada en este dispositivo. Usa tu enlace de invitación para volver.",
-  deleted: "Todo está borrado. Para empezar de nuevo, juega una ronda y pulsa Guardar.",
-  keyGone: "Este enlace familiar ya no es válido. Pide a tu familia un nuevo enlace de invitación, o juega una ronda y pulsa Guardar para empezar una página nueva.",
-  replayAria: (lit, mL, mR, cL, cR) => `Mesa vista desde arriba. ${lit} encontrados, numerados en orden. Sin encontrar: ${mL} a la izquierda, ${mR} a la derecha. Rotos tocados: ${cL} con el hueco a la izquierda, ${cR} con el hueco a la derecha.`,
-  replayLeft: "← Izquierda",
-  replayRight: "Derecha →",
-  replaySeat: "aquí se sienta",
-  attentionAria: (leftPct) => ` La luz cálida sobre la mesa muestra hacia dónde se giraba: el ${leftPct}% del tiempo, la mitad izquierda.`,
-  planSet: (level, delay, date) => `El terapeuta eligió la próxima ronda el ${date}: ${level}, una pista a los ${delay} s.`,
-  measures: { sides: "Izquierda frente a derecha", chipped: "Rotos tocados", order: "Orden de búsqueda", head: "Giró para mirar" },
-  language: "Idioma",
-  noSessions: "Aún no hay rondas",
-  trendAria: (n, l0, l1, r0, r1) => `En ${n} ${n === 1 ? "ronda" : "rondas"}: lo encontrado a la izquierda pasó de ${l0} a ${l1}; a la derecha, de ${r0} a ${r1}.`,
-  foundOf: (label, h, t) => `${label}: ${h} de ${t} encontrados`,
-  felt: (c) => (c === "fine" ? "Se sintió bien" : c === "tired" ? "Se sintió cansado" : "Se sintió mareado"),
-};
-
-const FR: Dict = {
-  example: "Exemple",
-  signOut: "Se déconnecter ici",
-  practiceOf: (name) => `Entraînement de ${name}`,
-  shareDoctor: "Partager avec le médecin",
-  inviteFamily: "Inviter la famille",
-  demoAlert: "Un exemple avec des parties inventées. Jouez-en une et appuyez sur Enregistrer pour commencer votre propre page.",
-  noPractice: "Aucune partie pour l’instant. Jouez-en une, appuyez sur Enregistrer, et elle apparaît ici.",
-  since: (when, isDate) => `Pas de pratique depuis ${isDate ? "le " : ""}${when}. Et si on prenait quelques minutes aujourd’hui ?`,
-  latest: "Dernière partie",
-  allFound: "Tout a été trouvé, des deux côtés.",
-  found: (l, lt, r, rt) => `${l} sur ${lt} trouvés à gauche et ${r} sur ${rt} à droite.`,
-  see: "Voir la recherche",
-  start: "Commencer une partie",
-  earlier: "Parties précédentes",
-  showAll: (n) => `Afficher les ${n}`,
-  overTime: "Au fil du temps",
-  overTimeHelp: "Ce qui a été trouvé de chaque côté. Le trait plein, c’est la gauche.",
-  band: (name) => `Zone ombrée : la variation habituelle de ${name} d’une partie à l’autre. Un changement à l’intérieur peut être dû au hasard.`,
-  notesTitle: "Notes du thérapeute",
-  notesEmpty: "Quand un thérapeute écrit une note sur le lien que vous partagez, elle apparaît ici.",
-  manage: "Gérer",
-  importLogger: "Ajouter une partie à la main",
-  deleteAll: "Tout supprimer",
-  openSession: "Ouvrir la partie du",
-  allBadge: "Tout trouvé",
-  hints: (n) => (n === 1 ? "1 indice" : `${n} indices`),
-  left: "Gauche",
-  right: "Droite",
-  replay: "Rejouer",
-  replayLegend: "La ligne, c’est la recherche, dans l’ordre. Les anneaux sont ceux qui ont été manqués.",
-  notDiagnosis: "Résultat d’entraînement, pas un diagnostic. Partagez-le avec votre thérapeute.",
-  detailsTherapist: "Détails pour le thérapeute",
-  shareTitle: "Partager avec le médecin",
-  shareHelp: "Crée un lien en lecture seule vers toutes les parties. Il cesse de fonctionner après 7 jours, ou quand vous l’arrêtez ici.",
-  makeLink: "Créer un lien de 7 jours",
-  shareOnce: "Envoyez-le au thérapeute. Vous ne le verrez qu’une fois : copiez-le maintenant.",
-  copyLink: "Copier le lien",
-  copyInvite: "Copier le lien d’invitation",
-  copied: "Copié ✓",
-  copyThis: "Copiez ceci :",
-  activeLinks: "Liens actifs",
-  madeUntil: (made, until) => `Créé le ${made}, valable jusqu’au ${until}`,
-  stopSharing: "Arrêter le partage",
-  stopped: "Arrêté. Ce lien ne fonctionne plus.",
-  inviteTitle: "Inviter la famille",
-  inviteHelp: "Envoyez ce lien à un frère, une sœur ou un aidant. Toute personne qui l’a peut voir cet entraînement : ne le partagez qu’en famille.",
-  importTitle: "Ajouter une partie à la main",
-  importHelp: "Pour les personnes qui testent les lunettes. Si une partie n’a pas pu être envoyée, copiez la ligne qui commence par PURNA_SESSION dans le Logger de Lens Studio et collez-la ici.",
-  sessionLine: "Ligne de séance",
-  importBtn: "Importer",
-  imported: "Importé ✓",
-  alreadyHere: "Déjà là. Rien n’a changé.",
-  notASession: "Cela ne ressemble pas à une séance Purna. Copiez toute la ligne qui commence par PURNA_SESSION.",
-  deleteTitle: "Tout supprimer ?",
-  deleteHelp: "Supprime toutes les parties, notes et liens du médecin, et dissocie les lunettes ou le casque. C’est irréversible.",
-  typeToConfirm: (name) => `Tapez « ${name} » pour confirmer`,
-  cancel: "Annuler",
-  signedOut: "Déconnecté sur cet appareil. Utilisez votre lien d’invitation pour revenir.",
-  deleted: "Tout est supprimé. Pour recommencer, jouez une partie et appuyez sur Enregistrer.",
-  keyGone: "Ce lien familial n’est plus valable. Demandez un nouveau lien d’invitation à votre famille, ou jouez une partie et appuyez sur Enregistrer pour commencer une nouvelle page.",
-  measures: { sides: "Gauche ou droite", chipped: "Objets abîmés touchés", order: "Ordre de recherche", head: "A tourné pour regarder" },
-  replayAria: (lit, mL, mR, cL, cR) => `La table vue d’en haut. ${lit} trouvés, numérotés dans l’ordre. Manqués : ${mL} à gauche, ${mR} à droite. Objets abîmés touchés : ${cL} avec le manque à gauche, ${cR} avec le manque à droite.`,
-  replayLeft: "← Gauche",
-  replayRight: "Droite →",
-  replaySeat: "la personne est assise ici",
-  attentionAria: (leftPct) => ` La lumière chaude sur la table montre vers où la personne se tournait : ${leftPct}% du temps, la moitié gauche.`,
-  planSet: (level, delay, date) => `Le thérapeute a choisi la prochaine partie le ${date} : ${level}, un indice après ${delay} s.`,
-  language: "Langue",
-  noSessions: "Aucune partie pour l’instant",
-  trendAria: (n, l0, l1, r0, r1) => `Sur ${n} ${n === 1 ? "partie" : "parties"} : à gauche, de ${l0} à ${l1} ; à droite, de ${r0} à ${r1}.`,
-  foundOf: (label, h, t) => `${label} : ${h} sur ${t} trouvés`,
-  felt: (c) => (c === "fine" ? "Bien ressenti" : c === "tired" ? "Fatigué" : "Étourdi"),
-};
-
-const PT: Dict = {
-  example: "Exemplo",
-  signOut: "Sair aqui",
-  practiceOf: (name) => `Prática de ${name}`,
-  shareDoctor: "Compartilhar com o médico",
-  inviteFamily: "Convidar a família",
-  demoAlert: "Um exemplo com rodadas inventadas. Jogue uma e toque em Salvar para começar a sua página.",
-  noPractice: "Ainda não há rodadas. Jogue uma, toque em Salvar e ela aparece aqui.",
-  since: (when) => `Sem prática desde ${when}. Que tal alguns minutos hoje?`,
-  latest: "Última rodada",
-  allFound: "Encontrou tudo, dos dois lados.",
-  found: (l, lt, r, rt) => `Encontrou ${l} de ${lt} à esquerda e ${r} de ${rt} à direita.`,
-  see: "Ver a busca",
-  start: "Começar uma rodada",
-  earlier: "Rodadas anteriores",
-  showAll: (n) => `Ver todas as ${n}`,
-  overTime: "Ao longo do tempo",
-  overTimeHelp: "Quanto encontrou em cada lado. A linha contínua é a esquerda.",
-  band: (name) => `Sombreado: a variação habitual de ${name} de uma rodada para a outra. Uma mudança dentro dela pode ser acaso.`,
-  notesTitle: "Notas do terapeuta",
-  notesEmpty: "Quando um terapeuta escrever uma nota no link que você compartilhar, ela aparece aqui.",
-  manage: "Gerenciar",
-  importLogger: "Adicionar uma rodada à mão",
-  deleteAll: "Apagar tudo",
-  openSession: "Abrir a rodada de",
-  allBadge: "Tudo encontrado",
-  hints: (n) => (n === 1 ? "1 dica" : `${n} dicas`),
-  left: "Esquerda",
-  right: "Direita",
-  replay: "Repetir",
-  replayLegend: "A linha é a busca, em ordem. Os anéis são os que ficaram para trás.",
-  notDiagnosis: "Resultado de prática, não um diagnóstico. Compartilhe com seu terapeuta.",
-  detailsTherapist: "Detalhes para o terapeuta",
-  shareTitle: "Compartilhar com o médico",
-  shareHelp: "Cria um link somente leitura para todas as rodadas. Ele para de funcionar após 7 dias, ou quando você o interromper aqui.",
-  makeLink: "Criar um link de 7 dias",
-  shareOnce: "Envie isto ao terapeuta. Você só verá uma vez, então copie agora.",
-  copyLink: "Copiar link",
-  copyInvite: "Copiar link de convite",
-  copied: "Copiado ✓",
-  copyThis: "Copie isto:",
-  activeLinks: "Links ativos",
-  madeUntil: (made, until) => `Criado em ${made}, funciona até ${until}`,
-  stopSharing: "Parar de compartilhar",
-  stopped: "Interrompido. Esse link não funciona mais.",
-  inviteTitle: "Convidar a família",
-  inviteHelp: "Envie este link para um irmão, uma irmã ou um cuidador. Quem tiver o link pode ver esta prática, então compartilhe só com a família.",
-  importTitle: "Adicionar uma rodada à mão",
-  importHelp: "Para quem está testando os óculos. Se uma rodada não pôde ser enviada, copie a linha que começa com PURNA_SESSION no Logger do Lens Studio e cole aqui.",
-  sessionLine: "Linha da sessão",
-  importBtn: "Importar",
-  imported: "Importado ✓",
-  alreadyHere: "Já estava aqui. Nada mudou.",
-  notASession: "Isso não parece uma sessão do Purna. Copie a linha inteira que começa com PURNA_SESSION.",
-  deleteTitle: "Apagar tudo?",
-  deleteHelp: "Remove todas as rodadas, notas e links do médico, e desvincula os óculos ou o headset. Não dá para desfazer.",
-  typeToConfirm: (name) => `Digite “${name}” para confirmar`,
-  cancel: "Cancelar",
-  signedOut: "Você saiu neste dispositivo. Use seu link de convite para voltar.",
-  deleted: "Tudo foi apagado. Para recomeçar, jogue uma rodada e toque em Salvar.",
-  keyGone: "Este link da família não é mais válido. Peça à família um novo link de convite, ou jogue uma rodada e toque em Salvar para começar uma página nova.",
-  measures: { sides: "Esquerda e direita", chipped: "Quebrados tocados", order: "Ordem de busca", head: "Virou para olhar" },
-  replayAria: (lit, mL, mR, cL, cR) => `Mesa vista de cima. ${lit} encontrados, numerados em ordem. Não encontrados: ${mL} à esquerda, ${mR} à direita. Quebrados tocados: ${cL} com a falha à esquerda, ${cR} com a falha à direita.`,
-  replayLeft: "← Esquerda",
-  replayRight: "Direita →",
-  replaySeat: "a pessoa senta aqui",
-  attentionAria: (leftPct) => ` A luz quente sobre a mesa mostra para onde a pessoa se virava: ${leftPct}% do tempo, a metade esquerda.`,
-  planSet: (level, delay, date) => `O terapeuta escolheu a próxima rodada em ${date}: ${level}, uma dica após ${delay} s.`,
-  language: "Idioma",
-  noSessions: "Ainda não há rodadas",
-  trendAria: (n, l0, l1, r0, r1) => `Em ${n} ${n === 1 ? "rodada" : "rodadas"}: à esquerda, de ${l0} para ${l1}; à direita, de ${r0} para ${r1}.`,
-  foundOf: (label, h, t) => `${label}: ${h} de ${t} encontrados`,
-  felt: (c) => (c === "fine" ? "Sentiu-se bem" : c === "tired" ? "Sentiu cansaço" : "Sentiu tontura"),
-};
-
-export const STRINGS: Record<Lang, Dict> = { en: EN, es: ES, fr: FR, pt: PT, hi: HI };
+export const STRINGS: Record<Lang, Dict> = { en: EN, es: say(es.family), fr: say(fr.family), pt: say(pt.family), hi: say(hi.family) };
 export const useT = () => STRINGS[useLang()];
 
-/**
- * How each language builds its sentences from the numbers (English uses the engine's own summary and
- * measures()). Kept apart from the word lists so word order and plurals are right in each language.
- */
-interface Grammar {
+/** How each language makes its lines from a round's numbers, so word order and plurals are right in each of them. */
+export interface Grammar {
   preset: Record<string, string>;
+  /** Four plain lines for the family (`right`: it's the right side they miss)... */
+  lines: (s: SessionJson, right: boolean) => { label: string; value: string }[];
+  /** ...and the same four with their numbers, under "All the numbers" after a round. */
   rows: (s: SessionJson, right: boolean) => { label: string; value: string }[];
   extras: { bisect: string; slips: string; rests: string; felt: string; dev: (pct: number | null) => string; slipN: (n: number) => string; restN: (n: number, sec: number) => string };
 }
 
 const sideOf = (s: SessionJson) => s.settings?.side === "R";
-const turnOf = (s: SessionJson, right: boolean) => Math.round(right ? s.head.maxRightDeg : s.head.maxLeftDeg);
-const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
-const GRAMMAR: Record<Exclude<Lang, "en">, Grammar> = {
-  es: {
-    preset: { easy: "Fácil", standard: "Normal", hard: "Difícil" },
-    rows: (s, right) => {
-      const n = s.near, m = STRINGS.es.measures, chips = n.fpChipLeft + n.fpChipRight;
-      return [
-        { label: m.sides, value: `Izquierda ${n.leftHits}/${n.leftTotal}, derecha ${n.rightHits}/${n.rightTotal}` },
-        { label: m.chipped, value: chips === 0 ? "Ninguno" : `Hueco a la izquierda: ${n.fpChipLeft}, hueco a la derecha: ${n.fpChipRight}` },
-        { label: m.order, value: n.bestR === null ? "Muy pocos para saberlo" : `Orden ${n.bestR.toFixed(2)}, ${n.crossings} ${plural(n.crossings, "cruce", "cruces")}, ${n.revisits} ${plural(n.revisits, "repetido", "repetidos")}` },
-        { label: m.head, value: turnOf(s, right) > 0 ? `Hasta ${turnOf(s, right)}° a la ${right ? "derecha" : "izquierda"}` : `No giró a la ${right ? "derecha" : "izquierda"}` },
-      ];
-    },
-    extras: {
-      bisect: "Mitad de las líneas", slips: "Posibles resbalones", rests: "Pausas", felt: "Cómo se sintió",
-      dev: (p) => (p === null ? "Ninguna línea marcada" : Math.round(Math.abs(p)) === 0 ? "En el centro" : `${Math.round(Math.abs(p))}% a la ${p > 0 ? "derecha" : "izquierda"}`),
-      slipN: (n) => `${n} ${plural(n, "roto tocado", "rotos tocados")} justo después de uno vecino`,
-      restN: (n, sec) => `${n} ${plural(n, "pausa", "pausas")}, ${sec} s`,
-    },
-  },
-  fr: {
-    preset: { easy: "Facile", standard: "Normal", hard: "Difficile" },
-    rows: (s, right) => {
-      const n = s.near, m = STRINGS.fr.measures, chips = n.fpChipLeft + n.fpChipRight;
-      return [
-        { label: m.sides, value: `Gauche ${n.leftHits}/${n.leftTotal}, droite ${n.rightHits}/${n.rightTotal}` },
-        { label: m.chipped, value: chips === 0 ? "Aucun" : `Manque à gauche : ${n.fpChipLeft}, manque à droite : ${n.fpChipRight}` },
-        { label: m.order, value: n.bestR === null ? "Trop peu pour le dire" : `Ordre ${n.bestR.toFixed(2)}, ${n.crossings} ${plural(n.crossings, "croisement", "croisements")}, ${n.revisits} ${plural(n.revisits, "retour", "retours")}` },
-        { label: m.head, value: turnOf(s, right) > 0 ? `Jusqu’à ${turnOf(s, right)}° vers la ${right ? "droite" : "gauche"}` : `N’a pas tourné vers la ${right ? "droite" : "gauche"}` },
-      ];
-    },
-    extras: {
-      bisect: "Milieu des lignes", slips: "Glissements possibles", rests: "Pauses", felt: "Ressenti",
-      dev: (p) => (p === null ? "Aucune ligne marquée" : Math.round(Math.abs(p)) === 0 ? "Au centre" : `${Math.round(Math.abs(p))} % vers la ${p > 0 ? "droite" : "gauche"}`),
-      slipN: (n) => `${n} ${plural(n, "objet abîmé touché", "objets abîmés touchés")} juste après un voisin`,
-      restN: (n, sec) => `${n} ${plural(n, "pause", "pauses")}, ${sec} s`,
-    },
-  },
-  pt: {
-    preset: { easy: "Fácil", standard: "Normal", hard: "Difícil" },
-    rows: (s, right) => {
-      const n = s.near, m = STRINGS.pt.measures, chips = n.fpChipLeft + n.fpChipRight;
-      return [
-        { label: m.sides, value: `Esquerda ${n.leftHits}/${n.leftTotal}, direita ${n.rightHits}/${n.rightTotal}` },
-        { label: m.chipped, value: chips === 0 ? "Nenhum" : `Falha à esquerda: ${n.fpChipLeft}, falha à direita: ${n.fpChipRight}` },
-        { label: m.order, value: n.bestR === null ? "Poucos para saber" : `Ordem ${n.bestR.toFixed(2)}, ${n.crossings} ${plural(n.crossings, "cruzamento", "cruzamentos")}, ${n.revisits} ${plural(n.revisits, "repetição", "repetições")}` },
-        { label: m.head, value: turnOf(s, right) > 0 ? `Até ${turnOf(s, right)}° para a ${right ? "direita" : "esquerda"}` : `Não virou para a ${right ? "direita" : "esquerda"}` },
-      ];
-    },
-    extras: {
-      bisect: "Meio das linhas", slips: "Possíveis deslizes", rests: "Pausas", felt: "Como se sentiu",
-      dev: (p) => (p === null ? "Nenhuma linha marcada" : Math.round(Math.abs(p)) === 0 ? "No centro" : `${Math.round(Math.abs(p))}% para a ${p > 0 ? "direita" : "esquerda"}`),
-      slipN: (n) => `${n} ${plural(n, "quebrado tocado", "quebrados tocados")} logo depois de um vizinho`,
-      restN: (n, sec) => `${n} ${plural(n, "pausa", "pausas")}, ${sec} s`,
-    },
-  },
-  hi: {
-    preset: { easy: "आसान", standard: "सामान्य", hard: "कठिन" },
-    rows: (s, right) => {
-      const n = s.near, m = STRINGS.hi.measures, chips = n.fpChipLeft + n.fpChipRight;
-      return [
-        { label: m.sides, value: `बायाँ ${n.leftHits}/${n.leftTotal}, दायाँ ${n.rightHits}/${n.rightTotal}` },
-        { label: m.chipped, value: chips === 0 ? "कोई नहीं" : `बाईं दरार वाले ${n.fpChipLeft}, दाईं दरार वाले ${n.fpChipRight}` },
-        { label: m.order, value: n.bestR === null ? "–" : `क्रम ${n.bestR.toFixed(2)}, ${n.crossings} बार रास्ता कटा, ${n.revisits} बार दोबारा` },
-        { label: m.head, value: turnOf(s, right) > 0 ? `${right ? "दाईं" : "बाईं"} ओर ${turnOf(s, right)}° तक` : `${right ? "दाईं" : "बाईं"} ओर नहीं मुड़े` },
-      ];
-    },
-    extras: {
-      bisect: "रेखाओं का बीच", slips: "संभावित फिसलन", rests: "विराम", felt: "कैसा लगा",
-      dev: (p) => (p === null ? "कोई रेखा नहीं चुनी" : Math.round(Math.abs(p)) === 0 ? "ठीक बीच में" : `${Math.round(Math.abs(p))}% ${p > 0 ? "दाईं" : "बाईं"} ओर`),
-      slipN: (n) => `${n} टूटे हुए, पास वाले के ठीक बाद`,
-      restN: (n, sec) => `${n} विराम, ${sec} सेकंड`,
-    },
-  },
-};
+const GRAMMAR: Record<Exclude<Lang, "en">, Grammar> = { es: es.grammar, fr: fr.grammar, pt: pt.grammar, hi: hi.grammar };
 
 /** What was found, in one plain sentence. */
 export function foundWords(c: { leftHits: number; leftTotal: number; rightHits: number; rightTotal: number }, l: Lang): string {
@@ -487,6 +44,10 @@ export function foundWords(c: { leftHits: number; leftTotal: number; rightHits: 
 }
 
 export const presetName = (p: string, l: Lang) => (l === "en" ? p.charAt(0).toUpperCase() + p.slice(1) : GRAMMAR[l].preset[p] ?? p);
+
+/** A round in a few plain lines for the family: what happened, and nothing graded. */
+export const roundLines = (s: SessionJson, l: Lang): { label: string; value: string }[] =>
+  l === "en" ? [...linesEn(s, sideOf(s)), ...measures(s).slice(4)] : [...GRAMMAR[l].lines(s, sideOf(s)), ...measuresIn(s, l).slice(4)];
 
 /** The plain-language measures in the session dialog, plus line halving, slips, pauses and how it felt when present. */
 export function measuresIn(s: SessionJson, l: Lang): { label: string; value: string }[] {

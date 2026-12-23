@@ -1,0 +1,28 @@
+# Moving to a new address (purna.tech)
+
+Purna lives at one address, written once in `family/web/src/lib/facts.ts` (`SITE`) and repeated in the places that can't read code: the installers, the workflows, the guides, the Lens. One script changes all of them together.
+
+## Before
+
+1. Buy the domain. On 23 December 2026 purna.tech, purna.health, purna.app, purna.org and getpurna.com were free; purna.in, purna.co, purna.io, purna.care and purnahealth.com were taken.
+2. Add it to the Cloudflare account that holds the `purna-family` Worker, and point the domain's nameservers there. Wait until Cloudflare calls it active.
+
+## The move
+
+```bash
+node family/scripts/move-house.mjs purna.tech            # shows every place it would change
+node family/scripts/move-house.mjs purna.tech --write    # changes them, and adds the address to wrangler.toml
+cd family && npm run brand                                # the share pictures and the printed pages carry the address too
+npm run typecheck && npm test && npm run test:web && npm run build
+```
+
+Open a pull request and merge it. Cloudflare builds `main` by itself and connects the new address to the same Worker.
+
+## After
+
+- Open the new address, play a round and save it.
+- **Leave the old addresses on.** `purna.byharsh.cv` and `purna.dualmindlab.tech` answer from the same Worker, so sent links, therapists' links and Lenses already installed keep working. A family's key is kept by the browser *for one address*, so sending people from the old one to the new one would lock them out of their own page. Each page tells search engines which address is the real one (`rel="canonical"`), so there is no need to.
+- Google Search Console: add the new address, send `/sitemap.xml`, and use *Change of address*.
+- GitHub: the website field and the social preview picture of the repository (`docs/img/social-preview.jpg`).
+- Email: make `hello@` on the new domain (Cloudflare Email Routing is free), then change `CONTACT` in `facts.ts`.
+- The Lens: `Assets/Scripts` has the address for new builds. Build and publish it again when it suits; the old address keeps answering.

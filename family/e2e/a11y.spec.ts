@@ -1,7 +1,7 @@
 // Accessibility: axe-core (WCAG 2.1 A and AA rules) on every screen, light and dark.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { pairFamily } from "./helpers";
+import { familyTab, pairFamily, therapistLink } from "./helpers";
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 
@@ -18,15 +18,16 @@ for (const scheme of ["light", "dark"] as const) {
     test.use({ colorScheme: scheme, contextOptions: { reducedMotion: "reduce" } });
 
     test("every public page, and the phone menu", async ({ page, isMobile }) => {
-      test.setTimeout(90_000);
-      for (const path of ["/", "/for-families", "/for-therapists", "/devices", "/about", "/xr", "/family"]) {
+      test.setTimeout(150_000);
+      for (const path of ["/", "/for-families", "/for-therapists", "/science", "/devices", "/about", "/updates", "/brand", "/xr", "/family", "/nowhere"]) {
         await page.goto(path);
         await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-        if (path === "/") await page.getByRole("slider").click();      // with the line test answered
+        if (path === "/science") await page.getByRole("slider").click();      // with the line test answered
         await page.waitForTimeout(300);
         await scan(page, path);
       }
       if (isMobile) {
+        await page.goto("/");
         await page.getByRole("button", { name: "Menu" }).click();
         await expect(page.getByRole("dialog")).toBeVisible();
         await scan(page, "menu", "[role=dialog]");
@@ -42,51 +43,40 @@ for (const scheme of ["light", "dark"] as const) {
     });
 
     test("the home page in Hindi", async ({ page }) => {
-      await page.goto("/");
-      await page.locator("#footer-language").selectOption("hi");
+      await page.goto("/?lang=hi");
       await expect(page.locator("html")).toHaveAttribute("lang", "hi");
       await scan(page, "home in Hindi");
     });
 
-    test("the example dashboard and a session", async ({ page }) => {
-      await page.goto("/family#example");
-      await expect(page.getByRole("heading", { name: /Papa.s practice/ })).toBeVisible();
-      await scan(page, "example dashboard");
-      await page.locator("#see-latest").click();
-      await expect(page.getByRole("dialog")).toBeVisible();
-      await page.getByRole("button", { name: /Details for the therapist/ }).click();
-      await scan(page, "session dialog", "[role=dialog]");
-    });
-
-    test("a family's dashboard, its dialogs, and the therapist view", async ({ page, request, browser }) => {
+    test("a family's page and its dialogs, then the therapist's", async ({ page, request, browser }) => {
+      test.setTimeout(120_000);
       const key = await pairFamily(request, "Ba");
       await page.goto(`/join#k=${key}`);
-      await expect(page.getByRole("heading", { name: /Ba.s practice/ })).toBeVisible();
-      await scan(page, "family dashboard");
-
-      await page.getByRole("button", { name: /Share with doctor/ }).click();
-      await page.getByRole("button", { name: "Make a 7-day link" }).click();
-      const link = (await page.locator("#share-new .linkbox").textContent())!;
-      await scan(page, "share dialog", "[role=dialog]");
-      await page.keyboard.press("Escape");
-
-      for (const name of [/Invite family/, /Add a round by hand/, /Delete everything/]) {
+      await expect(page.getByRole("heading", { level: 1, name: "Ba’s practice" })).toBeVisible();
+      await scan(page, "the family's page");
+      const link = await therapistLink(page);
+      await scan(page, "a link, ready to show");
+      await familyTab(page, "Family");
+      for (const name of ["Show the invite", "Add a round by hand", "Delete everything"]) {
         await page.getByRole("button", { name }).click();
-        await expect(page.getByRole("dialog")).toBeVisible();
-        await scan(page, `${name} dialog`, "[role=dialog]");
-        await page.keyboard.press("Escape");
+        await page.waitForTimeout(250);
+        await scan(page, name);
+        if (await page.getByRole("dialog").count()) await page.keyboard.press("Escape");
       }
 
       const ctx = await browser.newContext({ colorScheme: scheme, reducedMotion: "reduce" });
       const doctor = await ctx.newPage();
-      await doctor.goto(new URL(link).pathname + new URL(link).hash);
+      await doctor.goto(link.pathname + link.hash);
       await expect(doctor.getByRole("heading", { name: "Ba: Purna practice" })).toBeVisible();
       await scan(doctor, "therapist view");
       await doctor.getByRole("button", { name: "Choose it yourself" }).click();
-      await scan(doctor, "therapist view: choosing the next session");
-      await doctor.locator("#table .open-session").nth(1).click();
+      await doctor.locator("#search-steps").click();
+      await doctor.locator("#search-numbers").click();
+      await doctor.locator("#findings-list").getByText("The rule").first().click();
+      await scan(doctor, "therapist view: choosing the next round, with the search in words");
+      await doctor.getByRole("button", { name: "Rename or remove", exact: true }).click();
       await expect(doctor.getByRole("dialog")).toBeVisible();
-      await scan(doctor, "therapist view: one session", "[role=dialog]");
+      await scan(doctor, "therapist view: renaming someone", "[role=dialog]");
       await ctx.close();
     });
 
@@ -121,39 +111,49 @@ for (const scheme of ["light", "dark"] as const) {
       }
     });
 
-    test("the example therapist view, with its new charts and context card", async ({ page }) => {
+    test("the example clinic: its list, and someone on each side", async ({ page }) => {
       await page.goto("/doctor#demo");
-      await expect(page.locator("#reference")).toBeVisible();
-      await scan(page, "example therapist view");
-    });
-
-    test("the example dashboard in Hindi", async ({ page }) => {
-      await page.goto("/family#example");
-      await page.getByRole("combobox", { name: "Language" }).selectOption("hi");
-      await expect(page.getByRole("heading", { name: "Papa का अभ्यास" })).toBeVisible();
-      await scan(page, "example dashboard in Hindi");
-    });
-
-    test("every docs page", async ({ page }) => {
-      test.setTimeout(150_000); // 13 pages, each scanned
-      for (const id of ["overview", "clinicians", "safety", "setup", "carers", "therapists", "measures", "privacy", "terms", "accessibility", "evidence", "research", "report"]) {
-        await page.goto(`/docs#${id}`);
-        await expect(page.locator("#doc-title")).toBeVisible();
-        // On a phone the menu is folded away, so check the link without needing it on screen.
-        await expect(page.locator(`nav[aria-label="Documentation"] a[href="#${id}"]`)).toHaveAttribute("aria-current", "page");
-        await scan(page, `docs: ${id}`);
+      await expect(page.locator(".people li")).toHaveCount(4);
+      await scan(page, "example clinic");
+      for (const id of ["rosa", "tom"]) {
+        await page.goto(`/doctor#demo/${id}`);
+        await page.reload();
+        await expect(page.locator("#reference")).toBeVisible();
+        await scan(page, `example clinic: ${id}`);
       }
-      // The open menu (on a phone) or the sidebar (on a desktop) passes too.
-      const menu = page.locator("#doc-menu");
-      if (await menu.isVisible()) await menu.click();
-      await expect(page.getByRole("navigation", { name: "Documentation" })).toBeVisible();
-      await scan(page, "docs: menu open");
+    });
+
+    test("the example family in Hindi", async ({ page }) => {
+      await page.goto("/family?lang=hi#example");
+      await expect(page.locator("html")).toHaveAttribute("lang", "hi");
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await scan(page, "the example in Hindi");
+    });
+
+    test("the help pages and the guides", async ({ page }) => {
+      test.setTimeout(150_000); // each one scanned
+      // Every kind of page, and everything a page can hold: boxes, tables, formulas, code, the glossary, drawings, the line to try.
+      for (const path of ["/docs", "/docs/safety", "/docs/carers", "/docs/clinicians", "/docs/measures", "/docs/glossary", "/docs/privacy", "/docs/results", "/docs/architecture", "/guides", "/guides/eating-half-the-plate", "/guides/when-they-dont-know", "/guides/meals-pills-and-reading", "/guides/how-therapists-test-for-neglect"]) {
+        await page.goto(path);
+        await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+        await scan(page, `help: ${path}`);
+      }
+      await page.goto("/docs/safety");
+      const all = page.getByText("All help");                     // on a phone the menu is folded away: open it
+      if (await all.isVisible()) await all.click();
+      await expect(page.getByRole("navigation", { name: "Help pages" })).toBeVisible();
+      await scan(page, "help: menu open");
+      await page.getByRole("button", { name: "Search help" }).click();
+      await page.getByRole("searchbox").fill("delete");
+      await expect(page.getByRole("list", { name: "Search results" })).toBeVisible();
+      await scan(page, "help: search");
     });
 
     test("the error pages", async ({ page }) => {
       await page.goto("/doctor");
+      await page.getByRole("button", { name: "Open", exact: true }).click();
       await expect(page.getByRole("alert")).toBeVisible();
-      await scan(page, "doctor link without a key");
+      await scan(page, "therapist's page without a link");
       await page.goto("/join");
       await expect(page.locator("#out")).toBeVisible();
       await scan(page, "join without a key");

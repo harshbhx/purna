@@ -148,7 +148,7 @@ export function validateSession(v: unknown): SessionJson {
   int(st, "seed", "session.settings", 0, 2 ** 32);
   // Optional (older builds leave them out): the neglected side and what sits on the table.
   if (st.side !== undefined) oneOf(st, "side", "session.settings", ["L", "R"]);
-  if (st.theme !== undefined) oneOf(st, "theme", "session.settings", ["lamps", "cups", "apples"]);
+  if (st.theme !== undefined) oneOf(st, "theme", "session.settings", ["lamps", "flowers", "cups", "apples", "biscuits"]);
   if (st.bisect !== undefined) bool(st, "bisect", "session.settings");
   if (st.large !== undefined) bool(st, "large", "session.settings");
   if (st.input !== undefined) oneOf(st, "input", "session.settings", ["pinch", "dwell"]);
@@ -256,4 +256,29 @@ export function cleanNote(v: unknown): string | null {
   if (s.length < 1 || s.length > 1000) return null;
   if (/[\u0000-\u0008\u000b-\u001f\u007f]/.test(s)) return null;
   return s;
+}
+
+const DAY_MS = 86400000;
+/** What a family can say they noticed, in the order it's shown. "none": they looked, and there was nothing that day. */
+export const NOTICED = ["plate", "bumped", "person", "dressing", "reading", "pills", "none"] as const;
+export type Noticed = (typeof NOTICED)[number];
+export const NOTICED_BACK_DAYS = 60;
+
+/**
+ * One day of what a family noticed: a real date in the last 60 days (or tomorrow, for families whose day starts before
+ * UTC's), and known kinds, each once and in a fixed order. "none" stands alone. An empty list clears the day.
+ */
+export function cleanNoticed(v: Obj, now: number): { day: string; kinds: Noticed[] } {
+  const { day, kinds } = v;
+  if (typeof day !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(day)) throw new HttpError(400, "bad_day", "day must look like 2026-12-23.");
+  const at = Date.parse(day + "T00:00:00Z");
+  if (Number.isNaN(at) || new Date(at).toISOString().slice(0, 10) !== day) throw new HttpError(400, "bad_day", "That date doesn't exist.");
+  const ahead = at / DAY_MS - Math.floor(now / DAY_MS);
+  if (ahead > 1 || ahead < -NOTICED_BACK_DAYS) throw new HttpError(400, "bad_day", `day must be within the last ${NOTICED_BACK_DAYS} days.`);
+  if (!Array.isArray(kinds) || kinds.length > NOTICED.length || !kinds.every((k) => (NOTICED as readonly unknown[]).indexOf(k) >= 0)) {
+    throw new HttpError(400, "bad_kinds", `kinds must be a list of ${NOTICED.join(", ")}.`);
+  }
+  const said = NOTICED.filter((k) => kinds.indexOf(k) >= 0);
+  if (said.length > 1 && said.indexOf("none") >= 0) throw new HttpError(400, "bad_kinds", "none can't go with anything else.");
+  return { day, kinds: said };
 }

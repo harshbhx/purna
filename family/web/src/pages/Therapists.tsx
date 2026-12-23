@@ -1,58 +1,79 @@
-// For therapists: every search on one page, setting the next round, and the pilot we're asking for.
-import { PageHead, Section, H2, Midline } from "@/components/site/parts";
-import { SearchPreview } from "@/components/site/previews";
+// For therapists, in English only: what they see, what they set, how it fits a week, and the pilot we're asking for.
+import { Device } from "@/components/site/device";
+import { H2, Lede, PageHead, Panel, Questions, Section, Ticks } from "@/components/site/parts";
+import { PilotForm } from "@/components/site/pilot-form";
 import { SiteFrame, useSite } from "@/components/site/site";
 import { Button } from "@/components/ui/button";
-import { CONTACT, mailto } from "@/lib/facts";
-import { PointList } from "./Families";
+
+const SEE = [
+  { t: "The search itself", b: "Every find in order, played back on the table: where they started, how they moved, where they went back." },
+  { t: "Two kinds of neglect, kept apart", b: "Some things are broken on their left, some on their right. So missing the left of the table and missing the left of each thing are counted separately, as in the Ota and Apples tests." },
+  { t: "What the bell changed", b: "What they found before the first hint and what they only found after one. If someone starts waiting for the bell, you’ll see it." },
+  { t: "One number you know", b: "The Centre of Cancellation, worked out the way it is for paper tests, for every round and over time." },
+  { t: "Change you can trust", b: "Their usual ups and downs are drawn as a band. A change inside it may be chance, and the page says so." },
+  { t: "What happens at home", b: "Food left on one side, a missed sleeve, a bumped door. The family taps what they noticed, and it sits next to the rounds." },
+];
+const WEEK = [
+  { t: "In your session", b: "Play the first round together. The twenty-second sound check tells you whether a bell from the missed side can be trusted." },
+  { t: "At home", b: "The family presses Start. Each round takes a couple of minutes, and the wait before a hint follows the person’s own pace." },
+  { t: "Before the next visit", b: "Open your link. The page starts with one sentence on what has changed, then the findings, then every search." },
+  { t: "Then set the next one", b: "Level, side, bell or light, how long to wait, how it ends. It’s waiting for them the next time they start." },
+];
+const ASKED = [
+  { q: "Who is it for?", a: "Adults with left or right spatial neglect after a stroke who can sit safely, understand “find the whole ones” after a short demonstration, and point or tap with one hand. With severe neglect, start with you in the room." },
+  { q: "Who should not use it?", a: <>Anyone who is medically unstable or can’t sit safely, and anyone with photosensitive epilepsy until their doctor agrees. Nothing in Purna flashes. The <a href="/docs/safety">safety guide</a> has the full list.</> },
+  { q: "Is it a test for neglect?", a: "No. It isn’t validated, it has no norms and no cut-off, and it can’t tell neglect from a visual field cut. Use your own assessment, and use Purna to see what happens between assessments." },
+  { q: "Does it work?", a: <>Nobody knows yet. No one with neglect has used it, and whether the treatments tried so far help daily life is still very uncertain. The <a href="/science">science page</a> says what is known and what isn’t.</> },
+  { q: "What do I need?", a: "A browser. The family sends you a link; there’s no account and nothing to install. Links stop by themselves, and the family can stop one at any time." },
+  { q: "What does Purna store?", a: <>The rounds, a name the family chose (it can be “Dad”), and your notes. No faces, no photos, no location. Everything can be deleted with one button. <a href="/docs/privacy">Privacy, in full</a>.</> },
+];
 
 export function Therapists() {
   const { t } = useSite();
-  const p = t.therapists;
   return (
-    <SiteFrame at="therapists" plain>
-      <div className="wrap grid gap-x-16 gap-y-12 pt-14 pb-20 md:pt-20 md:pb-28 lg:grid-cols-[1.05fr_1fr] lg:items-center">
-        <PageHead bare h={p.h} lede={p.lede}>
-          <Button asChild size="xl"><a href="/doctor#demo" className="no-underline">{p.example}</a></Button>
-          <Button asChild size="xl" variant="outline"><a href="/docs#clinicians" className="no-underline">{p.brief}</a></Button>
-        </PageHead>
-        <SearchPreview label={t.who.therapistAlt} />
-      </div>
-      <Midline at={60} />
+    <SiteFrame at="therapists" english>
+      <PageHead h="See how they search when you’re not there." lede="Purna is home practice for spatial neglect. The person finds the whole lamps among broken ones, on both sides of a table. You get every search, step by step, on one page.">
+        <Button asChild size="xl"><a href="/doctor#demo">Open the example</a></Button>
+        <Button asChild size="xl" variant="outline"><a href="/play">Try a round yourself</a></Button>
+      </PageHead>
+      <Panel on="night" inner="!pb-0 md:!pt-20">
+        <Device kind="laptop" src="therapist" alt={t.show.therapist.alt} eager className="mx-auto max-w-[1080px]" />
+      </Panel>
       <Section labelledBy="see-h">
-        <H2 id="see-h">{p.seeH}</H2>
-        <PointList points={p.see} />
+        <H2 id="see-h">What you see</H2>
+        <dl className="m-0 mt-12 grid gap-x-14 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
+          {SEE.map((x) => <div key={x.t}><dt className="display text-[27px] leading-[1.12]">{x.t}</dt><dd className="m-0 mt-2.5 max-w-[42ch] text-[18px] text-muted-foreground">{x.b}</dd></div>)}
+        </dl>
       </Section>
-      <Section labelledBy="set-h" tint>
-        <div className="grid gap-x-16 gap-y-8 lg:grid-cols-[1fr_1.18fr]">
-          <div>
-            <H2 id="set-h">{p.setH}</H2>
-            <p className="m-0 mt-5 max-w-[42ch] text-[19px] leading-[1.55] text-muted-foreground">{p.setB}</p>
-          </div>
-          <ul className="m-0 list-none border-t border-border p-0">
-            {p.set.map((x) => <li key={x} className="border-b border-border py-4 text-[19px] md:py-5 md:text-[21px]">{x}</li>)}
-          </ul>
+      <Panel labelledBy="week-h">
+        <H2 id="week-h">How it fits a week</H2>
+        <ol className="m-0 mt-12 grid list-none gap-x-10 gap-y-11 p-0 md:grid-cols-2 lg:grid-cols-4">
+          {WEEK.map((x, i) => (
+            <li key={x.t}>
+              <span aria-hidden="true" className="display grid size-12 place-items-center rounded-full bg-marigold text-[24px] text-[#2a1140]">{i + 1}</span>
+              <h3 className="display m-0 mt-5 text-[25px]">{x.t}</h3>
+              <p className="m-0 mt-2 max-w-[34ch] text-[18px] text-muted-foreground">{x.b}</p>
+            </li>
+          ))}
+        </ol>
+      </Panel>
+      <Section labelledBy="ask-h">
+        <div className="grid gap-x-16 gap-y-10 lg:grid-cols-[1fr_1.6fr]">
+          <div><H2 id="ask-h">What therapists ask us</H2><p className="m-0 mt-6 text-[19px]"><a href="/docs/clinicians">The five-minute briefing</a></p><p className="m-0 mt-2 text-[19px]"><a href="/docs/therapists">Guide for therapists</a></p></div>
+          <Questions list={ASKED} />
         </div>
       </Section>
-      <section id="pilot" aria-labelledby="pilot-h" className="band-night">
-        <div className="wrap grid gap-x-16 gap-y-12 py-24 md:py-32 lg:grid-cols-[1.18fr_1fr]">
+      <Panel on="petal" id="pilot" labelledBy="pilot-h">
+        <div className="grid gap-x-16 gap-y-12 lg:grid-cols-[1.05fr_1fr]">
           <div>
-            <H2 id="pilot-h">{p.pilotH}</H2>
-            <p className="m-0 mt-7 max-w-[52ch] text-[20px] leading-[1.55] text-muted-foreground md:text-[21px]">{p.pilotB}</p>
-            <div className="mt-9 flex flex-wrap gap-3">
-              <Button asChild size="xl" variant="flame"><a href={mailto("Purna pilot")} className="no-underline">{p.pilotCta}</a></Button>
-              <Button asChild size="xl" variant="night"><a href="/docs#therapists" className="no-underline">{p.guide}</a></Button>
-            </div>
-            <p className="m-0 mt-5 text-[17px] text-muted-foreground">{CONTACT}</p>
+            <H2 id="pilot-h">Run the first pilot with us</H2>
+            <Lede className="mt-6">Purna hasn’t been used with patients yet. We’re looking for one clinic to lead a small, supervised pilot, approved by its ethics committee. It would ask whether people with neglect can use Purna safely and comfortably, not whether it treats anything.</Lede>
+            <h3 className="display m-0 mt-10 mb-5 text-[26px]">What we’d bring</h3>
+            <Ticks items={["The software, free, set up for your protocol", "Every number as a file you can analyse yourself", "Changes you ask for before you start", "Technical help from Harsh, who built it"]} />
           </div>
-          <div className="lg:pt-3">
-            <h3 className="m-0 text-[21px] font-semibold">{p.pilotAsk}</h3>
-            <ul className="m-0 mt-4 list-none border-t border-border p-0">
-              {p.pilotList.map((x) => <li key={x} className="border-b border-border py-4 text-[18px]">{x}</li>)}
-            </ul>
-          </div>
+          <PilotForm />
         </div>
-      </section>
+      </Panel>
     </SiteFrame>
   );
 }

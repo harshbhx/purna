@@ -1,5 +1,10 @@
 // What this browser can open in a headset, without loading three.js: /xr asks this first, then fetches the headset view.
 
+/** A phone in the hand, not a headset: the same round over the camera's picture, but people tap instead of pinching. */
+export function onPhone(ua: string = typeof navigator !== "undefined" ? navigator.userAgent : ""): boolean {
+  return /Android.*Mobile/.test(ua) && !/OculusBrowser|Quest|\b[VX]R\b/.test(ua);
+}
+
 /** Passthrough (immersive-ar), a virtual room (immersive-vr), both, or neither. */
 export async function xrSupport(): Promise<{ ar: boolean; vr: boolean }> {
   const xr = typeof navigator !== "undefined" ? navigator.xr : undefined;
