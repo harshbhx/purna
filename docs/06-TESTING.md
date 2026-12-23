@@ -68,7 +68,7 @@ If LEAF can move the preview camera in this Lens Studio version, add one extra c
 | Engine, simulated players, sounds | `cd tools && npm test` | Layouts on every seed and level, hint timing, the adaptive wait, bell loudness, bell-only and beam-only hints, the sound check, both sides, every measure, line halving, pause, comfort, slips, large layout. 99% of the engine's lines |
 | Worker and database | `cd family && npm test` | Every API route and error against the real Worker and a local D1; the validator, field by field; keys and links; rate limits; clean-up; the round a therapist chooses, from their page to the next round and used once |
 | Website | `npm run test:web` | Pages and components in jsdom, in all five languages: a round without WebGL (the flat drawing), the headset page around a stand-in headset, the family's page, the therapist's page, the printed report, the CSV, how the table moves |
-| End to end | `npm run test:e2e` | Real Chrome, as a phone and as a computer, against the built site on `wrangler dev`: a whole round on the live table with touch, mouse and keyboard; hints from both sides; look to light; the sound check; Feel neglect; saving a round, pairing, inviting, sharing, deleting; the therapist choosing the next round and the family playing it; a round in a simulated Meta Quest 3 (IWER, injected by the test only), in your own room and in the virtual one; *Turn with your head*, with a made-up head turning in front of Chrome's stand-in camera, and the camera going off with the round; five languages with nothing cut off from 320 px; the server down, storage blocked, a real 404; print; and axe (WCAG 2.1 A and AA) on every screen and dialog, light and dark |
+| End to end | `npm run test:e2e` | Real Chrome, as a phone and as a computer, against the built site on `wrangler dev`: a whole round on the live table with touch, mouse and keyboard; hints from both sides; look to light; the sound check; Feel neglect; saving a round, pairing, inviting, sharing, deleting; the therapist choosing the next round and the family playing it; a whole sitting in a simulated Meta Quest 3 (IWER, injected by the test only): two rounds without leaving the headset, with a controller, with hands and with the head alone, in your own room and in the evening one, and what the fullest table costs to draw; *Turn with your head*, with a made-up head turning in front of Chrome's stand-in camera, and the camera going off with the round; five languages with nothing cut off from 320 px; the server down, storage blocked, a real 404; print; and axe (WCAG 2.1 A and AA) on every screen and dialog, light and dark |
 
 In CI the phone and the computer halves of the end-to-end tests run side by side.
 
@@ -100,8 +100,9 @@ API coverage:
 
 Automatic tests can't say how any of this feels, and nothing here has been tried by someone with neglect. Still to check, on the real thing:
 
-- **A Meta Quest 3 or 3S:** the words' size, where the lamps sit on a real table, pinching from a chair, the bell's direction, the frame rate, comfort over a few minutes.
+- **A Meta Quest 3 or 3S:** the words' size, where the lamps sit on a real table, pinching from a chair, a fingertip on the shelf's buttons, the bell's direction, the frame rate, comfort over a few minutes.
 - **A Samsung Galaxy XR:** whether `/xr` opens at all.
+- **An Android phone on `/xr`:** finding the table, tapping things through the camera, and the page's words and buttons over it. The emulator can only stand in for a headset.
 - **Snap SPECS:** the same as Quest, and how steady the lamps stay on the table.
 - **An iPhone in Safari:** the live table, the sound and the camera. CI has only Chrome.
 - **Turn with your head, with real faces:** glasses, beards, headscarves, all skin tones, a lamp behind the chair, a head that already rests to one side. It has only seen a made-up head.

@@ -1,4 +1,4 @@
-// The things on the table as real models, made in Blender by code (family/scripts/models): each whole, broken on the left and
+// The things on the table as real models, made in Blender by code: each whole, broken on the left and
 // broken on the right, from one set of points and one set of pictures, so only the shape tells them apart. A thing without a
 // model yet, or one that doesn't arrive, is drawn from the shapes made in code (table/shapes.ts): nobody waits for a file.
 import { ClampToEdgeWrapping, LinearFilter, LinearMipmapLinearFilter, NoColorSpace, SRGBColorSpace, Texture, type BufferGeometry, type Mesh } from "three";
