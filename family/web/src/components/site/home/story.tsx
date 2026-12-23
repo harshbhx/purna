@@ -14,7 +14,7 @@ import { useSite } from "@/components/site/site";
 import { Button } from "@/components/ui/button";
 import { MARK, MARK_ANGLES } from "@/lib/flower";
 import { inHeadset, startHref } from "@/lib/start";
-import { AFTER_DINNER, flowerAt, momentAt, scrollForAngle, shotAt, smooth, SQUARE, type Moment, type Shot } from "@/lib/story";
+import { AFTER_DINNER, clothAt, flowerAt, HANDS, HOME, homeFor, momentAt, scrollForAngle, shotAt, smooth, SQUARE, TABLE, type Moment, type Shot } from "@/lib/story";
 import { cn } from "@/lib/utils";
 import { MOVES } from "./moves";
 
@@ -70,16 +70,18 @@ class Film {
     g.imageSmoothingQuality = "high";
     g.fillStyle = MARIGOLD;
     g.fillRect(0, 0, w, h);
-    const ground = smooth(Math.min(1, m.bloom / 0.45));
-    if (m.pull > 0 && ground < 1) {
+    const cloth = m.bloom > 0 ? clothAt(w, h, shot, m.bloom) : null, inside = !cloth?.full;
+    if (m.pull > 0 && inside) {
       // The tablecloth is the page's own marigold, so the table comes in without a seam. It's the sharper inset of the home.
-      g.globalAlpha = Math.min(1, m.pull / 0.16);
-      const home = this.pic("home"), table = this.pic("table");
-      if (home) g.drawImage(home, x - 500 * s, y - 545 * s, 1000 * s, 1000 * s);
-      if (table && s > 1.4) g.drawImage(table, x - 150 * s, y - 190 * s, 300 * s, 300 * s);
+      const come = Math.min(1, m.pull / 0.16), shape = homeFor(w, h), home = this.pic(`home-${shape}`), table = this.pic("table"), hands = this.pic("hands");
+      const lay = (p: ImageBitmap, b: { left: number; up: number; w: number; h: number }, a: number) => { g.globalAlpha = a; g.drawImage(p, x - b.left * s, y - b.up * s, b.w * s, b.h * s); };
+      if (home) lay(home, HOME[shape], come);
+      const sharp = smooth(Math.min(1, Math.max(0, (s - 1.2) / 1.2)));      // no longer needed once it's small
+      if (table && sharp > 0) lay(table, TABLE, come * sharp);
+      if (hands && s > 3) lay(hands, HANDS, come * smooth(Math.min(1, (s - 3) / 2)));
       g.globalAlpha = 1;
     }
-    const pair = ground < 1 ? this.pair(m, nudge) : null;
+    const pair = inside ? this.pair(m, nudge) : null;
     if (pair) {
       const side = Math.min(2000, Math.max(2, Math.round(SQUARE * s * ratio))), c = this.plate, q = c.getContext("2d")!;
       if (c.width !== side) c.width = c.height = side; else q.clearRect(0, 0, side, side);
@@ -100,26 +102,28 @@ class Film {
       q.globalCompositeOperation = "source-over";
       g.drawImage(c, x - (SQUARE / 2) * s, y - (SQUARE / 2) * s, SQUARE * s, SQUARE * s);
     }
-    if (m.veil > 0) {
+    if (m.veil > 0 && inside) {
       const v = g.createLinearGradient(0, 0, x + w * 0.05, 0);
       v.addColorStop(0, `rgb(31 14 50 / ${0.94 * m.veil})`); v.addColorStop(0.62, `rgb(31 14 50 / ${0.86 * m.veil})`); v.addColorStop(1, "rgb(31 14 50 / 0)");
       g.fillStyle = v;
       g.fillRect(0, 0, x + w * 0.05, h);
       if (h > w) {                                                        // on a phone the words need the whole width
-        const t = g.createLinearGradient(0, 0, 0, h * 0.5);
-        t.addColorStop(0, `rgb(31 14 50 / ${0.94 * m.veil})`); t.addColorStop(0.6, `rgb(31 14 50 / ${0.8 * m.veil})`); t.addColorStop(1, "rgb(31 14 50 / 0)");
+        const t = g.createLinearGradient(0, 0, 0, h * 0.42);
+        t.addColorStop(0, `rgb(31 14 50 / ${0.94 * m.veil})`); t.addColorStop(0.7, `rgb(31 14 50 / ${0.86 * m.veil})`); t.addColorStop(1, "rgb(31 14 50 / 0)");
         g.fillStyle = t;
-        g.fillRect(0, 0, w, h * 0.5);
+        g.fillRect(0, 0, w, h * 0.42);
       }
     }
-    if (m.bloom > 0) {
-      g.globalAlpha = ground;
+    if (cloth) {
+      g.globalAlpha = Math.min(1, m.bloom / 0.07);                         // what stood on the table goes first
       g.fillStyle = MARIGOLD;
-      g.fillRect(0, 0, w, h);
+      g.beginPath();
+      g.arc(cloth.x, cloth.y, cloth.r, 0, Math.PI * 2);
+      g.fill();
       g.globalAlpha = 1;
-      const f = flowerAt(w, h, smooth(Math.min(1, m.bloom / 0.8)));
+      const f = flowerAt(w, h, smooth(Math.min(1, m.bloom / 0.8)), cloth);
       MARK_ANGLES.forEach((a, i) => {
-        const right = i < 4, turn = right ? i : 11 - i, k = smooth(Math.min(1, Math.max(0, (m.bloom - 0.12 - turn * 0.075) / 0.32)));      // down the right, then down the left
+        const right = i < 4, turn = right ? i : 11 - i, k = smooth(Math.min(1, Math.max(0, (m.bloom - 0.27 - turn * 0.06) / 0.3)));      // down the right, then down the left
         if (k <= 0) return;
         g.save();
         g.translate(f.x, f.y);
@@ -180,7 +184,8 @@ export function Story() {
     // The first picture at once, the turn as soon as the page is quiet, the home when they start to move.
     const turn = ["t030", "t060", "t090", "t120", "t150", "turned", "e2", "e4", "e6", "clean"];
     let asked = false;
-    const fetchAll = () => { if (asked) return; asked = true; void film.load(["rest", ...turn]).then(() => film.load(["home", "table"])); };
+    const home = () => film.load(["table", `home-${homeFor(w, H)}`, "hands"]);
+    const fetchAll = () => { if (asked) return; asked = true; void film.load(["rest", ...turn]).then(home); };
     const idle = window.setTimeout(fetchAll, 700);
     // Once, a small rock of the plate, to show it can be turned.
     const hint = window.setInterval(() => { if (!rocked && asked && target() < 0.01 && document.visibilityState === "visible") { rocked = true; rock = performance.now(); clearInterval(hint); wake(); } }, 2600);
@@ -214,7 +219,7 @@ export function Story() {
     };
     const up = () => { held = null; delete stage.dataset.held; };
 
-    const size = new ResizeObserver(() => { w = stage.clientWidth; H = stage.clientHeight; wake(); });
+    const size = new ResizeObserver(() => { w = stage.clientWidth; H = stage.clientHeight; if (asked) void home(); wake(); });      // a turned phone needs the other shape
     size.observe(stage);
     const near = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wake(); else document.documentElement.removeAttribute("data-film"); }, { rootMargin: "20% 0px" });
     near.observe(el);
@@ -270,7 +275,7 @@ function Line({ i, night = false, still, over, children }: { i: number; night?: 
 }
 
 function Pic({ name, alt, eager = false, wide = false }: { name: string; alt: string; eager?: boolean; wide?: boolean }) {
-  const [s, l] = wide ? [1500, 2600] : [900, 1700], set = (t: string) => `${DIR}${name}-s.${t} ${s}w, ${DIR}${name}.${t} ${l}w`, sizes = wide ? "(min-width: 900px) 60vw, 100vw" : "(min-width: 900px) 80vw, 150vw";
+  const [s, l] = wide ? [1200, 2000] : [900, 1700], set = (t: string) => `${DIR}${name}-s.${t} ${s}w, ${DIR}${name}.${t} ${l}w`, sizes = wide ? "(min-width: 900px) 60vw, 100vw" : "(min-width: 900px) 80vw, 150vw";
   return (
     <picture>
       <source type="image/avif" srcSet={set("avif")} sizes={sizes} />

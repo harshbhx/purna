@@ -3,8 +3,10 @@
     python3 scripts/brand/story.py <turn folder> <home folder>
 
 The turn folder (kit.py --only turn) has turn-000.png to turn-180.png, eat-1.png to eat-8.png, and three sharp ones for when
-the plate is at rest; the home folder (home.py) has table.png and home.png. Every plate picture is 46 cm square round the
-middle of the plate, so the page only has to turn, scale and cross-fade them. `-s` is for phones: smaller.
+the plate is at rest; the home folder (home.py) has hands.png, table.png, wide.png and tall.png. Every plate picture is 46 cm square
+round the middle of the plate, so the page only has to turn, scale and cross-fade them. The whole home comes in two shapes,
+for a laptop and for a phone (HOME in web/src/lib/story.ts), and square, with his plate on it, for the page that stands
+still. `-s` is for phones: smaller.
 """
 import sys
 from pathlib import Path
@@ -19,7 +21,7 @@ total, SPEED = {"": 0, "-s": 0}, int(sys.argv[3]) if len(sys.argv) > 3 else 4
 
 def save(im, name, size, part="", q=(56, 76)):
     clear = im.mode == "RGBA"
-    im = im.resize((size, size), Image.LANCZOS) if im.width != size else im
+    im = im.resize((size, round(size * im.height / im.width)), Image.LANCZOS) if im.width != size else im
     if clear:                                              # colour under fully clear pixels is noise to the encoders
         im = Image.composite(im, Image.new("RGBA", im.size, (0, 0, 0, 0)), im.getchannel("A").point(lambda a: 255 if a else 0))
     im.save(out / f"{name}{part}.avif", quality=q[0], speed=SPEED)
@@ -42,13 +44,21 @@ fade, e = Image.new("L", t.size, 0), round(t.width * .07)
 ImageDraw.Draw(fade).rectangle([e, e, t.width - e, t.height - e], fill=255)
 t.putalpha(fade.filter(ImageFilter.GaussianBlur(e / 2.4)))
 save(t, "table", 2600, "", (55, 76)); save(t, "table", 1400, "-s", (52, 72))
-h = Image.open(home / "home.png").convert("RGB")
-save(h, "home", 2600, "", (55, 76)); save(h, "home", 1500, "-s", (52, 72))
-# For the page that stands still: the same home with the empty plate already on the table.
-c = Image.open(turn / "eat-8-full.png").convert("RGBA")
-w = round(46 * 2.6)
-c, x, y = c.resize((w, w), Image.LANCZOS), round((500 - 23) * 2.6), round((545 - 23) * 2.6)
-still = h.convert("RGBA")
-still.alpha_composite(c, (x, y))
-save(still.convert("RGB"), "home-still", 1500, "-s", (52, 72))
+# And the hands round his plate are the sharper inset of the table.
+if (home / "hands.png").exists():
+    n = Image.open(home / "hands.png").convert("RGB")
+    fade, e = Image.new("L", n.size, 0), round(n.width * .06)
+    ImageDraw.Draw(fade).rectangle([e, e, n.width - e, n.height - e], fill=255)
+    n.putalpha(fade.filter(ImageFilter.GaussianBlur(e / 2.4)))
+    save(n, "hands", 2048, "", (54, 76)); save(n, "hands", 1100, "-s", (52, 72))
+for shape, big, small in (("wide", 3300, 1960), ("tall", 1250, 1000)):
+    h = Image.open(home / f"{shape}.png").convert("RGB")
+    save(h, f"home-{shape}", big, "", (54, 75)); save(h, f"home-{shape}", small, "-s", (52, 72))
+# For the page that stands still: the house, square, with the empty plate already on the table.
+h = Image.open(home / "wide.png").convert("RGBA")
+k = h.width / 1960                                          # pixels to a centimetre; wide.png reaches from -1060 to 900, -455 to 545
+c = Image.open(turn / "eat-8-full.png").convert("RGBA").resize((round(46 * k),) * 2, Image.LANCZOS)
+h.alpha_composite(c, (round((1060 - 23) * k), round((545 - 23) * k)))
+h = h.convert("RGB").crop((round(560 * k), 0, round(1560 * k), h.height))
+save(h, "home", 2000, "", (55, 76)); save(h, "home", 1200, "-s", (52, 72))
 print(f"laptop {total[''] // 1024} KB, phone {total['-s'] // 1024} KB, as AVIF")

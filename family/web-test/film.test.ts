@@ -1,6 +1,6 @@
 // The film at the top of the home page: what's on screen when, and where the camera is (web/src/lib/story.ts).
 import { describe, expect, it } from "vitest";
-import { AFTER_DINNER, flowerAt, momentAt, scrollForAngle, shotAt } from "@/lib/story";
+import { AFTER_DINNER, clothAt, flowerAt, HOME, homeFor, momentAt, scrollForAngle, shotAt } from "@/lib/story";
 
 const steps = Array.from({ length: 501 }, (_, i) => i / 500);
 
@@ -14,6 +14,12 @@ describe("the film's timeline", () => {
   it("only ever goes forwards: the plate turns, then he eats, then the camera leaves", () => {
     for (const k of ["angle", "eaten", "pull", "bloom"] as const) steps.slice(1).forEach((p, i) => expect(momentAt(p)[k], k).toBeGreaterThanOrEqual(momentAt(steps[i])[k]));
     for (const p of steps) { const m = momentAt(p); if (m.eaten > 0) expect(m.angle).toBe(180); if (m.pull > 0) expect(m.eaten).toBe(8); if (m.bloom > 0) expect(m.pull).toBe(1); }
+  });
+  it("shows the whole home by daylight before the dark comes over his left side", () => {
+    const back = steps.find((p) => momentAt(p).pull === 1)!, dark = steps.find((p) => momentAt(p).veil > 0)!, words = steps.find((p) => momentAt(p).lines[2] > 0)!;
+    expect(dark).toBeGreaterThan(back);
+    expect(words).toBeGreaterThan(dark);
+    expect(steps.filter((p) => momentAt(p).veil === 1 && momentAt(p).lines[2] === 1).length / 500).toBeGreaterThan(0.09);      // and it stays long enough to read
   });
   it("never shows two lines on top of each other", () => {
     for (const p of steps) expect(momentAt(p).lines.filter((v) => v > 0.02).length, String(p)).toBeLessThanOrEqual(1);
@@ -39,14 +45,24 @@ describe.each([["a laptop", 1440, 900], ["a wide screen", 2560, 1080], ["a phone
     expect(s.y + r).toBeLessThanOrEqual(h + 1);
     if (w > h) expect(s.x - r).toBeGreaterThan(w * 0.42); else expect(s.y - r).toBeGreaterThan(h * 0.38);
   });
-  it("ends with the home filling the screen and the table in the middle", () => {
-    const s = shotAt(w, h, 1);
-    expect(s.x).toBeCloseTo(w / 2);
-    expect(s.y - 46 * s.s).toBeCloseTo(h / 2);                 // the table's middle
-    expect(s.x - 500 * s.s).toBeLessThanOrEqual(0);
-    expect(s.x + 500 * s.s).toBeGreaterThanOrEqual(w);
-    expect(s.y - 545 * s.s).toBeLessThanOrEqual(0);
-    expect(s.y + 455 * s.s).toBeGreaterThanOrEqual(h);
+  it("ends on the whole house, with its garden filling the screen", () => {
+    const s = shotAt(w, h, 1), home = HOME[homeFor(w, h)];
+    if (h > w) expect(s.x).toBeCloseTo(w / 2); else expect(s.x - 150 * s.s).toBeGreaterThan(w * 0.45);     // beside the words, the rug stays clear of them
+    // The picture covers the screen, edge to edge.
+    expect(s.x - home.left * s.s).toBeLessThanOrEqual(0.01);
+    expect(s.x + (home.w - home.left) * s.s).toBeGreaterThanOrEqual(w - 0.01);
+    expect(s.y - home.up * s.s).toBeLessThanOrEqual(0.01);
+    expect(s.y + (home.h - home.up) * s.s).toBeGreaterThanOrEqual(h - 0.01);
+    // The house itself reaches from 455 cm left of his plate to 455 right, and from 490 beyond it to 372 behind him.
+    expect(s.x - 455 * s.s).toBeGreaterThanOrEqual(0);
+    if (w < h * 2) { expect(s.y - 490 * s.s).toBeGreaterThanOrEqual(0); expect(s.y + 372 * s.s).toBeLessThanOrEqual(h); }
+    if (h > w) expect(s.y - 490 * s.s).toBeGreaterThan(h * 0.3);          // on a phone the words are above the house
+  });
+  it("lets the tablecloth grow from the table's own size until it covers every corner", () => {
+    const far = shotAt(w, h, 1), a = clothAt(w, h, far, 0), z = clothAt(w, h, far, 0.5);
+    expect(a.r).toBeCloseTo(77 * far.s);
+    expect(z.full).toBe(true);
+    for (const [x, y] of [[0, 0], [w, 0], [0, h], [w, h]]) expect(Math.hypot(x - z.x, y - z.y)).toBeLessThan(z.r);
   });
   it("opens the flower inside the screen", () => {
     const f = flowerAt(w, h, 1);

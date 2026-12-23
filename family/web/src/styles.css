@@ -505,7 +505,7 @@ a.term:hover, a.term:focus-visible { text-decoration-style: solid; text-decorati
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   /* data-still: this device can't or shouldn't run the film (story.tsx), so it stays as above. */
   .story:not([data-still]) {
-    height: 430svh;
+    height: 490svh;
     .story-pin { position: sticky; top: 0; height: 100dvh; overflow: clip; touch-action: pan-y; }
     .story-film { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
     .story-line { position: absolute; inset: 0; height: auto; min-height: 0; container-type: size; background: none; pointer-events: none; }
@@ -523,7 +523,7 @@ a.term:hover, a.term:focus-visible { text-decoration-style: solid; text-decorati
     .story-pin[data-held] { cursor: grabbing; user-select: none; }
     &[data-on] .story-line[data-line="0"] .story-still { opacity: 0; }
     @media (orientation: landscape) {
-      height: 520svh;
+      height: 590svh;
       .story-words { align-self: center; padding-top: 0; }
       .story-turn { left: 71.5cqw; top: 93cqh; }
     }
