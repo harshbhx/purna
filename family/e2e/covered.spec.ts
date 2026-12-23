@@ -23,6 +23,8 @@ function covered(): string[] {
       for (const at of [0.15, 0.5, 0.85]) {
         const x = b.left + b.width * at, top = x > 0 && x < innerWidth ? document.elementFromPoint(x, y) : null;
         if (!top || top.contains(el) || el.contains(top) || el.closest("a, button, label, summary")?.contains(top)) continue;
+        // In a drawing what comes first lies underneath: a number's own disc doesn't cover it, though Safari's engine finds the disc there.
+        if (el instanceof SVGElement && top instanceof SVGElement && el.ownerSVGElement === top.ownerSVGElement && top.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) continue;
         const bar = up(top, (_, s) => /fixed|sticky/.test(s.position));
         if (!bar || bar.contains(el)) found.add(`"${said.slice(0, 60)}" is under <${top.tagName.toLowerCase()}${top.id ? ` id=${top.id}` : ""}>`);
       }
@@ -46,6 +48,9 @@ for (const [how, width, height] of [["upright", 360, 680], ["held sideways", 740
       await page.evaluate((top) => scrollTo({ top, behavior: "instant" }), y);
       for (const x of await page.evaluate(covered)) bad.add(x);
     }
+    // The family's page has another small thing for every day of the week, each with a picture of its own.
+    const another = page.locator("#tip").getByRole("button");
+    if (await another.count()) for (let day = 0; day < 6; day++) { await another.click(); await page.locator("#tip").evaluate((e) => e.scrollIntoView({ block: "center" })); for (const x of await page.evaluate(covered)) bad.add(x); }
     expect([...bad], path).toEqual([]);
   }
 });
