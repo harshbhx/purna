@@ -81,6 +81,12 @@
   .rr-fold td::before { content: attr(data-h); color: var(--muted-foreground); }
 }
 
+.rr-columns { margin: 0; font-size: 17px; line-height: 1.45; }
+.rr-columns > div { padding: 11px 0; border-top: 2px solid var(--border); break-inside: avoid; }
+.rr-columns code { font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
+.rr-columns dd { margin: 1px 0 0; color: var(--muted-foreground); }
+@media (min-width: 1024px) { .rr-columns { columns: 2; column-gap: 64px; } }
+
 /* Which measure tells which two apart: the better the measure, the fuller its disc. */
 .ra-table { width: 100%; border-collapse: collapse; }
 .ra-table thead th { padding: 0 5px 16px; vertical-align: bottom; font-size: 17px; line-height: 1.2; font-weight: 600; color: var(--muted-foreground); text-align: center; hyphens: manual; }

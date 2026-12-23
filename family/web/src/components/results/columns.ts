@@ -1,0 +1,33 @@
+// What's in each column of purna-simulated-rounds.csv. The script writes the file's first line from this list and the page
+// prints it, so the two can't differ.
+
+export const COLUMNS: readonly (readonly [name: string, what: string])[] = [
+  ["source", "Always “simulated”."],
+  ["study", "The part it belongs to: “five ways”, “two checks”, “nothing changes” or “reach grows 10 cm”."],
+  ["kind", "How this player searches."],
+  ["player", "Which one. The same number in “nothing changes” and “reach grows 10 cm” has the same habits, and the same good and bad days."],
+  ["round", "Its first, its second and so on."],
+  ["table", "The number that lays the table out. For a check, the letter of its table."],
+  ["level", "How many whole ones there are in all: 8 on easy, 12 on standard, 16 on hard, 20 in a check."],
+  ["reach_cm", "How far past the middle it looked by itself that day, towards the side it misses. The last ones stand at 31 cm. Empty for players who look everywhere."],
+  ["whole_left", "Whole ones on the left."],
+  ["found_left", "How many of those were found."],
+  ["whole_right", "Whole ones on the right."],
+  ["found_right", "How many of those were found."],
+  ["broken_touched_gap_left", "Broken ones touched, with the gap on their left."],
+  ["broken_touched_gap_right", "Broken ones touched, with the gap on their right."],
+  ["centre_of_cancellation", "How far the finds lean to one side: −1 is the left edge, 1 is the right."],
+  ["search_start", "Where the first find was, on the same scale."],
+  ["turned_left_deg", "The furthest it turned to the left, in degrees."],
+  ["turned_right_deg", "The furthest it turned to the right, in degrees."],
+  ["seconds_per_find_left_third", "Seconds for each find in the left third of the table. Empty when nothing was found there."],
+  ["seconds_per_find_middle_third", "The same, for the middle third."],
+  ["seconds_per_find_right_third", "The same, for the right third."],
+  ["hints", "How many hints came."],
+  ["first_hint_s", "When the first one came, in seconds. Empty when none did."],
+  ["found_before_hint", "Whole ones found before the first hint, on the side the round was set for. Empty for a check, which has no hints."],
+  ["order_best_r", "How orderly the search was, from 0 to 1."],
+  ["path_crossings", "How many times its path crossed itself."],
+  ["went_back", "Touches on one that was already found."],
+  ["seconds", "How long the round took."],
+];

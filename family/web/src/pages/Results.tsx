@@ -4,6 +4,7 @@
 import type { ReactNode } from "react";
 import { Apart, Key, Milder, outOf100 } from "@/components/results/apart";
 import { Forms, Places, Twice } from "@/components/results/check";
+import { COLUMNS } from "@/components/results/columns";
 import { DATA, type MeasureId, type PairId } from "@/components/results/data";
 import { Five } from "@/components/results/five";
 import { FAMILIES, GROWTHS, LIMITS, ROUNDS, SAID_AFTER, STARS, TABLES, WOBBLE, WOBBLES, type Range } from "@/components/results/limits";
@@ -200,6 +201,10 @@ export function Results() {
             <p className="m-0 max-w-[60ch] text-[18px] text-muted-foreground">The last line plays every round again and takes a few minutes. The code: <a href={`${REPO}/blob/main/tools/test/bench.ts`}>the players</a>, <a href={`${REPO}/blob/main/family/scripts/results.ts`}>the script</a>, <a href={`${REPO}/blob/main/family/web/src/lib/findings.ts`}>the rules</a>. And <a href="/docs/results">the written record</a> of our other tests.</p>
           </div>
         </div>
+        <details className="rr-more mt-10">
+          <summary>What’s in each column of the CSV</summary>
+          <dl className="rr-columns">{COLUMNS.map(([name, what]) => <div key={name}><dt><code>{name}</code></dt><dd>{what}</dd></div>)}</dl>
+        </details>
       </Panel>
     </SiteFrame>
   );

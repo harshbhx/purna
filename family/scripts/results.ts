@@ -12,6 +12,7 @@ import { checkReach } from "../../Assets/Scripts/Core/Check";
 import { CHECK_FORMS, NEAR_FIELD, type CheckForm, type Preset } from "../../Assets/Scripts/Core/PurnaTypes";
 import { foundBeforeHint, type SessionJson } from "../../Assets/Scripts/Core/Report";
 import { rng, type Rand } from "../../Assets/Scripts/Core/Rng";
+import { COLUMNS } from "../web/src/components/results/columns";
 import { FAMILIES, GROWTHS, LIMITS, PLAYERS, ROUNDS, SAID_AFTER, TABLES, WOBBLE, WOBBLES, type Range } from "../web/src/components/results/limits";
 import type { MeasureId, PairId, Results, Seen } from "../web/src/components/results/data";
 import { changeOf } from "../web/src/lib/family";
@@ -111,6 +112,12 @@ const PAIRS: Record<PairId, [Player, Player]> = {
 /** One check: person `n` of a kind, on one of the four tables, on a day when they reach `by` cm further. */
 export const checked = (p: Player, n: number, form: CheckForm, time: number, by = 0) => runPerson(p, n * 10 + time, onDay(person(p, n), by), { check: form });
 
+/** What a thousand of one kind find on one of the four tables, on average; and how often each whole one is found, from the far
+ *  left to the far right. */
+export function onTable(p: Player, k: number): { form: { left: number; right: number; gaps: number }; places: number[] } {
+  const s = times(TABLES, (i) => checked(p, i + 1, CHECK_FORMS[k], k)), reached = s.map((x) => checkReach(x)!), of = (f: (x: SessionJson) => number) => r2(mean(s.map(f)));
+  return { form: { left: of((x) => x.near.leftHits), right: of((x) => x.near.rightHits), gaps: of((x) => x.near.fpChipLeft) }, places: reached[0].map((_, j) => r3(mean(reached.map((x) => (x[j] ? 1 : 0))))) };
+}
 /** Two checks by the same person on two of the tables, when nothing has changed but the day. `by`: what each day added to
  *  their reach (cm). */
 export function twoChecks(n: number, wobble: number): { a: SessionJson; b: SessionJson; by: [number, number] } {
@@ -163,16 +170,23 @@ export function verdict(rounds: SessionJson[], says: (r: SessionJson[]) => Said)
   const each = times(rounds.length - 3, (i) => says(rounds.slice(rounds.length - 4 - i))), last = each[each.length - 1];
   return each.some((v) => v === "m" || v === "l") ? last.toUpperCase() : last;
 }
+/** The findings that say what kind of search it is. */
+const KINDS: [id: string, test: (f: ReturnType<typeof findings>[number]) => boolean][] = [
+  ["left", (f) => /^Misses more on the left/.test(f.title)], ["right", (f) => /^Misses more on the right/.test(f.title)], ["start", (f) => f.id === "start"],
+  ["objects", (f) => f.id === "objects" && /on their left/.test(f.title)], ["slowLeft", (f) => f.id === "slower" && /on the left$/.test(f.title)], ["slowRight", (f) => f.id === "slower" && /on the right$/.test(f.title)],
+];
+/** The share of players of one kind for whom the therapist's page shows each of them after a few rounds at home, and none. */
+export function saidAbout(p: Player): { share: number[]; none: number } {
+  const each = times(FAMILIES, (i) => { const fs = findings(family(i + 1, { grow: 0, wobble: WOBBLE, level: "home" }, SAID_AFTER, p).rounds); return KINDS.map(([, test]) => fs.some(test)); });
+  return { share: KINDS.map((_, k) => r3(mean(each.map((x) => (x[k] ? 1 : 0))))), none: r3(mean(each.map((x) => (x.some(Boolean) ? 0 : 1)))) };
+}
 /** The findings that say something has changed, in the order components/results/wrong.tsx names them. */
 export const CHANGES = ["alone", "tidier", "turns", "start-now", "waiting"] as const;
 
 // ---------- The rounds, one row each ----------
 
 const NAMES: Record<Player, string> = { healthy: "typical", leftNeglect: "misses the left", rightNeglect: "misses the right", objectNeglect: "misses the left of each thing", leftHemianopia: "missing left field" };
-export const CSV_HEADER = [
-  "source", "study", "player", "person", "round", "table", "level", "reach_cm", "whole_left", "found_left", "whole_right", "found_right", "broken_touched_gap_left", "broken_touched_gap_right", "centre_of_cancellation", "search_start",
-  "turned_left_deg", "turned_right_deg", "seconds_per_find_left_third", "seconds_per_find_middle_third", "seconds_per_find_right_third", "hints", "first_hint_s", "found_before_hint", "order_best_r", "path_crossings", "went_back", "seconds",
-];
+export const CSV_HEADER = COLUMNS.map(([name]) => name);
 /** One round as a row. Empty where there's nothing to say: a player who looks everywhere has no reach. */
 export function csvRow(study: string, p: Player, who: number, nth: number, reach: number | null, s: SessionJson): string {
   const n = s.near, b = foundBeforeHint(s);
@@ -217,8 +231,7 @@ function play(): { results: Results; csv: string } {
   });
 
   // The check: everybody on all four tables; then the same person twice.
-  const forms = PLAYERS.map((p) => CHECK_FORMS.map((form, k) => { const s = times(TABLES, (i) => checked(p, i + 1, form, k)); played += TABLES; return { left: r2(mean(s.map((x) => x.near.leftHits))), right: r2(mean(s.map((x) => x.near.rightHits))), gaps: r2(mean(s.map((x) => x.near.fpChipLeft))) }; }));
-  const places = CHECK_FORMS.map((form, k) => { const s = times(TABLES, (i) => checkReach(checked("leftNeglect", i + 1, form, k))!); return s[0].map((_, j) => r3(mean(s.map((x) => (x[j] ? 1 : 0))))); });
+  const tables = PLAYERS.map((p) => CHECK_FORMS.map((_, k) => { played += TABLES; return onTable(p, k); })), forms = tables.map((t) => t.map((x) => x.form)), places = tables[PLAYERS.indexOf("leftNeglect")].map((x) => x.places);
   const again = WOBBLES.map((wobble) => {
     const two = twice(wobble), ds = two.map((x) => x.b.near.leftHits - x.a.near.leftHits), counts = ofDifferences(ds);
     const whole = two.map((x) => x.b.near.leftHits + x.b.near.rightHits - x.a.near.leftHits - x.a.near.rightHits), limits = 1.96 * Math.sqrt(mean(whole.map((v) => (v - mean(whole)) ** 2)));
@@ -235,16 +248,7 @@ function play(): { results: Results; csv: string } {
   });
   say("the check");
 
-  // What the therapist's page says about each of the five after a few rounds at home.
-  const SAYS: [id: string, test: (f: ReturnType<typeof findings>[number]) => boolean][] = [
-    ["left", (f) => /^Misses more on the left/.test(f.title)], ["right", (f) => /^Misses more on the right/.test(f.title)], ["start", (f) => f.id === "start"],
-    ["objects", (f) => f.id === "objects" && /on their left/.test(f.title)], ["slowLeft", (f) => f.id === "slower" && /on the left$/.test(f.title)], ["slowRight", (f) => f.id === "slower" && /on the right$/.test(f.title)],
-  ];
-  const said = PLAYERS.map((p) => {
-    const each = times(FAMILIES, (i) => findings(family(i + 1, { grow: 0, wobble: WOBBLE, level: "home" }, SAID_AFTER, p).rounds));
-    played += FAMILIES * SAID_AFTER;
-    return { share: SAYS.map(([, test]) => r3(mean(each.map((fs) => (fs.some(test) ? 1 : 0))))), none: r3(mean(each.map((fs) => (fs.some((f) => SAYS.some(([, test]) => test(f))) ? 0 : 1)))) };
-  });
+  const said = PLAYERS.map((p) => { played += FAMILIES * SAID_AFTER; return saidAbout(p); });
   say(`what the therapist's page says about each, after ${SAID_AFTER} rounds`);
 
   // A dozen rounds in which nothing changes, or something does.
@@ -265,7 +269,7 @@ function play(): { results: Results; csv: string } {
   const results: Results = {
     source: "simulated", played, rows: rows.length - 1,
     five: { table, items, players: PLAYERS.map((p) => seen(p, table)) },
-    spread, apart, mild, check: { forms, places, again, several }, said: { ids: SAYS.map(([id]) => id), players: said }, change,
+    spread, apart, mild, check: { forms, places, again, several }, said: { ids: KINDS.map(([id]) => id), players: said }, change,
   };
   return { results, csv: rows.join("\n") + "\n" };
 }
