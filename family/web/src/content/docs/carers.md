@@ -38,12 +38,20 @@ You make Purna work: you set it up, you sit nearby, and you keep it gentle. This
 - Praise the trying, not the number. Some days are better than others.
 - **Send the flower** makes a picture for the family's chat: the flower, one sentence and the day. It's drawn on your device, and it goes only where you send it.
 
+## The check, every two weeks
+
+Now and then your page says it's a good time for **a check**. It looks like any round, with lamps, but the table is always the same kind, and no bell rings. That's why one check can be laid beside the last.
+
+- Let them do it by themselves. Sit with them, and don't help with this one.
+- They press **Done** when they think they've found them all.
+- A small change can be chance. If you're unsure what it means, ask the therapist, who sees the same rows of dots.
+
 ## Your family's page
 
 It opens with **Your page** in the menu, on this device. You don't need an account.
 
 - **Today** has the days you practised this week, the latest round, and one question: *What did you notice today?* Food left on one side, a missed sleeve, a bumped door. Tap what you saw, and it sits next to the rounds.
-- **Rounds** keeps every round as a flower. From four rounds on, it says whether the side they miss is changing. The soft band is their usual ups and downs. **A change inside it may be chance,** so look at weeks, not single days.
+- **Rounds** keeps every round as a flower. From four rounds on, it says whether the side they miss is changing. The soft band is their usual ups and downs. **A change inside it may be chance,** so look at weeks, not single days. The checks are there too, one under the other.
 - **Therapist** makes a link for them. It works for 7 days, and you can stop it at any time. They can leave you a note there and choose the next round. Purna then offers that round first, and you can still play the usual one if the day calls for it.
 - **Family** has the invite for a brother, a sister or another carer, a reminder for your own calendar, a file with everything on the page, and **Delete everything**.
 
