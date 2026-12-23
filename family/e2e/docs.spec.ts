@@ -80,6 +80,8 @@ test("the front page answers in the words people use", async ({ page }) => {
   await page.keyboard.press("Escape");
   await expect(results).toHaveCount(0);
   await page.getByRole("searchbox").fill("pilot");
+  await expect(results).toBeVisible();
+  await page.locator("#main").focus();                                         // what Safari does when a link is pressed: the answers have to stay for the press to land
   await results.getByRole("link", { name: /For clinicians/ }).first().click();
   await expect(page.getByRole("heading", { level: 1, name: "For clinicians" })).toBeVisible();
   await expect(page.locator("#doc-body")).toContainText("not a medical device");
