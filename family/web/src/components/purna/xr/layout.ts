@@ -149,7 +149,7 @@ export function layout(s: ShelfSpec, measure: Measure, fit: Fit = USUAL_FIT): La
   if (s.line) { const b = put(s.line, "line", 0, words); wide = Math.max(wide, b.w); y += b.h + (s.title || s.pair ? 2.7 : 0); }
   if (s.title) { const b = put(s.title, titled(s.title, words), 0, words); wide = Math.max(wide, b.w); y += b.h; }
   if (s.pair) {
-    const col = Math.min(34, room / 2), at = [-col / 2 - 1, col / 2 + 1], inside = col - (col < 34 ? 1.6 : 4);
+    const col = Math.min(34, room / 2), at = [-col / 2 - 1, col / 2 + 1], inside = col - (col < 20 ? 0.8 : col < 34 ? 1.6 : 4);
     const style = s.pair.some((t) => titled(t, inside) === "small") ? "small" : "title", [l, r] = s.pair.map((t, i) => put(t, style, at[i], inside));
     wide = Math.max(wide, col * 2);
     y += Math.max(l.h, r.h);
