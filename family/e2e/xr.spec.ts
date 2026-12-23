@@ -1,17 +1,11 @@
 // /xr: a whole sitting inside an emulated Meta Quest 3 (IWER, Meta's WebXR emulator): the table, choosing, the rule, rounds,
 // how it felt and the flower, with a controller, with hands, and with the head alone. The emulator is injected by the test
-// only; the page loads nothing extra. Not a real headset: it proves the logic, not the feel.
-import { createRequire } from "node:module";
+// only; the page loads nothing extra. Not a real headset: it proves the logic, not the feel. Here time is real and every frame
+// is drawn; every other headset is in headsets.spec.ts, where time is stepped by hand.
 import { expect, test, type Page } from "@playwright/test";
 import { Quaternion, Vector3 } from "three";
+import { COST, IWER, savedRounds, SEED } from "./headsets/shared";
 import { keepSettings, watchConsole } from "./helpers";
-
-const iwerPath = createRequire(import.meta.url).resolve("iwer/build/iwer.min.js");
-const SEED = 4242;
-
-type Saved = { sessionId: string; schema: string; lensVersion: string; comfort?: string; settings: { seed: number; theme: string; preset: string; side: string }; rest?: { pauses: number }; near: { items: { id: number; x: number; u: number; kind: string; chip: "L" | "R" | null }[]; events: { r: string; hand?: string }[] } };
-/** The rounds this tab has kept, newest first. */
-const savedRounds = (page: Page) => page.evaluate(() => JSON.parse(sessionStorage.getItem("purna.played") || "[]") as Saved[]);
 
 interface Device {
   quaternion: { set: (x: number, y: number, z: number, w: number) => void }; primaryInputMode: "controller" | "hand"; updateVisibilityState: (s: string) => void; activeSession: { end: () => Promise<void> };
@@ -21,7 +15,7 @@ interface Input { connected: boolean; position: { x: number; y: number; z: numbe
 declare global { interface Window { __iwer: Device } }
 
 async function emulateQuest3(page: Page) {
-  await page.addInitScript({ path: iwerPath });
+  await page.addInitScript({ path: IWER });
   await page.addInitScript(() => {
     const w = window as unknown as { IWER: { XRDevice: new (c: unknown, o?: { fovy: number }) => { installRuntime: (o: { forceInstall: boolean }) => void }; metaQuest3: unknown }; __iwer: unknown };
     // Seen through a narrower window than a real one, so that a degree has as many pixels as words need: in a coarser picture
@@ -65,9 +59,6 @@ const look = (page: Page, to: Vector3) => page.evaluate((q) => window.__iwer.qua
 
 /** What the dearest frame so far has cost: draws and triangles, for both eyes, with the light on the table. */
 const cost = async (page: Page) => (await page.locator("#xr-live").getAttribute("data-drawn"))!.split(" ").map(Number);
-/** Well inside what Meta advises for its headsets: 200 draws, and 750,000 triangles on a Quest 2 or 1.3 million on a Quest 3
- *  (developers.meta.com, "Performance and optimization"). A browser has less to spare than an app, and a phone less again. */
-const MOST = { draws: 40, triangles: 450_000 };
 
 /** What the headset says, as the page shows it too. A pinch can land while the last screen is still leaving, so it's tried again. */
 const says = (page: Page, words: string | RegExp) => expect(page.locator("#xr-caption")).toHaveText(words, { timeout: 20_000 });
@@ -175,8 +166,8 @@ test("a check: what it is, the rule again, forty lamps and no hint however long 
   await page.waitForTimeout(12_000);                                           // in practice, two hints would have come by now
   await expect(page.locator("#xr-caption")).toHaveText("");
   const [draws, triangles] = await cost(page);
-  expect(draws).toBeLessThan(MOST.draws);
-  expect(triangles).toBeLessThan(MOST.triangles * 1.6);                        // twice the lamps of any other round, and still inside Meta's advice for a Quest 2
+  expect(draws).toBeLessThan(COST.draws);
+  expect(triangles).toBeLessThan(COST.triangles * 1.6);                        // twice the lamps of any other round, and still inside Meta's advice for a Quest 2
   await until(page, "How did that feel?", () => point(page, FINISH));
   await until(page, "Thank you for practising.", () => point(page, onShelf(-20.8, 12.6)));
   const [s] = (await savedRounds(page)) as unknown as { settings: Record<string, unknown>; cues: { hint1: number }; near: { items: unknown[] } }[];
@@ -240,7 +231,7 @@ test("in the evening room with the head alone: look and hold does everything, an
   await says(page, "How did that feel?");
   const [round] = await savedRounds(page), [draws] = await cost(page);
   expect(round.settings).toMatchObject({ theme: "lamps" });
-  expect(draws, "with the evening room round it").toBeLessThanOrEqual(MOST.draws);
+  expect(draws, "with the evening room round it").toBeLessThanOrEqual(COST.draws);
   await look(page, onShelf(20.8, 12.6));
   await says(page, "Take them off and sit back.");
   await expect(page.locator("#xr-detail")).toHaveText("Rest first.");
@@ -266,8 +257,8 @@ test("the fullest table stays light enough for a headset: few draws, few triangl
   await expect(page.locator("#xr-count")).toHaveText("0 of 20 found");
   await frames(page, 6);
   const [draws, triangles] = await cost(page);
-  expect(draws).toBeLessThanOrEqual(MOST.draws);
-  expect(triangles).toBeLessThanOrEqual(MOST.triangles);
+  expect(draws).toBeLessThanOrEqual(COST.draws);
+  expect(triangles).toBeLessThanOrEqual(COST.triangles);
   info.annotations.push({ type: "cost", description: `${draws} draws, ${triangles} triangles` });
   console.log(`the fullest table: ${draws} draws, ${triangles} triangles`);
 });

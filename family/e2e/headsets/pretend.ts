@@ -16,8 +16,12 @@ export interface Told {
   name: string; ua: string; modes: string[]; features: string[]; blend: Record<string, string>; screenSpace: boolean; layers: boolean;
   view: Reach; /** What people can really see of it, where that's less. */ seen: Reach; pixels: [number, number]; eyes: 1 | 2; turnsOnly: boolean; hz: number; rates: number[];
   input: "hands" | "controllers" | "eyes" | "head" | "taps"; oneHanded: boolean; findsAfter: number;
+  /** Seconds from opening until it knows where the head is: until then it asks for pictures, and gives no place for them. */
+  blind: number;
   /** How high the eyes and the table's top are (m). */
   seat: number; table: number;
+  /** Its browser says nothing about its lenses, its features or its pictures a second. */
+  bare: boolean;
   /** What it says and does when it's asked to open: see `refuse` below. */
   refuse: "" | "first" | "extras" | "ar-lie" | "layers";
 }
@@ -62,12 +66,17 @@ export interface Pretend {
   /** What can be seen and pressed, by where it's drawn, and the pane it's on. */
   buttons: () => Button[];
   panes: () => Button[];
+  /** The lines of words that stand in the room by themselves, not the ones on buttons. */
+  lines: () => Button[];
   /** A place on the table (cm: right, up, toward the person), in the room. */
   onTable: (x: number, y: number, z: number) => V3 | null;
-  things: () => { what: number; x: number; z: number; size: number; lit: number; lift: number; seen: number; over: number }[];
+  /** What stands on it. `model`: from its file, or drawn from a shape made in code (`what` isn't known then). */
+  things: () => { what: number; model: boolean; x: number; z: number; size: number; lit: number; lift: number; seen: number; over: number }[];
   rays: () => { from: V3; way: V3; long: number }[];
   /** How far off the middle of the view a place is, as a share of what the view reaches that way: 1 is its edge. */
   inView: (at: V3) => { x: number; y: number };
+  /** The same for the one eye whose picture is really drawn, and all of its picture. */
+  inPicture: (at: V3) => { x: number; y: number };
   asked: { mode: string; init: { optionalFeatures?: string[]; requiredFeatures?: string[] } | null; said: string }[];
   open: () => boolean;
   clock: () => number;
@@ -78,6 +87,8 @@ declare global { interface Window { __xr: Pretend } }
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export function pretend(d: Told): void {
   const w = window as any, I = w.IWER, DEV = I.P_DEVICE, SES = I.P_SESSION, SPA = I.P_SPACE, rad = Math.PI / 180;
+  /** Between the eyes (m). */
+  const EYES = 0.063;
 
   // ---- time --------------------------------------------------------------------------------------------------------
   const realNow = performance.now.bind(performance), realAsk = w.requestAnimationFrame.bind(w), realDrop = w.cancelAnimationFrame.bind(w);
@@ -111,7 +122,7 @@ export function pretend(d: Told): void {
   const dev = new I.XRDevice({
     ...I.metaQuest3, name: d.name, controllerConfig: controllers, supportedSessionModes: ["inline", ...d.modes], supportedFeatures: ["viewer", "local", "local-floor", ...d.features], supportedFrameRates: d.rates, internalNominalFrameRate: d.hz,
     environmentBlendModes: d.blend, interactionMode: d.screenSpace ? "screen-space" : "world-space", userAgent: d.ua, visibilityMask: undefined,
-  }, { visibilityMask: null, ipd: d.eyes === 1 ? 0 : 0.063 });
+  }, { visibilityMask: null, ipd: d.eyes === 1 ? 0 : EYES });
   dev.installRuntime({ forceInstall: true, polyfillLayers: d.layers });
   dev.position.set(0, d.seat, 0);
   dev.primaryInputMode = d.input === "hands" || d.input === "eyes" ? "hand" : "controller";
@@ -165,6 +176,7 @@ export function pretend(d: Told): void {
     overlay = d.features.includes("dom-overlay") && wants.includes("dom-overlay") && mode(session) === "immersive-ar" ? (init.domOverlay?.root ?? null) : null;
     Object.defineProperty(session, "domOverlayState", { configurable: true, value: d.features.includes("dom-overlay") && overlay ? { type: "screen" } : null });
     if (overlay) { overlay.dataset.pretendOverlay = ""; }
+    if (d.bare) for (const k of ["environmentBlendMode", "interactionMode", "enabledFeatures", "frameRate", "supportedFrameRates", "updateTargetFrameRate", "domOverlayState"]) Object.defineProperty(session, k, { configurable: true, value: undefined });
     session.addEventListener("end", () => { overlay?.removeAttribute("data-pretend-overlay"); overlay = null; press = gone = null; passing.length = head ? 1 : 0; before.length = after.length = 0; go(); });
   }
   const mode = (session: any): string => session[SES].mode;
@@ -188,11 +200,11 @@ export function pretend(d: Told): void {
   const lost = { head: false, hands: false };
   let openedAt = 0;
   const tan = (a: number) => Math.tan(a * rad), reachOf = (v: Told["view"]) => ({ l: tan(v.left), r: tan(v.right), u: tan(v.up), d: tan(v.down) }), reach = reachOf(d.view), clear = reachOf(d.seen);
-  /** Where a place falls in the view: how far right and up for each step ahead. */
-  const ahead_ = (at: V3) => { const h = headAt(), m = matrix(h.q, h.at), v = from(h.at, at), on = (c: number) => v[0] * m[c] + v[1] * m[c + 1] + v[2] * m[c + 2], z = -on(8); return z <= 0.001 ? { x: 99, y: 99 } : { x: on(0) / z, y: on(4) / z }; };
+  /** Where a place falls in the view: how far right and up for each step ahead. `eye`: seen from the eye that's drawn, the left one, and not from between them. */
+  const ahead_ = (at: V3, eye = false) => { const h = headAt(), m = matrix(h.q, h.at), v = from(by(m, [eye && d.eyes === 2 ? -EYES / 2 : 0, 0, 0]), at), on = (c: number) => v[0] * m[c] + v[1] * m[c + 1] + v[2] * m[c + 2], z = -on(8); return z <= 0.001 ? { x: 99, y: 99 } : { x: on(0) / z, y: on(4) / z }; };
   const lens = (near: number, far: number) => { const { l, r, u, d: b } = reach; return new Float32Array([2 / (l + r), 0, 0, 0, 0, 2 / (u + b), 0, 0, (r - l) / (l + r), (u - b) / (u + b), -(far + near) / (far - near), -1, 0, 0, (-2 * far * near) / (far - near), 0]); };
   I.XRFrame.prototype.getViewerPose = function (ref: any) {
-    if (lost.head) return null;
+    if (lost.head || (t - openedAt) / 1000 < d.blind) return null;
     const s = this.session, { depthNear, depthFar } = s.renderState, m = lens(depthNear, depthFar), pose = this.getPose(dev.viewerSpace, ref);
     if (!pose) return null;
     const views = (d.eyes === 1 ? ["none"] : ["left", "right"]).map((eye) => new I.XRView(eye, m, this.getPose(dev.viewSpaces[eye], ref).transform, s));
@@ -288,10 +300,18 @@ export function pretend(d: Told): void {
     });
   }
 
+  const named = () => {
+    // The page lists them by name, in the order the shelf draws them.
+    const names = [...document.querySelectorAll<HTMLElement>("#xr-pills button")].map((b) => b.id.replace(/^xr-/, ""));
+    return slabs(true).filter((all) => all.length === names.length).flatMap((all) => all.map((b, i) => ({ ...b, id: names[i] })));
+  };
+  /** Whether a place lies on a flat thing. */
+  const lies = (p: V3, b: Button) => [1, 3].every((i) => { const a = from(b.corners[0], b.corners[i]), v = from(b.corners[0], p), k = (v[0] * a[0] + v[1] * a[1] + v[2] * a[2]) / (a[0] ** 2 + a[1] ** 2 + a[2] ** 2); return k > 0 && k < 1; });
+
   w.__xr = {
     run, errors, asked,
     async shine(round) {
-      const px = picture(), [pw, ph] = d.pixels, at = round.map(ahead_), to = (v: number, n: number) => Math.round(Math.min(1, Math.max(0, v)) * (n - 1));
+      const px = picture(), [pw, ph] = d.pixels, at = round.map((p) => ahead_(p, true)), to = (v: number, n: number) => Math.round(Math.min(1, Math.max(0, v)) * (n - 1));
       const xs = at.map((p) => to((p.x + reach.l) / (reach.l + reach.r), pw)), ys = at.map((p) => to((p.y + reach.d) / (reach.d + reach.u), ph)), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), light: number[] = [], solid: number[] = [];
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const i = (y * pw + x) * 4; light.push((0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2]) / 255); solid.push(px[i + 3] / 255); }
       const pick = (a: number[], share: number) => a.sort((p, q) => p - q)[Math.floor((a.length - 1) * share)] ?? 0;
@@ -369,18 +389,28 @@ export function pretend(d: Told): void {
       s.dispatchEvent(Object.assign(new I.XRReferenceSpaceEvent("reset", { referenceSpace: s }), transform ? { transform } : {}));
     },
     async close() { await dev.activeSession?.end(); },
-    buttons() {
-      // The page lists them by name, in the order the shelf draws them.
-      const names = [...document.querySelectorAll<HTMLElement>("#xr-pills button")].map((b) => b.id.replace(/^xr-/, ""));
-      return slabs(true).filter((all) => all.length === names.length).flatMap((all) => all.map((b, i) => ({ ...b, id: names[i] })));
-    },
+    buttons: named,
     panes: () => slabs(false).flat(),
+    lines() {
+      const out: Button[] = [], on = slabs(true).flat();
+      for (const mesh of parts(["iO", "iX", "iY", "iInk"])) {
+        const m = inRoom(mesh), a = mesh.geometry.attributes;
+        if (!m || mesh.parent.children.some((o: any) => o.geometry?.attributes?.iPlace) || !mesh.material.depthTest) continue;          // what lies on the table, and the dots people point with
+        for (let i = 0; i < mesh.geometry.instanceCount; i++) {
+          const at = (name: string) => [...a[name].array.subarray(i * 4, i * 4 + 3)] as number[], o = at("iO"), x = at("iX"), y = at("iY"), k = Math.hypot(m[0], m[1], m[2]);
+          if (a.iInk.array[i * 4 + 3] < 0.62) continue;
+          const line: Button = { id: "line", at: by(m, o), wide: 2 * Math.hypot(...x) * k, high: 2 * Math.hypot(...y) * k, corners: [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([p, q]) => by(m, [0, 1, 2].map((c) => o[c] + x[c] * p + y[c] * q))) };
+          if (!on.some((b) => lies(line.at, b))) out.push(line);
+        }
+      }
+      return out;
+    },
     onTable(x, y, z) { const g = parts(["iPlace", "iState"])[0]?.parent, m = g && inRoom(g); return m ? by(m, [x, y, z]) : null; },
     things() {
       const out: ReturnType<Pretend["things"]> = [];
-      for (const mesh of parts(["iPlace", "iState", "iMove", "position"])) {
-        const a = mesh.geometry.attributes, what = mesh.material.uniforms?.uWhat?.value ?? -1;
-        if (mesh.visible) for (let i = 0; i < mesh.geometry.instanceCount; i++) { const p = a.iPlace.array, s = a.iState.array, m = a.iMove.array, j = i * 4; out.push({ what, x: p[j], z: p[j + 1], size: p[j + 2], lit: s[j], seen: s[j + 1], over: s[j + 3], lift: m[j] }); }
+      for (const mesh of parts(["iPlace", "iState", "iMove"])) {
+        const a = mesh.geometry.attributes, what = mesh.material.uniforms?.uWhat?.value ?? -1, model = !!a.position;
+        if (mesh.visible && (model || a.aPos)) for (let i = 0; i < mesh.geometry.instanceCount; i++) { const p = a.iPlace.array, s = a.iState.array, m = a.iMove.array, j = i * 4; out.push({ what, model, x: p[j], z: p[j + 1], size: p[j + 2], lit: s[j], seen: s[j + 1], over: s[j + 3], lift: m[j] }); }
       }
       return out;
     },
@@ -394,6 +424,7 @@ export function pretend(d: Told): void {
       return out;
     },
     inView(at) { const { x, y } = ahead_(at); return { x: x / (x < 0 ? clear.l : clear.r), y: y / (y < 0 ? clear.d : clear.u) }; },
+    inPicture(at) { const { x, y } = ahead_(at, true); return { x: x / (x < 0 ? reach.l : reach.r), y: y / (y < 0 ? reach.d : reach.u) }; },
     open: () => !!dev.activeSession,
     clock: () => t / 1000,
   } satisfies Pretend;
