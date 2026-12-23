@@ -15,14 +15,16 @@ import { PLAY, sentenceOf } from "@/lib/play-text";
 import { readActive } from "@/lib/round";
 import { bisectWords, measures } from "@/lib/session";
 import { shareFlower } from "@/lib/share-flower";
-import type { SessionJson } from "@/lib/types";
+import type { SessionCard, SessionJson } from "@/lib/types";
 import type { Comfort } from "../../../../../../Assets/Scripts/Core/PurnaTypes";
 import { SaveCard } from "./save-card";
 
-export function Result({ session, comfort, step, lang, known, calm, onAgain, table, replay, missed, note, also, alsoSays }: {
+export function Result({ session, comfort, step, lang, known, calm, onAgain, checkBefore, table, replay, missed, note, also, alsoSays }: {
   session: SessionJson; comfort: Comfort | null; step: "more" | "fewer" | null; lang: Lang;
   /** The name on the family page this device has. */
   known?: string; calm: boolean; onAgain: () => void;
+  /** After a check: the one before it, null when there wasn't one. */
+  checkBefore?: SessionCard | null;
   /** The search, drawn on the table; none when the therapist asked for one plain line. `replay` plays it back. */
   table: ReactNode | null; replay?: () => void; missed: boolean; note?: ReactNode;
   /** The rounds before this one in the same sitting, to save with it, and the words that say so. */
@@ -41,6 +43,11 @@ export function Result({ session, comfort, step, lang, known, calm, onAgain, tab
           <h1 id="result-h" tabIndex={-1} className="display m-0 text-[clamp(34px,4.1vw,56px)] leading-[1.05] text-balance outline-none">
             {simple ? <span id="play-simple">{sentence}</span> : sentence}
           </h1>
+          {checkBefore !== undefined && !simple && (
+            <p id="check-before" className="m-0 max-w-[48ch] text-[19px] leading-normal text-night-muted">
+              {checkBefore ? `${t.check.before(fmtDate(checkBefore.startedAt, { day: "numeric", month: "long" }, lang), checkBefore.leftHits, checkBefore.leftTotal, checkBefore.rightHits, checkBefore.rightTotal)} ${t.check.chance}` : t.check.alone}
+            </p>
+          )}
           {comfort === "tired" && <p className="m-0 text-[19px] text-night-muted">{t.tiredB}</p>}
           {comfort === "fine" && step && <p className="m-0 text-[19px] text-night-muted">{step === "more" ? t.more : t.fewer}</p>}
           {comfort === "dizzy" && <Alert variant="danger">{t.dizzyB}</Alert>}
@@ -48,7 +55,7 @@ export function Result({ session, comfort, step, lang, known, calm, onAgain, tab
           {note}
           <SaveCard key={session.sessionId} session={session} t={t} known={known} also={also} alsoSays={alsoSays} />
           <div className="flex flex-wrap gap-3">
-            {comfort !== "dizzy" && <Button id="play-again" size="lg" variant="night" onClick={onAgain}><RotateCcw />{t.again}</Button>}
+            {comfort !== "dizzy" && <Button id="play-again" size="lg" variant="night" onClick={onAgain}><RotateCcw />{checkBefore !== undefined ? t.check.usual : t.again}</Button>}
             <Button id="play-share" size="lg" variant="night" onClick={() => void share()}><Send />{t.share}</Button>
           </div>
           <p role="status" className="m-0 text-[16px] text-night-muted empty:hidden">{sent && t.shared}</p>

@@ -75,6 +75,13 @@ export const family: Dict = {
   },
   newNote: "Um recado do terapeuta", allNotes: "Todos os recados",
 
+  check: {
+    h: "A checagem", b: "O mesmo tipo de mesa todas as vezes, e sem sino, para poder comparar uma com a próxima. Deixe a pessoa fazer sem ajuda.", start: "Começar uma checagem",
+    first: "Um bom momento para a primeira é depois de algumas rodadas de prática.", from: (day) => `A próxima vale a pena a partir de ${day}.`, due: "Está na hora da próxima.",
+    key: "Cada ponto é uma lamparina inteira, da ponta esquerda da mesa até a ponta direita. As que brilham foram encontradas.",
+    chance: "Uma mudança pequena pode ser acaso. Ninguém sabe ainda quanto uma checagem varia por si só.",
+    latest: "A última checagem", planned: "O terapeuta pediu uma checagem.", today: "Também é um bom momento para uma checagem.",
+  },
   // Rounds
   rounds: {
     h: "Rodadas", since: (n, when) => (n === 1 ? "Uma rodada até agora." : `${n} rodadas desde ${when}.`),
@@ -192,7 +199,7 @@ export const grammar: Grammar = {
 
 export const play: PlayText = {
   table: "A mesa. Com as setas esquerda e direita você olha em volta, com as de cima e de baixo escolhe uma lamparina, Enter acende e P pausa.",
-  whole: "Inteiro", done: "Feito", broken: (s) => `Falta um pedaço à ${side(s, "esquerda", "direita")}`,
+  whole: "Inteiro", done: "Encontrado", broken: (s) => `Falta um pedaço à ${side(s, "esquerda", "direita")}`,
   h: { lamps: "Encontre as lamparinas inteiras.", flowers: "Encontre as margaridas inteiras.", cups: "Encontre as xícaras inteiras.", apples: "Encontre as maçãs inteiras.", biscuits: "Encontre os biscoitos inteiros." },
   lede: "Acenda todas as lamparinas inteiras e deixe as quebradas. Olhe dos dois lados da mesa.", ledeOther: "Toque em tudo que está inteiro e deixe o resto. Olhe dos dois lados da mesa.",
   onTable: "Na mesa", sideH: "O lado que escapa", left: "Esquerda", right: "Direita",
@@ -222,6 +229,14 @@ export const play: PlayText = {
   seeH: "Para onde você olhou", seeLine: "A linha é a sua busca, na ordem.", seeMissed: "Os círculos são o que ainda espera.", replay: "Ver de novo", again: "Outra rodada", therapist: "Mostrar a um terapeuta", numbers: "Todos os números",
   private: "Nada saiu deste navegador.",
   share: "Enviar a flor", shareLine: (n) => (n ? `A flor de ${n}, da rodada de hoje.` : "A flor da rodada de hoje."), shared: "Salva como imagem.",
+  check: {
+    h: "Hora de uma checagem.", lede: "Acenda todas as lamparinas inteiras, como sempre. Desta vez, nenhum sino toca. Toque em Pronto quando achar que encontrou todas.",
+    beside: "Está acompanhando alguém? Deixe a pessoa fazer esta sem ajuda, para poder comparar com a anterior.",
+    start: "Começar a checagem", asked: "Seu terapeuta pediu esta checagem.", usual: "Fazer a rodada de sempre",
+    first: "Acenda todas as lamparinas inteiras. Toque em Pronto quando terminar.", done: "Pronto",
+    before: (day, l, lt, r, rt) => `A checagem de ${day}: ${l} de ${lt} à esquerda e ${r} de ${rt} à direita.`,
+    chance: "Uma mudança pequena pode ser acaso.", alone: "A próxima checagem poderá ser comparada com esta. Duas semanas é um bom intervalo.",
+  },
   saveH: "Guarde esta flor", saveB: "Crie uma página privada para a família toda. Todas as rodadas ficam salvas lá, ela abre em qualquer celular e não precisa de conta.", saveName: "Como a família chama você?", saveNamePh: "Pai", save: "Salvar e criar nossa página", saving: "Salvando…",
   saveTo: (n) => `Salvar na página de ${n}`, saved: (n) => `Já está na página de ${n}.`, kept: (n) => (n ? `Por enquanto, fica neste aparelho. Vai para a página de ${n} quando a conexão voltar.` : "Por enquanto, fica neste aparelho. Vai para a página da família quando a conexão voltar."), open: "Abrir a página", saveFail: "Não foi salvo. Confira sua conexão e tente de novo.",
 };

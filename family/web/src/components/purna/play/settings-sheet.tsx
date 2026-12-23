@@ -20,13 +20,15 @@ interface Props {
   /** Whether this device can draw the live table. */
   live?: boolean;
   onCheck?: () => void; checked?: SoundCheckResult | null;
+  /** Makes the next round a check (Core/Check.ts): the fixed table, not the sound check above. */
+  onFixed?: () => void;
   /** On /xr: what's around the table, and only the settings a headset has a use for. */
   headset?: { both: boolean; room: XrMode; onRoom: (m: XrMode) => void };
   /** The next round is one the therapist chose. */
   chosen: boolean;
 }
 
-export function SettingsSheet({ open, onOpenChange, value, onChange, live = false, onCheck, checked, chosen, headset }: Props) {
+export function SettingsSheet({ open, onOpenChange, value, onChange, live = false, onCheck, checked, onFixed, chosen, headset }: Props) {
   const ob = OBJECTS[value.theme], sw = sideWord(value.side), other = value.side === "R" ? "left" : "right";
   function Pick<K extends Key>({ k, title, help, options }: { k: K; title: string; help?: ReactNode; options: [PlaySettings[K], string][] }) {
     return (
@@ -71,6 +73,12 @@ export function SettingsSheet({ open, onOpenChange, value, onChange, live = fals
           )}
           {Pick({ k: "side", title: "Which side is harder to notice?", help: "Left after a stroke on the right side of the brain, which is more common; right after a stroke on the left side. Hints come from this side.", options: [["L", "Left"], ["R", "Right"]] })}
           {Pick({ k: "level", title: "How much to find", help: "Automatic starts at Easy. Two rounds with everything found and no hints go up a step; a hard round goes down one.", options: [["auto", "Automatic"], ["easy", "Easy"], ["standard", "Standard"], ["hard", "Hard"], ["dense", "Dense"]] })}
+          {onFixed && (
+            <div className="-mt-3 flex flex-col items-start gap-3 rounded-[20px] bg-surface p-4 sm:p-5">
+              <p className="m-0 text-[15.5px] leading-normal"><b className="font-semibold">Or do a check.</b> <span className="text-muted-foreground">Twenty among twenty broken ones, the same kind of table every time and no hints, so one can be laid beside the next. Every two weeks is often enough.</span></p>
+              <Button id="fixed-start" type="button" variant="outline" onClick={onFixed}>Make the next one a check</Button>
+            </div>
+          )}
           <fieldset className="m-0 flex flex-col gap-3 border-0 p-0">
             <legend className="mb-3 text-[16px] font-semibold">On the table</legend>
             <Things named name="play-theme" value={value.theme} onChange={(theme) => onChange({ theme })} />

@@ -11,7 +11,8 @@ const ACTIVE_KEY = "purna.activeS";
 export const readActive = (): number => { try { return Number(sessionStorage.getItem(ACTIVE_KEY)) || 0; } catch { return 0; } };
 export const addActive = (s: number): void => { try { sessionStorage.setItem(ACTIVE_KEY, String(Math.round(readActive() + s))); } catch { /* private mode */ } };
 
-/** An engine for the next round. `use` already has the therapist's choices in it (withPlan); `saved` is the family page's rounds. */
+/** An engine for the next round. `use` already has the therapist's choices in it (withPlan); `saved` is the family page's
+ *  rounds; `more` can make it a check (`{ check: "B" }`). */
 export function setTable(use: PlaySettings, plan: Plan | null, saved?: SessionCard[], more: Partial<Settings> = {}): PurnaEngine {
   return new PurnaEngine({
     seed: Math.floor(Math.random() * 1e6), ...(plan ? { preset: plan.preset, hintDelayS: plan.hintDelayS } : nextRound(use.level, readPlayed(), saved)),
