@@ -128,6 +128,7 @@ describe("the front page of help", { timeout: 30_000 }, () => {
     ["cost", "/docs/overview"], ["seizure", "/docs/safety"], ["no sound", "/docs/trouble"],
     ["how long does it last", "/guides/how-long-does-neglect-last"], ["will he get better?", "/guides/how-long-does-neglect-last"],
     ["she forgets her left arm", "/guides/forgetting-one-side-of-the-body"], ["shaving", "/guides/forgetting-one-side-of-the-body"],
+    ["left neglect exercises", "/guides/exercises-for-left-neglect"],
   ])("finds something useful for “%s”", (typed, path) => {
     expect(find(search, typed).slice(0, 3).map((h) => (path.includes("#") ? h.path : h.path.split("#")[0]))).toContain(path);
   });
