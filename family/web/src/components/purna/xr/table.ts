@@ -386,8 +386,9 @@ export class Table {
     for (let i = 0; i < this.made.length; i++) this.made[i].n = 0;
     this.flames.n = this.steam.n = this.glows.n = 0;
     for (let i = 0; i < this.things.length; i++) {
-      const it = this.things[i], shape = this.kinds[i];
+      const it = this.things[i];
       if (it.seen <= 0.004) continue;
+      const shape = (this.kinds[i] ??= this.kind(it.theme, it.gap, it.among));               // the felt mats have no other shape than their model, which can arrive while they're out
       if (shape) this.put(shape, it, this.calm ? 0 : rocking(t - it.rocked));
       if (it.lit * it.seen < 0.02) continue;
       if (it.theme === "lamps") { this.put(this.flames, it, 0); this.put(this.glows, it, 0); } else if (it.theme === "cups") this.put(this.steam, it, 0);

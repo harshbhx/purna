@@ -52,8 +52,9 @@ async function sit(mode: "immersive-ar" | "immersive-vr", preset: Preset, theme:
   handle = await startXr({
     mode, sounds: { bell: "", light: "", tick: "" }, lang: "en", set: () => set, change: (p) => { if (p.learned) set.learn = false; }, deal: () => (engine = new PurnaEngine({ seed: 4242, preset, drift: false, far: false, side: "L", theme, hintDelayS: 60 })), keep: (e, at) => (kept = recordOf(e, at, "test", "webxr")), felt: (c: Comfort) => (kept = { ...kept!, comfort: c }), restDue: () => false, onStatus: (s) => { status = s; }, onEnd: () => {},
     words: {
-      place: x.set, placeHow: x.setPinch, placeOutline: x.setOutline, placeHold: x.setHold, startHold: x.startHold, choose: x.choose, theirs: x.theirs, start: x.go, check: none, miss: x.miss, left: t.left, right: t.right, names: { lamps: "Lamps", flowers: "Daisies", cups: "Cups", apples: "Apples", biscuits: "Biscuits" }, whole: x.whole, broken: x.broken, ok: x.ok,
-      find: t.h, how: () => x.pinch, bell: t.bell, bellAhead: t.bellAhead, light: t.light, paused: t.paused, on: t.on, end: x.end, feel: t.feelH, good: x.good, tired: t.tired, dizzy: t.dizzy, stop: x.stop, stopB: x.stopB, result: (s) => sentenceOf(t, s), resultAloud: (s) => resultAloud(t, s), count: STRINGS.en.ofN, again: t.again, done: x.enough, thanks: x.thanks, rest: x.rest, test: {} as never,
+      place: x.set, placeHow: x.setPinch, placePull: x.setPull, placeOutline: x.setOutline, placeOutlinePull: x.setOutlinePull, placeHold: x.setHold, placeRaise: x.setRaise, startHold: x.startHold, startRaise: x.startRaise, choose: x.choose, theirs: x.theirs, start: x.go, check: none, miss: x.miss, left: t.left, right: t.right,
+      names: { lamps: "Lamps", flowers: "Daisies", cups: "Cups", apples: "Apples", biscuits: "Biscuits" }, whole: x.whole, broken: x.broken, ok: x.ok, tryIt: () => x.tryPinch, find: t.h, how: () => x.pinch, bell: t.bell, bellAhead: t.bellAhead, light: t.light, paused: t.paused, on: t.on, end: x.end, feel: t.feelH, good: x.good, tired: t.tired, dizzy: t.dizzy, stop: x.stop, stopB: x.stopB,
+      result: (s) => sentenceOf(t, s), resultAloud: (s) => resultAloud(t, s), count: STRINGS.en.ofN, again: t.again, done: x.enough, thanks: x.thanks, rest: x.rest, rise: x.rise, riseB: x.riseB, test: {} as never,
     },
   });
   const h = worn(), wait = (s: number) => { for (let i = 0; i < s * 24; i++) h.show(); };
@@ -62,7 +63,9 @@ async function sit(mode: "immersive-ar" | "immersive-vr", preset: Preset, theme:
   const cost = () => { h.show(1 / 72, true); const points = kind.picture.width * kind.picture.height; return { a: h.draws.reduce((s, d) => s + all(d), 0) / points, besides: h.passes.reduce((s, p) => s + pass(p), 0) / points / (kind.oneEye ? 1 : 2), calls: h.calls, draws: h.draws, passes: h.passes, triangles: h.info.render.triangles }; };
   /** Lights so many more lamps by pressing them, one after the other, and waits until the last has settled unless it's told not to. */
   const light = (n: number, settle = true) => { const whole = engine!.items("near").filter((i) => i.kind === "whole"), from = status!.found; for (const it of whole.slice(from, from + n)) { h.press(it.x / 100, (it.sizeCm * 0.2 - 30) / 100, (it.u - 65) / 100); wait(settle ? 1.1 : 0.05); } };
-  return { h, wait, says, cost, light, press: (id: string) => handle!.press(id) };
+  /** The rule is tried before a round: the whole one lights, and then there's a button to go on. */
+  const tried = () => { wait(1.5); h.press(0.17, -0.27, -0.65); for (let i = 0; i < 100 && !status!.pills.length; i++) h.show(); handle!.press("ok"); says(/^Find/); };
+  return { h, wait, says, cost, light, tried, press: (id: string) => handle!.press(id) };
 }
 type Cost = ReturnType<Awaited<ReturnType<typeof sit>>["cost"]>;
 /** The most sums a point may cost, on average over the picture: about what three.js's standard material costs, and that filled a
@@ -100,7 +103,7 @@ describe("the counter", () => {
 describe("a picture in a Quest 2", () => {
   it("costs no more with every lamp lit than it can draw, on the fullest table in the evening room", async () => {
     const s = await sit("immersive-vr", "dense");
-    s.says(/today/); s.press("start"); s.says(/whole ones/); s.press("ok"); s.says(/^Find/); s.wait(9);
+    s.says(/today/); s.press("start"); s.says(/whole ones/); s.tried(); s.wait(9);
     const dark = note("evening room, 40 lamps, none lit", s.cost(), MOST.evening);
     s.light(18); s.light(1, false);
     note("evening room, 40 lamps, the 19th catching", s.cost(), MOST.evening);
@@ -115,15 +118,15 @@ describe("a picture in a Quest 2", () => {
     const s = await sit("immersive-vr", "easy");
     s.says(/today/); s.wait(3); note("evening room, choosing", s.cost(), MOST.evening);
     s.press("start"); s.says(/whole ones/); s.wait(1.5); note("evening room, the rule", s.cost(), MOST.evening);
-    s.press("ok"); s.says(/^Find/); s.wait(9); s.light(4); note("evening room, 16 lamps, 4 lit", s.cost(), MOST.evening);
-    s.press("finish"); s.says(/feel/); s.press("fine"); s.says(/You found/); s.wait(2); note("evening room, the flower", s.cost(), MOST.evening);
+    s.tried(); s.wait(9); s.light(4); note("evening room, 16 lamps, 4 lit", s.cost(), MOST.evening);
+    s.press("finish"); s.says(/feel/); s.wait(1); s.press("fine"); s.says(/You found/); s.wait(2); note("evening room, the flower", s.cost(), MOST.evening);
     print(s);
   }, 120_000);
   it("costs less on the person's own table", async () => {
     const s = await sit("immersive-ar", "easy");
     s.says(/table/); s.wait(1); note("their own table, finding it", s.cost(), 20);
     s.h.press(0, -0.3, -0.65); s.says(/today/); s.wait(3); note("their own table, choosing", s.cost(), MOST.own);
-    s.press("start"); s.says(/whole ones/); s.press("ok"); s.says(/^Find/); s.wait(9); s.light(7); note("their own table, 16 lamps, 7 lit", s.cost(), MOST.own);
+    s.press("start"); s.says(/whole ones/); s.tried(); s.wait(9); s.light(7); note("their own table, 16 lamps, 7 lit", s.cost(), MOST.own);
     s.press("finish"); s.says(/feel/); s.wait(1); note("their own table, how it felt", s.cost(), MOST.own);
     s.press("fine"); s.says(/You found/); s.wait(2); note("their own table, the flower", s.cost(), MOST.own);
     print(s);

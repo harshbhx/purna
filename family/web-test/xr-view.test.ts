@@ -52,6 +52,14 @@ describe("a headset's view", () => {
     expect(fitOf(viewOf(VIEWS.tall)).close).toBeCloseTo(0.57, 1);
     expect(fitOf(viewOf(VIEWS.cardboard)).big).toBeGreaterThan(1.1);
   });
+  it("makes everything on the shelf bigger with Large and clear, as far as the view has room, and never wider than it", () => {
+    for (const [name, eyes] of Object.entries(VIEWS)) {
+      const v = viewOf(eyes), usual = fitOf(v), large = fitOf(v, true);
+      expect(large.big, name).toBeGreaterThanOrEqual(usual.big);
+      expect((Math.atan((large.wide * large.big) / 200) * 360) / Math.PI, name).toBeLessThanOrEqual(Math.max(58, v.wide * 0.89));
+      if (v.wide > 80) expect(large.big, name).toBeGreaterThanOrEqual(1.3);
+    }
+  });
   it("has all five things to choose from in view at once, even in the narrowest", () => {
     // The last mat ends 46.2 cm from the middle, and someone looking down at it is 70 cm away.
     for (const [name, eyes] of Object.entries(VIEWS)) { const v = viewOf(eyes), half = 70 * Math.tan((v.wide * Math.PI) / 360); expect(46.2 * fitOf(v).close, name).toBeLessThan(half * 0.95); }
@@ -66,11 +74,11 @@ function screens(lang: (typeof LANGS)[number]["code"]): Record<string, ShelfSpec
   const w = XR[lang], t = PLAY[lang], q = XR_TEST[lang].words, feel = (["fine", "tired", "dizzy"] as const).map((id) => ({ id, label: id === "fine" ? w.good : t[id], feel: id }));
   const yes = [{ id: "yes", label: q.yes, main: true }, { id: "no", label: q.no }];
   return {
-    place: { title: w.set, line: w.setOutline }, hold: { title: w.set, line: w.setHold },
-    choose: { title: w.choose, line: w.startHold, pills: [{ id: "start", label: w.go, main: true }, { id: "side", label: t.right, above: w.miss }], middle: "start" },
+    place: { title: w.set, line: w.setOutline }, pull: { title: w.set, line: w.setOutlinePull }, hold: { title: w.set, line: w.setHold }, raise: { title: w.set, line: w.setRaise },
+    choose: { title: w.choose, line: w.startRaise, pills: [{ id: "start", label: w.go, main: true }, { id: "side", label: t.right, above: w.miss }], middle: "start" },
     check: { title: t.check.h, line: t.check.lede, pills: [{ id: "start", label: w.go, main: true }], middle: "start" },
-    learn: { pair: [w.broken, w.whole], pills: [{ id: "ok", label: w.ok, main: true }] },
-    round: { title: t.h.biscuits, line: w.pinchOther }, paused: { title: t.paused, pills: [{ id: "on", label: t.on, main: true }, { id: "finish", label: w.end }], middle: "on" },
+    learn: { pair: [w.broken, w.whole], pills: [{ id: "ok", label: w.ok, main: true }] }, attempt: { pair: [w.broken, w.whole], line: w.tryPull }, stuck: { pair: [w.broken, w.whole], line: w.tryPull, pills: [{ id: "ok", label: w.ok, main: true }] }, rise: { title: w.rise, line: w.riseB },
+    round: { title: t.h.biscuits, line: w.pinchOther }, trigger: { title: t.h.biscuits, line: w.pull }, paused: { title: t.paused, pills: [{ id: "on", label: t.on, main: true }, { id: "finish", label: w.end }], middle: "on" },
     feel: { title: t.feelH, pills: feel }, stop: { title: w.stop, line: w.stopB },
     flower: { title: sentenceOf(t, round), line: w.rest, pills: [{ id: "done", label: w.enough, main: true }, { id: "again", label: t.again }], middle: "done" },
     see: { title: q.see, line: q.seeB, pills: yes, middle: "yes" }, reach: { title: q.reach, line: q.reachB, pills: [{ id: "skip", label: q.skip }] }, stand: { title: q.stand, pills: yes, middle: "yes" },

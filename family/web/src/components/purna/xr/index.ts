@@ -11,6 +11,7 @@
 // at one thing on it. Every sound also shows as words. Nothing is fixed to the head. The light never flickers.
 import { AudioContext as ThreeAudioContext, Color, Group, Matrix4, PerspectiveCamera, Quaternion, Scene, Vector3, type Vector4 } from "three";
 import { Meant } from "../../../../../../Assets/Scripts/Core/Aim";
+import { SLACK } from "../../../../../../Assets/Scripts/Core/Look";
 import type { PurnaEngine } from "../../../../../../Assets/Scripts/Core/PurnaEngine";
 import { DWELL_S, NEAR_FIELD, type Comfort, type Hand, type Theme, type Side } from "../../../../../../Assets/Scripts/Core/PurnaTypes";
 import type { Lang } from "@/lib/lang";
@@ -20,6 +21,7 @@ import { after, type Screen, type Step } from "@/lib/xr-flow";
 import { headingOf, headYawDeg, placeInFront, shelfFrame, tableFrame, tableMatrix, wrap, type Placement } from "@/lib/xr-math";
 import { Pace } from "@/lib/xr-pace";
 import type { HeadsetReport } from "@/lib/xr-report";
+import { Looking } from "@/lib/xr-looking";
 import { followsEyes } from "@/lib/xr-support";
 import { fitOf, USUAL_FIT, USUAL_VIEW, viewOf } from "@/lib/xr-view";
 import { Choosing, Lesson } from "./choosing";
@@ -38,12 +40,12 @@ import { Sheet } from "./sheet";
 import { Shelf } from "./shelf";
 import { Slabs } from "./slabs";
 import { Sound } from "./sound";
-import { noticed, type Stage, type Touch, type XrSet, type XrWords } from "./stage";
+import { noticed, type By, type Stage, type Touch, type XrSet, type XrWords } from "./stage";
 import { Table } from "./table";
 import { Trial } from "./trial";
 
 export { fetchModels };
-export type { XrSet, XrWords };
+export type { By, XrSet, XrWords };
 export type XrMode = "immersive-ar" | "immersive-vr";
 
 export interface XrStatus {
@@ -102,11 +104,15 @@ const LOOK_S = 8;
 const SETTLE_S = 0.9;
 /** How long the advice stays up after "Dizzy" before the headset closes by itself (seconds). */
 const STOP_S = 9;
-/** On the first screen, look and hold offers itself: soon where there's no hand and no controller at all, and after a while
- *  to anyone who hasn't pressed (seconds). Whoever goes on by looking keeps it for the sitting. */
-const ALONE_S = 4, OFFER_S = 10;
-/** In a test of the headset, how long the lamps may take before there's a way past them (seconds). */
-const SKIP_S = 20;
+/** In a test of the headset, how long the lamps may take before there's a way past them; and the same for the whole one in the
+ *  lesson, so nobody is stuck there (seconds). */
+const SKIP_S = 20, TRY_S = 25;
+/** The last words, before the headset closes by itself (seconds). */
+const RISE_S = 5;
+/** One press can be felt twice, by a hand that shakes or a headset that takes one pinch for two (seconds). */
+const ONCE_S = 0.7;
+/** How far a look may slip off a button it's holding (cm); off a thing, by the rule the glasses have. */
+const SLIP = 2.8;
 /** No picture asked for in this long (seconds): it was off the head, or some menu was open that nobody told the page about. */
 const AWAY_S = 4;
 
@@ -206,7 +212,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second): Promise<XrH
     firstLook.width = a.viewport.z;
     firstLook.height = a.viewport.w;
     firstLook.eyes = b ? a.position.distanceTo(b.position) * 1000 : 0;
-    stage.fit = fitOf(firstLook.view);
+    stage.fit = fitOf(firstLook.view, set.large);
   }
   /** It's falling behind: less to draw, one step at a time (lib/xr-pace.ts). */
   let softer = 1;
@@ -246,19 +252,23 @@ async function run(session: XRSession, o: XrOptions, plain: Second): Promise<XrH
     o.onStatus(s);
   }
   const sayPlace = () => { said = headingOf(headQ); strayed = -1; say({ title: w.place, line: placeLine() }); };
-  const placeLine = () => (looking() ? w.placeHold : hitSource ? w.placeHow : w.placeOutline);
+  /** How to say where it is, with what there is to say it with just now. */
+  const placeLine = () => {
+    if (looking.told) return looking.why === "unseen" ? w.placeRaise : w.placeHold;
+    return pointing.trigger ? (hitSource ? w.placePull : w.placeOutlinePull) : hitSource ? w.placeHow : w.placeOutline;
+  };
+  const choiceLine = () => (looking.why === "slow" ? w.startHold : looking.why === "unseen" || looking.why === "seen" ? w.startRaise : "");
   /** The word on the button that ends a round. */
   const end = () => (set.check ? w.check.done : w.end);
   function sayChoice() {
     const pills: PillSpec[] = [{ id: "start", label: w.start, main: true }, ...(set.theirs ? [] : [{ id: "side", label: set.side === "R" ? w.right : w.left, above: w.miss }])];
-    say({ title: set.check ? w.check.title : set.theirs ? w.theirs : w.choose, line: set.check ? w.check.line : offered ? w.startHold : undefined, pills, middle: "start", easy: noticed(set.side) }, Infinity, choosing.tops);
+    say({ title: set.check ? w.check.title : set.theirs ? w.theirs : w.choose, line: (set.check ? w.check.line : choiceLine()) || undefined, pills, middle: "start", easy: noticed(set.side) }, Infinity, choosing.tops);
   }
 
   // ---- from one screen to the next ----------------------------------------------------------------------------------
   function go(step: Step, t = now()) {
     const next = after(screen, step, { learn: o.set().learn, theirs: set.theirs || set.check, trying: !!trial });
     if (next === screen) return;
-    offered = false;
     const from = screen;
     screen = next;
     since = now();
@@ -272,16 +282,16 @@ async function run(session: XRSession, o: XrOptions, plain: Second): Promise<XrH
     if (from === "flower") { flower.sink(); round = null; }
     switch (screen) {
       case "place": sayPlace(); aloud(w.place, placeLine()); break;
-      case "choose": set = o.set(); choosing.show(t, set.theme, set.side, set.theirs || set.check); sayChoice(); aloud(...(set.check ? w.check.aloud : [set.theirs ? w.theirs : w.choose])); break;
-      case "learn": lesson.show(t, set.theme, set.side); say({ pair: noticed(set.side) > 0 ? [w.broken, w.whole] : [w.whole, w.broken], pills: [{ id: "ok", label: w.ok, main: true }] }, Infinity, lesson.tops); aloud(w.whole, w.broken); break;
+      case "choose": set = o.set(); choosing.show(t, set.theme, set.side, set.theirs || set.check); sayChoice(); aloud(...(set.check ? w.check.aloud : [set.theirs ? w.theirs : w.choose, choiceLine()].filter(Boolean))); break;
+      case "learn": lesson.show(t, set.theme, set.side); sayRule(); aloud(w.whole, w.broken, w.tryIt(by())); break;
       case "round":
-        if (from === "paused") { round?.e.resume(t); quiet(); } else { begin(t); say({ title: w.find[set.theme], line: w.how(set.theme, holding) }, FIND_S); aloud(w.find[set.theme], w.how(set.theme, holding)); }
+        if (from === "paused") { round?.e.resume(t); quiet(); } else { begin(t); find(FIND_S); aloud(w.find[set.theme], w.how(set.theme, by())); }
         break;
       case "paused": round?.e.pause(t); table.cue = "none"; voice.hush(); say({ title: w.paused, pills: [{ id: "on", label: w.on, main: true }, { id: "finish", label: end() }], middle: "on", easy: noticed(set.side) }); break;
       case "feel": endRound(t); voice.hush(); quiet(); break;                                               // the question comes a moment later, once the last lamp has caught
       case "dizzy": say({ title: w.stop, line: w.stopB }); aloud(w.stop, w.stopB); break;
       case "flower": voice.hush(); quiet(); if (kept) flower.grow(kept, t + 0.45, placement ? eye.y - tableNow.elements[13] : 40); break;
-      case "done": voice.hush(); if (trial) { trial.hide(t); say({ title: w.test.over }); } else quiet(); break;
+      case "done": voice.hush(); if (trial) { trial.hide(t); say({ title: w.test.over }); } else if (phone) quiet(); else { say({ title: w.rise, line: w.riseB }); aloud(w.rise, w.riseB); } break;
       // The headset itself is being tested.
       case "see": say({ title: w.test.see, line: w.test.seeB, pills: [{ id: "yes", label: w.test.yes, main: true }, { id: "no", label: w.test.notWell }], middle: "yes" }); break;
       case "reach": trial?.show(t); say({ title: w.test.reach, line: w.test.reachB }, Infinity, [{ y: 8, z: -13 }]); break;
@@ -290,6 +300,9 @@ async function run(session: XRSession, o: XrOptions, plain: Second): Promise<XrH
       case "well": say({ title: w.test.well, pills: feelings() }, Infinity, [{ y: 8, z: -13 }]); break;
     }
   }
+  /** The rule, and how to try it. The button that goes on comes once the whole one is lit, or after a while anyway. */
+  const sayRule = (on = false) => say({ pair: noticed(set.side) > 0 ? [w.broken, w.whole] : [w.whole, w.broken], line: lesson.picked < 0 ? w.tryIt(by()) : undefined, pills: on ? [{ id: "ok", label: w.ok, main: true }] : undefined }, Infinity, lesson.tops);
+  const find = (forS: number) => say({ title: w.find[set.theme], line: w.how(set.theme, by()) }, forS);
   const feelings = () => ([["fine", w.good], ["tired", w.tired], ["dizzy", w.dizzy]] as const).map(([id, label]): PillSpec => ({ id, label, feel: id }));
   const sayBell = () => say({ title: w.test.hear, pills: [{ id: "bell:L", label: w.left }, { id: "bell:", label: w.test.none }, { id: "bell:R", label: w.right }] }, Infinity, [{ y: 8, z: -13 }]);
   const answers: Pick<HeadsetReport, "read" | "stand" | "well"> = { read: null, stand: null, well: null };
@@ -299,7 +312,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second): Promise<XrH
     kept = null;
     // In the evening room the table stays where it is, unless the person has turned or moved away from it.
     if (!own && placement && (Math.abs(headYawDeg(headQ, placement)) > 25 || Math.hypot(head.x - placement.origin.x, head.z - placement.origin.z) > 0.3)) setAt(placeInFront(head, headQ));
-    round = new Round(play, o.deal(holding), set, t);
+    round = new Round(play, o.deal(looking.on), set, t);
     if (!phone) play.place(tableNow, set.side, end());
   }
   function endRound(t: number) {
@@ -321,15 +334,15 @@ async function run(session: XRSession, o: XrOptions, plain: Second): Promise<XrH
   // ---- pointing and pressing --------------------------------------------------------------------------------------
   const meant = new Meant();
   const aim: Aim = {
-    find(from, way, hit) {
+    find(from, way, hit, held = "") {
       meant.again();
-      reach((id, x, y, z, r) => { v.set(x, y, z).applyMatrix4(tableNow); meant.try(id, from, way, v.x, v.y, v.z, r); });
+      reach((id, x, y, z, r) => { v.set(x, y, z).applyMatrix4(tableNow); meant.try(id, from, way, v.x, v.y, v.z, id === held ? r * SLACK : r); });
       hit.id = meant.id;
       hit.far = meant.far;
       hit.button = hit.lying = false;
-      for (let i = 0; i < shelf.pills.length; i++) { const p = shelf.pills[i], d = p.met(from, way, shelf.frame); if (d >= 0 && d < hit.far) { hit.id = p.id; hit.far = d; hit.button = true; } }
+      for (let i = 0; i < shelf.pills.length; i++) { const p = shelf.pills[i], d = p.met(from, way, shelf.frame, p.id === held ? SLIP : undefined); if (d >= 0 && d < hit.far) { hit.id = p.id; hit.far = d; hit.button = true; } }
       // Finish lies beside the lamps, and a ray can pass over it on the way to one of them.
-      const f = hit.id ? -1 : play.finish.met(from, way, play.frame);
+      const f = hit.id ? -1 : play.finish.met(from, way, play.frame, held === "finish" ? SLIP : undefined);
       if (f >= 0) { hit.id = "finish"; hit.far = f; hit.button = hit.lying = true; }
     },
     within(at, hit) {
@@ -343,7 +356,8 @@ async function run(session: XRSession, o: XrOptions, plain: Second): Promise<XrH
       if (d < hit.far && d > -8) { hit.id = "finish"; hit.far = d; hit.lying = true; }
     },
     press(id, button, hand, by = "") {
-      if (offered && by === "a look") holding = true;
+      if (echo(id, button)) return;
+      if (by === "a look") looking.used(); else if (id || screen === "place") pressed(id);
       if (screen === "place") { if (seenAt >= 0) setTable(); }
       else if (screen === "flower" && !told) flower.hurry(now());
       else if (id) press(id, button, hand, by);
@@ -351,23 +365,40 @@ async function run(session: XRSession, o: XrOptions, plain: Second): Promise<XrH
     },
     down(id) { for (const p of shelf.pills) p.pressed(!!id && p.id === id); play.finish.pressed(id === "finish"); },
   };
+  /** Whether this is the last press over again. Nobody means the second one, and on the table it would go down as going back to
+   *  a lamp that was found. After a button what's under the hand has changed, so nothing counts for that long. */
+  let last_ = "", lastAt = -9, firm = false;
+  function echo(id: string, button: boolean): boolean {
+    const t = now();
+    if (t - lastAt < ONCE_S && (firm || id === last_)) return true;
+    last_ = id;
+    lastAt = t;
+    firm = button || (!id && (screen === "place" || screen === "flower"));
+    return false;
+  }
   /** Everything on the table that can be picked just now. */
-  function reach(each: Touch) { if (screen === "choose") choosing.reach(each); else if (screen === "round") round?.reach(each); else if (screen === "reach") trial?.reach(each); }
+  function reach(each: Touch) { if (screen === "choose") choosing.reach(each); else if (screen === "learn") lesson.reach(each); else if (screen === "round") round?.reach(each); else if (screen === "reach") trial?.reach(each); }
   const pointing = new Pointing(inputs, scene, room, sheet, cursors, aim);
   pointing.eyes ||= followsEyes();
-  // Look and hold: chosen in the settings, or because there's nothing else to press with. `offered`: it works too, for now.
-  let holding = set.dwell && !phone, offered = false;
+  // Look and hold: chosen in the settings, or it comes by itself (lib/xr-looking.ts). A phone is held, so its picture says
+  // nothing about where they look.
+  const looking = new Looking(set.dwell && !phone);
   const gaze = new Gaze(sheet, cursors, pointing, aim, { button: HOLD_S, thing: DWELL_S }, adds);
-  /** Someone who looks and holds, or could. A phone is held, so its picture says nothing about where they look. */
-  const looking = () => holding || offered;
-  /** On the first screen, before anything was pressed. A viewer with no buttons that count (a phone in a cardboard holder)
-   *  has only the head from the start. */
+  /** What the words should say they press with. */
+  const by = (): By => (looking.told ? "look" : pointing.trigger ? "trigger" : "pinch");
+  /** A hand, a trigger or a tap has pressed something. Looking stops with that, and the words that told them to look go. */
+  function pressed(id: string) {
+    const said = spoken.line === w.how(set.theme, "look");
+    if (!looking.touched(now())) return;
+    if (screen === "round") { round?.byHand(); if (said) find(3); } else if (screen === "choose" && id !== "start") sayChoice(); else if (screen === "learn") sayRule(!!spoken.pills);
+  }
+  /** Look and hold comes by itself when it should, and says so where there's nothing else to go by. */
   function offer(t: number) {
-    if (phone || looking() || pointing.pressed >= 0) return;
-    const only = inputs.some((p) => p.source?.targetRayMode === "gaze") && !pointing.any, waited = t - since;
-    if (only) holding = true; else if (waited > OFFER_S || (waited > ALONE_S && !pointing.any && !pointing.eyes)) offered = true; else return;
-    if (screen === "place") sayPlace(); else if (screen === "choose") sayChoice(); else sayAgain();
-    aloud(screen === "place" ? w.placeHold : w.startHold);
+    if (phone || !looking.due(t, { screen, since, own, buttons: !!spoken.pills, any: pointing.any, eyes: pointing.eyes, head: inputs.some((p) => p.source?.targetRayMode === "gaze") })) return;
+    if (screen === "place") { sayPlace(); aloud(placeLine()); }
+    else if (screen === "choose" && looking.why !== "seen") { sayChoice(); aloud(choiceLine() || w.startHold); }
+    else if (screen === "learn") { sayRule(!!spoken.pills); aloud(w.tryIt(by())); }
+    else if (screen === "round" && looking.told) { find(FIND_S); aloud(w.how(set.theme, "look")); }
   }
 
   const STEPS: Record<string, Step> = { start: "start", ok: "ok", on: "on", finish: "finish", again: "again", done: "done", skip: "skip" };
@@ -380,6 +411,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second): Promise<XrH
     else if (id in STEPS) go(STEPS[id]);
     else if (screen === "feel" && (id === "fine" || id === "tired" || id === "dizzy")) { kept = o.felt(id); go(id); }
     else if (screen === "choose" && id === "side") { set = { ...set, side: set.side === "R" ? "L" : "R" }; o.change({ side: set.side }); choosing.turn(now()); sayChoice(); }
+    else if (screen === "learn" && id.startsWith("rule:")) lesson.press(id, now());
     else if (screen === "choose" && id.startsWith("thing:") && !set.theirs && !set.check) {
       const theme = id.slice(6) as Theme, it = choosing.at(theme);
       if (theme === set.theme || !it) return;
@@ -388,7 +420,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second): Promise<XrH
       choosing.pick(theme, now());
       stage.sound.light(it.x, it.z, 0.5);
       status();
-    } else if (screen === "round" && round && placement && id.startsWith("item:")) { round.pinch(id, now(), headYawDeg(headQ, placement), hand); status(); }
+    } else if (screen === "round" && round && placement && id.startsWith("item:")) { round.pinch(id, now(), headYawDeg(headQ, placement), hand, by); status(); }
   }
   function setTable() { if (screen === "place" && placement) { placing.open(now()); go("set"); } }
 
@@ -401,7 +433,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second): Promise<XrH
     strayed = Math.abs(wrap(headingOf(headQ) - said)) > 0.7 ? (strayed < 0 ? t : strayed) : -1;
     if (strayed >= 0 && t - strayed > 0.7 && shelf.up) shelf.hide();
     else if (!shelf.up && shelf.seen <= 0.01) sayPlace();
-    if (looking() && placing.still(t, ahead, headQ, !!hitSource && t - since < LOOK_S)) { if (offered) holding = true; setTable(); }
+    if (looking.on && placing.still(t, ahead, headQ, !!hitSource && t - since < LOOK_S)) { looking.used(); setTable(); }
   }
 
   function frame(time: number, xf?: XRFrame) {
@@ -430,7 +462,9 @@ async function run(session: XRSession, o: XrOptions, plain: Second): Promise<XrH
 
     // Time passes, and what it brings.
     if (screen === "place") place(t, dt, xf);
-    if (settled && !holding && (screen === "place" || ((screen === "choose" || screen === "see") && !own))) offer(t);
+    if (settled) offer(t);
+    if (screen === "place" && spoken.title && spoken.line !== placeLine()) sayPlace();      // a hand came up, or a controller
+    if (screen === "learn" && !spoken.pills && (lesson.picked < 0 ? t - since > TRY_S : t - lesson.picked > 1)) sayRule(true);
     if (screen === "reach" && t - since > SKIP_S && !spoken.pills) say({ ...spoken, pills: [{ id: "skip", label: w.test.skip }] }, Infinity, over_);
     if (screen === "round" && round && placement && round.tick(t, headYawDeg(headQ, placement), (words) => { voice.hush(); say({ title: words }, BELL_S); })) go("over");      // the bell is heard on its own
     if (screen === "feel" && !spoken.title && round && t - since > (round.found === round.whole ? 1.4 : 0.35)) {
@@ -440,20 +474,20 @@ async function run(session: XRSession, o: XrOptions, plain: Second): Promise<XrH
     if (screen !== "flower") told = false;
     else if (!told && kept && flower.ready(t)) { told = true; sentence(kept); }
     if (screen === "dizzy" && t - since > STOP_S) go("over");
-    if (screen === "done" && t - since > (trial ? 3.5 : 0.45)) return close();   // nothing more is drawn: the session may be gone already
+    if (screen === "done" && t - since > (trial ? 3.5 : phone ? 0.45 : RISE_S)) return close();   // nothing more is drawn: the session may be gone already
     if (t > spokenUntil) quiet();
 
     // What's pointed at, then everything that moves.
     const still = screen === "dizzy" || screen === "done", going = screen === "flower" || still;
     pointing.update(eye, !phone && !still && screen !== "place", screen === "round");
-    gaze.update(t, dt, eye, ahead, shown && looking() && !still && screen !== "place");
+    gaze.update(t, dt, eye, ahead, shown && looking.on && !still && screen !== "place");
     const { on } = pointing;
     if (gaze.on) on.add(gaze.on);
     for (let i = 0; i < shelf.pills.length; i++) shelf.pills[i].pointed(on.has(shelf.pills[i].id));
     play.finish.pointed(on.has("finish"));
     placing.update(t, dt, screen === "place" && spot.visible, screen === "round", set.side);
     choosing.update(t, dt, on);
-    lesson.update(t, dt);
+    lesson.update(t, dt, on);
     if (round && round.update(t, dt, going ? t - since : -1, screen === "round" ? on : null)) round = null;
     play.update(t, dt, screen === "round" && !!round && !phone && t - since > 0.4);
     flower.update(t, dt);
@@ -495,7 +529,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second): Promise<XrH
       gpu: String(gl.getParameter(named ? named.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? ""), mode: o.mode, blend: session.environmentBlendMode ?? "", features: [...(session.enabledFeatures ?? [])], second: second || plain,
       view: { ...firstLook.view, width: firstLook.width, height: firstLook.height }, eyes: firstLook.eyes, inputs: inputs.flatMap((p) => p.seen), surface: foundAfter, sound,
       pace: { rate, frames: pace.frames, middle: pace.at(0.5), slow: pace.at(0.95), longest: pace.longest, late: pace.lateShare, eased: pace.eased }, lost: { times: losses, seconds: lostFor + (lostAt >= 0 ? now() - lostAt : 0) },
-      ...answers, reached: trial.reached, heard: trial.heard, held: holding,
+      ...answers, reached: trial.reached, heard: trial.heard, held: looking.on,
     };
   }
 
@@ -536,6 +570,6 @@ async function run(session: XRSession, o: XrOptions, plain: Second): Promise<XrH
   }
   session.addEventListener("end", cleanup);
   status();
-  return { end: close, press: (id) => press(id, true) };
+  return { end: close, press: (id) => { if (!echo(id, true)) press(id, true); } };
 }
 const LIE = lying(), UP = new Vector3(0, 1, 0);
