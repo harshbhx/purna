@@ -1,8 +1,6 @@
-out/
+__pycache__/
 work/
 look/
+out/
+stand/
 py/
-__pycache__/
-web/
-snap/
-models.json
