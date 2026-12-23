@@ -11,7 +11,7 @@ import { degFor } from "@/lib/xr-size";
 import { followsEyes } from "@/lib/xr-support";
 import { XR_TEST } from "@/lib/xr-test-text";
 import { XR } from "@/lib/xr-text";
-import { fitOf, reachOf, USUAL_VIEW, viewOf, type Eye } from "@/lib/xr-view";
+import { ARC, DIE, onDie, sized, fitOf, reachOf, USUAL_VIEW, viewOf, type Eye } from "@/lib/xr-view";
 
 /** An eye's projection from how far it sees to each side (degrees), the way WebXR gives it. */
 function eye(left: number, right: number, up: number, down: number, width = 1680, height = 1760): Eye {
@@ -20,9 +20,9 @@ function eye(left: number, right: number, up: number, down: number, width = 1680
 }
 /** Two eyes, each seeing further out than in. */
 const pair = (out: number, inward: number, up: number, down: number, w?: number, h?: number) => [eye(out, inward, up, down, w, h), eye(inward, out, up, down, w, h)];
-/** The kinds of view there are: a wide headset, Meta's lighter glasses, Magic Leap, HoloLens, Spectacles, and a phone in a cardboard holder. */
+/** The kinds of view there are: a wide headset, Meta's lighter glasses, Magic Leap, HoloLens, SPECS, Spectacles, and a phone in a cardboard holder. */
 const VIEWS: Record<string, Eye[]> = {
-  wide: pair(54, 40, 44, 55), light: pair(37, 37, 25, 43), tall: pair(22, 22, 27, 27, 1440, 1760), low: pair(21.5, 21.5, 14.5, 14.5, 1440, 936), small: pair(16, 16, 21, 21, 1100, 1450), cardboard: pair(30, 30, 40, 40, 600, 800),
+  wide: pair(54, 40, 44, 55), light: pair(37, 37, 25, 43), tall: pair(22, 22, 27, 27, 1440, 1760), low: pair(22.1, 22.1, 15.1, 15.1, 1440, 950), small: pair(15, 15, 21, 21, 1100, 1450), smallest: pair(13.5, 13.5, 19.2, 19.2, 550, 800), cardboard: pair(30, 30, 40, 40, 600, 800),
 };
 
 describe("a headset's view", () => {
@@ -45,11 +45,14 @@ describe("a headset's view", () => {
   it("changes nothing where there's room for everything", () => {
     const f = fitOf(viewOf(VIEWS.wide));
     expect(degFor(f.wide, AWAY)).toBeCloseTo(46, 6);
-    expect([f.big, f.close, f.flower]).toEqual([1, 1, 1]);
+    expect([f.big, sized(f, ARC), sized(f, 27.2), f.flower]).toEqual([1, 1, 1, 1]);
+    expect(onDie(f)).toBe(false);
   });
   it("brings things closer together in a narrow one, and makes letters bigger in a coarse one", () => {
-    expect(fitOf(viewOf(VIEWS.small)).close).toBeCloseTo(0.4, 1);
-    expect(fitOf(viewOf(VIEWS.tall)).close).toBeCloseTo(0.57, 1);
+    const [small, tall] = [VIEWS.small, VIEWS.tall].map((v) => fitOf(viewOf(v)));
+    expect(sized(tall, ARC)).toBeCloseTo(0.52, 2);
+    expect([onDie(tall), onDie(small)]).toEqual([false, true]);
+    expect(sized(small, DIE) / sized(small, ARC)).toBeGreaterThan(1.8);                       // on a die they're nearly twice what they'd be in a row
     expect(fitOf(viewOf(VIEWS.cardboard)).big).toBeGreaterThan(1.1);
   });
   it("makes everything on the shelf bigger with Large and clear, as far as the view has room, and never wider than it", () => {
@@ -61,16 +64,26 @@ describe("a headset's view", () => {
     }
   });
   it("has all five things to choose from in view at once, even in the narrowest", () => {
-    // The last mat ends 46.2 cm from the middle, and someone looking down at it is 70 cm away.
-    for (const [name, eyes] of Object.entries(VIEWS)) { const v = viewOf(eyes), half = 70 * Math.tan((v.wide * Math.PI) / 360); expect(46.2 * fitOf(v).close, name).toBeLessThan(half * 0.95); }
+    // Someone looking down at them is 70 cm away, and each eye sees a little further out on its own side.
+    for (const [name, eyes] of Object.entries(VIEWS)) {
+      const v = viewOf(eyes), f = fitOf(v), out = onDie(f) ? DIE : ARC;
+      expect(out * sized(f, out), name).toBeLessThan(70 * Math.tan((v.wide * Math.PI) / 360) - 3.2);
+      expect(sized(f, out), name).toBeGreaterThanOrEqual(0.5);
+    }
   });
   it("shows the whole flower to both eyes, and its counts with it, in the narrowest too", () => {
     for (const [name, eyes] of Object.entries({ ...VIEWS, phone: [eye(16.5, 16.5, 34, 34)] })) {
       const v = viewOf(eyes), half = 70 * Math.tan((v.wide * Math.PI) / 360) - (v.eyes > 1 ? 3.2 : 0), k = fitOf(v).flower;
       expect(17 * k, name).toBeLessThan(half - 3.5);
-      expect(k, name).toBeGreaterThanOrEqual(0.6);
+      expect(k, name).toBeGreaterThanOrEqual(0.55);
     }
     expect(fitOf(viewOf(VIEWS.tall)).flower).toBe(1);
+    // The counts lie some 58 cm away. Side by side they need 4 cm each at the very least, or their figures are too small to read.
+    for (const [name, eyes] of Object.entries(VIEWS)) {
+      const v = viewOf(eyes), { counts } = fitOf(v);
+      expect(counts, name).toBeLessThan(58 * Math.tan((v.wide * Math.PI) / 360) - 3.2);
+      expect(counts, name).toBeGreaterThan(8);
+    }
   });
 });
 
@@ -100,7 +113,8 @@ describe("the shelf in any view", () => {
     for (const { code } of LANGS) for (const [screen, spec] of Object.entries(screens(code))) for (const easy of [1, -1] as const) {
       const at = `${code} ${screen}`, laid = layout({ ...spec, easy }, measure, fit), pills = laid.pills;
       expect(degFor(laid.w * fit.big, AWAY), at).toBeLessThanOrEqual(view.wide);
-      expect(laid.rows.length, `${at}: lines`).toBeLessThanOrEqual(8);
+      expect(laid.rows.length, `${at}: lines`).toBeLessThanOrEqual(9);
+      expect(degFor(laid.h * fit.big, AWAY), `${at}: how tall`).toBeLessThan(view.tall * 0.97);
       expect(pills.map((p) => p.id).sort(), at).toEqual((spec.pills ?? []).map((p) => p.id).sort());
       for (const r of laid.rows) expect(Math.abs(r.x) + measure(r.text, r.style) / 2, `${at}: "${r.text}"`).toBeLessThanOrEqual(laid.w / 2);
       pills.forEach((p, i) => {

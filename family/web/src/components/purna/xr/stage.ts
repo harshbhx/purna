@@ -3,7 +3,7 @@
 import type { Vector3 } from "three";
 import type { BellVolume, Side, Theme } from "../../../../../../Assets/Scripts/Core/PurnaTypes";
 import type { SessionJson } from "@/lib/types";
-import type { Fit } from "@/lib/xr-view";
+import { sized, type Fit } from "@/lib/xr-view";
 import type { Marks } from "./marks";
 import type { Sheet } from "./sheet";
 import type { Slabs } from "./slabs";
@@ -76,10 +76,10 @@ export type Touch = (id: string, x: number, y: number, z: number, r: number) => 
 /** 1 when the side they notice is the right, -1 when it's the left: what they need stands in the middle or over there. */
 export const noticed = (side: Side): 1 | -1 => (side === "R" ? -1 : 1);
 
-/** How much smaller and closer together what people choose from is, so that all five are in view at once. A phone is held
- *  nearer than eyes would be, and its own words lie over the picture, so it never gets the full size. */
+/** How much smaller and closer together things on the table stand that would reach so far out (cm), so that all of them are in
+ *  view at once. A phone is held nearer than eyes would be, and its own words lie over the picture, so it never gets the full size. */
 const PHONE = 0.6;
-export const closeness = (s: Stage): number => (s.phone ? Math.min(PHONE, s.fit.close) : s.fit.close);
+export const closeness = (s: Stage, half: number): number => sized(s.fit, half, s.phone ? PHONE : 1);
 
 /** On clear lenses everything stands in plain daylight: what isn't light there isn't there at all. */
 export const CLEAR: Omit<Mood, "pool"> = { day: 0.5, moon: 0, clear: 0.34 };
