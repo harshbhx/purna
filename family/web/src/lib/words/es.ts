@@ -1,5 +1,6 @@
 // Spanish: the family's page, the lines made from a round's numbers, and a round itself.
 import type { Grammar } from "../i18n";
+import type { AlongText } from "../along-text";
 import type { PlayText } from "../play-text";
 import type { Dict } from "./en";
 import { plural, side, turnOf } from "./say";
@@ -243,4 +244,28 @@ export const play: PlayText = {
   },
   saveH: "Guarda esta flor", saveRound: "Guarda esta ronda", saveB: "Crea una página privada para toda la familia. Ahí se guardan todas las rondas, se abre en cualquier teléfono y no hace falta una cuenta.", saveName: "¿Cómo te llama tu familia?", saveNameEx: "Por ejemplo, Papá", save: "Guardar y crear nuestra página", saving: "Guardando…",
   saveTo: (n) => `Guardar en la página de ${n}`, saved: (n) => `Ya está en la página de ${n}.`, kept: (n) => (n ? `Por ahora se queda en este dispositivo. Irá a la página de ${n} cuando vuelvas a tener conexión.` : "Por ahora se queda en este dispositivo. Irá a la página de la familia cuando vuelvas a tener conexión."), open: "Abrir la página", saveFail: "No se guardó. Revisa tu conexión e inténtalo de nuevo.",
+};
+
+/** Seguir una ronda en directo. */
+export const along: AlongText = {
+  open: "Que alguien lo siga en directo", h: "Seguir en directo", lede: (host) => `En otro teléfono u ordenador, abre ${host}/along y escribe estas letras.`,
+  making: "Pidiendo tus letras…", failed: "Las letras no han llegado. Esta parte necesita internet.", retry: "Probar otra vez", over: "Ya nadie puede mirar. Compártelo otra vez para tener letras nuevas.",
+  letters: (s) => `Tus letras: ${s}`, scan: "O escanea esto.", copy: "Copiar el enlace", copied: "Copiado", stop: "Dejar de compartir",
+  plain: "Quien tenga estas letras ve la mesa y hacia dónde miras. Puede pausar la ronda y terminarla. No se guarda nada.",
+  watching: (n) => (n === 0 ? "Todavía no mira nadie." : n === 1 ? "1 persona está mirando." : `${n} personas están mirando.`),
+  sign: (n) => `${n} mirando`,
+  did: { pause: "Quien está mirando ha pulsado Pausa.", go: "Quien está mirando ha pulsado Seguir.", finish: "Quien está mirando ha terminado la ronda." },
+  enterH: "Mira una ronda mientras ocurre", enterB: "Pide sus seis letras a quien hace la ronda.", beside: "¿No estás en la misma habitación? Asegúrate de que alguien esté a su lado.", field: "Las seis letras", watch: "Mirar",
+  is: {
+    opening: "Abriendo…", away: "Se ha cortado su conexión. La ronda sigue igual.", lost: "Aquí no hay conexión. Probando otra vez…",
+    unknown: "Nadie comparte una ronda con estas letras. Revísalas o pide otras.", full: "Ya hay cinco personas mirando.", often: "Han sido muchos intentos. Espera un minuto.", over: "Aquí termina. No se ha guardado nada.",
+  },
+  another: "Escribir otras letras",
+  now: { ready: "Preparándose", learn: "Aprendiendo la regla", round: "Buscando", paused: "En pausa", feel: "Diciendo cómo se ha sentido", flower: "Mirando la flor", rest: "Descansando dos minutos" },
+  readyB: "La mesa aparece aquí cuando empieza la ronda.",
+  found: (n, of) => `${n} de ${of}`,
+  unlooked: { left: "Todavía no ha mirado el extremo izquierdo.", right: "Todavía no ha mirado el extremo derecho.", both: "Todavía no ha mirado ninguno de los dos extremos.", none: "Ya ha mirado toda la mesa." },
+  bell: (s) => (s === "C" ? "Sonó la campana, justo delante." : `Sonó la campana, a la ${side(s, "izquierda", "derecha")}.`), light: (s) => `Se encendió una luz, a la ${side(s, "izquierda", "derecha")}.`, broken: "Ha tocado una rota.",
+  bright: "Claro: lo que tiene delante", dark: "Oscuro: lo que aún no ha mirado", ring: "Aro: aún por encontrar",
+  check: "Esta ronda sirve para medir y no tiene campana. Deja que la termine sin ayuda.",
 };

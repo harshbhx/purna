@@ -18,6 +18,8 @@ import { FirstPicture } from "@/components/purna/table/first-picture";
 import { canDraw, LiveTable, SearchOnTable } from "@/components/purna/table/search-on-table";
 import type { XrHandle, XrMode, XrSet, XrStatus } from "@/components/purna/xr";
 import { useSite } from "@/components/site/site";
+import { ShareAlong, WatchedSign } from "@/components/along/share";
+import { useOwn } from "@/components/along/use-own";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
@@ -71,9 +73,11 @@ export function Xr() {
   const [trying, setTrying] = useState(() => new URLSearchParams(location.search).has("test")), [report, setReport] = useState<HeadsetReport | null>(null);
   const [status, setStatus] = useState<XrStatus | null>(null);
   const [session, setSession] = useState<SessionJson | null>(null), [comfort, setComfort] = useState<Comfort | null>(null);
-  const [again, setAgain] = useState(0), [live, setLive] = useState(canDraw);
+  const [again, setAgain] = useState(0), [live, setLive] = useState(canDraw), [card, setCard] = useState(false);
   const [shape] = useState(shapeNow);
   const handle = useRef<XrHandle | null>(null);
+  /** Whoever watches this sitting along: the headset says what happens, and hears what they press. */
+  const along = useOwn((a) => handle.current?.ask(a), () => handle.current?.watched());
   /** The last round played: its engine, when it began, and its record. The headset asks for the next one long after this
    *  page last drew itself, so what it needs is kept here and never read from an old render. */
   const last = useRef<{ e: PurnaEngine; startedAt: string; session: SessionJson; comfort: Comfort | null } | null>(null);
@@ -179,7 +183,7 @@ export function Xr() {
       handle.current = await startXr({
         mode: as, sounds: { bell: bellUrl, light: lightUrl, tick: tickUrl }, words, lang, overlay: overlay.current,
         set: nextSet, change: ({ learned, ...patch }) => change({ ...patch, ...(learned && !coming().check ? { practice: false } : {}) }),   // a check shows the rule every time
-        deal, keep, felt, restDue: () => readActive() >= BREAK_AFTER_S, onStatus: setStatus,
+        deal, keep, felt, restDue: () => readActive() >= BREAK_AFTER_S, onStatus: setStatus, along,
         trying: model ? (m) => void model.then((name) => { setReport({ schema: "purna.headset.v1", at: new Date().toISOString(), browser: navigator.userAgent, model: name, can: can ?? { ar: false, vr: false }, ...m }); setStage("report"); }) : undefined,
         onEnd: ({ cut }) => {
           handle.current = null;
@@ -212,14 +216,16 @@ export function Xr() {
 
   // The Back button, as on /play: it closes Settings, ends the sitting in the headset, and goes back to the first screen
   // before it leaves. The entries it needs are added on Start, because that's when somebody presses something here.
-  useBack((stage === "start" ? (opening ? 2 : 0) : stage === "result" ? 1 : 2) + (sheet ? 1 : 0), () => {
+  useBack((stage === "start" ? (opening ? 2 : 0) : stage === "result" ? 1 : 2) + (sheet || card ? 1 : 0), () => {
     if (sheet) setSheet(false);
+    else if (card) setCard(false);
     else if (stage === "running") handle.current?.end();
     else if (stage === "feel") setStage("result");
     else if (!opening) { setStage("start"); window.scrollTo(0, 0); }
   });
 
   const lastCheck = checkBefore(session, [...readPlayed().map(toCard), ...(family.page?.sessions ?? [])]);
+  useEffect(() => { if (stage !== "running") along.turn(stage === "feel" ? "feel" : stage === "result" ? "flower" : "ready"); }, [stage, along]);
   const missed = !!session && session.near.leftHits + session.near.rightHits < session.near.leftTotal + session.near.rightTotal;
   return (
     <LangContext.Provider value={lang}>
@@ -287,6 +293,7 @@ export function Xr() {
                       <button id="play-usual" type="button" className={PLAIN} onClick={() => { if (checking) setPicked("practice"); else family.drop(); document.getElementById("xr-start")?.focus(); }}>{checking ? t.check.usual : t.usual}</button>
                     </p>
                   )}
+                  {ready && !trying && <ShareAlong own={along} lang={lang} open={card} onOpen={setCard} className="mt-5" />}
                   {ready && !trying && checking && <p id="play-beside" className="m-0 mt-5 text-[16px] leading-normal text-night-muted">{t.check.beside}</p>}
                   <p id="xr-honest" className="m-0 mt-7 text-[16px] leading-normal text-night-muted">{x.testing}</p>
                   <p className="m-0 mt-2.5 text-[16px] leading-normal text-night-muted">{t.care} <a href="/docs/safety">{t.careLink}</a></p>
@@ -299,7 +306,7 @@ export function Xr() {
 
         {/* While the headset runs: what it says, for anyone watching this page, and over the camera view on a phone. */}
         <div ref={overlay} id="xr-live" data-screen={status?.screen} hidden={stage !== "running"} className="absolute inset-0 z-20 flex flex-col items-center justify-between gap-6 bg-[rgb(23_10_38/0.84)] px-5 py-8 text-center [&[hidden]]:hidden">
-          <p className="m-0 text-[16px] text-night-muted">{x.inside}</p>
+          <div className="flex flex-col items-center gap-3"><p className="m-0 text-[16px] text-night-muted">{x.inside}</p><WatchedSign own={along} lang={lang} /></div>
           <div aria-live="polite" className="max-w-[40rem]">
             <p id="xr-caption" className="display m-0 text-[clamp(30px,4.6vw,52px)] leading-tight text-balance">{status?.caption ?? x.opening}</p>
             {status?.detail && <p id="xr-detail" className="m-0 mt-3 text-[20px] text-night-muted">{status.detail}</p>}
