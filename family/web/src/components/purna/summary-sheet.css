@@ -1,6 +1,6 @@
 /* The one-page practice report (summary-sheet.tsx). Hidden on screen; when it prints, only it shows. Always ink on white,
    whatever the theme: night for the words, marigold and violet only where they mean left and right. It fits one page of A4
-   or of US Letter. */
+   or of US Letter, in every browser: they break lines a little differently, so it keeps a few millimetres in hand. */
 .summary-sheet { display: none; }
 @media print {
   @page { margin: 10mm 12mm; }
@@ -24,7 +24,7 @@
   .ss-flowers { display: flex; gap: 12pt; }
   .ss-flowers figure { width: 25.5mm; text-align: center; }
   .ss-flowers figcaption { margin-top: 3pt; font-size: 8pt; font-weight: 600; }
-  .ss-sec { min-width: 0; margin-top: 5.5pt; break-inside: avoid; }
+  .ss-sec { min-width: 0; margin-top: 4.5pt; break-inside: avoid; }
   .ss-sec h2 { display: flex; align-items: baseline; justify-content: space-between; gap: 8pt; margin-bottom: 2.5pt; padding-bottom: 1.5pt; border-bottom: .9pt solid var(--night); font-size: 10.4pt; font-weight: 750; letter-spacing: -0.01em; line-height: 1.2; }
   .ss-sec h2 em { font-family: var(--font-sans); font-style: normal; font-weight: 400; font-size: 7.6pt; letter-spacing: 0; color: var(--muted-foreground); }
   .ss-find { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5pt 14pt; padding: 0; list-style: none; font-size: 8.4pt; line-height: 1.32; }
@@ -54,7 +54,7 @@
   .ss-sign { display: grid; grid-template-columns: 1.4fr 1.4fr 1fr; gap: 14pt; margin-top: 6pt; font-size: 8pt; color: var(--muted-foreground); }
   .ss-sign p { display: flex; align-items: flex-end; gap: 5pt; }
   .ss-sign span { flex: 1; height: 12pt; border-bottom: .8pt solid var(--night); }
-  .ss-foot { margin-top: 6pt; padding-top: 4pt; border-top: 1.4pt solid var(--marigold); font-size: 7.4pt; line-height: 1.32; }
+  .ss-foot { margin-top: 4.5pt; padding-top: 4pt; border-top: 1.4pt solid var(--marigold); font-size: 7.4pt; line-height: 1.32; }
   .ss-legal { display: flex; justify-content: space-between; margin-top: 1.5pt !important; color: var(--muted-foreground); }
   .summary-sheet .diya-dark { fill: none; stroke: var(--left); }
   .summary-sheet .diya-chip { stroke: #a899b8; }
