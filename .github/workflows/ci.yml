@@ -166,6 +166,46 @@ jobs:
             family/test-results
           retention-days: 7
 
+  # The same rounds and pages in the engines Purna isn't written in. On a Mac, because only there is Safari's engine Apple's own:
+  # built for Linux it treats a pressed link differently, and that once hid a search whose answers couldn't be opened.
+  browsers:
+    name: ${{ matrix.name }}
+    needs: [changes, family]
+    if: needs.changes.outputs.family == 'true'
+    runs-on: macos-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: "Safari, iPhone (1 of 2)", engine: webkit, tests: "--project=iphone --shard=1/2" }
+          - { name: "Safari, iPhone (2 of 2)", engine: webkit, tests: "--project=iphone --shard=2/2" }
+          - { name: "Safari, iPad", engine: webkit, tests: "--project=ipad" }
+          - { name: "Firefox", engine: firefox, tests: "--project=firefox" }
+    defaults:
+      run:
+        working-directory: family
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: family/package-lock.json
+      - run: npm ci
+      - run: npx playwright install ${{ matrix.engine }}
+      - name: Playwright against the built app on wrangler dev + fresh local D1
+        run: npm run test:browsers -- ${{ matrix.tests }}
+      - name: Upload report on failure
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-${{ matrix.engine }}-${{ strategy.job-index }}
+          path: |
+            family/playwright-report
+            family/test-results
+          retention-days: 7
+
   # A whole sitting on every headset, pair of glasses and phone we can pretend to have, and what goes wrong on them. Time in there
   # is stepped by hand and only the pictures a test looks at are drawn, so all of it fits on four small machines.
   headsets:
