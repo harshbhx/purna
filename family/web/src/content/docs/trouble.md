@@ -48,7 +48,7 @@ Most trouble with Purna has a short answer, and it's probably here. If it isn't,
 
 ## A code from the glasses
 
-Codes look like `DIYA-7K3P`, last 72 hours and work once. "Already paired" means those glasses belong to a family's page already: ask that family for the invite. For a new code, send another round from the glasses. More in [Setting up the glasses](setup.md).
+Codes look like `PETAL-7K3P`, last 72 hours and work once. "Already paired" means those glasses belong to a family's page already: ask that family for the invite. For a new code, send another round from the glasses. More in [Setting up the glasses](setup.md).
 
 ## Still stuck?
 

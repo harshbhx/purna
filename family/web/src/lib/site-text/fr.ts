@@ -132,9 +132,9 @@ export const fr: SiteText = {
     link: "Une famille vous a envoyé un lien ? Demandez-en un nouveau : les liens pour les thérapeutes s’arrêtent au bout d’un certain temps.",
   },
   code: {
-    h: "Ouvrez la page de votre famille", lede: "Après la première séance, le casque ou les lunettes affichent un code comme DIYA-7K3P. Tapez-le ici une fois, et chaque séance apparaîtra sur votre page.",
+    h: "Ouvrez la page de votre famille", lede: "Après la première séance, le casque ou les lunettes affichent un code comme PETAL-7K3P. Tapez-le ici une fois, et chaque séance apparaîtra sur votre page.",
     code: "Code", name: "Comment l’appelez-vous ?", namePh: "Papa", open: "Ouvrir la page", opening: "Ouverture…",
-    errCode: "Tapez d’abord le code. Il ressemble à DIYA-7K3P.", errName: "Écrivez comment vous l’appelez, par exemple Papa ou Maria.",
+    errCode: "Tapez d’abord le code. Il ressemble à PETAL-7K3P.", errName: "Écrivez comment vous l’appelez, par exemple Papa ou Maria.",
     example: "Voir d’abord un exemple", noCode: "Vous vous entraînez sur ce téléphone ou cet ordinateur ? Pas besoin de code. Faites une séance, puis enregistrez-la.", play: "Commencer une séance",
   },
   families: {

@@ -53,7 +53,6 @@ describe("what the help pages say", () => {
   });
 
   it("talks about whole ones and broken ones, not only about lamps, and gives no order to look left", () => {
-    // DIYA- is how the codes on the glasses start.
     for (const p of help) expect(/\bdiyas?\b(?!-| wifi)|night table|"Look left\."|\bjudges\b/i.exec(raw(p.id))?.[0], p.id).toBeUndefined();
   });
 });

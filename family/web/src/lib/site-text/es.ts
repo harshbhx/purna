@@ -131,9 +131,9 @@ export const es: SiteText = {
     link: "¿Una familia te pasó un enlace? Pídele uno nuevo: los enlaces para terapeutas dejan de funcionar al cabo de un tiempo.",
   },
   code: {
-    h: "Abre la página de tu familia", lede: "Después de la primera ronda, el visor o las gafas muestran un código como DIYA-7K3P. Escríbelo aquí una sola vez, y cada ronda aparecerá en tu página.",
+    h: "Abre la página de tu familia", lede: "Después de la primera ronda, el visor o las gafas muestran un código como PETAL-7K3P. Escríbelo aquí una sola vez, y cada ronda aparecerá en tu página.",
     code: "Código", name: "¿Cómo le llamas?", namePh: "Papá", open: "Abrir la página", opening: "Abriendo…",
-    errCode: "Escribe primero el código. Es parecido a DIYA-7K3P.", errName: "Escribe cómo le llamas, por ejemplo Papá o María.",
+    errCode: "Escribe primero el código. Es parecido a PETAL-7K3P.", errName: "Escribe cómo le llamas, por ejemplo Papá o María.",
     example: "Ver antes un ejemplo", noCode: "¿Vas a practicar en este teléfono o portátil? No necesitas código. Haz una ronda y pulsa Guardar.", play: "Empezar una ronda",
   },
   families: {

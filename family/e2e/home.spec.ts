@@ -146,7 +146,7 @@ test("every form field has a label", async ({ page }) => {
 
 test("a bad pairing code gets a plain answer", async ({ page }) => {
   await page.goto("/family");
-  await page.getByLabel("Code", { exact: true }).fill("DIYA-2222");
+  await page.getByLabel("Code", { exact: true }).fill("PETAL-2222");
   await page.getByLabel("What do you call them?").fill("Papa");
   await page.getByRole("button", { name: "Open the page" }).click();
   await expect(page.getByRole("alert")).toHaveText("We couldn't find that code. Check it on the glasses.");

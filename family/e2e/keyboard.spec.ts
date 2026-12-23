@@ -29,7 +29,7 @@ test("the code form works from the keyboard and Enter submits", async ({ page, i
   test.skip(isMobile, "no hardware keyboard on the phone project");
   await page.goto("/family");
   await page.getByLabel("Code", { exact: true }).focus();
-  await page.keyboard.type("DIYA-2222");
+  await page.keyboard.type("PETAL-2222");
   await page.keyboard.press("Tab");
   await expect(page.getByLabel("What do you call them?")).toBeFocused();
   await page.keyboard.type("Papa");

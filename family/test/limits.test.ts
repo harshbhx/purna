@@ -17,11 +17,11 @@ describe("Pairing limit", () => {
     let b = ip();
     while (b === a) b = ip();
     for (let i = 0; i < 10; i++) {
-      const r = await call("/api/v1/pair", { body: { code: "DIYA-2222", name: "Papa" }, headers: { "cf-connecting-ip": a } });
+      const r = await call("/api/v1/pair", { body: { code: "PETAL-2222", name: "Papa" }, headers: { "cf-connecting-ip": a } });
       expect(r.status).toBe(404);
     }
-    await expectSlowDown(await call("/api/v1/pair", { body: { code: "DIYA-2222", name: "Papa" }, headers: { "cf-connecting-ip": a } }));
-    const other = await call("/api/v1/pair", { body: { code: "DIYA-2222", name: "Papa" }, headers: { "cf-connecting-ip": b } });
+    await expectSlowDown(await call("/api/v1/pair", { body: { code: "PETAL-2222", name: "Papa" }, headers: { "cf-connecting-ip": a } }));
+    const other = await call("/api/v1/pair", { body: { code: "PETAL-2222", name: "Papa" }, headers: { "cf-connecting-ip": b } });
     expect(other.status).toBe(404);
   });
 
@@ -33,7 +33,7 @@ describe("Pairing limit", () => {
 
   it("a slowed-down IP can't pair even with a real code, and the code still works from elsewhere", async () => {
     const a = ip();
-    for (let i = 0; i < 10; i++) await call("/api/v1/pair", { body: { code: "DIYA-2222", name: "Papa" }, headers: { "cf-connecting-ip": a } });
+    for (let i = 0; i < 10; i++) await call("/api/v1/pair", { body: { code: "PETAL-2222", name: "Papa" }, headers: { "cf-connecting-ip": a } });
     const dev = deviceId();
     const sent = await call("/api/v1/sessions", { body: { deviceId: dev, session: session() } });
     const { pairCode } = (await sent.json()) as { pairCode: string };

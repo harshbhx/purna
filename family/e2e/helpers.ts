@@ -15,7 +15,7 @@ export async function sendDemoSessions(request: APIRequestContext): Promise<stri
     expect(r.status()).toBe(201);
     code = (await r.json()).pairCode ?? code;
   }
-  expect(code).toMatch(/^DIYA-/);
+  expect(code).toMatch(/^PETAL-/);
   return code;
 }
 

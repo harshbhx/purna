@@ -53,7 +53,7 @@ After a right-hemisphere stroke, many people stop attending to the left half of 
 5. *(Far board, if on, 60 s)* Same rules on the board 2 m away, far pinch.
 6. **Replay.** The thread draws through the lit table diyas in order (0.4 s per step); missed whole diyas pulse.
 7. **Report card** with four tiles and buttons Replay, Send to family (if sharing on), Done. Session JSON is printed to the Logger.
-8. *Send to family* → posts the session. If this glasses device isn't paired yet, the card shows a pairing code (e.g. `DIYA-7K2P`) for the carer to type into Purna Family.
+8. *Send to family* → posts the session. If this glasses device isn't paired yet, the card shows a pairing code (e.g. `PETAL-7K2P`) for the carer to type into Purna Family.
 
 ## 6. Lens functional requirements
 

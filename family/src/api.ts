@@ -10,7 +10,7 @@ import { cleanEmail, cleanName, cleanNote, cleanNoticed, NOTICED, validateSessio
 export interface Env {
   DB: D1Database;
   ASSETS: Fetcher;
-  /** 10 pairing attempts a minute per caller IP: slows down guessing DIYA codes. */
+  /** 10 pairing attempts a minute per caller IP: slows down guessing pairing codes. */
   PAIR_LIMIT: RateLimiter;
   /** 20 sessions a minute per glasses (deviceId). */
   SESSION_LIMIT: RateLimiter;
@@ -184,13 +184,14 @@ async function postPair(req: Request, env: Env): Promise<Response> {
   if (ip) await enforce(env.PAIR_LIMIT, `pair:${ip}`);
   const body = await readJson(req);
   const code = typeof body.code === "string" ? normalizePairCode(body.code) : null;
-  if (!code) throw new HttpError(400, "bad_code", "That code doesn't look right. It's like DIYA-7K3P.");
+  if (!code) throw new HttpError(400, "bad_code", "That code doesn't look right. It's like PETAL-7K3P.");
   const name = cleanName(body.name);
   if (!name) throw new HttpError(400, "bad_name", "Type a name between 1 and 40 characters.");
   const now = Date.now();
 
-  const device = await env.DB.prepare("SELECT device_id, patient_id, pair_expires_at FROM devices WHERE pair_code = ?")
-    .bind(code)
+  // Codes given out before 24 December 2026 are kept as DIYA-XXXX, and last 72 hours.
+  const device = await env.DB.prepare("SELECT device_id, patient_id, pair_expires_at FROM devices WHERE pair_code IN (?, ?) ORDER BY pair_code DESC")
+    .bind(code, code.replace("PETAL", "DIYA"))
     .first<{ device_id: string; patient_id: string | null; pair_expires_at: number | null }>();
   if (!device) throw new HttpError(404, "unknown_code", "We couldn't find that code. Check it on the glasses.");
   // The code stays on a paired device so a second attempt gets a clear answer instead of "not found".

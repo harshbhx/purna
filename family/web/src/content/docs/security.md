@@ -50,7 +50,7 @@ When it's opened, the key moves out of the address bar, so it isn't left behind 
 We'd rather you heard this from us.
 
 - **Anyone with the invite can open the page.** There's no second check. If an invite reaches the wrong person, download what you want to keep, press **Delete everything**, and start a new page.
-- **The code on the glasses is short,** so that a person can type it: four letters and numbers after `DIYA-`. It lasts 72 hours, works once, and only a few tries a minute are allowed. A patient attacker with many computers could still guess one. We'll make it longer before the glasses are used in a clinic.
+- **The code on the glasses is short,** so that a person can type it: four letters and numbers after `PETAL-`. It lasts 72 hours, works once, and only a few tries a minute are allowed. A patient attacker with many computers could still guess one. We'll make it longer before the glasses are used in a clinic.
 - **Nobody from outside has audited Purna,** and it has no security certificate. The code is open, so anyone can look: [github.com/harshbhx/purna](https://github.com/harshbhx/purna).
 
 ## If you find a weakness

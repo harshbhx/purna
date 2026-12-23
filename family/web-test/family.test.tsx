@@ -19,7 +19,7 @@ describe("Getting to the page", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Open your family’s page" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Open the page" }));
     expect(screen.getByRole("alert").textContent).toMatch(/Type the code first/);
-    fireEvent.change(screen.getByLabelText("Code"), { target: { value: "DIYA-2222" } });
+    fireEvent.change(screen.getByLabelText("Code"), { target: { value: "PETAL-2222" } });
     fireEvent.click(screen.getByRole("button", { name: "Open the page" }));
     expect(screen.getByRole("alert").textContent).toMatch(/Type what you call them/);
     fireEvent.change(screen.getByLabelText("What do you call them?"), { target: { value: "Papa" } });

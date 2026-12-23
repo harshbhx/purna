@@ -28,20 +28,20 @@ export async function sha256(text: string): Promise<string> {
   return base64url(new Uint8Array(d));
 }
 
-/** DIYA-XXXX from an unambiguous alphabet (no 0/O, 1/I/L). Rejection sampling keeps it uniform. */
+/** PETAL-XXXX from an unambiguous alphabet (no 0/O, 1/I/L). Rejection sampling keeps it uniform. */
 export function newPairCode(): string {
   let out = "";
   while (out.length < 4) {
     const [b] = randomBytes(1);
     if (b < 248) out += PAIR_ALPHABET[b % 31];
   }
-  return "DIYA-" + out;
+  return "PETAL-" + out;
 }
 
-/** Accepts "diya-7k3p", "7K3P", "DIYA 7K3P"; returns the canonical form or null. */
+/** Accepts "petal-7k3p", "7K3P", "PETAL 7K3P", and the older "DIYA-7K3P"; returns the canonical form or null. */
 export function normalizePairCode(input: string): string | null {
-  const s = input.toUpperCase().replace(/[\s-]/g, "").replace(/^DIYA/, "");
+  const s = input.toUpperCase().replace(/[\s-]/g, "").replace(/^(PETAL|DIYA)/, "");
   if (s.length !== 4) return null;
   for (const c of s) if (!PAIR_ALPHABET.includes(c)) return null;
-  return "DIYA-" + s;
+  return "PETAL-" + s;
 }

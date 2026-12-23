@@ -131,9 +131,9 @@ export const en: SiteText = {
     link: "Did a family share a link with you? Ask them for a new one: links for therapists stop working after a while.",
   },
   code: {
-    h: "Open your family’s page", lede: "After the first round, the headset or glasses show a code like DIYA-7K3P. Type it here once, and every round appears on your page.",
+    h: "Open your family’s page", lede: "After the first round, the headset or glasses show a code like PETAL-7K3P. Type it here once, and every round appears on your page.",
     code: "Code", name: "What do you call them?", namePh: "Dad", open: "Open the page", opening: "Opening…",
-    errCode: "Type the code first. It looks like DIYA-7K3P.", errName: "Type what you call them, like Dad or Maria.",
+    errCode: "Type the code first. It looks like PETAL-7K3P.", errName: "Type what you call them, like Dad or Maria.",
     example: "See an example first", noCode: "Playing on this phone or laptop? You don’t need a code. Play a round, then press Save.", play: "Start a round",
   },
   families: {

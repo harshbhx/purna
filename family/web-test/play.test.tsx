@@ -339,8 +339,8 @@ describe("Save", () => {
   it("sends nothing until it's pressed, then makes a family page from a name alone", async () => {
     let sent: any = null;
     const calls = server((path, body) => {
-      if (path === "/sessions") { sent = body; return answer(201, { pairCode: "DIYA-7K3P" }); }
-      expect(body).toEqual({ code: "DIYA-7K3P", name: "Nani" });
+      if (path === "/sessions") { sent = body; return answer(201, { pairCode: "PETAL-7K3P" }); }
+      expect(body).toEqual({ code: "PETAL-7K3P", name: "Nani" });
       return answer(200, { familyKey: KEY, patient: { name: "Nani" } });
     });
     render(<SaveCard session={demo[0]} t={PLAY.en} />);

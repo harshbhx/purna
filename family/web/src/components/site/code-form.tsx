@@ -33,7 +33,7 @@ export function CodeForm({ onPaired }: { onPaired: (key: string) => void }) {
     <form id="pair" noValidate onSubmit={pair} className="flex flex-col gap-5">
       <div className="flex flex-col gap-2">
         <Label htmlFor="pair-code">{c.code}</Label>
-        <Input id="pair-code" name="code" value={code} onChange={(e) => setCode(e.target.value)} placeholder="DIYA-7K3P" autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={12} className="h-[62px] text-[22px] tracking-[0.08em] uppercase" />
+        <Input id="pair-code" name="code" value={code} onChange={(e) => setCode(e.target.value)} placeholder="PETAL-7K3P" autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={12} className="h-[62px] text-[22px] tracking-[0.08em] uppercase" />
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="pair-name">{c.name}</Label>

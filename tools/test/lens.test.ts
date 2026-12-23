@@ -206,7 +206,7 @@ describe("the end of a sitting", () => {
   it("sends nothing until Send to family is pressed, then every round of the sitting, and shows the code", async () => {
     const { c } = lens({}, { learned: "yes" });
     const sent: Any[] = [];
-    studio.answer = (url, body) => { if (body) sent.push(body); return body ? { status: 201, body: { pairCode: "DIYA-7K3P" } } : { status: 404, body: {} }; };
+    studio.answer = (url, body) => { if (body) sent.push(body); return body ? { status: 201, body: { pairCode: "PETAL-7K3P" } } : { status: 404, body: {} }; };
     await walkTo(c, "round");
     await finish(c, 3, 1);
     c.press(SAY.good);
@@ -230,7 +230,7 @@ describe("the end of a sitting", () => {
     expect(sent.map((b) => b.session.comfort)).toEqual(["fine", "tired"]);
     expect(sent.every((b) => /^[0-9a-f]{32}$/.test(b.deviceId) && b.session.schema === "purna.session.v1")).toBe(true);
     expect(studio.store["purna.sent"]).toBe("yes");
-    expect(c.getState().title).toBe("DIYA-7K3P");
+    expect(c.getState().title).toBe("PETAL-7K3P");
     expect(c.getState().buttons).toEqual([SAY.back]);
   });
 
