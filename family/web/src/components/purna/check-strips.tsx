@@ -41,16 +41,16 @@ export function CheckStrips({ rows, words, caption, open, className }: {
       <thead className="sr-only"><tr><th scope="col">{words.day}</th><th scope="col">{words.left}</th><td /><th scope="col">{words.right}</th>{rows.some((r) => r.note) && <td />}</tr></thead>
       <tbody className="flex flex-col">
         {rows.map((r) => {
-          const go = open?.(r.id), name = "inline-flex min-h-11 items-center text-[17px] font-semibold text-white underline decoration-white/40 underline-offset-4 outline-none hover:decoration-white focus-visible:outline-3 focus-visible:outline-ring";
+          const go = open?.(r.id), name = "inline-flex min-h-12 items-center text-[17px] font-semibold text-white underline decoration-white/40 underline-offset-4 outline-none hover:decoration-white focus-visible:outline-3 focus-visible:outline-ring";
           return (
             <tr key={r.id} data-check={r.id} className="grid grid-cols-2 items-center gap-x-5 border-t border-white/16 py-3 first:border-t-0 sm:grid-cols-[8.2em_4.4em_minmax(0,1fr)_4.8em] sm:gap-x-6">
               <th scope="row" className="font-semibold max-sm:col-span-2">
                 {go ? go.href ? <a href={go.href} className={name}>{r.day}</a> : <button type="button" onClick={go.onClick} className={cn(name, "cursor-pointer")}>{r.day}</button> : r.day}
                 {r.more && <span className="block text-[15px] font-normal text-night-muted">{r.more}</span>}
               </th>
-              <td className="tabular-nums max-sm:order-2"><span className="font-semibold">{words.of(...r.left)}</span><span className="block text-[15px] text-night-muted">{words.left}</span></td>
+              <td className="tabular-nums max-sm:order-2"><span className="font-semibold">{words.of(...r.left)}</span><span className="block text-[17px] text-night-muted">{words.left}</span></td>
               <td className="max-sm:order-1 max-sm:col-span-2 max-sm:py-2">{r.reach && <Dots reach={r.reach} />}</td>
-              <td className="text-right tabular-nums max-sm:order-3"><span className="font-semibold">{words.of(...r.right)}</span><span className="block text-[15px] text-night-muted">{words.right}</span></td>
+              <td className="text-right tabular-nums max-sm:order-3"><span className="font-semibold">{words.of(...r.right)}</span><span className="block text-[17px] text-night-muted">{words.right}</span></td>
               {r.note && <td className="text-[15px] leading-snug text-night-muted tabular-nums max-sm:order-4 max-sm:col-span-2 max-sm:pt-1.5 sm:col-span-2 sm:col-start-3">{r.note}</td>}
             </tr>
           );

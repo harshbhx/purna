@@ -79,7 +79,7 @@ function ThisWeek({ className }: { className?: string }) {
               </p>
             )}
             <Button asChild size="xl" className="max-sm:w-full"><a id="start-round" href={asked ? checkHref() : startHref()}>{asked ? t.check.start : t.start}</a></Button>
-            {!asked && !demo && due && due.getTime() <= Date.now() && <p id="check-due" className="m-0 text-[17px] leading-snug text-night-muted">{t.check.today} <a href={checkHref()} className="inline-flex min-h-11 items-center">{t.check.start}</a></p>}
+            {!asked && !demo && due && due.getTime() <= Date.now() && <p id="check-due" className="m-0 text-[17px] leading-snug text-night-muted">{t.check.today} <a href={checkHref()} className="inline-flex min-h-12 items-center">{t.check.start}</a></p>}
           </div>
         </div>
       </div>
