@@ -7,23 +7,34 @@ import { FLAMELIGHT, FLAMES, HEAD, LIGHT_MAP, MAX_LIT, MESH, NOISE, SURFACES, WO
 /** three.js writes the #version line itself. */
 const bare = (src: string) => src.replace("#version 300 es\n", "");
 const PRECISE = "precision highp float; precision highp int;";
-/** Clear lenses show things only in the middle of what someone sees. A whole lamp cut off by that line looks like a broken
- *  one, so there everything fades out just before it. */
-const IN_VIEW = `
-in vec3 vClip; uniform float uAdds;
-float inView(){ vec2 e = smoothstep(vec2(1.), vec2(0.86), abs(vClip.xy / vClip.z)); return mix(1., e.x * e.y, uAdds); }`;
 /** Adds the tone curve to a surface. Colours carry their own cover (premultiplied), so it's taken out and put back. */
-const shown = (fs: string) => `${bare(fs).replace("void main(){", "void lit(){")}${TONE}${IN_VIEW}
-void main(){ lit(); o.rgb = toScreen(o.rgb / max(o.a, 1e-4)) * o.a; o *= inView(); }`;
+const shown = (fs: string) => `${bare(fs).replace("void main(){", "void lit(){")}${TONE}
+void main(){ lit(); o.rgb = toScreen(o.rgb / max(o.a, 1e-4)) * o.a; }`;
+/** The same for a thing on the table, which on clear lenses shows only as far as all of it fits (whole, below). */
+const shownWhole = (fs: string) => shown(fs).replace("* o.a; }", "* o.a; o *= vWhole; }").replace(PRECISE, `${PRECISE}
+flat in float vWhole;`);
 
 const PLACED = bare(HEAD) + `
 in vec3 position; in vec3 normal; uniform mat4 uVP; out vec3 vP; flat out vec3 vN; out vec3 vClip;
 void main(){ vP = position; vN = normal; gl_Position = uVP * vec4(position, 1.); vClip = gl_Position.xyw; }`;
 
-/** Where a thing stands, how it's turned, and how far it has risen or sunk. Below the table's top it isn't there. */
+/** Where a thing stands, how it's turned, and how far it has risen or sunk. Below the table's top it isn't there.
+ *
+ *  Clear lenses (uAdds) show things only in the middle of what someone sees, and a whole lamp cut off by that line looks like
+ *  a broken one. So there a thing comes into view all at once: when the box round it, flame and all, is inside the line. */
 const STANDING = `
 in vec4 iPlace; in vec4 iState; in vec4 iMove;                       // x, z, size; lit, seen, lean, pointed at; lift, turn
-uniform mat4 uVP; out vec3 vClip;`;
+uniform mat4 uVP; uniform float uAdds; flat out float vWhole;
+float whole(){
+  if (uAdds < 0.5) return 1.;
+  float far = 0., s = iPlace.z;
+  for (int i = 0; i < 6; i++) {
+    vec3 c = i < 4 ? vec3(float(i & 1) - 0.5, 0., float(i >> 1) - 0.5) : vec3(0., i == 4 ? 0.45 : 0.95, 0.);
+    vec4 q = uVP * vec4(vec3(iPlace.x, max(iMove.x, 0.), iPlace.y) + c * s, 1.);
+    far = max(far, q.w <= 0. ? 2. : max(abs(q.x), abs(q.y)) / q.w);
+  }
+  return smoothstep(1., 0.93, far);
+}`;
 
 /** Each is a [vertex shader, fragment shader]. The light on the table from above: lamplight in red, the dark under each thing's
  *  foot in green, and here also its soft shadow in the light of the room (blue), falling a little toward the person: it's
@@ -48,8 +59,8 @@ void main(){
   p = vec3(ca * p.x - sa * p.y, sa * p.x + ca * p.y, p.z); n = vec3(ca * n.x - sa * n.y, sa * n.x + ca * n.y, n.z);       // a small rock when a broken one is touched
   p.y += abs(sa) * 0.2;
   vP = vec3(iPlace.x, iMove.x, iPlace.y) + p * s; vN = n; vMat = aMat; vChip = aMat.y; vPlace = iPlace; vState = iState;
-  gl_Position = uVP * vec4(vP, 1.); vClip = gl_Position.xyw;
-}`, shown(MESH).replace(PRECISE, `${PRECISE}
+  gl_Position = uVP * vec4(vP, 1.); vWhole = whole();
+}`, shownWhole(MESH).replace(PRECISE, `${PRECISE}
 #define OUTWARD normalize(vec3(vOut.x, 0.0001, vOut.z))
 centroid in vec3 vOut;`).replace("void main(){ lit();", "void main(){ if (vP.y < -0.02) discard; lit();")];
 
@@ -66,8 +77,8 @@ void main(){
   p = vec3(ca * p.x - sa * p.y, sa * p.x + ca * p.y, p.z); n = vec3(ca * n.x - sa * n.y, sa * n.x + ca * n.y, n.z);
   p.y += abs(sa) * 0.2;
   vP = vec3(iPlace.x, iMove.x, iPlace.y) + p * s; vN = n; vPlace = iPlace; vState = iState;
-  gl_Position = uVP * vec4(vP, 1.); vClip = gl_Position.xyw;
-}`, shown(HEAD + NOISE + `
+  gl_Position = uVP * vec4(vP, 1.); vWhole = whole();
+}`, shownWhole(HEAD + NOISE + `
 in vec3 vP; in vec3 vN; in vec3 vL; in vec3 vOut; in vec2 vUv; flat in vec4 vPlace; flat in vec4 vState; out vec4 o;
 uniform int uN; uniform vec4 uLamp[${MAX_LIT}]; uniform sampler2D uMap, uBase, uRelief, uRough; uniform vec3 uEye, uBeam; uniform float uMoon, uDay, uGlow, uClear, uWhat;
 ${REACHES}
@@ -127,8 +138,8 @@ void main(){
   float s = iPlace.z, tall = (uKind < 0.5 ? 0.42 : 0.95) * s; vec3 base = vec3(iPlace.x, iMove.x + (uKind < 0.5 ? 0.372 : 0.62) * s, iPlace.y);
   vec3 u = normalize(mix(vec3(0., 1., 0.), uUp, 0.45));
   vL = vec2(p.x * 0.72, mix(-0.3, 1.35, p.y * 0.5 + 0.5)); vLit = iState.x; vSeen = iState.y * up_; vSeed = fract(iPlace.x * 0.37 + iPlace.y * 0.71);
-  gl_Position = uVP * vec4(base + (uRight * vL.x + u * vL.y) * tall, 1.); vClip = gl_Position.xyw;
-}`, shown(FLAMES)];
+  gl_Position = uVP * vec4(base + (uRight * vL.x + u * vL.y) * tall, 1.); vWhole = whole();
+}`, shownWhole(FLAMES)];
 
 /** What a lens would add round each flame, laid over everything and never cut by the bowl. */
 export const GLOW = [bare(HEAD) + `
@@ -138,13 +149,13 @@ void main(){
   float up_ = smoothstep(-2.4, -0.4, iMove.x);
   if (iState.x * iState.y * up_ < 0.02) { gl_Position = vec4(2., 2., 2., 1.); return; }
   float s = iPlace.z; vL = p; vLit = min(iState.x, 1.3) * iState.y * up_;
-  gl_Position = uVP * vec4(vec3(iPlace.x, iMove.x + 0.60 * s, iPlace.y) + (uRight * p.x + uUp * p.y) * s * 1.55, 1.); vClip = gl_Position.xyw;
-}`, bare(HEAD) + IN_VIEW + `
-in vec2 vL; flat in float vLit; out vec4 o;
+  gl_Position = uVP * vec4(vec3(iPlace.x, iMove.x + 0.60 * s, iPlace.y) + (uRight * p.x + uUp * p.y) * s * 1.55, 1.); vWhole = whole();
+}`, bare(HEAD) + `
+in vec2 vL; flat in float vLit; flat in float vWhole; out vec4 o;
 void main(){
   float r = length(vL); if (r > 1.) discard;
   float core = exp(-r * r * 30.), wide = exp(-r * r * 6.5) * (1. - r);
-  o = vec4((vec3(1.0, 0.70, 0.36) * core * 0.34 + vec3(1.0, 0.46, 0.13) * wide * 0.20) * vLit * inView(), 0.);
+  o = vec4((vec3(1.0, 0.70, 0.36) * core * 0.34 + vec3(1.0, 0.46, 0.13) * wide * 0.20) * vLit * vWhole, 0.);
 }`];
 
 /** The oiled table in the evening room. */
