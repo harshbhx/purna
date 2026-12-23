@@ -20,7 +20,11 @@ export interface PlayText {
   /** Before a round the therapist chose, and the way back to the usual one. */
   chosen: (level: string, seconds: number) => string; usual: string;
   ask: string; no: string; yes: string; skip: string;
-  first: string; firstOther: string; lookL: string; lookR: string; pause: string; paused: string; pausedB: string; on: string; finish: string; rest: string;
+  first: string; firstOther: string; lookL: string; lookR: string; pause: string; paused: string; pausedB: string; on: string; rest: string;
+  /** Ending a round: during it, in the word a headset has (lib/xr-text), and from its pause. */
+  end: string; finish: string;
+  /** Said once when the time for a round is up, before anything is asked: it stops while they may still be looking. */
+  ended: string;
   bell: (s: Side) => string; bellAhead: string; light: (s: Side) => string;
   /** Turning the view with the head, through the camera: the switch, what it does, and what's happening. `first`: the round's
    *  opening line when the head turns the view. */

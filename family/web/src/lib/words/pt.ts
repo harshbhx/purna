@@ -210,7 +210,8 @@ export const play: PlayText = {
   chosen: (level, s) => `Seu terapeuta escolheu esta rodada: nível ${level.toLowerCase()}, com uma dica depois de ${s} segundos.`, usual: "Fazer a rodada de sempre",
   ask: "Uma destas peças está inteira. Toque nela.", no: "Falta um pedaço nessa. Tente outra.", yes: "Isso mesmo. Agora encontre todas.", skip: "Pular",
   first: "Acenda todas as lamparinas inteiras. Arraste para olhar em volta.", firstOther: "Toque em tudo que está inteiro. Arraste para olhar em volta.",
-  lookL: "Olhar para a esquerda", lookR: "Olhar para a direita", pause: "Pausar", paused: "Em pausa", pausedB: "Vá com calma. O relógio não corre.", on: "Continuar", finish: "Terminar aqui",
+  lookL: "Olhar para a esquerda", lookR: "Olhar para a direita", pause: "Pausar", paused: "Em pausa", pausedB: "Vá com calma. O relógio não corre.", on: "Continuar", end: "Terminar", finish: "Terminar aqui",
+  ended: "Esta rodada terminou. Muito bem.",
   rest: "Você já está praticando há uns dez minutos. Um descanso curto ajuda.",
   bell: (s) => `Um sino toca do lado ${side(s, "esquerdo", "direito")}.`, bellAhead: "Um sino toca bem à frente.", light: (s) => `A luz vem do lado ${side(s, "esquerdo", "direito")}.`,
   head: {

@@ -184,6 +184,25 @@ describe("a round, heard", () => {
     expect(said.at(-1)).toBe(t.tiredB);
   });
 
+  it("says that the time is up before it asks anything, one after the other", async () => {
+    let frame: FrameRequestCallback = () => {}, ms = 1000;
+    vi.stubGlobal("requestAnimationFrame", (f: FrameRequestCallback) => { frame = f; return 1; });
+    vi.spyOn(performance, "now").mockImplementation(() => ms);
+    keepSettings({ ...USUAL, practice: false });
+    show();
+    await click("play-start");
+    ms += 91_000;
+    await act(async () => { frame(0); frame(0); });
+    await settle();
+    expect(said.at(-1)).toBe(t.ended);
+    await wait(3000);
+    expect(document.getElementById("feel-h")).toBeTruthy();
+    expect(said.at(-1)).toBe(t.ended);                             // the question waits until that has been said
+    await done();
+    expect(said.at(-1)).toBe(t.feelH);
+    vi.restoreAllMocks();
+  });
+
   it("reads the advice out when someone feels dizzy", async () => {
     keepSettings({ ...USUAL, practice: false });
     show();

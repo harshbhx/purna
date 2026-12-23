@@ -59,6 +59,8 @@ type Stage = "intro" | "check" | "practice" | "task" | "feel" | "result";
 type Cue = "none" | "hint1" | "hint2" | "centre";
 
 const NONE: ReadonlySet<number> = new Set();
+/** How long "That’s the end of this round" stands before the question (ms): time to read it, and to look up from the table. */
+const ENDED_MS = 2600;
 
 export function Play() {
   const { t: site, lang } = useSite();
@@ -211,11 +213,14 @@ export function Play() {
     setSession(s);
     setPaused(false);
     setCue("none");
-    setSays("");
+    // The time was up while they may still have been looking: say that it's over before anything is asked, and never why.
+    const timeUp = s.near.endedBy === "timeout", all = s.near.leftHits + s.near.rightHits === s.near.leftTotal + s.near.rightTotal;
+    setSays(timeUp ? t.ended : "");
     voice().hush();
+    if (timeUp) aloud(t.ended);
     setOver(true);
     // Everything found: a moment to see the last lamp catch before the question.
-    later(s.near.leftHits + s.near.rightHits === s.near.leftTotal + s.near.rightTotal ? 1400 : 200, () => { setStage("feel"); aloud(...feelAloud(t)); });
+    later(timeUp ? ENDED_MS : all ? 1400 : 200, () => { setStage("feel"); after(...feelAloud(t)); });
   }
 
   /** They say they're done, or leave from the pause. */
@@ -410,8 +415,8 @@ export function Play() {
   const seenCue = set.cueMode === "sound" || cue === "centre" ? "none" : cue;
   const lineAt = lines.findIndex((l) => l.mark === null), halving = stage === "task" && phase === "bisect";
   const words = halving ? (lineAt < 0 ? "All marked. Tap a line to move its mark." : `Line ${lineAt + 1} of ${lines.length}. Tap its middle.`) : says;
-  const asking = stage === "feel" || stage === "check";
-  const dim = asking || paused ? 0.55 : 1;
+  const asking = stage === "feel" || stage === "check", ended = over && says === t.ended;
+  const dim = asking || paused || ended ? 0.55 : 1;
   const mirrored = set.side === "R";                             // Pause sits on the side that's easier to notice
 
   const picture = halving ? (
@@ -419,7 +424,7 @@ export function Play() {
   ) : drawing ? (
     stage === "result" && session ? (simple ? null : <div id="play-replay" className="absolute inset-0 flex bg-card p-3 sm:p-5"><Replay session={session} replayKey={search.again} className="m-auto max-h-full" /></div>)
       : playing || asking ? (
-        <div className={cn("absolute inset-0 flex p-2 pt-28 pb-28 transition-opacity sm:p-10 sm:pt-28 sm:pb-24", (asking || paused) && "opacity-20")}>
+        <div className={cn("absolute inset-0 flex p-2 pt-28 pb-28 transition-opacity sm:p-10 sm:pt-28 sm:pb-24", (asking || paused || ended) && "opacity-20")}>
           <Drawing t={t} items={items} lit={lit} theme={set.theme} side={set.side} large={set.large} neglect={set.neglect} cx={cx} cue={seenCue} beam={beam} held={held?.id ?? null} dwell={held?.p ?? 0} onPick={pick} onHover={set.dwell ? onHover : undefined} />
         </div>
       ) : <picture><source srcSet={`/media/table/${set.theme}.avif`} type="image/avif" /><img src={`/media/table/${set.theme}.webp`} alt="" className="absolute inset-0 size-full object-cover" /></picture>
@@ -510,15 +515,18 @@ export function Play() {
         {playing && (
           <>
             <h1 className="sr-only">{t.h[set.theme]}</h1>
-            <p id="play-says" aria-live="assertive" className={cn("pointer-events-none absolute inset-x-4 top-[78px] z-10 m-0 flex justify-center text-center sm:top-5", !words && "opacity-0")}>
-              {words && <span className={cn("flex max-w-[34rem] items-center gap-2.5 rounded-3xl bg-[rgb(23_10_38/0.86)] px-6 py-3.5 text-[clamp(19px,2vw,24px)] leading-snug font-semibold text-balance", checking && stage === "task" ? "sm:mx-60" : "sm:mx-36")}>{cue !== "none" && <Bell className="size-5 shrink-0 text-flame" aria-hidden="true" />}<span>{sentences(words).map((s, i) => <Fragment key={s}>{i > 0 && " "}<span className="inline-block">{s}</span></Fragment>)}</span></span>}
+            <p id="play-says" aria-live="assertive" className={cn("pointer-events-none absolute z-10 m-0 flex text-center", ended ? "inset-0 animate-[fade-in_.3s_ease-out] flex-col items-center justify-center gap-2 bg-[rgb(23_10_38/0.84)] px-6" : "inset-x-4 top-[78px] justify-center lg:top-5 sideways:top-5", !words && "opacity-0")}>
+              {ended ? sentences(words).map((s) => <Fragment key={s}><span className="display text-[clamp(34px,5vw,56px)] leading-tight text-balance">{s}</span> </Fragment>) : words && <span className="flex max-w-[34rem] items-center gap-2.5 rounded-3xl bg-[rgb(23_10_38/0.86)] px-6 py-3.5 text-[clamp(19px,2vw,24px)] leading-snug font-semibold text-balance lg:mx-76 sideways:mx-38">{cue !== "none" && <Bell className="size-5 shrink-0 text-flame" aria-hidden="true" />}<span>{sentences(words).map((s, i) => <Fragment key={s}>{i > 0 && " "}<span className="inline-block">{s}</span></Fragment>)}</span></span>}
             </p>
             {!paused && !over && (
               <>
-                <div className={cn("absolute top-4 z-20 flex gap-2 sm:top-5", mirrored ? "left-4 sm:left-5" : "right-4 sm:right-5")}>
+                {/* Pause is always the outer one, on the side they notice; Finish is beside it, and quiet: the round ends by itself too.
+                    A check doesn't, so there Done is the outer one, and bright. */}
+                <div className={cn("absolute top-4 z-20 flex gap-2 sm:top-5", mirrored ? "left-4 sm:left-5" : "right-4 flex-row-reverse sm:right-5", "sideways:flex-col")}>
                   {stage === "practice" ? !lit.size && <Button id="play-skip" variant="night" size="lg" className="bg-[rgb(23_10_38/0.72)]" onClick={startRound}>{t.skip}</Button>
                     : <Button id="play-pause" variant="night" size="lg" className="bg-[rgb(23_10_38/0.72)]" aria-keyshortcuts="P" onClick={togglePause}><Pause className="!size-5" />{t.pause}</Button>}
-                  {stage === "task" && checking && <Button id="play-done" variant="flame" size="lg" className={cn(mirrored && "-order-1")} onClick={finish}>{t.check.done}</Button>}
+                  {stage === "task" && (checking ? <Button id="play-done" variant="flame" size="lg" className="-order-1" onClick={finish}>{t.check.done}</Button>
+                    : !halving && <Button id="play-end" variant="night" size="lg" className="bg-[rgb(23_10_38/0.72)]" onClick={finish}>{t.end}</Button>)}
                 </div>
                 {halving ? (
                   <div lang="en" className="absolute inset-x-4 bottom-5 z-20 flex justify-center gap-2">

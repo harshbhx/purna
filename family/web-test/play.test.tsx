@@ -62,7 +62,7 @@ describe("a round in the browser", () => {
     vi.stubGlobal("requestAnimationFrame", () => 0);
     vi.stubGlobal("cancelAnimationFrame", () => {});
   });
-  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); setReducedMotion(false); });
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.restoreAllMocks(); setReducedMotion(false); });
 
   it("turns where you look into a turn of the head the way the Lens does (positive is left)", () => {
     expect(yawFor(0)).toBe(0);
@@ -158,6 +158,37 @@ describe("a round in the browser", () => {
     await act(async () => { vi.advanceTimersByTime(1500); });
     await click("comfort-fine");
     expect(document.getElementById("result-h")!.textContent).toBe("You found them all, on both sides.");
+  });
+
+  it("says that the round is over when its time is up, for long enough to read, and only then asks how it felt", async () => {
+    let frame: FrameRequestCallback = () => {}, ms = 1000;
+    vi.stubGlobal("requestAnimationFrame", (f: FrameRequestCallback) => { frame = f; return 1; });
+    vi.spyOn(performance, "now").mockImplementation(() => ms);
+    await round();
+    fireEvent.click(within(table()).getAllByRole("button", { name: "Whole" })[0]);
+    ms += 89_000;
+    await act(async () => { frame(0); });
+    expect(says()).not.toContain("the end");
+    ms += 2_000;
+    await act(async () => { frame(0); frame(0); });
+    expect(says()!.trim()).toBe("That’s the end of this round. Well done.");
+    expect(document.getElementById("play-pause")).toBeNull();                          // nothing left to press, and nothing lights
+    fireEvent.click(within(table()).getAllByRole("button", { name: "Whole" })[0]);
+    expect(table().dataset.lit).toBe("1");
+    await act(async () => { vi.advanceTimersByTime(2000); });
+    expect(stage()).toBe("task");
+    await act(async () => { vi.advanceTimersByTime(1000); });
+    expect(stage()).toBe("feel");
+    expect(JSON.parse(sessionStorage.getItem("purna.played")!)[0].near).toMatchObject({ endedBy: "timeout" });
+  });
+
+  it("asks at once when they finish it themselves: they know it's over", async () => {
+    await round();
+    await click("play-pause");
+    await click("play-finish");
+    expect(document.body.textContent).not.toContain(PLAY.en.ended);
+    await act(async () => { vi.advanceTimersByTime(300); });
+    expect(stage()).toBe("feel");
   });
 
   it("goes straight to the table on Challenge: its drifting lamps are for glasses, and the record says they weren't shown", async () => {

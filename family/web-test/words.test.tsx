@@ -23,6 +23,10 @@ const footer = () => within(screen.getByRole("contentinfo"));
 beforeEach(() => { localStorage.clear(); sessionStorage.clear(); setReducedMotion(true); history.replaceState(null, "", "/"); });
 afterEach(() => { localStorage.clear(); sessionStorage.clear(); setReducedMotion(false); history.replaceState(null, "", "/"); document.documentElement.lang = "en"; vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
+describe("one word for one thing", () => {
+  it.each(LANGS.map((l) => l.code))("a round is finished in the same word on a screen and in a headset (%s)", (lang) => { expect(PLAY[lang].end).toBe(XR[lang].end); });
+});
+
 describe("choosing a language", () => {
   it("opens in English whatever the browser prefers, and puts that language next to it in the menu", () => {
     vi.spyOn(navigator, "languages", "get").mockReturnValue(["pt-BR", "en"]);
