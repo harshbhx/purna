@@ -8,7 +8,7 @@
 // draws what comes back. Words and buttons are in Kit.ts, everything they say in Things.ts, the table's things in ThingView.ts.
 
 import { BeamView, TABLE_HALF_WIDTH_CM } from "./BeamView";
-import { LILAC, SHELF_CM, SHELF_DOWN_DEG, SHELF_UP_CM } from "./Brand";
+import { CALM, LILAC, SHELF_CM, SHELF_DOWN_DEG, SHELF_UP_CM, ease } from "./Brand";
 import { Chooser } from "./Chooser";
 import { roundFlower } from "./Core/Flower";
 import { HOLD_S, Hold, Target } from "./Core/Look";
@@ -95,6 +95,17 @@ export interface PurnaState {
   session: SessionJson | null;
 }
 
+/** Something that takes a moment to go. */
+interface Leaving { readonly root: SceneObject; leave(): void; readonly gone: boolean; update(dt: number, t: number): void }
+/** The first lesson's two things. */
+class Lesson implements Leaving {
+  private left = false;
+  constructor(readonly root: SceneObject, private views: ThingView[]) {}
+  leave() { this.left = true; for (const v of this.views) v.sink(); }
+  get gone(): boolean { return this.left && this.views.every((v) => v.gone); }
+  update(dt: number, t: number) { for (const v of this.views) v.update(dt, t); }
+}
+
 @component
 export class PurnaController extends BaseScriptComponent {
   @input seed: number = 7;
@@ -177,7 +188,9 @@ export class PurnaController extends BaseScriptComponent {
   private placingFor = 0;
   private placed = false;
   private chooser: Chooser | null = null;
-  private lesson: { root: SceneObject; views: ThingView[] } | null = null;
+  private lesson: Lesson | null = null;
+  /** What's on its way out: it sinks into the table while the next screen comes in. */
+  private leaving: Leaving[] = [];
   private plan: Plan | null = null;
   private choice: { theme: Theme; side: Side } = { theme: "lamps", side: "L" };
 
@@ -189,6 +202,7 @@ export class PurnaController extends BaseScriptComponent {
   private replayView: ReplayView | null = null;
   /** One button lying at the table's near corner, on the side they notice: Finish in a round, Move the table while choosing. */
   private corner: Pill | null = null;
+  private cornerFor = 0; // seconds it has been there: it comes in gently, like everything else
   private flower: FlowerView | null = null;
   private flowerSaid = false;
   private corners: SceneObject | null = null;
@@ -427,7 +441,7 @@ export class PurnaController extends BaseScriptComponent {
     this.ready();
     this.screen = "choose";
     if (!this.stage || !this.front) return;
-    this.chooser = new Chooser(this.front, this.kit, this.getAssets(), this.choice.theme, (t) => {
+    this.chooser = new Chooser(this.front, this.kit, this.getAssets(), this.choice.theme, this.leaving.length ? 0.3 : 0, (t) => {
       this.choice.theme = t;
       keep("theme", t);
     });
@@ -478,11 +492,11 @@ export class PurnaController extends BaseScriptComponent {
       const x = (whole ? easy : -easy) * 9.6;
       const item: Item = { id: whole ? 9001 : 9002, space: "near", x, u: 3, kind: whole ? "whole" : "chipped", chip: whole ? null : this.choice.side, side: x < 0 ? "L" : "R", sizeCm: 12 };
       const v = new ThingView(root, item, this.choice.theme, this.getAssets(), (it) => { if (it.id === 9002) v.tick(); });
-      v.appear(whole ? 0.3 : 0.5);
+      v.appear(whole ? 0.4 : 0.6);
       views.push(v);
       if (whole) v.find(true);
     }
-    this.lesson = { root, views };
+    this.lesson = new Lesson(root, views);
     this.shelf.show({ title: words.whole, line: words.broken, pause: 0.5, wait: 1.6, pills: [[{ label: SAY.gotIt, main: true, press: () => { keep("learned", "yes"); this.begin(); } }]] });
   }
 
@@ -563,9 +577,7 @@ export class PurnaController extends BaseScriptComponent {
   private clearTable() {
     if (this.shelf) this.shelf.clear();
     if (this.mark) this.mark.root.destroy();
-    if (this.chooser) this.chooser.root.destroy();
-    if (this.lesson) this.lesson.root.destroy();
-    if (this.flower) this.flower.root.destroy();
+    for (const x of [this.chooser, this.lesson, this.flower] as (Leaving | null)[]) if (x) { x.leave(); this.leaving.push(x); }
     if (this.corner) this.corner.obj.destroy();
     if (this.field) this.field.destroy();
     if (this.catcher) this.catcher.destroy();
@@ -607,13 +619,15 @@ export class PurnaController extends BaseScriptComponent {
     for (const item of this.engine.items("near")) {
       const v = new ThingView(this.field, item, this.engine.settings.theme, this.getAssets(), (it, hand) => this.pinchItem(it.id, hand));
       // They come up all over the table at once, in no order, so nothing about it says where to look first.
-      v.appear(((item.id * 7) % 12) * 0.02);
+      v.appear((this.leaving.length ? 0.25 : 0) + ((item.id * 7) % 12) * 0.02);
       this.views.push(v);
     }
     this.cornerButton(this.field, this.cueSide, SAY.finish, () => this.pause());
   }
   private cornerButton(parent: SceneObject, side: Side, label: string, press: () => void) {
     this.corner = new Pill(parent, this.kit, { label, press }, 62);
+    this.corner.fade(0);
+    this.cornerFor = 0;
     this.corner.obj.getTransform().setLocalRotation(quat.angleAxis(-0.75, vec3.right()));
     this.cornerAt(side);
   }
@@ -787,17 +801,30 @@ export class PurnaController extends BaseScriptComponent {
     if (this.loop && dt > BACK_S && (this.screen === "rest" || this.screen === "bye" || this.screen === "flower")) this.place();
     if (this.screen === "place") this.placing(Math.min(dt, 0.1));
     if (this.chooser) this.chooser.update(dt, t);
-    if (this.lesson) for (const v of this.lesson.views) v.update(dt, t);
+    if (this.lesson) this.lesson.update(dt, t);
+    if (this.leaving.length) this.seeOff(dt, t);
     if (this.engine) this.round(dt, t);
     if (this.flower) {
       this.flower.update(dt);
       if (this.screen === "flower" && this.flower.open && !this.flowerSaid) this.sayFlower();
     }
     this.lookAndHold(Math.min(dt, 0.1));
-    if (this.corner && this.corner.obj.enabled && this.corner.update(dt)) this.corner.spec.press();
+    if (this.corner && this.corner.obj.enabled) {
+      if (this.cornerFor < CALM) { this.cornerFor += dt; this.corner.fade(ease(this.cornerFor / CALM)); }
+      if (this.corner.update(dt)) this.corner.spec.press();
+    }
     if (this.shelf) this.shelf.update(dt);
     // New drawings appear all the time: keep them on the hidden layer too.
     if (this.contentHidden && ++this.layerTick % 10 === 0) this.applyContentLayer();
+  }
+
+  /** Looks after what's leaving until it's gone. */
+  private seeOff(dt: number, t: number) {
+    for (let i = this.leaving.length - 1; i >= 0; i--) {
+      const x = this.leaving[i];
+      x.update(dt, t);
+      if (x.gone) { x.root.destroy(); this.leaving.splice(i, 1); }
+    }
   }
 
   private round(dt: number, t: number) {

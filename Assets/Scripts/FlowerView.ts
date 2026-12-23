@@ -43,6 +43,7 @@ export class FlowerView {
   private grown: Grown[] = [];
   private counts: Words[] = [];
   private lastAt: number;
+  private left = -1; // 0 to 1 while it leaves
   constructor(parent: SceneObject, private kit: KitAssets, readonly petals: Petal[], left: [number, number], right: [number, number], at: { nearer: number; size: number }, private sound: (at: vec3) => void) {
     this.root = global.scene.createSceneObject("Flower");
     this.root.setParent(parent);
@@ -90,10 +91,20 @@ export class FlowerView {
     this.update(0);
   }
 
+  /** It closes and goes back into the table. Where nothing may move, it's just gone. */
+  leave() { this.left = this.kit.still ? 1 : 0; }
+  get gone(): boolean { return this.left >= 1; }
   get open(): boolean { return this.t >= this.lastAt; }
   countWords(): string[] { return [this.counts[0].text, this.counts[2].text]; }
 
   update(dt: number) {
+    if (this.left >= 0) {
+      this.left = Math.min(1, this.left + dt / CALM);
+      const k = 1 - smooth(this.left);
+      sizeTo(this.face, Math.max(0.001, k));
+      for (const w of this.counts) w.fade(k * k);
+      return;
+    }
     const before = this.t;
     this.t += dt;
     const R = ACROSS / 2, still = this.kit.still, h = Math.max(0.001, R * this.heart * ease(this.t / HEART_S));

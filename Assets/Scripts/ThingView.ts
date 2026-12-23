@@ -53,6 +53,7 @@ export class ThingView {
   private hidden: Side | null = null;
   private foundFor = -1; // seconds since it was found
   private grown = 1;
+  private there = 1; // below 1 while it fades in or out instead of growing
   private growing = 0; // cm a second: up when it appears, down when it sinks away
   private waitFor = 0;
   private t = 0;
@@ -96,6 +97,7 @@ export class ThingView {
     it.onHoverExit.add(() => this.point(false));
     // The kit says which hand it was (1 left, 2 right); each hand can perform differently.
     it.onTriggerStart.add((e) => {
+      if (this.growing < 0) return; // it's on its way out
       const hand = e && e.interactor ? e.interactor.inputType : 0;
       onPinch(this.item, hand === 1 ? "L" : hand === 2 ? "R" : undefined);
     });
@@ -110,7 +112,7 @@ export class ThingView {
   /** Puts the right mesh and paint on it. Dimmer is a darker colour and not a clearer one: the glasses only add light, so dark is
    *  see-through, and a solid thing still hides its own far side. */
   private colour() {
-    const hush = this.hush * (1 - 0.5 * Math.sin(Math.PI * Math.min(1, Math.max(0, this.no) / NO_S))), k = this.vis * hush, d = this.drawn, hidden = this.hidden || "", over = this.over > 0;
+    const hush = this.hush * (1 - 0.5 * Math.sin(Math.PI * Math.min(1, Math.max(0, this.no) / NO_S))) * this.there, k = this.vis * hush, d = this.drawn, hidden = this.hidden || "", over = this.over > 0;
     if (d.look === this.look && Math.abs(d.much - k) < 0.001 && d.floor === this.floor && d.hidden === hidden && d.over === over) return;
     d.look = this.look; d.much = k; d.floor = this.floor; d.hidden = hidden; d.over = over;
     const a = this.a.base;
@@ -220,12 +222,13 @@ export class ThingView {
   isMissed(): boolean { return this.missed; }
 
   /** Grows out of the table, after a moment. */
-  appear(after = 0) { this.grown = this.a.still ? 1 : 0; this.growing = 1 / CALM; this.waitFor = after; this.place(); }
+  appear(after = 0) { this.grown = 0; this.growing = 1 / CALM; this.waitFor = after; this.place(); }
   /** Sinks into the table and is gone. */
   sink(after = 0) { this.growing = -1 / CALM; this.waitFor = after; }
   get gone(): boolean { return this.growing < 0 && this.grown <= 0; }
   private place() {
-    sizeTo(this.root, Math.max(0.001, this.growing < 0 ? smooth(this.grown) : ease(this.grown)));
+    if (this.a.still) { this.there = this.grown; this.colour(); } // where nothing may move, it fades instead
+    else sizeTo(this.root, Math.max(0.001, this.growing < 0 ? smooth(this.grown) : ease(this.grown)));
     this.root.enabled = this.grown > 0;
   }
 
@@ -280,7 +283,7 @@ export class ThingView {
       turnTo(f.obj, sway, "near");
       f.obj.enabled = this.vis > 0.3;
     }
-    if (this.glow) tint(this.glow.paint, MARIGOLD, (this.theme === "lamps" ? 0.62 : 0.5) * k * (0.94 + 0.06 * breath) * this.vis * this.hush);
+    if (this.glow) tint(this.glow.paint, MARIGOLD, (this.theme === "lamps" ? 0.62 : 0.5) * k * (0.94 + 0.06 * breath) * this.vis * this.hush * this.there);
     if (this.rising) {
       const r = this.foundFor / 1.1;
       moveTo(this.rising.obj, 0, this.size * TALL[this.theme] + 6 * ease(r), 0);

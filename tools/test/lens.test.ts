@@ -317,6 +317,29 @@ describe("the round", () => {
     expect(c.getState().tableCenter.y).toBeCloseTo(-46, 0);
   });
 
+  it("lets the last screen sink into the table while the next one comes in, and then it's gone", async () => {
+    const { c } = lens({}, { learned: "yes" });
+    await walkTo(c, "choose");
+    const row = c.chooser.root;
+    c.press(SAY.start);
+    await until(() => c.getState().screen === "round");
+    studio.run(0.1);
+    expect([row.destroyed, c.leaving.length]).toEqual([false, 1]);
+    c.chooser?.choose("apples"); // nothing on its way out can be chosen
+    studio.run(0.8);
+    expect([row.destroyed, c.leaving.length]).toEqual([true, 0]);
+    expect(c.getState().theme).toBe("lamps");
+    await finish(c, 4, 4);
+    c.press(SAY.good);
+    await until(() => c.getState().flowerOpen);
+    studio.run(2);
+    const flower = c.flower.root;
+    c.press(SAY.again);
+    await until(() => c.getState().screen === "choose");
+    studio.run(1);
+    expect([flower.destroyed, c.leaving.length]).toEqual([true, 0]);
+  });
+
   it("still moves nothing but light when `still` is on", async () => {
     const { c } = lens({ still: true }, { learned: "yes" });
     await walkTo(c, "round");
