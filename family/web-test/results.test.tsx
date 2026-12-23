@@ -12,6 +12,7 @@ import { COLUMNS } from "@/components/results/columns";
 import { MEASURES, NAMES } from "@/components/results/names";
 import { CAUGHT } from "@/components/results/strips";
 import { CHANGES, runOf, told, type At, type Which } from "@/components/results/wrong";
+import { lowerLately } from "@/lib/change";
 import { headline } from "@/lib/findings";
 import { toCard } from "@/lib/session";
 import type { SessionCard } from "@/lib/types";
@@ -77,6 +78,12 @@ describe("whoever downloads the file can work it out again", () => {
       // Whoever looks after every round: the capitals, for the first hundred.
       families.slice(0, 100).forEach((c, f) => expect(answers(c, ruleNow), `${study}, family ${f + 1}`).toEqual(run.now.map((x) => x[f])));
     }
+  });
+
+  it("puts the same families on the therapist's list, from what's in the file alone", { timeout: 60_000 }, () => {
+    const families = Array.from({ length: FAMILIES }, (_, f) => of("nothing changes").slice(f * ROUNDS, (f + 1) * ROUNDS).map((r) => ({ at: new Date(2026, 0, n(r, "round")!, 9).toISOString(), kind: r[col("level")], value: n(r, "found_left")! / n(r, "whole_left")! })));
+    const up = families.map((p) => Array.from({ length: ROUNDS - 4 }, (_, i) => lowerLately(p.slice(0, i + 5)))), { looks, ever, since } = runOf(0).list.now;
+    expect([up.flat().filter(Boolean).length, up.filter((u) => u.some(Boolean)).length, up.filter((u) => u.slice(8).some(Boolean)).length]).toEqual([looks, ever, since[11]]);
   });
 
   it("gives the same differences between two checks", () => {
@@ -212,6 +219,20 @@ describe("the words agree with the numbers", () => {
     expect(share(-10, "now", 1, "less")).toBeLessThan(share(10, "now", 1) + 0.05);
     expect(share(10, "now", 1, "more", {}, "standard")).toBeGreaterThan(share(10, "now", 1));                  // a steady level sees more
     expect([compared(27, 20), compared(21, 20), compared(10, 20)]).toEqual(["more often", "about as often", "less often"]);
+  });
+  it("the therapist's list is quiet when nothing changes, and still hears a sudden drop", { timeout: 60_000 }, () => {
+    for (const level of ["home", "standard"] as const) {
+      const { before, now } = runOf(0, level).list;
+      expect(now.looks / (FAMILIES * (ROUNDS - 4)), `${level}: looks`).toBeLessThan(0.02);
+      expect(now.ever / FAMILIES, `${level}: at least once`).toBeLessThan(0.165);                             // about 15 in 100
+      expect(now.ever * 3).toBeLessThan(before.ever);
+    }
+    for (const { drop, level, list } of DATA.drops) {
+      expect(list.now.since[5] - runOf(0, level).list.now.since[5], `${drop} cm, ${level}`).toBeGreaterThan(list.before.since[5] - runOf(0, level).list.before.since[5]);   // above what chance gives, it hears more
+      expect(list.now.since[0], `${drop} cm, ${level}: on the first day`).toBeLessThan(list.before.since[0]);                                                               // and the price
+      const again = [family(1, { grow: 0, drop, wobble: WOBBLE, tie: 0, level }), family(2, { grow: 0, drop, wobble: WOBBLE, tie: 0, level })];
+      expect(again[0].reach[12] + drop).toBeCloseTo(family(1, { grow: 0, wobble: WOBBLE, tie: 0, level }).reach[12], 6);
+    }
   });
   it("says a share as people can picture it", () => {
     expect([oneIn(0.2), oneIn(0.21), oneIn(0.5), oneIn(0.09), oneIn(0.034), oneIn(0.05)]).toEqual(["1 in 5", "1 in 5", "1 in 2", "1 in 11", "about 1 in 30", "about 1 in 20"]);
