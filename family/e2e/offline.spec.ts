@@ -44,7 +44,7 @@ test("a round without the internet, saved when it's back", async ({ page, reques
 
   down = true;
   relay.closeAllConnections();
-  await page.reload();
+  await page.goto(`${here}/play`);
   await expect(page.getByRole("heading", { level: 1, name: "Find the whole lamps." })).toBeVisible();
   // The voice is here too.
   await page.getByRole("button", { name: "Read it to me" }).click();
