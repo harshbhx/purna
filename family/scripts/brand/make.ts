@@ -138,8 +138,8 @@ async function print() {
     .foot{border-top:.5mm solid #ddd2ea;margin:0 15mm;padding:5mm 0 10mm;display:grid;grid-template-columns:1fr 1fr;gap:10mm;align-items:end;font-size:10.5pt;line-height:1.35}.foot svg{width:31mm;display:block;margin-bottom:2.5mm}.line{border-bottom:.4mm solid ${NIGHT};height:9mm;margin-top:1mm}`,
     `<div class="top"><h1 class="d">They miss things on one side. They aren’t doing it on purpose.</h1><p>After a stroke, attention can stop reaching one side. It’s called spatial neglect. Here’s what helps when you visit.</p></div>
      <ul>${f.help.map((x, i) => `<li>${ICONS[i]}<div><h2 class="d">${x.t}</h2><p>${x.b}</p></div></li>`).join("")}</ul>
-     <div class="foot"><div>${logo(NIGHT, MARIGOLD)}From Kessler Foundation’s guide for families, in our words. ${SITE.replace("https://", "")}</div><div><b>The side they miss</b><div class="line"></div></div></div>`), 794, 1123);
-  await page.pdf({ path: resolve(out, "fridge-card.pdf"), printBackground: true, preferCSSPageSize: true });
+     <div class="foot"><div>${logo(NIGHT, MARIGOLD)}From Kessler Foundation’s guide for families, in our words. ${SITE.replace("https://", "")}</div><div><b>The side they miss</b><div class="line"></div></div></div>`, "They miss things on one side. A card for the fridge"), 794, 1123);
+  await page.pdf({ path: resolve(out, "fridge-card.pdf"), printBackground: true, preferCSSPageSize: true, tagged: true });
   const strip = `<div class="strip">${mark(NIGHT, WHITE)}</div>`;
   page = await lay(doc(`@page{size:A4;margin:0}body{width:210mm;height:297mm;padding:13mm 14mm;display:grid;grid-template-columns:1fr 88mm;gap:12mm}
     h1{font-size:41pt}.lede{margin-top:6mm;font-size:14pt;line-height:1.4}ol{list-style:none;margin-top:11mm;display:grid;gap:7mm;counter-reset:n}li{counter-increment:n;display:grid;grid-template-columns:10mm 1fr;gap:4mm;font-size:13.5pt;line-height:1.38}
@@ -148,8 +148,8 @@ async function print() {
     `<div><h1 class="d">The starting line</h1><p class="lede">A bright line down one edge of the page. When they reach it, they’ve found where the line of words begins.</p>
        <ol><li><span>Cut out a strip.</span></li><li><span>Lay it down the edge they miss: a book, a menu, a letter, the newspaper.</span></li><li><span>Say “find the yellow line first”, and read the first line together.</span></li><li><span>Keep one in the book and one by the chair.</span></li></ol></div>
      <div class="strips">${[1, 2, 3].map(() => `<div class="cut">${strip}</div>`).join("")}</div>
-     <div class="note">${logo(NIGHT, MARIGOLD)}Some therapists use a line like this. Ask theirs if it suits them. ${SITE.replace("https://", "")}</div>`), 794, 1123);
-  await page.pdf({ path: resolve(out, "starting-line.pdf"), printBackground: true, preferCSSPageSize: true });
+     <div class="note">${logo(NIGHT, MARIGOLD)}Some therapists use a line like this. Ask theirs if it suits them. ${SITE.replace("https://", "")}</div>`, "The starting line. Strips to cut out"), 794, 1123);
+  await page.pdf({ path: resolve(out, "starting-line.pdf"), printBackground: true, preferCSSPageSize: true, tagged: true });
 }
 
 const only = process.argv.slice(2), one = (k: string) => only.find((x) => x.startsWith(`${k}:`))?.slice(k.length + 1), want = (k: string) => !only.length || only.includes(k) || !!one(k);

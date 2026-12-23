@@ -22,13 +22,12 @@ const paper = (file: string) => papers.find((p) => p.file === file)!.doc;
 const wordsOf = (d: ParentNode) => (d as HTMLElement).textContent!.replace(/\s+/g, " ");
 
 /** The address of a page of ours leads somewhere: the page exists, and so does the heading it points at. */
-const HEADINGS_TO_COME = ["/docs/measures#the-check"];           // written together with the check, and in the docs once that's merged
 function leads(href: string): boolean {
   const [, dir, name, anchor] = /^\/(?:(docs|guides)\/)?([\w-]+)(?:\?\w+)?(?:#([\w-]+))?$/.exec(href) ?? [];
   if (!name) return false;
   if (!dir) return existsSync(resolve(process.cwd(), "web", `${name}.html`));
   const file = resolve(process.cwd(), "web/src/content", dir, `${name}.md`);
-  if (!existsSync(file) || !anchor || HEADINGS_TO_COME.includes(href)) return existsSync(file);
+  if (!existsSync(file) || !anchor) return existsSync(file);
   return [...readFileSync(file, "utf8").matchAll(/^#{1,6} (.+)$/gm)].some((m) => m[1].toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, "").trim().replace(/\s/g, "-") === anchor);
 }
 
