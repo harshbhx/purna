@@ -28,6 +28,7 @@ jobs:
     outputs:
       core: ${{ steps.pick.outputs.core }}
       family: ${{ steps.pick.outputs.family }}
+      headsets: ${{ steps.pick.outputs.headsets }}
       scripts: ${{ steps.pick.outputs.scripts }}
     steps:
       - uses: actions/checkout@v4
@@ -46,16 +47,19 @@ jobs:
           all=$([ "$EVENT" = "pull_request" ] || echo 1)
           hit() { [ -n "$all" ] || grep -qE "$1" changed.txt; }
           shared='^(Assets/Scripts/Core/|\.github/workflows/)'
-          core=false; family=false; scripts=false
+          core=false; family=false; headsets=false; scripts=false
           if hit "$shared|^Assets/|^tools/|^docs/img/bench\.svg|^family/web/public/img/bench\.svg"; then core=true; fi
           if hit "$shared|^family/|^setup.(sh|ps1)$"; then family=true; fi
+          # A sitting on all eighteen is an hour of machine time: for what a headset shows, and what it's shown with.
+          if hit "$shared|^family/(package|vite|playwright|wrangler|migrations/|src/)|^family/e2e/headsets|^family/web/src/(components/purna/|lib/|pages/(Xr|Play)|xr\.|styles|content/docs/headsets)|^family/web/(xr\.html|public/(models/|media/(kit|table)/))"; then headsets=true; fi
           if hit '^\.github/workflows/|^setup\.sh$'; then scripts=true; fi
-          { echo "core=$core"; echo "family=$family"; echo "scripts=$scripts"; } >> "$GITHUB_OUTPUT"
+          { echo "core=$core"; echo "family=$family"; echo "headsets=$headsets"; echo "scripts=$scripts"; } >> "$GITHUB_OUTPUT"
           {
             echo "### What this change touches"
             echo "| Suite | Runs |"; echo "|---|---|"
             echo "| Core logic + patient bench | $core |"
             echo "| Purna Family + end to end | $family |"
+            echo "| Every headset, simulated | $headsets |"
             echo "| Shell scripts | $scripts |"
             echo; echo "<details><summary>Changed files</summary>"; echo; sed 's/^/- /' changed.txt; echo "</details>"
           } >> "$GITHUB_STEP_SUMMARY"
@@ -157,6 +161,41 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report-${{ matrix.where }}
+          path: |
+            family/playwright-report
+            family/test-results
+          retention-days: 7
+
+  # A whole sitting on every headset, pair of glasses and phone we can pretend to have, and what goes wrong on them. Time in there
+  # is stepped by hand and only the pictures a test looks at are drawn, so all of it fits on two small machines.
+  headsets:
+    name: Simulated headsets (${{ matrix.part }} of 4)
+    needs: [changes, family]
+    if: needs.changes.outputs.headsets == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    defaults:
+      run:
+        working-directory: family
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: family/package-lock.json
+      - run: npm ci
+      - name: A whole sitting on each, and then the awkward things
+        run: npm run headsets -- --shard=${{ matrix.part }}/4
+      - name: Upload report on failure
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-headsets-${{ matrix.part }}
           path: |
             family/playwright-report
             family/test-results

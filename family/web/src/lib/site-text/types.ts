@@ -62,6 +62,14 @@ export interface SiteText {
     firstH: string; first: { t: string; b: string }[]; emergency: string; safety: string;
     printH: string; printB: string; /** /paper: a new sheet every time. */ sheets: { t: string; b: string; cta: string }; card: { t: string; b: string; cta: string }; line: { t: string; b: string; cta: string };
   };
-  devicesPage: { h: string; lede: string; nowH: string; now: { t: string; b: string }[]; soonH: string; soonB: string; tryH: string; tryB: string; tryCta: string; marks: string; views: { quest: string; specs: string } };
+  devicesPage: { h: string; lede: string; nowH: string; now: { t: string; b: string }[]; soonH: string; soonB: string; tryH: string; tryB: string; tryCta: string; marks: string; views: { quest: string; specs: string }; any: AnyHeadset };
+}
+/** The part of the devices page for a headset of any kind: the three kinds there are, a test of one's own, and which have
+ *  been played on in a simulator (data/headsets.json). */
+export interface AnyHeadset {
+  h: string; lede: string; kinds: { t: string; b: string; which: string }[]; foot: string;
+  setup: string; report: { h: string; lines: string[]; foot: string };
+  listH: string; listB: string; asOf: (day: string) => string;
+  opens: { own: string; clear: string; room: string; phone: string }; presses: { hands: string; controllers: string; eyes: string; head: string; tap: string }; rounds: (n: number) => string;
 }
 interface Shown { t: string; b: string; alt: string }

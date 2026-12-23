@@ -2,6 +2,7 @@
 // whole loop works for every choice, and that nothing is used after it's gone. It says nothing about how it looks or feels: only
 // Lens Studio and the glasses can.
 import { beforeAll, describe, expect, it } from "vitest";
+import { Meant } from "../../Assets/Scripts/Core/Aim";
 import { FakeMaterial, FakeObject, Interactable, studio } from "../lens/studio";
 import { around, framed, gap } from "../lens/view";
 
@@ -328,6 +329,33 @@ describe("the round", () => {
     studio.run(0.6);
     expect(light()).toBe(1);
     expect(c.getState().litIds).toEqual([]);
+  });
+
+  it("lights the one a hand is aimed at, and not the nearer one its ray meets first", async () => {
+    const { c } = lens({}, { learned: "yes" });
+    await walkTo(c, "round");
+    studio.run(1.5);
+    // From a hand in the lap: a whole one, and something nearer that its ray brushes on the way.
+    const hand = V(16, -30, -22), rule = new Meant();
+    let aimed: Any = null, met: Any = null, way: Any = null;
+    for (const v of c.views) {
+      if (v.item.kind !== "whole" || aimed) continue;
+      const to = v.target(), d = V(to.x, to.y, to.z).sub(hand).normalize(), far = V(to.x, to.y, to.z).sub(hand).length;
+      for (const n of c.views) { const b = n.target(); rule.again(); rule.try("n", hand, d, b.x, b.y, b.z, b.halfW); if (n !== v && rule.id && rule.far < far - 8) { aimed = v; met = n; way = d; } }
+    }
+    expect(aimed).toBeTruthy();
+    const kit = met.root.parts.find((p: Any) => p instanceof Interactable), right = { inputType: 2, activeTargetingMode: 2, startPoint: hand, direction: way };
+    kit.onHoverEnter.fire({ interactor: right });
+    studio.run(0.1);
+    expect([aimed.over, met.over]).toEqual([1, 0]);                                          // the light shows which one before the pinch
+    kit.onTriggerStart.fire({ interactor: right });
+    expect(c.getState().litIds).toEqual([aimed.item.id]);
+    kit.onHoverExit.fire({ interactor: right });
+    studio.run(0.1);
+    expect([aimed.over, met.over]).toEqual([0, 0]);
+    // Fingers closed round the thing itself mean that one, whatever lies behind it.
+    kit.onTriggerStart.fire({ interactor: { ...right, activeTargetingMode: 1 } });
+    expect(c.getEvents().map((e: Any) => e.id)).toEqual([aimed.item.id, met.item.id]);
   });
 
   it("puts nothing on the head: the shelf and the table stay where they are when it turns", async () => {

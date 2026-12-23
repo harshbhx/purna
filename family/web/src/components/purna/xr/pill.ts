@@ -21,7 +21,7 @@ export function faceCut(sheet: Sheet, feel: Comfort, px: number): Cut {
     g.scale(px / 48, px / 48);
     g.lineCap = g.lineJoin = "round";
     for (const l of FACES[feel]) { g.save(); g.translate(l.right ?? 0, 0); g.lineWidth = l.wide ?? FACE_LINE; g.stroke(new Path2D(l.d)); g.restore(); }
-  });
+  }, true);
 }
 
 export class Pill {
@@ -35,7 +35,7 @@ export class Pill {
   private slab: Slab; private word: Mark; private above: Mark; private face: Mark;
   private size = 1; private wide = 0; private tall = 0; private drop = 0; private aboveW = 0; private aboveH = 0;
 
-  constructor(slabs: Slabs, marks: Marks) {
+  constructor(private slabs: Slabs, marks: Marks) {
     this.slab = slabs.take();
     this.word = marks.take();
     this.above = marks.take();
@@ -51,7 +51,8 @@ export class Pill {
     this.wantPoint = this.wantPress = false;
     this.off = spec.off ? 1 : 0;
     const em = sizeOf("pill"), w = sheet.word(spec.label, TYPE.pill, em * pxPerCm(AWAY));
-    this.word.cut(w).ink(spec.main ? GLASS.night : GLASS.white);
+    const light = this.slabs.adds;
+    this.word.cut(w).ink(spec.main && !light ? GLASS.night : GLASS.white);
     this.wide = w.wide * em * scale;
     this.tall = (w.h / w.size) * em * scale;
     // Capitals sit in the middle of the pill, not the line they're on.
@@ -63,7 +64,8 @@ export class Pill {
       this.aboveH = (a.h / a.size) * s * scale;
     }
     if (spec.feel) this.face.cut(faceCut(sheet, spec.feel, 150)).ink(GLASS.white);
-    this.slab.skin(spec.main ? GLASS.main : GLASS.pill, 1, spec.main ? GLASS.mainRim : GLASS.pillRim, spec.main ? 0.5 : 0.6);
+    if (light) this.slab.skin(spec.main ? GLASS.glow : GLASS.pill, 1, spec.main ? GLASS.glowRim : GLASS.pillRim, spec.main ? 1 : 0.6);
+    else this.slab.skin(spec.main ? GLASS.main : GLASS.pill, 1, spec.main ? GLASS.mainRim : GLASS.pillRim, spec.main ? 0.5 : 0.6);
     this.live = false;
   }
   clear() { this.spec = null; this.live = false; this.seen = 0; this.draw(null); }
@@ -101,7 +103,11 @@ export class Pill {
     if (!f || !this.spec || s <= 0) return;
     const b = this.box, y = b.y + rise, z = this.lift + THICK / 2, front = this.lift + THICK + 0.07;
     this.slab.at(f, b.x, y, z, b.w, b.h, THICK, b.r).now(this.point, this.press, this.off, this.spec.main ? 2 : 1);
-    if (this.spec.feel) {
+    if (this.spec.feel && b.beside) {
+      const face = b.h * 0.7, left = b.x - (face + 1.8 + this.wide) / 2;
+      this.face.at(f, left + face / 2, y, front, face, face);
+      this.word.at(f, left + face + 1.8 + this.wide / 2, y + this.drop, front, this.wide, this.tall);
+    } else if (this.spec.feel) {
       const face = b.h * 0.44;
       this.face.at(f, b.x, y + b.h * 0.15, front, face, face);
       this.word.at(f, b.x, y - b.h * 0.27 + this.drop, front, this.wide, this.tall);

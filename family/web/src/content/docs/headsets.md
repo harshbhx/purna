@@ -1,0 +1,83 @@
+---
+menu: Setting up a headset
+group: developers
+order: 1
+description: For anyone testing Purna on a Quest, Vision Pro, Galaxy XR, Pico, Magic Leap, Steam Frame, a PC headset, Snap's glasses or an Android phone. What to open, what to allow, what you'll see.
+reviewed: 2026-12-23
+summary:
+  - Open purna.byharsh.cv/xr in the headset's own browser. There's nothing to install.
+  - Press "Test this headset first". It takes two minutes and says what works.
+  - It's for testing. Nobody with neglect should practise in a headset with it yet.
+related: [setup, safety, trouble]
+keywords: headset vr ar mr xr quest 2 3 3s pro meta glasses vision pro apple galaxy samsung android pico magic leap spectacles specs steam frame valve index vive pc cardboard webxr browser permission allow hands controller test report
+---
+# Setting up a headset
+
+Open **purna.byharsh.cv/xr** in the headset's own browser and press **Test this headset first**. There's nothing to install and no account to make. Purna looks at what the headset can do and picks the way that fits it: lamps on your own table where it can show your room, a table in an evening room where it can't, and your hands, a controller, your eyes or just your head to press with.
+
+Every kind of headset on this page has played whole rounds with Purna in a simulator. None has done it for real yet, so if you own one, you may be the first. The test tells us both what happened.
+
+## The first five minutes
+
+1. **Sit at a table**, an arm's length from its near edge, with the lights on. A headset finds its way by looking around, so it gets lost in the dark.
+2. **Open the page** in the headset: `purna.byharsh.cv/xr`. For a Quest there's no need to type: open [the headset page](/xr) on a laptop or phone, press **Send it to a Meta Quest**, and choose your headset. It has to be switched on, and signed in to the same Meta account.
+3. Press **Test this headset first**, then **Start the test**.
+4. **Allow** what the headset asks for. It may ask about your room, so it can find the table, and about your hands, so you can pinch. Purna never sees or keeps a picture of either.
+5. **Do five small things:** read two lines, light three lamps, say whether they stand on the table, say which side a bell came from, and say how you feel.
+6. **Take it off.** The page now says what works and what doesn't, with something to try for each "no".
+7. If you're happy to, press **Send us the report**. It says what the headset can do and nothing about you: no name, no address, no round.
+
+After that, press **Play a round**.
+
+## Device by device
+
+| Device | Open it in | What you get | Good to know |
+|---|---|---|---|
+| **Meta Quest 3 and 3S** | Browser | Your own table, in colour. Your hands, or the controllers | It can find the table by itself |
+| **Meta Quest 2 and Pro** | Browser | Your own table. Quest 2 shows the room in grey | Set the room up first, with your table in it, in the headset's own settings. Without that, the outline goes where you look |
+| **Apple Vision Pro** | Safari | The evening room. Look at a lamp and pinch | Safari can't show a website in your own room. It asks once, before it opens. You see your own hands in there |
+| **Samsung Galaxy XR**, and others with Android XR | Chrome | Your own table. Your hands | It asks to map the room and to follow your hands |
+| **Pico 4 Ultra** | Browser | Your own table, in colour. Your hands, or the controllers | It doesn't tell websites where a table is. Put the outline on it yourself, then pinch |
+| **Snap SPECS and Spectacles** | The Browser Lens | Your own table, through clear lenses. A pinch | A notice covers the first three seconds, and a button on your palm leaves. There's also [a Lens of its own](setup.md) |
+| **Magic Leap 2** | Its web browser | Your own table, through clear lenses. Your hands, or the controller | It's no longer made. Dim the lenses if the room is bright |
+| **Steam Frame** | Chromium 157 or newer | The evening room. The controllers | Install Chromium from the headset's **+** menu first. It needs SteamOS 0.5 |
+| **Headsets on a PC**: Index, Vive, Quest with a cable | Chrome or Edge on Windows | The evening room. The controllers | Start SteamVR before the browser, and make it the computer's OpenXR runtime in its settings |
+| **An Android phone** | Chrome | Your own table, through the camera. Tap the lamps | Hold it up to the table. It needs Google Play Services for AR |
+| **An Android phone in a cardboard viewer** | Chrome, with **A virtual room** chosen in Settings | The evening room. Look at a lamp and hold still | It follows how your head turns, but not where it moves |
+| **iPhone and iPad** | | | No browser there can open it. [Play on the screen](/play), and switch on **Turn with your head** |
+
+Meta VR Glasses are due in spring 2027. Their view is narrower than a Quest's, and Purna already fits itself into it in the simulator.
+
+**Not on the list?** Open the page anyway. Purna doesn't look for a headset's name. It asks what the headset can do.
+
+## What Purna works out by itself
+
+- **Your room or the evening room.** It opens your own room wherever the browser allows it. You can choose the other in **Settings**.
+- **Clear lenses or cameras.** Clear lenses can only add light, so nothing there depends on a shadow or a dark panel.
+- **How wide the view is.** In a narrow one, words take more lines, buttons stand one above another, and the five things to choose from stand like the dots on a die.
+- **What you press with.** If nothing has been pressed after ten seconds, or there's no hand and no controller at all, you can look at something and hold still instead.
+- **Whether it keeps up.** If pictures come late, it draws a little less, one step at a time.
+
+## When something isn't right
+
+| What you see | Try this |
+|---|---|
+| The page says "Purna for headsets" and has no Start | This browser can't open a headset. Use the one in the table above, inside the headset, and update it |
+| "The headset asked for permission and didn't get it" | Press **Start** again and choose **Allow**. If it doesn't ask any more, allow this site in the browser's settings |
+| The lamps float, or sink into the table | Start again, and look at the middle of the table as you press. More light helps |
+| Pinching does nothing | Hold your hand where the headset can see it. Or wait: after ten seconds you can look and hold still. Controllers work too |
+| Everything is in the wrong place | Hold the headset's own button to bring it back in front of you. On your own table, the lamps stay on the table |
+| It stutters | Close everything else, and start the headset again |
+| The words are hard to read | Clean the lenses, and move the headset up or down until they're sharp |
+| There are fewer lamps than you expected (Spectacles, SPECS, Magic Leap) | Their view is smaller than the table. A lamp shows once all of it fits, so turn your head and the others appear |
+| It says "Paused" and you didn't press anything | It waits whenever the headset stops showing it: a menu, a message, or the headset off your head. Press **Go on** |
+
+## What only a real headset can tell
+
+A simulator shows that Purna opens, fits, and can be played to the end. It can't show whether the words are comfortable after ten minutes, whether a pinch is seen when the hand rests in a lap, whether the bell's side is clear, whether the lamps are bright enough by a sunny window, or whether anyone feels sick. That's what the test asks, and why your answer matters.
+
+**Until then, it's for testing only.** Please don't let anyone with neglect practise in a headset with Purna yet. They can play today on [a screen](/play). When a headset is ready, the [devices page](/devices) will say so.
+
+## Where this comes from
+
+What each device can do is what its maker says, checked on 23 December 2026: [Meta](https://www.meta.com/help/quest/1406582186767703/) its notes on [mixed reality](https://developers.meta.com/horizon/documentation/web/webxr-mixed-reality/) and on [sending a page to a headset](https://developers.meta.com/vr/documentation/web/web-launch/), [Apple](https://developer.apple.com/videos/play/wwdc2024/10066/), [Android](https://developer.android.com/develop/xr/web), [Pico](https://developer.picoxr.com/pico4-ultra/), [Snap](https://developers.snap.com/spectacles/about-spectacles-features/webxr), [Magic Leap](https://developer-docs.magicleap.cloud/docs/guides/features/webxr-viewer/), [Valve's notes, as VR.org reported them](https://vr.org/articles/steamos-0-5-steam-frame-all-users-47-changes-webxr-chromium-157-2026) and [the list PlayCanvas keeps](https://developer.playcanvas.com/user-manual/xr/platforms/).

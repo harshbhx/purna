@@ -1,0 +1,7 @@
+{
+  "date": "2026-12-23",
+  "commit": "",
+  "headsets": [
+    { "id": "quest-3", "name": "Meta Quest 3 and 3S", "opens": "own", "presses": ["hands", "controllers", "head"], "rounds": 3 }
+  ]
+}

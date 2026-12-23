@@ -6,6 +6,7 @@ const PORT = Number(process.env.E2E_PORT ?? 8799);
 
 export default defineConfig({
   testDir: "./e2e",
+  testIgnore: "headsets.spec.ts",                                            // a suite of its own: playwright.headsets.config.ts
   timeout: 30_000,
   fullyParallel: false,
   workers: 1,
