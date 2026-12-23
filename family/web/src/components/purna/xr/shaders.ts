@@ -7,18 +7,23 @@ import { FLAMELIGHT, FLAMES, HEAD, LIGHT_MAP, MAX_LIT, MESH, NOISE, SURFACES, WO
 /** three.js writes the #version line itself. */
 const bare = (src: string) => src.replace("#version 300 es\n", "");
 const PRECISE = "precision highp float; precision highp int;";
+/** Clear lenses show things only in the middle of what someone sees. A whole lamp cut off by that line looks like a broken
+ *  one, so there everything fades out just before it. */
+const IN_VIEW = `
+in vec3 vClip; uniform float uAdds;
+float inView(){ vec2 e = smoothstep(vec2(1.), vec2(0.86), abs(vClip.xy / vClip.z)); return mix(1., e.x * e.y, uAdds); }`;
 /** Adds the tone curve to a surface. Colours carry their own cover (premultiplied), so it's taken out and put back. */
-const shown = (fs: string) => `${bare(fs).replace("void main(){", "void lit(){")}${TONE}
-void main(){ lit(); o.rgb = toScreen(o.rgb / max(o.a, 1e-4)) * o.a; }`;
+const shown = (fs: string) => `${bare(fs).replace("void main(){", "void lit(){")}${TONE}${IN_VIEW}
+void main(){ lit(); o.rgb = toScreen(o.rgb / max(o.a, 1e-4)) * o.a; o *= inView(); }`;
 
 const PLACED = bare(HEAD) + `
-in vec3 position; in vec3 normal; uniform mat4 uVP; out vec3 vP; flat out vec3 vN;
-void main(){ vP = position; vN = normal; gl_Position = uVP * vec4(position, 1.); }`;
+in vec3 position; in vec3 normal; uniform mat4 uVP; out vec3 vP; flat out vec3 vN; out vec3 vClip;
+void main(){ vP = position; vN = normal; gl_Position = uVP * vec4(position, 1.); vClip = gl_Position.xyw; }`;
 
 /** Where a thing stands, how it's turned, and how far it has risen or sunk. Below the table's top it isn't there. */
 const STANDING = `
 in vec4 iPlace; in vec4 iState; in vec4 iMove;                       // x, z, size; lit, seen, lean, pointed at; lift, turn
-uniform mat4 uVP;`;
+uniform mat4 uVP; out vec3 vClip;`;
 
 /** Each is a [vertex shader, fragment shader]. The light on the table from above: lamplight in red, the dark under each thing's
  *  foot in green, and here also its soft shadow in the light of the room (blue), falling a little toward the person: it's
@@ -43,7 +48,7 @@ void main(){
   p = vec3(ca * p.x - sa * p.y, sa * p.x + ca * p.y, p.z); n = vec3(ca * n.x - sa * n.y, sa * n.x + ca * n.y, n.z);       // a small rock when a broken one is touched
   p.y += abs(sa) * 0.2;
   vP = vec3(iPlace.x, iMove.x, iPlace.y) + p * s; vN = n; vMat = aMat; vChip = aMat.y; vPlace = iPlace; vState = iState;
-  gl_Position = uVP * vec4(vP, 1.);
+  gl_Position = uVP * vec4(vP, 1.); vClip = gl_Position.xyw;
 }`, shown(MESH).replace(PRECISE, `${PRECISE}
 #define OUTWARD normalize(vec3(vOut.x, 0.0001, vOut.z))
 centroid in vec3 vOut;`).replace("void main(){ lit();", "void main(){ if (vP.y < -0.02) discard; lit();")];
@@ -61,7 +66,7 @@ void main(){
   p = vec3(ca * p.x - sa * p.y, sa * p.x + ca * p.y, p.z); n = vec3(ca * n.x - sa * n.y, sa * n.x + ca * n.y, n.z);
   p.y += abs(sa) * 0.2;
   vP = vec3(iPlace.x, iMove.x, iPlace.y) + p * s; vN = n; vPlace = iPlace; vState = iState;
-  gl_Position = uVP * vec4(vP, 1.);
+  gl_Position = uVP * vec4(vP, 1.); vClip = gl_Position.xyw;
 }`, shown(HEAD + NOISE + `
 in vec3 vP; in vec3 vN; in vec3 vL; in vec3 vOut; in vec2 vUv; flat in vec4 vPlace; flat in vec4 vState; out vec4 o;
 uniform int uN; uniform vec4 uLamp[${MAX_LIT}]; uniform sampler2D uMap, uBase, uRelief, uRough; uniform vec3 uEye, uBeam; uniform float uMoon, uDay, uGlow, uClear, uWhat;
@@ -122,7 +127,7 @@ void main(){
   float s = iPlace.z, tall = (uKind < 0.5 ? 0.42 : 0.95) * s; vec3 base = vec3(iPlace.x, iMove.x + (uKind < 0.5 ? 0.372 : 0.62) * s, iPlace.y);
   vec3 u = normalize(mix(vec3(0., 1., 0.), uUp, 0.45));
   vL = vec2(p.x * 0.72, mix(-0.3, 1.35, p.y * 0.5 + 0.5)); vLit = iState.x; vSeen = iState.y * up_; vSeed = fract(iPlace.x * 0.37 + iPlace.y * 0.71);
-  gl_Position = uVP * vec4(base + (uRight * vL.x + u * vL.y) * tall, 1.);
+  gl_Position = uVP * vec4(base + (uRight * vL.x + u * vL.y) * tall, 1.); vClip = gl_Position.xyw;
 }`, shown(FLAMES)];
 
 /** What a lens would add round each flame, laid over everything and never cut by the bowl. */
@@ -133,13 +138,13 @@ void main(){
   float up_ = smoothstep(-2.4, -0.4, iMove.x);
   if (iState.x * iState.y * up_ < 0.02) { gl_Position = vec4(2., 2., 2., 1.); return; }
   float s = iPlace.z; vL = p; vLit = min(iState.x, 1.3) * iState.y * up_;
-  gl_Position = uVP * vec4(vec3(iPlace.x, iMove.x + 0.60 * s, iPlace.y) + (uRight * p.x + uUp * p.y) * s * 1.55, 1.);
-}`, bare(HEAD) + `
+  gl_Position = uVP * vec4(vec3(iPlace.x, iMove.x + 0.60 * s, iPlace.y) + (uRight * p.x + uUp * p.y) * s * 1.55, 1.); vClip = gl_Position.xyw;
+}`, bare(HEAD) + IN_VIEW + `
 in vec2 vL; flat in float vLit; out vec4 o;
 void main(){
   float r = length(vL); if (r > 1.) discard;
   float core = exp(-r * r * 30.), wide = exp(-r * r * 6.5) * (1. - r);
-  o = vec4((vec3(1.0, 0.70, 0.36) * core * 0.34 + vec3(1.0, 0.46, 0.13) * wide * 0.20) * vLit, 0.);
+  o = vec4((vec3(1.0, 0.70, 0.36) * core * 0.34 + vec3(1.0, 0.46, 0.13) * wide * 0.20) * vLit * inView(), 0.);
 }`];
 
 /** The oiled table in the evening room. */
@@ -153,9 +158,10 @@ void main(){ vec4 w = texture(uWood, vec2(vP.x + vP.z, vP.y * 3.) * 0.012); o = 
 
 /** On the person's own table: a pool of night (uPool: how wide, how deep, how soft its edge, how dark) so what's lit can glow
  *  on a bright table too, the shadow of whatever stands there, and lamplight. Clear lenses (uAdds) can't make anything darker:
- *  there it's the light alone, and more of it. */
+ *  there it's the light alone, and more of it, fading out before the edge of what they can show, because light that stops at a
+ *  line shows people the line. */
 export const OWN = [PLACED, bare(HEAD) + TONE + REACHES + `
-in vec3 vP; out vec4 o; uniform sampler2D uMap; uniform vec3 uBeam; uniform vec4 uPool; uniform vec2 uReach; uniform float uAdds;
+in vec3 vP; in vec3 vClip; out vec4 o; uniform sampler2D uMap; uniform vec3 uBeam; uniform vec4 uPool; uniform vec2 uReach; uniform float uAdds;
 void main(){
   vec3 m = texture(uMap, (vP.xz - MAP.xy) / MAP.zw).rgb; vec2 past = max(abs(vP.xz) - uPool.xy, 0.);
   float area = smoothstep(uPool.z, 0., length(past)), edge = smoothstep(0., 16., min(uReach.x - abs(vP.x), uReach.y - abs(vP.z)));
@@ -163,6 +169,6 @@ void main(){
   float beam = uBeam.x * smoothstep(uBeam.y + 16., uBeam.y - 16., vP.x * uBeam.z);
   float night = area * uPool.w * edge, shadow = (1. - reaches(m)) * 0.88 * inMap * edge;
   vec3 light = toScreen(GOLD * (m.r * 0.20 * inMap + beam * 0.55) * (1. + 1.6 * uAdds)) * edge;
-  if (uAdds > 0.5) { o = vec4(light, 0.); return; }
+  if (uAdds > 0.5) { vec2 e = smoothstep(vec2(1.), vec2(0.62), abs(vClip.xy / vClip.z)); o = vec4(light * e.x * e.y, 0.); return; }
   o = vec4(light + vec3(0.085, 0.036, 0.140) * night * (1. - shadow), 1. - (1. - night) * (1. - shadow));
 }`];
