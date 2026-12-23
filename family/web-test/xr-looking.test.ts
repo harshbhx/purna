@@ -64,6 +64,19 @@ describe("look and hold", () => {
     expect(pass(l, 32, 80, { screen: "round", since: 32, own: true, buttons: false, ...HANDS })).toEqual([[52, "slow"]]);
   });
 
+  it("comes in the lesson to anyone the whole one stays dark for, sooner if it has helped before", () => {
+    const learn: Moment = { screen: "learn", since: 0, own: true, buttons: false, ...HANDS };
+    expect(pass(new Looking(false), 0, 40, learn)).toEqual([[20, "slow"]]);
+    const l = new Looking(false);
+    pass(l, 0, 5, { ...PLACE, ...NOTHING });
+    l.used();
+    l.touched(6);
+    expect(pass(l, 7, 40, { ...learn, since: 7 })).toEqual([[17, "slow"]]);
+    const can = new Looking(false);
+    can.touched(3);                                                                           // the broken one, say: the pinch works
+    expect(pass(can, 3, 60, learn)).toEqual([]);
+  });
+
   it("isn't offered in the first round to someone who hasn't needed it", () => {
     expect(pass(new Looking(false), 0, 120, { screen: "round", since: 0, own: false, buttons: false, ...HANDS })).toEqual([]);
   });

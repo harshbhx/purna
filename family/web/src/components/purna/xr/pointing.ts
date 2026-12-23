@@ -23,8 +23,8 @@ import { GLASS } from "./slabs";
 export interface Hit { id: string; far: number; button: boolean; lying: boolean }
 const nothing = (): Hit => ({ id: "", far: 0, button: false, lying: false });
 export interface Aim {
-  /** Fills in what a ray meets first. Room centimetres. */
-  find: (from: Vector3, way: Vector3, hit: Hit) => void;
+  /** Fills in what a ray means. Room centimetres. `held`: what a look is on already, which it may slip off a little. */
+  find: (from: Vector3, way: Vector3, hit: Hit, held?: string) => void;
   /** What a pair of fingers is closed round, if anything. */
   within: (at: Vector3, hit: Hit) => void;
   /** The button a fingertip is over, and how far in front of its face the tip is (cm). */
@@ -257,7 +257,7 @@ export class Gaze {
   /** `room`: the head's place and way in room centimetres. `paused`: nothing to press just now. */
   update(t: number, dt: number, eye: Vector3, way: Vector3, live: boolean) {
     this.hit.id = "";
-    if (live) this.aim.find(eye, way, this.hit);
+    if (live) this.aim.find(eye, way, this.hit, this.id);          // heads are never quite still
     if (this.hit.id !== this.id) { this.id = this.hit.id; this.since = t; this.spent = false; }      // pressed once, a button has to be left before it can be pressed again
     this.far = toward(this.far, this.hit.id ? this.hit.far - 1 : 90, dt * 400);
     const { button, lying } = this.hit, early = button && !lying && this.since < this.open, need = (button ? this.how.button : this.how.thing) * (early ? RESTED : 1) * (lying ? LYING : 1);

@@ -47,16 +47,19 @@ export interface Fit {
 
 /** The shelf never takes more than 46 degrees, however wide the view, and leaves an edge free in a narrow one. */
 const MOST_WIDE = 46, SHARE = 0.88;
+/** And no more than this when everything on it is drawn bigger. */
+const MOST_BIG = 57;
 /** From the middle to the outer edge of the last of the five things to choose from, as they were designed, and how far away
  *  they are from someone who looks down at them (cm). All five have to be in view at once, because nobody looks for
  *  what they don't know is there. */
 const CHOICES_HALF = 46.2, CHOICES_AWAY = 70;
 
-export function fitOf(v: View): Fit {
+/** `large`: "Large and clear" in the settings, for eyes that need it: many do after a stroke, and few say so. */
+export function fitOf(v: View, large = false): Fit {
   const room = Math.min(MOST_WIDE, v.wide * SHARE);
   // Under 13 pixels a degree a capital in a line would be 15 pixels tall or less. Only where there's room for it to grow.
-  const big = v.sharp < 13 ? Math.min(1.25, Math.max(1, (v.wide * SHARE) / 34)) : 1;
-  return { wide: cmFor(Math.min(room, (v.wide * SHARE) / big), 100), big, close: Math.min(1, Math.max(0.38, (Math.tan(v.wide / 2 / DEG) * CHOICES_AWAY * 0.93) / CHOICES_HALF)) };
+  const want = Math.min(1.45, (v.sharp < 13 ? 1.25 : 1) * (large ? 1.3 : 1)), big = Math.min(want, Math.max(1, (v.wide * SHARE) / 34));
+  return { wide: cmFor(Math.min(room, (v.wide * SHARE) / big, MOST_BIG / big), 100), big, close: Math.min(1, Math.max(0.38, (Math.tan(v.wide / 2 / DEG) * CHOICES_AWAY * 0.93) / CHOICES_HALF)) };
 }
 
 /** The fit on a view as wide as the design's own. */

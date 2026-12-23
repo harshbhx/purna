@@ -32,9 +32,9 @@ export function spokenLines(lang: Lang): string[] {
     ...SIDES.flatMap((of) => Array.from({ length: of + 1 }, (_, n) => [t.heard("L", n, of), t.heard("R", n, of)]).flat()),
   ];
   const headset = [
-    x.onTable, x.inRoom, x.light, x.lightOther, x.set, x.setPinch, x.setPull, x.setOutline, x.setOutlinePull, x.setHold, x.setRaise, x.startHold, x.startRaise, x.choose, x.theirs, x.whole, x.broken,
+    x.onTable, x.inRoom, x.light, x.lightOther, x.set, x.setPinch, x.setPull, x.setOutline, x.setOutlinePull, x.setHold, x.setRaise, x.startHold, x.startRaise, x.choose, x.theirs, x.whole, x.broken, x.tryPinch, x.tryPull, x.tryHold, x.phone.tryPinch,
     x.pinch, x.pinchOther, x.pull, x.pullOther, x.hold, x.holdOther,
-    x.good, x.stop, x.stopB, x.thanks, x.rest, x.phone.setPinch, x.phone.pinch, x.phone.pinchOther, x.phone.stop,
+    x.good, x.stop, x.stopB, x.rise, x.riseB, x.thanks, x.rest, x.phone.setPinch, x.phone.pinch, x.phone.pinchOther, x.phone.stop,
   ];
   return [...new Set([...round, ...headset])];
 }

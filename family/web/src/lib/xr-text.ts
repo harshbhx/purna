@@ -17,16 +17,17 @@ export interface XrText {
   /** Offered with Start, to anyone who hasn't pressed it for a while. */ startHold: string; startRaise: string;
   /** Choosing: what's on it, and the side they miss. `theirs`: when a therapist has chosen the round. */
   choose: string; theirs: string; go: string; miss: string;
-  /** The rule, shown once: a whole one and a broken one, side by side. */
-  whole: string; broken: string; ok: string;
+  /** The rule, shown once: a whole one and a broken one, side by side. Then they try it: the whole one waits to be picked. */
+  whole: string; broken: string; tryPinch: string; tryPull: string; tryHold: string; ok: string;
   /** Under "Find the whole lamps.": how to pick one, with a hand, with a controller's trigger, or by looking. */
   pinch: string; pinchOther: string; pull: string; pullOther: string; hold: string; holdOther: string; end: string;
   /** How it felt: the best of the three answers (the others are /play's), and what to do after "Dizzy". */
   good: string; stop: string; stopB: string;
+  /** The last words of a sitting. People sway more for a minute or two after a headset (docs/17-IN-A-HEADSET.md). */ rise: string; riseB: string;
   /** Beside the flower: the last button, and a word for someone who's tired or has practised for a while. */
   enough: string; thanks: string; rest: string;
   /** The ones that change when it's an Android phone in the hand, held up to the table: its camera opens, and people tap. */
-  phone: { start: string; opening: string; testing: string; setPinch: string; pinch: string; pinchOther: string; stop: string; closed: string; failed: string };
+  phone: { start: string; opening: string; testing: string; setPinch: string; pinch: string; pinchOther: string; stop: string; closed: string; failed: string; tryPinch: string };
   /** On the page meanwhile, for whoever is watching; and by its Save button, when there was more than one round. */
   inside: string; count: (found: number, whole: number) => string; also: (before: number) => string;
 }
@@ -42,11 +43,13 @@ const en: XrText = {
   setHold: "Look at it and hold still.", setRaise: "Raise a hand and pinch. Or look at it and hold still.", startHold: "Look at Start and hold still.", startRaise: "Raise a hand and pinch Start. Or look at it and hold still.",
   choose: "What’s on the table today?", theirs: "Your therapist chose this round.", go: "Start", miss: "They miss",
   whole: "Find the whole ones.", broken: "Leave the broken ones.", ok: "Got it",
+  tryPinch: "Try it. Pinch the whole one.", tryPull: "Try it. Point at the whole one and pull the trigger.", tryHold: "Try it. Look at the whole one and hold still.",
   pinch: "Pinch each one. Leave the broken ones.", pinchOther: "Pinch each one. Leave the broken ones.",
   pull: "Point at each one and pull the trigger.", pullOther: "Point at each one and pull the trigger.", hold: "Look at each one and hold still.", holdOther: "Look at each one and hold still.", end: "Finish",
-  good: "Good", stop: "Take them off and sit back.", stopB: "Rest first.",
+  good: "Good", stop: "Take them off and sit back.", stopB: "Rest first.", rise: "Stay sitting for two minutes.", riseB: "Then get up slowly.",
   enough: "Done", thanks: "Thanks for saying. Rest now.", rest: "That’s ten minutes. Time for a rest.",
   phone: {
+    tryPinch: "Try it. Tap the whole one.",
     start: "Start with the camera", opening: "Opening the camera…", testing: "We’re still testing this version. It works in a simulator, and is waiting for its first test on a real phone.",
     setPinch: "Point the phone at it, then tap.", pinch: "Tap each one. Leave the broken ones.", pinchOther: "Tap each one. Leave the broken ones.",
     stop: "Put the phone down and sit back.",
@@ -66,12 +69,14 @@ const other: Record<Exclude<Lang, "en">, XrText> = {
     setHold: "Mírala sin moverte.", setRaise: "Levanta una mano y pellizca. O mírala sin moverte.", startHold: "Mira «Empezar» sin moverte.", startRaise: "Levanta una mano y pellizca «Empezar». O míralo sin moverte.",
     choose: "¿Qué ponemos hoy en la mesa?", theirs: "Tu terapeuta eligió esta ronda.", go: "Empezar", miss: "Se le escapa",
     whole: "Busca los enteros.", broken: "Deja los rotos.", ok: "Entendido",
+    tryPinch: "Prueba: pellizca el que está entero.", tryPull: "Prueba: apunta al que está entero y aprieta el gatillo.", tryHold: "Prueba: mira el que está entero sin moverte.",
     pinch: "Pellizca cada una. Deja las rotas.", pinchOther: "Pellizca cada uno. Deja los rotos.",
     pull: "Apunta a cada una y aprieta el gatillo.", pullOther: "Apunta a cada uno y aprieta el gatillo.",
     hold: "Mira cada una sin moverte.", holdOther: "Mira cada uno sin moverte.", end: "Terminar",
-    good: "Bien", stop: "Quítate el visor y apóyate en el respaldo.", stopB: "Primero, descansa.",
+    good: "Bien", stop: "Quítate el visor y apóyate en el respaldo.", stopB: "Primero, descansa.", rise: "Quédate en la silla dos minutos.", riseB: "Después, levántate despacio.",
     enough: "Listo", thanks: "Gracias por decirlo. Ahora descansa.", rest: "Ya van diez minutos. Hora de descansar.",
     phone: {
+      tryPinch: "Prueba: toca el que está entero.",
       start: "Empezar con la cámara", opening: "Abriendo la cámara…", testing: "Todavía estamos probando esta versión. Funciona en un simulador, y le falta la primera prueba en un teléfono real.",
       setPinch: "Apunta con el teléfono y toca.", pinch: "Toca cada una. Deja las rotas.", pinchOther: "Toca cada uno. Deja los rotos.",
       stop: "Deja el teléfono y apóyate en el respaldo.",
@@ -90,12 +95,14 @@ const other: Record<Exclude<Lang, "en">, XrText> = {
     setHold: "Regardez-la sans bouger.", setRaise: "Levez une main et pincez. Ou regardez-la sans bouger.", startHold: "Regardez « Commencer » sans bouger.", startRaise: "Levez une main et pincez « Commencer ». Ou regardez-le sans bouger.",
     choose: "Que met-on sur la table ?", theirs: "Votre thérapeute a choisi cette séance.", go: "Commencer", miss: "Côté oublié",
     whole: "Trouvez les entiers.", broken: "Laissez les abîmés.", ok: "C’est compris",
+    tryPinch: "À vous : pincez celui qui est entier.", tryPull: "À vous : visez celui qui est entier et appuyez sur la gâchette.", tryHold: "À vous : regardez celui qui est entier sans bouger.",
     pinch: "Pincez-les une à une. Laissez les cassées.", pinchOther: "Pincez-les un à un. Laissez les abîmés.",
     pull: "Visez chacune et appuyez sur la gâchette.", pullOther: "Visez chacun et appuyez sur la gâchette.",
     hold: "Regardez chacune sans bouger.", holdOther: "Regardez chacun sans bouger.", end: "Terminer",
-    good: "Bien", stop: "Retirez le casque et adossez-vous.", stopB: "D’abord, reposez-vous.",
+    good: "Bien", stop: "Retirez le casque et adossez-vous.", stopB: "D’abord, reposez-vous.", rise: "Restez deux minutes sur votre chaise.", riseB: "Puis levez-vous doucement.",
     enough: "Terminé", thanks: "Merci de l’avoir dit. Reposez-vous maintenant.", rest: "Dix minutes déjà. C’est l’heure d’une pause.",
     phone: {
+      tryPinch: "À vous : touchez celui qui est entier.",
       start: "Commencer avec la caméra", opening: "La caméra s’ouvre…", testing: "Nous testons encore cette version. Elle marche dans un simulateur, et attend son premier essai sur un vrai téléphone.",
       setPinch: "Visez-la avec le téléphone, puis touchez.", pinch: "Touchez-les une à une. Laissez les cassées.", pinchOther: "Touchez-les un à un. Laissez les abîmés.",
       stop: "Posez le téléphone et adossez-vous.",
@@ -114,12 +121,14 @@ const other: Record<Exclude<Lang, "en">, XrText> = {
     setHold: "Olhe para ela sem se mexer.", setRaise: "Levante a mão e pince. Ou olhe para ela sem se mexer.", startHold: "Olhe para “Começar” sem se mexer.", startRaise: "Levante a mão e pince “Começar”. Ou olhe para ele sem se mexer.",
     choose: "O que vai à mesa hoje?", theirs: "Seu terapeuta escolheu esta rodada.", go: "Começar", miss: "Lado que escapa",
     whole: "Encontre os inteiros.", broken: "Deixe os quebrados.", ok: "Entendi",
+    tryPinch: "Experimente: pince o que está inteiro.", tryPull: "Experimente: aponte para o que está inteiro e aperte o gatilho.", tryHold: "Experimente: olhe para o que está inteiro sem se mexer.",
     pinch: "Pince cada uma. Deixe as quebradas.", pinchOther: "Pince cada um. Deixe os quebrados.",
     pull: "Aponte para cada uma e aperte o gatilho.", pullOther: "Aponte para cada um e aperte o gatilho.",
     hold: "Olhe para cada uma sem se mexer.", holdOther: "Olhe para cada um sem se mexer.", end: "Terminar",
-    good: "Bem", stop: "Tire o headset e encoste-se.", stopB: "Primeiro, descanse.",
+    good: "Bem", stop: "Tire o headset e encoste-se.", stopB: "Primeiro, descanse.", rise: "Fique na cadeira por dois minutos.", riseB: "Depois, levante-se devagar.",
     enough: "Pronto", thanks: "Obrigado por contar. Agora descanse.", rest: "Já são dez minutos. Hora de descansar.",
     phone: {
+      tryPinch: "Experimente: toque no que está inteiro.",
       start: "Começar com a câmera", opening: "Abrindo a câmera…", testing: "Ainda estamos testando esta versão. Ela funciona em um simulador, e falta o primeiro teste em um celular de verdade.",
       setPinch: "Aponte o celular para ela e toque.", pinch: "Toque em cada uma. Deixe as quebradas.", pinchOther: "Toque em cada um. Deixe os quebrados.",
       stop: "Deixe o celular de lado e encoste-se.",
@@ -138,12 +147,14 @@ const other: Record<Exclude<Lang, "en">, XrText> = {
     setHold: "उसे देखिए और स्थिर रहिए।", setRaise: "हाथ उठाकर चुटकी बनाइए। या मेज़ को देखिए और स्थिर रहिए।", startHold: "“शुरू करें” को देखिए और स्थिर रहिए।", startRaise: "हाथ उठाकर “शुरू करें” पर चुटकी बनाइए। या उसे देखिए और स्थिर रहिए।",
     choose: "आज मेज़ पर क्या रखें?", theirs: "यह राउंड आपके थेरेपिस्ट ने चुना है।", go: "शुरू करें", miss: "छूटती तरफ़",
     whole: "साबुत वाले ढूँढिए।", broken: "टूटे हुए छोड़ दीजिए।", ok: "समझ गए",
+    tryPinch: "कोशिश कीजिए: साबुत वाले पर चुटकी बनाइए।", tryPull: "कोशिश कीजिए: साबुत वाले की तरफ़ कीजिए और ट्रिगर दबाइए।", tryHold: "कोशिश कीजिए: साबुत वाले को देखिए और स्थिर रहिए।",
     pinch: "हर एक पर चुटकी बनाइए। टूटे हुए छोड़ दीजिए।", pinchOther: "हर एक पर चुटकी बनाइए। टूटे हुए छोड़ दीजिए।",
     pull: "हर एक की तरफ़ कीजिए और ट्रिगर दबाइए।", pullOther: "हर एक की तरफ़ कीजिए और ट्रिगर दबाइए।",
     hold: "हर एक को देखिए और स्थिर रहिए।", holdOther: "हर एक को देखिए और स्थिर रहिए।", end: "ख़त्म करें",
-    good: "ठीक", stop: "हेडसेट उतारिए और टेक लगाकर बैठिए।", stopB: "पहले आराम कीजिए।",
+    good: "ठीक", stop: "हेडसेट उतारिए और टेक लगाकर बैठिए।", stopB: "पहले आराम कीजिए।", rise: "दो मिनट बैठे रहिए।", riseB: "फिर धीरे-धीरे उठिए।",
     enough: "बस", thanks: "बताने के लिए शुक्रिया। अब आराम कीजिए।", rest: "दस मिनट हो गए। अब थोड़ा आराम।",
     phone: {
+      tryPinch: "कोशिश कीजिए: साबुत वाले को छूइए।",
       start: "कैमरे से शुरू करें", opening: "कैमरा खुल रहा है…", testing: "इस रूप की जाँच अभी चल रही है। यह सिम्युलेटर में चलता है, असली फ़ोन पर पहला टेस्ट बाक़ी है।",
       setPinch: "फ़ोन को मेज़ की तरफ़ कीजिए, फिर छूइए।", pinch: "हर एक को छूइए। टूटे हुए छोड़ दीजिए।", pinchOther: "हर एक को छूइए। टूटे हुए छोड़ दीजिए।",
       stop: "फ़ोन रख दीजिए और टेक लगाकर बैठिए।",

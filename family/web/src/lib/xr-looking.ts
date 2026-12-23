@@ -46,7 +46,8 @@ export class Looking {
     if (was === "chosen" || was === "only" || was === "slow") return false;
     const waited = t - Math.max(since, this.pressedAt, this.cameAt), alone = !any && !eyes;
     const first = this.pressedAt < 0 && (screen === "place" || (!own && (screen === "choose" || screen === "see")));
-    const back = this.helped && (screen === "round" ? this.pressedAt < since && waited > ROUND_S : buttons && waited > OFFER_S);
+    // In the lesson too, to anyone the whole one stays dark for: it's there to find that out before a round.
+    const back = screen === "learn" ? this.pressedAt < since && waited > (this.helped ? OFFER_S : ROUND_S) : this.helped && (screen === "round" ? this.pressedAt < since && waited > ROUND_S : buttons && waited > OFFER_S);
     if (was === "unseen" && !alone) this.why = "seen";
     else if (first && head && !any) this.why = "only";
     else if (first && !was && alone && waited > ALONE_S) this.why = "unseen";

@@ -1,6 +1,6 @@
 // What's on the table today: the five things stand on felt mats in a shallow arc, big enough to know from across a room.
 // The chosen one rises off its mat, turns slowly, and has its name in front of it. When a therapist has chosen the round,
-// only the thing this device uses stands there. Before the first round, the lesson: a whole one, lit, and a broken one.
+// only the thing this device uses stands there. Before the first round, the lesson: a whole one and a broken one, to try.
 import { THEMES, type Side, type Theme } from "../../../../../../Assets/Scripts/Core/PurnaTypes";
 import { pxPerCm, typeFor } from "@/lib/xr-size";
 import { catching } from "../table/motion";
@@ -118,9 +118,13 @@ export class Choosing {
   }
 }
 
-/** The rule, shown once for whatever is on the table: the whole one on the side they notice, lit, and a broken one. */
-const LESSON = 15.5, ASIDE = 17;
+/** The rule, shown once for whatever is on the table: the whole one on the side they notice, and a broken one. Then they try
+ *  it, because picking something in a headset is the hard part for many people, not searching (docs/17-IN-A-HEADSET.md): the
+ *  whole one lights, and the broken one ticks and stays as it is, the same as in a round. */
+const LESSON = 15.5, ASIDE = 17, RULE = ["rule:whole", "rule:broken"];
 export class Lesson {
+  /** When the whole one was picked (seconds), or -1. */
+  picked = -1;
   private theme: Theme = "lamps";
   get tops() { return [highest(this.theme, LESSON * this.k, REST, 0)]; }
   private get k() { return closeness(this.s); }
@@ -131,6 +135,7 @@ export class Lesson {
     const { k } = this, way = noticed(side), big = LESSON * k, up = this.s.calm ? REST : -big;
     const whole = { ...thing(theme, null, ASIDE * k * way, 0, big), lift: up }, broken = { ...thing(theme, side === "R" ? "L" : "R", -ASIDE * k * way, 0, big), lift: up };
     this.theme = theme;
+    this.picked = -1;
     this.things = [whole, broken];
     whole.among = broken.among = true;            // the lesson shows what a round will
     this.mats = this.things.map((q) => ({ ...thing("mat", null, q.x, q.z, big * 1.32), seen: 0 }));
@@ -140,14 +145,21 @@ export class Lesson {
     this.since = t;
   }
   hide(t: number) { if (this.on) { this.on = false; this.since = t; } }
-  update(t: number, dt: number) {
+  reach(each: Touch) { if (this.on) this.things.forEach((it, i) => each(RULE[i], it.x, REST + it.size * 0.25, it.z, it.size * 0.55)); }
+  press(id: string, t: number) {
+    const i = RULE.indexOf(id), it = this.things[i];
+    if (!it) return;
+    if (i) { it.rocked = t; this.s.sound.tick(it.x, it.z); } else if (this.picked < 0) { this.picked = t; this.s.sound.light(it.x, it.z); }
+  }
+  update(t: number, dt: number, pointed: ReadonlySet<string>) {
     if (!this.things.length) return;
     const s = t - this.since, { calm } = this.s;
     for (let i = 0; i < 2; i++) {
       const it = this.things[i];
       if (calm) it.seen = toward(it.seen, this.on ? 1 : 0, dt / 0.3);
       else it.lift = this.on ? REST - (LESSON + REST) * (1 - settle(s / 0.42)) : toward(it.lift, -LESSON * 1.2, dt * 46);
-      if (i === 0) it.lit = this.on && s > 0.5 ? (calm ? 1 : catching(s - 0.5)) : toward(it.lit, 0, dt / 0.2);
+      if (i === 0) it.lit = this.on && this.picked >= 0 ? (calm ? 1 : catching(t - this.picked + 0.02)) : toward(it.lit, 0, dt / 0.2);
+      it.over = this.on && pointed.has(RULE[i]);
       this.mats[i].seen = toward(this.mats[i].seen, this.on ? 1 : 0, dt / 0.3);
       under(this.shades[i], this.mats[i]).fade(this.on ? 0.6 : 0, dt, 0.3);
     }

@@ -75,7 +75,7 @@ describe("xrSupport", () => {
     expect(o.lang).toBe("en");
     expect(o.set().aloud).toBe(true);
     const { kept } = play(o, 3, 0);
-    for (const line of [w.place, w.placeHow, w.placePull, w.placeOutline, w.placeOutlinePull, w.placeHold, w.placeRaise, w.startHold, w.startRaise, w.choose, w.theirs, w.whole, w.broken, ...Object.values(w.find), ...(["pinch", "trigger", "look"] as const).flatMap((by) => [w.how("lamps", by), w.how("cups", by)]), w.feel, w.good, w.tired, w.dizzy, w.stop, w.stopB, w.thanks, w.rest, ...w.resultAloud(kept)]) expect(said, line).toContain(line);
+    for (const line of [w.place, w.placeHow, w.placePull, w.placeOutline, w.placeOutlinePull, w.placeHold, w.placeRaise, w.startHold, w.startRaise, w.choose, w.theirs, w.whole, w.broken, w.rise, w.riseB, ...(["pinch", "trigger", "look"] as const).map((by) => w.tryIt(by)), ...Object.values(w.find), ...(["pinch", "trigger", "look"] as const).flatMap((by) => [w.how("lamps", by), w.how("cups", by)]), w.feel, w.good, w.tired, w.dizzy, w.stop, w.stopB, w.thanks, w.rest, ...w.resultAloud(kept)]) expect(said, line).toContain(line);
   });
 
   it("stays quiet in there when reading aloud is switched off", async () => {
@@ -113,6 +113,7 @@ describe("an Android phone, held up to the table", () => {
     const { words } = headset.given!;
     expect(words.placeHow).toBe("Point the phone at it, then tap.");
     expect(words.how("lamps", "pinch")).toBe("Tap each one. Leave the broken ones.");
+    expect(words.tryIt("pinch")).toBe("Try it. Tap the whole one.");
     expect(document.getElementById("xr-setup")?.textContent ?? "").not.toMatch(/pinch|headset/i);
   });
 });

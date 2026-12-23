@@ -30,11 +30,11 @@ export interface XrWords {
   place: string; placeHow: string; placePull: string; placeOutline: string; placeOutlinePull: string; placeHold: string; placeRaise: string;
   /** The words that offer looking where the first thing to press is Start. */ startHold: string; startRaise: string;
   choose: string; theirs: string; /** Before a check: what it is, in place of "What's on the table today?", and its own word for Finish. */ check: { title: string; line: string; aloud: string[]; done: string }; start: string; miss: string; left: string; right: string; names: Record<Theme, string>;
-  whole: string; broken: string; ok: string;
+  whole: string; broken: string; /** Under the two, until the whole one has been picked. */ tryIt: (by: By) => string; ok: string;
   find: Record<Theme, string>; how: (theme: Theme, by: By) => string;
   bell: (from: Side) => string; bellAhead: string; light: (from: Side) => string;
   paused: string; on: string; end: string;
-  feel: string; good: string; tired: string; dizzy: string; stop: string; stopB: string;
+  feel: string; good: string; tired: string; dizzy: string; stop: string; stopB: string; rise: string; riseB: string;
   /** The one plain sentence a round comes to, and a count: "2 of 6". */
   result: (s: SessionJson) => string; resultAloud: (s: SessionJson) => string[]; count: (found: number, of: number) => string;
   again: string; done: string; thanks: string; rest: string;
