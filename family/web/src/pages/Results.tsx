@@ -203,13 +203,13 @@ export function Results() {
             <H2 id="yourself-h">Do it yourself</H2>
             <Lede className="mt-6">Every number on this page comes out of one script, and the same code writes the same numbers every time. Part of it is played again on every change to Purna, and compared.</Lede>
             <div className="mt-9 flex flex-wrap gap-3">
-              <Button asChild size="xl"><a href="/data/purna-simulated-rounds.csv" download>The rounds, as CSV</a></Button>
-              <Button asChild size="xl" variant="outline"><a href="/data/results.json" download>The results, as JSON</a></Button>
+              <Button asChild size="xl"><a href="/data/purna-simulated-rounds.csv" download>The rounds (CSV)</a></Button>
+              <Button asChild size="xl" variant="outline"><a href="/data/results.json" download>The results (JSON)</a></Button>
             </div>
           </div>
           <div className="flex flex-col gap-6 text-[19px]">
-            <p className="m-0 max-w-[60ch]">The CSV has {num(DATA.rows)} rounds, one to a row, and the first column of each says <i>simulated</i>: all five players on {num(TABLES)} tables, {FAMILIES} families in whom nothing changed, the same families with a reach that grew by 10 cm, and {num(TABLES)} players who did a check twice.</p>
-            <p className="m-0 max-w-[60ch]">Know a better rule for “more” and “less”? This is the file to try it on. How far each player really looked that day is in it.</p>
+            <p className="m-0 max-w-[60ch]">The CSV is {(DATA.bytes / 1e6).toFixed(1)} MB: {num(DATA.rows)} rounds, one to a row, and the first column of each says <i>simulated</i>. In it are all five players on {num(TABLES)} tables, {FAMILIES} families in whom nothing changed, the same families with a reach that grew by 10 cm, and {num(TABLES)} players who did a check twice.</p>
+            <p className="m-0 max-w-[60ch]">Know a better rule for “more” and “less”? This is the file to try it on. How far each player really looked that day is in it, and it’s yours to use, <a href={`${REPO}/blob/main/LICENSE`}>under the MIT licence</a>.</p>
             <pre className="m-0 rounded-3xl bg-[#2a1140] p-6 text-[17px] leading-[1.6] whitespace-pre-wrap text-white [overflow-wrap:anywhere]"><code>{`git clone ${REPO}\ncd purna/tools && npm ci && npm test\ncd ../family && npm ci && npm run results`}</code></pre>
             <p className="m-0 max-w-[60ch] text-[18px] text-muted-foreground">The last line plays every round again and takes a few minutes. The code: <a href={`${REPO}/blob/main/tools/test/bench.ts`}>the players</a>, <a href={`${REPO}/blob/main/family/scripts/results.ts`}>the script</a>, <a href={`${REPO}/blob/main/family/web/src/lib/findings.ts`}>the rules</a>. And <a href="/docs/results">the written record</a> of our other tests.</p>
           </div>

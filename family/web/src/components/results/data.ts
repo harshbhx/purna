@@ -38,7 +38,7 @@ export interface Change {
   findings: number[]; anyFinding: number;
 }
 export interface Results {
-  source: string; /** Rounds in all, and rows in the CSV. */ played: number; rows: number;
+  source: string; /** Rounds in all; rows in the CSV, and its size. */ played: number; rows: number; bytes: number;
   /** Things on the table: across, along (cm, minus is left and far), and 0 whole, 1 broken on its left, 2 on its right. */
   five: { table: number; items: [number, number, 0 | 1 | 2][]; players: Five<Seen> };
   spread: Spread[];

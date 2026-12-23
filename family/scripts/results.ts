@@ -266,12 +266,12 @@ function play(): { results: Results; csv: string } {
   });
 
   const items = all.healthy[table - 1].near.items.map((i): [number, number, 0 | 1 | 2] => [i.x, i.u, i.kind === "whole" ? 0 : i.chip === "L" ? 1 : 2]);
-  const results: Results = {
-    source: "simulated", played, rows: rows.length - 1,
+  const csv = rows.join("\n") + "\n", results: Results = {
+    source: "simulated", played, rows: rows.length - 1, bytes: Buffer.byteLength(csv),
     five: { table, items, players: PLAYERS.map((p) => seen(p, table)) },
     spread, apart, mild, check: { forms, places, again, several }, said: { ids: KINDS.map(([id]) => id), players: said }, change,
   };
-  return { results, csv: rows.join("\n") + "\n" };
+  return { results, csv };
 }
 
 /** One line for each part, so that a change shows where it is. */

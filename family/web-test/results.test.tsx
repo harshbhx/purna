@@ -1,7 +1,7 @@
 // /results: the numbers on the page are what the engine and the rules still do, the words agree with the numbers, every
 // picture says it's simulated, and the two files to download are there and say the same.
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 import { SiteProvider } from "@/components/site/site";
@@ -255,6 +255,7 @@ describe("the page", () => {
     const files = [...document.querySelectorAll<HTMLAnchorElement>("#yourself a[download]")].map((a) => a.getAttribute("href")!);
     expect(files).toEqual(["/data/purna-simulated-rounds.csv", "/data/results.json"]);
     for (const f of files) expect(existsSync(join(pub, f)), f).toBe(true);
+    expect(statSync(join(pub, files[0])).size).toBe(DATA.bytes);
     const scripts = (dir: string) => JSON.parse(readFileSync(join(process.cwd(), dir, "package.json"), "utf8")).scripts;
     expect(document.querySelector("#yourself pre")!.textContent).toContain("npm run results");
     expect(scripts(".").results && scripts("../tools").test).toBeTruthy();
