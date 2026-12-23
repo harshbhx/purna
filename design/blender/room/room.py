@@ -390,6 +390,43 @@ def joined(name, tag="room"):
 
 
 # ====================================================================================================================
+# what the headset gets: one picture with everything in it, and a cast to hang it on
+def cast(most=5200):
+    """web/room.bin: the walls, the floor and what stands there, as a net of triangles at the distance the eyes had from each point. A
+    picture on a ball puts a floor that's a metre down twenty metres away, because that's what the two eyes say; on this it lies where
+    it is. Fine all over first, then as few triangles as keep its shape. Starts with what the picture needs to be read (web/src/
+    components/purna/xr/room.ts): WARP and OUT, then how many points and corners; then the points in millimetres, x right, y up, z back."""
+    z = np.load(WORK / "look.npz"); P = z["P"].astype(np.float32) - np.array([0, 0, EYES], np.float32); a = z["a"].astype(np.float32); h, w = a.shape; v, u = np.meshgrid((np.arange(h) + 0.5) / h, (np.arange(w) + 0.5) / w, indexing="ij"); el, az = (0.5 - v) * np.pi, (u - 0.5) * 2 * np.pi; d = np.stack([np.cos(el) * np.sin(az), np.cos(el) * np.cos(az), np.sin(el)], -1)
+    r = np.where(a < 0.5, (AHEAD + 17) / np.maximum(d[..., 1], 0.2), np.linalg.norm(P, axis=-1)); r = ndimage.median_filter(r, 3, mode="nearest"); n, m = 260, 130; i, j = np.meshgrid(np.arange(1, m), np.arange(n), indexing="ij"); e, q = (0.5 - i / m) * np.pi, (j / n - 0.5) * 2 * np.pi; D = np.stack([np.cos(e) * np.sin(q), np.cos(e) * np.cos(q), np.sin(e)], -1); near = r[np.clip((i / m * h).astype(int), 0, h - 1), (j / n * w).astype(int) % w]
+    V = np.concatenate([[[0, 0, r[0].mean()]], (D * near[..., None]).reshape(-1, 3), [[0, 0, -r[-1].mean()]]]); at_ = lambda i, j: 1 + (i - 1) * n + j % n; F = [(0, at_(1, j), at_(1, j + 1)) for j in range(n)] + [(at_(i, j), at_(i + 1, j), at_(i + 1, j + 1), at_(i, j + 1)) for i in range(1, m - 1) for j in range(n)] + [(len(V) - 1, at_(m - 1, j + 1), at_(m - 1, j)) for j in range(n)]
+    bpy.ops.wm.read_factory_settings(use_empty=True); me = bpy.data.meshes.new("cast"); me.from_pydata([tuple(float(c) for c in p) for p in V], [], F); o = bpy.data.objects.new("cast", me); bpy.context.scene.collection.objects.link(o); t = o.modifiers.new("t", "TRIANGULATE"); k = o.modifiers.new("fewer", "DECIMATE"); k.ratio = most / (2 * n * (m - 1)); g = bpy.context.evaluated_depsgraph_get(); q = o.evaluated_get(g).to_mesh(); V, T = np.array([v.co[:] for v in q.vertices]), np.array([f.vertices[:] for f in q.polygons])
+    from mathutils.bvhtree import BVHTree
+    tree = BVHTree.FromPolygons([tuple(v) for v in V], [tuple(int(c) for c in f) for f in T]); rng = np.random.default_rng(2); ys, xs = rng.integers(0, h, 9000), rng.integers(0, w, 9000); keep = rng.uniform(0, 1, 9000) < np.cos(el[ys, xs]); ys, xs = ys[keep], xs[keep]; hit = np.array([(tree.ray_cast(Vector((0, 0, 0)), Vector(d[y, x]))[3] or np.nan) for y, x in zip(ys, xs)]); off = np.degrees(6.3 * np.abs(1 / hit - 1 / r[ys, xs])); print(f"cast: {len(V)} points, {len(T)} triangles; how far the two eyes would be off, in degrees: half under {np.nanmedian(off):.3f}, 95 in 100 under {np.nanpercentile(off, 95):.3f}; holes: {int(np.isnan(hit).sum())}", flush=True)
+    M = np.round(np.stack([V[:, 0], V[:, 2], -V[:, 1]], 1) * 10).astype("<i2"); (WEB / "room.bin").write_bytes(np.array([WARP, *OUT], "<f4").tobytes() + np.array([len(M), T.size], "<u4").tobytes() + M.tobytes() + b"\0" * (M.size % 2 * 2) + T.astype("<u2").tobytes()); print(WEB / "room.bin", (WEB / "room.bin").stat().st_size, "bytes", flush=True)
+
+def side(name, tag="room", mix=None):
+    """One side as it will be seen, toned, with nothing where the garden is: FACE x FACE x 4, the way the graphics card wants it."""
+    z = joined(name, tag); c = mixed({n: z[n].astype(np.float32) for n in LIGHTS}, mix); a = np.clip(z["a"].astype(np.float32), 0, 1); n = FACES[name][3]; o = np.concatenate([tone(c / np.maximum(a, 1e-3)[..., None]) * a[..., None], a[..., None]], -1).astype(np.float32); box_ = (PAST, PAST, PAST + n, PAST + n)
+    o = np.stack([np.asarray(Image.fromarray(o[..., i], "F").resize((FACE, FACE), Image.BICUBIC, box_)) for i in range(4)], -1).clip(0, 1); return o[::-1] if name in ("above", "below") else o[:, ::-1]
+
+def all_round(cube, garden_, W=2048):
+    """The packed sides opened out again into one flat picture, looked up the way the headset does it."""
+    H_ = W // 2; v, u = np.meshgrid((np.arange(H_) + 0.5) / H_, (np.arange(W) + 0.5) / W, indexing="ij"); el, az = (0.5 - v) * np.pi, (u - 0.5) * 2 * np.pi; x, y, z = np.cos(el) * np.sin(az), np.sin(el), -np.cos(el) * np.cos(az); f = z < 0; z_ = np.where(f, z * WARP, z); m = np.argmax(np.abs(np.stack([x, y, z_], -1)), -1); big = np.take_along_axis(np.stack([x, y, z_], -1), m[..., None], -1)[..., 0]; k = m * 2 + (big < 0); q = np.abs(big)
+    s = np.choose(k, [-z_, z_, x, x, x, -x]) / q; t = np.choose(k, [-y, -y, z_, -z_, -y, -y]) / q; o = np.zeros((H_, W, 4), np.float32)
+    for i in range(6): on = k == i; o[on] = np.stack([ndimage.map_coordinates(cube[i][..., c], [(t[on] + 1) / 2 * FACE - 0.5, (s[on] + 1) / 2 * FACE - 0.5], order=1, mode="nearest") for c in range(4)], -1)
+    kk, lo, hi = OUT; g = np.stack([ndimage.map_coordinates(garden_[..., c], [(hi - y / np.maximum(-z, 1e-3)) / (hi - lo) * garden_.shape[0] - 0.5, (x / np.maximum(-z, 1e-3) / kk + 1) / 2 * garden_.shape[1] - 0.5], order=1, mode="nearest") for c in range(3)], -1); return o[..., :3] + (1 - o[..., 3:]) * g * f[..., None]
+
+def develop(tag="room"):
+    """web/room.avif and room.webp: the six sides one under another and the garden below them. Colours are kept as their square roots: the
+    dark half of this picture gets twice the steps that way, and a shadow on a wall doesn't break into bands."""
+    keep = WORK / "garden.npy"
+    if not keep.exists() or flag("--garden"): np.save(keep, garden())
+    g = tone(np.load(keep) * GARDEN).astype(np.float32); cube = [side(n, tag) for n in ORDER]; flat = all_round(cube, g); weigh(flat, "room"); Image.fromarray((flat * 255 + 0.5).astype(np.uint8)).save(LOOK / "all-round.jpg", quality=93); views(flat, "all-round-views"); rng = np.random.default_rng(3)
+    whole = np.concatenate(cube + [np.concatenate([g, np.ones_like(g[..., :1])], -1)], 0); del cube; whole[..., :3] = np.sqrt(np.maximum(whole[..., :3], 0)); im = Image.fromarray(np.clip(whole * 255 + rng.uniform(0, 1, (*whole.shape[:2], 1)), 0, 255).astype(np.uint8), "RGBA"); im.save(WORK / "room.png", compress_level=1)
+    im.save(WEB / "room.avif", quality=int(arg("--avif", 62)), alpha_quality=80, speed=4, subsampling="4:4:4"); im.save(WEB / "room.webp", quality=int(arg("--webp", 80)), alpha_quality=80, method=5); print(im.size, {f: f"{(WEB / f).stat().st_size / 1000:.0f} kB" for f in ("room.avif", "room.webp", "room.bin") if (WEB / f).exists()}, flush=True)
+
+
+# ====================================================================================================================
 # the scene, the camera and the light that's kept
 def scene():
     bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; r, cy = sc.render, sc.cycles; r.engine = "CYCLES"; H.MADE.clear(); H._mats.clear(); cy.device = "CPU"; r.threads_mode = "FIXED"; r.threads = int(arg("--threads", 1)); r.use_persistent_data = True; r.film_transparent = True; r.resolution_percentage = 100
@@ -453,3 +490,5 @@ def show(mix=None, name="room", garden_=None):
 if __name__ == "__main__":
     if flag("--look"): look()
     if flag("--render"): render()
+    if flag("--cast"): cast()
+    if flag("--develop"): develop(arg("--tag", "room"))
