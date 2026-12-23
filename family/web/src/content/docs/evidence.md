@@ -30,7 +30,7 @@ Spatial neglect is common after a stroke on the right side of the brain: people 
 
 | Finding | Source | What Purna does with it |
 |---|---|---|
-| Visual scanning training improves visual scanning | [NCBI Bookshelf](https://www.ncbi.nlm.nih.gov/books/NBK585577/) | The core task is a scanning search |
+| Visual scanning training may improve visual scanning. A handbook says it does, on weak evidence; seven small trials with 142 people, put together, showed no clear gain on tests of neglect | [NCBI Bookshelf](https://www.ncbi.nlm.nih.gov/books/NBK585577/), [Cochrane review](https://pmc.ncbi.nlm.nih.gov/articles/PMC8247630/table/CD003586-tbl-0001) | The core task is a scanning search, and nothing here promises more |
 | Whether neglect therapies improve independence in daily life is very uncertain | [Cochrane review](https://pmc.ncbi.nlm.nih.gov/articles/PMC8247630/) | Purna says "practice", never "treatment", and every result says "not a diagnosis" |
 | A sound from the missed side helped people with neglect look there, as long as their hearing wasn't affected too | [Kaufmann, Cazzoli et al., 2022](https://doi.org/10.1016/j.cortex.2021.12.009) | The bell comes from the missed side, and a sound check says whether it can be trusted |
 | Showing patients where they looked during search improved neglect and self-awareness more than usual occupational therapy in a crossover study | [Kobe University thesis](https://da.lib.kobe-u.ac.jp/da/kernel/D1008330/D1008330.pdf) | The replay and the attention map |
