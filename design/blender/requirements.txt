@@ -1,0 +1,9 @@
+bpy==5.3.0
+numpy
+scipy
+scikit-image
+pillow
+fonttools
+brotli
+embreex
+manifold3d
