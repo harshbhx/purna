@@ -45,7 +45,7 @@ const SAYS: Record<MeasureId, ReactNode> = {
   left: "Catches whoever misses the left, until all they miss is the far edge.",
   right: "The same, for whoever misses the right.",
   coc: "How far the finds lean to one side, as a single number. It catches both.",
-  gapLeft: "The only one that sees somebody who misses the left of each thing.",
+  gapLeft: "The only one that catches whoever misses the left of each thing.",
   gapRight: "Nobody stands out, and nobody should. It’s here to be held against the one before.",
   start: <>We built this in, because people with left neglect often <a href="https://doi.org/10.1136/jnnp.73.2.160">start on the right</a>. So it only shows that Purna writes it down.</>,
   turn: "Less far for whoever misses the left. Further for whoever can’t see it, and knows.",
@@ -66,7 +66,7 @@ export function Results() {
   return (
     <SiteFrame english>
       <TableDefs />
-      <PageHead h="What the simulated players show" lede={`Tested so far with simulated players: ${num(DATA.played)} rounds, on the engine everyone uses. They show that the arithmetic works, and what our rules make of it. The first pilot, with people who have neglect, is in preparation.`}
+      <PageHead h="What the simulated players show" lede={`Tested so far only with simulated players: ${num(DATA.played)} rounds, on the engine everyone uses. They show that the arithmetic works, and what our rules make of it. How people search, only people can show. The first pilot with people who have neglect is in preparation.`}
         picture={<figure className="m-0"><Searched items={DATA.five.items} seen={null} id="bare" label="A table seen from above, with twelve whole clay lamps and twelve broken ones on it. None is lit yet." /><figcaption className="mt-4 text-[17px] text-muted-foreground">The table, before anyone sits down. Twelve of these lamps are whole.</figcaption></figure>}>
         <Button asChild size="xl"><a href="#wrong">How often is it wrong?</a></Button>
         <Button asChild size="xl" variant="outline"><a href="#yourself">Get the data</a></Button>
@@ -108,13 +108,13 @@ export function Results() {
         <Apart />
         <p className="m-0 mt-6 text-[17px] text-muted-foreground">Simulated. {num(TABLES)} rounds of each player, out of 100. It’s the area under the ROC curve. For whoever misses the right, the turn and the extra time are the ones to the right.</p>
         <div className="mt-12 grid gap-x-16 gap-y-6 text-[19px] text-muted-foreground lg:grid-cols-2">
-          <p className="m-0 max-w-[56ch]"><B>No number answers every question.</B> What’s found on the left shows neglect of the left ({apart("left", "left")}), and is blind to somebody who misses the left of each thing ({apart("object", "left")}). Only one measure here sees that, and it sees nothing else.</p>
+          <p className="m-0 max-w-[56ch]"><B>No number answers every question.</B> What’s found on the left shows neglect of the left ({apart("left", "left")}), and is blind to somebody who misses the left of each thing ({apart("object", "left")}). Of the nine, only the broken ones with their gap on the left catch that ({apart("object", "gapLeft")}), and they catch nobody else.</p>
           <p className="m-0 max-w-[56ch]"><B>Neglect, or a missing part of the field?</B> Extra time on the left can hardly say ({apart("field", "extra")}). The furthest turn can ({apart("field", "turn")}), but only because we made one player turn further than the other. Whether people do is a question for people.</p>
         </div>
         <H3 className="mt-20">The milder it is, the harder it gets</H3>
-        <p className="m-0 mt-4 mb-10 max-w-[62ch] text-[19px] text-muted-foreground">The first question again, for people who still look some way past the middle by themselves. When all they miss is the far edge, what’s found on the left in one round is right only {outOf100(mildest.right[0])} times in 100. In a check, with more lamps and no hints, it’s {outOf100(mildest.check)}.</p>
+        <p className="m-0 mt-4 mb-10 max-w-[62ch] text-[19px] text-muted-foreground">The first question again, for players who still look some way past the middle by themselves. When all they miss is the far edge, what’s found on the left in one round is right only {outOf100(mildest.right[0])} times in 100. In a check, with more lamps and no hints, it’s {outOf100(mildest.check)}.</p>
         <Milder />
-        <p className="m-0 mt-6 text-[17px] text-muted-foreground">Simulated. About {Math.round(TABLES / 5 / 10) * 10} people in each row, against {num(TABLES)} typical searches.</p>
+        <p className="m-0 mt-6 text-[17px] text-muted-foreground">Simulated. About {Math.round(TABLES / 5 / 10) * 10} players in each row, against {num(TABLES)} typical searches.</p>
       </Panel>
 
       <Section id="check" labelledBy="check-h">
@@ -124,7 +124,7 @@ export function Results() {
         <div className="mt-14 grid items-center gap-x-16 gap-y-9 lg:grid-cols-[1.35fr_1fr]">
           <Places />
           <div>
-            <p className="m-0 max-w-[48ch] text-[20px]">Whichever table people get, their averages stay within {furthestApart < 0.1 ? "a tenth" : furthestApart.toFixed(1)} of a lamp of each other. That’s so for all five players, and on both sides.</p>
+            <p className="m-0 max-w-[48ch] text-[20px]">On all four tables, the averages stay within {furthestApart < 0.1 ? "a tenth" : furthestApart.toFixed(1)} of a lamp of each other. That’s so for all five players, and on both sides.</p>
             <details className="rr-more mt-4"><summary>The averages, table by table</summary><Forms /></details>
           </div>
         </div>
@@ -134,14 +134,14 @@ export function Results() {
             <H3 className="text-foreground">A difference of {inWords(middle.needs)} lamps begins to mean something</H3>
             <p className="m-0 mt-1">No two checks come out quite alike. By chance alone, {by(1)} pairs in 100 differ by a lamp or more, and {by(middle.needs)} by {inWords(middle.needs)} or more.</p>
             <p className="m-0">That rests on how much one day differs from another. We let how far they look go up and down by about {WOBBLE} cm, because then two checks differ as much as two Star Cancellation tests do on paper, done twice within an hour by the same people with neglect: up to {STARS.more} stars more or {STARS.fewer} fewer, of {STARS.of} (<Stars />). If days differ by {WOBBLES[0]} cm it takes {inWords(check.again[0].needs)} lamps, and by {WOBBLES[2]} cm, {inWords(check.again[2].needs)}.</p>
-            <p className="m-0"><B>Three checks are better than one.</B> When people really look 10 cm further, one check before and one after show it {of100(once.noticed[ten])} times in 100. The average of three before and three after shows it {of100(thrice.noticed[ten])} times.</p>
+            <p className="m-0"><B>Three checks are better than one.</B> When a player really looks 10 cm further, one check before and one after show it {of100(once.noticed[ten])} times in 100. The average of three before and three after shows it {of100(thrice.noticed[ten])} times.</p>
           </div>
         </div>
       </Section>
 
       <Panel on="night" id="wrong" labelledBy="wrong-h">
         <H2 id="wrong-h">How often is Purna wrong?</H2>
-        <Lede className="mt-6">From the fourth round on, Purna says whether more is being found on the side they miss. So we made {FAMILIES} families in whom nothing changes, let each play {inWords(ROUNDS)} rounds, and read what they were told.</Lede>
+        <Lede className="mt-6">From the fourth round on, Purna says whether more is being found on the side they miss. So we simulated {FAMILIES} families in whom nothing changes, let each play {inWords(ROUNDS)} rounds, and read what they were told.</Lede>
         <div className="mt-14 grid items-center gap-x-16 gap-y-10 lg:grid-cols-[1.05fr_1fr]">
           <figure className="m-0"><Alarms /><figcaption className="mt-5 text-[17px] text-muted-foreground">Simulated. One dot for each family in whom nothing changed.</figcaption></figure>
           <div className="flex max-w-[54ch] flex-col gap-5 text-[20px]">
@@ -195,7 +195,7 @@ export function Results() {
             </div>
           </div>
           <div className="flex flex-col gap-6 text-[19px]">
-            <p className="m-0 max-w-[60ch]">The CSV has {num(DATA.rows)} rounds, one to a row, and the first column of each says <i>simulated</i>: all five players on {num(TABLES)} tables, {FAMILIES} families in whom nothing changed, the same families with a reach that grew by 10 cm, and {num(TABLES)} people who did a check twice.</p>
+            <p className="m-0 max-w-[60ch]">The CSV has {num(DATA.rows)} rounds, one to a row, and the first column of each says <i>simulated</i>: all five players on {num(TABLES)} tables, {FAMILIES} families in whom nothing changed, the same families with a reach that grew by 10 cm, and {num(TABLES)} players who did a check twice.</p>
             <p className="m-0 max-w-[60ch]">Know a better rule for “more” and “less”? This is the file to try it on. How far each player really looked that day is in it.</p>
             <pre className="m-0 rounded-3xl bg-[#2a1140] p-6 text-[17px] leading-[1.6] whitespace-pre-wrap text-white [overflow-wrap:anywhere]"><code>{`git clone ${REPO}\ncd purna/tools && npm ci && npm test\ncd ../family && npm ci && npm run results`}</code></pre>
             <p className="m-0 max-w-[60ch] text-[18px] text-muted-foreground">The last line plays every round again and takes a few minutes. The code: <a href={`${REPO}/blob/main/tools/test/bench.ts`}>the players</a>, <a href={`${REPO}/blob/main/family/scripts/results.ts`}>the script</a>, <a href={`${REPO}/blob/main/family/web/src/lib/findings.ts`}>the rules</a>. And <a href="/docs/results">the written record</a> of our other tests.</p>

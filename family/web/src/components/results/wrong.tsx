@@ -91,7 +91,7 @@ export function Findings() {
       </table>
       <figcaption className="mt-6 flex max-w-[76ch] flex-wrap items-center gap-x-8 gap-y-2.5 text-[17px] text-muted-foreground">
         <span className="flex items-center gap-3"><span aria-hidden="true" className="ra-disc ra-small ra-0" />True of that player</span><span className="flex items-center gap-3"><span aria-hidden="true" className="ra-disc ra-small rw-ring" />Not true of that player</span>
-        <span className="basis-full">Simulated. {FAMILIES} people of each kind, {SAID_AFTER} rounds each. Out of 100.</span>
+        <span className="basis-full">Simulated. {FAMILIES} players of each kind, {SAID_AFTER} rounds each. Out of 100.</span>
       </figcaption>
     </figure>
   );
