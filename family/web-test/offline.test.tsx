@@ -253,7 +253,7 @@ describe("what's kept for a round (sw.js)", () => {
   it("knows which files belong to one language", () => {
     const chunk = (fileName: string, ...moduleIds: string[]) => [fileName, { type: "chunk", fileName, moduleIds }] as const;
     const bundle = Object.fromEntries([chunk("a/gu-1.js", "/x/web/src/lib/words/gu.ts"), chunk("a/gu-2.js", "/x/web/src/lib/site-text/gu.ts"), chunk("a/i18n.js", "/x/web/src/lib/i18n.ts", "/x/web/src/lib/words/en.ts"), chunk("a/two.js", "/x/web/src/lib/words/es.ts", "/x/web/src/lib/words/fr.ts")]);
-    expect(ownFiles(bundle, [...Object.keys(bundle), "a/mukta-devanagari-400.woff2", "a/gabarito.woff2"])).toEqual({ gu: ["a/gu-1.js", "a/gu-2.js"], hi: ["a/mukta-devanagari-400.woff2"] });
+    expect(ownFiles(bundle, [...Object.keys(bundle), "a/mukta-devanagari-400.woff2", "a/mukta-vaani-gujarati-400.woff2", "a/gabarito.woff2"])).toEqual({ gu: ["a/gu-1.js", "a/gu-2.js", "a/mukta-vaani-gujarati-400.woff2"], hi: ["a/mukta-devanagari-400.woff2"] });
   });
 
   it("lists every file a page can load, now or later, but not the camera's", () => {

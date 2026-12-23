@@ -1,7 +1,7 @@
 /* The few Gujarati letters /pilot shows: the names of the language and of the papers in it. Cut from Mukta Vaani by
    scripts/papers/pilot/print.ts, so a page in English doesn't have to load a whole alphabet for five names. */
 @font-face {
-  font-family: "Mukta Vaani"; font-style: normal; font-display: swap; font-weight: 400 900; unicode-range: U+0A80-0AFF;
+  font-family: "Pilot Vaani"; font-style: normal; font-display: swap; font-weight: 400 900; unicode-range: U+0A80-0AFF;
   src: url("./letters-gu.woff2") format("woff2");
 }
-[data-papers="gu"] [lang="gu"], .seg [lang="gu"] { font-family: "Mukta Vaani", var(--font-sans); }
+[data-papers="gu"] [lang="gu"], .seg [lang="gu"] { font-family: "Pilot Vaani", var(--font-sans); }

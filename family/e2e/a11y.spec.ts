@@ -142,6 +142,16 @@ for (const scheme of ["light", "dark"] as const) {
       }
     });
 
+    test("a round and the example family in Gujarati", async ({ page }) => {
+      await page.goto("/play?lang=gu");
+      await expect(page.locator("html")).toHaveAttribute("lang", "gu");
+      await expect(page.locator("#play-start")).toBeVisible();
+      await scan(page, "a round in Gujarati");
+      await page.goto("/family#example");
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await scan(page, "the example in Gujarati");
+    });
+
     test("the example family in Hindi", async ({ page }) => {
       await page.goto("/family?lang=hi#example");
       await expect(page.locator("html")).toHaveAttribute("lang", "hi");

@@ -1,11 +1,11 @@
 const DAY = 86400000;
 const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
 
-type L = "en" | "hi" | "es" | "fr" | "pt";
-const loc = (lang?: L) => (lang === "hi" ? "hi-IN" : !lang || lang === "en" ? undefined : lang);
-const TODAY: Record<L, [string, string]> = { en: ["Today", "Yesterday"], hi: ["आज", "कल"], es: ["Hoy", "Ayer"], fr: ["Aujourd’hui", "Hier"], pt: ["Hoje", "Ontem"] };
+type L = "en" | "hi" | "gu" | "es" | "fr" | "pt";
+const loc = (lang?: L) => (lang === "hi" || lang === "gu" ? `${lang}-IN` : !lang || lang === "en" ? undefined : lang);
+const TODAY: Record<L, [string, string]> = { en: ["Today", "Yesterday"], hi: ["आज", "कल"], gu: ["આજે", "ગઈ કાલે"], es: ["Hoy", "Ayer"], fr: ["Aujourd’hui", "Hier"], pt: ["Hoje", "Ontem"] };
 
-/** Dates in the chosen language ("hi" the Indian Hindi way); English uses the browser's own locale. */
+/** Dates in the chosen language (Hindi and Gujarati the Indian way); English uses the browser's own locale. */
 export function fmtDate(iso: string, opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" }, lang?: L): string {
   return new Date(iso).toLocaleDateString(loc(lang), opts);
 }

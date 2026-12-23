@@ -75,6 +75,23 @@ test("a round without the internet, saved when it's back", async ({ page, reques
   expect(me.sessions).toHaveLength(10);
 });
 
+test("in the language they picked, words, letters and voice, and nothing of the others", async ({ page }) => {
+  test.setTimeout(120_000);
+  await keepSettings(page, {});
+  await page.goto(`${here}/play?lang=gu`);
+  await ready(page);
+  const kept = await page.evaluate(async () => (await Promise.all((await caches.keys()).map(async (n) => (await (await caches.open(n)).keys()).map((r) => new URL(r.url).pathname)))).flat());
+  expect(kept.filter((p) => /\/(gu|hi|es|fr|pt)-|mukta/.test(p)).map((p) => /\/(gu|hi|es|fr|pt|mukta-[a-z]+-[a-z]+-\d+)/.exec(p)![1]).sort()).toEqual(["gu", "gu", "mukta-vaani-gujarati-400", "mukta-vaani-gujarati-500", "mukta-vaani-gujarati-600"]);
+  expect(new Set(kept.filter((p) => p.startsWith("/voice/")).map((p) => p.split("/")[2]))).toEqual(new Set(["gu"]));
+
+  down = true;
+  relay.closeAllConnections();
+  await page.goto(`${here}/play`);
+  await expect(page.getByRole("heading", { level: 1, name: "આખા દીવા શોધો." })).toBeVisible();
+  await page.getByRole("button", { name: "વાંચી સંભળાવો" }).click();
+  await expect(page.getByRole("button", { name: "વાંચવાનું બંધ કરો" })).toBeVisible();
+});
+
 test("nothing private is kept by it, and the public pages don't ask for it", async ({ page }) => {
   test.setTimeout(90_000);
   await page.goto(`${here}/`);

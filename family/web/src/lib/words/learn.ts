@@ -7,7 +7,7 @@ import { PLAY } from "../play-text";
 import { XR_TEST } from "../xr-test-text";
 import { XR } from "../xr-text";
 
-const LOADERS = { es: () => import("./es"), fr: () => import("./fr"), pt: () => import("./pt"), hi: () => import("./hi") };
+const LOADERS = { es: () => import("./es"), fr: () => import("./fr"), pt: () => import("./pt"), hi: () => import("./hi"), gu: () => import("./gu") };
 
 /** Fetches a language and puts its words in their places. A page does this before it changes its language (components/site). */
 export async function learn(l: Lang): Promise<void> {

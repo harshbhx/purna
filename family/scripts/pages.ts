@@ -36,7 +36,7 @@ export const PAGES: Page[] = [
     file: "index.html", path: "/", title: "Purna: practice for the side they miss after a stroke", drawn: true, card: "home", cardAlt: "Purna. He left half his plate. He wasn’t full.", preload: [{ src: "/media/story/rest", widths: [900, 1700], sizes: "(min-width: 900px) 80vw, 150vw" }],
     description: "After a stroke, many people stop noticing one side of the world. Purna is a few minutes of practice a day, at home, on the phone or laptop you already have. Free.",
     data: [
-      ORG, { "@type": "WebSite", "@id": `${SITE}/#site`, name: "Purna", url: `${SITE}/`, publisher: { "@id": `${SITE}/#purna` }, inLanguage: ["en", "es", "fr", "pt", "hi"] },
+      ORG, { "@type": "WebSite", "@id": `${SITE}/#site`, name: "Purna", url: `${SITE}/`, publisher: { "@id": `${SITE}/#purna` }, inLanguage: ["en", "es", "fr", "pt", "hi", "gu"] },
       { "@type": "WebApplication", name: "Purna", url: `${SITE}/play`, applicationCategory: "HealthApplication", operatingSystem: "Any modern browser", offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, isAccessibleForFree: true, description: "Practice for noticing the side a person misses after a stroke. A practice tool, not a medical device." },
       { "@type": "FAQPage", mainEntity: en.faq.list.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
     ],
@@ -57,7 +57,7 @@ export const PAGES: Page[] = [
     description: "A new sheet every time, for left or right neglect after a stroke: daisies, cups, apples, biscuits or clay lamps, in three sizes. With the key, and what to do beside them.",
     data: [
       crumbs("Practice on paper", "/paper"),
-      { "@type": "LearningResource", name: "Visual scanning worksheets for spatial neglect", url: `${SITE}/paper`, learningResourceType: "Worksheet", isAccessibleForFree: true, inLanguage: ["en", "es", "fr", "pt", "hi"], about: "Spatial neglect after a stroke", provider: ORG, encoding: { "@type": "MediaObject", contentUrl: `${SITE}/print/purna-on-paper.pdf`, encodingFormat: "application/pdf" } },
+      { "@type": "LearningResource", name: "Visual scanning worksheets for spatial neglect", url: `${SITE}/paper`, learningResourceType: "Worksheet", isAccessibleForFree: true, inLanguage: ["en", "es", "fr", "pt", "hi", "gu"], about: "Spatial neglect after a stroke", provider: ORG, encoding: { "@type": "MediaObject", contentUrl: `${SITE}/print/purna-on-paper.pdf`, encodingFormat: "application/pdf" } },
     ],
   },
   { file: "testers.html", path: "/testers", title: "Try Purna with someone over sixty: two pages to print", drawn: true, card: "testers", cardAlt: "Purna. Twenty minutes, and a cup of tea. A cup of tea from above, with thirty dots round it.", description: "Twenty minutes, a cup of tea, and nobody helps. What to say, six things to ask for, and a sheet for what you see. No names, nothing filmed. Free to print.", data: [crumbs("Try it with someone over sixty", "/testers")] },

@@ -13,7 +13,7 @@ const LEAVE_OUT = /facefilter/i;
 /** Fonts for browsers from before 2016. */
 const OLD = /\.woff$/;
 /** The letters only one language is written in. */
-const LETTERS: [RegExp, string][] = [[/mukta-devanagari/, "hi"]];
+const LETTERS: [RegExp, string][] = [[/mukta-devanagari/, "hi"], [/mukta-vaani/, "gu"]];
 
 interface Chunk { type: string; fileName: string; name: string; isEntry?: boolean; imports: string[]; dynamicImports: string[]; moduleIds?: string[]; viteMetadata?: { importedCss: Set<string>; importedAssets: Set<string> } }
 

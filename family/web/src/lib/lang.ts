@@ -1,7 +1,7 @@
 // Which language to show. Purna opens in English for everyone; another language comes only when someone asks for it, and
 // then this device remembers. Kept apart from the words themselves (lib/i18n for the family's screens, lib/site-text for the
 // public pages), so a page that only needs to know the language stays small.
-export type Lang = "en" | "es" | "fr" | "pt" | "hi";
+export type Lang = "en" | "es" | "fr" | "pt" | "hi" | "gu";
 /** The languages offered: each in its own words, and in English for the person helping. */
 export const LANGS: { code: Lang; name: string; english: string }[] = [
   { code: "en", name: "English", english: "English" },
@@ -9,6 +9,7 @@ export const LANGS: { code: Lang; name: string; english: string }[] = [
   { code: "fr", name: "Français", english: "French" },
   { code: "pt", name: "Português", english: "Portuguese" },
   { code: "hi", name: "हिन्दी", english: "Hindi" },
+  { code: "gu", name: "ગુજરાતી", english: "Gujarati" },
 ];
 const KEY = "purna.lang";
 const known = (v: string | null): Lang | null => (LANGS.some((l) => l.code === v) ? (v as Lang) : null);

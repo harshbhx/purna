@@ -297,7 +297,7 @@ test("Purna opens in English whatever the browser speaks, and changes when someo
   await c.close();
 });
 
-for (const lang of ["es", "fr", "pt", "hi"]) {
+for (const lang of ["es", "fr", "pt", "hi", "gu"]) {
   test(`in ${lang}, nothing is cut off on a small phone`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await page.emulateMedia({ reducedMotion: "reduce" });

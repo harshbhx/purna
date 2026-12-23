@@ -11,6 +11,7 @@ const LOADERS: Record<Exclude<Lang, "en">, () => Promise<SiteText>> = {
   fr: () => import("./fr").then((m) => m.fr),
   pt: () => import("./pt").then((m) => m.pt),
   hi: () => import("./hi").then((m) => m.hi),
+  gu: () => import("./gu").then((m) => m.gu),
 };
 
 /** The words in a language; English if that file can't be fetched (offline, or a deploy in between). `learn`: what else the page

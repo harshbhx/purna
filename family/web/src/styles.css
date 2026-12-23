@@ -1,7 +1,7 @@
 @import "tailwindcss";
 /* Type: Gabarito (Naipe Foundry, SIL OFL 1.1) for names, headlines and big numbers: round like the petals of the mark.
    Atkinson Hyperlegible Next and Mono (Braille Institute, SIL OFL 1.1), drawn for people with low vision, for everything
-   people read; Mukta (Ek Type, SIL OFL 1.1) for Devanagari. Bundled by Vite and served from this site; nothing is fetched
+   people read; Mukta and Mukta Vaani (Ek Type, SIL OFL 1.1) for Devanagari and Gujarati. Bundled by Vite and served from this site; nothing is fetched
    from another host. */
 @import "@fontsource-variable/gabarito";
 @import "@fontsource-variable/atkinson-hyperlegible-next";
@@ -9,6 +9,12 @@
 @import "@fontsource/mukta/devanagari-400.css";
 @import "@fontsource/mukta/devanagari-500.css";
 @import "@fontsource/mukta/devanagari-600.css";
+
+/* Gujarati, from @fontsource/mukta-vaani 5.3.1. A file of its own for each weight, and none of them is fetched until a page has a
+   Gujarati letter on it. */
+@font-face { font-family: "Mukta Vaani"; font-style: normal; font-display: swap; font-weight: 400; unicode-range: U+0951-0952, U+0A80-0AFF, U+A830-A839; src: url("./fonts/mukta-vaani-gujarati-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Mukta Vaani"; font-style: normal; font-display: swap; font-weight: 500; unicode-range: U+0951-0952, U+0A80-0AFF, U+A830-A839; src: url("./fonts/mukta-vaani-gujarati-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Mukta Vaani"; font-style: normal; font-display: swap; font-weight: 600; unicode-range: U+0951-0952, U+0A80-0AFF, U+A830-A839; src: url("./fonts/mukta-vaani-gujarati-600-normal.woff2") format("woff2"); }
 
 /* Atkinson draws a slash through its zero, which is right for part numbers and odd in "4 in 10". Figures in running text come
    from Gabarito, the headline face, a hair smaller so they sit level. */
@@ -140,8 +146,8 @@
 }
 
 @theme inline {
-  --font-sans: "Purna Digits", "Atkinson Hyperlegible Next Variable", Mukta, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Gabarito Variable", Mukta, "Atkinson Hyperlegible Next Variable", ui-rounded, ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Purna Digits", "Atkinson Hyperlegible Next Variable", Mukta, "Mukta Vaani", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Gabarito Variable", Mukta, "Mukta Vaani", "Atkinson Hyperlegible Next Variable", ui-rounded, ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Atkinson Hyperlegible Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --font-deva: Mukta, "Atkinson Hyperlegible Next Variable", sans-serif;
   --color-background: var(--background);
@@ -197,9 +203,9 @@
   @media (prefers-reduced-motion: no-preference) { html[data-glide] { scroll-behavior: smooth; } }
   body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); font-size: 18px; line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: clip; }
   h1, h2, h3 { font-family: var(--font-display); font-weight: 750; letter-spacing: -0.015em; line-height: 1.15; }
-  /* Devanagari needs more room between lines, and is never letter-spaced or upper-cased. */
-  :lang(hi) { line-height: 1.7; letter-spacing: 0 !important; text-transform: none !important; }
-  :lang(hi) :is(h1, h2, h3, .display) { line-height: 1.25 !important; font-weight: 600; }
+  /* Devanagari and Gujarati need more room between lines, and are never letter-spaced or upper-cased. */
+  :lang(hi), :lang(gu) { line-height: 1.7; letter-spacing: 0 !important; text-transform: none !important; }
+  :is(:lang(hi), :lang(gu)) :is(h1, h2, h3, .display) { line-height: 1.25 !important; font-weight: 600; }
   a { color: var(--link); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
   :focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
   /* A focused element is never hidden under the sticky header (WCAG 2.2, focus not obscured). */

@@ -44,10 +44,10 @@ export async function drawFlower(petals: Petal[], sentence: string, day: string)
   });
   c.textAlign = "center";
   c.fillStyle = "#fff";
-  c.font = "800 62px 'Gabarito Variable', 'Mukta', sans-serif";
+  c.font = "800 62px 'Gabarito Variable', 'Mukta', 'Mukta Vaani', sans-serif";
   const lines = fit(c, sentence, W - 170);
   lines.forEach((l, i) => c.fillText(l, W / 2, 930 + i * 72));
-  c.font = "400 36px 'Atkinson Hyperlegible Next Variable', 'Mukta', sans-serif";
+  c.font = "400 36px 'Atkinson Hyperlegible Next Variable', 'Mukta', 'Mukta Vaani', sans-serif";
   c.fillStyle = "#d3c4e4";
   c.fillText(day, W / 2, 930 + lines.length * 72 + 14);
   // The mark, the name and the address, along the foot.

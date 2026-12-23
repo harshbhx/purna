@@ -529,7 +529,7 @@ async function getDeviceNext(deviceId: string, env: Env): Promise<Response> {
 // ---------- "tell me when it's ready" ----------
 
 const NOTIFY_DEVICES = ["quest", "specs", "galaxy", "metaglasses"];
-const NOTIFY_LANGS = ["en", "es", "fr", "pt", "hi"];
+const NOTIFY_LANGS = ["en", "es", "fr", "pt", "hi", "gu"];
 
 async function notifyEntry(req: Request, env: Env): Promise<{ email: string; device: string; lang: string }> {
   const ip = callerIp(req);

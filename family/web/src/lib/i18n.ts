@@ -12,7 +12,7 @@ export * from "./lang";
 
 export const LangContext = createContext<Lang>("en");
 export const useLang = () => useContext(LangContext);
-export const locale = (l: Lang) => (l === "hi" ? "hi-IN" : l === "en" ? undefined : l);
+export const locale = (l: Lang) => (l === "hi" || l === "gu" ? `${l}-IN` : l === "en" ? undefined : l);
 
 export const STRINGS = everywhere(EN);
 export const useT = () => STRINGS[useLang()];

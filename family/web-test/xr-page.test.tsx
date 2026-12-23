@@ -449,6 +449,7 @@ describe("the words", () => {
       if (code === "en") continue;
       expect(said(code, k), `${code}.${k}`).not.toBe(said("en", k));
       if (code === "hi") expect(said(code, k), `${code}.${k}`).toMatch(/[\u0900-\u097f]/);
+      if (code === "gu") expect(said(code, k), `${code}.${k}`).toMatch(/[\u0a80-\u0aff]/);
     }
     for (const v of keys.map((k) => said("en", k))) expect(v).not.toMatch(/—|!|\bgame\b|rehab|score|patient/i);
     fakeXr(["immersive-ar"]);
