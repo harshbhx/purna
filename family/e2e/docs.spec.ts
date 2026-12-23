@@ -5,7 +5,7 @@ import { watchConsole } from "./helpers";
 
 const HELP = ["overview", "safety", "carers", "trouble", "report", "clinicians", "therapists", "measures", "glossary", "privacy", "security", "terms", "accessibility", "evidence", "research", "results", "architecture", "setup"];
 const GUIDES = ["what-is-spatial-neglect", "eating-half-the-plate", "neglect-or-visual-field-loss", "when-they-dont-know", "how-to-help-at-home", "meals-pills-and-reading", "a-safer-home", "practising-at-home", "how-therapists-test-for-neglect", "questions-for-the-therapist",
-  "how-long-does-neglect-last", "forgetting-one-side-of-the-body", "exercises-for-left-neglect"];
+  "how-long-does-neglect-last", "forgetting-one-side-of-the-body", "exercises-for-left-neglect", "doorways-and-wheelchairs"];
 
 test("the footer's Safety link opens the safety page, with the emergency line on top", async ({ page }) => {
   await page.goto("/");
