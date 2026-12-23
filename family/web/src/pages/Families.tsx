@@ -60,14 +60,14 @@ export function Families() {
       <Section labelledBy="print-h">
         <H2 id="print-h">{f.printH}</H2>
         <Lede className="mt-4">{f.printB}</Lede>
-        <div className="mt-12 grid gap-x-12 gap-y-14 md:grid-cols-2">
-          {[{ ...f.card, href: "/print/fridge-card.pdf", art: <FridgeCard /> }, { ...f.line, href: "/print/starting-line.pdf", art: <StartingLine /> }].map((x) => (
-            <div key={x.href} className="grid items-center gap-7 sm:grid-cols-[190px_1fr]">
-              <a href={x.href} tabIndex={-1} aria-hidden="true" className="block w-[190px]">{x.art}</a>
+        <div className="mt-12 grid gap-x-12 gap-y-14 lg:grid-cols-3">
+          {[{ ...f.sheets, href: "/paper", file: undefined, art: <PracticeSheet />, wide: "w-[268px]" }, { ...f.card, href: "/print/fridge-card.pdf", file: true, art: <FridgeCard />, wide: "w-[190px]" }, { ...f.line, href: "/print/starting-line.pdf", file: true, art: <StartingLine />, wide: "w-[190px]" }].map((x) => (
+            <div key={x.href} className="grid content-start items-center gap-x-10 gap-y-7 sm:max-lg:grid-cols-[268px_1fr]">
+              <a href={x.href} download={x.file} tabIndex={-1} aria-hidden="true" className="flex max-w-full items-end lg:h-[268px]"><span className={`block max-w-full ${x.wide}`}>{x.art}</span></a>
               <div>
                 <h3 className="display m-0 text-[30px]">{x.t}</h3>
                 <p className="m-0 mt-2.5 max-w-[36ch] text-[19px] text-muted-foreground">{x.b}</p>
-                <Button asChild size="lg" variant="outline" className="mt-5"><a href={x.href} download>{x.cta}</a></Button>
+                <Button asChild size="lg" variant="outline" className="mt-5"><a href={x.href} download={x.file}>{x.cta}</a></Button>
               </div>
             </div>
           ))}
@@ -77,10 +77,26 @@ export function Families() {
   );
 }
 
-/** Small drawings of the two sheets, so it's clear what comes out of the printer. */
-const Sheet = ({ children }: { children: ReactNode }) => (
-  <svg viewBox="0 0 190 268" className="block w-full rounded-lg shadow-[0_18px_40px_-20px_rgb(23_10_38/0.5)] ring-1 ring-border"><rect width="190" height="268" fill="#fff" />{children}</svg>
+/** Small drawings of the three, so it's clear what comes out of the printer. */
+const Sheet = ({ w = 190, h = 268, children }: { w?: number; h?: number; children: ReactNode }) => (
+  <svg viewBox={`0 0 ${w} ${h}`} className="block w-full rounded-lg shadow-[0_18px_40px_-20px_rgb(23_10_38/0.5)] ring-1 ring-border"><rect width={w} height={h} fill="#fff" />{children}</svg>
 );
+/** Daisies on it: where each stands, and which way its petals are missing (0 for a whole one). */
+const DAISIES = [[52, 62, 0], [92, 50, 90], [131, 66, 0], [176, 48, -90], [214, 62, 0], [66, 100, -90], [108, 96, 0], [152, 106, 90], [196, 98, 0], [236, 104, -90], [48, 138, 0], [90, 142, 90], [132, 144, -90], [176, 142, 0], [222, 144, 90]] as const;
+function PracticeSheet() {
+  return (
+    <Sheet w={268} h={190}>
+      <rect x="60" y="19" width="148" height="8" rx="4" fill="#2a1140" /><rect x="15" y="40" width="8" height="122" rx="4" fill="#ffb11a" />
+      {DAISIES.map(([x, y, off]) => (
+        <g key={`${x} ${y}`} transform={`translate(${x} ${y})`} fill="none" stroke="#2a1140" strokeWidth="1.1">
+          {Array.from({ length: 12 }, (_, i) => i * 30).filter((a) => !off || Math.cos(((a - off) * Math.PI) / 180) < 0.4).map((a) => <ellipse key={a} cy="-8.2" rx="2.1" ry="5" transform={`rotate(${a})`} />)}
+          <circle r="2.7" fill="#fff" />
+        </g>
+      ))}
+      <rect x="40" y="172" width="62" height="4.5" rx="2.2" fill="#cdbfe0" /><rect x="176" y="172" width="62" height="4.5" rx="2.2" fill="#cdbfe0" />
+    </Sheet>
+  );
+}
 const lines = (x: number, y: number, w: number[], ink = "#cdbfe0") => w.map((v, i) => <rect key={i} x={x} y={y + i * 11} width={v} height="4.5" rx="2.2" fill={ink} />);
 function FridgeCard() {
   return (

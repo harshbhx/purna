@@ -60,7 +60,7 @@ export interface SiteText {
     helpH: string; helpB: string; helpSource: string; help: { t: string; b: string }[];
     seeH: string; seeB: string; see: { t: string; b: string }[];
     firstH: string; first: { t: string; b: string }[]; emergency: string; safety: string;
-    printH: string; printB: string; card: { t: string; b: string; cta: string }; line: { t: string; b: string; cta: string };
+    printH: string; printB: string; /** /paper: a new sheet every time. */ sheets: { t: string; b: string; cta: string }; card: { t: string; b: string; cta: string }; line: { t: string; b: string; cta: string };
   };
   devicesPage: { h: string; lede: string; nowH: string; now: { t: string; b: string }[]; soonH: string; soonB: string; tryH: string; tryB: string; tryCta: string; marks: string; views: { quest: string; specs: string } };
 }
