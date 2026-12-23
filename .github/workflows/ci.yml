@@ -138,10 +138,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The headset's tests draw every frame for two eyes without a graphics card, so they run by themselves.
+        # The headset's tests draw every frame for two eyes without a graphics card, so they run by themselves. The desktop has
+        # more live tables to draw than a phone, all of /look's among them, so it's shared between two.
         include:
           - { where: phone, tests: "--project=phone" }
-          - { where: desktop, tests: "--project=desktop --grep-invert xr.spec" }
+          - { where: "desktop, 1 of 2", tests: "--project=desktop --grep-invert xr.spec --shard=1/2" }
+          - { where: "desktop, 2 of 2", tests: "--project=desktop --grep-invert xr.spec --shard=2/2" }
           - { where: headset, tests: "--project=desktop xr.spec" }
     defaults:
       run:
