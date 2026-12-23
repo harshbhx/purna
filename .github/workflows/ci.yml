@@ -162,6 +162,41 @@ jobs:
             family/test-results
           retention-days: 7
 
+  # A whole sitting on every headset, pair of glasses and phone we can pretend to have, and what goes wrong on them. Time in there
+  # is stepped by hand and only the pictures a test looks at are drawn, so all of it fits on two small machines.
+  headsets:
+    name: Simulated headsets (${{ matrix.part }} of 2)
+    needs: [changes, family]
+    if: needs.changes.outputs.family == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2]
+    defaults:
+      run:
+        working-directory: family
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: family/package-lock.json
+      - run: npm ci
+      - name: A whole sitting on each, and then the awkward things
+        run: npm run headsets -- --shard=${{ matrix.part }}/2
+      - name: Upload report on failure
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-headsets-${{ matrix.part }}
+          path: |
+            family/playwright-report
+            family/test-results
+          retention-days: 7
+
   scripts:
     name: Shell scripts
     needs: changes
