@@ -24,6 +24,17 @@ export async function openSession(xr: XRSystem, mode: XRSessionMode, overlay?: H
   }
 }
 
+/** Joins a renderer to the session. three.js starts to listen to the session before it knows whether it can draw for it, and
+ *  doesn't stop when it can't: every press after that would reach a renderer that's gone. So what it listens to is noted
+ *  while it tries, and taken back if it fails. */
+async function join(renderer: WebGLRenderer, session: XRSession): Promise<void> {
+  const heard: [string, EventListenerOrEventListenerObject][] = [], add = session.addEventListener, own = Object.prototype.hasOwnProperty.call(session, "addEventListener");
+  session.addEventListener = ((type: string, fn: EventListenerOrEventListenerObject, how?: AddEventListenerOptions) => { heard.push([type, fn]); add.call(session, type, fn, how); }) as typeof add;
+  try { await renderer.xr.setSession(session); }
+  catch (err) { for (const [type, fn] of heard) session.removeEventListener(type, fn); throw err; }
+  finally { if (own) session.addEventListener = add; else delete (session as { addEventListener?: unknown }).addEventListener; }
+}
+
 export interface Screen3D { renderer: WebGLRenderer; inputs: Input[]; second: Second; close: () => void }
 
 /** Gives the session a picture to show. `own`: their own room, where there's little else to draw, so words can be sharper. */
@@ -44,7 +55,7 @@ export async function present(session: XRSession, own: boolean): Promise<Screen3
     document.body.appendChild(holder);
     const close = () => { renderer.dispose(); renderer.forceContextLoss(); holder.remove(); };   // a headset's memory is small: give it back now, not whenever
     const inputs = listen(renderer);
-    try { await renderer.xr.setSession(session); } catch (err) { close(); throw err; }
+    try { await join(renderer, session); } catch (err) { close(); throw err; }
     return { renderer, inputs, close };
   };
   try { return { ...(await make()), second: "" }; }
