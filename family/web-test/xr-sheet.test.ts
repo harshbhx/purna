@@ -1,0 +1,69 @@
+// The one sheet every word, shadow and ring in a headset is cut from (components/purna/xr/sheet.ts). A sitting asks it for more
+// than it can hold, so it has to use its room again without ever drawing over something that's still in view.
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { AWAY, sizeOf, TYPE, type StyleName } from "@/components/purna/xr/layout";
+import { corner, dot, felt, gauge, halo, petal, ring, soft } from "@/components/purna/xr/pieces";
+import { faceCut } from "@/components/purna/xr/pill";
+import { Sheet, type Cut } from "@/components/purna/xr/sheet";
+import { LANGS } from "@/lib/lang";
+import { PLAY } from "@/lib/play-text";
+import { pxPerCm } from "@/lib/xr-size";
+import { XR } from "@/lib/xr-text";
+
+const SIZE = 2048;
+type Box = [x: number, y: number, x1: number, y1: number];
+const box = (c: Cut): Box => { const x = c.u * SIZE, y = c.v * SIZE; return [x, y, x + c.w, y + c.h]; };
+const over = (a: Box, b: Box) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+
+beforeEach(() => {
+  // A canvas that only knows how wide words are: a little over half their height a letter, as Gabarito's are.
+  const g = new Proxy({ font: "", measureText(this: { font: string }, t: string) { return { width: t.length * 0.54 * Number(/([\d.]+)px/.exec(this.font)?.[1] ?? 10) }; } } as Record<string, unknown>, { get: (o, k: string) => (k in o ? o[k] : () => ({ addColorStop() {} })) });
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(g as never);
+  vi.stubGlobal("Path2D", class {});
+});
+afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+
+/** The pieces a sitting asks for, screen by screen, the way index.ts and flower.ts do. */
+function* sitting(sheet: Sheet, lang: (typeof LANGS)[number], rounds: number): Generator<Cut[]> {
+  const t = PLAY[lang], x = XR[lang], say = (style: StyleName, ...all: string[]) => all.map((s) => sheet.word(s, TYPE[style], sizeOf(style) * pxPerCm(AWAY)));
+  const name = (s: string) => sheet.word(s, { face: "display", weight: 740 }, 3.3 * pxPerCm(62)), halves = (s: string) => { const w = s.split(" "), m = Math.ceil(w.length / 2); return [w.slice(0, m).join(" "), w.slice(m).join(" ")]; };
+  yield [...say("title", x.set), ...say("line", x.setPinch)];
+  yield [...say("title", x.choose), ...say("pill", x.go, t.left), ...say("above", x.miss), ...["Lamps", "Flowers", "Cups", "Apples", "Biscuits"].map(name)];
+  yield [...halves(x.whole), ...halves(x.broken)].flatMap((s) => say("title", s)).concat(say("pill", x.ok));
+  for (let i = 0; i < rounds; i++) {
+    const n = 4 + (i % 5) * 2, l = (i * 7) % (n + 1), r = (i * 5) % (n + 1);
+    yield [...say("title", t.h.lamps), ...say("line", x.pinch), ...say("pill", x.end)];
+    yield [...say("title", t.bell("L")), ...say("pill", x.end)];
+    yield [...say("title", t.light("L")), ...say("pill", x.end)];
+    yield [...say("title", t.feelH), ...say("pill", x.good, t.tired, t.dizzy)];
+    const big = 6 * pxPerCm(74), small = 3.2 * pxPerCm(74), counts = [`${l} of ${n}`, `${r} of ${n}`].map((s) => sheet.word(s, { face: "display", weight: 820 }, big)), sides = [t.left, t.right].map((s) => sheet.word(s, { face: "text", weight: 600 }, small));
+    const flower = [sheet.cut(`outline|${n * 2}`, 340 - n * 8, 330, () => {}), sheet.cut(`shade|${n * 2}`, 70, 85, () => {}), ...counts, ...sides];
+    yield [...flower, ...halves(t.heard("L", l, n)).flatMap((s) => say("title", s)), ...halves(t.heard("R", r, n)).flatMap((s) => say("title", s)), ...say("line", x.rest), ...say("pill", t.again, x.enough)];
+  }
+}
+
+describe("the sheet", () => {
+  it("never cuts a word out of what's in view, or out of a shadow, however long the sitting, in any language", () => {
+    for (const lang of LANGS) {
+      const sheet = new Sheet(), kept = [soft, petal, corner, felt, halo, ring, gauge, dot].map((f) => f(sheet)).concat((["fine", "tired", "dizzy"] as const).map((f) => faceCut(sheet, f, 150)));
+      let before: Cut[] = [], screens = 0;
+      for (const now of sitting(sheet, lang, 40)) {
+        screens++;
+        const all = [...new Map([...now, ...before].map((c) => [`${c.u},${c.v},${c.w},${c.h}`, c])).values()];      // the last screen is still leaving
+        for (const c of all) {
+          const b = box(c);
+          expect(b[0] >= 0 && b[1] >= 0 && b[2] <= SIZE && b[3] <= SIZE, `${lang}, screen ${screens}: inside the sheet`).toBe(true);
+          for (const k of kept) expect(over(b, box(k)), `${lang}, screen ${screens}: over a shadow or a ring`).toBe(false);
+          for (const d of all) if (d !== c) expect(over(b, box(d)), `${lang}, screen ${screens}: two words in one place`).toBe(false);
+        }
+        before = now;
+      }
+      expect(screens).toBe(203);
+    }
+  });
+  it("gives back the same piece for the same words while it has them", () => {
+    const sheet = new Sheet(), a = sheet.word("Finish", TYPE.pill, 66), b = sheet.word("Finish", TYPE.pill, 66);
+    expect(b).toEqual(a);
+    expect(sheet.word("Finish", TYPE.title, 84)).not.toEqual(a);
+  });
+});
