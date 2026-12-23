@@ -77,14 +77,17 @@ describe("the signal beside a name", () => {
     expect(say([{ ...demo[0], startedAt: ago(1) }])).toBe("Found everything last time");
   });
 
-  it("says they miss more than usual only when it's more than their usual ups and downs, at the same level", () => {
-    const steady = [left(5, 2), left(5, 3), left(4, 4), left(5, 5)];
-    expect(missingMore([left(2, 1), ...steady])).toBe(true);
-    expect(say([left(2, 1), ...steady])).toBe("Missing more on the left than usual");
-    expect(missingMore([left(4, 1), ...steady])).toBe(false);
-    expect(missingMore([left(2, 1), ...steady.slice(0, 3)])).toBe(false);                  // too few before it
-    expect(missingMore([left(2, 1, "hard"), ...steady])).toBe(false);                       // a harder table
-    expect(missingMore([left(2, 1), left(5, 2), left(1, 3), left(5, 4), left(1, 5)])).toBe(false); // it always jumps about
+  it("says they miss more than usual when three days in a row are lower than the days before, at the same level", () => {
+    const usual = [5, 5, 4, 5, 6, 5, 4, 5].map((n, i) => left(n, 4 + i)), low = [2, 3, 2].map((n, i) => left(n, 1 + i));
+    expect(missingMore([...low, ...usual])).toBe(true);
+    expect(say([...low, ...usual])).toBe("Missing more on the left than usual");
+    expect(missingMore([low[0], ...usual])).toBe(false);                                                           // one bad day is only that
+    expect(missingMore([...low, ...usual.slice(0, 4)])).toBe(false);                                               // too few before it
+    expect(missingMore([...low.map((s) => ({ ...s, settings: { ...s.settings, preset: "hard" as const } })), ...usual])).toBe(false);   // a harder table
+    expect(missingMore([...[4, 4, 4].map((n, i) => left(n, 1 + i)), ...usual])).toBe(false);                       // their usual ups and downs
+    expect(missingMore([2, 3, 2, 5, 1, 5, 2, 6, 1, 5, 2].map((n, i) => left(n, 1 + i)))).toBe(false);              // it always jumps about
+    expect(missingMore([low[0], low[1], ...[2, 2, 3].map((n) => ({ ...left(n, 2), sessionId: `again${n}` })), ...usual.slice(0, 5)].slice(0, 5))).toBe(false);   // many rounds on two days are two days
+    expect(missingMore([...low, ...usual].map((s) => ({ ...s, settings: { ...s.settings, check: "A" as const } })))).toBe(false);
   });
 
   it("counts days on the calendar, not hours", () => {
