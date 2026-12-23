@@ -3,6 +3,7 @@
 import type { Vector3 } from "three";
 import type { BellVolume, Side, Theme } from "../../../../../../Assets/Scripts/Core/PurnaTypes";
 import type { SessionJson } from "@/lib/types";
+import type { Fit } from "@/lib/xr-view";
 import type { Marks } from "./marks";
 import type { Sheet } from "./sheet";
 import type { Slabs } from "./slabs";
@@ -25,16 +26,22 @@ export interface XrSet {
 }
 
 export interface XrWords {
-  place: string; placeHow: string; placeOutline: string;
+  place: string; placeHow: string; placeOutline: string; /** The same for someone who looks and holds, and the words that offer it where the first thing to press is Start. */ placeHold: string; startHold: string;
   choose: string; theirs: string; /** Before a check: what it is, in place of "What's on the table today?", and its own word for Finish. */ check: { title: string; line: string; aloud: string[]; done: string }; start: string; miss: string; left: string; right: string; names: Record<Theme, string>;
   whole: string; broken: string; ok: string;
-  find: Record<Theme, string>; how: (theme: Theme) => string;
+  find: Record<Theme, string>; how: (theme: Theme, hold: boolean) => string;
   bell: (from: Side) => string; bellAhead: string; light: (from: Side) => string;
   paused: string; on: string; end: string;
   feel: string; good: string; tired: string; dizzy: string; stop: string; stopB: string;
   /** The one plain sentence a round comes to, and a count: "2 of 6". */
   result: (s: SessionJson) => string; resultAloud: (s: SessionJson) => string[]; count: (found: number, of: number) => string;
   again: string; done: string; thanks: string; rest: string;
+  /** A test of the headset itself (trial.ts). */
+  test: XrTestWords;
+}
+export interface XrTestWords {
+  see: string; seeB: string; yes: string; notWell: string; no: string; reach: string; reachB: string; skip: string;
+  stand: string; hear: string; none: string; well: string; over: string;
 }
 
 export interface Stage {
@@ -48,8 +55,13 @@ export interface Stage {
   calm: boolean;
   /** Their own room, seen through the headset, and not the evening one. */
   own: boolean;
+  /** Clear lenses that can only add light (Spectacles, Magic Leap, HoloLens): dark is see-through there, so nothing may
+   *  need a shadow or a dark panel to be seen. */
+  adds: boolean;
   /** A phone held up to the table: a narrow view, with the page's own words and buttons over it. */
   phone: boolean;
+  /** How words and things are fitted into this headset's view: known from its first frame. */
+  fit: Fit;
   /** Where the eyes are, in room centimetres. */
   eye: Vector3;
 }
@@ -60,8 +72,16 @@ export type Touch = (id: string, x: number, y: number, z: number, r: number) => 
 /** 1 when the side they notice is the right, -1 when it's the left: what they need stands in the middle or over there. */
 export const noticed = (side: Side): 1 | -1 => (side === "R" ? -1 : 1);
 
+/** Through a phone the view is narrow: what people choose from is this much smaller and closer together, so all five fit. */
+const PHONE = 0.6;
+export const closeness = (s: Stage): number => (s.phone ? PHONE : s.fit.close);
+
+/** On clear lenses everything stands in plain daylight: what isn't light there isn't there at all. */
+export const CLEAR: Omit<Mood, "pool"> = { day: 0.5, moon: 0, clear: 0.34 };
+
 /** The light for what's on the table: lamps are for the evening, the rest are easier to see by day. */
-export function moodFor(theme: Theme, own: boolean, large: boolean): Mood {
+export function moodFor(theme: Theme, { own, adds }: Pick<Stage, "own" | "adds">, large: boolean): Mood {
+  if (adds) return { ...CLEAR, pool: [35, 22.5, 17, 0] };
   if (theme === "lamps") return own ? { day: 0.24, moon: 0.075, clear: large ? 0.85 : 0.42, pool: [35, 22.5, 17, 0.36] } : { day: 0, moon: 0.16, clear: large ? 0.85 : 0.42, pool: [35, 22.5, 17, 0] };
   return own ? { day: 0.42, moon: 0.02, clear: 0, pool: [35, 22.5, 17, 0.16] } : { day: 0, moon: 0.3, clear: large ? 1.1 : 0.72, pool: [35, 22.5, 17, 0] };
 }

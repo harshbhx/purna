@@ -152,14 +152,17 @@ in vec3 vP; flat in vec3 vN; out vec4 o; uniform sampler2D uWood; uniform float 
 void main(){ vec4 w = texture(uWood, vec2(vP.x + vP.z, vP.y * 3.) * 0.012); o = vec4(w.rgb * w.rgb * 0.34 * (GOLD * uGlow * 0.05 + MOON * uMoon * (0.5 + 0.5 * vN.y)), 1.); }`)];
 
 /** On the person's own table: a pool of night (uPool: how wide, how deep, how soft its edge, how dark) so what's lit can glow
- *  on a bright table too, the shadow of whatever stands there, and lamplight. */
+ *  on a bright table too, the shadow of whatever stands there, and lamplight. Clear lenses (uAdds) can't make anything darker:
+ *  there it's the light alone, and more of it. */
 export const OWN = [PLACED, bare(HEAD) + TONE + REACHES + `
-in vec3 vP; out vec4 o; uniform sampler2D uMap; uniform vec3 uBeam; uniform vec4 uPool; uniform vec2 uReach;
+in vec3 vP; out vec4 o; uniform sampler2D uMap; uniform vec3 uBeam; uniform vec4 uPool; uniform vec2 uReach; uniform float uAdds;
 void main(){
   vec3 m = texture(uMap, (vP.xz - MAP.xy) / MAP.zw).rgb; vec2 past = max(abs(vP.xz) - uPool.xy, 0.);
   float area = smoothstep(uPool.z, 0., length(past)), edge = smoothstep(0., 16., min(uReach.x - abs(vP.x), uReach.y - abs(vP.z)));
   float inMap = step(abs(vP.x), 56.) * step(abs(vP.z), 40.);
   float beam = uBeam.x * smoothstep(uBeam.y + 16., uBeam.y - 16., vP.x * uBeam.z);
   float night = area * uPool.w * edge, shadow = (1. - reaches(m)) * 0.88 * inMap * edge;
-  o = vec4(toScreen(GOLD * (m.r * 0.20 * inMap + beam * 0.55)) * edge + vec3(0.085, 0.036, 0.140) * night * (1. - shadow), 1. - (1. - night) * (1. - shadow));
+  vec3 light = toScreen(GOLD * (m.r * 0.20 * inMap + beam * 0.55) * (1. + 1.6 * uAdds)) * edge;
+  if (uAdds > 0.5) { o = vec4(light, 0.); return; }
+  o = vec4(light + vec3(0.085, 0.036, 0.140) * night * (1. - shadow), 1. - (1. - night) * (1. - shadow));
 }`];

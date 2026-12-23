@@ -5,6 +5,21 @@ export function onPhone(ua: string = typeof navigator !== "undefined" ? navigato
   return /Android.*Mobile/.test(ua) && !/OculusBrowser|Quest|\b[VX]R\b/.test(ua);
 }
 
+/** Safari on a headset, which means Apple Vision Pro: it has WebXR nowhere else. It follows the eyes, and says where they
+ *  were only at the moment of a pinch. */
+export function followsEyes(ua: string = typeof navigator !== "undefined" ? navigator.userAgent : ""): boolean {
+  return /Version\/[\d.]+.* Safari\//.test(ua) && !/Chrome|Chromium|Android|CriOS/.test(ua);
+}
+
+/** The headset's own name, where its browser gives one: Chrome and Quest's do, Safari doesn't. */
+export async function modelName(): Promise<string> {
+  type Hints = { getHighEntropyValues?: (names: string[]) => Promise<Record<string, unknown>> };
+  try {
+    const h = await (navigator as { userAgentData?: Hints }).userAgentData?.getHighEntropyValues?.(["model", "platform", "platformVersion"]);
+    return h ? [h.model, h.platform, h.platformVersion].filter((x) => typeof x === "string" && x).join(", ") : "";
+  } catch { return ""; }
+}
+
 /** Passthrough (immersive-ar), a virtual room (immersive-vr), both, or neither. */
 export async function xrSupport(): Promise<{ ar: boolean; vr: boolean }> {
   const xr = typeof navigator !== "undefined" ? navigator.xr : undefined;

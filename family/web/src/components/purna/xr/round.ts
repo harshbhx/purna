@@ -37,7 +37,7 @@ export class Round {
     s.table.side = set.side;
     s.table.cue = "none";
     s.table.stand("round", this.things);
-    s.table.dress(moodFor(set.theme, s.own, set.large));
+    s.table.dress(moodFor(set.theme, s, set.large));
     pastDrift(e, from, e.start(from).phase);
   }
 

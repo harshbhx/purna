@@ -56,7 +56,7 @@ async function enter(modes = ["immersive-ar"]) {
 function play(o: XrOptions, n: number, from: number): { e: PurnaEngine; kept: SessionJson } {
   let out!: { e: PurnaEngine; kept: SessionJson };
   act(() => {
-    const e = o.deal();
+    const e = o.deal(false);
     e.start(from);
     e.items("near").filter((i) => i.kind === "whole").slice(0, n).forEach((i, k) => e.pinch(from + 1 + k, i.id, 0, "R"));
     e.finish(from + 20);
@@ -75,7 +75,7 @@ describe("xrSupport", () => {
     expect(o.lang).toBe("en");
     expect(o.set().aloud).toBe(true);
     const { kept } = play(o, 3, 0);
-    for (const line of [w.place, w.placeHow, w.placeOutline, w.choose, w.theirs, w.whole, w.broken, ...Object.values(w.find), w.how("lamps"), w.how("cups"), w.feel, w.good, w.tired, w.dizzy, w.stop, w.stopB, w.thanks, w.rest, ...w.resultAloud(kept)]) expect(said, line).toContain(line);
+    for (const line of [w.place, w.placeHow, w.placeOutline, w.placeHold, w.startHold, w.choose, w.theirs, w.whole, w.broken, ...Object.values(w.find), w.how("lamps", false), w.how("cups", false), w.how("lamps", true), w.how("cups", true), w.feel, w.good, w.tired, w.dizzy, w.stop, w.stopB, w.thanks, w.rest, ...w.resultAloud(kept)]) expect(said, line).toContain(line);
   });
 
   it("stays quiet in there when reading aloud is switched off", async () => {
@@ -112,7 +112,7 @@ describe("an Android phone, held up to the table", () => {
     await waitFor(() => expect(headset.given).toBeTruthy());
     const { words } = headset.given!;
     expect(words.placeHow).toBe("Point the phone at it, then tap.");
-    expect(words.how("lamps")).toBe("Tap each one. Leave the broken ones.");
+    expect(words.how("lamps", false)).toBe("Tap each one. Leave the broken ones.");
     expect(document.getElementById("xr-setup")?.textContent ?? "").not.toMatch(/pinch|headset/i);
   });
 });
@@ -227,10 +227,10 @@ describe("the /xr page, during a sitting", () => {
     await waitFor(() => expect(headset.given).toBeTruthy());
     const o = headset.given!;
     expect(o.set()).toMatchObject({ theme: "apples", side: "R", dwell: true, learn: true, theirs: false });
-    expect(o.words).toMatchObject({ place: "Where’s your table?", placeHow: "Look at it and hold still.", end: "Finish", feel: "How did that feel?" });
-    expect(o.words.how("cups")).toBe(XR.en.holdOther);
+    expect(o.words).toMatchObject({ place: "Where’s your table?", placeHow: "Look at it, then pinch.", placeHold: "Look at it and hold still.", end: "Finish", feel: "How did that feel?" });
+    expect([o.words.how("cups", true), o.words.how("cups", false)]).toEqual([XR.en.holdOther, XR.en.pinchOther]);
     expect(o.words.find.apples).toBe("Find the whole apples.");
-    expect(o.deal().settings).toMatchObject({ side: "R", theme: "apples", input: "dwell", drift: false, far: false, bisect: false });
+    expect(o.deal(true).settings).toMatchObject({ side: "R", theme: "apples", input: "dwell", drift: false, far: false, bisect: false });
   });
 
   it("keeps on this device what's chosen inside, and shows the rule again for a new thing on the table", async () => {
@@ -242,7 +242,7 @@ describe("the /xr page, during a sitting", () => {
     act(() => o.change({ side: "R" }));
     act(() => o.change({ learned: true }));
     expect(o.set()).toMatchObject({ theme: "biscuits", side: "R", learn: false });
-    expect(o.deal().settings).toMatchObject({ theme: "biscuits", side: "R" });
+    expect(o.deal(false).settings).toMatchObject({ theme: "biscuits", side: "R" });
     expect(JSON.parse(localStorage.getItem("purna.settings")!)).toMatchObject({ theme: "biscuits", side: "R", practice: false });
   });
 
@@ -391,7 +391,7 @@ describe("the /xr page, when the headset comes off", () => {
     history.replaceState(null, "", "/xr?check");
     try {
       const o = await enter();
-      act(() => { o.deal().start(0); o.onEnd({ rounds: 0, cut: true }); });
+      act(() => { o.deal(false).start(0); o.onEnd({ rounds: 0, cut: true }); });
       expect((await screen.findByText(XR.en.cut)).closest("[id]")!.id).toBe("xr-note");
       expect(played()).toHaveLength(0);
     } finally { history.replaceState(null, "", "/"); }

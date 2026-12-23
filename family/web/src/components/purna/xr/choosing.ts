@@ -10,7 +10,7 @@ import type { Mark } from "./marks";
 import { modelOf } from "./models";
 import { felt, halo, soft } from "./pieces";
 import { GLASS } from "./slabs";
-import { noticed, type Stage, type Touch } from "./stage";
+import { CLEAR, closeness, noticed, type Stage, type Touch } from "./stage";
 import { thing, type Thing } from "./table";
 
 /** Where each stands at first, from the middle outward: lamps, then toward the side they notice. The chosen one always has the
@@ -23,8 +23,6 @@ const MOVE = 0.42;
 /** How tall each is for its width, flame and leaf and all; and its highest edge, for the shelf to hang clear of: a cup's is its far rim. */
 const TALL: Record<Theme, number> = { lamps: 0.78, flowers: 0.48, cups: 0.65, apples: 0.98, biscuits: 0.15 };
 const highest = (theme: Theme, size: number, lift: number, z: number) => ({ y: lift + size * TALL[theme], z: theme === "cups" ? z - size / 2 : z });
-/** Through a phone the view is narrow: everything is this much smaller and closer together, so all five fit. */
-const PHONE = 0.6;
 
 interface Choice { theme: Theme; id: string; slot: number; was: number; it: Thing }
 
@@ -32,13 +30,13 @@ export class Choosing {
   private all: Choice[] = []; private mats: Thing[] = [];
   private shades: Mark[]; private rounds: Mark[]; private rings: Mark[]; private name: Mark;
   private on = false; private since = 0; private moved = -9; private named = "";
-  private k: number; private size: number; private mat: number;
+  /** How much smaller and closer together everything is, for this view. */
+  private get k() { return closeness(this.s); }
+  private get size() { return SIZE * this.k; }
+  private get mat() { return MAT * this.k; }
 
   constructor(private s: Stage) {
     const f = felt(s.sheet), h = halo(s.sheet);
-    this.k = s.phone ? PHONE : 1;
-    this.size = SIZE * this.k;
-    this.mat = MAT * this.k;
     this.shades = THEMES.map(() => shadeUnder(s));
     this.rounds = THEMES.map(() => s.flat.take().cut(f).ink([0.36, 0.23, 0.52]));
     this.rings = THEMES.map(() => s.flat.take().cut(h).ink(GLASS.marigold));
@@ -58,7 +56,7 @@ export class Choosing {
     this.mats = this.all.map((_, i) => { const { x, z } = this.spot(theirs ? 0 : i - 2); return { ...thing("mat", null, x, z, this.mat), seen: 0 }; });
     this.s.table.stand("choosing", [...this.mats, ...this.all.map((c) => c.it)]);
     this.s.table.side = side;
-    this.s.table.dress(this.s.own ? { day: 0.44, moon: 0.05, clear: 0.12, pool: [46, 14, 20, 0.5] } : { day: 0, moon: 0.3, clear: 0.8, pool: [46, 14, 20, 0] });
+    this.s.table.dress(this.s.adds ? { ...CLEAR, pool: [46, 14, 20, 0] } : this.s.own ? { day: 0.44, moon: 0.05, clear: 0.12, pool: [46, 14, 20, 0.5] } : { day: 0, moon: 0.3, clear: 0.8, pool: [46, 14, 20, 0] });
     this.on = true;
     this.since = t;
     this.moved = -9;
@@ -123,11 +121,11 @@ export class Choosing {
 const LESSON = 15.5, ASIDE = 17;
 export class Lesson {
   private theme: Theme = "lamps";
-  get tops() { return [highest(this.theme, LESSON, REST, 0)]; }
-  private k: number;
+  get tops() { return [highest(this.theme, LESSON * this.k, REST, 0)]; }
+  private get k() { return closeness(this.s); }
   private things: Thing[] = []; private mats: Thing[] = []; private on = false; private since = 0;
   private shades: Mark[];
-  constructor(private s: Stage) { this.k = s.phone ? PHONE : 1; this.shades = [0, 1].map(() => shadeUnder(s)); }
+  constructor(private s: Stage) { this.shades = [0, 1].map(() => shadeUnder(s)); }
   show(t: number, theme: Theme, side: Side) {
     const { k } = this, way = noticed(side), big = LESSON * k, up = this.s.calm ? REST : -big;
     const whole = { ...thing(theme, null, ASIDE * k * way, 0, big), lift: up }, broken = { ...thing(theme, side === "R" ? "L" : "R", -ASIDE * k * way, 0, big), lift: up };
@@ -136,7 +134,7 @@ export class Lesson {
     whole.among = broken.among = true;            // the lesson shows what a round will
     this.mats = this.things.map((q) => ({ ...thing("mat", null, q.x, q.z, big * 1.32), seen: 0 }));
     this.s.table.stand("lesson", [...this.mats, ...this.things]);
-    this.s.table.dress(this.s.own ? { day: 0.4, moon: 0.05, clear: 0.3, pool: [36, 15, 20, 0.5] } : { day: 0, moon: 0.3, clear: 0.8, pool: [36, 15, 20, 0] });
+    this.s.table.dress(this.s.adds ? { ...CLEAR, pool: [36, 15, 20, 0] } : this.s.own ? { day: 0.4, moon: 0.05, clear: 0.3, pool: [36, 15, 20, 0.5] } : { day: 0, moon: 0.3, clear: 0.8, pool: [36, 15, 20, 0] });
     this.on = true;
     this.since = t;
   }

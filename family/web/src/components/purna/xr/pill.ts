@@ -101,7 +101,11 @@ export class Pill {
     if (!f || !this.spec || s <= 0) return;
     const b = this.box, y = b.y + rise, z = this.lift + THICK / 2, front = this.lift + THICK + 0.07;
     this.slab.at(f, b.x, y, z, b.w, b.h, THICK, b.r).now(this.point, this.press, this.off, this.spec.main ? 2 : 1);
-    if (this.spec.feel) {
+    if (this.spec.feel && b.beside) {
+      const face = b.h * 0.7, left = b.x - (face + 1.8 + this.wide) / 2;
+      this.face.at(f, left + face / 2, y, front, face, face);
+      this.word.at(f, left + face + 1.8 + this.wide / 2, y + this.drop, front, this.wide, this.tall);
+    } else if (this.spec.feel) {
       const face = b.h * 0.44;
       this.face.at(f, b.x, y + b.h * 0.15, front, face, face);
       this.word.at(f, b.x, y - b.h * 0.27 + this.drop, front, this.wide, this.tall);

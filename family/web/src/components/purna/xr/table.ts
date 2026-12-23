@@ -78,13 +78,14 @@ export class Table {
   private drawn = NaN;
   private quad: { scene: Scene; mesh: Mesh; camera: OrthographicCamera };
 
-  constructor(private renderer: WebGLRenderer, private own: boolean, private calm: boolean) {
+  /** `own`: their own table, seen through the headset. `adds`: through clear lenses, which can only add light to it. */
+  constructor(private renderer: WebGLRenderer, private own: boolean, private calm: boolean, adds = false) {
     this.map = this.keep(new WebGLRenderTarget(224, 160, { type: HalfFloatType, minFilter: LinearFilter, magFilter: LinearFilter, depthBuffer: false }));
     this.u = {
       uVP: { value: new Matrix4() }, uEye: { value: new Vector3() }, uRight: { value: new Vector3(1, 0, 0) }, uUp: { value: new Vector3(0, 1, 0) },
       uN: { value: 0 }, uLamp: { value: Array.from({ length: MAX_LIT }, () => new Vector4()) }, uM: { value: 0 }, uItem: { value: Array.from({ length: MAX_ITEMS }, () => new Vector4()) },
       uMap: { value: this.map.texture }, uWood: { value: null }, uArea: { value: new Vector4(...REACH) }, uReach: { value: new Vector2(66, 48) },
-      uMoon: { value: 0 }, uDay: { value: 0 }, uGlow: { value: 0 }, uClear: { value: 0 }, uPool: { value: new Vector4() }, uBeam: { value: new Vector3() }, uCut: { value: 0 }, uT: { value: 0 },
+      uMoon: { value: 0 }, uDay: { value: 0 }, uGlow: { value: 0 }, uClear: { value: 0 }, uPool: { value: new Vector4() }, uBeam: { value: new Vector3() }, uCut: { value: 0 }, uT: { value: 0 }, uAdds: { value: adds ? 1 : 0 },
     };
     const g = new BufferGeometry();
     g.setAttribute("p", new BufferAttribute(new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), 2));
