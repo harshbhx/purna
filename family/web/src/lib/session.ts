@@ -62,7 +62,7 @@ export function toCard(s: SessionJson): SessionCard {
     id: s.sessionId, startedAt: s.startedAt, preset: s.settings.preset, summary: s.summary,
     leftHits: n.leftHits, leftTotal: n.leftTotal, rightHits: n.rightHits, rightTotal: n.rightTotal,
     leftPct: n.leftTotal ? n.leftHits / n.leftTotal : null, rightPct: n.rightTotal ? n.rightHits / n.rightTotal : null,
-    coc: n.coc, hints: s.cues.hint1 + s.cues.hint2, hintDelayS: s.settings.hintDelayS, maxLeftDeg: s.head.maxLeftDeg, endedBy: n.endedBy, side: sessionSide(s), maxRightDeg: s.head.maxRightDeg, comfort: s.comfort ?? null,
+    coc: n.coc, hints: s.cues.hint1 + s.cues.hint2, hintDelayS: s.settings.hintDelayS, maxLeftDeg: s.head.maxLeftDeg, endedBy: n.endedBy, side: sessionSide(s), maxRightDeg: s.head.maxRightDeg, comfort: s.comfort ?? null, check: s.settings.check ?? null,
   };
 }
 

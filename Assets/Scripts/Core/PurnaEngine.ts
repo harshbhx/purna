@@ -5,6 +5,7 @@
 // hints and timeouts all stop until it resumes.
 
 import { BISECT_GRACE_S, BisectLine, bisectResult, planBisection } from "./Bisect";
+import { checkItems } from "./Check";
 import { CueTracker } from "./CueEngine";
 import { DriftPlan, driftVisible, driftX, flickerAt, planDrift } from "./Drift";
 import { generateLayout } from "./Layout";
@@ -123,7 +124,12 @@ export class PurnaEngine {
     const k = this.settings.large ? LARGE_SCALE : 1;
     const kg = this.settings.large ? LARGE_GAP_SCALE : 1;
     this.fields = {
-      near: this.makeField(NEAR_FIELD, generateLayout(NEAR_FIELD, p.near, p.near, s, p.nearSizeCm * k, p.nearGapCm * kg)),
+      near: this.makeField(
+        NEAR_FIELD,
+        this.settings.check
+          ? checkItems(this.settings.check, this.settings.side, k)
+          : generateLayout(NEAR_FIELD, p.near, p.near, s, p.nearSizeCm * k, p.nearGapCm * kg),
+      ),
       far: this.makeField(FAR_FIELD, this.settings.far ? generateLayout(FAR_FIELD, p.far, p.far, s, FAR_SIZE_CM, FAR_GAP_CM) : []),
     };
     this.cues = new CueTracker(this.settings.hintDelayS, this.settings.beamStart, this.settings.side, {
@@ -336,7 +342,8 @@ export class PurnaEngine {
       f.drift = this.driftFrame(elapsed);
       return f;
     }
-    const cue = this.cues.update(t, this.darkSideWhole(p));
+    // A check has no hints: they'd find for the person what the check is there to see.
+    const cue = this.settings.check ? "none" : this.cues.update(t, this.darkSideWhole(p));
     if (cue === "hint1" && p === "near" && this.firstHintNearS === null) this.firstHintNearS = Math.round(elapsed * 10) / 10;
     const f = this.frame(false, cue);
     if (cue === "hint1" && this.cues.lastHintCentre) {
@@ -495,6 +502,7 @@ export class PurnaEngine {
       },
       summary: "",
     };
+    if (s.check) json.settings.check = s.check;
     json.cues.firstHintS = this.firstHintNearS;
     if (s.alertTone) json.cues.centreTones = this.cues.centreToneCount;
     if (s.bisect) json.bisection = bisectResult(this.lines, this.corrections);

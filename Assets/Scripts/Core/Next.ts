@@ -2,7 +2,8 @@
 // Rules are deliberately simple and explainable: two clean sessions in a row → a step harder; a hard session
 // (under half the neglected side found and 3+ hints) → a step easier; otherwise stay. "Harder" means a bigger table, then
 // less help (a longer wait before the hint). Pure: no Lens globals, ES2019.
-import { Comfort, Preset, Side } from "./PurnaTypes";
+import { nextForm } from "./Check";
+import { CheckForm, Comfort, Preset, Side } from "./PurnaTypes";
 import { SessionJson } from "./Report";
 
 /** The few numbers the Lens needs to keep from each session (small enough for persistent storage). */
@@ -16,8 +17,10 @@ export interface SessionBrief {
   hints: number;
   /** The neglected side the session was set for; absent means left. */
   side?: Side;
-  /** How it felt, from the check at the end; absent if not answered. */
+  /** How it felt, from the question at the end; absent if not answered. */
   comfort?: Comfort;
+  /** Only on a check: the table it used (Check.ts). It says nothing about the next level of practice. */
+  check?: CheckForm;
 }
 
 export interface NextStep {
@@ -28,6 +31,8 @@ export interface NextStep {
   reason: string;
   /** The neglected side to preselect: the therapist's choice, else the last session's, else left. */
   side?: Side;
+  /** Only when the therapist asked for a check: the table to use. */
+  check?: CheckForm;
 }
 
 /** The practice ladder suggestNext() climbs and descends. */
@@ -38,7 +43,7 @@ export const PRESET_CHOICES: Preset[] = ["easy", "standard", "hard", "dense", "c
 export const HINT_DELAYS = [4, 6, 10];
 
 export function briefOf(s: SessionJson): SessionBrief {
-  return {
+  const b: SessionBrief = {
     preset: s.settings.preset,
     hintDelayS: s.settings.hintDelayS,
     leftHits: s.near.leftHits,
@@ -49,6 +54,8 @@ export function briefOf(s: SessionJson): SessionBrief {
     side: s.settings.side === "R" ? "R" : "L",
     comfort: s.comfort,
   };
+  if (s.settings.check) b.check = s.settings.check;
+  return b;
 }
 
 function clean(b: SessionBrief): boolean {
@@ -70,10 +77,17 @@ function delayIndex(d: number): number {
 
 const NAME: { [k in Preset]: string } = { easy: "Easy", standard: "Standard", hard: "Hard", dense: "Dense", challenge: "Challenge" };
 
-/** Suggests the next session's level and hint delay. `recentNewestFirst` may be empty. */
+const DIZZY = "Felt dizzy last time. Rest first, then try Easy.";
+const TIRED = "Felt tired last time. Same level; stop whenever you need.";
+
+/** Suggests the next session's level and hint delay. `recentNewestFirst` may be empty. Checks in it don't move the level. */
 export function suggestNext(recentNewestFirst: SessionBrief[]): NextStep {
-  const out = suggestLevel(recentNewestFirst);
   const last = recentNewestFirst[0];
+  const rounds = recentNewestFirst.filter((b) => !b.check);
+  let out = suggestLevel(rounds);
+  // Feeling dizzy or tired after a check counts all the same.
+  if (last && last.check && last.comfort === "dizzy") out = { preset: "easy", hintDelayS: 6, change: rounds[0] && rounds[0].preset === "easy" ? "same" : "easier", reason: DIZZY };
+  else if (last && last.check && last.comfort === "tired" && out.change === "harder") out = { preset: rounds[0].preset, hintDelayS: rounds[0].hintDelayS, change: "same", reason: TIRED };
   out.side = last && last.side === "R" ? "R" : "L";
   return out;
 }
@@ -82,10 +96,10 @@ function suggestLevel(recentNewestFirst: SessionBrief[]): NextStep {
   const last = recentNewestFirst[0];
   // Safety first: dizziness last time means rest, then the easiest level with the longest-but-one hint.
   if (last && last.comfort === "dizzy") {
-    return { preset: "easy", hintDelayS: 6, change: last.preset === "easy" ? "same" : "easier", reason: "Felt dizzy last time. Rest first, then try Easy." };
+    return { preset: "easy", hintDelayS: 6, change: last.preset === "easy" ? "same" : "easier", reason: DIZZY };
   }
   if (last && last.comfort === "tired") {
-    return { preset: last.preset, hintDelayS: last.hintDelayS, change: "same", reason: "Felt tired last time. Same level; stop whenever you need." };
+    return { preset: last.preset, hintDelayS: last.hintDelayS, change: "same", reason: TIRED };
   }
   if (!last) return { preset: "standard", hintDelayS: 6, change: "start", reason: "First practice: Standard, hint after 6 s." };
   // Challenge sits above the ladder's top: a hard session there steps back to Hard; otherwise it stays.
@@ -134,6 +148,14 @@ export interface TherapistPlan {
   setAt: string;
   /** The neglected side; absent means left. */
   side?: Side;
+  /** They asked for a check, not a round of practice. */
+  check?: boolean;
+}
+
+/** The table for the next check: the one after the last. */
+export function nextCheck(recentNewestFirst: SessionBrief[]): CheckForm {
+  for (const b of recentNewestFirst) if (b.check) return nextForm(b.check);
+  return nextForm();
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -152,13 +174,19 @@ export function chooseNext(recentNewestFirst: SessionBrief[], plan?: TherapistPl
   const d = new Date(plan.setAt);
   const when = isNaN(d.getTime()) ? "" : " on " + d.getUTCDate() + " " + MONTHS[d.getUTCMonth()];
   const side: Side = plan.side === "R" ? "R" : "L";
+  const dizzy = recentNewestFirst.length && recentNewestFirst[0].comfort === "dizzy" ? " Felt dizzy last time: rest first." : "";
+  if (plan.check) {
+    return {
+      preset: "dense", hintDelayS: delay, change: "therapist", side, check: nextCheck(recentNewestFirst),
+      reason: "Set by your therapist" + when + ": a check" + (side === "R" ? ", right side." : ".") + dizzy,
+    };
+  }
   return {
     preset: plan.preset,
     hintDelayS: delay,
     change: "therapist",
     reason:
-      "Set by your therapist" + when + ": " + NAME[plan.preset] + ", hint after " + delay + " s" + (side === "R" ? ", right side." : ".") +
-      (recentNewestFirst.length && recentNewestFirst[0].comfort === "dizzy" ? " Felt dizzy last time: rest first." : ""),
+      "Set by your therapist" + when + ": " + NAME[plan.preset] + ", hint after " + delay + " s" + (side === "R" ? ", right side." : ".") + dizzy,
     side,
   };
 }

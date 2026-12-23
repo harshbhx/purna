@@ -58,6 +58,7 @@ interface SessionRow {
   comfort?: string | null;
   hint_delay_s?: number | null;
   petals?: string | null;
+  check_form?: string | null;
 }
 
 function pct(hits: number, total: number): number | null {
@@ -85,6 +86,7 @@ function card(r: SessionRow) {
     hintDelayS: r.hint_delay_s ?? 6,
     comfort: r.comfort === "fine" || r.comfort === "tired" || r.comfort === "dizzy" ? r.comfort : null,
     petals: r.petals ?? null,
+    check: r.check_form ?? null,
   };
 }
 
@@ -112,6 +114,11 @@ function insertSession(env: Env, s: SessionJson, deviceId: string | null, patien
     JSON.stringify(s),
     petalsOf(s.near),
   );
+}
+
+/** Uses up the plan this session was for, if one set by `at` is waiting: a check answers a plan for a check, practice one for practice. */
+function usePlan(env: Env, patientId: string, s: SessionJson, at: number) {
+  return env.DB.prepare("DELETE FROM plans WHERE patient_id = ? AND set_at <= ? AND check_next = ?").bind(patientId, at, s.settings.check ? 1 : 0);
 }
 
 // ---------- Lens → server ----------
@@ -162,8 +169,8 @@ async function postSession(req: Request, env: Env): Promise<Response> {
 
   if (!existing) {
     if (device.patient_id) {
-      // A new session uses up any plan the therapist set for it.
-      await env.DB.batch([insertSession(env, session, deviceId, device.patient_id, now), env.DB.prepare("DELETE FROM plans WHERE patient_id = ?").bind(device.patient_id)]);
+      // A new session uses up the plan the therapist set for it.
+      await env.DB.batch([insertSession(env, session, deviceId, device.patient_id, now), usePlan(env, device.patient_id, session, now)]);
     } else {
       await insertSession(env, session, deviceId, null, now).run();
     }
@@ -231,7 +238,8 @@ async function getMe(p: PatientRow, env: Env): Promise<Response> {
     env.DB.prepare(
       `SELECT id, started_at, preset, summary, left_hits, left_total, right_hits, right_total, coc, hints, max_left_deg, ended_by, petals,
          json_extract(json, '$.settings.side') AS side, json_extract(json, '$.head.maxRightDeg') AS max_right_deg,
-         json_extract(json, '$.comfort') AS comfort, json_extract(json, '$.settings.hintDelayS') AS hint_delay_s
+         json_extract(json, '$.comfort') AS comfort, json_extract(json, '$.settings.hintDelayS') AS hint_delay_s,
+         json_extract(json, '$.settings.check') AS check_form
        FROM sessions WHERE patient_id = ? ORDER BY started_at DESC LIMIT ${MAX_SESSIONS_LISTED}`,
     ).bind(p.id),
     env.DB.prepare("SELECT id, text, created_at FROM notes WHERE patient_id = ? ORDER BY created_at DESC LIMIT 100").bind(p.id),
@@ -301,10 +309,7 @@ async function postImport(p: PatientRow, req: Request, env: Env): Promise<Respon
   }
   // A round played after the therapist chose the next one uses that choice up, like a session from the glasses. One added
   // later but played earlier leaves it waiting.
-  await env.DB.batch([
-    insertSession(env, session, null, p.id, Date.now()),
-    env.DB.prepare("DELETE FROM plans WHERE patient_id = ? AND set_at <= ?").bind(p.id, Date.parse(session.startedAt)),
-  ]);
+  await env.DB.batch([insertSession(env, session, null, p.id, Date.now()), usePlan(env, p.id, session, Date.parse(session.startedAt))]);
   return json(201, { sessionId: session.sessionId });
 }
 
@@ -421,17 +426,18 @@ interface PlanRow {
   adaptive: number;
   bell_volume: string;
   feedback: string;
+  check_next: number;
 }
 
 /** The plan still waiting for its session (a new session deletes it), or null. */
 async function activePlan(env: Env, patientId: string) {
-  const r = await env.DB.prepare("SELECT preset, hint_delay_s, set_at, side, cue_mode, adaptive, bell_volume, feedback FROM plans WHERE patient_id = ?").bind(patientId).first<PlanRow>();
+  const r = await env.DB.prepare("SELECT preset, hint_delay_s, set_at, side, cue_mode, adaptive, bell_volume, feedback, check_next FROM plans WHERE patient_id = ?").bind(patientId).first<PlanRow>();
   return r
     ? {
         preset: r.preset, hintDelayS: r.hint_delay_s, setAt: new Date(r.set_at).toISOString(), side: r.side === "R" ? "R" : "L",
         cueMode: PLAN_CUES.indexOf(r.cue_mode) >= 0 ? r.cue_mode : "both", adaptiveDelay: r.adaptive !== 0,
         bellVolume: PLAN_BELLS.indexOf(r.bell_volume) >= 0 ? r.bell_volume : "normal",
-        feedback: r.feedback === "simple" ? "simple" : "replay",
+        feedback: r.feedback === "simple" ? "simple" : "replay", check: r.check_next === 1,
       }
     : null;
 }
@@ -439,7 +445,12 @@ async function activePlan(env: Env, patientId: string) {
 async function postDoctorPlan(req: Request, env: Env): Promise<Response> {
   const { share, patient } = await doctor(req, env);
   await enforce(env.NOTE_LIMIT, `plan:${share.id}`);
-  const body = await readJson(req);
+  const given = await readJson(req);
+  if (given.check !== undefined && typeof given.check !== "boolean") {
+    throw new HttpError(400, "bad_check", "check must be true or false.");
+  }
+  // A check is the same for everyone (Core/Check.ts): only the side is theirs to choose.
+  const check = given.check === true, body = check ? { preset: "dense", hintDelayS: 6, side: given.side, feedback: given.feedback } as typeof given : given;
   if (typeof body.preset !== "string" || PLAN_PRESETS.indexOf(body.preset) < 0) {
     throw new HttpError(400, "bad_preset", "preset must be easy, standard, hard, dense or challenge.");
   }
@@ -468,14 +479,15 @@ async function postDoctorPlan(req: Request, env: Env): Promise<Response> {
   const feedback = body.feedback === "simple" ? "simple" : "replay";
   const now = Date.now();
   await env.DB.prepare(
-    `INSERT INTO plans (patient_id, preset, hint_delay_s, share_id, set_at, side, cue_mode, adaptive, bell_volume, feedback) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `INSERT INTO plans (patient_id, preset, hint_delay_s, share_id, set_at, side, cue_mode, adaptive, bell_volume, feedback, check_next) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT(patient_id) DO UPDATE SET preset = excluded.preset, hint_delay_s = excluded.hint_delay_s,
        share_id = excluded.share_id, set_at = excluded.set_at, side = excluded.side,
-       cue_mode = excluded.cue_mode, adaptive = excluded.adaptive, bell_volume = excluded.bell_volume, feedback = excluded.feedback`,
+       cue_mode = excluded.cue_mode, adaptive = excluded.adaptive, bell_volume = excluded.bell_volume, feedback = excluded.feedback,
+       check_next = excluded.check_next`,
   )
-    .bind(patient.id, body.preset, body.hintDelayS, share.id, now, side, cueMode, adaptiveDelay ? 1 : 0, bellVolume, feedback)
+    .bind(patient.id, body.preset, body.hintDelayS, share.id, now, side, cueMode, adaptiveDelay ? 1 : 0, bellVolume, feedback, check ? 1 : 0)
     .run();
-  return json(201, { plan: { preset: body.preset, hintDelayS: body.hintDelayS, setAt: new Date(now).toISOString(), side, cueMode, adaptiveDelay, bellVolume, feedback } });
+  return json(201, { plan: { preset: body.preset, hintDelayS: body.hintDelayS, setAt: new Date(now).toISOString(), side, cueMode, adaptiveDelay, bellVolume, feedback, check } });
 }
 
 async function deleteDoctorPlan(req: Request, env: Env): Promise<Response> {

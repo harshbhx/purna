@@ -159,6 +159,8 @@ export function validateSession(v: unknown): SessionJson {
   if (st.feedback !== undefined) oneOf(st, "feedback", "session.settings", ["replay", "simple"]);
   if (st.adaptiveDelay !== undefined) bool(st, "adaptiveDelay", "session.settings");
   if (st.alertTone !== undefined) bool(st, "alertTone", "session.settings");
+  // Only on a check (Core/Check.ts): which of its four tables it was.
+  if (st.check !== undefined) oneOf(st, "check", "session.settings", ["A", "B", "C", "D"]);
   field(s.near, "session.near");
   if (s.far !== null) field(s.far, "session.far");
   if (s.drift !== null) {
@@ -203,6 +205,7 @@ export function validateSession(v: unknown): SessionJson {
   if (s.comfort !== undefined) oneOf(s as Obj, "comfort", "session", ["fine", "tired", "dizzy"]);
   const c = obj(s.cues, "session.cues");
   for (const k of ["hint1", "hint2", "beamEnd"]) int(c, k, "session.cues", 0, 10000);
+  if (st.check !== undefined && num(c, "hint1", "session.cues") + num(c, "hint2", "session.cues") > 0) bad("session.cues", "a check has no hints");
   if (c.waits !== undefined) {
     if (!Array.isArray(c.waits) || c.waits.length > 100) bad("session.cues.waits", "must be a list of up to 100 waits");
     for (const w of c.waits) {
