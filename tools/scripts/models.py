@@ -177,9 +177,11 @@ def bitten(m, side, width):
 
 
 def tipped(meshes, skin, angle=0.46):
-    """A flower that looks up at the person, so its petals can be counted from a chair. The broken ones are set down by the whole one's
-    numbers, so nothing but the missing petals is different."""
-    c, s = np.cos(angle), np.sin(angle); turn = lambda v: np.stack([v[:, 0], v[:, 1] * c - v[:, 2] * s, v[:, 1] * s + v[:, 2] * c], 1); low = np.array([0, turn(meshes["whole"]["P"])[:, 1].min(), 0])
+    """A flower that looks up at the person, so its petals can be counted from a chair: `angle` in all (TIPPED in Shapes.ts), however far
+    the model leans already. The broken ones are set down by the whole one's numbers, so nothing but the missing petals is different."""
+    P = meshes["whole"]["P"]; up = np.linalg.svd((P - P.mean(0)).T @ (P - P.mean(0)))[0][:, 2]; up *= np.sign(up[1]); angle -= np.arctan2(up[2], up[1])  # it's flat, so the way it's thinnest is the way it faces
+    c, s = np.cos(angle), np.sin(angle); turn = lambda v: np.stack([v[:, 0], v[:, 1] * c - v[:, 2] * s, v[:, 1] * s + v[:, 2] * c], 1); W = turn(P)
+    low = np.array([(W[:, 0].min() + W[:, 0].max()) / 2, W[:, 1].min(), (W[:, 2].min() + W[:, 2].max()) / 2])
     return {look: {**m, "P": turn(m["P"]) - low, "N": turn(m["N"])} for look, m in meshes.items()}, (turn(skin[0]) - low, turn(skin[1]), skin[2])
 
 
