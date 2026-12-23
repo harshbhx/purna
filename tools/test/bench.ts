@@ -6,7 +6,7 @@
 
 import { BISECT_GRACE_S } from "../../Assets/Scripts/Core/Bisect";
 import { PurnaEngine } from "../../Assets/Scripts/Core/PurnaEngine";
-import { Item, NEAR_FIELD, Settings, yawFromForward } from "../../Assets/Scripts/Core/PurnaTypes";
+import { Cue, Item, NEAR_FIELD, Settings, yawFromForward } from "../../Assets/Scripts/Core/PurnaTypes";
 import { SessionJson } from "../../Assets/Scripts/Core/Report";
 import { rng, shuffled } from "../../Assets/Scripts/Core/Rng";
 
@@ -16,8 +16,8 @@ const DT = 0.1; // simulation step, seconds
 const FIND_EVERY = 1.0; // a find takes about a second
 const NEGLECT_EDGE = -12; // a left-neglect player doesn't attend left of this...
 const CUED_REACH = -22; // ...unless just cued, and even then not past this
-const HEMI_LEFT_FIND = 1.8; // a hemianopia player takes longer per find on the blind (left) side...
-const HEMI_OVERSHOOT = 10; // ...and turns the head this many degrees further left to bring it into the seeing field
+export const HEMI_LEFT_FIND = 1.8; // a hemianopia player takes longer per find on the blind (left) side...
+export const HEMI_OVERSHOOT = 10; // ...and turns the head this many degrees further left to bring it into the seeing field
 
 function yawTo(it: { x: number; u: number }): number {
   return yawFromForward(it.x, NEAR_FIELD.centerZ + it.u);
@@ -168,15 +168,18 @@ export interface Habits {
   patience?: number;
 }
 
-/** Plays one round the way a person with these habits might. Same arguments, same round. */
-export function runPerson(player: Player, seed: number, h: Habits, settings?: Partial<Settings>): SessionJson {
+/**
+ * Plays one round the way a person with these habits might. Same arguments, same round. `watch` is told, ten times a second,
+ * where the head points (degrees, positive to the left) and whether a hint came just then; it changes nothing.
+ */
+export function runPerson(player: Player, seed: number, h: Habits, settings?: Partial<Settings>, watch?: (t: number, yaw: number, cue: Cue) => void): SessionJson {
   const right = player === "rightNeglect", hemi = player === "leftHemianopia", neglect = player === "leftNeglect" || right;
   const m = right ? -1 : 1; // mirrors x and yaw for the right side
   const e = new PurnaEngine({ seed, ...(right ? { side: "R" as const } : {}), ...settings });
   const r = rng(seed * 101 + 13), between = (a: number, b: number) => a + (b - a) * r();
   e.start(0);
   let t = 0;
-  const step = (yaw: number) => { t = Math.round((t + DT) * 10) / 10; return e.tick(t, yaw); };
+  const step = (yaw: number) => { t = Math.round((t + DT) * 10) / 10; const f = e.tick(t, yaw); watch?.(t, yaw, f.cue); return f; };
   if (e.phase === "bisect") {
     e.bisectLines().forEach((l, i) => {
       const until = t + between(2.4, 4.2), half = (l.x1 - l.x0) / 2;
