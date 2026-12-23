@@ -23,7 +23,7 @@ const wordsOf = (d: ParentNode) => (d as HTMLElement).textContent!.replace(/\s+/
 
 /** The address of a page of ours leads somewhere: the page exists, and so does the heading it points at. */
 function leads(href: string): boolean {
-  const [, dir, name, anchor] = /^\/(?:(docs|guides)\/)?([\w-]+)(?:\?\w+)?(?:#([\w-]+))?$/.exec(href) ?? [];
+  const [, dir, name, anchor] = /^\/(?:(docs|guides)\/)?([\w-]+)(?:\?[\w=]+)?(?:#([\w-]+))?$/.exec(href) ?? [];
   if (!name) return false;
   if (!dir) return existsSync(resolve(process.cwd(), "web", `${name}.html`));
   const file = resolve(process.cwd(), "web/src/content", dir, `${name}.md`);

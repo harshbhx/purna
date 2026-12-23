@@ -32,6 +32,8 @@ Everything must be green before a pull request. CI runs the same, and also fails
 
 Most of what families read is Markdown: the guides and the help pages in [`family/web/src/content`](family/web/src/content). [How to write one](docs/README.md#writing-a-guide-or-a-help-page). A guide needs a source for every claim, and if you're a clinician and something is off, that's the contribution we need most.
 
+Do you speak Spanish, French, Portuguese, Hindi or Gujarati at home? [purna.byharsh.cv/words](https://purna.byharsh.cv/words) has every line Purna says next to its English. Listen, write better what sounds wrong, and send it from there: you don't need GitHub for that.
+
 ## Pull requests
 
 One self-contained change per commit, grouped sensibly, with a clear message. Link the issue (`Closes #12`). The template asks the few questions that matter.

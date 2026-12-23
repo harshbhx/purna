@@ -58,6 +58,7 @@ export default defineConfig({
         xr: resolve(web, "xr.html"),
         look: resolve(web, "look.html"),
         along: resolve(web, "along.html"),
+        words: resolve(web, "words.html"),
         install: resolve(web, "install.html"),
         notfound: resolve(web, "404.html"),
         offline: resolve(web, "offline.html"),

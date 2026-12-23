@@ -4,7 +4,7 @@
 import { expect, test } from "@playwright/test";
 import { covered } from "./helpers";
 
-const PAGES = ["/", "/play", "/for-families", "/for-therapists", "/devices", "/look", "/along", "/science", "/results", "/pilot", "/trust", "/partners", "/about", "/guides", "/docs", "/docs/safety", "/guides/eating-half-the-plate", "/family", "/family#example", "/family#example/rounds", "/family#example/therapist", "/doctor#demo", "/doctor#demo/papa"];
+const PAGES = ["/", "/play", "/for-families", "/for-therapists", "/devices", "/look", "/along", "/words?in=gu", "/science", "/results", "/pilot", "/trust", "/partners", "/about", "/guides", "/docs", "/docs/safety", "/guides/eating-half-the-plate", "/family", "/family#example", "/family#example/rounds", "/family#example/therapist", "/doctor#demo", "/doctor#demo/papa"];
 
 for (const [how, width, height] of [["upright", 360, 680], ["held sideways", 740, 330]] as const) test(`no word is covered or cut off on a phone ${how}`, async ({ page, isMobile }) => {
   test.skip(!isMobile, "a wide screen has room");

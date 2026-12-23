@@ -21,11 +21,13 @@ export async function sendDemoSessions(request: APIRequestContext): Promise<stri
 
 /** What Firefox writes down when a page is left while it was still fetching a font for it. The next page fetches it again. */
 const LEFT_BEHIND = /downloadable font: download failed .*status=2152398850/;
+/** What Safari's engine writes down about its own player's buttons, which nobody sees, when a page plays a recording. */
+const OWN_PLAYER = /^Button failed to load, iconName = /;
 
 /** Fails the test on any console error or uncaught exception (CSP violations show up as console errors), and when the graphics
  *  card refuses something: Chrome only warns about that, and what should have been drawn is simply missing. */
 export function watchConsole(page: Page, given: RegExp[] = []): string[] {
-  const problems: string[] = [], allow = [LEFT_BEHIND, ...given];
+  const problems: string[] = [], allow = [LEFT_BEHIND, OWN_PLAYER, ...given];
   page.on("console", (m) => {
     if ((m.type() === "error" || /WebGL: INVALID_/.test(m.text())) && !allow.some((re) => re.test(m.text()))) problems.push(m.text());
   });

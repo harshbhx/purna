@@ -7,9 +7,9 @@ export const UPDATES: Update[] = [
     items: [
       { t: "A round, its voice, and the family’s page.", b: "Pick ગુજરાતી from the globe. The papers of our first pilot come in it too." },
       { t: "Only your language is fetched.", b: "Every other language used to come along. Without them, a page opens sooner on a slow line and takes less room on a phone." },
-      { t: "Tell us what sounds wrong.", b: "These are our own words, and nobody outside Purna has read them yet. If you speak Gujarati at home, your ear is worth more than ours." },
+      { t: "Every word, side by side.", b: "All Purna says, in English and in your language, on one page. If a line sounds wrong at home, hear it there and write it better." },
     ],
-    link: { href: "/play", words: "Play a round" },
+    link: { href: "/words", words: "Every word, side by side" },
   },
   {
     day: "2026-12-24", when: "24 December 2026", title: "See a round while it happens",
