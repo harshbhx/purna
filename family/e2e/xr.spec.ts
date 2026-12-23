@@ -23,8 +23,10 @@ declare global { interface Window { __iwer: Device } }
 async function emulateQuest3(page: Page) {
   await page.addInitScript({ path: iwerPath });
   await page.addInitScript(() => {
-    const w = window as unknown as { IWER: { XRDevice: new (c: unknown) => { installRuntime: (o: { forceInstall: boolean }) => void }; metaQuest3: unknown }; __iwer: unknown };
-    const d = new w.IWER.XRDevice(w.IWER.metaQuest3);
+    const w = window as unknown as { IWER: { XRDevice: new (c: unknown, o?: { fovy: number }) => { installRuntime: (o: { forceInstall: boolean }) => void }; metaQuest3: unknown }; __iwer: unknown };
+    // Seen through a narrower window than a real one, so that a degree has as many pixels as words need: in a coarser picture
+    // than any headset has today, the shelf would draw everything bigger (lib/xr-view.ts).
+    const d = new w.IWER.XRDevice(w.IWER.metaQuest3, { fovy: 1.05 });
     d.installRuntime({ forceInstall: true }); // Chrome has its own navigator.xr, with no headset behind it
     w.__iwer = d;
   });
@@ -134,7 +136,7 @@ test("a sitting of two rounds with a controller, never leaving the headset, then
 
   // Someone who's tired gets Done in the middle, and the page has nothing left to ask.
   await expect(page.locator("#xr-detail")).toHaveText("Thanks for saying. Rest now.");
-  await point(page, MIDDLE);
+  await point(page, onShelf(0, 17.8)); // "Another round" is too long to stand beside it, so it stands under it
   await expect(page.locator("#result-h")).toHaveText(new RegExp(whole.x < 0 ? "1 of . on the left" : "1 of . on the right"), { timeout: 20_000 });
   await expect(page.getByRole("heading", { name: "How did that feel?" })).toHaveCount(0);
   await expect(page.locator("#xr-replay canvas")).toBeVisible();

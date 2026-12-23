@@ -41,6 +41,8 @@ export class Placing {
     if (looking && t - this.foundAt > 1) { this.held.again(); return false; }
     return this.held.seconds(t, headingOf(q), Math.asin(Math.max(-1, Math.min(1, ahead.y)))) > HOLD_S;
   }
+  /** Holding still begins anew. */
+  again() { this.held.again(); }
   /** Set down. */
   open(t: number) { this.set = t; this.s.sound.light(0, 0, 0.7); }
 

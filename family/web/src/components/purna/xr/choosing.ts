@@ -101,7 +101,8 @@ export class Choosing {
       const slot = this.mats.length > 1 ? i - 2 : 0;
       m.seen = model ? toward(m.seen, this.on ? 1 : 0, dt / 0.3) : 0;
       under(this.shades[i], m).fade(this.on ? 0.6 : 0, dt, 0.3);
-      if (!model) this.rounds[i].at(LIE, m.x, -m.z, 0.06, this.mat, this.mat).fade(this.on ? 0.96 : 0, dt, 0.3);
+      // Drawn ones, until the real mats have arrived. They can arrive while these are out, so these go away either way.
+      this.rounds[i].at(LIE, m.x, -m.z, 0.06, this.mat, this.mat).fade(this.on && !model ? 0.96 : 0, dt, 0.3);
       this.rings[i].at(LIE, m.x, -m.z, 0.09, this.mat + 2.6 * this.k, this.mat + 2.6 * this.k).fade(this.on && slot === 0 ? 1 : slot === over ? 0.6 : 0, dt);
     });
     named ||= this.all.find((c) => c.slot === 0)!.theme;

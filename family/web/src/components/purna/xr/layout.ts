@@ -84,8 +84,8 @@ export function lines(text: string, style: StyleName, wide: number, measure: Mea
 
 const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
 
-/** `fit`: how wide the view lets it be (lib/xr-view.ts). In a narrow one the buttons stand closer, then one above another
- *  with the main one first, and long words take smaller letters before a fourth line. */
+/** `fit`: how wide the view lets it be (lib/xr-view.ts). Where there isn't room for a row the buttons stand closer, then one
+ *  above another with the main one first, and long words take smaller letters before a fourth line. */
 export function layout(s: ShelfSpec, measure: Measure, fit: Fit = USUAL_FIT): Laid {
   const most = Math.min(PANEL_WIDE, fit.wide), side = most < WORDS_WIDE ? PAD.slim : PAD.side, room = most - side * 2, words = Math.min(WORDS_WIDE, room);
   const pills = s.pills ?? [], tiles = pills.some((p) => p.feel);
@@ -105,18 +105,25 @@ export function layout(s: ShelfSpec, measure: Measure, fit: Fit = USUAL_FIT): La
   const rows: Row[] = [], out: PillBox[] = [];
   let y = PAD.low, wide = 0;
   if (box.length) {
-    const mid = s.middle ? pills.findIndex((p) => p.id === s.middle) : -1, easy = s.easy ?? 1, rowH = Math.max(...box.map((b) => b.h)), rowW = across();
-    // With the main one in the very middle, a row takes as much room on its empty side as on the other.
-    const centred = mid < 0 ? rowW : 2 * (rowW - box[mid].w / 2);
-    if (rowW > room || box[0].beside) {
+    const mid = s.middle ? pills.findIndex((p) => p.id === s.middle) : -1, easy = s.easy ?? 1, rowH = Math.max(...box.map((b) => b.h));
+    // The main one is always in the very middle, where they look first. So a row takes as much room on its empty side as on
+    // the other. The others give up some of the space round their words for that, and may come nearer the edge; where even
+    // that's too wide, they stand one above another.
+    const centred = () => (mid < 0 ? 0 : 2 * (across() - box[mid].w / 2)), least = most - PAD.low, was = box;
+    if (centred() > least) {
+      box = box.map((b, i) => (i === mid ? b : { ...b, w: Math.max(PILL_LEAST.w + 1, b.w - 2.6) }));
+      gap = BESIDE.gap;
+    }
+    const rowW = across(), stacked = rowW > room || box[0].beside || centred() > least;
+    if (stacked) box = was;
+    if (stacked) {
       const order = mid < 0 ? box.map((_, i) => i) : [mid, ...box.map((_, i) => i).filter((i) => i !== mid)];
       for (const i of order.reverse()) { const b = { ...box[i], w: Math.min(room, box[i].w) }; out.push({ id: pills[i].id, x: 0, y: y + b.h / 2, ...b }); y += b.h + gap; wide = Math.max(wide, b.w); }
       y += GAP - gap;
     } else {
-      if (mid < 0 || centred > room) {
-        const order = mid >= 0 && easy < 0 ? [...box.map((_, i) => i).filter((i) => i !== mid), mid] : mid >= 0 ? [mid, ...box.map((_, i) => i).filter((i) => i !== mid)] : box.map((_, i) => i);
+      if (mid < 0) {
         let x = -rowW / 2;
-        for (const i of order) { const b = box[i]; out.push({ id: pills[i].id, x: x + b.w / 2, y: y + rowH / 2, ...b }); x += b.w + gap; }
+        box.forEach((b, i) => { out.push({ id: pills[i].id, x: x + b.w / 2, y: y + rowH / 2, ...b }); x += b.w + gap; });
         wide = rowW;
       } else {
         out.push({ id: pills[mid].id, x: 0, y: y + rowH / 2, ...box[mid] });
