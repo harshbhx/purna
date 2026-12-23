@@ -19,6 +19,7 @@ export default defineConfig({
     { name: "iphone", use: { ...devices["iPhone 15"] } },
     // The same engine on a wider screen: what's laid out differently there, and what's played on it.
     { name: "ipad", testMatch: ["home.spec.ts", "play.spec.ts", "family.spec.ts", "doctor.spec.ts"], use: { ...devices["iPad Pro 11"] } },
-    { name: "firefox", use: { ...devices["Desktop Firefox"], viewport: { width: 1280, height: 900 }, launchOptions: { firefoxUserPrefs: { "webgl.force-enabled": true } } } },
+    // On Linux it can draw the table only where it has a screen, a pretended one too: xvfb-run -a npm run test:browsers -- --project=firefox
+    { name: "firefox", use: { ...devices["Desktop Firefox"], viewport: { width: 1280, height: 900 }, headless: process.platform !== "linux" || !process.env.DISPLAY, launchOptions: { firefoxUserPrefs: { "webgl.force-enabled": true } } } },
   ],
 });

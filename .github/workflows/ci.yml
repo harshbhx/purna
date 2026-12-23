@@ -168,7 +168,7 @@ jobs:
 
   # The same rounds and pages in the engines Purna isn't written in. Safari's is Apple's own only on a Mac: built for Linux it
   # treats a pressed link differently, and that once hid a search whose answers couldn't be opened. Firefox is the same
-  # everywhere, and draws a table many times quicker on a Linux machine without a graphics chip than on a Mac without one.
+  # everywhere, and on Linux, with a pretended screen, it draws a table many times quicker than on a Mac without a graphics chip.
   browsers:
     name: ${{ matrix.name }}
     needs: [changes, family]
@@ -182,7 +182,7 @@ jobs:
           - { name: "Safari, iPhone (1 of 2)", on: macos-latest, engine: webkit, tests: "--project=iphone --shard=1/2" }
           - { name: "Safari, iPhone (2 of 2)", on: macos-latest, engine: webkit, tests: "--project=iphone --shard=2/2" }
           - { name: "Safari, iPad", on: macos-latest, engine: webkit, tests: "--project=ipad" }
-          - { name: "Firefox", on: ubuntu-latest, engine: firefox, tests: "--project=firefox" }
+          - { name: "Firefox", on: ubuntu-latest, engine: firefox, screen: "xvfb-run -a", tests: "--project=firefox" }
     defaults:
       run:
         working-directory: family
@@ -196,7 +196,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.engine }}
       - name: Playwright against the built app on wrangler dev + fresh local D1
-        run: npm run test:browsers -- ${{ matrix.tests }}
+        run: ${{ matrix.screen }} npm run test:browsers -- ${{ matrix.tests }}
       - name: Upload report on failure
         if: failure() || cancelled()
         uses: actions/upload-artifact@v4
