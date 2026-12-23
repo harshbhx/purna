@@ -82,7 +82,7 @@ export function ForTherapists({ d }: { d: Desk }) {
         </div>
         <div>
           <h3 className="display m-0 text-[27px]">The same sheet again</h3>
-          <p className="m-0 mt-3 max-w-[44ch] text-[19px] text-muted-foreground">For a second copy, or to show a colleague. It opens from the address too: <span className="whitespace-nowrap">{SITE.replace("https://", "")}/paper#{nameOf(d.sheets[0])}</span></p>
+          <p className="m-0 mt-3 max-w-[44ch] text-[19px] text-muted-foreground">For a second copy, or to show a colleague. It opens from the address too: {SITE.replace("https://", "")}/paper<wbr /><span className="whitespace-nowrap">#{nameOf(d.sheets[0])}</span></p>
           <Again d={d} />
         </div>
       </div>
