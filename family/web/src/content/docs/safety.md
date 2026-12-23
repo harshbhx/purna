@@ -13,7 +13,7 @@ keywords: emergency stroke signs seizure epilepsy dizzy headache stop flashing d
 ---
 # Safety
 
-Please read this page before the first round, and keep it where you can find it. Purna is meant to be calm, and the risk is low, but the people it's for have been through a stroke. So we ask for more care than most apps would.
+Please read this page before the first round, and keep it where you can find it. Purna is meant to be calm. But the people it's for have been through a stroke, and it's been tested so far only with simulated players: the [first pilot](/pilot) with people who have neglect is in preparation. So we ask for more care than most apps would.
 
 ## Emergencies
 

@@ -15,7 +15,7 @@ keywords: glasses specs spectacles snap lens studio install setup pairing code d
 
 Most people don't need this page: Purna on Snap SPECS isn't published yet, so to practise today, [play in the browser](/play). It's for people testing the glasses version from its source.
 
-The glasses version runs from start to finish in the Preview of Lens Studio, Snap's own tool. It hasn't been run on real glasses. When it's published it will open from a link, with no computer. The [devices page](/devices) will say so, and can email you when it's ready.
+The glasses version runs from start to finish in the Preview of Lens Studio, Snap's own tool. It's waiting for its first run on real glasses. When it's published it will open from a link, with no computer. The [devices page](/devices) will say so, and can email you when it's ready.
 
 ## What you need
 

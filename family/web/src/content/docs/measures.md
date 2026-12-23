@@ -84,7 +84,7 @@ Every measure is computed the same way whichever side the session is set for, so
 
 ## How we checked the measures
 
-Four scripted searchers played the real Purna engine on 200 table layouts each: one who searches the whole table, one who misses the left of the table, one who misses the left of each thing, and one who misses the right of the table on a session set for the right side. The measures told them apart on every layout. **These are simulated players, not patients.** It shows the arithmetic separates search styles; it says nothing yet about real people. The numbers are on [Results so far](results.md).
+Four scripted searchers played the real Purna engine on 200 table layouts each: one who searches the whole table, one who misses the left of the table, one who misses the left of each thing, and one who misses the right of the table on a session set for the right side. The measures told them apart on every layout. **All four are simulated players,** so this shows that the arithmetic separates search styles, and says nothing yet about real people. The numbers are drawn on [Test results](/results), and written down in full on [Results so far](results.md).
 
 Line halving follows the classic bisection test, where people with left neglect usually mark to the right; on its own it agrees only loosely with cancellation tests, so read it as a trend beside the table, not as a second verdict.
 

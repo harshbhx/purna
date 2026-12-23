@@ -36,4 +36,4 @@ Write to us, or open an issue at [github.com/harshbhx/purna/issues](https://gith
 
 ## Ideas, and professional advice
 
-Therapists and researchers: we'd love your view on the measures, and any help in planning a first pilot is welcome. The [five-minute briefing](clinicians.md) says what we're asking for.
+Therapists and researchers: we'd love your view on the measures, and on [the plan for the first pilot](/pilot), which is in preparation. The [five-minute briefing](clinicians.md) says what we're asking for.

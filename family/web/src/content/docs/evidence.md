@@ -7,7 +7,7 @@ reviewed: 2026-12-23
 summary:
   - Every design choice traces to a published finding, linked here.
   - Whether neglect training helps daily life is uncertain, so Purna claims nothing about it.
-  - Next comes a review by clinicians, then a small ethics-approved pilot.
+  - The first pilot is in preparation. It asks whether Purna is safe and comfortable at home, not whether it helps.
 related: [research, results, clinicians]
 keywords: evidence research studies sources proof does it work cochrane trial references
 ---
@@ -65,20 +65,20 @@ Spatial neglect is common after a stroke on the right side of the brain: people 
 
 ## What we've checked ourselves
 
-The numbers are on [Results so far](results.md). In short: Purna's measures separate four simulated search styles on 200 layouts each, right neglect included, hundreds of automated tests run on every change, and every page passes automated accessibility checks.
+With simulated players, Purna's measures separate four ways of searching on 200 layouts each, right neglect included. Hundreds of automated tests run on every change, and every page passes automated accessibility checks. The numbers are drawn on [Test results](/results), and written down in full on [Results so far](results.md).
 
 ## What isn't known
 
 - **Whether neglect training improves daily life.** The evidence is very uncertain, so Purna claims nothing about it.
 - **How Purna feels to a stroke survivor:** comfort over a few minutes, tapping or pinching with a weaker hand, whether the bell's direction is clear.
-- **Whether Purna's measures agree with standard assessments** such as the Bells Test, the Apples Test or the Catherine Bergego Scale. That needs a study with patients and clinicians.
+- **Whether Purna's measures agree with standard assessments** such as the Bells Test, the Apples Test or the Catherine Bergego Scale. That needs a study with people who have neglect, and their clinicians.
 - **Whether the direction of the head is a good stand-in for gaze,** in a headset or glasses. People can look left with their eyes alone. On a screen only the view turns, by hand.
 - **Anything about personal neglect.** Purna works in the space around the person: the table within reach and, with the far board, a little beyond. It neither assesses nor trains neglect of one's own body; that would need a different task, such as one inspired by the Fluff Test.
 
-## What would come next
+## What comes next
 
-1. Feedback from therapists on the measures and the reports.
-2. A small, ethics-approved pilot: a few supervised sessions, then home use, alongside standard tests.
-3. Comparing Purna's numbers with standard assessments, then more languages on the glasses.
+1. **The first pilot, in preparation.** Two sessions with a therapist, then two weeks at home, beside standard tests. It needs a clinic to lead it, and approval from that clinic's ethics committee. [The plan](/pilot) is a draft, open to therapists' comments.
+2. **Purna's numbers beside standard assessments,** with enough people to say how well they agree.
+3. **Whether practice changes daily life.** That takes a larger trial, and only if the pilot shows it's worth one.
 
 If you're a clinician and would like to help, see the [five-minute briefing](clinicians.md) or write to [harshbhx@gmail.com](mailto:harshbhx@gmail.com).
