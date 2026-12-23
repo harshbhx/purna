@@ -47,11 +47,12 @@ class Q {
   }
 }
 
-export class FakePass { baseColor = new V4(1, 1, 1, 1); blendMode = 0; depthWrite = true; depthTest = true; }
+/** Lens Studio copies a colour, a place or a turn when it's set, so a script may use the same object again. So does this. */
+export class FakePass { private c = new V4(1, 1, 1, 1); get baseColor() { return this.c; } set baseColor(v: V4) { if (![v.x, v.y, v.z, v.w].every(Number.isFinite)) throw new Error("a colour isn't a number"); this.c = new V4(v.x, v.y, v.z, v.w); } blendMode = 0; depthWrite = true; depthTest = true; }
 export class FakeMaterial {
   static made = 0;
   constructor(public name: string, public mainPass = new FakePass()) { FakeMaterial.made++; }
-  clone() { const p = Object.assign(new FakePass(), this.mainPass); p.baseColor = Object.assign(new V4(0, 0, 0, 0), p.baseColor); return new FakeMaterial(this.name, p); }
+  clone() { const p = Object.assign(new FakePass(), this.mainPass); p.baseColor = this.mainPass.baseColor; return new FakeMaterial(this.name, p); }
 }
 export interface FakeMesh { name: string; stride: number; layout: { name: string; components: number }[]; vertices: number[]; indices: number[] }
 class Builder {
@@ -121,7 +122,7 @@ class FakeTransform {
   constructor(private o: FakeObject) {}
   private get up(): FakeTransform | null { return this.o.parent ? this.o.parent.getTransform() : null; }
   getLocalPosition() { return this.p; } setLocalPosition(p: V3) { num(p, "position"); this.p = new V3(p.x, p.y, p.z); }
-  getLocalRotation() { return this.q; } setLocalRotation(q: Q) { if (![q.w, q.x, q.y, q.z].every(Number.isFinite)) throw new Error("rotation isn't a number"); this.q = q; }
+  getLocalRotation() { return this.q; } setLocalRotation(q: Q) { if (![q.w, q.x, q.y, q.z].every(Number.isFinite)) throw new Error("rotation isn't a number"); this.q = new Q(q.w, q.x, q.y, q.z); }
   getLocalScale() { return this.s; } setLocalScale(s: V3) { num(s, "scale"); this.s = new V3(s.x, s.y, s.z); }
   getWorldRotation(): Q { return this.up ? this.up.getWorldRotation().multiply(this.q) : this.q; }
   setWorldRotation(q: Q) { this.setLocalRotation(this.up ? this.up.getWorldRotation().invert().multiply(q) : q); }

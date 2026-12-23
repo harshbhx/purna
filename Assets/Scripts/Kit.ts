@@ -8,7 +8,7 @@ import { Interactable } from "SpectaclesInteractionKit.lspkg/Components/Interact
 import { BIG_DEG, CALM, LILAC, LINE_DEG, MARIGOLD, NIGHT, PILL_DEG, QUICK, Rgb, SHELF_CM, TITLE_DEG, VIOLET, WHITE, WIDE_DEG, cm, ease, smooth } from "./Brand";
 import { Target } from "./Core/Look";
 import { Face, LINE, widthOf, words, wrap } from "./Letters";
-import { draw, mesh, ownPaint, tint, toMesh } from "./Meshes";
+import { draw, mesh, moveTo, ownPaint, sizeTo, tint, toMesh } from "./Meshes";
 import { halo, petal, petalOutline, rim, slab } from "./Shapes";
 
 export interface KitAssets {
@@ -81,6 +81,8 @@ export class Pill {
   readonly obj: SceneObject;
   readonly width: number;
   readonly height: number;
+  /** What a look calls it. */
+  readonly key: string;
   private body: SceneObject;
   private slabPaint: Material;
   private rimPaint: Material;
@@ -99,6 +101,7 @@ export class Pill {
     const cap = cm(PILL_DEG, distance), k = distance / 100;
     this.height = 7.2 * k;
     this.width = Math.max(16 * k, minWidth, widthOf(spec.label, "bold") * cap + this.height * 0.82);
+    this.key = "button " + spec.label;
     this.obj = global.scene.createSceneObject("Button " + spec.label);
     this.obj.setParent(parent);
     this.body = global.scene.createSceneObject("Body");
@@ -143,7 +146,9 @@ export class Pill {
     this.kit.click(this.obj.getTransform().getWorldPosition());
     return true;
   }
-  fade(k: number) { this.shown = k; this.paint(); }
+  fade(k: number) { this.shown = k; this.aim = null; this.paint(); }
+  /** Puts it somewhere on what it stands on. */
+  put(x: number, y: number, z: number) { moveTo(this.obj, x, y, z); this.aim = null; }
 
   /** True once, when a press has finished going in. */
   update(dt: number): boolean {
@@ -162,13 +167,13 @@ export class Pill {
     return true;
   }
   private paint() {
-    const a = this.shown, l = this.light, d = this.down, off = this.spec.disabled === true, small = this.kit.still ? 1 : 1 - 0.045 * d, tr = this.body.getTransform();
-    tr.setLocalPosition(new vec3(0, 0, this.kit.still ? 0 : this.out));
-    tr.setLocalScale(new vec3(small, small, 1));
+    const a = this.shown, l = this.light, d = this.down, off = this.spec.disabled === true, small = this.kit.still ? 1 : 1 - 0.045 * d;
+    moveTo(this.body, 0, 0, this.kit.still ? 0 : this.out);
+    sizeTo(this.body, small, small, 1);
     if (off) {
       tint(this.slabPaint, VIOLET, 0);
       tint(this.rimPaint, LILAC, 0.42 * a);
-      this.label.fade(0.5 * a, LILAC);
+      this.label.fade(0.75 * a, LILAC);
     } else if (this.spec.main) {
       tint(this.slabPaint, between(between(MARIGOLD, [1, 0.78, 0.3], l), [1, 0.93, 0.7], d), a);
       tint(this.rimPaint, between([1, 0.86, 0.5], WHITE, l), a);
@@ -181,11 +186,14 @@ export class Pill {
     tint(this.haloPaint, this.spec.main ? [1, 0.84, 0.46] : LILAC, off ? 0 : a * l * (1 - 0.7 * d));
     if (this.caption) this.caption.fade(a);
   }
-  /** Where a look has to rest to press it. */
+  private aim: Target | null = null;
+  /** Where a look has to rest to press it; worked out once, when it has come to rest. */
   target(key: string): Target | null {
     if (this.spec.disabled || this.shown < 0.9) return null;
+    if (this.aim) return this.aim;
     const p = this.obj.getTransform().getWorldPosition();
-    return { key, x: p.x, y: p.y, z: p.z, halfW: this.width / 2, halfH: this.height / 2 };
+    this.aim = { key, x: p.x, y: p.y, z: p.z, halfW: this.width / 2, halfH: this.height / 2 };
+    return this.aim;
   }
 }
 
@@ -240,29 +248,21 @@ export class Shelf {
       const wide = row.reduce((n, p) => n + p.width, 0) + gap * (row.length - 1);
       let x = -wide / 2, captioned = false;
       for (const p of row) {
-        p.obj.getTransform().setLocalPosition(new vec3(x + p.width / 2, y, 0));
+        p.put(x + p.width / 2, y, 0);
         x += p.width + gap;
         captioned = captioned || !!p.spec.caption;
         this.pills.push(p);
       }
       y += 7.2 + gap + (captioned ? 4 : 0);
     }
-    if (rows.length) y -= 7.2 / 2 - 0.9;
     if (s.line) {
       this.line = new Words(h, "Line", this.kit, "text", cm(LINE_DEG, SHELF_CM));
       this.line.sayWithin(s.line, cm(WIDE_DEG, SHELF_CM));
-      this.line.obj.getTransform().setLocalPosition(new vec3(0, y + this.line.height / 2, 0));
-      y += this.line.height + 2.8;
     }
     if (s.title) {
       this.title = new Words(h, "Title", this.kit, "bold", cm(s.big ? BIG_DEG : TITLE_DEG, SHELF_CM));
       this.title.sayWithin(s.title, cm(WIDE_DEG, SHELF_CM));
-      this.title.obj.getTransform().setLocalPosition(new vec3(0, y + this.title.height / 2, 0));
     }
-    this.t = 0;
-    this.settle();
-  }
-
     // Words stand on the buttons; without any, they stand round the middle, so a few lines never climb above eye level.
     const tall = (this.line ? this.line.height + 2.8 : 0) + (this.title ? this.title.height : 0);
     y = rows.length ? y - 7.2 / 2 + 0.9 : 4 - tall / 2;
@@ -271,6 +271,10 @@ export class Shelf {
       y += this.line.height + 2.8;
     }
     if (this.title) this.title.obj.getTransform().setLocalPosition(new vec3(0, y + this.title.height / 2, 0));
+    this.t = 0;
+    this.settle();
+  }
+
   /** Changes the line without bringing the whole screen in again. */
   reline(text: string) {
     if (this.line) this.line.sayWithin(text, cm(WIDE_DEG, SHELF_CM));
@@ -313,20 +317,19 @@ export class Shelf {
   private settle() {
     if (!this.holder) return;
     const k = ease(this.t / CALM), second = ease((this.t - (this.spec.pause || 0)) / CALM), later = ease((this.t - (this.spec.wait || 0)) / CALM);
-    this.holder.getTransform().setLocalPosition(new vec3(0, this.kit.still ? 0 : -3 * (1 - k), 0));
+    moveTo(this.holder, 0, this.kit.still ? 0 : -3 * (1 - k), 0);
     if (this.title) this.title.fade(k);
     if (this.line) this.line.fade(second);
     for (const p of this.pills) p.fade(later);
   }
 
   // ---- for look and hold, the tests and the demo ----
-  targets(): Target[] {
-    const out: Target[] = [];
-    for (const p of this.pills) { const t = p.target("button " + p.spec.label); if (t) out.push(t); }
-    return out;
+  /** Adds what a look can press. */
+  targets(all: Target[]) {
+    for (const p of this.pills) { const t = p.target(p.key); if (t) all.push(t); }
   }
   /** A look rests on this one, by its key (or on none of them). */
-  look(key: string | null) { for (const p of this.pills) p.look(key === "button " + p.spec.label); }
+  look(key: string | null) { for (const p of this.pills) p.look(key === p.key); }
   labels(): string[] { return this.pills.map((p) => p.spec.label); }
   words(): { title: string; line: string } { return { title: this.title ? this.title.text : "", line: this.line ? this.line.text : "" }; }
   passingWords(): string { return this.passingLeft > 0 ? this.passing.text : ""; }
@@ -364,12 +367,12 @@ export class HoldRing {
     tr.setWorldPosition(at.add(new vec3(0, t.halfH + size * 1.2, 0)).add(to.uniformScale(2 / far)));
     // The petals lie flat, so "up" is what has to face the eyes.
     tr.setWorldRotation(quat.rotationFromTo(vec3.up(), to));
-    tr.setLocalScale(new vec3(size, size, size));
-    this.full.forEach((o, k) => {
+    sizeTo(this.root, size);
+    for (let k = 0; k < this.full.length; k++) {
       const f = Math.max(0, Math.min(1, progress * 8 - k));
-      o.enabled = f > 0.02;
-      o.getTransform().setLocalScale(new vec3(0.6 + 0.4 * f, 1, Math.max(0.05, f)));
-    });
+      this.full[k].enabled = f > 0.02;
+      sizeTo(this.full[k], 0.6 + 0.4 * f, 1, Math.max(0.05, f));
+    }
   }
 }
 

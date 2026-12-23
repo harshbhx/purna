@@ -194,6 +194,8 @@ export class PurnaController extends BaseScriptComponent {
   private corners: SceneObject | null = null;
 
   private hold = new Hold();
+  private aims: Target[] = []; // what a look can rest on now
+  private placeAim: Target = { key: "place", x: 0, y: 0, z: 0, halfW: 40, halfH: 40 };
   private ring: HoldRing | null = null;
   private byLook = false;
   /** Tests aim the look with this; null is the head itself. */
@@ -615,8 +617,9 @@ export class PurnaController extends BaseScriptComponent {
     this.corner.obj.getTransform().setLocalRotation(quat.angleAxis(-0.75, vec3.right()));
     this.cornerAt(side);
   }
+  /** It ends where the practice area does, so it's out of the way of a look straight ahead. */
   private cornerAt(side: Side) {
-    if (this.corner) this.corner.obj.getTransform().setLocalPosition(new vec3((33 - this.corner.width / 2) * (side === "R" ? -1 : 1), 1.4, 28.5));
+    if (this.corner) this.corner.put((TABLE_W / 2 - this.corner.width / 2) * (side === "R" ? -1 : 1), 1.4, 28.5);
   }
 
   // ---- Paused ----
@@ -825,7 +828,9 @@ export class PurnaController extends BaseScriptComponent {
     if (this.replayView) this.replayView.update(dt);
     this.updateNeglect();
     for (const v of this.views) v.update(dt, t);
-    if (this.views.length && this.views.every((v) => v.gone)) {
+    let gone = this.views.length > 0;
+    for (const v of this.views) gone = gone && v.gone;
+    if (gone) {
       for (const v of this.views) v.destroy();
       this.views = [];
     }
@@ -840,15 +845,21 @@ export class PurnaController extends BaseScriptComponent {
     if (!this.ring) return;
     const eye = this.eye(), offered = this.screen === "place" && this.placingFor >= OFFER_HOLD_S;
     if (!this.byLook && !offered) { this.ring.show(null, 0, eye); return; }
-    const dir = this.lookDir(), all: Target[] = this.shelf ? this.shelf.targets() : [];
+    const dir = this.lookDir(), all = this.aims;
+    all.length = 0;
+    if (this.shelf) this.shelf.targets(all);
     let seconds = HOLD_S;
     if (this.screen === "place") {
       // Hold still on the table and it's placed. The table follows the look, so it's always in the middle of it.
       const c = this.tableCenter();
-      if (!this.placed && this.placingFor >= HELLO_S && this.stillFor(dt, dir)) all.push({ key: "place", x: c.x, y: c.y, z: c.z, halfW: 40, halfH: 40 });
+      if (!this.placed && this.placingFor >= HELLO_S && this.stillFor(dt, dir)) {
+        const p = this.placeAim;
+        p.x = c.x; p.y = c.y; p.z = c.z;
+        all.push(p);
+      }
       seconds = HOLD_S + 0.5;
     } else {
-      if (this.screen === "choose" && this.chooser) for (const g of this.chooser.targets()) all.push(g);
+      if (this.screen === "choose" && this.chooser) this.chooser.targets(all);
       // A look that rests on a found one is only a look.
       if (this.screen === "round") for (const v of this.views) if (!v.found) all.push(v.target());
       const p = this.corner && this.corner.obj.enabled ? this.corner.target("corner") : null;
@@ -929,8 +940,8 @@ export class PurnaController extends BaseScriptComponent {
   setNeglect(level: number) { this.neglect = level; }
   setFamilyView(on: boolean) { this.familyView = on; }
   /** How much of something at `p` is seen, given where the head points: what's on the missed side of straight ahead fades. */
-  private seen(p: vec3): number {
-    const head = this.eye(), bearing = yawFromForward(p.x - head.x, p.z - head.z) - (this.useYawOverride ? 0 : this.heading);
+  private seen(p: vec3, head: vec3): number {
+    const bearing = yawFromForward(p.x - head.x, p.z - head.z) - (this.useYawOverride ? 0 : this.heading);
     const rel = (bearing - this.yaw) * (this.cueSide === "R" ? -1 : 1); // positive: on the missed side of the look
     if (this.neglect >= 2) return rel <= 0 ? 1 : Math.max(0, 1 - rel / 8); // strong (2 and 3): gone within 8 degrees
     return rel <= 2 ? 1 : Math.max(0.15, 1 - (rel - 2) / 25); // mild: fades gently, never fully
@@ -939,10 +950,10 @@ export class PurnaController extends BaseScriptComponent {
     const on = this.neglect >= 1;
     if (!on && !this.neglectWasOn) return;
     // Level 3 also drops one half of everything (missing one side of each object); level 2 only fades what's on that side of the look.
-    const hide: Side | null = on && this.neglect >= 3 ? this.cueSide : null, floor = this.familyView ? 0.22 : 0;
-    for (const v of this.views) v.setVisibility(on ? this.seen(v.root.getTransform().getWorldPosition()) : 1, hide, floor);
+    const hide: Side | null = on && this.neglect >= 3 ? this.cueSide : null, floor = this.familyView ? 0.22 : 0, head = this.eye();
+    for (const v of this.views) v.setVisibility(on ? this.seen(v.where(), head) : 1, hide, floor);
     if (this.beam) {
-      this.beamSeen = on ? this.seen(this.beam.root.getTransform().getWorldPosition()) : 1;
+      this.beamSeen = on ? this.seen(this.beam.root.getTransform().getWorldPosition(), head) : 1;
       this.beam.setVisibility(Math.max(floor, this.beamSeen));
     }
     this.neglectWasOn = on;

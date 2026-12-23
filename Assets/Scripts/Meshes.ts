@@ -85,8 +85,29 @@ export function ownPaint(base: Material, c: number[], alpha: number, solid: bool
   m.mainPass.baseColor = new vec4(c[0], c[1], c[2], alpha);
   return m;
 }
+
+// ---- Moving and fading ----
+// Everything that moves or fades does it through these four. They use the same few objects every time (Lens Studio copies what it's
+// given), so a frame makes nothing new that has to be cleared away later, and the glasses never pause to do it.
+
+const COLOUR = new vec4(1, 1, 1, 1), AT = new vec3(0, 0, 0), SIZE = new vec3(1, 1, 1), TURN = quat.quatIdentity();
 export function tint(m: Material, c: number[], alpha: number) {
-  m.mainPass.baseColor = new vec4(c[0], c[1], c[2], alpha);
+  COLOUR.x = c[0]; COLOUR.y = c[1]; COLOUR.z = c[2]; COLOUR.w = alpha;
+  m.mainPass.baseColor = COLOUR;
+}
+export function moveTo(o: SceneObject, x: number, y: number, z: number) {
+  AT.x = x; AT.y = y; AT.z = z;
+  o.getTransform().setLocalPosition(AT);
+}
+export function sizeTo(o: SceneObject, x: number, y = x, z = x) {
+  SIZE.x = x; SIZE.y = y; SIZE.z = z;
+  o.getTransform().setLocalScale(SIZE);
+}
+/** Turned `by` radians from straight, round the line that points right, up, or toward the person. */
+export function turnTo(o: SceneObject, by: number, round: "right" | "up" | "near") {
+  const s = Math.sin(by / 2);
+  TURN.w = Math.cos(by / 2); TURN.x = round === "right" ? s : 0; TURN.y = round === "up" ? s : 0; TURN.z = round === "near" ? s : 0;
+  o.getTransform().setLocalRotation(TURN);
 }
 
 /** A drawn object: a mesh with a material, on its own scene object. */

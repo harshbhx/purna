@@ -3,7 +3,7 @@
 // (docs/02-DESIGN.md section 5). Everything is a slow ease: nothing changes faster than three times a second.
 
 import { CALM, MARIGOLD, THREAD, smooth } from "./Brand";
-import { draw, mesh, ownPaint, tint, toMesh } from "./Meshes";
+import { draw, mesh, moveTo, ownPaint, sizeTo, tint, toMesh } from "./Meshes";
 import { TABLE_D, TABLE_W } from "./Place";
 import { lightMap, pool, thread } from "./Shapes";
 
@@ -88,7 +88,7 @@ export class ReplayView {
   leave() { this.leaving = true; }
 
   update(dt: number) {
-    if (this.phase === "idle") return;
+    if (this.phase === "idle" || (this.phase === "done" && !this.leaving && Math.abs(this.dimmed - this.dimTo) < 0.002)) return;
     this.dimmed += (this.dimTo - this.dimmed) * Math.min(1, dt / (CALM / 2));
     if (this.leaving) {
       this.left = Math.max(0, this.left - dt / CALM);
@@ -97,13 +97,13 @@ export class ReplayView {
     tint(this.line, THREAD, this.left * (0.4 + 0.6 * this.dimmed));
     this.t += dt;
     const all = this.segments.length * SEGMENT_S;
-    this.segments.forEach((s, i) => {
-      const k = this.still ? (this.t >= (i + 1) * SEGMENT_S ? 1 : 0) : smooth((this.t - i * SEGMENT_S) / SEGMENT_S);
+    for (let i = 0; i < this.segments.length; i++) {
+      const s = this.segments[i], k = this.still ? (this.t >= (i + 1) * SEGMENT_S ? 1 : 0) : smooth((this.t - i * SEGMENT_S) / SEGMENT_S);
       s.obj.enabled = k > 0;
-      s.obj.getTransform().setLocalScale(new vec3(Math.max(0.01, s.len * k), 1, THREAD_CM));
+      sizeTo(s.obj, Math.max(0.01, s.len * k), 1, THREAD_CM);
       // A small light runs along the end of the line, for the eyes to follow.
-      if (this.spark && k > 0 && k < 1) this.spark.obj.getTransform().setLocalPosition(new vec3(s.from.x + s.dx * k, 0.4, s.from.u + s.dz * k));
-    });
+      if (this.spark && k > 0 && k < 1) moveTo(this.spark.obj, s.from.x + s.dx * k, 0.4, s.from.u + s.dz * k);
+    }
     if (this.spark) tint(this.spark.paint, THREAD, 0.9 * smooth(this.t / 0.2) * (1 - smooth((this.t - all) / CALM)));
     if (this.phase === "thread" && this.t >= all) this.phase = "attention";
     else if (this.phase === "attention") {

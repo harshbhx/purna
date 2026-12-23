@@ -281,6 +281,20 @@ describe("the round", () => {
     expect(c.engine.activeSeconds(c.now())).toBeLessThan(30);
   });
 
+  it("answers a broken one with something to see as well as a tick: it dims, and comes back", async () => {
+    const { c } = lens({}, { learned: "yes" });
+    await walkTo(c, "round");
+    studio.run(1.5);
+    const broken = c.getState().items.find((i: Any) => i.kind === "chipped"), view = c.views.find((v: Any) => v.item.id === broken.id), light = () => view.body.mainMaterial.mainPass.baseColor.x;
+    expect(light()).toBe(1);
+    expect(c.pinchItem(broken.id)).toBe("chipped");
+    studio.run(0.3);
+    expect(light()).toBeLessThan(0.65);
+    studio.run(0.6);
+    expect(light()).toBe(1);
+    expect(c.getState().litIds).toEqual([]);
+  });
+
   it("puts nothing on the head: the shelf and the table stay where they are when it turns", async () => {
     const { c, cam } = lens();
     await walkTo(c, "choose");

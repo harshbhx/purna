@@ -5,7 +5,7 @@
 import { CALM, LILAC, LINE_DEG, MARIGOLD, Rgb, WHITE, cm, ease, smooth } from "./Brand";
 import { Petal } from "./Core/Flower";
 import { KitAssets, Words } from "./Kit";
-import { draw, mesh, ownPaint, paintOf, tint } from "./Meshes";
+import { draw, mesh, moveTo, ownPaint, paintOf, sizeTo, tint, turnTo } from "./Meshes";
 import { daisyPetal, heart, heartSize, petalGlow, petalOutline } from "./Shapes";
 import { SAY } from "./Things";
 
@@ -21,7 +21,7 @@ export function flowerPlace(far: number, below: number, down: number): { nearer:
   const t = Math.tan(((down + 1.1) * Math.PI) / 180), away = below / (t * (1 + EDGE_BACK / DRAWN_FOR) + EDGE_UP / DRAWN_FOR), d = Math.max(far - 22, Math.min(far - 4, away));
   return { nearer: far - d, size: d / DRAWN_FOR };
 }
-const HEART_S = 0.36, LINES_S = 0.5, PETAL_S = 0.42;
+const HEART_S = 0.36, LINES_S = 0.5, PETAL_S = 0.42, SETTLED_S = 1.6;
 const LIT: { L: Rgb; R: Rgb } = { L: MARIGOLD, R: WHITE };
 const NUMBER: { L: Rgb; R: Rgb } = { L: [1, 0.8, 0.32], R: WHITE }; // a lighter marigold, so it reads in a bright room too
 
@@ -94,13 +94,15 @@ export class FlowerView {
   countWords(): string[] { return [this.counts[0].text, this.counts[2].text]; }
 
   update(dt: number) {
+    const before = this.t;
     this.t += dt;
     const R = ACROSS / 2, still = this.kit.still, h = Math.max(0.001, R * this.heart * ease(this.t / HEART_S));
-    this.middle.getTransform().setLocalScale(new vec3(h, h, h));
+    sizeTo(this.middle, h);
     // It comes up out of the table and turns its face to the person as it opens; then it sways, just enough to be alive.
     const up = still ? 1 : smooth((this.t - HEART_S * 0.6) / Math.max(0.9, this.lastAt - HEART_S)), sway = still ? 0 : 0.012 * smooth((this.t - this.lastAt) / 2) * Math.sin(((this.t - this.lastAt) * Math.PI * 2) / 5.5);
-    this.face.getTransform().setLocalRotation(quat.angleAxis(TILT * up + sway, vec3.right()));
-    this.face.getTransform().setLocalPosition(new vec3(0, 0.1 + R * 0.96 * Math.sin(TILT) * up, 0));
+    turnTo(this.face, TILT * up + sway, "right");
+    moveTo(this.face, 0, 0.1 + R * 0.96 * Math.sin(TILT) * up, 0);
+    if (before > this.lastAt + SETTLED_S) return; // it's all open and lit: from here on it only sways
     const line = smooth((this.t - HEART_S * 0.5) / LINES_S);
     for (const m of this.waiting) tint(m, LILAC, 0.95 * line);
     for (const g of this.grown) {
@@ -112,7 +114,7 @@ export class FlowerView {
       g.petal.enabled = true;
       // It slides out from under the heart, stands up a little, and settles.
       const e = ease(k), out = still ? 1 : 0.12 + 0.88 * e, high = still ? 1 : 0.4 + 0.6 * e + 1.6 * Math.sin(Math.PI * Math.min(1, k)) * (1 - e);
-      g.petal.getTransform().setLocalScale(new vec3(R * (0.35 + 0.65 * out), R * high, R * out));
+      sizeTo(g.petal, R * (0.35 + 0.65 * out), R * high, R * out);
       // Brightest as it opens, then a steady light.
       tint(g.glow, g.colour, smooth(k) * (0.62 + 0.38 * (1 - smooth((k - 1) / 2.5))));
     }

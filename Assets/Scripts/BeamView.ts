@@ -5,7 +5,7 @@
 
 import { MARIGOLD, smooth } from "./Brand";
 import { Side } from "./Core/PurnaTypes";
-import { draw, mesh, ownPaint, tint } from "./Meshes";
+import { draw, mesh, moveTo, ownPaint, tint } from "./Meshes";
 import { pool, shaft } from "./Shapes";
 
 const LEVEL_OPACITY = [0, 0.35, 0.6, 0.9]; // level 0..3
@@ -45,7 +45,7 @@ export class BeamView {
     this.side = side;
     this.setX(this.edgeX());
   }
-  private setX(x: number) { this.root.getTransform().setLocalPosition(new vec3(x, 0, 0)); }
+  private setX(x: number) { moveTo(this.root, x, 0, 0); }
   currentX(): number { return this.root.getTransform().getLocalPosition().x; }
   setVisible(v: boolean) {
     this.visible = v;

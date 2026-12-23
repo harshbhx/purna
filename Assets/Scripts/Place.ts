@@ -7,7 +7,7 @@
 import { CALM, LILAC, MARIGOLD, cm, ease, smooth } from "./Brand";
 import { yawFromForward } from "./Core/PurnaTypes";
 import { KitAssets } from "./Kit";
-import { draw, mesh, ownPaint, tint } from "./Meshes";
+import { draw, mesh, moveTo, ownPaint, sizeTo, tint } from "./Meshes";
 import { corners, petal, petalGlow } from "./Shapes";
 
 export const TABLE_W = 70, TABLE_D = 45;
@@ -109,10 +109,11 @@ export class PlaceMark {
     this.petals.forEach((p, k) => {
       const come = ease((this.t - opensAt(k)) / CALM), o = this.opening < 0 ? 0 : Math.max(0, Math.min(1, this.opening * 1.9 - k * 0.12)), out = ease(o);
       const s = size * (still ? 1 : (1 + 0.045 * breath) * (1 + 1.6 * out)), a = (k + 0.5) * (Math.PI / 4), away = still ? 0 : size * 1.1 * out, held = smooth(this.filled * 8 - k);
-      for (const [obj, up] of [[p.obj, 0.12], [p.light, 0.06]] as [SceneObject, number][]) {
-        obj.getTransform().setLocalScale(new vec3(s, s, still ? s : s * (0.15 + 0.85 * come)));
-        obj.getTransform().setLocalPosition(new vec3(Math.sin(a) * away, up, -Math.cos(a) * away));
-      }
+      const long = still ? s : s * (0.15 + 0.85 * come), x = Math.sin(a) * away, z = -Math.cos(a) * away;
+      sizeTo(p.obj, s, s, long);
+      moveTo(p.obj, x, 0.12, z);
+      sizeTo(p.light, s, s, long);
+      moveTo(p.light, x, 0.06, z);
       // While it fills, the petals still to come wait dimmer.
       const colour = p.lit || held > 0.5 ? MARIGOLD : LILAC, there = smooth(come) * (1 - smooth(o)) * (this.filled > 0.04 ? 0.35 + 0.65 * held : 1);
       tint(p.paint, colour, (p.lit || held > 0.5 ? 1 : 0.85) * there);

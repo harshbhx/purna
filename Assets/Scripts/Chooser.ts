@@ -17,7 +17,7 @@ const LIFT = 3; // cm
 /** They stand in a shallow arc, the outer ones a little nearer. */
 const arc = (x: number) => FROM_MIDDLE + (x * x) / 300;
 
-interface Place { theme: Theme; view: ThingView; ring: Material; up: number; turn: number }
+interface Place { theme: Theme; view: ThingView; ring: Material; up: number; turn: number; on: boolean | null }
 
 export class Chooser {
   readonly root: SceneObject;
@@ -41,7 +41,7 @@ export class Chooser {
       const view = new ThingView(this.root, item, theme, a, () => this.choose(theme));
       view.appear(0.05 * i);
       if (theme === chosen) view.find(true);
-      this.places.push({ theme, view, ring, up: 0, turn: 0 });
+      this.places.push({ theme, view, ring, up: 0, turn: 0, on: null });
     });
     this.name = new Words(this.root, "Name", kit, "bold", cm(LINE_DEG * 1.1, 74));
     this.name.obj.getTransform().setLocalRotation(quat.angleAxis(-0.62, vec3.right()));
@@ -69,19 +69,23 @@ export class Chooser {
   update(dt: number, t: number) {
     this.t += dt;
     const move = Math.min(1, dt / (CALM / 3));
-    this.name.fade(ease(this.t / CALM));
+    if (this.t - dt < CALM) this.name.fade(ease(this.t / CALM));
     for (const p of this.places) {
       const on = p.theme === this.chosen;
-      p.up += ((on && !this.a.still ? LIFT : 0) - p.up) * move;
+      const up = on && !this.a.still ? LIFT : 0;
+      p.view.update(dt, t);
+      if (p.on !== on) { p.on = on; tint(p.ring, on ? MARIGOLD : LILAC, on ? 0.9 : 0.25); }
+      if (!on && p.up < 0.005 && p.turn < 0.002) continue; // it stands still
+      p.up += (up - p.up) * move;
       // One slow turn in twelve seconds. The others come back round to face the person.
       if (on && !this.a.still) p.turn = (p.turn + (dt * Math.PI * 2) / 12) % (Math.PI * 2);
       else p.turn += ((p.turn > Math.PI ? Math.PI * 2 : 0) - p.turn) * move;
+      if (!on && Math.abs(p.turn - Math.PI * 2) < 0.002) p.turn = 0;
       p.view.hold(p.up, p.turn);
-      p.view.update(dt, t);
-      tint(p.ring, on ? MARIGOLD : LILAC, on ? 0.9 : 0.25);
     }
   }
-  targets(): Target[] { return this.places.filter((p) => p.theme !== this.chosen).map((p) => p.view.target()); }
+  /** Adds what a look can choose. */
+  targets(all: Target[]) { for (const p of this.places) if (p.theme !== this.chosen) all.push(p.view.target()); }
   /** A look rests on one of them, or has moved on. */
   look(key: string, on: boolean) { for (const p of this.places) if (p.view.target().key === key) p.view.point(on); }
   /** A look held on one of them. */

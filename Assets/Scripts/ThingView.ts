@@ -7,7 +7,7 @@ import { Interactable } from "SpectaclesInteractionKit.lspkg/Components/Interact
 import { CALM, LILAC, MARIGOLD, ease, smooth } from "./Brand";
 import { Target } from "./Core/Look";
 import { Hand, Item, Side, Theme } from "./Core/PurnaTypes";
-import { Look, draw, halfMesh, lookOf, mesh, ownPaint, paintOf, thingMesh, tint } from "./Meshes";
+import { Look, draw, halfMesh, lookOf, mesh, moveTo, ownPaint, paintOf, sizeTo, thingMesh, tint, turnTo } from "./Meshes";
 import { TALL, TIPPED, WICK_TOP, flame, petal, pool } from "./Shapes";
 
 export interface TableAssets {
@@ -23,6 +23,7 @@ const DRAWN = 0.95;
 const WHITE = [1, 1, 1];
 const SEAT = 0.4, SEAT_OVER = 0.95;
 const MISSED_S = 1.6; // one slow swell
+const NO_S = 0.6; // one slow dip
 const QUIET = 0.6;
 /** In twentieths, so things that look the same share one paint. */
 const part = (v: number) => Math.round(v * 20) / 20;
@@ -55,7 +56,11 @@ export class ThingView {
   private growing = 0; // cm a second: up when it appears, down when it sinks away
   private waitFor = 0;
   private t = 0;
-  private drawn = "";
+  private no = 0; // seconds left of the dip that says "not this one"
+  /** What `colour` drew last, so it does nothing when nothing has changed: Feel neglect calls it on every frame. */
+  private drawn = { look: "", much: -1, floor: -1, hidden: "", over: false };
+  private aim: Target | null = null;
+  private stands: vec3 | null = null;
 
   constructor(parent: SceneObject, readonly item: Item, readonly theme: Theme, private a: TableAssets, onPinch: ((item: Item, hand?: Hand) => void) | null) {
     this.size = item.sizeCm * DRAWN;
@@ -99,24 +104,23 @@ export class ThingView {
   /** Pointed at: the light round its foot gets brighter, the same for whole and broken. */
   point(on: boolean) {
     this.over = Math.max(0, this.over + (on ? 1 : -1));
-    this.drawn = "";
     this.colour();
   }
 
   /** Puts the right mesh and paint on it. Dimmer is a darker colour and not a clearer one: the glasses only add light, so dark is
    *  see-through, and a solid thing still hides its own far side. */
   private colour() {
-    const k = this.vis * this.hush, now = this.look + "|" + k.toFixed(3) + "|" + this.floor + "|" + this.hidden + "|" + (this.over > 0);
-    if (now === this.drawn) return; // Feel neglect calls this on every frame
-    this.drawn = now;
+    const hush = this.hush * (1 - 0.5 * Math.sin(Math.PI * Math.min(1, Math.max(0, this.no) / NO_S))), k = this.vis * hush, d = this.drawn, hidden = this.hidden || "", over = this.over > 0;
+    if (d.look === this.look && Math.abs(d.much - k) < 0.001 && d.floor === this.floor && d.hidden === hidden && d.over === over) return;
+    d.look = this.look; d.much = k; d.floor = this.floor; d.hidden = hidden; d.over = over;
     const a = this.a.base;
-    this.seat.mainMaterial = paintOf(a, this.over > 0 ? WHITE : LILAC, part((this.over > 0 ? SEAT_OVER : SEAT) * k), false);
-    this.flames.forEach((f) => (f.visual.mainMaterial = paintOf(a, WHITE, part(f.solid * this.hush), false)));
+    this.seat.mainMaterial = paintOf(a, over ? WHITE : LILAC, part((over ? SEAT_OVER : SEAT) * k), false);
+    for (const f of this.flames) f.visual.mainMaterial = paintOf(a, WHITE, part(f.solid * hush), false);
     this.bodyObj.enabled = this.hidden === null && k > 0.01;
     if (this.hidden !== null) {
       if (!this.halves) this.halves = { L: this.half("L"), R: this.half("R") };
       for (const side of ["L", "R"] as Side[]) {
-        const h = this.halves[side], seen = (side === this.hidden ? this.floor : this.vis) * this.hush;
+        const h = this.halves[side], seen = (side === this.hidden ? this.floor : this.vis) * hush;
         h.obj.enabled = seen > 0.01;
         h.visual.mesh = halfMesh(this.theme, this.look, side);
         tint(h.own, [seen, seen, seen], 1);
@@ -125,7 +129,7 @@ export class ThingView {
     }
     if (this.halves) { this.halves.L.obj.enabled = false; this.halves.R.obj.enabled = false; }
     this.body.mesh = thingMesh(this.theme, this.look);
-    if (this.vis >= 0.999) { const h = part(this.hush); this.body.mainMaterial = paintOf(a, [h, h, h], 1, true); return; }
+    if (this.vis >= 0.999) { const h = part(hush); this.body.mainMaterial = paintOf(a, [h, h, h], 1, true); return; }
     if (!this.own) this.own = ownPaint(a, WHITE, 1, true);
     tint(this.own, [k, k, k], 1);
     this.body.mainMaterial = this.own;
@@ -183,8 +187,11 @@ export class ThingView {
   }
   foundShows(): boolean { return this.found; }
 
-  /** A broken one, pinched: a quiet tick, nothing else. */
-  tick() { this.a.playTick(this.root.getTransform().getWorldPosition()); }
+  /** A broken one, pinched: a quiet tick, and it dims for a moment, for people who don't hear it. */
+  tick() {
+    this.a.playTick(this.root.getTransform().getWorldPosition());
+    this.no = NO_S;
+  }
 
   /**
    * Feel neglect: how much of it is seen (0 to 1), and, at the strongest, the side of it that isn't. `floor` is the family's
@@ -218,23 +225,22 @@ export class ThingView {
   sink(after = 0) { this.growing = -1 / CALM; this.waitFor = after; }
   get gone(): boolean { return this.growing < 0 && this.grown <= 0; }
   private place() {
-    const k = Math.max(0.001, this.growing < 0 ? smooth(this.grown) : ease(this.grown));
-    this.root.getTransform().setLocalScale(new vec3(k, k, k));
+    sizeTo(this.root, Math.max(0.001, this.growing < 0 ? smooth(this.grown) : ease(this.grown)));
     this.root.enabled = this.grown > 0;
   }
 
   /** While choosing: how high it stands and how far it has turned (radians). What's tipped toward the person turns round its own
    *  middle, so a daisy never shows its edge. */
   hold(up: number, turn: number) {
-    const tip = TIPPED[this.theme], tr = this.turning.getTransform();
-    let round = quat.angleAxis(turn, vec3.up()), at = new vec3(0, up, 0);
-    if (tip > 0) {
-      round = quat.angleAxis(tip, vec3.right()).multiply(round).multiply(quat.angleAxis(-tip, vec3.right()));
-      const middle = new vec3(0, (this.size * TALL[this.theme]) / 2, 0);
-      at = at.add(middle).sub(round.multiplyVec3(middle));
+    const tip = TIPPED[this.theme];
+    if (tip === 0) {
+      moveTo(this.turning, 0, up, 0);
+      turnTo(this.turning, turn, "up");
+      return;
     }
-    tr.setLocalPosition(at);
-    tr.setLocalRotation(round);
+    const round = quat.angleAxis(tip, vec3.right()).multiply(quat.angleAxis(turn, vec3.up())).multiply(quat.angleAxis(-tip, vec3.right())), middle = new vec3(0, (this.size * TALL[this.theme]) / 2, 0), to = round.multiplyVec3(middle);
+    moveTo(this.turning, -to.x, up + middle.y - to.y, -to.z);
+    this.turning.getTransform().setLocalRotation(round);
   }
 
   update(dt: number, t: number) {
@@ -247,6 +253,7 @@ export class ThingView {
         if (this.grown >= 1) this.growing = 0;
       }
     }
+    if (this.no > 0) { this.no -= dt; this.colour(); }
     if (this.hush !== this.hushTo) {
       this.hush += (this.hushTo - this.hush) * Math.min(1, dt / (CALM / 3));
       if (Math.abs(this.hush - this.hushTo) < 0.02) this.hush = this.hushTo;
@@ -268,24 +275,28 @@ export class ThingView {
     }
     const breath = this.a.still ? 1 : 1 + 0.05 * Math.sin(near * Math.PI * 2 * 0.8), sway = this.a.still ? 0 : 0.07 * Math.sin(near * Math.PI * 2 * 0.6);
     for (const f of this.flames) {
-      const h = f.k * ease(this.foundFor / 0.3) * breath;
-      f.obj.getTransform().setLocalScale(new vec3(f.k * ease(this.foundFor / 0.3), h, f.k * ease(this.foundFor / 0.3)));
-      f.obj.getTransform().setLocalRotation(quat.angleAxis(sway, vec3.forward()));
+      const w = f.k * ease(this.foundFor / 0.3);
+      sizeTo(f.obj, w, w * breath, w);
+      turnTo(f.obj, sway, "near");
       f.obj.enabled = this.vis > 0.3;
     }
     if (this.glow) tint(this.glow.paint, MARIGOLD, (this.theme === "lamps" ? 0.62 : 0.5) * k * (0.94 + 0.06 * breath) * this.vis * this.hush);
     if (this.rising) {
       const r = this.foundFor / 1.1;
-      this.rising.obj.getTransform().setLocalPosition(new vec3(0, this.size * TALL[this.theme] + 6 * ease(r), 0));
+      moveTo(this.rising.obj, 0, this.size * TALL[this.theme] + 6 * ease(r), 0);
       tint(this.rising.paint, MARIGOLD, 0.9 * Math.min(1, r * 6) * (1 - smooth(r)) * this.vis);
       if (r >= 1) { this.rising.obj.destroy(); this.rising = null; }
     }
   }
 
+  /** Where it stands in the room. It doesn't move, so it's worked out once. */
+  where(): vec3 { return this.stands || (this.stands = this.root.getTransform().getWorldPosition()); }
   /** Where a look has to rest to choose it. */
   target(): Target {
-    const p = this.root.getTransform().getWorldPosition(), r = this.item.sizeCm / 2 + 1.2;
-    return { key: "thing " + this.item.id, x: p.x, y: p.y + (this.size * TALL[this.theme]) / 2, z: p.z, halfW: r, halfH: Math.max(2.6, (this.size * TALL[this.theme]) / 2 + 1.2) };
+    if (this.aim) return this.aim;
+    const p = this.where(), r = this.item.sizeCm / 2 + 1.2;
+    this.aim = { key: "thing " + this.item.id, x: p.x, y: p.y + (this.size * TALL[this.theme]) / 2, z: p.z, halfW: r, halfH: Math.max(2.6, (this.size * TALL[this.theme]) / 2 + 1.2) };
+    return this.aim;
   }
 
   destroy() { this.root.destroy(); }
