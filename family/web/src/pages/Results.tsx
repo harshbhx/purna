@@ -66,8 +66,9 @@ export function Results() {
   return (
     <SiteFrame english>
       <TableDefs />
-      <PageHead h="What the simulated players show" lede={`Tested so far only with simulated players: ${num(DATA.played)} rounds, on the engine everyone uses. They show that the arithmetic works, and what our rules make of it. How people search, only people can show. The first pilot with people who have neglect is in preparation.`}
+      <PageHead h="What the simulated players show" lede={`Tested so far only with simulated players: ${num(DATA.played)} rounds, on the engine everyone uses. They show that the arithmetic works, and what our rules make of it. How people search, only people can show.`}
         picture={<figure className="m-0"><Searched items={DATA.five.items} seen={null} id="bare" label="A table seen from above, with twelve whole clay lamps and twelve broken ones on it. None is lit yet." /><figcaption className="mt-4 text-[17px] text-muted-foreground">The table, before anyone sits down. Twelve of these lamps are whole.</figcaption></figure>}>
+        <p className="m-0 mb-2 w-full text-[20px]"><B>First pilot in preparation.</B></p>
         <Button asChild size="xl"><a href="#wrong">How often is it wrong?</a></Button>
         <Button asChild size="xl" variant="outline"><a href="#yourself">Get the data</a></Button>
       </PageHead>

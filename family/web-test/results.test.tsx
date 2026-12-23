@@ -207,8 +207,9 @@ describe("the page", () => {
     expect(screen.getByRole("heading", { level: 1, name: "What the simulated players show" })).toBeTruthy();
     const top = screen.getByRole("region", { name: "What the simulated players show" }).textContent!;
     expect(top).toContain(`Tested so far only with simulated players: ${DATA.played.toLocaleString("en-GB")} rounds`);
-    expect(top).toContain("How people search, only people can show. The first pilot with people who have neglect is in preparation.");
-    expect(words()).toContain("First pilot in preparation.");
+    expect(top).toContain("How people search, only people can show.");
+    expect(top.indexOf("First pilot in preparation.")).toBeGreaterThan(-1);
+    expect(top.indexOf("First pilot in preparation.")).toBeLessThan(top.indexOf("How often is it wrong?"));   // on the first screen, before the buttons
     expect(screen.getByRole("link", { name: "Read the plan" }).getAttribute("href")).toBe("/pilot");
   });
 
