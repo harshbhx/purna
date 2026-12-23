@@ -97,6 +97,7 @@ describe("the counter", () => {
   });
   it("gives the colour the shader would", () => {
     expect(shader("float f(vec2 p){ return dot(p, p); } in vec2 v; out vec4 o; void main(){ vec3 c = vec3(v, f(v)); c.xy *= 2.; if (c.z > 4.) c = mix(c, vec3(1.), 0.5); o = vec4(c.zyx, smoothstep(0., 2., v.x)); }").run({ v: [1, 2] })!.o).toEqual([3, 2.5, 1.5, 0.5]);
+    expect(shader("out vec4 o; void main(){ mat3 m = mat3(1., 2., 3., 4., 5., 6., 7., 8., 9.); o = vec4(transpose(m) * vec3(1., 0., 0.), 1.); }").run({})!.o, "a matrix turned over").toEqual([1, 4, 7, 1]);
   });
 });
 
