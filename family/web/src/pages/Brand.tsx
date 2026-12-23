@@ -130,7 +130,7 @@ export function Brand() {
       <Section labelledBy="pictures-h">
         <H2 id="pictures-h">Pictures</H2>
         <Lede className="mt-5">Free to use with an article about Purna. The rounds shown are played by simulated players.</Lede>
-        <div className="mt-12 grid gap-4 md:grid-cols-2">
+        <div className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-2">
           {([["table/lamps", "Clay lamps on the table"], ["table/flowers", "Daisies on the table"]] as const).map(([src, alt]) => <a key={src} href={`/media/${src}.webp`} download className="block"><Still src={src} alt={alt} width={1440} height={900} className="rounded-3xl md:rounded-[36px]" /></a>)}
           <div className="grid aspect-[8/5] place-items-center rounded-3xl bg-[#2a1140] p-[7%] md:rounded-[36px]"><Flower petals={flowerFrom(5, 6, 6, 6)} label="A round’s flower: every petal on the right is lit, and five of six on the left." className="aspect-square h-full w-auto" /></div>
           <div className="grid aspect-[8/5] place-items-center overflow-clip rounded-3xl bg-marigold md:rounded-[36px]"><Cut name="plate" alt="A plate with only its right half eaten." className="mx-auto w-[56%]" /></div>
