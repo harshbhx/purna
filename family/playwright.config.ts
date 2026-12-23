@@ -1,7 +1,8 @@
 // End-to-end: real Chrome against `wrangler dev` with a fresh local D1 (docs/06-TESTING.md §4).
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT = 8799;
+/** Two copies of the site can be tested at once, each on its own port. */
+const PORT = Number(process.env.E2E_PORT ?? 8799);
 
 export default defineConfig({
   testDir: "./e2e",

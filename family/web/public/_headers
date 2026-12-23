@@ -5,6 +5,12 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), xr-spatial-tracking=(self)
   Cross-Origin-Opener-Policy: same-origin
   Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Speculation-Rules: "/speculation.json"
+
+# Which pages a browser may fetch as soon as somebody reaches for a link to them, so they're there when it's pressed.
+/speculation.json
+  Content-Type: application/speculationrules+json
+  Cache-Control: public, max-age=86400
 
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
