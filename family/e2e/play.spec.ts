@@ -241,7 +241,7 @@ test("the right side and apples: hints come from the right, Pause moves to the l
   expect((await played(page))[0].settings).toMatchObject({ side: "R", theme: "apples" });
   // The choices are still there next time.
   await page.reload();
-  await expect(page.getByRole("heading", { level: 1, name: "Find the whole ones." })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Find the whole apples." })).toBeVisible();
   expect(problems).toEqual([]);
 });
 

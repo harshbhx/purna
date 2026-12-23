@@ -33,7 +33,7 @@ export function Frame({ tab, news, children }: { tab: Tab; /** Something new on 
       <header className={cn("no-print sticky top-0 z-40 border-b bg-background transition-colors duration-200", down ? "border-border" : "border-transparent")}>
         <div className="mx-auto flex h-[68px] max-w-[1280px] items-center gap-2 px-5 md:px-8 lg:h-[84px]">
           <a href="/" aria-label={site.nav.home} className="shrink-0 rounded-xl py-2 no-underline"><Logo className="h-[32px] lg:h-[38px]" /></a>
-          {demo && <Badge id="demo-badge" variant="warn" className="ml-2 px-3.5 py-1.5 text-[17px]">{t.example}</Badge>}
+          {demo && <Badge id="demo-badge" variant="warn" className="ml-2 px-3.5 py-1.5 text-[17px] max-[359px]:ml-0 max-[359px]:px-2.5 max-[359px]:text-[15px]">{t.example}</Badge>}
           <nav aria-label={t.yourPage} className="mx-auto hidden items-center gap-1 lg:flex">
             {TABS.map((x) => (
               <a key={x} href={to(x)} aria-current={x === tab ? "page" : undefined}
