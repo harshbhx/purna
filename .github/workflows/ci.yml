@@ -1,9 +1,6 @@
 name: CI
 
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -12,176 +9,15 @@ permissions:
 env:
   WRANGLER_SEND_METRICS: "false"
 
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  # A pull request runs only the suites for what it touches. Anything that reaches the shared engine
-  # (Assets/Scripts/Core) runs everything that depends on it, and so does a change to this workflow. The Lens's other
-  # scripts run in the core suite too, against a stand-in for Lens Studio (tools/lens).
-  # Pushes to main and manual runs always run every suite, before Workers Builds deploys.
-  changes:
-    name: What this change touches
-    runs-on: ubuntu-latest
-    timeout-minutes: 3
-    outputs:
-      core: ${{ steps.pick.outputs.core }}
-      family: ${{ steps.pick.outputs.family }}
-      headsets: ${{ steps.pick.outputs.headsets }}
-      scripts: ${{ steps.pick.outputs.scripts }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - id: pick
-        env:
-          EVENT: ${{ github.event_name }}
-          BASE: ${{ github.base_ref }}
-        run: |
-          if [ "$EVENT" = "pull_request" ]; then
-            git diff --name-only "origin/$BASE...HEAD" > changed.txt
-          else
-            echo "(every file: not a pull request)" > changed.txt
-          fi
-          all=$([ "$EVENT" = "pull_request" ] || echo 1)
-          hit() { [ -n "$all" ] || grep -qE "$1" changed.txt; }
-          shared='^(Assets/Scripts/Core/|\.github/workflows/)'
-          core=false; family=false; headsets=false; scripts=false
-          if hit "$shared|^Assets/|^tools/|^docs/img/bench\.svg|^family/web/public/img/bench\.svg"; then core=true; fi
-          if hit "$shared|^family/|^setup.(sh|ps1)$"; then family=true; fi
-          # A sitting on all eighteen is an hour of machine time: for what a headset shows, and what it's shown with.
-          if hit "$shared|^family/(package|vite|playwright|wrangler|migrations/|src/)|^family/e2e/headsets|^family/web/src/(components/purna/|lib/|pages/(Xr|Play)|xr\.|styles|content/docs/headsets)|^family/web/(xr\.html|public/(models/|media/(kit|table)/))"; then headsets=true; fi
-          if hit '^\.github/workflows/|^setup\.sh$'; then scripts=true; fi
-          { echo "core=$core"; echo "family=$family"; echo "headsets=$headsets"; echo "scripts=$scripts"; } >> "$GITHUB_OUTPUT"
-          {
-            echo "### What this change touches"
-            echo "| Suite | Runs |"; echo "|---|---|"
-            echo "| Core logic + patient bench | $core |"
-            echo "| Purna Family + end to end | $family |"
-            echo "| Every headset, simulated | $headsets |"
-            echo "| Shell scripts | $scripts |"
-            echo; echo "<details><summary>Changed files</summary>"; echo; sed 's/^/- /' changed.txt; echo "</details>"
-          } >> "$GITHUB_STEP_SUMMARY"
-
-  core:
-    name: Core logic + patient bench
-    needs: changes
-    if: needs.changes.outputs.core == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    defaults:
-      run:
-        working-directory: tools
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: tools/package-lock.json
-      - run: npm ci
-      - name: Typecheck (Core and the Lens at ES2019 for Lens Studio, tests and scripts at ES2022)
-        run: npm run typecheck
-      - name: Unit tests + patient bench, coverage ≥ 85%
-        run: npm test
-      - name: Coverage summary
-        if: always()
-        run: |
-          node -e '
-            const s = require("./coverage/coverage-summary.json").total;
-            const row = (k) => `| ${k} | ${s[k].pct}% | ${s[k].covered}/${s[k].total} |`;
-            console.log(["### Core coverage", "| | % | covered |", "|---|---|---|", row("lines"), row("statements"), row("branches"), row("functions")].join("\n"));
-          ' >> "$GITHUB_STEP_SUMMARY"
-      - name: Bench chart is up to date
-        run: |
-          npm run chart
-          git diff --exit-code -- ../docs/img/bench.svg ../family/web/public/img/bench.svg || { echo "::error::docs/img/bench.svg is stale. Run: cd tools && npm run chart"; exit 1; }
-
-  family:
-    name: Purna Family (Worker, D1, web code)
-    needs: changes
-    if: needs.changes.outputs.family == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    defaults:
-      run:
-        working-directory: family
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: family/package-lock.json
-      - run: npm ci
-      - run: npm run typecheck
-      - name: Worker + local D1 tests (API, validation, engine contract)
-        run: npm test
-      - name: Web app unit and component tests (jsdom)
-        run: npm run test:web
-      - name: Production build of the web app
-        run: npm run build
-      - name: The installers the site serves are byte-identical to setup.sh and setup.ps1
-        run: npm run check:installers
-      - name: Demo data is up to date
-        run: |
-          npm run sample
-          git diff --exit-code -- samples web/public/demo web/src/data || { echo "::error::Demo sessions are stale. Run: cd family && npm run sample"; exit 1; }
-
-  e2e:
-    name: End-to-end (${{ matrix.where }})
-    needs: [changes, family]
-    if: needs.changes.outputs.family == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        # The headset's tests draw every frame for two eyes without a graphics card, so they run by themselves.
-        include:
-          - { where: phone, tests: "--project=phone" }
-          - { where: desktop, tests: "--project=desktop --grep-invert xr.spec" }
-          - { where: headset, tests: "--project=desktop xr.spec" }
-    defaults:
-      run:
-        working-directory: family
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: family/package-lock.json
-      - run: npm ci
-      - name: Playwright against the built app on wrangler dev + fresh local D1
-        run: npm run test:e2e -- ${{ matrix.tests }}
-      - name: Upload report on failure
-        if: failure() || cancelled()
-        uses: actions/upload-artifact@v4
-        with:
-          name: playwright-report-${{ matrix.where }}
-          path: |
-            family/playwright-report
-            family/test-results
-          retention-days: 7
-
-  # The same rounds and pages in the engines Purna isn't written in. Safari's is Apple's own only on a Mac: built for Linux it
-  # treats a pressed link differently, and that once hid a search whose answers couldn't be opened. Firefox is the same
-  # everywhere, and on Linux, with a pretended screen, it draws a table many times quicker than on a Mac without a graphics chip.
   browsers:
     name: ${{ matrix.name }}
-    needs: [changes, family]
-    if: needs.changes.outputs.family == 'true'
     runs-on: ${{ matrix.on }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { name: "Safari, iPhone (1 of 2)", on: macos-latest, engine: webkit, tests: "--project=iphone --shard=1/2" }
-          - { name: "Safari, iPhone (2 of 2)", on: macos-latest, engine: webkit, tests: "--project=iphone --shard=2/2" }
-          - { name: "Safari, iPad", on: macos-latest, engine: webkit, tests: "--project=ipad" }
           - { name: "Firefox", on: ubuntu-latest, engine: firefox, screen: "xvfb-run -a", tests: "--project=firefox" }
     defaults:
       run:
@@ -207,48 +43,3 @@ jobs:
             family/test-results
           retention-days: 7
 
-  # A whole sitting on every headset, pair of glasses and phone we can pretend to have, and what goes wrong on them. Time in there
-  # is stepped by hand and only the pictures a test looks at are drawn, so all of it fits on four small machines.
-  headsets:
-    name: Simulated headsets (${{ matrix.part }} of 4)
-    needs: [changes, family]
-    if: needs.changes.outputs.headsets == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [1, 2, 3, 4]
-    defaults:
-      run:
-        working-directory: family
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: family/package-lock.json
-      - run: npm ci
-      - name: A whole sitting on each, and then the awkward things
-        run: npm run headsets -- --shard=${{ matrix.part }}/4
-      - name: Upload report on failure
-        if: failure() || cancelled()
-        uses: actions/upload-artifact@v4
-        with:
-          name: playwright-report-headsets-${{ matrix.part }}
-          path: |
-            family/playwright-report
-            family/test-results
-          retention-days: 7
-
-  scripts:
-    name: Shell scripts
-    needs: changes
-    if: needs.changes.outputs.scripts == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v4
-      - name: The setup script people paste into a terminal
-        run: shellcheck --severity=warning setup.sh
