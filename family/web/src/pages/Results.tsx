@@ -6,7 +6,7 @@ import { Apart, Key, Milder, outOf100 } from "@/components/results/apart";
 import { Forms, Places, Twice } from "@/components/results/check";
 import { COLUMNS } from "@/components/results/columns";
 import { DATA, type MeasureId, type PairId } from "@/components/results/data";
-import { Five } from "@/components/results/five";
+import { Five, SPEED } from "@/components/results/five";
 import { FAMILIES, GROWTHS, LIMITS, ROUNDS, SAID_AFTER, STARS, TABLES, WOBBLE, WOBBLES, type Range } from "@/components/results/limits";
 import { inWords, MEASURES, NAMES } from "@/components/results/names";
 import { Searched, TableDefs } from "@/components/results/searched";
@@ -74,7 +74,7 @@ export function Results() {
 
       <Panel on="night" id="five" labelledBy="five-h">
         <H2 id="five-h">Five ways to search one table</H2>
-        <Lede className="mt-6">Light every whole lamp, leave the broken ones. Five simulated players do that on the same table, and each of the last four gives itself away somewhere.</Lede>
+        <Lede className="mt-6">Light every whole lamp, leave the broken ones. Five simulated players do that on the same table, and each of the last four gives itself away somewhere. Press play to watch them, {inWords(SPEED)} times as fast.</Lede>
         <Five words={AWAY} labels={PICTURES} />
         <p className="m-0 mt-14 max-w-[66ch] text-[18px] text-muted-foreground">Simulated, and nobody picked this table by eye. Of the {num(TABLES)} we played, it’s number {DATA.five.table}: the one on which the five together came closest to what they usually do.</p>
         <details className="rr-more mt-5">

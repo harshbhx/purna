@@ -8,9 +8,10 @@ import { DATA, type Seen } from "./data";
 import { inWords, NAMES } from "./names";
 import { BELL, Searched } from "./searched";
 
-const { items, players } = DATA.five;
-/** The longest search, and how much faster than life they're played back (the words under the clock say so too). */
-const LAST = Math.ceil(Math.max(...players.map((p) => p.seconds))), SPEED = 4;
+const { items, players } = DATA.five, WHOLE = items.filter(([, , k]) => k === 0).length;
+/** The longest search, and how much faster than life they're played back (the words above the tables say so too). */
+const LAST = Math.ceil(Math.max(...players.map((p) => p.seconds)));
+export const SPEED = 4;
 
 /** A clock that runs from the first second to the last. `at` is null once everybody has finished. */
 function useClock() {
@@ -43,7 +44,7 @@ export function Five({ words, labels }: { /** What gives each one away. */ words
         <figure key={NAMES[i].id} className="m-0">
           <Searched items={items} seen={s} at={at} id={NAMES[i].id} label={labels[i]} still={calm} />
           <figcaption className="mt-5">
-            <h3 className="display m-0 text-[27px] leading-[1.12]">{NAMES[i].title}</h3>
+            <div className="flex items-baseline justify-between gap-5"><h3 className="display m-0 text-[27px] leading-[1.12] text-balance">{NAMES[i].title}</h3><p className="rf-count">{foundBy(s, at)} of {WHOLE}</p></div>
             <p className="m-0 mt-2 max-w-[40ch] text-[18px] leading-[1.5] text-muted-foreground">{words[i]}</p>
           </figcaption>
         </figure>
@@ -52,7 +53,7 @@ export function Five({ words, labels }: { /** What gives each one away. */ words
         {/* On a phone this is a slim bar that stays in reach while the tables go by. */}
         <div className="rf-clock">
           <p className="rf-time"><b className="display">{sec}</b> <span>s<i>econds</i></span></p>
-          <p className="rf-say">{at === null ? "All five have finished. Played back four times as fast." : done ? `${inWords(done)[0].toUpperCase()}${inWords(done).slice(1)} of five have finished.` : `Found so far: ${players.map((s) => foundBy(s, at)).join(", ")}.`}</p>
+          <p className="rf-say">{at === null ? "All five have finished." : done ? `${inWords(done)[0].toUpperCase()}${inWords(done).slice(1)} of five ${done === 1 ? "has" : "have"} finished.` : "Nobody has finished yet."}</p>
           <input type="range" min={0} max={LAST} step={0.5} value={at ?? LAST} onChange={(e) => move(Number(e.target.value))} aria-label="Seconds since they sat down" aria-valuetext={`${sec} seconds. Found by each: ${players.map((s) => foundBy(s, at)).join(", ")}`} className="rt-range" />
           <Button className="rf-play h-12" onClick={press}>{running ? <Pause /> : <Play />}<span>{running ? "Pause" : at === null ? "Play all five" : "Carry on"}</span></Button>
         </div>

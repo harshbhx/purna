@@ -223,11 +223,15 @@ describe("the page", () => {
 
   it("runs the five searches on one clock", () => {
     const slider = screen.getByRole("slider", { name: "Seconds since they sat down" }), lit = () => document.querySelectorAll("#five .lit").length, all = DATA.five.players.reduce((a, s) => a + s.left[0] + s.right[0], 0);
+    // What's written beside each table is what's lit on it.
+    const says = () => expect([...document.querySelectorAll("#five .rf figure")].map((f) => f.querySelector(".rf-count")!.textContent)).toEqual([...document.querySelectorAll("#five .rf figure")].map((f) => `${f.querySelectorAll(".lit").length} of 12`));
     expect(lit()).toBe(all);
+    says();
     fireEvent.change(slider, { target: { value: "0" } });
     expect(lit()).toBe(0);
     fireEvent.change(slider, { target: { value: "10" } });
     expect(lit()).toBe(DATA.five.players.reduce((a, s) => a + s.touched.filter(([t, , w]) => t <= 10 && (w === 1 || w === 2)).length, 0));
+    says();
     fireEvent.change(slider, { target: { value: (slider as HTMLInputElement).max } });
     expect(lit()).toBe(all);
     expect(screen.getByRole("button", { name: "Play all five" })).toBeTruthy();
