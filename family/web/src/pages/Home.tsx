@@ -50,16 +50,7 @@ export function Home() {
       <Who />
       <People />
       <Truth />
-      <Panel on="petal" id="devices" labelledBy="devices-h">
-        <div className="grid items-start gap-x-16 gap-y-12 lg:grid-cols-[1fr_1.15fr]">
-          <div>
-            <H2 id="devices-h">{t.devices.h}</H2>
-            <Lede className="mt-6">{t.devices.lede}</Lede>
-            <p className="m-0 mt-6 text-[19px]"><a href="/devices">{t.devices.more}</a></p>
-          </div>
-          <div id="tell-me" className="scroll-mt-28"><h3 className="display m-0 mb-1.5 text-[28px]">{t.notify.h}</h3><p className="m-0 mb-7 text-[19px] text-muted-foreground">{t.notify.b}</p><NotifyForm /></div>
-        </div>
-      </Panel>
+      <OwnTable />
       <Section id="questions" labelledBy="faq-h">
         <div className="grid gap-x-16 gap-y-10 lg:grid-cols-[1fr_1.6fr]">
           <H2 id="faq-h">{t.faq.h}</H2>
@@ -91,6 +82,44 @@ function Show() {
       </div>
       <p className="m-0 mt-8 text-[16px] text-muted-foreground">{s.example}</p>
     </Section>
+  );
+}
+
+/** The same round on their own table, in a headset and through glasses: built, and waiting for the real thing. */
+function OwnTable() {
+  const { t } = useSite(), d = t.devices, seen = t.devicesPage.views;
+  return (
+    <section id="devices" aria-labelledby="devices-h" className="scroll-mt-24 px-3 py-1.5 md:px-4 md:py-2">
+      <div className="panel on-petal">
+        <div className="relative">
+          {/* On a wide screen the words stand on the white wall in the picture, so they're night in dark mode too. */}
+          <div className="wrap pt-16 pb-9 md:pt-24 lg:absolute lg:inset-x-0 lg:top-0 lg:z-10 lg:pt-[4vw] lg:pb-0 lg:text-[#2a1140]">
+            <H2 id="devices-h" className="max-w-[13ch] lg:text-[clamp(44px,4.9vw,76px)]">{d.h}</H2>
+            <p className="m-0 mt-4 max-w-[34ch] text-[20px] leading-[1.45] lg:mt-4 lg:max-w-[min(32vw,31ch)] lg:text-[clamp(17px,1.5vw,22px)]">{d.list.quest.line}</p>
+          </div>
+          <picture>
+            <source media="(max-width: 700px)" type="image/avif" srcSet="/media/devices/own-tall.avif" width={1080} height={1100} />
+            <source media="(max-width: 700px)" type="image/webp" srcSet="/media/devices/own-tall.webp" width={1080} height={1100} />
+            <source type="image/avif" srcSet="/media/devices/own-wide-s.avif 1200w, /media/devices/own-wide.avif 2400w" sizes="100vw" />
+            <img src="/media/devices/own-wide.webp" srcSet="/media/devices/own-wide-s.webp 1200w, /media/devices/own-wide.webp 2400w" sizes="100vw" alt="" width={2400} height={1324} loading="lazy" decoding="async" className="block h-auto w-full" />
+          </picture>
+        </div>
+        <div className="wrap pt-4 pb-16 md:pb-24">
+          <p className="m-0 text-[16px] text-muted-foreground">{seen.quest}</p>
+          <div className="mt-14 grid items-start gap-x-16 gap-y-14 md:mt-20 lg:grid-cols-[1.1fr_1fr]">
+            <div>
+              <figure className="m-0">
+                <Still src="devices/specs" alt="" width={1400} height={933} className="aspect-[3/2] rounded-3xl object-cover md:rounded-[36px]" />
+                <figcaption className="mt-3.5 text-[16px] text-muted-foreground">{seen.specs}</figcaption>
+              </figure>
+              <Lede className="mt-8">{d.lede}</Lede>
+              <p className="m-0 mt-5 text-[19px]"><a href="/devices">{d.more}</a></p>
+            </div>
+            <div id="tell-me" className="scroll-mt-28"><h3 className="display m-0 mb-1.5 text-[28px]">{t.notify.h}</h3><p className="m-0 mb-7 text-[19px] text-muted-foreground">{t.notify.b}</p><NotifyForm /></div>
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }
 

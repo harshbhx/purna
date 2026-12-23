@@ -183,6 +183,6 @@ export const es: SiteText = {
     soonH: "Próximamente", soonB: "Las versiones para Quest y SPECS están hechas, y funcionan en los simuladores de sus fabricantes. Diremos que cada una está lista cuando la hayamos probado en el aparato de verdad.",
     tryH: "¿Ya tienes un visor?", tryB: "Puedes abrir la versión preliminar en el navegador del visor. Cuéntanos qué funciona y qué no. Todavía no la uses con alguien que tenga negligencia.", tryCta: "Abrir la versión preliminar",
     marks: "Meta Quest y Meta VR Glasses son productos de Meta. SPECS es de Snap. Galaxy XR es de Samsung. Purna no está afiliado a ninguna de estas empresas ni cuenta con su respaldo.",
-    views: { quest: "La versión para visores, en un Meta Quest 3 simulado.", specs: "La versión para gafas, dibujada con su propio código. No es una foto a través de las gafas." },
+    views: { quest: "La versión para visores, en un Meta Quest 3 simulado, sobre la foto de una sala.", specs: "La versión para gafas, dibujada con su propio código. No es una foto a través de las gafas." },
   },
 };
