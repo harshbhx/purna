@@ -23,14 +23,14 @@ const items = dealt(SEED), whole = items.filter((i) => i.kind === "whole"), brok
 /** How many tests each device has, so the result can tell a run of all of them from a run of some (headsets/result.ts). */
 const has = new Map<string, number>();
 
-interface Visit extends Partial<Told> { path?: string; settings?: Record<string, unknown>; use?: Input; evening?: boolean }
+interface Visit extends Partial<Told> { path?: string; settings?: Record<string, unknown>; use?: Input; evening?: boolean; /** False where the page has no Start to press. */ opens?: boolean }
 /** Opens the page on a device. */
-async function visit(page: Page, info: TestInfo, d: Device, { path = `/xr?seed=${SEED}`, settings, use = d.input, evening = d.picksRoom, ...told }: Visit = {}) {
+async function visit(page: Page, info: TestInfo, d: Device, { path = `/xr?seed=${SEED}`, settings, use = d.input, evening = d.picksRoom, opens = true, ...told }: Visit = {}) {
   const problems = watchConsole(page), me = await Person.wear(page, d, told);
   info.annotations.push({ type: "of", description: `${has.get(d.id)}` }, { type: "with", description: use });
   if (settings) await keepSettings(page, settings);
   await page.goto(path);
-  await expect(page.locator("#xr-start")).toBeVisible();
+  if (opens) await expect(page.locator("#xr-start")).toBeVisible();
   if (evening) { await page.locator("#xr-settings").click(); await page.getByRole("radio", { name: "A virtual room" }).check({ force: true }); await page.keyboard.press("Escape"); await expect(page.getByRole("dialog")).toHaveCount(0); }
   if (use !== d.input) await me.use(use);
   return { me, problems };
@@ -742,7 +742,7 @@ for (const d of DEVICES) test.describe(d.name, () => {
 
   if (phone) test(one("a phone whose camera can't do it: only a split picture for a viewer"), async ({ page }, info) => {
     // Every Android phone's Chrome offers a virtual room, for a cardboard viewer; only the ones with Google Play Services for AR offer the camera.
-    const { problems } = await visit(page, info, d, { modes: ["immersive-vr"] });
+    const { problems } = await visit(page, info, d, { modes: ["immersive-vr"], opens: false });
     await step("somebody without a viewer is offered the round on this screen, and the viewer only as a link", async () => {
       await expect(page.getByRole("link", { name: "Play on this screen" }).first()).toBeVisible();
       await expect(page.locator("#xr-viewer")).toBeVisible();
@@ -871,8 +871,9 @@ for (const d of DEVICES) test.describe(d.name, () => {
     });
     await step("how they feel, and then it closes by itself", async () => { await me.says("How do you feel?"); await looks("test-well"); await me.button("fine"); await me.run(5); await out(me); });
     await step("the page says it works here, and what was measured", async () => {
+      // "so" is "works, with something to know": here, that looking and holding still is the way to press.
       await expect(page.locator("#xr-report")).toBeVisible();
-      for (const [line, is] of [["opened", "yes"], ["read", "yes"], ["press", "yes"], ["reach", "yes"], ["stand", "yes"], ["sound", "yes"], ["pace", "yes"], ["track", "yes"], ["well", "yes"]]) await expect(page.locator(`[data-line="${line}"]`), line).toHaveAttribute("data-is", is);
+      for (const [line, is] of [["opened", "yes"], ["read", "yes"], ["press", d.input === "head" ? "so" : "yes"], ["reach", "yes"], ["stand", "yes"], ["sound", "yes"], ["pace", "yes"], ["track", "yes"], ["well", "yes"]]) await expect(page.locator(`[data-line="${line}"]`), line).toHaveAttribute("data-is", is);
       const text = (await page.locator("#report-text").textContent())!;
       expect(text).toContain(`Opened: ${d.opens}, ${d.bare ? "" : seesRoom ? (d.ownRoom === "clear" ? "additive" : "alpha-blend") : "opaque"}`);
       await me.picture("test-report");
