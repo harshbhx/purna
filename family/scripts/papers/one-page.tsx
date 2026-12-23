@@ -68,7 +68,7 @@ function Sheet() {
           <ul>
             <li>A round, with no account</li>
             <li>Pages for family and therapist</li>
-            <li>Five languages, read aloud</li>
+            <li>Six languages, read aloud</li>
             <li>Rounds without the internet</li>
             <li>Open code, and its tests</li>
             <li>For headsets and glasses: built, in simulators so far</li>

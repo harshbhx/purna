@@ -65,6 +65,6 @@ const ASKED: { q: string; a: ReactNode }[] = [
   { q: "How long, and how often?", a: <>Nobody knows the right amount. Let their therapist set it, and let tiredness end it. <a href="/guides/practising-at-home">Practising at home</a> says what studies have tried.</> },
   { q: "Can I find out with this whether someone has neglect?", a: <>No. Nobody has measured what people usually find on these sheets. Write down what you see at home, and on which side, and tell their doctor or therapist. <a href="/guides/how-therapists-test-for-neglect">How therapists test for neglect</a></> },
   { q: "Is paper better than a screen?", a: <>Nobody can say that it is. Paper needs no battery, and some people like a pencil. <a href="/play">On a screen</a>, a bell rings when they’re stuck, and their family and therapist can see the whole search.</> },
-  { q: "Can the line at the top be in another language?", a: "It can be in Spanish, French, Portuguese or Hindi. Choose the language at the top of this page, and the sheet follows." },
+  { q: "Can the line at the top be in another language?", a: "It can be in Spanish, French, Portuguese, Hindi or Gujarati. Choose the language at the top of this page, and the sheet follows." },
 ];
 export const Asked = () => <div className="grid gap-x-16 gap-y-10 lg:grid-cols-[1fr_1.6fr]"><H2 id="asked-h">What people ask</H2><Questions list={ASKED} /></div>;

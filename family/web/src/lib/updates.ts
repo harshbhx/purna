@@ -3,6 +3,15 @@ export interface Update { day: string; when: string; title: string; items: { t: 
 
 export const UPDATES: Update[] = [
   {
+    day: "2026-12-24", when: "24 December 2026", title: "Purna in Gujarati",
+    items: [
+      { t: "A round, its voice, and the family’s page.", b: "Pick ગુજરાતી from the globe. The papers of our first pilot come in it too." },
+      { t: "Only your language is fetched.", b: "Every other language used to come along. Without them, a page opens sooner on a slow line and takes less room on a phone." },
+      { t: "Tell us what sounds wrong.", b: "These are our own words, and nobody outside Purna has read them yet. If you speak Gujarati at home, your ear is worth more than ours." },
+    ],
+    link: { href: "/play", words: "Play a round" },
+  },
+  {
     day: "2026-12-24", when: "24 December 2026", title: "See a round while it happens",
     items: [
       { t: "Six letters are all it takes.", b: "Press “Let someone watch along” before a round. A daughter abroad, or a therapist on a call, types them on a phone and sees the table." },

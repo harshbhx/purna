@@ -54,9 +54,9 @@ In a chart, **left is marigold and right is violet**, always, and the shapes dif
 |---|---|
 | **Gabarito**, extra bold | Names, headlines, big numbers, and the figures in running text |
 | **Atkinson Hyperlegible Next** | Everything people read. The Braille Institute drew it for people who see less well |
-| **Mukta** | Hindi |
+| **Mukta**, and **Mukta Vaani** | Hindi, and Gujarati |
 
-Body text is 18 pixels on the site and 20 in the guides, and never under 15. Lines stay near 65 characters. Sentences start with a capital and headlines aren't all capitals. All three faces are free, under the SIL Open Font License.
+Body text is 18 pixels on the site and 20 in the guides, and never under 15. Lines stay near 65 characters. Sentences start with a capital and headlines aren't all capitals. All of them are free, under the SIL Open Font License.
 
 ## Shape and light
 

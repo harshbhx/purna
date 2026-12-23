@@ -41,7 +41,7 @@ We aim for WCAG 2.1 level AA. Every change is checked automatically with axe on 
 
 ## Languages
 
-The public pages, a round and the family's page can be read in English, Español, Français, Português and हिन्दी, chosen from the language menu and remembered on this device. A round is read aloud in the same five. The voice is made by a computer, with [Kokoro](https://github.com/hexgrad/kokoro), an open model, and nobody has corrected it by ear in every language yet. A round needs no reading, so it also works for people who read another language or live with aphasia.
+The public pages, a round and the family's page can be read in English, Español, Français, Português, हिन्दी and ગુજરાતી, chosen from the language menu and remembered on this device. A round is read aloud in the same six. The voice is made by a computer, with [Kokoro](https://github.com/hexgrad/kokoro) and, in Gujarati, [Indic-TTS](https://github.com/AI4Bharat/Indic-TTS), both of them open models, and nobody has corrected it by ear in every language yet. A round needs no reading, so it also works for people who read another language or live with aphasia.
 
 ## What isn't good enough yet
 

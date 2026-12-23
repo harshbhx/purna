@@ -25,7 +25,7 @@ export const ASKS: { who: string; ask: string; get: string; subject: string; wri
   },
   {
     who: "People who speak other languages", subject: "Purna: another language", write: "Write about a language",
-    ask: "Listen to a round in Spanish, French, Portuguese or Hindi and tell us what sounds wrong. Or help us add your own.",
+    ask: "Listen to a round in Spanish, French, Portuguese, Hindi or Gujarati and tell us what sounds wrong. Or help us add your own.",
     get: "Purna in your language, free for everyone who speaks it, and thanks by name if you’d like that.",
   },
   {
