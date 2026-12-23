@@ -252,6 +252,28 @@ test("feel neglect on the live table shades the whole room softly, never a black
   expect(problems).toEqual([]);
 });
 
+test("Done closes the settings and changes nothing, whatever lies behind it", async ({ page }) => {
+  await page.goto("/play");
+  await openSettings(page);
+  const sheet = page.getByRole("dialog", { name: "Settings" }), done = page.locator("#settings-done"), daisies = page.getByRole("radio", { name: "Daisies" });
+  await daisies.check();
+  // Every way the sheet can be scrolled, a hand's width at a time: Done is always what's under Done.
+  const covered = await sheet.evaluate((el) => {
+    const button = document.getElementById("settings-done")!, wrong: string[] = [];
+    for (let y = 0; y <= el.scrollHeight - el.clientHeight; y += 20) {
+      el.scrollTop = y;
+      const b = button.getBoundingClientRect(), hit = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2);
+      if (!hit || !button.contains(hit)) wrong.push(`${y}: ${hit?.getAttribute("aria-label") ?? hit?.tagName}`);
+    }
+    return wrong;
+  });
+  expect(covered).toEqual([]);
+  await done.click();
+  await expect(sheet).toHaveCount(0);
+  await openSettings(page);
+  await expect(daisies).toBeChecked();
+});
+
 test("the right side and apples: hints come from the right, Pause moves to the left, and the session records both", async ({ page }) => {
   test.setTimeout(60_000);
   const problems = watchConsole(page);
