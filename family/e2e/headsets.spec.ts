@@ -122,8 +122,8 @@ for (const d of DEVICES) test.describe(d.name, () => {
       await me.run((d.findsAfter ?? 0) + 0.8);
       await me.picture("place");
       await me.until(SAYS.choose, () => me.press(AHEAD));
-      const found = d.features.includes("hit-test");
-      expect((await me.onTable(0, 0, 0))[1], found ? "the height of the table it found (m)" : "30 cm under the eyes (m)").toBeCloseTo(found ? TABLE : 0.9, 1);
+      // Found by the headset, or laid by eye where it can't tell a page about surfaces: either way it's where theirs is.
+      expect((await me.onTable(0, 0, 0))[1], d.features.includes("hit-test") ? "the height of the table it found (m)" : "the height of the table they looked at (m)").toBeCloseTo(TABLE, 1);
     });
     await step("there are things to choose from, with Start over them", async () => {
       await me.says(SAYS.choose);
