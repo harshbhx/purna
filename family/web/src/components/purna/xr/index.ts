@@ -176,13 +176,13 @@ async function run(session: XRSession, o: XrOptions): Promise<XrHandle> {
 
   // ---- what's said ------------------------------------------------------------------------------------------------
   let spoken: ShelfSpec = {}, spokenUntil = Infinity, said = 0, strayed = -1, lastStatus = "";
-  /** Puts words on the shelf. `top`: the tallest thing in front of it, in the table's centimetres, for it to hang clear of. */
+  /** Puts words on the shelf. `top`: the highest edge in front of it, in the table's centimetres, for it to hang clear of. */
   function say(spec: ShelfSpec, forS = Infinity, top?: { y: number; z: number }) {
     spoken = spec;
     spokenUntil = now() + forS;
     if (!phone) {
       const at = screen === "place" ? null : placement, high = at ? eye.y - tableNow.elements[13] : 0;
-      const raise = top ? Math.max(0, high - ((high - top.y) * 96.5) / (65 - top.z) - 2.4) : 0;
+      const raise = top ? Math.max(0, high - ((high - top.y) * 96.5) / (65 - top.z) - 0.4) : 0;
       shelf.frame.copy(shelfFrame(eye, at, shelf.size(spec).h, headingOf(headQ), raise));
       shelf.show(spec);
     }
@@ -219,7 +219,7 @@ async function run(session: XRSession, o: XrOptions): Promise<XrHandle> {
     switch (screen) {
       case "place": sayPlace(); break;
       case "choose": set = o.set(); choosing.show(t, set.theme, set.side, set.theirs); sayChoice(); break;
-      case "learn": lesson.show(t, set.theme, set.side); say({ pair: noticed(set.side) > 0 ? [w.broken, w.whole] : [w.whole, w.broken], pills: [{ id: "ok", label: w.ok, main: true }] }); break;
+      case "learn": lesson.show(t, set.theme, set.side); say({ pair: noticed(set.side) > 0 ? [w.broken, w.whole] : [w.whole, w.broken], pills: [{ id: "ok", label: w.ok, main: true }] }, Infinity, lesson.top); break;
       case "round":
         if (from === "paused") { round?.e.resume(t); quiet(); } else { begin(t); say({ title: w.find[set.theme], line: w.how }, FIND_S); }
         break;

@@ -20,8 +20,14 @@ const STANDING = `
 in vec4 iPlace; in vec4 iState; in vec4 iMove;                       // x, z, size; lit, seen, lean, pointed at; lift, turn
 uniform mat4 uVP;`;
 
-/** Each is a [vertex shader, fragment shader]. */
-export const MAP_PASS = [bare(VS), bare(LIGHT_MAP)], BOARDS = [bare(VS), bare(WOOD)];
+/** Each is a [vertex shader, fragment shader]. The light on the table from above: lamplight in red, the dark under each thing's
+ *  foot in green, and here also its soft shadow in the light of the room (blue), falling a little toward the person: it's
+ *  what sets a thing down on a table instead of in front of a picture of one. */
+export const MAP_PASS = [bare(VS), bare(LIGHT_MAP).replace("float open = 1.,", "float soft = 1., open = 1.,")
+  .replace("open *= 1. -", "vec2 k = p - uItem[j].xy - vec2(0.04, 0.10) * uItem[j].z; soft *= 1. - uItem[j].w * 0.74 * (1. - smoothstep(0.28, 0.76, length(k) / uItem[j].z)); open *= 1. -").replace("vec4(e, open, 0., 1.)", "vec4(e, open, soft, 1.)")], BOARDS = [bare(VS), bare(WOOD)];
+/** How much of the room's light reaches a point on the table, or on the felt under a thing. */
+const REACHES = `
+float reaches(vec3 m){ return m.b * mix(1., m.g, 0.45); }`;
 
 /** The shapes made in code. */
 export const SHAPES = [bare(HEAD) + `
@@ -59,6 +65,7 @@ void main(){
 }`, shown(HEAD + NOISE + `
 in vec3 vP; in vec3 vN; in vec3 vL; in vec3 vOut; in vec2 vUv; flat in vec4 vPlace; flat in vec4 vState; out vec4 o;
 uniform int uN; uniform vec4 uLamp[${MAX_LIT}]; uniform sampler2D uMap, uBase, uRelief, uRough; uniform vec3 uEye, uBeam; uniform float uMoon, uDay, uGlow, uClear, uWhat;
+${REACHES}
 vec3 bumped(vec3 n, vec3 m){                                                                // relief without tangents: from how the picture lies on what's in view
   vec3 q0 = dFdx(vP), q1 = dFdy(vP); vec2 s0 = dFdx(vUv), s1 = dFdy(vUv);
   vec3 a = cross(q1, n), b = cross(n, q0), T = a * s0.x + b * s1.x, B = a * s0.y + b * s1.y; float d = max(dot(T, T), dot(B, B)), k = d == 0. ? 0. : inversesqrt(d);
@@ -70,8 +77,11 @@ void main(){
   float gloss = 1. - orm.g, high = vL.y, r = length(vL.xz), shade = mix(1., orm.r, 0.5);
   float inside = smoothstep(0.02, -0.25, dot(n, normalize(vec3(vOut.x, 0.0001, vOut.z)))), oil = what == 0 ? smoothstep(0.62, 0.85, gloss) : 0.;
   float luma = dot(alb, vec3(0.30, 0.59, 0.11));
-  if (what == 1) alb = mix(alb, vec3(0.90, 0.285, 0.003) * (0.45 + 0.75 * luma), lit * smoothstep(0.30, 0.55, luma));
-  else if (what == 2) alb = mix(alb, vec3(0.86, 0.300, 0.012) * (0.35 + 2.1 * luma), lit * smoothstep(0.05, 0.16, alb.b - alb.g));   // the lilac glaze turns marigold; tea, cream and bare clay stay
+  if (what == 1) {                                                                          // the petals turn marigold; the heart and the stalk, each a circle on the picture, stay
+    float petal = min(length(vUv - vec2(0.818, 0.182)) - 0.174, min(length(vUv - vec2(0.722, 0.470)), length(vUv - vec2(0.906, 0.470))) - 0.088);
+    alb = mix(alb * mix(vec3(1.), vec3(0.72, 0.40, 0.50), lit), vec3(0.95, 0.235, 0.002) * (0.30 + 0.85 * luma), lit * smoothstep(0., 0.006, petal));
+  }
+  else if (what == 2) alb = mix(alb, vec3(0.90, 0.245, 0.008) * (0.35 + 2.1 * luma), lit * smoothstep(0.05, 0.16, alb.b - alb.g));   // the lilac glaze turns marigold; tea, cream and bare clay stay
   else if (what == 3) alb = mix(alb, vec3(0.90, 0.330, 0.010) * (0.55 + 2.4 * luma), lit * 0.92 * smoothstep(0.95, 1.25, alb.r / max(alb.g, 1e-3)));   // a golden apple, with its leaf still green
   else if (what == 4) {                                                                     // icing, poured on once it's found
     float an = atan(vL.z, vL.x), edge = (0.385 + 0.014 * sin(an * 5. + 1.) + 0.010 * sin(an * 9. + vPlace.x)) * smoothstep(0., 0.9, lit), iced = smoothstep(edge + 0.008, edge - 0.008, r) * smoothstep(0.55, 0.8, n.y);
@@ -97,6 +107,7 @@ void main(){
   vec3 R = reflect(-V, N); float F = (0.04 + 0.96 * grazing(dot(N, V)) * gloss) * shade;
   c += gloss * F * (GOLD * uGlow * 0.30 + MOON * uMoon * 0.30 + DAY * uDay * 1.5) + GOLD * hi * 0.05;
   c += gloss * gloss * (DAY * uDay * 1.5 + vec3(uClear * 0.35)) * smoothstep(mix(0.45, 0.86, gloss), mix(1.05, 0.965, gloss), dot(R, normalize(vec3(-0.40, 0.84, 0.10)))) * deep;   // the window, in anything that shines
+  if (what == 5) c *= reaches(texture(uMap, (vP.xz - MAP.xy) / MAP.zw).rgb);                // whatever stands on the felt shades it
   c *= 1. + vState.w * 0.45;                                                                // the one being pointed at
   o = vec4(c * vState.y, vState.y);
 }`).replace("void main(){ lit();", "void main(){ if (vP.y < -0.02) discard; lit();")];
@@ -132,9 +143,9 @@ void main(){
 }`];
 
 /** The oiled table in the evening room. */
-export const TOP = [PLACED, shown(HEAD + NOISE + FLAMELIGHT + SURFACES + `
+export const TOP = [PLACED, shown(HEAD + NOISE + FLAMELIGHT + SURFACES + REACHES + `
 in vec3 vP; out vec4 o; uniform vec3 uEye;
-void main(){ o = vec4(oiledWood(vP, uEye, onWood(vP, uEye), beamAt(vP.x)), 1.); }`)];
+void main(){ o = vec4(oiledWood(vP, uEye, onWood(vP, uEye), beamAt(vP.x)) * mix(1., reaches(texture(uMap, clamp((vP.xz - MAP.xy) / MAP.zw, 0., 1.)).rgb), 0.6), 1.); }`)];
 /** Its edges and legs. */
 export const TIMBER = [PLACED, shown(HEAD + `
 in vec3 vP; flat in vec3 vN; out vec4 o; uniform sampler2D uWood; uniform float uGlow, uMoon;
@@ -142,13 +153,13 @@ void main(){ vec4 w = texture(uWood, vec2(vP.x + vP.z, vP.y * 3.) * 0.012); o = 
 
 /** On the person's own table: a pool of night (uPool: how wide, how deep, how soft its edge, how dark) so what's lit can glow
  *  on a bright table too, the shadow of whatever stands there, and lamplight. */
-export const OWN = [PLACED, bare(HEAD) + TONE + `
+export const OWN = [PLACED, bare(HEAD) + TONE + REACHES + `
 in vec3 vP; out vec4 o; uniform sampler2D uMap; uniform vec3 uBeam; uniform vec4 uPool; uniform vec2 uReach;
 void main(){
-  vec2 m = texture(uMap, (vP.xz - MAP.xy) / MAP.zw).rg, past = max(abs(vP.xz) - uPool.xy, 0.);
+  vec3 m = texture(uMap, (vP.xz - MAP.xy) / MAP.zw).rgb; vec2 past = max(abs(vP.xz) - uPool.xy, 0.);
   float area = smoothstep(uPool.z, 0., length(past)), edge = smoothstep(0., 16., min(uReach.x - abs(vP.x), uReach.y - abs(vP.z)));
   float inMap = step(abs(vP.x), 56.) * step(abs(vP.z), 40.);
   float beam = uBeam.x * smoothstep(uBeam.y + 16., uBeam.y - 16., vP.x * uBeam.z);
-  float dark = max(area * uPool.w, (1. - m.g) * 0.62 * inMap) * edge;
-  o = vec4(toScreen(GOLD * (m.r * 0.20 * inMap + beam * 0.55)) * edge + vec3(0.085, 0.036, 0.140) * dark, dark);
+  float night = area * uPool.w * edge, shadow = (1. - reaches(m)) * 0.88 * inMap * edge;
+  o = vec4(toScreen(GOLD * (m.r * 0.20 * inMap + beam * 0.55)) * edge + vec3(0.085, 0.036, 0.140) * night * (1. - shadow), 1. - (1. - night) * (1. - shadow));
 }`];
