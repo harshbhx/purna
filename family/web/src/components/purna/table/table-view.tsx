@@ -30,6 +30,8 @@ export interface TableViewProps {
   above: boolean;
   /** Brightness: 1, or less while a question is in front of it. */
   dim: number;
+  /** A picture of this same table lies under it (first-picture.tsx): the live one fades in over it, already lit. */
+  over?: boolean;
   onPick?: (it: Item) => void; onTurn?: (dx: number) => void; onHover?: (id: number | null) => void;
   onOverhead?: (o: Overhead) => void;
   /** This browser or device can't draw it. */
@@ -62,6 +64,7 @@ export default function TableView(props: TableViewProps) {
       const sharpest = Math.min(2, window.devicePixelRatio || 1), pace = new Pace(sharpest);
       let raf = 0, last = 0, sent = "", scale = sharpest;             // points per CSS pixel, as drawn now
       let drew = false, drawn = "", rested = false, restAt = 0;        // for a table that's drawn only when something changes
+      let first = true;                                              // nothing has been drawn yet
       let cx = latest.current.cx, above = latest.current.above ? 1 : 0, dim = 0, over = -1, shown: Item[] = [];
       const lean: [number, number] = [0, 0];
       const litAt = new Map<number, number>();
@@ -98,7 +101,7 @@ export default function TableView(props: TableViewProps) {
           const v = calm ? to : from + (to - from) * (1 - Math.exp((-perSecond * Math.min(gap, 100)) / 1000));
           return Math.abs(v - to) < close ? to : v;
         };
-        if (p.items !== shown) { shown = p.items; drawn = ""; dim = 0; litAt.clear(); over = -1; p.items.forEach((it) => { if (p.lit.has(it.id)) litAt.set(it.id, t - 9); }); }
+        if (p.items !== shown) { shown = p.items; drawn = ""; dim = first && p.over ? p.dim : 0; litAt.clear(); over = -1; p.items.forEach((it) => { if (p.lit.has(it.id)) litAt.set(it.id, t - 9); }); }
         cx = toward(cx, p.cx, 11, 0.01);
         const at0 = p.lean?.current ?? [0, 0];
         lean[0] = toward(lean[0], at0[0], 9, 0.01);
@@ -136,6 +139,7 @@ export default function TableView(props: TableViewProps) {
         }
         s.draw(f);
         drew = true;
+        if (first) { first = false; cv.dataset.drawn = ""; }
         if (above !== 1 || !p.onOverhead) { sent = ""; return; }
         const w = el.clientWidth, h = el.clientHeight, key = `${w}x${h}:${p.items.length}`;
         if (key === sent) return;
@@ -207,7 +211,7 @@ export default function TableView(props: TableViewProps) {
 
   return (
     <div ref={host} className="absolute inset-0 overflow-hidden">
-      <canvas key={String(calm)} ref={canvas} aria-hidden="true" className="block size-full touch-none select-none" />
+      <canvas key={String(calm)} ref={canvas} aria-hidden="true" className="block size-full touch-none opacity-0 transition-opacity duration-500 ease-out select-none motion-reduce:transition-none data-drawn:opacity-100" />
       {props.neglect !== "off" && !props.above && (
         <div className="feel-shade pointer-events-none" data-level={props.neglect} aria-hidden="true" style={{ backgroundImage: shadeGradient(props.neglect, props.side, box.w, box.hfov) }} />
       )}
