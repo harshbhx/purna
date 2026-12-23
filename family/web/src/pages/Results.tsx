@@ -191,7 +191,7 @@ export function Results() {
             <p className="m-0"><B>Whether anyone searches like this.</B> Our players do what the research describes, and nothing else. People get bored, change their minds and look out of the window.</p>
             <p className="m-0"><B>How much a search moves from one day to the next.</B> We took it from a paper test, done twice within an hour. Days may differ more, and everything we can say about change rests on it.</p>
             <p className="m-0"><B>Whether the numbers agree with the tests hospitals already use.</B> That takes both, with the same people, in the same week.</p>
-            <p className="m-0"><B>Whether it’s clear, comfortable and worth the time.</B> That’s what a first pilot asks.</p>
+            <p className="m-0"><B>Whether they can use it safely and comfortably at home.</B> That’s the one thing the first pilot asks.</p>
             <p className="m-0"><B>Whether practice changes anything away from the table.</B> Nobody knows yet, and it takes more than a first pilot to find out.</p>
           </div>
         </div>
