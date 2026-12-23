@@ -58,6 +58,12 @@ describe.each([["a laptop", 1440, 900], ["a wide screen", 2560, 1080], ["a phone
     if (w < h * 2) { expect(s.y - 490 * s.s).toBeGreaterThanOrEqual(0); expect(s.y + 372 * s.s).toBeLessThanOrEqual(h); }
     if (h > w) expect(s.y - 490 * s.s).toBeGreaterThan(h * 0.3);          // on a phone the words are above the house
   });
+  it("stays where it was when an address bar slides away, and covers the part that comes free", () => {
+    const more = h + 76, near = shotAt(w, h, 0, more), far = shotAt(w, h, 1, more), home = HOME[homeFor(w, h)];
+    expect(near).toEqual(shotAt(w, h, 0));
+    expect(far.y - home.up * far.s).toBeLessThanOrEqual(0.01);
+    expect(far.y + (home.h - home.up) * far.s).toBeGreaterThanOrEqual(more - 0.01);
+  });
   it("lets the tablecloth grow from the table's own size until it covers every corner", () => {
     const far = shotAt(w, h, 1), a = clothAt(w, h, far, 0), z = clothAt(w, h, far, 0.5);
     expect(a.r).toBeCloseTo(77 * far.s);

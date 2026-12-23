@@ -1,0 +1,41 @@
+name: Smoothness
+
+# How evenly the home page moves, on a computer with a graphics chip: today's live site beside this branch
+# (family/scripts/smooth.mjs). GitHub's Linux machines have no chip, so this one runs on a Mac. It reports, and never fails a
+# pull request for being slow: these Macs are shared, and some days they are slow themselves.
+
+on:
+  pull_request:
+    paths:
+      - family/web/src/components/site/home/**
+      - family/web/src/lib/story.ts
+      - family/web/src/pages/Home.tsx
+      - family/scripts/smooth.mjs
+      - .github/workflows/smooth.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smooth:
+    name: The home page, on a real graphics chip
+    runs-on: macos-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: family
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: family/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - name: Measure
+        run: |
+          npx vite preview --port 4173 --strictPort > preview.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS -o /dev/null http://localhost:4173/ && break; sleep 1; done
+          npm run smooth -- https://purna.byharsh.cv http://localhost:4173
