@@ -175,6 +175,7 @@ test("every tab fits a small phone: nothing spills, nothing is hard to read or t
 });
 
 test("whichever day it is, the picture of the day's small thing stands beside its words", async ({ page }) => {
+  test.setTimeout(150_000);                                                 // thirty sizes to lay out, and Safari's engine takes its time
   await page.goto("/family#example");
   await expect(page.locator("#tip")).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
