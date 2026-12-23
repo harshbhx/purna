@@ -125,7 +125,7 @@ export const fr: SiteText = {
     links: {
       start: "Commencer une séance", devices: "Appareils", families: "Pour les familles", therapists: "Pour les thérapeutes", code: "Ouvrir votre page", guides: "Nos guides", science: "La science", help: "Centre d’aide", carers: "Guide des aidants", safety: "Consignes de sécurité",
       about: "À propos", brand: "Marque et presse", updates: "Nouveautés", contact: "Contact", source: "Code source", privacy: "Confidentialité", terms: "Conditions", security: "Sécurité des données", access: "Accessibilité",
-      results: "Résultats des tests", pilot: "Le premier essai pilote", partners: "Partenaires et financeurs", trust: "Confiance",
+      results: "Résultats des tests", pilot: "Le premier essai pilote", partners: "Partenaires et financeurs", trust: "Confiance", paper: "S’entraîner sur papier",
     },
   },
   missing: {
