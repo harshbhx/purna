@@ -123,7 +123,8 @@ function bead(): BufferGeometry {
   return g;
 }
 
-/** Where the count of a side lies, from the middle of the table (cm), and how big its figures and its word are. */
+/** Where the count of a side lies, from the middle of the table (cm), and how big its figures and its word are. Through a
+ *  phone there's no room beside the flower, so both lie in front of it. */
 const COUNT = { out: ACROSS / 2 + 11.4, size: 6, word: 3.2 };
 /** After it has opened, a petal that's still missing breathes once, slowly (seconds). */
 const BREATH = 2.8;
@@ -219,12 +220,13 @@ export class Flower {
 
   /** "2 of 6" and its side, lying beside the flower and turned a little toward the person, so they read from the chair. */
   private write(side: 0 | 1, found: number, of: number, down: number) {
-    const { sheet, words } = this.s, c = this.counts[side], x = (side ? 1 : -1) * COUNT.out, turn = Math.atan2(x, 65) * 0.55, tall = stretch(down, 62), fine = pxPerCm(74);
-    const number = sheet.word(words.count(found, of), { face: "display", weight: 820 }, COUNT.size * fine), word = sheet.word(side ? words.right : words.left, { face: "text", weight: 600 }, COUNT.word * fine);
-    const put = (m: Mark, along: number, up: number, w: number, h: number) => m.at(LYING, x + Math.cos(turn) * along + Math.sin(turn) * up, Math.cos(turn) * up - Math.sin(turn) * along, 0.14, w, h, turn).alpha(0);
-    put(c.number.cut(number).ink(GLASS.white), 0, 0, number.wide * COUNT.size, (number.h / number.size) * COUNT.size * tall);
-    put(c.word.cut(word).ink(GLASS.soft), 1.4, -4.6 * tall, word.wide * COUNT.word, (word.h / word.size) * COUNT.word * tall);
-    put(c.dot.ink(side ? GLASS.white : GLASS.marigold), 1.4 - (word.wide * COUNT.word) / 2 - 1.5, -4.7 * tall, 2, 2 * tall);
+    const { sheet, words, phone } = this.s, c = this.counts[side], k = phone ? 0.52 : 1, size = COUNT.size * k, small = COUNT.word * k;
+    const x = (side ? 1 : -1) * (phone ? 8.6 : COUNT.out), front = phone ? -R - 4.4 : 0, turn = Math.atan2(x, 65) * 0.55, tall = stretch(down, 62), fine = pxPerCm(74);
+    const number = sheet.word(words.count(found, of), { face: "display", weight: 820 }, size * fine), word = sheet.word(side ? words.right : words.left, { face: "text", weight: 600 }, small * fine);
+    const put = (m: Mark, along: number, up: number, w: number, h: number) => m.at(LYING, x + Math.cos(turn) * along + Math.sin(turn) * up, front + Math.cos(turn) * up - Math.sin(turn) * along, 0.14, w, h, turn).alpha(0);
+    put(c.number.cut(number).ink(GLASS.white), 0, 0, number.wide * size, (number.h / number.size) * size * tall);
+    put(c.word.cut(word).ink(GLASS.soft), 1.4 * k, -4.6 * k * tall, word.wide * small, (word.h / word.size) * small * tall);
+    put(c.dot.ink(side ? GLASS.white : GLASS.marigold), (1.4 - 1.5) * k - (word.wide * small) / 2, -4.7 * k * tall, 2 * k, 2 * k * tall);
   }
 
   /** How long it takes until the last petal is open (seconds). */

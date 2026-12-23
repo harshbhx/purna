@@ -154,7 +154,7 @@ async function run(session: XRSession, o: XrOptions): Promise<XrHandle> {
   table.group.add(flat.mesh);
   room.add(slabs.mesh, over.mesh, cursors.mesh);
 
-  const eye = new Vector3(), stage: Stage = { sheet, table, flat, slabs, over, words: w, calm, own, eye, sound: new Sound(camera, table.group, o.sounds) };
+  const eye = new Vector3(), stage: Stage = { sheet, table, flat, slabs, over, words: w, calm, own, phone, eye, sound: new Sound(camera, table.group, o.sounds) };
   const shade = flat.take().cut(soft(sheet)).ink([0.02, 0, 0.04]);   // the shelf's shadow on the table
   const choosing = new Choosing(stage), lesson = new Lesson(stage), play = new Play(stage), placing = new Placing(stage), flower = new Flower(stage), shelf = new Shelf(slabs, over, sheet, calm);
   table.group.add(flower.group);
@@ -178,13 +178,13 @@ async function run(session: XRSession, o: XrOptions): Promise<XrHandle> {
 
   // ---- what's said ------------------------------------------------------------------------------------------------
   let spoken: ShelfSpec = {}, spokenUntil = Infinity, said = 0, strayed = -1, lastStatus = "";
-  /** Puts words on the shelf. `top`: the highest edge in front of it, in the table's centimetres, for it to hang clear of. */
-  function say(spec: ShelfSpec, forS = Infinity, top?: { y: number; z: number }) {
+  /** Puts words on the shelf. `tops`: the highest edges in front of it, in the table's centimetres, for it to hang clear of. */
+  function say(spec: ShelfSpec, forS = Infinity, tops: { y: number; z: number }[] = []) {
     spoken = spec;
     spokenUntil = now() + forS;
     if (!phone) {
       const at = screen === "place" ? null : placement, high = at ? eye.y - tableNow.elements[13] : 0;
-      const raise = top ? Math.max(0, high - ((high - top.y) * 96.5) / (65 - top.z) - 0.4) : 0;
+      const raise = Math.max(0, ...tops.map((p) => high - ((high - p.y) * 96.5) / (65 - p.z) - 0.4));
       shelf.frame.copy(shelfFrame(eye, at, shelf.size(spec).h, headingOf(headQ), raise));
       shelf.show(spec);
     }
@@ -201,7 +201,7 @@ async function run(session: XRSession, o: XrOptions): Promise<XrHandle> {
   }
   const sayPlace = () => { said = headingOf(headQ); strayed = -1; say({ title: w.place, line: set.dwell || hitSource ? w.placeHow : w.placeOutline }); };
   const sayChoice = () => say(set.theirs ? { title: w.theirs, pills: [{ id: "start", label: w.start, main: true }] }
-    : { title: w.choose, pills: [{ id: "start", label: w.start, main: true }, { id: "side", label: set.side === "R" ? w.right : w.left, above: w.miss }], middle: "start", easy: noticed(set.side) }, Infinity, choosing.top);
+    : { title: w.choose, pills: [{ id: "start", label: w.start, main: true }, { id: "side", label: set.side === "R" ? w.right : w.left, above: w.miss }], middle: "start", easy: noticed(set.side) }, Infinity, choosing.tops);
 
   // ---- from one screen to the next ----------------------------------------------------------------------------------
   function go(step: Step) {
@@ -221,9 +221,9 @@ async function run(session: XRSession, o: XrOptions): Promise<XrHandle> {
     switch (screen) {
       case "place": sayPlace(); break;
       case "choose": set = o.set(); choosing.show(t, set.theme, set.side, set.theirs); sayChoice(); break;
-      case "learn": lesson.show(t, set.theme, set.side); say({ pair: noticed(set.side) > 0 ? [w.broken, w.whole] : [w.whole, w.broken], pills: [{ id: "ok", label: w.ok, main: true }] }, Infinity, lesson.top); break;
+      case "learn": lesson.show(t, set.theme, set.side); say({ pair: noticed(set.side) > 0 ? [w.broken, w.whole] : [w.whole, w.broken], pills: [{ id: "ok", label: w.ok, main: true }] }, Infinity, lesson.tops); break;
       case "round":
-        if (from === "paused") { round?.e.resume(t); quiet(); } else { begin(t); say({ title: w.find[set.theme], line: w.how }, FIND_S); }
+        if (from === "paused") { round?.e.resume(t); quiet(); } else { begin(t); say({ title: w.find[set.theme], line: w.how(set.theme) }, FIND_S); }
         break;
       case "paused": round?.e.pause(t); table.cue = "none"; say({ title: w.paused, pills: [{ id: "on", label: w.on, main: true }, { id: "finish", label: w.end }], middle: "on", easy: noticed(set.side) }); break;
       case "feel": endRound(t); quiet(); break;                                               // the question comes a moment later, once the last lamp has caught
@@ -308,7 +308,7 @@ async function run(session: XRSession, o: XrOptions): Promise<XrHandle> {
     strayed = Math.abs(wrap(headingOf(headQ) - said)) > 0.7 ? (strayed < 0 ? t : strayed) : -1;
     if (strayed >= 0 && t - strayed > 0.7 && shelf.up) shelf.hide();
     else if (!shelf.up && shelf.seen <= 0.01) sayPlace();
-    if (set.dwell && placing.still(t, ahead, headQ, !!hitSource && t - since < LOOK_S)) setTable();
+    if (set.dwell && !phone && placing.still(t, ahead, headQ, !!hitSource && t - since < LOOK_S)) setTable();
   }
 
   function frame(_time: number, xf?: XRFrame) {

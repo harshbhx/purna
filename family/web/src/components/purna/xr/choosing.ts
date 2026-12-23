@@ -20,7 +20,8 @@ const PLACES: Record<Theme, number> = { lamps: 0, flowers: 1, cups: -1, apples: 
 const SIZE = 13, APART = 18.8, MAT = 17.2, LIFT = 5.6, REST = 0.45;
 /** How long it takes to come to the middle (seconds). */
 const MOVE = 0.42;
-const spot = (slot: number) => ({ x: slot * APART, z: -4 + slot * slot * 2.7 });
+/** Through a phone the view is narrow: everything is this much smaller and closer together, so all five fit. */
+const PHONE = 0.6;
 
 interface Choice { theme: Theme; id: string; slot: number; was: number; it: Thing }
 
@@ -28,22 +29,30 @@ export class Choosing {
   private all: Choice[] = []; private mats: Thing[] = [];
   private shades: Mark[]; private rounds: Mark[]; private rings: Mark[]; private name: Mark;
   private on = false; private since = 0; private moved = -9; private named = "";
+  private k: number; private size: number; private mat: number;
 
   constructor(private s: Stage) {
     const f = felt(s.sheet), h = halo(s.sheet);
+    this.k = s.phone ? PHONE : 1;
+    this.size = SIZE * this.k;
+    this.mat = MAT * this.k;
     this.shades = THEMES.map(() => shadeUnder(s));
     this.rounds = THEMES.map(() => s.flat.take().cut(f).ink([0.36, 0.23, 0.52]));
     this.rings = THEMES.map(() => s.flat.take().cut(h).ink(GLASS.marigold));
     this.name = s.flat.take().ink(GLASS.white);
   }
 
+  private spot(slot: number) { return { x: slot * APART * this.k, z: -4 + slot * slot * 2.7 * this.k }; }
+  /** How far the chosen one comes up. An apple is twice as tall as the rest, so it needs less to be seen. */
+  private lifted(theme: Theme) { return (theme === "apples" ? 3 : LIFT) * this.k; }
+
   show(t: number, chosen: Theme, side: Side, theirs: boolean) {
-    const way = noticed(side), up = this.s.calm ? REST : -SIZE;
+    const way = noticed(side), up = this.s.calm ? REST : -this.size;
     this.all = (theirs ? [chosen] : THEMES).map((theme) => {
-      const slot = theme === chosen ? 0 : theme === "lamps" ? PLACES[chosen] * way : PLACES[theme] * way, { x, z } = spot(slot);
-      return { theme, id: `thing:${theme}`, slot, was: slot, it: { ...thing(theme, null, x, z, SIZE), lift: up } };
+      const slot = theme === chosen ? 0 : theme === "lamps" ? PLACES[chosen] * way : PLACES[theme] * way, { x, z } = this.spot(slot);
+      return { theme, id: `thing:${theme}`, slot, was: slot, it: { ...thing(theme, null, x, z, this.size), lift: up } };
     });
-    this.mats = this.all.map((_, i) => { const { x, z } = spot(theirs ? 0 : i - 2); return { ...thing("mat", null, x, z, MAT), seen: 0 }; });
+    this.mats = this.all.map((_, i) => { const { x, z } = this.spot(theirs ? 0 : i - 2); return { ...thing("mat", null, x, z, this.mat), seen: 0 }; });
     this.s.table.stand("choosing", [...this.mats, ...this.all.map((c) => c.it)]);
     this.s.table.side = side;
     this.s.table.dress(this.s.own ? { day: 0.44, moon: 0.05, clear: 0.12, pool: [46, 14, 20, 0.5] } : { day: 0, moon: 0.3, clear: 0.8, pool: [46, 14, 20, 0] });
@@ -65,8 +74,8 @@ export class Choosing {
   /** The other side was picked: the arc is mirrored, so what comes next stays toward the side they notice. */
   turn(t: number) { for (const c of this.all) { c.was = c.slot; c.slot = -c.slot; } this.moved = t; }
 
-  /** The highest edge of what's lifted, and how near it is, so the shelf can hang clear of it: the far rim of a cup. */
-  readonly top = { y: LIFT + SIZE * 0.65, z: spot(0).z - SIZE / 2 };
+  /** The highest edges of what's lifted, and how near they are, so the shelf can hang clear of them: the far rim of a cup, an apple's leaf. */
+  get tops() { const { z } = this.spot(0); return [{ y: this.lifted("cups") + this.size * 0.65, z: z - this.size / 2 }, { y: this.lifted("apples") + this.size * 0.98, z }]; }
   /** The chosen one needs no pointing at: it stands in front of Start, and a hand's ray may pass through it on its way there. */
   reach(each: Touch) { if (this.on) for (const { it, id, slot } of this.all) if (slot) each(id, it.x, it.lift + it.size * 0.3, it.z, it.size * 0.42); }
   at(theme: Theme): Thing | undefined { return this.all.find((c) => c.theme === theme)?.it; }
@@ -76,13 +85,13 @@ export class Choosing {
     const { calm } = this.s, model = !!modelOf("mat"), k = calm ? 1 : smooth((t - this.moved) / MOVE);
     let named = "", over = -9;
     for (const c of this.all) {
-      const { it } = c, mid = this.on && c.slot === 0, here = this.on && pointed.has(c.id), a = spot(c.was), b = spot(c.slot), far = Math.min(1, Math.abs(c.slot - c.was));
+      const { it } = c, mid = this.on && c.slot === 0, here = this.on && pointed.has(c.id), a = this.spot(c.was), b = this.spot(c.slot), far = Math.min(1, Math.abs(c.slot - c.was));
       if (here) { named = c.theme; over = c.slot; }
       it.x = between(a.x, b.x, k);
       it.z = between(a.z, b.z, k) + (c.was === 0 && far ? Math.sin(Math.PI * k) * 7 : 0);       // the one that leaves goes round the front of the one that comes
       it.over = here;
-      const rest = mid ? LIFT : here ? 1.6 : REST;
-      if (calm) { it.lift = mid ? LIFT : REST; it.seen = toward(it.seen, this.on ? 1 : 0, dt / 0.3); }
+      const rest = mid ? this.lifted(c.theme) : here ? 1.6 : REST;
+      if (calm) { it.lift = mid ? this.lifted(c.theme) : REST; it.seen = toward(it.seen, this.on ? 1 : 0, dt / 0.3); }
       else it.lift = this.on ? toward(it.lift, rest + (mid && far ? Math.sin(Math.PI * k) * 5 : 0), dt * (it.lift < 0 ? 48 : 30)) : toward(it.lift, -it.size, dt * 48);
       it.lit = toward(it.lit, mid && (c.theme === "lamps" || c.theme === "cups") ? 1 : 0, dt / 0.35);
       if (mid && !calm) it.turn += dt * 0.5;
@@ -91,8 +100,8 @@ export class Choosing {
       const slot = this.mats.length > 1 ? i - 2 : 0;
       m.seen = model ? toward(m.seen, this.on ? 1 : 0, dt / 0.3) : 0;
       under(this.shades[i], m).fade(this.on ? 0.6 : 0, dt, 0.3);
-      if (!model) this.rounds[i].at(LIE, m.x, -m.z, 0.06, MAT, MAT).fade(this.on ? 0.96 : 0, dt, 0.3);
-      this.rings[i].at(LIE, m.x, -m.z, 0.09, MAT + 2.6, MAT + 2.6).fade(this.on && slot === 0 ? 1 : slot === over ? 0.6 : 0, dt);
+      if (!model) this.rounds[i].at(LIE, m.x, -m.z, 0.06, this.mat, this.mat).fade(this.on ? 0.96 : 0, dt, 0.3);
+      this.rings[i].at(LIE, m.x, -m.z, 0.09, this.mat + 2.6 * this.k, this.mat + 2.6 * this.k).fade(this.on && slot === 0 ? 1 : slot === over ? 0.6 : 0, dt);
     });
     named ||= this.all.find((c) => c.slot === 0)!.theme;
     if (this.on && named !== this.named) this.write(named as Theme);
@@ -101,8 +110,8 @@ export class Choosing {
   }
   /** Its name, propped up a little in front of the mat like a card. */
   private write(theme: Theme) {
-    const c = this.all.find((q) => q.theme === theme)!, { x, z } = spot(c.slot), em = typeFor(2.1, 62, "display"), w = this.s.sheet.word(this.s.words.names[theme], { face: "display", weight: 740 }, em * pxPerCm(62));
-    this.name.cut(w).at(lying(x, z + MAT / 2 + 8.4, 1.7, 0.75), 0, 0, 0, w.wide * em, (w.h / w.size) * em).alpha(0);
+    const c = this.all.find((q) => q.theme === theme)!, { x, z } = this.spot(c.slot), em = typeFor(2.1, 62, "display") * (0.4 + 0.6 * this.k), w = this.s.sheet.word(this.s.words.names[theme], { face: "display", weight: 740 }, em * pxPerCm(62));
+    this.name.cut(w).at(lying(x, z + this.mat / 2 + 8.4 * (0.3 + 0.7 * this.k), 1.7, 0.75), 0, 0, 0, w.wide * em, (w.h / w.size) * em).alpha(0);
     this.named = theme;
   }
 }
@@ -110,16 +119,17 @@ export class Choosing {
 /** The rule, shown once for whatever is on the table: the whole one on the side they notice, lit, and a broken one. */
 const LESSON = 15.5, ASIDE = 17;
 export class Lesson {
-  readonly top = { y: REST + LESSON * 0.65, z: -LESSON / 2 };
+  readonly tops = [{ y: REST + LESSON * 0.65, z: -LESSON / 2 }, { y: REST + LESSON * 0.98, z: 0 }];
+  private k: number;
   private things: Thing[] = []; private mats: Thing[] = []; private on = false; private since = 0;
   private shades: Mark[];
-  constructor(private s: Stage) { this.shades = [0, 1].map(() => shadeUnder(s)); }
+  constructor(private s: Stage) { this.k = s.phone ? PHONE : 1; this.shades = [0, 1].map(() => shadeUnder(s)); }
   show(t: number, theme: Theme, side: Side) {
-    const way = noticed(side), up = this.s.calm ? REST : -LESSON;
-    const whole = { ...thing(theme, null, ASIDE * way, 0, LESSON), lift: up }, broken = { ...thing(theme, side === "R" ? "L" : "R", -ASIDE * way, 0, LESSON), lift: up };
+    const { k } = this, way = noticed(side), big = LESSON * k, up = this.s.calm ? REST : -big;
+    const whole = { ...thing(theme, null, ASIDE * k * way, 0, big), lift: up }, broken = { ...thing(theme, side === "R" ? "L" : "R", -ASIDE * k * way, 0, big), lift: up };
     this.things = [whole, broken];
     whole.among = broken.among = true;            // the lesson shows what a round will
-    this.mats = this.things.map((q) => ({ ...thing("mat", null, q.x, q.z, LESSON * 1.32), seen: 0 }));
+    this.mats = this.things.map((q) => ({ ...thing("mat", null, q.x, q.z, big * 1.32), seen: 0 }));
     this.s.table.stand("lesson", [...this.mats, ...this.things]);
     this.s.table.dress(this.s.own ? { day: 0.4, moon: 0.05, clear: 0.3, pool: [36, 15, 20, 0.5] } : { day: 0, moon: 0.3, clear: 0.8, pool: [36, 15, 20, 0] });
     this.on = true;

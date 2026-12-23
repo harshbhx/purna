@@ -2,7 +2,7 @@
 // whole sitting runs inside the headset (components/purna/xr): this page opens it, owns the settings, deals each table and
 // keeps each round, the way /play does. When the headset comes off, it shows the last round's flower, your search on the
 // table and Save. It asks how the round felt only if nobody was asked inside.
-import { Glasses, SlidersHorizontal, Square } from "lucide-react";
+import { Glasses, SlidersHorizontal, Smartphone, Square } from "lucide-react";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/purna/logo";
 import { Feel } from "@/components/purna/play/feel";
@@ -24,7 +24,7 @@ import { SHOW, SHOW_LIT } from "@/lib/show-table";
 import type { SessionJson } from "@/lib/types";
 import { useFamily } from "@/lib/use-family";
 import { cn } from "@/lib/utils";
-import { xrSupport } from "@/lib/xr-support";
+import { onPhone, xrSupport } from "@/lib/xr-support";
 import { XR } from "@/lib/xr-text";
 import { makeSessionId, type PurnaEngine } from "../../../../Assets/Scripts/Core/PurnaEngine";
 import { BREAK_AFTER_S, type Comfort } from "../../../../Assets/Scripts/Core/PurnaTypes";
@@ -45,7 +45,7 @@ function seedFromUrl(): { seed?: number } {
 
 export function Xr() {
   const { t: site, lang } = useSite();
-  const t = PLAY[lang], x = XR[lang], calm = useReducedMotion();
+  const [phone] = useState(onPhone), t = PLAY[lang], x = phone ? { ...XR[lang], ...XR[lang].phone } : XR[lang], calm = useReducedMotion();
   const [can, setCan] = useState<{ ar: boolean; vr: boolean } | null>(null);   // what this browser can open; null while asking
   const [waited, setWaited] = useState(false);                                 // it's taking too long to say
   const [room, setRoom] = useState<XrMode>("immersive-ar");
@@ -130,12 +130,12 @@ export function Xr() {
     window.scrollTo(0, 0);
     last.current = null;
     sitting.current = [];
-    const { dwell, theme } = nextSet(), lamps = theme === "lamps";
+    const dwell = nextSet().dwell && !phone;   // a phone is held, so there's no looking and holding: people tap
     const words: XrWords = {
       place: x.set, placeHow: dwell ? x.setHold : x.setPinch, placeOutline: x.setOutline,
       choose: x.choose, theirs: x.theirs, start: x.go, miss: x.miss, left: t.left, right: t.right, names: site.table.names,
       whole: x.whole, broken: x.broken, ok: x.ok,
-      find: t.h, how: lamps ? (dwell ? x.hold : x.pinch) : dwell ? x.holdOther : x.pinchOther,
+      find: t.h, how: (theme) => (theme === "lamps" ? (dwell ? x.hold : x.pinch) : dwell ? x.holdOther : x.pinchOther),
       bell: t.bell, bellAhead: t.bellAhead, light: t.light, paused: t.paused, on: t.on, end: x.end,
       feel: t.feelH, good: x.good, tired: t.tired, dizzy: t.dizzy, stop: x.stop, stopB: x.stopB,
       result: (s) => sentenceOf(t, s), count: STRINGS[lang].ofN, again: t.again, done: x.enough, thanks: x.thanks, rest: x.rest,
@@ -198,35 +198,37 @@ export function Xr() {
         )}
 
         {stage === "start" && told && (
-          <div className="relative landscape:min-h-dvh">
-            <div className="play-shade absolute inset-0" aria-hidden="true" />
-            <div id="xr-setup" className="wrap relative flex flex-col justify-start pt-[88px] pb-[120px] landscape:min-h-dvh landscape:justify-center landscape:pt-24 landscape:pb-10">
-              <div className="flex max-w-[34rem] flex-col items-start landscape:max-w-[min(34rem,46vw)] [&_p]:text-pretty">
-                <h1 className="display m-0 text-[clamp(44px,6vw,80px)] landscape:text-[clamp(36px,min(5.6vw,12vh),80px)]">{away ? x.awayH : t.h[set.theme]}</h1>
-                <p className="m-0 mt-4 text-[clamp(18px,1.6vw,21px)] leading-normal">{away ? x.awayB : lamps ? x.lede : x.ledeOther}</p>
-                {away ? (
-                  <div id="xr-none" className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
-                    <Button size="xl" variant="flame" asChild><a href="/play" className="no-underline">{x.screen}</a></Button>
-                    <a href="/devices" className="text-[17px]">{x.devices}</a>
-                  </div>
-                ) : <Button id="xr-start" size="xl" variant="flame" className="mt-7 min-w-44" disabled={opening} onClick={() => void start()}><Glasses className="!size-6" />{opening ? x.opening : x.start}</Button>}
-                {note && <Alert id="xr-note" variant="danger" className="mt-5 text-[16px]"><span>{note.text}{note.why && <span lang="en" className="mt-1 block text-[14px] opacity-80">{note.why}</span>}</span></Alert>}
-                {ready && waiting && (
-                  <p id="play-chosen" className="m-0 mt-5 text-[17px] leading-normal">
-                    {t.chosen(presetName(waiting.preset, lang), waiting.hintDelayS)}{" "}
-                    <button id="play-usual" type="button" className="cursor-pointer rounded-sm border-0 bg-transparent p-0 text-link underline underline-offset-4 outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring" onClick={() => { family.drop(); document.getElementById("xr-start")?.focus(); }}>{t.usual}</button>
-                  </p>
-                )}
-                <p id="xr-honest" className="m-0 mt-7 text-[16px] leading-normal text-night-muted">{x.testing}</p>
-                <p className="m-0 mt-2.5 text-[16px] leading-normal text-night-muted">{t.care} <a href="/docs/safety">{t.careLink}</a></p>
+          <div className="relative min-h-dvh">
+            <div className="relative">
+              <div className="play-shade absolute inset-0" aria-hidden="true" />
+              <div id="xr-setup" className="wrap relative flex flex-col justify-start pt-[88px] pb-[140px] landscape:min-h-dvh landscape:justify-center landscape:pt-24 landscape:pb-10">
+                <div className="flex max-w-[34rem] flex-col items-start landscape:max-w-[min(34rem,46vw)] [&_p]:text-pretty">
+                  <h1 className="display m-0 text-[clamp(44px,6vw,80px)] landscape:text-[clamp(36px,min(5.6vw,12vh),80px)]">{away ? x.awayH : t.h[set.theme]}</h1>
+                  <p className="m-0 mt-4 text-[clamp(18px,1.6vw,21px)] leading-normal">{away ? x.awayB : lamps ? x.lede : x.ledeOther}</p>
+                  {away ? (
+                    <div id="xr-none" className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
+                      <Button size="xl" variant="flame" asChild><a href="/play" className="no-underline">{x.screen}</a></Button>
+                      <a href="/devices" className="text-[17px]">{x.devices}</a>
+                    </div>
+                  ) : <Button id="xr-start" size="xl" variant="flame" className="mt-7 min-w-44" disabled={opening} onClick={() => void start()}>{phone ? <Smartphone className="!size-6" /> : <Glasses className="!size-6" />}{opening ? x.opening : x.start}</Button>}
+                  {note && <Alert id="xr-note" variant="danger" className="mt-5 text-[16px]"><span>{note.text}{note.why && <span lang="en" className="mt-1 block text-[14px] opacity-80">{note.why}</span>}</span></Alert>}
+                  {ready && waiting && (
+                    <p id="play-chosen" className="m-0 mt-5 text-[17px] leading-normal">
+                      {t.chosen(presetName(waiting.preset, lang), waiting.hintDelayS)}{" "}
+                      <button id="play-usual" type="button" className="cursor-pointer rounded-sm border-0 bg-transparent p-0 text-link underline underline-offset-4 outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring" onClick={() => { family.drop(); document.getElementById("xr-start")?.focus(); }}>{t.usual}</button>
+                    </p>
+                  )}
+                  <p id="xr-honest" className="m-0 mt-7 text-[16px] leading-normal text-night-muted">{x.testing}</p>
+                  <p className="m-0 mt-2.5 text-[16px] leading-normal text-night-muted">{t.care} <a href="/docs/safety">{t.careLink}</a></p>
+                </div>
               </div>
             </div>
-            {ready && !waiting && <TableDock title={t.onTable} value={set.theme} onChange={(theme) => change({ theme })} className="absolute bottom-5 left-1/2 z-10 -translate-x-1/2 landscape:right-[4vw] landscape:bottom-7 landscape:left-auto landscape:translate-x-0 portrait:max-w-[calc(100vw-24px)]" />}
+            {ready && !waiting && <TableDock title={t.onTable} value={set.theme} onChange={(theme) => change({ theme })} className="absolute bottom-5 left-1/2 z-10 w-max -translate-x-1/2 landscape:right-[4vw] landscape:bottom-7 landscape:left-auto landscape:translate-x-0 portrait:max-w-[calc(100vw-24px)]" />}
           </div>
         )}
 
         {/* While the headset runs: what it says, for anyone watching this page, and over the camera view on a phone. */}
-        <div ref={overlay} id="xr-live" hidden={stage !== "running"} className="absolute inset-0 z-20 flex flex-col items-center justify-between gap-6 bg-[rgb(23_10_38/0.84)] px-5 py-8 text-center [&[hidden]]:hidden">
+        <div ref={overlay} id="xr-live" data-screen={status?.screen} hidden={stage !== "running"} className="absolute inset-0 z-20 flex flex-col items-center justify-between gap-6 bg-[rgb(23_10_38/0.84)] px-5 py-8 text-center [&[hidden]]:hidden">
           <p className="m-0 text-[16px] text-night-muted">{x.inside}</p>
           <div aria-live="polite" className="max-w-[40rem]">
             <p id="xr-caption" className="display m-0 text-[clamp(30px,4.6vw,52px)] leading-tight text-balance">{status?.caption ?? x.opening}</p>
@@ -236,7 +238,7 @@ export function Xr() {
             <p id="xr-count" className="m-0 text-[17px] text-night-muted tabular-nums">{status?.whole ? x.count(status.found, status.whole) : " "}</p>
             {/* The headset's own buttons. On a phone these are the ones people press, over the camera's picture. */}
             <div id="xr-pills" className="flex flex-wrap justify-center gap-3">
-              {status?.pills.map((p) => <Button key={p.id} id={`xr-${p.id}`} size="xl" variant={p.main ? "flame" : "night"} className={p.main ? "min-w-40" : "bg-[rgb(23_10_38/0.6)]"} onClick={() => handle.current?.press(p.id)}>{p.label}</Button>)}
+              {status?.pills.map((p) => <Button key={p.id} id={`xr-${p.id}`} size="xl" variant={p.main ? "flame" : "night"} className={p.main ? "min-w-40" : "bg-[rgb(31_16_48/0.92)]"} onClick={() => handle.current?.press(p.id)}>{p.label}</Button>)}
             </div>
             <Button id="xr-end" size="lg" variant="ghost" className="text-night-muted" onClick={() => handle.current?.end()}><Square />{t.finish}</Button>
           </div>

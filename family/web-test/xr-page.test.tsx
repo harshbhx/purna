@@ -10,7 +10,7 @@ import { keepSettings, USUAL } from "@/lib/play-settings";
 import { LANGS, type Lang } from "@/lib/lang";
 import { loadText } from "@/lib/site-text";
 import type { SessionJson } from "@/lib/types";
-import { xrSupport } from "@/lib/xr-support";
+import { onPhone, xrSupport } from "@/lib/xr-support";
 import { XR } from "@/lib/xr-text";
 import { Xr } from "@/pages/Xr";
 import type { PurnaEngine } from "../../Assets/Scripts/Core/PurnaEngine";
@@ -75,6 +75,31 @@ describe("xrSupport", () => {
     expect(await xrSupport()).toEqual({ ar: false, vr: true });
     Object.defineProperty(navigator, "xr", { configurable: true, value: { isSessionSupported: () => Promise.reject(new Error("blocked")) } });
     expect(await xrSupport()).toEqual({ ar: false, vr: false });
+  });
+});
+
+describe("an Android phone, held up to the table", () => {
+  const UA = {
+    phone: "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36",
+    quest: "Mozilla/5.0 (X11; Linux x86_64; Quest 3) AppleWebKit/537.36 (KHTML, like Gecko) OculusBrowser/41.0 Chrome/138.0.0.0 VR Safari/537.36",
+    questMobile: "Mozilla/5.0 (Linux; Android 14; Quest 3) AppleWebKit/537.36 (KHTML, like Gecko) OculusBrowser/41.0 Chrome/138.0.0.0 Mobile VR Safari/537.36",
+    laptop: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+  };
+  afterEach(() => vi.restoreAllMocks());
+  it("is told apart from a headset and a laptop", () => {
+    expect([UA.phone, UA.quest, UA.questMobile, UA.laptop].map(onPhone)).toEqual([true, false, false, false]);
+  });
+  it("opens the camera, says tap and never pinch, and leaves out looking and holding still", async () => {
+    vi.spyOn(navigator, "userAgent", "get").mockReturnValue(UA.phone);
+    localStorage.setItem("purna.settings", JSON.stringify({ dwell: true }));
+    fakeXr(["immersive-ar"]);
+    await open();
+    fireEvent.click(await screen.findByRole("button", { name: "Start with the camera" }));
+    await waitFor(() => expect(headset.given).toBeTruthy());
+    const { words } = headset.given!;
+    expect(words.placeHow).toBe("Point the phone at it, then tap.");
+    expect(words.how("lamps")).toBe("Tap each one. Leave the broken ones.");
+    expect(document.getElementById("xr-setup")?.textContent ?? "").not.toMatch(/pinch|headset/i);
   });
 });
 
@@ -182,7 +207,8 @@ describe("the /xr page, during a sitting", () => {
     await waitFor(() => expect(headset.given).toBeTruthy());
     const o = headset.given!;
     expect(o.set()).toMatchObject({ theme: "apples", side: "R", dwell: true, learn: true, theirs: false });
-    expect(o.words).toMatchObject({ place: "Where’s your table?", placeHow: "Look at it and hold still.", how: XR.en.holdOther, end: "Finish", feel: "How did that feel?" });
+    expect(o.words).toMatchObject({ place: "Where’s your table?", placeHow: "Look at it and hold still.", end: "Finish", feel: "How did that feel?" });
+    expect(o.words.how("cups")).toBe(XR.en.holdOther);
     expect(o.words.find.apples).toBe("Find the whole apples.");
     expect(o.deal().settings).toMatchObject({ side: "R", theme: "apples", input: "dwell", drift: false, far: false, bisect: false });
   });
@@ -319,7 +345,7 @@ describe("the /xr page, when the headset comes off", () => {
 
 describe("the words", () => {
   it("are there in every language on the page; what's new inside the headset is in English until it's translated", async () => {
-    const keys = Object.keys(XR.en) as (keyof typeof XR.en)[], later = new Set(["choose", "theirs", "go", "miss", "whole", "broken", "ok", "good", "stop", "stopB", "enough", "thanks", "rest", "also"]);
+    const keys = Object.keys(XR.en) as (keyof typeof XR.en)[], later = new Set(["choose", "theirs", "go", "miss", "whole", "broken", "ok", "good", "stop", "stopB", "enough", "thanks", "rest", "also", "phone"]);
     const said = (l: Lang, k: (typeof keys)[number]) => { const v = XR[l][k]; return typeof v === "function" ? (v as (a: number, b: number) => string)(2, 8) : v; };
     for (const { code } of LANGS) for (const k of keys) {
       expect(said(code, k), `${code}.${k}`).toBeTruthy();
@@ -327,7 +353,7 @@ describe("the words", () => {
       expect(said(code, k), `${code}.${k}`).not.toBe(said("en", k));
       if (code === "hi") expect(said(code, k), `${code}.${k}`).toMatch(/[\u0900-\u097f]/);
     }
-    for (const v of keys.map((k) => said("en", k))) expect(v).not.toMatch(/—|!|\bgame\b|rehab|score|patient/i);
+    for (const v of keys.flatMap((k) => { const v = said("en", k); return typeof v === "object" ? Object.values(v) : [v]; })) expect(v).not.toMatch(/—|!|\bgame\b|rehab|score|patient/i);
     fakeXr(["immersive-ar"]);
     await open("fr");
     fireEvent.click(await screen.findByRole("button", { name: "Commencer dans le casque" }));

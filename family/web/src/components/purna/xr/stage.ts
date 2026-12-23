@@ -24,7 +24,7 @@ export interface XrWords {
   place: string; placeHow: string; placeOutline: string;
   choose: string; theirs: string; start: string; miss: string; left: string; right: string; names: Record<Theme, string>;
   whole: string; broken: string; ok: string;
-  find: Record<Theme, string>; how: string;
+  find: Record<Theme, string>; how: (theme: Theme) => string;
   bell: (from: Side) => string; bellAhead: string; light: (from: Side) => string;
   paused: string; on: string; end: string;
   feel: string; good: string; tired: string; dizzy: string; stop: string; stopB: string;
@@ -44,6 +44,8 @@ export interface Stage {
   calm: boolean;
   /** Their own room, seen through the headset, and not the evening one. */
   own: boolean;
+  /** A phone held up to the table: a narrow view, with the page's own words and buttons over it. */
+  phone: boolean;
   /** Where the eyes are, in room centimetres. */
   eye: Vector3;
 }
