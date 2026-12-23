@@ -128,7 +128,7 @@ header{position:relative;margin:0 -13mm;padding:8.5mm 76mm 9mm 13mm;background:v
 header img{position:absolute;right:3mm;top:7mm;width:71mm;display:block}
 h2{font-size:14.5pt;margin-bottom:2.4mm}
 .three{display:grid;grid-template-columns:repeat(3,1fr);gap:7.5mm}
-.n{font-size:26pt;line-height:1;margin-bottom:1.2mm}.s{margin-top:1.1mm;font-size:7.8pt;line-height:1.3;color:#4a3560}
+.n{font-size:26pt;line-height:1;margin-bottom:1.2mm}.s{margin-top:1.1mm;font-size:8.1pt;line-height:1.3;color:#4a3560}
 .row{display:flex;justify-content:space-between;align-items:baseline}.row .q{font-size:8.4pt}
 .pic{overflow:hidden;border-radius:3.6mm;height:27mm;background:var(--night);display:grid;place-items:center}.pic svg{display:block;width:100%;height:100%}.pic .pt{border-radius:0}.pic svg:not(.pt):not([viewBox^="-24"]){height:23mm;width:23mm}
 h3{font-size:12pt;margin:2.4mm 0 .7mm}.after{margin-top:2.2mm}.q{color:#4a3560}p.q{margin-top:1.4mm}

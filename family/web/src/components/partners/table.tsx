@@ -19,9 +19,10 @@ const BELL = "M0,-1.9 C1.42,-1.9 1.84,-0.86 1.84,0.2 C1.84,0.95 2.06,1.28 2.37,1
 /** `over`: the search has ended, so what was never found gets its ring. `still`: for paper, where nothing is drawn in one
  *  stroke after another. */
 export function SmallTable({ items, found, given, view = VIEW, hint = null, over = false, no = null, still = false, label, className }: {
-  items: ItemJson[]; found: Found[]; /** One that's lit without having been found: it has no number and no line. */ given?: number; /** Only this part of the table. */ view?: typeof VIEW; hint?: Hint; over?: boolean; /** A broken one that was just touched. */ no?: { id: number; n: number } | null; still?: boolean; label?: string; className?: string;
+  items: ItemJson[]; found: Found[]; /** One that's lit without having been found: it has no number and no line. */ given?: number; /** Only this part of the table, with what has its middle in it. */ view?: typeof VIEW; hint?: Hint; over?: boolean; /** A broken one that was just touched. */ no?: { id: number; n: number } | null; still?: boolean; label?: string; className?: string;
 }) {
   const at = new Map(items.map((i) => [i.id, i])), lit = new Set([...found.map((f) => f.id), ...(given === undefined ? [] : [given])]), path = found.map((f) => ({ ...at.get(f.id)!, cued: f.cued }));
+  const seen = view === VIEW ? items : items.filter((i) => i.x < view.x + view.w && i.u > view.y && i.u < view.y + view.h);
   return (
     <svg viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`} className={cn("pt block h-auto w-full select-none", className)} {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}>
       <defs>
@@ -34,7 +35,7 @@ export function SmallTable({ items, found, given, view = VIEW, hint = null, over
         const line = { x1: path[i].x, y1: path[i].u, x2: b.x, y2: b.u, pathLength: 1 };
         return <g key={b.id} className={still ? undefined : "step-draws"}><line {...line} className="pt-under" /><line {...line} className="pt-line" /></g>;
       })}
-      {items.map((it) => <g key={no?.id === it.id ? `${it.id}-${no.n}` : it.id} className={no?.id === it.id ? "pt-no" : undefined}><TableItem it={{ ...it, scale: LAMP }} lit={lit.has(it.id)} /></g>)}
+      {seen.map((it) => <g key={no?.id === it.id ? `${it.id}-${no.n}` : it.id} className={no?.id === it.id ? "pt-no" : undefined}><TableItem it={{ ...it, scale: LAMP }} lit={lit.has(it.id)} /></g>)}
       {over && items.filter((it) => it.kind === "whole" && !lit.has(it.id)).map((it) => <circle key={it.id} cx={it.x} cy={it.u} r="5.4" className={cn("pt-missed", !still && "fades")} />)}
       {path.map((it, i) => (
         <g key={it.id} transform={`translate(${it.x + 3.5} ${it.u - 3.6})`} className={cn("pt-badge", it.cued && "pt-cued", !still && "fades")}>
