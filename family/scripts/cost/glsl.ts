@@ -61,7 +61,8 @@ const OWN: Record<string, { f: (...a: any[]) => any; cost: Cost; type?: string }
   normalize: { f: (a) => scaled(a, 1 / Math.sqrt(dot(a, a))), cost: (n) => [2 * n, 1] }, cross: { f: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], cost: () => [6] },
   reflect: { f: (i, n) => { const d = 2 * dot(n, i); return i.map((x: number, k: number) => x - d * n[k]); }, cost: (n) => [2 * n + 1] },
   dFdx: { f: each(() => 0), cost: (n) => [n] }, dFdy: { f: each(() => 0), cost: (n) => [n] }, fwidth: { f: each(() => 1e-3), cost: (n) => [3 * n] },
-  texture: { f: (s: Reader, at: number[]) => s(at), type: "vec4", cost: () => [0, 0, 1] },
+  transpose: { f: (m: number[]) => { const n = Math.sqrt(m.length); return m.map((_, i) => m[(i % n) * n + Math.floor(i / n)]); }, cost: () => [0] },
+  texture: { f: (s: Reader, at: number[]) => s(at), type: "vec4", cost: () => [0, 0, 1] }, textureLod: { f: (s: Reader, at: number[]) => s(at), type: "vec4", cost: () => [0, 0, 1] },
 };
 const GAVE_UP = Symbol("discard");
 
@@ -100,7 +101,7 @@ export function shader(source: string, flags: Record<string, string> = {}): Shad
   const pay = (when: number, sums: number, hard = 0, reads = 0) => { if (when === 2) { tally[0] += sums; tally[1] += hard; tally[2] += reads; } };
   const latest = (...a: Piece[]) => Math.max(...a.map((x) => x.when)) as 0 | 1 | 2;
   const widest = (a: Piece[]) => a.reduce((x, y) => (SIZE[y.type] > SIZE[x.type] ? y : x)).type;
-  const isType = (w: string) => w in SIZE || w === "sampler2D" || w === "void";
+  const isType = (w: string) => w in SIZE || w === "sampler2D" || w === "samplerCube" || w === "void";
 
   /** A sum on two pieces. A product that goes straight into a sum is one step with it. */
   function pair(op: string, a: Piece, b: Piece): Piece {
@@ -156,8 +157,8 @@ export function shader(source: string, flags: Record<string, string> = {}): Shad
     if (f) return { js: `f_${w}(${js})`, type: f.type, when: 2 };
     const o = OWN[w] ?? fail(`no such function as ${w}`), type = o.type ?? widest(args);
     if (w === "atan" && args.length === 1) args.push({ js: "1", type: "float", when: 0 });
-    pay(w === "texture" ? 2 : when, ...(o.cost(SIZE[type], args) as [number, number, number]));
-    return { js: `own.${w}(${args.map((a) => a.js).join(",")})`, type, when: w === "texture" ? 2 : when };
+    pay(o === OWN.texture || o === OWN.textureLod ? 2 : when, ...(o.cost(SIZE[type], args) as [number, number, number]));
+    return { js: `own.${w}(${args.map((a) => a.js).join(",")})`, type, when: o === OWN.texture || o === OWN.textureLod ? 2 : when };
   }
   /** vec3(…), mat2(…), float(…), int(…): numbers put side by side. */
   function made(type: string, args: Piece[], when: 0 | 1 | 2): Piece {

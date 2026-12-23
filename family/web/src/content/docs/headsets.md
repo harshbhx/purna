@@ -2,7 +2,7 @@
 menu: Setting up a headset
 group: developers
 order: 1
-description: For anyone testing Purna on a Quest, Vision Pro, Galaxy XR, Pico, Magic Leap, Steam Frame, a PC headset, Snap's glasses or an Android phone. What to open, what to allow, what you'll see.
+description: What to open, what to allow and what you'll see, for anyone testing Purna on a Quest, Vision Pro, PC headset, Snap's glasses, an Android phone or anything like them.
 reviewed: 2026-12-23
 summary:
   - Open purna.byharsh.cv/xr in the headset's own browser. There's nothing to install.
