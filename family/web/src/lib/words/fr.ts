@@ -244,6 +244,6 @@ export const play: PlayText = {
     before: (day, l, lt, r, rt) => `Le contrôle du ${day} : ${l} sur ${lt} à gauche, ${r} sur ${rt} à droite.`,
     chance: "Un petit changement peut être dû au hasard.", alone: "Le prochain contrôle pourra être comparé à celui-ci. Deux semaines, c’est un bon intervalle.",
   },
-  saveH: "Garder cette fleur", saveRound: "Garder cette séance", saveB: "Créez une page privée pour toute la famille. Chaque séance y est gardée. On peut l’ouvrir sur n’importe quel téléphone, sans compte.", saveName: "Comment vous appelle-t-on en famille ?", saveNamePh: "Papa", save: "Enregistrer et créer notre page", saving: "Enregistrement…",
+  saveH: "Garder cette fleur", saveRound: "Garder cette séance", saveB: "Créez une page privée pour toute la famille. Chaque séance y est gardée. On peut l’ouvrir sur n’importe quel téléphone, sans compte.", saveName: "Comment vous appelle-t-on en famille ?", saveNameEx: "Par exemple : Papa", save: "Enregistrer et créer notre page", saving: "Enregistrement…",
   saveTo: (n) => `L’enregistrer sur la page ${de(n)}`, saved: (n) => `Elle est sur la page ${de(n)}.`, kept: (n) => (n ? `Gardé sur cet appareil pour l’instant. Ce sera sur la page ${de(n)} quand la connexion reviendra.` : "Gardé sur cet appareil pour l’instant. Ce sera sur la page de la famille quand la connexion reviendra."), open: "Ouvrir la page", saveFail: "Rien n’a été enregistré. Vérifiez votre connexion et réessayez.",
 };

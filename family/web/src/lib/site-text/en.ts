@@ -133,10 +133,12 @@ export const en: SiteText = {
   },
   offline: { h: "No internet just now.", lede: "A round works without it. When you press Save, it waits on this device and goes out once you’re back online.", again: "Try again" },
   code: {
-    h: "Open your family’s page", lede: "After the first round, the headset or glasses show a code like PETAL-7K3P. Type it here once, and every round appears on your page.",
-    code: "Code", name: "What do you call them?", namePh: "Dad", open: "Open the page", opening: "Opening…",
+    h: "Open your family’s page", lede: "There are two ways in. You need only one of them, and only once.",
+    inviteH: "With an invite", inviteB: (family, show) => `On a phone that already has the page, open it and press “${family}”, then “${show}”. Open the link here, or point this phone’s camera at the square code.`,
+    codeH: "With a code from a headset or glasses", codeB: "They show it after the first round. It looks like PETAL-7K3P.",
+    code: "Code", name: "What do you call them?", nameEx: "For example, Dad", open: "Open the page", opening: "Opening…",
     errCode: "Type the code first. It looks like PETAL-7K3P.", errName: "Type what you call them, like Dad or Maria.",
-    example: "See an example first", noCode: "Playing on this phone or laptop? You don’t need a code. Play a round, then press Save.", play: "Start a round",
+    example: "See an example first", noCode: "No page yet? Play a round here, then press Save. That makes one.", play: "Start a round",
   },
   families: {
     h: "They aren’t ignoring you.",

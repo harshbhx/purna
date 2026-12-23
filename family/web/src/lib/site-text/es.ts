@@ -133,10 +133,12 @@ export const es: SiteText = {
   },
   offline: { h: "Ahora mismo no hay internet.", lede: "Puedes jugar una ronda igualmente. Al pulsar Guardar, espera en este dispositivo y se envía cuando vuelvas a tener conexión.", again: "Volver a intentar" },
   code: {
-    h: "Abre la página de tu familia", lede: "Después de la primera ronda, el visor o las gafas muestran un código como PETAL-7K3P. Escríbelo aquí una sola vez, y cada ronda aparecerá en tu página.",
-    code: "Código", name: "¿Cómo le llamas?", namePh: "Papá", open: "Abrir la página", opening: "Abriendo…",
+    h: "Abre la página de tu familia", lede: "Hay dos maneras de entrar. Basta con una, y una sola vez.",
+    inviteH: "Con una invitación", inviteB: (family, show) => `En un teléfono que ya tenga la página, ábrela y pulsa “${family}”, luego “${show}”. Abre aquí el enlace, o apunta con la cámara de este teléfono al código cuadrado.`,
+    codeH: "Con un código del visor o las gafas", codeB: "Lo muestran después de la primera ronda. Es parecido a PETAL-7K3P.",
+    code: "Código", name: "¿Cómo le llamas?", nameEx: "Por ejemplo, Papá", open: "Abrir la página", opening: "Abriendo…",
     errCode: "Escribe primero el código. Es parecido a PETAL-7K3P.", errName: "Escribe cómo le llamas, por ejemplo Papá o María.",
-    example: "Ver antes un ejemplo", noCode: "¿Vas a practicar en este teléfono o portátil? No necesitas código. Haz una ronda y pulsa Guardar.", play: "Empezar una ronda",
+    example: "Ver antes un ejemplo", noCode: "¿Aún no hay página? Haz una ronda aquí y pulsa Guardar. Así se crea.", play: "Empezar una ronda",
   },
   families: {
     h: "No te está dejando de lado.",

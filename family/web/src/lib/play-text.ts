@@ -49,7 +49,7 @@ export interface PlayText {
    *  is sitting with them. `before`: what the last one came to; `alone`: when there wasn't one. */
   check: { h: string; lede: string; beside: string; start: string; asked: string; usual: string; first: string; done: string; before: (day: string, l: number, lt: number, r: number, rt: number) => string; chance: string; alone: string };
   /** Keeping it. `saveRound`: when nothing was found, and there's no flower to speak of. */
-  saveH: string; saveRound: string; saveB: string; saveName: string; saveNamePh: string; save: string; saving: string; saveTo: (name: string) => string; saved: (name: string) => string; kept: (name: string) => string; open: string; saveFail: string;
+  saveH: string; saveRound: string; saveB: string; saveName: string; saveNameEx: string; save: string; saving: string; saveTo: (name: string) => string; saved: (name: string) => string; kept: (name: string) => string; open: string; saveFail: string;
 }
 
 /** Words, one sentence at a time. */

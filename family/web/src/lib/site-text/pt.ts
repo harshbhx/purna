@@ -133,10 +133,12 @@ export const pt: SiteText = {
   },
   offline: { h: "Sem internet no momento.", lede: "Uma rodada funciona mesmo assim. Quando você toca em Salvar, ela espera neste aparelho e vai assim que a conexão voltar.", again: "Tentar de novo" },
   code: {
-    h: "Abra a página da sua família", lede: "Depois da primeira rodada, o headset ou os óculos mostram um código como PETAL-7K3P. Digite aqui uma vez, e cada rodada aparece na sua página.",
-    code: "Código", name: "Como você chama essa pessoa?", namePh: "Pai", open: "Abrir a página", opening: "Abrindo…",
+    h: "Abra a página da sua família", lede: "Há dois jeitos de entrar. Um só basta, e uma vez só.",
+    inviteH: "Com um convite", inviteB: (family, show) => `Em um celular que já tem a página, abra-a e toque em “${family}”, depois em “${show}”. Abra o link aqui, ou aponte a câmera deste celular para o código quadrado.`,
+    codeH: "Com um código do headset ou dos óculos", codeB: "Ele aparece depois da primeira rodada. É parecido com PETAL-7K3P.",
+    code: "Código", name: "Como você chama essa pessoa?", nameEx: "Por exemplo, Pai", open: "Abrir a página", opening: "Abrindo…",
     errCode: "Digite o código primeiro. Ele é parecido com PETAL-7K3P.", errName: "Digite como você chama essa pessoa, como Pai ou Maria.",
-    example: "Ver um exemplo antes", noCode: "Vai praticar neste celular ou notebook? Não precisa de código. Faça uma rodada e toque em Salvar.", play: "Começar uma rodada",
+    example: "Ver um exemplo antes", noCode: "Ainda não há uma página? Faça uma rodada aqui e toque em Salvar. É assim que ela é criada.", play: "Começar uma rodada",
   },
   families: {
     h: "Ninguém deixou você de lado.",

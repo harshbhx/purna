@@ -95,7 +95,7 @@ const NEEDS: Record<string, unknown[][]> = {
   // a round
   broken: SIDES, sound: SIDES, bell: SIDES, light: SIDES, chosen: [["X", 4]], result: [[3, 4, 2, 4]], simple: [[0, false], [3, false], [8, true]], saveTo: NAME, saved: NAME, shareLine: [[null], ["Ana"]],
   // the public pages
-  "people.body": [[{ emails: 200, countries: 26, repliers: 29, changes: 19 }]], "table.alt": [["X"]], "notify.done": [["X"]],
+  "people.body": [[{ emails: 200, countries: 26, repliers: 29, changes: 19 }]], "table.alt": [["X"]], "notify.done": [["X"]], "code.inviteB": [["X", "Y"]],
 };
 /** Every string, by its place, with the sentences said out loud. */
 const said = (o: unknown, at = ""): [string, string][] => {

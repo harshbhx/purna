@@ -223,6 +223,6 @@ export const PLAY_EN: PlayText = {
     before: (day, l, lt, r, rt) => `The check on ${day}: ${l} of ${lt} on the left, ${r} of ${rt} on the right.`,
     chance: "A small change can be chance.", alone: "The next check can be laid beside this one. Two weeks is a good gap.",
   },
-  saveH: "Keep this flower", saveRound: "Keep this round", saveB: "Make a private page for the whole family. Every round is saved there, on any phone, and you don’t need an account.", saveName: "What does the family call you?", saveNamePh: "Dad", save: "Save it on a new page", saving: "Saving…",
+  saveH: "Keep this flower", saveRound: "Keep this round", saveB: "Make a private page for the whole family. Every round is saved there, on any phone, and you don’t need an account.", saveName: "What does the family call you?", saveNameEx: "For example, Dad", save: "Save it on a new page", saving: "Saving…",
   saveTo: (n) => `Save it on ${n}’s page`, saved: (n) => `It’s on ${n}’s page.`, kept: (n) => (n ? `Kept on this device for now. It goes to ${n}’s page when you’re back online.` : "Kept on this device for now. It goes to the family’s page when you’re back online."), open: "Open the page", saveFail: "That didn’t save. Check your connection and try again.",
 };

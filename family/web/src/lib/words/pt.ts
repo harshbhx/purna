@@ -241,6 +241,6 @@ export const play: PlayText = {
     before: (day, l, lt, r, rt) => `A checagem de ${day}: ${l} de ${lt} à esquerda e ${r} de ${rt} à direita.`,
     chance: "Uma mudança pequena pode ser acaso.", alone: "A próxima checagem poderá ser comparada com esta. Duas semanas é um bom intervalo.",
   },
-  saveH: "Guarde esta flor", saveRound: "Guarde esta rodada", saveB: "Crie uma página privada para a família toda. Todas as rodadas ficam salvas lá, ela abre em qualquer celular e não precisa de conta.", saveName: "Como a família chama você?", saveNamePh: "Pai", save: "Salvar e criar nossa página", saving: "Salvando…",
+  saveH: "Guarde esta flor", saveRound: "Guarde esta rodada", saveB: "Crie uma página privada para a família toda. Todas as rodadas ficam salvas lá, ela abre em qualquer celular e não precisa de conta.", saveName: "Como a família chama você?", saveNameEx: "Por exemplo, Pai", save: "Salvar e criar nossa página", saving: "Salvando…",
   saveTo: (n) => `Salvar na página de ${n}`, saved: (n) => `Já está na página de ${n}.`, kept: (n) => (n ? `Por enquanto, fica neste aparelho. Vai para a página de ${n} quando a conexão voltar.` : "Por enquanto, fica neste aparelho. Vai para a página da família quando a conexão voltar."), open: "Abrir a página", saveFail: "Não foi salvo. Confira sua conexão e tente de novo.",
 };

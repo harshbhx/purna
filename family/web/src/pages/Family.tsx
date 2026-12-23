@@ -1,5 +1,5 @@
 // /family: the family's own page. With a key it opens (pages/FamilyApp); #example opens the same page for a made-up family;
-// otherwise it asks for the code from the headset or glasses.
+// otherwise it says the two ways in, an invite or the code from a headset or glasses, and asks for the code.
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Mark } from "@/components/brand/flower";
 import { CodeForm } from "@/components/site/code-form";
@@ -104,9 +104,17 @@ export function Family() {
         <section aria-labelledby="page-h">
           <h1 id="page-h" className="display m-0 max-w-[14ch] text-[clamp(40px,5.6vw,68px)] leading-[1.03] text-balance">{t.code.h}</h1>
           <p className="m-0 mt-6 max-w-[46ch] text-[19px] leading-[1.55] text-muted-foreground md:text-[21px]">{t.code.lede}</p>
-          <Button asChild variant="outline" size="lg" className="mt-8"><a href="#example">{t.code.example}</a></Button>
+          <h2 id="invited-h" className="m-0 mt-10 text-[clamp(24px,2.4vw,30px)] leading-tight">{t.code.inviteH}</h2>
+          <p id="invited" className="m-0 mt-2.5 max-w-[48ch] text-[18px] leading-normal text-muted-foreground">{t.code.inviteB(words.tabs.family, words.family.show)}</p>
         </section>
         <CodeForm onPaired={(k) => { setKey(k); setFlash(null); setView({ kind: "loading" }); setFamilyKey(k); }} />
+        <section className="lg:col-span-2 lg:mt-2">
+          <p id="no-page" className="m-0 max-w-[56ch] text-[18px] leading-normal font-semibold">{t.code.noCode}</p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Button asChild variant="outline" size="lg"><a href="/play">{t.code.play}</a></Button>
+            <Button asChild variant="outline" size="lg"><a href="#example">{t.code.example}</a></Button>
+          </div>
+        </section>
       </div>
     </SiteFrame>
   );

@@ -54,7 +54,9 @@ export interface SiteText {
   missing: { h: string; lede: string; home: string; link: string };
   /** In place of a page that can't be reached without the internet. */
   offline: { h: string; lede: string; again: string };
-  code: { h: string; lede: string; code: string; name: string; namePh: string; open: string; opening: string; errCode: string; errName: string; example: string; noCode: string; play: string };
+  /** Opening the family's page on another device. `inviteB` names the tab and the button that show the invite, in the words that
+   *  page has for them. `noCode`: for a family that hasn't got a page. */
+  code: { h: string; lede: string; inviteH: string; inviteB: (family: string, show: string) => string; codeH: string; codeB: string; code: string; name: string; nameEx: string; open: string; opening: string; errCode: string; errName: string; example: string; noCode: string; play: string };
   families: {
     h: string; lede: string; start: string; example: string;
     helpH: string; helpB: string; helpSource: string; help: { t: string; b: string }[];

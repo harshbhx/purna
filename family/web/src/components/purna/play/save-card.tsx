@@ -87,7 +87,9 @@ export function SaveCard({ session, t, h = t.saveH, known, also = [], alsoSays }
               <p className="m-0 text-[18px] leading-normal">{t.saveB}</p>
               <div className="flex flex-col gap-2">
                 <Label htmlFor="save-name">{t.saveName}</Label>
-                <Input id="save-name" name="nickname" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={t.saveNamePh} maxLength={40} required pattern=".*\S.*" autoComplete="off" className="border-transparent" />
+                {/* An example inside the field looks as if somebody had filled it in already. */}
+                <p id="save-name-ex" className="m-0 text-[17px]">{t.saveNameEx}</p>
+                <Input id="save-name" name="nickname" value={typed} onChange={(e) => setTyped(e.target.value)} aria-describedby="save-name-ex" maxLength={40} required pattern=".*\S.*" autoComplete="off" className="border-transparent" />
               </div>
             </>
           )}
