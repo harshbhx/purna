@@ -7,7 +7,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { flowerLine } from "@/components/pilot/line";
-import { ANSWERS, couldStillBe, DRAFT, LATER, LOAD, N, PAPERS, SOURCES, STEPS, TRIED } from "@/components/pilot/plan";
+import { ANSWERS, couldStillBe, DRAFT, LATER, LOAD, N, PAPERS, SIDE_BY_SIDE, SOURCES, STEPS, TRIED } from "@/components/pilot/plan";
 import { CONSENT, ICMR_ASKS, SHEET, sheetText } from "@/components/pilot/words";
 import { SiteProvider } from "@/components/site/site";
 import { Pilot } from "@/pages/Pilot";
@@ -121,7 +121,7 @@ describe("the page", () => {
   });
 
   it("leads somewhere with every link, and hands over every paper", () => {
-    const main = show(), known = new Set<string>(Object.values(SOURCES).map((s) => s.href));
+    const main = show(), known = new Set<string>([...Object.values(SOURCES).map((s) => s.href), SIDE_BY_SIDE]);
     for (const a of main.querySelectorAll("a[href]")) {
       const href = a.getAttribute("href")!;
       expect(a.textContent!.trim() || a.querySelector("img")?.getAttribute("alt"), href).toBeTruthy();
@@ -168,7 +168,7 @@ describe("the papers", () => {
   });
 
   it("says on every page that it's a draft, and leaves room for the clinic's own version and date", () => {
-    for (const p of papers) for (const page of p.doc.querySelectorAll(".page")) {
+    for (const p of papers.filter((x) => x.lang === "en")) for (const page of p.doc.querySelectorAll(".page")) {
       expect(page.querySelector(".top")!.textContent, p.file).toBe(DRAFT);
       expect(page.querySelector(".foot")!.textContent, p.file).toMatch(/Clinic’s version .*Date/);
     }

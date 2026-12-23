@@ -29,6 +29,7 @@ If you use Purna, the [help centre](https://purna.byharsh.cv/docs) and the [guid
 |---|---|
 | [Research](10-RESEARCH.md) | The published findings behind each choice, with their sources |
 | [Feedback](13-FEEDBACK.md) | What researchers and clinicians told us, and what changed because of it |
+| [The pilot's papers in Hindi and Gujarati](pilot-translations.md) | Every sentence beside its way back into English, for whoever checks the drafts |
 
 ## The running of it
 

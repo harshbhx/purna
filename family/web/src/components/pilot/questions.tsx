@@ -2,7 +2,7 @@
 import type { ReactNode } from "react";
 import { Name, Src } from "./parts";
 import { FACTS } from "@/lib/facts";
-import { N, STANDS } from "./plan";
+import { N, SIDE_BY_SIDE, STANDS } from "./plan";
 import { ICMR_ASKS, SHEET } from "./words";
 
 export const OPEN: { key: string; cells: ReactNode[] }[] = [
@@ -28,6 +28,8 @@ export const ANSWERED: { q: string; a: ReactNode }[] = [
   { q: "What could go wrong?", a: <>The likely things are small: tiredness, dizziness, a headache, sore eyes, a stiff neck, and being upset at missing things. Someone sits beside them for every session, Purna asks how it felt after each round, and the therapist phones once a week. Nothing on the screen flashes. Families read the <a href="/docs/safety">safety guide</a> first, and the risks we’ve written down are on the <a href="/trust">trust page</a>.</> },
   { q: "Why leave out anyone who has ever had a seizure?", a: <>Seizures are common after a stroke: about 1 in 10 people develop epilepsy (<Src id="seizures" />). This is a first pilot, so it leaves out the people who’d be hurt most if we’re wrong about something.</> },
   { q: "Does the information sheet say everything it has to?", a: <>ICMR lists ten things that a sheet has to say (<Src id="icmr">box 5.1</Src>). This is where ours says each of them.<Ten /></> },
+  { q: "What are the healthy volunteers told?", a: <>That it isn’t a test of their health, that a low number doesn’t mean something is wrong, and that it won’t help them themselves. And that nothing changes for them if they say no, neither their care nor their work, because staff and relatives can find it hard to refuse (<Src id="icmr">ICMR, 6.9</Src>). <a href="/print/pilot-volunteers.pdf">Their paper</a> holds the sheet and the form in one, the two parts ICMR gives a consent document (5.2.2), and says all ten things too.</> },
+  { q: "Which languages are the papers in?", a: <>Everything a person reads, signs or takes home is in English, <a href="#hindi">Hindi</a> and <a href="#gujarati">Gujarati</a>. The Hindi and the Gujarati are our own drafts. ICMR asks for the local language and for its way back into English (<Src id="icmr">box 4.4</Src>), so a translator has to check them, and somebody else has to turn them back. <a href={SIDE_BY_SIDE}>Every sentence is laid out for that</a>, with the ones we’re least sure of on top.</> },
   { q: "What if they don’t know they have neglect?", a: "Many don’t. That’s why the family is there, why the sheet is read aloud, and why the clinician asks them to say it back. Some people won’t see the point of joining. Then the answer is no, and that’s fine." },
   { q: "What if someone can’t decide for themselves?", a: <>Whether they can join at all is for the lead doctor and the committee. India’s guidelines let the person the law allows sign for them, and the form has a place for that. A no from the person themselves still counts. <Src id="icmr">ICMR, sections 5 and 6</Src></> },
   { q: "What if they can’t read, or can’t sign?", a: <>The sheet is read aloud to everyone. A thumbprint is enough. For someone who can’t read, India’s guidelines ask for a witness who can, who isn’t family and has nothing to do with the study. The form has room for both. <Src id="icmr">ICMR, 5.4</Src></> },
@@ -37,5 +39,5 @@ export const ANSWERED: { q: string; a: ReactNode }[] = [
   { q: "What happens when the four weeks are over?", a: "The tablet goes back to the clinic. Purna stays free on any phone, tablet or laptop, so nobody loses it, and their therapist can say whether to go on. Everyone who took part hears what was found, in plain words." },
   { q: "What has been tested so far?", a: <>{STANDS} <a href="/results">The results are all here</a>, with the data. They show that the counting is right. How it feels to a person is what the pilot is for.</> },
   { q: "Have people with neglect had a say in it?", a: `Not yet, and that’s a gap. So far it has been shaped by those who study and treat neglect: we asked ${FACTS.emails} of them, ${FACTS.repliers} wrote back, and Purna changed ${FACTS.feedbackPrs} times because of it. Before the committee sees the information sheet, we’d like a few families at your clinic to read it and tell us what isn’t clear.` },
-  { q: "Is anything still missing from the papers?", a: <>Yes: a shorter sheet for the healthy volunteers, the Gujarati and Hindi versions, and everything that’s blank because only your clinic knows it. The five that exist follow what ICMR’s <Src id="forms">application form</Src> asks for.</> },
+  { q: "Is anything still missing from the papers?", a: <>What only your clinic knows: names, phone numbers, who pays if someone is harmed, how long papers are kept, and how long a healthy volunteer’s visit takes. Those are blanks. And a translator’s eyes on the Hindi and the Gujarati. The rest follows what ICMR’s <Src id="forms">application form</Src> asks for.</> },
 ];
