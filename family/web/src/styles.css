@@ -530,6 +530,8 @@ a:hover > .logo .mark-lit { animation: mark-lights 640ms ease-out both; animatio
 .reading :is(th, td) { padding: 15px 22px 15px 0; border-top: 2px solid var(--border); text-align: left; vertical-align: top; font-weight: 400; }
 .reading :is(th, td):last-child { padding-right: 0; }
 .reading tbody th { font-weight: 650; }
+/* A word in a link never breaks inside a table: a column would shrink to two letters. */
+.reading :is(th, td) a { overflow-wrap: break-word; }
 .reading thead th { padding-top: 0; border-top: 0; color: var(--muted-foreground); font-size: 16px; font-weight: 600; }
 @media (max-width: 639px) {
   .reading :is(table, tbody, tr, tbody th, td) { display: block; }
