@@ -65,7 +65,7 @@ export default class Result implements Reporter {
     if (process.env.CI || !whole.length) return;
     // The entry names a commit, so what was played has to be that commit.
     const SOURCE = ["web/src", "../Assets/Scripts/Core"].map((p) => resolve(family, p)), page = resolve(family, "dist/xr.html");
-    if (git("status", "--porcelain", "--", ...SOURCE, ":(exclude)*headsets.json") || !existsSync(page) || Math.max(...SOURCE.map(newest)) > statSync(page).mtimeMs) { console.log("headsets.json stays as it was: the built site isn't the committed one (npm run build)."); return; }
+    if (git("status", "--porcelain", "--", ...SOURCE, ":(top,exclude)*headsets.json") || !existsSync(page) || Math.max(...SOURCE.map(newest)) > statSync(page).mtimeMs) { console.log("headsets.json stays as it was: the built site isn't the committed one (npm run build)."); return; }
     const was = existsSync(FILE) ? (JSON.parse(readFileSync(FILE, "utf8")) as Headsets).headsets.filter((d) => d.commit) : [], now = new Map([...was, ...whole].map((d) => [d.id, d]));
     const { version } = JSON.parse(readFileSync(resolve(family, "node_modules/iwer/package.json"), "utf8")) as { version: string }, headsets = DEVICES.flatMap((d) => now.get(d.id) ?? []);
     const oldest = headsets.reduce((a, b) => (b.date < a.date || (b.date === a.date && a.commit === this.commit) ? b : a));

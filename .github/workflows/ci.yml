@@ -167,7 +167,7 @@ jobs:
           retention-days: 7
 
   # A whole sitting on every headset, pair of glasses and phone we can pretend to have, and what goes wrong on them. Time in there
-  # is stepped by hand and only the pictures a test looks at are drawn, so all of it fits on two small machines.
+  # is stepped by hand and only the pictures a test looks at are drawn, so all of it fits on four small machines.
   headsets:
     name: Simulated headsets (${{ matrix.part }} of 4)
     needs: [changes, family]
