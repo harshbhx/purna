@@ -1,7 +1,7 @@
 // /xr's page around a sitting in the headset: what it offers for what the browser can open, how it deals each table and keeps
 // each round while the headset runs, and what it shows when the headset comes off. The sitting itself runs in an emulated
 // headset in e2e/xr.spec.ts.
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { useLayoutEffect } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SiteProvider } from "@/components/site/site";
@@ -117,14 +117,20 @@ describe("the /xr page, before a sitting", () => {
 
   // Drawing the table can keep a slow device busy for seconds: the words must be there by then.
   it("puts the words on the page before the table", async () => {
-    for (const modes of [[], ["immersive-ar"]]) {
-      behind.words = null;
-      fakeXr(modes);
-      await open();
-      await waitFor(() => expect(behind.words).not.toBeNull());
-      expect(behind.words, modes.join() || "no headset").toBe(true);
-      cleanup();
-    }
+    behind.words = null;
+    fakeXr(["immersive-ar"]);
+    await open();
+    await waitFor(() => expect(behind.words).not.toBeNull());
+    expect(behind.words).toBe(true);
+  });
+
+  it("shows what a headset shows, instead of the table, where there's none", async () => {
+    behind.words = null;
+    fakeXr([]);
+    await open();
+    await screen.findByRole("heading", { level: 1, name: "Purna for headsets" });
+    expect(document.querySelector('img[src="/media/devices/own-wide.webp"]')).toBeTruthy();
+    expect(behind.words).toBeNull();
   });
 
   it("doesn't wait long for a browser that's slow to answer, and still offers Start when it says yes", async () => {
@@ -140,9 +146,9 @@ describe("the /xr page, before a sitting", () => {
       await act(async () => { await vi.advanceTimersByTimeAsync(1600); });
       expect(wordsShown()).toBe(true);
       expect(screen.getByRole("heading", { level: 1, name: "Purna for headsets" })).toBeTruthy();
-      expect(behind.words).toBe(true);
       await act(async () => { answer(true); await slow; });
       expect(screen.getByRole("button", { name: "Start in the headset" })).toBeTruthy();
+      expect(document.querySelector('img[src="/media/devices/own-wide.webp"]')).toBeNull();
     } finally { vi.useRealTimers(); }
   });
 

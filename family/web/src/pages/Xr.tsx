@@ -189,7 +189,15 @@ export function Xr() {
         {stage !== "result" && (
           <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
             {/* The words come first: drawing the table can keep a slow device busy for seconds. */}
-            {live && stage === "start" ? told && (
+            {away && stage === "start" ? (
+              // Without a headset here, the picture says what one shows: the lamps on a table in a room.
+              <picture>
+                <source media="(max-aspect-ratio: 1/1)" type="image/avif" srcSet="/media/devices/own-tall.avif" />
+                <source media="(max-aspect-ratio: 1/1)" type="image/webp" srcSet="/media/devices/own-tall.webp" />
+                <source type="image/avif" srcSet="/media/devices/own-wide.avif" />
+                <img src="/media/devices/own-wide.webp" alt="" className="absolute inset-0 size-full object-cover object-[100%_50%] portrait:top-auto portrait:h-auto portrait:[mask-image:linear-gradient(to_bottom,transparent_4%,#000_36%)]" />
+              </picture>
+            ) : live && stage === "start" ? told && (
               <Suspense fallback={null}>
                 <LiveTable items={tall ? SHOW.tall : SHOW.wide} lit={SHOW_LIT} theme={set.theme} side={set.side} large={false} neglect="off" cx={0} cue="none" beam={0} selected={null} dwell={0} rocked={null} above={false} dim={1} onFail={() => setLive(false)} />
               </Suspense>
