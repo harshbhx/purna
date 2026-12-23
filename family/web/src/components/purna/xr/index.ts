@@ -288,7 +288,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
     if (looking.told) return looking.why === "unseen" ? w.placeRaise : w.placeHold;
     return pointing.trigger ? (hitSource ? w.placePull : w.placeOutlinePull) : hitSource ? w.placeHow : w.placeOutline;
   };
-  const choiceLine = () => (looking.why === "slow" ? w.startHold : looking.why === "unseen" || looking.why === "seen" ? w.startRaise : "");
+  const choiceLine = () => (looking.why === "slow" || looking.why === "only" ? w.startHold : looking.why === "unseen" || looking.why === "seen" ? w.startRaise : "");
   /** The word on the button that ends a round. */
   const end = () => (set.check ? w.check.done : w.end);
   function sayChoice() {
