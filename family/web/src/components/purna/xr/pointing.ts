@@ -251,6 +251,8 @@ export class Gaze {
   fresh(t: number, words: number) { this.open = t + Math.min(READ_MOST_S, READ_S + words * WORD_S); }
   /** No pictures came for a while, or the headset's menu was open: whatever it's on now is a new look. */
   again(t: number) { this.since = t; }
+  /** A hand or a tap has pressed this. If it's what they're looking at, that look doesn't press it once more. */
+  done(id: string) { if (id && id === this.id) this.spent = true; }
   /** The button being held, for its edge. */
   get on() { return this.id; }
 
