@@ -44,7 +44,7 @@ export const pt: SiteText = {
       daisy: "Falta metade das pétalas.",
     },
     common: "Acontece depois de cerca de 4 em cada 10 AVCs do lado direito do cérebro, e de cerca de 2 em cada 10 do lado esquerdo.",
-    source: "Revisão da Universidade de East Anglia",
+    source: "Esposito e outros, 2021, revisão de 41 estudos",
     foot: "Se você reconhece isso, conte ao médico ou ao terapeuta.",
   },
   how: {

@@ -20,7 +20,7 @@ Last updated: 30 Nov 2026.
 
 | # | Finding | Source | How Purna uses it |
 |---|---|---|---|
-| P1 | Neglect follows roughly 40% of right-hemisphere and 20% of left-hemisphere strokes | [UEA review](https://ueaeprints.uea.ac.uk/id/eprint/78250/1/Accepted_Manuscript.pdf) | Left side is the default; right-side mode is a later option |
+| P1 | Neglect follows roughly 40% of right-hemisphere and 20% of left-hemisphere strokes | [Esposito et al., 2021, a review of 41 studies](https://doi.org/10.1016/j.rehab.2020.10.010) | Left side is the default; right-side mode is a later option |
 | P2 | Daily life breaks on the affected side: food left on the plate, words missed, bumping the door frame; families are upset when the person doesn't look at them | [StrokEngine](https://strokengine.ca/en/?p=3486) | The thali/plate story in the pitch; the dining table as the setting |
 | P3 | Patients who aren't aware of their deficit struggle with strategy training; awareness problems and neglect often occur together and worsen outcomes | [Kortte & Hillis](https://pmc.ncbi.nlm.nih.gov/articles/PMC3039433) | The replay: show him his own search instead of telling him |
 | P4 | Fixation feedback (showing patients where they looked during search) improved neglect and self-awareness more than usual occupational therapy in a crossover study | [Kobe University thesis](https://da.lib.kobe-u.ac.jp/da/kernel/D1008330/D1008330.pdf) | Replay thread + missed diyas pulsing |

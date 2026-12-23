@@ -141,7 +141,7 @@ function Signs() {
           </li>
         ))}
       </ul>
-      <p className="m-0 mt-12 max-w-[60ch] text-[20px] md:mt-16 md:text-[22px]">{s.common} <a href="https://ueaeprints.uea.ac.uk/id/eprint/78250/1/Accepted_Manuscript.pdf" className="text-[17px]">{s.source}</a></p>
+      <p className="m-0 mt-12 max-w-[60ch] text-[20px] md:mt-16 md:text-[22px]">{s.common} <a href="https://doi.org/10.1016/j.rehab.2020.10.010" className="text-[17px]">{s.source}</a></p>
       <p className="m-0 mt-3 max-w-[60ch] text-[20px] md:text-[22px]"><b className="font-semibold">{s.foot}</b></p>
     </Section>
   );

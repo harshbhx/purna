@@ -45,7 +45,7 @@ export const fr: SiteText = {
       daisy: "Il manque la moitié des pétales.",
     },
     common: "La négligence suit environ 4 AVC sur 10 du côté droit du cerveau, et environ 2 sur 10 du côté gauche.",
-    source: "Synthèse de l’université d’East Anglia",
+    source: "Esposito et al., 2021, synthèse de 41 études",
     foot: "Si vous reconnaissez ces signes, parlez-en à son médecin ou à son thérapeute.",
   },
   how: {

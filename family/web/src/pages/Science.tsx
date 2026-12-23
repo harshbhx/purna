@@ -37,8 +37,8 @@ export function Science() {
             <H2 id="what-h">The eyes work. The attention doesn’t go there.</H2>
             <div className="mt-7 flex max-w-[54ch] flex-col gap-5 text-[20px]">
               <p className="m-0">Spatial neglect is a problem of attention, not of sight. After a stroke on one side of the brain, a person stops noticing the opposite side of the world: of the room, of the plate, sometimes of their own body.</p>
-              <p className="m-0">It follows roughly 4 in 10 strokes on the right side of the brain and 2 in 10 on the left. <A to="https://ueaeprints.uea.ac.uk/id/eprint/78250/1/Accepted_Manuscript.pdf">UEA review</A></p>
-              <p className="m-0">It costs people their homes. After a stroke, those with neglect are half as likely to go back home as others hit as hard, and need three times as much looking after. <A to="https://pmc.ncbi.nlm.nih.gov/articles/PMC9421660">2022 review</A></p>
+              <p className="m-0">It follows roughly 4 in 10 strokes on the right side of the brain and 2 in 10 on the left. <A to="https://doi.org/10.1016/j.rehab.2020.10.010">Esposito and colleagues, 2021, a review of 41 studies</A></p>
+              <p className="m-0">It can cost people their homes. In one rehabilitation hospital, 65 of every 100 people with neglect went back home, and 94 of every 100 without it. They stayed 23 days instead of 13. The two groups weren’t matched for how bad the stroke was. <A to="https://pmc.ncbi.nlm.nih.gov/articles/PMC4519421">Chen and colleagues, 2015</A></p>
               <p className="m-0">Many don’t know they have it. That makes it hard to work on, and hard to live with. <A to="https://pmc.ncbi.nlm.nih.gov/articles/PMC3039433">Kortte and Hillis</A></p>
             </div>
           </div>

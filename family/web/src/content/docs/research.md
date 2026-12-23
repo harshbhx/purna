@@ -28,7 +28,7 @@ Purna doesn't ask whether glasses treat neglect. The evidence that any neglect t
 | There are almost 12 million new strokes each year; one in four people over 25 will have a stroke in their lifetime | [World Stroke Organization fact sheet 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC11786524/) |
 | An estimated 2.4 billion people live with a condition that could benefit from rehabilitation | [WHO, Rehabilitation](https://www.who.int/news-room/fact-sheets/detail/rehabilitation) |
 | In low- and middle-income countries, more than half of the people who need rehabilitation don't receive it | [WHO, Bulletin 2022](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9589387/) |
-| Neglect follows roughly 40% of right-hemisphere and 20% of left-hemisphere strokes | [UEA review](https://ueaeprints.uea.ac.uk/id/eprint/78250/1/Accepted_Manuscript.pdf) |
+| Neglect follows roughly 40% of right-hemisphere and 20% of left-hemisphere strokes | [Esposito et al., 2021, a review of 41 studies](https://doi.org/10.1016/j.rehab.2020.10.010) |
 | One example of the gap: in a multicentre study in India, 76% of survivors got physiotherapy but only 7.6% got occupational therapy, the discipline that usually treats neglect | [INSPIRE](https://pubmed.ncbi.nlm.nih.gov/37114983/) |
 | Another: India has about 1,000 rehabilitation physicians for a population of over a billion | [WHO STARS review](https://bvbvf1.bib-bvb.de/vufind/PrimoRecord/cdi_proquest_journals_2921226767) |
 

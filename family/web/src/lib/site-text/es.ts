@@ -44,7 +44,7 @@ export const es: SiteText = {
       daisy: "Falta la mitad de los pétalos.",
     },
     common: "Aparece después de unos 4 de cada 10 ictus en el lado derecho del cerebro, y de unos 2 de cada 10 en el izquierdo.",
-    source: "Revisión de la Universidad de East Anglia",
+    source: "Esposito y otros, 2021, revisión de 41 estudios",
     foot: "Si lo reconoces, cuéntaselo a su médico o a su terapeuta.",
   },
   how: {

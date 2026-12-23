@@ -44,7 +44,7 @@ export const en: SiteText = {
       daisy: "Half the petals aren’t there.",
     },
     common: "It follows about 4 in 10 strokes on the right side of the brain, and about 2 in 10 on the left.",
-    source: "University of East Anglia review",
+    source: "Esposito and others, 2021, a review of 41 studies",
     foot: "If you recognise it, tell their doctor or therapist.",
   },
   how: {

@@ -88,7 +88,7 @@ export const RISKS: { h: string; list: Risk[] }[] = [
       },
       {
         title: "The wrong side is set", level: 2, who: ["family", "therapist"],
-        how: "Left is set from the start, because [missing the left is more common](https://ueaeprints.uea.ac.uk/id/eprint/78250/1/Accepted_Manuscript.pdf). Someone who misses the right presses Start without changing it.",
+        how: "Left is set from the start, because [missing the left is more common](https://doi.org/10.1016/j.rehab.2020.10.010). Someone who misses the right presses Start without changing it.",
         worst: "Weeks of hints from the side they already notice.",
         does: ["The choice of side stands next to Start, on the first screen.", "When more is missed on the other side, the therapist’s page says that the wrong side may be set.", "The therapist can set the side for the next round."],
         left: "That warning needs three rounds, and a therapist who looks. The family’s page doesn’t give it.",
