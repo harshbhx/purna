@@ -1,14 +1,15 @@
-// What the family's page works out for itself, without a screen: the week, change over time, places in the address, the
-// reminder, the diary, and the example family.
+// What the family's page works out for itself, without a screen: the week, places in the address, the reminder, the diary,
+// and the example family. (Change over time: change.test.ts.)
 import { describe, expect, it } from "vitest";
 import { makeReminder, nextTime } from "@/lib/calendar";
+import { checksOf, formOf, practiceOf } from "@/lib/checks";
 import { loadExample } from "@/lib/example";
-import { changeOf, dateOf, dayKey, daysFrom, noticedLately, weekOf } from "@/lib/family";
+import { dateOf, dayKey, daysFrom, noticedLately, weekOf } from "@/lib/family";
 import { placeHash, readPlace } from "@/lib/family-place";
 import { flowerOf, flowerOfCard, type Petal } from "@/lib/flower";
 import { diary, everything, fileName, type DiaryWords } from "@/lib/my-data";
 import { tapOn, withTaps } from "@/lib/noticed";
-import { answer, toCard } from "@/lib/session";
+import { toCard } from "@/lib/session";
 import { NOTICED, type SessionCard, type SessionJson } from "@/lib/types";
 import { petalsOf } from "../src/lib/petals";
 import { NOTICED as SERVER_NOTICED } from "../src/lib/validate";
@@ -39,39 +40,10 @@ describe("This week", () => {
   });
 });
 
-describe("Is the side they miss changing?", () => {
-  const card = (left: number, over: Partial<SessionCard> = {}): SessionCard => ({ ...toCard(demo[0]), leftHits: left, leftTotal: 6, rightHits: 6, rightTotal: 6, side: "L", ...over });
-  const oldestFirst = (...left: number[]) => left.map((l) => card(l)).reverse();
-
-  it("says nothing before four rounds", () => {
-    expect(changeOf(oldestFirst(1, 2, 3))).toBeNull();
-    expect(changeOf(oldestFirst(1, 2, 3, 4))).not.toBeNull();
-  });
-  it("only calls it a change when it's bigger than their usual ups and downs", () => {
-    expect(changeOf(oldestFirst(1, 1, 2, 2, 5, 5, 6, 6))).toMatchObject({ is: "more", side: "L", k: 3 });
-    expect(changeOf(oldestFirst(6, 6, 5, 5, 2, 2, 1, 1))).toMatchObject({ is: "less" });
-    expect(changeOf(oldestFirst(2, 5, 2, 5, 2, 5))).toMatchObject({ is: "same" });
-    expect(changeOf(oldestFirst(6, 6, 6, 6))).toMatchObject({ is: "all" });
-  });
-  it("follows the right side for someone who misses the right, and notices when the levels differ", () => {
-    const right = [1, 1, 2, 5, 6, 6].map((r) => card(6, { rightHits: r, side: "R" })).reverse();
-    expect(changeOf(right)).toMatchObject({ is: "more", side: "R", mixed: false });
-    expect(changeOf([card(5, { preset: "hard" }), ...right.slice(1)])!.mixed).toBe(true);
-  });
-  it("agrees with what the therapist's page says about the same rounds", () => {
-    const words = { all: /^Finding everything/, same: /^No clear change/, more: /^Finding more/, less: /^Finding less/ };
-    for (let n = 4; n <= demo.length; n++) for (const list of [demo.slice(0, n), demo.slice(-n), demo.slice(-n).reverse()]) {
-      const c = changeOf(list.map(toCard))!;
-      expect(answer(list, "Papa").line).toMatch(words[c.is]);
-      if (c.is === "more" || c.is === "less") expect(answer(list, "Papa").line).toContain(`${Math.round(c.from * 100)}%`);
-    }
-  });
-});
-
 describe("A round's flower in a list", () => {
   it("is the same flower as the round's own, petal by petal", () => {
     for (const s of demo) {
-      const c = { ...toCard(s), petals: petalsOf(s.near) }, pick = (p: Petal) => [p.angle, p.side, p.found];
+      const c = toCard(s), pick = (p: Petal) => [p.angle, p.side, p.found];
       expect(flowerOfCard(c).map(pick)).toEqual(flowerOf(s).map(pick));
     }
   });
@@ -163,7 +135,7 @@ describe("Download everything", () => {
   it("the JSON holds every round in full", async () => {
     const { me, sessions } = await loadExample();
     const all = JSON.parse(everything(me, me.noticed!, sessions));
-    expect(all.rounds).toHaveLength(9);
+    expect(all.rounds).toHaveLength(9 + 2);                  // nine rounds of practice and two checks
     expect(all.rounds[0].near.items.length).toBeGreaterThan(10);
     expect(all).toMatchObject({ name: "Papa", from: "Purna" });
   });
@@ -183,7 +155,8 @@ describe("The example family", () => {
       expect(dayKey(new Date(me.sessions[0].startedAt))).toBe(dayKey(now));
       expect(new Date(me.sessions[0].startedAt) < now).toBe(true);
       expect(weekOf(me.sessions.map((s) => s.startedAt), now).count).toBeGreaterThan(0);
-      expect(me.sessions).toHaveLength(9);
+      expect(practiceOf(me.sessions)).toHaveLength(9);
+      expect(checksOf(me.sessions).map(formOf)).toEqual(["B", "A"]);
     }
     const midnight = at(2026, 12, 23, 0, 10), { me } = await loadExample(midnight);
     expect(new Date(me.sessions[0].startedAt) < midnight).toBe(true);

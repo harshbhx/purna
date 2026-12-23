@@ -1,0 +1,136 @@
+/* Where the data goes (plan.tsx): a floor plan of four rooms on night. The walls are the gaps of a grid, so the plan can be
+   redrawn for a phone, a tablet and a wide screen with the same rooms. A lit room is warm; a door is a gap with a leaf that
+   swings. It looks the same in light and dark, because the panel it stands on does. */
+.tr-pick { display: flex; flex-wrap: wrap; gap: 8px; }
+.tr-pick label { position: relative; cursor: pointer; }
+.tr-pick input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.tr-pick span { display: flex; align-items: center; min-height: 48px; padding: 6px 15px; border: 2px solid rgb(255 255 255 / .3); border-radius: 99px; font-size: 17.5px; font-weight: 600; line-height: 1.2; transition: background-color .2s, border-color .2s, color .2s; }
+.tr-pick label:hover span { border-color: #fff; }
+.tr-pick input:checked + span { border-color: var(--marigold); background: var(--marigold); color: #2a1140; }
+.tr-pick input:focus-visible + span { outline: 3px solid #fff; outline-offset: 3px; }
+
+.tr-plan { --w: 9px; --gap: clamp(44px, 10vw + 12px, 60px); --hall: clamp(52px, 16vw, 72px); --lit: #ffe6b3; --dark: #1d0e2d; --wall: #c8a9f0; --slow: 420ms; position: relative; display: grid; gap: var(--w); margin-top: 30px; padding: var(--w); border-radius: 30px; background: var(--wall); grid-template: "device device" "cloud cloud" "family hall" "therapist therapist" / minmax(0, 1fr) var(--hall); }
+.tr-room { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; padding: 38px 22px 26px; background: var(--dark); color: var(--night-muted); }
+.tr-room[data-room="device"] { grid-area: device; padding-top: 26px; border-radius: 21px 21px 0 0; }
+.tr-room[data-room="cloud"] { grid-area: cloud; }
+.tr-room[data-room="family"] { grid-area: family; }
+.tr-room[data-room="therapist"] { grid-area: therapist; border-radius: 0 0 21px 21px; }
+/* On a phone the way to the therapist is a passage, open to Cloudflare's room: nobody goes through the family's. */
+.tr-hall { grid-area: hall; margin-top: calc(-1 * var(--w)); background: var(--dark); }
+.tr-room h3 { color: #fff; }
+.tr-room, .tr-room h3, .tr-hall, .tr-door { transition: background-color var(--slow) ease-out, color var(--slow) ease-out; transition-delay: calc(var(--step, 0) * 300ms); }
+.tr-room[data-lit], .tr-hall[data-lit] { background: var(--lit); }
+.tr-room[data-lit], .tr-room[data-lit] h3 { color: #2a1140; }
+.tr-words { max-width: 34ch; }
+
+/* The furniture, seen from above: only its outline in the dark, its colours when the light is on. */
+.tr-furniture { flex: none; align-self: flex-end; display: block; width: min(156px, 100%); height: auto; overflow: visible; }
+.tr-room[data-room="cloud"] .tr-furniture { width: min(186px, 100% - 80px); }
+.tr-furniture :is(.tr-rug, .tr-gold, .tr-pale, .tr-lilac, .tr-dark) { fill: #2a1740; stroke: #4a3166; stroke-width: 1.6; transition: fill var(--slow) ease-out, stroke var(--slow) ease-out; transition-delay: calc(var(--step, 0) * 300ms); }
+.tr-furniture .tr-dark { fill: #1d0e2d; }
+.tr-furniture .tr-gold { fill: #321c49; }
+[data-lit] .tr-furniture .tr-rug { fill: #5b2f8f; stroke: #5b2f8f; }
+[data-lit] .tr-furniture .tr-gold { fill: #ffb11a; stroke: #ffb11a; }
+[data-lit] .tr-furniture .tr-pale { fill: #fff; stroke: #fff; }
+[data-lit] .tr-furniture .tr-lilac { fill: #c8a9f0; stroke: #c8a9f0; }
+[data-lit] .tr-furniture .tr-dark { fill: #2a1140; stroke: #2a1140; }
+.tr-glyph { animation: fade-in .4s ease-out both; animation-delay: calc(var(--step, 0) * 300ms + 160ms); }
+
+/* A door: the gap, the leaf that swings into the room it leads to, the quarter circle it draws, and its sign on the wall.
+   In a wall above a room it hangs at the right, so the leaf comes to rest beside the words and never over them. */
+.tr-door { position: absolute; z-index: 1; top: calc(-1 * var(--w)); right: 10px; width: var(--gap); height: var(--w); background: var(--wall); }
+.tr-door[data-open] { background: var(--lit); }
+.tr-leaf { position: absolute; top: calc(50% - 3px); right: 0; width: var(--gap); height: 6px; border-radius: 3px; background: #2a1140; transform-origin: calc(100% - 3px) 50%; transition: rotate .7s cubic-bezier(.3, 0, .2, 1); transition-delay: calc(var(--step, 0) * 300ms); }
+.tr-door[data-open] .tr-leaf { rotate: -84deg; }
+.tr-door[data-open]::after { content: ""; position: absolute; top: 50%; right: 0; width: var(--gap); height: var(--gap); border: solid rgb(42 17 64 / .28); border-width: 0 0 2px 2px; border-bottom-left-radius: 100%; animation: fade-in .5s ease-out both; animation-delay: calc(var(--step, 0) * 300ms + 300ms); }
+.tr-sign { position: absolute; top: 50%; right: calc(100% + 7px); translate: 0 -50%; padding: 5px 13px 6px; border: 2px solid var(--wall); border-radius: 99px; background: #2a1140; color: var(--night-muted); font-size: 17px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
+.tr-door[data-open] .tr-sign { border-color: var(--marigold); color: #fff; }
+/* Harsh's: shut, in the outer wall, in the corner nothing else needs. */
+.tr-harsh { top: auto; right: auto; bottom: 30px; left: calc(-1 * var(--w)); width: var(--w); height: 54px; background: #2a1140; }
+.tr-harsh .tr-leaf { top: 0; right: auto; left: calc(50% - 2px); width: 4px; height: 100%; background: #fff; }
+.tr-harsh .tr-sign { right: auto; left: calc(100% + 9px); }
+
+@media (max-width: 639.98px) {
+  .tr-room[data-room="therapist"] .tr-door { --gap: calc(var(--hall) - 14px); right: 7px; }
+}
+@media (min-width: 640px) {
+  .tr-plan { --gap: 66px; grid-template: "device device" "cloud cloud" "family therapist" / minmax(0, 1fr) minmax(0, 1fr); }
+  .tr-hall { display: none; }
+  .tr-room { padding: 42px 30px 28px; }
+  .tr-room:is([data-room="device"], [data-room="cloud"]) { flex-direction: row; min-height: 238px; }
+  .tr-room[data-room="device"] { padding-top: 32px; }
+  .tr-room[data-room="cloud"] .tr-words { padding-bottom: 52px; }
+  .tr-room[data-room="family"] { border-radius: 0 0 0 21px; }
+  .tr-room[data-room="therapist"] { border-radius: 0 0 21px 0; }
+  .tr-door { right: 14px; }
+  .tr-furniture { width: 194px; }
+  .tr-room[data-room="device"] .tr-furniture { width: 236px; }
+  .tr-room[data-room="cloud"] .tr-furniture { width: 246px; }
+}
+@media (min-width: 1024px) {
+  .tr-plan { --w: 11px; --gap: clamp(70px, 6.5vw, 92px); border-radius: 40px; grid-template: "device cloud family" minmax(0, 1fr) "device cloud therapist" minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.12fr) minmax(0, 1.22fr); }
+  .tr-room, .tr-room:is([data-room="device"], [data-room="cloud"]) { flex-direction: column; min-height: 306px; padding: 34px 30px 28px 34px; }
+  .tr-room[data-room="device"] { border-radius: 29px 0 0 29px; }
+  .tr-room[data-room="cloud"] { border-radius: 0; }
+  .tr-room[data-room="family"] { border-radius: 0 29px 0 0; }
+  .tr-room[data-room="therapist"] { border-radius: 0 0 29px 0; }
+  .tr-room:is([data-room="family"], [data-room="therapist"]) { padding-left: calc(var(--gap) + 32px); }
+  .tr-room[data-room="cloud"] .tr-words { max-width: min(34ch, 100% - 34px); padding-bottom: 0; }
+  .tr-furniture { width: 178px; }
+  .tr-room[data-room="device"] .tr-furniture { align-self: center; width: min(100%, 300px); margin-bottom: 56px; }
+  .tr-room[data-room="cloud"] .tr-furniture { align-self: center; width: min(100% - 44px, 290px); margin-bottom: 82px; }
+  /* The walls between the rooms stand upright now, and so do their doors: clear of the words, and of what they swing past. */
+  .tr-door { top: 60%; right: auto; left: calc(-1 * var(--w)); width: var(--w); height: var(--gap); }
+  .tr-room[data-room="cloud"] .tr-door:not(.tr-harsh) { top: 42%; }
+  .tr-leaf { top: 0; right: auto; left: calc(50% - 3px); width: 6px; height: var(--gap); transform-origin: 50% 3px; }
+  .tr-door[data-open]::after { top: 0; right: auto; left: 50%; border-width: 0 2px 2px 0; border-radius: 0 0 100% 0; }
+  .tr-sign { top: auto; right: auto; bottom: calc(100% + 9px); left: 50%; translate: -50% 0; padding: 6px 15px 7px; }
+  .tr-harsh { top: 100%; bottom: auto; left: calc(50% - 38px); width: 76px; height: var(--w); }
+  .tr-harsh .tr-leaf { top: calc(50% - 2px); left: 0; width: 100%; height: 4px; }
+  .tr-harsh .tr-sign { bottom: calc(100% + 8px); left: 50%; }
+}
+
+/* The same map as a table: one line for each thing, or one block where there's no room for five columns. */
+.tr-all { margin-top: 22px; }
+.tr-all summary { display: inline-flex; align-items: center; gap: 14px; min-height: 52px; border-radius: 99px; cursor: pointer; list-style: none; font-size: 19px; font-weight: 600; outline: none; }
+.tr-all summary::-webkit-details-marker { display: none; }
+.tr-all summary:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.tr-all summary:focus-visible { outline: 3px solid #fff; outline-offset: 5px; }
+.tr-all table { width: 100%; margin-top: 20px; border-collapse: collapse; color: var(--night-muted); font-size: 17px; line-height: 1.45; }
+.tr-all :is(th, td) { padding: 16px 22px 16px 0; border-top: 2px solid var(--night-line); text-align: left; vertical-align: top; font-weight: 400; }
+.tr-all :is(th, td):last-child { padding-right: 0; }
+.tr-all thead th { padding-top: 0; border-top: 0; font-weight: 600; }
+.tr-all tbody th { width: 27%; }
+.tr-all tbody th b { display: block; margin-bottom: 3px; color: #fff; font-size: 18px; font-weight: 600; }
+.tr-all td[data-lit] { color: #fff; }
+@media screen and (max-width: 1023.98px) {
+  .tr-all :is(table, tbody, tbody th, td) { display: block; width: auto; }
+  .tr-all thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .tr-all tr { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 14px 28px; padding: 20px 0; border-top: 2px solid var(--night-line); }
+  .tr-all tbody th { grid-column: 1 / -1; }
+  .tr-all :is(tbody th, td) { padding: 0; border: 0; }
+  .tr-all td::before { content: attr(data-h); display: block; color: var(--night-muted); font-weight: 600; }
+}
+
+@media (prefers-reduced-motion: reduce) { .tr-room, .tr-room h3, .tr-hall, .tr-door, .tr-leaf, .tr-furniture * { transition: none !important; } .tr-glyph, .tr-door::after { animation: none !important; } }
+@media (forced-colors: active) { .tr-room { border: 1px solid CanvasText; } .tr-room[data-lit] { border-width: 4px; } }
+
+/* On paper: dark words on white whatever the theme is, nothing that wants pressing, the map with its colours, and every row in
+   one piece. This file is only ever loaded by /trust, so its page size is too. */
+@media print {
+  @page { size: A4; margin: 13mm 0 14mm; }
+  #main { zoom: .74; padding-inline: 20mm; }
+  #main, #main .panel { --foreground: #1d0e2d !important; --muted-foreground: #3d2156 !important; --night-muted: #3d2156 !important; --night-line: #cfc2de !important; --border: #cfc2de !important; --card: #fff !important; color: #1d0e2d !important; }
+  #main .panel { overflow: visible; border-radius: 0; background: none !important; }
+  #main > section { padding-inline: 0; }
+  #main .wrap { max-width: none; padding: 20px 0; }
+  #main :is(.text-white, .tr-all b, .tr-all td[data-lit]) { color: #1d0e2d; }
+  #main h1 { font-size: 64px; }
+  #main h2 { max-width: none; font-size: 42px; }
+  #main :is(h2, h3, h4, summary, thead) { break-after: avoid; }
+  #main :is(tr, dl > div, li, p, .tr-plan, .reading table) { break-inside: avoid; }
+  #main .reading { font-size: 18px; }
+  .tr-plan { --night-muted: #d3c4e4 !important; }
+  .tr-plan, .tr-plan * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .tr-all summary { display: none; }
+}

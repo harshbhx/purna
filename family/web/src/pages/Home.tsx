@@ -11,7 +11,7 @@ import { NotifyForm } from "@/components/site/notify-form";
 import { H2, Lede, Panel, Questions, Section, Still, Ticks } from "@/components/site/parts";
 import { SiteFrame, useSite } from "@/components/site/site";
 import { Button } from "@/components/ui/button";
-import { FACTS, NAMED, mailto } from "@/lib/facts";
+import { FACTS, NAMED } from "@/lib/facts";
 import { flowerFrom } from "@/lib/flower";
 import { SIGN_IDS, type SignId } from "@/lib/site-text";
 import type { KitName } from "@/lib/kit";
@@ -141,7 +141,7 @@ function Signs() {
           </li>
         ))}
       </ul>
-      <p className="m-0 mt-12 max-w-[60ch] text-[20px] md:mt-16 md:text-[22px]">{s.common} <a href="https://ueaeprints.uea.ac.uk/id/eprint/78250/1/Accepted_Manuscript.pdf" className="text-[17px]">{s.source}</a></p>
+      <p className="m-0 mt-12 max-w-[60ch] text-[20px] md:mt-16 md:text-[22px]">{s.common} <a href="https://doi.org/10.1016/j.rehab.2020.10.010" className="text-[17px]">{s.source}</a></p>
       <p className="m-0 mt-3 max-w-[60ch] text-[20px] md:text-[22px]"><b className="font-semibold">{s.foot}</b></p>
     </Section>
   );
@@ -248,7 +248,7 @@ function Truth() {
           </ul>
         </div>
       </div>
-      <p className="m-0 mt-12 text-[21px]"><b className="font-semibold">{x.next}</b> <a href={mailto("A first pilot of Purna")}>{x.nextLink}</a></p>
+      <p className="m-0 mt-12 text-[21px]"><b className="font-semibold">{x.next}</b> <a href="/pilot">{x.nextLink}</a></p>
     </Panel>
   );
 }

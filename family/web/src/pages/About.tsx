@@ -13,7 +13,7 @@ const BELIEFS = [
   { t: "No scores and no failing", b: "Nobody getting over a stroke needs a screen telling them they lost. A round ends with a flower, and a flower with empty petals is still a flower." },
   { t: "The screen has a left side too", b: "Someone who misses the left misses it on a phone as well. So while they play, everything they need is in the middle or on the side they notice." },
   { t: "The family sees, the therapist decides", b: "Families get plain words. Decisions about therapy stay with the people trained for it." },
-  { t: "Say what isn’t known", b: "Purna hasn’t been tried with patients, and every page says so." },
+  { t: "Say what isn’t known", b: "Nobody knows yet whether practising with Purna helps in daily life. Until a study shows it, we won’t say it does." },
   { t: "Keep as little as possible", b: "No faces, no photos, no locations. One button deletes everything." },
 ];
 const STORY = [
@@ -22,7 +22,8 @@ const STORY = [
   { d: "7 December", t: <>Purna is entered in Learn AR with SPECS, a contest by Devpost and Snap, and finishes in the top 10 of 212 entries. <a href="/hackathon">See it as it was that day</a>.</> },
   { d: "18 December", t: "The headset version opens in a browser, for Meta Quest and Android XR." },
   { d: "23 December", t: "Purna gets its flower, a page for families and one for therapists, and five things to choose from for the table." },
-  { d: "Next", t: "A test on real headsets and glasses, then a first small pilot led by a clinic." },
+  { d: "Now", t: <>The first pilot is in preparation, and we’re looking for the clinic that will lead it. <a href="/pilot">See the plan</a>.</> },
+  { d: "Next", t: "The pilot itself, once a clinic and its ethics committee have said yes. And the first test on a real headset and real glasses." },
 ];
 
 export function About() {

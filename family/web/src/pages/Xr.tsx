@@ -17,13 +17,15 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { LangContext, presetName, STRINGS } from "@/lib/i18n";
-import { keepSettings, readSettings, stepAfter, withPlan, type PlaySettings } from "@/lib/play-settings";
-import { PLAY, sentenceOf } from "@/lib/play-text";
+import { checkBefore, tableNext } from "@/lib/checks";
+import { forCheck, keepSettings, readSettings, stepAfter, withPlan, type PlaySettings } from "@/lib/play-settings";
+import { PLAY, sentenceOf, sentences } from "@/lib/play-text";
 import { addActive, readActive, recordOf, setTable } from "@/lib/round";
-import { readPlayed, savePlayed } from "@/lib/session";
+import { readPlayed, savePlayed, toCard } from "@/lib/session";
 import { SHOW, SHOW_LIT } from "@/lib/show-table";
 import { resultAloud } from "@/lib/spoken";
-import type { SessionJson } from "@/lib/types";
+import { asksForCheck } from "@/lib/start";
+import type { Plan, SessionJson } from "@/lib/types";
 import { useFamily } from "@/lib/use-family";
 import { useSounds } from "@/lib/use-sounds";
 import { cn } from "@/lib/utils";
@@ -40,6 +42,10 @@ type Runner = typeof import("@/components/purna/xr");
 type Stage = "start" | "running" | "feel" | "result";
 /** How long the words wait to hear what this browser can open (ms). A late yes still brings Start. */
 const ASK_FOR = 1500;
+/** What the next one will be: what was picked here, or what the therapist asked for. A plan for the other kind waits. */
+type Picked = "check" | "practice" | null;
+const isCheck = (picked: Picked, plan: Plan | null) => (picked ? picked === "check" : !!plan?.check);
+const planFor = (check: boolean, plan: Plan | null) => (plan && !!plan.check === check ? plan : null);
 
 /** A layout can be repeated with ?seed=1234, so a therapist can give the same table again. */
 function seedFromUrl(): { seed?: number } {
@@ -54,7 +60,7 @@ export function Xr() {
   const [waited, setWaited] = useState(false);                                 // it's taking too long to say
   const [room, setRoom] = useState<XrMode>("immersive-ar");
   const [kept, setKept] = useState(readSettings), [sheet, setSheet] = useState(false);
-  const family = useFamily();
+  const family = useFamily(), [picked, setPicked] = useState<Picked>(() => (asksForCheck() ? "check" : null));
   const [stage, setStage] = useState<Stage>("start"), [opening, setOpening] = useState(false);
   const [note, setNote] = useState<{ text: string; why?: string } | null>(null);
   const [status, setStatus] = useState<XrStatus | null>(null);
@@ -72,7 +78,8 @@ export function Xr() {
   // session has to be asked for straight from the click.
   const runner = useRef<Promise<Runner> | null>(null);
   const { unlock, context } = useSounds(), { voice, talking } = useVoice(context, lang);
-  const { waiting } = family, set = withPlan(kept, stage === "start" ? waiting : family.playing);
+  const checking = isCheck(picked, family.waiting), waiting = planFor(checking, family.waiting);
+  const own = withPlan(kept, stage === "start" ? waiting : family.playing), set = checking ? forCheck(own) : own;
   const lamps = set.theme === "lamps", ready = !!can && (can.ar || can.vr), told = !!can || waited, away = told && !ready;
   // An Android phone that can show the table through its camera says "tap" and "camera"; one that can't is told about headsets.
   const x = phone && !away ? { ...XR[lang], ...XR[lang].phone } : XR[lang];
@@ -91,8 +98,8 @@ export function Xr() {
   useEffect(() => { if (stage === "feel" || stage === "result") document.getElementById(`${stage}-h`)?.focus({ preventScroll: true }); }, [stage]);
 
   /** The settings as they stand this moment, for the headset, which outlives many renders. */
-  const latest = useRef({ kept, family });
-  latest.current = { kept, family };
+  const latest = useRef({ kept, family, picked });
+  latest.current = { kept, family, picked };
   const change = (patch: Partial<PlaySettings>) => {
     // A new object means a new rule to learn: whole and broken look different on it.
     const was = latest.current.kept, n = { ...was, ...patch, ...(patch.theme && patch.theme !== was.theme ? { practice: true } : {}) };
@@ -102,18 +109,25 @@ export function Xr() {
   };
 
   /** What the next round will be played with: this device's settings, with the therapist's choices for it on top. */
+  function coming() {
+    const { kept, family, picked } = latest.current, check = isCheck(picked, family.waiting), plan = planFor(check, family.waiting), use = withPlan(kept, plan);
+    return { check, plan, use: check ? forCheck(use) : use, saved: family.page?.sessions };
+  }
   function nextSet(): XrSet {
-    const { kept, family } = latest.current, use = withPlan(kept, family.waiting);
-    return { theme: use.theme, side: use.side, large: use.large, bellVolume: use.bellVolume, dwell: use.dwell, learn: use.practice, theirs: !!family.waiting, aloud: use.aloud };
+    const { check, plan, use } = coming();
+    return { theme: use.theme, side: use.side, large: use.large, bellVolume: use.bellVolume, dwell: use.dwell, learn: use.practice, theirs: !!plan, check, aloud: use.aloud };
   }
   function deal(): PurnaEngine {
-    const { kept, family } = latest.current;
-    return setTable(withPlan(kept, family.waiting), family.waiting, family.page?.sessions, { bisect: false, hand: "either", ...seedFromUrl() });
+    const { check, plan, use, saved } = coming();
+    return check ? setTable(use, null, undefined, { hand: "either", check: tableNext(readPlayed(), saved) }) : setTable(use, plan, saved, { bisect: false, hand: "either", ...seedFromUrl() });
   }
   /** Keeps a round the moment it ends, inside the headset or with it. A round the therapist chose is used up by then. */
   function keep(e: PurnaEngine, startedAt: string, at: number): SessionJson {
-    latest.current.family.take();
-    latest.current.family = { ...latest.current.family, waiting: null };       // the next round may be dealt before this page draws itself again
+    // The next round may be dealt before this page draws itself again. After a check, it's a usual one.
+    const { family } = latest.current, asked = planFor(!!e.settings.check, family.waiting);
+    if (asked || !family.waiting) family.take();
+    latest.current = { ...latest.current, picked: "practice", family: asked ? { ...family, waiting: null } : family };
+    setPicked("practice");
     const s = recordOf(e, startedAt, makeSessionId(Date.now(), Math.random()), "webxr");
     addActive(e.activeSeconds(at));
     savePlayed(s, false);
@@ -141,7 +155,8 @@ export function Xr() {
     const dwell = nextSet().dwell && !phone;   // a phone is held, so there's no looking and holding: people tap
     const words: XrWords = {
       place: x.set, placeHow: dwell ? x.setHold : x.setPinch, placeOutline: x.setOutline,
-      choose: x.choose, theirs: x.theirs, start: x.go, miss: x.miss, left: t.left, right: t.right, names: site.table.names,
+      choose: x.choose, theirs: x.theirs, start: x.go,
+      check: { title: t.check.h, line: sentences(t.check.lede).slice(1).join(" "), aloud: [t.check.h, t.check.lede], done: t.check.done }, miss: x.miss, left: t.left, right: t.right, names: site.table.names,
       whole: x.whole, broken: x.broken, ok: x.ok,
       find: t.h, how: (theme) => (theme === "lamps" ? (dwell ? x.hold : x.pinch) : dwell ? x.holdOther : x.pinchOther),
       bell: t.bell, bellAhead: t.bellAhead, light: t.light, paused: t.paused, on: t.on, end: x.end,
@@ -152,13 +167,13 @@ export function Xr() {
       const { startXr } = await (runner.current ??= import("@/components/purna/xr"));
       handle.current = await startXr({
         mode: room, sounds: { bell: bellUrl, light: lightUrl, tick: tickUrl }, words, lang, overlay: overlay.current,
-        set: nextSet, change: ({ learned, ...patch }) => change({ ...patch, ...(learned ? { practice: false } : {}) }),
+        set: nextSet, change: ({ learned, ...patch }) => change({ ...patch, ...(learned && !coming().check ? { practice: false } : {}) }),   // a check shows the rule every time
         deal, keep, felt, restDue: () => readActive() >= BREAK_AFTER_S, onStatus: setStatus,
-        onEnd: () => {
+        onEnd: ({ cut }) => {
           handle.current = null;
           setStatus(null);
           const l = last.current;
-          if (!l) { setStage("start"); setNote({ text: x.closed }); return; }
+          if (!l) { setStage("start"); setNote({ text: cut ? x.cut : x.closed }); return; }
           setSession(l.session);
           setBefore(sitting.current);
           setComfort(l.comfort);
@@ -180,6 +195,7 @@ export function Xr() {
     if (c !== "dizzy") setStage("result");
   }
 
+  const lastCheck = checkBefore(session, [...readPlayed().map(toCard), ...(family.page?.sessions ?? [])]);
   const missed = !!session && session.near.leftHits + session.near.rightHits < session.near.leftTotal + session.near.rightTotal;
   return (
     <LangContext.Provider value={lang}>
@@ -219,9 +235,9 @@ export function Xr() {
               <div className="play-shade absolute inset-x-0 top-0 -bottom-16 landscape:bottom-0" aria-hidden="true" />
               <div id="xr-setup" className="wrap relative flex flex-col justify-start pt-[88px] pb-6 landscape:min-h-dvh landscape:justify-center landscape:pt-24 landscape:pb-10">
                 <div className="flex max-w-[34rem] flex-col items-start landscape:max-w-[min(34rem,46vw)] [&_p]:text-pretty">
-                  <h1 className="display m-0 text-[clamp(44px,6vw,80px)] landscape:text-[clamp(36px,min(5.6vw,12vh),80px)]">{away ? x.awayH : t.h[set.theme]}</h1>
-                  <p className="m-0 mt-4 text-[clamp(18px,1.6vw,21px)] leading-normal">{away ? x.awayB : lamps ? x.lede : x.ledeOther}</p>
-                  {ready && <HearIt t={t} talking={talking} onHear={() => { if (talking) { voice().hush(); return; } void unlock(); voice().say(t.h[set.theme], lamps ? x.lede : x.ledeOther); }} />}
+                  <h1 className="display m-0 text-[clamp(44px,6vw,80px)] landscape:text-[clamp(36px,min(5.6vw,12vh),80px)]">{away ? x.awayH : checking ? t.check.h : t.h[set.theme]}</h1>
+                  <p className="m-0 mt-4 text-[clamp(18px,1.6vw,21px)] leading-normal">{away ? x.awayB : checking ? t.check.lede : lamps ? x.lede : x.ledeOther}</p>
+                  {ready && <HearIt t={t} talking={talking} onHear={() => { if (talking) { voice().hush(); return; } void unlock(); voice().say(...(checking ? [t.check.h, t.check.lede] : [t.h[set.theme], lamps ? x.lede : x.ledeOther])); }} />}
                   {away ? (
                     <div id="xr-none" className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
                       <Button size="xl" variant="flame" asChild><a href="/play" className="no-underline">{x.screen}</a></Button>
@@ -229,18 +245,19 @@ export function Xr() {
                     </div>
                   ) : <Button id="xr-start" size="xl" variant="flame" className="mt-7 min-w-44" disabled={opening} onClick={() => void start()}>{phone ? <Smartphone className="!size-6" /> : <Glasses className="!size-6" />}{opening ? x.opening : x.start}</Button>}
                   {note && <Alert id="xr-note" variant="danger" className="mt-5 text-[16px]"><span>{note.text}{note.why && <span lang="en" className="mt-1 block text-[14px] opacity-80">{note.why}</span>}</span></Alert>}
-                  {ready && waiting && (
+                  {ready && (waiting || checking) && (
                     <p id="play-chosen" className="m-0 mt-5 text-[17px] leading-normal">
-                      {t.chosen(presetName(waiting.preset, lang), waiting.hintDelayS)}{" "}
-                      <button id="play-usual" type="button" className="cursor-pointer rounded-sm border-0 bg-transparent p-0 text-link underline underline-offset-4 outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring" onClick={() => { family.drop(); document.getElementById("xr-start")?.focus(); }}>{t.usual}</button>
+                      {waiting && <>{checking ? t.check.asked : t.chosen(presetName(waiting.preset, lang), waiting.hintDelayS)}{" "}</>}
+                      <button id="play-usual" type="button" className="cursor-pointer rounded-sm border-0 bg-transparent p-0 text-link underline underline-offset-4 outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring" onClick={() => { if (checking) setPicked("practice"); else family.drop(); document.getElementById("xr-start")?.focus(); }}>{checking ? t.check.usual : t.usual}</button>
                     </p>
                   )}
+                  {ready && checking && <p id="play-beside" className="m-0 mt-5 text-[16px] leading-normal text-night-muted">{t.check.beside}</p>}
                   <p id="xr-honest" className="m-0 mt-7 text-[16px] leading-normal text-night-muted">{x.testing}</p>
                   <p className="m-0 mt-2.5 text-[16px] leading-normal text-night-muted">{t.care} <a href="/docs/safety">{t.careLink}</a></p>
                 </div>
               </div>
             </div>
-            {ready && !waiting && <TableDock title={t.onTable} value={set.theme} onChange={(theme) => change({ theme })} className="z-10 mx-auto mb-5 w-max landscape:absolute landscape:right-[4vw] landscape:bottom-7 landscape:mb-0 portrait:relative portrait:max-w-[calc(100vw-24px)]" />}
+            {ready && !waiting && !checking && <TableDock title={t.onTable} value={set.theme} onChange={(theme) => change({ theme })} className="z-10 mx-auto mb-5 w-max landscape:absolute landscape:right-[4vw] landscape:bottom-7 landscape:mb-0 portrait:relative portrait:max-w-[calc(100vw-24px)]" />}
           </div>
         )}
 
@@ -264,12 +281,12 @@ export function Xr() {
         {stage === "feel" && <Feel t={t} comfort={comfort} onFelt={answered} onSee={() => setStage("result")} />}
 
         {stage === "result" && session && (
-          <Result session={session} comfort={comfort} step={waiting ? null : stepAfter(kept.level, readPlayed(), family.page?.sessions)} lang={lang} known={family.page?.patient.name} calm={calm} also={before} alsoSays={x.also(before.length)}
+          <Result session={session} comfort={comfort} step={waiting ? null : stepAfter(kept.level, readPlayed(), family.page?.sessions)} lang={lang} known={family.page?.patient.name} calm={calm} also={before} alsoSays={x.also(before.length)} checkBefore={lastCheck}
             onAgain={() => { setStage("start"); void start(); }} missed={missed} replay={() => setAgain((n) => n + 1)}
             table={session.settings.feedback === "simple" ? null : <div id="xr-replay"><SearchOnTable session={session} playKey={again} className="rounded-3xl md:rounded-[40px]" /></div>} />
         )}
       </main>
-      <SettingsSheet open={sheet} onOpenChange={setSheet} value={kept} onChange={change} chosen={!!waiting} headset={{ both: !!can?.ar && !!can.vr, room, onRoom: setRoom }} />
+      <SettingsSheet open={sheet} onOpenChange={setSheet} value={kept} onChange={change} chosen={!!waiting} onFixed={checking ? undefined : () => { setSheet(false); setPicked("check"); }} headset={{ both: !!can?.ar && !!can.vr, room, onRoom: setRoom }} />
     </div>
     </LangContext.Provider>
   );

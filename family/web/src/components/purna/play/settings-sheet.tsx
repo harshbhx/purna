@@ -20,13 +20,15 @@ interface Props {
   /** Whether this device can draw the live table. */
   live?: boolean;
   onCheck?: () => void; checked?: SoundCheckResult | null;
+  /** Makes the next round a check (Core/Check.ts): the fixed table, not the sound check above. */
+  onFixed?: () => void;
   /** On /xr: what's around the table, and only the settings a headset has a use for. */
   headset?: { both: boolean; room: XrMode; onRoom: (m: XrMode) => void };
   /** The next round is one the therapist chose. */
   chosen: boolean;
 }
 
-export function SettingsSheet({ open, onOpenChange, value, onChange, live = false, onCheck, checked, chosen, headset }: Props) {
+export function SettingsSheet({ open, onOpenChange, value, onChange, live = false, onCheck, checked, onFixed, chosen, headset }: Props) {
   const ob = OBJECTS[value.theme], sw = sideWord(value.side), other = value.side === "R" ? "left" : "right";
   function Pick<K extends Key>({ k, title, help, options }: { k: K; title: string; help?: ReactNode; options: [PlaySettings[K], string][] }) {
     return (
@@ -55,7 +57,7 @@ export function SettingsSheet({ open, onOpenChange, value, onChange, live = fals
       <DialogContent id="settings" lang="en" className="top-0 right-0 left-auto h-dvh max-h-none w-full max-w-[600px] translate-x-0 translate-y-0 gap-0 rounded-none border-0 p-0 sm:p-0 data-[state=open]:animate-[fade-in_160ms_ease-out]">
         <div className="flex flex-col gap-1 border-b border-border px-5 pt-5 pb-4 pr-16 sm:px-8 sm:pt-7">
           <DialogTitle className="text-[26px] leading-tight">Settings</DialogTitle>
-          <DialogDescription>For a therapist or family member. The usual settings suit a first round, so there's nothing you have to change. They stay on this device.</DialogDescription>
+          <DialogDescription>For a therapist or family member. The usual settings suit a first round, so there’s nothing you have to change. They stay on this device.</DialogDescription>
         </div>
         <div className="flex flex-col gap-8 px-5 py-7 sm:px-8">
           {chosen && <Alert id="settings-chosen" variant="success">The next round is one chosen by the therapist, with its own level, side and hints. What you set here is for the rounds after it.</Alert>}
@@ -71,6 +73,12 @@ export function SettingsSheet({ open, onOpenChange, value, onChange, live = fals
           )}
           {Pick({ k: "side", title: "Which side is harder to notice?", help: "Left after a stroke on the right side of the brain, which is more common; right after a stroke on the left side. Hints come from this side.", options: [["L", "Left"], ["R", "Right"]] })}
           {Pick({ k: "level", title: "How much to find", help: "Automatic starts at Easy. Two rounds with everything found and no hints go up a step; a hard round goes down one.", options: [["auto", "Automatic"], ["easy", "Easy"], ["standard", "Standard"], ["hard", "Hard"], ["dense", "Dense"]] })}
+          {onFixed && (
+            <div className="-mt-3 flex flex-col items-start gap-3 rounded-[20px] bg-surface p-4 sm:p-5">
+              <p className="m-0 text-[15.5px] leading-normal"><b className="font-semibold">Or do a check.</b> <span className="text-muted-foreground">Twenty whole ones among twenty broken ones, the same kind of table every time and no hints, so one can be laid beside the next. Every two weeks is often enough.</span></p>
+              <Button id="fixed-start" type="button" variant="outline" onClick={onFixed}>Make the next one a check</Button>
+            </div>
+          )}
           <fieldset className="m-0 flex flex-col gap-3 border-0 p-0">
             <legend className="mb-3 text-[16px] font-semibold">On the table</legend>
             <Things named name="play-theme" value={value.theme} onChange={(theme) => onChange({ theme })} />

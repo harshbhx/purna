@@ -32,9 +32,9 @@ Don't guess, and don't call anything done that you only read about.
 2. OPEN IT
    a. Lens Studio 5.25 or newer: File, Open, purna.esproj. Wait until it has stopped importing (a minute or two; Data/Models.ts is big).
       If it asks to upgrade the project, say yes.
-   b. Lens Studio now writes a .meta file beside each new script. There should be 17 new ones and no others:
+   b. Lens Studio now writes a .meta file beside each new script. There should be 18 new ones and no others:
         Assets/Scripts/       Brand Chooser FlowerView Keep Kit Letters Meshes Models Place Shapes Site ThingView Things
-        Assets/Scripts/Core/  Flower Look
+        Assets/Scripts/Core/  Check Flower Look
         Assets/Scripts/Data/  Letters Models                                                    (each ends in .ts.meta)
       Check with: git status --short. Keep them; step 7 commits them. Without them Lens Studio gives the scripts new names each time.
    c. Open the Logger. No red lines. If a script doesn't compile, copy the message, fix only that line, and correct our own guess at Lens
@@ -118,7 +118,7 @@ Don't guess, and don't call anything done that you only read about.
    a. Open purna.esproj again. In Project Settings change the name SpecsBaseTemplate to Purna, and set the icon to
       family/web/public/icon-512.png. Check that Demo and Debug are off. Now save.
    b. Commit as Harsh Bhanushali <bhanushaliharsh434@gmail.com>, author and committer, with nothing about AI anywhere. One commit for the
-      17 .meta files, one for the name and icon, one for the pictures, and one for each fix.
+      18 .meta files, one for the name and icon, one for the pictures, and one for each fix.
    c. In docs/14-LENS.md change "Where it stands" to what you saw. In this file, take what you saw working out of "Not seen yet".
    d. If steps 2 to 5 went well, the new Lens can be the one people download. Harsh presses it: on GitHub, Actions, "Lens download",
       Run workflow. Then the paragraph "What you download is the first version" in docs/14-LENS.md can go, and the words on

@@ -126,15 +126,19 @@ jobs:
           git diff --exit-code -- samples web/public/demo web/src/data || { echo "::error::Demo sessions are stale. Run: cd family && npm run sample"; exit 1; }
 
   e2e:
-    name: End-to-end (Chrome, ${{ matrix.on }})
+    name: End-to-end (${{ matrix.where }})
     needs: [changes, family]
     if: needs.changes.outputs.family == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        on: [phone, desktop]
+        # The headset's tests draw every frame for two eyes without a graphics card, so they run by themselves.
+        include:
+          - { where: phone, tests: "--project=phone" }
+          - { where: desktop, tests: "--project=desktop --grep-invert xr.spec" }
+          - { where: headset, tests: "--project=desktop xr.spec" }
     defaults:
       run:
         working-directory: family
@@ -147,12 +151,12 @@ jobs:
           cache-dependency-path: family/package-lock.json
       - run: npm ci
       - name: Playwright against the built app on wrangler dev + fresh local D1
-        run: npm run test:e2e -- --project=${{ matrix.on }}
+        run: npm run test:e2e -- ${{ matrix.tests }}
       - name: Upload report on failure
         if: failure() || cancelled()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report-${{ matrix.on }}
+          name: playwright-report-${{ matrix.where }}
           path: |
             family/playwright-report
             family/test-results

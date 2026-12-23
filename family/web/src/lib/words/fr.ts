@@ -80,6 +80,13 @@ export const family: Dict = {
   },
   newNote: "Un mot du thérapeute", allNotes: "Tous ses messages",
 
+  check: {
+    h: "Le contrôle", b: "Le même genre de table à chaque fois, et sans cloche, pour pouvoir comparer l’un avec le suivant. Laissez la personne le faire sans aide.", start: "Commencer un contrôle",
+    first: "Le bon moment pour le premier, c’est après quelques séances d’entraînement.", from: (day) => `Le prochain vaut la peine à partir du ${day}.`, due: "C’est le moment du prochain.",
+    key: "Chaque point est une lampe entière, du bout gauche de la table au bout droit. Celles qui brillent ont été trouvées.",
+    chance: "Un petit changement peut être dû au hasard. Personne ne sait encore de combien un contrôle varie tout seul.",
+    latest: "Le dernier contrôle", planned: "Le thérapeute a demandé un contrôle.", today: "C’est aussi le bon moment pour un contrôle.",
+  },
   // Rounds
   rounds: {
     h: "Séances", since: (n, when) => (n === 1 ? "Une séance pour l’instant." : `${n} séances depuis le ${when}.`),
@@ -92,15 +99,17 @@ export const family: Dict = {
       same: (s) => `Pas encore de changement net à ${side(s, "gauche", "droite")}.`,
       more: (s) => `Plus d’objets trouvés à ${side(s, "gauche", "droite")} qu’au début.`,
       less: (s) => `Moins d’objets trouvés à ${side(s, "gauche", "droite")} qu’au début.`,
+      alone: (s) => `Plus d’objets trouvés à ${side(s, "gauche", "droite")} sans indice.`,
     },
     counts: (a, aOf, b, bOf, k) => `${a} sur ${aOf} dans les ${WORDS[k]} premières séances, ${b} sur ${bOf} dans les ${WORDS[k]} dernières.`,
+    alone: (a, aOf, b, bOf, k) => `Sans indice : ${a} sur ${aOf} dans les ${WORDS[k]} premières séances, ${b} sur ${bOf} dans les ${WORDS[k]} dernières.`,
     why: {
       all: () => "Quand tout est trouvé, aucun changement ne peut se voir. Avec un niveau plus difficile, oui, si le thérapeute est d’accord.",
-      same: (name) => `Les séances ${de(name)} varient déjà à peu près autant d’une fois à l’autre : c’est peut-être le hasard.`,
+      same: (name) => `Les séances ${de(name)} varient d’elles-mêmes d’une fois à l’autre : Purna attend que ce soit clair.`,
       more: (name) => `C’est plus que les hauts et les bas habituels ${de(name)}. Cela ne dit encore rien de la vie de tous les jours.`,
-      less: (name) => `C’est plus que les hauts et les bas habituels ${de(name)}. La fatigue peut suffire, un niveau plus difficile aussi. Si cela dure, parlez-en au thérapeute. Si c’est venu d’un coup, appelez son médecin.`,
+      less: (name) => `C’est plus que les hauts et les bas habituels ${de(name)}. La fatigue peut suffire. Si cela dure, parlez-en au thérapeute. Si c’est venu d’un coup, appelez son médecin.`,
     },
-    mixed: "Les séances n’étaient pas toutes au même niveau : à prendre avec prudence.",
+    mixed: "Seules les séances du même niveau sont comparées.",
     chart: "Trouvés à chaque séance", missed: (s) => `${side(s, "Gauche", "Droite")}, le côté oublié`,
     all: "Tout", half: "50 %", none: "Rien",
     band: (name) => `Les hauts et les bas habituels ${de(name)}`,
@@ -225,6 +234,14 @@ export const play: PlayText = {
   seeH: "Où vous avez regardé", seeLine: "La ligne, c’est votre recherche, dans l’ordre.", seeMissed: "Les cercles montrent ce qui attend encore.", replay: "Revoir", again: "Une autre séance", therapist: "Montrer à un thérapeute", numbers: "Tous les chiffres",
   private: "Rien n’a quitté ce navigateur.",
   share: "Envoyer la fleur", shareLine: (n) => (n ? `La fleur ${de(n)}, après la séance du jour.` : "La fleur de la séance du jour."), shared: "Enregistrée en image.",
+  check: {
+    h: "C’est l’heure du contrôle.", lede: "Allumez toutes les lampes entières, comme d’habitude. Cette fois, aucune cloche ne sonne. Appuyez sur Terminé quand vous pensez les avoir toutes trouvées.",
+    beside: "Vous accompagnez quelqu’un ? Laissez la personne faire celui-ci sans aide, pour pouvoir le comparer au précédent.",
+    start: "Commencer le contrôle", asked: "Votre thérapeute a demandé ce contrôle.", usual: "Faire plutôt la séance habituelle",
+    first: "Allumez toutes les lampes entières. Appuyez sur Terminé quand vous avez fini.", done: "Terminé",
+    before: (day, l, lt, r, rt) => `Le contrôle du ${day} : ${l} sur ${lt} à gauche, ${r} sur ${rt} à droite.`,
+    chance: "Un petit changement peut être dû au hasard.", alone: "Le prochain contrôle pourra être comparé à celui-ci. Deux semaines, c’est un bon intervalle.",
+  },
   saveH: "Garder cette fleur", saveB: "Créez une page privée pour toute la famille. Chaque séance y est gardée. On peut l’ouvrir sur n’importe quel téléphone, sans compte.", saveName: "Comment vous appelle-t-on en famille ?", saveNamePh: "Papa", save: "Enregistrer et créer notre page", saving: "Enregistrement…",
   saveTo: (n) => `L’enregistrer sur la page ${de(n)}`, saved: (n) => `Elle est sur la page ${de(n)}.`, kept: (n) => (n ? `Gardé sur cet appareil pour l’instant. Ce sera sur la page ${de(n)} quand la connexion reviendra.` : "Gardé sur cet appareil pour l’instant. Ce sera sur la page de la famille quand la connexion reviendra."), open: "Ouvrir la page", saveFail: "Rien n’a été enregistré. Vérifiez votre connexion et réessayez.",
 };

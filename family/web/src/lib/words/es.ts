@@ -74,6 +74,13 @@ export const family: Dict = {
   },
   newNote: "Una nota de su terapeuta", allNotes: "Todas las notas",
 
+  check: {
+    h: "La revisión", b: "La misma clase de mesa cada vez, y sin campana, para poder comparar una con la siguiente. Deja que la haga sin ayuda.", start: "Empezar una revisión",
+    first: "Un buen momento para la primera es después de unas cuantas rondas de práctica.", from: (day) => `La próxima merece la pena a partir del ${day}.`, due: "Ya toca la siguiente.",
+    key: "Cada punto es una lámpara entera, de la punta izquierda de la mesa a la punta derecha. Las que brillan se encontraron.",
+    chance: "Un cambio pequeño puede ser casualidad. Nadie sabe todavía cuánto varía una revisión por sí sola.",
+    latest: "La última revisión", planned: "Su terapeuta pidió una revisión.", today: "También es buen momento para una revisión.",
+  },
   // Rounds
   rounds: {
     h: "Rondas", since: (n, when) => (n === 1 ? "Una ronda por ahora." : `${n} rondas desde el ${when}.`),
@@ -86,15 +93,17 @@ export const family: Dict = {
       same: (s) => `Todavía no hay un cambio claro a la ${side(s, "izquierda", "derecha")}.`,
       more: (s) => `Encuentra más a la ${side(s, "izquierda", "derecha")} que al principio.`,
       less: (s) => `Encuentra menos a la ${side(s, "izquierda", "derecha")} que al principio.`,
+      alone: (s) => `Encuentra más a la ${side(s, "izquierda", "derecha")} sin pistas.`,
     },
     counts: (a, aOf, b, bOf, k) => `${a} de ${aOf} en las primeras ${DAYS[k]} rondas, ${b} de ${bOf} en las últimas ${DAYS[k]}.`,
+    alone: (a, aOf, b, bOf, k) => `Sin pistas: ${a} de ${aOf} en las primeras ${DAYS[k]} rondas, ${b} de ${bOf} en las últimas ${DAYS[k]}.`,
     why: {
       all: () => "Cuando todo sale tan bien, no se puede ver un cambio. Con un nivel más difícil sí, si su terapeuta está de acuerdo.",
-      same: (name) => `Las rondas de ${name} ya suben y bajan más o menos así: puede ser casualidad.`,
+      same: (name) => `Las rondas de ${name} suben y bajan por sí solas, así que Purna espera hasta que esté claro.`,
       more: (name) => `Es más que los altibajos normales de ${name}. Todavía no dice nada de su vida diaria.`,
-      less: (name) => `Es más que los altibajos normales de ${name}. El cansancio puede causarlo, y un nivel más difícil también. Si sigue así, díselo a su terapeuta. Si empezó de repente, llama a su médico.`,
+      less: (name) => `Es más que los altibajos normales de ${name}. El cansancio puede causarlo. Si sigue así, díselo a su terapeuta. Si empezó de repente, llama a su médico.`,
     },
-    mixed: "No todas las rondas fueron del mismo nivel, así que tómalo con cautela.",
+    mixed: "Solo se comparan rondas del mismo nivel.",
     chart: "Lo que encontró en cada ronda", missed: (s) => `${side(s, "Izquierda", "Derecha")}, el lado que se le escapa`,
     all: "Todo", half: "Mitad", none: "Nada",
     band: (name) => `Los altibajos normales de ${name}`,
@@ -221,6 +230,14 @@ export const play: PlayText = {
   seeH: "Dónde miraste", seeLine: "La línea es tu búsqueda, en orden.", seeMissed: "Los círculos son lo que todavía espera.", replay: "Verla otra vez", again: "Otra ronda", therapist: "Mostrar a un terapeuta", numbers: "Todos los números",
   private: "Nada ha salido de este navegador.",
   share: "Enviar la flor", shareLine: (n) => (n ? `La flor de ${n}, de la ronda de hoy.` : "La flor de la ronda de hoy."), shared: "Guardada como imagen.",
+  check: {
+    h: "Es hora de una revisión.", lede: "Enciende todas las lámparas enteras, como siempre. Esta vez no suena ninguna campana. Pulsa Listo cuando creas que las has encontrado todas.",
+    beside: "¿Acompañas a alguien? Deja que haga esta sin ayuda, para poder compararla con la anterior.",
+    start: "Empezar la revisión", asked: "Tu terapeuta pidió esta revisión.", usual: "Hacer la ronda de siempre",
+    first: "Enciende todas las lámparas enteras. Pulsa Listo cuando termines.", done: "Listo",
+    before: (day, l, lt, r, rt) => `La revisión del ${day}: ${l} de ${lt} a la izquierda y ${r} de ${rt} a la derecha.`,
+    chance: "Un cambio pequeño puede ser casualidad.", alone: "La próxima revisión se podrá comparar con esta. Dos semanas es un buen intervalo.",
+  },
   saveH: "Guarda esta flor", saveB: "Crea una página privada para toda la familia. Ahí se guardan todas las rondas, se abre en cualquier teléfono y no hace falta una cuenta.", saveName: "¿Cómo te llama tu familia?", saveNamePh: "Papá", save: "Guardar y crear nuestra página", saving: "Guardando…",
   saveTo: (n) => `Guardar en la página de ${n}`, saved: (n) => `Ya está en la página de ${n}.`, kept: (n) => (n ? `Por ahora se queda en este dispositivo. Irá a la página de ${n} cuando vuelvas a tener conexión.` : "Por ahora se queda en este dispositivo. Irá a la página de la familia cuando vuelvas a tener conexión."), open: "Abrir la página", saveFail: "No se guardó. Revisa tu conexión e inténtalo de nuevo.",
 };

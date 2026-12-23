@@ -1,8 +1,8 @@
 // Every number of every round, a few columns at a time so nothing runs off the page. A dotted word explains itself.
 import { useState, type ReactNode } from "react";
 import { Term } from "@/components/purna/term";
-import { fix, fmtDate, fmtWhen, signed, titleCase } from "@/lib/format";
-import { bisectWords, COMFORT_WORDS, CUE_WORDS, playedOn, sessionSide, startWords } from "@/lib/session";
+import { fix, fmtDate, fmtWhen, signed } from "@/lib/format";
+import { bisectWords, COMFORT_WORDS, CUE_WORDS, levelWords, playedOn, sessionSide, startWords } from "@/lib/session";
 import type { SessionJson } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { absoluteCoc } from "../../../../../Assets/Scripts/Core/Metrics";
@@ -13,7 +13,7 @@ type Col = { h: ReactNode; /** What it means, when the glossary hasn't got it. *
 const T = (slug: string, words: string) => <Term slug={slug}>{words}</Term>, of = (a: number, b: number) => `${a} of ${b}`, sec = (v: number | null) => (v === null ? "–" : `${v.toFixed(1)} s`), deg = (v: number) => `${v.toFixed(0)}°`;
 const GROUPS: { id: string; name: string; cols: Col[] }[] = [
   { id: "found", name: "What was found", cols: [
-    { h: "Level", v: (s) => titleCase(s.settings.preset), words: true }, { h: "Side", means: "The side being practised", v: (s) => (sessionSide(s) === "R" ? "Right" : "Left"), words: true },
+    { h: "Level", v: levelWords, words: true }, { h: "Side", means: "The side being practised", v: (s) => (sessionSide(s) === "R" ? "Right" : "Left"), words: true },
     { h: "Left", v: (s) => of(s.near.leftHits, s.near.leftTotal) }, { h: "Right", v: (s) => of(s.near.rightHits, s.near.rightTotal) },
     { h: T("centre-of-cancellation", "CoC"), v: (s) => signed(s.near.coc) }, { h: "CoC, either way", means: "How far from the middle the finds sat, whichever way: 0 to 1", v: (s) => fix(absoluteCoc(s.near.coc)) },
     { h: T("egocentric-asymmetry", "Egocentric"), v: (s) => signed(s.near.egoAsym) }, { h: T("allocentric-asymmetry", "Allocentric"), v: (s) => signed(s.near.alloAsym, 0) },
@@ -26,7 +26,7 @@ const GROUPS: { id: string; name: string; cols: Col[] }[] = [
     { h: T("head-turn", "Turned left"), v: (s) => deg(s.head.maxLeftDeg) }, { h: "Turned right", means: "The furthest turn to the right", v: (s) => deg(s.head.maxRightDeg) }, { h: "Time to the left", means: "Share of the time turned more than 5° left", v: (s) => `${Math.round(s.head.pctTimeLeft * 100)}%` },
   ] },
   { id: "hints", name: "Hints", cols: [
-    { h: T("hint", "Given by"), v: (s) => CUE_WORDS[s.settings.cueMode ?? "both"], words: true }, { h: "Wait", means: "The wait before a hint, and where it ended if it followed their pace", v: (s) => (s.settings.adaptiveDelay && s.cues.delayEndS !== undefined ? `${s.settings.hintDelayS} to ${s.cues.delayEndS} s` : `${s.settings.hintDelayS} s`) },
+    { h: T("hint", "Given by"), v: (s) => (s.settings.check ? "None in a check" : CUE_WORDS[s.settings.cueMode ?? "both"]), words: true }, { h: "Wait", means: "The wait before a hint, and where it ended if it followed their pace", v: (s) => (s.settings.check ? "–" : s.settings.adaptiveDelay && s.cues.delayEndS !== undefined ? `${s.settings.hintDelayS} to ${s.cues.delayEndS} s` : `${s.settings.hintDelayS} s`) },
     { h: "First hints", v: (s) => String(s.cues.hint1) }, { h: "Second hints", means: "The sweep of light, after the same wait again", v: (s) => String(s.cues.hint2) }, { h: "First came at", v: (s) => (typeof s.cues.firstHintS === "number" ? `${s.cues.firstHintS.toFixed(0)} s` : "–") },
     { h: "Found before it", means: "Whole ones on the side being practised, found before the first hint", v: (s) => { const b = foundBeforeHint(s); return b ? of(b.found, b.total) : "–"; } },
     { h: "Left, after a hint", v: (s) => { const a = findsAfterHint(s); return a ? of(a.left, a.leftHits) : "–"; } }, { h: "Right, after a hint", v: (s) => { const a = findsAfterHint(s); return a ? of(a.right, a.rightHits) : "–"; } },

@@ -2,23 +2,23 @@
 menu: Results so far
 group: research
 order: 3
-description: What we've tested, how, and the numbers. Simulated players, automated tests, accessibility, and what nobody has tried yet.
+description: "What we've tested, how, and the numbers: simulated players, automated tests, accessibility, and what only people and real devices can show."
 reviewed: 2026-12-23
 summary:
   - The measures separate four simulated search styles on 200 layouts each, right neglect included.
   - Hundreds of automated tests run on every change.
-  - There's nothing yet from patients, real glasses or a real headset.
+  - Tested so far only with simulated players. The first pilot with people who have neglect is in preparation.
 related: [evidence, measures, architecture]
 keywords: results bench simulated tests numbers accuracy validation
 ---
 # Results so far
 
-What we've tested, how, and the numbers. Nothing here comes from patients yet. These results show that the software works and that its measures behave as intended, not that Purna helps anyone.
+What we've tested, how, and the numbers. They show that the software works and that its measures behave as intended, not that Purna helps anyone. [Test results](/results) draws them, goes further, and has the data to download.
 
 > [!WARNING]
-> **Simulated players, not patients**
+> **What simulated players can show, and what they can't**
 >
-> The test bench uses scripted searchers that play the real Purna engine. It shows that the measures separate search styles. It says nothing about real people.
+> They're scripts that play the real Purna engine, each with its own way of searching. They can show that the measures tell those ways apart. They say nothing yet about people: that's for the [first pilot](/pilot) and the studies after it.
 
 ## The test bench
 
@@ -49,7 +49,11 @@ A fourth searcher is the left-neglect searcher mirrored, on sessions set for the
 
 ### A missing visual field, without neglect
 
-A fifth searcher has a left field cut but no neglect. It knows that side is missing, turns further toward it, and takes longer there. Over 50 layouts it finds everything on the left and needs no hints. Its head points left about 50% of the time, against about 40% for a typical searcher and 4% for neglect, and it halves lines about 10% toward the blind side, the opposite of neglect. So the measures don't read it as neglect. Whether that holds for real people with hemianopia is a question for a pilot.
+A fifth searcher has a left field cut but no neglect. It knows that side is missing, turns further toward it, and takes longer there. Over 50 layouts it finds everything on the left and needs no hints. Its head points left about 50% of the time, against about 40% for a typical searcher and 4% for neglect, and it halves lines about 10% toward the blind side, the opposite of neglect. So the measures don't read it as neglect. Whether that holds for real people with hemianopia takes a study that includes them.
+
+### The check
+
+A [check](measures.md#the-check) has four fixed tables, so finding more must never mean an easier table. Two tests hold them to that on every change. Wherever a search stops, anywhere from the middle to the edge, the count of whole ones is the same on all four tables and on both sides, give or take one. And the simulated searchers get the same answer on every table: the typical one finds all twenty, and the left-neglect one misses the left on each. How much a check moves by chance with a real person can't be simulated.
 
 ### Line halving
 
@@ -80,10 +84,10 @@ A change to the engine everything shares runs every test. The live site is check
 
 See [Accessibility](accessibility.md) for what these checks can't catch.
 
-## Not tested yet
+## What only people and real devices can show
 
-- A round with a stroke survivor.
-- The glasses version on real glasses, or the headset version on a real headset. Both are tested in simulators.
-- Whether Purna's measures agree with standard assessments.
+- **Whether people with neglect can use it safely and comfortably, at home.** That's the one question of the [first pilot](/pilot), now in preparation.
+- **How it feels on real glasses, or in a real headset.** Both versions are waiting for their first test on the real thing.
+- **Whether Purna's measures agree with standard assessments,** and whether practice changes anything in daily life. Those take bigger studies.
 
-These are the next steps. See [Evidence and limits](evidence.md#what-would-come-next).
+[Evidence and limits](evidence.md#what-comes-next) says what comes first, and what after that.

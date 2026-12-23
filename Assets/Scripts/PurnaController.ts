@@ -18,7 +18,7 @@ import { BELL_GAIN, Comfort, DWELL_S, Hand, Item, PRESETS, Phase, PinchKind, Pre
 import { SessionJson, logLine, simpleLine } from "./Core/Report";
 import { FamilySender, Plan } from "./FamilySender";
 import { FlowerView, flowerPlace, petalMesh } from "./FlowerView";
-import { keep, keepRound, kept, keptRounds, keptSide, themeOf } from "./Keep";
+import { keep, keepRound, kept, keptRounds, keptSide, nextCheckTable, themeOf } from "./Keep";
 import { BUTTONS_END, HoldRing, KitAssets, Pill, PillSpec, Shelf, catchAll } from "./Kit";
 import { Look, draw, mesh, paintOf, thingMesh } from "./Meshes";
 import { FURTHEST, NEAREST, PlaceMark, Spot, Surface, TABLE_D, TABLE_W, spotFor } from "./Place";
@@ -357,8 +357,8 @@ export class PurnaController extends BaseScriptComponent {
     // Glasses that have never sent a round don't belong to a family yet, so there's nobody to have chosen one, and nothing is asked.
     if (kept("sent") === "yes") this.sender.plan((p) => {
       this.plan = p;
-      if (p) print("[Purna] the therapist chose the next round: " + p.preset + ", a hint after " + p.hintDelayS + " s");
-      if (p && this.screen === "choose") this.sayChoose();
+      if (p) print("[Purna] the therapist chose the next round: " + (p.check ? "a check" : p.preset + ", a hint after " + p.hintDelayS + " s"));
+      if (p && this.screen === "choose") { if (p.check) this.choose(); else this.sayChoose(); }
     });
     try {
       this.place();
@@ -441,7 +441,15 @@ export class PurnaController extends BaseScriptComponent {
     this.ready();
     this.screen = "choose";
     if (!this.stage || !this.front) return;
-    this.chooser = new Chooser(this.front, this.kit, this.getAssets(), this.choice.theme, this.leaving.length ? 0.3 : 0, (t) => {
+    if (this.checkNext()) {
+      // Always lamps, so there's nothing to choose: only the words, and Start.
+      if (!this.usual) this.usual = this.choice.theme;
+      this.choice.theme = "lamps";
+    } else {
+      if (this.usual) this.choice.theme = this.usual;
+      this.usual = null;
+    }
+    if (!this.checkNext()) this.chooser = new Chooser(this.front, this.kit, this.getAssets(), this.choice.theme, this.leaving.length ? 0.3 : 0, (t) => {
       this.choice.theme = t;
       keep("theme", t);
     });
@@ -449,6 +457,10 @@ export class PurnaController extends BaseScriptComponent {
     this.cornerButton(this.stage, this.choice.side, SAY.move, () => this.place());
     this.sayChoose();
   }
+  /** Their therapist asked for a check (Core/Check.ts): the same kind of table every time, and no hints. */
+  private checkNext(): boolean { return !!this.plan && !!this.plan.check; }
+  /** What stood on their table before a check put lamps there. */
+  private usual: Theme | null = null;
   /** Main buttons sit in the middle or toward the side the person notices, never only on the other one. */
   private bySide(main: PillSpec, other: PillSpec): PillSpec[] {
     return this.choice.side === "R" ? [main, other] : [other, main];
@@ -458,7 +470,7 @@ export class PurnaController extends BaseScriptComponent {
     const start: PillSpec = { label: SAY.start, main: true, press: () => this.go() };
     if (this.plan) {
       this.choice.side = this.plan.side === "R" ? "R" : "L";
-      this.shelf.show({ title: SAY.therapist, pills: [[start]] });
+      this.shelf.show(this.checkNext() ? { title: SAY.check, line: SAY.checkHow, pills: [[start]] } : { title: SAY.therapist, pills: [[start]] });
       return;
     }
     const flip: PillSpec = {
@@ -475,7 +487,7 @@ export class PurnaController extends BaseScriptComponent {
   /** The demo sets this, to show the first lesson whatever these glasses remember. */
   teach = false;
   private go() {
-    if (kept("learned") === "yes" && !this.teach) this.begin();
+    if (kept("learned") === "yes" && !this.teach && !this.checkNext()) this.begin(); // before a check the rule is shown every time
     else this.learn();
   }
 
@@ -508,7 +520,10 @@ export class PurnaController extends BaseScriptComponent {
       seed: Math.floor(Math.random() * 1e6), theme: this.choice.theme, side: p ? (p.side === "R" ? "R" : "L") : this.choice.side, input: this.byLook ? "dwell" : "pinch", priorActiveS: this.practisedS,
       preset: fixed && !p ? (this.level as Preset) : next.preset, hintDelayS: next.hintDelayS,
     };
-    if (p) {
+    if (p && p.check) {
+      s.check = nextCheckTable(); // it fixes the rest itself (Core/PurnaTypes.ts, withDefaults)
+      if (p.feedback) s.feedback = p.feedback;
+    } else if (p) {
       if (p.cueMode) s.cueMode = p.cueMode;
       if (p.bellVolume) s.bellVolume = p.bellVolume;
       if (p.feedback) s.feedback = p.feedback;
@@ -570,7 +585,7 @@ export class PurnaController extends BaseScriptComponent {
     // The flower at the end has a petal for each whole one, so its petals are already known.
     const petals = roundFlower(this.engine.items("near"), []);
     for (const p of petals) this.later.push(() => petalMesh(p, Math.max(4, petals.length)));
-    print("[Purna] round: " + this.engine.settings.preset + ", " + this.engine.settings.theme + ", the " + (this.choice.side === "R" ? "right" : "left") + " side");
+    print("[Purna] " + (this.engine.settings.check ? "check, table " + this.engine.settings.check : "round: " + this.engine.settings.preset) + ", " + this.engine.settings.theme + ", the " + (this.choice.side === "R" ? "right" : "left") + " side");
   }
 
   /** Takes everything off the table and the shelf. */

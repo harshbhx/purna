@@ -5,9 +5,9 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNod
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { flowerOf } from "@/lib/flower";
-import { fmtDate, fmtWhen, titleCase } from "@/lib/format";
+import { fmtDate, fmtWhen } from "@/lib/format";
 import { momentWords, searchTime, type SearchTime } from "@/lib/search-time";
-import { COMFORT_WORDS, therapistRows } from "@/lib/session";
+import { COMFORT_WORDS, levelWords, therapistRows } from "@/lib/session";
 import type { SessionJson } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Flower } from "@/components/brand/flower";
@@ -115,7 +115,7 @@ function TableCard({ session: s, time, shown, over, now, main, alone, sessions, 
         <div className="relative min-w-0">
           <label htmlFor={id} className="sr-only">{main ? "Round shown" : "Round to compare with"}</label>
           <select id={id} value={s.sessionId} onChange={(e) => onPick(e.target.value)} className="ct-pick display">
-            {sessions.map((x) => <option key={x.sessionId} value={x.sessionId}>{fmtDate(x.startedAt, { day: "numeric", month: "long" })}{sessions.length < 2 ? "" : x === sessions[0] ? ", latest" : x === sessions[sessions.length - 1] ? ", first" : ""}</option>)}
+            {sessions.map((x) => <option key={x.sessionId} value={x.sessionId}>{fmtDate(x.startedAt, { day: "numeric", month: "long" })}{x.settings.check ? ", check" : sessions.length < 2 ? "" : x === sessions[0] ? ", latest" : x === sessions[sessions.length - 1] ? ", first" : ""}</option>)}
           </select>
           <ChevronDown aria-hidden="true" className="pointer-events-none absolute top-1/2 right-0 size-5 -translate-y-1/2" />
         </div>
@@ -123,7 +123,7 @@ function TableCard({ session: s, time, shown, over, now, main, alone, sessions, 
       </figcaption>
       <SearchTable session={s} moments={time.moments} shown={shown} over={over} />
       <div className="mt-2 flex items-baseline justify-between gap-3 text-[15px] text-muted-foreground"><span>Left</span><span className="text-center">{now ?? "They sit on this side"}</span><span>Right</span></div>
-      <p className="m-0 mt-1.5 text-[16px]">{titleCase(s.settings.preset)}, {hints === 0 ? "no hints" : hints === 1 ? "1 hint" : `${hints} hints`}{s.comfort ? `, felt ${COMFORT_WORDS[s.comfort].toLowerCase()}` : ""}</p>
+      <p className="m-0 mt-1.5 text-[16px]">{levelWords(s)}, {hints === 0 ? "no hints" : hints === 1 ? "1 hint" : `${hints} hints`}{s.comfort ? `, felt ${COMFORT_WORDS[s.comfort].toLowerCase()}` : ""}</p>
     </figure>
   );
 }
@@ -141,6 +141,7 @@ export function RoundStrip({ sessions, show, compare, onShow, onCompare }: { ses
             <button key={s.sessionId} type="button" aria-pressed={on} onClick={() => onShow(s.sessionId)} className={cn("cr-round", on && "cr-on", also && "cr-also")}>
               <span aria-hidden="true" className="size-11 sm:size-12"><Flower petals={flowerOf(s)} ground="page" /></span>
               <span className="text-[14px] leading-none whitespace-nowrap tabular-nums">{fmtDate(s.startedAt)}</span>
+              {s.settings.check && <span className="-mt-0.5 text-[13px] leading-none">check</span>}
               <span className="sr-only">, {n.leftHits} of {n.leftTotal} on the left, {n.rightHits} of {n.rightTotal} on the right{also ? ", shown beside it" : ""}</span>
             </button>
           );

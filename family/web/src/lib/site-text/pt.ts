@@ -9,7 +9,7 @@ export const pt: SiteText = {
     sub: "Depois de um AVC, um lado do mundo pode sumir.",
     homeSub: "A porta, os remédios, você: está tudo do lado que escapa.",
     ready: "Alguns minutos por dia, no celular, tablet ou notebook que você já tem. De graça.",
-    honest: "Uma ferramenta de prática, não um dispositivo médico. Ainda não testada com pacientes.",
+    honest: "Uma ferramenta de prática, não um dispositivo médico. Primeiro teste piloto em preparação.",
     turn: "Girar o prato", start: "Começar", startXr: "Começar neste headset", therapist: "Sou terapeuta",
     picture: "Um prato de comida visto de cima. A metade direita já foi comida, certinho até o meio. O arroz, as ervilhas e as cenouras da metade esquerda continuam intactos.",
     eaten: "O mesmo prato depois de girar meia-volta. O resto da comida ficou à direita dele, e ele comeu tudo.",
@@ -44,7 +44,7 @@ export const pt: SiteText = {
       daisy: "Falta metade das pétalas.",
     },
     common: "Acontece depois de cerca de 4 em cada 10 AVCs do lado direito do cérebro, e de cerca de 2 em cada 10 do lado esquerdo.",
-    source: "Revisão da Universidade de East Anglia",
+    source: "Esposito e outros, 2021, revisão de 41 estudos",
     foot: "Se você reconhece isso, conte ao médico ou ao terapeuta.",
   },
   how: {
@@ -81,8 +81,8 @@ export const pt: SiteText = {
   truth: {
     h: "O que sabemos e o que não sabemos", known: "Já se sabe", unknown: "Ainda não se sabe",
     knownItems: ["Funciona em qualquer navegador moderno, com uma mão só.", "Conta cada busca como fazem os testes em papel já publicados.", "Nada pisca, e nunca guarda rostos nem lugares."],
-    unknownItems: ["Se ajuda no dia a dia. Ninguém com negligência experimentou ainda.", "Como é num headset de verdade. Até agora, só usamos em simuladores."],
-    next: "O próximo passo: um primeiro teste piloto, pequeno e conduzido por uma clínica.", nextLink: "Faça com a gente",
+    unknownItems: ["Se ajuda no dia a dia. Um teste piloto é o primeiro passo para descobrir.", "Como é num headset de verdade. Até agora, só usamos em simuladores."],
+    next: "Até agora, o Purna foi testado com pessoas simuladas. O primeiro teste piloto com pessoas que têm negligência está em preparação.", nextLink: "Ver o plano (em inglês)",
   },
   devices: {
     h: "A seguir, na sua própria mesa",
@@ -107,7 +107,7 @@ export const pt: SiteText = {
   faq: {
     h: "Perguntas que nos fazem",
     list: [
-      { q: "Isso é um tratamento?", a: "Não, é prática, e ninguém com negligência experimentou ainda. Fale com o médico ou o terapeuta antes de começar." },
+      { q: "Isso é um tratamento?", a: "Não, é prática, e ninguém sabe ainda se ajuda no dia a dia. Até agora, só foi testado com pessoas simuladas. O primeiro teste piloto com pessoas que têm negligência está em preparação. Fale com o médico ou o terapeuta antes de começar." },
       { q: "Quanto custa?", a: "Nada. O Purna é de graça, e o código é aberto para qualquer pessoa ler." },
       { q: "Com que frequência devemos praticar?", a: "Pergunte ao terapeuta. Uma rodada leva uns dois minutos, e pouco já basta. Parem quando vier o cansaço, e não continuem no mesmo dia se houver tontura ou mal-estar." },
       { q: "Uma das mãos é fraca. Dá para fazer?", a: "Dá, uma mão basta. E com “Look to pick” (escolher com o olhar), em Ajustes, é só parar um instante sobre uma coisa para escolher: sem tocar e sem juntar os dedos." },
@@ -124,7 +124,7 @@ export const pt: SiteText = {
     links: {
       start: "Começar uma rodada", devices: "Aparelhos", families: "Para famílias", therapists: "Para terapeutas", code: "Abrir sua página", guides: "Guias", science: "Ciência", help: "Central de ajuda", carers: "Guia para cuidadores", safety: "Praticar com segurança",
       about: "Sobre o Purna", brand: "Marca e imprensa", updates: "Novidades", contact: "Contato", source: "Código-fonte", privacy: "Privacidade", terms: "Termos", security: "Segurança dos dados", access: "Acessibilidade",
-      results: "Resultados dos testes", pilot: "O primeiro piloto", partners: "Parceiros e financiadores", trust: "Confiança",
+      results: "Resultados dos testes", pilot: "O primeiro teste piloto", partners: "Parceiros e financiadores", trust: "Confiança",
     },
   },
   missing: {
@@ -182,7 +182,7 @@ export const pt: SiteText = {
       { t: "Tablet", b: "O mais fácil de compartilhar. Apoie na mesa, entre vocês." },
       { t: "Notebook ou computador", b: "A visão mais ampla. Olhe em volta com o mouse, ou ligue a câmera e vire a cabeça: a mesa acompanha. Com fones de ouvido, dá para ouvir melhor de onde vem o sino." },
     ],
-    soonH: "Em breve", soonB: "As versões para Quest e SPECS estão feitas e funcionam nos simuladores dos fabricantes. Só vamos dizer que cada uma está pronta depois de testá-la no aparelho de verdade.",
+    soonH: "Em breve", soonB: "As versões para Quest e SPECS estão feitas, e a do Quest funciona no simulador da Meta. Só vamos dizer que cada uma está pronta depois de testá-la no aparelho de verdade.",
     tryH: "Já tem um headset?", tryB: "Você pode abrir a versão inicial no navegador do headset. Conte para nós o que funciona e o que não funciona. Ainda não use com alguém que tenha negligência.", tryCta: "Abrir a versão inicial",
     marks: "Meta Quest e Meta VR Glasses são produtos da Meta. SPECS é feito pela Snap. Galaxy XR é feito pela Samsung. O Purna não é afiliado a nenhuma delas nem tem o endosso delas.",
     views: { quest: "A versão para headset, num Meta Quest 3 simulado, sobre a foto de uma sala.", specs: "A versão para óculos, desenhada com o próprio código. Não é uma foto através dos óculos." },

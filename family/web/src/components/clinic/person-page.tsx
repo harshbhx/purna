@@ -1,7 +1,7 @@
 // One person, in the order a therapist asks: has it changed, what stands out, show me the search, how has it gone over the
 // weeks, what happens at home, what next, and what do I take with me.
 import { ArrowLeft, Pencil, Printer } from "lucide-react";
-import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { ReferenceCard } from "@/components/purna/reference-card";
 import { SummarySheet } from "@/components/purna/summary-sheet";
 import { Alert } from "@/components/ui/alert";
@@ -10,10 +10,12 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { callThem, daysBetween, type Person } from "@/lib/clinic";
 import { fmtDate } from "@/lib/format";
+import { checksOf, countWords, practiceOf } from "@/lib/checks";
 import { progressNote } from "@/lib/progress-note";
 import { patientSide } from "@/lib/session";
 import type { DoctorData, Note, Plan } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { CheckPart } from "./check-part";
 import { Course } from "./course";
 import { FindingsList } from "./findings-list";
 import { FirstLook } from "./first-look";
@@ -24,7 +26,7 @@ import { CopyButton, Part } from "./parts";
 import { RoundStrip, SearchPlayer } from "./search-player";
 import { TakeAway } from "./take-away";
 
-const PARTS: [string, string][] = [["findings", "Findings"], ["search", "Search"], ["course", "Over time"], ["home", "At home"], ["next", "Next round"], ["notes", "Notes"], ["take", "Take away"], ["numbers", "Numbers"]];
+const PARTS: [string, string][] = [["findings", "Findings"], ["search", "Search"], ["course", "Over time"], ["check", "Checks"], ["home", "At home"], ["next", "Next round"], ["notes", "Notes"], ["take", "Take away"], ["numbers", "Numbers"]];
 
 export interface PersonActions { savePlan: (f: PlanForm) => Promise<void>; clearPlan: () => Promise<void>; sendNote: (text: string) => Promise<void> }
 
@@ -32,9 +34,11 @@ export function PersonPage({ person, data, mode, onBack, onEdit, actions }: {
   person: Person; data: DoctorData; mode: "clinic" | "example" | "played"; /** To the list, on a phone. */ onBack?: () => void; onEdit?: () => void; actions: PersonActions;
 }) {
   const ss = data.sessions, name = callThem(person), latest = ss[0], first = ss[ss.length - 1], side = patientSide(ss), noticed = data.noticed ?? [], plan = data.plan ?? null;
-  const [show, setShow] = useState(latest?.sessionId ?? ""), [compare, setCompare] = useState<string | null>(ss.length > 1 ? first.sessionId : null), [printing, setPrinting] = useState(false);
+  // Practice and checks are read apart: only a check can be laid beside another as it stands.
+  const practice = useMemo(() => practiceOf(ss), [ss]), checks = useMemo(() => checksOf(ss), [ss]), start = practice[0] ?? latest;
+  const [show, setShow] = useState(start?.sessionId ?? ""), [compare, setCompare] = useState<string | null>(practice.length > 1 ? practice[practice.length - 1].sessionId : null), [printing, setPrinting] = useState(false), [asked, setAsked] = useState(0);
   const parts = PARTS.filter(([id]) => ss.length > 0 || id === "next" || id === "notes"), here = useHere(parts.map(([id]) => id));
-  const see = useCallback((round: string) => { setShow(round); go("search"); }, []);
+  const see = useCallback((round: string, beside?: string | null) => { setShow(round); if (beside !== undefined) setCompare(beside); go("search"); }, []);
   usePrint(printing, () => setPrinting(false));
   const ends = daysBetween(Date.now(), data.expiresAt);
 
@@ -59,14 +63,14 @@ export function PersonPage({ person, data, mode, onBack, onEdit, actions }: {
             <div className="min-w-0">
               <h1 id="who" tabIndex={-1} aria-label={`${name}: Purna practice`} className="display m-0 text-[clamp(32px,3.2vw,44px)] leading-none outline-none [overflow-wrap:anywhere]">{name}</h1>
               <p id="span" className="m-0 mt-2.5 text-[17px] text-muted-foreground">
-                {ss.length === 0 ? "No rounds yet." : `${ss.length} round${ss.length === 1 ? "" : "s"}, ${ss.length > 1 ? `${fmtDate(first.startedAt)} to ` : ""}${fmtDate(latest.startedAt)}. Practising for the ${side === "R" ? "right" : "left"} side.`}
+                {ss.length === 0 ? "No rounds yet." : `${countWords(ss)}, ${ss.length > 1 ? `${fmtDate(first.startedAt)} to ` : ""}${fmtDate(latest.startedAt)}. Practising for the ${side === "R" ? "right" : "left"} side.`}
                 {mode === "clinic" && <> <span className={cn(ends <= 2 && "font-semibold text-foreground")}>This link works until {fmtDate(data.expiresAt, { weekday: "long", day: "numeric", month: "long" })}.</span></>}
               </p>
             </div>
             {onEdit && <Button variant="ghost" className="no-print -mr-2 text-[16px] max-sm:w-11 max-sm:px-0" onClick={onEdit}><Pencil /><span className="max-sm:sr-only">Rename or remove</span></Button>}
           </div>
           {mode !== "clinic" && <Alert id="demo-banner" variant="warn" className="py-3 text-[16px]">{mode === "played" ? "The rounds you played in this browser tab, the way a therapist would see them. Nothing was sent to show this." : "An example: rounds by a simulated player, not a real person. Nothing you do here is saved."}</Alert>}
-          <FirstLook sessions={ss} name={name} />
+          <FirstLook sessions={practice} />
         </div>
 
         {ss.length > 0 && (
@@ -76,11 +80,12 @@ export function PersonPage({ person, data, mode, onBack, onEdit, actions }: {
               {ss.length > 1 && <RoundStrip sessions={ss} show={show} compare={compare} onShow={setShow} onCompare={setCompare} />}
               <SearchPlayer sessions={ss} show={show} compare={compare} onShow={setShow} onCompare={setCompare} />
             </Part>
-            <Part id="course" title="Over time" lede={ss.length > 1 ? "Point at a round to read it, or move along the slider. Every chart shows the same rounds, in the same places." : undefined}><Course sessions={ss} side={side} name={name} onSee={see} /></Part>
+            <Part id="course" title="Over time" lede={ss.length > 1 ? "Point at a round to read it, or move along the slider. Every chart shows the same rounds, in the same places." : undefined}><Course sessions={practice} side={side} name={name} onSee={see} /></Part>
+            <Part id="check" title="Checks" lede="The same kind of table every time, so these can be compared as they stand."><CheckPart checks={checks} onSee={see} onAsk={mode === "played" ? undefined : () => { setAsked((n) => n + 1); go("next"); }} /></Part>
             <Part id="home" title="At home" lede="What the family noticed on ordinary days, over the last four weeks."><HomeNotes noticed={noticed} sessions={ss} name={name} /></Part>
           </>
         )}
-        <Part id="next" title="Set the next round"><NextRound sessions={ss} plan={plan} example={mode !== "clinic"} onSave={actions.savePlan} onClear={actions.clearPlan} /></Part>
+        <Part id="next" title="Set the next round"><NextRound sessions={ss} plan={plan} example={mode !== "clinic"} ask={asked} onSave={actions.savePlan} onClear={actions.clearPlan} /></Part>
         <Part id="notes" title="Write to the family" lede="They see it on their page, with the date. A short note is plenty."><FamilyNotes notes={data.notes} example={mode !== "clinic"} onSend={actions.sendNote} /></Part>
         {ss.length > 0 && (
           <>
@@ -88,7 +93,7 @@ export function PersonPage({ person, data, mode, onBack, onEdit, actions }: {
             <Part id="numbers" title="Every number"><div className="flex flex-col gap-10"><Numbers sessions={ss} show={show} onSee={see} /><ReferenceCard sessions={ss} /></div></Part>
           </>
         )}
-        <p className="m-0 max-w-[80ch] border-t-2 border-border pt-6 text-[16px] text-muted-foreground">Practice results, not a diagnostic test. Purna isn’t a medical device, and no one with neglect has tried it yet. <a href="/docs/therapists">Guide for therapists</a>, <a href="/docs/measures">what the numbers mean</a>, <a href="/docs/safety">safety</a>.</p>
+        <p className="m-0 max-w-[80ch] border-t-2 border-border pt-6 text-[16px] text-muted-foreground">Practice results, not a diagnostic test. Purna isn’t a medical device. It’s been tested so far only with simulated players, and <a href="/pilot">the first pilot</a> with people who have neglect is in preparation. <a href="/docs/therapists">Guide for therapists</a>, <a href="/docs/measures">what the numbers mean</a>, <a href="/docs/safety">safety</a>.</p>
       </div>
       {printing && <SummarySheet name={name} sessions={ss} plan={plan} notes={data.notes} source={mode === "example" ? "a simulated player" : undefined} note={mode === "example" ? "Example: rounds by a simulated player, not a real person." : mode === "played" ? "Played in this browser, not sent to anyone." : undefined} />}
     </>
@@ -119,6 +124,7 @@ function FamilyNotes({ notes, example, onSend }: { notes: Note[]; example: boole
     </div>
   );
 }
+
 
 /** Goes to a part of the page, for the eye and for a screen reader. */
 function go(id: string): void {

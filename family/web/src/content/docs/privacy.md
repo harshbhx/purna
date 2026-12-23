@@ -88,6 +88,7 @@ Purna runs on Cloudflare (Workers and the D1 database). Requests are handled on 
 | What | Kept for |
 |---|---|
 | Rounds from glasses that are never linked to a page | 30 days, then deleted automatically |
+| What you deleted, in Cloudflare's own history of the database | 30 days at most |
 | A family's rounds, notes and what you noticed | Until the family presses **Delete everything** |
 | Therapist links | They stop working after 7 days, or when you stop them. Their records are deleted 30 days after the day they were due to end |
 | Codes that link the glasses | 72 hours |
@@ -97,7 +98,9 @@ A clean-up runs every night.
 
 ## Delete everything
 
-Open your family's page, go to **Family**, and press **Delete everything**. It asks you to type the name on the page, so nobody does it by accident. Every round, note, link and everything you noticed is removed, and any glasses are unlinked, at once. It can't be undone, and we keep no copy to bring back.
+Open your family's page, go to **Family**, and press **Delete everything**. It asks you to type the name on the page, so nobody does it by accident. Every round, note, link and everything you noticed is removed, and any glasses are unlinked, at once. It can't be undone.
+
+We make no copy. There's one thing we can't hurry: Cloudflare keeps the database's own history, so that all of it can be put back to an earlier minute after an accident. What you deleted stays in that history until it runs out, after 30 days at most. We'd only ever use it to undo an accident that hit everyone, and then we'd delete your page again.
 
 If you can't get to the page any more, write to us and we'll find it with you.
 

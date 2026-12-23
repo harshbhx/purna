@@ -18,13 +18,15 @@ export interface XrSet {
   learn: boolean;
   /** Their therapist chose this round. */
   theirs: boolean;
+  /** It's a check (Core/Check.ts): always lamps, the rule shown again, no hints, and it ends when they say so. */
+  check: boolean;
   /** Read the words aloud. */
   aloud: boolean;
 }
 
 export interface XrWords {
   place: string; placeHow: string; placeOutline: string;
-  choose: string; theirs: string; start: string; miss: string; left: string; right: string; names: Record<Theme, string>;
+  choose: string; theirs: string; /** Before a check: what it is, in place of "What's on the table today?", and its own word for Finish. */ check: { title: string; line: string; aloud: string[]; done: string }; start: string; miss: string; left: string; right: string; names: Record<Theme, string>;
   whole: string; broken: string; ok: string;
   find: Record<Theme, string>; how: (theme: Theme) => string;
   bell: (from: Side) => string; bellAhead: string; light: (from: Side) => string;

@@ -124,7 +124,8 @@ export interface Settings { seed: number; preset: "easy"|"standard"|"hard"|"dens
   adaptiveDelay: boolean;                       // the wait follows the person's pace from hintDelayS (default false; the Lens and /play turn it on)
   bellVolume: "soft"|"normal"|"loud";           // how loud the bell rings (BELL_GAIN 0.5 / 1 / 1.6; default "normal")
   hand: "L"|"R"|"either";                       // the hand the person means to use (default "either"); each pinch also records its own
-  feedback: "replay"|"simple"; }                // what the person sees at the end: the replay, or one plain line (default "replay")
+  feedback: "replay"|"simple";                  // what the person sees at the end: the replay, or one plain line (default "replay")
+  check?: "A"|"B"|"C"|"D"; }                    // a check on this fixed table: see Check.ts. withDefaults then settles the rest
 // Challenge = Dense's table; withDefaults also turns drift on and makes hintDelayS at least CHALLENGE_MIN_DELAY_S (10).
 export const DEFAULT_SETTINGS: Settings; export function withDefaults(s?: Partial<Settings>): Settings;
 export const NEAR_FIELD: Field; export const FAR_FIELD: Field; export const PRESETS: {...};
@@ -133,6 +134,12 @@ export function yawFromForward(fx: number, fz: number): number;
 // Layout.ts
 export function generateLayout(field: Field, whole: number, chipped: number, seed: number,
   sizeCm: number, gapCm: number): Item[];   // deterministic; throws only if 20 reseeds fail
+
+// Check.ts: a table that stays the same, so two results can be laid side by side
+export const CHECK_PER_SIDE = 10;                                       // whole ones on each side, and as many broken ones
+export function checkItems(form: CheckForm, side: Side, scale?: number): Item[]; // written out as data, mirrored for the right side
+export function nextForm(last?: CheckForm | null): CheckForm;           // A, B, C, D and round again
+export function checkReach(s): boolean[] | null;                        // which whole ones were found, far left to far right
 
 // CueEngine.ts
 export function cueLevel(idleS: number, darkLeftWhole: number, delayS: number): 0 | 1 | 2;
@@ -185,6 +192,7 @@ export function briefOf(s: SessionJson): SessionBrief;               // keep the
 export function suggestNext(recentNewestFirst: SessionBrief[]): NextStep;  // { preset, hintDelayS, side, change, reason }
 // tired last time → same level; dizzy → Easy, "Felt dizzy last time. Rest first, then try Easy."
 // chooseNext(plan, recent): a therapist plan wins, with " Felt dizzy last time: rest first." added after a dizzy session
+// A check doesn't move the level of practice, but how it felt still counts. nextCheck(recent): the table for the next one
 
 // PurnaEngine.ts — the only object the Lens needs
 export class PurnaEngine {
@@ -218,6 +226,7 @@ Engine rules (match `01-PRD.md` L2–L14):
 - Yaw samples are recorded at most 10 times a second.
 - `bisect` runs first when `settings.bisect`: one line at a time, ends after the last mark or `bisectS`. It gives no hints and adds nothing to the table measures.
 - While paused, `tick` returns `paused: true` and changes nothing; `resume` shifts the task start and the cue timers by the paused time. `breakDue` turns true once `priorActiveS + activeSeconds ≥ BREAK_AFTER_S`.
+- `check` makes the round a check: always lamps, the Dense level's sizes, one of the four tables in `Check.ts`, no hints at all (no bell, no beam, no centre tone), no warm-up, and 300 s (`CHECK_LIMIT_S`) instead of 90. It ends when everything is found, on `finish`, or then. `seed` is the table's number, so nothing in it is random. The person is shown the rule again before every one, and nothing on the screen counts.
 - `input: "dwell"` changes nothing in the engine: the Lens calls `pinch` after 1.5 s of gaze on an item, and the session records `input` so the therapist knows.
 
 ---
@@ -296,6 +305,7 @@ Printed to the Logger as one line `PURNA_SESSION {json}` and POSTed to Purna Fam
 Field definitions:
 - `settings.side` (optional; older builds leave it out, meaning `"L"`): the neglected side, `"L"` | `"R"`. Hints, the beam and the warm-up point there; every measure below is the same either way, so left and right sessions compare directly. The summary's last clause names the turn toward that side.
 - `settings.theme` (optional; absent means `"lamps"`): what sits on the table, `"lamps"` | `"flowers"` | `"cups"` | `"apples"` | `"biscuits"`. Only the look changes: chipped lamps and cups, daisies with torn petals, bitten apples and biscuits, with the gap on the left or right exactly as before.
+- `settings.check` (optional; only on a check): the table it was on, `"A"` to `"D"`. Then `preset` is `"dense"`, `theme` is `"lamps"`, and every hint count is 0: the validator refuses a check with a hint in it. Two checks can be compared as they stand; a check and a round of practice can't, so the pages keep them apart (`checksOf` and `practiceOf` in `lib/checks.ts`).
 - `events[].r`: `lit` | `chipped` | `revisit`. `t` = seconds since that task started.
 - `leftHits/rightHits`: lit whole diyas per side; `*Total`: whole diyas per side.
 - `fpChipLeft/Right`: chipped diyas pinched, by the side the **gap** is on (object-centred).
@@ -367,17 +377,18 @@ Auth: `Authorization: Bearer <familyKey>` for `/me/*`; `Bearer <shareToken>` for
 | `GET /doctor` | share | – | `{ patient: { name }, sessions: [full JSON], notes, noticed }` · `410` expired/revoked |
 | `POST /doctor/notes` | share | `{ text }` (1–1000 chars) | `201 { id, createdAt }` |
 | `POST /doctor/plan` | share | `{ preset, hintDelayS, side?, cueMode?, adaptiveDelay?, bellVolume?, feedback? }` (easy/standard/hard/dense/challenge; 4, 6 or 10; side "L" or "R", default "L"; cueMode "both", "sound" or "light", default "both"; adaptiveDelay default true; bellVolume "soft", "normal" or "loud", default "normal"; feedback "replay" or "simple", default "replay") | `201 { plan: { preset, hintDelayS, setAt, side, cueMode, adaptiveDelay, bellVolume, feedback } }`; replaces any earlier plan |
+| `POST /doctor/plan`, for a check | share | `{ check: true, side?, feedback? }` | `201 { plan }` with `check: true`; the rest of the plan is what a check fixes |
 | `DELETE /doctor/plan` | share | – | `204` |
 | `GET /devices/:deviceId/next` | none (from the Lens) | – | `{ plan }` or `{ plan: null }`; CORS `*`; 20/min per device |
 | `POST /notify` | none | `{ email, device, lang? }` (quest, specs, galaxy or metaglasses) | `200 { ok: true }`, the same for an address already on the list; 10/min per caller |
 | `DELETE /notify` | none | `{ email, device }` | `204`, the same whether or not it was there |
 | `GET /health` | none | – | `{ ok: true, version }` |
 
-`SessionCard` = `{ id, startedAt, preset, hintDelayS, summary, leftHits, leftTotal, rightHits, rightTotal, leftPct, rightPct, coc, hints, maxLeftDeg, maxRightDeg, side, comfort, endedBy, petals }`. `petals` is the round's flower as text, `"110111/111111"`: which of the whole ones were found, the left side then the right, each from the far edge of the table to the near one (`src/lib/petals.ts`, kept in `sessions.petals` since `migrations/0009_petals.sql`; `null` on rounds saved before that, whose flower is drawn from the counts). `GET /me` and `GET /doctor` also return `plan` (or `null`).
+`SessionCard` = `{ id, startedAt, preset, hintDelayS, summary, leftHits, leftTotal, rightHits, rightTotal, leftPct, rightPct, coc, hints, maxLeftDeg, maxRightDeg, side, comfort, endedBy, petals, check, alone, on, large, adaptive }`. `alone` is how many of those on the side they miss were found without a hint (`null` for a check and for older rounds), and `on` is where it was played (`browser`, `headset` or `glasses`); both are worked out in `src/lib/round.ts`, for the server and the pages alike. `check` is the table's letter, or `null` for a round of practice. `petals` is the round's flower as text, `"110111/111111"`: which of the whole ones were found, the left side then the right, each from the far edge of the table to the near one (`src/lib/petals.ts`, kept in `sessions.petals` since `migrations/0009_petals.sql`; `null` on rounds saved before that, whose flower is drawn from the counts). `GET /me` and `GET /doctor` also return `plan` (or `null`).
 
 **What the family noticed:** six things a family can tap for a day (food left on one side, bumped into something, missed someone or something on that side, missed a sleeve or half the face, missed words when reading, missed pills), or "nothing today". One row per family, day and kind in `noticed` (`migrations/0008_noticed.sql`), so sending a day again changes nothing; if two people save the same day at once, the later set stands, whole. `noticed` in `GET /me` and `GET /doctor` is the last 90 days, newest first, kinds always in the order above; a day nobody said anything about isn't in it, and `["none"]` means someone looked. These are the family's own notes, not a validated scale: nothing adds them up into a score. Removed by Delete everything.
 
-**Therapist plan:** the doctor link can set the next session's level, hint delay and neglected side (`side`, added in `migrations/0003_plan_side.sql`; existing plans are left). The Lens asks `GET /devices/:deviceId/next` when its setup panel opens and preselects it with Core `chooseNext(briefs, plan)` ("Set by your therapist on 3 Dec: Easy, hint after 4 s." or "…, right side."); without a plan, or offline, it falls back to `suggestNext`. In the browser, `/play` asks `GET /me` when the device has a family key, offers the plan before the next round (`withPlan` in `lib/play-settings.ts`) and plays it once. The next session from that patient's glasses, or the first round saved from a browser that was played after the plan was set, deletes the plan. The plan can also set what the person sees at the end, the replay or one plain line (`feedback`, `migrations/0006_plan_feedback.sql`). One row per patient in `plans` (`migrations/0002_plans.sql`), removed by Delete everything.
+**Therapist plan:** the doctor link can set the next session's level, hint delay and neglected side (`side`, added in `migrations/0003_plan_side.sql`; existing plans are left). The Lens asks `GET /devices/:deviceId/next` when its setup panel opens and preselects it with Core `chooseNext(briefs, plan)` ("Set by your therapist on 3 Dec: Easy, hint after 4 s." or "…, right side."); without a plan, or offline, it falls back to `suggestNext`. In the browser, `/play` asks `GET /me` when the device has a family key, offers the plan before the next round (`withPlan` in `lib/play-settings.ts`) and plays it once. The next session from that patient's glasses, or the first round saved from a browser that was played after the plan was set, deletes the plan. A plan for a check (`plans.check_next`, `migrations/0010_check.sql`) is used up only by a check, and a plan for practice only by practice. The plan can also set what the person sees at the end, the replay or one plain line (`feedback`, `migrations/0006_plan_feedback.sql`). One row per patient in `plans` (`migrations/0002_plans.sql`), removed by Delete everything.
 
 **Pairing flow:** a session from an unknown `deviceId` is stored unlinked; the device gets a code `PETAL-XXXX` (alphabet `23456789ABCDEFGHJKMNPQRSTUVWXYZ`, 72 h). Later sends from the same unpaired device get the same code until it expires, then a fresh one. `POST /pair` accepts the code typed loosely (`diya 7k3p`, `7K3P`), creates the patient, links the device and all its earlier sessions. The code is **kept** on the paired device so a second attempt gets `409 Already paired` rather than `404`. Later sessions from that device link automatically. A resend of the same `sessionId` from the same device is a no-op `200`.
 
@@ -414,7 +425,7 @@ CREATE TABLE notes (
 );
 ```
 
-Later: `plans` (0002 to 0006), `notify` (0007), `noticed` (0008, below) and the column `sessions.petals` (0009).
+Later: `plans` (0002 to 0006, and `check_next` in 0010), `notify` (0007), `noticed` (0008, below) and the column `sessions.petals` (0009).
 
 ```sql
 CREATE TABLE noticed (
@@ -441,7 +452,8 @@ D1 enforces foreign keys; `DELETE /me` still deletes child rows explicitly in on
 - `deviceId` = 32 hex chars. `name` 1–40 chars, trimmed. Note text 1–1000 chars.
 - `POST /sessions` allows CORS `*` (no cookies are ever used). All other routes are same-origin.
 - Retention (`src/cleanup.ts`, daily cron `17 3 * * *`): sessions from glasses never paired are deleted 30 days after arriving; unpaired glasses with no sessions and an expired code are deleted; doctor links are deleted 30 days after they expire or are stopped (notes stay). Addresses on the `notify` list are deleted after two years. Paired families' data stays until "Delete everything".
-- Rate limits (Cloudflare's Rate Limiting binding, `src/lib/limits.ts`): `POST /pair` 10 a minute per caller IP (`CF-Connecting-IP`, which Cloudflare sets and clients can't forge; no IP in local dev means no limit), `POST /sessions` 20 a minute per `deviceId`, `POST /doctor/notes` 10 a minute per doctor link on top of the 50-note cap, `PUT /me/noticed` 10 a minute per family (the same binding, its own key), `/notify` 10 a minute per caller IP. Over the limit: `429 slow_down` with `Retry-After: 60` and a plain message. The binding counts per Cloudflare location and is approximate, so these slow down guessing and floods rather than set exact quotas; a strict global limit would need a Durable Object.
+- HTTPS only: over plain `http` every `/api` address answers `403 https_only` (this computer's own address excepted), and the first script on every page (`theme.js`) moves the page to `https`.
+- Rate limits (Cloudflare's Rate Limiting binding, `src/lib/limits.ts`): `POST /pair` 10 a minute per caller IP (`CF-Connecting-IP`, which Cloudflare sets and clients can't forge; no IP in local dev means no limit), `POST /sessions` 20 a minute per `deviceId`, `POST /doctor/notes` 10 a minute per doctor link on top of the 50-note cap, `POST /me/import` 20 a minute per family, `PUT /me/noticed` and `POST /me/shares` 10 a minute per family (the same binding, its own key), `/notify` 10 a minute per caller IP. Over the limit: `429 slow_down` with `Retry-After: 60` and a plain message. The binding counts per Cloudflare location and is approximate, so these slow down guessing and floods rather than set exact quotas; a strict global limit would need a Durable Object.
 - Responses never echo raw input in HTML; the web app renders all text with `textContent`.
 
 ### 6.5 Web app (`family/web`)
@@ -467,7 +479,7 @@ A tap on something noticed shows at once and is kept on the device (`lib/noticed
 
 **The live table** (`components/purna/table`): the same table, drawn from any seat. `shapes.ts` builds the lamp, daisy, cup, apple and biscuit (whole, or with a piece missing on either side); `camera.ts` decides what's in view (37 cm of the 70 cm table, what the glasses show at 65 cm) and lifts the view straight up for the result; `shaders.ts` and `scene.ts` draw it in WebGL2: the wood (made once), lamplight and bowl shadows on the table from above (only when a lamp changes), the shine of each flame, the room, the objects, the flames, then the glow and tone curve (`lib/gl.ts`). `table-view.tsx` runs it in React: drags, taps and easing. `pace.ts` watches how long frames take: a device that can't keep up gets a softer picture, but never so soft that a broken edge is hard to see. If even that's too slow, the flames hold still and the table is drawn only when something changes: soft while it turns, sharp when it rests. Anyone who asked for less motion gets it drawn that way from the start. `drawing.tsx` is the flat version, used without WebGL2 or when chosen. `search-on-table.tsx` shows a finished round on either one, lamp by lamp: the result on `/play` and a round opened on the family page use it. No library: about 13 KB gzipped, loaded when the page needs it.
 
-**A round** (`pages/Play.tsx`): `intro` → `practice` (three lamps, the first time) → `task` → `feel` → `result`, plus `check` for the sound check. The page tells the engine the time and where you're looking (yaw = atan(−x/65)) once a frame and acts on what comes back. `lib/play-settings.ts` keeps the settings on the device and picks the next level, from the rounds in this tab and those on the family page; `lib/play-text.ts` has the words. Afterwards the round's flower opens first, with one sentence (`play/result.tsx`); the search, the numbers and Save come under it. `components/purna/play/save-card.tsx` is Save: with a family key it calls `POST /me/import`; without one it sends the round as a new random device (`POST /sessions`), pairs that device's code with the name typed (`POST /pair`) and keeps the key.
+**A round** (`pages/Play.tsx`): `intro` → `practice` (three lamps, the first time) → `task` → `feel` → `result`, plus `check` for the sound check. `/play?check` and `/xr?check` play a check instead (Core `Check.ts`), as does a therapist's request for one: `lib/checks.ts` picks the table and says when the next is due (every 14 days, first after 4 rounds; ours, no study says so). The page tells the engine the time and where you're looking (yaw = atan(−x/65)) once a frame and acts on what comes back. `lib/play-settings.ts` keeps the settings on the device and picks the next level, from the rounds in this tab and those on the family page; `lib/play-text.ts` has the words. Afterwards the round's flower opens first, with one sentence (`play/result.tsx`); the search, the numbers and Save come under it. `components/purna/play/save-card.tsx` is Save: with a family key it calls `POST /me/import`; without one it sends the round as a new random device (`POST /sessions`), pairs that device's code with the name typed (`POST /pair`) and keeps the key.
 
 **The voice** (`lib/voice.ts`, `lib/spoken.ts`). A round is read aloud in the language someone picked, from recordings in `public/voice/<lang>`, each named after a hash of its own words. `spoken.ts` is the whole list, and says why the words of a hint aren't in it. The voice stops for the bell. `scripts/voice` makes the recordings and listens to them.
 

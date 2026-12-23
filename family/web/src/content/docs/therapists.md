@@ -7,7 +7,7 @@ reviewed: 2026-12-23
 summary:
   - The family's link shows whether more is being found, and every search behind it.
   - Purna suggests the next round. You can choose it instead.
-  - Published cut-offs don't carry over, and it hasn't been used with patients yet.
+  - Published cut-offs don't carry over, and the first pilot is still in preparation.
 related: [measures, clinicians, evidence]
 keywords: your people list several patients forget rename therapist doctor link level hint next round plan notes csv report print cut-off limits field loss apraxia challenge dense
 ---
@@ -18,7 +18,7 @@ Purna is practice between your visits, for someone with spatial neglect you're a
 > [!WARNING]
 > **Not a diagnostic test**
 >
-> The measures follow published cancellation-test scoring, but Purna's table hasn't been validated against standard assessments or tried with patients. Use it to watch change over time in someone you've already assessed.
+> The measures follow published cancellation-test scoring, but Purna's table hasn't been validated against standard assessments. It's been tested so far only with simulated players, and the first pilot with people who have neglect is in preparation. Use it to watch change over time in someone you've already assessed.
 
 ## Start in five minutes
 
@@ -46,6 +46,12 @@ You can choose instead: the level, the wait before a hint (4, 6 or 10 seconds) a
 | Tapping is hard | **Look to pick**, in Settings: a hold of 1.5 seconds replaces the tap. With apraxia, have someone sit with them to start, pause and finish |
 | They find everything | **Dense** for a finer Centre of Cancellation, or **Challenge**: the same table, with a hint only after 10 seconds or more |
 
+## Comparing like with like
+
+Practice follows the person, so two rounds were rarely the same task. For a number you can lay beside an earlier one, ask for a **check**: twenty whole ones among twenty broken ones, on one of four fixed tables, without hints. Under **Checks**, press **Ask for a check next**, or choose **A check** when you set the next round. Without a request, the family's page suggests one every two weeks.
+
+Each check is drawn as a row of twenty dots, from the far left of the table to the far right, so you can see how far the search reached. [What a check is, and what it can't say yet](measures.md#the-check).
+
 ## Your people
 
 A family's link opens one person's page, for 7 days. You don't need an account.
@@ -58,10 +64,11 @@ The list holds the links themselves. On a computer that others use, press **Forg
 
 It answers in the order you'd ask.
 
-- **Has it changed?** The first rounds beside the latest, as flowers, and one sentence. It only calls it a change when it's bigger than the person's usual change from one round to the next.
-- **What the rounds show.** Each finding comes from one rule you can open and check, and leads to the search it came from. None of them is a diagnosis.
+- **Has it changed?** The first rounds beside the latest, as flowers, and one sentence. It only says *more* or *less* when chance alone would do that less than 1 time in 20, on two days running, and only from rounds at the same level. [How that's worked out](measures.md#when-purna-says-more-or-less).
+- **What the rounds show.** Each finding comes from one rule you can open and check, and leads to the search it came from. Findings about change follow the same rule as the sentence above them. None of them is a diagnosis.
 - **The search, then and now.** Two rounds on their tables, played back on one clock: the path in order, what was missed, the broken ones touched, the hints. The same is there in words.
 - **Over time.** Both sides, how the ones on the missed side were found, the hints, how it felt, the Centre of Cancellation, where they faced, and the pace. The band is their usual change. You can leave out the rounds that felt tired or dizzy.
+- **Checks.** The same kind of table every time, one under the other, with the first and the latest side by side.
 - **At home.** What the family noticed on ordinary days: food left on one side, a missed sleeve, a bumped door. It's what they saw, not a measurement.
 - **Set the next round,** and **Write to the family.** They see your note on their page, with the date.
 - **Take it with you.** A note to paste into your own system, one page to print, and every number as a CSV file.
@@ -74,7 +81,7 @@ On paper tests, an acute Centre of Cancellation above 0.081 on the Bells Test (0
 
 ## Limits to keep in mind
 
-- **Visual field loss** (hemianopia) can look like neglect at first glance. Purna can't tell you which it is, so the field status should come from you. The textbook pattern differs: someone with a field cut but no neglect usually finds everything, with extra turns toward the blind side, and halves lines *toward* it. Neglect leaves omissions and halves lines *away*. Purna's measures separate the two in simulation; that's untested with patients.
+- **Visual field loss** (hemianopia) can look like neglect at first glance. Purna can't tell you which it is, so the field status should come from you. The textbook pattern differs: someone with a field cut but no neglect usually finds everything, with extra turns toward the blind side, and halves lines *toward* it. Neglect leaves omissions and halves lines *away*. Purna's measures separate the two in simulation. Whether they do with real people is still to be shown.
 - **On a screen, turning is the view, not the head.** It's moved with a finger, a mouse or the keys. With **Turn with your head** the camera moves it with the face, a little further than the head really turned: the end of the table comes at about 15 degrees. In a headset or glasses it is the head, and even then not the eyes: people can look left with their eyes alone. The page says how each round was played, so compare like with like.
 - **How much is in view.** A screen shows about half the table at a time, and see-through glasses show a narrower window than that. So covering the table takes turning, which a sheet of paper doesn't ask for, and it's harder for someone who can't turn their head easily.
 - **A table that isn't clear** can hide something or add to the search, in a headset or glasses. Clear it before each round, so one day compares with another.
@@ -90,7 +97,7 @@ The family chooses the name on the page; it needn't be a real one. Your link is 
 
 ## Help us get it right
 
-Purna hasn't been used with patients yet. If you treat people with neglect, we'd value fifteen minutes of your judgement, or a conversation about a small, ethics-approved pilot. The [five-minute briefing](clinicians.md) says what we ask and what we bring. Write to [harshbhx@gmail.com](mailto:harshbhx@gmail.com).
+The first pilot is in preparation, and it needs a clinic to lead it. [The plan](/pilot) is a draft for that clinic to change. If you treat people with neglect, we'd value fifteen minutes of your judgement too. The [five-minute briefing](clinicians.md) says what we ask and what we bring. Write to [harshbhx@gmail.com](mailto:harshbhx@gmail.com).
 
 ## Sources
 

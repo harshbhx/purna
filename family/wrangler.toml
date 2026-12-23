@@ -8,6 +8,10 @@ routes = [
   { pattern = "purna.dualmindlab.tech", custom_domain = true },
 ]
 
+# A copy being worked on goes by its own name. Without this it's handed purna.byharsh.cv over plain http, which the API refuses.
+[dev]
+host = "localhost"
+
 [assets]
 directory = "./dist"
 binding = "ASSETS"

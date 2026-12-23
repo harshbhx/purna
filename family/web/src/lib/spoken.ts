@@ -27,7 +27,7 @@ export function spokenLines(lang: Lang): string[] {
   const t = PLAY[lang], x = XR[lang];
   const round = [
     ...THEMES.map((k) => t.h[k]), t.lede, t.ledeOther, t.ask, t.no, t.yes, t.first, t.firstOther, t.pausedB, t.rest,
-    t.head.finding, t.head.on, t.head.lost, t.head.first, t.head.firstOther,
+    t.head.finding, t.head.on, t.head.lost, t.head.first, t.head.firstOther, t.check.h, t.check.lede, t.check.first,
     ...feelAloud(t), t.tiredB, t.dizzyB, t.all, t.none, t.well,
     ...SIDES.flatMap((of) => Array.from({ length: of + 1 }, (_, n) => [t.heard("L", n, of), t.heard("R", n, of)]).flat()),
   ];

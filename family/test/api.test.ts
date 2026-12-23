@@ -1,6 +1,6 @@
 // Purna Family API against the real Worker and a local D1 (docs/06-TESTING.md §3).
 
-import { env } from "cloudflare:workers";
+import { env, exports } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import { normalizePairCode, PAIR_ALPHABET, newPairCode } from "../src/lib/crypto";
 import { call, check, deviceId, paired, session } from "./helpers";
@@ -62,6 +62,30 @@ describe("POST /sessions (from the Lens)", () => {
     // A round from before flowers were kept still opens; it just has none.
     await env.DB.prepare("UPDATE sessions SET petals = NULL WHERE id = ?").bind(s.sessionId).run();
     expect((await body(await call("/api/v1/me", { auth: key }))).sessions.find((x: J) => x.id === s.sessionId).petals).toBeNull();
+  });
+
+  it("answers only over HTTPS, except on the computer it's being worked on", async () => {
+    const at = (origin: string) => exports.default.fetch(new Request(`${origin}/api/v1/health`));
+    expect((await at("http://purna.byharsh.cv")).status).toBe(403);
+    expect((await body(await at("http://purna.byharsh.cv"))).error.code).toBe("https_only");
+    expect((await at("https://purna.byharsh.cv")).status).toBe(200);
+    expect((await at("http://127.0.0.1:8799")).status).toBe(200);
+  });
+
+  it("says in the list what was found without a hint, and how and where a round was played", async () => {
+    const { key } = await paired(), base = session(), of = async (over: J) => {
+      const s = { ...session(), ...over };
+      expect((await call("/api/v1/me/import", { body: { session: s }, auth: key })).status).toBe(201);
+      return (await body(await call("/api/v1/me", { auth: key }))).sessions.find((c: J) => c.id === s.sessionId);
+    };
+    const near = (cuedFinds?: { left: number; right: number }) => ({ ...base.near, cuedFinds }), left = base.near.leftHits, right = base.near.rightHits;
+    expect(await of({ near: near({ left: 1, right: 2 }), lensVersion: "0.4.0-web" })).toMatchObject({ alone: left - 1, on: "browser", large: false });
+    expect(await of({ near: near({ left: 1, right: 2 }), lensVersion: "0.4.0-webxr", settings: { ...base.settings, side: "R", large: true, adaptiveDelay: true } })).toMatchObject({ alone: right - 2, on: "headset", large: true, adaptive: true });
+    // An older round didn't say which finds came after a hint, and a check has none.
+    expect(await of({ near: near(undefined), lensVersion: "0.1.0" })).toMatchObject({ alone: null, on: "glasses" });
+    const c = check("A");
+    await call("/api/v1/me/import", { body: { session: c }, auth: key });
+    expect((await body(await call("/api/v1/me", { auth: key }))).sessions.find((x: J) => x.id === c.sessionId).alone).toBeNull();
   });
 
   it("tells a check apart from practice in the family's list, and turns away one with hints", async () => {

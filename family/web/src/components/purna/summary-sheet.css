@@ -42,6 +42,9 @@
   .ss-course text { fill: var(--muted-foreground); font: 400 9.4px var(--font-sans); }
   .ss-cap { font-size: 7.4pt; color: var(--muted-foreground); }
   .ss-table { font-size: 7.9pt; }
+  .ss-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 1pt 18pt; padding-top: 1pt; font-size: 8.2pt; }
+  .ss-checks p { display: grid; grid-template-columns: 30pt 20pt minmax(0, 1fr) 24pt 38pt; align-items: center; gap: 4pt; }
+  .ss-checks .ss-coc { text-align: right; color: var(--muted-foreground); }
   .ss-table th, .ss-table td { padding: 1pt 4pt 1pt 0; border-bottom: .5pt solid var(--border); white-space: nowrap; }
   .ss-table tbody tr:first-child td { font-weight: 650; }
   .ss-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14pt; }

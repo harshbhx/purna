@@ -1,12 +1,15 @@
-// Rounds: whether the side they miss is changing, in one sentence and one line, and the garden, where every round is a flower.
+// Rounds: whether the side they miss is changing, in one sentence and one line; the garden, where every round is a flower; and
+// the checks, one under the other.
 import { useMemo, useState } from "react";
 import { Flower } from "@/components/brand/flower";
+import { CheckStrips, stripOf } from "@/components/purna/check-strips";
 import { Button } from "@/components/ui/button";
-import { changeOf, ENOUGH } from "@/lib/family";
+import { checkDue, checksOf, practiceOf } from "@/lib/checks";
+import { changeOf, ENOUGH, type Change } from "@/lib/change";
 import { petalPath, sideAngles } from "@/lib/flower";
 import { fmtDate } from "@/lib/format";
 import { foundWords, useLang, useT } from "@/lib/i18n";
-import { startHref } from "@/lib/start";
+import { checkHref, startHref } from "@/lib/start";
 import type { SessionCard } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useApp } from "./app";
@@ -19,30 +22,31 @@ import { SideChart } from "./side-chart";
 const BED = 24;
 
 export function Rounds() {
-  const t = useT().rounds, lang = useLang(), { me } = useApp(), n = me.sessions.length;
-  const enough = n >= ENOUGH, first = me.sessions[n - 1];
+  const t = useT().rounds, lang = useLang(), { me } = useApp(), practice = practiceOf(me.sessions), n = practice.length;
+  const c = useMemo(() => changeOf(me.sessions), [me.sessions]), first = practice[n - 1];
   return (
     <>
       <TabTitle sub={first && t.since(n, fmtDate(first.startedAt, { day: "numeric", month: "long" }, lang))}>{t.h}</TabTitle>
       <div className="flex flex-col gap-3 lg:gap-4">
-        {enough && <Changing />}
+        {c && <Changing c={c} />}
         <Garden />
-        {!enough && <NotYet n={n} />}
+        {!c && <NotYet n={Math.min(ENOUGH - 1, practice.filter((x) => x.side === practice[0].side).length)} />}
+        <Checks />
       </div>
     </>
   );
 }
 
-function Changing() {
-  const t = useT().rounds, { me, to } = useApp(), c = changeOf(me.sessions)!, name = me.patient.name;
-  const oldest = useMemo(() => me.sessions.slice().reverse(), [me.sessions]);
+function Changing({ c }: { c: Change }) {
+  const t = useT().rounds, { me, to } = useApp(), name = me.patient.name, alone = c.by === "alone";
+  const oldest = useMemo(() => practiceOf(me.sessions).reverse(), [me.sessions]);
   return (
     <Block on="night" id="change">
       <div className="grid gap-x-14 gap-y-9 lg:grid-cols-[1fr_1.5fr]">
         <div className="flex flex-col gap-4 lg:pt-1">
-          <BlockH id="change" className="text-[clamp(33px,3.6vw,48px)] leading-[1.03]">{t.change[c.is](c.side)}</BlockH>
+          <BlockH id="change" className="text-[clamp(33px,3.6vw,48px)] leading-[1.03]">{alone ? t.change.alone(c.side) : t.change[c.is](c.side)}</BlockH>
           <div className="flex max-w-[44ch] flex-col gap-3 text-[18px] leading-normal text-night-muted">
-            {c.is !== "all" && <p className="m-0 font-semibold text-white">{t.counts(...c.first, ...c.last, c.k)}</p>}
+            {c.is !== "all" && <p className="m-0 font-semibold text-white">{(alone ? t.alone : t.counts)(...c.first, ...c.last, c.k)}</p>}
             <p className="m-0">{t.why[c.is](name)}{c.mixed && ` ${t.mixed}`}</p>
           </div>
         </div>
@@ -54,7 +58,7 @@ function Changing() {
 
 function Garden() {
   const t = useT().rounds, { me } = useApp();
-  const oldest = useMemo(() => me.sessions.slice().reverse(), [me.sessions]), [whole, setWhole] = useState(false);
+  const oldest = useMemo(() => practiceOf(me.sessions).reverse(), [me.sessions]), [whole, setWhole] = useState(false);
   const hidden = whole ? 0 : Math.max(0, oldest.length - BED), few = oldest.length < ENOUGH;
   return (
     <Block id="garden">
@@ -85,6 +89,32 @@ function Tile({ c }: { c: SessionCard }) {
       <span className="when">{fmtDate(c.startedAt, { day: "numeric", month: "short" }, lang)}</span>
       <span className="sr-only">. {foundWords(c, lang)}</span>
     </a>
+  );
+}
+
+/** The checks: what one is, the ones they've done, and when the next is worth doing. */
+function Checks() {
+  const all = useT(), t = all.check, lang = useLang(), { me, to, demo } = useApp();
+  const done = useMemo(() => checksOf(me.sessions).slice(0, 8).reverse(), [me.sessions]), due = checkDue(me.sessions), asked = !!me.plan?.check;
+  const day = (at: string | Date, more: Intl.DateTimeFormatOptions = {}) => fmtDate(new Date(at).toISOString(), { day: "numeric", month: "long", ...more }, lang);
+  const when = asked ? t.planned : !done.length ? t.first : due && due.getTime() > Date.now() ? t.from(day(due)) : t.due;
+  return (
+    <Block on="night" id="check">
+      <div className="grid gap-x-14 gap-y-9 lg:grid-cols-[1fr_1.5fr]">
+        <div className="flex flex-col items-start gap-4 lg:pt-1">
+          <BlockH id="check" className="text-[clamp(33px,3.6vw,48px)] leading-[1.03]">{t.h}</BlockH>
+          <p className="m-0 max-w-[44ch] text-[18px] leading-normal text-night-muted">{t.b}</p>
+          <p id="check-when" className="m-0 max-w-[44ch] text-[18px] leading-normal font-semibold text-white">{when}</p>
+          {!demo && <Button asChild size="lg" variant={asked || (done.length > 0 && when === t.due) ? "default" : "night"} className="mt-1"><a id="start-check" href={checkHref()}>{t.start}</a></Button>}
+        </div>
+        {done.length > 0 && (
+          <div className="flex min-w-0 flex-col gap-4">
+            <CheckStrips rows={done.map((c) => stripOf(c, day(c.startedAt)))} words={{ day: all.rounds.day, left: all.left, right: all.right, of: all.ofN }} caption={t.b} open={(id) => ({ href: to("rounds", id) })} />
+            <p className="m-0 max-w-[60ch] text-[17px] leading-normal text-night-muted">{t.key} {done.length > 1 && t.chance}</p>
+          </div>
+        )}
+      </div>
+    </Block>
   );
 }
 

@@ -9,7 +9,7 @@ export const en: SiteText = {
     sub: "After a stroke, one side of the world can go missing.",
     homeSub: "The door, his pills, you: all on the side he misses.",
     ready: "A few minutes a day, on the phone, tablet or laptop you already have. Free.",
-    honest: "A practice tool, not a medical device. Not yet tried with patients.",
+    honest: "A practice tool, not a medical device. First pilot in preparation.",
     turn: "Turn the plate", start: "Start a round", startXr: "Start in this headset", therapist: "I’m a therapist",
     picture: "A dinner plate seen from above. The food on its right half has been eaten, down the middle. The rice, peas and carrots on the left half haven’t been touched.",
     eaten: "The same plate after it has been turned half round. The rest of the food was on his right now, and he has eaten it.",
@@ -44,7 +44,7 @@ export const en: SiteText = {
       daisy: "Half the petals aren’t there.",
     },
     common: "It follows about 4 in 10 strokes on the right side of the brain, and about 2 in 10 on the left.",
-    source: "University of East Anglia review",
+    source: "Esposito and others, 2021, a review of 41 studies",
     foot: "If you recognise it, tell their doctor or therapist.",
   },
   how: {
@@ -81,8 +81,8 @@ export const en: SiteText = {
   truth: {
     h: "What we know, and what we don’t", known: "Known", unknown: "Not known yet",
     knownItems: ["It runs in any modern browser, with one hand.", "It counts a search the way published paper tests do.", "Nothing in it flashes, and it never collects a face or a place."],
-    unknownItems: ["Whether it helps in daily life. Nobody with neglect has tried it yet.", "How it feels in a real headset. So far we’ve only run it in simulators."],
-    next: "Next: a small first pilot, led by a clinic.", nextLink: "Run it with us",
+    unknownItems: ["Whether it helps in daily life. Finding out starts with a pilot.", "How it feels in a real headset. So far we’ve only run it in simulators."],
+    next: "Tested so far with simulated players. The first pilot with people who have neglect is in preparation.", nextLink: "See the plan",
   },
   devices: {
     h: "Next, on your own table",
@@ -90,8 +90,8 @@ export const en: SiteText = {
     now: "Ready today", nowT: "Phone, tablet or laptop", nowB: "Open this site and start. There’s nothing to install and no account.",
     soon: "Coming soon", more: "All about devices",
     list: {
-      quest: { name: "Meta Quest 3 and 3S", short: "Built, not tried on one yet", line: "The lamps stand on your own table, and you pick them with your hands.", state: "Built. Waiting for its first test on a real headset.", body: "Your room shows through the headset, so the table is really there. Pinch with your fingers to pick a lamp, or rest your view on it if pinching is hard. It opens in the headset’s own browser, with nothing to install." },
-      specs: { name: "Snap SPECS", short: "Built, not tried on them yet", line: "See-through glasses, so nobody is shut away in a headset.", state: "Built for Lens Studio, Snap’s own tool. Waiting for its first test on real glasses.", body: "SPECS are glasses you look through. The lamps are drawn on your real table, and the bell comes from the side that’s missed. You pick one with a pinch, with your hand resting in your lap." },
+      quest: { name: "Meta Quest 3 and 3S", short: "Built, waiting for a real headset", line: "The lamps stand on your own table, and you pick them with your hands.", state: "Built. Waiting for its first test on a real headset.", body: "Your room shows through the headset, so the table is really there. Pinch with your fingers to pick a lamp, or rest your view on it if pinching is hard. It opens in the headset’s own browser, with nothing to install." },
+      specs: { name: "Snap SPECS", short: "Built, waiting for real glasses", line: "See-through glasses, so nobody is shut away in a headset.", state: "Built for Lens Studio, Snap’s own tool. Waiting for its first test on real glasses.", body: "SPECS are glasses you look through. The lamps are drawn on your real table, and the bell comes from the side that’s missed. You pick one with a pinch, with your hand resting in your lap." },
       galaxy: { name: "Samsung Galaxy XR", short: "Opens the Quest version", line: "Opens in the headset’s own browser, like on Quest.", state: "Uses the Quest version. Not tested on one yet.", body: "Galaxy XR has its own Chrome browser, which should open the same version as Quest: your own table, your own hands, nothing to install." },
       metaglasses: { name: "Meta VR Glasses", short: "On sale in the first half of 2027", line: "Light to wear. Look at a lamp and pinch to pick it.", state: "Meta plans to sell them in the first half of 2027. They’re next on our list.", body: "Meta’s next device weighs about 100 grams, with a small pack for your pocket, and it knows where your eyes point. You look at a lamp and pinch: no controller, no reaching. That suits a weak arm." },
     },
@@ -107,7 +107,7 @@ export const en: SiteText = {
   faq: {
     h: "Questions people ask",
     list: [
-      { q: "Is this a treatment?", a: "No, it’s practice, and nobody with neglect has tried it yet. Ask their doctor or therapist before you start." },
+      { q: "Is this a treatment?", a: "No, it’s practice, and nobody knows yet whether it helps in daily life. So far it’s been tested only with simulated players. The first pilot with people who have neglect is in preparation. Ask their doctor or therapist before you start." },
       { q: "What does it cost?", a: "Nothing. Purna is free, and its code is open for anyone to read." },
       { q: "How often should we practise?", a: "Ask their therapist. A round takes a couple of minutes, and short is fine. Stop when they’re tired, and stop for the day if they feel dizzy or unwell." },
       { q: "One hand is weak. Can they still do it?", a: "Yes, one hand is enough. And with Look to pick, in Settings, resting on one for a moment picks it: no tap and no pinch." },
@@ -182,7 +182,7 @@ export const en: SiteText = {
       { t: "Tablet", b: "The easiest to share. Stand it on the table between you." },
       { t: "Laptop or computer", b: "The biggest view. Look around with the mouse, or switch on the camera and turn your head: the table follows. Headphones help you hear where the bell comes from." },
     ],
-    soonH: "Coming soon", soonB: "The Quest and SPECS versions are built, and run in the makers’ own simulators. We’ll call each one ready once we’ve tested it on the real thing.",
+    soonH: "Coming soon", soonB: "The Quest and SPECS versions are built, and the Quest one runs in Meta’s own simulator. We’ll call each one ready once we’ve tested it on the real thing.",
     tryH: "Have a headset already?", tryB: "You can open the early version in the headset’s browser. Please tell us what works and what doesn’t. Don’t use it with someone who has neglect yet.", tryCta: "Open the early version",
     marks: "Meta Quest and Meta VR Glasses are products of Meta. SPECS are made by Snap. Galaxy XR is made by Samsung. Purna isn’t affiliated with or endorsed by any of them.",
     views: { quest: "The headset version, running in a simulated Meta Quest 3, over a photo of a room.", specs: "The glasses version, drawn from its own code. Not a photo through the glasses." },

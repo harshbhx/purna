@@ -32,7 +32,7 @@ Therapists train it with paper "cancellation" sheets: cross out every target on 
 
 ### What the research told us
 
-- **How common it is.** Neglect follows roughly 40% of right-hemisphere strokes ([UEA review](https://ueaeprints.uea.ac.uk/id/eprint/78250/1/Accepted_Manuscript.pdf)).
+- **How common it is.** Neglect follows roughly 40% of right-hemisphere strokes ([Esposito et al., 2021](https://doi.org/10.1016/j.rehab.2020.10.010)).
   - So the left side is the default, and the right side is one setting away.
 - **What it does to a day.** Food left on one side of the plate, words missed, the door frame bumped, and families upset when the person doesn't look at them ([StrokEngine](https://strokengine.ca/en/?p=3486)).
   - So the practice happens at the dining table, the place where it shows most.

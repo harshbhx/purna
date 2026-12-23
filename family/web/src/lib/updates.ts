@@ -3,6 +3,15 @@ export interface Update { day: string; when: string; title: string; items: { t: 
 
 export const UPDATES: Update[] = [
   {
+    day: "2026-12-23", when: "23 December 2026", title: "A check, to compare like with like",
+    items: [
+      { t: "The same kind of table every time.", b: "Practice follows the person, so two rounds are hard to compare. A check never changes: twenty lamps to find, no bell, no hurry." },
+      { t: "Laid side by side.", b: "Every check is a row of dots, from the far left of the table to the far right. As more is found on a side, the bright part grows toward it." },
+      { t: "Every two weeks, or when the therapist asks.", b: "Your page says when it’s a good time for one. Nobody knows yet how much a check moves by chance, and the page says that too." },
+    ],
+    link: { href: "/docs/measures#the-check", words: "What a check is" },
+  },
+  {
     day: "2026-12-23", when: "23 December 2026", title: "Made for every day at home",
     items: [
       { t: "Purna reads aloud.", b: "Neglect can hide half of a line of words. So a voice says each step of a round, in five languages, and never where to look." },
@@ -19,7 +28,7 @@ export const UPDATES: Update[] = [
       { t: "A new page for the family.", b: "This week at a glance, a garden of every round, and a place to tap what you noticed at home today." },
       { t: "A new page for therapists.", b: "What changed, in plain words with the numbers behind them, every search played back, and a progress note ready to copy." },
       { t: "The side they miss, on the first screen.", b: "Left or right, before you press Start." },
-      { t: "The whole round inside a headset.", b: "Choose, learn, look and see your flower without taking it off. Played in Meta’s simulator, not on a real headset yet." },
+      { t: "The whole round inside a headset.", b: "Choose, learn, look and see your flower without taking it off. Played in Meta’s simulator, and waiting for a real headset." },
       { t: "English first.", b: "Spanish, French, Portuguese and Hindi are one tap away, behind the globe." },
       { t: "A black patch is gone.", b: "On rare tables a dark patch could cover a lamp. It can’t any more." },
     ],
@@ -33,7 +42,7 @@ export const UPDATES: Update[] = [
       { t: "Faster on slow phones.", b: "The words come first, and the table settles to what the phone can draw." },
     ],
   },
-  { day: "2026-12-18", when: "18 December 2026", title: "Purna opens in a headset", items: [{ t: "On your own table, in the headset’s browser.", b: "Built for Meta Quest 3 and Android XR, and played in Meta’s simulator. Not tried on a real headset yet." }], link: { href: "/devices", words: "Where Purna runs" } },
+  { day: "2026-12-18", when: "18 December 2026", title: "Purna opens in a headset", items: [{ t: "On your own table, in the headset’s browser.", b: "Built for Meta Quest 3 and Android XR, and played in Meta’s simulator. It’s waiting for its first test on a real headset." }], link: { href: "/devices", words: "Where Purna runs" } },
   {
     day: "2026-12-07", when: "7 December 2026", title: "The hackathon version",
     items: [{ t: "Top 10 of 212 entries.", b: "Purna was entered in Learn AR with SPECS, a contest by Devpost and Snap. That version is kept, whole and working." }, { t: "A one-page report.", b: "Print it, or save it as a PDF, for the next appointment." }],

@@ -5,9 +5,9 @@ order: 1
 description: For stroke physicians, therapists and neuropsychologists. What Purna is, what we ask of you, what's proven and what isn't.
 reviewed: 2026-12-23
 summary:
-  - A practice tool, not a medical device, and not yet tried with patients.
+  - Home practice for spatial neglect that you can follow, search by search.
   - Play a round and see the therapist's page in five minutes.
-  - We ask for your judgement, not an endorsement.
+  - We ask for your judgement, not an endorsement. And the first pilot needs a clinic to lead it.
 related: [therapists, measures, research]
 keywords: clinician doctor neurologist physiotherapist occupational therapist neuropsychologist pilot study evidence aphasia hemianopia
 ---
@@ -18,7 +18,7 @@ A short briefing for stroke physicians, occupational therapists, physiotherapist
 > [!WARNING]
 > **A practice tool, not a medical device**
 >
-> Purna isn't a diagnosis or a treatment, and it hasn't been tried with patients yet. We're asking for your judgement before anyone else's.
+> Purna isn't a diagnosis or a treatment. It's been tested so far only with simulated players. The first pilot with people who have neglect is in preparation, and your judgement can still shape it.
 
 ## Purna in one minute
 
@@ -43,7 +43,7 @@ Any one of these helps:
 
 - **Fifteen minutes.** Try it, then tell us what's useful, what's misleading and what's missing.
 - **A conversation.** Twenty minutes on how you assess and follow neglect, and whether these numbers would help between visits.
-- **A pilot.** A small, ethics-approved study where you work. The outline is on the [Research](research.md#a-pilot-wed-like-to-run) page. We bring the software, help in person or on a call, the data as CSV at any time, and no cost.
+- **The first pilot.** It needs one clinic to lead it: a small study where you work, once your ethics committee has approved it. [The plan](/pilot) is a draft for you to change, and [the thinking behind it](research.md#the-first-pilot) is in The library. We bring the software, free, help in person or on a call, and the data as CSV at any time.
 
 We don't ask you to endorse Purna, recommend it to patients or share any patient data. We won't claim results that a study hasn't shown.
 
@@ -66,18 +66,20 @@ Every reply, and what it changed, is on the [About page](/about#feedback). It's 
 ### Proven so far
 
 - The scoring follows published cancellation-test methods, and hundreds of automated tests check it on every change.
-- With simulated players, not patients, the measures separate a typical search, neglect of the left, neglect of the left of each thing, and neglect of the right, on 200 layouts each. They don't read a missing field without neglect as neglect.
+- With simulated players, each a script with its own way of searching, the measures separate a typical search, neglect of the left, neglect of the left of each thing, and neglect of the right, on 200 layouts each. They don't read a missing field without neglect as neglect.
 - Nothing flashes more than three times a second.
 - Every page passes automated accessibility checks.
 
 ### Not yet known
 
 - How a round feels to a stroke survivor.
-- How real people with hemianopia but no neglect score. Any pilot should include them.
+- How real people with hemianopia but no neglect score. Any study of the measures should include them.
 - Whether Purna's numbers agree with the Bells Test, the Apples Test or the Catherine Bergego Scale.
 - Whether practising with Purna changes anything in daily life.
 
-The full numbers are on [Results so far](results.md), and every source is in [The library](research.md).
+The first pilot asks about the first of these: can people with neglect use Purna safely and comfortably at home? The others need more people than a small pilot has.
+
+The numbers are drawn on [Test results](/results), and written down in full on [Results so far](results.md). Every source is in [The library](research.md).
 
 ## Safety, and who it isn't for
 
@@ -90,6 +92,8 @@ Purna is for adults whose neglect has already been assessed by a clinician. Anyo
 - Your link lets you read, write notes and set the next round. It works for 7 days, and the family can stop it at any time.
 - **Delete everything** removes all of it at once. Details are on the [privacy page](privacy.md).
 
+If your IT or data protection team has questions, send them [Trust](/trust): where the data goes, the risks we've written down, and what isn't solved yet.
+
 ## Questions we'd most like your view on
 
 1. Which of these measures would you look at between visits, and which would you leave out?
@@ -100,4 +104,4 @@ Purna is for adults whose neglect has already been assessed by a clinician. Anyo
 
 ## Get in touch
 
-Write to [harshbhx@gmail.com](mailto:harshbhx@gmail.com). Harsh answers every message. The code is open at [github.com/harshbhx/purna](https://github.com/harshbhx/purna).
+Write to [harshbhx@gmail.com](mailto:harshbhx@gmail.com). Harsh answers every message. If someone else has to say yes, [Purna for partners and funders](/partners) has everything in one place. The code is open at [github.com/harshbhx/purna](https://github.com/harshbhx/purna).

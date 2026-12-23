@@ -85,7 +85,7 @@ There are several, and no single one catches everybody. A good check uses more t
 
 ## Sources
 
-- [University of East Anglia: a review of neglect after a stroke](https://ueaeprints.uea.ac.uk/id/eprint/78250/1/Accepted_Manuscript.pdf). How often it happens.
+- [Esposito, Shekhtman and Chen, 2021: a review of 41 studies](https://doi.org/10.1016/j.rehab.2020.10.010). How often it happens.
 - [StrokEngine](https://strokengine.ca/en/?p=3486) and [Kessler Foundation's guide for families](https://kesslerfoundation.org/guide-spatial-neglect-stroke-survivors-and-family-caregivers). The signs in daily life.
 - [Ota and others, reported in Rorden and others](https://pmc.ncbi.nlm.nih.gov/articles/PMC3358702). The two kinds: one side of space, and one side of each thing.
 - [Protocol of trial NCT04273620](https://cdn.clinicaltrials.gov/large-docs/20/NCT04273620/Prot_SAP_000.pdf). Left-sided neglect is more frequent, more severe and lasts longer.

@@ -50,6 +50,34 @@ On the therapist's page, warm light on the table shows where they faced during t
 - **Fewer to find, bigger jumps.** On Standard there are 6 whole ones a side, so missing one changes that side's score by about 17 points.
 - **Ask the therapist** what the numbers mean for this person.
 
+## When Purna says more, or less
+
+Everybody's rounds go up and down: how they slept, where the lamps happened to stand. So "finding more than at the start" has to clear a bar before either page says it.
+
+- Every day is compared with every later day at the same level, and only one thing counts: which of the two came out higher. Two rounds on one day count as one.
+- Purna says *more* or *less* when chance alone would do that less than 1 time in 20, and only once a second day in a row says the same. That takes at least six days of practice.
+- A harder table never counts as finding less, because one level is never compared with another.
+- When as much is found as before, but more of it without a hint, the page says that instead.
+
+Until then it says "No clear change yet", even when the last few rounds went well. We tried the rule on [simulated families](/results) in whom nothing changed at all, and that page says how often it was still wrong.
+
+**What it can't say:** whether daily life got any easier.
+
+## The check
+
+A round of practice follows the person. The table is new every time, the level goes up and down, and hints help. That's good for practising, and it makes one round hard to lay beside another. So there's a second kind of round, **the check**.
+
+- It's the same kind of table every time: twenty whole lamps among twenty broken ones, on one of four fixed tables. They're used in turn, so nobody learns one by heart.
+- There's no bell, no light and no level. The rule is shown first, every time.
+- It ends when they press **Done**, when everything is found, or after five minutes.
+- Let them do it by themselves. If you sit with them, don't help with this one.
+
+So "4 of 10 on the left" and, two weeks later, "7 of 10 on the left" were asked the same question. Purna suggests the first check after four rounds and one every two weeks after that, which is our choice and not from a study. A therapist can ask for one at any time.
+
+**What it can't say yet:** how much a check moves by itself from one day to the next. Nobody has measured that with people who have neglect. Until someone has, one or two more, or fewer, may be chance.
+
+Practice and checks are never mixed. The chart, "finding more" and the next level come from practice; the checks have their own part on both pages.
+
 ## For therapists: definitions
 
 All positions are in centimetres on the table, with x negative to the left. An item counts as left if x < −3 cm and right if x > 3 cm; nothing is placed in between.
@@ -66,6 +94,8 @@ All positions are in centimetres on the table, with x negative to the left. An i
 | Revisits | Touches on an item already found |
 | Search started | Normalised x of the first whole item found, 2·(x − xmin)/(xmax − xmin) − 1, named by third (left < −⅓ < middle < ⅓ < right). Typical searchers usually start on the left; a start on the far side from the neglected one is among the most sensitive signs of neglect in cancellation tests, sometimes with no omissions at all (Azouvi et al., 2002). Worked out from the session's own events, so older sessions have it too |
 | Time by third | Mean seconds to find an item in the left, centre and right thirds (time since the previous find or the start) |
+| More, less, no clear change | A Mann–Kendall test over days of practice, one level at a time (the seasonal Kendall test of Hirsch and colleagues, 1982, with levels for seasons), corrected for ties. The value is the share found on the neglected side, averaged over the rounds of a day; only rounds at the same level, side, screen and size are compared. *More* or *less* needs \|z\| ≥ 1.96 on two days running. If that is flat, the share found there without a hint is tested the same way, at the same wait. The numbers beside it are the first and the last three rounds at the level where most of it happened |
+| Check | A round with fixed settings: 20 whole and 20 broken lamps of 4.5 cm, no hints, 300 s at most. Its four tables have ten whole and ten broken ones on each side, at the same ten distances from the middle give or take 1.3 cm, half of each near and half far, with the gaps split evenly between left and right. So wherever a search stops, the count is the same on any table, give or take one. For someone practising the right side each table is its own mirror image |
 | Hints | How many first hints (bell and light) and second hints (the sweep of light) |
 | Found before the first hint | Whole items on the neglected side found before any hint came. With the wait and the level kept the same, a rise means more searching there without help |
 | Found after a hint | Whole items on each side found after a hint in that stuck spell, out of all found there; the rest were found on the person's own. A rising share can mean the person waits for the bell instead of searching, even while the totals look fine. Empty for older sessions |
@@ -84,7 +114,7 @@ Every measure is computed the same way whichever side the session is set for, so
 
 ## How we checked the measures
 
-Four scripted searchers played the real Purna engine on 200 table layouts each: one who searches the whole table, one who misses the left of the table, one who misses the left of each thing, and one who misses the right of the table on a session set for the right side. The measures told them apart on every layout. **These are simulated players, not patients.** It shows the arithmetic separates search styles; it says nothing yet about real people. The numbers are on [Results so far](results.md).
+Four scripted searchers played the real Purna engine on 200 table layouts each: one who searches the whole table, one who misses the left of the table, one who misses the left of each thing, and one who misses the right of the table on a session set for the right side. The measures told them apart on every layout. **All four are simulated players,** so this shows that the arithmetic separates search styles, and says nothing yet about real people. The numbers are drawn on [Test results](/results), and written down in full on [Results so far](results.md).
 
 Line halving follows the classic bisection test, where people with left neglect usually mark to the right; on its own it agrees only loosely with cancellation tests, so read it as a trend beside the table, not as a second verdict.
 
@@ -94,4 +124,5 @@ Line halving follows the classic bisection test, where people with left neglect 
 - [Rorden & Karnath, 2010](https://pmc.ncbi.nlm.nih.gov/articles/PMC3129646). The Centre of Cancellation.
 - [Measures of how a search is organised](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4636511/).
 - [Azouvi et al., 2002](https://doi.org/10.1136/jnnp.73.2.160). Where the search starts.
+- [Hirsch, Slack and Smith, 1982](https://doi.org/10.1029/WR018i001p00107). Looking for a trend one season at a time, which is how Purna looks one level at a time.
 - [Bisection in neglect](https://pmc.ncbi.nlm.nih.gov/articles/PMC7718110), and [McIntosh et al., 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5701703).

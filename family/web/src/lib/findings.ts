@@ -3,18 +3,22 @@
 //
 // These are observations about a search on a table, never a diagnosis. The limits below are ours: they're there so that
 // one unlucky round can't make a finding, and they aren't cut-offs from any published test.
-import { fmtDate } from "./format";
-import { answer, playedOn, sessionSide } from "./session";
+import { answer, changeOf, clearChange, ENOUGH, taskOf, waitOf, type Change } from "./change";
+import { practiceOf } from "./checks";
+import { fmtDate, titleCase } from "./format";
+import { playedOn, sessionSide, toCard } from "./session";
 import type { SessionJson } from "./types";
 import { searchStart, thirdOf } from "../../../../Assets/Scripts/Core/Metrics";
-import { NEAR_FIELD, PRESETS } from "../../../../Assets/Scripts/Core/PurnaTypes";
+import { NEAR_FIELD } from "../../../../Assets/Scripts/Core/PurnaTypes";
 import { foundBeforeHint } from "../../../../Assets/Scripts/Core/Report";
 
 type Side = "L" | "R";
 /** Rounds a finding looks at: the last five. Rounds it needs: three. */
 export const RECENT = 5, NEED = 3;
 /** Rounds before the start is compared with now. */
-export const COMPARE = 4;
+export const COMPARE = ENOUGH;
+/** The rule behind everything here that says something has changed (lib/change.ts). */
+const CLEARLY = "Every day is compared with every later one at the same level. Shown when the later day comes out higher so often that chance alone would do it less than 1 time in 20, two days running";
 
 /** The small drawing beside a finding. The words always carry the same numbers. */
 export type Picture =
@@ -82,14 +86,14 @@ function touched(ss: SessionJson[]) {
   return { out, slips };
 }
 
-/** First and latest rounds to compare, three each at most, never the same round in both. Null under four rounds. */
-export function ends(newestFirst: SessionJson[]): { k: number; first: SessionJson[]; now: SessionJson[] } | null {
-  if (newestFirst.length < COMPARE) return null;
-  const k = Math.min(3, Math.floor(newestFirst.length / 2));
-  return { k, first: newestFirst.slice(-k), now: newestFirst.slice(0, k) };
+/** The rounds the first sentence is about: the first and the latest at one level, three each at most and never the same round
+ *  in both. Null under four rounds. */
+export function ends(all: SessionJson[]): { k: number; first: SessionJson[]; now: SessionJson[]; change: Change; /** " at Standard", when they've played more than one level. */ at: string } | null {
+  const practice = practiceOf(all), change = changeOf(practice.map(toCard));
+  if (!change) return null;
+  const of = (ids: string[]) => practice.filter((s) => ids.includes(s.sessionId));
+  return { k: change.k, first: of(change.rounds.first), now: of(change.rounds.last), change, at: change.mixed && change.level ? ` at ${titleCase(change.level)}` : "" };
 }
-/** The same task at both ends: level, and the wait and kind of hint. */
-const sameTask = (ss: SessionJson[]) => new Set(ss.map((s) => `${s.settings.preset} ${s.settings.hintDelayS} ${s.settings.cueMode ?? "both"} ${!!s.settings.adaptiveDelay}`)).size === 1;
 
 /** The order findings are read in: which side and where, what's taken for whole, how the search goes, then what has changed. */
 const ORDER: Finding["id"][] = ["side", "opposite", "both", "everything", "where", "objects", "broken", "start", "start-now", "waiting", "cued", "slower", "alone", "halving", "turns-little", "turns", "tidier", "back", "nothing", "few", "dizzy", "bell", "level", "tired", "screens"];
@@ -97,12 +101,17 @@ const ORDER: Finding["id"][] = ["side", "opposite", "both", "everything", "where
 /** What the sound check found, after "they" or "In the sound check on 5 Dec,". */
 export const bellsPlaced = (c: NonNullable<SessionJson["soundCheck"]>) => `placed ${c.leftCorrect} of ${c.leftTotal} bells on the left and ${c.rightCorrect} of ${c.rightTotal} on the right${c.wrongSide ? `, and heard ${c.wrongSide} on the wrong side` : ""}`;
 
-/** Everything the rounds can say, most useful first. Newest round first in; empty when there are no rounds. */
-export function findings(newestFirst: SessionJson[]): Finding[] {
+/** Everything the rounds of practice can say, most useful first. Newest round first in; empty when there are none. Checks
+ *  are read by themselves (components/clinic/check-part.tsx), but how one felt still counts here. */
+export function findings(every: SessionJson[]): Finding[] {
+  const newestFirst = practiceOf(every);
   const newest = newestFirst[0];
   if (!newest) return [];
   const all = usable(newestFirst), ss = all.slice(0, RECENT), n = ss.length, side = sessionSide(newest), miss = word(side), good = word(other(side));
   const pair = ends(all), out: Finding[] = [], add = (f: Finding) => { out.push(f); };
+  const cards = new Map(all.map((s) => [s, toCard(s)])), oldest = all.slice().reverse();
+  /** A clear change in one number, up or down, and the first and latest rounds that show it. */
+  const clear = (value: (s: SessionJson) => number | null, like: typeof taskOf = taskOf) => clearChange(oldest, (s) => s.startedAt, (s) => like(cards.get(s)!), value);
 
   if (n >= NEED) {
     // Which side things are missed on.
@@ -147,23 +156,26 @@ export function findings(newestFirst: SessionJson[]): Finding[] {
         rule: `Shown when at least two thirds of the last ${RECENT} rounds began in the right third. Never shown for the right side, because people who read from left to right usually start on the left.`,
         term: "cancellation-task", round: away[0].sessionId, picture: { kind: "rounds", marks: known.map((s) => third(s) === "right").reverse() },
       });
-      else if (pair && pair.k === 3) {
-        const left = (x: SessionJson[]) => x.filter((s) => third(s) === "left").length, a = left(pair.first), b = left(pair.now);
-        if (b - a >= 2) add({ id: "start-now", group: "search", title: "Now starts on the left more often", numbers: `In ${a} of the first 3 rounds, and ${b} of the last 3.`, rule: "Shown when at least 2 more of the last 3 rounds began in the left third than of the first 3.", term: "cancellation-task", round: newest.sessionId, picture: { kind: "rounds", marks: all.map((s) => third(s) === "left").reverse() } });
+      else {
+        const c = clear((s) => { const x = third(s); return x === null ? null : x === "left" ? 1 : 0; }), left = (x: SessionJson[]) => x.filter((s) => third(s) === "left").length;
+        if (c && c.way > 0) add({ id: "start-now", group: "search", title: "Now starts on the left more often", numbers: `In ${left(c.first)} of the first ${c.k} rounds, and ${left(c.last)} of the last ${c.k}.`, rule: `${CLEARLY}: here, whether the first find was in the left third of the table.`, term: "cancellation-task", round: newest.sessionId, picture: { kind: "rounds", marks: all.map((s) => third(s) === "left").reverse() } });
       }
     }
 
     // What the hint did.
     const kept = ss.filter((s) => s.near.cuedFinds), cued = (x: SessionJson[], k: Side) => sum(x.map((s) => (k === "R" ? s.near.cuedFinds!.right : s.near.cuedFinds!.left)));
     const foundKept = sum(kept.map((s) => hits(s, side))), after = kept.length ? cued(kept, side) : 0;
-    const both = pair && [...pair.first, ...pair.now].every((s) => s.near.cuedFinds) ? pair : null;
-    const part = (x: SessionJson[]) => ({ cued: cued(x, side), of: sum(x.map((s) => hits(s, side))), share: sum(x.map((s) => hits(s, side))) / Math.max(1, sum(x.map((s) => total(s, side)))) });
-    const [p, q] = both ? [part(both.first), part(both.now)] : [null, null];
-    if (p && q && both && both.k === 3 && p.of >= 4 && q.of >= 4 && q.cued / q.of - p.cued / p.of >= 0.25 && q.share >= p.share - 0.05) add({
-      id: "waiting", group: "search", title: `More of the ${miss} now comes only after a hint`, numbers: `${p.cued} of ${p.of} finds there in the first 3 rounds, ${q.cued} of ${q.of} in the last 3.`,
-      read: "They may be waiting for the hint instead of searching.", rule: "Shown when the share found after a hint rose by 25 points or more from the first 3 rounds to the last 3, while the total found there didn’t fall.",
-      term: "hint", round: most(both.now, (s) => cued([s], side)), picture: { kind: "share", part: q.cued, of: q.of },
-    });
+    const part = (x: SessionJson[]) => ({ cued: cued(x, side), of: sum(x.map((s) => hits(s, side))) });
+    // More of it after a hint, though no less is found.
+    const leans = pair?.change.is !== "less" || pair.change.by === "alone" ? clear((s) => (s.near.cuedFinds && hits(s, side) ? cued([s], side) / hits(s, side) : null), waitOf) : null;
+    if (leans && leans.way > 0) {
+      const p = part(leans.first), q = part(leans.last);
+      add({
+        id: "waiting", group: "search", title: `More of the ${miss} now comes only after a hint`, numbers: `${p.cued} of ${p.of} finds there in the first ${leans.k} rounds, ${q.cued} of ${q.of} in the last ${leans.k}.`,
+        read: "They may be waiting for the hint instead of searching.", rule: `${CLEARLY}: here, the share of finds that came after a hint, with the same wait for it, while the total found there isn’t falling.`,
+        term: "hint", round: most(leans.last, (s) => cued([s], side)), picture: { kind: "share", part: q.cued, of: q.of },
+      });
+    }
     else if (kept.length >= NEED && after >= 3 && after / foundKept >= 0.2) {
       const b = kept.map(foundBeforeHint).filter((x) => x !== null), alone = b.length === kept.length ? ` Before the first hint of a round: ${sum(b.map((x) => x.found))} of ${sum(b.map((x) => x.total))}.` : "";
       add({
@@ -172,12 +184,12 @@ export function findings(newestFirst: SessionJson[]): Finding[] {
         rule: `Shown when at least 3 finds on the side they miss, and at least a fifth of them, came after a hint in the last ${RECENT} rounds.`, term: "hint", round: most(kept, (s) => cued([s], side)), picture: { kind: "share", part: after, of: foundKept },
       });
     }
-    if (pair && sameTask([...pair.first, ...pair.now])) {
-      const b = (x: SessionJson[]) => { const y = x.map(foundBeforeHint).filter((v) => v !== null); return y.length === x.length ? { found: sum(y.map((v) => v.found)), of: sum(y.map((v) => v.total)) } : null; };
-      const a = b(pair.first), c = b(pair.now);
-      if (a && c && c.found / c.of - a.found / a.of >= 0.2 && c.found - a.found >= 3) add({
-        id: "alone", group: "search", title: `Finds more of the ${miss} before any hint`, numbers: `${a.found} of ${a.of} in the first ${pair.k} rounds, ${c.found} of ${c.of} in the last ${pair.k}, at the same level with the same wait.`,
-        rule: "Shown when at least 3 more, and 20 points more, were found there before the first hint in the latest rounds than in the first ones, and the level, the wait and the kind of hint were the same.", term: "hint", round: newest.sessionId, picture: { kind: "change", from: (a.found / a.of) * 100, to: (c.found / c.of) * 100, unit: "%", max: 100 },
+    const own = clear((s) => { const c = cards.get(s)!; return typeof c.alone === "number" && total(s, side) ? c.alone / total(s, side) : null; }, waitOf);
+    if (own && own.way > 0) {
+      const count = (x: SessionJson[]) => ({ found: sum(x.map((s) => cards.get(s)!.alone ?? 0)), of: sum(x.map((s) => total(s, side))) }), a = count(own.first), c = count(own.last);
+      add({
+        id: "alone", group: "search", title: `Finds more of the ${miss} without a hint`, numbers: `${a.found} of ${a.of} in the first ${own.k} rounds, ${c.found} of ${c.of} in the last ${own.k}, at the same level with the same wait.`,
+        rule: `${CLEARLY}: here, how many on that side were found without a hint, with the same wait for it.`, term: "hint", round: newest.sessionId, picture: { kind: "change", from: (a.found / a.of) * 100, to: (c.found / c.of) * 100, unit: "%", max: 100 },
       });
     }
 
@@ -221,60 +233,46 @@ export function findings(newestFirst: SessionJson[]): Finding[] {
     term: "line-halving", picture: { kind: "line", pct: dev },
   });
 
-  if (pair && new Set([...pair.first, ...pair.now].map(playedOn)).size === 1) {
-    const deg = (s: SessionJson) => (side === "R" ? s.head.maxRightDeg : s.head.maxLeftDeg), a = mean(pair.first.map(deg)), b = mean(pair.now.map(deg)), hand = playedOn(newest) === "browser" ? " On a screen it’s the view that turns, moved by hand." : "";
-    if (b - a >= 8) add({ id: "turns", group: "search", title: `Turns further to the ${miss}`, numbers: `Up to ${Math.round(a)}° in the first ${pair.k} rounds, ${Math.round(b)}° in the last ${pair.k}.`, rule: `Shown when the furthest turn to that side grew by 8° or more.${hand}`, term: "head-turn", round: newest.sessionId, picture: { kind: "change", from: a, to: b, unit: "°", max: 45 } });
+  if (pair) {
+    const deg = (s: SessionJson) => (side === "R" ? s.head.maxRightDeg : s.head.maxLeftDeg), hand = playedOn(newest) === "browser" ? " On a screen it’s the view that turns, moved by hand." : "";
+    const further = clear(deg), a = further ? mean(further.first.map(deg)) : 0, b = further ? mean(further.last.map(deg)) : 0;
+    if (further && b - a >= 5) add({ id: "turns", group: "search", title: `Turns further to the ${miss}`, numbers: `Up to ${Math.round(a)}° in the first ${further.k} rounds, ${Math.round(b)}° in the last ${further.k}.`, rule: `${CLEARLY}, and the furthest turn to that side grew by 5° or more.${hand}`, term: "head-turn", round: newest.sessionId, picture: { kind: "change", from: a, to: b, unit: "°", max: 45 } });
     const near = all.slice(0, 3);
     if (near.every((s) => deg(s) <= 6)) add({ id: "turns-little", group: "search", title: `Hardly turns to the ${miss}`, numbers: `At most ${Math.round(Math.max(...near.map(deg)))}° in each of the last 3 rounds. The end of the table is at about 25°.`, rule: `Shown when none of the last 3 rounds had a turn of more than 6° to that side.${hand}`, term: "head-turn", round: newest.sessionId });
-  }
-  if (pair) {
-    const r = (x: SessionJson[]) => x.map((s) => s.near.bestR).filter((v): v is number => v !== null), a = r(pair.first), b = r(pair.now);
-    if (a.length >= 2 && b.length >= 2 && mean(b) - mean(a) >= 0.2) add({ id: "tidier", group: "search", title: "Searches in a tidier order", numbers: `${mean(a).toFixed(2)} in the first ${pair.k} rounds, ${mean(b).toFixed(2)} in the last ${pair.k}, where 0 is scattered and 1 is row by row.`, rule: "Shown when best r, how closely the order of finds follows their place on the table, rose by 0.2 or more.", term: "best-r", round: newest.sessionId, picture: { kind: "change", from: mean(a), to: mean(b), unit: "", max: 1 } });
+    const tidy = clear((s) => s.near.bestR), r = (x: SessionJson[]) => mean(x.map((s) => s.near.bestR!));
+    if (tidy && r(tidy.last) - r(tidy.first) >= 0.1) add({ id: "tidier", group: "search", title: "Searches in a tidier order", numbers: `${r(tidy.first).toFixed(2)} in the first ${tidy.k} rounds, ${r(tidy.last).toFixed(2)} in the last ${tidy.k}, where 0 is scattered and 1 is row by row.`, rule: `${CLEARLY}: here, best r, how closely the order of finds follows their place on the table, by 0.1 or more.`, term: "best-r", round: newest.sessionId, picture: { kind: "change", from: r(tidy.first), to: r(tidy.last), unit: "", max: 1 } });
   }
   if (n >= NEED && !out.length) add({ id: "nothing", group: "search", title: "Nothing stands out", numbers: `None of the rules found a pattern in ${last(n)}. Every number is at the end of this page.`, rule: "Shown when no other finding is.", round: newest.sessionId });
 
   // What to keep in mind.
   if (newestFirst.length < COMPARE) add({ id: "few", group: "care", title: "Too few rounds to say much yet", numbers: `${newestFirst.length} of ${COMPARE} rounds before Purna compares the start with now.${n < NEED ? ` Findings start at ${NEED}.` : ""}`, rule: "One round says little about a person: tiredness, mood and the day all play a part." });
-  const recent = newestFirst.slice(0, RECENT), dizzy = recent.filter((s) => s.comfort === "dizzy"), tired = recent.filter((s) => s.comfort === "tired"), on = (x: SessionJson[]) => x.map((s) => fmtDate(s.startedAt)).reverse().join(" and ");
+  const recent = every.slice(0, RECENT), dizzy = recent.filter((s) => s.comfort === "dizzy"), tired = recent.filter((s) => s.comfort === "tired"), on = (x: SessionJson[]) => x.map((s) => fmtDate(s.startedAt)).reverse().join(" and ");
   if (dizzy.length) add({ id: "dizzy", group: "care", title: `Felt dizzy ${recent[0].comfort === "dizzy" ? "in the latest round" : "in a recent round"}`, numbers: `${times(dizzy.length)[0].toUpperCase()}${times(dizzy.length).slice(1)} in the last ${recent.length} rounds: ${on(dizzy)}.`, read: "Purna told them to stop for the day, and suggests an easy round next.", rule: `Shown when any of the last ${RECENT} rounds ended with “Dizzy”.`, term: "comfort-check", round: dizzy[0].sessionId });
   if (tired.length >= 2) add({ id: "tired", group: "care", title: "Often tired afterwards", numbers: `${tired.length} of the last ${recent.length} rounds: ${on(tired)}.`, read: "Tiredness lowers scores. You can leave those rounds out of the chart.", rule: `Shown when at least 2 of the last ${RECENT} rounds ended with “Tired”.`, term: "post-stroke-fatigue", round: tired[0].sessionId });
-  const heard = newestFirst.find((s) => s.soundCheck), c = heard?.soundCheck;
+  const heard = every.find((s) => s.soundCheck), c = heard?.soundCheck;
   if (heard && c && c.suggested === "light") add({ id: "bell", group: "care", title: "A bell may point the wrong way", numbers: `In the sound check on ${fmtDate(heard.startedAt)}, ${bellsPlaced(c)}.`, read: (newest.settings.cueMode ?? "both") === "light" ? "Hints are light alone, as the check suggests." : "The latest round still used the bell. Light alone may suit them better.", rule: "Shown when fewer than 2 of 3 bells were placed right on either side, or one from the side they miss was heard on the other.", term: "hint" });
-  if (pair) {
-    const name = (x: SessionJson[]) => [...new Set(x.map((s) => s.settings.preset))].map((v) => v[0].toUpperCase() + v.slice(1)).reverse().join(" and "), a = name(pair.first), b = name(pair.now);
-    if (a !== b) add({ id: "level", group: "care", title: "The level changed", numbers: `${a} in the first ${pair.k} rounds, ${b} in the last ${pair.k}.`, read: "The first and the latest rounds aren’t the same task, so compare them with care.", rule: "Shown when the first and the latest rounds weren’t all at the same level." });
-  }
+  const levels = new Map<string, number>();
+  oldest.forEach((s) => levels.set(s.settings.preset, (levels.get(s.settings.preset) ?? 0) + 1));
+  if (levels.size > 1) add({ id: "level", group: "care", title: "The level changed", numbers: `${[...levels].map(([l, k]) => `${k} ${k === 1 ? "round" : "rounds"} at ${titleCase(l)}`).join(", ")}.`, read: "Purna only compares rounds at the same level, so a harder table never counts as finding less. In the charts, compare like with like yourself.", rule: "Shown when the rounds weren’t all at the same level." });
   const where = new Map<string, number>();
   newestFirst.forEach((s) => { const w = { browser: "on a screen", headset: "in a headset", glasses: "on glasses" }[playedOn(s)]; where.set(w, (where.get(w) ?? 0) + 1); });
   if (where.size > 1) add({ id: "screens", group: "care", title: "Played on more than one kind of screen", numbers: `${[...where].map(([w, k]) => `${k} ${w}`).join(", ")}.`, read: "How much of the table is in view, and what turning means, differ. Compare like with like.", rule: "Shown when the rounds weren’t all played the same way." });
   return out.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
 }
 
-/** How hard the table is: how many whole ones stand on it. */
-const load = (ss: SessionJson[]) => mean(ss.map((s) => PRESETS[s.settings.preset]?.near ?? 12));
-
 /**
- * The first sentence of someone's page. It's `answer` (lib/session.ts), except when that would miss the point: when the
- * two ends weren't the same level, or when nearly everything is found and something else stands out.
+ * The first sentence of someone's page. It's `answer` (lib/change.ts), except when that would miss the point: when nearly
+ * everything is found on both sides and something else stands out.
  */
-export function headline(newestFirst: SessionJson[], name: string): { line: string; why: string } {
-  const said = answer(newestFirst, name), pair = ends(newestFirst);
+export function headline(all: SessionJson[]): { line: string; why: string } {
+  const newestFirst = practiceOf(all), said = answer(newestFirst), pair = ends(newestFirst);
   if (!pair) return said;
   const side = sessionSide(newestFirst[0]), share = (ss: SessionJson[], x: Side) => sum(ss.map((s) => hits(s, x))) / Math.max(1, sum(ss.map((s) => total(s, x))));
-  const top = ([side, other(side)] as Side[]).every((x) => share(pair.first, x) >= 0.9 && share(pair.now, x) >= 0.9);
-  if (top) {
-    const f = findings(newestFirst), whole = ([side, other(side)] as Side[]).every((x) => share(pair.first, x) === 1 && share(pair.now, x) === 1), lead = `Finds ${whole ? "" : "nearly "}everything on both sides`;
-    const objects = f.find((x) => x.id === "objects"), slower = f.find((x) => x.id === "slower");
-    if (objects) return { line: `${lead}, but ${objects.title[0].toLowerCase()}${objects.title.slice(1)}.`, why: "The score for each side can’t show that. The findings below do." };
-    if (slower) return { line: `${lead}, but takes longer on the ${/on the (left|right)/.exec(slower.title)![1]}.`, why: "Scores at the top can’t show change. The time each find takes can, and so can a harder level." };
-  }
-  const a = load(pair.first), b = load(pair.now), before = share(pair.first, side), now = share(pair.now, side);
-  if (a === b || (before >= 0.995 && now >= 0.995)) return said;
-  const harder = b > a, better = now > before, pct = (v: number) => `${Math.round(v * 100)}%`, clear = /^Finding (more|less)/.test(said.line);
-  if (!clear) return { line: said.line, why: harder ? "The level went up in between, so the same score may already be a step forward." : "The level went down in between, so the same score may mean less than it did." };
-  if (harder === better) return { line: said.line, why: `And the level is ${harder ? "harder" : "easier"} than at the start, so the table doesn’t explain it. It says nothing yet about daily life.` };
-  return {
-    line: `Not a fair comparison yet: ${pct(before)} found on the ${word(side)} in the first ${pair.k} rounds, ${pct(now)} in the last ${pair.k}.`,
-    why: `The level went ${harder ? "up" : "down"} in between, so ${harder ? "a lower score may only mean a harder table" : "a higher score may only mean an easier table"}.`,
-  };
+  const both = ([side, other(side)] as Side[]).flatMap((x) => [share(pair.first, x), share(pair.now, x)]);
+  if (both.some((v) => v < 0.9)) return said;
+  const f = findings(newestFirst), lead = `Finds ${both.every((v) => v === 1) ? "" : "nearly "}everything on both sides`;
+  const objects = f.find((x) => x.id === "objects"), slower = f.find((x) => x.id === "slower");
+  if (objects) return { line: `${lead}, but ${objects.title[0].toLowerCase()}${objects.title.slice(1)}.`, why: "The score for each side can’t show that. The findings below do." };
+  if (slower) return { line: `${lead}, but takes longer on the ${/on the (left|right)/.exec(slower.title)![1]}.`, why: "Scores at the top can’t show change. The time each find takes can, and so can a harder level." };
+  return said;
 }

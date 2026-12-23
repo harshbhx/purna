@@ -51,6 +51,8 @@ function round(w: Want = {}): SessionJson {
 /** `n` rounds alike, or a list oldest first; newest first out, as the API sends them. */
 const rounds = (n: number, w: Want = {}) => Array.from({ length: n }, () => round(w)).reverse();
 const story = (...ws: Want[]) => ws.map(round).reverse();
+/** The same round on five days: enough of them, before and after, for a change to be clear. */
+const before = (w: Want): Want[] => Array.from({ length: 5 }, () => w);
 const ids = (ss: SessionJson[]) => findings(ss).map((f) => f.id);
 const one = (ss: SessionJson[], id: Finding["id"]) => findings(ss).find((f) => f.id === id);
 
@@ -125,7 +127,7 @@ describe("where the search starts", () => {
     expect(ids(rounds(5, { side: "R", right: 3, start: "right" }))).not.toContain("start");
   });
   it("notices when starts move to the left", () => {
-    expect(one(story({ start: "right" }, { start: "right" }, { start: "right" }, { start: "left" }, { start: "left" }, { start: "left" }), "start-now")!.numbers).toBe("In 0 of the first 3 rounds, and 3 of the last 3.");
+    expect(one(story(...before({ start: "right" }), ...before({ start: "left" })), "start-now")!.numbers).toBe("In 0 of the first 3 rounds, and 3 of the last 3.");
   });
 });
 
@@ -138,17 +140,17 @@ describe("what the hint did", () => {
     expect(ids(rounds(5, { left: 4 }))).not.toContain("cued");
   });
   it("wonders whether they wait for it, when the share rises and the total doesn't fall", () => {
-    const wait = story({}, {}, {}, { cuedLeft: 3 }, { cuedLeft: 3 }, { cuedLeft: 3 });
+    const wait = story(...before({}), ...before({ cuedLeft: 3 }));
     expect(one(wait, "waiting")!.numbers).toBe("0 of 18 finds there in the first 3 rounds, 9 of 18 in the last 3.");
     expect(one(wait, "waiting")!.read).toMatch(/^They may be/);
     expect(ids(wait)).not.toContain("cued");
-    expect(ids(story({}, {}, {}, { left: 3, cuedLeft: 2 }, { left: 3, cuedLeft: 2 }, { left: 3, cuedLeft: 2 }))).not.toContain("waiting");
+    expect(ids(story(...before({}), ...before({ left: 3, cuedLeft: 2 })))).not.toContain("waiting");
   });
-  it("sees more found before any hint, but only at the same level with the same wait", () => {
-    const better: Want[] = [{ left: 2 }, { left: 2 }, { left: 2 }, { left: 6 }, { left: 6 }, { left: 6 }];
+  it("sees more found without a hint, but only at the same level with the same wait", () => {
+    const better: Want[] = [...before({ left: 2 }), ...before({ left: 6 })];
     expect(one(story(...better), "alone")!.numbers).toBe("6 of 18 in the first 3 rounds, 18 of 18 in the last 3, at the same level with the same wait.");
-    expect(ids(story(...better.map((w, i) => ({ ...w, wait: i < 3 ? 6 : 10 }))))).not.toContain("alone");
-    expect(ids(story(...better.map((w, i) => ({ ...w, level: i < 3 ? ("easy" as const) : ("standard" as const) }))))).not.toContain("alone");
+    expect(ids(story(...better.map((w, i) => ({ ...w, wait: i < 5 ? 6 : 10 }))))).not.toContain("alone");
+    expect(ids(story(...better.map((w, i) => ({ ...w, level: i < 5 ? ("easy" as const) : ("standard" as const) }))))).not.toContain("alone");
   });
   it("says nothing about hints for older rounds that didn't keep it", () => {
     const old = rounds(5, { left: 4, cuedLeft: 2 }).map((s) => ({ ...s, near: { ...s.near, cuedFinds: undefined } }));
@@ -215,15 +217,15 @@ describe("line halving", () => {
 
 describe("turning, order and going back", () => {
   it("compares turning only between rounds played the same way", () => {
-    const more: Want[] = [{ turnL: 9 }, { turnL: 10 }, { turnL: 8 }, { turnL: 24 }, { turnL: 26 }, { turnL: 25 }];
+    const more: Want[] = [9, 10, 8, 9, 10, 24, 26, 25, 24, 26].map((turnL) => ({ turnL }));
     expect(one(story(...more), "turns")!.numbers).toBe("Up to 9° in the first 3 rounds, 25° in the last 3.");
     expect(one(story(...more), "turns")!.rule).toContain("moved by hand");
-    expect(ids(story(...more.map((w, i) => ({ ...w, on: i < 3 ? "0.1.0-web" : "0.1.0-webxr" }))))).not.toContain("turns");
+    expect(ids(story(...more.map((w, i) => ({ ...w, on: i < 5 ? "0.1.0-web" : "0.1.0-webxr" }))))).not.toContain("turns");
     expect(one(rounds(4, { turnL: 4, left: 2 }), "turns-little")!.numbers).toMatch(/^At most 4° in each of the last 3 rounds/);
     expect(one(rounds(4, { turnR: 4, right: 2, side: "R" }), "turns-little")!.title).toBe("Hardly turns to the right");
   });
   it("sees a tidier order and going back to ones already found", () => {
-    expect(one(story({ tidy: 0.4 }, { tidy: 0.5 }, { tidy: 0.45 }, { tidy: 0.8 }, { tidy: 0.9 }, { tidy: 0.85 }), "tidier")!.numbers).toMatch(/^0\.45 in the first 3 rounds, 0\.85 in the last 3/);
+    expect(one(story(...[0.4, 0.5, 0.45, 0.4, 0.5, 0.8, 0.9, 0.85, 0.8, 0.9].map((tidy) => ({ tidy }))), "tidier")!.numbers).toMatch(/^0\.45 in the first 3 rounds, 0\.85 in the last 3/);
     expect(one(rounds(3, { back: 3 }), "back")!.numbers).toBe("9 times in the last 3 rounds.");
     expect(ids(rounds(3, { back: 1 }))).not.toContain("back");
   });
@@ -238,7 +240,7 @@ describe("what to keep in mind", () => {
     const check = { leftCorrect: 1, leftTotal: 3, rightCorrect: 3, rightTotal: 3, wrongSide: 2, missed: 0, suggested: "light" as const };
     expect(one(story({ check }, {}, {}), "bell")!.read).toMatch(/^The latest round still used the bell/);
     expect(one(story({ check, cue: "light" }, { cue: "light" }, { cue: "light" }), "bell")!.read).toMatch(/^Hints are light alone/);
-    expect(one(story({ level: "easy" }, { level: "easy" }, {}, {}), "level")!.numbers).toBe("Easy in the first 2 rounds, Standard in the last 2.");
+    expect(one(story({ level: "easy" }, { level: "easy" }, {}, {}), "level")!.numbers).toBe("2 rounds at Easy, 2 rounds at Standard.");
     expect(one(story({ on: "0.1.0" }, {}, {}, {}), "screens")!.numbers).toBe("3 on a screen, 1 on glasses.");
   });
 });
@@ -269,19 +271,18 @@ describe("the words", () => {
 });
 
 describe("the first sentence", () => {
-  const by = (id: string) => headline((clinicJson as unknown as ExampleClinic).people.find((p) => p.id === id)!.sessions, "They");
+  const by = (id: string) => headline((clinicJson as unknown as ExampleClinic).people.find((p) => p.id === id)!.sessions);
   it("says what matters for each example person", () => {
     expect(by("papa").line).toBe("Finding more on the left: 28% in the first 3 rounds, 78% in the last 3.");
-    expect(by("rosa").line).toBe("Not a fair comparison yet: 83% found on the right in the first 3 rounds, 61% in the last 3.");
+    expect(by("rosa").line).toBe("No clear change on the right at Standard yet: 75% in the first 2 rounds, 58% in the last 2.");
     expect(by("tom").line).toBe("Finds nearly everything on both sides, but takes things broken on their left for whole.");
     expect(by("jean").line).toBe("Finds everything on both sides, but takes longer on the left.");
   });
-  it("weighs a change of level", () => {
-    const step = (a: Want, b: Want) => headline(story(a, a, a, b, b, b), "They");
-    expect(step({ level: "easy", of: 4, left: 2 }, { left: 5 })).toMatchObject({ line: "Finding more on the left: 50% in the first 3 rounds, 83% in the last 3.", why: expect.stringContaining("the level is harder than at the start") });
-    expect(step({ left: 5 }, { level: "easy", of: 4, left: 4 }).line).toMatch(/^Finding more|^Not a fair/);
-    expect(step({ left: 2 }, { level: "easy", of: 4, left: 3 }).why).toContain("a higher score may only mean an easier table");
-    expect(step({ level: "easy", of: 4, left: 2 }, { left: 3 }).why).toContain("may already be a step forward");
-    expect(headline(rounds(2, { left: 3 }), "They").why).toBe("2 of 4 rounds before Purna compares the start with now.");
+  it("says a change is nothing to go by when it could be chance, and when there are too few rounds", () => {
+    // Three days and three days: better, but not yet enough to say so. Five and five are.
+    expect(headline(story({ left: 2 }, { left: 2 }, { left: 2 }, { left: 5 }, { left: 5 }, { left: 5 })).line).toBe("No clear change on the left yet: 33% in the first 3 rounds, 83% in the last 3.");
+    expect(headline(story(...before({ left: 2 }), ...before({ left: 5 }))).line).toBe("Finding more on the left: 33% in the first 3 rounds, 83% in the last 3.");
+    expect(headline(rounds(2, { left: 3 })).why).toBe("2 of 4 rounds before Purna compares the start with now.");
   });
+
 });

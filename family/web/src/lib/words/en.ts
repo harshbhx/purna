@@ -73,6 +73,15 @@ export const EN = {
   },
   newNote: "A note from the therapist", allNotes: "All notes",
 
+  // The check, on Today and under Rounds
+  check: {
+    h: "The check", b: "The same kind of table every time, with no bell, so one can be laid beside the next. Let them do it by themselves.", start: "Start a check",
+    first: "A good moment for the first one is after a few rounds of practice.", from: (day: string) => `The next one is worth doing from ${day}.`, due: "It’s time for the next one.",
+    key: "Each dot is a whole lamp, from the far left of the table to the far right. The bright ones were found.",
+    chance: "A small change can be chance. Nobody knows yet how much a check moves by itself.",
+    latest: "The latest check", planned: "The therapist asked for a check next.", today: "It’s a good time for a check, too.",
+  },
+
   // Rounds
   rounds: {
     h: "Rounds", since: (n: number, when: string) => (n === 1 ? "One round so far." : `${n} rounds since ${when}.`),
@@ -85,15 +94,17 @@ export const EN = {
       same: (side: "L" | "R") => `No clear change on the ${side === "R" ? "right" : "left"} yet.`,
       more: (side: "L" | "R") => `Finding more on the ${side === "R" ? "right" : "left"} than at the start.`,
       less: (side: "L" | "R") => `Finding less on the ${side === "R" ? "right" : "left"} than at the start.`,
+      alone: (side: "L" | "R") => `Finding more on the ${side === "R" ? "right" : "left"} without a hint.`,
     },
     counts: (a: number, aOf: number, b: number, bOf: number, k: number) => `${a} of ${aOf} in the first ${DAYS[k]} rounds, ${b} of ${bOf} in the last ${DAYS[k]}.`,
+    alone: (a: number, aOf: number, b: number, bOf: number, k: number) => `Without a hint: ${a} of ${aOf} in the first ${DAYS[k]} rounds, ${b} of ${bOf} in the last ${DAYS[k]}.`,
     why: {
       all: () => "Rounds this good can’t show a change. A harder level can, if the therapist agrees.",
-      same: (name: string) => `${name}’s rounds go up and down about this much anyway, so it may be chance.`,
+      same: (name: string) => `${name}’s rounds go up and down by themselves, so Purna waits until it’s clear.`,
       more: (name: string) => `That’s more than ${name}’s usual ups and downs. It doesn’t say anything yet about daily life.`,
-      less: (name: string) => `That’s more than ${name}’s usual ups and downs. Being tired can do that, and so can a harder level. If it goes on, tell the therapist. If it came on suddenly, call their doctor.`,
+      less: (name: string) => `That’s more than ${name}’s usual ups and downs. Being tired can do that. If it goes on, tell the therapist. If it came on suddenly, call their doctor.`,
     },
-    mixed: "The rounds weren’t all at the same level, so take this with care.",
+    mixed: "Only rounds at the same level are compared.",
     chart: "Found in each round", missed: (side: "L" | "R") => `${side === "R" ? "Right" : "Left"}, the side they miss`,
     all: "All", half: "Half", none: "None",
     band: (name: string) => `${name}’s usual ups and downs`,
@@ -172,7 +183,7 @@ export const linesEn = (s: SessionJson, right: boolean): { label: string; value:
 
 export const PLAY_EN: PlayText = {
   table: "The table. The left and right arrow keys look around, up and down pick a lamp, Enter lights it, and P pauses.",
-  whole: "Whole", done: "Done", broken: (s) => `Broken on the ${side(s, "left", "right")}`,
+  whole: "Whole", done: "Found", broken: (s) => `Broken on the ${side(s, "left", "right")}`,
   h: { lamps: "Find the whole lamps.", flowers: "Find the whole daisies.", cups: "Find the whole cups.", apples: "Find the whole apples.", biscuits: "Find the whole biscuits." },
   lede: "Light every whole lamp and leave the broken ones. Look on both sides of the table.", ledeOther: "Tap every whole one and leave the rest. Look on both sides of the table.",
   onTable: "On the table", sideH: "The side they miss", left: "Left", right: "Right",
@@ -202,6 +213,14 @@ export const PLAY_EN: PlayText = {
   seeH: "Where you looked", seeLine: "The line is your search, in order.", seeMissed: "The rings are the ones still waiting.", replay: "Play it back", again: "Another round", therapist: "Show a therapist", numbers: "All the numbers",
   private: "Nothing has left this browser.",
   share: "Send the flower", shareLine: (n) => (n ? `${n}’s flower from today’s round.` : "The flower from today’s round."), shared: "Saved as a picture.",
+  check: {
+    h: "Time for a check.", lede: "Light every whole lamp, as usual. This time no bell rings. Press Done when you think you’ve found them all.",
+    beside: "Sitting with them? Let them do this one by themselves, so it can be laid beside the last.",
+    start: "Start the check", asked: "Your therapist asked for this check.", usual: "Play a usual round instead",
+    first: "Light every whole lamp. Press Done when you’ve finished.", done: "Done",
+    before: (day, l, lt, r, rt) => `The check on ${day}: ${l} of ${lt} on the left, ${r} of ${rt} on the right.`,
+    chance: "A small change can be chance.", alone: "The next check can be laid beside this one. Two weeks is a good gap.",
+  },
   saveH: "Keep this flower", saveB: "Make a private page for the whole family. Every round is saved there, on any phone, and you don’t need an account.", saveName: "What does the family call you?", saveNamePh: "Dad", save: "Save it on a new page", saving: "Saving…",
   saveTo: (n) => `Save it on ${n}’s page`, saved: (n) => `It’s on ${n}’s page.`, kept: (n) => (n ? `Kept on this device for now. It goes to ${n}’s page when you’re back online.` : "Kept on this device for now. It goes to the family’s page when you’re back online."), open: "Open the page", saveFail: "That didn’t save. Check your connection and try again.",
 };

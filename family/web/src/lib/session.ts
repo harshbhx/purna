@@ -2,6 +2,8 @@
 import { fix, pct, titleCase } from "./format";
 import type { SessionCard, SessionJson } from "./types";
 import { absoluteCoc, searchStart, thirdOf } from "../../../../Assets/Scripts/Core/Metrics";
+import { petalsOf } from "../../../src/lib/petals";
+import { foundAlone, playedWith, type PlayedOn } from "../../../src/lib/round";
 import { NEAR_FIELD } from "../../../../Assets/Scripts/Core/PurnaTypes";
 import { findsAfterHint, foundBeforeHint } from "../../../../Assets/Scripts/Core/Report";
 
@@ -17,14 +19,9 @@ export function savePlayed(s: SessionJson, replaceFirst: boolean): void {
   } catch { /* private mode */ }
 }
 
-/**
- * Where a round was played. Glasses and headsets follow the head; on a screen the view is turned by hand, so its angles
- * say how far someone looked along the table, not how far they turned their head. The browser pages mark their rounds
- * with an ending on the version: `-web` on /play, `-web-head` there when the camera turned the view with their head (the
- * view goes a little further than the head did), and `-webxr` on /xr.
- */
-export type PlayedOn = "glasses" | "headset" | "browser";
-export const playedOn = (s: SessionJson): PlayedOn => (s.lensVersion.endsWith("-webxr") ? "headset" : /-web(-head)?$/.test(s.lensVersion) ? "browser" : "glasses");
+export type { PlayedOn };
+/** Where a round was played (src/lib/round.ts). */
+export const playedOn = (s: SessionJson): PlayedOn => playedWith(s.lensVersion);
 const PLAYED_ON: Record<PlayedOn, string> = { glasses: "Glasses", headset: "A headset, in its browser", browser: "A screen, in the browser (the view was turned by hand)" };
 export const playedOnWords = (s: SessionJson): string =>
   s.lensVersion.endsWith("-web-head") ? "A screen, in the browser (the view followed their head, through the camera)" : PLAYED_ON[playedOn(s)];
@@ -46,6 +43,9 @@ export function startWords(s: SessionJson): string | null {
   return `${third[0].toUpperCase()}${third.slice(1)} third (${x.toFixed(2)})${away ? ", away from the neglected side" : ""}`;
 }
 
+/** What kind of round it was, in a word or two: its level, or a check and its table. */
+export const levelWords = (s: SessionJson): string => (s.settings.check ? `Check, table ${s.settings.check}` : titleCase(s.settings.preset));
+
 /** The neglected side a session was set for; sessions from before the setting are left. */
 export const sessionSide = (s: SessionJson): "L" | "R" => (s.settings?.side === "R" ? "R" : "L");
 /** The patient's side: the newest session's. */
@@ -56,13 +56,16 @@ export const patientSide = (newestFirst: { side?: "L" | "R" }[] | SessionJson[])
   return (first as { side?: "L" | "R" }).side === "R" ? "R" : "L";
 };
 
+/** A round as the server lists it, from the round itself. */
 export function toCard(s: SessionJson): SessionCard {
   const n = s.near;
   return {
     id: s.sessionId, startedAt: s.startedAt, preset: s.settings.preset, summary: s.summary,
     leftHits: n.leftHits, leftTotal: n.leftTotal, rightHits: n.rightHits, rightTotal: n.rightTotal,
     leftPct: n.leftTotal ? n.leftHits / n.leftTotal : null, rightPct: n.rightTotal ? n.rightHits / n.rightTotal : null,
-    coc: n.coc, hints: s.cues.hint1 + s.cues.hint2, hintDelayS: s.settings.hintDelayS, maxLeftDeg: s.head.maxLeftDeg, endedBy: n.endedBy, side: sessionSide(s), maxRightDeg: s.head.maxRightDeg, comfort: s.comfort ?? null, check: s.settings.check ?? null,
+    coc: n.coc, hints: s.cues.hint1 + s.cues.hint2, hintDelayS: s.settings.hintDelayS, maxLeftDeg: s.head.maxLeftDeg, endedBy: n.endedBy, side: sessionSide(s), maxRightDeg: s.head.maxRightDeg, comfort: s.comfort ?? null, check: s.settings.check ?? null, petals: petalsOf(n),
+    alone: foundAlone({ side: s.settings.side, check: s.settings.check, leftHits: n.leftHits, rightHits: n.rightHits, cuedLeft: n.cuedFinds?.left, cuedRight: n.cuedFinds?.right }),
+    on: playedOn(s), large: !!s.settings.large, adaptive: !!s.settings.adaptiveDelay,
   };
 }
 
@@ -101,6 +104,7 @@ export const BELL_WORDS: Record<string, string> = { soft: "Soft", normal: "Norma
 
 /** How the hint was given and how long it waited, in a few words: "Bell and beam, wait adapted 6 → 4.2 s". */
 export function cueWords(s: SessionJson): string {
+  if (s.settings.check) return "None in a check";
   const mode = CUE_WORDS[s.settings.cueMode ?? "both"];
   if (!s.settings.adaptiveDelay) return `${mode}, fixed ${s.settings.hintDelayS} s wait`;
   const end = s.cues.delayEndS ?? s.settings.hintDelayS;
@@ -160,20 +164,23 @@ export function afterHintWords(s: SessionJson): string | null {
 
 export function therapistRows(s: SessionJson): [string, string][] {
   const n = s.near;
-  const rows: [string, string][] = [
-    ["Started", new Date(s.startedAt).toLocaleString()],
-    ["Played on", playedOnWords(s)],
-    ["Duration", s.durationS.toFixed(0) + " s"],
-    ["Difficulty", titleCase(s.settings.preset)],
-    ["Neglected side", sessionSide(s) === "R" ? "Right" : "Left"],
+  const hints: [string, string][] = s.settings.check ? [["Hints", "None in a check"]] : [
     ["Hint after", s.settings.hintDelayS + " s" + (s.settings.adaptiveDelay ? ` at the start, then adapted (ended at ${s.cues.delayEndS ?? s.settings.hintDelayS} s)` : "")],
-    ...(s.settings.feedback === "simple" ? [["At the end", "One plain line (no replay)"] as [string, string]] : []),
     ["Hint given by", CUE_WORDS[s.settings.cueMode ?? "both"] + (s.settings.cueMode !== "light" && s.settings.bellVolume && s.settings.bellVolume !== "normal" ? `, ${s.settings.bellVolume} bell` : "")],
     ["Beam start / end", `${s.settings.beamStart} / ${s.cues.beamEnd}`],
     ["Hints (first / second)", `${s.cues.hint1} / ${s.cues.hint2}`],
     ...(beforeHintWords(s) ? [["Found before the first hint", beforeHintWords(s)!] as [string, string]] : []),
     ...(afterHintWords(s) ? [["Found after a hint", afterHintWords(s)!] as [string, string]] : []),
     ...(s.settings.alertTone ? [["Bell from the middle", `${s.cues.centreTones ?? 0} of ${s.cues.hint1} first hints`] as [string, string]] : []),
+  ];
+  const rows: [string, string][] = [
+    ["Started", new Date(s.startedAt).toLocaleString()],
+    ["Played on", playedOnWords(s)],
+    ["Duration", s.durationS.toFixed(0) + " s"],
+    ["Difficulty", levelWords(s)],
+    ["Neglected side", sessionSide(s) === "R" ? "Right" : "Left"],
+    ...hints,
+    ...(s.settings.feedback === "simple" ? [["At the end", "One plain line (no replay)"] as [string, string]] : []),
     ["Table ended by", n.endedBy],
     ["Left found", `${n.leftHits}/${n.leftTotal} (${pct(n.leftTotal ? n.leftHits / n.leftTotal : null)})`],
     ["Right found", `${n.rightHits}/${n.rightTotal} (${pct(n.rightTotal ? n.rightHits / n.rightTotal : null)})`],
@@ -204,51 +211,6 @@ export function therapistRows(s: SessionJson): [string, string][] {
   if (s.settings.input === "dwell") rows.push(["Input", "Look to light (hold 1.5 s)"]);
   rows.push(["Version", s.lensVersion], ["Session id", s.sessionId]);
   return rows;
-}
-
-/** First-three vs last-three comparison for the therapist's summary tiles; null when there are fewer than 4 sessions. */
-export function progress(sessionsNewestFirst: SessionJson[]) {
-  if (sessionsNewestFirst.length < 4) return null;
-  const k = Math.min(3, Math.floor(sessionsNewestFirst.length / 2));
-  const last = sessionsNewestFirst.slice(0, k);
-  const first = sessionsNewestFirst.slice(-k);
-  // The share found on the neglected side (the newest session's side).
-  const right = patientSide(sessionsNewestFirst) === "R";
-  const leftPct = (ss: SessionJson[]) =>
-    ss.reduce((a, s) => a + (right ? s.near.rightHits : s.near.leftHits), 0) / Math.max(1, ss.reduce((a, s) => a + (right ? s.near.rightTotal : s.near.leftTotal), 0));
-  const mean = (ss: SessionJson[], f: (s: SessionJson) => number) => ss.reduce((a, s) => a + f(s), 0) / ss.length;
-  return {
-    k,
-    side: right ? ("R" as const) : ("L" as const),
-    left: [leftPct(first), leftPct(last)] as const,
-    coc: [mean(first, (s) => s.near.coc ?? 0), mean(last, (s) => s.near.coc ?? 0)] as const,
-    hints: [mean(first, (s) => s.cues.hint1 + s.cues.hint2), mean(last, (s) => s.cues.hint1 + s.cues.hint2)] as const,
-  };
-}
-
-/**
- * The first thing a therapist wants to know, in one sentence: is more being found on the neglected side than at the start?
- * "More" or "less" is only said when the change is bigger than the person's own usual change from one round to the next,
- * and comes to at least two whole ones over the rounds compared: a single one can be luck.
- */
-export function answer(sessionsNewestFirst: SessionJson[], name: string): { line: string; why: string } {
-  const newest = sessionsNewestFirst[0];
-  if (!newest) return { line: "No rounds yet.", why: "They show up here after the first one." };
-  const p = progress(sessionsNewestFirst), right = sessionSide(newest) === "R", side = right ? "right" : "left", played = sessionsNewestFirst.length;
-  if (!p) {
-    const n = newest.near, all = n.leftHits + n.rightHits === n.leftTotal + n.rightTotal;
-    return { line: all ? "Last time: found everything, on both sides." : `Last time: found ${n.leftHits} of ${n.leftTotal} on the left and ${n.rightHits} of ${n.rightTotal} on the right.`, why: `${played} of 4 rounds before Purna compares the start with now.` };
-  }
-  const of = (s: SessionJson) => (right ? s.near.rightTotal : s.near.leftTotal), sum = (ss: SessionJson[]) => ss.reduce((a, s) => a + of(s), 0);
-  const shares = sessionsNewestFirst.slice().reverse().map((s) => (right ? s.near.rightHits : s.near.leftHits) / Math.max(1, of(s)));
-  const usual = dayToDay(shares)?.spread ?? 0, two = 2 / Math.max(1, Math.min(sum(sessionsNewestFirst.slice(0, p.k)), sum(sessionsNewestFirst.slice(-p.k))));
-  const [a, b] = p.left, pct = (v: number) => `${Math.round(v * 100)}%`, d = b - a, points = Math.round(usual * 100);
-  const were = `${pct(a)} in the first ${p.k === 1 ? "round" : `${p.k} rounds`}, ${pct(b)} in the last ${p.k === 1 ? "one" : p.k}.`;
-  if (a >= 0.995 && b >= 0.995) return { line: `Finding everything on the ${side}, from the first round to the last.`, why: "Scores at the top can’t show change. A harder level can." };
-  if (Math.abs(d) <= usual || Math.abs(d) < two - 0.001) {
-    return { line: `No clear change on the ${side} yet: ${were}`, why: Math.abs(d) <= usual ? `${name}’s score usually moves about ${points} points from one round to the next, so a change this size may be chance.` : "That’s a difference of about one, over all those rounds. It may be chance." };
-  }
-  return { line: `Finding ${d > 0 ? "more" : "less"} on the ${side}: ${were}`, why: `${points ? `That’s more than the ${points} points ${name}’s score usually moves from one round to the next.` : `${name}’s score hardly moves from one round to the next, so this stands out.`} It says nothing yet about daily life.` };
 }
 
 /**
