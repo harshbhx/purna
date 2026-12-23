@@ -11,7 +11,7 @@ import { NotifyForm } from "@/components/site/notify-form";
 import { H2, Lede, Panel, Questions, Section, Still, Ticks } from "@/components/site/parts";
 import { SiteFrame, useSite } from "@/components/site/site";
 import { Button } from "@/components/ui/button";
-import { FACTS, NAMED, mailto } from "@/lib/facts";
+import { FACTS, NAMED } from "@/lib/facts";
 import { flowerFrom } from "@/lib/flower";
 import { SIGN_IDS, type SignId } from "@/lib/site-text";
 import type { KitName } from "@/lib/kit";
@@ -248,7 +248,7 @@ function Truth() {
           </ul>
         </div>
       </div>
-      <p className="m-0 mt-12 text-[21px]"><b className="font-semibold">{x.next}</b> <a href={mailto("A first pilot of Purna")}>{x.nextLink}</a></p>
+      <p className="m-0 mt-12 text-[21px]"><b className="font-semibold">{x.next}</b> <a href="/pilot">{x.nextLink}</a></p>
     </Panel>
   );
 }

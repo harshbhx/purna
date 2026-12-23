@@ -104,7 +104,7 @@ export function SummarySheet({ name, sessions, plan, notes, note, source }: { na
 
       <p className="ss-read"><b>Reading it.</b> Centre of Cancellation (CoC): where the finds sat on average, −1 all left to +1 all right. Turned: the head on glasses or a headset, the view on a screen. Line halving: how far the marks fell from the middle, as a share of half the line. Cut-offs from paper tests don’t apply here: read the change over time.</p>
       <div className="ss-sign"><p>Reviewed by<span /></p><p>Signature<span /></p><p>Date<span /></p></div>
-      <footer className="ss-foot"><p><b>Practice record, not a diagnosis.</b> Purna is a practice tool, not a medical device. It hasn’t been tried with patients or cleared by any regulator. For a qualified clinician to read beside standard assessments.</p><p className="ss-legal"><span>Purna, {typeof location === "undefined" ? "" : location.host}</span><span>{id}</span></p></footer>
+      <footer className="ss-foot"><p><b>Practice record, not a diagnosis.</b> Purna is a practice tool, not a medical device, and no regulator has cleared it. It’s been tested so far only with simulated players. The first pilot with people who have neglect is in preparation. For a qualified clinician to read beside standard assessments.</p><p className="ss-legal"><span>Purna, {typeof location === "undefined" ? "" : location.host}</span><span>{id}</span></p></footer>
     </article>,
     document.body,
   );

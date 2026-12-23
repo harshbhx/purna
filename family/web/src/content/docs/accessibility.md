@@ -45,7 +45,7 @@ The public pages, a round and the family's page can be read in English, Español
 
 ## What isn't good enough yet
 
-- **Nobody with neglect has used Purna,** on a screen or on glasses, so how well it works for them is unproven.
+- **It's been tested so far only with simulated players,** and with the automatic checks above. How well it works for people, on a screen or on glasses, is unproven. The [first pilot](/pilot) with people who have neglect is in preparation.
 - Finding things on a table is a task for the eyes. **Simple drawing** makes it possible with a screen reader, but it isn't the same exercise.
 - The guides, these help pages, the therapist's page, the printed report and the settings for a round are in English only. So are some error messages.
 - Some translations are newer than others. Where one is missing, you'll see English.

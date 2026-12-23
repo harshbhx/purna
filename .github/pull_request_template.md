@@ -16,4 +16,5 @@ Closes #
 ## Honesty check
 
 - [ ] No medical claims; anything only seen in the preview is labelled "logic proven" or "feel unproven"
+- [ ] Where Purna stands is said in the words of rule 7 in `AGENTS.md`, and simulated results are called simulated
 - [ ] No codes, links, keys, account IDs or health details in the diff or this description

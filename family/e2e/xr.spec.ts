@@ -84,7 +84,7 @@ test("without a headset, /xr says where to open it and offers the round on this 
   await page.goto("/xr");
   await expect(page.getByRole("heading", { level: 1, name: "Purna for headsets" })).toBeVisible();
   await expect(page.locator("#xr-setup")).toContainText("purna.byharsh.cv/xr");
-  await expect(page.locator("#xr-honest")).toContainText("hasn’t been tried on a real one yet");
+  await expect(page.locator("#xr-honest")).toContainText("waiting for its first test on a real one");
   await expect(page.locator("#xr-start")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Which headsets, and when?" })).toHaveAttribute("href", "/devices");
   await page.getByRole("link", { name: "Play on this screen" }).click();

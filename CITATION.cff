@@ -7,7 +7,8 @@ abstract: >-
   table and leave the broken ones. Broken ones have their gap on the left or the right, so egocentric and object-centred
   neglect are scored apart. After a pause a bell and a light come from the missed side and never point to an answer. The
   family and the therapist see every search, and the therapist can set the next round. The same engine runs in a headset's
-  browser and as a Lens for Snap SPECS. A practice tool, not a medical device; not yet tried with patients.
+  browser and as a Lens for Snap SPECS. A practice tool, not a medical device. Tested so far only with simulated players;
+  the first pilot with people who have neglect is in preparation.
 authors:
   - family-names: Bhanushali
     given-names: Harsh

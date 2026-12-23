@@ -81,10 +81,10 @@ export function Science() {
         <div className="grid gap-x-16 gap-y-8 lg:grid-cols-[1fr_1.5fr]">
           <H2 id="limits-h">Where Purna stops</H2>
           <div className="flex max-w-[62ch] flex-col gap-5 text-[20px]">
-            <p className="m-0"><b className="font-semibold">Nobody with neglect has used it yet.</b> Every example on this site comes from simulated players.</p>
+            <p className="m-0"><b className="font-semibold">It’s been tested so far only with simulated players.</b> Every example on this site comes from them. The first pilot with people who have neglect is in preparation.</p>
             <p className="m-0"><b className="font-semibold">It isn’t a test for neglect.</b> It has no norms and no cut-off, and it can’t tell neglect from a missing part of the visual field. That needs a clinician.</p>
             <p className="m-0"><b className="font-semibold">It covers the space on a table.</b> Not neglect of the body, such as an arm left hanging, and not the far side of a room.</p>
-            <p className="m-0"><b className="font-semibold">Getting better at Purna isn’t the same as getting better.</b> People can learn a task. So a pilot would be judged by independent tests done before and after, never by Purna’s own numbers.</p>
+            <p className="m-0"><b className="font-semibold">Getting better at Purna isn’t the same as getting better.</b> People can learn a task. So the pilot looks for change with independent tests, before and after, and Purna’s own numbers are never the result.</p>
             <p className="m-0"><b className="font-semibold">Its rules are simple on purpose.</b> There is no artificial intelligence deciding anything. Every sentence on a results page comes from a rule you can read in the code.</p>
           </div>
         </div>
@@ -92,17 +92,17 @@ export function Science() {
       <Panel on="night" labelledBy="bench-h">
         <div className="grid items-center gap-x-16 gap-y-10 lg:grid-cols-[1fr_1.1fr]">
           <div>
-            <H2 id="bench-h">Tested on players who don’t exist</H2>
-            <Lede className="mt-6">Before anyone real plays, simulated ones do: with neglect of either side, with a missing visual field, with both kinds, and with neither. Each must come out looking the way the research says it should. These are checks of the arithmetic, not evidence about people.</Lede>
-            <p className="m-0 mt-7 text-[19px]"><a href="/docs/results">What the bench shows</a></p>
+            <H2 id="bench-h">Five simulated players go first</H2>
+            <Lede className="mt-6">Each is a script with its own way of searching. Three are in the chart: one looks everywhere, one misses the left of the table, one misses the left side of each thing. The fourth misses the right, and the fifth has lost part of the visual field but has no neglect. Whenever Purna’s engine changes they play again, and each must come out the way the research says it should. That checks the arithmetic. It isn’t evidence about people.</Lede>
+            <p className="m-0 mt-7 text-[19px]"><a href="/results">What all five show</a></p>
           </div>
-          <img src="/img/bench.svg" alt="Found on the left and on the right by each simulated player." width={720} height={420} loading="lazy" className="block h-auto w-full rounded-3xl bg-white p-5 md:rounded-[36px] md:p-8" />
+          <div className="rounded-3xl bg-white p-5 md:rounded-[36px] md:p-8"><img src="/img/bench.svg" alt="Bar charts for three of the simulated players, averages of 200 rounds each. Found on the left: typical 100%, left neglect 65%, object neglect 100%. Hints needed in a round: 0, 2.9, 0. Broken ones picked with the gap on their left: 0, 0, 5.6. Furthest turn of the head to the left: 27, 16 and 29 degrees." width={560} height={680} loading="lazy" className="block h-auto w-full" /></div>
         </div>
       </Panel>
       <Section labelledBy="next-h">
-        <H2 id="next-h">What we’d like to find out next</H2>
-        <Lede className="mt-6">Can people with neglect use Purna safely and comfortably, at home, with their family next to them? That’s the only question a first pilot would ask.</Lede>
-        <div className="mt-9 flex flex-wrap gap-3"><Button asChild size="xl"><a href="/for-therapists#pilot">Run it with us</a></Button><Button asChild size="xl" variant="outline"><a href="/docs/evidence">All the references</a></Button></div>
+        <H2 id="next-h">The first pilot asks one thing</H2>
+        <Lede className="mt-6">Can people with neglect use Purna safely and comfortably, at home, with their family next to them? We’re looking for the clinic that will lead it. Whether practice helps in daily life, nobody knows yet: that’s for bigger studies after it.</Lede>
+        <div className="mt-9 flex flex-wrap gap-3"><Button asChild size="xl"><a href="/pilot">See the plan</a></Button><Button asChild size="xl" variant="outline"><a href="/docs/evidence">All the references</a></Button></div>
       </Section>
     </SiteFrame>
   );

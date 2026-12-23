@@ -7,7 +7,7 @@ reviewed: 2026-12-23
 summary:
   - The family's link shows whether more is being found, and every search behind it.
   - Purna suggests the next round. You can choose it instead.
-  - Published cut-offs don't carry over, and it hasn't been used with patients yet.
+  - Published cut-offs don't carry over, and the first pilot is still in preparation.
 related: [measures, clinicians, evidence]
 keywords: your people list several patients forget rename therapist doctor link level hint next round plan notes csv report print cut-off limits field loss apraxia challenge dense
 ---
@@ -18,7 +18,7 @@ Purna is practice between your visits, for someone with spatial neglect you're a
 > [!WARNING]
 > **Not a diagnostic test**
 >
-> The measures follow published cancellation-test scoring, but Purna's table hasn't been validated against standard assessments or tried with patients. Use it to watch change over time in someone you've already assessed.
+> The measures follow published cancellation-test scoring, but Purna's table hasn't been validated against standard assessments. It's been tested so far only with simulated players, and the first pilot with people who have neglect is in preparation. Use it to watch change over time in someone you've already assessed.
 
 ## Start in five minutes
 
@@ -81,7 +81,7 @@ On paper tests, an acute Centre of Cancellation above 0.081 on the Bells Test (0
 
 ## Limits to keep in mind
 
-- **Visual field loss** (hemianopia) can look like neglect at first glance. Purna can't tell you which it is, so the field status should come from you. The textbook pattern differs: someone with a field cut but no neglect usually finds everything, with extra turns toward the blind side, and halves lines *toward* it. Neglect leaves omissions and halves lines *away*. Purna's measures separate the two in simulation; that's untested with patients.
+- **Visual field loss** (hemianopia) can look like neglect at first glance. Purna can't tell you which it is, so the field status should come from you. The textbook pattern differs: someone with a field cut but no neglect usually finds everything, with extra turns toward the blind side, and halves lines *toward* it. Neglect leaves omissions and halves lines *away*. Purna's measures separate the two in simulation. Whether they do with real people is still to be shown.
 - **On a screen, turning is the view, not the head.** It's moved with a finger, a mouse or the keys. With **Turn with your head** the camera moves it with the face, a little further than the head really turned: the end of the table comes at about 15 degrees. In a headset or glasses it is the head, and even then not the eyes: people can look left with their eyes alone. The page says how each round was played, so compare like with like.
 - **How much is in view.** A screen shows about half the table at a time, and see-through glasses show a narrower window than that. So covering the table takes turning, which a sheet of paper doesn't ask for, and it's harder for someone who can't turn their head easily.
 - **A table that isn't clear** can hide something or add to the search, in a headset or glasses. Clear it before each round, so one day compares with another.
@@ -97,7 +97,7 @@ The family chooses the name on the page; it needn't be a real one. Your link is 
 
 ## Help us get it right
 
-Purna hasn't been used with patients yet. If you treat people with neglect, we'd value fifteen minutes of your judgement, or a conversation about a small, ethics-approved pilot. The [five-minute briefing](clinicians.md) says what we ask and what we bring. Write to [harshbhx@gmail.com](mailto:harshbhx@gmail.com).
+The first pilot is in preparation, and it needs a clinic to lead it. [The plan](/pilot) is a draft for that clinic to change. If you treat people with neglect, we'd value fifteen minutes of your judgement too. The [five-minute briefing](clinicians.md) says what we ask and what we bring. Write to [harshbhx@gmail.com](mailto:harshbhx@gmail.com).
 
 ## Sources
 

@@ -208,7 +208,7 @@ function Home({ people, example, wide, onOpen, onEdit, onKey, onForgetAll }: { p
       {!example && <div className="on-dusk w-full max-w-[704px] rounded-[28px] p-5 sm:p-7"><OpenLink onOpen={onKey} /><p className="m-0 mt-4 text-[16px] text-muted-foreground">Families make one on their own page. It works for 7 days, and they can stop it at any time.</p></div>}
       {!example && !any && <div className="flex flex-wrap gap-3"><Button asChild size="lg" variant="outline"><a href="/doctor#demo">Open an example</a></Button><Button asChild size="lg" variant="ghost"><a href="/for-therapists">Purna for therapists</a></Button></div>}
       {!example && any && !wide && <div className="text-[16px] text-muted-foreground"><Kept onForgetAll={onForgetAll} /></div>}
-      {example && !wide && <p className="m-0 text-[17px]"><a href="/for-therapists#pilot">Try it with someone real</a></p>}
+      {example && !wide && <p className="m-0 text-[17px]"><a href="/pilot">The first pilot</a> with real people is in preparation.</p>}
     </div>
   );
 }

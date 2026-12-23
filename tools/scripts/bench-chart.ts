@@ -59,7 +59,7 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" wid
 <rect x="-24" y="-24" width="${W + 48}" height="${H + 48}" fill="#fff"/>
 ${legend}
 ${body}
-<text class="f" x="0" y="${H - 6}">Averages of ${SEEDS} rounds each. Simulated players, not patients.</text>
+<text class="f" x="0" y="${H - 6}">Simulated players, each a script. Averages of ${SEEDS} rounds.</text>
 </svg>
 `;
 
