@@ -132,6 +132,7 @@ export const es: SiteText = {
     link: "¿Una familia te pasó un enlace? Pídele uno nuevo: los enlaces para terapeutas dejan de funcionar al cabo de un tiempo.",
   },
   offline: { h: "Ahora mismo no hay internet.", lede: "Puedes jugar una ronda igualmente. Al pulsar Guardar, espera en este dispositivo y se envía cuando vuelvas a tener conexión.", again: "Volver a intentar" },
+  broken: { h: "Algo ha fallado aquí.", b: "Vuelve a abrir la página. No se ha perdido nada de lo que ya estaba guardado." },
   code: {
     h: "Abre la página de tu familia", lede: "Después de la primera ronda, el visor o las gafas muestran un código como PETAL-7K3P. Escríbelo aquí una sola vez, y cada ronda aparecerá en tu página.",
     code: "Código", name: "¿Cómo le llamas?", namePh: "Papá", open: "Abrir la página", opening: "Abriendo…",

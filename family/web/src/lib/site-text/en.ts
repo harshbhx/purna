@@ -132,6 +132,7 @@ export const en: SiteText = {
     link: "Did a family share a link with you? Ask them for a new one: links for therapists stop working after a while.",
   },
   offline: { h: "No internet just now.", lede: "A round works without it. When you press Save, it waits on this device and goes out once you’re back online.", again: "Try again" },
+  broken: { h: "Something went wrong here.", b: "Open the page again. Nothing that was saved is lost." },
   code: {
     h: "Open your family’s page", lede: "After the first round, the headset or glasses show a code like PETAL-7K3P. Type it here once, and every round appears on your page.",
     code: "Code", name: "What do you call them?", namePh: "Dad", open: "Open the page", opening: "Opening…",
