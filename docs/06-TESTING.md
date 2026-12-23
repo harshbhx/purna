@@ -88,6 +88,8 @@ LEAF (Snap's test package) is in the project, but no scenario was ever registere
 
 In CI the phone and the computer halves of the end-to-end tests run side by side.
 
+**How evenly the home page moves** is measured on a Mac, because GitHub's Linux machines have no graphics chip (`.github/workflows/smooth.yml`, on pull requests that touch the film). Chrome scrolls through the live page and through the new one, as a phone with a processor four times slower and as a laptop, and the job's summary shows how many frames came late, how much script each one took, and which pictures weren't there yet. It only reports. To run it on your own computer: `cd family && npm run smooth -- http://localhost:4173` beside `npx vite preview --port 4173`.
+
 ### Every headset, simulated (`family/e2e/headsets.spec.ts`)
 
 Nobody on the project has held one of these yet, so each is pretended, as closely as its maker describes it: Quest 3, 3S, 2 and Pro, Meta VR Glasses, Galaxy XR, XREAL Aura, Vision Pro, PICO 4 Ultra, Vive Focus Vision, Magic Leap 2, HoloLens 2, Spectacles, SPECS, Steam Frame, a headset on a PC, an Android phone, and the same phone in a cardboard viewer. `headsets/devices.ts` has the view, the frame rate, the features and the way of pressing of each, with the page every number came from, and says what isn't published and how it was read.

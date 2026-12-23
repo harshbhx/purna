@@ -14,6 +14,16 @@ export const UPDATES: Update[] = [
     link: { href: "/devices#any", words: "Which headsets, and how to test one" },
   },
   {
+    day: "2026-12-23", when: "23 December 2026", title: "What a hospital or a funder asks first",
+    items: [
+      { t: "What simulated players show.", b: "Every chart with the data behind it, and a plain list of what none of it can tell. No one with neglect is in it." },
+      { t: "The first pilot, written down.", b: "Who it’s for, what it looks at and what would make it stop. It’s in preparation, and the papers are there to read." },
+      { t: "How Purna is kept safe.", b: "Where things are kept, who can see them, what can go wrong, and answers for an IT department." },
+      { t: "“More” and “less” now mean it.", b: "In simulations, Purna used to say one of them to 1 family in 5 where nothing had changed. The new rule does so to 1 in 30, and it needs more rounds before it notices a real change." },
+    ],
+    link: { href: "/partners", words: "For partners and funders" },
+  },
+  {
     day: "2026-12-23", when: "23 December 2026", title: "A check, to compare like with like",
     items: [
       { t: "The same kind of table every time.", b: "Practice follows the person, so two rounds are hard to compare. A check never changes: twenty lamps to find, no bell, no hurry." },
