@@ -54,7 +54,7 @@ Meta VR Glasses are due in spring 2027. Their view is narrower than a Quest's, a
 
 - **Your room or the evening room.** It opens your own room wherever the browser allows it. You can choose the other in **Settings**.
 - **Clear lenses or cameras.** Clear lenses can only add light, so nothing there depends on a shadow or a dark panel.
-- **How wide the view is.** In a narrow one, words take more lines, buttons stand one above another, and the things to choose from move closer together.
+- **How wide the view is.** In a narrow one, words take more lines, buttons stand one above another, and the five things to choose from stand like the dots on a die.
 - **What you press with.** If nothing has been pressed after ten seconds, or there's no hand and no controller at all, you can look at something and hold still instead.
 - **Whether it keeps up.** If pictures come late, it draws a little less, one step at a time.
 
