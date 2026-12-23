@@ -12,10 +12,16 @@ export function petalPath(r0: number, r1: number, w: number): string {
   const top = 50 - r1 + w, base = 50 - r0, h = base - top;
   return `M50 ${two(base)}C${two(50 - w * 0.5)} ${two(base - h * 0.34)} ${two(50 - w)} ${two(top + h * 0.3)} ${two(50 - w)} ${two(top)}A${two(w)} ${two(w)} 0 0 1 ${two(50 + w)} ${two(top)}C${two(50 + w)} ${two(top + h * 0.3)} ${two(50 + w * 0.5)} ${two(base - h * 0.34)} 50 ${two(base)}Z`;
 }
-/** The petal for a flower of `n`: as wide as it can be with an even gap to the next one. */
-export function petalFor(n: number, r1 = 49.5): string {
+/** The petal for a flower of `n`, in numbers: where it leaves the heart, where it ends, and half its width. It's as wide as
+ *  it can be with an even gap to the next one. */
+export function petalSize(n: number, r1 = 49.5): { r0: number; r1: number; w: number } {
   const s = Math.sin(Math.PI / Math.max(4, n)), gap = 0.8 + 16 / Math.max(8, n);
-  return petalPath(Math.min(21, 7.5 + Math.max(0, n - 8) * 0.42), r1, (r1 * s - gap / 2) / (1 + s));
+  return { r0: Math.min(21, 7.5 + Math.max(0, n - 8) * 0.42), r1, w: (r1 * s - gap / 2) / (1 + s) };
+}
+/** The same petal, drawn. */
+export function petalFor(n: number, r1 = 49.5): string {
+  const p = petalSize(n, r1);
+  return petalPath(p.r0, p.r1, p.w);
 }
 /** The mark's own petal, and a wider one for 24 pixels and less, where a thin gap would only blur. */
 export const MARK = petalPath(7.5, 49.5, 12.5), MARK_SMALL = petalPath(6, 50, 13.4);

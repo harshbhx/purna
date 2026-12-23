@@ -11,7 +11,7 @@ import { fmtDate } from "@/lib/format";
 import { measuresIn, STRINGS } from "@/lib/i18n";
 import type { Lang } from "@/lib/lang";
 import { sideWord } from "@/lib/objects";
-import { PLAY } from "@/lib/play-text";
+import { PLAY, sentenceOf } from "@/lib/play-text";
 import { readActive } from "@/lib/round";
 import { bisectWords, measures } from "@/lib/session";
 import { shareFlower } from "@/lib/share-flower";
@@ -19,16 +19,17 @@ import type { SessionJson } from "@/lib/types";
 import type { Comfort } from "../../../../../../Assets/Scripts/Core/PurnaTypes";
 import { SaveCard } from "./save-card";
 
-export function Result({ session, comfort, step, lang, known, calm, onAgain, table, replay, missed, note }: {
+export function Result({ session, comfort, step, lang, known, calm, onAgain, table, replay, missed, note, also, alsoSays }: {
   session: SessionJson; comfort: Comfort | null; step: "more" | "fewer" | null; lang: Lang;
   /** The name on the family page this device has. */
   known?: string; calm: boolean; onAgain: () => void;
   /** The search, drawn on the table; none when the therapist asked for one plain line. `replay` plays it back. */
   table: ReactNode | null; replay?: () => void; missed: boolean; note?: ReactNode;
+  /** The rounds before this one in the same sitting, to save with it, and the words that say so. */
+  also?: SessionJson[]; alsoSays?: string;
 }) {
-  const t = PLAY[lang], n = session.near, found = n.leftHits + n.rightHits, whole = n.leftTotal + n.rightTotal, right = session.settings.side === "R";
-  const simple = session.settings.feedback === "simple", petals = flowerOf(session);
-  const sentence = simple ? t.simple(found, found === whole) : found === whole ? t.all : found === 0 ? t.none : t.result(n.leftHits, n.leftTotal, n.rightHits, n.rightTotal);
+  const t = PLAY[lang], n = session.near, right = session.settings.side === "R";
+  const simple = session.settings.feedback === "simple", petals = flowerOf(session), sentence = sentenceOf(t, session);
   const [sent, setSent] = useState(false);
   const share = async () => { setSent((await shareFlower(petals, sentence, fmtDate(session.startedAt, { weekday: "long", day: "numeric", month: "long" }, lang), t.shareLine(known ?? null))) === "saved"); };
   return (
@@ -45,7 +46,7 @@ export function Result({ session, comfort, step, lang, known, calm, onAgain, tab
           {comfort === "dizzy" && <Alert variant="danger">{t.dizzyB}</Alert>}
           {readActive() >= 600 && comfort !== "dizzy" && <Alert id="break-due">{t.rest}</Alert>}
           {note}
-          <SaveCard key={session.sessionId} session={session} t={t} known={known} />
+          <SaveCard key={session.sessionId} session={session} t={t} known={known} also={also} alsoSays={alsoSays} />
           <div className="flex flex-wrap gap-3">
             {comfort !== "dizzy" && <Button id="play-again" size="lg" variant="night" onClick={onAgain}><RotateCcw />{t.again}</Button>}
             <Button id="play-share" size="lg" variant="night" onClick={() => void share()}><Send />{t.share}</Button>

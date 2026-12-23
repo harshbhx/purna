@@ -2,7 +2,7 @@
 // therapist's page. Each change is kept on this device as soon as it's made.
 import { Ear, RotateCcw } from "lucide-react";
 import type { ReactNode } from "react";
-import type { XrMode } from "@/components/purna/xr-table";
+import type { XrMode } from "@/components/purna/xr";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";

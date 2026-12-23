@@ -7,6 +7,7 @@ import * as fr from "./words/fr";
 import * as hi from "./words/hi";
 import * as pt from "./words/pt";
 import type { Side, Theme } from "../../../../Assets/Scripts/Core/PurnaTypes";
+import type { SessionJson } from "./types";
 
 export interface PlayText {
   /** The table, for a screen reader. */
@@ -33,6 +34,13 @@ export interface PlayText {
   /** Sending the flower as a picture: the button, the line that goes with it, and what happened. */
   share: string; shareLine: (name: string | null) => string; shared: string;
   saveH: string; saveB: string; saveName: string; saveNamePh: string; save: string; saving: string; saveTo: (name: string) => string; saved: (name: string) => string; open: string; saveFail: string;
+}
+
+/** The one plain sentence a round comes to. */
+export function sentenceOf(t: PlayText, s: SessionJson): string {
+  const n = s.near, found = n.leftHits + n.rightHits, whole = n.leftTotal + n.rightTotal;
+  if (s.settings.feedback === "simple") return t.simple(found, found === whole);
+  return found === whole ? t.all : found === 0 ? t.none : t.result(n.leftHits, n.leftTotal, n.rightHits, n.rightTotal);
 }
 
 export const PLAY: Record<Lang, PlayText> = { en: PLAY_EN, es: { ...PLAY_EN, ...es.play }, fr: { ...PLAY_EN, ...fr.play }, pt: { ...PLAY_EN, ...pt.play }, hi: { ...PLAY_EN, ...hi.play } };

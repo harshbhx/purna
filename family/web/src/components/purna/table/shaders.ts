@@ -174,6 +174,10 @@ void main(){
 }`;
 
 export const MESH = HEAD + NOISE + `
+// The way out from the middle of the thing. A headset can turn one on the spot, and says its own (xr/shaders.ts).
+#ifndef OUTWARD
+#define OUTWARD normalize(vec3(vL.x, 0.0001, vL.z))
+#endif
 centroid in vec3 vP; centroid in vec3 vN; centroid in vec3 vL; flat in vec2 vMat; centroid in float vChip; flat in vec4 vPlace; flat in vec4 vState; out vec4 o;
 uniform int uN; uniform vec4 uLamp[${MAX_LIT}]; uniform sampler2D uMap; uniform vec3 uEye, uBeam; uniform float uMoon, uDay, uGlow, uCut, uClear;
 void main(){
@@ -186,7 +190,7 @@ void main(){
   else if (m == 2) alb = vec3(0.5, 0.46, 0.38);
   else if (m == 3) { alb = mix(vec3(0.30, 0.022, 0.012), vec3(0.50, 0.16, 0.03), smoothstep(0.55, 0.85, fbm(vec2(atan(vL.x, vL.z) * 9., vL.y * 5.), 3, 0.6)) * 0.55); alb = mix(alb, vec3(0.80, 0.66, 0.38), vChip); alb = mix(alb, vec3(0.88, 0.300, 0.012), lit * 0.86); shine = 0.35 * (1. - vChip); }
   else if (m == 4) {                                                                        // a lilac glaze outside, cream inside, bare clay where it broke
-    float out_ = smoothstep(-0.05, 0.10, dot(normalize(vN), normalize(vec3(vL.x, 0.0001, vL.z)))) * smoothstep(0.625, 0.60, vL.y);
+    float out_ = smoothstep(-0.05, 0.10, dot(normalize(vN), OUTWARD)) * smoothstep(0.625, 0.60, vL.y);
     alb = mix(vec3(0.74, 0.69, 0.62), mix(vec3(0.275, 0.185, 0.46), vec3(0.36, 0.26, 0.56), n), out_); alb = mix(alb, vec3(0.50, 0.40, 0.31), vChip); shine = 0.45 * (1. - vChip);
   }
   else if (m == 5) { alb = mix(vec3(0.42, 0.38, 0.32), vec3(0.20, 0.055, 0.012), lit); shine = lit; }
@@ -213,7 +217,7 @@ void main(){
   }
   bool lamp = m <= 2;
   // Light from the other lamps, which the near wall of a bowl hides from its inside.
-  float inside = lamp ? smoothstep(0.02, -0.25, dot(N, normalize(vec3(vL.x, 0.0001, vL.z)))) : 0., deep = mix(1., smoothstep(0.02, ${(2.4 / 7.88).toFixed(3)}, vL.y), inside);
+  float inside = lamp ? smoothstep(0.02, -0.25, dot(N, OUTWARD)) : 0., deep = mix(1., smoothstep(0.02, ${(2.4 / 7.88).toFixed(3)}, vL.y), inside);
   float e = 0., hi = 0.;
   for (int i = 0; i < ${MAX_LIT}; i++) { if (i >= uN) break;
     vec3 d = vec3(uLamp[i].x, FLAME_Y * uLamp[i].w, uLamp[i].y) - vP; float dd = dot(d, d); vec2 g = uLamp[i].xy - vPlace.xy;
