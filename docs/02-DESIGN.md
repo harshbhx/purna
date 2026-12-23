@@ -29,7 +29,7 @@ Sections 1 to 8 are the Lens for Snap SPECS. Section 9 is the website.
 | The hint's light | On the table's edge, x = −35 or +35 | 25 tall, a bright middle of about 1.5 in a soft glow of 11 |
 | The bell | On the same edge | – |
 | The flower | Just under the words, so nearer on a high table and further back on a low one; its face tilted 24° up to them | 28 across at 63 cm, larger further away: always about 23° wide |
-| One corner button (Finish, or Move the table) | Lying at the near corner, on the side they notice | 4.5 tall |
+| One corner button (Finish, or Move the table) | Lying at the near corner, on the side they notice, clear of a look straight ahead; dimmer until it's pointed at | 4.5 tall |
 
 On a near table, what's chosen, the lesson and the flower move back up to 20 cm, so nobody has to bend their neck to see them together with the words. In a round the left and right thirds of the table need a head turn. That's intentional.
 

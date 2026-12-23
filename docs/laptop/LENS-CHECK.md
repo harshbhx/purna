@@ -62,8 +62,9 @@ Don't guess, and don't call anything done that you only read about.
    Move the mouse over a button without clicking. It comes nearer, its line turns white, and light spills past its edge. Click: it
            goes in and fills with pale light. (docs/img/lens/buttons.jpg shows all four states.)
    "Left side" changes to "Right side", and back.
-   Look down at the near right corner of the table: "Move the table". It starts again at "Where's your table?" and keeps the choice.
-   Start   The first time only: "Find the whole ones." "Leave the broken ones." Two big lamps, the whole one lit. A second and a half
+   Look down at the near right corner of the table: "Move the table", dim until you point at it. It starts again at "Where's your
+           table?" and keeps the choice.
+   Start   The five sink into the table while the next things come up. Nothing should vanish in one frame. The first time only: "Find the whole ones." "Leave the broken ones." Two big lamps, the whole one lit. A second and a half
            later, "Got it". It doesn't answer before it's there.
    The round. No words. Click three whole lamps on the right half: a flame and a warm tone. Click a broken one: a quiet tick, and it
            dims for a moment. Click nothing for six seconds: a bell from the left, "A bell rings from the left." for two and a half

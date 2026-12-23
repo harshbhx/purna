@@ -105,6 +105,7 @@ export class ThingView {
 
   /** Pointed at: the light round its foot gets brighter, the same for whole and broken. */
   point(on: boolean) {
+    if (isNull(this.root)) return; // the kit may say a hand has left after the thing has gone
     this.over = Math.max(0, this.over + (on ? 1 : -1));
     this.colour();
   }

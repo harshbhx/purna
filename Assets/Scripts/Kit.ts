@@ -138,7 +138,7 @@ export class Pill {
   }
 
   get state(): PillState { return this.spec.disabled ? "disabled" : this.pressedFor >= 0 ? "pressed" : this.over > 0 || this.looked ? "pointed at" : "rest"; }
-  point(on: boolean) { this.over = Math.max(0, this.over + (on ? 1 : -1)); }
+  point(on: boolean) { this.over = Math.max(0, this.over + (on ? 1 : -1)); } // draws nothing itself, so it's safe after the button has gone
   /** A look rests on it, or has moved on. */
   look(on: boolean) { this.looked = on; }
   /** Goes in, then does its work a moment later, so the press is seen. */
