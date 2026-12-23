@@ -9,7 +9,7 @@ export const es: SiteText = {
     sub: "Tras un ictus o derrame cerebral, un lado del mundo puede desaparecer.",
     homeSub: "La puerta, sus pastillas, tú: todo está en el lado que se le escapa.",
     ready: "Unos minutos al día, en el teléfono, la tableta o el portátil que ya tienes. Gratis.",
-    honest: "Una herramienta de práctica, no un producto sanitario. Aún no se ha probado con pacientes.",
+    honest: "Una herramienta de práctica, no un producto sanitario. Primera prueba piloto en preparación.",
     turn: "Girar el plato", start: "Empezar", startXr: "Empezar en este visor", therapist: "Soy terapeuta",
     picture: "Un plato de comida visto desde arriba. Se ha comido la mitad derecha, justo hasta el centro. El arroz, los guisantes y las zanahorias de la mitad izquierda siguen sin tocar.",
     eaten: "El mismo plato después de darle media vuelta. El resto de la comida le quedó a la derecha, y se lo comió.",
@@ -81,8 +81,8 @@ export const es: SiteText = {
   truth: {
     h: "Lo que sabemos y lo que no", known: "Se sabe", unknown: "Aún no se sabe",
     knownItems: ["Funciona en cualquier navegador moderno, con una sola mano.", "Cuenta cada búsqueda igual que las pruebas en papel ya publicadas.", "Nada parpadea, y nunca guarda caras ni lugares."],
-    unknownItems: ["Si ayuda en la vida diaria. Nadie con negligencia lo ha probado todavía.", "Cómo se siente en un visor real. Hasta ahora solo lo hemos usado en simuladores."],
-    next: "Lo siguiente: una primera prueba piloto, pequeña y dirigida por una clínica.", nextLink: "Hazla con nosotros",
+    unknownItems: ["Si ayuda en la vida diaria. Una prueba piloto es el primer paso para averiguarlo.", "Cómo se siente en un visor real. Hasta ahora solo lo hemos usado en simuladores."],
+    next: "Hasta ahora se ha probado con personas simuladas. La primera prueba piloto con personas que tienen negligencia está en preparación.", nextLink: "Ver el plan (en inglés)",
   },
   devices: {
     h: "Lo próximo, en tu propia mesa",
@@ -107,7 +107,7 @@ export const es: SiteText = {
   faq: {
     h: "Lo que nos preguntan",
     list: [
-      { q: "¿Es un tratamiento?", a: "No, es práctica, y nadie con negligencia lo ha probado todavía. Pregunta a su médico o a su terapeuta antes de empezar." },
+      { q: "¿Es un tratamiento?", a: "No, es práctica, y todavía nadie sabe si ayuda en la vida diaria. Hasta ahora solo se ha probado con personas simuladas. La primera prueba piloto con personas que tienen negligencia está en preparación. Pregunta a su médico o a su terapeuta antes de empezar." },
       { q: "¿Cuánto cuesta?", a: "Nada. Purna es gratis, y su código está abierto para quien quiera leerlo." },
       { q: "¿Cada cuánto conviene practicar?", a: "Pregunta a su terapeuta. Una ronda dura un par de minutos, y con poco basta. Déjalo cuando se canse, y no sigas ese día si se marea o se siente mal." },
       { q: "Tiene una mano débil. ¿Puede hacerlo?", a: "Sí, basta con una mano. Y con “Look to pick” (elegir con la mirada), en Ajustes, solo hay que detenerse un momento sobre una cosa para elegirla: sin tocar y sin juntar los dedos." },
@@ -124,7 +124,7 @@ export const es: SiteText = {
     links: {
       start: "Empezar una ronda", devices: "Dispositivos", families: "Para familias", therapists: "Para terapeutas", code: "Abrir tu página", guides: "Guías", science: "Ciencia", help: "Centro de ayuda", carers: "Guía para cuidadores", safety: "Practicar con seguridad",
       about: "Sobre Purna", brand: "Marca y prensa", updates: "Novedades", contact: "Contacto", source: "Código fuente", privacy: "Privacidad", terms: "Condiciones", security: "Seguridad de los datos", access: "Accesibilidad",
-      results: "Resultados de las pruebas", pilot: "El primer piloto", partners: "Socios y financiadores", trust: "Confianza",
+      results: "Resultados de las pruebas", pilot: "La primera prueba piloto", partners: "Socios y financiadores", trust: "Confianza",
     },
   },
   missing: {

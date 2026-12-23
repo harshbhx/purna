@@ -9,7 +9,7 @@ export const en: SiteText = {
     sub: "After a stroke, one side of the world can go missing.",
     homeSub: "The door, his pills, you: all on the side he misses.",
     ready: "A few minutes a day, on the phone, tablet or laptop you already have. Free.",
-    honest: "A practice tool, not a medical device. Not yet tried with patients.",
+    honest: "A practice tool, not a medical device. First pilot in preparation.",
     turn: "Turn the plate", start: "Start a round", startXr: "Start in this headset", therapist: "I’m a therapist",
     picture: "A dinner plate seen from above. The food on its right half has been eaten, down the middle. The rice, peas and carrots on the left half haven’t been touched.",
     eaten: "The same plate after it has been turned half round. The rest of the food was on his right now, and he has eaten it.",
@@ -81,8 +81,8 @@ export const en: SiteText = {
   truth: {
     h: "What we know, and what we don’t", known: "Known", unknown: "Not known yet",
     knownItems: ["It runs in any modern browser, with one hand.", "It counts a search the way published paper tests do.", "Nothing in it flashes, and it never collects a face or a place."],
-    unknownItems: ["Whether it helps in daily life. Nobody with neglect has tried it yet.", "How it feels in a real headset. So far we’ve only run it in simulators."],
-    next: "Next: a small first pilot, led by a clinic.", nextLink: "Run it with us",
+    unknownItems: ["Whether it helps in daily life. Finding out starts with a pilot.", "How it feels in a real headset. So far we’ve only run it in simulators."],
+    next: "Tested so far with simulated players. The first pilot with people who have neglect is in preparation.", nextLink: "See the plan",
   },
   devices: {
     h: "Next, on your own table",
@@ -107,7 +107,7 @@ export const en: SiteText = {
   faq: {
     h: "Questions people ask",
     list: [
-      { q: "Is this a treatment?", a: "No, it’s practice, and nobody with neglect has tried it yet. Ask their doctor or therapist before you start." },
+      { q: "Is this a treatment?", a: "No, it’s practice, and nobody knows yet whether it helps in daily life. So far it’s been tested only with simulated players. The first pilot with people who have neglect is in preparation. Ask their doctor or therapist before you start." },
       { q: "What does it cost?", a: "Nothing. Purna is free, and its code is open for anyone to read." },
       { q: "How often should we practise?", a: "Ask their therapist. A round takes a couple of minutes, and short is fine. Stop when they’re tired, and stop for the day if they feel dizzy or unwell." },
       { q: "One hand is weak. Can they still do it?", a: "Yes, one hand is enough. And with Look to pick, in Settings, resting on one for a moment picks it: no tap and no pinch." },

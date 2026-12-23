@@ -35,7 +35,7 @@ describe("The home page", () => {
     expect(document.getElementById("start")!.getAttribute("href")).toBe("/play");
     expect(screen.getAllByRole("link", { name: "Start a round" }).every((a) => a.getAttribute("href") === "/play")).toBe(true);
     expect(screen.getByRole("link", { name: "I’m a therapist" }).getAttribute("href")).toBe("/for-therapists");
-    expect(document.getElementById("honest-label")!.textContent).toBe("A practice tool, not a medical device. Not yet tried with patients.");
+    expect(document.getElementById("honest-label")!.textContent).toBe("A practice tool, not a medical device. First pilot in preparation.");
     expect(screen.getByRole("img", { name: en.hero.picture })).toBeTruthy();
     expect(within(document.getElementById("how")!).getAllByRole("img")).toHaveLength(3);
   });

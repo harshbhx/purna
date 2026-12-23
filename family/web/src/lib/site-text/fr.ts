@@ -10,7 +10,7 @@ export const fr: SiteText = {
     sub: "Après un AVC, un côté du monde peut disparaître.",
     homeSub: "La porte, ses médicaments, vous : tout est du côté oublié.",
     ready: "Quelques minutes par jour, sur le téléphone, la tablette ou l’ordinateur que vous avez déjà. C’est gratuit.",
-    honest: "Un outil d’entraînement, pas un dispositif médical. Pas encore essayé avec des patients.",
+    honest: "Un outil d’entraînement, pas un dispositif médical. Premier essai pilote en préparation.",
     turn: "Tourner l’assiette", start: "Commencer une séance", startXr: "Commencer dans ce casque", therapist: "Je suis thérapeute",
     picture: "Une assiette vue d’en haut. La moitié droite a été mangée, exactement jusqu’au milieu. À gauche, personne n’a touché au riz, aux petits pois ni aux carottes.",
     eaten: "La même assiette, après un demi-tour. Le reste du repas se trouvait maintenant à sa droite, et il l’a mangé.",
@@ -82,8 +82,8 @@ export const fr: SiteText = {
   truth: {
     h: "Ce qu’on sait, et ce qu’on ne sait pas", known: "On le sait", unknown: "On ne le sait pas encore",
     knownItems: ["Purna marche dans tout navigateur récent, d’une seule main.", "Il compte une recherche comme le font les tests papier publiés.", "Rien n’y clignote, et il n’enregistre jamais de visage ni de lieu."],
-    unknownItems: ["Si cela aide dans la vie de tous les jours. Aucune personne qui a une négligence spatiale ne l’a encore essayé.", "Ce que cela donne dans un vrai casque. Jusqu’ici, nous ne l’avons fait tourner que dans des simulateurs."],
-    next: "La suite : un premier petit essai pilote, mené par une clinique.", nextLink: "Menons-le ensemble",
+    unknownItems: ["Si cela aide dans la vie de tous les jours. Un essai pilote est la première étape pour le savoir.", "Ce que cela donne dans un vrai casque. Jusqu’ici, nous ne l’avons fait tourner que dans des simulateurs."],
+    next: "Jusqu’ici, Purna a été testé avec des séances simulées par ordinateur. Le premier essai pilote avec des personnes qui ont une négligence spatiale est en préparation.", nextLink: "Voir le plan (en anglais)",
   },
   devices: {
     h: "Bientôt, sur votre propre table",
@@ -108,7 +108,7 @@ export const fr: SiteText = {
   faq: {
     h: "Les questions qu’on nous pose",
     list: [
-      { q: "Est-ce un traitement ?", a: "Non, c’est de l’entraînement, et aucune personne qui a une négligence spatiale ne l’a encore essayé. Demandez l’avis de son médecin ou de son thérapeute avant de commencer." },
+      { q: "Est-ce un traitement ?", a: "Non, c’est de l’entraînement, et personne ne sait encore si cela aide dans la vie de tous les jours. Jusqu’ici, Purna n’a été testé qu’avec des séances simulées par ordinateur. Le premier essai pilote avec des personnes qui ont une négligence spatiale est en préparation. Demandez l’avis de son médecin ou de son thérapeute avant de commencer." },
       { q: "Combien ça coûte ?", a: "Rien. Purna est gratuit, et son code est ouvert : tout le monde peut le lire." },
       { q: "À quel rythme s’entraîner ?", a: "Demandez à son thérapeute. Une séance dure deux ou trois minutes, et un peu, c’est déjà très bien. Arrêtez quand la fatigue vient. En cas de vertige ou de malaise, arrêtez pour la journée." },
       { q: "Une main est faible. Est-ce possible quand même ?", a: "Oui, une seule main suffit. Et dans les réglages (en anglais), « Look to pick » permet de choisir en restant un instant sur un objet : sans toucher, sans pincer." },
@@ -125,7 +125,7 @@ export const fr: SiteText = {
     links: {
       start: "Commencer une séance", devices: "Appareils", families: "Pour les familles", therapists: "Pour les thérapeutes", code: "Ouvrir votre page", guides: "Nos guides", science: "La science", help: "Centre d’aide", carers: "Guide des aidants", safety: "Consignes de sécurité",
       about: "À propos", brand: "Marque et presse", updates: "Nouveautés", contact: "Contact", source: "Code source", privacy: "Confidentialité", terms: "Conditions", security: "Sécurité des données", access: "Accessibilité",
-      results: "Résultats des tests", pilot: "Le premier pilote", partners: "Partenaires et financeurs", trust: "Confiance",
+      results: "Résultats des tests", pilot: "Le premier essai pilote", partners: "Partenaires et financeurs", trust: "Confiance",
     },
   },
   missing: {
