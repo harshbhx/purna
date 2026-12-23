@@ -51,7 +51,7 @@ export function Science() {
             <H2 id="plate-h">The plate is real</H2>
             <div className="mt-7 flex max-w-[56ch] flex-col gap-5 text-[20px]">
               <p className="m-0">People who are severely affected eat from only one side of it. <A to="https://pmc.ncbi.nlm.nih.gov/articles/PMC4602245">Li and Malhotra, Practical Neurology, 2015</A></p>
-              <p className="m-0">Turning helps because the food isn’t the problem, the side is. Oliver Sacks wrote about a woman who had learned to turn herself right round in her chair until the missing half came into view (“Eyes Right!”, in <i>The Man Who Mistook His Wife for a Hat</i>, 1985).</p>
+              <p className="m-0">Turning helps because the food isn’t the problem, the side is. Oliver Sacks wrote about a woman who had learned to turn herself right round in her chair until the missing half came into view (“Eyes Right!”, in <i>The Man Who Mistook His Wife for a Hat</i>, 1985). We haven’t seen a study of turning the plate itself.</p>
               <p className="m-0">But nobody can turn a street, a page or a room for them. That’s what practice is for.</p>
             </div>
           </div>

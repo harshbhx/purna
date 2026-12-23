@@ -76,4 +76,4 @@ No. Nothing looks missing to him, so there's nothing for him to put right. That'
 - [University of East Anglia: a review of neglect after a stroke](https://ueaeprints.uea.ac.uk/id/eprint/78250/1/Accepted_Manuscript.pdf). How often it happens, after a stroke on each side.
 - [StrokEngine](https://strokengine.ca/en/?p=3486). What it does to daily life: food left on the plate, words missed, door frames bumped.
 - [Kessler Foundation: a guide for families](https://kesslerfoundation.org/guide-spatial-neglect-stroke-survivors-and-family-caregivers). Where to sit, why not to say "look left", hot drinks, quiet and tiredness.
-- Turning the plate is our own plain suggestion. We haven't seen a study of it.
+- Turning the plate is our own plain suggestion, and we haven't seen a study of it. Oliver Sacks wrote about a woman who turned herself round in her chair until the half she had missed came into view ("Eyes Right!", in *The Man Who Mistook His Wife for a Hat*, 1985).
