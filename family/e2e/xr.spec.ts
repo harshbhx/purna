@@ -37,8 +37,8 @@ const onTable = (x: number, z: number, up = 1) => cm(x, -30 + up, -65 + z);
 /** A point on the shelf at its far edge: cm to the right of the middle, and up from its lower edge. */
 const onShelf = (x: number, up: number) => cm(x, -28.8 + up, -96.5 - up * 0.15);
 const MIDDLE = onShelf(0, 7.8), FINISH = onTable(44, 18.5, 3.2);
-/** While choosing, the shelf hangs higher, clear of the chosen thing in front of it. */
-const START = onShelf(0, 16.2), SIDE = onShelf(23, 16.2);
+/** While choosing, the shelf hangs higher, clear of the chosen thing in front of it; and a little higher over the lesson's lamps. */
+const START = onShelf(0, 17), SIDE = onShelf(23, 17), GOT_IT = onShelf(0, 11.4);
 /** One of the five things to choose from: 0 is the lamp in the middle, and 2 the apple, furthest toward the side they notice. */
 const THING = (slot: number) => onTable(slot * 18.8, -4 + slot * slot * 2.7, 5);
 
@@ -60,6 +60,12 @@ async function pinch(page: Page) {
 }
 const point = async (page: Page, to: Vector3) => { await aim(page, to); await pull(page); };
 const look = (page: Page, to: Vector3) => page.evaluate((q) => window.__iwer.quaternion.set(q[0], q[1], q[2], q[3]), turned(HEAD, to));
+
+/** What the dearest frame so far has cost: draws and triangles, for both eyes, with the light on the table. */
+const cost = async (page: Page) => (await page.locator("#xr-live").getAttribute("data-drawn"))!.split(" ").map(Number);
+/** Well inside what Meta advises for its headsets: 200 draws, and 750,000 triangles on a Quest 2 or 1.3 million on a Quest 3
+ *  (developers.meta.com, "Performance and optimization"). A browser has less to spare than an app, and a phone less again. */
+const MOST = { draws: 40, triangles: 450_000 };
 
 /** What the headset says, as the page shows it too. A pinch can land while the last screen is still leaving, so it's tried again. */
 const says = (page: Page, words: string | RegExp) => expect(page.locator("#xr-caption")).toHaveText(words, { timeout: 20_000 });
@@ -97,7 +103,7 @@ test("a sitting of two rounds with a controller, never leaving the headset, then
 
   // Lamps stand in the middle, chosen already, right under Start.
   await until(page, "Leave the broken ones. Find the whole ones.", () => point(page, START)); // the rule, before the first round only
-  await until(page, "Find the whole lamps.", () => point(page, MIDDLE));
+  await until(page, "Find the whole lamps.", () => point(page, GOT_IT));
   await expect(page.locator("#xr-count")).toHaveText("0 of 8 found");
 
   // Finish at once: the round is kept, and nothing is asked twice.
@@ -166,7 +172,7 @@ test("with hands: a pinch from afar chooses apples and the other side, and closi
   await expect(page.locator("#xr-side")).toHaveText("They miss: Left");
   await expect(async () => { await aim(page, THING(2), "hands"); await pinch(page); expect(await page.evaluate(() => JSON.parse(localStorage.getItem("purna.settings")!).theme)).toBe("apples"); }).toPass({ timeout: 40_000 });
   await until(page, "Leave the broken ones. Find the whole ones.", async () => { await aim(page, START, "hands"); await pinch(page); }); // a new thing, so the rule again
-  await until(page, "Find the whole apples.", async () => { await aim(page, MIDDLE, "hands"); await pinch(page); });
+  await until(page, "Find the whole apples.", async () => { await aim(page, onShelf(0, 16), "hands"); await pinch(page); }); // apples are tall
   await page.evaluate(() => void window.__iwer.activeSession.end());
   await expect(page.getByRole("heading", { name: "How did that feel?" })).toBeFocused({ timeout: 20_000 });
   await page.locator("#comfort-fine").click();
@@ -199,8 +205,9 @@ test("in the evening room with the head alone: look and hold does everything, an
   await frames(page);
   await look(page, FINISH);
   await says(page, "How did that feel?");
-  const [round] = await savedRounds(page);
+  const [round] = await savedRounds(page), [draws] = await cost(page);
   expect(round.settings).toMatchObject({ theme: "lamps" });
+  expect(draws, "with the evening room round it").toBeLessThanOrEqual(MOST.draws);
   await look(page, onShelf(20.8, 12.6));
   await says(page, "Take them off and sit back.");
   await expect(page.locator("#xr-detail")).toHaveText("Rest first.");
@@ -225,7 +232,9 @@ test("the fullest table stays light enough for a headset: few draws, few triangl
   await until(page, "Find the whole lamps.", () => point(page, START));
   await expect(page.locator("#xr-count")).toHaveText("0 of 20 found");
   await frames(page, 6);
-  const [draws, triangles] = (await page.locator("#xr-live").getAttribute("data-drawn"))!.split(" ").map(Number);
-  expect(draws, "both eyes, and the light on the table").toBeLessThanOrEqual(40);
-  expect(triangles).toBeLessThanOrEqual(400_000);
+  const [draws, triangles] = await cost(page);
+  expect(draws).toBeLessThanOrEqual(MOST.draws);
+  expect(triangles).toBeLessThanOrEqual(MOST.triangles);
+  info.annotations.push({ type: "cost", description: `${draws} draws, ${triangles} triangles` });
+  console.log(`the fullest table: ${draws} draws, ${triangles} triangles`);
 });

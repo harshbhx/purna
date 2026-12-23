@@ -20,6 +20,9 @@ const PLACES: Record<Theme, number> = { lamps: 0, flowers: 1, cups: -1, apples: 
 const SIZE = 13, APART = 18.8, MAT = 17.2, LIFT = 5.6, REST = 0.45;
 /** How long it takes to come to the middle (seconds). */
 const MOVE = 0.42;
+/** How tall each is for its width, flame and leaf and all; and its highest edge, for the shelf to hang clear of: a cup's is its far rim. */
+const TALL: Record<Theme, number> = { lamps: 0.78, flowers: 0.48, cups: 0.65, apples: 0.98, biscuits: 0.15 };
+const highest = (theme: Theme, size: number, lift: number, z: number) => ({ y: lift + size * TALL[theme], z: theme === "cups" ? z - size / 2 : z });
 /** Through a phone the view is narrow: everything is this much smaller and closer together, so all five fit. */
 const PHONE = 0.6;
 
@@ -75,7 +78,7 @@ export class Choosing {
   turn(t: number) { for (const c of this.all) { c.was = c.slot; c.slot = -c.slot; } this.moved = t; }
 
   /** The highest edges of what's lifted, and how near they are, so the shelf can hang clear of them: the far rim of a cup, an apple's leaf. */
-  get tops() { const { z } = this.spot(0); return [{ y: this.lifted("cups") + this.size * 0.65, z: z - this.size / 2 }, { y: this.lifted("apples") + this.size * 0.98, z }]; }
+  get tops() { const { z } = this.spot(0); return THEMES.map((x) => highest(x, this.size, this.lifted(x), z)); }
   /** The chosen one needs no pointing at: it stands in front of Start, and a hand's ray may pass through it on its way there. */
   reach(each: Touch) { if (this.on) for (const { it, id, slot } of this.all) if (slot) each(id, it.x, it.lift + it.size * 0.3, it.z, it.size * 0.42); }
   at(theme: Theme): Thing | undefined { return this.all.find((c) => c.theme === theme)?.it; }
@@ -119,7 +122,8 @@ export class Choosing {
 /** The rule, shown once for whatever is on the table: the whole one on the side they notice, lit, and a broken one. */
 const LESSON = 15.5, ASIDE = 17;
 export class Lesson {
-  readonly tops = [{ y: REST + LESSON * 0.65, z: -LESSON / 2 }, { y: REST + LESSON * 0.98, z: 0 }];
+  private theme: Theme = "lamps";
+  get tops() { return [highest(this.theme, LESSON, REST, 0)]; }
   private k: number;
   private things: Thing[] = []; private mats: Thing[] = []; private on = false; private since = 0;
   private shades: Mark[];
@@ -127,6 +131,7 @@ export class Lesson {
   show(t: number, theme: Theme, side: Side) {
     const { k } = this, way = noticed(side), big = LESSON * k, up = this.s.calm ? REST : -big;
     const whole = { ...thing(theme, null, ASIDE * k * way, 0, big), lift: up }, broken = { ...thing(theme, side === "R" ? "L" : "R", -ASIDE * k * way, 0, big), lift: up };
+    this.theme = theme;
     this.things = [whole, broken];
     whole.among = broken.among = true;            // the lesson shows what a round will
     this.mats = this.things.map((q) => ({ ...thing("mat", null, q.x, q.z, big * 1.32), seen: 0 }));
