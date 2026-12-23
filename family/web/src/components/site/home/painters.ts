@@ -225,13 +225,21 @@ class Pen implements Painter {
   dispose() {}
 }
 
-/** The chip where there is one and it's a real one: a computer that only pretends to have it draws faster with the pen. */
+/** A computer without a graphics chip may still play one, in its processor, dot by dot. */
+const PRETENDS = /swiftshader|llvmpipe|softpipe|software|basic render/i;
+function pretends(gl: WebGL2RenderingContext): boolean {
+  const named = gl.getExtension("WEBGL_debug_renderer_info");
+  return PRETENDS.test(String(gl.getParameter(named ? named.UNMASKED_RENDERER_WEBGL : gl.RENDERER)));
+}
+
+/** The chip where there is one and it's a real one. Where it's only played, the pen is quicker. */
 export function painterFor(canvas: HTMLCanvasElement): Painter | null {
   try {
     // See-through, though every dot of it is filled: Chrome leaves a black band in one that says it isn't, once the header lies over it.
     const gl = canvas.getContext("webgl2", { alpha: true, antialias: false, depth: false, stencil: false, failIfMajorPerformanceCaveat: true });
-    if (gl) { canvas.dataset.by = "chip"; return new Chip(canvas, gl); }
-  } catch { return null; }                                                  // this canvas belongs to the chip now, so no pen either: the still pictures stay
+    if (gl && !pretends(gl)) { canvas.dataset.by = "chip"; return new Chip(canvas, gl); }
+    if (gl) { const fresh = canvas.cloneNode() as HTMLCanvasElement; canvas.replaceWith(fresh); canvas = fresh; }      // one that has been the chip's can't be drawn on with the pen
+  } catch { return null; }                                                  // the chip has it and can't draw: the still pictures stay
   const g = canvas.getContext("2d", { alpha: false });
   canvas.dataset.by = "pen";
   return g && new Pen(canvas, g);

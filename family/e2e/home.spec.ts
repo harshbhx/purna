@@ -34,17 +34,35 @@ test("home opens on the plate: turn it, he eats the rest, and the whole home is 
   expect(problems).toEqual([]);
 });
 
-test("the film runs without a graphics chip too, and what's further down is there before anyone scrolls to it", async ({ page }) => {
-  await page.addInitScript(() => {
-    const get = HTMLCanvasElement.prototype.getContext as (this: HTMLCanvasElement, kind: string, how?: unknown) => unknown;
-    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, how?: unknown) { return kind === "webgl2" ? null : get.call(this, kind, how); } as typeof HTMLCanvasElement.prototype.getContext;
-  });
+/** Dots of the stage that are purple, like the rug under the table: his home has come into the picture. */
+const purple = async (page: Page) => {
+  const shot = `data:image/png;base64,${(await page.locator(".story-film").screenshot()).toString("base64")}`;
+  return page.evaluate(async (src) => {
+    const im = new Image(); im.src = src; await im.decode();
+    const c = document.createElement("canvas"), g = c.getContext("2d")!; c.width = im.width; c.height = im.height; g.drawImage(im, 0, 0);
+    const d = g.getImageData(0, 0, c.width, c.height).data;
+    let n = 0;
+    for (let i = 0; i < d.length; i += 4 * 97) if (d[i + 2] > d[i] + 25 && d[i + 2] > d[i + 1] + 40) n++;
+    return n;
+  }, shot);
+};
+
+test("the film is the same with a graphics chip and without one", async ({ page }) => {
+  test.setTimeout(120_000);
+  // These machines only play one, and own up to it, so the page would take the pen. The second time they keep quiet.
+  for (const by of ["pen", "chip"]) {
+    if (by === "chip") await page.addInitScript(() => { const get = WebGL2RenderingContext.prototype.getParameter; WebGL2RenderingContext.prototype.getParameter = function (k: number) { return k === 0x9246 || k === this.RENDERER ? "a chip" : get.call(this, k); }; });
+    await page.goto("/");
+    await expect(page.locator("#story")).toHaveAttribute("data-on", "true", { timeout: 20_000 });
+    await expect(page.locator(".story-film")).toHaveAttribute("data-by", by);
+    expect(await purple(page), by).toBeLessThan(5);
+    await film(page, 0.5);
+    await expect.poll(() => purple(page), { message: by, timeout: 20_000 }).toBeGreaterThan(100);
+  }
+});
+
+test("what's further down the page is there before anyone scrolls to it", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator("#story")).toHaveAttribute("data-on", "true", { timeout: 20_000 });
-  await expect(page.locator(".story-film")).toHaveAttribute("data-by", "pen");
-  await film(page, 0.5);
-  // The purple rug round the table, near the bottom of the stage: his home has come into the picture.
-  await expect.poll(() => page.evaluate(() => { const c = document.querySelector<HTMLCanvasElement>(".story-film")!, d = c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4 * 97) if (d[i + 2] > d[i] + 25 && d[i + 2] > d[i + 1] + 40) n++; return n; }), { timeout: 20_000 }).toBeGreaterThan(100);
   await expect.poll(() => page.$$eval("main img", (all) => all.filter((x) => !(x as HTMLImageElement).complete || (x as HTMLImageElement).loading === "lazy").length), { timeout: 60_000 }).toBe(0);
 });
 
