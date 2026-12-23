@@ -74,7 +74,8 @@ Between 0.22 and 0.42 s, quick and then settling. Things grow out of the table a
 |---|---|
 | The first screen | The flower opens in 2.3 s: the four petals on the right, a breath, the four on the left in marigold, and one swell of light. The question comes at 3.8 s |
 | Placed | Its petals open outward from the right round to the left, 0.9 s |
-| A round begins | Everything comes up in no order within 0.7 s, so nothing says where to look first |
+| One screen to the next | What was on the table sinks into it in 0.42 s, and what's next comes up as it goes |
+| A round begins | Everything comes up in no order within a second, so nothing says where to look first |
 | The lesson | The rule in words, then the two things, and 1.6 s after the words the button |
 | A broken one, pinched | It dims by half and comes back, 0.6 s |
 | Found | 0.42 s; a flame grows in 0.3 s and then sways, under once a second |
