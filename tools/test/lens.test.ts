@@ -3,6 +3,7 @@
 // Lens Studio and the glasses can.
 import { beforeAll, describe, expect, it } from "vitest";
 import { FakeMaterial, FakeObject, Interactable, studio } from "../lens/studio";
+import { around, framed, gap } from "../lens/view";
 
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 const G = globalThis as Any;
@@ -14,18 +15,18 @@ beforeAll(async () => {
   ({ DemoDirector } = await script("DemoDirector"));
   ({ THEMES } = await script("Core/PurnaTypes"));
   ({ SAY, THINGS } = await script("Things"));
-}, 60_000);
   kit = await script("Kit");
+}, 60_000);
 
 const V = (x: number, y: number, z: number) => new G.vec3(x, y, z);
 const object = (name: string) => { const o = new FakeObject(name); o.setParent(null); return o; };
 /** The Lens as the scene has it: a camera at the eyes, the table's stand-in 70 cm ahead, and the controller with its inputs. */
-function lens(inputs: Any = {}, store: { [k: string]: string } = {}) {
+function lens(inputs: Any = {}, store: { [k: string]: string } = {}, below = 37) {
   studio.reset();
   for (const k of Object.keys(store)) studio.store["purna." + k] = store[k];
   const cam = object("Camera Object"), table = object("PreviewTable (stand-in)"), home = object("Purna");
   cam.createComponent("Component.Camera");
-  table.getTransform().setLocalPosition(V(0, -38, -70));
+  table.getTransform().setLocalPosition(V(0, -below - 1, -70)); // its slab is 2 cm thick
   table.createComponent("Component.RenderMeshVisual").mainMaterial = new FakeMaterial("TableTop");
   const c: Any = new PurnaController(home);
   Object.assign(c, { camera: cam, table, diyaMaterial: new FakeMaterial("DiyaBody"), lightSound: { name: "light" }, tickSound: { name: "tick" }, bellSound: { name: "bell" } }, inputs);
@@ -82,10 +83,10 @@ describe("the whole loop, with pinches", () => {
     pinch("Button " + SAY.start);
     expect(await until(() => c.getState().screen === "learn")).toBe(true);
     studio.run(1);
-    pinch("Button " + SAY.gotIt);
-    expect(await until(() => c.getState().screen === "round")).toBe(true);
     expect(c.press(SAY.gotIt)).toBe(false); // the words first; the button comes last
     studio.run(1.5);
+    pinch("Button " + SAY.gotIt);
+    expect(await until(() => c.getState().screen === "round")).toBe(true);
     studio.run(1);
     const s = c.getState(), whole = s.items.filter((i: Any) => i.kind === "whole");
     expect(s.cueSide).toBe(side);
@@ -140,7 +141,7 @@ describe("what the glasses remember and are told", () => {
     studio.run(1);
     c.press(SAY.start);
     await until(() => c.getState().screen === "learn");
-    studio.run(1);
+    studio.run(2.5);
     c.press(SAY.gotIt);
     await until(() => c.getState().screen === "round");
     await finish(c, 4, 4);
@@ -320,6 +321,86 @@ describe("the round", () => {
     studio.run(1);
     expect(c.getState().items).toHaveLength(24);
     expect(FakeMaterial.made).toBeLessThan(40);
+  });
+});
+
+describe("what's seen from the chair", () => {
+  /** Older Spectacles show about 27 by 35 degrees, SPECS about 32 by 42. */
+  const WIDE = 30.2, TALL = 34, AIR = 0.2;
+  const fits = (screen: string, matters: RegExp) => {
+    const f = framed((n) => matters.test(n)), b = around(f.parts), parts = f.parts.filter((p) => !/^Mat/.test(p.name)), close: string[] = [];
+    expect(f.parts.length, screen).toBeGreaterThan(1);
+    expect(b.x1 - b.x0, screen + " is too wide").toBeLessThanOrEqual(WIDE);
+    expect(b.y1 - b.y0, screen + " is too tall").toBeLessThanOrEqual(TALL);
+    // Nothing stands on anything else. (The light round the feet of neighbours may meet.)
+    parts.forEach((p, i) => parts.slice(i + 1).forEach((q) => { const g = gap(p, q); if (g < AIR && !(/^Thing/.test(p.name) && /^(Thing|Name)/.test(q.name))) close.push(`${p.name} and ${q.name}: ${g.toFixed(2)}`); }));
+    expect(close, screen).toEqual([]);
+  };
+  for (const below of [30, 37, 46]) for (const side of ["L", "R"] as const) it(`fits, with nothing over anything else: a table ${below} cm below the eyes, the ${side === "L" ? "left" : "right"} side`, async () => {
+    const { c } = lens(below === 46 ? { level: "dense" } : {}, { side }, below);
+    studio.fire("OnStartEvent");
+    studio.run(3);
+    fits("the opening", /^(Title|Line|Table)/);
+    c.fixPlace(false);
+    await until(() => c.getState().screen === "choose");
+    for (const theme of THEMES) { c.chooseThing(theme); studio.run(1.5); fits("choosing " + theme, /^(Title|Caption|Name|Mat|Thing|Button (Start|Left|Right))/); }
+    c.chooseThing(side === "L" ? "lamps" : "flowers");
+    c.press(SAY.start);
+    await until(() => c.getState().screen === "learn");
+    studio.run(2.5);
+    fits("the lesson", /^(Title|Line|Thing|Button)/);
+    c.press(SAY.gotIt);
+    await until(() => c.getState().screen === "round");
+    c.pause();
+    studio.run(1);
+    fits("paused", /^(Title|Line|Button (Carry|Finish))/);
+    c.press(SAY.on);
+    studio.run(0.6);
+    await finish(c, 99, below === 37 ? 1 : 99);
+    fits("how it felt", /^(Title|Button)/);
+    c.press(SAY.good);
+    await until(() => c.getState().flowerOpen);
+    studio.run(2.5);
+    expect(c.getState().petals).toBe(below === 46 ? 20 : 8);
+    fits("the flower", /^(Title|Button|Face|Count)/);
+    c.press(SAY.done);
+    studio.run(1);
+    fits("the end", /^(Title|Button|Face|Count)/);
+  }, 60_000);
+
+  it("fits the longest things it says", async () => {
+    const { c } = lens({}, { learned: "yes" });
+    await walkTo(c, "round");
+    await finish(c, 4, 4);
+    c.press(SAY.dizzy);
+    studio.run(1);
+    fits("rest", /^(Title|Line)/);
+  });
+});
+
+describe("a button", () => {
+  it("looks different at rest, pointed at, pressed and disabled, in more than how bright it is", () => {
+    const { c } = lens({ showIntro: false });
+    studio.fire("OnStartEvent");
+    const { Pill } = kit, look = (main: boolean, state: string) => {
+      const p = new Pill(c.stage, c.kit, { label: "Start", main, disabled: state === "disabled", press: () => {} });
+      if (state === "pointed at" || state === "pressed") { p.point(true); for (let k = 0; k < 12; k++) p.update(1 / 30); }
+      if (state === "pressed") { expect(p.press()).toBe(true); p.update(1 / 30); p.update(1 / 30); }
+      expect(p.state).toBe(state);
+      const part = (name: string) => p.body.children.find((o: Any) => o.name === name).parts[0].mainMaterial.mainPass.baseColor;
+      return { slab: part("Slab"), halo: part("Halo"), edge: part("Edge"), out: p.body.getTransform().p.z, size: p.body.getTransform().s.x };
+    };
+    for (const main of [true, false]) {
+      const [rest, over, down, off] = ["rest", "pointed at", "pressed", "disabled"].map((s) => look(main, s));
+      expect(over.halo.w - rest.halo.w).toBeGreaterThan(0.8); // light spills past its edge
+      expect(over.out).toBeGreaterThan(rest.out + 0.3);
+      expect(down.out).toBeLessThan(rest.out);
+      expect(down.size).toBeLessThan(0.98);
+      expect(down.slab.z - over.slab.z).toBeGreaterThan(0.15); // it fills with pale light
+      expect(off.slab.w).toBe(0); // no slab at all
+      expect(off.edge.w).toBeLessThan(0.5);
+    }
+    expect(look(false, "disabled").halo.w).toBe(0);
   });
 });
 
