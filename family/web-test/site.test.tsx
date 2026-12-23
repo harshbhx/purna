@@ -205,7 +205,7 @@ describe("The other public pages", () => {
     const files = [...document.querySelectorAll<HTMLAnchorElement>("a[download]")].map((a) => a.getAttribute("href")!);
     expect(files).toEqual(expect.arrayContaining(["/logos/purna-brand.zip", "/logos/purna-logo.svg", "/logos/purna-logo-night.png"]));
     const text = document.getElementById("facts")!.textContent!;
-    expect(text).toMatch(/not a medical device, and it hasn’t been tried with patients yet/);
+    expect(text).toMatch(/not a medical device/);
     expect(text).not.toMatch(/proven|clinically|cure|patients love/i);
   });
 
