@@ -111,7 +111,7 @@ export function Play() {
   const own = withPlan(kept, before ? waiting : family.playing), set = checking ? forCheck(own) : own;
   const drawing = !live || set.view === "drawing", playing = stage === "practice" || stage === "task";
   // What was played stays on the result's table, whatever is picked there for the next round.
-  const shown = stage === "result" && session ? session.settings : set, ob = OBJECTS[shown.theme], lamps = set.theme === "lamps";
+  const played = stage === "result" ? session?.settings : undefined, shown = { theme: played?.theme ?? set.theme, side: played?.side ?? set.side }, ob = OBJECTS[shown.theme], lamps = set.theme === "lamps";
   const isFirst = (s: string) => [t.first, t.firstOther, t.head.first, t.head.firstOther, t.check.first].includes(s);
 
   const change = (patch: Partial<PlaySettings>) => setKept((s) => {

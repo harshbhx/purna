@@ -8,13 +8,15 @@ import { keepSettings, USUAL } from "@/lib/play-settings";
 import { Play } from "@/pages/Play";
 import { setReducedMotion } from "./setup";
 
-const soon = () => new Promise((ok) => setTimeout(ok, 60)), id = (i: string) => document.getElementById(i);
-const click = (i: string) => act(async () => { fireEvent.click(id(i)!); await soon(); });
-const back = () => act(async () => { history.back(); await soon(); });
+const soon = () => new Promise((ok) => setTimeout(ok, 80)), id = (i: string) => document.getElementById(i);
+const click = (i: string) => act(async () => { fireEvent.click(id(i)!); });
+const back = () => history.back();
 /** What's on the screen, and how deep the browser's history is. */
 const now = () => `${document.querySelector("[data-stage]")!.getAttribute("data-stage")}${id("paused") ? " paused" : ""}${id("settings") ? " settings" : ""} ${history.state.purna}`;
-const open = async (at = "/play") => { history.pushState(null, "", at); await act(async () => { render(<SiteProvider><Play /></SiteProvider>); await soon(); }); };
-const finish = async () => { await click("play-end"); await waitFor(() => expect(id("comfort-fine")).toBeTruthy()); };
+/** Waits for both: the browser goes back in its own time. */
+const at = (what: string) => waitFor(() => expect(now()).toBe(what)), focused = (i: string) => waitFor(() => expect(document.activeElement!.id).toBe(i));
+const open = async (to = "/play") => { history.pushState(null, "", to); await act(async () => { render(<SiteProvider><Play /></SiteProvider>); }); };
+const finish = async () => { await click("play-end"); await at("feel 2"); };
 
 beforeEach(() => {
   sessionStorage.clear(); localStorage.clear(); setReducedMotion(true); keepSettings({ ...USUAL, practice: false });
@@ -27,18 +29,18 @@ describe("Back", () => {
     await open();
     const added = vi.spyOn(history, "pushState");
     await click("play-settings");
-    expect(now()).toBe("intro settings 1");
-    await back();
-    expect(now()).toBe("intro 0");
+    await at("intro settings 1");
+    back();
+    await at("intro 0");
     await click("play-start");
-    expect(now()).toBe("task 2");
+    await at("task 2");
     const pressed = added.mock.calls.length;
-    await back();
-    expect(now()).toBe("task paused 1");
-    expect(document.activeElement!.id).toBe("play-resume");
-    await back();
-    expect(now()).toBe("intro 0");
-    expect(document.activeElement!.id).toBe("play-start");
+    back();
+    await at("task paused 1");
+    await focused("play-resume");
+    back();
+    await at("intro 0");
+    await focused("play-start");
     expect(sessionStorage.getItem("purna.played")).toBeNull();     // left, so it isn't a round
     expect(added.mock.calls.length).toBe(pressed);
   });
@@ -47,12 +49,12 @@ describe("Back", () => {
     await open();
     await click("play-start");
     await finish();
-    expect(now()).toBe("feel 2");
-    await back();
-    expect(now()).toBe("result 1");
+    await at("feel 2");
+    back();
+    await at("result 1");
     expect(JSON.parse(sessionStorage.getItem("purna.played")!)).toHaveLength(1);
-    await back();
-    expect(now()).toBe("intro 0");
+    back();
+    await at("intro 0");
   });
 
   it("is as deep after four rounds as after one", async () => {
@@ -64,9 +66,9 @@ describe("Back", () => {
       await click("play-resume");
       await finish();
       await click("comfort-fine");
-      expect(now()).toBe("result 1");
+      await at("result 1");
       await click("play-again");
-      expect(now()).toBe("task 2");
+      await at("task 2");
     }
     expect(history.length).toBe(long);
   });
@@ -75,11 +77,12 @@ describe("Back", () => {
     keepSettings(USUAL);
     await open();
     await click("play-start");
-    expect(now()).toBe("practice 2");
-    await back();
-    expect(now()).toBe("intro 0");
-    await act(async () => { history.forward(); await soon(); await soon(); });
-    expect(now()).toBe("intro 0");
+    await at("practice 2");
+    back();
+    await at("intro 0");
+    history.forward();
+    await soon();
+    await at("intro 0");
   });
 
   it("leaves a check's address behind once a usual round is chosen", async () => {
@@ -94,11 +97,13 @@ describe("Back", () => {
     const plan = { preset: "standard", hintDelayS: 4, setAt: "2026-12-22T09:00:00.000Z", side: "R" };
     vi.stubGlobal("fetch", async () => new Response(JSON.stringify({ patient: { name: "Nani" }, sessions: [], notes: [], shares: [], plan }), { status: 200 }));
     await open();
-    expect(id("play-chosen")!.textContent).toContain("Your therapist chose this round");
+    await waitFor(() => expect(id("play-chosen")!.textContent).toContain("Your therapist chose this round"));
     await click("play-start");
-    await back();
-    await back();
-    expect(now()).toBe("intro 0");
+    await at("task 2");
+    back();
+    await at("task paused 1");
+    back();
+    await at("intro 0");
     expect(id("play-chosen")!.textContent).toContain("Your therapist chose this round");
   });
 
