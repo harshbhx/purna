@@ -34,6 +34,39 @@ test("home opens on the plate: turn it, he eats the rest, and the whole home is 
   expect(problems).toEqual([]);
 });
 
+/** Dots of the stage that are purple, like the rug under the table: his home has come into the picture. */
+const purple = async (page: Page) => {
+  const shot = `data:image/png;base64,${(await page.locator(".story-film").screenshot()).toString("base64")}`;
+  return page.evaluate(async (src) => {
+    const im = new Image(); im.src = src; await im.decode();
+    const c = document.createElement("canvas"), g = c.getContext("2d")!; c.width = im.width; c.height = im.height; g.drawImage(im, 0, 0);
+    const d = g.getImageData(0, 0, c.width, c.height).data;
+    let n = 0;
+    for (let i = 0; i < d.length; i += 4 * 97) if (d[i + 2] > d[i] + 25 && d[i + 2] > d[i + 1] + 40) n++;
+    return n;
+  }, shot);
+};
+
+test("the film is the same with a graphics chip and without one", async ({ page }) => {
+  test.setTimeout(120_000);
+  // These machines only play one, and own up to it, so the page would take the pen. The second time they keep quiet.
+  for (const by of ["pen", "chip"]) {
+    if (by === "chip") await page.addInitScript(() => { const get = WebGL2RenderingContext.prototype.getParameter; WebGL2RenderingContext.prototype.getParameter = function (k: number) { return k === 0x9246 || k === this.RENDERER ? "a chip" : get.call(this, k); }; });
+    await page.goto("/");
+    await expect(page.locator("#story")).toHaveAttribute("data-on", "true", { timeout: 20_000 });
+    await expect(page.locator(".story-film")).toHaveAttribute("data-by", by);
+    const before = await purple(page);                                           // a few of the words' own edges
+    expect(before, by).toBeLessThan(40);
+    await film(page, 0.5);
+    await expect.poll(() => purple(page), { message: by, timeout: 20_000 }).toBeGreaterThan(before + 100);
+  }
+});
+
+test("what's further down the page is there before anyone scrolls to it", async ({ page }) => {
+  await page.goto("/");
+  await expect.poll(() => page.$$eval("main img", (all) => all.filter((x) => !(x as HTMLImageElement).complete || (x as HTMLImageElement).loading === "lazy").length), { timeout: 60_000 }).toBe(0);
+});
+
 test("a mouse can take the plate by its edge and turn it", async ({ page, isMobile }) => {
   test.skip(isMobile, "on a phone, up and down scrolls");
   await page.goto("/");
@@ -46,6 +79,23 @@ test("a mouse can take the plate by its edge and turn it", async ({ page, isMobi
   const at = await page.evaluate(() => scrollY / (document.getElementById("story")!.offsetHeight - innerHeight));
   expect(at).toBeGreaterThan(0.13);
   expect(at).toBeLessThan(0.24);
+});
+
+test("one page fades into the next, and the browser may fetch it as soon as somebody reaches for the link", async ({ page, request }) => {
+  await page.addInitScript(() => addEventListener("pagereveal", (e) => { (window as { faded?: boolean }).faded = !!(e as Event & { viewTransition?: unknown }).viewTransition; }));
+  const faded = () => page.evaluate(() => (window as { faded?: boolean }).faded);
+  const res = await page.goto("/for-families");
+  expect(res!.headers()["speculation-rules"]).toBe('"/speculation.json"');
+  const rules = await request.get("/speculation.json");
+  expect(rules.headers()["content-type"]).toContain("application/speculationrules+json");
+  expect((await rules.json()).prefetch).toHaveLength(1);
+  await page.getByRole("contentinfo").getByRole("link", { name: "Science" }).click();
+  await expect(page).toHaveURL(/\/science$/);
+  await expect.poll(faded).toBe(true);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.getByRole("contentinfo").getByRole("link", { name: "About" }).click();
+  await expect(page).toHaveURL(/\/about$/);
+  await expect.poll(faded).toBe(false);
 });
 
 test("with reduced motion the same four lines stand still, each with its picture", async ({ page }) => {
