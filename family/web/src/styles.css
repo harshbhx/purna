@@ -370,6 +370,62 @@ a:hover > .logo .mark-lit { animation: mark-lights 640ms ease-out both; animatio
 .berry-rolls { animation: berry-rolls 4s ease-in-out infinite; }
 @keyframes berry-rolls { 0%, 100% { translate: 0 0; } 22% { translate: 24% -13%; } 48% { translate: -9% 21%; } 74% { translate: -23% -9%; } }
 
+/* ---------- /look: through a headset. components/look ---------- */
+.look-page { padding: 18px 0 40px; }
+.look-head { display: grid; gap: 12px 40px; align-items: end; width: min(1440px, 100%); margin: 0 auto; padding: 0 20px 20px; }
+@media (min-width: 900px) { .look-page { padding: 22px 0 64px; } .look-head { grid-template-columns: 1fr auto; padding: 0 32px 24px; } }
+/* The picture: the room, the headset's own on top of it, what's round its view, and the ring where the hand points. */
+.look-stage { position: relative; isolation: isolate; overflow: hidden; height: clamp(360px, 58svh, 560px); background: #0b0612; color: #fff; outline: none; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; scroll-margin-top: 84px; }
+@media (min-width: 900px) { .look-stage { height: clamp(420px, calc(100svh - 330px), 860px); margin: 0 16px; border-radius: 40px; } }
+@media (orientation: landscape) and (max-height: 500px) { .look-stage { height: calc(100svh - 20px); } }
+.look-stage:fullscreen { height: 100%; margin: 0; border-radius: 0; }
+.look-stage:focus-visible::after { content: ""; position: absolute; inset: 0; z-index: 9; border: 4px solid var(--marigold); border-radius: inherit; pointer-events: none; }
+.look-stage > :is(canvas, div, picture) { pointer-events: none; }
+.look-room, .look-still img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.look-still img { object-fit: cover; object-position: 50% 50%; }
+.look-room, .look-holder { opacity: 0; transition: opacity .7s ease-out; }
+.look-holder { position: absolute; }
+.look-holder canvas { display: block; width: 100%; height: 100%; }
+.look-stage:not([data-now="still"]) .look-room, .look-stage[data-live] .look-holder { opacity: 1; }
+.look-stage[data-live] .look-still { opacity: 0; transition: opacity .5s ease-out .2s; }
+.look-stage[data-room="evening"] .look-room { opacity: 0; }
+.look-stage[data-grey] .look-room { filter: grayscale(1) contrast(.94) brightness(1.04); }
+.look-edge { position: absolute; border-radius: 15% / 17%; box-shadow: 0 0 0 200vmax #0b0612, inset 0 0 44px 16px #0b0612; }
+/* Clear lenses add their light to the room, and the room goes on beyond them. */
+.look-stage[data-room="clear"] .look-holder { mix-blend-mode: screen; }
+.look-stage[data-room="clear"] .look-room { filter: brightness(.8); }
+.look-stage[data-room="clear"] .look-edge { border-radius: 18px; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .34), 0 0 0 200vmax rgb(11 6 18 / .16); }
+.look-ring { position: absolute; left: 0; top: 0; width: 34px; height: 34px; margin: -17px; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1.5px rgb(23 10 38 / .55), inset 0 0 0 1.5px rgb(23 10 38 / .55); opacity: 0; transition: opacity .15s, scale .12s; }
+.look-ring[data-there] { opacity: 1; }
+.look-ring[data-down] { scale: .6; background: var(--marigold); }
+@media (hover: hover) and (pointer: fine) { .look-stage[data-now="in"] { cursor: none; } }
+.look-hint { position: absolute; left: 50%; bottom: 18px; translate: -50% 0; display: flex; align-items: center; gap: 10px; width: max-content; max-width: calc(100% - 32px); margin: 0; padding: 11px 20px; border-radius: 99px; background: rgb(23 10 38 / .86); font-size: 17px; line-height: 1.25; pointer-events: none; animation: fade-in .4s ease-out .6s both; }
+.look-hint svg { flex: none; width: 20px; height: 20px; color: var(--marigold); }
+.look-over { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 24px; background: rgb(23 10 38 / .82); text-align: center; }
+.look-stage > .look-over { pointer-events: auto; }
+.look-below { display: grid; gap: 14px; padding: 18px 20px 0; }
+.look-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 16px 20px 0; }
+@media (min-width: 900px) { .look-tools { justify-content: flex-end; padding: 14px 28px 0; } .look-below { padding: 0; } }
+/* Every view as an outline, all to one scale. */
+.look-views { --deg: .6px; display: grid; gap: 34px 28px; margin: 26px auto 0; padding: 0 20px; border: 0; min-width: 0; width: min(1440px, 100%); }
+.look-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 18px 8px; margin-top: 18px; }
+.look-kind { --up: var(--own-up); --down: var(--own-down); }
+@media (min-width: 1180px) {
+  .look-views { grid-template-columns: 7fr 5fr 4fr; padding: 0 32px; margin-top: 30px; }
+  .look-kind { --up: var(--all-up); --down: var(--all-down); display: grid; grid-template-rows: subgrid; grid-row: span 3; gap: 0; }
+  .look-row { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+}
+.look-outline { display: flex; justify-content: center; align-items: flex-start; height: calc(var(--deg) * (var(--up) + var(--down))); }
+.look-device { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; cursor: pointer; }
+.look-device input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.look-shape { flex: none; border-radius: 22%; transition: background-color .2s, scale .2s; }
+.look-cameras { background: #b79bd9; }
+.look-clear { box-shadow: inset 0 0 0 2.5px #d9c6ef; }
+.look-evening { background: var(--night-700); box-shadow: inset 0 0 0 2.5px #b79bd9; }
+.look-device:hover .look-shape { scale: 1.06; }
+.look-shape.look-chosen { background: var(--marigold); box-shadow: none; }
+.look-device:has(:focus-visible)::after { content: ""; position: absolute; inset: -8px -2px; border: 3px solid var(--marigold); border-radius: 16px; }
+
 /* ---------- Reading: the guides (/guides) and the help pages (/docs). components/reading ---------- */
 .reading { max-width: 38em; font-size: 18.5px; line-height: 1.62; }
 .reading-large { max-width: 36em; font-size: 20px; line-height: 1.6; }

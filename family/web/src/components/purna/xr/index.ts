@@ -78,6 +78,8 @@ export interface XrOptions {
   keep: (e: PurnaEngine, startedAt: string, t: number) => SessionJson;
   /** How that round felt: kept with it. */
   felt: (c: Comfort) => SessionJson;
+  /** There's sure to be something to press with, so looking and holding never comes by itself. */
+  presses?: boolean;
   /** Whether it's time for a rest (about ten minutes of practice in one sitting). */
   restDue: () => boolean;
   onStatus: (s: XrStatus) => void;
@@ -431,7 +433,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
   }
   /** Look and hold comes by itself when it should, and says so where there's nothing else to go by. */
   function offer(t: number) {
-    if (phone || !looking.due(t, { screen, since, own, buttons: !!spoken.pills, any: pointing.any, eyes: pointing.eyes, head: inputs.some((p) => p.source?.targetRayMode === "gaze") })) return;
+    if (phone || o.presses || !looking.due(t, { screen, since, own, buttons: !!spoken.pills, any: pointing.any, eyes: pointing.eyes, head: inputs.some((p) => p.source?.targetRayMode === "gaze") })) return;
     if (screen === "place") { sayPlace(); aloud(placeLine()); }
     else if (screen === "choose" && looking.why !== "seen") { sayChoice(); aloud(choiceLine() || w.startHold); }
     else if (screen === "learn") { sayRule(!!spoken.pills); aloud(w.tryIt(by())); }

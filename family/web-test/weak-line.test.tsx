@@ -5,7 +5,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { Safe } from "@/components/site/safe";
 import { SiteProvider } from "@/components/site/site";
 import { en } from "@/lib/site-text";
-import { part } from "@/lib/part";
+import { notFetched, part } from "@/lib/part";
 
 const Instead = ({ who }: { who: string }) => <p>The simple one, for {who}</p>;
 afterEach(() => vi.restoreAllMocks());
@@ -26,4 +26,9 @@ it("puts a plain page with a way on in place of one that breaks", () => {
   expect(screen.getByRole("alert").textContent).toContain("Nothing that was saved is lost.");
   screen.getByRole("button", { name: en.offline.again });
   expect(screen.getByRole("link", { name: en.nav.home }).getAttribute("href")).toBe("/");
+});
+
+it("tells a line that dropped from a mistake of ours, in each browser's words", () => {
+  for (const words of ["Load failed", "Failed to fetch", "NetworkError when attempting to fetch resource.", "Importing a module script failed.", "error loading dynamically imported module: https://purna.byharsh.cv/assets/view.js", "Failed to fetch dynamically imported module: https://purna.byharsh.cv/assets/view.js"]) expect(notFetched(new TypeError(words)), words).toBe(true);
+  for (const e of [new TypeError("Cannot read properties of undefined (reading 'close')"), new Error("no such lamp"), "Load failed", null]) expect(notFetched(e), String(e)).toBe(false);
 });
