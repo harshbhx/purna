@@ -17,7 +17,12 @@ const KINDS = {
 };
 const LATE = 25;                                                                 // milliseconds: at sixty a second one takes 16.7
 const at = (sorted, q) => sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))] ?? 0;
-const sum = (gaps) => { const s = [...gaps].sort((a, b) => a - b); return { frames: s.length, usual: Math.round(at(s, 0.5) * 10) / 10, slowest: Math.round(at(s, 1)), late: s.filter((x) => x > LATE).length }; };
+/** `where`: each late frame, as how far along the way it was and how long it took, and how much of that was the page's own script. */
+const sum = ({ gaps, tasks }) => {
+  const s = gaps.map((g) => g[1]).sort((a, b) => a - b), late = gaps.filter((g) => g[1] > LATE);
+  const own = ([, ms, end]) => Math.round(tasks.reduce((n, [t, d]) => n + Math.max(0, Math.min(end, t + d) - Math.max(end - ms, t)), 0));
+  return { frames: s.length, usual: Math.round(at(s, 0.5) * 10) / 10, slowest: Math.round(at(s, 1)), late: late.length, where: late.map((g) => `${Math.round(g[0] * 100)}%: ${Math.round(g[1])} ms, ${own(g)} script`) };
+};
 
 async function measure(url, kind) {
   const { slower, down, ...how } = KINDS[kind];
@@ -32,9 +37,10 @@ async function measure(url, kind) {
   await p.waitForTimeout(3000);
   const missing = await empty();
   const glide = (from, to, ms) => p.evaluate(([from, to, ms]) => new Promise((done) => {
-    const gaps = [];
+    const gaps = [], tasks = [];
+    new PerformanceObserver((l) => l.getEntries().forEach((e) => tasks.push([e.startTime, e.duration]))).observe({ type: "longtask" });
     let t0 = 0, last = 0;
-    const go = (now) => { if (!t0) t0 = now; else gaps.push(now - last); last = now; const k = Math.min(1, (now - t0) / ms); window.scrollTo({ top: from + (to - from) * k, behavior: "instant" }); if (k < 1) requestAnimationFrame(go); else done(gaps); };
+    const go = (now) => { if (!t0) t0 = now; const k = Math.min(1, (now - t0) / ms); if (last) gaps.push([k, now - last, now]); last = now; window.scrollTo({ top: from + (to - from) * k, behavior: "instant" }); if (k < 1) requestAnimationFrame(go); else setTimeout(() => done({ gaps, tasks }), 200); };
     requestAnimationFrame(go);
   }), [from, to, ms]);
   const [film, all] = await p.evaluate(() => [document.getElementById("story").offsetHeight, document.documentElement.scrollHeight]);
@@ -44,7 +50,7 @@ async function measure(url, kind) {
   const chip = await p.evaluate(() => { const g = document.createElement("canvas").getContext("webgl2"), x = g?.getExtension("WEBGL_debug_renderer_info"); return x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : "none"; });
   const by = await p.evaluate(() => document.querySelector(".story-film")?.dataset.by ?? "a plain canvas");
   await b.close();
-  return { url, kind, chip, by, film: sum(top), script: Math.round(((z.ScriptDuration - a.ScriptDuration) * 1000 * 10) / top.length) / 10, rest: sum(rest), missing };
+  return { url, kind, chip, by, film: sum(top), script: Math.round(((z.ScriptDuration - a.ScriptDuration) * 1000 * 10) / top.gaps.length) / 10, rest: sum(rest), missing };
 }
 
 const rows = [];
@@ -52,5 +58,6 @@ for (const kind of Object.keys(KINDS)) for (const url of sites) rows.push(await 
 const table = ["| Page | On | The film: frames, late, slowest | Script in each frame | Further down: frames, late, slowest | Pictures not there after 3 s |", "| --- | --- | --- | --- | --- | --- |",
   ...rows.map((r) => `| ${r.url} (${r.by}) | ${r.kind} | ${r.film.frames}, ${r.film.late}, ${r.film.slowest} ms | ${r.script} ms | ${r.rest.frames}, ${r.rest.late}, ${r.rest.slowest} ms | ${r.missing} |`), "", `Drawn on: ${rows[0].chip}. Late: more than ${LATE} ms after the one before.`].join("\n");
 console.log(table);
+for (const r of rows) console.log(`\n${r.url}, ${r.kind}. Late in the film: ${r.film.where.join("; ") || "none"}\n  further down: ${r.rest.where.join("; ") || "none"}`);
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, table + "\n");
 if (process.env.OUT) writeFileSync(process.env.OUT, JSON.stringify(rows, null, 1));
