@@ -4,6 +4,7 @@ import { fix, pct, titleCase } from "./format";
 import type { SessionCard, SessionJson } from "./types";
 import { absoluteCoc, searchStart, thirdOf } from "../../../../Assets/Scripts/Core/Metrics";
 import { petalsOf } from "../../../src/lib/petals";
+import { foundAlone, playedWith, type PlayedOn } from "../../../src/lib/round";
 import { NEAR_FIELD } from "../../../../Assets/Scripts/Core/PurnaTypes";
 import { findsAfterHint, foundBeforeHint } from "../../../../Assets/Scripts/Core/Report";
 
@@ -19,14 +20,9 @@ export function savePlayed(s: SessionJson, replaceFirst: boolean): void {
   } catch { /* private mode */ }
 }
 
-/**
- * Where a round was played. Glasses and headsets follow the head; on a screen the view is turned by hand, so its angles
- * say how far someone looked along the table, not how far they turned their head. The browser pages mark their rounds
- * with an ending on the version: `-web` on /play, `-web-head` there when the camera turned the view with their head (the
- * view goes a little further than the head did), and `-webxr` on /xr.
- */
-export type PlayedOn = "glasses" | "headset" | "browser";
-export const playedOn = (s: SessionJson): PlayedOn => (s.lensVersion.endsWith("-webxr") ? "headset" : /-web(-head)?$/.test(s.lensVersion) ? "browser" : "glasses");
+export type { PlayedOn };
+/** Where a round was played (src/lib/round.ts). */
+export const playedOn = (s: SessionJson): PlayedOn => playedWith(s.lensVersion);
 const PLAYED_ON: Record<PlayedOn, string> = { glasses: "Glasses", headset: "A headset, in its browser", browser: "A screen, in the browser (the view was turned by hand)" };
 export const playedOnWords = (s: SessionJson): string =>
   s.lensVersion.endsWith("-web-head") ? "A screen, in the browser (the view followed their head, through the camera)" : PLAYED_ON[playedOn(s)];
@@ -69,6 +65,8 @@ export function toCard(s: SessionJson): SessionCard {
     leftHits: n.leftHits, leftTotal: n.leftTotal, rightHits: n.rightHits, rightTotal: n.rightTotal,
     leftPct: n.leftTotal ? n.leftHits / n.leftTotal : null, rightPct: n.rightTotal ? n.rightHits / n.rightTotal : null,
     coc: n.coc, hints: s.cues.hint1 + s.cues.hint2, hintDelayS: s.settings.hintDelayS, maxLeftDeg: s.head.maxLeftDeg, endedBy: n.endedBy, side: sessionSide(s), maxRightDeg: s.head.maxRightDeg, comfort: s.comfort ?? null, check: s.settings.check ?? null, petals: petalsOf(n),
+    alone: foundAlone({ side: s.settings.side, check: s.settings.check, leftHits: n.leftHits, rightHits: n.rightHits, cuedLeft: n.cuedFinds?.left, cuedRight: n.cuedFinds?.right }),
+    on: playedOn(s), large: !!s.settings.large, adaptive: !!s.settings.adaptiveDelay,
   };
 }
 

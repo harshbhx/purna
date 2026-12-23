@@ -5,6 +5,7 @@ import { newId, newPairCode, newSecret, normalizePairCode, sha256 } from "./lib/
 import { bearer, errorResponse, HttpError, json, readJson } from "./lib/http";
 import { callerIp, enforce, RETRY_AFTER_S, type RateLimiter } from "./lib/limits";
 import { petalsOf } from "./lib/petals";
+import { foundAlone, playedWith } from "./lib/round";
 import { cleanEmail, cleanName, cleanNote, cleanNoticed, NOTICED, validateSession, validDeviceId } from "./lib/validate";
 
 export interface Env {
@@ -59,6 +60,11 @@ interface SessionRow {
   hint_delay_s?: number | null;
   petals?: string | null;
   check_form?: string | null;
+  version?: string | null;
+  large?: number | null;
+  adaptive?: number | null;
+  cued_left?: number | null;
+  cued_right?: number | null;
 }
 
 function pct(hits: number, total: number): number | null {
@@ -87,6 +93,10 @@ function card(r: SessionRow) {
     comfort: r.comfort === "fine" || r.comfort === "tired" || r.comfort === "dizzy" ? r.comfort : null,
     petals: r.petals ?? null,
     check: r.check_form ?? null,
+    alone: foundAlone({ side: r.side, check: r.check_form, leftHits: r.left_hits, rightHits: r.right_hits, cuedLeft: r.cued_left, cuedRight: r.cued_right }),
+    on: playedWith(r.version ?? ""),
+    large: r.large === 1,
+    adaptive: r.adaptive === 1,
   };
 }
 
@@ -239,7 +249,9 @@ async function getMe(p: PatientRow, env: Env): Promise<Response> {
       `SELECT id, started_at, preset, summary, left_hits, left_total, right_hits, right_total, coc, hints, max_left_deg, ended_by, petals,
          json_extract(json, '$.settings.side') AS side, json_extract(json, '$.head.maxRightDeg') AS max_right_deg,
          json_extract(json, '$.comfort') AS comfort, json_extract(json, '$.settings.hintDelayS') AS hint_delay_s,
-         json_extract(json, '$.settings.check') AS check_form
+         json_extract(json, '$.settings.check') AS check_form, json_extract(json, '$.lensVersion') AS version,
+         json_extract(json, '$.settings.large') AS large, json_extract(json, '$.settings.adaptiveDelay') AS adaptive,
+         json_extract(json, '$.near.cuedFinds.left') AS cued_left, json_extract(json, '$.near.cuedFinds.right') AS cued_right
        FROM sessions WHERE patient_id = ? ORDER BY started_at DESC LIMIT ${MAX_SESSIONS_LISTED}`,
     ).bind(p.id),
     env.DB.prepare("SELECT id, text, created_at FROM notes WHERE patient_id = ? ORDER BY created_at DESC LIMIT 100").bind(p.id),

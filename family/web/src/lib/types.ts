@@ -2,6 +2,7 @@
 export type { SessionJson } from "../../../../Assets/Scripts/Core/Report";
 import type { SessionJson } from "../../../../Assets/Scripts/Core/Report";
 import type { CheckForm } from "../../../../Assets/Scripts/Core/PurnaTypes";
+import type { PlayedOn } from "../../../src/lib/round";
 
 export type FieldResult = SessionJson["near"];
 export type ItemJson = FieldResult["items"][number];
@@ -32,6 +33,10 @@ export interface SessionCard {
   petals?: string | null;
   /** A check, and which of its four tables it was (Core/Check.ts); none for a round of practice. */
   check?: CheckForm | null;
+  /** How many of those on the side they miss were found without a hint; none for a check, or for older rounds. */
+  alone?: number | null;
+  /** Where it was played, whether things were drawn large, and whether the wait for a hint followed their pace. */
+  on?: PlayedOn; large?: boolean; adaptive?: boolean;
 }
 export interface Note { id: string; text: string; createdAt: string }
 export interface Share { id: string; expiresAt: string; createdAt: string }

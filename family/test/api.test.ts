@@ -64,6 +64,22 @@ describe("POST /sessions (from the Lens)", () => {
     expect((await body(await call("/api/v1/me", { auth: key }))).sessions.find((x: J) => x.id === s.sessionId).petals).toBeNull();
   });
 
+  it("says in the list what was found without a hint, and how and where a round was played", async () => {
+    const { key } = await paired(), base = session(), of = async (over: J) => {
+      const s = { ...session(), ...over };
+      expect((await call("/api/v1/me/import", { body: { session: s }, auth: key })).status).toBe(201);
+      return (await body(await call("/api/v1/me", { auth: key }))).sessions.find((c: J) => c.id === s.sessionId);
+    };
+    const near = (cuedFinds?: { left: number; right: number }) => ({ ...base.near, cuedFinds }), left = base.near.leftHits, right = base.near.rightHits;
+    expect(await of({ near: near({ left: 1, right: 2 }), lensVersion: "0.4.0-web" })).toMatchObject({ alone: left - 1, on: "browser", large: false });
+    expect(await of({ near: near({ left: 1, right: 2 }), lensVersion: "0.4.0-webxr", settings: { ...base.settings, side: "R", large: true, adaptiveDelay: true } })).toMatchObject({ alone: right - 2, on: "headset", large: true, adaptive: true });
+    // An older round didn't say which finds came after a hint, and a check has none.
+    expect(await of({ near: near(undefined), lensVersion: "0.1.0" })).toMatchObject({ alone: null, on: "glasses" });
+    const c = check("A");
+    await call("/api/v1/me/import", { body: { session: c }, auth: key });
+    expect((await body(await call("/api/v1/me", { auth: key }))).sessions.find((x: J) => x.id === c.sessionId).alone).toBeNull();
+  });
+
   it("tells a check apart from practice in the family's list, and turns away one with hints", async () => {
     const { key, firstSessionId } = await paired(), s = check("C");
     expect((await call("/api/v1/me/import", { body: { session: s }, auth: key })).status).toBe(201);
