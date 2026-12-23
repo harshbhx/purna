@@ -8,26 +8,28 @@ import { flowerFrom } from "@/lib/flower";
 import { KIT, type KitName } from "@/lib/kit";
 import type { Page, PageMeta } from "@/lib/reading";
 import { cn } from "@/lib/utils";
-import { DrawnArt } from "./figures";
+import { DrawnArt } from "./drawn-art";
 
 export const GROUND: Record<PageMeta["ground"], string> = { petal: "on-petal", dusk: "on-dusk", marigold: "on-marigold", night: "on-night" };
 
 /** Every picture has its own shape, so each says how wide it is beside a plate, and how much of it hangs over the bottom and
  *  the right edge of a panel (less than nothing: it stays that far away from it). */
-const SITS: Record<string, { ratio?: number; room: number; down: number; right: number }> = {
+const SITS: Record<string, { ratio?: number; room: number; down: number; right: number; /** It runs off the bottom of any panel. */ edge?: true }> = {
   plate: { room: 1, down: 0.24, right: 0.07 }, clock: { room: 0.92, down: 0.22, right: 0.06 }, mug: { room: 0.94, down: 0.14, right: 0 }, book: { room: 1.12, down: 0.16, right: 0.08 },
   drawing: { room: 0.68, down: 0.12, right: -0.16 }, pills: { room: 0.42, down: 0.2, right: -0.42 }, glasses: { room: 1.02, down: -0.42, right: -0.07 },
   door: { ratio: 1, room: 0.8, down: 0.085, right: -0.06 }, "half-daisy": { ratio: 0.5, room: 0.44, down: 0.06, right: -0.12 }, table: { ratio: 1, room: 0.88, down: 0, right: 0 },
+  daisy: { room: 0.94, down: 0.2, right: 0.05 }, bump: { ratio: 1.083, room: 0.86, down: 0, right: 0, edge: true }, cutlery: { ratio: 1.12, room: 0.86, down: 0, right: -0.06, edge: true }, sleeve: { ratio: 1.111, room: 0.84, down: 0.12, right: -0.05 },
+  wheel: { ratio: 1, room: 0.92, down: 0.24, right: 0.06 }, patches: { ratio: 2.167, room: 1.04, down: -0.4, right: -0.05 }, armchair: { ratio: 1.043, room: 0.86, down: 0.05, right: -0.08 },
 };
 
 /** A guide's picture: from the kit, or a round's own table, or drawn. Whoever uses it gives a width in plates, such as
  *  w-[calc(var(--room)*60%)], and one of two heights: aspect-(--whole), or aspect-(--hung) to let it hang over the edge below. */
 export function Art({ name, eager = false, sizes, className }: { name: string | null; eager?: boolean; sizes?: string; className?: string }) {
   if (!name) return null;
-  const { ratio, room, down, right } = SITS[name], box = name in KIT ? KIT[name as KitName].box : null;
+  const { ratio, room, down, right, edge } = SITS[name], box = name in KIT ? KIT[name as KitName].box : null;
   const wide = ratio ?? (box![2] - box![0]) / (box![3] - box![1]);
   return (
-    <div className={cn("min-h-0", className)} style={{ "--room": room, "--right": `${right * 100}%`, "--whole": wide.toFixed(3), "--hung": (wide / (1 - down)).toFixed(3) } as CSSProperties}>
+    <div data-edge={edge} className={cn("min-h-0", className)} style={{ "--room": room, "--right": `${right * 100}%`, "--whole": wide.toFixed(3), "--hung": (wide / (1 - down)).toFixed(3) } as CSSProperties}>
       {box ? <Cut name={name as KitName} eager={eager} sizes={sizes} className="w-full" />
         : name === "table" ? (
           <picture className="rounded-[inherit]">

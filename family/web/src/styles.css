@@ -457,6 +457,8 @@ a:hover > .logo .mark-lit { animation: mark-lights 640ms ease-out both; animatio
 .fg-path { fill: none; stroke: var(--foreground); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .art-lit { fill: var(--marigold); }
 .on-marigold .art-lit { fill: #fff; }
+.art-lit-line { stroke: var(--marigold); }
+.on-marigold .art-lit-line { stroke: #fff; }
 .fg-words { fill: var(--foreground); font: 600 15px var(--font-sans); }
 
 /* Words the glossary explains: a dotted underline, and a card with the meaning. */
