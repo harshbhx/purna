@@ -17,7 +17,7 @@ import type { Lang } from "@/lib/lang";
 import type { SessionJson } from "@/lib/types";
 import { Voice } from "@/lib/voice";
 import { after, type Screen, type Step } from "@/lib/xr-flow";
-import { headingOf, headYawDeg, placeInFront, shelfFrame, tableFrame, tableMatrix, wrap, type Placement } from "@/lib/xr-math";
+import { headingOf, headYawDeg, leftBehind, placeInFront, shelfFrame, tableFrame, tableMatrix, wrap, type Placement } from "@/lib/xr-math";
 import { Pace } from "@/lib/xr-pace";
 import type { HeadsetReport } from "@/lib/xr-report";
 import { followsEyes, heldInHand } from "@/lib/xr-support";
@@ -103,6 +103,8 @@ const HOLD_S = 2;
 const LOOK_S = 8;
 /** The evening table settles in front of the person during their first moment, then stays put (seconds). */
 const SETTLE_S = 0.9;
+/** They sat down, or moved to another chair, since it was set for them: it comes along once they've stayed there this long (seconds). */
+const MOVED_S = 1;
 /** How long the advice stays up after "Dizzy" before the headset closes by itself (seconds). */
 const STOP_S = 9;
 /** On the first screen, look and hold offers itself: soon where there's no hand and no controller at all, and after a while
@@ -188,12 +190,16 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
   ref.addEventListener("reset", onReset);
   /** The first frame after that. When the headset didn't say how far things moved, the head tells: it was in one place all along. */
   function settleAgain({ back, head: was, way }: NonNullable<typeof recentred>) {
-    if (!own) setAt(placeInFront(head, headQ));
+    if (!own) bring(placeInFront(head, headQ));
     else if (placement) {
       const turn = back ? headingOf(new Quaternion().setFromRotationMatrix(back)) : wrap(headingOf(headQ) - way);
-      setAt({ origin: back ? placement.origin.clone().applyMatrix4(back) : placement.origin.clone().sub(was).applyAxisAngle(UP, turn).add(head), yaw: wrap(placement.yaw + turn) });
+      bring({ origin: back ? placement.origin.clone().applyMatrix4(back) : placement.origin.clone().sub(was).applyAxisAngle(UP, turn).add(head), yaw: wrap(placement.yaw + turn) });
     }
-    if (screen === "round" && !phone) play.place(tableNow, set.side, end());
+  }
+  /** Moves the table with everything that belongs to it: Finish beside it, in a pause as well, and the words over it. */
+  function bring(p: Placement) {
+    setAt(p);
+    if (round && round.over < 0 && !phone) play.place(tableNow, set.side, end());
     sayAgain();
   }
 
@@ -207,6 +213,15 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
     known = true;
     const [a, b] = cams;
     firstLook.view = viewOf(cams.map((c) => ({ projection: c.projectionMatrix.elements, width: c.viewport.z, height: c.viewport.w })));
+  /** Someone who opened the headset standing and then sat down has the evening table over their head. Between rounds, and in a
+   *  pause, it comes down to them. Nobody's search is moved about. */
+  const stayed = new Vector3();
+  let movedAt = -1;
+  function come(t: number) {
+    if (own || !settled || !placement || screen === "round" || screen === "dizzy" || screen === "done" || !leftBehind(placement, head, headQ, 0.25, 0.6)) movedAt = -1;
+    else if (movedAt < 0 || stayed.distanceTo(head) > 0.05) { movedAt = t; stayed.copy(head); }        // still on the way down
+    else if (t - movedAt > MOVED_S) { movedAt = -1; bring(placeInFront(head, headQ)); }
+  }
     firstLook.width = a.viewport.z;
     firstLook.height = a.viewport.w;
     firstLook.eyes = b ? a.position.distanceTo(b.position) * 1000 : 0;
@@ -301,8 +316,8 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
   function begin(t: number) {
     set = o.set();
     kept = null;
-    // In the evening room the table stays where it is, unless the person has turned or moved away from it.
-    if (!own && placement && (Math.abs(headYawDeg(headQ, placement)) > 25 || Math.hypot(head.x - placement.origin.x, head.z - placement.origin.z) > 0.3)) setAt(placeInFront(head, headQ));
+    // In the evening room the table stays where it is, unless the person has turned or moved away from it, or sits lower or higher.
+    if (!own && placement && leftBehind(placement, head, headQ, 0.12, 0.3, 25)) setAt(placeInFront(head, headQ));
     round = new Round(play, o.deal(holding), set, t);
     if (!phone) play.place(tableNow, set.side, end());
   }
@@ -442,6 +457,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
       aloud(w.feel, w.good, w.tired, w.dizzy);
     }
     if (screen !== "flower") told = false;
+    if (pose) come(t);
     else if (!told && kept && flower.ready(t)) { told = true; sentence(kept); }
     if (screen === "dizzy" && t - since > STOP_S) go("over");
     if (screen === "done" && t - since > (trial ? 3.5 : 0.45)) return close();   // nothing more is drawn: the session may be gone already

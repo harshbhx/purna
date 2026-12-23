@@ -71,6 +71,12 @@ export function placeOnSurface(hit: Vector3, head: Vector3): Placement {
   return { origin: hit.clone().add(new Vector3(-Math.sin(yaw) * out, 0, -Math.cos(yaw) * out)).sub(centre), yaw };
 }
 
+/** Whether someone isn't where the evening table was set for any more: they sat down or stood up, moved over, or (when `deg` is
+ *  given) turned away from it. Lengths in metres. */
+export function leftBehind(p: Placement, head: Vector3, q: Quaternion, up: number, across: number, deg = Infinity): boolean {
+  return Math.abs(head.y - p.origin.y) > up || Math.hypot(head.x - p.origin.x, head.z - p.origin.z) > across || Math.abs(headYawDeg(q, p)) > deg;
+}
+
 /** The table group's matrix: origin, turn, and centimetres to metres. */
 export function tableMatrix(p: Placement): Matrix4 {
   return new Matrix4().compose(p.origin, new Quaternion().setFromAxisAngle(UP, p.yaw), new Vector3(CM, CM, CM));
