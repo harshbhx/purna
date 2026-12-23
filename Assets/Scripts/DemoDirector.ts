@@ -53,7 +53,7 @@ function minJerk(x: number): number {
  * one plain line at a time, at the top of the view. Demo only, and the one thing that moves with the head: a film's captions.
  */
 interface Line { from: number; to: number; text: string }
-const CAPTION_CM = 58, CAPTION_UP_CM = 17; // in front of the eyes, and above everything on the shelf
+const CAPTION_CM = 58, CAPTION_UP_CM = 18.5; // in front of the eyes, and above everything on the shelf
 const CAPTION_FADE_S = 0.35;
 
 class Narrator {
@@ -212,7 +212,7 @@ export class DemoDirector extends BaseScriptComponent {
     this.yawKeys = [[0, 0]];
     c.teach = true;
     // The name shows, the table is placed, then two pinches: Start, and Got it.
-    const button = (label: string) => () => c.buttonWorld(label), placeAt = 5.4;
+    const button = (label: string) => () => c.buttonWorld(label), placeAt = 6.4;
     const start: Action = { t0: placeAt + 3.2, look: 1.4, target: button(SAY.start), fire: () => c.press(SAY.start), fired: false };
     const gotIt: Action = { t0: actionEnd(start) + 2.6, look: 1.2, target: button(SAY.gotIt), fire: () => c.press(SAY.gotIt), fired: false };
     this.placeAt = placeAt;
@@ -221,8 +221,8 @@ export class DemoDirector extends BaseScriptComponent {
     if (this.narrate && c.camera) {
       this.narrator = new Narrator(c.camera, c.getAssets().base);
       this.narrator.setLines([
-        { from: 0.3, to: 2.7, text: "Purna opens on the person's own table." },
-        { from: 2.9, to: placeAt, text: "First, the glasses ask where the table is. Look at it, and pinch." },
+        { from: 0.3, to: 3.6, text: "Purna opens on the person's own table." },
+        { from: 3.9, to: placeAt, text: "First, the glasses ask where the table is. Look at it, and pinch." },
         { from: placeAt + 1.2, to: start.t0 + 2.4, text: "Then somebody chooses what stands on it." },
         { from: start.t0 + 3.4, to: gotIt.t0 + 1.6, text: "The first time, two of them show the rule: find the whole ones, leave the broken ones." },
       ]);
