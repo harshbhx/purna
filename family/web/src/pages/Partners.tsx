@@ -20,7 +20,7 @@ const ASKED: { q: string; a: ReactNode }[] = [
   { q: "Is it a medical device?", a: <>No. It’s a practice tool. It doesn’t diagnose or treat anything, and no regulator has reviewed it. <a href="/trust">The trust page</a> goes into it.</> },
   { q: "Is there a company behind it?", a: "Not yet. Purna is made and run by one person: Harsh Bhanushali, an engineering student in Vadodara, India. He isn’t a clinician, which is why he keeps asking the people who are." },
   { q: "What happens if Harsh stops?", a: "The code is open, under the MIT licence. Anyone may carry on with it." },
-  { q: "Who can see people’s results?", a: <>The family, and whoever they send a link to. Nothing is sent until someone presses Save, and one button deletes it all. In a pilot, people would be known by a code, and the list of names would stay in the clinic.</> },
+  { q: "Who can see people’s results?", a: <>The family, and whoever they send a link to. Nothing is kept until someone presses Save, and one button deletes it all. In a pilot, people would be known by a code, and the list of names would stay in the clinic.</> },
   { q: "What would make you stop?", a: <>The draft plan says it before anyone starts: if Purna does someone serious harm, if too few people finish, if several feel unwell, if families find it hard to use, or if the therapists wouldn’t use it again. Then we change it or stop, and publish that. <a href="/pilot">The limits are in the plan</a>.</> },
 ];
 

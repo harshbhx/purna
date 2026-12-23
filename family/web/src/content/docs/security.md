@@ -3,7 +3,7 @@ menu: Security
 group: data
 order: 2
 description: How keys and links work, what deleting does, what we haven't solved yet, and how to tell us about a weakness.
-reviewed: 2026-12-23
+reviewed: 2026-12-24
 summary:
   - "There are no passwords: a long random key opens your page, and we keep only its fingerprint."
   - Links for therapists end by themselves, and you can stop them.
@@ -31,13 +31,19 @@ It opens one page, to read, to write notes and to choose the next round. It work
 
 When it's opened, the key moves out of the address bar and onto the therapist's own list, which only that browser keeps. The browser's history can still keep the link itself. So on a computer that other people use, open it in a private window, and press **Forget everyone on this device** before leaving it. Either way, the link stops after 7 days.
 
+## Watching along has six letters
+
+They open the rounds you're playing now, and no page. There are 148 million of them, and one address gets ten tries a minute, so guessing from one computer would take years. They stop when you close the page, and after two hours at the latest.
+
+Only your own page can say what happens on the table: it has a key of 32 random bytes for that, and we keep only its fingerprint. Whoever watches can press **Pause**, and from the pause **Carry on** or **Finish**. Nothing else they send is passed on.
+
 ## What we do on our side
 
 - Everything travels encrypted (HTTPS), and browsers are told never to use anything else.
 - The site runs only its own code. Nothing is loaded from other companies: no ads, no analytics, no fonts, no buttons. A strict content security policy makes the browser enforce it.
 - Every round is checked field by field before it's stored, and it can't be larger than 64 KB.
 - Whatever people type is shown as text and never as code.
-- Trying codes, sending rounds and writing notes are limited per minute, so nobody can guess or flood their way in.
+- Trying codes or letters, sending rounds and writing notes are limited per minute, so nobody can guess or flood their way in.
 - The camera, the microphone and the location are switched off for the whole site. The one exception is the camera on /play, after you switch it on.
 - Every change is tested automatically before it goes live, and the live site is checked once a day.
 
@@ -51,6 +57,7 @@ We'd rather you heard this from us.
 
 - **Anyone with the invite can open the page.** There's no second check. If an invite reaches the wrong person, download what you want to keep, press **Delete everything**, and start a new page.
 - **The code on the glasses is short,** so that a person can type it: four letters and numbers after `PETAL-`. It lasts 72 hours, works once, and only a few tries a minute are allowed. A patient attacker with many computers could still guess one. We'll make it longer before the glasses are used in a clinic.
+- **Anyone with the six letters can watch.** There's no second check, and the page that plays shows how many are watching, not who. Give them only to people you'd let into the room, and press **Stop sharing** when a number is there that you didn't expect.
 - **Nobody from outside has audited Purna,** and it has no security certificate. The code is open, so anyone can look: [github.com/harshbhx/purna](https://github.com/harshbhx/purna).
 
 ## If you find a weakness

@@ -23,7 +23,7 @@ const SHORT: { q: string; to: string; say: string; b: string }[] = [
   { q: "Is it a medical device?", to: "#what", say: "No.", b: "It’s a practice tool. It doesn’t diagnose or treat anything, and no regulator has assessed it." },
   { q: "Has there been a pilot?", to: "/pilot", say: "Not yet.", b: "Tested so far with simulated players. The first pilot with people who have neglect is in preparation." },
   { q: "Could something go wrong?", to: "#risks", say: "Yes.", b: `We’ve written down ${COUNT} ways it could, what Purna does about each one, and who has to watch for it.` },
-  { q: "Does a round leave the device by itself?", to: "#data", say: "No.", b: "Only when somebody presses Save. Then the family sees it, and a therapist they send a link to." },
+  { q: "Does a round leave the device by itself?", to: "#data", say: "No.", b: "Only when somebody presses Save. Then the family sees it, and a therapist they send a link to. If you let someone watch along, they see it live, and it isn’t kept." },
   { q: "Can the family delete everything?", to: "#kept", say: "Yes.", b: "With one button, and without asking us." },
   { q: "Has anyone from outside checked it?", to: "#unsolved", say: "Not yet.", b: "The code is open, so anyone can. Until somebody has, this page is only our word." },
 ];
@@ -158,7 +158,7 @@ export function Trust() {
 
       <Panel on="marigold" id="unsolved" labelledBy="unsolved-h">
         <H2 id="unsolved-h">What isn’t solved yet</H2>
-        <ol className="m-0 mt-12 grid list-none gap-x-12 gap-y-10 p-0 lg:grid-cols-3">
+        <ol className="m-0 mt-12 grid list-none gap-x-14 gap-y-12 p-0 md:grid-cols-2">
           {UNSOLVED.map((x) => <li key={x.t} className="border-t-[3px] border-[#2a1140] pt-6"><h3 className="display m-0 max-w-[15ch] text-[clamp(29px,2.7vw,38px)] leading-[1.06] text-balance">{x.t}</h3><p className="m-0 mt-4 max-w-[40ch] text-[19px] leading-[1.5]"><Say>{x.b}</Say></p></li>)}
         </ol>
         <p className="m-0 mt-12 text-[19px]"><a href="/docs/security">Security, in full</a></p>

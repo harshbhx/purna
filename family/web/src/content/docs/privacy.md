@@ -3,9 +3,9 @@ menu: Privacy
 group: data
 order: 1
 description: What Purna keeps, why, for how long, who can see it, and how to see it, take it with you or delete it.
-reviewed: 2026-12-23
+reviewed: 2026-12-24
 summary:
-  - Nothing leaves your browser until you press Save. There are no ads and no tracking.
+  - Nothing leaves your browser until you press Save, or let someone watch along. There are no ads and no tracking.
   - Only people you send a link to can see your page.
   - "**Delete everything** removes it all, at any time, without asking us."
 related: [security, terms, report]
@@ -21,7 +21,7 @@ Purna is made and run by one person: Harsh Bhanushali, in Vadodara, Gujarat, Ind
 
 ## The short version
 
-- A round stays in your browser. Nothing is sent to us until you press **Save**.
+- A round stays in your browser. Nothing is sent until you press **Save**, or **Let someone watch along**.
 - Purna never uses the microphone or your location. It uses the camera only if you switch on **Turn with your head**, and then the picture never leaves your device. The glasses send none of these either, and nothing at all unless **Share with family** is on.
 - We **don't sell** data, show ads, use analytics trackers, or use your data to train AI models.
 - You can **delete everything** yourself, at any time, from your family's page.
@@ -53,6 +53,7 @@ We don't use your data for anything else. If we ever want to use it for research
 ## Who can see it
 
 - **People with your invite.** They see the whole page and can add to it. Anyone who has the invite can open it, so send it only to people you trust.
+- **Whoever has the six letters of a round,** while you let someone [watch along](#watching-along).
 - **A therapist with your link.** They see the rounds, what you noticed and the notes, and can write notes and choose the next round. The link works for 7 days, and you can stop it at any time.
 - **Harsh,** only when it's needed to fix a fault or to answer you.
 - **Cloudflare,** the company whose servers Purna runs on. It stores and moves the data for us, on our instructions.
@@ -72,9 +73,19 @@ The site uses no cookies. Your browser keeps a few things so the page works:
 | What a round needs to work without the internet: Purna's own pages, pictures and voice. Nothing about you | You clear this site's data in your browser |
 | For a therapist: the links families sent, the name each family chose, and the name the therapist gave. Never a round or a result | They press **Forget everyone on this device**, or take someone off the list |
 
-**A round in the browser** (/play) runs on your device. What you play is kept for that tab only, and nothing is sent to us, unless you press **Save**. Then that one round goes to your family's page. Without the internet it waits on this device, and goes there as soon as it can. If this device already has a family's page, /play also asks us for it, to see the name, the level reached and any round the therapist chose.
+**A round in the browser** (/play) runs on your device. What you play is kept for that tab only, and nothing is sent to us, unless you press **Save** or let someone watch along. When you press **Save**, that one round goes to your family's page. Without the internet it waits on this device, and goes there as soon as it can. If this device already has a family's page, /play also asks us for it, to see the name, the level reached and any round the therapist chose.
 
 A reminder, a downloaded file and a picture of the flower are all made on your device. We don't know about them.
+
+## Watching along
+
+**Let someone watch along**, on /play and /xr, gives you six letters. Whoever has them can see your rounds while you play them: the table, what has been found, where you look, and each hint and pause. No name goes with it, and no picture or sound of you. The whole time, a sign shows you how many are watching.
+
+Our server passes this on from its memory and writes none of it down. Nothing of it is kept on the device that watches either. All we keep, for as long as you share, is the fingerprint of the key that lets your page send, and the time when it ends.
+
+It ends when you press **Stop sharing** or close the page, and after two hours at the latest. Then the letters open nothing.
+
+**Ask the person who plays first.** Some people like the company, and some would rather not be watched.
 
 ## The camera
 
@@ -82,7 +93,7 @@ A reminder, a downloaded file and a picture of the flower are all made on your d
 
 ## Where it's kept
 
-Purna runs on Cloudflare (Workers and the D1 database). Requests are handled on its worldwide network, so data may be processed in countries other than yours. Cloudflare keeps short-lived request logs for troubleshooting, and your IP address is used briefly to limit how often someone can try a code, join the email list or send a report about a headset. We don't store IP addresses with your data.
+Purna runs on Cloudflare (Workers and the D1 database). Requests are handled on its worldwide network, so data may be processed in countries other than yours. Cloudflare keeps short-lived request logs for troubleshooting, and your IP address is used briefly to limit how often someone can try a code or six letters, join the email list or send a report about a headset. We don't store IP addresses with your data.
 
 ## How long we keep it
 
@@ -93,6 +104,7 @@ Purna runs on Cloudflare (Workers and the D1 database). Requests are handled on 
 | A family's rounds, notes and what you noticed | Until the family presses **Delete everything** |
 | Therapist links | They stop working after 7 days, or when you stop them. Their records are deleted 30 days after the day they were due to end |
 | Codes that link the glasses | 72 hours |
+| The fingerprint of the key to a round that somebody watches along | Until you stop sharing, or two hours |
 | An email address left on the Devices page | Until we've sent the one email you asked for, or two years, whichever comes first. **Undo** takes it off at once |
 | A report about a headset | Two years |
 

@@ -23,6 +23,13 @@ export const THINGS: Thing[] = [
     },
   },
   {
+    id: "along", name: "A round somebody watches", glyph: "round", line: "Only after somebody presses “Let someone watch along”, and only until the page that plays is closed.", doors: { save: "Sharing", key: "Six letters", link: "Six letters" },
+    rooms: {
+      device: { step: 0, says: "Says what happens on the table. No name goes with it, and no picture or sound." }, cloud: { step: 1, says: "Passes it on from memory, and writes none of it down." },
+      family: { step: 2, says: "Whoever has the letters sees the table live, and can pause the round. Nothing stays on their phone." }, therapist: { step: 2, says: "The same, if somebody gave them the letters." },
+    },
+  },
+  {
     id: "camera", name: "The camera’s picture", glyph: "face", line: "The camera is off until somebody switches on “Turn with your head”.", doors: {},
     rooms: { device: { step: 0, says: "Each picture says which way a face is turned, and is forgotten at once." }, cloud: NEVER, family: NEVER, therapist: NEVER },
   },
@@ -66,6 +73,7 @@ export const THINGS: Thing[] = [
 /** Everything that's kept anywhere, and until when. */
 export const KEPT: { what: string; where: string; until: string }[] = [
   { what: "A round nobody has saved", where: "The browser tab it was played in", until: "The tab is closed" },
+  { what: "The key to a round that’s watched", where: "Its fingerprint, at Cloudflare", until: "Sharing stops, or two hours pass" },
   { what: "A round saved without the internet", where: "That device", until: "It has been sent. After 60 days it’s let go" },
   { what: "A family’s rounds, the name on their page, what they noticed and the therapist’s notes", where: "The database", until: "The family presses **Delete everything**" },
   { what: "The next round, when the therapist chose one", where: "The database", until: "It has been played and saved" },
