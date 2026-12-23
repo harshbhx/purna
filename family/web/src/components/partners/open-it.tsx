@@ -21,10 +21,10 @@ export const BUILT: Line[] = [
 const List = ({ list }: { list: Line[] }) => (
   <ul className="m-0 list-none p-0">
     {list.map((x) => (
-      <li key={x.what} className="grid items-baseline gap-x-10 gap-y-1 border-t-2 border-border py-4 md:py-5 md:grid-cols-[1fr_1.75fr_auto] lg:grid-cols-[0.85fr_1.7fr_0.95fr]">
+      <li key={x.what} className="grid items-baseline gap-x-8 gap-y-1 border-t-2 border-border py-4 md:grid-cols-[0.8fr_1.3fr_1.15fr] md:py-5 lg:grid-cols-[0.85fr_1.7fr_0.95fr] lg:gap-x-10">
         <h3 className="display m-0 text-[25px] leading-[1.15]">{x.what}</h3>
         <p className="m-0 max-w-[54ch] text-[18.5px] text-muted-foreground">{x.b}</p>
-        <p className="m-0 mt-1 text-[18.5px] font-semibold md:mt-0 lg:text-right"><a href={x.href} className="inline-block py-1">{x.do}</a></p>
+        <p className="m-0 mt-1 text-[18.5px] font-semibold md:mt-0 md:text-right md:whitespace-nowrap"><a href={x.href} className="inline-block py-1">{x.do}</a></p>
       </li>
     ))}
   </ul>

@@ -4,7 +4,7 @@ import { COMMON, NUMBERS, SOURCES, type Source } from "./numbers";
 
 /** A source, beside what it says: its name to open, and what kind of source it is. */
 export function From({ s, className }: { s: Source; className?: string }) {
-  return <p className={className ?? "m-0 text-[17px] leading-snug text-muted-foreground"}><a href={s.href}>{s.name}</a><span className="mt-1 block">{s.kind}</span></p>;
+  return <p className={className ?? "m-0 text-[17px] leading-snug text-pretty text-muted-foreground"}><a href={s.href}>{s.name}</a><span className="mt-1 block">{s.kind}</span></p>;
 }
 
 /** The plate fills 58.5% of its picture, which has room round it for the shadow. */
@@ -33,7 +33,7 @@ export function Problem() {
           {Array.from({ length: COMMON.of }, (_, i) => <Plate key={i} eaten={i >= COMMON.right} />)}
         </div>
         <figcaption className="mt-9 grid gap-x-14 gap-y-3 md:mt-11 lg:grid-cols-[1.9fr_1fr]">
-          <p className="display m-0 max-w-[30ch] text-[clamp(26px,3vw,40px)] leading-[1.12] text-pretty">About {COMMON.right} in {COMMON.of} people whose stroke was on the right side of the brain stop noticing their left. After a stroke on the other side, it’s about {COMMON.left} in {COMMON.of}.</p>
+          <p className="display m-0 max-w-[30ch] text-[clamp(26px,3vw,40px)] leading-[1.12] text-pretty">About {COMMON.right}&nbsp;in&nbsp;{COMMON.of} people whose stroke was on the right side of the brain stop noticing their left. After a stroke on the other side, it’s about {COMMON.left}&nbsp;in&nbsp;{COMMON.of}.</p>
           <From s={SOURCES.common} />
         </figcaption>
       </figure>

@@ -20,7 +20,7 @@ export function Write() {
     <div className="grid items-center gap-x-16 gap-y-10 lg:grid-cols-[1.15fr_1fr]">
       <div>
         <H2 id="write-h" className="text-[clamp(46px,7vw,100px)]">Write to Harsh</H2>
-        <p className="m-0 mt-6 max-w-[44ch] text-[21px] leading-[1.45] md:text-[23px]">Harsh Bhanushali, an engineering student in Vadodara, India, makes Purna and reads every email himself. Say who you are, and your email opens with the subject filled in.</p>
+        <p className="m-0 mt-6 max-w-[44ch] text-[21px] leading-[1.45] text-pretty md:text-[23px]">Harsh Bhanushali, an engineering student in Vadodara, India, makes Purna and reads every email himself. Say who you are, and your email opens with the subject filled in.</p>
         <p className="display m-0 mt-9 text-[clamp(24px,3.4vw,44px)]"><a href={mailto(who.subject)}>{CONTACT}</a></p>
       </div>
       <fieldset className="m-0 border-0 p-0">

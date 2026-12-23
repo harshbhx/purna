@@ -125,7 +125,7 @@ export function TwoSearches() {
         {playing && ITEMS.map((it) => (
           <button key={it.id} type="button" onClick={() => pick(it.id)} aria-pressed={it.kind === "whole" ? lit.has(it.id) : undefined}
             aria-label={`${it.kind === "whole" ? (lit.has(it.id) ? OBJECTS.lamps.done : "Whole lamp") : OBJECTS.lamps.flawedLabel(it.chip)}, ${it.x < 0 ? "left" : "right"} side of the table`}
-            style={{ ...placeOf(it), width: `${(TAP / VIEW.w) * 100}%` }} className="absolute aspect-square -translate-1/2 cursor-pointer touch-manipulation rounded-full border-0 bg-transparent p-0 outline-none focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-white" />
+            style={{ ...placeOf(it), width: `${(TAP / VIEW.w) * 100}%` }} className="absolute aspect-square -translate-1/2 cursor-pointer touch-manipulation rounded-full border-0 bg-transparent p-0 focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-white" />
         ))}
       </div>
       <div className="mt-5 min-h-[62px]">

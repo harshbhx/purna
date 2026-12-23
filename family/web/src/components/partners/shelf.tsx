@@ -29,7 +29,7 @@ export const SHELF: { why: string; things: Thing[] }[] = [
     { name: "Privacy", note: "What’s kept, for how long, and how it’s deleted", href: "/docs/privacy" },
   ] },
   { why: "To see it work", things: [
-    { name: "A round", note: "Two minutes, on any device", href: "/play" },
+    { name: "A round", note: "A few minutes, on any device", href: "/play" },
     { name: "The example clinic", note: "Four people, all simulated", href: "/doctor#demo" },
     { name: "The example family", note: "What they get after each round", href: "/family#example" },
   ] },
@@ -45,7 +45,7 @@ export function Shelf() {
     <>
       <div className="grid items-center gap-x-16 gap-y-12 lg:grid-cols-[1.12fr_1fr]">
         <div className="pointer-events-none relative mx-auto w-full max-w-[600px] px-[9%] pt-[6%] pb-[9%] lg:order-2">
-          <a href={ONE_PAGE} aria-label="Open Purna on one page, a PDF" className="pointer-events-auto block rounded-[3px] shadow-[0_1px_2px_rgb(42_17_64/0.18),14px_22px_44px_-12px_rgb(42_17_64/0.42)] outline-none [rotate:-2.2deg] focus-visible:outline-3 focus-visible:outline-offset-6 focus-visible:outline-ring">
+          <a href={ONE_PAGE} aria-label="Open Purna on one page, a PDF" className="pointer-events-auto block rounded-[3px] shadow-[0_1px_2px_rgb(42_17_64/0.18),14px_22px_44px_-12px_rgb(42_17_64/0.42)] [rotate:-2.2deg] focus-visible:outline-3 focus-visible:outline-offset-6 focus-visible:outline-ring">
             <picture>
               <source type="image/avif" srcSet="/print/purna-one-page.avif" />
               <img src="/print/purna-one-page.webp" alt="The sheet: what Purna is, the problem in numbers, how a round goes, what works today, who shaped it, where it stands and what it needs." width={1240} height={1754} loading="lazy" decoding="async" className="block h-auto w-full rounded-[3px]" />
@@ -71,7 +71,7 @@ export function Shelf() {
               {g.things.map((x) => (
                 <li key={x.name} className="border-t-2 border-border py-3 text-[18.5px] md:py-3.5 leading-snug">
                   <a href={x.href} className="font-semibold" {...(x.save ? { download: true } : {})}>{x.name}</a>
-                  <span className="mt-1 block text-[17px] text-muted-foreground">{x.note}</span>
+                  <span className="mt-1 block text-[17px] text-pretty text-muted-foreground">{x.note}</span>
                 </li>
               ))}
             </ul>

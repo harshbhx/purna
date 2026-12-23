@@ -27,17 +27,21 @@
 @keyframes pt-no { 25% { translate: -.9px 0; } 60% { translate: .8px 0; } }
 @media (prefers-reduced-motion: reduce) { .pt-hint, .pt-rings > g, .pt-no { animation: none; } .pt-beam, .pt-bell { transition: none; } }
 
+/* The shared buttons and questions carry outline-none, which also switches off the ring they ask for in focus. This gives the
+   ring back to whoever goes through the page by keyboard. */
+:focus-visible { --tw-outline-style: solid; }
+
 /* The tables: lines, not cages. On a phone every row stands by itself, with the column's name in front of each cell. */
 .pt-rows :is(tbody th, td) { padding: 26px 32px 26px 0; border-top: 2px solid var(--border); }
 .pt-rows tr > :last-child { padding-right: 0; }
 .pt-ours :is(th, td) { border-top-color: transparent !important; background: var(--petal-bg); }
-.pt-ours > :first-child { padding-left: 28px; border-radius: 28px 0 0 28px; }
-.pt-ours > :last-child { padding-right: 28px; border-radius: 0 28px 28px 0; }
+.pt-rows .pt-ours > :first-child { padding-left: 28px; border-radius: 28px 0 0 28px; }
+.pt-rows .pt-ours > :last-child { padding-right: 28px; border-radius: 0 28px 28px 0; }
 @media (max-width: 767px) {
   .pt-rows :is(tbody, tr, tbody th, td) { display: block; }
   .pt-rows thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .pt-rows tr { padding: 24px 0; border-top: 2px solid var(--border); }
-  .pt-rows :is(tbody th, td), .pt-ours > :is(:first-child, :last-child) { padding: 0; border: 0; border-radius: 0; background: none; }
+  .pt-rows :is(tbody th, td), .pt-rows .pt-ours > :is(:first-child, :last-child) { padding: 0; border: 0; border-radius: 0; background: none; }
   .pt-rows td { margin-top: 14px; }
   .pt-rows td[data-h]::before { content: attr(data-h); display: block; color: var(--muted-foreground); font-size: 16px; font-weight: 600; }
   .pt-rows .pt-ours { margin-top: 4px; padding: 24px 22px; border: 0; border-radius: 28px; background: var(--petal-bg); }
