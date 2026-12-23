@@ -3,7 +3,7 @@ export interface Update { day: string; when: string; title: string; items: { t: 
 
 export const UPDATES: Update[] = [
   {
-    day: "2026-12-23", when: "23 December 2026", title: "Whatever headset you have",
+    day: "2026-12-24", when: "24 December 2026", title: "Whatever headset you have",
     items: [
       { t: "Purna fits itself to the headset.", b: "Your own room, through cameras or through clear lenses, or a quiet room at dusk. Hands, controllers, eyes or a look: whichever it has." },
       { t: "Test one in two minutes.", b: "Read a line, light three lamps, listen for a bell. Then it says what works on yours, and what to do about the rest." },
