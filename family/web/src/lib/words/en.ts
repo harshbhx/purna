@@ -201,5 +201,5 @@ export const PLAY_EN: PlayText = {
   private: "Nothing has left this browser.",
   share: "Send the flower", shareLine: (n) => (n ? `${n}’s flower from today’s round.` : "The flower from today’s round."), shared: "Saved as a picture.",
   saveH: "Keep this flower", saveB: "Make a private page for the whole family. Every round is saved there, on any phone, and you don’t need an account.", saveName: "What does the family call you?", saveNamePh: "Dad", save: "Save it on a new page", saving: "Saving…",
-  saveTo: (n) => `Save it on ${n}’s page`, saved: (n) => `It’s on ${n}’s page.`, open: "Open the page", saveFail: "That didn’t save. Check your connection and try again.",
+  saveTo: (n) => `Save it on ${n}’s page`, saved: (n) => `It’s on ${n}’s page.`, kept: (n) => (n ? `Kept on this device for now. It goes to ${n}’s page when you’re back online.` : "Kept on this device for now. It goes to the family’s page when you’re back online."), open: "Open the page", saveFail: "That didn’t save. Check your connection and try again.",
 };

@@ -31,6 +31,14 @@
 /doctor
   Cache-Control: no-store
 
+# What keeps a round working without the internet. Always asked for again, so a new one is found at once.
+/sw.js
+  Cache-Control: no-cache
+
+# Purna's voice: each recording is named after its words, so it never changes.
+/voice/*
+  Cache-Control: public, max-age=31536000, immutable
+
 # The one-line installers (copied from setup.sh and setup.ps1 at build time, see vite.config.ts).
 # Plain text so a browser shows the script instead of running or downloading it; never cached, so a fix is live at once.
 # (X-Content-Type-Options: nosniff already comes from /*.)

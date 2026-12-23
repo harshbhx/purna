@@ -224,5 +224,5 @@ export const play: PlayText = {
   private: "Rien n’a quitté ce navigateur.",
   share: "Envoyer la fleur", shareLine: (n) => (n ? `La fleur ${de(n)}, après la séance du jour.` : "La fleur de la séance du jour."), shared: "Enregistrée en image.",
   saveH: "Garder cette fleur", saveB: "Créez une page privée pour toute la famille. Chaque séance y est gardée. On peut l’ouvrir sur n’importe quel téléphone, sans compte.", saveName: "Comment vous appelle-t-on en famille ?", saveNamePh: "Papa", save: "Enregistrer et créer notre page", saving: "Enregistrement…",
-  saveTo: (n) => `L’enregistrer sur la page ${de(n)}`, saved: (n) => `Elle est sur la page ${de(n)}.`, open: "Ouvrir la page", saveFail: "Rien n’a été enregistré. Vérifiez votre connexion et réessayez.",
+  saveTo: (n) => `L’enregistrer sur la page ${de(n)}`, saved: (n) => `Elle est sur la page ${de(n)}.`, kept: (n) => (n ? `Gardé sur cet appareil pour l’instant. Ce sera sur la page ${de(n)} quand la connexion reviendra.` : "Gardé sur cet appareil pour l’instant. Ce sera sur la page de la famille quand la connexion reviendra."), open: "Ouvrir la page", saveFail: "Rien n’a été enregistré. Vérifiez votre connexion et réessayez.",
 };

@@ -57,4 +57,5 @@ export const PAGES: Page[] = [
   { file: "doctor.html", path: "/doctor", title: "Therapist’s page: Purna", hidden: true },
   { file: "join.html", path: "/join", title: "Joining a family’s page: Purna", hidden: true },
   { file: "404.html", path: "/404", title: "Page not found: Purna", hidden: true, drawn: true },
+  { file: "offline.html", path: "/offline", title: "No internet just now: Purna", hidden: true, drawn: true },
 ];

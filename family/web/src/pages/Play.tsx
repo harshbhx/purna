@@ -29,6 +29,7 @@ import { Button } from "@/components/ui/button";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { LangContext, presetName } from "@/lib/i18n";
 import { REACH, yawFor } from "@/lib/look";
+import { keepWorking } from "@/lib/offline";
 import { OBJECTS } from "@/lib/objects";
 import { keepSettings, readSettings, stepAfter, withPlan, type PlaySettings } from "@/lib/play-settings";
 import { PLAY } from "@/lib/play-text";
@@ -37,6 +38,7 @@ import { lesson, SHOW, SHOW_LIT } from "@/lib/show-table";
 import { readPlayed, savePlayed } from "@/lib/session";
 import { feelAloud, resultAloud } from "@/lib/spoken";
 import type { SessionJson } from "@/lib/types";
+import { useUnsent } from "@/lib/unsent";
 import { useFamily } from "@/lib/use-family";
 import { useHead } from "@/lib/use-head";
 import { useSounds } from "@/lib/use-sounds";
@@ -105,6 +107,8 @@ export function Play() {
     return n;
   });
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  useEffect(() => keepWorking(lang), [lang]);
+  useUnsent();                                                   // rounds saved without the internet go out from here too
 
   /** Reads these out instead of what's being read, or `after` it, if this device reads aloud. */
   const aloud = (...lines: string[]) => { if (set.aloud) voice().say(...lines); };

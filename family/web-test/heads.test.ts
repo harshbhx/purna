@@ -19,7 +19,7 @@ describe("every page's head", () => {
   });
 
   it("keeps the private pages out of search, and nothing else", () => {
-    expect(PAGES.filter((p) => meta(doc(headOf(p)), "robots") === "noindex").map((p) => p.path).sort()).toEqual(["/404", "/doctor", "/join"]);
+    expect(PAGES.filter((p) => meta(doc(headOf(p)), "robots") === "noindex").map((p) => p.path).sort()).toEqual(["/404", "/doctor", "/join", "/offline"]);
   });
 
   it.each(open)("$path says what it is, and shows a card when the link is shared", (p) => {

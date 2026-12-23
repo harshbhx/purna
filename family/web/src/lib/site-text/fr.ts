@@ -131,6 +131,7 @@ export const fr: SiteText = {
     h: "Rien ne pousse ici.", lede: "La page demandée n’existe pas, ou elle a changé d’adresse. Vos séances, elles, sont toujours là.", home: "Aller à l’accueil",
     link: "Une famille vous a envoyé un lien ? Demandez-en un nouveau : les liens pour les thérapeutes s’arrêtent au bout d’un certain temps.",
   },
+  offline: { h: "Pas d’internet pour l’instant.", lede: "Une séance marche quand même. Quand vous appuyez sur Enregistrer, elle attend sur cet appareil et part dès que la connexion revient.", again: "Réessayer" },
   code: {
     h: "Ouvrez la page de votre famille", lede: "Après la première séance, le casque ou les lunettes affichent un code comme PETAL-7K3P. Tapez-le ici une fois, et chaque séance apparaîtra sur votre page.",
     code: "Code", name: "Comment l’appelez-vous ?", namePh: "Papa", open: "Ouvrir la page", opening: "Ouverture…",

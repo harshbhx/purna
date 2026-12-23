@@ -22,9 +22,19 @@ Most trouble with Purna has a short answer, and it's probably here. If it isn't,
 | It's slow or it stutters | Close other tabs and apps. An older phone may do better with **Simple drawing** |
 | It feels too hard, or too easy | Purna changes the level by itself after two rounds. You can choose it yourself in Settings, and so can the therapist |
 
+## Without the internet
+
+**A round still works,** on any device where you've opened one before: the table, the bell and the voice are kept there. Press Save as usual. The round waits, and goes out when you're back online.
+
+**The family's page and the therapist's don't,** because the rounds on them are kept with Purna and not on your phone. [Safety](safety.md) opens either way.
+
+**Nothing works?** Open [a round](/play) once with the internet, give it half a minute, and it will be there next time. A private window forgets it. So does a phone that's set to save data.
+
 ## Saving a round
 
-**"That didn't save."** Check the connection and press Save again. The round stays in that tab until you close it.
+**"Kept on this device for now."** There's no internet, or Purna can't be reached. The round waits here and goes to the page by itself, the next time Purna is open on this device with a connection.
+
+**"That didn't save."** This browser isn't allowed to keep anything, or the family's page has been deleted. Try a window that isn't private, and press Save again. The round stays in that tab until you close it.
 
 **It's asking for a name.** Type whatever you call them: Dad, Meera, Uncle. It doesn't have to be their real name.
 

@@ -30,6 +30,7 @@
     "scripts/head.ts",
     "scripts/brand/make.ts",
     "scripts/markdown.ts",
+    "scripts/offline.ts",
     "scripts/guides.ts",
     "vitest.web.config.ts"
   ]

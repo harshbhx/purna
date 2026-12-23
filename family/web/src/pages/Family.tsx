@@ -10,7 +10,9 @@ import { ApiError, api, clearKey, getKey, setKey, takeFragment } from "@/lib/api
 import { usePlace } from "@/lib/family-place";
 import { forgetHere } from "@/lib/here";
 import { STRINGS } from "@/lib/i18n";
+import { keepWorking } from "@/lib/offline";
 import type { Me, SessionJson } from "@/lib/types";
+import { forgetUnsent, sendUnsent, useUnsent } from "@/lib/unsent";
 // The page itself loads after pairing or for the example, not with the form.
 const FamilyApp = lazy(() => import("@/pages/FamilyApp").then((m) => ({ default: m.FamilyApp })));
 
@@ -32,6 +34,7 @@ export function Family() {
   const leave = useCallback((is: "signedOut" | "deleted" | "keyGone") => {
     clearKey();
     forgetHere();
+    forgetUnsent();
     full.current.clear();
     setFamilyKey(null);
     go("");
@@ -43,6 +46,7 @@ export function Family() {
   /** Gets the page. Once it's open, a refresh that fails leaves it as it is. */
   const load = useCallback(async (k: string) => {
     try {
+      await sendUnsent();                                          // rounds that waited here for the internet come first
       const me = await api<Me>("/me", { auth: k });
       setView({ kind: "open", me, demo: false });
     } catch (e) {
@@ -51,6 +55,11 @@ export function Family() {
     }
   }, [leave]);
   const reload = useCallback(() => (key ? load(key) : Promise.resolve()), [key, load]);
+
+  useEffect(() => keepWorking(lang), [lang]);
+  // A round that waited here for the internet has just gone out: show it.
+  const waiting = useUnsent(), had = useRef(waiting);
+  useEffect(() => { if (waiting < had.current && !place.demo) void reload(); had.current = waiting; }, [waiting, place.demo, reload]);
 
   useEffect(() => {
     let mine = true;
@@ -81,6 +90,7 @@ export function Family() {
           <p role="alert" className="m-0 max-w-[46ch] text-[19px] leading-[1.55] text-muted-foreground md:text-[21px]">{words.away.b}</p>
           <div className="mt-2 flex flex-wrap gap-3">
             <Button size="xl" onClick={() => { setView({ kind: "loading" }); void reload(); }}>{words.away.again}</Button>
+            <Button asChild size="xl" variant="outline"><a href="/play">{words.start}</a></Button>
             <Button size="xl" variant="outline" onClick={() => leave("signedOut")}>{words.signOut}</Button>
           </div>
         </section>

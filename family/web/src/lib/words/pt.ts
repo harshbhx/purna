@@ -221,5 +221,5 @@ export const play: PlayText = {
   private: "Nada saiu deste navegador.",
   share: "Enviar a flor", shareLine: (n) => (n ? `A flor de ${n}, da rodada de hoje.` : "A flor da rodada de hoje."), shared: "Salva como imagem.",
   saveH: "Guarde esta flor", saveB: "Crie uma página privada para a família toda. Todas as rodadas ficam salvas lá, ela abre em qualquer celular e não precisa de conta.", saveName: "Como a família chama você?", saveNamePh: "Pai", save: "Salvar e criar nossa página", saving: "Salvando…",
-  saveTo: (n) => `Salvar na página de ${n}`, saved: (n) => `Já está na página de ${n}.`, open: "Abrir a página", saveFail: "Não foi salvo. Confira sua conexão e tente de novo.",
+  saveTo: (n) => `Salvar na página de ${n}`, saved: (n) => `Já está na página de ${n}.`, kept: (n) => (n ? `Por enquanto, fica neste aparelho. Vai para a página de ${n} quando a conexão voltar.` : "Por enquanto, fica neste aparelho. Vai para a página da família quando a conexão voltar."), open: "Abrir a página", saveFail: "Não foi salvo. Confira sua conexão e tente de novo.",
 };
