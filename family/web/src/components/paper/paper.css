@@ -16,7 +16,7 @@
 .leaf-foot { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; font-size: calc(var(--mm) * 2.75); }
 .leaf-foot svg { width: auto; height: calc(var(--mm) * 6.4); }
 
-/* What goes to the printer: only the sheets and the last page. The page itself says which paper (@page, in desk.tsx). */
+/* What goes to the printer: only the sheets and the last page. The page itself says which paper (@page, paperCss in choice.ts). */
 .paper-job { display: none; }
 @media print {
   .paper-job { display: block; }
