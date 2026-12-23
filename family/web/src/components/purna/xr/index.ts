@@ -112,25 +112,35 @@ const STOP_S = 9;
 const ALONE_S = 4, OFFER_S = 10;
 /** In a test of the headset, how long the lamps may take before there's a way past them (seconds). */
 const SKIP_S = 20;
+/** A picture that goes to the headset as a layer has this long to be asked for (seconds). Then it's drawn the older way. */
+const UNSEEN_S = 6;
 /** No picture asked for in this long (seconds): it was off the head, or some menu was open that nobody told the page about. */
 const AWAY_S = 4;
 
+/** Sound sleeps until somebody presses something, and again when the headset was off, showed its menu or took a call. */
+function wake() {
+  try { const c = ThreeAudioContext.getContext(); if (c.state !== "running") void c.resume().catch(() => {}); } catch { /* no Web Audio here */ }
+}
+
 /** Opens the headset. Call it straight from a click: browsers only open headset sessions from a user gesture. */
 export async function startXr(o: XrOptions): Promise<XrHandle> {
-/** A picture that goes to the headset as a layer has this long to be asked for (seconds). Then it's drawn the older way. */
-const UNSEEN_S = 6;
   const xr = navigator.xr;
   if (!xr) throw new Error("This browser has no WebXR.");
   // Sound needs the same gesture: wake the audio context now, before anything waits. No sound is no reason to stop.
-  try { void ThreeAudioContext.getContext().resume().catch(() => {}); } catch { /* no Web Audio here */ }
+  wake();
   const { session, second } = await openSession(xr, o.mode, o.overlay);
-  try { return await run(session, o, second); }
-  catch (err) { void session.end().catch(() => {}); throw err; } // nothing was drawn: don't leave them in an empty headset
+  let shut = false;
+  session.addEventListener("end", () => { shut = true; }, { once: true });
+  try { return await run(session, o, second, () => shut); }
+  catch (err) {
+    void session.end().catch(() => {});                        // nothing was drawn: don't leave them in an empty headset
+    throw shut ? new DOMException("It closed while it was opening.", "AbortError") : err;
+  }
 }
 
 /** Words are drawn with the letters that have arrived: wait a moment for the right ones, but never long. */
-const letters = () => Promise.race([
-  Promise.all(['760 64px "Gabarito Variable"', '520 42px "Atkinson Hyperlegible Next Variable"', '500 42px "Purna Digits"', "600 64px Mukta"].map((f) => document.fonts?.load(f, "Aa 123").catch(() => []))),
+const letters = (lang: Lang) => Promise.race([
+  Promise.all(['760 64px "Gabarito Variable"', '520 42px "Atkinson Hyperlegible Next Variable"', '500 42px "Purna Digits"', ...(lang === "hi" ? ["600 64px Mukta"] : [])].map((f) => document.fonts?.load(f, "Aa 123").catch(() => []))),
   new Promise((ok) => setTimeout(ok, 1500)),
 ]);
 
@@ -145,7 +155,8 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
   const seen = await present(session, own), { renderer, inputs, close: putAway } = seen;
   renderer.xr.setFoveation(own ? 0.5 : 0.7);
   const ref = renderer.xr.getReferenceSpace()!;
-  await letters();
+  await letters(o.lang);
+  if (shut()) { putAway(); throw new Error("It closed while it was opening."); }
 
   const scene = new Scene(), camera = new PerspectiveCamera(70, 1, 0.05, 60);
   if (!own) scene.background = new Color("#08040b");
@@ -202,6 +213,15 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
     if (round && round.over < 0 && !phone) play.place(tableNow, set.side, end());
     sayAgain();
   }
+  /** Someone who opened the headset standing and then sat down has the evening table over their head. Between rounds, and in a
+   *  pause, it comes down to them. Nobody's search is moved about. */
+  const stayed = new Vector3();
+  let movedAt = -1;
+  function come(t: number) {
+    if (own || !settled || !placement || screen === "round" || screen === "dizzy" || screen === "done" || !leftBehind(placement, head, headQ, 0.25, 0.6)) movedAt = -1;
+    else if (movedAt < 0 || stayed.distanceTo(head) > 0.05) { movedAt = t; stayed.copy(head); }        // still on the way down
+    else if (t - movedAt > MOVED_S) { movedAt = -1; bring(placeInFront(head, headQ)); }
+  }
 
   // ---- how the headset sees, and how it keeps up ------------------------------------------------------------------
   const pace = new Pace(session.frameRate ?? null), firstLook = { view: USUAL_VIEW, width: 0, height: 0, eyes: 0 };
@@ -213,15 +233,6 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
     known = true;
     const [a, b] = cams;
     firstLook.view = viewOf(cams.map((c) => ({ projection: c.projectionMatrix.elements, width: c.viewport.z, height: c.viewport.w })));
-  /** Someone who opened the headset standing and then sat down has the evening table over their head. Between rounds, and in a
-   *  pause, it comes down to them. Nobody's search is moved about. */
-  const stayed = new Vector3();
-  let movedAt = -1;
-  function come(t: number) {
-    if (own || !settled || !placement || screen === "round" || screen === "dizzy" || screen === "done" || !leftBehind(placement, head, headQ, 0.25, 0.6)) movedAt = -1;
-    else if (movedAt < 0 || stayed.distanceTo(head) > 0.05) { movedAt = t; stayed.copy(head); }        // still on the way down
-    else if (t - movedAt > MOVED_S) { movedAt = -1; bring(placeInFront(head, headQ)); }
-  }
     firstLook.width = a.viewport.z;
     firstLook.height = a.viewport.w;
     firstLook.eyes = b ? a.position.distanceTo(b.position) * 1000 : 0;
@@ -424,7 +435,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
   }
 
   function frame(time: number, xf?: XRFrame) {
-    const t = now(), dt = Math.min(0.1, Math.max(0.001, t - last)), pose = xf?.getViewerPose(ref), shown = session.visibilityState === "visible", before = last;
+    const t = now(), dt = Math.min(0.1, Math.max(0.001, t - last)), pose = xf?.getViewerPose(ref), shown = (session.visibilityState ?? "visible") === "visible", before = last;
     last = t;
     // Not every headset says when it stops: Snap's menu, or one that was taken off, may simply ask for no more pictures. Nobody
     // was searching meanwhile, so the round waits from the last one there was.
@@ -446,6 +457,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
     if (seenAt < 0) return;
     if (!settled) { setAt(placeInFront(head, headQ)); if (t - seenAt > SETTLE_S) { settled = true; since = t; enter("place"); } }
     if (recentred && pose) { const r = recentred; recentred = null; settleAgain(r); }
+    if (pose) come(t);
 
     // Time passes, and what it brings.
     if (screen === "place") place(t, dt, xf);
@@ -457,7 +469,6 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
       aloud(w.feel, w.good, w.tired, w.dizzy);
     }
     if (screen !== "flower") told = false;
-    if (pose) come(t);
     else if (!told && kept && flower.ready(t)) { told = true; sentence(kept); }
     if (screen === "dizzy" && t - since > STOP_S) go("over");
     if (screen === "done" && t - since > (trial ? 3.5 : 0.45)) return close();   // nothing more is drawn: the session may be gone already
@@ -494,8 +505,9 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
   }
 
   // ---- the session itself -----------------------------------------------------------------------------------------
-  const onVisibility = () => { if (session.visibilityState !== "visible" && screen === "round") go("menu"); };
+  const onVisibility = () => { if (session.visibilityState === "visible") wake(); else if (screen === "round") go("menu"); };
   session.addEventListener("visibilitychange", onVisibility);
+  session.addEventListener("select", wake);
   // Tapping one of the page's buttons over the camera is not a pinch at whatever lies behind it.
   const onPageButton = (ev: Event) => { if ((ev.target as Element | null)?.closest?.("button")) ev.preventDefault(); };
   o.overlay?.addEventListener("beforexrselect", onPageButton);
@@ -533,15 +545,21 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
   // headset that's plugged into a computer: everything would be worked out twice, and drawn once where there's nowhere to draw.
   renderer.xr.setAnimationLoop(frame);
 
+  // Some browsers take a layer and never ask for a picture to put in it. Nobody should sit in the dark for that.
+  const unseen = window.setTimeout(() => { if (seenAt < 0 && seen.older) { const older = seen.older; seen.second = "layers"; seen.older = null; void older().catch(() => {}); } }, UNSEEN_S * 1000);
+
   function close() { if (closing) return; closing = true; void session.end().catch(() => cleanup()); }
   function cleanup() {
     if (ended) return;
     ended = true;
+    window.clearTimeout(unseen);
     renderer.xr.setAnimationLoop(null);
     session.removeEventListener("visibilitychange", onVisibility);
+    session.removeEventListener("select", wake);
     ref.removeEventListener("reset", onReset);
     o.overlay?.removeEventListener("beforexrselect", onPageButton);
     o.overlay?.removeAttribute("data-camera");
+    o.overlay?.style.removeProperty("visibility");
     hitSource?.cancel();
     // Closed in the middle of a round: it still counts, as far as it got. A check doesn't, because half of one can't be laid
     // beside a whole one.
@@ -559,8 +577,3 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
   return { end: close, press: (id) => press(id, true), held: phone };
 }
 const LIE = lying(), UP = new Vector3(0, 1, 0);
-  // Some browsers take a layer and never ask for a picture to put in it. Nobody should sit in the dark for that.
-  const unseen = window.setTimeout(() => { if (seenAt < 0 && seen.older) { const older = seen.older; seen.second = "layers"; seen.older = null; void older().catch(() => {}); } }, UNSEEN_S * 1000);
-
-    window.clearTimeout(unseen);
-    o.overlay?.style.removeProperty("visibility");

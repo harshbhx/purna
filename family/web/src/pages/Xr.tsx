@@ -109,9 +109,9 @@ export function Xr() {
       if (!s.ar && s.vr) setRoom("immersive-vr");
       if (s.ar || s.vr) (runner.current = import("@/components/purna/xr")).then((m) => m.fetchModels(), () => { /* offline: Start tries again */ });
     });
+    void saysWorn().then((worn) => { if (mine && worn) setPhone(false); });
     return () => { mine = false; window.clearTimeout(id); handle.current?.end(); };
   }, []);
-    void saysWorn().then((worn) => { if (mine && worn) setPhone(false); });
   useEffect(() => { if (stage === "feel" || stage === "result" || stage === "report") document.getElementById(`${stage}-h`)?.focus({ preventScroll: true }); }, [stage]);
 
   /** The settings as they stand this moment, for the headset, which outlives many renders. */
@@ -204,12 +204,12 @@ export function Xr() {
           setStage(l.comfort && l.comfort !== "dizzy" ? "result" : "feel");
         },
       });
+      if (as === "immersive-ar") setPhone(handle.current.held);
       setStage("running");
     } catch (err) {
-      if (as === "immersive-ar") setPhone(handle.current.held);
       setStage("start");
-      const said = (err as Error).name === "NotAllowedError";
-      setNote({ text: said ? x.refused : x.failed, why: said ? undefined : (err as Error).message, room: as === "immersive-ar" && !!can?.vr });
+      const { name, message } = err as Error, said = name === "NotAllowedError", shut = name === "AbortError";
+      setNote({ text: said ? x.refused : shut ? x.closed : x.failed, why: said || shut ? undefined : message, room: as === "immersive-ar" && !!can?.vr });
     } finally { setOpening(false); }
   }
 
