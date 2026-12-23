@@ -196,7 +196,14 @@ export function Story() {
       stopGlide();
       fetchAll();
       const a = window.scrollY, b = toScroll(to), t0 = performance.now(), ms = 3600 * Math.max(0.35, Math.abs(to - target()) / AFTER_DINNER);
-      const go = (now: number) => { const k = Math.min(1, (now - t0) / ms); window.scrollTo({ top: a + (b - a) * k, behavior: "instant" }); glide = k < 1 ? requestAnimationFrame(go) : 0; };
+      let left = a;                                                          // where the last step left the page: if it isn't there any more, somebody else is moving it
+      const go = (now: number) => {
+        if (Math.abs(window.scrollY - left) > 2) { glide = 0; return; }
+        const k = Math.min(1, (now - t0) / ms);
+        window.scrollTo({ top: a + (b - a) * k, behavior: "instant" });
+        left = window.scrollY;
+        glide = k < 1 ? requestAnimationFrame(go) : 0;
+      };
       glide = requestAnimationFrame(go);
     };
     // Turning it by hand: the plate follows the finger round its middle, and the page follows the plate.

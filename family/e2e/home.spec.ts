@@ -77,7 +77,7 @@ test("every public page opens cleanly, says what Purna isn't, and never scrolls 
     await expect(page.locator("body")).toContainText("not a medical device");
     for (const width of [320, 390, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      expect(await spill(page), `${path} at ${width}`).toBeLessThanOrEqual(0);
+      await expect.poll(() => spill(page), { message: `${path} at ${width}`, timeout: 2000 }).toBeLessThanOrEqual(0);      // the browser takes a moment to lay out a new width
     }
   }
   expect(problems).toEqual([]);
