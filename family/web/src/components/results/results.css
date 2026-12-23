@@ -1,4 +1,10 @@
 /* /results. The table is in centimetres and always stands in the evening, in both themes; the charts take the page's ink. */
+
+/* No single word left over on a last line, and a ring round whatever the keyboard is on: the shared button's own ring doesn't
+   show (its outline-none also takes the style away from its focus-visible:outline-3). */
+#main :is(p, dd, li, figcaption) { text-wrap: pretty; }
+#main :is(a, button):focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
+
 .rt { border-radius: 22px; }
 .rt-top { fill: #12061d; }
 .rt-pale { stop-color: #6f4f9b; }
