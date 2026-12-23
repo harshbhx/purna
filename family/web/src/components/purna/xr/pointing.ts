@@ -17,8 +17,11 @@ import { dot, gauge, ring } from "./pieces";
 import type { Sheet } from "./sheet";
 import { GLASS } from "./slabs";
 
-/** What a ray found: a button's or a thing's name (empty for nothing), how far it is (cm), and whether it's a button. */
-export interface Hit { id: string; far: number; button: boolean }
+/** What a ray found: a button's or a thing's name (empty for nothing), how far it is (cm), and whether it's a button.
+ *  `lying`: a button that lies on the table, where hands rest and heads turn, so it asks for more than the others: a tap, or
+ *  a longer look. */
+export interface Hit { id: string; far: number; button: boolean; lying: boolean }
+const nothing = (): Hit => ({ id: "", far: 0, button: false, lying: false });
 export interface Aim {
   /** Fills in what a ray meets first. Room centimetres. */
   find: (from: Vector3, way: Vector3, hit: Hit) => void;
@@ -33,6 +36,10 @@ export interface Aim {
 }
 
 const COUNT = 4, CM = 100, ARM = 10;
+/** A hand that hasn't moved this far (cm) or turned this much for this long (seconds) is resting. */
+const REST_CM = 2, REST_COS = Math.cos((5 * Math.PI) / 180), REST_S = 3;
+/** A tap: through the face and out again within this long (seconds), and without sliding away (cm). */
+const TAP_S = 0.9, TAP_CM = 3;
 type Joint = Group & { jointRadius?: number };
 /** One hand, controller, pair of eyes or finger on a screen: where it points, its joints when it's a hand, and what it is. */
 export interface Input {
@@ -40,7 +47,7 @@ export interface Input {
   /** Everything it has been so far. */
   seen: InputSeen[];
 }
-interface Pointer extends Input { hit: Hit; began: Hit; down: boolean; tip: number }
+interface Pointer extends Input { hit: Hit; began: Hit; down: boolean; tip: number; /** Where it was when it last moved, and when that was. */ at: Vector3; way: Vector3; moved: number; /** Where and when a fingertip went into a button that lies on the table. */ tapped: Vector3; tapAt: number }
 
 /** The headset says what it has only once, as the session opens, so somebody has to be listening before it does. There's room
  *  for four at a time: two hands, and beside them a phone's tap or eyes with a pinch, which come and go. */
@@ -71,6 +78,8 @@ export class Pointing {
   private from = new Vector3(); private way = new Vector3(); private m = new Matrix4(); private q = new Quaternion(); private one = new Vector3(1, 1, 1);
   private right = new Vector3(); private up = new Vector3();
   private none = new Matrix4().makeScale(0, 0, 0);
+  /** Whichever pressed last. */
+  private last: Pointer | null = null;
   /** What anything points at this frame. */
   readonly on = new Set<string>();
 
@@ -84,7 +93,7 @@ export class Pointing {
     this.rays.renderOrder = 8;
     room.add(this.rays);
     for (const input of inputs) {
-      const p: Pointer = Object.assign(input, { hit: { id: "", far: 0, button: false }, began: { id: "", far: 0, button: false }, down: false, tip: Infinity }), { space, hand } = p;
+      const p: Pointer = Object.assign(input, { hit: nothing(), began: nothing(), down: false, tip: Infinity, at: new Vector3(), way: new Vector3(), moved: 0, tapped: new Vector3(), tapAt: -9 }), { space, hand } = p;
       space.addEventListener("connected", () => { if (p.source?.targetRayMode === "transient-pointer") this.eyes = true; });
       space.addEventListener("disconnected", () => { p.down = false; p.hit.id = p.began.id = ""; });
       space.addEventListener("selectstart", () => this.begin(p));
@@ -110,17 +119,24 @@ export class Pointing {
     this.read(p.space);
     this.aim.find(this.from, this.way, into);
   }
-  /** Whether there's anything at all to press with. A pointer that comes only with the pinch isn't there before it. */
-  get any(): boolean { return this.pointers.some((p) => !!p.source && p.source.targetRayMode !== "gaze"); }
+  /** The headset goes on listing a hand it has lost sight of, or a controller that's out of view, only without a place. That's
+   *  no hand at all: nothing may stay pointed at, frozen where it last was. */
+  private here(p: Pointer): boolean { return !!p.source && p.space.visible; }
+  /** Whether there's anything to press with just now. A pointer that comes only with the pinch isn't there before it. */
+  get any(): boolean { return this.pointers.some((p) => this.here(p) && p.source!.targetRayMode !== "gaze"); }
 
   private begin(p: Pointer) {
+    p.began.id = "";
+    if (!this.here(p)) return;
     this.pressed = performance.now() / 1000;
+    this.last = p;
+    p.moved = this.pressed;
     p.down = true;
     this.look(p, p.began);
     this.aim.down(p.began.id);
   }
   private act(p: Pointer) {
-    this.look(p, p.hit);
+    if (this.here(p)) this.look(p, p.hit); else if (p.began.id) Object.assign(p.hit, p.began); else return;   // lost from sight in the middle of a pinch
     // A button can be let go of by moving well away from it first. A thing on the table can't: the pinch was the answer.
     const it = p.began.id ? (p.began.button && p.hit.id !== p.began.id ? null : p.began) : p.hit;
     this.aim.down("");
@@ -128,17 +144,29 @@ export class Pointing {
     p.began.id = "";
   }
 
-  /** Once a frame. `show`: whether rays and cursors may be seen; `eye` in room centimetres. */
-  update(eye: Vector3, show: boolean) {
+  /** Whether a hand is only lying there. A look at it tells people nothing, and its ray would mark one thing on the table all
+   *  through a round, often on the side they miss. */
+  private resting(p: Pointer, t: number): boolean {
+    this.read(p.space);
+    if (this.from.distanceTo(p.at) > REST_CM || this.way.dot(p.way) < REST_COS) { p.at.copy(this.from); p.way.copy(this.way); p.moved = t; }
+    return t - p.moved > REST_S;
+  }
+
+  /** Once a frame. `show`: whether rays and cursors may be seen; `eye` in room centimetres. `round`: things on the table are
+   *  being searched for, so only the hand that's at it points: the one that pressed last, for as long as it isn't resting. */
+  update(eye: Vector3, show: boolean, round = false) {
     this.on.clear();
-    for (let i = 0; i < COUNT; i++) {
+    const t = performance.now() / 1000;
+    if (this.last && !this.here(this.last)) this.last = null;
+    for (let i = 0; i < this.pointers.length; i++) {
       const p = this.pointers[i], ring = this.rings[i];
-      const ray = !!p.source && p.source.targetRayMode === "tracked-pointer";
-      if (!p.source || (this.eyes && p.source.hand)) { if (p.source) this.touch(p); this.rays.setMatrixAt(i, this.none); ring.alpha(0); continue; }
+      const ray = !!p.source && p.source.targetRayMode === "tracked-pointer", rests = this.here(p) && this.resting(p, t);
+      if (!this.here(p) || (this.eyes && p.source!.hand)) { if (p.source) this.touch(p); this.rays.setMatrixAt(i, this.none); ring.alpha(0); continue; }
+      if (round && ray && !p.down && (rests || (this.last && this.last !== p))) { this.touch(p); this.rays.setMatrixAt(i, this.none); ring.alpha(0); continue; }
       this.look(p, p.hit);
       if (p.hit.id) this.on.add(p.hit.id);
       if (p.down && p.began.id) this.on.add(p.began.id);
-      if (p.source.hand) this.touch(p);
+      this.touch(p);
       if (!ray || !show) { this.rays.setMatrixAt(i, this.none); ring.alpha(0); continue; }
       this.read(p.space);
       const far = p.hit.id ? p.hit.far : 55;
@@ -160,29 +188,43 @@ export class Pointing {
     mark.at(this.frame, 0, 0, 0, size, size).alpha(alpha);
   }
 
-  /** A fingertip that goes through the face of a button presses it. */
-  private felt: Hit = { id: "", far: Infinity, button: true };
+  /** A fingertip that goes through the face of a button presses it. One that lies on the table takes a tap: in and out again,
+   *  in one place. A hand that comes to rest on it stays, and a sleeve or an arm passes over. */
+  private felt: Hit = nothing();
   private touch(p: Pointer) {
-    const tip = p.hand.joints?.["index-finger-tip"];
-    if (!tip?.visible) { p.tip = Infinity; return; }
+    const tip = p.source?.hand ? p.hand.joints?.["index-finger-tip"] : undefined;
+    if (!tip?.visible) { p.tip = Infinity; p.tapAt = -9; return; }
     this.up.copy(tip.position).multiplyScalar(CM);
     this.felt.id = "";
     this.felt.far = Infinity;
     this.aim.under(this.up, this.felt);
-    const d = this.felt.id ? this.felt.far : Infinity;
-    if (d < 4 && d > -2) this.on.add(this.felt.id);
-    if (p.tip > 0.3 && p.tip < 6 && d <= 0.3 && d > -3) { this.pressed = performance.now() / 1000; this.aim.press(this.felt.id, true, handOf(p.source?.handedness), "a fingertip"); }
+    const d = this.felt.id ? this.felt.far : Infinity, t = performance.now() / 1000, into = p.tip > 0.3 && p.tip < 6 && d <= 0.3 && d > -3;
+    if (d < 4 && d > (this.felt.lying ? -8 : -2)) this.on.add(this.felt.id);
+    let pressed = into;
+    if (this.felt.lying) {
+      if (into) { p.tapAt = t; p.tapped.copy(this.up); this.aim.down(this.felt.id); }
+      const out = p.tip <= 0.3 && d > 0.3;
+      pressed = out && d < 6 && t - p.tapAt < TAP_S && p.tapped.distanceTo(this.up) < TAP_CM;
+      if (out) { p.tapAt = -9; this.aim.down(""); }
+    } else if (p.tapAt >= 0) { p.tapAt = -9; this.aim.down(""); }
+    if (pressed) { this.pressed = t; this.last = p; this.aim.press(this.felt.id, true, handOf(p.source?.handedness), "a fingertip"); }
     p.tip = d;
   }
 
   dispose() { this.rays.geometry.dispose(); (this.rays.material as MeshBasicMaterial).dispose(); this.rays.dispose(); }
 }
 
+/** The time words need before a button under them may be pressed by a look: so much, and so much for each (seconds). */
+const READ_S = 0.6, WORD_S = 0.3, READ_MOST_S = 5;
+/** How much longer it takes on a button the head was on already when the words came up, and on one that lies on the table, at
+ *  the end where heads come to rest. */
+const RESTED = 1.75, LYING = 2;
+
 /** Look and hold: the head points, and staying on something for a moment presses it. A ring round the dot fills up
  *  meanwhile, so it's never a surprise. */
 export class Gaze {
-  private hit: Hit = { id: "", far: 0, button: false };
-  private id = ""; private since = 0; private spent = false; private slow = false;
+  private hit: Hit = nothing();
+  private id = ""; private since = 0; private spent = false; private open = 0;
   private far = 90;
   private dot: Mark; private track: Mark; private fill: Mark;
   private at = new Vector3();
@@ -194,8 +236,11 @@ export class Gaze {
     this.fill = cursors.take().cut(gauge(sheet)).ink(GLASS.marigold);
     this.dot = cursors.take().cut(dot(sheet)).ink(GLASS.white);
   }
-  /** A new screen has come up: whatever the head already points at needs a longer look, so nothing is pressed by accident. */
-  fresh(t: number) { this.spent = false; this.slow = !!this.id; this.since = t; }
+  /** New words have come up, so many of them. Reading them means looking at them, and the buttons stand right below. So a
+   *  button waits until they can have been read, and one that was looked at all along then takes longer. */
+  fresh(t: number, words: number) { this.open = t + Math.min(READ_MOST_S, READ_S + words * WORD_S); }
+  /** No pictures came for a while, or the headset's menu was open: whatever it's on now is a new look. */
+  again(t: number) { this.since = t; }
   /** The button being held, for its edge. */
   get on() { return this.id; }
 
@@ -203,9 +248,10 @@ export class Gaze {
   update(t: number, dt: number, eye: Vector3, way: Vector3, live: boolean) {
     this.hit.id = "";
     if (live) this.aim.find(eye, way, this.hit);
-    if (this.hit.id !== this.id) { this.id = this.hit.id; this.since = t; this.spent = false; this.slow = false; }
+    if (this.hit.id !== this.id) { this.id = this.hit.id; this.since = t; this.spent = false; }      // pressed once, a button has to be left before it can be pressed again
     this.far = toward(this.far, this.hit.id ? this.hit.far - 1 : 90, dt * 400);
-    const need = (this.hit.button ? this.how.button : this.how.thing) * (this.slow ? 1.75 : 1), k = this.id && !this.spent ? Math.min(1, Math.max(0, (t - this.since - 0.15) / need)) : 0;
+    const { button, lying } = this.hit, early = button && this.since < this.open, need = (button ? this.how.button : this.how.thing) * (early ? RESTED : 1) * (lying ? LYING : 1);
+    const k = this.id && !this.spent ? Math.min(1, Math.max(0, (t - (early ? this.open : this.since) - 0.15) / need)) : 0;
     this.held = k > 0 ? k : toward(this.held, 0, dt / 0.15);
     this.at.copy(eye).addScaledVector(way, this.far);
     const s = this.far / 100, show = live ? 1 : 0;

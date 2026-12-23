@@ -21,7 +21,7 @@ import { Pace } from "@/lib/xr-pace";
 import type { HeadsetReport } from "@/lib/xr-report";
 import { followsEyes } from "@/lib/xr-support";
 import { fitOf, USUAL_FIT, USUAL_VIEW, viewOf } from "@/lib/xr-view";
-import { meetsBall } from "./aim";
+import { Meant } from "./aim";
 import { Choosing, Lesson } from "./choosing";
 import { Flower, lying } from "./flower";
 import { Hands } from "./hands";
@@ -107,6 +107,8 @@ const STOP_S = 9;
 const ALONE_S = 4, OFFER_S = 10;
 /** In a test of the headset, how long the lamps may take before there's a way past them (seconds). */
 const SKIP_S = 20;
+/** No picture asked for in this long (seconds): it was off the head, or some menu was open that nobody told the page about. */
+const AWAY_S = 4;
 
 /** Opens the headset. Call it straight from a click: browsers only open headset sessions from a user gesture. */
 export async function startXr(o: XrOptions): Promise<XrHandle> {
@@ -231,7 +233,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second): Promise<XrH
       shelf.show(spec);
       over_ = tops;
     }
-    gaze.fresh(now());
+    gaze.fresh(now(), [spec.title, spec.line, ...(spec.pair ?? []), ...(spec.pills ?? []).flatMap((p) => [p.above, p.label])].join(" ").trim().split(/\s+/).length);
     status();
   }
   function quiet() { spoken = {}; spokenUntil = Infinity; shelf.hide(); status(); }
@@ -252,18 +254,18 @@ async function run(session: XRSession, o: XrOptions, plain: Second): Promise<XrH
   }
 
   // ---- from one screen to the next ----------------------------------------------------------------------------------
-  function go(step: Step) {
+  function go(step: Step, t = now()) {
     const next = after(screen, step, { learn: o.set().learn, theirs: set.theirs || set.check, trying: !!trial });
     if (next === screen) return;
     offered = false;
     const from = screen;
     screen = next;
     since = now();
-    enter(from);
+    enter(from, t);
   }
 
-  function enter(from: Screen) {
-    const t = now();
+  /** `t`: when what led here happened, which was a while ago if nobody told the page. */
+  function enter(from: Screen, t = now()) {
     if (from === "choose") choosing.hide(t);
     if (from === "learn") { lesson.hide(t); o.change({ learned: true }); }
     if (from === "flower") { flower.sink(); round = null; }
@@ -316,20 +318,29 @@ async function run(session: XRSession, o: XrOptions, plain: Second): Promise<XrH
   }
 
   // ---- pointing and pressing --------------------------------------------------------------------------------------
+  const meant = new Meant();
   const aim: Aim = {
     find(from, way, hit) {
-      hit.id = "";
-      hit.far = Infinity;
+      meant.again();
+      reach((id, x, y, z, r) => { v.set(x, y, z).applyMatrix4(tableNow); meant.try(id, from, way, v.x, v.y, v.z, r); });
+      hit.id = meant.id;
+      hit.far = meant.far;
+      hit.button = hit.lying = false;
       for (let i = 0; i < shelf.pills.length; i++) { const p = shelf.pills[i], d = p.met(from, way, shelf.frame); if (d >= 0 && d < hit.far) { hit.id = p.id; hit.far = d; hit.button = true; } }
-      const f = play.finish.met(from, way, play.frame);
-      if (f >= 0 && f < hit.far) { hit.id = "finish"; hit.far = f; hit.button = true; }
-      reach((id, x, y, z, r) => { v.set(x, y, z).applyMatrix4(tableNow); const d = meetsBall(from, way, v.x, v.y, v.z, r); if (d >= 0 && d < hit.far) { hit.id = id; hit.far = d; hit.button = false; } });
+      // Finish lies beside the lamps, and a ray can pass over it on the way to one of them.
+      const f = hit.id ? -1 : play.finish.met(from, way, play.frame);
+      if (f >= 0) { hit.id = "finish"; hit.far = f; hit.button = hit.lying = true; }
     },
     within(at, hit) {
       let best = 1.15;
-      reach((id, x, y, z, r) => { v.set(x, y, z).applyMatrix4(tableNow); const d = v.distanceTo(at) / r; if (d < best) { best = d; hit.id = id; hit.far = 1; hit.button = false; } });
+      reach((id, x, y, z, r) => { v.set(x, y, z).applyMatrix4(tableNow); const d = v.distanceTo(at) / r; if (d < best) { best = d; hit.id = id; hit.far = 1; hit.button = hit.lying = false; } });
     },
-    under(tip, hit) { for (const p of shelf.pills) { const d = p.under(tip, shelf.frame); if (d < hit.far && d > -4) { hit.id = p.id; hit.far = d; } } },
+    under(tip, hit) {
+      hit.lying = false;
+      for (const p of shelf.pills) { const d = p.under(tip, shelf.frame); if (d < hit.far && d > -4) { hit.id = p.id; hit.far = d; } }
+      const d = play.finish.under(tip, play.frame);
+      if (d < hit.far && d > -8) { hit.id = "finish"; hit.far = d; hit.lying = true; }
+    },
     press(id, button, hand, by = "") {
       if (offered && by === "a look") holding = true;
       if (screen === "place") { if (seenAt >= 0) setTable(); }
@@ -393,10 +404,13 @@ async function run(session: XRSession, o: XrOptions, plain: Second): Promise<XrH
   }
 
   function frame(time: number, xf?: XRFrame) {
-    const t = now(), dt = Math.min(0.1, Math.max(0.001, t - last)), pose = xf?.getViewerPose(ref);
+    const t = now(), dt = Math.min(0.1, Math.max(0.001, t - last)), pose = xf?.getViewerPose(ref), shown = session.visibilityState === "visible", before = last;
     last = t;
+    // Not every headset says when it stops: Snap's menu, or one that was taken off, may simply ask for no more pictures. Nobody
+    // was searching meanwhile, so the round waits from the last one there was.
+    if (t - before > AWAY_S && seenAt >= 0) { pace.rest(); gaze.again(t); placing.again(); if (screen === "round") go("menu", before); }
     renderer.info.reset();
-    if (session.visibilityState !== "visible") pace.rest(); else if (pace.frame(time)) ease();
+    if (!shown) { pace.rest(); gaze.again(t); placing.again(); } else if (pace.frame(time)) ease();
     // Where the head is can be lost for a moment: a hand over the cameras, or the light going out. Everything waits where it is.
     if (!pose && seenAt >= 0 && lostAt < 0) { lostAt = t; losses++; } else if (pose && lostAt >= 0) { lostFor += t - lostAt; lostAt = -1; }
     if (pose) {
@@ -430,8 +444,8 @@ async function run(session: XRSession, o: XrOptions, plain: Second): Promise<XrH
 
     // What's pointed at, then everything that moves.
     const still = screen === "dizzy" || screen === "done", going = screen === "flower" || still;
-    pointing.update(eye, !phone && !still && screen !== "place");
-    gaze.update(t, dt, eye, ahead, looking() && !still && screen !== "place");
+    pointing.update(eye, !phone && !still && screen !== "place", screen === "round");
+    gaze.update(t, dt, eye, ahead, shown && looking() && !still && screen !== "place");
     const { on } = pointing;
     if (gaze.on) on.add(gaze.on);
     for (let i = 0; i < shelf.pills.length; i++) shelf.pills[i].pointed(on.has(shelf.pills[i].id));
