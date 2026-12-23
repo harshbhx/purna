@@ -45,7 +45,7 @@ function seedFromUrl(): { seed?: number } {
 
 export function Xr() {
   const { t: site, lang } = useSite();
-  const [phone] = useState(onPhone), t = PLAY[lang], x = phone ? { ...XR[lang], ...XR[lang].phone } : XR[lang], calm = useReducedMotion();
+  const [phone] = useState(onPhone), t = PLAY[lang], calm = useReducedMotion();
   const [can, setCan] = useState<{ ar: boolean; vr: boolean } | null>(null);   // what this browser can open; null while asking
   const [waited, setWaited] = useState(false);                                 // it's taking too long to say
   const [room, setRoom] = useState<XrMode>("immersive-ar");
@@ -69,6 +69,8 @@ export function Xr() {
   const runner = useRef<Promise<Runner> | null>(null);
   const { waiting } = family, set = withPlan(kept, stage === "start" ? waiting : family.playing);
   const lamps = set.theme === "lamps", ready = !!can && (can.ar || can.vr), told = !!can || waited, away = told && !ready;
+  // An Android phone that can show the table through its camera says "tap" and "camera"; one that can't is told about headsets.
+  const x = phone && !away ? { ...XR[lang], ...XR[lang].phone } : XR[lang];
 
   useEffect(() => {
     let mine = true;
