@@ -55,9 +55,10 @@ test("the film is the same with a graphics chip and without one", async ({ page 
     await page.goto("/");
     await expect(page.locator("#story")).toHaveAttribute("data-on", "true", { timeout: 20_000 });
     await expect(page.locator(".story-film")).toHaveAttribute("data-by", by);
-    expect(await purple(page), by).toBeLessThan(5);
+    const before = await purple(page);                                           // a few of the words' own edges
+    expect(before, by).toBeLessThan(40);
     await film(page, 0.5);
-    await expect.poll(() => purple(page), { message: by, timeout: 20_000 }).toBeGreaterThan(100);
+    await expect.poll(() => purple(page), { message: by, timeout: 20_000 }).toBeGreaterThan(before + 100);
   }
 });
 
