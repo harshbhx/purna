@@ -65,7 +65,7 @@ export class Person {
   async enter() {
     await this.page.locator("#xr-start").click();
     await expect(this.page.locator("#xr-live")).toBeVisible({ timeout: 20_000 });
-    await expect(async () => { await this.run(0.05); expect((await this.page.locator("#xr-live").getAttribute("data-drawn")) ?? "").not.toBe(""); }).toPass({ timeout: 20_000 });
+    await expect(async () => { await this.run(0.05); expect((await this.page.locator("#xr-live").getAttribute("data-drawn")) ?? "").not.toBe(""); }).toPass({ timeout: 20_000, intervals: [30] });   // a phone takes a second to find its bearings, and time only goes on when it's told to
   }
 
   // ---- looking and pressing ----------------------------------------------------------------------------------------------
