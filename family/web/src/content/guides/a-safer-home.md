@@ -7,7 +7,7 @@ ground: marigold
 description: Ten minutes, room by room, on the side they miss. What to clear, what to move, and what to ask about before they do it alone.
 published: 2026-12-23
 reviewed: 2026-12-23
-related: [how-to-help-at-home, questions-for-the-therapist, when-they-dont-know]
+related: [doorways-and-wheelchairs, driving-with-neglect, how-to-help-at-home]
 keywords: fall falls falling bump bumps door doorway wheelchair brake drive driving car road cooking stove burn bathroom alone
 ---
 # Making the home safer when one side goes unnoticed
@@ -41,13 +41,13 @@ It takes about ten minutes, and you can do it before dinner.
 
 The brake on the missed side is easily forgotten, and then the chair rolls when they stand up. Check both brakes, every time, before anyone gets in or out.
 
-Look at the arm and the foot on that side too, before you push. They can hang by the wheel without the person noticing. Ask the therapist to show you how to set them.
+Look at the arm and the foot on that side too, before you push. They can hang by the wheel without the person noticing. Ask the therapist to show you how to set them. [Doorways and wheelchairs](doorways-and-wheelchairs.md) have a page of their own.
 
 ## Going out
 
 Go together for now, and walk on the side they miss. At a road, stop, look, and look again: a car on that side may not be there for them.
 
-**Driving is the doctor's decision.** Until they've said yes, take it as no. Feeling fine isn't a sign that it's safe, because [people with neglect often don't know](when-they-dont-know.md) that anything is missing. Ask what the rules are where you live.
+**Driving is the doctor's decision.** Until they've said yes, take it as no. Feeling fine isn't a sign that it's safe, because [people with neglect often don't know](when-they-dont-know.md) that anything is missing. We looked up [what the rules say](driving-with-neglect.md) in a few places.
 
 ## Ask for a visit
 

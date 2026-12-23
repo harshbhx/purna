@@ -49,6 +49,8 @@ export interface Page extends PageMeta {
   sources: Block[];
   terms: Record<string, [string, string]>;
   related: PageMeta[];
+  /** No invitation to try a round (`invite: no`), where it has no place: a forgotten arm, driving, someone who's worn out. */
+  quiet: boolean;
   prev: PageMeta | null; next: PageMeta | null;
 }
 /** One piece of a page the search can find: a heading and the words under it. */
@@ -68,7 +70,8 @@ export function longDate(iso: string): string {
 export const GUIDE_GROUPS = [
   { id: "understand", title: "What’s happening", line: "The word for it, and what it’s like from the inside." },
   { id: "home", title: "At home", line: "Small changes you can make today." },
-  { id: "clinic", title: "With their therapist", line: "How it’s tested, and what to ask." },
+  { id: "clinic", title: "With their therapist", line: "How it’s tested, what else there is, and what to ask." },
+  { id: "you", title: "And you", line: "For whoever looks after them." },
 ] as const;
 export const HELP_GROUPS = [
   { id: "families", title: "Families", line: "Your first round, your page, and what to do when something isn’t right." },

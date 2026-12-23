@@ -17,7 +17,7 @@ import { GUIDE_GROUPS, HELP_GROUPS, words, type Block, type BoxKind, type Findab
 const web = resolve(process.cwd(), "web"), content = join(web, "src/content");
 const SHELVES: Shelf[] = ["guides", "docs"];
 /** Addresses other parts of the site bring: a link to one of these is fine even before its file is here. */
-const ELSEWHERE = ["/print/fridge-card.pdf", "/print/starting-line.pdf", "/hackathon"];
+const ELSEWHERE = ["/print/fridge-card.pdf", "/print/starting-line.pdf", "/hackathon", "/paper"];
 
 // ---------- one page ----------
 
@@ -198,7 +198,7 @@ export function library(): Library {
     if (id === "glossary") for (const t of GLOSSARY) to.ids.add(t.slug);
     const summary = many(front, "summary").map((s): Inline[] => { const p = fromMarkdown(s).children[0]; return p?.type === "paragraph" ? inline(p.children, to, false) : [s]; });
     const terms = Object.fromEntries([...(to.seen ?? [])].map((slug) => { const t = termBySlug(slug)!; return [slug, [t.name, t.short]]; })) as Page["terms"];
-    return { meta, order: groups.indexOf(group) * 100 + Number(text(front, "order", name)), related: many(front, "related"), keywords: typeof front.keywords === "string" ? front.keywords : "", ids: to.ids, lede, summary, toc: to.toc, blocks, sources, terms };
+    return { meta, order: groups.indexOf(group) * 100 + Number(text(front, "order", name)), related: many(front, "related"), quiet: front.invite === "no", keywords: typeof front.keywords === "string" ? front.keywords : "", ids: to.ids, lede, summary, toc: to.toc, blocks, sources, terms };
   }).sort((a, b) => a.order - b.order);
 
   for (const w of wanted) if (!drafts.find((d) => d.meta.path === w.path)!.ids.has(w.id)) throw new Error(`${w.from}: ${w.path} has no heading #${w.id}`);
@@ -209,7 +209,7 @@ export function library(): Library {
   };
   const pages = drafts.map((d): Page => {
     const row = drafts.filter((x) => x.meta.shelf === d.meta.shelf), i = row.indexOf(d);
-    return { ...d.meta, lede: d.lede, summary: d.summary, toc: d.toc, blocks: d.blocks, sources: d.sources, terms: d.terms, related: d.related.map((r) => find(r, d)), prev: row[i - 1]?.meta ?? null, next: row[i + 1]?.meta ?? null };
+    return { ...d.meta, lede: d.lede, summary: d.summary, toc: d.toc, blocks: d.blocks, sources: d.sources, terms: d.terms, related: d.related.map((r) => find(r, d)), quiet: d.quiet, prev: row[i - 1]?.meta ?? null, next: row[i + 1]?.meta ?? null };
   });
   const search = drafts.flatMap((d): Findable[] => {
     const out: Findable[] = [[d.meta.path, d.meta.title, null, `${words(d.lede)} ${d.meta.description}`, d.keywords]];

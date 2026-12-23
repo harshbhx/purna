@@ -11,7 +11,8 @@ import { resolve } from "node:path";
 import { SITE } from "../../web/src/lib/facts";
 import { deal, STEPS } from "../../web/src/components/paper/deal";
 import { LINE, pathOf, THINGS } from "../../web/src/components/paper/things";
-import { flowerFrom, MARK, MARK_ANGLES, MARK_SMALL, petalFor } from "../../web/src/lib/flower";
+import { flowerFrom, MARK_ANGLES, MARK_SMALL, petalFor } from "../../web/src/lib/flower";
+import { DRAWN } from "../../web/src/lib/guide-art";
 import { en } from "../../web/src/lib/site-text/en";
 import { CUP, OUT } from "../../web/src/components/testers/cup";
 import { library } from "../markdown";
@@ -96,20 +97,24 @@ async function cards(one?: string) {
   await page.screenshot({ path: resolve(ROOT, "../docs/img/social-preview.jpg"), type: "jpeg", quality: 88 });
 }
 
-// ---- the same for every guide, with its question on it
-async function guides() {
+// ---- the same for every guide, with its question on it (guides:driving-with-neglect makes that one)
+async function guides(one?: string) {
   const out = resolve(PUBLIC, "og/guides"), GROUND = { petal: ["#fff3da", NIGHT], dusk: ["#f4effa", NIGHT], marigold: [MARIGOLD, NIGHT], night: [NIGHT, WHITE] };
   mkdirSync(out, { recursive: true });
   const ART: Record<string, string> = {
     plate: thing("plate", 560, 700, 88), clock: thing("clock", 500, 676, 66), mug: thing("mug", 590, 676, 116), glasses: thing("glasses", 530, 612, 262), pills: thing("pills", 246, 824, 74), drawing: thing("drawing", 440, 700, 44), book: thing("book", 640, 660, 104),
     table: `<img class="pic" src="${pic("table/flowers.webp")}" style="left:680px;top:0;width:520px;height:630px;object-fit:cover">`,
-    "half-daisy": `<svg class="pic" viewBox="50 0 50 100" style="left:850px;top:50px;height:530px">${MARK_ANGLES.slice(0, 4).map((a) => `<path d="${MARK}" fill="${NIGHT}" transform="rotate(${a} 50 50)"/>`).join("")}</svg>`,
-    door: `<svg class="pic" viewBox="16 4 68 89" style="left:760px;top:64px;height:566px"><path d="M71 93V20.5L45 31V93Z" fill="${NIGHT}" opacity=".2"/><circle cx="50.5" cy="60" r="2.6" fill="${NIGHT}"/><path d="M50 6H67A15 15 0 0 1 82 21V93H71V22A5 5 0 0 0 66 17H50Z" fill="${NIGHT}"/><path d="M50 6H33A15 15 0 0 0 18 21V93H29V22A5 5 0 0 1 34 17H50Z" fill="#fff"/></svg>`,
+    daisy: thing("daisy", 560, 690, 74),
   };
-  for (const g of library().pages.filter((p) => p.shelf === "guides")) {
-    const [ground, ink] = GROUND[g.ground], size = g.title.length > 52 ? 68 : g.title.length > 36 ? 78 : 92;
+  // The ones that aren't photographs are drawn from the same shapes as on the page.
+  const drawn = (name: string, ink: string, lit: string) => {
+    const { box, card, shapes } = DRAWN[name], [left, top, height] = card.at;
+    return `<svg class="pic" viewBox="${(card.box ?? box).join(" ")}" style="left:${left}px;top:${top}px;height:${height}px">${shapes.map((s) => { const c = s.paint === "lit" ? lit : ink; return `<path d="${s.d}"${s.move ? ` transform="${s.move}"` : ""} ${s.line ? `fill="none" stroke="${c}" stroke-width="${s.line}" stroke-linecap="round" stroke-linejoin="round"` : `fill="${c}"${s.paint === "soft" ? ' opacity=".2"' : ""}`}/>`; }).join("")}</svg>`;
+  };
+  for (const g of library().pages.filter((p) => p.shelf === "guides" && (!one || p.id === one))) {
+    const [ground, ink] = GROUND[g.ground], lit = g.ground === "marigold" ? WHITE : MARIGOLD, size = g.title.length > 52 ? 68 : g.title.length > 36 ? 78 : 92;
     const page = await lay(doc(`body{width:1200px;height:630px;overflow:hidden;position:relative;background:${ground};color:${ink}}.pic{position:absolute}h1{position:absolute;left:64px;top:60px;max-width:560px;font-size:${size}px}.logo{position:absolute;left:64px;bottom:56px;width:236px}.logo svg{display:block;width:100%}`,
-      `${ART[g.art!]}<h1 class="d">${g.title}</h1><div class="logo">${logo(ink, g.ground === "marigold" ? WHITE : MARIGOLD)}</div>`), 1200, 630);
+      `${ART[g.art!] ?? drawn(g.art!, ink, lit)}<h1 class="d">${g.title}</h1><div class="logo">${logo(ink, lit)}</div>`), 1200, 630);
     await page.screenshot({ path: resolve(out, `${g.id}.jpg`), type: "jpeg", quality: 84 });
   }
 }
