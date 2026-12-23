@@ -1,8 +1,8 @@
-// Places whole and chipped diyas on a field. Deterministic from a seed.
-// Rules (docs/01-PRD.md L2): whole diyas split exactly half left / half right; chipped diyas split
+// Places whole and broken ones on a field. Deterministic from a seed.
+// Rules (docs/01-PRD.md L2): whole ones split exactly half left / half right; broken ones split
 // half per side and, inside each side, as evenly as possible between gap-on-left and gap-on-right
 // (totals always equal); centres keep the margin, the centre band and a minimum gap.
-// Uses best-candidate sampling so diyas spread evenly, like a printed cancellation sheet.
+// Uses best-candidate sampling so things spread evenly, like a printed cancellation sheet.
 
 import { Field, Item, ItemKind, Side, usableU, usableX } from "./PurnaTypes";
 import { Rand, rng, shuffled } from "./Rng";

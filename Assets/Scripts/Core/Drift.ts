@@ -1,4 +1,4 @@
-// Drift warm-up (add-on, docs/01-PRD.md L13): a stream of diyas floats TOWARD THE NEGLECTED SIDE across
+// Drift warm-up (add-on, docs/01-PRD.md L13): a stream of things floats TOWARD THE NEGLECTED SIDE across
 // the table; one at a time flickers for 2 s and should be pinched. Pursuit toward the neglected side can
 // reduce neglect while pursuit away from it may worsen it (docs/10-RESEARCH.md E3), so the direction is
 // fixed by the side and never chosen any other way. Left neglect (the default) drifts left.

@@ -60,19 +60,19 @@ export function otherSide(s: Side): Side {
   return s === "L" ? "R" : "L";
 }
 
-/** One diya on a field, in field-relative coordinates (docs/03-ARCHITECTURE.md §2). */
+/** One thing on a field, in field-relative coordinates (docs/03-ARCHITECTURE.md §2). */
 export interface Item {
   id: number;
   space: Space;
   x: number; // across the field, left negative
   u: number; // along the field's depth (table: + is nearer the user; board: + is up)
   kind: ItemKind;
-  chip: Side | null; // which side of the diya is missing (object-centred), null if whole
+  chip: Side | null; // which side of the thing is missing (object-centred), null if whole
   side: Side; // which half of the field it sits in (egocentric)
   sizeCm: number;
 }
 
-/** A rectangle the diyas sit on: the near table (flat) or the far board (upright). */
+/** A rectangle the things sit on: the near table (flat) or the far board (upright). */
 export interface Field {
   space: Space;
   centerX: number;
@@ -110,10 +110,10 @@ export const FAR_FIELD: Field = {
 };
 
 export interface PresetSpec {
-  near: number; // whole diyas on the table (chipped = the same number)
+  near: number; // whole ones on the table (chipped = the same number)
   nearSizeCm: number;
   nearGapCm: number;
-  far: number; // whole diyas on the board (chipped = the same number)
+  far: number; // whole ones on the board (chipped = the same number)
 }
 
 export const PRESETS: { [k in Preset]: PresetSpec } = {
@@ -129,7 +129,7 @@ export const PRESETS: { [k in Preset]: PresetSpec } = {
 };
 
 export const FAR_SIZE_CM = 18;
-export const FAR_GAP_CM = 22; // 24 cm can't fit Hard's 20 board diyas reliably; 22 fits every seed tested
+export const FAR_GAP_CM = 22; // 24 cm can't fit Hard's 20 board things reliably; 22 fits every seed tested
 
 export interface Settings {
   seed: number;
