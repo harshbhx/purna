@@ -1,4 +1,5 @@
-# The pilot's five papers as one Word file, for a clinic that has to change the words: python3 word.py <out.docx> <paper.html>...
+# The pilot's papers in one language as one Word file, for a clinic that has to change the words, or a translator who has to
+# put them right: python3 word.py <out.docx> <en|hi|gu> <paper.html>...
 # It reads the finished pages, so nothing is written twice. Plain on purpose: Arial, real headings, lists and tables, boxes to
 # tick and lines to write on. Each paper is a section with a foot and page numbers of its own. The drawings stay in the PDFs.
 # The bright lines down both sides come along: they're there for someone who misses one side, whoever changes the words.
@@ -15,19 +16,36 @@ from docx.shared import Mm, Pt, RGBColor
 from lxml import html
 
 NIGHT, SOFT, WIDE = RGBColor(0x2A, 0x11, 0x40), RGBColor(0x4A, 0x35, 0x60), 170
-SIZE = {"pilot-information-sheet": 14, "pilot-consent-form": 12, "pilot-home-card": 11.5, "pilot-visit-form": 10.5}
+SIZE = {"pilot-information-sheet": 14, "pilot-consent-form": 12, "pilot-home-card": 11.5, "pilot-volunteers": 11.5, "pilot-visit-form": 10.5}
 BRIGHT = ("pilot-information-sheet", "pilot-consent-form")
 BLANK, BOX = "_" * 16, "\u2610"
-out, *files = sys.argv[1:]
+out, lang, *files = sys.argv[1:]
+# Word sets Hindi and Gujarati as "complex script", with a font, a size and a weight of its own. Nirmala UI comes with Windows.
+LETTERS, PAGE, STOP = "Arial" if lang == "en" else "Nirmala UI", {"en": "Page", "hi": "पेज", "gu": "પાનું"}[lang], "। " if lang == "hi" else ". "
 doc = Document()
+
+
+def sized(font, size=None, bold=None):
+    """The same size and weight for both kinds of letters."""
+    font.bold, font.cs_bold = bold, bold
+    if size:
+        font.size = Pt(size)
+        rPr = font.element.get_or_add_rPr()
+        for old in rPr.findall(qn("w:szCs")):
+            rPr.remove(old)
+        other = OxmlElement("w:szCs")
+        other.set(qn("w:val"), str(round(size * 2)))
+        rPr.find(qn("w:sz")).addnext(other)
 
 
 def style(name, size, bold=False, before=0, after=4, line=1.2, color=NIGHT):
     s = doc.styles[name]
-    s.font.name, s.font.size, s.font.bold, s.font.italic, s.font.color.rgb = "Arial", Pt(size), bold, False, color
+    s.font.name, s.font.italic, s.font.color.rgb = "Arial", False, color
+    sized(s.font, size, bold)
     fonts = s.element.get_or_add_rPr().get_or_add_rFonts()
-    for k in ("w:ascii", "w:hAnsi", "w:cs", "w:eastAsia"):
+    for k in ("w:ascii", "w:hAnsi", "w:eastAsia"):
         fonts.set(qn(k), "Arial")
+    fonts.set(qn("w:cs"), LETTERS)
     for k in ("w:asciiTheme", "w:hAnsiTheme", "w:cstheme", "w:eastAsiaTheme"):
         fonts.attrib.pop(qn(k), None)
     f = s.paragraph_format
@@ -37,13 +55,15 @@ def style(name, size, bold=False, before=0, after=4, line=1.2, color=NIGHT):
 
 speaks = OxmlElement("w:lang")
 speaks.set(qn("w:val"), "en-GB")
+if lang != "en":
+    speaks.set(qn("w:bidi"), f"{lang}-IN")
 style("Normal", 11).element.get_or_add_rPr().append(speaks)
 style("Heading 1", 24, True, 0, 6, 1.05)
 style("Heading 2", 15, True, 10, 2, 1.05)
 style("Heading 3", 12, True, 7, 2, 1.1)
 style("List Bullet", 11, after=2)
 style("Header", 9.5, True)
-style("Footer", 9, color=SOFT)
+style("Footer", 9 if lang == "en" else 8.5, color=SOFT)
 
 
 def cls(el):
@@ -63,7 +83,7 @@ def pieces(el, bold=False):
         yield (f"   {BOX} ", False, False)
         return
     if "blank" in c:
-        yield (BLANK, False, False)
+        yield (BLANK[:6] if "13mm" in (el.get("style") or "") else BLANK, False, False)      # a number, or a name
         return
     here = bold or el.tag in ("b", "strong", "dt", "th", "h2", "h3")
     raised = el.tag == "sup"
@@ -74,11 +94,11 @@ def pieces(el, bold=False):
         yield (el.text, here, raised)
     for kid in el:
         # On paper a new line or a gap keeps these apart; here it takes a full stop or a few spaces.
-        if kid.tag == "span" and kid.getprevious() is None and (el.text or "")[-1:].isalpha():
+        if kid.tag == "span" and kid.getprevious() is None and (el.text or "")[-1:].strip():
             yield ("   ", False, False)
         yield from pieces(kid, here)
         if kid.tail:
-            yield ((". " if kid.tag == "b" and kid.tail[:1].isalnum() else "") + kid.tail, here, raised)
+            yield ((STOP if kid.tag == "b" and "before" in cls(el.getparent()) else "") + kid.tail, here, raised)
 
 
 def write(p, parts, size=None, to=None):
@@ -96,10 +116,8 @@ def write(p, parts, size=None, to=None):
                 continue
             fresh = False
             r = p.add_run(bit)
-            r.bold = bold or None
+            sized(r.font, size and size + (2 if bit == BOX else 0), bold or None)
             r.font.superscript = raised or None
-            if size:
-                r.font.size = Pt(size + (2 if bit == BOX else 0))
             if bit == BOX:
                 r.font.name = "Segoe UI Symbol"
     return p
@@ -175,9 +193,9 @@ def signs(el, size):
     """Name, signature and date, with room to write, and a box for a thumb when there is one."""
     fields = el.find_class("fields")
     labels = [words(x) for x in kids(fields[0] if fields else el)]
-    thumb = bool(el.find_class("thumb"))
+    thumb = el.find_class("thumb")
     if thumb:
-        labels.append("Thumbprint")
+        labels.append(words(thumb[0]))
     widths = [48, 52, 30, 40] if thumb else [62, 68, 40]
     table([[[(t, False, False)] for t in labels], [[]] * len(labels)], widths, min(size, 10), last=22 if thumb else 10, after=2)
 
@@ -192,7 +210,8 @@ def walk(el, size):
         return
     c = cls(el)
     if el.tag in HEADS:
-        doc.add_heading(words(el), HEADS[el.tag])
+        head = doc.add_heading(words(el), HEADS[el.tag])
+        head.paragraph_format.page_break_before = "form" in cls(el.getparent()) or None      # the volunteers' form, on a page of its own
     elif el.tag == "i":
         write(doc.add_paragraph(), [(BLANK, False, False)], size, WIDE).paragraph_format.space_before = Pt(6)
     elif el.tag == "table":
@@ -283,20 +302,24 @@ def start(n, page, name):
             box.append(line)
         size.addnext(box)
     sec.footer.is_linked_to_previous = False
-    foot = sec.footer.paragraphs[0]
-    drawn = page.find_class("foot")[0].text_content()
-    foot.add_run(f"{re.split('[,.]', drawn)[0]}. {re.search(r'Purna’s draft [^.]+', drawn).group()}. Clinic’s version ________ Date ____________   Page ")
+    foot, (says, fill) = sec.footer.paragraphs[0], kids(page.find_class("foot")[0])
+    own, english = re.split("[,.।]", says.text)[0], says.find("span")
+    file = english.text if english is not None else re.search(r"Purna’s draft [^.]+", says.text_content()).group()
+    foot.add_run(f"{own}{STOP}{file}. {fill.text.strip()} _____ {fill[0].tail.strip()} ________   {PAGE} ")
     field(foot, "PAGE")
 
 
-doc.sections[0].header.paragraphs[0].add_run("Draft for your ethics committee to change")
 for n, f in enumerate(files):
-    page, name = html.parse(f, html.HTMLParser(encoding="utf-8")).getroot(), f.split("/")[-1].removesuffix(".html")
+    page, name = html.parse(f, html.HTMLParser(encoding="utf-8")).getroot(), re.sub(r"(-hi|-gu)?\.html$", "", f.split("/")[-1])
+    if not n:
+        top = page.find_class("draft")[0]
+        doc.sections[0].header.paragraphs[0].add_run(STOP.join([top.text, *(k.text for k in kids(top))]))
     start(n, page, name)
     for body in page.find_class("body"):
         for kid in body:
-            walk(kid, SIZE.get(name, 11))
-doc.core_properties.title, doc.core_properties.author, doc.core_properties.language = "The first pilot of Purna: the five papers, to change", "Harsh Bhanushali", "en-GB"
+            walk(kid, SIZE.get(name, 11) - (0.5 if lang != "en" and name != "pilot-information-sheet" else 0))
+doc.core_properties.title = "The first pilot of Purna: the papers" + {"en": ", to change", "hi": " in Hindi, for the translator", "gu": " in Gujarati, for the translator"}[lang]
+doc.core_properties.author, doc.core_properties.language = "Harsh Bhanushali", "en-GB" if lang == "en" else f"{lang}-IN"
 doc.core_properties.created = doc.core_properties.modified = datetime(2026, 12, 23)   # the day of our draft: the template says 2013
 doc.core_properties.comments = ""
 doc.save(out)
