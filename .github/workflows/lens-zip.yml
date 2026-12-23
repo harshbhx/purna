@@ -1,12 +1,10 @@
-# Keeps the one-click download current: zips the Lens Studio project (purna.esproj, Assets, Packages)
-# and attaches it to the "lens" release whenever the Lens or the setup scripts change on main.
+# The one-click download: zips the Lens Studio project (purna.esproj, Assets, Packages) and attaches it to the "lens" release.
 # purna.byharsh.cv/install, docs/14-LENS.md and setup.sh / setup.ps1 download this file.
+# Only by hand (Actions > Lens download > Run workflow): what people download has to be a Lens that somebody has opened in Lens
+# Studio, and only a person can do that. docs/laptop/LENS-CHECK.md says how, and when to press this.
 name: Lens download
 
 on:
-  push:
-    branches: [main]
-    paths: [purna.esproj, "Assets/**", "Packages/**", setup.sh, setup.ps1, .github/workflows/lens-zip.yml]
   workflow_dispatch:
 
 permissions:

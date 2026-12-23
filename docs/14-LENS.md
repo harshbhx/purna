@@ -46,9 +46,9 @@ The first round is an easy one. After that it follows the last few, by the same 
 | **macOS** (Terminal) | `curl -fsSL https://purna.byharsh.cv/install.sh \| bash` |
 | **Windows** (PowerShell) | `irm https://purna.byharsh.cv/install.ps1 \| iex` |
 
-It puts the project in a `Purna` folder in your home folder, finds Lens Studio (or opens its [download page](https://ar.snap.com/download)) and opens Purna in it. No admin rights, and nothing changes outside that folder. The scripts are short enough to read first: [`setup.sh`](../setup.sh), [`setup.ps1`](../setup.ps1). The same page has a [zip](https://github.com/harshbhx/purna/releases/download/lens/Purna-Lens.zip), rebuilt from `main` whenever the Lens changes.
+It puts the project in a `Purna` folder in your home folder, finds Lens Studio (or opens its [download page](https://ar.snap.com/download)) and opens Purna in it. No admin rights, and nothing changes outside that folder. The scripts are short enough to read first: [`setup.sh`](../setup.sh), [`setup.ps1`](../setup.ps1). The same page has a [zip](https://github.com/harshbhx/purna/releases/download/lens/Purna-Lens.zip).
 
-**By hand:**
+**What you download is the first version,** the last one that has been opened in Lens Studio. The new one, described on this page, takes its place when somebody has gone through [the check](laptop/LENS-CHECK.md). Until then, see it by hand:
 
 1. Install **Lens Studio 5.25** or newer. The project was saved with 5.25.0; an older version asks to upgrade it.
 2. Clone this repo and open [`purna.esproj`](../purna.esproj). The first time, Lens Studio imports the new scripts; give it a minute.

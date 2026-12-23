@@ -120,7 +120,10 @@ Don't guess, and don't call anything done that you only read about.
    b. Commit as Harsh Bhanushali <bhanushaliharsh434@gmail.com>, author and committer, with nothing about AI anywhere. One commit for the
       17 .meta files, one for the name and icon, one for the pictures, and one for each fix.
    c. In docs/14-LENS.md change "Where it stands" to what you saw. In this file, take what you saw working out of "Not seen yet".
-   d. Tell Harsh: what works, what doesn't, the frames a second, and the pictures.
+   d. If steps 2 to 5 went well, the new Lens can be the one people download. Harsh presses it: on GitHub, Actions, "Lens download",
+      Run workflow. Then the paragraph "What you download is the first version" in docs/14-LENS.md can go, and the words on
+      /install ("Then press Preview") have to match what the new one does.
+   e. Tell Harsh: what works, what doesn't, the frames a second, and the pictures.
 
 IF IT DOESN'T OPEN, OR IT'S WORSE THAN BEFORE
    Nothing here touches the website. To see the Lens as it was, beside this one, without changing anything:
