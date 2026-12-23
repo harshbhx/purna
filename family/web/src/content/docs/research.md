@@ -67,7 +67,7 @@ The pattern is the same in many countries: therapy time is scarce, clinics are f
 
 | Finding | Source | What Purna does with it |
 |---|---|---|
-| Visual scanning training improves visual scanning | [NCBI Bookshelf](https://www.ncbi.nlm.nih.gov/books/NBK585577/) | The core task is a scanning search |
+| Visual scanning training may improve visual scanning. A handbook says it does, on weak evidence; seven small trials with 142 people, put together, showed no clear gain on tests of neglect | [NCBI Bookshelf](https://www.ncbi.nlm.nih.gov/books/NBK585577/), [Cochrane review](https://pmc.ncbi.nlm.nih.gov/articles/PMC8247630/table/CD003586-tbl-0001) | The core task is a scanning search, and nothing here promises more |
 | Whether neglect therapies improve independence in daily life is very uncertain | [Cochrane review](https://pmc.ncbi.nlm.nih.gov/articles/PMC8247630/) | "Practice", never "treatment"; every result says "not a diagnosis" |
 | A sound from the missed side drew the eyes there, in people whose hearing wasn't affected by neglect too | [Kaufmann, Cazzoli et al., 2022](https://doi.org/10.1016/j.cortex.2021.12.009), [Cazzoli et al., 2021](https://doi.org/10.1093/braincomms/fcaa220) | The bell, and the sound check that says whether to use it |
 | Leftward smooth pursuit reduces neglect; rightward may make it worse | [VR eye-movement training review](https://www.elsevier.es/es-revista-international-journal-clinical-health-psychology-355-articulo-virtual-reality-eye-movement-training-S1697260025000870) | The glasses' moving warm-up only goes toward the missed side, and a test fails the build if that changes |

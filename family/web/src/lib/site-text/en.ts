@@ -124,7 +124,7 @@ export const en: SiteText = {
     links: {
       start: "Start a round", devices: "Devices", families: "For families", therapists: "For therapists", code: "Open your page", guides: "Guides", science: "Science", help: "Help centre", carers: "Guide for carers", safety: "Safety",
       about: "About", brand: "Brand and press", updates: "What’s new", contact: "Contact", source: "Source code", privacy: "Privacy", terms: "Terms", security: "Security", access: "Accessibility",
-      results: "Test results", pilot: "The first pilot", partners: "Partners and funders", trust: "Trust",
+      results: "Test results", pilot: "The first pilot", partners: "Partners and funders", trust: "Trust", paper: "Practice on paper",
     },
   },
   missing: {
@@ -169,7 +169,8 @@ export const en: SiteText = {
     ],
     emergency: "A drooping face, a weak arm, or sudden trouble speaking or seeing is an emergency. Call your local emergency number.",
     safety: "Read the full safety guide",
-    printH: "Two things to print", printB: "Good for the days without a screen.",
+    printH: "Three things to print", printB: "Good for the days without a screen.",
+    sheets: { t: "Practice on paper", b: "A new sheet every time, to search with a pencil, easy or hard. The answers print on a page of their own.", cta: "Print a sheet" },
     card: { t: "The fridge card", b: "What helps, on one page, for everyone who visits.", cta: "Print the card" },
     line: { t: "The starting line", b: "Some therapists put a bright line down the left of a page, so a reader knows where each line begins. Print ours, and ask their therapist if it suits them.", cta: "Print the line" },
   },

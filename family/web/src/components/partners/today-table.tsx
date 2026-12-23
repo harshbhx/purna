@@ -15,7 +15,7 @@ const ROWS: { what: string; about: string; well: ReactNode; stops: ReactNode; ou
   },
   {
     what: "Therapy in person", about: "Practising the search, prism glasses, and more",
-    well: <>Practice makes people <Src s="scanning">better at searching</Src>, and some experts would <Src s="prism">start with prism glasses</Src>.</>,
+    well: <>Practice may make people <Src s="scanning">better at searching</Src>, and some experts would <Src s="prism">start with prism glasses</Src>.</>,
     stops: <>It takes a therapist and many visits. And a <Src s="cochrane">review of 65 trials</Src> couldn’t say whether any of it helps in daily life. It asks clinicians to carry on, and to take part in trials.</>,
   },
   {
