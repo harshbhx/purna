@@ -11,6 +11,7 @@
     "db:migrate:remote": "wrangler d1 migrations apply purna --remote",
     "deploy": "vite build && wrangler d1 migrations apply purna --remote && wrangler deploy",
     "sample": "esbuild scripts/make-sample.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.tmp/make-sample.mjs && node .tmp/make-sample.mjs",
+    "results": "esbuild scripts/results.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.tmp/results.mjs && node .tmp/results.mjs",
     "test:web": "vitest run -c vitest.web.config.ts",
     "test:e2e": "playwright test",
     "look": "playwright test -c playwright.live.config.ts",
