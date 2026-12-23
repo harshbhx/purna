@@ -7,9 +7,11 @@ export const UPDATES: Update[] = [
     items: [
       { t: "Every round grows a flower.", b: "One petal for each one they found, in the direction it stood. The empty petals show which side to practise." },
       { t: "Pick what’s on the table.", b: "Clay lamps, daisies, teacups, apples or biscuits. The round and the results stay the same." },
+      { t: "See his home the way he does.", b: "The home page opens on his plate. Turn it, and the view pulls back over the whole house, with his left side in the dark." },
       { t: "A new page for the family.", b: "This week at a glance, a garden of every round, and a place to tap what you noticed at home today." },
       { t: "A new page for therapists.", b: "What changed, in plain words with the numbers behind them, every search played back, and a progress note ready to copy." },
       { t: "The side they miss, on the first screen.", b: "Left or right, before you press Start." },
+      { t: "The whole round inside a headset.", b: "Choose, learn, look and see your flower without taking it off. Played in Meta’s simulator, not on a real headset yet." },
       { t: "English first.", b: "Spanish, French, Portuguese and Hindi are one tap away, behind the globe." },
       { t: "A black patch is gone.", b: "On rare tables a dark patch could cover a lamp. It can’t any more." },
     ],
