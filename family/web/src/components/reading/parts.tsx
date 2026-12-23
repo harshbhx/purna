@@ -107,7 +107,7 @@ export function TryRound() {
       <FlowerTile petals={flowerFrom(3, 6, 6, 6)} className="!m-0 w-[112px] !bg-transparent !p-0 md:w-[136px]" />
       <div>
         <p className="display m-0 text-[27px] leading-[1.1] md:text-[31px]">Practise together, if their therapist agrees</p>
-        <p className="m-0 mt-2.5 max-w-[54ch] text-[18px] text-pretty text-muted-foreground">Purna is a quiet search on a table, for a few minutes at a time. It’s free and runs right here. Nobody with neglect has tried it yet, so we don’t promise that it helps.</p>
+        <p className="m-0 mt-2.5 max-w-[54ch] text-[18px] text-pretty text-muted-foreground">Purna is a quiet search on a table, for a few minutes at a time. It’s free and runs right here. So far it’s been tested only with simulated players, and the first pilot with people who have neglect is in preparation. Until studies can tell, we don’t promise that it helps.</p>
         <p className="m-0 mt-4 text-[18px] font-semibold"><a href="/play">Try a round yourself first</a></p>
       </div>
     </aside>
