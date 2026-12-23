@@ -309,7 +309,7 @@ describe("the /xr page, when the headset comes off", () => {
       const path = String(url).replace("/api/v1", ""), body = JSON.parse(String(init?.body ?? "{}")) as { session?: SessionJson };
       if (path === "/me/import" && away) { away = false; throw new TypeError("offline"); }
       sent.push({ path, id: body.session?.sessionId });
-      return new Response(JSON.stringify(path === "/sessions" ? { pairCode: "DIYA-1" } : path === "/pair" ? { familyKey: "k".repeat(40), patient: { name: "Dad" } } : {}), { status: 201, headers: { "content-type": "application/json" } });
+      return new Response(JSON.stringify(path === "/sessions" ? { pairCode: "PETAL-1" } : path === "/pair" ? { familyKey: "k".repeat(40), patient: { name: "Dad" } } : {}), { status: 201, headers: { "content-type": "application/json" } });
     }));
     const o = await enter(), a = play(o, 3, 0), b = play(o, 4, 100);
     act(() => { o.felt("fine"); o.onEnd({ rounds: 2 }); });
@@ -344,21 +344,23 @@ describe("the /xr page, when the headset comes off", () => {
 });
 
 describe("the words", () => {
-  it("are there in every language on the page; what's new inside the headset is in English until it's translated", async () => {
-    const keys = Object.keys(XR.en) as (keyof typeof XR.en)[], later = new Set(["choose", "theirs", "go", "miss", "whole", "broken", "ok", "good", "stop", "stopB", "enough", "thanks", "rest", "also", "phone"]);
-    const said = (l: Lang, k: (typeof keys)[number]) => { const v = XR[l][k]; return typeof v === "function" ? (v as (a: number, b: number) => string)(2, 8) : v; };
+  it("are there in every language, on the page and in the headset", async () => {
+    const keys = Object.keys(XR.en) as (keyof typeof XR.en)[];
+    const said = (l: Lang, k: (typeof keys)[number]) => { const v = XR[l][k]; return typeof v === "function" ? (v as (a: number, b: number) => string)(2, 8) : typeof v === "object" ? Object.values(v).join(" | ") : v; };
+    const phone = (l: Lang) => Object.entries(XR[l].phone);
+    for (const { code } of LANGS) if (code !== "en") for (const [k, v] of phone(code)) expect(v, `${code}.phone.${k}`).not.toBe(XR.en.phone[k as keyof typeof XR.en.phone]);
     for (const { code } of LANGS) for (const k of keys) {
       expect(said(code, k), `${code}.${k}`).toBeTruthy();
-      if (code === "en" || later.has(k)) continue;
+      if (code === "en") continue;
       expect(said(code, k), `${code}.${k}`).not.toBe(said("en", k));
       if (code === "hi") expect(said(code, k), `${code}.${k}`).toMatch(/[\u0900-\u097f]/);
     }
-    for (const v of keys.flatMap((k) => { const v = said("en", k); return typeof v === "object" ? Object.values(v) : [v]; })) expect(v).not.toMatch(/—|!|\bgame\b|rehab|score|patient/i);
+    for (const v of keys.map((k) => said("en", k))) expect(v).not.toMatch(/—|!|\bgame\b|rehab|score|patient/i);
     fakeXr(["immersive-ar"]);
     await open("fr");
     fireEvent.click(await screen.findByRole("button", { name: "Commencer dans le casque" }));
-    await waitFor(() => expect(headset.given?.words.place).toBe("Où poser la table ?"));
+    await waitFor(() => expect(headset.given?.words.place).toBe("Où est votre table ?"));
     expect(headset.given!.words.bell("L")).toContain("gauche");
-    expect(headset.given!.words.start).toBe("Start");
+    expect(headset.given!.words.start).toBe("Commencer");
   });
 });
