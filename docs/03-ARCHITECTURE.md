@@ -495,7 +495,7 @@ Fonts are bundled with the site: Gabarito for headlines and figures, Atkinson Hy
 |---|---|
 | `/` | Home: the plate, a round, what neglect is, how a round goes, devices, who it's for, the people behind it, what isn't known. Links into the old one-page site (`/#families`, `/#k=<key>` and so on) are sent to the page that replaced them |
 | `/for-families`, `/for-therapists`, `/science`, `/devices`, `/about`, `/updates`, `/brand` | One public page each. `/science` has the studies behind Purna and what nobody knows yet; `/devices` what works today and what's coming; `/about#feedback` every reply and what it changed; `/updates` every change people can see; `/brand` the logo, the colours and the facts |
-| `/guides`, `/guides/<name>` | Ten plain guides for the people at home, each with its sources and a picture of its own to share |
+| `/guides`, `/guides/<name>` | Seventeen plain guides for the people at home, each with its sources and a picture of its own to share. The drawn pictures (`web/src/lib/guide-art.ts`) are the same on the page and on the card a shared link shows |
 | `/family` | The code form (code + name) and **See an example**; with a key in localStorage, the family's page (below). `#example` opens the same page for a made-up family (`lib/example.ts`: the demo rounds, moved to end today, labelled); `#k=<key>` saves a family key from an old invite |
 | `/join#k=<key>` | Saves the family key, redirects to `/family` |
 | `/doctor#t=<token>` | The therapist's page (above). The token moves from the address to this browser's list on load; `#p/<id>` is someone already on the list |
