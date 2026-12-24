@@ -104,6 +104,7 @@ After a right-hemisphere stroke, many people stop attending to the left half of 
 | F13 | A round in the browser (`/play`): three lamps to learn the rule, the live table on the real engine with as much of it in view as the glasses show, a hint from the neglected side, how it felt, the search drawn on the table, every number; nothing is sent unless Save is pressed |
 | F14 | A light/dark switch in every header, remembered per device |
 | F15 | A page only on one device: a switch on the card that saves a first round. Every round, what they noticed, the therapist's notes and the next round are kept in that browser and never sent; the therapist reads it on the same device (`/doctor#here`); it leaves only as a file, and opens again from one. No invite, no link, and it can't be moved online |
+| F16 | Things to follow, as a warm-up on `/play` (`lib/follow.ts`, `components/purna/follow`): whole things float across an empty table toward the missed side, 10 s from edge to edge; one at a time glows (14 in about two and a half minutes), from the side they notice until it has left on the other; a touch near it, or Enter, lights it. Off by default. Choosing the side they miss is what switches it on, and it comes only when the round is for that side, once before the first round of a sitting, never before a check, with Feel neglect or with reduced motion. Pause and Stop are always there; then how it felt. Dizzy switches it off. No score: the therapist sees how many were touched and how many were missed |
 
 ## 8. Report measures (Lens tile → field)
 

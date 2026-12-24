@@ -71,6 +71,14 @@ At the end, Purna asks how it felt: **Fine, Tired or Dizzy**. Dizzy shows this a
 
 **If anyone has a seizure, loses awareness, or has eye or muscle twitching,** stop and call your emergency number. Help them to the floor and onto their side. Don't hold them down, and put nothing in their mouth. Don't use Purna again unless their doctor says it's safe.
 
+### The warm-up
+
+In Settings, a sitting can start with things that float slowly across the table, to follow and touch. It's off until somebody switches it on.
+
+- **Ask the therapist first, and ask which side.** Everything floats toward the side that gets missed. Following things the other way may make neglect worse, so don't guess.
+- **Watching things move can make people dizzy.** Pause and Stop are always on the screen. If they answer "Dizzy" afterwards, it switches itself off, and somebody has to switch it on again.
+- It isn't offered on a device that's set to reduce motion, or in a headset.
+
 ## With a headset or glasses
 
 **Nobody with neglect should wear a headset with Purna yet.** These versions are still being tested, so far only in simulators. Please practise on [a screen](/play).
