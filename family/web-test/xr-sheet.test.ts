@@ -1,7 +1,7 @@
 // The one sheet every word, shadow and ring in a headset is cut from (components/purna/xr/sheet.ts). A sitting asks it for more
 // than it can hold, so it has to use its room again without ever drawing over something that's still in view.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { AWAY, sizeOf, TYPE, type StyleName } from "@/components/purna/xr/layout";
+import { AWAY, lines, sizeOf, TYPE, WORDS_WIDE, type StyleName } from "@/components/purna/xr/layout";
 import { corner, dot, felt, gauge, halo, petal, ring, soft } from "@/components/purna/xr/pieces";
 import { faceCut } from "@/components/purna/xr/pill";
 import { Sheet, type Cut } from "@/components/purna/xr/sheet";
@@ -10,6 +10,7 @@ import { LANGS, type Lang } from "@/lib/lang";
 import { PLAY } from "@/lib/play-text";
 import { pxPerCm } from "@/lib/xr-size";
 import { XR } from "@/lib/xr-text";
+import { afterDizzy } from "@/lib/xr-words";
 
 const WIDE = 2048, HIGH = 2560;
 type Box = [x: number, y: number, x1: number, y1: number];
@@ -43,7 +44,10 @@ function* sitting(sheet: Sheet, lang: Lang, rounds: number): Generator<Cut[]> {
     const { outline, shade } = petalOf(n * 2), flower = [sheet.cut(`outline|${n * 2}`, ...outline, () => {}), sheet.cut(`shade|${n * 2}`, ...shade, () => {}), ...counts, ...sides];
     yield [...flower, ...halves(t.heard("L", l, n)).flatMap((s) => say("title", s)), ...halves(t.heard("R", r, n)).flatMap((s) => say("title", s)), ...say("line", x.rest), ...say("pill", t.again, x.enough)];
   }
+  for (const { title, line } of dizzy(lang)) yield [...(title ? say("title", title) : []), ...say("line", ...lines(line, "line", WORDS_WIDE, (s, style) => s.length * 0.54 * sizeOf(style)))];
 }
+/** What stands there after "Dizzy": the most words a sitting ever shows, one shelf after another. */
+const dizzy = (lang: Lang) => afterDizzy({ stop: XR[lang].stop, stopB: XR[lang].stopB, dizzyB: PLAY[lang].dizzyB });
 
 describe("the sheet", () => {
   it("never cuts a word out of what's in view, or out of a shadow, however long the sitting, in any language", () => {
@@ -61,7 +65,7 @@ describe("the sheet", () => {
         }
         before = now;
       }
-      expect(screens).toBe(203);
+      expect(screens).toBe(203 + dizzy(lang).length);
     }
   });
   it("gives back the same piece for the same words while it has them", () => {

@@ -5,6 +5,7 @@
 // one unlucky round can't make a finding, and they aren't cut-offs from any published test.
 import { answer, changeOf, clearChange, compared, ENOUGH, soFar, waitOf, type Change } from "./change";
 import { practiceOf } from "./checks";
+import { missingOther, otherToo } from "./clinic";
 import { fmtDate, titleCase } from "./format";
 import { playedOn, sessionSide, toCard } from "./session";
 import type { SessionJson } from "./types";
@@ -31,7 +32,7 @@ export type Picture =
   | { kind: "change"; from: number; to: number; unit: "%" | "°" | ""; max: number };
 
 export interface Finding {
-  id: "side" | "opposite" | "both" | "everything" | "where" | "start" | "start-now" | "cued" | "waiting" | "alone" | "slower" | "objects" | "broken" | "halving" | "turns" | "turns-little" | "tidier" | "back"
+  id: "other" | "side" | "opposite" | "both" | "everything" | "where" | "start" | "start-now" | "cued" | "waiting" | "alone" | "slower" | "objects" | "broken" | "halving" | "turns" | "turns-little" | "tidier" | "back"
     | "few" | "dizzy" | "tired" | "hand" | "bell" | "level" | "screens" | "nothing";
   /** "search": what the search shows. "care": what to keep in mind while reading it. */
   group: "search" | "care";
@@ -96,7 +97,10 @@ export function ends(all: SessionJson[]): { k: number; first: SessionJson[]; now
 }
 
 /** The order findings are read in: which side and where, what's taken for whole, how the search goes, then what has changed. */
-const ORDER: Finding["id"][] = ["side", "opposite", "both", "everything", "where", "objects", "broken", "start", "start-now", "waiting", "cued", "slower", "alone", "halving", "turns-little", "turns", "tidier", "back", "nothing", "few", "dizzy", "hand", "bell", "level", "tired", "screens"];
+const ORDER: Finding["id"][] = ["other", "side", "opposite", "both", "everything", "where", "objects", "broken", "start", "start-now", "waiting", "cued", "slower", "alone", "halving", "turns-little", "turns", "tidier", "back", "nothing", "few", "dizzy", "hand", "bell", "level", "tired", "screens"];
+
+/** What comes first when things are missed on the side they usually notice, whatever else it may mean. */
+const IF_NEW = "If this is new, call the family today: a sudden change can be a new stroke.";
 
 /** What the sound check found, after "they" or "In the sound check on 5 Dec,". */
 export const bellsPlaced = (c: NonNullable<SessionJson["soundCheck"]>) => `placed ${c.leftCorrect} of ${c.leftTotal} bells on the left and ${c.rightCorrect} of ${c.rightTotal} on the right${c.wrongSide ? `, and heard ${c.wrongSide} on the wrong side` : ""}`;
@@ -120,6 +124,10 @@ export function findings(every: SessionJson[]): Finding[] {
     const bars = { kind: "sides" as const, unit: "%" as const, left: (side === "L" ? found / of : found2 / of2) * 100, right: (side === "L" ? found2 / of2 : found / of) * 100 };
     const tally = `Not found: ${gone} of ${of} on the ${miss}, ${gone2} of ${of2} on the ${good}, in ${last(n)}.`, sideRule = `Shown when at least 3 more were missed on one side than the other, and the share missed differs by 15 points or more, over the last ${RECENT} rounds.`;
 
+    // Suddenly missed on the other side as well.
+    const newly = missingOther(newestFirst), first = newly ? "" : `${IF_NEW} `;
+    if (newly) add({ id: "other", group: "search", title: otherToo(good), numbers: `Not found on the ${good}: ${gone2} of ${of2}, in ${last(n)}.`, read: "Call the family today and ask how they are: a sudden change can be a new stroke. It can also be chance.", rule: "Shown when the last three days of practice came out lower on that side than the twelve before, played the same way, by a sixth of the side or more, and so often that chance alone would do it less than 1 time in 50. Your list says the same.", round: most(ss, (s) => total(s, other(side)) - hits(s, other(side))), picture: bars });
+
     // Time to find one, by the outer thirds of the table.
     const timed = ss.filter((s) => s.near.timeByColumnS[0] !== null && s.near.timeByColumnS[2] !== null), sec = (s: SessionJson, x: Side) => s.near.timeByColumnS[x === "L" ? 0 : 2] as number;
     const [tl, tr] = [mean(timed.map((s) => sec(s, "L"))), mean(timed.map((s) => sec(s, "R")))], slow: Side = tl >= tr ? "L" : "R", [hi, lo] = [Math.max(tl, tr), Math.min(tl, tr)];
@@ -127,8 +135,8 @@ export function findings(every: SessionJson[]): Finding[] {
     const complete = gone + gone2 === 0;
 
     if (rate - rate2 >= 0.15 && gone - gone2 >= 3) add({ id: "side", group: "search", title: `Misses more on the ${miss}`, numbers: tally, rule: sideRule, term: "egocentric-asymmetry", round: most(ss, (s) => total(s, side) - hits(s, side)), picture: bars });
-    else if (rate2 - rate >= 0.15 && gone2 - gone >= 3) add({ id: "opposite", group: "search", title: `Misses more on the ${good}, not on the side being practised`, numbers: tally, read: `The wrong side may be set, or the search may lean too far to the ${miss} now.`, rule: sideRule, term: "egocentric-asymmetry", round: most(ss, (s) => total(s, other(side)) - hits(s, other(side))), picture: bars });
-    else if (gone >= 2 && gone2 >= 2) add({ id: "both", group: "search", title: "Misses some on both sides", numbers: tally, read: "Missing things everywhere can come from tiredness or attention in general, not only from one side.", rule: "Shown when at least 2 were missed on each side and neither side stands out.", term: "egocentric-asymmetry", round: most(ss, (s) => total(s, "L") + total(s, "R") - hits(s, "L") - hits(s, "R")), picture: bars });
+    else if (rate2 - rate >= 0.15 && gone2 - gone >= 3) add({ id: "opposite", group: "search", title: `Misses more on the ${good}, not on the side being practised`, numbers: tally, read: `${first}The wrong side may be set, or the search may lean too far to the ${miss} now.`, rule: sideRule, term: "egocentric-asymmetry", round: most(ss, (s) => total(s, other(side)) - hits(s, other(side))), picture: bars });
+    else if (gone >= 2 && gone2 >= 2) add({ id: "both", group: "search", title: "Misses some on both sides", numbers: tally, read: `${first}Missing things everywhere can also come from tiredness or attention in general, not only from one side.`, rule: "Shown when at least 2 were missed on each side and neither side stands out.", term: "egocentric-asymmetry", round: most(ss, (s) => total(s, "L") + total(s, "R") - hits(s, "L") - hits(s, "R")), picture: bars });
     else if (complete && !slower) add({ id: "everything", group: "search", title: "Finds everything, on both sides", numbers: `${found} of ${of} on the ${miss} and ${found2} of ${of2} on the ${good}, in ${last(n)}.`, read: "Scores at the top can’t show change. A harder level can.", rule: `Shown when nothing whole was missed in the last ${RECENT} rounds.`, round: newest.sessionId, picture: bars });
 
     // Where on that side.

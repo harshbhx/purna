@@ -15,8 +15,9 @@ function fit(c: CanvasRenderingContext2D, words: string, width: number): string[
   return line ? [...out, line] : out;
 }
 
-/** A square-ish picture, 1080 by 1350, that reads well in a chat: the flower, one sentence, the day, and where it's from. */
-export async function drawFlower(petals: Petal[], sentence: string, day: string): Promise<Blob> {
+/** A square-ish picture, 1080 by 1350, that reads well in a chat: the flower, one sentence, the day, that it's practice and not a
+ *  test (whoever gets it sees nothing else), and where it's from. */
+export async function drawFlower(petals: Petal[], sentence: string, day: string, notTest: string): Promise<Blob> {
   const W = 1080, H = 1350, cv = document.createElement("canvas"), c = cv.getContext("2d")!;
   cv.width = W;
   cv.height = H;
@@ -50,6 +51,7 @@ export async function drawFlower(petals: Petal[], sentence: string, day: string)
   c.font = "400 36px 'Atkinson Hyperlegible Next Variable', 'Mukta', 'Mukta Vaani', sans-serif";
   c.fillStyle = "#d3c4e4";
   c.fillText(day, W / 2, 930 + lines.length * 72 + 14);
+  c.fillText(notTest, W / 2, 930 + lines.length * 72 + 62);
   // The mark, the name and the address, along the foot.
   const mark = new Path2D(MARK);
   MARK_ANGLES.forEach((a, i) => petal(a, 84, H - 142, 64, () => { c.fillStyle = i < 4 ? "#fff" : MARIGOLD; c.fill(mark); }));
@@ -65,8 +67,8 @@ export async function drawFlower(petals: Petal[], sentence: string, day: string)
 }
 
 /** Hands the picture to the phone's share menu; where there is none, saves it. "sent" when someone chose where to send it. */
-export async function shareFlower(petals: Petal[], sentence: string, day: string, line: string): Promise<"sent" | "saved" | "closed"> {
-  const file = new File([await drawFlower(petals, sentence, day)], "purna-flower.png", { type: "image/png" });
+export async function shareFlower(petals: Petal[], sentence: string, day: string, notTest: string, line: string): Promise<"sent" | "saved" | "closed"> {
+  const file = new File([await drawFlower(petals, sentence, day, notTest)], "purna-flower.png", { type: "image/png" });
   if (navigator.canShare?.({ files: [file] })) {
     try { await navigator.share({ files: [file], text: line }); return "sent"; } catch (e) { if ((e as Error).name === "AbortError") return "closed"; }
   }

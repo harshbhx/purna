@@ -8,8 +8,9 @@ summary:
   - Purna can't detect a stroke. Know the signs, and call your local emergency number.
   - Ask a doctor or therapist first, above all after a seizure. Adults only.
   - Sit down, with someone nearby. Stop at dizziness, a headache or anything new.
+  - Nobody with neglect should wear a headset with Purna yet.
 related: [carers, trouble, guides/practising-at-home]
-keywords: emergency stroke signs seizure epilepsy dizzy headache stop flashing danger risk age 18 pacemaker
+keywords: emergency stroke signs seizure epilepsy dizzy headache stop flashing danger risk age 18 pacemaker skull shunt implant operation surgery
 ---
 # Safety
 
@@ -26,6 +27,9 @@ Please read this page before the first round, and keep it where you can find it.
 | **F**ace | One side of the face droops, and the smile is uneven |
 | **A**rm | One arm is weak, or drifts down when both are raised |
 | **S**peech | Slurred, strange or no speech |
+| Head | The worst headache they've ever had, out of nowhere |
+| Body | Sudden numbness, a weak leg, or confusion |
+| Attention | They suddenly stop noticing one side |
 | **T**ime | Time to call. Note when the signs started |
 
 Purna doesn't watch for any of these, and a result can never rule a stroke in or out.
@@ -54,19 +58,26 @@ Purna doesn't watch for any of these, and a result can never rule a stroke in or
 > **Stop straight away if they feel**
 >
 > - dizzy or sick
-> - a headache, eye strain or neck pain
+> - a headache, eye strain or neck pain. The worst headache they've ever had is [an emergency](#emergencies)
 > - unusually tired, or anything else out of the ordinary
 >
 > If they're wearing a headset or glasses, take them off. Rest, and don't start again that day. If it happens again, tell the therapist before the next round.
+>
+> **Pale or sweating?** Stop and stay with them. If it hasn't passed in a few minutes, or they have chest pain or seem confused, call your emergency number.
 
-At the end, Purna asks how it felt: **Fine, Tired or Dizzy**. Dizzy shows this advice straight away, tells the therapist if the round is saved, and makes the next round an easy one. **Sudden** dizziness, especially with any of the signs above, is an emergency: call your emergency number.
+At the end, Purna asks how it felt: **Fine, Tired or Dizzy**. Dizzy shows this advice straight away, and makes the next round an easy one. **Sudden** dizziness, especially with any of the signs above, is an emergency: call your emergency number.
 
-**If anyone has a seizure, loses awareness, or has eye or muscle twitching,** stop, keep them safe, call your emergency number, and don't use Purna again unless their doctor says it's safe.
+**Purna doesn't send anybody a message.** The therapist sees how a round felt, and what you noticed at home, only when they open your page. If it matters, call them.
+
+**If anyone has a seizure, loses awareness, or has eye or muscle twitching,** stop and call your emergency number. Help them to the floor and onto their side. Don't hold them down, and put nothing in their mouth. Don't use Purna again unless their doctor says it's safe.
 
 ## With a headset or glasses
 
-These versions are still being tested. When you use one:
+**Nobody with neglect should wear a headset with Purna yet.** These versions are still being tested, so far only in simulators. Please practise on [a screen](/play).
 
+If somebody tries one:
+
+- **No headset at all, unless their surgeon says yes,** for anyone with a piece of the skull missing, a shunt or an implant in the head, or a recent operation on the head or the eyes.
 - **Ask their doctor first** about any of these. The makers name nearly all of them themselves:
     - a seizure or a blackout, ever
     - dizzy spells, a problem of the inner ear, or trouble with balance or walking
@@ -87,7 +98,8 @@ These versions are still being tested. When you use one:
 - **No flashing.** Nothing changes brightness more than three times a second, the limit used to protect people at risk of seizures from light. Changes are smooth fades.
 - **No failure sounds, and no score during the round.** A wrong one only ticks quietly.
 - **Hints point to a side, never to an answer,** so nobody is rushed.
-- **Plain results,** always labelled "Practice result, not a diagnosis."
+- **Plain results,** labelled "Practice result, not a diagnosis" wherever a page shows one. The picture you can send says "A round of practice, not a test."
+- **Finding everything isn't called the all-clear.** Your page says that it doesn't mean it's gone, and that driving and being alone are still for the doctor to decide.
 - **A slip isn't a mistake.** A broken one touched within a second of, and right next to, the last one found is marked as a possible slip of the hand, so a tremor isn't read as a symptom.
 
 ## What Purna is not

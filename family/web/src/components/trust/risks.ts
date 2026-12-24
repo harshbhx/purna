@@ -15,14 +15,14 @@ export const RISKS: { h: string; list: Risk[] }[] = [
         title: "A stroke during practice", level: 4, who: ["family"],
         how: "Someone has another stroke while they practise. It can look like tiredness, or like a bad round.",
         worst: "Help comes too late.",
-        does: ["The [safety page](/docs/safety) begins with the signs of a stroke, and opens without the internet on a device that has played before.", "Answering “Dizzy” shows those signs, and says to call the emergency number, before any result.", "The emergency line stands at the foot of every public page."],
+        does: ["The [safety page](/docs/safety) begins with the signs of a stroke, and opens without the internet on a device that has played before.", "Answering “Dizzy” shows those signs, and says to call the emergency number, before any result.", "When less is found than at the start, the family’s page says to tell their doctor or therapist that week, and to call the emergency number if it came on suddenly.", "The therapist’s list watches both sides for a sudden drop, and puts one on the side they usually notice first.", "The emergency line stands at the foot of every public page."],
         left: "Purna doesn’t watch the person. It can’t recognise a stroke, and it can’t call for help.",
       },
       {
         title: "A seizure", level: 4, who: ["family"],
         how: "In one large review, [about 1 in 10 people](https://doaj.org/article/61eb6837ea194f9a896517436d04e9a0) developed epilepsy after a stroke. Flashing light can bring a seizure on in some people.",
         worst: "An injury, or a seizure that doesn’t stop.",
-        does: ["Nothing changes brightness more than three times a second, [the limit that protects people](https://www.w3.org/WAI/WCAG20/Understanding/three-flashes-or-below-threshold) whose seizures come from light. A hint is one slow swell.", "The safety page asks anyone who has ever had a seizure to see their doctor before the first round, and says what to do if one comes."],
+        does: ["Nothing changes brightness more than three times a second, [the limit that protects people](https://www.w3.org/WAI/WCAG20/Understanding/three-flashes-or-below-threshold) whose seizures come from light. A hint is one slow swell.", "The first screen of a round and the safety page ask anyone who has ever had a seizure to see their doctor first. The safety page says what to do if one comes."],
         left: "A seizure can come by itself, with or without a screen.",
       },
       {
@@ -36,8 +36,8 @@ export const RISKS: { h: string; list: Risk[] }[] = [
         title: "Dizziness, sickness or a sore neck", level: 3, who: ["family", "harsh"],
         how: "A view that moves can make people dizzy, most of all in a headset, and a headset is a weight on the neck.",
         worst: "A fall, or a day of feeling ill.",
-        does: ["Every round ends with one question: fine, tired or dizzy. “Dizzy” says to stop for today, offers no other round, suggests an easy one next, and shows on the therapist’s page.", "In a headset the table and the room stand still, and nothing is fixed to the head.", "On a screen the arrows do it all, with no turn of the head.", "The [safety page](/docs/safety#with-a-headset-or-glasses) says who should ask a doctor before putting one on, and the [headset page](/docs/headsets#before-the-very-first-time) has a first minute with nothing on it."],
-        left: "The headset and glasses versions have only been tested on a computer, so nobody knows how they feel. Until that’s tested, they aren’t for someone who has neglect.",
+        does: ["Every round ends with one question: fine, tired or dizzy. “Dizzy” says to stop for today, offers no other round, and suggests an easy one next. The therapist sees it when they open the page.", "In a headset the table and the room stand still, and nothing is fixed to the head. After “Dizzy” it says when to call for help, and waits until that can have been read.", "On a screen the arrows do it all, with no turn of the head.", "The [safety page](/docs/safety#with-a-headset-or-glasses) says who shouldn’t wear one at all, and who should ask a doctor first. The [headset page](/docs/headsets#before-the-very-first-time) has a first minute with nothing on it."],
+        left: "The headset and glasses versions have only been tested on a computer, so nobody knows how they feel. Until that’s tested, nobody with neglect should wear a headset with Purna.",
       },
       {
         title: "Too much in one go", level: 2, who: ["family"],
@@ -69,7 +69,7 @@ export const RISKS: { h: string; list: Risk[] }[] = [
         title: "A good round taken as “safe to drive”, or “it’s gone”", level: 4, who: ["family", "therapist"],
         how: "Someone finds everything, and it feels like the all-clear. But Purna is a few minutes at a table, and a road is something else. The authors of [a position paper on driving after a stroke](https://pmc.ncbi.nlm.nih.gov/articles/PMC7650052/) rate the risk of an accident with neglect as high.",
         worst: "A crash.",
-        does: ["Every result says “Practice result, not a diagnosis”.", "When more is being found, the family’s page adds that this doesn’t say anything yet about daily life.", "The guide to [a safer home](/guides/a-safer-home) says that driving is the doctor’s decision, and that until they’ve said yes the answer is no."],
+        does: ["Wherever a page shows a result, it says “Practice result, not a diagnosis”. The picture of a flower that a family can send says “A round of practice, not a test”.", "When everything is found from the first round to the last, the family’s page says that it doesn’t mean it’s gone, and that driving and being alone are still for the doctor to decide.", "When more is being found, the family’s page adds that this doesn’t say anything yet about daily life.", "The guide to [a safer home](/guides/a-safer-home) says that driving is the doctor’s decision, and that until they’ve said yes the answer is no."],
         left: "A full flower is a relief to see, and no line under it can stop that. A talk with the doctor can.",
       },
       {

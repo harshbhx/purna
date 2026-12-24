@@ -97,6 +97,14 @@ describe("which side things are missed on", () => {
     expect(one(rounds(4, { right: 4 }), "opposite")!.title).toBe("Misses more on the right, not on the side being practised");
     expect(ids(rounds(4, { left: 5, right: 5 }))).toContain("both");
   });
+  it("says first to call the family, if misses on the side they usually notice are new", () => {
+    for (const f of [one(rounds(4, { right: 4 }), "opposite")!, one(rounds(4, { left: 5, right: 5 }), "both")!]) expect(f.read, f.id).toMatch(/^If this is new, call the family today: a sudden change can be a new stroke\. (The wrong side|Missing things everywhere)/);
+    // Eight days of finding everything on the right, then three that didn't: the same line as in the list, before every other.
+    const sudden = story(...Array.from({ length: 8 }, () => ({ left: 3 })), ...Array.from({ length: 3 }, () => ({ left: 3, right: 4 }))), f = findings(sudden);
+    expect(f[0]).toMatchObject({ id: "other", title: "Suddenly missing more on the right too", numbers: "Not found on the right: 6 of 30, in the last 5 rounds." });
+    expect(f[0].read).toMatch(/^Call the family today and ask how they are: a sudden change can be a new stroke/);
+    expect(ids(story(...Array.from({ length: 11 }, () => ({ left: 3, right: 5 }))))).not.toContain("other");
+  });
   it("calls it everything only when nothing was missed and neither side is slower", () => {
     expect(ids(rounds(5))).toEqual(["everything"]);
     expect(ids(story({}, {}, {}, {}, { left: 5 }))).not.toContain("everything");

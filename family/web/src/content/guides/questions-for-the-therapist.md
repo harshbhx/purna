@@ -7,7 +7,7 @@ art: book
 ground: night
 description: A list to print and take with you. What's going on, what to do at home, what isn't safe yet, and who to call between visits.
 published: 2026-12-23
-reviewed: 2026-12-23
+reviewed: 2026-12-24
 related: [how-therapists-test-for-neglect, prism-glasses-and-eye-patches, practising-at-home]
 keywords: ask doctor appointment list print occupational therapy waiting visit
 ---
@@ -67,7 +67,7 @@ Appointments are short, and it's easy to come home with the one question that ma
 
 ## If you can't get an appointment
 
-You aren't alone in that. In a large study in India, 3 in 4 people had physiotherapy after their stroke, and only about 1 in 13 had occupational therapy, which is where neglect is usually worked on. In low- and middle-income countries, more than half of the people who need rehabilitation don't get it.
+You aren't alone in that. In a large study in India (people treated from 2009 to 2013), 3 in 4 had physiotherapy after their stroke, and only about 1 in 13 had occupational therapy, which is where neglect is usually worked on. In some low- and middle-income countries, more than half of the people who need rehabilitation don't get it.
 
 - Ask the doctor who sent them home. Use the words "spatial neglect" and "occupational therapy".
 - Ask whether a video call is possible.
@@ -85,7 +85,7 @@ You aren't alone in that. In a large study in India, 3 in 4 people had physiothe
 
 ## Sources
 
-- [INSPIRE, a study in several centres in India](https://pubmed.ncbi.nlm.nih.gov/37114983/). 76% had physiotherapy and 7.6% occupational therapy.
+- [INSPIRE, a study in several centres in India](https://pubmed.ncbi.nlm.nih.gov/37114983/). 76% had physiotherapy and 7.6% occupational therapy (people treated from 2009 to 2013).
 - [World Health Organization, Bulletin, 2022](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9589387/). How many people who need rehabilitation don't get it.
 - [Kessler Foundation: a guide for families](https://kesslerfoundation.org/guide-spatial-neglect-stroke-survivors-and-family-caregivers). Support groups and asking for help.
 - The questions are ours. They come from the other guides here, and from [what clinicians told us](/about#feedback).

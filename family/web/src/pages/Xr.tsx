@@ -296,7 +296,7 @@ export function Xr() {
                   {ready && !trying && <ShareAlong own={along} lang={lang} open={card} onOpen={setCard} className="mt-5" />}
                   {ready && !trying && checking && <p id="play-beside" className="m-0 mt-5 text-[16px] leading-normal text-night-muted">{t.check.beside}</p>}
                   <p id="xr-honest" className="m-0 mt-7 text-[16px] leading-normal text-night-muted">{x.testing}</p>
-                  <p className="m-0 mt-2.5 text-[16px] leading-normal text-night-muted">{t.care} <a href="/docs/safety">{t.careLink}</a></p>
+                  <p id="xr-care" className="m-0 mt-2.5 text-[16px] leading-normal text-night-muted">{camera ? t.care : x.notYet} <a href="/docs/safety">{t.careLink}</a></p>
                 </div>
               </div>
             </div>

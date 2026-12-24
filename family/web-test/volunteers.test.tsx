@@ -96,7 +96,7 @@ describe("the paper for healthy volunteers", () => {
   const text = sheetText(VOLUNTEERS), form = papers.find((p) => p.file === "pilot-volunteers")!.doc;
   it("says the ten things ICMR asks for, and the ones a healthy person needs to hear", () => {
     expect([...new Set(VOLUNTEERS.parts.flatMap((p) => p.icmr))].sort((a, b) => a - b)).toEqual(ICMR_ASKS.map((_, i) => i + 1));
-    for (const say of [/This is research/, /20 healthy people to do it two times/, /a few days apart/, /five minutes or less/, /not a test of your health/, /does not mean that something is wrong/, /will not help you yourself/, /treatment is free/, /stop at any time/, /nothing changes for you or your family/, /code, not your name/, /other countries/, /pay back your travel/, /ethics committee must say yes/, /tell you what we found/]) expect(text).toMatch(say);
+    for (const say of [/This is research/, /20 healthy people to do it two times/, /a few days apart/, /five minutes or less/, /not a test of your health/, /does not mean that something is wrong/, /something a doctor should look at, we will tell you, and help you to see one/, /will not help you yourself/, /treatment is free/, /stop at any time/, /nothing changes for you or your family/, /code, not your name/, /other countries/, /pay back your travel/, /ethics committee must say yes/, /tell you what we found/]) expect(text).toMatch(say);
     expect(N.healthyChecks * N.healthy).toBe(40);
   });
   it("reads as easily as the other sheet", () => {

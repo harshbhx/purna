@@ -30,7 +30,7 @@ You make Purna work: you set it up, you sit nearby, and you keep it gentle. This
 - **Stay close, and stay quiet.** Purna reads each step aloud, so you don't have to. If they get stuck, a bell rings and light comes from the side they miss. Don't point, and don't say "there's one on the left": finding it is the practice.
 - **Pause** stops everything, the clock included, and says the rule again. **Finish** ends the round whenever they've had enough, and that's fine. The phone's own Back button only pauses, so a round isn't lost by accident. And when a call comes in, or another tab is opened, the round waits by itself from that moment, and nothing counts as missed.
 - **Upset?** Stop. A short round that ends well is better than a long one that doesn't.
-- **Look at them, too.** At the end Purna asks how it felt, and many people don't say when they feel unwell. If they're pale or sweating, or rub their eyes or neck, stop for today, whatever the answer was.
+- **Look at them, too.** At the end Purna asks how it felt, and many people don't say when they feel unwell. If they rub their eyes or neck, stop for today, whatever the answer was. If they're pale or sweating, stop and stay with them. If it hasn't passed in a few minutes, or they have chest pain or seem confused, call your emergency number.
 
 ## Watching along
 
@@ -51,7 +51,7 @@ They can press **Pause**, and from the pause **Carry on** or **Finish**. They ca
 - Help them tap how it felt. **Tired:** rest now. The next round stays at the same level. **Dizzy:** stop for the day. Sudden dizziness, or any [sign of a stroke](safety.md#emergencies), is an emergency.
 - Look at their search together. The line is the order they looked in, and the rings are the ones still waiting. Many people don't know they miss one side, and this is a gentle way to see it.
 - Praise the trying, not the number. Some days are better than others.
-- **Send the flower** makes a picture for the family's chat: the flower, one sentence and the day. It's drawn on your device, and it goes only where you send it.
+- **Send the flower** makes a picture for the family's chat: the flower, one sentence, the day, and that it's a round of practice and not a test. It's drawn on your device, and it goes only where you send it.
 
 ## The check, every two weeks
 
@@ -65,7 +65,7 @@ Now and then your page says it's a good time for **a check**. It looks like any 
 
 It opens with **Your page** in the menu, on this device. You don't need an account.
 
-- **Today** has the days you practised this week, the latest round, and one question: *What did you notice today?* Food left on one side, a missed sleeve, a bumped door. Tap what you saw, and it sits next to the rounds.
+- **Today** has the days you practised this week, the latest round, and one question: *What did you notice today?* Food left on one side, a missed sleeve, a bumped door. Tap what you saw, and it sits next to the rounds. The therapist sees it only when they open your page, so if it matters, call them.
 - **Rounds** keeps every round as a flower. From four rounds on, it says whether the side they miss is changing. The soft band is their usual ups and downs. **One good day can be chance,** so Purna only says *more* or *less* [when it keeps up over days](measures.md#when-purna-says-more-or-less). The checks are there too, one under the other.
 - **Therapist** makes a link for them. You choose how long it works: a week, a month or three. You can give it more time later, or stop it at any time. They can leave you a note there and choose the next round. Purna then offers that round first, and you can still play the usual one if the day calls for it.
 - **Family** has the invite for a brother, a sister or another carer, a reminder for your own calendar, a file with everything on the page, and **Delete everything**.

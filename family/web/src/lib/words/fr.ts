@@ -67,8 +67,8 @@ export const family: Dict = {
   noticed: {
     h: { today: "Qu’avez-vous remarqué aujourd’hui ?", yesterday: "Qu’avez-vous remarqué hier ?" },
     when: { today: "Aujourd’hui", yesterday: "Hier", label: "Quel jour" },
-    b: "Touchez ce que vous avez vu. Le thérapeute le voit à côté des séances.", bNobody: "Touchez ce que vous avez vu. Quand vous partagerez cette page, le thérapeute le verra à côté des séances.",
-    own: "Ce sont vos propres notes, pas un test.",
+    b: "Touchez ce que vous avez vu. Purna n’envoie de message à personne. Le thérapeute ne le voit qu’en ouvrant votre page, alors si c’est important, appelez-le.", bNobody: "Touchez ce que vous avez vu. Purna n’envoie de message à personne. Quand vous partagerez cette page, le thérapeute ne le verra qu’en l’ouvrant, alors si c’est important, appelez-le.",
+    own: "Ce sont vos propres notes, pas un test.", pillsB: "Ne doublez pas la prochaine dose. Appelez le pharmacien ou le médecin aujourd’hui.",
     kinds: { plate: "De la nourriture laissée d’un côté", bumped: "Un choc, ou quelque chose de renversé", person: "Quelqu’un ou quelque chose d’oublié de ce côté", dressing: "Une manche ou la moitié du visage oubliée", reading: "Des mots sautés en lisant", pills: "Des médicaments oubliés", none: "Rien" },
     none: { today: "Rien aujourd’hui", yesterday: "Rien hier" },
     said: { saving: "Enregistrement…", saved: "Enregistré.", kept: "Gardé sur cet appareil pour l’instant. Ce sera envoyé quand la connexion reviendra.", refused: "Rien n’a été enregistré, tout est redevenu comme avant. Merci de réessayer.", example: "C’est un exemple : rien n’est enregistré." },
@@ -87,7 +87,7 @@ export const family: Dict = {
   newNote: "Un mot du thérapeute", allNotes: "Tous ses messages",
 
   check: {
-    h: "Le contrôle", b: "Le même genre de table à chaque fois, et sans cloche, pour pouvoir comparer l’un avec le suivant. Laissez la personne le faire sans aide.", start: "Commencer un contrôle",
+    h: "Le contrôle", b: "Le même genre de table à chaque fois, et sans cloche, pour pouvoir comparer l’un avec le suivant. Restez à ses côtés, sans aider pour celui-ci.", start: "Commencer un contrôle",
     first: "Le bon moment pour le premier, c’est après quelques séances d’entraînement.", from: (day) => `Le prochain vaut la peine à partir du ${day}.`, due: "C’est le moment du prochain.",
     key: "Chaque point est une lampe entière, du bout gauche de la table au bout droit. Celles qui brillent ont été trouvées.",
     chance: "Un petit changement peut être dû au hasard. Personne ne sait encore de combien un contrôle varie tout seul.",
@@ -110,10 +110,10 @@ export const family: Dict = {
     counts: (a, aOf, b, bOf, k) => `${a} sur ${aOf} dans les ${WORDS[k]} premières séances, ${b} sur ${bOf} dans les ${WORDS[k]} dernières.`,
     alone: (a, aOf, b, bOf, k) => `Sans indice : ${a} sur ${aOf} dans les ${WORDS[k]} premières séances, ${b} sur ${bOf} dans les ${WORDS[k]} dernières.`,
     why: {
-      all: () => "Quand tout est trouvé, aucun changement ne peut se voir. Avec un niveau plus difficile, oui, si le thérapeute est d’accord.",
-      same: (name) => `Les séances ${de(name)} varient d’elles-mêmes d’une fois à l’autre : Purna attend que ce soit clair.`,
+      all: () => "Quand tout est trouvé, aucun changement ne peut se voir, et cela ne veut pas dire que c’est fini. Une rue ou une cuisine animée demande bien plus qu’une table au calme. Pour conduire ou rester sans personne à la maison, c’est toujours au médecin de décider.",
+      same: (name) => `Les séances ${de(name)} varient d’elles-mêmes d’une fois à l’autre : Purna attend que ce soit clair. Ici, on ne regarde que le côté oublié. Si des choses sont soudain oubliées de l’autre côté aussi, appelez tout de suite le numéro d’urgence de votre pays.`,
       more: (name) => `C’est plus que les hauts et les bas habituels ${de(name)}. Cela ne dit encore rien de la vie de tous les jours.`,
-      less: (name) => `C’est plus que les hauts et les bas habituels ${de(name)}. La fatigue peut suffire. Si cela dure, parlez-en au thérapeute. Si c’est venu d’un coup, appelez son médecin.`,
+      less: (name) => `C’est plus que les hauts et les bas habituels ${de(name)}. Parlez-en cette semaine à son médecin ou à son thérapeute, même si cela ressemble à de la fatigue. Si c’est venu d’un coup, ou s’il y a autre chose de nouveau, appelez tout de suite le numéro d’urgence de votre pays : cela peut être un AVC.`,
     },
     mixed: "Seules les séances faites de la même façon sont comparées.", mixedAt: (level) => `Ici, celles du niveau ${level.toLowerCase()}.`,
     chart: "Trouvés à chaque séance", missed: (s) => `${side(s, "Gauche", "Droite")}, le côté oublié`,
@@ -125,7 +125,7 @@ export const family: Dict = {
     searchH: "La recherche", legend: "La ligne, c’est la recherche, dans l’ordre. Les cercles en pointillé montrent ce qui a été manqué.", again: "Revoir",
     getting: "La recherche arrive…", failed: "Impossible d’afficher cette recherche.",
     wentH: "Comment ça s’est passé", what: "Ce que cela veut dire (en anglais)",
-    send: "Envoyer la fleur", line: (name) => `La fleur ${de(name)}, après une séance d’entraînement.`, sent: "Enregistrée en image.",
+    send: "Envoyer la fleur", line: (name) => `La fleur ${de(name)}, après une séance d’entraînement.`, notTest: "Une séance d’entraînement, pas un test.", sent: "Enregistrée en image.",
     details: "Détails pour le thérapeute (en anglais)", earlier: "Séance précédente", later: "Séance suivante",
   },
 
@@ -224,7 +224,7 @@ export const play: PlayText = {
   lede: "Allumez toutes les lampes entières et laissez les cassées. Regardez des deux côtés de la table.", ledeOther: "Touchez tout ce qui est entier et laissez le reste. Regardez des deux côtés de la table.",
   onTable: "Sur la table", sideH: "Quel côté est oublié ?", sideB: "Vous ne savez pas ? Laissez sur Gauche.", left: "Gauche", right: "Droite",
   start: "Commencer", starting: "La table se prépare…", sound: (s) => `Mettez le son si vous pouvez. Si ça bloque, une cloche sonne à ${side(s, "gauche", "droite")}.`,
-  care: "Vous vous entraînez après un AVC ? Demandez à quelqu’un de rester avec vous.", careLink: "À lire d’abord (en anglais)", settings: "Réglages",
+  care: "Après un AVC ? Demandez d’abord au thérapeute, et au médecin si vous avez déjà eu une crise d’épilepsie ou un malaise. Que quelqu’un reste avec vous.", careLink: "À lire d’abord (en anglais)", settings: "Réglages",
   chosen: (level, s) => `Votre thérapeute a choisi cette séance : niveau ${level.toLowerCase()}, avec un indice après ${s} secondes.`, usual: "Faire plutôt la séance habituelle",
   ask: "Un seul de ces objets est entier. Touchez-le.", no: "Là, il manque un morceau. Essayez-en un autre.", yes: "C’est ça. Maintenant, trouvez-les tous.", skip: "Passer",
   first: "Allumez toutes les lampes entières. Faites glisser pour regarder autour.", firstOther: "Touchez tout ce qui est entier. Faites glisser pour regarder autour.",
@@ -286,7 +286,7 @@ export const along: AlongText = {
   bell: (s) => (s === "C" ? "La cloche a sonné, droit devant." : `La cloche a sonné, à ${side(s, "gauche", "droite")}.`), light: (s) => `Une lumière s’est allumée, à ${side(s, "gauche", "droite")}.`, broken: "Un objet cassé a été touché.",
   bright: "Clair : sous ses yeux", dark: "Sombre : pas encore regardé", ring: "Cercle : encore à trouver",
   check: "Cette séance sert à mesurer, et la cloche ne sonne pas. Laissez la personne finir sans aide.",
-  well: "La personne a-t-elle l’air d’aller bien ? Beaucoup de gens ne le disent pas quand ils se sentent mal. Si elle est pâle, transpire, ou se frotte les yeux ou le cou, on arrête pour aujourd’hui.",
+  well: "La personne a-t-elle l’air d’aller bien ? Beaucoup de gens ne le disent pas quand ils se sentent mal. Si elle est pâle, transpire, ou se frotte les yeux ou le cou, on arrête pour aujourd’hui, et quelqu’un reste avec elle. Si cela ne passe pas en quelques minutes, ou si elle a mal à la poitrine ou semble confuse, la personne à ses côtés doit appeler le numéro d’urgence.",
 };
 
 /** A sitting in a headset. */
@@ -314,6 +314,7 @@ export const xr: XrText = {
     stop: "Posez le téléphone et adossez-vous.",
     closed: "La caméra s’est fermée avant le début de la séance. Appuyez sur Commencer pour réessayer.", failed: "La caméra ne s’est pas ouverte. Vérifiez que cette page a le droit de l’utiliser, puis réessayez.", refused: "La caméra n’a pas été autorisée. Appuyez à nouveau sur Commencer, et choisissez Autoriser.",
   },
+  notYet: "Aucune personne qui a une négligence spatiale ne devrait encore porter de casque avec Purna. Si vous l’essayez, demandez à quelqu’un de rester avec vous.",
   inside: "En ce moment, dans le casque", count: (f, w) => `${f} ${count(f, "trouvé", "trouvés")} sur ${w}`, also: (n) => (n === 1 ? "La séance d’avant est enregistrée aussi." : `Les ${n} séances d’avant sont enregistrées aussi.`),
 };
 

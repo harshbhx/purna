@@ -25,7 +25,7 @@ export function ReferenceCard({ sessions }: { /** Newest first. */ sessions: Ses
         <p className="m-0 text-[15.5px] text-muted-foreground">Filled: the latest round{latest ? `, ${fmtDate(latest.on)}` : ""}.{rest.length > 0 && " Open: the ones before."}</p>
       </div>
       <div className="flex min-w-0 flex-col gap-3 text-[16px] leading-normal">
-        <p className="m-0">On paper, an acute <Term slug="centre-of-cancellation">Centre of Cancellation</Term> above {COC_REFERENCE} on the Bells Test, or 0.083 on Letter Cancellation, indicated neglect after a right-hemisphere stroke (Rorden &amp; Karnath, 2010).</p>
+        <p className="m-0">On paper, an acute <Term slug="centre-of-cancellation">Centre of Cancellation</Term> above {COC_REFERENCE} on the Bells Test, or 0.083 on Letter Cancellation, indicated neglect after a right-hemisphere stroke (Rorden &amp; Karnath, 2010). Here every table is different, so it isn’t always zero when everything is found, and it can lie past that line.</p>
         <p className="m-0">Egocentric and allocentric asymmetry are scored the way the Apples Test scores them (Bickerton et al., 2011).</p>
         <p className="m-0">None of those limits carry over. Purna’s table has far fewer targets, and with fixed cut-offs false positives rise when fewer are found (J Int Neuropsychol Soc, 2020). Read the change over time instead.</p>
       </div>
