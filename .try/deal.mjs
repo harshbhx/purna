@@ -1,6 +1,6 @@
 // Every setting with every other one, fast: the page's clock is ours, somebody plays inside the page, and every record is held
 // against what was asked for and what was done.
-import { launch, open, say, add, keep, OUT } from "./lib.mjs";
+import { launch, open, say, add, keep, wait, OUT } from "./lib.mjs";
 import { validateSession, PRESETS, yawFor } from "./core.mjs";
 const part = Number(process.env.PART ?? 0), minutes = Number(process.env.MINUTES ?? 9), stopAt = Date.now() + minutes * 60000, FRAME = Number(process.env.FRAME ?? 100);
 let seed = (Number(process.env.SEED ?? 1) * 7919 + part * 104729) >>> 0;
@@ -128,22 +128,21 @@ while (Date.now() < stopAt) {
   if (plan?.check) delete plan.stands;
   const checking = check || !!plan?.check, side = plan ? plan.side : kept.side;
   const cfg = { seed: Math.floor(rnd() * 1e9), style: pick(["all", "all", "all", "easySide", "nothing", "few", "wild"]), side, pace: pick([300, 900, 2500, 6000]), rest: pick([0, 0, 0.03]), stop: pick([15, 40, 70, 400]), rounds: pick([1, 2, 3]), check: checking, felt: Array.from({ length: 4 }, () => pick(["fine", "fine", "fine", "fine", "tired", "dizzy"])) };
-  const t00 = Date.now(); let p; const calm = set.view === "table" ? true : chance(0.5);
+  const t00 = Date.now(); let p; const calm = chance(0.4);
   try {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: w < 900, isMobile: w < 900, reducedMotion: calm ? "reduce" : "no-preference", serviceWorkers: "block" });
     if (plan) {
       await ctx.addInitScript((k) => localStorage.setItem("purna.familyKey", k), KEY);
       await ctx.route("**/api/v1/me", (r) => r.fulfill({ json: { patient: { name: "Nani" }, sessions: [], notes: [], shares: [], plan: plan.stands ? null : plan, standing: plan.stands ? plan : null, noticed: [] } }));
     }
-    p = await open(browser, { context: ctx, clock: true, calm, slow: 0, settings: kept, path: check ? "/play?check" : "/play" });
-    const { page, problems } = p;
-    await page.evaluate((ms) => { window.requestAnimationFrame = (f) => window.setTimeout(() => f(performance.now()), ms); window.cancelAnimationFrame = (i) => window.clearTimeout(i); }, FRAME);
-    if (plan) await page.waitForSelector("#play-chosen", { timeout: 5000 }).catch(() => wrong.push("the plan isn't shown"));
-    if (neglect !== "off" && !checking) { await page.locator("#play-settings").click(); await page.evaluate((v) => document.querySelector(`input[name=play-neglect][value=${v}]`).click(), neglect); await page.locator("#settings-done").click(); await page.clock.runFor(400); }
-    await page.locator("#play-start").click();
+    p = await open(browser, { context: ctx, own: { frame: FRAME }, calm, settings: kept, path: check ? "/play?check" : "/play" });
+    const { page, problems } = p, run = (ms) => page.evaluate((ms) => window.__run(ms), ms);
+    if (set.view === "table") for (let k = 0; k < 60 && !(await page.evaluate(() => !!window.__scene)); k++) { await wait(50); await run(200); }
+    if (plan && !(await page.locator("#play-chosen").count())) { await wait(200); await run(1000); if (!(await page.locator("#play-chosen").count())) wrong.push("the plan isn't shown"); }
+    if (neglect !== "off" && !checking) { await page.evaluate(() => document.querySelector("#play-settings").click()); await run(300); await page.evaluate((v) => document.querySelector(`input[name=play-neglect][value=${v}]`).click(), neglect); await page.evaluate(() => document.querySelector("#settings-done").click()); await run(400); }
+    await page.evaluate(() => document.querySelector("#play-start").click());
     await page.evaluate(player, cfg);
-    let done = false;
-    for (let k = 0; k < 160 && !done; k++) { await page.clock.runFor(5000); done = await page.evaluate(() => window.__log.done); }
+    const done = await page.evaluate(async () => { for (let k = 0; k < 40 && !window.__log.done; k++) await window.__run(60000, () => window.__log.done); return window.__log.done; });
     const log = await page.evaluate(() => window.__log);
     if (!done) wrong.push(`never came to an end, at ${log.at}`);
     if (log.odd.length) wrong.push(...[...new Set(log.odd)].slice(0, 6));

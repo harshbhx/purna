@@ -47,16 +47,55 @@ function ears(o) {
   if (o.slow) { const raf = w.requestAnimationFrame.bind(w); w.requestAnimationFrame = (f) => raf(() => setTimeout(() => f(performance.now()), o.slow)); }
 }
 
+/** Runs in the page before anything else: a clock of our own. Time stands still while anything is being fetched or unpacked, and goes on
+ *  as fast as the page can follow. `frame`: a picture comes this often (ms). Nothing is really drawn or played. */
+function ownClock(o) {
+  const w = window, base = o.date ?? Date.now(), D = Date, ch = new MessageChannel(), waiting = [];
+  ch.port1.onmessage = () => waiting.shift()?.();
+  const breathe = () => new Promise((r) => { waiting.push(r); ch.port2.postMessage(0); });
+  let t = 1000, q = [], id = 0, busy = 0;
+  const set = (f, ms, a, every) => { const n = ++id; q.push({ id: n, at: t + Math.max(0, Number(ms) || 0), f, a, every }); return n; };
+  w.__real = w.setTimeout.bind(w);
+  Object.defineProperty(performance, "now", { configurable: true, value: () => t });
+  w.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(base + t); } static now() { return base + t; } };
+  w.setTimeout = (f, ms, ...a) => set(f, ms, a); w.setInterval = (f, ms, ...a) => set(f, ms, a, Math.max(1, Number(ms) || 1));
+  w.clearTimeout = w.clearInterval = w.cancelAnimationFrame = (n) => { q = q.filter((x) => x.id !== n); };
+  w.requestAnimationFrame = (f) => set(() => f(t), o.frame ?? 100, []);
+  const hold = (p) => { busy++; const done = () => { breathe().then(breathe).then(() => { busy--; }); }; p.then(done, done); return p; };
+  const fetch0 = w.fetch.bind(w); w.fetch = (...a) => hold(fetch0(...a).then((r) => { for (const k of ["json", "text", "arrayBuffer", "blob"]) { const f = r[k].bind(r); r[k] = () => hold(f()); } return r; }));
+  const dec = AudioContext.prototype.decodeAudioData, dec0 = BaseAudioContext.prototype.decodeAudioData; BaseAudioContext.prototype.decodeAudioData = function (...a) { return hold(dec0.apply(this, a)); };
+  AudioBufferSourceNode.prototype.start = function () { const n = this, d = (this.buffer?.duration ?? 0) * 1000; this.__stop = set(() => n.dispatchEvent(new Event("ended")), d, []); };
+  AudioBufferSourceNode.prototype.stop = function (when) { w.clearTimeout(this.__stop); const n = this; set(() => n.dispatchEvent(new Event("ended")), Math.max(0, ((when ?? 0) - this.context.currentTime) * 1000), []); };
+  const P = WebGL2RenderingContext.prototype; P.drawArrays = P.drawArraysInstanced = P.drawElementsInstanced = P.blitFramebuffer = () => {};
+  /** So much time passes, or less if `until` says so. */
+  w.__run = async (ms, until) => {
+    const end = t + ms;
+    for (;;) {
+      for (let k = 0; busy > 0 && k < 4000; k++) await new Promise((r) => w.__real(r, 2));
+      let n = null; for (const x of q) if (x.at <= end && (!n || x.at < n.at || (x.at === n.at && x.id < n.id))) n = x;
+      if (!n || (until && until())) break;
+      t = Math.max(t, n.at);
+      if (n.every) n.at = t + n.every; else q = q.filter((x) => x !== n);
+      try { n.f(...n.a); } catch (e) { w.__err.push("thrown: " + e); }
+      await breathe();
+    }
+    if (!until) t = Math.max(t, end);
+    return t;
+  };
+}
+
 /** Opens /play. `settings`: what this device is set to. */
-export async function open(browser, { w = 390, h = 844, touch = w < 900, dpr = 1, settings, path = "/play", calm = false, clock = false, slow = 0, context, scheme } = {}) {
+export async function open(browser, { w = 390, h = 844, touch = w < 900, dpr = 1, settings, path = "/play", calm = false, clock = false, slow = 0, context, scheme, own = null } = {}) {
   const ctx = context ?? await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch && browser.browserType().name() !== "firefox", deviceScaleFactor: dpr, reducedMotion: calm ? "reduce" : "no-preference", colorScheme: scheme, serviceWorkers: "block" });
   const page = await ctx.newPage(), problems = [];
   page.on("console", (m) => { if (m.type() === "error" || /INVALID_|WebGL: /.test(m.text())) problems.push(m.text().slice(0, 300)); });
   page.on("pageerror", (e) => problems.push("page: " + String(e).slice(0, 300)));
   if (clock) await page.clock.install(typeof clock === "object" ? clock : undefined);
+  if (own) await page.addInitScript(ownClock, own);
   await page.addInitScript(ears, { settings: settings === null ? null : { practice: false, ...settings }, slow });
   await page.goto(BASE + path, { waitUntil: "load" });
-  await page.waitForSelector("#play-start");
+  await page.waitForSelector("#play-start", { state: "attached" });
+  if (own) { await page.waitForFunction(() => !!document.querySelector("#play-start") && !document.querySelector("[data-early]"), null, { polling: 100, timeout: 8000 }).catch(() => {}); await page.evaluate(() => window.__run(1500)); }
   return { page, ctx, problems, close: () => (context ? page.close() : ctx.close()) };
 }
 export const state = (page) => page.evaluate(() => {
