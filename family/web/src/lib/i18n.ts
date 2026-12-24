@@ -24,7 +24,7 @@ export interface Grammar {
   lines: (s: SessionJson, right: boolean) => { label: string; value: string }[];
   /** ...and the same four with their numbers, under "All the numbers" after a round. */
   rows: (s: SessionJson, right: boolean) => { label: string; value: string }[];
-  extras: { bisect: string; slips: string; rests: string; felt: string; dev: (pct: number | null) => string; slipN: (n: number) => string; restN: (n: number, sec: number) => string };
+  extras: { bisect: string; slips: string; rests: string; hand: string; felt: string; dev: (pct: number | null) => string; slipN: (n: number) => string; restN: (n: number, sec: number) => string; handN: (n: number, sec: number) => string };
 }
 
 const sideOf = (s: SessionJson) => s.settings?.side === "R";
@@ -54,6 +54,7 @@ export function measuresIn(s: SessionJson, l: Lang): { label: string; value: str
   const slips = s.near.possibleSlips ?? 0;
   if (slips > 0) out.push({ label: x.slips, value: x.slipN(slips) });
   if (s.rest && s.rest.pauses > 0) out.push({ label: x.rests, value: x.restN(s.rest.pauses, Math.round(s.rest.pausedS)) });
+  if (s.hand) out.push({ label: x.hand, value: x.handN(s.hand.asked, Math.round(s.hand.waitedS)) });
   if (s.comfort) out.push({ label: x.felt, value: STRINGS[l].felt(s.comfort) });
   return out;
 }

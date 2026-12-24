@@ -7,7 +7,7 @@ export const IWER = createRequire(import.meta.url).resolve("iwer/build/iwer.min.
 /** The table both deal, so they know where everything on it is. */
 export const SEED = 4242;
 
-export type Saved = { sessionId: string; schema: string; lensVersion: string; comfort?: string; settings: { seed: number; theme: string; preset: string; side: string; check?: string; input?: string }; durationS?: number; rest?: { pauses: number }; cues?: { hint1: number }; near: { items: { id: number; x: number; u: number; kind: string; chip: "L" | "R" | null }[]; events: { r: string; hand?: string; t?: number }[] } };
+export type Saved = { sessionId: string; schema: string; lensVersion: string; comfort?: string; settings: { seed: number; theme: string; preset: string; side: string; check?: string; input?: string }; durationS?: number; rest?: { pauses: number }; hand?: { asked: number; waitedS: number }; cues?: { hint1: number }; near: { items: { id: number; x: number; u: number; kind: string; chip: "L" | "R" | null }[]; events: { r: string; hand?: string; t?: number }[] } };
 /** The rounds this tab has kept, newest first. */
 export const savedRounds = (page: Page) => page.evaluate(() => JSON.parse(sessionStorage.getItem("purna.played") || "[]") as Saved[]);
 

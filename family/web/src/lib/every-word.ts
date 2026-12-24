@@ -48,7 +48,7 @@ function lines(o: unknown, at: string, g: Given): [string, string][] {
 
 /** A made-up round, for the lines a therapist's page and the family's page make from one. */
 const ROUND = {
-  settings: { side: "L", preset: "standard" }, head: { maxLeftDeg: 38, maxRightDeg: 21 }, comfort: "tired", rest: { pauses: 1, pausedS: 40 }, bisection: { lines: [], meanDevPct: 9 },
+  settings: { side: "L", preset: "standard" }, head: { maxLeftDeg: 38, maxRightDeg: 21 }, comfort: "tired", rest: { pauses: 1, pausedS: 40 }, hand: { asked: 2, waitedS: 14 }, bisection: { lines: [], meanDevPct: 9 },
   near: { leftHits: 3, leftTotal: 4, rightHits: 4, rightTotal: 4, fpChipLeft: 1, fpChipRight: 0, bestR: 0.8, crossings: 1, revisits: 2, possibleSlips: 1 },
 } as unknown as SessionJson;
 const numbers = (l: Lang): [string, string][] => [

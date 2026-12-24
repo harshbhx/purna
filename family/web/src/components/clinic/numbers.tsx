@@ -33,7 +33,7 @@ const GROUPS: { id: string; name: string; cols: Col[] }[] = [
   ] },
   { id: "round", name: "The round", cols: [
     { h: "Played on", v: (s) => ({ browser: "Screen", headset: "Headset", glasses: "Glasses" })[playedOn(s)], words: true }, { h: "Length", means: "Without pauses, with any warm-up", v: (s) => `${s.durationS.toFixed(0)} s` }, { h: "Ended", v: (s) => ({ complete: "All found", timeout: "Time ran out", finish: "By hand" })[s.near.endedBy], words: true },
-    { h: "Pauses", v: (s) => String(s.rest?.pauses ?? 0) }, { h: T("line-halving", "Line halving"), v: (s) => (s.bisection ? bisectWords(s.bisection.meanDevPct) : "–"), words: true }, { h: T("comfort-check", "Felt"), v: (s) => (s.comfort ? COMFORT_WORDS[s.comfort] : "–"), words: true },
+    { h: "Pauses", v: (s) => String(s.rest?.pauses ?? 0) }, { h: "Hand unseen", means: "How often a headset couldn’t see a hand and asked for it. The round waits meanwhile", v: (s) => (playedOn(s) === "browser" ? "–" : String(s.hand?.asked ?? 0)) }, { h: T("line-halving", "Line halving"), v: (s) => (s.bisection ? bisectWords(s.bisection.meanDevPct) : "–"), words: true }, { h: T("comfort-check", "Felt"), v: (s) => (s.comfort ? COMFORT_WORDS[s.comfort] : "–"), words: true },
   ] },
 ];
 

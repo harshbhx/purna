@@ -37,6 +37,7 @@ Every result also says: "Practice result, not a diagnosis."
 | **Line halving** | Where the middles of five lines were marked, on average, for example "Middles marked 18% to the right". 0% is the true middle |
 | **Possible slips** | Broken ones touched within a second of, and right next to, the last one found. Probably a slip of the hand, so they're marked with a ?. They still count |
 | **Pauses** | How many, and for how long. Paused time isn't part of the round |
+| **Hand out of sight** | Only in a headset or on glasses, and only when it happened: how often it couldn't see a hand and asked for one, and how long the round waited. No hint comes meanwhile and no time runs out, so nothing counts as missed because of it |
 | **Felt** | What was tapped at the end: Fine, Tired or Dizzy. A tired or dizzy round is expected to be lower |
 
 ## Where they looked
@@ -106,6 +107,7 @@ All positions are in centimetres on the table, with x negative to the left. An i
 | Line halving | Five lines 18–30 cm long at varied positions, centred on the table as a set. Per line: (mark − midpoint) / (half the length) × 100; positive = right of true. Reported: the mean over marked lines; unmarked lines are left out |
 | Possible slip | A broken item touched within 1 s and 12 cm of the last one found. Flagged, never removed from the counts |
 | Pauses | Number of pauses and seconds paused; all timings (session length, time by third, hint delays) use active time only |
+| Hand out of sight | Times a headset or glasses saw no hand for 10 seconds and asked for one, and seconds waited until a hand was seen, something was pressed, or look and hold took over (8 seconds at most). Left out of all timings, like a pause |
 | Comfort | Fine, Tired or Dizzy, tapped after the session. Not a measure of performance; used to read the trend and to set the next suggestion |
 
 The scoring follows published cancellation tests: the Ota test and the Apples Test separate egocentric from allocentric neglect with targets that have a gap on one side, and the Centre of Cancellation summarises spatial bias (Rorden & Karnath). Published cut-offs for those tests **don't** apply to Purna; see the [guide for therapists](therapists.md#published-tests-are-context-not-cut-offs).

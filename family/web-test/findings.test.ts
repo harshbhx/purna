@@ -243,6 +243,14 @@ describe("what to keep in mind", () => {
     expect(one(story({ level: "easy" }, { level: "easy" }, {}, {}), "level")!.numbers).toBe("2 rounds at Easy, 2 rounds at Standard.");
     expect(one(story({ on: "0.1.0" }, {}, {}, {}), "screens")!.numbers).toBe("3 on a screen, 1 on glasses.");
   });
+  it("says when a headset couldn't see a hand: in the latest round, or in two of the last five", () => {
+    const lost = (...at: number[]) => findings(rounds(6).map((s, i) => (at.includes(i) ? { ...s, hand: { asked: i + 1, waitedS: 7.6 } } : s))).find((f) => f.id === "hand");
+    expect(lost(0)).toMatchObject({ group: "care", title: "The headset lost sight of a hand", numbers: "In the latest round: asked for it once, and waited 8 s." });
+    expect(lost(0)!.read).toMatch(/^No hint comes while it waits/);
+    expect(lost(1, 3)!.numbers).toBe("In 2 of the last 5 rounds: asked for it 6 times, and waited 15 s.");
+    expect(lost(2)).toBeUndefined();
+    expect(lost(5)).toBeUndefined();
+  });
 });
 
 describe("the words", () => {

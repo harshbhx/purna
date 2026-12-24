@@ -80,4 +80,32 @@ describe("look and hold", () => {
   it("isn't offered in the first round to someone who hasn't needed it", () => {
     expect(pass(new Looking(false), 0, 120, { screen: "round", since: 0, own: false, buttons: false, ...HANDS })).toEqual([]);
   });
+
+  it("takes a hand's place in a round when the headset can't see one, and goes once a hand presses", () => {
+    const l = new Looking(false), gone = { ...HANDS, any: false };
+    l.unseen(20);
+    expect([l.on, l.told, l.why]).toEqual([true, true, "unseen"]);
+    expect(pass(l, 20, 60, { screen: "round", since: 0, own: true, buttons: false, ...gone })).toEqual([]);
+    // The hand is there again: the words go back to pinching, and looking stays until that hand has pressed something.
+    expect(pass(l, 61, 70, { screen: "round", since: 0, own: true, buttons: false, ...HANDS })).toEqual([[61, "seen"]]);
+    expect([l.on, l.told]).toEqual([true, false]);
+    expect(l.touched(72)).toBe(true);
+    expect(l.on).toBe(false);
+    const mine = new Looking(true);
+    mine.unseen(20);
+    expect(mine.why, "somebody who chose it keeps it").toBe("chosen");
+  });
+
+  it("comes to a hand that keeps pressing on nothing, and not to one that misses now and then", () => {
+    const l = new Looking(false);
+    for (const t of [5, 9, 13]) expect(l.missed(t)).toBe(false);
+    expect(l.missed(17)).toBe(true);
+    expect([l.why, l.told]).toEqual(["slow", true]);
+    expect(l.missed(18), "it's there already").toBe(false);
+    const now = new Looking(false);
+    for (const t of [0, 10, 20, 30, 40, 50]) expect(now.missed(t)).toBe(false);
+    for (const t of [60, 61, 62]) now.missed(t);
+    now.touched(63);                                   // that one lit a lamp
+    expect(now.missed(64)).toBe(false);
+  });
 });

@@ -195,10 +195,11 @@ export const grammar: Grammar = {
     ];
   },
   extras: {
-    bisect: "Mitad de las líneas", slips: "Posibles toques sin querer", rests: "Pausas", felt: "Cómo se sintió",
+    bisect: "Mitad de las líneas", slips: "Posibles toques sin querer", rests: "Pausas", hand: "Mano que no se veía", felt: "Cómo se sintió",
     dev: (p) => (p === null ? "Ninguna línea marcada" : Math.round(Math.abs(p)) === 0 ? "En el centro" : `${Math.round(Math.abs(p))}\u00a0% a la ${p > 0 ? "derecha" : "izquierda"}`),
     slipN: (n) => `${n} ${plural(n, "cosa rota tocada", "cosas rotas tocadas")} justo después de la de al lado`,
     restN: (n, sec) => `${n} ${plural(n, "pausa", "pausas")}, ${sec} s`,
+    handN: (n, sec) => `${n} ${plural(n, "vez", "veces")}. La ronda esperó ${sec} s.`,
   },
 };
 
@@ -289,7 +290,7 @@ export const xr: XrText = {
   pull: "Apunta a cada una y aprieta el gatillo.", pullOther: "Apunta a cada uno y aprieta el gatillo.",
   hold: "Mira cada una sin moverte.", holdOther: "Mira cada uno sin moverte.", end: "Terminar",
   good: "Bien", stop: "Quítate el visor y apóyate en el respaldo.", stopB: "Primero, descansa.", rise: "Quédate en la silla dos minutos.", riseB: "Después, levántate despacio.",
-  enough: "Listo", thanks: "Gracias por decirlo. Ahora descansa.", rest: "Ya van diez minutos. Hora de descansar.",
+  enough: "Listo", thanks: "Gracias por decirlo. Ahora descansa.", rest: "Ya van diez minutos. Hora de descansar.", raise: "Levanta la mano para que el visor la vea.",
   phone: {
     tryPinch: "Prueba: toca el que está entero.",
     start: "Empezar con la cámara", opening: "Abriendo la cámara…", testing: "Todavía estamos probando esta versión. Funciona en un simulador, y le falta la primera prueba en un teléfono real.",

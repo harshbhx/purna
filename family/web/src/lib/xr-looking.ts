@@ -11,6 +11,8 @@ export type Why = "" | "chosen" | "only" | "unseen" | "seen" | "slow";
 /** After how long it comes (seconds): where there's no hand and no controller at all, and to anyone who hasn't pressed. In a
  *  round it only comes back to someone it has helped before, and later, because people search a long time without pressing. */
 export const ALONE_S = 4, OFFER_S = 10, ROUND_S = 20;
+/** In a round it also comes to a hand that keeps pressing on nothing: so many times, within so long (seconds). */
+export const EMPTY_N = 4, EMPTY_S = 20;
 
 /** How things stand just now. */
 export interface Moment {
@@ -22,7 +24,7 @@ export interface Moment {
 
 export class Looking {
   why: Why;
-  private helped = false; private pressedAt = -1; private cameAt = -1;
+  private helped = false; private pressedAt = -1; private cameAt = -1; private empty: number[] = [];
   constructor(chosen: boolean) { this.why = chosen ? "chosen" : ""; }
 
   get on(): boolean { return this.why !== ""; }
@@ -35,8 +37,21 @@ export class Looking {
    *  it comes back (due). */
   touched(t: number): boolean {
     this.pressedAt = t;
+    this.empty = [];
     if (!this.on || this.why === "chosen" || this.why === "only") return false;
     this.why = "";
+    return true;
+  }
+
+  /** In a round: the headset can't see the hand they were asked to lift (Core/Unseen.ts), so looking takes its place. */
+  unseen(t: number) { if (!this.on) { this.why = "unseen"; this.cameAt = t; } }
+  /** In a round: a hand has pressed, and there was nothing under it. True when looking comes to help with that. */
+  missed(t: number): boolean {
+    this.empty = [...this.empty.filter((x) => t - x < EMPTY_S), t];
+    if (this.on || this.empty.length < EMPTY_N) return false;
+    this.empty = [];
+    this.why = "slow";
+    this.cameAt = t;
     return true;
   }
 

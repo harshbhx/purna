@@ -815,6 +815,50 @@ for (const d of DEVICES) test.describe(d.name, () => {
     expect(problems).toEqual([]);
   });
 
+  if (points) test(one("a hand the headset can't see, in the middle of a round"), async ({ page }, info) => {
+    const { me, problems } = await toRound(page, info, d), LIFT = "Lift your hand, so the headset can see it.";
+    await light(me, whole[0]);
+    await step("for a while that's nothing: a hand rests while its owner looks", async () => {
+      await page.evaluate(() => window.__xr.lose("hands"));
+      for (let i = 0; i < 9; i++) { await me.run(1); expect((await me.words()).caption, `after ${i + 1} s`).not.toBe(LIFT); }
+    });
+    await step("then they're asked to lift it, no hint comes while the round waits, and there it is", async () => {
+      await me.says(LIFT, 9);
+      if (!phone) { await me.picture("lift", (await me.shelf()).at); await fits(me); }
+      for (let i = 0; i < 5; i++) { await me.run(1); expect((await me.words()).caption, "what it says while it waits").toBe(LIFT); }
+      await page.evaluate(() => window.__xr.lose(""));
+      await me.run(0.4);
+      expect((await me.words()).caption).not.toBe(LIFT);
+      await light(me, whole[1]);
+    });
+    await step("the next time it stays away, and looking takes its place", async () => {
+      await page.evaluate(() => window.__xr.lose("hands"));
+      await me.says(LIFT, 25);
+      await me.says(SAYS.round, 10);
+      expect((await me.words()).detail, "what they're told").toMatch(/hold still/);
+      await me.run(0.7);
+      await light(me, whole[2], "stare");
+      await light(me, whole[3], "stare");
+    });
+    await step("once the hand is back and has pressed something, a look alone lights nothing", async () => {
+      await page.evaluate(() => window.__xr.lose(""));
+      await me.run(0.5);
+      await light(me, whole[4]);
+      await me.run(0.7);
+      await me.stare(await lamp(me, whole[5]), 3);
+      expect(await count(me), "lamps lit").toBe(5);
+    });
+    await step("and the session says so", async () => {
+      await me.button("finish");
+      await ended(me, info);
+      const [s] = await savedRounds(page);
+      expect(s.hand!.asked).toBe(2);
+      expect(s.hand!.waitedS, "the first wait, and eight seconds of the second (s)").toBeGreaterThan(12);
+      expect(s.hand!.waitedS).toBeLessThan(16);
+    });
+    expect(problems).toEqual([]);
+  });
+
   test(one("a check: forty lamps, and no hint however long it takes"), async ({ page }, info) => {
     const { me, problems } = await visit(page, info, d, { path: "/xr?check" }), table = dealt(SEED, { check: "A" });
     await step("it says what it is, and shows the rule again", async () => {
