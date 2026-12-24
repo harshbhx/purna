@@ -6,6 +6,9 @@ Purna lives at one address, written once in `family/web/src/lib/facts.ts` (`SITE
 
 1. Buy the domain. On 23 December 2026 purna.tech, purna.health, purna.app, purna.org and getpurna.com were free; purna.in, purna.co, purna.io, purna.care and purnahealth.com were taken.
 2. Add it to the Cloudflare account that holds the `purna-family` Worker, and point the domain's nameservers there. Wait until Cloudflare calls it active.
+3. Put it, and the same with `www.` in front, in `routes` in `family/wrangler.toml`, and `wss://` with it in `connect-src` in `family/web/public/_headers`. An address that isn't in `routes` is taken off by the next deploy.
+
+**purna.tech is this far since 24 December 2026.** It opens the same Purna, `www.purna.tech` sends people to it, and a page saved at one address isn't on the other. Until the move below, every page still names purna.byharsh.cv.
 
 ## The move
 
