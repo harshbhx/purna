@@ -8,6 +8,7 @@ import { bearer, errorResponse, HttpError, json, readJson } from "./lib/http";
 import { callerIp, enforce, RETRY_AFTER_S, type RateLimiter } from "./lib/limits";
 import { petalsOf } from "./lib/petals";
 import { foundAlone, playedWith } from "./lib/round";
+import { BELLS, cleanPlan, CUES } from "./lib/plan";
 import { cleanEmail, cleanName, cleanNote, cleanNoticed, NOTICED, validateSession, validDeviceId } from "./lib/validate";
 import { newRoom, type WatchRoom } from "./room";
 import { CLOSED } from "../web/src/lib/along";
@@ -445,12 +446,6 @@ async function postDoctorNote(req: Request, env: Env): Promise<Response> {
 
 // ---------- next session set by the therapist ----------
 
-const PLAN_PRESETS = ["easy", "standard", "hard", "dense", "challenge"];
-const PLAN_DELAYS = [4, 6, 10];
-const PLAN_CUES = ["both", "sound", "light"];
-const PLAN_BELLS = ["soft", "normal", "loud"];
-const PLAN_FEEDBACK = ["replay", "simple"];
-
 interface PlanRow {
   preset: string;
   hint_delay_s: number;
@@ -469,8 +464,8 @@ async function activePlan(env: Env, patientId: string) {
   return r
     ? {
         preset: r.preset, hintDelayS: r.hint_delay_s, setAt: new Date(r.set_at).toISOString(), side: r.side === "R" ? "R" : "L",
-        cueMode: PLAN_CUES.indexOf(r.cue_mode) >= 0 ? r.cue_mode : "both", adaptiveDelay: r.adaptive !== 0,
-        bellVolume: PLAN_BELLS.indexOf(r.bell_volume) >= 0 ? r.bell_volume : "normal",
+        cueMode: (CUES as readonly string[]).indexOf(r.cue_mode) >= 0 ? r.cue_mode : "both", adaptiveDelay: r.adaptive !== 0,
+        bellVolume: (BELLS as readonly string[]).indexOf(r.bell_volume) >= 0 ? r.bell_volume : "normal",
         feedback: r.feedback === "simple" ? "simple" : "replay", check: r.check_next === 1,
       }
     : null;
@@ -479,38 +474,7 @@ async function activePlan(env: Env, patientId: string) {
 async function postDoctorPlan(req: Request, env: Env): Promise<Response> {
   const { share, patient } = await doctor(req, env);
   await enforce(env.NOTE_LIMIT, `plan:${share.id}`);
-  const given = await readJson(req);
-  if (given.check !== undefined && typeof given.check !== "boolean") {
-    throw new HttpError(400, "bad_check", "check must be true or false.");
-  }
-  // A check is the same for everyone (Core/Check.ts): only the side is theirs to choose.
-  const check = given.check === true, body = check ? { preset: "dense", hintDelayS: 6, side: given.side, feedback: given.feedback } as typeof given : given;
-  if (typeof body.preset !== "string" || PLAN_PRESETS.indexOf(body.preset) < 0) {
-    throw new HttpError(400, "bad_preset", "preset must be easy, standard, hard, dense or challenge.");
-  }
-  if (typeof body.hintDelayS !== "number" || PLAN_DELAYS.indexOf(body.hintDelayS) < 0) {
-    throw new HttpError(400, "bad_delay", "hintDelayS must be 4, 6 or 10.");
-  }
-  if (body.side !== undefined && body.side !== "L" && body.side !== "R") {
-    throw new HttpError(400, "bad_side", "side must be L or R.");
-  }
-  if (body.cueMode !== undefined && (typeof body.cueMode !== "string" || PLAN_CUES.indexOf(body.cueMode) < 0)) {
-    throw new HttpError(400, "bad_cue", "cueMode must be both, sound or light.");
-  }
-  if (body.adaptiveDelay !== undefined && typeof body.adaptiveDelay !== "boolean") {
-    throw new HttpError(400, "bad_adaptive", "adaptiveDelay must be true or false.");
-  }
-  if (body.bellVolume !== undefined && (typeof body.bellVolume !== "string" || PLAN_BELLS.indexOf(body.bellVolume) < 0)) {
-    throw new HttpError(400, "bad_volume", "bellVolume must be soft, normal or loud.");
-  }
-  if (body.feedback !== undefined && (typeof body.feedback !== "string" || PLAN_FEEDBACK.indexOf(body.feedback) < 0)) {
-    throw new HttpError(400, "bad_feedback", "feedback must be replay or simple.");
-  }
-  const side = body.side === "R" ? "R" : "L";
-  const cueMode = typeof body.cueMode === "string" ? body.cueMode : "both";
-  const adaptiveDelay = body.adaptiveDelay !== false;
-  const bellVolume = typeof body.bellVolume === "string" ? body.bellVolume : "normal";
-  const feedback = body.feedback === "simple" ? "simple" : "replay";
+  const c = cleanPlan(await readJson(req));
   const now = Date.now();
   await env.DB.prepare(
     `INSERT INTO plans (patient_id, preset, hint_delay_s, share_id, set_at, side, cue_mode, adaptive, bell_volume, feedback, check_next) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -519,9 +483,9 @@ async function postDoctorPlan(req: Request, env: Env): Promise<Response> {
        cue_mode = excluded.cue_mode, adaptive = excluded.adaptive, bell_volume = excluded.bell_volume, feedback = excluded.feedback,
        check_next = excluded.check_next`,
   )
-    .bind(patient.id, body.preset, body.hintDelayS, share.id, now, side, cueMode, adaptiveDelay ? 1 : 0, bellVolume, feedback, check ? 1 : 0)
+    .bind(patient.id, c.preset, c.hintDelayS, share.id, now, c.side, c.cueMode, c.adaptiveDelay ? 1 : 0, c.bellVolume, c.feedback, c.check ? 1 : 0)
     .run();
-  return json(201, { plan: { preset: body.preset, hintDelayS: body.hintDelayS, setAt: new Date(now).toISOString(), side, cueMode, adaptiveDelay, bellVolume, feedback, check } });
+  return json(201, { plan: { ...c, setAt: new Date(now).toISOString() } });
 }
 
 async function deleteDoctorPlan(req: Request, env: Env): Promise<Response> {
