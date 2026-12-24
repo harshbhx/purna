@@ -51,7 +51,7 @@ import { secondFinger } from "@/lib/second-finger";
 import { readPlayed, savePlayed, toCard, unfelt, unsaved } from "@/lib/session";
 import { feelAloud, resultAloud } from "@/lib/spoken";
 import { asksForCheck } from "@/lib/start";
-import type { SessionJson } from "@/lib/types";
+import type { Plan, SessionJson } from "@/lib/types";
 import { useUnsent } from "@/lib/unsent";
 import { useFamily } from "@/lib/use-family";
 import { useHead } from "@/lib/use-head";
@@ -102,6 +102,9 @@ export function Play() {
   const [checked, setChecked] = useState<SoundCheckResult | null>(null);
   const [session, setSession] = useState<SessionJson | null>(null);
   const [comfort, setComfort] = useState<Comfort | null>(null);
+  const [older, setOlder] = useState(false), [due, setDue] = useState(false);     // the round that's shown is from before; a check was somebody else's try, so it's still to be done
+  /** The round a therapist chose, once it's been played, and what they had asked for. */
+  const asked = useRef<{ id: string; plan: Plan } | null>(null);
   const [place, setPlace] = useState<Overhead | null>(null);
   const [card, setCard] = useState(false), [theirs, setTheirs] = useState(false), w = ALONG[lang];   // the letters to watch along with, and a pause that a watcher pressed
   const engine = useRef<PurnaEngine | null>(null);
@@ -221,6 +224,8 @@ export function Play() {
     touchedAt.current = 0;
     setSession(null);
     setComfort(null);
+    setOlder(false);
+    setDue(false);
     setLines(e.bisectLines());
     setPhase(pastDrift(e, 0, e.start(0).phase));
     along.round(e, "screen");
@@ -238,6 +243,7 @@ export function Play() {
     const s = recordOf(e, started.current, makeSessionId(Date.now(), Math.random()), byHead.current ? "web-head" : "web");
     addActive(e.activeSeconds(now()));
     savePlayed(s, false);
+    if (family.playing) asked.current = { id: s.sessionId, plan: family.playing };
     setSession(s);
     setPaused(false);
     setCue("none");
@@ -255,8 +261,7 @@ export function Play() {
   const finish = () => { engine.current?.finish(now()); endRound(); };
   /** The first screen again. A round left from its pause isn't kept, and one the therapist chose goes on waiting. */
   function home() {
-    if (stage === "result") setPicked("practice");
-    else if (stage === "task") family.giveBack();
+    if (stage === "result") { if (!due) setPicked("practice"); } else if (stage === "task") family.giveBack();
     voice().hush();
     clear(SHOW[shape], "intro");
     setLit(SHOW_LIT);
@@ -267,9 +272,15 @@ export function Play() {
   function seeAgain(s: SessionJson) {
     clear(itemsOf(s), "result");
     window.scrollTo(0, 0);
+    setOlder(true);
     setSession(s);
     setComfort(s.comfort ?? null);
     aloud(...resultAloud(t, s));
+  }
+  /** It was somebody else's try: what the therapist asked for goes on waiting, and a check is still to be done. */
+  function tried(s: SessionJson) {
+    if (asked.current?.id === s.sessionId) family.giveBack(asked.current.plan);
+    if (s.settings.check) { setPicked("check"); setDue(true); }
   }
   /** A usual round instead of a check: the address stops asking for one, here and on the first screen that Back returns to. */
   const usualAddress = () => history.replaceState(history.state, "", location.pathname);
@@ -358,7 +369,7 @@ export function Play() {
   useEffect(() => {
     if (playing) table.current?.focus({ preventScroll: true });
     else if (stage !== "intro") document.getElementById(`${stage}-h`)?.focus({ preventScroll: true });
-  }, [stage, playing]);
+  }, [stage, playing, older && session?.sessionId]);
 
   const sayPaused = () => aloud(t.pausedB, t.h[set.theme], lamps ? t.leave : t.leaveOther);
   function togglePause() {
@@ -693,7 +704,7 @@ export function Play() {
         )}
 
         {stage === "result" && session && (
-          <Result session={session} comfort={comfort} step={step} lang={lang} known={family.page?.patient.name} calm={calm} onAgain={checking ? practise : begin} checkBefore={lastCheck} onTried={family.giveBack}
+          <Result key={session.sessionId} session={session} comfort={comfort} step={step} lang={lang} known={family.page?.patient.name} calm={calm} onAgain={due ? home : checking ? practise : begin} checkBefore={lastCheck} older={older} due={due} onTried={tried} onSee={seeAgain}
             things={!checking && <TableDock title={t.onTable} value={kept.theme} onChange={(theme) => change({ theme })} className="items-start bg-transparent p-0 shadow-none" />}
             table={simple ? null : tablePicture} replay={drawing ? undefined : search.replay} missed={found < whole}
             note={set.neglect !== "off" && (
