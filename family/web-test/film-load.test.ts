@@ -2,7 +2,7 @@
 // home/film.ts) and the ones further down the page (lib/ahead.ts).
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Film, PLATES } from "@/components/site/home/film";
-import type { Painter, Pic } from "@/components/site/home/painters";
+import { MARIGOLD, painterFor, type Painter, type Pic } from "@/components/site/home/painters";
 import { picturesAhead } from "@/lib/ahead";
 import { momentAt, scrollForAngle, shotAt } from "@/lib/story";
 
@@ -76,6 +76,19 @@ describe("the film's pictures", () => {
     vi.stubGlobal("fetch", () => Promise.reject(new Error("offline")));
     await expect(film.want(PLATES, 2)).resolves.toBeUndefined();
     expect(film.ready).toBe(false);
+  });
+});
+
+describe("the sheet the film is drawn on, where there's no graphics chip", () => {
+  it("has the page's own colour before there's anything to draw: one that isn't see-through starts black, under words that stand there already", () => {
+    vi.stubGlobal("Path2D", class {});
+    const filled: [string, number, number, number, number][] = [], pen = { fillStyle: "#000000", fillRect(...at: [number, number, number, number]) { filled.push([this.fillStyle, ...at]); } };
+    const canvas = document.createElement("canvas");
+    canvas.getContext = ((kind: string) => (kind === "2d" ? pen : null)) as typeof canvas.getContext;
+    expect(painterFor(canvas)).not.toBeNull();
+    expect(canvas.dataset.by).toBe("pen");
+    expect(filled).toEqual([[MARIGOLD, 0, 0, canvas.width, canvas.height]]);
+    vi.unstubAllGlobals();
   });
 });
 
