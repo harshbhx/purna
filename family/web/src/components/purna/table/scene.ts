@@ -29,7 +29,8 @@ export interface TableFrame {
 
 /** Lamplight one flame gives, and the wood texture's reach (cm: x from, z from, width, depth). */
 const POWER = 62, WOOD_AREA = [-72, -40, 144, 108];
-interface Mesh { vao: WebGLVertexArrayObject; count: number; rows: number[] }
+/** `inst`: where each of them stands and what state it's in, in a buffer of its own (perItem). */
+interface Mesh { vao: WebGLVertexArrayObject; inst: WebGLBuffer; count: number; rows: number[] }
 
 export class TableScene {
   private g: Gl;
@@ -38,8 +39,7 @@ export class TableScene {
   private smooth: { fb: WebGLFramebuffer; colour: WebGLRenderbuffer; depth: WebGLRenderbuffer } | null = null;
   private wood: WebGLTexture;
   private meshes: Mesh[] = [];
-  private inst: WebGLBuffer;
-  private flames: WebGLVertexArrayObject;
+  private flames: { vao: WebGLVertexArrayObject; inst: WebGLBuffer };
   private items: Item[] = [];
   private theme: Theme = "lamps";
   /** How wide a whole one is, from the table up: what a finger can land on. */
@@ -57,15 +57,14 @@ export class TableScene {
     g.add("mesh", MESH_VS, MESH, ["aPos", "aNor", "aMat", "iPlace", "iState"]);
     g.add("flames", FLAME_VS, FLAMES, ["p", "", "", "iPlace", "iState"]);
     this.map = g.target(224, 160);
-    this.inst = gl.createBuffer()!;
     this.wood = this.drawWood();
-    this.flames = gl.createVertexArray()!;
-    gl.bindVertexArray(this.flames);
+    const flames = gl.createVertexArray()!;
+    gl.bindVertexArray(flames);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    this.perItem();
+    this.flames = { vao: flames, inst: this.perItem() };
     const s = gl.getInternalformatParameter(gl.RENDERBUFFER, gl.RGBA16F, gl.SAMPLES) as Int32Array | null;
     this.samples = s && s.length ? Math.min(4, s[0]) : 0;
     this.glow = new Glow(g);
@@ -97,7 +96,7 @@ export class TableScene {
     if (items === this.items && theme === this.theme && this.meshes.length) return;
     if (theme !== this.theme || !this.meshes.length) {
       const gl = this.g.gl;
-      for (const m of this.meshes) gl.deleteVertexArray(m.vao);
+      for (const m of this.meshes) { gl.deleteVertexArray(m.vao); gl.deleteBuffer(m.inst); }
       this.meshes = [null, "L" as Side, "R" as Side].map((gap) => this.upload(theme, gap));
       this.outline = outlineOf(shape(theme, null));
     }
@@ -115,14 +114,17 @@ export class TableScene {
     for (const [at, size, from] of [[0, 3, 0], [1, 3, 12], [2, 2, 24]]) { gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, size, gl.FLOAT, false, 32, from); }
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, s.index, gl.STATIC_DRAW);
-    this.perItem();
-    return { vao, count: s.index.length, rows: [] };
+    return { vao, inst: this.perItem(), count: s.index.length, rows: [] };
   }
-  /** Attributes 3 and 4 step once per object: where it stands, and what state it's in. */
-  private perItem() {
-    const gl = this.g.gl;
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.inst);
+  /** Attributes 3 and 4 step once per object: where it stands, and what state it's in. Each mesh has a buffer of its own for them, and it
+   *  never changes its size. One for all of them did, before each mesh, and Chrome 115 went on with the size before: when that was smaller,
+   *  whole lamps weren't drawn. Their shadow lay on the wood, and the round said they'd been missed. */
+  private perItem(): WebGLBuffer {
+    const gl = this.g.gl, inst = gl.createBuffer()!;
+    gl.bindBuffer(gl.ARRAY_BUFFER, inst);
+    gl.bufferData(gl.ARRAY_BUFFER, MAX_ITEMS * 32, gl.DYNAMIC_DRAW);
     for (const [at, from] of [[3, 0], [4, 16]]) { gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 4, gl.FLOAT, false, 32, from); gl.vertexAttribDivisor(at, 1); }
+    return inst;
   }
 
   private drawWood(): WebGLTexture {
@@ -227,22 +229,22 @@ export class TableScene {
     gl.uniformMatrix4fv(u("uVP"), false, cam.vp);
     gl.uniform1f(u("uCut"), this.opts.cut ? (this.opts.side === "R" ? -1 : 1) : 0);
     gl.uniform1f(u("uClear"), lamps ? (this.opts.large ? 0.85 : 0.42) : 0);
-    const rows = (list: number[]) => {
+    const rows = (list: number[], into: WebGLBuffer) => {
       const a = new Float32Array(list.length * 8);
       list.forEach((i, k) => { const it = items[i]; a.set([it.x, it.u, it.sizeCm, 0, f.lit[i], seen(i), f.rock ? f.rock[i] : 0, f.over === i ? 1 : 0], k * 8); });
-      gl.bindBuffer(gl.ARRAY_BUFFER, this.inst);
-      gl.bufferData(gl.ARRAY_BUFFER, a, gl.STREAM_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, into);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, a);
       return list.length;
     };
     for (const mesh of this.meshes) {
-      const k = rows(mesh.rows.filter((i) => seen(i) > 0.01).sort((a, b) => items[a].u - items[b].u));
+      const k = rows(mesh.rows.filter((i) => seen(i) > 0.01).sort((a, b) => items[a].u - items[b].u), mesh.inst);
       if (!k) continue;
       gl.bindVertexArray(mesh.vao);
       gl.drawElementsInstanced(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0, k);
     }
     // 4. Flames over lamps, steam over full cups.
     if (lamps || this.theme === "cups") {
-      const k = rows(items.map((_, i) => i).filter((i) => f.lit[i] > 0.02 && seen(i) > 0.01).sort((a, b) => items[a].u - items[b].u));
+      const k = rows(items.map((_, i) => i).filter((i) => f.lit[i] > 0.02 && seen(i) > 0.01).sort((a, b) => items[a].u - items[b].u), this.flames.inst);
       if (k) {
         u = g.use("flames");
         gl.uniformMatrix4fv(u("uVP"), false, cam.vp);
@@ -252,7 +254,7 @@ export class TableScene {
         gl.uniform1f(u("uT"), f.t);
         gl.uniform1f(u("uKind"), lamps ? 0 : 1);
         gl.depthMask(false);
-        gl.bindVertexArray(this.flames);
+        gl.bindVertexArray(this.flames.vao);
         gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, k);
         gl.depthMask(true);
       }

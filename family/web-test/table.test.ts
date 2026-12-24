@@ -140,3 +140,27 @@ describe("the simple drawing", () => {
     expect(wide).toBeGreaterThan(500);
   });
 });
+
+describe("what the graphics card is given", () => {
+  it("never changes the size of what it's drawing from, however many lamps are lit or noticed", () => {
+    // Chrome 115 went on with the size before, and left out whole lamps: only their shadow lay on the wood. A pretend card notes every filling.
+    const sizes = new Map<unknown, number>(), again: string[] = [], over: string[] = [];
+    let bound: unknown = null;
+    const does: Record<string, unknown> = {
+      getExtension: () => ({}), getShaderParameter: () => true, getProgramParameter: () => true, getInternalformatParameter: () => new Int32Array([4]), getParameter: () => 2048,
+      createBuffer: () => ({}), createVertexArray: () => ({}), createTexture: () => ({}), createFramebuffer: () => ({}), createRenderbuffer: () => ({}), createProgram: () => ({}), createShader: () => ({}), getUniformLocation: () => ({}),
+      bindBuffer: (_: number, b: unknown) => { bound = b; },
+      bufferData: (_: number, d: number | ArrayBufferView) => { if (sizes.has(bound)) again.push("filled anew"); sizes.set(bound, typeof d === "number" ? d : d.byteLength); },
+      bufferSubData: (_: number, at: number, d: ArrayBufferView) => { if (at + d.byteLength > sizes.get(bound)!) over.push(`${at + d.byteLength} of ${sizes.get(bound)}`); },
+    };
+    const card = new Proxy(does, { get: (o, k: string) => o[k] ?? (/^[A-Z]/.test(k) ? k.length : () => {}) });
+    const canvas = { width: 390, height: 780, getContext: () => card } as unknown as HTMLCanvasElement, scene = new TableScene(canvas);
+    const items = new PurnaEngine({ seed: 3, preset: "dense" }).items("near");
+    scene.place(items, "lamps");
+    for (const lit of [0, 1, 2, 7, items.length]) for (const seen of [0, 0.5, 1]) {
+      scene.draw({ cx: 0, above: 0, lit: items.map((_, i) => (i < lit ? 1 : 0)), seen: items.map((_, i) => (i % 3 ? 1 : seen)), beam: 0, reach: 0, t: 0 });
+    }
+    expect(again).toEqual([]);
+    expect(over).toEqual([]);
+  });
+});
