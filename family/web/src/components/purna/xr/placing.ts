@@ -2,7 +2,7 @@
 // Set down, the eight petals open outward one by one, from the side they notice to the side they miss.
 import { Quaternion, Vector3 } from "three";
 import type { Side } from "../../../../../../Assets/Scripts/Core/PurnaTypes";
-import { couldBeTable, headingOf, placeByLook, placeOnSurface, Stillness, wrap, type Placement } from "@/lib/xr-math";
+import { couldBeTable, headingOf, levelOf, placeByLook, placeOnSurface, Stillness, wrap, type Placement } from "@/lib/xr-math";
 import { smooth } from "./ease";
 import { lying } from "./flower";
 import type { Mark } from "./marks";
@@ -17,13 +17,15 @@ const HOLD_S = 2.5;
 /** Whether the head points down at where a table can be: 18 degrees at the least. Reading the words over it takes about 10. */
 const looksDown = (q: Quaternion): boolean => DOWN.set(0, 0, -1).applyQuaternion(q).y < -0.31;
 const DOWN = new Vector3();
+/** Its height is worked out from what was measured in so long (seconds). */
+const LEVEL_S = 0.8;
 /** A table that was found stays found while they read the words again, until they've turned this far away from it (radians). */
 const TURNED = 0.7;
 
 export class Placing {
   private corners: Mark[]; private petals: Mark[];
   /** The surface it lies on, if there's one (`there`), and when they last looked at it. */
-  private surface = new Vector3(); private there = false; private foundAt = -9; private hit = new Vector3();
+  private surface = new Vector3(); private there = false; private foundAt = -9; private hit = new Vector3(); private measured: { t: number; y: number }[] = [];
   private held = new Stillness();
   private set = -1;
 
@@ -38,7 +40,12 @@ export class Placing {
   /** Where the table would go now. `found`: the level surface they're looking at, if the headset knows of one. If it doesn't,
    *  the outline goes where they look, up and down as well, so it can be laid on a table by eye. */
   follow(t: number, dt: number, was: Placement | null, found: Float32Array | undefined, head: Vector3, q: Quaternion): Placement {
-    if (found && found[5] > 0.85 && couldBeTable(this.hit.set(found[12], found[13], found[14]), head)) { this.surface.copy(this.hit); this.foundAt = t; this.there = true; }
+    if (found && found[5] > 0.85 && couldBeTable(this.hit.set(found[12], found[13], found[14]), head)) {
+      this.measured = [...this.measured.filter((m) => t - m.t < LEVEL_S), { t, y: this.hit.y }];
+      this.surface.copy(this.hit).setY(levelOf(this.measured.map((m) => m.y)));
+      this.foundAt = t;
+      this.there = true;
+    }
     const on = placeOnSurface(this.surface, head);
     if (this.there && t - this.foundAt > 1 && (looksDown(q) || Math.abs(wrap(headingOf(q) - on.yaw)) > TURNED || !couldBeTable(this.surface, head))) this.there = false;       // they mean another place now
     const want = this.there ? on : placeByLook(head, q);
@@ -57,7 +64,7 @@ export class Placing {
     return this.held.seconds(t, headingOf(q), Math.asin(Math.max(-1, Math.min(1, ahead.y)))) > HOLD_S;
   }
   /** Holding still begins anew, and so does finding the table: the headset was away for a while, or lost its bearings. */
-  again() { this.held.again(); this.there = false; this.foundAt = -9; }
+  again() { this.held.again(); this.there = false; this.foundAt = -9; this.measured = []; }
   /** Set down, right on the surface that was found: the outline may still be on its way there. */
   open(t: number, at: Placement, head: Vector3): Placement {
     this.set = t;

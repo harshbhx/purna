@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./test";
 import { readFileSync } from "node:fs";
 import checks from "../web/public/demo/checks.json" with { type: "json" };
 import { familyTab, pairFamily, sendDemoSessions, therapistLink, watchConsole } from "./helpers";

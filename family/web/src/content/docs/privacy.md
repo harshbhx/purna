@@ -104,7 +104,9 @@ It ends when you press **Stop sharing** or close the page, two minutes after the
 
 Purna runs on Cloudflare (Workers and the D1 database). Requests are handled on its worldwide network, so data may be processed in countries other than yours. Your IP address is used for a minute at a time, to limit how often someone can try a code or six letters, save a first round, join the email list or send a report about a headset. We never write it down.
 
-Cloudflare can keep a log of every request. We've switched that off. When something goes wrong on our side, one line goes into its log: what failed, when, and at which address of the site. There's no IP address in it, no name and no round.
+Cloudflare can keep a log of every request. We've switched that off. What we can't switch off are its traffic statistics: for 31 days they keep samples, each with an IP address, a time, and the address on our site that was opened. There's never a key, a name or a result in them.
+
+When something goes wrong on our side, one line goes into its log: what failed, when, and at which address of the site. There's no IP address in it, no name and no round.
 
 ## How long we keep it
 
@@ -112,10 +114,10 @@ Cloudflare can keep a log of every request. We've switched that off. When someth
 |---|---|
 | Rounds from glasses that are never linked to a page | 30 days, then deleted automatically |
 | What you deleted, in Cloudflare's own history of the database | 30 days at most |
-| That something was deleted: its random number, and never what it was | 30 days, so it can be deleted again if the database ever has to be put back |
+| That something was deleted: the number it had, and never what it was. A round's number says when it was played | 30 days, so it can be deleted again if the database ever has to be put back |
 | A family's rounds, notes and what you noticed | Until the family presses **Delete everything**, or **Delete this round** for one of them |
 | Therapist links | They stop working on the day you chose, three months away at most, or when you stop them. Their records are deleted 30 days after the day they were due to end |
-| Codes that link the glasses | 72 hours |
+| Codes that link the glasses | They work for 72 hours. What's left of one opens nothing, and goes after 30 days, or together with the page it opened |
 | The fingerprint of the key to a round that somebody watches along | Until you stop sharing, or two hours |
 | An email address left on the Devices page | Until we've sent the one email you asked for, or two years, whichever comes first. **Undo** takes it off at once |
 | A report about a headset | Two years |
@@ -127,7 +129,7 @@ A clean-up runs every night.
 
 Open your family's page, go to **Family**, and press **Delete everything**. It asks you to type the name on the page, so nobody does it by accident. Every round, note, link and everything you noticed is removed, and any glasses are unlinked, at once. It can't be undone.
 
-We make no copy. There's one thing we can't hurry: Cloudflare keeps the database's own history, so that all of it can be put back to an earlier minute after an accident. What you deleted stays in that history until it runs out, after 30 days at most. We'd only ever use it to undo an accident that hit everyone, and then we'd delete your page again. So that we can, the random number it had stays for those 30 days, with nothing attached to it.
+We make no copy. There's one thing we can't hurry: Cloudflare keeps the database's own history, so that all of it can be put back to an earlier minute after an accident. What you deleted stays in that history until it runs out, after 30 days at most. We'd only ever use it to undo an accident that hit everyone, and then we'd delete your page again. So that we can, the number it had stays for those 30 days, with nothing attached to it.
 
 If you can't get to the page any more, we can delete it for you. [What we ask, and why we never hand such a page out](trouble.md#your-familys-page)
 

@@ -2,6 +2,7 @@
 // the lights go on in the rooms where it can be seen, in the order it gets there; the rest stay dark. Everything it shows is
 // in words in the rooms too, so nothing depends on the light. The table under it holds all of it at once: for paper, for a
 // screen reader, and for a browser that runs no scripts.
+import { H3 } from "@/components/site/parts";
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { FACE_LINE, FACES } from "@/lib/faces";
 import { flowerFrom, petalFor } from "@/lib/flower";
@@ -27,7 +28,7 @@ export function Plan() {
           const stop = thing.rooms[r.id], lit = stop.step !== undefined, door = DOOR_OF[r.id];
           return (
             <section key={r.id} aria-label={r.name} data-room={r.id} data-lit={lit || undefined} className="tr-room" style={{ "--step": stop.step ?? 0 } as CSSProperties}>
-              <div className="tr-words"><h3 className="display m-0 text-[27px] leading-[1.1]">{r.name}</h3><p className="m-0 mt-2 text-[18px] leading-[1.42]">{stop.says}</p></div>
+              <div className="tr-words"><H3>{r.name}</H3><p className="m-0 mt-2 text-[18px] leading-[1.42]">{stop.says}</p></div>
               <Furniture room={r.id} glyph={lit ? stop.glyph ?? thing.glyph : stop.glyph} />
               {door && <DoorWay says={thing.doors[door]} name={DOORS[door]} />}
               {r.id === "cloud" && <DoorWay harsh name="Harsh" />}

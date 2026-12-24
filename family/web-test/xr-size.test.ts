@@ -43,6 +43,7 @@ describe("the shelf", () => {
     place: { title: w.set, line: w.setPinch },
     choose: { title: w.choose, pills: [{ id: "start", label: w.go, main: true }, { id: "side", label: t.right, above: w.miss }, { id: "move", label: w.move, under: true }], middle: "start" },
     learn: { pair: [w.broken, w.whole], pills: [{ id: "ok", label: w.ok, main: true }] },
+    learnt: { pair: [w.broken, w.whole], pills: [{ id: "ok", label: w.ok, main: true }, { id: "move", label: w.move, under: true }], middle: "ok" },
     round: { title: t.h.biscuits, line: w.pinchOther },
     paused: { title: t.paused, pills: [{ id: "finish", label: w.end }, { id: "on", label: t.on, main: true }, { id: "move", label: w.move, under: true }], middle: "on" },
     ended: { title: t.ended },

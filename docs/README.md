@@ -19,7 +19,7 @@ If you use Purna, the [help centre](https://purna.byharsh.cv/docs) and the [guid
 | [Design](02-DESIGN.md) | How it looks and behaves, on glasses and on the web, and why |
 | [Architecture](03-ARCHITECTURE.md) | What runs where, the record of a round (`purna.session.v1`), the API, the database, every page |
 | [Testing](06-TESTING.md) | What is checked on every change, and what only people can tell |
-| [The first hour with a real headset](headset-first-hour.md) | What to look at, in what order, the day someone holds one, and what each thing would mean |
+| [The day a headset arrives](headset-first-hour.md) | One page, in order: one round, the test of the headset, then six things to look at |
 | [The Lens](14-LENS.md) | The version for Snap SPECS: open it, play it, find your way round the scene |
 | [How the Lens was redrawn](12-LENS-REDESIGN.md) | What the first viewers couldn't read, and what changed |
 

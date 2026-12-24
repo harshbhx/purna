@@ -1,9 +1,11 @@
 // What this browser can open in a headset, without loading three.js: /xr asks this first, then fetches the headset view.
 
-/** A headset's own browser, by what it calls itself: only for what has to be known before anything can be asked. */
-const WORN = /OculusBrowser|PicoBrowser|Quest|\b[VX]R\b/;
-/** Whether this is a headset's browser already, by its name: for somebody who's told to open the page in one. */
-export const inHeadset = (ua: string = typeof navigator !== "undefined" ? navigator.userAgent : ""): boolean => WORN.test(ua);
+/** A headset's own browser, by what it calls itself: only for what has to be known before anything can be asked. "OculusBrowser" is
+ *  the token Meta documents (developers.meta.com/vr/documentation/web/browser-specs). Snap's and Magic Leap's are guesses. */
+const WORN = /OculusBrowser|PicoBrowser|Quest|Spectacles|SPECS|Magic Leap|\b[VX]R\b/;
+/** Whether this is a headset's browser already, by its name: for somebody who's told to open the page in one. Vision Pro's calls
+ *  itself a Mac's, and has WebXR where a Mac's has none. */
+export const inHeadset = (ua: string = typeof navigator !== "undefined" ? navigator.userAgent : ""): boolean => WORN.test(ua) || (followsEyes(ua) && typeof navigator !== "undefined" && !!navigator.xr);
 /** A phone in the hand, not a headset: the same round over the camera's picture, but people tap instead of pinching. It's a
  *  guess, for the page's words. Once the camera or the headset is open, the session says which it is (heldInHand). */
 export function onPhone(ua: string = typeof navigator !== "undefined" ? navigator.userAgent : ""): boolean {
@@ -22,12 +24,11 @@ export function followsEyes(ua: string = typeof navigator !== "undefined" ? navi
   return /Version\/[\d.]+.* Safari\//.test(ua) && !/Chrome|Chromium|Android|CriOS/.test(ua);
 }
 
-/** Whether its pictures go to it as WebXR layers. Several browsers offer them and can't use them: Chrome on a PC takes one and
- *  never asks for the next picture, Chrome on an Android phone never shows it (three.js issue 35314). They work where the
- *  session says it has them, and in Meta's and Pico's browsers, whatever it says. The older way is for everybody else. */
-export function takesLayers(features: readonly string[] | undefined, ua: string = typeof navigator !== "undefined" ? navigator.userAgent : ""): boolean {
-  return !!features?.includes("layers") || /OculusBrowser|PicoBrowser/.test(ua);
-}
+/** Whether its pictures go to it as WebXR layers: only in Meta's browser and Pico's, where they've been seen to work. Others offer
+ *  them, or even say that they have them, and then nobody sees a thing: Chrome on a PC never asks for the next picture (A-Frame
+ *  issue 5864), Chrome 157 on Linux shows black (utzcoz/chromium-webxr-linux issue 10), Chrome on an Android phone never shows what
+ *  was drawn, and in Safari three.js drew nothing (bugs.webkit.org 314556). The older way is one that every browser has to have. */
+export const takesLayers = (ua: string = typeof navigator !== "undefined" ? navigator.userAgent : ""): boolean => /OculusBrowser|PicoBrowser/.test(ua);
 
 type Hints = { getHighEntropyValues?: (names: string[]) => Promise<Record<string, unknown>> };
 const hints = async (): Promise<Record<string, unknown>> => { try { return (await (navigator as { userAgentData?: Hints }).userAgentData?.getHighEntropyValues?.(["model", "platform", "platformVersion", "formFactors"])) ?? {}; } catch { return {}; } };
@@ -36,8 +37,10 @@ export async function modelName(): Promise<string> {
   const h = await hints();
   return [h.model, h.platform, h.platformVersion, ...(Array.isArray(h.formFactors) ? h.formFactors : [])].filter((x) => typeof x === "string" && x).join(", ").slice(0, 120);
 }
-/** Whether the browser says it's worn on a head. Android's headsets run the phone's Chrome, and may call themselves one. */
-export const saysWorn = async (): Promise<boolean> => { const f = (await hints()).formFactors; return Array.isArray(f) && f.includes("XR"); };
+/** What kind of thing it says it runs on ("Mobile", "Tablet", "Desktop", "XR"), where it does. */
+export const forms = async (): Promise<string[]> => { const f = (await hints()).formFactors; return Array.isArray(f) ? f.filter((x): x is string => typeof x === "string") : []; };
+/** Whether the browser says it's worn on a head. Android's headsets run Chrome, and by its name that's a phone's or a computer's. */
+export const saysWorn = async (): Promise<boolean> => (await forms()).includes("XR");
 
 /** Passthrough (immersive-ar), a virtual room (immersive-vr), both, or neither. Safari on Vision Pro has said yes to passthrough
  *  without having it (bugs.webkit.org 305459), so there it counts as no until somebody has seen it work. */

@@ -6,7 +6,7 @@
 import { readFileSync } from "node:fs";
 import { createServer, request as ask, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./test";
 import { familyTab, finishRound, keepSettings, pairFamily } from "./helpers";
 
 test.use({ serviceWorkers: "allow" });

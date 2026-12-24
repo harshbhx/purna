@@ -7,11 +7,11 @@ import { listen, type Input } from "./pointing";
 /** It opened only when asked for less: without the extras, or without layers. */
 export type Second = "" | "plain" | "layers";
 
-/** The features worth asking for. None is required: everything works without each of them. Only a session that was asked for
- *  layers says whether it can use them. Vision Pro isn't asked to follow the hands: it asks the person a second time for that and
- *  then hides their own hands, for the page to draw, though every press there comes from the eyes and a pinch anyway. */
+/** The features worth asking for. None is required: everything works without each of them. Vision Pro isn't asked to follow the
+ *  hands: it asks the person a second time for that and then hides their own hands, for the page to draw, though every press there
+ *  comes from the eyes and a pinch anyway. */
 function sessionInit(overlay: HTMLElement | null | undefined): XRSessionInit {
-  const optionalFeatures = ["hit-test", ...(followsEyes() ? [] : ["hand-tracking"]), "layers"];
+  const optionalFeatures = ["hit-test", ...(followsEyes() ? [] : ["hand-tracking"]), ...(takesLayers() ? ["layers"] : [])];
   if (!overlay || !mayBeHeld()) return { optionalFeatures };
   return { optionalFeatures: [...optionalFeatures, "dom-overlay"], domOverlay: { root: overlay } };
 }
@@ -77,7 +77,7 @@ export async function present(session: XRSession, own: boolean): Promise<Screen3
     try { await join(renderer, session, layers); } catch (err) { close(); throw err; }
     return { renderer, inputs, close, older: layers ? () => join(renderer, session, (into = false)) : null, again: () => join(renderer, session, into) };
   };
-  const layers = takesLayers(session.enabledFeatures);
+  const layers = takesLayers();
   try { return { ...(await make(layers)), second: "" }; }
   catch (err) {
     // A browser can say it has layers and then not make one. The older way to show a picture works everywhere.

@@ -2,13 +2,13 @@
 
 For the day somebody sees a page that isn't theirs, rounds disappear, the site breaks, or someone comes to harm. Harsh runs Purna, so all of this is his to do. Nobody is on call at night, and the pages say so.
 
-Last gone through: 24 December 2026. Practised that day on a copy: shutting the door, and putting the database back. Never yet on the live site.
+Last gone through: 24 December 2026. Practised that day on a copy: shutting the door, and putting the database back, also after an accident that was itself a deletion. Never yet on the live site.
 
 ## How we'd hear of it
 
 | From | What it tells us |
 |---|---|
-| [The daily look at the live site](https://github.com/harshbhx/purna/actions/workflows/live.yml) | It's down or shut, a page is missing, or its database is empty. GitHub sends an email |
+| [The daily look at the live site](https://github.com/harshbhx/purna/actions/workflows/live.yml) | It's down or shut, a page is missing, its database is empty, or the last build didn't go through. GitHub sends an email |
 | The log: Cloudflare, Workers, `purna-family`, Logs | An error on our side, or too many wrong codes. It goes back 7 days at most |
 | GitHub's secret scanning | A key got into the code. It also refuses a push with a key in it |
 | Somebody who writes to us | A weakness ([what we ask them for](../SECURITY.md)), a page that isn't theirs, a round that's gone |
@@ -17,10 +17,13 @@ Last gone through: 24 December 2026. Practised that day on a copy: shutting the 
 
 1. **Write down the time.** Every deadline below runs from the minute you noticed. Go on writing: what you saw, what you did, when.
 2. **If something private may be leaking, or data is being spoiled, shut the door.** In Cloudflare: Workers, `purna-family`, Settings, Variables, set `SHUT` to `yes`, and deploy. Then set it in [`family/wrangler.toml`](../family/wrangler.toml) as well, because the next push goes by the file.
-   - Nothing is read, saved or watched along any more. The site stays up, and rounds can be played.
-   - Nobody loses a round. What they save waits on their own device for up to 60 days, and is sent once the door is open.
+   - Any word but `no` shuts it, so a phone's "Yes" does too.
+   - Nothing is read, saved, deleted or watched along any more. The site stays up, and rounds can be played.
+   - Nobody loses a round in a browser, on a phone, a computer or a headset. What they save waits on that device for up to 60 days, and is sent once the door is open. Glasses with the Lens keep theirs only until Purna is closed on them.
    - `/api/v1/health` says it isn't well, so the daily look goes on failing until the door is open again.
 3. **Was it the last release?** Go back first, and look for the reason afterwards. In Cloudflare: Workers, `purna-family`, Deployments, the one before, Rollback. It takes seconds. It can't go back to before 24 December 2026, when watching along came. The tables stay as they are, which is fine as long as every migration only adds. Then `git revert` the merge, or the next push brings the mistake back.
+   - A push runs every unit test before it goes live, about five minutes. If that's too long, or a test is in the way that has nothing to do with it, end the first line of the commit's message with `[now]`.
+   - [purna.byharsh.cv/commit.txt](https://purna.byharsh.cv/commit.txt) says which commit is live.
 4. **Did a key get out?** The one for a therapist's link: the family stops the link. A family's invite: only **Delete everything** and a new page help, so tell them. Cloudflare or GitHub: make a new one in the account's settings and delete the old one. There are no keys in this repository, and none to Cloudflare in GitHub.
 5. **Find out what happened, before the log forgets.** From when to when? Which address of the site? How many pages at most? The log holds no IP address, no name and no round. So it often can't say who, and "at most this many" is an honest answer.
 
@@ -31,9 +34,10 @@ Cloudflare can [put the whole database back](https://developers.cloudflare.com/d
 1. Shut the door, as above.
 2. Find the last minute when all was well.
 3. In `family/`, run `npx wrangler login` and `npm run put-back -- before`. It writes down what people have deleted or stopped in the last 30 days.
+   - **Was the deleting itself the accident,** a mistake in our code or somebody with other people's keys? Then that list has it too, and step 6 would delete it all again. Say from which minute it went wrong, and it's left out: `npm run put-back -- before --wrong-from 2027-03-03T10:00:00+05:30`.
 4. Run the command it shows you, with your minute in it. Write down the bookmark it prints. With that, this can be undone.
-5. Run `npm run put-back -- after`. It deletes the same pages, rounds, notes and links again, and checks that they've gone.
-6. If the tables have changed since that minute, run the last build again (Cloudflare, Workers, `purna-family`, Builds, Retry). It applies the missing migrations.
+5. If the tables have changed since that minute, run the last build again (Cloudflare, Workers, `purna-family`, Builds, Retry). It applies the missing migrations, and the next step needs them.
+6. Run `npm run put-back -- after`. It deletes the same pages, rounds, notes and links again, and checks that they've gone.
 7. Open the page of your own family, and look at `/api/v1/health`. Then open the door.
 8. Tell everybody which hours are missing.
 
@@ -43,7 +47,7 @@ If the whole database has been deleted, Cloudflare can bring it back for 7 days 
 
 ### Everybody
 
-We know nobody's address. So we tell them on their page: fill in [`family/web/src/lib/tell-everyone.ts`](../family/web/src/lib/tell-everyone.ts) and push to `main`. About two minutes later it stands above every family's page, every therapist's and the whole site, in the language each is read in. Take it down after 30 days at the earliest, so that somebody who practises once a week has seen it.
+We know nobody's address. So we tell them on their page: fill in [`family/web/src/lib/tell-everyone.ts`](../family/web/src/lib/tell-everyone.ts) and push to `main`. About five minutes later, or two with `[now]` at the end of the commit's first line, it stands above every family's page, every therapist's and the whole site, in the language each is read in. Take it down after 30 days at the earliest, so that somebody who practises once a week has seen it.
 
 Say five things, in plain words: what happened, what may come of it, what we've done, what they can do, and whom to ask. India's rules ask for the same five from May 2027, "through the user account". Here the page is the account.
 

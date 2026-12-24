@@ -13,12 +13,12 @@ import type { Step } from "@/lib/here";
 import { foundWords, locale, presetName, useLang, useT } from "@/lib/i18n";
 import { dizzyHelp, PLAY } from "@/lib/play-text";
 import { useInstall } from "@/lib/install";
-import type { KitName } from "@/lib/kit";
 import { checkHref, startHref } from "@/lib/start";
 import { NOTICED, type NoticedKind, type SessionCard } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useApp } from "./app";
 import { Block, BlockH, Small } from "./block";
+import { Chair, Clock, TIPS } from "./drawn";
 import { TabTitle } from "./frame";
 import { Fit, NoticedPicture } from "./pictures";
 import { WeekFlower } from "./week-flower";
@@ -65,15 +65,18 @@ function ThisWeek({ className }: { className?: string }) {
   const label = w.aria(days.filter((d) => d.lit).map((d) => long(d.date)).join(", "), long(new Date()));
   return (
     <Block on="night" id="week" className={cn("justify-center lg:min-h-[500px]", className)}>
-      <div className="grid flex-1 items-center gap-x-6 gap-y-5 sm:grid-cols-[1fr_1.2fr]">
-        <WeekFlower days={days} name={short} label={label} className="mx-auto max-w-[min(340px,46dvh)] sm:order-2 sm:max-w-[460px]" />
-        <div className="flex h-full flex-col items-start justify-between gap-6">
-          <div>
-            <h2 id="week-h" className="m-0 font-sans text-[19px] font-semibold tracking-normal text-night-muted">{w.h}</h2>
-            <p id="week-line" className="display m-0 mt-2 text-[clamp(34px,4vw,56px)] leading-[1.02] text-balance">{line}</p>
-            <p className="m-0 mt-4 max-w-[32ch] text-[18px] leading-normal text-night-muted">{more}</p>
+      {/* On a wide screen the sentence runs across the top and the flower has the room under it; the button comes straight after the words, so it's on the first screen of a laptop. */}
+      <div className="grid flex-1 items-center gap-x-6 gap-y-5 sm:grid-cols-[1fr_1.2fr] lg:grid-cols-[1fr_1.7fr] lg:grid-rows-[auto_auto_1fr] lg:items-start lg:gap-y-3">
+        <WeekFlower days={days} name={short} label={label} className="mx-auto max-w-[min(340px,46dvh)] sm:order-2 sm:max-w-[460px] lg:col-start-2 lg:row-span-2 lg:row-start-2 lg:mr-0 lg:self-end" />
+        <div className="flex h-full flex-col items-start justify-between gap-6 lg:contents">
+          <div className="lg:contents">
+            <div className="lg:col-span-2 lg:row-start-1">
+              <h2 id="week-h" className="m-0 font-sans text-[19px] font-semibold tracking-normal text-night-muted">{w.h}</h2>
+              <p id="week-line" className="display m-0 mt-2 text-[clamp(34px,4vw,56px)] leading-[1.02] text-balance">{line}</p>
+            </div>
+            <p className="m-0 mt-4 max-w-[32ch] text-[18px] leading-normal text-night-muted lg:col-start-1 lg:row-start-2 lg:mt-1">{more}</p>
           </div>
-          <div className="flex w-full flex-col items-start gap-4">
+          <div className="flex w-full flex-col items-start gap-4 lg:col-start-1 lg:row-start-3 lg:mt-5 lg:[&_a]:whitespace-nowrap">
             {me.plan && (
               <p id="plan-note" className="m-0 flex items-start gap-3 rounded-2xl bg-night-raised px-4 py-3 text-[17px] leading-snug">
                 <Stethoscope aria-hidden="true" className="mt-0.5 size-[21px] shrink-0 text-marigold" />{asked ? t.check.planned : t.planSet(presetName(me.plan.preset, lang), me.plan.hintDelayS)}
@@ -174,17 +177,16 @@ function Noticed({ className }: { className?: string }) {
   );
 }
 
-/** Kessler Foundation's advice for families, one piece a day, each with a thing from the table beside it. */
-const PICTURES: KitName[] = ["drawing", "daisy", "glasses", "phone", "mug", "book"];
+/** Kessler Foundation's advice for families, one piece a day, each with its thing beside it (TIPS). */
 function SmallThing({ className }: { className?: string }) {
   const t = useT(), { t: site } = useSite(), tips = site.families.help;
-  const [turn, setTurn] = useState(0), today = Math.floor(dateOf(dayKey(new Date())).getTime() / 86400000), i = (today + turn) % tips.length;
+  const [turn, setTurn] = useState(0), today = Math.floor(dateOf(dayKey(new Date())).getTime() / 86400000), i = (today + turn) % tips.length, thing = TIPS[i], drawn = "float-right mb-3 ml-5 w-[104px] sm:ml-8 sm:w-[172px]";
   return (
     <Block on="marigold" id="tip" className={cn("justify-between gap-6", className)}>
       <div aria-live="polite" className="flow-root">
-        <Fit key={i} name={PICTURES[i]} h={168} className="float-right mb-3 ml-5 w-[112px] max-sm:[--h:108px] sm:ml-8 sm:w-[190px]" />
+        {thing === "chair" ? <Chair className={drawn} /> : thing === "clock" ? <Clock className={drawn} /> : <Fit key={i} name={thing} h={168} className="float-right mb-3 ml-5 w-[112px] max-sm:[--h:108px] sm:ml-8 sm:w-[190px]" />}
         <h2 id="tip-h" className="m-0 font-sans text-[19px] leading-snug font-semibold tracking-normal">{t.tip.h}</h2>
-        <p className="display m-0 mt-3 text-[clamp(29px,3.1vw,42px)] leading-[1.05]">{tips[i].t}</p>
+        <p className="display m-0 mt-3 text-[clamp(29px,3.1vw,42px)] leading-[1.05] text-balance">{tips[i].t}</p>
         <p className="m-0 mt-3 max-w-[46ch] text-[19px] leading-normal">{tips[i].b}</p>
       </div>
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2">

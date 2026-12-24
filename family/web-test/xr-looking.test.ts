@@ -32,6 +32,13 @@ describe("look and hold", () => {
     expect(l.on).toBe(true);
   });
 
+  it("also where the first thing in the evening room is the lesson, and there's nothing on the shelf to look at yet", () => {
+    const lesson: Omit<Moment, "any" | "eyes" | "head"> = { screen: "learn", since: 0, own: false, buttons: false };
+    expect(pass(new Looking(false), 0, 1, { ...lesson, ...CARDBOARD })).toEqual([[0, "only"]]);
+    expect(pass(new Looking(false), 0, 5, { ...lesson, ...NOTHING })).toEqual([[4, "unseen"]]);
+    expect(pass(new Looking(false), 0, 12, { ...lesson, ...HANDS })).toEqual([[10, "slow"]]);
+  });
+
   it("stays for whoever chose it in the settings", () => {
     const l = new Looking(true);
     expect(l.touched(3)).toBe(false);

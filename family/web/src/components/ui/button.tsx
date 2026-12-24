@@ -4,7 +4,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full text-[17px] font-semibold no-underline transition-[background-color,color,border-color,transform,box-shadow] duration-200 ease-out-soft outline-none select-none focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 active:scale-[0.975] [&_svg]:pointer-events-none [&_svg]:size-[18px] [&_svg]:shrink-0",
+  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full text-[17px] font-semibold no-underline transition-[background-color,color,border-color,transform,box-shadow] duration-200 ease-out-soft outline-none select-none focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 active:scale-[0.975] tiny:h-auto tiny:min-h-12 tiny:shrink tiny:py-2 tiny:whitespace-normal [&_svg]:pointer-events-none [&_svg]:size-[18px] [&_svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -20,12 +20,13 @@ const buttonVariants = cva(
         link: "h-auto px-0 text-link underline underline-offset-4 hover:no-underline",
       },
       size: {
-        default: "h-11 px-5",
-        sm: "h-9 px-4 text-[15px]",
+        // 48 px is what a thumb needs (WCAG asks for 24, the phone makers for 44 to 48).
+        default: "h-12 px-5.5",
+        sm: "h-11 px-4.5 text-[16px]",
         // The two big ones wrap rather than spill: the same label can be twice as long in French.
         lg: "min-h-[52px] max-w-full shrink px-7 py-2 text-center text-[18px] leading-tight whitespace-normal",
         xl: "min-h-[62px] max-w-full shrink px-9 py-2.5 text-center text-[20px] leading-tight whitespace-normal",
-        icon: "size-11",
+        icon: "size-12",
       },
     },
     defaultVariants: { variant: "default", size: "default" },
