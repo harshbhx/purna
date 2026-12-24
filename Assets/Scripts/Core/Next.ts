@@ -122,7 +122,8 @@ function suggestLevel(recentNewestFirst: SessionBrief[]): NextStep {
   const prev = recentNewestFirst[1];
   const sameSetup = !!prev && prev.preset === last.preset && delayIndex(prev.hintDelayS) === d;
 
-  if (sameSetup && clean(last) && clean(prev)) {
+  // One that felt tired or dizzy doesn't count towards a harder one, however much was found.
+  if (sameSetup && clean(last) && clean(prev) && prev.comfort !== "tired" && prev.comfort !== "dizzy") {
     if (p < PRESET_ORDER.length - 1) {
       const next = PRESET_ORDER[p + 1];
       return { preset: next, hintDelayS: HINT_DELAYS[d], change: "harder", reason: `Everything found without hints, twice in a row. Try ${NAME[next]}.` };
