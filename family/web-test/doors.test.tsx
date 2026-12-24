@@ -130,3 +130,19 @@ describe("a page that was made, and the answer got lost", () => {
     expect(pages.has(key)).toBe(true);
   });
 });
+
+describe("the only key there is", () => {
+  it("goes along to the family's page in a browser that keeps nothing, and the next round goes on the same page", async () => {
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new DOMException("blocked", "SecurityError"); });
+    const card = render(<SaveCard session={round("a")} t={t} />);
+    fireEvent.change(screen.getByLabelText(t.saveName), { target: { value: "Lata" } });
+    await press(screen.getByRole("button", { name: t.keep }));
+    await waitFor(() => expect(id("save-done")).toBeTruthy());
+    const [key] = pages.keys();
+    expect(screen.getByRole("link", { name: t.open }).getAttribute("href")).toBe(`/family#k=${key}`);
+    card.unmount();
+    render(<SaveCard session={round("b")} t={t} />);
+    await press(await screen.findByRole("button", { name: t.saveTo("Lata") }));
+    await waitFor(() => expect(all()).toEqual([["Lata", 2]]));
+  });
+});

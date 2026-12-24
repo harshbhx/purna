@@ -15,7 +15,7 @@ import { SiteFrame, useSite } from "@/components/site/site";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { ApiError, api, clearKey, getKey, onDevice, setKey } from "@/lib/api";
+import { ApiError, api, clearKey, getKey, keepsKey, onDevice, setKey } from "@/lib/api";
 import { usePlace } from "@/lib/family-place";
 import { forgetHere } from "@/lib/here";
 import { STRINGS } from "@/lib/i18n";
@@ -72,7 +72,7 @@ export function Family() {
   // The key of a link waits in `invite` until it's clear what this device does with it. `key` opens the page that's here.
   const [invite, setInvite] = useState(takeInvite), [key, setFamilyKey] = useState(getKey);
   /** False when this browser won't keep the key: then its page is open for this visit alone. */
-  const [kept, setKept] = useState(true);
+  const [kept, setKept] = useState(keepsKey);
   const [place, go] = usePlace();
   const [view, setView] = useState<View>(() => (place.demo || key || invite ? { kind: "loading" } : { kind: "code" }));
   const [flash, setFlash] = useState<{ kind: "success" | "danger"; is: "signedOut" | "deleted" | "keyGone" } | null>(null);
@@ -105,7 +105,7 @@ export function Family() {
 
   /** Opens the page of a key. If it takes another's place, what was kept here for that page goes with it. */
   const enter = useCallback((k: string, me: Answer = "away") => {
-    const before = getKey(), took = before === k || setKey(k);
+    const before = getKey(), took = (before === k && keepsKey()) || setKey(k);
     if (took && before && before !== k) forgetHere();
     full.current.clear();
     answered.current = typeof me === "string" ? null : { key: k, me };
