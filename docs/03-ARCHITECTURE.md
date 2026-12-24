@@ -309,7 +309,7 @@ Field definitions:
 - `settings.side` (optional; older builds leave it out, meaning `"L"`): the neglected side, `"L"` | `"R"`. Hints, the beam and the warm-up point there; every measure below is the same either way, so left and right sessions compare directly. The summary's last clause names the turn toward that side.
 - `settings.theme` (optional; absent means `"lamps"`): what sits on the table, `"lamps"` | `"flowers"` | `"cups"` | `"apples"` | `"biscuits"`. Only the look changes: chipped lamps and cups, daisies with torn petals, bitten apples and biscuits, with the gap on the left or right exactly as before.
 - `settings.check` (optional; only on a check): the table it was on, `"A"` to `"D"`. Then `preset` is `"dense"`, `theme` is `"lamps"`, and every hint count is 0: the validator refuses a check with a hint in it. Two checks can be compared as they stand; a check and a round of practice can't, so the pages keep them apart (`checksOf` and `practiceOf` in `lib/checks.ts`).
-- `events[].r`: `lit` | `chipped` | `revisit`. `t` = seconds since that task started.
+- `events[].r`: `lit` | `chipped` | `revisit` (one that was pressed before, whole or broken). `revisits` counts only the whole ones; until 24 December 2026 it counted both, and `wentBack` (Core `Metrics.ts`) reads either. `t` = seconds since that task started.
 - `leftHits/rightHits`: lit whole diyas per side; `*Total`: whole diyas per side.
 - `fpChipLeft/Right`: chipped diyas pinched, by the side the **gap** is on (object-centred).
 - `egoAsym = (rightHits − leftHits) / (leftHits + rightHits)`, 0 if no hits. Positive = right bias.

@@ -6,11 +6,13 @@ import type { PlayText } from "../play-text";
 import type { XrTestText } from "../xr-test-text";
 import type { XrText } from "../xr-text";
 import type { Dict } from "./en";
-import { plural, side, turnOf } from "./say";
+import { plural, repeats, side, turnOf } from "./say";
 
 /** तीन, for a number of days, rounds or questions. */
 const WORDS = ["कोई", "एक", "दो", "तीन", "चार", "पाँच", "छह", "सात"];
 const times = (n: number) => (n <= 2 ? `${WORDS[n]} बार` : `${n} बार`);
+/** Broken ones, pressed again. */
+const touchedAgain = (n: number) => `और ${times(n)} दोबारा छुआ`;
 /** The side, before तरफ़: बाईं तरफ़, दाईं तरफ़. */
 const to = (s: "L" | "R") => side(s, "बाईं", "दाईं");
 
@@ -184,9 +186,9 @@ export const family: Dict = {
 export const grammar: Grammar = {
   preset: { easy: "आसान", standard: "सामान्य", hard: "मुश्किल", dense: "भरी हुई मेज़", challenge: "चुनौती" },
   lines: (s, right) => {
-    const n = s.near, deg = turnOf(s, right), way = to(right ? "R" : "L"), gap = (k: number, at: string) => (k ? [`${k} ${at} तरफ़ से ${plural(k, "टूटा", "टूटे")}`] : []);
-    const broken = [...gap(n.fpChipLeft, "बाईं"), ...gap(n.fpChipRight, "दाईं")];
-    const path = [n.crossings ? `${times(n.crossings)} कटा` : "", n.revisits ? `पहले मिल चुके ${n.revisits} पर फिर गए` : ""].filter(Boolean).join(", ");
+    const n = s.near, { back, again } = repeats(s), deg = turnOf(s, right), way = to(right ? "R" : "L"), gap = (k: number, at: string) => (k ? [`${k} ${at} तरफ़ से ${plural(k, "टूटा", "टूटे")}`] : []);
+    const broken = [...gap(n.fpChipLeft, "बाईं"), ...gap(n.fpChipRight, "दाईं"), ...(again ? [touchedAgain(again)] : [])];
+    const path = [n.crossings ? `${times(n.crossings)} कटा` : "", back ? `पहले मिल चुके ${back} पर फिर गए` : ""].filter(Boolean).join(", ");
     return [
       { label: "बाईं और दाईं तरफ़", value: `बाईं तरफ़ ${n.leftTotal} में से ${n.leftHits}, दाईं तरफ़ ${n.rightTotal} में से ${n.rightHits}` },
       { label: "टूटे हुए, जो छू लिए", value: broken.length ? broken.join(", ") : "कोई नहीं" },
@@ -195,11 +197,11 @@ export const grammar: Grammar = {
     ];
   },
   rows: (s, right) => {
-    const n = s.near, m = family.measures, deg = turnOf(s, right), way = to(right ? "R" : "L");
+    const n = s.near, { back, again } = repeats(s), m = family.measures, deg = turnOf(s, right), way = to(right ? "R" : "L");
     return [
       { label: m.sides, value: `बाईं ${n.leftHits}/${n.leftTotal}, दाईं ${n.rightHits}/${n.rightTotal}` },
-      { label: m.chipped, value: n.fpChipLeft + n.fpChipRight === 0 ? "कोई नहीं" : `बाईं तरफ़ से टूटे ${n.fpChipLeft}, दाईं तरफ़ से टूटे ${n.fpChipRight}` },
-      { label: m.order, value: n.bestR === null ? "इतने कम कि कुछ कह नहीं सकते" : `क्रम ${n.bestR.toFixed(2)}, रास्ता ${n.crossings} बार कटा, ${n.revisits} बार वापस गए` },
+      { label: m.chipped, value: n.fpChipLeft + n.fpChipRight === 0 ? "कोई नहीं" : `बाईं तरफ़ से टूटे ${n.fpChipLeft}, दाईं तरफ़ से टूटे ${n.fpChipRight}${again ? `, ${touchedAgain(again)}` : ""}` },
+      { label: m.order, value: n.bestR === null ? "इतने कम कि कुछ कह नहीं सकते" : `क्रम ${n.bestR.toFixed(2)}, रास्ता ${n.crossings} बार कटा, ${back} बार वापस गए` },
       { label: m.head, value: deg > 0 ? `${way} तरफ़ ${deg}° तक` : `${way} तरफ़ नहीं मुड़े` },
     ];
   },

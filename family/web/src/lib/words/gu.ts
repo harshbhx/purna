@@ -7,11 +7,13 @@ import type { PlayText } from "../play-text";
 import type { XrTestText } from "../xr-test-text";
 import type { XrText } from "../xr-text";
 import type { Dict } from "./en";
-import { plural, side, turnOf } from "./say";
+import { plural, repeats, side, turnOf } from "./say";
 
 /** ત્રણ, for a number of days, rounds or questions. */
 const WORDS = ["એકેય", "એક", "બે", "ત્રણ", "ચાર", "પાંચ", "છ", "સાત"];
 const times = (n: number) => (n <= 2 ? `${WORDS[n]} વાર` : `${n} વાર`);
+/** Broken ones, pressed again. */
+const touchedAgain = (n: number) => `અને ${times(n)} ફરી અડ્યા`;
 /** The side, before બાજુ: ડાબી બાજુ, જમણી બાજુ. */
 const to = (s: "L" | "R") => side(s, "ડાબી", "જમણી");
 /** મળ્યું for one, મળ્યાં for more. */
@@ -187,9 +189,9 @@ export const family: Dict = {
 export const grammar: Grammar = {
   preset: { easy: "સહેલું", standard: "સામાન્ય", hard: "અઘરું", dense: "ભરેલું ટેબલ", challenge: "પડકાર" },
   lines: (s, right) => {
-    const n = s.near, deg = turnOf(s, right), way = to(right ? "R" : "L"), gap = (k: number, at: string) => (k ? [`${k} ${at} બાજુથી ${plural(k, "તૂટેલું", "તૂટેલાં")}`] : []);
-    const broken = [...gap(n.fpChipLeft, "ડાબી"), ...gap(n.fpChipRight, "જમણી")];
-    const path = [n.crossings ? `${times(n.crossings)} પોતાને કાપ્યો` : "", n.revisits ? `પહેલાં મળી ગયેલાં ${n.revisits} પર ફરી ગયા` : ""].filter(Boolean).join(", ");
+    const n = s.near, { back, again } = repeats(s), deg = turnOf(s, right), way = to(right ? "R" : "L"), gap = (k: number, at: string) => (k ? [`${k} ${at} બાજુથી ${plural(k, "તૂટેલું", "તૂટેલાં")}`] : []);
+    const broken = [...gap(n.fpChipLeft, "ડાબી"), ...gap(n.fpChipRight, "જમણી"), ...(again ? [touchedAgain(again)] : [])];
+    const path = [n.crossings ? `${times(n.crossings)} પોતાને કાપ્યો` : "", back ? `પહેલાં મળી ગયેલાં ${back} પર ફરી ગયા` : ""].filter(Boolean).join(", ");
     return [
       { label: "ડાબી અને જમણી બાજુ", value: `ડાબી બાજુ ${n.leftTotal}માંથી ${n.leftHits}, જમણી બાજુ ${n.rightTotal}માંથી ${n.rightHits}` },
       { label: "તૂટેલાં, જેને અડ્યા", value: broken.length ? broken.join(", ") : "એકેય નહીં" },
@@ -198,11 +200,11 @@ export const grammar: Grammar = {
     ];
   },
   rows: (s, right) => {
-    const n = s.near, m = family.measures, deg = turnOf(s, right), way = to(right ? "R" : "L");
+    const n = s.near, { back, again } = repeats(s), m = family.measures, deg = turnOf(s, right), way = to(right ? "R" : "L");
     return [
       { label: m.sides, value: `ડાબી ${n.leftHits}/${n.leftTotal}, જમણી ${n.rightHits}/${n.rightTotal}` },
-      { label: m.chipped, value: n.fpChipLeft + n.fpChipRight === 0 ? "એકેય નહીં" : `ડાબી બાજુથી તૂટેલાં ${n.fpChipLeft}, જમણી બાજુથી તૂટેલાં ${n.fpChipRight}` },
-      { label: m.order, value: n.bestR === null ? "એટલાં ઓછાં કે કંઈ કહી ન શકાય" : `ક્રમ ${n.bestR.toFixed(2)}, રસ્તાએ ${n.crossings} વાર પોતાને કાપ્યો, ${n.revisits} વાર પાછા ગયા` },
+      { label: m.chipped, value: n.fpChipLeft + n.fpChipRight === 0 ? "એકેય નહીં" : `ડાબી બાજુથી તૂટેલાં ${n.fpChipLeft}, જમણી બાજુથી તૂટેલાં ${n.fpChipRight}${again ? `, ${touchedAgain(again)}` : ""}` },
+      { label: m.order, value: n.bestR === null ? "એટલાં ઓછાં કે કંઈ કહી ન શકાય" : `ક્રમ ${n.bestR.toFixed(2)}, રસ્તાએ ${n.crossings} વાર પોતાને કાપ્યો, ${back} વાર પાછા ગયા` },
       { label: m.head, value: deg > 0 ? `${way} બાજુ ${deg}° સુધી` : `${way} બાજુ ફર્યા નહીં` },
     ];
   },

@@ -29,6 +29,13 @@ describe("the search player", () => {
     expect(clock().getAttribute("aria-valuetext")).toMatch(/^\d+ seconds\. .+: Stopped by hand\. .+: Stopped by hand at 52 s$/);
   });
 
+  it("has room for the five minutes of a check: a minute between the numbers under it", () => {
+    const check = { ...latest, sessionId: "s_long", settings: { ...latest.settings, check: "A" as const }, near: { ...latest.near, endedBy: "timeout" as const } };
+    render(<Page sessions={[check]} also={null} />);
+    expect(clock().max).toBe("300");
+    expect([...clock().parentElement!.querySelectorAll("[aria-hidden] > span")].map((x) => x.textContent)).toEqual(["0 s", "60", "120", "180", "240", "300 s"]);
+  });
+
   it("goes a moment at a time with the buttons and the arrow keys, and to either end", () => {
     render(<Page also={null} />);
     const moments = searchTime(latest).moments;

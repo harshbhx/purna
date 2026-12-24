@@ -77,7 +77,7 @@ describe("PurnaEngine phases", () => {
     expect(e.litIds("near")).toEqual([w.id]);
     const r = e.report(ISO, "s_d");
     expect(r.near.events.map((x) => x.r)).toEqual(["lit", "revisit", "chipped", "revisit"]);
-    expect(r.near.revisits).toBe(2);
+    expect(r.near.revisits).toBe(1);                                 // only the found one: a broken one that's pressed again never lit
   });
 
   it("hints fire through tick and reach the report", () => {

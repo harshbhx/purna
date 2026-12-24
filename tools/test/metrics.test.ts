@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { centreOfCancellation, fieldResult, headStats, PinchEvent } from "../../Assets/Scripts/Core/Metrics";
+import { brokenAgain, centreOfCancellation, fieldResult, headStats, PinchEvent, wentBack } from "../../Assets/Scripts/Core/Metrics";
 import { Item, NEAR_FIELD } from "../../Assets/Scripts/Core/PurnaTypes";
 
 function item(id: number, x: number, u: number, kind: "whole" | "chipped", chip: "L" | "R" | null): Item {
@@ -54,7 +54,11 @@ describe("fieldResult", () => {
     expect(r.fpChipLeft).toBe(2);
     expect(r.fpChipRight).toBe(1);
     expect(r.alloAsym).toBe(1);
-    expect(r.revisits).toBe(2);
+    // One found was touched again. The broken one pressed twice never lit, so nobody went back to it.
+    expect([r.revisits, wentBack(r), brokenAgain(r)]).toEqual([1, 1, 1]);
+    // Rounds from before that was kept apart counted both.
+    expect(wentBack({ ...r, revisits: 2 })).toBe(1);
+    expect([wentBack({ revisits: 3 }), brokenAgain({})]).toEqual([3, 0]);
   });
 
   it("time to find by column uses the time since the previous find", () => {

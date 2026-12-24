@@ -6,7 +6,7 @@ import type { PlayText } from "../play-text";
 import type { XrTestText } from "../xr-test-text";
 import type { XrText } from "../xr-text";
 import type { Dict } from "./en";
-import { side, turnOf } from "./say";
+import { repeats, side, turnOf } from "./say";
 
 /** « trois », for a number of days, rounds or questions. */
 const WORDS = ["aucun", "un", "deux", "trois", "quatre", "cinq", "six", "sept"];
@@ -14,6 +14,8 @@ const Up = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 /** In French, nought and one are both singular. */
 const count = (n: number, one: string, more: string) => (n < 2 ? one : more);
 const times = (n: number) => (n === 1 ? "une fois" : n === 2 ? "deux fois" : `${n} fois`);
+/** Broken ones, pressed again. */
+const touchedAgain = (broken: number, n: number) => `${count(broken, "touché", "touchés")} de nouveau ${times(n)}`;
 /** « de Papa », « d’Ana ». */
 const de = (name: string) => (/^(?:[aeiouàâäéèêëîïôöùûüœæ]|h[eéèêiîoôuy]|yv)/i.test(name) ? `d’${name}` : `de ${name}`);
 
@@ -187,9 +189,9 @@ export const family: Dict = {
 export const grammar: Grammar = {
   preset: { easy: "Facile", standard: "Normal", hard: "Difficile", dense: "Chargé", challenge: "Défi" },
   lines: (s, right) => {
-    const n = s.near, deg = turnOf(s, right), to = right ? "droite" : "gauche", gap = (k: number, at: string) => (k ? [`${k} ${count(k, "cassé", "cassés")} à ${at}`] : []);
-    const broken = [...gap(n.fpChipLeft, "gauche"), ...gap(n.fpChipRight, "droite")];
-    const path = [n.crossings ? `se croise ${times(n.crossings)}` : "", n.revisits ? `revient sur ${n.revisits} ${count(n.revisits, "objet déjà trouvé", "objets déjà trouvés")}` : ""].filter(Boolean).join(", ");
+    const n = s.near, { back, again } = repeats(s), deg = turnOf(s, right), to = right ? "droite" : "gauche", gap = (k: number, at: string) => (k ? [`${k} ${count(k, "cassé", "cassés")} à ${at}`] : []);
+    const broken = [...gap(n.fpChipLeft, "gauche"), ...gap(n.fpChipRight, "droite"), ...(again ? [touchedAgain(n.fpChipLeft + n.fpChipRight, again)] : [])];
+    const path = [n.crossings ? `se croise ${times(n.crossings)}` : "", back ? `revient sur ${back} ${count(back, "objet déjà trouvé", "objets déjà trouvés")}` : ""].filter(Boolean).join(", ");
     return [
       { label: "Gauche et droite", value: `${n.leftHits} sur ${n.leftTotal} à gauche, ${n.rightHits} sur ${n.rightTotal} à droite` },
       { label: "Objets cassés touchés", value: broken.length ? broken.join(", ") : "Aucun" },
@@ -198,11 +200,11 @@ export const grammar: Grammar = {
     ];
   },
   rows: (s, right) => {
-    const n = s.near, m = family.measures, deg = turnOf(s, right), to = right ? "droite" : "gauche";
+    const n = s.near, { back, again } = repeats(s), m = family.measures, deg = turnOf(s, right), to = right ? "droite" : "gauche";
     return [
       { label: m.sides, value: `Gauche ${n.leftHits}/${n.leftTotal}, droite ${n.rightHits}/${n.rightTotal}` },
-      { label: m.chipped, value: n.fpChipLeft + n.fpChipRight === 0 ? "Aucun" : `Cassés à gauche : ${n.fpChipLeft}, cassés à droite : ${n.fpChipRight}` },
-      { label: m.order, value: n.bestR === null ? "Trop court pour le dire" : `Ordre ${n.bestR.toFixed(2).replace(".", ",")}, ${n.crossings} ${count(n.crossings, "croisement", "croisements")}, ${n.revisits} ${count(n.revisits, "retour", "retours")}` },
+      { label: m.chipped, value: n.fpChipLeft + n.fpChipRight === 0 ? "Aucun" : `Cassés à gauche : ${n.fpChipLeft}, cassés à droite : ${n.fpChipRight}${again ? `, ${touchedAgain(n.fpChipLeft + n.fpChipRight, again)}` : ""}` },
+      { label: m.order, value: n.bestR === null ? "Trop court pour le dire" : `Ordre ${n.bestR.toFixed(2).replace(".", ",")}, ${n.crossings} ${count(n.crossings, "croisement", "croisements")}, ${back} ${count(back, "retour", "retours")}` },
       { label: m.head, value: deg > 0 ? `Jusqu’à ${deg}° vers la ${to}` : `Jamais vers la ${to}` },
     ];
   },

@@ -6,6 +6,7 @@
 import { sessionSide } from "./session";
 import type { SessionJson } from "./types";
 import { CueTracker } from "../../../../Assets/Scripts/Core/CueEngine";
+import { CHECK_LIMIT_S } from "../../../../Assets/Scripts/Core/PurnaTypes";
 
 export interface Moment {
   /** Seconds into the round. */
@@ -18,6 +19,8 @@ export interface Moment {
   cued?: boolean;
   /** Broken, touched right after and right next to a find: maybe the hand, not attention. */
   slip?: boolean;
+  /** A hint that was the bell from straight ahead, with no light and no side (Settings.alertTone). */
+  centre?: boolean;
 }
 export interface SearchTime {
   moments: Moment[];
@@ -27,7 +30,7 @@ export interface SearchTime {
   allHints: boolean;
 }
 
-/** The table's time limit (s): Core's nearS, which no setting changes. */
+/** The table's time limit (s): Core's nearS, which no setting changes. A check has its own. */
 export const ROUND_S = 90;
 /** How far the engine's clock and the one here can differ (s). */
 const SLACK = 0.15;
@@ -38,7 +41,7 @@ function hintsOf(s: SessionJson): { moments: Moment[]; all: boolean } {
   if (c.hint1 + c.hint2 === 0) return { moments: [], all: true };
   if (s.far || !s.near.cuedFinds) return { moments: first, all: false };       // hints on the far board are in the same count
   const where = new Map(s.near.items.map((i) => [i.id, i]));
-  const run = new CueTracker(set.hintDelayS, set.beamStart, side, { adaptive: !!set.adaptiveDelay, light: set.cueMode !== "sound" });
+  const run = new CueTracker(set.hintDelayS, set.beamStart, side, { adaptive: !!set.adaptiveDelay, light: set.cueMode !== "sound", alertEvery: set.alertTone && set.cueMode !== "light" ? 2 : 0 });
   let dark = s.near.items.filter((i) => i.kind === "whole" && i.side === side).length, last = 0;
   const out: Moment[] = [];
   run.startTask(0);
@@ -46,7 +49,7 @@ function hintsOf(s: SessionJson): { moments: Moment[]; all: boolean } {
     const wait = run.currentDelayS, one = last + wait, two = last + 2 * wait;
     const came = hinted ?? (c.hint1 > run.hint1Count && dark > 0 && one <= until + SLACK);
     if (!came || run.update(one + 0.001, dark) !== "hint1") return;
-    out.push({ t: Math.min(one, until), kind: "hint" });
+    out.push({ t: Math.min(one, until), kind: "hint", ...(run.lastHintCentre ? { centre: true } : {}) });
     if (two <= until && c.hint2 > run.hint2Count && run.update(two + 0.001, dark) === "hint2") out.push({ t: two, kind: "sweep" });
   };
   for (const e of s.near.events) {
@@ -73,17 +76,18 @@ export function searchTime(s: SessionJson): SearchTime {
   const moments = [...touched, ...hints.moments].sort((a, b) => a.t - b.t), last = moments[moments.length - 1]?.t ?? 0;
   // With a warm-up or a far board in the same round, the table's own length isn't kept, except when time ran out or everything was found.
   const alone = !s.settings.bisect && !s.settings.drift && !s.far;
-  const ended = s.near.endedBy === "timeout" ? Math.max(ROUND_S, last) : s.near.endedBy === "complete" ? touched.filter((m) => m.kind === "found").pop()?.t ?? last : alone ? Math.max(s.durationS, last) : null;
+  const ended = s.near.endedBy === "timeout" ? Math.max(s.settings.check ? CHECK_LIMIT_S : ROUND_S, last) : s.near.endedBy === "complete" ? touched.filter((m) => m.kind === "found").pop()?.t ?? last : alone ? Math.max(s.durationS, last) : null;
   return { moments, length: ended ?? last, ended, allHints: hints.all };
 }
 
 /** What a moment was, in a few words, for the step list and for screen readers. */
 export function momentWords(m: Moment, s: SessionJson): string {
   const side = sessionSide(s) === "R" ? "right" : "left", mode = s.settings.cueMode ?? "both";
+  if (m.centre) return "The bell, from straight ahead";
   if (m.kind === "hint") return mode === "sound" ? `The bell, from the ${side}` : mode === "light" ? `The light, from the ${side}` : `The bell and the light, from the ${side}`;
   if (m.kind === "sweep") return mode === "sound" ? "The bell again" : `The light sweeps from the ${side}`;
   const it = s.near.items.find((i) => i.id === m.id), at = it ? `${it.x < 0 ? "left" : "right"}, ${it.u < 0 ? "far side" : "near side"}` : "";
   if (m.kind === "found") return `Found number ${m.n} (${at})${m.cued ? ", after a hint" : ""}`;
-  if (m.kind === "again") return `Went back to one already found (${at})`;
+  if (m.kind === "again") return `${it?.kind === "chipped" ? "Pressed the same broken one again" : "Went back to one already found"} (${at})`;
   return `Touched one broken on its ${it?.chip === "R" ? "right" : "left"} (${at})${m.slip ? ", maybe a slip of the hand" : ""}`;
 }

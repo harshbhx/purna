@@ -38,6 +38,7 @@ export interface FieldResult {
   rightTotal: number;
   fpChipLeft: number;
   fpChipRight: number;
+  /** Touches on ones already found. Rounds from before 24 Dec 2026 counted a second press on a broken one too: read `wentBack`. */
   revisits: number;
   egoAsym: number;
   alloAsym: number;
@@ -117,6 +118,25 @@ export function absoluteCoc(coc: number | null): number | null {
   return coc === null ? null : round3(Math.abs(coc));
 }
 
+/** What `brokenAgain` and `wentBack` read of a round. Not every record has all of it. */
+interface Pressed { items?: { id: number; kind: string }[]; events?: { id: number; r: string }[] }
+
+/**
+ * Presses on a broken one that had been pressed before. It never lights, so whoever takes it for whole may try again: that's close
+ * to the opposite of going back to one that was found, and it's told apart from it.
+ */
+export function brokenAgain(n: Pressed): number {
+  const broken: { [id: number]: boolean } = {};
+  for (const it of n.items || []) if (it.kind === "chipped") broken[it.id] = true;
+  return (n.events || []).filter((e) => e.r === "revisit" && broken[e.id]).length;
+}
+
+/** Touches on ones already found, in older rounds too: those counted both kinds in `revisits`. */
+export function wentBack(n: Pressed & { revisits: number }): number {
+  const both = (n.events || []).filter((e) => e.r === "revisit").length;
+  return n.revisits - (n.revisits === both ? brokenAgain(n) : 0);
+}
+
 export function fieldResult(field: Field, items: Item[], events: PinchEvent[], endedBy: EndedBy): FieldResult {
   const map = byId(items);
   const lit: Item[] = [];
@@ -141,7 +161,7 @@ export function fieldResult(field: Field, items: Item[], events: PinchEvent[], e
       chippedSeen[it.id] = true;
       if (it.chip === "L") fpL++;
       else if (it.chip === "R") fpR++;
-    } else if (e.r === "revisit") {
+    } else if (e.r === "revisit" && it.kind === "whole") {
       revisits++;
     }
   }

@@ -8,7 +8,7 @@ import { practiceOf } from "./checks";
 import { fmtDate, titleCase } from "./format";
 import { playedOn, sessionSide, toCard } from "./session";
 import type { SessionJson } from "./types";
-import { searchStart, thirdOf } from "../../../../Assets/Scripts/Core/Metrics";
+import { searchStart, thirdOf, wentBack } from "../../../../Assets/Scripts/Core/Metrics";
 import { NEAR_FIELD } from "../../../../Assets/Scripts/Core/PurnaTypes";
 import { foundBeforeHint } from "../../../../Assets/Scripts/Core/Report";
 
@@ -218,8 +218,8 @@ export function findings(every: SessionJson[]): Finding[] {
       read: "Worth checking that the task is clear, and that they can see the gaps.", rule: "Shown when at least 6 broken ones were touched and neither side of the gap stands out.", term: "broken-lamp", round: most(ss, (s) => s.near.fpChipLeft + s.near.fpChipRight), picture: { kind: "gaps", left: gl, right: gr },
     });
 
-    const back = sum(ss.map((s) => s.near.revisits));
-    if (back >= 2 * n) add({ id: "back", group: "search", title: "Goes back to ones already found", numbers: `${back} times in ${last(n)}.`, rule: `Shown when ones already found were touched again at least twice a round on average, over the last ${RECENT} rounds.`, term: "revisit", round: most(ss, (s) => s.near.revisits) });
+    const back = sum(ss.map((s) => wentBack(s.near)));
+    if (back >= 2 * n) add({ id: "back", group: "search", title: "Goes back to ones already found", numbers: `${back} times in ${last(n)}.`, rule: `Shown when ones already found were touched again at least twice a round on average, over the last ${RECENT} rounds.`, term: "revisit", round: most(ss, (s) => wentBack(s.near)) });
   }
 
   // Line halving isn't in every round, so it looks further back.

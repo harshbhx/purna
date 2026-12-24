@@ -5,7 +5,7 @@ import type { PlayText } from "../play-text";
 import type { XrTestText } from "../xr-test-text";
 import type { XrText } from "../xr-text";
 import type { Dict } from "./en";
-import { plural, side, turnOf } from "./say";
+import { plural, repeats, side, turnOf } from "./say";
 
 /** "quatro": for days (dois dias), and for rounds and questions (duas rodadas). */
 const DAYS = ["nenhum", "um", "dois", "três", "quatro", "cinco", "seis", "sete"];
@@ -180,13 +180,15 @@ export const family: Dict = {
 };
 
 const times = (n: number) => (n === 1 ? "uma vez" : n === 2 ? "duas vezes" : `${n} vezes`);
+/** Broken ones, pressed again. */
+const touchedAgain = (n: number) => `e tocou de novo ${times(n)}`;
 
 export const grammar: Grammar = {
   preset: { easy: "Fácil", standard: "Normal", hard: "Difícil", dense: "Denso", challenge: "Desafio" },
   lines: (s, right) => {
-    const n = s.near, deg = turnOf(s, right), where = right ? "direita" : "esquerda", gap = (k: number, at: string) => (k ? [`${k} com a falha à ${at}`] : []);
-    const broken = [...gap(n.fpChipLeft, "esquerda"), ...gap(n.fpChipRight, "direita")];
-    const crossed = n.crossings ? `Cruzou o próprio caminho ${times(n.crossings)}` : "", back = n.revisits ? `${crossed ? "voltou" : "Voltou"} a ${n.revisits} que já tinha encontrado` : "";
+    const n = s.near, { back: found, again } = repeats(s), deg = turnOf(s, right), where = right ? "direita" : "esquerda", gap = (k: number, at: string) => (k ? [`${k} com a falha à ${at}`] : []);
+    const broken = [...gap(n.fpChipLeft, "esquerda"), ...gap(n.fpChipRight, "direita"), ...(again ? [touchedAgain(again)] : [])];
+    const crossed = n.crossings ? `Cruzou o próprio caminho ${times(n.crossings)}` : "", back = found ? `${crossed ? "voltou" : "Voltou"} a ${found} que já tinha encontrado` : "";
     return [
       { label: "Esquerda e direita", value: `${n.leftHits} de ${n.leftTotal} à esquerda, ${n.rightHits} de ${n.rightTotal} à direita` },
       { label: "Coisas quebradas que tocou", value: broken.length ? broken.join(", ") : "Nenhuma" },
@@ -195,11 +197,11 @@ export const grammar: Grammar = {
     ];
   },
   rows: (s, right) => {
-    const n = s.near, m = family.measures, chips = n.fpChipLeft + n.fpChipRight, where = right ? "direita" : "esquerda";
+    const n = s.near, { back, again } = repeats(s), m = family.measures, chips = n.fpChipLeft + n.fpChipRight, where = right ? "direita" : "esquerda";
     return [
       { label: m.sides, value: `Esquerda ${n.leftHits}/${n.leftTotal}, direita ${n.rightHits}/${n.rightTotal}` },
-      { label: m.chipped, value: chips === 0 ? "Nenhuma" : `Falha à esquerda: ${n.fpChipLeft}, falha à direita: ${n.fpChipRight}` },
-      { label: m.order, value: n.bestR === null ? "Poucas demais para saber" : `Ordem ${n.bestR.toFixed(2)}, ${n.crossings} ${plural(n.crossings, "cruzamento", "cruzamentos")}, ${n.revisits} ${plural(n.revisits, "repetida", "repetidas")}` },
+      { label: m.chipped, value: chips === 0 ? "Nenhuma" : `Falha à esquerda: ${n.fpChipLeft}, falha à direita: ${n.fpChipRight}${again ? `, ${touchedAgain(again)}` : ""}` },
+      { label: m.order, value: n.bestR === null ? "Poucas demais para saber" : `Ordem ${n.bestR.toFixed(2)}, ${n.crossings} ${plural(n.crossings, "cruzamento", "cruzamentos")}, ${back} ${plural(back, "repetida", "repetidas")}` },
       { label: m.head, value: turnOf(s, right) > 0 ? `Até ${turnOf(s, right)}° para a ${where}` : `Não virou para a ${where}` },
     ];
   },
