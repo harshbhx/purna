@@ -19,6 +19,7 @@ import { ApiError, api, clearKey, getKey, onDevice, setKey } from "@/lib/api";
 import { usePlace } from "@/lib/family-place";
 import { forgetFollowed } from "@/lib/follow";
 import { forgetHere } from "@/lib/here";
+import { asApp, leaveHome, onSafari } from "@/lib/home-app";
 import { STRINGS } from "@/lib/i18n";
 import { dropInvite, takeInvite } from "@/lib/invite";
 import { keepWorking } from "@/lib/offline";
@@ -84,6 +85,7 @@ export function Family() {
   now.current = { key, invite };
 
   const leave = useCallback((is: "signedOut" | "deleted" | "keyGone") => {
+    leaveHome(getKey());
     clearKey();
     forgetHere();
     forgetFollowed();
@@ -123,7 +125,7 @@ export function Family() {
     if (now.current.invite !== k) return;
     if (mine && !(have === HERE && mine === "refused")) setView({ kind: "which", theirs, mine, own: have === HERE });
     else if (theirs !== "refused") enter(k, theirs);
-    else { dropInvite(); setInvite(null); setFlash({ kind: "danger", is: "keyGone" }); }
+    else { leaveHome(k); dropInvite(); setInvite(null); setFlash({ kind: "danger", is: "keyGone" }); }
   }, [enter]);
 
   /** Gets the page. Once it's open, a refresh that fails leaves it as it is. */
@@ -192,6 +194,7 @@ export function Family() {
   return (
     <SiteFrame plain>
       {flash && <div id="flash" className="wrap pt-6"><Alert variant={flash.kind}>{words[flash.is]}</Alert></div>}
+      {asApp() && onSafari() && <section id="app-empty" aria-labelledby="app-empty-h" className="wrap pt-6"><div className="rounded-3xl bg-petal px-6 py-6 text-foreground md:px-8"><H3 id="app-empty-h">{t.code.appH}</H3><p className="m-0 mt-2.5 max-w-[60ch] text-[18px] leading-normal">{t.code.appB}</p></div></section>}
       {/* Most people who come here have no page yet, and a round makes one: so that's first, with the page they'd get beside it. */}
       <PageHead h={t.code.h} lede={t.code.noCode} picture={
         <div className="panel on-marigold px-6 pt-10 md:px-10 md:pt-14">

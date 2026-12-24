@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api, ApiError, getKey, onDevice, setKey } from "@/lib/api";
 import { forgetHere } from "@/lib/here";
+import { inSafari } from "@/lib/home-app";
 import { HERE, ownName } from "@/lib/own";
 import type { PlayText } from "@/lib/play-text";
 import { pageHere, type Goes } from "@/lib/in-a-row";
@@ -171,7 +172,7 @@ export function SaveCard({ session, t, h = t.saveH, when, known, also = [], also
       <form onSubmit={save} className="flex flex-col gap-3.5">
         {fresh && (
           <>
-            <div aria-live="polite"><p key={String(only)} className="m-0 animate-[fade-in_260ms_ease-out] text-[18px] leading-normal">{only ? t.onlyB : t.saveB}</p></div>
+            <div aria-live="polite"><p key={String(only)} className="m-0 animate-[fade-in_260ms_ease-out] text-[18px] leading-normal">{only ? `${t.onlyB}${inSafari() ? ` ${t.onlySafari}` : ""}` : t.saveB}</p></div>
             {notice}
             <div className="flex flex-col gap-2">
               <Label htmlFor="save-name">{t.saveName}</Label>

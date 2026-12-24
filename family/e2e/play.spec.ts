@@ -28,6 +28,8 @@ test("a first round: learn the rule on three lamps, search the live table, say h
   const said = () => page.evaluate(() => (window as unknown as { said: string[] }).said);
   await page.goto("/play");
   await expect(page.getByRole("heading", { level: 1, name: "Find the whole lamps." })).toBeVisible();
+  // What a browser paints around the page is as dark as the table: an iPhone, behind its clock and under Safari's own bar.
+  expect(await page.evaluate(() => [getComputedStyle(document.body).backgroundColor, document.querySelector('meta[name="theme-color"]')!.getAttribute("content")])).toEqual(["rgb(23, 10, 38)", "#170a26"]);
   await expect(table(page).locator("canvas")).toBeVisible();
   await page.getByRole("button", { name: "Start" }).click();
 

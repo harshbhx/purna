@@ -231,7 +231,7 @@ function FirstSteps({ className }: { className?: string }) {
     ]),
     { id: "print", h: t.print, b: t.printB, ok: done.indexOf("print") >= 0, href: "/print/fridge-card.pdf", onClick: () => mark("print"), file: true },
     { id: "remind", h: t.remind, b: t.remindB, ok: done.indexOf("remind") >= 0, href: to("family") },
-    ...(way ? [{ id: "home", h: t.home, b: t.homeB, ok: way === "on", href: to("family") }] : []),
+    ...(way ? [{ id: "home", h: t.home, b: way === "ios" ? t.homeSafari : t.homeB, ok: way === "on", href: to("family") }] : []),
   ];
   const n = steps.filter((s) => s.ok).length;
   if (here.hidden || n === steps.length) return null;

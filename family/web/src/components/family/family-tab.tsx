@@ -120,16 +120,17 @@ function Reminder() {
   );
 }
 
-/** Purna as an app on this phone or computer, where the browser can do that and it isn't there yet. */
+/** Purna as an app on this phone or computer, where the browser can do that and it isn't there yet. In Safari it's more than one tap less:
+ *  an app there is the only place where this page's key lasts, and it can't see a page that's only in Safari (lib/home-app.ts). */
 function HomeScreen() {
-  const t = useT().family, { way, add } = useInstall();
+  const t = useT().family, { own } = useApp(), { way, add } = useInstall();
   if (way !== "ask" && way !== "ios") return null;
   return (
     <Block on="plain" id="home-screen" className="flex-row flex-wrap items-center gap-x-6 gap-y-5 lg:col-span-12">
       <img src="/icon-192.png" alt="" width={84} height={84} className="size-[84px] shrink-0 rounded-[22px]" />
       <div className="min-w-[15rem] flex-1">
         <BlockH id="home-screen">{t.homeH}</BlockH>
-        <Small className="mt-1.5 max-w-[56ch] text-[18px]">{t.homeB}</Small>
+        <Small className="mt-1.5 max-w-[56ch] text-[18px]">{way === "ask" ? t.homeB : own ? t.homeOwn : t.homeKeeps}</Small>
       </div>
       {way === "ask" ? <Button id="home-add" size="xl" className="max-sm:w-full" onClick={add}><Plus className="!size-6" />{t.homeAdd}</Button>
         : <p id="home-ios" className="m-0 flex max-w-[30ch] items-start gap-3 text-[18px] font-semibold"><Share aria-hidden="true" className="mt-0.5 size-6 shrink-0" />{t.homeIos}</p>}

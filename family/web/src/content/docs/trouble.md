@@ -42,7 +42,9 @@ Most trouble with Purna has a short answer, and it's probably here. If it isn't,
 
 ## Your family's page
 
-**It's gone from this phone.** The page isn't lost. This browser has forgotten the way, because its data was cleared, or someone signed out, or it was opened in a private window. Open the invite again, or ask someone in the family to send it from **Family**, then **Show the invite**.
+**It's gone from this phone.** The page isn't lost. This browser has forgotten the way, because its data was cleared, or someone signed out, or it was opened in a private window. Safari forgets by itself, after seven days of use without a visit. Open the invite again, or ask someone in the family to send it from **Family**, then **Show the invite**. On an iPhone or iPad, put Purna on the home screen after that: the app there keeps the page.
+
+**The app on my iPhone's home screen says there's no page.** It has a memory of its own, apart from Safari's. Open your page in Safari and add it to the home screen once more, from there. The new icon opens your page, and you can take the old one off.
 
 **It was only on this device, and it's gone.** Then this site's data was cleared, by somebody or by the browser: Safari does it by itself after seven days of use without a visit. We never had it, so we can't bring it back. If somebody took a copy, open it on [your family's page](/family) with **Open a copy**. [Looking after such a page](carers.md#a-page-only-on-this-device)
 
