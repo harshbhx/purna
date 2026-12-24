@@ -88,6 +88,7 @@ export const family: Dict = {
   // Rounds
   rounds: {
     h: "Rondas", since: (n, when) => (n === 1 ? "Una ronda por ahora." : `${n} rondas desde el ${when}.`),
+    newest: (n, of, tab) => `Estas son las ${n} rondas más recientes de ${of}. Para tenerlas todas, descarga la página en “${tab}”.`,
     gardenH: "Cada ronda es una flor", gardenB: "Las más antiguas, primero. Abre una para ver la búsqueda.",
     next: "Próxima ronda", earlier: (n) => `Ver ${n} ${plural(n, "ronda anterior", "rondas anteriores")}`,
     of4: (n) => `${n} de 4 rondas antes de comparar`,

@@ -34,6 +34,7 @@ export function fakeServer(me: () => Me, rounds: SessionJson[] = [], over: Parti
   const calls: Call[] = [];
   const routes: Record<string, (c: Call) => Response | Promise<Response>> = {
     "GET /me": () => json(me()),
+    "GET /me/all": () => json(me()),
     "PUT /me/noticed": (c) => json(c.body),
     "POST /me/shares": () => json({ id: "sh_1", token: TOKEN, expiresAt: new Date(Date.now() + 7 * 86400000).toISOString() }, 201),
     "DELETE /me/shares/sh_1": () => new Response(null, { status: 204 }),

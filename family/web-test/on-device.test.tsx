@@ -10,6 +10,7 @@ import { answer, openCopy, startOwn } from "@/lib/on-device";
 import { HERE, ownName, PAGE } from "@/lib/own";
 import { PLAY } from "@/lib/play-text";
 import { toCard } from "@/lib/session";
+import { LISTED } from "../src/lib/round";
 import type { DoctorData, Me, Plan, SessionJson } from "@/lib/types";
 import { Doctor } from "@/pages/Doctor";
 import { Family } from "@/pages/Family";
@@ -45,6 +46,18 @@ describe("The page itself", () => {
     await expect(api("/me/sessions/none", { auth: HERE })).rejects.toMatchObject({ status: 404 });
     // There's no way to share it.
     await expect(api("/me/shares", { method: "POST", body: { days: 7 }, auth: HERE })).rejects.toMatchObject({ status: 404 });
+  });
+
+  it("lists as much as the server does, and leaves nothing out of a copy", () => {
+    startOwn("Nani");
+    for (let i = 0; i < 205; i++) add({ ...rounds[i % rounds.length], sessionId: `s_many_${i}`, startedAt: new Date(Date.UTC(2026, 0, 1, i)).toISOString() });
+    for (let i = 0; i < 103; i++) answer("POST", "/doctor/notes", { text: `Note ${i}` });
+    localStorage.setItem(PAGE, JSON.stringify({ ...JSON.parse(localStorage.getItem(PAGE)!), noticed: { [today]: ["pills"], "2025-02-03": ["person"] } }));
+    const all = answer("GET", "/me/all", null) as Me, sizes = (x: Me | DoctorData) => [x.sessions.length, x.total, x.notes.length, x.noticed!.map((d) => d.day)];
+    expect([LISTED.rounds, LISTED.notes]).toEqual([200, 100]);
+    expect([me(), doctor(), all].map(sizes)).toEqual([[200, 205, 100, [today]], [200, 205, 100, [today]], [205, 205, 103, [today, "2025-02-03"]]]);
+    expect(all.sessions.slice(0, 200)).toEqual(me().sessions);
+    expect([me().sessions[0].id, all.sessions[204].id]).toEqual(["s_many_204", "s_many_0"]);
   });
 
   it("takes only what the server would take", () => {

@@ -87,6 +87,7 @@ export const EN = {
   // Rounds
   rounds: {
     h: "Rounds", since: (n: number, when: string) => (n === 1 ? "One round so far." : `${n} rounds since ${when}.`),
+    newest: (n: number, of: number, tab: string) => `These are the newest ${n} of ${of} rounds. To get them all, download the page under “${tab}”.`,
     gardenH: "Every round is a flower", gardenB: "The oldest first. Open one to watch the search.",
     next: "Next round", earlier: (n: number) => `Show ${n} earlier ${plural(n, "round", "rounds")}`,
     of4: (n: number) => `${n} of 4 rounds before Purna compares`,

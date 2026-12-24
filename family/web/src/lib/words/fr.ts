@@ -94,6 +94,7 @@ export const family: Dict = {
   // Rounds
   rounds: {
     h: "Séances", since: (n, when) => (n === 1 ? "Une séance pour l’instant." : `${n} séances depuis le ${when}.`),
+    newest: (n, of, tab) => `Voici les ${n} séances les plus récentes, sur ${of} en tout. Pour les avoir toutes, téléchargez la page sous « ${tab} ».`,
     gardenH: "Chaque séance est une fleur", gardenB: "La plus ancienne d’abord. Ouvrez-en une pour revoir la recherche.",
     next: "Prochaine séance", earlier: (n) => `Voir ${n} ${count(n, "séance plus ancienne", "séances plus anciennes")}`,
     of4: (n) => `${n} ${count(n, "séance", "séances")} sur 4 avant de comparer`,

@@ -133,7 +133,7 @@ If you can't get to the page any more, write to us and we'll find it with you.
 
 You have them wherever you live. In India they come from the Digital Personal Data Protection Act, in the EU and the UK from the GDPR.
 
-- **See it, and take it with you.** It's all on your family's page, and **Download the whole page** there gives you one file.
+- **See it, and take it with you.** Your family's page shows the newest 200 rounds, 100 notes and 90 days of what you noticed. The download there, under **Family**, has everything from the first day in one file.
 - **Correct it.** Ask us, or delete it and start again.
 - **Delete it.** At once, with **Delete everything**.
 - **Take back your yes.** Stop any link, turn **Share with family** off on the glasses, or delete everything. To leave the email list, press **Undo** after joining, or write to us.

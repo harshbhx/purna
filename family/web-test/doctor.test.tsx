@@ -24,7 +24,7 @@ function serve(links: Record<string, Link>) {
     if (d.stopped) return json({ error: { code: "expired", message: "This link has stopped working. The family can let it work again on their page, under Therapist, or send you a new one." } }, 410);
     if (url.endsWith("/doctor/plan")) { d.plan = method === "DELETE" ? null : { ...body, setAt: "2026-12-03T10:00:00.000Z" }; return method === "DELETE" ? json({ cleared: true }) : json({ plan: d.plan }, 201); }
     if (url.endsWith("/doctor/notes")) { d.notes = [{ id: `n${calls.length}`, text: body.text, createdAt: new Date().toISOString() }, ...(d.notes ?? [])]; return json({ id: "n", createdAt: new Date().toISOString() }, 201); }
-    return json({ patient: { name: d.name ?? "Papa" }, expiresAt: d.expiresAt ?? inDays(6), sessions: d.sessions ?? demo, notes: d.notes ?? [], plan: d.plan ?? null, noticed: d.noticed });
+    return json({ patient: { name: d.name ?? "Papa" }, expiresAt: d.expiresAt ?? inDays(6), sessions: d.sessions ?? demo, total: d.total, notes: d.notes ?? [], plan: d.plan ?? null, noticed: d.noticed });
   });
   return calls;
 }
@@ -63,6 +63,14 @@ describe("a link from a family", () => {
     expect(document.querySelectorAll("#table tbody tr")).toHaveLength(9);
     // The parts of the page, in the order a therapist asks for them.
     expect(within(screen.getByRole("navigation", { name: "On this page" })).getAllByRole("button").map((b) => b.textContent)).toEqual(["Findings", "Search", "Over time", "Checks", "At home", "Next round", "Notes", "Take away", "Numbers"]);
+  });
+
+  it("says when there are more rounds than it lists, and who has them all", async () => {
+    at("#t=" + PAPA);
+    serve({ [PAPA]: { total: 312 } });
+    render(<Doctor />);
+    await page("Papa");
+    expect(text("span")).toContain("These are the newest 9 of 312 rounds. The family’s own download has them all.");
   });
 
   it("sends a note and shows it with the ones before", async () => {

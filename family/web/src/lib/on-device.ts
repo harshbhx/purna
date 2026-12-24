@@ -3,6 +3,7 @@
 // The page is one entry and each round another, so saving a round writes that round alone.
 import { HttpError } from "../../../src/lib/http";
 import { cleanPlan } from "../../../src/lib/plan";
+import { LISTED } from "../../../src/lib/round";
 import { cleanName, cleanNote, cleanNoticed, NOTICED, validateSession } from "../../../src/lib/validate";
 import { ApiError, setKey } from "./api";
 import { HERE, PAGE } from "./own";
@@ -84,7 +85,17 @@ function said<T>(run: () => T): T {
     throw e;
   }
 }
-export const answer = (method: string, path: string, body: unknown): unknown => said(() => routes(method, path, (body ?? {}) as Obj));
+/** The newest rounds and notes, as many as the server lists, and how many rounds there are; or, for a file of the whole page
+ *  ("/me/all"), nothing left out. */
+function listed(all: boolean, r: Me | DoctorData): Me | DoctorData {
+  const total = r.sessions.length, { noticed } = own();
+  if (all) return { ...(r as Me), total, noticed: Object.keys(noticed).sort().reverse().map((day) => ({ day, kinds: noticed[day] })) };
+  return { ...r, sessions: r.sessions.slice(0, LISTED.rounds), total, notes: r.notes.slice(0, LISTED.notes) } as Me | DoctorData;
+}
+export const answer = (method: string, path: string, body: unknown): unknown => said(() => {
+  const all = path === "/me/all", r = routes(method, all ? "/me" : path, (body ?? {}) as Obj);
+  return method === "GET" && (all || path === "/me" || path === "/doctor") ? listed(all, r as Me | DoctorData) : r;
+});
 
 /** Makes a page on this device, with nothing on it yet. */
 export function startOwn(name: string): string {

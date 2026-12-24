@@ -7,7 +7,7 @@ import { readHeadset } from "./lib/headset";
 import { bearer, errorResponse, HttpError, json, readJson } from "./lib/http";
 import { callerIp, enforce, LOCAL, RETRY_AFTER_S, type RateLimiter } from "./lib/limits";
 import { petalsOf } from "./lib/petals";
-import { foundAlone, playedWith } from "./lib/round";
+import { foundAlone, LISTED, playedWith } from "./lib/round";
 import { BELLS, cleanPlan, CUES } from "./lib/plan";
 import { cleanEmail, cleanName, cleanNote, cleanNoticed, NOTICED, validateSession, validDeviceId } from "./lib/validate";
 import { newRoom, type WatchRoom } from "./room";
@@ -22,7 +22,7 @@ export interface Env {
   /** 20 rounds a minute per glasses (deviceId), 20 questions about their next round, and 20 a minute added to one family's page. */
   SESSION_LIMIT: RateLimiter;
   /** 10 notes a minute per doctor link, on top of the 50-note cap per link; and for one family, 10 changes a minute to what
-   *  they noticed and 10 new links for a therapist. */
+   *  they noticed, 10 new links for a therapist and 10 downloads of the whole page. */
   NOTE_LIMIT: RateLimiter;
   /** 10 changes a minute per caller IP to the "tell me when it's ready" list, and 10 reports about a headset. */
   NOTIFY_LIMIT: RateLimiter;
@@ -41,8 +41,6 @@ const WRONG_MOST = 300, WRONG_MOST_OLD = 10, WRONG_MS = 10 * 60_000, SHUT_MS = 3
 /** A code this young opens even then: a browser sends its own straight back, and a family types it off the glasses. */
 const FRESH_MS = 10 * 60_000;
 const DAY_MS = 24 * 3600 * 1000;
-const MAX_SESSIONS_LISTED = 200;
-const NOTICED_LISTED_DAYS = 90;
 
 const CORS = {
   "access-control-allow-origin": "*",
@@ -280,9 +278,10 @@ async function family(req: Request, env: Env): Promise<PatientRow> {
   return p;
 }
 
-async function getMe(p: PatientRow, env: Env): Promise<Response> {
-  const now = Date.now();
-  const [sessions, notes, shares, noticed] = await env.DB.batch([
+/** The family's page: the newest of everything (LISTED) and how many rounds there are. `all`: nothing left out, for a file of it. */
+async function getMe(p: PatientRow, env: Env, all = false): Promise<Response> {
+  const now = Date.now(), most = (n: number) => (all ? -1 : n);     // to SQLite a limit below zero is none
+  const [sessions, notes, shares, noticed, count] = await env.DB.batch([
     env.DB.prepare(
       `SELECT id, started_at, preset, summary, left_hits, left_total, right_hits, right_total, coc, hints, max_left_deg, ended_by, petals,
          json_extract(json, '$.settings.side') AS side, json_extract(json, '$.head.maxRightDeg') AS max_right_deg,
@@ -290,11 +289,12 @@ async function getMe(p: PatientRow, env: Env): Promise<Response> {
          json_extract(json, '$.settings.check') AS check_form, json_extract(json, '$.lensVersion') AS version,
          json_extract(json, '$.settings.large') AS large, json_extract(json, '$.settings.adaptiveDelay') AS adaptive,
          json_extract(json, '$.near.cuedFinds.left') AS cued_left, json_extract(json, '$.near.cuedFinds.right') AS cued_right
-       FROM sessions WHERE patient_id = ? ORDER BY started_at DESC LIMIT ${MAX_SESSIONS_LISTED}`,
-    ).bind(p.id),
-    env.DB.prepare("SELECT id, text, created_at FROM notes WHERE patient_id = ? ORDER BY created_at DESC LIMIT 100").bind(p.id),
+       FROM sessions WHERE patient_id = ? ORDER BY started_at DESC LIMIT ?`,
+    ).bind(p.id, most(LISTED.rounds)),
+    env.DB.prepare("SELECT id, text, created_at FROM notes WHERE patient_id = ? ORDER BY created_at DESC LIMIT ?").bind(p.id, most(LISTED.notes)),
     env.DB.prepare("SELECT id, expires_at, created_at FROM shares WHERE patient_id = ? AND revoked = 0 ORDER BY created_at DESC").bind(p.id),
-    noticedLately(env, p.id, now),
+    noticedLately(env, p.id, now, all),
+    howMany(env, p.id),
   ]);
   const plan = await activePlan(env, p.id);
   const links = (shares.results as { id: string; expires_at: number; created_at: number }[]).map((s) => ({ id: s.id, expiresAt: new Date(s.expires_at).toISOString(), createdAt: new Date(s.created_at).toISOString() }));
@@ -302,6 +302,7 @@ async function getMe(p: PatientRow, env: Env): Promise<Response> {
     patient: { name: p.name, createdAt: new Date(p.created_at).toISOString() },
     plan,
     sessions: (sessions.results as unknown as SessionRow[]).map(card),
+    total: (count.results[0] as { n: number }).n,
     notes: (notes.results as { id: string; text: string; created_at: number }[]).map((n) => ({
       id: n.id,
       text: n.text,
@@ -316,9 +317,12 @@ async function getMe(p: PatientRow, env: Env): Promise<Response> {
 
 interface NoticedRow { day: string; kind: string }
 
-/** What the family noticed in the last 90 days, for the family and for the therapist's link. */
-function noticedLately(env: Env, patientId: string, now: number) {
-  const since = new Date(now - NOTICED_LISTED_DAYS * DAY_MS).toISOString().slice(0, 10);
+/** How many rounds there are in all, listed or not. */
+const howMany = (env: Env, patientId: string) => env.DB.prepare("SELECT COUNT(*) AS n FROM sessions WHERE patient_id = ?").bind(patientId);
+
+/** What the family noticed in the last 90 days, for the family and for the therapist's link; or, for the download, ever. */
+function noticedLately(env: Env, patientId: string, now: number, ever = false) {
+  const since = ever ? "" : new Date(now - LISTED.days * DAY_MS).toISOString().slice(0, 10);
   return env.DB.prepare("SELECT day, kind FROM noticed WHERE patient_id = ? AND day >= ? ORDER BY day DESC").bind(patientId, since);
 }
 
@@ -436,10 +440,11 @@ async function doctor(req: Request, env: Env): Promise<{ share: { id: string; ex
 
 async function getDoctor(req: Request, env: Env): Promise<Response> {
   const { share, patient } = await doctor(req, env);
-  const [sessions, notes, noticed] = await env.DB.batch([
-    env.DB.prepare(`SELECT json FROM sessions WHERE patient_id = ? ORDER BY started_at DESC LIMIT ${MAX_SESSIONS_LISTED}`).bind(patient.id),
-    env.DB.prepare("SELECT id, text, created_at FROM notes WHERE patient_id = ? ORDER BY created_at DESC LIMIT 100").bind(patient.id),
+  const [sessions, notes, noticed, count] = await env.DB.batch([
+    env.DB.prepare("SELECT json FROM sessions WHERE patient_id = ? ORDER BY started_at DESC LIMIT ?").bind(patient.id, LISTED.rounds),
+    env.DB.prepare("SELECT id, text, created_at FROM notes WHERE patient_id = ? ORDER BY created_at DESC LIMIT ?").bind(patient.id, LISTED.notes),
     noticedLately(env, patient.id, Date.now()),
+    howMany(env, patient.id),
   ]);
   const plan = await activePlan(env, patient.id);
   return json(200, {
@@ -447,6 +452,7 @@ async function getDoctor(req: Request, env: Env): Promise<Response> {
     plan,
     expiresAt: new Date(share.expires_at).toISOString(),
     sessions: (sessions.results as { json: string }[]).map((r) => JSON.parse(r.json)),
+    total: (count.results[0] as { n: number }).n,
     notes: (notes.results as { id: string; text: string; created_at: number }[]).map((n) => ({
       id: n.id,
       text: n.text,
@@ -632,6 +638,11 @@ export async function handleApi(req: Request, env: Env): Promise<Response> {
     if (path === "/api/v1/me") {
       if (m === "GET") return await getMe(await family(req, env), env);
       if (m === "DELETE") return await deleteMe(await family(req, env), req, env);
+    }
+    if (path === "/api/v1/me/all" && m === "GET") {
+      const p = await family(req, env);
+      await enforce(env.NOTE_LIMIT, `all:${p.id}`);
+      return await getMe(p, env, true);
     }
     if (path === "/api/v1/me/import" && m === "POST") {
       const p = await family(req, env);

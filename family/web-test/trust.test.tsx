@@ -69,10 +69,15 @@ describe("the numbers it gives", () => {
     expect(kept(/test of a headset/)).toMatch(/^Two years/);
     expect(unsent).toContain("OLD = 60 * 86_400_000");
     expect(kept(/without the internet/)).toMatch(/60 days/);
-    expect(api).toContain("NOTICED_LISTED_DAYS = 90");
+    expect(read("family/src/lib/round.ts")).toContain("LISTED = { rounds: 200, notes: 100, days: 90 }");
     expect(THINGS.find((t) => t.id === "noticed")!.rooms.therapist.says).toContain("90 days");
     expect(read("family/src/lib/validate.ts")).toContain("s.length > 1000");
     expect(THINGS.find((t) => t.id === "note")!.line).toContain("1,000 characters");
+  });
+  it("the family's download is whole, and the therapist's file says how much it holds", () => {
+    expect(api).toMatch(/path === "\/api\/v1\/me\/all"/);
+    expect(answer(/get it out/)).toMatch(/family can download everything.*newest 200 rounds/);
+    expect(read("family/web/src/content/docs/privacy.md")).toMatch(/the newest 200 rounds, 100 notes and 90 days/);
   });
   it("are the server's: keys, codes and tries", () => {
     expect(read("family/src/lib/crypto.ts")).toMatch(/newSecret\(\)[^}]*randomBytes\(32\)/);

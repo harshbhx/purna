@@ -282,6 +282,29 @@ describe("family routes", () => {
     expect((await call(`/api/v1/me/sessions/${a.firstSessionId}`, { auth: b.key })).status).toBe(404);
   });
 
+  it("lists the newest 200 rounds, 100 notes and 90 days, says how many rounds there are, and leaves nothing out of the download", async () => {
+    const { key, firstSessionId } = await paired(), { token } = await body(await call("/api/v1/me/shares", { auth: key, body: {} })), numbers = (n: number) => JSON.stringify(Array.from({ length: n }, (_, i) => i + 1));
+    const { p } = (await env.DB.prepare("SELECT patient_id AS p FROM sessions WHERE id = ?").bind(firstSessionId).first<{ p: string }>())!, day = (ago: number) => new Date(Date.now() - ago * 86400000).toISOString().slice(0, 10);
+    await env.DB.batch([
+      env.DB.prepare(`INSERT INTO sessions (id, patient_id, received_at, started_at, preset, left_hits, left_total, right_hits, right_total, coc, hints, max_left_deg, ended_by, summary, json)
+        SELECT s.id || '_' || n.value, s.patient_id, s.received_at, strftime('%Y-%m-%dT%H:00:00.000Z', '2026-01-01', '+' || n.value || ' hours'), s.preset, s.left_hits, s.left_total, s.right_hits, s.right_total, s.coc, s.hints, s.max_left_deg, s.ended_by, s.summary, s.json
+        FROM sessions s, json_each(?) n WHERE s.id = ?`).bind(numbers(214), firstSessionId),
+      env.DB.prepare("INSERT INTO notes (id, patient_id, text, created_at) SELECT ? || value, ?, 'Note ' || value, value FROM json_each(?)").bind(p, p, numbers(130)),
+      env.DB.prepare("INSERT INTO noticed (patient_id, day, kind, created_at) VALUES (?, ?, 'pills', 1), (?, ?, 'plate', 1), (?, '2025-02-03', 'person', 1)").bind(p, day(1), p, day(100), p),
+    ]);
+    const sizes = (x: J) => [x.sessions.length, x.total, x.notes.length, x.noticed.map((d: J) => d.day)];
+    const me = await body(await call("/api/v1/me", { auth: key })), all = await body(await call("/api/v1/me/all", { auth: key })), doc = await body(await call("/api/v1/doctor", { auth: token }));
+    expect(sizes(me)).toEqual([200, 215, 100, [day(1)]]);
+    expect(sizes(doc)).toEqual([200, 215, 100, [day(1)]]);
+    expect(sizes(all)).toEqual([215, 215, 130, [day(1), day(100), "2025-02-03"]]);
+    // The same page otherwise, and the newest first in both.
+    expect(all.sessions.slice(0, 200)).toEqual(me.sessions);
+    expect(all.notes[129].text).toBe("Note 1");
+    expect((await call(`/api/v1/me/sessions/${all.sessions[214].id}`, { auth: key })).status).toBe(200);
+    expect((await call("/api/v1/me/all")).status).toBe(401);
+    expect((await call("/api/v1/me/all", { auth: token })).status).toBe(401);
+  });
+
   it("imports a Logger session; a repeat import is a no-op", async () => {
     const { key } = await paired();
     const s = session();

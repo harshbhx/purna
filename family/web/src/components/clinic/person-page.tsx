@@ -64,6 +64,7 @@ export function PersonPage({ person, data, mode, onBack, onEdit, actions }: {
               <h1 id="who" tabIndex={-1} aria-label={`${name}: Purna practice`} className="display m-0 text-[clamp(32px,3.2vw,44px)] leading-none outline-none [overflow-wrap:anywhere]">{name}</h1>
               <p id="span" className="m-0 mt-2.5 text-[17px] text-muted-foreground">
                 {ss.length === 0 ? "No rounds yet." : `${countWords(ss)}, ${ss.length > 1 ? `${fmtDate(first.startedAt)} to ` : ""}${fmtDate(latest.startedAt)}. Practising for the ${side === "R" ? "right" : "left"} side.`}
+                {(data.total ?? 0) > ss.length && ` These are the newest ${ss.length} of ${data.total} rounds. The family’s own download has them all.`}
                 {mode === "clinic" && <> <span className={cn(ends <= 2 && "font-semibold text-foreground")}>This link works until {fmtDate(data.expiresAt, { weekday: "long", day: "numeric", month: "long" })}.</span></>}
               </p>
             </div>

@@ -6,7 +6,7 @@ import { qrPath } from "@/components/family/qr";
 import { clearKey, setKey } from "@/lib/api";
 import { dayKey, daysFrom } from "@/lib/family";
 import { fmtDate } from "@/lib/format";
-import type { Me } from "@/lib/types";
+import type { Me, NoticedKind } from "@/lib/types";
 import { Family } from "@/pages/Family";
 import { logLine } from "../../Assets/Scripts/Core/Report";
 import { demo, fakeServer, json, KEY, meOf, opened, press, refusal, roundsUntil, tabLink, TOKEN, type Call } from "./fake-family";
@@ -267,21 +267,47 @@ describe("The family", () => {
     expect(calls.every((c) => c.method === "GET")).toBe(true);
   });
 
-  it("downloads everything: a spreadsheet of every day, or every detail of every round", async () => {
-    const calls = fakeServer(me({ noticed: [{ day: today, kinds: ["plate", "pills"] }], notes: [{ id: "n", text: "A good start.", createdAt: new Date().toISOString() }] }), rounds), files = downloads();
+  it("downloads everything: a spreadsheet of every day, or every detail of every round, also what the page is too short for", async () => {
+    // The page lists five of the nine rounds, and neither the older day nor the first note.
+    const note = (id: string, text: string) => ({ id, text, createdAt: new Date().toISOString() }), newer = { day: today, kinds: ["plate", "pills"] as NoticedKind[] }, older = { day: "2026-01-05", kinds: ["person"] as NoticedKind[] };
+    const all_ = me({ total: 9, noticed: [newer, older], notes: [note("n", "A good start."), note("n0", "The very first.")] })(), listed = { ...all_, sessions: all_.sessions.slice(0, 5), noticed: [newer], notes: all_.notes.slice(0, 1) };
+    const calls = fakeServer(() => listed, rounds, { "GET /me/all": () => json(all_) }), files = downloads();
     await open("#family");
     fireEvent.click(screen.getByRole("button", { name: "Spreadsheet (CSV)" }));
+    await waitFor(() => expect(files).toHaveLength(1));
     const csv = await files[0].text;
     expect(files[0].name).toBe(`purna-nani-${today}.csv`);
-    expect(csv.trimEnd().split("\r\n")).toHaveLength(1 + 9 + 1 + 1);
+    expect(csv.trimEnd().split("\r\n")).toHaveLength(1 + 9 + 2 + 2);
     expect(csv).toContain("Left food on one side; Missed pills");
+    expect(csv).toContain("The very first.");
+    await waitFor(() => expect(document.getElementById("data-said")!.textContent).toBe("Downloaded."));
     fireEvent.click(screen.getByRole("button", { name: "Every detail (JSON)" }));
     await waitFor(() => expect(files).toHaveLength(2));
     const all = JSON.parse(await files[1].text);
     expect(all.rounds.map((s: { sessionId: string }) => s.sessionId)).toEqual(rounds.map((s) => s.sessionId));
-    expect(all.noticed).toEqual([{ day: today, kinds: ["plate", "pills"] }]);
+    expect(all.noticed).toEqual([newer, older]);
+    expect(all.notesFromTherapist).toHaveLength(2);
     expect(calls.filter((c) => c.path.startsWith("/me/sessions/"))).toHaveLength(9);
     expect(JSON.stringify(all)).not.toContain(KEY);
+  });
+
+  it("says so when it can't have everything, and saves no file that only looks whole", async () => {
+    fakeServer(me(), rounds, { "GET /me/all": () => refusal("Something went wrong on our side.", 500, "server_error") });
+    const files = downloads();
+    await open("#family");
+    for (const name of ["Spreadsheet (CSV)", "Every detail (JSON)"]) {
+      fireEvent.click(screen.getByRole("button", { name }));
+      await waitFor(() => expect(document.getElementById("data-said")!.textContent).toBe("Something went wrong on our side."));
+      await waitFor(() => expect(screen.getByRole("button", { name })).toHaveProperty("disabled", false));
+    }
+    expect(files).toHaveLength(0);
+  });
+
+  it("says on Rounds that it lists the newest, and where the rest is, once there are more than it lists", async () => {
+    fakeServer(me({ total: 312 }), rounds);
+    await open("#rounds");
+    expect(document.querySelector("main")!.textContent).toContain("These are the newest 9 of 312 rounds. To get them all, download the page under “Family”.");
+    expect(document.querySelector("main")!.textContent).not.toContain("rounds since");
   });
 
   it("imports a Logger line, refuses anything else, and reloads", async () => {
