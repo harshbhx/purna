@@ -350,15 +350,16 @@ describe("a page that was signed out of, or deleted, somewhere else", () => {
     expect(went).not.toHaveBeenCalled();
   });
 
-  it("takes the rounds played in this tab with it", async () => {
+  it("takes the rounds played in this tab with it, and the name in the tab's title", async () => {
     setKey(PAPA);
+    document.title = "Your family’s page: Purna";
     sessionStorage.setItem("purna.played", JSON.stringify([rounds[0]]));
     serve();
     go("#family");
     render(<Family />);
     fireEvent.click(await screen.findByRole("button", { name: "Sign out on this device" }));
     expect(await screen.findByText(/^Signed out on this device/)).toBeTruthy();
-    expect(played()).toBeNull();
+    expect([played(), document.title]).toEqual([null, "Your family’s page: Purna"]);
   });
 
   it("isn't left on the therapist's page of this device either, nor are the rounds of this tab", async () => {

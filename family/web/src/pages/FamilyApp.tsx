@@ -44,6 +44,8 @@ export function FamilyApp({ me, demo, unkept = false, familyKey, place, go, full
     (link as HTMLElement | null)?.focus({ preventScroll: true });
   };
 
+  // The name leaves the browser's tab with the page.
+  useEffect(() => { const was = document.title; return () => { document.title = was; }; }, []);
   useEffect(() => { document.title = `${STRINGS[lang].tabs[tab]}: ${STRINGS[lang].practiceOf(me.patient.name)}, Purna`; }, [lang, tab, me.patient.name]);
 
   // Each tab opens at its top, with its title in focus. Not the first one: the page has only just been opened.
