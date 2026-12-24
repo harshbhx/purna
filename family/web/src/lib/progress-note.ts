@@ -5,9 +5,10 @@ import { checksOf, practiceOf } from "./checks";
 import { ends, findings, headline } from "./findings";
 import { fix, fmtDate, titleCase } from "./format";
 import { SEEN, SEEN_KINDS, twoWeeks } from "./noticed-weeks";
-import { practiceLine, practised } from "./practice";
+import { amountWords, practiceLine, practised } from "./practice";
 import { bisectWords, BELL_WORDS, CUE_WORDS, playedOn, sessionSide, toCard } from "./session";
-import type { NoticedDay, Plan, SessionJson } from "./types";
+import { amountFor } from "./ten-minutes";
+import type { Amount, NoticedDay, Plan, SessionJson, Standing } from "./types";
 import { briefOf, suggestNext } from "../../../../Assets/Scripts/Core/Next";
 import { PRESETS } from "../../../../Assets/Scripts/Core/PurnaTypes";
 import { foundBeforeHint } from "../../../../Assets/Scripts/Core/Report";
@@ -25,6 +26,17 @@ export function planLine(p: Plan): string {
   return `${titleCase(p.preset)} level, ${p.side === "R" ? "right" : "left"} side, ${CUE_WORDS[p.cueMode ?? "both"].toLowerCase()}${bell}, hint after ${p.hintDelayS} s${p.adaptiveDelay === false ? "" : ", following their pace"}${p.feedback === "simple" ? ", one plain line at the end" : ""}`;
 }
 
+/** What's set for the rounds to come and for how much, for a record. `suggested`: what Purna would give by itself. */
+export function aheadLines({ plan, standing, amount }: { plan: Plan | null; standing?: Standing | null; amount?: Amount | null }, suggested: string): string[] {
+  const once = plan && !plan.stands ? plan : null, own = `Purna suggests: ${suggested}`;
+  return [
+    ...(once ? [`Next round set on ${long(once.setAt)}: ${planLine(once)}.`] : []),
+    ...(standing ? [`Every round set on ${long(standing.setAt)}: ${planLine(standing)}.${standing.aside ? ` Put aside since a round that felt dizzy, until it’s set again.${once ? "" : ` ${own}`}` : plan?.eased ? ` After a round that felt tired or dizzy, for a day no harder than ${titleCase(plan.preset)}, hint after ${plan.hintDelayS} s.` : ""}`] : []),
+    ...(once || standing ? [] : [`No round set. ${own}`]),
+    ...(amount ? [`Amount suggested to the family, set on ${long(amount.setAt)}: ${amountWords(amountFor({ amount }))}.`] : []),
+  ];
+}
+
 /** The checks, for a record: what they are, then one line for each. */
 function checkLines(checks: SessionJson[]): string[] {
   if (!checks.length) return [];
@@ -33,8 +45,8 @@ function checkLines(checks: SessionJson[]): string[] {
 }
 
 /** The note. `headings`: under S, O, A and P, spelled out; without them, the same four paragraphs. */
-export function progressNote({ name, sessions: every, plan, noticed = [], headings, copiedAt, now = new Date() }: {
-  name: string; /** Newest first. */ sessions: SessionJson[]; plan: Plan | null; noticed?: NoticedDay[]; headings: boolean; /** When the page was opened from a file, which anyone can change. */ copiedAt?: string; now?: Date;
+export function progressNote({ name, sessions: every, plan, standing, amount, noticed = [], headings, copiedAt, now = new Date() }: {
+  name: string; /** Newest first. */ sessions: SessionJson[]; /** What comes next. */ plan: Plan | null; standing?: Standing | null; amount?: Amount | null; noticed?: NoticedDay[]; headings: boolean; /** When the page was opened from a file, which anyone can change. */ copiedAt?: string; now?: Date;
 }): string {
   const came = copiedAt ? ` Opened from a file on ${long(copiedAt)}.` : "";
   // Everything about how practice is going comes from the rounds of practice; the checks have a line of their own.
@@ -74,7 +86,7 @@ export function progressNote({ name, sessions: every, plan, noticed = [], headin
     "Home practice results on a task that isn’t validated, with no norms and no cut-offs. They can’t tell neglect from a visual field cut and don’t replace standard assessment."];
 
   // What happens next.
-  const next = suggestNext(every.map(briefOf)), ahead = [plan ? `Next round set on ${long(plan.setAt)}: ${planLine(plan)}.` : `No round set. Purna suggests: ${next.reason}`];
+  const ahead = aheadLines({ plan, standing, amount }, suggestNext(every.map(briefOf)).reason);
 
   const parts: [string, string[]][] = [["Subjective", said], ["Objective", measured], ["Assessment", reads], ["Plan", ahead]];
   const n1 = checks.length ? ` and ${checks.length} check${checks.length === 1 ? "" : "s"}` : "", from = every[every.length - 1], to = every[0];

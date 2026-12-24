@@ -41,7 +41,7 @@ describe("the next round, set by a therapist", () => {
     fireEvent.click(f().getByRole("radio", { name: "4 s" }));
     expect(meets()).toBe("What they’ll meet. 8 whole ones among 8 broken ones. After 4 seconds with nothing found, a bell rings from the left and light comes from that end of the table; from then on the wait follows their own pace. It ends with their search drawn back on the table.");
     await save("Set the next round", /^Saved\. The next round will be Easy, bell and beam, hint after 4 s adapting to their pace, left side\.$/);
-    expect(saved[0]).toEqual({ preset: "easy", hintDelayS: 4, side: "L", cueMode: "both", adaptiveDelay: true, bellVolume: "normal", feedback: "replay", check: false, follow: false });
+    expect(saved[0]).toEqual({ preset: "easy", hintDelayS: 4, side: "L", cueMode: "both", adaptiveDelay: true, bellVolume: "normal", feedback: "replay", check: false, follow: false, stands: false });
     expect(document.getElementById("next-step")!.textContent).toMatch(/^Set by you on 3 Dec: Easy, hint after 4 s/);
 
     fireEvent.click(f().getByRole("radio", { name: "Right" }));
@@ -103,7 +103,7 @@ describe("the next round, set by a therapist", () => {
   it("previews every level as that level really is", () => {
     for (const [preset, n] of [["easy", 8], ["standard", 12], ["hard", 16], ["dense", 20], ["challenge", 20]] as const) {
       expect(PRESETS[preset].near, preset).toBe(n);
-      expect(willMeet({ preset, hintDelayS: 6, side: "L", cueMode: "sound", adaptiveDelay: false, bellVolume: "soft", feedback: "replay", check: false, follow: false }), preset).toContain(`${n} whole ones among ${n} broken ones. After 6 seconds with nothing found, a soft bell rings from the left. `);
+      expect(willMeet({ preset, hintDelayS: 6, side: "L", cueMode: "sound", adaptiveDelay: false, bellVolume: "soft", feedback: "replay", check: false, follow: false, stands: false }), preset).toContain(`${n} whole ones among ${n} broken ones. After 6 seconds with nothing found, a soft bell rings from the left. `);
     }
   });
 });

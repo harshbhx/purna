@@ -61,6 +61,7 @@ import { isKept, readPlayed, savePlayed, toCard, unfelt, unsaved } from "@/lib/s
 import { goAlong, slipBack, stillToGo, type Goes } from "@/lib/in-a-row";
 import { feelAloud, resultAloud } from "@/lib/spoken";
 import { TWICE_MS } from "@/lib/twice";
+import { amountFor } from "@/lib/ten-minutes";
 import { asksForCheck } from "@/lib/start";
 import type { Plan, SessionJson } from "@/lib/types";
 import { useUnsent } from "@/lib/unsent";
@@ -126,6 +127,7 @@ export function Play() {
   // Somebody pressed Another round, so they follow each other now; where they go by themselves, once it's been said whose they are; and
   // "That's enough for today", pressed between two of them.
   const [sitting, setSitting] = useState(false), goes = useRef<Goes | null>(null), [enoughToday, setEnoughToday] = useState(false);
+  const rested = useRef(0);                                      // how long they'd practised when they went on after a rest (s)
   /** The round a therapist chose, once it's been played, and what they had asked for. */
   const asked = useRef<{ id: string; plan: Plan } | null>(null);
   const [place, setPlace] = useState<Overhead | null>(null);
@@ -146,8 +148,8 @@ export function Play() {
   // Before a round, the settings it will have; during and after one, the settings it has.
   const before = stage === "intro" || stage === "practice" || stage === "check";
   // A check when the address or their therapist asks for one, until they pick a usual round. A plan for the other kind waits.
-  const checking = picked ? picked === "check" : !!family.waiting?.check;
-  const waiting = family.waiting && !!family.waiting.check === checking ? family.waiting : null;
+  const checking = picked ? picked === "check" : !!family.once?.check;
+  const waiting = useMemo(() => family.next(checking), [family.turn, checking, stage, comfort]); // eslint-disable-line react-hooks/exhaustive-deps
   const own = withPlan(kept, before ? waiting : family.playing), set = checking ? forCheck(own) : own;
   const drawing = !live || set.view === "drawing", playing = stage === "practice" || stage === "task";
   // What was played stays on the result's table, whatever is picked there for the next round.
@@ -156,7 +158,8 @@ export function Play() {
   const waits = useMemo(() => (stage === "intro" ? unsaved(!!family.page) : []), [stage, family.page]);
   /** Rounds follow each other: one question between two of them. Not after a check, or with Feel neglect on: those are for looking at. */
   const flows = sitting && !checking && set.neglect === "off";
-  const goesOn = stage === "feel" && flows && stillToGo(family.page?.sessions);           // there's room for another one today
+  // There's room for another one today. After ten minutes the page suggests a rest first, also where a therapist has set more than that.
+  const goesOn = stage === "feel" && flows && stillToGo(family.page?.sessions, amountFor(family.page).minutes) && readActive() - rested.current < BREAK_AFTER_S;
   // The side is asked every time, next to Start, because a wrong one does harm. What to do if nobody knows is only for a device where
   // nobody has practised yet.
   const unsure = set.side === "L" && !family.page?.sessions.length;
@@ -255,8 +258,8 @@ export function Play() {
   function startRound() {
     if (!checking) change({ practice: false });
     setPicked(checking ? "check" : "practice");
-    if (waiting || !family.waiting) family.take();                // one waiting for the other kind of round goes on waiting
-    const e = checking ? setTable(set, null, undefined, { check: tableNext(readPlayed(), family.page?.sessions) }) : setTable(withPlan(kept, waiting), waiting, family.page?.sessions);
+    const plan = family.take(checking);
+    const e = checking ? setTable(set, null, undefined, { check: tableNext(readPlayed(), family.page?.sessions) }) : setTable(withPlan(kept, plan), plan, family.page?.sessions);
     if (checked) e.setSoundCheck(checked);
     follow.begins();
     engine.current = e;
@@ -539,6 +542,7 @@ export function Play() {
   }
   /** Another round, from the page after one: from here on they follow each other. */
   function again() {
+    if (readActive() - rested.current >= BREAK_AFTER_S) rested.current = readActive();
     setSitting(true);
     setEnoughToday(false);
     begin();
@@ -599,7 +603,7 @@ export function Play() {
   const search = useSearch(session, stage === "result" && !!place, calm || comfort === "dizzy");
   const near = session?.near, found = near ? near.leftHits + near.rightHits : 0, whole = near ? near.leftTotal + near.rightTotal : 0;
   const simple = session?.settings.feedback === "simple";
-  const step = (stage === "result" || goesOn) && !family.waiting ? stepAfter(kept.level, readPlayed(), family.page?.sessions) : null;
+  const step = (stage === "result" || goesOn) && !family.once && !waiting ? stepAfter(kept.level, readPlayed(), family.page?.sessions) : null;
   // The check before this one, played in this tab or saved on the family's page.
   const lastCheck = checkBefore(session, [...readPlayed().map(toCard), ...(family.page?.sessions ?? [])]);
   const seenCue = set.cueMode === "sound" || cue === "centre" ? "none" : cue;
@@ -708,7 +712,7 @@ export function Play() {
                     )}
                     {(waiting || checking) && (
                       <p id="play-chosen" className="m-0 mt-5 text-[17px] leading-normal">
-                        {waiting && <>{checking ? t.check.asked : t.chosen(presetName(waiting.preset, lang), waiting.hintDelayS)}{" "}</>}
+                        {waiting && <>{checking ? t.check.asked : waiting.eased ? t.eased : t.chosen(presetName(waiting.preset, lang), waiting.hintDelayS)}{" "}</>}
                         <button id="play-usual" type="button" className="cursor-pointer rounded-sm border-0 bg-transparent p-0 text-link underline underline-offset-4 outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring" onClick={() => { if (checking) { practise(); return; } family.drop(); document.getElementById("play-start")?.focus(); }}>{checking ? t.check.usual : t.usual}</button>
                       </p>
                     )}
@@ -807,7 +811,7 @@ export function Play() {
         )}
 
         {stage === "result" && session && (
-          <Result key={session.sessionId} session={session} comfort={comfort} step={step} lang={lang} known={family.page?.patient.name} saved={family.page?.sessions} calm={calm} onAgain={due ? home : checking ? practise : again} went={flows && !older && session && goes.current && isKept(session.sessionId) ? goes.current.name : undefined} done={enoughToday}
+          <Result key={session.sessionId} session={session} comfort={comfort} step={step} lang={lang} known={family.page?.patient.name} saved={family.page?.sessions} amount={amountFor(family.page)} calm={calm} onAgain={due ? home : checking ? practise : again} went={flows && !older && session && goes.current && isKept(session.sessionId) ? goes.current.name : undefined} done={enoughToday}
             onKept={older || checking || set.neglect !== "off" ? undefined : (to) => { goes.current = to; }} checkBefore={lastCheck} older={older} due={due} onTried={tried} onSee={seeAgain}
             things={!checking && <TableDock title={t.onTable} value={kept.theme} onChange={(theme) => change({ theme })} className="items-start bg-transparent p-0 shadow-none" />}
             table={simple ? null : tablePicture} replay={drawing ? undefined : search.replay} missed={found < whole}

@@ -14,8 +14,9 @@ export interface PlayText {
    *  person, whoever helps, or someone only trying it out. `sideB`: for whoever doesn't know. */
   onTable: string; sideH: string; sideB: string; left: string; right: string;
   start: string; starting: string; sound: (s: Side) => string; care: string; careLink: string; settings: string;
-  /** Before a round the therapist chose, and the way back to the usual one. */
-  chosen: (level: string, seconds: number) => string; usual: string;
+  /** Before a round the therapist chose, and the way back to the usual one. `eased`: they chose every round, and this one has been made
+   *  easier because of how the last day felt. */
+  chosen: (level: string, seconds: number) => string; eased: string; usual: string;
   ask: string; no: string; yes: string; skip: string;
   first: string; firstOther: string; lookL: string; lookR: string; pause: string; paused: string; pausedB: string; on: string;
   /** The rule again, on the pause: `h`, and then this, for lamps and for anything else. Never where to look: that's a hint. */
@@ -61,9 +62,9 @@ export interface PlayText {
   /** Rounds of this visit that nobody has saved: on the first screen, and over the card that saves them when the newest one has
    *  nothing to keep. */
   unsaved: (n: number) => string;
-  /** After a round: how much of today's ten minutes there's been, what's said instead on a first day, and the way to stop, which asks
-   *  when the next one is. `at`: before a choice of hours. */
-  minutes: (n: number) => string; firstDay: string; enough: string; next: { h: string; at: string; other: string; /** On Android, where the times lead to Google Calendar's own form. */ google: string };
+  /** After a round: how much there's been today beside what Purna suggests, or beside what their therapist does (`minutesSet`), what's said
+   *  instead on a first day, and the way to stop, which asks when the next one is. `at`: before a choice of hours. */
+  minutes: (n: number) => string; minutesSet: (n: number, minutes: number, days: number) => string; firstDay: string; enough: string; next: { h: string; at: string; other: string; /** On Android, where the times lead to Google Calendar's own form. */ google: string };
   /** Once a round is on somebody's page: the next ones of this sitting go there by themselves. */
   goAlong: string;
   /** Whose round it was, before it goes on somebody's page: the question, the answer that keeps it off, and what that comes to. */

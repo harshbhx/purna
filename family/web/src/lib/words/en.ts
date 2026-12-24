@@ -8,6 +8,9 @@ import { plural, repeats, side, turnOf } from "./say";
 const DAYS = ["no", "one", "two", "three", "four", "five", "six", "seven"];
 const Up = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
+/** So many days a week. */
+export const often = (days: number) => (days === 7 ? "every day" : days === 1 ? "on one day a week" : `on ${days} days a week`);
+
 export const EN = {
   // Found and missed, wherever a round is shown
   left: "Left", right: "Right",
@@ -64,6 +67,10 @@ export const EN = {
     aria: (lit: string, today: string) => `${lit ? `Days with a round this week: ${lit}.` : "No rounds yet this week."} Today is ${today}.`,
   },
   planSet: (level: string, delay: number) => `The therapist chose your next round: ${level}, a hint after ${delay} s.`,
+  planStands: (level: string, delay: number) => `The therapist’s choice for every round: ${level}, a hint after ${delay} s.`,
+  planEased: "A round felt tired or dizzy. So for a day, the rounds are easier than the therapist’s choice.",
+  planAside: "A round felt dizzy, so Purna chooses the next ones, until the therapist has set them again. Let them know about it.",
+  amount: (minutes: number, days: number) => `The therapist suggests about ${minutes} minutes, ${often(days)}.`,
   petals: "A petal for each one found.", dashed: "A dashed one was missed.",
   latest: "The latest round", firstRound: "The first round", see: "See this round",
   dizzy: "Dizziness is a reason to stop for the day. If it keeps happening, tell the therapist.",
@@ -217,7 +224,7 @@ export const PLAY_EN: PlayText = {
   onTable: "On the table", sideH: "Which side gets missed?", sideB: "Not sure? Leave it on Left.", left: "Left", right: "Right",
   start: "Start", starting: "Getting the table ready…", sound: (s) => `Turn the sound on if you can. If you’re stuck, a bell rings from the ${side(s, "left", "right")}.`,
   care: "Practising after a stroke? Ask your therapist first, and your doctor if you’ve ever had a fit or a blackout. Have someone sit with you.", careLink: "Read this first", settings: "Settings",
-  chosen: (level, s) => `Your therapist chose this round: ${level}, with a hint after ${s} seconds.`, usual: "Play the usual round instead",
+  chosen: (level, s) => `Your therapist chose this round: ${level}, with a hint after ${s} seconds.`, eased: "You felt tired or dizzy, so this round is easier than the one your therapist chose.", usual: "Play the usual round instead",
   ask: "One of these is whole. Tap it.", no: "That one has a piece missing. Try another one.", yes: "That’s it. Now find them all.", skip: "Skip",
   first: "Light every whole lamp. Drag to look around.", firstOther: "Tap every whole one. Drag to look around.",
   lookL: "Look left", lookR: "Look right", pause: "Pause", paused: "Paused", pausedB: "Take your time. The round waits for you.", leave: "Leave the broken ones.", leaveOther: "Leave the rest.", on: "Carry on", end: "Finish", finish: "Finish here",
@@ -263,7 +270,7 @@ export const PLAY_EN: PlayText = {
   only: "Only on this device", onlyB: "Make a page on this device alone. Nothing is sent, nobody can open it anywhere else, and if this browser is cleared, it’s gone.", onlyNo: "This browser won’t keep anything. Open Purna in an ordinary window, or switch off “Only on this device”.",
   goes: "It goes to Purna’s server, maybe in another country. Save it only if whoever played agrees.", goesMore: "Privacy",
   unsaved: (n) => (n === 1 ? "One round isn’t saved yet." : `${n} rounds aren’t saved yet.`),
-  minutes: (n) => `${n} ${plural(n, "minute", "minutes")} today. Purna suggests about ten, on most days.`, firstDay: "For a first day, one round is plenty.", enough: "That’s enough for today",
+  minutes: (n) => `${n} ${plural(n, "minute", "minutes")} today. Purna suggests about ten, on most days.`, minutesSet: (n, minutes, days) => `${n} ${plural(n, "minute", "minutes")} today. Your therapist suggests about ${minutes}, ${often(days)}.`, firstDay: "For a first day, one round is plenty.", enough: "That’s enough for today",
   next: { h: "When’s the next one?", at: "Tomorrow at", other: "Another day", google: "Google Calendar opens, already filled in. Google gets the time, never a name or a result." },
   goAlong: "If you go on, the next rounds are saved there too.",
   whose: (n) => `Was this ${n}’s round?`, trying: "No, I was trying it", leftOut: (n) => `It stays off ${n}’s page.`,

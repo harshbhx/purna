@@ -33,7 +33,7 @@ With **Only on this device** switched on, there's no key and no link, because th
 
 ## A therapist's link is a smaller key
 
-It opens one page, to read, to write notes and to choose the next round. It works for a week, a month or three months, whichever you choose, and stops at once if you stop it. It can't open your invite, delete your rounds, or see any other family.
+It opens one page, to read, to write notes, and to set the rounds to come and how much to practise. It works for a week, a month or three months, whichever you choose, and stops at once if you stop it. What it had set for every round goes with it. It can't open your invite, delete your rounds, or see any other family.
 
 Only you can give a link more time, or let one that ran out work again. One that you stopped never works again.
 

@@ -1,5 +1,5 @@
-// What the glasses remember between rounds, on the glasses only: the choice of things, the side, and the last few rounds' numbers, so
-// the next round is as hard as it should be. No names and nothing about the person. If storage isn't there, nothing breaks: the
+// What the glasses remember between rounds, on the glasses only: the choice of things, the side, the last few rounds' numbers, and when one
+// last felt tired or dizzy, so the next round is as hard as it should be. No names and nothing else about the person. If storage isn't there, nothing breaks: the
 // Lens starts as if it were the first time.
 
 import { nextForm } from "./Core/Check";

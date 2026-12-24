@@ -158,6 +158,33 @@ export interface TherapistPlan {
   side?: Side;
   /** They asked for a check, not a round of practice. */
   check?: boolean;
+  /** For every round, until they change it. Absent: for the next one only. A check never stands. */
+  stands?: boolean;
+  /** Start with things to follow, which only a browser has. */
+  follow?: boolean;
+  /** It has been made easier than what they chose, because of how the last day felt (standingNow). */
+  eased?: boolean;
+}
+
+/** How long a round that felt tired or dizzy is remembered as today's (ms). A day and a night, because nobody here knows when their
+ *  day began. */
+export const UNWELL_MS = 24 * 3600 * 1000;
+
+/**
+ * What a choice that stands comes to for the next round, or null when Purna's own suggestion goes instead.
+ * `dizzy`: a round, or the warm-up before one, has made them dizzy since it was set. Then it steps aside until the therapist has set it
+ * again: rest comes first, and then an easy one. `unwell`: something in the last day felt tired or dizzy (UNWELL_MS). Then it's never
+ * harder than what Purna would give by itself: no bigger table, no longer a wait for help, and no warm-up.
+ */
+export function standingNow<P extends TherapistPlan>(plan: P, felt: { dizzy: boolean; unwell: boolean }, recentNewestFirst: SessionBrief[]): P | null {
+  if (felt.dizzy) return null;
+  if (!felt.unwell) return plan;
+  let played = false;
+  for (const b of recentNewestFirst) if (!b.check) played = true;
+  const own = played ? suggestNext(recentNewestFirst) : { preset: "easy" as Preset, hintDelayS: 6 };
+  const preset = PRESET_CHOICES.indexOf(own.preset) < PRESET_CHOICES.indexOf(plan.preset) ? own.preset : plan.preset, hintDelayS = Math.min(own.hintDelayS, plan.hintDelayS);
+  if (preset === plan.preset && hintDelayS === plan.hintDelayS && !plan.follow) return plan;
+  return { ...plan, preset, hintDelayS, eased: true, ...(plan.follow ? { follow: false } : {}) };
 }
 
 /** The table for the next check: the one after the last. */

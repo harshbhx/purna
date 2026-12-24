@@ -14,7 +14,7 @@ import { CALM, LILAC, SHELF_CM, SHELF_DOWN_DEG, SHELF_UP_CM, ease } from "./Bran
 import { Chooser } from "./Chooser";
 import { roundFlower } from "./Core/Flower";
 import { HOLD_S, Hold, Target } from "./Core/Look";
-import { NextStep, briefOf, chooseNext } from "./Core/Next";
+import { NextStep, UNWELL_MS, briefOf, chooseNext, standingNow } from "./Core/Next";
 import { EngineFrame, PurnaEngine } from "./Core/PurnaEngine";
 import { BELL_GAIN, Comfort, DWELL_S, Hand, Item, PRESETS, Phase, PinchKind, Preset, Settings, Side, THEMES, Theme, yawFromForward } from "./Core/PurnaTypes";
 import { SessionJson, logLine, simpleLine } from "./Core/Report";
@@ -195,6 +195,8 @@ export class PurnaController extends BaseScriptComponent {
   /** What's on its way out: it sinks into the table while the next screen comes in. */
   private leaving: Leaving[] = [];
   private plan: Plan | null = null;
+  /** The one that stands for every round, unless it's been put aside. */
+  private every: Plan | null = null;
   private choice: { theme: Theme; side: Side } = { theme: "lamps", side: "L" };
 
   private engine: PurnaEngine | null = null;
@@ -359,8 +361,10 @@ export class PurnaController extends BaseScriptComponent {
     this.choice = { theme: themeOf(this.theme || kept("theme")), side: keptSide() };
     print("[Purna] ready. In the Preview: right-drag turns your head, a click is a pinch.");
     // Glasses that have never sent a round don't belong to a family yet, so there's nobody to have chosen one, and nothing is asked.
-    if (kept("sent") === "yes") this.sender.plan((p) => {
-      this.plan = p;
+    if (kept("sent") === "yes") this.sender.plan((next, every) => {
+      this.plan = next;
+      this.every = every && !every.aside && kept("aside") !== every.setAt ? every : null;
+      const p = this.chosen();
       if (p) print("[Purna] the therapist chose the next round: " + (p.check ? "a check" : p.preset + ", a hint after " + p.hintDelayS + " s"));
       if (p && this.screen === "choose") { if (p.check) this.choose(); else this.sayChoose(); }
     });
@@ -461,6 +465,12 @@ export class PurnaController extends BaseScriptComponent {
     this.cornerButton(this.stage, this.choice.side, SAY.move, () => this.place());
     this.sayChoose();
   }
+  /** What the therapist chose for the round that comes next: the one for that round alone, while it waits, and otherwise the one that
+   *  stands, as far as how they felt allows. The glasses know of rounds that nobody has sent. */
+  private chosen(): Plan | null {
+    if (this.plan || !this.every) return this.plan;
+    return standingNow(this.every, { dizzy: false, unwell: !!this.every.unwell || Date.now() - Number(kept("unwell")) < UNWELL_MS }, keptRounds());
+  }
   /** Their therapist asked for a check (Core/Check.ts): the same kind of table every time, and no hints. */
   private checkNext(): boolean { return !!this.plan && !!this.plan.check; }
   /** What stood on their table before a check put lamps there. */
@@ -472,8 +482,9 @@ export class PurnaController extends BaseScriptComponent {
   private sayChoose() {
     if (!this.shelf) return;
     const start: PillSpec = { label: SAY.start, main: true, press: () => this.go() };
-    if (this.plan) {
-      this.choice.side = this.plan.side === "R" ? "R" : "L";
+    const p = this.chosen();
+    if (p) {
+      this.choice.side = p.side === "R" ? "R" : "L";
       this.shelf.show(this.checkNext() ? { title: SAY.check, line: SAY.checkHow, pills: [[start]] } : { title: SAY.therapist, pills: [[start]] });
       return;
     }
@@ -518,7 +529,7 @@ export class PurnaController extends BaseScriptComponent {
 
   /** The round the loop comes to: as hard as the last few say, or as the therapist chose. */
   private begin() {
-    const rounds = keptRounds(), p = this.plan, fixed = PRESETS[this.level as Preset] !== undefined;
+    const rounds = keptRounds(), p = this.chosen(), fixed = PRESETS[this.level as Preset] !== undefined;
     const next: Pick<NextStep, "preset" | "hintDelayS"> = p || rounds.length ? chooseNext(rounds, p) : { preset: "easy", hintDelayS: 6 }; // the first round of all is an easy one
     const s: Partial<Settings> = {
       seed: Math.floor(Math.random() * 1e6), theme: this.choice.theme, side: p ? (p.side === "R" ? "R" : "L") : this.choice.side, input: this.byLook ? "dwell" : "pinch", priorActiveS: this.practisedS,
@@ -533,7 +544,7 @@ export class PurnaController extends BaseScriptComponent {
       if (p.feedback) s.feedback = p.feedback;
       s.adaptiveDelay = p.adaptiveDelay !== false;
     }
-    this.plan = null; // it was for one round
+    this.plan = null; // it was for one round, and the one that stands is there for the next
     this.run(s);
   }
 
@@ -742,6 +753,9 @@ export class PurnaController extends BaseScriptComponent {
     this.logged = true;
     this.unsent.push(json);
     if (this.loop) keepRound(briefOf(json));
+    // The one that stands steps aside after a dizzy round until the therapist has set it again, and it's no harder for a day than Purna's own.
+    if (c !== "fine") keep("unwell", String(Date.now()));
+    if (c === "dizzy" && this.every) { keep("aside", this.every.setAt); this.every = null; }
     for (const v of this.views) { v.setMissed(false); v.sink(((v.item.id * 7) % 12) * 0.02); }
     if (this.replayView) this.replayView.leave();
     if (this.corners) this.corners.enabled = false;

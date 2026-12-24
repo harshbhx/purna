@@ -19,6 +19,9 @@ const touchedAgain = (broken: number, n: number) => `${count(broken, "touché", 
 /** « de Papa », « d’Ana ». */
 const de = (name: string) => (/^(?:[aeiouàâäéèêëîïôöùûüœæ]|h[eéèêiîoôuy]|yv)/i.test(name) ? `d’${name}` : `de ${name}`);
 
+/** So many days a week. */
+const often = (days: number) => (days === 7 ? "tous les jours" : days === 1 ? "un jour par semaine" : `${days} jours par semaine`);
+
 export const family: Dict = {
   // Found and missed, wherever a round is shown
   left: "Gauche", right: "Droite",
@@ -74,6 +77,10 @@ export const family: Dict = {
     aria: (lit, today) => `${lit ? `Jours avec une séance cette semaine : ${lit}.` : "Pas encore de séance cette semaine."} Aujourd’hui, c’est ${today}.`,
   },
   planSet: (level, delay) => `Le thérapeute a choisi votre prochaine séance : niveau ${level.toLowerCase()}, un indice après ${delay} s.`,
+  planStands: (level, delay) => `Le choix du thérapeute pour toutes les séances : niveau ${level.toLowerCase()}, un indice après ${delay} s.`,
+  planEased: "Une séance a fatigué ou donné des vertiges. Pendant un jour, les séances sont donc plus faciles que celle que le thérapeute a choisie.",
+  planAside: "Une séance a donné des vertiges. Purna choisit donc les suivantes, jusqu’à ce que le thérapeute choisisse de nouveau. Parlez-lui-en.",
+  amount: (minutes, days) => `Le thérapeute propose environ ${minutes} minutes, ${often(days)}.`,
   petals: "Un pétale pour chaque objet trouvé.", dashed: "Ceux en pointillé ont été oubliés.",
   latest: "La dernière séance", firstRound: "La première séance", see: "Voir cette séance",
   dizzy: "En cas de vertiges, on arrête pour la journée. Si cela se répète, parlez-en au thérapeute.",
@@ -242,7 +249,7 @@ export const play: PlayText = {
   onTable: "Sur la table", sideH: "Quel côté est oublié ?", sideB: "Vous ne savez pas ? Laissez sur Gauche.", left: "Gauche", right: "Droite",
   start: "Commencer", starting: "La table se prépare…", sound: (s) => `Mettez le son si vous pouvez. Si ça bloque, une cloche sonne à ${side(s, "gauche", "droite")}.`,
   care: "Après un AVC ? Demandez d’abord au thérapeute, et au médecin si vous avez déjà eu une crise d’épilepsie ou un malaise. Que quelqu’un reste avec vous.", careLink: "À lire d’abord (en anglais)", settings: "Réglages",
-  chosen: (level, s) => `Votre thérapeute a choisi cette séance : niveau ${level.toLowerCase()}, avec un indice après ${s} secondes.`, usual: "Faire plutôt la séance habituelle",
+  chosen: (level, s) => `Votre thérapeute a choisi cette séance : niveau ${level.toLowerCase()}, avec un indice après ${s} secondes.`, eased: "À cause de la fatigue ou des vertiges, cette séance est plus facile que celle que votre thérapeute a choisie.", usual: "Faire plutôt la séance habituelle",
   ask: "Un seul de ces objets est entier. Touchez-le.", no: "Là, il manque un morceau. Essayez-en un autre.", yes: "C’est ça. Maintenant, trouvez-les tous.", skip: "Passer",
   first: "Allumez toutes les lampes entières. Faites glisser pour regarder autour.", firstOther: "Touchez tout ce qui est entier. Faites glisser pour regarder autour.",
   lookL: "Regarder à gauche", lookR: "Regarder à droite", pause: "Pause", paused: "En pause", pausedB: "Prenez votre temps. La séance vous attend.", leave: "Laissez les cassées.", leaveOther: "Laissez le reste.", on: "Continuer", end: "Terminer", finish: "S’arrêter ici",
@@ -288,7 +295,7 @@ export const play: PlayText = {
   only: "Seulement sur cet appareil", onlyB: "Créez une page sur cet appareil et nulle part ailleurs. Rien n’est envoyé, personne ne peut l’ouvrir ailleurs et, si les données de ce navigateur sont effacées, elle est perdue.", onlyNo: "Ce navigateur ne garde rien. Ouvrez Purna dans une fenêtre ordinaire, ou désactivez « Seulement sur cet appareil ».",
   goes: "Elle part sur le serveur de Purna, peut-être dans un autre pays. Seulement si la personne qui a fait la séance est d’accord.", goesMore: "Confidentialité",
   unsaved: (n) => (n === 1 ? "Une séance n’est pas encore enregistrée." : `${n} séances ne sont pas encore enregistrées.`),
-  minutes: (n) => `${n} ${count(n, "minute", "minutes")} aujourd’hui. Purna en propose une dizaine, presque tous les jours.`, firstDay: "Pour un premier jour, une séance suffit.", enough: "C’est assez pour aujourd’hui",
+  minutes: (n) => `${n} ${count(n, "minute", "minutes")} aujourd’hui. Purna en propose une dizaine, presque tous les jours.`, minutesSet: (n, minutes, days) => `${n} ${count(n, "minute", "minutes")} aujourd’hui. Votre thérapeute en propose environ ${minutes}, ${often(days)}.`, firstDay: "Pour un premier jour, une séance suffit.", enough: "C’est assez pour aujourd’hui",
   next: { h: "À quand la prochaine ?", at: "Demain à", other: "Un autre jour", google: "Google Agenda s’ouvre, déjà rempli. Google reçoit l’heure, jamais un nom ni un résultat." },
   goAlong: "Si vous continuez, les prochaines séances y seront enregistrées aussi.",
   whose: (n) => `C’est la séance ${de(n)} ?`, trying: "Non, c’était juste un essai", leftOut: (n) => `Elle n’ira pas sur la page ${de(n)}.`,

@@ -11,7 +11,7 @@ import { keepSettings, USUAL, type PlaySettings } from "@/lib/play-settings";
 import { PLAY, sentenceOf } from "@/lib/play-text";
 import { addActive } from "@/lib/round";
 import { isKept } from "@/lib/session";
-import type { SessionJson } from "@/lib/types";
+import type { Amount, SessionJson } from "@/lib/types";
 import { readUnsent } from "@/lib/unsent";
 import { learn } from "@/lib/words/learn";
 import { Play } from "@/pages/Play";
@@ -25,7 +25,7 @@ const played = () => JSON.parse(sessionStorage.getItem("purna.played") ?? "[]") 
 const open = () => act(async () => { render(<SiteProvider><Play /></SiteProvider>); });
 
 /** Their page, with whatever has come to it. `off`: no line to Purna. */
-let came: SessionJson[] = [], off = false;
+let came: SessionJson[] = [], off = false, amount: Amount | null = null;
 
 /** What's on the table now, as far as so many found, and to its end. */
 async function through(found: number) {
@@ -49,12 +49,12 @@ async function sit(settings: Partial<PlaySettings> = {}) {
 
 beforeEach(() => {
   sessionStorage.clear(); localStorage.clear(); setKey(KEY); setReducedMotion(true);
-  came = []; off = false;
+  came = []; off = false; amount = null;
   vi.stubGlobal("requestAnimationFrame", () => 0); vi.stubGlobal("cancelAnimationFrame", () => {});
   vi.stubGlobal("fetch", async (url: string, init: RequestInit = {}) => {
     if (off) throw new TypeError("Failed to fetch");
     const path = `${init.method ?? "GET"} ${String(url).replace("/api/v1", "")}`;
-    if (path === "GET /me") return json({ patient: { name: "Ramesh" }, sessions: [], notes: [], shares: [], plan: null });
+    if (path === "GET /me") return json({ patient: { name: "Ramesh" }, sessions: [], notes: [], shares: [], plan: null, amount });
     if (path === "POST /me/import") { came.push(JSON.parse(String(init.body)).session); return json({ sessionId: "x" }, 201); }
     return refusal("Not found", 404, "not_found");
   });
@@ -170,6 +170,30 @@ describe("where it stops", () => {
     await through(1);
     await click("comfort-fine");
     expect(stage()).toBe("result");
+  });
+
+  it("a therapist's five minutes are enough, too; of their twenty, a rest is suggested after ten, and then it goes on", async () => {
+    amount = { minutes: 5, days: 5, setAt: new Date().toISOString() };
+    await sit();
+    addActive(310);
+    await through(2);
+    expect(id("fine-next")).toBeNull();
+    await click("comfort-fine");
+    expect(id("play-today")!.textContent).toBe("5 minutes today. Your therapist suggests about 5, on 5 days a week.");
+    expect(id("next-one")!.className).toContain("on-marigold");
+    cleanup(); sessionStorage.clear();
+
+    amount = { minutes: 20, days: 7, setAt: new Date().toISOString() };
+    await sit();
+    addActive(620);
+    await through(2);
+    expect(id("fine-next")).toBeNull();                                                  // ten minutes: the page, with its word about a rest
+    await click("comfort-fine");
+    expect(id("break-due")!.textContent).toMatch(/A short rest helps\. 10 minutes today\. Your therapist suggests about 20/);
+    expect(id("next-one")).toBeNull();                                                   // but not the end
+    await click("play-again");
+    await through(2);
+    expect(id("fine-next")).toBeTruthy();                                                // and from there on they follow each other again
   });
 
   it("the rounds saved on their page count too, so a second sitting that day is a short one", async () => {

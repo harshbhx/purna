@@ -16,10 +16,11 @@ import { checksOf, countWords, practiceOf, reachOf } from "@/lib/checks";
 import { reasonsOf } from "@/lib/clinic";
 import { fix, fmtDate, signed, titleCase } from "@/lib/format";
 import { SEEN, SEEN_KINDS, twoWeeks } from "@/lib/noticed-weeks";
-import { practiceLine, practised } from "@/lib/practice";
+import { amountWords, practiceLine, practised } from "@/lib/practice";
 import { planLine } from "@/lib/progress-note";
 import { COMFORT_WORDS, dayToDay, levelWords, patientSide, playedOn, sessionSide, toCard, type PlayedOn } from "@/lib/session";
-import type { Note, NoticedDay, Plan, SessionJson } from "@/lib/types";
+import { amountFor } from "@/lib/ten-minutes";
+import type { Amount, Note, NoticedDay, Plan, SessionJson, Standing } from "@/lib/types";
 import { briefOf, suggestNext } from "../../../../../Assets/Scripts/Core/Next";
 import { foundBeforeHint } from "../../../../../Assets/Scripts/Core/Report";
 import "./summary-sheet.css";
@@ -30,7 +31,7 @@ const DEVICE: Record<PlayedOn, string> = { browser: "a screen, in a browser", he
 /** Rounds the page has room for. */
 const ROWS = 8, FEWER = 6;           // fewer when the checks need the room, so it all stays on one page
 
-export function SummarySheet({ name, sessions, plan, notes, noticed = [], words = "", note, source }: { name: string; /** Newest first. */ sessions: SessionJson[]; plan: Plan | null; notes: Note[]; noticed?: NoticedDay[]; /** The therapist's own, for this page only. */ words?: string; note?: string; source?: string }) {
+export function SummarySheet({ name, sessions, plan, standing = null, amount = null, notes, noticed = [], words = "", note, source }: { name: string; /** Newest first. */ sessions: SessionJson[]; /** What comes next. */ plan: Plan | null; standing?: Standing | null; amount?: Amount | null; notes: Note[]; noticed?: NoticedDay[]; /** The therapist's own, for this page only. */ words?: string; note?: string; source?: string }) {
   const practice = practiceOf(sessions), checks = checksOf(sessions), latest = practice[0] ?? sessions[0], first = sessions[sessions.length - 1], last = sessions[0], listed = practice.slice(0, checks.length ? FEWER : ROWS);
   if (!latest) return null;
   const right = patientSide(sessions) === "R", [side, other] = right ? ["Right", "Left"] : ["Left", "Right"], pair = ends(sessions), k = pair?.k ?? 0, said = headline(sessions), all = findings(sessions);
@@ -50,8 +51,9 @@ export function SummarySheet({ name, sessions, plan, notes, noticed = [], words 
   const stand = [...all.filter((f) => f.group === "search" && f.id !== "nothing").slice(0, 2), ...all.filter((f) => ["level", "few"].includes(f.id)).slice(0, 1)].slice(0, 2);
   // The first half: a label and a sentence or two for each thing a doctor asks.
   const now = Date.now(), done = practised(sessions, now)!, w = twoWeeks(noticed, new Date(now)), seen = SEEN_KINDS.map((x) => ({ x, n: w.of(x) })).filter(({ n }) => n[0] > 0).sort((a, b) => b.n[0] - a.n[0]);
-  const watch = reasonsOf(sessions, {}, now, { notes, plan }).map((r) => `${r.text}${r.kind === "other" ? ". A sudden change can be a new stroke" : ""}.${r.done ? ` ${r.done}.` : ""}`), chance = !!pair && pair.change.is !== "more" && pair.change.is !== "less";
+  const watch = reasonsOf(sessions, {}, now, { notes, plan, standing }).map((r) => `${r.text}${r.kind === "other" ? ". A sudden change can be a new stroke" : ""}.${r.done ? ` ${r.done}.` : ""}`), chance = !!pair && pair.change.is !== "more" && pair.change.is !== "less";
   const home = seen.length ? `${seen.slice(0, 2).map(({ x, n }) => `${SEEN[x]} on ${n[0]} of ${w.notes[0]} days with a note${w.notes[1] ? ` (${n[1]} of ${w.notes[1]} before)` : ""}`).join(". ")}. What the family saw in the last 14 days, not a scale.` : w.notes[0] ? `The family looked on ${w.notes[0]} of the last 14 days and noticed nothing.` : "The family has made no notes in the last 14 days.";
+  const once = plan && !plan.stands ? plan : null, up = (s: string) => s.replace(/^./, (c) => c.toUpperCase());
   const id = `PUR-${latest.startedAt.slice(0, 10).replace(/-/g, "")}-${latest.sessionId.replace(/[^a-z0-9]/gi, "").slice(-6).toUpperCase()}`;
 
   // A direct child of <body>, so printing can hide everything else with one rule.
@@ -70,14 +72,14 @@ export function SummarySheet({ name, sessions, plan, notes, noticed = [], words 
             <dt>Practice</dt><dd>{practiceLine(done).replace(" Only saved rounds are counted.", "")} How rounds felt: fine {felt.fine}, tired {felt.tired}, dizzy {felt.dizzy}{felt.none ? `, not asked ${felt.none}` : ""}.</dd>
             <dt>At home</dt><dd>{home}</dd>
             {watch.length > 0 && <><dt>To watch</dt><dd><b>{watch.join(" ")}</b></dd></>}
-            <dt>Next</dt><dd>{plan ? `${planLine(plan).replace(/^./, (c) => c.toUpperCase())}. Set ${short(plan.setAt)}.` : `No round set. Purna suggests: ${suggestNext(sessions.map(briefOf)).reason}`}</dd>
+            <dt>Next</dt><dd>{[once && `${up(planLine(once))}. Set ${short(once.setAt)}.`, standing && `${once ? "Then every" : "Every"} round: ${planLine(standing)}. Set ${short(standing.setAt)}${standing.aside ? ", and put aside since a dizzy round" : ""}.`, !once && (!standing || standing.aside) && `${standing ? "" : "No round set. "}Purna suggests: ${suggestNext(sessions.map(briefOf)).reason}`].filter(Boolean).join(" ")}</dd>
           </dl>
         </div>
         <div className="ss-side">
           <div className="ss-flowers">{(pair ? [["First", pair.first], ["Latest", pair.now]] as const : [["Latest", [latest]]] as const).map(([w, ss]) => <figure key={w}><Flower petals={flowerOfAll([...ss])} ground="light" /><figcaption>{ss.length > 1 ? `${w} ${ss.length} rounds` : "Latest round"}</figcaption></figure>)}</div>
           <p className="ss-cap">A petal for each whole one. Filled: found.</p>
-          <Minutes practice={done} now={now} className="ss-minutes" />
-          <p className="ss-cap">Minutes each day. The line: what Purna suggests on most days. No study has compared amounts.</p>
+          <Minutes practice={done} line={amountFor({ amount }).minutes} now={now} className="ss-minutes" />
+          <p className="ss-cap">Minutes each day. The line: {amount ? `the amount set for them, ${amountWords(amountFor({ amount }))}` : "what Purna suggests on most days"}. No study has compared amounts.</p>
           {stand.length > 0 && <section className="ss-sec"><h2>What stands out</h2><ul className="ss-find">{stand.map((f) => <li key={f.id}><b>{f.title}.</b> {f.numbers}</li>)}</ul></section>}
         </div>
       </section>

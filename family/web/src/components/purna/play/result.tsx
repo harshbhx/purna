@@ -7,8 +7,9 @@
 // one is, with how today was above it: after "tired", after ten minutes, after a check, whenever they say that it's enough, and after the
 // very first round there is. What stands on the table is chosen with another round, and on the first screen, and in Settings.
 //
-// Purna suggests about ten minutes, on most days, and says so in words, never as a bar to fill. After "tired", or ten minutes, the question
-// about the next one is there even before the flower is kept. Nothing counts days in a row, and a first day may be one round.
+// Purna suggests about ten minutes, on most days, or their therapist another amount (`amount`), and it's said in words, never as a bar to
+// fill. After "tired", or all of the amount, the question about the next one is there even before the flower is kept. After ten minutes a
+// rest is suggested, whatever the amount. Nothing counts days in a row, and a first day may be one round.
 import { ChevronRight, Play as PlayIcon, RotateCcw, Send, Stethoscope } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { RoundFlower } from "@/components/brand/round-flower";
@@ -25,7 +26,7 @@ import { PLAY, sentenceOf, sentences } from "@/lib/play-text";
 import { readActive } from "@/lib/round";
 import { bisectWords, isKept, measures, readPlayed, toCard, unsaved, worthKeeping } from "@/lib/session";
 import { shareFlower } from "@/lib/share-flower";
-import { roundsToday, TEN, today } from "@/lib/ten-minutes";
+import { amountFor, roundsToday, TEN, today } from "@/lib/ten-minutes";
 import type { SessionCard, SessionJson } from "@/lib/types";
 import { whereIs } from "@/lib/unsent";
 import { cn } from "@/lib/utils";
@@ -37,10 +38,10 @@ import { DayFlowers } from "./day-flowers";
 import { NextOne } from "./next-one";
 import { OnPage, SaveCard } from "./save-card";
 
-export function Result({ session, comfort, step, lang, known, saved, calm, onAgain, things, checkBefore, table, replay, missed, note, onTried, onSee, onKept, older = false, due = false, went, done = false }: {
+export function Result({ session, comfort, step, lang, known, saved, amount = amountFor(), calm, onAgain, things, checkBefore, table, replay, missed, note, onTried, onSee, onKept, older = false, due = false, went, done = false }: {
   session: SessionJson; comfort: Comfort | null; step: "more" | "fewer" | null; lang: Lang;
   /** The name on the family page this device has, and the rounds saved there. */
-  known?: string; saved?: SessionCard[]; calm: boolean; onAgain: () => void;
+  known?: string; saved?: SessionCard[]; /** How much is suggested, and by whom. */ amount?: ReturnType<typeof amountFor>; calm: boolean; onAgain: () => void;
   /** What the next round's table can hold, to choose from. */
   things?: ReactNode;
   /** After a check: the one before it, null when there wasn't one. */
@@ -74,11 +75,13 @@ export function Result({ session, comfort, step, lang, known, saved, calm, onAga
   const [kept, setKept] = useState(false), [trying, setTrying] = useState(false), [enough, setEnough] = useState(done);
   const tried = () => { setTrying(true); onTried(keep); if (also.length) onSee(also[0]); };
   const [all] = useState(() => [...readPlayed().map(toCard), ...(saved ?? [])]), [day] = useState(() => { const d = today(all); return { ...d, minutes: Math.max(d.minutes, Math.floor(readActive() / 60)) }; }), ten = day.minutes >= TEN;
+  /** How much there's been today, beside what's suggested. */
+  const minutes = amount.days ? t.minutesSet(day.minutes, amount.minutes, amount.days) : t.minutes(day.minutes);
   /** Somebody a therapist has just started with: their page is made on the therapist's own, not as a page of this device, and what's
    *  left of today, or tomorrow, isn't settled here. */
   const [fresh, setFresh] = useState(newcomer);
   /** The one thing to do now. `room`: that's another round, because today has room for one, and it isn't their first day. */
-  const rests = ten || enough || comfort === "tired", room = !rests && !day.first && checkBefore === undefined && (there || kept);
+  const rests = day.minutes >= amount.minutes || enough || comfort === "tired", room = !rests && !day.first && checkBefore === undefined && (there || kept);
   const now = fresh ? "list" : keep && !kept && !trying ? "keep" : comfort === "dizzy" ? "rest" : trying || due || older || room || (!there && !keep && !rests) ? "again" : "when";
   // Said just now, on this page: the question about the next one takes the place of the button that was pressed.
   useEffect(() => { if (enough && !done) document.getElementById("next-h")?.focus({ preventScroll: true }); }, [enough, done]);
@@ -111,8 +114,8 @@ export function Result({ session, comfort, step, lang, known, saved, calm, onAga
           {note}
           {fresh && <BackToList name={fresh.name} onNobody={() => setFresh(null)} />}
           {keep && !fresh && <SaveCard key={keep.sessionId} session={keep} t={t} h={keep !== session ? t.unsaved(toKeep.length) : none ? t.saveRound : undefined} known={known} when={older || keep !== session ? fmtWhen(keep.startedAt, lang) : undefined} also={also} alsoSays={XR[lang].also(also.length)} onTried={tried} goesOn={!!onKept && !rests} onSaved={(to) => { setKept(true); onKept?.(to); }} folded={keep === session && !older} />}
-          {ten && comfort !== "dizzy" ? <DayFlowers id="break-due" lang={lang} rounds={now === "when" ? roundsToday(all) : []} says={t.rest} />
-            : (now === "when" || (now === "again" && room && !older)) && (day.first || day.minutes > 0) && <DayFlowers lang={lang} rounds={roundsToday(all)} says={day.first ? t.firstDay : comfort === "tired" ? sentences(t.minutes(day.minutes))[0] : t.minutes(day.minutes)} />}
+          {ten && comfort !== "dizzy" ? <DayFlowers id="break-due" lang={lang} rounds={now === "when" ? roundsToday(all) : []} says={amount.minutes > TEN ? `${t.rest} ${minutes}` : t.rest} />
+            : (now === "when" || (now === "again" && room && !older)) && (day.first || day.minutes > 0) && <DayFlowers lang={lang} rounds={roundsToday(all)} says={day.first ? t.firstDay : comfort === "tired" ? sentences(minutes)[0] : minutes} />}
           {(now === "when" || (now === "keep" && rests && comfort !== "dizzy")) && <NextOne lang={lang} bright={now === "when"} more={next} />}
           {there && !keep && <OnPage says={waits ? t.kept(name ?? "") : name ? t.saved(name) : STRINGS[lang].noticed.said.saved} waits={waits} open={t.open} />}
           {comfort !== "dizzy" && <Button id="play-again" size="xl" variant={now === "again" ? "flame" : "night"} className="max-sm:w-full" onClick={onAgain}><RotateCcw className="!size-5" />{due ? t.check.start : checkBefore !== undefined ? t.check.usual : t.again}</Button>}

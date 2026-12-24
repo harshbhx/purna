@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps 
 import { Everyone } from "@/components/clinic/everyone";
 import { HandOver, KeepThem, NewPersonDialog, NextUp } from "@/components/clinic/new-person";
 import { AddDialog, allIn, EditDialog, Kept, OpenLink, PeopleList, Rail, signalFor, type Listed } from "@/components/clinic/people";
+import type { PlanForm } from "@/components/clinic/next-round";
 import { PersonPage, Waiting, type PersonActions } from "@/components/clinic/person-page";
 import "@/components/clinic/clinic.css";
 import { Logo } from "@/components/purna/logo";
@@ -19,7 +20,8 @@ import { newcomer, theirRounds } from "@/lib/new-person";
 import { HERE, ownName } from "@/lib/own";
 import { callThem, canKeep, CLINIC_KEY, exampleToday, mark, mayReturn, readPeople, remember, savePeople, type ExampleClinic, type Person } from "@/lib/clinic";
 import { readPlayed } from "@/lib/session";
-import type { DoctorData, Plan } from "@/lib/types";
+import { nextOf } from "@/lib/standing";
+import type { Amount, DoctorData, Plan, Standing } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 type Mode = "clinic" | "example" | "played" | "here";
@@ -206,9 +208,19 @@ function Workspace({ link: key, setLink: setKey, route, setRoute }: { /** A link
   const actions = useMemo<PersonActions | null>(() => {
     if (!person) return null;
     const put = (change: (d: DoctorData) => DoctorData) => setData((x) => ({ ...x, [person.id]: change(x[person.id]) })), auth = person.token, real = route.mode === "clinic" || route.mode === "here";
+    // What was set, and what comes next now. The example works it out here.
+    const ask = async (method: "POST" | "DELETE", body: PlanForm | { stands: boolean }) => {
+      const said = real ? await api<{ plan: Plan | null; standing?: Standing | null }>("/doctor/plan", { method, body, auth }) : null, now = "preset" in body ? { ...body, setAt: new Date().toISOString() } : null;
+      put((d) => ({ ...d, ...(said ?? nextOf(body.stands ? (d.plan?.stands ? null : d.plan ?? null) : now, body.stands ? now : d.standing ?? null, d.sessions)) }));
+    };
     return {
-      savePlan: async (f) => { const plan = real ? (await api<{ plan: Plan }>("/doctor/plan", { method: "POST", body: f, auth })).plan : { ...f, setAt: new Date().toISOString() }; put((d) => ({ ...d, plan })); },
-      clearPlan: async () => { if (real) await api("/doctor/plan", { method: "DELETE", auth }); put((d) => ({ ...d, plan: null })); },
+      savePlan: (f) => ask("POST", f),
+      clearPlan: (stands) => ask("DELETE", { stands }),
+      saveAmount: async (a) => {
+        const amount = !a ? null : real ? (await api<{ amount: Amount }>("/doctor/amount", { method: "PUT", body: a, auth })).amount : { ...a, setAt: new Date().toISOString() };
+        if (!a && real) await api("/doctor/amount", { method: "DELETE", auth });
+        put((d) => ({ ...d, amount }));
+      },
       sendNote: async (text) => {
         const at = new Date().toISOString();
         if (!real) { put((d) => ({ ...d, notes: [{ id: `n${at}`, text, createdAt: at, mine: true }, ...d.notes] })); return; }

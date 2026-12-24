@@ -12,6 +12,9 @@ const DAYS = ["nenhum", "um", "dois", "três", "quatro", "cinco", "seis", "sete"
 const ROUNDS = ["nenhuma", "uma", "duas", ...DAYS.slice(3)];
 const Up = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
+/** So many days a week. */
+const often = (days: number) => (days === 7 ? "todos os dias" : days === 1 ? "um dia por semana" : `${days} dias por semana`);
+
 export const family: Dict = {
   // Found and missed, wherever a round is shown
   left: "Esquerda", right: "Direita",
@@ -67,6 +70,10 @@ export const family: Dict = {
     aria: (lit, today) => `${lit ? `Dias com uma rodada nesta semana: ${lit}.` : "Nenhuma rodada ainda nesta semana."} Hoje é ${today}.`,
   },
   planSet: (level, delay) => `O terapeuta escolheu a próxima rodada: nível ${level.toLowerCase()}, com uma dica depois de ${delay} s.`,
+  planStands: (level, delay) => `A escolha do terapeuta para todas as rodadas: nível ${level.toLowerCase()}, com uma dica depois de ${delay} s.`,
+  planEased: "Uma rodada deu cansaço ou tontura. Por isso, durante um dia, as rodadas são mais fáceis do que a que o terapeuta escolheu.",
+  planAside: "Uma rodada deu tontura. Por isso, o Purna escolhe as próximas, até o terapeuta escolher de novo. Conte a ele o que houve.",
+  amount: (minutes, days) => `O terapeuta sugere uns ${minutes} minutos, ${often(days)}.`,
   petals: "Uma pétala para cada coisa encontrada.", dashed: "As tracejadas são o que escapou.",
   latest: "A última rodada", firstRound: "A primeira rodada", see: "Ver esta rodada",
   dizzy: "Se houver tontura, é melhor parar por hoje. Se ela se repetir, conte ao terapeuta.",
@@ -239,7 +246,7 @@ export const play: PlayText = {
   onTable: "Na mesa", sideH: "Que lado passa despercebido?", sideB: "Não sabe? Deixe em Esquerda.", left: "Esquerda", right: "Direita",
   start: "Começar", starting: "Preparando a mesa…", sound: (s) => `Ligue o som, se puder. Se você travar, um sino toca do lado ${side(s, "esquerdo", "direito")}.`,
   care: "Vai praticar depois de um AVC? Pergunte antes ao terapeuta, e ao médico se já teve convulsão ou desmaio. Peça para alguém ficar com você.", careLink: "Leia isto antes (em inglês)", settings: "Ajustes",
-  chosen: (level, s) => `Seu terapeuta escolheu esta rodada: nível ${level.toLowerCase()}, com uma dica depois de ${s} segundos.`, usual: "Fazer a rodada de sempre",
+  chosen: (level, s) => `Seu terapeuta escolheu esta rodada: nível ${level.toLowerCase()}, com uma dica depois de ${s} segundos.`, eased: "Você sentiu cansaço ou tontura, então esta rodada é mais fácil do que a que seu terapeuta escolheu.", usual: "Fazer a rodada de sempre",
   ask: "Uma destas peças está inteira. Toque nela.", no: "Falta um pedaço nessa. Tente outra.", yes: "Isso mesmo. Agora encontre todas.", skip: "Pular",
   first: "Acenda todas as lamparinas inteiras. Arraste para olhar em volta.", firstOther: "Toque em tudo que está inteiro. Arraste para olhar em volta.",
   lookL: "Olhar para a esquerda", lookR: "Olhar para a direita", pause: "Pausar", paused: "Em pausa", pausedB: "Vá com calma. A rodada espera por você.", leave: "Deixe as quebradas.", leaveOther: "Deixe o resto.", on: "Continuar", end: "Terminar", finish: "Terminar aqui",
@@ -285,7 +292,7 @@ export const play: PlayText = {
   only: "Só neste aparelho", onlyB: "Crie uma página só neste aparelho. Nada é enviado, ninguém consegue abri-la em outro lugar e, se os dados deste navegador forem apagados, ela se perde.", onlyNo: "Este navegador não guarda nada. Abra o Purna em uma janela comum ou desative “Só neste aparelho”.",
   goes: "Vai para o servidor do Purna, que pode ficar em outro país. Salve só se quem fez a rodada concordar.", goesMore: "Privacidade",
   unsaved: (n) => (n === 1 ? "Uma rodada ainda não foi salva." : `${n} rodadas ainda não foram salvas.`),
-  minutes: (n) => `${n} ${plural(n, "minuto", "minutos")} hoje. O Purna sugere uns dez, na maioria dos dias.`, firstDay: "Para um primeiro dia, uma rodada basta.", enough: "Por hoje está bom",
+  minutes: (n) => `${n} ${plural(n, "minuto", "minutos")} hoje. O Purna sugere uns dez, na maioria dos dias.`, minutesSet: (n, minutes, days) => `${n} ${plural(n, "minuto", "minutos")} hoje. Seu terapeuta sugere uns ${minutes}, ${often(days)}.`, firstDay: "Para um primeiro dia, uma rodada basta.", enough: "Por hoje está bom",
   next: { h: "Quando é a próxima?", at: "Amanhã às", other: "Outro dia", google: "O Google Agenda abre já preenchido. O Google recebe o horário, nunca um nome nem um resultado." },
   goAlong: "Se você continuar, as próximas rodadas também são salvas lá.",
   whose: (n) => `Esta rodada é de ${n}?`, trying: "Não, eu só estava testando", leftOut: (n) => `Ela não vai para a página de ${n}.`,

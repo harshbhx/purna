@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toCsv } from "@/lib/csv";
 import { progressNote } from "@/lib/progress-note";
-import type { NoticedDay, Plan, SessionJson } from "@/lib/types";
+import type { Amount, NoticedDay, Plan, SessionJson, Standing } from "@/lib/types";
 import { CopyButton } from "./parts";
 
 /** Saves someone's rounds as a CSV file. */
@@ -21,8 +21,8 @@ export function downloadCsv(name: string, sessions: SessionJson[]): void {
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 
-export function TakeAway({ name, sessions, plan, noticed, copiedAt, words, onWords, onPrint }: { name: string; sessions: SessionJson[]; plan: Plan | null; noticed: NoticedDay[]; /** When the page was opened from a file. */ copiedAt?: string; /** Their own, for the top of the printed page. */ words: string; onWords: (words: string) => void; onPrint: () => void }) {
-  const [headings, setHeadings] = useState(true), written = useMemo(() => progressNote({ name, sessions, plan, noticed, headings, copiedAt }), [name, sessions, plan, noticed, headings, copiedAt]);
+export function TakeAway({ name, sessions, plan, standing, amount, noticed, copiedAt, words, onWords, onPrint }: { name: string; sessions: SessionJson[]; plan: Plan | null; standing: Standing | null; amount: Amount | null; noticed: NoticedDay[]; /** When the page was opened from a file. */ copiedAt?: string; /** Their own, for the top of the printed page. */ words: string; onWords: (words: string) => void; onPrint: () => void }) {
+  const [headings, setHeadings] = useState(true), written = useMemo(() => progressNote({ name, sessions, plan, standing, amount, noticed, headings, copiedAt }), [name, sessions, plan, standing, amount, noticed, headings, copiedAt]);
   const [text, setText] = useState(written), changed = text !== written;
   useEffect(() => setText(written), [written]);
   return (

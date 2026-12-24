@@ -4,8 +4,9 @@ import { changeOf } from "./change";
 import { practiceOf } from "./checks";
 import { missingMore, missingOther, QUIET_DAYS, daysBetween, ENDING_DAYS, type Signal } from "./clinic";
 import { fmtDate } from "./format";
-import { practised } from "./practice";
+import { amountWords, practised } from "./practice";
 import { sessionSide, toCard } from "./session";
+import { amountFor } from "./ten-minutes";
 import type { DoctorData } from "./types";
 
 export interface Starter { id: "going" | "missing" | "dizzy" | "quiet" | "link" | "check"; label: string; text: string }
@@ -24,7 +25,7 @@ export function starters(name: string, d: DoctorData, now = Date.now()): Starter
   if (latest) {
     const n = latest.near, [h, t] = side === "right" ? [n.rightHits, n.rightTotal] : [n.leftHits, n.leftTotal], hard = s.comfort === "dizzy" || quiet >= QUIET_DAYS;
     const found = c?.is === "more" && c.by === "found" ? `${name} finds more on the ${side} than at the start: ${c.last[0]} of ${c.last[1]} in the last ${c.k} rounds, and ${c.first[0]} of ${c.first[1]} in the first ${c.k}.` : `In the last round ${name} found ${h} of ${t} on the ${side}. That goes up and down from day to day.`;
-    out.push({ id: "going", label: "How it’s going", text: [p.days ? `Thank you for practising: ${p.days} day${p.days === 1 ? "" : "s"} in the last two weeks.` : "", found, hard ? "" : "Please go on with about ten minutes, most days. Resting days are fine."].filter(Boolean).join(" ") });
+    out.push({ id: "going", label: "How it’s going", text: [p.days ? `Thank you for practising: ${p.days} day${p.days === 1 ? "" : "s"} in the last two weeks.` : "", found, hard ? "" : `Please go on with ${amountWords(amountFor(d))}. Resting days are fine.`].filter(Boolean).join(" ") });
   }
   return out;
 }
