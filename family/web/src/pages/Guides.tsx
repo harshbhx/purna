@@ -32,7 +32,7 @@ export function Guides() {
   return (
     <SiteFrame at="guides" english>
       <section aria-labelledby="page-h" className="wrap grid items-end gap-x-16 gap-y-7 pt-12 pb-14 md:pt-20 md:pb-20 lg:grid-cols-[1.5fr_1fr]">
-        <h1 id="page-h" className="display m-0 max-w-[12ch] text-[clamp(46px,7.2vw,104px)] text-balance">Plain answers for the people at home.</h1>
+        <h1 id="page-h" className="display m-0 max-w-[12ch] text-[clamp(46px,min(7.2vw,12.5vh),104px)] text-balance">Plain answers for the people at home.</h1>
         <Lede className="lg:pb-3">What spatial neglect is, what helps today, and what to ask. Each one is short enough to read tonight, with its sources at the end.</Lede>
       </section>
       {GUIDE_GROUPS.map((group, n) => (
