@@ -1,5 +1,4 @@
-# 1
-set -e
-node .try/build.mjs "$PWD/.try/catalogue.ts" "$PWD/.try/catalogue.cjs"
-for k in 0 1 2 3; do node .try/catalogue.cjs $((k * 150 + 1)) $((k * 150 + 150)) "$OUT/cat$k.txt" & done
+# 2
+node .try/build.mjs "$PWD/.try/ask.ts" "$PWD/.try/ask.cjs" || exit 1
+for k in 0 1 2 3; do node .try/ask.cjs $((k * 500 + 1)) $((k * 500 + 500)) "$OUT/ask$k.txt" 60 & done
 wait
