@@ -160,3 +160,31 @@ describe("the only key there is", () => {
     await waitFor(() => expect(all()).toEqual([["Lata", 2]]));
   });
 });
+
+describe("a therapist's page that has been open for a while", () => {
+  const LINK = "L".repeat(43), notes = () => pages.get("k".repeat(43))!.notes.map((n) => n.text);
+  beforeEach(() => { pages.set("k".repeat(43), { name: "Hansa", rounds: [round("a")], notes: [] }); links.set(LINK, "k".repeat(43)); history.replaceState(null, "", `/doctor#t=${LINK}`); });
+  const open = async () => { render(<Doctor />); await waitFor(() => expect(id("span")!.textContent).toMatch(/^1 round/)); };
+
+  it("shows what has come since when it's looked at again, and nothing at all once the family has stopped its link", async () => {
+    await open();
+    pages.get("k".repeat(43))!.rounds.unshift(round("b"));
+    await lookAgain();
+    await waitFor(() => expect(id("span")!.textContent).toMatch(/^2 rounds/));
+    links.clear();
+    vi.restoreAllMocks();
+    later(300_000);
+    await act(async () => { window.dispatchEvent(new Event("focus")); });
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toBe("This link has stopped working."));
+    expect(id("span")).toBeNull();
+  });
+
+  it("keeps what it shows when nobody can be asked just now", async () => {
+    await open();
+    mute = /doctor/;
+    vi.useFakeTimers();
+    act(() => { vi.setSystemTime(Date.now() + 120_000); document.dispatchEvent(new Event("visibilitychange")); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(21_000); });
+    expect(id("span")!.textContent).toMatch(/^1 round/);
+  });
+});
