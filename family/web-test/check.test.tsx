@@ -111,7 +111,7 @@ describe("a check on /play", () => {
     expect(document.getElementById("play-again")!.textContent).toBe("Play a usual round instead");
     await click("play-again");
     expect(screen.getByRole("heading", { level: 1 }).textContent).not.toBe("Time for a check.");
-    expect(location.search).toBe("");
+    await waitFor(() => expect(location.search).toBe(""));                           // the browser goes back by itself, a step at a time
   });
 
   it("can be a usual round instead, and a usual round can be made a check from Settings", async () => {

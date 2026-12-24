@@ -35,7 +35,7 @@ jobs:
           cache: npm
           cache-dependency-path: family/package-lock.json
       - run: npm ci --no-audit --no-fund
-      - run: npx playwright test --shard=${{ matrix.part }}/3 e2e/play.spec.ts e2e/covered.spec.ts e2e/along.spec.ts e2e/keyboard.spec.ts e2e/head.spec.ts
+      - run: npx playwright test --shard=${{ matrix.part }}/3 e2e/play.spec.ts e2e/covered.spec.ts e2e/look.spec.ts e2e/words.spec.ts
   words:
     name: Types and unit tests
     runs-on: ubuntu-latest

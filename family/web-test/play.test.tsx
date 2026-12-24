@@ -163,7 +163,6 @@ describe("a round in the browser", () => {
 
   it("answers the keyboard: says what's picked, whole or broken, and has the keys on the screen from the first press", async () => {
     await round();
-    await act(async () => { vi.advanceTimersByTime(500); });                          // Enter doesn't count sooner: it may be the one that pressed Start
     const heard = () => document.getElementById("play-picked")!.textContent!, keys = () => document.getElementById("play-keys")?.textContent;
     const press = (key: string) => { fireEvent.keyDown(table(), { key }); return heard(); }, until = (what: RegExp) => { for (let i = 0; i < 16 && !what.test(press("ArrowDown")); i++) { /* on to the next one */ } return heard().trim(); };
     expect([heard(), keys()]).toEqual(["", undefined]);

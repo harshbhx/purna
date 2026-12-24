@@ -105,7 +105,7 @@ for (const [width, height] of [[320, 256], [360, 225]] as const) test(`a laptop 
   for (let i = 0; i < 60; i++) {
     await page.keyboard.press("Tab");
     const at = await page.evaluate(() => {
-      const e = document.activeElement!, bar = document.querySelector("#settings-done")!.parentElement!, b = (e.closest("label") ?? e).getBoundingClientRect(), top = bar.getBoundingClientRect().top;
+      const e = document.activeElement!, bar = document.querySelector("#settings-done")!.parentElement!, b = e.getBoundingClientRect(), top = bar.getBoundingClientRect().top;
       return { last: e.id === "settings-done", bar: innerHeight - top, under: !bar.contains(e) && b.bottom > top + 1 && b.top > 60 ? (e.id || e.getAttribute("name") || e.tagName) : "" };
     });
     if (at.under) hidden.push(at.under);
