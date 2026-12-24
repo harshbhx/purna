@@ -3,6 +3,7 @@
 import type { SessionJson } from "../../Assets/Scripts/Core/Report";
 import { isOldPairCode, newId, newPairCode, newSecret, normalizePairCode, sha256, shownPairCode } from "./lib/crypto";
 import { judge, ready } from "../web/src/lib/xr-report";
+import { GOES, leaves } from "./lib/gone";
 import { readHeadset } from "./lib/headset";
 import { bearer, errorResponse, HttpError, json, readJson } from "./lib/http";
 import { callerIp, enforce, LOCAL, RETRY_AFTER_S, type RateLimiter } from "./lib/limits";
@@ -363,7 +364,8 @@ async function getMySession(p: PatientRow, id: string, env: Env): Promise<Respon
 /** Takes one round off the page for good: somebody else only tried it, or the family doesn't want it there. Only their key can.
  *  What the therapist chose for that round waits again, unless they've chosen something else since. */
 async function deleteMySession(p: PatientRow, id: string, env: Env): Promise<Response> {
-  const [r] = await env.DB.batch([
+  const [, r] = await env.DB.batch([
+    leaves(env.DB, "round", "id = ? AND patient_id = ?", id, p.id),
     env.DB.prepare("DELETE FROM sessions WHERE id = ? AND patient_id = ?").bind(id, p.id),
     env.DB.prepare("UPDATE plans SET used_by = NULL WHERE patient_id = ? AND used_by = ?").bind(p.id, id),
   ]);
@@ -416,7 +418,10 @@ async function patchShare(p: PatientRow, id: string, req: Request, env: Env): Pr
 }
 
 async function deleteShare(p: PatientRow, id: string, env: Env): Promise<Response> {
-  const r = await env.DB.prepare("UPDATE shares SET revoked = 1 WHERE id = ? AND patient_id = ?").bind(id, p.id).run();
+  const [, r] = await env.DB.batch([
+    leaves(env.DB, "link", "id = ? AND patient_id = ?", id, p.id),
+    env.DB.prepare("UPDATE shares SET revoked = 1 WHERE id = ? AND patient_id = ?").bind(id, p.id),
+  ]);
   if (r.meta.changes !== 1) throw new HttpError(404, "not_found", "No such link.");
   return json(204, null);
 }
@@ -427,16 +432,7 @@ async function deleteMe(p: PatientRow, req: Request, env: Env): Promise<Response
   if (!confirm || confirm.toLowerCase() !== p.name.toLowerCase()) {
     throw new HttpError(400, "confirm_mismatch", `Type "${p.name}" to confirm.`);
   }
-  await env.DB.batch([
-    env.DB.prepare("DELETE FROM notes WHERE patient_id = ?").bind(p.id),
-    env.DB.prepare("DELETE FROM plans WHERE patient_id = ?").bind(p.id),
-    env.DB.prepare("DELETE FROM noticed WHERE patient_id = ?").bind(p.id),
-    env.DB.prepare("DELETE FROM shares WHERE patient_id = ?").bind(p.id),
-    env.DB.prepare("DELETE FROM sessions WHERE patient_id = ?").bind(p.id),
-    env.DB.prepare("DELETE FROM sessions WHERE device_id IN (SELECT device_id FROM devices WHERE patient_id = ?)").bind(p.id),
-    env.DB.prepare("DELETE FROM devices WHERE patient_id = ?").bind(p.id),
-    env.DB.prepare("DELETE FROM patients WHERE id = ?").bind(p.id),
-  ]);
+  await env.DB.batch([leaves(env.DB, "page", "id = ?", p.id), ...GOES.page.map((sql) => env.DB.prepare(sql).bind(p.id))]);
   return json(204, null);
 }
 
@@ -485,7 +481,10 @@ async function getDoctor(req: Request, env: Env): Promise<Response> {
 /** Takes a note back: one that this same link wrote, for as long as the link works. The family sees it no more. */
 async function deleteDoctorNote(req: Request, id: string, env: Env): Promise<Response> {
   const { share } = await doctor(req, env);
-  const r = await env.DB.prepare("DELETE FROM notes WHERE id = ? AND share_id = ?").bind(id, share.id).run();
+  const [, r] = await env.DB.batch([
+    leaves(env.DB, "note", "id = ? AND share_id = ?", id, share.id),
+    env.DB.prepare("DELETE FROM notes WHERE id = ? AND share_id = ?").bind(id, share.id),
+  ]);
   if (r.meta.changes !== 1) throw new HttpError(404, "not_found", "Only the link that wrote a note can take it back.");
   return json(204, null);
 }
