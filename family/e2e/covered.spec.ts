@@ -59,3 +59,20 @@ test("the link for therapists on the home page stands clear of its picture, howe
     expect(apart, `${lang} at ${width}: ${JSON.stringify({ words, picture })}`).toBe(true);
   }
 });
+
+// The commonest laptops, with and without the browser's own bars. Hindi and Gujarati need more room between lines.
+test("on a laptop the home page's first line stays under the top bar, with Start on the screen, in every language", async ({ page, isMobile }) => {
+  test.skip(isMobile, "phones have a layout of their own");
+  test.setTimeout(120_000);
+  for (const lang of ["en", "es", "fr", "pt", "hi", "gu"]) {
+    await page.goto(`/?lang=${lang}`);
+    await expect(page.locator("html")).toHaveAttribute("lang", lang);
+    await page.evaluate(() => document.fonts.ready);
+    for (const [width, height] of [[1366, 768], [1366, 650], [1280, 720], [1536, 730]]) {
+      await page.setViewportSize({ width, height });
+      const at = async (what: string) => (await page.locator(what).first().boundingBox())!, bar = await at("header"), line = await at("#hero-h"), start = await at("#start"), where = `${lang} at ${width} x ${height}`;
+      expect(line.y - (bar.y + bar.height), where).toBeGreaterThan(-2);
+      expect(start.y + start.height, where).toBeLessThanOrEqual(height);
+    }
+  }
+});
