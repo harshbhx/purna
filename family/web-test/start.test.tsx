@@ -97,4 +97,21 @@ describe("Start", () => {
     const { checkHref, inHeadset, startHref } = await import("@/lib/start");
     expect([startHref(), checkHref(), inHeadset()]).toEqual(["/xr", "/xr?check", true]);
   });
+
+  it("the flat page has a way into the headset, only where there is one", async () => {
+    const at = async (ua: string, can: { ar?: boolean; vr?: boolean } | null, forms?: string[], check = false) => {
+      vi.resetModules();
+      browser(ua, can, forms);
+      const { HeadsetDoor } = await import("@/components/purna/headset-door");
+      await act(async () => { render(<HeadsetDoor lang="en" check={check} />); });
+      const a = screen.queryByRole("link", { name: "Start in the headset" })?.getAttribute("href") ?? null;
+      cleanup();
+      return a;
+    };
+    expect(await at(UA.linux, { ar: true, vr: true }, ["XR"])).toBe("/xr");
+    expect(await at(UA.windows, { vr: true }, ["Desktop"]), "a headset plugged into a computer").toBe("/xr");
+    expect(await at(UA.quest, { ar: true, vr: true }, undefined, true)).toBe("/xr?check");
+    expect(await at(UA.phone, { ar: true, vr: true }, ["Mobile"])).toBeNull();
+    expect(await at(UA.windows, null)).toBeNull();
+  });
 });

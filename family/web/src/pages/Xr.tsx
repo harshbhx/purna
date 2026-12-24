@@ -334,7 +334,13 @@ export function Xr() {
                       <a href="/devices" className="text-[17px]">{x.devices}</a>
                       {viewer && <button id="xr-viewer" type="button" className={cn(PLAIN, "text-[17px]")} disabled={opening || !here} onClick={() => void start("immersive-vr")}>{x.viewer}</button>}
                     </div>
-                  ) : <Button id="xr-start" size="xl" variant="flame" className="mt-7 min-w-44" disabled={opening || !here} onClick={() => void start()}>{trying ? <Stethoscope className="!size-6" /> : camera ? <Smartphone className="!size-6" /> : <Glasses className="!size-6" />}{opening ? x.opening : !here ? t.starting : trying ? test.start : x.start}</Button>}
+                  ) : (
+                    <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+                      <Button id="xr-start" size="xl" variant="flame" className="min-w-44" disabled={opening || !here} onClick={() => void start()}>{trying ? <Stethoscope className="!size-6" /> : camera ? <Smartphone className="!size-6" /> : <Glasses className="!size-6" />}{opening ? x.opening : !here ? t.starting : trying ? test.start : x.start}</Button>
+                      {/* Start on the other pages leads here for everybody in a headset, and for some whose headset is only plugged in. */}
+                      {!trying && <a id="xr-flat" href={checking ? "/play?check" : "/play"} className="text-[17px]">{x.screen}</a>}
+                    </div>
+                  )}
                   {note && <Alert id="xr-note" variant="danger" className="mt-5 text-[16px]"><span>{note.text}{note.why && <span lang="en" className="mt-1 block text-[14px] opacity-80">{note.why}</span>}</span></Alert>}
                   {note?.anew && <Anew id="xr-anew" size="lg" variant="night" className="mt-4" />}
                   {note?.room && <Button id="xr-room" size="lg" variant="night" className="mt-4" disabled={opening} onClick={() => void start("immersive-vr")}>{x.tryRoom}</Button>}
