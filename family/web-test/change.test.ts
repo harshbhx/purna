@@ -150,6 +150,13 @@ describe("the therapist's first sentence", () => {
     expect(answer(like(6, 6, 5, 5, 2, 2, 1, 1)).line).toBe("Finding less on the left: 94% in the first 3 rounds, 22% in the last 3.");
     expect(answer(like(6, 6, 5, 5, 2, 2, 1, 1)).why).toMatch(/^The later day came out lower in 24 of 28 comparisons\./);
   });
+  it("never puts down to chance what chance would rarely do: that's only waiting for a second day", () => {
+    expect(answer(like(3, 2, 2, 1, 1, 0))).toEqual({
+      line: "No clear change on the left yet: 39% in the first 3 rounds, 11% in the last 3.",
+      why: "The later day came out higher in 0 of 15 comparisons and lower in 13. Chance alone would rarely do that, and Purna waits for another day that says the same.",
+    });
+    expect(answer(like(3, 2, 2, 1, 1, 0, 0)).line).toMatch(/^Finding less on the left/);
+  });
   it("says why it can't tell yet", () => {
     expect(answer(like(3, 4, 3, 5, 3, 4, 3, 5))).toEqual({ line: "No clear change on the left yet: 56% in the first 3 rounds, 67% in the last 3.", why: "The later day came out higher in 13 of 28 comparisons and lower in 7, which chance can do." });
     expect(answer(like(3, 4, 5, 5)).why).toBe("It takes at least 6 days to tell a change from chance. So far there are 4.");

@@ -32,6 +32,13 @@ describe("attentionMap", () => {
     expect(m[ATTENTION_BINS - 1]).toBe(0.5);
   });
 
+  it("keeps a head turned further than sideways at the end it turned to, toward somebody beside them", () => {
+    for (const yaw of [89, 90, 95, 120, 179]) {
+      expect(attentionMap([{ yaw }], NEAR_FIELD)[0], `${yaw} to the left`).toBe(1);
+      expect(attentionMap([{ yaw: -yaw }], NEAR_FIELD)[ATTENTION_BINS - 1], `${yaw} to the right`).toBe(1);
+    }
+  });
+
   it("shares add up to 1", () => {
     const samples = Array.from({ length: 97 }, (_, i) => ({ yaw: -30 + (60 * i) / 96 }));
     expect(sum(attentionMap(samples, NEAR_FIELD))).toBeCloseTo(1, 2);

@@ -1,7 +1,7 @@
 // Turns one task's pinch log into the measures on the report (docs/03-ARCHITECTURE.md §5).
 // Egocentric = which half of the table; object-centred = which side of each thing's gap.
 
-import { EndedBy, Field, Hand, Item, round1, round3, usableX } from "./PurnaTypes";
+import { EndedBy, Field, Hand, Item, clamp, round1, round3, usableX } from "./PurnaTypes";
 import { Pt, bestR, countCrossings, meanStep } from "./PathMetrics";
 
 export type PinchResult = "lit" | "chipped" | "revisit";
@@ -250,7 +250,8 @@ export function headStats(samples: { t: number; yaw: number }[]): HeadStats {
  * Where the head pointed during the table task, as a share of time per strip of the table.
  * The head sits at the origin and the table's centre line is `field.centerZ` cm ahead, so a yaw of
  * θ (positive = left) points at x = centerZ · tan(θ) on that line (centerZ is negative). Points past
- * the edges count for the edge strip. Samples are evenly spaced (YAW_SAMPLE_S), so a count is time.
+ * the edges count for the edge strip, also those from a head turned further than sideways, toward somebody
+ * beside them: tan(θ) starts again from the other side there. Samples are evenly spaced (YAW_SAMPLE_S), so a count is time.
  */
 export function attentionMap(samples: { yaw: number }[], field: Field, bins: number = ATTENTION_BINS): number[] {
   const out: number[] = [];
@@ -259,7 +260,7 @@ export function attentionMap(samples: { yaw: number }[], field: Field, bins: num
   const half = field.width / 2;
   const dist = Math.abs(field.centerZ);
   for (const s of samples) {
-    const x = field.centerX - dist * Math.tan((s.yaw * Math.PI) / 180);
+    const x = field.centerX - dist * Math.tan((clamp(s.yaw, -89, 89) * Math.PI) / 180);
     let b = Math.floor(((x + half - field.centerX) / field.width) * bins);
     if (b < 0) b = 0;
     if (b > bins - 1) b = bins - 1;

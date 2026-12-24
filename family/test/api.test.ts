@@ -235,6 +235,16 @@ describe("family routes", () => {
     expect(c).not.toHaveProperty("json");
   });
 
+  it("keeps a round from a tablet whose clock is years ahead under the day it arrived", async () => {
+    const { key } = await paired(), ahead = { ...session(), startedAt: "2031-01-01T09:00:00.000Z" }, evening = { ...session(), startedAt: new Date(Date.now() + 14 * 3600e3).toISOString() };
+    for (const s of [ahead, evening]) expect((await call("/api/v1/me/import", { auth: key, body: { session: s } })).status).toBe(201);
+    const { sessions } = await body(await call("/api/v1/me", { auth: key })), at = (id: string) => sessions.find((c: J) => c.id === id).startedAt;
+    expect(Math.abs(Date.parse(at(ahead.sessionId)) - Date.now())).toBeLessThan(60_000);
+    expect(at(evening.sessionId)).toBe(evening.startedAt);                       // the other side of the world is less than a day ahead
+    // The record says the same as the list, for the therapist and for a copy.
+    expect((await body(await call(`/api/v1/me/sessions/${ahead.sessionId}`, { auth: key }))).session.startedAt).toBe(at(ahead.sessionId));
+  });
+
   it("cards say which side a session was set for, read from the stored session", async () => {
     const { dev, key } = await paired();
     const s = session();

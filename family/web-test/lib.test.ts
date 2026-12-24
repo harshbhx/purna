@@ -144,6 +144,17 @@ describe("session helpers", () => {
     expect([signed(0.42), signed(-0.42), signed(0.001), signed(6.4, 0), signed(undefined)]).toEqual(["+0.42", "−0.42", "0.00", "+6", "–"]);
     expect(fmtWhen(new Date().toISOString())).toMatch(/^Today, /);
   });
+  it("says yesterday for yesterday, also on the day after the clocks change", () => {
+    const zone = process.env.TZ;
+    try {
+      for (const [tz, now, played] of [["Europe/Madrid", "2027-03-29T07:00:00Z", "2027-03-28T16:00:00Z"], ["America/New_York", "2027-03-15T13:00:00Z", "2027-03-14T22:00:00Z"], ["America/New_York", "2026-11-02T14:00:00Z", "2026-11-01T23:00:00Z"], ["Asia/Kolkata", "2026-12-24T02:00:00Z", "2026-12-23T12:00:00Z"]]) {
+        process.env.TZ = tz;
+        vi.setSystemTime(new Date(now));
+        expect(fmtWhen(played), `${tz}, ${played}`).toMatch(/^Yesterday, /);
+        expect(fmtWhen(now), tz).toMatch(/^Today, /);
+      }
+    } finally { vi.useRealTimers(); if (zone === undefined) delete process.env.TZ; else process.env.TZ = zone; }
+  });
 });
 
 describe("how the hint was given", () => {

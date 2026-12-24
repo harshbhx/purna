@@ -133,8 +133,8 @@ export interface Change {
   /** The first `k` of the rounds compared, and the last `k`: the counts, the shares, and which rounds they are. */
   k: number; first: [found: number, of: number]; last: [found: number, of: number]; from: number; to: number;
   rounds: { first: string[]; last: string[] };
-  /** What the answer rests on (Trend). */
-  pairs: number; up: number; down: number; days: number;
+  /** What the answer rests on (Trend). `waits`: nothing is said yet, though chance alone would rarely come out like this. */
+  pairs: number; up: number; down: number; days: number; waits?: boolean;
   /** The level those rounds were at; null when too few were played like the newest one, and they're simply the first and the last.
    *  The level of the newest round, whether any was played differently, and what sets the compared ones apart, for the
    *  therapist's page: "at Easy, in a headset". */
@@ -169,7 +169,7 @@ export function changeOf(all: SessionCard[]): Change | null {
     const sum = (cs: SessionCard[]) => cs.reduce<[number, number]>((x, c) => [x[0] + count[by](c), x[1] + of(c)], [0, 0]), first = sum(a), last = sum(b);
     return { by, k, first, last, from: first[0] / Math.max(1, first[1]), to: last[0] / Math.max(1, last[1]), rounds: { first: a.map((c) => c.id), last: b.map((c) => c.id) } };
   };
-  const { pairs, up, down, days } = trendOf(here.filter((c) => share.found(c) !== null).map((c) => ({ at: c.startedAt, kind: now, value: share.found(c)! }))), quiet = { pairs, up, down, days, now, mixed };
+  const { pairs, up, down, days, z } = trendOf(here.filter((c) => share.found(c) !== null).map((c) => ({ at: c.startedAt, kind: now, value: share.found(c)! }))), quiet = { pairs, up, down, days, now, mixed };
 
   // Every round there was, or the sentence isn't so.
   if (onTheirSide(all).every((c) => (share.found(c) ?? 1) >= 0.995)) return { is: "all", side, ...numbers(endsOf(rounds), "found"), ...quiet, level: mixed ? null : now, how: "" };
@@ -189,7 +189,7 @@ export function changeOf(all: SessionCard[]): Change | null {
   }
   // Nothing clear. Its numbers come from the rounds like the newest one or, while there are too few of those, from all of them.
   const fair = here.length >= ENOUGH;
-  return { is: "same", side, ...numbers(endsOf(fair ? here : rounds), "found"), ...quiet, level: fair ? now : null, how: fair ? how(newest) : "" };
+  return { is: "same", side, ...numbers(endsOf(fair ? here : rounds), "found"), ...quiet, waits: Math.abs(z) >= CLEAR, level: fair ? now : null, how: fair ? how(newest) : "" };
 }
 
 /** How many of the first four there are, for the therapist's page. The side only when some rounds were for the other one. */
@@ -215,7 +215,7 @@ export function answer(all: SessionJson[]): { line: string; why: string } {
     const why = c.mixed && !c.level ? `Only rounds played the same way are compared, and there are fewer than ${ENOUGH} like the latest one yet.`
       : c.days === 1 ? "These rounds are all from one day, and Purna compares one day with another."
         : c.days < DAYS_NEEDED ? `It takes at least ${DAYS_NEEDED} days to tell a change from chance. So far there are ${c.days}.`
-          : `The later day came out higher in ${c.up} of ${c.pairs} comparisons and lower in ${c.down}, which chance can do.`;
+          : `The later day came out higher in ${c.up} of ${c.pairs} comparisons and lower in ${c.down}${c.waits ? ". Chance alone would rarely do that, and Purna waits for another day that says the same." : ", which chance can do."}`;
     return { line: `No clear change on the ${side}${at} yet: ${were}`, why: why + alike };
   }
   return {
