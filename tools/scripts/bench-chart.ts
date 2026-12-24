@@ -1,7 +1,7 @@
 // Draws docs/img/bench.svg from the test bench: the real engine, three simulated ways of searching, 200 tables each.
 // Run: cd tools && npm run chart
-// One column of bars with large letters, so it can still be read on a phone. The colours are the brand's; every bar has its
-// number beside it, so nothing depends on telling them apart.
+// One column of bars with large letters. The site has a narrower one for phones, where the same letters stay large enough to
+// read. The colours are the brand's; every bar has its number beside it, so nothing depends on telling them apart.
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { runPlayer, type Player } from "../test/bench";
@@ -33,20 +33,28 @@ const panels: Panel[] = [
   { title: "Furthest turn of the head to the left", key: "turn", max: 40, fmt: (v) => Math.round(v) + "°" },
 ];
 
-const W = 560, TOP = 66, GROUP = 146, BAR = 24, STEP = 31, FULL = W - 90, H = TOP + GROUP * panels.length + 30;
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
-const body = panels.map((p, i) => {
-  const y = TOP + i * GROUP;
-  const bars = stats.map((s, k) => {
-    const v = s[p.key], w = Math.max(4, (Math.min(v, p.max) / p.max) * FULL), at = y + 34 + k * STEP, r = Math.min(7, w / 2);
-    return `<path class="s${k}" d="M0 ${at}H${(w - r).toFixed(1)}a${r} ${r} 0 0 1 ${r} ${r}V${at + BAR - r}a${r} ${r} 0 0 1 -${r} ${r}H0Z"><title>${esc(s.name)}: ${p.fmt(v)}</title></path><text class="v" x="${(w + 11).toFixed(1)}" y="${at + 18.5}">${p.fmt(v)}</text>`;
+/** The chart, so many units wide. The names and the last line take a second row where one is too short for them. */
+function draw(W: number): string {
+  const GROUP = 146, BAR = 24, STEP = 31, FULL = W - 90, ROW = 34;
+  let x = 0, row = 0;
+  const legend = players.map((p, i) => {
+    const wide = 46 + p.name.length * 10.2;
+    if (x + wide - 17 > W) { x = 0; row++; }
+    const at = x, y = row * ROW;
+    x += wide;
+    return `<rect class="s${i}" x="${at}" y="${y + 3}" width="20" height="20" rx="6"/><text class="l" x="${at + 29}" y="${y + 19}">${esc(p.name)}</text>`;
   }).join("");
-  return `<text class="h" x="0" y="${y + 20}">${esc(p.title)}</text>${bars}`;
-}).join("\n");
-let x = 0;
-const legend = players.map((p, i) => { const at = x; x += 46 + p.name.length * 10.2; return `<rect class="s${i}" x="${at}" y="3" width="20" height="20" rx="6"/><text class="l" x="${at + 29}" y="19">${esc(p.name)}</text>`; }).join("");
-
-const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-labelledby="t d">
+  const TOP = 66 + row * ROW, foot = W < 480 ? ["Simulated players, each a script.", `Averages of ${SEEDS} rounds.`] : [`Simulated players, each a script. Averages of ${SEEDS} rounds.`], H = TOP + GROUP * panels.length + 30 + (foot.length - 1) * 22;
+  const body = panels.map((p, i) => {
+    const y = TOP + i * GROUP;
+    const bars = stats.map((s, k) => {
+      const v = s[p.key], w = Math.max(4, (Math.min(v, p.max) / p.max) * FULL), at = y + 34 + k * STEP, r = Math.min(7, w / 2);
+      return `<path class="s${k}" d="M0 ${at}H${(w - r).toFixed(1)}a${r} ${r} 0 0 1 ${r} ${r}V${at + BAR - r}a${r} ${r} 0 0 1 -${r} ${r}H0Z"><title>${esc(s.name)}: ${p.fmt(v)}</title></path><text class="v" x="${(w + 11).toFixed(1)}" y="${at + 18.5}">${p.fmt(v)}</text>`;
+    }).join("");
+    return `<text class="h" x="0" y="${y + 20}">${esc(p.title)}</text>${bars}`;
+  }).join("\n");
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-labelledby="t d">
 <title id="t">Purna's measures tell three ways of searching apart</title>
 <desc id="d">Means over ${SEEDS} simulated rounds for each player. ${stats
   .map((s) => `${s.name}: ${Math.round(s.leftPct)}% found on the left, ${s.hints.toFixed(1)} hints, ${s.chipLeft.toFixed(1)} broken ones picked with the gap on their left, head turned up to ${Math.round(s.turn)}° left.`)
@@ -59,13 +67,18 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" wid
 <rect x="-24" y="-24" width="${W + 48}" height="${H + 48}" fill="#fff"/>
 ${legend}
 ${body}
-<text class="f" x="0" y="${H - 6}">Simulated players, each a script. Averages of ${SEEDS} rounds.</text>
+${foot.map((t, i) => `<text class="f" x="0" y="${H - 6 - (foot.length - 1 - i) * 22}">${t}</text>`).join("\n")}
 </svg>
 `;
+}
+
+const svg = draw(560);
 
 const out = join(process.cwd(), "..", "docs", "img", "bench.svg");
 writeFileSync(out, svg);
-// The same chart on the site: /science and the help page /docs/results.
-writeFileSync(join(process.cwd(), "..", "family", "web", "public", "img", "bench.svg"), svg);
+// The same chart on the site, and a narrow one for phones: /science and the help page /docs/results.
+const site = (name: string) => join(process.cwd(), "..", "family", "web", "public", "img", name);
+writeFileSync(site("bench.svg"), svg);
+writeFileSync(site("bench-narrow.svg"), draw(390));
 for (const s of stats) console.log(s.name.padEnd(15), `left ${s.leftPct.toFixed(0)}%  hints ${s.hints.toFixed(2)}  chipL ${s.chipLeft.toFixed(2)}  turn ${s.turn.toFixed(1)}°`);
 console.log("wrote", out);

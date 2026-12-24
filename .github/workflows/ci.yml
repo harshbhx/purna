@@ -48,7 +48,7 @@ jobs:
           hit() { [ -n "$all" ] || grep -qE "$1" changed.txt; }
           shared='^(Assets/Scripts/Core/|\.github/workflows/)'
           core=false; family=false; headsets=false; scripts=false
-          if hit "$shared|^Assets/|^tools/|^docs/img/bench\.svg|^family/web/public/img/bench\.svg"; then core=true; fi
+          if hit "$shared|^Assets/|^tools/|^docs/img/bench\.svg|^family/web/public/img/bench(-narrow)?\.svg"; then core=true; fi
           if hit "$shared|^family/|^setup.(sh|ps1)$"; then family=true; fi
           # A sitting on all eighteen is an hour of machine time: for what a headset shows, and what it's shown with.
           if hit "$shared|^family/(package|vite|playwright|wrangler|migrations/|src/)|^family/e2e/headsets|^family/web/src/(components/purna/|lib/|pages/(Xr|Play)|xr\.|styles|content/docs/headsets)|^family/web/(xr\.html|public/(models/|media/(kit|table)/))"; then headsets=true; fi
@@ -96,7 +96,7 @@ jobs:
       - name: Bench chart is up to date
         run: |
           npm run chart
-          git diff --exit-code -- ../docs/img/bench.svg ../family/web/public/img/bench.svg || { echo "::error::docs/img/bench.svg is stale. Run: cd tools && npm run chart"; exit 1; }
+          git diff --exit-code -- ../docs/img/bench.svg ../family/web/public/img/bench.svg ../family/web/public/img/bench-narrow.svg || { echo "::error::docs/img/bench.svg is stale. Run: cd tools && npm run chart"; exit 1; }
 
   family:
     name: Purna Family (Worker, D1, web code)

@@ -3,6 +3,7 @@
 // what's noticed is solid, what's missed is an outline in the colour of the left.
 import type { ComponentType, ReactNode } from "react";
 import { FlowerTile } from "@/components/brand/flower";
+import { BenchChart } from "@/components/site/bench-chart";
 import { LineTest } from "@/components/site/line-test";
 import { flowerFrom, MARK, MARK_ANGLES } from "@/lib/flower";
 import { Hours, OfTen, Prisms, SpoonTray, Wheelchair } from "./figures-care";
@@ -142,7 +143,7 @@ const Weeks = () => <div className="grid grid-cols-4 gap-2.5 sm:grid-cols-8">{WE
 /** Empty lines, for a page that's meant to be printed. */
 const Notes = () => <div className="flex flex-col gap-10 pt-3 pb-2">{[0, 1, 2, 3, 4].map((i) => <span key={i} className="block border-b-2 border-input/60" />)}</div>;
 /** The test bench's own chart (tools/scripts/bench-chart.ts), on the white it's drawn for. */
-const Bench = () => <img src="/img/bench.svg" alt="" width={720} height={420} loading="lazy" className="block h-auto w-full rounded-3xl bg-white p-4 md:p-7" />;
+const Bench = () => <BenchChart alt="" className="rounded-3xl bg-white p-4 md:p-7" />;
 
 /** `live`: something to try, not a picture. `bare`: it brings its own ground. `narrow`: a tall one, kept to a readable width. */
 export const FIGURES: Record<string, { Draw: ComponentType; live?: boolean; bare?: boolean; narrow?: boolean }> = {
