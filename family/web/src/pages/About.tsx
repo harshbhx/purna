@@ -1,4 +1,4 @@
-// What the name means, who makes Purna, what it holds to, and what the people who study neglect said about it. In English.
+// What Purna is and what the name means, who makes it, what it holds to, and what the people who study neglect said about it. In English.
 import { Cut } from "@/components/site/cut";
 import { useEffect, useState } from "react";
 import { H2, Lede, Panel, Section } from "@/components/site/parts";
@@ -6,6 +6,7 @@ import { SiteFrame, useSite } from "@/components/site/site";
 import { Button } from "@/components/ui/button";
 import { CONTACT, FACTS, mailto } from "@/lib/facts";
 import { FEEDBACK } from "@/lib/feedback";
+import { ONE_LINE } from "@/lib/one-line";
 
 const FEW = 6;
 const BELIEFS = [
@@ -39,7 +40,8 @@ export function About() {
             <p aria-hidden="true" lang="hi" className="font-deva m-0 w-fit text-[clamp(170px,30vw,380px)] !leading-[1.15] font-semibold select-none">पूर्ण</p>
             <div>
               <h1 id="page-h" className="display m-0 text-[clamp(48px,6.6vw,92px)] text-balance">Purna means whole.</h1>
-              <p className="m-0 mt-6 max-w-[44ch] text-[20px] leading-[1.5] md:text-[23px]">पूर्ण (say “poor-na”) is a Sanskrit and Hindi word. A person who has had a stroke can live with half a world and not know it. We’re building something small to help them look for the rest.</p>
+              <p className="m-0 mt-6 max-w-[44ch] text-[20px] leading-[1.5] md:text-[23px]">{ONE_LINE}</p>
+              <p className="m-0 mt-4 max-w-[44ch] text-[18px] leading-[1.5]"><span lang="hi">पूर्ण</span> is a Sanskrit and Hindi word. Say “poor-na”.</p>
             </div>
           </div>
         </div>

@@ -14,6 +14,7 @@ import { Write } from "@/components/partners/write";
 import { H2, Lede, Panel, Questions, Section } from "@/components/site/parts";
 import { SiteFrame } from "@/components/site/site";
 import { Button } from "@/components/ui/button";
+import { ONE_LINE } from "@/lib/one-line";
 
 const ASKED: { q: string; a: ReactNode }[] = [
   { q: "Does it work?", a: <>The software does. Whether practice with Purna helps anyone in daily life, nobody knows yet. <a href="/pilot">The pilot</a> is the first step to finding out, and <a href="/science">the science page</a> says what others have learned so far.</> },
@@ -30,7 +31,7 @@ export function Partners() {
       <section aria-labelledby="page-h" className="wrap grid items-start gap-x-14 gap-y-14 pt-10 pb-16 md:pt-14 md:pb-24 lg:grid-cols-[0.9fr_1.1fr]">
         <div className="lg:pt-4">
           <h1 id="page-h" className="display m-0 text-[clamp(46px,5.7vw,82px)] text-balance"><span className="block">Purna is built.</span> <span className="block">Help us find out if it helps.</span></h1>
-          <Lede className="mt-7">It’s free home practice for people who stop noticing one side of the world after a stroke. It works today, on any phone, tablet or laptop. Now it needs <a href="#asks">a clinic, a small grant, and people who know more than we do</a>.</Lede>
+          <Lede className="mt-7">{ONE_LINE} It works today, on a tablet or a laptop too. Now it needs <a href="#asks">a clinic, a small grant, and people who know more than we do</a>.</Lede>
           <div className="mt-9 flex flex-wrap items-center gap-3">
             <Button asChild size="xl"><a href="/play">Start a round</a></Button>
             <Button asChild size="xl" variant="outline"><a href={ONE_PAGE}>All of it on one page</a></Button>
