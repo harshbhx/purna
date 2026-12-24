@@ -6,7 +6,7 @@ export const es: SiteText = {
   lang: { button: "Idioma", h: "Leer Purna en", note: "Purna se escribe primero en inglés. Los demás idiomas son traducciones.", ask: "Pídenos otro idioma" },
   hero: {
     lines: ["Dejó medio plato.", "Le giras el plato y se come el resto.", "No puedes girarle el mundo entero.", "Práctica para el lado que se le escapa."],
-    sub: "Tras un ictus o derrame cerebral, un lado del mundo puede desaparecer.", is: "Purna es práctica para ese lado.",
+    sub: "Tras un ictus o derrame cerebral, un lado del mundo puede desaparecer.", is: "Purna es práctica para mirar hacia ese lado.",
     homeSub: "La puerta, sus pastillas, tú: todo está en el lado que se le escapa.",
     ready: "Unos diez minutos, la mayoría de los días, en el teléfono, la tableta o el portátil que ya tienes. Gratis.",
     honest: "Una herramienta de práctica, no un dispositivo médico. Primera prueba piloto en preparación.",

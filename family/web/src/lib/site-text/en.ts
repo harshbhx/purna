@@ -6,7 +6,7 @@ export const en: SiteText = {
   lang: { button: "Language", h: "Read Purna in", note: "Purna is written in English first. The other languages are translations.", ask: "Ask us for another language" },
   hero: {
     lines: ["He left half his plate.", "Turn it round, and he eats the rest.", "You can’t turn the whole world round.", "Practice for the side they miss."],
-    sub: "After a stroke, one side of the world can go missing.", is: "Purna is practice for that side.",
+    sub: "After a stroke, one side of the world can go missing.", is: "Purna is practice in looking to that side.",
     homeSub: "The door, his pills, you: all on the side he misses.",
     ready: "About ten minutes, most days, on the phone, tablet or laptop you already have. Free.",
     honest: "A practice tool, not a medical device. First pilot in preparation.",

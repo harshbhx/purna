@@ -57,7 +57,7 @@ export const ROUNDS = {
 export const PAGES: Page[] = [
   {
     file: "index.html", path: "/", title: "Purna: free home practice for spatial neglect after a stroke", drawn: true, card: "home", cardAlt: HOME_CARD, preload: [{ src: "/media/story/rest", widths: [900, 1700], sizes: "(min-width: 900px) 80vw, 150vw" }],
-    description: "After a stroke, many people stop noticing one side of the world. Purna is free practice for that side: about ten minutes, most days, on the phone or laptop you have.",
+    description: "After a stroke, many people stop noticing one side of the world. Purna is free practice in looking there: about ten minutes, most days, on the phone or laptop you have.",
     share: ["Practice for the side they miss after a stroke", "Free, at home, on the phone you already have."], languages: languagesOf("/"),
     data: [
       ORG, { "@type": "WebSite", "@id": `${SITE}/#site`, name: "Purna", url: `${SITE}/`, publisher: { "@id": `${SITE}/#purna` }, inLanguage: ["en", "es", "fr", "pt", "hi", "gu"] },
