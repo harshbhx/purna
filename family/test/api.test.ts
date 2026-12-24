@@ -539,6 +539,34 @@ describe("therapist sets the next session", () => {
     expect(me.sessions.map((c: { hintDelayS: number }) => c.hintDelayS)).toEqual(me.sessions.map(() => session().settings.hintDelayS));
   });
 
+  it("waits again when the round that used it is deleted, unless the therapist has chosen something else since", async () => {
+    const { dev, key } = await paired("Papa"), sh = await body(await call("/api/v1/me/shares", { auth: key, body: {} }));
+    const waiting = async () => (await body(await call("/api/v1/me", { auth: key }))).plan, choose = (preset: string) => call("/api/v1/doctor/plan", { auth: sh.token, body: { preset, hintDelayS: 4 } });
+    const send = async () => { const s = session(); expect((await call("/api/v1/sessions", { body: { deviceId: dev, session: s } })).status).toBeLessThan(300); return s.sessionId; };
+    const drop = async (id: string) => expect((await call(`/api/v1/me/sessions/${id}`, { method: "DELETE", auth: key })).status).toBe(204);
+    const plan = (await body(await choose("easy"))).plan;
+
+    const grandchild = await send(), theirs = await send();              // the second round had nothing left to use up
+    expect(await waiting()).toBeNull();
+    await drop(theirs);
+    expect(await waiting()).toBeNull();
+    await drop(grandchild);
+    expect(await waiting()).toEqual(plan);
+    expect((await body(await call(`/api/v1/devices/${dev}/next`))).plan).toEqual(plan);
+
+    // Another choice since: the first one doesn't come back over it, waiting or used.
+    const first = await send();
+    await choose("hard");
+    await drop(first);
+    expect(await waiting()).toMatchObject({ preset: "hard" });
+    const again = await send();
+    expect(await waiting()).toBeNull();
+    // Nobody else's key brings it back.
+    const other = await paired("Nani");
+    expect((await call(`/api/v1/me/sessions/${again}`, { method: "DELETE", auth: other.key })).status).toBe(404);
+    expect(await waiting()).toBeNull();
+  });
+
   it("can ask for a check, which only a check answers; and a check leaves the practice they chose waiting", async () => {
     const { dev, key } = await paired("Papa");
     const sh = await body(await call("/api/v1/me/shares", { auth: key, body: {} }));

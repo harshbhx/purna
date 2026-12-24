@@ -14,6 +14,8 @@ import type { DoctorData, Me, Note, NoticedDay, NoticedKind, Plan, SessionJson }
 type Obj = Record<string, unknown>;
 interface Own {
   name: string; createdAt: string; notes: Note[]; plan: Plan | null; noticed: Record<string, NoticedKind[]>;
+  /** The therapist's last choice once a round has used it, and which: it waits again if that round is deleted. */
+  used?: { by: string; plan: Plan };
   /** The mark in the names of its rounds. The first pages made here had none. */
   mark?: string;
   /** When it was opened from a file. Anyone can write one, so what came with it says where it's from. */
@@ -36,7 +38,7 @@ const byNewest = <T>(at: (x: T) => string) => (a: T, b: T) => Date.parse(at(b)) 
 function own(): Own {
   const v = JSON.parse(localStorage.getItem(PAGE) ?? "null") as Partial<Own> | null;
   if (!v || typeof v.name !== "string") return no(401, "no_page", "There's no page on this device.");
-  return { name: v.name, createdAt: v.createdAt ?? new Date().toISOString(), notes: v.notes ?? [], plan: v.plan ?? null, noticed: v.noticed ?? {}, mark: v.mark, copiedAt: v.copiedAt };
+  return { name: v.name, createdAt: v.createdAt ?? new Date().toISOString(), notes: v.notes ?? [], plan: v.plan ?? null, noticed: v.noticed ?? {}, used: v.used, mark: v.mark, copiedAt: v.copiedAt };
 }
 const keep = (o: Own) => localStorage.setItem(PAGE, JSON.stringify(o));
 const entries = (start: string) => Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i)!).filter((k) => k.startsWith(start));
@@ -70,7 +72,7 @@ function routes(method: string, path: string, body: Obj): unknown {
       if (localStorage.getItem(k) !== null) return { sessionId: s.sessionId, duplicate: true };
       localStorage.setItem(k, JSON.stringify(s));
       // It uses up the therapist's choice, if that was made before it was played: a check answers a check, practice practice.
-      if (o.plan && Date.parse(o.plan.setAt) <= Date.parse(s.startedAt) && !!o.plan.check === !!s.settings.check) keep({ ...o, plan: null });
+      if (o.plan && Date.parse(o.plan.setAt) <= Date.parse(s.startedAt) && !!o.plan.check === !!s.settings.check) keep({ ...o, plan: null, used: { by: s.sessionId, plan: o.plan } });
       return { sessionId: s.sessionId };
     }
     case "PUT /me/noticed": {
@@ -91,7 +93,7 @@ function routes(method: string, path: string, body: Obj): unknown {
     }
     case "POST /doctor/plan": {
       const plan: Plan = { ...cleanPlan(body), setAt: new Date().toISOString() };
-      keep({ ...o, plan });
+      keep({ ...o, plan, used: undefined });
       return { plan };
     }
     case "DELETE /doctor/plan": keep({ ...o, plan: null }); return null;
@@ -106,6 +108,7 @@ function routes(method: string, path: string, body: Obj): unknown {
   if (!round) return no(404, "not_found", "Not found.");
   if (one[1] === "GET") return { session: JSON.parse(round) as SessionJson };
   localStorage.removeItem(ROUND + one[2]);
+  if (o.used?.by === one[2]) keep({ ...o, plan: o.plan ?? o.used.plan, used: undefined });
   return null;
 }
 

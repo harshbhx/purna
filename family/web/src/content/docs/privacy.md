@@ -35,7 +35,7 @@ Purna is made and run by one person: Harsh Bhanushali, in Vadodara, Gujarat, Ind
 | A name for the page, such as "Papa" | Typed by you when you save the first round, or when you link the glasses | To label the page. It doesn't have to be a real name |
 | What you noticed at home: the day, and which of six things, such as food left on one side, or none | Tapped by you on the family's page | So the therapist sees daily life next to the rounds. There's no room for free text |
 | Notes from the therapist | Written on the therapist's link | To pass advice to the family |
-| The next round, if the therapist chooses one: its level, side and hints | Chosen on the therapist's link | So Purna can offer it. It's deleted once a round has been played with it and saved |
+| The next round, if the therapist chooses one: its level, side and hints | Chosen on the therapist's link | So Purna can offer it, once. It's kept until they choose another, so that it can be offered again if you delete the round that was played with it |
 | A random device ID of 32 characters | The glasses; or made in your browser when you save the first round | To link rounds from the same place to the same page |
 | Family keys and therapist links | Made by our server | To let you in. We keep only a one-way fingerprint of each (a SHA-256 hash), so even a copy of the database can't open a page |
 | An email address, a device and a language, if you ask us to tell you when Purna is ready for a headset | Typed by you on the Devices page | To send you that one email. We don't ask who it's for or why, and it isn't linked to any round |

@@ -145,9 +145,10 @@ function insertSession(env: Env, s: SessionJson, deviceId: string | null, patien
   );
 }
 
-/** Uses up the plan this session was for, if one set by `at` is waiting: a check answers a plan for a check, practice one for practice. */
+/** Uses up the plan this session was for, if one set by `at` is waiting: a check answers a plan for a check, practice one for
+ *  practice. It steps aside rather than going, so it can wait again if this round is taken off the page (deleteMySession). */
 function usePlan(env: Env, patientId: string, s: SessionJson, at: number) {
-  return env.DB.prepare("DELETE FROM plans WHERE patient_id = ? AND set_at <= ? AND check_next = ?").bind(patientId, at, s.settings.check ? 1 : 0);
+  return env.DB.prepare("UPDATE plans SET used_by = ? WHERE patient_id = ? AND set_at <= ? AND check_next = ? AND used_by IS NULL").bind(s.sessionId, patientId, at, s.settings.check ? 1 : 0);
 }
 
 // ---------- Lens → server ----------
@@ -356,9 +357,13 @@ async function getMySession(p: PatientRow, id: string, env: Env): Promise<Respon
   return json(200, { session: JSON.parse(r.json) });
 }
 
-/** Takes one round off the page for good: somebody else only tried it, or the family doesn't want it there. Only their key can. */
+/** Takes one round off the page for good: somebody else only tried it, or the family doesn't want it there. Only their key can.
+ *  What the therapist chose for that round waits again, unless they've chosen something else since. */
 async function deleteMySession(p: PatientRow, id: string, env: Env): Promise<Response> {
-  const r = await env.DB.prepare("DELETE FROM sessions WHERE id = ? AND patient_id = ?").bind(id, p.id).run();
+  const [r] = await env.DB.batch([
+    env.DB.prepare("DELETE FROM sessions WHERE id = ? AND patient_id = ?").bind(id, p.id),
+    env.DB.prepare("UPDATE plans SET used_by = NULL WHERE patient_id = ? AND used_by = ?").bind(p.id, id),
+  ]);
   if (r.meta.changes !== 1) throw new HttpError(404, "not_found", "No such session.");
   return json(204, null);
 }
@@ -512,9 +517,9 @@ interface PlanRow {
   check_next: number;
 }
 
-/** The plan still waiting for its session (a new session deletes it), or null. */
+/** The plan still waiting for its session, or null. */
 async function activePlan(env: Env, patientId: string) {
-  const r = await env.DB.prepare("SELECT preset, hint_delay_s, set_at, side, cue_mode, adaptive, bell_volume, feedback, check_next FROM plans WHERE patient_id = ?").bind(patientId).first<PlanRow>();
+  const r = await env.DB.prepare("SELECT preset, hint_delay_s, set_at, side, cue_mode, adaptive, bell_volume, feedback, check_next FROM plans WHERE patient_id = ? AND used_by IS NULL").bind(patientId).first<PlanRow>();
   return r
     ? {
         preset: r.preset, hintDelayS: r.hint_delay_s, setAt: new Date(r.set_at).toISOString(), side: r.side === "R" ? "R" : "L",
@@ -535,7 +540,7 @@ async function postDoctorPlan(req: Request, env: Env): Promise<Response> {
      ON CONFLICT(patient_id) DO UPDATE SET preset = excluded.preset, hint_delay_s = excluded.hint_delay_s,
        share_id = excluded.share_id, set_at = excluded.set_at, side = excluded.side,
        cue_mode = excluded.cue_mode, adaptive = excluded.adaptive, bell_volume = excluded.bell_volume, feedback = excluded.feedback,
-       check_next = excluded.check_next`,
+       check_next = excluded.check_next, used_by = NULL`,
   )
     .bind(patient.id, c.preset, c.hintDelayS, share.id, now, c.side, c.cueMode, c.adaptiveDelay ? 1 : 0, c.bellVolume, c.feedback, c.check ? 1 : 0)
     .run();
