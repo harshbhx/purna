@@ -1,6 +1,6 @@
 // The people whose links this therapist has opened. Beside the page on a computer, the first screen on a phone. Everything
 // here is kept in this browser; the rounds behind each flower were fetched just now and are forgotten with the page.
-import { Bell, CalendarX2, CircleAlert, CircleCheck, Clock3, EllipsisVertical, Link2, Link2Off, Moon, QrCode, Sun, TrendingDown, UserRoundPlus, UsersRound } from "lucide-react";
+import { Bell, CalendarX2, CircleAlert, CircleCheck, Clock3, EllipsisVertical, Link2, Link2Off, Moon, QrCode, Sun, TrendingDown, Undo2, UserRoundPlus, UsersRound } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Flower } from "@/components/brand/flower";
 import { Logo } from "@/components/purna/logo";
@@ -20,7 +20,7 @@ import { Days } from "./parts";
 
 /** Someone on the list, with what was just fetched for them, if it was. */
 export interface Listed { person: Person; data?: DoctorData; /** Couldn't be reached just now. */ away?: boolean }
-export const SIGNAL_ICON: Record<Signal["kind"], typeof Bell> = { stopped: Link2Off, other: CircleAlert, dizzy: CircleAlert, less: TrendingDown, theirs: QrCode, quiet: CalendarX2, ending: Clock3, new: Bell, tired: CircleAlert, start: Clock3, all: CircleCheck, last: CircleCheck };
+export const SIGNAL_ICON: Record<Signal["kind"], typeof Bell> = { stopped: Link2Off, other: CircleAlert, dizzy: CircleAlert, less: TrendingDown, aside: Undo2, theirs: QrCode, quiet: CalendarX2, ending: Clock3, new: Bell, tired: CircleAlert, start: Clock3, all: CircleCheck, last: CircleCheck };
 
 /** What stands beside a name, once it's known. */
 export const signalFor = ({ person: p, data }: Listed): Signal | null => (data?.sessions.length || p.stopped ? signalOf(data?.sessions ?? [], p, Date.now(), data) : null);

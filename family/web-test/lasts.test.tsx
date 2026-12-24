@@ -9,7 +9,7 @@ import { NextRound, type PlanForm } from "@/components/clinic/next-round";
 import { Result } from "@/components/purna/play/result";
 import { SiteProvider } from "@/components/site/site";
 import { clearKey, setKey } from "@/lib/api";
-import { reasonsOf } from "@/lib/clinic";
+import { reasonsOf, signalOf } from "@/lib/clinic";
 import { starters } from "@/lib/family-note";
 import { rememberFollowed } from "@/lib/follow";
 import { readHere } from "@/lib/here";
@@ -273,6 +273,15 @@ describe("the therapist's page", () => {
     expect(text("reasons")).toContain("What you chose for every round has stepped aside until you set it again.");
     expect(reasonsOf(dizzy, {}, Date.now(), d)[0]).toMatchObject({ kind: "dizzy", look: true });
     expect(reasonsOf(dizzy, {}, Date.now(), { ...d, ...nextOf(null, every({ setAt: new Date().toISOString() }), dizzy) })[0]).toMatchObject({ kind: "dizzy", look: false, done: "Every round set today" });
+  });
+
+  it("keeps reminding them that it's aside, on the list too, when later rounds felt fine or a note was written", () => {
+    const fine = [round(0), round(1, { comfort: "dizzy" }), round(30)], d = { notes: [], ...nextOf(null, every(), fine) }, kinds = (x: object) => reasonsOf(fine, {}, Date.now(), { ...d, ...x }).map((r) => [r.kind, r.look]);
+    expect(kinds({})).toEqual([["aside", true]]);
+    expect(kinds({ notes: [{ id: "n", text: "Rest.", createdAt: new Date().toISOString() }] })).toEqual([["aside", true]]);
+    expect(signalOf(fine, {}, Date.now(), d)).toMatchObject({ kind: "aside", text: "Your choice for every round stepped aside", look: true });
+    expect(kinds(nextOf(null, every({ setAt: new Date().toISOString() }), fine))).toEqual([]);
+    expect(kinds(nextOf(null, null, fine))).toEqual([]);
   });
 
   it("still says that a check is due while something stands", () => {

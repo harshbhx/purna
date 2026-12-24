@@ -89,7 +89,7 @@ export const daysBetween = (from: string | number, to: string | number) => Math.
 
 /** One thing worth knowing about someone before opening their page. `look`: it's a reason to open it, and nobody has done
  *  anything about it yet. `done`: somebody has, and what. */
-export interface Signal { kind: "stopped" | "other" | "dizzy" | "less" | "theirs" | "quiet" | "ending" | "tired" | "new" | "start" | "all" | "last"; text: string; look: boolean; done?: string }
+export interface Signal { kind: "stopped" | "other" | "dizzy" | "less" | "aside" | "theirs" | "quiet" | "ending" | "tired" | "new" | "start" | "all" | "last"; text: string; look: boolean; done?: string }
 /** Days without a round before the list says so, and days before a link stops. */
 export const QUIET_DAYS = 5, ENDING_DAYS = 2;
 
@@ -132,6 +132,9 @@ export function reasonsOf(sessions: SessionJson[], p: Whom, now = Date.now(), d?
     if (missingOther(sessions)) add("other", otherToo(side === "right" ? "left" : "right"), done);
     if (s.comfort === "dizzy") add("dizzy", "Felt dizzy last time", done);
     else if (s.drift?.felt === "dizzy") add("dizzy", "Felt dizzy in the warm-up last time", done);
+    // Until it's set again, or taken back: a note doesn't bring it back, and neither does a round that felt fine. While the dizzy round is
+    // the last one, and nobody has answered it, that says it already.
+    if (d?.standing?.aside && !out.some((r) => r.kind === "dizzy" && r.look)) add("aside", "Your choice for every round stepped aside");
     if (missingMore(sessions)) add("less", `Missing more on the ${side} than usual`, done);
     if (p.theirs) add("theirs", "Their family hasn’t got the page yet");
     if (quiet >= QUIET_DAYS) add("quiet", `No round for ${quiet} days`, done);
@@ -155,7 +158,7 @@ export function signalOf(sessions: SessionJson[], p: Whom, now = Date.now(), d?:
   return { kind: "last", text: formOf(s) ? `Found ${h} of ${t} on the ${side} in a check` : `Found ${h} of ${t} on the ${side} last time`, look: false };
 }
 
-const PRESSING: Signal["kind"][] = ["other", "dizzy", "less", "theirs", "quiet", "tired", "ending", "stopped"];
+const PRESSING: Signal["kind"][] = ["other", "dizzy", "less", "aside", "theirs", "quiet", "tired", "ending", "stopped"];
 /** Puts a list in the order of who needs looking at: a reason nobody has dealt with, the most pressing first; then those that have
  *  been; then everybody else, in the order they came in. A link that has long stopped goes last. */
 export function byNeed<T>(list: T[], signal: (x: T) => Signal | null): T[] {
