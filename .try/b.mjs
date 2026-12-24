@@ -2,7 +2,7 @@
 import { Phone, play, say, wait, SITE } from "./phone.mjs";
 const p = await new Phone().join();
 const errors = () => p.run(() => { if (!window.__bad) { window.__bad = []; addEventListener("error", (e) => window.__bad.push(String(e.message))); addEventListener("unhandledrejection", (e) => window.__bad.push(String(e.reason))); for (const k of ["error", "warn"]) { const f = console[k]; console[k] = (...a) => { window.__bad.push(k + ": " + a.join(" ").slice(0, 300)); f.apply(console, a); }; } const A = AudioContext.prototype, cb = A.createBufferSource; window.__heard = []; A.createBufferSource = function () { const s = cb.call(this), c = this; window.__ctx = c; const st = s.start; s.start = function (...a) { window.__heard.push([Math.round(performance.now()), c.state, +c.currentTime.toFixed(2), +(s.buffer ? s.buffer.duration : 0).toFixed(2)]); return st.apply(this, a); }; return s; }; } return { bad: window.__bad, heard: window.__heard, ctx: window.__ctx && [window.__ctx.state, window.__ctx.currentTime] }; });
-p.open(`${SITE}/play`); await wait(5000); await p.web(/\/play/);
+await p.go("/play"); await wait(2500);
 await errors(); await p.where(); say(await p.state());
 p.shot("start");
 await p.press(/^Start$/, { type: /Button/ }); await wait(1500);

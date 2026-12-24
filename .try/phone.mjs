@@ -38,6 +38,12 @@ export class Phone {
   }
   mobile(name, args = {}, ms) { return this.s("POST", "/execute/sync", { script: `mobile: ${name}`, args: [args] }, ms); }
   open(url) { this.off = null; simctl("openurl", this.udid, url); }
+  /** Opens an address in Safari and joins it; once more if Safari was still waking up. */
+  async go(path, ms = 1500) {
+    const url = path.startsWith("http") ? path : SITE + path, re = new RegExp(url.replace(/[#?].*$/, "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\/$/, ""));
+    for (let i = 0; i < 4; i++) { this.open(url); await wait(ms + i * 2000); try { await this.web(re, 5); await wait(700); return this; } catch (e) { say("not there yet:", String(e).slice(0, 200)); } }
+    throw new Error(`can't open ${url}`);
+  }
   async native() { if (this.ctx !== "NATIVE_APP") { await this.s("POST", "/context", { name: "NATIVE_APP" }); this.ctx = "NATIVE_APP"; } }
   /** Joins the page whose address matches. */
   async web(re = /localhost:8799/, tries = 12) {
