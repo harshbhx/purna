@@ -18,7 +18,7 @@ function Missing({ onGo }: FollowStageProps) {
 const FollowStage = part<FollowStageProps>(() => import("./stage"), Missing);
 
 interface Around {
-  set: PlaySettings; change: (patch: Partial<PlaySettings>) => void; lang: Lang;
+  set: PlaySettings; /** As this device has it, without a therapist's choice for one round. */ own: PlaySettings; change: (patch: Partial<PlaySettings>) => void; lang: Lang;
   /** The device asks for less motion, and this is nothing but motion. */
   calm: boolean;
   /** The next one is a check: the same every time, with nothing before it. */
@@ -27,7 +27,7 @@ interface Around {
   begin: () => void;
 }
 
-export function useFollowing({ set, change, lang, calm, checking, drawn, begin, ...sound }: Around & Pick<FollowStageProps, "play" | "say" | "hush">) {
+export function useFollowing({ set, own, change, lang, calm, checking, drawn, begin, ...sound }: Around & Pick<FollowStageProps, "play" | "say" | "hush">) {
   const [on, setOn] = useState<Side | null>(null), done = useRef(-Infinity), along = useRef<Followed | null>(null);
   const next = useRef(begin);
   next.current = begin;
@@ -57,7 +57,10 @@ export function useFollowing({ set, change, lang, calm, checking, drawn, begin, 
       </Suspense>
     ),
     /** A round begins, and takes what came of the warm-up along; it's left without being kept, and gives it back; its record. */
-    begins: () => { along.current = checking ? null : takeFollowed(); },
+    begins: () => {
+      along.current = checking ? null : takeFollowed();
+      if (!checking && set.follow === "off" && own.follow !== "off") change({ follow: "off" });      // the therapist said no to it
+    },
     dropped: () => { giveFollowedBack(along.current); along.current = null; },
     into: (s: SessionJson): SessionJson => withFollowed(s, along.current),
   };

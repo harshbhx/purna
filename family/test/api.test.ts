@@ -530,6 +530,13 @@ describe("therapist sets the next session", () => {
     await call("/api/v1/doctor/plan", { auth: sh.token, body: { preset: "standard", hintDelayS: 6, bellVolume: "loud" } });
     expect((await body(await call(`/api/v1/devices/${dev}/next`))).plan).toMatchObject({ cueMode: "both", bellVolume: "loud", feedback: "replay" });
     // Simple feedback at the end, and the Challenge level.
+    // Something to follow first: only with a side, and silence isn't "no".
+    expect((await body(await call(`/api/v1/devices/${dev}/next`))).plan).not.toHaveProperty("follow");
+    expect((await call("/api/v1/doctor/plan", { auth: sh.token, body: { preset: "easy", hintDelayS: 6, follow: true } })).status).toBe(400);
+    for (const follow of [true, false]) {
+      await call("/api/v1/doctor/plan", { auth: sh.token, body: { preset: "easy", hintDelayS: 6, side: "R", follow } });
+      expect((await body(await call("/api/v1/me", { auth: key }))).plan).toMatchObject({ side: "R", follow });
+    }
     await call("/api/v1/doctor/plan", { auth: sh.token, body: { preset: "challenge", hintDelayS: 10, feedback: "simple" } });
     expect((await body(await call(`/api/v1/devices/${dev}/next`))).plan).toMatchObject({ preset: "challenge", hintDelayS: 10, feedback: "simple" });
     // Or the Dense level, for a finer Centre of Cancellation.

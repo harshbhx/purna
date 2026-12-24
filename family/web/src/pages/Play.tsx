@@ -165,7 +165,7 @@ export function Play() {
   const aloud = (...lines: string[]) => { if (set.aloud) voice().say(...lines); };
   const after = (...lines: string[]) => { if (set.aloud) voice().then(...lines); };
   /** The warm-up, where somebody has switched it on: things that float toward the side they miss, before the first round of a sitting. */
-  const follow = useFollowing({ set, change, lang, calm, checking, drawn: drawing, begin, play, say: aloud, hush: () => voice().hush() });
+  const follow = useFollowing({ set, own: kept, change, lang, calm, checking, drawn: drawing, begin, play, say: aloud, hush: () => voice().hush() });
   /** The button on the first screen: reads it out, whatever the setting. */
   const hear = () => { if (talking) { voice().hush(); return; } void unlock(); voice().say(...(checking ? [t.check.h, t.check.lede] : [t.h[set.theme], lamps ? t.lede : t.ledeOther])); };
 

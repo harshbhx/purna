@@ -134,12 +134,8 @@ export function rememberFollowed(r: Followed): void { const k = read(); write({ 
 export function followedLately(now = Date.now()): boolean { const at = Date.parse(read().done ?? ""), ago = now - at; return ago >= 0 && ago < SITTING_MS; }
 /** It made them dizzy after this moment: a choice from before that doesn't bring it back. */
 export const dizzySince = (when: string): boolean => (read().dizzy ?? "") > when;
-/** What a therapist's choice for a round makes of it: `asked` true or false once a plan can say so (the server doesn't keep it yet),
- *  and otherwise as this device is set. It needs a side the therapist named. */
-export function plannedFollow(p: Plan, own: Follow): Follow {
-  const asked = (p as Plan & { follow?: boolean }).follow;
-  return asked === undefined ? own : asked && p.side && !dizzySince(p.setAt) ? p.side : "off";
-}
+/** What a therapist's choice for a round makes of it: theirs if it says so, and otherwise as this device is set. It needs a side they named. */
+export const plannedFollow = (p: Plan, own: Follow): Follow => (p.follow === undefined ? own : p.follow && p.side && !dizzySince(p.setAt) ? p.side : "off");
 /** What came of it goes along with the next round that's kept, once. A round that isn't kept gives it back. */
 export function takeFollowed(): Followed | null { const { waiting, ...rest } = read(); if (waiting) write(rest); return waiting ?? null; }
 export function giveFollowedBack(r: Followed | null): void { if (r) write({ ...read(), waiting: r }); }

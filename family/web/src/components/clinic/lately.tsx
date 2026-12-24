@@ -68,7 +68,7 @@ export function Lately({ data, onGo }: { data: DoctorData; onGo: (part: string) 
         {(data.noticed ?? []).length > 0 && <More onClick={() => onGo("home")}>Day by day</More>}
       </Fact>
       <Fact title="Next" big={plan ? (plan.check ? "A check, set by you" : "Set by you") : waits ? "A check is due" : "Purna’s choice"}>
-        {plan ? `${planWords({ cueMode: "both", adaptiveDelay: true, bellVolume: "normal", feedback: "replay", check: false, side: "L", ...plan }).replace(/^a check, /, "").replace(/^./, (c) => c.toUpperCase())}.` : waits ? (never ? "They haven’t done one yet. It’s the round that can be laid beside a later one." : `The last one was ${dayWords(checksOf(ss)[0].startedAt)}. It’s the round that can be laid beside the others.`) : suggestNext(ss.map(briefOf)).reason}{" "}
+        {plan ? `${planWords({ cueMode: "both", adaptiveDelay: true, bellVolume: "normal", feedback: "replay", check: false, side: "L", ...plan, follow: plan.follow === true }).replace(/^a check, /, "").replace(/^./, (c) => c.toUpperCase())}.` : waits ? (never ? "They haven’t done one yet. It’s the round that can be laid beside a later one." : `The last one was ${dayWords(checksOf(ss)[0].startedAt)}. It’s the round that can be laid beside the others.`) : suggestNext(ss.map(briefOf)).reason}{" "}
         <More onClick={() => onGo("next")}>{plan ? "Change it" : waits ? "Ask for it" : "Set it yourself"}</More>
       </Fact>
     </dl>
