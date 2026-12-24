@@ -16,6 +16,7 @@ import { ShareAlong, WatchedSign } from "@/components/along/share";
 import { useOwn } from "@/components/along/use-own";
 import { useFollowing } from "@/components/purna/follow";
 import { Feel } from "@/components/purna/play/feel";
+import { HeadsetDoor } from "@/components/purna/headset-door";
 import { AloudSwitch, HearIt } from "@/components/purna/play/hear-it";
 import { HeadSwitch } from "@/components/purna/play/head-switch";
 import { Over } from "@/components/purna/play/over";
@@ -74,8 +75,10 @@ const NONE: ReadonlySet<number> = new Set();
 const ENDED_MS = 2600;
 /** A frame that comes this much later than the last one (s): nobody was here. As in a headset; a slow device isn't that slow. */
 const AWAY_S = 4;
-/** How long after the last hint there is, with nothing touched since, the round says how it ends (s). */
+/** How long after the last hint there is, with nothing touched since, the round says something of its own (s). */
 const QUIET_S = 8;
+/** Looked at from here on either side (cm), the table has been in view to that end. */
+const END_CM = 12;
 
 export function Play() {
   const { t: site, lang } = useSite();
@@ -98,7 +101,7 @@ export function Play() {
   const [paused, setPaused] = useState(false);
   const [over, setOver] = useState(false);                       // the round has ended; the last flame is still catching
   const [enough, setEnough] = useState(false);                   // there's no more help to come, so Done stands between the arrows
-  const [called, setCalled] = useState(false), [turned, setTurned] = useState(false);   // a hint has come in this round, and they've looked along the table
+  const [turned, setTurned] = useState(false);                   // they've looked along the table in this round
   const [sel, setSel] = useState<number | null>(null);
   const [byKeys, setByKeys] = useState(false), [told, setTold] = useState("");   // somebody plays with the keyboard; what a screen reader says of the one that's picked
   const [held, setHeld] = useState<{ id: number; p: number } | null>(null);
@@ -121,7 +124,8 @@ export function Play() {
   const settled = useRef(false);
   const hover = useRef<{ id: number; since: number } | null>(null);
   const seen = useRef(0), away = useRef(false);                  // when somebody could last search, and whether the page is hidden in the middle of a round
-  const foundAt = useRef(0), helpedAt = useRef<number | null>(null);   // the last one found, and the second hint since then
+  const foundAt = useRef(0), helpedAt = useRef<number | null>(null), reminded = useRef(false);   // the last one found, and since then: the second hint, and the opening line once more
+  const looked = useRef({ l: 0, r: 0 });                         // how far along the table they've been in this round
   const table = useRef<HTMLDivElement>(null), linesKeys = useRef<LinesKeys | null>(null), lampAt = useRef<((x: number, y: number) => Item | undefined) | null>(null);
   const { unlock, play, context } = useSounds(), { voice, talking } = useVoice(context, lang);
   const now = () => (performance.now() - t0.current) / 1000;
@@ -167,7 +171,7 @@ export function Play() {
 
   /** Rings the bell from a side. Large and clear rings louder; strong Feel neglect dulls the side it's about, as neglect can. */
   const ring = (from: Side | null) => play("bell", from === null ? 0 : from === "R" ? 1 : -1, BELL_GAIN[set.bellVolume] * (set.large ? 1.7 : 1) * (set.neglect === "strong" && from === set.side ? 0.4 : 1));
-  const turnTo = (x: number) => { cxRef.current = Math.max(-REACH, Math.min(REACH, x)); setCx(cxRef.current); };
+  const turnTo = (x: number) => { cxRef.current = Math.max(-REACH, Math.min(REACH, x)); looked.current = { l: Math.min(looked.current.l, cxRef.current), r: Math.max(looked.current.r, cxRef.current) }; setCx(cxRef.current); };
   // The camera can turn the view with their head: before the round, to try it, and all through it. By hand still works meanwhile.
   const byHead = useRef(false);                                  // the head has turned the view in this round
   const head = useHead(!drawing && (playing || (stage === "intro" && !sheet)), calm, cxRef, (x, moving) => {
@@ -201,13 +205,14 @@ export function Play() {
     setPaused(false);
     setOver(false);
     setEnough(false);
-    setCalled(false);
     setTurned(false);
     setPlace(null);
     hover.current = null;
     foundAt.current = 0;
     helpedAt.current = null;
+    reminded.current = false;
     byHead.current = false;
+    looked.current = { l: 0, r: 0 };
     turnTo(head.straighten() ?? 0);
     setStage(stage);
   }
@@ -327,7 +332,7 @@ export function Play() {
     const kind = e.pinch(now(), it.id, yawFor(cxRef.current));
     if (kind === "lit" || kind === "chipped") along.find(it.id, kind === "lit");
     setSays((s) => (isFirst(s) ? "" : s));
-    if (kind === "lit") { play("light", pan); setLit(new Set(e.litIds("near"))); foundAt.current = now(); helpedAt.current = null; setEnough(false); }
+    if (kind === "lit") { play("light", pan); setLit(new Set(e.litIds("near"))); foundAt.current = now(); helpedAt.current = null; reminded.current = false; setEnough(false); }
     else if (kind === "chipped") { play("tick", pan); setRocked((r) => ({ id: it.id, n: (r?.n ?? 0) + 1 })); }
   }
 
@@ -355,24 +360,24 @@ export function Play() {
       if (bell) ring(centre ? null : from);
       along.hint(bell ? "bell" : "light", centre ? "C" : from);
       setCue(centre ? "centre" : f.cue);
-      setCalled(true);
       if (f.cue === "hint2") helpedAt.current = t1;
       setSays(centre ? t.bellAhead : bell ? t.bell(from) : t.light(from));
       later(f.cue === "hint2" ? 3000 : 1400, () => setCue("none"));
       later(4200, () => setSays((s) => (s === t.bellAhead || s === t.bell(from) || s === t.light(from) ? "" : s)));
     }
-    // The bell and the light have come and gone, or won't come, because the side they miss is done. The round would now be silent until
-    // its time is up, for a minute and more when a whole side is missed. So it says how it ends, and has the button for it. Not sooner:
+    // The bell and the light have come and gone, or never come, because the side they miss is done. The round would now be silent until its
+    // time is up, for a minute and more when a whole side is missed. If one end of the table hasn't been in view yet, the opening line is
+    // said once more: how to look along the table, not where. Then it says how a round ends, and has the button for it. Not sooner:
     // whoever stops before the bell misses the practice.
     if (!checking && !enough && f.phase === "near" && !f.paused) {
       const more = items.some((it) => it.kind === "whole" && it.side === set.side && !lit.has(it.id)), from = more ? helpedAt.current : foundAt.current;
-      if (from !== null && t1 - Math.max(from, touchedAt.current) > (more ? QUIET_S : 2 * f.cueDelayS)) {
-        const end = lamps ? t.check.first : t.firstOther;
+      const quiet = from === null ? 0 : t1 - Math.max(from, touchedAt.current), tell = (line: string) => { setSays(line); aloud(line); later(7000, () => setSays((s) => (s === line ? "" : s))); };   // the words would cover what stands at the far edge
+      const wait = more ? QUIET_S : f.cueDelayS, all = looked.current.l <= -END_CM && looked.current.r >= END_CM;
+      if (!all && !reminded.current) { if (quiet > wait) { reminded.current = true; tell(firstWords); } }
+      else if (quiet > wait + (reminded.current ? QUIET_S : 0)) {
         foundAt.current = helpedAt.current = Infinity;               // once, until they find another
         setEnough(true);
-        setSays(end);
-        aloud(end);
-        later(7000, () => setSays((s) => (s === end ? "" : s)));     // Done stays; the words would cover what stands at the far edge
+        tell(lamps ? t.check.first : t.firstOther);
       }
     }
     if (e.phase === "replay" || e.phase === "report") endRound();
@@ -555,6 +560,9 @@ export function Play() {
   const asking = stage === "feel" || stage === "check", ended = over && (says === t.ended || says === w.did.finish);
   useEffect(() => { along.turn(stage === "practice" ? "learn" : stage === "task" ? (halving ? "ready" : paused ? "paused" : "round") : stage === "feel" ? "feel" : stage === "result" ? "flower" : "ready"); }, [stage, paused, halving, along]);
   const dim = asking || paused || ended ? 0.55 : 1;
+  // Whoever is called to a side may not know how to get there. So until they've turned the table once, the arrow on the hint's side is lit
+  // for as long as the hint's words stand. Never both: a bright one on the side they notice would draw them away from the hint.
+  const lead: Side | null = turned || set.cueMode === "sound" ? null : says === t.bell("L") || says === t.light("L") ? "L" : says === t.bell("R") || says === t.light("R") ? "R" : null;
   const mirrored = set.side === "R";                             // Pause sits on the side that's easier to notice
 
   const picture = halving ? (
@@ -636,6 +644,7 @@ export function Play() {
                     <div className="mt-6 flex flex-wrap items-center gap-2.5 max-sm:w-full sm:mt-7 sm:gap-3 sideways:mt-4">
                       <Button id="play-start" size="xl" variant="flame" className="max-sm:w-full sm:min-w-44" onClick={begin}>{checking ? t.check.start : t.start}</Button>
                       <HearIt t={t} talking={talking} onHear={hear} className="max-sm:h-12 max-sm:w-full" />
+                      <HeadsetDoor lang={lang} check={checking} className="max-sm:w-full" />
                     </div>
                     {!waiting && (
                       <fieldset id="play-side" aria-describedby="side-b" className="m-0 mt-5 border-0 p-0 sm:mt-6">
@@ -696,10 +705,8 @@ export function Play() {
                     <Button id="bisect-skip" variant="night" size="lg" onClick={() => engine.current?.finish(now())}>Skip to the table</Button>
                   </div>
                 ) : stage === "task" && enough && <div className="absolute inset-x-[92px] bottom-5 z-20 flex h-[72px] items-center justify-center tiny:inset-x-1.5 tiny:bottom-[68px] tiny:h-12"><Button id="play-enough" size="xl" variant="flame" className="max-w-full px-7" onClick={finish} {...secondFinger(finish)}>{t.check.done}</Button></div>}
-                {/* Whoever has been called and hasn't turned yet may not know that the table goes on, or how to get there. So both of these light up,
-                    the same on both sides, until one of them (or a drag, or the head) has been used, or Done is the thing to press. */}
                 {stage === "task" && !halving && (["L", "R"] as Side[]).map((s) => {
-                  const end = s === "L" ? cx <= -REACH + 0.01 : cx >= REACH - 0.01, bright = called && !turned && !enough;
+                  const end = s === "L" ? cx <= -REACH + 0.01 : cx >= REACH - 0.01, bright = lead === s;
                   return (
                     <button key={s} id={`look-${s === "L" ? "left" : "right"}`} type="button" aria-label={s === "L" ? t.lookL : t.lookR} aria-disabled={end} data-bright={bright || undefined} onClick={() => turn(s === "L" ? -7 : 7)} {...secondFinger(() => turn(s === "L" ? -7 : 7))}
                       className={cn("absolute bottom-5 z-20 grid size-[72px] cursor-pointer place-items-center rounded-full border-2 transition-[opacity,background-color,color,border-color] duration-300 outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring tiny:bottom-1.5 tiny:size-14", bright ? "border-marigold bg-marigold text-[#2a1140]" : "border-white/38 bg-[rgb(23_10_38/0.72)] text-white hover:border-white hover:bg-[rgb(23_10_38/0.9)]", s === "L" ? "left-4 sm:left-5 tiny:left-1.5" : "right-4 sm:right-5 tiny:right-1.5", end && "opacity-35")}>

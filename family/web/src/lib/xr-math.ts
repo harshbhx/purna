@@ -71,6 +71,14 @@ export function placeOnSurface(hit: Vector3, head: Vector3): Placement {
   return { origin: hit.clone().add(new Vector3(-Math.sin(yaw) * out, 0, -Math.cos(yaw) * out)).sub(centre), yaw };
 }
 
+/** How high a surface is, by the last measures of it (m, the newest last). A headset that works surfaces out from what its cameras see
+ *  is a centimetre or two off, one way and then the other, and lamps that hang that far over a table don't stand on it. So it's the
+ *  middle one of those that go with the newest. Three in a row are another table; one or two were the rim of a cup. */
+export function levelOf(heights: readonly number[]): number {
+  const now = heights[heights.length - 1], near = (y: number) => Math.abs(y - now) < 0.05, of = (heights.slice(-3).every(near) ? heights.filter(near) : [...heights]).sort((a, b) => a - b);
+  return of[(of.length - 1) >> 1];
+}
+
 /** Whether someone isn't where the evening table was set for any more: they sat down or stood up, moved over, or (when `deg` is
  *  given) turned away from it. Lengths in metres. */
 export function leftBehind(p: Placement, head: Vector3, q: Quaternion, up: number, across: number, deg = Infinity): boolean {

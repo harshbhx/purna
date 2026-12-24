@@ -6,9 +6,9 @@ export const en: SiteText = {
   lang: { button: "Language", h: "Read Purna in", note: "Purna is written in English first. The other languages are translations.", ask: "Ask us for another language" },
   hero: {
     lines: ["He left half his plate.", "Turn it round, and he eats the rest.", "You can’t turn the whole world round.", "Practice for the side they miss."],
-    sub: "After a stroke, one side of the world can go missing.", is: "Purna is practice for that side.",
+    sub: "After a stroke, one side of the world can go missing.", is: "Purna is practice in looking to that side.",
     homeSub: "The door, his pills, you: all on the side he misses.",
-    ready: "A few minutes a day, on the phone, tablet or laptop you already have. Free.",
+    ready: "About ten minutes, most days, on the phone, tablet or laptop you already have. Free.",
     honest: "A practice tool, not a medical device. First pilot in preparation.",
     turn: "Turn the plate", start: "Start a round", startXr: "Start in this headset", therapist: "I’m a therapist",
     picture: "A dinner plate seen from above. The food on its right half has been eaten, down the middle. The rice, peas and carrots on the left half haven’t been touched.",
@@ -144,7 +144,7 @@ export const en: SiteText = {
   },
   families: {
     h: "They aren’t ignoring you.",
-    lede: "When someone stops noticing one side after a stroke, the people closest to them see it first, and nobody hands them a word for it. Here’s what helps at home today, and how to practise together.",
+    lede: "When someone stops noticing one side after a stroke, the people closest to them see it first, and nobody hands them a word for it. It’s called spatial neglect. Here’s what helps at home today, and how to practise together.",
     start: "Start a round together", example: "See an example page",
     helpH: "What helps today", helpB: "From Kessler Foundation’s guide for families, in our words.", helpSource: "Read the full guide",
     help: [
@@ -157,8 +157,6 @@ export const en: SiteText = {
     ],
     seeH: "After each round, you know how it went", seeB: "One flower and one sentence. No charts to read, unless you want them.",
     see: [
-      { t: "Left and right, side by side", b: "See which side they found and which side they missed." },
-      { t: "The weeks in one line", b: "A simple line shows how that side is going over time." },
       { t: "What you notice counts too", b: "Food left on one side, a missed sleeve, a cold cup of tea. Tap what you noticed today, and it sits next to the rounds." },
       { t: "One link for the therapist", b: "They see everything, with no account to make. You can stop the link at any time." },
       { t: "The whole family can look", b: "Brothers, sisters and children join with one invite link. Someone far away can even watch a round as it’s played." },

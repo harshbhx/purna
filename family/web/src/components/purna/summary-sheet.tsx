@@ -1,20 +1,26 @@
-// The one-page practice report a therapist prints, or saves as a PDF, for a file. Ink on white, laid out like a clinical
-// report: who and when, the answer, what stands out, a table of results, the course over time and the latest search, every
-// round, the plan and the last note, a line to sign, and a footer that says plainly what Purna is not. Only the values
-// change. It isn't on screen: "Print" draws it, prints only this, and takes it away.
+// The one-page practice report a therapist prints, or saves as a PDF, for a file. Ink on white, in two halves. The first is for
+// a doctor with twenty seconds: the therapist's own words, what has changed, how much was practised, what the family noticed, what
+// to watch and what's next. The second is for the record: what stands out, a table of results, the course, the checks, the latest
+// rounds and search, a line to sign, and a footer that says plainly what Purna is not. It isn't on screen: "Print" draws it,
+// prints only this, and takes it away.
 import { createPortal } from "react-dom";
 import { flowerOfAll } from "@/components/clinic/first-look";
 import { places } from "@/components/clinic/course";
+import { Minutes } from "@/components/clinic/minutes";
 import { Flower, Logo } from "@/components/brand/flower";
 import { Replay } from "@/components/purna/replay";
 import { compared } from "@/lib/change";
 import { COMPARE, ends, findings, headline } from "@/lib/findings";
 import { Dots } from "@/components/purna/check-strips";
 import { checksOf, countWords, practiceOf, reachOf } from "@/lib/checks";
+import { reasonsOf } from "@/lib/clinic";
 import { fix, fmtDate, signed, titleCase } from "@/lib/format";
+import { SEEN, SEEN_KINDS, twoWeeks } from "@/lib/noticed-weeks";
+import { practiceLine, practised } from "@/lib/practice";
 import { planLine } from "@/lib/progress-note";
 import { COMFORT_WORDS, dayToDay, levelWords, patientSide, playedOn, sessionSide, toCard, type PlayedOn } from "@/lib/session";
-import type { Note, Plan, SessionJson } from "@/lib/types";
+import type { Note, NoticedDay, Plan, SessionJson } from "@/lib/types";
+import { briefOf, suggestNext } from "../../../../../Assets/Scripts/Core/Next";
 import { foundBeforeHint } from "../../../../../Assets/Scripts/Core/Report";
 import "./summary-sheet.css";
 
@@ -22,9 +28,9 @@ const long = (iso: string) => fmtDate(iso, { day: "numeric", month: "long", year
 const mean = (xs: (number | null)[]) => { const v = xs.filter((x): x is number => x !== null && !Number.isNaN(x)); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
 const DEVICE: Record<PlayedOn, string> = { browser: "a screen, in a browser", headset: "a headset, in its browser", glasses: "glasses" };
 /** Rounds the page has room for. */
-const ROWS = 10, FEWER = 8;          // fewer when the checks need the room, so it all stays on one page
+const ROWS = 8, FEWER = 6;           // fewer when the checks need the room, so it all stays on one page
 
-export function SummarySheet({ name, sessions, plan, notes, note, source }: { name: string; /** Newest first. */ sessions: SessionJson[]; plan: Plan | null; notes: Note[]; note?: string; source?: string }) {
+export function SummarySheet({ name, sessions, plan, notes, noticed = [], words = "", note, source }: { name: string; /** Newest first. */ sessions: SessionJson[]; plan: Plan | null; notes: Note[]; noticed?: NoticedDay[]; /** The therapist's own, for this page only. */ words?: string; note?: string; source?: string }) {
   const practice = practiceOf(sessions), checks = checksOf(sessions), latest = practice[0] ?? sessions[0], first = sessions[sessions.length - 1], last = sessions[0], listed = practice.slice(0, checks.length ? FEWER : ROWS);
   if (!latest) return null;
   const right = patientSide(sessions) === "R", [side, other] = right ? ["Right", "Left"] : ["Left", "Right"], pair = ends(sessions), k = pair?.k ?? 0, said = headline(sessions), all = findings(sessions);
@@ -36,12 +42,16 @@ export function SummarySheet({ name, sessions, plan, notes, note, source }: { na
   };
   const rows = [
     row(`${side} side found`, (s) => share(s, right), 0, "%"), row(`${side} found before any hint`, before, 0, "%"), row(`${other} side found`, (s) => share(s, !right), 0, "%"),
-    row("Centre of Cancellation", (s) => s.near.coc, 2, ""), row("Hints a round", (s) => s.cues.hint1 + s.cues.hint2, 1, ""), row(`Turned ${side.toLowerCase()}, at most`, (s) => (right ? s.head.maxRightDeg : s.head.maxLeftDeg), 0, "°"),
+    row("Centre of Cancellation", (s) => s.near.coc, 2, ""), row("Hints a round", (s) => s.cues.hint1 + s.cues.hint2, 1, ""),
     ...(sessions.some((s) => lines(s) !== null) ? [row("Line halving, + is right", lines, 0, "%")] : []),
   ];
   const sides = new Set(sessions.map(sessionSide)).size > 1, felt = { fine: 0, tired: 0, dizzy: 0, none: 0 };
   for (const s of sessions) felt[s.comfort ?? "none"]++;
-  const stand = [...all.filter((f) => f.group === "search" && f.id !== "nothing").slice(0, 4), ...all.filter((f) => ["dizzy", "level", "few"].includes(f.id)).slice(0, 2)];
+  const stand = [...all.filter((f) => f.group === "search" && f.id !== "nothing").slice(0, 2), ...all.filter((f) => ["level", "few"].includes(f.id)).slice(0, 1)].slice(0, 2);
+  // The first half: a label and a sentence or two for each thing a doctor asks.
+  const now = Date.now(), done = practised(sessions, now)!, w = twoWeeks(noticed, new Date(now)), seen = SEEN_KINDS.map((x) => ({ x, n: w.of(x) })).filter(({ n }) => n[0] > 0).sort((a, b) => b.n[0] - a.n[0]);
+  const watch = reasonsOf(sessions, {}, now, { notes, plan }).map((r) => `${r.text}${r.kind === "other" ? ". A sudden change can be a new stroke" : ""}.${r.done ? ` ${r.done}.` : ""}`), chance = !!pair && pair.change.is !== "more" && pair.change.is !== "less";
+  const home = seen.length ? `${seen.slice(0, 2).map(({ x, n }) => `${SEEN[x]} on ${n[0]} of ${w.notes[0]} days with a note${w.notes[1] ? ` (${n[1]} of ${w.notes[1]} before)` : ""}`).join(". ")}. What the family saw in the last 14 days, not a scale.` : w.notes[0] ? `The family looked on ${w.notes[0]} of the last 14 days and noticed nothing.` : "The family has made no notes in the last 14 days.";
   const id = `PUR-${latest.startedAt.slice(0, 10).replace(/-/g, "")}-${latest.sessionId.replace(/[^a-z0-9]/gi, "").slice(-6).toUpperCase()}`;
 
   // A direct child of <body>, so printing can hide everything else with one rule.
@@ -53,21 +63,31 @@ export function SummarySheet({ name, sessions, plan, notes, note, source }: { na
         <div>
           <h1>{name}</h1>
           <p className="ss-meta">{countWords(sessions)}, {sessions.length > 1 ? `${short(first.startedAt)} to ` : ""}{short(last.startedAt)}. Practising for the {side.toLowerCase()} side, {source ? `played by ${source}` : `on ${[...new Set(sessions.map(playedOn))].map((d) => DEVICE[d]).join(" and ")}`}. Table cancellation, {latest.settings.check ? "checks only" : `${levelWords(latest)} level at the latest round`}.</p>
-          <p className="ss-answer">{said.line}</p>
-          <p className="ss-why">{said.why}</p>
           {note && <p className="ss-demo">{note}</p>}
+          <dl className="ss-brief">
+            <dt>Therapist</dt>{words.trim() ? <dd className="ss-words">{words.trim()}</dd> : <dd className="ss-lines"><span /><span /></dd>}
+            <dt>Change</dt><dd><b className="ss-answer">{said.line}</b>{said.why}</dd>
+            <dt>Practice</dt><dd>{practiceLine(done).replace(" Only saved rounds are counted.", "")} How rounds felt: fine {felt.fine}, tired {felt.tired}, dizzy {felt.dizzy}{felt.none ? `, not asked ${felt.none}` : ""}.</dd>
+            <dt>At home</dt><dd>{home}</dd>
+            {watch.length > 0 && <><dt>To watch</dt><dd><b>{watch.join(" ")}</b></dd></>}
+            <dt>Next</dt><dd>{plan ? `${planLine(plan).replace(/^./, (c) => c.toUpperCase())}. Set ${short(plan.setAt)}.` : `No round set. Purna suggests: ${suggestNext(sessions.map(briefOf)).reason}`}</dd>
+          </dl>
         </div>
-        <div className="ss-flowers">{(pair ? [["First", pair.first], ["Latest", pair.now]] as const : [["Latest", [latest]]] as const).map(([w, ss]) => <figure key={w}><Flower petals={flowerOfAll([...ss])} ground="light" /><figcaption>{ss.length > 1 ? `${w} ${ss.length} rounds` : "Latest round"}</figcaption></figure>)}</div>
+        <div className="ss-side">
+          <div className="ss-flowers">{(pair ? [["First", pair.first], ["Latest", pair.now]] as const : [["Latest", [latest]]] as const).map(([w, ss]) => <figure key={w}><Flower petals={flowerOfAll([...ss])} ground="light" /><figcaption>{ss.length > 1 ? `${w} ${ss.length} rounds` : "Latest round"}</figcaption></figure>)}</div>
+          <p className="ss-cap">A petal for each whole one. Filled: found.</p>
+          <Minutes practice={done} now={now} className="ss-minutes" />
+          <p className="ss-cap">Minutes each day. The line: what Purna suggests on most days. No study has compared amounts.</p>
+          {stand.length > 0 && <section className="ss-sec"><h2>What stands out</h2><ul className="ss-find">{stand.map((f) => <li key={f.id}><b>{f.title}.</b> {f.numbers}</li>)}</ul></section>}
+        </div>
       </section>
-
-      {stand.length > 0 && <section className="ss-sec"><h2>What stands out</h2><ul className="ss-find">{stand.map((f) => <li key={f.id}><b>{f.title}.</b> {f.numbers}</li>)}</ul></section>}
 
       <div className="ss-two">
         <section className="ss-sec">
-          <h2>Results<em>{pair ? `mean of the first ${k} rounds, and of the last ${k}${pair.at}` : `compared from 4 rounds${compared(practice.map(toCard)).length < COMPARE ? "" : " like the latest one"} on`}</em></h2>
+          <h2>Results<em>{pair ? `mean of the first ${k} rounds, and of the last ${k}${pair.at}${chance ? "; a difference may be chance" : ""}` : `compared from 4 rounds${compared(practice.map(toCard)).length < COMPARE ? "" : " like the latest one"} on`}</em></h2>
           <table className="ss-results">
             <thead><tr><th>Measure</th><th>Latest</th><th>First {k || ""}</th><th>Last {k || ""}</th><th>Change</th></tr></thead>
-            <tbody>{rows.map((r) => <tr key={r.measure}><th scope="row">{r.measure}</th><td className="ss-strong">{r.latest}</td><td>{r.a}</td><td>{r.b}</td><td className="ss-strong">{r.change}</td></tr>)}</tbody>
+            <tbody>{rows.map((r) => <tr key={r.measure}><th scope="row">{r.measure}</th><td className="ss-strong">{r.latest}</td><td>{r.a}</td><td>{r.b}</td><td className={chance ? undefined : "ss-strong"}>{r.change}</td></tr>)}</tbody>
           </table>
         </section>
         <section className="ss-sec"><h2>Found on each side<em>one point a round</em></h2><Course sessions={practice} right={right} /><p className="ss-cap">Solid: left. Dashed: right.{practice.length >= 4 ? " Shaded: their usual change from one round to the next." : ""}</p></section>
@@ -96,11 +116,6 @@ export function SummarySheet({ name, sessions, plan, notes, note, source }: { na
           </table>
         </section>
         <section className="ss-sec"><h2>Latest search<em>{fmtDate(latest.startedAt)}</em></h2><Replay session={latest} animate={false} /><p className="ss-cap">From above. Numbers: the order found. Dashed: never found. Open rings: broken.</p></section>
-      </div>
-
-      <div className="ss-cols">
-        <section className="ss-sec"><h2>Next round</h2><p>{plan ? `${planLine(plan)}. Set ${short(plan.setAt)}.` : "None set. Purna picks the level from the latest rounds."}</p><p className="ss-quiet">How rounds felt: fine {felt.fine}, tired {felt.tired}, dizzy {felt.dizzy}{felt.none ? `, not asked ${felt.none}` : ""}.</p></section>
-        <section className="ss-sec"><h2>Last note to the family</h2><p className="ss-note">{notes.length ? `${notes[0].text} (${short(notes[0].createdAt)})` : "None yet."}</p></section>
       </div>
 
       <p className="ss-read"><b>Reading it.</b> Centre of Cancellation (CoC): where the finds sat on average, −1 all left to +1 all right. Turned: the head on glasses or a headset, the view on a screen. Line halving: how far the marks fell from the middle, as a share of half the line. Cut-offs from paper tests don’t apply here: read the change over time.</p>

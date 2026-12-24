@@ -233,7 +233,7 @@ function People() {
       <ul lang="en" className="m-0 mt-4 grid list-none grid-cols-2 gap-x-6 gap-y-5 p-0 sm:gap-x-10 lg:grid-cols-4">
         {NAMED.map((x) => <li key={x.name} className="text-[18px] leading-snug"><b className="block font-semibold">{x.name}</b><span className="text-muted-foreground">{x.place}</span></li>)}
       </ul>
-      <p className="m-0 mt-8 max-w-[66ch] text-[17px] text-muted-foreground">{p.caveat} <a href="/about#feedback" className="whitespace-nowrap">{p.more}</a></p>
+      <p className="m-0 mt-8 max-w-[66ch] text-[17px] text-muted-foreground">{p.caveat} <a href="/about#feedback" className="sm:whitespace-nowrap">{p.more}</a></p>
     </Section>
   );
 }

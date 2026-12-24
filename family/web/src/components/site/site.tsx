@@ -24,12 +24,13 @@ export function SiteProvider({ first, learn, children }: { first?: { lang: Lang;
 }
 
 /** Puts a page on screen in the visitor's language. A page drawn ahead of time (src/prerender.tsx) is taken over where it
- *  stands. Anything else renders as a transition, so React works in small slices and a long page never blocks a slow phone. */
+ *  stands. Anything else renders as a transition, so React works in small slices and a long page never blocks a slow phone; so
+ *  does a round, whose first screen is only a picture until then (data-early). */
 export function mountSite(page: ReactNode, learn?: Learn): void {
   keepLinkLang();
   const root = document.getElementById("root")!, lang = getLang();
   const tree = (first?: { lang: Lang; text: SiteText }) => <StrictMode><SiteProvider first={first} learn={learn}><Safe>{page}</Safe></SiteProvider></StrictMode>;
-  if (lang === "en" && root.hasChildNodes()) { startTransition(() => { hydrateRoot(root, tree()); }); return; }
+  if (lang === "en" && root.hasChildNodes() && !root.querySelector("[data-early]")) { startTransition(() => { hydrateRoot(root, tree()); }); return; }
   void loadText(lang, learn).then((first) => {
     startTransition(() => createRoot(root).render(tree(first)));
     document.documentElement.removeAttribute("data-wait");           // set by public/theme.js when the drawn page isn't in their language

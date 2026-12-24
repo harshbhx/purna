@@ -38,7 +38,7 @@ A round ends in a flower too: one petal for each whole thing on the table, on th
 | Petal | `#fff3da` | The quiet background, warm |
 | White | `#ffffff` | The page |
 
-In a chart, **left is marigold and right is violet**, always, and the shapes differ too. Thin lines on white need `#c97400`, a darker marigold. In the dark theme the page is `#170a26` and the right side is lilac, `#c8a9f0`.
+In a chart, **left is marigold and right is violet**, always, and the shapes differ too. Thin lines on white need `#c97400`, a darker marigold. In the dark theme the page is `#170a26`, the right side is lilac, `#c8a9f0`, and petal is `#44243b`: night with an eighth of marigold in it. Any less and it's the night panel next to it, any browner and it isn't ours.
 
 | Words on a ground | Contrast |
 |---|---|

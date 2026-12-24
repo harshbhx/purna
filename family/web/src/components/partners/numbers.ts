@@ -1,5 +1,5 @@
 // The facts about stroke and neglect that /partners and the one-page PDF quote, each with the source it was read in. Both take
-// them from here, so the paper and the page can't disagree. Each source was opened and read on 23 December 2026.
+// them from here, so the paper and the page can't disagree. Each source was opened and read on 23 or 24 December 2026.
 export interface Source { /** Who, and when. */ name: string; /** What kind of source it is, so a reader can weigh it; and the same in a few words, for paper. */ kind: string; short?: string; href: string }
 
 export const SOURCES = {
@@ -12,6 +12,9 @@ export const SOURCES = {
   scanning: { name: "Clinical Pathways in Stroke Rehabilitation, 2021", kind: "A chapter with practice recommendations.", href: "https://www.ncbi.nlm.nih.gov/books/NBK585577/" },
   prism: { name: "Barrett, 2021", kind: "A review for neurologists.", href: "https://pmc.ncbi.nlm.nih.gov/articles/PMC9421660" },
   negami: { name: "Negami, 2023", kind: "A trial with 20 people in three rehabilitation hospitals.", href: "https://homepage.uni-tuebingen.de/karnath/pdfs_Pub/Stammler%20et%20al_Arch%20Phys%20Med%20Rehabil_2023.pdf" },
+  virtual: { name: "Liang and others, 2026", kind: "A review of five trials with 129 people.", href: "https://pmc.ncbi.nlm.nih.gov/articles/PMC13881542" },
+  eyesearch: { name: "University College London", kind: "Its own page about Eye-Search.", href: "https://www.ucl.ac.uk/research-innovation/case-studies/2014/dec/improving-reading-and-visual-search-stroke-patients" },
+  sixteen: { name: "University College London, the study of Eye-Search", kind: "16 people with neglect alone, and 42 who had lost sight as well. Those 42 did get quicker.", href: "https://discovery.ucl.ac.uk/id/eprint/10096925/1/The%20clinical%20effectiveness%20of%20Eye%20Search%20therapy%20for%20patients%20with%20hemianopia%20neglect%20or%20hemianopia%20and%20neglect.pdf" },
   rossit: { name: "Rossit and others, 2017", kind: "A trial with 20 people.", href: "https://research-portal.uea.ac.uk/en/publications/efficacy-of-home-based-visuomotor-feedback-training-in-stroke-pat/" },
 } as const satisfies Record<string, Source>;
 

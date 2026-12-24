@@ -14,6 +14,8 @@ import { LINE, pathOf, THINGS } from "../../web/src/components/paper/things";
 import { flowerFrom, MARK_ANGLES, MARK_SMALL, petalFor } from "../../web/src/lib/flower";
 import { DRAWN } from "../../web/src/lib/guide-art";
 import { en } from "../../web/src/lib/site-text/en";
+import { gu } from "../../web/src/lib/site-text/gu";
+import { hi } from "../../web/src/lib/site-text/hi";
 import { CUP, OUT } from "../../web/src/components/testers/cup";
 import { library } from "../markdown";
 import { kit } from "./kit";
@@ -86,6 +88,12 @@ async function cards(one?: string) {
     testers: [`body{background:${MARIGOLD}}h1{font-size:88px;max-width:500px}`, "Twenty minutes, and a cup of tea.", tea(132, 862, 315)],
     play: [`body{background:#170a26;color:#fff}.pic{inset:0;width:1200px;height:630px;object-fit:cover}.shade{position:absolute;inset:0;background:linear-gradient(90deg,rgb(23 10 38/.92) 24%,rgb(23 10 38/.2) 64%,transparent)}h1{max-width:560px}`, "Find the whole ones.", `<img class="pic" src="${pic("table/lamps.webp")}"><div class="shade"></div>`],
   };
+  // The same two for the pages in Hindi and Gujarati (scripts/languages.ts).
+  for (const [lang, t, size] of [["hi", hi, 84], ["gu", gu, 74]] as const) {
+    const own = `h1.d{font-family:Mukta,"Mukta Vaani";font-weight:600;letter-spacing:0;line-height:1.3;top:40px;font-size:${size}px}`;
+    C[`home-${lang}`] = [C.home[0] + own, t.hero.lines[0], C.home[2]];
+    C[`families-${lang}`] = [C.families[0] + own, t.families.h, C.families[2]];
+  }
   for (const [name, [css, h, art]] of Object.entries(C)) {
     if (one && one !== name) continue;
     const dark = css.includes("color:#fff"), gold = css.includes(`body{background:${MARIGOLD}}`);

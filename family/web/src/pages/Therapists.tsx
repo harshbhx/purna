@@ -11,20 +11,21 @@ const SEE = [
   { t: "What the bell changed", b: "What they found before the first hint and what they only found after one. If someone starts waiting for the bell, you’ll see it." },
   { t: "One number you know", b: "The Centre of Cancellation: how far the finds lean to one side, for every round and over time. Every table is different, so it isn’t always zero when everything is found." },
   { t: "Change you can trust", b: "Every day is set against every later one, among rounds played the same way. The page only says more or less when chance would rarely do that." },
-  { t: "What happens at home", b: "Food left on one side, a missed sleeve, a bumped door. The family taps what they noticed, and it sits next to the rounds." },
+  { t: "What happens at home", b: "Minutes at the table, day by day. And what the family noticed: food left on one side, a missed sleeve, a bumped door." },
 ];
 const WEEK = [
-  { t: "In your session", b: "Play the first round together. The twenty-second sound check tells you whether a bell from the missed side can be trusted." },
-  { t: "At home", b: <>The family presses Start. Each round takes a couple of minutes, and the wait before a hint follows the person’s own pace. No screen today? <a href="/paper">Print a sheet</a>.</> },
-  { t: "Before the next visit", b: "Open your link. The page starts with one sentence on what has changed, then the findings, then every search." },
-  { t: "Then set the next one", b: "Level, side, bell or light, how long to wait, how it ends. It’s waiting for them the next time they start." },
+  { t: "In your session", b: <>Open <a href="/doctor">your list</a> and press Start with someone new. Play the first round together. The family scans one code, and has the page on their phone.</> },
+  { t: "At home", b: <>They press Start: about ten minutes, most days. No study has compared amounts, so you decide what suits. No screen today? <a href="/paper">Print a sheet</a>.</> },
+  { t: "Between two people", b: "Your list puts first whoever has a reason: a dizzy round, days without one, or suddenly missing more. When you’ve written to them, it says so." },
+  { t: "At the next visit", b: "One sentence on what has changed, the minutes, every search, and one page for their doctor. Then set the next round." },
 ];
 const ASKED = [
   { q: "Who is it for?", a: "Adults with left or right spatial neglect after a stroke who can sit safely, understand “find the whole ones” after a short demonstration, and point or tap with one hand. With severe neglect, start with you in the room." },
   { q: "Who should not use it?", a: <>Anyone who is medically unstable or can’t sit safely, and anyone with photosensitive epilepsy until their doctor agrees. Nothing in Purna flashes. The <a href="/docs/safety">safety guide</a> has the full list.</> },
   { q: "Is it a test for neglect?", a: "No. It isn’t validated, it has no norms and no cut-off, and it can’t tell neglect from a visual field cut. Use your own assessment, and use Purna to see what happens between assessments." },
   { q: "Does it work?", a: <>Nobody knows yet whether it helps in daily life. That’s still very uncertain even for the treatments tried so far. Purna has been tested so far only with simulated players. <a href="/pilot">The first pilot</a> with people who have neglect is in preparation, to see whether Purna is safe and comfortable at home. The <a href="/science">science page</a> says what is known and what isn’t.</> },
-  { q: "What do I need?", a: "A browser. The family sends you a link; there’s no account and nothing to install. Links stop by themselves, and the family can stop one at any time." },
+  { q: "What do I need?", a: <>A browser. Start with the person in your room, or open the link a family sends you. There’s no account and nothing to install. <a href="/doctor">Your list</a> is kept in your own browser. Links stop by themselves, and the family can stop one at any time.</> },
+  { q: "What does it cost?", a: "Nothing is for sale today. Families never pay. The plan is that clinics pay by the month, after the pilot. It isn’t settled yet." },
   { q: "What does Purna store?", a: <>The rounds, a name the family chose (it can be “Dad”), and your notes. No faces, no photos, no location. Everything can be deleted with one button. <a href="/docs/privacy">Privacy, in full</a>.</> },
 ];
 
@@ -35,6 +36,7 @@ export function Therapists() {
       <PageHead h="See how they search when you’re not there." lede="Purna is home practice for spatial neglect. The person finds the whole lamps among broken ones, on both sides of a table. You get every search, step by step, on one page.">
         <Button asChild size="xl"><a href="/doctor#demo">Open the example</a></Button>
         <Button asChild size="xl" variant="outline"><a href="/play">Try a round yourself</a></Button>
+        <p className="m-0 basis-full text-[18px]">Somebody with you now, or back again? <a href="/doctor">Open your list</a></p>
       </PageHead>
       <Panel on="night" inner="!pb-0 md:!pt-20">
         <Device kind="laptop" src="therapist" alt={t.show.therapist.alt} eager className="mx-auto max-w-[1080px]" />

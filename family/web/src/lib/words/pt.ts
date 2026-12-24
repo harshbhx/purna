@@ -145,7 +145,7 @@ export const family: Dict = {
     howLong: "Por quanto tempo deve funcionar?", spans: ["Uma semana", "Um mês", "Três meses"], longer: "Mais um mês", endedH: "Links que pararam de funcionar", endedOn: (when) => `Parou em ${when}`, again: "Fazer funcionar de novo",
     later: (until) => `Agora funciona até ${until}. O terapeuta pode usar o link que já tem.`,
     ready: "Seu link está pronto", readyB: (until) => `Deixe o terapeuta escanear isto na consulta, ou mande o link. Funciona até ${until}.`,
-    qr: "Um código QR que abre o link do terapeuta", copy: "Copiar o link", whatsapp: "WhatsApp", email: "E-mail", more: "Outras formas de enviar",
+    qr: "Um código QR que abre o link do terapeuta", copy: "Copiar o link", whatsapp: "WhatsApp", email: "E-mail", more: "WhatsApp e outros", paste: "Copiado. Agora cole no WhatsApp.",
     line: (name, until) => `Aqui estão as rodadas de prática de ${name} com o Purna. O link funciona até ${until}.`, subject: (name) => `A prática de ${name} com o Purna`,
     linksH: "Links que funcionam agora", until: (when) => `Funciona até ${when}`, show: "Mostrar", stop: "Desativar", another: "Criar outro",
     stopped: "Desativado. Esse link não funciona mais.", elsewhere: "Criado em outro aparelho",

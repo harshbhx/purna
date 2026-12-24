@@ -1,5 +1,5 @@
 // The public pages in a real browser: the film at the top, every page's one job, links, languages, phones.
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./test";
 import { shotAt, SQUARE, type Ends } from "../web/src/lib/story";
 import { PAGES as ALL } from "../scripts/pages";
 import { sendDemoSessions, watchConsole } from "./helpers";
@@ -160,7 +160,7 @@ test("every public page opens cleanly, says what Purna isn't, and never scrolls 
     await expect(page.locator("body")).toContainText("not a medical device");
     for (const width of [320, 390, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      await expect.poll(() => spill(page), { message: `${path} at ${width}`, timeout: 10_000 }).toBeLessThanOrEqual(0);      // a new width takes a moment, and /look sets up a whole room at the same time
+      await expect.poll(() => spill(page), { message: `${path} at ${width}`, timeout: 10_000 }).toBeLessThanOrEqual(1);      // a new width takes a moment, and /look sets up a whole room at the same time. (Safari's engine may round one pixel up.)
     }
   }
   expect(problems).toEqual([]);
@@ -313,7 +313,7 @@ for (const lang of ["es", "fr", "pt", "hi", "gu"]) {
     for (const path of PAGES) {
       await page.goto(`${path}?lang=${lang}`);
       await expect(page.locator("html")).toHaveAttribute("lang", lang);
-      expect(await spill(page), path).toBeLessThanOrEqual(0);
+      await expect.poll(() => spill(page), { message: path }).toBeLessThanOrEqual(0);
     }
   });
 }

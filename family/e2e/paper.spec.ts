@@ -1,6 +1,6 @@
 // Practice on paper: what really comes out of the printer. A sheet a hair taller than the paper pushes an empty page out after
 // every one, and only a real browser shows that.
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./test";
 import { watchConsole } from "./helpers";
 
 /** The pages the browser would print, and the size of the paper in millimetres. */

@@ -1,9 +1,9 @@
 // The therapist's own list of people (lib/clinic.ts) and the timing of a search (lib/search-time.ts).
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { endWords } from "@/components/clinic/search-lanes";
-import { daysBetween, exampleToday, keyIn, mark, missingMore, missingOther, readPeople, remember, savePeople, signalOf, type ExampleClinic, type Person } from "@/lib/clinic";
+import { byNeed, daysBetween, exampleToday, keyIn, mark, missingMore, missingOther, readPeople, reasonsOf, remember, savePeople, signalOf, type ExampleClinic, type Person } from "@/lib/clinic";
 import { momentWords, searchTime } from "@/lib/search-time";
-import { findings } from "@/lib/findings";
+import { findings, headline } from "@/lib/findings";
 import { measuresIn, roundLines } from "@/lib/i18n";
 import { therapistRows } from "@/lib/session";
 import type { SessionJson } from "@/lib/types";
@@ -81,6 +81,30 @@ describe("the signal beside a name", () => {
     expect(say([fresh()], { seen: mark(demo[1].sessionId) })).toBe("Found 5 of 6 on the left last time");
     expect(say([fresh({ comfort: "tired" }), fresh({ comfort: "tired" }, 2)])).toBe("Felt tired the last two times");
     expect(say([{ ...demo[0], startedAt: ago(1) }])).toBe("Found everything last time");
+  });
+
+  it("knows what has been dealt with, puts the open reasons first, and never takes a new round for one", () => {
+    const dizzy = [fresh({ comfort: "dizzy" }, 2)], p = { expiresAt: soon(6) }, note = (days: number, over = {}) => ({ notes: [{ id: "n", text: "Rest.", createdAt: ago(days), ...over }], plan: null });
+    const plan = { preset: "easy" as const, hintDelayS: 6, setAt: ago(1) };
+    expect(signalOf(dizzy, p)).toMatchObject({ kind: "dizzy", look: true });
+    expect(signalOf(dizzy, p, Date.now(), note(1))).toEqual({ kind: "dizzy", text: "Felt dizzy last time", look: false, done: "Note sent yesterday" });
+    expect(signalOf(dizzy, p, Date.now(), { notes: [], plan }).done).toBe("Next round set yesterday");
+    expect(signalOf(dizzy, p, Date.now(), note(3)).look, "a note from before that round says nothing about it").toBe(true);
+    expect(signalOf(dizzy, p, Date.now(), note(1, { file: true })).look, "nor one that came with a file").toBe(true);
+    // Missing things on the other side too can be a new stroke: a note isn't a call.
+    const both = (r: number, days: number) => { const s = left(5, days); return { ...s, near: { ...s.near, rightHits: r, rightTotal: 6 } }; }, sudden = [...[3, 4, 3].map((n, i) => both(n, 1 + i)), ...[6, 6, 6, 6, 6, 6, 6, 6].map((n, i) => both(n, 4 + i))];
+    expect(signalOf(sudden, p, Date.now(), note(0))).toMatchObject({ kind: "other", look: true, done: "Note sent today" });
+    expect(signalOf([fresh(), { ...demo[2], startedAt: ago(2) }], { ...p, seen: mark(demo[2].sessionId) }).look).toBe(false);
+    expect(reasonsOf(dizzy, { expiresAt: soon(1) }).map((r) => r.kind)).toEqual(["dizzy", "ending"]);
+
+    const list = [{ n: "fine", ss: [fresh()] }, { n: "quiet", ss: [fresh({}, 7)] }, { n: "answered", ss: dizzy, d: note(1) }, { n: "gone", ss: [], p: { stopped: true, expiresAt: ago(40) } }, { n: "fine too", ss: [fresh()] }, { n: "dizzy", ss: dizzy }, { n: "sudden", ss: sudden }] as { n: string; ss: SessionJson[]; d?: ReturnType<typeof note>; p?: object }[];
+    expect(byNeed(list, (x) => signalOf(x.ss, { ...p, ...x.p }, Date.now(), x.d)).map((x) => x.n)).toEqual(["sudden", "dizzy", "quiet", "answered", "fine", "fine too", "gone"]);
+  });
+
+  it("doesn't call it 'no clear change' when the last days are the reason to look", () => {
+    const usual = [5, 5, 4, 5, 6, 5, 4, 5].map((n, i) => left(n, 4 + i)), low = [2, 3, 2].map((n, i) => left(n, 1 + i));
+    expect(headline([...low, ...usual]).line).toBe("Missing more on the left over the last three days of practice.");
+    expect(headline(usual).line).toMatch(/^No clear change on the left yet/);
   });
 
   it("says they miss more than usual when three days in a row are lower than the days before, at the same level", () => {

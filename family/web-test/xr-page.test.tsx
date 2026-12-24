@@ -158,6 +158,21 @@ describe("an Android phone, held up to the table", () => {
 });
 
 describe("the /xr page, before a sitting", () => {
+  it("with a headset, has the flat page beside Start, for a computer's screen or a headset that won't", async () => {
+    fakeXr(["immersive-vr"]);
+    await open();
+    await screen.findByRole("button", { name: "Start in the headset" });
+    expect(screen.getByRole("link", { name: "Play on this screen" }).getAttribute("href")).toBe("/play");
+  });
+  it("tells the headset who has never played: they go straight on to trying it. Not before a check, nor once they have", async () => {
+    fakeXr(["immersive-ar"]);
+    await open();
+    fireEvent.click(await screen.findByRole("button", { name: "Start in the headset" }));
+    await waitFor(() => expect(headset.given).toBeTruthy());
+    expect(headset.given!.set()).toMatchObject({ learn: true, first: true });
+    act(() => headset.given!.change({ learned: true }));
+    expect(headset.given!.set()).toMatchObject({ learn: false, first: false });
+  });
   it("without a headset, says where to open it and offers the round on this screen", async () => {
     await open();
     expect(await screen.findByRole("heading", { level: 1, name: "Purna for headsets" })).toBeTruthy();

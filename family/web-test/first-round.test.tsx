@@ -54,40 +54,67 @@ const whole = () => within(table()).queryAllByRole("button", { name: "Whole", hi
 const bright = () => ["look-left", "look-right"].map((x) => id(x)!.dataset.bright === "true");
 
 describe("somebody who misses a whole side", () => {
-  it("isn't left in silence: after the bell and the light, the round says how it ends, and Done ends it", async () => {
+  it("isn't left in silence: after the bell and the light it says how to look along the table, then how a round ends, and Done ends it", async () => {
     const pass = clock();
     await round();
     await act(async () => { fireEvent.click(whole()[0]); });
     expect(bright()).toEqual([false, false]);
     await pass(7);
     expect(says()).toMatch(/^A bell rings from the left\.$/);
-    expect(bright()).toEqual([true, true]);                                            // the same on both sides: it says how to look along the table, not where
-    expect(id("play-enough")).toBeNull();                                              // the light is still to come, and stopping now would miss it
-    await pass(6);
+    expect(bright()).toEqual([true, false]);                                           // where the bell came from, and never the side they notice anyway
+    await pass(4);
+    expect(bright()).toEqual([false, false]);                                          // for as long as the hint's words stand
+    await pass(2);
     expect(says()).toMatch(/^Light comes from the left\.$/);
-    expect(id("play-enough")).toBeNull();
     await pass(9);
+    expect(says()).toBe("Light every whole lamp. Drag to look around.");
+    expect(id("play-enough")).toBeNull();                                              // what's left may only be out of sight
+    await pass(8);
     expect(says()).toBe("Light every whole lamp. Press Done when you’ve finished.");
     expect(id("play-enough")!.textContent).toBe("Done");
     await click("play-enough");
     await act(async () => { vi.advanceTimersByTime(1500); });
     expect(stage()).toBe("feel");
     expect(record().near.endedBy).toBe("finish");
-    expect(record().durationS).toBeLessThan(30);                                       // and not 90
+    expect(record().durationS).toBeLessThan(35);                                       // and not 90
   });
 
   it("goes on when they find another one: Done leaves, and the bell can ring again", async () => {
     const pass = clock();
     await round();
     await act(async () => { fireEvent.click(whole()[0]); });
-    await pass(22);
+    await pass(30);
     expect(id("play-enough")).toBeTruthy();
     await click("look-left");
-    expect(bright()).toEqual([false, false]);
     await act(async () => { fireEvent.click(whole().find((b) => b.getAttribute("tabindex") === "0")!); });
     expect(id("play-enough")).toBeNull();
     await pass(7);
     expect(says()).toMatch(/bell/);
+    expect(bright()).toEqual([false, false]);                                          // they know how to turn the table by now
+  });
+
+  it("when only the side they notice is left, no bell comes: it says how to look round first, and Done only after that", async () => {
+    const pass = clock(), x = (b: HTMLElement) => Number(b.querySelector(".hit")!.getAttribute("cx"));
+    await round();
+    await pass(2);
+    for (const b of whole().filter((b) => x(b) < 0)) await act(async () => { fireEvent.click(b); });
+    await pass(7);
+    expect([says(), id("play-enough")]).toEqual(["Light every whole lamp. Drag to look around.", null]);
+    for (let i = 0; i < 2; i++) await click("look-right");
+    expect(bright()).toEqual([false, false]);
+    await pass(9);
+    expect(id("play-enough")).toBeNull();
+    await pass(6);
+    expect(id("play-enough")).toBeTruthy();
+  });
+
+  it("skips that for whoever has looked at both ends already", async () => {
+    const pass = clock();
+    await round();
+    await act(async () => { fireEvent.click(whole()[0]); });
+    for (const way of ["left", "left", "right", "right", "right", "right"]) await click(`look-${way}`);
+    await pass(22);
+    expect([says(), !!id("play-enough")]).toEqual(["Light every whole lamp. Press Done when you’ve finished.", true]);
   });
 
   it("has Done from the start in a check, where no help comes at all", async () => {

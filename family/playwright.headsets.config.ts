@@ -10,7 +10,6 @@ export default defineConfig({
   testIgnore: [],
   testMatch: "headsets.spec.ts",
   timeout: 120_000,
-  fullyParallel: true,                             // still one at a time (workers: 1), but CI can deal the tests of one file to two machines
   reporter: [["list"], ...(process.env.CI ? [["github"], ["html", { open: "never" }]] as [string, unknown?][] : []), ["./e2e/headsets/result.ts"]] as [string, unknown?][],
   use: { ...base.use, baseURL: `http://localhost:${PORT}`, trace: "off", screenshot: "off" },
   projects: [{ name: "headsets", use: { channel: "chrome" } }],
