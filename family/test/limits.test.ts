@@ -55,6 +55,10 @@ describe("Pairing limit", () => {
     expect(["2001:db8::1", "2001:DB8:0:0:9::1", "2001:0db8:0000:0000:1:2:3:4", "::1", "::ffff:203.0.113.9", "203.0.113.9"].map(at)).toEqual(["2001:db8:0:0::/64", "2001:db8:0:0::/64", "2001:db8:0:0::/64", "0:0:0:0::/64", "203.0.113.9", "203.0.113.9"]);
   });
 
+  it("counts nobody on the computer it's being worked on, where every family of a browser test is one caller", () => {
+    for (const at of ["http://localhost:8799/", "http://127.0.0.1:8799/"]) expect(callerIp(new Request(at, { headers: from("127.0.0.1") }))).toBeNull();
+  });
+
   it("checks the limit before reading the body, so a flood of junk is slowed down too", async () => {
     const a = ip();
     for (let i = 0; i < 20; i++) await call("/api/v1/pair", { raw: "not json", headers: from(a) });

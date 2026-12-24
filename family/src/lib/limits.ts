@@ -15,13 +15,14 @@ export const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/;
 /**
  * Who is asking, for a route with no other identity. Cloudflare sets CF-Connecting-IP on every request that
  * reaches the Worker and overwrites any value a client sends, so it can't be forged in production. Without it
- * nobody could be counted: on this computer that's fine (null, and no limit), and anywhere else it means that
- * Purna is being reached around Cloudflare, so it doesn't answer.
+ * nobody could be counted, and it means that Purna is being reached around Cloudflare, so it doesn't answer.
+ * A copy on this computer counts nobody (null, and no limit): there every family of a browser test is one caller.
+ * Cloudflare never hands the Worker such a name.
  */
 export function callerIp(req: Request): string | null {
+  if (LOCAL.test(new URL(req.url).hostname)) return null;
   const ip = req.headers.get("cf-connecting-ip");
   if (ip && ip.length <= 64) return network(ip);
-  if (LOCAL.test(new URL(req.url).hostname)) return null;
   throw new HttpError(403, "no_address", "Purna only answers through Cloudflare.");
 }
 
