@@ -388,7 +388,7 @@ Auth: `Authorization: Bearer <familyKey>` for `/me/*`; `Bearer <shareToken>` for
 | `GET /me/all` | family | – | The same with nothing left out, for a file of the whole page; 10/min per family |
 | `GET /me/sessions/:id` | family | – | `{ session }` (full JSON) |
 | `DELETE /me/sessions/:id` | family | – | `204`: that one round is gone, for the family and for the therapist's link · `404` when it isn't on this page |
-| `POST /me/import` | family | `{ session }` | `201 { sessionId }`; a round played after the therapist's plan was set uses the plan up |
+| `POST /me/import` | family | `{ session, now? }`: `now` is what time the device thinks it is | `201 { sessionId }`; a round played after the therapist's plan was set uses the plan up, also when the device's clock is hours off |
 | `PUT /me/noticed` | family | `{ day, kinds }`: a calendar day (`YYYY-MM-DD`) in the last 60 days, or tomorrow; kinds from `plate`, `bumped`, `person`, `dressing`, `reading`, `pills`, or `none` alone | `200 { day, kinds }`: that day is now exactly this set; `[]` clears it. `400 bad_day`, `400 bad_kinds`; 10/min per family |
 | `POST /me/shares` | family | `{ days?: 7 }` (1–90) | `201 { id, token, expiresAt }` (token shown once) |
 | `PATCH /me/shares/:id` | family | `{ days?: 7 }` (1–90, from now) | `200 { id, expiresAt }`: the same link, for longer, or again after it ran out. `404` once it was stopped |

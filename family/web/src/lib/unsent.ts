@@ -52,8 +52,9 @@ export async function makePage(session: SessionJson, name: string): Promise<{ ke
   isMade(session.sessionId);
   return made;
 }
-/** Adds a round to the page this key opens. Doing it twice is harmless: the page keeps the first. */
-export const addRound = (session: SessionJson, auth: string | null = getKey()) => api("/me/import", { method: "POST", auth, body: { session } });
+/** Adds a round to the page this key opens. Doing it twice is harmless: the page keeps the first. What time this device thinks it is goes
+ *  along, because its clock may be hours off, and the server has to know what came first, the round or the therapist's choice. */
+export const addRound = (session: SessionJson, auth: string | null = getKey()) => api("/me/import", { method: "POST", auth, body: { session, now: new Date().toISOString() } });
 
 /** Whether trying again later could work: no connection, too many at once, or trouble at Purna's end. */
 export const isAway = (e: unknown) => e instanceof ApiError && (e.status === 0 || e.status === 429 || e.status >= 500);
