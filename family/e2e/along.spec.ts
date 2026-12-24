@@ -93,6 +93,43 @@ test("a round on a screen, watched on another: what they find, where they look, 
   await other.context().close();
 });
 
+// Wifi out of reach, a phone in a lift: nobody is told that the line is gone, on either end.
+test("a line that goes silent is noticed, and once it's back so is everything that happened meanwhile", async ({ page, browser }) => {
+  test.setTimeout(150_000);
+  let cut = false;
+  await page.routeWebSocket(/\/along\/[A-Z]{6}\/own$/, (ws) => {
+    ws.onClose(() => {});
+    if (cut) { ws.onMessage(() => {}); return; }
+    const room = ws.connectToServer();
+    ws.onMessage((m) => { if (!cut) room.send(m); });
+    room.onMessage((m) => { if (!cut) ws.send(m); });
+    room.onClose(() => {});
+  });
+  const other = await somebody(browser);
+  await keepSettings(page, { view: "drawing", hintDelayS: 60 });
+  await page.goto("/play");
+  await other.goto(`/along#${await shareAlong(page)}`);
+  await page.keyboard.press("Escape");
+  await page.locator("#play-start").click();
+  await expect(other.locator("#along-found")).toHaveText("0 of 8 found");
+  await other.waitForTimeout(14_000);                                                             // sitting still isn't being gone
+  await expect(live(other)).toHaveAttribute("data-line", "live");
+  cut = true;
+  await expect(live(other)).toHaveAttribute("data-line", "away", { timeout: 25_000 });
+  await expect(other.locator("#along-state")).toHaveText("Their connection dropped. The round goes on without it.");
+  await expect(other.locator("#along-pause")).toHaveCount(0);
+  await table(page).locator('[role=button][tabindex="0"][aria-label="Whole"]').first().focus();
+  await page.keyboard.press("Enter");
+  await expect.poll(() => lit(page)).toBe(1);
+  await expect(page.locator("#along-sign"), "whoever plays isn't told that somebody watches while nobody can").toHaveCount(0, { timeout: 20_000 });
+  cut = false;
+  await expect(live(other)).toHaveAttribute("data-line", "live", { timeout: 45_000 });
+  await expect(other.locator("#along-found")).toHaveText("1 of 8 found");
+  await other.locator("#along-pause").click();
+  await expect(page.getByText("Whoever is watching pressed Pause.")).toBeVisible();
+  await other.context().close();
+});
+
 test("letters nobody has say so, and sharing can be stopped", async ({ page, browser }) => {
   const other = await somebody(browser);
   await other.goto("/along#AAAAAA");

@@ -1,10 +1,13 @@
 name = "purna-family"
 main = "src/worker.ts"
 compatibility_date = "2026-11-01"
-# purna.byharsh.cv is the address; purna.dualmindlab.tech stays on the same Worker so sent links,
-# older Lens builds (FamilySender) and doctor links keep working.
+# purna.byharsh.cv is the address, and purna.tech the one it moves to (docs/15-MOVING-HOUSE.md). purna.dualmindlab.tech stays on
+# the same Worker so sent links, older Lens builds (FamilySender) and doctor links keep working. A deploy takes off every address
+# that isn't in this list.
 routes = [
   { pattern = "purna.byharsh.cv", custom_domain = true },
+  { pattern = "purna.tech", custom_domain = true },
+  { pattern = "www.purna.tech", custom_domain = true },
   { pattern = "purna.dualmindlab.tech", custom_domain = true },
 ]
 
@@ -71,6 +74,11 @@ class_name = "WatchRoom"
 [exports.WatchRoom]
 type = "durable-object"
 storage = "sqlite"
+
+# "yes" shuts the door: the site stays up and rounds can be played, and nothing is read, saved or watched along until it's "no"
+# again. For when something is going wrong: docs/18-IF-SOMETHING-GOES-WRONG.md.
+[vars]
+SHUT = "no"
 
 # Daily retention clean-up at 03:17 UTC (src/cleanup.ts).
 [triggers]

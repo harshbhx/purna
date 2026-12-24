@@ -38,6 +38,8 @@ export function FamilyApp({ me, demo, unkept = false, familyKey, place, go, full
   if (open && !last.current) opener.current = document.activeElement;            // what was pressed, while it still has the focus
   last.current = open?.id ?? "";
   const close = () => (came.current ? history.back() : go(placeHash({ demo, tab: "rounds" })));
+  /** The list without the round that was deleted. The link it was opened from goes with it, so the focus moves to the title. */
+  const afresh = () => void onReload().then(() => document.getElementById("tab-h")?.focus({ preventScroll: true }));
   // Safari doesn't focus a link that's pressed, so the focus may have to be given to the link by its address.
   const refocus = (id: string) => {
     const from = opener.current, link = from?.isConnected && from !== document.body ? from : document.querySelector(`main a[href$="rounds/${id}"]`) ?? document.getElementById("tab-h");
@@ -83,7 +85,7 @@ export function FamilyApp({ me, demo, unkept = false, familyKey, place, go, full
         </Frame>
         {open && (
           <RoundSheet c={open} earlier={me.sessions[at + 1]?.id} later={me.sessions[at - 1]?.id} onGo={(id) => go(placeHash({ demo, tab: "rounds", round: id }))}
-            onClose={close} onClosed={() => refocus(open.id)} onGone={() => { close(); void onReload().then(() => document.getElementById("tab-h")?.focus({ preventScroll: true })); }} />
+            onClose={close} onClosed={(gone) => { refocus(open.id); if (gone) afresh(); }} onGone={() => { close(); afresh(); }} />
         )}
       </AppCtx.Provider>
     </LangContext.Provider>

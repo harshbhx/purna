@@ -19,7 +19,7 @@ export interface SiteText {
   nav: { how: string; families: string; therapists: string; science: string; devices: string; about: string; guides: string; help: string; code: string; yours: string; start: string; menu: string; main: string; home: string; skip: string; close: string };
   lang: { button: string; h: string; note: string; ask: string };
   /** The film at the top: four lines, a few words under three of them, and what its pictures show. */
-  hero: { lines: [string, string, string, string]; sub: string; homeSub: string; ready: string; honest: string; turn: string; start: string; startXr: string; therapist: string; picture: string; eaten: string; home: string };
+  hero: { lines: [string, string, string, string]; sub: string; is: string; homeSub: string; ready: string; honest: string; turn: string; start: string; startXr: string; therapist: string; picture: string; eaten: string; home: string };
   show: { h: string; round: Shown; family: Shown; therapist: Shown; example: string };
   notice: {
     h: string; lede: string; task: string; start: string; during: string; ask: string; right: string; wrong: string; gone: string;

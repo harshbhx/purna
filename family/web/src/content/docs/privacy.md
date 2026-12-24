@@ -35,7 +35,7 @@ Purna is made and run by one person: Harsh Bhanushali, in Vadodara, Gujarat, Ind
 | A name for the page, such as "Papa" | Typed by you when you save the first round, or when you link the glasses | To label the page. It doesn't have to be a real name |
 | What you noticed at home: the day, and which of six things, such as food left on one side, or none | Tapped by you on the family's page | So the therapist sees daily life next to the rounds. There's no room for free text |
 | Notes from the therapist | Written on the therapist's link | To pass advice to the family |
-| The next round, if the therapist chooses one: its level, side and hints | Chosen on the therapist's link | So Purna can offer it. It's deleted once a round has been played with it and saved |
+| The next round, if the therapist chooses one: its level, side and hints | Chosen on the therapist's link | So Purna can offer it, once. It's kept until they choose another, so that it can be offered again if you delete the round that was played with it |
 | A random device ID of 32 characters | The glasses; or made in your browser when you save the first round | To link rounds from the same place to the same page |
 | Family keys and therapist links | Made by our server | To let you in. We keep only a one-way fingerprint of each (a SHA-256 hash), so even a copy of the database can't open a page |
 | An email address, a device and a language, if you ask us to tell you when Purna is ready for a headset | Typed by you on the Devices page | To send you that one email. We don't ask who it's for or why, and it isn't linked to any round |
@@ -112,6 +112,7 @@ Cloudflare can keep a log of every request. We've switched that off. When someth
 |---|---|
 | Rounds from glasses that are never linked to a page | 30 days, then deleted automatically |
 | What you deleted, in Cloudflare's own history of the database | 30 days at most |
+| That something was deleted: its random number, and never what it was | 30 days, so it can be deleted again if the database ever has to be put back |
 | A family's rounds, notes and what you noticed | Until the family presses **Delete everything**, or **Delete this round** for one of them |
 | Therapist links | They stop working on the day you chose, three months away at most, or when you stop them. Their records are deleted 30 days after the day they were due to end |
 | Codes that link the glasses | 72 hours |
@@ -126,13 +127,13 @@ A clean-up runs every night.
 
 Open your family's page, go to **Family**, and press **Delete everything**. It asks you to type the name on the page, so nobody does it by accident. Every round, note, link and everything you noticed is removed, and any glasses are unlinked, at once. It can't be undone.
 
-We make no copy. There's one thing we can't hurry: Cloudflare keeps the database's own history, so that all of it can be put back to an earlier minute after an accident. What you deleted stays in that history until it runs out, after 30 days at most. We'd only ever use it to undo an accident that hit everyone, and then we'd delete your page again.
+We make no copy. There's one thing we can't hurry: Cloudflare keeps the database's own history, so that all of it can be put back to an earlier minute after an accident. What you deleted stays in that history until it runs out, after 30 days at most. We'd only ever use it to undo an accident that hit everyone, and then we'd delete your page again. So that we can, the random number it had stays for those 30 days, with nothing attached to it.
 
 If you can't get to the page any more, we can delete it for you. [What we ask, and why we never hand such a page out](trouble.md#your-familys-page)
 
 ## Your rights
 
-You have them wherever you live. In India they come from the Digital Personal Data Protection Act, in the EU and the UK from the GDPR.
+You have them wherever you live. In the EU and the UK they come from the GDPR. In India they come from the Digital Personal Data Protection Act. That part of it starts in May 2027, and we don't wait for it.
 
 - **See it, and take it with you.** Your family's page shows the newest 200 rounds, 100 notes and 90 days of what you noticed. The download there, under **Family**, has everything from the first day in one file.
 - **Correct it.** Ask us, or delete it and start again.
@@ -140,7 +141,7 @@ You have them wherever you live. In India they come from the Digital Personal Da
 - **Take back your yes.** Stop any link, leave **Send to family** alone on the glasses, or delete everything. To leave the email list, press **Undo** after joining, or write to us.
 - **Name someone** to do this for you if you no longer can.
 - **Ask us anything:** [harshbhx@gmail.com](mailto:harshbhx@gmail.com?subject=Privacy). We'll reply within 30 days, and usually much sooner. A copy is on your page. We never send one by email, because nothing on a page tells us whose it is.
-- **Complain** to the authority where you live: India's Data Protection Board, or your supervisory authority under the EU or UK GDPR. We'd be glad of a chance to put it right first.
+- **Complain** to the authority where you live: your supervisory authority under the EU or UK GDPR or, from May 2027, India's Data Protection Board. We'd be glad of a chance to put it right first.
 
 No computer decides anything about anyone here. The next level is suggested by a simple rule, and you or the therapist can always choose another.
 
@@ -150,10 +151,10 @@ Purna is for adults, and it isn't meant for anyone under 18. If a child's data h
 
 ## If something goes wrong
 
-If your data is ever affected, we'll tell you as soon as we can, in plain words: what happened, what it might mean, and what we're doing. How we keep it safe is on the [Security](security.md) page.
+If your data is ever affected, we'll tell you as soon as we can, in plain words: what happened, what it might mean, what we're doing and what you can do. We don't know your address, so we can't write to you. It would stand at the top of your family's page, of the therapist's page and of this site. How we keep your data safe is on the [Security](security.md) page.
 
 ## Changes to this page
 
-If it changes in a way that matters, we'll say so on the site before it takes effect. Every earlier version stays public in [the page's history](https://github.com/harshbhx/purna/commits/main/family/web/src/content/docs/privacy.md).
+If it changes in a way that matters, we'll say so in the same place before it takes effect. Every earlier version stays public in [the page's history](https://github.com/harshbhx/purna/commits/main/family/web/src/content/docs/privacy.md).
 
-We hope to register a company for Purna. When that happens, this page will name it, and what's written here will still hold. If somebody else were ever to run Purna, we'd tell you first and give you time to delete your page.
+We hope to register a company for Purna. When that happens, this page will name it, and what's written here will still hold. If somebody else were ever to run Purna, we'd tell you there first and give you time to delete your page.

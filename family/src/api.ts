@@ -3,6 +3,7 @@
 import type { SessionJson } from "../../Assets/Scripts/Core/Report";
 import { isOldPairCode, newId, newPairCode, newSecret, normalizePairCode, sha256, shownPairCode } from "./lib/crypto";
 import { judge, ready } from "../web/src/lib/xr-report";
+import { GOES, leaves } from "./lib/gone";
 import { readHeadset } from "./lib/headset";
 import { bearer, errorResponse, HttpError, json, readJson } from "./lib/http";
 import { callerIp, enforce, LOCAL, RETRY_AFTER_S, type RateLimiter } from "./lib/limits";
@@ -30,6 +31,9 @@ export interface Env {
   ALONG_LIMIT: RateLimiter;
   /** The rooms for watching a round along (room.ts), each found by its letters. Two more hold the counts of wrong codes (countTry). */
   ROOMS: DurableObjectNamespace<WatchRoom>;
+  /** "yes" shuts Purna's door: nothing is read, saved or watched along, and rounds wait on the devices they were played on. For
+   *  the hour in which something is going wrong (docs/18-IF-SOMETHING-GOES-WRONG.md). */
+  SHUT?: string;
 }
 
 export const API_VERSION = "1.0.0";
@@ -145,9 +149,10 @@ function insertSession(env: Env, s: SessionJson, deviceId: string | null, patien
   );
 }
 
-/** Uses up the plan this session was for, if one set by `at` is waiting: a check answers a plan for a check, practice one for practice. */
+/** Uses up the plan this session was for, if one set by `at` is waiting: a check answers a plan for a check, practice one for
+ *  practice. It steps aside rather than going, so it can wait again if this round is taken off the page (deleteMySession). */
 function usePlan(env: Env, patientId: string, s: SessionJson, at: number) {
-  return env.DB.prepare("DELETE FROM plans WHERE patient_id = ? AND set_at <= ? AND check_next = ?").bind(patientId, at, s.settings.check ? 1 : 0);
+  return env.DB.prepare("UPDATE plans SET used_by = ? WHERE patient_id = ? AND set_at <= ? AND check_next = ? AND used_by IS NULL").bind(s.sessionId, patientId, at, s.settings.check ? 1 : 0);
 }
 
 // ---------- Lens → server ----------
@@ -356,9 +361,14 @@ async function getMySession(p: PatientRow, id: string, env: Env): Promise<Respon
   return json(200, { session: JSON.parse(r.json) });
 }
 
-/** Takes one round off the page for good: somebody else only tried it, or the family doesn't want it there. Only their key can. */
+/** Takes one round off the page for good: somebody else only tried it, or the family doesn't want it there. Only their key can.
+ *  What the therapist chose for that round waits again, unless they've chosen something else since. */
 async function deleteMySession(p: PatientRow, id: string, env: Env): Promise<Response> {
-  const r = await env.DB.prepare("DELETE FROM sessions WHERE id = ? AND patient_id = ?").bind(id, p.id).run();
+  const [, r] = await env.DB.batch([
+    leaves(env.DB, "round", "id = ? AND patient_id = ?", id, p.id),
+    env.DB.prepare("DELETE FROM sessions WHERE id = ? AND patient_id = ?").bind(id, p.id),
+    env.DB.prepare("UPDATE plans SET used_by = NULL WHERE patient_id = ? AND used_by = ?").bind(p.id, id),
+  ]);
   if (r.meta.changes !== 1) throw new HttpError(404, "not_found", "No such session.");
   return json(204, null);
 }
@@ -408,7 +418,10 @@ async function patchShare(p: PatientRow, id: string, req: Request, env: Env): Pr
 }
 
 async function deleteShare(p: PatientRow, id: string, env: Env): Promise<Response> {
-  const r = await env.DB.prepare("UPDATE shares SET revoked = 1 WHERE id = ? AND patient_id = ?").bind(id, p.id).run();
+  const [, r] = await env.DB.batch([
+    leaves(env.DB, "link", "id = ? AND patient_id = ?", id, p.id),
+    env.DB.prepare("UPDATE shares SET revoked = 1 WHERE id = ? AND patient_id = ?").bind(id, p.id),
+  ]);
   if (r.meta.changes !== 1) throw new HttpError(404, "not_found", "No such link.");
   return json(204, null);
 }
@@ -419,16 +432,7 @@ async function deleteMe(p: PatientRow, req: Request, env: Env): Promise<Response
   if (!confirm || confirm.toLowerCase() !== p.name.toLowerCase()) {
     throw new HttpError(400, "confirm_mismatch", `Type "${p.name}" to confirm.`);
   }
-  await env.DB.batch([
-    env.DB.prepare("DELETE FROM notes WHERE patient_id = ?").bind(p.id),
-    env.DB.prepare("DELETE FROM plans WHERE patient_id = ?").bind(p.id),
-    env.DB.prepare("DELETE FROM noticed WHERE patient_id = ?").bind(p.id),
-    env.DB.prepare("DELETE FROM shares WHERE patient_id = ?").bind(p.id),
-    env.DB.prepare("DELETE FROM sessions WHERE patient_id = ?").bind(p.id),
-    env.DB.prepare("DELETE FROM sessions WHERE device_id IN (SELECT device_id FROM devices WHERE patient_id = ?)").bind(p.id),
-    env.DB.prepare("DELETE FROM devices WHERE patient_id = ?").bind(p.id),
-    env.DB.prepare("DELETE FROM patients WHERE id = ?").bind(p.id),
-  ]);
+  await env.DB.batch([leaves(env.DB, "page", "id = ?", p.id), ...GOES.page.map((sql) => env.DB.prepare(sql).bind(p.id))]);
   return json(204, null);
 }
 
@@ -477,7 +481,10 @@ async function getDoctor(req: Request, env: Env): Promise<Response> {
 /** Takes a note back: one that this same link wrote, for as long as the link works. The family sees it no more. */
 async function deleteDoctorNote(req: Request, id: string, env: Env): Promise<Response> {
   const { share } = await doctor(req, env);
-  const r = await env.DB.prepare("DELETE FROM notes WHERE id = ? AND share_id = ?").bind(id, share.id).run();
+  const [, r] = await env.DB.batch([
+    leaves(env.DB, "note", "id = ? AND share_id = ?", id, share.id),
+    env.DB.prepare("DELETE FROM notes WHERE id = ? AND share_id = ?").bind(id, share.id),
+  ]);
   if (r.meta.changes !== 1) throw new HttpError(404, "not_found", "Only the link that wrote a note can take it back.");
   return json(204, null);
 }
@@ -512,9 +519,9 @@ interface PlanRow {
   check_next: number;
 }
 
-/** The plan still waiting for its session (a new session deletes it), or null. */
+/** The plan still waiting for its session, or null. */
 async function activePlan(env: Env, patientId: string) {
-  const r = await env.DB.prepare("SELECT preset, hint_delay_s, set_at, side, cue_mode, adaptive, bell_volume, feedback, check_next FROM plans WHERE patient_id = ?").bind(patientId).first<PlanRow>();
+  const r = await env.DB.prepare("SELECT preset, hint_delay_s, set_at, side, cue_mode, adaptive, bell_volume, feedback, check_next FROM plans WHERE patient_id = ? AND used_by IS NULL").bind(patientId).first<PlanRow>();
   return r
     ? {
         preset: r.preset, hintDelayS: r.hint_delay_s, setAt: new Date(r.set_at).toISOString(), side: r.side === "R" ? "R" : "L",
@@ -535,7 +542,7 @@ async function postDoctorPlan(req: Request, env: Env): Promise<Response> {
      ON CONFLICT(patient_id) DO UPDATE SET preset = excluded.preset, hint_delay_s = excluded.hint_delay_s,
        share_id = excluded.share_id, set_at = excluded.set_at, side = excluded.side,
        cue_mode = excluded.cue_mode, adaptive = excluded.adaptive, bell_volume = excluded.bell_volume, feedback = excluded.feedback,
-       check_next = excluded.check_next`,
+       check_next = excluded.check_next, used_by = NULL`,
   )
     .bind(patient.id, c.preset, c.hintDelayS, share.id, now, c.side, c.cueMode, c.adaptiveDelay ? 1 : 0, c.bellVolume, c.feedback, c.check ? 1 : 0)
     .run();
@@ -640,8 +647,9 @@ async function openLine(req: Request, room: string, own: boolean, env: Env): Pro
 async function health(req: Request, env: Env): Promise<Response> {
   callerIp(req);
   try {
-    const r = await env.DB.prepare("SELECT EXISTS (SELECT 1 FROM patients) AS pages").first<{ pages: number }>();
-    return json(200, { ok: true, db: r?.pages ? "ok" : "empty", version: API_VERSION });
+    const r = await env.DB.prepare("SELECT EXISTS (SELECT 1 FROM patients) AS pages").first<{ pages: number }>(), shut = env.SHUT === "yes";
+    // Shut isn't well: the daily look at the live site goes on failing until the door is open again, so nobody forgets it.
+    return json(shut ? 503 : 200, { ok: !shut, db: r?.pages ? "ok" : "empty", version: API_VERSION, ...(shut && { shut }) });
   } catch (e) {
     console.error("purna-family database", e instanceof Error ? e.message : String(e));
     return json(503, { ok: false, db: "down", version: API_VERSION });
@@ -660,6 +668,7 @@ export async function handleApi(req: Request, env: Env): Promise<Response> {
     // A key or a round never crosses the internet in the open. (A copy being worked on answers on this computer's own address.)
     if (url.protocol === "http:" && !LOCAL.test(url.hostname)) throw new HttpError(403, "https_only", "Purna only answers over HTTPS.");
     if (path === "/api/v1/health" && m === "GET") return await health(req, env);
+    if (env.SHUT === "yes") throw new HttpError(503, "shut", "Purna is closed for the moment. Your rounds are safe. Please try again later.");
     if (isSessions && m === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
     if (isSessions && m === "POST") return await postSession(req, env);
     if (deviceNext && m === "GET") return await getDeviceNext(deviceNext[1], env);

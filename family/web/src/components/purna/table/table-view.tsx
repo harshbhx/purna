@@ -107,7 +107,7 @@ export default function TableView(props: TableViewProps) {
           const v = calm ? to : from + (to - from) * (1 - Math.exp((-perSecond * Math.min(gap, 100)) / 1000));
           return Math.abs(v - to) < close ? to : v;
         };
-        if (p.items !== shown) { shown = p.items; drawn = ""; dim = first && p.over ? p.dim : 0; litAt.clear(); over = -1; p.items.forEach((it) => { if (p.lit.has(it.id)) litAt.set(it.id, t - 9); }); }
+        if (p.items !== shown) { shown = p.items; drawn = sent = ""; dim = first && p.over ? p.dim : 0; litAt.clear(); over = -1; p.items.forEach((it) => { if (p.lit.has(it.id)) litAt.set(it.id, t - 9); }); }
         cx = toward(cx, p.cx, 11, 0.01);
         const at0 = p.lean?.current ?? [0, 0];
         lean[0] = toward(lean[0], at0[0], 9, 0.01);

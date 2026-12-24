@@ -19,8 +19,9 @@ export async function sendDemoSessions(request: APIRequestContext): Promise<stri
   return code;
 }
 
-/** What Firefox writes down when a page is left while it was still fetching a font for it. The next page fetches it again. */
-const LEFT_BEHIND = /downloadable font: download failed .*status=2152398850/;
+/** What Firefox writes down when a page is left while it was still fetching a font for it, or something for the 3D table (three.js
+ *  passes that on as a stream). The next page fetches it again. */
+const LEFT_BEHIND = /downloadable font: download failed .*status=2152398850|Failed to read data from the ReadableStream: “TypeError: Error in input stream”/;
 /** What Safari's engine writes down, or throws, when a page is left while it was still fetching one of its own files. "Access
  *  control" can't be the reason: sounds, pictures and what was made in the page all come from the same address. */
 export const CUT_OFF = /^(Fetch API cannot load https?: ?\/{1,2}localhost:\d+\/(assets|media)\/\S+|Cannot load blob: ?\S+) due to access control checks\.$/;

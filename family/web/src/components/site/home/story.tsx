@@ -24,7 +24,7 @@ const DIR = "/media/story/";
 /** How closely the film follows (milliseconds to two thirds of the way): a finger is followed at once, a mouse wheel's steps
  *  are taken out. */
 const FOLLOW = { finger: 28, wheel: 70 };
-/** A frame that takes longer than this, again and again, gets fewer dots to fill (milliseconds). */
+/** A frame that takes longer than this, again and again, gets fewer dots to fill while it moves (milliseconds). */
 const SLOW = 26;
 
 export function Story() {
@@ -44,7 +44,8 @@ export function Story() {
     // `H`: as tall as the screen ever gets, which is what's painted. `h`: what's always in view of it.
     const wordsEnd = () => lines.map(({ words }) => words.offsetTop + words.offsetHeight) as unknown as Ends;
     let w = stage.clientWidth, H = stage.clientHeight, h = lines[0].el.clientHeight, ends = wordsEnd(), raf = 0, shown = -1, last = 0, seen = false, dead = false, glide = 0, rock = 0, rocked = false, covered: boolean | null = null;
-    let ratio = Math.min(2, window.devicePixelRatio || 1), pace = 0, counted = 0;
+    const full = Math.min(2, window.devicePixelRatio || 1);
+    let ratio = full, pace = 0, counted = 0;
     const follow = window.matchMedia("(pointer: coarse)").matches ? FOLLOW.finger : FOLLOW.wheel;
     // The first picture at once, and the same one the page already has.
     const plates = /-s\.\w+$/.test(first.currentSrc) ? 1 : 2;
@@ -73,7 +74,7 @@ export function Story() {
       const cover = shown > 0.03 && shown < 0.985;                            // the header steps aside (styles.css)
       if (cover !== covered) { covered = cover; document.documentElement.toggleAttribute("data-film", cover); }
     }
-    /** Keeps an eye on how long frames take while it moves, and gives a slow screen less to fill. */
+    /** Keeps an eye on how long frames take while it moves, and gives a slow screen less to fill. What stands still has every dot. */
     function keepUp(gap: number) {
       if (gap <= 0 || gap > 250) return;
       pace = pace ? pace * 0.92 + gap * 0.08 : gap;
@@ -90,8 +91,9 @@ export function Story() {
       let nudge = 0;
       if (rock) { const k = (now - rock) / 1500; if (k >= 1 || shown > 0.03) rock = 0; else nudge = 15 * Math.sin(Math.PI * k) ** 2; }
       words(m);
-      if (film.ready) film.draw(m, shotAt(w, h, m.pull, H, ends), w, h, H, ratio, nudge, ends);
-      if (shown !== to || rock) wake(); else last = 0;
+      const moves = shown !== to || rock > 0;
+      if (film.ready) film.draw(m, shotAt(w, h, m.pull, H, ends), w, h, H, moves ? ratio : full, nudge, ends);
+      if (moves) wake(); else last = 0;
     }
     function wake() { if (!raf && seen && !dead) raf = requestAnimationFrame(frame); }
 
@@ -184,8 +186,9 @@ export function Story() {
       <div ref={pin} className="story-pin">
         <canvas ref={canvas} aria-hidden="true" className="story-film" />
         <Line i={0} still={<Pic name="rest" alt={h.picture} eager />} over={<button type="button" className="story-turn" onClick={() => run.current?.(AFTER_DINNER)}><RotateCw aria-hidden="true" className="size-[22px]" />{h.turn}</button>}>
-          <h1 id="hero-h" className="display m-0 text-[clamp(52px,7.7vw,108px)] leading-[0.93] sideways:text-[42px]">{h.lines[0]}</h1>
+          <h1 id="hero-h" className="display m-0 text-[clamp(52px,min(7.7vw,14vh),108px)] leading-[0.93] sideways:text-[42px]">{h.lines[0]}</h1>
           <p className="m-0 mt-5 max-w-[24ch] text-[clamp(20px,1.75vw,27px)] leading-[1.32] md:mt-7 sideways:mt-3 sideways:text-[18px]">{h.sub}</p>
+          <p className="m-0 mt-1.5 max-w-[34ch] text-[clamp(20px,1.75vw,27px)] leading-[1.32] font-semibold text-balance sideways:mt-1 sideways:text-[18px]">{h.is}</p>
           <div className="story-links mt-6 flex flex-wrap items-center gap-x-4 gap-y-3 sm:gap-x-6 md:mt-9 sideways:mt-4 sideways:gap-x-4 sideways:gap-y-1">{cta}<a href="/for-therapists" className="text-[18px] font-semibold text-inherit decoration-2 underline-offset-[6px]">{h.therapist}</a></div>
         </Line>
         <Line i={1} still={<Pic name="clean" alt="" />}><p className="sr-only">{h.eaten}</p><p className="display m-0 text-[clamp(44px,5.5vw,84px)] leading-[0.96]">{h.lines[1]}</p></Line>

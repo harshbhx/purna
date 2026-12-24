@@ -2,6 +2,7 @@
 // it. What draws it comes once the page is quiet, and until then there's a still of the same thing in the same place.
 import { Hand, Maximize, Minimize, MousePointerClick, RotateCcw, Volume2, VolumeX } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Anew } from "@/components/site/anew";
 import { useSite } from "@/components/site/site";
 import { Button } from "@/components/ui/button";
 import type { XrStatus } from "@/components/purna/xr";
@@ -93,7 +94,7 @@ export function Stage({ device }: { device: LookDevice }) {
             {now === "failed" && <p className="m-0 max-w-[38ch] text-[18px]">A phone or a newer browser may. The round itself plays on almost anything.</p>}
             <div className="flex flex-wrap justify-center gap-3">
               {now === "over" && <Button size="lg" variant="flame" onClick={() => void view.current?.wear(device)}><RotateCcw />Look again</Button>}
-              {now === "missing" && <Button size="lg" variant="flame" onClick={() => location.reload()}>Try again</Button>}
+              {now === "missing" && <Anew size="lg" variant="flame" />}
               <Button asChild size="lg" variant={now === "failed" ? "flame" : "night"}><a href="/play">Play on this screen</a></Button>
             </div>
           </div>

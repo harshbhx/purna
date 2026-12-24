@@ -1,5 +1,5 @@
 // What happens when things go wrong: a wrong address, a narrow screen, a server that is down, storage that is blocked.
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { CUT_OFF, keepSettings, watchConsole } from "./helpers";
 
 test("an unknown address gets a real 404 page with ways back", async ({ page, request }) => {
@@ -41,32 +41,44 @@ test("a server that is down gives a plain message, never a raw error", async ({ 
   await expect(page.locator("body")).not.toContainText("undefined");
 });
 
+const lose = (page: Page, name: string) => page.route((u) => u.pathname.startsWith(`/assets/${name}-`), (r) => r.abort());
+
 test("on a weak line, a part that doesn't arrive never takes the page with it", async ({ page }) => {
-  const lose = (name: string) => page.route((u) => u.pathname.startsWith(`/assets/${name}-`), (r) => r.abort());
   // The live table: the round is there all the same, on the simple drawing.
   await keepSettings(page, {});
-  await lose("table-view");
+  await lose(page, "table-view");
   await page.goto("/play");
   await expect(page.getByRole("heading", { level: 1, name: "Find the whole lamps." })).toBeVisible();
   await expect(page.locator("#play-table")).toHaveAttribute("data-view", "drawing");
   await page.getByRole("button", { name: "Start" }).click();
   await expect(page.locator("[data-stage=task]")).toBeVisible();
-  // The family's page: it says so, and opens as soon as the line is back.
-  for (const name of ["FamilyApp", "example"]) {
-    await lose(name);
-    await page.goto("/family#example");
-    await page.reload();
-    await expect(page.getByRole("heading", { level: 1, name: "We can’t reach Purna just now" })).toBeVisible();
-    await page.unrouteAll();
-    await page.getByRole("button", { name: "Try again" }).click();
-    await expect(page.getByRole("heading", { level: 1, name: "We can’t reach Purna just now" })).toHaveCount(0);
-    await expect(page.locator("#tab-h, h1").first()).toBeVisible();
-  }
   // And the help pages can be read without any of their code.
   await page.route("**/*.js", (r) => r.abort());
   await page.goto("/docs/safety");
   await expect(page.locator("#emergency")).toContainText("emergency number");
 });
+
+// Each part in a browser of its own: Safari takes what it can from the page before, and then nothing is missing.
+for (const name of ["FamilyApp", "example"]) {
+  test(`when ${name} doesn't arrive, the family's page says so, stays while there's no line, and opens at the first press after`, async ({ page, context }) => {
+    await context.route((u) => u.pathname.startsWith(`/assets/${name}-`), (r) => r.abort());
+    await page.goto("/about");
+    const opens = page.waitForEvent("popup");
+    await page.evaluate(() => { (window as unknown as { family: Window | null }).family = open("/family#example"); });
+    const family = await opens, away = family.getByRole("heading", { level: 1, name: "We can’t reach Purna just now" }), again = family.getByRole("button", { name: "Try again" });
+    await expect(away).toBeVisible();
+    // Safari holds on to a page that was left until it tidies up, and with it to the memory of what failed there. When that is,
+    // nobody can say. So here somebody holds on to it for certain.
+    await page.evaluate(() => { const w = window as unknown as { family: Window; left: Document }; w.left = w.family.document; });
+    await again.click();
+    await expect(again).toBeVisible();
+    await expect(away).toBeVisible();
+    await context.unrouteAll();
+    await again.click();
+    await expect(away).toHaveCount(0);
+    await expect(family.locator("#tab-h, h1").first()).toBeVisible();
+  });
+}
 
 test("with browser storage blocked, every page still opens", async ({ browser }) => {
   const ctx = await browser.newContext();

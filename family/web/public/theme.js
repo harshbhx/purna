@@ -2,10 +2,13 @@
 // this device reads Purna in another language, the English words drawn ahead of time wait, for two seconds at most.
 (function () {
   var d = document.documentElement, at = location;
+  // With www in front: the same page at the address without it. What a browser keeps, a family's key above all, it keeps for one
+  // address only, and www would be a second one.
+  if (/^www\./.test(at.hostname)) at.replace(at.href.replace(/^https?:\/\/www\./, "https://"));
   // Opened without the lock: go to the same page with it. (Not on a computer's own address, where a copy is worked on.)
-  if (at.protocol === "http:" && /\.[a-z]+$/.test(at.hostname) && !/\.(local|localhost|test)$/.test(at.hostname)) at.replace("https:" + at.href.slice(5));
+  else if (at.protocol === "http:" && /\.[a-z]+$/.test(at.hostname) && !/\.(local|localhost|test)$/.test(at.hostname)) at.replace("https:" + at.href.slice(5));
   try {
-    var t = localStorage.getItem("purna.theme"), l = /[?&]lang=(es|fr|pt|hi)\b/.exec(location.search) || /^(es|fr|pt|hi)$/.exec(sessionStorage.getItem("purna.lang") || localStorage.getItem("purna.lang") || "");
+    var t = localStorage.getItem("purna.theme"), l = /[?&]lang=(es|fr|pt|hi|gu)\b/.exec(location.search) || /^(es|fr|pt|hi|gu)$/.exec(sessionStorage.getItem("purna.lang") || localStorage.getItem("purna.lang") || "");
     if (t === "light" || t === "dark") d.setAttribute("data-theme", t);
     if (l && !/[?&]lang=en\b/.test(location.search)) { d.setAttribute("data-wait", ""); setTimeout(function () { d.removeAttribute("data-wait"); }, 2000); }
   } catch (e) { /* private mode: follow the system, in English */ }

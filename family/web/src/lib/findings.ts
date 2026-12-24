@@ -3,7 +3,7 @@
 //
 // These are observations about a search on a table, never a diagnosis. The limits below are ours: they're there so that
 // one unlucky round can't make a finding, and they aren't cut-offs from any published test.
-import { answer, changeOf, clearChange, compared, ENOUGH, soFar, waitOf, type Change } from "./change";
+import { answer, changeOf, clearChange, compared, ENOUGH, isFair, soFar, waitOf, type Change } from "./change";
 import { practiceOf } from "./checks";
 import { missingOther, otherToo } from "./clinic";
 import { fmtDate, titleCase } from "./format";
@@ -88,10 +88,10 @@ function touched(ss: SessionJson[]) {
 }
 
 /** The rounds the first sentence is about: the first and the latest played one way, three each at most and never the same round
- *  in both. Null under four rounds. */
+ *  in both. Null under four rounds, and while too few were played like the latest one to say anything about it. */
 export function ends(all: SessionJson[]): { k: number; first: SessionJson[]; now: SessionJson[]; change: Change; /** What sets them apart, when others were played differently: " at Standard, in a headset". */ at: string } | null {
   const practice = practiceOf(all), change = changeOf(practice.map(toCard));
-  if (!change) return null;
+  if (!change || !isFair(change)) return null;
   const of = (ids: string[]) => practice.filter((s) => ids.includes(s.sessionId));
   return { k: change.k, first: of(change.rounds.first), now: of(change.rounds.last), change, at: change.how && ` ${change.how}` };
 }
@@ -112,7 +112,7 @@ export function findings(every: SessionJson[]): Finding[] {
   const newest = newestFirst[0];
   if (!newest) return [];
   const all = usable(newestFirst), ss = all.slice(0, RECENT), n = ss.length, side = sessionSide(newest), miss = word(side), good = word(other(side));
-  const pair = ends(all), out: Finding[] = [], add = (f: Finding) => { out.push(f); };
+  const change = changeOf(practiceOf(all).map(toCard)), out: Finding[] = [], add = (f: Finding) => { out.push(f); };
   const cards = new Map(all.map((s) => [s, toCard(s)])), oldest = all.slice().reverse();
   /** A clear change in one number, up or down, and the first and latest rounds that show it. */
   const clear = (value: (s: SessionJson) => number | null, way?: typeof waitOf) => clearChange(oldest, (s) => cards.get(s)!, value, way);
@@ -175,7 +175,7 @@ export function findings(every: SessionJson[]): Finding[] {
     const foundKept = sum(kept.map((s) => hits(s, side))), after = kept.length ? cued(kept, side) : 0;
     const part = (x: SessionJson[]) => ({ cued: cued(x, side), of: sum(x.map((s) => hits(s, side))) });
     // More of it after a hint, though no less is found.
-    const leans = pair?.change.is !== "less" || pair.change.by === "alone" ? clear((s) => (s.near.cuedFinds && hits(s, side) ? cued([s], side) / hits(s, side) : null), waitOf) : null;
+    const leans = change?.is !== "less" || change.by === "alone" ? clear((s) => (s.near.cuedFinds && hits(s, side) ? cued([s], side) / hits(s, side) : null), waitOf) : null;
     if (leans && leans.way > 0) {
       const p = part(leans.first), q = part(leans.last);
       add({
@@ -241,7 +241,7 @@ export function findings(every: SessionJson[]): Finding[] {
     term: "line-halving", picture: { kind: "line", pct: dev },
   });
 
-  if (pair) {
+  if (change) {
     const deg = (s: SessionJson) => (side === "R" ? s.head.maxRightDeg : s.head.maxLeftDeg), hand = playedOn(newest) === "browser" ? " On a screen it’s the view that turns, moved by hand." : "";
     const further = clear(deg), a = further ? mean(further.first.map(deg)) : 0, b = further ? mean(further.last.map(deg)) : 0;
     if (further && b - a >= 5) add({ id: "turns", group: "search", title: `Turns further to the ${miss}`, numbers: `Up to ${Math.round(a)}° in the first ${further.k} rounds, ${Math.round(b)}° in the last ${further.k}.`, rule: `${CLEARLY}, and the furthest turn to that side grew by 5° or more.${hand}`, term: "head-turn", round: newest.sessionId, picture: { kind: "change", from: a, to: b, unit: "°", max: 45 } });
@@ -277,10 +277,10 @@ export function findings(every: SessionJson[]): Finding[] {
  */
 export function headline(all: SessionJson[]): { line: string; why: string } {
   const newestFirst = practiceOf(all), said = answer(newestFirst), pair = ends(newestFirst);
-  if (!pair) return said;
+  if (!pair && compared(newestFirst.map(toCard)).length < ENOUGH) return said;
   const side = sessionSide(newestFirst[0]), share = (ss: SessionJson[], x: Side) => sum(ss.map((s) => hits(s, x))) / Math.max(1, sum(ss.map((s) => total(s, x))));
   // Not only at the start and now: a bad week in between counts too.
-  const mine = newestFirst.filter((s) => sessionSide(s) === side), both = ([side, other(side)] as Side[]).flatMap((x) => [share(pair.first, x), share(pair.now, x), share(mine, x)]);
+  const mine = newestFirst.filter((s) => sessionSide(s) === side), both = ([side, other(side)] as Side[]).flatMap((x) => [...(pair ? [share(pair.first, x), share(pair.now, x)] : []), share(mine, x)]);
   if (both.some((v) => v < 0.9)) return said;
   const f = findings(newestFirst), lead = `Finds ${both.every((v) => v === 1) ? "" : "nearly "}everything on both sides`;
   const objects = f.find((x) => x.id === "objects"), slower = f.find((x) => x.id === "slower");

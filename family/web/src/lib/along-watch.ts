@@ -1,6 +1,6 @@
 // The page that watches: what it knows of the round so far, and its line to the room. `follow` is a plain sum, so that what a
 // watcher sees after any number of messages can be tested without a line.
-import { byeOf, CLOSED, roomSaid, said, STRIPS, thingsOf, type Ask, type Now, type RoomSays, type Said, type TableSays } from "./along";
+import { ANSWER_MS, byeOf, CLOSED, PING, PONG, roomSaid, said, SILENT, SILENT_MS, STRIPS, thingsOf, type Ask, type Now, type RoomSays, type Said, type TableSays } from "./along";
 import type { Item, Side } from "../../../../Assets/Scripts/Core/PurnaTypes";
 
 /** `away`: the page that plays has dropped off, and may be back. `lost`: our own line has. The rest are the end of it. */
@@ -22,9 +22,11 @@ export interface Seen {
 export const NOTHING: Seen = { line: "opening", table: null, items: [], lit: new Set(), broken: null, look: 0, strips: 0, now: "ready", s: 0, at: 0, hint: null };
 
 /** What's known once `m` has been said, at `at` on the page's clock. */
-export function follow(k: Seen, m: Said | RoomSays, at: number): Seen {
+export function follow(was: Seen, m: Said | RoomSays, at: number): Seen {
+  if (m.k === "away") return { ...was, line: "away", s: searched(was, at), at };     // the clock stands still at what it said last
+  // Anything the page that plays says means that it's back.
+  const k: Seen = was.line === "away" ? { ...was, line: "live", at } : was;
   switch (m.k) {
-    case "away": return { ...k, line: "away" };
     case "back": return { ...k, line: "live" };
     case "table": {
       // The same table again, for somebody who only just came, changes nothing for whoever is here already.
@@ -54,31 +56,51 @@ const ENDS: Partial<Record<number, LineIs>> = { [CLOSED.unknown]: "unknown", [CL
 export class Watching {
   seen: Seen = NOTHING;
   private ws: WebSocket | null = null; private again = 0; private been = false; private wait: ReturnType<typeof setTimeout> | undefined;
+  private quiet: ReturnType<typeof setTimeout> | undefined; private heardAt = 0;
 
   constructor(readonly room: string, private changed: () => void) {
     addEventListener("online", this.hurry);
+    addEventListener("offline", this.cut);
     document.addEventListener("visibilitychange", this.hurry);
     this.connect();
   }
   ask(ask: Ask): void { if (this.ws?.readyState === 1) this.ws.send(JSON.stringify({ k: "ask", ask })); }
   close(): void {
     removeEventListener("online", this.hurry);
+    removeEventListener("offline", this.cut);
     document.removeEventListener("visibilitychange", this.hurry);
     clearTimeout(this.wait);
+    clearTimeout(this.quiet);
     const ws = this.ws;
     this.ws = null;
     try { ws?.close(1000, "done"); } catch { /* it never opened */ }
   }
 
   /** They're looking again, or the network is back: no need to wait any longer. */
-  private hurry = () => { if (!document.hidden && !this.ws && this.seen.line === "lost") { clearTimeout(this.wait); this.connect(); } };
+  private hurry = () => {
+    if (document.hidden) return;
+    if (!this.ws) { if (this.seen.line === "lost") { clearTimeout(this.wait); this.connect(); } } else if (performance.now() - this.heardAt > SILENT_MS) this.wonder();       // a page nobody looks at may have been asleep
+  };
+  private listen(): void { this.heardAt = performance.now(); clearTimeout(this.quiet); this.quiet = setTimeout(this.wonder, SILENT_MS); }
+  /** Nothing for a while, though the page that plays says something every few seconds. If the room answers, that page has dropped
+   *  off. If it doesn't, we have. */
+  private wonder = () => {
+    if (this.ws?.readyState !== 1) return;
+    clearTimeout(this.quiet);
+    this.quiet = setTimeout(this.cut, ANSWER_MS);
+    this.ws.send(PING);
+  };
+  /** Our own line is gone, though it hasn't been closed: a new one. */
+  private cut = () => { const { ws } = this; if (!ws) return; try { ws.close(SILENT, "silent"); } catch { /* it's gone */ } this.closed(SILENT); };
   private set(seen: Seen): void { if (seen !== this.seen) { this.seen = seen; this.changed(); } }
   private connect(): void {
     const at = new URL(`/api/v1/along/${this.room}`, location.href), ws = new WebSocket(Object.assign(at, { protocol: at.protocol === "http:" ? "ws:" : "wss:" }).href);
     this.ws = ws;
-    ws.onopen = () => { if (ws === this.ws && this.seen.line === "lost") this.set({ ...this.seen, line: "live" }); };
+    ws.onopen = () => { if (ws === this.ws) this.listen(); };       // what the room says next tells whether anybody is there
     ws.onmessage = (ev) => {
       if (ws !== this.ws) return;
+      this.listen();
+      if (ev.data === PONG) { this.set(follow(this.seen, { k: "away" }, performance.now())); return; }
       const why = byeOf(ev.data), m = roomSaid(ev.data) ?? said(ev.data);
       if (why) { this.closed(why); ws.close(); }
       if (!m) return;
@@ -90,6 +112,7 @@ export class Watching {
   }
   private closed(code: number): void {
     this.ws = null;
+    clearTimeout(this.quiet);
     const end = ENDS[code];
     // Letters that were good a moment ago and aren't any more: it ended while we were off the line.
     if (end) { this.set({ ...this.seen, line: end === "unknown" && this.been ? "over" : end }); return; }

@@ -6,6 +6,7 @@ import { getLang, keepLinkLang, saveLang, type Lang } from "@/lib/lang";
 import { en, loadText, type SiteText } from "@/lib/site-text";
 import { SiteFooter } from "./footer";
 import { SiteHeader, type NavId } from "./header";
+import { TellEveryone } from "./tell-everyone";
 import { Safe } from "./safe";
 
 interface Site { t: SiteText; lang: Lang; setLang: (l: Lang) => void }
@@ -61,6 +62,7 @@ export function SiteFrame({ at, plain = false, english = false, film = false, ch
   return (
     <div lang={lang}>
       <a href="#main" className="sr-only z-[60] rounded-full bg-primary px-6 py-3.5 font-semibold text-primary-foreground no-underline focus:not-sr-only focus:fixed focus:top-4 focus:left-4">{t.nav.skip}</a>
+      <TellEveryone lang={english ? "en" : undefined} />
       <SiteHeader at={at} film={film} />
       <main id="main" tabIndex={-1} lang={english ? "en" : undefined} className="outline-none">{children}</main>
       <SiteFooter plain={plain} />

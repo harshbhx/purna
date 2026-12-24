@@ -290,6 +290,26 @@ describe("Tabs and rounds", () => {
     await waitFor(() => expect(document.activeElement!.id).toBe("tab-h"));
   });
 
+  it.each([["the cross", async (sheet: HTMLElement) => press(within(sheet).getByRole("button", { name: "Close" }))], ["Back", async () => back()]])(
+    "a round that somebody has deleted on another phone says so, and %s takes it off the list", async (_, leave) => {
+      const [newest, ...rest] = rounds, here = () => [...document.querySelectorAll("#garden .session-card")].map((a) => a.getAttribute("data-round"));
+      let gone = false;
+      const calls = fakeServer(() => meOf(gone ? rest : rounds), rest);
+      render(<Family />);
+      await opened();
+      await press(tabLink("Rounds"));
+      gone = true;                                                          // after this page was drawn
+      await press(document.querySelector<HTMLElement>(`[data-round="${newest.sessionId}"]`)!);
+      const sheet = await screen.findByRole("dialog");
+      expect((await within(sheet).findByRole("alert")).textContent).toBe("Somebody in the family has deleted this round.");
+      for (const name of ["Try again", "Delete this round"]) expect(within(sheet).queryByRole("button", { name })).toBeNull();
+      expect(calls.filter((c) => c.path === `/me/sessions/${newest.sessionId}`)).toHaveLength(1);
+      await leave(sheet);
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+      await waitFor(() => expect(here()).toEqual(rest.map((s) => s.sessionId).reverse()));
+      await waitFor(() => expect(document.activeElement!.id).toBe("tab-h"));
+    });
+
   it("a search that won't load says so and can be asked for again", async () => {
     const path = `GET /me/sessions/${rounds[0].sessionId}`;
     let up = false;
@@ -335,11 +355,12 @@ describe("Whether it's changing", () => {
   const open = async (list: SessionJson[], lang = "en") => { cleanup(); setKey(KEY); localStorage.setItem("purna.lang", lang); history.replaceState(null, "", "/family#rounds"); fakeServer(() => meOf(list)); render(<SiteProvider><Family /></SiteProvider>); return (await waitFor(() => { const e = document.querySelector("#change, #of-four"); expect(e).not.toBeNull(); return e!; })).textContent!; };
   const up = [1, 1, 2, 2, 2, 3, 3, 3, 4, 4].map((n): [number] => [n]);
 
-  it("never says more from the rounds before a headset came, and shows the last three there were", async () => {
+  it("never says more from the rounds before a headset came, nor sets their numbers beside the new ones", async () => {
     const headset = { lensVersion: "0.1.0-webxr" };
     expect(await open(rounds(...up))).toMatch(/^Finding more on the left than at the start\.4 of 12 in the first three rounds, 11 of 12 in the last three\./);
     const said = await open(rounds(...up, [0, headset], [1, headset], [0, headset]));
-    expect(said).toMatch(/^No clear change on the left yet\.4 of 12 in the first three rounds, 1 of 12 in the last three\./);
+    expect(said).toMatch(/^No clear change on the left yet\.Nani’s/);
+    expect(said).not.toMatch(/of 12/);
     expect(said).toContain("Only rounds played the same way are compared.");
   });
   it("says which rounds it counted, when the level has gone up since", async () => {

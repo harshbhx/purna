@@ -1,5 +1,6 @@
 // The progress note (lib/progress-note.ts), and what a family noticed at home (lib/noticed.ts).
 import { describe, expect, it } from "vitest";
+import { practiceOf } from "@/lib/checks";
 import { exampleToday, type ExampleClinic } from "@/lib/clinic";
 import { dayKey, SEEN, SEEN_KINDS, twoWeeks } from "@/lib/noticed-weeks";
 import { planLine, progressNote } from "@/lib/progress-note";
@@ -26,6 +27,13 @@ describe("the progress note", () => {
       "They can’t tell neglect from a visual field cut and don’t replace standard assessment.",
       "No round set. Purna suggests: Same as last time: Standard, hint after 6 s.",
     ]) expect(text).toContain(words);
+  });
+
+  it("sets nothing beside the start while too few rounds were played like the latest one", () => {
+    const three = practiceOf(papa.sessions).slice(0, 3).map((s) => s.sessionId), text = note({ ...papa, sessions: papa.sessions.map((s) => (three.includes(s.sessionId) ? { ...s, lensVersion: "0.1.0-webxr" } : s)) });
+    expect(text).toContain("No clear change on the left yet. Only rounds played the same way are compared, and there are fewer than 4 like the latest one yet.");
+    expect(text).not.toMatch(/first 3 rounds|left before any hint|Cancellation, on average/);
+    expect(text).toContain("Latest round, ");
   });
 
   it("carries the family's own notes as theirs, and says nothing about home without any", () => {
