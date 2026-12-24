@@ -20,7 +20,7 @@ export function Testers() {
     <SiteFrame english plain>
       <section aria-labelledby="page-h" className="wrap grid items-center gap-x-16 gap-y-14 pt-10 pb-16 md:pt-14 md:pb-24 lg:grid-cols-[1.15fr_1fr]">
         <div>
-          <h1 id="page-h" className="display m-0 max-w-[11ch] text-[clamp(46px,6.4vw,92px)] text-balance">Twenty minutes with someone over sixty</h1>
+          <h1 id="page-h" className="display m-0 max-w-[11ch] text-[clamp(46px,min(6.4vw,11.5vh),92px)] text-balance">Twenty minutes with someone over sixty</h1>
           {/* Change this once the first five have sat down. */}
           <Lede className="mt-7">We haven’t watched anyone over sixty use Purna yet. Sit beside somebody, hand them a phone, and say almost nothing. Whatever they trip over is ours to fix.</Lede>
           <div className="mt-9 flex flex-wrap items-center gap-3">

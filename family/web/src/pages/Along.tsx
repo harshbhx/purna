@@ -63,7 +63,7 @@ function Letters({ t, wrong, was, onLetters }: { t: AlongText; wrong: string; wa
         {/* On a phone held sideways the words stand left, the letters right, and the picture stays away: all of it fits on the screen. */}
         <div className="sideways:contents">
           <div>
-            <h1 id="page-h" className="display m-0 max-w-[13ch] text-[clamp(44px,5.4vw,78px)] text-balance sideways:text-[clamp(32px,5vw,44px)]">{t.enterH}</h1>
+            <h1 id="page-h" className="display m-0 max-w-[13ch] text-[clamp(44px,min(5.4vw,10.5vh),78px)] text-balance sideways:text-[clamp(32px,5vw,44px)]">{t.enterH}</h1>
             <p className="m-0 mt-5 max-w-[40ch] text-[21px] leading-normal text-muted-foreground sideways:mt-3 sideways:text-[18px]">{t.enterB}</p>
             <p className="m-0 mt-2.5 max-w-[40ch] text-[18px] leading-normal text-muted-foreground sideways:text-[16px]">{t.beside}</p>
           </div>

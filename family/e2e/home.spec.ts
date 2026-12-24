@@ -227,6 +227,15 @@ test("the line test: mark the middle, then see where someone with neglect would"
   await expect(page.getByText(/feels sure it’s the middle/)).toHaveCount(0);
 });
 
+test("on a clinic's computer the first thing to press is in view before anyone scrolls", async ({ page, isMobile }) => {
+  test.skip(isMobile, "a wide screen that isn't tall");
+  await page.setViewportSize({ width: 1366, height: 650 });                  // 1366 by 768, and the browser and the taskbar take the rest
+  for (const [path, words] of [["/for-therapists", "Open the example"], ["/pilot", "Print it on one page"], ["/partners", "Start a round"], ["/results", "How often is it wrong?"], ["/testers", "Print the page"], ["/along", "Watch"]] as const) {
+    await page.goto(path);
+    await expect(page.locator("main").getByText(words, { exact: true }).first(), path).toBeInViewport({ ratio: 1 });
+  }
+});
+
 test("every form field has a label", async ({ page }) => {
   for (const path of ["/", "/family", "/devices", "/for-therapists"]) {
     await page.goto(path);
