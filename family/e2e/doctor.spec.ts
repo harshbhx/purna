@@ -104,10 +104,11 @@ test("plays the search, from the keyboard too, and shows any round from its date
   await expect(page.locator("#search-play")).toHaveText("Pause");
   await expect.poll(at).toBeGreaterThan(2);
   await time.press("Space");
-  const held = await at();
+  const held = await at(), said = await time.getAttribute("aria-valuetext");
   expect(held).toBeLessThan(end);
-  await time.press("ArrowRight");
-  expect(await at()).toBeGreaterThan(held);
+  await time.press("ArrowRight");                                // on to what came next, which can be a bell in the same tenth of a second
+  await expect(time).not.toHaveAttribute("aria-valuetext", said!);
+  expect(await at()).toBeGreaterThanOrEqual(held);
   await time.press("End");
   expect(await at()).toBe(end);
   await time.press("Home");
