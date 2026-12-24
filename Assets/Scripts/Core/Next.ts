@@ -1,6 +1,6 @@
 // What to try next time, from the last few sessions. The setup panel preselects it; the carer can always change it.
 // Rules are deliberately simple and explainable: two clean sessions in a row → a step harder; a hard session
-// (under half the neglected side found and 3+ hints) → a step easier; otherwise stay. "Harder" means a bigger table, then
+// (under half the neglected side found and 2+ hints) → a step easier; otherwise stay. "Harder" means a bigger table, then
 // less help (a longer wait before the hint). Pure: no Lens globals, ES2019.
 import { nextForm } from "./Check";
 import { CheckForm, Comfort, Preset, Side } from "./PurnaTypes";
@@ -62,10 +62,12 @@ function clean(b: SessionBrief): boolean {
   return b.leftHits === b.leftTotal && b.rightHits === b.rightTotal && b.hints === 0;
 }
 
+/** Two hints are enough: somebody who finds the right side and then nothing more gets no third one in the whole round. With one, or
+ *  none, they may only have stopped early. */
 function hard(b: SessionBrief): boolean {
   const hits = b.side === "R" ? b.rightHits : b.leftHits;
   const total = b.side === "R" ? b.rightTotal : b.leftTotal;
-  return total > 0 && hits / total < 0.5 && b.hints >= 3;
+  return total > 0 && hits / total < 0.5 && b.hints >= 2;
 }
 
 /** Nearest offered hint delay, so an odd stored value still steps sensibly. */

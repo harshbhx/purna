@@ -49,7 +49,7 @@ function Preview({ f, form }: { f: PlanForm; form: CheckForm }) {
 const RULES: ["first" | "dizzy" | "tired" | "up" | "down" | "same", string][] = [
   ["first", "The first round: Standard, with a hint after 6 s."],
   ["dizzy", "Felt dizzy last time: rest first, then Easy."], ["tired", "Felt tired last time: the same again."], ["up", "Everything found without a hint, twice in a row: a step harder."],
-  ["down", "Less than half found on the side they miss, with 3 hints or more: a step easier."], ["same", "Otherwise: the same again."],
+  ["down", "Less than half found on the side they miss, with 2 hints or more: a step easier."], ["same", "Otherwise: the same again."],
 ];
 
 export function NextRound({ sessions, plan, example, ask = 0, onSave, onClear }: {
