@@ -243,6 +243,9 @@ export function Play() {
     setStage(stage);
   }
 
+  /** A table comes up under the finger that called for it: what that finger does next isn't a press yet (TWICE_MS). */
+  const unsteady = () => { setSteady(false); later(TWICE_MS, () => setSteady(true)); };
+
   function begin() {
     void unlock();
     window.scrollTo(0, 0);
@@ -254,6 +257,7 @@ export function Play() {
     t0.current = performance.now();
     engine.current = null;
     clear(lesson(set.side), "practice");
+    unsteady();
     setSays(t.ask);
     aloud(t.ask);
   }
@@ -278,8 +282,7 @@ export function Play() {
     setPhase(pastDrift(e, 0, e.start(0).phase));
     along.round(e, "screen");
     clear(e.items("near"), "task");
-    setSteady(false);
-    later(TWICE_MS, () => setSteady(true));
+    unsteady();
     setSays(firstWords);
     later(7000, () => setSays((s) => (isFirst(s) ? "" : s)));
     // They learnt the rule and left before the table came: a call, another app. It's there now, and the round waits for them.
@@ -455,7 +458,7 @@ export function Play() {
     setTheirs(false);
     setCue("none");
     if (f.paused) sayPaused();
-    else { voice().hush(); table.current?.focus(); }
+    else { voice().hush(); unsteady(); table.current?.focus(); }
   }
   /** The page was left in the middle of a round: a call, another tab, the lid closed. Nobody was searching from `at` on, so the
    *  round waits from then, and nothing counts as missed. If the last one was found just before, it's over. */
@@ -510,7 +513,7 @@ export function Play() {
     const k = ev.key, done = () => ev.preventDefault();
     if (k === "p" || k === "P" || k === "Escape") { togglePause(); done(); return; }
     if (paused || over) return;
-    if (ev.repeat && (k === "Enter" || k === " ")) { done(); return; }                                // held down since the button before: not a press of its own
+    if ((ev.repeat || !steady) && (k === "Enter" || k === " ")) { done(); return; }                    // held down since the button before, or pressed twice by a hand that shakes
     if (/^(Arrow|Enter$| $)/.test(k)) setByKeys(true);
     if (stage === "task" && phase === "bisect") {
       if (k === "Backspace" || k === "z" || k === "Z") { undoMark(); done(); } else if (linesKeys.current?.key(ev)) done();
