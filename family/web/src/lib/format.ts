@@ -13,7 +13,7 @@ export function fmtDate(iso: string, opts: Intl.DateTimeFormatOptions = { day: "
 export function fmtWhen(iso: string, lang?: L): string {
   const d = new Date(iso);
   const lc = loc(lang);
-  const days = Math.floor((startOfDay(new Date()) - startOfDay(d)) / DAY);
+  const days = Math.round((startOfDay(new Date()) - startOfDay(d)) / DAY);      // the day the clocks change has 23 hours, or 25
   const time = d.toLocaleTimeString(lc, { hour: "numeric", minute: "2-digit" });
   const [today, yesterday] = TODAY[lang ?? "en"];
   if (days === 0) return today + ", " + time;

@@ -78,6 +78,8 @@ interface SessionRow {
   version?: string | null;
   large?: number | null;
   adaptive?: number | null;
+  cue_mode?: string | null;
+  duration_s?: number | null;
   cued_left?: number | null;
   cued_right?: number | null;
 }
@@ -112,6 +114,8 @@ function card(r: SessionRow) {
     on: playedWith(r.version ?? ""),
     large: r.large === 1,
     adaptive: r.adaptive === 1,
+    cueMode: r.cue_mode ?? "both",
+    durationS: r.duration_s ?? undefined,
   };
 }
 
@@ -287,7 +291,7 @@ async function getMe(p: PatientRow, env: Env, all = false): Promise<Response> {
          json_extract(json, '$.settings.side') AS side, json_extract(json, '$.head.maxRightDeg') AS max_right_deg,
          json_extract(json, '$.comfort') AS comfort, json_extract(json, '$.settings.hintDelayS') AS hint_delay_s,
          json_extract(json, '$.settings.check') AS check_form, json_extract(json, '$.lensVersion') AS version,
-         json_extract(json, '$.settings.large') AS large, json_extract(json, '$.settings.adaptiveDelay') AS adaptive,
+         json_extract(json, '$.settings.large') AS large, json_extract(json, '$.settings.adaptiveDelay') AS adaptive, json_extract(json, '$.settings.cueMode') AS cue_mode, json_extract(json, '$.durationS') AS duration_s,
          json_extract(json, '$.near.cuedFinds.left') AS cued_left, json_extract(json, '$.near.cuedFinds.right') AS cued_right
        FROM sessions WHERE patient_id = ? ORDER BY started_at DESC LIMIT ?`,
     ).bind(p.id, most(LISTED.rounds)),
@@ -350,6 +354,13 @@ async function getMySession(p: PatientRow, id: string, env: Env): Promise<Respon
   const r = await env.DB.prepare("SELECT json FROM sessions WHERE id = ? AND patient_id = ?").bind(id, p.id).first<{ json: string }>();
   if (!r) throw new HttpError(404, "not_found", "No such session.");
   return json(200, { session: JSON.parse(r.json) });
+}
+
+/** Takes one round off the page for good: somebody else only tried it, or the family doesn't want it there. Only their key can. */
+async function deleteMySession(p: PatientRow, id: string, env: Env): Promise<Response> {
+  const r = await env.DB.prepare("DELETE FROM sessions WHERE id = ? AND patient_id = ?").bind(id, p.id).run();
+  if (r.meta.changes !== 1) throw new HttpError(404, "not_found", "No such session.");
+  return json(204, null);
 }
 
 async function postImport(p: PatientRow, req: Request, env: Env): Promise<Response> {
@@ -689,6 +700,7 @@ export async function handleApi(req: Request, env: Env): Promise<Response> {
     }
     mm = /^\/api\/v1\/me\/sessions\/([A-Za-z0-9_-]{1,64})$/.exec(path);
     if (mm && m === "GET") return await getMySession(await family(req, env), mm[1], env);
+    if (mm && m === "DELETE") return await deleteMySession(await family(req, env), mm[1], env);
 
     if (path === "/api/v1/doctor" && m === "GET") return await getDoctor(req, env);
     if (path === "/api/v1/doctor/notes" && m === "POST") return await postDoctorNote(req, env);

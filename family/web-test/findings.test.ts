@@ -64,6 +64,8 @@ describe("a finding needs enough to go on", () => {
     expect(one(rounds(2), "few")!.numbers).toBe("2 of 4 rounds before Purna compares the start with now. Findings start at 3.");
     expect(one(rounds(3), "few")!.numbers).toBe("3 of 4 rounds before Purna compares the start with now.");
     expect(ids(rounds(4))).not.toContain("few");
+    // The side was put right after five rounds: those don't count toward the four.
+    expect(one(story({}, {}, {}, {}, {}, { side: "R" }), "few")!.numbers).toBe("1 of 4 rounds on the right before Purna compares the start with now. Findings start at 3.");
   });
   it("leaves out a round that was stopped straight away, and rounds set for the other side", () => {
     const quick = round({ left: 0, right: 1, seconds: 6 }), right = round({ side: "R" }), left = rounds(3);
@@ -159,6 +161,15 @@ describe("what the hint did", () => {
     expect(one(story(...better), "alone")!.numbers).toBe("6 of 18 in the first 3 rounds, 18 of 18 in the last 3, at the same level with the same wait.");
     expect(ids(story(...better.map((w, i) => ({ ...w, wait: i < 5 ? 6 : 10 }))))).not.toContain("alone");
     expect(ids(story(...better.map((w, i) => ({ ...w, level: i < 5 ? ("easy" as const) : ("standard" as const) }))))).not.toContain("alone");
+  });
+  it("never tells of a change from rounds played another way than the latest", () => {
+    // Clearer and clearer on a phone; then three rounds in a headset, in which hardly any of it is so.
+    const phone: Want[] = [...before({ left: 2, turnL: 10, tidy: 0.3, start: "right" }), ...before({ left: 6, turnL: 30, tidy: 0.9 })], changes = ["alone", "turns", "tidier", "start-now"];
+    expect(ids(story(...phone))).toEqual(expect.arrayContaining(changes));
+    for (const other of [{ on: "0.1.0-webxr" }, { cue: "light" as const }, { level: "hard" as const }]) {
+      const now = ids(story(...phone, ...Array.from({ length: 3 }, () => ({ left: 1, turnL: 3, tidy: 0.2, start: "right" as const, ...other }))));
+      expect(now.filter((x) => changes.includes(x)), JSON.stringify(other)).toEqual([]);
+    }
   });
   it("says nothing about hints for older rounds that didn't keep it", () => {
     const old = rounds(5, { left: 4, cuedLeft: 2 }).map((s) => ({ ...s, near: { ...s.near, cuedFinds: undefined } }));
@@ -293,6 +304,11 @@ describe("the first sentence", () => {
     expect(by("rosa").line).toBe("No clear change on the right at Standard yet: 75% in the first 2 rounds, 58% in the last 2.");
     expect(by("tom").line).toBe("Finds nearly everything on both sides, but takes things broken on their left for whole.");
     expect(by("jean").line).toBe("Finds everything on both sides, but takes longer on the left.");
+    // A bad week in between is part of it, though the first three rounds and the last three were whole.
+    const slow = { times: [3.2, 2, 1.8] as [number, number, number] }, whole = Array.from({ length: 3 }, () => slow), bad = (left: number) => ({ ...slow, left });
+    expect(headline(story(...whole, ...whole)).line).toBe("Finds everything on both sides, but takes longer on the left.");
+    expect(headline(story(...whole, bad(5), ...whole)).line).toBe("Finds nearly everything on both sides, but takes longer on the left.");
+    expect(headline(story(...whole, bad(1), bad(0), bad(1), ...whole)).line).toMatch(/^No clear change on the left yet: 100%/);
   });
   it("says a change is nothing to go by when it could be chance, and when there are too few rounds", () => {
     // Three days and three days: better, but not yet enough to say so. Five and five are.

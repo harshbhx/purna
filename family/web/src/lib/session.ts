@@ -1,21 +1,23 @@
 // Turns a purna.session.v1 into what the screens show.
 import { fix, pct, titleCase } from "./format";
 import type { SessionCard, SessionJson } from "./types";
-import { absoluteCoc, searchStart, thirdOf } from "../../../../Assets/Scripts/Core/Metrics";
+import { absoluteCoc, brokenAgain, searchStart, thirdOf, wentBack } from "../../../../Assets/Scripts/Core/Metrics";
 import { petalsOf } from "../../../src/lib/petals";
 import { foundAlone, playedWith, type PlayedOn } from "../../../src/lib/round";
 import { NEAR_FIELD } from "../../../../Assets/Scripts/Core/PurnaTypes";
 import { findsAfterHint, foundBeforeHint } from "../../../../Assets/Scripts/Core/Report";
 
-/** Rounds played on /play or /xr in this tab (newest first, up to 9), for /doctor#played. */
+/** Rounds played on /play or /xr in this tab, newest first: 9 for /doctor#played, and any older one that isn't saved yet. */
 export const PLAYED_KEY = "purna.played";
+/** Which of them are on a page by now, or wait on this device to go there (lib/unsent). */
+const SAVED_KEY = "purna.saved";
 
 /** Keeps a played round for the therapist view; `replaceFirst` swaps in an updated copy of the newest one. */
 export function savePlayed(s: SessionJson, replaceFirst: boolean): void {
   try {
     const prev = JSON.parse(sessionStorage.getItem(PLAYED_KEY) || "[]") as SessionJson[];
-    const rest = replaceFirst && prev[0]?.sessionId === s.sessionId ? prev.slice(1) : prev;
-    sessionStorage.setItem(PLAYED_KEY, JSON.stringify([s, ...rest].slice(0, 9)));
+    const rest = replaceFirst && prev[0]?.sessionId === s.sessionId ? prev.slice(1) : prev, saved = readSaved();
+    sessionStorage.setItem(PLAYED_KEY, JSON.stringify([s, ...rest].filter((r, i) => i < 9 || !saved.includes(r.sessionId))));
   } catch { /* private mode */ }
 }
 
@@ -34,6 +36,29 @@ export const playedOnWords = (s: SessionJson): string =>
 /** The rounds played in this tab, newest first. */
 export function readPlayed(): SessionJson[] {
   try { return JSON.parse(sessionStorage.getItem(PLAYED_KEY) || "[]") as SessionJson[]; } catch { return []; }
+}
+
+const readSaved = (): string[] => { try { return JSON.parse(sessionStorage.getItem(SAVED_KEY) || "[]") as string[]; } catch { return []; } };
+/** Notes that these are saved, or that they aren't after all. */
+export function markSaved(ids: string[], saved = true): void {
+  try { sessionStorage.setItem(SAVED_KEY, JSON.stringify([...readSaved().filter((id) => !ids.includes(id)), ...(saved ? ids : [])])); } catch { /* private mode */ }
+}
+/** The newest round again, without how it felt: that was a slip of the finger. */
+export function unfelt({ comfort: _, ...s }: SessionJson): SessionJson {
+  savePlayed(s, true);
+  return s;
+}
+/** Takes these out of the tab: somebody else only tried it, so they aren't their rounds, and the level doesn't go by them either. */
+export function forgetPlayed(ids: string[]): void {
+  try { sessionStorage.setItem(PLAYED_KEY, JSON.stringify(readPlayed().filter((s) => !ids.includes(s.sessionId)))); } catch { /* private mode */ }
+}
+/** Whether there's anything to keep. With nothing found, and stopped by themselves, there isn't, except on a page they already
+ *  have (`known`), where a therapist may want to know. */
+export const worthKeeping = (s: SessionJson, known: boolean): boolean => known || s.near.leftHits + s.near.rightHits > 0 || s.near.endedBy !== "finish";
+/** The rounds of this tab that nobody has saved yet, newest first. */
+export function unsaved(known: boolean): SessionJson[] {
+  const saved = readSaved();
+  return readPlayed().filter((s) => !saved.includes(s.sessionId) && worthKeeping(s, known));
 }
 
 /**
@@ -68,17 +93,17 @@ export function toCard(s: SessionJson): SessionCard {
     id: s.sessionId, startedAt: s.startedAt, preset: s.settings.preset, summary: s.summary,
     leftHits: n.leftHits, leftTotal: n.leftTotal, rightHits: n.rightHits, rightTotal: n.rightTotal,
     leftPct: n.leftTotal ? n.leftHits / n.leftTotal : null, rightPct: n.rightTotal ? n.rightHits / n.rightTotal : null,
-    coc: n.coc, hints: s.cues.hint1 + s.cues.hint2, hintDelayS: s.settings.hintDelayS, maxLeftDeg: s.head.maxLeftDeg, endedBy: n.endedBy, side: sessionSide(s), maxRightDeg: s.head.maxRightDeg, comfort: s.comfort ?? null, check: s.settings.check ?? null, petals: petalsOf(n),
+    coc: n.coc, hints: s.cues.hint1 + s.cues.hint2, hintDelayS: s.settings.hintDelayS, maxLeftDeg: s.head.maxLeftDeg, endedBy: n.endedBy, durationS: s.durationS, side: sessionSide(s), maxRightDeg: s.head.maxRightDeg, comfort: s.comfort ?? null, check: s.settings.check ?? null, petals: petalsOf(n),
     alone: foundAlone({ side: s.settings.side, check: s.settings.check, leftHits: n.leftHits, rightHits: n.rightHits, cuedLeft: n.cuedFinds?.left, cuedRight: n.cuedFinds?.right }),
-    on: playedOn(s), large: !!s.settings.large, adaptive: !!s.settings.adaptiveDelay,
+    on: playedOn(s), large: !!s.settings.large, adaptive: !!s.settings.adaptiveDelay, cueMode: s.settings.cueMode ?? "both",
   };
 }
 
 /** The four report tiles, in plain words (docs/01-PRD.md §8). */
 export function measures(s: SessionJson): { label: string; value: string }[] {
-  const n = s.near;
-  const chipped = n.fpChipLeft + n.fpChipRight === 0 ? "None" : `Gap on the left: ${n.fpChipLeft}, gap on the right: ${n.fpChipRight}`;
-  const order = n.bestR === null ? "Too few to tell" : `Orderly ${fix(n.bestR)}, ${n.crossings} crossing${n.crossings === 1 ? "" : "s"}, ${n.revisits} revisit${n.revisits === 1 ? "" : "s"}`;
+  const n = s.near, again = brokenAgain(n), back = wentBack(n);
+  const chipped = n.fpChipLeft + n.fpChipRight === 0 ? "None" : `Gap on the left: ${n.fpChipLeft}, gap on the right: ${n.fpChipRight}${again ? `, pressed again ${again === 1 ? "once" : again === 2 ? "twice" : `${again} times`}` : ""}`;
+  const order = n.bestR === null ? "Too few to tell" : `Orderly ${fix(n.bestR)}, ${n.crossings} crossing${n.crossings === 1 ? "" : "s"}, ${back} revisit${back === 1 ? "" : "s"}`;
   return [
     { label: "Left vs right", value: `Left ${n.leftHits}/${n.leftTotal}, right ${n.rightHits}/${n.rightTotal}` },
     { label: "Broken ones touched", value: chipped },
@@ -200,7 +225,8 @@ export function therapistRows(s: SessionJson): [string, string][] {
     ["Allocentric asymmetry", String(n.alloAsym)],
     ["Best r (search order)", fix(n.bestR)],
     ["Path crossings", String(n.crossings)],
-    ["Revisits", String(n.revisits)],
+    ["Revisits", String(wentBack(n))],
+    ...(brokenAgain(n) ? [["Broken ones pressed again", String(brokenAgain(n))] as [string, string]] : []),
     ["Mean step", n.meanStepCm === null ? "–" : n.meanStepCm.toFixed(1) + " cm"],
     ["Time per find, L / C / R", cols(n.timeByColumnS)],
     [`${playedOn(s) === "browser" ? "View" : "Head"}: max left / right`, `${s.head.maxLeftDeg.toFixed(0)}° / ${s.head.maxRightDeg.toFixed(0)}°`],

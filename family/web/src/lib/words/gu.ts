@@ -7,11 +7,13 @@ import type { PlayText } from "../play-text";
 import type { XrTestText } from "../xr-test-text";
 import type { XrText } from "../xr-text";
 import type { Dict } from "./en";
-import { plural, side, turnOf } from "./say";
+import { plural, repeats, side, turnOf } from "./say";
 
 /** ત્રણ, for a number of days, rounds or questions. */
 const WORDS = ["એકેય", "એક", "બે", "ત્રણ", "ચાર", "પાંચ", "છ", "સાત"];
 const times = (n: number) => (n <= 2 ? `${WORDS[n]} વાર` : `${n} વાર`);
+/** Broken ones, pressed again. */
+const touchedAgain = (n: number) => `અને ${times(n)} ફરી અડ્યા`;
 /** The side, before બાજુ: ડાબી બાજુ, જમણી બાજુ. */
 const to = (s: "L" | "R") => side(s, "ડાબી", "જમણી");
 /** મળ્યું for one, મળ્યાં for more. */
@@ -127,7 +129,7 @@ export const family: Dict = {
       more: (name) => `આ ${name}ના રોજના ઉતાર-ચડાવ કરતાં વધારે છે. રોજિંદા જીવન વિશે તેનાથી હજી કંઈ ખબર પડતી નથી.`,
       less: (name) => `આ ${name}ના રોજના ઉતાર-ચડાવ કરતાં વધારે છે. આ જ અઠવાડિયે તેમના ડૉક્ટર કે થેરાપિસ્ટને કહો, ભલે તે થાક જેવું લાગે. આવું અચાનક થયું હોય, કે બીજું કંઈ પણ નવું દેખાતું હોય, તો એ સ્ટ્રોક (લકવો) હોઈ શકે: તરત ઇમરજન્સી નંબર પર ફોન કરો. ભારતમાં 108 કે 112.`,
     },
-    mixed: "ફક્ત એક જ લેવલના રાઉન્ડ એકબીજા સાથે સરખાવાય છે.",
+    mixed: "ફક્ત એક જ રીતે કરેલા રાઉન્ડ એકબીજા સાથે સરખાવાય છે.", mixedAt: (level) => `અહીં “${level}” લેવલના રાઉન્ડ સરખાવ્યા છે.`,
     chart: "દરેક રાઉન્ડમાં કેટલાં મળ્યાં", missed: (s) => `${to(s)} બાજુ, જે રહી જાય છે`,
     all: "બધાં", half: "અડધાં", none: "શૂન્ય",
     band: (name) => `${name}ના રોજના ઉતાર-ચડાવ`,
@@ -139,6 +141,7 @@ export const family: Dict = {
     wentH: "કેવું રહ્યું", what: "આનો અર્થ શું છે (અંગ્રેજીમાં)",
     send: "ફૂલ મોકલો", line: (name) => `${name}નું ફૂલ, પ્રેક્ટિસના એક રાઉન્ડમાંથી.`, notTest: "પ્રેક્ટિસનો એક રાઉન્ડ, કોઈ ટેસ્ટ નથી.", sent: "ચિત્ર સેવ થઈ ગયું.",
     details: "થેરાપિસ્ટ માટે પૂરી વિગત (અંગ્રેજીમાં)", earlier: "આની પહેલાંનો રાઉન્ડ", later: "આની પછીનો રાઉન્ડ",
+    drop: "આ રાઉન્ડ ભૂંસી નાખો", dropB: "આ પેજ જોનારા બધા માટે તે ભૂંસાઈ જશે, થેરાપિસ્ટ માટે પણ. તે પાછો લાવી શકાતો નથી.", dropNo: "ભૂંસી ન શકાયો. તમારું ઇન્ટરનેટ જોઈ લો અને ફરી પ્રયત્ન કરો.",
   },
 
   // The therapist
@@ -202,9 +205,9 @@ export const family: Dict = {
 export const grammar: Grammar = {
   preset: { easy: "સહેલું", standard: "સામાન્ય", hard: "અઘરું", dense: "ભરેલું ટેબલ", challenge: "પડકાર" },
   lines: (s, right) => {
-    const n = s.near, deg = turnOf(s, right), way = to(right ? "R" : "L"), gap = (k: number, at: string) => (k ? [`${k} ${at} બાજુથી ${plural(k, "તૂટેલું", "તૂટેલાં")}`] : []);
-    const broken = [...gap(n.fpChipLeft, "ડાબી"), ...gap(n.fpChipRight, "જમણી")];
-    const path = [n.crossings ? `${times(n.crossings)} ક્રૉસ થયો` : "", n.revisits ? `પહેલાં મળી ગયેલાં ${n.revisits} પર ફરી ગયા` : ""].filter(Boolean).join(", ");
+    const n = s.near, { back, again } = repeats(s), deg = turnOf(s, right), way = to(right ? "R" : "L"), gap = (k: number, at: string) => (k ? [`${k} ${at} બાજુથી ${plural(k, "તૂટેલું", "તૂટેલાં")}`] : []);
+    const broken = [...gap(n.fpChipLeft, "ડાબી"), ...gap(n.fpChipRight, "જમણી"), ...(again ? [touchedAgain(again)] : [])];
+    const path = [n.crossings ? `${times(n.crossings)} ક્રૉસ થયો` : "", back ? `પહેલાં મળી ગયેલાં ${back} પર ફરી ગયા` : ""].filter(Boolean).join(", ");
     return [
       { label: "ડાબી અને જમણી બાજુ", value: `ડાબી બાજુ ${n.leftTotal}માંથી ${n.leftHits}, જમણી બાજુ ${n.rightTotal}માંથી ${n.rightHits}` },
       { label: "તૂટેલાં, જેને અડ્યા", value: broken.length ? broken.join(", ") : "એકેય નહીં" },
@@ -213,11 +216,11 @@ export const grammar: Grammar = {
     ];
   },
   rows: (s, right) => {
-    const n = s.near, m = family.measures, deg = turnOf(s, right), way = to(right ? "R" : "L");
+    const n = s.near, { back, again } = repeats(s), m = family.measures, deg = turnOf(s, right), way = to(right ? "R" : "L");
     return [
       { label: m.sides, value: `ડાબી ${n.leftHits}/${n.leftTotal}, જમણી ${n.rightHits}/${n.rightTotal}` },
-      { label: m.chipped, value: n.fpChipLeft + n.fpChipRight === 0 ? "એકેય નહીં" : `ડાબી બાજુથી તૂટેલાં ${n.fpChipLeft}, જમણી બાજુથી તૂટેલાં ${n.fpChipRight}` },
-      { label: m.order, value: n.bestR === null ? "એટલાં ઓછાં કે કંઈ કહી ન શકાય" : `ક્રમ ${n.bestR.toFixed(2)}, રસ્તો ${n.crossings} વાર ક્રૉસ થયો, ${n.revisits} વાર પાછા ગયા` },
+      { label: m.chipped, value: n.fpChipLeft + n.fpChipRight === 0 ? "એકેય નહીં" : `ડાબી બાજુથી તૂટેલાં ${n.fpChipLeft}, જમણી બાજુથી તૂટેલાં ${n.fpChipRight}${again ? `, ${touchedAgain(again)}` : ""}` },
+      { label: m.order, value: n.bestR === null ? "એટલાં ઓછાં કે કંઈ કહી ન શકાય" : `ક્રમ ${n.bestR.toFixed(2)}, રસ્તો ${n.crossings} વાર ક્રૉસ થયો, ${back} વાર પાછા ગયા` },
       { label: m.head, value: deg > 0 ? `${way} બાજુ ${deg}° સુધી` : `${way} બાજુ ફર્યા નહીં` },
     ];
   },
@@ -277,6 +280,9 @@ export const play: PlayText = {
   shut: "આ ડિવાઇસ પરનું પેજ ન ખૂલ્યું. થોડી વારમાં ફરી પ્રયત્ન કરો. અથવા આને નવા પેજ પર સેવ કરો, તો આ ડિવાઇસ જૂનું પેજ ભૂલી જશે.", retry: "ફરી પ્રયત્ન કરો",
   only: "ફક્ત આ ડિવાઇસ પર", onlyB: "ફક્ત આ ડિવાઇસ પર એક પેજ બનાવો. કશું મોકલાતું નથી, બીજે ક્યાંય કોઈ તેને ખોલી શકતું નથી, અને આ બ્રાઉઝરનો ડેટા ભૂંસાય તો પેજ પણ જતું રહે છે.", onlyNo: "આ બ્રાઉઝર કશું સાચવતું નથી. Purna સામાન્ય વિન્ડોમાં ખોલો, અથવા “ફક્ત આ ડિવાઇસ પર” બંધ કરો.",
   goes: "આ Purnaના સર્વર પર જાય છે, જે બીજા દેશમાં હોઈ શકે છે. રાઉન્ડ કરનાર હા પાડે તો જ સેવ કરો.", goesMore: "પ્રાઇવસી",
+  unsaved: (n) => (n === 1 ? "એક રાઉન્ડ હજી સેવ થયો નથી." : `${n} રાઉન્ડ હજી સેવ થયા નથી.`),
+  whose: (n) => `આ રાઉન્ડ ${n}નો હતો?`, trying: "ના, આ ફક્ત અજમાવવા માટે હતો", leftOut: (n) => `આ ${n}ના પેજ પર નહીં જાય.`,
+  slip: "ખોટું બટન દબાઈ ગયું",
 };
 
 /** રાઉન્ડ સાથે સાથે જોવો. */
@@ -289,6 +295,7 @@ export const along: AlongText = {
   sign: (n) => `${n} જુએ છે`,
   did: { pause: "જે જુએ છે, તેમણે રાઉન્ડ રોક્યો છે.", go: "જે જુએ છે, તેમણે રાઉન્ડ ફરી ચલાવ્યો છે.", finish: "જે જુએ છે, તેમણે રાઉન્ડ પૂરો કર્યો છે." },
   enterH: "રાઉન્ડ ચાલતો હોય ત્યારે જુઓ", enterB: "જે પ્રેક્ટિસ કરે છે, તેમને તેમના છ અક્ષરો પૂછો.", beside: "એ જ રૂમમાં નથી? તો જોઈ લો કે કોઈ તેમની પાસે હોય.", field: "છ અક્ષરો", watch: "જુઓ",
+  short: "પૂરા છ અક્ષર જોઈએ. તેમને કહો કે બંને બાજુ જુએ.",
   is: {
     opening: "ખૂલે છે…", away: "તેમનું કનેક્શન તૂટી ગયું છે. રાઉન્ડ તો પણ ચાલે છે.", lost: "અહીં કનેક્શન નથી. ફરી પ્રયત્ન થાય છે…",
     unknown: "આ અક્ષરોથી કોઈ રાઉન્ડ બતાવાતો નથી. અક્ષરો તપાસી લો, અથવા નવા પૂછો.", full: "પાંચ લોકો પહેલેથી જુએ છે.", often: "બહુ વાર પ્રયત્ન થઈ ગયો. એક મિનિટ રાહ જુઓ.", over: "અહીં પૂરું થયું. કંઈ પણ સેવ થયું નથી.",

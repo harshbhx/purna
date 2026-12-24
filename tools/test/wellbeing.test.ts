@@ -135,7 +135,7 @@ describe("pause and rest", () => {
     expect(e.tick(80.1, 0).phase).toBe("replay");
     const r = e.report(ISO, "s_rest");
     expect(r.rest).toEqual({ pauses: 1, pausedS: 60 });
-    expect(r.durationS).toBeCloseTo(20.1, 1);
+    expect(r.durationS).toBe(20);                                    // the frame came a little late; the round is as long as it may be
   });
 
   it("pinch times skip the pause, a second pause() is ignored, and finish() while paused still works", () => {

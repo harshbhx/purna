@@ -2,7 +2,7 @@
 // or @, also after a space, or with a tab or a new line) gets an apostrophe in front. Plain numbers stay numbers.
 import { playedOn } from "./session";
 import type { SessionJson } from "./types";
-import { absoluteCoc } from "../../../../Assets/Scripts/Core/Metrics";
+import { absoluteCoc, wentBack } from "../../../../Assets/Scripts/Core/Metrics";
 import { foundBeforeHint } from "../../../../Assets/Scripts/Core/Report";
 
 /** Found on the neglected side before the first hint, and how many were there; empty when unknown. (Two cells: "4/6" would open as a date.) */
@@ -27,7 +27,7 @@ export function toCsv(sessions: SessionJson[]): string {
   const rows = sessions.map((s) => {
     const n = s.near, f = s.far;
     return [s.startedAt, s.sessionId, s.settings.preset, s.durationS, s.settings.hintDelayS, n.leftHits, n.leftTotal, n.rightHits, n.rightTotal,
-      n.coc, absoluteCoc(n.coc) ?? "", n.egoAsym, n.alloAsym, n.fpChipLeft, n.fpChipRight, n.bestR, n.crossings, n.revisits, n.meanStepCm,
+      n.coc, absoluteCoc(n.coc) ?? "", n.egoAsym, n.alloAsym, n.fpChipLeft, n.fpChipRight, n.bestR, n.crossings, wentBack(n), n.meanStepCm,
       ...n.timeByColumnS, s.cues.hint1, s.cues.hint2, s.cues.firstHintS ?? "", ...beforeHint(s), n.cuedFinds ? n.cuedFinds.left : "", n.cuedFinds ? n.cuedFinds.right : "", s.cues.centreTones ?? "", s.cues.beamEnd, s.head.maxLeftDeg, s.head.maxRightDeg, s.head.pctTimeLeft,
       f ? f.leftHits : "", f ? f.leftTotal : "", f ? f.rightHits : "", f ? f.rightTotal : "", f ? f.coc : "", s.summary, playedOn(s), s.settings.check ?? ""];
   });

@@ -13,6 +13,7 @@ const MAX_EVENTS = 600;
 const MAX_STRING = 300;
 const MAX_DEPTH = 6;
 const MAX_KEYS = 40;
+const DAY_MS = 86400000;
 
 type Obj = Record<string, unknown>;
 
@@ -128,7 +129,9 @@ function field(v: unknown, path: string): void {
   });
 }
 
-/** Throws HttpError(400) with a readable reason, or returns the session typed. */
+/** Throws HttpError(400) with a readable reason, or returns the session typed. A tablet's clock can be years ahead. A round that
+ *  says it's from later than tomorrow is dated the moment it arrived: turned away it would be lost, and as it is it would stay
+ *  "the latest round" for years. */
 export function validateSession(v: unknown): SessionJson {
   walk(v, "session", 0);
   const s = obj(v, "session");
@@ -231,7 +234,8 @@ export function validateSession(v: unknown): SessionJson {
     oneOf(sc, "suggested", "session.soundCheck", ["both", "sound", "light"]);
   }
   if (typeof s.summary !== "string" || s.summary.trim().length === 0) bad("session.summary", "must be text");
-  return s as unknown as SessionJson;
+  const now = Date.now();
+  return (Date.parse(s.startedAt) > now + DAY_MS ? { ...s, startedAt: new Date(now).toISOString() } : s) as unknown as SessionJson;
 }
 
 export function validDeviceId(v: unknown): v is string {
@@ -266,7 +270,6 @@ export function cleanNote(v: unknown): string | null {
   return s;
 }
 
-const DAY_MS = 86400000;
 /** What a family can say they noticed, in the order it's shown. "none": they looked, and there was nothing that day. */
 export const NOTICED = ["plate", "bumped", "person", "dressing", "reading", "pills", "none"] as const;
 export type Noticed = (typeof NOTICED)[number];

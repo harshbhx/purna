@@ -5,7 +5,7 @@ import type { PlayText } from "../play-text";
 import type { XrTestText } from "../xr-test-text";
 import type { XrText } from "../xr-text";
 import type { Dict } from "./en";
-import { plural, side, turnOf } from "./say";
+import { plural, repeats, side, turnOf } from "./say";
 
 /** "cuatro", for a number of days, rounds or questions. */
 const DAYS = ["ningún", "un", "dos", "tres", "cuatro", "cinco", "seis", "siete"];
@@ -121,7 +121,7 @@ export const family: Dict = {
       more: (name) => `Es más que los altibajos normales de ${name}. Todavía no dice nada de su vida diaria.`,
       less: (name) => `Es más que los altibajos normales de ${name}. Díselo esta semana a su médico o a su terapeuta, aunque parezca cansancio. Si empezó de repente, o hay cualquier otra cosa nueva, llama ya al número de emergencias de tu país: puede ser un ictus.`,
     },
-    mixed: "Solo se comparan rondas del mismo nivel.",
+    mixed: "Solo se comparan rondas hechas de la misma manera.", mixedAt: (level) => `Aquí, las de nivel ${level.toLowerCase()}.`,
     chart: "Lo que encontró en cada ronda", missed: (s) => `${side(s, "Izquierda", "Derecha")}, el lado que se le escapa`,
     all: "Todo", half: "Mitad", none: "Nada",
     band: (name) => `Los altibajos normales de ${name}`,
@@ -133,6 +133,7 @@ export const family: Dict = {
     wentH: "Cómo fue", what: "Qué significa cada cosa",
     send: "Enviar la flor", line: (name) => `La flor de ${name}, de una ronda de práctica.`, notTest: "Una ronda de práctica, no un examen.", sent: "Guardada como imagen.",
     details: "Detalles para su terapeuta", earlier: "Ronda anterior", later: "Ronda siguiente",
+    drop: "Borrar esta ronda", dropB: "Se borra para todos los que ven esta página, también para el terapeuta. No se puede deshacer.", dropNo: "No se pudo borrar. Revisa tu conexión e inténtalo de nuevo.",
   },
 
   // The therapist
@@ -194,13 +195,15 @@ export const family: Dict = {
 };
 
 const times = (n: number) => (n === 1 ? "una vez" : n === 2 ? "dos veces" : `${n} veces`);
+/** Broken ones, pressed again. */
+const touchedAgain = (broken: number, n: number) => `y ${plural(broken, "la", "las")} volvió a tocar ${times(n)}`;
 
 export const grammar: Grammar = {
   preset: { easy: "Fácil", standard: "Normal", hard: "Difícil", dense: "Denso", challenge: "Reto" },
   lines: (s, right) => {
-    const n = s.near, deg = turnOf(s, right), where = right ? "derecha" : "izquierda", gap = (k: number, at: string) => (k ? [`${k} con el hueco a la ${at}`] : []);
-    const broken = [...gap(n.fpChipLeft, "izquierda"), ...gap(n.fpChipRight, "derecha")];
-    const crossed = n.crossings ? `Se cruzó ${times(n.crossings)}` : "", back = n.revisits ? `${crossed ? "volvió" : "Volvió"} a ${n.revisits} que ya había encontrado` : "";
+    const n = s.near, { back: found, again } = repeats(s), deg = turnOf(s, right), where = right ? "derecha" : "izquierda", gap = (k: number, at: string) => (k ? [`${k} con el hueco a la ${at}`] : []);
+    const broken = [...gap(n.fpChipLeft, "izquierda"), ...gap(n.fpChipRight, "derecha"), ...(again ? [touchedAgain(n.fpChipLeft + n.fpChipRight, again)] : [])];
+    const crossed = n.crossings ? `Se cruzó ${times(n.crossings)}` : "", back = found ? `${crossed ? "volvió" : "Volvió"} a ${found} que ya había encontrado` : "";
     return [
       { label: "Izquierda y derecha", value: `${n.leftHits} de ${n.leftTotal} a la izquierda, ${n.rightHits} de ${n.rightTotal} a la derecha` },
       { label: "Cosas rotas que tocó", value: broken.length ? broken.join(", ") : "Ninguna" },
@@ -209,11 +212,11 @@ export const grammar: Grammar = {
     ];
   },
   rows: (s, right) => {
-    const n = s.near, m = family.measures, chips = n.fpChipLeft + n.fpChipRight, where = right ? "derecha" : "izquierda";
+    const n = s.near, { back, again } = repeats(s), m = family.measures, chips = n.fpChipLeft + n.fpChipRight, where = right ? "derecha" : "izquierda";
     return [
       { label: m.sides, value: `Izquierda ${n.leftHits}/${n.leftTotal}, derecha ${n.rightHits}/${n.rightTotal}` },
-      { label: m.chipped, value: chips === 0 ? "Ninguna" : `Hueco a la izquierda: ${n.fpChipLeft}, hueco a la derecha: ${n.fpChipRight}` },
-      { label: m.order, value: n.bestR === null ? "Muy pocas para saberlo" : `Orden ${n.bestR.toFixed(2)}, ${n.crossings} ${plural(n.crossings, "cruce", "cruces")}, ${n.revisits} ${plural(n.revisits, "repetida", "repetidas")}` },
+      { label: m.chipped, value: chips === 0 ? "Ninguna" : `Hueco a la izquierda: ${n.fpChipLeft}, hueco a la derecha: ${n.fpChipRight}${again ? `, ${touchedAgain(chips, again)}` : ""}` },
+      { label: m.order, value: n.bestR === null ? "Muy pocas para saberlo" : `Orden ${n.bestR.toFixed(2)}, ${n.crossings} ${plural(n.crossings, "cruce", "cruces")}, ${back} ${plural(back, "repetida", "repetidas")}` },
       { label: m.head, value: turnOf(s, right) > 0 ? `Hasta ${turnOf(s, right)}° a la ${where}` : `No giró a la ${where}` },
     ];
   },
@@ -273,6 +276,9 @@ export const play: PlayText = {
   shut: "La página de este dispositivo no se ha abierto. Vuelve a intentarlo en un momento. O guarda esto en una página nueva: entonces este dispositivo olvidará la anterior.", retry: "Volver a intentar",
   only: "Solo en este dispositivo", onlyB: "Crea una página solo en este dispositivo. No se envía nada, nadie puede abrirla en otro lugar y, si se borran los datos de este navegador, se pierde.", onlyNo: "Este navegador no guarda nada. Abre Purna en una ventana normal o desactiva «Solo en este dispositivo».",
   goes: "Va al servidor de Purna, quizá en otro país. Guárdala solo si quien hizo la ronda está de acuerdo.", goesMore: "Privacidad",
+  unsaved: (n) => (n === 1 ? "Hay una ronda sin guardar." : `Hay ${n} rondas sin guardar.`),
+  whose: (n) => `¿Esta ronda es de ${n}?`, trying: "No, solo estaba probando", leftOut: (n) => `No se guarda en la página de ${n}.`,
+  slip: "Me equivoqué de botón",
 };
 
 /** Seguir una ronda en directo. */
@@ -285,6 +291,7 @@ export const along: AlongText = {
   sign: (n) => `${n} mirando`,
   did: { pause: "Quien está mirando ha pulsado Pausa.", go: "Quien está mirando ha pulsado Seguir.", finish: "Quien está mirando ha terminado la ronda." },
   enterH: "Mira una ronda mientras ocurre", enterB: "Pide sus seis letras a quien hace la ronda.", beside: "¿No estás en la misma habitación? Asegúrate de que alguien esté a su lado.", field: "Las seis letras", watch: "Mirar",
+  short: "Hacen falta las seis letras. Pídele que mire a los dos lados.",
   is: {
     opening: "Abriendo…", away: "Se ha cortado su conexión. La ronda continúa de todos modos.", lost: "Aquí no hay conexión. Probando otra vez…",
     unknown: "Nadie comparte una ronda con estas letras. Revísalas o pide otras.", full: "Ya hay cinco personas mirando.", often: "Han sido muchos intentos. Espera un minuto.", over: "Aquí termina. No se ha guardado nada.",

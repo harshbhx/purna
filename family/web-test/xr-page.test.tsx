@@ -454,6 +454,18 @@ describe("the /xr page, when the headset comes off", () => {
     expect(document.getElementById("play-again")).toBeNull();
   });
 
+  it("a Dizzy pinched by mistake is taken back on the page, which asks again", async () => {
+    const o = await enter();
+    play(o, 1, 0);
+    act(() => { o.felt("dizzy"); o.onEnd({ rounds: 1, cut: false }); });
+    fireEvent.click(await screen.findByRole("button", { name: "I pressed the wrong one" }));
+    expect(screen.getByRole("heading", { name: "How did that feel?" })).toBe(document.activeElement);
+    expect(played()[0].comfort).toBeUndefined();
+    fireEvent.click(document.getElementById("comfort-fine")!);
+    await waitFor(() => expect(document.getElementById("play-again")).toBeTruthy());
+    expect(played().map((s) => s.comfort)).toEqual(["fine"]);
+  });
+
   it("several rounds in one sitting: each kept as one, the level following on, the last one shown", async () => {
     const o = await enter();
     const first = play(o, 99, 0);                                       // everything found, twice: the third table has more on it

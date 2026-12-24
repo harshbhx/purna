@@ -6,7 +6,7 @@ import type { PlayText } from "../play-text";
 import type { XrTestText } from "../xr-test-text";
 import type { XrText } from "../xr-text";
 import type { Dict } from "./en";
-import { side, turnOf } from "./say";
+import { repeats, side, turnOf } from "./say";
 
 /** « trois », for a number of days, rounds or questions. */
 const WORDS = ["aucun", "un", "deux", "trois", "quatre", "cinq", "six", "sept"];
@@ -14,6 +14,8 @@ const Up = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 /** In French, nought and one are both singular. */
 const count = (n: number, one: string, more: string) => (n < 2 ? one : more);
 const times = (n: number) => (n === 1 ? "une fois" : n === 2 ? "deux fois" : `${n} fois`);
+/** Broken ones, pressed again. */
+const touchedAgain = (broken: number, n: number) => `${count(broken, "touché", "touchés")} de nouveau ${times(n)}`;
 /** « de Papa », « d’Ana ». */
 const de = (name: string) => (/^(?:[aeiouàâäéèêëîïôöùûüœæ]|h[eéèêiîoôuy]|yv)/i.test(name) ? `d’${name}` : `de ${name}`);
 
@@ -127,7 +129,7 @@ export const family: Dict = {
       more: (name) => `C’est plus que les hauts et les bas habituels ${de(name)}. Cela ne dit encore rien de la vie de tous les jours.`,
       less: (name) => `C’est plus que les hauts et les bas habituels ${de(name)}. Parlez-en cette semaine à son médecin ou à son thérapeute, même si cela ressemble à de la fatigue. Si c’est venu d’un coup, ou s’il y a autre chose de nouveau, appelez tout de suite le numéro d’urgence de votre pays : cela peut être un AVC.`,
     },
-    mixed: "Seules les séances du même niveau sont comparées.",
+    mixed: "Seules les séances faites de la même façon sont comparées.", mixedAt: (level) => `Ici, celles du niveau ${level.toLowerCase()}.`,
     chart: "Trouvés à chaque séance", missed: (s) => `${side(s, "Gauche", "Droite")}, le côté oublié`,
     all: "Tout", half: "50 %", none: "Rien",
     band: (name) => `Les hauts et les bas habituels ${de(name)}`,
@@ -139,6 +141,7 @@ export const family: Dict = {
     wentH: "Comment ça s’est passé", what: "Ce que cela veut dire (en anglais)",
     send: "Envoyer la fleur", line: (name) => `La fleur ${de(name)}, après une séance d’entraînement.`, notTest: "Une séance d’entraînement, pas un test.", sent: "Enregistrée en image.",
     details: "Détails pour le thérapeute (en anglais)", earlier: "Séance précédente", later: "Séance suivante",
+    drop: "Effacer cette séance", dropB: "Elle disparaît pour tous ceux qui voient cette page, le thérapeute aussi. C’est définitif.", dropNo: "Elle n’a pas pu être effacée. Vérifiez votre connexion et réessayez.",
   },
 
   // The therapist
@@ -202,9 +205,9 @@ export const family: Dict = {
 export const grammar: Grammar = {
   preset: { easy: "Facile", standard: "Normal", hard: "Difficile", dense: "Chargé", challenge: "Défi" },
   lines: (s, right) => {
-    const n = s.near, deg = turnOf(s, right), to = right ? "droite" : "gauche", gap = (k: number, at: string) => (k ? [`${k} avec un morceau en moins à ${at}`] : []);
-    const broken = [...gap(n.fpChipLeft, "gauche"), ...gap(n.fpChipRight, "droite")];
-    const path = [n.crossings ? `se croise ${times(n.crossings)}` : "", n.revisits ? `revient sur ${n.revisits} ${count(n.revisits, "objet déjà trouvé", "objets déjà trouvés")}` : ""].filter(Boolean).join(", ");
+    const n = s.near, { back, again } = repeats(s), deg = turnOf(s, right), to = right ? "droite" : "gauche", gap = (k: number, at: string) => (k ? [`${k} avec un morceau en moins à ${at}`] : []);
+    const broken = [...gap(n.fpChipLeft, "gauche"), ...gap(n.fpChipRight, "droite"), ...(again ? [touchedAgain(n.fpChipLeft + n.fpChipRight, again)] : [])];
+    const path = [n.crossings ? `se croise ${times(n.crossings)}` : "", back ? `revient sur ${back} ${count(back, "objet déjà trouvé", "objets déjà trouvés")}` : ""].filter(Boolean).join(", ");
     return [
       { label: "Gauche et droite", value: `${n.leftHits} sur ${n.leftTotal} à gauche, ${n.rightHits} sur ${n.rightTotal} à droite` },
       { label: "Objets cassés touchés", value: broken.length ? broken.join(", ") : "Aucun" },
@@ -213,11 +216,11 @@ export const grammar: Grammar = {
     ];
   },
   rows: (s, right) => {
-    const n = s.near, m = family.measures, deg = turnOf(s, right), to = right ? "droite" : "gauche";
+    const n = s.near, { back, again } = repeats(s), m = family.measures, deg = turnOf(s, right), to = right ? "droite" : "gauche";
     return [
       { label: m.sides, value: `Gauche ${n.leftHits}/${n.leftTotal}, droite ${n.rightHits}/${n.rightTotal}` },
-      { label: m.chipped, value: n.fpChipLeft + n.fpChipRight === 0 ? "Aucun" : `Morceau en moins à gauche : ${n.fpChipLeft}, à droite : ${n.fpChipRight}` },
-      { label: m.order, value: n.bestR === null ? "Trop court pour le dire" : `Ordre ${n.bestR.toFixed(2).replace(".", ",")}, ${n.crossings} ${count(n.crossings, "croisement", "croisements")}, ${n.revisits} ${count(n.revisits, "retour", "retours")}` },
+      { label: m.chipped, value: n.fpChipLeft + n.fpChipRight === 0 ? "Aucun" : `Morceau en moins à gauche : ${n.fpChipLeft}, à droite : ${n.fpChipRight}${again ? `, ${touchedAgain(n.fpChipLeft + n.fpChipRight, again)}` : ""}` },
+      { label: m.order, value: n.bestR === null ? "Trop court pour le dire" : `Ordre ${n.bestR.toFixed(2).replace(".", ",")}, ${n.crossings} ${count(n.crossings, "croisement", "croisements")}, ${back} ${count(back, "retour", "retours")}` },
       { label: m.head, value: deg > 0 ? `Jusqu’à ${deg}° vers la ${to}` : `Jamais vers la ${to}` },
     ];
   },
@@ -277,6 +280,9 @@ export const play: PlayText = {
   shut: "La page de cet appareil ne s’est pas ouverte. Réessayez dans un instant. Ou enregistrez ceci sur une nouvelle page : cet appareil oubliera alors l’ancienne.", retry: "Réessayer",
   only: "Seulement sur cet appareil", onlyB: "Créez une page sur cet appareil et nulle part ailleurs. Rien n’est envoyé, personne ne peut l’ouvrir ailleurs et, si les données de ce navigateur sont effacées, elle est perdue.", onlyNo: "Ce navigateur ne garde rien. Ouvrez Purna dans une fenêtre ordinaire, ou désactivez « Seulement sur cet appareil ».",
   goes: "Elle part sur le serveur de Purna, peut-être dans un autre pays. Seulement si la personne qui a fait la séance est d’accord.", goesMore: "Confidentialité",
+  unsaved: (n) => (n === 1 ? "Une séance n’est pas encore enregistrée." : `${n} séances ne sont pas encore enregistrées.`),
+  whose: (n) => `C’est la séance ${de(n)} ?`, trying: "Non, c’était juste un essai", leftOut: (n) => `Elle n’ira pas sur la page ${de(n)}.`,
+  slip: "J’ai appuyé au mauvais endroit",
 };
 
 /** Suivre une séance en direct. */
@@ -289,6 +295,7 @@ export const along: AlongText = {
   sign: (n) => `${n} en direct`,
   did: { pause: "La personne qui suit a appuyé sur Pause.", go: "La personne qui suit a appuyé sur Continuer.", finish: "La personne qui suit a terminé la séance." },
   enterH: "Suivez une séance en direct", enterB: "Demandez ses six lettres à la personne qui s’entraîne.", beside: "Vous n’êtes pas dans la même pièce ? Assurez-vous que quelqu’un est à ses côtés.", field: "Les six lettres", watch: "Suivre",
+  short: "Il faut les six lettres. Demandez-lui de regarder des deux côtés.",
   is: {
     opening: "Ouverture…", away: "Sa connexion s’est coupée. La séance continue quand même.", lost: "Pas de connexion ici. Nouvel essai…",
     unknown: "Personne ne partage de séance avec ces lettres. Vérifiez-les, ou demandez-en d’autres.", full: "Cinq personnes suivent déjà.", often: "Cela fait beaucoup d’essais. Attendez une minute.", over: "C’est terminé. Rien n’a été gardé.",

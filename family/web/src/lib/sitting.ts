@@ -1,6 +1,6 @@
 // The rounds of a sitting in a headset, until the next one begins. Nobody can press Save in there, and a headset's browser drops a
 // page when its memory runs short and loads it again. Then what was played is still in this tab, and /xr offers it once more.
-import { readPlayed } from "./session";
+import { unsaved } from "./session";
 import type { SessionCard, SessionJson } from "./types";
 import { whereIs } from "./unsent";
 
@@ -22,5 +22,5 @@ export function leftOver(saved: SessionCard[] = []): SessionJson[] {
   const all = ids(), there = new Set(saved.map((c) => c.id));
   let seen = false;
   try { seen = !!sessionStorage.getItem(SEEN); } catch { /* blocked */ }
-  return all.length && (!seen || again()) ? readPlayed().filter((s) => all.includes(s.sessionId) && !there.has(s.sessionId) && whereIs(s.sessionId) !== "here") : [];
+  return all.length && (!seen || again()) ? unsaved(true).filter((s) => all.includes(s.sessionId) && !there.has(s.sessionId) && whereIs(s.sessionId) !== "here") : [];
 }

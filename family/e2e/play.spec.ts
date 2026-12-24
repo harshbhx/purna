@@ -127,7 +127,8 @@ test("Back undoes one step at a time, never loses a round, and leaves only from 
   await page.goBack();
   await expect(page.getByRole("dialog", { name: "Paused" })).toBeVisible();
   await page.getByRole("button", { name: "Carry on" }).click();
-  await page.getByRole("button", { name: "Finish", exact: true }).click();
+  await page.getByRole("button", { name: "Pause" }).click();
+  await page.getByRole("button", { name: "Finish here" }).click();
   await expect(page.locator("#feel-h")).toBeVisible();
   await page.goBack();
   await stage("result");

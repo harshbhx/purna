@@ -30,7 +30,7 @@ import { checkBefore, tableNext } from "@/lib/checks";
 import { forCheck, keepSettings, readSettings, stepAfter, withPlan, type PlaySettings } from "@/lib/play-settings";
 import { PLAY } from "@/lib/play-text";
 import { addActive, readActive, recordOf, seedFromUrl, setTable } from "@/lib/round";
-import { readPlayed, savePlayed, toCard } from "@/lib/session";
+import { readPlayed, savePlayed, toCard, unfelt } from "@/lib/session";
 import { shapeNow, SHOW, SHOW_LIT } from "@/lib/show-table";
 import { leftOver, newSitting, playedInThere, sawSitting } from "@/lib/sitting";
 import { asksForCheck } from "@/lib/start";
@@ -86,8 +86,6 @@ export function Xr() {
   /** The last round played: its engine, when it began, and its record. The headset asks for the next one long after this
    *  page last drew itself, so what it needs is kept here and never read from an old render. */
   const last = useRef<{ /** None when the page was loaded again since. */ e: PurnaEngine | null; startedAt: string; session: SessionJson; comfort: Comfort | null } | null>(null);
-  /** The rounds before it in this sitting, newest first: nobody could press Save for them from inside. */
-  const [before, setBefore] = useState<SessionJson[]>([]), sitting = useRef<SessionJson[]>([]);
   const overlay = useRef<HTMLDivElement>(null);
   // three.js and the headset view load only once this browser can use them, and before Start is pressed: a headset
   // session has to be asked for straight from the click.
@@ -129,12 +127,10 @@ export function Xr() {
   useEffect(() => {
     if (offered.current || (getKey() && !family.page && !waited && leftOver().length)) return;
     offered.current = true;
-    const [s, ...more] = leftOver(family.page?.sessions);
+    const [s] = leftOver(family.page?.sessions);                   // the ones before it come along with its Save
     if (!s) return;
     last.current = { e: null, startedAt: s.startedAt, session: s, comfort: s.comfort ?? null };
-    sitting.current = more;
     setSession(s);
-    setBefore(more);
     setComfort(s.comfort ?? null);
     setStage(s.comfort && s.comfort !== "dizzy" ? "result" : "feel");
   }, [family.page, waited]);
@@ -176,7 +172,6 @@ export function Xr() {
     addActive(e.activeSeconds(at));
     savePlayed(s, false);
     playedInThere(s.sessionId);
-    if (last.current) sitting.current = [last.current.session, ...sitting.current];
     last.current = { e, startedAt, session: s, comfort: null };
     return s;
   }
@@ -198,7 +193,6 @@ export function Xr() {
     voice().hush();
     window.scrollTo(0, 0);
     last.current = null;
-    sitting.current = [];
     newSitting();
     setGone(false);
     // Whether it's held in the hand is known for sure only once it's open: people tap there, and pinch in a headset.
@@ -223,7 +217,6 @@ export function Xr() {
           setGone(!!lost);
           if (!l) { setStage("start"); setNote({ text: lost ? x.lost : cut ? x.cut : x.closed }); return; }
           setSession(l.session);
-          setBefore(sitting.current);
           setComfort(l.comfort);
           // Asked inside already: straight to the flower. After "Dizzy" the page says what to do, before anything else.
           setStage(l.comfort && l.comfort !== "dizzy" ? "result" : "feel");
@@ -244,6 +237,14 @@ export function Xr() {
     setSession(felt(c));
     setComfort(c);
     if (c !== "dizzy") setStage("result");
+  }
+  /** Dizzy was a slip of the finger: the question once more. */
+  function slipped() {
+    if (!last.current) return;
+    const s = unfelt(last.current.session);
+    last.current = { ...last.current, session: s, comfort: null };
+    setSession(s);
+    setComfort(null);
   }
 
   // The Back button, as on /play: it closes Settings, ends the sitting in the headset, and goes back to the first screen
@@ -355,10 +356,10 @@ export function Xr() {
 
         {(stage === "report" || stage === "result") && !phone && <p id="xr-rise" className="m-0 mb-9 w-max max-w-full rounded-3xl bg-[var(--night-700)] px-6 py-3.5 text-[19px]"><b>{x.rise}</b> {x.riseB}</p>}
         {stage === "report" && report && <HeadsetResult report={report} t={test} onPlay={() => { setTrying(false); setStage("start"); }} onAgain={() => { setStage("start"); void start(); }} />}
-        {stage === "feel" && <Feel t={t} comfort={comfort} onFelt={answered} onSee={() => setStage("result")} />}
+        {stage === "feel" && <Feel t={t} comfort={comfort} onFelt={answered} onSee={() => setStage("result")} onSlip={slipped} />}
 
         {stage === "result" && session && (
-          <Result session={session} comfort={comfort} step={waiting ? null : stepAfter(kept.level, readPlayed(), family.page?.sessions)} lang={lang} known={family.page?.patient.name} calm={calm} also={before} alsoSays={x.also(before.length)} checkBefore={lastCheck} note={gone && <Alert id="xr-lost">{x.lost}</Alert>}
+          <Result session={session} comfort={comfort} step={waiting ? null : stepAfter(kept.level, readPlayed(), family.page?.sessions)} lang={lang} known={family.page?.patient.name} calm={calm} checkBefore={lastCheck} onTried={family.giveBack} note={gone && <Alert id="xr-lost">{x.lost}</Alert>}
             onAgain={() => { setStage("start"); if (here) void start(); }} missed={missed} replay={() => setAgain((n) => n + 1)}
             table={session.settings.feedback === "simple" ? null : <div id="xr-replay"><SearchOnTable session={session} playKey={again} className="rounded-3xl md:rounded-[40px]" /></div>} />
         )}

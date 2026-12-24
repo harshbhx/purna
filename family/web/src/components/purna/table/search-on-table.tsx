@@ -42,14 +42,17 @@ export function searchLabel(session: SessionJson, lang: keyof typeof STRINGS): s
   return STRINGS[lang].replayAria(n.events.filter((e) => e.r === "lit").length, n.leftTotal - n.leftHits, n.rightTotal - n.rightHits, n.fpChipLeft, n.fpChipRight);
 }
 
+/** What stood on the table in a round, from its record. */
+export function itemsOf({ settings: s, near }: SessionJson): Item[] {
+  const size = (PRESETS[s.preset] ?? PRESETS.standard).nearSizeCm * (s.large ? LARGE_SCALE : 1);
+  return near.items.map((it) => ({ ...it, space: "near", side: it.x < 0 ? "L" : "R", sizeCm: size }) as Item);
+}
+
 /** `playKey` changes to play it again. */
 export function SearchOnTable({ session, playKey = 0, className }: { session: SessionJson; playKey?: number; className?: string }) {
   const lang = useLang(), calm = useReducedMotion();
   const [live, setLive] = useState(canDraw), [place, setPlace] = useState<Overhead | null>(null);
-  const items = useMemo<Item[]>(() => {
-    const s = session.settings, size = (PRESETS[s.preset] ?? PRESETS.standard).nearSizeCm * (s.large ? LARGE_SCALE : 1);
-    return session.near.items.map((it) => ({ ...it, space: "near", side: it.x < 0 ? "L" : "R", sizeCm: size }) as Item);
-  }, [session]);
+  const items = useMemo(() => itemsOf(session), [session]);
   const search = useSearch(session, !!place, calm);
   useEffect(() => { if (playKey) search.replay(); }, [playKey]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!live) return <Replay session={session} replayKey={playKey} className={className} />;

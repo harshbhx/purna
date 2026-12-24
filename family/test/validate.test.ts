@@ -25,6 +25,13 @@ describe("validateSession", () => {
     expect(validateSession(s)).toBe(s);
   });
 
+  it("dates a round from a clock that's years ahead the moment it arrives, one by one or in a list", () => {
+    const s = { ...fresh(), startedAt: "2031-01-01T09:00:00.000Z" };
+    for (const got of [validateSession(s), ...[s, s].map(validateSession)]) expect(Math.abs(Date.parse(got.startedAt) - Date.now())).toBeLessThan(5000);
+    expect(s.startedAt).toBe("2031-01-01T09:00:00.000Z");                         // what was handed in stays as it was
+    expect([fresh()].map(validateSession)[0].startedAt).toBe(fresh().startedAt);
+  });
+
   it("accepts nulls where the schema allows them", () => {
     const s = fresh();
     s.near.coc = null;

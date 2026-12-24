@@ -2,7 +2,7 @@
 // the browser's own bars it shows 360 x 680), and on a phone held sideways, which has hardly any height. What the page's own
 // top and bottom bars cover while it scrolls doesn't count. The film on the home page has a test of its own (home.spec.ts).
 import { expect, test } from "@playwright/test";
-import { covered } from "./helpers";
+import { covered, keepSettings } from "./helpers";
 
 const PAGES = ["/", "/play", "/for-families", "/for-therapists", "/devices", "/look", "/along", "/words?in=gu", "/science", "/results", "/pilot", "/trust", "/partners", "/about", "/guides", "/docs", "/docs/safety", "/guides/eating-half-the-plate", "/family", "/family#example", "/family#example/rounds", "/family#example/therapist", "/doctor#demo", "/doctor#demo/papa"];
 
@@ -25,5 +25,25 @@ for (const [how, width, height] of [["upright", 360, 680], ["held sideways", 740
     const another = page.locator("#tip").getByRole("button");
     if (await another.count()) for (let day = 0; day < 6; day++) { await another.click(); await page.locator("#tip").evaluate((e) => e.scrollIntoView({ block: "center" })); for (const x of await page.evaluate(covered)) bad.add(x); }
     expect([...bad], path).toEqual([]);
+  }
+});
+
+// Made twice as large, a phone shows 180 x 340 of a page, and in a round nothing can be scrolled out of the way.
+test("a round on a phone zoomed to 200 percent: the words leave the lamps clear, and no button is cut off", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "a wide screen has room");
+  await page.setViewportSize({ width: 180, height: 340 });
+  await keepSettings(page, { practice: true });
+  await page.goto("/play");
+  const box = async (of: string) => (await page.locator(of).boundingBox())!, press = (id: string) => page.locator(id).dispatchEvent("click");
+  await press("#play-start");
+  await expect(page.locator("#play-says")).toHaveText("One of these is whole. Tap it.");
+  const lesson = await box("#play-says > span");
+  expect(lesson.y + lesson.height).toBeLessThan(150);              // the three lamps begin right under it
+  await press("#play-skip");
+  await expect(page.locator("#play-says")).toHaveText("Light every whole lamp. Drag to look around.");
+  expect((await box("#play-says > span")).height).toBeLessThan(100);
+  for (const id of ["#play-pause", "#look-left", "#look-right"]) {
+    const b = await box(id);
+    expect([b.x >= 0, b.x + b.width <= 180, b.y >= 0, b.y + b.height <= 340, b.height >= 48], id).toEqual([true, true, true, true, true]);
   }
 });

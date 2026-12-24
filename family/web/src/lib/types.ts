@@ -24,6 +24,8 @@ export interface SessionCard {
   hintDelayS?: number;
   maxLeftDeg: number;
   endedBy: string;
+  /** How long it was, in seconds. A list kept from before Dec 2026 doesn't say. */
+  durationS?: number;
   /** The neglected side the session was set for (older sessions: left). */
   side?: "L" | "R";
   maxRightDeg?: number;
@@ -37,6 +39,8 @@ export interface SessionCard {
   alone?: number | null;
   /** Where it was played, whether things were drawn large, and whether the wait for a hint followed their pace. */
   on?: PlayedOn; large?: boolean; adaptive?: boolean;
+  /** How a hint reached them; rounds that don't say had bell and light. */
+  cueMode?: "both" | "sound" | "light";
 }
 export interface Note { id: string; text: string; createdAt: string; /** It came with a file somebody opened (lib/on-device.ts), so nobody can say who wrote it. */ file?: boolean }
 export interface Share { id: string; expiresAt: string; createdAt: string }

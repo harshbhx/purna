@@ -2,7 +2,7 @@
 import type { AlongText } from "../along-text";
 import type { PlayText } from "../play-text";
 import type { SessionJson } from "../types";
-import { plural, side, turnOf } from "./say";
+import { plural, repeats, side, turnOf } from "./say";
 
 /** "four", for a number of days. */
 const DAYS = ["no", "one", "two", "three", "four", "five", "six", "seven"];
@@ -121,7 +121,7 @@ export const EN = {
       more: (name: string) => `That’s more than ${name}’s usual ups and downs. It doesn’t say anything yet about daily life.`,
       less: (name: string) => `That’s more than ${name}’s usual ups and downs. Tell their doctor or therapist this week, even if it looks like tiredness. If it came on suddenly, or anything else is new, call your local emergency number now: it can be a stroke.`,
     },
-    mixed: "Only rounds at the same level are compared.",
+    mixed: "Only rounds played the same way are compared.", mixedAt: (level: string) => `Here, that’s the ones at ${level}.`,
     chart: "Found in each round", missed: (side: "L" | "R") => `${side === "R" ? "Right" : "Left"}, the side they miss`,
     all: "All", half: "Half", none: "None",
     band: (name: string) => `${name}’s usual ups and downs`,
@@ -133,6 +133,7 @@ export const EN = {
     wentH: "How it went", what: "What these mean",
     send: "Send the flower", line: (name: string) => `${name}’s flower from a round of practice.`, notTest: "A round of practice, not a test.", sent: "Saved as a picture.",
     details: "Details for the therapist", earlier: "Earlier round", later: "Later round",
+    drop: "Delete this round", dropB: "It will be gone for everyone, the therapist too. This can’t be undone.", dropNo: "That didn’t work. Check your connection and try again.",
   },
 
   // The therapist
@@ -197,12 +198,12 @@ export type Dict = typeof EN;
 const times = (n: number) => (n === 1 ? "once" : n === 2 ? "twice" : `${n} times`);
 /** A round in four plain lines. `right`: it's the right side they miss. */
 export const linesEn = (s: SessionJson, right: boolean): { label: string; value: string }[] => {
-  const n = s.near, deg = turnOf(s, right), gap = (k: number, side: string) => (k ? [`${k} with the gap on the ${side}`] : []);
-  const broken = [...gap(n.fpChipLeft, "left"), ...gap(n.fpChipRight, "right")];
+  const n = s.near, { back, again } = repeats(s), deg = turnOf(s, right), gap = (k: number, side: string) => (k ? [`${k} with the gap on the ${side}`] : []);
+  const broken = [...gap(n.fpChipLeft, "left"), ...gap(n.fpChipRight, "right"), ...(again ? [`pressed again ${times(again)}`] : [])];
   return [
     { label: "Left and right", value: `${n.leftHits} of ${n.leftTotal} on the left, ${n.rightHits} of ${n.rightTotal} on the right` },
     { label: "Broken ones touched", value: broken.length ? broken.join(", ") : "None" },
-    { label: "The path", value: n.bestR === null ? "Too short to say" : n.crossings + n.revisits === 0 ? "Never crossed itself" : [n.crossings ? `Crossed itself ${times(n.crossings)}` : "", n.revisits ? `${n.crossings ? "went" : "Went"} back to ${n.revisits} already found` : ""].filter(Boolean).join(", ") },
+    { label: "The path", value: n.bestR === null ? "Too short to say" : n.crossings + back === 0 ? "Never crossed itself" : [n.crossings ? `Crossed itself ${times(n.crossings)}` : "", back ? `${n.crossings ? "went" : "Went"} back to ${back} already found` : ""].filter(Boolean).join(", ") },
     { label: "Turned to look", value: deg > 0 ? `As far as ${deg}° to the ${right ? "right" : "left"}` : `Didn’t turn ${right ? "right" : "left"}` },
   ];
 };
@@ -254,6 +255,9 @@ export const PLAY_EN: PlayText = {
   shut: "The page on this device didn’t open. Try again in a moment. Or save this on a new page: this device then forgets the old one.", retry: "Try again",
   only: "Only on this device", onlyB: "Make a page on this device alone. Nothing is sent, nobody can open it anywhere else, and if this browser is cleared, it’s gone.", onlyNo: "This browser won’t keep anything. Open Purna in an ordinary window, or switch off “Only on this device”.",
   goes: "It goes to Purna’s server, maybe in another country. Save it only if whoever played agrees.", goesMore: "Privacy",
+  unsaved: (n) => (n === 1 ? "One round isn’t saved yet." : `${n} rounds aren’t saved yet.`),
+  whose: (n) => `Was this ${n}’s round?`, trying: "No, I was trying it", leftOut: (n) => `It stays off ${n}’s page.`,
+  slip: "I pressed the wrong one",
 };
 
 /** Watching a round along. */
@@ -266,6 +270,7 @@ export const along: AlongText = {
   sign: (n) => `${n} watching`,
   did: { pause: "Whoever is watching pressed Pause.", go: "Whoever is watching pressed Carry on.", finish: "Whoever is watching finished the round." },
   enterH: "Watch a round as it happens", enterB: "Ask whoever plays for their six letters.", beside: "Not in the same room? Make sure someone is with them.", field: "The six letters", watch: "Watch",
+  short: "It takes all six letters. Ask them to look on both sides.",
   is: {
     opening: "Opening…", away: "Their connection dropped. The round goes on without it.", lost: "No connection here. Trying again…",
     unknown: "Nobody is sharing a round with these letters. Check them, or ask for new ones.", full: "Five people are watching already.", often: "That was a lot of tries. Wait a minute.", over: "That’s the end of it. Nothing was kept.",

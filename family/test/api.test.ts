@@ -98,10 +98,10 @@ describe("POST /sessions (from the Lens)", () => {
       return (await body(await call("/api/v1/me", { auth: key }))).sessions.find((c: J) => c.id === s.sessionId);
     };
     const near = (cuedFinds?: { left: number; right: number }) => ({ ...base.near, cuedFinds }), left = base.near.leftHits, right = base.near.rightHits;
-    expect(await of({ near: near({ left: 1, right: 2 }), lensVersion: "0.4.0-web" })).toMatchObject({ alone: left - 1, on: "browser", large: false });
-    expect(await of({ near: near({ left: 1, right: 2 }), lensVersion: "0.4.0-webxr", settings: { ...base.settings, side: "R", large: true, adaptiveDelay: true } })).toMatchObject({ alone: right - 2, on: "headset", large: true, adaptive: true });
-    // An older round didn't say which finds came after a hint, and a check has none.
-    expect(await of({ near: near(undefined), lensVersion: "0.1.0" })).toMatchObject({ alone: null, on: "glasses" });
+    expect(await of({ near: near({ left: 1, right: 2 }), lensVersion: "0.4.0-web" })).toMatchObject({ alone: left - 1, on: "browser", large: false, durationS: base.durationS });
+    expect(await of({ near: near({ left: 1, right: 2 }), lensVersion: "0.4.0-webxr", settings: { ...base.settings, side: "R", large: true, adaptiveDelay: true, cueMode: "light" } })).toMatchObject({ alone: right - 2, on: "headset", large: true, adaptive: true, cueMode: "light" });
+    // An older round didn't say which finds came after a hint, nor which kind of hint it was, and a check has none.
+    expect(await of({ near: near(undefined), lensVersion: "0.1.0", settings: { ...base.settings, cueMode: undefined } })).toMatchObject({ alone: null, on: "glasses", cueMode: "both" });
     const c = check("A");
     await call("/api/v1/me/import", { body: { session: c }, auth: key });
     expect((await body(await call("/api/v1/me", { auth: key }))).sessions.find((x: J) => x.id === c.sessionId).alone).toBeNull();
@@ -268,6 +268,16 @@ describe("family routes", () => {
     expect(c).not.toHaveProperty("json");
   });
 
+  it("keeps a round from a tablet whose clock is years ahead under the day it arrived", async () => {
+    const { key } = await paired(), ahead = { ...session(), startedAt: "2031-01-01T09:00:00.000Z" }, evening = { ...session(), startedAt: new Date(Date.now() + 14 * 3600e3).toISOString() };
+    for (const s of [ahead, evening]) expect((await call("/api/v1/me/import", { auth: key, body: { session: s } })).status).toBe(201);
+    const { sessions } = await body(await call("/api/v1/me", { auth: key })), at = (id: string) => sessions.find((c: J) => c.id === id).startedAt;
+    expect(Math.abs(Date.parse(at(ahead.sessionId)) - Date.now())).toBeLessThan(60_000);
+    expect(at(evening.sessionId)).toBe(evening.startedAt);                       // the other side of the world is less than a day ahead
+    // The record says the same as the list, for the therapist and for a copy.
+    expect((await body(await call(`/api/v1/me/sessions/${ahead.sessionId}`, { auth: key }))).session.startedAt).toBe(at(ahead.sessionId));
+  });
+
   it("cards say which side a session was set for, read from the stored session", async () => {
     const { dev, key } = await paired();
     const s = session();
@@ -311,6 +321,22 @@ describe("family routes", () => {
     expect((await call(`/api/v1/me/sessions/${all.sessions[214].id}`, { auth: key })).status).toBe(200);
     expect((await call("/api/v1/me/all")).status).toBe(401);
     expect((await call("/api/v1/me/all", { auth: token })).status).toBe(401);
+  });
+
+  it("deletes one round, for good and for everyone: only with the family's own key, and nothing else goes with it", async () => {
+    const a = await paired("A"), b = await paired("B"), kept = session();
+    const drop = (id: string, auth?: string) => call(`/api/v1/me/sessions/${id}`, { method: "DELETE", auth });
+    await call("/api/v1/me/import", { auth: a.key, body: { session: kept } });
+    const { token } = await body(await call("/api/v1/me/shares", { auth: a.key, body: {} }));
+    for (const key of [undefined, b.key, token]) expect((await drop(a.firstSessionId, key)).status).toBe(key === b.key ? 404 : 401);
+    expect((await body(await call("/api/v1/me", { auth: a.key }))).sessions).toHaveLength(2);
+
+    expect((await drop(a.firstSessionId, a.key)).status).toBe(204);
+    expect((await body(await call("/api/v1/me", { auth: a.key }))).sessions.map((s: J) => s.id)).toEqual([kept.sessionId]);
+    expect((await body(await call("/api/v1/doctor", { auth: token }))).sessions.map((s: J) => s.sessionId)).toEqual([kept.sessionId]);
+    expect((await call(`/api/v1/me/sessions/${a.firstSessionId}`, { auth: a.key })).status).toBe(404);
+    expect((await drop(a.firstSessionId, a.key)).status).toBe(404);
+    expect((await body(await call("/api/v1/me", { auth: b.key }))).sessions).toHaveLength(1);
   });
 
   it("imports a Logger session; a repeat import is a no-op", async () => {

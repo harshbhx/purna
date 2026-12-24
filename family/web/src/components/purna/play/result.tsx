@@ -1,8 +1,9 @@
-// What a round came to, in the order people want it: the flower, one sentence, another round (with what stands on the table
-// a tap away), keeping it, then the search on the table and every number folded away. On a phone the first screen holds
-// everything down to "Another round". The person who played sees the flower first; the rest is for whoever sits with them.
+// What a round came to, in the order people want it: the flower, one sentence, keeping it, another round (with what stands on
+// the table a tap away), then the search on the table and every number folded away. Keeping it comes before another round, so
+// that nobody plays on past it, and the card keeps the rounds before it too if nobody has saved those. The person who played
+// sees the flower first; the rest is for whoever sits with them.
 import { ChevronRight, Play as PlayIcon, RotateCcw, Send, Stethoscope } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { RoundFlower } from "@/components/brand/round-flower";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -13,13 +14,14 @@ import type { Lang } from "@/lib/lang";
 import { sideWord } from "@/lib/objects";
 import { PLAY, sentenceOf } from "@/lib/play-text";
 import { readActive } from "@/lib/round";
-import { bisectWords, measures } from "@/lib/session";
+import { bisectWords, measures, unsaved, worthKeeping } from "@/lib/session";
 import { shareFlower } from "@/lib/share-flower";
 import type { SessionCard, SessionJson } from "@/lib/types";
+import { XR } from "@/lib/xr-text";
 import type { Comfort } from "../../../../../../Assets/Scripts/Core/PurnaTypes";
 import { SaveCard } from "./save-card";
 
-export function Result({ session, comfort, step, lang, known, calm, onAgain, things, checkBefore, table, replay, missed, note, also, alsoSays }: {
+export function Result({ session, comfort, step, lang, known, calm, onAgain, things, checkBefore, table, replay, missed, note, onTried }: {
   session: SessionJson; comfort: Comfort | null; step: "more" | "fewer" | null; lang: Lang;
   /** The name on the family page this device has. */
   known?: string; calm: boolean; onAgain: () => void;
@@ -29,14 +31,19 @@ export function Result({ session, comfort, step, lang, known, calm, onAgain, thi
   checkBefore?: SessionCard | null;
   /** The search, drawn on the table; none when the therapist asked for one plain line. `replay` plays it back. */
   table: ReactNode | null; replay?: () => void; missed: boolean; note?: ReactNode;
-  /** The rounds before this one in the same sitting, to save with it, and the words that say so. */
-  also?: SessionJson[]; alsoSays?: string;
+  /** It was somebody else's try: a round the therapist chose goes on waiting. */
+  onTried?: () => void;
 }) {
   const t = PLAY[lang], n = session.near, right = session.settings.side === "R";
   const simple = session.settings.feedback === "simple", petals = flowerOf(session), sentence = sentenceOf(t, session);
-  // Nothing found has no flower to keep or send. Stopped by themselves, there's nothing to keep either, except on a page they
-  // already have, where a therapist may want to know.
-  const none = n.leftHits + n.rightHits === 0, keeps = !none || !!known || n.endedBy !== "finish";
+  // Nothing found has no flower to keep or send.
+  const none = n.leftHits + n.rightHits === 0;
+  // The rounds before it that aren't saved yet go with it. When this one has nothing to keep, or was somebody else's, the card
+  // is about those alone.
+  const [toKeep, setToKeep] = useState(() => { const before = unsaved(!!known).filter((s) => s.sessionId !== session.sessionId); return worthKeeping(session, !!known) ? [session, ...before] : before; });
+  const [keep, ...also] = toKeep, first = useRef(keep);
+  useEffect(() => { if (keep !== first.current) document.getElementById("save-h")?.focus({ preventScroll: true }); }, [keep]);
+  const tried = () => { onTried?.(); setToKeep((l) => (l.length > 1 ? l.slice(1) : l)); };
   const [sent, setSent] = useState(false);
   const share = async () => { setSent((await shareFlower(petals, sentence, fmtDate(session.startedAt, { weekday: "long", day: "numeric", month: "long" }, lang), STRINGS[lang].round.notTest, t.shareLine(known ?? null))) === "saved"); };
   return (
@@ -61,9 +68,9 @@ export function Result({ session, comfort, step, lang, known, calm, onAgain, thi
           {comfort === "dizzy" && <Alert variant="danger">{t.dizzyB}</Alert>}
           {readActive() >= 600 && comfort !== "dizzy" && <Alert id="break-due">{t.rest}</Alert>}
           {note}
+          {keep && <SaveCard key={keep.sessionId} session={keep} t={t} h={keep !== session ? t.unsaved(toKeep.length) : none ? t.saveRound : undefined} known={known} also={also} alsoSays={XR[lang].also(also.length)} onTried={tried} />}
           {comfort !== "dizzy" && <Button id="play-again" size="xl" variant="night" onClick={onAgain}><RotateCcw className="!size-5" />{checkBefore !== undefined ? t.check.usual : t.again}</Button>}
           {comfort !== "dizzy" && things}
-          {keeps && <SaveCard key={session.sessionId} session={session} t={t} h={none ? t.saveRound : undefined} known={known} also={also} alsoSays={alsoSays} />}
           {!none && <Button id="play-share" size="lg" variant="night" onClick={() => void share()}><Send />{t.share}</Button>}
           <p role="status" className="m-0 text-[16px] text-night-muted empty:hidden">{sent && t.shared}</p>
         </div>

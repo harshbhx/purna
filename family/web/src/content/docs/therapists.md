@@ -35,7 +35,7 @@ Purna is practice between your visits, for someone with spatial neglect you're a
 
 ## Choosing the next round
 
-Purna suggests one by a simple rule. Two rounds in a row with everything found and no hints go up a step. Under half of the missed side found, with three or more hints, goes down one. A tired round stays where it was, and a dizzy one goes back to Easy.
+Purna suggests one by a simple rule. Two rounds in a row with everything found and no hints go up a step. Under half of the missed side found, with three or more hints, goes down one. After a Dense round that was too much, it goes back to the level from before. A tired round stays where it was, and a dizzy one goes back to Easy.
 
 You can choose instead: the level, the wait before a hint (4, 6 or 10 seconds) and whether it follows their pace, how the hint arrives, how loud the bell is, what they see at the end, and the side. Your choice is used once, for their next round. The family can still play the usual one.
 
@@ -79,7 +79,7 @@ The list holds the links themselves. On a computer that others use, press **Forg
 
 It answers in the order you'd ask.
 
-- **Has it changed?** The first rounds beside the latest, as flowers, and one sentence. It only says *more* or *less* when chance alone would do that less than 1 time in 20, on two days running, and only from rounds at the same level. [How that's worked out](measures.md#when-purna-says-more-or-less).
+- **Has it changed?** The first rounds beside the latest, as flowers, and one sentence. It only says *more* or *less* when chance alone would do that less than 1 time in 20, on two days running, and only from rounds played the same way as the latest: the same level, side, device, size of things and kind of hint. [How that's worked out](measures.md#when-purna-says-more-or-less).
 - **What the rounds show.** Each finding comes from one rule you can open and check, and leads to the search it came from. Findings about change follow the same rule as the sentence above them. None of them is a diagnosis.
 - **The search, then and now.** Two rounds on their tables, played back on one clock: the path in order, what was missed, the broken ones touched, the hints. The same is there in words.
 - **Over time.** Both sides, how the ones on the missed side were found, the hints, how it felt, the Centre of Cancellation, where they faced, and the pace. The band is their usual change. You can leave out the rounds that felt tired or dizzy.
