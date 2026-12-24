@@ -214,6 +214,7 @@ describe("The other public pages", () => {
     expect(days).toEqual([...days].sort().reverse());
     show(<Updates />);
     for (const u of UPDATES) expect(screen.getByRole("heading", { level: 2, name: u.title })).toBeTruthy();
+    for (const { link } of UPDATES) if (link) expect(screen.getAllByRole("link", { name: link.words }).map((a) => a.getAttribute("href"))).toContain(link.href);
   });
 
   it("brand: files to download, and words that promise nothing Purna can't keep", () => {

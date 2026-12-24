@@ -13,6 +13,7 @@ export function Updates() {
         <p className="m-0 text-[19px]"><time dateTime={now.day}>{now.when}</time></p>
         <h2 className="display m-0 mt-2 max-w-[18ch] text-[clamp(36px,4.8vw,64px)]">{now.title}</h2>
         <ul className="m-0 mt-9 grid list-none gap-x-14 gap-y-7 p-0 md:grid-cols-2">{now.items.map((x) => <li key={x.t}><b className="block text-[21px] font-semibold">{x.t}</b><span className="mt-1 block max-w-[48ch] text-[18px] text-muted-foreground">{x.b}</span></li>)}</ul>
+        {now.link && <p className="m-0 mt-9 text-[20px]"><a href={now.link.href}>{now.link.words}</a></p>}
       </Panel>
       <Section>
         <ol className="m-0 list-none p-0">
