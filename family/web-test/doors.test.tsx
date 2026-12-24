@@ -24,9 +24,11 @@ interface Page { name: string; rounds: SessionJson[]; notes: Note[] }
 let pages: Map<string, Page>, links: Map<string, string>, asked: string[];
 /** The next answer to one of these gets lost, after it was done; and these get none at all. */
 let lose: RegExp | null, mute: RegExp | null;
+/** A server from before 25 December 2026: it chooses the key itself, whatever it's sent. */
+let old: boolean;
 beforeEach(() => {
   setReducedMotion(true); localStorage.clear(); sessionStorage.clear(); clearKey(); dropInvite(); history.replaceState(null, "", "/family");
-  pages = new Map(); links = new Map(); asked = []; lose = mute = null;
+  pages = new Map(); links = new Map(); asked = []; lose = mute = null; old = false;
   const glasses = new Map<string, { code: string; key?: string; rounds: SessionJson[] }>();
   const answer = (what: string, auth: string, b: any): Response => {
     const mine = pages.get(auth), theirs = pages.get(links.get(auth) ?? "");
@@ -43,7 +45,7 @@ beforeEach(() => {
       const g = [...glasses.values()].find((x) => x.code.replace(" ", "") === String(b.code).replace(/\s/g, "").toUpperCase());
       if (!g) return refusal("No such code.", 404, "unknown_code");
       if (g.key) return g.key === b.key ? json({ familyKey: g.key, patient: { name: pages.get(g.key)!.name } }) : refusal("Already paired. Ask your family for the invite link.", 409, "already_paired");
-      g.key = b.key as string;
+      g.key = old ? `old${pages.size}`.padEnd(43, "x") : (b.key as string);
       pages.set(g.key, { name: b.name, rounds: g.rounds, notes: [] });
       return json({ familyKey: g.key, patient: { name: b.name } });
     }
@@ -95,6 +97,16 @@ describe("a page that was made, and the answer got lost", () => {
     await Promise.all([sendUnsent(), other.sendUnsent()]);
     expect(all()).toEqual([["Papa", 1]]);
     expect([pages.has(getKey()!), readUnsent()]).toEqual([true, []]);
+  });
+
+  it("begins again where an older server chose another key, in the minutes of an update: nobody is stuck", async () => {
+    old = true;
+    keepUnsent([round("a")], "Papa");
+    lose = /pair/;
+    await sendUnsent();
+    expect([getKey(), readUnsent().length]).toEqual([null, 1]);
+    await sendUnsent();
+    expect([pages.get(getKey()!)?.rounds.length, readUnsent()]).toEqual([1, []]);
   });
 
   it("opens with the code of the glasses when it's pressed again, or by itself the next time Purna is opened here", async () => {
