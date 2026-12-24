@@ -280,7 +280,7 @@ export const play: PlayText = {
   goes: "Va al servidor de Purna, quizá en otro país. Guárdala solo si quien hizo la ronda está de acuerdo.", goesMore: "Privacidad",
   unsaved: (n) => (n === 1 ? "Hay una ronda sin guardar." : `Hay ${n} rondas sin guardar.`),
   minutes: (n) => `${n} ${plural(n, "minuto", "minutos")} hoy. Purna propone unos diez, la mayoría de los días.`, firstDay: "Para un primer día, con una ronda basta.", enough: "Por hoy es suficiente",
-  next: { h: "¿Cuándo es la próxima?", at: "Mañana a las", other: "Otro día" },
+  next: { h: "¿Cuándo es la próxima?", at: "Mañana a las", other: "Otro día", google: "Se abre Google Calendar, ya relleno. Google recibe la hora, nunca un nombre ni un resultado." },
   whose: (n) => `¿Esta ronda es de ${n}?`, trying: "No, solo estaba probando", leftOut: (n) => `No se guarda en la página de ${n}.`,
   slip: "Me equivoqué de botón",
 };
