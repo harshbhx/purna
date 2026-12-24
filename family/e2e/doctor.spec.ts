@@ -12,7 +12,7 @@ async function share(request: APIRequestContext, name: string): Promise<string> 
 }
 const who = (page: Page, name: string) => expect(page.getByRole("heading", { level: 1, name: `${name}: Purna practice` })).toBeVisible();
 
-test("stopping a link ends it at once for the doctor", async ({ page, browser, request }) => {
+test("a link gets another month, and stopping it ends it at once for the doctor", async ({ page, browser, request }) => {
   const key = await pairFamily(request, "Dada");
   await page.goto(`/join#k=${key}`);
   // What they noticed today goes along with the rounds.
@@ -25,8 +25,8 @@ test("stopping a link ends it at once for the doctor", async ({ page, browser, r
   const problems = watchConsole(doctor, [/status of 410/]);
   await doctor.goto(link.pathname + link.hash);
   await who(doctor, "Dada");
-  // The link is valid for 7 days, and the page says so.
-  await expect(doctor.getByText(/This link works until/)).toBeVisible();
+  // The link works for a week, and the page says until when.
+  const until = doctor.getByText(/^This link works until/), week = await until.textContent();
   await expect(doctor.locator("#home-notes tr[data-kind=pills]")).toContainText("1 day");
 
   // A note goes back to them.
@@ -37,11 +37,18 @@ test("stopping a link ends it at once for the doctor", async ({ page, browser, r
   await page.reload();
   await expect(page.locator("#notes .note")).toContainText("A round a day is plenty.");
 
+  // A month more, and the therapist goes on with the link they have.
+  await page.getByRole("button", { name: "One more month" }).click();
+  await expect(page.getByText(/^It works until .* now\. The therapist can use the link they have\.$/)).toBeVisible();
+  await doctor.reload();
+  await who(doctor, "Dada");
+  expect(await until.textContent()).not.toBe(week);
+
   await page.getByRole("button", { name: "Stop", exact: true }).click();
   await expect(page.getByText("Stopped. That link no longer works.")).toBeVisible();
 
   await doctor.reload();
-  await expect(doctor.getByRole("alert")).toHaveText("This link has expired. Ask the family for a new one.");
+  await expect(doctor.getByRole("alert")).toHaveText("This link has stopped working.");
   await expect(doctor.locator("#table")).toHaveCount(0);
   // The name stays on the list, so next week's link has somewhere to go.
   await expect(doctor.getByRole("heading", { level: 1 })).toHaveText("Dada");

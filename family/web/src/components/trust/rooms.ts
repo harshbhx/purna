@@ -11,7 +11,7 @@ export interface Stop { step?: number; says: string; glyph?: Glyph }
 export interface Thing { id: string; name: string; glyph: Glyph; line: string; rooms: Record<Room, Stop>; doors: Partial<Record<Door, string>> }
 
 export const ROOMS: { id: Room; name: string }[] = [{ id: "device", name: "This device" }, { id: "cloud", name: "Cloudflare" }, { id: "family", name: "The family" }, { id: "therapist", name: "The therapist" }];
-export const DOORS: Record<Door, string> = { save: "Save", key: "Family’s key", link: "7-day link" };
+export const DOORS: Record<Door, string> = { save: "Save", key: "Family’s key", link: "Therapist’s link" };
 const NEVER = { says: "Never gets here." }, NOTHING = { says: "Nothing here." };
 
 export const THINGS: Thing[] = [
@@ -78,7 +78,7 @@ export const KEPT: { what: string; where: string; until: string }[] = [
   { what: "A family’s rounds, the name on their page, what they noticed and the therapist’s notes", where: "The database", until: "The family presses **Delete everything**" },
   { what: "The next round, when the therapist chose one", where: "The database", until: "It has been played and saved" },
   { what: "A round from glasses nobody linked to a page", where: "The database", until: "30 days have passed" },
-  { what: "A therapist’s link", where: "The database keeps its fingerprint, the therapist’s browser the link", until: "It works for 7 days, or until it’s stopped. Its record goes 30 days after the day it was due to end" },
+  { what: "A therapist’s link", where: "The database keeps its fingerprint, the therapist’s browser the link", until: "It works for a week, a month or three, as the family chose, or until they stop it. Its record goes 30 days after the day it was due to end" },
   { what: "An email address, for “tell me when it’s ready”", where: "The database, linked to nothing else", until: "The one email is sent, or two years have passed" },
   { what: "Requests to the API, with the IP address they came from", where: "Cloudflare’s log", until: "7 days have passed, at most" },
   { what: "What the database looked like before", where: "Cloudflare’s own history of it", until: "30 days have passed, at most" },

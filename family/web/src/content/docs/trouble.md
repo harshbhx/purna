@@ -52,7 +52,7 @@ Most trouble with Purna has a short answer, and it's probably here. If it isn't,
 
 ## The therapist's link
 
-**It says it has expired.** Links stop after 7 days, or when somebody stops them. Make a new one under **Therapist**. Everything they wrote is still on your page.
+**It says it has stopped working.** A link stops on the day you chose, or when somebody stops it. Under **Therapist**, press **Let it work again**, and they can use the link they have. That works for 30 days after it ran out. If somebody stopped it, make a new one. Everything they wrote is still on your page.
 
 **They can't open it.** The whole link has to arrive, up to the last letter. If a message app cut it, send it another way, or let them scan the code at the appointment.
 

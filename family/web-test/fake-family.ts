@@ -37,6 +37,7 @@ export function fakeServer(me: () => Me, rounds: SessionJson[] = [], over: Parti
     "PUT /me/noticed": (c) => json(c.body),
     "POST /me/shares": () => json({ id: "sh_1", token: TOKEN, expiresAt: new Date(Date.now() + 7 * 86400000).toISOString() }, 201),
     "DELETE /me/shares/sh_1": () => new Response(null, { status: 204 }),
+    "PATCH /me/shares/sh_1": (c) => json({ id: "sh_1", expiresAt: new Date(Date.now() + c.body.days * 86400000).toISOString() }),
     "POST /me/import": () => json({ sessionId: "s1" }, 201),
     "DELETE /me": (c) => (c.body.confirm === "Nani" ? new Response(null, { status: 204 }) : refusal("Type the name exactly as shown.")),
     ...over,

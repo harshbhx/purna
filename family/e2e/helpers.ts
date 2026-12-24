@@ -49,7 +49,7 @@ export async function familyTab(page: Page, name: "Today" | "Rounds" | "Therapis
   await expect(page.locator("#tab-h")).toBeFocused();
 }
 
-/** Makes the therapist's 7-day link on the family's page, as the family would; returns it. */
+/** Makes the therapist's link on the family's page, as the family would, for a week; returns it. */
 export async function therapistLink(page: Page): Promise<URL> {
   await familyTab(page, "Therapist");
   await page.getByRole("button", { name: "Make a link" }).click();

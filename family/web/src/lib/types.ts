@@ -59,5 +59,5 @@ export const NOTICED = ["plate", "bumped", "person", "dressing", "reading", "pil
 export type NoticedKind = (typeof NOTICED)[number];
 /** One of the family's own calendar days (YYYY-MM-DD) and what they noticed then. */
 export interface NoticedDay { day: string; kinds: NoticedKind[] }
-export interface Me { patient: { name: string; createdAt?: string }; sessions: SessionCard[]; notes: Note[]; shares: Share[]; plan?: Plan | null; /** The last 90 days, newest first. */ noticed?: NoticedDay[] }
+export interface Me { patient: { name: string; createdAt?: string }; sessions: SessionCard[]; notes: Note[]; shares: Share[]; /** Links that ran out in the last 30 days, and can be made to work again. */ ended?: Share[]; plan?: Plan | null; /** The last 90 days, newest first. */ noticed?: NoticedDay[] }
 export interface DoctorData { patient: { name: string }; expiresAt: string; sessions: SessionJson[]; notes: Note[]; plan?: Plan | null; /** The last 90 days, newest first. */ noticed?: NoticedDay[] }

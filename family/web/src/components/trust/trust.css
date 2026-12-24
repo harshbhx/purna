@@ -78,7 +78,7 @@
   .tr-room[data-room="cloud"] .tr-words { max-width: min(34ch, 100% - 34px); padding-bottom: 0; }
   .tr-furniture { width: 178px; }
   .tr-room[data-room="device"] .tr-furniture { align-self: center; width: min(100%, 300px); margin-bottom: 56px; }
-  .tr-room[data-room="cloud"] .tr-furniture { align-self: center; width: min(100% - 44px, 290px); margin-bottom: 82px; }
+  .tr-room[data-room="cloud"] .tr-furniture { align-self: flex-start; width: min(100% - 58px, 274px); margin-bottom: 82px; }
   /* The walls between the rooms stand upright now, and so do their doors: clear of the words, and of what they swing past. */
   .tr-door { top: 60%; right: auto; left: calc(-1 * var(--w)); width: var(--w); height: var(--gap); }
   .tr-room[data-room="cloud"] .tr-door:not(.tr-harsh) { top: 42%; }

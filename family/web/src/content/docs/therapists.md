@@ -67,7 +67,7 @@ Each check is drawn as a row of twenty dots, from the far left of the table to t
 
 ## Your people
 
-A family's link opens one person's page, for 7 days. You don't need an account.
+A family's link opens one person's page, for a week, a month or three months: they choose. You don't need an account. If you'll see them again after it stops, ask them to press **One more month** on their page, under **Therapist**. You keep the link you have, even when it had already run out.
 
 Every link you open joins **Your people**, a list that only this browser keeps, so several families stand side by side, each with the one thing worth knowing first: a dizzy round, a week without practice, a link that stops tomorrow. When a family sends a new link, it takes the old one's place. You can give someone another name for yourself, and only you will see it.
 

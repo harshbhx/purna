@@ -36,7 +36,7 @@ function Row({ who, on, big, onOpen, onEdit }: { who: Listed; on: boolean; big: 
         <span className={cn("shrink-0", big ? "size-15" : "size-12", !s && "opacity-60")}><Flower petals={s ? flowerOf(s) : BUD} ground="page" /></span>
         <span className="min-w-0 flex-1">
           <span className={cn("block truncate font-semibold", big ? "text-[20px]" : "text-[17.5px]")}>{name}</span>
-          <span className="block text-[15px] leading-snug text-muted-foreground">{s ? `${when(s.startedAt)}, ${formOf(s) ? "a check" : `round ${practiceOf(data!.sessions).length}`}` : p.stopped ? "Ask for a new link" : away ? "Couldn’t be reached just now" : data ? "No rounds yet" : "Opening…"}</span>
+          <span className="block text-[15px] leading-snug text-muted-foreground">{s ? `${when(s.startedAt)}, ${formOf(s) ? "a check" : `round ${practiceOf(data!.sessions).length}`}` : p.stopped ? "The family can let it work again" : away ? "Couldn’t be reached just now" : data ? "No rounds yet" : "Opening…"}</span>
           {signal && <span className={cn("cp-signal", signal.look && "cp-look")}><Icon aria-hidden="true" />{signal.text}</span>}
         </span>
       </button>
@@ -91,7 +91,7 @@ export function Kept({ onForgetAll }: { onForgetAll: () => void }) {
 export function AddDialog({ open, onClose, onOpen }: { open: boolean; onClose: () => void; onOpen: (key: string) => void }) {
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent><DialogHeader><DialogTitle>Open a link</DialogTitle><DialogDescription>A family makes one on their own page. It works for 7 days, and they can stop it at any time.</DialogDescription></DialogHeader><OpenLink focus onOpen={(k) => { onClose(); onOpen(k); }} /></DialogContent>
+      <DialogContent><DialogHeader><DialogTitle>Open a link</DialogTitle><DialogDescription>A family makes one on their own page. They choose how long it works, and can stop it at any time.</DialogDescription></DialogHeader><OpenLink focus onOpen={(k) => { onClose(); onOpen(k); }} /></DialogContent>
     </Dialog>
   );
 }

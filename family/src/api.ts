@@ -264,10 +264,11 @@ async function getMe(p: PatientRow, env: Env): Promise<Response> {
        FROM sessions WHERE patient_id = ? ORDER BY started_at DESC LIMIT ${MAX_SESSIONS_LISTED}`,
     ).bind(p.id),
     env.DB.prepare("SELECT id, text, created_at FROM notes WHERE patient_id = ? ORDER BY created_at DESC LIMIT 100").bind(p.id),
-    env.DB.prepare("SELECT id, expires_at, created_at FROM shares WHERE patient_id = ? AND revoked = 0 AND expires_at > ? ORDER BY created_at DESC").bind(p.id, now),
+    env.DB.prepare("SELECT id, expires_at, created_at FROM shares WHERE patient_id = ? AND revoked = 0 ORDER BY created_at DESC").bind(p.id),
     noticedLately(env, p.id, now),
   ]);
   const plan = await activePlan(env, p.id);
+  const links = (shares.results as { id: string; expires_at: number; created_at: number }[]).map((s) => ({ id: s.id, expiresAt: new Date(s.expires_at).toISOString(), createdAt: new Date(s.created_at).toISOString() }));
   return json(200, {
     patient: { name: p.name, createdAt: new Date(p.created_at).toISOString() },
     plan,
@@ -277,11 +278,9 @@ async function getMe(p: PatientRow, env: Env): Promise<Response> {
       text: n.text,
       createdAt: new Date(n.created_at).toISOString(),
     })),
-    shares: (shares.results as { id: string; expires_at: number; created_at: number }[]).map((s) => ({
-      id: s.id,
-      expiresAt: new Date(s.expires_at).toISOString(),
-      createdAt: new Date(s.created_at).toISOString(),
-    })),
+    shares: links.filter((s) => Date.parse(s.expiresAt) > now),
+    // Ran out, but not stopped: these can be made to work again until the daily clean-up takes them, 30 days later.
+    ended: links.filter((s) => Date.parse(s.expiresAt) <= now),
     noticed: byDay(noticed.results as unknown as NoticedRow[]),
   });
 }
@@ -334,12 +333,18 @@ async function postImport(p: PatientRow, req: Request, env: Env): Promise<Respon
   return json(201, { sessionId: session.sessionId });
 }
 
-async function postShare(p: PatientRow, req: Request, env: Env): Promise<Response> {
-  const body = await readJson(req);
-  const days = body.days === undefined ? 7 : body.days;
-  if (typeof days !== "number" || !Number.isInteger(days) || days < 1 || days > 14) {
-    throw new HttpError(400, "bad_days", "days must be a whole number from 1 to 14.");
+/** How long a therapist's link may work from now: a week unless the family says otherwise, three months at most. */
+const LINK_DAYS = 7, LINK_DAYS_MAX = 90;
+function linkDays(days: unknown): number {
+  if (days === undefined) return LINK_DAYS;
+  if (typeof days !== "number" || !Number.isInteger(days) || days < 1 || days > LINK_DAYS_MAX) {
+    throw new HttpError(400, "bad_days", `days must be a whole number from 1 to ${LINK_DAYS_MAX}.`);
   }
+  return days;
+}
+
+async function postShare(p: PatientRow, req: Request, env: Env): Promise<Response> {
+  const days = linkDays((await readJson(req)).days);
   const token = newSecret();
   const id = newId("sh");
   const now = Date.now();
@@ -348,6 +353,14 @@ async function postShare(p: PatientRow, req: Request, env: Env): Promise<Respons
     .bind(id, p.id, await sha256(token), expiresAt, now)
     .run();
   return json(201, { id, token, expiresAt: new Date(expiresAt).toISOString() });
+}
+
+/** The same link works until so many days from now. One that has run out works again; one the family stopped never does. */
+async function patchShare(p: PatientRow, id: string, req: Request, env: Env): Promise<Response> {
+  const expiresAt = Date.now() + linkDays((await readJson(req)).days) * DAY_MS;
+  const r = await env.DB.prepare("UPDATE shares SET expires_at = ? WHERE id = ? AND patient_id = ? AND revoked = 0").bind(expiresAt, id, p.id).run();
+  if (r.meta.changes !== 1) throw new HttpError(404, "not_found", "That link was stopped. Make a new one.");
+  return json(200, { id, expiresAt: new Date(expiresAt).toISOString() });
 }
 
 async function deleteShare(p: PatientRow, id: string, env: Env): Promise<Response> {
@@ -387,7 +400,7 @@ async function doctor(req: Request, env: Env): Promise<{ share: { id: string; ex
     .bind(await sha256(token))
     .first<{ share_id: string; expires_at: number; revoked: number; id: string; name: string; created_at: number }>();
   if (!row || row.revoked || row.expires_at <= Date.now()) {
-    throw new HttpError(410, "expired", "This link has expired. Ask the family for a new one.");
+    throw new HttpError(410, "expired", "This link has stopped working. The family can let it work again on their page, under Therapist, or send you a new one.");
   }
   return { share: { id: row.share_id, expires_at: row.expires_at }, patient: { id: row.id, name: row.name, created_at: row.created_at } };
 }
@@ -641,6 +654,11 @@ export async function handleApi(req: Request, env: Env): Promise<Response> {
     }
     let mm = /^\/api\/v1\/me\/shares\/([A-Za-z0-9_-]{1,40})$/.exec(path);
     if (mm && m === "DELETE") return await deleteShare(await family(req, env), mm[1], env);
+    if (mm && m === "PATCH") {
+      const p = await family(req, env);
+      await enforce(env.NOTE_LIMIT, `share:${p.id}`);
+      return await patchShare(p, mm[1], req, env);
+    }
     mm = /^\/api\/v1\/me\/sessions\/([A-Za-z0-9_-]{1,64})$/.exec(path);
     if (mm && m === "GET") return await getMySession(await family(req, env), mm[1], env);
 

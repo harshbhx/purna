@@ -1,6 +1,7 @@
-// The therapist: a link for them, what they've written back, and good questions to take to the next visit.
+// The therapist: a link for them that works for as long as the family says, what they've written back, and good questions
+// to take to the next visit.
 import { Check, Copy } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Mark } from "@/components/brand/flower";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -29,22 +30,41 @@ export function TherapistTab() {
 }
 
 const linkOf = (token: string) => `${location.origin}/doctor#t=${token}`;
+/** How long a link can work: a week, a month or three. The server takes no more than three months from now. */
+const SPANS = [7, 30, 90] as const, MONTH = 30, MOST = 90;
+type Span = (typeof SPANS)[number];
+const daysLeft = (s: Share, now = Date.now()) => Math.max(0, Math.ceil((Date.parse(s.expiresAt) - now) / 86_400_000));
 
 function LinkBlock() {
-  const words = useT(), t = words.therapist, lang = useLang(), { me, demo, familyKey, shares, setShares, here, keep } = useApp();
-  const [open, setOpen] = useState<string | null>(null), [busy, setBusy] = useState(false), [msg, setMsg] = useState<{ kind: "success" | "danger"; text: string } | null>(null);
-  const links = here.links ?? {}, until = (s: Share) => fmtDate(s.expiresAt, { weekday: "long", day: "numeric", month: "long" }, lang);
+  const words = useT(), t = words.therapist, lang = useLang(), { me, demo, familyKey, shares, setShares, ended, setEnded, here, keep } = useApp();
+  const [open, setOpen] = useState<string | null>(null), [span, setSpan] = useState<Span>(7), [another, setAnother] = useState(false), [busy, setBusy] = useState(false), [msg, setMsg] = useState<{ kind: "success" | "danger"; text: string } | null>(null);
+  const links = here.links ?? {}, until = (s: Pick<Share, "expiresAt">) => fmtDate(s.expiresAt, { weekday: "long", day: "numeric", month: "long" }, lang);
+  const short = (s: Share) => fmtDate(s.expiresAt, { weekday: "short", day: "numeric", month: "short" }, lang);
+  // What was pressed goes away once a link is there, or once somebody asks for another: the focus goes on to what's new.
+  useEffect(() => { if (open) document.getElementById("link-h")?.focus(); }, [open]);
+  useEffect(() => { if (another) document.querySelector<HTMLInputElement>("#link input:checked")?.focus(); }, [another]);
   // The one being shown: the one just made or asked for, else the newest this device knows the link of.
   const shown = shares.find((s) => s.id === open && links[s.id]) ?? shares.find((s) => links[s.id]);
 
   async function make() {
     setBusy(true);
     try {
-      const r = await api<{ id: string; token: string; expiresAt: string }>("/me/shares", { method: "POST", body: { days: 7 }, auth: familyKey });
+      const r = await api<{ id: string; token: string; expiresAt: string }>("/me/shares", { method: "POST", body: { days: span }, auth: familyKey });
       keep({ links: { ...links, [r.id]: r.token } });
       setShares((s) => [{ id: r.id, expiresAt: r.expiresAt, createdAt: new Date().toISOString() }, ...s]);
       setOpen(r.id);
+      setAnother(false);
       setMsg(null);
+    } catch (e) { setMsg({ kind: "danger", text: (e as Error).message }); } finally { setBusy(false); }
+  }
+  /** The same link, for longer: a month more than it has, or a month from now if it had run out. */
+  async function longer(s: Share) {
+    setBusy(true);
+    try {
+      const r = await api<{ expiresAt: string }>(`/me/shares/${s.id}`, { method: "PATCH", body: { days: Math.min(MOST, daysLeft(s) + MONTH) }, auth: familyKey }), next = { ...s, expiresAt: r.expiresAt };
+      setShares((list) => (list.some((x) => x.id === s.id) ? list.map((x) => (x.id === s.id ? next : x)) : [next, ...list]));
+      setEnded((list) => list.filter((x) => x.id !== s.id));
+      setMsg({ kind: "success", text: t.later(until(next)) });
     } catch (e) { setMsg({ kind: "danger", text: (e as Error).message }); } finally { setBusy(false); }
   }
   async function stop(id: string) {
@@ -56,12 +76,22 @@ function LinkBlock() {
       setMsg({ kind: "success", text: t.stopped });
     } catch (e) { setMsg({ kind: "danger", text: (e as Error).message }); }
   }
+  const howLong = (
+    <fieldset className="m-0 min-w-0 border-0 p-0">
+      <legend className="mb-2.5 p-0 text-[18px] font-semibold">{t.howLong}</legend>
+      <div className="seg seg-big max-sm:grid! max-sm:w-full! max-sm:grid-cols-3">
+        {SPANS.map((d, i) => <label key={d} className="flex"><input type="radio" name="link-days" checked={span === d} onChange={() => setSpan(d)} /><span className="min-h-12! max-sm:w-full max-sm:justify-center max-sm:px-1.5! max-sm:text-center">{t.spans[i]}</span></label>)}
+      </div>
+    </fieldset>
+  );
+  const makeIt = <Button size="xl" disabled={busy} onClick={() => void make()}>{busy ? t.making : t.make}</Button>;
+  const row = "flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border py-2.5 text-[17px] last:border-b-0";
   return (
     <Block on="night" id="link" className="gap-6 lg:col-span-7">
       {shown ? (
         <>
           <div>
-            <BlockH id="link">{t.ready}</BlockH>
+            <BlockH id="link" focus className="scroll-mt-28 outline-none">{t.ready}</BlockH>
             <Small className="mt-2.5 max-w-[54ch] text-[18px]">{t.readyB(until(shown))}</Small>
           </div>
           <SendLink id="share-new" url={linkOf(links[shown.id])} line={t.line(me.patient.name, until(shown))} subject={t.subject(me.patient.name)} copyWord={t.copy} qrWord={t.qr} />
@@ -73,7 +103,7 @@ function LinkBlock() {
             {demo ? (
               <><Small className="max-w-[46ch] text-[18px]">{t.exampleB}</Small><Button asChild size="xl"><a href="/doctor#demo">{t.exampleSee}</a></Button></>
             ) : (
-              <><Button size="xl" disabled={busy} onClick={() => void make()}>{busy ? t.making : t.make}</Button><Small className="text-[18px]">{t.works}</Small></>
+              <>{howLong}{makeIt}<Small className="text-[18px]">{t.works}</Small></>
             )}
           </div>
           <Mark tone="night" className="size-[170px] opacity-90 max-sm:hidden" />
@@ -84,14 +114,28 @@ function LinkBlock() {
           <h3 className="m-0 font-sans text-[18px] font-semibold tracking-normal">{t.linksH}</h3>
           <ul className="m-0 mt-1 list-none p-0">
             {shares.map((s) => (
-              <li key={s.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border py-2.5 text-[17px] last:border-b-0">
-                <span className="mr-auto min-w-0">{t.until(fmtDate(s.expiresAt, { weekday: "short", day: "numeric", month: "short" }, lang))}{!links[s.id] && <span className="block text-night-muted">{t.elsewhere}</span>}</span>
+              <li key={s.id} className={row}>
+                <span className="mr-auto min-w-0">{t.until(short(s))}{!links[s.id] && <span className="block text-night-muted">{t.elsewhere}</span>}</span>
                 {links[s.id] && s !== shown && <Button variant="ghost" className="h-12" onClick={() => setOpen(s.id)}>{t.show}</Button>}
+                {daysLeft(s) + MONTH <= MOST && <Button variant="night" className="h-12" disabled={busy} onClick={() => void longer(s)}>{t.longer}</Button>}
                 <Button variant="night" className="h-12" onClick={() => void stop(s.id)}>{t.stop}</Button>
               </li>
             ))}
           </ul>
-          {shown && <Button variant="link" className="mt-2 h-12 px-0" disabled={busy} onClick={() => void make()}>{busy ? t.making : t.another}</Button>}
+          {shown && (another ? <div className="mt-4 flex flex-col items-start gap-5">{howLong}{makeIt}</div> : <Button variant="link" className="mt-2 h-12 px-0" onClick={() => setAnother(true)}>{t.another}</Button>)}
+        </div>
+      )}
+      {ended.length > 0 && (
+        <div id="share-ended" className="border-t-2 border-border pt-5">
+          <h3 className="m-0 font-sans text-[18px] font-semibold tracking-normal">{t.endedH}</h3>
+          <ul className="m-0 mt-1 list-none p-0">
+            {ended.map((s) => (
+              <li key={s.id} className={row}>
+                <span className="mr-auto min-w-0">{t.endedOn(short(s))}{!links[s.id] && <span className="block text-night-muted">{t.elsewhere}</span>}</span>
+                <Button variant="night" className="h-12" disabled={busy} onClick={() => void longer(s)}>{t.again}</Button>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
       <div id="share-msg" className="empty:hidden">{msg && <Alert variant={msg.kind}>{msg.text}</Alert>}</div>

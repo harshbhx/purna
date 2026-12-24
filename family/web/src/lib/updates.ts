@@ -3,6 +3,15 @@ export interface Update { day: string; when: string; title: string; items: { t: 
 
 export const UPDATES: Update[] = [
   {
+    day: "2026-12-24", when: "24 December 2026", title: "The therapist keeps the link they have",
+    items: [
+      { t: "You choose how long it works.", b: "A week, a month or three months. You can still stop it at any time." },
+      { t: "Another month, with one press.", b: "On your page, under Therapist. Nobody has to send or open a new link." },
+      { t: "It has run out? Let it work again.", b: "For 30 days after the day it stopped by itself. A link that you stopped never works again." },
+    ],
+    link: { href: "/docs/carers#your-familys-page", words: "Your page, tab by tab" },
+  },
+  {
     day: "2026-12-24", when: "24 December 2026", title: "When a headset loses sight of a hand",
     items: [
       { t: "It asks, and the round waits.", b: "“Lift your hand, so the headset can see it.” No hint comes meanwhile and no time runs out, so nothing counts as missed because of a sleeve or a dark room." },

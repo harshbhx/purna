@@ -27,9 +27,11 @@ That has a price: if everybody in the family loses the invite, we can't make a n
 
 ## A therapist's link is a smaller key
 
-It opens one page, to read, to write notes and to choose the next round. It works for 7 days and then stops, or earlier if you stop it. It can't open your invite, delete your rounds, or see any other family.
+It opens one page, to read, to write notes and to choose the next round. It works for a week, a month or three months, whichever you choose, and stops at once if you stop it. It can't open your invite, delete your rounds, or see any other family.
 
-When it's opened, the key moves out of the address bar and onto the therapist's own list, which only that browser keeps. The browser's history can still keep the link itself. So on a computer that other people use, open it in a private window, and press **Forget everyone on this device** before leaving it. Either way, the link stops after 7 days.
+Only you can give a link more time, or let one that ran out work again. One that you stopped never works again.
+
+When it's opened, the key moves out of the address bar and onto the therapist's own list, which only that browser keeps. The browser's history can still keep the link itself. So on a computer that other people use, open it in a private window, and press **Forget everyone on this device** before leaving it. Either way, the link stops on the day you chose.
 
 ## Watching along has six letters
 
