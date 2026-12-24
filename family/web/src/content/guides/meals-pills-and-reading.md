@@ -60,6 +60,7 @@ When the first words of every line go missing, a newspaper turns into nonsense, 
 Other things worth a try:
 
 - A finger or a ruler under the line, moved down one line at a time.
+- Listening. Every guide here can be read aloud: press **Listen** at the top. A line runs down the left side of whatever is being read. You'll only see the button where your device has a voice of its own.
 - Short pieces in large print, in narrow columns.
 - Reading together: you take one paragraph, they take the next.
 - Audiobooks and the radio. They aren't giving up. They're a rest.
