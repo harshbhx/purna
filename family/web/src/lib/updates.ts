@@ -15,7 +15,7 @@ export const UPDATES: Update[] = [
     link: { href: "/docs/trouble", words: "When something isn’t working" },
   },
   {
-    day: "2026-12-24", when: "24 December 2026", title: "Ten minutes that run on by themselves", pic: "sitting",
+    day: "2026-12-25", when: "25 December 2026", title: "Ten minutes that run on by themselves", pic: "sitting",
     items: [
       { t: "The next table sets itself.", b: "After a round Purna asks how it felt, and Fine brings the next one. Eight rounds take 11 presses beside the lamps. They took 24." },
       { t: "The flowers keep themselves.", b: "Once the first round is on somebody’s page, the ones after it go there too." },
