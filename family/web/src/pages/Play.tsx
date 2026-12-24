@@ -774,7 +774,7 @@ export function Play() {
                     {lines.some((l) => l.mark !== null) && <Button id="bisect-undo" variant="night" size="lg" aria-keyshortcuts="Backspace" onClick={undoMark}><Undo2 />Undo last mark</Button>}
                     <Button id="bisect-skip" variant="night" size="lg" onClick={() => engine.current?.finish(now())}>Skip to the table</Button>
                   </div>
-                ) : stage === "task" && enough && <div className="absolute inset-x-[92px] bottom-5 z-20 flex h-[72px] items-center justify-center tiny:inset-x-1.5 tiny:bottom-[68px] tiny:h-12"><Button id="play-enough" size="xl" variant="flame" className="max-w-full px-7" onClick={finish} {...secondFinger(finish)}>{t.check.done}</Button></div>}
+                ) : stage === "task" && enough && <div className="pointer-events-none absolute inset-x-[92px] bottom-5 z-20 flex h-[72px] items-center justify-center tiny:inset-x-1.5 tiny:bottom-[68px] tiny:h-12"><Button id="play-enough" size="xl" variant="flame" className="pointer-events-auto max-w-full px-7" onClick={finish} {...secondFinger(finish)}>{t.check.done}</Button></div>}
                 {stage === "task" && !halving && (["L", "R"] as Side[]).map((s) => {
                   const end = s === "L" ? cx <= -REACH + 0.01 : cx >= REACH - 0.01, bright = lead === s;
                   return (

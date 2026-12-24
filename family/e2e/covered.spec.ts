@@ -76,3 +76,17 @@ test("on a laptop the home page's first line stays under the top bar, with Start
     }
   }
 });
+
+test("on a phone held sideways the lamps beside Done can be pressed: only the button lies over the table", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "it's about a phone");
+  await page.setViewportSize({ width: 653, height: 280 });            // a folded one: the lowest there is
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.clock.install();
+  await keepSettings(page, { view: "drawing", level: "easy" });
+  await page.goto("/play");
+  await page.locator("#play-start").click();
+  await page.clock.runFor(30_000);
+  const done = (await page.locator("#play-enough").boundingBox())!;
+  const under = (x: number) => page.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return e?.closest("#play-table") ? "the table" : e?.closest("button")?.id ?? e?.tagName; }, [x, done.y + done.height / 2]);
+  expect([await under(done.x - 20), await under(done.x + done.width / 2), await under(done.x + done.width + 20)]).toEqual(["the table", "play-enough", "the table"]);
+});
