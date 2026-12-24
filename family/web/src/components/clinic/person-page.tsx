@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { callThem, daysBetween, type Person } from "@/lib/clinic";
+import { starterFor, starters, type Starter } from "@/lib/family-note";
 import { fmtDate } from "@/lib/format";
 import { checksOf, countWords, practiceOf } from "@/lib/checks";
 import { progressNote } from "@/lib/progress-note";
@@ -20,6 +21,7 @@ import { Course } from "./course";
 import { FindingsList } from "./findings-list";
 import { FirstLook } from "./first-look";
 import { HomeNotes } from "./home-notes";
+import { Lately, Reasons } from "./lately";
 import { NextRound, type PlanForm } from "./next-round";
 import { Numbers } from "./numbers";
 import { CopyButton, Part } from "./parts";
@@ -36,7 +38,7 @@ export function PersonPage({ person, data, mode, nobody = false, top, onBack, on
   const ss = data.sessions, name = callThem(person), latest = ss[0], first = ss[ss.length - 1], side = patientSide(ss), noticed = data.noticed ?? [], plan = data.plan ?? null;
   // Practice and checks are read apart: only a check can be laid beside another as it stands.
   const practice = useMemo(() => practiceOf(ss), [ss]), checks = useMemo(() => checksOf(ss), [ss]), start = practice[0] ?? latest;
-  const [show, setShow] = useState(start?.sessionId ?? ""), [compare, setCompare] = useState<string | null>(practice.length > 1 ? practice[practice.length - 1].sessionId : null), [printing, setPrinting] = useState(false), [asked, setAsked] = useState(0);
+  const [show, setShow] = useState(start?.sessionId ?? ""), [compare, setCompare] = useState<string | null>(practice.length > 1 ? practice[practice.length - 1].sessionId : null), [printing, setPrinting] = useState(false), [begin, setBegin] = useState<{ id: Starter["id"]; n: number } | null>(null), [asked, setAsked] = useState(0);
   const parts = PARTS.filter(([id]) => ss.length > 0 || id === "next" || id === "notes"), here = useHere(parts.map(([id]) => id));
   const see = useCallback((round: string, beside?: string | null) => { setShow(round); if (beside !== undefined) setCompare(beside); go("search"); }, []);
   usePrint(printing, () => setPrinting(false));
@@ -73,7 +75,9 @@ export function PersonPage({ person, data, mode, nobody = false, top, onBack, on
           {mode === "here" && <Alert id="here-banner" className="py-3 text-[16px]"><p className="m-0">This page is only on this device. Nothing on it is sent unless the family lets somebody watch a round, and your notes stay here too. {data.copiedAt && <span id="here-copied">It was opened from a file on {fmtDate(data.copiedAt, { day: "numeric", month: "long", year: "numeric" })}, and anyone can change a file. Ask the family before you rely on what came with it. </span>}<a href="/family#therapist">Back to the family’s page</a></p></Alert>}
           {(mode === "example" || nobody) && <Alert id="demo-banner" variant="warn" className="py-3 text-[16px]">{mode === "played" ? "The rounds you played in this browser tab, the way a therapist would see them. Nothing was sent to show this." : "An example: rounds by a simulated player, not a real person. Nothing you do here is saved."}</Alert>}
           {top}
+          {mode !== "played" && <Reasons person={person} data={data} onWrite={(kind) => { setBegin((b) => ({ id: starterFor(kind), n: (b?.n ?? 0) + 1 })); go("notes"); }} onNext={() => go("next")} />}
           <FirstLook sessions={practice} />
+          {ss.length > 0 && mode !== "played" && <div className="mt-3"><Lately data={data} onGo={go} /></div>}
         </div>
 
         {ss.length > 0 && (
@@ -89,7 +93,7 @@ export function PersonPage({ person, data, mode, nobody = false, top, onBack, on
           </>
         )}
         <Part id="next" title="Set the next round"><NextRound sessions={ss} plan={plan} example={mode === "example" || mode === "played"} ask={asked} onSave={actions.savePlan} onClear={actions.clearPlan} /></Part>
-        <Part id="notes" title="Write to the family" lede="They see it on their page, with the date. A short note is plenty."><FamilyNotes notes={data.notes} example={mode === "example" || mode === "played"} onSend={actions.sendNote} onTakeBack={actions.takeBack} /></Part>
+        <Part id="notes" title="Write to the family" lede="They see it on their page, with the date. A short note is plenty."><FamilyNotes notes={data.notes} begin={begin} from={starters(name, data)} example={mode === "example" || mode === "played"} onSend={actions.sendNote} onTakeBack={actions.takeBack} /></Part>
         {ss.length > 0 && (
           <>
             <Part id="take" title="Take it with you"><TakeAway name={name} sessions={ss} plan={plan} noticed={noticed} copiedAt={data.copiedAt} onPrint={() => setPrinting(true)} /></Part>
@@ -103,8 +107,12 @@ export function PersonPage({ person, data, mode, nobody = false, top, onBack, on
   );
 }
 
-function FamilyNotes({ notes, example, onSend, onTakeBack }: { notes: Note[]; example: boolean; onSend: (text: string) => Promise<void>; onTakeBack: (id: string) => Promise<void> }) {
+/** `from`: what there is to write about today, begun for them. `begin`: the one they asked for further up the page. */
+function FamilyNotes({ notes, from, begin, example, onSend, onTakeBack }: { notes: Note[]; from: Starter[]; begin: { id: Starter["id"]; n: number } | null; example: boolean; onSend: (text: string) => Promise<void>; onTakeBack: (id: string) => Promise<void> }) {
   const [text, setText] = useState(""), [msg, setMsg] = useState<{ kind: "success" | "danger"; text: string } | null>(null), [busy, setBusy] = useState(false);
+  // What was typed by hand is never lost: a beginning goes after it, and takes the place of another beginning only.
+  const put = (s: Starter) => { setMsg(null); setText((t) => (!t.trim() || from.some((x) => x.text === t) ? s.text : `${t.trimEnd()}\n\n${s.text}`.slice(0, 1000))); };
+  useEffect(() => { const s = begin && from.find((x) => x.id === begin.id); if (s) put(s); }, [begin?.n]); // eslint-disable-line react-hooks/exhaustive-deps
   const send = async (e: FormEvent) => {
     e.preventDefault();
     if (!text.trim()) return setMsg({ kind: "danger", text: "Write a note first." });
@@ -122,8 +130,9 @@ function FamilyNotes({ notes, example, onSend, onTakeBack }: { notes: Note[]; ex
     <div className="grid items-start gap-x-12 gap-y-8 lg:grid-cols-2">
       <form id="note-form" onSubmit={(e) => void send(e)} className="no-print flex flex-col gap-3">
         <Label htmlFor="note" className="text-[16px]">Add a note for the family</Label>
+        {from.length > 0 && <div id="note-begin" role="group" aria-label="Begin from the rounds" className="flex flex-wrap gap-2">{from.map((s) => <Button key={s.id} type="button" variant="outline" aria-pressed={text === s.text} className="aria-pressed:border-foreground aria-pressed:bg-foreground/8" onClick={() => put(s)}>{s.label}</Button>)}</div>}
         <Textarea id="note" value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} className="min-h-32 bg-background" />
-        <p className="m-0 text-[15px] text-muted-foreground tabular-nums">{text.length ? `${1000 - text.length} characters left. ` : ""}Please leave out anything the family wouldn’t want on a screen at home.</p>
+        <p className="m-0 text-[15px] text-muted-foreground tabular-nums">{text.length ? `${1000 - text.length} characters left. ` : ""}Read it through before you send it. Leave out anything they wouldn’t want on a screen at home, and write in a language they read: Purna doesn’t translate it.</p>
         {msg && <Alert variant={msg.kind}>{msg.text}</Alert>}
         <Button type="submit" size="lg" className="self-start" disabled={busy}>Save note</Button>
         {last && <Button id="note-back" type="button" variant="link" className="self-start px-0" disabled={busy} onClick={() => void takeBack(last)}>Take back my last note, from {fmtDate(last.createdAt, { day: "numeric", month: "long" })}</Button>}

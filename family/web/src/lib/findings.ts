@@ -5,7 +5,7 @@
 // one unlucky round can't make a finding, and they aren't cut-offs from any published test.
 import { answer, changeOf, clearChange, compared, ENOUGH, isFair, soFar, waitOf, type Change } from "./change";
 import { practiceOf } from "./checks";
-import { missingOther, otherToo } from "./clinic";
+import { missingMore, missingOther, otherToo } from "./clinic";
 import { fmtDate, titleCase } from "./format";
 import { playedOn, sessionSide, toCard } from "./session";
 import type { SessionJson } from "./types";
@@ -272,11 +272,14 @@ export function findings(every: SessionJson[]): Finding[] {
 }
 
 /**
- * The first sentence of someone's page. It's `answer` (lib/change.ts), except when that would miss the point: when nearly
- * everything is found on both sides and something else stands out.
+ * The first sentence of someone's page. It's `answer` (lib/change.ts), except when that would miss the point: when more is
+ * suddenly missed, or when nearly everything is found on both sides and something else stands out.
  */
 export function headline(all: SessionJson[]): { line: string; why: string } {
   const newestFirst = practiceOf(all), said = answer(newestFirst), pair = ends(newestFirst);
+  // A step back over a few days, which the rule for the whole time is too slow to see: without this the page would say "no clear
+  // change" right under the reason to look.
+  if (missingMore(newestFirst) && pair?.change.is !== "less") return { line: `Missing more on the ${word(sessionSide(newestFirst[0]))} over the last three days of practice.`, why: "Those days came out lower than the twelve before them, played the same way. By chance alone that happens less than 1 time in 50. It’s too short to say anything about the whole time." };
   if (!pair && compared(newestFirst.map(toCard)).length < ENOUGH) return said;
   const side = sessionSide(newestFirst[0]), share = (ss: SessionJson[], x: Side) => sum(ss.map((s) => hits(s, x))) / Math.max(1, sum(ss.map((s) => total(s, x))));
   // Not only at the start and now: a bad week in between counts too.
