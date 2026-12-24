@@ -41,7 +41,7 @@ export function Updates() {
               {d.list.map((u) => (
                 <li key={u.title} className="border-t-2 border-border lg:first:border-t-0">
                   <details className="group">
-                    <summary className="grid cursor-pointer list-none grid-cols-[92px_minmax(0,1fr)_36px] items-center gap-x-4 rounded-2xl py-4 outline-none focus-visible:outline-3 focus-visible:outline-ring md:grid-cols-[210px_minmax(0,1fr)_36px] md:gap-x-9 md:py-6 [&::-webkit-details-marker]:hidden">
+                    <summary className="grid cursor-pointer list-none grid-cols-[92px_minmax(0,1fr)_36px] items-center gap-x-4 rounded-2xl py-4 tiny:grid-cols-[minmax(0,1fr)_36px] tiny:[&>picture]:hidden outline-none focus-visible:outline-3 focus-visible:outline-ring md:grid-cols-[210px_minmax(0,1fr)_36px] md:gap-x-9 md:py-6 [&::-webkit-details-marker]:hidden">
                       <Pic u={u} className="rounded-xl max-md:aspect-square md:rounded-[22px]" />
                       <span><H3 className="decoration-[3px] underline-offset-[5px] group-hover:underline max-md:!text-[21px] md:!text-[clamp(26px,2.5vw,34px)]">{u.title}</H3><span className="mt-1.5 block text-[18px] leading-snug text-pretty text-muted-foreground group-open:hidden max-md:hidden">{u.items[0].t}</span></span>
                       <Plus />

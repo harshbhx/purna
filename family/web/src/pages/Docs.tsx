@@ -51,8 +51,8 @@ export function Docs() {
         {HELP_GROUPS.map((g) => {
           const big = g.id === "families" || g.id === "therapists", also = ALSO[g.id];
           return (
-            <section key={g.id} aria-labelledby={`${g.id}-h`} className={cn("panel flex flex-col p-7 md:p-10", DOOR[g.id])}>
-              <h2 id={`${g.id}-h`} className={cn("display m-0", big ? "text-[clamp(38px,4.4vw,64px)]" : "text-[clamp(31px,2.9vw,42px)]")}>{g.title}</h2>
+            <section key={g.id} aria-labelledby={`${g.id}-h`} className={cn("panel flex flex-col p-7 md:p-10 tiny:p-4", DOOR[g.id])}>
+              <h2 id={`${g.id}-h`} className={cn("display m-0", big ? "text-[clamp(38px,4.4vw,64px)] tiny:text-[28px]" : "text-[clamp(31px,2.9vw,42px)] tiny:text-[28px]")}>{g.title}</h2>
               <p className="m-0 mt-3 max-w-[40ch] text-[19px] text-pretty leading-[1.4] text-muted-foreground">{g.line}</p>
               <ul className={cn("m-0 mt-auto list-none p-0 pt-9", big && "md:pt-14", g.id === "families" && "grid gap-x-12 sm:grid-cols-2")}>
                 {[...inGroup(g.id).map((p): [string, string] => [p.path, p.menu]), ...(also ? [also] : [])].map(([href, w]) => (

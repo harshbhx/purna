@@ -27,7 +27,7 @@ export function Families() {
         <TwoSides tips={f.help} />
       </section>
       <Section labelledBy="see-h">
-        <div className="grid items-center gap-x-20 gap-y-11 lg:grid-cols-[1.3fr_1fr] lg:grid-rows-[auto_1fr]">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-x-20 gap-y-11 lg:grid-cols-[1.3fr_1fr] lg:grid-rows-[auto_1fr]">
           <div className="lg:self-end"><H2 id="see-h">{f.seeH}</H2><Lede className="mt-5">{f.seeB}</Lede></div>
           {/* On a phone the flower comes first and its explanation after. */}
           <Device kind="phone" src="family" alt={t.show.family.alt} className="mx-auto w-[250px] md:w-[320px] lg:col-start-2 lg:row-span-2 lg:row-start-1" />
@@ -59,7 +59,7 @@ export function Families() {
         <Lede className="mt-4">{f.printB}</Lede>
         <div className="mt-10 grid gap-x-12 gap-y-12 md:mt-12 md:gap-y-14 lg:grid-cols-3">
           {[{ ...f.sheets, href: "/paper", file: undefined, art: <PracticeSheet />, wide: "sm:w-[268px]" }, { ...f.card, href: "/print/fridge-card.pdf", file: true, art: <FridgeCard />, wide: "sm:w-[190px]" }, { ...f.line, href: "/print/starting-line.pdf", file: true, art: <StartingLine />, wide: "sm:w-[190px]" }].map((x) => (
-            <div key={x.href} className="grid grid-cols-[96px_1fr] content-start gap-x-6 gap-y-7 sm:grid-cols-[268px_1fr] sm:items-center sm:gap-x-10 lg:grid-cols-1">
+            <div key={x.href} className="grid grid-cols-[96px_1fr] content-start gap-x-6 gap-y-7 sm:grid-cols-[268px_1fr] sm:items-center sm:gap-x-10 lg:grid-cols-1 tiny:grid-cols-[minmax(0,1fr)]">
               <a href={x.href} download={x.file} tabIndex={-1} aria-hidden="true" className="flex max-w-full items-start max-sm:pt-1 sm:items-end lg:h-[268px]"><span className={`block w-full max-w-full ${x.wide}`}>{x.art}</span></a>
               <div>
                 <H3>{x.t}</H3>

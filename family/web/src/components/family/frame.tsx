@@ -35,8 +35,8 @@ export function Frame({ tab, news, children }: { tab: Tab; /** Something new on 
         className="sr-only z-[60] rounded-full bg-primary px-6 py-3.5 font-semibold text-primary-foreground no-underline focus:not-sr-only focus:fixed focus:top-4 focus:left-4">{site.nav.skip}</a>
       <TellEveryone />
       <header className={cn("no-print sticky top-0 z-40 border-b bg-background transition-colors duration-200", down ? "border-border" : "border-transparent")}>
-        <div className="mx-auto flex h-[68px] max-w-[1280px] items-center gap-2 px-5 md:px-8 lg:h-[84px]">
-          <a href="/" aria-label={site.nav.home} className="shrink-0 rounded-xl py-2 no-underline"><Logo className="h-[32px] lg:h-[38px]" /></a>
+        <div className="mx-auto flex h-[68px] max-w-[1280px] items-center gap-2 px-5 md:px-8 lg:h-[84px] tiny:h-auto tiny:flex-wrap tiny:px-4 tiny:py-1.5">
+          <a href="/" aria-label={site.nav.home} className="shrink-0 rounded-xl py-2 no-underline"><Logo className="h-[32px] lg:h-[38px] tiny:hidden" /><Mark small className="hidden size-9 tiny:block" /></a>
           {demo && <Badge id="demo-badge" variant="warn" className="ml-2 px-3.5 py-1.5 text-[17px] max-[359px]:ml-0 max-[359px]:px-2.5 max-[359px]:text-[15px]">{t.example}</Badge>}
           <nav aria-label={t.yourPage} className="mx-auto hidden items-center gap-1 lg:flex">
             {TABS.map((x) => (

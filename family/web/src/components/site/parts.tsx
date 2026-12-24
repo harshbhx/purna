@@ -38,7 +38,7 @@ export function PageHead({ h, lede, bare = false, className, picture, children }
       {children && <div className="mt-9 flex flex-wrap items-center gap-3">{children}</div>}
     </>
   );
-  if (picture) return <section aria-labelledby="page-h" className="wrap grid items-center gap-x-14 gap-y-12 pt-12 pb-16 md:pt-16 md:pb-24 lg:grid-cols-[1.1fr_1fr]"><div>{words}</div>{picture}</section>;
+  if (picture) return <section aria-labelledby="page-h" className="wrap grid grid-cols-[minmax(0,1fr)] items-center gap-x-14 gap-y-12 pt-12 pb-16 md:pt-16 md:pb-24 lg:grid-cols-[1.1fr_1fr]"><div>{words}</div>{picture}</section>;
   return <section aria-labelledby="page-h" className={cn(!bare && "wrap pt-12 pb-16 md:pt-20 md:pb-24")}>{words}</section>;
 }
 

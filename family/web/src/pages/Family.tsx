@@ -200,7 +200,7 @@ export function Family() {
         <Button asChild size="xl" variant="outline"><a href="#example">{t.code.example}</a></Button>
         <Button size="xl" variant="link" className="px-0 font-normal" onClick={() => document.getElementById("pair-code")?.focus()}>{words.exampleLeave}</Button>
       </PageHead>
-      <Panel id="ways" labelledBy="ways-h" inner="grid gap-x-20 gap-y-11 md:gap-y-14 lg:grid-cols-[1fr_1.08fr] lg:grid-rows-[auto_1fr]">
+      <Panel id="ways" labelledBy="ways-h" inner="grid grid-cols-[minmax(0,1fr)] gap-x-20 gap-y-11 md:gap-y-14 lg:grid-cols-[1fr_1.08fr] lg:grid-rows-[auto_1fr]">
         <div className="flex flex-col gap-11 md:gap-14">
           <h2 id="ways-h" className="display m-0 max-w-[17ch] text-[clamp(32px,3.7vw,50px)] leading-[1.04] text-balance">{t.code.lede}</h2>
           <section aria-labelledby="invited-h">
