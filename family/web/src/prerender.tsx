@@ -3,6 +3,7 @@
 // takes over from there (components/site/site.tsx, mountSite).
 import { StrictMode, type ReactNode } from "react";
 import { renderToString } from "react-dom/server";
+import { Late } from "@/components/site/late";
 import { Safe } from "@/components/site/safe";
 import { SiteProvider } from "@/components/site/site";
 import { GLOSSARY } from "@/data/glossary";
@@ -38,6 +39,8 @@ const PAGES: Record<string, ReactNode> = {
 };
 const html = (page: ReactNode) => renderToString(<StrictMode><SiteProvider><Safe>{page}</Safe></SiteProvider></StrictMode>);
 export const draw = (file: string): string | null => (PAGES[file] ? html(PAGES[file]) : null);
+/** What a page without words of its own shows when its scripts don't come. */
+export const drawLate = (): string => renderToString(<Late />);
 
 const READING = import.meta.glob<Page>("./content/*/*.md", { query: "?page", import: "default", eager: true });
 /** A guide or a help page, by its address: /guides/what-is-spatial-neglect. */

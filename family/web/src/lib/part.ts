@@ -12,11 +12,14 @@ export const part = <P extends object>(get: () => Promise<{ default: ComponentTy
 
 /** Opens the page anew, because a part of it didn't arrive. Every part is asked for here first, in another way than the page asks:
  *  Safari goes on remembering that one failed for as long as the old page is around, and tells the new page so without asking
- *  anybody. While there's no line at all, this page stays: the browser's own would say less. False: a part still can't be had. */
+ *  anybody. One that isn't there is asked for once more past the browser's own memory, because during an update it may have been
+ *  told "not there" for a year (public/_headers). While there's no line at all, this page stays: the browser's own would say less.
+ *  False: a part still can't be had. */
 export async function anew(): Promise<boolean> {
   const late = new AbortController(), enough = setTimeout(() => late.abort(), 30_000);
+  const ask = async (url: string, cache?: RequestCache) => { const r = await fetch(url, { signal: late.signal, cache }); await r.arrayBuffer(); return r.ok; };
   try {
-    await Promise.all([...document.querySelectorAll<HTMLLinkElement>("link[rel=modulepreload]")].map(async (l) => (await fetch(l.href, { signal: late.signal })).arrayBuffer()));
+    await Promise.all([...document.querySelectorAll<HTMLLinkElement>("link[rel=modulepreload]")].map(async (l) => (await ask(l.href)) || ask(l.href, "reload")));
   } catch { return false; } finally { clearTimeout(enough); }
   location.reload();
   return true;

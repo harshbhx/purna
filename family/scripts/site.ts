@@ -14,7 +14,7 @@ export const fontLinks = (out: string) => readdirSync(join(out, "assets")).filte
 
 const TMP = resolve(__dirname, "../.tmp/prerender");
 /** What web/src/prerender.tsx can draw, once site() has built it for Node: a page by its file, a guide or help page by its address. */
-export const drawing = () => import(`${pathToFileURL(join(TMP, "prerender.mjs")).href}?${Date.now()}`) as Promise<{ draw: (file: string) => string | null; drawReading: (path: string) => string }>;
+export const drawing = () => import(`${pathToFileURL(join(TMP, "prerender.mjs")).href}?${Date.now()}`) as Promise<{ draw: (file: string) => string | null; drawLate: () => string; drawReading: (path: string) => string }>;
 export const intoRoot = (html: string, drawn: string) => html.replace('<div id="root"></div>', () => `<div id="root">${drawn}</div>`);
 
 /** `more`: addresses other plugins add (the guides), for the sitemap. */
@@ -39,13 +39,13 @@ export function site(more: () => Address[] = () => []): Plugin {
         configFile: false, root, logLevel: "error", publicDir: false, plugins: [react(), markdown()], resolve: { alias: { "@": resolve(root, "src") } },
         build: { ssr: resolve(root, "src/prerender.tsx"), outDir: TMP, emptyOutDir: true, rollupOptions: { output: { entryFileNames: "prerender.mjs" } } },
       });
-      const { draw } = await drawing(), fonts = fontLinks(out);
+      const { draw, drawLate } = await drawing(), fonts = fontLinks(out);
       for (const p of PAGES) {
         const file = join(out, p.file);
         if (!existsSync(file)) continue;
         let html = readFileSync(file, "utf8").replace("</head>", `  ${fonts}\n</head>`);
         const drawn = p.drawn ? draw(p.file) : null;
-        if (drawn) html = intoRoot(html, drawn);
+        html = drawn ? intoRoot(html, drawn) : html.replace('<div id="root"></div>', (root) => `${root}\n  ${drawLate()}`);
         writeFileSync(file, html);
       }
       writeFileSync(join(out, "sitemap.xml"), sitemap([...PAGES.filter((p) => !p.hidden).map((p) => p.path), ...more()]));
