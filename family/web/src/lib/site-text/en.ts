@@ -8,7 +8,7 @@ export const en: SiteText = {
     lines: ["He left half his plate.", "Turn it round, and he eats the rest.", "You can’t turn the whole world round.", "Practice for the side they miss."],
     sub: "After a stroke, one side of the world can go missing.", is: "Purna is practice for that side.",
     homeSub: "The door, his pills, you: all on the side he misses.",
-    ready: "A few minutes a day, on the phone, tablet or laptop you already have. Free.",
+    ready: "About ten minutes, most days, on the phone, tablet or laptop you already have. Free.",
     honest: "A practice tool, not a medical device. First pilot in preparation.",
     turn: "Turn the plate", start: "Start a round", startXr: "Start in this headset", therapist: "I’m a therapist",
     picture: "A dinner plate seen from above. The food on its right half has been eaten, down the middle. The rice, peas and carrots on the left half haven’t been touched.",

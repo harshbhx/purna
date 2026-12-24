@@ -8,7 +8,7 @@ export const pt: SiteText = {
     lines: ["Ele deixou meio prato.", "Gire o prato, e ele come o resto.", "Não dá para girar o mundo inteiro.", "Prática para o lado que escapa."],
     sub: "Depois de um AVC, ou derrame, um lado do mundo pode sumir.", is: "Purna é prática para esse lado.",
     homeSub: "A porta, os remédios, você: está tudo do lado que escapa.",
-    ready: "Alguns minutos por dia, no celular, tablet ou notebook que você já tem. De graça.",
+    ready: "Uns dez minutos, na maioria dos dias, no celular, tablet ou notebook que você já tem. De graça.",
     honest: "Uma ferramenta de prática, não um dispositivo médico. Primeiro teste piloto em preparação.",
     turn: "Girar o prato", start: "Começar", startXr: "Começar neste headset", therapist: "Sou terapeuta",
     picture: "Um prato de comida visto de cima. A metade direita já foi comida, certinho até o meio. O arroz, as ervilhas e as cenouras da metade esquerda continuam intactos.",
