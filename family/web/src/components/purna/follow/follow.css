@@ -1,0 +1,15 @@
+/* The warm-up (stage.tsx). Things are slid along by their transform alone, once a frame; everything here only fades. */
+.fl-thing { position: absolute; left: 0; top: 0; will-change: transform; pointer-events: none; }
+.fl-thing > span, .fl-body > * { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+/* It comes up over two seconds, and it's as wide as the thing again on every side: nobody has to guess which one it is. */
+.fl-glow { opacity: var(--glow, 0); background: radial-gradient(closest-side, rgb(255 214 120) 0 34%, rgb(255 177 26 / .82) 50%, rgb(255 177 26 / .3) 70%, transparent); transform: scale(1.35); }
+.fl-shade { background: radial-gradient(50% 24% at 50% 68%, rgb(12 4 10 / .62), transparent); }
+.fl-lit { opacity: 0; transition: opacity .3s ease-out; }
+[data-touched] .fl-lit { opacity: 1; }
+[data-touched] .fl-glow { opacity: .85; transition: opacity .3s ease-out; }
+/* Look to pick: how far the hold has got. */
+.fl-hold { border-radius: 50%; transform: scale(.86); background: conic-gradient(#fff calc(var(--hold, 0) * 1turn), transparent 0); mask: radial-gradient(closest-side, transparent 93%, #000 94%); opacity: 0; }
+[data-held] .fl-hold { opacity: .95; }
+@keyframes fl-rock { 0%, 100% { rotate: 0deg; } 20% { rotate: 7deg; } 50% { rotate: -5deg; } 78% { rotate: 2deg; } }
+.fl-body[data-rocks] { transform-origin: 50% 70%; animation: fl-rock .7s ease-in-out; }
+@media (prefers-reduced-motion: reduce) { .fl-body[data-rocks] { animation: none; } }

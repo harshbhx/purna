@@ -10,6 +10,7 @@ import { OBJECTS, sideWord } from "@/lib/objects";
 import { USUAL, type PlaySettings } from "@/lib/play-settings";
 import { BELL_WORDS, CUE_WORDS } from "@/lib/session";
 import { DWELL_S } from "../../../../../../Assets/Scripts/Core/PurnaTypes";
+import { FollowSwitch } from "@/components/purna/follow/follow-switch";
 import { Things } from "./table-dock";
 import { soundCheckWords, type SoundCheckResult } from "../../../../../../Assets/Scripts/Core/SoundCheck";
 
@@ -84,6 +85,7 @@ export function SettingsSheet({ open, onOpenChange, value, onChange, live = fals
             <h3 className="m-0 text-[20px]">The round</h3>
             {Pick({ k: "side", title: "Which side gets missed?", help: "Left after a stroke on the right side of the brain, which is more common; right after a stroke on the left side. Hints come from this side.", options: [["L", "Left"], ["R", "Right"]] })}
             {Pick({ k: "level", title: "How much to find", help: "Automatic starts at Easy. Two rounds with everything found and no hints go up a step; a hard round goes down one.", options: [["auto", "Automatic"], ["easy", "Easy"], ["standard", "Standard"], ["hard", "Hard"], ["dense", "Dense"]] })}
+            {!headset && <FollowSwitch value={value} onChange={onChange} />}
             {!headset && <Tick k="practice" id="opt-practice" title="Practise with three first.">One whole {ob.one}, and one broken on each side, to learn the rule. Turns itself off once done.</Tick>}
             <Tick k="simple" id="opt-simple" title="One plain line at the end.">With severe neglect, the {sw} of the replay may be missed too. The therapist still gets every number.</Tick>
           </div>

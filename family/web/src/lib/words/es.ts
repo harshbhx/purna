@@ -253,6 +253,11 @@ export const play: PlayText = {
     missing: "Aquí no hay ninguna cámara. Con las flechas funciona igual de bien.", failed: "La cámara no se encendió. Con las flechas funciona igual de bien.",
     first: "Enciende todas las lámparas enteras. Gira la cabeza para mirar alrededor.", firstOther: "Toca todas las enteras. Gira la cabeza para mirar alrededor.",
   },
+  follow: {
+    table: "Las cosas cruzan la mesa flotando. Cuando una brille, pulsa Enter. P hace una pausa.",
+    first: "Primero, un calentamiento.", rule: "Sigue con la mirada la que brilla, y tócala.", go: "Bien. Ahora mira adónde va.", done: "El calentamiento ha terminado.",
+    stop: "Parar", off: "El calentamiento queda desactivado. Pregunten al terapeuta antes de volver a activarlo.",
+  },
   feelH: "¿Cómo te has sentido en esta ronda?", fine: "Bien", tired: "Con cansancio", dizzy: "Con mareo",
   fineB: "Muy bien.", tiredB: "Gracias por decirlo. Ahora descansa. La próxima ronda será del mismo nivel.",
   dizzyB: "Déjalo por hoy, y siéntate o recuéstate hasta que se pase. Si el mareo es repentino o fuerte, o viene con debilidad, adormecimiento, la cara torcida o problemas para hablar, llama ya al número de emergencias de tu país. Pueden ser señales de un ictus o derrame cerebral.",

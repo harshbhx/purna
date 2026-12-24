@@ -257,6 +257,11 @@ export const play: PlayText = {
     missing: "Il n’y a pas de caméra ici. Les flèches marchent tout aussi bien.", failed: "La caméra n’a pas démarré. Les flèches marchent tout aussi bien.",
     first: "Allumez toutes les lampes entières. Tournez la tête pour regarder autour.", firstOther: "Touchez tout ce qui est entier. Tournez la tête pour regarder autour.",
   },
+  follow: {
+    table: "Des objets traversent la table en flottant. Quand l’un d’eux brille, appuyez sur Entrée. P met en pause.",
+    first: "D’abord, un échauffement.", rule: "Suivez des yeux celui qui brille, et touchez-le.", go: "Bien. Maintenant, regardez où il va.", done: "L’échauffement est terminé.",
+    stop: "Arrêter", off: "L’échauffement est maintenant désactivé. Demandez au thérapeute avant de le réactiver.",
+  },
   feelH: "Comment vous sentez-vous ?", fine: "Bien", tired: "Je fatigue", dizzy: "La tête me tourne",
   fineB: "Très bien.", tiredB: "Merci de l’avoir dit. Reposez-vous maintenant. La prochaine séance restera au même niveau.",
   dizzyB: "Arrêtez pour aujourd’hui. Asseyez-vous ou allongez-vous jusqu’à ce que ça passe. Si c’est soudain ou très fort, ou s’il y a aussi une faiblesse, un engourdissement, du mal à parler ou un visage qui s’affaisse, appelez tout de suite le numéro d’urgence de votre pays. Ce sont peut-être les signes d’un AVC.",

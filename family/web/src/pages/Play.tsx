@@ -14,6 +14,7 @@ import { Bell, ChevronLeft, ChevronRight, Eye, EyeOff, Pause, Play as PlayIcon, 
 import { Fragment, Suspense, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { ShareAlong, WatchedSign } from "@/components/along/share";
 import { useOwn } from "@/components/along/use-own";
+import { useFollowing } from "@/components/purna/follow";
 import { Feel } from "@/components/purna/play/feel";
 import { AloudSwitch, HearIt } from "@/components/purna/play/hear-it";
 import { HeadSwitch } from "@/components/purna/play/head-switch";
@@ -159,6 +160,8 @@ export function Play() {
   /** Reads these out instead of what's being read, or `after` it, if this device reads aloud. */
   const aloud = (...lines: string[]) => { if (set.aloud) voice().say(...lines); };
   const after = (...lines: string[]) => { if (set.aloud) voice().then(...lines); };
+  /** The warm-up, where somebody has switched it on: things that float toward the side they miss, before the first round of a sitting. */
+  const follow = useFollowing({ set, change, lang, calm, checking, drawn: drawing, begin, play, say: aloud, hush: () => voice().hush() });
   /** The button on the first screen: reads it out, whatever the setting. */
   const hear = () => { if (talking) { voice().hush(); return; } void unlock(); voice().say(...(checking ? [t.check.h, t.check.lede] : [t.h[set.theme], lamps ? t.lede : t.ledeOther])); };
 
@@ -214,6 +217,7 @@ export function Play() {
     window.scrollTo(0, 0);
     setSheet(false);
     voice().hush();
+    if (follow.first()) return;
     if (!set.practice) { startRound(); return; }
     if (set.aloud) voice().ready(t.no, t.yes, firstWords);
     t0.current = performance.now();
@@ -229,6 +233,7 @@ export function Play() {
     if (waiting || !family.waiting) family.take();                // one waiting for the other kind of round goes on waiting
     const e = checking ? setTable(set, null, undefined, { check: tableNext(readPlayed(), family.page?.sessions) }) : setTable(withPlan(kept, waiting), waiting, family.page?.sessions);
     if (checked) e.setSoundCheck(checked);
+    follow.begins();
     engine.current = e;
     t0.current = performance.now();
     seen.current = 0;
@@ -252,7 +257,7 @@ export function Play() {
     const e = engine.current;
     if (!e || settled.current) return;
     settled.current = true;
-    const s = recordOf(e, started.current, makeSessionId(Date.now(), Math.random()), byHead.current ? "web-head" : "web");
+    const s = follow.into(recordOf(e, started.current, makeSessionId(Date.now(), Math.random()), byHead.current ? "web-head" : "web"));
     addActive(e.activeSeconds(now()));
     savePlayed(s, false);
     if (family.playing) asked.current = { id: s.sessionId, plan: family.playing };
@@ -273,7 +278,7 @@ export function Play() {
   const finish = () => { engine.current?.finish(now()); endRound(); };
   /** The first screen again. A round left from its pause isn't kept, and one the therapist chose goes on waiting. */
   function home() {
-    if (stage === "result") { if (!due) setPicked("practice"); } else if (stage === "task") family.giveBack();
+    if (stage === "result") { if (!due) setPicked("practice"); } else if (stage === "task") { family.giveBack(); follow.dropped(); }
     voice().hush();
     clear(SHOW[shape], "intro");
     setLit(SHOW_LIT);
@@ -433,9 +438,10 @@ export function Play() {
   // The Back button never loses a round: it closes Settings, pauses, goes from the pause to the first screen, and only from
   // there does it leave. At the question it goes on without an answer, because the round is kept by then.
   const under = stage === "check" ? check?.back ?? "intro" : stage;
-  const steps = (under === "intro" ? 0 : under === "result" || paused ? 1 : 2) + (stage === "check" ? 2 : sheet || card ? 1 : 0);
+  const steps = follow.on ? 1 : (under === "intro" ? 0 : under === "result" || paused ? 1 : 2) + (stage === "check" ? 2 : sheet || card ? 1 : 0);
   useBack(steps, () => {
-    if (stage === "check") leaveCheck();
+    if (follow.on) { voice().hush(); follow.leave(); }
+    else if (stage === "check") leaveCheck();
     else if (sheet) setSheet(false);
     else if (card) setCard(false);
     else if (stage === "task" && !paused && !over) togglePause();
@@ -490,7 +496,7 @@ export function Play() {
     const e = engine.current;
     if (!e || !session) return;
     e.setComfort(c);
-    const s = recordOf(e, started.current, session.sessionId, byHead.current ? "web-head" : "web");
+    const s = follow.into(recordOf(e, started.current, session.sessionId, byHead.current ? "web-head" : "web"));
     savePlayed(s, true);
     setSession(s);
     setComfort(c);
@@ -592,6 +598,7 @@ export function Play() {
     </div>
   );
 
+  if (follow.screen) return follow.screen;
   return (
     <LangContext.Provider value={lang}>
     <div lang={lang} onPointerDownCapture={() => { setSel(null); setByKeys(false); }} data-stage={stage} className={cn("on-night relative flex min-h-dvh flex-col", stage !== "intro" && stage !== "result" && "h-dvh overflow-hidden")}>

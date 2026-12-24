@@ -3,6 +3,7 @@
 // A round's file keeps when each thing was touched and how many hints came, but not when each hint came. The hint engine
 // (Core/CueEngine) is a plain rule, though, so running it again over the same finds gives the same hints. The result is
 // checked against the counts the round kept; if they don't agree, only the first hint is shown.
+import { followedIn } from "./follow";
 import { sessionSide } from "./session";
 import type { SessionJson } from "./types";
 import { CueTracker } from "../../../../Assets/Scripts/Core/CueEngine";
@@ -75,8 +76,9 @@ export function searchTime(s: SessionJson): SearchTime {
   });
   const moments = [...touched, ...hints.moments].sort((a, b) => a.t - b.t), last = moments[moments.length - 1]?.t ?? 0;
   // With a warm-up or a far board in the same round, the table's own length isn't kept, except when time ran out or everything was found.
-  const alone = !s.settings.bisect && !s.settings.drift && !s.far;
-  const ended = s.near.endedBy === "timeout" ? Math.max(s.settings.check ? CHECK_LIMIT_S : ROUND_S, last) : s.near.endedBy === "complete" ? touched.filter((m) => m.kind === "found").pop()?.t ?? last : alone ? Math.max(s.durationS, last) : null;
+  // The things to follow in a browser say how long they took (lib/follow), so what's left of the round is the table's.
+  const alone = !s.settings.bisect && (!s.settings.drift || s.drift?.s !== undefined) && !s.far;
+  const ended = s.near.endedBy === "timeout" ? Math.max(s.settings.check ? CHECK_LIMIT_S : ROUND_S, last) : s.near.endedBy === "complete" ? touched.filter((m) => m.kind === "found").pop()?.t ?? last : alone ? Math.max(s.durationS - followedIn(s), last) : null;
   return { moments, length: ended ?? last, ended, allHints: hints.all };
 }
 

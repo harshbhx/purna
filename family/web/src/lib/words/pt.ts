@@ -254,6 +254,11 @@ export const play: PlayText = {
     missing: "Não há câmera aqui. Com as setas funciona do mesmo jeito.", failed: "A câmera não ligou. Com as setas funciona do mesmo jeito.",
     first: "Acenda todas as lamparinas inteiras. Vire a cabeça para olhar em volta.", firstOther: "Toque em tudo que está inteiro. Vire a cabeça para olhar em volta.",
   },
+  follow: {
+    table: "As peças atravessam a mesa flutuando. Quando uma brilhar, aperte Enter. P pausa.",
+    first: "Primeiro, um aquecimento.", rule: "Siga com os olhos a que brilha, e toque nela.", go: "Muito bem. Agora veja para onde ela vai.", done: "O aquecimento terminou.",
+    stop: "Parar", off: "O aquecimento foi desligado. Falem com o terapeuta antes de ligar de novo.",
+  },
   feelH: "Como você se sentiu?", fine: "Bem", tired: "Com cansaço", dizzy: "Com tontura",
   fineB: "Que bom.", tiredB: "Que bom que você avisou. Agora descanse. A próxima rodada continua no mesmo nível.",
   dizzyB: "Pare por hoje, e sente-se ou deite-se até passar. Se a tontura veio de repente, está forte ou vem com fraqueza, dormência, boca torta ou dificuldade para falar, ligue agora para o número de emergência da sua região. Podem ser sinais de um AVC, ou derrame.",
