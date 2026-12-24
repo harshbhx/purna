@@ -364,7 +364,7 @@ export function Xr() {
                 </div>
               </div>
             </div>
-            {ready && !trying && !waiting && !checking && <TableDock title={t.onTable} value={set.theme} onChange={(theme) => change({ theme })} className="z-10 mx-auto mb-5 w-max landscape:absolute landscape:right-[4vw] landscape:bottom-7 landscape:mb-0 portrait:relative portrait:max-w-[calc(100vw-24px)]" />}
+            {ready && !trying && (!waiting || waiting.stands) && !checking && <TableDock title={t.onTable} value={set.theme} onChange={(theme) => change({ theme })} className="z-10 mx-auto mb-5 w-max landscape:absolute landscape:right-[4vw] landscape:bottom-7 landscape:mb-0 portrait:relative portrait:max-w-[calc(100vw-24px)]" />}
           </div>
         )}
 

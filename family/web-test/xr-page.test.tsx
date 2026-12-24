@@ -647,6 +647,26 @@ describe("the /xr page, when the headset comes off", () => {
     expect(played()).toHaveLength(2);
   });
 
+  it("plays what a therapist chose for every round, round after round, until one feels dizzy; what's on the table stays theirs to pick", async () => {
+    localStorage.setItem("purna.familyKey", "k".repeat(40));
+    const every = { preset: "hard", hintDelayS: 9, side: "R", cueMode: "light", stands: true, setAt: "2026-12-22T09:00:00.000Z" };
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ patient: { name: "Dad" }, sessions: [], shares: [], notes: [], plan: every, standing: every }), { status: 200, headers: { "content-type": "application/json" } })));
+    fakeXr(["immersive-ar"]);
+    await open();
+    await waitFor(() => expect(document.getElementById("play-chosen")).toBeTruthy());
+    expect(screen.getByRole("radio", { name: "Teacups" })).toBeTruthy();
+    fireEvent.click(await start());
+    await waitFor(() => expect(headset.given).toBeTruthy());
+    const o = headset.given!;
+    for (const [from, feel] of [[0, "fine"], [100, "dizzy"]] as const) {
+      expect(o.set()).toMatchObject({ theirs: true, side: "R" });
+      expect(play(o, 1, from).e.settings).toMatchObject({ preset: "hard", hintDelayS: 9, side: "R", cueMode: "light" });
+      act(() => { o.felt(feel); });
+    }
+    expect(o.set()).toMatchObject({ theirs: false, side: "L" });
+    expect(play(o, 1, 200).e.settings.preset).not.toBe("hard");
+  });
+
   it("plays a check from /xr?check: lamps whatever is usual, the rule again, the fixed table, then usual rounds", async () => {
     history.replaceState(null, "", "/xr?check");
     try {
