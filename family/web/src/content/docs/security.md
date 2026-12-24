@@ -21,7 +21,7 @@ When you save the first round, our server makes a key of 32 random bytes. Nobody
 
 - **You have the key.** It's kept in your browser, and it's part of the invite you send to the family.
 - **We don't.** We keep a one-way fingerprint of it (a SHA-256 hash). It lets us recognise the key when it's shown to us. It can't be turned back into the key, so even a copy of our database wouldn't open a single page.
-- **It stays out of our logs.** In a link, the key comes after a `#`, and browsers don't send that part to any server.
+- **It stays out of our logs.** In a link, the key comes after a `#`, and browsers don't send that part to any server. If you send it by WhatsApp or email, that service gets it too.
 
 That has a price: if everybody in the family loses the invite, we can't make a new one. Send it to yourself, or to one more person you trust.
 

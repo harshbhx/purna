@@ -19,7 +19,8 @@ host = "localhost"
 directory = "./dist"
 binding = "ASSETS"
 not_found_handling = "404-page"
-run_worker_first = ["/api/*"]
+# The saved versions as well: they get a box of their own on the way (src/worker.ts).
+run_worker_first = ["/api/*", "/hackathon/*"]
 
 [[d1_databases]]
 binding = "DB"
