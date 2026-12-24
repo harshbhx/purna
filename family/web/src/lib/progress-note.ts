@@ -1,10 +1,11 @@
 // A progress note written from the numbers, for a therapist to check, change and paste into their own records. It keeps to
 // what the rounds show and says what they can't: no judgement in it that isn't theirs to make.
+import { changeOf } from "./change";
 import { checksOf, practiceOf } from "./checks";
 import { ends, findings, headline } from "./findings";
 import { fix, fmtDate, titleCase } from "./format";
 import { SEEN, SEEN_KINDS, twoWeeks } from "./noticed-weeks";
-import { bisectWords, BELL_WORDS, CUE_WORDS, playedOn, sessionSide } from "./session";
+import { bisectWords, BELL_WORDS, CUE_WORDS, playedOn, sessionSide, toCard } from "./session";
 import type { NoticedDay, Plan, SessionJson } from "./types";
 import { briefOf, suggestNext } from "../../../../Assets/Scripts/Core/Next";
 import { PRESETS } from "../../../../Assets/Scripts/Core/PurnaTypes";
@@ -67,7 +68,7 @@ export function progressNote({ name, sessions: every, plan, noticed = [], headin
 
   // What that adds up to, and what it can't say.
   const h = headline(sessions), care = found.filter((f) => ["few", "level", "tired", "dizzy", "hand", "bell", "screens"].includes(f.id)).map((f) => `${f.title}: ${f.numbers.replace(/\.$/, "")}.`);
-  const reads = [...(pair ? [`${h.line} ${h.why}`] : care.length ? [] : [h.why]), ...(found.some((f) => f.id === "objects" && f.read?.startsWith("Possible")) ? ["The broken ones touched raise the question of object-centred neglect."] : []), ...care,
+  const reads = [...(changeOf(sessions.map(toCard)) ? [`${h.line} ${h.why}`] : care.length ? [] : [h.why]), ...(found.some((f) => f.id === "objects" && f.read?.startsWith("Possible")) ? ["The broken ones touched raise the question of object-centred neglect."] : []), ...care,
     "Home practice results on a task that isn’t validated, with no norms and no cut-offs. They can’t tell neglect from a visual field cut and don’t replace standard assessment."];
 
   // What happens next.
