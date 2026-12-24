@@ -36,7 +36,7 @@ export const RISKS: { h: string; list: Risk[] }[] = [
         title: "Dizziness, sickness or a sore neck", level: 3, who: ["family", "harsh"],
         how: "A view that moves can make people dizzy, most of all in a headset, and a headset is a weight on the neck.",
         worst: "A fall, or a day of feeling ill.",
-        does: ["Every round ends with one question: fine, tired or dizzy. “Dizzy” says to stop for today, offers no other round, suggests an easy one next, and shows on the therapist’s page.", "In a headset the table and the room stand still, and nothing is fixed to the head.", "On a screen the arrows do it all, with no turn of the head."],
+        does: ["Every round ends with one question: fine, tired or dizzy. “Dizzy” says to stop for today, offers no other round, suggests an easy one next, and shows on the therapist’s page.", "In a headset the table and the room stand still, and nothing is fixed to the head.", "On a screen the arrows do it all, with no turn of the head.", "The [safety page](/docs/safety#with-a-headset-or-glasses) says who should ask a doctor before putting one on, and the [headset page](/docs/headsets#before-the-very-first-time) has a first minute with nothing on it."],
         left: "The headset and glasses versions have only been tested on a computer, so nobody knows how they feel. Until that’s tested, they aren’t for someone who has neglect.",
       },
       {
@@ -52,6 +52,13 @@ export const RISKS: { h: string; list: Risk[] }[] = [
         worst: "A burn, or a cut.",
         does: ["The safety page asks for a clear table before every round, and for real lamps, candles and open flames to be kept away.", "Where the headset can show it, their own table stays in view."],
         left: "Purna can’t see what’s on the table. Somebody has to clear it, every time.",
+      },
+      {
+        title: "Watching from far away, as if that were enough", level: 3, who: ["family"],
+        how: "With [watching along](/along), somebody in another town can see a whole round as it happens. It’s easy to feel that this is company enough.",
+        worst: "They slip from the chair or feel ill, and nobody is beside them.",
+        does: ["The page for watching says to make sure that someone is with them, before the round begins.", "Whoever watches can pause the round, and the person is told that they did.", "The page that plays asks for someone to sit with them, whether anybody watches or not."],
+        left: "Purna can’t tell whether anybody else is in the room.",
       },
     ],
   },
@@ -114,6 +121,13 @@ export const RISKS: { h: string; list: Risk[] }[] = [
         does: ["One engine does the counting everywhere, and simulated players with known habits test every change to it.", "Every finding on the therapist’s page shows its rule and its numbers.", "The search itself can be played back, and counted by eye."],
         left: "A mistake that is wrong in the same way every time could slip through. The numbers haven’t been laid beside a paper test of the same person yet.",
       },
+      {
+        title: "Help from whoever watches", level: 2, who: ["family", "therapist"],
+        how: "Whoever watches along sees which ones are still missing, and it’s hard not to say so.",
+        worst: "More is found than they’d have found alone, and it’s taken for progress.",
+        does: ["In a check, the page for watching says that this round measures, and to let them finish it on their own.", "It can pause a round and finish it. It can’t light anything, ring the bell or show them where to look."],
+        left: "A hint that somebody says out loud can’t be counted. Therapists should ask whether anyone helped.",
+      },
     ],
   },
   {
@@ -146,6 +160,13 @@ export const RISKS: { h: string; list: Risk[] }[] = [
         worst: "A stranger reads every round. With a family’s invite they could also delete the page, and with a therapist’s link leave a note that looks like advice.",
         does: ["A therapist’s link stops after 7 days, or when the family stops it, and can’t delete a round.", "The page needs no real name.", "**Delete everything** ends every link at once."],
         left: "There’s no second check, and no record of who opened a page. Whoever has a link can use it.",
+      },
+      {
+        title: "Watched without knowing it", level: 2, who: ["family", "harsh"],
+        how: "Someone shares a round without asking them first, or its six letters reach a person they weren’t meant for.",
+        worst: "Somebody they wouldn’t have chosen sees them struggle, and can pause or finish the round.",
+        does: ["Sharing starts only on the device that plays.", "For as long as anybody watches, a sign says so, on the side they notice. In a headset it’s said before the round begins, and it stands on the button that ends it.", "The letters stop when the page closes or somebody presses **Stop sharing**, and after two hours at the latest.", "No name goes with them, and nothing of it is kept."],
+        left: "The sign says how many are watching, and not who they are.",
       },
       {
         title: "The family loses the invite", level: 1, who: ["family"],

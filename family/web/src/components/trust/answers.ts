@@ -5,7 +5,7 @@ import { CONTACT, REPO, SITE } from "../../lib/facts";
 import { KEPT } from "./rooms";
 
 /** The day somebody last held every statement on /trust against the code. */
-export const CHECKED = "2026-12-23";
+export const CHECKED = "2026-12-24";
 export const HOST = SITE.replace("https://", "");
 /** Cloudflare's pages that say what Cloudflare does. */
 export const CLOUDFLARE = {
@@ -36,7 +36,7 @@ export const ANSWERS: { h: string; list: Answer[] }[] = [
   {
     h: "The data",
     list: [
-      { q: "What do you store?", a: "**Rounds, a name the family chose, what they noticed at home, and the therapist’s notes.** No round is sent before somebody presses Save, or “Send to family” on the glasses. We don’t ask for phone numbers, dates of birth or medical records, and nothing from a camera or a microphone ever reaches us." },
+      { q: "What do you store?", a: "**Rounds, a name the family chose, what they noticed at home, and the therapist’s notes.** No round is sent before somebody presses Save, or “Send to family” on the glasses. A round somebody watches along is passed on, not stored. We don’t ask for phone numbers, dates of birth or medical records, and nothing from a camera or a microphone ever reaches us." },
       { q: "Is it encrypted?", a: `**On its way, and where it rests.** Data travels over HTTPS only: without it the API doesn’t answer, and a page moves itself to it. Cloudflare [encrypts the database](${CLOUDFLARE.atRest}) with AES-256 and holds the keys. We add no encryption of our own, so Harsh and Cloudflare could read what’s stored.` },
       { q: "How long do you keep it?", a: "**Until the family deletes it.** Rounds from glasses that nobody linked to a page go after 30 days." },
       { q: "How is it deleted?", a: `**By the family, with one button.** Every round, note, link and name leaves the database at once. Cloudflare’s [history of the database](${CLOUDFLARE.history}) still holds them until it runs out, after 30 days at most.` },
@@ -50,7 +50,7 @@ export const ANSWERS: { h: string; list: Answer[] }[] = [
       { q: "Are there backups?", a: `**Cloudflare’s, for 30 days at most.** It can [put the database back](${CLOUDFLARE.history}) to any minute of that time. Purna makes no other copy, so families should download what they want to be sure of.` },
       { q: "How much uptime do you promise?", a: "**None.** There’s no service agreement and no status page. A check opens the live site once a day and after every release. On a device that has played before, a round works without the internet." },
       { q: "What if there’s a breach?", a: "**We tell the people affected** as soon as we can, in plain words, and the authorities where the law asks for it. One person does this, so nobody is on call at night." },
-      { q: "What do we have to allow?", a: `**One address:** ${HOST}, over HTTPS, in a current browser. There’s nothing to install, there are no cookies, and nothing loads from any other site.` },
+      { q: "What do we have to allow?", a: `**One address:** ${HOST}, over HTTPS and WebSockets, in a current browser. There’s nothing to install, there are no cookies, and nothing loads from any other site.` },
     ],
   },
   {

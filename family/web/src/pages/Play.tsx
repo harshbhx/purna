@@ -1,16 +1,19 @@
 // /play: a round in the browser, on the same engine the Lens runs (Assets/Scripts/Core). One thing on the screen at a
 // time: a real table, a Start button and what to put on the table; the first time, three to learn the rule; the round; how
 // it felt; then the round's flower, one petal for each one found, and your search on the same table from above. Everything a
-// therapist may want to change is in Settings, and nothing leaves the browser unless you press Save. With a family page on
-// this device, the round a therapist chose there comes first, and the level goes on from the rounds saved there.
+// therapist may want to change is in Settings, and nothing leaves the browser unless you press Save or let someone watch
+// along. With a family page on this device, the round a therapist chose there comes first, and the level goes on from the
+// rounds saved there.
 //
 // /play?check, or a therapist who asked for one, makes it a check (Core/Check.ts): one of four fixed tables, no bell, and a
 // Done button, because nobody but the person says when it's finished.
 //
 // Someone who misses the left misses it on this screen too. So while they play, Pause sits on the side they notice, words
 // are in the middle, and nothing they need is only on the side they miss.
-import { Bell, ChevronLeft, ChevronRight, Eye, Pause, Play as PlayIcon, SlidersHorizontal, Undo2 } from "lucide-react";
+import { Bell, ChevronLeft, ChevronRight, Eye, EyeOff, Pause, Play as PlayIcon, SlidersHorizontal, Undo2 } from "lucide-react";
 import { Fragment, Suspense, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { ShareAlong, WatchedSign } from "@/components/along/share";
+import { useOwn } from "@/components/along/use-own";
 import { Feel } from "@/components/purna/play/feel";
 import { AloudSwitch, HearIt } from "@/components/purna/play/hear-it";
 import { HeadSwitch } from "@/components/purna/play/head-switch";
@@ -30,7 +33,9 @@ import type { Overhead } from "@/components/purna/table/table-view";
 import { useSite } from "@/components/site/site";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { useAwake } from "@/hooks/use-awake";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
+import { ALONG } from "@/lib/along-text";
 import { useBack } from "@/lib/back";
 import { LangContext, presetName } from "@/lib/i18n";
 import { REACH, yawFor } from "@/lib/look";
@@ -93,6 +98,7 @@ export function Play() {
   const [session, setSession] = useState<SessionJson | null>(null);
   const [comfort, setComfort] = useState<Comfort | null>(null);
   const [place, setPlace] = useState<Overhead | null>(null);
+  const [card, setCard] = useState(false), [theirs, setTheirs] = useState(false), w = ALONG[lang];   // the letters to watch along with, and a pause that a watcher pressed
   const engine = useRef<PurnaEngine | null>(null);
   const t0 = useRef(0), cxRef = useRef(0), started = useRef(""), touchedAt = useRef(0), timers = useRef<number[]>([]);
   // True from the moment a round ends (or the rule is learnt) until the next table is set. A ref, because the next frame can
@@ -123,6 +129,14 @@ export function Play() {
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
   useEffect(() => keepWorking(lang), [lang]);
   useUnsent();                                                   // rounds saved without the internet go out from here too
+
+  /** Somebody who watches along pressed something. It happens, and it's said that it was them. */
+  const along = useOwn((a) => {
+    if (stage !== "task" || over) return;
+    if (a === "pause" && !paused) { togglePause(); setTheirs(true); aloud(w.did.pause, t.pausedB); }
+    else if (a === "go" && paused) { togglePause(); setSays(w.did.go); later(3000, () => setSays((s) => (s === w.did.go ? "" : s))); }
+    else if (a === "finish") { engine.current?.finish(now()); endRound(w.did.finish); }
+  });
 
   /** Reads these out instead of what's being read, or `after` it, if this device reads aloud. */
   const aloud = (...lines: string[]) => { if (set.aloud) voice().say(...lines); };
@@ -199,13 +213,15 @@ export function Play() {
     setComfort(null);
     setLines(e.bisectLines());
     setPhase(pastDrift(e, 0, e.start(0).phase));
+    along.round(e, "screen");
     clear(e.items("near"), "task");
     setSays(firstWords);
     after(firstWords);
     later(7000, () => setSays((s) => (isFirst(s) ? "" : s)));
   }
 
-  function endRound() {
+  /** `told`: why it's over, when it wasn't them who ended it. */
+  function endRound(told = "") {
     const e = engine.current;
     if (!e || settled.current) return;
     settled.current = true;
@@ -216,13 +232,13 @@ export function Play() {
     setPaused(false);
     setCue("none");
     // The time was up while they may still have been looking: say that it's over before anything is asked, and never why.
-    const timeUp = s.near.endedBy === "timeout", all = s.near.leftHits + s.near.rightHits === s.near.leftTotal + s.near.rightTotal;
-    setSays(timeUp ? t.ended : "");
+    const last = told || (s.near.endedBy === "timeout" ? t.ended : ""), all = s.near.leftHits + s.near.rightHits === s.near.leftTotal + s.near.rightTotal;
+    setSays(last);
     voice().hush();
-    if (timeUp) aloud(t.ended);
+    if (last) aloud(last);
     setOver(true);
     // Everything found: a moment to see the last lamp catch before the question.
-    later(timeUp ? ENDED_MS : all ? 1400 : 200, () => { setStage("feel"); after(...feelAloud(t)); });
+    later(last ? ENDED_MS : all ? 1400 : 200, () => { setStage("feel"); after(...feelAloud(t)); });
   }
 
   /** They say they're done, or leave from the pause. */
@@ -263,6 +279,7 @@ export function Play() {
     const e = engine.current;
     if (!e || stage !== "task") return;
     const kind = e.pinch(now(), it.id, yawFor(cxRef.current));
+    if (kind === "lit" || kind === "chipped") along.find(it.id, kind === "lit");
     setSays((s) => (isFirst(s) ? "" : s));
     if (kind === "lit") { play("light", pan); setLit(new Set(e.litIds("near"))); }
     else if (kind === "chipped") { play("tick", pan); setRocked((r) => ({ id: it.id, n: (r?.n ?? 0) + 1 })); }
@@ -281,6 +298,7 @@ export function Play() {
     const e = engine.current;
     if (stage !== "task" || !e || settled.current) return;
     const f = e.tick(t1, yawFor(cxRef.current));
+    along.look(t1, cxRef.current);
     setBeam(f.beamLevel);
     setPhase(pastDrift(e, t1, f.phase));
     // Feel neglect: attention slides back to the easy side whenever you stop actively turning.
@@ -289,6 +307,7 @@ export function Play() {
       const from: Side = f.cueSide === "R" ? "R" : "L", centre = f.cue === "hint1" && !!f.cueCentre, bell = f.cue === "hint1" ? f.cueSound || centre : !f.cueLight;
       voice().hush();                                              // the bell is heard on its own, and its words are only shown
       if (bell) ring(centre ? null : from);
+      along.hint(bell ? "bell" : "light", centre ? "C" : from);
       setCue(centre ? "centre" : f.cue);
       setSays(centre ? t.bellAhead : bell ? t.bell(from) : t.light(from));
       later(f.cue === "hint2" ? 3000 : 1400, () => setCue("none"));
@@ -309,13 +328,7 @@ export function Play() {
     return () => cancelAnimationFrame(raf);
   }, [playing]);
 
-  // The screen stays awake during a round: someone looking for the last lamp may not touch it for a while.
-  useEffect(() => {
-    if (!playing || !("wakeLock" in navigator)) return;
-    let lock: WakeLockSentinel | null = null, gone = false;
-    navigator.wakeLock.request("screen").then((l) => { if (gone) void l.release(); else lock = l; }, () => {});
-    return () => { gone = true; void lock?.release(); };
-  }, [playing]);
+  useAwake(playing);
 
   useEffect(() => {
     if (playing) table.current?.focus({ preventScroll: true });
@@ -327,6 +340,7 @@ export function Play() {
     if (!e || stage !== "task" || over) return;
     const f = paused ? e.resume(now()) : e.pause(now());
     setPaused(f.paused);
+    setTheirs(false);
     setCue("none");
     if (f.paused) aloud(t.pausedB, t.h[set.theme], lamps ? t.leave : t.leaveOther);
     else { voice().hush(); table.current?.focus(); }
@@ -336,10 +350,11 @@ export function Play() {
   // The Back button never loses a round: it closes Settings, pauses, goes from the pause to the first screen, and only from
   // there does it leave. At the question it goes on without an answer, because the round is kept by then.
   const under = stage === "check" ? check?.back ?? "intro" : stage;
-  const steps = (under === "intro" ? 0 : under === "result" || paused ? 1 : 2) + (stage === "check" ? 2 : sheet ? 1 : 0);
+  const steps = (under === "intro" ? 0 : under === "result" || paused ? 1 : 2) + (stage === "check" ? 2 : sheet || card ? 1 : 0);
   useBack(steps, () => {
     if (stage === "check") leaveCheck();
     else if (sheet) setSheet(false);
+    else if (card) setCard(false);
     else if (stage === "task" && !paused && !over) togglePause();
     else if (session && (stage === "feel" || stage === "task" && over)) { timers.current.forEach(clearTimeout); aloud(...resultAloud(t, session)); setStage("result"); }
     else home();
@@ -437,7 +452,8 @@ export function Play() {
   const seenCue = set.cueMode === "sound" || cue === "centre" ? "none" : cue;
   const lineAt = lines.findIndex((l) => l.mark === null), halving = stage === "task" && phase === "bisect";
   const words = halving ? (lineAt < 0 ? "All marked. Tap a line to move its mark." : `Line ${lineAt + 1} of ${lines.length}. Tap its middle.`) : says;
-  const asking = stage === "feel" || stage === "check", ended = over && says === t.ended;
+  const asking = stage === "feel" || stage === "check", ended = over && (says === t.ended || says === w.did.finish);
+  useEffect(() => { along.turn(stage === "practice" ? "learn" : stage === "task" ? (halving ? "ready" : paused ? "paused" : "round") : stage === "feel" ? "feel" : stage === "result" ? "flower" : "ready"); }, [stage, paused, halving, along]);
   const dim = asking || paused || ended ? 0.55 : 1;
   const mirrored = set.side === "R";                             // Pause sits on the side that's easier to notice
 
@@ -540,6 +556,7 @@ export function Play() {
             <div className="wrap relative portrait:[grid-area:2/1] portrait:pt-2 portrait:pb-10 landscape:pb-10">
               {!checking && set.cueMode !== "light" && <p className="m-0 mt-2 flex gap-2.5 text-[16px] leading-normal text-night-muted landscape:max-w-[min(33rem,46vw)]"><Bell className="mt-0.5 size-5 shrink-0" aria-hidden="true" />{t.sound(set.side)}</p>}
               {head.can && !drawing && <HeadSwitch t={t.head} state={head.state} on={head.on} onSet={head.set} />}
+              <ShareAlong own={along} lang={lang} open={card} onOpen={setCard} className="mt-6" />
             </div>
           </>
         )}
@@ -560,6 +577,7 @@ export function Play() {
                   {stage === "task" && (checking ? <Button id="play-done" variant="flame" size="lg" className="-order-1" onClick={finish}>{t.check.done}</Button>
                     : !halving && <Button id="play-end" variant="night" size="lg" className="bg-[rgb(23_10_38/0.72)]" onClick={finish}>{t.end}</Button>)}
                 </div>
+                <WatchedSign own={along} lang={lang} className={cn("absolute bottom-[104px] z-20", mirrored ? "left-4 sm:left-5" : "right-4 sm:right-5")} />
                 {halving ? (
                   <div lang="en" className="absolute inset-x-4 bottom-5 z-20 flex justify-center gap-2">
                     {lines.some((l) => l.mark !== null) && <Button id="bisect-undo" variant="night" size="lg" aria-keyshortcuts="Backspace" onClick={undoMark}><Undo2 />Undo last mark</Button>}
@@ -580,13 +598,14 @@ export function Play() {
               <Over id="paused" role="dialog" labelled="paused-h" described="paused-rule" onKeyDown={(e) => { if (["p", "P", "Escape"].includes(e.key)) { e.preventDefault(); togglePause(); } }}>
                 <h2 id="paused-h" className="display m-0 text-[clamp(34px,5vw,52px)] leading-tight">{t.paused}</h2>
                 <p id="paused-rule" className={cn("m-0 max-w-[34rem] leading-snug font-semibold text-balance", set.large ? "text-[clamp(26px,3vw,34px)]" : "text-[clamp(21px,2.3vw,26px)]")}>{t.h[set.theme]} {lamps ? t.leave : t.leaveOther}</p>
-                <p className="m-0 text-[19px] text-night-muted">{t.pausedB}</p>
+                <p className="m-0 text-[19px] text-night-muted">{theirs ? w.did.pause : t.pausedB}</p>
                 <div className="mt-3 flex flex-wrap justify-center gap-3">
                   <Button id="play-resume" size="xl" variant="flame" onClick={togglePause}><PlayIcon className="!size-5" />{t.on}</Button>
                   <Button id="play-finish" size="xl" variant="night" onClick={finish}>{t.finish}</Button>
                 </div>
                 <AloudSwitch t={t} on={set.aloud} onSet={(on) => { change({ aloud: on }); if (on) voice().say(t.pausedB); else voice().hush(); }} />
                 {head.can && !drawing && <HeadSwitch t={t.head} state={head.state} on={head.on} onSet={head.set} />}
+                {along.watching > 0 && <p id="along-paused" className="m-0 flex flex-wrap items-center justify-center gap-x-4 text-[18px]" role="status">{w.watching(along.watching)}<Button variant="ghost" size="lg" onClick={() => along.close()}><EyeOff />{w.stop}</Button></p>}
               </Over>
             )}
           </>

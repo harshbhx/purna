@@ -3,7 +3,7 @@ menu: Safety
 group: families
 order: 2
 description: Read this before the first round. The signs of a stroke, who should ask a doctor first, a safe place to sit, and when to stop.
-reviewed: 2026-12-23
+reviewed: 2026-12-24
 summary:
   - Purna can't detect a stroke. Know the signs, and call your local emergency number.
   - Ask a doctor or therapist first, above all after a seizure. Adults only.
@@ -67,8 +67,17 @@ At the end, Purna asks how it felt: **Fine, Tired or Dizzy**. Dizzy shows this a
 
 These versions are still being tested. When you use one:
 
-- Follow its maker's own safety advice, such as [Snap's for Spectacles](https://support.spectacles.com/hc/en-us/articles/26661227553300-Safety-Warnings-Spectacles-24). Snap advises asking a doctor first for anyone who is pregnant, or has a serious medical, vision or psychiatric condition.
-- Keep it at a distance from pacemakers, hearing aids, insulin pumps and other medical devices, and stop if you notice any interference.
+- **Ask their doctor first** about any of these. The makers name nearly all of them themselves:
+    - a seizure or a blackout, ever
+    - dizzy spells, a problem of the inner ear, or trouble with balance or walking
+    - migraine, or headaches that keep coming back
+    - a heart condition, or another serious illness
+    - an eye condition, or eyes that don't work together
+    - a sore or stiff neck
+    - a serious mental illness, or a pregnancy
+    - a pacemaker, a hearing aid, an insulin pump or anything else electric in or on the body
+- **Every maker has rules of its own** on rests, glasses and medical devices. [Here they are side by side](headsets.md#what-each-maker-asks).
+- Keep it at least 15 cm from a pacemaker or another implant, unless its maker says more, and stop if you notice any interference.
 - Put it on and take it off sitting down, and keep pets and people out of reach.
 - **When it comes off, stay sitting for two minutes,** then get up slowly. People can sway a little more for a minute or two after a headset, and someone with neglect falls more easily to begin with.
 - Don't use it for long stretches, or in the heat.
@@ -93,6 +102,7 @@ Please tell us, even if nothing happened: [Report a problem](report.md). For any
 
 ## Sources
 
+- What the makers ask: [Meta](https://m.media-amazon.com/images/I/A1AXk+WSBgL.pdf), [Apple](https://support.apple.com/en-au/118495), [Samsung](https://www.samsung.com/uk/support/basic-product-guide-xr/), [Pico](https://p3-pico-website-sucai-cn.picovr.com/tos-cn-i-7nie2q2al3/website_doc/PICO4_%E5%AE%89%E5%85%A8%E5%8F%8A%E4%BF%9D%E4%BF%AE%E6%8C%87%E5%8D%9720220927.pdf) and [Snap](https://support.spectacles.com/hc/en-us/articles/26661227553300-Safety-Warnings-Spectacles-24).
 - [Snap: safety warnings for Spectacles](https://support.spectacles.com/hc/en-us/articles/26661227553300-Safety-Warnings-Spectacles-24), and [who can use them](https://support.spectacles.com/hc/en-us/articles/30247528956052-Age-Restrictions).
 - [W3C: the limit of three flashes a second](https://www.w3.org/WAI/WCAG20/Understanding/three-flashes-or-below-threshold).
 - [Seizures after a stroke, a review of 128 studies, 2023](https://doaj.org/article/61eb6837ea194f9a896517436d04e9a0).

@@ -3,6 +3,7 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SiteProvider } from "@/components/site/site";
+import { ALONG } from "@/lib/along-text";
 import { foundWords, measuresIn, presetName, roundLines, STRINGS } from "@/lib/i18n";
 import { browserLang, chosenLang, getLang, keepLinkLang, LANGS, saveLang } from "@/lib/lang";
 import { PLAY } from "@/lib/play-text";
@@ -94,6 +95,8 @@ const NEEDS: Record<string, unknown[][]> = {
   "round.line": NAME, "therapist.readyB": [["X"]], "therapist.line": [["Ana", "X"]], "therapist.subject": NAME, "therapist.until": [["X"]], "therapist.askCopy": [[0], [1], [3], [5]], "family.line": NAME, "family.since": [["Ana", "X"]],
   // a round
   broken: SIDES, sound: SIDES, bell: SIDES, light: SIDES, chosen: [["X", 4]], result: [[3, 4, 2, 4]], simple: [[0, false], [3, false], [8, true]], saveTo: NAME, saved: NAME, shareLine: [[null], ["Ana"]],
+  // watching along
+  lede: NAME, letters: NAME,
   // the public pages
   "people.body": [[{ emails: 200, countries: 26, repliers: 29, changes: 19 }]], "table.alt": [["X"]], "notify.done": [["X"]], "code.inviteB": [["X", "Y"]],
 };
@@ -114,6 +117,7 @@ describe.each(LANGS.filter((l) => l.code !== "en").map((l) => [l.english, l.code
     ["the family's page", async () => [STRINGS.en, STRINGS[l]] as const],
     ["a round", async () => [PLAY.en, PLAY[l]] as const],
     ["a round in a headset", async () => [XR.en, XR[l]] as const],
+    ["watching along", async () => [ALONG.en, ALONG[l]] as const],
   ])("says everything English says on %s", async (_where, get) => {
     const [a, b] = await get(), english = new Map(said(a)), theirs = said(b);
     expect(theirs.map(([k]) => k)).toEqual([...english.keys()]);

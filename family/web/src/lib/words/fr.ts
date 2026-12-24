@@ -1,6 +1,7 @@
 // French: the family's page, the lines made from a round's numbers, and a round itself. "Round" is « séance », "the side they
 // miss" is « le côté oublié », as on the public pages. The sentences are built so they never have to guess « il » or « elle ».
 import type { Grammar } from "../i18n";
+import type { AlongText } from "../along-text";
 import type { PlayText } from "../play-text";
 import type { Dict } from "./en";
 import { side, turnOf } from "./say";
@@ -247,4 +248,28 @@ export const play: PlayText = {
   },
   saveH: "Garder cette fleur", saveRound: "Garder cette séance", saveB: "Créez une page privée pour toute la famille. Chaque séance y est gardée. On peut l’ouvrir sur n’importe quel téléphone, sans compte.", saveName: "Comment vous appelle-t-on en famille ?", saveNameEx: "Par exemple : Papa", save: "Enregistrer et créer notre page", saving: "Enregistrement…",
   saveTo: (n) => `L’enregistrer sur la page ${de(n)}`, saved: (n) => `Elle est sur la page ${de(n)}.`, kept: (n) => (n ? `Gardé sur cet appareil pour l’instant. Ce sera sur la page ${de(n)} quand la connexion reviendra.` : "Gardé sur cet appareil pour l’instant. Ce sera sur la page de la famille quand la connexion reviendra."), open: "Ouvrir la page", saveFail: "Rien n’a été enregistré. Vérifiez votre connexion et réessayez.",
+};
+
+/** Suivre une séance en direct. */
+export const along: AlongText = {
+  open: "Laisser quelqu’un suivre en direct", h: "Suivre en direct", lede: (host) => `Sur un autre téléphone ou ordinateur, ouvrez ${host}/along et tapez ces lettres.`,
+  making: "Vos lettres arrivent…", failed: "Les lettres ne sont pas arrivées. Il faut internet pour cela.", retry: "Réessayer", over: "Plus personne ne peut suivre. Partagez de nouveau pour avoir d’autres lettres.",
+  letters: (s) => `Vos lettres : ${s}`, scan: "Ou scannez ceci.", copy: "Copier le lien", copied: "Copié", stop: "Arrêter le partage",
+  plain: "Avec ces lettres, on voit la table et où vous regardez. On peut mettre la séance en pause et la terminer. Rien n’est gardé.",
+  watching: (n) => (n === 0 ? "Personne ne suit pour l’instant." : n === 1 ? "1 personne suit la séance." : `${n} personnes suivent la séance.`),
+  sign: (n) => `${n} en direct`,
+  did: { pause: "La personne qui suit a appuyé sur Pause.", go: "La personne qui suit a appuyé sur Continuer.", finish: "La personne qui suit a terminé la séance." },
+  enterH: "Suivez une séance en direct", enterB: "Demandez ses six lettres à la personne qui s’entraîne.", beside: "Vous n’êtes pas dans la même pièce ? Assurez-vous que quelqu’un est à ses côtés.", field: "Les six lettres", watch: "Suivre",
+  is: {
+    opening: "Ouverture…", away: "Sa connexion s’est coupée. La séance continue quand même.", lost: "Pas de connexion ici. Nouvel essai…",
+    unknown: "Personne ne partage de séance avec ces lettres. Vérifiez-les, ou demandez-en d’autres.", full: "Cinq personnes suivent déjà.", often: "Cela fait beaucoup d’essais. Attendez une minute.", over: "C’est terminé. Rien n’a été gardé.",
+  },
+  another: "Taper d’autres lettres",
+  now: { ready: "Préparation", learn: "Apprend la règle", round: "Cherche", paused: "En pause", feel: "Dit comment c’était", flower: "Regarde la fleur", rest: "Repos de deux minutes" },
+  readyB: "La table s’affiche ici dès que la séance commence.",
+  found: (n, of) => `${n} sur ${of}`,
+  unlooked: { left: "Le bout gauche n’a pas encore été regardé.", right: "Le bout droit n’a pas encore été regardé.", both: "Aucun des deux bouts n’a encore été regardé.", none: "Toute la table a été regardée." },
+  bell: (s) => (s === "C" ? "La cloche a sonné, droit devant." : `La cloche a sonné, à ${side(s, "gauche", "droite")}.`), light: (s) => `Une lumière s’est allumée, à ${side(s, "gauche", "droite")}.`, broken: "Un objet cassé a été touché.",
+  bright: "Clair : sous ses yeux", dark: "Sombre : pas encore regardé", ring: "Cercle : encore à trouver",
+  check: "Cette séance sert à mesurer, et la cloche ne sonne pas. Laissez la personne finir sans aide.",
 };

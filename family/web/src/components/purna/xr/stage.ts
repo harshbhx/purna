@@ -1,5 +1,6 @@
 // What every part of a sitting works with: the table and what lies on it, the shelf, the sheet of words, the sounds, and
 // where the person's eyes are. The parts (placing, choosing, the lesson, a round, the flower) each own what they put there.
+import type { Ask } from "@/lib/along";
 import type { Vector3 } from "three";
 import type { BellVolume, Side, Theme } from "../../../../../../Assets/Scripts/Core/PurnaTypes";
 import type { SessionJson } from "@/lib/types";
@@ -39,6 +40,8 @@ export interface XrWords {
   /** The one plain sentence a round comes to, and a count: "2 of 6". */
   result: (s: SessionJson) => string; resultAloud: (s: SessionJson) => string[]; count: (found: number, of: number) => string;
   again: string; done: string; thanks: string; rest: string;
+  /** While somebody watches along (lib/along-own.ts): how many, as a line and as a small sign, what one of them pressed, and the button that ends it. */
+  along: { watching: (n: number) => string; sign: (n: number) => string; did: Record<Ask, string>; stop: string };
   /** A test of the headset itself (trial.ts). */
   test: XrTestWords;
 }

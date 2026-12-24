@@ -10,6 +10,8 @@ declare global {
       SESSION_LIMIT: import("../src/lib/limits").RateLimiter;
       NOTE_LIMIT: import("../src/lib/limits").RateLimiter;
       NOTIFY_LIMIT: import("../src/lib/limits").RateLimiter;
+      ALONG_LIMIT: import("../src/lib/limits").RateLimiter;
+      ROOMS: DurableObjectNamespace<import("../src/room").WatchRoom>;
       TEST_MIGRATIONS: D1Migration[];
     }
   }

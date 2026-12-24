@@ -11,7 +11,7 @@ Purna lives at one address, written once in `family/web/src/lib/facts.ts` (`SITE
 
 ```bash
 node family/scripts/move-house.mjs purna.tech            # shows every place it would change
-node family/scripts/move-house.mjs purna.tech --write    # changes them, and adds the address to wrangler.toml
+node family/scripts/move-house.mjs purna.tech --write    # changes them, and adds the address to wrangler.toml and _headers
 cd family && npm run brand                                # the share pictures and the printed pages carry the address too
 npm run typecheck && npm test && npm run test:web && npm run build
 ```

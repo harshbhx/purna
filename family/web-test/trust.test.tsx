@@ -8,6 +8,7 @@ import { SiteProvider } from "@/components/site/site";
 import { ANSWERS, CHECKED, checkedWords, EDITION, editionOf } from "@/components/trust/answers";
 import { CHECKS, UNSOLVED } from "@/components/trust/checks";
 import { ALL, RISKS, type Who } from "@/components/trust/risks";
+import { ALONG } from "@/lib/along-text";
 import { KEPT, ROOMS, THINGS } from "@/components/trust/rooms";
 import { bits } from "@/components/trust/say";
 import { CONTACT, SITE } from "@/lib/facts";
@@ -176,6 +177,8 @@ describe("the risks", () => {
     expect(EN.therapist.ask.length).toBeGreaterThanOrEqual(3);
     expect(en.families.first[0].t).toMatch(/therapist/);
     expect(en.devicesPage.tryB).toMatch(/neglect/);
+    expect(ALONG.en.beside).toMatch(/[Mm]ake sure someone is with them/);
+    expect(ALONG.en.check).toMatch(/finish it on their own/);
   });
   it.each<[string, string, RegExp]>([
     ["the safety page begins with the signs of a stroke", "family/web/src/content/docs/safety.md", /## Emergencies[\s\S]+## Before you start[\s\S]+seizure[\s\S]+## A safe place to practise[\s\S]+steady chair with a back[\s\S]+open flames/i],
@@ -196,6 +199,9 @@ describe("the risks", () => {
     ["a check gives no hint and ends by itself after five minutes", "tools/test/check.test.ts", /never gives a hint, however long someone is stuck, and ends by itself after five minutes/],
     ["and still listens to tired and dizzy", "tools/test/check.test.ts", /still listens when it left someone dizzy or tired/],
     ["a link can be stopped", "family/src/api.ts", /UPDATE shares SET revoked = 1/],
+    ["the sign of being watched stands on the side they notice", "family/web/src/pages/Play.tsx", /<WatchedSign[^\n]*mirrored \? "left-/],
+    ["and in a headset on the button that ends the round", "family/web/src/components/purna/xr/index.ts", /o\.along\?\.watching \? w\.along\.sign\(o\.along\.watching\)/],
+    ["the letters stop after two hours", "family/web/src/lib/along.ts", /ROOM_MS = 2 \* 3600_000/],
     ["everything goes at once", "family/src/api.ts", /DELETE FROM notes[\s\S]+DELETE FROM shares[\s\S]+DELETE FROM sessions[\s\S]+DELETE FROM patients/],
   ])("in the code: %s", (_, file, what) => { expect(read(file)).toMatch(what); });
 });

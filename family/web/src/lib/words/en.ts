@@ -1,4 +1,5 @@
 // English, the language Purna is written in: the family's page (`EN`) and a round (`PLAY_EN`).
+import type { AlongText } from "../along-text";
 import type { PlayText } from "../play-text";
 import type { SessionJson } from "../types";
 import { plural, side, turnOf } from "./say";
@@ -226,4 +227,28 @@ export const PLAY_EN: PlayText = {
   },
   saveH: "Keep this flower", saveRound: "Keep this round", saveB: "Make a private page for the whole family. Every round is saved there, on any phone, and you don’t need an account.", saveName: "What does the family call you?", saveNameEx: "For example, Dad", save: "Save it on a new page", saving: "Saving…",
   saveTo: (n) => `Save it on ${n}’s page`, saved: (n) => `It’s on ${n}’s page.`, kept: (n) => (n ? `Kept on this device for now. It goes to ${n}’s page when you’re back online.` : "Kept on this device for now. It goes to the family’s page when you’re back online."), open: "Open the page", saveFail: "That didn’t save. Check your connection and try again.",
+};
+
+/** Watching a round along. */
+export const along: AlongText = {
+  open: "Let someone watch along", h: "Watch along", lede: (host) => `On another phone or computer, open ${host}/along and type these letters.`,
+  making: "Getting your letters…", failed: "The letters didn’t come. This part needs the internet.", retry: "Try again", over: "Nobody can watch any more. Share again for new letters.",
+  letters: (s) => `Your letters: ${s}`, scan: "Or scan this.", copy: "Copy the link", copied: "Copied", stop: "Stop sharing",
+  plain: "Whoever has these letters can see the table and where you look. They can pause the round and finish it. Nothing is kept.",
+  watching: (n) => (n === 0 ? "Nobody is watching yet." : n === 1 ? "1 person is watching." : `${n} people are watching.`),
+  sign: (n) => `${n} watching`,
+  did: { pause: "Whoever is watching pressed Pause.", go: "Whoever is watching pressed Carry on.", finish: "Whoever is watching finished the round." },
+  enterH: "Watch a round as it happens", enterB: "Ask whoever plays for their six letters.", beside: "Not in the same room? Make sure someone is with them.", field: "The six letters", watch: "Watch",
+  is: {
+    opening: "Opening…", away: "Their connection dropped. The round goes on without it.", lost: "No connection here. Trying again…",
+    unknown: "Nobody is sharing a round with these letters. Check them, or ask for new ones.", full: "Five people are watching already.", often: "That was a lot of tries. Wait a minute.", over: "That’s the end of it. Nothing was kept.",
+  },
+  another: "Type other letters",
+  now: { ready: "Getting ready", learn: "Learning the rule", round: "Searching", paused: "Paused", feel: "Saying how it felt", flower: "Looking at the flower", rest: "Resting for two minutes" },
+  readyB: "The table shows here once the round begins.",
+  found: (n, of) => `${n} of ${of} found`,
+  unlooked: { left: "The left end hasn’t been looked at yet.", right: "The right end hasn’t been looked at yet.", both: "Neither end has been looked at yet.", none: "The whole table has been looked at." },
+  bell: (s) => (s === "C" ? "The bell rang, straight ahead." : `The bell rang, from the ${side(s, "left", "right")}.`), light: (s) => `A light came on, on the ${side(s, "left", "right")}.`, broken: "A broken one was pressed.",
+  bright: "Bright: in front of them now", dark: "Dark: not looked at yet", ring: "Ring: still to find",
+  check: "This round measures, so there’s no bell. Let them finish it on their own.",
 };

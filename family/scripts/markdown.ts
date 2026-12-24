@@ -40,14 +40,14 @@ export function frontMatter(raw: string, name: string): { front: Front; body: st
 
 export const slugOf = (s: string) => s.toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-/** Straight quotes become curly ones. `before`: the character in front of this piece, so a quote knows which way to face. */
+/** Straight quotes become curly ones, and a number keeps its unit beside it. `before`: the character in front of this piece, so a quote knows which way to face. */
 function curl(s: string, before: string): string {
   let out = "";
   for (const c of s) {
     const open = /[\s([{“‘]/.test((out || before).slice(-1) || " ");
     out += c === '"' ? (open ? "“" : "”") : c === "'" ? (open ? "‘" : "’") : c;
   }
-  return out.replace(/\.\.\./g, "…");
+  return out.replace(/\.\.\./g, "…").replace(/(\d) (cm|mm|m|km|kg|Hz|KB|MB|GB|px)\b/g, "$1\u00a0$2");
 }
 
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

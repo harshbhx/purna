@@ -74,3 +74,40 @@ export async function finishRound(page: Page, felt: "fine" | "tired" | "dizzy" =
   await expect(page.locator("#feel-h")).toBeFocused();
   await page.locator(`#comfort-${felt}`).click();
 }
+
+/** Run in the page: the words in view that something else covers, or that begin or end outside the screen. */
+export function covered(): string[] {
+  const found = new Set<string>(), words = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const up = (el: Element | null, is: (e: Element, s: CSSStyleDeclaration) => boolean): Element | null => { for (; el && el !== document.documentElement; el = el.parentElement) if (is(el, getComputedStyle(el))) return el; return null; };
+  for (let n = words.nextNode() as Text | null; n; n = words.nextNode() as Text | null) {
+    const said = n.data.trim(), el = n.parentElement!;
+    if (said.length < 2 || el.closest("[aria-hidden=true], [inert], option, script, style, noscript") || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+    if (up(el, (e, s) => s.clipPath !== "none" || (s.position === "absolute" && e.getBoundingClientRect().width <= 1))) continue;      // for screen readers only
+    const whole = document.createRange();
+    whole.selectNodeContents(n);
+    for (const b of whole.getClientRects()) {
+      if (b.width < 6 || b.height < 6) continue;
+      if ((b.right > innerWidth + 1 || b.left < -1) && !up(el, (_, s) => /auto|scroll|hidden|clip/.test(s.overflowX))) found.add(`off the screen: "${said.slice(0, 60)}"`);
+      const y = b.top + b.height / 2;
+      if (y < 0 || y > innerHeight) continue;
+      for (const at of [0.15, 0.5, 0.85]) {
+        const x = b.left + b.width * at, top = x > 0 && x < innerWidth ? document.elementFromPoint(x, y) : null;
+        if (!top || top.contains(el) || el.contains(top) || el.closest("a, button, label, summary")?.contains(top)) continue;
+        // In a drawing what comes first lies underneath: a number's own disc doesn't cover it, though Safari's engine finds the disc there.
+        if (el instanceof SVGElement && top instanceof SVGElement && el.ownerSVGElement === top.ownerSVGElement && top.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) continue;
+        const bar = up(top, (_, s) => /fixed|sticky/.test(s.position));
+        if (!bar || bar.contains(el)) found.add(`"${said.slice(0, 60)}" is under <${top.tagName.toLowerCase()}${top.id ? ` id=${top.id}` : ""}>`);
+      }
+    }
+  }
+  return [...found];
+}
+
+/** Shares the sitting on this page, and gives back the letters it shows. */
+export async function shareAlong(page: Page): Promise<string> {
+  await page.locator("#along-open").click();
+  const letters = (await page.locator("#along-letters").innerText()).replace(/\s/g, "");
+  expect(letters).toMatch(/^[A-HJKMNP-Z]{6}$/);
+  await expect(page.locator("#along-card")).toContainText("Nobody is watching yet.");
+  return letters;
+}

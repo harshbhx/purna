@@ -9,6 +9,7 @@ import { PurnaEngine } from "../../Assets/Scripts/Core/PurnaEngine";
 import type { Comfort, Preset, Theme } from "../../Assets/Scripts/Core/PurnaTypes";
 import type { XrHandle, XrSet, XrStatus } from "@/components/purna/xr";
 import { STRINGS } from "@/lib/i18n";
+import { ALONG } from "@/lib/along-text";
 import { PLAY, sentenceOf } from "@/lib/play-text";
 import { resultAloud } from "@/lib/spoken";
 import { recordOf } from "@/lib/round";
@@ -54,7 +55,7 @@ async function sit(mode: "immersive-ar" | "immersive-vr", preset: Preset, theme:
     words: () => ({
       place: x.set, placeHow: x.setPinch, placePull: x.setPull, placeOutline: x.setOutline, placeOutlinePull: x.setOutlinePull, placeHold: x.setHold, placeRaise: x.setRaise, startHold: x.startHold, startRaise: x.startRaise, choose: x.choose, theirs: x.theirs, start: x.go, check: none, miss: x.miss, left: t.left, right: t.right,
       names: { lamps: "Lamps", flowers: "Daisies", cups: "Cups", apples: "Apples", biscuits: "Biscuits" }, ended: t.ended, whole: x.whole, broken: x.broken, ok: x.ok, tryIt: () => x.tryPinch, find: t.h, how: () => x.pinch, bell: t.bell, bellAhead: t.bellAhead, light: t.light, paused: t.paused, on: t.on, end: x.end, feel: t.feelH, good: x.good, tired: t.tired, dizzy: t.dizzy, stop: x.stop, stopB: x.stopB,
-      result: (s) => sentenceOf(t, s), resultAloud: (s) => resultAloud(t, s), count: STRINGS.en.ofN, again: t.again, done: x.enough, thanks: x.thanks, rest: x.rest, rise: x.rise, riseB: x.riseB, test: {} as never,
+      result: (s) => sentenceOf(t, s), resultAloud: (s) => resultAloud(t, s), count: STRINGS.en.ofN, again: t.again, done: x.enough, thanks: x.thanks, rest: x.rest, rise: x.rise, riseB: x.riseB, along: ALONG.en, test: {} as never,
     }),
   });
   const h = worn(), wait = (s: number) => { for (let i = 0; i < s * 24; i++) h.show(); };

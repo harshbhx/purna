@@ -1,6 +1,7 @@
 // Every word a sitting in a headset can say, gathered from the pages' own: the same ones on /play, on /xr, and on /look, where
 // people look through a pretend one.
 import type { By, XrWords } from "@/components/purna/xr/stage";
+import { ALONG } from "./along-text";
 import { STRINGS } from "./i18n";
 import type { Lang } from "./lang";
 import { PLAY, sentenceOf, sentences } from "./play-text";
@@ -23,6 +24,6 @@ export function xrWords(lang: Lang, names: XrWords["names"], held = false): XrWo
     bell: t.bell, bellAhead: t.bellAhead, light: t.light, paused: t.paused, on: t.on, end: x.end,
     ended: t.ended, feel: t.feelH, good: x.good, tired: t.tired, dizzy: t.dizzy, stop: x.stop, stopB: x.stopB, rise: x.rise, riseB: x.riseB,
     result: (s) => sentenceOf(t, s), resultAloud: (s) => resultAloud(t, s), count: STRINGS[lang].ofN, again: t.again, done: x.enough, thanks: x.thanks, rest: x.rest,
-    test: XR_TEST[lang].words,
+    along: ALONG[lang], test: XR_TEST[lang].words,
   };
 }

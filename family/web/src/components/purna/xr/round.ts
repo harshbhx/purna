@@ -44,26 +44,27 @@ export class Round {
   get found() { return this.e.litIds("near").length; }
   reach(each: Touch) { if (this.over < 0) for (let i = 0; i < this.items.length; i++) { const it = this.items[i]; each(this.ids[i], it.x, 1.2, it.u, it.sizeCm / 2 + 1.2); } }
 
-  /** A pinch on one of them, or whatever they press with. */
-  pinch(id: string, t: number, yaw: number, hand?: Hand, by = "") {
+  /** A pinch on one of them, or whatever they press with. What it was, for whoever watches along. */
+  pinch(id: string, t: number, yaw: number, hand?: Hand, by = ""): { id: number; ok: boolean } | null {
     const i = this.ids.indexOf(id), it = this.items[i];
-    if (!it || this.over >= 0) return;
+    if (!it || this.over >= 0) return null;
     if (by === "a look") this.looks++;
     const kind = this.e.pinch(t, it.id, yaw, hand);
     if (kind === "lit") { this.litAt[i] = t; this.p.s.sound.light(it.x, it.u); if (this.set.theme !== "lamps") this.p.rise(it.x, it.u, t); }
     else if (kind === "chipped") { this.things[i].rocked = t; this.p.s.sound.tick(it.x, it.u); }
+    return kind === "lit" || kind === "chipped" ? { id: it.id, ok: kind === "lit" } : null;
   }
 
   /** The table was set for someone who looks and holds, and a hand took over. Before a look has pressed anything, that makes it
    *  a round played by hand, and the record should say so. */
   byHand() { if (!this.looks) this.e.settings.input = "pinch"; }
 
-  /** Tells the engine the time and where the head points, and passes on its hints. `say` shows a line for a moment. True once
-   *  the round has ended by itself. */
-  tick(t: number, yaw: number, say: (words: string) => void): boolean {
+  /** Tells the engine the time and where the head points, and passes on its hints. `say` shows a line for a moment, `rang` tells
+   *  whoever watches along. True once the round has ended by itself. */
+  tick(t: number, yaw: number, say: (words: string) => void, rang?: (by: "bell" | "light", from: Side | "C") => void): boolean {
     if (this.over >= 0) return false;
     const { e, set, p: { s } } = this, w = s.words, f = e.tick(t, yaw), from: Side = f.cueSide === "R" ? "R" : "L", lit = e.settings.cueMode !== "sound", gain = BELL_GAIN[set.bellVolume] * (set.large ? 1.7 : 1);
-    if (f.cue === "hint1" && f.cueCentre) { s.sound.bell(null, gain); say(w.bellAhead); }        // only an alert, with no side
+    if (f.cue === "hint1" && f.cueCentre) { s.sound.bell(null, gain); say(w.bellAhead); rang?.("bell", "C"); }        // only an alert, with no side
     else if (f.cue !== "none") {
       const first = f.cue === "hint1", bell = first ? f.cueSound : !f.cueLight;
       if (bell) s.sound.bell(from, gain);
@@ -71,6 +72,7 @@ export class Round {
       s.table.cueAt = t;
       this.cueUntil = t + (first ? 1.4 : 3);
       say(bell ? w.bell(from) : w.light(from));
+      rang?.(bell ? "bell" : "light", from);
     }
     if (t > this.cueUntil) s.table.cue = "none";
     s.table.beam = lit ? f.beamLevel : 0;
@@ -109,13 +111,14 @@ export class Play {
     this.glows = Array.from({ length: GLOWS }, () => s.flat.take().cut(soft(s.sheet)).ink(GLASS.marigold).glow(1));
     this.petals = Array.from({ length: 4 }, () => ({ mark: s.flat.take().cut(petal(s.sheet)).ink([1, 0.78, 0.36]).glow(0.7), at: -9, x: 0, z: 0 }));
   }
-  /** Lays Finish at the near corner on the side they notice, just off the practice area, tilted up to face them. */
-  place(table: Matrix4, side: Side, label: string) {
+  /** Lays Finish at the near corner on the side they notice, just off the practice area, tilted up to face them. `above`: a
+   *  small sign on it, over the word. */
+  place(table: Matrix4, side: Side, label: string, above?: string) {
     const { s } = this, at = FINISH.clone().setX(FINISH.x * noticed(side)).applyMatrix4(table);
     const to = s.eye.clone().lerp(at, 0).sub(at), lean = new Vector3(to.x * 0.6, to.y, to.z).normalize();
     const x = new Vector3(lean.z, 0, -lean.x).normalize(), y = lean.clone().cross(x);
     this.frame.makeBasis(x.multiplyScalar(FINISH_SCALE), y.multiplyScalar(FINISH_SCALE), lean.multiplyScalar(FINISH_SCALE)).setPosition(at);
-    this.finish.set({ id: "finish", label }, { id: "finish", x: 0, y: 0, w: 19.5, h: 8.4, r: 4.2 }, s.sheet);
+    this.finish.set({ id: "finish", label, above }, { id: "finish", x: 0, y: 0, w: 19.5, h: above ? 9.8 : 8.4, r: above ? 4.9 : 4.2 }, s.sheet);
   }
   rise(x: number, z: number, t: number) { const p = this.petals.reduce((a, b) => (b.at < a.at ? b : a)); Object.assign(p, { at: t, x, z }); }
   glow(i: number, it: Thing, to: number, dt: number) { const g = this.glows[i].fade(to, dt); if (to > 0) g.at(LIE, it.x, -it.z, 0.05, it.size * 3, it.size * 3); }

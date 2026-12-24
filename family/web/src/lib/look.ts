@@ -5,6 +5,8 @@
 export const DIST = 65, REACH = 20;
 /** The turn of the head for a view centred at x cm on the table, in degrees (left is positive). */
 export const yawFor = (cx: number) => (Math.atan2(-cx, DIST) * 180) / Math.PI + 0; // + 0 turns -0 into 0
+/** And back: where along the table a head turned this far points (degrees, left positive; cm to the right of the middle). */
+export const alongOf = (yaw: number) => -DIST * Math.tan((Math.max(-60, Math.min(60, yaw)) * Math.PI) / 180) + 0;
 
 const within = (x: number, from: number, to: number) => Math.min(to, Math.max(from, x));
 

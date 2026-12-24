@@ -57,6 +57,7 @@ export default defineConfig({
         play: resolve(web, "play.html"),
         xr: resolve(web, "xr.html"),
         look: resolve(web, "look.html"),
+        along: resolve(web, "along.html"),
         install: resolve(web, "install.html"),
         notfound: resolve(web, "404.html"),
         offline: resolve(web, "offline.html"),
@@ -80,5 +81,5 @@ export default defineConfig({
       },
     },
   },
-  server: { proxy: { "/api": "http://localhost:8787" }, fs: { allow: [resolve(__dirname, "..")] } },
+  server: { proxy: { "/api": { target: "http://localhost:8787", ws: true } }, fs: { allow: [resolve(__dirname, "..")] } },
 });

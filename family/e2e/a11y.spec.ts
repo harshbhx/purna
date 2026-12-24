@@ -1,7 +1,7 @@
 // Accessibility: axe-core (WCAG 2.1 A and AA rules) on every screen, light and dark.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { familyTab, pairFamily, therapistLink } from "./helpers";
+import { familyTab, keepSettings, pairFamily, shareAlong, therapistLink } from "./helpers";
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 
@@ -19,7 +19,7 @@ for (const scheme of ["light", "dark"] as const) {
 
     test("every public page, and the phone menu", async ({ page, isMobile }) => {
       test.setTimeout(150_000);
-      for (const path of ["/", "/for-families", "/for-therapists", "/science", "/devices", "/look", "/about", "/updates", "/brand", "/results", "/pilot", "/trust", "/partners", "/paper", "/testers", "/xr", "/family", "/nowhere"]) {
+      for (const path of ["/", "/for-families", "/for-therapists", "/science", "/devices", "/look", "/along", "/about", "/updates", "/brand", "/results", "/pilot", "/trust", "/partners", "/paper", "/testers", "/xr", "/family", "/nowhere"]) {
         await page.goto(path);
         await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
         if (path === "/science") await page.getByRole("slider").click();      // with the line test answered
@@ -40,6 +40,25 @@ for (const scheme of ["light", "dark"] as const) {
       await page.getByRole("button", { name: /Download the zip/ }).click();
       await expect(page.getByText("You're about to download Purna-Lens.zip")).toBeVisible();
       await scan(page, "install");
+    });
+
+    test("watching along: the letters, the sign, and the table while a round is on", async ({ page, browser }) => {
+      const other = await (await browser.newContext({ colorScheme: scheme, reducedMotion: "reduce", viewport: page.viewportSize() })).newPage();
+      await keepSettings(page, { view: "drawing", hintDelayS: 60 });
+      await page.goto("/play");
+      await other.goto(`/along#${await shareAlong(page)}`);
+      await expect(page.locator("#along-card")).toContainText("1 person is watching.");
+      await scan(page, "the card with the letters", "[role=dialog]");
+      await page.keyboard.press("Escape");
+      await page.locator("#play-start").click();
+      await expect(other.locator("#along-found")).toHaveText("0 of 8 found");
+      await scan(page, "the round, with the sign on it");
+      await scan(other, "the table that's watched");
+      await other.locator("#along-pause").click();
+      await expect(page.locator("#paused-h")).toBeVisible();
+      await scan(page, "paused by whoever watches", "[role=dialog]");
+      await scan(other, "the table that's watched, paused");
+      await other.context().close();
     });
 
     test("the home page in Hindi", async ({ page }) => {

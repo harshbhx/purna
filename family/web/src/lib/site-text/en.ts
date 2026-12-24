@@ -160,7 +160,7 @@ export const en: SiteText = {
       { t: "The weeks in one line", b: "A simple line shows how that side is going over time." },
       { t: "What you notice counts too", b: "Food left on one side, a missed sleeve, a cold cup of tea. Tap what you noticed today, and it sits next to the rounds." },
       { t: "One link for the therapist", b: "They see everything, with no account to make. You can stop the link at any time." },
-      { t: "The whole family can look", b: "Brothers, sisters and children join with one invite link." },
+      { t: "The whole family can look", b: "Brothers, sisters and children join with one invite link. Someone far away can even watch a round as it’s played." },
       { t: "A reminder that suits you", b: "Put a time in your own calendar. On some days one round is plenty." },
     ],
     firstH: "Your first round together",

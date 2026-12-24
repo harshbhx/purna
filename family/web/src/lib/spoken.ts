@@ -4,6 +4,7 @@
 // What isn't here is as much a choice as what is. The words that come with a hint ("A bell rings from the left.") stay on
 // the screen, because said out loud they'd be a stronger hint than the bell, and the record counts bells.
 import { PRESETS, THEMES } from "../../../../Assets/Scripts/Core/PurnaTypes";
+import { ALONG } from "./along-text";
 import type { Lang } from "./lang";
 import { PLAY, type PlayText } from "./play-text";
 import type { SessionJson } from "./types";
@@ -24,11 +25,11 @@ export const feelAloud = (t: PlayText, good = t.fine): string[] => [t.feelH, goo
 
 /** Every line that can be said in one language. */
 export function spokenLines(lang: Lang): string[] {
-  const t = PLAY[lang], x = XR[lang];
+  const t = PLAY[lang], x = XR[lang], { did } = ALONG[lang];
   const round = [
     ...THEMES.map((k) => t.h[k]), t.lede, t.ledeOther, t.ask, t.no, t.yes, t.first, t.firstOther, t.pausedB, t.leave, t.leaveOther, t.ended, t.rest,
     t.head.finding, t.head.on, t.head.lost, t.head.first, t.head.firstOther, t.check.h, t.check.lede, t.check.first,
-    ...feelAloud(t), t.tiredB, t.dizzyB, t.all, t.none, t.well,
+    ...feelAloud(t), t.tiredB, t.dizzyB, t.all, t.none, t.well, did.pause, did.finish,
     ...SIDES.flatMap((of) => Array.from({ length: of + 1 }, (_, n) => [t.heard("L", n, of), t.heard("R", n, of)]).flat()),
   ];
   const headset = [

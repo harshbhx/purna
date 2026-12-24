@@ -426,6 +426,56 @@ a:hover > .logo .mark-lit { animation: mark-lights 640ms ease-out both; animatio
 .look-shape.look-chosen { background: var(--marigold); box-shadow: none; }
 .look-device:has(:focus-visible)::after { content: ""; position: absolute; inset: -8px -2px; border: 3px solid var(--marigold); border-radius: 16px; }
 
+/* ---------- Watching a round along (/along). On a phone the table is as wide as the screen, and the words are large. ---------- */
+.along-live { display: flex; flex-direction: column; }
+.along-words { display: flex; flex-direction: column; flex: 1; padding: 20px 20px calc(20px + env(safe-area-inset-bottom)); }
+.along-press { display: flex; flex-wrap: wrap; gap: 12px; margin-top: auto; padding-top: 22px; }
+.along-key { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 18px 0 0; padding: 0; list-style: none; font-size: 16px; color: var(--night-muted); }
+.along-key li { display: flex; align-items: center; gap: 9px; }
+.along-key i { width: 18px; height: 18px; border-radius: 50%; box-shadow: 0 0 0 1.5px rgb(255 255 255 / .4); }
+.along-key .along-ring { border: 2px dashed rgb(255 255 255 / .85); box-shadow: none; }
+.along-flower { width: min(58%, 27dvh); margin: 16px auto 0; }
+@media (min-width: 900px) { .along-flower { width: min(78%, 320px, 42dvh); margin: 24px 0 0; } }
+.along-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--marigold); animation: along-dot 1.6s ease-in-out infinite; }
+.along-dot.still { animation: none; background: none; box-shadow: inset 0 0 0 2.5px var(--night-muted); }
+@keyframes along-dot { 50% { opacity: .35; } }
+@media (max-width: 400px) { .along-press > * { padding-inline: 24px; } }
+@media (orientation: portrait) and (max-height: 720px) {
+  .along-words { padding-top: 14px; padding-bottom: 12px; }
+  .along-press { padding-top: 10px; }
+  .along-key { gap: 0 20px; margin-top: 12px; font-size: 15px; }
+}
+@media (min-width: 900px) {
+  .along-bar { max-width: none; padding-inline: clamp(16px, 3vw, 44px); }
+  .along-live { display: grid; grid-template-columns: minmax(0, 1.72fr) minmax(270px, 1fr); align-items: stretch; gap: 0 clamp(20px, 3.4vw, 56px); padding: 0 clamp(16px, 3vw, 44px) clamp(14px, 3vh, 40px); }
+  .along-table { align-self: center; justify-self: end; width: min(100%, calc((100dvh - 150px) * 41 / 29)); }
+  .along-top { border-radius: clamp(20px, 2.8vw, 40px); }
+  .along-words { padding: clamp(4px, 5vh, 60px) 0 0; }
+}
+/* A phone held sideways: the whole table on the left, as high as the screen, with the head at its near edge, and all the words beside it. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .along { --pic: min(56vw, calc((100dvh - 22px) / .792)); position: relative; }
+  .along-bar { position: absolute; inset: 0 0 auto calc(var(--pic) + 40px); width: auto; max-width: none; height: 38px; padding: 0 20px 0 0; margin: 0; }
+  .along-bar svg { height: 22px; }
+  .along-live { display: grid; grid-template-columns: var(--pic) minmax(0, 1fr); gap: 0 24px; padding: 0 20px 10px 16px; }
+  .along-table { margin-top: 10px; }
+  .along-top { border-radius: 20px; }
+  .along-words { padding: 38px 0 0; }
+  .along-press { gap: 8px; padding-top: 10px; }
+  .along-press > * { min-height: 50px; padding-inline: 18px; font-size: 18px; }
+  .along-key { gap: 0 14px; margin-top: 8px; font-size: 14px; line-height: 1.35; }
+  .along-key i { width: 13px; height: 13px; }
+  .along-key .along-ring { border-width: 1.5px; }
+  .along-flower { width: 18dvh; margin: 6px 0 0; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 700px) { .along-press svg { display: none; } }
+/* Where the bell rang: three rings going out from that side. And a broken one that was pressed. */
+.along-rings circle { opacity: 0; transform-box: view-box; animation: along-ring 1.5s ease-out 2 both; }
+@keyframes along-ring { 0% { opacity: 0; scale: .5; } 30% { opacity: 1; } 100% { opacity: 0; scale: 1.25; } }
+.along-broken { animation: along-out 1.6s ease-out both; }
+@keyframes along-out { 0%, 40% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .along-dot { animation: none; } .along-rings circle, .along-broken { animation: along-out 3s linear both; } }
+
 /* ---------- Reading: the guides (/guides) and the help pages (/docs). components/reading ---------- */
 .reading { max-width: 38em; font-size: 18.5px; line-height: 1.62; }
 .reading-large { max-width: 36em; font-size: 20px; line-height: 1.6; }
@@ -480,6 +530,8 @@ a:hover > .logo .mark-lit { animation: mark-lights 640ms ease-out both; animatio
 .reading :is(th, td) { padding: 15px 22px 15px 0; border-top: 2px solid var(--border); text-align: left; vertical-align: top; font-weight: 400; }
 .reading :is(th, td):last-child { padding-right: 0; }
 .reading tbody th { font-weight: 650; }
+/* A word in a link never breaks inside a table: a column would shrink to two letters. */
+.reading :is(th, td) a { overflow-wrap: break-word; }
 .reading thead th { padding-top: 0; border-top: 0; color: var(--muted-foreground); font-size: 16px; font-weight: 600; }
 @media (max-width: 639px) {
   .reading :is(table, tbody, tr, tbody th, td) { display: block; }

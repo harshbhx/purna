@@ -3,19 +3,30 @@ menu: Setting up a headset
 group: developers
 order: 1
 description: What to open, what to allow and what you'll see, for anyone testing Purna on a Quest, Vision Pro, PC headset, Snap's glasses, an Android phone or anything like them.
-reviewed: 2026-12-23
+reviewed: 2026-12-24
 summary:
   - Open purna.byharsh.cv/xr in the headset's own browser. There's nothing to install.
   - Press "Test this headset first". It takes two minutes and says what works.
   - It's for testing. Nobody with neglect should practise in a headset with it yet.
 related: [setup, safety, trouble]
-keywords: headset vr ar mr xr quest 2 3 3s pro meta glasses vision pro apple galaxy samsung android pico magic leap spectacles specs steam frame valve index vive pc cardboard webxr browser permission allow hands controller test report
+keywords: glasses pacemaker clean wipe disinfect share clinic rest break maker headset vr ar mr xr quest 2 3 3s pro meta glasses vision pro apple galaxy samsung android pico magic leap spectacles specs steam frame valve index vive pc cardboard webxr browser permission allow hands controller test report
 ---
 # Setting up a headset
 
 Open **purna.byharsh.cv/xr** in the headset's own browser and press **Test this headset first**. There's nothing to install and no account to make. Purna looks at what the headset can do and picks the way that fits it: lamps on your own table where it can show your room, a table in an evening room where it can't, and your hands, a controller, your eyes or just your head to press with.
 
 Every kind of headset on this page has played whole rounds with Purna in a simulator. None has done it for real yet, so if you own one, you may be the first. The test tells us both what happened.
+
+## Before the very first time
+
+Whoever is going to try it, let them wear the headset with nothing on it first.
+
+1. **Sit down** in a steady chair, with the lights on. Are their glasses on, and do they wear a hearing aid?
+2. **Put it on for them** if an arm is weak. Tighten it only until it stays, with no strap on a hearing aid.
+3. **Look at your own room through it.** Move the headset up or down, and the lenses closer or further apart, until a word across the room is sharp.
+4. **Look around for a minute,** then take it off. Stay sitting for two minutes. How was that?
+
+If it was fine, open Purna. If they felt dizzy or sick, leave it for that day. [Who should ask a doctor first](safety.md#with-a-headset-or-glasses).
 
 ## The first five minutes
 
@@ -28,6 +39,8 @@ Every kind of headset on this page has played whole rounds with Purna in a simul
 7. If you're happy to, press **Send us the report**. It says what the headset can do and nothing about you: no name, no address, no round.
 
 After that, press **Play a round**.
+
+**Sitting beside them?** You can't see what they see, but your phone can show you. Press **Let someone watch along** on the headset page before the round, and type its six letters at [purna.byharsh.cv/along](/along). [How that works](carers.md#watching-along).
 
 ## Device by device
 
@@ -49,6 +62,30 @@ After that, press **Play a round**.
 Meta VR Glasses are due in spring 2027. Their view is narrower than a Quest's, and Purna already fits itself into it in the simulator.
 
 **Not on the list?** Open the page anyway. Purna doesn't look for a headset's name. It asks what the headset can do.
+
+## What each maker asks
+
+| | Ask a doctor first | Rests | Their own glasses | Pacemakers, implants, hearing aids |
+|---|---|---|---|---|
+| **[Meta Quest 3](https://m.media-amazon.com/images/I/A1AXk+WSBgL.pdf)** | Older people. A heart condition or another serious illness, eyes that don't work together, a mental illness, any seizure or blackout, a pregnancy | 30 minutes at most to begin with, then 15 off | They fit. In a fall they could hurt the face more | Keep them apart. Ask the doctor, or the device's maker |
+| **[Apple Vision Pro](https://support.apple.com/en-au/118495)** | Migraine, dizziness, the inner ear, balance or walking, seizures, eyes, skin, a mental illness, [a heart condition](https://support.apple.com/en-bh/guide/apple-vision-pro/c0c84db82a44/visionos), a pregnancy | Regular ones, even if nobody feels the need | They don't fit. Contact lenses, or Apple's optical inserts | [More than 15 cm](https://support.apple.com/en-bh/guide/apple-vision-pro/c0c84db82a44/visionos) |
+| **[Samsung Galaxy XR](https://www.samsung.com/uk/support/basic-product-guide-xr/)** | A heart condition or another serious illness, a pregnancy | Regular ones | [They can make the eye tracking less exact](https://www.samsung.com/us/explore/mobile/buying-guide/introducing-samsung-galaxy-xr/). Lens inserts are sold separately | More than 15 cm |
+| **[Pico 4](https://p3-pico-website-sucai-cn.picovr.com/tos-cn-i-7nie2q2al3/website_doc/PICO4_%E5%AE%89%E5%85%A8%E5%8F%8A%E4%BF%9D%E4%BF%AE%E6%8C%87%E5%8D%9720220927.pdf)** | Older people. Serious trouble with the body, the mind, the eyes or the heart, a pregnancy | 30 minutes at most, then 10 off | Wear them | At least 15 cm, cochlear implants too |
+| **[Snap Spectacles](https://support.spectacles.com/hc/en-us/articles/26661227553300-Safety-Warnings-Spectacles-24)** | Anyone prone to seizures. A serious medical, eye or mental condition, a pregnancy | Regular ones | It doesn't say | Keep them apart. Ask the doctor, or the device's maker |
+
+Read on 24 December 2026. Makers change these pages, so read what came with yours as well. None of the five names a stroke in what we read. We'd call it a serious illness, and ask.
+
+## One headset for several people
+
+In a clinic or a day centre, a headset goes from face to face. If yours has an infection control team, ask them first. This is what [Australian health workers are told](https://www.cec.health.nsw.gov.au/__data/assets/pdf_file/0005/925385/Information-for-HWs-Cleaning-and-disinfecting-virtual-reality-equipment-v3.0.pdf):
+
+1. **Change the part that touches the face,** or wipe it, for every person. It has to be something that can be wiped, with a disposable cover if it can't. For a Quest 3, Meta [suggests a silicone one](https://www.meta.com/en-gb/help/quest/835935301599524/). Velcro can't be cleaned, so swap it for a clip.
+2. **Wash your hands.** Then wipe the inside, the outside and the controllers, with a fresh wipe for each, and let everything dry in the air.
+3. **Disinfect with what the headset's maker allows.** [Meta](https://www.meta.com/help/quest/467048561217367/) says no alcohol. Pico allows it on the body, and never on the lenses.
+4. **Keep the clean ones apart,** in a bag or a case marked *clean*.
+5. **Leave some people out:** anyone with a cold or the flu, or with open skin on the face or hands. Meta and Samsung add infections of the eyes, the skin or the scalp.
+
+Write down how it's done, and who did it when. In [a test at Yale](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9756115/) nothing grew any more after 154 of 175 wipes. Fabric and straps were the hardest to get clean. Of the nine American children's hospitals that answered the same team's questions, all wiped their headsets, and one had written down how.
 
 ## What Purna works out by itself
 

@@ -160,7 +160,7 @@ export const es: SiteText = {
       { t: "Las semanas en una línea", b: "Una línea sencilla muestra cómo va ese lado con el tiempo." },
       { t: "Lo que tú notas también cuenta", b: "Comida que se queda en un lado, una manga sin poner, un té que se enfrió. Toca lo que has notado hoy, y quedará junto a las rondas." },
       { t: "Un enlace para su terapeuta", b: "Lo ve todo sin crear una cuenta. Puedes desactivar el enlace cuando quieras." },
-      { t: "Toda la familia puede verlo", b: "Hermanos, hermanas e hijos se unen con un solo enlace de invitación." },
+      { t: "Toda la familia puede verlo", b: "Hermanos, hermanas e hijos se unen con un solo enlace de invitación. Y quien está lejos puede seguir una ronda en directo." },
       { t: "Un recordatorio a tu medida", b: "Pon una hora en tu propio calendario. Hay días en que una ronda es más que suficiente." },
     ],
     firstH: "La primera ronda, a su lado",

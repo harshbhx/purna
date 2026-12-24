@@ -171,8 +171,18 @@ The sentence at the end is the report's own (`simpleLine` in `Core/Report.ts`). 
 - **Before the round** there's nothing on the table, not even a shadow, so nobody can search it early.
 - **A headset that can't keep up** makes people feel sick long before anyone sees a stutter. The picture gets easier to draw in three steps (`lib/xr-pace.ts`): coarser at the edges, then a little softer, then fewer frames, evenly. It never goes back up in the middle of a sitting, and never touches what's on the table.
 - **Testing a headset (`/xr?test`)** is for whoever has a new one in their hands, before anyone practises with it: read a line, light three lamps from far left to far right, look whether they stand on the table, say from which side a bell rings, say how it felt. About two minutes, all inside. Then the page says **ready for a round** or not, with a line for each thing: what works, what doesn't and what to do about it. The report can be sent to us, copied or emailed. It's about the headset, and holds nothing about the person.
+- **Whoever sits beside them can't see in,** so `/along` shows it on a phone: see *Watching along* below.
 - **Without a headset, `/look` shows what one shows.** Sixteen of them, on a photo of a room: through cameras, through clear lenses, or in the room at dusk. Every view is drawn to the same scale, so a narrow one looks narrow. It's played, not watched, because it's the same sitting. It says it's simulated in the first line, and under each headset stands what only a real one can tell.
 - **A browser that can't open a headset** says where to open the page, and offers the round on this screen. A headset that shows your own room and then refuses to gets a second button, *Start in a virtual room instead*.
+
+**Watching along (`/along`):** a round as it happens, for whoever sits beside them, for family in another town, and for a therapist on a call.
+- **Letters, not a link, are what's passed on:** six of them, without I, L and O, shown large, because they're read out over a table or a phone. A square code and a link stand beside them.
+- **The picture is the table from above, with the person at its near edge.** Light falls where they look, from where they sit. What they've looked at is dimmer, and what they haven't is dark, so the missed side shows as what it is: a place nobody has looked at. The light uses the brand's lamplight and stays clear of red and green.
+- **One big count, one sentence, one button.** The sentence says which end hasn't been looked at. The button is Pause. Finish is only there in a pause, because a phone in a hand is pressed by accident and a pause costs nobody anything.
+- **It fits without scrolling** on a phone sold as 360 x 800, on the same phone held sideways, and on a laptop. The screen stays on while a round is watched.
+- **Being watched always shows.** A sign with the number stands on the side they notice for as long as anybody is there. In a headset it's said before the round, and it stands on the button that ends it. When a watcher presses something, the person is told.
+- **No help from outside.** A watcher can't light anything, ring the bell or point. In a check the page asks them not to say anything either.
+- **At the end** the dark lifts, their search is drawn on the table, and the flower opens for both of them.
 
 **Explained words:** in the help pages and the therapist's page, the first use of each glossary term has a dotted underline; pointing at it, focusing it or tapping it shows a card with its meaning, and following it opens the term in the glossary (`/docs/glossary#<slug>`). One list feeds both: `web/src/data/glossary.ts`.
 

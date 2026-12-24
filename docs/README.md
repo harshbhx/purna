@@ -39,6 +39,7 @@ If you use Purna, the [help centre](https://purna.byharsh.cv/docs) and the [guid
 | [Moving to a new address](15-MOVING-HOUSE.md) | One script that changes the address everywhere |
 | [Security](../SECURITY.md), [Accessibility](../ACCESSIBILITY.md) | What's in place, and what isn't good enough yet |
 | [Risks](16-RISKS.md) | What could go wrong when someone practises, what's done about it, and what's left |
+| [In a headset](17-IN-A-HEADSET.md) | What others learned from people with neglect in headsets, and what Purna changed because of it |
 | [`devpost/`](../devpost) | How the first version was planned and shown. Kept as it was |
 
 ## Writing a guide or a help page

@@ -8,6 +8,7 @@ import { SiteProvider } from "@/components/site/site";
 import { GLOSSARY } from "@/data/glossary";
 import type { Page } from "@/lib/reading";
 import { About } from "@/pages/About";
+import { Along } from "@/pages/Along";
 import { Brand } from "@/pages/Brand";
 import { Devices } from "@/pages/Devices";
 import { DocPage, Docs } from "@/pages/Docs";
@@ -31,7 +32,7 @@ import { Updates } from "@/pages/Updates";
 const PAGES: Record<string, ReactNode> = {
   "index.html": <Home />, "for-families.html": <Families />, "for-therapists.html": <Therapists />, "science.html": <Science />, "devices.html": <Devices />,
   "about.html": <About />, "updates.html": <Updates />, "brand.html": <Brand />, "404.html": <NotFound />, "offline.html": <Offline />,
-  "results.html": <Results />, "pilot.html": <Pilot />, "trust.html": <Trust />, "partners.html": <Partners />, "paper.html": <Paper />, "testers.html": <Testers />, "look.html": <Look />,
+  "results.html": <Results />, "pilot.html": <Pilot />, "trust.html": <Trust />, "partners.html": <Partners />, "paper.html": <Paper />, "testers.html": <Testers />, "look.html": <Look />, "along.html": <Along />,
   "guides.html": <Guides />, "docs.html": <Docs />,
 };
 const html = (page: ReactNode) => renderToString(<StrictMode><SiteProvider><Safe>{page}</Safe></SiteProvider></StrictMode>);

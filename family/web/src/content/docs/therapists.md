@@ -3,13 +3,13 @@ menu: Guide for therapists
 group: therapists
 order: 2
 description: Start in five minutes, choose the next round, read the page the family shares, and know where the numbers stop.
-reviewed: 2026-12-23
+reviewed: 2026-12-24
 summary:
   - The family's link shows whether more is being found, and every search behind it.
   - Purna suggests the next round. You can choose it instead.
   - Published cut-offs don't carry over, and the first pilot is still in preparation.
 related: [measures, clinicians, evidence]
-keywords: your people list several patients forget rename therapist doctor link level hint next round plan notes csv report print cut-off limits field loss apraxia challenge dense
+keywords: watch live video call remote telehealth six letters your people list several patients forget rename therapist doctor link level hint next round plan notes csv report print cut-off limits field loss apraxia challenge dense
 ---
 # Guide for therapists
 
@@ -45,6 +45,19 @@ You can choose instead: the level, the wait before a hint (4, 6 or 10 seconds) a
 | The end is too much. With severe neglect, that side of the picture may be missed too | **One plain line**. You still get every number |
 | Tapping is hard | **Look to pick**, in Settings: a hold of 1.5 seconds replaces the tap. With apraxia, have someone sit with them to start, pause and finish |
 | They find everything | **Dense** for a finer Centre of Cancellation, or **Challenge**: the same table, with a hint only after 10 seconds or more |
+
+## Watching a round as it happens
+
+In the room, or during a call: ask them to press **Let someone watch along** before the round and to read you the six letters, then type them at [purna.byharsh.cv/along](/along), on your phone or your computer. It works for rounds on a screen and in a headset, and it's the easiest way to see what somebody in a headset is doing.
+
+- **Bright is what's in front of them.** On a screen that's the middle of the view, and in a headset the way the head points. It's never the eyes.
+- **Dark is what they haven't looked at.** The table is counted in fourteen strips, and a strip has been looked at once it was in front of them for 0.4 seconds. So you can see whether they turn by themselves, and how far, before the bell rings.
+- **Every find, in its order,** each broken one that's pressed, and each hint with its side. At the end you see their search on the table, and the counts for both sides.
+- **You can pause a round,** and finish it from the pause. They're told that you did.
+
+**In a check, don't help.** The page says so too. And someone should be in the room with them, wherever you are.
+
+Nothing of it is kept. For the numbers, and to see the search again, have the family save the round.
 
 ## Comparing like with like
 
@@ -85,6 +98,7 @@ On paper tests, an acute Centre of Cancellation above 0.081 on the Bells Test (0
 - **On a screen, turning is the view, not the head.** It's moved with a finger, a mouse or the keys. With **Turn with your head** the camera moves it with the face, a little further than the head really turned: the end of the table comes at about 15 degrees. In a headset or glasses it is the head, and even then not the eyes: people can look left with their eyes alone. The page says how each round was played, so compare like with like.
 - **How much is in view.** A screen shows about half the table at a time, and see-through glasses show a narrower window than that. So covering the table takes turning, which a sheet of paper doesn't ask for, and it's harder for someone who can't turn their head easily.
 - **A table that isn't clear** can hide something or add to the search, in a headset or glasses. Clear it before each round, so one day compares with another.
+- **One headset for several people** has to be cleaned between two of them. [What to wipe, with what, and who shouldn't share it](headsets.md#one-headset-for-several-people). Purna in a headset is still for testing.
 - **A slip of the hand** can touch the wrong one and look like object-centred neglect. A broken one touched within a second of, and next to, the last one found is marked as a possible slip. It still counts, and you judge it.
 - **Fatigue, attention and mood** weigh on a 90-second task. Read weeks, and use Fine, Tired or Dizzy to set hard days aside.
 - **Few targets.** With 6 whole ones a side on Standard, one miss moves that side's score by about 17 points.

@@ -14,7 +14,10 @@ import { Meant } from "../../../../../../Assets/Scripts/Core/Aim";
 import { SLACK } from "../../../../../../Assets/Scripts/Core/Look";
 import type { PurnaEngine } from "../../../../../../Assets/Scripts/Core/PurnaEngine";
 import { DWELL_S, NEAR_FIELD, type Comfort, type Hand, type Theme, type Side } from "../../../../../../Assets/Scripts/Core/PurnaTypes";
+import type { Ask, Now } from "@/lib/along";
+import type { Own } from "@/lib/along-own";
 import type { Lang } from "@/lib/lang";
+import { alongOf } from "@/lib/look";
 import type { SessionJson } from "@/lib/types";
 import { Voice } from "@/lib/voice";
 import { after, type Screen, type Step } from "@/lib/xr-flow";
@@ -83,6 +86,8 @@ export interface XrOptions {
   /** Whether it's time for a rest (about ten minutes of practice in one sitting). */
   restDue: () => boolean;
   onStatus: (s: XrStatus) => void;
+  /** Whoever watches this sitting along gets to know what happens on the table (lib/along-own.ts). */
+  along?: Own;
   /** It's the headset that's being tested (trial.ts), and this gets what came out of it. There are no rounds then. */
   trying?: (r: Measured) => void;
   /** The session is over. `rounds`: how many were played and kept. `cut`: it was closed in the middle of a check. */
@@ -95,6 +100,8 @@ export interface XrHandle {
   end: () => void;
   /** Presses a button that's in view, by its id: for the page's own copy of it. */
   press: (id: string) => void;
+  /** Somebody who watches along pressed something, and somebody came to watch or left. */
+  ask: (a: Ask) => void; watched: () => void;
   /** It turned out to be a phone or a tablet, held in the hand. */
   held: boolean;
 }
@@ -120,6 +127,8 @@ const SKIP_S = 20, TRY_S = 25;
 const RISE_S = 5;
 /** How long it says that a round is over, when the time was up, before it asks how that felt: as long as on a screen (pages/Play.tsx). */
 const ENDED_S = 2.6;
+/** What somebody watching along is told about each screen. */
+const NOW: Partial<Record<Screen, Now>> = { learn: "learn", round: "round", paused: "paused", feel: "feel", dizzy: "rest", flower: "flower", done: "rest" };
 /** One press can be felt twice, by a hand that shakes or a headset that takes one pinch for two (seconds). */
 const ONCE_S = 0.7;
 /** How far a look may slip off a button it's holding (cm); off a thing, by the rule the glasses have. */
@@ -221,7 +230,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
   /** Moves the table with everything that belongs to it: Finish beside it, in a pause as well, and the words over it. */
   function bring(p: Placement) {
     setAt(p);
-    if (round && round.over < 0 && !phone) play.place(tableNow, set.side, end());
+    if (round && round.over < 0) layEnd();
     sayAgain();
   }
   /** Someone who opened the headset standing and then sat down has the evening table over their head. Between rounds, and in a
@@ -293,11 +302,13 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
     return pointing.trigger ? (hitSource ? w.placePull : w.placeOutlinePull) : hitSource ? w.placeHow : w.placeOutline;
   };
   const choiceLine = () => (looking.why === "slow" || looking.why === "only" ? w.startHold : looking.why === "unseen" || looking.why === "seen" ? w.startRaise : "");
-  /** The word on the button that ends a round. */
+  /** The word on the button that ends a round, and the sign on it while somebody watches along. */
   const end = () => (set.check ? w.check.done : w.end);
+  const layEnd = () => { if (!phone) play.place(tableNow, set.side, end(), o.along?.watching ? w.along.sign(o.along.watching) : undefined); };
+  const sayPaused = (line?: string) => say({ title: w.paused, line, pills: [{ id: "on", label: w.on, main: true }, { id: "finish", label: end() }, ...(o.along?.watching ? [{ id: "alone", label: w.along.stop }] : [])], middle: "on", easy: noticed(set.side) });
   function sayChoice() {
     const pills: PillSpec[] = [{ id: "start", label: w.start, main: true }, ...(set.theirs ? [] : [{ id: "side", label: set.side === "R" ? w.right : w.left, above: w.miss }])];
-    say({ title: set.check ? w.check.title : set.theirs ? w.theirs : w.choose, line: (set.check ? w.check.line : choiceLine()) || undefined, pills, middle: "start", easy: noticed(set.side) }, Infinity, choosing.tops);
+    say({ title: set.check ? w.check.title : set.theirs ? w.theirs : w.choose, line: (set.check ? w.check.line : choiceLine()) || (o.along?.watching ? w.along.watching(o.along.watching) : undefined), pills, middle: "start", easy: noticed(set.side) }, Infinity, choosing.tops);
   }
 
   // ---- from one screen to the next ----------------------------------------------------------------------------------
@@ -322,10 +333,10 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
       case "round":
         if (from === "paused") { round?.e.resume(t); quiet(); } else { begin(t); find(FIND_S); aloud(w.find[set.theme], w.how(set.theme, by())); }
         break;
-      case "paused": round?.e.pause(t); table.cue = "none"; voice.hush(); say({ title: w.paused, pills: [{ id: "on", label: w.on, main: true }, { id: "finish", label: end() }], middle: "on", easy: noticed(set.side) }); break;
+      case "paused": round?.e.pause(t); table.cue = "none"; voice.hush(); sayPaused(); break;
       // The question comes a moment later, once the last lamp has caught. When the time was up they may still have been looking:
       // then it says first that the round is over, and never why.
-      case "feel": endRound(t); voice.hush(); if (timeUp()) { say({ title: w.ended }); aloud(w.ended); } else quiet(); break;
+      case "feel": endRound(t); voice.hush(); if (timeUp() && !byThem) { say({ title: w.ended }); aloud(w.ended); } else quiet(); break;
       case "dizzy": say({ title: w.stop, line: w.stopB }); aloud(w.stop, w.stopB); break;
       case "flower": voice.hush(); quiet(); if (kept) flower.grow(kept, t + 0.45, placement ? eye.y - tableNow.elements[13] : 40); break;
       case "done": voice.hush(); if (trial) { trial.hide(t); say({ title: w.test.over }); } else if (phone) quiet(); else { say({ title: w.rise, line: w.riseB }); aloud(w.rise, w.riseB); } break;
@@ -336,6 +347,25 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
       case "hear": trial?.ask(t); sayBell(); break;
       case "well": say({ title: w.test.well, pills: feelings() }, Infinity, [{ y: 8, z: -13 }]); break;
     }
+    o.along?.turn(NOW[screen] ?? "ready");
+  }
+
+  /** Somebody who watches along pressed something. It happens, and it's said that it was them: nothing here stops by itself. */
+  let byThem = false, watched_ = 0;
+  function ask(a: Ask) {
+    const did = w.along.did[a];
+    if (a === "pause" && screen === "round") { go("menu"); sayPaused(did); aloud(did); }
+    else if (a === "go" && screen === "paused") { go("on"); say({ title: did }, BELL_S); }
+    else if (a === "finish" && (screen === "round" || screen === "paused")) { byThem = true; go("finish"); say({ title: did }); aloud(did); }
+  }
+  /** Whoever wears it is told when somebody begins to watch, and can always see that somebody does. */
+  function watched() {
+    const n = o.along?.watching ?? 0, more = n > watched_;
+    watched_ = n;
+    layEnd();
+    if (screen === "paused") sayPaused(spoken.line);
+    else if (more && screen === "round") say({ title: w.along.watching(n) }, BELL_S);
+    else if (screen === "choose") sayChoice();
   }
   /** The rule, and how to try it. The button that goes on comes once the whole one is lit, or after a while anyway. */
   const sayRule = (on = false) => say({ pair: noticed(set.side) > 0 ? [w.broken, w.whole] : [w.whole, w.broken], line: lesson.picked < 0 ? w.tryIt(by()) : undefined, pills: on ? [{ id: "ok", label: w.ok, main: true }] : undefined }, Infinity, lesson.tops);
@@ -349,8 +379,10 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
     kept = null;
     // In the evening room the table stays where it is, unless the person has turned or moved away from it, or sits lower or higher.
     if (!own && placement && leftBehind(placement, head, headQ, 0.12, 0.3, 25)) setAt(placeInFront(head, headQ));
+    byThem = false;
     round = new Round(play, o.deal(looking.on), set, t);
-    if (!phone) play.place(tableNow, set.side, end());
+    layEnd();
+    o.along?.round(round.e, "headset");
   }
   function endRound(t: number) {
     if (!round || round.over >= 0) return;
@@ -359,7 +391,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
     rounds++;
   }
 
-  const timeUp = () => kept?.near.endedBy === "timeout";
+  const timeUp = () => byThem || kept?.near.endedBy === "timeout";
 
   /** After the last petal: the sentence, and what to do next. Someone who's tired, or has practised a while, gets Done first. */
   let told = false;
@@ -447,6 +479,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
     else if (trial && id.startsWith("try:")) { if (placement && trial.press(id, now(), headYawDeg(headQ, placement), by)) go("over"); }
     else if (trial && id.startsWith("bell:")) { if (trial.said((id.slice(5) || null) as Side | null)) go("over"); else { trial.ask(now()); sayBell(); } }
     else if (trial && screen === "well") { answers.well = id as Comfort; go(id as Step); }
+    else if (id === "alone") { o.along?.close(); sayPaused(); }
     else if (id in STEPS) go(STEPS[id]);
     else if (screen === "feel" && (id === "fine" || id === "tired" || id === "dizzy")) { kept = o.felt(id); go(id); }
     else if (screen === "choose" && id === "side") { set = { ...set, side: set.side === "R" ? "L" : "R" }; o.change({ side: set.side }); choosing.turn(now()); sayChoice(); }
@@ -459,7 +492,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
       choosing.pick(theme, now());
       stage.sound.light(it.x, it.z, 0.5);
       status();
-    } else if (screen === "round" && round && placement && id.startsWith("item:")) { round.pinch(id, now(), headYawDeg(headQ, placement), hand, by); status(); }
+    } else if (screen === "round" && round && placement && id.startsWith("item:")) { const got = round.pinch(id, now(), headYawDeg(headQ, placement), hand, by); if (got) o.along?.find(got.id, got.ok); status(); }
   }
   function setTable() { if (screen === "place" && placement) { placing.open(now()); go("set"); } }
 
@@ -506,7 +539,11 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
     if (screen === "place" && spoken.title && spoken.line !== placeLine()) sayPlace();      // a hand came up, or a controller
     if (screen === "learn" && !spoken.pills && (lesson.picked < 0 ? t - since > TRY_S : t - lesson.picked > 1)) sayRule(true);
     if (screen === "reach" && t - since > SKIP_S && !spoken.pills) say({ ...spoken, pills: [{ id: "skip", label: w.test.skip }] }, Infinity, over_);
-    if (screen === "round" && round && placement && round.tick(t, headYawDeg(headQ, placement), (words) => { voice.hush(); say({ title: words }, BELL_S); })) go("over");      // the bell is heard on its own
+    if (screen === "round" && round && placement) {
+      const yaw = headYawDeg(headQ, placement);
+      o.along?.look(t, alongOf(yaw));
+      if (round.tick(t, yaw, (words) => { voice.hush(); say({ title: words }, BELL_S); }, (by, from) => o.along?.hint(by, from))) go("over");      // the bell is heard on its own
+    }
     if (screen === "feel" && spoken.title !== w.feel && round && t - since > (timeUp() ? ENDED_S : round.found === round.whole ? 1.4 : 0.35)) {
       say({ title: w.feel, pills: feelings() });
       aloud(w.feel, w.good, w.tired, w.dizzy);
@@ -617,6 +654,6 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
   }
   session.addEventListener("end", cleanup);
   status();
-  return { end: close, press: (id) => { if (!echo(id, true)) press(id, true); }, held: phone };
+  return { end: close, press: (id) => { if (!echo(id, true)) press(id, true); }, ask, watched, held: phone };
 }
 const LIE = lying(), UP = new Vector3(0, 1, 0);
