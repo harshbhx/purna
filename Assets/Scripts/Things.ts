@@ -41,6 +41,8 @@ export const SAY = {
   bell: (s: Side) => "A bell rings from the " + way(s) + ".",
   bellAhead: "A bell rings from straight ahead.",
   light: (s: Side) => "Light comes from the " + way(s) + ".",
+  lift: "Lift your hand, so the glasses can see it.",
+  lookInstead: "Or look at each whole one and hold still.",
   finish: "Finish",
   paused: "Paused",
   pausedLine: "Take your time.",

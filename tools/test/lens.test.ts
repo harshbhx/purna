@@ -3,7 +3,7 @@
 // Lens Studio and the glasses can.
 import { beforeAll, describe, expect, it } from "vitest";
 import { Meant } from "../../Assets/Scripts/Core/Aim";
-import { FakeMaterial, FakeObject, Interactable, studio } from "../lens/studio";
+import { FakeMaterial, FakeObject, hands, Interactable, studio } from "../lens/studio";
 import { around, framed, gap } from "../lens/view";
 
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -315,6 +315,50 @@ describe("the round", () => {
     studio.run(0.5);
     expect(c.getState().screen).toBe("round");
     expect(c.engine.activeSeconds(c.now())).toBeLessThan(30);
+  });
+
+  it("asks for a hand it can't see, waits for it, and lets a look take its place when it doesn't come", async () => {
+    const { c } = lens({}, { learned: "yes" });
+    hands.right = true;
+    await walkTo(c, "choose");
+    c.start({ hintDelayS: 60, adaptiveDelay: false });                                       // no hint to talk over it
+    studio.run(2);
+    // A hand that rests in the lap is out of sight too: nothing for a while, and then they're asked.
+    hands.right = false;
+    studio.run(9);
+    expect(c.getState().passing).toBe("");
+    expect(await until(() => c.getState().passing === SAY.lift, 3)).toBe(true);
+    const at = c.engine.activeSeconds(c.now());
+    studio.run(4);
+    expect(c.engine.activeSeconds(c.now())).toBeCloseTo(at, 5);
+    hands.left = true;                                                                       // either one will do
+    studio.run(0.5);
+    expect(c.getState().passing).toBe("");
+    hands.left = false;
+    expect(await until(() => c.getState().passing === SAY.lookInstead, 25)).toBe(true);
+    const whole = c.views.filter((v: Any) => v.item.kind === "whole"), aim = (v: Any) => { const t = v.target(); c.lookOverride = V(t.x, t.y, t.z).normalize(); };
+    aim(whole[0]);
+    studio.run(2.2);
+    expect(c.getState().litIds).toEqual([whole[0].item.id]);
+    // A hand is back, and has pinched one: from there on a look is only a look.
+    hands.right = true;
+    c.lookOverride = null;
+    studio.run(0.5);
+    c.pinchItem(whole[1].item.id, "R");
+    aim(whole[2]);
+    studio.run(3);
+    expect(c.getState().litIds).toEqual([whole[0].item.id, whole[1].item.id]);
+    c.finishTask();
+    const s = c.engine.report("2026-12-24T00:00:00Z", "s_x");
+    expect(s.hand.asked).toBe(2);
+    expect(s.hand.waitedS).toBeGreaterThan(11.5);
+    expect(s.hand.waitedS).toBeLessThan(13.5);
+  });
+
+  it("asks nobody for a hand it has never seen: in the Preview the mouse is all there is", async () => {
+    const { c } = lens({}, { learned: "yes" });
+    await walkTo(c, "round");
+    for (let i = 0; i < 40; i++) { studio.run(1); expect(c.getState().passing).not.toBe(SAY.lift); }
   });
 
   it("answers a broken one with something to see as well as a tick: it dims, and comes back", async () => {

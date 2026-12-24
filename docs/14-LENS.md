@@ -31,6 +31,8 @@ The first round is an easy one. After that it follows the last few, by the same 
 
 **No pinch? Look and hold.** After ten seconds without one, "Or look at it and hold still." Whoever places the table that way can do everything that way: a small flower fills, petal by petal, over what they look at, and what they look at lights up the way it does for a hand.
 
+**A hand the glasses can't see.** In a round, ten seconds without a hand in sight bring "Lift your hand, so the glasses can see it.", and the round waits (`Core/Unseen.ts`; the kit's `HandInputData` says what's tracked). If none comes in eight more, a look takes its place until a hand has pinched something. Nobody is asked before the glasses have seen a hand once: in the Preview the mouse is all there is.
+
 <div align="center">
 <img src="img/lens/buttons.jpg" width="80%" alt="The four states of a button. At rest: a marigold slab, or a lilac line. Pointed at: a white line with light spilling past its edge. Pressed: smaller, and full of pale light. Disabled: a thin dim line and dim words.">
 <br>

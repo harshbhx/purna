@@ -282,6 +282,8 @@ export class Shelf {
     if (this.line) this.line.sayWithin(text, cm(WIDE_DEG, SHELF_CM));
   }
 
+  /** The passing words that are up just now. */
+  get said(): string { return this.passing.text; }
   /** Words that pass: what a sound said, for a couple of seconds. */
   pass(text: string, seconds: number) {
     this.passing.say(text);
