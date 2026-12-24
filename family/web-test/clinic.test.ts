@@ -195,7 +195,7 @@ describe("a round as a run of moments", () => {
       expect(roundLines(x, "en").slice(1, 3).map((l) => l.value)).toEqual(["2 with the gap on the left, pressed again twice", "Too short to say"]);
       expect(roundLines({ ...x, near: { ...x.near, bestR: 0.8 } }, "en")[2].value).toBe("Went back to 1 already found");
       expect(therapistRows(x).filter(([k]) => /Revisits|again/.test(k))).toEqual([["Revisits", "1"], ["Broken ones pressed again", "2"]]);
-      for (const [l, words] of [["es", "2 con el hueco a la izquierda, y las volvió a tocar dos veces"], ["fr", "2 cassés à gauche, touchés de nouveau deux fois"], ["pt", "2 com a falha à esquerda, e tocou de novo duas vezes"], ["hi", "2 बाईं तरफ़ से टूटे, और दो बार दोबारा छुआ"], ["gu", "2 ડાબી બાજુથી તૂટેલાં, અને બે વાર ફરી અડ્યા"]] as const) {
+      for (const [l, words] of [["es", "2 con el hueco a la izquierda, y las volvió a tocar dos veces"], ["fr", "2 avec un morceau en moins à gauche, touchés de nouveau deux fois"], ["pt", "2 com o pedaço faltando à esquerda, e tocou de novo duas vezes"], ["hi", "2 बाईं तरफ़ से टूटे, और दो बार दोबारा छुआ"], ["gu", "2 ડાબી બાજુથી તૂટેલાં, અને બે વાર ફરી અડ્યા"]] as const) {
         expect(roundLines(x, l)[1].value).toBe(words);
         expect(measuresIn(x, l)[1].value, l).toContain(words.split(", ")[1]);
       }
