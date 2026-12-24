@@ -1,8 +1,10 @@
 // Rate limits: pairing (per caller IP), sessions (per glasses), rounds and links on a family's page (per family), doctor notes
 // (per link).
 // Each test uses its own IP, device or link, because the limiter's counters last the whole minute.
-import { describe, expect, it } from "vitest";
-import { call, deviceId, paired, session } from "./helpers";
+import { beforeEach, describe, expect, it } from "vitest";
+import { call, deviceId, paired, sameMinute, session } from "./helpers";
+
+beforeEach(() => sameMinute());
 
 const ip = () => `198.51.100.${Math.floor(Math.random() * 250) + 1}`;
 

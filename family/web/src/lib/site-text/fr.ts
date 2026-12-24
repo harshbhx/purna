@@ -125,7 +125,7 @@ export const fr: SiteText = {
     links: {
       start: "Commencer une séance", devices: "Appareils", families: "Pour les familles", therapists: "Pour les thérapeutes", code: "Ouvrir votre page", guides: "Nos guides", science: "La science", help: "Centre d’aide", carers: "Guide des aidants", safety: "Consignes de sécurité",
       about: "À propos", brand: "Marque et presse", updates: "Nouveautés", contact: "Contact", source: "Code source", privacy: "Confidentialité", terms: "Conditions", security: "Sécurité des données", access: "Accessibilité",
-      results: "Résultats des tests", pilot: "Le premier essai pilote", partners: "Partenaires et financeurs", trust: "Confiance",
+      results: "Résultats des tests", pilot: "Le premier essai pilote", partners: "Partenaires et financeurs", trust: "Confiance", paper: "S’entraîner sur papier",
     },
   },
   missing: {
@@ -133,6 +133,7 @@ export const fr: SiteText = {
     link: "Une famille vous a envoyé un lien ? Demandez-en un nouveau : les liens pour les thérapeutes s’arrêtent au bout d’un certain temps.",
   },
   offline: { h: "Pas d’internet pour l’instant.", lede: "Une séance marche quand même. Quand vous appuyez sur Enregistrer, elle attend sur cet appareil et part dès que la connexion revient.", again: "Réessayer" },
+  broken: { h: "Quelque chose s’est mal passé.", b: "Ouvrez la page à nouveau. Rien de ce qui était enregistré n’est perdu." },
   code: {
     h: "Ouvrez la page de votre famille", lede: "Après la première séance, le casque ou les lunettes affichent un code comme PETAL-7K3P. Tapez-le ici une fois, et chaque séance apparaîtra sur votre page.",
     code: "Code", name: "Comment l’appelez-vous ?", namePh: "Papa", open: "Ouvrir la page", opening: "Ouverture…",
@@ -170,7 +171,8 @@ export const fr: SiteText = {
     ],
     emergency: "Un visage qui s’affaisse, un bras faible, un trouble soudain pour parler ou voir : c’est une urgence. Appelez le numéro d’urgence de votre pays.",
     safety: "Lire le guide de sécurité complet (en anglais)",
-    printH: "Deux feuilles à imprimer", printB: "Pour les jours sans écran. Elles sont en anglais.",
+    printH: "Trois choses à imprimer", printB: "Pour les jours sans écran. Elles sont en anglais, mais la consigne des feuilles d’exercice est en français.",
+    sheets: { t: "S’exercer sur papier", b: "Une nouvelle feuille à chaque fois, à parcourir avec un crayon, facile ou difficile. Les réponses s’impriment sur une page à part.", cta: "Imprimer une feuille" },
     card: { t: "La fiche du frigo", b: "Ce qui aide, sur une page, pour tous ceux qui passent à la maison.", cta: "Imprimer la fiche" },
     line: { t: "La ligne de départ", b: "Certains thérapeutes placent une ligne de couleur vive à gauche de la page : on sait ainsi où commence le texte. Imprimez la nôtre, et demandez à son thérapeute si elle convient.", cta: "Imprimer la ligne" },
   },

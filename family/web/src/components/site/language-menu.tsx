@@ -4,6 +4,7 @@ import { Check, Globe } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { mailto } from "@/lib/facts";
 import { browserLang, LANGS, type Lang } from "@/lib/lang";
+import { whenLeft } from "@/lib/left";
 import { cn } from "@/lib/utils";
 import { useSite } from "./site";
 
@@ -39,12 +40,10 @@ export function LanguageMenu({ up = false, wordy = false, className }: { up?: bo
   const box = useRef<HTMLDivElement>(null), button = useRef<HTMLButtonElement>(null), id = useId();
   useEffect(() => {
     if (!open) return;
-    const away = (e: Event) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
     const esc = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); button.current?.focus(); } };
-    document.addEventListener("pointerdown", away);
-    document.addEventListener("focusin", away);
+    const stop = whenLeft(box, () => setOpen(false));
     document.addEventListener("keydown", esc);
-    return () => { document.removeEventListener("pointerdown", away); document.removeEventListener("focusin", away); document.removeEventListener("keydown", esc); };
+    return () => { stop(); document.removeEventListener("keydown", esc); };
   }, [open]);
   const now = LANGS.find((l) => l.code === lang)!;
   return (

@@ -14,7 +14,7 @@ import { useSite } from "@/components/site/site";
 import { Button } from "@/components/ui/button";
 import { dear, picturesAhead, quick, whenQuiet } from "@/lib/ahead";
 import { inHeadset, startHref } from "@/lib/start";
-import { AFTER_DINNER, homeFor, momentAt, scrollForAngle, shotAt, type Moment } from "@/lib/story";
+import { AFTER_DINNER, homeFor, momentAt, scrollForAngle, shotAt, type Ends, type Moment } from "@/lib/story";
 import { cn } from "@/lib/utils";
 import { Film, PLATES } from "./film";
 import { MOVES } from "./moves";
@@ -42,7 +42,8 @@ export function Story() {
     if (typeof createImageBitmap !== "function" || dear()) { still(); return; }
     const lines = [...stage.querySelectorAll<HTMLElement>("[data-line]")].map((el) => ({ el, words: el.querySelector<HTMLElement>(".story-words")!, press: [...el.querySelectorAll(".story-links, .story-turn")], shown: -1, off: null as boolean | null })), first = stage.querySelector("img")!;
     // `H`: as tall as the screen ever gets, which is what's painted. `h`: what's always in view of it.
-    let w = stage.clientWidth, H = stage.clientHeight, h = lines[0].el.clientHeight, raf = 0, shown = -1, last = 0, seen = false, dead = false, glide = 0, rock = 0, rocked = false, covered: boolean | null = null;
+    const wordsEnd = () => lines.map(({ words }) => words.offsetTop + words.offsetHeight) as unknown as Ends;
+    let w = stage.clientWidth, H = stage.clientHeight, h = lines[0].el.clientHeight, ends = wordsEnd(), raf = 0, shown = -1, last = 0, seen = false, dead = false, glide = 0, rock = 0, rocked = false, covered: boolean | null = null;
     let ratio = Math.min(2, window.devicePixelRatio || 1), pace = 0, counted = 0;
     const follow = window.matchMedia("(pointer: coarse)").matches ? FOLLOW.finger : FOLLOW.wheel;
     // The first picture at once, and the same one the page already has.
@@ -89,7 +90,7 @@ export function Story() {
       let nudge = 0;
       if (rock) { const k = (now - rock) / 1500; if (k >= 1 || shown > 0.03) rock = 0; else nudge = 15 * Math.sin(Math.PI * k) ** 2; }
       words(m);
-      if (film.ready) film.draw(m, shotAt(w, h, m.pull, H), w, h, H, ratio, nudge);
+      if (film.ready) film.draw(m, shotAt(w, h, m.pull, H, ends), w, h, H, ratio, nudge, ends);
       if (shown !== to || rock) wake(); else last = 0;
     }
     function wake() { if (!raf && seen && !dead) raf = requestAnimationFrame(frame); }
@@ -132,7 +133,7 @@ export function Story() {
     };
     // Turning it by hand: the plate follows the finger round its middle, and the page follows the plate.
     let held: { a: number; angle: number } | null = null;
-    const round = (e: PointerEvent) => { const r = stage.getBoundingClientRect(), s = shotAt(w, h, 0, H); return { a: (Math.atan2(e.clientY - r.top - s.y, e.clientX - r.left - s.x) * 180) / Math.PI, d: Math.hypot(e.clientX - r.left - s.x, e.clientY - r.top - s.y) / s.s }; };
+    const round = (e: PointerEvent) => { const r = stage.getBoundingClientRect(), s = shotAt(w, h, 0, H, ends); return { a: (Math.atan2(e.clientY - r.top - s.y, e.clientX - r.left - s.x) * 180) / Math.PI, d: Math.hypot(e.clientX - r.left - s.x, e.clientY - r.top - s.y) / s.s }; };
     const down = (e: PointerEvent) => {
       const m = momentAt(target()), at = round(e);
       if (m.eaten > 0 || at.d > 15 || (e.target as Element).closest("a, button")) return;
@@ -150,8 +151,9 @@ export function Story() {
     };
     const up = () => { held = null; delete stage.dataset.held; };
 
-    const size = new ResizeObserver(() => { w = stage.clientWidth; H = stage.clientHeight; h = lines[0].el.clientHeight; if (asked) void home(); wake(); });      // a turned phone needs the other shape
-    size.observe(stage);
+    // A turned phone needs the other shape of the home, and words in another language or in larger letters more room.
+    const size = new ResizeObserver(() => { w = stage.clientWidth; H = stage.clientHeight; h = lines[0].el.clientHeight; ends = wordsEnd(); if (asked) void home(); wake(); });
+    for (const one of [stage, ...lines.map((l) => l.words)]) size.observe(one);
     const near = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wake(); else { covered = null; document.documentElement.removeAttribute("data-film"); } }, { rootMargin: "20% 0px" });
     near.observe(el);
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -176,7 +178,7 @@ export function Story() {
     };
   }, []);
 
-  const cta = <Button asChild size="xl"><a id="start" href={start.href}>{start.words}</a></Button>;
+  const cta = <Button asChild size="xl" className="max-[389px]:px-[30px]"><a id="start" href={start.href}>{start.words}</a></Button>;      // on a narrow phone, both links fit side by side
   return (
     <section ref={root} id="story" data-on={on || undefined} aria-labelledby="hero-h" className="story on-marigold">
       <div ref={pin} className="story-pin">
@@ -184,7 +186,7 @@ export function Story() {
         <Line i={0} still={<Pic name="rest" alt={h.picture} eager />} over={<button type="button" className="story-turn" onClick={() => run.current?.(AFTER_DINNER)}><RotateCw aria-hidden="true" className="size-[22px]" />{h.turn}</button>}>
           <h1 id="hero-h" className="display m-0 text-[clamp(52px,7.7vw,108px)] leading-[0.93]">{h.lines[0]}</h1>
           <p className="m-0 mt-5 max-w-[24ch] text-[clamp(20px,1.75vw,27px)] leading-[1.32] md:mt-7">{h.sub}</p>
-          <div className="story-links mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 md:mt-9">{cta}<a href="/for-therapists" className="text-[18px] font-semibold text-inherit decoration-2 underline-offset-[6px]">{h.therapist}</a></div>
+          <div className="story-links mt-6 flex flex-wrap items-center gap-x-4 gap-y-3 sm:gap-x-6 md:mt-9">{cta}<a href="/for-therapists" className="text-[18px] font-semibold text-inherit decoration-2 underline-offset-[6px]">{h.therapist}</a></div>
         </Line>
         <Line i={1} still={<Pic name="clean" alt="" />}><p className="sr-only">{h.eaten}</p><p className="display m-0 text-[clamp(44px,5.5vw,84px)] leading-[0.96]">{h.lines[1]}</p></Line>
         <Line i={2} night still={<Pic name="home" alt="" wide />}>

@@ -1,5 +1,6 @@
 // The public pages in a real browser: the film at the top, every page's one job, links, languages, phones.
 import { expect, test, type Page } from "@playwright/test";
+import { shotAt, SQUARE, type Ends } from "../web/src/lib/story";
 import { PAGES as ALL } from "../scripts/pages";
 import { sendDemoSessions, watchConsole } from "./helpers";
 
@@ -59,6 +60,26 @@ test("the film is the same with a graphics chip and without one", async ({ page 
     expect(before, by).toBeLessThan(40);
     await film(page, 0.5);
     await expect.poll(() => purple(page), { message: by, timeout: 20_000 }).toBeGreaterThan(before + 100);
+  }
+});
+
+test("on a short phone the plate stands under the words, and the film starts where the still one is", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "one kind of screen is enough");
+  // The commonest Android phones, an iPhone 15 and an iPhone SE, with the browser's own bars in view.
+  for (const [width, height] of [[360, 680], [393, 659], [375, 553]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await expect(page.getByRole("link", { name: "I’m a therapist" })).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    const now = await page.evaluate(() => {
+      const box = (q: string) => document.querySelector(q)!.getBoundingClientRect(), pin = box(".story-pin"), plate = box(".story-plate"), turn = box(".story-turn");
+      const ends = [...document.querySelectorAll<HTMLElement>(".story-words")].map((x) => x.offsetTop + x.offsetHeight);
+      return { x: plate.left + plate.width / 2, y: plate.top - pin.top + plate.height / 2, wide: plate.width, ends, turn: turn.height, links: [box("#start").bottom, box("#story a[href='/for-therapists']").bottom] };
+    }), size = `${width} x ${height}`, film = shotAt(width, height, 0, height, now.ends as unknown as Ends);
+    expect(Math.abs(film.x - now.x) + Math.abs(film.y - now.y) + Math.abs(film.s * SQUARE - now.wide), size).toBeLessThan(1);
+    expect(now.y - (now.wide * 27) / SQUARE / 2, size).toBeGreaterThan(Math.max(...now.links));      // the plate is 27 cm of its picture's 46
+    expect(now.links[1], `${size}: both links side by side`).toBeLessThanOrEqual(now.links[0]);
+    expect(now.turn, `${size}: the button's words on one line`).toBeLessThan(60);
   }
 });
 

@@ -18,7 +18,7 @@ export function NoticedPicture({ kind, h, className }: { kind: Exclude<NoticedKi
 /** A thing from the kit, whole, in the middle of a box this tall and as wide as it's allowed; its shadow falls outside. */
 export function Fit({ name, h, className }: { name: KitName; h: number; className?: string }) {
   const [l, t, r, b] = KIT[name].box, w = Math.round((h * (r - l)) / (b - t));
-  return <span aria-hidden="true" className={cn("grid grid-cols-[minmax(0,1fr)] place-items-center", className)} style={{ height: h }}><Cut name={name} sizes={`${Math.round(w * 1.2)}px`} className="max-w-full" style={{ width: w }} /></span>;
+  return <span aria-hidden="true" className={cn("grid grid-cols-[minmax(0,1fr)] place-items-center", className)} style={{ height: `var(--h, ${h}px)` }}><Cut name={name} sizes={`${Math.round(w * 1.2)}px`} className="max-w-full" style={{ width: `calc(var(--h, ${h}px) * ${(w / h).toFixed(3)})` }} /></span>;
 }
 
 function Sweater({ h }: { h: number }) {

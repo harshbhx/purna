@@ -39,7 +39,7 @@ Last updated: 30 Nov 2026.
 
 | # | Finding | Source | How Purna uses it |
 |---|---|---|---|
-| E1 | Visual scanning training improves visual scanning | [NCBI Bookshelf](https://www.ncbi.nlm.nih.gov/books/NBK585577/) | The core task is scanning practice |
+| E1 | Visual scanning training may improve visual scanning. The handbook says it does and finds the evidence too weak for a recommendation; the Cochrane review pooled 7 trials of visual treatments (142 people) and saw no clear gain on tests of neglect (SMD 0.08, 95% CI −0.26 to 0.42, very low certainty) | [NCBI Bookshelf](https://www.ncbi.nlm.nih.gov/books/NBK585577/), [Cochrane 2021, first summary table](https://pmc.ncbi.nlm.nih.gov/articles/PMC8247630/table/CD003586-tbl-0001) | The core task is scanning practice |
 | E2 | Evidence that neglect interventions improve daily-life independence is very uncertain (Cochrane) | [Cochrane review](https://pmc.ncbi.nlm.nih.gov/articles/PMC8247630/) | Pitched as practice + measurement, never treatment; "not a diagnosis" line on the report |
 | E3 | German neurology guidelines recommend active exploration and smooth pursuit training; leftward pursuit reduces neglect while rightward may worsen it | [VR eye-movement training review](https://www.elsevier.es/es-revista-international-journal-clinical-health-psychology-355-articulo-virtual-reality-eye-movement-training-S1697260025000870) | Drift moves leftward only, enforced by a unit test |
 | E4 | Optokinetic stimulation projected onto a see-through head-mounted display improved hemispatial neglect | [Choi et al. 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4678567) | The direct precedent for glasses |
@@ -119,7 +119,7 @@ Replies to our questions by email. Each changed the design. It's feedback on a d
 - **Video (0:00–0:30):** P2 (the plate), I1/I2 (no clinic), then the Halo line (A3).
 - **Devpost "What we learned":** I5 (why family isn't the therapist), E2 (why we don't claim cures), E3 (why Drift only moves left).
 - **Questions to be ready for:**
-  - "Does this work?" → E1 + E2: scanning practice improves scanning; daily-life effects are uncertain, so we measure and let therapists decide.
+  - "Does this work?" → E1 + E2: scanning practice may improve scanning, on weak evidence; daily-life effects are uncertain, so we measure and let therapists decide.
   - "Hasn't this been done?" → A1: on a tablet, yes, and it was well liked. Glasses make the head turn the exercise.
   - "Why not just the family?" → I5.
 

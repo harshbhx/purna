@@ -5,7 +5,7 @@
 // turned, and only the light is cross-faded, so it moves like a thing and not like a slideshow. Whatever hasn't arrived is
 // stood in for by its nearest neighbour, and the home by a few soft dots of itself, so there's never a hole in it.
 import { MARK_ANGLES } from "@/lib/flower";
-import { clothAt, flowerAt, HANDS, HOME, homeFor, smooth, SQUARE, TABLE, type Moment, type Shot } from "@/lib/story";
+import { clothAt, flowerAt, HANDS, HOME, homeFor, smooth, SQUARE, TABLE, type Ends, type Moment, type Shot } from "@/lib/story";
 import { NIGHT, WHITE, type Painter, type Pic } from "./painters";
 import { TINY } from "./tiny";
 
@@ -78,7 +78,7 @@ export class Film {
   }
 
   /** One frame, `all` tall, of which `h` is always in view. `nudge`: turned this much further than the page says (degrees). */
-  draw(m: Moment, shot: Shot, w: number, h: number, all: number, ratio: number, nudge = 0) {
+  draw(m: Moment, shot: Shot, w: number, h: number, all: number, ratio: number, nudge = 0, ends?: Ends) {
     const { painter } = this, { x, y, s } = shot;
     painter.begin(w, all, ratio);
     const cloth = m.bloom > 0 ? clothAt(w, all, shot, m.bloom) : null, inside = !cloth?.full;
@@ -95,11 +95,11 @@ export class Film {
     if (pair) painter.plate(pair.a, pair.ra, pair.b, pair.rb, pair.k, x, y, SQUARE * s);
     if (m.veil > 0 && inside) {
       painter.veil(x + w * 0.05, all, false, m.veil);
-      if (h > w) painter.veil(w, h * 0.42, true, m.veil);                    // on a phone the words need the whole width
+      if (h > w) painter.veil(w, Math.max(h * 0.42, (ends?.[2] ?? 0) * 1.2), true, m.veil);      // on a phone the words need the whole width
     }
     if (!cloth) return;
     painter.disc(cloth.x, cloth.y, cloth.r, Math.min(1, m.bloom / 0.07));      // what stood on the table goes first
-    const f = flowerAt(w, h, smooth(Math.min(1, m.bloom / 0.8)), cloth);
+    const f = flowerAt(w, h, smooth(Math.min(1, m.bloom / 0.8)), cloth, ends);
     MARK_ANGLES.forEach((a, i) => {
       const right = i < 4, turn = right ? i : 11 - i, k = smooth(Math.min(1, Math.max(0, (m.bloom - 0.27 - turn * 0.06) / 0.3)));      // down the right, then down the left
       if (k > 0) painter.petal(f.x, f.y, f.r, a, k, right ? NIGHT : WHITE);

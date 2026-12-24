@@ -124,7 +124,7 @@ export const es: SiteText = {
     links: {
       start: "Empezar una ronda", devices: "Dispositivos", families: "Para familias", therapists: "Para terapeutas", code: "Abrir tu página", guides: "Guías", science: "Ciencia", help: "Centro de ayuda", carers: "Guía para cuidadores", safety: "Practicar con seguridad",
       about: "Sobre Purna", brand: "Marca y prensa", updates: "Novedades", contact: "Contacto", source: "Código fuente", privacy: "Privacidad", terms: "Condiciones", security: "Seguridad de los datos", access: "Accesibilidad",
-      results: "Resultados de las pruebas", pilot: "La primera prueba piloto", partners: "Socios y financiadores", trust: "Confianza",
+      results: "Resultados de las pruebas", pilot: "La primera prueba piloto", partners: "Socios y financiadores", trust: "Confianza", paper: "Práctica en papel",
     },
   },
   missing: {
@@ -132,6 +132,7 @@ export const es: SiteText = {
     link: "¿Una familia te pasó un enlace? Pídele uno nuevo: los enlaces para terapeutas dejan de funcionar al cabo de un tiempo.",
   },
   offline: { h: "Ahora mismo no hay internet.", lede: "Puedes jugar una ronda igualmente. Al pulsar Guardar, espera en este dispositivo y se envía cuando vuelvas a tener conexión.", again: "Volver a intentar" },
+  broken: { h: "Algo ha fallado aquí.", b: "Vuelve a abrir la página. No se ha perdido nada de lo que ya estaba guardado." },
   code: {
     h: "Abre la página de tu familia", lede: "Después de la primera ronda, el visor o las gafas muestran un código como PETAL-7K3P. Escríbelo aquí una sola vez, y cada ronda aparecerá en tu página.",
     code: "Código", name: "¿Cómo le llamas?", namePh: "Papá", open: "Abrir la página", opening: "Abriendo…",
@@ -169,7 +170,8 @@ export const es: SiteText = {
     ],
     emergency: "La cara caída, un brazo débil o problemas repentinos para hablar o ver son una emergencia. Llama al número de emergencias de tu país.",
     safety: "Leer la guía de seguridad completa (en inglés)",
-    printH: "Dos hojas para imprimir", printB: "Para los días sin pantalla.",
+    printH: "Tres cosas para imprimir", printB: "Para los días sin pantalla.",
+    sheets: { t: "Práctica en papel", b: "Una hoja nueva cada vez, para buscar con un lápiz, fácil o difícil. Las respuestas salen en una página aparte. La hoja sale en español; la página para elegirla está en inglés.", cta: "Imprimir una hoja" },
     card: { t: "La hoja de la nevera", b: "Lo que ayuda, en una página, para quien venga de visita.", cta: "Imprimir la hoja (en inglés)" },
     line: { t: "La línea de inicio", b: "Algunos terapeutas ponen una línea de color vivo a la izquierda de la página, para que quien lee sepa dónde empieza cada renglón. Imprime la nuestra, y pregunta a su terapeuta si le sirve. Las instrucciones están en inglés.", cta: "Imprimir la línea" },
   },

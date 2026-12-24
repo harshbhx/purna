@@ -9,6 +9,8 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { SITE } from "../../web/src/lib/facts";
+import { deal, STEPS } from "../../web/src/components/paper/deal";
+import { LINE, pathOf, THINGS } from "../../web/src/components/paper/things";
 import { flowerFrom, MARK, MARK_ANGLES, MARK_SMALL, petalFor } from "../../web/src/lib/flower";
 import { en } from "../../web/src/lib/site-text/en";
 import { library } from "../markdown";
@@ -50,6 +52,12 @@ async function logos() {
   }
 }
 
+/** A practice sheet from /paper, lying a little askew, `w` pixels wide: the page's own drawing and its own dealing. */
+function practice(number: number, w: number, x: number, y: number) {
+  const k = w / 297, size = STEPS[0].size * 10, items = deal(1, number).map((it) => { const d = THINGS.flowers[it.chip ? "broken" : "whole"], s = size / 100; return `<g transform="translate(${it.x * 10} ${it.u * 10}) scale(${it.chip === "R" ? -s : s} ${s})"><path d="${pathOf(d.lines)}" fill="none" stroke="#000" stroke-width="${LINE}" stroke-linecap="round" stroke-linejoin="round"/>${d.dots.map((o) => `<circle cx="${o.at[0]}" cy="${o.at[1]}" r="${o.r}"/>`).join("")}</g>`; }).join("");
+  return `<svg class="pic" viewBox="0 0 297 210" style="left:${x}px;top:${y}px;width:${w}px;height:${210 * k}px;rotate:-5deg;background:#fff;box-shadow:16px 26px 50px -14px rgb(23 10 38/.5)"><rect x="16" y="26" width="5" height="150" rx="2.5" fill="${MARIGOLD}" stroke="#000" stroke-width=".4"/><g transform="translate(148.5 101)">${items}</g></svg>`;
+}
+
 // ---- the picture a shared link shows, 1200 x 630
 async function cards(one?: string) {
   const out = resolve(PUBLIC, "og");
@@ -68,6 +76,7 @@ async function cards(one?: string) {
     pilot: [`body{background:${NIGHT};color:#fff}.pic{width:980px;left:420px;top:-160px}h1{font-size:88px;max-width:460px}`, "The first pilot needs a clinic.", `<img class="pic" src="${pic("story/table.webp")}">`],
     trust: [`body{background:#fff}h1{font-size:112px;max-width:520px}`, "Check for yourself.", thing("book", 700, 560, 74) + thing("glasses", 380, 676, 300, -14)],
     partners: [`body{background:#fff3da}.pic{width:640px;left:560px;top:-30px;height:690px;object-fit:cover;object-position:100% 50%}h1{font-size:88px;max-width:480px}`, "Help us find out if it helps.", `<img class="pic" src="${pic("scenes/hands.webp")}">`],
+    paper: [`body{background:${MARIGOLD}}h1{font-size:80px;max-width:470px}`, "Practice for the side they miss, on paper.", practice(2002, 900, 566, 66)],
     play: [`body{background:#170a26;color:#fff}.pic{inset:0;width:1200px;height:630px;object-fit:cover}.shade{position:absolute;inset:0;background:linear-gradient(90deg,rgb(23 10 38/.92) 24%,rgb(23 10 38/.2) 64%,transparent)}h1{max-width:560px}`, "Find the whole ones.", `<img class="pic" src="${pic("table/lamps.webp")}"><div class="shade"></div>`],
   };
   for (const [name, [css, h, art]] of Object.entries(C)) {

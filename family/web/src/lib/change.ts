@@ -70,6 +70,32 @@ export function trendOf(points: Point[]): Trend {
   return { ...now, way: now.way && now.way === compare(days.filter((d) => d.day !== last)).way ? now.way : 0, days: new Set(days.map((d) => d.day)).size };
 }
 
+/** For a sudden step back, which the rule above is too slow to see: the last days of practice, the days before that they're held
+ *  against, the fewest of those, and how much lower they have to be on average (a sixth of the side: one of six). */
+const LATELY = 3, USUAL = 12, USUAL_NEEDED = 5, LOWER = 1 / 6;
+/** Chance alone gets there less than 1 time in 50. Stricter than CLEAR, because nothing here waits for a second day to agree. */
+const RARE = 2.1;
+/** Whether the last three days came out lower than the twelve before, more than chance would make them. Every one of them is
+ *  compared with every one before of its kind, and all that counts is which was lower (Mann and Whitney, 1947, corrected for ties). */
+export function lowerLately(points: Point[]): boolean {
+  const all = perDay(points), days = [...new Set(all.map((d) => d.day))], from = days[days.length - LATELY], start = days[Math.max(0, days.length - LATELY - USUAL)];
+  if (days.length < LATELY + USUAL_NEEDED) return false;
+  const kinds = new Map<string, { now: number[]; before: number[] }>(), held = new Set<string>();
+  for (const d of all) if (d.day >= start) { const g = kinds.get(d.kind) ?? { now: [], before: [] }; (d.day >= from ? g.now : g.before).push(d.value); kinds.set(d.kind, g); }
+  for (const d of all) if (d.day >= from && kinds.get(d.kind)!.before.length) held.add(d.day);
+  let s = 0, spread = 0, gap = 0, n = 0, usual = 0;
+  for (const { now, before } of kinds.values()) {
+    if (!now.length || !before.length) continue;
+    const both = [...now, ...before], size = both.length, same = new Map<number, number>(), mean = before.reduce((a, b) => a + b, 0) / before.length;
+    for (const a of now) { gap += mean - a; n++; for (const b of before) s += Math.sign(b - a); }
+    for (const x of both) same.set(x, (same.get(x) ?? 0) + 1);
+    spread += ((now.length * before.length) / 3) * (size + 1 - [...same.values()].reduce((a, t) => a + t ** 3 - t, 0) / (size * (size - 1)));
+    usual += before.length;
+  }
+  // Each of the three days needs an earlier one like it.
+  return held.size === LATELY && usual >= USUAL_NEEDED && gap / n >= LOWER - 1e-9 && s > 0 && (s - 1) / Math.sqrt(spread) >= RARE;
+}
+
 /** A clear change in one number over the rounds, and the rounds that show it: the first and the last, up to three of each, out
  *  of those of one kind where most of it happened. Null when nothing is clear, or when those rounds don't show it. */
 export function clearChange<T>(oldestFirst: T[], at: (r: T) => string, kind: (r: T) => string, value: (r: T) => number | null): { way: -1 | 1; k: number; first: T[]; last: T[] } & Omit<Trend, "way"> | null {
