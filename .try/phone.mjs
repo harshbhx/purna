@@ -31,7 +31,10 @@ export class Phone {
       "appium:noReset": true, "appium:autoLaunch": false, "appium:newCommandTimeout": 0, "appium:waitForIdleTimeout": 0,
       "appium:webviewConnectTimeout": 40_000, "appium:additionalWebviewBundleIds": ["*"], "appium:includeSafariInWebviews": true, "appium:webkitResponseTimeout": 40_000, "appium:shouldTerminateApp": false, "appium:isInspectable": true, "appium:skipLogCapture": true, ...more,
     };
-    const v = await this.ask("POST", "/session", { capabilities: { alwaysMatch: caps, firstMatch: [{}] } }, 600_000);
+    // Not with fetch: Node gives up after five minutes without a word, and the first start may take longer.
+    let v = {};
+    for (let i = 0; i < 3 && !v.sessionId; i++) { try { v = JSON.parse(execFileSync("curl", ["-s", "-m", "900", "-H", "content-type: application/json", "-d", "@-", APPIUM + "/session"], { input: JSON.stringify({ capabilities: { alwaysMatch: caps, firstMatch: [{}] } }), encoding: "utf8", maxBuffer: 1 << 26 })).value; } catch (e) { say("no session:", String(e).slice(0, 200)); } if (!v.sessionId) say("no session yet:", JSON.stringify(v).slice(0, 300)); }
+    if (!v.sessionId) throw new Error("no session");
     this.id = v.sessionId; writeFileSync(file, this.id);
     await this.s("POST", "/appium/settings", { settings: { pageSourceExcludedAttributes: "visible,accessible,index,placeholderValue", snapshotMaxDepth: 62, animationCoolOffTimeout: 0, waitForIdleTimeout: 0, useFirstMatch: true } }).catch((e) => say("settings:", String(e).slice(0, 200)));
     return this;
