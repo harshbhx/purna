@@ -162,8 +162,7 @@ describe("a round in the browser", () => {
   it("asks to keep it right after the sentence, then offers another round with the five things to choose from, and keeps what was played on the table", async () => {
     await round();
     fireEvent.click(within(table()).getAllByRole("button", { name: "Whole" })[0]);
-    await click("play-end");
-    await act(async () => { vi.advanceTimersByTime(300); });
+    await finish();
     await click("comfort-fine");
     const order = [...document.querySelectorAll("#result-h, #play-again, #play-things, #save, #play-share")].map((e) => e.id);
     expect(order).toEqual(["result-h", "save", "play-again", "play-things", "play-share"]);

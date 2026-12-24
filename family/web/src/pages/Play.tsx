@@ -585,13 +585,12 @@ export function Play() {
             </p>
             {!paused && !over && (
               <>
-                {/* Pause is always the outer one, on the side they notice; Finish is beside it, and quiet: the round ends by itself too.
-                    A check doesn't, so there Done is the outer one, and bright. */}
+                {/* Pause stands alone, on the side they notice. Finishing is in there: beside it, a hand that shakes ended rounds by
+                    mistake, and a round ends by itself too. A check doesn't, so there Done is the outer one, and bright. */}
                 <div className={cn("absolute top-4 z-20 flex gap-2 sm:top-5", mirrored ? "left-4 sm:left-5" : "right-4 flex-row-reverse sm:right-5", "sideways:flex-col")}>
                   {stage === "practice" ? !lit.size && <Button id="play-skip" variant="night" size="lg" className="bg-[rgb(23_10_38/0.72)]" onClick={startRound}>{t.skip}</Button>
                     : <Button id="play-pause" variant="night" size="lg" className="bg-[rgb(23_10_38/0.72)]" aria-keyshortcuts="P" onClick={togglePause}><Pause className="!size-5" />{t.pause}</Button>}
-                  {stage === "task" && (checking ? <Button id="play-done" variant="flame" size="lg" className="-order-1" onClick={finish}>{t.check.done}</Button>
-                    : !halving && <Button id="play-end" variant="night" size="lg" className="bg-[rgb(23_10_38/0.72)]" onClick={finish}>{t.end}</Button>)}
+                  {stage === "task" && checking && <Button id="play-done" variant="flame" size="lg" className="-order-1" onClick={finish}>{t.check.done}</Button>}
                 </div>
                 <WatchedSign own={along} lang={lang} className={cn("absolute bottom-[104px] z-20", mirrored ? "left-4 sm:left-5" : "right-4 sm:right-5")} />
                 {halving ? (
