@@ -162,6 +162,18 @@ describe("the only key there is", () => {
 });
 
 describe("a weak line", () => {
+  it("doesn't keep the page from opening while a round is still on its way", async () => {
+    setKey("k".repeat(43));
+    pages.set(getKey()!, { name: "Asha", rounds: [], notes: [] });
+    keepUnsent([round("a")], "Asha");
+    mute = /import/;
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    render(<Family />);
+    await act(async () => { await vi.advanceTimersByTimeAsync(3200); });
+    await opened("Asha");
+    expect(readUnsent()).toHaveLength(1);
+  });
+
   it("ends every wait: whatever is asked, somebody hears within a minute that there was no answer", async () => {
     vi.useFakeTimers();
     mute = /./;
