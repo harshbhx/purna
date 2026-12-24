@@ -58,7 +58,7 @@ describe("where Purna stands", () => {
   it.each(LANGS.map((l) => [l.english, l.code] as const))("is on the label and in the first answer of the home page, in %s", async (_name, code) => {
     const { lang, text } = await loadText(code);
     expect(lang).toBe(code);
-    const PREPARING = { en: /pilot[^.]* in preparation/i, es: /prueba piloto[^.]* en preparación/i, fr: /essai pilote[^.]* en préparation/i, pt: /teste piloto[^.]* em preparação/i, hi: /पायलट स्टडी की तैयारी/, gu: /પાયલટની તૈયારી/ }[code];
+    const PREPARING = { en: /pilot[^.]* in preparation/i, es: /prueba piloto[^.]* en preparación/i, fr: /essai pilote[^.]* en préparation/i, pt: /teste piloto[^.]* em preparação/i, hi: /छोटी रिसर्च की तैयारी/, gu: /નાના સંશોધનની તૈયારી/ }[code];
     const ONLY_SIMULATED = { en: /only with simulated players/, es: /solo se ha probado con personas simuladas/, fr: /n’a été testé qu’avec des séances simulées/, pt: /só foi testado com pessoas simuladas/, hi: /सिर्फ़ कंप्यूटर के बनाए राउंड/, gu: /ફક્ત કમ્પ્યુટરે બનાવેલા રાઉન્ડ/ }[code];
     for (const s of [text.hero.honest, text.truth.next, text.faq.list[0].a]) expect(s).toMatch(PREPARING);
     expect(text.faq.list[0].a).toMatch(ONLY_SIMULATED);

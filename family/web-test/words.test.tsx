@@ -118,7 +118,7 @@ const said = (o: unknown, at = ""): [string, string][] => {
 /** Words that are the same in more than one language, and names. */
 const SAME = /^(Purna|Menu|Meta .*|Snap SPECS|Samsung Galaxy.XR|Tablet|Code|Pause|Papa|WhatsApp|E-?mail|Notes|Source|Contact|Message|Exemple|Total|Normal|100%|\d+)$/;
 
-const PROMISE = { es: /no un producto sanitario/, fr: /pas un dispositif médical/, pt: /não um dispositivo médico/, hi: /मेडिकल डिवाइस नहीं/, gu: /મેડિકલ ડિવાઇસ નથી/ };
+const PROMISE = { es: /no un dispositivo médico/, fr: /pas un dispositif médical/, pt: /não um dispositivo médico/, hi: /मेडिकल डिवाइस नहीं/, gu: /મેડિકલ ડિવાઇસ નથી/ };
 
 describe.each(LANGS.filter((l) => l.code !== "en").map((l) => [l.english, l.code as "es"]))("%s", (_name, l) => {
   it.each([
