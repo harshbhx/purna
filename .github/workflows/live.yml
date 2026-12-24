@@ -15,6 +15,12 @@ on:
 permissions:
   contents: read
 
+# Every push starts a look of its own, so one that's overtaken by the next update stops: while an update goes round Cloudflare's
+# servers, a page can be missing a script for half a minute, and that isn't what anybody should be written to about.
+concurrency:
+  group: live
+  cancel-in-progress: true
+
 jobs:
   live:
     name: Check purna.byharsh.cv
