@@ -148,7 +148,7 @@ describe.each(LANGS.filter((l) => l.code !== "en").map((l) => [l.english, l.code
       expect(lines(right, l)[3].value).toMatch(/31/);
       expect(lines({ ...s, comfort: "dizzy" }, l).pop()!.value).toBe(STRINGS[l].felt("dizzy"));
     }
-    expect(measuresIn({ ...s, bisection: { lines: [], meanDevPct: 18.2 }, rest: { pauses: 2, pausedS: 41.6 } }, l).map((x) => x.value).join(" ")).toMatch(/18[\s\S]*42/);
+    expect(measuresIn({ ...s, bisection: { lines: [], meanDevPct: 18.2 }, rest: { pauses: 2, pausedS: 41.6 }, hand: { asked: 3, waitedS: 14.4 } }, l).map((x) => x.value).join(" ")).toMatch(/18[\s\S]*42[\s\S]*3[\s\S]*14/);
     expect(new Set(["easy", "standard", "hard"].map((p) => presetName(p, l))).size).toBe(3);
   });
 

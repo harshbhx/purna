@@ -65,7 +65,7 @@ export function progressNote({ name, sessions: every, plan, noticed = [], headin
   if (also.length) measured.push(`Also seen: ${also.map((f) => `${low(f.title)} (${low(f.numbers.split(". ")[0].replace(/\.$/, ""))})`).join("; ")}.`);
 
   // What that adds up to, and what it can't say.
-  const h = headline(sessions), care = found.filter((f) => ["few", "level", "tired", "dizzy", "bell", "screens"].includes(f.id)).map((f) => `${f.title}: ${f.numbers.replace(/\.$/, "")}.`);
+  const h = headline(sessions), care = found.filter((f) => ["few", "level", "tired", "dizzy", "hand", "bell", "screens"].includes(f.id)).map((f) => `${f.title}: ${f.numbers.replace(/\.$/, "")}.`);
   const reads = [...(pair ? [`${h.line} ${h.why}`] : care.length ? [] : [h.why]), ...(found.some((f) => f.id === "objects" && f.read?.startsWith("Possible")) ? ["The broken ones touched raise the question of object-centred neglect."] : []), ...care,
     "Home practice results on a task that isn’t validated, with no norms and no cut-offs. They can’t tell neglect from a visual field cut and don’t replace standard assessment."];
 

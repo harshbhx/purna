@@ -251,4 +251,5 @@ export const along: AlongText = {
   bell: (s) => (s === "C" ? "The bell rang, straight ahead." : `The bell rang, from the ${side(s, "left", "right")}.`), light: (s) => `A light came on, on the ${side(s, "left", "right")}.`, broken: "A broken one was pressed.",
   bright: "Bright: in front of them now", dark: "Dark: not looked at yet", ring: "Ring: still to find",
   check: "This round measures, so there’s no bell. Let them finish it on their own.",
+  well: "Do they look well to you? Many people don’t say so when they feel unwell. If they’re pale or sweating, or rub their eyes or neck, stop for today.",
 };

@@ -119,13 +119,17 @@ export function soundCheckLine(s: SessionJson): string | null {
   return `Bell placed L ${c.leftCorrect}/${c.leftTotal}, R ${c.rightCorrect}/${c.rightTotal}${wrong} → ${CUE_WORDS[c.suggested].toLowerCase()}`;
 }
 
-/** Rows that appear only when the session has them: line halving, slips, pauses, how it felt. */
+/** "Twice. The round waited 14 s.": how often the headset couldn't see a hand, and how long the round waited for it. */
+export const handWaits = (h: NonNullable<SessionJson["hand"]>) => `${h.asked === 1 ? "Once" : h.asked === 2 ? "Twice" : `${h.asked} times`}. The round waited ${Math.round(h.waitedS)} s.`;
+
+/** Rows that appear only when the session has them: line halving, slips, pauses, a hand that couldn't be seen, how it felt. */
 function extras(s: SessionJson): { label: string; value: string }[] {
   const out: { label: string; value: string }[] = [];
   if (s.bisection) out.push({ label: "Line halving", value: `Middles marked ${bisectWords(s.bisection.meanDevPct)}` });
   const slips = s.near.possibleSlips ?? 0;
   if (slips > 0) out.push({ label: "Possible slips", value: `${slips} broken ${slips === 1 ? "one" : "ones"} touched right after a neighbour` });
   if (s.rest && s.rest.pauses > 0) out.push({ label: "Rests", value: `${s.rest.pauses} pause${s.rest.pauses === 1 ? "" : "s"}, ${Math.round(s.rest.pausedS)} s` });
+  if (s.hand) out.push({ label: "Hand out of sight", value: handWaits(s.hand) });
   if (s.comfort) out.push({ label: "Felt", value: COMFORT_WORDS[s.comfort] });
   return out;
 }
@@ -206,6 +210,7 @@ export function therapistRows(s: SessionJson): [string, string][] {
   rows.push(["Hand used", handWords(s)]);
   rows.push(["Possible slips", String(s.near.possibleSlips ?? 0)]);
   if (s.rest) rows.push(["Pauses", `${s.rest.pauses} (${s.rest.pausedS.toFixed(0)} s)`]);
+  if (s.hand) rows.push(["Hand out of sight", handWaits(s.hand)]);
   rows.push(["Felt afterwards", s.comfort ? COMFORT_WORDS[s.comfort] : "Not asked"]);
   if (s.settings.large) rows.push(["Large and clear", "On"]);
   if (s.settings.input === "dwell") rows.push(["Input", "Look to light (hold 1.5 s)"]);

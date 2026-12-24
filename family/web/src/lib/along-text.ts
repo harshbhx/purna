@@ -35,6 +35,8 @@ export interface AlongText {
   bright: string; dark: string; ring: string;
   /** In a check: there's no bell, and nobody should help. */
   check: string;
+  /** Once the search is over: to look at them, because people don't always say when they feel unwell. */
+  well: string;
 }
 
 export const ALONG = everywhere(en);

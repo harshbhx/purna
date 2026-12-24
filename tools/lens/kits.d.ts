@@ -19,6 +19,13 @@ declare module "SpectaclesInteractionKit.lspkg/Core/Interactor/Interactor" {
     readonly startPoint: vec3 | null; readonly direction: vec3 | null;
   }
 }
+declare module "SpectaclesInteractionKit.lspkg/Providers/HandInputData/HandInputData" {
+  export class HandInputData {
+    static getInstance: () => HandInputData;
+    /** `isTracked`: whether the glasses can see it just now. */
+    getHand(which: "left" | "right"): { isTracked(): boolean };
+  }
+}
 declare module "Leaf.lspkg/IKSolver/BodyController" {
   interface JointPose { position: vec3; rotation: quat }
   export type BodyPose = {

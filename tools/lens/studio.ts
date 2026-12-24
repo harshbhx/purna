@@ -167,6 +167,9 @@ export class FakeEvent { private fs: ((e: any) => void)[] = []; add = (f: (e: an
 export class Interactable extends Script {
   targetingMode = 3; onHoverEnter = new FakeEvent(); onHoverExit = new FakeEvent(); onTriggerStart = new FakeEvent();
 }
+/** The kit's hands: which of them the glasses can see just now. */
+export const hands = { left: false, right: false };
+export const HandInputData = { getInstance: () => ({ getHand: (which: "left" | "right") => ({ isTracked: () => hands[which] }) }) };
 let bound: Bound[] = [];
 export let roots: FakeObject[] = [];
 const store: { [k: string]: string } = {};
@@ -178,7 +181,7 @@ export const studio = {
   /** What the network answers; null means there is none. */
   answer: null as null | ((url: string, body: any) => { status: number; body: any }),
   /** A clean scene, with an empty store and the clock at nought. */
-  reset() { bound = []; roots = []; for (const k of Object.keys(store)) delete store[k]; this.t = 0; this.log = []; this.played = []; this.answer = null; this.surface = null; FakeMaterial.made = 0; },
+  reset() { bound = []; roots = []; for (const k of Object.keys(store)) delete store[k]; this.t = 0; this.log = []; this.played = []; this.answer = null; this.surface = null; FakeMaterial.made = 0; hands.left = hands.right = false; },
   fire(type: string) { for (const b of bound.slice()) if (b.type === type && b.on.enabled && b.on.getSceneObject().shown) b.f(); },
   /** One frame: timers first, then every script, as Lens Studio runs them. */
   frame(dt = 1 / 30) {

@@ -54,6 +54,9 @@ export interface SessionJson {
   bisection?: BisectResult | null;
   /** Pauses taken (open palm / Pause), when any. */
   rest?: { pauses: number; pausedS: number };
+  /** The headset couldn't see a hand (Unseen.ts), when that happened: how often they were asked to lift it, and how long the
+   *  round waited for it in all. */
+  hand?: { asked: number; waitedS: number };
   /** The one-tap check at the end, when answered. */
   comfort?: Comfort;
   /** The sound check before the session, when one was done. */

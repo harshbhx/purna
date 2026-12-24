@@ -32,7 +32,7 @@ export type Picture =
 
 export interface Finding {
   id: "side" | "opposite" | "both" | "everything" | "where" | "start" | "start-now" | "cued" | "waiting" | "alone" | "slower" | "objects" | "broken" | "halving" | "turns" | "turns-little" | "tidier" | "back"
-    | "few" | "dizzy" | "tired" | "bell" | "level" | "screens" | "nothing";
+    | "few" | "dizzy" | "tired" | "hand" | "bell" | "level" | "screens" | "nothing";
   /** "search": what the search shows. "care": what to keep in mind while reading it. */
   group: "search" | "care";
   title: string;
@@ -96,7 +96,7 @@ export function ends(all: SessionJson[]): { k: number; first: SessionJson[]; now
 }
 
 /** The order findings are read in: which side and where, what's taken for whole, how the search goes, then what has changed. */
-const ORDER: Finding["id"][] = ["side", "opposite", "both", "everything", "where", "objects", "broken", "start", "start-now", "waiting", "cued", "slower", "alone", "halving", "turns-little", "turns", "tidier", "back", "nothing", "few", "dizzy", "bell", "level", "tired", "screens"];
+const ORDER: Finding["id"][] = ["side", "opposite", "both", "everything", "where", "objects", "broken", "start", "start-now", "waiting", "cued", "slower", "alone", "halving", "turns-little", "turns", "tidier", "back", "nothing", "few", "dizzy", "hand", "bell", "level", "tired", "screens"];
 
 /** What the sound check found, after "they" or "In the sound check on 5 Dec,". */
 export const bellsPlaced = (c: NonNullable<SessionJson["soundCheck"]>) => `placed ${c.leftCorrect} of ${c.leftTotal} bells on the left and ${c.rightCorrect} of ${c.rightTotal} on the right${c.wrongSide ? `, and heard ${c.wrongSide} on the wrong side` : ""}`;
@@ -249,6 +249,8 @@ export function findings(every: SessionJson[]): Finding[] {
   const recent = every.slice(0, RECENT), dizzy = recent.filter((s) => s.comfort === "dizzy"), tired = recent.filter((s) => s.comfort === "tired"), on = (x: SessionJson[]) => x.map((s) => fmtDate(s.startedAt)).reverse().join(" and ");
   if (dizzy.length) add({ id: "dizzy", group: "care", title: `Felt dizzy ${recent[0].comfort === "dizzy" ? "in the latest round" : "in a recent round"}`, numbers: `${times(dizzy.length)[0].toUpperCase()}${times(dizzy.length).slice(1)} in the last ${recent.length} rounds: ${on(dizzy)}.`, read: "Purna told them to stop for the day, and suggests an easy round next.", rule: `Shown when any of the last ${RECENT} rounds ended with “Dizzy”.`, term: "comfort-check", round: dizzy[0].sessionId });
   if (tired.length >= 2) add({ id: "tired", group: "care", title: "Often tired afterwards", numbers: `${tired.length} of the last ${recent.length} rounds: ${on(tired)}.`, read: "Tiredness lowers scores. You can leave those rounds out of the chart.", rule: `Shown when at least 2 of the last ${RECENT} rounds ended with “Tired”.`, term: "post-stroke-fatigue", round: tired[0].sessionId });
+  const gone = recent.filter((s) => s.hand);
+  if (gone.length >= 2 || recent[0].hand) add({ id: "hand", group: "care", title: "The headset lost sight of a hand", numbers: `${gone.length === 1 ? "In the latest round" : `In ${gone.length} of the last ${recent.length} rounds`}: asked for it ${times(sum(gone.map((s) => s.hand!.asked)))}, and waited ${Math.round(sum(gone.map((s) => s.hand!.waitedS)))} s.`, read: "No hint comes while it waits, and no time runs out. Check that the room is light enough and that no sleeve covers the hand. Look and hold needs no hand at all.", rule: `Shown when a headset saw no hand for 10 seconds and asked for one, in the latest round or in at least 2 of the last ${RECENT}.`, round: gone[0].sessionId });
   const heard = every.find((s) => s.soundCheck), c = heard?.soundCheck;
   if (heard && c && c.suggested === "light") add({ id: "bell", group: "care", title: "A bell may point the wrong way", numbers: `In the sound check on ${fmtDate(heard.startedAt)}, ${bellsPlaced(c)}.`, read: (newest.settings.cueMode ?? "both") === "light" ? "Hints are light alone, as the check suggests." : "The latest round still used the bell. Light alone may suit them better.", rule: "Shown when fewer than 2 of 3 bells were placed right on either side, or one from the side they miss was heard on the other.", term: "hint" });
   const levels = new Map<string, number>();

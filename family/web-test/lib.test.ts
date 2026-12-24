@@ -107,9 +107,9 @@ describe("session helpers", () => {
   it("gives the four report tiles in plain words, plus the extras a session has", () => {
     const plain = { ...s, comfort: undefined, bisection: undefined, rest: undefined, near: { ...s.near, possibleSlips: 0 } };
     expect(measures(plain).map((m) => m.label)).toEqual(["Left vs right", "Broken ones touched", "Search order", "Turned to look"]);
-    const extra = { ...s, comfort: "tired" as const, rest: { pauses: 1, pausedS: 20 }, bisection: { lines: [], meanDevPct: 14.6 }, near: { ...s.near, possibleSlips: 2 } };
+    const extra = { ...s, comfort: "tired" as const, rest: { pauses: 1, pausedS: 20 }, hand: { asked: 2, waitedS: 14.2 }, bisection: { lines: [], meanDevPct: 14.6 }, near: { ...s.near, possibleSlips: 2 } };
     expect(measures(extra).slice(4).map((m) => m.value)).toEqual([
-      "Middles marked 15% to the right", "2 broken ones touched right after a neighbour", "1 pause, 20 s", "Tired",
+      "Middles marked 15% to the right", "2 broken ones touched right after a neighbour", "1 pause, 20 s", "Twice. The round waited 14 s.", "Tired",
     ]);
     expect(measures(s)[0].value).toBe(`Left ${s.near.leftHits}/${s.near.leftTotal}, right ${s.near.rightHits}/${s.near.rightTotal}`);
   });

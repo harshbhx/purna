@@ -199,10 +199,11 @@ export const grammar: Grammar = {
     ];
   },
   extras: {
-    bisect: "Milieu des lignes", slips: "Peut-être par accident", rests: "Pauses", felt: "Ressenti",
+    bisect: "Milieu des lignes", slips: "Peut-être par accident", rests: "Pauses", hand: "Main hors de vue", felt: "Ressenti",
     dev: (p) => (p === null ? "Aucune ligne marquée" : Math.round(Math.abs(p)) === 0 ? "Bien au milieu" : `${Math.round(Math.abs(p))} % vers la ${p > 0 ? "droite" : "gauche"}`),
     slipN: (n) => `${n} ${count(n, "objet cassé touché", "objets cassés touchés")} juste après son voisin`,
     restN: (n, sec) => `${n} ${count(n, "pause", "pauses")}, ${sec} s`,
+    handN: (n, sec) => `${n} fois. La séance a attendu ${sec} s.`,
   },
 };
 
@@ -274,6 +275,7 @@ export const along: AlongText = {
   bell: (s) => (s === "C" ? "La cloche a sonné, droit devant." : `La cloche a sonné, à ${side(s, "gauche", "droite")}.`), light: (s) => `Une lumière s’est allumée, à ${side(s, "gauche", "droite")}.`, broken: "Un objet cassé a été touché.",
   bright: "Clair : sous ses yeux", dark: "Sombre : pas encore regardé", ring: "Cercle : encore à trouver",
   check: "Cette séance sert à mesurer, et la cloche ne sonne pas. Laissez la personne finir sans aide.",
+  well: "La personne a-t-elle l’air d’aller bien ? Beaucoup de gens ne le disent pas quand ils se sentent mal. Si elle est pâle, transpire, ou se frotte les yeux ou le cou, on arrête pour aujourd’hui.",
 };
 
 /** A sitting in a headset. */
@@ -293,7 +295,7 @@ export const xr: XrText = {
   pull: "Visez chacune et appuyez sur la gâchette.", pullOther: "Visez chacun et appuyez sur la gâchette.",
   hold: "Regardez chacune sans bouger.", holdOther: "Regardez chacun sans bouger.", end: "Terminer",
   good: "Bien", stop: "Retirez le casque et adossez-vous.", stopB: "D’abord, reposez-vous.", rise: "Restez deux minutes sur votre chaise.", riseB: "Puis levez-vous doucement.",
-  enough: "Terminé", thanks: "Merci de l’avoir dit. Reposez-vous maintenant.", rest: "Dix minutes déjà. C’est l’heure d’une pause.",
+  enough: "Terminé", thanks: "Merci de l’avoir dit. Reposez-vous maintenant.", rest: "Dix minutes déjà. C’est l’heure d’une pause.", raise: "Levez la main pour que le casque la voie.",
   phone: {
     tryPinch: "À vous : touchez celui qui est entier.",
     start: "Commencer avec la caméra", opening: "La caméra s’ouvre…", testing: "Nous testons encore cette version. Elle marche dans un simulateur, et attend son premier essai sur un vrai téléphone.",

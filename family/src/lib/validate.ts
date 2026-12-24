@@ -202,6 +202,11 @@ export function validateSession(v: unknown): SessionJson {
     int(rr, "pauses", "session.rest", 0, 1000);
     num(rr, "pausedS", "session.rest", 0, 86400);
   }
+  if (s.hand !== undefined) {
+    const h = obj(s.hand, "session.hand");
+    int(h, "asked", "session.hand", 1, 100);
+    num(h, "waitedS", "session.hand", 0, 86400);
+  }
   if (s.comfort !== undefined) oneOf(s as Obj, "comfort", "session", ["fine", "tired", "dizzy"]);
   const c = obj(s.cues, "session.cues");
   for (const k of ["hint1", "hint2", "beamEnd"]) int(c, k, "session.cues", 0, 10000);

@@ -4,11 +4,11 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getKey, setKey } from "@/lib/api";
 import { Family } from "@/pages/Family";
-import { back, demo, fakeServer, json, KEY, meOf, opened, press, refusal, roundsUntil, tabLink } from "./fake-family";
+import { back, demo, fakeServer, json, KEY, meOf, noon, opened, press, refusal, roundsUntil, tabLink } from "./fake-family";
 import { setReducedMotion } from "./setup";
 
 const started = () => { localStorage.clear(); setReducedMotion(true); history.replaceState(null, "", "/family"); };
-const over = () => { vi.unstubAllGlobals(); setReducedMotion(false); localStorage.clear(); };
+const over = () => { vi.useRealTimers(); vi.unstubAllGlobals(); setReducedMotion(false); localStorage.clear(); };
 
 describe("Getting to the page", () => {
   beforeEach(started);
@@ -33,6 +33,7 @@ describe("Getting to the page", () => {
   });
 
   it("opens a labelled example that asks nobody for anything, and leaves it again", async () => {
+    vi.setSystemTime(noon());
     const calls = fakeServer(() => meOf([]));
     render(<Family />);
     await press(screen.getByRole("link", { name: "See an example first" }));

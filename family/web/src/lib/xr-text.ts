@@ -26,6 +26,8 @@ export interface XrText {
   /** The last words of a sitting. People sway more for a minute or two after a headset (docs/17-IN-A-HEADSET.md). */ rise: string; riseB: string;
   /** Beside the flower: the last button, and a word for someone who's tired or has practised for a while. */
   enough: string; thanks: string; rest: string;
+  /** In a round, when the headset hasn't seen a hand for a while. Never where to look. */
+  raise: string;
   /** The ones that change when it's an Android phone in the hand, held up to the table: its camera opens, and people tap. */
   phone: { start: string; opening: string; testing: string; setPinch: string; pinch: string; pinchOther: string; stop: string; closed: string; failed: string; refused: string; tryPinch: string };
   /** On the page meanwhile, for whoever is watching; and by its Save button, when there was more than one round. */
@@ -47,7 +49,7 @@ const en: XrText = {
   pinch: "Pinch each one. Leave the broken ones.", pinchOther: "Pinch each one. Leave the broken ones.",
   pull: "Point at each one and pull the trigger.", pullOther: "Point at each one and pull the trigger.", hold: "Look at each one and hold still.", holdOther: "Look at each one and hold still.", end: "Finish",
   good: "Good", stop: "Take them off and sit back.", stopB: "Rest first.", rise: "Stay sitting for two minutes.", riseB: "Then get up slowly.",
-  enough: "Done", thanks: "Thanks for saying. Rest now.", rest: "That’s ten minutes. Time for a rest.",
+  enough: "Done", thanks: "Thanks for saying. Rest now.", rest: "That’s ten minutes. Time for a rest.", raise: "Lift your hand, so the headset can see it.",
   phone: {
     tryPinch: "Try it. Tap the whole one.",
     start: "Start with the camera", opening: "Opening the camera…", testing: "We’re still testing this version. It works in a simulator, and is waiting for its first test on a real phone.",

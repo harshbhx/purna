@@ -13,6 +13,7 @@ import { AudioContext as ThreeAudioContext, Color, Group, Matrix4, PerspectiveCa
 import { Meant } from "../../../../../../Assets/Scripts/Core/Aim";
 import { SLACK } from "../../../../../../Assets/Scripts/Core/Look";
 import type { PurnaEngine } from "../../../../../../Assets/Scripts/Core/PurnaEngine";
+import { HandWatch, LIFT_S } from "../../../../../../Assets/Scripts/Core/Unseen";
 import { DWELL_S, NEAR_FIELD, type Comfort, type Hand, type Theme, type Side } from "../../../../../../Assets/Scripts/Core/PurnaTypes";
 import type { Ask, Now } from "@/lib/along";
 import type { Own } from "@/lib/along-own";
@@ -331,6 +332,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
       case "choose": set = o.set(); choosing.show(t, set.theme, set.side, set.theirs || set.check); sayChoice(); aloud(...(set.check ? w.check.aloud : [set.theirs ? w.theirs : w.choose, choiceLine()].filter(Boolean))); break;
       case "learn": lesson.show(t, set.theme, set.side); sayRule(); aloud(w.whole, w.broken, w.tryIt(by())); break;
       case "round":
+        watch.again();
         if (from === "paused") { round?.e.resume(t); quiet(); } else { begin(t); find(FIND_S); aloud(w.find[set.theme], w.how(set.theme, by())); }
         break;
       case "paused": round?.e.pause(t); table.cue = "none"; voice.hush(); sayPaused(); break;
@@ -381,6 +383,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
     if (!own && placement && leftBehind(placement, head, headQ, 0.12, 0.3, 25)) setAt(placeInFront(head, headQ));
     byThem = false;
     round = new Round(play, o.deal(looking.on), set, t);
+    watch = new HandWatch();
     layEnd();
     o.along?.round(round.e, "headset");
   }
@@ -433,6 +436,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
       else if (screen === "flower" && !told) flower.hurry(now());
       else if (id) press(id, button, hand, by);
       else if (screen === "reach") trial?.miss();
+      else if (screen === "round" && looking.missed(now())) lookInstead();
     },
     down(id) { for (const p of shelf.pills) p.pressed(!!id && p.id === id); play.finish.pressed(id === "finish"); },
   };
@@ -469,7 +473,20 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
     if (screen === "place") { sayPlace(); aloud(placeLine()); }
     else if (screen === "choose" && looking.why !== "seen") { sayChoice(); aloud(choiceLine() || w.startHold); }
     else if (screen === "learn") { sayRule(!!spoken.pills); aloud(w.tryIt(by())); }
-    else if (screen === "round" && looking.told) { find(FIND_S); aloud(w.how(set.theme, "look")); }
+    else if (screen === "round" && looking.told) lookInstead();
+  }
+  const lookInstead = () => { find(FIND_S); aloud(w.how(set.theme, "look")); };
+  /** A hand nobody can see (Core/Unseen.ts): they're asked to lift it, and if that doesn't help, looking takes its place. The
+   *  round waits. It doesn't matter to eyes that press with a pinch wherever the hand is, or to a look that presses already. */
+  let watch = new HandWatch();
+  function watchHand(t: number) {
+    if (phone || o.presses || pointing.eyes || looking.on || !round) return;
+    const news = watch.update(t, pointing.any, !!spoken.title);
+    if (!news) return;
+    round.e.hand(t, news !== "ask");
+    if (news === "ask") { say({ title: w.raise }, LIFT_S); aloud(w.raise); }
+    else if (news === "other") { looking.unseen(t); lookInstead(); }
+    else if (spoken.title === w.raise) quiet();
   }
 
   const STEPS: Record<string, Step> = { start: "start", ok: "ok", on: "on", finish: "finish", again: "again", done: "done", skip: "skip" };
@@ -540,6 +557,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
     if (screen === "learn" && !spoken.pills && (lesson.picked < 0 ? t - since > TRY_S : t - lesson.picked > 1)) sayRule(true);
     if (screen === "reach" && t - since > SKIP_S && !spoken.pills) say({ ...spoken, pills: [{ id: "skip", label: w.test.skip }] }, Infinity, over_);
     if (screen === "round" && round && placement) {
+      watchHand(t);
       const yaw = headYawDeg(headQ, placement);
       o.along?.look(t, alongOf(yaw));
       if (round.tick(t, yaw, (words) => { voice.hush(); say({ title: words }, BELL_S); }, (by, from) => o.along?.hint(by, from))) go("over");      // the bell is heard on its own

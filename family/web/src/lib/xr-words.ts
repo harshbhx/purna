@@ -23,7 +23,7 @@ export function xrWords(lang: Lang, names: XrWords["names"], held = false): XrWo
     find: t.h, how: (theme, by) => HOW[by][theme === "lamps" ? 0 : 1](x),
     bell: t.bell, bellAhead: t.bellAhead, light: t.light, paused: t.paused, on: t.on, end: x.end,
     ended: t.ended, feel: t.feelH, good: x.good, tired: t.tired, dizzy: t.dizzy, stop: x.stop, stopB: x.stopB, rise: x.rise, riseB: x.riseB,
-    result: (s) => sentenceOf(t, s), resultAloud: (s) => resultAloud(t, s), count: STRINGS[lang].ofN, again: t.again, done: x.enough, thanks: x.thanks, rest: x.rest,
+    result: (s) => sentenceOf(t, s), resultAloud: (s) => resultAloud(t, s), count: STRINGS[lang].ofN, again: t.again, done: x.enough, thanks: x.thanks, rest: x.rest, raise: x.raise,
     along: ALONG[lang], test: XR_TEST[lang].words,
   };
 }

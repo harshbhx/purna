@@ -114,6 +114,10 @@ export class PurnaEngine {
   private firstHintNearS: number | null = null;
   private pausedTotal = 0;
   private pauses = 0;
+  /** Since when the round has waited for a hand the headset can't see, how often, and how long in all. */
+  private handGoneAt: number | null = null;
+  private handAsked = 0;
+  private handWaited = 0;
   private comfortValue: Comfort | null = null;
   private soundCheckValue: SoundCheckResult | null = null;
 
@@ -183,8 +187,8 @@ export class PurnaEngine {
   /** Seconds of practice in this session so far, pauses excluded. */
   activeSeconds(t: number): number {
     if (this._phase === "setup") return 0;
-    const end = this.endT !== null ? this.endT : this.pausedAt !== null ? this.pausedAt : t;
-    return Math.max(0, end - this.sessionStartT - this.pausedTotal);
+    const end = this.endT !== null ? this.endT : this.pausedAt !== null ? this.pausedAt : this.handGoneAt !== null ? this.handGoneAt : t;
+    return Math.max(0, end - this.sessionStartT - this.pausedTotal - this.handWaited);
   }
 
   /** Current layout of a field (empty for the far board unless it's on). */
@@ -199,7 +203,7 @@ export class PurnaEngine {
 
   /** Seconds since the current task started (0 outside tasks). */
   taskTime(t: number): number {
-    return this.isTask(this._phase) ? t - this.taskStartT : 0;
+    return this.isTask(this._phase) ? (this.handGoneAt !== null ? this.handGoneAt : t) - this.taskStartT : 0;
   }
 
   private isTask(p: Phase): p is TaskPhase {
@@ -228,8 +232,27 @@ export class PurnaEngine {
     return -1;
   }
 
+  /**
+   * `there` false: the person was just asked to lift their hand, because the headset sees none (Unseen.ts). True: it sees one
+   * again, or they have another way to press. In between the round waits. No hint comes and no time runs out, because a lamp
+   * nobody could press isn't one they missed. Where they look is still kept: that they can do without a hand.
+   */
+  hand(t: number, there: boolean): void {
+    if (!there && this.handGoneAt === null && this.pausedAt === null && this.isTask(this._phase)) {
+      this.handGoneAt = t;
+      this.handAsked++;
+    } else if (there && this.handGoneAt !== null) {
+      const dt = Math.max(0, t - this.handGoneAt);
+      this.handGoneAt = null;
+      this.handWaited += dt;
+      this.taskStartT += dt;
+      this.cues.shift(dt);
+    }
+  }
+
   /** Pauses the current task: nothing counts down and no hint fires until resume(). */
   pause(t: number): EngineFrame {
+    this.hand(t, true);
     this.lastT = t;
     if (this.isTask(this._phase) && this.pausedAt === null) {
       this.pausedAt = t;
@@ -323,6 +346,7 @@ export class PurnaEngine {
       if (p === "near") this.tableYaw.push({ yaw: yawDeg });
       this.lastYawSampleT = t;
     }
+    if (this.handGoneAt !== null) return this.frame(false, "none");
     const elapsed = t - this.taskStartT;
     if (p === "bisect" && this.nextLine() < 0 && t - this.lastMarkT >= BISECT_GRACE_S) {
       this.endTask(t, "complete");
@@ -398,6 +422,7 @@ export class PurnaEngine {
   finish(t: number): EngineFrame {
     if (!this.isTask(this._phase)) return this.frame(false, "none");
     if (this.pausedAt !== null) this.resume(t);
+    this.hand(t, true);
     this.endTask(t, "finish");
     return this.frame(true, "none");
   }
@@ -406,6 +431,7 @@ export class PurnaEngine {
   pinch(t: number, itemId: number, yawDeg: number, hand?: Hand): PinchKind {
     const p = this._phase;
     if (this.pausedAt !== null) return "ignored";
+    this.hand(t, true);                                  // however it was pressed, there's a way
     if (p === "drift") {
       const plan = this.driftPlan;
       const w = plan ? flickerAt(plan, itemId, t - this.taskStartT) : null;
@@ -507,6 +533,7 @@ export class PurnaEngine {
     if (s.alertTone) json.cues.centreTones = this.cues.centreToneCount;
     if (s.bisect) json.bisection = bisectResult(this.lines, this.corrections);
     if (this.pauses > 0) json.rest = { pauses: this.pauses, pausedS: Math.round(this.pausedTotal * 10) / 10 };
+    if (this.handAsked > 0) json.hand = { asked: this.handAsked, waitedS: Math.round(this.handWaited * 10) / 10 };
     if (this.comfortValue) json.comfort = this.comfortValue;
     if (this.soundCheckValue) json.soundCheck = this.soundCheckValue;
     json.summary = summarySentence(json);

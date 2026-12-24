@@ -30,6 +30,7 @@ purna/                                  ← the Lens Studio project folder = the
 │   │   │   ├── Next.ts                 suggestNext(): next session's level and hint delay
 │   │   │   ├── Flower.ts               a round as a flower: one petal for each whole thing, in its direction
 │   │   │   ├── Look.ts                 look and hold, for anyone who can't pinch
+│   │   │   ├── Unseen.ts               a hand the headset can't see: when to ask for it, when to offer another way
 │   │   │   └── PurnaEngine.ts          the one object the Lens talks to
 │   │   ├── PurnaController.ts          the loop on the glasses: feeds the engine, draws its output
 │   │   ├── Kit.ts, Place.ts, Chooser.ts, ThingView.ts, BeamView.ts, ReplayView.ts, FlowerView.ts
@@ -297,6 +298,7 @@ Printed to the Logger as one line `PURNA_SESSION {json}` and POSTed to Purna Fam
   "soundCheck": { "leftCorrect": 3, "leftTotal": 3, "rightCorrect": 3, "rightTotal": 3, "wrongSide": 0, "missed": 0, "suggested": "both" },
   "bisection": { "lines": [ { "x0": -20.1, "x1": 4.9, "u": 6, "mark": -4.2 } ], "meanDevPct": 18.4, "corrections": 1 },
   "rest": { "pauses": 1, "pausedS": 12.5 },
+  "hand": { "asked": 1, "waitedS": 6.2 },
   "comfort": "tired",
   "summary": "Found 9 of 12 on the left and 12 of 12 on the right. 3 hints. Turned up to 24° left. Marked line middles 18% to the right."
 }
@@ -322,6 +324,7 @@ Field definitions:
 - `events[].slip` (optional, only ever `true`) and `near.possibleSlips` / `far.possibleSlips` (optional integers): a chipped pinch within `SLIP_S` = 1 s and `SLIP_CM` = 12 cm of the previous lit pinch. It still counts in `fpChip*`; the flag only tells the therapist it may be a slip of the hand.
 - `bisection` (optional): the line-halving warm-up. Up to 12 lines with `x1 > x0`, `mark` in cm or `null` if not marked; `meanDevPct` = mean over marked lines of `(mark − mid) / half-length × 100`, positive = right, `null` if none marked. The summary adds "Marked line middles N% to the right/left." when it isn't null. `corrections` (optional, 0 or more): how many marks were moved (a line marked again) or taken back with Undo before the warm-up ended, which only ends 3 s after the last line is marked so that mark can still be fixed.
 - `rest` (optional): `pauses` taken and `pausedS` spent paused. `durationS` counts active time only.
+- `hand` (optional; only from a headset or glasses, and only when it happened): the headset saw no hand for 10 s while a hand was all there was to press with, so the person was `asked` to lift it, and the round waited `waitedS` in all (Core `Unseen.ts`). While it waits no hint comes and no time runs out, so a lamp nobody could press never reads as one they didn't notice. It ends when a hand is seen, when anything is pressed, or after 8 s, when look and hold is offered instead. `durationS` and every `t` leave the wait out.
 - `comfort` (optional): the end-of-session check, `"fine"` | `"tired"` | `"dizzy"`. The session card on the family site shows tired and dizzy; the therapist can leave those sessions out of the trend; `Next.ts` uses it.
 - `settings.hand` (optional; absent means it wasn't asked): `"L"`, `"R"` or `"either"`, the hand the person said they would use. `near.events[].hand` (optional, `"L"` or `"R"`): the hand that made that pinch, as Spectacles Interaction Kit reported it; the browser and look to light leave it out. `near.hands` (optional, `{ left, right }`): pinch counts per hand, present only when at least one pinch recorded its hand.
 - `settings.cueMode` (optional; absent means `"both"`): how hints reached the person, `"both"` (bell and beam), `"sound"` (bell only; Hint 2 rings again, the beam stays off) or `"light"` (beam only, no bell). `settings.adaptiveDelay` (optional; absent means fixed): whether the wait before a hint followed the person's pace, starting from `hintDelayS` (Core `CueEngine.ts`, PRD L4b). `settings.bellVolume` (optional; absent means `"normal"`): `"soft"`, `"normal"` or `"loud"`. `settings.feedback` (optional; absent means `"replay"`): what the person saw at the end, the replay then the report card, or `"simple"`, one plain line from Core `simpleLine` that counts what was found and names no side. `settings.preset` may also be `"challenge"` (from Dec 2026).

@@ -196,10 +196,11 @@ export const grammar: Grammar = {
     ];
   },
   extras: {
-    bisect: "Meio das linhas", slips: "Possíveis toques sem querer", rests: "Pausas", felt: "Como se sentiu",
+    bisect: "Meio das linhas", slips: "Possíveis toques sem querer", rests: "Pausas", hand: "Mão fora de vista", felt: "Como se sentiu",
     dev: (p) => (p === null ? "Nenhuma linha marcada" : Math.round(Math.abs(p)) === 0 ? "No centro" : `${Math.round(Math.abs(p))}% para a ${p > 0 ? "direita" : "esquerda"}`),
     slipN: (n) => `${n} ${plural(n, "coisa quebrada tocada", "coisas quebradas tocadas")} logo depois da vizinha`,
     restN: (n, sec) => `${n} ${plural(n, "pausa", "pausas")}, ${sec} s`,
+    handN: (n, sec) => `${n} ${plural(n, "vez", "vezes")}. A rodada esperou ${sec} s.`,
   },
 };
 
@@ -271,6 +272,7 @@ export const along: AlongText = {
   bell: (s) => (s === "C" ? "O sino tocou, bem à frente." : `O sino tocou, à ${side(s, "esquerda", "direita")}.`), light: (s) => `Uma luz acendeu, à ${side(s, "esquerda", "direita")}.`, broken: "Um objeto quebrado foi tocado.",
   bright: "Claro: o que está à frente agora", dark: "Escuro: ainda não foi olhado", ring: "Anel: ainda por encontrar",
   check: "Esta rodada serve para medir e não tem sino. Deixe a pessoa terminar sem ajuda.",
+  well: "A pessoa parece bem? Muita gente não diz quando se sente mal. Se estiver pálida ou suando, ou esfregando os olhos ou o pescoço, parem por hoje.",
 };
 
 /** A sitting in a headset. */
@@ -290,7 +292,7 @@ export const xr: XrText = {
   pull: "Aponte para cada uma e aperte o gatilho.", pullOther: "Aponte para cada um e aperte o gatilho.",
   hold: "Olhe para cada uma sem se mexer.", holdOther: "Olhe para cada um sem se mexer.", end: "Terminar",
   good: "Bem", stop: "Tire o headset e encoste-se.", stopB: "Primeiro, descanse.", rise: "Fique na cadeira por dois minutos.", riseB: "Depois, levante-se devagar.",
-  enough: "Pronto", thanks: "Obrigado por contar. Agora descanse.", rest: "Já são dez minutos. Hora de descansar.",
+  enough: "Pronto", thanks: "Obrigado por contar. Agora descanse.", rest: "Já são dez minutos. Hora de descansar.", raise: "Levante a mão para que o headset a veja.",
   phone: {
     tryPinch: "Experimente: toque no que está inteiro.",
     start: "Começar com a câmera", opening: "Abrindo a câmera…", testing: "Ainda estamos testando esta versão. Ela funciona em um simulador, e falta o primeiro teste em um celular de verdade.",

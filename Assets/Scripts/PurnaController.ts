@@ -7,6 +7,7 @@
 // It never decides anything about the round itself: it tells PurnaEngine the time, where the head points and what was pinched, and
 // draws what comes back. Words and buttons are in Kit.ts, everything they say in Things.ts, the table's things in ThingView.ts.
 
+import { HandInputData } from "SpectaclesInteractionKit.lspkg/Providers/HandInputData/HandInputData";
 import { Aiming } from "./Aiming";
 import { BeamView, TABLE_HALF_WIDTH_CM } from "./BeamView";
 import { CALM, LILAC, SHELF_CM, SHELF_DOWN_DEG, SHELF_UP_CM, ease } from "./Brand";
@@ -17,6 +18,7 @@ import { NextStep, briefOf, chooseNext } from "./Core/Next";
 import { EngineFrame, PurnaEngine } from "./Core/PurnaEngine";
 import { BELL_GAIN, Comfort, DWELL_S, Hand, Item, PRESETS, Phase, PinchKind, Preset, Settings, Side, THEMES, Theme, yawFromForward } from "./Core/PurnaTypes";
 import { SessionJson, logLine, simpleLine } from "./Core/Report";
+import { HandWatch, LIFT_S } from "./Core/Unseen";
 import { FamilySender, Plan } from "./FamilySender";
 import { FlowerView, flowerPlace, petalMesh } from "./FlowerView";
 import { keep, keepRound, kept, keptRounds, keptSide, nextCheckTable, themeOf } from "./Keep";
@@ -570,6 +572,7 @@ export class PurnaController extends BaseScriptComponent {
     if (this.frame.phase === "drift" || this.frame.phase === "bisect") this.frame = this.engine.finish(this.lastT);
     this.choice = { theme: this.engine.settings.theme, side: this.engine.settings.side };
     this.screen = "round";
+    this.handWatch = new HandWatch();
     this.hint1 = 0;
     this.hint2 = 0;
     this.bellCount = 0;
@@ -672,6 +675,7 @@ export class PurnaController extends BaseScriptComponent {
   private carryOn() {
     if (!this.engine || this.screen !== "paused") return;
     this.engine.resume(this.now());
+    this.handWatch.again();
     this.screen = "round";
     if (this.beam) this.beam.setVisible(true);
     if (this.corner) this.corner.obj.enabled = true;
@@ -847,6 +851,7 @@ export class PurnaController extends BaseScriptComponent {
 
   private round(dt: number, t: number) {
     if (!this.engine) return;
+    this.watchHand(t);
     this.yaw = this.currentYaw();
     const f = this.engine.tick(t, this.yaw);
     this.frame = f;
@@ -881,6 +886,25 @@ export class PurnaController extends BaseScriptComponent {
       this.views = [];
     }
     this.afterRound(t);
+  }
+  /** A hand the glasses can't see (Core/Unseen.ts): they're asked to lift it, and if it doesn't come, a look takes its place until
+   *  a hand has pinched something. Only once the glasses have seen one: in the Preview the mouse is all there is. */
+  private handWatch = new HandWatch();
+  private handKnown = false;
+  private lent = false;
+  private watchHand(t: number) {
+    if (this.screen !== "round" || !this.engine || !this.shelf) return;
+    const hands = HandInputData.getInstance(), seen = hands.getHand("left").isTracked() || hands.getHand("right").isTracked();
+    this.handKnown = this.handKnown || seen;
+    if (!this.handKnown || this.byLook) return;
+    const news = this.handWatch.update(t, seen, this.shelf.said !== "");
+    if (news === "") return;
+    this.engine.hand(t, news !== "ask");
+    if (news === "ask") this.shelf.pass(SAY.lift, LIFT_S);
+    else if (news === "other") {
+      this.lent = this.byLook = true;
+      this.shelf.pass(SAY.lookInstead, 6);
+    } else if (this.shelf.said === SAY.lift) this.shelf.pass("", 0);
   }
   /** Every sound also shows as words, for people who don't hear it. */
   private saySound(text: string, seconds: number) {
@@ -963,6 +987,7 @@ export class PurnaController extends BaseScriptComponent {
   /** A pinch (or a held look, or a test) on one thing. The engine decides what it means. */
   pinchItem(id: number, hand?: Hand): PinchKind | null {
     if (!this.engine) return null;
+    if (hand && this.lent) this.lent = this.byLook = false;
     const t = this.now(), kind = this.engine.pinch(t, id, this.currentYaw(), hand);
     this.lastPinch = kind;
     for (const v of this.views) {
