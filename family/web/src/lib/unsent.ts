@@ -68,6 +68,9 @@ export function keepUnsent(sessions: SessionJson[], name: string, auth: string |
   return have.length + add.length <= MOST && write([...have, ...add]);
 }
 
+/** They arrived after all. */
+export const letGo = (sessions: SessionJson[]) => { write(readUnsent().filter((u) => !sessions.some((s) => s.sessionId === u.session.sessionId))); };
+
 /** Where a round is now: still waiting here, refused for good, or gone to its page. */
 export const whereIs = (sessionId: string): "here" | "refused" | "sent" => (readUnsent().some((u) => u.session.sessionId === sessionId) ? "here" : refused.has(sessionId) ? "refused" : "sent");
 
