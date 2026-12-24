@@ -42,6 +42,7 @@ import { useSite } from "@/components/site/site";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { useAwake } from "@/hooks/use-awake";
+import { useHeldPage } from "@/hooks/use-held-page";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { mayFinish } from "@/lib/along";
 import { ALONG } from "@/lib/along-text";
@@ -431,6 +432,7 @@ export function Play() {
   }, [playing]);
 
   useAwake(playing || goesOn, playing ? undefined : RESTS_MS);
+  useHeldPage(follow.on || (stage !== "intro" && stage !== "result"));
 
   useEffect(() => {
     if (playing) table.current?.focus({ preventScroll: true });
