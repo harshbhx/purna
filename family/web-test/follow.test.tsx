@@ -6,6 +6,7 @@ import { driftDirection } from "../../Assets/Scripts/Core/Drift";
 import type { Side } from "../../Assets/Scripts/Core/PurnaTypes";
 import { validateSession } from "../src/lib/validate";
 import { lanes } from "@/components/purna/follow/lanes";
+import FollowStage from "@/components/purna/follow/stage";
 import { SiteProvider } from "@/components/site/site";
 import { stoppedAtOnce } from "@/lib/change";
 import { CROSS_S, FOLLOW_S, Following, followedIn, followSide, GLOWS, glowAt, plannedFollow, planFollow, rememberFollowed, takeFollowed, whereAt, withFollowed, type Followed } from "@/lib/follow";
@@ -263,6 +264,19 @@ describe("on /play", () => {
     expect(record()).toMatchObject({ settings: { drift: true, side: "L" }, drift: { flickers: 2, hits: 2, misses: 0, felt: "fine" } });
     await click("play-again");
     expect(stage()).toBe("task");
+  });
+
+  it("lets Pause and Stop stand when its pictures come only after them, as on a slow line", async () => {
+    for (const [pressed, stays] of [["follow-pause", "follow-paused"], ["follow-stop", "feel-h"]]) {
+      let come = () => {};
+      const there = new Promise<void>((ok) => { come = ok; });
+      vi.stubGlobal("Image", class { src = ""; decode() { return there; } });
+      render(<FollowStage side="L" theme="lamps" large={false} dwell={false} lang="en" drawn={false} play={() => {}} say={() => {}} hush={() => {}} onEnd={() => {}} onGo={() => {}} onLeave={() => {}} />);
+      await click(pressed);
+      await act(async () => { come(); await there; });
+      expect(document.getElementById(stays), pressed).toBeTruthy();
+      cleanup();
+    }
   });
 
   it("says the rule again after two went by, and ends by itself", async () => {

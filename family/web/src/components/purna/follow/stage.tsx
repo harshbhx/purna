@@ -47,6 +47,8 @@ export default function FollowStage({ side, theme, large, dwell, lang, drawn, pl
   const t = PLAY[lang], f = t.follow, rule = `${f.first} ${f.rule}`;
   const [run] = useState(() => new Following(seed ?? Math.floor(Math.random() * 1e6), side));
   const [phase, setPhase] = useState<"wait" | "on" | "paused" | "feel" | "next">("wait");
+  const here = useRef(phase);
+  here.current = phase;
   const [flat, setFlat] = useState(drawn), [there, setThere] = useState<Floating[]>([]), [touched, setTouched] = useState<ReadonlySet<number>>(new Set()), [rocked, setRocked] = useState<{ id: number; n: number } | null>(null);
   const [says, setSays] = useState(rule), [comfort, setComfort] = useState<Comfort | null>(null), [size, setSize] = useState({ w: 1000, h: 600 });
   const clock = useRef(0), box = useRef<HTMLDivElement>(null), els = useRef(new Map<number, HTMLDivElement>()), result = useRef<Followed | null>(null);
@@ -72,10 +74,10 @@ export default function FollowStage({ side, theme, large, dwell, lang, drawn, pl
     return () => ro.disconnect();
   }, []);
 
-  // It begins when its pictures are there. If they don't come, it's drawn.
+  // It begins when its pictures are there. If they don't come, it's drawn. If they've pressed Pause or Stop meanwhile, that stands.
   useEffect(() => {
     let gone = false;
-    const begin = () => { if (gone) return; gone = true; setPhase("on"); say(f.first, f.rule); };
+    const begin = () => { if (gone) return; gone = true; if (here.current !== "wait") return; setPhase("on"); say(f.first, f.rule); };
     if (drawn) { begin(); return; }
     const late = window.setTimeout(() => { if (!gone) { setFlat(true); begin(); } }, LATE_MS);
     void Promise.all([false, true].map((lit) => { const i = new Image(); i.src = picture(theme, lit); return i.decode(); })).then(begin, () => { if (!gone) { setFlat(true); begin(); } });
@@ -149,10 +151,10 @@ export default function FollowStage({ side, theme, large, dwell, lang, drawn, pl
   useAwake(phase === "on");
   useEffect(() => { document.getElementById(phase === "paused" ? "follow-on" : phase === "feel" ? "feel-h" : phase === "next" ? "follow-next" : "follow-table")?.focus({ preventScroll: true }); }, [phase]);
 
-  const pause = () => { if (phase === "on") { setPhase("paused"); say(t.pausedB); } else if (phase === "paused") { hush(); setPhase("on"); } };
+  const pause = () => { if (phase === "on" || phase === "wait") { setPhase("paused"); say(t.pausedB); } else if (phase === "paused") { hush(); setPhase("on"); } };
   const onKey = (e: KeyboardEvent) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
-    if (["p", "P", "Escape"].includes(e.key) && (phase === "on" || phase === "paused")) { e.preventDefault(); pause(); }
+    if (["p", "P", "Escape"].includes(e.key) && playing) { e.preventDefault(); pause(); }
     else if ((e.key === "Enter" || e.key === " ") && phase === "on" && e.target === e.currentTarget) { e.preventDefault(); if (!e.repeat) touch(null); }
   };
   function felt(c: Comfort) {
