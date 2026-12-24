@@ -64,6 +64,10 @@ export interface Plan {
   /** Start with things to follow, toward `side` (lib/follow). Missing: as the device is set. */
   follow?: boolean;
 }
+/** How much a therapist suggests: about so many minutes, on so many days a week. Without one it's Purna's own (lib/ten-minutes). */
+export interface Amount { minutes: number; days: number; setAt: string }
+export interface Me { amount?: Amount | null }
+export interface DoctorData { amount?: Amount | null }
 /** What a family can say they noticed on a day, in the order it's shown; the server keeps the same list (family/src/lib/validate.ts).
  *  "none" means they looked and there was nothing, and stands alone. It's their own note, not a validated scale: never add it up. */
 export const NOTICED = ["plate", "bumped", "person", "dressing", "reading", "pills", "none"] as const;
