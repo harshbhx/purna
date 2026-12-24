@@ -1,0 +1,63 @@
+name: Robots
+
+on:
+  push:
+    branches: ["try/monkey"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: try-monkey
+  cancel-in-progress: true
+
+env:
+  WRANGLER_SEND_METRICS: "false"
+
+jobs:
+  robots:
+    name: ${{ matrix.project }} ${{ matrix.n }}
+    runs-on: ${{ matrix.on || 'ubuntu-latest' }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        include:
+          - { project: phone, n: 1 }
+          - { project: phone, n: 2 }
+          - { project: laptop, n: 1 }
+          - { project: small, n: 1 }
+          - { project: tablet, n: 1 }
+          - { project: large, n: 1 }
+          - { project: firefox, n: 1, engine: firefox, screen: "xvfb-run -a", robots: 2 }
+          - { project: webkit, n: 1, engine: webkit, on: ubuntu-24.04 }
+    defaults:
+      run:
+        working-directory: family
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: family/.node-version
+          cache: npm
+          cache-dependency-path: family/package-lock.json
+      - run: npm ci
+      - if: matrix.engine
+        run: npx playwright install --with-deps ${{ matrix.engine }}
+      - if: matrix.project == 'phone' && matrix.n == 1
+        run: npx playwright test resilience.spec.ts -g "forty letters" --project=phone --retries=0
+      - name: Robots
+        if: always()
+        env:
+          MINUTES: "8"
+          ROBOTS: ${{ matrix.robots || 3 }}
+          FROM: ${{ github.run_number }}${{ strategy.job-index }}
+        run: ${{ matrix.screen }} npx playwright test -c playwright.monkey.config.ts --project=${{ matrix.project }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: seen-${{ strategy.job-index }}
+          path: family/test-results/monkey
+          retention-days: 1
+          if-no-files-found: ignore

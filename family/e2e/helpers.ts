@@ -113,9 +113,11 @@ export function covered(): string[] {
   for (let n = words.nextNode() as Text | null; n; n = words.nextNode() as Text | null) {
     const said = n.data.trim(), el = n.parentElement!;
     if (said.length < 2 || el.closest("[aria-hidden=true], [inert], option, script, style, noscript") || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+    if (getComputedStyle(el).pointerEvents === "none") continue;                                                                       // the browser can't say what lies over words that let a press through
     if (up(el, (e, s) => s.clipPath !== "none" || (s.position === "absolute" && e.getBoundingClientRect().width <= 1))) continue;      // for screen readers only
     const whole = document.createRange();
     whole.selectNodeContents(n);
+    const strip = up(el, (_, s) => /auto|scroll/.test(s.overflowX))?.getBoundingClientRect();
     for (const b of whole.getClientRects()) {
       if (b.width < 6 || b.height < 6) continue;
       if ((b.right > innerWidth + 1 || b.left < -1) && !up(el, (_, s) => /auto|scroll|hidden|clip/.test(s.overflowX))) found.add(`off the screen: "${said.slice(0, 60)}"`);
@@ -123,6 +125,7 @@ export function covered(): string[] {
       if (y < 0 || y > innerHeight) continue;
       for (const at of [0.15, 0.5, 0.85]) {
         const x = b.left + b.width * at, top = x > 0 && x < innerWidth ? document.elementFromPoint(x, y) : null;
+        if (strip && (x < strip.left || x > strip.right)) continue;                                                                    // further along a strip that slides, not under what's beside it
         if (!top || top.contains(el) || el.contains(top) || el.closest("a, button, label, summary")?.contains(top)) continue;
         // In a drawing what comes first lies underneath: a number's own disc doesn't cover it, though Safari's engine finds the disc there.
         if (el instanceof SVGElement && top instanceof SVGElement && el.ownerSVGElement === top.ownerSVGElement && top.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) continue;

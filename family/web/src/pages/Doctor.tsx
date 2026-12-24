@@ -103,7 +103,8 @@ function Workspace({ link: key, setLink: setKey, route, setRoute, gave, setGave 
     return () => { window.removeEventListener("storage", on); window.removeEventListener("pageshow", on); };
   }, [route.mode]);
 
-  useEffect(() => setError(null), [route.who]);
+  // Back, with a question still open over the page: it goes with the page it was asked on, and never stands over somebody else's.
+  useEffect(() => { setError(null); setEditing(null); setAdding(false); setStarting(false); }, [route.who]);
 
   const readHere = () => api<DoctorData>("/doctor", { auth: HERE }).then((d) => { setPeople([{ id: "here", token: HERE, name: d.patient.name, openedAt: "" }]); setData({ here: d }); }, (e: Error) => setError(e.message));
   // The example, and the rounds played in this tab.
