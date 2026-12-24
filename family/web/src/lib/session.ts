@@ -1,7 +1,7 @@
 // Turns a purna.session.v1 into what the screens show.
 import { getKey } from "./api";
 import { fix, pct, titleCase } from "./format";
-import { keepHere, readHere } from "./here";
+import { keepHere, readHere, someoneNew } from "./here";
 import type { SessionCard, SessionJson } from "./types";
 import { absoluteCoc, brokenAgain, searchStart, thirdOf, wentBack } from "../../../../Assets/Scripts/Core/Metrics";
 import { petalsOf } from "../../../src/lib/petals";
@@ -17,7 +17,7 @@ const SAVED_KEY = "purna.saved";
 /** After "Dizzy" people stop, and close the page. When nobody has saved that round, this tab was the only one to know, and tomorrow the
  *  therapist's choice for every round would come as if nothing had happened (lib/use-family.ts). So with a family's page on this
  *  device, its time stays there: until it's saved and the page knows by itself, or it turns out that it wasn't so. */
-const dizzyAt = (s: SessionJson) => { if (getKey()) keepHere({ dizzy: s.startedAt }); };
+const dizzyAt = (s: SessionJson) => { if (getKey() && !someoneNew()) keepHere({ dizzy: s.startedAt }); };
 const notDizzy = (some: SessionJson[]) => { const at = readHere().dizzy; if (at && some.some((s) => s.startedAt === at)) keepHere({ dizzy: undefined }); };
 
 /** Keeps a played round for the therapist view; `replaceFirst` swaps in an updated copy of the newest one. */
@@ -53,6 +53,7 @@ export function markSaved(ids: string[], saved = true): void {
   if (saved) notDizzy(readPlayed().filter((s) => ids.includes(s.sessionId)));
   try { sessionStorage.setItem(SAVED_KEY, JSON.stringify([...readSaved().filter((id) => !ids.includes(id)), ...(saved ? ids : [])])); } catch { /* private mode */ }
 }
+export const isKept = (id: string): boolean => readSaved().includes(id);
 /** The newest round again, without how it felt: that was a slip of the finger. */
 export function unfelt({ comfort: _, ...s }: SessionJson): SessionJson {
   savePlayed(s, true);

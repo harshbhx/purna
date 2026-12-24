@@ -12,7 +12,7 @@ Pictures: `purna-post-name-tall.jpg` (1080 x 1350), `purna-post-name-wide.jpg` (
 
 **Words to post**
 
-Purna means whole. It’s free home practice for people who stop noticing one side of the world after a stroke. A few minutes at a time, on the phone or laptop you already have. A practice tool, not a medical device. First pilot in preparation. https://purna.byharsh.cv
+Purna means whole. It’s free home practice for people who stop noticing one side of the world after a stroke. About ten minutes, most days, on the phone or laptop you already have. A practice tool, not a medical device. First pilot in preparation. https://purna.byharsh.cv
 
 **Picture description**
 

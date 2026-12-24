@@ -29,7 +29,7 @@ const EVIDENCE: { claim: string; body: ReactNode }[] = [
 
 export function Science() {
   return (
-    <SiteFrame at="science" english>
+    <SiteFrame at="science" english plain>
       <PageHead h="What we know, and what nobody knows yet." lede="Purna is built on tests that therapists have used for decades. That makes it a sensible way to practise and to watch a search. It doesn’t make it a treatment, and we don’t call it one."
         picture={<Still src="scenes/half-home" alt="A home seen from above, with a man at the table in the middle. The right half is in daylight. The left half is dark." width={1200} height={1200} eager className="rounded-3xl md:rounded-[48px]" />} />
       <Panel on="petal" labelledBy="what-h">

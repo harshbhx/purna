@@ -31,10 +31,10 @@ Purna is practice between your visits, for someone with spatial neglect you're a
 
 1. On your list, press **Start with someone new**. Give a name, the side they miss, and tick that they agree, or that their family does. A first name is enough.
 2. Play the first round together, on your phone or your computer. It shows you their comfort, their tapping and how they search.
-3. Press **Show a therapist**, then **Make their page**. If you played a round first to show them how, leave that one out.
+3. Press **To your list**, and there the yellow button that makes their page. If you played a round first to show them how, leave that one out.
 4. Let the family point their phone's camera at the code. Their page opens there, with today's round on it. Then press **They have it**.
 
-Nothing is sent before **Make their page**. The code is the only key to the family's page, so it waits on your list until you say they have it, and is forgotten on your device then. What stays is your own link, for three months. The family can stop it, or let it go on. The next person starts clean: another side, the rule shown again, and none of the rounds before.
+Nothing is sent before that button. The code is the only key to the family's page, so it waits on your list until you say they have it, and is forgotten on your device then. What stays is your own link, for three months. The family can stop it, or let it go on. The next person starts clean: another side, the rule shown again, and none of the rounds before.
 
 ## What they do
 
@@ -53,7 +53,7 @@ You can choose instead: the level, the wait before a hint (4, 6 or 10 seconds) a
 
 - **The one for the next round goes first,** while it waits. After it, the one for every round goes on.
 - **A check is always for one round.**
-- **After a round that felt dizzy, your choice for every round steps aside,** and Purna's own easy round comes instead. A dizzy warm-up counts too. It comes back when you've set it again, never by itself. Your list and their page tell you.
+- **After a round that felt dizzy, your choice for every round steps aside,** and Purna's own easy round comes instead. A dizzy warm-up counts too. It comes back when you've set it again, never by itself. Until then no round is harder than the one you'd chosen. Your list and their page tell you.
 - **For a day after Tired or Dizzy it's never harder than Purna's own round:** no bigger table, no longer wait before a hint, and no warm-up. Their page says so.
 - **It ends with your link:** when the family stops it, or 30 days after it ran out. Nobody could change it any more.
 

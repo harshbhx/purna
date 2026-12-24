@@ -32,16 +32,17 @@ function server(given: Partial<Record<string, () => Response>> = {}) {
   });
   return came;
 }
-/** From the first screen or a flower to the next flower, with this many found. */
+/** From the first screen or a flower to the next flower, with this many found. After another round that's where the sitting ends. */
 async function play(found: number) {
   await click(stage() === "intro" ? "play-start" : "play-again");
   if (id("play-skip")) await click("play-skip");                        // a check shows the rule every time
   for (const lamp of within(id("play-table")!).getAllByRole("button", { name: "Whole" }).slice(0, found)) await act(async () => { fireEvent.click(lamp); });
   if (id("play-done")) await click("play-done"); else { await click("play-pause"); await click("play-finish"); }
   await waitFor(() => expect(stage()).toBe("feel"));
-  await click("comfort-fine");
+  await click(id("feel-enough") ? "feel-enough" : "comfort-fine");
 }
 async function save(name = "Ramesh") {
+  if (id("save-open")) await click("save-open");                         // the one button, before it asks anything
   if (id("save-name")) fireEvent.change(id("save-name")!, { target: { value: name } });
   await act(async () => { fireEvent.submit(document.querySelector("#save form")!); });
   await waitFor(() => expect(id("save")!.textContent).toContain(`It’s on ${name}’s page.`));
@@ -62,12 +63,13 @@ describe("rounds nobody has saved yet", () => {
     await play(2);
     await play(1);
     const [third, second, first] = played().map((s) => s.sessionId);
+    await click("save-open");
     expect(id("save-also")!.textContent).toBe("The 2 rounds before it are saved too.");
     await save();
     expect(came).toEqual([["POST /sessions", third], ["POST /pair", undefined], ["POST /me/import", second], ["POST /me/import", first]]);
     came.length = 0;
-    await play(1);
-    expect(id("save-also")).toBeNull();
+    await play(1);                                                      // the sitting was over: whoever goes on may be somebody else, so it's asked about again
+    expect([id("save-go")!.textContent, id("save-done"), came.filter(([path]) => path !== "GET /me")]).toEqual(["Save it on Ramesh’s page", null, []]);
     await save();
     expect(came.filter(([path]) => path !== "GET /me")).toEqual([["POST /me/import", played()[0].sessionId]]);
   });
@@ -107,6 +109,7 @@ describe("rounds nobody has saved yet", () => {
     server({ "POST /sessions": () => refusal("no") });
     await open();
     await play(1);
+    await click("save-open");
     fireEvent.change(id("save-name")!, { target: { value: "Ramesh" } });
     await act(async () => { fireEvent.submit(document.querySelector("#save form")!); });
     await waitFor(() => expect(document.querySelector("#save [role=alert]")).toBeTruthy());
@@ -142,12 +145,16 @@ describe("whose round it was", () => {
     expect(came[1][0]).toBe("POST /me/import");
   });
 
-  it("isn't asked where the page is only being made: they've just typed the name", async () => {
+  it("isn't asked where the page is only being made, they've just typed the name, but once in every sitting after that", async () => {
     server();
     await open();
     await play(1);
     expect([id("save-whose"), id("save-not")]).toEqual([null, null]);
     await save();
+    await play(1);
+    expect(id("save-whose")).toBeNull();
+    cleanup();
+    await open();
     await play(1);
     expect(text("save-whose")).toBe("Was this Ramesh’s round?");
   });

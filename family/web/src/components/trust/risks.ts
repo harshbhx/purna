@@ -15,7 +15,7 @@ export const RISKS: { h: string; list: Risk[] }[] = [
         title: "A stroke during practice", level: 4, who: ["family"],
         how: "Someone has another stroke while they practise. It can look like tiredness, or like a bad round.",
         worst: "Help comes too late.",
-        does: ["The [safety page](/docs/safety) begins with the signs of a stroke, and opens without the internet on a device that has played before.", "Answering “Dizzy” shows those signs, and says to call the emergency number, before any result.", "When less is found than at the start, the family’s page says to tell their doctor or therapist that week, and to call the emergency number if it came on suddenly.", "The therapist’s list watches both sides for a sudden drop, and puts one on the side they usually notice first.", "The emergency line stands at the foot of every public page."],
+        does: ["The [safety page](/docs/safety) begins with the signs of a stroke, and opens without the internet on a device that has played before.", "Every round ends with how that felt, and answering “Dizzy” shows those signs at once and says to call the emergency number.", "When less is found than at the start, the family’s page says to tell their doctor or therapist that week, and to call the emergency number if it came on suddenly.", "The therapist’s list watches both sides for a sudden drop, and puts one on the side they usually notice first.", "The emergency line stands at the foot of every public page."],
         left: "Purna doesn’t watch the person. It can’t recognise a stroke, and it can’t call for help.",
       },
       {

@@ -66,8 +66,7 @@ describe("Back", () => {
       await click("play-resume");
       await finish();                                              // from another pause
       await click("comfort-fine");
-      await at("result 1");
-      await click("play-again");
+      if (!i) { await at("result 1"); await click("play-again"); }  // from here on they follow each other
       await at("task 2");
     }
     expect(history.length).toBe(long);

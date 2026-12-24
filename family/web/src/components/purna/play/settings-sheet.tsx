@@ -26,7 +26,7 @@ interface Props {
   /** On /xr: what's around the table, and only the settings a headset has a use for. */
   headset?: { both: boolean; room: XrMode; onRoom: (m: XrMode) => void };
   /** The next round is one the therapist chose. */
-  chosen: boolean;
+  chosen: boolean | "every";
 }
 
 export function SettingsSheet({ open, onOpenChange, value, onChange, live = false, onCheck, checked, onFixed, chosen, headset }: Props) {
@@ -61,7 +61,7 @@ export function SettingsSheet({ open, onOpenChange, value, onChange, live = fals
           <DialogDescription className="text-[16px]">For a therapist or family member. The usual settings suit a first round, so there’s nothing you have to change. They stay on this device.</DialogDescription>
         </div>
         <div className="flex flex-col gap-8 px-5 py-7 sm:px-8">
-          {chosen && <Alert id="settings-chosen" variant="success">The next round is one chosen by the therapist, with its own level, side and hints. What you set here is for the rounds after it.</Alert>}
+          {chosen && <Alert id="settings-chosen" variant="success">{chosen === "every" ? "The therapist has chosen every round, with its own level, side and hints, until they change it. What you set here about those waits until then." : "The next round is one chosen by the therapist, with its own level, side and hints. What you set here is for the rounds after it."}</Alert>}
           {headset?.both && (
             <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
               <legend className="mb-1.5 text-[16px] font-semibold">Around the table</legend>

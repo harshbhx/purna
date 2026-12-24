@@ -1,7 +1,7 @@
 // Accessibility: axe-core (WCAG 2.1 A and AA rules) on every screen, light and dark.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { familyTab, finishRound, keepSettings, pairFamily, shareAlong, therapistLink } from "./helpers";
+import { familyTab, finishRound, keepIt, keepSettings, pairFamily, shareAlong, therapistLink } from "./helpers";
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 
@@ -111,10 +111,14 @@ for (const scheme of ["light", "dark"] as const) {
       await page.goto("/play");
       await page.getByRole("button", { name: "Start" }).click();
       await finishRound(page);
+      await scan(page, "after a first round");
+      await keepIt(page);
       await page.getByRole("switch", { name: "Only on this device" }).click();
       await scan(page, "saving it here");
       await page.getByLabel("Who played?").fill("Ba");
       await page.locator("#save-go").click();
+      await expect(page.locator("#next-one")).toBeVisible();
+      await scan(page, "kept, and when the next one is");
       await page.getByRole("link", { name: "Open the page" }).click();
       await familyTab(page, "Therapist");
       await scan(page, "the therapist reads it here");
@@ -147,6 +151,12 @@ for (const scheme of ["light", "dark"] as const) {
         await page.locator("#play-finish").click();
         await expect(page.locator("#feel-h")).toBeVisible();
         await scan(page, `${view}: how it felt`);
+        await page.locator("#comfort-fine").click();
+        await page.locator("#play-again").click();
+        await page.locator("#play-pause").click();
+        await page.locator("#play-finish").click();
+        await expect(page.locator("#feel-found")).toBeVisible();
+        await scan(page, `${view}: between two rounds`);
         await page.locator("#comfort-dizzy").click();
         await scan(page, `${view}: feeling dizzy`);
         await page.locator("#play-see").click();

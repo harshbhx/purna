@@ -13,7 +13,7 @@ import type { Step } from "@/lib/here";
 import { foundWords, locale, presetName, useLang, useT } from "@/lib/i18n";
 import { dizzyHelp, PLAY } from "@/lib/play-text";
 import { useInstall } from "@/lib/install";
-import { checkHref, startHref } from "@/lib/start";
+import { useStart } from "@/lib/start";
 import { NOTICED, type NoticedKind, type SessionCard } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useApp } from "./app";
@@ -56,13 +56,13 @@ function ExampleNote() {
 }
 
 function ThisWeek({ className }: { className?: string }) {
-  const t = useT(), lang = useLang(), { me, demo } = useApp(), w = t.week, asked = !!me.plan?.check, due = checkDue(me.sessions);
+  const t = useT(), lang = useLang(), { me, demo } = useApp(), start = useStart(), w = t.week, asked = !!me.plan?.check, due = checkDue(me.sessions);
   const { days, count, before } = useMemo(() => weekOf(me.sessions.map((s) => s.startedAt)), [me.sessions]);
   const first = me.sessions.length === 1 && count === 1, never = !me.sessions.length;
   const line = never ? w.never : first ? w.first : count ? w.days(count) : before ? w.fresh : w.none;
   const theirs = me.amount && t.amount(me.amount.minutes, me.amount.days);        // what the therapist suggests, in place of Purna's own words for how much
   const more = never ? w.neverB : count ? w.each : before ? w.before(before) : theirs ? null : w.few;
-  const set = asked ? t.check.planned : me.plan ? (me.plan.eased ? t.planEased : (me.plan.stands ? t.planStands : t.planSet)(presetName(me.plan.preset, lang), me.plan.hintDelayS)) : me.standing?.aside ? t.planAside : null;
+  const set = asked ? t.check.planned : me.standing?.aside && (!me.plan || me.plan.stands) ? t.planAside : me.plan ? (me.plan.eased ? t.planEased : (me.plan.stands ? t.planStands : t.planSet)(presetName(me.plan.preset, lang), me.plan.hintDelayS)) : null;
   const short = (d: Date) => d.toLocaleDateString(locale(lang), { weekday: "short" }).replace(/\.$/, ""), long = (d: Date) => d.toLocaleDateString(locale(lang), { weekday: "long" });
   const label = w.aria(days.filter((d) => d.lit).map((d) => long(d.date)).join(", "), long(new Date()));
   return (
@@ -84,8 +84,8 @@ function ThisWeek({ className }: { className?: string }) {
                 <Stethoscope aria-hidden="true" className="mt-0.5 size-[21px] shrink-0 text-marigold" />{set}
               </p>
             )}
-            <Button asChild size="xl" className="max-sm:w-full"><a id="start-round" href={asked ? checkHref() : startHref()}>{asked ? t.check.start : t.start}</a></Button>
-            {!asked && !demo && due && due.getTime() <= Date.now() && <p id="check-due" className="m-0 text-[17px] leading-snug text-night-muted">{t.check.today} <a href={checkHref()} className="inline-flex min-h-12 items-center">{t.check.start}</a></p>}
+            <Button asChild size="xl" className="max-sm:w-full"><a id="start-round" href={asked ? start.check : start.href}>{asked ? t.check.start : t.start}</a></Button>
+            {!asked && !demo && due && due.getTime() <= Date.now() && <p id="check-due" className="m-0 text-[17px] leading-snug text-night-muted">{t.check.today} <a href={start.check} className="inline-flex min-h-12 items-center">{t.check.start}</a></p>}
           </div>
         </div>
       </div>
@@ -218,13 +218,13 @@ function NewNote({ text, at, file, className }: { text: string; at: string; /** 
 
 /** What a new page is worth setting up, ticking itself off. Each one done is a petal. */
 function FirstSteps({ className }: { className?: string }) {
-  const t = useT().steps, { me, shares, own, here, keep, to } = useApp(), { way } = useInstall();
+  const t = useT().steps, { me, shares, own, here, keep, to } = useApp(), { way } = useInstall(), start = useStart();
   const done = here.steps ?? [];
   const mark = (s: Step) => { if (done.indexOf(s) < 0) keep({ steps: [...done, s] }); };
   // A link that's working says it for itself, whichever phone it was made on.
   useEffect(() => { if (shares.length || me.notes.length) mark("share"); }, [shares.length, me.notes.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const steps: { id: string; h: string; b: string; ok: boolean; href?: string; onClick?: () => void; file?: boolean }[] = [
-    { id: "round", h: me.sessions.length ? t.round : t.roundYet, b: me.sessions.length ? t.roundB : t.roundYetB, ok: me.sessions.length > 0, href: startHref() },
+    { id: "round", h: me.sessions.length ? t.round : t.roundYet, b: me.sessions.length ? t.roundB : t.roundYetB, ok: me.sessions.length > 0, href: start.href },
     ...(own ? [] : [
       { id: "share", h: t.share, b: t.shareB, ok: done.indexOf("share") >= 0, href: to("therapist") },
       { id: "invite", h: t.invite, b: t.inviteB, ok: done.indexOf("invite") >= 0, href: to("family") },

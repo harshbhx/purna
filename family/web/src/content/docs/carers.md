@@ -23,7 +23,7 @@ You make Purna work: you set it up, you sit nearby, and you keep it gentle. This
 4. Sit them facing the middle of the screen, in a steady chair, with the sound on.
 5. If the device has a camera, switch on **Turn with your head** and the table follows their face. It's worth trying, because turning the head is the habit to practise. The picture [never leaves the device](privacy.md#the-camera).
 6. Press **Start**. The first time, three on a small table teach the rule: pick the whole one, leave the two broken ones.
-7. When the flower has opened, type who played, by the name the family uses, and press **Save**. That starts a page of your own, and every round you save goes there.
+7. When the flower has opened, press **Keep this flower**. Type who played, by the name the family uses, and press **Save**. That starts a page of your own, and every round you save goes there.
 
 ## During a round
 
@@ -51,7 +51,8 @@ They can press **Pause**, and from the pause **Carry on** or **Finish**. Only th
 - Help them tap how it felt. **Tired:** rest now. The next round stays at the same level. **Dizzy:** stop for the day. Sudden dizziness, or any [sign of a stroke](safety.md#emergencies), is an emergency.
 - Look at their search together. The line is the order they looked in, and the rings are the ones still waiting. Many people don't know they miss one side, and this is a gentle way to see it.
 - Praise the trying, not the number. Some days are better than others.
-- **Another round, or enough for today?** For a first day, one round is plenty. After that Purna suggests about ten minutes, on most days, and shows how much of today's there has been. If their therapist has set another amount, you read that one instead. Less is fine, and nothing counts the days you leave out. **That's enough for today** is always the right answer when they're tired. It asks when the next one is, and puts it into your own calendar.
+- **Another round, or enough for today?** For a first day, one round is plenty. After that Purna suggests about ten minutes, on most days. If their therapist has set another amount, you read that one instead. Less is fine, and nothing counts the days you leave out. From **Another round** on they follow each other: the flower and the question about how it felt come together, and **Fine** sets the next table. They're saved on the same page as the first one, so there's nothing more to press. Need a rest? Just don't press yet, the next one waits. **That's enough for today** is always right, and most of all when they're tired.
+- **When's the next one?** Where you stop, the page shows today's flowers side by side and asks when the next round is. One press puts it into your own calendar.
 - **Send the flower** makes a picture for the family's chat: the flower, one sentence, the day, and that it's a round of practice and not a test. It's drawn on your device, and it goes only where you send it.
 
 ## The check, every two weeks
@@ -68,7 +69,7 @@ It opens with **Your page** in the menu, on this device. You don't need an accou
 
 - **Today** has the days you practised this week, the latest round, and one question: *What did you notice today?* Food left on one side, a missed sleeve, a bumped door. Tap what you saw, and it sits next to the rounds. The therapist sees it only when they open your page, so if it matters, call them.
 - **Rounds** keeps every round as a flower. From four rounds on, it says whether the side they miss is changing. The soft band is their usual ups and downs. **One good day can be chance,** so Purna only says *more* or *less* [when it keeps up over days](measures.md#when-purna-says-more-or-less). The checks are there too, one under the other.
-- **Therapist** makes a link for them. You choose how long it works: a week, a month or three. You can give it more time later, or stop it at any time. They can leave you a note there, say how much to practise, and choose the next round, or every round until they change it. Purna then offers that round first, and you can still play the usual one if the day calls for it. After a round that felt dizzy, their choice for every round waits until they've set it again, and Purna starts with an easy one. For a day after **Tired** or **Dizzy**, rounds are never harder than Purna would make them itself.
+- **Therapist** makes a link for them. You choose how long it works: a week, a month or three. You can give it more time later, or stop it at any time. They can leave you a note there, say how much to practise, and choose the next round, or every round until they change it. Purna then offers that round first, and you can still play the usual one if the day calls for it. After a round that felt dizzy, their choice for every round waits until they've set it again, and Purna starts with an easy one. For a day after **Tired** or **Dizzy**, what they chose for every round is never harder than Purna would make it itself.
 - **Family** has the invite for a brother, a sister or another carer, a reminder for your own calendar, a file with everything on the page, and **Delete everything**.
 
 > [!IMPORTANT]
@@ -117,4 +118,4 @@ Purna picks how much there is to find from how the last rounds went. Keep the re
 
 ## Look after yourself too
 
-Caring is tiring. A round takes a few minutes and shouldn't become a chore. If it causes stress for either of you, stop, and talk to the therapist. And if you need more than a round, start with [how to help at home](../guides/how-to-help-at-home.md). There's also [a page about you](../guides/looking-after-yourself.md).
+Caring is tiring. A round takes a couple of minutes and shouldn't become a chore. If it causes stress for either of you, stop, and talk to the therapist. And if you need more than a round, start with [how to help at home](../guides/how-to-help-at-home.md). There's also [a page about you](../guides/looking-after-yourself.md).

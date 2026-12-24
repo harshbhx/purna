@@ -17,6 +17,11 @@ import { SIGN_IDS, type SignId } from "@/lib/site-text";
 import type { KitName } from "@/lib/kit";
 
 const SIGN_PICTURE: Record<SignId, KitName> = { plate: "plate", tea: "mug", pills: "pills", book: "book", clock: "clock", daisy: "drawing" };
+/** Whoever recognises one gets to what's known about it, and what helps, in one press. The guides are in English, so only there. */
+const SIGN_GUIDE: Record<SignId, string> = {
+  plate: "eating-half-the-plate", tea: "eating-half-the-plate#what-it-looks-like-at-the-table", pills: "meals-pills-and-reading#pills", book: "meals-pills-and-reading#reading",
+  clock: "how-therapists-test-for-neglect#copying-and-drawing", daisy: "how-therapists-test-for-neglect#copying-and-drawing",
+};
 const SIGN_WIDTH: Record<SignId, string> = { plate: "w-[60%]", tea: "w-[48%]", pills: "w-[24%]", book: "w-[76%]", clock: "w-[56%]", daisy: "w-[44%]" };
 /** An example of twelve rounds: found on the left of six, and on the right of six. It goes up and down, as real ones do. */
 const GARDEN: [number, number][] = [[1, 6], [2, 6], [1, 5], [3, 6], [2, 6], [3, 6], [4, 6], [3, 6], [5, 6], [4, 6], [5, 6], [6, 6]];
@@ -127,7 +132,7 @@ function OwnTable() {
 }
 
 function Signs() {
-  const { t } = useSite(), s = t.signs;
+  const { t, lang } = useSite(), s = t.signs;
   return (
     <Section labelledBy="signs-h">
       <div className="grid items-end gap-x-16 gap-y-6 lg:grid-cols-[1.25fr_1fr]">
@@ -136,11 +141,11 @@ function Signs() {
       </div>
       <ul className="m-0 mt-12 grid list-none grid-cols-2 gap-x-6 gap-y-10 p-0 md:mt-16 lg:grid-cols-3 lg:gap-x-10 lg:gap-y-14">
         {SIGN_IDS.map((id) => (
-          <li key={id}>
+          <li key={id} className="group relative">
             <div className="grid aspect-[5/4] place-items-center overflow-clip rounded-3xl bg-dusk md:rounded-[40px] dark:bg-night-raised">
               <Cut name={SIGN_PICTURE[id]} sizes="(min-width: 1024px) 28vw, 45vw" className={SIGN_WIDTH[id]} />
             </div>
-            <p className="m-0 mt-4 max-w-[30ch] text-[18px] leading-[1.4] font-semibold md:text-[21px]">{s.list[id]}</p>
+            <p className="m-0 mt-4 max-w-[30ch] text-[18px] leading-[1.4] font-semibold md:text-[21px]">{lang === "en" ? <a href={`/guides/${SIGN_GUIDE[id]}`} className="font-semibold text-inherit decoration-foreground/35 after:absolute after:inset-0 after:rounded-3xl hover:decoration-current focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:outline-offset-4 focus-visible:after:outline-ring">{s.list[id]}</a> : s.list[id]}</p>
           </li>
         ))}
       </ul>

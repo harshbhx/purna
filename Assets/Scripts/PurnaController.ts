@@ -363,10 +363,13 @@ export class PurnaController extends BaseScriptComponent {
     // Glasses that have never sent a round don't belong to a family yet, so there's nobody to have chosen one, and nothing is asked.
     if (kept("sent") === "yes") this.sender.plan((next, every) => {
       this.plan = next;
-      this.every = every && !every.aside && kept("aside") !== every.setAt ? every : null;
+      this.every = every || null;
       const p = this.chosen();
       if (p) print("[Purna] the therapist chose the next round: " + (p.check ? "a check" : p.preset + ", a hint after " + p.hintDelayS + " s"));
-      if (p && this.screen === "choose") { if (p.check) this.choose(); else this.sayChoose(); }
+      if (!p || this.screen !== "choose") return;
+      if (p.check) this.choose(); // another thing than what Start was pressed for, so it's read first
+      else if (this.shelf && this.shelf.pressing) this.choice.side = p.side === "R" ? "R" : "L"; // Start is going in: the round begins with what has just come
+      else this.sayChoose();
     });
     try {
       this.place();
@@ -469,7 +472,7 @@ export class PurnaController extends BaseScriptComponent {
    *  stands, as far as how they felt allows. The glasses know of rounds that nobody has sent. */
   private chosen(): Plan | null {
     if (this.plan || !this.every) return this.plan;
-    return standingNow(this.every, { dizzy: false, unwell: !!this.every.unwell || Date.now() - Number(kept("unwell")) < UNWELL_MS }, keptRounds());
+    return standingNow(this.every, { dizzy: !!this.every.aside || kept("aside") === this.every.setAt, unwell: !!this.every.unwell || Date.now() - Number(kept("unwell")) < UNWELL_MS }, keptRounds());
   }
   /** Their therapist asked for a check (Core/Check.ts): the same kind of table every time, and no hints. */
   private checkNext(): boolean { return !!this.plan && !!this.plan.check; }
@@ -753,9 +756,10 @@ export class PurnaController extends BaseScriptComponent {
     this.logged = true;
     this.unsent.push(json);
     if (this.loop) keepRound(briefOf(json));
-    // The one that stands steps aside after a dizzy round until the therapist has set it again, and it's no harder for a day than Purna's own.
+    // The one that stands steps aside after a dizzy round until the therapist has set it again: from then on it only says how hard a round
+    // may be at most. After a tired one it's no harder for a day than Purna's own.
     if (c !== "fine") keep("unwell", String(Date.now()));
-    if (c === "dizzy" && this.every) { keep("aside", this.every.setAt); this.every = null; }
+    if (c === "dizzy" && this.every) keep("aside", this.every.setAt);
     for (const v of this.views) { v.setMissed(false); v.sink(((v.item.id * 7) % 12) * 0.02); }
     if (this.replayView) this.replayView.leave();
     if (this.corners) this.corners.enabled = false;

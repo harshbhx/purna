@@ -44,8 +44,9 @@ describe("a round at home", () => {
     keepSettings({ ...USUAL, practice: false });
     await act(async () => { render(<SiteProvider><Play /></SiteProvider>); });
   };
+  /** From wherever they are: the button, or the next table, which "Fine" has set already. */
   const play = async (feel = "fine", start = "play-start") => {
-    await click(start);
+    if (id(start)) await click(start);
     await click("play-pause");
     await click("play-finish");
     await waitFor(() => expect(id("comfort-card")).toBeTruthy());
@@ -160,19 +161,23 @@ describe("how much, wherever the family reads it", () => {
   const saved = (minutes: number) => Array.from({ length: minutes }, (_, i) => ({ ...toCard(round(0)), id: `m${i}`, startedAt: new Date().toISOString(), durationS: 60 }));
   const amount = (minutes: number, days: number) => amountFor({ amount: { minutes, days, setAt: ago(DAY) } });
 
-  it("is the therapist's in place of Purna's after a round, and the end of the day comes when it's done", () => {
-    show({ saved: saved(3), amount: amount(15, 5) });
+  it("is the therapist's in place of Purna's after a round, and all of it is a place to stop", () => {
+    show({ saved: saved(3), amount: amount(15, 5), went: "Papa" });
     expect(text("play-today")).toBe("3 minutes today. Your therapist suggests about 15, on 5 days a week.");
-    expect((id("play-today")!.querySelector("[style]") as HTMLElement).style.width).toBe("20%");
+    cleanup();
+    show({ saved: saved(3), amount: amount(5, 7) });
     expect(id("next-one")).toBeNull();
     cleanup();
     show({ saved: saved(5), amount: amount(5, 7) });
-    expect([text("play-done-today"), !!id("next-one"), !!id("break-due")]).toEqual(["5 minutes today. Your therapist suggests about 5, every day.", true, false]);
+    expect([!!id("next-one"), !!id("break-due")]).toEqual([true, false]);
   });
 
-  it("still suggests a rest after ten minutes when the therapist's amount is longer", () => {
+  it("still suggests a rest after ten minutes when the therapist's amount is longer, with their words beside it", () => {
     show({ saved: saved(12), amount: amount(30, 1) });
-    expect([!!id("break-due"), !!id("next-one"), text("play-today")]).toEqual([true, false, "12 minutes today. Your therapist suggests about 30, on one day a week."]);
+    expect(text("break-due")).toBe("You’ve been practising for about ten minutes. A short rest helps. 12 minutes today. Your therapist suggests about 30, on one day a week.");
+    cleanup();
+    show({ saved: saved(12) });
+    expect(text("break-due")).toBe("You’ve been practising for about ten minutes. A short rest helps.");
   });
 
   it("stands on the first screen of a round and on their page, where resting stays fine and nothing counts what's missing", async () => {

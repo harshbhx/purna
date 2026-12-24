@@ -21,7 +21,7 @@ Purna is made and run by one person: Harsh Bhanushali, in Vadodara, Gujarat, Ind
 
 ## The short version
 
-- A round stays in your browser. Nothing is sent until you press **Save**, or **Let someone watch along**.
+- A round stays in your browser. Nothing is sent until you press **Save**, or **Let someone watch along**. If you then go on with **Another round**, the next ones of that sitting are saved on the same page.
 - Purna never uses the microphone or your location. It uses the camera only if you switch on **Turn with your head**, and then the picture never leaves your device. The glasses send none of these either, and nothing at all until somebody presses **Send to family**.
 - We **don't sell** data, show ads, use analytics trackers, or use your data to train AI models.
 - You can **delete everything** yourself, at any time, from your family's page.
@@ -75,6 +75,7 @@ The site uses no cookies. Your browser keeps a few things so the page works:
 | What | Until |
 |---|---|
 | The key to your family's page, links you made here, the steps and questions you ticked, things you tapped that haven't been sent yet, and when a round that nobody saved felt dizzy, so the next one is an easy one | You press **Sign out on this device** |
+| When the last warm-up was, how it felt, and what came of it until a round takes that along | You press **Sign out on this device** |
 | The key in an invite you've just opened, while Purna asks which page you want on this device | You've chosen, or the tab is closed |
 | A page that's only on this device, with every round on it | You press **Delete everything**, or clear this site's data in your browser |
 | Your language, light or dark, and the settings for a round | You clear this site's data in your browser |
@@ -83,7 +84,7 @@ The site uses no cookies. Your browser keeps a few things so the page works:
 | What a round needs to work without the internet: Purna's own pages, pictures and voice. Nothing about you | You clear this site's data in your browser |
 | For a therapist: the links families sent, the name each family chose, and the name the therapist gave. When the therapist made your page with you in the room, also the key to it, until you have it. Never a round or a result | They press **Forget everyone on this device**, or take someone off the list. The key to your page goes when they press **They have it** |
 
-**A round in the browser** (/play) runs on your device. What you play is kept for that tab only, and nothing is sent to us, unless you press **Save** or let someone watch along. When you press **Save**, that round goes to your family's page, together with any you played before it in the same tab and haven't saved yet. The page says so above the button, and you can leave those out. Without the internet it waits on this device, and goes there as soon as it can. If this device already has a family's page, /play also asks us for it, to see the name, the level reached how much practice is suggested, and any round the therapist chose.
+**A round in the browser** (/play) runs on your device. What you play is kept for that tab only, and nothing is sent to us, unless you press **Save** or let someone watch along. When you press **Save**, that round goes to your family's page, together with any you played before it in the same tab and haven't saved yet. The page says so above the button, and you can leave those out. If you then go on with **Another round**, the rounds that follow go to that page as well, each as soon as it's over. The page says that too, and it ends with the sitting: the next time you start, you're asked again whose round it was. Without the internet it waits on this device, and goes there as soon as it can. If this device already has a family's page, /play also asks us for it, to see the name, the level reached, how much practice is suggested, and any round the therapist chose.
 
 A reminder, a downloaded file and a picture of the flower are all made on your device. We don't know about them. One exception: on an Android phone, the times offered at the end of a round open Google Calendar's own form. When you press one, Google gets that time, the words "A round with Purna" and the address of /play, and never a name or a result.
 

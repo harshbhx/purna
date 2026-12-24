@@ -90,14 +90,20 @@ export async function lightSome(page: Page, many: number): Promise<void> {
 }
 
 /** Finds one, if nothing has been found yet (an empty round has nothing to keep), then pauses the round, finishes it there,
- *  and answers how it felt. */
-export async function finishRound(page: Page, felt: "fine" | "tired" | "dizzy" = "fine"): Promise<void> {
+ *  and answers how it felt. After Another round "fine" sets the next table, and "enough" ends the sitting. */
+export async function finishRound(page: Page, felt: "fine" | "tired" | "dizzy" | "enough" = "fine"): Promise<void> {
   const table = page.locator("#play-table");
   for (let i = 0; i < 16 && (await table.getAttribute("data-lit")) === "0"; i++) { await table.focus(); await page.keyboard.press("ArrowDown"); await page.keyboard.press("Enter"); }
   await page.locator("#play-pause").click();
   await page.locator("#play-finish").click();
   await expect(page.locator("#feel-h")).toBeFocused();
-  await page.locator(`#comfort-${felt}`).click();
+  await page.locator(felt === "enough" ? "#feel-enough" : `#comfort-${felt}`).click();
+}
+
+/** Presses the one button after a round. What Save does, and the name it asks for, come with it. */
+export async function keepIt(page: Page): Promise<void> {
+  await page.getByRole("button", { name: /^Keep this (flower|round)$/ }).click();
+  await expect(page.locator("#save-h")).toBeFocused();
 }
 
 /** Run in the page: the words in view that something else covers, or that begin or end outside the screen. */

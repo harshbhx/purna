@@ -16,7 +16,7 @@ const NEVER = { says: "Never gets here." }, NOTHING = { says: "Nothing here." };
 
 export const THINGS: Thing[] = [
   {
-    id: "round", name: "A round", glyph: "round", line: "A round goes nowhere by itself. Somebody has to press Save.", doors: DOORS,
+    id: "round", name: "A round", glyph: "round", line: "A round goes nowhere until somebody presses Save. The next ones of that sitting follow it.", doors: DOORS,
     rooms: {
       device: { step: 0, says: "Stays in this tab until somebody presses Save. Close the tab, and it’s gone." }, cloud: { step: 1, says: "Keeps every saved round, until the family deletes it." },
       family: { step: 2, says: "Sees every round. Can download them, delete one, or delete them all." }, therapist: { step: 2, says: "Sees every round, for as long as the link works." },
@@ -75,6 +75,14 @@ export const THINGS: Thing[] = [
       family: NEVER, therapist: NEVER,
     },
   },
+];
+
+/** The same in four lines, for the page: the whole list is on the privacy page, and in KEPT for the printed answers. */
+export const KEPT_SHORT: { until: string; what: string }[] = [
+  { until: "Until the family deletes it", what: "Their rounds, the name on their page, what they noticed and the therapist’s notes. One round at a time, or all of it with one button." },
+  { until: "Two years at most", what: "An email address somebody left with us, until the one email has gone to it. A report from the test of a headset. Neither is linked to a page." },
+  { until: "30 days", what: "A round from glasses that nobody linked to a page. The record of a therapist’s link, once it has ended. And that something was deleted: the number it had, never what it was." },
+  { until: "7 days at most", what: "A line about something that went wrong on our side, without an IP address, a name or a round." },
 ];
 
 /** Everything that's kept anywhere, and until when. */

@@ -1,7 +1,7 @@
 // /play: a round in the browser on the real engine, from the first three lamps to Save; the therapist's next-session plan;
 // and the theme switch.
 import { expect, test, type Page } from "./test";
-import { dark, darkInView, familyTab, finishRound, keepSettings, lightSome, openSettings, pairFamily, therapistLink, watchConsole } from "./helpers";
+import { dark, darkInView, familyTab, finishRound, keepIt, keepSettings, lightSome, openSettings, pairFamily, therapistLink, watchConsole } from "./helpers";
 
 type Saved = { settings: Record<string, unknown>; comfort?: string; soundCheck?: unknown; cues: { waits: number[] }; rest: { pauses: number }; bisection: { lines: { mark: number | null }[]; meanDevPct: number; corrections: number } };
 const played = (page: Page) => page.evaluate(() => JSON.parse(sessionStorage.getItem("purna.played") || "[]") as Saved[]);
@@ -201,36 +201,47 @@ test("find every one and the round ends by itself; two clean rounds and the next
       if (key) { await table(page).focus(); await page.keyboard.press(key); }
       await lightAllInView(page);
     }
+    if (round === 2) break;
     await page.locator("#comfort-fine").click();
     await expect(page.locator("#result-h")).toHaveText("You found them all, on both sides.");
   }
+  // The second one's flower stands over the question, and Fine sets the next table.
+  await expect(page.locator("#feel-found")).toHaveText("You found them all, on both sides.");
   await expect(page.getByText("Next time there are more to find.")).toBeVisible();
-  await page.locator("#play-again").click();
+  await page.locator("#comfort-fine").click();
   await expect(table(page)).toHaveAttribute("data-items", "24");
   expect(problems).toEqual([]);
 });
 
-test("Save makes a family page from a name; the next round goes to the same page in one press", async ({ page }) => {
+test("Save makes a family page from a name; the next rounds follow each other, and go to the same page by themselves", async ({ page }) => {
   test.setTimeout(60_000);
   const problems = watchConsole(page), calls = watchApi(page);
   await keepSettings(page, { view: "drawing" });
   await page.goto("/play");
   await page.getByRole("button", { name: "Start" }).click();
   await finishRound(page);
+  await keepIt(page);
   expect(calls).toEqual([]);
   await page.getByLabel("Who played?").fill("Nani");
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.locator("#save")).toContainText("It’s on Nani’s page.");
   expect(calls).toEqual(["POST /api/v1/sessions", "POST /api/v1/pair"]);
+  await expect(page.locator("#save-next")).toHaveText("If you go on, the next rounds are saved there too.");
   await page.locator("#play-again").click();
-  await finishRound(page);
-  await page.getByRole("button", { name: "Save it on Nani’s page" }).click();
-  await expect(page.locator("#save")).toContainText("It’s on Nani’s page.");
+  await finishRound(page);                                       // one press, and the next table stands there
+  await expect(page.locator("[data-stage=task]")).toBeVisible();
+  await expect(table(page)).toHaveAttribute("data-lit", "0");
+  await expect(table(page)).toBeFocused();
+  await finishRound(page, "enough");
+  await expect(page.locator("#save-done")).toHaveText("It’s on Nani’s page.");
+  await expect(page.locator("#save-go")).toHaveCount(0);         // it went by itself: there's nothing to press
+  await expect(page.locator("#next-h")).toBeVisible();
+  expect(calls.filter((c) => c === "POST /api/v1/me/import")).toHaveLength(2);
   await page.getByRole("link", { name: "Open the page" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Nani’s practice" })).toBeVisible();
   await expect(page.locator("#latest .latest-round")).toHaveCount(1);
   await familyTab(page, "Rounds");
-  await expect(page.locator("#garden .session-card")).toHaveCount(2);
+  await expect(page.locator("#garden .session-card")).toHaveCount(3);
   expect(problems).toEqual([]);
 });
 

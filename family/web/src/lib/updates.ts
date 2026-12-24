@@ -3,6 +3,27 @@ export interface Update { day: string; when: string; title: string; /** Its pict
 
 export const UPDATES: Update[] = [
   {
+    day: "2026-12-24", when: "24 December 2026", title: "Ten minutes that run on by themselves", pic: "sitting",
+    items: [
+      { t: "The next table sets itself.", b: "After a round Purna asks how it felt, and Fine brings the next one. Eight rounds take 11 presses beside the lamps. They took 24." },
+      { t: "The flowers keep themselves.", b: "Once the first round is on somebody’s page, the ones after it go there too." },
+      { t: "It stops where it should.", b: "Tired and Dizzy end it, and so does “That’s enough for today”. When the ten minutes are up it stops by itself, and asks when the next one is." },
+      { t: "Therapists: what you set, lasts.", b: "Choose for every round, until you change it, and say how many minutes on how many days. After a dizzy round your choice steps aside until you set it again." },
+    ],
+    link: { href: "/docs/carers#after-a-round", words: "What to do after a round" },
+  },
+  {
+    day: "2026-12-24", when: "24 December 2026", title: "Easier to begin, and to come back tomorrow", pic: "day",
+    items: [
+      { t: "A round says when it’s over.", b: "Once the bell and the light have come and gone, Done stands in the middle. Nobody has to sit in front of a quiet table and wonder." },
+      { t: "After it, one question at a time.", b: "Keep the flower. Then see today’s rounds side by side, and pick a time for the next one. It goes into your own calendar." },
+      { t: "Something to follow first.", b: "Lamps that float to the side they miss, before the search. It’s off until somebody switches it on, in Settings or on the therapist’s page. Ask the therapist first." },
+      { t: "Therapists: start with someone new, in the room.", b: "Play the first round together on your phone. Their page is made on your own list, and the family gets it with one code." },
+      { t: "Your list begins with whoever needs a look.", b: "With the reason beside the name, such as “Felt dizzy last time”. And there’s one page to print for their doctor, with your own words on top." },
+    ],
+    link: { href: "/docs/carers#after-a-round", words: "What to do after a round" },
+  },
+  {
     day: "2026-12-24", when: "24 December 2026", title: "What we found when we tried to break it", pic: "broken",
     items: [
       { t: "When to call for help comes first.", b: "The signs of a stroke, choking, a fit, and a sudden change on either side. Every page about them begins with what to do." },

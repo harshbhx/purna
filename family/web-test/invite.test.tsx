@@ -256,7 +256,7 @@ describe("the page an invite comes through (/join)", () => {
     vi.unstubAllGlobals();
     join("");
     expect(went).not.toHaveBeenCalled();
-    await waitFor(() => expect(document.querySelectorAll("#out")[1].textContent).toMatch(/missing its key/));
+    await waitFor(() => expect(document.querySelectorAll("#out h1")[1].textContent).toBe("This invite link is missing its key."));
   });
 });
 
