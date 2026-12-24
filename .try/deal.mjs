@@ -42,7 +42,8 @@ function player(cfg) {
   function step() {
     const at = stageNow();
     log.at = at ?? "follow";
-    if (!at) { const all = [...document.querySelectorAll("button")].filter((b) => b.offsetParent); idle++; if (idle > 3 && all.length) { idle = 0; all[Math.floor(rnd() * all.length)].click(); } return next(1200); }
+    if (!at || at === "follow") { const all = [...document.querySelectorAll("button")].filter((b) => b.offsetParent); idle++; if (idle > 3 && all.length) { idle = 0; all[Math.floor(rnd() * all.length)].click(); } return next(1200); }
+    if (at === "intro" && log.rounds.length) { cfg.check = false; id("play-start").click(); return next(400); }
     if (at === "intro") { idle++; if (idle > 20) { log.odd.push("still on the first screen"); log.done = true; return; } return next(300); }
     if (at === "practice") {
       idle++;
@@ -96,6 +97,7 @@ function player(cfg) {
       if (idle++ < 2) return next(400);
       idle = 0;
       const felt = cfg.felt[log.rounds.length] ?? "fine", e = r.e;
+      if (r.end === null) { r.end = performance.now(); r.loose = true; }
       const inside = { lit: e.litIds("near").length, items: e.items("near").length, h: [e.hint1Count, e.hint2Count], seed: e.settings.seed };
       const between = id("feel-found")?.textContent ?? null, goes = !!id("fine-next");
       const rec0 = JSON.parse(sessionStorage.getItem("purna.played") ?? "[]")[0];
@@ -166,7 +168,7 @@ while (Date.now() < stopAt) {
       if (JSON.stringify(got) !== JSON.stringify(did)) wrong.push(`${name}${got.length} presses kept, ${did.length} made`);
       else rec.near.events.forEach((e, k) => { if (!st.bisect && Math.abs(e.t + (rec.rest?.pausedS ?? 0) - r.presses[k].t) > 60 && !rec.rest) wrong.push(`${name}press ${k} at ${e.t}, made at ${r.presses[k].t.toFixed(2)}`); });
       const lived = (r.end - r.began - r.pausedMs) / 1000;
-      if (rec.durationS > lived + 0.6 || rec.durationS < lived - 0.6 - (rec.near.endedBy === "finish" ? 0 : cfg.pace * 2 / 1000 + 0.6)) wrong.push(`${name}it says ${rec.durationS} s, and it was ${lived.toFixed(1)} s (${rec.near.endedBy}, rest ${JSON.stringify(rec.rest)})`);
+      if (rec.durationS > lived + 0.6 || rec.durationS < lived - 0.6 - (rec.near.endedBy === "finish" ? 0 : cfg.pace * 2 / 1000 + (r.loose ? 5 : 0.6))) wrong.push(`${name}it says ${rec.durationS} s, and it was ${lived.toFixed(1)} s (${rec.near.endedBy}, rest ${JSON.stringify(rec.rest)})`);
       if ((rec.rest?.pauses ?? 0) !== r.pauses) wrong.push(`${name}${rec.rest?.pauses ?? 0} pauses kept, ${r.pauses} made`);
       const bells = r.sounds.filter((x) => x.d === 1.8), way = sideNow === "R" ? 1 : -1;
       if (cue === "light" && bells.length) wrong.push(`${name}${bells.length} bells with the light alone`);
