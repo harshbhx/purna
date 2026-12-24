@@ -393,7 +393,8 @@ describe("doctor link", () => {
     const [a, b, c] = [await write(mine, "For somebody else, sorry."), await write(other, "From the other therapist."), await write(mine, "Two rounds on Friday.")], take = (t: string | undefined, id: string) => call(`/api/v1/doctor/notes/${id}`, { method: "DELETE", auth: t });
     expect((await body(await call("/api/v1/doctor", { auth: mine.token }))).notes.map((n: J) => [n.id, n.mine]).sort()).toEqual([[a, true], [b, undefined], [c, true]].sort());
     expect((await take(mine.token, a)).status).toBe(204);
-    for (const [t, id, status] of [[mine.token, a, 404], [mine.token, b, 404], [mine.token, "n_none", 404], [key, b, 410], [undefined, b, 401]] as const) expect((await take(t, id)).status, id).toBe(status);
+    // Taken back again, because the first answer got lost: it's done, and nobody is told that the note wasn't theirs.
+    for (const [t, id, status] of [[mine.token, a, 204], [mine.token, b, 404], [mine.token, "n_none", 404], [key, b, 410], [undefined, b, 401]] as const) expect((await take(t, id)).status, id).toBe(status);
     const me = await body(await call("/api/v1/me", { auth: key }));
     expect(me.notes.map((n: J) => n.text).sort()).toEqual(["From the other therapist.", "Two rounds on Friday."]);
     expect(me.notes[0]).not.toHaveProperty("mine");

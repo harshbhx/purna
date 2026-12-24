@@ -500,25 +500,28 @@ async function deleteDoctorNote(req: Request, id: string, env: Env): Promise<Res
     leaves(env.DB, "note", "id = ? AND share_id = ?", id, share.id),
     env.DB.prepare("DELETE FROM notes WHERE id = ? AND share_id = ?").bind(id, share.id),
   ]);
-  if (r.meta.changes !== 1) throw new HttpError(404, "not_found", "Only the link that wrote a note can take it back.");
+  // Gone already: they pressed twice, or the first answer was lost on the way.
+  if (r.meta.changes !== 1 && !(await env.DB.prepare("SELECT 1 FROM gone WHERE what = 'note' AND id = ?").bind(id).first())) throw new HttpError(404, "not_found", "Only the link that wrote a note can take it back.");
   return json(204, null);
 }
 
+/** The same words through the same link within so long are one note: its answer got lost on the way, and they pressed Send again (ms). */
+const SAME_NOTE_MS = 10 * 60_000;
 async function postDoctorNote(req: Request, env: Env): Promise<Response> {
   const { share, patient } = await doctor(req, env);
   await enforce(env.NOTE_LIMIT, `note:${share.id}`);
   const body = await readJson(req);
   const text = cleanNote(body.text);
   if (!text) throw new HttpError(400, "bad_note", "A note is 1 to 1000 characters.");
-  const count = await env.DB.prepare("SELECT COUNT(*) AS n FROM notes WHERE share_id = ?").bind(share.id).first<{ n: number }>();
-  if ((count?.n ?? 0) >= 50) throw new HttpError(429, "too_many_notes", "This link has reached its note limit.");
-  const id = newId("n");
-  const now = Date.now();
-  const r = await env.DB.prepare(`INSERT INTO notes (id, patient_id, share_id, text, created_at) SELECT ?, ?, ?, ?, ? WHERE ${WORKS}`)
-    .bind(id, patient.id, share.id, text, now, share.id, now)
-    .run();
-  if (r.meta.changes !== 1) throw stopped();
-  return json(201, { id, createdAt: new Date(now).toISOString() });
+  const now = Date.now(), same = "FROM notes WHERE share_id = ? AND text = ? AND created_at > ?", as = [share.id, text, now - SAME_NOTE_MS];
+  const before = await env.DB.prepare(`SELECT COUNT(*) AS n, EXISTS (SELECT 1 ${same}) AS there FROM notes WHERE share_id = ?`).bind(...as, share.id).first<{ n: number; there: number }>();
+  if ((before?.n ?? 0) >= 50 && !before?.there) throw new HttpError(429, "too_many_notes", "This link has reached its note limit.");
+  const [put, kept] = await env.DB.batch<{ id: string; created_at: number }>([
+    env.DB.prepare(`INSERT INTO notes (id, patient_id, share_id, text, created_at) SELECT ?, ?, ?, ?, ? WHERE ${WORKS} AND NOT EXISTS (SELECT 1 ${same})`).bind(newId("n"), patient.id, share.id, text, now, share.id, now, ...as),
+    env.DB.prepare(`SELECT id, created_at ${same} AND ${WORKS} ORDER BY created_at DESC LIMIT 1`).bind(...as, share.id, now),
+  ]), note = kept.results[0];
+  if (!note) throw stopped();
+  return json(put.meta.changes === 1 ? 201 : 200, { id: note.id, createdAt: new Date(note.created_at).toISOString() });
 }
 
 // ---------- what a therapist sets: the next round, every round, how much ----------

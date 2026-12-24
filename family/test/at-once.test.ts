@@ -114,6 +114,21 @@ describe("a page that's deleted while something is on its way to it", () => {
 });
 
 describe("an answer that got lost", () => {
+  it("to a note: the same words again are the same note, and so is the word that it was taken back", async () => {
+    const { key } = await paired(), a = await link(key), b = await link(key), say = (token: string, text: string) => call("/api/v1/doctor/notes", { auth: token, body: { text } });
+    const first = await say(a.token, "Two rounds on Friday."), again = await say(a.token, "Two rounds on Friday."), { id } = (await body(first))!;
+    expect([first.status, again.status, (await body(again))!.id]).toEqual([201, 200, id]);
+    expect((await say(a.token, "Three rounds on Friday.")).status).toBe(201);
+    expect((await say(b.token, "Two rounds on Friday.")).status).toBe(201);                 // somebody else's words
+    const notes = async () => (await body(await call("/api/v1/me", { auth: key })))!.notes.map((n: J) => n.id) as string[];
+    expect(await notes()).toHaveLength(3);
+    const back = (token: string) => call(`/api/v1/doctor/notes/${id}`, { method: "DELETE", auth: token });
+    expect([(await back(b.token)).status, (await back(a.token)).status, (await back(a.token)).status]).toEqual([404, 204, 204]);
+    expect((await say(a.token, "Two rounds on Friday.")).status).toBe(201);                 // taken back, and written again
+    await env.DB.prepare("UPDATE notes SET created_at = created_at - 700000").run();
+    expect((await say(a.token, "Two rounds on Friday.")).status).toBe(201);                 // and again next week
+  });
+
   it("to a first Save that was cut off half way: the round goes on the page that this device has opened since", async () => {
     const s = session(), { key } = await paired(), add = (x: J) => call("/api/v1/me/import", { auth: key, body: { session: x } });
     await call("/api/v1/sessions", { body: { deviceId: deviceId(), session: s } });
