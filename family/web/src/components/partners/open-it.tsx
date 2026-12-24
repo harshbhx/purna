@@ -15,7 +15,7 @@ export const WORKS: Line[] = [
   { what: "Test results", b: "Five simulated ways of searching, thousands of rounds, and how often Purna gets it wrong.", do: "See the results", href: "/results" },
 ];
 export const BUILT: Line[] = [
-  { what: "In a headset", b: "On your own table, or in a quiet room where a headset can’t show yours. Sixteen kinds tried so far, all of them simulated.", do: "Look through one", href: "/look" },
+  { what: "In a headset", b: "On your own table, or in a quiet room where a headset can’t show yours. Sixteen headsets and glasses, and two phones, tried so far, all of them simulated.", do: "Look through one", href: "/look" },
   { what: "Through glasses", b: "For Snap SPECS. The first version ran in Snap’s own tools. The new one still has to.", do: "See how far it is", href: "/devices" },
 ];
 

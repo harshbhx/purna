@@ -91,7 +91,7 @@ export const UPDATES: Update[] = [
   {
     day: "2026-12-24", when: "24 December 2026", title: "What a slow walk through Purna found",
     items: [
-      { t: "A round says when it’s over.", b: "It used to stop while people were still looking. And Finish now stands beside Pause, for whoever is done sooner." },
+      { t: "A round says when it’s over.", b: "It used to stop while people were still looking. And Finish is inside the pause, for whoever is done sooner." },
       { t: "Back doesn’t lose a round.", b: "The first press only pauses it. In the settings it closes them." },
       { t: "Another round is right there.", b: "It comes straight after the flower, with the five things to choose from." },
       { t: "Two ways into the family’s page.", b: "An invite from somebody who has it, or the code from a headset or glasses. The page says both now." },

@@ -81,7 +81,7 @@ export const fr: SiteText = {
   },
   truth: {
     h: "Ce qu’on sait, et ce qu’on ne sait pas", known: "On le sait", unknown: "On ne le sait pas encore",
-    knownItems: ["Purna marche dans tout navigateur récent, d’une seule main.", "Il compte une recherche comme le font les tests papier publiés.", "Rien n’y clignote, et il n’enregistre jamais de visage ni de lieu."],
+    knownItems: ["Purna marche dans tout navigateur récent, d’une seule main.", "Il compte ce qui est trouvé de chaque côté, comme les tests papier.", "Rien n’y clignote, et il n’enregistre jamais de visage ni de lieu."],
     unknownItems: ["Si cela aide dans la vie de tous les jours. Un essai pilote est la première étape pour le savoir.", "Ce que cela donne dans un vrai casque. Jusqu’ici, nous ne l’avons fait tourner que dans des simulateurs."],
     next: "Jusqu’ici, Purna a été testé avec des séances simulées par ordinateur. Le premier essai pilote avec des personnes qui ont une négligence spatiale est en préparation.", nextLink: "Voir le plan (en anglais)",
   },
@@ -188,7 +188,7 @@ export const fr: SiteText = {
       { t: "Tablette", b: "La plus facile à partager. Posez-la debout sur la table, entre vous." },
       { t: "Ordinateur portable ou fixe", b: "La plus grande vue. Regardez autour avec la souris, ou allumez la caméra et tournez la tête : la table vous suit. Avec des écouteurs, on entend mieux d’où vient la cloche." },
     ],
-    soonH: "Bientôt", soonB: "Les versions pour casques et pour SPECS sont développées, et toutes deux tournent dans des simulateurs. Nous dirons que chacune est prête quand nous l’aurons essayée sur le vrai appareil.",
+    soonH: "Bientôt", soonB: "Les versions pour casques et pour SPECS sont développées. Celle pour casques tourne dans des simulateurs ; la nouvelle pour SPECS doit encore passer dans celui de Snap. Nous dirons que chacune est prête quand nous l’aurons essayée sur le vrai appareil.",
     tryH: "Vous en avez un ? Testez-le en deux minutes", tryB: "Lisez une ligne, allumez trois lampes, écoutez une cloche. Ensuite, la page dit ce qui marche sur le vôtre et quoi faire pour le reste, et vous pouvez nous envoyer le rapport. Ne l’utilisez pas encore avec une personne qui a une négligence spatiale.", tryCta: "Tester votre casque",
     marks: "Meta Quest et Meta VR Glasses sont des produits de Meta. Les SPECS et les Spectacles sont fabriquées par Snap, le Galaxy XR par Samsung, le Vision Pro par Apple, PICO par ByteDance, le Steam Frame par Valve et le Magic Leap par Magic Leap. Purna n’est ni affilié à ces entreprises, ni approuvé par elles.",
     views: { quest: "La version casque, dans un Meta Quest 3 simulé, devant la photo d’un salon.", specs: "La version lunettes, dessinée à partir de son propre code. Ce n’est pas une photo prise à travers les lunettes." },

@@ -80,7 +80,7 @@ export const en: SiteText = {
   },
   truth: {
     h: "What we know, and what we don’t", known: "Known", unknown: "Not known yet",
-    knownItems: ["It runs in any modern browser, with one hand.", "It counts a search the way published paper tests do.", "Nothing in it flashes, and it never collects a face or a place."],
+    knownItems: ["It runs in any modern browser, with one hand.", "It counts what’s found on each side, as paper tests do.", "Nothing in it flashes, and it never collects a face or a place."],
     unknownItems: ["Whether it helps in daily life. Finding out starts with a pilot.", "How it feels in a real headset. So far we’ve only run it in simulators."],
     next: "Tested so far with simulated players. The first pilot with people who have neglect is in preparation.", nextLink: "See the plan",
   },
@@ -187,7 +187,7 @@ export const en: SiteText = {
       { t: "Tablet", b: "The easiest to share. Stand it on the table between you." },
       { t: "Laptop or computer", b: "The biggest view. Look around with the mouse, or switch on the camera and turn your head: the table follows. Headphones help you hear where the bell comes from." },
     ],
-    soonH: "Coming soon", soonB: "The versions for headsets and for SPECS are built, and both run in simulators. We’ll call each one ready once we’ve tested it on the real thing.",
+    soonH: "Coming soon", soonB: "The versions for headsets and for SPECS are built. The one for headsets runs in simulators; the new one for SPECS still has to run in Snap’s. We’ll call each one ready once we’ve tested it on the real thing.",
     tryH: "Have one? Test it in two minutes", tryB: "Read a line, light three lamps, listen for a bell. Then it tells you what works on yours and what to do about the rest, and you can send us the report. Please don’t use it with someone who has neglect yet.", tryCta: "Test your headset",
     marks: "Meta Quest and Meta VR Glasses are products of Meta. SPECS and Spectacles are made by Snap, Galaxy XR by Samsung, Vision Pro by Apple, PICO by ByteDance, Steam Frame by Valve and Magic Leap by Magic Leap. Purna isn’t affiliated with or endorsed by any of them.",
     views: { quest: "The headset version, running in a simulated Meta Quest 3, over a photo of a room.", specs: "The glasses version, drawn from its own code. Not a photo through the glasses." },
