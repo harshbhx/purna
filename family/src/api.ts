@@ -73,6 +73,8 @@ interface SessionRow {
   version?: string | null;
   large?: number | null;
   adaptive?: number | null;
+  cue_mode?: string | null;
+  duration_s?: number | null;
   cued_left?: number | null;
   cued_right?: number | null;
 }
@@ -107,6 +109,8 @@ function card(r: SessionRow) {
     on: playedWith(r.version ?? ""),
     large: r.large === 1,
     adaptive: r.adaptive === 1,
+    cueMode: r.cue_mode ?? "both",
+    durationS: r.duration_s ?? undefined,
   };
 }
 
@@ -260,7 +264,7 @@ async function getMe(p: PatientRow, env: Env): Promise<Response> {
          json_extract(json, '$.settings.side') AS side, json_extract(json, '$.head.maxRightDeg') AS max_right_deg,
          json_extract(json, '$.comfort') AS comfort, json_extract(json, '$.settings.hintDelayS') AS hint_delay_s,
          json_extract(json, '$.settings.check') AS check_form, json_extract(json, '$.lensVersion') AS version,
-         json_extract(json, '$.settings.large') AS large, json_extract(json, '$.settings.adaptiveDelay') AS adaptive,
+         json_extract(json, '$.settings.large') AS large, json_extract(json, '$.settings.adaptiveDelay') AS adaptive, json_extract(json, '$.settings.cueMode') AS cue_mode, json_extract(json, '$.durationS') AS duration_s,
          json_extract(json, '$.near.cuedFinds.left') AS cued_left, json_extract(json, '$.near.cuedFinds.right') AS cued_right
        FROM sessions WHERE patient_id = ? ORDER BY started_at DESC LIMIT ${MAX_SESSIONS_LISTED}`,
     ).bind(p.id),

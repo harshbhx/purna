@@ -3,7 +3,7 @@
 //
 // These are observations about a search on a table, never a diagnosis. The limits below are ours: they're there so that
 // one unlucky round can't make a finding, and they aren't cut-offs from any published test.
-import { answer, changeOf, clearChange, ENOUGH, taskOf, waitOf, type Change } from "./change";
+import { answer, changeOf, clearChange, compared, ENOUGH, soFar, waitOf, type Change } from "./change";
 import { practiceOf } from "./checks";
 import { fmtDate, titleCase } from "./format";
 import { playedOn, sessionSide, toCard } from "./session";
@@ -18,7 +18,7 @@ export const RECENT = 5, NEED = 3;
 /** Rounds before the start is compared with now. */
 export const COMPARE = ENOUGH;
 /** The rule behind everything here that says something has changed (lib/change.ts). */
-const CLEARLY = "Every day is compared with every later one at the same level. Shown when the later day comes out higher so often that chance alone would do it less than 1 time in 20, two days running";
+const CLEARLY = "Every day is compared with every later one played the same way. Shown when the later day comes out higher so often that chance alone would do it less than 1 time in 20, two days running";
 
 /** The small drawing beside a finding. The words always carry the same numbers. */
 export type Picture =
@@ -86,13 +86,13 @@ function touched(ss: SessionJson[]) {
   return { out, slips };
 }
 
-/** The rounds the first sentence is about: the first and the latest at one level, three each at most and never the same round
+/** The rounds the first sentence is about: the first and the latest played one way, three each at most and never the same round
  *  in both. Null under four rounds. */
-export function ends(all: SessionJson[]): { k: number; first: SessionJson[]; now: SessionJson[]; change: Change; /** " at Standard", when they've played more than one level. */ at: string } | null {
+export function ends(all: SessionJson[]): { k: number; first: SessionJson[]; now: SessionJson[]; change: Change; /** What sets them apart, when others were played differently: " at Standard, in a headset". */ at: string } | null {
   const practice = practiceOf(all), change = changeOf(practice.map(toCard));
   if (!change) return null;
   const of = (ids: string[]) => practice.filter((s) => ids.includes(s.sessionId));
-  return { k: change.k, first: of(change.rounds.first), now: of(change.rounds.last), change, at: change.mixed && change.level ? ` at ${titleCase(change.level)}` : "" };
+  return { k: change.k, first: of(change.rounds.first), now: of(change.rounds.last), change, at: change.how && ` ${change.how}` };
 }
 
 /** The order findings are read in: which side and where, what's taken for whole, how the search goes, then what has changed. */
@@ -111,7 +111,7 @@ export function findings(every: SessionJson[]): Finding[] {
   const pair = ends(all), out: Finding[] = [], add = (f: Finding) => { out.push(f); };
   const cards = new Map(all.map((s) => [s, toCard(s)])), oldest = all.slice().reverse();
   /** A clear change in one number, up or down, and the first and latest rounds that show it. */
-  const clear = (value: (s: SessionJson) => number | null, like: typeof taskOf = taskOf) => clearChange(oldest, (s) => s.startedAt, (s) => like(cards.get(s)!), value);
+  const clear = (value: (s: SessionJson) => number | null, way?: typeof waitOf) => clearChange(oldest, (s) => cards.get(s)!, value, way);
 
   if (n >= NEED) {
     // Which side things are missed on.
@@ -245,7 +245,8 @@ export function findings(every: SessionJson[]): Finding[] {
   if (n >= NEED && !out.length) add({ id: "nothing", group: "search", title: "Nothing stands out", numbers: `None of the rules found a pattern in ${last(n)}. Every number is at the end of this page.`, rule: "Shown when no other finding is.", round: newest.sessionId });
 
   // What to keep in mind.
-  if (newestFirst.length < COMPARE) add({ id: "few", group: "care", title: "Too few rounds to say much yet", numbers: `${newestFirst.length} of ${COMPARE} rounds before Purna compares the start with now.${n < NEED ? ` Findings start at ${NEED}.` : ""}`, rule: "One round says little about a person: tiredness, mood and the day all play a part." });
+  const practice = newestFirst.map(toCard);
+  if (compared(practice).length < COMPARE) add({ id: "few", group: "care", title: "Too few rounds to say much yet", numbers: `${soFar(practice)}${n < NEED ? ` Findings start at ${NEED}.` : ""}`, rule: "One round says little about a person: tiredness, mood and the day all play a part." });
   const recent = every.slice(0, RECENT), dizzy = recent.filter((s) => s.comfort === "dizzy"), tired = recent.filter((s) => s.comfort === "tired"), on = (x: SessionJson[]) => x.map((s) => fmtDate(s.startedAt)).reverse().join(" and ");
   if (dizzy.length) add({ id: "dizzy", group: "care", title: `Felt dizzy ${recent[0].comfort === "dizzy" ? "in the latest round" : "in a recent round"}`, numbers: `${times(dizzy.length)[0].toUpperCase()}${times(dizzy.length).slice(1)} in the last ${recent.length} rounds: ${on(dizzy)}.`, read: "Purna told them to stop for the day, and suggests an easy round next.", rule: `Shown when any of the last ${RECENT} rounds ended with “Dizzy”.`, term: "comfort-check", round: dizzy[0].sessionId });
   if (tired.length >= 2) add({ id: "tired", group: "care", title: "Often tired afterwards", numbers: `${tired.length} of the last ${recent.length} rounds: ${on(tired)}.`, read: "Tiredness lowers scores. You can leave those rounds out of the chart.", rule: `Shown when at least 2 of the last ${RECENT} rounds ended with “Tired”.`, term: "post-stroke-fatigue", round: tired[0].sessionId });
@@ -270,7 +271,8 @@ export function headline(all: SessionJson[]): { line: string; why: string } {
   const newestFirst = practiceOf(all), said = answer(newestFirst), pair = ends(newestFirst);
   if (!pair) return said;
   const side = sessionSide(newestFirst[0]), share = (ss: SessionJson[], x: Side) => sum(ss.map((s) => hits(s, x))) / Math.max(1, sum(ss.map((s) => total(s, x))));
-  const both = ([side, other(side)] as Side[]).flatMap((x) => [share(pair.first, x), share(pair.now, x)]);
+  // Not only at the start and now: a bad week in between counts too.
+  const mine = newestFirst.filter((s) => sessionSide(s) === side), both = ([side, other(side)] as Side[]).flatMap((x) => [share(pair.first, x), share(pair.now, x), share(mine, x)]);
   if (both.some((v) => v < 0.9)) return said;
   const f = findings(newestFirst), lead = `Finds ${both.every((v) => v === 1) ? "" : "nearly "}everything on both sides`;
   const objects = f.find((x) => x.id === "objects"), slower = f.find((x) => x.id === "slower");

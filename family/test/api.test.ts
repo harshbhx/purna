@@ -79,10 +79,10 @@ describe("POST /sessions (from the Lens)", () => {
       return (await body(await call("/api/v1/me", { auth: key }))).sessions.find((c: J) => c.id === s.sessionId);
     };
     const near = (cuedFinds?: { left: number; right: number }) => ({ ...base.near, cuedFinds }), left = base.near.leftHits, right = base.near.rightHits;
-    expect(await of({ near: near({ left: 1, right: 2 }), lensVersion: "0.4.0-web" })).toMatchObject({ alone: left - 1, on: "browser", large: false });
-    expect(await of({ near: near({ left: 1, right: 2 }), lensVersion: "0.4.0-webxr", settings: { ...base.settings, side: "R", large: true, adaptiveDelay: true } })).toMatchObject({ alone: right - 2, on: "headset", large: true, adaptive: true });
-    // An older round didn't say which finds came after a hint, and a check has none.
-    expect(await of({ near: near(undefined), lensVersion: "0.1.0" })).toMatchObject({ alone: null, on: "glasses" });
+    expect(await of({ near: near({ left: 1, right: 2 }), lensVersion: "0.4.0-web" })).toMatchObject({ alone: left - 1, on: "browser", large: false, durationS: base.durationS });
+    expect(await of({ near: near({ left: 1, right: 2 }), lensVersion: "0.4.0-webxr", settings: { ...base.settings, side: "R", large: true, adaptiveDelay: true, cueMode: "light" } })).toMatchObject({ alone: right - 2, on: "headset", large: true, adaptive: true, cueMode: "light" });
+    // An older round didn't say which finds came after a hint, nor which kind of hint it was, and a check has none.
+    expect(await of({ near: near(undefined), lensVersion: "0.1.0", settings: { ...base.settings, cueMode: undefined } })).toMatchObject({ alone: null, on: "glasses", cueMode: "both" });
     const c = check("A");
     await call("/api/v1/me/import", { body: { session: c }, auth: key });
     expect((await body(await call("/api/v1/me", { auth: key }))).sessions.find((x: J) => x.id === c.sessionId).alone).toBeNull();

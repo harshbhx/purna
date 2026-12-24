@@ -6,6 +6,8 @@
 // came out higher (Mann, 1945, and Kendall, 1975; one level at a time, the way Hirsch, Slack and Smith, 1982, kept January
 // with January). Purna says something changed when chance alone would do that less than 1 time in 20, and only once a second
 // day in a row says the same. scripts/results.ts plays simulated families to see how often that's wrong; /results shows it.
+//
+// Only rounds played the way the newest one was are compared: "the last three" may never be three from before the headset came.
 import { practiceOf } from "./checks";
 import { dayKey } from "./family";
 import { titleCase } from "./format";
@@ -96,15 +98,26 @@ export function lowerLately(points: Point[]): boolean {
   return held.size === LATELY && usual >= USUAL_NEEDED && gap / n >= LOWER - 1e-9 && s > 0 && (s - 1) / Math.sqrt(spread) >= RARE;
 }
 
-/** A clear change in one number over the rounds, and the rounds that show it: the first and the last, up to three of each, out
- *  of those of one kind where most of it happened. Null when nothing is clear, or when those rounds don't show it. */
-export function clearChange<T>(oldestFirst: T[], at: (r: T) => string, kind: (r: T) => string, value: (r: T) => number | null): { way: -1 | 1; k: number; first: T[]; last: T[] } & Omit<Trend, "way"> | null {
-  const known = oldestFirst.filter((r) => value(r) !== null), t = trendOf(known.map((r) => ({ at: at(r), kind: kind(r), value: value(r)! })));
+/** How a round was played, but for its level: the side, on what, how big things were drawn, and how a hint reached them. */
+const wayOf = (c: SessionCard) => [c.side ?? "L", c.on ?? "", c.large ? "large" : "", c.cueMode ?? "both"].join(" ");
+/** What makes two rounds the same task: the level, and the way it was played. */
+export const taskOf = (c: SessionCard) => `${c.preset} ${wayOf(c)}`;
+/** Finding things without a hint also depends on how long the hint waited. */
+export const waitOf = (c: SessionCard) => `${wayOf(c)} ${c.hintDelayS ?? 6}${c.adaptive ? " adaptive" : ""}`;
+
+/** A clear change in one number over the rounds played like the newest one (`way`), and the rounds that show it: the first and
+ *  the last, up to three of each, at the level the newest one was at. Null when nothing is clear, or when those rounds don't show
+ *  it. `stands`: whether another level, where most of it happened, may show it instead, given its first rounds and all of those at
+ *  the present one. */
+export function clearChange<T>(oldestFirst: T[], card: (r: T) => SessionCard, value: (r: T) => number | null, way = wayOf, stands: (first: T[], here: T[], way: -1 | 1) => boolean = () => false): { way: -1 | 1; k: number; first: T[]; last: T[] } & Omit<Trend, "way"> | null {
+  if (!oldestFirst.length) return null;
+  const newest = card(oldestFirst[oldestFirst.length - 1]), known = oldestFirst.filter((r) => value(r) !== null && way(card(r)) === way(newest)), at = (level: string) => known.filter((r) => card(r).preset === level);
+  const t = trendOf(known.map((r) => ({ at: card(r).startedAt, kind: card(r).preset, value: value(r)! }))), mean = (rs: T[]) => rs.reduce((a, r) => a + value(r)!, 0) / rs.length;
   if (!t.way) return null;
-  const groups = [...t.by].map(([k, s]) => ({ s, rounds: known.filter((r) => kind(r) === k) })).filter((g) => g.rounds.length >= ENOUGH).sort((a, b) => (b.s - a.s) * t.way);
-  if (!groups.length) return null;
-  const { k, first, last } = endsOf(groups[0].rounds), mean = (rs: T[]) => rs.reduce((a, r) => a + value(r)!, 0) / rs.length;
-  return Math.sign(mean(last) - mean(first)) === t.way ? { ...t, way: t.way, k, first, last } : null;
+  const shown = (level: string) => { const e = endsOf(at(level)); return at(level).length >= ENOUGH && Math.sign(mean(e.last) - mean(e.first)) === t.way ? e : null; };
+  const most = [...t.by].filter(([level]) => at(level).length >= ENOUGH).sort((a, b) => (b[1] - a[1]) * t.way)[0]?.[0], other = most ? shown(most) : null;
+  const ends = shown(newest.preset) ?? (other && stands(other.first, at(newest.preset), t.way) ? other : null);
+  return ends && { ...t, way: t.way, ...ends };
 }
 /** The first and the last of a list, up to three of each and never the same one in both. */
 function endsOf<T>(oldestFirst: T[]) {
@@ -122,68 +135,91 @@ export interface Change {
   rounds: { first: string[]; last: string[] };
   /** What the answer rests on (Trend). */
   pairs: number; up: number; down: number; days: number;
-  /** The level those rounds were at; null when no level has enough of them yet. The level of the newest round, and whether
-   *  they've played more than one. */
-  level: string | null; now: string; mixed: boolean;
+  /** The level those rounds were at; null when too few were played like the newest one, and they're simply the first and the last.
+   *  The level of the newest round, whether any was played differently, and what sets the compared ones apart, for the
+   *  therapist's page: "at Easy, in a headset". */
+  level: string | null; now: string; mixed: boolean; how: string;
 }
 
-/** What makes two rounds the same task: the level, the side, where it was played and how big things were drawn. */
-export const taskOf = (c: SessionCard) => [c.preset, c.side ?? "L", c.on ?? "", c.large ? "large" : ""].join(" ");
-/** Finding things without a hint also depends on how long the hint waited. */
-export const waitOf = (c: SessionCard) => `${taskOf(c)} ${c.hintDelayS ?? 6}${c.adaptive ? " adaptive" : ""}`;
+const ON = { browser: "on a screen", headset: "in a headset", glasses: "on glasses" }, HINT = { both: "with bell and light", sound: "with the bell alone", light: "with the light alone" };
+/** What sets a round apart from any of the others. */
+function apart(c: SessionCard, all: SessionCard[]): string {
+  const ways: [is: (x: SessionCard) => unknown, words: string][] = [[(x) => x.preset, `at ${titleCase(c.preset)}`], [(x) => x.on, c.on ? ON[c.on] : ""], [(x) => !!x.large, c.large ? "with things drawn large" : "with things the usual size"], [(x) => x.cueMode ?? "both", HINT[c.cueMode ?? "both"]]];
+  return ways.filter(([is, words]) => words && all.some((x) => is(x) !== is(c))).map(([, words]) => words).join(", ");
+}
+
+/** Stopped straight away: the doorbell, or the wrong button. Nobody searched, so nothing was missed. Somebody who looked for a
+ *  while, found next to nothing and gave up is another matter, and counts. */
+export const stoppedAtOnce = (c: SessionCard) => c.endedBy === "finish" && c.leftHits + c.rightHits < 2 && c.durationS !== undefined && c.durationS < 15;
+/** Practice on the side the newest round was for, newest first. In any order in. */
+const onTheirSide = (all: SessionCard[]) => { const newestFirst = practiceOf(all).slice().sort((a, b) => b.startedAt.localeCompare(a.startedAt)), side = patientSide(newestFirst); return newestFirst.filter((c) => (c.side ?? "L") === side); };
+/** The rounds the start can be compared with now by: those on that side, without the ones that were stopped straight away. */
+export const compared = (all: SessionCard[]) => onTheirSide(all).filter((c) => !stoppedAtOnce(c));
 
 /** Is more being found on the side they miss than at the start? In any order in; checks are left out. Null before there are
  *  enough rounds on that side. */
 export function changeOf(all: SessionCard[]): Change | null {
-  const newestFirst = practiceOf(all).slice().sort((a, b) => b.startedAt.localeCompare(a.startedAt)), side = patientSide(newestFirst), right = side === "R";
-  const rounds = newestFirst.filter((c) => (c.side === "R") === right).reverse(), newest = rounds[rounds.length - 1];
+  const rounds = compared(all).reverse(), newest = rounds[rounds.length - 1];
   if (rounds.length < ENOUGH) return null;
+  const side = newest.side === "R" ? "R" : "L", right = side === "R";
   const of = (c: SessionCard) => (right ? c.rightTotal : c.leftTotal), count = { found: (c: SessionCard) => (right ? c.rightHits : c.leftHits), alone: (c: SessionCard) => c.alone ?? 0 };
   const share = { found: (c: SessionCard) => (of(c) ? count.found(c) / of(c) : null), alone: (c: SessionCard) => (of(c) && typeof c.alone === "number" ? c.alone / of(c) : null) };
-  const mixed = new Set(rounds.map((c) => c.preset)).size > 1, now = newest.preset;
+  const here = rounds.filter((c) => taskOf(c) === taskOf(newest)), mixed = here.length < rounds.length, now = newest.preset, how = (c: SessionCard) => apart(c, rounds);
   const numbers = ({ k, first: a, last: b }: { k: number; first: SessionCard[]; last: SessionCard[] }, by: Change["by"]) => {
     const sum = (cs: SessionCard[]) => cs.reduce<[number, number]>((x, c) => [x[0] + count[by](c), x[1] + of(c)], [0, 0]), first = sum(a), last = sum(b);
     return { by, k, first, last, from: first[0] / Math.max(1, first[1]), to: last[0] / Math.max(1, last[1]), rounds: { first: a.map((c) => c.id), last: b.map((c) => c.id) } };
   };
-  const { pairs, up, down, days } = trendOf(rounds.filter((c) => share.found(c) !== null).map((c) => ({ at: c.startedAt, kind: taskOf(c), value: share.found(c)! })));
+  const { pairs, up, down, days } = trendOf(here.filter((c) => share.found(c) !== null).map((c) => ({ at: c.startedAt, kind: now, value: share.found(c)! }))), quiet = { pairs, up, down, days, now, mixed };
 
-  const whole = numbers(endsOf(rounds), "found");
-  if (whole.from >= 0.995 && whole.to >= 0.995) return { is: "all", side, ...whole, pairs, up, down, days, level: mixed ? null : now, now, mixed };
-  // More found, or less; or as much as before, but more of it without a hint. (Less without a hint is one for the therapist's
-  // findings: when as much is found as before, it isn't a step back.)
-  for (const by of ["found", "alone"] as const) {
-    const c = clearChange(rounds, (r) => r.startedAt, by === "found" ? taskOf : waitOf, share[by]);
-    if (c && (by === "found" || c.way > 0)) return { is: c.way > 0 ? "more" : "less", side, ...numbers(c, by), pairs: c.pairs, up: c.up, down: c.down, days: c.days, level: c.first[0].preset, now, mixed };
+  // Every round there was, or the sentence isn't so.
+  if (onTheirSide(all).every((c) => (share.found(c) ?? 1) >= 0.995)) return { is: "all", side, ...numbers(endsOf(rounds), "found"), ...quiet, level: mixed ? null : now, how: "" };
+  // The level is Purna's own to move, and a step up shouldn't take back what was said. So what showed at another level stands, while
+  // the table has only got harder since, the latest rounds still find as big a share as the first ones did, and it isn't falling
+  // there (by a sixth, as above). The other way round for less: an easier table, no bigger a share, and it isn't rising.
+  const stands = (by: Change["by"]) => (first: SessionCard[], there: SessionCard[], way: -1 | 1) => {
+    const mean = (cs: SessionCard[]) => cs.reduce((a, c) => a + share[by](c)!, 0) / cs.length, e = endsOf(there);
+    return there.length > 0 && Math.sign(of(newest) - of(first[0])) === way && way * (mean(there.slice(-3)) - mean(first)) >= 0 && (there.length < ENOUGH || way * (mean(e.last) - mean(e.first)) > -LOWER);
+  };
+  // A clear fall at the level they're at now counts by itself, whatever went up at another one before. Then more found, or less; or as
+  // much as before, but more of it without a hint. (Less without a hint is one for the therapist's findings: when as much is found
+  // as before, it isn't a step back.)
+  for (const [by, from] of [["found", here], ["found", rounds], ["alone", rounds]] as const) {
+    const c = clearChange(from, (x) => x, share[by], by === "found" ? wayOf : waitOf, stands(by));
+    if (c && (from === here ? c.way < 0 : by === "found" || c.way > 0)) return { is: c.way > 0 ? "more" : "less", side, ...numbers(c, by), pairs: c.pairs, up: c.up, down: c.down, days: c.days, level: c.first[0].preset, now, mixed, how: how(c.first[0]) };
   }
-  // Nothing clear. Its numbers come from the rounds like the newest one if there are enough, or from the largest group that is.
-  const groups = new Map<string, SessionCard[]>();
-  for (const c of rounds) groups.set(taskOf(c), [...(groups.get(taskOf(c)) ?? []), c]);
-  const like = groups.get(taskOf(newest))!, big = like.length >= ENOUGH ? like : [...groups.values()].sort((a, b) => b.length - a.length)[0], fair = big.length >= ENOUGH;
-  return { is: "same", side, ...numbers(endsOf(fair ? big : rounds), "found"), pairs, up, down, days, level: fair ? big[0].preset : mixed ? null : now, now, mixed };
+  // Nothing clear. Its numbers come from the rounds like the newest one or, while there are too few of those, from all of them.
+  const fair = here.length >= ENOUGH;
+  return { is: "same", side, ...numbers(endsOf(fair ? here : rounds), "found"), ...quiet, level: fair ? now : null, how: fair ? how(newest) : "" };
+}
+
+/** How many of the first four there are, for the therapist's page. The side only when some rounds were for the other one. */
+export function soFar(all: SessionCard[]): string {
+  const practice = practiceOf(all), n = compared(all).length, side = practice.some((c) => (c.side ?? "L") !== (practice[0].side ?? "L")) ? ` on the ${patientSide(practice) === "R" ? "right" : "left"}` : "";
+  return `${n} of ${ENOUGH} rounds${side} before Purna compares the start with now.`;
 }
 
 /** The first thing a therapist wants to know, in one sentence, and what it rests on. Newest first in. */
 export function answer(all: SessionJson[]): { line: string; why: string } {
   const newestFirst = practiceOf(all), newest = newestFirst[0];
   if (!newest) return { line: "No rounds yet.", why: "They show up here after the first one." };
-  const c = changeOf(newestFirst.map(toCard));
+  const cards = newestFirst.map(toCard), c = changeOf(cards);
   if (!c) {
     const n = newest.near, whole = n.leftHits + n.rightHits === n.leftTotal + n.rightTotal;
-    return { line: whole ? "Last time: found everything, on both sides." : `Last time: found ${n.leftHits} of ${n.leftTotal} on the left and ${n.rightHits} of ${n.rightTotal} on the right.`, why: `${newestFirst.length} of ${ENOUGH} rounds before Purna compares the start with now.` };
+    return { line: whole ? "Last time: found everything, on both sides." : `Last time: found ${n.leftHits} of ${n.leftTotal} on the left and ${n.rightHits} of ${n.rightTotal} on the right.`, why: soFar(cards) };
   }
-  const side = c.side === "R" ? "right" : "left", pct = (v: number) => `${Math.round(v * 100)}%`, at = c.mixed && c.level ? ` at ${titleCase(c.level)}` : "";
+  const side = c.side === "R" ? "right" : "left", pct = (v: number) => `${Math.round(v * 100)}%`, at = c.how && ` ${c.how}`;
   const were = `${pct(c.from)} in the first ${c.k} rounds, ${pct(c.to)} in the last ${c.k}.`;
   if (c.is === "all") return { line: `Finding everything on the ${side}, from the first round to the last.`, why: "Scores at the top can’t show change. A harder level can." };
-  const apart = !c.mixed || (c.is === "same" && !c.level) ? "" : c.level && c.level !== c.now ? ` The latest round was at ${titleCase(c.now)}, and only rounds at the same level are compared.` : " Only rounds at the same level are compared.";
+  const alike = !c.mixed || (c.is === "same" && !c.level) ? "" : c.level && c.level !== c.now ? ` The latest round was at ${titleCase(c.now)}, and only rounds played the same way are compared.` : " Only rounds played the same way are compared.";
   if (c.is === "same") {
-    const why = c.mixed && !c.level ? `Only rounds at the same level are compared, and there are fewer than ${ENOUGH} at any of them yet.`
+    const why = c.mixed && !c.level ? `Only rounds played the same way are compared, and there are fewer than ${ENOUGH} like the latest one yet.`
       : c.days === 1 ? "These rounds are all from one day, and Purna compares one day with another."
         : c.days < DAYS_NEEDED ? `It takes at least ${DAYS_NEEDED} days to tell a change from chance. So far there are ${c.days}.`
           : `The later day came out higher in ${c.up} of ${c.pairs} comparisons and lower in ${c.down}, which chance can do.`;
-    return { line: `No clear change on the ${side}${at} yet: ${were}`, why: why + apart };
+    return { line: `No clear change on the ${side}${at} yet: ${were}`, why: why + alike };
   }
   return {
     line: `Finding ${c.is} on the ${side}${c.by === "alone" ? " without a hint" : ""}${at}: ${were}`,
-    why: `The later day came out ${c.is === "more" ? "higher" : "lower"} in ${c.is === "more" ? c.up : c.down} of ${c.pairs} comparisons. By chance alone that happens less than 1 time in 20.${apart} It says nothing yet about daily life.`,
+    why: `The later day came out ${c.is === "more" ? "higher" : "lower"} in ${c.is === "more" ? c.up : c.down} of ${c.pairs} comparisons. By chance alone that happens less than 1 time in 20.${alike} It says nothing yet about daily life.`,
   };
 }

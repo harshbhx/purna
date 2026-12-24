@@ -113,7 +113,7 @@ export const family: Dict = {
       more: (name) => `C’est plus que les hauts et les bas habituels ${de(name)}. Cela ne dit encore rien de la vie de tous les jours.`,
       less: (name) => `C’est plus que les hauts et les bas habituels ${de(name)}. La fatigue peut suffire. Si cela dure, parlez-en au thérapeute. Si c’est venu d’un coup, appelez son médecin.`,
     },
-    mixed: "Seules les séances du même niveau sont comparées.",
+    mixed: "Seules les séances faites de la même façon sont comparées.", mixedAt: (level) => `Ici, celles du niveau ${level.toLowerCase()}.`,
     chart: "Trouvés à chaque séance", missed: (s) => `${side(s, "Gauche", "Droite")}, le côté oublié`,
     all: "Tout", half: "50 %", none: "Rien",
     band: (name) => `Les hauts et les bas habituels ${de(name)}`,

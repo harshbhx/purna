@@ -79,7 +79,7 @@ The list holds the links themselves. On a computer that others use, press **Forg
 
 It answers in the order you'd ask.
 
-- **Has it changed?** The first rounds beside the latest, as flowers, and one sentence. It only says *more* or *less* when chance alone would do that less than 1 time in 20, on two days running, and only from rounds at the same level. [How that's worked out](measures.md#when-purna-says-more-or-less).
+- **Has it changed?** The first rounds beside the latest, as flowers, and one sentence. It only says *more* or *less* when chance alone would do that less than 1 time in 20, on two days running, and only from rounds played the same way as the latest: the same level, side, device, size of things and kind of hint. [How that's worked out](measures.md#when-purna-says-more-or-less).
 - **What the rounds show.** Each finding comes from one rule you can open and check, and leads to the search it came from. Findings about change follow the same rule as the sentence above them. None of them is a diagnosis.
 - **The search, then and now.** Two rounds on their tables, played back on one clock: the path in order, what was missed, the broken ones touched, the hints. The same is there in words.
 - **Over time.** Both sides, how the ones on the missed side were found, the hints, how it felt, the Centre of Cancellation, where they faced, and the pace. The band is their usual change. You can leave out the rounds that felt tired or dizzy.

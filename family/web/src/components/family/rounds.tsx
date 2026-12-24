@@ -5,10 +5,10 @@ import { Flower } from "@/components/brand/flower";
 import { CheckStrips, stripOf } from "@/components/purna/check-strips";
 import { Button } from "@/components/ui/button";
 import { checkDue, checksOf, practiceOf } from "@/lib/checks";
-import { changeOf, ENOUGH, type Change } from "@/lib/change";
+import { changeOf, compared, ENOUGH, type Change } from "@/lib/change";
 import { petalPath, sideAngles } from "@/lib/flower";
 import { fmtDate } from "@/lib/format";
-import { foundWords, useLang, useT } from "@/lib/i18n";
+import { foundWords, presetName, useLang, useT } from "@/lib/i18n";
 import { checkHref, startHref } from "@/lib/start";
 import type { SessionCard } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -30,7 +30,7 @@ export function Rounds() {
       <div className="flex flex-col gap-3 lg:gap-4">
         {c && <Changing c={c} />}
         <Garden />
-        {!c && <NotYet n={Math.min(ENOUGH - 1, practice.filter((x) => x.side === practice[0].side).length)} />}
+        {!c && <NotYet n={compared(me.sessions).length} />}
         <Checks />
       </div>
     </>
@@ -38,7 +38,7 @@ export function Rounds() {
 }
 
 function Changing({ c }: { c: Change }) {
-  const t = useT().rounds, { me, to } = useApp(), name = me.patient.name, alone = c.by === "alone";
+  const t = useT().rounds, lang = useLang(), { me, to } = useApp(), name = me.patient.name, alone = c.by === "alone";
   const oldest = useMemo(() => practiceOf(me.sessions).reverse(), [me.sessions]);
   return (
     <Block on="night" id="change">
@@ -47,7 +47,7 @@ function Changing({ c }: { c: Change }) {
           <BlockH id="change" className="text-[clamp(33px,3.6vw,48px)] leading-[1.03]">{alone ? t.change.alone(c.side) : t.change[c.is](c.side)}</BlockH>
           <div className="flex max-w-[44ch] flex-col gap-3 text-[18px] leading-normal text-night-muted">
             {c.is !== "all" && <p className="m-0 font-semibold text-white">{(alone ? t.alone : t.counts)(...c.first, ...c.last, c.k)}</p>}
-            <p className="m-0">{t.why[c.is](name)}{c.mixed && ` ${t.mixed}`}</p>
+            <p className="m-0">{t.why[c.is](name)}{c.mixed && c.is !== "all" && ` ${t.mixed}`}{c.level && c.level !== c.now && ` ${t.mixedAt(presetName(c.level, lang))}`}</p>
           </div>
         </div>
         <SideChart cards={oldest} side={c.side} name={name} href={(id) => to("rounds", id)} />

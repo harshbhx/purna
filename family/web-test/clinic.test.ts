@@ -90,6 +90,15 @@ describe("the signal beside a name", () => {
     expect(missingMore([...low, ...usual].map((s) => ({ ...s, settings: { ...s.settings, check: "A" as const } })))).toBe(false);
   });
 
+  it("doesn't take rounds that were stopped at once, or that had another kind of hint, for missing more", () => {
+    const usual = [5, 5, 4, 5, 6, 5, 4, 5].map((n, i) => left(n, 4 + i)), low = [0, 1, 0].map((n, i) => left(n, 1 + i));
+    const stopped = low.map((s) => ({ ...s, durationS: 2, near: { ...s.near, rightHits: 0, endedBy: "finish" as const } }));
+    expect(missingMore([...stopped, ...usual])).toBe(false);
+    expect(missingMore([...stopped.map((s) => ({ ...s, durationS: 45 })), ...usual])).toBe(true);                   // they looked, and gave up
+    expect(missingMore([...low.map((s) => ({ ...s, settings: { ...s.settings, cueMode: "sound" as const } })), ...usual])).toBe(false);
+    expect(missingMore([...low, ...usual])).toBe(true);
+  });
+
   it("counts days on the calendar, not hours", () => {
     expect(daysBetween(new Date(2026, 11, 22, 23, 50).toISOString(), new Date(2026, 11, 23, 0, 10).toISOString())).toBe(1);
     expect(daysBetween(new Date(2026, 11, 23, 0, 5).toISOString(), new Date(2026, 11, 23, 23, 55).toISOString())).toBe(0);

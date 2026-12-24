@@ -108,7 +108,7 @@ export const family: Dict = {
       more: (name) => `É mais do que os altos e baixos normais de ${name}. Ainda não diz nada sobre o dia a dia.`,
       less: (name) => `É mais do que os altos e baixos normais de ${name}. O cansaço pode causar isso. Se continuar, conte ao terapeuta. Se começou de repente, ligue para o médico.`,
     },
-    mixed: "Só são comparadas rodadas do mesmo nível.",
+    mixed: "Só são comparadas rodadas feitas do mesmo jeito.", mixedAt: (level) => `Aqui, as do nível ${level.toLowerCase()}.`,
     chart: "O que foi encontrado em cada rodada", missed: (s) => `${side(s, "Esquerda", "Direita")}, o lado que escapa`,
     all: "Tudo", half: "½", none: "Nada",
     band: (name) => `Os altos e baixos normais de ${name}`,

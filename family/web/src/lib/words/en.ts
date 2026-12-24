@@ -106,7 +106,7 @@ export const EN = {
       more: (name: string) => `That’s more than ${name}’s usual ups and downs. It doesn’t say anything yet about daily life.`,
       less: (name: string) => `That’s more than ${name}’s usual ups and downs. Being tired can do that. If it goes on, tell the therapist. If it came on suddenly, call their doctor.`,
     },
-    mixed: "Only rounds at the same level are compared.",
+    mixed: "Only rounds played the same way are compared.", mixedAt: (level: string) => `Here, that’s the ones at ${level}.`,
     chart: "Found in each round", missed: (side: "L" | "R") => `${side === "R" ? "Right" : "Left"}, the side they miss`,
     all: "All", half: "Half", none: "None",
     band: (name: string) => `${name}’s usual ups and downs`,

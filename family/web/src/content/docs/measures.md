@@ -3,7 +3,7 @@ menu: What the numbers mean
 group: therapists
 order: 3
 description: Every result of a round, first in plain words, then exactly how it's worked out.
-reviewed: 2026-12-23
+reviewed: 2026-12-24
 summary:
   - "Four results come first: left against right, broken ones touched, search order, and turning to look."
   - Then where they looked, line halving, possible slips and how it felt.
@@ -55,14 +55,18 @@ On the therapist's page, warm light on the table shows where they faced during t
 
 Everybody's rounds go up and down: how they slept, where the lamps happened to stand. So "finding more than at the start" has to clear a bar before either page says it.
 
-- Every day is compared with every later day at the same level, and only one thing counts: which of the two came out higher. Two rounds on one day count as one.
+- Every day is compared with every later day that was played the same way, and only one thing counts: which of the two came out higher. The same way means the same level, side, kind of screen or headset, size of things and kind of hint. Two rounds on one day count as one.
 - Purna says *more* or *less* when chance alone would do that less than 1 time in 20, and only once a second day in a row says the same. That takes at least six days of practice.
 - A harder table never counts as finding less, because one level is never compared with another.
+- The latest round has to be one of those compared. When something about it changes, such as a headset instead of a phone, the page starts again: it shows the first rounds and the last ones, and calls them neither more nor less until there are enough of the new kind.
+- The level is different, because Purna moves it. What showed at one level stands after a step up, as long as the latest rounds find at least as big a share as the first ones did. For *less* it's the other way round: after a step down, no bigger a share. The page then says which level it counted.
+- A round that was stopped at once doesn't count: Finish within 15 seconds, with fewer than two found. If they looked for longer and gave up, it does.
+- "Finding everything, from the first round to the last" is only said when every round was complete.
 - When as much is found as before, but more of it without a hint, the page says that instead.
 
 Until then it says "No clear change yet", even when the last few rounds went well. We tried the rule on [simulated families](/results) in whom nothing changed at all, and that page says how often it was still wrong.
 
-**A sudden drop** has a line of its own, in the therapist's list: *Missing more on the left than usual*. It holds the last three days of practice against the twelve before, at the same level, and wants them lower by a sixth of that side or more, so often that chance alone would do it less than 1 time in 50. It can't speak on the first bad day, so don't wait for it: see [Emergencies](safety.md#emergencies).
+**A sudden drop** has a line of its own, in the therapist's list: *Missing more on the left than usual*. It holds the last three days of practice against the twelve before, played the same way, and wants them lower by a sixth of that side or more, so often that chance alone would do it less than 1 time in 50. It can't speak on the first bad day, so don't wait for it: see [Emergencies](safety.md#emergencies).
 
 **What it can't say:** whether daily life got any easier.
 
@@ -97,7 +101,7 @@ All positions are in centimetres on the table, with x negative to the left. An i
 | Revisits | Touches on an item already found |
 | Search started | Normalised x of the first whole item found, 2·(x − xmin)/(xmax − xmin) − 1, named by third (left < −⅓ < middle < ⅓ < right). Typical searchers usually start on the left; a start on the far side from the neglected one is among the most sensitive signs of neglect in cancellation tests, sometimes with no omissions at all (Azouvi et al., 2002). Worked out from the session's own events, so older sessions have it too |
 | Time by third | Mean seconds to find an item in the left, centre and right thirds (time since the previous find or the start) |
-| More, less, no clear change | A Mann–Kendall test over days of practice, one level at a time (the seasonal Kendall test of Hirsch and colleagues, 1982, with levels for seasons), corrected for ties. The value is the share found on the neglected side, averaged over the rounds of a day; only rounds at the same level, side, screen and size are compared. *More* or *less* needs \|z\| ≥ 1.96 on two days running. If that is flat, the share found there without a hint is tested the same way, at the same wait. The numbers beside it are the first and the last three rounds at the level where most of it happened |
+| More, less, no clear change | A Mann–Kendall test over days of practice, one level at a time (the seasonal Kendall test of Hirsch and colleagues, 1982, with levels for seasons), corrected for ties. The value is the share found on the neglected side, averaged over the rounds of a day; only rounds with the same side, screen, size and kind of hint as the latest one are looked at, and each is only compared with rounds at its own level. *More* or *less* needs \|z\| ≥ 1.96 on two days running. If that is flat, the share found there without a hint is tested the same way, at the same wait. The numbers beside it are the first and the last three rounds at the level of the latest one, if they show it. If not, they come from the level where most of it happened, but only when the table has got harder since (easier, for *less*) and the latest three rounds find at least the share of the first three (at most, for *less*). A clear fall at the present level counts by itself |
 | Check | A round with fixed settings: 20 whole and 20 broken lamps of 4.5 cm, no hints, 300 s at most. Its four tables have ten whole and ten broken ones on each side, at the same ten distances from the middle give or take 1.3 cm, half of each near and half far, with the gaps split evenly between left and right. So wherever a search stops, the count is the same on any table, give or take one. For someone practising the right side each table is its own mirror image |
 | Hints | How many first hints (bell and light) and second hints (the sweep of light) |
 | Found before the first hint | Whole items on the neglected side found before any hint came. With the wait and the level kept the same, a rise means more searching there without help |

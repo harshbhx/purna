@@ -107,7 +107,7 @@ export const family: Dict = {
       more: (name) => `Es más que los altibajos normales de ${name}. Todavía no dice nada de su vida diaria.`,
       less: (name) => `Es más que los altibajos normales de ${name}. El cansancio puede causarlo. Si sigue así, díselo a su terapeuta. Si empezó de repente, llama a su médico.`,
     },
-    mixed: "Solo se comparan rondas del mismo nivel.",
+    mixed: "Solo se comparan rondas hechas de la misma manera.", mixedAt: (level) => `Aquí, las de nivel ${level.toLowerCase()}.`,
     chart: "Lo que encontró en cada ronda", missed: (s) => `${side(s, "Izquierda", "Derecha")}, el lado que se le escapa`,
     all: "Todo", half: "Mitad", none: "Nada",
     band: (name) => `Los altibajos normales de ${name}`,
