@@ -48,6 +48,9 @@ export interface PlayText {
   saveH: string; saveRound: string; saveB: string; saveName: string; saveNameEx: string; save: string; saving: string; saveTo: (name: string) => string; saved: (name: string) => string; kept: (name: string) => string; open: string; saveFail: string;
   /** The switch that keeps the page on this device, what that means, and what to say when this browser keeps nothing. */
   only: string; onlyB: string; onlyNo: string;
+  /** Rounds of this visit that nobody has saved: on the first screen, and over the card that saves them when the newest one has
+   *  nothing to keep. */
+  unsaved: (n: number) => string;
 }
 
 /** Words, one sentence at a time. */

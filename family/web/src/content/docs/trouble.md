@@ -50,7 +50,7 @@ Most trouble with Purna has a short answer, and it's probably here. If it isn't,
 
 **"This family link isn't valid any more."** Someone in the family pressed **Delete everything**, or a piece of the link is missing. Copy the whole link and try again.
 
-**A round is missing.** Only rounds you saved are on the page. The one you just played is still in its tab, if you haven't closed it.
+**A round is missing.** Only rounds you saved are on the page. The others are still in the tab they were played in, if you haven't closed it: open [/play](/play) there, press **See how it went**, and save them.
 
 ## The therapist's link
 

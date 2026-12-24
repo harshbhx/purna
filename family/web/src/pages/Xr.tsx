@@ -81,8 +81,6 @@ export function Xr() {
   /** The last round played: its engine, when it began, and its record. The headset asks for the next one long after this
    *  page last drew itself, so what it needs is kept here and never read from an old render. */
   const last = useRef<{ e: PurnaEngine; startedAt: string; session: SessionJson; comfort: Comfort | null } | null>(null);
-  /** The rounds before it in this sitting, newest first: nobody could press Save for them from inside. */
-  const [before, setBefore] = useState<SessionJson[]>([]), sitting = useRef<SessionJson[]>([]);
   const overlay = useRef<HTMLDivElement>(null);
   // three.js and the headset view load only once this browser can use them, and before Start is pressed: a headset
   // session has to be asked for straight from the click.
@@ -148,7 +146,6 @@ export function Xr() {
     const s = recordOf(e, startedAt, makeSessionId(Date.now(), Math.random()), "webxr");
     addActive(e.activeSeconds(at));
     savePlayed(s, false);
-    if (last.current) sitting.current = [last.current.session, ...sitting.current];
     last.current = { e, startedAt, session: s, comfort: null };
     return s;
   }
@@ -170,7 +167,6 @@ export function Xr() {
     voice().hush();
     window.scrollTo(0, 0);
     last.current = null;
-    sitting.current = [];
     // Whether it's held in the hand is known for sure only once it's open: people tap there, and pinch in a headset.
     const words = (held: boolean) => xrWords(lang, site.table.names, held);
     const model = trying ? modelName() : null;
@@ -192,7 +188,6 @@ export function Xr() {
           const l = last.current;
           if (!l) { setStage("start"); setNote({ text: cut ? x.cut : x.closed }); return; }
           setSession(l.session);
-          setBefore(sitting.current);
           setComfort(l.comfort);
           // Asked inside already: straight to the flower. After "Dizzy" the page says what to do, before anything else.
           setStage(l.comfort && l.comfort !== "dizzy" ? "result" : "feel");
@@ -326,7 +321,7 @@ export function Xr() {
         {stage === "feel" && <Feel t={t} comfort={comfort} onFelt={answered} onSee={() => setStage("result")} />}
 
         {stage === "result" && session && (
-          <Result session={session} comfort={comfort} step={waiting ? null : stepAfter(kept.level, readPlayed(), family.page?.sessions)} lang={lang} known={family.page?.patient.name} calm={calm} also={before} alsoSays={x.also(before.length)} checkBefore={lastCheck}
+          <Result session={session} comfort={comfort} step={waiting ? null : stepAfter(kept.level, readPlayed(), family.page?.sessions)} lang={lang} known={family.page?.patient.name} calm={calm} checkBefore={lastCheck}
             onAgain={() => { setStage("start"); void start(); }} missed={missed} replay={() => setAgain((n) => n + 1)}
             table={session.settings.feedback === "simple" ? null : <div id="xr-replay"><SearchOnTable session={session} playKey={again} className="rounded-3xl md:rounded-[40px]" /></div>} />
         )}

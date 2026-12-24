@@ -10,11 +10,12 @@ import { Label } from "@/components/ui/label";
 import { api, ApiError, getKey, onDevice, setKey } from "@/lib/api";
 import { HERE, ownName } from "@/lib/own";
 import type { PlayText } from "@/lib/play-text";
+import { markSaved } from "@/lib/session";
 import type { Me, SessionJson } from "@/lib/types";
 import { addRound, isAway, keepUnsent, makePage, pageToBe, sendUnsent, useUnsent, whereIs } from "@/lib/unsent";
 
 /** `known`: the name on the family page this device has, when it's already been asked for. `also`: the rounds before this one
- *  in the same sitting, which nobody could save from inside a headset; they go with it, and `alsoSays` says so. */
+ *  that aren't saved yet; they go with it, and `alsoSays` says so. */
 export function SaveCard({ session, t, h = t.saveH, known, also = [], alsoSays }: { session: SessionJson; t: PlayText; h?: string; known?: string; also?: SessionJson[]; alsoSays?: string }) {
   // "asking": there's a page on this device and its name is on the way. "away": it couldn't be reached just now.
   const [page, setPage] = useState<{ is: "none" | "asking" | "known" | "away"; name: string }>(() => {
@@ -29,6 +30,7 @@ export function SaveCard({ session, t, h = t.saveH, known, also = [], alsoSays }
   const [saved, setSaved] = useState<string | null>(null);
   const [kept, setKept] = useState<string | null>(null), waiting = useUnsent();   // waiting on this device for the internet
   const coming = page.is === "none" ? pageToBe() : null;                          // a page that's made once there's internet again
+  const ids = [session, ...also].map((s) => s.sessionId);
 
   async function look(): Promise<string | null> {
     try {
@@ -48,7 +50,7 @@ export function SaveCard({ session, t, h = t.saveH, known, also = [], alsoSays }
   useEffect(() => {
     if (kept === null || whereIs(session.sessionId) === "here") return;
     setKept(null);
-    if (whereIs(session.sessionId) === "refused") setFailed("no");
+    if (whereIs(session.sessionId) === "refused") { markSaved(ids, false); setFailed("no"); }
     else if (kept) setSaved(kept);
     else void look().then((n) => setSaved(n ?? ""), () => setSaved(""));
   }, [kept, waiting]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -73,9 +75,10 @@ export function SaveCard({ session, t, h = t.saveH, known, also = [], alsoSays }
         await addRound(session);
       }
       for (const s of also) await addRound(s);
+      markSaved(ids);
       setSaved(name);
     } catch (e) {
-      if (!only && isAway(e) && keepUnsent([session, ...also], name)) setKept(name);
+      if (!only && isAway(e) && keepUnsent([session, ...also], name)) { markSaved(ids); setKept(name); }
       else setFailed(e instanceof ApiError && e.code === "no_room" ? "room" : "no");
     } finally { setBusy(false); }
   }

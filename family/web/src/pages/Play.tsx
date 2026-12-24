@@ -11,7 +11,7 @@
 // Someone who misses the left misses it on this screen too. So while they play, Pause sits on the side they notice, words
 // are in the middle, and nothing they need is only on the side they miss.
 import { Bell, ChevronLeft, ChevronRight, Eye, EyeOff, Pause, Play as PlayIcon, SlidersHorizontal, Undo2 } from "lucide-react";
-import { Fragment, Suspense, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { Fragment, Suspense, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { ShareAlong, WatchedSign } from "@/components/along/share";
 import { useOwn } from "@/components/along/use-own";
 import { Feel } from "@/components/purna/play/feel";
@@ -27,7 +27,7 @@ import { VIEW_CM } from "@/components/purna/table/camera";
 import { Drawing } from "@/components/purna/table/drawing";
 import { FirstPicture } from "@/components/purna/table/first-picture";
 import { Lines, type LinesKeys } from "@/components/purna/table/lines";
-import { canDraw, LiveTable, searchLabel, useSearch } from "@/components/purna/table/search-on-table";
+import { canDraw, itemsOf, LiveTable, searchLabel, useSearch } from "@/components/purna/table/search-on-table";
 import { SearchPath } from "@/components/purna/table/search-path";
 import type { Overhead } from "@/components/purna/table/table-view";
 import { useSite } from "@/components/site/site";
@@ -46,7 +46,7 @@ import { PLAY, sentences } from "@/lib/play-text";
 import { checkBefore, tableNext } from "@/lib/checks";
 import { addActive, pastDrift, readActive, recordOf, setTable } from "@/lib/round";
 import { lesson, shapeNow, SHOW, SHOW_LIT } from "@/lib/show-table";
-import { readPlayed, savePlayed, toCard } from "@/lib/session";
+import { readPlayed, savePlayed, toCard, unsaved } from "@/lib/session";
 import { feelAloud, resultAloud } from "@/lib/spoken";
 import { asksForCheck } from "@/lib/start";
 import type { SessionJson } from "@/lib/types";
@@ -118,6 +118,8 @@ export function Play() {
   const drawing = !live || set.view === "drawing", playing = stage === "practice" || stage === "task";
   // What was played stays on the result's table, whatever is picked there for the next round.
   const played = stage === "result" ? session?.settings : undefined, shown = { theme: played?.theme ?? set.theme, side: played?.side ?? set.side }, ob = OBJECTS[shown.theme], lamps = set.theme === "lamps";
+  // Rounds that this tab still has and no page: after a reload, or Back from the flower, they can be seen and saved from here.
+  const waits = useMemo(() => (stage === "intro" ? unsaved(!!family.page) : []), [stage, family.page]);
   const isFirst = (s: string) => [t.first, t.firstOther, t.head.first, t.head.firstOther, t.check.first].includes(s);
 
   const change = (patch: Partial<PlaySettings>) => setKept((s) => {
@@ -252,6 +254,14 @@ export function Play() {
     setLit(SHOW_LIT);
     window.scrollTo(0, 0);
     later(0, () => document.getElementById("play-start")?.focus({ preventScroll: true }));
+  }
+  /** The flower of a round that nobody has saved yet, once more, with its Save. */
+  function seeAgain(s: SessionJson) {
+    clear(itemsOf(s), "result");
+    window.scrollTo(0, 0);
+    setSession(s);
+    setComfort(s.comfort ?? null);
+    aloud(...resultAloud(t, s));
   }
   /** A usual round instead of a check: the address stops asking for one, here and on the first screen that Back returns to. */
   const usualAddress = () => history.replaceState(history.state, "", location.pathname);
@@ -529,6 +539,7 @@ export function Play() {
                       <Button id="play-start" size="xl" variant="flame" className="min-w-32 max-sm:px-5 sm:min-w-44" onClick={begin}>{checking ? t.check.start : t.start}</Button>
                       <HearIt t={t} talking={talking} onHear={hear} className="max-sm:px-4" />
                     </div>
+                    {waits.length > 0 && <p id="play-unsaved" className="m-0 mt-5 flex flex-wrap items-center gap-x-4 gap-y-2.5 text-[17px] leading-normal"><span>{t.unsaved(waits.length)}</span><Button id="play-last" variant="night" className="h-12" onClick={() => seeAgain(waits[0])}>{t.see}</Button></p>}
                     {!waiting && (
                       <fieldset id="play-side" aria-describedby="side-b" className="m-0 mt-5 border-0 p-0 sm:mt-6">
                         <legend className="mb-1.5 p-0 text-[17px]">{t.sideH}</legend>

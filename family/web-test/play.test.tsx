@@ -159,14 +159,14 @@ describe("a round in the browser", () => {
     expect(paused().textContent).toContain("Find the whole cups. Leave the rest.");
   });
 
-  it("puts another round first after the sentence, with the five things to choose from, and keeps what was played on the table", async () => {
+  it("asks to keep it right after the sentence, then offers another round with the five things to choose from, and keeps what was played on the table", async () => {
     await round();
     fireEvent.click(within(table()).getAllByRole("button", { name: "Whole" })[0]);
     await click("play-end");
     await act(async () => { vi.advanceTimersByTime(300); });
     await click("comfort-fine");
     const order = [...document.querySelectorAll("#result-h, #play-again, #play-things, #save, #play-share")].map((e) => e.id);
-    expect(order).toEqual(["result-h", "play-again", "play-things", "save", "play-share"]);
+    expect(order).toEqual(["result-h", "save", "play-again", "play-things", "play-share"]);
     expect(document.getElementById("petals-say")!.textContent).toBe("A petal for each one found. The dashed ones are still waiting.");
     fireEvent.click(within(document.getElementById("play-things")!).getByRole("radio", { name: "Teacups" }));
     expect(table().dataset.theme).toBe("lamps");

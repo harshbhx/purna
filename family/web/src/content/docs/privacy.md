@@ -81,7 +81,7 @@ The site uses no cookies. Your browser keeps a few things so the page works:
 | What a round needs to work without the internet: Purna's own pages, pictures and voice. Nothing about you | You clear this site's data in your browser |
 | For a therapist: the links families sent, the name each family chose, and the name the therapist gave. Never a round or a result | They press **Forget everyone on this device**, or take someone off the list |
 
-**A round in the browser** (/play) runs on your device. What you play is kept for that tab only, and nothing is sent to us, unless you press **Save** or let someone watch along. When you press **Save**, that one round goes to your family's page. Without the internet it waits on this device, and goes there as soon as it can. If this device already has a family's page, /play also asks us for it, to see the name, the level reached and any round the therapist chose.
+**A round in the browser** (/play) runs on your device. What you play is kept for that tab only, and nothing is sent to us, unless you press **Save** or let someone watch along. When you press **Save**, that round goes to your family's page, together with any you played before it in the same tab and haven't saved yet. The page says so above the button. Without the internet it waits on this device, and goes there as soon as it can. If this device already has a family's page, /play also asks us for it, to see the name, the level reached and any round the therapist chose.
 
 A reminder, a downloaded file and a picture of the flower are all made on your device. We don't know about them.
 
