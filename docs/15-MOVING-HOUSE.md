@@ -19,13 +19,37 @@ cd family && npm run brand                                # the share pictures a
 npm run typecheck && npm test && npm run test:web && npm run build
 ```
 
+`npm run brand` doesn't print everything. The sheets on paper, the page for partners, the testers' kit, the IT answers and the pilot's papers each have a command of their own, at the top of their file in `scripts/papers` (`on-paper.print.ts`, `one-page.print.ts`, `testers.print.ts`, `it-answers.ts`, `pilot/print.ts`), and `npm run test:web` names every one that still says the old address.
+
 Open a pull request and merge it. Cloudflare builds `main` by itself and connects the new address to the same Worker.
 
 ## After
 
 - Open the new address, play a round and save it.
-- **Leave the old addresses on.** `purna.byharsh.cv` and `purna.dualmindlab.tech` answer from the same Worker, so sent links, therapists' links and Lenses already installed keep working. A family's key is kept by the browser *for one address*, so sending people from the old one to the new one would lock them out of their own page. Each page tells search engines which address is the real one (`rel="canonical"`), so there is no need to.
-- Google Search Console: add the new address, send `/sitemap.xml`, and use *Change of address*.
+- **Leave the old addresses on.** `purna.byharsh.cv` and `purna.dualmindlab.tech` answer from the same Worker, so sent links, therapists' links and Lenses already installed keep working. A family's key is kept by the browser *for one address*, so nobody is ever sent on from a page that keeps something: `/family`, `/play`, `/join`, `/doctor`, `/along` and `/xr`. Pages that are only read are sent on, for search engines: the next part.
+- Search engines: the next part.
 - GitHub: the website field and the social preview picture of the repository (`docs/img/social-preview.jpg`).
 - Email: make `hello@` on the new domain (Cloudflare Email Routing is free), then change `CONTACT` in `facts.ts`.
 - The Lens: `Assets/Scripts` has the address for new builds. Build and publish it again when it suits; the old address keeps answering.
+
+## Search engines
+
+Google knows a site by its address, so a new address starts from nothing unless the old one hands over. Naming the new one in every page (`rel="canonical"`) is a hint. Handing over takes a permanent redirect: *Change of address* in Search Console is [for sites that already have one](https://support.google.com/webmasters/answer/9370220), and looks for it on the old home page and a few others before it takes the move. So the pages that are only read send people on, and the pages that keep something stay where they are. It's easiest before the first family has saved a page at the old address: after that, whoever comes in by the old home page lands on the new one, which doesn't know them. Their page is still at purna.byharsh.cv/family, and an invite from there brings it over.
+
+In this order, about an hour:
+
+1. **Before the move.** [Search Console](https://search.google.com/search-console), *Add property*, *Domain*: `purna.byharsh.cv`, then `purna.dualmindlab.tech`, then `purna.tech` (that one covers `www` too). Each asks for a line of text: in Cloudflare, that domain, *DNS*, *Add record*, type TXT, paste, save. Then *Verify*. All three with the same Google account.
+2. **The move**, as above. The canonical addresses, the sitemap, the versions in Hindi and Gujarati, the share pictures and the data for search engines all come from `SITE`, so they change with it.
+3. **The redirect.** Cloudflare, the domain `byharsh.cv`, *Rules*, *Create rule*, *Redirect Rule*. Name: *Pages to read have moved*. *Custom filter expression*, *Edit expression*:
+
+   ```
+   (http.host eq "purna.byharsh.cv" and (http.request.uri.path in {"/" "/hi" "/gu" "/hi/for-families" "/gu/for-families" "/for-families" "/for-therapists" "/science" "/devices" "/about" "/updates" "/brand" "/results" "/pilot" "/trust" "/partners" "/paper" "/testers" "/look" "/words" "/guides" "/docs"} or starts_with(http.request.uri.path, "/guides/") or starts_with(http.request.uri.path, "/docs/")))
+   ```
+
+   Then: *Dynamic*, `concat("https://purna.tech", http.request.uri.path)`, *301*, *Preserve query string* on. *Deploy*. The free plan has room for ten such rules.
+4. **Look.** Open purna.byharsh.cv: the address changes to purna.tech. Open purna.byharsh.cv/family: it doesn't. If the first one doesn't change, the rule isn't reached: stop here, and leave the rest.
+5. **Search Console, purna.tech:** *Sitemaps*, `https://purna.tech/sitemap.xml`, *Submit*. Then paste the home page, `/paper`, `/for-families` and `/hi` into the bar at the top, one after the other, and press *Request indexing*.
+6. **Search Console, purna.byharsh.cv:** *Settings*, *Change of address*, `purna.tech`, *Validate and update*. The same for `purna.dualmindlab.tech` once it has the same rule. Google asks to keep the redirects for 180 days at least, and [for as long as possible](https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes).
+7. **[Bing Webmaster Tools](https://www.bing.com/webmasters):** sign in with the same Google account, *Import*, pick purna.tech. The sitemap comes with it. Bing's own tool for moving a site is gone, says Microsoft's forum; the redirect has to do it.
+
+Then, in a chat with yourself, send purna.tech, purna.tech/play, purna.tech/hi and one guide. WhatsApp shows each with a picture, a name and a line. It remembers what it saw at an address, so check a new one first.
