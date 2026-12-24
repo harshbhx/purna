@@ -172,6 +172,8 @@ describe("the risks", () => {
     expect(PLAY_EN.care).toMatch(/sit with you/);
     expect(EN.notDiagnosis).toMatch(/not a diagnosis/);
     expect(EN.rounds.why.more("Papa")).toMatch(/daily life/);
+    expect(EN.rounds.why.less("Papa")).toMatch(/this week, even if it looks like tiredness\..*suddenly.*emergency number now/);
+    expect(EN.rounds.why.same("Papa")).toMatch(/only at the side they miss\..*other side too, call your local emergency number now/);
     expect(EN.week.each).toMatch(/[Rr]esting days are fine/);
     expect(EN.family.remindB).toMatch(/never messages you/);
     expect(EN.steps.invite).toMatch(/[Ii]nvite/);
@@ -188,6 +190,7 @@ describe("the risks", () => {
     ["dizzy offers no other round", "family/web/src/components/purna/play/result.tsx", /comfort !== "dizzy" && <Button id="play-again"/],
     ["and suggests an easy one next", "Assets/Scripts/Core/Next.ts", /comfort === "dizzy"\) \{\s*return \{ preset: "easy"/],
     ["and shows on the therapist's list", "family/web/src/lib/clinic.ts", /comfort === "dizzy"\) return \{ kind: "dizzy"/],
+    ["both sides are watched for a sudden drop, the side they notice first", "family/web/src/lib/clinic.ts", /missingOther\(sessions\)\) return[\s\S]{0,400}missingMore\(sessions\)\) return/],
     ["the side stands next to Start", "family/web/src/pages/Play.tsx", /id="play-start"[\s\S]{0,400}id="play-side"/],
     ["the therapist's page says the wrong side may be set", "family/web/src/lib/findings.ts", /id: "opposite"[\s\S]{0,400}wrong side/i],
     ["and suggests checking the visual field", "family/web/src/lib/findings.ts", /visual field/],

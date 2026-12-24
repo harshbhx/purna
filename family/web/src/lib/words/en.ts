@@ -102,9 +102,9 @@ export const EN = {
     alone: (a: number, aOf: number, b: number, bOf: number, k: number) => `Without a hint: ${a} of ${aOf} in the first ${DAYS[k]} rounds, ${b} of ${bOf} in the last ${DAYS[k]}.`,
     why: {
       all: () => "Rounds this good can’t show a change. A harder level can, if the therapist agrees.",
-      same: (name: string) => `${name}’s rounds go up and down by themselves, so Purna waits until it’s clear.`,
+      same: (name: string) => `${name}’s rounds go up and down by themselves, so Purna waits until it’s clear. This looks only at the side they miss. If they suddenly miss things on the other side too, call your local emergency number now.`,
       more: (name: string) => `That’s more than ${name}’s usual ups and downs. It doesn’t say anything yet about daily life.`,
-      less: (name: string) => `That’s more than ${name}’s usual ups and downs. Being tired can do that. If it goes on, tell the therapist. If it came on suddenly, call their doctor.`,
+      less: (name: string) => `That’s more than ${name}’s usual ups and downs. Tell their doctor or therapist this week, even if it looks like tiredness. If it came on suddenly, or anything else is new, call your local emergency number now: it can be a stroke.`,
     },
     mixed: "Only rounds at the same level are compared.",
     chart: "Found in each round", missed: (side: "L" | "R") => `${side === "R" ? "Right" : "Left"}, the side they miss`,

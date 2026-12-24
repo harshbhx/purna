@@ -103,9 +103,9 @@ export const family: Dict = {
     alone: (a, aOf, b, bOf, k) => `Sin pistas: ${a} de ${aOf} en las primeras ${DAYS[k]} rondas, ${b} de ${bOf} en las últimas ${DAYS[k]}.`,
     why: {
       all: () => "Cuando todo sale tan bien, no se puede ver un cambio. Con un nivel más difícil sí, si su terapeuta está de acuerdo.",
-      same: (name) => `Las rondas de ${name} suben y bajan por sí solas, así que Purna espera hasta que esté claro.`,
+      same: (name) => `Las rondas de ${name} suben y bajan por sí solas, así que Purna espera hasta que esté claro. Aquí solo se mira el lado que se le escapa. Si de repente se le escapan cosas también en el otro lado, llama ya al número de emergencias de tu país.`,
       more: (name) => `Es más que los altibajos normales de ${name}. Todavía no dice nada de su vida diaria.`,
-      less: (name) => `Es más que los altibajos normales de ${name}. El cansancio puede causarlo. Si sigue así, díselo a su terapeuta. Si empezó de repente, llama a su médico.`,
+      less: (name) => `Es más que los altibajos normales de ${name}. Díselo esta semana a su médico o a su terapeuta, aunque parezca cansancio. Si empezó de repente, o hay cualquier otra cosa nueva, llama ya al número de emergencias de tu país: puede ser un ictus.`,
     },
     mixed: "Solo se comparan rondas del mismo nivel.",
     chart: "Lo que encontró en cada ronda", missed: (s) => `${side(s, "Izquierda", "Derecha")}, el lado que se le escapa`,

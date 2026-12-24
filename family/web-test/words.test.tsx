@@ -109,6 +109,8 @@ const said = (o: unknown, at = ""): [string, string][] => {
 /** Words that are the same in more than one language, and names. */
 const SAME = /^(Purna|Menu|Meta .*|Snap SPECS|Samsung Galaxy.XR|Tablet|Code|Pause|Papa|WhatsApp|E-?mail|Notes|Source|Contact|Message|Exemple|Total|Normal|100%|\d+)$/;
 
+/** The emergency number, as each language says it. */
+const NUMBER = { es: /número de emergencias/, fr: /numéro d’urgence/, pt: /número de emergência/, hi: /इमरजेंसी नंबर/, gu: /ઇમરજન્સી નંબર/ };
 const PROMISE = { es: /no un producto sanitario/, fr: /pas un dispositif médical/, pt: /não um dispositivo médico/, hi: /मेडिकल डिवाइस नहीं/, gu: /મેડિકલ ડિવાઇસ નથી/ };
 
 describe.each(LANGS.filter((l) => l.code !== "en").map((l) => [l.english, l.code as "es"]))("%s", (_name, l) => {
@@ -135,6 +137,8 @@ describe.each(LANGS.filter((l) => l.code !== "en").map((l) => [l.english, l.code
     expect(text.hero.honest).toMatch(PROMISE[l]);
     expect(text.footer.line).toMatch(PROMISE[l]);
     expect(text.footer.emergency.length).toBeGreaterThan(30);
+    // Finding less, and no clear change on the side they miss: either can hide a new stroke.
+    for (const why of ["less", "same"] as const) expect(STRINGS[l].rounds.why[why]("Ana"), why).toMatch(NUMBER[l]);
     expect(text.people.body({ emails: 200, countries: 26, repliers: 29, changes: 19 })).toMatch(/200[\s\S]*29[\s\S]*19/);
   });
 

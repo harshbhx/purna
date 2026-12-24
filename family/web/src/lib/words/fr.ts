@@ -109,9 +109,9 @@ export const family: Dict = {
     alone: (a, aOf, b, bOf, k) => `Sans indice : ${a} sur ${aOf} dans les ${WORDS[k]} premières séances, ${b} sur ${bOf} dans les ${WORDS[k]} dernières.`,
     why: {
       all: () => "Quand tout est trouvé, aucun changement ne peut se voir. Avec un niveau plus difficile, oui, si le thérapeute est d’accord.",
-      same: (name) => `Les séances ${de(name)} varient d’elles-mêmes d’une fois à l’autre : Purna attend que ce soit clair.`,
+      same: (name) => `Les séances ${de(name)} varient d’elles-mêmes d’une fois à l’autre : Purna attend que ce soit clair. Ici, on ne regarde que le côté oublié. Si des choses sont soudain oubliées de l’autre côté aussi, appelez tout de suite le numéro d’urgence de votre pays.`,
       more: (name) => `C’est plus que les hauts et les bas habituels ${de(name)}. Cela ne dit encore rien de la vie de tous les jours.`,
-      less: (name) => `C’est plus que les hauts et les bas habituels ${de(name)}. La fatigue peut suffire. Si cela dure, parlez-en au thérapeute. Si c’est venu d’un coup, appelez son médecin.`,
+      less: (name) => `C’est plus que les hauts et les bas habituels ${de(name)}. Parlez-en cette semaine à son médecin ou à son thérapeute, même si cela ressemble à de la fatigue. Si c’est venu d’un coup, ou s’il y a autre chose de nouveau, appelez tout de suite le numéro d’urgence de votre pays : cela peut être un AVC.`,
     },
     mixed: "Seules les séances du même niveau sont comparées.",
     chart: "Trouvés à chaque séance", missed: (s) => `${side(s, "Gauche", "Droite")}, le côté oublié`,

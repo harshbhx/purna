@@ -1,6 +1,6 @@
 // The therapist's own list of people (lib/clinic.ts) and the timing of a search (lib/search-time.ts).
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { daysBetween, exampleToday, keyIn, mark, missingMore, readPeople, remember, savePeople, signalOf, type ExampleClinic, type Person } from "@/lib/clinic";
+import { daysBetween, exampleToday, keyIn, mark, missingMore, missingOther, readPeople, remember, savePeople, signalOf, type ExampleClinic, type Person } from "@/lib/clinic";
 import { momentWords, searchTime } from "@/lib/search-time";
 import type { SessionJson } from "@/lib/types";
 import demoJson from "../web/public/demo/sessions.json";
@@ -88,6 +88,19 @@ describe("the signal beside a name", () => {
     expect(missingMore([2, 3, 2, 5, 1, 5, 2, 6, 1, 5, 2].map((n, i) => left(n, 1 + i)))).toBe(false);              // it always jumps about
     expect(missingMore([low[0], low[1], ...[2, 2, 3].map((n) => ({ ...left(n, 2), sessionId: `again${n}` })), ...usual.slice(0, 5)].slice(0, 5))).toBe(false);   // many rounds on two days are two days
     expect(missingMore([...low, ...usual].map((s) => ({ ...s, settings: { ...s.settings, check: "A" as const } })))).toBe(false);
+  });
+
+  it("watches the side they usually notice as well, and says that before anything else", () => {
+    // Four or five of six on the left, as ever; on the right everything, until three days ago.
+    const both = (l: number, r: number, days: number): SessionJson => { const s = left(l, days); return { ...s, near: { ...s.near, rightHits: r, rightTotal: 6 } }; };
+    const usual = [5, 4, 5, 4, 5, 5, 4, 5].map((n, i) => both(n, 6, 4 + i)), now = [3, 4, 3].map((n, i) => both(5, n, 1 + i));
+    const mirrored = (ss: SessionJson[]) => ss.map((s): SessionJson => ({ ...s, settings: { ...s.settings, side: "R" }, near: { ...s.near, leftHits: s.near.rightHits, rightHits: s.near.leftHits } }));
+    expect([missingMore([...now, ...usual]), missingOther([...now, ...usual])]).toEqual([false, true]);
+    expect(say([...now, ...usual])).toBe("Suddenly missing more on the right too");
+    expect(say(mirrored([...now, ...usual]))).toBe("Suddenly missing more on the left too");
+    expect(say([{ ...now[0], comfort: "dizzy" }, ...now.slice(1), ...usual])).toBe("Suddenly missing more on the right too");
+    expect(missingOther([now[0], ...usual])).toBe(false);                                                          // one bad day is only that
+    expect(missingOther(usual)).toBe(false);
   });
 
   it("counts days on the calendar, not hours", () => {

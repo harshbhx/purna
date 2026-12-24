@@ -86,6 +86,12 @@ describe("whoever downloads the file can work it out again", () => {
     expect([up.flat().filter(Boolean).length, up.filter((u) => u.some(Boolean)).length, up.filter((u) => u.slice(8).some(Boolean)).length]).toEqual([looks, ever, since[11]]);
   });
 
+  it("gives as many false alarms on their other side as the help page says", { timeout: 60_000 }, () => {
+    const right = Array.from({ length: FAMILIES }, (_, f) => of("nothing changes").slice(f * ROUNDS, (f + 1) * ROUNDS).map((r) => ({ at: new Date(2026, 0, n(r, "round")!, 9).toISOString(), kind: r[col("level")], value: n(r, "found_right")! / n(r, "whole_right")! })));
+    const ever = right.filter((p) => Array.from({ length: ROUNDS - 4 }, (_, i) => lowerLately(p.slice(0, i + 5))).some(Boolean)).length;
+    expect(readFileSync(join(process.cwd(), "web/src/content/docs/measures.md"), "utf8")).toContain(`${Math.round((ever / FAMILIES) * 100)} in 100 had that line at least once in ${ROUNDS} rounds`);
+  });
+
   it("gives the same differences between two checks", () => {
     const two = of("two checks"), counts = Array.from({ length: 11 }, () => 0);
     for (let i = 0; i < two.length; i += 2) { expect([two[i][3], two[i + 1][4]]).toEqual([two[i + 1][3], "2"]); counts[Math.abs(n(two[i + 1], "found_left")! - n(two[i], "found_left")!)]++; }
