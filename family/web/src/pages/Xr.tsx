@@ -321,7 +321,7 @@ export function Xr() {
         {stage === "feel" && <Feel t={t} comfort={comfort} onFelt={answered} onSee={() => setStage("result")} />}
 
         {stage === "result" && session && (
-          <Result session={session} comfort={comfort} step={waiting ? null : stepAfter(kept.level, readPlayed(), family.page?.sessions)} lang={lang} known={family.page?.patient.name} calm={calm} checkBefore={lastCheck}
+          <Result session={session} comfort={comfort} step={waiting ? null : stepAfter(kept.level, readPlayed(), family.page?.sessions)} lang={lang} known={family.page?.patient.name} calm={calm} checkBefore={lastCheck} onTried={family.giveBack}
             onAgain={() => { setStage("start"); void start(); }} missed={missed} replay={() => setAgain((n) => n + 1)}
             table={session.settings.feedback === "simple" ? null : <div id="xr-replay"><SearchOnTable session={session} playKey={again} className="rounded-3xl md:rounded-[40px]" /></div>} />
         )}

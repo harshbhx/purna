@@ -125,6 +125,7 @@ export const family: Dict = {
     wentH: "Comment ça s’est passé", what: "Ce que cela veut dire (en anglais)",
     send: "Envoyer la fleur", line: (name) => `La fleur ${de(name)}, après une séance d’entraînement.`, sent: "Enregistrée en image.",
     details: "Détails pour le thérapeute (en anglais)", earlier: "Séance précédente", later: "Séance suivante",
+    drop: "Effacer cette séance", dropB: "Elle disparaît pour tous ceux qui voient cette page, le thérapeute aussi. C’est définitif.", dropNo: "Elle n’a pas pu être effacée. Vérifiez votre connexion et réessayez.",
   },
 
   // The therapist
@@ -261,6 +262,7 @@ export const play: PlayText = {
   saveTo: (n) => `L’enregistrer sur la page ${de(n)}`, saved: (n) => `Elle est sur la page ${de(n)}.`, kept: (n) => (n ? `Gardé sur cet appareil pour l’instant. Ce sera sur la page ${de(n)} quand la connexion reviendra.` : "Gardé sur cet appareil pour l’instant. Ce sera sur la page de la famille quand la connexion reviendra."), open: "Ouvrir la page", saveFail: "Rien n’a été enregistré. Vérifiez votre connexion et réessayez.",
   only: "Seulement sur cet appareil", onlyB: "Créez une page sur cet appareil et nulle part ailleurs. Rien n’est envoyé, personne ne peut l’ouvrir ailleurs et, si les données de ce navigateur sont effacées, elle est perdue.", onlyNo: "Ce navigateur ne garde rien. Ouvrez Purna dans une fenêtre ordinaire, ou désactivez « Seulement sur cet appareil ».",
   unsaved: (n) => (n === 1 ? "Une séance n’est pas encore enregistrée." : `${n} séances ne sont pas encore enregistrées.`),
+  whose: (n) => `C’est la séance ${de(n)} ?`, trying: "Non, c’était juste un essai", leftOut: (n) => `Elle n’ira pas sur la page ${de(n)}.`,
 };
 
 /** Suivre une séance en direct. */

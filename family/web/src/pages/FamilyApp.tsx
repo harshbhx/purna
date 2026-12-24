@@ -79,7 +79,7 @@ export function FamilyApp({ me, demo, familyKey, place, go, full, onReload, onSi
         </Frame>
         {open && (
           <RoundSheet c={open} earlier={me.sessions[at + 1]?.id} later={me.sessions[at - 1]?.id} onGo={(id) => go(placeHash({ demo, tab: "rounds", round: id }))}
-            onClose={close} onClosed={() => refocus(open.id)} />
+            onClose={close} onClosed={() => refocus(open.id)} onGone={() => { close(); void onReload().then(() => document.getElementById("tab-h")?.focus({ preventScroll: true })); }} />
         )}
       </AppCtx.Provider>
     </LangContext.Provider>

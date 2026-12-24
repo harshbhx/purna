@@ -119,6 +119,7 @@ export const family: Dict = {
     wentH: "Cómo fue", what: "Qué significa cada cosa",
     send: "Enviar la flor", line: (name) => `La flor de ${name}, de una ronda de práctica.`, sent: "Guardada como imagen.",
     details: "Detalles para su terapeuta", earlier: "Ronda anterior", later: "Ronda siguiente",
+    drop: "Borrar esta ronda", dropB: "Se borra para todos los que ven esta página, también para el terapeuta. No se puede deshacer.", dropNo: "No se pudo borrar. Revisa tu conexión e inténtalo de nuevo.",
   },
 
   // The therapist
@@ -257,6 +258,7 @@ export const play: PlayText = {
   saveTo: (n) => `Guardar en la página de ${n}`, saved: (n) => `Ya está en la página de ${n}.`, kept: (n) => (n ? `Por ahora se queda en este dispositivo. Irá a la página de ${n} cuando vuelvas a tener conexión.` : "Por ahora se queda en este dispositivo. Irá a la página de la familia cuando vuelvas a tener conexión."), open: "Abrir la página", saveFail: "No se guardó. Revisa tu conexión e inténtalo de nuevo.",
   only: "Solo en este dispositivo", onlyB: "Crea una página solo en este dispositivo. No se envía nada, nadie puede abrirla en otro lugar y, si se borran los datos de este navegador, se pierde.", onlyNo: "Este navegador no guarda nada. Abre Purna en una ventana normal o desactiva «Solo en este dispositivo».",
   unsaved: (n) => (n === 1 ? "Hay una ronda sin guardar." : `Hay ${n} rondas sin guardar.`),
+  whose: (n) => `¿Esta ronda es de ${n}?`, trying: "No, solo estaba probando", leftOut: (n) => `No se guarda en la página de ${n}.`,
 };
 
 /** Seguir una ronda en directo. */

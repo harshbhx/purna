@@ -81,7 +81,7 @@ The site uses no cookies. Your browser keeps a few things so the page works:
 | What a round needs to work without the internet: Purna's own pages, pictures and voice. Nothing about you | You clear this site's data in your browser |
 | For a therapist: the links families sent, the name each family chose, and the name the therapist gave. Never a round or a result | They press **Forget everyone on this device**, or take someone off the list |
 
-**A round in the browser** (/play) runs on your device. What you play is kept for that tab only, and nothing is sent to us, unless you press **Save** or let someone watch along. When you press **Save**, that round goes to your family's page, together with any you played before it in the same tab and haven't saved yet. The page says so above the button. Without the internet it waits on this device, and goes there as soon as it can. If this device already has a family's page, /play also asks us for it, to see the name, the level reached and any round the therapist chose.
+**A round in the browser** (/play) runs on your device. What you play is kept for that tab only, and nothing is sent to us, unless you press **Save** or let someone watch along. When you press **Save**, that round goes to your family's page, together with any you played before it in the same tab and haven't saved yet. The page says so above the button, and you can leave those out. Without the internet it waits on this device, and goes there as soon as it can. If this device already has a family's page, /play also asks us for it, to see the name, the level reached and any round the therapist chose.
 
 A reminder, a downloaded file and a picture of the flower are all made on your device. We don't know about them.
 
@@ -109,7 +109,7 @@ Purna runs on Cloudflare (Workers and the D1 database). Requests are handled on 
 |---|---|
 | Rounds from glasses that are never linked to a page | 30 days, then deleted automatically |
 | What you deleted, in Cloudflare's own history of the database | 30 days at most |
-| A family's rounds, notes and what you noticed | Until the family presses **Delete everything** |
+| A family's rounds, notes and what you noticed | Until the family presses **Delete everything**, or **Delete this round** for one of them |
 | Therapist links | They stop working on the day you chose, three months away at most, or when you stop them. Their records are deleted 30 days after the day they were due to end |
 | Codes that link the glasses | 72 hours |
 | The fingerprint of the key to a round that somebody watches along | Until you stop sharing, or two hours |
@@ -132,7 +132,7 @@ You have them wherever you live. In India they come from the Digital Personal Da
 
 - **See it, and take it with you.** It's all on your family's page, and **Download the whole page** there gives you one file.
 - **Correct it.** Ask us, or delete it and start again.
-- **Delete it.** At once, with **Delete everything**.
+- **Delete it.** At once: one round with **Delete this round**, at the foot of its own page, or all of it with **Delete everything**.
 - **Take back your yes.** Stop any link, turn **Share with family** off on the glasses, or delete everything. To leave the email list, press **Undo** after joining, or write to us.
 - **Name someone** to do this for you if you no longer can.
 - **Ask us anything,** or ask for a copy: [harshbhx@gmail.com](mailto:harshbhx@gmail.com?subject=Privacy). We'll reply within 30 days, and usually much sooner. We may need to make sure the page is yours.

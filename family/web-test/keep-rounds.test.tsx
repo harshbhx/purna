@@ -1,9 +1,10 @@
-// No round is lost without a word (lib/session, components/purna/play/save-card.tsx): Save comes before another round, it keeps
-// the ones before it too, and after a reload the first screen still knows them.
+// No round is lost without a word, and none goes on somebody's page that wasn't theirs (lib/session,
+// components/purna/play/save-card.tsx): Save comes before another round, it keeps the ones before it too, after a reload the
+// first screen still knows them, and the card asks whose round it was.
 import { act, cleanup, fireEvent, render, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SiteProvider } from "@/components/site/site";
-import { clearKey } from "@/lib/api";
+import { clearKey, setKey } from "@/lib/api";
 import { keepSettings, USUAL } from "@/lib/play-settings";
 import { savePlayed, unsaved } from "@/lib/session";
 import type { SessionJson } from "@/lib/types";
@@ -119,5 +120,67 @@ describe("rounds nobody has saved yet", () => {
   it("are never pushed out by newer ones", () => {
     for (let i = 0; i < 12; i++) savePlayed({ ...demo[0], sessionId: `s${i}` }, false);
     expect(unsaved(true).map((s) => s.sessionId)).toEqual(Array.from({ length: 12 }, (_, i) => `s${11 - i}`));
+  });
+});
+
+describe("whose round it was", () => {
+  const plan = { preset: "standard", hintDelayS: 4, setAt: "2026-12-22T09:00:00.000Z", side: "R" };
+  const page = (more: object = {}) => ({ "GET /me": () => json({ patient: { name: "Ramesh" }, sessions: [], notes: [], shares: [], plan: null, ...more }) });
+  const known = async (more?: object) => { setKey(KEY); const came = server(page(more)); await open(); await waitFor(() => expect(came).toHaveLength(1)); return came; };
+  const text = (i: string) => id(i)?.textContent;
+
+  it("is asked before it goes on a page that's there already, and a try stays off it, out of the level, and can still be saved", async () => {
+    const came = await known();
+    await play(8);
+    expect(text("save-whose")).toBe("Was this Ramesh’s round?");
+    await click("save-not");
+    expect([id("save-whose"), id("save-not"), text("save-out")]).toEqual([null, null, "It stays off Ramesh’s page."]);
+    expect(document.activeElement!.id).toBe("save-out");
+    expect([played(), unsaved(true)]).toEqual([[], []]);
+    expect(came).toHaveLength(1);                                        // nothing was sent
+    await save();                                                        // it was his after all
+    expect(came[1][0]).toBe("POST /me/import");
+  });
+
+  it("isn't asked where the page is only being made: they've just typed the name", async () => {
+    server();
+    await open();
+    await play(1);
+    expect([id("save-whose"), id("save-not")]).toEqual([null, null]);
+    await save();
+    await play(1);
+    expect(text("save-whose")).toBe("Was this Ramesh’s round?");
+  });
+
+  it("a try leaves the round before it, which is asked about next", async () => {
+    const came = await known();
+    await play(1);
+    await play(2);
+    const [his] = played().slice(1);
+    await click("save-not");
+    expect([text("save-h"), id("save-also"), text("save-whose")]).toEqual(["One round isn’t saved yet.", null, "Was this Ramesh’s round?"]);
+    expect(document.activeElement!.id).toBe("save-h");
+    await save();
+    expect(came.slice(1)).toEqual([["POST /me/import", his.sessionId]]);
+  });
+
+  it("the ones before it can be left out, and aren't asked about again", async () => {
+    const came = await known();
+    await play(1);
+    await play(2);
+    const [his] = played();
+    await act(async () => { fireEvent.click(id("save-also")!.querySelector("[role=switch]")!); });
+    await save();
+    expect(came.slice(1)).toEqual([["POST /me/import", his.sessionId]]);
+    expect([played().map((s) => s.sessionId), unsaved(true)]).toEqual([[his.sessionId], []]);
+  });
+
+  it("a round the therapist chose goes on waiting after somebody else tried it", async () => {
+    await known({ plan });
+    await play(1);
+    expect(id("play-table")!.dataset.side).toBe("R");
+    await click("save-not");
+    await play(1);
+    expect(played()[0].settings).toMatchObject({ preset: "standard", side: "R" });
   });
 });

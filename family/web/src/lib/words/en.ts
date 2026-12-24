@@ -118,6 +118,7 @@ export const EN = {
     wentH: "How it went", what: "What these mean",
     send: "Send the flower", line: (name: string) => `${name}’s flower from a round of practice.`, sent: "Saved as a picture.",
     details: "Details for the therapist", earlier: "Earlier round", later: "Later round",
+    drop: "Delete this round", dropB: "It will be gone for everyone, the therapist too. This can’t be undone.", dropNo: "That didn’t work. Check your connection and try again.",
   },
 
   // The therapist
@@ -237,6 +238,7 @@ export const PLAY_EN: PlayText = {
   saveTo: (n) => `Save it on ${n}’s page`, saved: (n) => `It’s on ${n}’s page.`, kept: (n) => (n ? `Kept on this device for now. It goes to ${n}’s page when you’re back online.` : "Kept on this device for now. It goes to the family’s page when you’re back online."), open: "Open the page", saveFail: "That didn’t save. Check your connection and try again.",
   only: "Only on this device", onlyB: "Make a page on this device alone. Nothing is sent, nobody can open it anywhere else, and if this browser is cleared, it’s gone.", onlyNo: "This browser won’t keep anything. Open Purna in an ordinary window, or switch off “Only on this device”.",
   unsaved: (n) => (n === 1 ? "One round isn’t saved yet." : `${n} rounds aren’t saved yet.`),
+  whose: (n) => `Was this ${n}’s round?`, trying: "No, I was trying it", leftOut: (n) => `It stays off ${n}’s page.`,
 };
 
 /** Watching a round along. */

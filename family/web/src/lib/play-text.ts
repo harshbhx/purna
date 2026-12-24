@@ -51,6 +51,8 @@ export interface PlayText {
   /** Rounds of this visit that nobody has saved: on the first screen, and over the card that saves them when the newest one has
    *  nothing to keep. */
   unsaved: (n: number) => string;
+  /** Whose round it was, before it goes on somebody's page: the question, the answer that keeps it off, and what that comes to. */
+  whose: (name: string) => string; trying: string; leftOut: (name: string) => string;
 }
 
 /** Words, one sentence at a time. */

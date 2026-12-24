@@ -243,6 +243,34 @@ describe("Tabs and rounds", () => {
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Rounds");
   });
 
+  it("one round can be deleted, after a second thought, and the page goes on without it", async () => {
+    const [newest, ...rest] = rounds, here = () => [...document.querySelectorAll("#garden .session-card")].map((a) => a.getAttribute("data-round"));
+    let up = false, gone = false;
+    const calls = fakeServer(() => meOf(gone ? rest : rounds), rounds, { [`DELETE /me/sessions/${newest.sessionId}`]: () => { if (!up) return refusal("x", 500); gone = true; return new Response(null, { status: 204 }); } });
+    const asked = () => calls.filter((c) => c.method === "DELETE").map((c) => c.auth);
+    render(<Family />);
+    await opened();
+    await press(tabLink("Rounds"));
+    await press(document.querySelector<HTMLElement>(`[data-round="${newest.sessionId}"]`)!);
+    const sheet = await screen.findByRole("dialog"), button = (name: string) => within(sheet).getByRole("button", { name });
+    fireEvent.click(button("Delete this round"));
+    expect(document.activeElement!.textContent).toBe("It will be gone for everyone, the therapist too. This can’t be undone.");
+    fireEvent.click(button("Cancel"));
+    expect(document.activeElement).toBe(button("Delete this round"));
+    fireEvent.click(button("Delete this round"));
+    expect(asked()).toEqual([]);
+    fireEvent.click(button("Delete this round"));                       // and now it's meant
+    expect((await within(sheet).findByRole("alert")).textContent).toBe("That didn’t work. Check your connection and try again.");
+    expect(here()).toContain(newest.sessionId);
+    up = true;
+    await press(button("Delete this round"));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(here()).toEqual(rest.map((s) => s.sessionId).reverse()));
+    expect(asked()).toEqual([`Bearer ${KEY}`, `Bearer ${KEY}`]);
+    expect(location.hash).toBe("#rounds");
+    await waitFor(() => expect(document.activeElement!.id).toBe("tab-h"));
+  });
+
   it("a search that won't load says so and can be asked for again", async () => {
     const path = `GET /me/sessions/${rounds[0].sessionId}`;
     let up = false;
