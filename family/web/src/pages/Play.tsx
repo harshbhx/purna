@@ -47,6 +47,7 @@ import { nameOfItem, PLAY, sentences } from "@/lib/play-text";
 import { checkBefore, tableNext } from "@/lib/checks";
 import { addActive, pastDrift, readActive, recordOf, setTable } from "@/lib/round";
 import { lesson, shapeNow, SHOW, SHOW_LIT } from "@/lib/show-table";
+import { secondFinger } from "@/lib/second-finger";
 import { readPlayed, savePlayed, toCard, unfelt, unsaved } from "@/lib/session";
 import { feelAloud, resultAloud } from "@/lib/spoken";
 import { asksForCheck } from "@/lib/start";
@@ -636,7 +637,7 @@ export function Play() {
                     mistake, and a round ends by itself too. A check doesn't, so there Done is the outer one, and bright. */}
                 <div className={cn("absolute top-4 z-20 flex flex-wrap gap-2 sm:top-5 tiny:top-1.5 tiny:*:min-h-12 tiny:*:px-3.5", mirrored ? "left-4 sm:left-5 tiny:left-1.5" : "right-4 flex-row-reverse sm:right-5 tiny:right-1.5", "sideways:flex-col")}>
                   {stage === "practice" ? !lit.size && <Button id="play-skip" variant="night" size="lg" className="bg-[rgb(23_10_38/0.72)]" onClick={startRound}>{t.skip}</Button>
-                    : <Button id="play-pause" variant="night" size="lg" className="bg-[rgb(23_10_38/0.72)]" aria-keyshortcuts="P" onClick={togglePause}><Pause className="!size-5" />{t.pause}</Button>}
+                    : <Button id="play-pause" variant="night" size="lg" className="bg-[rgb(23_10_38/0.72)]" aria-keyshortcuts="P" onClick={togglePause} {...secondFinger(togglePause)}><Pause className="!size-5" />{t.pause}</Button>}
                   {stage === "task" && checking && <Button id="play-done" variant="flame" size="lg" className="-order-1" onClick={finish}>{t.check.done}</Button>}
                 </div>
                 <WatchedSign own={along} lang={lang} className={cn("absolute bottom-[104px] z-20", mirrored ? "left-4 sm:left-5" : "right-4 sm:right-5")} />
@@ -648,7 +649,7 @@ export function Play() {
                 ) : stage === "task" && (["L", "R"] as Side[]).map((s) => {
                   const end = s === "L" ? cx <= -REACH + 0.01 : cx >= REACH - 0.01;
                   return (
-                    <button key={s} id={`look-${s === "L" ? "left" : "right"}`} type="button" aria-label={s === "L" ? t.lookL : t.lookR} aria-disabled={end} onClick={() => turn(s === "L" ? -7 : 7)}
+                    <button key={s} id={`look-${s === "L" ? "left" : "right"}`} type="button" aria-label={s === "L" ? t.lookL : t.lookR} aria-disabled={end} onClick={() => turn(s === "L" ? -7 : 7)} {...secondFinger(() => turn(s === "L" ? -7 : 7))}
                       className={cn("absolute bottom-5 z-20 grid size-[72px] cursor-pointer place-items-center rounded-full border-2 border-white/38 bg-[rgb(23_10_38/0.72)] text-white transition-opacity outline-none hover:border-white hover:bg-[rgb(23_10_38/0.9)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring tiny:bottom-1.5 tiny:size-14", s === "L" ? "left-4 sm:left-5 tiny:left-1.5" : "right-4 sm:right-5 tiny:right-1.5", end && "opacity-35")}>
                       {s === "L" ? <ChevronLeft className="size-9" aria-hidden="true" /> : <ChevronRight className="size-9" aria-hidden="true" />}
                     </button>

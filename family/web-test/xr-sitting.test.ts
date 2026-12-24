@@ -230,6 +230,17 @@ describe("the graphics are taken away in the middle of a round", () => {
     expect(s.over).toEqual([{ rounds: 0, cut: false, lost: true }]);
     expect(s.kept).toEqual([]);
   });
+  it("nor can somebody who watches along finish it in the dark", async () => {
+    const s = await round();
+    lose(s, "lost");
+    handle!.ask("finish");
+    expect([s.now.screen, s.kept]).toEqual(["paused", []]);
+    lose(s, "restored");
+    await vi.waitFor(() => expect(s.now.detail).toBe(w.dark));
+    handle!.ask("finish");
+    s.says(/feel/);
+    expect(s.kept).toHaveLength(1);
+  });
   it("closed by whoever takes it off in the dark: the same", async () => {
     const s = await round();
     lose(s, "lost");

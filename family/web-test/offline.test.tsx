@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SaveCard } from "@/components/purna/play/save-card";
-import { setKey } from "@/lib/api";
+import { getKey, setKey } from "@/lib/api";
 import { PLAY } from "@/lib/play-text";
 import type { SessionJson } from "@/lib/types";
 import { askAgain, forgetUnsent, keepUnsent, pageToBe, readUnsent, sendUnsent, whereIs } from "@/lib/unsent";
@@ -54,6 +54,16 @@ describe("rounds that wait", () => {
     expect(calls).toEqual(["POST /sessions off_0", "POST /pair", "POST /me/import off_1 m"]);
     expect(pageToBe()).toBeNull();
     expect(readUnsent()).toEqual([]);
+  });
+
+  it("a round that arrived, with the answer lost on the way back, starts a page of its own the next time", async () => {
+    keepUnsent([rounds[0]], "Dad");
+    const usual = answer;
+    let had = 0;
+    answer = (path) => (path === "/sessions" && !had++ ? { status: 409, body: { error: { code: "duplicate_id", message: "A session with this id already exists." } } } : usual(path));
+    await sendUnsent();
+    expect(calls).toEqual(["POST /sessions off_0", expect.stringMatching(/^POST \/sessions s_[0-9a-f]{32}$/), "POST /pair"]);
+    expect([readUnsent(), getKey()]).toEqual([[], MADE]);
   });
 
   it("never end up on somebody else's page", async () => {

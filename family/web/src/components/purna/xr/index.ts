@@ -422,7 +422,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
     const did = w.along.did[a];
     if (a === "pause" && screen === "round") { go("menu"); sayPaused(did); aloud(did); }
     else if (a === "go" && screen === "paused" && !dark) { go("on"); say({ title: did }, BELL_S); }
-    else if (a === "finish" && mayFinish(NOW[screen] ?? (mid() ? "paused" : "ready"), set.check)) { byThem = true; go("finish"); say({ title: did }); aloud(did); }
+    else if (a === "finish" && !dark && mayFinish(NOW[screen] ?? (mid() ? "paused" : "ready"), set.check)) { byThem = true; go("finish"); say({ title: did }); aloud(did); }
   }
   /** Whoever wears it is told when somebody begins to watch, and can always see that somebody does. */
   function watched() {

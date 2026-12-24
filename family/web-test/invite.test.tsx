@@ -1,6 +1,6 @@
 // The key on this device may be the only one there is to a family's page. A link that's tapped never takes its place unasked,
 // a link that doesn't work changes nothing, and nothing the server says throws the key away: only the person does.
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SaveCard } from "@/components/purna/play/save-card";
 import { getKey, setKey } from "@/lib/api";
@@ -358,8 +358,34 @@ describe("a page that was signed out of, or deleted, somewhere else", () => {
     go("#family");
     render(<Family />);
     fireEvent.click(await screen.findByRole("button", { name: "Sign out on this device" }));
+    // One of them isn't saved. That's said first, and staying changes nothing.
+    const ask = await screen.findByRole("dialog", { name: "Sign out on this device" });
+    expect(ask.textContent).toContain("One round here isn’t on the page yet. Signing out takes it off this device.");
+    fireEvent.click(within(ask).getByRole("button", { name: "Cancel" }));
+    expect([screen.queryByRole("dialog"), getKey(), played()?.includes(rounds[0].sessionId)]).toEqual([null, PAPA, true]);
+    fireEvent.click(screen.getByRole("button", { name: "Sign out on this device" }));
+    fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Sign out on this device" }));
     expect(await screen.findByText(/^Signed out on this device/)).toBeTruthy();
     expect([played(), document.title]).toEqual([null, "Your family’s page: Purna"]);
+  });
+
+  it("asks nothing when every round is on the page, and counts one that waits for the internet once", async () => {
+    setKey(PAPA);
+    sessionStorage.setItem("purna.played", JSON.stringify([rounds[0]]));
+    sessionStorage.setItem("purna.saved", JSON.stringify([rounds[0].sessionId]));
+    serve();
+    go("#family");
+    const first = render(<Family />);
+    fireEvent.click(await screen.findByRole("button", { name: "Sign out on this device" }));
+    expect(await screen.findByText(/^Signed out on this device/)).toBeTruthy();
+    first.unmount();
+    setKey(PAPA);
+    keepUnsent([rounds[0]], "Papa");
+    sessionStorage.setItem("purna.played", JSON.stringify([rounds[0]]));
+    vi.stubGlobal("fetch", async () => { throw new TypeError("Failed to fetch"); });
+    render(<Family />);
+    fireEvent.click(await screen.findByRole("button", { name: "Sign out on this device" }));
+    expect((await screen.findByRole("dialog")).textContent).toContain("One round here isn’t on the page yet.");
   });
 
   it("isn't left on the therapist's page of this device either, nor are the rounds of this tab", async () => {

@@ -45,6 +45,27 @@ beforeEach(() => { setReducedMotion(true); localStorage.clear(); sessionStorage.
 afterEach(() => { vi.unstubAllGlobals(); setReducedMotion(false); });
 
 describe("a link from a family", () => {
+  it("is still in the address when Purna couldn't be reached, so opening it again works; a link that's wrong isn't", async () => {
+    at("#t=" + PAPA);
+    const links: Record<string, Link> = { [PAPA]: { down: true } };
+    serve(links);
+    const first = render(<Doctor />);
+    await waitFor(() => expect(document.body.textContent).toContain("Couldn't reach Purna."));
+    expect([location.hash, readPeople()]).toEqual(["#t=" + PAPA, []]);
+    first.unmount();
+    links[PAPA] = {};
+    const again = render(<Doctor />);
+    await page("Papa");
+    expect(location.hash).toBe(`#p/${readPeople()[0].id}`);
+    again.unmount();
+    localStorage.clear();
+    sessionStorage.clear();
+    at("#t=" + "W".repeat(43));
+    render(<Doctor />);
+    await waitFor(() => expect(document.body.textContent).toContain("This link isn’t right."));
+    expect(location.hash).toBe("");
+  });
+
   it("opens on the answer; its key leaves the address, and this browser keeps the link and the name but no round", async () => {
     at("#t=" + PAPA);
     const calls = serve({ [PAPA]: {} });

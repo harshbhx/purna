@@ -186,6 +186,7 @@ export const family: Dict = {
     diary: { head: ["Jour", "Heure", "Quoi", "Niveau", "Trouvés à gauche", "Total à gauche", "Trouvés à droite", "Total à droite", "Indices", "Ressenti", "En mots"], round: "Séance", noticed: "Remarqué", note: "Mot du thérapeute" },
   },
   signOut: "Se déconnecter de cet appareil",
+  signOutLoses: (n) => (n === 1 ? "Une séance n’est pas encore sur la page. Si vous vous déconnectez, elle est effacée de cet appareil." : `${n} séances ne sont pas encore sur la page. Si vous vous déconnectez, elles sont effacées de cet appareil.`),
   importLogger: "Ajouter une séance à la main", importTitle: "Ajouter une séance à la main",
   importHelp: "Pour les personnes qui testent les lunettes. Si une séance n’a pas pu être envoyée, copiez la ligne qui commence par PURNA_SESSION dans le Lens Studio Logger, et collez-la ici.",
   sessionLine: "Ligne de séance", importBtn: "Importer", imported: "Importée", alreadyHere: "Elle est déjà là. Rien n’a changé.",

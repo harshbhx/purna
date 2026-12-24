@@ -178,6 +178,7 @@ export const EN = {
     diary: { head: ["Date", "Time", "What", "Level", "Left found", "Left of", "Right found", "Right of", "Hints", "How it felt", "In words"] as [string, string, string, string, string, string, string, string, string, string, string], round: "Round", noticed: "Noticed", note: "Note from the therapist" },
   },
   signOut: "Sign out on this device",
+  signOutLoses: (n: number) => (n === 1 ? "One round here isn’t on the page yet. Signing out takes it off this device." : `${n} rounds here aren’t on the page yet. Signing out takes them off this device.`),
   importLogger: "Add a round by hand", importTitle: "Add a round by hand",
   importHelp: "For people testing the glasses. If a round couldn’t be sent, copy the line that starts with PURNA_SESSION from the Lens Studio Logger and paste it here.",
   sessionLine: "Session line", importBtn: "Import", imported: "Imported", alreadyHere: "Already here. Nothing changed.",

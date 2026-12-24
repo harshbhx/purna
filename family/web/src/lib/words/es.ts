@@ -178,6 +178,7 @@ export const family: Dict = {
     diary: { head: ["Fecha", "Hora", "Qué", "Nivel", "Encontradas a la izquierda", "Total a la izquierda", "Encontradas a la derecha", "Total a la derecha", "Pistas", "Cómo se sintió", "En palabras"], round: "Ronda", noticed: "Lo que notaste", note: "Nota de su terapeuta" },
   },
   signOut: "Cerrar sesión en este dispositivo",
+  signOutLoses: (n) => (n === 1 ? "Hay una ronda que aún no está en la página. Al cerrar sesión, se borra de este dispositivo." : `Hay ${n} rondas que aún no están en la página. Al cerrar sesión, se borran de este dispositivo.`),
   importLogger: "Añadir una ronda a mano", importTitle: "Añadir una ronda a mano",
   importHelp: "Para quienes prueban las gafas. Si una ronda no se pudo enviar, copia la línea que empieza por PURNA_SESSION en el Lens Studio Logger y pégala aquí.",
   sessionLine: "Línea de la sesión", importBtn: "Importar", imported: "Importada", alreadyHere: "Ya estaba aquí. No cambió nada.",

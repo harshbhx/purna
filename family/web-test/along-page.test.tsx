@@ -1,10 +1,11 @@
 // The page that watches, and the card with the letters, with a line that goes nowhere in place of the room.
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ShareAlong, WatchedSign } from "@/components/along/share";
+import { useOwn } from "@/components/along/use-own";
 import { SiteProvider } from "@/components/site/site";
 import { CLOSED, type TableSays } from "@/lib/along";
-import type { Own } from "@/lib/along-own";
+import { Own } from "@/lib/along-own";
 import { Along } from "@/pages/Along";
 
 vi.mock("@/lib/can-draw", () => ({ canDraw: () => false }));
@@ -156,5 +157,19 @@ describe("the card with the letters", () => {
     expect(screen.getByRole("status").textContent).toBe("2 watching");
     rerender(<WatchedSign own={own({ watching: 0 })} lang="en" />);
     expect(screen.queryByRole("status")).toBeNull();
+  });
+});
+
+describe("the page that plays", () => {
+  it("stops sharing when it's left, also when the browser keeps it in its memory for Back", () => {
+    const stopped = vi.spyOn(Own.prototype, "close");
+    const { result, unmount } = renderHook(() => useOwn(() => {}));
+    expect(stopped).not.toHaveBeenCalled();
+    act(() => { window.dispatchEvent(new Event("pagehide")); });
+    expect([stopped.mock.calls.length, result.current.sharing]).toEqual([1, "off"]);
+    unmount();
+    window.dispatchEvent(new Event("pagehide"));
+    expect(stopped).toHaveBeenCalledTimes(2);
+    stopped.mockRestore();
   });
 });
