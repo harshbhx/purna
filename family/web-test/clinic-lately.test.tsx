@@ -52,17 +52,17 @@ describe("why to look today", () => {
   it("is the first thing on their page, and writing about it begins the right note", async () => {
     await open("tom", "Grandad Tom");
     const reasons = document.getElementById("reasons")!;
-    expect(reasons.textContent).toMatch(/^No round for 6 daysThe last one was on .+Ask what gets in the way/);
+    expect(reasons.textContent).toMatch(/^No round saved for 6 daysThe last one was on .+They may have practised without saving it, so ask that first\. Then what gets in the way/);
     expect(reasons.compareDocumentPosition(document.getElementById("first-look")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     fireEvent.click(within(reasons).getByRole("button", { name: "Write to them" }));
     const box = screen.getByLabelText("Add a note for the family") as HTMLTextAreaElement;
-    await waitFor(() => expect(box.value).toMatch(/^There hasn’t been a round since /));
+    await waitFor(() => expect(box.value).toMatch(/^I haven’t had a round from you since /));
     // Another beginning takes its place; something typed by hand stays.
     fireEvent.click(screen.getByRole("button", { name: "How it’s going" }));
     expect(box.value).toMatch(/^Thank you for practising: 5 days in the last two weeks\. /);
     fireEvent.change(box, { target: { value: "Ring me about the glasses." } });
     fireEvent.click(screen.getByRole("button", { name: "No rounds lately" }));
-    expect(box.value).toMatch(/^Ring me about the glasses\.\n\nThere hasn’t been a round since /);
+    expect(box.value).toMatch(/^Ring me about the glasses\.\n\nI haven’t had a round from you since /);
   });
 
   it("says what has been done about it, and says nothing when there's no reason", async () => {

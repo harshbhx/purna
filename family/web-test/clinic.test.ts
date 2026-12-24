@@ -72,7 +72,7 @@ describe("the signal beside a name", () => {
     expect(say([])).toBe("No rounds yet");
     expect(say([fresh({ comfort: "dizzy" }, 9)])).toBe("Felt dizzy last time");
     expect(say([fresh({ drift: { flickers: 5, hits: 2, misses: 0, felt: "dizzy" } })])).toBe("Felt dizzy in the warm-up last time");
-    expect(say([fresh({}, 6)])).toBe("No round for 6 days");
+    expect(say([fresh({}, 6)])).toBe("No round saved for 6 days");
     expect(say([fresh({}, 4)])).toBe("Found 5 of 6 on the left last time");
     expect(say([fresh()], { expiresAt: soon(2) })).toBe("Link stops in 2 days");
     expect(say([fresh()], { expiresAt: soon(1) })).toBe("Link stops tomorrow");
@@ -156,7 +156,7 @@ describe("the example clinic", () => {
   it("moves to today, at the same times of day, so its signals stay true", () => {
     for (const now of [new Date(2026, 11, 23, 9), new Date(2027, 6, 1, 21, 30)]) {
       const c = exampleToday(clinic, now), signals = c.people.map((p) => signalOf(p.sessions, p, now.getTime()).text);
-      expect(signals).toEqual(["Found 5 of 6 on the left last time", "Felt dizzy last time", "No round for 6 days", "Link stops in 2 days"]);
+      expect(signals).toEqual(["Found 5 of 6 on the left last time", "Felt dizzy last time", "No round saved for 6 days", "Link stops in 2 days"]);
       const latest = new Date(c.people[0].sessions[0].startedAt);
       expect([latest.getHours(), latest.getMinutes()]).toEqual([10, 9]);
       expect(daysBetween(latest.toISOString(), now.toISOString())).toBe(1);

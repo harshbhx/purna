@@ -372,7 +372,7 @@ describe("the example clinic", () => {
     expect(heading()).toBe("Example clinic");
     await screen.findByRole("button", { name: /^Papa/ });
     // An open reason comes first. Aunt Rosa's has been dealt with: her therapist has written since.
-    expect(Array.from(document.querySelectorAll(".cp-signal")).map((s) => s.textContent)).toEqual(["No round for 6 days", "Link stops in 2 days", "Felt dizzy last timeNote sent yesterday", "Found 5 of 6 on the left last time"]);
+    expect(Array.from(document.querySelectorAll(".cp-signal")).map((s) => s.textContent)).toEqual(["No round saved for 6 days", "Link stops in 2 days", "Felt dizzy last timeNote sent yesterday", "Found 5 of 6 on the left last time"]);
     expect(text("today")).toMatch(/^2 of 4 have an open reason to look today\. Four simulated players, not real people/);
     expect(calls).toEqual(["/demo/clinic.json"]);
     expect(localStorage.getItem("purna.clinic")).toBeNull();
