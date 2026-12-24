@@ -22,6 +22,7 @@ import { Result } from "@/components/purna/play/result";
 import { SettingsSheet } from "@/components/purna/play/settings-sheet";
 import { TableDock } from "@/components/purna/play/table-dock";
 import { Tongue } from "@/components/purna/play/tongue";
+import { WeekLine } from "@/components/purna/play/week-line";
 import { Logo } from "@/components/purna/logo";
 import { Replay } from "@/components/purna/replay";
 import { VIEW_CM } from "@/components/purna/table/camera";
@@ -647,6 +648,7 @@ export function Play() {
                       </p>
                     )}
                     {checking && <p id="play-beside" className="m-0 mt-5 text-[16px] leading-normal text-night-muted">{t.check.beside}</p>}
+                    {family.page && <WeekLine page={family.page} lang={lang} />}
                     {waits.length > 0 && <p id="play-unsaved" className="m-0 mt-5 flex flex-wrap items-center gap-x-4 gap-y-2.5 text-[17px] leading-normal"><span>{t.unsaved(waits.length)}</span><Button id="play-last" variant="night" className="h-12" onClick={() => seeAgain(waits[0])}>{t.see}</Button></p>}
                     <p id="play-care" className="m-0 mt-4 text-[16px] leading-normal text-night-muted sm:mt-5">{t.care} <a href="/docs/safety">{t.careLink}</a></p>
                   </div>
