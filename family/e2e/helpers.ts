@@ -21,8 +21,9 @@ export async function sendDemoSessions(request: APIRequestContext): Promise<stri
 
 /** What Firefox writes down when a page is left while it was still fetching a font for it. The next page fetches it again. */
 const LEFT_BEHIND = /downloadable font: download failed .*status=2152398850/;
-/** What Safari's engine writes down when a page is left while it was still fetching one of its own files. "Access control" can't be the reason: they come from the same address. */
-const CUT_OFF = /^Fetch API cannot load https?: ?\/{1,2}localhost:\d+\/assets\/\S+ due to access control checks\.$/;
+/** What Safari's engine writes down, or throws, when a page is left while it was still fetching one of its own files. "Access
+ *  control" can't be the reason: sounds, pictures and what was made in the page all come from the same address. */
+export const CUT_OFF = /^(Fetch API cannot load https?: ?\/{1,2}localhost:\d+\/(assets|media)\/\S+|Cannot load blob: ?\S+) due to access control checks\.$/;
 /** What Safari's engine writes down about its own player's buttons, which nobody sees, when a page plays a recording. */
 const OWN_PLAYER = /^Button failed to load, iconName = /;
 
@@ -33,7 +34,7 @@ export function watchConsole(page: Page, given: RegExp[] = []): string[] {
   page.on("console", (m) => {
     if ((m.type() === "error" || /WebGL: INVALID_/.test(m.text())) && !allow.some((re) => re.test(m.text()))) problems.push(m.text());
   });
-  page.on("pageerror", (e) => problems.push(String(e)));
+  page.on("pageerror", (e) => { if (!CUT_OFF.test(String(e))) problems.push(String(e)); });
   return problems;
 }
 

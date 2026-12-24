@@ -47,3 +47,32 @@ test("a round on a phone zoomed to 200 percent: the words leave the lamps clear,
     expect([b.x >= 0, b.x + b.width <= 180, b.y >= 0, b.y + b.height <= 340, b.height >= 48], id).toEqual([true, true, true, true, true]);
   }
 });
+
+test("the link for therapists on the home page stands clear of its picture, however long it is in a language", async ({ page }) => {
+  for (const [width, lang] of [[360, "en"], [360, "fr"], [820, "hi"], [1280, "fr"]] as const) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(`/?lang=${lang}`);
+    await expect(page.locator("html")).toHaveAttribute("lang", lang);
+    const door = page.locator("section > a[href='/for-therapists']"), at = async (what: string) => (await door.locator(what).boundingBox())!;
+    const words = await at("> span"), picture = await at("> svg");
+    const apart = words.x + words.width <= picture.x + 12 || picture.y + picture.height <= words.y + 24;      // the panel in the picture begins 10 of 440 in from its edge
+    expect(apart, `${lang} at ${width}: ${JSON.stringify({ words, picture })}`).toBe(true);
+  }
+});
+
+// The commonest laptops, with and without the browser's own bars. Hindi and Gujarati need more room between lines.
+test("on a laptop the home page's first line stays under the top bar, with Start on the screen, in every language", async ({ page, isMobile }) => {
+  test.skip(isMobile, "phones have a layout of their own");
+  test.setTimeout(120_000);
+  for (const lang of ["en", "es", "fr", "pt", "hi", "gu"]) {
+    await page.goto(`/?lang=${lang}`);
+    await expect(page.locator("html")).toHaveAttribute("lang", lang);
+    await page.evaluate(() => document.fonts.ready);
+    for (const [width, height] of [[1366, 768], [1366, 650], [1280, 720], [1536, 730]]) {
+      await page.setViewportSize({ width, height });
+      const at = async (what: string) => (await page.locator(what).first().boundingBox())!, bar = await at("header"), line = await at("#hero-h"), start = await at("#start"), where = `${lang} at ${width} x ${height}`;
+      expect(line.y - (bar.y + bar.height), where).toBeGreaterThan(-2);
+      expect(start.y + start.height, where).toBeLessThanOrEqual(height);
+    }
+  }
+});

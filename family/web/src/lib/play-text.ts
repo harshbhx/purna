@@ -64,6 +64,9 @@ export interface PlayText {
 /** Words, one sentence at a time. */
 export const sentences = (words: string): string[] => (words.match(/[^.!?।]+[.!?।]*/g) ?? [words]).map((s) => s.trim());
 
+/** When dizziness is a reason to call for help. The round says it with "stop for today" in front; whoever reads the page is told this alone. */
+export const dizzyHelp = (t: PlayText): string => sentences(t.dizzyB).slice(1).join(" ");
+
 /** One of the things on the table, for somebody who can't see it: whole, found, or broken on this side. */
 export const nameOfItem = (t: PlayText, it: Item, lit: boolean): string => (it.kind === "whole" ? (lit ? t.done : t.whole) : t.broken(it.chip === "R" ? "R" : "L"));
 

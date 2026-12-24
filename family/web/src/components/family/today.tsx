@@ -11,6 +11,7 @@ import { flowerOf, flowerOfCard, petalFor } from "@/lib/flower";
 import { fmtDate, fmtWhen } from "@/lib/format";
 import type { Step } from "@/lib/here";
 import { foundWords, locale, presetName, useLang, useT } from "@/lib/i18n";
+import { dizzyHelp, PLAY } from "@/lib/play-text";
 import { useInstall } from "@/lib/install";
 import type { KitName } from "@/lib/kit";
 import { checkHref, startHref } from "@/lib/start";
@@ -107,7 +108,7 @@ function Latest({ c, className }: { c: SessionCard; className?: string }) {
           {c.comfort && <span className="text-[17px] text-muted-foreground">{t.felt(c.comfort)}</span>}
         </div>
         <p className="m-0 text-[17px] leading-snug text-muted-foreground">{t.notDiagnosis}</p>
-        {c.comfort === "dizzy" && <p className="m-0 rounded-2xl bg-danger-bg px-4 py-3 text-[17px] leading-snug text-danger">{t.dizzy}</p>}
+        {c.comfort === "dizzy" && <p className="m-0 rounded-2xl bg-danger-bg px-4 py-3 text-[17px] leading-snug text-danger">{dizzyHelp(PLAY[lang])} {t.dizzy}</p>}
       </div>
     </Block>
   );

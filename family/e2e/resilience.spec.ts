@@ -1,6 +1,6 @@
 // What happens when things go wrong: a wrong address, a narrow screen, a server that is down, storage that is blocked.
 import { expect, test } from "@playwright/test";
-import { keepSettings, watchConsole } from "./helpers";
+import { CUT_OFF, keepSettings, watchConsole } from "./helpers";
 
 test("an unknown address gets a real 404 page with ways back", async ({ page, request }) => {
   expect((await request.get("/this-page-does-not-exist")).status()).toBe(404);
@@ -72,7 +72,7 @@ test("with browser storage blocked, every page still opens", async ({ browser })
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
   const errors: string[] = [];
-  page.on("pageerror", (e) => errors.push(String(e)));
+  page.on("pageerror", (e) => { if (!CUT_OFF.test(String(e))) errors.push(String(e)); });
   await page.addInitScript(() => {
     const blocked = () => { throw new DOMException("blocked", "SecurityError"); };
     Object.defineProperty(window, "localStorage", { get: blocked });

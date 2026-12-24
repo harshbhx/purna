@@ -144,3 +144,10 @@ test("without JavaScript the words are all there, and the menu still opens", asy
   await expect(page.getByRole("heading", { level: 1, name: "Guide for carers" })).toBeVisible();
   await context.close();
 });
+
+test("the short addresses for privacy and terms lead to their pages", async ({ request }) => {
+  for (const page of ["privacy", "terms"]) {
+    const r = await request.get(`/${page}`, { maxRedirects: 0 });
+    expect([r.status(), r.headers().location], page).toEqual([302, `/docs/${page}`]);
+  }
+});

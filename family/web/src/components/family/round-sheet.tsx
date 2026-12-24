@@ -12,6 +12,7 @@ import { api, ApiError } from "@/lib/api";
 import { flowerFrom, flowerOf } from "@/lib/flower";
 import { fmtDate, fmtWhen } from "@/lib/format";
 import { foundWords, roundLines, useLang, useT } from "@/lib/i18n";
+import { dizzyHelp, PLAY } from "@/lib/play-text";
 import { forgetPlayed, therapistRows } from "@/lib/session";
 import { shareFlower } from "@/lib/share-flower";
 import type { SessionCard, SessionJson } from "@/lib/types";
@@ -91,7 +92,7 @@ export function RoundSheet({ c, earlier, later, onGo, onClose, onClosed, onGone 
                     <Button id="send-flower" size="lg" disabled={!session} onClick={() => void send()}><Send />{r.send}</Button>
                     <span className="text-[17px] text-night-muted">{saved ? <span role="status">{r.sent}</span> : c.comfort ? t.felt(c.comfort) : null}</span>
                   </div>
-                  {c.comfort === "dizzy" && <p className="m-0 rounded-2xl bg-danger-bg px-4 py-3 text-[17px] leading-snug text-danger">{t.dizzy}</p>}
+                  {c.comfort === "dizzy" && <p className="m-0 rounded-2xl bg-danger-bg px-4 py-3 text-[17px] leading-snug text-danger">{dizzyHelp(PLAY[lang])} {t.dizzy}</p>}
                 </div>
               </div>
             </header>

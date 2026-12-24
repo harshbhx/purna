@@ -80,7 +80,7 @@ export const pt: SiteText = {
   },
   truth: {
     h: "O que sabemos e o que não sabemos", known: "Já se sabe", unknown: "Ainda não se sabe",
-    knownItems: ["Funciona em qualquer navegador moderno, com uma mão só.", "Conta cada busca como fazem os testes em papel já publicados.", "Nada pisca, e nunca guarda rostos nem lugares."],
+    knownItems: ["Funciona em qualquer navegador moderno, com uma mão só.", "Conta o que foi encontrado de cada lado, como os testes em papel.", "Nada pisca, e nunca guarda rostos nem lugares."],
     unknownItems: ["Se ajuda no dia a dia. Um teste piloto é o primeiro passo para descobrir.", "Como é num headset de verdade. Até agora, só usamos em simuladores."],
     next: "Até agora, o Purna foi testado com pessoas simuladas. O primeiro teste piloto com pessoas que têm negligência espacial está em preparação.", nextLink: "Ver o plano (em inglês)",
   },
@@ -187,7 +187,7 @@ export const pt: SiteText = {
       { t: "Tablet", b: "O mais fácil de compartilhar. Apoie na mesa, entre vocês." },
       { t: "Notebook ou computador", b: "A visão mais ampla. Olhe em volta com o mouse, ou ligue a câmera e vire a cabeça: a mesa acompanha. Com fones de ouvido, dá para ouvir melhor de onde vem o sino." },
     ],
-    soonH: "Em breve", soonB: "As versões para headsets e para SPECS estão feitas, e as duas funcionam em simuladores. Só vamos dizer que cada uma está pronta depois de testá-la no aparelho de verdade.",
+    soonH: "Em breve", soonB: "As versões para headsets e para SPECS estão feitas. A dos headsets funciona em simuladores; a nova, para SPECS, ainda precisa passar pelo da Snap. Só vamos dizer que cada uma está pronta depois de testá-la no aparelho de verdade.",
     tryH: "Tem um? Teste em dois minutos", tryB: "Leia uma linha, acenda três lamparinas, ouça um sino. Depois ele diz o que funciona no seu e o que fazer com o resto, e você pode nos enviar o relatório. Ainda não use com alguém que tenha negligência espacial.", tryCta: "Testar o seu headset",
     marks: "Meta Quest e Meta VR Glasses são produtos da Meta. SPECS e Spectacles são feitos pela Snap; Galaxy XR, pela Samsung; Vision Pro, pela Apple; PICO, pela ByteDance; Steam Frame, pela Valve; e Magic Leap, pela Magic Leap. O Purna não é afiliado a nenhuma delas nem tem o endosso delas.",
     views: { quest: "A versão para headset, num Meta Quest 3 simulado, sobre a foto de uma sala.", specs: "A versão para óculos, desenhada com o próprio código. Não é uma foto através dos óculos." },

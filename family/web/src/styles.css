@@ -208,6 +208,8 @@
   /* Devanagari and Gujarati need more room between lines, and are never letter-spaced or upper-cased. */
   :lang(hi), :lang(gu) { line-height: 1.7; letter-spacing: 0 !important; text-transform: none !important; }
   :is(:lang(hi), :lang(gu)) :is(h1, h2, h3, .display) { line-height: 1.25 !important; font-weight: 600; }
+  /* With that room, the first line of the home page would grow into the top bar of a laptop and push Start off its screen. */
+  @media (min-width: 1024px) { :is(:lang(hi), :lang(gu)) #hero-h { font-size: clamp(44px, min(5.2vw, 9.4vh), 84px) !important; } }
   a { color: var(--link); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
   :focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
   /* A focused element is never hidden under the sticky header (WCAG 2.2, focus not obscured). */

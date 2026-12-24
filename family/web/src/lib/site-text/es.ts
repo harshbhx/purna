@@ -80,7 +80,7 @@ export const es: SiteText = {
   },
   truth: {
     h: "Lo que sabemos y lo que no", known: "Se sabe", unknown: "Aún no se sabe",
-    knownItems: ["Funciona en cualquier navegador moderno, con una sola mano.", "Cuenta cada búsqueda igual que las pruebas en papel ya publicadas.", "Nada parpadea, y nunca guarda caras ni lugares."],
+    knownItems: ["Funciona en cualquier navegador moderno, con una sola mano.", "Cuenta lo que se encuentra en cada lado, como las pruebas en papel.", "Nada parpadea, y nunca guarda caras ni lugares."],
     unknownItems: ["Si ayuda en la vida diaria. Una prueba piloto es el primer paso para averiguarlo.", "Cómo se siente en un visor real. Hasta ahora solo lo hemos usado en simuladores."],
     next: "Hasta ahora se ha probado con personas simuladas. La primera prueba piloto con personas que tienen negligencia espacial está en preparación.", nextLink: "Ver el plan (en inglés)",
   },
@@ -187,7 +187,7 @@ export const es: SiteText = {
       { t: "Tableta", b: "La más fácil de compartir. Apóyala en la mesa, entre los dos." },
       { t: "Computadora u ordenador", b: "La vista más grande. Mira alrededor con el ratón, o enciende la cámara y gira la cabeza: la mesa te sigue. Con auriculares se oye mejor de dónde viene la campana." },
     ],
-    soonH: "Próximamente", soonB: "Las versiones para visores y para SPECS están hechas, y las dos funcionan en simuladores. Diremos que cada una está lista cuando la hayamos probado en el aparato de verdad.",
+    soonH: "Próximamente", soonB: "Las versiones para visores y para SPECS están hechas. La de los visores funciona en simuladores; la nueva para SPECS aún tiene que pasar por el de Snap. Diremos que cada una está lista cuando la hayamos probado en el aparato de verdad.",
     tryH: "¿Tienes uno? Pruébalo en dos minutos", tryB: "Lee una línea, enciende tres lámparas, escucha una campana. Después te dice qué funciona en el tuyo y qué hacer con lo demás, y puedes enviarnos el informe. Todavía no lo uses con alguien que tenga negligencia espacial.", tryCta: "Probar tu visor",
     marks: "Meta Quest y Meta VR Glasses son productos de Meta. SPECS y Spectacles son de Snap; Galaxy XR, de Samsung; Vision Pro, de Apple; PICO, de ByteDance; Steam Frame, de Valve; y Magic Leap, de Magic Leap. Purna no está afiliado a ninguna de estas empresas ni cuenta con su respaldo.",
     views: { quest: "La versión para visores, en un Meta Quest 3 simulado, sobre la foto de una sala.", specs: "La versión para gafas, dibujada con su propio código. No es una foto a través de las gafas." },

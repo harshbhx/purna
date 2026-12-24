@@ -4,10 +4,14 @@ import { Check } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import played from "@/data/headsets.json";
-import { fmtDate } from "@/lib/format";
+import { locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { H2, Lede, Panel, Section, Still, Ticks } from "./parts";
 import { useSite } from "./site";
+
+/** The day they were played, written one way in English whatever the browser prefers: the page is made before anybody opens it, and
+ *  an Indian or a British browser that writes it otherwise would draw the whole page again. */
+const DAY = (lang: Parameters<typeof locale>[0]) => new Date(played.date).toLocaleDateString(locale(lang) ?? "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 type Opens = "own" | "clear" | "room" | "phone";
 type Press = "hands" | "controllers" | "eyes" | "head" | "tap";
@@ -63,7 +67,7 @@ export function AnyHeadset() {
           <div className="lg:sticky lg:top-28">
             <H2 id="played-h" className="text-[clamp(32px,3.6vw,48px)]">{a.listH}</H2>
             <Lede className="mt-5">{a.listB}</Lede>
-            <p className="m-0 mt-5 text-[16px] text-muted-foreground">{a.asOf(fmtDate(played.date, { day: "numeric", month: "long", year: "numeric" }, lang))}</p>
+            <p className="m-0 mt-5 text-[16px] text-muted-foreground">{a.asOf(DAY(lang))}</p>
           </div>
           <div>
           <ul id="played" className="m-0 flex list-none flex-col border-b-2 border-border p-0">
