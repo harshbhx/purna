@@ -21,9 +21,10 @@ export function RoundFlower({ petals, left, right, words, label, blooms = false,
   );
   const corners = petals.length <= 14 && [left, right].every(([a, b]) => words.of(a, b).length <= 6);
   return (
-    <div role="group" aria-label={label} className={cn("flex flex-col", className)}>
+    <div role="group" aria-label={label} className={cn("@container flex flex-col", className)}>
       <Flower petals={petals} blooms={blooms} ground={ground} className="aspect-square" />
-      <div className={cn("flex items-end justify-between", corners ? "-mt-[11%]" : "mt-3")}>{side(words.left, left, true)}{side(words.right, right, false)}</div>
+      {/* The corners shrink with the flower and the figures don't: in a small one they'd lie on petals of their own colour, so there they stand lower. */}
+      <div className={cn("flex items-end justify-between", corners ? "-mt-[3%] @min-[300px]:-mt-[11%]" : "mt-3")}>{side(words.left, left, true)}{side(words.right, right, false)}</div>
     </div>
   );
 }
