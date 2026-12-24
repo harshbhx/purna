@@ -3,7 +3,7 @@ menu: What the numbers mean
 group: therapists
 order: 3
 description: Every result of a round, first in plain words, then exactly how it's worked out.
-reviewed: 2026-12-23
+reviewed: 2026-12-24
 summary:
   - "Four results come first: left against right, broken ones touched, search order, and turning to look."
   - Then where they looked, line halving, possible slips and how it felt.

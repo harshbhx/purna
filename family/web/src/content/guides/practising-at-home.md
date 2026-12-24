@@ -6,7 +6,7 @@ art: table
 ground: dusk
 description: Nobody knows the perfect amount. What studies tried, what a good few minutes look like, and the signs that say stop.
 published: 2026-12-23
-reviewed: 2026-12-23
+reviewed: 2026-12-24
 related: [exercises-for-left-neglect, questions-for-the-therapist, how-therapists-test-for-neglect]
 keywords: exercise exercises training therapy how often how long minutes daily app does it work cure
 ---
@@ -35,7 +35,7 @@ Ask their doctor or therapist:
 
 ## What a good few minutes look like
 
-- They're rested, and they've had something to drink.
+- They're rested, and they've had a drink, the way their care team wants it.
 - The room is quiet. One of you sits next to them.
 - They're in a steady chair with a back. If they lean or tip to one side, ask the therapist first.
 - You encourage, and you don't point. The looking is the practice.

@@ -73,7 +73,7 @@ async function leaflet() {
     `<section class="p three"><h2 class="d">What helps today</h2>
       <ol><li><b>Sit on the side they miss.</b> Talk to them from there. Say “I’m over here”, not “look left”: what “left” means to them may have changed.</li>
       <li><b>Give that side something good.</b> The TV, a family photo, flowers, your chair.</li>
-      <li><b>Keep what they need on the other side.</b> Glasses, phone, water, the call button.</li>
+      <li><b>Keep what they need on the other side.</b> Glasses, phone, the call button, and a drink, if they’re allowed one by themselves.</li>
       <li><b>Turn the plate.</b> Half way round, near the end of the meal.</li>
       <li><b>Make that side safe.</b> Move hot drinks and low tables. In a wheelchair, check both brakes.</li>
       <li><b>Pick a quiet moment.</b> Rested, with the TV off, one thing at a time.</li></ol>

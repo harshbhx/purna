@@ -7,7 +7,7 @@ art: mug
 ground: petal
 description: Where to sit, what to say in place of "look left", what goes on which side of the room, and how to pick the right moment.
 published: 2026-12-23
-reviewed: 2026-12-23
+reviewed: 2026-12-24
 related: [when-they-dont-know, a-safer-home, looking-after-yourself]
 keywords: carer caring husband wife mum dad talk say sit side tv chair tired visitors tips
 ---
@@ -23,7 +23,7 @@ On the side they miss. A voice they know is a good reason to turn that way.
 
 Begin where they can see you, say hello, and then move across. Nobody likes a voice out of nowhere. If they're tired, or it's something important, come back to the side they notice. Being understood matters more than practice.
 
-![A living room from above. On the side the person misses: the TV, a vase of flowers and your chair. On the side they notice, within reach: their glasses, phone, water and call button.](figure:room "Good things on the side they miss. Things they need on the side they notice.")
+![A living room from above. On the side the person misses: the TV, a vase of flowers and your chair. On the side they notice, within reach: their glasses, phone, a drink and the call button.](figure:room "Good things on the side they miss. Things they need on the side they notice.")
 
 ## What to say
 
@@ -41,7 +41,7 @@ The word "left" may not help. What it means to them can have changed, so "look l
 
 **On the side they miss,** put things that are nice to find: the TV, a family photo, flowers, your chair. They pull attention over without anybody asking for it.
 
-**On the side they notice,** put what can't go missing: reading glasses, the phone or call button, water, the emergency numbers.
+**On the side they notice,** put what can't go missing: reading glasses, the phone or call button, the emergency numbers, and a drink, if they're allowed one by themselves.
 
 Then leave everything where it is. A room that keeps changing is hard work.
 
