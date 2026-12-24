@@ -139,7 +139,12 @@ export interface Change {
    *  The level of the newest round, whether any was played differently, and what sets the compared ones apart, for the
    *  therapist's page: "at Easy, in a headset". */
   level: string | null; now: string; mixed: boolean; how: string;
+  /** How many of the rounds were played like the newest one, itself included. */
+  like: number;
 }
+/** Whether its first and its last rounds may stand side by side. Right after a new level or another device there are too few like the
+ *  newest one, and then its numbers would set two different tasks against each other. */
+export const isFair = (c: Change) => c.is === "all" || !c.mixed || !!c.level;
 
 const ON = { browser: "on a screen", headset: "in a headset", glasses: "on glasses" }, HINT = { both: "with bell and light", sound: "with the bell alone", light: "with the light alone" };
 /** What sets a round apart from any of the others. */
@@ -169,7 +174,7 @@ export function changeOf(all: SessionCard[]): Change | null {
     const sum = (cs: SessionCard[]) => cs.reduce<[number, number]>((x, c) => [x[0] + count[by](c), x[1] + of(c)], [0, 0]), first = sum(a), last = sum(b);
     return { by, k, first, last, from: first[0] / Math.max(1, first[1]), to: last[0] / Math.max(1, last[1]), rounds: { first: a.map((c) => c.id), last: b.map((c) => c.id) } };
   };
-  const { pairs, up, down, days, z } = trendOf(here.filter((c) => share.found(c) !== null).map((c) => ({ at: c.startedAt, kind: now, value: share.found(c)! }))), quiet = { pairs, up, down, days, now, mixed };
+  const { pairs, up, down, days, z } = trendOf(here.filter((c) => share.found(c) !== null).map((c) => ({ at: c.startedAt, kind: now, value: share.found(c)! }))), quiet = { pairs, up, down, days, now, mixed, like: here.length };
 
   // Every round there was, or the sentence isn't so.
   if (onTheirSide(all).every((c) => (share.found(c) ?? 1) >= 0.995)) return { is: "all", side, ...numbers(endsOf(rounds), "found"), ...quiet, level: mixed ? null : now, how: "" };
@@ -185,7 +190,7 @@ export function changeOf(all: SessionCard[]): Change | null {
   // as before, it isn't a step back.)
   for (const [by, from] of [["found", here], ["found", rounds], ["alone", rounds]] as const) {
     const c = clearChange(from, (x) => x, share[by], by === "found" ? wayOf : waitOf, stands(by));
-    if (c && (from === here ? c.way < 0 : by === "found" || c.way > 0)) return { is: c.way > 0 ? "more" : "less", side, ...numbers(c, by), pairs: c.pairs, up: c.up, down: c.down, days: c.days, level: c.first[0].preset, now, mixed, how: how(c.first[0]) };
+    if (c && (from === here ? c.way < 0 : by === "found" || c.way > 0)) return { is: c.way > 0 ? "more" : "less", side, ...numbers(c, by), pairs: c.pairs, up: c.up, down: c.down, days: c.days, level: c.first[0].preset, now, mixed, how: how(c.first[0]), like: here.length };
   }
   // Nothing clear. Its numbers come from the rounds like the newest one or, while there are too few of those, from all of them.
   const fair = here.length >= ENOUGH;
@@ -210,13 +215,13 @@ export function answer(all: SessionJson[]): { line: string; why: string } {
   const side = c.side === "R" ? "right" : "left", pct = (v: number) => `${Math.round(v * 100)}%`, at = c.how && ` ${c.how}`;
   const were = `${pct(c.from)} in the first ${c.k} rounds, ${pct(c.to)} in the last ${c.k}.`;
   if (c.is === "all") return { line: `Finding everything on the ${side}, from the first round to the last.`, why: "Scores at the top can’t show change. A harder level can." };
-  const alike = !c.mixed || (c.is === "same" && !c.level) ? "" : c.level && c.level !== c.now ? ` The latest round was at ${titleCase(c.now)}, and only rounds played the same way are compared.` : " Only rounds played the same way are compared.";
+  const alike = !c.mixed || !isFair(c) ? "" : c.level && c.level !== c.now ? ` The latest round was at ${titleCase(c.now)}, and only rounds played the same way are compared.` : " Only rounds played the same way are compared.";
   if (c.is === "same") {
-    const why = c.mixed && !c.level ? `Only rounds played the same way are compared, and there are fewer than ${ENOUGH} like the latest one yet.`
+    const why = !isFair(c) ? `Only rounds played the same way are compared, and there are fewer than ${ENOUGH} like the latest one yet.`
       : c.days === 1 ? "These rounds are all from one day, and Purna compares one day with another."
         : c.days < DAYS_NEEDED ? `It takes at least ${DAYS_NEEDED} days to tell a change from chance. So far there are ${c.days}.`
           : `The later day came out higher in ${c.up} of ${c.pairs} comparisons and lower in ${c.down}${c.waits ? ". Chance alone would rarely do that, and Purna waits for another day that says the same." : ", which chance can do."}`;
-    return { line: `No clear change on the ${side}${at} yet: ${were}`, why: why + alike };
+    return { line: `No clear change on the ${side}${at} yet${isFair(c) ? `: ${were}` : "."}`, why: why + alike };
   }
   return {
     line: `Finding ${c.is} on the ${side}${c.by === "alone" ? " without a hint" : ""}${at}: ${were}`,

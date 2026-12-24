@@ -7,12 +7,13 @@ import { flowerOfAll } from "@/components/clinic/first-look";
 import { places } from "@/components/clinic/course";
 import { Flower, Logo } from "@/components/brand/flower";
 import { Replay } from "@/components/purna/replay";
-import { ends, findings, headline } from "@/lib/findings";
+import { compared } from "@/lib/change";
+import { COMPARE, ends, findings, headline } from "@/lib/findings";
 import { Dots } from "@/components/purna/check-strips";
 import { checksOf, countWords, practiceOf, reachOf } from "@/lib/checks";
 import { fix, fmtDate, signed, titleCase } from "@/lib/format";
 import { planLine } from "@/lib/progress-note";
-import { COMFORT_WORDS, dayToDay, levelWords, patientSide, playedOn, sessionSide, type PlayedOn } from "@/lib/session";
+import { COMFORT_WORDS, dayToDay, levelWords, patientSide, playedOn, sessionSide, toCard, type PlayedOn } from "@/lib/session";
 import type { Note, Plan, SessionJson } from "@/lib/types";
 import { foundBeforeHint } from "../../../../../Assets/Scripts/Core/Report";
 import "./summary-sheet.css";
@@ -63,7 +64,7 @@ export function SummarySheet({ name, sessions, plan, notes, note, source }: { na
 
       <div className="ss-two">
         <section className="ss-sec">
-          <h2>Results<em>{pair ? `mean of the first ${k} rounds, and of the last ${k}${pair.at}` : "compared from 4 rounds on"}</em></h2>
+          <h2>Results<em>{pair ? `mean of the first ${k} rounds, and of the last ${k}${pair.at}` : `compared from 4 rounds${compared(practice.map(toCard)).length < COMPARE ? "" : " like the latest one"} on`}</em></h2>
           <table className="ss-results">
             <thead><tr><th>Measure</th><th>Latest</th><th>First {k || ""}</th><th>Last {k || ""}</th><th>Change</th></tr></thead>
             <tbody>{rows.map((r) => <tr key={r.measure}><th scope="row">{r.measure}</th><td className="ss-strong">{r.latest}</td><td>{r.a}</td><td>{r.b}</td><td className="ss-strong">{r.change}</td></tr>)}</tbody>
