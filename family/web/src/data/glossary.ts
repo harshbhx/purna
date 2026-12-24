@@ -43,7 +43,7 @@ export const GLOSSARY: GlossaryTerm[] = [
   { slug: "pairing-code", name: "Pairing code", aliases: ["pairing code", "code on the glasses"],
     short: "The short code, like PETAL-7K3P, that glasses or a headset show the first time they send a round, so the family can link them to their page." },
   { slug: "doctor-link", name: "Therapist’s link", aliases: ["Doctor link", "therapist's link", "therapist’s link"],
-    short: "A read-only link the family shares with the therapist or doctor. It works for 7 days, or until the family stops it." },
+    short: "A link the family makes for the therapist or doctor, to read the rounds, leave notes and choose the next one. The family chooses how long it works, from a week to three months." },
   { slug: "egocentric-asymmetry", name: "Egocentric asymmetry", aliases: ["Egocentric asymmetry"],
     short: "(right found − left found) ÷ (all found). Positive means a lean to the right." },
   { slug: "egocentric-neglect", name: "Egocentric neglect", aliases: ["Egocentric neglect", "egocentric"],

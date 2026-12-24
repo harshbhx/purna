@@ -54,7 +54,7 @@ We don't use your data for anything else. If we ever want to use it for research
 
 - **People with your invite.** They see the whole page and can add to it. Anyone who has the invite can open it, so send it only to people you trust.
 - **Whoever has the six letters of a round,** while you let someone [watch along](#watching-along).
-- **A therapist with your link.** They see the rounds, what you noticed and the notes, and can write notes and choose the next round. The link works for 7 days, and you can stop it at any time.
+- **A therapist with your link.** They see the rounds, what you noticed and the notes, and can write notes and choose the next round. You choose how long the link works, from a week to three months, and you can stop it at any time.
 - **Harsh,** only when it's needed to fix a fault or to answer you.
 - **Cloudflare,** the company whose servers Purna runs on. It stores and moves the data for us, on our instructions.
 
@@ -102,7 +102,7 @@ Purna runs on Cloudflare (Workers and the D1 database). Requests are handled on 
 | Rounds from glasses that are never linked to a page | 30 days, then deleted automatically |
 | What you deleted, in Cloudflare's own history of the database | 30 days at most |
 | A family's rounds, notes and what you noticed | Until the family presses **Delete everything** |
-| Therapist links | They stop working after 7 days, or when you stop them. Their records are deleted 30 days after the day they were due to end |
+| Therapist links | They stop working on the day you chose, three months away at most, or when you stop them. Their records are deleted 30 days after the day they were due to end |
 | Codes that link the glasses | 72 hours |
 | The fingerprint of the key to a round that somebody watches along | Until you stop sharing, or two hours |
 | An email address left on the Devices page | Until we've sent the one email you asked for, or two years, whichever comes first. **Undo** takes it off at once |

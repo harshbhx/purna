@@ -60,8 +60,9 @@ describe("the numbers it gives", () => {
     expect(kept(/nobody linked/)).toMatch(/^30 days/);
     expect(cleanup).toContain("ENDED_LINK_KEEP_DAYS = 30");
     expect(cleanup).toContain("expires_at < ?) AND expires_at < ?");       // counted from the day it was due to end, also when it was stopped early
-    expect(kept(/therapist’s link/)).toMatch(/7 days.*30 days after the day it was due to end/);
-    expect(read("family/web/src/components/family/therapist-tab.tsx")).toContain("days: 7");
+    expect(kept(/therapist’s link/)).toMatch(/a week, a month or three.*30 days after the day it was due to end/);
+    expect(read("family/web/src/components/family/therapist-tab.tsx")).toContain("SPANS = [7, 30, 90]");
+    expect(api).toContain("LINK_DAYS = 7, LINK_DAYS_MAX = 90");
     expect(cleanup).toContain("NOTIFY_KEEP_DAYS = 730");
     expect(kept(/email address/)).toMatch(/two years/);
     expect(unsent).toContain("OLD = 60 * 86_400_000");
@@ -100,7 +101,7 @@ describe("the four rooms", () => {
   it("a round goes as far as the therapist, through three doors", () => {
     show();
     expect(lit()).toEqual(["device", "cloud", "family", "therapist"]);
-    expect(open()).toEqual(["Save", "Family’s key", "7-day link"]);
+    expect(open()).toEqual(["Save", "Family’s key", "Therapist’s link"]);
   });
   it("the camera's picture never leaves the device: every other room is dark, says so, and has its door shut", () => {
     show();

@@ -125,7 +125,7 @@ flowchart LR
 - **One engine everywhere.** `Assets/Scripts/Core` decides where things stand, when the bell rings and what counts. The phone, the headset, the glasses and the tests all run the same files.
 - **One record of a round.** [`purna.session.v1`](docs/03-ARCHITECTURE.md#5-data-contract-purnasessionv1), checked field by field when it's saved. Nothing leaves the device until someone chooses to save it.
 - **Rules you can read.** No AI model decides anything about anyone. The one trained model is the face tracker behind *Turn with your head*, and it runs in the browser.
-- **Private.** No ads, no tracking, no faces, photos or locations. Keys are kept only as fingerprints, therapists' links stop after seven days, and one button deletes everything. [How that works](https://purna.byharsh.cv/docs/security)
+- **Private.** No ads, no tracking, no faces, photos or locations. Keys are kept only as fingerprints, therapists' links stop by themselves, and one button deletes everything. [How that works](https://purna.byharsh.cv/docs/security)
 - **Usable.** WCAG 2.1 AA, checked on every change in light and dark. It works with one hand, a keyboard, a screen reader, or by resting on a thing for a moment. [Accessibility](ACCESSIBILITY.md)
 
 ## Run it yourself

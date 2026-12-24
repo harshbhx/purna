@@ -165,7 +165,7 @@ export const RISKS: { h: string; list: Risk[] }[] = [
         title: "A link reaches the wrong person", level: 2, who: ["family", "harsh"],
         how: "An invite is forwarded, goes to the wrong number, or stays in the history of a shared computer.",
         worst: "A stranger reads every round. With a family’s invite they could also delete the page, and with a therapist’s link leave a note that looks like advice.",
-        does: ["A therapist’s link stops after 7 days, or when the family stops it, and can’t delete a round.", "The page needs no real name.", "**Delete everything** ends every link at once."],
+        does: ["A therapist’s link stops by itself, after a week unless the family chose longer, or as soon as the family stops it. It can’t delete a round.", "The page needs no real name.", "**Delete everything** ends every link at once."],
         left: "There’s no second check, and no record of who opened a page. Whoever has a link can use it.",
       },
       {
