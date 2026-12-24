@@ -212,7 +212,7 @@ for (const d of DEVICES) test.describe(d.name, () => {
       if (!phone) { await me.says(SAYS.rise); await me.run(0.8); await me.picture("rise", (await me.shelf()).at); await fits(me); }
       await out(me);
       await expect(page.locator("#result-h")).toHaveText(SAYS.all);
-      await expect(page.locator("#save-h")).toBeVisible();
+      await expect(page.locator("#save-open")).toBeVisible();
       await me.picture("result");
     });
     await step("both rounds are kept, with every press in them", async () => {

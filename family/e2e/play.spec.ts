@@ -1,7 +1,7 @@
 // /play: a round in the browser on the real engine, from the first three lamps to Save; the therapist's next-session plan;
 // and the theme switch.
 import { expect, test, type Page } from "./test";
-import { dark, darkInView, familyTab, finishRound, keepSettings, lightSome, openSettings, pairFamily, therapistLink, watchConsole } from "./helpers";
+import { dark, darkInView, familyTab, finishRound, keepIt, keepSettings, lightSome, openSettings, pairFamily, therapistLink, watchConsole } from "./helpers";
 
 type Saved = { settings: Record<string, unknown>; comfort?: string; soundCheck?: unknown; cues: { waits: number[] }; rest: { pauses: number }; bisection: { lines: { mark: number | null }[]; meanDevPct: number; corrections: number } };
 const played = (page: Page) => page.evaluate(() => JSON.parse(sessionStorage.getItem("purna.played") || "[]") as Saved[]);
@@ -216,6 +216,7 @@ test("Save makes a family page from a name; the next round goes to the same page
   await page.goto("/play");
   await page.getByRole("button", { name: "Start" }).click();
   await finishRound(page);
+  await keepIt(page);
   expect(calls).toEqual([]);
   await page.getByLabel("Who played?").fill("Nani");
   await page.getByRole("button", { name: "Save", exact: true }).click();
@@ -461,7 +462,8 @@ for (const [lang, seen] of [["es", /\d de 4/], ["fr", /\d sur 4/], ["pt", /\d de
     await table(page).locator('[role=button][tabindex="0"][aria-pressed="false"]').first().focus();
     await page.keyboard.press("Enter");
     await finishRound(page);
-    await expect(page.locator("#result-h")).toHaveText(seen);
+    await expect(page.locator("#result-h")).toBeFocused();
+    await expect(page.locator("#play-result")).toContainText(seen);       // beside the flower; the sentence names only the side where something was found
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     // The page's own words and the round's come in two files, and no other language's do.
     expect(words).toEqual([lang, lang]);

@@ -100,6 +100,12 @@ export async function finishRound(page: Page, felt: "fine" | "tired" | "dizzy" =
   await page.locator(`#comfort-${felt}`).click();
 }
 
+/** Presses the one button after a round. What Save does, and the name it asks for, come with it. */
+export async function keepIt(page: Page): Promise<void> {
+  await page.getByRole("button", { name: /^Keep this (flower|round)$/ }).click();
+  await expect(page.locator("#save-h")).toBeFocused();
+}
+
 /** Run in the page: the words in view that something else covers, or that begin or end outside the screen. */
 export function covered(): string[] {
   const found = new Set<string>(), words = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);

@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { createServer, request as ask, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { expect, test, type Page } from "./test";
-import { familyTab, finishRound, keepSettings, pairFamily } from "./helpers";
+import { familyTab, finishRound, keepIt, keepSettings, pairFamily } from "./helpers";
 
 test.use({ serviceWorkers: "allow" });
 
@@ -121,6 +121,7 @@ test("a page that's only on this device: made, shown to a therapist and copied w
   await page.getByRole("button", { name: "Start" }).click();
   await expect(page.locator("[data-stage=task]")).toBeVisible();
   await finishRound(page);
+  await keepIt(page);
   await page.getByRole("switch", { name: "Only on this device" }).click();
   await expect(page.locator("#save")).toContainText("Nothing is sent, nobody can open it anywhere else");
   await page.getByLabel("Who played?").fill("P-07");

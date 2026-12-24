@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { expect, test, type Page } from "./test";
 import { keepOlder } from "../scripts/older";
-import { finishRound, keepSettings } from "./helpers";
+import { finishRound, keepIt, keepSettings } from "./helpers";
 
 const DIST = resolve("dist"), YEAR = "public, max-age=31536000, immutable";
 const KIND: Record<string, string> = { js: "text/javascript", css: "text/css", html: "text/html; charset=utf-8", json: "application/json" };
@@ -63,8 +63,9 @@ test("a round that was open when the site was renewed goes on to its end, and ca
   await renew();
   // The code that keeps a page on this device is fetched now, by its old name.
   await finishRound(page);
+  await keepIt(page);
   await page.getByRole("switch", { name: "Only on this device" }).click();
-  await page.getByLabel("What does the family call you?").fill("Nana");
+  await page.getByLabel("Who played?").fill("Nana");
   await page.locator("#save-go").click();
   await expect(page.locator("#save")).toContainText("It’s on Nana’s page.");
   expect(missed).toBe(0);
