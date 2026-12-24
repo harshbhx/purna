@@ -77,6 +77,14 @@ export const THINGS: Thing[] = [
   },
 ];
 
+/** The same in four lines, for the page: the whole list is on the privacy page, and in KEPT for the printed answers. */
+export const KEPT_SHORT: { until: string; what: string }[] = [
+  { until: "Until the family deletes it", what: "Their rounds, the name on their page, what they noticed and the therapist’s notes. One round at a time, or all of it with one button." },
+  { until: "Two years at most", what: "An email address somebody left with us, until the one email has gone to it. A report from the test of a headset. Neither is linked to a page." },
+  { until: "30 days", what: "A round from glasses that nobody linked to a page. The record of a therapist’s link, once it has ended. And that something was deleted: the number it had, never what it was." },
+  { until: "7 days at most", what: "A line about something that went wrong on our side, without an IP address, a name or a round." },
+];
+
 /** Everything that's kept anywhere, and until when. */
 export const KEPT: { what: string; where: string; until: string }[] = [
   { what: "A round nobody has saved", where: "The browser tab it was played in", until: "The tab is closed" },
