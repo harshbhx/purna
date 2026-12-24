@@ -20,7 +20,7 @@ export function savePlayed(s: SessionJson, replaceFirst: boolean): void {
 }
 
 /** They go with a page that's signed out of, or deleted. */
-export function forgetPlayed(): void {
+export function forgetAllPlayed(): void {
   try { sessionStorage.removeItem(PLAYED_KEY); } catch { /* private mode */ }
 }
 

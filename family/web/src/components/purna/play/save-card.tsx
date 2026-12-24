@@ -12,22 +12,14 @@ import { forgetHere } from "@/lib/here";
 import { HERE, ownName } from "@/lib/own";
 import type { PlayText } from "@/lib/play-text";
 import type { Me, SessionJson } from "@/lib/types";
-import { addRound, isAway, keepUnsent, makePage, pageToBe, sendUnsent, useUnsent, whereIs } from "@/lib/unsent";
-
-/** What opens the page this device has: its key, or the word for a page of its own. None when there isn't one. */
-const here = () => { const k = getKey(); return k && k !== HERE ? k : ownName() === null ? null : HERE; };
-/** Where a round goes. "asking": there's a page on this device and its name is on the way. "away": it couldn't be reached just
- *  now. "shut": the server doesn't know this device's key. That can be its own mistake, so a new page takes the place of that one
- *  only when somebody says so. */
-interface Goes { is: "none" | "asking" | "known" | "away" | "shut"; name: string }
-function goes(known?: string): Goes {
-  const k = here(), name = known ?? (k === HERE ? ownName() : null);
-  return !k ? { is: "none", name: "" } : name ? { is: "known", name } : { is: "asking", name: "" };
-}
+import { addRound as addTo, isAway, keepUnsent, makePage, pageToBe, sendUnsent, useUnsent, whereIs } from "@/lib/unsent";
 
 /** `known`: the name on the family page this device has, when it's already been asked for. `also`: the rounds before this one
  *  in the same sitting, which nobody could save from inside a headset; they go with it, and `alsoSays` says so. */
 export function SaveCard({ session, t, h = t.saveH, known, also = [], alsoSays }: { session: SessionJson; t: PlayText; h?: string; known?: string; also?: SessionJson[]; alsoSays?: string }) {
+  // "asking": there's a page on this device and its name is on the way. "away": it couldn't be reached just now.
+  // "shut": the server doesn't know this device's key. That can be its own mistake, so a new page takes the place of that one only
+  // when somebody says so. `at`: what opened the page this card speaks of.
   const [page, setPage] = useState(() => goes(known)), at = useRef(here());
   const [typed, setTyped] = useState(""), [only, setOnly] = useState(false);
   const [busy, setBusy] = useState(false), [failed, setFailed] = useState<"no" | "room" | null>(null);
@@ -73,24 +65,24 @@ export function SaveCard({ session, t, h = t.saveH, known, also = [], alsoSays }
       return;
     }
     if (page.is === "known" && now === HERE) setKey(HERE);        // a page of its own that isn't the one open now
-    // The page the rounds go to, whatever is opened in another tab while they're on their way.
     let name = page.is === "none" ? coming ?? typed.trim() : page.name, to = getKey();
+    // To the page this card speaks of, whatever is opened in another tab while they're on their way.
+    const addRound = (s: SessionJson) => addTo(s, to);
     try {
       if (coming) { await sendUnsent(); to = getKey(); }           // the page this one belongs on comes first
       if (page.is === "none" && !(coming && to)) {
         if (coming) throw new ApiError(0, "offline", "");
-        const made = only ? { key: HERE, name: (await onDevice()).startOwn(name) } : await makePage(session, name);
-        ({ key: to, name } = made);
+        ({ key: to, name } = only ? { key: HERE, name: (await onDevice()).startOwn(name) } : await makePage(session, name));
         setPage({ is: "known", name });           // if a round before it fails now, trying again must not make a second page
         if (now && getKey() === to) forgetHere(); // it took the place of the one that didn't open
-        if (only) await addRound(session, to);
+        if (only) await addRound(session);
       } else {
         const found = page.is === "known" || coming ? name : await look();
         if (found === null) return;               // it says so
         name = found;
-        await addRound(session, to);
+        await addRound(session);
       }
-      for (const s of also) await addRound(s, to);
+      for (const s of also) await addRound(s);
       setSaved(name);
     } catch (e) {
       if (page.is !== "none" && e instanceof ApiError && e.status === 401) setPage({ is: "shut", name: "" });
@@ -137,4 +129,15 @@ export function SaveCard({ session, t, h = t.saveH, known, also = [], alsoSays }
       )}
     </section>
   );
+}
+
+/** What opens the page this device has: its key, or the word for a page of its own. None when there isn't one. */
+function here(): string | null {
+  const k = getKey();
+  return k && k !== HERE ? k : ownName() === null ? null : HERE;
+}
+/** Where a round goes, as far as that's known without asking. */
+function goes(known?: string): { is: "none" | "asking" | "known" | "away" | "shut"; name: string } {
+  const k = here(), name = known ?? (k === HERE ? ownName() : null);
+  return !k ? { is: "none", name: "" } : name ? { is: "known", name } : { is: "asking", name: "" };
 }

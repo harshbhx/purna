@@ -19,7 +19,7 @@ import { dropInvite, takeInvite } from "@/lib/invite";
 import { keepWorking } from "@/lib/offline";
 import { HERE, ownName } from "@/lib/own";
 import { part } from "@/lib/part";
-import { forgetPlayed } from "@/lib/session";
+import { forgetAllPlayed } from "@/lib/session";
 import type { Me, SessionJson } from "@/lib/types";
 import { askAgain, forgetUnsent, sendUnsent, useUnsent } from "@/lib/unsent";
 import type { FamilyApp as App } from "@/pages/FamilyApp";
@@ -68,7 +68,7 @@ export function Family() {
     clearKey();
     forgetHere();
     forgetUnsent();
-    forgetPlayed();
+    forgetAllPlayed();
     full.current.clear();
     setKept(true);
     setFamilyKey(null);
@@ -120,7 +120,7 @@ export function Family() {
   // Somebody signed out, deleted the page or opened another one since this was drawn: in another tab, or before Back brought
   // it out of the browser's memory. It starts again with what's here now, so nobody reads what somebody thought was closed.
   useEffect(() => {
-    const on = () => { if (!kept || getKey() === now.current.key) return; if (!getKey()) forgetPlayed(); location.reload(); };
+    const on = () => { if (!kept || getKey() === now.current.key) return; if (!getKey()) forgetAllPlayed(); location.reload(); };
     window.addEventListener("storage", on);
     window.addEventListener("pageshow", on);
     return () => { window.removeEventListener("storage", on); window.removeEventListener("pageshow", on); };

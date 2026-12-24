@@ -58,12 +58,12 @@ function put(o: Own, all: SessionJson[] = []): void {
 }
 
 function routes(method: string, path: string, body: Obj): unknown {
-  const o = own(), ask = `${method} ${path}`;
+  const o = own(), ask = `${method} ${path}`, ROUND = roundOf(o);
   switch (ask) {
     case "GET /me":
       return { patient: { name: o.name, createdAt: o.createdAt }, sessions: rounds(o).map(toCard), notes: o.notes, shares: [], ended: [], plan: o.plan, noticed: lately(o), copiedAt: o.copiedAt } satisfies Me;
     case "POST /me/import": {
-      const s = validateSession(body.session), k = roundOf(o) + s.sessionId;
+      const s = validateSession(body.session), k = ROUND + s.sessionId;
       if (localStorage.getItem(k) !== null) return { sessionId: s.sessionId, duplicate: true };
       localStorage.setItem(k, JSON.stringify(s));
       // It uses up the therapist's choice, if that was made before it was played: a check answers a check, practice practice.
@@ -93,7 +93,7 @@ function routes(method: string, path: string, body: Obj): unknown {
     }
     case "DELETE /doctor/plan": keep({ ...o, plan: null }); return null;
   }
-  const one = /^GET \/me\/sessions\/([A-Za-z0-9_-]{1,64})$/.exec(ask), round = one && localStorage.getItem(roundOf(o) + one[1]);
+  const one = /^GET \/me\/sessions\/([A-Za-z0-9_-]{1,64})$/.exec(ask), round = one && localStorage.getItem(ROUND + one[1]);
   return round ? { session: JSON.parse(round) as SessionJson } : no(404, "not_found", "Not found.");
 }
 
