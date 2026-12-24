@@ -18,7 +18,7 @@ const H3 = ({ children }: { children: string }) => <h3 className="display m-0 te
 export function Testers() {
   return (
     <SiteFrame english plain>
-      <section aria-labelledby="page-h" className="wrap grid items-center gap-x-16 gap-y-14 pt-10 pb-16 md:pt-[clamp(20px,5vh,56px)] md:pb-24 lg:grid-cols-[1.15fr_1fr]">
+      <section aria-labelledby="page-h" className="wrap grid items-start gap-x-16 gap-y-14 pt-10 pb-16 md:pt-[clamp(20px,5vh,56px)] md:pb-24 lg:grid-cols-[1.15fr_1fr]">
         <div>
           <h1 id="page-h" className="display m-0 max-w-[14ch] text-[clamp(46px,min(6.4vw,11vh),92px)] text-balance">Twenty minutes with someone over sixty</h1>
           {/* Change this once the first five have sat down. */}
