@@ -215,6 +215,18 @@ describe("what's kept for a round (sw.js)", () => {
     vi.useRealTimers();
   });
 
+  it("opens the page it keeps when Purna's end is in trouble, and lets every other answer through", async () => {
+    const w = worker("one", []), says = (status: number) => w.online((p) => new Response(`${status} ${p}`, { status }));
+    await w.install();
+    for (const status of [500, 503, 522]) {
+      says(status);
+      expect([await w.get("/play", "navigate"), await w.get("/family", "navigate")]).toEqual(["net /play", "net /family"]);
+      expect(await w.get("/science", "navigate")).toBe(`${status} /science`);              // it has no copy of this one
+    }
+    says(404);
+    expect(await w.get("/play", "navigate")).toBe("404 /play");
+  });
+
   it("stays out of the API, saved versions, other sites and anything that isn't a read", async () => {
     const w = worker("one", []);
     await w.install();
