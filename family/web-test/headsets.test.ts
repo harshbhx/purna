@@ -10,7 +10,7 @@ const { headsets, date, commit, how } = played as Headsets, ids = headsets.map((
 /** The help page's name for each, where it isn't the device's own. */
 const HELP: Record<string, string[]> = {
   "Meta Quest 3 and 3S": ["quest-3", "quest-3s"], "Meta Quest 2 and Pro": ["quest-2", "quest-pro"], "Samsung Galaxy XR": ["galaxy-xr"], "Snap SPECS and Spectacles": ["specs", "spectacles"], "Headsets on a PC": ["pc-headset"],
-  "Pico 4 Ultra": ["pico-4-ultra"], "An Android phone": ["android-phone"], "An Android phone in a cardboard viewer": ["cardboard"], "Apple Vision Pro": ["vision-pro"], "Magic Leap 2": ["magic-leap-2"], "Steam Frame": ["steam-frame"],
+  "Pico 4 Ultra": ["pico-4-ultra"], "An Android phone": ["android-phone"], "An Android phone in a cardboard viewer": ["cardboard"], "Apple Vision Pro": ["vision-pro"], "XREAL Aura": ["xreal-aura"], "Magic Leap 2": ["magic-leap-2"], "Steam Frame": ["steam-frame"],
 };
 
 // Until a run has written it, the file says nothing yet and there's nothing to hold it to.
