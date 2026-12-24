@@ -27,7 +27,7 @@ const LONG = 1700;
 function jump(id: string) {
   const row = document.querySelector<HTMLElement>(".words-nav"), name = row?.querySelector<HTMLElement>("[aria-current]");
   if (row && name) row.scrollLeft = name.offsetLeft - row.offsetLeft - 20;
-  document.getElementById(id)?.scrollIntoView({ block: "start", behavior: "instant" });
+  document.getElementById(id)?.scrollIntoView?.({ block: "start", behavior: "instant" });
   document.getElementById(`${id}-h`)?.focus({ preventScroll: true });
 }
 
