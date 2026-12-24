@@ -21,6 +21,8 @@ export class ApiError extends Error {
 }
 
 const away = () => new ApiError(0, "offline", "Couldn't reach Purna. Check your connection and try again.");
+/** How long a question may stay without an answer (ms). Only a question: what was being sent may have arrived. */
+const PATIENCE = 20_000;
 /** The page that's only on this device. Its code comes with the first round, and is kept for when there's no internet. */
 export const onDevice = () => import("./on-device").catch((): never => { throw away(); });
 
@@ -30,19 +32,24 @@ export async function api<T = unknown>(path: string, opts: { method?: string; bo
   const headers: Record<string, string> = {};
   if (body !== undefined) headers["content-type"] = "application/json";
   if (auth) headers.authorization = "Bearer " + auth;
-  let r: Response;
+  const patience = method === "GET" ? new AbortController() : null, late = patience && setTimeout(() => patience.abort(), PATIENCE);
+  let r: Response, data: any = null;
   try {
-    r = await fetch("/api/v1" + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+    r = await fetch("/api/v1" + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), ...(patience && { signal: patience.signal }) });
+    if (r.status === 204) return null as T;
+    data = await r.json().catch(() => null);                       // not JSON
   } catch {
     throw away();
+  } finally {
+    if (late) clearTimeout(late);
   }
-  if (r.status === 204) return null as T;
-  let data: any = null;
-  try { data = await r.json(); } catch { /* non-JSON */ }
   if (!r.ok) {
     const e = data && data.error;
     throw new ApiError(r.status, e ? e.code : "http_" + r.status, e ? e.message : `Something went wrong (${r.status}).`);
   }
+  // "Fine", and then a web page or nothing: a filter on the way answered, the sort a hospital's or a school's network has. Purna
+  // never heard the question, so nothing was saved, and nothing was deleted.
+  if (!data || typeof data !== "object") throw away();
   return data as T;
 }
 

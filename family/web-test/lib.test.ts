@@ -98,6 +98,27 @@ describe("api client", () => {
     vi.stubGlobal("fetch", async () => new Response(null, { status: 204 }));
     expect(await api("/me", { method: "DELETE" })).toBeNull();
   });
+
+  it("a filter on the way that answers \"fine\" with a page of its own, or with nothing, has done nothing", async () => {
+    for (const body of ["<!doctype html><title>Blocked</title>", "", "null", "7"]) {
+      vi.stubGlobal("fetch", async () => new Response(body, { status: 200 }));
+      expect(await api("/me", { method: "DELETE" }).catch((x) => [x.status, x.code]), body).toEqual([0, "offline"]);
+    }
+  });
+
+  it("gives up on a question that isn't answered, but never on something it was sending: that may have arrived", async () => {
+    vi.useFakeTimers();
+    const asked: RequestInit[] = [];
+    vi.stubGlobal("fetch", (_: string, o: RequestInit) => { asked.push(o); return new Promise((_ok, no) => o.signal?.addEventListener("abort", () => no(new DOMException("aborted", "AbortError")))); });
+    const got = api("/me", { auth: "KEY" }).catch((x) => x.code);
+    vi.advanceTimersByTime(19_900);
+    expect(asked[0].signal!.aborted).toBe(false);
+    vi.advanceTimersByTime(200);
+    expect(await got).toBe("offline");
+    void api("/me/import", { method: "POST", body: {} });
+    expect(asked[1].signal).toBeUndefined();
+    vi.useRealTimers();
+  });
 });
 
 describe("session helpers", () => {
