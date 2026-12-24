@@ -3,7 +3,7 @@ menu: The five-minute briefing
 group: therapists
 order: 1
 description: For stroke physicians, therapists and neuropsychologists. What Purna is, what we ask of you, what's proven and what isn't.
-reviewed: 2026-12-23
+reviewed: 2026-12-24
 summary:
   - Home practice for spatial neglect that you can follow, search by search.
   - Play a round and see the therapist's page in five minutes.
@@ -22,7 +22,7 @@ A short briefing for stroke physicians, occupational therapists, physiotherapist
 
 ## Purna in one minute
 
-People with spatial neglect stop attending to one side of space, usually without knowing it. Practice at searching helps searching, but it mostly happens on paper, in a clinic, a few times a month.
+People with spatial neglect stop attending to one side of space, usually without knowing it. Practice at searching may help searching, on weak evidence, and it mostly happens on paper, in a clinic.
 
 Purna is a cancellation task that people can do at home. Things stand on a table: clay lamps, or daisies, cups, apples or biscuits. They pick the whole ones and leave the broken ones. If they stay on one side, a bell rings and light comes from the other. Afterwards the round becomes a flower, with a petal for each one they found, and their own search is drawn on the table. The family can send you a link to every result, and you can set the next round from there. The task uses no words, so aphasia doesn't get in the way.
 

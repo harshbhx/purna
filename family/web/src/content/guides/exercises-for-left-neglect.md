@@ -13,7 +13,7 @@ keywords: exercise exercises activities worksheets left side neglect home therap
 ---
 # Exercises for left neglect you can do at home
 
-Look for things on a table, begin every search at a bright line on the left, and turn small jobs into practice, like laying the table. It makes people better at looking. Whether it changes daily life, nobody knows yet. Ask their therapist first, keep it to a few minutes, and stop while it's going well.
+Look for things on a table, begin every search at a bright line on the left, and turn small jobs into practice, like laying the table. It may make people better at looking. Whether it changes daily life, nobody knows yet. Ask their therapist first, keep it to a few minutes, and stop while it's going well.
 
 If it's the right side they miss, do all of this the other way round.
 
@@ -21,7 +21,7 @@ If it's the right side they miss, do all of this the other way round.
 
 | What | What it is | What's known |
 |---|---|---|
-| Looking for things | Every spoon on a tray, every bell on a page | The most used. [People get better at looking](https://www.ncbi.nlm.nih.gov/books/NBK585577/), but it takes many sessions |
+| Looking for things | Every spoon on a tray, every bell on a page | The most used. It [may make people better at looking](https://www.ncbi.nlm.nih.gov/books/NBK585577/), over many sessions. The trials are small and don't agree |
 | Following something slow | Things on a screen move slowly to the left, and the eyes go with them | The same textbook rates this one highest |
 | A line to come back to | A bright strip down the left edge: find it, then work across | [Britain's NICE suggests it](https://nice.org.uk/guidance/ng236/chapter/Recommendations). We found no study of the line alone |
 | Everyday tasks | Dressing, eating, washing, with the left side in mind | NICE suggests it: practise what matters to the person |
@@ -34,7 +34,7 @@ If it's the right side they miss, do all of this the other way round.
 
 The Cochrane review put [65 trials with 1,951 people](https://cochrane.org/CD003586/STROKE_non-drug-treatments-spatial-neglectinattention-following-stroke-or-adult-brain-injury) together and couldn't say whether any treatment helps in daily life. Its authors add that this doesn't mean they don't work: the trials were small, and few looked at what lasted.
 
-Then why practise? Because people do get better at looking, because the guidelines still ask therapists to work on it, and because a tray and some spoons cost nothing. Do it for what it is, and don't let it cost anyone the evening.
+Then why practise? Because it may make people better at looking, because the guidelines still ask therapists to work on it, and because a tray and some spoons cost nothing. Do it for what it is, and don't let it cost anyone the evening.
 
 ## Three to try in the kitchen
 

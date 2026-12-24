@@ -87,7 +87,7 @@ No. Ask again tomorrow, or ask for something smaller. If it's no for a week, tel
 
 ## Sources
 
-- [NCBI Bookshelf](https://www.ncbi.nlm.nih.gov/books/NBK585577/). Practising scanning improves scanning, on evidence too weak to recommend it. In the [Cochrane review](https://pmc.ncbi.nlm.nih.gov/articles/PMC8247630/), seven small trials put together showed no clear gain on tests of neglect.
+- [NCBI Bookshelf](https://www.ncbi.nlm.nih.gov/books/NBK585577/). It says that practising scanning improves scanning, on evidence too weak to recommend it. In the [Cochrane review](https://pmc.ncbi.nlm.nih.gov/articles/PMC8247630/), seven small trials put together showed no clear gain on tests of neglect.
 - [Cochrane review of treatments for neglect](https://pmc.ncbi.nlm.nih.gov/articles/PMC8247630/). The effect on daily life is very uncertain.
 - [Rossit and others, 2017](https://research-portal.uea.ac.uk/en/publications/efficacy-of-home-based-visuomotor-feedback-training-in-stroke-pat/). Two sessions with a therapist, then ten at home.
 - [ATTEND, The Lancet, 2017](https://researchonline.lshtm.ac.uk/4052645). Why the therapist runs the plan.

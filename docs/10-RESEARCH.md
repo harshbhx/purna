@@ -9,10 +9,10 @@ Last updated: 30 Nov 2026.
 ## 1. The story in five lines
 
 1. After a stroke, many people stop attending to the left half of space (spatial neglect). Their eyes work; their attention doesn't, and they usually don't know it.
-2. Therapists train it with scanning exercises and paper cancellation sheets. These help scanning, but they're small, on paper, in a clinic, and blind to head movement.
+2. Therapists train it with scanning exercises and paper cancellation sheets. These may help scanning, but they're small, on paper, in a clinic, and blind to head movement.
 3. In India most stroke survivors never reach that clinic: therapists are scarce and rehab is concentrated in cities.
-4. Purna moves the proven exercise onto the patient's own table, on glasses whose narrow view turns "look left" into a physical head turn the Lens can measure.
-5. It respects what the research says doesn't work (family as therapist, overclaiming) and what does (side cues not answers, leftward motion, feedback that builds awareness).
+4. Purna moves the exercise therapists use onto the patient's own table, on glasses whose narrow view turns "look left" into a physical head turn the Lens can measure.
+5. It respects what the research says doesn't work (family as therapist, overclaiming) and what may (side cues not answers, leftward motion, feedback that builds awareness).
 
 ---
 

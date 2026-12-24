@@ -51,7 +51,7 @@ It also isn't the same as losing part of the field of vision, though it can look
 
 It can fade by itself, and it can stay. Nobody can promise you which, but studies have counted [how long it lasts](how-long-does-neglect-last.md).
 
-Practising how to look makes people better at looking: that's what studies of scanning practice find. Whether it changes daily life is much less certain: the Cochrane review of the treatments couldn't tell.
+Practising how to look may make people better at looking. The studies are small, and put together they show no clear gain on tests of neglect. Whether it changes daily life is even less certain: the Cochrane review of the treatments couldn't tell.
 
 What you can do today costs nothing: where you sit, what you say, where you put things. We wrote down [what helps at home](how-to-help-at-home.md).
 

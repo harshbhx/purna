@@ -64,6 +64,13 @@ describe("where Purna stands", () => {
     expect(text.faq.list[0].a).toMatch(ONLY_SIMULATED);
   });
 
+  it("never says as a fact that practice makes people better at looking", () => {
+    // Small trials that don't agree, and nobody has tested it with Purna. "May" is as far as it goes, or what a handbook says of weak evidence.
+    const FLAT = /\b(makes? people|people (do |will )?get) better at (looking|searching)|\bhelps? (searching|scanning)\b|\bproven (exercise|practice|therapy)/i, said = (s: string) => FLAT.test(s) && !/\bmay\b|too weak/i.test(s);
+    for (const s of ["Practice makes people better at looking.", "Because people do get better at looking.", "Practice at searching helps searching, in a clinic."]) expect(said(s), s).toBe(true);
+    expect(files.flatMap((f) => bare(read(f)).split(/(?<=[.!?])\s/).filter(said).map((s) => `${f}: ${s.slice(0, 200)}`))).toEqual([]);
+  });
+
   it("leads from every help page that speaks of the first pilot to its plan", () => {
     const links = (x: unknown): string[] => (Array.isArray(x) ? (x[0] === "a" ? [x[1] as string] : x.flatMap(links)) : []);
     const about = library().pages.filter((p) => /first pilot/i.test(`${words(p.lede)} ${plain(p.blocks)}`));
