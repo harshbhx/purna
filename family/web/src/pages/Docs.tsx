@@ -4,6 +4,7 @@
 import pages from "virtual:purna/pages";
 import { ChevronDown, Search } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
+import { Listen } from "@/components/reading/listen";
 import { Prose, Words } from "@/components/reading/prose";
 import { OnThisPage, PageActions, Trail } from "@/components/reading/parts";
 import { HelpSearch, SearchDialog, useSlash } from "@/components/reading/search";
@@ -145,7 +146,8 @@ export function DocPage({ page: p, glossary }: { page: Page; glossary?: Glossary
           <Trail to="/docs" name="Help" group={HELP_GROUPS.find((g) => g.id === p.group)!.title} />
           <h1 id="page-h" className="display m-0 mt-4 max-w-[16ch] text-[clamp(41px,4.9vw,68px)] leading-[1] text-balance print:mt-0 print:text-[25pt]">{p.title}</h1>
           <p className="m-0 mt-6 max-w-[703px] text-[20px] leading-[1.45] text-pretty text-muted-foreground md:text-[22px] print:mt-3 print:max-w-none print:text-[12.5pt] print:text-black"><Words of={p.lede} /></p>
-          <p className="m-0 mt-5 text-[16px] text-muted-foreground print:mt-2 print:text-[9pt]">Last reviewed {longDate(p.reviewed)}. {p.minutes} minute read.</p>
+          <p data-quiet="" className="m-0 mt-5 text-[16px] text-muted-foreground print:mt-2 print:text-[9pt]">Last reviewed {longDate(p.reviewed)}. {p.minutes} minute read.</p>
+          <div className="no-print mt-5 empty:hidden"><Listen of="#doc-body" /></div>
           {p.group === "families" && <Emergency className="mt-8 max-w-[703px]" />}
           {p.summary.length > 0 && (
             <section aria-labelledby="short-h" className="on-petal mt-9 max-w-[703px] rounded-3xl p-6 md:rounded-[32px] md:p-9 print:mt-4 print:max-w-none print:p-0">
@@ -171,7 +173,7 @@ export function DocPage({ page: p, glossary }: { page: Page; glossary?: Glossary
             </div>
           )}
           {p.sources.length > 0 && (
-            <section aria-labelledby="sources-h" className="mt-14 max-w-[703px] border-t-2 border-border pt-8 print:mt-6 print:max-w-none print:border-t print:pt-4">
+            <section data-quiet="" aria-labelledby="sources-h" className="mt-14 max-w-[703px] border-t-2 border-border pt-8 print:mt-6 print:max-w-none print:border-t print:pt-4">
               <h2 id="sources-h" className="display m-0 text-[25px] print:text-[13pt]">Sources</h2>
               <div className="reading-sources mt-4 print:mt-2"><Prose blocks={p.sources} className="!text-[17px] print:!text-[9pt]" /></div>
             </section>
