@@ -32,7 +32,7 @@ export function About() {
   const [all, setAll] = useState(false);
   useEffect(() => { if (location.hash === "#feedback-all") setAll(true); }, []);
   return (
-    <SiteFrame at="about" english>
+    <SiteFrame at="about" english plain>
       <section aria-labelledby="page-h" className="px-3 md:px-4">
         <div className="panel on-marigold">
           <div className="wrap grid items-center gap-x-16 gap-y-4 pt-10 pb-14 md:py-20 lg:grid-cols-[auto_1fr]">
