@@ -27,7 +27,7 @@ What trials found:
 
 - **The reviews disagree.** [In 2023](https://researchinformation.umcutrecht.nl/en/publications/no-short-term-treatment-effect-of-prism-adaptation-for-spatial-ne/), 16 trials with 430 people: no better soon after, on neglect tests or in everyday life. In 2025 two smaller reviews did find a small gain right after, mostly with stronger prisms. But [one](https://medicaljournalssweden.se/jrm/article/view/42542) saw it more on neglect tests than in everyday life, and [the other](https://www.em-consulte.com/article/1757774/significant-immediate-and-limited-long-term-benefi) in everyday life and not on the tests.
 - **No sign of it in ordinary care.** [A British trial](https://uwe-repository.worktribe.com/output/9713922/a-study-of-prisms-and-therapy-in-attention-loss-after-stroke-spatial-a-feasibility-randomised-controlled-trial) gave 53 people their usual therapy, most of them with five minutes of prisms first. People didn't mind it, and there was no sign that it helped.
-- **A hint from hospital records.** [In America](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11835888/), 156 people who had prisms did a little better in daily tasks than 156 similar people who hadn't. It's a hint and not proof, because nobody drew lots.
+- **A hint from hospital records.** [In America](https://pmc.ncbi.nlm.nih.gov/articles/PMC8463461), 156 people who had prisms ended a little better on a scale of independence than 156 similar people who hadn't, but not in its part about moving and looking after themselves. It's a hint and not proof, because nobody drew lots.
 
 Don't mix them up with prisms that are stuck on ordinary glasses and worn all day. Those are for [a missing visual field](neglect-or-visual-field-loss.md), and [the trial of them](https://pmc.ncbi.nlm.nih.gov/articles/PMC3945165) left out people with neglect. Ask which of the two somebody means.
 
@@ -75,7 +75,7 @@ It may be. [A review from London in 2023](https://link.springer.com/article/10.1
 
 - [Székely and others, 2023](https://researchinformation.umcutrecht.nl/en/publications/no-short-term-treatment-effect-of-prism-adaptation-for-spatial-ne/). 16 trials of prisms put together, and [a review of 7](https://medicaljournalssweden.se/jrm/article/view/42542) and [one of 10](https://www.em-consulte.com/article/1757774/significant-immediate-and-limited-long-term-benefi) from 2025.
 - [The SPATIAL trial, 2023](https://uwe-repository.worktribe.com/output/9713922/a-study-of-prisms-and-therapy-in-attention-loss-after-stroke-spatial-a-feasibility-randomised-controlled-trial). Prisms in ordinary therapy.
-- [Chen and others, 2025](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11835888/). How it's done, how long the drift lasts, and the hospital records.
+- [Chen and others, 2025](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11835888/). How it's done, and how long the drift lasts. [Chen and others, 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8463461). The hospital records.
 - [Bowers and others, 2014](https://pmc.ncbi.nlm.nih.gov/articles/PMC3945165). Prisms for a missing visual field.
 - [Smania and others, 2013](https://pmc.ncbi.nlm.nih.gov/articles/PMC3759299). Eye patches.
 - [Pandian and others, 2014](https://www.ndorms.ox.ac.uk/publication/599548). Mirror therapy.
