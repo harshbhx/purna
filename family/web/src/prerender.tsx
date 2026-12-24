@@ -3,6 +3,7 @@
 // takes over from there (components/site/site.tsx, mountSite).
 import { StrictMode, type ReactNode } from "react";
 import { renderToString } from "react-dom/server";
+import { Safe } from "@/components/site/safe";
 import { SiteProvider } from "@/components/site/site";
 import { GLOSSARY } from "@/data/glossary";
 import type { Page } from "@/lib/reading";
@@ -30,7 +31,7 @@ const PAGES: Record<string, ReactNode> = {
   "results.html": <Results />, "pilot.html": <Pilot />, "trust.html": <Trust />, "partners.html": <Partners />,
   "guides.html": <Guides />, "docs.html": <Docs />,
 };
-const html = (page: ReactNode) => renderToString(<StrictMode><SiteProvider>{page}</SiteProvider></StrictMode>);
+const html = (page: ReactNode) => renderToString(<StrictMode><SiteProvider><Safe>{page}</Safe></SiteProvider></StrictMode>);
 export const draw = (file: string): string | null => (PAGES[file] ? html(PAGES[file]) : null);
 
 const READING = import.meta.glob<Page>("./content/*/*.md", { query: "?page", import: "default", eager: true });

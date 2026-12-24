@@ -132,6 +132,7 @@ export const pt: SiteText = {
     link: "Uma família mandou um link para você? Peça um novo: os links para terapeutas param de funcionar depois de um tempo.",
   },
   offline: { h: "Sem internet no momento.", lede: "Uma rodada funciona mesmo assim. Quando você toca em Salvar, ela espera neste aparelho e vai assim que a conexão voltar.", again: "Tentar de novo" },
+  broken: { h: "Algo deu errado aqui.", b: "Abra a página de novo. Nada do que já estava salvo se perdeu." },
   code: {
     h: "Abra a página da sua família", lede: "Depois da primeira rodada, o headset ou os óculos mostram um código como PETAL-7K3P. Digite aqui uma vez, e cada rodada aparece na sua página.",
     code: "Código", name: "Como você chama essa pessoa?", namePh: "Pai", open: "Abrir a página", opening: "Abrindo…",
