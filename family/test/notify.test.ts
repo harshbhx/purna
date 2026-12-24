@@ -2,7 +2,7 @@
 import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import { cleanup, NOTIFY_KEEP_DAYS } from "../src/cleanup";
-import { call } from "./helpers";
+import { call, sameMinute } from "./helpers";
 
 let n = 0;
 const mail = () => `person${++n}.${Math.random().toString(36).slice(2, 8)}@example.com`;
@@ -46,6 +46,7 @@ describe("POST /notify", () => {
   });
 
   it("slows one caller down after 10 a minute", async () => {
+    await sameMinute();
     const a = ip();
     for (let i = 0; i < 10; i++) expect((await call("/api/v1/notify", { body: { email: mail(), device: "quest" }, headers: { "cf-connecting-ip": a } })).status).toBe(200);
     expect((await call("/api/v1/notify", { body: { email: mail(), device: "quest" }, headers: { "cf-connecting-ip": a } })).status).toBe(429);

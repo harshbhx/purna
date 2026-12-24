@@ -48,7 +48,7 @@ export interface SiteText {
     links: {
       start: string; devices: string; families: string; therapists: string; code: string; guides: string; science: string; help: string; carers: string; safety: string;
       about: string; brand: string; updates: string; contact: string; source: string; privacy: string; terms: string; security: string; access: string;
-      results: string; pilot: string; partners: string; trust: string;
+      results: string; pilot: string; partners: string; trust: string; paper: string;
     };
   };
   missing: { h: string; lede: string; home: string; link: string };
@@ -62,7 +62,7 @@ export interface SiteText {
     helpH: string; helpB: string; helpSource: string; help: { t: string; b: string }[];
     seeH: string; seeB: string; see: { t: string; b: string }[];
     firstH: string; first: { t: string; b: string }[]; emergency: string; safety: string;
-    printH: string; printB: string; card: { t: string; b: string; cta: string }; line: { t: string; b: string; cta: string };
+    printH: string; printB: string; /** /paper: a new sheet every time. */ sheets: { t: string; b: string; cta: string }; card: { t: string; b: string; cta: string }; line: { t: string; b: string; cta: string };
   };
   devicesPage: { h: string; lede: string; nowH: string; now: { t: string; b: string }[]; soonH: string; soonB: string; tryH: string; tryB: string; tryCta: string; marks: string; views: { quest: string; specs: string } };
 }

@@ -15,7 +15,7 @@ const SEE = [
 ];
 const WEEK = [
   { t: "In your session", b: "Play the first round together. The twenty-second sound check tells you whether a bell from the missed side can be trusted." },
-  { t: "At home", b: "The family presses Start. Each round takes a couple of minutes, and the wait before a hint follows the person’s own pace." },
+  { t: "At home", b: <>The family presses Start. Each round takes a couple of minutes, and the wait before a hint follows the person’s own pace. No screen today? <a href="/paper">Print a sheet</a>.</> },
   { t: "Before the next visit", b: "Open your link. The page starts with one sentence on what has changed, then the findings, then every search." },
   { t: "Then set the next one", b: "Level, side, bell or light, how long to wait, how it ends. It’s waiting for them the next time they start." },
 ];

@@ -31,6 +31,12 @@ export function check(form: CheckForm = "A") {
   return { ...runPlayer("leftNeglect", n, { check: form }), sessionId: `s_check_${n}_${Math.random().toString(36).slice(2, 8)}` };
 }
 
+/** Limits are counted by the clock's own minutes here, so a test that counts waits if one is about to turn. */
+export async function sameMinute(needs = 3) {
+  const left = 60 - ((Date.now() / 1000) % 60);
+  if (left < needs) await new Promise((go) => setTimeout(go, left * 1000 + 50));
+}
+
 export function deviceId(): string {
   return [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
 }

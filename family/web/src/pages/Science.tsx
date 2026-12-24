@@ -18,7 +18,7 @@ const MEASURES: { t: string; b: ReactNode }[] = [
 ];
 
 const EVIDENCE: { claim: string; body: ReactNode }[] = [
-  { claim: "Practising a search makes people better at searching", body: <>Training to scan toward the missed side improves scanning. <A to="https://www.ncbi.nlm.nih.gov/books/NBK585577/">Review, NCBI Bookshelf</A></> },
+  { claim: "Practising a search may make people better at it", body: <>Training to scan toward the missed side improves scanning, says a <A to="https://www.ncbi.nlm.nih.gov/books/NBK585577/">handbook of stroke care</A>, and it calls the evidence too weak to recommend it. Seven small trials put together showed <A to="https://pmc.ncbi.nlm.nih.gov/articles/PMC8247630/">no clear gain on tests of neglect</A>.</> },
   { claim: "Whether that reaches daily life is very uncertain", body: <>The Cochrane review of treatments for neglect couldn’t say whether they help people live more independently. <A to="https://pmc.ncbi.nlm.nih.gov/articles/PMC8247630/">Cochrane, 2021</A></> },
   { claim: "Sound from the missed side can draw the eyes there", body: <>A sound that comes from the left helped people with neglect look left, as long as their hearing wasn’t affected too. That’s why Purna has a sound check. <A to="https://doi.org/10.1016/j.cortex.2021.12.009">Kaufmann, Cazzoli and others, 2022</A></> },
   { claim: "Seeing your own search may help you know about it", body: <>In a small crossover study, showing people where they had looked improved neglect and awareness more than usual therapy. <A to="https://da.lib.kobe-u.ac.jp/da/kernel/D1008330/D1008330.pdf">Kobe University thesis</A></> },

@@ -3,7 +3,7 @@ import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import { sha256 } from "../src/lib/crypto";
 import { NOTICED } from "../src/lib/validate";
-import { call, paired } from "./helpers";
+import { call, paired, sameMinute } from "./helpers";
 
 type J = Record<string, any>;
 const body = async (r: Response) => (await r.json()) as J;
@@ -160,6 +160,7 @@ describe("How much comes back", () => {
   });
 
   it("ten changes a minute for a family, then a pause, and other families don't notice", async () => {
+    await sameMinute();
     const a = await paired(), b = await paired();
     for (let i = 0; i < 10; i++) expect((await put(a.key, { day: day(0), kinds: i % 2 ? ["plate"] : ["pills"] })).status).toBe(200);
     const r = await put(a.key, { day: day(0), kinds: [] });

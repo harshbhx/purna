@@ -3,6 +3,15 @@ export interface Update { day: string; when: string; title: string; items: { t: 
 
 export const UPDATES: Update[] = [
   {
+    day: "2026-12-24", when: "24 December 2026", title: "Practice on paper, for the days without a screen",
+    items: [
+      { t: "A new sheet every time.", b: "Daisies, cups, apples, biscuits or clay lamps, few and big or many and small. A pencil is all it takes." },
+      { t: "The answers on a page of their own.", b: "Beside the key it says what helps, and what not to say. Nobody has to remember it." },
+      { t: "Ten ready ones.", b: "No printer? Take the PDF to a print shop." },
+    ],
+    link: { href: "/paper", words: "Print a sheet" },
+  },
+  {
     day: "2026-12-23", when: "23 December 2026", title: "What a hospital or a funder asks first",
     items: [
       { t: "What simulated players show.", b: "Every chart with the data behind it, and a plain list of what none of it can tell. No one with neglect is in it." },
