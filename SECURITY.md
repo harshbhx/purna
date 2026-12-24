@@ -11,7 +11,7 @@ The same page in plain words, for families and therapists: [purna.byharsh.cv/doc
 | | |
 |---|---|
 | **Keys** | Family keys and therapists' links are 32 random bytes. Only their SHA-256 hashes are stored, and in a link they come after a `#`, which browsers don't send |
-| **Therapists' links** | Work for a week, a month or three months, as the family chose, or until they stop them. They read the rounds, write notes and take back their own, choose the next round, and nothing else. The family can let one that ran out work again, but never one they stopped |
+| **Therapists' links** | Work for a week, a month or three months, as the family chose, or until they stop them. They read the rounds, write notes and take back their own, choose the next round or every round, say how much to practise, and nothing else. What a link has set to last ends when the family stops it. The family can let one that ran out work again, but never one they stopped |
 | **Scripts** | A content security policy with `script-src 'self'`: no inline scripts, nothing from other sites. React draws everything people type as text |
 | **The saved version** (`/hackathon`) | Old code that nobody mends any more, at the address where families' keys are kept. It runs in a box of its own (a CSP `sandbox` without `allow-same-origin`, `family/src/worker.ts`), so it can't read or change what today's site keeps in a browser, or ask the server for anything |
 | **What comes in** | Every round is checked field by field and can't be larger than 64 KB (`family/src/lib/validate.ts`) |

@@ -85,6 +85,7 @@ export const KEPT: { what: string; where: string; until: string }[] = [
   { what: "A page that’s only on one device", where: "That device’s browser", until: "Somebody presses **Delete everything**, or clears the browser" },
   { what: "A family’s rounds, the name on their page, what they noticed and the therapist’s notes", where: "The database", until: "The family presses **Delete everything**, or **Delete this round** for one of them" },
   { what: "The next round, when the therapist chose one", where: "The database", until: "They choose another. It’s offered until a round has been played with it" },
+  { what: "What the therapist set for every round, and how much to practise", where: "The database", until: "They change it or take it back, the family stops their link, or 30 days after it ran out" },
   { what: "That a page, a round, a note or a link was deleted", where: "The database: the number it had, never what it was. A round’s number says when it was played", until: "30 days have passed. With it we can delete it again, if the database ever has to be put back" },
   { what: "A round from glasses nobody linked to a page", where: "The database", until: "30 days have passed" },
   { what: "A therapist’s link", where: "The database keeps its fingerprint, the therapist’s browser the link", until: "It works for a week, a month or three, as the family chose, or until they stop it. Its record goes 30 days after the day it was due to end" },

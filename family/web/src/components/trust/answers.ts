@@ -29,7 +29,7 @@ export const ANSWERS: { h: string; list: Answer[] }[] = [
     h: "Getting in",
     list: [
       { q: "How do people sign in?", a: "**They don’t.** There are no accounts and no passwords. A page opens with a random key of 32 bytes that travels in a link, and we keep only its SHA-256 fingerprint. There’s no single sign-on and no second factor." },
-      { q: "What can a therapist’s link do?", a: "**Read the rounds, write notes and choose the next round,** for a week, a month or three, as the family chose, or until they stop it. It can’t delete a round or open another family’s page. On a shared computer, open it in a private window: the browser’s history can keep the link." },
+      { q: "What can a therapist’s link do?", a: "**Read the rounds, write notes, and set the rounds to come and how much to practise,** for a week, a month or three, as the family chose, or until they stop it. It can’t delete a round or open another family’s page. On a shared computer, open it in a private window: the browser’s history can keep the link." },
       { q: "Do you record who opened a page?", a: `**No.** Our log of requests is switched off. What we can’t switch off are [Cloudflare’s traffic statistics](${CLOUDFLARE.traffic}): for 31 days they keep samples, each with an IP address, a time and the address on our site. There’s never a key, a name or a result in them.` },
     ],
   },

@@ -36,6 +36,7 @@ Purna is made and run by one person: Harsh Bhanushali, in Vadodara, Gujarat, Ind
 | What you noticed at home: the day, and which of six things, such as food left on one side, or none | Tapped by you on the family's page | So the therapist sees daily life next to the rounds. There's no room for free text |
 | Notes from the therapist | Written on the therapist's link | To pass advice to the family |
 | The next round, if the therapist chooses one: its level, side and hints | Chosen on the therapist's link | So Purna can offer it, once. It's kept until they choose another, so that it can be offered again if you delete the round that was played with it |
+| What the therapist sets for longer: a choice like that for every round, and how many minutes to practise, on how many days a week | Set on the therapist's link | So Purna can offer that round each time, and show you their amount in place of its own |
 | A random device ID of 32 characters | The glasses; or made in your browser when you save the first round | To link rounds from the same place to the same page |
 | Family keys and therapist links | Made by our server | To let you in. We keep only a one-way fingerprint of each (a SHA-256 hash), so even a copy of the database can't open a page |
 | An email address, a device and a language, if you ask us to tell you when Purna is ready for a headset | Typed by you on the Devices page | To send you that one email. We don't ask who it's for or why, and it isn't linked to any round |
@@ -61,7 +62,7 @@ We don't use your data for anything else. If we ever want to use it for research
 
 - **People with your invite.** They see the whole page and can add to it. Anyone who has the invite can open it, so send it only to people you trust.
 - **Whoever has the six letters of a round,** while you let someone [watch along](#watching-along).
-- **A therapist with your link.** They see the rounds, what you noticed and the notes, and can write notes and choose the next round. You choose how long the link works, from a week to three months, and you can stop it at any time.
+- **A therapist with your link.** They see the rounds, what you noticed and the notes, and can write notes, choose the rounds to come and say how much to practise. You choose how long the link works, from a week to three months, and you can stop it at any time.
 - **Harsh,** only when it's needed to fix a fault or to answer you.
 - **Cloudflare,** the company whose servers Purna runs on. It stores and moves the data for us, on our instructions.
 
@@ -73,7 +74,7 @@ The site uses no cookies. Your browser keeps a few things so the page works:
 
 | What | Until |
 |---|---|
-| The key to your family's page, links you made here, the steps and questions you ticked, and things you tapped that haven't been sent yet | You press **Sign out on this device** |
+| The key to your family's page, links you made here, the steps and questions you ticked, things you tapped that haven't been sent yet, and when a round that nobody saved felt dizzy, so the next one is an easy one | You press **Sign out on this device** |
 | The key in an invite you've just opened, while Purna asks which page you want on this device | You've chosen, or the tab is closed |
 | A page that's only on this device, with every round on it | You press **Delete everything**, or clear this site's data in your browser |
 | Your language, light or dark, and the settings for a round | You clear this site's data in your browser |
@@ -82,7 +83,7 @@ The site uses no cookies. Your browser keeps a few things so the page works:
 | What a round needs to work without the internet: Purna's own pages, pictures and voice. Nothing about you | You clear this site's data in your browser |
 | For a therapist: the links families sent, the name each family chose, and the name the therapist gave. When the therapist made your page with you in the room, also the key to it, until you have it. Never a round or a result | They press **Forget everyone on this device**, or take someone off the list. The key to your page goes when they press **They have it** |
 
-**A round in the browser** (/play) runs on your device. What you play is kept for that tab only, and nothing is sent to us, unless you press **Save** or let someone watch along. When you press **Save**, that round goes to your family's page, together with any you played before it in the same tab and haven't saved yet. The page says so above the button, and you can leave those out. Without the internet it waits on this device, and goes there as soon as it can. If this device already has a family's page, /play also asks us for it, to see the name, the level reached and any round the therapist chose.
+**A round in the browser** (/play) runs on your device. What you play is kept for that tab only, and nothing is sent to us, unless you press **Save** or let someone watch along. When you press **Save**, that round goes to your family's page, together with any you played before it in the same tab and haven't saved yet. The page says so above the button, and you can leave those out. Without the internet it waits on this device, and goes there as soon as it can. If this device already has a family's page, /play also asks us for it, to see the name, the level reached how much practice is suggested, and any round the therapist chose.
 
 A reminder, a downloaded file and a picture of the flower are all made on your device. We don't know about them. One exception: on an Android phone, the times offered at the end of a round open Google Calendar's own form. When you press one, Google gets that time, the words "A round with Purna" and the address of /play, and never a name or a result.
 
@@ -116,6 +117,7 @@ When something goes wrong on our side, one line goes into its log: what failed, 
 | What you deleted, in Cloudflare's own history of the database | 30 days at most |
 | That something was deleted: the number it had, and never what it was. A round's number says when it was played | 30 days, so it can be deleted again if the database ever has to be put back |
 | A family's rounds, notes and what you noticed | Until the family presses **Delete everything**, or **Delete this round** for one of them |
+| What the therapist set for every round, and how much to practise | Until they change it or take it back, you stop their link, or 30 days after the link ran out |
 | Therapist links | They stop working on the day you chose, three months away at most, or when you stop them. Their records are deleted 30 days after the day they were due to end |
 | Codes that link the glasses | They work for 72 hours. What's left of one opens nothing, and goes after 30 days, or together with the page it opened |
 | The fingerprint of the key to a round that somebody watches along | Until you stop sharing, or two hours |
