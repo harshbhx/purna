@@ -47,6 +47,9 @@ export function savePeople(people: Person[]): boolean {
   try { if (people.length) localStorage.setItem(KEY, JSON.stringify(people)); else localStorage.removeItem(KEY); return true; } catch { return false; }
 }
 
+/** The family can let a link that ran out work again until its record goes, 30 days later (src/cleanup.ts). Until then it's worth asking. */
+export const mayReturn = (p: Pick<Person, "expiresAt">, now = Date.now()) => !p.expiresAt || now - Date.parse(p.expiresAt) < 31 * DAY;
+
 /** Whether this browser keeps anything at all. */
 export function canKeep(): boolean {
   try { localStorage.setItem("purna.probe", "1"); localStorage.removeItem("purna.probe"); return true; } catch { return false; }
@@ -58,7 +61,7 @@ export function keyIn(text: string): string | null {
 }
 
 /**
- * Puts a link that just opened on the list. Families make a new link each week, so a new key for someone already there
+ * Puts a link that just opened on the list. A family can make a new link at any time, so a new key for someone already there
  * takes the old one's place: the same person is known by their first round, and keeps the name the therapist gave them.
  */
 export function remember(people: Person[], token: string, d: Pick<DoctorData, "patient" | "expiresAt" | "sessions">, now = Date.now()): { people: Person[]; id: string } {

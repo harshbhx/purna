@@ -13,7 +13,7 @@ import { SkipLink } from "@/components/purna/skip-link";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { api, ApiError, takeFragment } from "@/lib/api";
-import { callThem, canKeep, CLINIC_KEY, exampleToday, mark, readPeople, remember, savePeople, type ExampleClinic, type Person } from "@/lib/clinic";
+import { callThem, canKeep, CLINIC_KEY, exampleToday, mark, mayReturn, readPeople, remember, savePeople, type ExampleClinic, type Person } from "@/lib/clinic";
 import { readPlayed } from "@/lib/session";
 import type { DoctorData, Plan } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -60,6 +60,8 @@ export function Doctor() {
 function Workspace({ link: key, setLink: setKey, route, setRoute }: { /** A link's key, on its way to the list. */ link: string | null; setLink: (k: string | null) => void; route: Route; setRoute: (r: Route) => void }) {
   const [people, setPeople] = useState<Person[]>(() => (route.mode === "clinic" ? readPeople() : []));
   const [data, setData] = useState<Record<string, DoctorData>>({}), [away, setAway] = useState<Record<string, string>>({}), [error, setError] = useState<string | null>(null);
+  /** Links that said they had stopped when this visit asked. Only those count: the family may have let one work again since the last visit. */
+  const [over, setOver] = useState<Record<string, true>>({});
   const [adding, setAdding] = useState(false), [editing, setEditing] = useState<string | null>(null), wide = useWide(), opened = useRef(false);
   const latest = useRef(people), kept = useRef(route.mode === "clinic" && canKeep());
   /** The rounds each person had been seen with when the page opened: a new one stays marked until the next visit. */
@@ -114,7 +116,7 @@ function Workspace({ link: key, setLink: setKey, route, setRoute }: { /** A link
     }).catch((e: Error) => {
       if (!mine) return;
       const known = latest.current.find((p) => p.token === k);
-      if (known && e instanceof ApiError && e.status === 410) { changeOne(known.id, { stopped: true }); setAddress(`#p/${known.id}`); setRoute({ mode: "clinic", who: known.id }); } else setError(e.message);
+      if (known && e instanceof ApiError && e.status === 410) { changeOne(known.id, { stopped: true }); setOver((x) => ({ ...x, [known.id]: true })); setAddress(`#p/${known.id}`); setRoute({ mode: "clinic", who: known.id }); } else setError(e.message);
       if (e instanceof ApiError && e.status >= 400 && e.status < 500) tab.set(null);
       setKey(null);
     });
@@ -122,17 +124,17 @@ function Workspace({ link: key, setLink: setKey, route, setRoute }: { /** A link
   }, [key, route.mode]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Everyone else on the list, one at a time, the open one first: the flowers and signals need the rounds, and nothing keeps them.
-  const waiting = route.mode === "clinic" && !key ? [...people].sort((a, b) => Number(b.id === route.who) - Number(a.id === route.who)).find((p) => !p.stopped && !data[p.id] && !away[p.id]) : undefined;
+  const waiting = route.mode === "clinic" && !key ? [...people].sort((a, b) => Number(b.id === route.who) - Number(a.id === route.who)).find((p) => (!p.stopped || mayReturn(p)) && !over[p.id] && !data[p.id] && !away[p.id]) : undefined;
   useEffect(() => {
     if (!waiting) return;
     let mine = true;
     api<DoctorData>("/doctor", { auth: waiting.token }).then((d) => {
       if (!mine) return;
       setData((x) => ({ ...x, [waiting.id]: d }));
-      changeOne(waiting.id, { name: d.patient.name, expiresAt: d.expiresAt });
+      changeOne(waiting.id, { name: d.patient.name, expiresAt: d.expiresAt, stopped: undefined });
     }).catch((e: Error) => {
       if (!mine) return;
-      if (e instanceof ApiError && e.status === 410) changeOne(waiting.id, { stopped: true });
+      if (e instanceof ApiError && e.status === 410) { changeOne(waiting.id, { stopped: true }); setOver((x) => ({ ...x, [waiting.id]: true })); }
       else setAway((x) => ({ ...x, [waiting.id]: e.message }));
     });
     return () => { mine = false; };
@@ -181,7 +183,7 @@ function Workspace({ link: key, setLink: setKey, route, setRoute }: { /** A link
             <PersonPage key={person.id} person={person} data={theirs} mode={route.mode} actions={actions} onBack={rail || alone ? undefined : toList} onEdit={alone ? undefined : () => setEditing(person.id)} />
           ) : person && !opening ? (
             <Waiting name={callThem(person)} onBack={rail ? undefined : toList}>
-              {person.stopped ? <><Alert variant="danger">This link has expired. Ask the family for a new one.</Alert><p className="m-0 max-w-[60ch] text-[17px] text-muted-foreground">When you open the new link, {callThem(person)} stays in the same place on your list, with your name for them.</p></> : away[person.id] ? <><Alert variant="danger">{away[person.id]}</Alert><Button variant="outline" onClick={() => setAway((x) => { const { [person.id]: _, ...rest } = x; return rest; })}>Try again</Button></> : <p role="status" className="m-0 text-[17px] text-muted-foreground">Opening…</p>}
+              {person.stopped && (over[person.id] || !mayReturn(person)) ? <><Alert variant="danger">This link has stopped working.</Alert><p className="m-0 max-w-[60ch] text-[17px] text-muted-foreground">The family can let it work again on their page, under Therapist, or send you a new one. Either way {callThem(person)} stays in the same place on your list, with your name for them.</p>{mayReturn(person) && <Button variant="outline" onClick={() => setOver((x) => { const { [person.id]: _, ...rest } = x; return rest; })}>Try again</Button>}</> : away[person.id] ? <><Alert variant="danger">{away[person.id]}</Alert><Button variant="outline" onClick={() => setAway((x) => { const { [person.id]: _, ...rest } = x; return rest; })}>Try again</Button></> : <p role="status" className="m-0 text-[17px] text-muted-foreground">Opening…</p>}
             </Waiting>
           ) : opening ? <Waiting><p role="status" className="m-0 text-[17px] text-muted-foreground">Opening…</p></Waiting> : (
             <Home people={listed} example={example} wide={rail} onOpen={open} onEdit={setEditing} onKey={setKey} onForgetAll={() => forget(null)} />
@@ -205,7 +207,7 @@ function Home({ people, example, wide, onOpen, onEdit, onKey, onForgetAll }: { p
         <p className="m-0 mt-3 max-w-[56ch] text-[18px] text-muted-foreground">{example ? "Four simulated players, not real people. Each of them searches in a different way: open one and see." : any ? (wide ? "The ones with a reason to look come first." : "Everyone whose link you’ve opened in this browser.") : "The family of the person you treat sends you a link. Open it, and every round they play at home is here, step by step. No account, nothing to install."}</p>
       </div>
       {any && (wide ? <Everyone people={people} onOpen={onOpen} /> : <PeopleList people={people} at={null} big onOpen={onOpen} onEdit={onEdit} />)}
-      {!example && <div className="on-dusk w-full max-w-[704px] rounded-[28px] p-5 sm:p-7"><OpenLink onOpen={onKey} /><p className="m-0 mt-4 text-[16px] text-muted-foreground">Families make one on their own page. It works for 7 days, and they can stop it at any time.</p></div>}
+      {!example && <div className="on-dusk w-full max-w-[704px] rounded-[28px] p-5 sm:p-7"><OpenLink onOpen={onKey} /><p className="m-0 mt-4 text-[16px] text-muted-foreground">Families make one on their own page. They choose how long it works, and can stop it at any time.</p></div>}
       {!example && !any && <div className="flex flex-wrap gap-3"><Button asChild size="lg" variant="outline"><a href="/doctor#demo">Open an example</a></Button><Button asChild size="lg" variant="ghost"><a href="/for-therapists">Purna for therapists</a></Button></div>}
       {!example && any && !wide && <div className="text-[16px] text-muted-foreground"><Kept onForgetAll={onForgetAll} /></div>}
       {example && !wide && <p className="m-0 text-[17px]"><a href="/pilot">The first pilot</a> with real people is in preparation.</p>}

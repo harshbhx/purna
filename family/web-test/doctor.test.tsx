@@ -21,7 +21,7 @@ function serve(links: Record<string, Link>) {
     calls.push({ url, method, auth, body });
     if (d?.down) throw new TypeError("offline");
     if (!d) return json({ error: { code: "unauthorized", message: "This link isn’t right. Ask the family to send it again." } }, 401);
-    if (d.stopped) return json({ error: { code: "expired", message: "This link has expired. Ask the family for a new one." } }, 410);
+    if (d.stopped) return json({ error: { code: "expired", message: "This link has stopped working. The family can let it work again on their page, under Therapist, or send you a new one." } }, 410);
     if (url.endsWith("/doctor/plan")) { d.plan = method === "DELETE" ? null : { ...body, setAt: "2026-12-03T10:00:00.000Z" }; return method === "DELETE" ? json({ cleared: true }) : json({ plan: d.plan }, 201); }
     if (url.endsWith("/doctor/notes")) { d.notes = [{ id: `n${calls.length}`, text: body.text, createdAt: new Date().toISOString() }, ...(d.notes ?? [])]; return json({ id: "n", createdAt: new Date().toISOString() }, 201); }
     return json({ patient: { name: d.name ?? "Papa" }, expiresAt: d.expiresAt ?? inDays(6), sessions: d.sessions ?? demo, notes: d.notes ?? [], plan: d.plan ?? null, noticed: d.noticed });
@@ -80,11 +80,11 @@ describe("a link from a family", () => {
     expect(Array.from(document.querySelectorAll("#notes-sent .note")).map((n) => n.lastChild!.textContent)).toEqual(["Try Hard on Friday.", "Mornings are better."]);
   });
 
-  it("says plainly when a link has expired, or was never right, and keeps nothing", async () => {
+  it("says plainly when a link has stopped, or was never right, and keeps nothing", async () => {
     at("#t=" + PAPA);
     serve({ [PAPA]: { stopped: true } });
     const first = render(<Doctor />);
-    expect((await screen.findByRole("alert")).textContent).toBe("This link has expired. Ask the family for a new one.");
+    expect((await screen.findByRole("alert")).textContent).toBe("This link has stopped working. The family can let it work again on their page, under Therapist, or send you a new one.");
     expect(location.hash).toBe("");
     first.unmount();
     at("#t=" + ROSA);
@@ -195,7 +195,7 @@ describe("the list of people", () => {
     links[PAPA].stopped = true;
     at(`#p/${papa.id}`);
     const old = render(<Doctor />);
-    expect((await screen.findByRole("alert")).textContent).toBe("This link has expired. Ask the family for a new one.");
+    expect((await screen.findByRole("alert")).textContent).toBe("This link has stopped working.");
     expect(heading()).toBe("Mr B");
     expect(document.getElementById("table")).toBeNull();
     old.unmount();
@@ -207,6 +207,46 @@ describe("the list of people", () => {
     expect(location.hash).toBe(`#p/${papa.id}`);
     expect(readPeople()).toHaveLength(2);
     expect(readPeople()[0]).toMatchObject({ token: NEXT, name: "Papa", label: "Mr B" });
+  });
+
+  it("asks again about a link that had stopped, so the one they have works as soon as the family says so", async () => {
+    const links = family();
+    known(links);
+    const [papa] = readPeople();
+    links[PAPA].stopped = true;
+    at(`#p/${papa.id}`);
+    const first = render(<Doctor />);
+    await screen.findByRole("alert");
+    expect(readPeople()[0].stopped).toBe(true);
+    // On the phone with the family, who press "Let it work again".
+    const month = inDays(30);
+    Object.assign(links[PAPA], { stopped: false, expiresAt: month });
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    await page("Papa");
+    expect(readPeople()[0]).toMatchObject({ id: papa.id, token: PAPA, expiresAt: month });
+    expect(readPeople()[0].stopped).toBeUndefined();
+    first.unmount();
+
+    // The same on a later visit, without pressing anything.
+    localStorage.setItem("purna.clinic", JSON.stringify(readPeople().map((p) => (p.id === papa.id ? { ...p, stopped: true, expiresAt: inDays(-3) } : p))));
+    at(`#p/${papa.id}`);
+    render(<Doctor />);
+    await page("Papa");
+    expect(readPeople()[0].stopped).toBeUndefined();
+  });
+
+  it("no longer asks once nobody can let it work again", async () => {
+    const links = family();
+    known(links);
+    const [papa] = readPeople();
+    localStorage.setItem("purna.clinic", JSON.stringify(readPeople().map((p) => (p.id === papa.id ? { ...p, stopped: true, expiresAt: inDays(-32) } : p))));
+    const calls = serve(links);
+    at(`#p/${papa.id}`);
+    render(<Doctor />);
+    expect((await screen.findByRole("alert")).textContent).toBe("This link has stopped working.");
+    expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+    await act(async () => { await new Promise((ok) => setTimeout(ok, 50)); });
+    expect(calls.map((c) => c.auth)).not.toContain(PAPA);
   });
 
   it("says who can't be reached, and tries again when asked", async () => {
