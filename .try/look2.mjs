@@ -1,0 +1,12 @@
+import { nodes, picture, say, Tab, wait, words } from "./phone.mjs";
+say("on the screen:"); for (const w of words()) say("   ", w);
+picture("chrome");
+const page = await Tab.open(/8799\/xr/);
+say("browser", await page.run(() => navigator.userAgent));
+say("secure", await page.run(() => isSecureContext), "xr", await page.run(() => String(navigator.xr)));
+for (const m of ["inline", "immersive-vr", "immersive-ar"]) say(m, await page.run((mode) => navigator.xr?.isSessionSupported(mode).then(String, (e) => `${e.name}: ${e.message}`), m));
+await wait(3000);
+say("stage", await page.run(() => document.querySelector("[data-stage]")?.getAttribute("data-stage")), "says", await page.run(() => document.querySelector("#xr-setup")?.innerText));
+picture("page");
+say("on the screen:"); for (const w of words(nodes())) say("   ", w);
+page.close();

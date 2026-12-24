@@ -1,11 +1,11 @@
-# 1
-adb devices; adb root; sleep 2; adb wait-for-device; adb shell id
-for p in $(adb shell pm path com.android.chrome | tr -d '\r' | sed 's/package://'); do echo "$p"; adb pull "$p" /tmp/c.apk > /dev/null 2>&1; unzip -l /tmp/c.apk | grep -E "lib/|\.so" | awk '{print $1, $4}' | head -30; done
-adb shell dumpsys package com.android.chrome | grep -E "versionName|versionCode|primaryCpuAbi"
-adb shell pm list packages | grep -E "trichrome|webview|ar.core|vending|gms"
-adb shell dumpsys package com.google.ar.core | grep -E "versionName|versionCode|primaryCpuAbi|granted=" | head
-adb shell dumpsys media.camera | grep -E "Number of camera|Camera ID|== Camera|Facing|acing" | head -20
-adb shell wm size; adb shell wm density
-ls -l "$ANDROID_HOME/emulator/resources/macros"; adb emu help | head -60; adb emu automation help; adb emu physics help
-adb exec-out screencap -p > "$OUT/home.png"; ls -l "$OUT"
-curl -sI http://127.0.0.1:8799/xr | head -20; tail -5 "$RUNNER_TEMP/out/start/"*.log
+# 2
+R="$GITHUB_WORKSPACE"; adb reverse tcp:8799 tcp:8799
+adb shell am force-stop com.android.chrome
+adb shell "echo '_ --disable-fre --no-default-browser-check --no-first-run --remote-allow-origins=*' > /data/local/tmp/chrome-command-line"; adb shell chmod 644 /data/local/tmp/chrome-command-line
+adb shell am set-debug-app --persistent com.android.chrome
+adb logcat -c
+adb shell am start -W -n com.android.chrome/com.google.android.apps.chrome.Main -a android.intent.action.VIEW -d http://localhost:8799/xr
+sleep 6; adb forward tcp:9222 localabstract:chrome_devtools_remote
+curl -s http://127.0.0.1:9222/json/version; curl -s http://127.0.0.1:9222/json | head -30
+cp .try/look2.mjs family/scripts/android/_look.mjs; cd family; OUT="$OUT" node scripts/android/_look.mjs
+adb logcat -d | grep -iE "arcore|webxr|chromium|cr_" | tail -60 | cut -c1-260 > "$OUT/logcat.txt"; tail -30 "$OUT/logcat.txt"
