@@ -15,6 +15,13 @@ const OLD = 60 * 86_400_000;
 const refused = new Set<string>();
 /** Somebody pressed "Try again": so do they. */
 export const askAgain = () => refused.clear();
+/** Rounds whose answer is still open, or may be taken back, while the page that asks is open (lib/in-a-row): they wait. Once it's closed
+ *  nobody knows of that any more, and they go out the next time. */
+const held = new Set<string>();
+export const hold = (sessionId: string, on: boolean): void => { if (on) held.add(sessionId); else held.delete(sessionId); };
+/** The key of the page that was made here for a name, out of what waited: the rounds that follow go there too. */
+const made = new Map<string, string>();
+export const madeFor = (name: string): string | null => made.get(name) ?? null;
 interface Unsent {
   session: SessionJson;
   /** The key of the page it goes to; none when that page still has to be made, with this name. */
@@ -67,9 +74,10 @@ export const pageToBe = (): string | null => (getKey() ? null : readUnsent().fin
 
 /** Keeps these for later. False when this device can't: storage is blocked or full, or there are too many already. */
 export function keepUnsent(sessions: SessionJson[], name: string, auth: string | null = getKey()): boolean {
-  const have = readUnsent();
+  // A newer copy takes the old one's place: it has the answer to how it felt.
+  const have = readUnsent().filter((u) => !sessions.some((s) => s.sessionId === u.session.sessionId));
   for (const s of sessions) refused.delete(s.sessionId);
-  const add = sessions.filter((s) => !have.some((u) => u.session.sessionId === s.sessionId)).map((session) => ({ session, name, ...(auth ? { auth } : {}) }));
+  const add = sessions.map((session) => ({ session, name, ...(auth ? { auth } : {}) }));
   return have.length + add.length <= MOST && write([...have, ...add]);
 }
 
@@ -85,7 +93,7 @@ export const sendUnsent = (): Promise<void> => (going ??= run().finally(() => { 
 async function run(): Promise<void> {
   const left = new Set(refused);                                // looked at, and staying
   for (;;) {
-    const u = readUnsent().find((x) => !left.has(x.session.sessionId));
+    const u = readUnsent().find((x) => !left.has(x.session.sessionId) && !held.has(x.session.sessionId));
     if (!u) return;
     const id = u.session.sessionId;
     if (Date.now() - Date.parse(u.session.startedAt) > OLD) { write(readUnsent().filter((x) => x.session.sessionId !== id)); continue; }
@@ -95,6 +103,7 @@ async function run(): Promise<void> {
       else if (getKey() || heldInvite()) { left.add(id); continue; }   // this device opened another page meanwhile, or is about to: not ours to put it on
       else {
         const { key } = await makePage(u.session, u.name);
+        made.set(u.name, key);
         // The others that were meant for this new page now have somewhere to go.
         write(readUnsent().map((x) => (!x.auth && x.name === u.name ? { ...x, auth: key } : x)));
       }

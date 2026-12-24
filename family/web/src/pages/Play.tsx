@@ -291,6 +291,7 @@ export function Play() {
     const s = follow.into(recordOf(e, started.current, makeSessionId(Date.now(), Math.random()), byHead.current ? "web-head" : "web"));
     addActive(e.activeSeconds(now()));
     savePlayed(s, false);
+    if (flows) goAlong(s, goes.current, true);                     // closed at the question, it isn't lost
     if (family.playing) asked.current = { id: s.sessionId, plan: family.playing };
     setSession(s);
     setPaused(false);
@@ -483,7 +484,7 @@ export function Play() {
     else if (sheet) setSheet(false);
     else if (card) setCard(false);
     else if (stage === "task" && !paused && !over) togglePause();
-    else if (session && (stage === "feel" || stage === "task" && over)) { timers.current.forEach(clearTimeout); aloud(...resultAloud(t, session)); setStage("result"); }
+    else if (session && (stage === "feel" || stage === "task" && over)) { timers.current.forEach(clearTimeout); if (comfort === "dizzy") { see(); return; } if (flows) slipBack(session); aloud(...resultAloud(t, session)); setStage("result"); }
     else home();
   }, () => { if (picked === "practice" && asksForCheck()) usualAddress(); });
 
