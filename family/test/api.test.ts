@@ -109,10 +109,22 @@ describe("POST /sessions (from the Lens)", () => {
   });
 
   it("refuses a session id that belongs to another device", async () => {
-    const s = session();
-    await call("/api/v1/sessions", { body: { deviceId: deviceId(), session: s } });
-    const r = await call("/api/v1/sessions", { body: { deviceId: deviceId(), session: s } });
-    expect(r.status).toBe(409);
+    const s = session(), send = (deviceId: string, more = {}) => call("/api/v1/sessions", { body: { deviceId, session: { ...s, ...more } } });
+    await send(deviceId());
+    expect((await send(deviceId(), { summary: "Found 1 of 6." })).status).toBe(409);       // another round under the same name
+    // Once it's on somebody's page, nobody else gets it, word for word or not.
+    const { dev, key, firstSessionId } = await paired(), mine = (await body(await call(`/api/v1/me/sessions/${firstSessionId}`, { auth: key }))).session;
+    expect((await call("/api/v1/sessions", { body: { deviceId: deviceId(), session: mine } })).status).toBe(409);
+    expect((await send(dev)).status).toBe(409);
+  });
+
+  it("a browser's first save that was cut off before it paired is finished by trying again, as another device", async () => {
+    const s = session(), send = () => call("/api/v1/sessions", { body: { deviceId: deviceId(), session: s } });
+    expect((await send()).status).toBe(201);                       // and here the internet went away (lib/unsent.ts, makePage)
+    const again = await send(), { pairCode } = await body(again);
+    expect(again.status).toBe(200);
+    const { familyKey } = await body(await call("/api/v1/pair", { body: { code: pairCode, name: "Papa" } }));
+    expect((await body(await call("/api/v1/me", { auth: familyKey }))).sessions.map((c: J) => c.id)).toEqual([s.sessionId]);
   });
 
   it("answers the CORS preflight", async () => {

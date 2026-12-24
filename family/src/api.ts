@@ -158,12 +158,14 @@ async function postSession(req: Request, env: Env): Promise<Response> {
   const session = validateSession(body.session);
   const now = Date.now();
 
-  const existing = await env.DB.prepare("SELECT device_id FROM sessions WHERE id = ?").bind(session.sessionId).first<{ device_id: string | null }>();
-  if (existing && existing.device_id !== deviceId) throw new HttpError(409, "duplicate_id", "A session with this id already exists.");
-
+  const existing = await env.DB.prepare("SELECT device_id, patient_id, json FROM sessions WHERE id = ?").bind(session.sessionId).first<{ device_id: string | null; patient_id: string | null; json: string }>();
   let device = await env.DB.prepare("SELECT patient_id, pair_code, pair_expires_at FROM devices WHERE device_id = ?")
     .bind(deviceId)
     .first<{ patient_id: string | null; pair_code: string | null; pair_expires_at: number | null }>();
+  // A browser that was cut off after it sent its first round, and before it paired, tries again as another device. The same
+  // round, word for word, on nobody's page yet, goes along with it. Any other round under a name that's taken doesn't.
+  const moves = !!existing && existing.device_id !== deviceId;
+  if (moves && (existing.patient_id || device?.patient_id || existing.json !== JSON.stringify(session))) throw new HttpError(409, "duplicate_id", "A session with this id already exists.");
   // Anybody can make up new glasses, a new number for every round. So what comes from glasses without a family is counted by
   // where it comes from as well.
   const ip = device?.patient_id ? null : callerIp(req);
@@ -198,6 +200,7 @@ async function postSession(req: Request, env: Env): Promise<Response> {
     }
   }
 
+  if (moves) await env.DB.prepare("UPDATE sessions SET device_id = ? WHERE id = ? AND patient_id IS NULL").bind(deviceId, session.sessionId).run();
   if (!existing) {
     if (device.patient_id) {
       // A new session uses up the plan the therapist set for it.
