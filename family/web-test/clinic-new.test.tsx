@@ -185,6 +185,23 @@ describe("after it", () => {
   });
 });
 
+describe("next week", () => {
+  it("the therapist's own calendar can ask them to look, every week, with nobody's name in it: Purna sends no messages", async () => {
+    server();
+    localStorage.setItem("purna.clinic", JSON.stringify([{ id: "kamla1", token: LINK, name: "Kamla", openedAt: "" }]));
+    const files: string[] = [], day = new Date().toLocaleDateString("en-GB", { weekday: "long" });
+    vi.stubGlobal("Blob", class { constructor(parts: string[]) { files.push(parts.join("")); } });
+    URL.createObjectURL = () => "blob:made-here";
+    URL.revokeObjectURL = () => {};
+    render(<Doctor />);
+    fireEvent.click(await screen.findByRole("button", { name: `Every ${day}, in my calendar` }));
+    expect(files[0].replace(/\r\n /g, "")).toContain(`RRULE:FREQ=WEEKLY;BYDAY=${day.slice(0, 2).toUpperCase()}\r\n`);
+    expect(files[0].replace(/\r\n /g, "")).toContain(`URL:${location.origin}/doctor\r\n`);
+    expect(files[0]).not.toMatch(/Kamla|LLLL/);
+    expect(document.getElementById("every-week")!.textContent).toContain("Open the file, and your calendar asks to add it.");
+  });
+});
+
 describe("after the first round", () => {
   const show = (s: SessionJson) => { inTab(s); return render(<Result session={s} comfort="fine" step={null} lang="en" known="Meena" calm onAgain={() => {}} table={null} missed={false} onTried={() => {}} onSee={() => {}} />); };
   it("leads back to her list, where the page is made: not to this phone's own page, and not to tomorrow", () => {

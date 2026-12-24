@@ -5,6 +5,7 @@
 //   /doctor#demo/<id> someone in the example      /doctor#here     the page that's kept on this device alone (lib/own.ts)
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps } from "react";
 import { Everyone } from "@/components/clinic/everyone";
+import { EveryWeek } from "@/components/clinic/every-week";
 import { HandedOver, HandOver, KeepThem, NewPersonDialog, NextUp } from "@/components/clinic/new-person";
 import { AddDialog, allIn, EditDialog, Kept, OpenLink, PeopleList, Rail, signalFor, type Listed } from "@/components/clinic/people";
 import type { PlanForm } from "@/components/clinic/next-round";
@@ -321,6 +322,7 @@ function Home({ people, example, wide, onOpen, onEdit, onNew, onKey, onForgetAll
       </div>
       {!example && <NextUp />}
       {any && (wide ? <Everyone people={people} onOpen={onOpen} /> : <PeopleList people={people} at={null} big onOpen={onOpen} onEdit={onEdit} />)}
+      {any && !example && <EveryWeek />}
       {!example && (
         <div className="grid w-full max-w-[760px] gap-3">
           <section aria-labelledby="new-h" className="on-marigold flex flex-wrap items-center justify-between gap-x-8 gap-y-4 rounded-[28px] p-5 sm:p-7">
