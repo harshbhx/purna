@@ -246,12 +246,17 @@ describe("after a round", () => {
 describe("the next day", () => {
   it("knows them again: whose page it is and how the week is going, on the way to Start", async () => {
     vi.useRealTimers();
+    history.replaceState(null, "", "/play");
+    await act(async () => { render(<SiteProvider><Play /></SiteProvider>); });
+    expect([id("side-b")!.textContent, id("play-week")]).toEqual(["Not sure? Leave it on Left.", null]);
+    cleanup();
     setKey("k".repeat(43));
     vi.stubGlobal("fetch", async () => new Response(JSON.stringify({ patient: { name: "Papa" }, sessions: [{ id: "s_1", startedAt: new Date().toISOString(), preset: "easy", leftHits: 4, leftTotal: 4, rightHits: 4, rightTotal: 4, hints: 0 }], notes: [], shares: [], plan: null }), { status: 200 }));
-    history.replaceState(null, "", "/play");
     await act(async () => { render(<SiteProvider><Play /></SiteProvider>); });
     const week = await vi.waitFor(() => { const e = id("play-week"); if (!e) throw new Error("not yet"); return e; });
     expect([week.getAttribute("href"), week.textContent]).toEqual(["/family", "Papa’s practiceThe first petal is lit."]);
     expect(week.compareDocumentPosition(id("play-start")!) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();   // Start doesn't move when it arrives
+    // The side stays next to Start, whoever is back; what to do when nobody knows it doesn't.
+    expect([within(id("play-side")!).getAllByRole("radio").length, id("play-side")!.getAttribute("aria-describedby"), id("side-b")]).toEqual([2, null, null]);
   });
 });

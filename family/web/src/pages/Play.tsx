@@ -141,6 +141,9 @@ export function Play() {
   const played = stage === "result" ? session?.settings : undefined, shown = { theme: played?.theme ?? set.theme, side: played?.side ?? set.side }, ob = OBJECTS[shown.theme], lamps = set.theme === "lamps";
   // Rounds that this tab still has and no page: after a reload, or Back from the flower, they can be seen and saved from here.
   const waits = useMemo(() => (stage === "intro" ? unsaved(!!family.page) : []), [stage, family.page]);
+  // The side is asked every time, next to Start, because a wrong one does harm. What to do if nobody knows is only for a device where
+  // nobody has practised yet.
+  const unsure = set.side === "L" && !family.page?.sessions.length;
   const isFirst = (s: string) => [t.first, t.firstOther, t.head.first, t.head.firstOther, t.check.first].includes(s);
 
   const change = (patch: Partial<PlaySettings>) => setKept((s) => {
@@ -629,8 +632,8 @@ export function Play() {
         {stage !== "result" && tablePicture}
 
         {/* On a wide screen the words stand beside the lamps, one under the other. On a phone the first screen is what has to be read
-            before a round, over the lamps themselves; what's on the table shows its edge under that, and the bell, turning with the
-            head and watching along come after it. Which ones to leave is for the lesson to teach. Start is as wide as a phone, so that
+            before a round, over the lamps themselves, and whose practice it is, where this device knows; what's on the table shows its
+            edge under that, and the bell, turning with the head and watching along come after it. Which ones to leave is for the lesson to teach. Start is as wide as a phone, so that
             its word is in the middle, and pressing a lamp starts too. */}
         {stage === "intro" && (
           <>
@@ -646,14 +649,15 @@ export function Play() {
                       <HearIt t={t} talking={talking} onHear={hear} className="max-sm:h-12 max-sm:w-full" />
                       <HeadsetDoor lang={lang} check={checking} className="max-sm:w-full" />
                     </div>
+                    {family.page && <WeekLine page={family.page} lang={lang} />}
                     {!waiting && (
-                      <fieldset id="play-side" aria-describedby="side-b" className="m-0 mt-5 border-0 p-0 sm:mt-6">
+                      <fieldset id="play-side" aria-describedby={unsure ? "side-b" : undefined} className="m-0 mt-5 border-0 p-0 sm:mt-6">
                         <legend className="mb-1.5 p-0 text-[17px]">{t.sideH}</legend>
                         <div className="flex items-center gap-3 sm:gap-4">
                           <div className="seg shrink-0">
                             {(["L", "R"] as Side[]).map((v) => <label key={v}><input type="radio" name="missed-side" value={v} checked={set.side === v} onChange={() => change({ side: v })} /><span>{v === "L" ? t.left : t.right}</span></label>)}
                           </div>
-                          {set.side === "L" && <span id="side-b" className="min-w-0 text-[16px] leading-snug text-balance text-night-muted">{t.sideB}</span>}
+                          {unsure && <span id="side-b" className="min-w-0 text-[16px] leading-snug text-balance text-night-muted">{t.sideB}</span>}
                         </div>
                       </fieldset>
                     )}
@@ -664,7 +668,6 @@ export function Play() {
                       </p>
                     )}
                     {checking && <p id="play-beside" className="m-0 mt-5 text-[16px] leading-normal text-night-muted">{t.check.beside}</p>}
-                    {family.page && <WeekLine page={family.page} lang={lang} />}
                     {waits.length > 0 && <p id="play-unsaved" className="m-0 mt-5 flex flex-wrap items-center gap-x-4 gap-y-2.5 text-[17px] leading-normal"><span>{t.unsaved(waits.length)}</span><Button id="play-last" variant="night" className="h-12" onClick={() => seeAgain(waits[0])}>{t.see}</Button></p>}
                     <p id="play-care" className="m-0 mt-4 text-[16px] leading-normal text-night-muted sm:mt-5">{t.care} <a href="/docs/safety">{t.careLink}</a></p>
                   </div>
