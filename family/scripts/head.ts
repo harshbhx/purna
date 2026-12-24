@@ -20,6 +20,7 @@ export function headOf(p: Page): string {
   if (p.hidden) L.push(`<meta name="robots" content="noindex">`);
   else {
     L.push(`<link rel="canonical" href="${url}">`);
+    for (const [lang, path] of p.languages ?? []) L.push(`<link rel="alternate" hreflang="${lang}" href="${SITE}${path}">`);
   }
   // An invite and a therapist's link are sent to people who don't know Purna, so they show a card too. Without og:url: the key is
   // in the part of the address after the #, and an app that opens og:url in place of the link would lose it.

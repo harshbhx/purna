@@ -29,6 +29,7 @@ const CSS = `
 ${font("Gabarito", GABARITO, "400 900")}
 ${font("Atkinson", "@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2", "200 800")}
 ${font("Mukta", "@fontsource/mukta/files/mukta-devanagari-600-normal.woff2", "600")}
+${font("Mukta Vaani", "../web/src/fonts/mukta-vaani-gujarati-600-normal.woff2", "600")}
 ${font("Digits", GABARITO, "400 900", "size-adjust:98%;unicode-range:U+0030-0039;")}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Digits,Atkinson,Mukta,sans-serif;color:${NIGHT};-webkit-font-smoothing:antialiased;-webkit-print-color-adjust:exact;print-color-adjust:exact}

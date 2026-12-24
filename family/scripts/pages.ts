@@ -16,6 +16,8 @@ export interface Page {
   card?: string; cardAlt?: string;
   /** Pictures the first screen can't do without, in the two widths they come in (`-s` is the smaller), as its <img> asks for them. */
   preload?: { src: string; widths: [number, number]; sizes: string }[];
+  /** The same page in other languages, each at an address of its own (scripts/languages.ts): [language, address]. */
+  languages?: [lang: string, path: string][];
   /** Drawn ahead of time, so its words are in the HTML (web/src/prerender.tsx). */
   drawn?: boolean;
   /** Structured data for search engines. */
@@ -28,6 +30,14 @@ export const ORG = {
   "@type": "Organization", "@id": `${SITE}/#purna`, name: "Purna", url: `${SITE}/`, logo: `${SITE}/icon-512.png`, slogan: en.tagline,
   description: "Free practice for people who stop noticing one side of the world after a stroke.", founder: { "@type": "Person", name: "Harsh Bhanushali" }, sameAs: [REPO, FACTS.video],
 };
+/** The languages that have pages at an address of their own (scripts/languages.ts makes them). */
+export const OWN = ["hi", "gu"] as const;
+export type OwnLang = (typeof OWN)[number];
+/** /for-families in Hindi is /hi/for-families, and the home page is /hi. */
+export const addressIn = (lang: OwnLang, path: string) => `/${lang}${path === "/" ? "" : path}`;
+/** Every version of a page, as each of them has to name them all. x-default: for everybody else. */
+const languagesOf = (path: string): Page["languages"] => [["en", path], ...OWN.map((l): [string, string] => [l, addressIn(l, path)]), ["x-default", path]];
+
 /** The words for the picture public/og/home.jpg. */
 export const HOME_CARD = "He left half his plate. A dinner plate from above: the right half is eaten, the left half hasn’t been touched.";
 /** Where a page sits: crumbs("Guides", "/guides"), or crumbs("Guides", "/guides", "What is spatial neglect?", "/guides/what-is-spatial-neglect"). */
@@ -48,13 +58,13 @@ export const PAGES: Page[] = [
   {
     file: "index.html", path: "/", title: "Purna: free home practice for spatial neglect after a stroke", drawn: true, card: "home", cardAlt: HOME_CARD, preload: [{ src: "/media/story/rest", widths: [900, 1700], sizes: "(min-width: 900px) 80vw, 150vw" }],
     description: "After a stroke, many people stop noticing one side of the world. Purna is free practice for that side: about ten minutes, most days, on the phone or laptop you have.",
-    share: ["Practice for the side they miss after a stroke", "Free, at home, on the phone you already have."],
+    share: ["Practice for the side they miss after a stroke", "Free, at home, on the phone you already have."], languages: languagesOf("/"),
     data: [
       ORG, { "@type": "WebSite", "@id": `${SITE}/#site`, name: "Purna", url: `${SITE}/`, publisher: { "@id": `${SITE}/#purna` }, inLanguage: ["en", "es", "fr", "pt", "hi", "gu"] },
       { "@type": "WebApplication", name: "Purna", url: `${SITE}/play`, applicationCategory: "HealthApplication", operatingSystem: "Any modern browser", offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, isAccessibleForFree: true, description: "Practice for noticing the side a person misses after a stroke. A practice tool, not a medical device." },
     ],
   },
-  { file: "for-families.html", path: "/for-families", title: "They aren’t ignoring you: neglect after a stroke, for families", share: ["When one side of the world goes missing after a stroke", "What helps at home today, and how to practise together. Free."], drawn: true, card: "families", cardAlt: "Purna for families. They aren’t ignoring you.", description: "Food left on half the plate, a shoulder that catches the door. What helps at home today, how to practise together, and what you’ll see after each round.", data: [crumbs("For families", "/for-families")] },
+  { file: "for-families.html", path: "/for-families", title: "They aren’t ignoring you: neglect after a stroke, for families", share: ["When one side of the world goes missing after a stroke", "What helps at home today, and how to practise together. Free."], languages: languagesOf("/for-families"), drawn: true, card: "families", cardAlt: "Purna for families. They aren’t ignoring you.", description: "Food left on half the plate, a shoulder that catches the door. What helps at home today, how to practise together, and what you’ll see after each round.", data: [crumbs("For families", "/for-families")] },
   { file: "for-therapists.html", path: "/for-therapists", title: "For therapists: free home practice for spatial neglect", share: ["Home practice for spatial neglect, and you see every search", "You set the next round. Free, no account, nothing to install."], drawn: true, card: "therapists", cardAlt: "Purna for therapists. See how they search when you’re not there.", description: "A cancellation task on a table, for the days between visits. Every search played back, and the next round set by you. Free, with no account and nothing to install.", data: [crumbs("For therapists", "/for-therapists")] },
   { file: "science.html", path: "/science", title: "The science: what’s known about neglect, and what isn’t", drawn: true, card: "science", cardAlt: "Purna. What we know, and what nobody knows yet.", description: "What spatial neglect is, what a round measures, what the research says about practice, and where Purna stops. A source behind every claim.", data: [crumbs("Science", "/science")] },
   { file: "devices.html", path: "/devices", title: "Where Purna runs: phone, tablet, laptop, and soon headsets", drawn: true, card: "devices", cardAlt: "Purna. Today on the screen you have, next on your own table.", description: "Ready today in any modern browser. Coming to Meta Quest 3 and 3S, Snap SPECS, Samsung Galaxy XR and Meta VR Glasses.", data: [crumbs("Devices", "/devices")] },

@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { defineConfig, type Plugin } from "vite";
 import { addresses, guides } from "./scripts/guides";
+import { inOwn, languages } from "./scripts/languages";
 import { offline } from "./scripts/offline";
 import { site } from "./scripts/site";
 import { versions } from "./scripts/versions";
@@ -25,9 +26,9 @@ function installers(): Plugin {
 
 export default defineConfig({
   root: web,
-  // In this order: the public pages, then the guides and the help pages, then the saved versions, which list every finished page,
+  // In this order: the public pages, then the guides and the help pages, two pages in Hindi and Gujarati, then the saved versions, which list every finished page,
   // and last what a round needs without the internet, which reads the finished files.
-  plugins: [react(), tailwindcss(), installers(), site(addresses), ...guides(), versions(), offline()],
+  plugins: [react(), tailwindcss(), installers(), site(() => [...inOwn(), ...addresses()]), ...guides(), languages(), versions(), offline()],
   resolve: { alias: { "@": resolve(web, "src") } },
   build: {
     outDir: resolve(__dirname, "dist"),
