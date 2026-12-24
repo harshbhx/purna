@@ -2,7 +2,7 @@
 // reading hard after a stroke. The settings are for therapists and stay in English, like the therapist's page.
 import { PLAY_EN } from "./words/en";
 import { everywhere } from "./words/everywhere";
-import type { Side, Theme } from "../../../../Assets/Scripts/Core/PurnaTypes";
+import type { Item, Side, Theme } from "../../../../Assets/Scripts/Core/PurnaTypes";
 import type { SessionJson } from "./types";
 
 export interface PlayText {
@@ -20,7 +20,7 @@ export interface PlayText {
   first: string; firstOther: string; lookL: string; lookR: string; pause: string; paused: string; pausedB: string; on: string;
   /** The rule again, on the pause: `h`, and then this, for lamps and for anything else. Never where to look: that's a hint. */
   leave: string; leaveOther: string; rest: string;
-  /** Ending a round: during it, in the word a headset has (lib/xr-text), and from its pause. */
+  /** Ending a round, from its pause: the word a headset has (lib/xr-text), for whoever watches along, and the one on this page. */
   end: string; finish: string;
   /** Said once when the time for a round is up, before anything is asked: it stops while they may still be looking. */
   ended: string;
@@ -52,10 +52,20 @@ export interface PlayText {
   only: string; onlyB: string; onlyNo: string;
   /** What Save does, and on what condition, for as long as pressing it would send anything. `goesMore`: the link to the privacy page. */
   goes: string; goesMore: string;
+  /** Rounds of this visit that nobody has saved: on the first screen, and over the card that saves them when the newest one has
+   *  nothing to keep. */
+  unsaved: (n: number) => string;
+  /** Whose round it was, before it goes on somebody's page: the question, the answer that keeps it off, and what that comes to. */
+  whose: (name: string) => string; trying: string; leftOut: (name: string) => string;
+  /** Under what to do about feeling dizzy: takes that answer back. */
+  slip: string;
 }
 
 /** Words, one sentence at a time. */
 export const sentences = (words: string): string[] => (words.match(/[^.!?।]+[.!?।]*/g) ?? [words]).map((s) => s.trim());
+
+/** One of the things on the table, for somebody who can't see it: whole, found, or broken on this side. */
+export const nameOfItem = (t: PlayText, it: Item, lit: boolean): string => (it.kind === "whole" ? (lit ? t.done : t.whole) : t.broken(it.chip === "R" ? "R" : "L"));
 
 /** The one plain sentence a round comes to. */
 export function sentenceOf(t: PlayText, s: SessionJson): string {

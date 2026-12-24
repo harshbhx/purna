@@ -11,7 +11,7 @@
 // Someone who misses the left misses it on this screen too. So while they play, Pause sits on the side they notice, words
 // are in the middle, and nothing they need is only on the side they miss.
 import { Bell, ChevronLeft, ChevronRight, Eye, EyeOff, Pause, Play as PlayIcon, SlidersHorizontal, Undo2 } from "lucide-react";
-import { Fragment, Suspense, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { Fragment, Suspense, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { ShareAlong, WatchedSign } from "@/components/along/share";
 import { useOwn } from "@/components/along/use-own";
 import { Feel } from "@/components/purna/play/feel";
@@ -27,7 +27,7 @@ import { VIEW_CM } from "@/components/purna/table/camera";
 import { Drawing } from "@/components/purna/table/drawing";
 import { FirstPicture } from "@/components/purna/table/first-picture";
 import { Lines, type LinesKeys } from "@/components/purna/table/lines";
-import { canDraw, LiveTable, searchLabel, useSearch } from "@/components/purna/table/search-on-table";
+import { canDraw, itemsOf, LiveTable, searchLabel, useSearch } from "@/components/purna/table/search-on-table";
 import { SearchPath } from "@/components/purna/table/search-path";
 import type { Overhead } from "@/components/purna/table/table-view";
 import { useSite } from "@/components/site/site";
@@ -43,11 +43,11 @@ import { REACH, yawFor } from "@/lib/look";
 import { keepWorking } from "@/lib/offline";
 import { OBJECTS } from "@/lib/objects";
 import { forCheck, keepSettings, readSettings, stepAfter, withPlan, type PlaySettings } from "@/lib/play-settings";
-import { PLAY, sentences } from "@/lib/play-text";
+import { nameOfItem, PLAY, sentences } from "@/lib/play-text";
 import { checkBefore, tableNext } from "@/lib/checks";
 import { addActive, pastDrift, readActive, recordOf, setTable } from "@/lib/round";
 import { lesson, shapeNow, SHOW, SHOW_LIT } from "@/lib/show-table";
-import { readPlayed, savePlayed, toCard } from "@/lib/session";
+import { readPlayed, savePlayed, toCard, unfelt, unsaved } from "@/lib/session";
 import { feelAloud, resultAloud } from "@/lib/spoken";
 import { asksForCheck } from "@/lib/start";
 import type { SessionJson } from "@/lib/types";
@@ -90,6 +90,7 @@ export function Play() {
   const [paused, setPaused] = useState(false);
   const [over, setOver] = useState(false);                       // the round has ended; the last flame is still catching
   const [sel, setSel] = useState<number | null>(null);
+  const [byKeys, setByKeys] = useState(false), [told, setTold] = useState("");   // somebody plays with the keyboard; what a screen reader says of the one that's picked
   const [held, setHeld] = useState<{ id: number; p: number } | null>(null);
   const [rocked, setRocked] = useState<{ id: number; n: number } | null>(null);
   const [lines, setLines] = useState<BisectLine[]>([]);
@@ -106,7 +107,7 @@ export function Play() {
   // come before the page has redrawn, and a round must end once.
   const settled = useRef(false);
   const hover = useRef<{ id: number; since: number } | null>(null);
-  const table = useRef<HTMLDivElement>(null), linesKeys = useRef<LinesKeys | null>(null);
+  const table = useRef<HTMLDivElement>(null), linesKeys = useRef<LinesKeys | null>(null), lampAt = useRef<((x: number, y: number) => Item | undefined) | null>(null);
   const { unlock, play, context } = useSounds(), { voice, talking } = useVoice(context, lang);
   const now = () => (performance.now() - t0.current) / 1000;
   const later = (ms: number, f: () => void) => { timers.current.push(window.setTimeout(f, ms)); };
@@ -119,6 +120,8 @@ export function Play() {
   const drawing = !live || set.view === "drawing", playing = stage === "practice" || stage === "task";
   // What was played stays on the result's table, whatever is picked there for the next round.
   const played = stage === "result" ? session?.settings : undefined, shown = { theme: played?.theme ?? set.theme, side: played?.side ?? set.side }, ob = OBJECTS[shown.theme], lamps = set.theme === "lamps";
+  // Rounds that this tab still has and no page: after a reload, or Back from the flower, they can be seen and saved from here.
+  const waits = useMemo(() => (stage === "intro" ? unsaved(!!family.page) : []), [stage, family.page]);
   const isFirst = (s: string) => [t.first, t.firstOther, t.head.first, t.head.firstOther, t.check.first].includes(s);
 
   const change = (patch: Partial<PlaySettings>) => setKept((s) => {
@@ -174,6 +177,7 @@ export function Play() {
     setItems(next);
     setLit(NONE);
     setSel(null);
+    setTold("");
     setHeld(null);
     setRocked(null);
     setCue("none");
@@ -253,6 +257,14 @@ export function Play() {
     setLit(SHOW_LIT);
     window.scrollTo(0, 0);
     later(0, () => document.getElementById("play-start")?.focus({ preventScroll: true }));
+  }
+  /** The flower of a round that nobody has saved yet, once more, with its Save. */
+  function seeAgain(s: SessionJson) {
+    clear(itemsOf(s), "result");
+    window.scrollTo(0, 0);
+    setSession(s);
+    setComfort(s.comfort ?? null);
+    aloud(...resultAloud(t, s));
   }
   /** A usual round instead of a check: the address stops asking for one, here and on the first screen that Back returns to. */
   const usualAddress = () => history.replaceState(history.state, "", location.pathname);
@@ -381,6 +393,7 @@ export function Play() {
     const k = ev.key, done = () => ev.preventDefault();
     if (k === "p" || k === "P" || k === "Escape") { togglePause(); done(); return; }
     if (paused || over) return;
+    if (/^(Arrow|Enter$| $)/.test(k)) setByKeys(true);
     if (stage === "task" && phase === "bisect") {
       if (k === "Backspace" || k === "z" || k === "Z") { undoMark(); done(); } else if (linesKeys.current?.key(ev)) done();
       return;
@@ -392,10 +405,12 @@ export function Play() {
     const seen = items.filter((it) => Math.abs(it.x - cxRef.current) < VIEW_CM / 2 - 1).sort((a, b) => a.x - b.x || a.u - b.u);
     if (!seen.length) return;
     const i = seen.findIndex((it) => it.id === sel);
-    if (k === "ArrowUp" || k === "ArrowDown") { setSel(seen[i < 0 ? 0 : (i + (k === "ArrowDown" ? 1 : -1) + seen.length) % seen.length].id); return; }
+    // The same words twice in a row aren't said twice, unless something about them is different.
+    const tell = (it: Item, on: boolean) => { setSel(it.id); setTold((was) => nameOfItem(t, it, on) + (was.endsWith("\u00a0") ? "" : "\u00a0")); };
+    if (k === "ArrowUp" || k === "ArrowDown") { const to = seen[i < 0 ? 0 : (i + (k === "ArrowDown" ? 1 : -1) + seen.length) % seen.length]; tell(to, lit.has(to.id)); return; }
     const it = i >= 0 ? seen[i] : seen.slice().sort((a, b) => Math.abs(a.x - cxRef.current) - Math.abs(b.x - cxRef.current))[0];
     pick(it);
-    setSel(it.id);
+    if (stage === "practice") setSel(it.id); else tell(it, true);    // the lesson has words of its own for it
   }
   const onHover = (id: number | null) => {
     if (id === null) { hover.current = null; setHeld(null); } else if (hover.current?.id !== id) hover.current = { id, since: now() };
@@ -412,6 +427,14 @@ export function Play() {
     if (c === "dizzy") { aloud(t.dizzyB); return; }
     aloud(...resultAloud(t, s), ...(c === "tired" ? [t.tiredB] : readActive() >= BREAK_AFTER_S ? [t.rest] : []));
     setStage("result");
+  }
+
+  /** Dizzy was a slip of the finger: the question once more. */
+  function slipped() {
+    if (!session) return;
+    setSession(unfelt(session));
+    setComfort(null);
+    aloud(...feelAloud(t));
   }
 
   // The sound check: six bells, three from each side in a random order. Say where each one came from.
@@ -475,7 +498,7 @@ export function Play() {
         items={items} lit={stage === "result" ? search.lit : lit} theme={shown.theme} side={shown.side} large={set.large && stage !== "intro"} neglect={playing ? set.neglect : "off"}
         cx={cx} lean={head.lean} cue={seenCue} beam={stage === "task" ? beam : 0} selected={playing && !paused && !over ? held?.id ?? sel : null} dwell={held?.p ?? 0} rocked={rocked} above={stage === "result"} dim={dim}
         onPick={playing ? pick : undefined} onTurn={playing ? turn : undefined} onHover={playing && set.dwell ? onHover : undefined}
-        onOverhead={stage === "result" ? setPlace : undefined} onFail={() => setLive(false)}
+        onOverhead={stage === "result" ? setPlace : undefined} find={lampAt} onFail={() => setLive(false)}
       >
         {stage === "result" && place && session && !simple && (
           <div id="play-replay">
@@ -501,22 +524,27 @@ export function Play() {
 
   return (
     <LangContext.Provider value={lang}>
-    <div lang={lang} onPointerDownCapture={() => setSel(null)} data-stage={stage} className={cn("on-night relative flex min-h-dvh flex-col", stage !== "intro" && stage !== "result" && "h-dvh overflow-hidden")}>
+    <div lang={lang} onPointerDownCapture={() => { setSel(null); setByKeys(false); }} data-stage={stage} className={cn("on-night relative flex min-h-dvh flex-col", stage !== "intro" && stage !== "result" && "h-dvh overflow-hidden")}>
       <a href="#main" className="sr-only z-[60] rounded-full bg-marigold px-5 py-3 font-semibold text-[#2a1140] no-underline focus:not-sr-only focus:fixed focus:top-3 focus:left-3">{site.nav.skip}</a>
       {(stage === "intro" || stage === "result") && (
         <header className="absolute inset-x-0 top-0 z-30">
           <div className="wrap flex h-[72px] items-center justify-between gap-4 md:h-[84px]">
-            <a href="/" aria-label={site.nav.home} className="rounded-xl no-underline"><Logo tone="night" className="h-[34px] md:h-[38px]" /></a>
-            <Button id="play-settings" variant="night" onClick={() => setSheet(true)}><SlidersHorizontal />{t.settings}</Button>
+            <a href="/" aria-label={site.nav.home} className="rounded-xl no-underline"><Logo tone="night" className="h-[34px] md:h-[38px] tiny:h-[26px]" /></a>
+            <div className="flex items-center gap-3">
+              <Button id="play-settings" variant="night" className="tiny:w-11 tiny:px-0" onClick={() => setSheet(true)}><SlidersHorizontal /><span className="tiny:sr-only">{t.settings}</span></Button>
+              {/* The Start by the words is on the left of a wide screen, where someone who misses the left may never see it. Only for the eye: everyone else has that one. */}
+              {stage === "intro" && set.side === "L" && <Button id="play-start-too" variant="flame" className="h-12 px-7 max-sm:hidden" aria-hidden="true" tabIndex={-1} onClick={begin}>{checking ? t.check.start : t.start}</Button>}
+            </div>
           </div>
         </header>
       )}
-      <main id="main" tabIndex={-1} className={cn("relative flex-1 outline-none", stage === "result" && "wrap pt-[88px] pb-16 md:pt-[112px]", stage === "intro" && "grid grid-cols-[minmax(0,1fr)] content-start landscape:min-h-dvh landscape:content-center")}>
+      <main id="main" tabIndex={-1} className={cn("relative flex-1 outline-none", stage === "result" && "wrap pt-[88px] pb-16 md:pt-[112px]", stage === "intro" && "grid grid-cols-[minmax(0,1fr)] content-start landscape:min-h-dvh landscape:content-center")}
+        onClick={stage === "intro" ? (e) => { if (e.currentTarget.contains(e.target as Node) && !(e.target as Element).closest("a, button, label, input") && lampAt.current?.(e.clientX, e.clientY)) begin(); } : undefined}>
         {stage !== "result" && tablePicture}
 
         {/* On a wide screen the words stand beside the lamps, one under the other. On a phone the first screen is the words, the
             table and what's on it, so there's always something of the pictures to scroll to; the bell and turning with the head
-            come under that. */}
+            come under that. Start is as wide as a phone, so that its word is in the middle, and pressing a lamp starts too. */}
         {stage === "intro" && (
           <>
             <div className="flex flex-col justify-between gap-3 sm:gap-5 portrait:[grid-area:1/1] portrait:min-h-dvh landscape:contents">
@@ -526,9 +554,9 @@ export function Play() {
                   <div className="flex max-w-[33rem] flex-col items-start landscape:max-w-[min(33rem,46vw)] sideways:max-w-[54vw] [&_p]:text-pretty">
                     <h1 className="display m-0 text-[clamp(38px,11.4vw,44px)] sm:text-[clamp(44px,6vw,80px)] landscape:text-[clamp(36px,min(5.6vw,12vh),80px)] sideways:text-[32px]">{checking ? t.check.h : t.h[set.theme]}</h1>
                     <p className={cn("m-0 mt-3 leading-normal sm:mt-4 sideways:mt-2", set.large ? "text-[clamp(22px,2vw,26px)]" : "text-[clamp(18px,1.6vw,21px)]")}>{checking ? t.check.lede : lamps ? t.lede : t.ledeOther}</p>
-                    <div className="mt-6 flex flex-wrap items-center gap-2.5 sm:mt-7 sm:gap-3 sideways:mt-4">
-                      <Button id="play-start" size="xl" variant="flame" className="min-w-32 max-sm:px-5 sm:min-w-44" onClick={begin}>{checking ? t.check.start : t.start}</Button>
-                      <HearIt t={t} talking={talking} onHear={hear} className="max-sm:px-4" />
+                    <div className="mt-6 flex flex-wrap items-center gap-2.5 max-sm:w-full sm:mt-7 sm:gap-3 sideways:mt-4">
+                      <Button id="play-start" size="xl" variant="flame" className="max-sm:w-full sm:min-w-44" onClick={begin}>{checking ? t.check.start : t.start}</Button>
+                      <HearIt t={t} talking={talking} onHear={hear} className="max-sm:h-12 max-sm:w-full" />
                     </div>
                     {!waiting && (
                       <fieldset id="play-side" aria-describedby="side-b" className="m-0 mt-5 border-0 p-0 sm:mt-6">
@@ -548,6 +576,7 @@ export function Play() {
                       </p>
                     )}
                     {checking && <p id="play-beside" className="m-0 mt-5 text-[16px] leading-normal text-night-muted">{t.check.beside}</p>}
+                    {waits.length > 0 && <p id="play-unsaved" className="m-0 mt-5 flex flex-wrap items-center gap-x-4 gap-y-2.5 text-[17px] leading-normal"><span>{t.unsaved(waits.length)}</span><Button id="play-last" variant="night" className="h-12" onClick={() => seeAgain(waits[0])}>{t.see}</Button></p>}
                     <p id="play-care" className="m-0 mt-4 text-[16px] leading-normal text-night-muted sm:mt-5">{t.care} <a href="/docs/safety">{t.careLink}</a></p>
                   </div>
                 </div>
@@ -565,18 +594,20 @@ export function Play() {
         {playing && (
           <>
             <h1 className="sr-only">{t.h[set.theme]}</h1>
-            <p id="play-says" aria-live="assertive" className={cn("pointer-events-none absolute z-10 m-0 flex text-center", ended ? "inset-0 animate-[fade-in_.3s_ease-out] flex-col items-center justify-center gap-2 bg-[rgb(23_10_38/0.84)] px-6" : "inset-x-4 top-[78px] justify-center lg:top-5 sideways:top-5", (!words || paused) && "opacity-0")}>
-              {ended ? sentences(words).map((s) => <Fragment key={s}><span className="display text-[clamp(34px,5vw,56px)] leading-tight text-balance">{s}</span> </Fragment>) : words && <span className={cn("flex max-w-[34rem] items-center gap-2.5 rounded-3xl bg-[rgb(23_10_38/0.86)] px-6 py-3.5 leading-snug font-semibold text-balance lg:mx-76 sideways:mx-38", set.large ? "text-[clamp(23px,2.6vw,31px)]" : "text-[clamp(19px,2vw,24px)]")}>{cue !== "none" && <Bell className="size-5 shrink-0 text-flame" aria-hidden="true" />}<span>{sentences(words).map((s, i) => <Fragment key={s}>{i > 0 && " "}<span className="inline-block">{s}</span></Fragment>)}</span></span>}
+            <p id="play-says" aria-live="assertive" className={cn("pointer-events-none absolute z-10 m-0 flex text-center", ended ? "inset-0 animate-[fade-in_.3s_ease-out] flex-col items-center justify-center gap-2 bg-[rgb(23_10_38/0.84)] px-6 tiny:px-3" : "inset-x-4 top-[78px] justify-center lg:top-5 sideways:top-5 tiny:inset-x-1.5 tiny:top-[60px]", (!words || paused) && "opacity-0")}>
+              {ended ? sentences(words).map((s) => <Fragment key={s}><span className="display text-[clamp(34px,5vw,56px)] leading-tight text-balance tiny:text-[26px]">{s}</span> </Fragment>) : words && <span className={cn("flex max-w-[34rem] items-center gap-2.5 rounded-3xl bg-[rgb(23_10_38/0.86)] px-6 py-3.5 leading-snug font-semibold text-balance lg:mx-76 sideways:mx-38 tiny:rounded-2xl tiny:px-2.5 tiny:py-1.5 tiny:leading-tight", set.large ? "text-[clamp(23px,2.6vw,31px)] tiny:text-[18px]" : "text-[clamp(19px,2vw,24px)] tiny:text-[16px]")}>{cue !== "none" && <Bell className="size-5 shrink-0 text-flame" aria-hidden="true" />}<span>{sentences(words).map((s, i) => <Fragment key={s}>{i > 0 && " "}<span className="inline-block">{s}</span></Fragment>)}</span></span>}
             </p>
+            <p id="play-picked" aria-live="assertive" className="sr-only">{told}</p>
             {!paused && !over && (
               <>
-                {/* Pause is always the outer one, on the side they notice; Finish is beside it, and quiet: the round ends by itself too.
-                    A check doesn't, so there Done is the outer one, and bright. */}
-                <div className={cn("absolute top-4 z-20 flex gap-2 sm:top-5", mirrored ? "left-4 sm:left-5" : "right-4 flex-row-reverse sm:right-5", "sideways:flex-col")}>
+                {/* Between the two arrows; where there's no room for it there, in the words' own place while nothing else is said. */}
+                {byKeys && !halving && <p id="play-keys" aria-hidden="true" className={cn("pointer-events-none absolute inset-x-4 top-[78px] z-10 m-0 flex justify-center sm:inset-x-26 sm:top-auto sm:bottom-5 sm:min-h-[72px] sm:items-center sideways:inset-x-38 sideways:top-5 sideways:bottom-auto sideways:min-h-0", words && "max-sm:hidden sideways:hidden")}><span className="rounded-3xl bg-[rgb(23_10_38/0.86)] px-5 py-2.5 text-center text-[17px] leading-snug text-balance">{sentences(t.table).slice(1).join(" ")}</span></p>}
+                {/* Pause stands alone, on the side they notice. Finishing is in there: beside it, a hand that shakes ended rounds by
+                    mistake, and a round ends by itself too. A check doesn't, so there Done is the outer one, and bright. */}
+                <div className={cn("absolute top-4 z-20 flex flex-wrap gap-2 sm:top-5 tiny:top-1.5 tiny:*:min-h-12 tiny:*:px-3.5", mirrored ? "left-4 sm:left-5 tiny:left-1.5" : "right-4 flex-row-reverse sm:right-5 tiny:right-1.5", "sideways:flex-col")}>
                   {stage === "practice" ? !lit.size && <Button id="play-skip" variant="night" size="lg" className="bg-[rgb(23_10_38/0.72)]" onClick={startRound}>{t.skip}</Button>
                     : <Button id="play-pause" variant="night" size="lg" className="bg-[rgb(23_10_38/0.72)]" aria-keyshortcuts="P" onClick={togglePause}><Pause className="!size-5" />{t.pause}</Button>}
-                  {stage === "task" && (checking ? <Button id="play-done" variant="flame" size="lg" className="-order-1" onClick={finish}>{t.check.done}</Button>
-                    : !halving && <Button id="play-end" variant="night" size="lg" className="bg-[rgb(23_10_38/0.72)]" onClick={finish}>{t.end}</Button>)}
+                  {stage === "task" && checking && <Button id="play-done" variant="flame" size="lg" className="-order-1" onClick={finish}>{t.check.done}</Button>}
                 </div>
                 <WatchedSign own={along} lang={lang} className={cn("absolute bottom-[104px] z-20", mirrored ? "left-4 sm:left-5" : "right-4 sm:right-5")} />
                 {halving ? (
@@ -588,7 +619,7 @@ export function Play() {
                   const end = s === "L" ? cx <= -REACH + 0.01 : cx >= REACH - 0.01;
                   return (
                     <button key={s} id={`look-${s === "L" ? "left" : "right"}`} type="button" aria-label={s === "L" ? t.lookL : t.lookR} aria-disabled={end} onClick={() => turn(s === "L" ? -7 : 7)}
-                      className={cn("absolute bottom-5 z-20 grid size-[72px] cursor-pointer place-items-center rounded-full border-2 border-white/38 bg-[rgb(23_10_38/0.72)] text-white transition-opacity outline-none hover:border-white hover:bg-[rgb(23_10_38/0.9)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring", s === "L" ? "left-4 sm:left-5" : "right-4 sm:right-5", end && "opacity-35")}>
+                      className={cn("absolute bottom-5 z-20 grid size-[72px] cursor-pointer place-items-center rounded-full border-2 border-white/38 bg-[rgb(23_10_38/0.72)] text-white transition-opacity outline-none hover:border-white hover:bg-[rgb(23_10_38/0.9)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring tiny:bottom-1.5 tiny:size-14", s === "L" ? "left-4 sm:left-5 tiny:left-1.5" : "right-4 sm:right-5 tiny:right-1.5", end && "opacity-35")}>
                       {s === "L" ? <ChevronLeft className="size-9" aria-hidden="true" /> : <ChevronRight className="size-9" aria-hidden="true" />}
                     </button>
                   );
@@ -612,7 +643,7 @@ export function Play() {
           </>
         )}
 
-        {stage === "feel" && <Feel t={t} comfort={comfort} onFelt={felt} onSee={() => setStage("result")} />}
+        {stage === "feel" && <Feel t={t} comfort={comfort} onFelt={felt} onSee={() => setStage("result")} onSlip={slipped} />}
 
         {stage === "check" && check && (
           <Over id="sound-check" lang="en">
@@ -631,7 +662,7 @@ export function Play() {
         )}
 
         {stage === "result" && session && (
-          <Result session={session} comfort={comfort} step={step} lang={lang} known={family.page?.patient.name} calm={calm} onAgain={checking ? practise : begin} checkBefore={lastCheck}
+          <Result session={session} comfort={comfort} step={step} lang={lang} known={family.page?.patient.name} calm={calm} onAgain={checking ? practise : begin} checkBefore={lastCheck} onTried={family.giveBack}
             things={!checking && <TableDock title={t.onTable} value={kept.theme} onChange={(theme) => change({ theme })} className="items-start bg-transparent p-0 shadow-none" />}
             table={simple ? null : tablePicture} replay={drawing ? undefined : search.replay} missed={found < whole}
             note={set.neglect !== "off" && (

@@ -165,7 +165,7 @@ test("a sitting of two rounds with a controller, never leaving the headset, then
   await expect(page.getByRole("heading", { name: "How did that feel?" })).toHaveCount(0);
   await expect(page.locator("#xr-replay canvas")).toBeVisible();
   await expect(page.locator("#save-h")).toBeVisible();
-  await expect(page.locator("#save-also")).toHaveText("The round before it is saved too.");
+  await expect(page.locator("#save-also")).toHaveCount(0);        // the round before it was finished at once, with nothing found: there's nothing to keep of it
 
   // Both are kept like rounds from /play, marked as ones from a headset.
   const saved = await savedRounds(page);

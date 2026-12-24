@@ -139,6 +139,7 @@ export const family: Dict = {
     wentH: "Comment ça s’est passé", what: "Ce que cela veut dire (en anglais)",
     send: "Envoyer la fleur", line: (name) => `La fleur ${de(name)}, après une séance d’entraînement.`, notTest: "Une séance d’entraînement, pas un test.", sent: "Enregistrée en image.",
     details: "Détails pour le thérapeute (en anglais)", earlier: "Séance précédente", later: "Séance suivante",
+    drop: "Effacer cette séance", dropB: "Elle disparaît pour tous ceux qui voient cette page, le thérapeute aussi. C’est définitif.", dropNo: "Elle n’a pas pu être effacée. Vérifiez votre connexion et réessayez.",
   },
 
   // The therapist
@@ -277,6 +278,9 @@ export const play: PlayText = {
   shut: "La page de cet appareil ne s’est pas ouverte. Réessayez dans un instant. Ou enregistrez ceci sur une nouvelle page : cet appareil oubliera alors l’ancienne.", retry: "Réessayer",
   only: "Seulement sur cet appareil", onlyB: "Créez une page sur cet appareil et nulle part ailleurs. Rien n’est envoyé, personne ne peut l’ouvrir ailleurs et, si les données de ce navigateur sont effacées, elle est perdue.", onlyNo: "Ce navigateur ne garde rien. Ouvrez Purna dans une fenêtre ordinaire, ou désactivez « Seulement sur cet appareil ».",
   goes: "Elle part sur le serveur de Purna, peut-être dans un autre pays. Seulement si la personne qui a fait la séance est d’accord.", goesMore: "Confidentialité",
+  unsaved: (n) => (n === 1 ? "Une séance n’est pas encore enregistrée." : `${n} séances ne sont pas encore enregistrées.`),
+  whose: (n) => `C’est la séance ${de(n)} ?`, trying: "Non, c’était juste un essai", leftOut: (n) => `Elle n’ira pas sur la page ${de(n)}.`,
+  slip: "J’ai appuyé au mauvais endroit",
 };
 
 /** Suivre une séance en direct. */
@@ -289,6 +293,7 @@ export const along: AlongText = {
   sign: (n) => `${n} en direct`,
   did: { pause: "La personne qui suit a appuyé sur Pause.", go: "La personne qui suit a appuyé sur Continuer.", finish: "La personne qui suit a terminé la séance." },
   enterH: "Suivez une séance en direct", enterB: "Demandez ses six lettres à la personne qui s’entraîne.", beside: "Vous n’êtes pas dans la même pièce ? Assurez-vous que quelqu’un est à ses côtés.", field: "Les six lettres", watch: "Suivre",
+  short: "Il faut les six lettres. Demandez-lui de regarder des deux côtés.",
   is: {
     opening: "Ouverture…", away: "Sa connexion s’est coupée. La séance continue quand même.", lost: "Pas de connexion ici. Nouvel essai…",
     unknown: "Personne ne partage de séance avec ces lettres. Vérifiez-les, ou demandez-en d’autres.", full: "Cinq personnes suivent déjà.", often: "Cela fait beaucoup d’essais. Attendez une minute.", over: "C’est terminé. Rien n’a été gardé.",

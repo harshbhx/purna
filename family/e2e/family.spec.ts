@@ -36,6 +36,8 @@ test("the whole family loop: pair, see, notice, share with the therapist, get a 
   await page.locator("#garden .session-card").first().click();
   await expect(page.getByRole("dialog").locator(".measure").nth(4)).toBeVisible(); // four lines, plus how it felt
   await expect(page.getByRole("dialog").locator("#detail-replay [role=img]")).toBeVisible();
+  await page.locator("#round-scroll").evaluate((e) => e.scrollTo(0, e.scrollHeight));      // down here the page is light, and the white cross needs something of its own to stand on
+  expect(await page.getByRole("dialog").getByRole("button", { name: "Close" }).evaluate((b) => getComputedStyle(b).backgroundColor)).toMatch(/^rgb\(/);
   await page.goBack();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page).toHaveURL(/#rounds$/);

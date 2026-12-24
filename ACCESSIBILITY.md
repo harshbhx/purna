@@ -21,10 +21,12 @@ In real Chrome, at a phone's size and a computer's (`family/e2e`).
 
 | For | There is |
 |---|---|
-| Someone who misses the left | Nothing they need sits only on that side. Pause is on the side they notice, and words are in the middle |
+| Someone who misses the left | Nothing they need sits only on that side. Start is as wide as a phone, and stands on both sides of a wide screen. Pause is on the side they notice, and words are in the middle |
+| A hand that shakes | A press counts for as long as the finger stays on the lamp, even when it slides, and a thumb resting on the glass doesn't get in the way. Pause stands alone, so a slip never ends a round |
 | One hand, or a weak one | Taps, two big arrows, the arrow keys, or the head with a camera. **Look to pick** needs no tap: hold still on one for 1.5 seconds. Nothing asks anyone to reach across their body |
-| Low vision | **Large and clear**: everything 30% bigger, a brighter table, a louder bell |
+| Low vision | **Large and clear**: everything 30% bigger, a brighter table, a louder bell. A phone zoomed to 200% still shows the table |
 | Hearing loss | The bell comes with light from the same side and a line of words |
+| A keyboard | The arrow keys look around and pick one, Enter lights it, P pauses. The keys are on the screen from the first press, and a screen reader says what's picked: whole, found or broken |
 | A screen reader or a switch | **Simple drawing**: the table from above, flat, where every item is a button with a name |
 | Aphasia | No reading and no speaking during a round |
 | A risk of seizures | Nothing changes brightness more than three times a second (WCAG 2.3.1) |

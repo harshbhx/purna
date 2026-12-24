@@ -313,6 +313,22 @@ describe("family routes", () => {
     expect((await call("/api/v1/me/all", { auth: token })).status).toBe(401);
   });
 
+  it("deletes one round, for good and for everyone: only with the family's own key, and nothing else goes with it", async () => {
+    const a = await paired("A"), b = await paired("B"), kept = session();
+    const drop = (id: string, auth?: string) => call(`/api/v1/me/sessions/${id}`, { method: "DELETE", auth });
+    await call("/api/v1/me/import", { auth: a.key, body: { session: kept } });
+    const { token } = await body(await call("/api/v1/me/shares", { auth: a.key, body: {} }));
+    for (const key of [undefined, b.key, token]) expect((await drop(a.firstSessionId, key)).status).toBe(key === b.key ? 404 : 401);
+    expect((await body(await call("/api/v1/me", { auth: a.key }))).sessions).toHaveLength(2);
+
+    expect((await drop(a.firstSessionId, a.key)).status).toBe(204);
+    expect((await body(await call("/api/v1/me", { auth: a.key }))).sessions.map((s: J) => s.id)).toEqual([kept.sessionId]);
+    expect((await body(await call("/api/v1/doctor", { auth: token }))).sessions.map((s: J) => s.sessionId)).toEqual([kept.sessionId]);
+    expect((await call(`/api/v1/me/sessions/${a.firstSessionId}`, { auth: a.key })).status).toBe(404);
+    expect((await drop(a.firstSessionId, a.key)).status).toBe(404);
+    expect((await body(await call("/api/v1/me", { auth: b.key }))).sessions).toHaveLength(1);
+  });
+
   it("imports a Logger session; a repeat import is a no-op", async () => {
     const { key } = await paired();
     const s = session();

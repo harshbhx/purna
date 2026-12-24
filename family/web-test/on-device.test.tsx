@@ -79,6 +79,14 @@ describe("The page itself", () => {
     expect(doctor().noticed).toEqual([{ day: yesterday, kinds: ["pills"] }]);
   });
 
+  it("lets go of one round and keeps the others", () => {
+    startOwn("Nani");
+    for (const s of rounds.slice(0, 3)) add(s);
+    expect(answer("DELETE", `/me/sessions/${rounds[1].sessionId}`, null)).toBeNull();
+    expect([me().sessions.map((c) => c.id), doctor().sessions.map((s) => s.sessionId)]).toEqual([[rounds[0].sessionId, rounds[2].sessionId], [rounds[0].sessionId, rounds[2].sessionId]]);
+    expect(refused(() => answer("DELETE", `/me/sessions/${rounds[1].sessionId}`, null))).toEqual([404, "not_found"]);
+  });
+
   it("a therapist's choice waits for a round played after it, of the same kind", () => {
     startOwn("Nani");
     const { plan } = answer("POST", "/doctor/plan", { preset: "hard", hintDelayS: 10, side: "R" }) as { plan: Plan };
