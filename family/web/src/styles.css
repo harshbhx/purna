@@ -554,8 +554,9 @@ a:hover > .logo .mark-lit { animation: mark-lights 640ms ease-out both; animatio
   .reading tr { padding: 18px 0; border-top: 2px solid var(--border); }
   .reading tbody :is(th, td) { padding: 0; border: 0; }
   .reading tbody th { font-size: 1.06em; line-height: 1.35; }
-  .reading td { margin-top: 8px; }
-  .reading td[data-h]::before { content: attr(data-h); display: block; color: var(--muted-foreground); font-size: 15.5px; font-weight: 600; line-height: 1.35; }
+  .reading td { margin-top: 5px; }
+  /* The column's name runs on into the cell, as somebody would say it: "Until: the tab is closed". */
+  .reading td[data-h]::before { content: attr(data-h) ": "; font-weight: 600; }
 }
 @media (min-width: 768px) {
   .reading-box { gap: 22px; border-radius: 32px; padding: 32px 36px; }
