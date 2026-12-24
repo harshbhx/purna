@@ -9,6 +9,12 @@ export interface Moment {
   /** How much of each of the four lines is showing. */ lines: readonly [number, number, number, number];
 }
 export interface Shot { /** Where the middle of the plate is, in pixels. */ x: number; y: number; /** Pixels to a centimetre. */ s: number }
+/** Where the words of each of the four lines end, in pixels from the top. On a tall screen the pictures stand under them, and
+ *  how much room there is depends on the phone, the language and the size of the letters, so it's measured and not guessed. */
+export type Ends = readonly [number, number, number, number];
+const NO_WORDS: Ends = [0, 0, 0, 0];
+/** What's left free between the words and the picture under them, in pixels. */
+const AIR = 14;
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 /** From 0 to 1 between a and b. */
@@ -46,15 +52,23 @@ export const TABLE = { left: 150, up: 190, w: 300, h: 300 } as const;
 export const HOME = { wide: { left: 1060, up: 545, w: 1960, h: 1000 }, tall: { left: 500, up: 1295, w: 1000, h: 2200 } } as const;
 export const homeFor = (w: number, h: number): keyof typeof HOME => (h > w ? "tall" : "wide");
 
+/** How wide the plate is on a tall screen, in pixels: whole where there's room under the words. On a short one it goes off the
+ *  bottom, and gets smaller before more than a third of it is gone. (.story-plate in styles.css is the same sum.) */
+const plateOn = (w: number, h: number, end: number) => Math.min(w * 0.96, h * 0.5, Math.max(w * 0.5, (h - end - AIR) / 0.65));
+/** The house, in centimetres from the middle of his plate: how far it reaches beyond him, and behind. */
+const HOUSE = { up: 490, down: 372 } as const;
+
 /** The first shot leaves room for the words: beside the plate on a wide screen, above it on a tall one. The last one shows
  *  the whole home. `all`: how tall the picture is, where that's more than what's always in view (a phone's address bar comes
  *  and goes). */
-export function shotAt(w: number, h: number, pull: number, all = h): Shot {
-  const tall = h > w, home = HOME[homeFor(w, h)];
-  const near: Shot = tall ? { x: w / 2, y: h * 0.7, s: Math.min(w * 0.96, h * 0.5) / 27 } : { x: w * 0.715, y: h * 0.535, s: Math.min(h * 0.86, w * 0.5) / 27 };
-  // As far back as the picture reaches. The house stands clear of the words: a little to the right, or on a phone a little down.
+export function shotAt(w: number, h: number, pull: number, all = h, ends = NO_WORDS): Shot {
+  const tall = h > w, home = HOME[homeFor(w, h)], d = plateOn(w, h, ends[0]);
+  const near: Shot = tall ? { x: w / 2, y: Math.max(h * 0.7, ends[0] + AIR + d / 2), s: d / 27 } : { x: w * 0.715, y: h * 0.535, s: Math.min(h * 0.86, w * 0.5) / 27 };
+  // As far back as the picture reaches. The house stands clear of the words: a little to the right, or on a phone under them,
+  // as long as his front door is still in view.
   const s1 = Math.max(w / home.w, all / home.h), within = (v: number, before: number, size: number, all: number) => Math.min(before * s1, Math.max(all - (size - before) * s1, v));
-  const far: Shot = { x: within(w * (tall ? 0.5 : 0.575), home.left, home.w, w), y: within(h * (tall ? 0.585 : 0.5) + 46 * s1, home.up, home.h, all), s: s1 };
+  const under = Math.max(h * 0.585 + 46 * s1, Math.min(ends[2] + AIR + HOUSE.up * s1, h - HOUSE.down * s1));
+  const far: Shot = { x: within(w * (tall ? 0.5 : 0.575), home.left, home.w, w), y: within(tall ? under : h * 0.5 + 46 * s1, home.up, home.h, all), s: s1 };
   return { x: mix(near.x, far.x, pull), y: mix(near.y, far.y, pull), s: near.s * (far.s / near.s) ** pull };
 }
 /** The tablecloth at the end: a circle round the middle of the table (46 cm beyond his plate, 78 cm to its edge) that grows
@@ -63,8 +77,9 @@ export function clothAt(w: number, h: number, far: Shot, bloom: number): { x: nu
   const x = far.x, y = far.y - 46 * far.s, k = smooth(clamp(bloom / 0.45)), r0 = 77 * far.s, r1 = Math.hypot(Math.max(x, w - x), Math.max(y, h - y)) + 2;
   return { x, y, r: r0 * (r1 / r0) ** k, full: k >= 1 };
 }
-/** Where the flower opens, and how big: from the middle of the table to the plate's side of the words. */
-export function flowerAt(w: number, h: number, k: number, start = { x: w / 2, y: h / 2 }): { x: number; y: number; r: number } {
-  const tall = h > w, end = tall ? { x: w / 2, y: h * 0.72, r: Math.min(w * 0.43, h * 0.235) } : { x: w * 0.735, y: h * 0.53, r: Math.min(h * 0.4, w * 0.215) };
+/** Where the flower opens, and how big: from the middle of the table to the plate's side of the words. On a short phone it
+ *  comes up from the bottom of the screen, because nothing may lie over the words. */
+export function flowerAt(w: number, h: number, k: number, start = { x: w / 2, y: h / 2 }, ends = NO_WORDS): { x: number; y: number; r: number } {
+  const tall = h > w, r = Math.min(w * 0.43, h * 0.235), end = tall ? { x: w / 2, y: Math.max(h * 0.72, ends[3] + AIR + r), r } : { x: w * 0.735, y: h * 0.53, r: Math.min(h * 0.4, w * 0.215) };
   return { x: mix(start.x, end.x, k), y: mix(start.y, end.y, k), r: end.r };
 }

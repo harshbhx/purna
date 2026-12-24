@@ -37,6 +37,25 @@ describe("the film's timeline", () => {
   });
 });
 
+// As they come out on these phones, with the browser's own bars in view: the least room there is.
+describe.each([["the commonest Android phones", 360, 680], ["an iPhone 15", 393, 659], ["a large iPhone", 430, 739], ["an iPhone SE", 375, 553]] as const)("under the words, on %s", (_n, w, h) => {
+  const seen = (top: number, bottom: number) => (Math.min(h, bottom) - top) / (bottom - top);
+  it.each([["English", [346, 236, 287, 430]], ["French", [385, 236, 330, 470]]] as const)("nothing lies over them in %s", (_l, ends) => {
+    const near = shotAt(w, h, 0, h, ends), r = 13.5 * near.s;
+    expect(near.y - r).toBeGreaterThanOrEqual(ends[0] + 10);
+    expect(seen(near.y - r, near.y + r)).toBeGreaterThanOrEqual(0.649);            // and most of his plate is in view
+    expect(r * 2).toBeGreaterThanOrEqual(w * 0.5);
+    const flower = flowerAt(w, h, 1, undefined, ends);
+    expect(flower.y - flower.r).toBeGreaterThanOrEqual(ends[3] + 10);
+    // The house stands under them too, unless his front door would be off the screen.
+    const far = shotAt(w, h, 1, h, ends), top = far.y - 490 * far.s, door = far.y + 372 * far.s, home = HOME[homeFor(w, h)];
+    if (door < h - 1) expect(top).toBeGreaterThanOrEqual(Math.min(ends[2], (home.up - 490) * far.s - 1)); else expect(door).toBeLessThanOrEqual(h + 1);
+    expect(far.y).toBeGreaterThanOrEqual(shotAt(w, h, 1).y);
+    expect(far.y - home.up * far.s).toBeLessThanOrEqual(0.01);                      // and the garden still reaches the top
+  });
+  it("leaves a screen with room as it was", () => { for (const pull of [0, 0.5, 1]) expect(shotAt(412, 915, pull, 915, [346, 236, 287, 430])).toEqual(shotAt(412, 915, pull)); });
+});
+
 describe.each([["a laptop", 1440, 900], ["a wide screen", 2560, 1080], ["a phone", 390, 844], ["a small phone", 320, 568], ["a tablet on its side", 1024, 768]] as const)("the camera on %s", (_n, w, h) => {
   it("shows the whole plate at the start, clear of the words", () => {
     const s = shotAt(w, h, 0), r = 13.5 * s.s;
