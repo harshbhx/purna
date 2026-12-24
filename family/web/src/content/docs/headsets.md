@@ -61,7 +61,7 @@ After that, press **Play a round**.
 | **An Android phone in a cardboard viewer** | Chrome, with **A virtual room** chosen in Settings | The evening room. Look at a lamp and hold still | It follows how your head turns, but not where it moves |
 | **iPhone and iPad** | | | No browser there can open it. [Play on the screen](/play), and switch on **Turn with your head** |
 
-Meta VR Glasses are due in spring 2027. Their view is narrower than a Quest's, and Purna already fits itself into it in the simulator.
+Meta VR Glasses are due in the first half of 2027. Their view is narrower than a Quest's, and Purna already fits itself into it in the simulator.
 
 **Not on the list?** Open the page anyway. Purna doesn't look for a headset's name. It asks what the headset can do.
 

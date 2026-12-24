@@ -111,7 +111,7 @@ const SAME = /^(Purna|Menu|Meta .*|Snap SPECS|Samsung Galaxy.XR|Tablet|Code|Paus
 
 /** The emergency number, as each language says it. */
 const NUMBER = { es: /número de emergencias/, fr: /numéro d’urgence/, pt: /número de emergência/, hi: /इमरजेंसी नंबर/, gu: /ઇમરજન્સી નંબર/ };
-const PROMISE = { es: /no un producto sanitario/, fr: /pas un dispositif médical/, pt: /não um dispositivo médico/, hi: /मेडिकल डिवाइस नहीं/, gu: /મેડિકલ ડિવાઇસ નથી/ };
+const PROMISE = { es: /no un dispositivo médico/, fr: /pas un dispositif médical/, pt: /não um dispositivo médico/, hi: /मेडिकल डिवाइस नहीं/, gu: /મેડિકલ ડિવાઇસ નથી/ };
 
 describe.each(LANGS.filter((l) => l.code !== "en").map((l) => [l.english, l.code as "es"]))("%s", (_name, l) => {
   it.each([
