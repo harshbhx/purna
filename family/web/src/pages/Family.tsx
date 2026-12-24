@@ -11,6 +11,7 @@ import { CodeForm } from "@/components/site/code-form";
 import { SiteFrame, useSite } from "@/components/site/site";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ApiError, api, clearKey, getKey, onDevice, setKey } from "@/lib/api";
 import { usePlace } from "@/lib/family-place";
 import { forgetHere } from "@/lib/here";
@@ -19,9 +20,9 @@ import { dropInvite, takeInvite } from "@/lib/invite";
 import { keepWorking } from "@/lib/offline";
 import { HERE, ownName } from "@/lib/own";
 import { part } from "@/lib/part";
-import { forgetAllPlayed } from "@/lib/session";
+import { forgetAllPlayed, unsaved } from "@/lib/session";
 import type { Me, SessionJson } from "@/lib/types";
-import { askAgain, forgetUnsent, sendUnsent, useUnsent } from "@/lib/unsent";
+import { askAgain, forgetUnsent, readUnsent, sendUnsent, useUnsent } from "@/lib/unsent";
 import type { FamilyApp as App } from "@/pages/FamilyApp";
 
 /** Purna, or a part of this page, can't be reached. The rounds are safe where they are. */
@@ -42,6 +43,21 @@ function Away({ onAgain, onSignOut }: { onAgain: () => void; onSignOut?: () => v
   );
 }
 const openAnew = () => location.reload();
+/** Signing out takes everything off this device, and with it any round that hasn't reached a page. So that's said first. */
+function Losing({ n, onStay, onLeave }: { n: number; onStay: () => void; onLeave: () => void }) {
+  const words = STRINGS[useSite().lang];
+  return (
+    <Dialog open onOpenChange={(o) => { if (!o) onStay(); }}>
+      <DialogContent id="losing">
+        <DialogHeader><DialogTitle>{words.signOut}</DialogTitle><DialogDescription>{words.signOutLoses(n)}</DialogDescription></DialogHeader>
+        <DialogFooter>
+          <Button size="lg" variant="outline" onClick={onStay}>{words.cancel}</Button>
+          <Button size="lg" variant="destructive" onClick={onLeave}>{words.signOut}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
 // The page itself loads after pairing or for the example, not with the form.
 const FamilyApp = part<ComponentProps<typeof App>>(() => import("@/pages/FamilyApp").then((m) => ({ default: m.FamilyApp })), (p) => <Away onAgain={openAnew} onSignOut={p.demo ? undefined : p.onSignOut} />);
 
@@ -77,6 +93,11 @@ export function Family() {
     setFlash({ kind: is === "keyGone" ? "danger" : "success", is });
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [go]);
+
+  /** How many rounds signing out would lose, while that's being asked about. */
+  const [losing, setLosing] = useState(0);
+  const signOut = useCallback(() => { const n = new Set([...readUnsent().map((u) => u.session), ...unsaved(true)].map((r) => r.sessionId)).size; if (n) setLosing(n); else leave("signedOut"); }, [leave]);
+  const asking = losing > 0 && <Losing n={losing} onStay={() => setLosing(0)} onLeave={() => { setLosing(0); leave("signedOut"); }} />;
 
   /** Opens the page of a key. If it takes another's place, what was kept here for that page goes with it. */
   const enter = useCallback((k: string, me: Answer = "away") => {
@@ -120,7 +141,7 @@ export function Family() {
   // Somebody signed out, deleted the page or opened another one since this was drawn: in another tab, or before Back brought
   // it out of the browser's memory. It starts again with what's here now, so nobody reads what somebody thought was closed.
   useEffect(() => {
-    const on = () => { if (!kept || getKey() === now.current.key) return; if (!getKey()) forgetAllPlayed(); location.reload(); };
+    const on = () => { if (!kept || getKey() === now.current.key) return; if (!getKey()) { forgetAllPlayed(); dropInvite(); } location.reload(); };
     window.addEventListener("storage", on);
     window.addEventListener("pageshow", on);
     return () => { window.removeEventListener("storage", on); window.removeEventListener("pageshow", on); };
@@ -153,13 +174,17 @@ export function Family() {
     return (
       <Suspense fallback={<Opening word={t.code.opening} />}>
         <FamilyApp key={view.demo ? "example" : "own"} me={view.demo ? { ...view.me, patient: { ...view.me.patient, name: words.exampleName } } : view.me} demo={view.demo} unkept={!view.demo && !kept && key !== HERE} familyKey={view.demo ? null : key} place={place} go={go} full={view.demo ? example.current : full.current}
-          onReload={reload} onSignOut={() => leave("signedOut")} onDeleted={() => leave("deleted")} />
+          onReload={reload} onSignOut={signOut} onDeleted={() => leave("deleted")} />
+        {asking}
       </Suspense>
     );
   }
   if (view.kind === "which" && invite) return <WhichPage {...view} onOpen={(me) => enter(invite, me)} onStay={() => enter(getKey() ?? HERE, view.mine)} onAgain={() => { setView({ kind: "loading" }); void look(invite); }} />;
   if (view.kind === "refused") return <Refused onAgain={() => { askAgain(); setView({ kind: "loading" }); void reload(); }} onForget={() => leave("keyGone")} />;
-  if (view.kind === "away") return <Away onAgain={() => { if (place.demo) openAnew(); else { setView({ kind: "loading" }); void reload(); } }} onSignOut={key ? () => leave("signedOut") : undefined} />;
+  if (view.kind === "away") return <>
+    <Away onAgain={() => { if (place.demo) openAnew(); else { setView({ kind: "loading" }); void reload(); } }} onSignOut={key ? signOut : undefined} />
+    {asking}
+  </>;
   return (
     <SiteFrame plain>
       {flash && <div id="flash" className="wrap pt-6"><Alert variant={flash.kind}>{words[flash.is]}</Alert></div>}

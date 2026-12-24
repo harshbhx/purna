@@ -179,6 +179,7 @@ export const family: Dict = {
     diary: { head: ["Data", "Hora", "O quê", "Nível", "Encontradas à esquerda", "Total à esquerda", "Encontradas à direita", "Total à direita", "Dicas", "Como se sentiu", "Em palavras"], round: "Rodada", noticed: "O que você notou", note: "Recado do terapeuta" },
   },
   signOut: "Sair neste aparelho",
+  signOutLoses: (n) => (n === 1 ? "Uma rodada ainda não está na página. Ao sair, ela é apagada deste aparelho." : `${n} rodadas ainda não estão na página. Ao sair, elas são apagadas deste aparelho.`),
   importLogger: "Adicionar uma rodada à mão", importTitle: "Adicionar uma rodada à mão",
   importHelp: "Para quem está testando os óculos. Se uma rodada não pôde ser enviada, copie a linha que começa com PURNA_SESSION no Lens Studio Logger e cole aqui.",
   sessionLine: "Linha da sessão", importBtn: "Importar", imported: "Importada", alreadyHere: "Já estava aqui. Nada mudou.",
