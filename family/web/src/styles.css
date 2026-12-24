@@ -204,6 +204,9 @@
      a glide that's still running when the page is drawn again overshoots, to the very bottom. */
   @media (prefers-reduced-motion: no-preference) { html[data-glide] { scroll-behavior: smooth; } }
   body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); font-size: 18px; line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+  /* Where the whole page is night, so is what lies around it: behind an iPhone's clock and under Safari's own bar the browser paints the
+     body's colour, and two white strips would be the brightest things on the screen during a round. */
+  body:has(> #root > .on-night, > #root > [data-early] > .on-night) { background: var(--night-950); }
   h1, h2, h3 { font-family: var(--font-display); font-weight: 750; letter-spacing: -0.015em; line-height: 1.15; }
   /* Devanagari and Gujarati need more room between lines, and are never letter-spaced or upper-cased. */
   :lang(hi), :lang(gu) { line-height: 1.7; letter-spacing: 0 !important; text-transform: none !important; }
