@@ -3,6 +3,17 @@ export interface Update { day: string; when: string; title: string; items: { t: 
 
 export const UPDATES: Update[] = [
   {
+    day: "2026-12-24", when: "24 December 2026", title: "What we found when we tried to break it",
+    items: [
+      { t: "When to call for help comes first.", b: "The signs of a stroke, choking, a fit, and a sudden change on either side. Every page about them begins with what to do." },
+      { t: "“More” and “less” have to be earned.", b: "Only rounds played the same way are compared, and the newest ones have to bear it out. We also corrected a number of our own on the results page." },
+      { t: "Nothing gets lost by accident.", b: "Not a page, to a link or a wrong answer from the internet. Not a round, to a phone call or a reload. And one that was only a try can come off the page." },
+      { t: "Kinder to a hand that shakes.", b: "A finger that slides a little still lights the lamp, Start is as wide as the phone, and Finish is inside the pause." },
+      { t: "Harder to guess, and quieter about you.", b: "Longer codes on the glasses, rounds that nobody else can end, and no addresses in our log." },
+    ],
+    link: { href: "/docs/safety", words: "How to practise safely" },
+  },
+  {
     day: "2026-12-24", when: "24 December 2026", title: "A page that never leaves the device",
     items: [
       { t: "One switch when you save the first round.", b: "“Only on this device”. Then no round, no name and no note is sent, unless you let somebody watch a round. Nobody can open the page anywhere else." },

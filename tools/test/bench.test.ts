@@ -2,7 +2,7 @@
 // the same layouts, including a field cut without neglect. See docs/06-TESTING.md §2.
 
 import { describe, expect, it } from "vitest";
-import { runPlayer } from "./bench";
+import { runPerson, runPlayer } from "./bench";
 
 const SEEDS = 200;
 
@@ -116,6 +116,14 @@ describe("patient bench (simulated)", () => {
       expect(r.near.fpChipRight).toBe(0);
       expect(r.near.alloAsym).toBeGreaterThanOrEqual(2);
       expect(Math.abs(r.near.coc!)).toBeLessThan(0.2);
+    }
+  });
+
+  it("somebody with habits of their own plays every level, Challenge too, and never hands in an empty round", () => {
+    for (const preset of ["easy", "standard", "hard", "dense", "challenge"] as const) {
+      const { near, durationS } = runPerson("healthy", 3, { edge: 40, cued: 40, pace: [1.4, 3.1] }, { preset });
+      expect([near.leftHits, near.rightHits], preset).toEqual([near.leftTotal, near.rightTotal]);
+      expect(durationS, preset).toBeGreaterThan(10);
     }
   });
 

@@ -26,7 +26,7 @@ export function SearchPlayer({ sessions, show, compare, onShow, onCompare }: {
   const main = by(sessions, show) ?? sessions[0], beside = compare === main.sessionId ? null : by(sessions, compare);
   // Older on the left, newer on the right, whichever was picked first.
   const pair = useMemo(() => (beside ? [main, beside].sort((a, b) => a.startedAt.localeCompare(b.startedAt)) : [main]), [main, beside]);
-  const times = useMemo(() => pair.map(searchTime), [pair]), end = Math.max(...times.map((t) => t.length)), max = Math.max(30, Math.ceil(end / 15) * 15);
+  const times = useMemo(() => pair.map(searchTime), [pair]), end = Math.max(...times.map((t) => t.length)), gap = end > 120 ? 60 : 15, max = Math.max(30, Math.ceil(end / gap) * gap);      // a check can take five minutes
   const [t, setT] = useState(end), [playing, setPlaying] = useState(false), [speed, setSpeed] = useState(2), rate = useRef(speed);
   rate.current = speed;
   useEffect(() => { setT(end); setPlaying(false); }, [end, pair]);
@@ -80,7 +80,7 @@ export function SearchPlayer({ sessions, show, compare, onShow, onCompare }: {
         <div className="mt-1 pl-[52px] sm:pl-[64px]">
           <input id="search-time" type="range" min={0} max={max} step={0.1} value={t} aria-label="Time in the search" aria-valuetext={said} onChange={(e) => seek(Number(e.target.value))} className="cl-range" />
           <div aria-hidden="true" className="relative mt-0.5 h-5 text-[14px] text-muted-foreground tabular-nums">
-            {Array.from({ length: max / 15 + 1 }, (_, i) => i * 15).map((v) => <span key={v} className={cn("absolute whitespace-nowrap", v === 0 ? "" : v === max ? "-translate-x-full" : "-translate-x-1/2")} style={{ left: `${(v / max) * 100}%` }}>{v}{v === max || v === 0 ? " s" : ""}</span>)}
+            {Array.from({ length: max / gap + 1 }, (_, i) => i * gap).map((v) => <span key={v} className={cn("absolute whitespace-nowrap", v === 0 ? "" : v === max ? "-translate-x-full" : "-translate-x-1/2")} style={{ left: `${(v / max) * 100}%` }}>{v}{v === max || v === 0 ? " s" : ""}</span>)}
           </div>
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3">

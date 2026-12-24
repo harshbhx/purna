@@ -1,6 +1,6 @@
 // The therapist's own list of people. It lives in this browser and nowhere else: the link a family sent, the name they
 // gave, and the name the therapist gave. Never a round, never a result: those are fetched each time someone is opened.
-import { lowerLately, taskOf } from "./change";
+import { lowerLately, stoppedAtOnce, taskOf } from "./change";
 import { formOf, practiceOf } from "./checks";
 import { sessionSide, toCard } from "./session";
 import type { DoctorData, Note, NoticedDay, Plan, SessionJson } from "./types";
@@ -89,13 +89,13 @@ export const QUIET_DAYS = 5, ENDING_DAYS = 2;
 
 const share = (s: SessionJson, side: "L" | "R") => { const n = s.near, [h, t] = side === "R" ? [n.rightHits, n.rightTotal] : [n.leftHits, n.leftTotal]; return t ? h / t : null; };
 
-/** Have they suddenly begun to miss more on that side? The last three days of practice against the twelve before, at the same
- *  level (lib/change.ts). It's for a step back over a few days; a slow one is for the first sentence of their page. */
+/** Have they suddenly begun to miss more on that side? The last three days of practice against the twelve before, played the same
+ *  way (lib/change.ts). It's for a step back over a few days; a slow one is for the first sentence of their page. */
 export function missingMore(all: SessionJson[]): boolean {
   const rounds = practiceOf(all);
   if (!rounds.length) return false;
-  const side = sessionSide(rounds[0]), of = rounds.filter((s) => sessionSide(s) === side && share(s, side) !== null);
-  return lowerLately(of.map((s) => ({ at: s.startedAt, kind: taskOf(toCard(s)), value: share(s, side)! })));
+  const side = sessionSide(rounds[0]), of = rounds.map((s) => ({ s, card: toCard(s) })).filter(({ s, card }) => sessionSide(s) === side && share(s, side) !== null && !stoppedAtOnce(card));
+  return lowerLately(of.map(({ s, card }) => ({ at: s.startedAt, kind: taskOf(card), value: share(s, side)! })));
 }
 /** The same question about their other side, the one they usually notice. Missing things there as well is new, and it can be a new
  *  stroke. Each round is asked as if it had been set for that side. */

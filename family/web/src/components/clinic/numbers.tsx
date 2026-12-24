@@ -5,7 +5,7 @@ import { fix, fmtDate, fmtWhen, signed } from "@/lib/format";
 import { bisectWords, COMFORT_WORDS, CUE_WORDS, levelWords, playedOn, sessionSide, startWords } from "@/lib/session";
 import type { SessionJson } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { absoluteCoc } from "../../../../../Assets/Scripts/Core/Metrics";
+import { absoluteCoc, wentBack } from "../../../../../Assets/Scripts/Core/Metrics";
 import { findsAfterHint, foundBeforeHint } from "../../../../../Assets/Scripts/Core/Report";
 import { Choice } from "./parts";
 
@@ -21,7 +21,7 @@ const GROUPS: { id: string; name: string; cols: Col[] }[] = [
   ] },
   { id: "search", name: "How they searched", cols: [
     { h: "Started in", means: "The third of the table where the first find was", v: (s) => startWords(s)?.replace(/ third.*/, "") ?? "–", words: true },
-    { h: T("best-r", "Best r"), v: (s) => fix(s.near.bestR) }, { h: T("crossings", "Crossings"), v: (s) => String(s.near.crossings) }, { h: T("revisit", "Went back"), v: (s) => String(s.near.revisits) }, { h: "Mean step", means: "The average distance from one find to the next", v: (s) => (s.near.meanStepCm === null ? "–" : `${s.near.meanStepCm.toFixed(0)} cm`) },
+    { h: T("best-r", "Best r"), v: (s) => fix(s.near.bestR) }, { h: T("crossings", "Crossings"), v: (s) => String(s.near.crossings) }, { h: T("revisit", "Went back"), v: (s) => String(wentBack(s.near)) }, { h: "Mean step", means: "The average distance from one find to the next", v: (s) => (s.near.meanStepCm === null ? "–" : `${s.near.meanStepCm.toFixed(0)} cm`) },
     { h: T("time-by-third", "Left third"), v: (s) => sec(s.near.timeByColumnS[0]) }, { h: "Middle", means: "Seconds to find one in the middle third", v: (s) => sec(s.near.timeByColumnS[1]) }, { h: "Right third", means: "Seconds to find one in the right third", v: (s) => sec(s.near.timeByColumnS[2]) },
     { h: T("head-turn", "Turned left"), v: (s) => deg(s.head.maxLeftDeg) }, { h: "Turned right", means: "The furthest turn to the right", v: (s) => deg(s.head.maxRightDeg) }, { h: "Time to the left", means: "Share of the time turned more than 5° left", v: (s) => `${Math.round(s.head.pctTimeLeft * 100)}%` },
   ] },

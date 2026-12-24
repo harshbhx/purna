@@ -184,6 +184,21 @@ describe("a round, heard", () => {
     expect(said.at(-1)).toBe(t.tiredB);
   });
 
+  it("doesn't talk while the page is hidden, and says that the round is waiting once they're back", async () => {
+    keepSettings({ ...USUAL, practice: false });
+    show();
+    await click("play-start");
+    await settle();
+    const n = said.length, seen = (state: string) => act(async () => { Object.defineProperty(document, "visibilityState", { value: state, configurable: true }); document.dispatchEvent(new Event("visibilitychange")); });
+    await seen("hidden");
+    await settle();
+    expect(document.getElementById("paused")).toBeTruthy();
+    expect(said).toHaveLength(n);
+    await seen("visible");
+    await settle();
+    expect(said.at(-1)).toBe(t.pausedB);
+  });
+
   it("says that the time is up before it asks anything, one after the other", async () => {
     let frame: FrameRequestCallback = () => {}, ms = 1000;
     vi.stubGlobal("requestAnimationFrame", (f: FrameRequestCallback) => { frame = f; return 1; });
@@ -191,8 +206,7 @@ describe("a round, heard", () => {
     keepSettings({ ...USUAL, practice: false });
     show();
     await click("play-start");
-    ms += 91_000;
-    await act(async () => { frame(0); frame(0); });
+    await act(async () => { for (let i = 0; i < 92; i++) { ms += 1000; frame(0); } });
     await settle();
     expect(said.at(-1)).toBe(t.ended);
     await wait(3000);

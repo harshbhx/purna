@@ -98,10 +98,10 @@ describe("POST /sessions (from the Lens)", () => {
       return (await body(await call("/api/v1/me", { auth: key }))).sessions.find((c: J) => c.id === s.sessionId);
     };
     const near = (cuedFinds?: { left: number; right: number }) => ({ ...base.near, cuedFinds }), left = base.near.leftHits, right = base.near.rightHits;
-    expect(await of({ near: near({ left: 1, right: 2 }), lensVersion: "0.4.0-web" })).toMatchObject({ alone: left - 1, on: "browser", large: false });
-    expect(await of({ near: near({ left: 1, right: 2 }), lensVersion: "0.4.0-webxr", settings: { ...base.settings, side: "R", large: true, adaptiveDelay: true } })).toMatchObject({ alone: right - 2, on: "headset", large: true, adaptive: true });
-    // An older round didn't say which finds came after a hint, and a check has none.
-    expect(await of({ near: near(undefined), lensVersion: "0.1.0" })).toMatchObject({ alone: null, on: "glasses" });
+    expect(await of({ near: near({ left: 1, right: 2 }), lensVersion: "0.4.0-web" })).toMatchObject({ alone: left - 1, on: "browser", large: false, durationS: base.durationS });
+    expect(await of({ near: near({ left: 1, right: 2 }), lensVersion: "0.4.0-webxr", settings: { ...base.settings, side: "R", large: true, adaptiveDelay: true, cueMode: "light" } })).toMatchObject({ alone: right - 2, on: "headset", large: true, adaptive: true, cueMode: "light" });
+    // An older round didn't say which finds came after a hint, nor which kind of hint it was, and a check has none.
+    expect(await of({ near: near(undefined), lensVersion: "0.1.0", settings: { ...base.settings, cueMode: undefined } })).toMatchObject({ alone: null, on: "glasses", cueMode: "both" });
     const c = check("A");
     await call("/api/v1/me/import", { body: { session: c }, auth: key });
     expect((await body(await call("/api/v1/me", { auth: key }))).sessions.find((x: J) => x.id === c.sessionId).alone).toBeNull();
@@ -266,6 +266,16 @@ describe("family routes", () => {
     expect(c.side).toBe("L");
     expect(["fine", "tired", "dizzy", null]).toContain(c.comfort ?? null); // from the check after the session
     expect(c).not.toHaveProperty("json");
+  });
+
+  it("keeps a round from a tablet whose clock is years ahead under the day it arrived", async () => {
+    const { key } = await paired(), ahead = { ...session(), startedAt: "2031-01-01T09:00:00.000Z" }, evening = { ...session(), startedAt: new Date(Date.now() + 14 * 3600e3).toISOString() };
+    for (const s of [ahead, evening]) expect((await call("/api/v1/me/import", { auth: key, body: { session: s } })).status).toBe(201);
+    const { sessions } = await body(await call("/api/v1/me", { auth: key })), at = (id: string) => sessions.find((c: J) => c.id === id).startedAt;
+    expect(Math.abs(Date.parse(at(ahead.sessionId)) - Date.now())).toBeLessThan(60_000);
+    expect(at(evening.sessionId)).toBe(evening.startedAt);                       // the other side of the world is less than a day ahead
+    // The record says the same as the list, for the therapist and for a copy.
+    expect((await body(await call(`/api/v1/me/sessions/${ahead.sessionId}`, { auth: key }))).session.startedAt).toBe(at(ahead.sessionId));
   });
 
   it("cards say which side a session was set for, read from the stored session", async () => {

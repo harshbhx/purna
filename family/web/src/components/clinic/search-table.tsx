@@ -31,7 +31,7 @@ export const SearchTable = memo(function SearchTable({ session, moments, shown, 
   const n = session.near, side = sessionSide(session), theme = session.settings.theme ?? "lamps", light = session.settings.cueMode === "light", at = new Map(n.items.map((i) => [i.id, i]));
   const size = (PRESETS[session.settings.preset] ?? PRESETS.standard).nearSizeCm * (session.settings.large ? LARGE_SCALE : 1), k = size / 6;
   const now = moments.slice(0, shown), found = now.filter((m) => m.kind === "found"), lit = new Set(found.map((m) => m.id)), broken = now.filter((m) => m.kind === "broken"), latest = now[now.length - 1];
-  const hinting = !over && (latest?.kind === "hint" || latest?.kind === "sweep"), again = !over && latest?.kind === "again" ? at.get(latest.id!) : undefined;
+  const hinting = !over && !latest?.centre && (latest?.kind === "hint" || latest?.kind === "sweep"), again = !over && latest?.kind === "again" ? at.get(latest.id!) : undefined;
   const face = session.head.attention ?? [], most = Math.max(...face, 0.001);
   return (
     <svg viewBox="-36 -26 72 52.9" role="img" className={cn("ct block h-auto w-full", className)}

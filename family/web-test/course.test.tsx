@@ -1,6 +1,6 @@
 // Over time on the therapist's page (components/clinic/course.tsx): where rounds go across the charts, what a pointer or the
 // slider reads, where they faced and how long a find took.
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { Course, Facing, leftShare, Pace, places } from "@/components/clinic/course";
 import { practiceOf } from "@/lib/checks";
@@ -65,6 +65,11 @@ describe("the charts", () => {
     unmount();
     show(demo.slice(-3));
     expect(document.getElementById("band-note")!.textContent).toBe("3 of 4 rounds before Purna draws their usual ups and downs.");
+    cleanup();
+    // Six rounds, and four of them felt tired: without those there are two, not "6 of 4".
+    show(demo.slice(0, 6).map((s, i) => ({ ...s, comfort: i < 4 ? ("tired" as const) : ("fine" as const) })));
+    fireEvent.click(document.getElementById("skip-tired")!);
+    expect(document.getElementById("band-note")!.textContent).toBe("2 of 4 rounds before Purna draws their usual ups and downs.");
   });
 
   it("makes no chart out of one round", () => {

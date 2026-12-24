@@ -3,8 +3,10 @@
 import type { CSSProperties } from "react";
 import { Flower } from "@/components/brand/flower";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
+import { compared } from "@/lib/change";
 import { COMPARE, ends, headline } from "@/lib/findings";
 import { sideAngles, type Petal } from "@/lib/flower";
+import { toCard } from "@/lib/session";
 import type { SessionJson } from "@/lib/types";
 
 /** An empty flower, for someone with no rounds, or none to show. */
@@ -36,7 +38,7 @@ function Rounds({ ss, title }: { ss: SessionJson[]; title: string }) {
 }
 
 export function FirstLook({ sessions }: { sessions: SessionJson[] }) {
-  const said = headline(sessions), pair = ends(sessions), left = COMPARE - sessions.length;
+  const said = headline(sessions), pair = ends(sessions), count = compared(sessions.map(toCard)).length, left = COMPARE - count;
   return (
     <section id="first-look" aria-labelledby="answer" className="on-night panel scroll-mt-32 !rounded-[32px]">
       <div className="grid items-center gap-x-12 gap-y-9 p-6 sm:p-9 xl:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)] xl:p-11">
@@ -53,7 +55,7 @@ export function FirstLook({ sessions }: { sessions: SessionJson[] }) {
             <Rounds ss={sessions.slice(0, 1)} title={sessions.length === 1 ? "The first round" : "The latest round"} />
             {/* The rounds still needed, as petals still to come. */}
             <div className="flex flex-col items-center gap-3 text-center">
-              <div className="w-full max-w-[132px]"><Flower petals={[45, 135, 225, 315].map((angle, i) => ({ angle, side: i < 2 ? "R" : "L", found: i < sessions.length, at: i }))} className="aspect-square" /></div>
+              <div className="w-full max-w-[132px]"><Flower petals={[45, 135, 225, 315].map((angle, i) => ({ angle, side: i < 2 ? "R" : "L", found: i < count, at: i }))} className="aspect-square" /></div>
               <p className="m-0 text-[16px] text-muted-foreground">{left === 1 ? "One more round" : `${left} more rounds`}, and the start can be compared with now</p>
             </div>
           </div>

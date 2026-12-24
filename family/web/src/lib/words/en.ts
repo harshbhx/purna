@@ -2,7 +2,7 @@
 import type { AlongText } from "../along-text";
 import type { PlayText } from "../play-text";
 import type { SessionJson } from "../types";
-import { plural, side, turnOf } from "./say";
+import { plural, repeats, side, turnOf } from "./say";
 
 /** "four", for a number of days. */
 const DAYS = ["no", "one", "two", "three", "four", "five", "six", "seven"];
@@ -121,7 +121,7 @@ export const EN = {
       more: (name: string) => `That’s more than ${name}’s usual ups and downs. It doesn’t say anything yet about daily life.`,
       less: (name: string) => `That’s more than ${name}’s usual ups and downs. Tell their doctor or therapist this week, even if it looks like tiredness. If it came on suddenly, or anything else is new, call your local emergency number now: it can be a stroke.`,
     },
-    mixed: "Only rounds at the same level are compared.",
+    mixed: "Only rounds played the same way are compared.", mixedAt: (level: string) => `Here, that’s the ones at ${level}.`,
     chart: "Found in each round", missed: (side: "L" | "R") => `${side === "R" ? "Right" : "Left"}, the side they miss`,
     all: "All", half: "Half", none: "None",
     band: (name: string) => `${name}’s usual ups and downs`,
@@ -198,12 +198,12 @@ export type Dict = typeof EN;
 const times = (n: number) => (n === 1 ? "once" : n === 2 ? "twice" : `${n} times`);
 /** A round in four plain lines. `right`: it's the right side they miss. */
 export const linesEn = (s: SessionJson, right: boolean): { label: string; value: string }[] => {
-  const n = s.near, deg = turnOf(s, right), gap = (k: number, side: string) => (k ? [`${k} with the gap on the ${side}`] : []);
-  const broken = [...gap(n.fpChipLeft, "left"), ...gap(n.fpChipRight, "right")];
+  const n = s.near, { back, again } = repeats(s), deg = turnOf(s, right), gap = (k: number, side: string) => (k ? [`${k} with the gap on the ${side}`] : []);
+  const broken = [...gap(n.fpChipLeft, "left"), ...gap(n.fpChipRight, "right"), ...(again ? [`pressed again ${times(again)}`] : [])];
   return [
     { label: "Left and right", value: `${n.leftHits} of ${n.leftTotal} on the left, ${n.rightHits} of ${n.rightTotal} on the right` },
     { label: "Broken ones touched", value: broken.length ? broken.join(", ") : "None" },
-    { label: "The path", value: n.bestR === null ? "Too short to say" : n.crossings + n.revisits === 0 ? "Never crossed itself" : [n.crossings ? `Crossed itself ${times(n.crossings)}` : "", n.revisits ? `${n.crossings ? "went" : "Went"} back to ${n.revisits} already found` : ""].filter(Boolean).join(", ") },
+    { label: "The path", value: n.bestR === null ? "Too short to say" : n.crossings + back === 0 ? "Never crossed itself" : [n.crossings ? `Crossed itself ${times(n.crossings)}` : "", back ? `${n.crossings ? "went" : "Went"} back to ${back} already found` : ""].filter(Boolean).join(", ") },
     { label: "Turned to look", value: deg > 0 ? `As far as ${deg}° to the ${right ? "right" : "left"}` : `Didn’t turn ${right ? "right" : "left"}` },
   ];
 };

@@ -99,12 +99,21 @@ describe("chooseNext with a therapist plan", () => {
     expect(n.reason).toBe("Set by your therapist on 3 Dec: Easy, hint after 4 s, right side.");
   });
 
+  it("goes back to the level from before when a Dense round was too much, and to Hard when nobody knows it", () => {
+    // Somebody at Standard, or at Easy, whose therapist asked for one Dense round: one of ten found on the left, with four hints.
+    const dense: SessionBrief = { preset: "dense", hintDelayS: 6, leftHits: 1, leftTotal: 10, rightHits: 9, rightTotal: 10, hints: 4, side: "L" }, at = (preset: SessionBrief["preset"], hintDelayS = 6): SessionBrief => ({ preset, hintDelayS, leftHits: 3, leftTotal: 6, rightHits: 6, rightTotal: 6, hints: 2, side: "L" });
+    expect(suggestNext([dense, at("standard"), at("easy")])).toMatchObject({ preset: "standard", hintDelayS: 6, change: "easier", reason: "Last time was hard work. Try Standard." });
+    expect(suggestNext([dense, dense, at("easy", 4)])).toMatchObject({ preset: "easy", hintDelayS: 4, change: "easier" });
+    expect(suggestNext([dense, { ...at("standard"), check: "A" }])).toMatchObject({ preset: "hard", hintDelayS: 6, change: "easier", reason: "Last time was hard work. Try Hard." });
+    expect(suggestNext([{ ...dense, leftHits: 5 }, at("standard")])).toMatchObject({ preset: "dense", change: "same" });       // half found: it wasn't too much
+    expect(suggestNext([{ ...dense, side: "R", leftHits: 9, rightHits: 1 }, at("standard")]).preset).toBe("standard");
+  });
+
   it("keeps Dense, which sits off the ladder, and accepts it from the therapist", () => {
     const dense: SessionBrief = { preset: "dense", hintDelayS: 6, leftHits: 10, leftTotal: 10, rightHits: 10, rightTotal: 10, hints: 0, side: "L" };
     const n = suggestNext([dense, dense]);
     expect(n).toMatchObject({ preset: "dense", hintDelayS: 6, change: "same" });
     expect(n.reason).toBe("Same as last time: Dense, hint after 6 s.");
-    expect(suggestNext([{ ...dense, leftHits: 2, hints: 4 }]).preset).toBe("dense"); // never stepped onto the ladder
     expect(PRESET_ORDER).not.toContain("dense");
     expect(chooseNext([], { preset: "dense", hintDelayS: 4, setAt: "2026-12-03T10:00:00.000Z" })).toMatchObject({ preset: "dense", change: "therapist" });
     const e = new PurnaEngine({ preset: "dense", seed: 5 });

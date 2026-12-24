@@ -1,7 +1,7 @@
 // Turns a purna.session.v1 into what the screens show.
 import { fix, pct, titleCase } from "./format";
 import type { SessionCard, SessionJson } from "./types";
-import { absoluteCoc, searchStart, thirdOf } from "../../../../Assets/Scripts/Core/Metrics";
+import { absoluteCoc, brokenAgain, searchStart, thirdOf, wentBack } from "../../../../Assets/Scripts/Core/Metrics";
 import { petalsOf } from "../../../src/lib/petals";
 import { foundAlone, playedWith, type PlayedOn } from "../../../src/lib/round";
 import { NEAR_FIELD } from "../../../../Assets/Scripts/Core/PurnaTypes";
@@ -93,17 +93,17 @@ export function toCard(s: SessionJson): SessionCard {
     id: s.sessionId, startedAt: s.startedAt, preset: s.settings.preset, summary: s.summary,
     leftHits: n.leftHits, leftTotal: n.leftTotal, rightHits: n.rightHits, rightTotal: n.rightTotal,
     leftPct: n.leftTotal ? n.leftHits / n.leftTotal : null, rightPct: n.rightTotal ? n.rightHits / n.rightTotal : null,
-    coc: n.coc, hints: s.cues.hint1 + s.cues.hint2, hintDelayS: s.settings.hintDelayS, maxLeftDeg: s.head.maxLeftDeg, endedBy: n.endedBy, side: sessionSide(s), maxRightDeg: s.head.maxRightDeg, comfort: s.comfort ?? null, check: s.settings.check ?? null, petals: petalsOf(n),
+    coc: n.coc, hints: s.cues.hint1 + s.cues.hint2, hintDelayS: s.settings.hintDelayS, maxLeftDeg: s.head.maxLeftDeg, endedBy: n.endedBy, durationS: s.durationS, side: sessionSide(s), maxRightDeg: s.head.maxRightDeg, comfort: s.comfort ?? null, check: s.settings.check ?? null, petals: petalsOf(n),
     alone: foundAlone({ side: s.settings.side, check: s.settings.check, leftHits: n.leftHits, rightHits: n.rightHits, cuedLeft: n.cuedFinds?.left, cuedRight: n.cuedFinds?.right }),
-    on: playedOn(s), large: !!s.settings.large, adaptive: !!s.settings.adaptiveDelay,
+    on: playedOn(s), large: !!s.settings.large, adaptive: !!s.settings.adaptiveDelay, cueMode: s.settings.cueMode ?? "both",
   };
 }
 
 /** The four report tiles, in plain words (docs/01-PRD.md §8). */
 export function measures(s: SessionJson): { label: string; value: string }[] {
-  const n = s.near;
-  const chipped = n.fpChipLeft + n.fpChipRight === 0 ? "None" : `Gap on the left: ${n.fpChipLeft}, gap on the right: ${n.fpChipRight}`;
-  const order = n.bestR === null ? "Too few to tell" : `Orderly ${fix(n.bestR)}, ${n.crossings} crossing${n.crossings === 1 ? "" : "s"}, ${n.revisits} revisit${n.revisits === 1 ? "" : "s"}`;
+  const n = s.near, again = brokenAgain(n), back = wentBack(n);
+  const chipped = n.fpChipLeft + n.fpChipRight === 0 ? "None" : `Gap on the left: ${n.fpChipLeft}, gap on the right: ${n.fpChipRight}${again ? `, pressed again ${again === 1 ? "once" : again === 2 ? "twice" : `${again} times`}` : ""}`;
+  const order = n.bestR === null ? "Too few to tell" : `Orderly ${fix(n.bestR)}, ${n.crossings} crossing${n.crossings === 1 ? "" : "s"}, ${back} revisit${back === 1 ? "" : "s"}`;
   return [
     { label: "Left vs right", value: `Left ${n.leftHits}/${n.leftTotal}, right ${n.rightHits}/${n.rightTotal}` },
     { label: "Broken ones touched", value: chipped },
@@ -225,7 +225,8 @@ export function therapistRows(s: SessionJson): [string, string][] {
     ["Allocentric asymmetry", String(n.alloAsym)],
     ["Best r (search order)", fix(n.bestR)],
     ["Path crossings", String(n.crossings)],
-    ["Revisits", String(n.revisits)],
+    ["Revisits", String(wentBack(n))],
+    ...(brokenAgain(n) ? [["Broken ones pressed again", String(brokenAgain(n))] as [string, string]] : []),
     ["Mean step", n.meanStepCm === null ? "–" : n.meanStepCm.toFixed(1) + " cm"],
     ["Time per find, L / C / R", cols(n.timeByColumnS)],
     [`${playedOn(s) === "browser" ? "View" : "Head"}: max left / right`, `${s.head.maxLeftDeg.toFixed(0)}° / ${s.head.maxRightDeg.toFixed(0)}°`],

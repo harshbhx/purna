@@ -7,11 +7,13 @@ import type { PlayText } from "../play-text";
 import type { XrTestText } from "../xr-test-text";
 import type { XrText } from "../xr-text";
 import type { Dict } from "./en";
-import { plural, side, turnOf } from "./say";
+import { plural, repeats, side, turnOf } from "./say";
 
 /** ત્રણ, for a number of days, rounds or questions. */
 const WORDS = ["એકેય", "એક", "બે", "ત્રણ", "ચાર", "પાંચ", "છ", "સાત"];
 const times = (n: number) => (n <= 2 ? `${WORDS[n]} વાર` : `${n} વાર`);
+/** Broken ones, pressed again. */
+const touchedAgain = (n: number) => `અને ${times(n)} ફરી અડ્યા`;
 /** The side, before બાજુ: ડાબી બાજુ, જમણી બાજુ. */
 const to = (s: "L" | "R") => side(s, "ડાબી", "જમણી");
 /** મળ્યું for one, મળ્યાં for more. */
@@ -127,7 +129,7 @@ export const family: Dict = {
       more: (name) => `આ ${name}ના રોજના ઉતાર-ચડાવ કરતાં વધારે છે. રોજિંદા જીવન વિશે તેનાથી હજી કંઈ ખબર પડતી નથી.`,
       less: (name) => `આ ${name}ના રોજના ઉતાર-ચડાવ કરતાં વધારે છે. આ જ અઠવાડિયે તેમના ડૉક્ટર કે થેરાપિસ્ટને કહો, ભલે તે થાક જેવું લાગે. આવું અચાનક થયું હોય, કે બીજું કંઈ પણ નવું દેખાતું હોય, તો એ સ્ટ્રોક (લકવો) હોઈ શકે: તરત ઇમરજન્સી નંબર પર ફોન કરો. ભારતમાં 108 કે 112.`,
     },
-    mixed: "ફક્ત એક જ લેવલના રાઉન્ડ એકબીજા સાથે સરખાવાય છે.",
+    mixed: "ફક્ત એક જ રીતે કરેલા રાઉન્ડ એકબીજા સાથે સરખાવાય છે.", mixedAt: (level) => `અહીં “${level}” લેવલના રાઉન્ડ સરખાવ્યા છે.`,
     chart: "દરેક રાઉન્ડમાં કેટલાં મળ્યાં", missed: (s) => `${to(s)} બાજુ, જે રહી જાય છે`,
     all: "બધાં", half: "અડધાં", none: "શૂન્ય",
     band: (name) => `${name}ના રોજના ઉતાર-ચડાવ`,
@@ -203,9 +205,9 @@ export const family: Dict = {
 export const grammar: Grammar = {
   preset: { easy: "સહેલું", standard: "સામાન્ય", hard: "અઘરું", dense: "ભરેલું ટેબલ", challenge: "પડકાર" },
   lines: (s, right) => {
-    const n = s.near, deg = turnOf(s, right), way = to(right ? "R" : "L"), gap = (k: number, at: string) => (k ? [`${k} ${at} બાજુથી ${plural(k, "તૂટેલું", "તૂટેલાં")}`] : []);
-    const broken = [...gap(n.fpChipLeft, "ડાબી"), ...gap(n.fpChipRight, "જમણી")];
-    const path = [n.crossings ? `${times(n.crossings)} ક્રૉસ થયો` : "", n.revisits ? `પહેલાં મળી ગયેલાં ${n.revisits} પર ફરી ગયા` : ""].filter(Boolean).join(", ");
+    const n = s.near, { back, again } = repeats(s), deg = turnOf(s, right), way = to(right ? "R" : "L"), gap = (k: number, at: string) => (k ? [`${k} ${at} બાજુથી ${plural(k, "તૂટેલું", "તૂટેલાં")}`] : []);
+    const broken = [...gap(n.fpChipLeft, "ડાબી"), ...gap(n.fpChipRight, "જમણી"), ...(again ? [touchedAgain(again)] : [])];
+    const path = [n.crossings ? `${times(n.crossings)} ક્રૉસ થયો` : "", back ? `પહેલાં મળી ગયેલાં ${back} પર ફરી ગયા` : ""].filter(Boolean).join(", ");
     return [
       { label: "ડાબી અને જમણી બાજુ", value: `ડાબી બાજુ ${n.leftTotal}માંથી ${n.leftHits}, જમણી બાજુ ${n.rightTotal}માંથી ${n.rightHits}` },
       { label: "તૂટેલાં, જેને અડ્યા", value: broken.length ? broken.join(", ") : "એકેય નહીં" },
@@ -214,11 +216,11 @@ export const grammar: Grammar = {
     ];
   },
   rows: (s, right) => {
-    const n = s.near, m = family.measures, deg = turnOf(s, right), way = to(right ? "R" : "L");
+    const n = s.near, { back, again } = repeats(s), m = family.measures, deg = turnOf(s, right), way = to(right ? "R" : "L");
     return [
       { label: m.sides, value: `ડાબી ${n.leftHits}/${n.leftTotal}, જમણી ${n.rightHits}/${n.rightTotal}` },
-      { label: m.chipped, value: n.fpChipLeft + n.fpChipRight === 0 ? "એકેય નહીં" : `ડાબી બાજુથી તૂટેલાં ${n.fpChipLeft}, જમણી બાજુથી તૂટેલાં ${n.fpChipRight}` },
-      { label: m.order, value: n.bestR === null ? "એટલાં ઓછાં કે કંઈ કહી ન શકાય" : `ક્રમ ${n.bestR.toFixed(2)}, રસ્તો ${n.crossings} વાર ક્રૉસ થયો, ${n.revisits} વાર પાછા ગયા` },
+      { label: m.chipped, value: n.fpChipLeft + n.fpChipRight === 0 ? "એકેય નહીં" : `ડાબી બાજુથી તૂટેલાં ${n.fpChipLeft}, જમણી બાજુથી તૂટેલાં ${n.fpChipRight}${again ? `, ${touchedAgain(again)}` : ""}` },
+      { label: m.order, value: n.bestR === null ? "એટલાં ઓછાં કે કંઈ કહી ન શકાય" : `ક્રમ ${n.bestR.toFixed(2)}, રસ્તો ${n.crossings} વાર ક્રૉસ થયો, ${back} વાર પાછા ગયા` },
       { label: m.head, value: deg > 0 ? `${way} બાજુ ${deg}° સુધી` : `${way} બાજુ ફર્યા નહીં` },
     ];
   },

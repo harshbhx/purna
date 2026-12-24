@@ -1,8 +1,13 @@
 // The therapist's own list of people (lib/clinic.ts) and the timing of a search (lib/search-time.ts).
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { endWords } from "@/components/clinic/search-lanes";
 import { daysBetween, exampleToday, keyIn, mark, missingMore, missingOther, readPeople, remember, savePeople, signalOf, type ExampleClinic, type Person } from "@/lib/clinic";
 import { momentWords, searchTime } from "@/lib/search-time";
+import { findings } from "@/lib/findings";
+import { measuresIn, roundLines } from "@/lib/i18n";
+import { therapistRows } from "@/lib/session";
 import type { SessionJson } from "@/lib/types";
+import { PurnaEngine } from "../../Assets/Scripts/Core/PurnaEngine";
 import demoJson from "../web/public/demo/sessions.json";
 import clinicJson from "../web/public/demo/clinic.json";
 
@@ -90,6 +95,18 @@ describe("the signal beside a name", () => {
     expect(missingMore([...low, ...usual].map((s) => ({ ...s, settings: { ...s.settings, check: "A" as const } })))).toBe(false);
   });
 
+  it("doesn't take rounds that were stopped at once, or that had another kind of hint, for missing more", () => {
+    const usual = [5, 5, 4, 5, 6, 5, 4, 5].map((n, i) => left(n, 4 + i)), low = [0, 1, 0].map((n, i) => left(n, 1 + i));
+    const stopped = low.map((s) => ({ ...s, durationS: 2, near: { ...s.near, rightHits: 0, endedBy: "finish" as const } }));
+    expect(missingMore([...stopped, ...usual])).toBe(false);
+    expect(missingMore([...stopped.map((s) => ({ ...s, durationS: 45 })), ...usual])).toBe(true);                   // they looked, and gave up
+    expect(missingMore([...low.map((s) => ({ ...s, settings: { ...s.settings, cueMode: "sound" as const } })), ...usual])).toBe(false);
+    expect(missingMore([...low, ...usual])).toBe(true);
+    // Nothing was found on either side, but nobody had looked: that's no reason to call the family either.
+    expect(missingOther([...stopped, ...usual])).toBe(false);
+    expect(missingOther([...stopped.map((s) => ({ ...s, durationS: 45 })), ...usual])).toBe(true);
+  });
+
   it("watches the side they usually notice as well, and says that before anything else", () => {
     // Four or five of six on the left, as ever; on the right everything, until three days ago.
     const both = (l: number, r: number, days: number): SessionJson => { const s = left(l, days); return { ...s, near: { ...s.near, rightHits: r, rightTotal: 6 } }; };
@@ -156,6 +173,49 @@ describe("a round as a run of moments", () => {
     const stopped = every.find((s) => s.near.endedBy === "finish" && !s.settings.bisect)!;
     expect(searchTime(stopped).ended).toBe(stopped.durationS);
     expect(by((s) => s.near.endedBy === "finish" && !!s.settings.bisect).ended).toBeNull();
+  });
+  it("lets a check run its own five minutes", () => {
+    const e = new PurnaEngine({ check: "A" }), one = e.items("near").find((i) => i.kind === "whole")!;
+    e.start(0);
+    e.tick(1, 0);
+    e.pinch(2, one.id, 0);
+    for (let t = 3; e.phase === "near"; t++) e.tick(t, 0);
+    const s = e.report(ago(1), "s_check"), t = searchTime(s);
+    expect([s.near.endedBy, t.ended, t.length]).toEqual(["timeout", 300, 300]);
+    expect(endWords(s, t)).toBe("Time ran out at 300 s");
+  });
+  it.each([["both", "The bell and the light, from the left"], ["sound", "The bell, from the left"]] as const)("tells a bell from the middle as one, when every second hint is (%s)", (cueMode, from) => {
+    const e = new PurnaEngine({ preset: "easy", alertTone: true, hintDelayS: 4, seed: 3, cueMode }), whole = e.items("near").filter((i) => i.kind === "whole"), real: string[] = [];
+    e.start(0);
+    for (let i = 1, n = 0; i < 600; i++) { const f = e.tick(i / 10, 0); if (f.cue === "hint1") real.push(f.cueCentre ? "The bell, from straight ahead" : from); if (i % 100 === 55) e.pinch(i / 10, whole[n++].id, 0); }
+    e.finish(60);
+    const s = e.report(ago(1), "s_middle"), t = searchTime(s), said = t.moments.filter((m) => m.kind === "hint").map((m) => momentWords(m, s));
+    expect(said).toEqual(real);
+    expect(said.filter((w) => w.includes("ahead"))).toHaveLength(s.cues.centreTones!);
+    expect(new Set(said).size).toBe(2);
+  });
+  it("tells pressing the same broken one again apart from going back to one that was found", () => {
+    // Two broken ones pressed twice each, as if they ought to light, and one found that was touched again. Five days of it.
+    const one = (days: number) => {
+      const e = new PurnaEngine({ preset: "easy", seed: 50 + days }), its = e.items("near"), whole = its.filter((i) => i.kind === "whole"), broken = its.filter((i) => i.chip === "L"), order = [whole[0], whole[0], broken[0], broken[1], broken[0], broken[1]];
+      e.start(0);
+      order.forEach((it, i) => { e.tick(i + 1, 0); e.pinch(i + 1, it.id, 0); });
+      e.finish(20);
+      return JSON.parse(JSON.stringify(e.report(ago(days), `s_again${days}`))) as SessionJson;
+    };
+    const five = [1, 2, 3, 4, 5].map(one), s = five[0], steps = searchTime(s).moments.map((m) => momentWords(m, s).replace(/ \(.*/, ""));
+    expect(steps).toEqual(["Found number 1", "Went back to one already found", "Touched one broken on its left", "Touched one broken on its left", "Pressed the same broken one again", "Pressed the same broken one again"]);
+    expect(findings(five).map((f) => f.id)).not.toContain("back");
+    // A round kept before the two were counted apart reads the same.
+    for (const x of [s, { ...s, near: { ...s.near, revisits: 3 } }]) {
+      expect(roundLines(x, "en").slice(1, 3).map((l) => l.value)).toEqual(["2 with the gap on the left, pressed again twice", "Too short to say"]);
+      expect(roundLines({ ...x, near: { ...x.near, bestR: 0.8 } }, "en")[2].value).toBe("Went back to 1 already found");
+      expect(therapistRows(x).filter(([k]) => /Revisits|again/.test(k))).toEqual([["Revisits", "1"], ["Broken ones pressed again", "2"]]);
+      for (const [l, words] of [["es", "2 con el hueco a la izquierda, y las volvió a tocar dos veces"], ["fr", "2 avec un morceau en moins à gauche, touchés de nouveau deux fois"], ["pt", "2 com o pedaço faltando à esquerda, e tocou de novo duas vezes"], ["hi", "2 बाईं तरफ़ से टूटे, और दो बार दोबारा छुआ"], ["gu", "2 ડાબી બાજુથી તૂટેલાં, અને બે વાર ફરી અડ્યા"]] as const) {
+        expect(roundLines(x, l)[1].value).toBe(words);
+        expect(measuresIn(x, l)[1].value, l).toContain(words.split(", ")[1]);
+      }
+    }
   });
   it("puts each moment in words", () => {
     const s = clinic.people[2].sessions[0], words = searchTime(s).moments.map((m) => momentWords(m, s));

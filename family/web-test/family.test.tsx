@@ -1,8 +1,10 @@
 // /family: the code form until there's a key, the example, a page after its very first round, its four tabs, and a round.
 import { STRINGS } from "@/lib/i18n";
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getKey, setKey } from "@/lib/api";
+import { SiteProvider } from "@/components/site/site";
+import type { SessionJson } from "@/lib/types";
 import { Family } from "@/pages/Family";
 import { back, demo, fakeServer, json, KEY, meOf, noon, opened, press, refusal, roundsUntil, tabLink } from "./fake-family";
 import { setReducedMotion } from "./setup";
@@ -319,5 +321,37 @@ describe("Tabs and rounds", () => {
     await look();
     expect(await screen.findByText(/^9 rounds since/)).toBeTruthy();
     clock.mockRestore();
+  });
+});
+
+describe("Whether it's changing", () => {
+  beforeEach(started);
+  afterEach(over);
+  /** Rounds a day apart, oldest first: how many of four on the left, and how it was played. */
+  const rounds = (...each: [left: number, over?: Partial<SessionJson>, settings?: Partial<SessionJson["settings"]>][]) => each.map(([leftHits, more = {}, settings = {}], i): SessionJson => ({
+    ...demo[0], sessionId: `c${i}`, startedAt: new Date(Date.now() - (each.length - i) * 86400000).toISOString(), lensVersion: "0.1.0-web", ...more,
+    settings: { ...demo[0].settings, preset: "easy", ...settings }, near: { ...demo[0].near, leftHits, leftTotal: 4, rightHits: 4, rightTotal: 4, cuedFinds: undefined, ...more.near },
+  })).reverse();
+  const open = async (list: SessionJson[], lang = "en") => { cleanup(); setKey(KEY); localStorage.setItem("purna.lang", lang); history.replaceState(null, "", "/family#rounds"); fakeServer(() => meOf(list)); render(<SiteProvider><Family /></SiteProvider>); return (await waitFor(() => { const e = document.querySelector("#change, #of-four"); expect(e).not.toBeNull(); return e!; })).textContent!; };
+  const up = [1, 1, 2, 2, 2, 3, 3, 3, 4, 4].map((n): [number] => [n]);
+
+  it("never says more from the rounds before a headset came, and shows the last three there were", async () => {
+    const headset = { lensVersion: "0.1.0-webxr" };
+    expect(await open(rounds(...up))).toMatch(/^Finding more on the left than at the start\.4 of 12 in the first three rounds, 11 of 12 in the last three\./);
+    const said = await open(rounds(...up, [0, headset], [1, headset], [0, headset]));
+    expect(said).toMatch(/^No clear change on the left yet\.4 of 12 in the first three rounds, 1 of 12 in the last three\./);
+    expect(said).toContain("Only rounds played the same way are compared.");
+  });
+  it("says which rounds it counted, when the level has gone up since", async () => {
+    const harder = (left: number): [number, Partial<SessionJson>, Partial<SessionJson["settings"]>] => [left, { near: { ...demo[0].near, leftHits: left, leftTotal: 6 } }, { preset: "standard" }];
+    const then = [harder(4), harder(3), harder(4)] as const;
+    expect(await open(rounds(...up, ...then))).toMatch(/^Finding more on the left than at the start\.4 of 12 .*11 of 12 in the last three\..*Only rounds played the same way are compared\. Here, that’s the ones at Easy\./);
+    expect(await open(rounds(...up, ...then), "es")).toContain("Solo se comparan rondas hechas de la misma manera. Aquí, las de nivel fácil.");
+  });
+  it("counts toward four only the rounds that can be compared", async () => {
+    const right = { side: "R" as const };
+    expect(await open(rounds(...up, [4, {}, right]))).toMatch(/^1 of 4 rounds before Purna compares/);
+    const stopped = { durationS: 1, near: { ...demo[0].near, leftHits: 0, leftTotal: 4, rightHits: 0, rightTotal: 4, endedBy: "finish" as const } };
+    expect(await open(rounds([3], [0, stopped], [0, stopped], [3]))).toMatch(/^2 of 4 rounds before Purna compares/);
   });
 });
