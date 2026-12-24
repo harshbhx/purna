@@ -17,3 +17,13 @@
 | Atkinson Hyperlegible Next and Atkinson Hyperlegible Mono by the Braille Institute of America, via `@fontsource-variable/atkinson-hyperlegible-next` and `@fontsource-variable/atkinson-hyperlegible-mono` (Latin and Latin Extended subsets) | bundled by Vite | SIL Open Font License 1.1 (`web/public/fonts/OFL.txt`) |
 | Mukta font by Ek Type, via `@fontsource/mukta` (Devanagari subset, weights 400 to 600; 700 and 800 as well in the pilot's Hindi papers) | bundled by Vite; in the PDFs | SIL Open Font License 1.1 (`web/public/fonts/OFL.txt`) |
 | Mukta Vaani font by Ek Type, from `@fontsource/mukta-vaani` 5.3.1 (Gujarati subset, weights 400, 500, 600, 700 and 800): the site in Gujarati, the pilot's Gujarati papers, and a few names on `/pilot` | `web/src/fonts`, `scripts/papers/pilot/fonts`, in the PDFs, and `web/src/components/pilot/letters-gu.woff2`, cut from it | SIL Open Font License 1.1 (`web/public/fonts/OFL.txt`) |
+
+## In the saved hackathon version only
+
+`versions/hackathon`, served at `/hackathon`, is the site as it stood on 7 December 2026. It carries all of the above that existed then, and three things today's site no longer has:
+
+| What | Licence |
+|---|---|
+| [React Bits](https://reactbits.dev) components: BlurText, CountUp, Magnet, ShinyText, SpotlightCard, by David Haz | MIT with the Commons Clause (free to use in projects; the components themselves may not be sold) |
+| [motion](https://motion.dev) | MIT |
+| Geist and Geist Mono fonts by Vercel, via `@fontsource-variable/geist` and `@fontsource-variable/geist-mono` | SIL Open Font License 1.1 (`versions/hackathon/fonts/OFL.txt`) |
