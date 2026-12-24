@@ -1,8 +1,11 @@
-// A dialog that closes never leaves the keyboard, or a screen reader, with nothing.
+// Nothing that's pressed may leave the keyboard, or a screen reader, with nothing: not a dialog that closes, not a button that goes away.
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useState } from "react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { SiteProvider } from "@/components/site/site";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { keepSettings, USUAL } from "@/lib/play-settings";
+import { Play } from "@/pages/Play";
 
 /** A dialog that's opened by a button it doesn't know, as most of ours are. `on`: where the page itself wants the focus next, as soon as the dialog has let go. */
 function Page({ goes = false, on }: { goes?: boolean; on?: string }) {
@@ -48,5 +51,23 @@ describe("a dialog that closes", () => {
     await through({ goes: true, on: "who" }, done);
     await act(async () => { await new Promise((ok) => setTimeout(ok, 30)); });
     expect(document.activeElement?.id).toBe("who");
+  });
+});
+
+describe("line halving, played with the keyboard", () => {
+  beforeEach(() => { sessionStorage.clear(); localStorage.clear(); });
+  it("has the keys on the table again after Skip to the table, and after the last mark is taken back", async () => {
+    keepSettings({ ...USUAL, practice: false, bisect: true, view: "drawing" });
+    render(<SiteProvider><Play /></SiteProvider>);
+    await act(async () => { fireEvent.click(document.getElementById("play-start")!); });
+    const table = document.getElementById("play-table")!, press = async (id: string) => { const b = document.getElementById(id)!; b.focus(); await act(async () => { fireEvent.click(b); }); };
+    await waitFor(() => expect(table.dataset.phase).toBe("bisect"));
+    await act(async () => { fireEvent.keyDown(table, { key: "ArrowRight" }); fireEvent.keyDown(table, { key: "Enter" }); });
+    await press("bisect-undo");
+    expect(document.getElementById("bisect-undo")).toBeNull();
+    expect(document.activeElement).toBe(table);
+    await press("bisect-skip");
+    await waitFor(() => expect(table.dataset.phase).toBe("near"));
+    expect(document.activeElement).toBe(table);
   });
 });
