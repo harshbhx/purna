@@ -13,7 +13,7 @@ keywords: exercise exercises activities worksheets left side neglect home therap
 ---
 # Exercises for left neglect you can do at home
 
-Look for things on a table, begin every search at a bright line on the left, and turn small jobs into practice, like laying the table. It may make people better at looking. Whether it changes daily life, nobody knows yet. Ask their therapist first, keep it to a few minutes, and stop while it's going well.
+Look for things on a table, begin every search at a bright line on the left, and turn small jobs into practice, like laying the table. It may make people better at looking. Whether it changes daily life, nobody knows yet. Ask their therapist first, keep it to about ten minutes, and stop while it's going well.
 
 If it's the right side they miss, do all of this the other way round.
 

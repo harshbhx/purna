@@ -5,7 +5,7 @@ group: home
 order: 4
 art: table
 ground: dusk
-description: Nobody knows the perfect amount. What studies tried, what a good few minutes look like, and the signs that say stop.
+description: About ten minutes, most days, if their therapist agrees. What studies tried, what a good ten minutes look like, and the signs that say stop.
 published: 2026-12-23
 reviewed: 2026-12-24
 related: [exercises-for-left-neglect, questions-for-the-therapist, how-therapists-test-for-neglect]
@@ -13,7 +13,7 @@ keywords: exercise exercises training therapy how often how long minutes daily a
 ---
 # Practising at home: how much, how often, when to stop
 
-Nobody knows the right amount yet, so let their therapist set it, and let tiredness end it. A few minutes that finish well are worth more than half an hour that ends in tears.
+About ten minutes, most days, if their therapist agrees, and less whenever they're tired. That's a place to start, not a finding: no study has compared amounts, so nobody knows the right one.
 
 ## What's known, and what isn't
 
@@ -34,7 +34,7 @@ Ask their doctor or therapist:
 4. Has their [visual field been checked](neglect-or-visual-field-loss.md)?
 5. What should make us stop and call you?
 
-## What a good few minutes look like
+## What a good ten minutes look like
 
 - They're rested, and they've had a drink, the way their care team wants it.
 - The room is quiet. One of you sits next to them.
