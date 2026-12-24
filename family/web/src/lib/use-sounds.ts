@@ -8,6 +8,11 @@ import tickUrl from "../../../../Assets/Audio/tick.wav?url";
 
 export type SoundName = "bell" | "light" | "tick";
 
+/** Loud, with Large and clear, asks for nearly twice what a speaker can give, and what goes over the top crackles. So the strike is rounded
+ *  off there, and what rings after it stays as loud as was asked for. */
+export const rounded = (y: number): number => { const a = Math.abs(y); return a <= 0.6 ? y : Math.sign(y) * (0.6 + 0.38 * Math.tanh((a - 0.6) / 0.38)); };
+const MOST = 3, SHAPE = Float32Array.from({ length: 4097 }, (_, i) => rounded((i / 2048 - 1) * MOST));
+
 export function useSounds() {
   const ctx = useRef<AudioContext | null>(null);
   const buffers = useRef<Partial<Record<SoundName, AudioBuffer>>>({});
@@ -29,8 +34,14 @@ export function useSounds() {
       const src = c.createBufferSource(), p = c.createStereoPanner(), g = c.createGain();
       src.buffer = b;
       p.pan.value = Math.max(-1, Math.min(1, pan));
-      g.gain.value = gain;
-      src.connect(g).connect(p).connect(c.destination);
+      if (gain > 1.2) {
+        const top = c.createWaveShaper();
+        top.curve = SHAPE;
+        top.oversample = "2x";
+        g.gain.value = gain / MOST;
+        src.connect(g).connect(top).connect(p);
+      } else { g.gain.value = gain; src.connect(g).connect(p); }
+      p.connect(c.destination);
       src.start();
     };
     // Asleep after a call, or when Start was pressed before the page was awake (public/theme.js).
