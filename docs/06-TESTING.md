@@ -164,5 +164,5 @@ Automatic tests can't say how any of this feels. Purna has been tested so far on
 - **An Android phone on `/xr`:** the one real device most people already have. Finding the table, tapping things through the camera, and whether an arm tires.
 - **What each one adds to that** is in `family/e2e/headsets/devices.ts`, under `notes`.
 - **An iPhone in Safari:** the live table, the sound and the camera. CI has Safari's engine, and no phone.
-- **Turn with your head, with real faces:** glasses, beards, headscarves, all skin tones, a lamp behind the chair, a head that already rests to one side. It has only seen a made-up head.
+- **Turn with your head, with real faces:** glasses, beards, headscarves, all skin tones, a lamp behind the chair, a head that already rests to one side. So far it has only seen films of 31 made-up people, light to dark, near and far, under one bulb and before a window: it finds 29.
 - **People:** first anyone over 65, then a therapist, then people with neglect in a pilot led by a clinic.

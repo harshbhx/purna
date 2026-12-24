@@ -16,7 +16,8 @@ Most trouble with Purna has a short answer, and it's probably here. If it isn't,
 | What you see | Try this |
 |---|---|
 | No bell, or no voice | Turn the device up, and check that it isn't on silent. The voice has its own switch, **Read the words aloud**, in Settings. Headphones make the side easier to hear. If the bell seems to come from the wrong side, run the **Sound check** in Settings |
-| The camera won't start | The browser asked, and somebody said no. Allow it in the address bar or in the browser's settings, then switch **Turn with your head** on again. The arrows work just as well |
+| The camera won't start | The browser asked, and somebody said no. Allow it in the address bar or in the browser's settings, then switch **Turn with your head** on again. Another app may still have it: close that one. Inside WhatsApp or Instagram it doesn't work at all, so open the page in Chrome or Safari. The arrows work just as well |
+| The camera doesn't see the face | Turn on a light in front of them, or sit so that the window isn't behind them. A small face beside the switch turns when theirs does |
 | "No face in view" | Sit in front of the screen with light on your face, not behind you. Or use the arrows |
 | The table is a flat drawing | This device can't draw the real one, or **Simple drawing** is on in Settings. The round counts just the same |
 | It's slow or it stutters | Close other tabs and apps. An older phone may do better with **Simple drawing** |
