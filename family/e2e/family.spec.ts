@@ -186,7 +186,7 @@ test("whichever day it is, the picture of the day's small thing stands beside it
     for (const width of [320, 360, 412, 700, 1280]) {
       await page.setViewportSize({ width, height: 780 });
       const { words, over } = await page.locator("#tip").evaluate((tip) => {
-        const p = tip.querySelector("span[aria-hidden] > div")!.getBoundingClientRect(), all = document.createTreeWalker(tip.querySelector("[aria-live]")!, NodeFilter.SHOW_TEXT), over: string[] = [];
+        const p = tip.querySelector("span[aria-hidden] > div, svg[viewBox='0 0 200 200']")!.getBoundingClientRect(), all = document.createTreeWalker(tip.querySelector("[aria-live]")!, NodeFilter.SHOW_TEXT), over: string[] = [];
         for (let n = all.nextNode() as Text | null; n; n = all.nextNode() as Text | null) {
           const r = document.createRange();
           r.selectNodeContents(n);
