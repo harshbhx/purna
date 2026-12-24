@@ -48,10 +48,10 @@ class Crowd {
     if (got.invite) this.keys.set(print(got.invite), d.who);
     for (const p of got.clinic) if (p.theirs) this.keys.set(print(p.theirs), d.who);
     for (const u of got.unsent) if (u.auth) this.keys.set(print(u.auth), d.who);
-    for (const r of got.played) { if (r.comfort) this.comfort.set(r.at, r.comfort); }
+    for (const r of got.played) { this.comfort.set(r.at, r.comfort ?? ""); if (!got.saved.includes(r.id) && this.promised.get(r.at)?.who === d.who) this.promised.delete(r.at); }      // taken back: it waits for the right answer, or for another Save
     // What the page after a round says about the one on it.
     const says = got.done ?? got.kept;
-    for (const r of got.played) if (got.saved.includes(r.id) && !this.promised.has(r.at)) this.promised.set(r.at, { at: r.at, who: d.who, name: /^(?:It’s on|Kept on this device for now\. It goes to) (.+?)’s page/.exec(says ?? "")?.[1] ?? "", since: this.steps.length });
+    for (const r of got.played) if (got.saved.includes(r.id) && !this.promised.has(r.at)) this.promised.set(r.at, { at: r.at, who: d.who, name: (/^(?:It’s on|Kept on this device for now\. It goes to) (.+?)’s page/.exec(says ?? "")?.[1] ?? "").replace("the family", ""), since: this.steps.length });
     for (const m of got.text.match(/undefined|NaN|\[object|\bnull\b/g) ?? []) this.bad(`${d.who} ${got.path}: "${m}" on the screen`);
     // Nobody reads a name they weren't given.
     const may = new Set<string>();
