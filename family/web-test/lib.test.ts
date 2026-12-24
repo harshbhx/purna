@@ -32,6 +32,8 @@ describe("csv", () => {
   it("says how many on the neglected side were found before the first hint, in two plain cells", () => {
     const s = structuredClone(demo[0]) as (typeof demo)[number];
     s.cues = { ...s.cues, hint1: 1, hint2: 0, firstHintS: 0.5 };
+    // The first find after a hint is marked as one. Here that's the very first.
+    s.near.events = s.near.events.map((e, i) => (i ? e : { ...e, cued: true }));
     const header = CSV_HEADER.indexOf("found_before_hint");
     const row = toCsv([s]).trimEnd().split("\r\n")[1].split(",");
     expect(row[header]).toBe('"0"');

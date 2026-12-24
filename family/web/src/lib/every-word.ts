@@ -25,7 +25,7 @@ const given = (l: Lang, site: SiteText): Given => {
 const both = () => [["L"], ["R"]], one = (g: Given) => [[g.name]], counts = () => [[3, 4, 4, 4]], some = () => [[1], [3]];
 /** An example or two for each of those lines, by its place. */
 const EXAMPLES: Record<string, (g: Given) => unknown[][]> = {
-  "play.broken": both, "play.sound": both, "play.bell": both, "play.light": both, "play.chosen": (g) => [[g.level, 6]], "play.result": counts, "play.oneSide": () => [["R", 4], ["L", 1]], "play.minutes": () => [[1], [6]], "play.minutesSet": () => [[1, 10, 1], [6, 15, 5], [12, 20, 7]], "play.heard": () => [["L", 3, 4], ["R", 4, 4]],
+  "play.broken": both, "play.sound": both, "play.bell": both, "play.light": both, "play.chosen": (g) => [[g.level, 6]], "play.result": counts, "play.oneSide": () => [["R", 4], ["L", 1]], "play.sideOther": both, "play.minutes": () => [[1], [6]], "play.minutesSet": () => [[1, 10, 1], [6, 15, 5], [12, 20, 7]], "play.heard": () => [["L", 3, 4], ["R", 4, 4]],
   "play.simple": () => [[0, false], [7, false], [8, true]], "site.code.own": one, "play.shareLine": (g) => [[g.name], [null]], "play.check.before": (g) => [[g.day, 5, 8, 8, 8]], "play.saveTo": one, "play.saved": one, "play.kept": (g) => [[g.name], [null]], "play.unsaved": some, "play.whose": one, "play.leftOut": one,
   "xr.count": () => [[3, 8]], "xr.also": some,
   "family.ofN": () => [[3, 4]], "family.found": counts, "family.felt": () => [["fine"], ["tired"], ["dizzy"]], "family.replayAria": () => [[7, 1, 0, 2, 0]], "family.attentionAria": () => [[38]], "family.trendAria": () => [[4, "50%", "75%", "100%", "100%"]],
