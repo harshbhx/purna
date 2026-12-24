@@ -319,7 +319,7 @@ Field definitions:
 - `crossings` = proper intersections between non-adjacent segments of the lit path.
 - `meanStepCm` = mean distance between consecutive lit diyas.
 - `timeByColumnS` = mean seconds to find a lit diya in the left / centre / right third (time since the previous lit, or task start); `null` entries if none.
-- `drift` (add-on): `{ "flickers": 12, "hits": 9, "misses": 2 }`.
+- `drift` (add-on): `{ "flickers": 12, "hits": 9, "misses": 2 }`: how many glowed, how many of those were touched, and presses on one that didn't glow. From a browser (`family/web/src/lib/follow.ts`) it also has `s` (how long it took, without pauses), `felt` (the same three answers as `comfort`, asked before the table) and `at` (when it ended). It's played before the round and goes along in the next round's record. `durationS` counts it, unless that round was in another sitting or was stopped within 15 seconds. If it made them dizzy there was no round, and it comes with a later one. A check never has it.
 - `head.pctTimeLeft` = share of yaw samples during tasks with yaw > 5°.
 - `settings.bisect`, `settings.large` (optional booleans) and `settings.input` (optional, `"pinch"` | `"dwell"`): which options the carer turned on. Absent means off and pinch.
 - `events[].slip` (optional, only ever `true`) and `near.possibleSlips` / `far.possibleSlips` (optional integers): a chipped pinch within `SLIP_S` = 1 s and `SLIP_CM` = 12 cm of the previous lit pinch. It still counts in `fpChip*`; the flag only tells the therapist it may be a slip of the hand.
