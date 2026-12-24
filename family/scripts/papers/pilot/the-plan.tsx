@@ -1,7 +1,7 @@
 // The plan on two pages of A4, for a file or a meeting. "You decide" marks what waits for the lead doctor.
 import { Fragment, type ReactNode } from "react";
 import { flowerLine } from "@/components/pilot/line";
-import { ANSWERS, BIGGER, CLINIC_BRINGS, couldStillBe, EMERGENCY, EXTRAS, GRANT_BRINGS, JOIN, LATER, LOAD, N, PURNA_BRINGS, QUESTION, STEPS, STOPS, TRIED, WEEKS, type Measure } from "@/components/pilot/plan";
+import { ANSWERS, BESIDE, BIGGER, CLINIC_BRINGS, couldStillBe, EMERGENCY, EXTRAS, GRANT_BRINGS, JOIN, LATER, LOAD, N, PURNA_BRINGS, QUESTION, STEPS, STOPS, TRIED, WEEKS, type Measure } from "@/components/pilot/plan";
 import { Before, Four, One, Phone } from "@/components/pilot/things";
 import { CONTACT, SITE } from "@/lib/facts";
 import { Page, type Paper } from "./paper";
@@ -81,8 +81,8 @@ const second = (
           <p>Anything serious goes to the ethics committee within 24 hours, and a report on Purna’s part in it within 14 days.<Note id="icmr" /></p>
         </Part>
         <Part h="Consent and data">
-          <p>Many people with neglect don’t know they have it.<Note id="aware" /> So the information sheet, in Gujarati, Hindi or English, is read aloud with the family there. Before anyone signs, they say in their own words what they’d do, what isn’t known and how to stop. The healthy people sign a paper of their own.</p>
-          <p>People are known by a code, and the list of names stays in the clinic. Purna gets no names, faces, photos or places. Its server runs on Cloudflare, so coded results may be handled outside India. If the committee wants, they stay on the tablet and leave it only as a file. If someone leaves, their results are deleted if they ask.</p>
+          <p>Many people with neglect don’t know they have it.<Note id="aware" /> So the information sheet, in Gujarati, Hindi or English, is read aloud with the family there. Before anyone signs, they say in their own words what they’d do, what isn’t known and how to stop. {BESIDE} The healthy people sign a paper of their own.</p>
+          <p>People are known by a code, and the list of names stays in the clinic. Purna gets no names, faces, photos or places. Its server runs on Cloudflare, so coded results may be handled outside India. If the committee wants, they stay on the tablet and leave it only as a file. Whoever leaves can have their results deleted.</p>
         </Part>
       </div>
       <div>
@@ -133,7 +133,7 @@ sup{font-size:.7em;line-height:0;font-weight:650;color:var(--violet);margin-left
 .two ul:not(.marks) li,.open li{padding-left:3mm;position:relative}.two ul:not(.marks) li:before,.open li:before{content:"";position:absolute;left:0;top:.62em;width:1.6mm;height:.4mm;background:var(--night)}
 table{width:100%;border-collapse:collapse}th{text-align:left}td,th{padding:.52mm 4mm .52mm 0;vertical-align:top}td{border-top:.25mm solid var(--line)}td:last-child{padding-right:0}
 .group th{padding-top:1.3mm;font-weight:650;color:var(--violet)}.group:first-child th{padding-top:0}td:nth-child(1){width:48%}td:nth-child(2){width:20.5%}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:0 8mm}.cols .part:first-child{border-top:0;margin-top:1.4mm}
+.page:last-child .part{margin-top:2.1mm;padding-top:2mm}.cols{display:grid;grid-template-columns:1.06fr 1fr;gap:0 8mm}.cols .part:first-child{border-top:0;margin-top:1.4mm}
 .stops dl>div{padding:1.1mm 0;border-top:.25mm solid var(--line)}.stops dt{font:800 11.2pt/1.15 Gabarito;letter-spacing:-.015em;margin-bottom:.2mm}
 .stops .now{border:0;margin:0 0 1mm;padding:2.2mm 3.4mm;background:var(--marigold);border-radius:2.6mm}.stops .now dt{font-size:14pt}
 .steps li{display:grid;grid-template-columns:5mm 1fr;gap:0 1.4mm;padding:.55mm 0;border-top:.25mm solid var(--line)}.steps li:first-child{border:0;padding-top:0}.steps .d{color:var(--violet)}.steps i{font-style:normal;color:var(--soft);white-space:nowrap}

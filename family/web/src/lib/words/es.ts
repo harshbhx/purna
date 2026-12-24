@@ -35,11 +35,24 @@ export const family: Dict = {
   exampleB: "Este papá es inventado, y sus rondas también. Para empezar tu propia página, haz una ronda y pulsa Guardar.",
   exampleLeave: "Tengo un código",
   away: { h: "Ahora mismo no podemos conectar con Purna", b: "Tu página está a salvo. Revisa tu conexión y vuelve a intentarlo.", again: "Volver a intentar" },
-  signedOut: "Sesión cerrada en este dispositivo. Para volver, usa tu enlace de invitación.",
+  signedOut: "Sesión cerrada en este dispositivo. Para volver, usa tu enlace de invitación. Si el dispositivo no es tuyo, borra también el historial del navegador: tu enlace puede seguir ahí.",
   deleted: "Todo está borrado. Para empezar de nuevo, haz una ronda y pulsa Guardar.",
   keyGone: "Este enlace de la familia ya no es válido. Pide a tu familia un enlace de invitación nuevo, o haz una ronda y pulsa Guardar para empezar otra página.",
   copyThis: "Copia esto:", copied: "Copiado",
   close: "Cerrar",
+  invite: {
+    h: (name) => `Este dispositivo ya tiene la página de ${name}`, hSome: "Este dispositivo ya tiene una página", hGone: "La página de este dispositivo ya no se abre",
+    b: (name) => `El enlace que has abierto es de la página de ${name}.`, bSame: (name) => `El enlace que has abierto es de otra página que también se llama ${name}.`,
+    stay: (name) => `Quedarme con la página de ${name}`, stayHere: "Quedarme con la que hay aquí", notNow: "Ahora no", open: (name) => `Abrir la página de ${name}`, other: "Abrir la otra página",
+    forgets: "Si abres la otra página, este dispositivo olvida la que tiene. Para volver a ella, necesitas su invitación.",
+    keeps: "Si abres la otra página, esta se queda en el dispositivo. Para volver a verla, cierra sesión en la otra.",
+    deadH: "Ese enlace ya no funciona", deadB: "Pide uno nuevo. En este dispositivo no ha cambiado nada.",
+  },
+  shut: {
+    h: "Tu página no se ha abierto", b: "La clave guardada en este dispositivo no la ha abierto. Puede ser un error nuestro, así que aquí no se ha borrado nada. Vuelve a intentarlo dentro de unos minutos.",
+    gone: "¿Alguien de la familia ha borrado la página? Entonces deja que este dispositivo la olvide, junto con lo que aún quede aquí por enviar.", forget: "Olvidar esta página",
+  },
+  unkept: (family, show) => `Este navegador no recordará esta página. Antes de cerrarla, pulsa “${family}”, luego “${show}”, y envíate la invitación.`,
 
   // Today
   week: {
@@ -59,8 +72,8 @@ export const family: Dict = {
   noticed: {
     h: { today: "¿Qué has notado hoy?", yesterday: "¿Qué notaste ayer?" },
     when: { today: "Hoy", yesterday: "Ayer", label: "Qué día" },
-    b: "Toca lo que hayas visto. Su terapeuta lo ve junto a las rondas.", bNobody: "Toca lo que hayas visto. Cuando compartas esta página, su terapeuta lo verá junto a las rondas.",
-    own: "Son notas tuyas, no un examen.",
+    b: "Toca lo que hayas visto. Purna no envía mensajes a nadie. Su terapeuta solo lo ve cuando abre tu página, así que, si es importante, llama por teléfono.", bNobody: "Toca lo que hayas visto. Purna no envía mensajes a nadie. Cuando compartas esta página, su terapeuta solo lo verá al abrirla, así que, si es importante, llama por teléfono.",
+    own: "Son notas tuyas, no un examen.", pillsB: "No dobles la próxima dosis. Llama hoy a la farmacia o al médico.",
     kinds: { plate: "Dejó comida en un lado", bumped: "Chocó con algo o lo tiró", person: "No notó a alguien o algo en ese lado", dressing: "Una manga sin poner, o media cara sin lavar", reading: "Se saltó palabras al leer", pills: "Dejó pastillas sin tomar", none: "Nada" },
     none: { today: "Hoy, nada", yesterday: "Ayer, nada" },
     said: { saving: "Guardando…", saved: "Guardado.", kept: "Por ahora se queda en este dispositivo. Se enviará cuando vuelvas a tener conexión.", refused: "No se guardó, así que todo sigue como estaba. Inténtalo de nuevo.", example: "Esto es un ejemplo, así que no se guarda." },
@@ -79,7 +92,7 @@ export const family: Dict = {
   newNote: "Una nota de su terapeuta", allNotes: "Todas las notas",
 
   check: {
-    h: "La revisión", b: "La misma clase de mesa cada vez, y sin campana, para poder comparar una con la siguiente. Deja que la haga sin ayuda.", start: "Empezar una revisión",
+    h: "La revisión", b: "La misma clase de mesa cada vez, y sin campana, para poder comparar una con la siguiente. Quédate a su lado, pero no ayudes en esta.", start: "Empezar una revisión",
     first: "Un buen momento para la primera es después de unas cuantas rondas de práctica.", from: (day) => `La próxima merece la pena a partir del ${day}.`, due: "Ya toca la siguiente.",
     key: "Cada punto es una lámpara entera, de la punta izquierda de la mesa a la punta derecha. Las que brillan se encontraron.",
     chance: "Un cambio pequeño puede ser casualidad. Nadie sabe todavía cuánto varía una revisión por sí sola.",
@@ -103,10 +116,10 @@ export const family: Dict = {
     counts: (a, aOf, b, bOf, k) => `${a} de ${aOf} en las primeras ${DAYS[k]} rondas, ${b} de ${bOf} en las últimas ${DAYS[k]}.`,
     alone: (a, aOf, b, bOf, k) => `Sin pistas: ${a} de ${aOf} en las primeras ${DAYS[k]} rondas, ${b} de ${bOf} en las últimas ${DAYS[k]}.`,
     why: {
-      all: () => "Cuando todo sale tan bien, no se puede ver un cambio. Con un nivel más difícil sí, si su terapeuta está de acuerdo.",
-      same: (name) => `Las rondas de ${name} suben y bajan por sí solas, así que Purna espera hasta que esté claro.`,
+      all: () => "Cuando todo sale tan bien, no se puede ver un cambio, y tampoco significa que ya haya pasado. Una calle o una cocina con mucho movimiento piden mucho más que una mesa tranquila. Si puede conducir o quedarse a solas, lo sigue decidiendo el médico.",
+      same: (name) => `Las rondas de ${name} suben y bajan por sí solas, así que Purna espera hasta que esté claro. Aquí solo se mira el lado que se le escapa. Si de repente se le escapan cosas también en el otro lado, llama ya al número de emergencias de tu país.`,
       more: (name) => `Es más que los altibajos normales de ${name}. Todavía no dice nada de su vida diaria.`,
-      less: (name) => `Es más que los altibajos normales de ${name}. El cansancio puede causarlo. Si sigue así, díselo a su terapeuta. Si empezó de repente, llama a su médico.`,
+      less: (name) => `Es más que los altibajos normales de ${name}. Díselo esta semana a su médico o a su terapeuta, aunque parezca cansancio. Si empezó de repente, o hay cualquier otra cosa nueva, llama ya al número de emergencias de tu país: puede ser un ictus.`,
     },
     mixed: "Solo se comparan rondas del mismo nivel.",
     chart: "Lo que encontró en cada ronda", missed: (s) => `${side(s, "Izquierda", "Derecha")}, el lado que se le escapa`,
@@ -118,7 +131,7 @@ export const family: Dict = {
     searchH: "La búsqueda", legend: "La línea es la búsqueda, en orden. Los círculos discontinuos son lo que se le escapó.", again: "Verla otra vez",
     getting: "Cargando la búsqueda…", failed: "No pudimos cargar esta búsqueda.",
     wentH: "Cómo fue", what: "Qué significa cada cosa",
-    send: "Enviar la flor", line: (name) => `La flor de ${name}, de una ronda de práctica.`, sent: "Guardada como imagen.",
+    send: "Enviar la flor", line: (name) => `La flor de ${name}, de una ronda de práctica.`, notTest: "Una ronda de práctica, no un examen.", sent: "Guardada como imagen.",
     details: "Detalles para su terapeuta", earlier: "Ronda anterior", later: "Ronda siguiente",
   },
 
@@ -170,9 +183,10 @@ export const family: Dict = {
   notASession: "Eso no parece una sesión de Purna. Copia la línea completa que empieza por PURNA_SESSION.",
   // A page that's kept on this device and nowhere else
   own: {
-    h: "Esta página está solo en este dispositivo", b: "Nunca se ha enviado nada de lo que hay en ella. Nadie puede abrirla en otro lugar y, si se borran los datos de este navegador, se pierde. Por eso, guarda una copia de vez en cuando.", copy: "Guardar una copia",
+    h: "Esta página está solo en este dispositivo", b: "Nada de esta página se envía, salvo que dejes que alguien siga una ronda en directo. Nadie puede abrirla en otro lugar y, si se borran los datos de este navegador, se pierde. Por eso, guarda una copia de vez en cuando.", copy: "Guardar una copia",
     therapistH: "Su terapeuta puede leerla aquí mismo", therapistB: "Déjale este dispositivo. Verá todas las rondas, lo que se quedó sin encontrar y lo que has notado, y podrá escribirte una nota o elegir la próxima ronda.", therapist: "Abrir la página del terapeuta",
     deleteHelp: "Borra de este dispositivo todas las rondas, las notas y lo que has notado. Nadie más las tiene, salvo que hayas guardado una copia. No se puede deshacer.",
+    fromFile: "Viene del archivo que se abrió aquí.", fileAsk: "Si te sorprende, pregunta antes a su terapeuta.",
   },
   deleteAll: "Borrar todo", deleteTitle: "¿Borrar todo?",
   deleteHelp: "Borra todas las rondas, las notas, los enlaces y lo que has notado, para toda la familia. También desvincula las gafas o el visor. No se puede deshacer.",
@@ -219,7 +233,7 @@ export const play: PlayText = {
   lede: "Enciende todas las lámparas enteras y deja las rotas. Mira a los dos lados de la mesa.", ledeOther: "Toca todas las enteras y deja las demás. Mira a los dos lados de la mesa.",
   onTable: "En la mesa", sideH: "¿Qué lado se pasa por alto?", sideB: "¿No lo sabes? Déjalo en Izquierda.", left: "Izquierda", right: "Derecha",
   start: "Empezar", starting: "Preparando la mesa…", sound: (s) => `Activa el sonido si puedes. Si te atascas, suena una campana desde la ${side(s, "izquierda", "derecha")}.`,
-  care: "¿Practicas después de un ictus o derrame cerebral? Pídele a alguien que se quede contigo.", careLink: "Lee esto antes (en inglés)", settings: "Ajustes",
+  care: "¿Practicas tras un ictus o derrame cerebral? Pregunta antes a tu terapeuta, y al médico si has tenido alguna convulsión o desmayo. Pídele a alguien que se quede contigo.", careLink: "Lee esto antes (en inglés)", settings: "Ajustes",
   chosen: (level, s) => `Tu terapeuta eligió esta ronda: nivel ${level.toLowerCase()}, con una pista a los ${s} segundos.`, usual: "Hacer la ronda de siempre",
   ask: "Una de estas está entera. Tócala.", no: "A esa le falta un trozo. Prueba con otra.", yes: "Eso es. Ahora encuéntralas todas.", skip: "Saltar",
   first: "Enciende todas las lámparas enteras. Arrastra para mirar alrededor.", firstOther: "Toca todas las enteras. Arrastra para mirar alrededor.",
@@ -256,6 +270,7 @@ export const play: PlayText = {
   },
   saveH: "Guarda esta flor", saveRound: "Guarda esta ronda", saveB: "Crea una página privada para toda la familia. Ahí se guardan todas las rondas, se abre en cualquier teléfono y no hace falta una cuenta.", saveName: "¿Cómo te llama tu familia?", saveNameEx: "Por ejemplo, Papá", save: "Guardar y crear nuestra página", saving: "Guardando…",
   saveTo: (n) => `Guardar en la página de ${n}`, saved: (n) => `Ya está en la página de ${n}.`, kept: (n) => (n ? `Por ahora se queda en este dispositivo. Irá a la página de ${n} cuando vuelvas a tener conexión.` : "Por ahora se queda en este dispositivo. Irá a la página de la familia cuando vuelvas a tener conexión."), open: "Abrir la página", saveFail: "No se guardó. Revisa tu conexión e inténtalo de nuevo.",
+  shut: "La página de este dispositivo no se ha abierto. Vuelve a intentarlo en un momento. O guarda esto en una página nueva: entonces este dispositivo olvidará la anterior.", retry: "Volver a intentar",
   only: "Solo en este dispositivo", onlyB: "Crea una página solo en este dispositivo. No se envía nada, nadie puede abrirla en otro lugar y, si se borran los datos de este navegador, se pierde.", onlyNo: "Este navegador no guarda nada. Abre Purna en una ventana normal o desactiva «Solo en este dispositivo».",
   goes: "Va al servidor de Purna, quizá en otro país. Guárdala solo si quien hizo la ronda está de acuerdo.", goesMore: "Privacidad",
 };
@@ -282,7 +297,7 @@ export const along: AlongText = {
   bell: (s) => (s === "C" ? "Sonó la campana, justo delante." : `Sonó la campana, a la ${side(s, "izquierda", "derecha")}.`), light: (s) => `Se encendió una luz, a la ${side(s, "izquierda", "derecha")}.`, broken: "Ha tocado una rota.",
   bright: "Claro: lo que tiene delante", dark: "Oscuro: lo que aún no ha mirado", ring: "Aro: aún por encontrar",
   check: "Esta ronda sirve para medir y no tiene campana. Deja que la termine sin ayuda.",
-  well: "¿Te parece que la persona está bien? Mucha gente no dice que se encuentra mal. Si está pálida, suda, o se frota los ojos o el cuello, es mejor dejarlo por hoy.",
+  well: "¿Te parece que la persona está bien? Mucha gente no dice que se encuentra mal. Si está pálida, suda, o se frota los ojos o el cuello, es mejor dejarlo por hoy, y que alguien se quede a su lado. Si no se le pasa en unos minutos, le duele el pecho o parece confundida, quien esté con ella debe llamar al número de emergencias.",
 };
 
 /** A sitting in a headset. */
@@ -310,6 +325,7 @@ export const xr: XrText = {
     stop: "Deja el teléfono y apóyate en el respaldo.",
     closed: "La cámara se cerró antes de empezar la ronda. Pulsa Empezar para probar otra vez.", failed: "La cámara no se abrió. Comprueba que esta página tenga permiso para usarla y prueba otra vez.", refused: "No se permitió usar la cámara. Pulsa Empezar otra vez y elige Permitir.",
   },
+  notYet: "Nadie con negligencia debería ponerse todavía un visor con Purna. Si lo estás probando, que alguien se siente contigo.",
   inside: "Ahora, en el visor", count: (f, w) => `${f} de ${w} encontrados`, also: (n) => (n === 1 ? "También se guarda la ronda anterior." : `También se guardan las ${n} rondas anteriores.`),
 };
 

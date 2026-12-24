@@ -10,6 +10,11 @@ export function useFamily() {
   useEffect(() => {
     const auth = getKey();
     if (auth) api<Me>("/me", { auth }).then((me) => { setPage(me); if (me.plan) setChosen({ plan: me.plan, used: false }); }, () => { /* offline, or the page is gone: the usual round */ });
+    // Signed out in another tab, or another page opened there: a round isn't saved under this one's name any more.
+    const on = () => { if (getKey() !== auth) setPage(null); };
+    window.addEventListener("storage", on);
+    window.addEventListener("pageshow", on);
+    return () => { window.removeEventListener("storage", on); window.removeEventListener("pageshow", on); };
   }, []);
   const waiting = chosen && !chosen.used ? chosen.plan : null;
   return {

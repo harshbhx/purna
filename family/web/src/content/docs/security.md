@@ -25,6 +25,8 @@ When you save the first round, our server makes a key of 32 random bytes. Nobody
 
 That has a price: if everybody in the family loses the invite, we can't make a new one. Send it to yourself, or to one more person you trust.
 
+An invite can stay in the history of the browser that opened it, also after you sign out. On a device that isn't yours, open it in a private window, or [clear the history](carers.md#your-familys-page) before you leave it.
+
 ## A page can stay on one device
 
 With **Only on this device** switched on, there's no key and no link, because there's nothing at our end to open. The page is kept in that browser, as ordinary website data. It isn't encrypted there, so whoever can use the device can open it. A lock on the screen is what protects it.

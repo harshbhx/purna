@@ -1,5 +1,6 @@
 // The guides (/guides and /guides/<name>): short, plain, sourced, and honest about who wrote them.
 import { render } from "@testing-library/react";
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { FIGURES } from "@/components/reading/figures";
 import { SiteProvider } from "@/components/site/site";
@@ -41,6 +42,38 @@ describe("the guides", () => {
     for (const g of guides) expect(all(g), g.id).toMatch(/\b(doctor|therapist|pharmacist|care team)\b/);
     const urgent = guides.filter((g) => /emergency number/.test(all(g))).map((g) => g.id);
     expect(urgent.length).toBeGreaterThanOrEqual(7);
+  });
+
+  it("counts one side that suddenly goes unnoticed as a sign of a stroke, wherever a family would look it up", () => {
+    expect(all(guide("what-is-spatial-neglect"))).toMatch(/new since yesterday, don’t make an appointment\. Suddenly not noticing one side can be a stroke by itself, even if they say they’re fine/);
+    expect(all(guide("eating-half-the-plate"))).toMatch(/ate the whole plate yesterday and only half today, that alone can be a stroke/);
+    for (const id of ["practising-at-home", "exercises-for-left-neglect"]) expect(all(guide(id)), id).toMatch(/worst headache they’ve ever had.*suddenly not noticing one side/);
+    expect(all(guide("practising-at-home"))).toMatch(/onto their side\. Don’t hold them down, and put nothing in their mouth/);
+  });
+
+  it("keeps a hand near at a door, and says when to call again after a blow to the head", () => {
+    const doors = all(guide("doorways-and-wheelchairs"));
+    expect(doors).toMatch(/Stay on the side he misses, close enough to steady him\. Where two don’t fit, stand just behind that shoulder/);
+    expect(doors).toMatch(/Go ahead only if his physiotherapist says he’s steady without you/);
+    for (const id of ["doorways-and-wheelchairs", "a-safer-home"]) expect(all(guide(id)), id).toMatch(/Say if (he takes|they take) a blood thinner\. If (he gets|they get) sleepy, confused or sick, or (his|their) head hurts more, in the days after, call again/);
+  });
+
+  it("puts what they may swallow first on both pages about eating, and says what to do when somebody chokes", () => {
+    for (const id of ["meals-pills-and-reading", "eating-half-the-plate"]) {
+      const g = guide(id), text = all(g);
+      expect(plain(g.blocks.slice(0, 1)), id).toMatch(/told to eat soft food or thicken (their|his) drinks, that comes before everything on this page/);
+      expect(text, id).toMatch(/can’t breathe, speak or cough.*choking\. Lean (them|him) forward and give up to five firm blows between the shoulder blades, while somebody calls your emergency number/);
+      expect(text, id).toMatch(/voice sounds wet after a drink.*[Ss]top the meal,? and tell (their care team|them) the same day/);
+      expect(text, id).toMatch(/cheek.*may not feel it/);
+    }
+  });
+
+  it("offers a drink only to somebody who's allowed one, on the pages, in the pictures and on the leaflet", () => {
+    for (const g of guides) expect(/(phone|button|glasses|had)[^.]{0,30}\b(water|something to drink)\b/i.exec(all(g))?.[0], g.id).toBeUndefined();
+    expect(all(guide("how-to-help-at-home"))).toMatch(/a drink, if they’re allowed one by themselves/);
+    expect(all(guide("practising-at-home"))).toMatch(/a drink, the way their care team wants it/);
+    expect(readFileSync("scripts/brand/paper.ts", "utf8")).toContain("a drink, if they’re allowed one by themselves");
+    expect(all(guide("meals-pills-and-reading"))).toMatch(/Not by the kettle/);
   });
 
   it("promises nothing, blames nobody, and speaks plainly", () => {

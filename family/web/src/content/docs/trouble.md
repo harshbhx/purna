@@ -34,7 +34,9 @@ Most trouble with Purna has a short answer, and it's probably here. If it isn't,
 
 **"Kept on this device for now."** There's no internet, or Purna can't be reached. The round waits here and goes to the page by itself, the next time Purna is open on this device with a connection.
 
-**"That didn't save."** This browser isn't allowed to keep anything, or the family's page has been deleted. Try a window that isn't private, and press Save again. The round stays in that tab until you close it.
+**"That didn't save."** This browser isn't allowed to keep anything. Try a window that isn't private, and press Save again. The round stays in that tab until you close it.
+
+**"The page on this device didn't open."** Purna turned down the key this device has. That can be our mistake, so try again in a moment. If somebody in the family has deleted the page, save the round on a new one.
 
 **It's asking for a name.** Type whatever you call them: Dad, Meera, Uncle. It doesn't have to be their real name.
 
@@ -48,7 +50,11 @@ Most trouble with Purna has a short answer, and it's probably here. If it isn't,
 
 **Nobody has the invite any more.** Then we can't open the page either, because we never had the key: only a fingerprint of it. Look for the invite in old messages first. If it's really gone, start a new page. If you'd like the old one deleted, [write to us](mailto:harshbhx@gmail.com?subject=Privacy) with the name on it, and the day and the time of two rounds, as closely as you remember. We can't tell who's asking, so we never send anybody a copy or an invite. And we wait 14 days before we delete it: if somebody plays a round on it meanwhile, it stays.
 
-**"This family link isn't valid any more."** Someone in the family pressed **Delete everything**, or a piece of the link is missing. Copy the whole link and try again.
+**"This device already has a page."** You opened an invite on a device that has another page. Nothing has changed yet: keep the page that's here, or open the other one. A device opens one page at a time, so to come back to the first you need its invite.
+
+**"This family link isn't valid any more", or "That link doesn't work any more."** Someone in the family pressed **Delete everything**, or a piece of the link is missing. Copy the whole link and try again. The page a device already has stays where it is.
+
+**"Your page didn't open."** Purna turned down the key this device has. That can be our mistake, so nothing on the device is deleted. Try again in a few minutes. If somebody in the family pressed **Delete everything**, press **Forget this page**.
 
 **A round is missing.** Only rounds you saved are on the page. The one you just played is still in its tab, if you haven't closed it.
 

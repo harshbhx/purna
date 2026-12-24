@@ -5,7 +5,7 @@ export const UPDATES: Update[] = [
   {
     day: "2026-12-24", when: "24 December 2026", title: "A page that never leaves the device",
     items: [
-      { t: "One switch when you save the first round.", b: "“Only on this device”. Then no round, no name and no note is ever sent, and nobody can open the page anywhere else." },
+      { t: "One switch when you save the first round.", b: "“Only on this device”. Then no round, no name and no note is sent, unless you let somebody watch a round. Nobody can open the page anywhere else." },
       { t: "The therapist reads it there.", b: "On the same tablet or phone, with the same page as ever. Their notes and the next round stay on it too." },
       { t: "It leaves only as a file.", b: "Take a copy now and then, because there’s no other. A copy opens again as the same page. All of it works without the internet." },
     ],

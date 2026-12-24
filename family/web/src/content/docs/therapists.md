@@ -71,7 +71,7 @@ A family's link opens one person's page, for a week, a month or three months: th
 
 Every link you open joins **Your people**, a list that only this browser keeps, so several families stand side by side, each with the one thing worth knowing first: a dizzy round, a week without practice, a link that stops tomorrow. When a family sends a new link, it takes the old one's place. You can give someone another name for yourself, and only you will see it.
 
-**A family can also keep their page on one device,** and then there's no link. Read it there: on their page, under **Therapist**, they press **Open the therapist's page**. You see the same page, and your notes and the next round stay on that device. If you need the numbers, take them with you as CSV or on paper.
+**A family can also keep their page on one device,** and then there's no link. Read it there: on their page, under **Therapist**, they press **Open the therapist's page**. You see the same page, and your notes and the next round stay on that device. When the page was opened from a file, it says so: ask the family before you rely on what came with it. If you need the numbers, take them with you as CSV or on paper.
 
 The list holds the links themselves. On a computer that others use, press **Forget everyone on this device** before you leave it. That deletes nothing the family has.
 

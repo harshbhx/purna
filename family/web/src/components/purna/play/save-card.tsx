@@ -3,27 +3,24 @@
 // the internet it waits on this device, and goes out by itself later (lib/unsent). With "Only on this device" switched on,
 // the page is made here and nothing is ever sent (lib/on-device).
 import { Check, Clock } from "lucide-react";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api, ApiError, getKey, onDevice, setKey } from "@/lib/api";
+import { forgetHere } from "@/lib/here";
 import { HERE, ownName } from "@/lib/own";
 import type { PlayText } from "@/lib/play-text";
 import type { Me, SessionJson } from "@/lib/types";
-import { addRound, isAway, keepUnsent, makePage, pageToBe, sendUnsent, useUnsent, whereIs } from "@/lib/unsent";
+import { addRound as addTo, isAway, keepUnsent, makePage, pageToBe, sendUnsent, useUnsent, whereIs } from "@/lib/unsent";
 
 /** `known`: the name on the family page this device has, when it's already been asked for. `also`: the rounds before this one
  *  in the same sitting, which nobody could save from inside a headset; they go with it, and `alsoSays` says so. */
 export function SaveCard({ session, t, h = t.saveH, known, also = [], alsoSays }: { session: SessionJson; t: PlayText; h?: string; known?: string; also?: SessionJson[]; alsoSays?: string }) {
   // "asking": there's a page on this device and its name is on the way. "away": it couldn't be reached just now.
-  const [page, setPage] = useState<{ is: "none" | "asking" | "known" | "away"; name: string }>(() => {
-    if (known && getKey()) return { is: "known", name: known };
-    if (getKey()) return { is: "asking", name: "" };
-    // This device has a page of its own that isn't the one open now: the round goes there.
-    const own = ownName();
-    return own ? { is: "known", name: own } : { is: "none", name: "" };
-  });
+  // "shut": the server doesn't know this device's key. That can be its own mistake, so a new page takes the place of that one only
+  // when somebody says so. `at`: what opened the page this card speaks of.
+  const [page, setPage] = useState(() => goes(known)), at = useRef(here());
   const [typed, setTyped] = useState(""), [only, setOnly] = useState(false);
   const [busy, setBusy] = useState(false), [failed, setFailed] = useState<"no" | "room" | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
@@ -37,9 +34,9 @@ export function SaveCard({ session, t, h = t.saveH, known, also = [], alsoSays }
       setPage({ is: "known", name: me.patient.name });
       return me.patient.name;
     } catch (e) {
-      const gone = e instanceof ApiError && e.status === 401;
-      setPage({ is: gone ? "none" : "away", name: "" });
-      if (gone) return null;
+      const shut = e instanceof ApiError && e.status === 401;
+      setPage({ is: shut ? "shut" : "away", name: "" });
+      if (shut) return null;
       throw e;
     }
   }
@@ -58,27 +55,42 @@ export function SaveCard({ session, t, h = t.saveH, known, also = [], alsoSays }
     e.preventDefault();
     setBusy(true);
     setFailed(null);
-    if (page.is === "known" && !getKey()) setKey(HERE);
-    let name = page.is === "none" ? coming ?? typed.trim() : page.name;
+    // Another page was opened on this device since, in another tab: say whose it is before a round goes there.
+    const now = here();
+    if (now !== at.current) {
+      const next = goes();
+      at.current = now;
+      setPage(next);
+      if (next.is === "asking") await look().catch(() => {});
+      setBusy(false);
+      return;
+    }
+    if (page.is === "known" && now === HERE) setKey(HERE);        // a page of its own that isn't the one open now
+    let name = page.is === "none" ? coming ?? typed.trim() : page.name, to = getKey();
+    // To the page this card speaks of, whatever is opened in another tab while they're on their way.
+    const addRound = (s: SessionJson) => addTo(s, to);
     try {
-      if (coming) await sendUnsent();             // the page this one belongs on comes first
-      if (page.is === "none" && !(coming && getKey())) {
+      if (coming) { await sendUnsent(); to = getKey(); }           // the page this one belongs on comes first
+      if (page.is === "none" && !(coming && to)) {
         if (coming) throw new ApiError(0, "offline", "");
-        name = only ? (await onDevice()).startOwn(name) : await makePage(session, name);
+        ({ key: to, name } = only ? { key: HERE, name: (await onDevice()).startOwn(name) } : await makePage(session, name));
         setPage({ is: "known", name });           // if a round before it fails now, trying again must not make a second page
+        if (now && getKey() === to) forgetHere(); // it took the place of the one that didn't open
         if (only) await addRound(session);
       } else {
         const found = page.is === "known" || coming ? name : await look();
-        if (found === null) return;               // the old page is gone: ask for a name instead
+        if (found === null) return;               // it says so
         name = found;
         await addRound(session);
       }
       for (const s of also) await addRound(s);
       setSaved(name);
     } catch (e) {
-      if (!only && isAway(e) && keepUnsent([session, ...also], name)) setKept(name);
+      if (page.is !== "none" && e instanceof ApiError && e.status === 401) setPage({ is: "shut", name: "" });
+      // What waits here is tied to the key that's here, so it can't wait for a new page while there's an old one.
+      else if (!only && isAway(e) && (page.is !== "none" || !now) && keepUnsent([session, ...also], name, to)) setKept(name);
       else setFailed(e instanceof ApiError && e.code === "no_room" ? "room" : "no");
-    } finally { setBusy(false); }
+    } finally { at.current = here(); setBusy(false); }
   }
 
   return (
@@ -108,12 +120,27 @@ export function SaveCard({ session, t, h = t.saveH, known, also = [], alsoSays }
           {/* The privacy page opens beside this one: the round is only in this tab until it's saved. */}
           {!stays && <p id="save-goes" className="m-0 text-[16px] leading-snug">{t.goes} <a href="/docs/privacy" target="_blank" rel="noopener" className="font-semibold text-inherit underline underline-offset-3">{t.goesMore}</a></p>}
           {also.length > 0 && alsoSays && <p id="save-also" className="m-0 text-[18px] leading-normal">{alsoSays}</p>}
-          <Button id="save-go" type="submit" size="lg" className="self-start" disabled={busy || page.is === "asking"}>
-            {busy ? t.saving : coming ? t.saveTo(coming) : page.is === "known" ? t.saveTo(page.name) : page.is === "none" ? t.save : h}
-          </Button>
+          {page.is === "shut" && <p id="save-shut" role="status" className="m-0 text-[18px] leading-normal">{t.shut}</p>}
+          <div className="flex flex-wrap gap-3">
+            <Button id="save-go" type="submit" size="lg" disabled={busy || page.is === "asking"}>
+              {busy ? t.saving : coming ? t.saveTo(coming) : page.is === "known" ? t.saveTo(page.name) : page.is === "none" ? t.save : page.is === "shut" ? t.retry : h}
+            </Button>
+            {page.is === "shut" && <Button id="save-new" type="button" size="lg" variant="outline" className="border-[#2a1140]/60 hover:border-[#2a1140]" disabled={busy} onClick={() => setPage({ is: "none", name: "" })}>{t.save}</Button>}
+          </div>
           {failed && <p role="alert" className="m-0 text-[17px] font-semibold">{failed === "room" ? t.onlyNo : t.saveFail}</p>}
         </form>
       )}
     </section>
   );
+}
+
+/** What opens the page this device has: its key, or the word for a page of its own. None when there isn't one. */
+function here(): string | null {
+  const k = getKey();
+  return k && k !== HERE ? k : ownName() === null ? null : HERE;
+}
+/** Where a round goes, as far as that's known without asking. */
+function goes(known?: string): { is: "none" | "asking" | "known" | "away" | "shut"; name: string } {
+  const k = here(), name = known ?? (k === HERE ? ownName() : null);
+  return !k ? { is: "none", name: "" } : name ? { is: "known", name } : { is: "asking", name: "" };
 }

@@ -38,7 +38,7 @@ export function Today() {
         {!demo && fresh && <FirstSteps className="lg:col-span-12" />}
         <Noticed className="lg:col-span-12" />
         <SmallThing className={note ? "lg:col-span-7" : "lg:col-span-12"} />
-        {note && <NewNote text={note.text} at={note.createdAt} className="lg:col-span-5" />}
+        {note && <NewNote text={note.text} at={note.createdAt} file={note.file} className="lg:col-span-5" />}
       </div>
     </>
   );
@@ -106,6 +106,7 @@ function Latest({ c, className }: { c: SessionCard; className?: string }) {
           <Button asChild size="lg" variant="outline"><a id="see-latest" href={to("rounds", c.id)}>{t.see}</a></Button>
           {c.comfort && <span className="text-[17px] text-muted-foreground">{t.felt(c.comfort)}</span>}
         </div>
+        <p className="m-0 text-[17px] leading-snug text-muted-foreground">{t.notDiagnosis}</p>
         {c.comfort === "dizzy" && <p className="m-0 rounded-2xl bg-danger-bg px-4 py-3 text-[17px] leading-snug text-danger">{t.dizzy}</p>}
       </div>
     </Block>
@@ -147,6 +148,7 @@ function Noticed({ className }: { className?: string }) {
           );
         })}
       </ul>
+      {on.indexOf("pills") >= 0 && <p id="noticed-pills" role="status" className="m-0 mt-4 rounded-2xl bg-danger-bg px-4 py-3 text-[17px] leading-snug text-danger">{n.pillsB}</p>}
       <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
         <button type="button" data-kind="none" aria-pressed={none} onClick={() => noticed.tap(day, "none")}
           className={cn("inline-flex min-h-[54px] cursor-pointer items-center gap-2.5 rounded-full border-[3px] bg-card px-6 text-[18px] font-semibold text-foreground outline-none transition-colors focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ring", none ? "border-marigold" : "border-transparent hover:border-petal-line")}>
@@ -192,13 +194,14 @@ function SmallThing({ className }: { className?: string }) {
   );
 }
 
-function NewNote({ text, at, className }: { text: string; at: string; className?: string }) {
+function NewNote({ text, at, file, className }: { text: string; at: string; /** It came with a file. */ file?: boolean; className?: string }) {
   const t = useT(), lang = useLang(), { to } = useApp();
   return (
     <Block id="new-note" className={cn("justify-between gap-6", className)}>
       <div>
         <h2 id="new-note-h" className="m-0 font-sans text-[19px] font-semibold tracking-normal">{t.newNote}</h2>
         <blockquote className="m-0 mt-4 text-[20px] leading-[1.45] whitespace-pre-wrap">{text}</blockquote>
+        {file && <p id="new-note-file" className="m-0 mt-3 text-[17px] leading-snug text-muted-foreground">{t.own.fromFile} {t.own.fileAsk}</p>}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Button asChild size="lg" variant="outline"><a href={to("therapist")}>{t.allNotes}</a></Button>

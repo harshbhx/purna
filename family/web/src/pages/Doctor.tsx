@@ -75,10 +75,20 @@ function Workspace({ link: key, setLink: setKey, route, setRoute }: { /** A link
   const changeOne = (id: string, x: Partial<Person>) => change((list) => list.map((p) => (p.id === id ? { ...p, ...x } : p)));
   useEffect(() => {
     if (!kept.current) return;
-    const on = (e: StorageEvent) => { if (e.key !== CLINIC_KEY && e.key !== null) return; const list = readPeople(); if (!list.length) tab.set(null); setPeople(list); };
+    const again = () => { const list = readPeople(); if (!list.length) tab.set(null); setPeople(list); };
+    const on = (e: StorageEvent) => { if (e.key === CLINIC_KEY || e.key === null) again(); }, back = (e: PageTransitionEvent) => { if (e.persisted) again(); };
     window.addEventListener("storage", on);
-    return () => window.removeEventListener("storage", on);
+    window.addEventListener("pageshow", back);
+    return () => { window.removeEventListener("storage", on); window.removeEventListener("pageshow", back); };
   }, []);
+  // The page on this device, or the rounds played in this tab, were deleted since this was drawn: in another tab, or before Back
+  // brought it out of the browser's memory.
+  useEffect(() => {
+    const on = () => { const own = ownName(); if (route.mode === "here" ? own === null || own !== (latest.current[0]?.name ?? own) : route.mode === "played" && !readPlayed().length) location.reload(); };
+    window.addEventListener("storage", on);
+    window.addEventListener("pageshow", on);
+    return () => { window.removeEventListener("storage", on); window.removeEventListener("pageshow", on); };
+  }, [route.mode]);
 
   useEffect(() => setError(null), [route.who]);
 

@@ -3,6 +3,7 @@
 // Save is still the only thing that ever sends a round. Signing out, or deleting everything, takes them away.
 import { useEffect, useState } from "react";
 import { api, ApiError, getKey, setKey } from "./api";
+import { heldInvite, holdInvite } from "./invite";
 import type { SessionJson } from "./types";
 
 const KEY = "purna.unsent", TOLD = "purna:unsent";
@@ -10,8 +11,10 @@ const KEY = "purna.unsent", TOLD = "purna:unsent";
 const MOST = 40;
 /** A round nobody could send for this long is let go (ms): 60 days. */
 const OLD = 60 * 86_400_000;
-/** Rounds the server wouldn't take, since this page opened: a page that's been deleted, most likely. */
+/** Rounds the server wouldn't take, since this page opened: a page that's been deleted, most likely. Each is asked about once. */
 const refused = new Set<string>();
+/** Somebody pressed "Try again": so do they. */
+export const askAgain = () => refused.clear();
 interface Unsent {
   session: SessionJson;
   /** The key of the page it goes to; none when that page still has to be made, with this name. */
@@ -19,12 +22,14 @@ interface Unsent {
 }
 
 export const newDeviceId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
-/** Makes a family page with this round on it; the key stays in this browser. */
-export async function makePage(session: SessionJson, name: string): Promise<string> {
+/** Makes a family page with this round on it; the key stays in this browser. It's the only one there is. So when the browser won't
+ *  keep it, or another page was opened here while this one was being made, this tab holds it, and /family asks what to do. */
+export async function makePage(session: SessionJson, name: string): Promise<{ key: string; name: string }> {
+  const before = getKey();
   const { pairCode } = await api<{ pairCode: string }>("/sessions", { method: "POST", body: { deviceId: newDeviceId(), session } });
   const made = await api<{ familyKey: string; patient: { name: string } }>("/pair", { method: "POST", body: { code: pairCode, name } });
-  setKey(made.familyKey);
-  return made.patient.name;
+  if (getKey() !== before || !setKey(made.familyKey)) holdInvite(made.familyKey);
+  return { key: made.familyKey, name: made.patient.name };
 }
 /** Adds a round to the page this key opens. Doing it twice is harmless: the page keeps the first. */
 export const addRound = (session: SessionJson, auth: string | null = getKey()) => api("/me/import", { method: "POST", auth, body: { session } });
@@ -51,21 +56,21 @@ export const forgetUnsent = () => { write([]); };
 export const pageToBe = (): string | null => (getKey() ? null : readUnsent().find((u) => !u.auth)?.name ?? null);
 
 /** Keeps these for later. False when this device can't: storage is blocked or full, or there are too many already. */
-export function keepUnsent(sessions: SessionJson[], name: string): boolean {
-  const have = readUnsent(), auth = getKey() ?? undefined;
+export function keepUnsent(sessions: SessionJson[], name: string, auth: string | null = getKey()): boolean {
+  const have = readUnsent();
   for (const s of sessions) refused.delete(s.sessionId);
   const add = sessions.filter((s) => !have.some((u) => u.session.sessionId === s.sessionId)).map((session) => ({ session, name, ...(auth ? { auth } : {}) }));
   return have.length + add.length <= MOST && write([...have, ...add]);
 }
 
 /** Where a round is now: still waiting here, refused for good, or gone to its page. */
-export const whereIs = (sessionId: string): "here" | "refused" | "sent" => (refused.has(sessionId) ? "refused" : readUnsent().some((u) => u.session.sessionId === sessionId) ? "here" : "sent");
+export const whereIs = (sessionId: string): "here" | "refused" | "sent" => (readUnsent().some((u) => u.session.sessionId === sessionId) ? "here" : refused.has(sessionId) ? "refused" : "sent");
 
 /** Sends what's waiting, oldest first, and stops at the first one that can't go yet. */
 let going: Promise<void> | null = null;
 export const sendUnsent = (): Promise<void> => (going ??= run().finally(() => { going = null; }));
 async function run(): Promise<void> {
-  const left = new Set<string>();                               // looked at, and staying
+  const left = new Set(refused);                                // looked at, and staying
   for (;;) {
     const u = readUnsent().find((x) => !left.has(x.session.sessionId));
     if (!u) return;
@@ -74,17 +79,19 @@ async function run(): Promise<void> {
     const gone = () => write(readUnsent().filter((x) => x.session.sessionId !== id));
     try {
       if (u.auth) await addRound(u.session, u.auth);
-      else if (getKey()) { left.add(id); continue; }            // this device opened another page meanwhile: not ours to put it on
+      else if (getKey() || heldInvite()) { left.add(id); continue; }   // this device opened another page meanwhile, or is about to: not ours to put it on
       else {
-        await makePage(u.session, u.name);
+        const { key } = await makePage(u.session, u.name);
         // The others that were meant for this new page now have somewhere to go.
-        write(readUnsent().map((x) => (!x.auth && x.name === u.name ? { ...x, auth: getKey() ?? undefined } : x)));
+        write(readUnsent().map((x) => (!x.auth && x.name === u.name ? { ...x, auth: key } : x)));
       }
       gone();
     } catch (e) {
       if (isAway(e)) return;
-      refused.add(id);                                           // it will never go
-      gone();
+      refused.add(id);
+      left.add(id);
+      // A key the server doesn't know can be the server's own mistake, so the round stays, until somebody forgets the page.
+      if (!(e instanceof ApiError && e.status === 401)) gone();  // anything else will never go
     }
   }
 }

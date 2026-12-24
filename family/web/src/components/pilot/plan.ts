@@ -33,8 +33,8 @@ export const WEEKS = [
 ] as const;
 
 export const JOIN = {
-  can: ["have neglect after a stroke, on either side", "are stable, and can sit in a steady chair", "can do the task with one hand, once someone has shown them", "have someone at home to sit with them"],
-  cannot: ["have ever had a seizure", "had the stroke only days ago", "can’t see or hear well enough for it", "don’t have the lead doctor’s yes"],
+  can: ["have neglect after a stroke, on either side", "are stable, and can sit in a steady chair", "can do the task with one hand, once someone has shown them", "have someone at home to sit with them, who says yes too"],
+  cannot: ["have ever had a seizure", "had the stroke fewer weeks ago than the lead doctor sets", "can’t see or hear well enough for it", "don’t have the lead doctor’s yes"],
 };
 /** People with a missing field of vision but no neglect. The two can look alike, so a study of what Purna measures needs them.
  *  This pilot isn't that study. */
@@ -43,6 +43,9 @@ export const LATER = {
   why: "The question is about people with neglect, and only they can answer it.",
   then: "The others come first in the study after it: can Purna’s check tell the two apart?",
 };
+
+/** Whoever sits with them ticks the card and answers questions about it, so they're in the study too. */
+export const BESIDE = "Whoever sits with them at home takes part too: they’re asked as well, and can say no.";
 
 export interface Measure { what: string; more?: string; when: string; who: string }
 /** The three that answer the pilot's question. */
@@ -60,11 +63,11 @@ export const TRIED: Measure[] = [
 export const EXTRAS = ["a timed search that’s hard to learn by heart", "finding things on a real tray, with no bell"];
 
 export const STOPS = [
-  { what: "A session", when: "Dizziness, a headache, sore eyes, neck pain or unusual tiredness.", then: "Stop for the day. If it happens twice, the lead doctor decides whether they go on." },
+  { what: "A session", when: "Dizziness, a headache, sore eyes, neck pain, unusual tiredness or a fall.", then: "Stop for the day. After a fall, or if it happens twice, the lead doctor decides whether they go on." },
   { what: "A person", when: "They want to stop, or their family wants them to.", then: "No reason needed, and their usual care stays as it is." },
   { what: "The whole pilot", when: "Anything serious that may be linked to Purna, or three people stopping because they felt unwell.", then: "It’s paused. The lead doctor and the ethics committee decide what’s next." },
 ] as const;
-export const EMERGENCY = { h: "Call 112 at once", b: "For a seizure, fainting, or any sign of a new stroke. After that, no more Purna." };
+export const EMERGENCY = { h: "Call 112 at once", b: "For a seizure, fainting, a blow to the head, the worst headache ever, or any sign of a new stroke, such as suddenly missing much more. After that, no more Purna." };
 
 export const CLINIC_BRINGS = ["A doctor who leads, and decides", "A therapist, for two sessions a person and one call a week", "An assessor, for the tests before and after", "A quiet room", "The people who might join", "The ethics committee"];
 export const PURNA_BRINGS = ["The software, free, and set up for the plan", "Every number as a file, with the checks marked", "Help from Harsh, who built it"];
@@ -123,5 +126,6 @@ export const SOURCES = {
   kfnapTime: { label: "Shirley Ryan AbilityLab", href: "https://www.sralab.org/rehabilitation-measures/catherine-bergego-scale-kessler-foundation-neglect-assessment-process" },
   kfnapPlus: { label: "Chen, Boukrina and Rusco, 2026", href: "https://doi.org/10.1080/23279095.2026.2729519" },
   aphasia: { label: "Herbert, Gregory and Haw, 2019", href: "https://eprints.whiterose.ac.uk/id/eprint/140934" },
+  falls: { label: "Chen and others, 2015", href: "https://pmc.ncbi.nlm.nih.gov/articles/PMC4519421" },
   seizures: { label: "A review of 128 studies, 2023", href: "https://doaj.org/article/61eb6837ea194f9a896517436d04e9a0" },
 } as const;

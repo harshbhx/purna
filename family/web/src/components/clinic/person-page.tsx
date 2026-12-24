@@ -50,7 +50,7 @@ export function PersonPage({ person, data, mode, onBack, onEdit, actions }: {
           <nav aria-label="On this page" className="clinic-nav">{parts.map(([id, words]) => <button key={id} type="button" aria-current={here === id || undefined} onClick={() => go(id)}>{words}</button>)}</nav>
           {ss.length > 0 && (
             <div className="ml-auto hidden shrink-0 items-center gap-2 md:flex">
-              <CopyButton text={() => progressNote({ name, sessions: ss, plan, noticed, headings: true })} label="Copy note" variant="outline" />
+              <CopyButton text={() => progressNote({ name, sessions: ss, plan, noticed, headings: true, copiedAt: data.copiedAt })} label="Copy note" variant="outline" />
               <Button id="print-summary" variant="outline" onClick={() => setPrinting(true)}><Printer />Print</Button>
             </div>
           )}
@@ -70,7 +70,7 @@ export function PersonPage({ person, data, mode, onBack, onEdit, actions }: {
             </div>
             {onEdit && <Button variant="ghost" className="no-print -mr-2 text-[16px] max-sm:w-11 max-sm:px-0" onClick={onEdit}><Pencil /><span className="max-sm:sr-only">Rename or remove</span></Button>}
           </div>
-          {mode === "here" && <Alert id="here-banner" className="py-3 text-[16px]"><p className="m-0">This page is only on this device. Nothing on it is ever sent, and your notes stay here too. <a href="/family#therapist">Back to the family’s page</a></p></Alert>}
+          {mode === "here" && <Alert id="here-banner" className="py-3 text-[16px]"><p className="m-0">This page is only on this device. Nothing on it is sent unless the family lets somebody watch a round, and your notes stay here too. {data.copiedAt && <span id="here-copied">It was opened from a file on {fmtDate(data.copiedAt, { day: "numeric", month: "long", year: "numeric" })}, and anyone can change a file. Ask the family before you rely on what came with it. </span>}<a href="/family#therapist">Back to the family’s page</a></p></Alert>}
           {(mode === "example" || mode === "played") && <Alert id="demo-banner" variant="warn" className="py-3 text-[16px]">{mode === "played" ? "The rounds you played in this browser tab, the way a therapist would see them. Nothing was sent to show this." : "An example: rounds by a simulated player, not a real person. Nothing you do here is saved."}</Alert>}
           <FirstLook sessions={practice} />
         </div>
@@ -91,13 +91,13 @@ export function PersonPage({ person, data, mode, onBack, onEdit, actions }: {
         <Part id="notes" title="Write to the family" lede="They see it on their page, with the date. A short note is plenty."><FamilyNotes notes={data.notes} example={mode === "example" || mode === "played"} onSend={actions.sendNote} onTakeBack={actions.takeBack} /></Part>
         {ss.length > 0 && (
           <>
-            <Part id="take" title="Take it with you"><TakeAway name={name} sessions={ss} plan={plan} noticed={noticed} onPrint={() => setPrinting(true)} /></Part>
+            <Part id="take" title="Take it with you"><TakeAway name={name} sessions={ss} plan={plan} noticed={noticed} copiedAt={data.copiedAt} onPrint={() => setPrinting(true)} /></Part>
             <Part id="numbers" title="Every number"><div className="flex flex-col gap-10"><Numbers sessions={ss} show={show} onSee={see} /><ReferenceCard sessions={ss} /></div></Part>
           </>
         )}
         <p className="m-0 max-w-[80ch] border-t-2 border-border pt-6 text-[16px] text-muted-foreground">Practice results, not a diagnostic test. Purna isn’t a medical device. It’s been tested so far only with simulated players, and <a href="/pilot">the first pilot</a> with people who have neglect is in preparation. <a href="/docs/therapists">Guide for therapists</a>, <a href="/docs/measures">what the numbers mean</a>, <a href="/docs/safety">safety</a>.</p>
       </div>
-      {printing && <SummarySheet name={name} sessions={ss} plan={plan} notes={data.notes} source={mode === "example" ? "a simulated player" : undefined} note={mode === "example" ? "Example: rounds by a simulated player, not a real person." : mode === "played" ? "Played in this browser, not sent to anyone." : undefined} />}
+      {printing && <SummarySheet name={name} sessions={ss} plan={plan} notes={data.notes} source={mode === "example" ? "a simulated player" : undefined} note={mode === "example" ? "Example: rounds by a simulated player, not a real person." : mode === "played" ? "Played in this browser, not sent to anyone." : data.copiedAt ? `Opened from a file on ${fmtDate(data.copiedAt, { day: "numeric", month: "long", year: "numeric" })}. Purna can’t tell whether anyone changed it.` : undefined} />}
     </>
   );
 }
@@ -128,7 +128,7 @@ function FamilyNotes({ notes, example, onSend, onTakeBack }: { notes: Note[]; ex
         {last && <Button id="note-back" type="button" variant="link" className="self-start px-0" disabled={busy} onClick={() => void takeBack(last)}>Take back my last note, from {fmtDate(last.createdAt, { day: "numeric", month: "long" })}</Button>}
       </form>
       <div id="notes-sent" className="flex flex-col">
-        {notes.length ? notes.map((n) => <div key={n.id} className="note border-t-2 border-border py-4 text-[17px] leading-normal whitespace-pre-wrap first:border-t-0 first:pt-0"><span className="mb-1 block text-[15px] text-muted-foreground">{fmtDate(n.createdAt, { day: "numeric", month: "long", year: "numeric" })}</span>{n.text}</div>) : <p className="m-0 text-[17px] text-muted-foreground">No notes yet.</p>}
+        {notes.length ? notes.map((n) => <div key={n.id} className="note border-t-2 border-border py-4 text-[17px] leading-normal whitespace-pre-wrap first:border-t-0 first:pt-0"><span className="mb-1 block text-[15px] text-muted-foreground">{fmtDate(n.createdAt, { day: "numeric", month: "long", year: "numeric" })}{n.file && ", from the file"}</span>{n.text}</div>) : <p className="m-0 text-[17px] text-muted-foreground">No notes yet.</p>}
       </div>
     </div>
   );

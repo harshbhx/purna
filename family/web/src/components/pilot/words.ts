@@ -52,14 +52,14 @@ export const SHEET: Sheet = {
   parts: [
     {
       h: "What is this about?", icmr: [1, 2, 3], p: [
-        "This is **research**. We want to find out if people can use Purna **safely and comfortably at home**.",
+        "This is **research**: can people use Purna **safely and comfortably at home**?",
         `Purna is **practice on a tablet**. ${SCREEN} It shows whole things and broken ones on a table. You look for the whole ones, on both sides.`,
         `We ask you because you had a stroke and you **miss things on one side**. Doctors call this neglect. **${N.finish} to ${N.start} people** will take part.`,
       ],
     },
     {
       h: "What do we not know?", icmr: [4], p: [
-        "**Nobody knows yet if Purna helps in daily life.** Until now, only a computer has tested it. You would be one of the **first people** with neglect to try it.",
+        "**Nobody knows yet if Purna helps in daily life.** Until now, only a computer has tested it. People may have tried it on the website. Nobody has studied how it went. You would be one of the **first people** in a study.",
         "It may not help you. What we learn may help other people later.",
       ],
     },
@@ -74,21 +74,21 @@ export const SHEET: Sheet = {
     },
     {
       h: "What could go wrong?", icmr: [5, 8], p: [
-        "You may feel **tired** or **dizzy**. Your head, eyes or neck may hurt. You may feel sad when you miss things. **Then stop for the day.**",
-        "If you have a fit or you faint, your family must **call 112 at once**. The same if your face drops, an arm goes weak or your words come out wrong.",
+        "You may feel **tired** or **dizzy**, and you could fall. Your head, eyes or neck may hurt. You may feel sad when you miss things. **Then stop for the day.**",
+        "If you have a fit, faint, or hit your head in a fall, your family must **call 112 at once**. The same if your face drops, an arm goes weak or your words come out wrong. And if you suddenly cannot see well or lose your balance.",
         HARM,
       ],
     },
     {
       h: "Do you have to take part?", icmr: [9], p: [
         "**No. It is your choice.** Take your time, and ask us anything first.",
-        "If you say yes, you can still **stop at any time**. You do not have to say why.",
+        "If you say yes, you can still **stop at any time**. You do not have to say why. Whoever sits with you at home takes part too. They can also say no, or stop.",
         "Your **usual care stays the same** if you say yes, if you say no, and if you stop. Keep going to your therapy. Keep taking your medicines.",
       ],
     },
     {
       h: "What do we keep about you?", icmr: [6], p: [
-        "We use a **code**, not your name. The list of names **stays in the clinic**. Purna keeps what you found and when, which side you looked at, and how you felt. It never gets your name, your face or your address.",
+        "We use a **code**, not your name. The list of names **stays in the clinic**. Purna keeps what you found and when, which side you looked at, and how you felt. It never gets your name, your face or your address. The camera is off unless you switch it on, and its pictures never leave the tablet.",
         ABROAD, PAPERS_KEPT,
       ],
     },
@@ -127,7 +127,7 @@ export const CONSENT: Consent = {
   back: { h: "For the clinician: before anyone signs", p: "Ask the person to tell you, in their own words:", list: ["what they will do", "what nobody knows yet", "how they can stop"], done: "They told me all three." },
   signs: [
     { who: "The person", note: "A signature, or a thumbprint in the box.", thumb: true, ask: "Name" },
-    { who: "Someone with them", note: "", ask: "Name", as: ["Family", "A witness who can read, if the person cannot. Not family, and not part of the study", "The person the law lets decide for them"] },
+    { who: "Someone with them", note: "", ask: "Name", as: ["Family. I agree to take part too, and I can stop at any time", "A witness who can read, if the person cannot. Not family, and not part of the study", "The person the law lets decide for them"] },
     { who: "The clinician who explained it", note: "", ask: "Name and role" },
   ],
   copies: "Two copies: one for the person, one for the clinic.",
@@ -144,8 +144,8 @@ export const CARD: Card = {
   ],
   day: "Day", felt: ["Fine", "Tired", "Dizzy"], other: "Anything else",
   half: `**Halfway, a check.** ${Words(N.checkMinutes)} minutes at most, no bell. Sit with them, but don’t help with this one.`,
-  today: ["Stop for today", "If they’re dizzy or very tired, or their head, eyes or neck hurt. **If it happens twice, phone the clinic** before the next one. They can stop for good at any time, and needn’t say why."],
-  now: ["Call 112 at once", "For a fit or fainting, or any sign of a new stroke: **the face drops on one side, an arm goes weak, words come out wrong,** sudden trouble with balance or sight. After that, no more Purna."],
+  today: ["Stop for today", "If they’re dizzy or very tired, or their head, eyes or neck hurt. **After a fall, or if it happens twice, phone the clinic** before the next one. Either of you can stop for good at any time, and needn’t say why."],
+  now: ["Call 112 at once", "For a fit, fainting, a blow to the head, the worst headache ever, or any sign of a new stroke: **the face drops on one side, an arm goes weak, words come out wrong,** balance or sight suddenly goes, or they suddenly miss much more. After that, no more Purna."],
   calls: ["The therapist phones on ___ and ___", "Your therapist ___", "The clinic ___", "Back to the clinic on ___"],
 };
 
@@ -172,7 +172,7 @@ export const VOLUNTEERS: Sheet & { form: Form } = {
     },
     {
       h: "What does your number say about you?", icmr: [4], p: [
-        "**Nothing about your health.** This is not a test of your health, your eyes or your memory. A low number does **not** mean that something is wrong with you.",
+        "**Nothing about your health.** This is not a test of your health, your eyes or your memory. A low number does **not** mean that something is wrong with you. If we see something a doctor should look at, we will tell you, and help you to see one.",
         "It will not help you yourself. It helps us to understand the numbers of people who had a stroke.",
       ],
     },

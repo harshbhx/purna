@@ -7,7 +7,7 @@ art: daisy
 ground: night
 description: What studies counted in the first weeks, after six months and after a year, why it differs so much from person to person, and what to do with the waiting.
 published: 2026-12-23
-reviewed: 2026-12-23
+reviewed: 2026-12-24
 related: [what-is-spatial-neglect, exercises-for-left-neglect, looking-after-yourself]
 keywords: how long recover recovery time get better permanent go away weeks months years chronic improve prognosis will he ever
 ---
@@ -74,7 +74,7 @@ Nobody can say that it is, and nobody can promise you more. Ask their therapist 
 
 ### Does practice make it go away faster?
 
-Nobody knows. [Practice makes people better at looking](exercises-for-left-neglect.md). That it shortens the time hasn't been shown.
+Nobody knows. [Practice may make people better at looking](exercises-for-left-neglect.md). That it shortens the time hasn't been shown.
 
 ## Sources
 

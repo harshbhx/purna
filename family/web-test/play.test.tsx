@@ -540,11 +540,47 @@ describe("Save", () => {
     expect(getKey()).toBe(KEY);
   });
 
-  it("asks for a name again when the old page has been deleted", async () => {
+  it("says so when the server doesn't know this device's key, and makes a new page in its place only when it's asked to", async () => {
+    localStorage.clear();
     setKey(KEY);
-    server(() => answer(401, { error: { code: "bad_key", message: "gone" } }));
+    localStorage.setItem("purna.here", JSON.stringify({ of: KEY.slice(0, 8), links: { sh_1: "T".repeat(43) } }));
+    const MADE = "m".repeat(43);
+    let known = false;
+    const calls = server((path) => (path === "/sessions" ? answer(201, { pairCode: "PETAL-7K3P" }) : path === "/pair" ? answer(200, { familyKey: MADE, patient: { name: "Nani" } })
+      : !known ? answer(401, { error: { code: "bad_key", message: "gone" } }) : path === "/me" ? answer(200, { patient: { name: "Papa" }, sessions: [] }) : answer(201, {})));
+    const first = render(<SaveCard session={demo[0]} t={PLAY.en} />);
+    expect((await screen.findByRole("status")).textContent).toBe(PLAY.en.shut);
+    expect(screen.queryByLabelText(PLAY.en.saveName)).toBeNull();
+    // The server's mistake: pressing again puts it on the page this device has.
+    known = true;
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Try again" })); });
+    expect(await screen.findByText(PLAY.en.saved("Papa"))).toBeTruthy();
+    expect([getKey(), calls]).toEqual([KEY, ["GET /me", "GET /me", "POST /me/import"]]);
+    first.unmount();
+
+    // It's really gone: a new page, because somebody says so, and only then does the old key go.
+    known = false;
     render(<SaveCard session={demo[0]} t={PLAY.en} />);
-    expect(await screen.findByLabelText(PLAY.en.saveName)).toBeTruthy();
+    await screen.findByText(PLAY.en.shut);
+    fireEvent.click(screen.getByRole("button", { name: PLAY.en.save }));
+    fireEvent.change(screen.getByLabelText(PLAY.en.saveName), { target: { value: "Nani" } });
+    expect(getKey()).toBe(KEY);
+    await act(async () => { fireEvent.submit(document.querySelector("#save form")!); });
+    expect(await screen.findByText(PLAY.en.saved("Nani"))).toBeTruthy();
+    expect([getKey(), localStorage.getItem("purna.here")]).toEqual([MADE, null]);
+  });
+
+  it("a round never goes to another page than the one whose name is on the button", async () => {
+    const OTHER = "o".repeat(43);
+    setKey(KEY);
+    const calls = server((path, _b, init) => (path === "/me" ? answer(200, { patient: { name: (init.headers as Record<string, string>).authorization.endsWith(OTHER) ? "Nani" : "Papa" }, sessions: [] }) : answer(201, {})));
+    render(<SaveCard session={demo[0]} t={PLAY.en} known="Papa" />);
+    setKey(OTHER);                                                               // a link was opened in another tab meanwhile, and the other page chosen
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: PLAY.en.saveTo("Papa") })); });
+    expect(calls).toEqual(["GET /me"]);
+    await act(async () => { fireEvent.click(await screen.findByRole("button", { name: PLAY.en.saveTo("Nani") })); });
+    expect(await screen.findByText(PLAY.en.saved("Nani"))).toBeTruthy();
+    expect(calls).toEqual(["GET /me", "POST /me/import"]);
   });
 });
 

@@ -18,7 +18,7 @@ const BELIEFS = [
 ];
 const STORY = [
   { d: "November 2026", t: "The first table of clay lamps runs in the simulator for Snap’s glasses." },
-  { d: "Early December", t: `${FACTS.emails} researchers and clinicians in ${FACTS.countries} countries and regions are asked what’s wrong with it. ${FACTS.repliers} write back, and Purna changes ${FACTS.feedbackPrs} times.` },
+  { d: "From the end of November", t: `${FACTS.emails} researchers and clinicians in ${FACTS.countries} countries and regions are asked what’s wrong with it. ${FACTS.repliers} write back, and Purna changes ${FACTS.feedbackPrs} times.` },
   { d: "7 December", t: <>Purna is entered in Learn AR with SPECS, a contest by Devpost and Snap, and finishes in the top 10 of 212 entries. <a href="/hackathon">See it as it was that day</a>.</> },
   { d: "18 December", t: "The headset version opens in a browser, for Meta Quest and Android XR." },
   { d: "23 December", t: "Purna gets its flower, a page for families and one for therapists, and five things to choose from for the table." },
@@ -63,7 +63,7 @@ export function About() {
         <div className="grid items-center gap-x-16 gap-y-10 lg:grid-cols-[1.1fr_1fr]">
           <div>
             <H2 id="daisy-h">Why a flower</H2>
-            <Lede className="mt-6">Ask someone with left neglect to copy a daisy, and they will often draw petals only on its right. It’s one of the oldest bedside tests for neglect. Purna’s flower has both sides: the petals on the left are the ones that are lit.</Lede>
+            <Lede className="mt-6">Ask someone with left neglect to copy a daisy, and they will often draw petals only on its right. Therapists use drawings like this one to look for neglect. Purna’s flower has both sides: the petals on the left are the ones that are lit.</Lede>
             <p className="m-0 mt-5 max-w-[52ch] text-[20px] text-muted-foreground md:text-[22px]">Every round grows one too. Each petal is something they found, in the direction it stood.</p>
           </div>
           <Cut name="drawing" alt="A pencil drawing of a daisy with petals only on its right side." sizes="(min-width: 1024px) 34vw, 80vw" className="mx-auto w-[78%] max-w-[460px]" />

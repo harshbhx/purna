@@ -3,7 +3,7 @@
 
 /** What stands where a page's key would. It's too short to be one, so no link can carry it here or away. */
 export const HERE = "this-device-only";
-/** The page's own entry in this browser's storage. Each round has another, PAGE + ".r." + its id. */
+/** The page's own entry in this browser's storage. Each of its rounds has another, whose name begins with this one. */
 export const PAGE = "purna.own";
 
 /** The name on this browser's own page, or null when it has none. */

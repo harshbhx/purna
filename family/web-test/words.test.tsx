@@ -97,6 +97,7 @@ describe("choosing a language", () => {
 const NAME = [["Ana"]], SIDES = [["L"], ["R"]], NUMBERS = [[1, 1, 1, 1, 1], [3, 6, 5, 6, 2]];
 const NEEDS: Record<string, unknown[][]> = {
   // the family's page
+  "invite.h": NAME, "invite.b": NAME, "invite.bSame": NAME, "invite.stay": NAME, "invite.open": NAME, unkept: [["X", "Y"]],
   felt: [["fine"], ["tired"], ["dizzy"]], practiceOf: NAME, typeToConfirm: NAME, planSet: [["X", 4]], trendAria: [[1, "50%", "50%", "100%", "100%"], [4, "17%", "83%", "100%", "100%"]],
   "week.days": [[1], [3], [7]], "week.before": [[1], [3]], "week.aria": [["", "X"], ["X", "Y"]],
   "rounds.since": [[1, "X"], [4, "X"]], "rounds.missed": SIDES, "rounds.band": NAME, "rounds.counts": [[5, 18, 14, 18, 3]],
@@ -118,6 +119,8 @@ const said = (o: unknown, at = ""): [string, string][] => {
 /** Words that are the same in more than one language, and names. */
 const SAME = /^(Purna|Menu|Meta .*|Snap SPECS|Samsung Galaxy.XR|Tablet|Code|Pause|Papa|WhatsApp|E-?mail|Notes|Source|Contact|Message|Exemple|Total|Normal|100%|\d+)$/;
 
+/** The emergency number, as each language says it. */
+const NUMBER = { es: /número de emergencias/, fr: /numéro d’urgence/, pt: /número de emergência/, hi: /इमरजेंसी नंबर/, gu: /ઇમરજન્સી નંબર/ };
 const PROMISE = { es: /no un dispositivo médico/, fr: /pas un dispositif médical/, pt: /não um dispositivo médico/, hi: /मेडिकल डिवाइस नहीं/, gu: /મેડિકલ ડિવાઇસ નથી/ };
 
 describe.each(LANGS.filter((l) => l.code !== "en").map((l) => [l.english, l.code as "es"]))("%s", (_name, l) => {
@@ -144,6 +147,9 @@ describe.each(LANGS.filter((l) => l.code !== "en").map((l) => [l.english, l.code
     expect(text.hero.honest).toMatch(PROMISE[l]);
     expect(text.footer.line).toMatch(PROMISE[l]);
     expect(text.footer.emergency.length).toBeGreaterThan(30);
+    // Finding less, and no clear change on the side they miss: either can hide a new stroke.
+    for (const why of ["less", "same"] as const) expect(STRINGS[l].rounds.why[why]("Ana"), why).toMatch(NUMBER[l]);
+    expect(ALONG[l].well).toMatch(NUMBER[l]);
     expect(text.people.body({ emails: 200, countries: 26, repliers: 29, changes: 19 })).toMatch(/200[\s\S]*29[\s\S]*19/);
   });
 

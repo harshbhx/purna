@@ -25,7 +25,7 @@ The same page in plain words, for families and therapists: [purna.byharsh.cv/doc
 ## What isn't solved yet
 
 - **Glasses are known by a number alone:** 128 random bits that they keep and send with every round. Whoever has that number can add rounds to the page those glasses are linked to, and read or use up the round a therapist chose, but never sees a name or a result. How each pair would get a key of its own is in `docs/03-ARCHITECTURE.md` §6.2. It has to come before a clinic uses the glasses.
-- **Anyone with a family's invite can open the page.** There's no second check. The way out is Delete everything and a new page.
+- **Anyone with a family's invite can open the page.** There's no second check. The way out is Delete everything and a new page. An invite also stays in the history of the browser that opened it, and we say so where somebody signs out. A link that works once would end that.
 - **Anyone with the six letters of a round can watch it,** and pause or finish it. The page that plays shows how many are watching, not who they are.
 - **Nobody from outside has audited Purna.**
 

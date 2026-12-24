@@ -201,9 +201,14 @@ describe("the risks", () => {
     expect(PLAY_EN.dizzyB).toMatch(/signs of a stroke/);
     expect(PLAY_EN.dizzyB).toMatch(/emergency number/);
     expect(en.footer.emergency).toMatch(/emergency number/);
-    expect(PLAY_EN.care).toMatch(/sit with you/);
+    expect(PLAY_EN.care).toMatch(/Ask your therapist first, and your doctor if you’ve ever had a fit or a blackout\. Have someone sit with you/);
+    for (const says of [EN.noticed.b, EN.noticed.bNobody]) expect(says).toMatch(/doesn’t send anybody a message.*only when they open (your page|it), so if it matters, call them/);
     expect(EN.notDiagnosis).toMatch(/not a diagnosis/);
+    expect(EN.round.notTest).toBe("A round of practice, not a test.");
+    expect(EN.rounds.why.all()).toMatch(/don’t mean it’s gone.*Driving and being alone are still for the doctor to decide/);
     expect(EN.rounds.why.more("Papa")).toMatch(/daily life/);
+    expect(EN.rounds.why.less("Papa")).toMatch(/this week, even if it looks like tiredness\..*suddenly.*emergency number now/);
+    expect(EN.rounds.why.same("Papa")).toMatch(/only at the side they miss\..*other side too, call your local emergency number now/);
     expect(EN.week.each).toMatch(/[Rr]esting days are fine/);
     expect(EN.family.remindB).toMatch(/never messages you/);
     expect(EN.steps.invite).toMatch(/[Ii]nvite/);
@@ -212,14 +217,17 @@ describe("the risks", () => {
     expect(en.devicesPage.tryB).toMatch(/neglect/);
     expect(ALONG.en.beside).toMatch(/[Mm]ake sure someone is with them/);
     expect(ALONG.en.check).toMatch(/finish it on their own/);
+    expect(ALONG.en.well).toMatch(/stays with them.*a few minutes.*chest pain or seem confused.*emergency number/);
   });
   it.each<[string, string, RegExp]>([
     ["the safety page begins with the signs of a stroke", "family/web/src/content/docs/safety.md", /## Emergencies[\s\S]+## Before you start[\s\S]+seizure[\s\S]+## A safe place to practise[\s\S]+steady chair with a back[\s\S]+open flames/i],
     ["and opens without the internet", "family/scripts/offline.ts", /OFFLINE_PAGES = \[[^\]]*"\/docs\/safety"/],
     ["a hint is one slow swell", "family/web-test/table-motion.test.ts", /never a flash/],
+    ["in a headset, too, dizzy says when to call for help", "family/web/src/lib/xr-words.ts", /afterDizzy = [\s\S]{0,300}sentences\(w\.dizzyB\)/],
     ["dizzy offers no other round", "family/web/src/components/purna/play/result.tsx", /comfort !== "dizzy" && <Button id="play-again"/],
     ["and suggests an easy one next", "Assets/Scripts/Core/Next.ts", /comfort === "dizzy"\) \{\s*return \{ preset: "easy"/],
     ["and shows on the therapist's list", "family/web/src/lib/clinic.ts", /comfort === "dizzy"\) return \{ kind: "dizzy"/],
+    ["both sides are watched for a sudden drop, the side they notice first", "family/web/src/lib/clinic.ts", /missingOther\(sessions\)\) return[\s\S]{0,400}missingMore\(sessions\)\) return/],
     ["the side stands next to Start", "family/web/src/pages/Play.tsx", /id="play-start"[\s\S]{0,400}id="play-side"/],
     ["the therapist's page says the wrong side may be set", "family/web/src/lib/findings.ts", /id: "opposite"[\s\S]{0,400}wrong side/i],
     ["and suggests checking the visual field", "family/web/src/lib/findings.ts", /visual field/],

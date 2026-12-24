@@ -29,6 +29,7 @@ const EXAMPLES: Record<string, (g: Given) => unknown[][]> = {
   "play.simple": () => [[0, false], [7, false], [8, true]], "site.code.own": one, "play.shareLine": (g) => [[g.name], [null]], "play.check.before": (g) => [[g.day, 5, 8, 8, 8]], "play.saveTo": one, "play.saved": one, "play.kept": (g) => [[g.name], [null]],
   "xr.count": () => [[3, 8]], "xr.also": some,
   "family.ofN": () => [[3, 4]], "family.found": counts, "family.felt": () => [["fine"], ["tired"], ["dizzy"]], "family.replayAria": () => [[7, 1, 0, 2, 0]], "family.attentionAria": () => [[38]], "family.trendAria": () => [[4, "50%", "75%", "100%", "100%"]],
+  "family.invite.h": one, "family.invite.b": one, "family.invite.bSame": one, "family.invite.stay": one, "family.invite.open": one, "family.unkept": (g) => [[g.family, g.invite]],
   "family.practiceOf": one, "family.week.days": () => [[1], [3], [7]], "family.week.before": some, "family.week.aria": (g) => [[g.week, g.today], ["", g.today]], "family.planSet": (g) => [[g.level, 6]], "family.noticed.days": some,
   "family.steps.done": () => [[2, 6]], "family.check.from": (g) => [[g.day]], "family.rounds.since": (g) => [[1, g.day], [5, g.day]], "family.rounds.newest": (g) => [[200, 312, g.family]], "family.rounds.earlier": some, "family.rounds.of4": () => [[2]],
   "family.rounds.change.all": both, "family.rounds.change.same": both, "family.rounds.change.more": both, "family.rounds.change.less": both, "family.rounds.change.alone": both,
