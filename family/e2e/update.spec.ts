@@ -64,7 +64,7 @@ test("a round that was open when the site was renewed goes on to its end, and ca
   // The code that keeps a page on this device is fetched now, by its old name.
   await finishRound(page);
   await page.getByRole("switch", { name: "Only on this device" }).click();
-  await page.getByLabel("What does the family call you?").fill("Nana");
+  await page.getByLabel("Who played?").fill("Nana");
   await page.locator("#save-go").click();
   await expect(page.locator("#save")).toContainText("It’s on Nana’s page.");
   expect(missed).toBe(0);
