@@ -17,3 +17,7 @@ it("a round can be watched along at each: older Safaris open that line only to a
   // www sends people on before anything is opened (web/public/theme.js).
   for (const a of addresses.filter((a) => !a.startsWith("www."))) expect(lines).toContain(`wss://${a}`);
 });
+it("nobody can add a script on the way to a page with a key in its address, or with somebody's rounds on it", () => {
+  const rules = read("web/public/_headers");
+  for (const page of ["/join", "/doctor", "/family", "/along"]) expect(new RegExp(`^${page}\\n  Cache-Control: (.+)$`, "m").exec(rules)?.[1], page).toMatch(/\bno-transform$/);
+});
