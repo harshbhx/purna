@@ -103,6 +103,7 @@ After a right-hemisphere stroke, many people stop attending to the left half of 
 | F12 | Therapist plan: from the doctor link the therapist chooses the next session (level, side, hints, what is shown at the end). It waits for one round: `/play` offers it first on a device with the family page, the glasses preselect it (Core `chooseNext`), and the family page says so. The first round played after it was chosen uses it up |
 | F13 | A round in the browser (`/play`): three lamps to learn the rule, the live table on the real engine with as much of it in view as the glasses show, a hint from the neglected side, how it felt, the search drawn on the table, every number; nothing is sent unless Save is pressed |
 | F14 | A light/dark switch in every header, remembered per device |
+| F15 | A page only on one device: a switch on the card that saves a first round. Every round, what they noticed, the therapist's notes and the next round are kept in that browser and never sent; the therapist reads it on the same device (`/doctor#here`); it leaves only as a file, and opens again from one. No invite, no link, and it can't be moved online |
 
 ## 8. Report measures (Lens tile → field)
 

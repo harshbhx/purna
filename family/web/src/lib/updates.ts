@@ -3,6 +3,15 @@ export interface Update { day: string; when: string; title: string; items: { t: 
 
 export const UPDATES: Update[] = [
   {
+    day: "2026-12-24", when: "24 December 2026", title: "A page that never leaves the device",
+    items: [
+      { t: "One switch when you save the first round.", b: "“Only on this device”. Then no round, no name and no note is ever sent, and nobody can open the page anywhere else." },
+      { t: "The therapist reads it there.", b: "On the same tablet or phone, with the same page as ever. Their notes and the next round stay on it too." },
+      { t: "It leaves only as a file.", b: "Take a copy now and then, because there’s no other. A copy opens again as the same page. All of it works without the internet." },
+    ],
+    link: { href: "/docs/carers#a-page-only-on-this-device", words: "How to look after such a page" },
+  },
+  {
     day: "2026-12-24", when: "24 December 2026", title: "The therapist keeps the link they have",
     items: [
       { t: "You choose how long it works.", b: "A week, a month or three months. You can still stop it at any time." },

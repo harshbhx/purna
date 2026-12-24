@@ -25,6 +25,10 @@ When you save the first round, our server makes a key of 32 random bytes. Nobody
 
 That has a price: if everybody in the family loses the invite, we can't make a new one. Send it to yourself, or to one more person you trust.
 
+## A page can stay on one device
+
+With **Only on this device** switched on, there's no key and no link, because there's nothing at our end to open. The page is kept in that browser, as ordinary website data. It isn't encrypted there, so whoever can use the device can open it. A lock on the screen is what protects it.
+
 ## A therapist's link is a smaller key
 
 It opens one page, to read, to write notes and to choose the next round. It works for a week, a month or three months, whichever you choose, and stops at once if you stop it. It can't open your invite, delete your rounds, or see any other family.

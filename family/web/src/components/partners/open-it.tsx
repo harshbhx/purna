@@ -9,6 +9,7 @@ export const WORKS: Line[] = [
   { what: "The therapist’s page", b: "Every search played back, and the next round to set.", do: "Open the example clinic", href: "/doctor#demo" },
   { what: "Six languages, read aloud", b: "English, Español, Français, Português, हिन्दी and ગુજરાતી. A voice says each step of a round.", do: "Pick one from the globe", href: "/" },
   { what: "No internet needed", b: "Open a round once, and from then on it works offline.", do: "Play one, then go offline", href: "/play" },
+  { what: "Nothing has to be sent", b: "Switch on “Only on this device”, and a family’s page stays in that browser, for them and their therapist.", do: "Play one, then save it here", href: "/play" },
   { what: "Open code", b: "All of it, under the MIT licence.", do: "Read it on GitHub", href: REPO },
   { what: "Tests on every change", b: "The engine, the server, and the site in a real browser.", do: "See the latest runs", href: `${REPO}/actions` },
   { what: "Test results", b: "Five simulated ways of searching, thousands of rounds, and how often Purna gets it wrong.", do: "See the results", href: "/results" },
