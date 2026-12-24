@@ -49,11 +49,11 @@ export class Phone {
   }
   async native() { if (this.ctx !== "NATIVE_APP") { await this.s("POST", "/context", { name: "NATIVE_APP" }); this.ctx = "NATIVE_APP"; } }
   /** Joins the page whose address matches. */
-  async web(re = /localhost:879/, tries = 12) {
+  async web(re = /localhost:879/, tries = 12, bundle = null) {
     let seen = [];
     for (let i = 0; i < tries; i++) {
       seen = await this.mobile("getContexts", { waitForWebviewMs: 3000 }).catch((e) => [{ id: "?", url: String(e).slice(0, 200) }]);
-      const it = seen.filter((c) => c.url && re.test(c.url) && c.id !== "?").pop();
+      const it = seen.filter((c) => c.url && re.test(c.url) && c.id !== "?" && (!bundle || bundle.test(c.bundleId ?? ""))).pop();
       if (it) { if (this.ctx !== it.id) { await this.s("POST", "/context", { name: it.id }); this.ctx = it.id; } this.last = it.id; return this; }
       await wait(1000);
     }
