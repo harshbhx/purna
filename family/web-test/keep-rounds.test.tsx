@@ -68,9 +68,10 @@ describe("rounds nobody has saved yet", () => {
     await save();
     expect(came).toEqual([["POST /sessions", third], ["POST /pair", undefined], ["POST /me/import", second], ["POST /me/import", first]]);
     came.length = 0;
-    await play(1);                                                      // and the one after it goes there by itself
-    expect([id("save-go"), id("save-done")!.textContent]).toEqual([null, "It’s on Ramesh’s page."]);
-    await waitFor(() => expect(came.filter(([path]) => path !== "GET /me")).toEqual([["POST /me/import", played()[0].sessionId]]));
+    await play(1);                                                      // the sitting was over: whoever goes on may be somebody else, so it's asked about again
+    expect([id("save-go")!.textContent, id("save-done"), came.filter(([path]) => path !== "GET /me")]).toEqual(["Save it on Ramesh’s page", null, []]);
+    await save();
+    expect(came.filter(([path]) => path !== "GET /me")).toEqual([["POST /me/import", played()[0].sessionId]]);
   });
 
   it("are still there after a reload or Back: the first screen says so, and one press shows the flower with its Save", async () => {
