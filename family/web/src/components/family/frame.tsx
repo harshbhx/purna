@@ -30,7 +30,7 @@ export function Frame({ tab, news, children }: { tab: Tab; /** Something new on 
   const dot = (x: Tab, where: string) => x === "therapist" && news && <span aria-hidden="true" className={cn("size-3 shrink-0 rounded-full bg-danger", where)} />;
   const said = (x: Tab) => x === "therapist" && news && <span className="sr-only">, {news}</span>;
   return (
-    <div id="dash" lang={lang} className="min-h-dvh bg-background dark:[--petal-bg:#38212f] dark:[--petal-line:#69464f]">
+    <div id="dash" lang={lang} className="min-h-dvh bg-background">
       <a href="#main" onClick={(e) => { e.preventDefault(); document.getElementById("main")?.focus(); }}
         className="sr-only z-[60] rounded-full bg-primary px-6 py-3.5 font-semibold text-primary-foreground no-underline focus:not-sr-only focus:fixed focus:top-4 focus:left-4">{site.nav.skip}</a>
       <TellEveryone />
