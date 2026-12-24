@@ -25,7 +25,7 @@ describe("the page", () => {
   it("answers first, and every question leads to a place that's there", () => {
     show();
     const short = screen.getByRole("region", { name: "The short answers" }), links = within(short).getAllByRole("link");
-    expect(within(short).getAllByRole("definition").filter((_, i) => i % 2 === 0).map((d) => d.textContent)).toEqual(["No.", "Not yet.", "Yes.", "No.", "Yes.", "Not yet."]);
+    expect(within(short).getAllByRole("definition").filter((_, i) => i % 2 === 0).map((d) => d.textContent)).toEqual(["We say no.", "Not yet.", "Yes.", "No.", "Yes.", "Not yet."]);
     for (const a of links) { const to = a.getAttribute("href")!; if (to.startsWith("#")) expect(document.getElementById(to.slice(1)), to).toBeTruthy(); }
   });
   it("says where the pilot stands and no more, and claims nothing Purna can't keep", () => {

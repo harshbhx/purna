@@ -7,9 +7,9 @@ export const fr: SiteText = {
   lang: { button: "Langue", h: "Lire Purna en", note: "Purna est d’abord écrit en anglais. Les autres langues sont des traductions.", ask: "Demander une autre langue" },
   hero: {
     lines: ["Il en a laissé la moitié.", "Tournez l’assiette, et il mange le reste.", "On ne peut pas tourner le monde entier.", "S’entraîner du côté oublié."],
-    sub: "Après un AVC, un côté du monde peut disparaître.", is: "Purna sert à s’entraîner de ce côté-là.",
+    sub: "Après un AVC, un côté du monde peut disparaître.", is: "Purna sert à s’entraîner à regarder de ce côté-là.",
     homeSub: "La porte, ses médicaments, vous : tout est du côté oublié.",
-    ready: "Quelques minutes par jour, sur le téléphone, la tablette ou l’ordinateur que vous avez déjà. C’est gratuit.",
+    ready: "Une dizaine de minutes, la plupart des jours, sur le téléphone, la tablette ou l’ordinateur que vous avez déjà. C’est gratuit.",
     honest: "Un outil d’entraînement, pas un dispositif médical. Premier essai pilote en préparation.",
     turn: "Tourner l’assiette", start: "Commencer une séance", startXr: "Commencer dans ce casque", therapist: "Je suis thérapeute",
     picture: "Une assiette vue d’en haut. La moitié droite a été mangée, exactement jusqu’au milieu. À gauche, personne n’a touché au riz, aux petits pois ni aux carottes.",
@@ -158,8 +158,6 @@ export const fr: SiteText = {
     ],
     seeH: "Vous savez comment s’est passée chaque séance", seeB: "Une fleur et une phrase. Pas de graphiques à lire, sauf si vous en voulez.",
     see: [
-      { t: "Gauche et droite, côte à côte", b: "Voyez quel côté a été trouvé, et quel côté a été manqué." },
-      { t: "Les semaines en une ligne", b: "Une ligne toute simple montre comment va ce côté au fil du temps." },
       { t: "Ce que vous remarquez compte aussi", b: "De la nourriture laissée d’un côté, une manche oubliée, un thé froid. Touchez ce que vous avez remarqué aujourd’hui : cela s’affiche à côté des séances." },
       { t: "Un seul lien pour le thérapeute", b: "Il donne accès à tout, sans compte à créer. Vous pouvez l’arrêter à tout moment." },
       { t: "Toute la famille peut regarder", b: "Frères, sœurs et enfants vous rejoignent avec un seul lien d’invitation. Et même de loin, on peut suivre une séance en direct." },

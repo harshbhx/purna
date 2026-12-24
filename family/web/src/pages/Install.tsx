@@ -1,16 +1,11 @@
 // /install: one step to open the Lens in Lens Studio, said plainly first. The page finds the visitor's computer,
 // lists exactly what will be downloaded and what will change (and what won't) before anything happens, then gives
 // one command to paste. The zip can also be downloaded by hand, after the same plain warning.
-import { Apple, Check, Copy, Download, FileCode2, Laptop, MonitorSmartphone, Play as PlayIcon } from "lucide-react";
+import { Check, Copy } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
-import { SkipLink } from "@/components/purna/skip-link";
-import { SiteFooter } from "@/components/site/footer";
-import { SiteHeader } from "@/components/site/header";
-import { TellEveryone } from "@/components/site/tell-everyone";
-import { useSite } from "@/components/site/site";
-import { Alert } from "@/components/ui/alert";
+import { H2, Lede, PageHead, Panel, Section, Still } from "@/components/site/parts";
+import { SiteFrame, useSite } from "@/components/site/site";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import type { Lang } from "@/lib/lang";
 import { cn } from "@/lib/utils";
 
@@ -37,7 +32,7 @@ type T = {
   then: string; thenLine: string;
   manual: string; manualLine: string; manualButton: string;
   sure: string; sureLine: string; sureGo: string; cancel: string;
-  other: string; otherLine: string; tryBrowser: string; notDevice: string;
+  other: string; otherLine: string; tryBrowser: string;
 };
 
 const MB = "7.9 MB";
@@ -60,7 +55,6 @@ const S: Record<Lang, T> = {
     manual: "Rather not use a terminal?", manualLine: "Download the project yourself, unzip it and open purna.esproj in Lens Studio 5.25 or newer.", manualButton: "Download the zip",
     sure: "You're about to download Purna-Lens.zip", sureLine: `${MB}, from github.com/harshbhx/purna. It is a Lens Studio project: TypeScript scripts, 3D models and sounds. No apps and no installers. Your browser may ask you to confirm.`, sureGo: "Download Purna-Lens.zip", cancel: "Cancel",
     other: "Lens Studio runs on a Mac or Windows", otherLine: "On this device, play the same engine in your browser instead.", tryBrowser: "Try it in your browser",
-    notDevice: "Purna is a practice tool, not a medical device.",
   },
   es: {
     title: "Abre Purna en Lens Studio", lede: "Un solo comando descarga la Lens y la abre en Lens Studio. No hacen falta gafas: pulsa Preview y se reproduce una sesión completa.",
@@ -80,7 +74,6 @@ const S: Record<Lang, T> = {
     manual: "¿Prefieres no usar la terminal?", manualLine: "Descarga el proyecto tú mismo, descomprímelo y abre purna.esproj en Lens Studio 5.25 o posterior.", manualButton: "Descargar el zip",
     sure: "Vas a descargar Purna-Lens.zip", sureLine: `${MB}, desde github.com/harshbhx/purna. Es un proyecto de Lens Studio: scripts en TypeScript, modelos 3D y sonidos. Sin apps ni instaladores. Tu navegador puede pedirte confirmación.`, sureGo: "Descargar Purna-Lens.zip", cancel: "Cancelar",
     other: "Lens Studio funciona en Mac o Windows", otherLine: "En este dispositivo, prueba el mismo motor en tu navegador.", tryBrowser: "Probar en el navegador",
-    notDevice: "Purna es una herramienta de práctica, no un dispositivo médico.",
   },
   fr: {
     title: "Ouvrir Purna dans Lens Studio", lede: "Une seule commande télécharge la Lens et l'ouvre dans Lens Studio. Pas besoin de lunettes : appuyez sur Preview et une séance entière se joue.",
@@ -100,7 +93,6 @@ const S: Record<Lang, T> = {
     manual: "Vous préférez éviter le terminal ?", manualLine: "Téléchargez le projet vous-même, décompressez-le et ouvrez purna.esproj dans Lens Studio 5.25 ou plus récent.", manualButton: "Télécharger le zip",
     sure: "Vous allez télécharger Purna-Lens.zip", sureLine: `${MB}, depuis github.com/harshbhx/purna. C'est un projet Lens Studio : scripts TypeScript, modèles 3D et sons. Aucune application, aucun installateur. Votre navigateur peut demander une confirmation.`, sureGo: "Télécharger Purna-Lens.zip", cancel: "Annuler",
     other: "Lens Studio fonctionne sur Mac ou Windows", otherLine: "Sur cet appareil, essayez le même moteur dans votre navigateur.", tryBrowser: "Essayer dans le navigateur",
-    notDevice: "Purna est un outil d'entraînement, pas un dispositif médical.",
   },
   pt: {
     title: "Abra o Purna no Lens Studio", lede: "Um só comando baixa a Lens e a abre no Lens Studio. Não precisa de óculos: aperte Preview e uma sessão inteira é exibida.",
@@ -120,7 +112,6 @@ const S: Record<Lang, T> = {
     manual: "Prefere não usar o terminal?", manualLine: "Baixe o projeto você mesmo, descompacte e abra purna.esproj no Lens Studio 5.25 ou mais novo.", manualButton: "Baixar o zip",
     sure: "Você vai baixar Purna-Lens.zip", sureLine: `${MB}, de github.com/harshbhx/purna. É um projeto do Lens Studio: scripts em TypeScript, modelos 3D e sons. Sem apps e sem instaladores. Seu navegador pode pedir confirmação.`, sureGo: "Baixar Purna-Lens.zip", cancel: "Cancelar",
     other: "O Lens Studio roda em Mac ou Windows", otherLine: "Neste aparelho, experimente o mesmo motor no navegador.", tryBrowser: "Experimentar no navegador",
-    notDevice: "O Purna é uma ferramenta de prática, não um dispositivo médico.",
   },
   hi: {
     title: "पूर्ण को Lens Studio में खोलें", lede: "एक कमांड से Lens डाउनलोड होकर Lens Studio में खुल जाता है। चश्मे की ज़रूरत नहीं: Preview दबाइए, पूरा सेशन चल जाएगा।",
@@ -140,7 +131,6 @@ const S: Record<Lang, T> = {
     manual: "टर्मिनल नहीं चलाना चाहते?", manualLine: "प्रोजेक्ट ख़ुद डाउनलोड करें, अनज़िप करें, और purna.esproj को Lens Studio 5.25 या नए में खोलें।", manualButton: "zip डाउनलोड करें",
     sure: "आप Purna-Lens.zip डाउनलोड करने वाले हैं", sureLine: `${MB}, github.com/harshbhx/purna से। यह एक Lens Studio प्रोजेक्ट है: TypeScript स्क्रिप्ट, 3D मॉडल और आवाज़ें। कोई ऐप या इंस्टॉलर नहीं। आपका ब्राउज़र पुष्टि माँग सकता है।`, sureGo: "Purna-Lens.zip डाउनलोड करें", cancel: "रद्द करें",
     other: "Lens Studio, Mac या Windows पर चलता है", otherLine: "इस डिवाइस पर, वही इंजन अपने ब्राउज़र में आज़माएँ।", tryBrowser: "ब्राउज़र में आज़माएँ",
-    notDevice: "पूर्ण एक अभ्यास का साधन है, मेडिकल डिवाइस नहीं।",
   },
   gu: {
     title: "Purnaને Lens Studioમાં ખોલો", lede: "એક કમાન્ડથી Lens ડાઉનલોડ થઈને Lens Studioમાં ખૂલે છે. ચશ્માંની જરૂર નથી: Preview દબાવો, એટલે આખું સેશન ચાલે છે.",
@@ -160,25 +150,25 @@ const S: Record<Lang, T> = {
     manual: "ટર્મિનલ નથી વાપરવું?", manualLine: "પ્રોજેક્ટ જાતે ડાઉનલોડ કરો, અનઝિપ કરો, અને purna.esproj ફાઇલ Lens Studio 5.25 કે તેનાથી નવામાં ખોલો.", manualButton: "zip ડાઉનલોડ કરો",
     sure: "તમે Purna-Lens.zip ડાઉનલોડ કરવાના છો", sureLine: `${MB}, github.com/harshbhx/purna પરથી. આ Lens Studioનો પ્રોજેક્ટ છે: TypeScript સ્ક્રિપ્ટ, 3D મૉડલ અને અવાજ. કોઈ ઍપ કે ઇન્સ્ટૉલર નથી. તમારું બ્રાઉઝર ખાતરી કરવાનું પૂછી શકે.`, sureGo: "Purna-Lens.zip ડાઉનલોડ કરો", cancel: "રહેવા દો",
     other: "Lens Studio Mac કે Windows પર ચાલે છે", otherLine: "આ ડિવાઇસ પર, તેના બદલે તમારા બ્રાઉઝરમાં કરી જુઓ.", tryBrowser: "બ્રાઉઝરમાં કરી જુઓ",
-    notDevice: "Purna પ્રેક્ટિસનું સાધન છે, મેડિકલ ડિવાઇસ નથી.",
   },
 };
 
-function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {
+function Step({ n, title, wide = false, children }: { n: number; title: string; /** No longest line: what's in it has to stay whole. */ wide?: boolean; children: ReactNode }) {
   return (
-    <li className="grid grid-cols-[2.25rem_1fr] gap-3">
-      <span aria-hidden="true" className="mt-0.5 inline-flex size-9 items-center justify-center rounded-full bg-[color-mix(in_oklch,var(--glow)_45%,transparent)] font-semibold">{n}</span>
+    <li className="grid gap-x-7 gap-y-4 border-t-2 border-border py-9 first:border-t-0 first:pt-0 last:pb-0 md:grid-cols-[52px_minmax(0,1fr)] md:py-11">
+      <span aria-hidden="true" className="display grid size-[52px] place-items-center rounded-full bg-marigold text-[25px] text-[#2a1140]">{n}</span>
       <div className="min-w-0">
-        <h2 className="m-0 text-[20px] leading-snug font-semibold">{title}</h2>
-        <div className="mt-2 text-[17px] leading-relaxed text-muted-foreground">{children}</div>
+        <h2 className="display m-0 max-w-[30ch] text-[clamp(26px,2.6vw,36px)] leading-[1.1] text-balance">{title}</h2>
+        <div className={cn("mt-5 text-[18px] leading-[1.5] text-night-muted md:text-[19px]", !wide && "max-w-[66ch]")}>{children}</div>
       </div>
     </li>
   );
 }
 
+const NAME: Record<"mac" | "win", string> = { mac: "macOS", win: "Windows" };
+
 export function Install() {
-  const { lang } = useSite();
-  const t = S[lang];
+  const { lang } = useSite(), t = S[lang];
   const [os, setOs] = useState<Os>("mac");
   useEffect(() => setOs(detectOs()), []);
   const [copied, setCopied] = useState(false);
@@ -190,79 +180,54 @@ export function Install() {
   };
 
   return (
-    <div className="relative flex min-h-dvh flex-col bg-background">
-      <SkipLink />
-      <TellEveryone lang="en" />
-      <SiteHeader />
-      <main id="main" tabIndex={-1} lang={lang} className="relative mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-4 py-10 outline-none sm:px-5 md:py-14">
-        <div>
-          <h1 className="display m-0 text-[38px] leading-[1.04] font-semibold text-balance md:text-[52px]">{t.title}</h1>
-          <p className="m-0 mt-3 max-w-[60ch] text-[18px] leading-relaxed text-muted-foreground">{t.lede}</p>
-        </div>
-
-        <div role="radiogroup" aria-label={t.detected(t.osName[os])} className="inline-flex w-fit flex-wrap gap-1 rounded-full border border-border bg-card p-1">
-          {(["mac", "win", "other"] as const).map((o) => {
-            const Icon = o === "mac" ? Apple : o === "win" ? Laptop : MonitorSmartphone;
-            return (
-              <button key={o} type="button" role="radio" aria-checked={os === o} onClick={() => setOs(o)}
-                className={cn("inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-[15px] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none", os === o ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground")}>
-                <Icon className="size-4" aria-hidden="true" />{o === "mac" ? "macOS" : o === "win" ? "Windows" : t.osName.other}
-              </button>
-            );
-          })}
-        </div>
-
-        {desk ? (
-          <Card className="shadow-[var(--raise)]">
-            <CardContent className="pt-6">
-              <ol role="list" className="m-0 flex list-none flex-col gap-8 p-0">
-                <Step n={1} title={t.before}>
-                  <ul className="m-0 flex flex-col gap-2 pl-5 [&_code]:rounded [&_code]:bg-muted [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:text-[0.9em] [&_code]:text-foreground">
-                    {t.does(desk).map((d, i) => <li key={i}>{d}</li>)}
-                  </ul>
-                  <a href={SCRIPT[desk]} className="mt-3 inline-flex items-center gap-1.5 text-[16px]"><FileCode2 className="size-4" aria-hidden="true" />{t.readScript}</a>
-                </Step>
-                <Step n={2} title={t.run(desk)}>
-                  <div className="mt-1 flex flex-col gap-2 sm:flex-row sm:items-stretch">
-                    <code translate="no" className="block min-w-0 flex-1 overflow-x-auto rounded-xl border border-border bg-[oklch(0.17_0.02_60)] px-4 py-3 font-mono text-[14px] break-all whitespace-pre-wrap text-[oklch(0.93_0.03_80)] select-all">{CMD[desk]}</code>
-                    <Button type="button" onClick={copy} className="shrink-0" aria-live="polite">
-                      {copied ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}{copied ? t.copied : t.copy}
-                    </Button>
-                  </div>
-                </Step>
-                <Step n={3} title={t.then}><p className="m-0">{t.thenLine}</p></Step>
-              </ol>
-            </CardContent>
-          </Card>
-        ) : (
-          <Card className="shadow-[var(--raise)]">
-            <CardContent className="flex flex-col items-start gap-4 pt-6">
-              <h2 className="m-0 text-[22px] font-semibold">{t.other}</h2>
-              <p className="m-0 text-[17px] text-muted-foreground">{t.otherLine}</p>
-              <Button asChild><a href="/play" className="no-underline"><PlayIcon className="size-4" aria-hidden="true" />{t.tryBrowser}</a></Button>
-            </CardContent>
-          </Card>
-        )}
-
-        <section aria-labelledby="manual" className="flex flex-col gap-3">
-          <h2 id="manual" className="m-0 text-[20px] font-semibold">{t.manual}</h2>
-          <p className="m-0 text-[17px] text-muted-foreground">{t.manualLine}</p>
-          {!sure ? (
-            <Button type="button" variant="outline" className="w-fit" onClick={() => setSure(true)}><Download className="size-4" aria-hidden="true" />{t.manualButton}</Button>
-          ) : (
-            <Alert role="alertdialog" aria-labelledby="sure-t" className="flex flex-col gap-3">
-              <p id="sure-t" className="m-0 text-[17px] font-semibold">{t.sure}</p>
-              <p className="m-0 text-[16px] text-muted-foreground">{t.sureLine}</p>
-              <div className="flex flex-wrap gap-2">
-                <Button asChild><a href={ZIP} className="no-underline" onClick={() => setSure(false)}><Download className="size-4" aria-hidden="true" />{t.sureGo}</a></Button>
-                <Button type="button" variant="ghost" onClick={() => setSure(false)}>{t.cancel}</Button>
+    <SiteFrame plain>
+      <PageHead h={t.title} lede={t.lede} picture={<Still src="devices/specs" alt="" width={1400} height={933} eager className="rounded-3xl md:rounded-[48px]" />}>
+        <fieldset className="m-0 min-w-0 border-0 p-0">
+          <legend className="sr-only">{t.detected(t.osName[os])}</legend>
+          <div className="seg seg-big max-sm:grid! max-sm:w-full! max-sm:grid-cols-3">{(["mac", "win", "other"] as const).map((o) => <label key={o}><input type="radio" name="os" checked={os === o} onChange={() => setOs(o)} /><span className="max-sm:h-full max-sm:justify-center max-sm:px-2! max-sm:text-center">{o === "other" ? <b className="inline-block font-[inherit] first-letter:uppercase">{t.osName.other}</b> : NAME[o]}</span></label>)}</div>
+        </fieldset>
+      </PageHead>
+      {desk ? (
+        <Panel on="night">
+          <ol className="m-0 list-none p-0">
+            <Step n={1} title={t.before}>
+              <ul className="m-0 flex list-disc flex-col gap-3 pl-5 marker:text-marigold [&_code]:rounded-md [&_code]:bg-night-raised [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:text-[.92em] [&_code]:text-white">{t.does(desk).map((d, i) => <li key={i}>{d}</li>)}</ul>
+              <p className="m-0 mt-6"><a href={SCRIPT[desk]}>{t.readScript}</a></p>
+            </Step>
+            <Step n={2} title={t.run(desk)} wide>
+              <div className="flex flex-col gap-3 md:flex-row md:items-center">
+                <code translate="no" className="block min-w-0 rounded-2xl bg-night-raised px-5 py-4 font-mono text-[17px] leading-normal wrap-anywhere text-white select-all">{CMD[desk]}</code>
+                <Button type="button" size="lg" onClick={copy} className="shrink-0 max-md:self-start" aria-live="polite">{copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}{copied ? t.copied : t.copy}</Button>
               </div>
-            </Alert>
-          )}
-        </section>
-        <p className="m-0 text-[15px] text-muted-foreground">{t.notDevice}</p>
-      </main>
-      <SiteFooter plain />
-    </div>
+            </Step>
+            <Step n={3} title={t.then}><p className="m-0">{t.thenLine}</p></Step>
+          </ol>
+        </Panel>
+      ) : (
+        <Panel on="night" labelledBy="other-h">
+          <H2 id="other-h">{t.other}</H2>
+          <Lede className="mt-5">{t.otherLine}</Lede>
+          <Button asChild size="xl" className="mt-8"><a href="/play">{t.tryBrowser}</a></Button>
+        </Panel>
+      )}
+      <Section labelledBy="manual">
+        <div className="grid gap-x-16 gap-y-7 lg:grid-cols-[1fr_1.2fr]">
+          <h2 id="manual" className="display m-0 max-w-[16ch] text-[clamp(32px,3.7vw,50px)] leading-[1.04] text-balance">{t.manual}</h2>
+          <div>
+            <p className="m-0 max-w-[56ch] text-[19px]">{t.manualLine}</p>
+            {!sure ? <Button type="button" size="lg" variant="outline" className="mt-6" onClick={() => setSure(true)}>{t.manualButton}</Button> : (
+              <div role="alertdialog" aria-labelledby="sure-t" aria-describedby="sure-b" className="on-petal mt-6 rounded-3xl p-6 md:p-8">
+                <p id="sure-t" className="display m-0 text-[24px] leading-[1.12]">{t.sure}</p>
+                <p id="sure-b" className="m-0 mt-3 max-w-[60ch] text-[18px]">{t.sureLine}</p>
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <Button asChild size="lg"><a href={ZIP} onClick={() => setSure(false)}>{t.sureGo}</a></Button>
+                  <Button type="button" size="lg" variant="ghost" onClick={() => setSure(false)}>{t.cancel}</Button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </Section>
+    </SiteFrame>
   );
 }
