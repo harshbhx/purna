@@ -14,13 +14,20 @@ export interface PlayText {
   table: string; whole: string; done: string; broken: (s: Side) => string;
   /** What to look for, for each thing that can stand on the table. */
   h: Record<Theme, string>; lede: string; ledeOther: string;
-  /** The dock that changes what's on the table, and the side the round is about. */
-  onTable: string; sideH: string; left: string; right: string;
+  /** The dock that changes what's on the table, and the side the round is about: a question for anyone who's there, the
+   *  person, whoever helps, or someone only trying it out. `sideB`: for whoever doesn't know. */
+  onTable: string; sideH: string; sideB: string; left: string; right: string;
   start: string; starting: string; sound: (s: Side) => string; care: string; careLink: string; settings: string;
   /** Before a round the therapist chose, and the way back to the usual one. */
   chosen: (level: string, seconds: number) => string; usual: string;
   ask: string; no: string; yes: string; skip: string;
-  first: string; firstOther: string; lookL: string; lookR: string; pause: string; paused: string; pausedB: string; on: string; finish: string; rest: string;
+  first: string; firstOther: string; lookL: string; lookR: string; pause: string; paused: string; pausedB: string; on: string;
+  /** The rule again, on the pause: `h`, and then this, for lamps and for anything else. Never where to look: that's a hint. */
+  leave: string; leaveOther: string; rest: string;
+  /** Ending a round: during it, in the word a headset has (lib/xr-text), and from its pause. */
+  end: string; finish: string;
+  /** Said once when the time for a round is up, before anything is asked: it stops while they may still be looking. */
+  ended: string;
   bell: (s: Side) => string; bellAhead: string; light: (s: Side) => string;
   /** Turning the view with the head, through the camera: the switch, what it does, and what's happening. `first`: the round's
    *  opening line when the head turns the view. */
@@ -28,6 +35,8 @@ export interface PlayText {
   feelH: string; fine: string; tired: string; dizzy: string; fineB: string; tiredB: string; dizzyB: string;
   see: string;
   result: (l: number, lt: number, r: number, rt: number) => string; all: string; none: string; simple: (n: number, all: boolean) => string;
+  /** Under the round's flower: what a petal is, and a dashed one. */
+  petals: string; dashed: string;
   /** Reading aloud: the button that reads the page out, the same button while it's reading, and the switch for the whole round.
    *  Then two lines that are only ever heard: what one side came to, and a word of praise. */
   hear: string; hush: string; aloud: string; heard: (s: Side, n: number, of: number) => string; well: string;
@@ -39,7 +48,8 @@ export interface PlayText {
   /** A check (Core/Check.ts): the same kind of table every time and no bell, to lay one beside the last. `beside`: for whoever
    *  is sitting with them. `before`: what the last one came to; `alone`: when there wasn't one. */
   check: { h: string; lede: string; beside: string; start: string; asked: string; usual: string; first: string; done: string; before: (day: string, l: number, lt: number, r: number, rt: number) => string; chance: string; alone: string };
-  saveH: string; saveB: string; saveName: string; saveNamePh: string; save: string; saving: string; saveTo: (name: string) => string; saved: (name: string) => string; kept: (name: string) => string; open: string; saveFail: string;
+  /** Keeping it. `saveRound`: when nothing was found, and there's no flower to speak of. */
+  saveH: string; saveRound: string; saveB: string; saveName: string; saveNameEx: string; save: string; saving: string; saveTo: (name: string) => string; saved: (name: string) => string; kept: (name: string) => string; open: string; saveFail: string;
 }
 
 /** Words, one sentence at a time. */

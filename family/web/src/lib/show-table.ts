@@ -15,7 +15,9 @@ export function shapeNow(): keyof typeof SHOW {
   const wide = window.innerWidth / Math.max(1, window.innerHeight);
   return wide > 1 ? "wide" : wide > 5 / 8 ? "mid" : "tall";
 }
-export const SHOW_LIT: ReadonlySet<number> = new Set([1, 2, 3, 5]);
+/** The ones found already. One whole one is still waiting on every screen, on the left where there is one, so the picture says what
+ *  "find the whole ones" means: a found daisy is yellow, and the ones to look for are white. */
+export const SHOW_LIT: ReadonlySet<number> = new Set([1, 3, 5]);
 
 /** The first lesson: one whole, and one broken on each side, so the rule is "whole" and not "the one that isn't broken on
  *  the left". The whole one stands in the middle or toward the side they notice, so nobody is stuck before they know it. */

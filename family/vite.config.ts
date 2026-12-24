@@ -48,6 +48,7 @@ export default defineConfig({
         trust: resolve(web, "trust.html"),
         partners: resolve(web, "partners.html"),
         paper: resolve(web, "paper.html"),
+        testers: resolve(web, "testers.html"),
         family: resolve(web, "family.html"),
         doctor: resolve(web, "doctor.html"),
         join: resolve(web, "join.html"),

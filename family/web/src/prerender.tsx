@@ -22,6 +22,7 @@ import { Partners } from "@/pages/Partners";
 import { Pilot } from "@/pages/Pilot";
 import { Results } from "@/pages/Results";
 import { Science } from "@/pages/Science";
+import { Testers } from "@/pages/Testers";
 import { Therapists } from "@/pages/Therapists";
 import { Trust } from "@/pages/Trust";
 import { Updates } from "@/pages/Updates";
@@ -29,7 +30,7 @@ import { Updates } from "@/pages/Updates";
 const PAGES: Record<string, ReactNode> = {
   "index.html": <Home />, "for-families.html": <Families />, "for-therapists.html": <Therapists />, "science.html": <Science />, "devices.html": <Devices />,
   "about.html": <About />, "updates.html": <Updates />, "brand.html": <Brand />, "404.html": <NotFound />, "offline.html": <Offline />,
-  "results.html": <Results />, "pilot.html": <Pilot />, "trust.html": <Trust />, "partners.html": <Partners />, "paper.html": <Paper />,
+  "results.html": <Results />, "pilot.html": <Pilot />, "trust.html": <Trust />, "partners.html": <Partners />, "paper.html": <Paper />, "testers.html": <Testers />,
   "guides.html": <Guides />, "docs.html": <Docs />,
 };
 const html = (page: ReactNode) => renderToString(<StrictMode><SiteProvider><Safe>{page}</Safe></SiteProvider></StrictMode>);

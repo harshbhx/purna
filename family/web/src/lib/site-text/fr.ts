@@ -125,7 +125,7 @@ export const fr: SiteText = {
     links: {
       start: "Commencer une séance", devices: "Appareils", families: "Pour les familles", therapists: "Pour les thérapeutes", code: "Ouvrir votre page", guides: "Nos guides", science: "La science", help: "Centre d’aide", carers: "Guide des aidants", safety: "Consignes de sécurité",
       about: "À propos", brand: "Marque et presse", updates: "Nouveautés", contact: "Contact", source: "Code source", privacy: "Confidentialité", terms: "Conditions", security: "Sécurité des données", access: "Accessibilité",
-      results: "Résultats des tests", pilot: "Le premier essai pilote", partners: "Partenaires et financeurs", trust: "Confiance", paper: "S’entraîner sur papier",
+      results: "Résultats des tests", pilot: "Le premier essai pilote", partners: "Partenaires et financeurs", trust: "Confiance", paper: "S’entraîner sur papier", testers: "Aidez-nous à l’essayer",
     },
   },
   missing: {
@@ -135,10 +135,12 @@ export const fr: SiteText = {
   offline: { h: "Pas d’internet pour l’instant.", lede: "Une séance marche quand même. Quand vous appuyez sur Enregistrer, elle attend sur cet appareil et part dès que la connexion revient.", again: "Réessayer" },
   broken: { h: "Quelque chose s’est mal passé.", b: "Ouvrez la page à nouveau. Rien de ce qui était enregistré n’est perdu." },
   code: {
-    h: "Ouvrez la page de votre famille", lede: "Après la première séance, le casque ou les lunettes affichent un code comme PETAL-7K3P. Tapez-le ici une fois, et chaque séance apparaîtra sur votre page.",
-    code: "Code", name: "Comment l’appelez-vous ?", namePh: "Papa", open: "Ouvrir la page", opening: "Ouverture…",
+    h: "Ouvrez la page de votre famille", lede: "Il y a deux façons d’entrer. Une seule suffit, et une seule fois.",
+    inviteH: "Avec une invitation", inviteB: (family, show) => `Sur un téléphone qui a déjà la page, ouvrez-la et appuyez sur « ${family} », puis sur « ${show} ». Ouvrez le lien ici, ou visez le code carré avec l’appareil photo de ce téléphone.`,
+    codeH: "Avec un code du casque ou des lunettes", codeB: "Il s’affiche après la première séance. Il ressemble à PETAL-7K3P.",
+    code: "Code", name: "Comment l’appelez-vous ?", nameEx: "Par exemple : Papa", open: "Ouvrir la page", opening: "Ouverture…",
     errCode: "Tapez d’abord le code. Il ressemble à PETAL-7K3P.", errName: "Écrivez comment vous l’appelez, par exemple Papa ou Maria.",
-    example: "Voir d’abord un exemple", noCode: "Vous vous entraînez sur ce téléphone ou cet ordinateur ? Pas besoin de code. Faites une séance, puis enregistrez-la.", play: "Commencer une séance",
+    example: "Voir d’abord un exemple", noCode: "Pas encore de page ? Faites une séance ici, puis enregistrez-la. C’est ce qui crée la page.", play: "Commencer une séance",
   },
   families: {
     h: "Ce n’est pas contre vous.",

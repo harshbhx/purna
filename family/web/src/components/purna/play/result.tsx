@@ -1,6 +1,6 @@
-// What a round came to, in the order people want it: the flower, one sentence, keeping it, then the search on the table
-// and every number folded away. The person who played sees the flower first, in the middle; the rest is for whoever is
-// sitting with them.
+// What a round came to, in the order people want it: the flower, one sentence, another round (with what stands on the table
+// a tap away), keeping it, then the search on the table and every number folded away. On a phone the first screen holds
+// everything down to "Another round". The person who played sees the flower first; the rest is for whoever sits with them.
 import { ChevronRight, Play as PlayIcon, RotateCcw, Send, Stethoscope } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { RoundFlower } from "@/components/brand/round-flower";
@@ -19,10 +19,12 @@ import type { SessionCard, SessionJson } from "@/lib/types";
 import type { Comfort } from "../../../../../../Assets/Scripts/Core/PurnaTypes";
 import { SaveCard } from "./save-card";
 
-export function Result({ session, comfort, step, lang, known, calm, onAgain, checkBefore, table, replay, missed, note, also, alsoSays }: {
+export function Result({ session, comfort, step, lang, known, calm, onAgain, things, checkBefore, table, replay, missed, note, also, alsoSays }: {
   session: SessionJson; comfort: Comfort | null; step: "more" | "fewer" | null; lang: Lang;
   /** The name on the family page this device has. */
   known?: string; calm: boolean; onAgain: () => void;
+  /** What the next round's table can hold, to choose from. */
+  things?: ReactNode;
   /** After a check: the one before it, null when there wasn't one. */
   checkBefore?: SessionCard | null;
   /** The search, drawn on the table; none when the therapist asked for one plain line. `replay` plays it back. */
@@ -32,13 +34,19 @@ export function Result({ session, comfort, step, lang, known, calm, onAgain, che
 }) {
   const t = PLAY[lang], n = session.near, right = session.settings.side === "R";
   const simple = session.settings.feedback === "simple", petals = flowerOf(session), sentence = sentenceOf(t, session);
+  // Nothing found has no flower to keep or send. Stopped by themselves, there's nothing to keep either, except on a page they
+  // already have, where a therapist may want to know.
+  const none = n.leftHits + n.rightHits === 0, keeps = !none || !!known || n.endedBy !== "finish";
   const [sent, setSent] = useState(false);
   const share = async () => { setSent((await shareFlower(petals, sentence, fmtDate(session.startedAt, { weekday: "long", day: "numeric", month: "long" }, lang), t.shareLine(known ?? null))) === "saved"); };
   return (
     <div id="play-result" className="flex flex-col gap-16 md:gap-24">
-      <section aria-labelledby="result-h" className="grid items-center gap-x-16 gap-y-10 lg:grid-cols-[1.08fr_1fr]">
+      <section aria-labelledby="result-h" className="grid items-center gap-x-16 gap-y-7 lg:grid-cols-[1.08fr_1fr]">
+        <div className="flex flex-col items-center gap-4 lg:gap-6">
         <RoundFlower petals={petals} left={[n.leftHits, n.leftTotal]} right={[n.rightHits, n.rightTotal]} label={sentence} blooms={!calm}
-          words={{ left: t.left, right: t.right, of: STRINGS[lang].ofN }} className="mx-auto w-full max-w-[500px]" />
+          words={{ left: t.left, right: t.right, of: STRINGS[lang].ofN }} className="w-full max-w-[330px] lg:max-w-[500px] [&_svg]:mx-auto [&_svg]:max-w-[36svh] lg:[&_svg]:max-w-none" />
+        <p id="petals-say" className="m-0 max-w-[34ch] text-center text-[17px] leading-snug text-balance text-night-muted lg:max-w-none">{t.petals}{petals.some((p) => !p.found) && ` ${t.dashed}`}</p>
+        </div>
         <div className="flex flex-col items-start gap-5">
           <h1 id="result-h" tabIndex={-1} className="display m-0 text-[clamp(34px,4.1vw,56px)] leading-[1.05] text-balance outline-none">
             {simple ? <span id="play-simple">{sentence}</span> : sentence}
@@ -53,11 +61,10 @@ export function Result({ session, comfort, step, lang, known, calm, onAgain, che
           {comfort === "dizzy" && <Alert variant="danger">{t.dizzyB}</Alert>}
           {readActive() >= 600 && comfort !== "dizzy" && <Alert id="break-due">{t.rest}</Alert>}
           {note}
-          <SaveCard key={session.sessionId} session={session} t={t} known={known} also={also} alsoSays={alsoSays} />
-          <div className="flex flex-wrap gap-3">
-            {comfort !== "dizzy" && <Button id="play-again" size="lg" variant="night" onClick={onAgain}><RotateCcw />{checkBefore !== undefined ? t.check.usual : t.again}</Button>}
-            <Button id="play-share" size="lg" variant="night" onClick={() => void share()}><Send />{t.share}</Button>
-          </div>
+          {comfort !== "dizzy" && <Button id="play-again" size="xl" variant="night" onClick={onAgain}><RotateCcw className="!size-5" />{checkBefore !== undefined ? t.check.usual : t.again}</Button>}
+          {comfort !== "dizzy" && things}
+          {keeps && <SaveCard key={session.sessionId} session={session} t={t} h={none ? t.saveRound : undefined} known={known} also={also} alsoSays={alsoSays} />}
+          {!none && <Button id="play-share" size="lg" variant="night" onClick={() => void share()}><Send />{t.share}</Button>}
           <p role="status" className="m-0 text-[16px] text-night-muted empty:hidden">{sent && t.shared}</p>
         </div>
       </section>

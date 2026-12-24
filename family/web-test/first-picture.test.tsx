@@ -31,7 +31,8 @@ describe("the first picture of the table", () => {
       expect(items.filter((i) => i.kind === "chipped")).toHaveLength(1);
       expect(items.some((i) => i.kind === "whole" && !SHOW_LIT.has(i.id))).toBe(true);
     }
-    expect(SHOW.tall.every((i) => SHOW_LIT.has(i.id))).toBe(true);
+    // A phone has room for three: two found, and one like the ones to look for.
+    expect(SHOW.tall.map((i) => [i.kind, SHOW_LIT.has(i.id)].join())).toEqual(["whole,true", "whole,false", "whole,true"]);
   });
   it("isn't kept for a round without the internet, where the live table is already on the device", () => {
     expect(readFileSync("scripts/offline.ts", "utf8")).toContain('!f.startsWith("show-")');

@@ -48,7 +48,7 @@ export interface SiteText {
     links: {
       start: string; devices: string; families: string; therapists: string; code: string; guides: string; science: string; help: string; carers: string; safety: string;
       about: string; brand: string; updates: string; contact: string; source: string; privacy: string; terms: string; security: string; access: string;
-      results: string; pilot: string; partners: string; trust: string; paper: string;
+      results: string; pilot: string; partners: string; trust: string; paper: string; testers: string;
     };
   };
   missing: { h: string; lede: string; home: string; link: string };
@@ -56,7 +56,9 @@ export interface SiteText {
   offline: { h: string; lede: string; again: string };
   /** In place of a page that went wrong. */
   broken: { h: string; b: string };
-  code: { h: string; lede: string; code: string; name: string; namePh: string; open: string; opening: string; errCode: string; errName: string; example: string; noCode: string; play: string };
+  /** Opening the family's page on another device. `inviteB` names the tab and the button that show the invite, in the words that
+   *  page has for them. `noCode`: for a family that hasn't got a page. */
+  code: { h: string; lede: string; inviteH: string; inviteB: (family: string, show: string) => string; codeH: string; codeB: string; code: string; name: string; nameEx: string; open: string; opening: string; errCode: string; errName: string; example: string; noCode: string; play: string };
   families: {
     h: string; lede: string; start: string; example: string;
     helpH: string; helpB: string; helpSource: string; help: { t: string; b: string }[];

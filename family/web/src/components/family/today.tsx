@@ -98,6 +98,8 @@ function Latest({ c, className }: { c: SessionCard; className?: string }) {
         <span className="when text-[17px] text-muted-foreground">{fmtWhen(c.startedAt, lang)}</span>
       </div>
       <RoundFlower petals={petals} left={[c.leftHits, c.leftTotal]} right={[c.rightHits, c.rightTotal]} words={{ left: t.left, right: t.right, of: t.ofN }} label={foundWords(c, lang)} ground="page" className="latest-round mx-auto w-full max-w-[264px] sm:max-w-[300px] [&_.display]:text-[30px]" />
+      {/* The week's flower stands beside it, and its petals are days: so each says what a petal is. */}
+      <p id="latest-petals" className="m-0 text-center text-[17px] leading-snug text-balance text-muted-foreground">{t.petals}{petals.some((p) => !p.found) && ` ${t.dashed}`}</p>
       <div className="flex flex-col items-start gap-4">
         <p className="line display m-0 text-[clamp(25px,2.3vw,31px)] leading-[1.12] font-bold text-balance">{foundWords(c, lang)}</p>
         <div className="flex w-full flex-wrap items-center justify-between gap-3">
