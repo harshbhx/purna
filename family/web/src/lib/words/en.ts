@@ -237,6 +237,7 @@ export const PLAY_EN: PlayText = {
   saveH: "Keep this flower", saveRound: "Keep this round", saveB: "Make a private page for the whole family. Every round is saved there, on any phone, and you don’t need an account.", saveName: "What does the family call you?", saveNameEx: "For example, Dad", save: "Save it on a new page", saving: "Saving…",
   saveTo: (n) => `Save it on ${n}’s page`, saved: (n) => `It’s on ${n}’s page.`, kept: (n) => (n ? `Kept on this device for now. It goes to ${n}’s page when you’re back online.` : "Kept on this device for now. It goes to the family’s page when you’re back online."), open: "Open the page", saveFail: "That didn’t save. Check your connection and try again.",
   only: "Only on this device", onlyB: "Make a page on this device alone. Nothing is sent, nobody can open it anywhere else, and if this browser is cleared, it’s gone.", onlyNo: "This browser won’t keep anything. Open Purna in an ordinary window, or switch off “Only on this device”.",
+  goes: "It goes to Purna’s server, maybe in another country. Save it only if whoever played agrees.", goesMore: "Privacy",
 };
 
 /** Watching a round along. */

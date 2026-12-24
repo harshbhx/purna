@@ -113,7 +113,7 @@ export const es: SiteText = {
       { q: "Tiene una mano débil. ¿Puede hacerlo?", a: "Sí, basta con una mano. Y con “Look to pick” (elegir con la mirada), en Ajustes, solo hay que detenerse un momento sobre una cosa para elegirla: sin tocar y sin juntar los dedos." },
       { q: "Le cuesta leer o hablar. ¿Es un problema?", a: "No. En una ronda no hace falta leer ni hablar: solo hay cosas enteras, cosas rotas y una campana. Los resultados se pueden leer después, con calma y en compañía." },
       { q: "Se le escapa el lado derecho, no el izquierdo.", a: "Purna sirve para los dos. Elige el lado en Ajustes, y todo se da la vuelta: la campana, la luz y los resultados." },
-      { q: "¿Quién puede ver los resultados?", a: "Solo tú, hasta que los compartas. No recogemos caras, fotos ni ubicaciones, y un botón lo borra todo." },
+      { q: "¿Quién puede ver los resultados?", a: "Solo tú, hasta que pulses Guardar. Después están en el servidor de Purna, para ti y para quien reciba tu enlace. No recogemos caras, fotos ni ubicaciones, y un botón lo borra todo." },
     ],
   },
   close: { h: "Siéntate a su lado. Empieza con una ronda.", b: "Dura un par de minutos y no cuesta nada." },

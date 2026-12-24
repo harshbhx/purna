@@ -54,7 +54,7 @@ describe("The page itself", () => {
     for (let i = 0; i < 103; i++) answer("POST", "/doctor/notes", { text: `Note ${i}` });
     localStorage.setItem(PAGE, JSON.stringify({ ...JSON.parse(localStorage.getItem(PAGE)!), noticed: { [today]: ["pills"], "2025-02-03": ["person"] } }));
     const all = answer("GET", "/me/all", null) as Me, sizes = (x: Me | DoctorData) => [x.sessions.length, x.total, x.notes.length, x.noticed!.map((d) => d.day)];
-    expect([LISTED.rounds, LISTED.notes]).toEqual([200, 100]);
+    expect(LISTED).toEqual({ rounds: 200, notes: 100, days: 90 });
     expect([me(), doctor(), all].map(sizes)).toEqual([[200, 205, 100, [today]], [200, 205, 100, [today]], [205, 205, 103, [today, "2025-02-03"]]]);
     expect(all.sessions.slice(0, 200)).toEqual(me().sessions);
     expect([me().sessions[0].id, all.sessions[204].id]).toEqual(["s_many_204", "s_many_0"]);
@@ -146,8 +146,10 @@ describe("The card that saves a round", () => {
   it("says what the switch means, makes the page here, and puts the next round on it", async () => {
     const first = render(<SaveCard session={rounds[1]} t={t} />);
     expect(screen.getByText(t.saveB)).toBeTruthy();
+    expect(document.getElementById("save-goes")!.textContent).toContain("It goes to Purna’s server");
     fireEvent.click(screen.getByRole("switch", { name: "Only on this device" }));
     expect(screen.queryByText(t.saveB)).toBeNull();
+    expect(document.getElementById("save-goes")).toBeNull();        // now it goes nowhere
     expect(screen.getByText(t.onlyB).closest("[aria-live]")!.getAttribute("aria-live")).toBe("polite");
     fireEvent.change(screen.getByLabelText(t.saveName), { target: { value: "Nani" } });
     fireEvent.click(document.getElementById("save-go")!);
@@ -157,7 +159,7 @@ describe("The card that saves a round", () => {
 
     render(<SaveCard session={rounds[0]} t={t} />);
     await waitFor(() => expect(document.getElementById("save-go")!.textContent).toBe("Save it on Nani’s page"));
-    expect(screen.queryByRole("switch")).toBeNull();
+    expect([screen.queryByRole("switch"), document.getElementById("save-goes")]).toEqual([null, null]);
     fireEvent.click(document.getElementById("save-go")!);
     expect(await screen.findByText("It’s on Nani’s page.")).toBeTruthy();
     expect(me().sessions).toHaveLength(2);

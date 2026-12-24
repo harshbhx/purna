@@ -48,6 +48,8 @@ export interface PlayText {
   saveH: string; saveRound: string; saveB: string; saveName: string; saveNameEx: string; save: string; saving: string; saveTo: (name: string) => string; saved: (name: string) => string; kept: (name: string) => string; open: string; saveFail: string;
   /** The switch that keeps the page on this device, what that means, and what to say when this browser keeps nothing. */
   only: string; onlyB: string; onlyNo: string;
+  /** What Save does, and on what condition, for as long as pressing it would send anything. `goesMore`: the link to the privacy page. */
+  goes: string; goesMore: string;
 }
 
 /** Words, one sentence at a time. */

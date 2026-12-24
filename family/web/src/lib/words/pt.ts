@@ -258,6 +258,7 @@ export const play: PlayText = {
   saveH: "Guarde esta flor", saveRound: "Guarde esta rodada", saveB: "Crie uma página privada para a família toda. Todas as rodadas ficam salvas lá, ela abre em qualquer celular e não precisa de conta.", saveName: "Como a família chama você?", saveNameEx: "Por exemplo, Pai", save: "Salvar e criar nossa página", saving: "Salvando…",
   saveTo: (n) => `Salvar na página de ${n}`, saved: (n) => `Já está na página de ${n}.`, kept: (n) => (n ? `Por enquanto, fica neste aparelho. Vai para a página de ${n} quando a conexão voltar.` : "Por enquanto, fica neste aparelho. Vai para a página da família quando a conexão voltar."), open: "Abrir a página", saveFail: "Não foi salvo. Confira sua conexão e tente de novo.",
   only: "Só neste aparelho", onlyB: "Crie uma página só neste aparelho. Nada é enviado, ninguém consegue abri-la em outro lugar e, se os dados deste navegador forem apagados, ela se perde.", onlyNo: "Este navegador não guarda nada. Abra o Purna em uma janela comum ou desative “Só neste aparelho”.",
+  goes: "Vai para o servidor do Purna, que pode ficar em outro país. Salve só se quem jogou concordar.", goesMore: "Privacidade",
 };
 
 /** Acompanhar uma rodada ao vivo. */

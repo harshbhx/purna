@@ -500,6 +500,10 @@ describe("Save", () => {
     });
     render(<SaveCard session={demo[0]} t={PLAY.en} />);
     expect(calls).toEqual([]);
+    // Before anything is sent it says where it goes, and on what condition. Reading more doesn't lose the round.
+    expect(document.getElementById("save-goes")!.textContent).toBe("It goes to Purna’s server, maybe in another country. Save it only if whoever played agrees. Privacy");
+    const more = screen.getByRole("link", { name: "Privacy" });
+    expect([more.getAttribute("href"), more.getAttribute("target")]).toEqual(["/docs/privacy", "_blank"]);
     fireEvent.change(screen.getByLabelText(PLAY.en.saveName), { target: { value: " Nani " } });
     fireEvent.submit(document.querySelector("#save form")!);
     await screen.findByText(PLAY.en.saved("Nani"));
@@ -517,7 +521,9 @@ describe("Save", () => {
       return path === "/me" ? answer(200, { patient: { name: "Nani" }, sessions: [], notes: [], shares: [] }) : answer(201, { sessionId: demo[0].sessionId });
     });
     render(<SaveCard session={demo[0]} t={PLAY.en} />);
-    fireEvent.click(await screen.findByRole("button", { name: PLAY.en.saveTo("Nani") }));
+    const save = await screen.findByRole("button", { name: PLAY.en.saveTo("Nani") });
+    expect(document.getElementById("save-goes")).toBeTruthy();      // this one is sent as well
+    fireEvent.click(save);
     await screen.findByText(PLAY.en.saved("Nani"));
     expect(calls).toEqual(["GET /me", "POST /me/import"]);
   });

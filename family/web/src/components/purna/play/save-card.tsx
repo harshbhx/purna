@@ -29,6 +29,7 @@ export function SaveCard({ session, t, h = t.saveH, known, also = [], alsoSays }
   const [saved, setSaved] = useState<string | null>(null);
   const [kept, setKept] = useState<string | null>(null), waiting = useUnsent();   // waiting on this device for the internet
   const coming = page.is === "none" ? pageToBe() : null;                          // a page that's made once there's internet again
+  const stays = only || getKey() === HERE || (page.is === "known" && !getKey());  // nothing is sent then
 
   async function look(): Promise<string | null> {
     try {
@@ -104,6 +105,8 @@ export function SaveCard({ session, t, h = t.saveH, known, also = [], alsoSays }
               <label className="-my-1 flex min-h-12 w-fit cursor-pointer items-center gap-3.5 text-[18px] font-semibold"><input id="save-only" type="checkbox" role="switch" checked={only} onChange={(e) => { setOnly(e.target.checked); setFailed(null); }} className="switch [--flame:#2a1140] checked:before:!bg-white" />{t.only}</label>
             </>
           )}
+          {/* The privacy page opens beside this one: the round is only in this tab until it's saved. */}
+          {!stays && <p id="save-goes" className="m-0 text-[16px] leading-snug">{t.goes} <a href="/docs/privacy" target="_blank" rel="noopener" className="font-semibold text-inherit underline underline-offset-3">{t.goesMore}</a></p>}
           {also.length > 0 && alsoSays && <p id="save-also" className="m-0 text-[18px] leading-normal">{alsoSays}</p>}
           <Button id="save-go" type="submit" size="lg" className="self-start" disabled={busy || page.is === "asking"}>
             {busy ? t.saving : coming ? t.saveTo(coming) : page.is === "known" ? t.saveTo(page.name) : page.is === "none" ? t.save : h}

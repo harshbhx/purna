@@ -113,7 +113,7 @@ export const en: SiteText = {
       { q: "One hand is weak. Can they still do it?", a: "Yes, one hand is enough. And with Look to pick, in Settings, resting on one for a moment picks it: no tap and no pinch." },
       { q: "They have trouble reading or speaking. Is that a problem?", a: "No. A round needs no reading and no talking: only whole ones, broken ones and a bell. You can read the results together afterwards." },
       { q: "They miss the right side, not the left.", a: "Purna works for both. Choose the side in Settings, and everything turns around: the bell, the light and the results." },
-      { q: "Who can see the results?", a: "Only you, until you share them. We don’t collect faces, photos or locations, and one button deletes everything." },
+      { q: "Who can see the results?", a: "Only you, until you press Save. After that they’re on Purna’s server, for you and anyone you send a link to. We don’t collect faces, photos or locations, and one button deletes everything." },
     ],
   },
   close: { h: "Sit down together. Start with one round.", b: "It takes a couple of minutes, and it costs nothing." },

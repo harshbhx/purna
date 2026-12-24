@@ -28,6 +28,15 @@ describe("one word for one thing", () => {
   it.each(LANGS.map((l) => l.code))("a round is finished in the same word on a screen and in a headset (%s)", (lang) => { expect(PLAY[lang].end).toBe(XR[lang].end); });
 });
 
+describe("where a saved round goes", () => {
+  it.each(LANGS.map((l) => l.code))("is on the card that saves it, in a few short rows on a small phone, and on the home page (%s)", async (lang) => {
+    const { goes, goesMore } = PLAY[lang];
+    expect(goes).toContain("Purna");
+    expect(`${goes} ${goesMore}`.length).toBeLessThan(135);
+    expect((await loadText(lang)).text.faq.list.map((x) => x.a).filter((a) => /Purna/.test(a) && /server|servidor|serveur|सर्वर|સર્વર/.test(a))).toHaveLength(1);
+  });
+});
+
 describe("choosing a language", () => {
   it("opens in English whatever the browser prefers, and puts that language next to it in the menu", () => {
     vi.spyOn(navigator, "languages", "get").mockReturnValue(["pt-BR", "en"]);

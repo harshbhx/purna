@@ -114,7 +114,7 @@ export const fr: SiteText = {
       { q: "Une main est faible. Est-ce possible quand même ?", a: "Oui, une seule main suffit. Et dans les réglages (en anglais), « Look to pick » permet de choisir en restant un instant sur un objet : sans toucher, sans pincer." },
       { q: "Lire ou parler est difficile. Est-ce un problème ?", a: "Non. Une séance ne demande ni de lire ni de parler : il y a ce qui est entier, ce qui est cassé, et une cloche. Vous lirez les résultats ensemble, après." },
       { q: "Et si c’est le côté droit qui est oublié ?", a: "Purna marche pour les deux côtés. Choisissez le bon dans les réglages, et tout s’inverse : la cloche, la lumière et les résultats." },
-      { q: "Qui peut voir les résultats ?", a: "Vous, et personne d’autre tant que vous ne les partagez pas. Nous n’enregistrons ni visages, ni photos, ni lieux, et un seul bouton efface tout." },
+      { q: "Qui peut voir les résultats ?", a: "Vous, et personne d’autre tant que vous n’appuyez pas sur Enregistrer. Ensuite, ils sont sur le serveur de Purna, pour vous et pour les personnes à qui vous envoyez un lien. Nous n’enregistrons ni visages, ni photos, ni lieux, et un seul bouton efface tout." },
     ],
   },
   close: { h: "Installez-vous ensemble. Commencez par une séance.", b: "Cela prend deux ou trois minutes, et c’est gratuit." },
