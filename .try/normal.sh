@@ -1,4 +1,3 @@
-# 4
-which convert > /dev/null || sudo apt-get install -y -q imagemagick > /dev/null 2>&1
-. .try/open.sh
-node scripts/droid/hands.mjs
+# 5
+cd "$GITHUB_WORKSPACE/family"
+npx vitest run -c vitest.web.config.ts web-test/hands.test.ts 2>&1 | tail -60

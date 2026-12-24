@@ -30,6 +30,58 @@
     awake.observe(document.getElementById("root"), { childList: true });
   }, true);
 
+  // A press that a phone's browser makes no click of, so that nothing at all would happen: a finger that stays for more than half a second,
+  // as a slow or a stiff one does; one that slides a little, as a shaking one does; and one beside a hand that rests on the glass. What it
+  // was on is pressed when it lifts. A drag stays a drag, a palm is no finger, and whatever the browser does make a click of is left to it.
+  var PRESS = "button,summary,label,[role=button],a[data-slot=button],input[type=checkbox],input[type=radio]";
+  var REST = 5000, SHAKES = 32, SCROLLS = 20, PALM = 60, fingers = {}, owed = [], late = null;      // ms, and the page's own points
+  function each(e, act) { for (var i = 0; i < e.changedTouches.length; i++) act(e.changedTouches[i]); }
+  function topOf(el) { return el.getBoundingClientRect().top; }
+  function press(o) {
+    owed.splice(owed.indexOf(o), 1);
+    if (!o.el.isConnected) return;
+    if (o.el.click) o.el.click();
+    else o.el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, clientX: o.x, clientY: o.y }));      // a drawn one
+    late = o.el;                                                    // should the browser's own click still come, it's the same press
+  }
+  addEventListener("touchstart", function (e) {
+    late = null;
+    each(e, function (t) {
+      var el = t.target.closest && t.target.closest(PRESS), palm = Math.max(t.radiusX || 0, t.radiusY || 0) > PALM;
+      fingers[t.identifier] = { el: palm ? null : el, x: t.clientX, y: t.clientY, at: Date.now(), far: 0, top: el ? topOf(el) : 0 };
+    });
+    if (e.touches.length > 1) for (var id in fingers) fingers[id].sure = true;
+  }, { capture: true, passive: true });
+  addEventListener("touchmove", function (e) {
+    each(e, function (t) { var f = fingers[t.identifier]; if (f) f.far = Math.max(f.far, Math.hypot(t.clientX - f.x, t.clientY - f.y)); });
+  }, { capture: true, passive: true });
+  addEventListener("touchcancel", function (e) { each(e, function (t) { delete fingers[t.identifier]; }); }, true);
+  addEventListener("contextmenu", function (e) {                    // Android has taken it for a long press: no click will come, and no menu over a button
+    for (var id in fingers) if (fingers[id].el && fingers[id].el.contains(e.target)) { fingers[id].sure = true; if (fingers[id].el.tagName === "A") e.preventDefault(); }
+  }, true);
+  addEventListener("touchend", function (e) {
+    each(e, function (t) {
+      var f = fingers[t.identifier], id, el = f && f.el, held, beside = false, on;
+      delete fingers[t.identifier];
+      if (!f) return;
+      // Whatever lay there before this finger came only rests there; and this one does, if another has come after it that presses something.
+      for (id in fingers) { if (fingers[id].at < f.at) fingers[id].el = null; else if (fingers[id].at > f.at && fingers[id].el) beside = true; }
+      held = Date.now() - f.at;
+      if (!el || !el.isConnected || beside || held > REST || (!f.sure && held < 300 && f.far < 6)) return;
+      if (f.far > (Math.abs(topOf(el) - f.top) > 2 ? SCROLLS : SHAKES)) return;
+      on = document.elementFromPoint(t.clientX, t.clientY);
+      if (!on || !el.contains(on)) return;
+      var o = { el: el, x: t.clientX, y: t.clientY };
+      owed.push(o);
+      o.wait = setTimeout(press, f.sure ? 0 : 350, o);              // the browser may still make a click of it
+    });
+  }, true);
+  addEventListener("click", function (e) {
+    if (!e.isTrusted) return;
+    if (late && late.contains(e.target)) { late = null; e.preventDefault(); e.stopImmediatePropagation(); return; }
+    owed.slice().forEach(function (o) { if (o.el.contains(e.target) || o.el.control === e.target) { clearTimeout(o.wait); owed.splice(owed.indexOf(o), 1); } });
+  }, true);
+
   // The page's own scripts didn't come: a weak line, or an update. An update reaches Cloudflare's servers one after the other, so
   // for half a minute one of them can have the new page and the next one not its scripts yet, and browsers remember "not there".
   // So the page is asked for again with everything it needs, past that memory, and once it's all here it opens anew by itself:
