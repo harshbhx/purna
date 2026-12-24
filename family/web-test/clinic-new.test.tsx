@@ -94,6 +94,28 @@ describe("after it", () => {
     expect(stored()).not.toContain("hers");
   });
 
+  it("takes back a press too soon on They have it while the page is open, because the key is the only one, and never after", async () => {
+    server();
+    getReady({ name: "Kamla", side: "L", agreed: true }, Date.now() - 10 * 60_000);
+    inTab(played("hers", 2));
+    at("#played");
+    const { unmount } = render(<Doctor />);
+    fireEvent.click(await screen.findByRole("button", { name: "Make Kamla’s page" }));
+    fireEvent.click(await screen.findByRole("button", { name: "They have it" }));
+    await screen.findByRole("heading", { name: "The family has Kamla’s page" });
+    expect(stored()).not.toContain(FAMILY);                                                  // nothing kept: only this page still knows it
+    fireEvent.click(screen.getByRole("button", { name: "Show it again" }));
+    expect(await screen.findByRole("img", { name: "The code that opens Kamla’s page" })).toBeTruthy();
+    expect(readPeople()[0].theirs).toBe(FAMILY);                                             // and a closed tab doesn't lose it either
+    fireEvent.click(screen.getByRole("button", { name: "They have it" }));
+    await screen.findByRole("heading", { name: "The family has Kamla’s page" });
+    unmount();
+    render(<Doctor />);
+    await screen.findByText(/^1 round/);
+    expect(screen.queryByRole("button", { name: "Show it again" })).toBeNull();
+    expect(document.body.innerHTML + stored()).not.toContain(FAMILY);
+  });
+
   it("goes on where the line dropped, instead of making a second page", async () => {
     const { calls, down } = server(["/me/shares"]);
     getReady({ name: "Kamla", side: "L", agreed: true }, Date.now() - 10 * 60_000);

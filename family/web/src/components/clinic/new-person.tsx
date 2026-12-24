@@ -154,3 +154,15 @@ export function HandOver({ name, familyKey, onDone }: { name: string; familyKey:
     </section>
   );
 }
+
+/** Just handed over. "They have it" ends the only key there is, and it stands right beside the square, so until this page is closed one
+ *  press too soon can be taken back. */
+export function HandedOver({ name, onAgain }: { name: string; onAgain: () => void }) {
+  useEffect(() => document.getElementById("handed-over-h")?.focus({ preventScroll: true }), []);
+  return (
+    <section id="handed-over" aria-labelledby="handed-over-h" className="no-print on-petal flex flex-wrap items-center justify-between gap-x-8 gap-y-4 rounded-[28px] p-5 sm:p-7">
+      <div className="min-w-0 flex-[1_1_280px]"><h2 id="handed-over-h" tabIndex={-1} className="display m-0 text-[25px] leading-tight outline-none">The family has {name}’s page</h2><p className="m-0 mt-1 text-[17px]">Isn’t it open on their phone yet? Until you close this page, you can show the square once more.</p></div>
+      <Button id="show-again" size="lg" variant="outline" onClick={onAgain}>Show it again</Button>
+    </section>
+  );
+}
