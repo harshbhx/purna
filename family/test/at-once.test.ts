@@ -1,0 +1,75 @@
+// Two things at the same moment, and answers that get lost on a weak line. Whatever comes of it has to be what would have come of one after
+// the other, and what was said has to be true: nothing lost, nothing twice, and never "something went wrong on our side".
+import { env, exports } from "cloudflare:workers";
+import { describe, expect, it } from "vitest";
+import { call, deviceId, during, paired, request, session } from "./helpers";
+
+type J = Record<string, any>;
+const body = async (r: Response) => (r.status === 204 ? null : ((await r.json()) as J));
+const row = (sql: string, ...b: string[]) => env.DB.prepare(sql).bind(...b).first<J>();
+/** Runs `one` with `other` in the middle of it, at every place there is, each time with a page of its own. `at`: just before that question. At
+ *  the first it's asked who this is, and nothing has been kept before the third. */
+async function everywhere<W>(world: () => Promise<W>, one: (w: W) => Request, other: (w: W) => Request, then: (w: W, a: Response, b: Response, where: string, at: number) => Promise<void>) {
+  let at = 0;
+  for (;;) {
+    const w = await world(), r = await during(++at, () => one(w), () => exports.default.fetch(other(w)));
+    if (!r) break;
+    await then(w, r.first, r.second, `before question ${at}`, at);
+  }
+  expect(at).toBeGreaterThan(2);
+}
+
+describe("a round that's sent while somebody types the glasses' code", () => {
+  const world = async () => { const dev = deviceId(); return { dev, code: (await body(await call("/api/v1/sessions", { body: { deviceId: dev, session: session() } })))!.pairCode as string, next: session() }; };
+  type W = Awaited<ReturnType<typeof world>>;
+  const send = (w: W) => request("/api/v1/sessions", { body: { deviceId: w.dev, session: w.next } }), type = (w: W) => request("/api/v1/pair", { body: { code: w.code, name: "Nani" } });
+  const isThere = async (w: W, sent: Response, typed: Response, where: string) => {
+    expect([sent.status, typed.status], where).toEqual([201, 200]);
+    const { familyKey } = (await body(typed))!, me = (await body(await call("/api/v1/me", { auth: familyKey })))!;
+    expect(me.sessions.map((c: J) => c.id), where).toContain(w.next.sessionId);
+  };
+  it("is on their page, wherever the two meet", async () => {
+    await everywhere(world, send, type, isThere);
+    await everywhere(world, type, send, (w, typed, sent, where) => isThere(w, sent, typed, where));
+  });
+  it("and one that was left on nobody's page by that, from before, gets there when it's sent again", async () => {
+    const { dev, key } = await paired(), s = session();
+    await call("/api/v1/sessions", { body: { deviceId: dev, session: s } });
+    await env.DB.prepare("UPDATE sessions SET patient_id = NULL WHERE id = ?").bind(s.sessionId).run();
+    expect(await body(await call("/api/v1/sessions", { body: { deviceId: dev, session: s } }))).toEqual({ sessionId: s.sessionId, linked: true });
+    expect((await call(`/api/v1/me/sessions/${s.sessionId}`, { auth: key })).status).toBe(200);
+  });
+});
+
+describe("the same round, twice at the same moment", () => {
+  const world = async () => ({ ...(await paired()), s: session() });
+  type W = Awaited<ReturnType<typeof world>>;
+  const add = (w: W) => request("/api/v1/me/import", { auth: w.key, body: { session: w.s } }), send = (w: W) => request("/api/v1/sessions", { body: { deviceId: w.dev, session: w.s } });
+  it("is kept once, and both hear that it's there", async () => {
+    for (const [a, b] of [[add, add], [send, send], [add, send], [send, add]]) {
+      await everywhere(world, a, b, async (w, x, y, where) => {
+        expect([x.status, y.status].sort(), where).toEqual([200, 201]);
+        expect((await row("SELECT COUNT(*) AS n FROM sessions WHERE patient_id = (SELECT patient_id FROM devices WHERE device_id = ?)", w.dev))!.n, where).toBe(2);
+      });
+    }
+  });
+  it("from glasses that belong to nobody yet: both show the code that works", async () => {
+    const fresh = async () => ({ dev: deviceId(), s: session(), key: "" }), of = (w: { dev: string; s: J }) => request("/api/v1/sessions", { body: { deviceId: w.dev, session: w.s } });
+    await everywhere(fresh, of, of, async (w, x, y, where) => {
+      const codes = [(await body(x))!.pairCode, (await body(y))!.pairCode];
+      expect(codes[0], where).toBe(codes[1]);
+      expect((await call("/api/v1/pair", { body: { code: codes[0], name: "Dada" } })).status, where).toBe(200);
+      void w;
+    });
+  });
+});
+
+describe("an answer that got lost", () => {
+  it("to a first Save that was cut off half way: the round goes on the page that this device has opened since", async () => {
+    const s = session(), { key } = await paired(), add = (x: J) => call("/api/v1/me/import", { auth: key, body: { session: x } });
+    await call("/api/v1/sessions", { body: { deviceId: deviceId(), session: s } });
+    expect((await add({ ...s, summary: "Another round under the same name." })).status).toBe(409);
+    expect([(await add(s)).status, (await add(s)).status]).toEqual([201, 200]);
+    expect((await call("/api/v1/me/import", { auth: (await paired()).key, body: { session: s } })).status).toBe(409);
+  });
+});
