@@ -7,6 +7,9 @@ import { getReady, newcomer } from "@/lib/new-person";
 import { keepSettings, readSettings, USUAL } from "@/lib/play-settings";
 import type { SessionJson } from "@/lib/types";
 import { NewPersonDialog } from "@/components/clinic/new-person";
+import { Result } from "@/components/purna/play/result";
+import { addActive, readActive } from "@/lib/active";
+import { setKey } from "@/lib/api";
 import { Doctor } from "@/pages/Doctor";
 import demoJson from "../web/public/demo/sessions.json";
 import { setReducedMotion } from "./setup";
@@ -155,5 +158,35 @@ describe("after it", () => {
     await screen.findByRole("heading", { name: "Now give the family Kamla’s page" });
     fireEvent.click(screen.getByRole("button", { name: "They have it" }));
     expect(readPeople()[0].theirs).toBeUndefined();
+  });
+});
+
+describe("after the first round", () => {
+  const show = (s: SessionJson) => { inTab(s); return render(<Result session={s} comfort="fine" step={null} lang="en" known="Meena" calm onAgain={() => {}} table={null} missed={false} onTried={() => {}} onSee={() => {}} />); };
+  it("leads back to her list, where the page is made: not to this phone's own page, and not to tomorrow", () => {
+    setKey("k".repeat(43));                                            // her own family has a page on this phone
+    addActive(700);                                                    // and somebody practised here for ten minutes before him
+    getReady({ name: "Ramesh", side: "L", agreed: true });
+    expect(readActive()).toBe(0);
+    show(played("first", 0));
+    const box = within(screen.getByRole("region", { name: "Now make Ramesh’s page" }));
+    expect(box.getByRole("link", { name: "To your list" }).getAttribute("href")).toBe("/doctor#played");
+    for (const id of ["save", "next-one", "play-stop", "play-today", "break-due"]) expect(document.getElementById(id), id).toBeNull();
+    // Somebody else had tried it: then it's the usual card.
+    fireEvent.click(box.getByRole("button", { name: "It wasn’t Ramesh" }));
+    expect(newcomer()).toBeNull();
+    expect(document.getElementById("back-to-list")).toBeNull();
+    expect(document.getElementById("save")).toBeTruthy();
+  });
+  it("and says so as well when nothing was found: that tells a therapist something", () => {
+    getReady({ name: "Ramesh", side: "L", agreed: true });
+    const nothing = played("none", 0);
+    show({ ...nothing, near: { ...nothing.near, leftHits: 0, rightHits: 0 } });
+    expect(screen.getByRole("region", { name: "Now make Ramesh’s page" })).toBeTruthy();
+  });
+  it("a family's own round is as it was", () => {
+    show(played("ours", 0));
+    expect(document.getElementById("back-to-list")).toBeNull();
+    expect(document.getElementById("save")).toBeTruthy();
   });
 });
