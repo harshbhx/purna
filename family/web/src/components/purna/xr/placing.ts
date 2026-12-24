@@ -2,7 +2,7 @@
 // Set down, the eight petals open outward one by one, from the side they notice to the side they miss.
 import { Quaternion, Vector3 } from "three";
 import type { Side } from "../../../../../../Assets/Scripts/Core/PurnaTypes";
-import { couldBeTable, headingOf, levelOf, placeByLook, placeOnSurface, Stillness, wrap, type Placement } from "@/lib/xr-math";
+import { couldBeTable, headingOf, heldTo, levelOf, placeByLook, placeByPhone, placeOnSurface, Stillness, wrap, type Placement } from "@/lib/xr-math";
 import { smooth } from "./ease";
 import { lying } from "./flower";
 import type { Mark } from "./marks";
@@ -40,15 +40,16 @@ export class Placing {
   /** Where the table would go now. `found`: the level surface they're looking at, if the headset knows of one. If it doesn't,
    *  the outline goes where they look, up and down as well, so it can be laid on a table by eye. */
   follow(t: number, dt: number, was: Placement | null, found: Float32Array | undefined, head: Vector3, q: Quaternion): Placement {
-    if (found && found[5] > 0.85 && couldBeTable(this.hit.set(found[12], found[13], found[14]), head)) {
+    const { phone } = this.s, way = phone ? heldTo(q) : headingOf(q);
+    if (found && found[5] > 0.85 && couldBeTable(this.hit.set(found[12], found[13], found[14]), head, phone)) {
       this.measured = [...this.measured.filter((m) => t - m.t < LEVEL_S), { t, y: this.hit.y }];
       this.surface.copy(this.hit).setY(levelOf(this.measured.map((m) => m.y)));
       this.foundAt = t;
       this.there = true;
     }
-    const on = placeOnSurface(this.surface, head);
-    if (this.there && t - this.foundAt > 1 && (looksDown(q) || Math.abs(wrap(headingOf(q) - on.yaw)) > TURNED || !couldBeTable(this.surface, head))) this.there = false;       // they mean another place now
-    const want = this.there ? on : placeByLook(head, q);
+    const on = placeOnSurface(this.surface, head, phone ? way : undefined);
+    if (this.there && t - this.foundAt > 1 && (looksDown(q) || Math.abs(wrap(way - on.yaw)) > TURNED || !couldBeTable(this.surface, head, phone))) this.there = false;       // they mean another place now
+    const want = this.there ? on : phone ? placeByPhone(head, q) : placeByLook(head, q);
     // Softly, so a small shake of the head doesn't shake the table.
     if (was && !this.s.calm) { const k = 1 - Math.exp(-dt * 9); want.origin.lerpVectors(was.origin, want.origin, k); want.yaw = was.yaw + wrap(want.yaw - was.yaw) * k; }
     return want;

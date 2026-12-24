@@ -347,6 +347,9 @@ export const xr: XrText = {
   good: "Bien", stop: "Quítate el visor y apóyate en el respaldo.", stopB: "Primero, descansa.", rise: "Quédate en la silla dos minutos.", riseB: "Después, levántate despacio.",
   enough: "Listo", thanks: "Gracias por decirlo. Ahora descansa.", rest: "Ya van diez minutos. Hora de descansar.", raise: "Levanta la mano para que el visor la vea.",
   phone: {
+    seek: "Mueve el teléfono despacio de un lado a otro.", seekB: "Si la habitación está oscura, enciende una luz.",
+    away: "Este teléfono no puede poner las lámparas en tu propia mesa. La misma ronda funciona en su pantalla.",
+    other: "Este navegador no puede abrir la cámara. Abre esta página en Chrome, o juega en esta pantalla.",
     tryPinch: "Prueba: toca la que está entera.",
     start: "Empezar con la cámara", opening: "Abriendo la cámara…", testing: "Todavía estamos probando esta versión. Funciona en un simulador, y le falta la primera prueba en un teléfono real.",
     setPinch: "Apunta con el teléfono y toca.", pinch: "Toca cada una. Deja las rotas.", pinchOther: "Toca cada una. Deja las rotas.",

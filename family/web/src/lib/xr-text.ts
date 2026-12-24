@@ -32,7 +32,11 @@ export interface XrText {
   /** In a round, when the headset hasn't seen a hand for a while. Never where to look. */
   raise: string;
   /** The ones that change when it's an Android phone in the hand, held up to the table: its camera opens, and people tap. */
-  phone: { start: string; opening: string; testing: string; setPinch: string; pinch: string; pinchOther: string; stop: string; closed: string; failed: string; blocked: string; refused: string; tryPinch: string };
+  phone: {
+    /** While the phone doesn't know yet where it is, or no longer: how to help it, and what's most often in its way. */ seek: string; seekB: string;
+    /** In place of `awayB`: a phone that can't lay the lamps on a table, and a browser that can't on any phone (inside WhatsApp or Instagram, Firefox). */ away: string; other: string;
+    start: string; opening: string; testing: string; setPinch: string; pinch: string; pinchOther: string; stop: string; closed: string; failed: string; blocked: string; refused: string; tryPinch: string;
+  };
   /** The picture was gone for a moment, in the pause that comes of it; and on the page, when it never came back. */ dark: string; lost: string;
   /** On the page before it opens: who shouldn't wear one yet. A phone in the hand has the words of a round (`care`). */ notYet: string;
   /** On the page meanwhile, for whoever is watching; and by its Save button, when there was more than one round. */
@@ -58,6 +62,9 @@ const en: XrText = {
   good: "Good", stop: "Take them off and sit back.", stopB: "Rest first.", rise: "Stay sitting for two minutes.", riseB: "Then get up slowly.",
   enough: "Done", thanks: "Thanks for saying. Rest now.", rest: "That’s ten minutes. Time for a rest.", raise: "Lift your hand, so the headset can see it.",
   phone: {
+    seek: "Move the phone slowly from side to side.", seekB: "If the room is dark, turn on a light.",
+    away: "This phone can’t put the lamps on your own table. The same round works on its screen.",
+    other: "This browser can’t open the camera. Open this page in Chrome, or play on this screen.",
     tryPinch: "Try it. Tap the whole one.",
     start: "Start with the camera", opening: "Opening the camera…", testing: "We’re still testing this version. It works in a simulator, and is waiting for its first test on a real phone.",
     setPinch: "Point the phone at it, then tap.", pinch: "Tap each one. Leave the broken ones.", pinchOther: "Tap each one. Leave the broken ones.",

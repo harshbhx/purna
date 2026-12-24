@@ -43,7 +43,7 @@ import { useSounds } from "@/lib/use-sounds";
 import { cn } from "@/lib/utils";
 import { useVoice } from "@/lib/voice";
 import type { HeadsetReport } from "@/lib/xr-report";
-import { inHeadset, modelName, onPhone, saysWorn, xrSupport } from "@/lib/xr-support";
+import { inHeadset, inPocket, modelName, onPhone, saysWorn, tryChrome, xrSupport } from "@/lib/xr-support";
 import { XR_TEST } from "@/lib/xr-test-text";
 import { XR } from "@/lib/xr-text";
 import { xrWords } from "@/lib/xr-words";
@@ -57,6 +57,9 @@ type Runner = typeof import("@/components/purna/xr");
 type Stage = "start" | "running" | "feel" | "result" | "report";
 /** How long the words wait to hear what this browser can open (ms). A late yes still brings Start. */
 const ASK_FOR = 1500;
+/** A phone may ask two questions, or fetch something of Google's, before its camera opens. After this long the round on its screen is
+ *  offered beside the wait, because nothing says when that's over (ms). */
+const SLOW = 9000;
 /** What the next one will be: what was picked here, or what the therapist asked for. A plan for the other kind waits. */
 type Picked = "check" | "practice" | null;
 const isCheck = (picked: Picked, plan: Plan | null) => (picked ? picked === "check" : !!plan?.check);
@@ -73,7 +76,7 @@ export function Xr() {
   const [room, setRoom] = useState<XrMode>("immersive-ar");
   const [kept, setKept] = useState(readSettings), [sheet, setSheet] = useState(false);
   const family = useFamily(), [picked, setPicked] = useState<Picked>(() => (asksForCheck() ? "check" : null));
-  const [stage, setStage] = useState<Stage>("start"), [opening, setOpening] = useState(false);
+  const [stage, setStage] = useState<Stage>("start"), [opening, setOpening] = useState(false), [slow, setSlow] = useState(false);
   const [dropped] = useState(wentWithTheRound);                                // the browser dropped this page in the middle of a round
   const [note, setNote] = useState<{ text: string; why?: string; room?: boolean; /** Only opening the page anew helps. */ anew?: boolean } | null>(() => (dropped ? { text: XR[lang].lost } : null));
   const [trying, setTrying] = useState(() => new URLSearchParams(location.search).has("test")), [report, setReport] = useState<HeadsetReport | null>(null);
@@ -107,6 +110,10 @@ export function Xr() {
   // In a cardboard viewer the same phone is a headset like any other.
   const camera = phone && !away && room === "immersive-ar", x = camera ? { ...XR[lang], ...XR[lang].phone } : XR[lang], test = XR_TEST[lang];
   const lede = [room === "immersive-vr" ? x.inRoom : x.onTable, lamps ? x.light : x.lightOther];
+  // Whatever keeps a phone's camera from opening, a round is one press away: the same one, on its screen. The press to make then is that one.
+  const flat = checking ? "/play?check" : "/play", instead = camera && (!!note || (opening && slow));
+  // Somebody with a phone, and nothing on it that can show the lamps on a table: they came for a round, and not to read about headsets.
+  const pocket = away && !trying && !inside && inPocket();
 
   useEffect(() => {
     let mine = true;
@@ -136,6 +143,7 @@ export function Xr() {
     if (s) seeAgain(s);
   }, [family.page, waited]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(roundOff, []);                                         // said once
+  useEffect(() => { setSlow(false); if (!opening) return; const id = window.setTimeout(() => setSlow(true), SLOW); return () => window.clearTimeout(id); }, [opening]);
   // Rounds that this tab still has and no page, as on /play: a sitting that came to nothing doesn't take the one before it along.
   const waits = useMemo(() => (stage === "start" && !trying ? unsaved(!!family.page) : []), [stage, trying, family.page]);
   useEffect(() => { if (stage === "result") sawSitting(); }, [stage]);
@@ -216,6 +224,8 @@ export function Xr() {
         mode: as, sounds: { bell: bellUrl, light: lightUrl, tick: tickUrl }, words, lang, overlay: overlay.current,
         set: nextSet, change: ({ learned, ...patch }) => change({ ...patch, ...(learned && !coming().check ? { practice: false } : {}) }),   // a check shows the rule every time
         deal, keep, felt, restDue: () => readActive() >= BREAK_AFTER_S, onStatus: setStatus, along,
+        // From now on a phone shows its camera's picture and only our words over it, and it can be a while before there's more to see.
+        onOpen: ({ held, end }) => { if (!held) return; handle.current = { held, end, press() {}, ask() {}, watched() {} }; setStage("running"); },
         trying: model ? (m) => void model.then((name) => { setReport({ schema: "purna.headset.v1", at: new Date().toISOString(), browser: navigator.userAgent, model: name, can: can ?? { ar: false, vr: false }, ...m }); setStage("report"); }) : undefined,
         onEnd: ({ cut, lost, done }) => {
           handle.current = null;
@@ -234,10 +244,11 @@ export function Xr() {
       if (as === "immersive-ar") setPhone(handle.current.held);
       setStage("running");
     } catch (err) {
+      handle.current = null;
       setStage("start");
       // Chrome answers a press on Block as if the headset couldn't do it, though it had said that it can.
       const { name, message } = err as Error, said = name === "NotAllowedError", shut = name === "AbortError", block = name === "NotSupportedError" && !!(as === "immersive-ar" ? can?.ar : can?.vr);
-      setNote({ text: said ? x.refused : shut ? x.closed : block ? x.blocked : x.failed, why: said || shut ? undefined : message, room: as === "immersive-ar" && !!can?.vr });
+      setNote({ text: said ? x.refused : shut ? x.closed : block ? x.blocked : x.failed, why: said || shut || (phone && !trying) ? undefined : message, room: as === "immersive-ar" && !!can?.vr && !phone });      // a phone's virtual room is for a cardboard viewer
     } finally { setOpening(false); }
   }
 
@@ -323,8 +334,8 @@ export function Xr() {
               {/* A Quest's window opens 1280 by 670, and all of this has to be in it: who shouldn't wear one stands right under Start. */}
               <div id="xr-setup" className="wrap relative flex flex-col justify-start pt-[88px] pb-6 landscape:min-h-dvh landscape:justify-center landscape:pt-[88px] landscape:pb-6">
                 <div className="flex max-w-[34rem] flex-col items-start landscape:max-w-[min(34rem,46vw)] [&_p]:text-pretty">
-                  <h1 className="display m-0 text-[clamp(44px,6vw,80px)] landscape:text-[clamp(36px,min(5.6vw,9.6vh),80px)]">{away ? x.awayH : trying ? test.h : checking ? t.check.h : t.h[set.theme]}</h1>
-                  <p className="m-0 mt-4 text-[clamp(18px,1.6vw,21px)] leading-normal">{away ? (inside && !viewer ? x.awayWorn : x.awayB) : trying ? test.lede : checking ? t.check.lede : lede.join(" ")}</p>
+                  <h1 className="display m-0 text-[clamp(44px,6vw,80px)] landscape:text-[clamp(36px,min(5.6vw,9.6vh),80px)]">{away && !pocket ? x.awayH : trying ? test.h : checking ? t.check.h : t.h[set.theme]}</h1>
+                  <p className="m-0 mt-4 text-[clamp(18px,1.6vw,21px)] leading-normal">{pocket ? (tryChrome() ? x.phone.other : x.phone.away) : away ? (inside && !viewer ? x.awayWorn : x.awayB) : trying ? test.lede : checking ? t.check.lede : lede.join(" ")}</p>
                   {away ? (
                     <div id="xr-none" className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
                       <Button size="xl" variant="flame" asChild>{trying && !inside ? <a href={toQuest} target="_blank" rel="noopener" className="no-underline">{x.send}</a> : <a href="/play" className="no-underline">{x.screen}</a>}</Button>
@@ -335,15 +346,16 @@ export function Xr() {
                     </div>
                   ) : (
                     <div className="mt-6 flex flex-wrap items-center gap-3">
-                      <Button id="xr-start" size="xl" variant="flame" className="min-w-44" disabled={opening || !here} onClick={() => void start()}>{trying ? <Stethoscope className="!size-6" /> : camera ? <Smartphone className="!size-6" /> : <Glasses className="!size-6" />}{opening ? x.opening : !here ? t.starting : trying ? test.start : x.start}</Button>
+                      <Button id="xr-start" size="xl" variant={instead ? "night" : "flame"} className="min-w-44" disabled={opening || !here} onClick={() => void start()}>{trying ? <Stethoscope className="!size-6" /> : camera ? <Smartphone className="!size-6" /> : <Glasses className="!size-6" />}{opening ? x.opening : !here ? t.starting : trying ? test.start : x.start}</Button>
                       {!trying && <HearIt t={t} talking={talking} className="" onHear={() => { if (talking) { voice().hush(); return; } void unlock(); voice().say(...(checking ? [t.check.h, t.check.lede] : [t.h[set.theme], ...lede])); }} />}
                     </div>
                   )}
                   {note && <Alert id="xr-note" variant="danger" className="mt-5 text-[16px]"><span>{note.text}{note.why && <span lang="en" className="mt-1 block text-[14px] opacity-80">{note.why}</span>}</span></Alert>}
                   {note?.anew && <Anew id="xr-anew" size="lg" variant="night" className="mt-4" />}
+                  {instead && <Button size="xl" variant="flame" className="mt-4 min-w-44" asChild><a id="xr-instead" href={flat} className="no-underline">{x.screen}</a></Button>}
                   {note?.room && <Button id="xr-room" size="lg" variant="night" className="mt-4" disabled={opening} onClick={() => void start("immersive-vr")}>{x.tryRoom}</Button>}
-                  <p id="xr-care" className="m-0 mt-5 text-[17px] leading-normal">{camera ? t.care : x.notYet} <a href="/docs/safety">{t.careLink}</a></p>
-                  <p id="xr-honest" className="m-0 mt-2 text-[16px] leading-normal text-night-muted">{x.testing}</p>
+                  <p id="xr-care" className="m-0 mt-5 text-[17px] leading-normal">{camera || (pocket && !viewer) ? t.care : x.notYet} <a href="/docs/safety">{t.careLink}</a></p>
+                  {(!pocket || viewer) && <p id="xr-honest" className="m-0 mt-2 text-[16px] leading-normal text-night-muted">{x.testing}</p>}
                   {/* The test is for a headset nobody here has held. A phone shows by itself whether it works. */}
                   {ready && (!camera || trying) && (
                     <p id="xr-try" className="m-0 mt-4 text-[17px] leading-normal">
@@ -358,7 +370,7 @@ export function Xr() {
                     </p>
                   )}
                   {/* Start on the other pages leads here for everybody in a headset, and for some whose headset is only plugged in. */}
-                  {ready && !trying && <div className="mt-1.5 flex flex-wrap items-center gap-x-8"><ShareAlong own={along} lang={lang} open={card} onOpen={setCard} /><a id="xr-flat" href={checking ? "/play?check" : "/play"} className="inline-flex min-h-11 items-center text-[17px]">{x.screen}</a></div>}
+                  {ready && !trying && <div className="mt-1.5 flex flex-wrap items-center gap-x-8"><ShareAlong own={along} lang={lang} open={card} onOpen={setCard} />{!instead && <a id="xr-flat" href={flat} className="inline-flex min-h-11 items-center text-[17px]">{x.screen}</a>}</div>}
                   {ready && !trying && checking && <p id="play-beside" className="m-0 mt-5 text-[16px] leading-normal text-night-muted">{t.check.beside}</p>}
                   {waits.length > 0 && <p id="xr-unsaved" className="m-0 mt-5 flex flex-wrap items-center gap-x-4 gap-y-2.5 text-[17px] leading-normal"><span>{t.unsaved(waits.length)}</span><Button id="xr-last" variant="night" className="h-12" onClick={() => { setGone(false); seeAgain(waits[0]); }}>{t.see}</Button></p>}
                 </div>
@@ -373,7 +385,7 @@ export function Xr() {
         <div ref={overlay} id="xr-live" data-screen={status?.screen} hidden={stage !== "running"} className="absolute inset-0 z-20 flex flex-col items-center justify-between gap-6 bg-[rgb(23_10_38/0.84)] px-5 py-8 text-center [&[hidden]]:hidden">
           <p className="m-0 text-[16px] text-night-muted">{x.inside}</p>
           <div aria-live="polite" className="max-w-[40rem]">
-            <p id="xr-caption" className="display m-0 text-[clamp(30px,4.6vw,52px)] leading-tight text-balance">{status?.caption ?? x.opening}</p>
+            <p id="xr-caption" className="display m-0 text-[clamp(30px,4.6vw,52px)] leading-tight text-balance">{status?.caption || (status && status.screen !== "place" ? "" : x.opening)}</p>
             {status?.detail && <p id="xr-detail" className="m-0 mt-3 text-[20px] text-night-muted">{status.detail}</p>}
           </div>
           <div className="flex flex-col items-center gap-4">
@@ -381,7 +393,9 @@ export function Xr() {
             <p id="xr-count" className="m-0 text-[17px] text-night-muted tabular-nums">{status?.whole ? x.count(status.found, status.whole) : " "}</p>
             {/* The headset's own buttons. On a phone these are the ones people press, over the camera's picture. */}
             <div id="xr-pills" className="flex flex-wrap justify-center gap-3">
-              {status?.pills.map((p) => <Button key={p.id} id={`xr-${p.id}`} size="xl" variant={p.main ? "flame" : "night"} className={p.main ? "min-w-40" : "bg-[rgb(31_16_48/0.92)]"} onClick={() => handle.current?.press(p.id)}>{p.label}</Button>)}
+              {status?.pills.map((p) => p.id === "flat"
+                ? <Button key={p.id} size="xl" variant="flame" asChild><a id="xr-out" href={flat} className="no-underline" onClick={() => handle.current?.end()}>{p.label}</a></Button>
+                : <Button key={p.id} id={`xr-${p.id}`} size="xl" variant={p.main ? "flame" : "night"} className={p.main ? "min-w-40" : "bg-[rgb(31_16_48/0.92)]"} onClick={() => handle.current?.press(p.id)}>{p.label}</Button>)}
             </div>
             <Button id="xr-end" size="lg" variant="ghost" className="text-night-muted" onClick={() => handle.current?.end()}><Square />{t.finish}</Button>
           </div>
