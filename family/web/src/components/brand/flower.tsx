@@ -42,7 +42,7 @@ export function Flower({ petals, className, label, blooms = false, ground = "nig
   petals: Petal[]; className?: string; label?: string; blooms?: boolean; ground?: "night" | "light" | "marigold" | "page"; children?: React.ReactNode;
 }) {
   const d = petalFor(petals.length), right = ground === "night" ? "#ffffff" : ground === "page" ? "var(--foreground)" : "var(--night)", left = ground === "marigold" ? "#ffffff" : "var(--marigold)";
-  const rim = ground === "night" ? "rgb(255 255 255 / 0.62)" : ground === "page" ? "color-mix(in srgb, var(--foreground) 62%, transparent)" : "rgb(42 17 64 / 0.62)", thin = petals.length > 16 ? 0.7 : 1.1;
+  const rim = ground === "night" ? "rgb(255 255 255 / 0.62)" : ground === "page" ? "rgb(var(--foreground-rgb) / 0.62)" : "rgb(42 17 64 / 0.62)", thin = petals.length > 16 ? 0.7 : 1.1;
   return (
     <svg viewBox="-1.5 -1.5 103 103" className={cn("block size-full overflow-visible", className)} {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}>
       {petals.map((p) => (

@@ -7,6 +7,7 @@ import { defineConfig, type Plugin } from "vite";
 import { addresses, guides } from "./scripts/guides";
 import { inOwn, languages } from "./scripts/languages";
 import { offline } from "./scripts/offline";
+import { OLDEST, oldBrowsers } from "./scripts/old-browsers";
 import { older } from "./scripts/older";
 import { site } from "./scripts/site";
 import { stamp } from "./scripts/stamp";
@@ -34,7 +35,9 @@ export default defineConfig({
   // finished files, and last the files of the builds before.
   plugins: [testsFirst(), react(), tailwindcss(), installers(), stamp(), site(() => [...inOwn(), ...addresses()]), ...guides(), languages(), versions(), offline(), older()],
   resolve: { alias: { "@": resolve(web, "src") } },
+  css: { postcss: { plugins: [oldBrowsers()] } },
   build: {
+    target: OLDEST,
     outDir: resolve(__dirname, "dist"),
     emptyOutDir: true,
     modulePreload: { polyfill: false }, // no inline script, so the CSP can stay script-src 'self'

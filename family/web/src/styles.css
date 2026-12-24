@@ -669,7 +669,7 @@ a.term:hover, a.term:focus-visible { text-decoration-style: solid; text-decorati
 /* On a tall screen the plate stands in the room that's left under the words, however long they are: --d is how wide it is
    (plateOn in lib/story.ts), and its picture is 46/27 of that. */
 .story-line[data-line="0"] .story-still { --h: max(600px, 100svh); --d: min(96vw, var(--h) * 0.5, max(50vw, 100cqh / 0.65)); position: relative; z-index: -1; height: 100%; container-type: size; }
-.story-line[data-line="0"] .story-plate { position: absolute; left: 50%; top: max(100cqh - var(--h) * 0.3, var(--d) / 2); width: calc(var(--d) * 46 / 27); translate: -50% -50%; }
+.story-line[data-line="0"] .story-plate { position: absolute; left: 50%; top: max(100% - var(--h) * 0.3, var(--d) / 2); width: calc(var(--d) * 46 / 27); translate: -50% -50%; }
 @media (orientation: landscape) {
   .story-row { grid-template-columns: 1fr 1fr; }
   .story-line[data-line="0"] .story-row { grid-template-rows: none; gap: 2rem 4rem; }
