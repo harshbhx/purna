@@ -455,7 +455,7 @@ describe("the example clinic", () => {
     expect(document.getElementById("summary-sheet")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Print the report" }));
     await waitFor(() => expect(printed).toHaveLength(1));
-    for (const words of ["Home practice report for spatial neglect", "Aunt Rosa", "Practising for the right side, played by a simulated player", "Example: rounds by a simulated player, not a real person.", "Misses more on the right.", "Right side found50%", "Easy level, right side, beam only, hint after 6 s, following their pace", "fine 6, tired 2, dizzy 1", "Practised on 6 of the last 14 days", "Felt dizzy last time. Note sent yesterday.", "missed words when reading on 5", "a difference may be chance", "Practice record, not a diagnosis.", "not a medical device"]) expect(printed[0]).toContain(words);
+    for (const words of ["Home practice report for spatial neglect", "Aunt Rosa", "Practising for the right side, played by a simulated player", "Example: rounds by a simulated player, not a real person.", "Misses more on the right.", "Right side found50%", "Easy level, right side, beam only, hint after 6 s, following their pace", "fine 6, tired 2, dizzy 1", "Practised on 6 of the last 14 days", "Felt dizzy last time. Note sent yesterday.", "Missed words when reading on 5 of 9 days with a note", "a difference may be chance", "Practice record, not a diagnosis.", "not a medical device"]) expect(printed[0]).toContain(words);
     expect(printed[0]).not.toMatch(/−0(\.0+)?[%°]?(?![.\d])/);
     await waitFor(() => expect(document.getElementById("summary-sheet")).toBeNull());
     expect(document.body.classList.contains("printing-summary")).toBe(false);

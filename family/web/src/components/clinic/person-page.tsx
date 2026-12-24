@@ -131,7 +131,7 @@ function FamilyNotes({ notes, from, begin, example, onSend, onTakeBack }: { note
       <form id="note-form" onSubmit={(e) => void send(e)} className="no-print flex flex-col gap-3">
         <Label htmlFor="note" className="text-[16px]">Add a note for the family</Label>
         {from.length > 0 && <div id="note-begin" role="group" aria-label="Begin from the rounds" className="flex flex-wrap gap-2">{from.map((s) => <Button key={s.id} type="button" variant="outline" aria-pressed={text === s.text} className="aria-pressed:border-foreground aria-pressed:bg-foreground/8" onClick={() => put(s)}>{s.label}</Button>)}</div>}
-        <Textarea id="note" value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} className="min-h-32 bg-background" />
+        <Textarea id="note" value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} className="max-h-[420px] min-h-32 bg-background [field-sizing:content]" />
         <p className="m-0 text-[15px] text-muted-foreground tabular-nums">{text.length ? `${1000 - text.length} characters left. ` : ""}Read it through before you send it. Leave out anything they wouldn’t want on a screen at home, and write in a language they read: Purna doesn’t translate it.</p>
         {msg && <Alert variant={msg.kind}>{msg.text}</Alert>}
         <Button type="submit" size="lg" className="self-start" disabled={busy}>Save note</Button>

@@ -99,7 +99,7 @@ describe("the printed page", () => {
     await waitFor(() => expect(printed).toHaveLength(1));
     expect(printed[0].querySelectorAll(".ss-lines span")).toHaveLength(2);
     expect(printed[0].textContent).toContain("Practised on 9 of the last 14 days");
-    expect(printed[0].textContent).toContain("left food on one side on 5");
+    expect(printed[0].textContent).toContain("Left food on one side on 5 of 12 days with a note");
     expect(printed[0].textContent).not.toContain("a difference may be chance");
     await waitFor(() => expect(document.getElementById("summary-sheet")).toBeNull());
     fireEvent.change(screen.getByLabelText("Your words, at the top of it"), { target: { value: "Ready to eat at the table alone." } });

@@ -61,7 +61,7 @@ export function Lately({ data, onGo }: { data: DoctorData; onGo: (part: string) 
     <dl id="lately" className="m-0 grid gap-x-10 gap-y-7 px-1 lg:grid-cols-3">
       <Fact title="Practice, the last 7 days" big={p.week.rounds ? spellWords(p.week).replace(/^./, (c) => c.toUpperCase()) : "None"}>
         <Minutes practice={p} now={now} className="my-3" />
-        {p.week.rounds > 0 && `${p.week.rounds} round${p.week.rounds === 1 ? "" : "s"}. `}{p.since >= 7 && `In the 7 days before: ${spellWords(p.weekBefore)}. `}{SUGGESTION} Only rounds the family saved are counted.
+        {p.since >= 7 && `The 7 days before: ${spellWords(p.weekBefore)}. `}{SUGGESTION} Only saved rounds are counted.
       </Fact>
       <Fact title="Noticed at home" big={seen.length ? SEEN[seen[0].k] : w.notes[0] ? "Nothing lately" : "No notes lately"}>
         {seen.length ? <>On {seen[0].n[0]} of the {w.notes[0]} days with a note in the last two weeks{w.notes[1] ? `, and ${seen[0].n[1]} of ${w.notes[1]} in the two before` : ""}.{seen.length > 1 && ` Also: ${seen.slice(1).map((x) => SEEN[x.k].toLowerCase()).join(", ")}.`}</> : w.notes[0] ? `They looked on ${w.notes[0]} day${w.notes[0] === 1 ? "" : "s"}.` : "The family can tick what they see each day, on their page."}{" "}

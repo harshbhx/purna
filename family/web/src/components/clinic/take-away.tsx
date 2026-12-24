@@ -42,7 +42,7 @@ export function TakeAway({ name, sessions, plan, noticed, copiedAt, words, onWor
       <div className="grid gap-7 sm:grid-cols-2 xl:grid-cols-1">
         <div><h3 className="m-0 font-sans text-[18px] font-semibold tracking-normal">One page for the file</h3><p className="m-0 mt-1 mb-3.5 max-w-[46ch] text-[16px] text-muted-foreground">The top half takes a doctor twenty seconds. The rest is for the record. On A4 or Letter, with a line to sign.</p>
           <Label htmlFor="sheet-words">Your words, at the top of it</Label>
-          <Textarea id="sheet-words" value={words} maxLength={280} onChange={(e) => onWords(e.target.value)} aria-describedby="sheet-words-help" className="mt-2 min-h-24 bg-background text-[16px]" />
+          <Textarea id="sheet-words" value={words} maxLength={220} onChange={(e) => onWords(e.target.value)} aria-describedby="sheet-words-help" className="mt-2 min-h-24 bg-background text-[16px]" />
           <p id="sheet-words-help" className="m-0 mt-1.5 mb-3.5 max-w-[46ch] text-[15.5px] text-muted-foreground">What you’d tell their doctor in one breath. Left empty, two lines are printed to write on. It’s kept nowhere.</p>
           <Button variant="outline" size="lg" onClick={onPrint}><Printer />Print the report</Button></div>
         <div><h3 className="m-0 font-sans text-[18px] font-semibold tracking-normal">Every number, as a file</h3><p className="m-0 mt-1 mb-3.5 max-w-[46ch] text-[16px] text-muted-foreground">One row for each round, for a spreadsheet or your own analysis.</p><Button variant="outline" size="lg" onClick={() => downloadCsv(name, sessions)}><Download />Download CSV</Button></div>

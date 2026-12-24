@@ -47,11 +47,11 @@ export function SummarySheet({ name, sessions, plan, notes, noticed = [], words 
   ];
   const sides = new Set(sessions.map(sessionSide)).size > 1, felt = { fine: 0, tired: 0, dizzy: 0, none: 0 };
   for (const s of sessions) felt[s.comfort ?? "none"]++;
-  const stand = [...all.filter((f) => f.group === "search" && f.id !== "nothing").slice(0, 4), ...all.filter((f) => ["dizzy", "level", "few"].includes(f.id)).slice(0, 2)];
+  const stand = [...all.filter((f) => f.group === "search" && f.id !== "nothing").slice(0, 2), ...all.filter((f) => ["level", "few"].includes(f.id)).slice(0, 1)].slice(0, 2);
   // The first half: a label and a sentence or two for each thing a doctor asks.
   const now = Date.now(), done = practised(sessions, now)!, w = twoWeeks(noticed, new Date(now)), seen = SEEN_KINDS.map((x) => ({ x, n: w.of(x) })).filter(({ n }) => n[0] > 0).sort((a, b) => b.n[0] - a.n[0]);
   const watch = reasonsOf(sessions, {}, now, { notes, plan }).map((r) => `${r.text}${r.kind === "other" ? ". A sudden change can be a new stroke" : ""}.${r.done ? ` ${r.done}.` : ""}`), chance = !!pair && pair.change.is !== "more" && pair.change.is !== "less";
-  const home = seen.length ? `On ${w.notes[0]} of the last 14 days the family made a note: ${seen.slice(0, 3).map(({ x, n }) => `${SEEN[x].toLowerCase()} on ${n[0]}`).join(", ")}${w.notes[1] ? ` (${seen.slice(0, 3).map(({ n }) => n[1]).join(", ")} of ${w.notes[1]} in the 14 before)` : ""}. What they saw, not a scale.` : w.notes[0] ? `The family looked on ${w.notes[0]} of the last 14 days and noticed nothing.` : "The family has made no notes in the last 14 days.";
+  const home = seen.length ? `${seen.slice(0, 2).map(({ x, n }) => `${SEEN[x]} on ${n[0]} of ${w.notes[0]} days with a note${w.notes[1] ? ` (${n[1]} of ${w.notes[1]} before)` : ""}`).join(". ")}. What the family saw in the last 14 days, not a scale.` : w.notes[0] ? `The family looked on ${w.notes[0]} of the last 14 days and noticed nothing.` : "The family has made no notes in the last 14 days.";
   const id = `PUR-${latest.startedAt.slice(0, 10).replace(/-/g, "")}-${latest.sessionId.replace(/[^a-z0-9]/gi, "").slice(-6).toUpperCase()}`;
 
   // A direct child of <body>, so printing can hide everything else with one rule.
@@ -67,7 +67,7 @@ export function SummarySheet({ name, sessions, plan, notes, noticed = [], words 
           <dl className="ss-brief">
             <dt>Therapist</dt>{words.trim() ? <dd className="ss-words">{words.trim()}</dd> : <dd className="ss-lines"><span /><span /></dd>}
             <dt>Change</dt><dd><b className="ss-answer">{said.line}</b>{said.why}</dd>
-            <dt>Practice</dt><dd>{practiceLine(done)} How rounds felt: fine {felt.fine}, tired {felt.tired}, dizzy {felt.dizzy}{felt.none ? `, not asked ${felt.none}` : ""}.</dd>
+            <dt>Practice</dt><dd>{practiceLine(done).replace(" Only saved rounds are counted.", "")} How rounds felt: fine {felt.fine}, tired {felt.tired}, dizzy {felt.dizzy}{felt.none ? `, not asked ${felt.none}` : ""}.</dd>
             <dt>At home</dt><dd>{home}</dd>
             {watch.length > 0 && <><dt>To watch</dt><dd><b>{watch.join(" ")}</b></dd></>}
             <dt>Next</dt><dd>{plan ? `${planLine(plan).replace(/^./, (c) => c.toUpperCase())}. Set ${short(plan.setAt)}.` : `No round set. Purna suggests: ${suggestNext(sessions.map(briefOf)).reason}`}</dd>
@@ -75,13 +75,12 @@ export function SummarySheet({ name, sessions, plan, notes, noticed = [], words 
         </div>
         <div className="ss-side">
           <div className="ss-flowers">{(pair ? [["First", pair.first], ["Latest", pair.now]] as const : [["Latest", [latest]]] as const).map(([w, ss]) => <figure key={w}><Flower petals={flowerOfAll([...ss])} ground="light" /><figcaption>{ss.length > 1 ? `${w} ${ss.length} rounds` : "Latest round"}</figcaption></figure>)}</div>
-          <p className="ss-cap">Each petal is a whole one that stood there. Filled: found.</p>
+          <p className="ss-cap">A petal for each whole one. Filled: found.</p>
           <Minutes practice={done} now={now} className="ss-minutes" />
-          <p className="ss-cap">Minutes each day. The line is what Purna suggests on most days; no study has compared amounts.</p>
+          <p className="ss-cap">Minutes each day. The line: what Purna suggests on most days. No study has compared amounts.</p>
+          {stand.length > 0 && <section className="ss-sec"><h2>What stands out</h2><ul className="ss-find">{stand.map((f) => <li key={f.id}><b>{f.title}.</b> {f.numbers}</li>)}</ul></section>}
         </div>
       </section>
-
-      {stand.length > 0 && <section className="ss-sec"><h2>What stands out</h2><ul className="ss-find">{stand.map((f) => <li key={f.id}><b>{f.title}.</b> {f.numbers}</li>)}</ul></section>}
 
       <div className="ss-two">
         <section className="ss-sec">
