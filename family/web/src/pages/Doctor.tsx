@@ -10,6 +10,7 @@ import { PersonPage, Waiting, type PersonActions } from "@/components/clinic/per
 import "@/components/clinic/clinic.css";
 import { Logo } from "@/components/purna/logo";
 import { SkipLink } from "@/components/purna/skip-link";
+import { TellEveryone } from "@/components/site/tell-everyone";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { api, ApiError, takeFragment } from "@/lib/api";
@@ -193,6 +194,7 @@ function Workspace({ link: key, setLink: setKey, route, setRoute }: { /** A link
       <SkipLink />
       {rail && <Rail people={listed} at={person?.id ?? null} example={example} onOpen={open} onAll={toList} onEdit={setEditing} onAdd={() => setAdding(true)} onForgetAll={() => forget(null)} />}
       <main id="main" tabIndex={-1} className="min-w-0 outline-none">
+        <TellEveryone lang="en" />
         <div>
           {error && <div id="out" className="px-4 pt-7 sm:px-7 xl:px-10"><Alert variant="danger">{error}</Alert></div>}
           {person && theirs && actions && !opening ? (

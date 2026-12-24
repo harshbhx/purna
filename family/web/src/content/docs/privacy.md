@@ -132,7 +132,7 @@ If you can't get to the page any more, we can delete it for you. [What we ask, a
 
 ## Your rights
 
-You have them wherever you live. In India they come from the Digital Personal Data Protection Act, in the EU and the UK from the GDPR.
+You have them wherever you live. In the EU and the UK they come from the GDPR. In India they come from the Digital Personal Data Protection Act. That part of it starts in May 2027, and we don't wait for it.
 
 - **See it, and take it with you.** Your family's page shows the newest 200 rounds, 100 notes and 90 days of what you noticed. The download there, under **Family**, has everything from the first day in one file.
 - **Correct it.** Ask us, or delete it and start again.
@@ -140,7 +140,7 @@ You have them wherever you live. In India they come from the Digital Personal Da
 - **Take back your yes.** Stop any link, leave **Send to family** alone on the glasses, or delete everything. To leave the email list, press **Undo** after joining, or write to us.
 - **Name someone** to do this for you if you no longer can.
 - **Ask us anything:** [harshbhx@gmail.com](mailto:harshbhx@gmail.com?subject=Privacy). We'll reply within 30 days, and usually much sooner. A copy is on your page. We never send one by email, because nothing on a page tells us whose it is.
-- **Complain** to the authority where you live: India's Data Protection Board, or your supervisory authority under the EU or UK GDPR. We'd be glad of a chance to put it right first.
+- **Complain** to the authority where you live: your supervisory authority under the EU or UK GDPR or, from May 2027, India's Data Protection Board. We'd be glad of a chance to put it right first.
 
 No computer decides anything about anyone here. The next level is suggested by a simple rule, and you or the therapist can always choose another.
 
@@ -150,10 +150,10 @@ Purna is for adults, and it isn't meant for anyone under 18. If a child's data h
 
 ## If something goes wrong
 
-If your data is ever affected, we'll tell you as soon as we can, in plain words: what happened, what it might mean, and what we're doing. How we keep it safe is on the [Security](security.md) page.
+If your data is ever affected, we'll tell you as soon as we can, in plain words: what happened, what it might mean, what we're doing and what you can do. We don't know your address, so we can't write to you. It would stand at the top of your family's page, of the therapist's page and of this site. How we keep your data safe is on the [Security](security.md) page.
 
 ## Changes to this page
 
-If it changes in a way that matters, we'll say so on the site before it takes effect. Every earlier version stays public in [the page's history](https://github.com/harshbhx/purna/commits/main/family/web/src/content/docs/privacy.md).
+If it changes in a way that matters, we'll say so in the same place before it takes effect. Every earlier version stays public in [the page's history](https://github.com/harshbhx/purna/commits/main/family/web/src/content/docs/privacy.md).
 
-We hope to register a company for Purna. When that happens, this page will name it, and what's written here will still hold. If somebody else were ever to run Purna, we'd tell you first and give you time to delete your page.
+We hope to register a company for Purna. When that happens, this page will name it, and what's written here will still hold. If somebody else were ever to run Purna, we'd tell you there first and give you time to delete your page.
