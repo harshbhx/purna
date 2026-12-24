@@ -291,7 +291,7 @@ export const along: AlongText = {
   short: "It takes all six letters. Ask them to look on both sides.",
   is: {
     opening: "Opening…", away: "Their connection dropped. The round goes on without it.", lost: "No connection here. Trying again…",
-    unknown: "Nobody is sharing a round with these letters. Check them, or ask for new ones.", full: "Five people are watching already.", often: "That was a lot of tries. Wait a minute.", over: "That’s the end of it. Nothing was kept.",
+    unknown: "Nobody is sharing a round with these letters. Check them, or ask for new ones.", full: "Five people are watching already.", often: "There were a lot of tries from your internet connection just now. Wait a minute, then try again.", over: "That’s the end of it. Nothing was kept.",
   },
   another: "Type other letters",
   now: { ready: "Getting ready", learn: "Learning the rule", round: "Searching", paused: "Paused", feel: "Saying how it felt", flower: "Looking at the flower", rest: "Resting for two minutes" },

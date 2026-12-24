@@ -312,7 +312,7 @@ export const along: AlongText = {
   short: "Hacen falta las seis letras. Pídele que mire a los dos lados.",
   is: {
     opening: "Abriendo…", away: "Se ha cortado su conexión. La ronda continúa de todos modos.", lost: "Aquí no hay conexión. Probando otra vez…",
-    unknown: "Nadie comparte una ronda con estas letras. Revísalas o pide otras.", full: "Ya hay cinco personas mirando.", often: "Han sido muchos intentos. Espera un minuto.", over: "Aquí termina. No se ha guardado nada.",
+    unknown: "Nadie comparte una ronda con estas letras. Revísalas o pide otras.", full: "Ya hay cinco personas mirando.", often: "Ahora mismo ha habido muchos intentos desde tu conexión a internet. Espera un minuto y prueba otra vez.", over: "Aquí termina. No se ha guardado nada.",
   },
   another: "Escribir otras letras",
   now: { ready: "Preparándose", learn: "Aprendiendo qué hay que buscar", round: "Buscando", paused: "En pausa", feel: "Diciendo cómo se ha sentido", flower: "Mirando la flor", rest: "Descansando dos minutos" },

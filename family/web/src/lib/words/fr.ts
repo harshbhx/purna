@@ -316,7 +316,7 @@ export const along: AlongText = {
   short: "Il faut les six lettres. Demandez-lui de regarder des deux côtés.",
   is: {
     opening: "Ouverture…", away: "Sa connexion s’est coupée. La séance continue quand même.", lost: "Pas de connexion ici. Nouvel essai…",
-    unknown: "Personne ne partage de séance avec ces lettres. Vérifiez-les, ou demandez-en d’autres.", full: "Cinq personnes suivent déjà.", often: "Cela fait beaucoup d’essais. Attendez une minute.", over: "C’est terminé. Rien n’a été gardé.",
+    unknown: "Personne ne partage de séance avec ces lettres. Vérifiez-les, ou demandez-en d’autres.", full: "Cinq personnes suivent déjà.", often: "Il vient d’y avoir beaucoup d’essais depuis votre connexion internet. Attendez une minute, puis réessayez.", over: "C’est terminé. Rien n’a été gardé.",
   },
   another: "Taper d’autres lettres",
   now: { ready: "Préparation", learn: "Apprend la règle", round: "Cherche", paused: "En pause", feel: "Dit comment c’était", flower: "Regarde la fleur", rest: "Repos de deux minutes" },
