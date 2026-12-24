@@ -76,8 +76,9 @@ function routes(method: string, path: string, body: Obj): unknown {
     }
     case "POST /me/import": {
       const s = validateSession(body.session), k = ROUND + s.sessionId;
-      if (localStorage.getItem(k) !== null) return { sessionId: s.sessionId, duplicate: true };
-      localStorage.setItem(k, JSON.stringify(s));
+      const had = localStorage.getItem(k) !== null;
+      localStorage.setItem(k, JSON.stringify(s));                   // again: with the answer to how it felt (lib/in-a-row)
+      if (had) return { sessionId: s.sessionId, duplicate: true };
       // It uses up the therapist's choice, if that was made before it was played: a check answers a check, practice practice.
       if (o.plan && Date.parse(o.plan.setAt) <= Date.parse(s.startedAt) && !!o.plan.check === !!s.settings.check) keep({ ...o, plan: null, used: { by: s.sessionId, plan: o.plan } });
       return { sessionId: s.sessionId };

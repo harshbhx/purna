@@ -69,7 +69,7 @@ It opens with **Your page** in the menu, on this device. You don't need an accou
 
 - **Today** has the days you practised this week, the latest round, and one question: *What did you notice today?* Food left on one side, a missed sleeve, a bumped door. Tap what you saw, and it sits next to the rounds. The therapist sees it only when they open your page, so if it matters, call them.
 - **Rounds** keeps every round as a flower. From four rounds on, it says whether the side they miss is changing. The soft band is their usual ups and downs. **One good day can be chance,** so Purna only says *more* or *less* [when it keeps up over days](measures.md#when-purna-says-more-or-less). The checks are there too, one under the other.
-- **Therapist** makes a link for them. You choose how long it works: a week, a month or three. You can give it more time later, or stop it at any time. They can leave you a note there, say how much to practise, and choose the next round, or every round until they change it. Purna then offers that round first, and you can still play the usual one if the day calls for it. After a round that felt dizzy, their choice for every round waits until they've set it again, and Purna starts with an easy one. For a day after **Tired** or **Dizzy**, rounds are never harder than Purna would make them itself.
+- **Therapist** makes a link for them. You choose how long it works: a week, a month or three. You can give it more time later, or stop it at any time. They can leave you a note there, say how much to practise, and choose the next round, or every round until they change it. Purna then offers that round first, and you can still play the usual one if the day calls for it. After a round that felt dizzy, their choice for every round waits until they've set it again, and Purna starts with an easy one. For a day after **Tired** or **Dizzy**, what they chose for every round is never harder than Purna would make it itself.
 - **Family** has the invite for a brother, a sister or another carer, a reminder for your own calendar, a file with everything on the page, and **Delete everything**.
 
 > [!IMPORTANT]
@@ -87,7 +87,7 @@ If you'd rather send us nothing, switch on **Only on this device** when you save
 
 - There's no invite and no link. The therapist reads it on this device: **Therapist**, then **Open the therapist's page**.
 - **Take a copy now and then,** under **Family**. If somebody clears the browser's data, or the device is lost, the copy is all there is. To open one, go to [your family's page](/family) on a device that has none yet, and press **Open a copy**. Notes that came with a file say so, because anyone can change a file.
-- On an iPhone or iPad, put Purna on the home screen first. Safari [clears what a website keeps](https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/) after seven days of use without a visit to it, and an app on the home screen isn't counted with it.
+- On an iPhone or iPad, put Purna on the home screen first, and play there. Safari [clears what a website keeps](https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/) after seven days of use without a visit to it, and an app on the home screen isn't counted with it. The app can't see a page that's only in Safari. If yours is there already, take a copy, and open the copy in the app.
 
 It can't be moved online later. Whoever may want to look from another town one day needs a page of the usual kind.
 
@@ -102,6 +102,8 @@ There's a longer list you can print in [Questions to ask the therapist](../guide
 ## Make it easy to come back to
 
 On your page, under **Family**, you can put Purna on the home screen like any other app, and add a reminder to your own calendar. A round works without the internet too, on a phone where you've opened one before.
+
+**On an iPhone or iPad, do it on the first day.** Safari [forgets your page](trouble.md#your-familys-page) after seven days of use without a visit to it. The app on the home screen opens the same page and keeps it.
 
 ## Settings worth knowing
 

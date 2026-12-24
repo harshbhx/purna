@@ -3,7 +3,6 @@
 import { fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import TableView, { type TableViewProps } from "@/components/purna/table/table-view";
-import { secondFinger } from "@/lib/second-finger";
 import type { Item } from "../../Assets/Scripts/Core/PurnaTypes";
 
 const W = 360, H = 640;
@@ -102,15 +101,5 @@ describe("a press on the live table", () => {
     other([{ ...items[0], id: 21 }, { ...items[1], id: 22 }]);
     finger("Up", 100, 300);
     expect(picked).toEqual([]);
-  });
-});
-
-describe("a button beside a hand that rests on the glass", () => {
-  it("is pressed by a second finger, which makes no click; whatever does make one is left to the click", () => {
-    const act = vi.fn(), up = (pointerType: string, isPrimary: boolean) => secondFinger(act).onPointerUp({ pointerType, isPrimary } as never);
-    up("touch", false);
-    expect(act).toHaveBeenCalledTimes(1);
-    up("touch", true); up("mouse", true); up("pen", true); up("mouse", false);
-    expect(act).toHaveBeenCalledTimes(1);
   });
 });

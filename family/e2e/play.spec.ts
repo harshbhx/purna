@@ -28,6 +28,8 @@ test("a first round: learn the rule on three lamps, search the live table, say h
   const said = () => page.evaluate(() => (window as unknown as { said: string[] }).said);
   await page.goto("/play");
   await expect(page.getByRole("heading", { level: 1, name: "Find the whole lamps." })).toBeVisible();
+  // What a browser paints around the page is as dark as the table: an iPhone, behind its clock and under Safari's own bar.
+  expect(await page.evaluate(() => [getComputedStyle(document.body).backgroundColor, document.querySelector('meta[name="theme-color"]')!.getAttribute("content")])).toEqual(["rgb(23, 10, 38)", "#170a26"]);
   await expect(table(page).locator("canvas")).toBeVisible();
   await page.getByRole("button", { name: "Start" }).click();
 
@@ -161,6 +163,53 @@ test("the live table answers a drag and a tap, on a phone and with a mouse", asy
   expect(problems).toEqual([]);
 });
 
+test("on a phone a press counts however long it's held, when it slides a little, and beside a hand that rests on the glass", async ({ page, isMobile, browserName }) => {
+  test.skip(!isMobile || browserName !== "chromium", "a mouse has none of these, and only Chrome lets a test say how a finger lies");
+  const problems = watchConsole(page), hand = await page.context().newCDPSession(page), stage = page.locator("[data-stage]"), start = page.locator("#play-start");
+  const touch = (type: "touchStart" | "touchMove" | "touchEnd", ...touchPoints: { x: number; y: number; id?: number; radiusX?: number; radiusY?: number }[]) => hand.send("Input.dispatchTouchEvent", { type, touchPoints });
+  const open = async () => { await page.goto("/play"); await expect(start).toBeEnabled(); await expect(page.locator("#play-table")).toHaveAttribute("data-lit", "3"); const b = (await start.boundingBox())!; return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
+
+  let at = await open();
+  await touch("touchStart", at); await page.waitForTimeout(1200);
+  await expect(stage).toHaveAttribute("data-stage", "intro");                     // not before it lifts
+  await touch("touchEnd");
+  await expect(stage).toHaveAttribute("data-stage", "practice");
+
+  at = await open();
+  await touch("touchStart", at); await touch("touchMove", { ...at, x: at.x + 11 }); await touch("touchMove", { ...at, x: at.x + 21 }); await touch("touchEnd");
+  await expect(stage).toHaveAttribute("data-stage", "practice");
+
+  at = await open();
+  const palm = { x: at.x, y: at.y + 260, id: 1, radiusX: 80, radiusY: 60 };
+  await touch("touchStart", palm); await touch("touchStart", palm, { ...at, id: 2 }); await touch("touchEnd", palm);
+  await expect(stage).toHaveAttribute("data-stage", "practice");
+  await touch("touchEnd");
+
+  // A drag is a drag: the page goes along, and nothing is pressed.
+  at = await open();
+  await touch("touchStart", at);
+  for (let i = 1; i <= 8; i++) await touch("touchMove", { ...at, y: at.y - 12 * i });
+  await touch("touchEnd");
+  await page.waitForTimeout(600);
+  await expect(stage).toHaveAttribute("data-stage", "intro");
+  expect(problems).toEqual([]);
+});
+
+test("a round nobody has saved yet is still there when Android has closed the browser behind another app", async ({ page }) => {
+  test.setTimeout(60_000);
+  await keepSettings(page, {});
+  await page.goto("/play");
+  await page.getByRole("button", { name: "Start" }).click();
+  await finishRound(page);
+  await expect(page.locator("#play-result")).toBeVisible();
+  // What's left of a tab then: its history, and nothing it had kept for itself.
+  await page.evaluate(() => sessionStorage.clear());
+  await page.reload();
+  await expect(page.locator("#play-unsaved")).toContainText("One round isn’t saved yet.");
+  await page.locator("#play-last").click();
+  await expect(page.locator("#result-h")).toBeFocused();
+});
+
 test("for people who asked for less motion, the table is drawn only when something changes", async ({ page }) => {
   test.setTimeout(60_000);
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -233,8 +282,8 @@ test("Save makes a family page from a name; the next rounds follow each other, a
   await expect(table(page)).toHaveAttribute("data-lit", "0");
   await expect(table(page)).toBeFocused();
   await finishRound(page, "enough");
-  await expect(page.locator("#went")).toContainText("It’s on Nani’s page.");
-  await expect(page.locator("#save")).toHaveCount(0);
+  await expect(page.locator("#save-done")).toHaveText("It’s on Nani’s page.");
+  await expect(page.locator("#save-go")).toHaveCount(0);         // it went by itself: there's nothing to press
   await expect(page.locator("#next-h")).toBeVisible();
   expect(calls.filter((c) => c === "POST /api/v1/me/import")).toHaveLength(2);
   await page.getByRole("link", { name: "Open the page" }).click();
