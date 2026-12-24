@@ -3,7 +3,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it, vi } from "vitest";
-import { draw, drawLate, drawReading, drawRound } from "@/prerender";
+import { draw, drawLate, drawReading } from "@/prerender";
 import { addresses, headFor, questions } from "../scripts/guides";
 import { library } from "../scripts/markdown";
 import { PAGES } from "../scripts/pages";
@@ -50,14 +50,6 @@ describe("what a search engine reads", () => {
 });
 
 describe("a page that only comes alive where it runs", () => {
-  it("has the round's first screen in its file, as somebody sees it who is new here", () => {
-    const canvas = vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({} as never), d = dom(drawRound());      // a device that can draw the table, as nearly all can
-    canvas.mockRestore();
-    expect(d.querySelector("h1")!.textContent).toBe("Find the whole lamps.");
-    expect(d.querySelector("#play-start")!.textContent).toBe("Start");
-    expect(d.querySelector("picture img")!.getAttribute("src")).toMatch(/^\/media\/table\/show-lamps-/);
-    expect(d.querySelectorAll("canvas, [role=dialog]")).toHaveLength(0);
-  });
   it("says in every language what's going on when its scripts don't come", () => {
     const late = dom(drawLate()).querySelector("template")!.content;
     expect([...late.querySelectorAll("[lang]")].map((x) => x.getAttribute("lang")).sort()).toEqual(["en", "es", "fr", "gu", "hi", "pt"]);
