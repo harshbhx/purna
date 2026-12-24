@@ -58,6 +58,7 @@ import { addActive, pastDrift, readActive, recordOf, setTable } from "@/lib/roun
 import { lesson, shapeNow, SHOW, SHOW_LIT } from "@/lib/show-table";
 import { secondFinger } from "@/lib/second-finger";
 import { isKept, readPlayed, savePlayed, toCard, unfelt, unsaved } from "@/lib/session";
+import { SITTING_MS } from "@/lib/follow";
 import { goAlong, slipBack, stillToGo, type Goes } from "@/lib/in-a-row";
 import { feelAloud, resultAloud } from "@/lib/spoken";
 import { TWICE_MS } from "@/lib/twice";
@@ -65,7 +66,7 @@ import { amountFor } from "@/lib/ten-minutes";
 import { asksForCheck } from "@/lib/start";
 import type { Plan, SessionJson } from "@/lib/types";
 import { useUnsent } from "@/lib/unsent";
-import { useFamily } from "@/lib/use-family";
+import { dizzyToday, useFamily } from "@/lib/use-family";
 import { useHead } from "@/lib/use-head";
 import { useSounds } from "@/lib/use-sounds";
 import { useVoice } from "@/lib/voice";
@@ -160,7 +161,8 @@ export function Play() {
   // Rounds that this tab still has and no page: after a reload, or Back from the flower, they can be seen and saved from here.
   const waits = useMemo(() => (stage === "intro" ? unsaved(!!family.page) : []), [stage, family.page]);
   /** Rounds follow each other: one question between two of them. Not after a check, or with Feel neglect on: those are for looking at. */
-  const flows = sitting && !checking && set.neglect === "off";
+  // Nor in a browser that keeps nothing: there each one is gone unless it's asked about right away.
+  const flows = sitting && !checking && set.neglect === "off" && (!session || readPlayed().some((s) => s.sessionId === session.sessionId));
   // There's room for another one today. After ten minutes the page suggests a rest first, also where a therapist has set more than that.
   const goesOn = stage === "feel" && flows && stillToGo(family.page?.sessions, amountFor(family.page).minutes) && readActive() - rested.current < BREAK_AFTER_S;
   // The side is asked every time, next to Start, because a wrong one does harm. What to do if nobody knows is only for a device where
@@ -190,7 +192,7 @@ export function Play() {
   const aloud = (...lines: string[]) => { if (set.aloud) voice().say(...lines); };
   const after = (...lines: string[]) => { if (set.aloud) voice().then(...lines); };
   /** The warm-up, where somebody has switched it on: things that float toward the side they miss, before the first round of a sitting. */
-  const follow = useFollowing({ set, own: kept, change, lang, calm, checking, drawn: drawing, begin, play, say: aloud, hush: () => voice().hush() });
+  const follow = useFollowing({ set, own: kept, change, lang, calm, checking, dizzy: () => dizzyToday(family.page), drawn: drawing, begin, play, say: aloud, hush: () => voice().hush() });
   /** The button on the first screen: reads it out, whatever the setting. */
   const hear = () => { if (talking) { voice().hush(); return; } void unlock(); voice().say(...(checking ? [t.check.h, t.check.lede] : [t.h[set.theme], lamps ? t.lede : t.ledeOther])); };
 
@@ -297,6 +299,7 @@ export function Play() {
     const s = follow.into(recordOf(e, started.current, makeSessionId(Date.now(), Math.random()), byHead.current ? "web-head" : "web"));
     addActive(e.activeSeconds(now()));
     savePlayed(s, false);
+    if (flows) goAlong(s, goes.current, true);                     // closed at the question, it isn't lost
     if (family.playing) asked.current = { id: s.sessionId, plan: family.playing };
     setSession(s);
     setPaused(false);
@@ -489,7 +492,7 @@ export function Play() {
     else if (sheet) setSheet(false);
     else if (card) setCard(false);
     else if (stage === "task" && !paused && !over) togglePause();
-    else if (session && (stage === "feel" || stage === "task" && over)) { timers.current.forEach(clearTimeout); aloud(...resultAloud(t, session)); setStage("result"); }
+    else if (session && (stage === "feel" || stage === "task" && over)) { timers.current.forEach(clearTimeout); if (comfort === "dizzy") { see(); return; } if (flows) slipBack(session); aloud(...resultAloud(t, session)); setStage("result"); }
     else home();
   }, () => { if (picked === "practice" && asksForCheck()) usualAddress(); });
 
@@ -552,7 +555,10 @@ export function Play() {
     setStage("result");
   }
   /** Another round, from the page after one: from here on they follow each other. */
-  function again() {
+  function again(over = false) {
+    // The sitting was over, or it's a while ago: whoever goes on may be somebody else now, so it's asked about again.
+    if (over || !session || Date.now() - Date.parse(session.startedAt) > SITTING_MS) goes.current = null;
+    if (readActive() < rested.current) rested.current = 0;         // that rest was yesterday
     if (readActive() - rested.current >= BREAK_AFTER_S) rested.current = readActive();
     setSitting(true);
     setEnoughToday(false);
@@ -832,7 +838,7 @@ export function Play() {
             )} />
         )}
       </main>
-      <SettingsSheet open={sheet} onOpenChange={setSheet} value={kept} onChange={change} chosen={!!waiting} live={live} onCheck={startCheck} checked={checked} onFixed={checking ? undefined : () => { setSheet(false); setPicked("check"); }} />
+      <SettingsSheet open={sheet} onOpenChange={setSheet} value={kept} onChange={change} chosen={waiting?.stands ? "every" : !!waiting} live={live} onCheck={startCheck} checked={checked} onFixed={checking ? undefined : () => { setSheet(false); setPicked("check"); }} />
     </div>
     </LangContext.Provider>
   );

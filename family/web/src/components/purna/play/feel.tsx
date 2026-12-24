@@ -40,7 +40,7 @@ export function Feel({ t, comfort, onFelt, onSee, onSlip, over, next, onEnough }
           <h2 id="feel-h" tabIndex={-1} className={cn("display m-0 leading-tight text-balance outline-none", over ? "text-[clamp(26px,3vw,38px)]" : "text-[clamp(36px,5vw,60px)]")}>{t.feelH}</h2>
           <div role="group" aria-labelledby="feel-h" className={cn("flex w-full flex-col sm:flex-row", over ? "gap-2.5" : "mt-3 gap-3")}>
             {(["fine", "tired", "dizzy"] as Comfort[]).map((c) => (
-              <Button key={c} id={`comfort-${c}`} variant="night" className={cn("h-auto flex-1 gap-4 rounded-3xl bg-[rgb(59_31_88/0.75)] px-5 text-[24px] whitespace-normal hover:border-marigold hover:bg-[rgb(59_31_88/0.95)] sm:flex-col",
+              <Button key={c} id={`comfort-${c}`} variant="night" className={cn("h-auto flex-1 gap-4 rounded-3xl bg-[rgb(59_31_88/0.75)] px-5 text-[24px] whitespace-normal hover:border-white/60 hover:bg-[rgb(59_31_88/0.95)] sm:flex-col",
                 over ? "min-h-[66px] sm:min-h-[132px] sm:gap-2 [&_svg]:size-10 sm:[&_svg]:size-12 sideways:min-h-[112px] sideways:px-3 sideways:text-[20px]" : "min-h-[88px] sm:min-h-[190px] sm:gap-4 [&_svg]:size-12 sm:[&_svg]:size-[72px]")} onClick={() => onFelt(c)}>
                 <Face feel={c} />
                 {next && c === "fine" ? <span className="flex flex-col leading-tight max-sm:items-start">{t[c]}<span id="fine-next" className="text-[17px] font-normal">{next}</span></span> : t[c]}
