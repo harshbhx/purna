@@ -459,6 +459,31 @@ describe("the settings", () => {
     expect(readSettings()).toEqual(USUAL);
   });
 
+  it("with Feel neglect on, a round is nobody's practice: it isn't kept, and the next one's Save doesn't take it along", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"] });
+    sessionStorage.clear(); setReducedMotion(true);
+    vi.stubGlobal("requestAnimationFrame", () => 0); vi.stubGlobal("cancelAnimationFrame", () => {});
+    const on = (id: string) => !!document.getElementById(id), light = async (n: number) => { for (let i = 0; i < n; i++) await act(async () => { fireEvent.click(within(table()).getAllByRole("button", { name: "Whole", hidden: true })[0]); }); };
+    keepSettings({ ...USUAL, practice: false });
+    render(<SiteProvider><Play /></SiteProvider>);
+    const feel = async (name: string) => { await click("play-settings"); fireEvent.click(within(document.getElementById("settings")!).getByRole("radio", { name })); await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Done" })); vi.advanceTimersByTime(500); }); };
+    // A daughter wants to know what it's like.
+    await feel("Strong");
+    await click("play-start"); await light(2); await finish(); await click("comfort-dizzy"); await click("play-see");
+    expect(document.getElementById("neglect-explained")!.textContent).toContain("This round isn’t kept: it was yours, not theirs.");
+    expect([on("save"), on("save-open"), on("play-doctor"), on("play-again")]).toEqual([false, false, false, false]);
+    expect(sessionStorage.getItem("purna.played")).toBeNull();
+    // Then her father plays.
+    cleanup();
+    keepSettings({ ...USUAL, practice: false });
+    render(<SiteProvider><Play /></SiteProvider>);
+    await click("play-start"); await light(3); await finish(); await click("comfort-fine");
+    await click("save-open");
+    expect(on("save-also")).toBe(false);
+    expect((JSON.parse(sessionStorage.getItem("purna.played")!) as SessionJson[]).map((r) => r.near.leftHits + r.near.rightHits)).toEqual([3]);
+    vi.useRealTimers(); vi.unstubAllGlobals(); setReducedMotion(false);
+  });
+
   it("start with what anyone may want, end with what only a therapist looks for, and say nothing in small print", async () => {
     keepSettings({ ...USUAL, practice: false });
     render(<SiteProvider><Play /></SiteProvider>);
