@@ -87,7 +87,7 @@ If you'd rather send us nothing, switch on **Only on this device** when you save
 
 - There's no invite and no link. The therapist reads it on this device: **Therapist**, then **Open the therapist's page**.
 - **Take a copy now and then,** under **Family**. If somebody clears the browser's data, or the device is lost, the copy is all there is. To open one, go to [your family's page](/family) on a device that has none yet, and press **Open a copy**. Notes that came with a file say so, because anyone can change a file.
-- On an iPhone or iPad, put Purna on the home screen first. Safari [clears what a website keeps](https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/) after seven days of use without a visit to it, and an app on the home screen isn't counted with it.
+- On an iPhone or iPad, put Purna on the home screen first, and play there. Safari [clears what a website keeps](https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/) after seven days of use without a visit to it, and an app on the home screen isn't counted with it. The app can't see a page that's only in Safari. If yours is there already, take a copy, and open the copy in the app.
 
 It can't be moved online later. Whoever may want to look from another town one day needs a page of the usual kind.
 
@@ -102,6 +102,8 @@ There's a longer list you can print in [Questions to ask the therapist](../guide
 ## Make it easy to come back to
 
 On your page, under **Family**, you can put Purna on the home screen like any other app, and add a reminder to your own calendar. A round works without the internet too, on a phone where you've opened one before.
+
+**On an iPhone or iPad, do it on the first day.** Safari [forgets your page](trouble.md#your-familys-page) after seven days of use without a visit to it. The app on the home screen opens the same page and keeps it.
 
 ## Settings worth knowing
 
