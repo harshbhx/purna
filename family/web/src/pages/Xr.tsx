@@ -397,7 +397,7 @@ export function Xr() {
             table={session.settings.feedback === "simple" ? null : <div id="xr-replay"><SearchOnTable session={session} playKey={again} className="rounded-3xl md:rounded-[40px]" /></div>} />
         )}
       </main>
-      <SettingsSheet open={sheet} onOpenChange={setSheet} value={kept} onChange={change} chosen={!!waiting} onFixed={checking ? undefined : () => { setSheet(false); setPicked("check"); }} headset={{ both: !!can?.ar && !!can.vr, room, onRoom: setRoom }} />
+      <SettingsSheet open={sheet} onOpenChange={setSheet} value={kept} onChange={change} chosen={waiting?.stands ? "every" : !!waiting} onFixed={checking ? undefined : () => { setSheet(false); setPicked("check"); }} headset={{ both: !!can?.ar && !!can.vr, room, onRoom: setRoom }} />
     </div>
     </LangContext.Provider>
   );

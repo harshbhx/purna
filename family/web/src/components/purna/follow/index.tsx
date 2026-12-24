@@ -23,11 +23,13 @@ interface Around {
   calm: boolean;
   /** The next one is a check: the same every time, with nothing before it. */
   checking: boolean; drawn: boolean;
+  /** A round felt dizzy in the last day. */
+  dizzy: () => boolean;
   /** Starts what comes after it. */
   begin: () => void;
 }
 
-export function useFollowing({ set, own, change, lang, calm, checking, drawn, begin, ...sound }: Around & Pick<FollowStageProps, "play" | "say" | "hush">) {
+export function useFollowing({ set, own, change, lang, calm, checking, dizzy, drawn, begin, ...sound }: Around & Pick<FollowStageProps, "play" | "say" | "hush">) {
   const [on, setOn] = useState<Side | null>(null), done = useRef(-Infinity), along = useRef<Followed | null>(null);
   const next = useRef(begin);
   next.current = begin;
@@ -46,7 +48,7 @@ export function useFollowing({ set, own, change, lang, calm, checking, drawn, be
     on: on !== null, leave,
     /** Start was pressed. True: the warm-up comes first, and calls `begin` again afterwards. */
     first(): boolean {
-      const side = checking || calm || followedLately() || Date.now() - done.current < 3_600_000 ? null : followSide(set);
+      const side = checking || calm || dizzy() || followedLately() || Date.now() - done.current < 3_600_000 ? null : followSide(set);
       setOn(side);
       return !!side;
     },

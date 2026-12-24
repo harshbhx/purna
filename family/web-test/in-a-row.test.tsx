@@ -101,12 +101,16 @@ describe("from Another round on", () => {
   it("takes the second press of a hand that shakes for what it is: neither a lamp nor an answer", async () => {
     await sit();
     const still = (e: Element) => !e.closest(".pointer-events-none"), wait = (ms: number) => act(async () => { await new Promise((r) => setTimeout(r, ms)); });
-    expect(still(id("play-table")!)).toBe(false);
+    const press = () => act(async () => { const lamp = within(id("play-table")!).getAllByRole("button", { name: "Whole", hidden: true })[0]; fireEvent.pointerDown(lamp); fireEvent.pointerUp(lamp); fireEvent.click(lamp); });
+    await press();
+    expect(id("play-table")!.dataset.lit).toBe("0");
+    expect(still(id("play-table")!)).toBe(true);                 // whoever can't press rests a pointer on a lamp, and that counts from the first moment
     await wait(500);
-    expect(still(id("play-table")!)).toBe(true);
     // Enter, held down since "Fine": the table has the focus now, and lights nothing.
     await act(async () => { fireEvent.keyDown(id("play-table")!, { key: "Enter", repeat: true }); });
     expect(id("play-table")!.dataset.lit).toBe("0");
+    await press();
+    expect(id("play-table")!.dataset.lit).toBe("1");
     await through(1);
     expect(still(id("comfort-fine")!)).toBe(false);
     await wait(500);
