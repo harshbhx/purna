@@ -260,6 +260,7 @@ export const play: PlayText = {
   only: "Só neste aparelho", onlyB: "Crie uma página só neste aparelho. Nada é enviado, ninguém consegue abri-la em outro lugar e, se os dados deste navegador forem apagados, ela se perde.", onlyNo: "Este navegador não guarda nada. Abra o Purna em uma janela comum ou desative “Só neste aparelho”.",
   unsaved: (n) => (n === 1 ? "Uma rodada ainda não foi salva." : `${n} rodadas ainda não foram salvas.`),
   whose: (n) => `Esta rodada é de ${n}?`, trying: "Não, eu só estava testando", leftOut: (n) => `Ela não vai para a página de ${n}.`,
+  slip: "Apertei o botão errado",
 };
 
 /** Acompanhar uma rodada ao vivo. */

@@ -38,6 +38,11 @@ const readSaved = (): string[] => { try { return JSON.parse(sessionStorage.getIt
 export function markSaved(ids: string[], saved = true): void {
   try { sessionStorage.setItem(SAVED_KEY, JSON.stringify([...readSaved().filter((id) => !ids.includes(id)), ...(saved ? ids : [])])); } catch { /* private mode */ }
 }
+/** The newest round again, without how it felt: that was a slip of the finger. */
+export function unfelt({ comfort: _, ...s }: SessionJson): SessionJson {
+  savePlayed(s, true);
+  return s;
+}
 /** Takes these out of the tab: somebody else only tried it, so they aren't their rounds, and the level doesn't go by them either. */
 export function forgetPlayed(ids: string[]): void {
   try { sessionStorage.setItem(PLAYED_KEY, JSON.stringify(readPlayed().filter((s) => !ids.includes(s.sessionId)))); } catch { /* private mode */ }

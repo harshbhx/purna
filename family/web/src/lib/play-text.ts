@@ -53,6 +53,8 @@ export interface PlayText {
   unsaved: (n: number) => string;
   /** Whose round it was, before it goes on somebody's page: the question, the answer that keeps it off, and what that comes to. */
   whose: (name: string) => string; trying: string; leftOut: (name: string) => string;
+  /** Under what to do about feeling dizzy: takes that answer back. */
+  slip: string;
 }
 
 /** Words, one sentence at a time. */

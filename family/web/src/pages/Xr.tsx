@@ -29,7 +29,7 @@ import { checkBefore, tableNext } from "@/lib/checks";
 import { forCheck, keepSettings, readSettings, stepAfter, withPlan, type PlaySettings } from "@/lib/play-settings";
 import { PLAY } from "@/lib/play-text";
 import { addActive, readActive, recordOf, seedFromUrl, setTable } from "@/lib/round";
-import { readPlayed, savePlayed, toCard } from "@/lib/session";
+import { readPlayed, savePlayed, toCard, unfelt } from "@/lib/session";
 import { shapeNow, SHOW, SHOW_LIT } from "@/lib/show-table";
 import { asksForCheck } from "@/lib/start";
 import { SITE } from "@/lib/facts";
@@ -208,6 +208,14 @@ export function Xr() {
     setComfort(c);
     if (c !== "dizzy") setStage("result");
   }
+  /** Dizzy was a slip of the finger: the question once more. */
+  function slipped() {
+    if (!last.current) return;
+    const s = unfelt(last.current.session);
+    last.current = { ...last.current, session: s, comfort: null };
+    setSession(s);
+    setComfort(null);
+  }
 
   // The Back button, as on /play: it closes Settings, ends the sitting in the headset, and goes back to the first screen
   // before it leaves. The entries it needs are added on Start, because that's when somebody presses something here.
@@ -318,7 +326,7 @@ export function Xr() {
 
         {(stage === "report" || stage === "result") && !phone && <p id="xr-rise" className="m-0 mb-9 w-max max-w-full rounded-3xl bg-[var(--night-700)] px-6 py-3.5 text-[19px]"><b>{x.rise}</b> {x.riseB}</p>}
         {stage === "report" && report && <HeadsetResult report={report} t={test} onPlay={() => { setTrying(false); setStage("start"); }} onAgain={() => { setStage("start"); void start(); }} />}
-        {stage === "feel" && <Feel t={t} comfort={comfort} onFelt={answered} onSee={() => setStage("result")} />}
+        {stage === "feel" && <Feel t={t} comfort={comfort} onFelt={answered} onSee={() => setStage("result")} onSlip={slipped} />}
 
         {stage === "result" && session && (
           <Result session={session} comfort={comfort} step={waiting ? null : stepAfter(kept.level, readPlayed(), family.page?.sessions)} lang={lang} known={family.page?.patient.name} calm={calm} checkBefore={lastCheck} onTried={family.giveBack}

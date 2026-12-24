@@ -137,6 +137,19 @@ describe("a round in the browser", () => {
     expect(nextRound("auto", JSON.parse(sessionStorage.getItem("purna.played")!))).toEqual({ preset: "easy", hintDelayS: 6 });
   });
 
+  it("takes Dizzy back when it was a slip of the finger, and asks again", async () => {
+    const kept = () => (JSON.parse(sessionStorage.getItem("purna.played")!) as SessionJson[]).map((s) => s.comfort);
+    await round();
+    await finish();
+    await click("comfort-dizzy");
+    expect(kept()).toEqual(["dizzy"]);
+    fireEvent.click(screen.getByRole("button", { name: "I pressed the wrong one" }));
+    expect([stage(), document.activeElement!.id, kept()]).toEqual(["feel", "feel-h", [undefined]]);
+    await click("comfort-tired");
+    expect([stage(), kept()]).toEqual(["result", ["tired"]]);
+    expect(document.getElementById("play-again")).toBeTruthy();
+  });
+
   it("pauses from the button or the keyboard, and lights nothing while paused", async () => {
     await round();
     await click("play-pause");

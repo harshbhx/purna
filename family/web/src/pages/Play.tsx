@@ -46,7 +46,7 @@ import { PLAY, sentences } from "@/lib/play-text";
 import { checkBefore, tableNext } from "@/lib/checks";
 import { addActive, pastDrift, readActive, recordOf, setTable } from "@/lib/round";
 import { lesson, shapeNow, SHOW, SHOW_LIT } from "@/lib/show-table";
-import { readPlayed, savePlayed, toCard, unsaved } from "@/lib/session";
+import { readPlayed, savePlayed, toCard, unfelt, unsaved } from "@/lib/session";
 import { feelAloud, resultAloud } from "@/lib/spoken";
 import { asksForCheck } from "@/lib/start";
 import type { SessionJson } from "@/lib/types";
@@ -423,6 +423,14 @@ export function Play() {
     setStage("result");
   }
 
+  /** Dizzy was a slip of the finger: the question once more. */
+  function slipped() {
+    if (!session) return;
+    setSession(unfelt(session));
+    setComfort(null);
+    aloud(...feelAloud(t));
+  }
+
   // The sound check: six bells, three from each side in a random order. Say where each one came from.
   const ringCheck = (order: Side[], i: number) => { if (i < order.length) ring(order[i]); };
   function startCheck() {
@@ -626,7 +634,7 @@ export function Play() {
           </>
         )}
 
-        {stage === "feel" && <Feel t={t} comfort={comfort} onFelt={felt} onSee={() => setStage("result")} />}
+        {stage === "feel" && <Feel t={t} comfort={comfort} onFelt={felt} onSee={() => setStage("result")} onSlip={slipped} />}
 
         {stage === "check" && check && (
           <Over id="sound-check" lang="en">
