@@ -7,7 +7,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { flowerLine } from "@/components/pilot/line";
-import { ANSWERS, couldStillBe, DRAFT, LATER, LOAD, N, PAPERS, SIDE_BY_SIDE, SOURCES, STEPS, TRIED } from "@/components/pilot/plan";
+import { ANSWERS, BESIDE, couldStillBe, DRAFT, EMERGENCY, JOIN, LATER, LOAD, N, PAPERS, SIDE_BY_SIDE, SOURCES, STEPS, STOPS, TRIED } from "@/components/pilot/plan";
 import { CONSENT, ICMR_ASKS, SHEET, sheetText } from "@/components/pilot/words";
 import { SiteProvider } from "@/components/site/site";
 import { Pilot } from "@/pages/Pilot";
@@ -95,6 +95,14 @@ describe("the page", () => {
     for (const text of [main, plan]) for (const x of [LATER.who, LATER.why, LATER.then]) expect(text).toContain(x);
     expect(main).toContain("They aren’t in this one.");
     expect(plan).toContain("aren’t in it.");
+  });
+
+  it("says on the page and in the plan who else takes part, who sets the weeks since the stroke, and what a doctor would stop it for", () => {
+    const main = show().textContent!, plan = wordsOf(paper("pilot-plan").body);
+    for (const text of [main, plan]) for (const x of [BESIDE, ...JOIN.can, ...JOIN.cannot, EMERGENCY.b, ...STOPS.flatMap((s) => [s.when, s.then])]) expect(text).toContain(x);
+    expect(JOIN.cannot.join()).toMatch(/weeks ago than the lead doctor sets/);
+    expect(STOPS[0].when).toMatch(/or a fall/);
+    expect(EMERGENCY.b).toMatch(/blow to the head.*worst headache.*new stroke.*suddenly missing much more/);
   });
 
   it("does its sums right", () => {
@@ -231,6 +239,14 @@ describe("the information sheet and the consent form", () => {
     const text = sheetText();
     for (const say of [/This is research/, /10 to 15 people/, /four weeks/, /may not help you/, /tired or dizzy/, /treatment is free/, /usual care stays the same/, /stop at any time/, /code, not your name/, /other countries/, /pay back your travel/, /ethics committee/, /tell you what we found/]) expect(text).toMatch(say);
     expect(paper("pilot-information-sheet").querySelectorAll(".ask .blank")).toHaveLength(7);
+  });
+
+  it("says that they could fall, what to call 112 for, what the camera does, and that whoever sits with them can say no", () => {
+    const text = sheetText(), card = paper("pilot-home-card");
+    for (const say of [/you could fall/, /hit your head in a fall, your family must call 112 at once/, /suddenly cannot see well or lose your balance/, /People may have tried it on the website\. Nobody has studied how it went\./, /camera is off unless you switch it on, and its pictures never leave the tablet/, /Whoever sits with you at home takes part too\. They can also say no, or stop\./]) expect(text).toMatch(say);
+    expect(CONSENT.signs[1].as![0]).toMatch(/I agree to take part too, and I can stop at any time/);
+    expect(card.querySelector(".today")!.textContent).toMatch(/After a fall.*phone the clinic.*Either of you can stop/);
+    expect(card.querySelector(".now")!.textContent).toMatch(/blow to the head.*worst headache.*balance or sight.*miss much more/);
   });
 
   it("shows a committee where the sheet says each of the ten", () => {
