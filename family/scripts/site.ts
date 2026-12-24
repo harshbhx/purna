@@ -10,11 +10,11 @@ import { PAGES } from "./pages";
 
 /** The two typefaces every first screen uses, so the words don't jump when they arrive. */
 const FONTS = [/^gabarito-latin-wght-normal-.*\.woff2$/, /^atkinson-hyperlegible-next-latin-wght-normal-.*\.woff2$/];
-export const fontLinks = (out: string) => readdirSync(join(out, "assets")).filter((f) => FONTS.some((r) => r.test(f))).map((f) => `<link rel="preload" as="font" type="font/woff2" href="/assets/${f}" crossorigin>`).join("\n  ");
+export const fontLinks = (out: string, later = false) => readdirSync(join(out, "assets")).filter((f) => FONTS.some((r) => r.test(f))).map((f) => `<link rel="preload" as="font" type="font/woff2" href="/assets/${f}" crossorigin${later ? ' fetchpriority="low"' : ""}>`).join("\n  ");
 
 const TMP = resolve(__dirname, "../.tmp/prerender");
 /** What web/src/prerender.tsx can draw, once site() has built it for Node: a page by its file, a guide or help page by its address. */
-export const drawing = () => import(`${pathToFileURL(join(TMP, "prerender.mjs")).href}?${Date.now()}`) as Promise<{ draw: (file: string) => string | null; drawLate: () => string; drawReading: (path: string) => string }>;
+export const drawing = () => import(`${pathToFileURL(join(TMP, "prerender.mjs")).href}?${Date.now()}`) as Promise<{ draw: (file: string) => string | null; drawRound: () => string; drawLate: () => string; drawReading: (path: string) => string }>;
 export const intoRoot = (html: string, drawn: string) => html.replace('<div id="root"></div>', () => `<div id="root">${drawn}</div>`);
 
 /** `more`: addresses other plugins add (the guides), for the sitemap. */
@@ -39,13 +39,15 @@ export function site(more: () => Address[] = () => []): Plugin {
         configFile: false, root, logLevel: "error", publicDir: false, plugins: [react(), markdown()], resolve: { alias: { "@": resolve(root, "src") } },
         build: { ssr: resolve(root, "src/prerender.tsx"), outDir: TMP, emptyOutDir: true, rollupOptions: { output: { entryFileNames: "prerender.mjs" } } },
       });
-      const { draw, drawLate } = await drawing(), fonts = fontLinks(out);
+      const { draw, drawRound, drawLate } = await drawing();
       for (const p of PAGES) {
         const file = join(out, p.file);
         if (!existsSync(file)) continue;
-        let html = readFileSync(file, "utf8").replace("</head>", `  ${fonts}\n</head>`);
+        // Where there are no words until the scripts have run, the letters don't hold those up on a weak line.
+        let html = readFileSync(file, "utf8").replace("</head>", `  ${fontLinks(out, !p.drawn && !p.early)}\n</head>`);
         const drawn = p.drawn ? draw(p.file) : null;
-        html = drawn ? intoRoot(html, drawn) : html.replace('<div id="root"></div>', (root) => `${root}\n  ${drawLate()}`);
+        // A page that can only be drawn where it runs says what's going on while it doesn't (components/site/late.tsx).
+        html = drawn ? intoRoot(html, drawn) : html.replace('<div id="root"></div>', () => `<div id="root">${p.early ? `<div data-early>${drawRound()}</div>` : ""}</div>\n  ${drawLate()}`);
         writeFileSync(file, html);
       }
       writeFileSync(join(out, "sitemap.xml"), sitemap([...PAGES.filter((p) => !p.hidden).map((p) => p.path), ...more()]));

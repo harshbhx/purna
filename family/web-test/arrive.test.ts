@@ -111,6 +111,48 @@ it("only says it's opening while the line is slow, and goes when the page is the
   expect([h1(), opened]).toEqual([null, 0]);
 });
 
+/** A round's first screen, drawn ahead: only a picture of it. */
+const picture = () => { document.body.innerHTML = `<div id="root"><div data-early><h1>Find the whole lamps.</h1><button id="play-start">Start</button></div></div>${drawLate()}`; };
+
+it("presses Start once more when it was pressed on the picture of the page", async () => {
+  picture();
+  run();
+  const start = document.getElementById("play-start") as HTMLButtonElement;
+  start.click(); start.click();
+  expect([start.textContent, start.disabled]).toEqual(["Opening…", true]);
+  let begun = 0;
+  document.getElementById("root")!.innerHTML = '<button id="play-start">Start</button>';
+  document.getElementById("play-start")!.addEventListener("click", () => { begun++; });
+  await wait(0);
+  document.getElementById("root")!.append("more of it");
+  await wait(0);
+  expect(begun).toBe(1);
+});
+
+it("doesn't show somebody else's first screen to whoever has choices, a page or a check of their own", () => {
+  const waits = (address = "/play") => { document.documentElement.removeAttribute("data-wait"); history.replaceState(null, "", address); run(); return document.documentElement.hasAttribute("data-wait"); };
+  picture();
+  localStorage.setItem("purna.theme", "dark");
+  expect([waits(), waits("/play?lang=en")]).toEqual([false, false]);
+  expect(waits("/play?check")).toBe(true);
+  for (const k of ["purna.settings", "purna.familyKey", "purna.own", "purna.unsent"]) { localStorage.setItem(k, "x"); expect(waits(), k).toBe(true); localStorage.removeItem(k); }
+  sessionStorage.setItem("purna.played", "[]");
+  expect(waits()).toBe(true);
+  sessionStorage.clear(); localStorage.clear();
+  document.documentElement.removeAttribute("data-wait");
+});
+
+it("puts what's going on in the place of the picture when the scripts can't be had, and leaves it alone while they're only late", async () => {
+  picture();
+  run();
+  await wait(9000);
+  expect(document.querySelectorAll("h1")).toHaveLength(1);
+  line = false;
+  fails("script", "/assets/play-new.js");
+  await wait(4000);
+  expect([document.querySelector("[data-early]")!.hasAttribute("hidden"), h1()]).toEqual([true, "Something went wrong here."]);
+});
+
 it("doesn't open a page in use because of a part it can do without, and has it for the next time", async () => {
   there["/assets/table-view-new.js"] = false;
   run();

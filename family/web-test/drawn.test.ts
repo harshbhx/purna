@@ -3,7 +3,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it, vi } from "vitest";
-import { draw, drawReading } from "@/prerender";
+import { draw, drawLate, drawReading, drawRound } from "@/prerender";
 import { addresses, headFor, questions } from "../scripts/guides";
 import { library } from "../scripts/markdown";
 import { PAGES } from "../scripts/pages";
@@ -46,6 +46,21 @@ describe("what a search engine reads", () => {
     expect(new Set(pages.map((p) => p.description)).size).toBe(pages.length);
     expect(addresses()).toHaveLength(pages.length);
     for (const file of ["guides.html", "docs.html"]) expect(PAGES.find((p) => p.file === file)?.drawn, file).toBe(true);
+  });
+});
+
+describe("a page that only comes alive where it runs", () => {
+  it("has the round's first screen in its file, as somebody sees it who is new here", () => {
+    const d = dom(drawRound());
+    expect(d.querySelector("h1")!.textContent).toBe("Find the whole lamps.");
+    expect(d.querySelector("#play-start")!.textContent).toBe("Start");
+    expect(d.querySelector("picture img")!.getAttribute("src")).toMatch(/^\/media\/table\/show-lamps-/);
+    expect(d.querySelectorAll("canvas, [role=dialog]")).toHaveLength(0);
+  });
+  it("says in every language what's going on when its scripts don't come", () => {
+    const late = dom(drawLate()).querySelector("template")!.content;
+    expect([...late.querySelectorAll("[lang]")].map((x) => x.getAttribute("lang")).sort()).toEqual(["en", "es", "fr", "gu", "hi", "pt"]);
+    for (const x of late.querySelectorAll("[lang]")) { expect(x.querySelector("h1")!.textContent).toBeTruthy(); expect(x.querySelector("[data-again]")!.getAttribute("data-again")).toBeTruthy(); expect(x.querySelector("a")!.getAttribute("href")).toBe("/"); }
   });
 });
 
