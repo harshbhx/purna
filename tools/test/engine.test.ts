@@ -238,6 +238,27 @@ describe("found before the first hint (a clinician's suggestion: does the person
     expect(foundBeforeHint(r)).toEqual({ found: 2, total: 6, side: "L" });
   });
 
+  it("a lamp lit just as the bell rings is found after it, whatever the hint's time is rounded to", () => {
+    for (const late of [0.001, 0.02, 0.04]) for (const at of [6.06, 6.04, 6.099]) {
+      const e = new PurnaEngine({ seed: 4127, hintDelayS: 6 });
+      e.start(0);
+      const left = whole(e.items("near"), "L");
+      expect(e.tick(at, 0).cue).toBe("hint1");
+      e.pinch(at + late, left[0].id, 20);
+      e.finish(at + 1);
+      const r = e.report(ISO, "s_same_moment"), b = foundBeforeHint(r)!, a = findsAfterHint(r)!;
+      expect([b.found, a.left]).toEqual([0, 1]);
+    }
+    // And one lit just before it isn't.
+    const e = new PurnaEngine({ seed: 4127, hintDelayS: 6 });
+    e.start(0);
+    const left = whole(e.items("near"), "L");
+    e.pinch(5.99, left[0].id, 20);
+    expect(e.tick(12.01, 0).cue).toBe("hint1");
+    e.finish(13);
+    expect(foundBeforeHint(e.report(ISO, "s_just_before"))!.found).toBe(1);
+  });
+
   it("with no hint at all, every find on that side counts, and the field is null", () => {
     const e = new PurnaEngine({ seed: 4127 });
     e.start(0);
