@@ -617,7 +617,7 @@ describe("therapist sets the next session", () => {
       expect((await call("/api/v1/doctor/plan", { auth: sh.token, body: bad })).status).toBe(400);
     }
     await call("/api/v1/doctor/plan", { auth: sh.token, body: { preset: "standard", hintDelayS: 6 } });
-    expect((await call("/api/v1/doctor/plan", { method: "DELETE", auth: sh.token })).status).toBe(204);
+    expect((await call("/api/v1/doctor/plan", { method: "DELETE", auth: sh.token })).status).toBe(200);
     expect((await body(await call(`/api/v1/devices/${dev}/next`))).plan).toBeNull();
 
     await call(`/api/v1/me/shares/${sh.id}`, { method: "DELETE", auth: key });

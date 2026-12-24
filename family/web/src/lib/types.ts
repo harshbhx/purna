@@ -49,7 +49,7 @@ export interface Me { /** How many rounds there are in all: the page lists the n
 export interface DoctorData { /** As in Me. */ total?: number }
 export interface Note { /** On the therapist's page: this link wrote it, so it can take it back. */ mine?: boolean }
 
-/** The next session the therapist set from the doctor link. The next session from the glasses uses it up. */
+/** A round the therapist chose: the next one, which uses it up, or every one (`stands`). */
 export interface Plan {
   preset: "easy" | "standard" | "hard" | "dense" | "challenge"; hintDelayS: number; setAt: string; side?: "L" | "R";
   /** How hints reach the person (absent in plans set before Dec 2026: bell and beam). */
@@ -63,7 +63,24 @@ export interface Plan {
   check?: boolean;
   /** Start with things to follow, toward `side` (lib/follow). Missing: as the device is set. */
   follow?: boolean;
+  /** For every round until they change it. Missing: for the next one. */
+  stands?: boolean;
+  /** Easier than what they chose, because of how the last day felt (standingNow in Core/Next). */
+  eased?: boolean;
 }
+/** The choice that stands, as it was set. What comes next is in `plan`: this may be waiting behind another one, or not be followed just now. */
+export interface Standing extends Plan {
+  /** A round has made them dizzy since, so it's put aside until the therapist sets it again. */
+  aside?: boolean;
+  /** Something in the last day felt tired or dizzy, so it isn't followed where Purna itself would give an easier one. */
+  unwell?: boolean;
+}
+export interface Me { standing?: Standing | null }
+export interface DoctorData { standing?: Standing | null }
+/** How much a therapist suggests: about so many minutes, on so many days a week. Without one it's Purna's own (lib/ten-minutes). */
+export interface Amount { minutes: number; days: number; setAt: string }
+export interface Me { amount?: Amount | null }
+export interface DoctorData { amount?: Amount | null }
 /** What a family can say they noticed on a day, in the order it's shown; the server keeps the same list (family/src/lib/validate.ts).
  *  "none" means they looked and there was nothing, and stands alone. It's their own note, not a validated scale: never add it up. */
 export const NOTICED = ["plate", "bumped", "person", "dressing", "reading", "pills", "none"] as const;

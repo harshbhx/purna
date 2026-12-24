@@ -7,6 +7,7 @@ reviewed: 2026-12-24
 summary:
   - Start with someone new in your own browser. The family gets their page with one code.
   - Your list puts first whoever has a reason to look, and their page says why.
+  - Set the next round, or every round until you change it, and how much to practise.
   - Published cut-offs don't carry over, and the first pilot is still in preparation.
 related: [measures, clinicians, evidence]
 keywords: new patient bedside start code QR hand over minutes dose amount adherence today reason watch live video call remote telehealth six letters your people list several patients forget rename therapist doctor link level hint next round plan notes csv report print cut-off limits field loss apraxia challenge dense
@@ -46,7 +47,15 @@ Nothing is sent before **Make their page**. The code is the only key to the fami
 
 Purna suggests one by a simple rule. Two rounds in a row with everything found and no hints go up a step. Under half of the missed side found, with two or more hints, goes down one. After a Dense round that was too much, it goes back to the level from before. A tired round stays where it was, and a dizzy one goes back to Easy.
 
-You can choose instead: the level, the wait before a hint (4, 6 or 10 seconds) and whether it follows their pace, how the hint arrives, how loud the bell is, what they see at the end, and the side. Your choice is used once, for their next round. The family can still play the usual one.
+You can choose instead: the level, the wait before a hint (4, 6 or 10 seconds) and whether it follows their pace, how the hint arrives, how loud the bell is, what they see at the end, and the side. The family can still play the usual one.
+
+**For their next round, or for every round.** You may see them once a week, and they practise most days. So a choice can be for one round, or for **every round, until I change it**.
+
+- **The one for the next round goes first,** while it waits. After it, the one for every round goes on.
+- **A check is always for one round.**
+- **After a round that felt dizzy, your choice for every round steps aside,** and Purna's own easy round comes instead. A dizzy warm-up counts too. It comes back when you've set it again, never by itself. Your list and their page tell you.
+- **For a day after Tired or Dizzy it's never harder than Purna's own round:** no bigger table, no longer wait before a hint, and no warm-up. Their page says so.
+- **It ends with your link:** when the family stops it, or 30 days after it ran out. Nobody could change it any more.
 
 | When | Choose |
 |---|---|
@@ -57,7 +66,11 @@ You can choose instead: the level, the wait before a hint (4, 6 or 10 seconds) a
 
 ## How much
 
-Purna suggests **about ten minutes, most days**. One round is about a minute, so that's several, with rests between them. No study has compared amounts. The trials that found something used 250 minutes or more in all ([the research](research.md)). So their page shows the minutes on each day beside a line at ten, and doesn't call any of it good or bad. You decide what suits them. Tiredness after a stroke is common, and **Tired** and **Dizzy** come first.
+Purna suggests **about ten minutes, most days**. One round is about a minute, so that's several, with rests between them. No study has compared amounts. The trials that found something used 250 minutes or more in all ([the research](research.md)). So you decide what suits them.
+
+Under **How much**, set the minutes for a day (5, 10, 15, 20 or 30) and the days in a week. The family then reads your amount in place of Purna's: after a round, on the first screen, and on their page. Your own page shows the minutes on each day beside a line at that amount, and doesn't call any of it good or bad.
+
+Doing less is never marked as missed. Their page says that resting days are fine, and counts no days in a row. Whatever you set, Purna still suggests a rest after ten minutes. Tiredness after a stroke is common, and **Tired** and **Dizzy** come first.
 
 ## Watching a round as it happens
 
@@ -89,6 +102,7 @@ Everyone you start with, and every family's link you open, joins **Your people**
 | Suddenly missing more on the *other* side too | The last three days of practice came out lower than the twelve before, on the side they usually notice. Call the family today: a sudden change can be a new stroke |
 | Felt dizzy last time, or tired the last two times | How the round ended |
 | Missing more than usual | The same rule, on the side they miss |
+| Your choice for every round stepped aside | A round made them dizzy, and nobody has set it again |
 | No round for so many days | From five days on |
 | Their family hasn't got the page yet | The code is still waiting on your device |
 | Link stops tomorrow | Ask the family to press **One more month** |
@@ -107,13 +121,13 @@ It answers in the order you'd ask.
 
 - **Why look today?** The reasons from your list, what each may mean, and what you can do about it from there.
 - **Has it changed?** The first rounds beside the latest, as flowers, and one sentence. It only says *more* or *less* when chance alone would do that less than 1 time in 20, on two days running, and only from rounds played the same way as the latest: the same level, side, device, size of things and kind of hint. [How that's worked out](measures.md#when-purna-says-more-or-less).
-- **Practice, home and next.** The minutes on each day, what the family noticed most, and what's waiting for their next round.
+- **Practice, home and next.** The minutes on each day beside what's suggested, what the family noticed most, and what comes next.
 - **What the rounds show.** Each finding comes from one rule you can open and check, and leads to the search it came from. Findings about change follow the same rule as the sentence above them. None of them is a diagnosis.
 - **The search, then and now.** Two rounds on their tables, played back on one clock: the path in order, what was missed, the broken ones touched, the hints. The same is there in words.
 - **Over time.** Both sides, how the ones on the missed side were found, the hints, how it felt, the Centre of Cancellation, where they faced, and the pace. The band is their usual change. You can leave out the rounds that felt tired or dizzy.
 - **Checks.** The same kind of table every time, one under the other, with the first and the latest side by side.
 - **At home.** What the family noticed on ordinary days: food left on one side, a missed sleeve, a bumped door. It's what they saw, not a measurement.
-- **Set the next round,** and **Write to the family.** They see your note on their page, with the date. **How it's going** and the others begin one from the rounds, for you to change: read it through, because it goes out in your name. Purna doesn't translate it. Wrote it for somebody else? **Take back my last note** takes it off their page and puts its words back in the box.
+- **Set their practice:** the next round or every round, and how much. **Write to the family:** they see your note on their page, with the date. **How it's going** and the others begin one from the rounds, for you to change: read it through, because it goes out in your name. Purna doesn't translate it. Wrote it for somebody else? **Take back my last note** takes it off their page and puts its words back in the box.
 - **Take it with you.** A note to paste into your own system, every number as a CSV file, and one page to print. Its top half is for a doctor with twenty seconds: your own words, what has changed, how much they practised, what the family noticed, what to watch and what's next. The rest is for the record.
 
 [What the numbers mean](measures.md) defines each number.

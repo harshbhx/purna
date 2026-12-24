@@ -71,7 +71,7 @@ export const GLOSSARY: GlossaryTerm[] = [
   { slug: "look-to-light", name: "Look to pick", aliases: ["Look to pick", "Look to light"],
     short: "For people who can’t tap or pinch: resting on one for 1.5 seconds picks it. A ring fills while it waits." },
   { slug: "next-session", name: "Next round (the therapist’s choice)", aliases: ["Next session"],
-    short: "The level, side and hints a therapist sets from the link. They’re used once, for the next round. The family can still play the usual one." },
+    short: "The level, side and hints a therapist sets from the link. They’re for the next round, or for every round until the therapist changes them. The family can still play the usual one." },
   { slug: "objects", name: "Things on the table", aliases: ["Things on the table"],
     short: "Clay lamps, daisies, teacups, apples or biscuits. Only the look changes. Whole or broken, and every number, stay the same." },
   { slug: "occupational-therapy", name: "Occupational therapy", aliases: ["Occupational therapy", "occupational therapist"],

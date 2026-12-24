@@ -40,8 +40,8 @@ A Cloudflare Worker with a D1 database, at purna.byharsh.cv:
 | Send a round | The glasses, or a browser saving its first round | Stores it; the first time, returns a pairing code |
 | Pair | The family, or that same browser | Turns the code and a name into a family key |
 | The family's page | The family | Rounds, what they noticed, notes, the next round; invite, add a round, share, download, delete |
-| The therapist's link | The therapist | Every round, notes back to the family, the next round |
-| The next round | The glasses, or a browser with the family's page | The one the therapist chose, if any. It's used once |
+| The therapist's link | The therapist | Every round, notes back to the family, the next round or every round, how much to practise |
+| The next round | The glasses, or a browser with the family's page | What the therapist chose, if anything: for that round alone, or for every round until they change it |
 | Tell me when it's ready | Anyone on the Devices page | Keeps an email address until that one email is sent |
 
 Family keys and therapist links are 32 random bytes, stored only as SHA-256 hashes; links expire and can be stopped; pairing, uploads, notes and plans are rate-limited; data from glasses that are never paired is deleted after 30 days by a daily job; **Delete everything** removes a family's data in one step. More in [Security](security.md) and [Privacy](privacy.md).

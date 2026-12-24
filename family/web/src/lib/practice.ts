@@ -1,12 +1,17 @@
 // How much somebody practised: the days with a round, and the minutes at the table. Nothing more is known from here, and nobody
 // knows how much is enough: the trials that found something used 250 minutes or more in all (docs/10-RESEARCH.md, E11), and none
-// compared amounts. So Purna suggests about ten minutes, most days, and a page sets what was done beside that without a verdict.
+// compared amounts. So Purna suggests about ten minutes, most days, or a therapist sets another amount (lib/ten-minutes.ts), and a page
+// sets what was done beside that without a verdict.
 import { daysBetween } from "./clinic";
-import type { SessionJson } from "./types";
+import { fmtDate } from "./format";
+import { amountFor } from "./ten-minutes";
+import type { Amount, SessionJson } from "./types";
+import { often } from "./words/en";
 
-/** Minutes a day that Purna suggests, on most days. */
-export const SUGGESTED = 10;
-export const SUGGESTION = "Purna suggests about ten minutes, most days. No study has compared amounts.";
+/** "about 15 minutes, on 5 days a week", or Purna's own "about ten minutes, most days". */
+export const amountWords = (a: ReturnType<typeof amountFor>): string => (a.days === null ? "about ten minutes, most days" : `about ${a.minutes} minutes, ${often(a.days)}`);
+/** The same for the therapist who set it, beside what was done. */
+export const suggestion = (amount?: Amount | null): string => `${amount ? `Since ${fmtDate(amount.setAt)} you suggest` : "Purna suggests"} ${amountWords(amountFor({ amount }))}. No study has compared amounts.`;
 
 export interface Spell { /** Days with a round. */ days: number; rounds: number; /** At the table, without the pauses. */ minutes: number }
 export interface Practice {

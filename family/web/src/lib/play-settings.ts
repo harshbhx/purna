@@ -60,7 +60,7 @@ export function withPlan(s: PlaySettings, p: Plan | null): PlaySettings {
 export const forCheck = (s: PlaySettings): PlaySettings => ({ ...s, theme: "lamps", practice: true, bisect: false, follow: "off", adaptive: false, alertTone: false, neglect: "off" });
 
 /** The last few rounds, newest first: the ones played in this tab and the ones on the family's page. */
-function recent(played: SessionJson[], saved: SessionCard[]): SessionBrief[] {
+export function recent(played: SessionJson[], saved: SessionCard[]): SessionBrief[] {
   const here = new Set(played.map((s) => s.sessionId));
   const all = played.map((s) => ({ at: s.startedAt, brief: briefOf(s) }));
   for (const c of saved) {

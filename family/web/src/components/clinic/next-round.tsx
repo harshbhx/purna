@@ -1,22 +1,27 @@
-// The next round. Purna suggests one by a simple rule; a therapist can set it instead, or ask for a check, and sees what the
-// person will meet. It's used once, and the family can still play another.
+// The next round, or every round. Purna suggests each one by a simple rule; a therapist can set it instead, for the next round or for
+// all of them until they change it, or ask for a check, and sees what the person will meet. The family can still play another.
 import { Check } from "lucide-react";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { chippedPath } from "@/components/purna/replay";
 import { bellsPlaced } from "@/lib/findings";
+import { fmtDate } from "@/lib/format";
 import { BELL_WORDS, CUE_WORDS, patientSide } from "@/lib/session";
-import type { Plan, SessionJson } from "@/lib/types";
+import { feltLike } from "@/lib/standing";
+import type { Plan, SessionJson, Standing } from "@/lib/types";
 import { checkItems } from "../../../../../Assets/Scripts/Core/Check";
 import { generateLayout } from "../../../../../Assets/Scripts/Core/Layout";
 import { briefOf, chooseNext, HINT_DELAYS, nextCheck, PRESET_CHOICES, suggestNext } from "../../../../../Assets/Scripts/Core/Next";
 import { NEAR_FIELD, PRESETS, type CheckForm } from "../../../../../Assets/Scripts/Core/PurnaTypes";
 import { Choice } from "./parts";
 
-export type PlanForm = Required<Omit<Plan, "setAt">>;
-const LEVEL: Record<Plan["preset"], string> = { easy: "Easy", standard: "Standard", hard: "Hard", dense: "Dense", challenge: "Challenge" };
+export type PlanForm = Required<Omit<Plan, "setAt" | "eased">>;
+export const LEVEL: Record<Plan["preset"], string> = { easy: "Easy", standard: "Standard", hard: "Hard", dense: "Dense", challenge: "Challenge" };
 const WORD = { L: "left", R: "right" };
+
+/** What's been set, as the form starts with it. */
+export const formOf = (p: Plan): PlanForm => ({ preset: p.preset, hintDelayS: p.hintDelayS, side: p.side === "R" ? "R" : "L", cueMode: p.cueMode ?? "both", adaptiveDelay: p.adaptiveDelay !== false, bellVolume: p.bellVolume ?? "normal", feedback: p.feedback ?? "replay", check: p.check === true, follow: p.follow === true, stands: p.stands === true });
 
 /** A plan in a few words, for the messages on this page. */
 export const planWords = (f: PlanForm) => f.check ? `a check, ${WORD[f.side]} side${f.feedback === "simple" ? ", one plain line at the end" : ""}` : `${f.follow ? "something to follow first, then " : ""}${LEVEL[f.preset]}, ${CUE_WORDS[f.cueMode].toLowerCase()}${f.cueMode !== "light" && f.bellVolume !== "normal" ? ` (${f.bellVolume} bell)` : ""}, hint after ${f.hintDelayS} s${f.adaptiveDelay ? " adapting to their pace" : ""}, ${WORD[f.side]} side${f.feedback === "simple" ? ", one plain line at the end" : ""}`;
@@ -52,31 +57,46 @@ const RULES: ["first" | "dizzy" | "tired" | "up" | "down" | "same", string][] = 
   ["down", "Less than half found on the side they miss, with 2 hints or more: a step easier."], ["same", "Otherwise: the same again."],
 ];
 
-export function NextRound({ sessions, plan, example, ask = 0, onSave, onClear }: {
-  /** Newest first. */ sessions: SessionJson[]; plan: Plan | null; example: boolean; /** Goes up when "Ask for a check next" is pressed further up the page: opens the form on a check. */ ask?: number; /** Throws with a plain message when it can't be saved. */ onSave: (f: PlanForm) => Promise<void>; onClear: () => Promise<void>;
+/** What has been set, in one line: "Set by you on 3 Dec, for every round: Easy, hint after 4 s." */
+const setWords = (p: Plan) => chooseNext([], p).reason.replace("Set by your therapist", "Set by you").replace(/:/, p.stands ? ", for every round:" : ":");
+/** Why the one that stands isn't followed just now, and when it will be. */
+function restWords(s: Standing, plan: Plan | null, sessions: SessionJson[]): string {
+  const mine = `${LEVEL[s.preset]}, hint after ${s.hintDelayS} s`, dizzy = sessions.find((x) => feltLike(x, "dizzy"));
+  if (s.aside) return `You chose ${mine} for every round. That has stepped aside, because ${dizzy ? `the round on ${fmtDate(dizzy.startedAt)}` : "a round"} made them dizzy. It’s back once you’ve set it again.`;
+  return plan?.eased ? `You chose ${mine} for every round. Something in the last 24 hours felt tired or dizzy, so for a day it’s never harder than what Purna itself would give. Then it’s yours again.` : "";
+}
+
+export function NextRound({ sessions, plan, standing = null, example, ask = 0, onSave, onClear }: {
+  /** Newest first. */ sessions: SessionJson[]; /** What comes next, if it was chosen. */ plan: Plan | null; /** What was chosen for every round. */ standing?: Standing | null; example: boolean; /** Goes up when "Ask for a check next" is pressed further up the page: opens the form on a check. */ ask?: number; /** Throws with a plain message when it can't be saved. */ onSave: (f: PlanForm) => Promise<void>; /** Takes back the one that stands, or the one for the next round. */ onClear: (stands: boolean) => Promise<void>;
 }) {
   const [choosing, setChoosing] = useState(false), [draft, setDraft] = useState<PlanForm | null>(null), [msg, setMsg] = useState<{ kind: "success" | "danger"; text: string } | null>(null);
-  const briefs = useMemo(() => sessions.map(briefOf), [sessions]), suggested = suggestNext(briefs), check = sessions.find((s) => s.soundCheck), next = chooseNext(briefs, plan);
+  const briefs = useMemo(() => sessions.map(briefOf), [sessions]), suggested = suggestNext(briefs), check = sessions.find((s) => s.soundCheck), once = plan && !plan.stands ? plan : null;
   const applied = !briefs.length ? "first" : briefs[0]?.comfort === "dizzy" ? "dizzy" : briefs[0]?.comfort === "tired" ? "tired" : suggested.change === "harder" ? "up" : suggested.change === "easier" ? "down" : "same";
-  const f: PlanForm = draft ?? (plan
-    ? { preset: plan.preset, hintDelayS: plan.hintDelayS, side: plan.side === "R" ? "R" : "L", cueMode: plan.cueMode ?? "both", adaptiveDelay: plan.adaptiveDelay !== false, bellVolume: plan.bellVolume ?? "normal", feedback: plan.feedback ?? "replay", check: plan.check === true, follow: plan.follow === true }
-    : { preset: suggested.preset, hintDelayS: suggested.hintDelayS, side: patientSide(sessions), cueMode: check?.soundCheck?.suggested ?? "both", adaptiveDelay: true, bellVolume: "normal", feedback: "replay", check: false, follow: !!sessions[0]?.settings.drift });
+  const have = once ?? standing, f: PlanForm = draft ?? (have ? formOf(have)
+    : { preset: suggested.preset, hintDelayS: suggested.hintDelayS, side: patientSide(sessions), cueMode: check?.soundCheck?.suggested ?? "both", adaptiveDelay: true, bellVolume: "normal", feedback: "replay", check: false, follow: !!sessions[0]?.settings.drift, stands: false });
+  /** What's already set for as many rounds as the form is on. A check is for one. */
+  const every = f.stands && !f.check, there = every ? standing : once;
   const set = (x: Partial<PlanForm>) => { setDraft({ ...f, ...x }); setMsg(null); };
+  /** The next round, or every round: whichever has been set already comes as it was set. */
+  const turn = (stands: boolean) => { const was = stands ? standing : once; set({ ...(was && formOf(was)), stands }); };
   useEffect(() => { if (ask) { setChoosing(true); set({ check: true }); } }, [ask]); // eslint-disable-line react-hooks/exhaustive-deps
   const save = async (e: FormEvent) => {
     e.preventDefault();
-    try { await onSave(f); setDraft(null); setMsg({ kind: "success", text: example ? `Example only, not saved. The next round would be ${planWords(f)}.` : `Saved. The next round will be ${planWords(f)}.` }); } catch (x) { setMsg({ kind: "danger", text: (x as Error).message }); }
+    const which = every ? "Every round" : "The next round", after = every ? `, until you change it.${once ? " The one you chose for their next round comes first." : ""}` : ".";
+    try { await onSave({ ...f, stands: every }); setDraft(every && once ? { ...f } : null); setMsg({ kind: "success", text: example ? `Example only, not saved. ${which} would be ${planWords(f)}${after}` : `Saved. ${which} will be ${planWords(f)}${after}` }); } catch (x) { setMsg({ kind: "danger", text: (x as Error).message }); }
   };
   const clear = async () => {
-    try { await onClear(); setDraft(null); setChoosing(false); setMsg({ kind: "success", text: "Cleared. Purna will suggest the next round itself." }); } catch (x) { setMsg({ kind: "danger", text: (x as Error).message }); }
+    const left = every ? once : standing;
+    try { await onClear(every); setDraft(null); setChoosing(false); setMsg({ kind: "success", text: !left ? "Cleared. Purna will suggest the next round itself." : every ? "Cleared. After the next round, Purna will suggest them itself." : "Cleared. What you chose for every round comes next." }); } catch (x) { setMsg({ kind: "danger", text: (x as Error).message }); }
   };
-  const open = choosing || !!plan || !!msg;
+  const open = choosing || !!have || !!msg, rest = standing && restWords(standing, plan, sessions);
   return (
     <div className="on-petal rounded-[28px] p-5 sm:p-8">
       <div className="grid gap-x-10 gap-y-7 xl:grid-cols-[minmax(0,1fr)_minmax(0,400px)]">
         <div className="min-w-0">
-          <p id="next-step" className="m-0 text-[19px] leading-snug font-semibold">{plan ? next.reason.replace("Set by your therapist", "Set by you") : `Purna suggests: ${next.reason}`}</p>
-          <p className="m-0 mt-1.5 text-[16px]">{plan ? "It’s waiting for their next round. The family can still play the usual one." : "Leave it to Purna, or set it yourself. It’s used once, for their next round."}</p>
+          <p id="next-step" className="m-0 text-[19px] leading-snug font-semibold">{plan ? (plan.eased ? `Easier for a day: ${LEVEL[plan.preset]}, hint after ${plan.hintDelayS} s.` : `${setWords(plan)}${briefs[0]?.comfort === "dizzy" ? " Felt dizzy last time: rest first." : ""}`) : `Purna suggests: ${suggested.reason}`}</p>
+          <p id="next-more" className="m-0 mt-1.5 max-w-[60ch] text-[16px]">{once ? "It’s waiting for their next round. The family can still play the usual one." : rest || (plan ? "It stays until you change it, or the family stops your link. They can still play the usual one on a day that calls for it." : "Leave it to Purna, or set it yourself: for their next round, or for every round.")}</p>
+          {once && standing && <p id="then-step" className="m-0 mt-4 max-w-[60ch] text-[16px]">{rest ? rest : <><b className="font-semibold">After that,</b> {setWords(standing).replace(/^S/, "s")}</>}</p>}
           {!open && (
             <>
               <Button id="plan-open" size="lg" className="mt-5" onClick={() => setChoosing(true)}>Choose it yourself</Button>
@@ -90,8 +110,12 @@ export function NextRound({ sessions, plan, example, ask = 0, onSave, onClear }:
             <form id="plan-form" onSubmit={(e) => void save(e)} className="mt-6 flex flex-col gap-6">
               <div className="flex flex-col gap-2">
                 <Choice name="plan-kind" legend="What they’ll do" value={f.check ? "check" : "practice"} options={[["practice", "Practice"], ["check", "A check"]]} onChange={(k) => set({ check: k === "check" })} />
-                {f.check && <p className="m-0 max-w-[60ch] text-[15.5px]">For comparing one with the last. It never changes the level of their practice. Nobody knows yet how much a check moves by chance, so read a small change with care.</p>}
+                {f.check && <p className="m-0 max-w-[60ch] text-[15.5px]">For comparing one with the last, so it’s always for one round. It never changes the level of their practice. Nobody knows yet how much a check moves by chance, so read a small change with care.</p>}
               </div>
+              {!f.check && <div id="plan-for" className="flex flex-col gap-2">
+                <Choice name="plan-for" legend="For which rounds" value={f.stands ? "every" : "next"} options={[["next", "Their next round"], ["every", "Every round, until I change it"]]} onChange={(x) => turn(x === "every")} />
+                {f.stands && <p className="m-0 max-w-[60ch] text-[15.5px]">Then Purna’s own rule doesn’t change the level any more. If a round makes them dizzy, your choice steps aside until you’ve set it again. For a day after Tired or Dizzy, it’s never harder than what Purna itself would give.</p>}
+              </div>}
               {!f.check && <div className="flex flex-col gap-2">
                 <Choice name="plan-preset" legend="Level" value={f.preset} options={PRESET_CHOICES.map((p) => [p, LEVEL[p]])} onChange={(p) => set({ preset: p, hintDelayS: p === "challenge" ? 10 : f.hintDelayS })} />
                 {(f.preset === "dense" || f.preset === "challenge") && <p className="m-0 max-w-[60ch] text-[15.5px]">{f.preset === "dense" ? "20 smaller ones of each kind, for a finer Centre of Cancellation." : "The Dense table, with a hint only after 10 s or more. For someone who finds everything on Hard."}</p>}
@@ -112,7 +136,7 @@ export function NextRound({ sessions, plan, example, ask = 0, onSave, onClear }:
                 <p className="m-0 max-w-[60ch] text-[15.5px]">With severe neglect, the {WORD[f.side]} of the picture may be missed too. You get every number either way.</p>
               </div>
               {msg && <Alert variant={msg.kind}>{msg.kind === "success" && <Check aria-hidden="true" />}{msg.text}</Alert>}
-              <div className="flex flex-wrap gap-2.5"><Button type="submit" size="lg">{plan ? "Update the next round" : "Set the next round"}</Button>{plan && <Button type="button" size="lg" variant="outline" onClick={() => void clear()}>Clear</Button>}</div>
+              <div className="flex flex-wrap gap-2.5"><Button type="submit" size="lg">{every ? (standing?.aside ? "Set it again" : standing ? "Update every round" : "Set every round") : once ? "Update the next round" : "Set the next round"}</Button>{there && <Button type="button" size="lg" variant="outline" onClick={() => void clear()}>Clear</Button>}</div>
             </form>
           )}
         </div>
