@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { OBJECTS, sideWord } from "@/lib/objects";
 import { USUAL, type PlaySettings } from "@/lib/play-settings";
 import { BELL_WORDS, CUE_WORDS } from "@/lib/session";
+import { cn } from "@/lib/utils";
 import { DWELL_S } from "../../../../../../Assets/Scripts/Core/PurnaTypes";
 import { FollowSwitch } from "@/components/purna/follow/follow-switch";
 import { Things } from "./table-dock";
@@ -26,7 +27,7 @@ interface Props {
   /** On /xr: what's around the table, and only the settings a headset has a use for. */
   headset?: { both: boolean; room: XrMode; onRoom: (m: XrMode) => void };
   /** The next round is one the therapist chose. */
-  chosen: boolean;
+  chosen: boolean | "every";
 }
 
 export function SettingsSheet({ open, onOpenChange, value, onChange, live = false, onCheck, checked, onFixed, chosen, headset }: Props) {
@@ -55,13 +56,13 @@ export function SettingsSheet({ open, onOpenChange, value, onChange, live = fals
   const usual = (Object.keys(USUAL) as Key[]).every((k) => k === "practice" || value[k] === USUAL[k]);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent id="settings" lang="en" className="top-0 right-0 left-auto h-dvh max-h-none w-full max-w-[600px] translate-x-0 translate-y-0 gap-0 rounded-none border-0 p-0 sm:p-0 data-[state=open]:animate-[fade-in_160ms_ease-out]">
+      <DialogContent id="settings" lang="en" className="top-0 right-0 left-auto h-dvh max-h-none w-full max-w-[600px] scroll-pb-24 translate-x-0 translate-y-0 gap-0 rounded-none border-0 p-0 sm:p-0 data-[state=open]:animate-[fade-in_160ms_ease-out]">
         <div className="flex flex-col gap-1 border-b border-border px-5 pt-5 pb-4 pr-16 sm:px-8 sm:pt-7">
           <DialogTitle className="text-[26px] leading-tight">Settings</DialogTitle>
           <DialogDescription className="text-[16px]">For a therapist or family member. The usual settings suit a first round, so there’s nothing you have to change. They stay on this device.</DialogDescription>
         </div>
         <div className="flex flex-col gap-8 px-5 py-7 sm:px-8">
-          {chosen && <Alert id="settings-chosen" variant="success">The next round is one chosen by the therapist, with its own level, side and hints. What you set here is for the rounds after it.</Alert>}
+          {chosen && <Alert id="settings-chosen" variant="success">{chosen === "every" ? "The therapist has chosen every round, with its own level, side and hints, until they change it. What you set here about those waits until then." : "The next round is one chosen by the therapist, with its own level, side and hints. What you set here is for the rounds after it."}</Alert>}
           {headset?.both && (
             <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
               <legend className="mb-1.5 text-[16px] font-semibold">Around the table</legend>
@@ -117,8 +118,9 @@ export function SettingsSheet({ open, onOpenChange, value, onChange, live = fals
             {!headset && <Tick k="bisect" id="opt-bisect" title="Start with line halving.">About 30 seconds: mark the middle of five lines. It shows how far their sense of "centre" has moved.</Tick>}
           </div>
         </div>
-        {/* Over everything that scrolls behind it: the pictures' own buttons are lifted, and would take a tap meant for Done. */}
-        <div className="sticky bottom-0 z-20 mt-auto flex flex-wrap items-center gap-3 border-t border-border bg-card px-5 py-4 sm:px-8">
+        {/* Over everything that scrolls behind it: the pictures' own buttons are lifted, and would take a tap meant for Done. On a screen
+            that's hardly any height only Done stays in view, and what stands under it comes at the end. */}
+        <div className={cn("sticky bottom-0 z-20 mt-auto flex flex-wrap items-center gap-3 border-t border-border bg-card px-5 py-4 sm:px-8 sideways:py-2", !usual && "zoomed:-bottom-[60px]")}>
           <Button id="settings-done" size="lg" onClick={() => onOpenChange(false)}>Done</Button>
           {!usual && <Button id="settings-usual" variant="ghost" onClick={() => onChange({ ...USUAL, practice: value.practice })}><RotateCcw />Back to the usual settings</Button>}
         </div>

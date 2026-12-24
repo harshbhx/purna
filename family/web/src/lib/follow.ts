@@ -6,6 +6,7 @@
 // Following things the other way may make neglect worse. So the way it goes is never a setting of its own: whoever switches it on
 // says which side is missed, Core/Drift turns that side into a direction, and when the round is for another side, it doesn't come.
 import { driftDirection } from "../../../../Assets/Scripts/Core/Drift";
+import { UNWELL_MS } from "../../../../Assets/Scripts/Core/Next";
 import type { Comfort, Side } from "../../../../Assets/Scripts/Core/PurnaTypes";
 import { rng, shuffled } from "../../../../Assets/Scripts/Core/Rng";
 import type { FeelLevel } from "./feel-neglect";
@@ -124,10 +125,14 @@ export const followSide = (set: { follow: Follow; side: Side; neglect: FeelLevel
 interface Kept { done?: string; dizzy?: string; waiting?: Followed }
 const KEY = "purna.follow";
 /** Rounds of one sitting follow each other within minutes. After an hour it's another one. */
-const SITTING_MS = 3_600_000;
+export const SITTING_MS = 3_600_000;
 const read = (): Kept => { try { const v = JSON.parse(localStorage.getItem(KEY) || "{}") as Kept | null; return v && typeof v === "object" ? v : {}; } catch { return {}; } };
 const write = (k: Kept) => { try { localStorage.setItem(KEY, JSON.stringify(k)); } catch { /* storage is blocked: it comes again after a reload */ } };
 
+/** Somebody else is on this device from now on. */
+export function forgetFollowed(): void { try { localStorage.removeItem(KEY); } catch { /* storage is blocked, so there's nothing */ } }
+/** The last warm-up felt like this, less than a day ago, and no round has taken it along yet. */
+export const warmUpFelt = (...how: Comfort[]): boolean => { const w = read().waiting; return !!w?.felt && how.includes(w.felt) && Date.now() - Date.parse(w.at) < UNWELL_MS; };
 /** Kept once it's over, and again once they've said how it felt. That can be taken back: then it didn't make them dizzy after all. */
 export function rememberFollowed(r: Followed): void { const k = read(); write({ ...k, done: r.at, waiting: r, dizzy: r.felt === "dizzy" ? r.at : k.dizzy === r.at ? undefined : k.dizzy }); }
 /** It's been done in this sitting. */

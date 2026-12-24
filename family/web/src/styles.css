@@ -359,6 +359,7 @@
 
 /* The flat drawing of the table. */
 .diya-btn { cursor: pointer; outline: none; }
+.diya-btn :not(.takes) { pointer-events: none; }
 .diya-btn:focus-visible .hit { fill: rgb(255 255 255 / .1); stroke: #fff; stroke-width: .4; }
 @keyframes beam-pulse { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
 @keyframes beam-sweep { 0% { transform: translateX(0); } 50% { transform: translateX(30px); } 100% { transform: translateX(0); } }

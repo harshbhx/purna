@@ -55,11 +55,13 @@ export function Drawing({ t, items, lit, theme, side, large, neglect, cx, cue, b
               onClick={() => onPick(it)} {...secondFinger(() => onPick(it))}
               onPointerEnter={onHover ? () => onHover(it.id) : undefined} onPointerLeave={onHover ? () => onHover(null) : undefined}
               onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); onPick(it); } }}>
-              <circle className="hit" cx={it.x} cy={it.u - 0.8} r={reach[i]} fill="transparent" />
+              <circle className="hit" cx={it.x} cy={it.u - 0.8} r={r + 1.4} fill="transparent" />
               {neglect === "strong" ? <g mask="url(#obj-fade)">{drawn}</g> : drawn}
               {held === it.id && dwell > 0 && dwell < 1 && (
                 <circle cx={it.x} cy={it.u - 0.8} r={r + 1.2} fill="none" stroke="#fff" strokeWidth=".35" strokeDasharray={`${dwell * 2 * Math.PI * (r + 1.2)} 999`} transform={`rotate(-90 ${it.x} ${it.u - 0.8})`} />
               )}
+              {/* All that takes a press: a lamp's flame and its glow reach far over its neighbours, also while nobody sees them (styles.css). */}
+              <circle className="takes" cx={it.x} cy={it.u + it.sizeCm * 0.06} r={reach[i]} fill="transparent" />
             </g>
           );
         })}

@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ApiError, api, clearKey, getKey, onDevice, setKey } from "@/lib/api";
 import { usePlace } from "@/lib/family-place";
+import { forgetFollowed } from "@/lib/follow";
 import { forgetHere } from "@/lib/here";
 import { STRINGS } from "@/lib/i18n";
 import { dropInvite, takeInvite } from "@/lib/invite";
@@ -85,6 +86,7 @@ export function Family() {
   const leave = useCallback((is: "signedOut" | "deleted" | "keyGone") => {
     clearKey();
     forgetHere();
+    forgetFollowed();
     forgetUnsent();
     forgetAllPlayed();
     full.current.clear();
@@ -104,7 +106,7 @@ export function Family() {
   /** Opens the page of a key. If it takes another's place, what was kept here for that page goes with it. */
   const enter = useCallback((k: string, me: Answer = "away") => {
     const before = getKey(), took = before === k || setKey(k);
-    if (took && before && before !== k) forgetHere();
+    if (took && before && before !== k) { forgetHere(); forgetFollowed(); }
     full.current.clear();
     answered.current = typeof me === "string" ? null : { key: k, me };
     dropInvite();
