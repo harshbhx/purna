@@ -17,6 +17,7 @@ import { TableDock } from "@/components/purna/play/table-dock";
 import { FirstPicture } from "@/components/purna/table/first-picture";
 import { canDraw, LiveTable, SearchOnTable } from "@/components/purna/table/search-on-table";
 import type { XrHandle, XrMode, XrSet, XrStatus } from "@/components/purna/xr";
+import { Anew } from "@/components/site/anew";
 import { useSite } from "@/components/site/site";
 import { ShareAlong, WatchedSign } from "@/components/along/share";
 import { useOwn } from "@/components/along/use-own";
@@ -311,7 +312,7 @@ export function Xr() {
                     </div>
                   ) : <Button id="xr-start" size="xl" variant="flame" className="mt-7 min-w-44" disabled={opening || !here} onClick={() => void start()}>{trying ? <Stethoscope className="!size-6" /> : camera ? <Smartphone className="!size-6" /> : <Glasses className="!size-6" />}{opening ? x.opening : !here ? t.starting : trying ? test.start : x.start}</Button>}
                   {note && <Alert id="xr-note" variant="danger" className="mt-5 text-[16px]"><span>{note.text}{note.why && <span lang="en" className="mt-1 block text-[14px] opacity-80">{note.why}</span>}</span></Alert>}
-                  {note?.anew && <Button id="xr-anew" size="lg" variant="night" className="mt-4" onClick={() => location.reload()}>{site.offline.again}</Button>}
+                  {note?.anew && <Anew id="xr-anew" size="lg" variant="night" className="mt-4" />}
                   {note?.room && <Button id="xr-room" size="lg" variant="night" className="mt-4" disabled={opening} onClick={() => void start("immersive-vr")}>{x.tryRoom}</Button>}
                   {/* The test is for a headset nobody here has held. A phone shows by itself whether it works. */}
                   {ready && (!camera || trying) && (

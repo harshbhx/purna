@@ -7,6 +7,7 @@
 import { Suspense, useCallback, useEffect, useRef, useState, type ChangeEvent, type ComponentProps } from "react";
 import { Mark } from "@/components/brand/flower";
 import { Refused, WhichPage, type Answer, type Two } from "@/components/family/which-page";
+import { Anew } from "@/components/site/anew";
 import { CodeForm } from "@/components/site/code-form";
 import { SiteFrame, useSite } from "@/components/site/site";
 import { Alert } from "@/components/ui/alert";
@@ -26,7 +27,7 @@ import { askAgain, forgetUnsent, readUnsent, sendUnsent, useUnsent } from "@/lib
 import type { FamilyApp as App } from "@/pages/FamilyApp";
 
 /** Purna, or a part of this page, can't be reached. The rounds are safe where they are. */
-function Away({ onAgain, onSignOut }: { onAgain: () => void; onSignOut?: () => void }) {
+function Away({ onAgain, onSignOut }: { /** Asks again. Without it, it was a part of this page that didn't come. */ onAgain?: () => void; onSignOut?: () => void }) {
   const words = STRINGS[useSite().lang];
   return (
     <SiteFrame plain>
@@ -34,7 +35,7 @@ function Away({ onAgain, onSignOut }: { onAgain: () => void; onSignOut?: () => v
         <h1 id="page-h" className="display m-0 max-w-[14ch] text-[clamp(40px,5.6vw,68px)] leading-[1.03] text-balance">{words.away.h}</h1>
         <p role="alert" className="m-0 max-w-[46ch] text-[19px] leading-[1.55] text-muted-foreground md:text-[21px]">{words.away.b}</p>
         <div className="mt-2 flex flex-wrap gap-3">
-          <Button size="xl" onClick={onAgain}>{words.away.again}</Button>
+          {onAgain ? <Button size="xl" onClick={onAgain}>{words.away.again}</Button> : <Anew size="xl" />}
           <Button asChild size="xl" variant="outline"><a href="/play">{words.start}</a></Button>
           {onSignOut && <Button size="xl" variant="outline" onClick={onSignOut}>{words.signOut}</Button>}
         </div>
@@ -42,7 +43,6 @@ function Away({ onAgain, onSignOut }: { onAgain: () => void; onSignOut?: () => v
     </SiteFrame>
   );
 }
-const openAnew = () => location.reload();
 /** Signing out takes everything off this device, and with it any round that hasn't reached a page. So that's said first. */
 function Losing({ n, onStay, onLeave }: { n: number; onStay: () => void; onLeave: () => void }) {
   const words = STRINGS[useSite().lang];
@@ -59,7 +59,7 @@ function Losing({ n, onStay, onLeave }: { n: number; onStay: () => void; onLeave
   );
 }
 // The page itself loads after pairing or for the example, not with the form.
-const FamilyApp = part<ComponentProps<typeof App>>(() => import("@/pages/FamilyApp").then((m) => ({ default: m.FamilyApp })), (p) => <Away onAgain={openAnew} onSignOut={p.demo ? undefined : p.onSignOut} />);
+const FamilyApp = part<ComponentProps<typeof App>>(() => import("@/pages/FamilyApp").then((m) => ({ default: m.FamilyApp })), (p) => <Away onSignOut={p.demo ? undefined : p.onSignOut} />);
 
 type View = { kind: "code" } | { kind: "loading" } | { kind: "away" } | { kind: "refused" } | ({ kind: "which" } & Two) | { kind: "open"; me: Me; demo: boolean };
 const ask = (key: string) => api<Me | null>("/me", { auth: key }).then((me): Answer => (me?.patient ? me : "away"), (e: unknown): Answer => (e instanceof ApiError && e.status === 401 ? "refused" : "away"));
@@ -182,7 +182,7 @@ export function Family() {
   if (view.kind === "which" && invite) return <WhichPage {...view} onOpen={(me) => enter(invite, me)} onStay={() => enter(getKey() ?? HERE, view.mine)} onAgain={() => { setView({ kind: "loading" }); void look(invite); }} />;
   if (view.kind === "refused") return <Refused onAgain={() => { askAgain(); setView({ kind: "loading" }); void reload(); }} onForget={() => leave("keyGone")} />;
   if (view.kind === "away") return <>
-    <Away onAgain={() => { if (place.demo) openAnew(); else { setView({ kind: "loading" }); void reload(); } }} onSignOut={key ? signOut : undefined} />
+    <Away onAgain={place.demo || key === HERE ? undefined : () => { setView({ kind: "loading" }); void reload(); }} onSignOut={key ? signOut : undefined} />
     {asking}
   </>;
   return (
