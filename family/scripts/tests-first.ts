@@ -3,6 +3,7 @@
 // Anywhere else a build is only a build: CI and people run the tests themselves.
 import { execSync } from "node:child_process";
 import type { Plugin } from "vite";
+import { liveVersion } from "./versions";
 
 export const FIRST = ["npm run typecheck", "npm test", "npm run test:web"];
 
@@ -12,8 +13,17 @@ export function around(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   const { WORKERS_CI: _cloudflare, NODE_ENV: _production, ...rest } = env;
   return rest;
 }
+/** Two things don't wait for a test: a saved version of the site put in front of everyone, and a commit whose first line ends with
+ *  [now]. Both are for a bad day (docs/18-IF-SOMETHING-GOES-WRONG.md), when a test that fails for some other reason mustn't keep the way
+ *  out closed. */
+export const waits = (version: string, message: string): boolean => version === "today" && !message.split("\n")[0].trim().endsWith("[now]");
+const message = (): string => { try { return execSync("git log -1 --format=%B", { encoding: "utf8" }); } catch { return ""; } };
 const run = (command: string) => { execSync(command, { stdio: "inherit", env: around(process.env) }); };
 
-export function testsFirst(go: (command: string) => void = run): Plugin & { buildStart: () => void } {
-  return { name: "purna-tests-first", apply: "build", enforce: "pre", buildStart() { if (process.env.WORKERS_CI) FIRST.forEach(go); } };
+export function testsFirst(go: (command: string) => void = run, now = () => !waits(liveVersion(), message())): Plugin & { buildStart: () => void } {
+  return { name: "purna-tests-first", apply: "build", enforce: "pre", buildStart() {
+    if (!process.env.WORKERS_CI) return;
+    if (now()) console.log("Going live without the tests, because somebody asked for it.");
+    else FIRST.forEach(go);
+  } };
 }
