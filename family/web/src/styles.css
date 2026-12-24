@@ -215,6 +215,12 @@
   /* A focused element is never hidden under the sticky header (WCAG 2.2, focus not obscured). */
   html { scroll-padding-top: 6rem; }
   ::selection { background: var(--marigold); color: var(--night); }
+  /* What's pressed isn't there to be copied. On a phone a long press would pick a word of it, and bring up Copy and Share instead. */
+  button, summary, label, [role="button"], a[data-slot="button"] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  /* While a round is on (hooks/use-held-page): a drag down that begins on a button doesn't fetch the page anew, and two fingers don't
+     make it larger than the screen. */
+  html[data-held], html[data-held] body { overscroll-behavior: none; }
+  html[data-held] { touch-action: pan-x pan-y; }
   /* Until another language has loaded (public/theme.js). */
   html[data-wait] #root { visibility: hidden; }
 }
