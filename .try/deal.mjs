@@ -1,6 +1,7 @@
 // Every setting with every other one, fast: the page's clock is ours, somebody plays inside the page, and every record is held
 // against what was asked for and what was done.
 import { launch, open, say, add, keep, wait, OUT } from "./lib.mjs";
+import { readFileSync } from "node:fs";
 import { validateSession, PRESETS, yawFor } from "./core.mjs";
 const part = Number(process.env.PART ?? 0), minutes = Number(process.env.MINUTES ?? 9), stopAt = Date.now() + minutes * 60000, FRAME = Number(process.env.FRAME ?? 100);
 let seed = (Number(process.env.SEED ?? 1) * 7919 + part * 104729) >>> 0;
@@ -13,7 +14,7 @@ const SCREENS = [[390, 844], [1280, 720], [320, 568], [844, 390], [768, 1024], [
 function player(cfg) {
   let s = cfg.seed >>> 0;
   const rnd = () => { s = (s + 0x6d2b79f5) >>> 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-  const log = (window.__log = { rounds: [], odd: [], done: false, at: "" });
+  const log = (window.__log = { rounds: [], odd: [], done: false, at: "", walk: [] });
   let r = null, idle = 0;
   const $ = (q) => document.querySelector(q), id = (x) => document.getElementById(x), tbl = () => id("play-table"), eng = () => window.__engine?.current, T = () => (performance.now() - window.__t0.current) / 1000;
   const key = (k, el = tbl()) => { if (document.activeElement !== el) el.focus({ preventScroll: true }); return el.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true })); };
@@ -39,11 +40,13 @@ function player(cfg) {
     else log.odd.push(`${how}: pressed ${it.id} (${it.kind} ${it.x.toFixed(1)},${it.u.toFixed(1)}) at ${t.toFixed(1)} s and ${ev.length - before} came of it; says "${id("play-says")?.textContent}" view ${tbl().dataset.yaw}`);
     return { how };
   }
+  const click = (e) => { log.walk.push(`${(performance.now() / 1000).toFixed(1)}:${stageNow()}:${e.id || e.textContent.trim().slice(0, 14)}`); e.click(); };
   function step() {
     const at = stageNow();
+    if (at !== log.at) log.walk.push(`${(performance.now() / 1000).toFixed(1)}=${at}`);
     log.at = at ?? "follow";
-    if (!at || at === "follow") { const all = [...document.querySelectorAll("button")].filter((b) => b.offsetParent); idle++; if (idle > 3 && all.length) { idle = 0; all[Math.floor(rnd() * all.length)].click(); } return next(1200); }
-    if (at === "intro" && log.rounds.length) { cfg.check = false; id("play-start").click(); return next(400); }
+    if (!at || at === "follow") { const all = [...document.querySelectorAll("button")].filter((b) => b.offsetParent); idle++; if (idle > 3 && all.length) { idle = 0; click(all[Math.floor(rnd() * all.length)]); } return next(1200); }
+    if (at === "intro" && (log.rounds.length || log.walk.some((x) => /follow/.test(x)))) { if (log.rounds.length) cfg.check = false; if (++idle > 40) { log.odd.push("always back on the first screen"); log.done = true; return; } click(id("play-start")); return next(400); }
     if (at === "intro") { idle++; if (idle > 20) { log.odd.push("still on the first screen"); log.done = true; return; } return next(300); }
     if (at === "practice") {
       idle++;
@@ -65,6 +68,7 @@ function player(cfg) {
         if (rnd() < 0.1) id("bisect-undo")?.click();
         return next(700);
       }
+      if (tbl().dataset.view === "table" && $("#play-table canvas")?.dataset.drawn === undefined) { r.unseen = (r.unseen ?? 0) + 1; return next(100); }
       const items = e.items("near"), lit = new Set(e.litIds("near")), want = items.filter((i) => i.kind === "whole" && !lit.has(i.id) && (cfg.style !== "easySide" || i.side !== cfg.side));
       const cx = -65 * Math.tan(Number(tbl().dataset.yaw) * Math.PI / 180);
       let it = null;
@@ -124,13 +128,17 @@ function player(cfg) {
 
 let rounds = 0, bad = 0, pages = 0, spent = 0;
 const kinds = {}, browser = await launch(), KEY = "K".repeat(43);
-while (Date.now() < stopAt) {
-  const set = Object.fromEntries(Object.entries(CH).map(([k, v]) => [k, pick(v)])), check = chance(0.12), [w, h] = pick(SCREENS), wrong = [], { neglect, ...kept } = set;
-  const plan = !check && chance(0.25) ? { preset: pick(["easy", "standard", "hard", "dense", "challenge"]), hintDelayS: pick([4, 6, 10]), setAt: "2026-12-20T10:00:00.000Z", side: pick(["L", "R"]), cueMode: pick(["both", "sound", "light"]), adaptiveDelay: pick([true, false]), bellVolume: pick(["soft", "normal", "loud"]), feedback: pick(["replay", "simple"]), ...(chance(0.3) ? { check: true } : {}), ...(chance(0.3) ? { stands: true } : {}) } : null;
+const again = process.env.REPLAY ? readFileSync(process.env.REPLAY, "utf8").trim().split("\n").map((l) => JSON.parse(l)) : null;
+while (again ? again.length : Date.now() < stopAt) {
+  const back = again?.shift();
+  let set = Object.fromEntries(Object.entries(CH).map(([k, v]) => [k, pick(v)])), check = chance(0.12), [w, h] = pick(SCREENS), wrong = []; if (back) ({ set, check, w, h } = back);
+  const { neglect, ...kept } = set;
+  let plan = !check && chance(0.25) ? { preset: pick(["easy", "standard", "hard", "dense", "challenge"]), hintDelayS: pick([4, 6, 10]), setAt: "2026-12-20T10:00:00.000Z", side: pick(["L", "R"]), cueMode: pick(["both", "sound", "light"]), adaptiveDelay: pick([true, false]), bellVolume: pick(["soft", "normal", "loud"]), feedback: pick(["replay", "simple"]), ...(chance(0.3) ? { check: true } : {}), ...(chance(0.3) ? { stands: true } : {}) } : null;
   if (plan?.check) delete plan.stands;
+  if (back) plan = back.plan;
   const checking = check || !!plan?.check, side = plan ? plan.side : kept.side;
-  const cfg = { seed: Math.floor(rnd() * 1e9), style: pick(["all", "all", "all", "easySide", "nothing", "few", "wild"]), side, pace: pick([300, 900, 2500, 6000]), rest: pick([0, 0, 0.03]), stop: pick([15, 40, 70, 400]), rounds: pick([1, 2, 3]), check: checking, felt: Array.from({ length: 4 }, () => pick(["fine", "fine", "fine", "fine", "tired", "dizzy"])) };
-  const t00 = Date.now(); let p; const calm = chance(0.4);
+  let cfg = { seed: Math.floor(rnd() * 1e9), style: pick(["all", "all", "all", "easySide", "nothing", "few", "wild"]), side, pace: pick([300, 900, 2500, 6000]), rest: pick([0, 0, 0.03]), stop: pick([15, 40, 70, 400]), rounds: pick([1, 2, 3]), check: checking, felt: Array.from({ length: 4 }, () => pick(["fine", "fine", "fine", "fine", "tired", "dizzy"])) };
+  const t00 = Date.now(); let p; const calm = back ? back.calm : chance(0.4); if (back) cfg = back.cfg;
   try {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: w < 900, isMobile: w < 900, reducedMotion: calm ? "reduce" : "no-preference", serviceWorkers: "block" });
     if (plan) {
@@ -146,6 +154,7 @@ while (Date.now() < stopAt) {
     await page.evaluate(player, cfg);
     const done = await page.evaluate(async () => { for (let k = 0; k < 40 && !window.__log.done; k++) await window.__run(60000, () => window.__log.done); return window.__log.done; });
     const log = await page.evaluate(() => window.__log);
+    if (again) { say("WALK", JSON.stringify(log.walk)); if (process.env.SHOT) await page.screenshot({ path: `${OUT}/replay-${pages}.jpg`, type: "jpeg", quality: 60 }); }
     if (!done) wrong.push(`never came to an end, at ${log.at}`);
     if (log.odd.length) wrong.push(...[...new Set(log.odd)].slice(0, 6));
     if (!log.rounds.length) wrong.push("no round");
@@ -186,7 +195,7 @@ while (Date.now() < stopAt) {
     await ctx.close();
   } catch (e) { wrong.push("STUCK " + String(e).slice(0, 400)); try { await p?.page.screenshot({ path: `${OUT}/stuck-${part}-${pages}.jpg`, type: "jpeg", quality: 50 }); await p?.ctx.close(); } catch { /* gone */ } }
   pages++;
-  if (wrong.length) { bad++; add("wrong.jsonl", { set, plan, check, w, h, cfg, wrong }); if (bad < 50) say(JSON.stringify(wrong), JSON.stringify({ ...set, plan, check, w, h, calm, cfg })); }
+  if (wrong.length) { bad++; add("wrong.jsonl", { set, plan, check, w, h, calm, cfg, wrong }); if (bad < 50) say(JSON.stringify(wrong), JSON.stringify({ ...set, plan, check, w, h, calm, cfg })); }
   spent += Date.now() - t00;
   if (pages % 10 === 0) say(`${Math.round(spent / pages)} ms a page,`, `${pages} pages, ${rounds} rounds, ${bad} with something wrong`);
 }
