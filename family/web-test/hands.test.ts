@@ -37,8 +37,8 @@ function down(on: string, { n = 1, r = 16 } = {}): Finger { const f = { id: n, o
 function slide(f: Finger, dx: number, dy = 0) { f.x += dx; f.y += dy; tell("touchmove", f); }
 function up(f: Finger, under?: string) { glass = glass.filter((g) => g !== f); tell("touchend", f, under ? id(under) : f.on); }
 const wait = (ms: number) => vi.advanceTimersByTime(ms);
-/** What the browser itself makes of a short, still touch. (A test can't make an event the browser vouches for: this one says so itself.) */
-const click = (on: string) => { const e = new MouseEvent("click", { bubbles: true, cancelable: true }); Object.defineProperty(e, "isTrusted", { value: true }); id(on).dispatchEvent(e); };
+/** What the browser itself makes of a short, still touch. */
+const click = (on: string) => { id(on).dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); };
 
 it("presses the button under a finger that stayed for longer than a browser waits", () => {
   const f = down("word");

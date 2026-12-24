@@ -34,15 +34,17 @@
   // as a slow or a stiff one does; one that slides a little, as a shaking one does; and one beside a hand that rests on the glass. What it
   // was on is pressed when it lifts. A drag stays a drag, a palm is no finger, and whatever the browser does make a click of is left to it.
   var PRESS = "button,summary,label,[role=button],a[data-slot=button],input[type=checkbox],input[type=radio]";
-  var REST = 5000, SHAKES = 32, SCROLLS = 20, PALM = 60, fingers = {}, owed = [], late = null;      // ms, and the page's own points
+  var REST = 5000, SHAKES = 32, SCROLLS = 20, PALM = 60, fingers = {}, owed = [], late = null, mine = false;      // ms, and the page's own points
   function each(e, act) { for (var i = 0; i < e.changedTouches.length; i++) act(e.changedTouches[i]); }
   function topOf(el) { return el.getBoundingClientRect().top; }
   function press(o) {
     owed.splice(owed.indexOf(o), 1);
     if (!o.el.isConnected) return;
+    mine = true;
     if (o.el.click) o.el.click();
     else o.el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, clientX: o.x, clientY: o.y }));      // a drawn one
-    late = o.el;                                                    // should the browser's own click still come, it's the same press
+    mine = false;
+    late = { el: o.el, until: Date.now() + 1000 };                  // should the browser's own click still come, it's the same press
   }
   addEventListener("touchstart", function (e) {
     late = null;
@@ -77,8 +79,8 @@
     });
   }, true);
   addEventListener("click", function (e) {
-    if (!e.isTrusted) return;
-    if (late && late.contains(e.target)) { late = null; e.preventDefault(); e.stopImmediatePropagation(); return; }
+    if (mine) return;
+    if (late && Date.now() < late.until && late.el.contains(e.target)) { late = null; e.preventDefault(); e.stopImmediatePropagation(); return; }
     owed.slice().forEach(function (o) { if (o.el.contains(e.target) || o.el.control === e.target) { clearTimeout(o.wait); owed.splice(owed.indexOf(o), 1); } });
   }, true);
 
