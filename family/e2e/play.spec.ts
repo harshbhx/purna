@@ -223,8 +223,8 @@ test("Save makes a family page from a name; the next round goes to the same page
   await page.getByRole("button", { name: "Start" }).click();
   await finishRound(page);
   expect(calls).toEqual([]);
-  await page.getByLabel("What does the family call you?").fill("Nani");
-  await page.getByRole("button", { name: "Save it on a new page" }).click();
+  await page.getByLabel("Who played?").fill("Nani");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.locator("#save")).toContainText("It’s on Nani’s page.");
   expect(calls).toEqual(["POST /api/v1/sessions", "POST /api/v1/pair"]);
   await page.locator("#play-again").click();

@@ -135,12 +135,12 @@ describe("Save without the internet", () => {
   it("asks for a name once, for a page that's made later", async () => {
     up = false;
     const first = render(<SaveCard session={rounds[0]} t={t} />);
-    fireEvent.change(screen.getByLabelText("What does the family call you?"), { target: { value: "Dad" } });
-    await press("Save it on a new page");
+    fireEvent.change(screen.getByLabelText("Who played?"), { target: { value: "Dad" } });
+    await press("Save");
     expect(screen.getByRole("status").textContent).toContain("It goes to Dad’s page");
     first.unmount();
     render(<SaveCard session={rounds[1]} t={t} />);
-    expect(screen.queryByLabelText("What does the family call you?")).toBeNull();
+    expect(screen.queryByLabelText("Who played?")).toBeNull();
     await press("Save it on Dad’s page");
     expect(screen.getByRole("status").textContent).toContain("It goes to Dad’s page");
     await back();

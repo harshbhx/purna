@@ -274,7 +274,7 @@ export const play: PlayText = {
     before: (day, l, lt, r, rt) => `A checagem de ${day}: ${l} de ${lt} à esquerda e ${r} de ${rt} à direita.`,
     chance: "Uma mudança pequena pode ser acaso.", alone: "A próxima checagem poderá ser comparada com esta. Duas semanas é um bom intervalo.",
   },
-  saveH: "Guarde esta flor", saveRound: "Guarde esta rodada", saveB: "Crie uma página privada para a família toda. Todas as rodadas ficam salvas lá, ela abre em qualquer celular e não precisa de conta.", saveName: "Como a família chama você?", saveNameEx: "Por exemplo, Pai", save: "Salvar e criar nossa página", saving: "Salvando…",
+  saveH: "Guarde esta flor", saveRound: "Guarde esta rodada", saveB: "Salve em uma página privada para a família, sem conta. A flor de amanhã fica ao lado.", saveName: "Quem fez a rodada?", keep: "Salvar", saveNameEx: "Por exemplo, Pai", save: "Salvar e criar nossa página", saving: "Salvando…",
   saveTo: (n) => `Salvar na página de ${n}`, saved: (n) => `Já está na página de ${n}.`, kept: (n) => (n ? `Por enquanto, fica neste aparelho. Vai para a página de ${n} quando a conexão voltar.` : "Por enquanto, fica neste aparelho. Vai para a página da família quando a conexão voltar."), open: "Abrir a página", saveFail: "Não foi salvo. Confira sua conexão e tente de novo.",
   shut: "A página deste aparelho não abriu. Tente de novo daqui a pouco. Ou salve isto em uma página nova: aí este aparelho esquece a antiga.", retry: "Tentar de novo",
   only: "Só neste aparelho", onlyB: "Crie uma página só neste aparelho. Nada é enviado, ninguém consegue abri-la em outro lugar e, se os dados deste navegador forem apagados, ela se perde.", onlyNo: "Este navegador não guarda nada. Abra o Purna em uma janela comum ou desative “Só neste aparelho”.",

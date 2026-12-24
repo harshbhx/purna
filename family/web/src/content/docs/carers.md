@@ -23,7 +23,7 @@ You make Purna work: you set it up, you sit nearby, and you keep it gentle. This
 4. Sit them facing the middle of the screen, in a steady chair, with the sound on.
 5. If the device has a camera, switch on **Turn with your head** and the table follows their face. It's worth trying, because turning the head is the habit to practise. The picture [never leaves the device](privacy.md#the-camera).
 6. Press **Start**. The first time, three on a small table teach the rule: pick the whole one, leave the two broken ones.
-7. When the flower has opened, type what you call them and press **Save it on a new page**. Every round you save goes there.
+7. When the flower has opened, type who played, by the name the family uses, and press **Save**. That starts a page of your own, and every round you save goes there.
 
 ## During a round
 

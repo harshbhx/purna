@@ -601,7 +601,7 @@ describe("the /xr page, when the headset comes off", () => {
     }));
     const o = await enter(), a = play(o, 3, 0), b = play(o, 4, 100);
     act(() => { o.felt("fine"); o.onEnd({ rounds: 2, cut: false }); });
-    fireEvent.change(await screen.findByLabelText("What does the family call you?"), { target: { value: "Dad" } });
+    fireEvent.change(await screen.findByLabelText("Who played?"), { target: { value: "Dad" } });
     fireEvent.click(document.getElementById("save-go")!);
     await screen.findByText(/^Kept on this device for now\. It goes to Dad’s page/);
     fireEvent(window, new Event("online"));

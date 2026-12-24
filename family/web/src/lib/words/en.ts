@@ -252,7 +252,7 @@ export const PLAY_EN: PlayText = {
     before: (day, l, lt, r, rt) => `The check on ${day}: ${l} of ${lt} on the left, ${r} of ${rt} on the right.`,
     chance: "A small change can be chance.", alone: "The next check can be laid beside this one. Two weeks is a good gap.",
   },
-  saveH: "Keep this flower", saveRound: "Keep this round", saveB: "Make a private page for the whole family. Every round is saved there, on any phone, and you don’t need an account.", saveName: "What does the family call you?", saveNameEx: "For example, Dad", save: "Save it on a new page", saving: "Saving…",
+  saveH: "Keep this flower", saveRound: "Keep this round", saveB: "Save it on a private page for the family, with no account. Tomorrow’s flower goes beside it.", saveName: "Who played?", keep: "Save", saveNameEx: "For example, Dad", save: "Save it on a new page", saving: "Saving…",
   saveTo: (n) => `Save it on ${n}’s page`, saved: (n) => `It’s on ${n}’s page.`, kept: (n) => (n ? `Kept on this device for now. It goes to ${n}’s page when you’re back online.` : "Kept on this device for now. It goes to the family’s page when you’re back online."), open: "Open the page", saveFail: "That didn’t save. Check your connection and try again.",
   shut: "The page on this device didn’t open. Try again in a moment. Or save this on a new page: this device then forgets the old one.", retry: "Try again",
   only: "Only on this device", onlyB: "Make a page on this device alone. Nothing is sent, nobody can open it anywhere else, and if this browser is cleared, it’s gone.", onlyNo: "This browser won’t keep anything. Open Purna in an ordinary window, or switch off “Only on this device”.",

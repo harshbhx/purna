@@ -123,7 +123,7 @@ test("a page that's only on this device: made, shown to a therapist and copied w
   await finishRound(page);
   await page.getByRole("switch", { name: "Only on this device" }).click();
   await expect(page.locator("#save")).toContainText("Nothing is sent, nobody can open it anywhere else");
-  await page.getByLabel("What does the family call you?").fill("P-07");
+  await page.getByLabel("Who played?").fill("P-07");
   await page.locator("#save-go").click();
   await expect(page.locator("#save")).toContainText("It’s on P-07’s page.");
 
