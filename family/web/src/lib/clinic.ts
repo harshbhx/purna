@@ -2,6 +2,7 @@
 // gave, and the name the therapist gave. Never a round, never a result: those are fetched each time someone is opened.
 import { lowerLately, stoppedAtOnce, taskOf } from "./change";
 import { formOf, practiceOf } from "./checks";
+import { fmtDate } from "./format";
 import { sessionSide, toCard } from "./session";
 import type { DoctorData, Note, NoticedDay, Plan, SessionJson } from "./types";
 
@@ -20,6 +21,9 @@ export interface Person {
    *  from one already seen. Neither says anything about how a round went. */
   first?: string;
   seen?: string;
+  /** The key to the family's page, when it was made here (lib/new-person.ts) and they haven't got it yet. It's theirs, and the only
+   *  one there is, so it stays until the therapist says they have it. */
+  theirs?: string;
   openedAt: string;
 }
 
@@ -67,10 +71,11 @@ export function keyIn(text: string): string | null {
 export function remember(people: Person[], token: string, d: Pick<DoctorData, "patient" | "expiresAt" | "sessions">, now = Date.now()): { people: Person[]; id: string } {
   const marks = new Set(d.sessions.map((s) => mark(s.sessionId))), oldest = d.sessions[d.sessions.length - 1];
   const known = people.find((p) => p.token === token) ?? people.find((p) => p.first !== undefined && marks.has(p.first));
-  const id = known?.id ?? newId(people);
+  const id = known?.id ?? newId(people), { theirs, ...was } = known ?? {};
   const next: Person = {
-    ...known, id, token, name: d.patient.name, expiresAt: d.expiresAt, stopped: undefined, openedAt: new Date(now).toISOString(),
+    ...was, id, token, name: d.patient.name, expiresAt: d.expiresAt, stopped: undefined, openedAt: new Date(now).toISOString(),
     first: known?.first && marks.has(known.first) ? known.first : oldest ? mark(oldest.sessionId) : undefined,
+    ...(theirs && known?.token === token && { theirs }),                          // another link: the family made it, so they have their page
   };
   return { id, people: known ? people.map((p) => (p === known ? next : p)) : [...people, next] };
 }
@@ -82,8 +87,9 @@ const midnight = (t: number) => { const d = new Date(t); return new Date(d.getFu
 /** Whole days on the calendar from one moment to another: yesterday evening is one day ago, however few hours. */
 export const daysBetween = (from: string | number, to: string | number) => Math.round((midnight(+new Date(to)) - midnight(+new Date(from))) / DAY);
 
-/** One thing worth knowing about someone before opening their page. `look`: it's a reason to open it. */
-export interface Signal { kind: "stopped" | "dizzy" | "less" | "quiet" | "ending" | "new" | "tired" | "start" | "all" | "last"; text: string; look: boolean }
+/** One thing worth knowing about someone before opening their page. `look`: it's a reason to open it, and nobody has done
+ *  anything about it yet. `done`: somebody has, and what. */
+export interface Signal { kind: "stopped" | "other" | "dizzy" | "less" | "theirs" | "quiet" | "ending" | "tired" | "new" | "start" | "all" | "last"; text: string; look: boolean; done?: string }
 /** Days without a round before the list says so, and days before a link stops. */
 export const QUIET_DAYS = 5, ENDING_DAYS = 2;
 
@@ -103,24 +109,60 @@ export const missingOther = (all: SessionJson[]): boolean => missingMore(all.map
 /** What the list and their page both say then, `on` being that side. */
 export const otherToo = (on: "left" | "right") => `Suddenly missing more on the ${on} too`;
 
-/** The one signal shown beside a name: the first of these that is true. */
-export function signalOf(sessions: SessionJson[], p: { expiresAt?: string; stopped?: boolean; seen?: string }, now = Date.now()): Signal {
-  const s = sessions[0];
-  if (p.stopped) return { kind: "stopped", text: "Link has stopped", look: true };
+/** "today", "yesterday", or "on 18 Dec". */
+export const dayWords = (iso: string, now = Date.now()) => { const d = daysBetween(iso, now); return d <= 0 ? "today" : d === 1 ? "yesterday" : `on ${fmtDate(iso)}`; };
+
+/** What went back to them after that round: a note, or a round chosen for them. A reason it answers doesn't have to be looked at
+ *  again tomorrow. */
+function answered(d: Pick<DoctorData, "notes" | "plan"> | undefined, since: string, now: number): string | undefined {
+  const note = d?.notes.find((n) => n.createdAt > since && !n.file), plan = d?.plan && d.plan.setAt > since ? d.plan : null;
+  return note ? `Note sent ${dayWords(note.createdAt, now)}` : plan ? `Next round set ${dayWords(plan.setAt, now)}` : undefined;
+}
+
+type Whom = Pick<Person, "expiresAt" | "stopped" | "seen" | "theirs">;
+/** Every reason to look at someone today, the most pressing first. `d`: what has gone back to them since. Missing things on the
+ *  other side as well stays a reason whatever was written: it can be a new stroke, and a note isn't a call. */
+export function reasonsOf(sessions: SessionJson[], p: Whom, now = Date.now(), d?: Pick<DoctorData, "notes" | "plan">): Signal[] {
+  const s = sessions[0], out: Signal[] = [], done = s && answered(d, s.startedAt, now), add = (kind: Signal["kind"], text: string, dealt?: string) => { out.push({ kind, text, look: !dealt || kind === "other", ...(dealt && { done: dealt }) }); };
+  if (p.stopped) return [{ kind: "stopped", text: "Link has stopped", look: mayReturn(p, now) }];
+  if (s) {
+    const side = sessionSide(s) === "R" ? "right" : "left", quiet = daysBetween(s.startedAt, now);
+    if (missingOther(sessions)) add("other", otherToo(side === "right" ? "left" : "right"), done);
+    if (s.comfort === "dizzy") add("dizzy", "Felt dizzy last time", done);
+    if (missingMore(sessions)) add("less", `Missing more on the ${side} than usual`, done);
+    if (p.theirs) add("theirs", "Their family hasn’t got the page yet");
+    if (quiet >= QUIET_DAYS) add("quiet", `No round for ${quiet} days`, done);
+    if (s.comfort === "tired" && sessions[1]?.comfort === "tired") add("tired", "Felt tired the last two times", done);
+  }
+  const ends = p.expiresAt ? daysBetween(now, p.expiresAt) : 99;
+  if (ends <= ENDING_DAYS) add("ending", ends <= 0 ? "Link stops today" : ends === 1 ? "Link stops tomorrow" : `Link stops in ${ends} days`);
+  return out.sort((a, b) => Number(b.look) - Number(a.look));
+}
+
+/** The one signal shown beside a name: the most pressing reason to look, or how the last round went. */
+export function signalOf(sessions: SessionJson[], p: Whom, now = Date.now(), d?: Pick<DoctorData, "notes" | "plan">): Signal {
+  const [first] = reasonsOf(sessions, p, now, d), s = sessions[0];
+  if (first && (s || first.kind === "stopped")) return first;
   if (!s) return { kind: "start", text: "No rounds yet", look: false };
-  const side = sessionSide(s) === "R" ? "right" : "left", n = s.near, quiet = daysBetween(s.startedAt, now), ends = p.expiresAt ? daysBetween(now, p.expiresAt) : 99;
-  if (missingOther(sessions)) return { kind: "less", text: otherToo(side === "right" ? "left" : "right"), look: true };
-  if (s.comfort === "dizzy") return { kind: "dizzy", text: "Felt dizzy last time", look: true };
-  if (missingMore(sessions)) return { kind: "less", text: `Missing more on the ${side} than usual`, look: true };
-  if (quiet >= QUIET_DAYS) return { kind: "quiet", text: `No round for ${quiet} days`, look: true };
-  if (ends <= ENDING_DAYS) return { kind: "ending", text: ends <= 0 ? "Link stops today" : ends === 1 ? "Link stops tomorrow" : `Link stops in ${ends} days`, look: true };
-  // Only while the round they last saw is still there. Without it, the newest may be an older one: the family can delete a round.
-  if (p.seen && p.seen !== mark(s.sessionId) && sessions.some((x) => mark(x.sessionId) === p.seen)) return { kind: "new", text: "New round since you last looked", look: true };
-  if (s.comfort === "tired" && sessions[1]?.comfort === "tired") return { kind: "tired", text: "Felt tired the last two times", look: true };
+  // It isn't a reason by itself: on a good day everybody has one. Only while the round they last saw is still there. Without it, the
+  // newest may be an older one: the family can delete a round.
+  if (p.seen && p.seen !== mark(s.sessionId) && sessions.some((x) => mark(x.sessionId) === p.seen)) return { kind: "new", text: "New round since you last looked", look: false };
+  const n = s.near, side = sessionSide(s) === "R" ? "right" : "left", [h, t] = side === "right" ? [n.rightHits, n.rightTotal] : [n.leftHits, n.leftTotal];
   if (n.leftHits === n.leftTotal && n.rightHits === n.rightTotal) return { kind: "all", text: "Found everything last time", look: false };
-  const [h, t] = side === "right" ? [n.rightHits, n.rightTotal] : [n.leftHits, n.leftTotal];
   return { kind: "last", text: formOf(s) ? `Found ${h} of ${t} on the ${side} in a check` : `Found ${h} of ${t} on the ${side} last time`, look: false };
 }
+
+const PRESSING: Signal["kind"][] = ["other", "dizzy", "less", "theirs", "quiet", "tired", "ending", "stopped"];
+/** Puts a list in the order of who needs looking at: a reason nobody has dealt with, the most pressing first; then those that have
+ *  been; then everybody else, in the order they came in. A link that has long stopped goes last. */
+export function byNeed<T>(list: T[], signal: (x: T) => Signal | null): T[] {
+  const at = (x: T) => { const s = signal(x), i = s ? PRESSING.indexOf(s.kind) : -1; return i < 0 ? 100 : s!.look ? i : s!.kind === "stopped" ? 200 : 50 + i; };
+  return list.map((x, i) => ({ x, i, n: at(x) })).sort((a, b) => a.n - b.n || a.i - b.i).map(({ x }) => x);
+}
+
+/** The days with a round, counted back from today (0), within the last `n`. A round that wasn't saved isn't here, and nobody but
+ *  the family can say who played it. */
+export const daysPlayed = (sessions: { startedAt: string }[], n: number, now = Date.now()): Set<number> => new Set(sessions.map((s) => daysBetween(s.startedAt, now)).filter((d) => d >= 0 && d < n));
 
 /** The example clinic, as scripts/example-clinic.ts writes it. */
 export interface ExampleClinic { asOf: string; people: ({ id: string; name: string; plan: Plan | null; notes: Note[]; noticed: NoticedDay[] } & Pick<DoctorData, "expiresAt" | "sessions">)[] }
