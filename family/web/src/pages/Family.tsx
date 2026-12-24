@@ -20,6 +20,7 @@ import { usePlace } from "@/lib/family-place";
 import { forgetHere } from "@/lib/here";
 import { STRINGS } from "@/lib/i18n";
 import { dropInvite, takeInvite } from "@/lib/invite";
+import { forgetMaking, unanswered } from "@/lib/making";
 import { keepWorking } from "@/lib/offline";
 import { HERE, ownName } from "@/lib/own";
 import { part } from "@/lib/part";
@@ -86,6 +87,7 @@ export function Family() {
     clearKey();
     forgetHere();
     forgetUnsent();
+    forgetMaking();
     forgetAllPlayed();
     full.current.clear();
     setKept(true);
@@ -148,6 +150,11 @@ export function Family() {
     window.addEventListener("pageshow", on);
     return () => { window.removeEventListener("storage", on); window.removeEventListener("pageshow", on); };
   }, [kept]);
+  // A code was typed here once, and no answer came. Its page may be there all the same: then it opens by itself.
+  useEffect(() => {
+    const k = place.demo || key || invite ? null : unanswered();
+    if (k) void ask(k).then((me) => { if (typeof me !== "string" && !now.current.key && !now.current.invite) { enter(k, me); forgetMaking(); } });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // A link pasted over this page's own address.
   useEffect(() => {
     const on = () => { const k = takeInvite(); if (k) setInvite(k); };

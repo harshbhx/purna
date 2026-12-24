@@ -3,6 +3,7 @@
 // The key to that page is the family's. It waits on the therapist's list only until it has been handed over (lib/clinic.ts).
 import { forgetActive } from "./active";
 import { api } from "./api";
+import { isMade } from "./making";
 import { keepSettings, readSettings, USUAL } from "./play-settings";
 import { forgetAllPlayed, forgetPlayed, readPlayed } from "./session";
 import type { SessionJson } from "./types";
@@ -44,6 +45,7 @@ export async function makeTheirPage(who: Newcomer, newestFirst: SessionJson[]): 
   for (const s of oldestFirst.slice(1)) await addRound(s, n.key);
   const { token, expiresAt } = await api<{ token: string; expiresAt: string }>("/me/shares", { method: "POST", body: { days: LINK_FOR }, auth: n.key });
   forgetPlayed(newestFirst.map((s) => s.sessionId));
+  isMade(oldestFirst[0].sessionId);
   noNewcomer();
   return { key: n.key, token, expiresAt };
 }

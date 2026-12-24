@@ -2,7 +2,7 @@
 
 import { standingNow, UNWELL_MS, type SessionBrief } from "../../Assets/Scripts/Core/Next";
 import type { SessionJson } from "../../Assets/Scripts/Core/Report";
-import { isOldPairCode, newId, newPairCode, newSecret, normalizePairCode, sha256, shownPairCode } from "./lib/crypto";
+import { isOldPairCode, isSecret, newId, newPairCode, newSecret, normalizePairCode, sha256, shownPairCode } from "./lib/crypto";
 import { judge, ready } from "../web/src/lib/xr-report";
 import { GOES, leaves } from "./lib/gone";
 import { readHeadset } from "./lib/headset";
@@ -246,6 +246,9 @@ async function countTry(env: Env, code: string): Promise<void> {
   if (!open) throw new HttpError(429, "many_wrong", "Too many wrong codes are coming in just now, maybe not from you. Wait an hour, then type yours again. A code lasts 72 hours.");
 }
 
+/** Makes a page for the glasses, the headset or the browser that got this code. Whoever asks may have chosen the page's key and written
+ *  it down before they asked (web/src/lib/making.ts). A weak line can swallow the answer, and with it would go the only key there is.
+ *  Asked again with the same one, it's the same page and the same answer. */
 async function postPair(req: Request, env: Env): Promise<Response> {
   const ip = callerIp(req);
   if (ip) await enforce(env.PAIR_LIMIT, `pair:${ip}`);
@@ -254,12 +257,20 @@ async function postPair(req: Request, env: Env): Promise<Response> {
   if (!code) throw new HttpError(400, "bad_code", "That code doesn't look right. It's like 7K3 P9W.");
   const name = cleanName(body.name);
   if (!name) throw new HttpError(400, "bad_name", "Type a name between 1 and 40 characters.");
-  const now = Date.now();
+  if (body.key !== undefined && !isSecret(body.key)) throw new HttpError(400, "bad_key", "key must be 32 random bytes, in 43 letters of base64url.");
+  const familyKey = body.key ?? newSecret(), print = await sha256(familyKey), now = Date.now();
 
   // Codes given out before 24 December 2026 are kept as DIYA-XXXX, and last 72 hours.
   const device = await env.DB.prepare("SELECT device_id, patient_id, pair_expires_at FROM devices WHERE pair_code IN (?, ?) ORDER BY pair_code DESC")
     .bind(code, code.replace("PETAL", "DIYA"))
     .first<{ device_id: string; patient_id: string | null; pair_expires_at: number | null }>();
+  /** The page these glasses have, if it's this key's. */
+  const made = async () => {
+    const p = await env.DB.prepare("SELECT p.name FROM devices d JOIN patients p ON p.id = d.patient_id WHERE d.device_id = ? AND p.key_hash = ?").bind(device?.device_id ?? "", print).first<{ name: string }>();
+    return p && json(200, { familyKey, patient: { name: p.name } });
+  };
+  const again = device?.patient_id ? await made() : null;
+  if (again) return again;
   if (!device || device.patient_id || (device.pair_expires_at ?? 0) - now < PAIR_TTL_MS - FRESH_MS) await countTry(env, code);
   if (!device) throw new HttpError(404, "unknown_code", "We couldn't find that code. Check it on the glasses.");
   // The code stays on a paired device so a second attempt gets a clear answer instead of "not found".
@@ -268,19 +279,18 @@ async function postPair(req: Request, env: Env): Promise<Response> {
     throw new HttpError(404, "expired_code", "That code has expired. Send a new session from the glasses for a fresh one.");
   }
 
-  const familyKey = newSecret();
+  // The rounds go where the glasses go. Of two who ask at the same moment one is first, and the other leaves nothing.
   const patientId = newId("p");
   const results = await env.DB.batch([
-    env.DB.prepare("INSERT INTO patients (id, name, key_hash, created_at) VALUES (?, ?, ?, ?)").bind(patientId, name, await sha256(familyKey), now),
-    env.DB.prepare("UPDATE devices SET patient_id = ? WHERE device_id = ? AND patient_id IS NULL").bind(patientId, device.device_id),
-    env.DB.prepare("UPDATE sessions SET patient_id = ? WHERE device_id = ? AND patient_id IS NULL").bind(patientId, device.device_id),
+    env.DB.prepare("INSERT INTO patients (id, name, key_hash, created_at) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING").bind(patientId, name, print, now),
+    env.DB.prepare("UPDATE devices SET patient_id = ?1 WHERE device_id = ?2 AND patient_id IS NULL AND EXISTS (SELECT 1 FROM patients WHERE id = ?1)").bind(patientId, device.device_id),
+    env.DB.prepare("UPDATE sessions SET patient_id = ?1 WHERE device_id = ?2 AND patient_id IS NULL AND EXISTS (SELECT 1 FROM devices WHERE device_id = ?2 AND patient_id = ?1)").bind(patientId, device.device_id),
+    env.DB.prepare("DELETE FROM patients WHERE id = ?1 AND NOT EXISTS (SELECT 1 FROM devices WHERE patient_id = ?1)").bind(patientId),
   ]);
-  if (results[1].meta.changes !== 1) {
-    // Lost a race with another pairing of the same code: undo our patient row.
-    await env.DB.prepare("DELETE FROM patients WHERE id = ?").bind(patientId).run();
-    throw new HttpError(409, "already_paired", "Already paired. Ask your family for the invite link.");
-  }
-  return json(200, { familyKey, patient: { name } });
+  if (results[1].meta.changes === 1) return json(200, { familyKey, patient: { name } });
+  const first = await made();
+  if (first) return first;
+  throw new HttpError(409, "already_paired", "Already paired. Ask your family for the invite link.");
 }
 
 // ---------- family (Bearer familyKey) ----------

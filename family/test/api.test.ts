@@ -3,7 +3,7 @@
 import { env, exports } from "cloudflare:workers";
 import { describe, expect, it, vi } from "vitest";
 import { handleApi, type Env } from "../src/api";
-import { normalizePairCode, PAIR_ALPHABET, newPairCode, shownPairCode } from "../src/lib/crypto";
+import { normalizePairCode, PAIR_ALPHABET, newPairCode, newSecret, shownPairCode } from "../src/lib/crypto";
 import { call, check, deviceId, paired, session } from "./helpers";
 
 type J = Record<string, any>;
@@ -242,6 +242,24 @@ describe("pairing", () => {
     const r = await call("/api/v1/pair", { body: { code: pairCode, name: "Someone" } });
     expect(r.status).toBe(409);
     expect((await body(r)).error.message).toContain("Already paired");
+  });
+
+  it("an answer that got lost can be asked for again: the same code with the same key is the same page, once", async () => {
+    const dev = deviceId(), key = newSecret(), first = session();
+    const { pairCode } = await body(await call("/api/v1/sessions", { body: { deviceId: dev, session: first } }));
+    const ask = (over: J = {}) => call("/api/v1/pair", { body: { code: pairCode, name: "Papa", key, ...over } });
+    // Two windows at the same moment, and once more with another name an hour later.
+    const answers = [...(await Promise.all([ask(), ask()])), await ask({ name: "Dad" })];
+    expect(answers.map((r) => r.status)).toEqual([200, 200, 200]);
+    for (const r of answers) expect(await body(r)).toEqual({ familyKey: key, patient: { name: "Papa" } });
+    expect((await body(await call("/api/v1/me", { auth: key }))).sessions.map((c: J) => c.id)).toEqual([first.sessionId]);
+    expect(await env.DB.prepare("SELECT COUNT(*) AS n FROM patients WHERE name IN ('Papa', 'Dad') AND id NOT IN (SELECT patient_id FROM sessions WHERE patient_id IS NOT NULL)").first("n")).toBe(0);
+    // Whoever hasn't got that key is told what they always were, and a key opens one page.
+    for (const other of [undefined, newSecret()]) expect((await ask({ key: other })).status).toBe(409);
+    const { pairCode: second } = await body(await call("/api/v1/sessions", { body: { deviceId: deviceId(), session: session() } }));
+    expect((await ask({ code: second })).status).toBe(409);
+    expect((await call("/api/v1/pair", { body: { code: second, name: "Nani" } })).status).toBe(200);
+    for (const bad of ["short", "x".repeat(44), 7, null, "ä".repeat(43)]) expect((await ask({ key: bad })).status).toBe(400);
   });
 
   it("unknown and expired codes are 404; bad names are 400", async () => {

@@ -590,7 +590,7 @@ describe("Save", () => {
     let sent: any = null;
     const calls = server((path, body) => {
       if (path === "/sessions") { sent = body; return answer(201, { pairCode: "7K3 P9W" }); }
-      expect(body).toEqual({ code: "7K3 P9W", name: "Nani" });
+      expect(body).toEqual({ code: "7K3 P9W", name: "Nani", key: expect.stringMatching(/^[\w-]{43}$/) });
       return answer(200, { familyKey: KEY, patient: { name: "Nani" } });
     });
     render(<SaveCard session={demo[0]} t={PLAY.en} />);
