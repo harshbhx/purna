@@ -129,7 +129,7 @@ export const EN = {
   },
   round: {
     searchH: "The search", legend: "The line is the search, in order. The dashed rings are the ones they missed.", again: "Play it again",
-    getting: "Getting the search…", failed: "We couldn’t get this search.",
+    getting: "Getting the search…", failed: "We couldn’t get this search.", gone: "Somebody in the family has deleted this round.",
     wentH: "How it went", what: "What these mean",
     send: "Send the flower", line: (name: string) => `${name}’s flower from a round of practice.`, notTest: "A round of practice, not a test.", sent: "Saved as a picture.",
     details: "Details for the therapist", earlier: "Earlier round", later: "Later round",

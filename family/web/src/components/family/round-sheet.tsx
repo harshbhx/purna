@@ -19,20 +19,20 @@ import type { SessionCard, SessionJson } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useApp } from "./app";
 
-/** Gets a round in full, once. */
-export function useRound(id: string | null): { session: SessionJson | null; failed: boolean; again: () => void } {
+/** Gets a round in full, once. `gone`: it was on the page when the page was drawn, and somebody has deleted it since. */
+export function useRound(id: string | null): { session: SessionJson | null; failed: boolean; gone: boolean; again: () => void } {
   const { full, familyKey, demo } = useApp();
-  const [, turn] = useState(0), [failed, setFailed] = useState<string | null>(null), have = id ? full.get(id) ?? null : null;
+  const [, turn] = useState(0), [failed, setFailed] = useState<string | null>(null), [gone, setGone] = useState<string | null>(null), have = id ? full.get(id) ?? null : null;
   useEffect(() => {
-    if (!id || have || demo || !familyKey || failed === id) return;
+    if (!id || have || demo || !familyKey || failed === id || gone === id) return;
     let mine = true;
     api<{ session: SessionJson }>(`/me/sessions/${id}`, { auth: familyKey }).then(
       (r) => { full.set(id, r.session); if (mine) turn((n) => n + 1); },
-      () => { if (mine) setFailed(id); },
+      (e) => { if (mine) (e instanceof ApiError && e.status === 404 ? setGone : setFailed)(id); },
     );
     return () => { mine = false; };
-  }, [id, have, demo, familyKey, failed, full]);
-  return { session: have, failed: !!id && failed === id, again: () => setFailed(null) };
+  }, [id, have, demo, familyKey, failed, gone, full]);
+  return { session: have, failed: !!id && failed === id, gone: !!id && gone === id, again: () => setFailed(null) };
 }
 
 /** Takes one round off the page: somebody else only tried it, or the family doesn't want it there. Quiet, at the foot, and asked
@@ -62,9 +62,9 @@ function DeleteRound({ id, onGone }: { id: string; onGone: () => void }) {
   );
 }
 
-export function RoundSheet({ c, earlier, later, onGo, onClose, onClosed, onGone }: { c: SessionCard; earlier?: string; later?: string; onGo: (id: string) => void; onClose: () => void; /** The sheet has gone: give the focus back. */ onClosed: () => void; /** The round isn't on the page any more. */ onGone: () => void }) {
+export function RoundSheet({ c, earlier, later, onGo, onClose, onClosed, onGone }: { c: SessionCard; earlier?: string; later?: string; onGo: (id: string) => void; onClose: () => void; /** The sheet has gone: give the focus back. `gone`: the round had been deleted somewhere else, so the list is out of date. */ onClosed: (gone: boolean) => void; /** It was deleted here. */ onGone: () => void }) {
   const t = useT(), lang = useLang(), r = t.round, { me, demo } = useApp(), calm = useReducedMotion();
-  const { session, failed, again } = useRound(c.id), [plays, setPlays] = useState(0), [saved, setSaved] = useState(false);
+  const { session, failed, gone, again } = useRound(c.id), [plays, setPlays] = useState(0), [saved, setSaved] = useState(false);
   useEffect(() => { setPlays(0); setSaved(false); document.getElementById("round-scroll")?.scrollTo?.({ top: 0 }); }, [c.id]);
   // Until the search itself is here, its petals are only outlines: which ones were found isn't known yet.
   const petals = useMemo(() => (session ? flowerOf(session) : flowerFrom(0, c.leftTotal, 0, c.rightTotal)), [session, c]);
@@ -75,7 +75,7 @@ export function RoundSheet({ c, earlier, later, onGo, onClose, onClosed, onGone 
     <DialogPrimitive.Root open onOpenChange={(o) => { if (!o) onClose(); }}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-[rgb(23_10_38/0.62)] backdrop-blur-[4px] data-[state=open]:animate-[fade-in_160ms_ease-out]" />
-        <DialogPrimitive.Content lang={lang} aria-describedby="detail-summary" onCloseAutoFocus={(e) => { e.preventDefault(); onClosed(); }}
+        <DialogPrimitive.Content lang={lang} aria-describedby="detail-summary" onCloseAutoFocus={(e) => { e.preventDefault(); onClosed(gone); }}
           className="fixed inset-0 z-50 bg-card text-foreground outline-none data-[state=open]:animate-[fade-in_200ms_ease-out] lg:inset-auto lg:top-1/2 lg:left-1/2 lg:h-[min(860px,calc(100dvh-40px))] lg:w-[min(1120px,calc(100vw-48px))] lg:-translate-x-1/2 lg:-translate-y-1/2 lg:overflow-hidden lg:rounded-[36px] lg:shadow-[0_40px_90px_-30px_rgb(23_10_38/0.55)]">
           <div id="round-scroll" tabIndex={-1} className="h-full overflow-y-auto overscroll-contain outline-none lg:grid lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1fr)] lg:overflow-hidden">
             <header className="on-night flex flex-col px-5 pt-4 pb-9 max-lg:rounded-b-[32px] lg:min-h-0 lg:overflow-y-auto lg:px-8 lg:pt-6 lg:pb-8">
@@ -103,7 +103,7 @@ export function RoundSheet({ c, earlier, later, onGo, onClose, onClosed, onGone 
                 <div id="detail-replay" className="mt-5">
                   {session ? <SearchOnTable key={c.id} session={session} playKey={plays} className="rounded-[22px]" />
                     : <div className="grid aspect-[41/29] w-full place-items-center rounded-[22px] bg-night px-6 text-center text-[18px] text-white">
-                        {failed ? <span className="flex flex-col items-center gap-4"><span role="alert">{r.failed}</span><Button variant="night" size="lg" onClick={again}>{t.away.again}</Button></span> : r.getting}
+                        {gone ? <span role="alert">{r.gone}</span> : failed ? <span className="flex flex-col items-center gap-4"><span role="alert">{r.failed}</span><Button variant="night" size="lg" onClick={again}>{t.away.again}</Button></span> : r.getting}
                       </div>}
                 </div>
                 {session && <Button size="lg" variant="outline" className="mt-4" onClick={() => setPlays((n) => n + 1)}><Play />{r.again}</Button>}
@@ -134,7 +134,7 @@ export function RoundSheet({ c, earlier, later, onGo, onClose, onClosed, onGone 
                 </>
               )}
               <p className="m-0 text-[17px] text-muted-foreground">{t.notDiagnosis}</p>
-              {!demo && <DeleteRound key={c.id} id={c.id} onGone={onGone} />}
+              {!demo && !gone && <DeleteRound key={c.id} id={c.id} onGone={onGone} />}
             </div>
           </div>
           <DialogPrimitive.Close aria-label={t.close} className="absolute top-4 right-4 grid size-12 cursor-pointer place-items-center rounded-full bg-night-line text-white outline-none hover:bg-night-raised focus-visible:outline-3 focus-visible:outline-ring lg:top-5 lg:right-6 lg:bg-muted lg:text-foreground lg:hover:bg-dusk-deep dark:lg:hover:bg-night-raised"><X aria-hidden="true" className="size-6" /></DialogPrimitive.Close>

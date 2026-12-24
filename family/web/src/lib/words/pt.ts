@@ -130,7 +130,7 @@ export const family: Dict = {
   },
   round: {
     searchH: "A busca", legend: "A linha é a busca, na ordem. Os círculos tracejados são o que escapou.", again: "Ver de novo",
-    getting: "Carregando a busca…", failed: "Não conseguimos carregar esta busca.",
+    getting: "Carregando a busca…", failed: "Não conseguimos carregar esta busca.", gone: "Alguém da família apagou esta rodada.",
     wentH: "Como foi", what: "O que significa cada coisa",
     send: "Enviar a flor", line: (name) => `A flor de ${name}, de uma rodada de prática.`, notTest: "Uma rodada de prática, não uma prova.", sent: "Salva como imagem.",
     details: "Detalhes para o terapeuta", earlier: "Rodada anterior", later: "Rodada seguinte",
