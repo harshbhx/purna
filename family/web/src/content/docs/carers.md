@@ -77,12 +77,14 @@ It opens with **Your page** in the menu, on this device. You don't need an accou
 
 **Sign out on this device** forgets the page here and nowhere else. To come back, you need the invite, so send it to yourself first. **Delete everything** removes every round, note and link for good.
 
+**On somebody else's device, clear the browser's history too.** An invite you opened there stays in it after you sign out, and whoever finds it can open the page. A private window keeps nothing once it's closed, so open the invite in one from the start.
+
 ### A page only on this device
 
-If you'd rather send nothing at all, switch on **Only on this device** when you save the first round. The page works the same way, without the internet too, and nobody can open it anywhere else.
+If you'd rather send us nothing, switch on **Only on this device** when you save the first round. The page works the same way, without the internet too, and nobody can open it anywhere else. Only a round you let someone watch along goes over the internet, while you play it.
 
 - There's no invite and no link. The therapist reads it on this device: **Therapist**, then **Open the therapist's page**.
-- **Take a copy now and then,** under **Family**. If somebody clears the browser's data, or the device is lost, the copy is all there is. To open one, go to [your family's page](/family) on a device that has none yet, and press **Open a copy**.
+- **Take a copy now and then,** under **Family**. If somebody clears the browser's data, or the device is lost, the copy is all there is. To open one, go to [your family's page](/family) on a device that has none yet, and press **Open a copy**. Notes that came with a file say so, because anyone can change a file.
 - On an iPhone or iPad, put Purna on the home screen first. Safari [clears what a website keeps](https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/) after seven days of use without a visit to it, and an app on the home screen isn't counted with it.
 
 It can't be moved online later. Whoever may want to look from another town one day needs a page of the usual kind.

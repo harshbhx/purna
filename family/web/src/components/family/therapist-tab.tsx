@@ -162,7 +162,7 @@ function LinkBlock() {
 
 /** What the therapist wrote, newest first, each as something said. */
 function Notes() {
-  const t = useT().therapist, lang = useLang(), { me } = useApp();
+  const { therapist: t, own } = useT(), lang = useLang(), { me } = useApp();
   return (
     <Block on="petal" id="notes" className="gap-5 lg:col-span-5">
       <BlockH id="notes">{t.notesH}</BlockH>
@@ -172,10 +172,12 @@ function Notes() {
             <li key={n.id} className="note flex flex-col items-start gap-2">
               <p className="m-0 max-w-full rounded-[24px] rounded-bl-md bg-card px-5 py-4 text-[18px] leading-[1.5] whitespace-pre-wrap [overflow-wrap:anywhere]">{n.text}</p>
               <span className="pl-1 text-[17px] text-muted-foreground">{fmtDate(n.createdAt, { weekday: "long", day: "numeric", month: "long" }, lang)}</span>
+              {n.file && <span className="note-file -mt-1.5 pl-1 text-[17px] text-muted-foreground">{own.fromFile}</span>}
             </li>
           ))}
         </ol>
       ) : <Small className="max-w-[40ch] text-[18px]">{t.notesNone}</Small>}
+      {me.notes.some((n) => n.file) && <Small id="notes-file" className="text-[18px]">{own.fileAsk}</Small>}
       {me.notes.length < 3 && <Fit name="mug" h={128} className="mt-auto mr-6 ml-auto max-lg:hidden" />}
     </Block>
   );

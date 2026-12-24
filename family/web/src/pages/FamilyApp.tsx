@@ -8,6 +8,7 @@ import { Rounds } from "@/components/family/rounds";
 import { TherapistTab } from "@/components/family/therapist-tab";
 import { Today } from "@/components/family/today";
 import { useSite } from "@/components/site/site";
+import { Alert } from "@/components/ui/alert";
 import { placeHash, type Place, type Tab } from "@/lib/family-place";
 import { useHere } from "@/lib/here";
 import { LangContext, STRINGS } from "@/lib/i18n";
@@ -15,8 +16,8 @@ import { useNoticed } from "@/lib/noticed";
 import { HERE } from "@/lib/own";
 import type { Me, SessionJson, Share } from "@/lib/types";
 
-export function FamilyApp({ me, demo, familyKey, place, go, full, onReload, onSignOut, onDeleted }: {
-  me: Me; demo: boolean; familyKey: string | null; place: Place;
+export function FamilyApp({ me, demo, unkept = false, familyKey, place, go, full, onReload, onSignOut, onDeleted }: {
+  me: Me; demo: boolean; /** This browser won't keep the key, so the page is open for this visit alone. */ unkept?: boolean; familyKey: string | null; place: Place;
   /** Changes the address without adding a step to Back. */
   go: (hash: string) => void;
   full: Map<string, SessionJson>; onReload: () => Promise<void>; onSignOut: () => void; onDeleted: () => void;
@@ -43,6 +44,8 @@ export function FamilyApp({ me, demo, familyKey, place, go, full, onReload, onSi
     (link as HTMLElement | null)?.focus({ preventScroll: true });
   };
 
+  // The name leaves the browser's tab with the page.
+  useEffect(() => { const was = document.title; return () => { document.title = was; }; }, []);
   useEffect(() => { document.title = `${STRINGS[lang].tabs[tab]}: ${STRINGS[lang].practiceOf(me.patient.name)}, Purna`; }, [lang, tab, me.patient.name]);
 
   // Each tab opens at its top, with its title in focus. Not the first one: the page has only just been opened.
@@ -73,6 +76,7 @@ export function FamilyApp({ me, demo, familyKey, place, go, full, onReload, onSi
     <LangContext.Provider value={lang}>
       <AppCtx.Provider value={app}>
         <Frame tab={tab} news={unread && tab !== "therapist" ? STRINGS[lang].newNote : null}>
+          {unkept && <Alert id="unkept" variant="warn" className="font-semibold">{STRINGS[lang].unkept(STRINGS[lang].tabs.family, STRINGS[lang].family.show)}</Alert>}
           <div key={tab} data-view={tab} className="animate-[fade-in_220ms_ease-out]">
             {tab === "today" ? <Today /> : tab === "rounds" ? <Rounds /> : tab === "therapist" ? <TherapistTab /> : <FamilyTab onSignOut={onSignOut} onDeleted={onDeleted} />}
           </div>

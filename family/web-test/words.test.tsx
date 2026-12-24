@@ -88,6 +88,7 @@ describe("choosing a language", () => {
 const NAME = [["Ana"]], SIDES = [["L"], ["R"]], NUMBERS = [[1, 1, 1, 1, 1], [3, 6, 5, 6, 2]];
 const NEEDS: Record<string, unknown[][]> = {
   // the family's page
+  "invite.h": NAME, "invite.b": NAME, "invite.bSame": NAME, "invite.stay": NAME, "invite.open": NAME, unkept: [["X", "Y"]],
   felt: [["fine"], ["tired"], ["dizzy"]], practiceOf: NAME, typeToConfirm: NAME, planSet: [["X", 4]], trendAria: [[1, "50%", "50%", "100%", "100%"], [4, "17%", "83%", "100%", "100%"]],
   "week.days": [[1], [3], [7]], "week.before": [[1], [3]], "week.aria": [["", "X"], ["X", "Y"]],
   "rounds.since": [[1, "X"], [4, "X"]], "rounds.missed": SIDES, "rounds.band": NAME, "rounds.counts": [[5, 18, 14, 18, 3]],

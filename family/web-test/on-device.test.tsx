@@ -100,12 +100,60 @@ describe("A copy of it", () => {
     return everything(me(), me().noticed!, doctor().sessions);
   };
 
-  it("opens again as the same page", () => {
-    const file = copyOf(), was = [me(), doctor()].map((x) => JSON.parse(JSON.stringify(x, (k, v) => (k === "notes" ? v.map((n: { text: string }) => n.text) : v))));
+  it("opens again as the same page, and remembers that it came from a file, and which notes did", () => {
+    const plain = () => [me(), doctor()].map((x) => JSON.parse(JSON.stringify(x, (k, v) => (k === "notes" ? v.map((n: { text: string }) => n.text) : k === "copiedAt" ? undefined : v))));
+    const file = copyOf(), was = plain();
+    expect([me().copiedAt, me().notes[0].file]).toEqual([undefined, undefined]);
     localStorage.clear();
     expect(openCopy(file)).toBe("Nani");
     expect(getKey()).toBe(HERE);
-    expect([me(), doctor()].map((x) => JSON.parse(JSON.stringify(x, (k, v) => (k === "notes" ? v.map((n: { text: string }) => n.text) : v))))).toEqual(was);
+    expect(plain()).toEqual(was);
+    answer("POST", "/doctor/notes", { text: "Written here." });
+    add(rounds[3]);
+    expect(doctor().notes.map((n) => [n.text, !!n.file])).toEqual([["Written here.", false], ["Two rounds on Friday.", true]]);
+    for (const at of [me().copiedAt, doctor().copiedAt]) expect(Date.now() - Date.parse(at!)).toBeLessThan(60_000);
+  });
+
+  it("never touches a page that's here already, or one that comes while it's being read", () => {
+    const file = copyOf("Somebody else"), all = () => Object.fromEntries(Object.entries(localStorage));
+    localStorage.clear();
+    startOwn("Nani");
+    add(rounds[5]);
+    const was = all();
+    for (const run of [() => openCopy(file), () => startOwn("Papa")]) expect(refused(run)).toEqual([409, "has_page"]);
+    expect(all()).toEqual(was);
+
+    // Another tab makes a page after this one looked: that page stays, and nothing of the copy does.
+    localStorage.clear();
+    const set = Storage.prototype.setItem;
+    let n = 0;
+    const store = vi.spyOn(Storage.prototype, "setItem").mockImplementation(function (this: Storage, k: string, v: string) { if (++n === 2) for (const [a, b] of Object.entries(was)) set.call(this, a, b); set.call(this, k, v); });
+    expect(refused(() => openCopy(file))).toEqual([409, "has_page"]);
+    store.mockRestore();
+    expect(all()).toEqual(was);
+
+    // The key to a page that isn't only here is a page too.
+    localStorage.clear();
+    setKey("k".repeat(43));
+    expect(refused(() => openCopy(file))).toEqual([409, "has_page"]);
+    expect([kept(), getKey()]).toEqual([[], "k".repeat(43)]);
+  });
+
+  it("never mixes in rounds that aren't its own, and still opens a page made before its rounds had a mark", () => {
+    const file = copyOf();
+    localStorage.clear();
+    localStorage.setItem(`${PAGE}.r.${rounds[7].sessionId}`, JSON.stringify(rounds[7]));      // what's left of a copy that was never finished
+    openCopy(file);
+    expect(me().sessions).toHaveLength(3);
+    expect(kept()).toHaveLength(4);
+
+    localStorage.clear();
+    localStorage.setItem(PAGE, JSON.stringify({ name: "Dada", createdAt: "2026-12-20T00:00:00.000Z", notes: [], plan: null, noticed: {} }));
+    localStorage.setItem(`${PAGE}.r.${rounds[1].sessionId}`, JSON.stringify(rounds[1]));
+    add(rounds[0]);
+    expect(me().sessions.map((s) => s.id)).toEqual([rounds[0].sessionId, rounds[1].sessionId]);
+    expect(answer("DELETE", "/me", { confirm: "Dada" })).toBeNull();
+    expect(kept()).toEqual([]);
   });
 
   it("takes nothing at all from a file that isn't one, or that somebody changed", () => {
@@ -174,7 +222,8 @@ describe("The family's page and the therapist's", () => {
     await opened();
     expect([...document.querySelectorAll("#steps li")].map((li) => li.getAttribute("data-step"))).toEqual(expect.not.arrayContaining(["share", "invite"]));
     await press(tabLink("Family"));
-    expect(document.getElementById("only-here")!.textContent).toContain("This page is only on this device");
+    // What it promises is true also for a page that was online before, and for a round somebody watches.
+    expect(document.getElementById("only-here")!.textContent).toContain("This page is only on this deviceNothing on this page is sent, unless you let somebody watch a round.");
     expect(document.getElementById("invite")).toBeNull();
     expect(screen.queryByRole("button", { name: "Sign out on this device" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Take a copy" }));
@@ -202,6 +251,54 @@ describe("The family's page and the therapist's", () => {
     expect(me().sessions).toHaveLength(rounds.length);
   });
 
+  it("a copy isn't opened over a page that has come in the meantime: it says so, and opens that page instead", async () => {
+    start();
+    const file = everything(me(), [], doctor().sessions);
+    localStorage.clear();
+    history.replaceState(null, "", "/family");
+    render(<Family />);
+    startOwn("Dada");                                                            // in another tab
+    fireEvent.change(document.getElementById("copy-file")!, { target: { files: [Object.assign(new File([file], "x.json"), { text: async () => file })] } });
+    expect((await screen.findByRole("alert")).textContent).toBe("This device has a page now, so the copy wasn’t opened.");
+    expect(document.getElementById("own-h")!.textContent).toBe("Dada’s page is on this device");
+    expect([me().patient.name, me().sessions]).toEqual(["Dada", []]);
+    await press(screen.getByRole("button", { name: "Open it" }));
+    await opened("Dada");
+  });
+
+  it("says which notes came with a file, to the family and to the therapist, and that the page did", async () => {
+    start();
+    answer("POST", "/doctor/notes", { text: "Drive again whenever you like." });
+    const file = everything(me(), [], doctor().sessions);
+    localStorage.clear();
+    openCopy(file);
+    history.replaceState(null, "", "/family");
+    const family = render(<Family />);
+    await opened();
+    expect(document.getElementById("new-note")!.textContent).toContain("Drive again whenever you like.From the file that was opened here. If it surprises you, ask the therapist first.");
+    await press(tabLink("Therapist"));
+    expect(document.querySelectorAll("#notes .note-file")).toHaveLength(1);
+    expect(document.getElementById("notes-file")!.textContent).toBe("If it surprises you, ask the therapist first.");
+    family.unmount();
+
+    history.replaceState(null, "", "/doctor#here");
+    const doc = render(<Doctor />);
+    await screen.findByRole("heading", { level: 1, name: "Nani: Purna practice" });
+    expect(document.getElementById("here-copied")!.textContent).toMatch(/^It was opened from a file on .+, and anyone can change a file\. Ask the family before you rely on what came with it\./);
+    expect(document.querySelector("#notes-sent .note span")!.textContent).toMatch(/, from the file$/);
+    expect((document.getElementById("progress-note") as HTMLTextAreaElement).value).toMatch(/^Purna home practice, Nani\. .+\. Opened from a file on .+\.\n/);
+    doc.unmount();
+
+    // Nothing of this on a page that was made here.
+    localStorage.clear();
+    start();
+    answer("POST", "/doctor/notes", { text: "Mornings are better." });
+    history.replaceState(null, "", "/doctor#here");
+    render(<Doctor />);
+    await screen.findByRole("heading", { level: 1, name: "Nani: Purna practice" });
+    expect(document.body.textContent).not.toMatch(/from (a|the) file/);
+  });
+
   it("is still there after another page was open on this device", async () => {
     start();
     localStorage.removeItem("purna.familyKey");
@@ -218,7 +315,7 @@ describe("The family's page and the therapist's", () => {
     history.replaceState(null, "", "/doctor#here");
     const doc = render(<Doctor />);
     await screen.findByRole("heading", { level: 1, name: "Nani: Purna practice" });
-    expect(document.getElementById("here-banner")!.textContent).toMatch(/only on this device.*your notes stay here too/);
+    expect(document.getElementById("here-banner")!.textContent).toMatch(/only on this device\. Nothing on it is sent unless the family lets somebody watch a round, and your notes stay here too/);
     expect(document.getElementById("view")!.textContent).not.toMatch(/This link works until|Rename or remove/);
     fireEvent.change(screen.getByLabelText("Add a note for the family"), { target: { value: "Mornings are better." } });
     fireEvent.click(screen.getByRole("button", { name: "Save note" }));

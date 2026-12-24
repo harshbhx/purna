@@ -35,11 +35,24 @@ export const family: Dict = {
   exampleB: "Este papá es inventado, y sus rondas también. Para empezar tu propia página, haz una ronda y pulsa Guardar.",
   exampleLeave: "Tengo un código",
   away: { h: "Ahora mismo no podemos conectar con Purna", b: "Tu página está a salvo. Revisa tu conexión y vuelve a intentarlo.", again: "Volver a intentar" },
-  signedOut: "Sesión cerrada en este dispositivo. Para volver, usa tu enlace de invitación.",
+  signedOut: "Sesión cerrada en este dispositivo. Para volver, usa tu enlace de invitación. Si el dispositivo no es tuyo, borra también el historial del navegador: tu enlace puede seguir ahí.",
   deleted: "Todo está borrado. Para empezar de nuevo, haz una ronda y pulsa Guardar.",
   keyGone: "Este enlace de la familia ya no es válido. Pide a tu familia un enlace de invitación nuevo, o haz una ronda y pulsa Guardar para empezar otra página.",
   copyThis: "Copia esto:", copied: "Copiado",
   close: "Cerrar",
+  invite: {
+    h: (name) => `Este dispositivo ya tiene la página de ${name}`, hSome: "Este dispositivo ya tiene una página", hGone: "La página de este dispositivo ya no se abre",
+    b: (name) => `El enlace que has abierto es de la página de ${name}.`, bSame: (name) => `El enlace que has abierto es de otra página que también se llama ${name}.`,
+    stay: (name) => `Quedarme con la página de ${name}`, stayHere: "Quedarme con la que hay aquí", notNow: "Ahora no", open: (name) => `Abrir la página de ${name}`, other: "Abrir la otra página",
+    forgets: "Si abres la otra página, este dispositivo olvida la que tiene. Para volver a ella, necesitas su invitación.",
+    keeps: "Si abres la otra página, esta se queda en el dispositivo. Para volver a verla, cierra sesión en la otra.",
+    deadH: "Ese enlace ya no funciona", deadB: "Pide uno nuevo. En este dispositivo no ha cambiado nada.",
+  },
+  shut: {
+    h: "Tu página no se ha abierto", b: "La clave guardada en este dispositivo no la ha abierto. Puede ser un error nuestro, así que aquí no se ha borrado nada. Vuelve a intentarlo dentro de unos minutos.",
+    gone: "¿Alguien de la familia ha borrado la página? Entonces deja que este dispositivo la olvide, junto con lo que aún quede aquí por enviar.", forget: "Olvidar esta página",
+  },
+  unkept: (family, show) => `Este navegador no recordará esta página. Antes de cerrarla, pulsa “${family}”, luego “${show}”, y envíate la invitación.`,
 
   // Today
   week: {
@@ -169,9 +182,10 @@ export const family: Dict = {
   notASession: "Eso no parece una sesión de Purna. Copia la línea completa que empieza por PURNA_SESSION.",
   // A page that's kept on this device and nowhere else
   own: {
-    h: "Esta página está solo en este dispositivo", b: "Nunca se ha enviado nada de lo que hay en ella. Nadie puede abrirla en otro lugar y, si se borran los datos de este navegador, se pierde. Por eso, guarda una copia de vez en cuando.", copy: "Guardar una copia",
+    h: "Esta página está solo en este dispositivo", b: "Nada de esta página se envía, salvo que dejes que alguien siga una ronda en directo. Nadie puede abrirla en otro lugar y, si se borran los datos de este navegador, se pierde. Por eso, guarda una copia de vez en cuando.", copy: "Guardar una copia",
     therapistH: "Su terapeuta puede leerla aquí mismo", therapistB: "Déjale este dispositivo. Verá todas las rondas, lo que se quedó sin encontrar y lo que has notado, y podrá escribirte una nota o elegir la próxima ronda.", therapist: "Abrir la página del terapeuta",
     deleteHelp: "Borra de este dispositivo todas las rondas, las notas y lo que has notado. Nadie más las tiene, salvo que hayas guardado una copia. No se puede deshacer.",
+    fromFile: "Viene del archivo que se abrió aquí.", fileAsk: "Si te sorprende, pregunta antes a su terapeuta.",
   },
   deleteAll: "Borrar todo", deleteTitle: "¿Borrar todo?",
   deleteHelp: "Borra todas las rondas, las notas, los enlaces y lo que has notado, para toda la familia. También desvincula las gafas o el visor. No se puede deshacer.",
@@ -255,6 +269,7 @@ export const play: PlayText = {
   },
   saveH: "Guarda esta flor", saveRound: "Guarda esta ronda", saveB: "Crea una página privada para toda la familia. Ahí se guardan todas las rondas, se abre en cualquier teléfono y no hace falta una cuenta.", saveName: "¿Cómo te llama tu familia?", saveNameEx: "Por ejemplo, Papá", save: "Guardar y crear nuestra página", saving: "Guardando…",
   saveTo: (n) => `Guardar en la página de ${n}`, saved: (n) => `Ya está en la página de ${n}.`, kept: (n) => (n ? `Por ahora se queda en este dispositivo. Irá a la página de ${n} cuando vuelvas a tener conexión.` : "Por ahora se queda en este dispositivo. Irá a la página de la familia cuando vuelvas a tener conexión."), open: "Abrir la página", saveFail: "No se guardó. Revisa tu conexión e inténtalo de nuevo.",
+  shut: "La página de este dispositivo no se ha abierto. Vuelve a intentarlo en un momento. O guarda esto en una página nueva: entonces este dispositivo olvidará la anterior.", retry: "Volver a intentar",
   only: "Solo en este dispositivo", onlyB: "Crea una página solo en este dispositivo. No se envía nada, nadie puede abrirla en otro lugar y, si se borran los datos de este navegador, se pierde.", onlyNo: "Este navegador no guarda nada. Abre Purna en una ventana normal o desactiva «Solo en este dispositivo».",
 };
 

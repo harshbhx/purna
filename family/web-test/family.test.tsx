@@ -71,7 +71,7 @@ describe("Getting to the page", () => {
     expect(document.querySelectorAll("#garden .session-card")).toHaveLength(demo.length);
   });
 
-  it("with a key it opens; a dead key goes back to the form with a reason", async () => {
+  it("with a key it opens; one the server doesn't know is kept, and it says so", async () => {
     setKey(KEY);
     const calls = fakeServer(() => meOf(roundsUntil(1)));
     const { unmount } = render(<Family />);
@@ -80,9 +80,9 @@ describe("Getting to the page", () => {
     unmount();
     fakeServer(() => meOf([]), [], { "GET /me": () => refusal("x", 401, "bad_key") });
     render(<Family />);
-    expect(await screen.findByText(/isn’t valid any more/)).toBeTruthy();
-    expect(screen.getByRole("heading", { level: 1, name: "Open your family’s page" })).toBeTruthy();
-    expect(getKey()).toBeNull();
+    expect(await screen.findByRole("heading", { level: 1, name: "Your page didn’t open" })).toBeTruthy();
+    expect(screen.queryByLabelText("Code")).toBeNull();
+    expect(getKey()).toBe(KEY);
   });
 
   it("offline, it keeps the key and offers to try again, instead of asking for a code", async () => {

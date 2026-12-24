@@ -31,12 +31,13 @@ function checkLines(checks: SessionJson[]): string[] {
 }
 
 /** The note. `headings`: under S, O, A and P, spelled out; without them, the same four paragraphs. */
-export function progressNote({ name, sessions: every, plan, noticed = [], headings, now = new Date() }: {
-  name: string; /** Newest first. */ sessions: SessionJson[]; plan: Plan | null; noticed?: NoticedDay[]; headings: boolean; now?: Date;
+export function progressNote({ name, sessions: every, plan, noticed = [], headings, copiedAt, now = new Date() }: {
+  name: string; /** Newest first. */ sessions: SessionJson[]; plan: Plan | null; noticed?: NoticedDay[]; headings: boolean; /** When the page was opened from a file, which anyone can change. */ copiedAt?: string; now?: Date;
 }): string {
+  const came = copiedAt ? ` Opened from a file on ${long(copiedAt)}.` : "";
   // Everything about how practice is going comes from the rounds of practice; the checks have a line of their own.
   const checks = checksOf(every), sessions = practiceOf(every), newest = sessions[0];
-  if (!newest) return checks.length ? `Purna home practice, ${name}. No rounds of practice yet.\n\n${checkLines(checks).join("\n")}` : `${name}: no rounds with Purna yet.`;
+  if (!newest) return checks.length ? `Purna home practice, ${name}. No rounds of practice yet.${came}\n\n${checkLines(checks).join("\n")}` : `${name}: no rounds with Purna yet.`;
   const oldest = sessions[sessions.length - 1], right = sessionSide(newest) === "R", [side, other] = right ? ["right", "left"] : ["left", "right"], pair = ends(sessions), found = findings(every);
   const hits = (ss: SessionJson[], r: boolean) => { const h = sum(ss.map((s) => (r ? s.near.rightHits : s.near.leftHits))), t = sum(ss.map((s) => (r ? s.near.rightTotal : s.near.leftTotal))); return `${h} of ${t}${t ? ` (${Math.round((h / t) * 100)}%)` : ""}`; };
   const mean = (ss: SessionJson[], f: (s: SessionJson) => number | null) => { const v = ss.map(f).filter((x): x is number => x !== null); return v.length ? sum(v) / v.length : null; };
@@ -75,5 +76,5 @@ export function progressNote({ name, sessions: every, plan, noticed = [], headin
   const parts: [string, string[]][] = [["Subjective", said], ["Objective", measured], ["Assessment", reads], ["Plan", ahead]];
   const n1 = checks.length ? ` and ${checks.length} check${checks.length === 1 ? "" : "s"}` : "", from = every[every.length - 1], to = every[0];
   const span = every.length > 1 ? `${rounds(sessions.length)}${n1}, ${long(from.startedAt)} to ${long(to.startedAt)}` : `1 round, ${long(newest.startedAt)}`;
-  return [`Purna home practice, ${name}. ${span}.`, ...parts.map(([t, x]) => (headings ? `${t}\n${x.join("\n")}` : x.join(" ")))].join("\n\n");
+  return [`Purna home practice, ${name}. ${span}.${came}`, ...parts.map(([t, x]) => (headings ? `${t}\n${x.join("\n")}` : x.join(" ")))].join("\n\n");
 }

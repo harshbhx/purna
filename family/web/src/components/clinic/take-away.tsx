@@ -21,8 +21,8 @@ export function downloadCsv(name: string, sessions: SessionJson[]): void {
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 
-export function TakeAway({ name, sessions, plan, noticed, onPrint }: { name: string; sessions: SessionJson[]; plan: Plan | null; noticed: NoticedDay[]; onPrint: () => void }) {
-  const [headings, setHeadings] = useState(true), written = useMemo(() => progressNote({ name, sessions, plan, noticed, headings }), [name, sessions, plan, noticed, headings]);
+export function TakeAway({ name, sessions, plan, noticed, copiedAt, onPrint }: { name: string; sessions: SessionJson[]; plan: Plan | null; noticed: NoticedDay[]; /** When the page was opened from a file. */ copiedAt?: string; onPrint: () => void }) {
+  const [headings, setHeadings] = useState(true), written = useMemo(() => progressNote({ name, sessions, plan, noticed, headings, copiedAt }), [name, sessions, plan, noticed, headings, copiedAt]);
   const [text, setText] = useState(written), changed = text !== written;
   useEffect(() => setText(written), [written]);
   return (
