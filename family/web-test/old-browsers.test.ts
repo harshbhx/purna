@@ -1,7 +1,8 @@
-// What a clinic's computer with Windows 7 (Chrome 109) or an iPhone 7 (Safari 15) gets for what came after them (scripts/old-browsers.ts).
-import { readFileSync } from "node:fs";
+// What a clinic's computer with Windows 7 (Chrome 109) or an iPhone 7 (Safari 15) gets for what came after them, and what's older
+// still gets (scripts/old-browsers.ts, public/theme.js, public/old-browser.html).
+import { existsSync, readFileSync } from "node:fs";
 import postcss from "postcss";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { numbers, oldBrowsers } from "../scripts/old-browsers";
 
 const styles = (css: string) => postcss([oldBrowsers()]).process(css, { from: undefined }).css.replace(/\s+/g, " ");
@@ -39,5 +40,27 @@ describe("the styles an older browser gets", () => {
     expect(asked(".a{--pic:calc(100dvh - 22px)}.b{top:calc(100cqh - var(--bar))}")).toBe(".a{--pic:calc(100vh - 22px)}.b{top:calc(100vh - var(--bar))}");
     expect(styles(".b{top:calc(100cqh - var(--bar))}")).toContain("@supports (width: 1cqw){.b{top:calc(100cqh - var(--bar))}}");
     expect(styles("body{overflow-x:clip}")).toBe("body{overflow-x:hidden;overflow-x:clip}");
+  });
+});
+
+describe("a browser from before all that", () => {
+  const script = readFileSync("web/public/theme.js", "utf8"), page = readFileSync("web/public/old-browser.html", "utf8");
+  const sent = () => { const replace = vi.fn(); new Function("location", script)({ href: "https://purna.byharsh.cv/family", protocol: "https:", hostname: "purna.byharsh.cv", pathname: "/family", search: "", replace }); return replace.mock.calls.map((c) => c[0] as string); };
+  afterEach(() => vi.unstubAllGlobals());
+  it("is sent to a page it can show; one that can show ours stays", () => {
+    expect(sent()).toEqual([]);
+    vi.stubGlobal("CSSLayerBlockRule", undefined);                            // Chrome 98, Safari 15.3
+    expect(sent()).toEqual(["/old-browser"]);
+    vi.stubGlobal("CSSLayerBlockRule", class {});
+    vi.stubGlobal("CSS", { supports: (what: string) => what !== "translate" });  // Chrome 103
+    expect(sent()).toEqual(["/old-browser"]);
+    vi.stubGlobal("CSSLayerBlockRule", undefined);
+    vi.stubGlobal("CSS", undefined);                                          // no CSS.supports at all
+    expect(sent()).toEqual(["/old-browser"]);
+  });
+  it("which needs nothing newer than they are, and leads to things that are there", () => {
+    expect(page).not.toMatch(/<script|var\(|\b(flex|grid|clamp|min|max|oklch|color-mix|inset|gap)\b\s*[:(]|@(layer|supports|import)|\.(avif|webp|woff2)/);
+    for (const [, to] of page.matchAll(/(?:href|src)="(\/[^"]+)"/g)) expect(existsSync(`web/public${to}`), to).toBe(true);
+    expect(page).toContain('content="noindex"');
   });
 });

@@ -24,6 +24,8 @@ if (typeof window !== "undefined") Object.defineProperty(window, "matchMedia", {
     addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {}, dispatchEvent() { return false; },
   }),
 });
+// Nor does it know what the oldest browsers Purna is made for came with; without it, theme.js sends it away as one that's too old.
+if (typeof window !== "undefined") Object.assign(window, { CSSLayerBlockRule: class {}, CSS: { ...window.CSS, supports: () => true } });
 class IO { observe() {} unobserve() {} disconnect() {} takeRecords() { return []; } root = null; rootMargin = ""; thresholds = []; }
 class RO { observe() {} unobserve() {} disconnect() {} }
 Object.assign(globalThis, { IntersectionObserver: IO, ResizeObserver: RO });
