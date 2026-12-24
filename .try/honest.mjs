@@ -1,0 +1,14 @@
+// A few more pictures: what's far down the home page, the therapists' questions, and the family's first screen on a phone.
+import { BASE, device, felt, folder, open, press, round, tell, until, watch } from "./lib.mjs";
+const b = await open(), { shot } = folder("honest");
+{ const c = await device(b, { w: 1366, h: 650 }), p = await c.newPage(); watch(p, "wide");
+  await p.goto(`${BASE}/`); await p.waitForTimeout(900);
+  for (const t of ["Shaped by the people who study it", "What we know, and what we don’t", "Next, on your own table"]) { const h = p.getByRole("heading", { name: t }); await h.evaluate((e) => { const y = e.getBoundingClientRect().top + scrollY; scrollTo({ top: y - 110, behavior: "instant" }); }); await p.waitForTimeout(700); console.log(t, "is on screen", (await p.evaluate(() => (scrollY / innerHeight + 1).toFixed(1))), "of", await p.evaluate(() => (document.documentElement.scrollHeight / innerHeight).toFixed(1))); await shot(p, t.slice(0, 14).trim().replace(/ /g, "-")); }
+  const about = p.locator("footer a[href='/about']").first(); console.log("About stands at screen", await about.evaluate((e) => ((e.getBoundingClientRect().top + scrollY) / innerHeight + 1).toFixed(1)));
+  await p.goto(`${BASE}/for-therapists`); await p.waitForTimeout(700); await shot(p, "for-therapists"); for (const q of ["What does it cost?", "What can I give the family?"]) { await p.locator("summary", { hasText: q }).click(); await p.waitForTimeout(400); await shot(p, q.slice(0, 12).trim().replace(/ /g, "-")); }
+  await c.close(); }
+for (const [w, h, dark] of [[360, 664, false], [390, 720, true], [320, 568, false], [820, 1100, false], [1366, 650, false]]) {
+  const c = await device(b, { w, h, dark }), p = await c.newPage(); watch(p, String(w)); await p.goto(`${BASE}/family#example`); await p.waitForTimeout(1500); await shot(p, `today-example-${w}`);
+  console.log(w, "Start ends at", await p.evaluate(() => { const r = document.getElementById("start-round").getBoundingClientRect(), nav = [...document.querySelectorAll("nav")].map((n) => n.getBoundingClientRect()).filter((q) => q.top > innerHeight / 2 && q.height > 40 && q.width > 0)[0]; return `${Math.round(r.top)}-${Math.round(r.bottom)}, the bar begins at ${nav ? Math.round(nav.top) : innerHeight}`; })); await c.close(); }
+{ const c = await device(b, { w: 360, h: 664 }), p = await c.newPage(); watch(p, "360"); await p.goto(`${BASE}/play`); await round(p, { side: "R" }); await felt(p); await press(p, "#save-open"); await p.locator("#save-name").fill("Papa"); await press(p, "#save-go"); await until(p, () => !!document.getElementById("save-done")); await press(p, "#play-result a[href^='/family']"); await until(p, () => location.pathname === "/family" && !!document.getElementById("tab-h")); await p.waitForTimeout(900); await shot(p, "today-first-round"); await tell(p, "family today"); await c.close(); }
+await b.close();
