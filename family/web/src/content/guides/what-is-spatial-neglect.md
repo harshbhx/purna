@@ -9,11 +9,13 @@ description: After a stroke, a person can stop noticing one side of the world an
 published: 2026-12-23
 reviewed: 2026-12-24
 related: [how-long-does-neglect-last, how-to-help-at-home, neglect-or-visual-field-loss]
-keywords: neglect meaning hemispatial unilateral inattention left side ignores me ignoring one side blind half stroke brain lazy recover how long
+keywords: neglect meaning left neglect one-sided hemineglect hemispatial unilateral visual inattention left side ignores me ignoring one side blind half stroke paralysis lakwa brain lazy recover how long
 ---
 # What is spatial neglect?
 
 It means a person stops noticing one side of the world after a stroke, usually the left. Their eyes work, but their attention doesn't go there, and often they have no idea that anything is missing.
+
+It has many names. A letter from the hospital may say left neglect, one-sided neglect, visual inattention, hemineglect or unilateral neglect. They mean the same, or nearly. And a stroke has other names too: many families in India say paralysis, or lakwa.
 
 ## What you might see
 
@@ -27,7 +29,7 @@ One of these on its own can mean many things. Several of them, mostly on the sam
 
 ## Attention is like a torch
 
-Think of a dark room and one torch. Everything in the room is still there, but you only know about the part the light falls on. With neglect, the torch stays on one side. The person doesn't see a dark half and wonder about it. They see a room, and it seems complete.
+Think of a dark room and one torch. Everything in the room is still there, but you only know about the part the light falls on. With neglect, the torch stays on one side. The person doesn't see a dark half and wonder about it. They see a room, and it seems complete. You can feel it yourself in fifteen seconds: [count the blueberries](/#notice-it) on our home page.
 
 ![A table seen from above, with someone sitting at it. A wide beam covers the right half: a bowl, a spoon, a glass and some bread. On the left half, outside the beam, a mug, a pack of pills and reading glasses are only outlines.](figure:attention "Everything is on the table. Their attention only reaches one side of it.")
 
@@ -93,5 +95,6 @@ There are several, and no single one catches everybody. A good check uses more t
 - [Right neglect in people with aphasia](https://pmc.ncbi.nlm.nih.gov/articles/PMC5173432). Why it's under-studied.
 - [Kortte and Hillis](https://pmc.ncbi.nlm.nih.gov/articles/PMC3039433). Not knowing about it.
 - [NCBI Bookshelf](https://www.ncbi.nlm.nih.gov/books/NBK585577/) and the [Cochrane review](https://pmc.ncbi.nlm.nih.gov/articles/PMC8247630/). What practice does, and what isn't known.
+- [What people in six villages in Maharashtra said about stroke, 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7055643). Lakwa was the word they used most.
 - [A meta-analysis of recovery](https://pmc.ncbi.nlm.nih.gov/articles/PMC11346719). It can get better by itself, more for some people than for others.
 - [Chen, Boukrina and Rusco, 2026](https://doi.org/10.1080/23279095.2026.2729519). No single test catches every case.
