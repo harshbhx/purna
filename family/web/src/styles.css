@@ -488,6 +488,11 @@ a:hover > .logo .mark-lit { animation: mark-lights 640ms ease-out both; animatio
 
 /* ---------- Reading: the guides (/guides) and the help pages (/docs). components/reading ---------- */
 .reading { max-width: 38em; font-size: 18.5px; line-height: 1.62; }
+/* What's being read aloud has a bright line down its left side (components/reading/listen.tsx): somewhere to start from, for a
+   reader who misses the beginnings of lines. */
+:is([data-aloud]:not(tr), tr[data-aloud] > :first-child) { position: relative; }
+:is([data-aloud]:not(tr), tr[data-aloud] > :first-child)::after { content: ""; position: absolute; top: .1em; bottom: .1em; left: -14px; width: 6px; border-radius: 3px; background: var(--marigold); }
+@media (min-width: 768px) { :is([data-aloud]:not(tr), tr[data-aloud] > :first-child)::after { left: -24px; } }
 .reading-large { max-width: 36em; font-size: 20px; line-height: 1.6; }
 .reading > *, .reading-box > div > * { margin: 0; }
 .reading > * + *, .reading-box > div > * + * { margin-top: 1.05em; }
