@@ -34,10 +34,11 @@ test("a first round: learn the rule on three lamps, search the live table, say h
   // Three lamps, one broken on each side. Up and Down pick one, Enter lights it; a broken one says why not.
   await expect(says(page)).toHaveText("One of these is whole. Tap it.");
   await expect(table(page)).toBeFocused();
-  for (let i = 0; i < 6 && (await table(page).getAttribute("data-lit")) === "0"; i++) {
+  const learnt = async () => (await said()).some((x) => x.startsWith("That’s it."));          // the round begins two seconds after that, with everything dark again
+  for (let i = 0; i < 6 && !(await learnt()); i++) {
     await page.keyboard.press("ArrowDown");
     await page.keyboard.press("Enter");
-    if ((await table(page).getAttribute("data-lit")) === "0") await expect(says(page)).toHaveText("That one has a piece missing. Try another one.");
+    if (!(await learnt())) await expect(says(page)).toHaveText("That one has a piece missing. Try another one.");
   }
   await expect.poll(said).toContain("That’s it. Now find them all.");
 
