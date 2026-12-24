@@ -7,7 +7,9 @@ const mask = (page) => page.evaluate(() => {
   for (let y = 2; y < innerHeight; y += step) { let row = ""; for (let x = 2; x < innerWidth; x += step) { const e = document.elementFromPoint(x, y); let n = ""; if (e !== cv) { const h = e?.closest("[id]"); n = (e?.id || (h ? h.id + ">" + e.tagName : e?.tagName) || "?"); } let i = names.indexOf(n); if (i < 0) { names.push(n); i = names.length - 1; } row += String.fromCharCode(48 + i); } rows.push(row); }
   return { step, names, rows, w: innerWidth, h: innerHeight };
 });
-for (const side of ["L", "R"]) for (const large of [false, true]) for (const [name, w, h, touch] of SCREENS) {
+let n = 0; const part = Number(process.env.PART ?? 0), of = Number(process.env.OF ?? 1);
+for (const side of ["L"]) for (const large of [false, true]) for (const [name, w, h, touch] of SCREENS) {
+  if (n++ % of !== part) continue;
   const key = `${name}-${side}${large ? "-large" : ""}`;
   try {
     const { page, problems, close } = await open(b, { w, h, touch, calm: true, clock: true, settings: { side, large, level: "easy" }, path: "/play?seed=7" });
@@ -24,8 +26,8 @@ for (const side of ["L", "R"]) for (const large of [false, true]) for (const [na
     if (side === "L") await page.screenshot({ path: `${OUT}/${key}-done.jpg`, type: "jpeg", quality: 60 });
     out[key] = { w, h, touch, side, large, start: words, done: more, first, last: done, problems };
     say(key, JSON.stringify(first), JSON.stringify(done), "covers:", more.names.slice(1).join(" "), problems.join(" | "));
+    keep(`masks-${part}.json`, out);
     await close();
   } catch (e) { say(key, "FAILED", String(e).slice(0, 300)); }
 }
-keep("masks.json", out);
 await b.close();
