@@ -15,17 +15,34 @@ on:
 permissions:
   contents: read
 
+# Every push starts a look of its own, so one that's overtaken by the next update stops: while an update goes round Cloudflare's
+# servers, a page can be missing a script for half a minute, and that isn't what anybody should be written to about.
+concurrency:
+  group: live
+  cancel-in-progress: true
+
 jobs:
   live:
     name: Check purna.byharsh.cv
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: Wait for the Cloudflare build, then check health
+        with:
+          fetch-depth: 0
+      - name: Wait until this commit is what's live
         run: |
-          # A push to main starts a Workers Build (about 1-2 minutes). Give it time before judging.
-          [ "${{ github.event_name }}" = "push" ] && sleep 150
+          # A push to main starts a build on Cloudflare, and its tests come first: about five minutes. One that fails leaves the old
+          # site up and says so nowhere. So what's live has to be this commit, or one that came after it.
+          for i in $(seq 1 80); do
+            live=$(curl -sS https://purna.byharsh.cv/commit.txt | head -c 40 || true)
+            git fetch -q origin main
+            if git merge-base --is-ancestor "$GITHUB_SHA" "$live" 2>/dev/null; then echo "live: $live"; exit 0; fi
+            sleep 15
+          done
+          echo "::error::Twenty minutes on, $GITHUB_SHA isn't live, but \"$live\". Look at the last build on Cloudflare: Workers, purna-family, Builds"; exit 1
+      - name: Check its health
+        run: |
           # Health asks the database. "empty": it answers, and nobody's page is in it, so the site is looking at the wrong one, or
           # everything is gone. "down": it doesn't answer, or its tables aren't there.
           for i in $(seq 1 20); do
@@ -51,9 +68,13 @@ jobs:
           done
       - name: Nobody else's script is on a page
         run: |
-          # Cloudflare can count visitors, or add other companies' tools, on every page of a domain. Purna promises none, at any address.
-          for a in $(grep -o 'pattern = "[^"]*"' family/wrangler.toml | cut -d'"' -f2); do for p in / /play /family /join /doctor; do
-            added=$(curl -sS -H 'accept: text/html' -A 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36' "https://$a$p" | grep -oE 'cloudflareinsights|cdn-cgi/(zaraz|rum)' | sort -u | tr '\n' ' ' || true)
+          # Cloudflare can count visitors, or add other companies' tools, on every page of a domain. Purna promises none, at any
+          # address. On the four pages with a key in their address, or somebody's rounds on them, it may add nothing at all
+          # ("no-transform" in public/_headers). On the others of purna.dualmindlab.tech it still adds its own look for robots, which
+          # our CSP keeps from running, so there only what counts visitors or brings in others is a fault.
+          for a in $(grep -o 'pattern = "[^"]*"' family/wrangler.toml | cut -d'"' -f2); do for p in / /play /family /join /doctor /along; do
+            case $p in /family|/join|/doctor|/along) any='cloudflareinsights|cdn-cgi/';; *) any='cloudflareinsights|cdn-cgi/(zaraz|rum)';; esac
+            added=$(curl -sS -H 'accept: text/html' -A 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36' "https://$a$p" | grep -oE "$any" | sort -u | tr '\n' ' ' || true)
             [ -z "$added" ] || { echo "::error::https://$a$p comes with $added. Switch it off for that address on Cloudflare"; exit 1; }
           done; done
       - name: Installers are served as plain text and match the repo
@@ -100,7 +121,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: family/.node-version
           cache: npm
           cache-dependency-path: family/package-lock.json
       - run: npm ci

@@ -64,7 +64,7 @@ export const THINGS: Thing[] = [
   {
     id: "ip", name: "An IP address", glyph: "ip", line: "Every website sees the address a request comes from. This is what happens to it here.", doors: { save: "Every request" },
     rooms: {
-      device: { step: 0, says: "Sends it along with every request, as on any website." }, cloud: { step: 1, says: "Purna counts tries by it for a minute at a time, and writes it down nowhere." },
+      device: { step: 0, says: "Sends it along with every request, as on any website." }, cloud: { step: 1, says: "Purna counts tries by it for a minute at a time, and never writes it down. Cloudflare’s traffic statistics keep it with samples of the requests, for 31 days." },
       family: NEVER, therapist: NEVER,
     },
   },
@@ -85,7 +85,7 @@ export const KEPT: { what: string; where: string; until: string }[] = [
   { what: "A page that’s only on one device", where: "That device’s browser", until: "Somebody presses **Delete everything**, or clears the browser" },
   { what: "A family’s rounds, the name on their page, what they noticed and the therapist’s notes", where: "The database", until: "The family presses **Delete everything**, or **Delete this round** for one of them" },
   { what: "The next round, when the therapist chose one", where: "The database", until: "They choose another. It’s offered until a round has been played with it" },
-  { what: "That a page, a round, a note or a link was deleted", where: "The database: its random number, never what it was", until: "30 days have passed. With it we can delete it again, if the database ever has to be put back" },
+  { what: "That a page, a round, a note or a link was deleted", where: "The database: the number it had, never what it was. A round’s number says when it was played", until: "30 days have passed. With it we can delete it again, if the database ever has to be put back" },
   { what: "A round from glasses nobody linked to a page", where: "The database", until: "30 days have passed" },
   { what: "A therapist’s link", where: "The database keeps its fingerprint, the therapist’s browser the link", until: "It works for a week, a month or three, as the family chose, or until they stop it. Its record goes 30 days after the day it was due to end" },
   { what: "An email address, for “tell me when it’s ready”", where: "The database, linked to nothing else", until: "The one email is sent, or two years have passed" },

@@ -102,15 +102,16 @@ export function PageActions({ title, className }: { title: string; className?: s
   );
 }
 
-/** The one invitation inside a guide. */
+/** The one invitation inside a guide. Whoever reads this at night can't ask a therapist now, but can try a round alone. */
 export function TryRound() {
   return (
     <aside aria-label="Practice with Purna" className="no-print on-night mt-16 grid items-center gap-x-9 gap-y-6 rounded-3xl p-7 sm:grid-cols-[auto_1fr] md:rounded-[36px] md:p-9">
       <FlowerTile petals={flowerFrom(3, 6, 6, 6)} className="!m-0 w-[112px] !bg-transparent !p-0 md:w-[136px]" />
       <div>
-        <p className="display m-0 text-[27px] leading-[1.1] md:text-[31px]">Practise together, if their therapist agrees</p>
-        <p className="m-0 mt-2.5 max-w-[54ch] text-[18px] text-pretty text-muted-foreground">Purna is a quiet search on a table, for a few minutes at a time. It’s free and runs right here. So far it’s been tested only with simulated players, and the first pilot with people who have neglect is in preparation. Until studies can tell, we don’t promise that it helps.</p>
-        <p className="m-0 mt-4 text-[18px] font-semibold"><a href="/play">Try a round yourself first</a></p>
+        <p className="display m-0 text-[27px] leading-[1.1] md:text-[31px]">Try a round yourself first</p>
+        <p className="m-0 mt-2.5 max-w-[54ch] text-[18px] text-pretty">Purna is a quiet search on a table: find the whole ones, leave the broken ones. It takes a couple of minutes, it’s free, and it runs right here. If it looks right for them, show it to their therapist, and practise together.</p>
+        <p className="m-0 mt-2.5 max-w-[54ch] text-[17px] text-pretty text-muted-foreground">So far it’s been tested only with simulated players, and the first pilot with people who have neglect is in preparation. Until studies can tell, we don’t promise that it helps.</p>
+        <Button asChild size="lg" className="mt-5"><a href="/play">Start a round</a></Button>
       </div>
     </aside>
   );

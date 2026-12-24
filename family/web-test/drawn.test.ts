@@ -3,8 +3,8 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it, vi } from "vitest";
-import { draw, drawReading } from "@/prerender";
-import { addresses, headFor, questions } from "../scripts/guides";
+import { draw, drawLate, drawReading } from "@/prerender";
+import { addresses, answer, headFor } from "../scripts/guides";
 import { library } from "../scripts/markdown";
 import { PAGES } from "../scripts/pages";
 import { headOf } from "../scripts/head";
@@ -17,7 +17,7 @@ const { pages } = library(), dom = (html: string) => new DOMParser().parseFromSt
 for (const p of PAGES) { const html = draw(p.file); if (html) drawn.set(p.path, dom(html)); }
 for (const p of pages) drawn.set(p.path, dom(drawReading(p.path)));
 
-type Node = { "@type": string; mainEntity?: { name: string; acceptedAnswer: { text: string } }[]; itemListElement?: unknown[]; citation?: string[] };
+type Node = { "@type": string; itemListElement?: unknown[]; citation?: string[] };
 
 describe("what a search engine reads", () => {
   it.each(pages.map((p) => [p.path, p] as const))("%s has its own title, description and address, and its words in the page", (path, p) => {
@@ -33,19 +33,28 @@ describe("what a search engine reads", () => {
     const graph = JSON.parse(d.querySelector('script[type="application/ld+json"]')!.textContent!)["@graph"] as Node[], one = (kind: string) => graph.find((g) => g["@type"] === kind);
     expect(one("BreadcrumbList")!.itemListElement).toHaveLength(3);
     if (p.shelf === "guides") expect(one("Article")!.citation!.length).toBeGreaterThan(0);
-    // Questions only where the page really asks and answers them, in the same words.
-    const asked = questions(p), faq = one("FAQPage");
-    expect(!!faq).toBe(p.shelf === "guides" && asked.length > 0);
-    for (const q of faq?.mainEntity ?? []) {
-      expect([...body.querySelectorAll("h3")].map((h) => h.textContent)).toContain(q.name);
-      expect(q.acceptedAnswer.text.length).toBeGreaterThan(20);
-    }
+    // In a chat: the question as the page asks it, and the start of its answer, word for word.
+    expect(meta("og:title")).toBe(p.title);
+    expect(meta("og:description")).toBe(answer(p));
+    expect(body.querySelector("h1 + p")!.textContent!.startsWith(answer(p))).toBe(true);
+  });
+
+  it("names the stroke, or the kind of neglect, in every guide's title: \"neglect\" alone is what happens to children", () => {
+    for (const p of pages.filter((x) => x.shelf === "guides")) expect(p.tab ?? p.title, p.id).toMatch(/stroke|spatial neglect|left neglect|prism/i);
   });
 
   it("gives every page a description of its own, and an entry in the sitemap", () => {
     expect(new Set(pages.map((p) => p.description)).size).toBe(pages.length);
     expect(addresses()).toHaveLength(pages.length);
     for (const file of ["guides.html", "docs.html"]) expect(PAGES.find((p) => p.file === file)?.drawn, file).toBe(true);
+  });
+});
+
+describe("a page that only comes alive where it runs", () => {
+  it("says in every language what's going on when its scripts don't come", () => {
+    const late = dom(drawLate()).querySelector("template")!.content;
+    expect([...late.querySelectorAll("[lang]")].map((x) => x.getAttribute("lang")).sort()).toEqual(["en", "es", "fr", "gu", "hi", "pt"]);
+    for (const x of late.querySelectorAll("[lang]")) { expect(x.querySelector("h1")!.textContent).toBeTruthy(); expect(x.querySelector("[data-again]")!.getAttribute("data-again")).toBeTruthy(); expect(x.querySelector("a")!.getAttribute("href")).toBe("/"); }
   });
 });
 

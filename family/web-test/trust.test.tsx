@@ -100,8 +100,10 @@ describe("the numbers it gives", () => {
     expect(toml).toMatch(/\[observability\.traces\]\nenabled = false/);
     expect(answer(/in the logs/)).toMatch(/no IP address in it, no name, no key and no round.*log of every request is switched off/);
     expect(answer(/record who opened/)).toMatch(/log of requests is switched off/);
-    expect(THINGS.find((t) => t.id === "ip")!.rooms.cloud.says).toMatch(/writes it down nowhere/);
+    expect(THINGS.find((t) => t.id === "ip")!.rooms.cloud.says).toMatch(/never writes it down/);
     expect(read("family/web/src/content/docs/privacy.md")).toMatch(/log of every request\. We've switched that off/);
+    // What Cloudflare keeps all the same, wherever somebody asks: samples of the requests, for 31 days.
+    for (const text of [answer(/record who opened/), read("family/web/src/content/docs/privacy.md"), read("SECURITY.md"), THINGS.find((t) => t.id === "ip")!.rooms.cloud.says]) expect(text).toMatch(/samples[\s\S]*31 days|31 days[\s\S]*samples/);
     // Every line the server writes, and nothing in one that says who asked or what they sent.
     const lines = ["api.ts", "room.ts", "worker.ts", "cleanup.ts"].flatMap((f) => read(`family/src/${f}`).match(/console\.\w+\(.*/g) ?? []);
     expect(lines).toHaveLength(5);

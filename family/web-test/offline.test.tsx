@@ -148,6 +148,28 @@ describe("Save without the internet", () => {
     expect(calls).toEqual(["POST /sessions off_0", "POST /pair", "POST /me/import off_1 m"]);
   });
 
+  it("gives up on a save that gets no answer, and keeps the round here: nobody waits in front of Saving…", async () => {
+    // The line is there, and swallows the answer: a weak signal, or a lift.
+    const mute = vi.fn((_: string, o: RequestInit) => new Promise<Response>((_ok, no) => { o.signal?.addEventListener("abort", () => no(new DOMException("aborted", "AbortError"))); }));
+    vi.stubGlobal("fetch", mute);
+    vi.useFakeTimers();
+    try {
+      for (const has of [true, false]) {
+        localStorage.clear();
+        if (has) setKey(KEY);
+        const card = render(<SaveCard session={rounds[0]} t={t} known={has ? "Papa" : undefined} />);
+        if (!has) fireEvent.change(screen.getByLabelText(t.saveName), { target: { value: "Dad" } });
+        await press(has ? "Save it on Papa’s page" : t.save);
+        await act(async () => { await vi.advanceTimersByTimeAsync(20_000); });
+        expect(screen.getByRole("button", { name: t.saving })).toBeTruthy();
+        await act(async () => { await vi.advanceTimersByTimeAsync(12_000); });
+        expect(screen.getByRole("status").textContent, has ? "a page that's there" : "a new page").toContain("Kept on this device for now.");
+        expect(readUnsent().map((u) => u.session.sessionId)).toEqual(["off_0"]);
+        card.unmount();
+      }
+    } finally { vi.useRealTimers(); }
+  });
+
   it("says it failed when this device can't keep it, or Purna won't take it", async () => {
     setKey(KEY);
     const store = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new DOMException("full", "QuotaExceededError"); });
@@ -223,6 +245,33 @@ describe("what's kept for a round (sw.js)", () => {
     await vi.advanceTimersByTimeAsync(3600);
     expect(await slow).toBe("net /play");
     vi.useRealTimers();
+  });
+
+  it("shows the page it keeps when a new one comes without its scripts, and doesn't hold back one that has words of its own", async () => {
+    const NEW = '<div id="root"></div><script type="module" src="/assets/play-new.js"></script><link rel="modulepreload" href="/assets/play.js">', READ = '<div id="root"><h1>Safety</h1></div><script type="module" src="/assets/help-new.js"></script>';
+    const w = worker("one", ["/assets/play.js"]);
+    await w.install();
+    let part: (path: string) => Response | Promise<Response> = () => new Response("", { status: 404 });
+    w.online((path) => (path === "/play" ? new Response(NEW) : path === "/docs/safety" ? new Response(READ) : part(path)));
+    expect(await w.get("/play", "navigate"), "an update that's still on its way").toBe("net /play");
+    expect(await w.get("/docs/safety", "navigate")).toBe(READ);
+    part = gone;
+    expect(await w.get("/play", "navigate"), "the line went between the two").toBe("net /play");
+    part = () => new Response("export {}");
+    w.asked.length = 0;
+    expect(await w.get("/play", "navigate")).toBe(NEW);
+    expect(w.asked, "what's kept here already isn't asked for").toEqual(["/play", "/assets/play-new.js"]);
+    // It crawls: eight seconds are enough.
+    vi.useFakeTimers();
+    try {
+      part = () => new Promise<Response>(() => {});
+      let got: string | null | undefined;
+      void w.get("/play", "navigate").then((x) => { got = x; });
+      await vi.advanceTimersByTimeAsync(7900);
+      expect(got).toBeUndefined();
+      await vi.advanceTimersByTimeAsync(200);
+      expect(got).toBe("net /play");
+    } finally { vi.useRealTimers(); }
   });
 
   it("opens the page it keeps when Purna's end is in trouble, and lets every other answer through", async () => {

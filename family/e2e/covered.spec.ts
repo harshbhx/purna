@@ -1,7 +1,7 @@
 // Nothing on a page lies over its words, and none of them run off the screen: on the commonest phone (sold as 360 x 800, with
 // the browser's own bars it shows 360 x 680), and on a phone held sideways, which has hardly any height. What the page's own
 // top and bottom bars cover while it scrolls doesn't count. The film on the home page has a test of its own (home.spec.ts).
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 import { covered, keepSettings } from "./helpers";
 
 const PAGES = ["/", "/play", "/for-families", "/for-therapists", "/devices", "/look", "/along", "/words?in=gu", "/science", "/results", "/pilot", "/trust", "/partners", "/about", "/guides", "/docs", "/docs/safety", "/guides/eating-half-the-plate", "/family", "/family#example", "/family#example/rounds", "/family#example/therapist", "/doctor#demo", "/doctor#demo/papa"];
