@@ -2,7 +2,7 @@
 // isn't solved, and what a hospital's IT team asks. In English. The words and numbers live in components/trust, where
 // web-test/trust.test.tsx holds them to the code; the full texts stay in /docs.
 import type { ReactNode } from "react";
-import { H2, H3, Lede, PageHead, Panel, Section } from "@/components/site/parts";
+import { H2, H3, Lede, PageHead, Panel, Plus, Section } from "@/components/site/parts";
 import { SiteFrame } from "@/components/site/site";
 import { ANSWERS, checkedWords, EDITION } from "@/components/trust/answers";
 import { CHECKS, UNSOLVED } from "@/components/trust/checks";
@@ -46,6 +46,9 @@ const BEFORE: string[] = [
   "Its purpose in writing: what it’s for, for whom, and what nobody may use it for.", "Studies with people who have neglect, approved by ethics committees and judged by independent tests.",
   "A risk file, a clinical evaluation and a quality system that stand up to the rules, such as [Article 10 in the EU](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32017R0745).", "The regulator’s decision, country by country, before one word on this site changes.",
 ];
+
+/** Every answer begins with its short form, in bold: "Not yet." It stands beside the question, and the rest opens. */
+const short = (a: string) => /^\*\*([^*]+)\*\*/.exec(a)![1].replace(/[,:.]?$/, ".");
 
 const REPORT: { t: string; b: string; write: string; subject: string }[] = [
   { t: "Something felt unsafe", b: "Even if nothing happened. We read these before anything else.", write: "Write about safety", subject: "Safety" },
@@ -168,17 +171,26 @@ export function Trust() {
         <div className="grid gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.5fr)]">
           <div className="lg:sticky lg:top-32 lg:self-start">
             <H2 id="it-h">What your IT team will ask</H2>
-            <p className="m-0 mt-6 max-w-[36ch] text-[19px] text-balance text-muted-foreground">Where the honest answer is no, it says no.</p>
+            <p className="m-0 mt-6 max-w-[36ch] text-[19px] text-balance text-muted-foreground">Where the honest answer is no, it says no. Open one for the rest of it.</p>
             <Button asChild size="lg" className="no-print mt-8"><a href={PDF} download>Take them as a PDF</a></Button>
             <p className="m-0 mt-4 max-w-[32ch] text-[17px] text-muted-foreground">Three pages for your file, with the list of what’s kept. This is edition {EDITION}, {checkedWords}: if yours says something else, there’s a newer one.</p>
           </div>
-          <div className="flex flex-col gap-14">
+          <div className="flex flex-col gap-11 md:gap-14">
             {ANSWERS.map((g) => (
               <section key={g.h} aria-label={g.h}>
                 <H3 className="mb-4">{g.h}</H3>
-                <dl className="m-0 border-b-2 border-border">
-                  {g.list.map((x) => <div key={x.q} className="grid gap-x-8 gap-y-1.5 border-t-2 border-border py-5 text-[18px] leading-[1.5] md:grid-cols-[minmax(0,1fr)_minmax(0,2.1fr)]"><dt className="font-semibold">{x.q}</dt><dd className="m-0 text-muted-foreground"><Say>{x.a}</Say></dd></div>)}
-                </dl>
+                <ul className="m-0 list-none border-b-2 border-border p-0">
+                  {g.list.map((x) => (
+                    <li key={x.q} className="border-t-2 border-border">
+                      <details className="group">
+                        <summary className="grid cursor-pointer list-none grid-cols-[minmax(0,1fr)_36px] items-center gap-x-6 gap-y-1 py-4 text-[18px] leading-[1.4] outline-none focus-visible:outline-3 focus-visible:outline-ring md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_36px] md:gap-x-8 [&::-webkit-details-marker]:hidden">
+                          <span className="font-semibold">{x.q}</span><span className="max-md:col-start-1 max-md:row-start-2">{short(x.a)}</span><Plus className="max-md:col-start-2 max-md:row-span-2 max-md:row-start-1" />
+                        </summary>
+                        <p className="m-0 max-w-[64ch] pt-1 pb-7 text-[18px] leading-[1.5] text-pretty text-muted-foreground"><Say>{x.a}</Say></p>
+                      </details>
+                    </li>
+                  ))}
+                </ul>
               </section>
             ))}
           </div>

@@ -5,10 +5,12 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { SiteProvider } from "@/components/site/site";
+import { ANSWERS } from "@/components/trust/answers";
 import { buttonVariants } from "@/components/ui/button";
 import { en } from "@/lib/site-text";
 import { UPDATES } from "@/lib/updates";
 import { Families } from "@/pages/Families";
+import { Trust } from "@/pages/Trust";
 import { EveryWord } from "@/pages/Words";
 
 const web = resolve(__dirname, "../web"), css = readFileSync(resolve(web, "src/styles.css"), "utf8");
@@ -60,6 +62,17 @@ describe("the pages", () => {
     expect(document.querySelectorAll("#today ul")[0].className).toContain("on-night");
     expect(halves[0]).toContain("Put good things on the side they miss");
     expect(halves[1]).toContain("Keep what they need on the side they notice");
+  });
+
+  it("trust: each answer for an IT team stands beside its question in short, and all of it opens", () => {
+    render(<SiteProvider><Trust /></SiteProvider>);
+    const rows = [...document.querySelectorAll("#it details")], all = ANSWERS.flatMap((g) => g.list);
+    expect(rows.map((r) => r.querySelector("summary span")!.textContent)).toEqual(all.map((x) => x.q));
+    for (const [i, r] of rows.entries()) {
+      const brief = r.querySelectorAll("summary span")[1].textContent!;
+      expect(brief, all[i].q).toMatch(/^[A-Z].*[^,:]\.$/);
+      expect(r.querySelector("p")!.textContent!.startsWith(brief.slice(0, -1)), all[i].q).toBe(true);
+    }
   });
 
   it("every word: one part at a time, the next one at its end, and all of them on paper", async () => {
