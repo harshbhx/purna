@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ref: ["fix/promises", "try/safari-again"]
+        ref: ["try/safari-again"]
     defaults:
       run:
         working-directory: family
@@ -27,4 +27,10 @@ jobs:
           cache-dependency-path: family/package-lock.json
       - run: npm ci
       - run: npx playwright install --with-deps webkit
-      - run: npm run test:browsers -- --project=iphone resilience.spec.ts:44 --repeat-each=15 --retries=0 --trace=off
+      - run: npm run test:browsers -- --project=iphone resilience.spec.ts:44 --repeat-each=3 --retries=0 --trace=on
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: seen
+          path: family/test-results
+          retention-days: 2
