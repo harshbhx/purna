@@ -4,6 +4,7 @@
 // the page is made here and nothing is ever sent (lib/on-device).
 import { Check, Clock } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Anew } from "@/components/site/anew";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -27,7 +28,7 @@ export function SaveCard({ session, t, h = t.saveH, known, also = [], alsoSays, 
   // when somebody says so. `at`: what opened the page this card speaks of.
   const [page, setPage] = useState(() => goes(known)), at = useRef(here());
   const [typed, setTyped] = useState(""), [only, setOnly] = useState(false);
-  const [busy, setBusy] = useState(false), [failed, setFailed] = useState<"no" | "room" | null>(null);
+  const [busy, setBusy] = useState(false), [failed, setFailed] = useState<"no" | "room" | "part" | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
   const [kept, setKept] = useState<string | null>(null), waiting = useUnsent();   // waiting on this device for the internet
   const coming = page.is === "none" ? pageToBe() : null;                          // a page that's made once there's internet again
@@ -111,7 +112,8 @@ export function SaveCard({ session, t, h = t.saveH, known, also = [], alsoSays, 
       if (page.is !== "none" && e instanceof ApiError && e.status === 401) setPage({ is: "shut", name: "" });
       // What waits here is tied to the key that's here, so it can't wait for a new page while there's an old one.
       else if (!only && isAway(e) && (page.is !== "none" || !now) && keepUnsent(all, name, to)) { settled(); setKept(name); }
-      else setFailed(e instanceof ApiError && e.code === "no_room" ? "room" : "no");
+      // A page on this device needs nothing but its own code. When that didn't come, only the page opened anew asks for it again.
+      else setFailed(e instanceof ApiError && e.code === "no_room" ? "room" : (only || to === HERE) && isAway(e) ? "part" : "no");
     } finally { at.current = here(); setBusy(false); }
   }
 
@@ -146,9 +148,11 @@ export function SaveCard({ session, t, h = t.saveH, known, also = [], alsoSays, 
           {/* The privacy page opens beside this one: the round is only in this tab until it's saved. */}
           {!stays && <p id="save-goes" className="m-0 text-[16px] leading-snug">{t.goes} <a href="/docs/privacy" target="_blank" rel="noopener" className="font-semibold text-inherit underline underline-offset-3">{t.goesMore}</a></p>}
           <div className="flex flex-wrap gap-3">
-            <Button id="save-go" type="submit" size="lg" variant={tried ? "outline" : "default"} disabled={busy || page.is === "asking"}>
-              {busy ? t.saving : coming ? t.saveTo(coming) : page.is === "known" ? t.saveTo(page.name) : page.is === "none" ? t.save : page.is === "shut" ? t.retry : h}
-            </Button>
+            {failed === "part" ? <Anew size="lg" autoFocus /> : (
+              <Button id="save-go" type="submit" size="lg" variant={tried ? "outline" : "default"} disabled={busy || page.is === "asking"}>
+                {busy ? t.saving : coming ? t.saveTo(coming) : page.is === "known" ? t.saveTo(page.name) : page.is === "none" ? t.save : page.is === "shut" ? t.retry : h}
+              </Button>
+            )}
             {asks && <Button id="save-not" type="button" size="lg" variant="outline" disabled={busy} onClick={leaveOut}>{t.trying}</Button>}
             {page.is === "shut" && <Button id="save-new" type="button" size="lg" variant="outline" className="border-[#2a1140]/60 hover:border-[#2a1140]" disabled={busy} onClick={() => setPage({ is: "none", name: "" })}>{t.save}</Button>}
           </div>
