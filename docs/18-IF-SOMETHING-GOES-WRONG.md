@@ -2,7 +2,7 @@
 
 For the day somebody sees a page that isn't theirs, rounds disappear, the site breaks, or someone comes to harm. Harsh runs Purna, so all of this is his to do. Nobody is on call at night, and the pages say so.
 
-Last gone through: 24 December 2026. Practised that day on a copy: shutting the door, and putting the database back. Never yet on the live site.
+Last gone through: 24 December 2026. Practised that day on a copy: shutting the door, and putting the database back, also after an accident that was itself a deletion. Never yet on the live site.
 
 ## How we'd hear of it
 
@@ -32,9 +32,10 @@ Cloudflare can [put the whole database back](https://developers.cloudflare.com/d
 1. Shut the door, as above.
 2. Find the last minute when all was well.
 3. In `family/`, run `npx wrangler login` and `npm run put-back -- before`. It writes down what people have deleted or stopped in the last 30 days.
+   - **Was the deleting itself the accident,** a mistake in our code or somebody with other people's keys? Then that list has it too, and step 6 would delete it all again. Say from which minute it went wrong, and it's left out: `npm run put-back -- before --wrong-from 2027-03-03T10:00:00+05:30`.
 4. Run the command it shows you, with your minute in it. Write down the bookmark it prints. With that, this can be undone.
-5. Run `npm run put-back -- after`. It deletes the same pages, rounds, notes and links again, and checks that they've gone.
-6. If the tables have changed since that minute, run the last build again (Cloudflare, Workers, `purna-family`, Builds, Retry). It applies the missing migrations.
+5. If the tables have changed since that minute, run the last build again (Cloudflare, Workers, `purna-family`, Builds, Retry). It applies the missing migrations, and the next step needs them.
+6. Run `npm run put-back -- after`. It deletes the same pages, rounds, notes and links again, and checks that they've gone.
 7. Open the page of your own family, and look at `/api/v1/health`. Then open the door.
 8. Tell everybody which hours are missing.
 
