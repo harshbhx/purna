@@ -191,6 +191,7 @@ export const family: Dict = {
     h: "Cette page est seulement sur cet appareil", b: "Rien de ce qu’elle contient n’a jamais été envoyé. Personne ne peut l’ouvrir ailleurs et, si les données de ce navigateur sont effacées, elle est perdue. Prenez donc une copie de temps en temps.", copy: "Prendre une copie",
     therapistH: "Le thérapeute peut la lire ici même", therapistB: "Prêtez-lui cet appareil. Il voit chaque séance, ce qui a été manqué et ce que vous avez remarqué. Il peut vous laisser un message ou choisir la prochaine séance.", therapist: "Ouvrir la page du thérapeute",
     deleteHelp: "Efface de cet appareil chaque séance, chaque message et tout ce que vous avez remarqué. Personne d’autre ne les a, sauf si vous avez pris une copie. C’est définitif.",
+    fromFile: "Vient du fichier ouvert ici.", fileAsk: "Si cela vous surprend, demandez d’abord au thérapeute.",
   },
   deleteAll: "Tout effacer", deleteTitle: "Tout effacer ?",
   deleteHelp: "Efface chaque séance, chaque message, chaque lien et tout ce que vous avez remarqué, pour toute la famille. Les lunettes ou le casque sont dissociés aussi. C’est définitif.",

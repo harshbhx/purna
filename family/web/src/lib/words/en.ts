@@ -185,6 +185,7 @@ export const EN = {
     h: "This page is only on this device", b: "Nothing on it has ever been sent. Nobody can open it anywhere else, and if this browser is cleared, it’s gone. So take a copy now and then.", copy: "Take a copy",
     therapistH: "They can read it right here", therapistB: "Hand them this device. They see every round, what was missed and what you noticed, and they can write you a note or choose the next round.", therapist: "Open the therapist’s page",
     deleteHelp: "Removes every round and note, and what you noticed, from this device. Nobody else has them, unless you took a copy. This can’t be undone.",
+    fromFile: "From the file that was opened here.", fileAsk: "If it surprises you, ask the therapist first.",
   },
   deleteAll: "Delete everything", deleteTitle: "Delete everything?",
   deleteHelp: "Removes every round, note and link, and what you noticed, for the whole family. It also unlinks any glasses or headset. This can’t be undone.",

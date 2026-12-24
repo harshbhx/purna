@@ -82,7 +82,7 @@ It opens with **Your page** in the menu, on this device. You don't need an accou
 If you'd rather send nothing at all, switch on **Only on this device** when you save the first round. The page works the same way, without the internet too, and nobody can open it anywhere else.
 
 - There's no invite and no link. The therapist reads it on this device: **Therapist**, then **Open the therapist's page**.
-- **Take a copy now and then,** under **Family**. If somebody clears the browser's data, or the device is lost, the copy is all there is. To open one, go to [your family's page](/family) on a device that has none yet, and press **Open a copy**.
+- **Take a copy now and then,** under **Family**. If somebody clears the browser's data, or the device is lost, the copy is all there is. To open one, go to [your family's page](/family) on a device that has none yet, and press **Open a copy**. Notes that came with a file say so, because anyone can change a file.
 - On an iPhone or iPad, put Purna on the home screen first. Safari [clears what a website keeps](https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/) after seven days of use without a visit to it, and an app on the home screen isn't counted with it.
 
 It can't be moved online later. Whoever may want to look from another town one day needs a page of the usual kind.

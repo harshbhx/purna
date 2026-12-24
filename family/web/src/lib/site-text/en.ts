@@ -140,7 +140,7 @@ export const en: SiteText = {
     code: "Code", name: "What do you call them?", nameEx: "For example, Dad", open: "Open the page", opening: "Opening…",
     errCode: "Type the code first. It looks like PETAL-7K3P.", errName: "Type what you call them, like Dad or Maria.",
     example: "See an example first", noCode: "No page yet? Play a round here, then press Save. That makes one.",
-    own: (name) => `${name}’s page is on this device`, ownOpen: "Open it", copyH: "Have a copy of a page?", copyB: "Choose the file, and the page opens here. It stays on this device.", copyOpen: "Open a copy", copyBad: "That isn’t a copy of a Purna page. Its name ends in .json.", play: "Start a round",
+    own: (name) => `${name}’s page is on this device`, ownOpen: "Open it", copyH: "Have a copy of a page?", copyB: "Choose the file, and the page opens here. It stays on this device.", copyOpen: "Open a copy", copyBad: "That isn’t a copy of a Purna page. Its name ends in .json.", copyHas: "This device has a page now, so the copy wasn’t opened.", play: "Start a round",
   },
   families: {
     h: "They aren’t ignoring you.",

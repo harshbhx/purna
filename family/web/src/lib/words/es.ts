@@ -185,6 +185,7 @@ export const family: Dict = {
     h: "Esta página está solo en este dispositivo", b: "Nunca se ha enviado nada de lo que hay en ella. Nadie puede abrirla en otro lugar y, si se borran los datos de este navegador, se pierde. Por eso, guarda una copia de vez en cuando.", copy: "Guardar una copia",
     therapistH: "Puede leerla aquí mismo", therapistB: "Déjale este dispositivo. Verá todas las rondas, lo que se quedó sin encontrar y lo que has notado, y podrá escribirte una nota o elegir la próxima ronda.", therapist: "Abrir la página del terapeuta",
     deleteHelp: "Borra de este dispositivo todas las rondas, las notas y lo que has notado. Nadie más las tiene, salvo que hayas guardado una copia. No se puede deshacer.",
+    fromFile: "Viene del archivo que se abrió aquí.", fileAsk: "Si te sorprende, pregunta antes a su terapeuta.",
   },
   deleteAll: "Borrar todo", deleteTitle: "¿Borrar todo?",
   deleteHelp: "Borra todas las rondas, las notas, los enlaces y lo que has notado, para toda la familia. También desvincula las gafas o el visor. No se puede deshacer.",

@@ -186,12 +186,17 @@ export function Family() {
 
 /** This device's own page, when it has one and another was open here last; or a copy of a page, from a file. */
 function Own({ onOpen }: { onOpen: () => void }) {
-  const t = useSite().t.code, [name] = useState(ownName), [bad, setBad] = useState<string | null>(null);
+  const t = useSite().t.code, [name, setName] = useState(ownName), [bad, setBad] = useState<string | null>(null);
   async function read(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0], box = e.target;
     if (!file) return;
     setBad(null);
-    try { (await onDevice()).openCopy(await file.text()); onOpen(); } catch (x) { setBad(x instanceof ApiError && x.code !== "no_room" && x.status !== 0 ? t.copyBad : (x as Error).message); box.value = ""; }
+    try { (await onDevice()).openCopy(await file.text()); onOpen(); } catch (x) {
+      const has = x instanceof ApiError && x.code === "has_page";
+      if (has) setName(ownName());
+      setBad(has ? t.copyHas : x instanceof ApiError && x.code !== "no_room" && x.status !== 0 ? t.copyBad : (x as Error).message);
+      box.value = "";
+    }
   }
   return (
     <section id="own" aria-labelledby="own-h" className="border-t-2 border-border pt-9 lg:col-span-2">
@@ -202,9 +207,9 @@ function Own({ onOpen }: { onOpen: () => void }) {
           <Button asChild variant="outline" size="lg" className="mt-5 cursor-pointer has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring">
             <label><input id="copy-file" type="file" accept=".json,application/json" aria-describedby="copy-b" onChange={(e) => void read(e)} className="sr-only" />{t.copyOpen}</label>
           </Button>
-          {bad && <p role="alert" className="m-0 mt-3 max-w-[48ch] text-[17px] font-semibold text-danger">{bad}</p>}
         </>
       )}
+      {bad && <p role="alert" className="m-0 mt-3 max-w-[48ch] text-[17px] font-semibold text-danger">{bad}</p>}
     </section>
   );
 }
