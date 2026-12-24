@@ -128,6 +128,8 @@ The rest is real: Chrome, the built site, three.js and Purna. Meta's emulator (I
 
 **Journeys that mean what they say.** In 331 browser jobs of those runs, 49 journeys failed: all but six passed when they were played again. 22 of the 49 were the test driver's doing: in Firefox and in Safari's engine it sometimes misses that a page has loaded, and waits until the time is up. `e2e/test.ts` asks the page itself after fifteen seconds, so journeys take `test` from there. Others were luck: every round has a new table, and on about one in a hundred there's hardly a whole lamp in the middle, so `lightSome` and `darkInView` (`e2e/helpers.ts`) look around, as somebody would. Write a journey so that it can only fail when a person would be stuck.
 
+**On a cheap phone.** `npm run build && npm run cheap-phone` opens six pages the way a cheap phone on a weak line does (360 by 640, a processor six times slower, Chrome's "Slow 4G", files served as Cloudflare serves them) and says when there's something to read, when the first touch does what it should, what held the page up, and how evenly a round moves. Give it two builds and they take turns: `npm run cheap-phone -- /tmp/before dist`.
+
 
 The **contract test** runs the real engine with the simulated players through every preset × far board × warm-up and checks each session passes the server's validator and fits in 64 KB, so the Lens and Purna Family can't drift apart.
 
