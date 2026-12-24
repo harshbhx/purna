@@ -1,10 +1,10 @@
 // Watching along: one page plays, on a screen or in an emulated headset, and another one watches, through the real Worker and
 // its room. What the room does with everything it isn't meant to get is in test/along.test.ts.
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import { expect, test, type Browser, type Page } from "./test";
 import { Quaternion, Vector3 } from "three";
 import { IWER, SEED } from "./headsets/shared";
 import { dealt } from "./headsets/table";
-import { covered, keepSettings, shareAlong, watchConsole } from "./helpers";
+import { covered, darkInView, keepSettings, shareAlong, watchConsole } from "./helpers";
 
 const table = (page: Page) => page.locator("#play-table"), live = (page: Page) => page.locator("[data-line]");
 const lit = async (page: Page) => Number(await table(page).getAttribute("data-lit"));
@@ -41,8 +41,7 @@ test("a round on a screen, watched on another: what they find, where they look, 
   await expect(other.locator("#along-found")).toHaveText("0 of 8 found");
   await expect(page.locator("#along-sign")).toHaveText("1 watching");                              // nobody is watched without a sign of it
   await expect(other.locator("#along-where")).toHaveText("Neither end has been looked at yet.");
-  const whole = table(page).locator('[role=button][tabindex="0"][aria-label="Whole"]');
-  for (let n = 1; n <= 2; n++) { await whole.first().focus(); await page.keyboard.press("Enter"); await expect(other.locator("#along-found")).toHaveText(`${n} of 8 found`); }
+  for (let n = 1; n <= 2; n++) { await (await darkInView(page)).focus(); await page.keyboard.press("Enter"); await expect(other.locator("#along-found")).toHaveText(`${n} of 8 found`); }
   await table(page).locator('[role=button][tabindex="0"][aria-label^="Broken"]').first().focus();
   await page.keyboard.press("Enter");
   await expect(other.locator("#along-news")).toHaveText("A broken one was pressed.");
