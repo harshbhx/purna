@@ -289,13 +289,13 @@ describe("doctor link", () => {
     expect(me.shares).toHaveLength(1);
   });
 
-  it("can be revoked, and then says it has expired", async () => {
+  it("can be stopped, and then says so and what to do", async () => {
     const { key } = await paired();
     const sh = await body(await call("/api/v1/me/shares", { auth: key, body: { days: 3 } }));
     expect((await call(`/api/v1/me/shares/${sh.id}`, { method: "DELETE", auth: key })).status).toBe(204);
     const r = await call("/api/v1/doctor", { auth: sh.token });
     expect(r.status).toBe(410);
-    expect((await body(r)).error.message).toBe("This link has expired. Ask the family for a new one.");
+    expect((await body(r)).error.message).toBe("This link has stopped working. The family can let it work again on their page, under Therapist, or send you a new one.");
     expect((await call("/api/v1/doctor/notes", { auth: sh.token, body: { text: "hi" } })).status).toBe(410);
   });
 
@@ -306,15 +306,41 @@ describe("doctor link", () => {
     expect((await call("/api/v1/doctor", { auth: sh.token })).status).toBe(410);
   });
 
+  it("works for as long as the family says, up to three months, and longer when they say so later", async () => {
+    const { key } = await paired(), left = (x: J) => Math.round((Date.parse(x.expiresAt) - Date.now()) / 86400000);
+    const sh = await body(await call("/api/v1/me/shares", { auth: key, body: { days: 90 } }));
+    expect(left(sh)).toBe(90);
+    const week = await body(await call("/api/v1/me/shares", { auth: key, body: {} })), r = await call(`/api/v1/me/shares/${week.id}`, { method: "PATCH", auth: key, body: { days: 37 } });
+    expect(r.status).toBe(200);
+    expect(left(await body(r))).toBe(37);
+    const { expiresAt } = await body(await call("/api/v1/doctor", { auth: week.token }));
+    expect(left({ expiresAt })).toBe(37);
+  });
+
+  it("works again when the family says so after it ran out, and never after they stopped it", async () => {
+    const { key } = await paired(), sh = await body(await call("/api/v1/me/shares", { auth: key, body: {} }));
+    await env.DB.prepare("UPDATE shares SET expires_at = ? WHERE id = ?").bind(Date.now() - 1000, sh.id).run();
+    const me = await body(await call("/api/v1/me", { auth: key }));
+    expect([me.shares, me.ended.map((s: { id: string }) => s.id)]).toEqual([[], [sh.id]]);
+    expect((await call(`/api/v1/me/shares/${sh.id}`, { method: "PATCH", auth: key, body: { days: 28 } })).status).toBe(200);
+    expect((await call("/api/v1/doctor", { auth: sh.token })).status).toBe(200);
+    await call(`/api/v1/me/shares/${sh.id}`, { method: "DELETE", auth: key });
+    expect((await call(`/api/v1/me/shares/${sh.id}`, { method: "PATCH", auth: key, body: { days: 28 } })).status).toBe(404);
+    expect((await call("/api/v1/doctor", { auth: sh.token })).status).toBe(410);
+    expect((await body(await call("/api/v1/me", { auth: key }))).ended).toEqual([]);
+  });
+
   it("rejects bad durations, bad notes, and another family's share id", async () => {
     const a = await paired();
     const b = await paired();
-    expect((await call("/api/v1/me/shares", { auth: a.key, body: { days: 15 } })).status).toBe(400);
+    expect((await call("/api/v1/me/shares", { auth: a.key, body: { days: 91 } })).status).toBe(400);
     expect((await call("/api/v1/me/shares", { auth: a.key, body: { days: 2.5 } })).status).toBe(400);
     const sh = await body(await call("/api/v1/me/shares", { auth: a.key, body: {} }));
     expect((await call("/api/v1/doctor/notes", { auth: sh.token, body: { text: "" } })).status).toBe(400);
     expect((await call("/api/v1/doctor/notes", { auth: sh.token, body: { text: "x".repeat(1001) } })).status).toBe(400);
     expect((await call(`/api/v1/me/shares/${sh.id}`, { method: "DELETE", auth: b.key })).status).toBe(404);
+    expect((await call(`/api/v1/me/shares/${sh.id}`, { method: "PATCH", auth: b.key, body: { days: 7 } })).status).toBe(404);
+    for (const days of [0, 91, "7"]) expect((await call(`/api/v1/me/shares/${sh.id}`, { method: "PATCH", auth: a.key, body: { days } })).status).toBe(400);
   });
 });
 

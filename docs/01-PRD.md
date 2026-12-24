@@ -93,7 +93,7 @@ After a right-hemisphere stroke, many people stop attending to the left half of 
 | F2 | Pairing: on purna.byharsh.cv, a carer types the code and a display name ("Papa", "Ramesh"); the server creates a patient, links the device and its past sessions, and returns a **family key** stored in the browser |
 | F3 | Invite: a family member can copy an invite link (`/join#k=<family key>`) to add a sibling. The key lives only in the URL fragment and localStorage |
 | F4 | Family page: the latest round first, in one plain sentence ("Found 4 of 6 on the left and 6 of 6 on the right.") with **See the search**; then left and right over all rounds, the therapist's notes, and the earlier rounds a few at a time. A round opens to its search on the table, its measures and, folded away, every number. The main button is **Start a round** |
-| F5 | Doctor link: "Share with doctor" creates a read-only link (`/doctor#t=<token>`) that expires in 7 days; it can be revoked. The page opens with one sentence: whether more is being found on the neglected side, and what that rests on (`lib/change.ts`: every day against every later one at the same level). Then the chart and the latest search, beside the next session and the notes; every session opens from its date; below, the rest of the measures, CSV download and a printable report |
+| F5 | Doctor link: "Share with doctor" creates a link (`/doctor#t=<token>`) that works for a week, a month or three, as the family chooses; it can be given more time, and stopped. The page opens with one sentence: whether more is being found on the neglected side, and what that rests on (`lib/change.ts`: every day against every later one at the same level). Then the chart and the latest search, beside the next session and the notes; every session opens from its date; below, the rest of the measures, CSV download and a printable report |
 | F6 | Doctor notes appear on the family dashboard, labelled with the date |
 | F7 | Delete everything: one button, confirm by typing the display name; removes patient, sessions, devices, shares and notes |
 | F8 | Import: paste the `PURNA_SESSION` JSON from the Logger (fallback when the Lens couldn't send) |
@@ -157,7 +157,7 @@ Full measures (CoC, asymmetries, time by column, cue counts, far numbers) live i
 | Network down / 5xx / timeout (8 s) | "Couldn't send. Saved to the Logger." No retry loop |
 | Pairing code expired | Server returns a fresh code on the next send |
 | Same code typed twice | Second attempt gets "Already paired. Ask your family for the invite link." |
-| Doctor link expired or revoked | "This link has expired. Ask the family for a new one." |
+| Doctor link ran out or was stopped | "This link has stopped working. The family can let it work again on their page, under Therapist, or send you a new one." The first is true for 30 days after it ran out; one that was stopped never works again |
 | Malformed or huge JSON (import or POST) | 400 with a reason; nothing stored |
 
 ## 11. Success, for the first version

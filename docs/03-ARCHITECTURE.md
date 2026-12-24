@@ -380,11 +380,12 @@ Auth: `Authorization: Bearer <familyKey>` for `/me/*`; `Bearer <shareToken>` for
 |---|---|---|---|
 | `POST /sessions` | none (from the Lens) | `{ deviceId, session }` | `201 { sessionId, linked, pairCode? , pairExpiresAt? }` |
 | `POST /pair` | none | `{ code, name }` | `200 { familyKey, patient: { name } }` · `404` bad/expired code · `409` already paired |
-| `GET /me` | family | – | `{ patient, sessions: [SessionCard], notes: [Note], shares: [Share], noticed: [{ day, kinds }] }` |
+| `GET /me` | family | – | `{ patient, sessions: [SessionCard], notes: [Note], shares: [Share], ended: [Share], noticed: [{ day, kinds }] }`: `ended` are the links that ran out in the last 30 days and weren't stopped |
 | `GET /me/sessions/:id` | family | – | `{ session }` (full JSON) |
 | `POST /me/import` | family | `{ session }` | `201 { sessionId }`; a round played after the therapist's plan was set uses the plan up |
 | `PUT /me/noticed` | family | `{ day, kinds }`: a calendar day (`YYYY-MM-DD`) in the last 60 days, or tomorrow; kinds from `plate`, `bumped`, `person`, `dressing`, `reading`, `pills`, or `none` alone | `200 { day, kinds }`: that day is now exactly this set; `[]` clears it. `400 bad_day`, `400 bad_kinds`; 10/min per family |
-| `POST /me/shares` | family | `{ days?: 7 }` (1–14) | `201 { id, token, expiresAt }` (token shown once) |
+| `POST /me/shares` | family | `{ days?: 7 }` (1–90) | `201 { id, token, expiresAt }` (token shown once) |
+| `PATCH /me/shares/:id` | family | `{ days?: 7 }` (1–90, from now) | `200 { id, expiresAt }`: the same link, for longer, or again after it ran out. `404` once it was stopped |
 | `DELETE /me/shares/:id` | family | – | `204` |
 | `DELETE /me` | family | `{ confirm: <display name> }` | `204` (everything removed) |
 | `GET /doctor` | share | – | `{ patient: { name }, sessions: [full JSON], notes, noticed }` · `410` expired/revoked |
@@ -496,7 +497,7 @@ With less motion asked for, data saver on or no JavaScript, the same four moment
 
 - **Today:** this week as a flower of seven petals, Start a round (and the therapist's choice of the next one), the latest round, what they noticed, one piece of Kessler Foundation's advice, the newest note, and a short list of first steps on a new page.
 - **Rounds:** from four rounds on, whether the side they miss is changing (`changeOf` in `lib/family.ts`: the same reading as the therapist's `answer()`, and a test keeps them agreeing), one line for that side with the other one quiet behind it, and the garden, every round as its flower. Before four, only how many there are to go.
-- **Therapist:** the 7-day link as a code to scan, WhatsApp, email or the phone's share menu; notes; questions for the next visit.
+- **Therapist:** a link for a week, a month or three (`SPANS`), as a code to scan, WhatsApp, email or the phone's share menu; notes; questions for the next visit.
 - **Family:** the invite, a reminder as a calendar file, everything as a spreadsheet or as JSON, language, light or dark, sign out, delete.
 
 A tap on something noticed shows at once and is kept on the device (`lib/noticed.ts`) until the server has it: offline, or when the server is busy, it waits and goes out later; only a tap the server refuses is taken back, and the page says so. What waits is kept as taps, not as the day's set, so it adds to what someone else saved in the meantime. `lib/here.ts` holds that, the links made on this device, the steps done and the questions ticked, in one entry (`purna.here`) tied to the family key and gone with it. The QR code (`uqr`), the calendar file, the diary and the JSON are all made in the browser.
