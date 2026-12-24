@@ -38,6 +38,7 @@ We aim for WCAG 2.1 level AA. Every change is checked automatically with axe on 
 - **Whole and broken differ only in shape,** never in colour, so colour vision doesn't matter.
 - **No flashing.** Nothing changes brightness more than three times a second.
 - **Read aloud.** Neglect can hide the left half of a line of words, the way it hides the left half of a plate. So a voice reads each step of a round: what to do, how did that feel, and what was found. It never says where to look, and it stops for the bell. Switch it off in Settings, or while a round is paused.
+- **Listen to the help.** Every guide and help page has a **Listen** button, where the device has an English voice of its own. It reads on from part to part, with a bright line down the left side of what's being read, and can be paused or say a part again. Nothing is sent anywhere to do it.
 - **No reading and no speaking needed.** Stroke can affect both.
 - **No reaching.** On a screen the table turns to you. On glasses everything can be pinched from a hand resting in the lap.
 
