@@ -11,6 +11,7 @@ import { readHere } from "@/lib/here";
 import { LANGS } from "@/lib/lang";
 import { keepSettings, USUAL } from "@/lib/play-settings";
 import { PLAY, sentenceOf } from "@/lib/play-text";
+import { addActive, readActive } from "@/lib/round";
 import { resultAloud } from "@/lib/spoken";
 import { today } from "@/lib/ten-minutes";
 import type { SessionJson } from "@/lib/types";
@@ -168,6 +169,16 @@ describe("after a round", () => {
     expect(today([])).toEqual({ minutes: 0, first: true });
     expect(today([r("a", 0, 52), r("a", 0, 52)])).toEqual({ minutes: 1, first: true });
     expect(today([r("a", 0, 80), r("b", 0, 100), r("c", 1, 600), r("d", 0)])).toEqual({ minutes: 3, first: false });
+  });
+
+  it("doesn't take yesterday's ten minutes, in a tab that was left open, for today's", () => {
+    addActive(400);
+    addActive(230);
+    expect(readActive()).toBe(630);
+    sessionStorage.setItem("purna.activeOn", "2026-01-01");
+    expect(readActive()).toBe(0);
+    addActive(50);
+    expect(readActive()).toBe(50);
   });
 
   it("lets a first day be one round, and shows how much of today's ten there's been from then on", () => {

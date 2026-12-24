@@ -57,7 +57,7 @@ export function Result({ session, comfort, step, lang, known, saved, calm, onAga
   const [keep, ...also] = toKeep;
   const tried = () => { setKept(true); onTried(keep); if (also.length) onSee(also[0]); };
   // Until the card has done its work, it's the one thing to press.
-  const [kept, setKept] = useState(false), [day] = useState(() => today([...readPlayed().map(toCard), ...(saved ?? [])])), ten = readActive() >= TEN * 60 || day.minutes >= TEN;
+  const [kept, setKept] = useState(false), [day] = useState(() => { const d = today([...readPlayed().map(toCard), ...(saved ?? [])]); return { ...d, minutes: Math.max(d.minutes, Math.floor(readActive() / 60)) }; }), ten = day.minutes >= TEN;
   const [enough, setEnough] = useState(false), stop = enough || ten || comfort === "tired";
   const [sent, setSent] = useState(false);
   const share = async () => { setSent((await shareFlower(petals, sentence, fmtDate(session.startedAt, { weekday: "long", day: "numeric", month: "long" }, lang), STRINGS[lang].round.notTest, `${t.shareLine(known ?? null)}\n${SITE}/play`)) === "saved"); };
