@@ -51,6 +51,13 @@ export function Ticks({ items, className }: { items: string[]; className?: strin
   );
 }
 
+/** The plus on whatever folds: it turns into a minus when its <details class="group"> opens. */
+export const Plus = ({ className }: { className?: string }) => (
+  <span aria-hidden="true" className={cn("relative size-9 shrink-0 rounded-full bg-petal text-[#2a1140] dark:text-white", className)}>
+    <span className="absolute top-1/2 left-1/2 h-[2.5px] w-4 -translate-1/2 rounded-full bg-current" /><span className="absolute top-1/2 left-1/2 h-4 w-[2.5px] -translate-1/2 rounded-full bg-current transition-transform duration-200 group-open:scale-y-0" />
+  </span>
+);
+
 /** Questions that open one at a time, in plain HTML: they work with no script, and find-in-page reaches the answers. */
 export function Questions({ list, className }: { list: { q: string; a: ReactNode }[]; className?: string }) {
   return (
@@ -59,9 +66,7 @@ export function Questions({ list, className }: { list: { q: string; a: ReactNode
         <details key={f.q} name="questions" className="group border-b-2 border-border first:border-t-2">
           <summary className="flex min-h-[72px] cursor-pointer list-none items-center justify-between gap-6 py-4 text-[20px] leading-snug font-semibold outline-none focus-visible:outline-3 focus-visible:outline-ring md:text-[23px] [&::-webkit-details-marker]:hidden">
             {f.q}
-            <span aria-hidden="true" className="relative size-9 shrink-0 rounded-full bg-petal text-[#2a1140] dark:text-white">
-              <span className="absolute top-1/2 left-1/2 h-[2.5px] w-4 -translate-1/2 rounded-full bg-current" /><span className="absolute top-1/2 left-1/2 h-4 w-[2.5px] -translate-1/2 rounded-full bg-current transition-transform duration-200 group-open:scale-y-0" />
-            </span>
+            <Plus />
           </summary>
           <div className="max-w-[62ch] pr-12 pb-7 text-[19px] text-muted-foreground">{f.a}</div>
         </details>
