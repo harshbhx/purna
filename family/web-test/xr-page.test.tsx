@@ -455,7 +455,7 @@ describe("the words", () => {
     fakeXr(["immersive-ar"]);
     await open("fr");
     fireEvent.click(await screen.findByRole("button", { name: "Commencer dans le casque" }));
-    await waitFor(() => expect(headset.given?.words(false).place).toBe("Où est votre table ?"));
+    await waitFor(() => expect(headset.given?.words(false).place).toBe("Où est votre table ?"));
     expect(headset.given!.words(false).bell("L")).toContain("gauche");
     expect(headset.given!.words(false).start).toBe("Commencer");
   });
