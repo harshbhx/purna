@@ -9,7 +9,7 @@ import { words, type Page, type Shelf } from "../web/src/lib/reading";
 import { headOf, type Address } from "./head";
 import { library, markdown, PAGE } from "./markdown";
 import { crumbs, HOME_CARD, ORG, type Page as Head } from "./pages";
-import { drawing, fontLinks, intoRoot } from "./site";
+import { drawing, fontLinks, intoRoot, looksFirst } from "./site";
 
 const web = resolve(__dirname, "../web");
 const TEMPLATE: Record<Shelf, string> = { guides: "templates/guide.html", docs: "templates/help.html" };
@@ -76,7 +76,7 @@ export function guides(): Plugin[] {
       async handler() {
         if (!existsSync(join(out, TEMPLATE.docs))) return; // the build stopped before this
         const { drawReading } = await drawing(), fonts = fontLinks(out);
-        const from = { guides: readFileSync(join(out, TEMPLATE.guides), "utf8"), docs: readFileSync(join(out, TEMPLATE.docs), "utf8") };
+        const from = { guides: looksFirst(readFileSync(join(out, TEMPLATE.guides), "utf8")), docs: looksFirst(readFileSync(join(out, TEMPLATE.docs), "utf8")) };
         for (const p of library().pages) {
           const file = join(out, `${p.path.slice(1)}.html`), own = chunks.get(p.path);
           const ahead = [fonts, own ? `<link rel="modulepreload" crossorigin href="/${own}">` : ""].filter(Boolean).join("\n  ");
