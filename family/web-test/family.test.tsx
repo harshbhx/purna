@@ -290,6 +290,26 @@ describe("Tabs and rounds", () => {
     await waitFor(() => expect(document.activeElement!.id).toBe("tab-h"));
   });
 
+  it.each([["the cross", async (sheet: HTMLElement) => press(within(sheet).getByRole("button", { name: "Close" }))], ["Back", async () => back()]])(
+    "a round that somebody has deleted on another phone says so, and %s takes it off the list", async (_, leave) => {
+      const [newest, ...rest] = rounds, here = () => [...document.querySelectorAll("#garden .session-card")].map((a) => a.getAttribute("data-round"));
+      let gone = false;
+      const calls = fakeServer(() => meOf(gone ? rest : rounds), rest);
+      render(<Family />);
+      await opened();
+      await press(tabLink("Rounds"));
+      gone = true;                                                          // after this page was drawn
+      await press(document.querySelector<HTMLElement>(`[data-round="${newest.sessionId}"]`)!);
+      const sheet = await screen.findByRole("dialog");
+      expect((await within(sheet).findByRole("alert")).textContent).toBe("Somebody in the family has deleted this round.");
+      for (const name of ["Try again", "Delete this round"]) expect(within(sheet).queryByRole("button", { name })).toBeNull();
+      expect(calls.filter((c) => c.path === `/me/sessions/${newest.sessionId}`)).toHaveLength(1);
+      await leave(sheet);
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+      await waitFor(() => expect(here()).toEqual(rest.map((s) => s.sessionId).reverse()));
+      await waitFor(() => expect(document.activeElement!.id).toBe("tab-h"));
+    });
+
   it("a search that won't load says so and can be asked for again", async () => {
     const path = `GET /me/sessions/${rounds[0].sessionId}`;
     let up = false;

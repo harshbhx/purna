@@ -6,6 +6,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { SkipLink } from "@/components/purna/skip-link";
 import { SiteFooter } from "@/components/site/footer";
 import { SiteHeader } from "@/components/site/header";
+import { TellEveryone } from "@/components/site/tell-everyone";
 import { useSite } from "@/components/site/site";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -191,6 +192,7 @@ export function Install() {
   return (
     <div className="relative flex min-h-dvh flex-col bg-background">
       <SkipLink />
+      <TellEveryone lang="en" />
       <SiteHeader />
       <main id="main" tabIndex={-1} lang={lang} className="relative mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-4 py-10 outline-none sm:px-5 md:py-14">
         <div>

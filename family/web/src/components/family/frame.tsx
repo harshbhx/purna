@@ -4,6 +4,7 @@ import { Stethoscope, Sun, UsersRound } from "lucide-react";
 import { useEffect, useState, type ComponentType, type ReactNode } from "react";
 import { Logo, Mark } from "@/components/brand/flower";
 import { LanguageMenu } from "@/components/site/language-menu";
+import { TellEveryone } from "@/components/site/tell-everyone";
 import { useSite } from "@/components/site/site";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -32,6 +33,7 @@ export function Frame({ tab, news, children }: { tab: Tab; /** Something new on 
     <div id="dash" lang={lang} className="min-h-dvh bg-background dark:[--petal-bg:#38212f] dark:[--petal-line:#69464f]">
       <a href="#main" onClick={(e) => { e.preventDefault(); document.getElementById("main")?.focus(); }}
         className="sr-only z-[60] rounded-full bg-primary px-6 py-3.5 font-semibold text-primary-foreground no-underline focus:not-sr-only focus:fixed focus:top-4 focus:left-4">{site.nav.skip}</a>
+      <TellEveryone />
       <header className={cn("no-print sticky top-0 z-40 border-b bg-background transition-colors duration-200", down ? "border-border" : "border-transparent")}>
         <div className="mx-auto flex h-[68px] max-w-[1280px] items-center gap-2 px-5 md:px-8 lg:h-[84px]">
           <a href="/" aria-label={site.nav.home} className="shrink-0 rounded-xl py-2 no-underline"><Logo className="h-[32px] lg:h-[38px]" /></a>

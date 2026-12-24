@@ -20,6 +20,7 @@ The same page in plain words, for families and therapists: [purna.byharsh.cv/doc
 | **The glasses** | Their question about the next round needs the 128-bit device ID, and gets back a level, a side and a hint delay, never a name or a result. No website may read the answer |
 | **A round in the browser** | Stays in the tab until somebody presses Save, or lets someone watch along |
 | **Watching along** | Six letters from 23 open one sitting for two hours at most, with ten tries a minute from one address. Only the page that plays can send, with a key of 32 random bytes. Whoever watches can ask for a pause, and end a round only from there, never a check. The room (`family/src/room.ts`) checks every message, passes it on from memory and writes none of it down |
+| **A bad day** | One variable, `SHUT`, closes the API while the site stays up, and what people save meanwhile waits on their device. What's deleted leaves its random name for 30 days (`family/src/lib/gone.ts`), so it can be deleted again if the database is ever put back. [The plan](docs/18-IF-SOMETHING-GOES-WRONG.md) says who's told, and how |
 | **Clean-up** | Rounds from glasses that were never linked go after 30 days, a therapist's link 30 days after the day it was due to end, an address on the email list and a report about a headset after two years (`family/src/cleanup.ts`). Delete everything removes the rest at once |
 
 ## What isn't solved yet

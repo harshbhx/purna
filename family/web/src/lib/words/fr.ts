@@ -137,7 +137,7 @@ export const family: Dict = {
   },
   round: {
     searchH: "La recherche", legend: "La ligne, c’est la recherche, dans l’ordre. Les cercles en pointillé montrent ce qui a été manqué.", again: "Revoir",
-    getting: "La recherche arrive…", failed: "Impossible d’afficher cette recherche.",
+    getting: "La recherche arrive…", failed: "Impossible d’afficher cette recherche.", gone: "Quelqu’un de la famille a effacé cette séance.",
     wentH: "Comment ça s’est passé", what: "Ce que cela veut dire (en anglais)",
     send: "Envoyer la fleur", line: (name) => `La fleur ${de(name)}, après une séance d’entraînement.`, notTest: "Une séance d’entraînement, pas un test.", sent: "Enregistrée en image.",
     details: "Détails pour le thérapeute (en anglais)", earlier: "Séance précédente", later: "Séance suivante",

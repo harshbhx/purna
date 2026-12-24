@@ -101,6 +101,23 @@ describe("The page itself", () => {
     expect(doctor().plan).toBeNull();
   });
 
+  it("a therapist's choice waits again when the round that used it is deleted, unless they've chosen another since", () => {
+    startOwn("Nani");
+    const choose = (preset: string) => (answer("POST", "/doctor/plan", { preset, hintDelayS: 4 }) as { plan: Plan }).plan;
+    const later = (plan: Plan, ms: number) => new Date(Date.parse(plan.setAt) + ms).toISOString(), drop = (i: number) => answer("DELETE", `/me/sessions/${rounds[i].sessionId}`, null);
+    const plan = choose("easy");
+    add({ ...rounds[0], startedAt: later(plan, 1000) });
+    add({ ...rounds[1], startedAt: later(plan, 2000) });
+    drop(1);
+    expect(me().plan).toBeNull();
+    drop(0);
+    expect([me().plan, doctor().plan]).toEqual([plan, plan]);
+    add({ ...rounds[2], startedAt: later(plan, 3000) });
+    const next = choose("hard");
+    drop(2);
+    expect(me().plan).toEqual(next);
+  });
+
   it("lets the therapist take a note back, as the server does", () => {
     startOwn("Nani");
     const { id } = answer("POST", "/doctor/notes", { text: "Not for them." }) as { id: string };

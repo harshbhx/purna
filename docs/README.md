@@ -38,6 +38,7 @@ If you use Purna, the [help centre](https://purna.byharsh.cv/docs) and the [guid
 | [Saved versions](../family/versions/README.md) | The site as it was, and how to switch to it and back |
 | [Moving to a new address](15-MOVING-HOUSE.md) | One script that changes the address everywhere |
 | [Security](../SECURITY.md), [Accessibility](../ACCESSIBILITY.md) | What's in place, and what isn't good enough yet |
+| [If something goes wrong](18-IF-SOMETHING-GOES-WRONG.md) | The first hour, who has to be told and by when, and how to put the database back |
 | [Risks](16-RISKS.md) | What could go wrong when someone practises, what's done about it, and what's left |
 | [In a headset](17-IN-A-HEADSET.md) | What others learned from people with neglect in headsets, and what Purna changed because of it |
 | [`devpost/`](../devpost) | How the first version was planned and shown. Kept as it was |
