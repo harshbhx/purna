@@ -6,7 +6,7 @@ art: table
 ground: dusk
 description: Nobody knows the perfect amount. What studies tried, what a good few minutes look like, and the signs that say stop.
 published: 2026-12-23
-reviewed: 2026-12-23
+reviewed: 2026-12-24
 related: [exercises-for-left-neglect, questions-for-the-therapist, how-therapists-test-for-neglect]
 keywords: exercise exercises training therapy how often how long minutes daily app does it work cure
 ---
@@ -35,7 +35,7 @@ Ask their doctor or therapist:
 
 ## What a good few minutes look like
 
-- They're rested, and they've had something to drink.
+- They're rested, and they've had a drink, the way their care team wants it.
 - The room is quiet. One of you sits next to them.
 - They're in a steady chair with a back. If they lean or tip to one side, ask the therapist first.
 - You encourage, and you don't point. The looking is the practice.
@@ -50,8 +50,9 @@ Tie it to something that already happens: after the morning tea, before the news
 | Sighing, slowing down, making more slips | Stop for now. Rest. Next time, the same level or an easier one |
 | Upset or cross | Stop, and do something nice. Practice should never cost you the evening |
 | Dizzy, sick, a headache, sore eyes or neck | Stop for the day. If it happens again, tell their therapist before the next time |
-| Sudden dizziness, a drooping face, a weak arm, trouble speaking or seeing | That can be a stroke. Call your local emergency number now |
-| A seizure, or losing awareness | Keep them safe, call your emergency number, and don't practise again until their doctor says so |
+| Pale or sweating | Stop and stay with them. If it hasn't passed in a few minutes, or they have chest pain or seem confused, call your emergency number |
+| Sudden dizziness, a drooping face, a weak arm or leg, numbness, confusion, trouble speaking or seeing, the worst headache they've ever had, or suddenly not noticing one side | That can be a stroke. Call your local emergency number now |
+| A seizure, or losing awareness | Call your emergency number. Help them to the floor and onto their side. Don't hold them down, and put nothing in their mouth. Don't practise again until their doctor says so |
 
 ## How to tell whether it's helping
 
@@ -86,7 +87,7 @@ No. Ask again tomorrow, or ask for something smaller. If it's no for a week, tel
 
 ## Sources
 
-- [NCBI Bookshelf](https://www.ncbi.nlm.nih.gov/books/NBK585577/). Practising scanning improves scanning, on evidence too weak to recommend it. In the [Cochrane review](https://pmc.ncbi.nlm.nih.gov/articles/PMC8247630/), seven small trials put together showed no clear gain on tests of neglect.
+- [NCBI Bookshelf](https://www.ncbi.nlm.nih.gov/books/NBK585577/). It says that practising scanning improves scanning, on evidence too weak to recommend it. In the [Cochrane review](https://pmc.ncbi.nlm.nih.gov/articles/PMC8247630/), seven small trials put together showed no clear gain on tests of neglect.
 - [Cochrane review of treatments for neglect](https://pmc.ncbi.nlm.nih.gov/articles/PMC8247630/). The effect on daily life is very uncertain.
 - [Rossit and others, 2017](https://research-portal.uea.ac.uk/en/publications/efficacy-of-home-based-visuomotor-feedback-training-in-stroke-pat/). Two sessions with a therapist, then ten at home.
 - [ATTEND, The Lancet, 2017](https://researchonline.lshtm.ac.uk/4052645). Why the therapist runs the plan.

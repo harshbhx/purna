@@ -40,7 +40,7 @@ export interface XrWords {
   bell: (from: Side) => string; bellAhead: string; light: (from: Side) => string;
   paused: string; on: string; end: string; /** In the pause after there was nothing to see for a moment. */ dark: string;
   /** Said when a round's time is up, before anything is asked. */ ended: string;
-  feel: string; good: string; tired: string; dizzy: string; stop: string; stopB: string; rise: string; riseB: string;
+  feel: string; good: string; tired: string; dizzy: string; stop: string; stopB: string; /** The whole advice, as on a screen: when to call for help. */ dizzyB: string; rise: string; riseB: string;
   /** The one plain sentence a round comes to, and a count: "2 of 6". */
   result: (s: SessionJson) => string; resultAloud: (s: SessionJson) => string[]; count: (found: number, of: number) => string;
   again: string; done: string; thanks: string; rest: string;

@@ -3,7 +3,7 @@ menu: What the numbers mean
 group: therapists
 order: 3
 description: Every result of a round, first in plain words, then exactly how it's worked out.
-reviewed: 2026-12-23
+reviewed: 2026-12-24
 summary:
   - "Four results come first: left against right, broken ones touched, search order, and turning to look."
   - Then where they looked, line halving, possible slips and how it felt.
@@ -28,7 +28,7 @@ Every round ends in one: a petal for each whole one on the table, on the side wh
 | **Search order** | How tidy the search was, from 0 (scattered) to 1 (row by row), how often the path crossed itself, and how often one already found was touched again |
 | **Turned to look** | How far they turned toward the side that's harder to notice, in degrees. On a screen it's the view that turns; in a headset or glasses it's the head |
 
-Every result also says: "Practice result, not a diagnosis."
+Wherever a page shows a result, it also says: "Practice result, not a diagnosis." The picture of a flower that you can send says: "A round of practice, not a test."
 
 ## Also there, when used
 
@@ -49,6 +49,7 @@ On the therapist's page, warm light on the table shows where they faced during t
 - **One round is a snapshot.** Tiredness, mood and the day all play a part. Look at weeks.
 - **The shaded band** on the chart is the person's usual change from one round to the next. A change inside it may be chance.
 - **Fewer to find, bigger jumps.** On Standard there are 6 whole ones a side, so missing one changes that side's score by about 17 points.
+- **Finding everything doesn't mean it's gone.** A road or a busy kitchen asks much more than a quiet table. Driving and being alone are still for the doctor to decide.
 - **Ask the therapist** what the numbers mean for this person.
 
 ## When Purna says more, or less
@@ -62,7 +63,11 @@ Everybody's rounds go up and down: how they slept, where the lamps happened to s
 
 Until then it says "No clear change yet", even when the last few rounds went well. We tried the rule on [simulated families](/results) in whom nothing changed at all, and that page says how often it was still wrong.
 
-**A sudden drop** has a line of its own, in the therapist's list: *Missing more on the left than usual*. It holds the last three days of practice against the twelve before, at the same level, and wants them lower by a sixth of that side or more, so often that chance alone would do it less than 1 time in 50. It can't speak on the first bad day, so don't wait for it: see [Emergencies](safety.md#emergencies).
+**A sudden drop** has a line of its own, in the therapist's list: *Missing more on the left than usual*. It holds the last three days of practice against the twelve before, at the same level, and wants them lower by a sixth of that side or more, so often that chance alone would do it less than 1 time in 50.
+
+The side they usually notice is watched the same way, because missing things there would be new, and a sudden change can be a new stroke. Then the list says *Suddenly missing more on the right too*, before anything else, and their page says to call the family that day. It can still be chance: among the [simulated families](/results) in whom nothing changed, 12 in 100 had that line at least once in 24 rounds.
+
+Neither line can speak on the first bad day, so don't wait for them: see [Emergencies](safety.md#emergencies).
 
 **What it can't say:** whether daily life got any easier.
 
@@ -73,7 +78,7 @@ A round of practice follows the person. The table is new every time, the level g
 - It's the same kind of table every time: twenty whole lamps among twenty broken ones, on one of four fixed tables. They're used in turn, so nobody learns one by heart.
 - There's no bell, no light and no level. The rule is shown first, every time.
 - It ends when they press **Done**, when everything is found, or after five minutes.
-- Let them do it by themselves. If you sit with them, don't help with this one.
+- Stay with them, and don't help with this one.
 
 So "4 of 10 on the left" and, two weeks later, "7 of 10 on the left" were asked the same question. Purna suggests the first check after four rounds and one every two weeks after that, which is our choice and not from a study. A therapist can ask for one at any time.
 
@@ -91,7 +96,7 @@ All positions are in centimetres on the table, with x negative to the left. An i
 | Egocentric asymmetry | (right hits − left hits) / (left hits + right hits); 0 if nothing was found. Positive means a right bias |
 | Broken ones touched, gap left / right | Broken items touched, counted by the side their gap is on |
 | Allocentric asymmetry | Broken ones touched with the gap on the left − those with the gap on the right. Positive means missing the left of objects |
-| Centre of Cancellation (CoC) | Mean over the whole items found of 2·(x − xmin)/(xmax − xmin) − 1, using the table's usable edges; −1 to +1, positive = found mostly on the right; empty if nothing was found. Positions are on the table surface, a flat projection, so this is the same quantity as the Mean Position of Hits. With 12 whole ones it is coarse; Hard (16) and Dense (20) give a finer value |
+| Centre of Cancellation (CoC) | Mean over the whole items found of 2·(x − xmin)/(xmax − xmin) − 1, using the table's usable edges; −1 to +1, positive = found mostly on the right; empty if nothing was found. Every table is different, so it isn't always 0 when everything is found: of the simulated rounds at Standard in which nothing was missed, 24 in 100 lie further from 0 than 0.081, the line from the Bells Test. Positions are on the table surface, a flat projection, so this is the same quantity as the Mean Position of Hits. With 12 whole ones it is coarse; Hard (16) and Dense (20) give a finer value |
 | Best r | The larger of \|Pearson r\| between the order of finding and x, and between that order and depth; empty with fewer than 3 found |
 | Crossings | Proper intersections between non-adjacent segments of the path from one find to the next |
 | Revisits | Touches on an item already found |

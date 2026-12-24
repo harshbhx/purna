@@ -150,6 +150,13 @@ describe("leaning back, in bed or in a deep chair", () => {
     expect(up(s), "never stuck to the head").toBeCloseTo(was, 1);
     expect(s.h.written()!.left).toBeCloseTo(left - 8, 1);
   });
+  it("so does the advice after Dizzy: whoever sits back sees every sentence of it", async () => {
+    const s = await round();
+    s.press("finish"); s.says(/feel/); s.wait(1); s.press("dizzy"); s.wait(1);
+    s.h.face(0, -40); s.wait(4);
+    for (let i = 0; i < 400 && s.now.screen === "dizzy"; i++) { const at = s.h.written(); if (at) expect(at.up).toBeGreaterThan(15); s.wait(0.25); }
+    expect(s.now.screen).toBe("done");
+  });
   it("also for their own table: they read what to do, look down, and it's set where they look", async () => {
     const s = await sit("immersive-ar", {}, -35);
     s.says(/Where/); s.wait(1);

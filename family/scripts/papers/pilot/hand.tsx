@@ -10,7 +10,8 @@ import { Blank, Box, IN, Page, Say, type Paper } from "./paper";
 const Edges = () => <><i className="edge l" /><i className="edge r" /></>;
 const named = (w: Papers, file: string, title: string) => ({ lang: w.lang, file: w.lang === "en" ? file : `${file}-${w.lang}`, title: `The first pilot of Purna: ${title}${IN[w.lang]}` });
 /** Sizes that differ by language, in points: [English, Hindi, Gujarati]. */
-const size = (w: Papers, ...pt: [number, number, number]) => `${pt[["en", "hi", "gu"].indexOf(w.lang)]}pt`;
+const by = (w: Papers, ...n: [number, number, number]) => n[["en", "hi", "gu"].indexOf(w.lang)];
+const size = (w: Papers, ...pt: [number, number, number]) => `${by(w, ...pt)}pt`;
 
 /** The ten-petalled flower. `empty`: outlines to colour in, one after each session. */
 export function Flower({ empty = false }: { empty?: boolean }) {
@@ -39,16 +40,16 @@ const Words = ({ s, w }: { s: Part; w: Papers }) => (
   </section>
 );
 const EDGE = `.edge{position:absolute;top:22mm;bottom:18.5mm;width:4.6mm;border-radius:2.3mm;background:var(--marigold)}.edge.l{left:11mm}.edge.r{right:11mm}.page{padding-left:11mm;padding-right:11mm}.lined .body{padding:0 9.6mm}`;
-const ASK = `.ask>div{display:grid;grid-template-columns:56mm 1fr 1fr;gap:0 5mm;align-items:end;margin-top:7.4mm;line-height:1.2}.ask dt{font-weight:650}.ask dd{display:flex;gap:2mm;align-items:flex-end}.ask .blank{flex:1}.ask .where{grid-template-columns:56mm 1fr}`;
+const ASK = `.ask>div{display:grid;grid-template-columns:56mm 1fr 1fr;gap:0 5mm;align-items:end;margin-top:6.2mm;line-height:1.2}.ask dt{font-weight:650}.ask dd{display:flex;gap:2mm;align-items:flex-end}.ask .blank{flex:1}.ask .where{grid-template-columns:56mm 1fr}`;
 
 const half = 4;
 export const sheet = (w: Papers): Paper => ({
   ...named(w, "pilot-information-sheet", "information sheet"),
   css: `${EDGE}${ASK}
-body{font-size:${size(w, 14, 14, 14)};line-height:${w.lang === "en" ? 1.335 : 1.35}}h1{display:flex;justify-content:space-between;align-items:center;font-size:${size(w, 38, 34, 34)};letter-spacing:-.03em;margin-top:2.4mm}h1 svg{width:22mm;height:auto}.under{font-weight:650;margin-top:.6mm}.open{margin-top:.8mm}
-section section{margin-top:${w.lang === "en" ? 3.6 : 3.4}mm}.edge+.edge+section{margin-top:3mm}h2{font-size:18pt;margin-bottom:.8mm}section p+p{margin-top:1.1mm}
-section>svg{float:right;width:27mm;height:auto;margin:1.5mm 0 1mm 6mm}.page:last-child section{margin-top:${w.lang === "en" ? 4.8 : 4}mm}.page:last-child .edge+.edge+section{margin-top:3mm}
-.when li{margin-top:1.3mm}.w{font-weight:650}`,
+body{font-size:${size(w, 14, 14, 14)};line-height:${by(w, 1.335, 1.33, 1.35)}}h1{display:flex;justify-content:space-between;align-items:center;font-size:${size(w, 34, 30, 30)};letter-spacing:-.03em;margin-top:2mm}h1 svg{width:17mm;height:auto}.under{font-weight:650;margin-top:.4mm}.open{margin-top:.6mm}
+section section{margin-top:${by(w, 3.2, 2.6, 3)}mm}.edge+.edge+section{margin-top:3mm}h2{font-size:18pt;margin-bottom:.5mm}section p+p{margin-top:.9mm}
+section>svg{float:right;width:27mm;height:auto;margin:1.5mm 0 1mm 6mm}.page:last-child section{margin-top:${by(w, 4.4, 3.4, 3.4)}mm}.page:last-child .edge+.edge+section{margin-top:3mm}
+.when li{margin-top:1.1mm}.w{font-weight:650}`,
   body: [w.sheet.parts.slice(0, half), w.sheet.parts.slice(half)].map((parts, i) => (
     <Page key={i} w={w} name="Information sheet" own={w.names.sheet} at={i + 1} of={2} className="lined">
       <Edges />
@@ -102,7 +103,7 @@ export const card = (w: Papers): Paper => {
 body{font-size:12pt;line-height:1.36}.page{padding-left:14mm;padding-right:14mm}
 .hero{display:grid;grid-template-columns:1fr 45mm;gap:0 8mm;align-items:end;margin-top:4mm;background:var(--marigold);border-radius:7mm;padding:5mm 8mm 4mm}.hero h1{font-size:38pt;letter-spacing:-.03em;line-height:.98;text-wrap:balance}.hero p{margin:3mm 0 1.6mm;font-size:13pt}.hero svg{width:100%;height:auto;display:block}
 .before{display:grid;grid-template-columns:repeat(3,1fr);gap:0 6mm;margin-top:4mm;font-size:11.4pt;line-height:1.32}.before b{display:block;font:800 13.4pt/1.1 Gabarito;letter-spacing:-.02em;margin-bottom:.6mm}
-table{width:100%;border-collapse:collapse;margin-top:3.6mm}th{text-align:left;font-weight:650;font-size:10.8pt;padding:0 0 1.2mm;vertical-align:bottom;line-height:1.15}td{border-top:.3mm solid var(--line);height:8.7mm;vertical-align:middle;padding:0}
+table{width:100%;border-collapse:collapse;margin-top:3.6mm}th{text-align:left;font-weight:650;font-size:10.8pt;padding:0 0 1.2mm;vertical-align:bottom;line-height:1.15}td{border-top:.3mm solid var(--line);height:8.1mm;vertical-align:middle;padding:0}
 .n{width:12mm;font-size:16pt}.day{width:35mm;padding-right:6mm!important}.tick{width:17mm}.tick .box{display:block;width:6.4mm;height:6.4mm}.other .blank,.day .blank{border-bottom-color:#a898bb;height:5mm}
 .half td{background:var(--petal);border:0;height:8.4mm;padding:0 3mm;font-size:11.4pt}.half div{display:flex;align-items:center;gap:3mm}.half .box{width:5.6mm;height:5.6mm}
 .stop{display:grid;grid-template-columns:1fr 1.16fr;gap:0 5mm;margin-top:auto;padding-top:3.4mm}.stop h2{font-size:17pt;margin-bottom:1mm}.stop>div{border-radius:5mm;padding:4mm 5mm;font-size:11.4pt;line-height:1.34}.today{border:.7mm solid var(--night)}.now{background:var(--night);color:#e6dbf3}.now h2,.now b{color:#fff}

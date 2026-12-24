@@ -10,7 +10,7 @@ import type { Comfort, Preset, Theme } from "../../Assets/Scripts/Core/PurnaType
 import type { XrHandle, XrSet, XrStatus } from "@/components/purna/xr";
 import { STRINGS } from "@/lib/i18n";
 import { ALONG } from "@/lib/along-text";
-import { PLAY, sentenceOf } from "@/lib/play-text";
+import { PLAY, sentenceOf, sentences } from "@/lib/play-text";
 import { resultAloud } from "@/lib/spoken";
 import { recordOf } from "@/lib/round";
 import type { SessionJson } from "@/lib/types";
@@ -54,7 +54,7 @@ async function sit(mode: "immersive-ar" | "immersive-vr", preset: Preset, theme:
     mode, sounds: { bell: "", light: "", tick: "" }, lang: "en", set: () => set, change: (p) => { if (p.learned) set.learn = false; }, deal: () => (engine = new PurnaEngine({ seed: 4242, preset, drift: false, far: false, side: "L", theme, hintDelayS: 60 })), keep: (e, at) => (kept = recordOf(e, at, "test", "webxr")), felt: (c: Comfort) => (kept = { ...kept!, comfort: c }), restDue: () => false, onStatus: (s) => { status = s; }, onEnd: () => {},
     words: () => ({
       place: x.set, placeHow: x.setPinch, placePull: x.setPull, placeOutline: x.setOutline, placeOutlinePull: x.setOutlinePull, placeHold: x.setHold, placeRaise: x.setRaise, startHold: x.startHold, startRaise: x.startRaise, placeDown: x.setDown, move: x.move, below: x.below, choose: x.choose, theirs: x.theirs, start: x.go, check: none, miss: x.miss, left: t.left, right: t.right,
-      names: { lamps: "Lamps", flowers: "Daisies", cups: "Cups", apples: "Apples", biscuits: "Biscuits" }, ended: t.ended, whole: x.whole, broken: x.broken, ok: x.ok, tryIt: () => x.tryPinch, find: t.h, how: () => x.pinch, bell: t.bell, bellAhead: t.bellAhead, light: t.light, paused: t.paused, on: t.on, end: x.end, dark: x.dark, feel: t.feelH, good: x.good, tired: t.tired, dizzy: t.dizzy, stop: x.stop, stopB: x.stopB,
+      names: { lamps: "Lamps", flowers: "Daisies", cups: "Cups", apples: "Apples", biscuits: "Biscuits" }, ended: t.ended, whole: x.whole, broken: x.broken, ok: x.ok, tryIt: () => x.tryPinch, find: t.h, how: () => x.pinch, bell: t.bell, bellAhead: t.bellAhead, light: t.light, paused: t.paused, on: t.on, end: x.end, dark: x.dark, feel: t.feelH, good: x.good, tired: t.tired, dizzy: t.dizzy, stop: x.stop, stopB: x.stopB, dizzyB: t.dizzyB,
       result: (s) => sentenceOf(t, s), resultAloud: (s) => resultAloud(t, s), count: STRINGS.en.ofN, again: t.again, done: x.enough, thanks: x.thanks, rest: x.rest, raise: x.raise, rise: x.rise, riseB: x.riseB, along: ALONG.en, test: {} as never,
     }),
   });
@@ -145,5 +145,14 @@ describe("a picture in a Quest 2", () => {
     for (let i = 0; i < 200 * 24 && !/feel/.test(status!.caption); i++) { s.h.show(); if (status!.caption && status!.caption !== heard[heard.length - 1]) heard.push(status!.caption); }
     expect(heard.slice(-2)).toEqual([PLAY.en.ended, PLAY.en.feelH]);
     expect(status!.pills.map((p) => p.id)).toEqual(["fine", "tired", "dizzy"]);
+  });
+  it("after “Dizzy” says when to call for help, a sentence at a time, and closes only once all of it can have been read", async () => {
+    const s = await sit("immersive-ar", "easy"), heard: [words: string, seconds: number][] = [];
+    s.h.press(0, -0.3, -0.65); s.says(/today/); s.wait(3); s.press("start"); s.says(/whole ones/); s.tried(); s.light(2); s.press("finish"); s.says(/feel/); s.wait(1); s.press("dizzy");
+    for (let i = 0; i < 120 * 24 && status!.screen === "dizzy"; i++) { const now = [status!.caption, status!.detail].filter(Boolean).join(" "); if (now !== heard[heard.length - 1]?.[0]) heard.push([now, 0]); heard[heard.length - 1][1] += 1 / 24; s.h.show(); }
+    expect(heard.map(([words]) => words)).toEqual([`${XR.en.stop} ${XR.en.stopB}`, ...sentences(PLAY.en.dizzyB)]);
+    expect(heard.map(([words]) => words).join(" ")).toContain("call your local emergency number now");
+    for (const [words, seconds] of heard) expect(seconds, words).toBeGreaterThan(words.split(" ").length / 2);
+    expect(status!.screen).toBe("done");
   });
 });

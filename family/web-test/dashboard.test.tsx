@@ -324,7 +324,8 @@ describe("The family", () => {
     expect(localStorage.getItem("purna.here")).toContain("ask");
     await press(tabLink("Family"));
     fireEvent.click(screen.getByRole("button", { name: "Sign out on this device" }));
-    expect(await screen.findByText(/^Signed out on this device/)).toBeTruthy();
+    // The link that opened it can still be in the browser's history, and only the person can clear that.
+    expect(await screen.findByText(/^Signed out on this device\. Use your invite link to come back\. If this device isn’t yours, clear the browser’s history too/)).toBeTruthy();
     expect(localStorage.length).toBe(0);
     expect(calls.every((c) => c.method === "GET")).toBe(true);
   });

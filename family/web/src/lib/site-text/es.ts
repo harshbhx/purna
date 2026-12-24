@@ -9,7 +9,7 @@ export const es: SiteText = {
     sub: "Tras un ictus o derrame cerebral, un lado del mundo puede desaparecer.",
     homeSub: "La puerta, sus pastillas, tú: todo está en el lado que se le escapa.",
     ready: "Unos minutos al día, en el teléfono, la tableta o el portátil que ya tienes. Gratis.",
-    honest: "Una herramienta de práctica, no un producto sanitario. Primera prueba piloto en preparación.",
+    honest: "Una herramienta de práctica, no un dispositivo médico. Primera prueba piloto en preparación.",
     turn: "Girar el plato", start: "Empezar", startXr: "Empezar en este visor", therapist: "Soy terapeuta",
     picture: "Un plato de comida visto desde arriba. Se ha comido la mitad derecha, justo hasta el centro. El arroz, los guisantes y las zanahorias de la mitad izquierda siguen sin tocar.",
     eaten: "El mismo plato después de darle media vuelta. El resto de la comida le quedó a la derecha, y se lo comió.",
@@ -19,7 +19,7 @@ export const es: SiteText = {
     h: "Una ronda. Todos ven cómo fue.",
     round: { t: "La ronda", b: "Busca las cosas enteras y deja las rotas. ¿Se atasca? Suena una campana desde el lado que se le escapa.", alt: "Una tableta con una ronda: lámparas de barro sobre una mesa de madera oscura. Las que ya ha encontrado están encendidas." },
     family: { t: "Tu página", b: "Una flor y una frase después de cada ronda, estés donde estés.", alt: "Un teléfono con la página de la familia: una flor con algunos pétalos de la izquierda todavía vacíos, y la frase “Encontró 4 de 6 a la izquierda y 6 de 6 a la derecha.”" },
-    therapist: { t: "La página de su terapeuta", b: "Ve cada búsqueda tal como fue y elige la próxima ronda.", alt: "Un portátil con la página del terapeuta: la lista de personas, una frase sobre lo que ha cambiado y dos flores, una de las primeras rondas y otra de las últimas." },
+    therapist: { t: "La página de su terapeuta", b: "Su terapeuta ve cada búsqueda tal como fue y elige la próxima ronda.", alt: "Un portátil con la página del terapeuta: la lista de personas, una frase sobre lo que ha cambiado y dos flores, una de las primeras rondas y otra de las últimas." },
     example: "Páginas de ejemplo, hechas con personas simuladas.",
   },
   notice: {
@@ -34,7 +34,7 @@ export const es: SiteText = {
   },
   signs: {
     h: "Lo ves antes de que nadie le ponga nombre.",
-    lede: "Se llama negligencia espacial. Sus ojos funcionan. Su atención no llega a ese lado.",
+    lede: "Se llama negligencia espacial, o heminegligencia. Sus ojos funcionan. Su atención no llega a ese lado.",
     list: {
       plate: "Queda la mitad de la comida, y dice que ya terminó.",
       tea: "El té de ese lado se enfría.",
@@ -69,7 +69,7 @@ export const es: SiteText = {
   },
   who: {
     familiesT: "Para quienes están en casa", familiesB: "Lo que ayuda desde hoy, y la primera ronda a su lado.", familiesL: "Para familias",
-    therapistsT: "Para quienes están en la clínica", therapistsB: "Cada búsqueda, tal como fue. Y la próxima ronda la eliges tú.", therapistsL: "Para terapeutas",
+    therapistsT: "Para quienes trabajan en la clínica", therapistsB: "Cada búsqueda, tal como fue. Y la próxima ronda la eliges tú.", therapistsL: "Para terapeutas",
   },
   people: {
     h: "Con la ayuda de quienes lo estudian",
@@ -82,7 +82,7 @@ export const es: SiteText = {
     h: "Lo que sabemos y lo que no", known: "Se sabe", unknown: "Aún no se sabe",
     knownItems: ["Funciona en cualquier navegador moderno, con una sola mano.", "Cuenta cada búsqueda igual que las pruebas en papel ya publicadas.", "Nada parpadea, y nunca guarda caras ni lugares."],
     unknownItems: ["Si ayuda en la vida diaria. Una prueba piloto es el primer paso para averiguarlo.", "Cómo se siente en un visor real. Hasta ahora solo lo hemos usado en simuladores."],
-    next: "Hasta ahora se ha probado con personas simuladas. La primera prueba piloto con personas que tienen negligencia está en preparación.", nextLink: "Ver el plan (en inglés)",
+    next: "Hasta ahora se ha probado con personas simuladas. La primera prueba piloto con personas que tienen negligencia espacial está en preparación.", nextLink: "Ver el plan (en inglés)",
   },
   devices: {
     h: "Lo próximo, en tu propia mesa",
@@ -93,11 +93,11 @@ export const es: SiteText = {
       quest: { name: "Meta Quest 3 y 3S", short: "Hecho, falta la prueba real", line: "Las lámparas están en tu propia mesa, y las eliges con las manos.", state: "Hecho. Falta la primera prueba en un visor real.", body: "Tu habitación se ve a través del visor, así que la mesa está ahí de verdad. Junta los dedos para elegir una lámpara, o deja la vista quieta en ella si te cuesta juntarlos. Se abre en el navegador del propio visor, sin instalar nada." },
       specs: { name: "Snap SPECS", short: "Hecho, falta la prueba real", line: "Gafas transparentes: nadie se queda encerrado en un visor.", state: "Hecho para Lens Studio, la herramienta de Snap. Falta la primera prueba en gafas reales.", body: "Con SPECS sigues viendo lo que tienes delante. Las lámparas se dibujan sobre tu mesa de verdad, y la campana suena desde el lado que se escapa. Eliges una juntando los dedos, con la mano apoyada en el regazo." },
       galaxy: { name: "Samsung Galaxy XR", short: "Abre la versión de Quest", line: "Se abre en el navegador del propio visor, como en Quest.", state: "Usa la versión de Quest. Aún no se ha probado en un Galaxy XR.", body: "Galaxy XR tiene su propio navegador Chrome, que debería abrir la misma versión que Quest: tu propia mesa, tus propias manos y nada que instalar." },
-      metaglasses: { name: "Meta VR Glasses", short: "A la venta en el primer semestre de 2027", line: "Pesan poco. Mira una lámpara y junta los dedos para elegirla.", state: "Meta prevé venderlas desde la primavera de 2027 (hemisferio norte). Son las siguientes en nuestra lista.", body: "El próximo dispositivo de Meta pesa unos 100 gramos, con una pequeña unidad para el bolsillo, y sabe hacia dónde miran tus ojos. Miras una lámpara y juntas los dedos: sin nada en la mano y sin estirar el brazo. Eso le viene bien a quien tiene un brazo débil." },
+      metaglasses: { name: "Meta VR Glasses", short: "A la venta en el primer semestre de 2027", line: "Pesan poco. Mira una lámpara y junta los dedos para elegirla.", state: "Meta prevé venderlas en el primer semestre de 2027. Son las siguientes en nuestra lista.", body: "El próximo dispositivo de Meta pesa unos 100 gramos, con una pequeña unidad para el bolsillo, y sabe hacia dónde miran tus ojos. Miras una lámpara y juntas los dedos: sin nada en la mano y sin estirar el brazo. Eso le viene bien a quien tiene un brazo débil." },
     },
   },
   notify: {
-    h: "Avísame cuando esté listo", b: "Un solo correo, cuando Purna funcione en el tuyo.",
+    h: "Avísame cuando esté listo", b: "Un solo correo, cuando Purna funcione en tu dispositivo.",
     device: "Tu dispositivo", email: "Tu correo", send: "Avísame", sending: "Guardando…",
     done: (d) => `Hecho. Te escribiremos una vez, cuando Purna esté listo para ${d}.`, again: "Añadir otro dispositivo",
     badEmail: "Ese correo no parece correcto. Debería ser como nombre@ejemplo.com.",
@@ -107,7 +107,7 @@ export const es: SiteText = {
   faq: {
     h: "Lo que nos preguntan",
     list: [
-      { q: "¿Es un tratamiento?", a: "No, es práctica, y todavía nadie sabe si ayuda en la vida diaria. Hasta ahora solo se ha probado con personas simuladas. La primera prueba piloto con personas que tienen negligencia está en preparación. Pregunta a su médico o a su terapeuta antes de empezar." },
+      { q: "¿Es un tratamiento?", a: "No, es práctica, y todavía nadie sabe si ayuda en la vida diaria. Hasta ahora solo se ha probado con personas simuladas. La primera prueba piloto con personas que tienen negligencia espacial está en preparación. Pregunta a su médico o a su terapeuta antes de empezar." },
       { q: "¿Cuánto cuesta?", a: "Nada. Purna es gratis, y su código está abierto para quien quiera leerlo." },
       { q: "¿Cada cuánto conviene practicar?", a: "Pregunta a su terapeuta. Una ronda dura un par de minutos, y con poco basta. Déjalo cuando se canse, y no sigas ese día si se marea o se siente mal." },
       { q: "Tiene una mano débil. ¿Puede hacerlo?", a: "Sí, basta con una mano. Y con “Look to pick” (elegir con la mirada), en Ajustes, solo hay que detenerse un momento sobre una cosa para elegirla: sin tocar y sin juntar los dedos." },
@@ -118,7 +118,7 @@ export const es: SiteText = {
   },
   close: { h: "Siéntate a su lado. Empieza con una ronda.", b: "Dura un par de minutos y no cuesta nada." },
   footer: {
-    line: "Purna es una herramienta de práctica, no un producto sanitario. No diagnostica ni trata nada.",
+    line: "Purna es una herramienta de práctica, no un dispositivo médico. No diagnostica ni trata nada.",
     emergency: "Si crees que alguien está sufriendo un ictus o derrame cerebral, llama ahora al número de emergencias de tu país.",
     product: "Producto", learn: "Aprender", company: "Nosotros", legal: "Aviso legal", theme: "Colores", light: "Claro", dark: "Oscuro", rights: "Código abierto con licencia MIT.", made: "Hecho en Vadodara, India",
     links: {
@@ -140,11 +140,11 @@ export const es: SiteText = {
     code: "Código", name: "¿Cómo le llamas?", nameEx: "Por ejemplo, Papá", open: "Abrir la página", opening: "Abriendo…",
     errCode: "Escribe primero el código. Es parecido a PETAL-7K3P.", errName: "Escribe cómo le llamas, por ejemplo Papá o María.",
     example: "Ver antes un ejemplo", noCode: "¿Aún no hay página? Haz una ronda aquí y pulsa Guardar. Así se crea.",
-    own: (name) => `La página de ${name} está en este dispositivo`, ownOpen: "Abrirla", copyH: "¿Tienes una copia de una página?", copyB: "Elige el archivo y la página se abre aquí. Se queda en este dispositivo.", copyOpen: "Abrir una copia", copyBad: "Eso no es una copia de una página de Purna. Su nombre termina en .json.", play: "Empezar una ronda",
+    own: (name) => `La página de ${name} está en este dispositivo`, ownOpen: "Abrirla", copyH: "¿Tienes una copia de una página?", copyB: "Elige el archivo y la página se abre aquí. Se queda en este dispositivo.", copyOpen: "Abrir una copia", copyBad: "Eso no es una copia de una página de Purna. Su nombre termina en .json.", copyHas: "Ahora este dispositivo ya tiene una página, así que la copia no se ha abierto.", play: "Empezar una ronda",
   },
   families: {
     h: "No te está dejando de lado.",
-    lede: "Cuando alguien deja de notar un lado después de un ictus, quienes están más cerca lo ven primero, y nadie les dice cómo se llama. Aquí tienes lo que ayuda en casa desde hoy, y cómo practicar a su lado.",
+    lede: "Cuando alguien deja de notar un lado después de un ictus o derrame cerebral, quienes están más cerca lo ven primero, y nadie les dice cómo se llama. Aquí tienes lo que ayuda en casa desde hoy, y cómo practicar a su lado.",
     start: "Empezar una ronda a su lado", example: "Ver una página de ejemplo",
     helpH: "Lo que ayuda desde hoy", helpB: "De la guía para familias de Kessler Foundation, con nuestras palabras.", helpSource: "Leer la guía (en inglés)",
     help: [
@@ -171,7 +171,7 @@ export const es: SiteText = {
       { t: "Pulsa Empezar y deja que busque", b: "Anima, pero no señales. La campana ayudará." },
       { t: "Déjalo cuando se canse", b: "Con unos minutos basta. Si se marea o se siente mal, no sigas hoy." },
     ],
-    emergency: "La cara caída, un brazo débil o problemas repentinos para hablar o ver son una emergencia. Llama al número de emergencias de tu país.",
+    emergency: "Si de repente se le tuerce la cara, pierde fuerza en un brazo o le cuesta hablar o ver, es una emergencia. Llama al número de emergencias de tu país.",
     safety: "Leer la guía de seguridad completa (en inglés)",
     printH: "Tres cosas para imprimir", printB: "Para los días sin pantalla.",
     sheets: { t: "Práctica en papel", b: "Una hoja nueva cada vez, para buscar con un lápiz, fácil o difícil. Las respuestas salen en una página aparte. La hoja sale en español; la página para elegirla está en inglés.", cta: "Imprimir una hoja" },
@@ -188,7 +188,7 @@ export const es: SiteText = {
       { t: "Computadora u ordenador", b: "La vista más grande. Mira alrededor con el ratón, o enciende la cámara y gira la cabeza: la mesa te sigue. Con auriculares se oye mejor de dónde viene la campana." },
     ],
     soonH: "Próximamente", soonB: "Las versiones para visores y para SPECS están hechas, y las dos funcionan en simuladores. Diremos que cada una está lista cuando la hayamos probado en el aparato de verdad.",
-    tryH: "¿Tienes uno? Pruébalo en dos minutos", tryB: "Lee una línea, enciende tres lámparas, escucha una campana. Después te dice qué funciona en el tuyo y qué hacer con lo demás, y puedes enviarnos el informe. Todavía no lo uses con alguien que tenga negligencia.", tryCta: "Probar tu visor",
+    tryH: "¿Tienes uno? Pruébalo en dos minutos", tryB: "Lee una línea, enciende tres lámparas, escucha una campana. Después te dice qué funciona en el tuyo y qué hacer con lo demás, y puedes enviarnos el informe. Todavía no lo uses con alguien que tenga negligencia espacial.", tryCta: "Probar tu visor",
     marks: "Meta Quest y Meta VR Glasses son productos de Meta. SPECS y Spectacles son de Snap; Galaxy XR, de Samsung; Vision Pro, de Apple; PICO, de ByteDance; Steam Frame, de Valve; y Magic Leap, de Magic Leap. Purna no está afiliado a ninguna de estas empresas ni cuenta con su respaldo.",
     views: { quest: "La versión para visores, en un Meta Quest 3 simulado, sobre la foto de una sala.", specs: "La versión para gafas, dibujada con su propio código. No es una foto a través de las gafas." },
     any: {

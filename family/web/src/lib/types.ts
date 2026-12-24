@@ -38,7 +38,7 @@ export interface SessionCard {
   /** Where it was played, whether things were drawn large, and whether the wait for a hint followed their pace. */
   on?: PlayedOn; large?: boolean; adaptive?: boolean;
 }
-export interface Note { id: string; text: string; createdAt: string }
+export interface Note { id: string; text: string; createdAt: string; /** It came with a file somebody opened (lib/on-device.ts), so nobody can say who wrote it. */ file?: boolean }
 export interface Share { id: string; expiresAt: string; createdAt: string }
 /** The next session the therapist set from the doctor link. The next session from the glasses uses it up. */
 export interface Plan {
@@ -59,5 +59,5 @@ export const NOTICED = ["plate", "bumped", "person", "dressing", "reading", "pil
 export type NoticedKind = (typeof NOTICED)[number];
 /** One of the family's own calendar days (YYYY-MM-DD) and what they noticed then. */
 export interface NoticedDay { day: string; kinds: NoticedKind[] }
-export interface Me { patient: { name: string; createdAt?: string }; sessions: SessionCard[]; notes: Note[]; shares: Share[]; /** Links that ran out in the last 30 days, and can be made to work again. */ ended?: Share[]; plan?: Plan | null; /** The last 90 days, newest first. */ noticed?: NoticedDay[] }
-export interface DoctorData { patient: { name: string }; expiresAt: string; sessions: SessionJson[]; notes: Note[]; plan?: Plan | null; /** The last 90 days, newest first. */ noticed?: NoticedDay[] }
+export interface Me { patient: { name: string; createdAt?: string }; sessions: SessionCard[]; notes: Note[]; shares: Share[]; /** Links that ran out in the last 30 days, and can be made to work again. */ ended?: Share[]; plan?: Plan | null; /** The last 90 days, newest first. */ noticed?: NoticedDay[]; /** When a page that's only on this device was opened from a file. */ copiedAt?: string }
+export interface DoctorData { patient: { name: string }; expiresAt: string; sessions: SessionJson[]; notes: Note[]; plan?: Plan | null; /** The last 90 days, newest first. */ noticed?: NoticedDay[]; /** As in Me. */ copiedAt?: string }

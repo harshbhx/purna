@@ -12,6 +12,7 @@ import { degFor } from "@/lib/xr-size";
 import { followsEyes } from "@/lib/xr-support";
 import { XR_TEST } from "@/lib/xr-test-text";
 import { XR } from "@/lib/xr-text";
+import { afterDizzy } from "@/lib/xr-words";
 import { ARC, DIE, onDie, sized, fitOf, reachOf, USUAL_VIEW, viewOf, type Eye } from "@/lib/xr-view";
 
 /** An eye's projection from how far it sees to each side (degrees), the way WebXR gives it. */
@@ -103,7 +104,7 @@ function screens(lang: (typeof LANGS)[number]["code"]): Record<string, ShelfSpec
     round: { title: t.h.biscuits, line: w.pinchOther }, trigger: { title: t.h.biscuits, line: w.pull }, paused: { title: t.paused, pills: [{ id: "on", label: t.on, main: true }, { id: "finish", label: w.end }, move], middle: "on" },
     lying: { title: w.choose, line: w.below, pills: [{ id: "start", label: w.go, main: true }, { id: "side", label: t.right, above: w.miss }, move], middle: "start" }, lesson: { pair: [w.broken, w.whole], line: w.below, pills: [{ id: "ok", label: w.ok, main: true }] },
     early: { title: w.set, line: w.setDown }, watched: { title: t.paused, pills: [{ id: "on", label: t.on, main: true }, { id: "finish", label: w.end }, { id: "alone", label: ALONG[lang].stop }, move], middle: "on" },
-    ended: { title: t.ended }, feel: { title: t.feelH, pills: feel }, stop: { title: w.stop, line: w.stopB },
+    ended: { title: t.ended }, feel: { title: t.feelH, pills: feel }, ...Object.fromEntries(afterDizzy({ stop: w.stop, stopB: w.stopB, dizzyB: t.dizzyB }).map((x, i) => [`dizzy ${i + 1}`, x])),
     flower: { title: sentenceOf(t, round), line: w.rest, pills: [{ id: "done", label: w.enough, main: true }, { id: "again", label: t.again }], middle: "done" },
     see: { title: q.see, line: q.seeB, pills: yes, middle: "yes" }, reach: { title: q.reach, line: q.reachB, pills: [{ id: "skip", label: q.skip }] }, stand: { title: q.stand, pills: yes, middle: "yes" },
     hear: { title: q.hear, pills: [{ id: "bell:L", label: t.left }, { id: "bell:", label: q.none }, { id: "bell:R", label: t.right }] }, well: { title: q.well, pills: feel }, over: { title: q.over },

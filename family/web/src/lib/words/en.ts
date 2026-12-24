@@ -32,11 +32,25 @@ export const EN = {
   exampleB: "Papa is made up, and so are his rounds. To start a page of your own, play a round and press Save.",
   exampleLeave: "I have a code",
   away: { h: "We can’t reach Purna just now", b: "Your page is safe. Check your connection, then try again.", again: "Try again" },
-  signedOut: "Signed out on this device. Use your invite link to come back.",
+  signedOut: "Signed out on this device. Use your invite link to come back. If this device isn’t yours, clear the browser’s history too: your link can still be in it.",
   deleted: "Everything is deleted. To start again, play a round and press Save.",
   keyGone: "This family link isn’t valid any more. Ask your family for a new invite link, or play a round and press Save to start a new page.",
   copyThis: "Copy this:", copied: "Copied",
   close: "Close",
+  // A link opened on a device that has a page already, and a page that doesn't open
+  invite: {
+    h: (name: string) => `This device already has ${name}’s page`, hSome: "This device already has a page", hGone: "The page on this device doesn’t open any more",
+    b: (name: string) => `The link you opened is for ${name}’s page.`, bSame: (name: string) => `The link you opened is for another page, also called ${name}.`,
+    stay: (name: string) => `Keep ${name}’s page`, stayHere: "Keep the page that’s here", notNow: "Not now", open: (name: string) => `Open ${name}’s page`, other: "Open the other page",
+    forgets: "If you open the other page, this device forgets the one it has. To come back to it, you need its invite.",
+    keeps: "If you open the other page, this one stays on the device. To see it again, sign out of the other.",
+    deadH: "That link doesn’t work any more", deadB: "Ask for a new one. Nothing has changed on this device.",
+  },
+  shut: {
+    h: "Your page didn’t open", b: "The key on this device didn’t open it. That can be our mistake, so nothing here has been deleted. Try again in a few minutes.",
+    gone: "Has somebody in the family deleted the page? Then let this device forget it, along with anything still waiting here to be sent.", forget: "Forget this page",
+  },
+  unkept: (family: string, show: string) => `This browser won’t remember this page. Before you close it, press “${family}”, then “${show}”, and send the invite to yourself.`,
 
   // Today
   week: {
@@ -56,8 +70,8 @@ export const EN = {
   noticed: {
     h: { today: "What did you notice today?", yesterday: "What did you notice yesterday?" },
     when: { today: "Today", yesterday: "Yesterday", label: "Which day" },
-    b: "Tap anything you saw. The therapist sees it next to the rounds.", bNobody: "Tap anything you saw. When you share this page, the therapist sees it next to the rounds.",
-    own: "These are your own notes, not a test.",
+    b: "Tap anything you saw. Purna doesn’t send anybody a message. The therapist sees it only when they open your page, so if it matters, call them.", bNobody: "Tap anything you saw. Purna doesn’t send anybody a message. When you share this page, the therapist sees it only when they open it, so if it matters, call them.",
+    own: "These are your own notes, not a test.", pillsB: "Don’t double the next dose. Call the pharmacist or the doctor today.",
     kinds: { plate: "Left food on one side", bumped: "Bumped or knocked something", person: "Missed someone or something on that side", dressing: "Missed a sleeve or half the face", reading: "Missed words when reading", pills: "Missed pills", none: "Nothing" },
     none: { today: "Nothing today", yesterday: "Nothing yesterday" },
     said: { saving: "Saving…", saved: "Saved.", kept: "Kept on this device for now. It goes out when you’re back online.", refused: "That didn’t save, so it’s back the way it was. Please try again.", example: "This is an example, so it isn’t saved." },
@@ -77,7 +91,7 @@ export const EN = {
 
   // The check, on Today and under Rounds
   check: {
-    h: "The check", b: "The same kind of table every time, with no bell, so one can be laid beside the next. Let them do it by themselves.", start: "Start a check",
+    h: "The check", b: "The same kind of table every time, with no bell, so one can be laid beside the next. Stay with them, and don’t help with this one.", start: "Start a check",
     first: "A good moment for the first one is after a few rounds of practice.", from: (day: string) => `The next one is worth doing from ${day}.`, due: "It’s time for the next one.",
     key: "Each dot is a whole lamp, from the far left of the table to the far right. The bright ones were found.",
     chance: "A small change can be chance. Nobody knows yet how much a check moves by itself.",
@@ -101,10 +115,10 @@ export const EN = {
     counts: (a: number, aOf: number, b: number, bOf: number, k: number) => `${a} of ${aOf} in the first ${DAYS[k]} rounds, ${b} of ${bOf} in the last ${DAYS[k]}.`,
     alone: (a: number, aOf: number, b: number, bOf: number, k: number) => `Without a hint: ${a} of ${aOf} in the first ${DAYS[k]} rounds, ${b} of ${bOf} in the last ${DAYS[k]}.`,
     why: {
-      all: () => "Rounds this good can’t show a change. A harder level can, if the therapist agrees.",
-      same: (name: string) => `${name}’s rounds go up and down by themselves, so Purna waits until it’s clear.`,
+      all: () => "Rounds this good can’t show a change, and they don’t mean it’s gone. A road or a busy kitchen asks much more than a quiet table. Driving and being alone are still for the doctor to decide.",
+      same: (name: string) => `${name}’s rounds go up and down by themselves, so Purna waits until it’s clear. This looks only at the side they miss. If they suddenly miss things on the other side too, call your local emergency number now.`,
       more: (name: string) => `That’s more than ${name}’s usual ups and downs. It doesn’t say anything yet about daily life.`,
-      less: (name: string) => `That’s more than ${name}’s usual ups and downs. Being tired can do that. If it goes on, tell the therapist. If it came on suddenly, call their doctor.`,
+      less: (name: string) => `That’s more than ${name}’s usual ups and downs. Tell their doctor or therapist this week, even if it looks like tiredness. If it came on suddenly, or anything else is new, call your local emergency number now: it can be a stroke.`,
     },
     mixed: "Only rounds at the same level are compared.",
     chart: "Found in each round", missed: (side: "L" | "R") => `${side === "R" ? "Right" : "Left"}, the side they miss`,
@@ -116,7 +130,7 @@ export const EN = {
     searchH: "The search", legend: "The line is the search, in order. The dashed rings are the ones they missed.", again: "Play it again",
     getting: "Getting the search…", failed: "We couldn’t get this search.",
     wentH: "How it went", what: "What these mean",
-    send: "Send the flower", line: (name: string) => `${name}’s flower from a round of practice.`, sent: "Saved as a picture.",
+    send: "Send the flower", line: (name: string) => `${name}’s flower from a round of practice.`, notTest: "A round of practice, not a test.", sent: "Saved as a picture.",
     details: "Details for the therapist", earlier: "Earlier round", later: "Later round",
   },
 
@@ -168,9 +182,10 @@ export const EN = {
   notASession: "That doesn’t look like a Purna session. Copy the whole line that starts with PURNA_SESSION.",
   // A page that's kept on this device and nowhere else
   own: {
-    h: "This page is only on this device", b: "Nothing on it has ever been sent. Nobody can open it anywhere else, and if this browser is cleared, it’s gone. So take a copy now and then.", copy: "Take a copy",
+    h: "This page is only on this device", b: "Nothing on this page is sent, unless you let somebody watch a round. Nobody can open it anywhere else, and if this browser is cleared, it’s gone. So take a copy now and then.", copy: "Take a copy",
     therapistH: "They can read it right here", therapistB: "Hand them this device. They see every round, what was missed and what you noticed, and they can write you a note or choose the next round.", therapist: "Open the therapist’s page",
     deleteHelp: "Removes every round and note, and what you noticed, from this device. Nobody else has them, unless you took a copy. This can’t be undone.",
+    fromFile: "From the file that was opened here.", fileAsk: "If it surprises you, ask the therapist first.",
   },
   deleteAll: "Delete everything", deleteTitle: "Delete everything?",
   deleteHelp: "Removes every round, note and link, and what you noticed, for the whole family. It also unlinks any glasses or headset. This can’t be undone.",
@@ -198,7 +213,7 @@ export const PLAY_EN: PlayText = {
   lede: "Light every whole lamp and leave the broken ones. Look on both sides of the table.", ledeOther: "Tap every whole one and leave the rest. Look on both sides of the table.",
   onTable: "On the table", sideH: "Which side gets missed?", sideB: "Not sure? Leave it on Left.", left: "Left", right: "Right",
   start: "Start", starting: "Getting the table ready…", sound: (s) => `Turn the sound on if you can. If you’re stuck, a bell rings from the ${side(s, "left", "right")}.`,
-  care: "Practising after a stroke? Have someone sit with you.", careLink: "Read this first", settings: "Settings",
+  care: "Practising after a stroke? Ask your therapist first, and your doctor if you’ve ever had a fit or a blackout. Have someone sit with you.", careLink: "Read this first", settings: "Settings",
   chosen: (level, s) => `Your therapist chose this round: ${level}, with a hint after ${s} seconds.`, usual: "Play the usual round instead",
   ask: "One of these is whole. Tap it.", no: "That one has a piece missing. Try another one.", yes: "That’s it. Now find them all.", skip: "Skip",
   first: "Light every whole lamp. Drag to look around.", firstOther: "Tap every whole one. Drag to look around.",
@@ -235,6 +250,7 @@ export const PLAY_EN: PlayText = {
   },
   saveH: "Keep this flower", saveRound: "Keep this round", saveB: "Make a private page for the whole family. Every round is saved there, on any phone, and you don’t need an account.", saveName: "What does the family call you?", saveNameEx: "For example, Dad", save: "Save it on a new page", saving: "Saving…",
   saveTo: (n) => `Save it on ${n}’s page`, saved: (n) => `It’s on ${n}’s page.`, kept: (n) => (n ? `Kept on this device for now. It goes to ${n}’s page when you’re back online.` : "Kept on this device for now. It goes to the family’s page when you’re back online."), open: "Open the page", saveFail: "That didn’t save. Check your connection and try again.",
+  shut: "The page on this device didn’t open. Try again in a moment. Or save this on a new page: this device then forgets the old one.", retry: "Try again",
   only: "Only on this device", onlyB: "Make a page on this device alone. Nothing is sent, nobody can open it anywhere else, and if this browser is cleared, it’s gone.", onlyNo: "This browser won’t keep anything. Open Purna in an ordinary window, or switch off “Only on this device”.",
 };
 
@@ -260,5 +276,5 @@ export const along: AlongText = {
   bell: (s) => (s === "C" ? "The bell rang, straight ahead." : `The bell rang, from the ${side(s, "left", "right")}.`), light: (s) => `A light came on, on the ${side(s, "left", "right")}.`, broken: "A broken one was pressed.",
   bright: "Bright: in front of them now", dark: "Dark: not looked at yet", ring: "Ring: still to find",
   check: "This round measures, so there’s no bell. Let them finish it on their own.",
-  well: "Do they look well to you? Many people don’t say so when they feel unwell. If they’re pale or sweating, or rub their eyes or neck, stop for today.",
+  well: "Do they look well to you? Many people don’t say so when they feel unwell. If they’re pale or sweating, or rub their eyes or neck, stop for today, and make sure someone stays with them. If it hasn’t passed in a few minutes, or they have chest pain or seem confused, whoever is with them should call the emergency number.",
 };

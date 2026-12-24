@@ -6,13 +6,15 @@ art: pills
 ground: night
 description: Turn the plate, have somebody check the pills, and give the page an edge to find. Small changes for the three things that go wrong every day.
 published: 2026-12-23
-reviewed: 2026-12-23
+reviewed: 2026-12-24
 related: [eating-half-the-plate, a-safer-home, how-to-help-at-home]
 keywords: medicine medication tablets missed dose newspaper book read words phone large print red line
 ---
 # Meals, pills and reading: small changes that help
 
-Turn the plate, have somebody else check the pills, and give the page an edge they can find. Of the three, start with the pills, because a missed dose is the one that can do harm.
+Turn the plate, have somebody else check the pills, and give the page an edge they can find. Start with the pills, because a missed dose can do harm and nobody sees it.
+
+**If they've been told to eat soft food or thicken their drinks, that comes before everything on this page.**
 
 Neglect hides one side of everything flat: a plate, a pill pack, a page, a phone. These are the changes families can make without waiting for an appointment.
 
@@ -22,7 +24,7 @@ One side of the pack stays full, and nobody notices until the end of the week.
 
 1. **Let a second person check.** Every day, at the same time. Don't count on the person to spot a full row: it's the row they can't see.
 2. **Ask the pharmacist for help.** Many can sort medicines into a box or pouches by day and time. Tell them the person misses one side, so they can pick one that's easy to check.
-3. **Keep the pack where they'll notice it.** By the kettle, on the side they see.
+3. **Keep the pack where they'll notice it.** On a dry shelf you both pass, on the side they see. Not by the kettle: steam spoils tablets, and nobody should reach past hot water.
 4. **Write it down.** A tick on a calendar works, as long as the pencil lives next to it.
 
 > [!CAUTION]
@@ -36,7 +38,14 @@ One side of the pack stays full, and nobody notices until the end of the week.
 - Put less on the table. A plate, a fork and a glass are easier than a spread.
 - Hot drinks go on the side they notice. On the other side they get knocked over.
 - Turn off the TV, and sit on the side they miss.
-- Coughing or choking is a different problem, and an urgent one. Stop, and tell their care team the same day.
+- After the meal, look for food left in the cheek on the side they miss. They may not feel it.
+
+> [!CAUTION]
+> **Choking and coughing**
+>
+> If they can't breathe, speak or cough, they're choking. Lean them forward and give up to five firm blows between the shoulder blades, while somebody calls your emergency number.
+>
+> If they cough at meals, or their voice sounds wet after a drink, stop the meal and tell their care team the same day.
 
 There's more in [why he only eats half his plate](eating-half-the-plate.md).
 
@@ -80,4 +89,5 @@ Don't change everything at once. Choose the one that worries you most, try it fo
 - [Kessler Foundation: a guide for families](https://kesslerfoundation.org/guide-spatial-neglect-stroke-survivors-and-family-caregivers). Hot drinks, quiet, missed words, and offering to take over money matters.
 - [StrokEngine](https://strokengine.ca/en/?p=3486). Food left on the plate and words missed on the page.
 - Marshall RS, *The Neurologist*, 2009;15(4):185-192. The red line at the left of a page.
+- To read more: [what to do when somebody chokes](https://www.nwas.nhs.uk/services/emergency-advice/choking/), from an ambulance service in England, and [trouble swallowing after a stroke](https://www.stroke.org.uk/stroke/effects/physical/swallowing-problems), from the Stroke Association.
 - The rest is our own plain advice. Ask their therapist or pharmacist what fits.

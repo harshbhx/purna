@@ -6,13 +6,15 @@ art: plate
 ground: petal
 description: He isn't fussy and he isn't full. After a stroke, many people stop noticing one half of the plate. What's going on, and what helps at the next meal.
 published: 2026-12-23
-reviewed: 2026-12-23
+reviewed: 2026-12-24
 related: [what-is-spatial-neglect, when-they-dont-know, meals-pills-and-reading]
 keywords: eats food leaves half dinner meal lunch hungry appetite losing weight turn plate
 ---
 # Why does he only eat half his plate after a stroke?
 
 He doesn't notice the other half. After a stroke, many people lose awareness of one side of the space around them, so he can finish one half and honestly believe the plate is empty.
+
+**If he's been told to eat soft food or thicken his drinks, that comes before everything on this page.**
 
 ## It has a name
 
@@ -36,6 +38,7 @@ A plate can come back half full for other reasons: a weak arm, a sore mouth, fee
 3. **Turn the plate.** Near the end of the meal, turn it half way round. What he missed is now on the side he notices.
 4. **Keep the hot drink where he'll see it.** On the other side it's easy to knock over.
 5. **Make it quiet, and don't leave it too late.** Turn the TV off and keep the table small. Neglect gets harder when he's tired, or when a lot is going on.
+6. **Look in his cheek after the meal,** on the side he misses. Food can stay there, and he may not feel it.
 
 ![Two dinner plates seen from above. On the first, the food on the left half hasn't been touched and the right half is empty. The second is the same plate turned half way round, so the food is on the right.](figure:plate-turn "The same plate, turned half way round. The food he missed is now on the side he notices.")
 
@@ -49,13 +52,18 @@ Ask his therapist which one they'd like, and at which meals. On plenty of days, 
 > **When to tell his care team**
 >
 > - He leaves food at most meals, or his clothes are getting loose.
-> - He coughs or chokes when he eats or drinks. Stop the meal, and tell them the same day.
+> - He coughs at meals, or his voice sounds wet after a drink. Stop the meal, and tell them the same day.
 > - Nobody has said the word "neglect" to you yet. Tell them exactly what you see: "He only eats the right half."
+
+> [!CAUTION]
+> **If he can't breathe, speak or cough**
+>
+> He's choking. Lean him forward and give up to five firm blows between the shoulder blades, while somebody calls your emergency number.
 
 > [!CAUTION]
 > **If it started today**
 >
-> A sudden change in his sight, speech or balance, a drooping face or a weak arm can be a stroke. Call your local emergency number now.
+> If he ate the whole plate yesterday and only half today, that alone can be a stroke. So can a sudden change in his sight, speech or balance, a drooping face or a weak arm. Call your local emergency number now.
 
 ## Questions people ask
 
@@ -76,4 +84,5 @@ No. Nothing looks missing to him, so there's nothing for him to put right. That'
 - [Esposito, Shekhtman and Chen, 2021: a review of 41 studies](https://doi.org/10.1016/j.rehab.2020.10.010). How often it happens, after a stroke on each side.
 - [StrokEngine](https://strokengine.ca/en/?p=3486). What it does to daily life: food left on the plate, words missed, door frames bumped.
 - [Kessler Foundation: a guide for families](https://kesslerfoundation.org/guide-spatial-neglect-stroke-survivors-and-family-caregivers). Where to sit, why not to say "look left", hot drinks, quiet and tiredness.
+- To read more: [what to do when somebody chokes](https://www.nwas.nhs.uk/services/emergency-advice/choking/), from an ambulance service in England, and [trouble swallowing after a stroke](https://www.stroke.org.uk/stroke/effects/physical/swallowing-problems), from the Stroke Association.
 - Turning the plate is our own plain suggestion, and we haven't seen a study of it. Oliver Sacks wrote about a woman who turned herself round in her chair until the half she had missed came into view ("Eyes Right!", in *The Man Who Mistook His Wife for a Hat*, 1985).

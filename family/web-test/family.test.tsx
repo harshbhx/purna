@@ -71,7 +71,7 @@ describe("Getting to the page", () => {
     expect(document.querySelectorAll("#garden .session-card")).toHaveLength(demo.length);
   });
 
-  it("with a key it opens; a dead key goes back to the form with a reason", async () => {
+  it("with a key it opens; one the server doesn't know is kept, and it says so", async () => {
     setKey(KEY);
     const calls = fakeServer(() => meOf(roundsUntil(1)));
     const { unmount } = render(<Family />);
@@ -80,9 +80,9 @@ describe("Getting to the page", () => {
     unmount();
     fakeServer(() => meOf([]), [], { "GET /me": () => refusal("x", 401, "bad_key") });
     render(<Family />);
-    expect(await screen.findByText(/isn’t valid any more/)).toBeTruthy();
-    expect(screen.getByRole("heading", { level: 1, name: "Open your family’s page" })).toBeTruthy();
-    expect(getKey()).toBeNull();
+    expect(await screen.findByRole("heading", { level: 1, name: "Your page didn’t open" })).toBeTruthy();
+    expect(screen.queryByLabelText("Code")).toBeNull();
+    expect(getKey()).toBe(KEY);
   });
 
   it("offline, it keeps the key and offers to try again, instead of asking for a code", async () => {
@@ -114,10 +114,25 @@ describe("After the very first round", () => {
     const round = within(document.getElementById("latest")!);
     expect(round.getByRole("heading", { name: "The first round" })).toBeTruthy();
     expect(round.getByText(`Found ${n.leftHits} of ${n.leftTotal} on the left and ${n.rightHits} of ${n.rightTotal} on the right.`)).toBeTruthy();
+    expect(round.getByText("Practice result, not a diagnosis. Share it with your therapist.")).toBeTruthy();
     expect(document.getElementById("steps")!.textContent).toContain("1 of 5 done");
     expect(document.querySelector("[data-step=print] a")!.getAttribute("href")).toBe("/print/fridge-card.pdf");
     // Nobody has a link yet, so it doesn't claim that a therapist is reading.
     expect(document.getElementById("noticed")!.textContent).toContain("When you share this page");
+  });
+
+  it("says that nobody gets a message, and what to do when pills were missed", async () => {
+    fakeServer(() => meOf(roundsUntil(0, 1), { shares: [{ id: "sh_9", createdAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 1e8).toISOString() }] }));
+    render(<Family />);
+    await opened();
+    const noticed = document.getElementById("noticed")!, tap = (kind: string) => press(noticed.querySelector(`[data-kind=${kind}]`)!);
+    await waitFor(() => expect(noticed.textContent).toContain("Purna doesn’t send anybody a message. The therapist sees it only when they open your page, so if it matters, call them."));
+    await tap("plate");
+    expect(document.getElementById("noticed-pills")).toBeNull();
+    await tap("pills");
+    expect(document.getElementById("noticed-pills")!.textContent).toBe("Don’t double the next dose. Call the pharmacist or the doctor today.");
+    await tap("pills");
+    expect(document.getElementById("noticed-pills")).toBeNull();
   });
 
   it("the list ticks what's been done, and can be put away for good", async () => {

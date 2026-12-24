@@ -21,7 +21,7 @@ export const family: Dict = {
   felt: (c) => (c === "fine" ? "Sentiu-se bem" : c === "tired" ? "Sentiu cansaço" : "Sentiu tontura"),
   measures: { sides: "Esquerda e direita", chipped: "Coisas quebradas que tocou", order: "Ordem da busca", head: "Virou para olhar" },
   notDiagnosis: "É o resultado de uma prática, não um diagnóstico. Compartilhe com o seu terapeuta.",
-  replayAria: (lit, mL, mR, cL, cR) => `A mesa vista de cima. Encontrou ${lit}, e os números dizem em que ordem. Sem encontrar: ${mL} à esquerda, ${mR} à direita. Coisas quebradas que tocou: ${cL} com a falha à esquerda, ${cR} com a falha à direita.`,
+  replayAria: (lit, mL, mR, cL, cR) => `A mesa vista de cima. Encontrou ${lit}, e os números dizem em que ordem. Sem encontrar: ${mL} à esquerda, ${mR} à direita. Coisas quebradas que tocou: ${cL} com o pedaço faltando à esquerda, ${cR} com o pedaço faltando à direita.`,
   replayLeft: "← Esquerda", replayRight: "Direita →", replaySeat: "a pessoa senta aqui",
   attentionAria: (leftPct) => ` A luz quente sobre a mesa mostra para onde a cabeça estava virada: ${leftPct}% do tempo, para a metade esquerda.`,
   noSessions: "Ainda não há rodadas",
@@ -36,11 +36,24 @@ export const family: Dict = {
   exampleB: "Este pai é inventado, e as rodadas dele também. Para começar a sua própria página, faça uma rodada e toque em Salvar.",
   exampleLeave: "Tenho um código",
   away: { h: "Não conseguimos falar com o Purna agora", b: "Sua página está segura. Confira sua conexão e tente de novo.", again: "Tentar de novo" },
-  signedOut: "Você saiu neste aparelho. Para voltar, use o seu link de convite.",
+  signedOut: "Você saiu neste aparelho. Para voltar, use o seu link de convite. Se o aparelho não é seu, apague também o histórico do navegador: o seu link ainda pode estar lá.",
   deleted: "Tudo foi apagado. Para começar de novo, faça uma rodada e toque em Salvar.",
   keyGone: "Este link da família não vale mais. Peça à família um novo link de convite, ou faça uma rodada e toque em Salvar para começar outra página.",
   copyThis: "Copie isto:", copied: "Copiado",
   close: "Fechar",
+  invite: {
+    h: (name) => `Este aparelho já tem a página de ${name}`, hSome: "Este aparelho já tem uma página", hGone: "A página deste aparelho não abre mais",
+    b: (name) => `O link que você abriu é da página de ${name}.`, bSame: (name) => `O link que você abriu é de outra página, que também se chama ${name}.`,
+    stay: (name) => `Ficar com a página de ${name}`, stayHere: "Ficar com a que está aqui", notNow: "Agora não", open: (name) => `Abrir a página de ${name}`, other: "Abrir a outra página",
+    forgets: "Se você abrir a outra página, este aparelho esquece a que ele tem. Para voltar a ela, você vai precisar do convite dela.",
+    keeps: "Se você abrir a outra página, esta continua no aparelho. Para ver esta de novo, saia da outra.",
+    deadH: "Esse link não funciona mais", deadB: "Peça um novo. Nada mudou neste aparelho.",
+  },
+  shut: {
+    h: "Sua página não abriu", b: "A chave guardada neste aparelho não abriu a página. Pode ser um erro nosso, então nada foi apagado aqui. Tente de novo daqui a alguns minutos.",
+    gone: "Alguém da família apagou a página? Então deixe este aparelho esquecer dela, junto com o que ainda está aqui para enviar.", forget: "Esquecer esta página",
+  },
+  unkept: (family, show) => `Este navegador não vai lembrar desta página. Antes de fechá-la, toque em “${family}”, depois em “${show}”, e mande o convite para você.`,
 
   // Today
   week: {
@@ -60,8 +73,8 @@ export const family: Dict = {
   noticed: {
     h: { today: "O que você notou hoje?", yesterday: "O que você notou ontem?" },
     when: { today: "Hoje", yesterday: "Ontem", label: "Que dia" },
-    b: "Toque no que você viu. O terapeuta vê isso ao lado das rodadas.", bNobody: "Toque no que você viu. Quando você compartilhar esta página, o terapeuta vai ver isso ao lado das rodadas.",
-    own: "São anotações suas, não uma prova.",
+    b: "Toque no que você viu. O Purna não manda mensagem para ninguém. O terapeuta só vê isso quando abre a sua página, então, se for importante, ligue para ele.", bNobody: "Toque no que você viu. O Purna não manda mensagem para ninguém. Quando você compartilhar esta página, o terapeuta só vai ver isso ao abrir, então, se for importante, ligue para ele.",
+    own: "São anotações suas, não uma prova.", pillsB: "Não dobre a próxima dose. Ligue hoje para o farmacêutico ou o médico.",
     kinds: { plate: "Deixou comida de um lado", bumped: "Esbarrou em algo ou derrubou", person: "Não notou alguém ou algo daquele lado", dressing: "Esqueceu uma manga, ou metade do rosto", reading: "Pulou palavras ao ler", pills: "Deixou comprimidos sem tomar", none: "Nada" },
     none: { today: "Hoje, nada", yesterday: "Ontem, nada" },
     said: { saving: "Salvando…", saved: "Salvo.", kept: "Por enquanto, fica neste aparelho. Vai ser enviado quando a conexão voltar.", refused: "Não foi salvo, então tudo continua como estava. Tente de novo.", example: "Isto é um exemplo, então nada é salvo." },
@@ -80,7 +93,7 @@ export const family: Dict = {
   newNote: "Um recado do terapeuta", allNotes: "Todos os recados",
 
   check: {
-    h: "A checagem", b: "O mesmo tipo de mesa todas as vezes, e sem sino, para poder comparar uma com a próxima. Deixe a pessoa fazer sem ajuda.", start: "Começar uma checagem",
+    h: "A checagem", b: "O mesmo tipo de mesa todas as vezes, e sem sino, para poder comparar uma com a próxima. Fique ao lado da pessoa, mas não ajude nesta.", start: "Começar uma checagem",
     first: "Um bom momento para a primeira é depois de algumas rodadas de prática.", from: (day) => `A próxima vale a pena a partir de ${day}.`, due: "Está na hora da próxima.",
     key: "Cada ponto é uma lamparina inteira, da ponta esquerda da mesa até a ponta direita. As que brilham foram encontradas.",
     chance: "Uma mudança pequena pode ser acaso. Ninguém sabe ainda quanto uma checagem varia por si só.",
@@ -103,10 +116,10 @@ export const family: Dict = {
     counts: (a, aOf, b, bOf, k) => `${a} de ${aOf} nas primeiras ${ROUNDS[k]} rodadas, ${b} de ${bOf} nas últimas ${ROUNDS[k]}.`,
     alone: (a, aOf, b, bOf, k) => `Sem dicas: ${a} de ${aOf} nas primeiras ${ROUNDS[k]} rodadas, ${b} de ${bOf} nas últimas ${ROUNDS[k]}.`,
     why: {
-      all: () => "Quando tudo vai bem assim, não dá para ver mudança. Num nível mais difícil dá, se o terapeuta concordar.",
-      same: (name) => `As rodadas de ${name} sobem e descem sozinhas, por isso o Purna espera até ficar claro.`,
+      all: () => "Quando tudo vai bem assim, não dá para ver mudança, e isso também não quer dizer que passou. Uma rua ou uma cozinha movimentada exige muito mais do que uma mesa tranquila. Se já dá para dirigir ou ficar sem ninguém por perto, quem decide ainda é o médico.",
+      same: (name) => `As rodadas de ${name} sobem e descem sozinhas, por isso o Purna espera até ficar claro. Aqui só se olha para o lado que escapa. Se de repente escaparem coisas do outro lado também, ligue agora para o número de emergência da sua região.`,
       more: (name) => `É mais do que os altos e baixos normais de ${name}. Ainda não diz nada sobre o dia a dia.`,
-      less: (name) => `É mais do que os altos e baixos normais de ${name}. O cansaço pode causar isso. Se continuar, conte ao terapeuta. Se começou de repente, ligue para o médico.`,
+      less: (name) => `É mais do que os altos e baixos normais de ${name}. Conte ao médico ou ao terapeuta ainda esta semana, mesmo que pareça cansaço. Se começou de repente, ou se há qualquer outra coisa nova, ligue agora para o número de emergência da sua região: pode ser um AVC.`,
     },
     mixed: "Só são comparadas rodadas do mesmo nível.",
     chart: "O que foi encontrado em cada rodada", missed: (s) => `${side(s, "Esquerda", "Direita")}, o lado que escapa`,
@@ -118,7 +131,7 @@ export const family: Dict = {
     searchH: "A busca", legend: "A linha é a busca, na ordem. Os círculos tracejados são o que escapou.", again: "Ver de novo",
     getting: "Carregando a busca…", failed: "Não conseguimos carregar esta busca.",
     wentH: "Como foi", what: "O que significa cada coisa",
-    send: "Enviar a flor", line: (name) => `A flor de ${name}, de uma rodada de prática.`, sent: "Salva como imagem.",
+    send: "Enviar a flor", line: (name) => `A flor de ${name}, de uma rodada de prática.`, notTest: "Uma rodada de prática, não uma prova.", sent: "Salva como imagem.",
     details: "Detalhes para o terapeuta", earlier: "Rodada anterior", later: "Rodada seguinte",
   },
 
@@ -138,7 +151,7 @@ export const family: Dict = {
     notesH: "Recados do terapeuta", notesNone: "Quando o terapeuta escrever um recado no seu link, ele aparece aqui.",
     askH: "Boas perguntas para a próxima consulta", askB: "Marque as que você quer fazer e copie.",
     ask: [
-      "É negligência, um problema no campo visual ou os dois?",
+      "É negligência espacial (heminegligência), um problema no campo visual ou os dois?",
       "De que lado é melhor colocar as coisas, e quando?",
       "Com que frequência devemos praticar, e por quanto tempo?",
       "É seguro andar, cozinhar ou tomar os remédios sem ninguém por perto?",
@@ -170,9 +183,10 @@ export const family: Dict = {
   notASession: "Isso não parece uma sessão do Purna. Copie a linha inteira que começa com PURNA_SESSION.",
   // A page that's kept on this device and nowhere else
   own: {
-    h: "Esta página está só neste aparelho", b: "Nada do que está nela foi enviado. Ninguém consegue abri-la em outro lugar e, se os dados deste navegador forem apagados, ela se perde. Por isso, guarde uma cópia de vez em quando.", copy: "Guardar uma cópia",
+    h: "Esta página está só neste aparelho", b: "Nada desta página é enviado, a não ser que você deixe alguém acompanhar uma rodada. Ninguém consegue abri-la em outro lugar e, se os dados deste navegador forem apagados, ela se perde. Por isso, guarde uma cópia de vez em quando.", copy: "Guardar uma cópia",
     therapistH: "O terapeuta pode ler aqui mesmo", therapistB: "Entregue este aparelho a ele. Ele vê todas as rodadas, o que ficou sem encontrar e o que você notou, e pode deixar um recado ou escolher a próxima rodada.", therapist: "Abrir a página do terapeuta",
     deleteHelp: "Apaga deste aparelho todas as rodadas, os recados e o que você notou. Ninguém mais tem isso, a não ser que você tenha guardado uma cópia. Não dá para desfazer.",
+    fromFile: "Veio do arquivo que foi aberto aqui.", fileAsk: "Se isso surpreender você, pergunte antes ao terapeuta.",
   },
   deleteAll: "Apagar tudo", deleteTitle: "Apagar tudo?",
   deleteHelp: "Apaga todas as rodadas, os recados, os links e o que você notou, para a família inteira. Também desvincula os óculos ou o headset. Não dá para desfazer.",
@@ -184,7 +198,7 @@ const times = (n: number) => (n === 1 ? "uma vez" : n === 2 ? "duas vezes" : `${
 export const grammar: Grammar = {
   preset: { easy: "Fácil", standard: "Normal", hard: "Difícil", dense: "Denso", challenge: "Desafio" },
   lines: (s, right) => {
-    const n = s.near, deg = turnOf(s, right), where = right ? "direita" : "esquerda", gap = (k: number, at: string) => (k ? [`${k} com a falha à ${at}`] : []);
+    const n = s.near, deg = turnOf(s, right), where = right ? "direita" : "esquerda", gap = (k: number, at: string) => (k ? [`${k} com o pedaço faltando à ${at}`] : []);
     const broken = [...gap(n.fpChipLeft, "esquerda"), ...gap(n.fpChipRight, "direita")];
     const crossed = n.crossings ? `Cruzou o próprio caminho ${times(n.crossings)}` : "", back = n.revisits ? `${crossed ? "voltou" : "Voltou"} a ${n.revisits} que já tinha encontrado` : "";
     return [
@@ -198,7 +212,7 @@ export const grammar: Grammar = {
     const n = s.near, m = family.measures, chips = n.fpChipLeft + n.fpChipRight, where = right ? "direita" : "esquerda";
     return [
       { label: m.sides, value: `Esquerda ${n.leftHits}/${n.leftTotal}, direita ${n.rightHits}/${n.rightTotal}` },
-      { label: m.chipped, value: chips === 0 ? "Nenhuma" : `Falha à esquerda: ${n.fpChipLeft}, falha à direita: ${n.fpChipRight}` },
+      { label: m.chipped, value: chips === 0 ? "Nenhuma" : `Pedaço faltando à esquerda: ${n.fpChipLeft}, à direita: ${n.fpChipRight}` },
       { label: m.order, value: n.bestR === null ? "Poucas demais para saber" : `Ordem ${n.bestR.toFixed(2)}, ${n.crossings} ${plural(n.crossings, "cruzamento", "cruzamentos")}, ${n.revisits} ${plural(n.revisits, "repetida", "repetidas")}` },
       { label: m.head, value: turnOf(s, right) > 0 ? `Até ${turnOf(s, right)}° para a ${where}` : `Não virou para a ${where}` },
     ];
@@ -215,11 +229,11 @@ export const grammar: Grammar = {
 export const play: PlayText = {
   table: "A mesa. Com as setas esquerda e direita você olha em volta, com as de cima e de baixo escolhe uma lamparina, Enter acende e P pausa.",
   whole: "Inteiro", done: "Encontrado", broken: (s) => `Falta um pedaço à ${side(s, "esquerda", "direita")}`,
-  h: { lamps: "Encontre as lamparinas inteiras.", flowers: "Encontre as margaridas inteiras.", cups: "Encontre as xícaras inteiras.", apples: "Encontre as maçãs inteiras.", biscuits: "Encontre os biscoitos inteiros." },
+  h: { lamps: "Encontre as lamparinas inteiras.", flowers: "Encontre as margaridas inteiras.", cups: "Encontre as xícaras inteiras.", apples: "Encontre as maçãs inteiras.", biscuits: "Encontre as bolachas inteiras." },
   lede: "Acenda todas as lamparinas inteiras e deixe as quebradas. Olhe dos dois lados da mesa.", ledeOther: "Toque em tudo que está inteiro e deixe o resto. Olhe dos dois lados da mesa.",
-  onTable: "Na mesa", sideH: "Que lado escapa?", sideB: "Não sabe? Deixe em Esquerda.", left: "Esquerda", right: "Direita",
+  onTable: "Na mesa", sideH: "Que lado passa despercebido?", sideB: "Não sabe? Deixe em Esquerda.", left: "Esquerda", right: "Direita",
   start: "Começar", starting: "Preparando a mesa…", sound: (s) => `Ligue o som, se puder. Se você travar, um sino toca do lado ${side(s, "esquerdo", "direito")}.`,
-  care: "Vai praticar depois de um AVC? Peça para alguém ficar com você.", careLink: "Leia isto antes (em inglês)", settings: "Ajustes",
+  care: "Vai praticar depois de um AVC? Pergunte antes ao terapeuta, e ao médico se já teve convulsão ou desmaio. Peça para alguém ficar com você.", careLink: "Leia isto antes (em inglês)", settings: "Ajustes",
   chosen: (level, s) => `Seu terapeuta escolheu esta rodada: nível ${level.toLowerCase()}, com uma dica depois de ${s} segundos.`, usual: "Fazer a rodada de sempre",
   ask: "Uma destas peças está inteira. Toque nela.", no: "Falta um pedaço nessa. Tente outra.", yes: "Isso mesmo. Agora encontre todas.", skip: "Pular",
   first: "Acenda todas as lamparinas inteiras. Arraste para olhar em volta.", firstOther: "Toque em tudo que está inteiro. Arraste para olhar em volta.",
@@ -236,9 +250,9 @@ export const play: PlayText = {
     first: "Acenda todas as lamparinas inteiras. Vire a cabeça para olhar em volta.", firstOther: "Toque em tudo que está inteiro. Vire a cabeça para olhar em volta.",
   },
   feelH: "Como você se sentiu?", fine: "Bem", tired: "Com cansaço", dizzy: "Com tontura",
-  fineB: "Que bom.", tiredB: "Obrigado por contar. Agora descanse. A próxima rodada continua no mesmo nível.",
-  dizzyB: "Pare por hoje, e sente-se ou deite-se até passar. Se começar de repente, for forte ou vier com fraqueza, dormência, dificuldade para falar ou rosto caído, ligue agora para o número de emergência da sua região. Podem ser sinais de AVC.",
-  result: (l, lt, r, rt) => `Você encontrou ${l} de ${lt} à esquerda e ${r} de ${rt} à direita.`, all: "Você encontrou tudo, dos dois lados.", none: "Obrigado por praticar.",
+  fineB: "Que bom.", tiredB: "Que bom que você avisou. Agora descanse. A próxima rodada continua no mesmo nível.",
+  dizzyB: "Pare por hoje, e sente-se ou deite-se até passar. Se a tontura veio de repente, está forte ou vem com fraqueza, dormência, boca torta ou dificuldade para falar, ligue agora para o número de emergência da sua região. Podem ser sinais de um AVC, ou derrame.",
+  result: (l, lt, r, rt) => `Você encontrou ${l} de ${lt} à esquerda e ${r} de ${rt} à direita.`, all: "Você encontrou tudo, dos dois lados.", none: "Que bom que você praticou.",
   petals: "Uma pétala para cada coisa encontrada.", dashed: "As tracejadas ainda esperam.",
   hear: "Leia para mim", hush: "Parar a leitura", aloud: "Ler em voz alta", heard: (s, n, of) => `À ${side(s, "esquerda", "direita")}, ${n} de ${of}.`, well: "Muito bem.",
   see: "Ver como foi", simple: (n, all) => (n === 0 ? "Obrigado por praticar hoje." : all ? `Você encontrou tudo, ${n} de ${n}. Muito bem.` : `Você encontrou ${n} hoje. Muito bem.`),
@@ -256,6 +270,7 @@ export const play: PlayText = {
   },
   saveH: "Guarde esta flor", saveRound: "Guarde esta rodada", saveB: "Crie uma página privada para a família toda. Todas as rodadas ficam salvas lá, ela abre em qualquer celular e não precisa de conta.", saveName: "Como a família chama você?", saveNameEx: "Por exemplo, Pai", save: "Salvar e criar nossa página", saving: "Salvando…",
   saveTo: (n) => `Salvar na página de ${n}`, saved: (n) => `Já está na página de ${n}.`, kept: (n) => (n ? `Por enquanto, fica neste aparelho. Vai para a página de ${n} quando a conexão voltar.` : "Por enquanto, fica neste aparelho. Vai para a página da família quando a conexão voltar."), open: "Abrir a página", saveFail: "Não foi salvo. Confira sua conexão e tente de novo.",
+  shut: "A página deste aparelho não abriu. Tente de novo daqui a pouco. Ou salve isto em uma página nova: aí este aparelho esquece a antiga.", retry: "Tentar de novo",
   only: "Só neste aparelho", onlyB: "Crie uma página só neste aparelho. Nada é enviado, ninguém consegue abri-la em outro lugar e, se os dados deste navegador forem apagados, ela se perde.", onlyNo: "Este navegador não guarda nada. Abra o Purna em uma janela comum ou desative “Só neste aparelho”.",
 };
 
@@ -279,9 +294,9 @@ export const along: AlongText = {
   found: (n, of) => `${n} de ${of}`,
   unlooked: { left: "A ponta esquerda ainda não foi olhada.", right: "A ponta direita ainda não foi olhada.", both: "Nenhuma das duas pontas foi olhada ainda.", none: "A mesa inteira já foi olhada." },
   bell: (s) => (s === "C" ? "O sino tocou, bem à frente." : `O sino tocou, à ${side(s, "esquerda", "direita")}.`), light: (s) => `Uma luz acendeu, à ${side(s, "esquerda", "direita")}.`, broken: "Um objeto quebrado foi tocado.",
-  bright: "Claro: o que está à frente agora", dark: "Escuro: ainda não foi olhado", ring: "Anel: ainda por encontrar",
+  bright: "Claro: o que está à frente agora", dark: "Escuro: ainda não foi olhado", ring: "Círculo: ainda por encontrar",
   check: "Esta rodada serve para medir e não tem sino. Deixe a pessoa terminar sem ajuda.",
-  well: "A pessoa parece bem? Muita gente não diz quando se sente mal. Se estiver pálida ou suando, ou esfregando os olhos ou o pescoço, parem por hoje.",
+  well: "A pessoa parece bem? Muita gente não diz quando se sente mal. Se estiver pálida ou suando, ou esfregando os olhos ou o pescoço, parem por hoje, e alguém deve ficar com ela. Se não passar em alguns minutos, ou se ela tiver dor no peito ou parecer confusa, quem estiver ao lado dela deve ligar para o número de emergência.",
 };
 
 /** A sitting in a headset. */
@@ -294,27 +309,28 @@ export const xr: XrText = {
   testing: "Ainda estamos testando esta versão. Ela funciona em headsets simulados, e falta o primeiro teste em um de verdade.",
   closed: "O headset fechou antes de a rodada começar. Toque em Começar para tentar de novo.", cut: "Essa checagem ficou pela metade, então não conta. Toque em Começar para tentar de novo.", failed: "O headset não abriu. Confira se esta página está aberta no navegador do próprio headset e tente de novo.",
   blocked: "O headset não abriu. Se alguém tocou em Bloquear, dê permissão a esta página nas configurações do navegador e toque em Começar de novo.", refused: "O headset pediu permissão e não recebeu. Toque em Começar de novo e escolha Permitir.", tryRoom: "Começar na sala virtual", viewer: "Começar em um visor de papelão",
-  set: "Onde está a sua mesa?", setPinch: "Olhe para ela e pince.", setPull: "Olhe para ela e aperte o gatilho.", setOutline: "Pince quando o contorno estiver sobre ela.", setOutlinePull: "Aperte o gatilho quando o contorno estiver sobre ela.",
+  set: "Onde está a sua mesa?", setPinch: "Olhe para ela e pince: junte o polegar e o indicador.", setPull: "Olhe para ela e aperte o gatilho.", setOutline: "Pince quando o contorno estiver sobre ela.", setOutlinePull: "Aperte o gatilho quando o contorno estiver sobre ela.",
   setHold: "Olhe para ela sem se mexer.", setRaise: "Levante a mão e pince. Ou olhe para ela sem se mexer.", startHold: "Olhe para “Começar” sem se mexer.", startRaise: "Levante a mão e pince “Começar”. Ou olhe para ele sem se mexer.",
   setDown: "Primeiro, olhe para baixo, para a sua mesa.", move: "Mover a mesa",
   below: "A mesa está mais abaixo. Olhe para baixo ou sente-se um pouco mais reto.",
   choose: "O que vai à mesa hoje?", theirs: "Seu terapeuta escolheu esta rodada.", go: "Começar", miss: "Lado que escapa",
-  whole: "Encontre os inteiros.", broken: "Deixe os quebrados.", ok: "Entendi",
+  whole: "Encontre as inteiras.", broken: "Deixe as quebradas.", ok: "Entendi",
   tryPinch: "Experimente: pince o que está inteiro.", tryPull: "Experimente: aponte para o que está inteiro e aperte o gatilho.", tryHold: "Experimente: olhe para o que está inteiro sem se mexer.",
-  pinch: "Pince cada uma. Deixe as quebradas.", pinchOther: "Pince cada um. Deixe os quebrados.",
-  pull: "Aponte para cada uma e aperte o gatilho.", pullOther: "Aponte para cada um e aperte o gatilho.",
-  hold: "Olhe para cada uma sem se mexer.", holdOther: "Olhe para cada um sem se mexer.", end: "Terminar",
+  pinch: "Pince cada uma. Deixe as quebradas.", pinchOther: "Pince cada uma. Deixe as quebradas.",
+  pull: "Aponte para cada uma e aperte o gatilho.", pullOther: "Aponte para cada uma e aperte o gatilho.",
+  hold: "Olhe para cada uma sem se mexer.", holdOther: "Olhe para cada uma sem se mexer.", end: "Terminar",
   good: "Bem", stop: "Tire o headset e encoste-se.", stopB: "Primeiro, descanse.", rise: "Fique na cadeira por dois minutos.", riseB: "Depois, levante-se devagar.",
-  enough: "Pronto", thanks: "Obrigado por contar. Agora descanse.", rest: "Já são dez minutos. Hora de descansar.", raise: "Levante a mão para que o headset a veja.",
+  enough: "Pronto", thanks: "Que bom que você avisou. Agora descanse.", rest: "Já são dez minutos. Hora de descansar.", raise: "Levante a mão para que o headset a veja.",
   phone: {
     tryPinch: "Experimente: toque no que está inteiro.",
     start: "Começar com a câmera", opening: "Abrindo a câmera…", testing: "Ainda estamos testando esta versão. Ela funciona em um simulador, e falta o primeiro teste em um celular de verdade.",
-    setPinch: "Aponte o celular para ela e toque.", pinch: "Toque em cada uma. Deixe as quebradas.", pinchOther: "Toque em cada um. Deixe os quebrados.",
+    setPinch: "Aponte o celular para ela e toque.", pinch: "Toque em cada uma. Deixe as quebradas.", pinchOther: "Toque em cada uma. Deixe as quebradas.",
     stop: "Deixe o celular de lado e encoste-se.",
     closed: "A câmera fechou antes de a rodada começar. Toque em Começar para tentar de novo.", failed: "A câmera não abriu. Confira se esta página tem permissão para usá-la e tente de novo.",
     blocked: "A câmera não abriu. Se alguém tocou em Bloquear, dê permissão nas configurações do navegador e toque em Começar de novo.", refused: "A câmera não foi permitida. Toque em Começar de novo e escolha Permitir.",
   },
   dark: "A imagem sumiu por um instante. A rodada esperou.", lost: "A imagem se perdeu no meio de uma rodada, então ela não conta. Você pode começar de novo.",
+  notYet: "Ninguém com negligência deve usar um headset com o Purna ainda. Se você está só testando, peça para alguém ficar com você.",
   inside: "Agora, no headset", count: (f, w) => `${f} de ${w} encontrados`, also: (n) => (n === 1 ? "A rodada anterior também fica salva." : `As ${n} rodadas anteriores também ficam salvas.`),
 };
 
@@ -326,7 +342,7 @@ export const xrTest: XrTestText = {
   },
   link: "Testar primeiro este headset", linkB: "Leva dois minutos, e nada é enviado.",
   h: "Teste este headset.", lede: "Dois minutos, cinco passos curtos. O teste confere o que uma rodada precisa: palavras que dão para ler, apertar, as duas pontas da mesa, som do lado certo e uma imagem estável.", start: "Começar o teste", usual: "Jogar uma rodada em vez disso",
-  readyH: "O Purna funciona neste headset.", soH: "A Purna funciona aqui, com algumas coisas a saber.", notH: "Ainda não está pronto neste headset.",
+  readyH: "O Purna funciona neste headset.", soH: "O Purna funciona aqui, com algumas coisas a saber.", notH: "Ainda não está pronto neste headset.",
   lines: {
     opened: { yes: "Ele abre.", so: "Ele abre, deixando alguns extras de fora." },
     read: { yes: "Dá para ler as palavras.", no: "Não dá para ler bem as palavras. Limpe as lentes, suba ou desça um pouco o headset e teste de novo." },
