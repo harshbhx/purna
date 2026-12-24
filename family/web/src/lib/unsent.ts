@@ -25,8 +25,13 @@ export const newDeviceId = () => Array.from(crypto.getRandomValues(new Uint8Arra
 /** Makes a family page with this round on it; the key stays in this browser. It's the only one there is. So when the browser won't
  *  keep it, or another page was opened here while this one was being made, this tab holds it, and /family asks what to do. */
 export async function makePage(session: SessionJson, name: string): Promise<{ key: string; name: string }> {
-  const before = getKey();
-  const { pairCode } = await api<{ pairCode: string }>("/sessions", { method: "POST", body: { deviceId: newDeviceId(), session } });
+  const before = getKey(), send = (s: SessionJson) => api<{ pairCode: string }>("/sessions", { method: "POST", body: { deviceId: newDeviceId(), session: s } });
+  const { pairCode } = await send(session).catch((e) => {
+    // Purna has this round already: it arrived, and the answer got lost on the way back. Whatever page it's on, nobody has the
+    // key to it, so the round starts another one, under a number of its own.
+    if (e instanceof ApiError && e.code === "duplicate_id") return send({ ...session, sessionId: `s_${newDeviceId()}` });
+    throw e;
+  });
   const made = await api<{ familyKey: string; patient: { name: string } }>("/pair", { method: "POST", body: { code: pairCode, name } });
   if (getKey() !== before || !setKey(made.familyKey)) holdInvite(made.familyKey);
   return { key: made.familyKey, name: made.patient.name };
