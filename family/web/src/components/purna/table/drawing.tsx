@@ -4,7 +4,6 @@ import { useMemo } from "react";
 import { TableItem } from "@/components/purna/table-items";
 import type { FeelLevel } from "@/lib/feel-neglect";
 import { nameOfItem, type PlayText } from "@/lib/play-text";
-import { secondFinger } from "@/lib/second-finger";
 import type { Item, Side, Theme } from "../../../../../../Assets/Scripts/Core/PurnaTypes";
 import { VIEW_CM } from "./camera";
 
@@ -52,7 +51,7 @@ export function Drawing({ t, items, lit, theme, side, large, neglect, cx, cue, b
           return (
             <g key={it.id} role="button" tabIndex={near ? 0 : -1} className="diya-btn"
               aria-label={nameOfItem(t, it, on)} aria-pressed={it.kind === "whole" ? on : undefined}
-              onClick={() => onPick(it)} {...secondFinger(() => onPick(it))}
+              onClick={() => onPick(it)}
               onPointerEnter={onHover ? () => onHover(it.id) : undefined} onPointerLeave={onHover ? () => onHover(null) : undefined}
               onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); onPick(it); } }}>
               <circle className="hit" cx={it.x} cy={it.u - 0.8} r={r + 1.4} fill="transparent" />

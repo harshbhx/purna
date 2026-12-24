@@ -186,6 +186,53 @@ test("on the simple drawing a press comes to the one that's seen there, also whe
   }
 });
 
+test("on a phone a press counts however long it's held, when it slides a little, and beside a hand that rests on the glass", async ({ page, isMobile, browserName }) => {
+  test.skip(!isMobile || browserName !== "chromium", "a mouse has none of these, and only Chrome lets a test say how a finger lies");
+  const problems = watchConsole(page), hand = await page.context().newCDPSession(page), stage = page.locator("[data-stage]"), start = page.locator("#play-start");
+  const touch = (type: "touchStart" | "touchMove" | "touchEnd", ...touchPoints: { x: number; y: number; id?: number; radiusX?: number; radiusY?: number }[]) => hand.send("Input.dispatchTouchEvent", { type, touchPoints });
+  const open = async () => { await page.goto("/play"); await expect(start).toBeEnabled(); await expect(page.locator("#play-table")).toHaveAttribute("data-lit", "3"); const b = (await start.boundingBox())!; return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
+
+  let at = await open();
+  await touch("touchStart", at); await page.waitForTimeout(1200);
+  await expect(stage).toHaveAttribute("data-stage", "intro");                     // not before it lifts
+  await touch("touchEnd");
+  await expect(stage).toHaveAttribute("data-stage", "practice");
+
+  at = await open();
+  await touch("touchStart", at); await touch("touchMove", { ...at, x: at.x + 11 }); await touch("touchMove", { ...at, x: at.x + 21 }); await touch("touchEnd");
+  await expect(stage).toHaveAttribute("data-stage", "practice");
+
+  at = await open();
+  const palm = { x: at.x, y: at.y + 260, id: 1, radiusX: 80, radiusY: 60 };
+  await touch("touchStart", palm); await touch("touchStart", palm, { ...at, id: 2 }); await touch("touchEnd", palm);
+  await expect(stage).toHaveAttribute("data-stage", "practice");
+  await touch("touchEnd");
+
+  // A drag is a drag: the page goes along, and nothing is pressed.
+  at = await open();
+  await touch("touchStart", at);
+  for (let i = 1; i <= 8; i++) await touch("touchMove", { ...at, y: at.y - 12 * i });
+  await touch("touchEnd");
+  await page.waitForTimeout(600);
+  await expect(stage).toHaveAttribute("data-stage", "intro");
+  expect(problems).toEqual([]);
+});
+
+test("a round nobody has saved yet is still there when Android has closed the browser behind another app", async ({ page }) => {
+  test.setTimeout(60_000);
+  await keepSettings(page, {});
+  await page.goto("/play");
+  await page.getByRole("button", { name: "Start" }).click();
+  await finishRound(page);
+  await expect(page.locator("#play-result")).toBeVisible();
+  // What's left of a tab then: its history, and nothing it had kept for itself.
+  await page.evaluate(() => sessionStorage.clear());
+  await page.reload();
+  await expect(page.locator("#play-unsaved")).toContainText("One round isn’t saved yet.");
+  await page.locator("#play-last").click();
+  await expect(page.locator("#result-h")).toBeFocused();
+});
+
 test("for people who asked for less motion, the table is drawn only when something changes", async ({ page }) => {
   test.setTimeout(60_000);
   await page.emulateMedia({ reducedMotion: "reduce" });
