@@ -103,10 +103,19 @@ describe("rounds that wait", () => {
     expect(readUnsent()).toEqual([]);
   });
 
-  it("aren't kept for ever, or without end, and go when someone signs out", async () => {
-    const old = { ...rounds[0], sessionId: "old", startedAt: new Date(NOW - 90 * 86_400_000).toISOString() };
-    keepUnsent([old], "Papa");
+  it("go out all the same when the clock had begun again at 1970 while they were played, and has been set right since", async () => {
+    setKey(KEY);
+    keepUnsent([{ ...rounds[0], startedAt: "1970-01-01T00:07:00.000Z" }], "Papa");
     await sendUnsent();
+    expect(calls).toEqual(["POST /me/import off_0 k"]);
+    expect(readUnsent()).toEqual([]);
+  });
+
+  it("aren't kept for ever, or without end, and go when someone signs out", async () => {
+    keepUnsent([rounds[0]], "Papa");
+    const clock = vi.spyOn(Date, "now").mockReturnValue(NOW + 90 * 86_400_000);
+    await sendUnsent();
+    clock.mockRestore();
     expect(readUnsent()).toEqual([]);
     expect(calls).toEqual([]);
     const many = Array.from({ length: 41 }, (_, i) => ({ ...rounds[0], sessionId: `m${i}` }));
@@ -202,13 +211,16 @@ describe("Save without the internet", () => {
     store.mockRestore();
     await press("Save it on Papa’s page");
     expect(screen.getByRole("status").textContent).toContain("Kept on this device");
-    answer = () => ({ status: 401, body: {} });
-    await back();
-    expect(screen.getByRole("status").textContent).toContain("Kept on this device");
-    askAgain();
     answer = () => ({ status: 400, body: {} });
     await back();
     expect(screen.getByRole("alert").textContent).toBe(t.saveFail);
+    up = false;
+    await press("Save it on Papa’s page");
+    expect(screen.getByRole("status").textContent).toContain("Kept on this device");
+    answer = () => ({ status: 401, body: {} });
+    await back();
+    expect(screen.getByRole("status").textContent).toBe(t.shut);                 // still here, but nobody is told that it will arrive
+    expect(readUnsent()).toHaveLength(1);
   });
 });
 

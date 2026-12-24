@@ -1,21 +1,27 @@
 // The table as a flat drawing from above: for devices that can't draw the live one, and for anyone who wants every item
 // to be a real button (a screen reader, a switch). Only the part you're facing can be reached, as on the live table.
+import { useMemo } from "react";
 import { TableItem } from "@/components/purna/table-items";
 import type { FeelLevel } from "@/lib/feel-neglect";
 import { nameOfItem, type PlayText } from "@/lib/play-text";
-import { secondFinger } from "@/lib/second-finger";
 import type { Item, Side, Theme } from "../../../../../../Assets/Scripts/Core/PurnaTypes";
 import { VIEW_CM } from "./camera";
 
 /** The table, in centimetres. */
 export const W = 70, D = 45;
 const BEAM_OPACITY = [0, 0.35, 0.6, 0.9];
+/** How far from its middle each one takes a press (cm): a little more than it's wide, for a finger, but never past halfway to its
+ *  neighbour. There the one that happens to lie on top would take it. */
+export const reaches = (items: Item[]): number[] => items.map((a) => {
+  const half = Math.min(...items.map((b) => (b === a ? Infinity : Math.hypot(a.x - b.x, a.u - b.u) / 2)));
+  return Math.max(a.sizeCm / 2, Math.min(a.sizeCm / 2 + 1.4, half));
+});
 
 export function Drawing({ t, items, lit, theme, side, large, neglect, cx, cue, beam, held, dwell, onPick, onHover }: {
   t: PlayText; items: Item[]; lit: ReadonlySet<number>; theme: Theme; side: Side; large: boolean; neglect: FeelLevel; cx: number;
   cue: "none" | "hint1" | "hint2"; beam: number; held: number | null; dwell: number; onPick: (it: Item) => void; onHover?: (id: number | null) => void;
 }) {
-  const left = cx - VIEW_CM / 2, right = cx + VIEW_CM / 2, r = (items[0]?.sizeCm ?? 6) / 2, far = neglect === "strong" ? 0.62 : 0.5;
+  const left = cx - VIEW_CM / 2, right = cx + VIEW_CM / 2, r = (items[0]?.sizeCm ?? 6) / 2, far = neglect === "strong" ? 0.62 : 0.5, reach = useMemo(() => reaches(items), [items]);
   return (
     <svg viewBox={`${-W / 2 - 1} ${-D / 2 - 1} ${W + 2} ${D + 2}`} className={`m-auto block h-auto max-h-full w-full select-none ${large ? "hc" : ""}`}>
       <defs>
@@ -39,13 +45,13 @@ export function Drawing({ t, items, lit, theme, side, large, neglect, cx, cue, b
       <g clipPath="url(#view-clip)">
         <rect x={side === "R" ? W / 2 - 2.2 : -W / 2} y={-D / 2} width="2.2" height={D} fill="#ffb11a" opacity={cue === "hint1" ? 1 : BEAM_OPACITY[beam] ?? 0} className={cue === "hint1" ? "beam-pulse" : undefined} />
         {cue === "hint2" && <rect x={side === "R" ? W / 2 - 8 : -W / 2} y={-D / 2} width="8" height={D} fill="#ffb11a" opacity=".35" className={side === "R" ? "beam-sweep beam-sweep-right" : "beam-sweep"} />}
-        {items.map((it) => {
+        {items.map((it, i) => {
           const on = lit.has(it.id), near = it.x > left + 1 && it.x < right - 1;
           const drawn = <TableItem it={{ ...it, scale: it.sizeCm / 6 }} lit={on} theme={theme} />;
           return (
             <g key={it.id} role="button" tabIndex={near ? 0 : -1} className="diya-btn"
               aria-label={nameOfItem(t, it, on)} aria-pressed={it.kind === "whole" ? on : undefined}
-              onClick={() => onPick(it)} {...secondFinger(() => onPick(it))}
+              onClick={() => onPick(it)}
               onPointerEnter={onHover ? () => onHover(it.id) : undefined} onPointerLeave={onHover ? () => onHover(null) : undefined}
               onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); onPick(it); } }}>
               <circle className="hit" cx={it.x} cy={it.u - 0.8} r={r + 1.4} fill="transparent" />
@@ -53,6 +59,8 @@ export function Drawing({ t, items, lit, theme, side, large, neglect, cx, cue, b
               {held === it.id && dwell > 0 && dwell < 1 && (
                 <circle cx={it.x} cy={it.u - 0.8} r={r + 1.2} fill="none" stroke="#fff" strokeWidth=".35" strokeDasharray={`${dwell * 2 * Math.PI * (r + 1.2)} 999`} transform={`rotate(-90 ${it.x} ${it.u - 0.8})`} />
               )}
+              {/* All that takes a press: a lamp's flame and its glow reach far over its neighbours, also while nobody sees them (styles.css). */}
+              <circle className="takes" cx={it.x} cy={it.u + it.sizeCm * 0.06} r={reach[i]} fill="transparent" />
             </g>
           );
         })}

@@ -62,8 +62,9 @@ export function useFamily() {
     once: is.current.once,
     /** The therapist's choice for the round now on the table. */
     playing: is.current.playing,
-    /** Starts a round, and says what was chosen for it. A choice for one round is used up; one for the other kind goes on waiting. */
-    take: (check: boolean): Plan | null => { const plan = next(check); if (plan && plan === is.current.once) had.current = plan.setAt; put({ playing: plan, ...(plan === is.current.once && { once: null }) }); return plan; },
+    /** Starts a round, and says what was chosen for it. A choice for one round is used up; one for the other kind goes on waiting, and so
+     *  does every one while it's somebody else who plays (`other`). */
+    take: (check: boolean, other = false): Plan | null => { const plan = other ? null : next(check); if (plan && plan === is.current.once) had.current = plan.setAt; put({ playing: plan, ...(plan === is.current.once && { once: null }) }); return plan; },
     /** Its round was left before anything was kept, or was somebody else's try: it goes on waiting. `plan`: another round has
      *  been played since, so this one says which it was. One that stands is always there. */
     giveBack: (plan: Plan | null = is.current.playing) => { had.current = null; put({ playing: null, ...(plan && !plan.stands && { once: plan }) }); },

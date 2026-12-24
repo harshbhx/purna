@@ -9,6 +9,7 @@ import { KESSLER } from "@/lib/facts";
 import { dayKey, dateOf, daysFrom, noticedLately, weekOf } from "@/lib/family";
 import { flowerOf, flowerOfCard, petalFor } from "@/lib/flower";
 import { fmtDate, fmtWhen } from "@/lib/format";
+import { handOn } from "@/lib/hand-on";
 import type { Step } from "@/lib/here";
 import { foundWords, locale, presetName, useLang, useT } from "@/lib/i18n";
 import { dizzyHelp, PLAY } from "@/lib/play-text";
@@ -67,9 +68,10 @@ function ThisWeek({ className }: { className?: string }) {
   const label = w.aria(days.filter((d) => d.lit).map((d) => long(d.date)).join(", "), long(new Date()));
   return (
     <Block on="night" id="week" className={cn("justify-center lg:min-h-[500px]", className)}>
-      {/* On a wide screen the sentence runs across the top and the flower has the room under it; the button comes straight after the words, so it's on the first screen of a laptop. */}
+      {/* The button comes straight after the words, so that it's on the first screen of a phone and of a laptop: it's what this page is opened for every day.
+          On a wide screen the sentence runs across the top and the flower has the room under it. */}
       <div className="grid flex-1 items-center gap-x-6 gap-y-5 sm:grid-cols-[1fr_1.2fr] lg:grid-cols-[1fr_1.7fr] lg:grid-rows-[auto_auto_1fr] lg:items-start lg:gap-y-3">
-        <WeekFlower days={days} name={short} label={label} className="mx-auto max-w-[min(340px,46dvh)] sm:order-2 sm:max-w-[460px] lg:col-start-2 lg:row-span-2 lg:row-start-2 lg:mr-0 lg:self-end" />
+        <WeekFlower days={days} name={short} label={label} className="order-2 mx-auto max-w-[min(340px,46dvh)] sm:max-w-[460px] lg:col-start-2 lg:row-span-2 lg:row-start-2 lg:mr-0 lg:self-end" />
         <div className="flex h-full flex-col items-start justify-between gap-6 lg:contents">
           <div className="lg:contents">
             <div className="lg:col-span-2 lg:row-start-1">
@@ -231,7 +233,7 @@ function FirstSteps({ className }: { className?: string }) {
     ]),
     { id: "print", h: t.print, b: t.printB, ok: done.indexOf("print") >= 0, href: "/print/fridge-card.pdf", onClick: () => mark("print"), file: true },
     { id: "remind", h: t.remind, b: t.remindB, ok: done.indexOf("remind") >= 0, href: to("family") },
-    ...(way ? [{ id: "home", h: t.home, b: t.homeB, ok: way === "on", href: to("family") }] : []),
+    ...(way ? [{ id: "home", h: t.home, b: way === "ios" ? t.homeSafari : t.homeB, ok: way === "on", href: to("family") }] : []),
   ];
   const n = steps.filter((s) => s.ok).length;
   if (here.hidden || n === steps.length) return null;
@@ -246,7 +248,7 @@ function FirstSteps({ className }: { className?: string }) {
           <BlockH id="steps">{t.h}</BlockH>
           <Small className="mt-1">{t.done(n, steps.length)}</Small>
         </div>
-        <button type="button" onClick={() => keep({ hidden: true })} aria-label={t.hide} title={t.hide} className="grid size-12 shrink-0 cursor-pointer place-items-center self-start rounded-full text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:outline-3 focus-visible:outline-ring"><X aria-hidden="true" className="size-6" /></button>
+        <button type="button" onClick={() => { keep({ hidden: true }); window.setTimeout(() => handOn("tab-h"), 0); }} aria-label={t.hide} title={t.hide} className="grid size-12 shrink-0 cursor-pointer place-items-center self-start rounded-full text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:outline-3 focus-visible:outline-ring"><X aria-hidden="true" className="size-6" /></button>
       </div>
       <ul className={cn("m-0 grid list-none gap-x-8 p-0 lg:gap-x-6", steps.length > 5 ? "lg:grid-cols-3" : "lg:grid-cols-5")}>
         {steps.map((s) => {

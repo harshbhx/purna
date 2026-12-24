@@ -88,6 +88,9 @@ export interface XrOptions {
   /** Whether it's time for a rest (about ten minutes of practice in one sitting). */
   restDue: () => boolean;
   onStatus: (s: XrStatus) => void;
+  /** The browser has opened it, and there's nothing to see in it yet. From here on a phone shows its camera's picture and, over it,
+   *  only the page's overlay. */
+  onOpen?: (s: { held: boolean; end: () => void }) => void;
   /** Whoever watches this sitting along gets to know what happens on the table (lib/along-own.ts). */
   along?: Own;
   /** It's the headset that's being tested (trial.ts), and this gets what came out of it. There are no rounds then. */
@@ -147,6 +150,11 @@ const DARK_S = 6;
 const FAILS = 24;
 /** No picture asked for in this long (seconds): it was off the head, or some menu was open that nobody told the page about. */
 const AWAY_S = 4;
+/** A phone finds its bearings by its camera, and in a dim room or before a bare wall it may never. This long after it opened it's told
+ *  how, and this long after, there's a way past the camera, to the round on its screen (seconds). */
+const SEEK_S = 3, SEEKS_S = 12;
+/** A phone that has lost them in a round for this long shows lamps that stick to the glass: the round waits (seconds). */
+const LOST_S = 3;
 
 /** Sound sleeps until somebody presses something, and again when the headset was off, showed its menu or took a call. */
 function wake() {
@@ -161,10 +169,14 @@ export async function startXr(o: XrOptions): Promise<XrHandle> {
   wake();
   const { session, second } = await openSession(xr, o.mode, o.overlay);
   let shut = false;
-  session.addEventListener("end", () => { shut = true; }, { once: true });
-  try { return await run(session, o, second, () => shut); }
+  // Whatever it's still waiting for, once it's closed there's nothing to wait for.
+  const gone = new Promise<never>((_, no) => session.addEventListener("end", () => { shut = true; no(new Error("It closed while it was opening.")); }, { once: true }));
+  gone.catch(() => {});                                       // it closes some day, and by then nobody waits here
+  o.onOpen?.({ held: heldInHand(session), end: () => void session.end().catch(() => {}) });
+  try { return await Promise.race([run(session, o, second, () => shut), gone]); }
   catch (err) {
     void session.end().catch(() => {});                        // nothing was drawn: don't leave them in an empty headset
+    o.overlay?.removeAttribute("data-camera");
     throw shut ? new DOMException("It closed while it was opening.", "AbortError") : err;
   }
 }
@@ -346,6 +358,8 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
     o.onStatus(s);
   }
   const sayPlace = () => { said = headingOf(headQ); strayed = -1; say({ title: w.place, line: placeLine() }); };
+  /** A phone that doesn't know where it is, or no longer: how to help it, and the round on its screen for whoever has had enough of that. */
+  const sayLost = (way = true) => say({ title: w.seek, line: w.seekB, pills: way ? [{ id: "flat", label: w.flat, main: true }] : undefined });
   /** They pressed before they looked at it: the words say to do that first. `wasAt`: where the table of a round stood before it was moved. */
   let early = false, wasAt: Placement | null = null;
   /** How to say where it is, with what there is to say it with just now. */
@@ -629,6 +643,8 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
     if (!shown) { pace.rest(); gaze.again(t); placing.again(); } else if (pace.frame(time)) ease();
     // Where the head is can be lost for a moment: a hand over the cameras, or the light going out. Everything waits where it is.
     if (!pose && seenAt >= 0 && lostAt < 0) { lostAt = t; losses++; } else if (pose && lostAt >= 0) { lostFor += t - lostAt; lostAt = -1; }
+    const lost = phone && lostAt >= 0 && t - lostAt > LOST_S;
+    if (lost && screen === "round") { go("menu", lostAt); sayPaused(w.seek); }
     if (pose) {
       if (!known) look();
       if (softer < 1) for (const view of pose.views) view.requestViewportScale?.(softer);
@@ -646,12 +662,12 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
     if (pose) { come(t); hang(t); }
 
     // Time passes, and what it brings.
-    if (screen === "place") place(t, dt, xf);
+    if (screen === "place") { if (lost) sayLost(); else place(t, dt, xf); }
     if (settled) offer(t);
-    if (screen === "place" && spoken.title && spoken.line !== placeLine()) sayPlace();      // a hand came up, or a controller
+    if (screen === "place" && !lost && spoken.title && spoken.line !== placeLine()) sayPlace();      // a hand came up, or a controller
     if (screen === "learn" && !spoken.pills && (lesson.picked < 0 ? t - since > TRY_S : t - lesson.picked > 1)) sayRule(true);
     if (screen === "reach" && t - since > SKIP_S && !spoken.pills) say({ ...spoken, pills: [{ id: "skip", label: w.test.skip }] }, Infinity, over_);
-    if (screen === "round" && round && placement) {
+    if (screen === "round" && round && placement && !(phone && lostAt >= 0)) {      // no bell for somebody who sees nothing of the table
       watchHand(t);
       const yaw = headYawDeg(headQ, placement);
       o.along?.look(t, alongOf(yaw));
@@ -704,7 +720,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
   session.addEventListener("visibilitychange", onVisibility);
   session.addEventListener("select", wake);
   // Tapping one of the page's buttons over the camera is not a pinch at whatever lies behind it.
-  const onPageButton = (ev: Event) => { if ((ev.target as Element | null)?.closest?.("button")) ev.preventDefault(); };
+  const onPageButton = (ev: Event) => { if ((ev.target as Element | null)?.closest?.("button, a")) ev.preventDefault(); };
   o.overlay?.addEventListener("beforexrselect", onPageButton);
   if (own) {
     session.requestReferenceSpace("viewer")
@@ -765,6 +781,8 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
   // headset that's plugged into a computer: everything would be worked out twice, and drawn once where there's nowhere to draw.
   renderer.xr.setAnimationLoop(frame);
 
+  // By the clock and not by the pictures: there may be none, or none that says where the phone is.
+  const seeking = phone ? [SEEK_S, SEEKS_S].map((s) => window.setTimeout(() => { if (seenAt < 0 && !ended) sayLost(s >= SEEKS_S); }, s * 1000)) : [];
   // Some browsers take a layer and never ask for a picture to put in it. Nobody should sit in the dark for that.
   const unseen = window.setTimeout(() => { if (seenAt < 0 && seen.older) { const older = seen.older; seen.second = "layers"; seen.older = null; void older().catch(() => {}); } }, UNSEEN_S * 1000);
 
@@ -772,7 +790,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
   function cleanup() {
     if (ended) return;
     ended = true;
-    window.clearTimeout(unseen);
+    for (const id of [unseen, ...seeking]) window.clearTimeout(id);
     window.clearTimeout(patience);
     renderer.domElement.removeEventListener("webglcontextlost", onDark);
     renderer.domElement.removeEventListener("webglcontextrestored", onLight);

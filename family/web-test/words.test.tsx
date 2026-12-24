@@ -104,7 +104,7 @@ const NEEDS: Record<string, unknown[][]> = {
   "rounds.change.all": SIDES, "rounds.change.same": SIDES, "rounds.change.more": SIDES, "rounds.change.less": SIDES, "rounds.why.all": NAME, "rounds.why.same": NAME, "rounds.why.more": NAME, "rounds.why.less": NAME, "rounds.mixedAt": [["Easy"]],
   "round.line": NAME, "therapist.readyB": [["X"]], "therapist.line": [["Ana", "X"]], "therapist.subject": NAME, "therapist.until": [["X"]], "therapist.askCopy": [[0], [1], [3], [5]], "family.line": NAME, "family.since": [["Ana", "X"]],
   // a round
-  broken: SIDES, sound: SIDES, bell: SIDES, light: SIDES, chosen: [["X", 4]], minutesSet: [[1, 10, 1], [6, 15, 5], [12, 20, 7]], result: [[3, 4, 2, 4]], oneSide: [["L", 3], ["R", 1]], simple: [[0, false], [3, false], [8, true]], saveTo: NAME, saved: NAME, shareLine: [[null], ["Ana"]],
+  broken: SIDES, sound: SIDES, bell: SIDES, light: SIDES, chosen: [["X", 4]], minutesSet: [[1, 10, 1], [6, 15, 5], [12, 20, 7]], result: [[3, 4, 2, 4]], oneSide: [["L", 3], ["R", 1]], sideOther: SIDES, simple: [[0, false], [3, false], [8, true]], saveTo: NAME, saved: NAME, shareLine: [[null], ["Ana"]],
   // watching along
   lede: NAME, letters: NAME,
   // the public pages

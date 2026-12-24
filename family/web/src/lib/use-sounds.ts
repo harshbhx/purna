@@ -1,11 +1,17 @@
 // The three sounds of a round: the bell, a lamp catching, and a tick for a broken one. They load after the first tap
 // (browsers ask for one before any sound), and a round never waits for them.
 import { useCallback, useEffect, useRef } from "react";
+import { heard } from "./heard";
 import bellUrl from "../../../../Assets/Audio/bell.wav?url";
 import lightUrl from "../../../../Assets/Audio/light.wav?url";
 import tickUrl from "../../../../Assets/Audio/tick.wav?url";
 
 export type SoundName = "bell" | "light" | "tick";
+
+/** Loud, with Large and clear, asks for nearly twice what a speaker can give, and what goes over the top crackles. So the strike is rounded
+ *  off there, and what rings after it stays as loud as was asked for. */
+export const rounded = (y: number): number => { const a = Math.abs(y); return a <= 0.6 ? y : Math.sign(y) * (0.6 + 0.38 * Math.tanh((a - 0.6) / 0.38)); };
+const MOST = 3, SHAPE = Float32Array.from({ length: 4097 }, (_, i) => rounded((i / 2048 - 1) * MOST));
 
 export function useSounds() {
   const ctx = useRef<AudioContext | null>(null);
@@ -24,14 +30,23 @@ export function useSounds() {
   const play = useCallback((name: SoundName, pan: number, gain = 1) => {
     const c = ctx.current, b = buffers.current[name];
     if (!c || !b) return;
-    // An iPhone may keep it silent until a touch asks: after a call, or when Start was pressed before the page was awake (public/theme.js).
-    if (c.state !== "running") void c.resume?.().catch(() => { /* the next touch */ });
-    const src = c.createBufferSource(), p = c.createStereoPanner(), g = c.createGain();
-    src.buffer = b;
-    p.pan.value = Math.max(-1, Math.min(1, pan));
-    g.gain.value = gain;
-    src.connect(g).connect(p).connect(c.destination);
-    src.start();
+    const sound = () => {
+      const src = c.createBufferSource(), p = c.createStereoPanner(), g = c.createGain();
+      src.buffer = b;
+      p.pan.value = Math.max(-1, Math.min(1, pan));
+      if (gain > 1.2) {
+        const top = c.createWaveShaper();
+        top.curve = SHAPE;
+        top.oversample = "2x";
+        g.gain.value = gain / MOST;
+        src.connect(g).connect(top).connect(p);
+      } else { g.gain.value = gain; src.connect(g).connect(p); }
+      p.connect(c.destination);
+      src.start();
+    };
+    // Asleep after a call, or when Start was pressed before the page was awake (public/theme.js).
+    const now = heard(c);
+    if (now === true) sound(); else void now.then((yes) => { if (yes) sound(); });
   }, []);
   useEffect(() => () => { void ctx.current?.close(); ctx.current = null; }, []);
   return { unlock, play, context: ctx };

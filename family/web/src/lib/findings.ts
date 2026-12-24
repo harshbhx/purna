@@ -3,7 +3,7 @@
 //
 // These are observations about a search on a table, never a diagnosis. The limits below are ours: they're there so that
 // one unlucky round can't make a finding, and they aren't cut-offs from any published test.
-import { answer, changeOf, clearChange, compared, ENOUGH, isFair, soFar, waitOf, type Change } from "./change";
+import { answer, changeOf, clearChange, compared, ENOUGH, isFair, LEAN, soFar, waitOf, type Change } from "./change";
 import { practiceOf } from "./checks";
 import { missingMore, missingOther, otherToo } from "./clinic";
 import { fmtDate, titleCase } from "./format";
@@ -15,7 +15,7 @@ import { foundBeforeHint } from "../../../../Assets/Scripts/Core/Report";
 
 type Side = "L" | "R";
 /** Rounds a finding looks at: the last five. Rounds it needs: three. */
-export const RECENT = 5, NEED = 3;
+export const RECENT = LEAN.recent, NEED = LEAN.need;
 /** Rounds before the start is compared with now. */
 export const COMPARE = ENOUGH;
 /** The rule behind everything here that says something has changed (lib/change.ts). */
@@ -33,7 +33,7 @@ export type Picture =
 
 export interface Finding {
   id: "other" | "side" | "opposite" | "both" | "everything" | "where" | "start" | "start-now" | "cued" | "waiting" | "alone" | "slower" | "objects" | "broken" | "halving" | "turns" | "turns-little" | "tidier" | "back"
-    | "few" | "dizzy" | "tired" | "hand" | "bell" | "level" | "screens" | "nothing";
+    | "few" | "dizzy" | "tired" | "hand" | "bell" | "level" | "sides" | "screens" | "nothing";
   /** "search": what the search shows. "care": what to keep in mind while reading it. */
   group: "search" | "care";
   title: string;
@@ -97,7 +97,7 @@ export function ends(all: SessionJson[]): { k: number; first: SessionJson[]; now
 }
 
 /** The order findings are read in: which side and where, what's taken for whole, how the search goes, then what has changed. */
-const ORDER: Finding["id"][] = ["other", "side", "opposite", "both", "everything", "where", "objects", "broken", "start", "start-now", "waiting", "cued", "slower", "alone", "halving", "turns-little", "turns", "tidier", "back", "nothing", "few", "dizzy", "hand", "bell", "level", "tired", "screens"];
+const ORDER: Finding["id"][] = ["other", "side", "opposite", "both", "everything", "where", "objects", "broken", "start", "start-now", "waiting", "cued", "slower", "alone", "halving", "turns-little", "turns", "tidier", "back", "nothing", "few", "dizzy", "hand", "bell", "sides", "level", "tired", "screens"];
 
 /** What comes first when things are missed on the side they usually notice, whatever else it may mean. */
 const IF_NEW = "If this is new, call the family today: a sudden change can be a new stroke.";
@@ -134,8 +134,8 @@ export function findings(every: SessionJson[]): Finding[] {
     const longer = timed.filter((s) => sec(s, slow) > sec(s, other(slow))).length, slower = timed.length >= NEED && hi >= 1.4 * lo && hi - lo >= 0.8 && longer / timed.length >= 2 / 3;
     const complete = gone + gone2 === 0;
 
-    if (rate - rate2 >= 0.15 && gone - gone2 >= 3) add({ id: "side", group: "search", title: `Misses more on the ${miss}`, numbers: tally, rule: sideRule, term: "egocentric-asymmetry", round: most(ss, (s) => total(s, side) - hits(s, side)), picture: bars });
-    else if (rate2 - rate >= 0.15 && gone2 - gone >= 3) add({ id: "opposite", group: "search", title: `Misses more on the ${good}, not on the side being practised`, numbers: tally, read: `${first}The wrong side may be set, or the search may lean too far to the ${miss} now.`, rule: sideRule, term: "egocentric-asymmetry", round: most(ss, (s) => total(s, other(side)) - hits(s, other(side))), picture: bars });
+    if (rate - rate2 >= LEAN.share && gone - gone2 >= LEAN.more) add({ id: "side", group: "search", title: `Misses more on the ${miss}`, numbers: tally, rule: sideRule, term: "egocentric-asymmetry", round: most(ss, (s) => total(s, side) - hits(s, side)), picture: bars });
+    else if (rate2 - rate >= LEAN.share && gone2 - gone >= LEAN.more) add({ id: "opposite", group: "search", title: `Misses more on the ${good}, not on the side being practised`, numbers: tally, read: `${first}The wrong side may be set, or the search may lean too far to the ${miss} now.`, rule: sideRule, term: "egocentric-asymmetry", round: most(ss, (s) => total(s, other(side)) - hits(s, other(side))), picture: bars });
     else if (gone >= 2 && gone2 >= 2) add({ id: "both", group: "search", title: "Misses some on both sides", numbers: tally, read: `${first}Missing things everywhere can also come from tiredness or attention in general, not only from one side.`, rule: "Shown when at least 2 were missed on each side and neither side stands out.", term: "egocentric-asymmetry", round: most(ss, (s) => total(s, "L") + total(s, "R") - hits(s, "L") - hits(s, "R")), picture: bars });
     else if (complete && !slower) add({ id: "everything", group: "search", title: "Finds everything, on both sides", numbers: `${found} of ${of} on the ${miss} and ${found2} of ${of2} on the ${good}, in ${last(n)}.`, read: "Scores at the top can’t show change. A harder level can.", rule: `Shown when nothing whole was missed in the last ${RECENT} rounds.`, round: newest.sessionId, picture: bars });
 
@@ -256,12 +256,14 @@ export function findings(every: SessionJson[]): Finding[] {
   const practice = newestFirst.map(toCard);
   if (compared(practice).length < COMPARE) add({ id: "few", group: "care", title: "Too few rounds to say much yet", numbers: `${soFar(practice)}${n < NEED ? ` Findings start at ${NEED}.` : ""}`, rule: "One round says little about a person: tiredness, mood and the day all play a part." });
   const recent = every.slice(0, RECENT), dizzy = recent.filter((s) => s.comfort === "dizzy"), tired = recent.filter((s) => s.comfort === "tired"), on = (x: SessionJson[]) => x.map((s) => fmtDate(s.startedAt)).reverse().join(" and ");
-  if (dizzy.length) add({ id: "dizzy", group: "care", title: `Felt dizzy ${recent[0].comfort === "dizzy" ? "in the latest round" : "in a recent round"}`, numbers: `${times(dizzy.length)[0].toUpperCase()}${times(dizzy.length).slice(1)} in the last ${recent.length} rounds: ${on(dizzy)}.`, read: "Purna told them to stop for the day, and suggests an easy round next.", rule: `Shown when any of the last ${RECENT} rounds ended with “Dizzy”.`, term: "comfort-check", round: dizzy[0].sessionId });
+  if (dizzy.length) add({ id: "dizzy", group: "care", title: `Felt dizzy ${recent[0].comfort === "dizzy" ? "in the latest round" : "in a recent round"}`, numbers: `${times(dizzy.length)[0].toUpperCase()}${times(dizzy.length).slice(1)} in the last ${recent.length} rounds: ${on(dizzy)}.`, read: `Purna told them to stop for the day${recent[0].comfort === "dizzy" ? ", and suggests an easy round next" : ""}.`, rule: `Shown when any of the last ${RECENT} rounds ended with “Dizzy”.`, term: "comfort-check", round: dizzy[0].sessionId });
   if (tired.length >= 2) add({ id: "tired", group: "care", title: "Often tired afterwards", numbers: `${tired.length} of the last ${recent.length} rounds: ${on(tired)}.`, read: "Tiredness lowers scores. You can leave those rounds out of the chart.", rule: `Shown when at least 2 of the last ${RECENT} rounds ended with “Tired”.`, term: "post-stroke-fatigue", round: tired[0].sessionId });
   const gone = recent.filter((s) => s.hand);
   if (gone.length >= 2 || recent[0].hand) add({ id: "hand", group: "care", title: "The headset lost sight of a hand", numbers: `${gone.length === 1 ? "In the latest round" : `In ${gone.length} of the last ${recent.length} rounds`}: asked for it ${times(sum(gone.map((s) => s.hand!.asked)))}, and waited ${Math.round(sum(gone.map((s) => s.hand!.waitedS)))} s.`, read: "No hint comes while it waits, and no time runs out. Check that the room is light enough and that no sleeve covers the hand. Look and hold needs no hand at all.", rule: `Shown when a headset saw no hand for 10 seconds and asked for one, in the latest round or in at least 2 of the last ${RECENT}.`, round: gone[0].sessionId });
   const heard = every.find((s) => s.soundCheck), c = heard?.soundCheck;
   if (heard && c && c.suggested === "light") add({ id: "bell", group: "care", title: "A bell may point the wrong way", numbers: `In the sound check on ${fmtDate(heard.startedAt)}, ${bellsPlaced(c)}.`, read: (newest.settings.cueMode ?? "both") === "light" ? "Hints are light alone, as the check suggests." : "The latest round still used the bell. Light alone may suit them better.", rule: "Shown when fewer than 2 of 3 bells were placed right on either side, or one from the side they miss was heard on the other.", term: "hint" });
+  const for_ = (x: Side) => practiceOf(every).filter((s) => sessionSide(s) === x).length;
+  if (for_("L") && for_("R")) add({ id: "sides", group: "care", title: "Rounds for both sides", numbers: `${for_("L")} for the left, ${for_("R")} for the right.`, read: `The latest was for the ${miss}. What’s compared over time, and “the first rounds”, are the ones for the ${miss} alone.`, rule: "Shown when the rounds weren’t all set for the same side." });
   const levels = new Map<string, number>();
   oldest.forEach((s) => levels.set(s.settings.preset, (levels.get(s.settings.preset) ?? 0) + 1));
   if (levels.size > 1) add({ id: "level", group: "care", title: "The level changed", numbers: `${[...levels].map(([l, k]) => `${k} ${k === 1 ? "round" : "rounds"} at ${titleCase(l)}`).join(", ")}.`, read: "Purna only compares rounds at the same level, so a harder table never counts as finding less. In the charts, compare like with like yourself.", rule: "Shown when the rounds weren’t all at the same level." });
@@ -279,7 +281,7 @@ export function headline(all: SessionJson[]): { line: string; why: string } {
   const newestFirst = practiceOf(all), said = answer(newestFirst), pair = ends(newestFirst);
   // A step back over a few days, which the rule for the whole time is too slow to see: without this the page would say "no clear
   // change" right under the reason to look.
-  if (missingMore(newestFirst) && pair?.change.is !== "less") return { line: `Missing more on the ${word(sessionSide(newestFirst[0]))} over the last three days of practice.`, why: "Those days came out lower than the twelve before them, played the same way. By chance alone that happens less than 1 time in 50. It’s too short to say anything about the whole time." };
+  if (missingMore(newestFirst) && pair?.change.is !== "less") return { line: `Missing more on the ${word(sessionSide(newestFirst[0]))} over the last three days of practice.`, why: "Those days came out lower than the days before them, played the same way. By chance alone that happens less than 1 time in 50. It’s too short to say anything about the whole time." };
   if (!pair && compared(newestFirst.map(toCard)).length < ENOUGH) return said;
   const side = sessionSide(newestFirst[0]), share = (ss: SessionJson[], x: Side) => sum(ss.map((s) => hits(s, x))) / Math.max(1, sum(ss.map((s) => total(s, x))));
   // Not only at the start and now: a bad week in between counts too.

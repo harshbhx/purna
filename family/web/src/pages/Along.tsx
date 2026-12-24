@@ -12,6 +12,7 @@ import { mayFinish, roomOf, spaced } from "@/lib/along";
 import { ALONG, type AlongText } from "@/lib/along-text";
 import { NOTHING, searched, unlooked, Watching, wholeOnes, type LineIs, type Seen } from "@/lib/along-watch";
 import { flowerFrom } from "@/lib/flower";
+import { handOn } from "@/lib/hand-on";
 import { STRINGS } from "@/lib/i18n";
 import type { Lang } from "@/lib/lang";
 import { PLAY } from "@/lib/play-text";
@@ -59,15 +60,15 @@ function Letters({ t, wrong, was, onLetters }: { t: AlongText; wrong: string; wa
   const send = (e: FormEvent) => { e.preventDefault(); if (room) { onLetters(room); return; } setAsked(true); field.current?.focus(); };
   return (
     <SiteFrame plain>
-      <section aria-labelledby="page-h" className="wrap grid items-center gap-x-16 gap-y-12 pt-10 pb-16 md:pt-14 md:pb-24 lg:grid-cols-[1fr_1.12fr] sideways:grid-cols-2 sideways:items-start sideways:gap-8 sideways:pt-3">
+      <section aria-labelledby="page-h" className="wrap grid items-center gap-x-16 gap-y-12 pt-10 pb-16 md:pt-[clamp(16px,4vh,56px)] md:pb-24 lg:grid-cols-[1fr_1.12fr] sideways:grid-cols-2 sideways:items-start sideways:gap-8 sideways:pt-3">
         {/* On a phone held sideways the words stand left, the letters right, and the picture stays away: all of it fits on the screen. */}
         <div className="sideways:contents">
           <div>
-            <h1 id="page-h" className="display m-0 max-w-[13ch] text-[clamp(44px,5.4vw,78px)] text-balance sideways:text-[clamp(32px,5vw,44px)]">{t.enterH}</h1>
+            <h1 id="page-h" className="display m-0 max-w-[13ch] text-[clamp(44px,min(5.4vw,10.5vh),78px)] text-balance sideways:text-[clamp(32px,5vw,44px)]">{t.enterH}</h1>
             <p className="m-0 mt-5 max-w-[40ch] text-[21px] leading-normal text-muted-foreground sideways:mt-3 sideways:text-[18px]">{t.enterB}</p>
             <p className="m-0 mt-2.5 max-w-[40ch] text-[18px] leading-normal text-muted-foreground sideways:text-[16px]">{t.beside}</p>
           </div>
-          <form id="along-form" className="mt-8 flex max-w-[31rem] flex-col gap-4 sideways:mt-0 sideways:gap-3" onSubmit={send}>
+          <form id="along-form" className="mt-8 flex max-w-[31rem] flex-col gap-4 md:mt-[clamp(14px,3.2vh,32px)] sideways:mt-0 sideways:gap-3" onSubmit={send}>
             <label htmlFor="along-room" className="text-[18px] font-semibold">{t.field}</label>
             <input
               id="along-room" ref={field} value={text} autoComplete="off" autoCapitalize="characters" autoCorrect="off" spellCheck={false} maxLength={9} enterKeyHint="go" aria-invalid={!!says} aria-describedby={says ? "along-wrong" : undefined}
@@ -96,6 +97,9 @@ function Watched({ seen, room, t, lang, over, onAsk, onAgain }: { seen: Seen; ro
   const came = outcome(seen, lang), flower = over || now === "flower" || now === "rest";
   const where = done ? came.words : u.left && u.right ? t.unlooked.both : u.left ? t.unlooked.left : u.right ? t.unlooked.right : t.unlooked.none;
   const state = line === "live" ? t.now[now] : t.is[line];
+  // Pause and Carry on take each other's place, once the round has heard it. Whoever pressed one goes on from the other.
+  const press = useRef<HTMLDivElement>(null), pressed = useRef(false), ask = (a: "pause" | "go" | "finish") => { pressed.current = true; onAsk(a); };
+  useEffect(() => { if (pressed.current) handOn(press.current?.querySelector("button")); pressed.current = false; }, [now]);
   return (
     <div lang={lang} data-line={line} data-now={now} className="along on-night flex min-h-dvh flex-col">
       <header className="along-bar wrap flex h-[64px] shrink-0 items-center justify-between gap-4 md:h-[84px]">
@@ -128,13 +132,13 @@ function Watched({ seen, room, t, lang, over, onAsk, onAgain }: { seen: Seen; ro
           {done && !over && <p id="along-well" className="m-0 mt-4 max-w-[40ch] text-[18px] leading-normal text-night-muted sideways:mt-1.5 sideways:text-[14.5px] sideways:leading-snug">{t.well}</p>}
           {/* A round is only finished from its pause: a phone in the hand is pressed by accident, and pausing costs nobody anything.
               A check isn't finished from here at all. The room and the page that plays hold to both (mayFinish). */}
-          <div className="along-press">
+          <div ref={press} className="along-press">
             {over ? <Button id="along-another" size="xl" variant="flame" onClick={onAgain}>{t.another}</Button> : !searching || line !== "live" ? null : now === "paused" ? (
               <>
-                <Button id="along-go" size="xl" variant="flame" onClick={() => onAsk("go")}><PlayIcon className="!size-5" />{p.on}</Button>
-                {mayFinish(now, table.check) && <Button id="along-finish" size="xl" variant="night" onClick={() => onAsk("finish")}>{p.end}</Button>}
+                <Button id="along-go" size="xl" variant="flame" onClick={() => ask("go")}><PlayIcon className="!size-5" />{p.on}</Button>
+                {mayFinish(now, table.check) && <Button id="along-finish" size="xl" variant="night" onClick={() => ask("finish")}>{p.end}</Button>}
               </>
-            ) : <Button id="along-pause" size="xl" variant="flame" onClick={() => onAsk("pause")}><Pause className="!size-5" />{p.pause}</Button>}
+            ) : <Button id="along-pause" size="xl" variant="flame" onClick={() => ask("pause")}><Pause className="!size-5" />{p.pause}</Button>}
           </div>
           {!done && <Key t={t} />}
         </div>

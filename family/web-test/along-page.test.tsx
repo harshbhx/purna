@@ -66,9 +66,11 @@ describe("the page that watches", () => {
     expect(text("along-news")).toBe("The bell rang, from the left.");
     expect(document.getElementById("along-picture")!.getAttribute("aria-label")).toBe("1 of 2 found. The right end hasn’t been looked at yet.");
     expect(document.getElementById("along-finish")).toBeNull();
+    screen.getByRole("button", { name: "Pause" }).focus();
     fireEvent.click(screen.getByRole("button", { name: "Pause" }));
     expect(Line.last.sent).toEqual(['{"k":"ask","ask":"pause"}']);
     Line.last.says({ k: "now", now: "paused", s: 9 });
+    expect(document.activeElement!.id).toBe("along-go");            // it stands where Pause was, so the keyboard goes on there
     expect(text("along-clock")).toBe("0:09");
     fireEvent.click(screen.getByRole("button", { name: "Finish" }));
     fireEvent.click(screen.getByRole("button", { name: "Carry on" }));

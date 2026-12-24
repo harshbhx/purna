@@ -1,10 +1,12 @@
 // Rounds someone pressed Save on while Purna couldn't be reached. They wait on this device, for the page they were meant
 // for, and go out by themselves: when a page of Purna opens, when it's looked at again, when the internet is back. Pressing
 // Save is still the only thing that ever sends a round. Signing out, or deleting everything, takes them away.
-import { useEffect, useState } from "react";
+import { useEffect, useReducer } from "react";
 import { api, ApiError, getKey, setKey } from "./api";
 import { heldInvite, holdInvite } from "./invite";
-import type { SessionJson } from "./types";
+import { isMade, makingOf } from "./making";
+import type { Me, SessionJson } from "./types";
+import { FIRST_ROUNDS } from "../../../src/lib/round";
 
 const KEY = "purna.unsent", TOLD = "purna:unsent";
 /** Enough for a month without the internet, and small enough for a phone's storage. */
@@ -15,8 +17,8 @@ const OLD = 60 * 86_400_000;
 const refused = new Set<string>();
 /** Somebody pressed "Try again": so do they. */
 export const askAgain = () => refused.clear();
-/** Rounds whose answer is still open, or may be taken back, while the page that asks is open (lib/in-a-row): they wait. Once it's closed
- *  nobody knows of that any more, and they go out the next time. */
+/** Rounds whose answer is still open, or may be taken back, while the page that asks is open (lib/in-a-row): they wait. The other windows
+ *  of this browser send what waits here too, so it's written down beside the round (`held`). */
 const held = new Set<string>();
 export const hold = (sessionId: string, on: boolean): void => { if (on) held.add(sessionId); else held.delete(sessionId); };
 /** The key of the page that was made here for a name, out of what waited: the rounds that follow go there too. */
@@ -26,30 +28,46 @@ interface Unsent {
   session: SessionJson;
   /** The key of the page it goes to; none when that page still has to be made, with this name. */
   auth?: string; name: string;
+  /** Since when (ms) it waits for an answer, in whichever window that's asked. */
+  held?: number;
 }
+/** For so long (ms). Whoever hasn't answered by then has closed the page, and it goes out as it is. */
+const HELD_MS = 5 * 60_000;
+const isHeld = (u: Unsent) => held.has(u.session.sessionId) || (u.held !== undefined && Math.abs(Date.now() - u.held) < HELD_MS);
 
-export const newDeviceId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
-/** Makes a family page with this round on it, and gives back the only key there is to it. Nothing keeps it here. */
+/** Makes a family page with this round on it, and gives back the only key there is to it. Nothing keeps it here, but for what it's
+ *  asked with (lib/making.ts): whoever has kept the key says `isMade`. */
 export async function newPage(session: SessionJson, name: string): Promise<{ key: string; name: string }> {
-  const send = (s: SessionJson) => api<{ pairCode: string }>("/sessions", { method: "POST", body: { deviceId: newDeviceId(), session: s } });
-  const { pairCode } = await send(session).catch((e) => {
-    // Purna has this round already: it arrived, and the answer got lost on the way back. Whatever page it's on, nobody has the
-    // key to it, so the round starts another one, under a number of its own.
-    if (e instanceof ApiError && e.code === "duplicate_id") return send({ ...session, sessionId: `s_${newDeviceId()}` });
+  const { device, key } = makingOf(session.sessionId);
+  const send = (s: SessionJson) => api<{ pairCode?: string; linked?: boolean }>("/sessions", { method: "POST", body: { deviceId: device, session: s } });
+  const { pairCode: code, linked } = await send(session).catch((e) => {
+    // The round is on some page already: it arrived, and the answer got lost on the way back. So it starts this one under a number of
+    // its own, the same one however often that's tried.
+    if (e instanceof ApiError && e.code === "duplicate_id") return send({ ...session, sessionId: `s_${device}` });
     throw e;
   });
-  const made = await api<{ familyKey: string; patient: { name: string } }>("/pair", { method: "POST", body: { code: pairCode, name } });
+  if (linked) {
+    // This page was made the last time, and only that answer got lost.
+    const me = await api<Me>("/me", { auth: key }).catch((e) => { if (e instanceof ApiError && e.status === 401) return null; throw e; });
+    if (me) return { key, name: me.patient.name };
+    // Made by a server from before 25 December 2026, which chose a key of its own. Nobody will ever have it, so this begins again.
+    isMade(session.sessionId);
+    return newPage(session, name);
+  }
+  const made = await api<{ familyKey: string; patient: { name: string } }>("/pair", { method: "POST", body: { code, name, key } });
   return { key: made.familyKey, name: made.patient.name };
 }
 /** Makes a family page here: its key stays in this browser. So when the browser won't keep it, or another page was opened here
  *  while this one was being made, this tab holds it, and /family asks what to do. */
 export async function makePage(session: SessionJson, name: string): Promise<{ key: string; name: string }> {
-  const before = getKey(), made = await newPage(session, name);
-  if (getKey() !== before || !setKey(made.key)) holdInvite(made.key);
+  const before = getKey(), made = await newPage(session, name), now = getKey();
+  if (now !== made.key && (now !== before || !setKey(made.key))) holdInvite(made.key);      // another window may have made the very same one meanwhile
+  isMade(session.sessionId);
   return made;
 }
-/** Adds a round to the page this key opens. Doing it twice is harmless: the page keeps the first. */
-export const addRound = (session: SessionJson, auth: string | null = getKey()) => api("/me/import", { method: "POST", auth, body: { session } });
+/** Adds a round to the page this key opens. Doing it twice is harmless: the page keeps the first. What time this device thinks it is goes
+ *  along, because its clock may be hours off, and the server has to know what came first, the round or the therapist's choice. */
+export const addRound = (session: SessionJson, auth: string | null = getKey()) => api("/me/import", { method: "POST", auth, body: { session, now: new Date().toISOString() } });
 
 /** Whether trying again later could work: no connection, too many at once, or trouble at Purna's end. */
 export const isAway = (e: unknown) => e instanceof ApiError && (e.status === 0 || e.status === 429 || e.status >= 500);
@@ -77,7 +95,7 @@ export function keepUnsent(sessions: SessionJson[], name: string, auth: string |
   // A newer copy takes the old one's place: it has the answer to how it felt.
   const have = readUnsent().filter((u) => !sessions.some((s) => s.sessionId === u.session.sessionId));
   for (const s of sessions) refused.delete(s.sessionId);
-  const add = sessions.map((session) => ({ session, name, ...(auth ? { auth } : {}) }));
+  const add = sessions.map((session) => ({ session, name, ...(auth ? { auth } : {}), ...(held.has(session.sessionId) ? { held: Date.now() } : {}) }));
   return have.length + add.length <= MOST && write([...have, ...add]);
 }
 
@@ -96,10 +114,12 @@ export const sendUnsent = (): Promise<void> => (going ??= run().finally(() => { 
 async function run(): Promise<void> {
   const left = new Set(refused);                                // looked at, and staying
   for (;;) {
-    const u = readUnsent().find((x) => !left.has(x.session.sessionId) && !held.has(x.session.sessionId));
+    const u = readUnsent().find((x) => !left.has(x.session.sessionId) && !isHeld(x));
     if (!u) return;
     const id = u.session.sessionId;
-    if (Date.now() - Date.parse(u.session.startedAt) > OLD) { write(readUnsent().filter((x) => x.session.sessionId !== id)); continue; }
+    // One from before there was a Purna isn't old: its device's clock was wrong when it was played, and may have been set right since.
+    const at = Date.parse(u.session.startedAt);
+    if (at > FIRST_ROUNDS && Date.now() - at > OLD) { write(readUnsent().filter((x) => x.session.sessionId !== id)); continue; }
     const gone = () => write(readUnsent().filter((x) => x.session.sessionId !== id));
     try {
       if (u.auth) await addRound(u.session, u.auth);
@@ -116,22 +136,24 @@ async function run(): Promise<void> {
       refused.add(id);
       left.add(id);
       // A key the server doesn't know can be the server's own mistake, so the round stays, until somebody forgets the page.
-      if (!(e instanceof ApiError && e.status === 401)) gone();  // anything else will never go
+      if (e instanceof ApiError && e.status === 401) window.dispatchEvent(new Event(TOLD)); else gone();       // anything else will never go
     }
   }
 }
 
-/** How many rounds wait on this device. While a page of Purna is open, they go out as soon as they can. */
+/** How many rounds wait on this device. While a page of Purna is open, they go out as soon as they can. Whoever asks is drawn again
+ *  whenever something about them is different: also when there are as many as before, and when another window sent them. */
 export function useUnsent(): number {
-  const [n, setN] = useState(() => readUnsent().length);
+  const [now, look] = useReducer(() => ({ n: readUnsent().length }), null, () => ({ n: readUnsent().length }));
   useEffect(() => {
-    const count = () => setN(readUnsent().length), go = () => { if (document.visibilityState === "visible" && readUnsent().length) void sendUnsent(); };
+    const go = () => { if (document.visibilityState === "visible" && readUnsent().length) void sendUnsent(); }, there = (e: StorageEvent) => { if (e.key === KEY || e.key === null) look(); };
     go();
     const id = window.setInterval(go, 60_000);
-    window.addEventListener(TOLD, count);
+    window.addEventListener(TOLD, look);
+    window.addEventListener("storage", there);
     window.addEventListener("online", go);
     document.addEventListener("visibilitychange", go);
-    return () => { window.clearInterval(id); window.removeEventListener(TOLD, count); window.removeEventListener("online", go); document.removeEventListener("visibilitychange", go); };
+    return () => { window.clearInterval(id); window.removeEventListener(TOLD, look); window.removeEventListener("storage", there); window.removeEventListener("online", go); document.removeEventListener("visibilitychange", go); };
   }, []);
-  return n;
+  return now.n;
 }

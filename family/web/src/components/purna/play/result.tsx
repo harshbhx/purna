@@ -15,6 +15,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { RoundFlower } from "@/components/brand/round-flower";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { useSteady } from "@/hooks/use-steady";
 import { SITE } from "@/lib/facts";
 import { flowerOf } from "@/lib/flower";
 import { fmtDate, fmtWhen } from "@/lib/format";
@@ -38,7 +39,7 @@ import { DayFlowers } from "./day-flowers";
 import { NextOne } from "./next-one";
 import { OnPage, SaveCard } from "./save-card";
 
-export function Result({ session, comfort, step, lang, known, saved, amount = amountFor(), calm, onAgain, things, checkBefore, table, replay, missed, note, onTried, onSee, onKept, older = false, due = false, went, done = false }: {
+export function Result({ session, comfort, step, lang, known, saved, amount = amountFor(), calm, onAgain, things, checkBefore, table, replay, missed, note, onTried, onSee, onKept, older = false, due = false, went, done = false, trial = false }: {
   session: SessionJson; comfort: Comfort | null; step: "more" | "fewer" | null; lang: Lang;
   /** The name on the family page this device has, and the rounds saved there. */
   known?: string; saved?: SessionCard[]; /** How much is suggested, and by whom. */ amount?: ReturnType<typeof amountFor>; calm: boolean; /** `over`: the sitting had come to its end, so this begins another one. */ onAgain: (over: boolean) => void;
@@ -62,8 +63,10 @@ export function Result({ session, comfort, step, lang, known, saved, amount = am
   went?: string;
   /** "That's enough for today" was pressed before this page came, so it's the end already. */
   done?: boolean;
+  /** With Feel neglect on it was somebody trying what it's like, so there's nothing to keep, and nothing for a therapist to see. */
+  trial?: boolean;
 }) {
-  const t = PLAY[lang], n = session.near, right = session.settings.side === "R";
+  const t = PLAY[lang], n = session.near, right = session.settings.side === "R", steady = useSteady();
   const simple = session.settings.feedback === "simple", petals = flowerOf(session), sentence = sentenceOf(t, session);
   // Nothing found has no flower to keep or send.
   const none = n.leftHits + n.rightHits === 0;
@@ -73,7 +76,7 @@ export function Result({ session, comfort, step, lang, known, saved, amount = am
   // On its way. Only once that has been tried is it known whether it has to wait here, or that their page doesn't open, or won't have it.
   const [looked, setLooked] = useState(false), shut = waits && isShut(session.sessionId), not = there && looked && whereIs(session.sessionId) === "refused";
   useEffect(() => { let on = true; void sendUnsent().then(() => { if (on) setLooked(true); }); return () => { on = false; }; }, []);
-  const [toKeep] = useState(() => { const before = unsaved(!!known).filter((s) => s.sessionId !== session.sessionId); return !there && worthKeeping(session, !!known) ? [session, ...before] : before; });
+  const [toKeep] = useState(() => { if (trial) return []; const before = unsaved(!!known).filter((s) => s.sessionId !== session.sessionId); return !there && worthKeeping(session, !!known) ? [session, ...before] : before; });
   const [keep, ...also] = toKeep;
   const [kept, setKept] = useState(false), [trying, setTrying] = useState(false), [enough, setEnough] = useState(done);
   const tried = () => { setTrying(true); onTried(keep); if (also.length) onSee(also[0]); };
@@ -82,7 +85,7 @@ export function Result({ session, comfort, step, lang, known, saved, amount = am
   const minutes = amount.days ? t.minutesSet(day.minutes, amount.minutes, amount.days) : t.minutes(day.minutes);
   /** Somebody a therapist has just started with: their page is made on the therapist's own, not as a page of this device, and what's
    *  left of today, or tomorrow, isn't settled here. */
-  const [fresh, setFresh] = useState(newcomer);
+  const [fresh, setFresh] = useState(() => (trial ? null : newcomer()));
   /** The one thing to do now. `room`: that's another round, because today has room for one, and it isn't their first day. */
   const rests = day.minutes >= amount.minutes || enough || comfort === "tired", room = !rests && !day.first && checkBefore === undefined && (there || kept);
   const now = fresh ? "list" : keep && !kept && !trying ? "keep" : comfort === "dizzy" ? "rest" : trying || due || older || room || (!there && !keep && !rests) ? "again" : "when";
@@ -94,7 +97,7 @@ export function Result({ session, comfort, step, lang, known, saved, amount = am
   const [sent, setSent] = useState(false);
   const share = async () => { setSent((await shareFlower(petals, sentence, fmtDate(session.startedAt, { weekday: "long", day: "numeric", month: "long" }, lang), STRINGS[lang].round.notTest, `${t.shareLine(name ?? null)}\n${SITE}/play`)) === "saved"); };
   return (
-    <div id="play-result" data-now={now} className="flex flex-col gap-16 md:gap-24">
+    <div id="play-result" data-now={now} className={cn("flex flex-col gap-16 md:gap-24", !steady && "pointer-events-none")}>
       <section aria-labelledby="result-h" className="grid items-center gap-x-16 gap-y-6 lg:grid-cols-[1.08fr_1fr] lg:gap-y-7">
         <div className="flex flex-col items-center gap-4 lg:gap-6">
         <RoundFlower petals={petals} left={[n.leftHits, n.leftTotal]} right={[n.rightHits, n.rightTotal]} label={sentence} blooms={!calm}
@@ -102,7 +105,8 @@ export function Result({ session, comfort, step, lang, known, saved, amount = am
         {/* What a petal is, until they've seen a few. */}
         {all.length < 4 && <p id="petals-say" className="m-0 max-w-[34ch] text-center text-[17px] leading-snug text-balance text-night-muted lg:max-w-none">{t.petals}{petals.some((p) => !p.found) && ` ${t.dashed}`}</p>}
         </div>
-        <div className="flex flex-col items-start gap-5">
+        {/* min-w-0: a name of forty letters in one word is broken inside the column, and doesn't make it wider than a phone. */}
+        <div className="flex min-w-0 flex-col items-start gap-5">
           <h1 id="result-h" tabIndex={-1} className="display m-0 text-[clamp(34px,4.1vw,56px)] leading-[1.05] text-balance outline-none">
             {simple ? <span id="play-simple">{sentence}</span> : sentence}
           </h1>
@@ -157,7 +161,7 @@ export function Result({ session, comfort, step, lang, known, saved, amount = am
         </details>
         <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-4">
           <p className="m-0 max-w-[60ch] text-[16px] text-night-muted">{STRINGS[lang].notDiagnosis}</p>
-          {!fresh && <Button id="play-doctor" variant="night" asChild><a href="/doctor#played"><Stethoscope />{t.therapist}</a></Button>}
+          {!fresh && !trial && <Button id="play-doctor" variant="night" asChild><a href="/doctor#played"><Stethoscope />{t.therapist}</a></Button>}
         </div>
       </section>
     </div>

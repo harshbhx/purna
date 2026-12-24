@@ -69,7 +69,7 @@ describe("the page itself", () => {
   });
 
   /** Not pages of the site's own, or made by others: PDFs to print, the sheets to print (/paper), and the saved version from the hackathon. */
-  const besides = /^\/(print\/[a-z-]+\.pdf|paper|hackathon)$/, files = new Set([...PAGES.map((p) => p.path), ...pages.map((p) => p.path)]);
+  const besides = /^\/((print|logos\/paper)\/[a-z-]+\.pdf|paper|hackathon)$/, files = new Set([...PAGES.map((p) => p.path), ...pages.map((p) => p.path)]);
   it.each(["/guides", "/docs", ...pages.map((p) => p.path)])("%s: every link leads somewhere", (path) => {
     for (const a of drawn.get(path)!.querySelectorAll("main a[href]")) {
       const href = a.getAttribute("href")!;

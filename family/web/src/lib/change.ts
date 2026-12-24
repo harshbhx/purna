@@ -77,7 +77,7 @@ export function trendOf(points: Point[]): Trend {
 const LATELY = 3, USUAL = 12, USUAL_NEEDED = 5, LOWER = 1 / 6;
 /** Chance alone gets there less than 1 time in 50. Stricter than CLEAR, because nothing here waits for a second day to agree. */
 const RARE = 2.1;
-/** Whether the last three days came out lower than the twelve before, more than chance would make them. Every one of them is
+/** Whether the last three days came out lower than the ones before them (at least five, up to twelve), more than chance would make them. Every one of them is
  *  compared with every one before of its kind, and all that counts is which was lower (Mann and Whitney, 1947, corrected for ties). */
 export function lowerLately(points: Point[]): boolean {
   const all = perDay(points), days = [...new Set(all.map((d) => d.day))], from = days[days.length - LATELY], start = days[Math.max(0, days.length - LATELY - USUAL)];
@@ -141,6 +141,9 @@ export interface Change {
   level: string | null; now: string; mixed: boolean; how: string;
   /** How many of the rounds were played like the newest one, itself included. */
   like: number;
+  /** Some rounds were for the other side: the side was put right on the way, or changed. They aren't counted, so "the first" are the
+   *  first ones for this side, and whoever says so says that too. */
+  turned: boolean;
 }
 /** Whether its first and its last rounds may stand side by side. Right after a new level or another device there are too few like the
  *  newest one, and then its numbers would set two different tasks against each other. */
@@ -161,6 +164,19 @@ const onTheirSide = (all: SessionCard[]) => { const newestFirst = practiceOf(all
 /** The rounds the start can be compared with now by: those on that side, without the ones that were stopped straight away. */
 export const compared = (all: SessionCard[]) => onTheirSide(all).filter((c) => !stoppedAtOnce(c));
 
+/** What it takes to say that more is missed on one side than on the other: so many rounds, of the last so many, a share of the side, and a
+ *  number of things. */
+export const LEAN = { need: 3, recent: 5, share: 0.15, more: 3 } as const;
+/** The side they miss more on, where the rounds are for the other one, or null. The wrong side may be set then, and the bell rings from the
+ *  one they notice. The therapist's page says so by the same rule (lib/findings.ts, "opposite"). In any order in. */
+export function missedOther(all: SessionCard[]): "L" | "R" | null {
+  const rounds = compared(all).slice(0, LEAN.recent), here = patientSide(rounds), there = here === "L" ? "R" : "L";
+  if (rounds.length < LEAN.need) return null;
+  const missed = (side: "L" | "R") => { const of = rounds.reduce((n, c) => n + (side === "R" ? c.rightTotal : c.leftTotal), 0), gone = of - rounds.reduce((n, c) => n + (side === "R" ? c.rightHits : c.leftHits), 0); return { gone, share: gone / Math.max(1, of) }; };
+  const a = missed(here), b = missed(there);
+  return b.share - a.share >= LEAN.share && b.gone - a.gone >= LEAN.more ? there : null;
+}
+
 /** Is more being found on the side they miss than at the start? In any order in; checks are left out. Null before there are
  *  enough rounds on that side. */
 export function changeOf(all: SessionCard[]): Change | null {
@@ -174,7 +190,7 @@ export function changeOf(all: SessionCard[]): Change | null {
     const sum = (cs: SessionCard[]) => cs.reduce<[number, number]>((x, c) => [x[0] + count[by](c), x[1] + of(c)], [0, 0]), first = sum(a), last = sum(b);
     return { by, k, first, last, from: first[0] / Math.max(1, first[1]), to: last[0] / Math.max(1, last[1]), rounds: { first: a.map((c) => c.id), last: b.map((c) => c.id) } };
   };
-  const { pairs, up, down, days, z } = trendOf(here.filter((c) => share.found(c) !== null).map((c) => ({ at: c.startedAt, kind: now, value: share.found(c)! }))), quiet = { pairs, up, down, days, now, mixed, like: here.length };
+  const { pairs, up, down, days, z } = trendOf(here.filter((c) => share.found(c) !== null).map((c) => ({ at: c.startedAt, kind: now, value: share.found(c)! }))), turned = practiceOf(all).some((c) => (c.side ?? "L") !== side), quiet = { pairs, up, down, days, now, mixed, like: here.length, turned };
 
   // Every round there was, or the sentence isn't so.
   if (onTheirSide(all).every((c) => (share.found(c) ?? 1) >= 0.995)) return { is: "all", side, ...numbers(endsOf(rounds), "found"), ...quiet, level: mixed ? null : now, how: "" };
@@ -190,7 +206,7 @@ export function changeOf(all: SessionCard[]): Change | null {
   // as before, it isn't a step back.)
   for (const [by, from] of [["found", here], ["found", rounds], ["alone", rounds]] as const) {
     const c = clearChange(from, (x) => x, share[by], by === "found" ? wayOf : waitOf, stands(by));
-    if (c && (from === here ? c.way < 0 : by === "found" || c.way > 0)) return { is: c.way > 0 ? "more" : "less", side, ...numbers(c, by), pairs: c.pairs, up: c.up, down: c.down, days: c.days, level: c.first[0].preset, now, mixed, how: how(c.first[0]), like: here.length };
+    if (c && (from === here ? c.way < 0 : by === "found" || c.way > 0)) return { is: c.way > 0 ? "more" : "less", side, ...numbers(c, by), pairs: c.pairs, up: c.up, down: c.down, days: c.days, level: c.first[0].preset, now, mixed, how: how(c.first[0]), like: here.length, turned };
   }
   // Nothing clear. Its numbers come from the rounds like the newest one or, while there are too few of those, from all of them.
   const fair = here.length >= ENOUGH;
@@ -213,9 +229,9 @@ export function answer(all: SessionJson[]): { line: string; why: string } {
     return { line: whole ? "Last time: found everything, on both sides." : `Last time: found ${n.leftHits} of ${n.leftTotal} on the left and ${n.rightHits} of ${n.rightTotal} on the right.`, why: soFar(cards) };
   }
   const side = c.side === "R" ? "right" : "left", pct = (v: number) => `${Math.round(v * 100)}%`, at = c.how && ` ${c.how}`;
-  const were = `${pct(c.from)} in the first ${c.k} rounds, ${pct(c.to)} in the last ${c.k}.`;
-  if (c.is === "all") return { line: `Finding everything on the ${side}, from the first round to the last.`, why: "Scores at the top can’t show change. A harder level can." };
-  const alike = !c.mixed || !isFair(c) ? "" : c.level && c.level !== c.now ? ` The latest round was at ${titleCase(c.now)}, and only rounds played the same way are compared.` : " Only rounds played the same way are compared.";
+  const were = `${pct(c.from)} in the first ${c.k} rounds${c.turned ? " for that side" : ""}, ${pct(c.to)} in the last ${c.k}.`, turned = c.turned ? " Rounds for the other side aren’t counted here." : "";
+  if (c.is === "all") return { line: `Finding everything on the ${side}, ${c.turned ? "in every round for that side" : "from the first round to the last"}.`, why: `Scores at the top can’t show change. A harder level can.${turned}` };
+  const alike = (!c.mixed || !isFair(c) ? "" : c.level && c.level !== c.now ? ` The latest round was at ${titleCase(c.now)}, and only rounds played the same way are compared.` : " Only rounds played the same way are compared.") + turned;
   if (c.is === "same") {
     const why = !isFair(c) ? `Only rounds played the same way are compared, and there are fewer than ${ENOUGH} like the latest one yet.`
       : c.days === 1 ? "These rounds are all from one day, and Purna compares one day with another."

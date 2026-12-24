@@ -13,6 +13,9 @@ export interface PlayText {
   /** The dock that changes what's on the table, and the side the round is about: a question for anyone who's there, the
    *  person, whoever helps, or someone only trying it out. `sideB`: for whoever doesn't know. */
   onTable: string; sideH: string; sideB: string; left: string; right: string;
+  /** Beside that question, when their rounds are for one side and more is missed on the other (missedOther in lib/change.ts): `s`, the one
+   *  that's missed more. A side that's new can be a new stroke, so that's said every time. */
+  sideOther: (s: "L" | "R") => string;
   start: string; starting: string; sound: (s: Side) => string; care: string; careLink: string; settings: string;
   /** Before a round the therapist chose, and the way back to the usual one. `eased`: they chose every round, and this one has been made
    *  easier because of how the last day felt. */
@@ -28,7 +31,7 @@ export interface PlayText {
   bell: (s: Side) => string; bellAhead: string; light: (s: Side) => string;
   /** Turning the view with the head, through the camera: the switch, what it does, and what's happening. `first`: the round's
    *  opening line when the head turns the view. */
-  head: { turn: string; about: string; starting: string; finding: string; on: string; lost: string; denied: string; missing: string; failed: string; first: string; firstOther: string };
+  head: { turn: string; about: string; starting: string; finding: string; on: string; lost: string; dark: string; denied: string; asked: string; missing: string; busy: string; inside: string; failed: string; first: string; firstOther: string };
   /** The warm-up (lib/follow), where somebody has switched it on. `rule`: all there is to know. `go`: once, after the first one they
    *  touched, so that they follow it to the end. `off`: after it made them dizzy. Nothing here says which way things float. */
   follow: { table: string; first: string; rule: string; go: string; done: string; stop: string; off: string };
@@ -55,8 +58,9 @@ export interface PlayText {
   saveH: string; saveRound: string; saveB: string; saveName: string; keep: string; saveNameEx: string; save: string; saving: string; saveTo: (name: string) => string; saved: (name: string) => string; kept: (name: string) => string; open: string; saveFail: string;
   /** The page on this device didn't open: the server doesn't know its key. Then the same again, on the button. */
   shut: string; retry: string;
-  /** The switch that keeps the page on this device, what that means, and what to say when this browser keeps nothing. */
-  only: string; onlyB: string; onlyNo: string;
+  /** The switch that keeps the page on this device, what that means (and in Safari, how long it keeps it), and what to say when this browser
+   *  keeps nothing. */
+  only: string; onlyB: string; onlySafari: string; onlyNo: string;
   /** What Save does, and on what condition, for as long as pressing it would send anything. `goesMore`: the link to the privacy page. */
   goes: string; goesMore: string;
   /** Rounds of this visit that nobody has saved: on the first screen, and over the card that saves them when the newest one has

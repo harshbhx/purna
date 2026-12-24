@@ -11,6 +11,11 @@ export const inHeadset = (ua: string = typeof navigator !== "undefined" ? naviga
 export function onPhone(ua: string = typeof navigator !== "undefined" ? navigator.userAgent : ""): boolean {
   return /Android.*Mobile/.test(ua) && !WORN.test(ua);
 }
+/** Any phone, also one that has nothing of this: no iPhone's browser has WebXR. */
+export const inPocket = (ua: string = typeof navigator !== "undefined" ? navigator.userAgent : ""): boolean => onPhone(ua) || /iPhone|iPod/.test(ua);
+/** An Android phone's browser that has no WebXR at all, where the same phone's Chrome may well open the camera: Firefox, and the one inside
+ *  another app (WhatsApp, Instagram). Android writes "wv" into the name of each of those. */
+export const tryChrome = (ua: string = typeof navigator !== "undefined" ? navigator.userAgent : ""): boolean => onPhone(ua) && (/; wv\)/.test(ua) || !(navigator as { xr?: unknown }).xr);
 /** A phone or a tablet, for all we know: worth asking whether the page may lie over its camera's picture. A headset can say yes
  *  to that as well (Meta's may), and hang the page in the room, in front of the table. */
 export const mayBeHeld = (ua: string = typeof navigator !== "undefined" ? navigator.userAgent : ""): boolean => /Android/.test(ua) && !WORN.test(ua);

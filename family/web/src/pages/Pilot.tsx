@@ -32,7 +32,7 @@ export function Pilot() {
   return (
     <SiteFrame english plain>
       <div ref={page} className={`${PAPER} ${WHOLE}`}>
-        <PageHead h="Can people with neglect use Purna safely at home?" className="!text-[clamp(44px,5.6vw,80px)] max-w-[14ch]"
+        <PageHead h="Can people with neglect use Purna safely at home?" className="!text-[clamp(44px,min(5.6vw,10.5vh),80px)] max-w-[14ch]"
           lede="After a stroke, many people stop noticing one side. It’s called neglect, and Purna is practice for it. The first pilot asks one thing: can they use it safely and comfortably at home, with their family beside them? It doesn’t ask whether Purna treats anything."
           picture={<div className="aspect-square overflow-clip rounded-3xl md:rounded-[48px] print:hidden"><Still src="story/table-s" alt="A table seen from above. A person sits at it, and someone from the family sits next to them." width={1400} height={1400} eager className="scale-[1.3]" /></div>}>
           <Button asChild size="xl" className="print:hidden"><a href="/print/pilot-for-the-doctor.pdf">Print it on one page</a></Button>

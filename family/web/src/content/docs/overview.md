@@ -47,7 +47,7 @@ Clay lamps, daisies, teacups, apples or biscuits. You choose, and you can change
 
 ### Only the left side?
 
-No. Left is the usual setting because it's more common. For the right side, choose it under "Which side gets missed?" before you start, or let the therapist set it for the next round. The bell, the light and the results all turn around.
+No. Left is the usual setting because it's more common. For the right side, choose it under "Which side gets missed?" before you start, or let the therapist set it for the next round. The bell, the light and the results all turn around. If a few rounds in a row miss more on the other side than on the one you chose, Purna asks you again before the next one.
 
 ### Do they have to read or talk?
 

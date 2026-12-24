@@ -206,6 +206,7 @@ test("the therapists page links to an example clinic that works without any link
 
 test("nobody's page runs off its sides, from a small phone to a wide screen", async ({ page, isMobile }) => {
   test.skip(isMobile, "one run is enough: the sizes are set here");
+  test.setTimeout(90_000);                                        // twenty pages
   for (const width of [360, 834, 1100, 1440, 1600]) {
     await page.setViewportSize({ width, height: 900 });
     for (const id of ["papa", "rosa", "tom", "jean"]) {

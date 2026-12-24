@@ -31,6 +31,10 @@ describe("validateSession", () => {
     expect(s.startedAt).toBe("2031-01-01T09:00:00.000Z");                         // what was handed in stays as it was
     expect([fresh()].map(validateSession)[0].startedAt).toBe(fresh().startedAt);
   });
+  it("and so is one from a clock that began again at 1970, or at the year the tablet was made: nobody played before there was a Purna", () => {
+    for (const startedAt of ["1970-01-01T00:04:00.000Z", "2015-02-07T10:00:00.000Z", "2026-10-31T23:59:59.000Z"]) expect(Math.abs(Date.parse(validateSession({ ...fresh(), startedAt }).startedAt) - Date.now()), startedAt).toBeLessThan(5000);
+    expect(validateSession({ ...fresh(), startedAt: "2026-11-20T04:00:00.000Z" }).startedAt).toBe("2026-11-20T04:00:00.000Z");
+  });
 
   it("accepts nulls where the schema allows them", () => {
     const s = fresh();

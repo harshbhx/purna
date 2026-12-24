@@ -23,7 +23,7 @@ function serve(links: Record<string, Link>) {
     if (!d) return json({ error: { code: "unauthorized", message: "This link isn’t right. Ask the family to send it again." } }, 401);
     if (d.stopped) return json({ error: { code: "expired", message: "This link has stopped working. The family can let it work again on their page, under Therapist, or send you a new one." } }, 410);
     if (url.endsWith("/doctor/plan")) { d.plan = method === "DELETE" ? null : { ...body, setAt: "2026-12-03T10:00:00.000Z" }; return json({ plan: d.plan, standing: null }, method === "DELETE" ? 200 : 201); }
-    if (url.endsWith("/doctor/notes")) { d.notes = [{ id: `n${calls.length}`, text: body.text, createdAt: new Date().toISOString(), mine: true }, ...(d.notes ?? [])]; return json({ id: "n", createdAt: new Date().toISOString() }, 201); }
+    if (url.endsWith("/doctor/notes")) { d.notes = [{ id: `n${calls.length}`, text: body.text, createdAt: new Date().toISOString(), mine: true }, ...(d.notes ?? [])]; return json({ id: d.notes[0].id, createdAt: d.notes[0].createdAt }, 201); }
     if (method === "DELETE") { const id = url.split("/").pop(); d.notes = d.notes?.filter((n) => n.id !== id); return new Response(null, { status: 204 }); }
     return json({ patient: { name: d.name ?? "Papa" }, expiresAt: d.expiresAt ?? inDays(6), sessions: d.sessions ?? demo, total: d.total, notes: d.notes ?? [], plan: d.plan ?? null, noticed: d.noticed });
   });
@@ -362,6 +362,21 @@ describe("the list of people", () => {
   });
 });
 
+describe("Back, with something open over the page", () => {
+  it("closes it with the page it was asked on", async () => {
+    vi.stubGlobal("fetch", async () => new Response(JSON.stringify(clinicJson), { status: 200 }));
+    wide();
+    at("#demo/jean");
+    render(<Doctor />);
+    await page("Nana Jean");
+    fireEvent.click(screen.getByRole("button", { name: "Rename or remove Nana Jean" }));
+    expect(screen.getByRole("dialog").textContent).toContain("Nana Jean");
+    act(() => { at("#demo/papa"); window.dispatchEvent(new PopStateEvent("popstate")); });
+    await page("Papa");
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+});
+
 describe("the example clinic", () => {
   let calls: string[];
   beforeEach(() => { calls = []; vi.stubGlobal("fetch", async (url: string) => { calls.push(url); return new Response(JSON.stringify(clinicJson), { status: 200 }); }); });
@@ -372,7 +387,7 @@ describe("the example clinic", () => {
     expect(heading()).toBe("Example clinic");
     await screen.findByRole("button", { name: /^Papa/ });
     // An open reason comes first. Aunt Rosa's has been dealt with: her therapist has written since.
-    expect(Array.from(document.querySelectorAll(".cp-signal")).map((s) => s.textContent)).toEqual(["No round for 6 days", "Link stops in 2 days", "Felt dizzy last timeNote sent yesterday", "Found 5 of 6 on the left last time"]);
+    expect(Array.from(document.querySelectorAll(".cp-signal")).map((s) => s.textContent)).toEqual(["No round saved for 6 days", "Link stops in 2 days", "Felt dizzy last timeNote sent yesterday", "Found 5 of 6 on the left last time"]);
     expect(text("today")).toMatch(/^2 of 4 have an open reason to look today\. Four simulated players, not real people/);
     expect(calls).toEqual(["/demo/clinic.json"]);
     expect(localStorage.getItem("purna.clinic")).toBeNull();
@@ -388,7 +403,7 @@ describe("the example clinic", () => {
     await page("Aunt Rosa");
     expect(text("demo-banner")).toBe("An example: rounds by a simulated player, not a real person. Nothing you do here is saved.");
     // Her therapist set the next round after she felt dizzy.
-    expect(text("next-step")).toMatch(/^Set by you on .+: Easy, /);
+    expect(text("next-step")).toMatch(/^Set on .+: Easy, /);
     const form = within(document.getElementById("plan-form")!);
     expect(form.getByText(/In the last sound check they placed 3 of 3 bells on the left and 1 of 3 on the right, and heard 2 on the wrong side\. It suggests beam only\./)).toBeTruthy();
     fireEvent.click(form.getByRole("radio", { name: "Standard" }));

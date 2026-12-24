@@ -6,6 +6,8 @@ import type { Comfort } from "../../../../Assets/Scripts/Core/PurnaTypes";
 
 /** The round, or the warm-up before it, felt like one of these. */
 export const feltLike = (s: SessionJson, ...how: Comfort[]): boolean => how.some((c) => s.comfort === c || s.drift?.felt === c);
+/** What made them dizzy, the last time something did: "round", or the "warm-up" before one; and which round that was. Newest first in. */
+export const dizzyBy = (newestFirst: SessionJson[]): { was: "round" | "warm-up"; s: SessionJson } | null => { const s = newestFirst.find((x) => feltLike(x, "dizzy")); return s ? { s, was: s.comfort === "dizzy" ? "round" : "warm-up" } : null; };
 
 /** `once`: what they chose for the next round, while it waits. `every`: what they chose for every round. `rounds`: newest first. */
 export function nextOf(once: Plan | null, every: Plan | null, rounds: SessionJson[], now = Date.now()): { plan: Plan | null; standing: Standing | null } {

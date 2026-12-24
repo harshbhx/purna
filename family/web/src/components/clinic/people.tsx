@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { byNeed, callThem, daysPlayed, keyIn, signalOf, type Person, type Signal } from "@/lib/clinic";
+import { inSafari } from "@/lib/home-app";
 import { minuteShort, minuteWords, practised } from "@/lib/practice";
 import { flowerOf } from "@/lib/flower";
 import { applyTheme, useResolvedTheme } from "@/lib/theme";
@@ -104,7 +105,7 @@ export function Rail({ people, at, example, onOpen, onAll, onEdit, onNew, onAdd,
 /** What this list is, and the way out of it. */
 export function Kept({ people, onForgetAll }: { people: Listed[]; onForgetAll: () => void }) {
   const waiting = people.filter((w) => w.person.theirs).length;
-  return <><p className="m-0">Links and names are kept in this browser only. Rounds are fetched when you open this page, and never kept.</p>{waiting > 0 && <p className="m-0 mt-2 font-semibold text-foreground">{waiting === 1 ? "One family hasn’t" : `${waiting} families haven’t`} got {waiting === 1 ? "its" : "their"} page yet. Forgetting everyone throws the only key to it away.</p>}<Button variant="link" className="mt-1 h-auto min-h-9 px-0 text-left text-[15px] whitespace-normal" onClick={onForgetAll}>Forget everyone on this device</Button></>;
+  return <><p className="m-0">Links and names are kept in this browser only. Rounds are fetched when you open this page, and never kept.{inSafari() && " Safari clears the list after seven days without a visit, so keep the messages the links came in."}</p>{waiting > 0 && <p className="m-0 mt-2 font-semibold text-foreground">{waiting === 1 ? "One family hasn’t" : `${waiting} families haven’t`} got {waiting === 1 ? "its" : "their"} page yet. Forgetting everyone throws the only key to it away.{inSafari() && " So does Safari, after seven days without a visit: let them scan it soon."}</p>}<Button variant="link" className="mt-1 h-auto min-h-9 px-0 text-left text-[15px] whitespace-normal" onClick={onForgetAll}>Forget everyone on this device</Button></>;
 }
 
 export function AddDialog({ open, onClose, onOpen }: { open: boolean; onClose: () => void; onOpen: (key: string) => void }) {

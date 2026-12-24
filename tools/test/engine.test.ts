@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { brokenAgain } from "../../Assets/Scripts/Core/Metrics";
 import { PurnaEngine, makeSessionId } from "../../Assets/Scripts/Core/PurnaEngine";
 import { Item } from "../../Assets/Scripts/Core/PurnaTypes";
 import { LOG_PREFIX, SESSION_SCHEMA, findsAfterHint, foundBeforeHint, logLine, parseLogLine } from "../../Assets/Scripts/Core/Report";
@@ -78,6 +79,17 @@ describe("PurnaEngine phases", () => {
     const r = e.report(ISO, "s_d");
     expect(r.near.events.map((x) => x.r)).toEqual(["lit", "revisit", "chipped", "revisit"]);
     expect(r.near.revisits).toBe(1);                                 // only the found one: a broken one that's pressed again never lit
+  });
+
+  it("takes the same one pressed again at once for one press: a hand that shakes, a double click on everything", () => {
+    const e = new PurnaEngine();
+    e.start(0);
+    const [w, w2] = whole(e.items("near")), c = e.items("near").find((i) => i.kind === "chipped")!;
+    for (const [t, id] of [[1, w.id], [1.3, w.id], [2, w2.id], [2.5, w2.id], [3, c.id], [3.2, c.id], [3.7, c.id], [4.2, c.id]]) e.pinch(t, id, 0);
+    const n = e.report(ISO, "s_d").near;
+    expect(n.events.map((x) => x.r)).toEqual(["lit", "lit", "chipped"]);
+    expect([n.revisits, brokenAgain(n)]).toEqual([0, 0]);
+    expect(e.pinch(9, w.id, 0)).toBe("revisit");                     // and now they've gone back to it
   });
 
   it("hints fire through tick and reach the report", () => {
@@ -224,6 +236,27 @@ describe("found before the first hint (a clinician's suggestion: does the person
     const r = e.report(ISO, "s_hint");
     expect(r.cues.firstHintS).toBeCloseTo(hintAt, 1);
     expect(foundBeforeHint(r)).toEqual({ found: 2, total: 6, side: "L" });
+  });
+
+  it("a lamp lit just as the bell rings is found after it, whatever the hint's time is rounded to", () => {
+    for (const late of [0.001, 0.02, 0.04]) for (const at of [6.06, 6.04, 6.099]) {
+      const e = new PurnaEngine({ seed: 4127, hintDelayS: 6 });
+      e.start(0);
+      const left = whole(e.items("near"), "L");
+      expect(e.tick(at, 0).cue).toBe("hint1");
+      e.pinch(at + late, left[0].id, 20);
+      e.finish(at + 1);
+      const r = e.report(ISO, "s_same_moment"), b = foundBeforeHint(r)!, a = findsAfterHint(r)!;
+      expect([b.found, a.left]).toEqual([0, 1]);
+    }
+    // And one lit just before it isn't.
+    const e = new PurnaEngine({ seed: 4127, hintDelayS: 6 });
+    e.start(0);
+    const left = whole(e.items("near"), "L");
+    e.pinch(5.99, left[0].id, 20);
+    expect(e.tick(12.01, 0).cue).toBe("hint1");
+    e.finish(13);
+    expect(foundBeforeHint(e.report(ISO, "s_just_before"))!.found).toBe(1);
   });
 
   it("with no hint at all, every find on that side counts, and the field is null", () => {

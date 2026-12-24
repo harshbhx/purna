@@ -28,9 +28,9 @@ const ASKED: { q: string; a: ReactNode }[] = [
 export function Partners() {
   return (
     <SiteFrame english plain>
-      <section aria-labelledby="page-h" className="wrap grid items-start gap-x-14 gap-y-14 pt-10 pb-16 md:pt-14 md:pb-24 lg:grid-cols-[0.9fr_1.1fr]">
+      <section aria-labelledby="page-h" className="wrap grid items-start gap-x-14 gap-y-14 pt-10 pb-16 md:pt-[clamp(16px,4vh,56px)] md:pb-24 lg:grid-cols-[0.9fr_1.1fr]">
         <div className="lg:pt-4">
-          <h1 id="page-h" className="display m-0 text-[clamp(46px,5.7vw,82px)] text-balance"><span className="block">Purna is built.</span> <span className="block">Help us find out if it helps.</span></h1>
+          <h1 id="page-h" className="display m-0 text-[clamp(46px,min(5.7vw,11vh),82px)] text-balance"><span className="block">Purna is built.</span> <span className="block">Help us find out if it helps.</span></h1>
           <Lede className="mt-7">{ONE_LINE} It works today, on a tablet or a laptop too. Now it needs <a href="#asks">a clinic, a small grant, and people who know more than we do</a>.</Lede>
           <div className="mt-9 flex flex-wrap items-center gap-3">
             <Button asChild size="xl"><a href="/play">Start a round</a></Button>

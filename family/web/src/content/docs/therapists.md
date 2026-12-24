@@ -93,17 +93,17 @@ Each check is drawn as a row of twenty dots, from the far left of the table to t
 
 ## Your people
 
-Everyone you start with, and every family's link you open, joins **Your people**, a list that only this browser keeps. You don't need an account.
+Everyone you start with, and every family's link you open, joins **Your people**, a list that only this browser keeps. You don't need an account. Safari clears the list after seven days of use without a visit to Purna, so keep the messages the links came in, or use another browser.
 
 **Whoever has an open reason comes first,** the most pressing at the top:
 
 | The list says | It means |
 |---|---|
-| Suddenly missing more on the *other* side too | The last three days of practice came out lower than the twelve before, on the side they usually notice. Call the family today: a sudden change can be a new stroke |
+| Suddenly missing more on the *other* side too | The last three days of practice came out lower than the days before them, on the side they usually notice. Call the family today: a sudden change can be a new stroke |
 | Felt dizzy last time, or tired the last two times | How the round ended |
 | Missing more than usual | The same rule, on the side they miss |
-| Your choice for every round stepped aside | A round made them dizzy, and nobody has set it again |
-| No round for so many days | From five days on |
+| The choice for every round stepped aside | A round made them dizzy, and nobody has set it again |
+| No round saved for so many days | From five days on. You only see rounds that somebody saved, so ask first whether they've practised without saving |
 | Their family hasn't got the page yet | The code is still waiting on your device |
 | Link stops tomorrow | Ask the family to press **One more month** |
 

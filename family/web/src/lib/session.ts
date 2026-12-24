@@ -27,6 +27,7 @@ export function savePlayed(s: SessionJson, replaceFirst: boolean): void {
     const prev = JSON.parse(sessionStorage.getItem(PLAYED_KEY) || "[]") as SessionJson[];
     const rest = replaceFirst && prev[0]?.sessionId === s.sessionId ? prev.slice(1) : prev, saved = readSaved();
     sessionStorage.setItem(PLAYED_KEY, JSON.stringify([s, ...rest].filter((r, i) => i < 9 || !saved.includes(r.sessionId))));
+    window.dispatchEvent(new Event("purna:tab"));                 // written down at once where Android brings it back from (public/theme.js)
   } catch { /* private mode */ }
 }
 

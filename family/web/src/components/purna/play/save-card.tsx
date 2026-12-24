@@ -11,14 +11,16 @@ import { Anew } from "@/components/site/anew";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { api, ApiError, getKey, onDevice, setKey } from "@/lib/api";
+import { api, ApiError, getKey, keepsKey, onDevice, setKey } from "@/lib/api";
 import { forgetHere } from "@/lib/here";
+import { inSafari } from "@/lib/home-app";
+import { wayIn } from "@/lib/invite";
 import { HERE, ownName } from "@/lib/own";
 import type { PlayText } from "@/lib/play-text";
 import { pageHere, type Goes } from "@/lib/in-a-row";
 import { forgetPlayed, markSaved } from "@/lib/session";
 import type { Me, SessionJson } from "@/lib/types";
-import { addRound as addTo, isAway, keepUnsent, letGo, makePage, pageToBe, sendUnsent, useUnsent, whereIs } from "@/lib/unsent";
+import { addRound as addTo, isAway, isShut, keepUnsent, letGo, makePage, pageToBe, sendUnsent, useUnsent, whereIs } from "@/lib/unsent";
 import { cn } from "@/lib/utils";
 
 /** A switch on the yellow card. */
@@ -30,8 +32,8 @@ export function OnPage({ says, waits = false, open, then }: { says: string; wait
   const Icon = waits ? Clock : Check;
   return (
     <div id="save" className="flex w-full flex-wrap items-center gap-x-5">
-      <p id={waits ? "save-kept" : "save-done"} role="status" tabIndex={-1} className="m-0 flex min-h-12 items-center gap-2.5 text-[19px] leading-snug font-semibold outline-none"><Icon className="size-6 shrink-0 text-marigold" aria-hidden="true" strokeWidth={2.6} />{says}</p>
-      {!waits && <a href="/family" className="inline-flex min-h-12 items-center text-[18px] font-semibold">{open}</a>}
+      <p id={waits ? "save-kept" : "save-done"} role="status" tabIndex={-1} className="m-0 flex min-h-12 max-w-full items-center gap-2.5 text-[19px] leading-snug font-semibold outline-none [overflow-wrap:anywhere]"><Icon className="size-6 shrink-0 text-marigold" aria-hidden="true" strokeWidth={2.6} />{says}</p>
+      {!waits && <a href={wayIn()} className="inline-flex min-h-12 items-center text-[18px] font-semibold">{open}</a>}
       {then && <p id="save-next" className="m-0 basis-full text-[17px] leading-snug text-night-muted">{then}</p>}
     </div>
   );
@@ -71,15 +73,18 @@ export function SaveCard({ session, t, h = t.saveH, when, known, also = [], also
   }
   useEffect(() => { if (page.is === "asking") void look().catch(() => {}); /* offline: pressing Save tries again */ }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // The rounds went out while this was still on the screen.
+  // The rounds went out while this was still on the screen. Or their page doesn't open any more, and they'd wait here for good: that's said
+  // now, while whoever played is still here and they can go on another one.
+  const gone = kept !== null && isShut(session.sessionId);
   useEffect(() => {
-    if (kept === null || whereIs(session.sessionId) === "here") return;
+    if (kept === null || (!gone && whereIs(session.sessionId) === "here")) return;
     setKept(null);
+    if (gone) { markSaved(all.map((s) => s.sessionId), false); setPage({ is: "shut", name: "" }); return; }
     if (whereIs(session.sessionId) === "refused") { markSaved(all.map((s) => s.sessionId), false); setFailed("no"); return; }
     if (went.current && !went.current.key) { went.current = { ...went.current, key: pageHere() }; onSaved?.(went.current); }   // their page has been made meanwhile
     if (kept) setSaved(kept);
     else void look().then((n) => setSaved(n ?? ""), () => setSaved(""));
-  }, [kept, waiting]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [kept, waiting, gone]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** They're on a page, or on their way there. The ones left out were somebody else's. */
   function settled() {
@@ -120,8 +125,7 @@ export function SaveCard({ session, t, h = t.saveH, when, known, also = [], also
     // To the page this card speaks of, whatever is opened in another tab while they're on their way.
     const addRound = (s: SessionJson) => addTo(s, to);
     // Closed in front of "Saving…": nobody knows what has arrived, so they wait here and go out again. Twice does no harm.
-    let left = false;
-    const leaving = () => { left = !only && to !== HERE && (page.is !== "none" || !now) && keepUnsent(all, name, to); };
+    const leaving = () => { if (!only && to !== HERE && (page.is !== "none" || !now)) keepUnsent(all, name, to); };
     window.addEventListener("pagehide", leaving);
     try {
       if (coming) { await sendUnsent(); to = getKey(); }           // the page this one belongs on comes first
@@ -139,7 +143,7 @@ export function SaveCard({ session, t, h = t.saveH, when, known, also = [], also
         await addRound(session);
       }
       for (const s of all.slice(1)) await addRound(s);
-      if (left) letGo(all);                      // it wasn't closed after all, only put aside
+      letGo(all);                                // it wasn't closed after all, only put aside; or they waited for a page that's gone
       settled();
       went.current = { key: to, name };
       setSaved(name);
@@ -157,7 +161,7 @@ export function SaveCard({ session, t, h = t.saveH, when, known, also = [], also
   // What Save does is said before anything is typed, and long before anything is sent. (The privacy page opens beside this one: the round
   // is only in this tab until it's saved.)
   const fresh = page.is === "none" && !coming, notice = !stays && <p id="save-goes" className="m-0 text-[16px] leading-snug">{t.goes} <a href="/docs/privacy" target="_blank" rel="noopener" className="font-semibold text-inherit underline underline-offset-3">{t.goesMore}</a></p>;
-  const then = goesOn && went.current?.key === pageHere() ? t.goAlong : undefined;      // a browser that kept no key has nowhere to send the next ones
+  const then = goesOn && keepsKey() && went.current?.key === pageHere() ? t.goAlong : undefined;      // where the browser keeps no key, each round is asked about
   if (saved !== null) return <OnPage says={t.saved(saved)} open={t.open} then={then} />;
   if (kept !== null) return <OnPage says={t.kept(kept)} waits open={t.open} then={then} />;
   if (fresh && !asked) return <div id="save" className="w-full"><Button id="save-open" size="xl" variant="flame" className="max-sm:w-full" onClick={() => ask(true)}>{h}</Button></div>;
@@ -171,7 +175,7 @@ export function SaveCard({ session, t, h = t.saveH, when, known, also = [], also
       <form onSubmit={save} className="flex flex-col gap-3.5">
         {fresh && (
           <>
-            <div aria-live="polite"><p key={String(only)} className="m-0 animate-[fade-in_260ms_ease-out] text-[18px] leading-normal">{only ? t.onlyB : t.saveB}</p></div>
+            <div aria-live="polite"><p key={String(only)} className="m-0 animate-[fade-in_260ms_ease-out] text-[18px] leading-normal">{only ? `${t.onlyB}${inSafari() ? ` ${t.onlySafari}` : ""}` : t.saveB}</p></div>
             {notice}
             <div className="flex flex-col gap-2">
               <Label htmlFor="save-name">{t.saveName}</Label>
@@ -189,7 +193,7 @@ export function SaveCard({ session, t, h = t.saveH, when, known, also = [], also
         {/* Right under the name, so that it's still in view above a phone's keyboard. */}
         <div className="flex flex-wrap gap-3">
           {failed === "part" ? <Anew size="lg" autoFocus /> : (
-            <Button id="save-go" type="submit" size="lg" className="max-sm:w-full" variant={tried ? "outline" : "default"} disabled={busy || page.is === "asking"}>
+            <Button id="save-go" type="submit" size="lg" className="max-sm:w-full [overflow-wrap:anywhere]" variant={tried ? "outline" : "default"} disabled={busy || page.is === "asking"}>
               {busy ? t.saving : coming ? t.saveTo(coming) : page.is === "known" ? t.saveTo(page.name) : page.is === "none" ? t.keep : page.is === "shut" ? t.retry : h}
             </Button>
           )}

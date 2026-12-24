@@ -100,7 +100,7 @@ export function KeepThem({ onNobody, onMade }: { /** They aren't who was expecte
     </section>
   );
   return (
-    <section id="keep-them" aria-labelledby={`${id}-h`} className="on-marigold rounded-[28px] p-5 sm:p-8">
+    <section id="keep-them" aria-labelledby={`${id}-h`} className="on-marigold rounded-[28px] p-5 sm:p-8 [overflow-wrap:anywhere]">
       <form onSubmit={(e) => void make(e)} className="flex max-w-[640px] flex-col gap-5">
         <div><h2 id={`${id}-h`} className="display m-0 text-[clamp(27px,2.6vw,34px)] leading-[1.1]">{who ? `Was this ${who.name}?` : "Make their page"}</h2><p className="m-0 mt-2 text-[17px] leading-normal">{who ? "Then make their page. " : ""}The family gets it with one code, and they join your list.</p></div>
         {!who && <Name id="keep-name" value={name} set={setName} />}
@@ -135,7 +135,7 @@ export function HandOver({ name, familyKey, onDone }: { name: string; familyKey:
   const url = `${location.origin}/join#k=${familyKey}`, words = `${name}’s practice page, with the first round on it. Open it on your phone and keep this message: the link is the way in.`;
   const canShare = typeof navigator !== "undefined" && !!navigator.share;
   return (
-    <section id="hand-over" aria-labelledby="hand-over-h" className="no-print on-marigold rounded-[28px] p-5 sm:p-8">
+    <section id="hand-over" aria-labelledby="hand-over-h" className="no-print on-marigold rounded-[28px] p-5 sm:p-8 [overflow-wrap:anywhere]">
       <div className="grid gap-x-10 gap-y-6 md:grid-cols-[minmax(0,1fr)_minmax(0,250px)] md:items-center">
         <div className="flex flex-col items-start gap-3">
           <h2 id="hand-over-h" tabIndex={-1} className="display m-0 text-[clamp(27px,2.6vw,34px)] leading-[1.1] outline-none">Now give the family {name}’s page</h2>
@@ -151,6 +151,18 @@ export function HandOver({ name, familyKey, onDone }: { name: string; familyKey:
           <p className="m-0 max-w-[56ch] text-[16.5px] leading-normal">It’s the only key to their page, and whoever has it can add to the page or delete it. So wait until it’s open on their phone. Then this device forgets it, and keeps only your own link.</p>
         </div>
       </div>
+    </section>
+  );
+}
+
+/** Just handed over. "They have it" ends the only key there is, and it stands right beside the square, so until this page is closed one
+ *  press too soon can be taken back. */
+export function HandedOver({ name, onAgain }: { name: string; onAgain: () => void }) {
+  useEffect(() => document.getElementById("handed-over-h")?.focus({ preventScroll: true }), []);
+  return (
+    <section id="handed-over" aria-labelledby="handed-over-h" className="no-print on-petal flex flex-wrap items-center justify-between gap-x-8 gap-y-4 rounded-[28px] p-5 sm:p-7">
+      <div className="min-w-0 flex-[1_1_280px]"><h2 id="handed-over-h" tabIndex={-1} className="display m-0 text-[25px] leading-tight outline-none">The family has {name}’s page</h2><p className="m-0 mt-1 text-[17px]">Isn’t it open on their phone yet? Until you close this page, you can show the square once more.</p></div>
+      <Button id="show-again" size="lg" variant="outline" onClick={onAgain}>Show it again</Button>
     </section>
   );
 }

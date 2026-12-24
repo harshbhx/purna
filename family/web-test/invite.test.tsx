@@ -71,7 +71,7 @@ describe("a link on a device without a page", () => {
     go("#k=" + NANI);
     render(<Family />);
     await opened();
-    expect(getKey()).toBeNull();
+    expect(localStorage.getItem("purna.familyKey")).toBeNull();
     expect(document.getElementById("unkept")!.textContent).toBe("This browser won’t remember this page. Before you close it, press “Family”, then “Show the invite”, and send the invite to yourself.");
     await press(tabLink("Family"));
     fireEvent.click(button("Show the invite"));
@@ -257,6 +257,11 @@ describe("the page an invite comes through (/join)", () => {
     join("");
     expect(went).not.toHaveBeenCalled();
     await waitFor(() => expect(document.querySelectorAll("#out h1")[1].textContent).toBe("This invite link is missing its key."));
+  });
+  it("is there at once on a device that reads Purna in another language, and not after two seconds of an empty page", () => {
+    document.documentElement.setAttribute("data-wait", "");                                 // as public/theme.js leaves it
+    join("");
+    expect(document.documentElement.hasAttribute("data-wait")).toBe(false);
   });
 });
 

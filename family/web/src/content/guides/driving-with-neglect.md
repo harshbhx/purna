@@ -32,7 +32,7 @@ Read on 23 December 2026. Rules change, so ask as well.
 
 | Where | What the official page says |
 |---|---|
-| India | [The Motor Vehicles Act](https://indiacode.nic.in/bitstream/123456789/1798/1/A1988-59.pdf) lets the licensing authority take a licence back from anyone whom a disease or disability makes unfit to drive (section 16). We found no set time to wait after a stroke, so it's the doctor's word that counts |
+| India | [The Motor Vehicles Act](https://odishatransport.gov.in/mvach1) lets the licensing authority take a licence back from anyone whom a disease or disability makes unfit to drive (section 16). We found no set time to wait after a stroke, so it's the doctor's word that counts |
 | United Kingdom | [Stop for at least a month](https://www.gov.uk/stroke-and-driving) after any stroke, and start again only when a doctor or another health professional says it's safe. With ["visual inattention"](https://www.gov.uk/guidance/neurological-disorders-assessing-fitness-to-drive), a doctor's word for neglect, you must not drive, and you must tell DVLA |
 | United States | It differs from state to state. In many places it's [dangerous and even illegal](https://nhtsa.gov/node/3351) to drive after a stroke without your doctor's consent. Ask your state's motor vehicle department |
 | European Union | Every country has its own rules, above [a common minimum](https://www.legislation.gov.uk/eudr/2006/126/annex/III/data.pdf): with a serious neurological disease, a licence needs a doctor's opinion behind it. [New common rules](https://eur-lex.europa.eu/eli/dir/2025/2205/oj/eng/pdf), which apply from 26 November 2029, name stroke itself |

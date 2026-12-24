@@ -80,7 +80,7 @@ test("a round on a screen, watched on another: what they find, where they look, 
   await expect(other.locator("#along-flower svg")).toBeVisible();
 
   // The page that plays is closed: that's the end, and nothing was kept, on either side or in between.
-  expect(await other.evaluate(() => [Object.keys(localStorage).filter((k) => k !== "purna.lang"), sessionStorage.length])).toEqual([[], 0]);
+  expect(await other.evaluate(() => [localStorage, sessionStorage].map((kept) => Object.keys(kept).filter((k) => !["purna.lang", "purna.tab"].includes(k))))).toEqual([[], []]);
   expect(calls).toEqual(["POST /api/v1/along", `WS /api/v1/along/${letters}/own`]);
   expect(asked).toEqual([`WS /api/v1/along/${letters}`]);
   expect(problems).toEqual([]);

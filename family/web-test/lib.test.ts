@@ -32,6 +32,8 @@ describe("csv", () => {
   it("says how many on the neglected side were found before the first hint, in two plain cells", () => {
     const s = structuredClone(demo[0]) as (typeof demo)[number];
     s.cues = { ...s.cues, hint1: 1, hint2: 0, firstHintS: 0.5 };
+    // The first find after a hint is marked as one. Here that's the very first.
+    s.near.events = s.near.events.map((e, i) => (i ? e : { ...e, cued: true }));
     const header = CSV_HEADER.indexOf("found_before_hint");
     const row = toCsv([s]).trimEnd().split("\r\n")[1].split(",");
     expect(row[header]).toBe('"0"');
@@ -106,7 +108,7 @@ describe("api client", () => {
     }
   });
 
-  it("gives up on a question that isn't answered, and on a round being saved, which is kept and sent again, but on nothing else it was sending: that may have arrived", async () => {
+  it("gives up on a question that isn't answered, and later on whatever it was sending: that may have arrived, so all of it can be sent again", async () => {
     vi.useFakeTimers();
     const asked: RequestInit[] = [];
     vi.stubGlobal("fetch", (_: string, o: RequestInit) => { asked.push(o); return new Promise((_ok, no) => o.signal?.addEventListener("abort", () => no(new DOMException("aborted", "AbortError")))); });
@@ -120,8 +122,11 @@ describe("api client", () => {
     expect(asked[1].signal!.aborted).toBe(false);
     vi.advanceTimersByTime(200);
     expect(await saving).toBe("offline");
-    void api("/doctor/notes", { method: "POST", body: {} });
-    expect(asked[2].signal).toBeUndefined();
+    const code = api("/pair", { method: "POST", body: {} }).catch((x) => x.code);
+    vi.advanceTimersByTime(59_900);
+    expect(asked[2].signal!.aborted).toBe(false);                    // it's used up the moment it arrives
+    vi.advanceTimersByTime(200);
+    expect(await code).toBe("offline");
     vi.useRealTimers();
   });
 });

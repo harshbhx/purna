@@ -107,6 +107,9 @@ Write down how it's done, and who did it when. In [a test at Yale](https://www.n
 | The page says "Purna for headsets" and has no Start | This browser can't open a headset. Use the one in the table above, inside the headset, and update it. If yours works with a computer, connect it now, and **Start** appears |
 | "The headset asked for permission and didn't get it", or "The headset didn't open. If somebody pressed Block …" | Press **Start** again and choose **Allow**. If it doesn't ask any more, allow this site in the browser's settings |
 | The page was loaded again while you were playing | A headset's browser does that by itself when its memory runs short. The rounds you finished come up once more, so you can press **Save**. The one you were in is lost |
+| On a phone: "The camera didn't open", or nothing opens at all | Press **Play on this screen**. It's the same round. The camera needs Chrome, a yes to its questions, and Google Play Services for AR |
+| On a phone: "Move the phone slowly from side to side" | It finds its way by what its camera sees. Dim light, glass and a bare white table [make that hard](https://developers.google.com/ar/design/environment/definition). Turn on a light, and lay a patterned cloth or a newspaper on the table |
+| On a phone: "This browser can't open the camera" | You're in Firefox, or in the browser inside WhatsApp or Instagram. Open the page in Chrome |
 | You've changed your mind before the first round | Press **Done**, at the near corner of the table |
 | Pressing does nothing at "Where's your table?" | Look down at the table first, until the outline on it is bright. Then press |
 | The lamps float, sink into the table, or stand too far to one side | Press **Move the table**: it's beside **Got it** before the first round, and in every pause. Look at the middle of the table as you press. More light helps |

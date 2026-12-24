@@ -7,6 +7,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { fmtDate } from "@/lib/format";
+import { handOn } from "@/lib/hand-on";
 import { useLang, useT } from "@/lib/i18n";
 import type { Share } from "@/lib/types";
 import { useApp } from "./app";
@@ -60,6 +61,8 @@ function LinkBlock() {
   // What was pressed goes away once a link is there, or once somebody asks for another: the focus goes on to what's new.
   useEffect(() => { if (open) document.getElementById("link-h")?.focus(); }, [open]);
   useEffect(() => { if (another) document.querySelector<HTMLInputElement>("#link input:checked")?.focus(); }, [another]);
+  // A link that's stopped goes with its button: what came of it is what's read next.
+  useEffect(() => { if (msg) handOn("share-msg"); }, [msg]);
   // The one being shown: the one just made or asked for, else the newest this device knows the link of.
   const shown = shares.find((s) => s.id === open && links[s.id]) ?? shares.find((s) => links[s.id]);
 
@@ -155,7 +158,7 @@ function LinkBlock() {
           </ul>
         </div>
       )}
-      <div id="share-msg" className="empty:hidden">{msg && <Alert variant={msg.kind}>{msg.text}</Alert>}</div>
+      <div id="share-msg" tabIndex={-1} className="outline-none empty:hidden">{msg && <Alert variant={msg.kind}>{msg.text}</Alert>}</div>
     </Block>
   );
 }

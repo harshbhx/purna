@@ -142,6 +142,7 @@ describe("a round in the browser", () => {
     await click("comfort-dizzy");
     expect(stage()).toBe("feel");
     expect(document.getElementById("dizzy-advice")!.textContent).toContain("call your local emergency number");
+    expect(document.activeElement!.id).toBe("dizzy-advice");         // the button that was pressed is gone: a screen reader goes on here
     await click("play-see");
     expect(screen.getByRole("alert").textContent).toContain("These can be signs of a stroke");
     expect(document.getElementById("play-again")).toBeNull();
@@ -318,11 +319,33 @@ describe("a round in the browser", () => {
     expect(record().rest).toBeUndefined();
   });
 
-  it("doesn't take a slow start for somebody who left", async () => {
-    const { gone } = clock();
-    await round();
-    await gone(6);
-    expect(document.getElementById("paused")).toBeNull();
+  it("doesn't take a slow start for somebody who left, and not for time to look either", async () => {
+    for (const s of [6, 3600]) {                                                      // a slow phone; the lid closed right after Start
+      const { pass, gone } = clock();
+      await round();
+      await gone(s);
+      expect([stage(), document.getElementById("paused")]).toEqual(["task", null]);
+      await pass(3);
+      await finish();
+      expect(record()).toMatchObject({ durationS: 3, cues: { hint1: 0 }, near: { endedBy: "finish" } });
+      cleanup();
+    }
+  });
+
+  it("waits when they leave between the lesson and the table, as for a call, and counts nothing of it", async () => {
+    const { pass, gone } = clock();
+    render(<SiteProvider><Play /></SiteProvider>);
+    await click("play-start");
+    fireEvent.click(within(table()).getByRole("button", { name: "Whole" }));
+    await seen("hidden");
+    await act(async () => { vi.advanceTimersByTime(2000); });                          // the table comes, and nobody sees it
+    await seen("visible");
+    await gone(600);
+    expect([stage(), table().dataset.paused, document.activeElement?.id]).toEqual(["task", "true", "play-resume"]);
+    await click("play-resume");
+    await pass(3);
+    await finish();
+    expect(record()).toMatchObject({ durationS: 3, cues: { hint1: 0, hint2: 0 }, near: { endedBy: "finish" } });
   });
 
   it("asks at once when they finish it themselves: they know it's over", async () => {
@@ -459,6 +482,31 @@ describe("the settings", () => {
     expect(readSettings()).toEqual(USUAL);
   });
 
+  it("with Feel neglect on, a round is nobody's practice: it isn't kept, and the next one's Save doesn't take it along", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"] });
+    sessionStorage.clear(); setReducedMotion(true);
+    vi.stubGlobal("requestAnimationFrame", () => 0); vi.stubGlobal("cancelAnimationFrame", () => {});
+    const on = (id: string) => !!document.getElementById(id), light = async (n: number) => { for (let i = 0; i < n; i++) await act(async () => { fireEvent.click(within(table()).getAllByRole("button", { name: "Whole", hidden: true })[0]); }); };
+    keepSettings({ ...USUAL, practice: false });
+    render(<SiteProvider><Play /></SiteProvider>);
+    const feel = async (name: string) => { await click("play-settings"); fireEvent.click(within(document.getElementById("settings")!).getByRole("radio", { name })); await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Done" })); vi.advanceTimersByTime(500); }); };
+    // A daughter wants to know what it's like.
+    await feel("Strong");
+    await click("play-start"); await light(2); await finish(); await click("comfort-dizzy"); await click("play-see");
+    expect(document.getElementById("neglect-explained")!.textContent).toContain("This round isn’t kept: it was yours, not theirs.");
+    expect([on("save"), on("save-open"), on("play-doctor"), on("play-again")]).toEqual([false, false, false, false]);
+    expect(sessionStorage.getItem("purna.played")).toBeNull();
+    // Then her father plays.
+    cleanup();
+    keepSettings({ ...USUAL, practice: false });
+    render(<SiteProvider><Play /></SiteProvider>);
+    await click("play-start"); await light(3); await finish(); await click("comfort-fine");
+    await click("save-open");
+    expect(on("save-also")).toBe(false);
+    expect((JSON.parse(sessionStorage.getItem("purna.played")!) as SessionJson[]).map((r) => r.near.leftHits + r.near.rightHits)).toEqual([3]);
+    vi.useRealTimers(); vi.unstubAllGlobals(); setReducedMotion(false);
+  });
+
   it("start with what anyone may want, end with what only a therapist looks for, and say nothing in small print", async () => {
     keepSettings({ ...USUAL, practice: false });
     render(<SiteProvider><Play /></SiteProvider>);
@@ -590,7 +638,7 @@ describe("Save", () => {
     let sent: any = null;
     const calls = server((path, body) => {
       if (path === "/sessions") { sent = body; return answer(201, { pairCode: "7K3 P9W" }); }
-      expect(body).toEqual({ code: "7K3 P9W", name: "Nani" });
+      expect(body).toEqual({ code: "7K3 P9W", name: "Nani", key: expect.stringMatching(/^[\w-]{43}$/) });
       return answer(200, { familyKey: KEY, patient: { name: "Nani" } });
     });
     render(<SaveCard session={demo[0]} t={PLAY.en} />);

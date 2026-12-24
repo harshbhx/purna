@@ -8,7 +8,7 @@ import { chippedPath } from "@/components/purna/replay";
 import { bellsPlaced } from "@/lib/findings";
 import { fmtDate } from "@/lib/format";
 import { BELL_WORDS, CUE_WORDS, patientSide } from "@/lib/session";
-import { feltLike } from "@/lib/standing";
+import { dizzyBy } from "@/lib/standing";
 import type { Plan, SessionJson, Standing } from "@/lib/types";
 import { checkItems } from "../../../../../Assets/Scripts/Core/Check";
 import { generateLayout } from "../../../../../Assets/Scripts/Core/Layout";
@@ -57,13 +57,14 @@ const RULES: ["first" | "dizzy" | "tired" | "up" | "down" | "same", string][] = 
   ["down", "Less than half found on the side they miss, with 2 hints or more: a step easier."], ["same", "Otherwise: the same again."],
 ];
 
-/** What has been set, in one line: "Set by you on 3 Dec, for every round: Easy, hint after 4 s." */
-const setWords = (p: Plan) => chooseNext([], p).reason.replace("Set by your therapist", "Set by you").replace(/:/, p.stands ? ", for every round:" : ":");
+/** What has been set, in one line: "Set on 3 Dec, for every round: Easy, hint after 4 s." Never by whom: a family can have given two
+ *  therapists a link, or the same one a new link, and this page can't tell. */
+const setWords = (p: Plan) => chooseNext([], p).reason.replace("Set by your therapist", "Set").replace(/:/, p.stands ? ", for every round:" : ":");
 /** Why the one that stands isn't followed just now, and when it will be. */
 function restWords(s: Standing, plan: Plan | null, sessions: SessionJson[]): string {
-  const mine = `${LEVEL[s.preset]}, hint after ${s.hintDelayS} s`, dizzy = sessions.find((x) => feltLike(x, "dizzy"));
-  if (s.aside) return `You chose ${mine} for every round. That has stepped aside, because ${dizzy ? `the round on ${fmtDate(dizzy.startedAt)}` : "a round"} made them dizzy. It’s back once you’ve set it again.`;
-  return plan?.eased ? `You chose ${mine} for every round. Something in the last 24 hours felt tired or dizzy, so for a day it’s never harder than what Purna itself would give. Then it’s yours again.` : "";
+  const mine = `${LEVEL[s.preset]}, hint after ${s.hintDelayS} s`, dizzy = dizzyBy(sessions);
+  if (s.aside) return `For every round it was set to ${mine}. That has stepped aside, because ${dizzy ? `the ${dizzy.was === "round" ? "" : "warm-up before the "}round on ${fmtDate(dizzy.s.startedAt)}` : "a round"} made them dizzy. It’s back once you’ve set it again.`;
+  return plan?.eased ? `For every round it’s set to ${mine}. Something in the last 24 hours felt tired or dizzy, so for a day it’s never harder than what Purna itself would give. After that it’s back to what was set.` : "";
 }
 
 export function NextRound({ sessions, plan, standing = null, example, ask = 0, onSave, onClear }: {
@@ -82,12 +83,12 @@ export function NextRound({ sessions, plan, standing = null, example, ask = 0, o
   useEffect(() => { if (ask) { setChoosing(true); set({ check: true }); } }, [ask]); // eslint-disable-line react-hooks/exhaustive-deps
   const save = async (e: FormEvent) => {
     e.preventDefault();
-    const which = every ? "Every round" : "The next round", after = every ? `, until you change it.${once ? " The one you chose for their next round comes first." : ""}` : ".";
+    const which = every ? "Every round" : "The next round", after = every ? `, until you change it.${once ? " The one set for their next round comes first." : ""}` : ".";
     try { await onSave({ ...f, stands: every }); setDraft(every && once ? { ...f } : null); setMsg({ kind: "success", text: example ? `Example only, not saved. ${which} would be ${planWords(f)}${after}` : `Saved. ${which} will be ${planWords(f)}${after}` }); } catch (x) { setMsg({ kind: "danger", text: (x as Error).message }); }
   };
   const clear = async () => {
     const left = every ? once : standing;
-    try { await onClear(every); setDraft(null); setChoosing(false); setMsg({ kind: "success", text: !left ? "Cleared. Purna will suggest the next round itself." : every ? "Cleared. After the next round, Purna will suggest them itself." : "Cleared. What you chose for every round comes next." }); } catch (x) { setMsg({ kind: "danger", text: (x as Error).message }); }
+    try { await onClear(every); setDraft(null); setChoosing(false); setMsg({ kind: "success", text: !left ? "Cleared. Purna will suggest the next round itself." : every ? "Cleared. After the next round, Purna will suggest them itself." : "Cleared. What was set for every round comes next." }); } catch (x) { setMsg({ kind: "danger", text: (x as Error).message }); }
   };
   const open = choosing || !!have || !!msg, rest = standing && restWords(standing, plan, sessions);
   return (

@@ -8,6 +8,7 @@ import { holdInvite } from "@/lib/invite";
 export function Join() {
   const [lost, setLost] = useState(false);
   useEffect(() => {
+    document.documentElement.removeAttribute("data-wait");                 // public/theme.js hides a page until it's in their language, and this one is in English only
     const k = takeFragment("k");
     if (k) location.replace(holdInvite(k) ? "/family" : `/family#k=${k}`);
     else setLost(true);

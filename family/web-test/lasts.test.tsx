@@ -231,21 +231,21 @@ describe("the therapist's page", () => {
     await press("Set every round");
     expect(saved[0]).toMatchObject({ preset: "hard", stands: true, check: false });
     expect((await f().findByRole("status")).textContent).toMatch(/^Saved\. Every round will be Hard, .*, until you change it\.$/);
-    expect(states()).toEqual([expect.stringMatching(/^Set by you on .+, for every round: Hard, hint after \d+ s/), expect.stringContaining("It stays until you change it, or the family stops your link."), null]);
+    expect(states()).toEqual([expect.stringMatching(/^Set on .+, for every round: Hard, hint after \d+ s/), expect.stringContaining("It stays until you change it, or the family stops your link."), null]);
 
     pick("Their next round");
     pick("Easy");
     await press("Set the next round");
     expect(saved[1]).toMatchObject({ preset: "easy", stands: false });
-    expect(states()).toEqual([expect.stringMatching(/^Set by you on [^,]+: Easy, /), expect.stringContaining("It’s waiting for their next round."), expect.stringMatching(/^After that, set by you on .+, for every round: Hard, /)]);
+    expect(states()).toEqual([expect.stringMatching(/^Set on [^,]+: Easy, /), expect.stringContaining("It’s waiting for their next round."), expect.stringMatching(/^After that, set on .+, for every round: Hard, /)]);
     pick("Every round, until I change it");                                    // what's set for every round, not the next one's Easy
     expect((f().getByRole("radio", { name: "Hard" }) as HTMLInputElement).checked).toBe(true);
     await press("Update every round");
-    expect((await f().findByRole("status")).textContent).toContain("The one you chose for their next round comes first.");
+    expect((await f().findByRole("status")).textContent).toContain("The one set for their next round comes first.");
     pick("Their next round");
     await press("Clear");
     expect(saved[3]).toEqual({ clear: false });
-    expect((await f().findByRole("status")).textContent).toBe("Cleared. What you chose for every round comes next.");
+    expect((await f().findByRole("status")).textContent).toBe("Cleared. What was set for every round comes next.");
     expect(states()[0]).toMatch(/for every round: Hard/);
     await press("Clear");
     expect(saved[4]).toEqual({ clear: true });
@@ -266,16 +266,16 @@ describe("the therapist's page", () => {
   it("says when it has stepped aside, or is easier for a day, and offers to set it again", async () => {
     const saved: any[] = [], dizzy = [round(0, { comfort: "dizzy" }), ...rounds.slice(1)];
     render(<Form saved={saved} sessions={dizzy} {...nextOf(null, every(), dizzy)} />);
-    expect(states()).toEqual(["Purna suggests: Felt dizzy last time. Rest first, then try Easy.", expect.stringMatching(/^You chose Hard, hint after 10 s for every round\. That has stepped aside, because the round on .+ made them dizzy\. It’s back once you’ve set it again\.$/), null]);
+    expect(states()).toEqual(["Purna suggests: Felt dizzy last time. Rest first, then try Easy.", expect.stringMatching(/^For every round it was set to Hard, hint after 10 s\. That has stepped aside, because the round on .+ made them dizzy\. It’s back once you’ve set it again\.$/), null]);
     await press("Set it again");
     expect(saved[0]).toMatchObject({ preset: "hard", hintDelayS: 10, side: "R", stands: true });
-    expect(states()).toEqual(["Easier for a day: Easy, hint after 6 s.", expect.stringContaining("for a day it’s never harder than what Purna itself would give. Then it’s yours again."), null]);
+    expect(states()).toEqual(["Easier for a day: Easy, hint after 6 s.", expect.stringContaining("for a day it’s never harder than what Purna itself would give. After that it’s back to what was set."), null]);
   });
 
   it("tells the reason to look what became of it, and counts setting it as an answer", () => {
     const dizzy = [round(0, { comfort: "dizzy" }), ...rounds.slice(1)], d: DoctorData = { patient: { name: "Papa" }, expiresAt: ago(-30 * DAY), sessions: dizzy, notes: [], ...nextOf(null, every(), dizzy) };
     render(<Reasons person={{ id: "a", token: "", name: "Papa", openedAt: "", expiresAt: d.expiresAt }} data={d} onWrite={() => {}} onNext={() => {}} />);
-    expect(text("reasons")).toContain("What you chose for every round has stepped aside until you set it again.");
+    expect(text("reasons")).toContain("What was set for every round has stepped aside until it’s set again.");
     expect(reasonsOf(dizzy, {}, Date.now(), d)[0]).toMatchObject({ kind: "dizzy", look: true });
     expect(reasonsOf(dizzy, {}, Date.now(), { ...d, ...nextOf(null, every({ setAt: new Date().toISOString() }), dizzy) })[0]).toMatchObject({ kind: "dizzy", look: false, done: "Every round set today" });
   });
@@ -284,7 +284,7 @@ describe("the therapist's page", () => {
     const fine = [round(0), round(1, { comfort: "dizzy" }), round(30)], d = { notes: [], ...nextOf(null, every(), fine) }, kinds = (x: object) => reasonsOf(fine, {}, Date.now(), { ...d, ...x }).map((r) => [r.kind, r.look]);
     expect(kinds({})).toEqual([["aside", true]]);
     expect(kinds({ notes: [{ id: "n", text: "Rest.", createdAt: new Date().toISOString() }] })).toEqual([["aside", true]]);
-    expect(signalOf(fine, {}, Date.now(), d)).toMatchObject({ kind: "aside", text: "Your choice for every round stepped aside", look: true });
+    expect(signalOf(fine, {}, Date.now(), d)).toMatchObject({ kind: "aside", text: "The choice for every round stepped aside", look: true });
     expect(kinds(nextOf(null, every({ setAt: new Date().toISOString() }), fine))).toEqual([]);
     expect(kinds(nextOf(null, null, fine))).toEqual([]);
   });
@@ -307,7 +307,7 @@ describe("the therapist's page", () => {
     fireEvent.click(within(form.getByRole("group", { name: "Days a week" })).getByRole("radio", { name: "4" }));
     expect(text("amount-sum")).toContain("That’s about 80 minutes a week.");
     await act(async () => { fireEvent.click(form.getByRole("button", { name: "Set the amount" })); });
-    expect(text("amount-now")).toMatch(/^Set by you on .+: about 20 minutes, on 4 days a week\.$/);
+    expect(text("amount-now")).toMatch(/^Set on .+: about 20 minutes, on 4 days a week\.$/);
     expect(text("amount-said")).toBe("Saved. The family reads about 20 minutes, on 4 days a week, on their page and after a round.");
     await click("amount-clear");
     expect(saved).toEqual([{ minutes: 20, days: 4 }, null]);

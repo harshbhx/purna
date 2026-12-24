@@ -15,12 +15,14 @@ import { SiteFrame, useSite } from "@/components/site/site";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { ApiError, api, clearKey, getKey, onDevice, setKey } from "@/lib/api";
+import { ApiError, api, clearKey, getKey, keepsKey, onDevice, setKey } from "@/lib/api";
 import { usePlace } from "@/lib/family-place";
 import { forgetFollowed } from "@/lib/follow";
 import { forgetHere } from "@/lib/here";
+import { asApp, leaveHome, onSafari } from "@/lib/home-app";
 import { STRINGS } from "@/lib/i18n";
 import { dropInvite, takeInvite } from "@/lib/invite";
+import { forgetMaking, unanswered } from "@/lib/making";
 import { keepWorking } from "@/lib/offline";
 import { HERE, ownName } from "@/lib/own";
 import { part } from "@/lib/part";
@@ -65,6 +67,10 @@ function Losing({ n, onStay, onLeave }: { n: number; onStay: () => void; onLeave
 const FamilyApp = part<ComponentProps<typeof App>>(() => import("@/pages/FamilyApp").then((m) => ({ default: m.FamilyApp })), (p) => <Away onSignOut={p.demo ? undefined : p.onSignOut} />);
 
 type View = { kind: "code" } | { kind: "loading" } | { kind: "away" } | { kind: "refused" } | ({ kind: "which" } & Two) | { kind: "open"; me: Me; demo: boolean };
+/** Rounds that waited here go out before the page is asked for, so they're on it. On a weak line that can take half a minute, and nobody
+ *  should look at "Opening…" for so long: then the page comes first, and is drawn again once they've gone. */
+const FIRST_MS = 3000;
+const sendFirst = () => Promise.race([sendUnsent(), new Promise<void>((ok) => setTimeout(ok, readUnsent().length ? FIRST_MS : 0))]);
 const ask = (key: string) => api<Me | null>("/me", { auth: key }).then((me): Answer => (me?.patient ? me : "away"), (e: unknown): Answer => (e instanceof ApiError && e.status === 401 ? "refused" : "away"));
 
 export function Family() {
@@ -72,7 +78,7 @@ export function Family() {
   // The key of a link waits in `invite` until it's clear what this device does with it. `key` opens the page that's here.
   const [invite, setInvite] = useState(takeInvite), [key, setFamilyKey] = useState(getKey);
   /** False when this browser won't keep the key: then its page is open for this visit alone. */
-  const [kept, setKept] = useState(true);
+  const [kept, setKept] = useState(keepsKey);
   const [place, go] = usePlace();
   const [view, setView] = useState<View>(() => (place.demo || key || invite ? { kind: "loading" } : { kind: "code" }));
   const [flash, setFlash] = useState<{ kind: "success" | "danger"; is: "signedOut" | "deleted" | "keyGone" } | null>(null);
@@ -84,10 +90,12 @@ export function Family() {
   now.current = { key, invite };
 
   const leave = useCallback((is: "signedOut" | "deleted" | "keyGone") => {
+    leaveHome(getKey());
     clearKey();
     forgetHere();
     forgetFollowed();
     forgetUnsent();
+    forgetMaking();
     forgetAllPlayed();
     full.current.clear();
     setKept(true);
@@ -105,7 +113,7 @@ export function Family() {
 
   /** Opens the page of a key. If it takes another's place, what was kept here for that page goes with it. */
   const enter = useCallback((k: string, me: Answer = "away") => {
-    const before = getKey(), took = before === k || setKey(k);
+    const before = getKey(), took = (before === k && keepsKey()) || setKey(k);
     if (took && before && before !== k) { forgetHere(); forgetFollowed(); }
     full.current.clear();
     answered.current = typeof me === "string" ? null : { key: k, me };
@@ -118,17 +126,17 @@ export function Family() {
   }, []);
   /** Looks behind a link. On a device without a page it simply opens. One that has a page asks first, and keeps its own. */
   const look = useCallback(async (k: string) => {
-    await sendUnsent();
+    await sendFirst();
     const have = getKey() ?? (ownName() === null ? null : HERE), [theirs, mine] = await Promise.all([ask(k), have ? ask(have) : null]);
     if (now.current.invite !== k) return;
     if (mine && !(have === HERE && mine === "refused")) setView({ kind: "which", theirs, mine, own: have === HERE });
     else if (theirs !== "refused") enter(k, theirs);
-    else { dropInvite(); setInvite(null); setFlash({ kind: "danger", is: "keyGone" }); }
+    else { leaveHome(k); dropInvite(); setInvite(null); setFlash({ kind: "danger", is: "keyGone" }); }
   }, [enter]);
 
   /** Gets the page. Once it's open, a refresh that fails leaves it as it is. */
   const load = useCallback(async (k: string) => {
-    await sendUnsent();                                            // rounds that waited here for the internet come first
+    await sendFirst();
     const me = await ask(k);
     if (now.current.key !== k || now.current.invite) return;       // another page was chosen, or is being asked about, meanwhile
     if (me === "away") setView((v) => (v.kind === "open" && !v.demo ? v : { kind: "away" }));
@@ -144,12 +152,25 @@ export function Family() {
   useEffect(() => { if (waiting < had.current && !place.demo) { if (key) void reload(); else setFamilyKey(getKey()); } had.current = waiting; }, [waiting, place.demo, key, reload]);
   // Somebody signed out, deleted the page or opened another one since this was drawn: in another tab, or before Back brought
   // it out of the browser's memory. It starts again with what's here now, so nobody reads what somebody thought was closed.
+  // But when the browser has cleared everything it keeps, which Purna never does, this page may have the only key that's left. So it
+  // stays open, and says how to keep it.
   useEffect(() => {
-    const on = () => { if (!kept || getKey() === now.current.key) return; if (!getKey()) { forgetAllPlayed(); dropInvite(); } location.reload(); };
+    const on = (e: Event) => {
+      const here = getKey(), { key: open } = now.current;
+      if (!kept || here === open) return;
+      if (!here && open && open !== HERE && (e as StorageEvent).key === null) { setKept(false); return; }
+      if (!here) { forgetAllPlayed(); dropInvite(); }
+      location.reload();
+    };
     window.addEventListener("storage", on);
     window.addEventListener("pageshow", on);
     return () => { window.removeEventListener("storage", on); window.removeEventListener("pageshow", on); };
   }, [kept]);
+  // A code was typed here once, and no answer came. Its page may be there all the same: then it opens by itself.
+  useEffect(() => {
+    const k = place.demo || key || invite ? null : unanswered();
+    if (k) void ask(k).then((me) => { if (typeof me !== "string" && !now.current.key && !now.current.invite) { enter(k, me); forgetMaking(); } });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // A link pasted over this page's own address.
   useEffect(() => {
     const on = () => { const k = takeInvite(); if (k) setInvite(k); };
@@ -192,6 +213,7 @@ export function Family() {
   return (
     <SiteFrame plain>
       {flash && <div id="flash" className="wrap pt-6"><Alert variant={flash.kind}>{words[flash.is]}</Alert></div>}
+      {asApp() && onSafari() && <section id="app-empty" aria-labelledby="app-empty-h" className="wrap pt-6"><div className="rounded-3xl bg-petal px-6 py-6 text-foreground md:px-8"><H3 id="app-empty-h">{t.code.appH}</H3><p className="m-0 mt-2.5 max-w-[60ch] text-[18px] leading-normal">{t.code.appB}</p></div></section>}
       {/* Most people who come here have no page yet, and a round makes one: so that's first, with the page they'd get beside it. */}
       <PageHead h={t.code.h} lede={t.code.noCode} picture={
         <div className="panel on-marigold px-6 pt-10 md:px-10 md:pt-14">

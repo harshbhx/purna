@@ -67,7 +67,7 @@ Everybody's rounds go up and down: how they slept, where the lamps happened to s
 
 Until then it says "No clear change yet", even when the last few rounds went well. We tried the rule on [simulated families](/results) in whom nothing changed at all, and that page says how often it was still wrong.
 
-**A sudden drop** has a line of its own, in the therapist's list: *Missing more on the left than usual*. It holds the last three days of practice against the twelve before, played the same way, and wants them lower by a sixth of that side or more, so often that chance alone would do it less than 1 time in 50.
+**A sudden drop** has a line of its own, in the therapist's list: *Missing more on the left than usual*. It holds the last three days of practice against the days before them, up to twelve, played the same way, and wants them lower by a sixth of that side or more, so often that chance alone would do it less than 1 time in 50.
 
 The side they usually notice is watched the same way, because missing things there would be new, and a sudden change can be a new stroke. Then the list says *Suddenly missing more on the right too*, before anything else, and their page says to call the family that day. It can still be chance: among the [simulated families](/results) in whom nothing changed, 12 in 100 had that line at least once in 24 rounds.
 
