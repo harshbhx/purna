@@ -3,8 +3,10 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readPeople } from "@/lib/clinic";
-import { getReady, newcomer } from "@/lib/new-person";
+import { readHere } from "@/lib/here";
+import { getReady, newcomer, noNewcomer } from "@/lib/new-person";
 import { keepSettings, readSettings, USUAL } from "@/lib/play-settings";
+import { savePlayed } from "@/lib/session";
 import type { SessionJson } from "@/lib/types";
 import { NewPersonDialog } from "@/components/clinic/new-person";
 import { Result } from "@/components/purna/play/result";
@@ -92,6 +94,28 @@ describe("after it", () => {
     await waitFor(() => expect(heading()).toBe("Kamla"));
     expect(stored()).not.toContain(FAMILY);
     expect(stored()).not.toContain("hers");
+  });
+
+  it("takes back a press too soon on They have it while the page is open, because the key is the only one, and never after", async () => {
+    server();
+    getReady({ name: "Kamla", side: "L", agreed: true }, Date.now() - 10 * 60_000);
+    inTab(played("hers", 2));
+    at("#played");
+    const { unmount } = render(<Doctor />);
+    fireEvent.click(await screen.findByRole("button", { name: "Make Kamla’s page" }));
+    fireEvent.click(await screen.findByRole("button", { name: "They have it" }));
+    await screen.findByRole("heading", { name: "The family has Kamla’s page" });
+    expect(stored()).not.toContain(FAMILY);                                                  // nothing kept: only this page still knows it
+    fireEvent.click(screen.getByRole("button", { name: "Show it again" }));
+    expect(await screen.findByRole("img", { name: "The code that opens Kamla’s page" })).toBeTruthy();
+    expect(readPeople()[0].theirs).toBe(FAMILY);                                             // and a closed tab doesn't lose it either
+    fireEvent.click(screen.getByRole("button", { name: "They have it" }));
+    await screen.findByRole("heading", { name: "The family has Kamla’s page" });
+    unmount();
+    render(<Doctor />);
+    await screen.findByText(/^1 round/);
+    expect(screen.queryByRole("button", { name: "Show it again" })).toBeNull();
+    expect(document.body.innerHTML + stored()).not.toContain(FAMILY);
   });
 
   it("goes on where the line dropped, instead of making a second page", async () => {
@@ -183,6 +207,15 @@ describe("after the first round", () => {
     const nothing = played("none", 0);
     show({ ...nothing, near: { ...nothing.near, leftHits: 0, rightHits: 0 } });
     expect(screen.getByRole("region", { name: "Now make Ramesh’s page" })).toBeTruthy();
+  });
+  it("that made them dizzy isn't remembered for the family whose page is on the same device", () => {
+    setKey(FAMILY);
+    getReady({ name: "Kamla", side: "L", agreed: true });
+    savePlayed(played("hers", 1, { comfort: "dizzy" }), false);
+    expect(readHere().dizzy).toBeUndefined();
+    noNewcomer();
+    savePlayed(played("theirs", 0, { comfort: "dizzy" }), false);
+    expect(readHere().dizzy).toBeTruthy();
   });
   it("a family's own round is as it was", () => {
     show(played("ours", 0));

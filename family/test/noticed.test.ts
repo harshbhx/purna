@@ -159,10 +159,10 @@ describe("How much comes back", () => {
     expect((await body(await call("/api/v1/doctor", { auth: await shareOf(key) }))).noticed).toEqual([{ day: day(-90), kinds: ["plate"] }]);
   });
 
-  it("ten changes a minute for a family, then a pause, and other families don't notice", async () => {
+  it("twenty changes a minute for a family, then a pause, and other families don't notice", async () => {
     await sameMinute();
     const a = await paired(), b = await paired();
-    for (let i = 0; i < 10; i++) expect((await put(a.key, { day: day(0), kinds: i % 2 ? ["plate"] : ["pills"] })).status).toBe(200);
+    for (let i = 0; i < 20; i++) expect((await put(a.key, { day: day(0), kinds: i % 2 ? ["plate"] : ["pills"] })).status).toBe(200);
     const r = await put(a.key, { day: day(0), kinds: [] });
     expect(r.status).toBe(429);
     expect(r.headers.get("retry-after")).toBe("60");

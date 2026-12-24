@@ -247,5 +247,9 @@ export function painterFor(canvas: HTMLCanvasElement): Painter | null {
   } catch { return null; }                                                  // the chip has it and can't draw: the still pictures stay
   const g = canvas.getContext("2d", { alpha: false });
   canvas.dataset.by = "pen";
-  return g && new Pen(canvas, g);
+  if (!g) return null;
+  // A sheet that isn't see-through is black until something is drawn on it, and the words already stand over this one.
+  g.fillStyle = MARIGOLD;
+  g.fillRect(0, 0, canvas.width, canvas.height);
+  return new Pen(canvas, g);
 }

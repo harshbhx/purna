@@ -1,4 +1,5 @@
-import { exports } from "cloudflare:workers";
+import { env, exports } from "cloudflare:workers";
+import { handleApi } from "../src/api";
 import type { CheckForm } from "../../Assets/Scripts/Core/PurnaTypes";
 import { runPlayer } from "../../tools/test/bench";
 import sample from "../samples/01-leftNeglect.json";
@@ -9,18 +10,18 @@ export const ORIGIN = "https://purna.byharsh.cv";
 let callers = 0;
 const address = () => { callers++; return `10.${(callers >> 16) & 255}.${(callers >> 8) & 255}.${callers & 255}`; };
 
-export function call(path: string, init: { method?: string; body?: unknown; auth?: string; raw?: string; headers?: Record<string, string> } = {}) {
+interface Asked { method?: string; body?: unknown; auth?: string; raw?: string; headers?: Record<string, string> }
+export function request(path: string, init: Asked = {}): Request {
   const headers: Record<string, string> = { "cf-connecting-ip": address(), ...(init.headers ?? {}) };
   if (init.body !== undefined || init.raw !== undefined) headers["content-type"] ??= "application/json";
   if (init.auth) headers.authorization = "Bearer " + init.auth;
-  return exports.default.fetch(
-    new Request(ORIGIN + path, {
-      method: init.method ?? (init.body !== undefined || init.raw !== undefined ? "POST" : "GET"),
-      headers,
-      body: init.raw ?? (init.body !== undefined ? JSON.stringify(init.body) : undefined),
-    }),
-  );
+  return new Request(ORIGIN + path, {
+    method: init.method ?? (init.body !== undefined || init.raw !== undefined ? "POST" : "GET"),
+    headers,
+    body: init.raw ?? (init.body !== undefined ? JSON.stringify(init.body) : undefined),
+  });
 }
+export const call = (path: string, init?: Asked) => exports.default.fetch(request(path, init));
 
 let n = 0;
 /** A valid session with a fresh id. */
@@ -54,4 +55,18 @@ export async function paired(name = "Papa") {
   const p = await call("/api/v1/pair", { body: { code: pairCode, name } });
   const { familyKey } = (await p.json()) as { familyKey: string };
   return { dev, key: familyKey, firstSessionId: s.sessionId as string, pairCode };
+}
+
+/** Asks for the first thing, and does the second in the middle of it: just before its `at`-th question to the database. Null when it
+ *  doesn't ask that many. */
+export async function during<T>(at: number, first: () => Request, second: () => Promise<T>): Promise<{ first: Response; second: T } | null> {
+  let n = 0, said: { is: T } | null = null;
+  const before = async () => { if (++n === at) said = { is: await second() }; };
+  const wrap = (st: D1PreparedStatement): any => ({
+    st, bind: (...a: unknown[]) => wrap(st.bind(...a)),
+    first: async () => { await before(); return st.first(); }, all: async () => { await before(); return st.all(); }, run: async () => { await before(); return st.run(); },
+  });
+  const DB = { prepare: (sql: string) => wrap(env.DB.prepare(sql)), batch: async (all: { st: D1PreparedStatement }[]) => { await before(); return env.DB.batch(all.map((x) => x.st)); } } as unknown as D1Database;
+  const r = await handleApi(first(), { ...env, DB });
+  return said && { first: r, second: (said as { is: T }).is };
 }

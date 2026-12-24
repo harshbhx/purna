@@ -2,7 +2,7 @@
 
 import { standingNow, UNWELL_MS, type SessionBrief } from "../../Assets/Scripts/Core/Next";
 import type { SessionJson } from "../../Assets/Scripts/Core/Report";
-import { isOldPairCode, newId, newPairCode, newSecret, normalizePairCode, sha256, shownPairCode } from "./lib/crypto";
+import { isOldPairCode, isSecret, newId, newPairCode, newSecret, normalizePairCode, sha256, shownPairCode } from "./lib/crypto";
 import { judge, ready } from "../web/src/lib/xr-report";
 import { GOES, leaves } from "./lib/gone";
 import { readHeadset } from "./lib/headset";
@@ -21,10 +21,11 @@ export interface Env {
   /** 20 a minute per caller IP, for each of: trying a pairing code, which slows down guessing (all callers together have a limit
    *  too, countTry), and sending a round from glasses that belong to nobody yet. */
   PAIR_LIMIT: RateLimiter;
-  /** 20 rounds a minute per glasses (deviceId), 20 questions about their next round, and 20 a minute added to one family's page. */
+  /** 20 rounds a minute per glasses (deviceId), 20 questions about their next round, and 20 a minute added to one family's page. And 20
+   *  changes a minute to what one family noticed: every tap is one. */
   SESSION_LIMIT: RateLimiter;
-  /** 10 notes a minute per doctor link, on top of the 50-note cap per link, 10 rounds they choose and 10 amounts; and for one family, 10 changes a minute to what
-   *  they noticed, 10 new links for a therapist and 10 downloads of the whole page. */
+  /** 10 notes a minute per doctor link, on top of the 50-note cap per link, 10 rounds they choose and 10 amounts; and for one family, 10
+   *  new links for a therapist and 10 downloads of the whole page. */
   NOTE_LIMIT: RateLimiter;
   /** 10 changes a minute per caller IP to the "tell me when it's ready" list, and 10 reports about a headset. */
   NOTIFY_LIMIT: RateLimiter;
@@ -129,15 +130,19 @@ function card(r: SessionRow) {
   };
 }
 
-function insertSession(env: Env, s: SessionJson, deviceId: string | null, patientId: string | null, now: number) {
+/** Where a round goes: onto this page, or onto the one these glasses belong to, if any. That's looked up in the very step that keeps
+ *  the round: somebody may be typing the glasses' code at that moment, or deleting the page. */
+type To = { page: string } | { glasses: string };
+
+/** Keeps a round, unless there's one of that name already. Nothing is kept for a page, or for glasses, that aren't there any more. */
+function insertSession(env: Env, s: SessionJson, to: To, now: number) {
+  const [on, id] = "page" in to ? ["NULL, id FROM patients WHERE id", to.page] : ["device_id, patient_id FROM devices WHERE device_id", to.glasses];
   return env.DB.prepare(
-    `INSERT INTO sessions (id, device_id, patient_id, received_at, started_at, preset, left_hits, left_total,
-       right_hits, right_total, coc, hints, max_left_deg, ended_by, summary, json, petals)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO sessions (id, received_at, started_at, preset, left_hits, left_total,
+       right_hits, right_total, coc, hints, max_left_deg, ended_by, summary, json, petals, device_id, patient_id)
+     SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ${on} = ? ON CONFLICT (id) DO NOTHING`,
   ).bind(
     s.sessionId,
-    deviceId,
-    patientId,
     now,
     new Date(s.startedAt).toISOString(),
     s.settings.preset,
@@ -152,83 +157,78 @@ function insertSession(env: Env, s: SessionJson, deviceId: string | null, patien
     s.summary,
     JSON.stringify(s),
     petalsOf(s.near),
+    id,
   );
 }
 
 /** Uses up the plan for the next round that this session was for, if one set by `at` is waiting: a check answers a plan for a check, practice one for
  *  practice. It steps aside rather than going, so it can wait again if this round is taken off the page (deleteMySession). */
-function usePlan(env: Env, patientId: string, s: SessionJson, at: number) {
-  return env.DB.prepare("UPDATE plans SET used_by = ? WHERE patient_id = ? AND set_at <= ? AND check_next = ? AND used_by IS NULL").bind(s.sessionId, patientId, at, s.settings.check ? 1 : 0);
+function usePlan(env: Env, to: To, s: SessionJson, at: number) {
+  const [page, id] = "page" in to ? ["?", to.page] : ["(SELECT patient_id FROM devices WHERE device_id = ?)", to.glasses];
+  return env.DB.prepare(`UPDATE plans SET used_by = ? WHERE patient_id = ${page} AND set_at <= ? AND check_next = ? AND used_by IS NULL`).bind(s.sessionId, id, at, s.settings.check ? 1 : 0);
 }
 
 // ---------- Lens → server ----------
+
+interface DeviceRow { patient_id: string | null; pair_code: string | null; pair_expires_at: number | null }
+interface KeptRow { device_id: string | null; patient_id: string | null; json: string }
+
+/** Glasses without a family get a code to show: the one they have, as long as it lasts, or a fresh one. Two rounds at the same moment get the
+ *  same. None if they turn out to have a family by now. */
+async function giveCode(env: Env, deviceId: string, now: number): Promise<void> {
+  // Again on the (rare) collision with somebody else's.
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const [, r] = await env.DB.batch<DeviceRow>([
+      env.DB.prepare(
+        `UPDATE devices SET pair_code = ?1, pair_expires_at = ?2 WHERE device_id = ?3 AND patient_id IS NULL AND (pair_code IS NULL OR pair_expires_at IS NULL OR pair_expires_at <= ?4)
+           AND NOT EXISTS (SELECT 1 FROM devices WHERE pair_code = ?1)`,
+      ).bind(newPairCode(), now + PAIR_TTL_MS, deviceId, now),
+      env.DB.prepare("SELECT patient_id, pair_code, pair_expires_at FROM devices WHERE device_id = ?").bind(deviceId),
+    ]);
+    const d = r.results[0];
+    if (!d || d.patient_id || (d.pair_code && (d.pair_expires_at ?? 0) > now)) return;
+  }
+  throw new HttpError(503, "busy", "Couldn't make a pairing code. Try again.");
+}
 
 async function postSession(req: Request, env: Env): Promise<Response> {
   const body = await readJson(req);
   if (!validDeviceId(body.deviceId)) throw new HttpError(400, "bad_device", "deviceId must be 32 hex characters.");
   const deviceId = body.deviceId;
   await enforce(env.SESSION_LIMIT, `session:${deviceId}`);
-  const session = validateSession(body.session);
-  const now = Date.now();
+  const session = validateSession(body.session), id = session.sessionId, now = Date.now();
+  const taken = () => new HttpError(409, "duplicate_id", "A session with this id already exists.");
 
-  const existing = await env.DB.prepare("SELECT device_id, patient_id, json FROM sessions WHERE id = ?").bind(session.sessionId).first<{ device_id: string | null; patient_id: string | null; json: string }>();
-  let device = await env.DB.prepare("SELECT patient_id, pair_code, pair_expires_at FROM devices WHERE device_id = ?")
-    .bind(deviceId)
-    .first<{ patient_id: string | null; pair_code: string | null; pair_expires_at: number | null }>();
+  /** The round of that name, and these glasses, as they are at one moment. */
+  const look = [
+    env.DB.prepare("SELECT device_id, patient_id, json FROM sessions WHERE id = ?").bind(id),
+    env.DB.prepare("SELECT patient_id, pair_code, pair_expires_at FROM devices WHERE device_id = ?").bind(deviceId),
+  ];
+  const before = await env.DB.batch(look), existing = before[0].results[0] as KeptRow | undefined, device = before[1].results[0] as DeviceRow | undefined;
+  /** Theirs: sent by these glasses, or on the page they belong to. */
+  const theirs = (r: KeptRow, d: DeviceRow | undefined) => r.device_id === deviceId || (!!r.patient_id && r.patient_id === d?.patient_id);
   // A browser that was cut off after it sent its first round, and before it paired, tries again as another device. The same
   // round, word for word, on nobody's page yet, goes along with it. Any other round under a name that's taken doesn't.
-  const moves = !!existing && existing.device_id !== deviceId;
-  if (moves && (existing.patient_id || device?.patient_id || existing.json !== JSON.stringify(session))) throw new HttpError(409, "duplicate_id", "A session with this id already exists.");
+  if (existing && !theirs(existing, device) && (existing.patient_id || device?.patient_id || existing.json !== JSON.stringify(session))) throw taken();
   // Anybody can make up new glasses, a new number for every round. So what comes from glasses without a family is counted by
   // where it comes from as well.
   const ip = device?.patient_id ? null : callerIp(req);
   if (ip) await enforce(env.PAIR_LIMIT, `new:${ip}`);
-  if (!device) {
-    await env.DB.prepare("INSERT INTO devices (device_id, created_at) VALUES (?, ?)").bind(deviceId, now).run();
-    device = { patient_id: null, pair_code: null, pair_expires_at: null };
-  }
+  if (!device) await env.DB.prepare("INSERT INTO devices (device_id, created_at) VALUES (?, ?) ON CONFLICT DO NOTHING").bind(deviceId, now).run();
+  if (!device?.patient_id && !(device?.pair_code && (device.pair_expires_at ?? 0) > now)) await giveCode(env, deviceId, now);
 
-  let pairCode: string | undefined;
-  let pairExpiresAt: number | undefined;
-  if (!device.patient_id) {
-    if (device.pair_code && device.pair_expires_at && device.pair_expires_at > now) {
-      pairCode = device.pair_code;
-      pairExpiresAt = device.pair_expires_at;
-    } else {
-      // Fresh code; retry on the (rare) unique collision.
-      for (let attempt = 0; attempt < 6 && !pairCode; attempt++) {
-        const code = newPairCode();
-        const exp = now + PAIR_TTL_MS;
-        const r = await env.DB.prepare(
-          "UPDATE devices SET pair_code = ?, pair_expires_at = ? WHERE device_id = ? AND NOT EXISTS (SELECT 1 FROM devices WHERE pair_code = ?)",
-        )
-          .bind(code, exp, deviceId, code)
-          .run();
-        if (r.meta.changes === 1) {
-          pairCode = code;
-          pairExpiresAt = exp;
-        }
-      }
-      if (!pairCode) throw new HttpError(503, "busy", "Couldn't make a pairing code. Try again.");
-    }
-  }
-
-  if (moves) await env.DB.prepare("UPDATE sessions SET device_id = ? WHERE id = ? AND patient_id IS NULL").bind(deviceId, session.sessionId).run();
-  if (!existing) {
-    if (device.patient_id) {
-      // A new session uses up the plan the therapist set for it.
-      await env.DB.batch([insertSession(env, session, deviceId, device.patient_id, now), usePlan(env, device.patient_id, session, now)]);
-    } else {
-      await insertSession(env, session, deviceId, null, now).run();
-    }
-  }
-
-  const out: Record<string, unknown> = { sessionId: session.sessionId, linked: !!device.patient_id };
-  if (pairCode) {
-    out.pairCode = shownPairCode(pairCode);
-    out.pairExpiresAt = new Date(pairExpiresAt!).toISOString();
-  }
-  return json(existing ? 200 : 201, out, CORS);
+  // A new session uses up the plan the therapist set for it. One that's here already, and on nobody's page, belongs where these glasses do.
+  const keep = existing
+    ? [env.DB.prepare("UPDATE sessions SET device_id = ?1, patient_id = (SELECT patient_id FROM devices WHERE device_id = ?1) WHERE id = ?2 AND patient_id IS NULL").bind(deviceId, id)]
+    : [insertSession(env, session, { glasses: deviceId }, now), usePlan(env, { glasses: deviceId }, session, now)];
+  // What's said is what's there afterwards: the same round may have come in twice at once, or somebody typed the code just now.
+  const after = await env.DB.batch([...keep, ...look]), d = after.pop()!.results[0] as DeviceRow | undefined, kept = after.pop()!.results[0] as KeptRow | undefined;
+  if (!kept || !d) throw new HttpError(503, "busy", "Couldn't keep that just now. Try again.");    // its page was deleted, and the glasses with it
+  if (!theirs(kept, d)) throw taken();
+  return json(!existing && after[0].meta.changes === 1 ? 201 : 200, {
+    sessionId: id, linked: !!d.patient_id,
+    ...(!d.patient_id && d.pair_code && { pairCode: shownPairCode(d.pair_code), pairExpiresAt: new Date(d.pair_expires_at!).toISOString() }),
+  }, CORS);
 }
 
 // ---------- pairing ----------
@@ -246,6 +246,9 @@ async function countTry(env: Env, code: string): Promise<void> {
   if (!open) throw new HttpError(429, "many_wrong", "Too many wrong codes are coming in just now, maybe not from you. Wait an hour, then type yours again. A code lasts 72 hours.");
 }
 
+/** Makes a page for the glasses, the headset or the browser that got this code. Whoever asks may have chosen the page's key and written
+ *  it down before they asked (web/src/lib/making.ts). A weak line can swallow the answer, and with it would go the only key there is.
+ *  Asked again with the same one, it's the same page and the same answer. */
 async function postPair(req: Request, env: Env): Promise<Response> {
   const ip = callerIp(req);
   if (ip) await enforce(env.PAIR_LIMIT, `pair:${ip}`);
@@ -254,12 +257,20 @@ async function postPair(req: Request, env: Env): Promise<Response> {
   if (!code) throw new HttpError(400, "bad_code", "That code doesn't look right. It's like 7K3 P9W.");
   const name = cleanName(body.name);
   if (!name) throw new HttpError(400, "bad_name", "Type a name between 1 and 40 characters.");
-  const now = Date.now();
+  if (body.key !== undefined && !isSecret(body.key)) throw new HttpError(400, "bad_key", "key must be 32 random bytes, in 43 letters of base64url.");
+  const familyKey = body.key ?? newSecret(), print = await sha256(familyKey), now = Date.now();
 
   // Codes given out before 24 December 2026 are kept as DIYA-XXXX, and last 72 hours.
   const device = await env.DB.prepare("SELECT device_id, patient_id, pair_expires_at FROM devices WHERE pair_code IN (?, ?) ORDER BY pair_code DESC")
     .bind(code, code.replace("PETAL", "DIYA"))
     .first<{ device_id: string; patient_id: string | null; pair_expires_at: number | null }>();
+  /** The page these glasses have, if it's this key's. */
+  const made = async () => {
+    const p = await env.DB.prepare("SELECT p.name FROM devices d JOIN patients p ON p.id = d.patient_id WHERE d.device_id = ? AND p.key_hash = ?").bind(device?.device_id ?? "", print).first<{ name: string }>();
+    return p && json(200, { familyKey, patient: { name: p.name } });
+  };
+  const again = device?.patient_id ? await made() : null;
+  if (again) return again;
   if (!device || device.patient_id || (device.pair_expires_at ?? 0) - now < PAIR_TTL_MS - FRESH_MS) await countTry(env, code);
   if (!device) throw new HttpError(404, "unknown_code", "We couldn't find that code. Check it on the glasses.");
   // The code stays on a paired device so a second attempt gets a clear answer instead of "not found".
@@ -268,28 +279,28 @@ async function postPair(req: Request, env: Env): Promise<Response> {
     throw new HttpError(404, "expired_code", "That code has expired. Send a new session from the glasses for a fresh one.");
   }
 
-  const familyKey = newSecret();
+  // The rounds go where the glasses go. Of two who ask at the same moment one is first, and the other leaves nothing.
   const patientId = newId("p");
   const results = await env.DB.batch([
-    env.DB.prepare("INSERT INTO patients (id, name, key_hash, created_at) VALUES (?, ?, ?, ?)").bind(patientId, name, await sha256(familyKey), now),
-    env.DB.prepare("UPDATE devices SET patient_id = ? WHERE device_id = ? AND patient_id IS NULL").bind(patientId, device.device_id),
-    env.DB.prepare("UPDATE sessions SET patient_id = ? WHERE device_id = ? AND patient_id IS NULL").bind(patientId, device.device_id),
+    env.DB.prepare("INSERT INTO patients (id, name, key_hash, created_at) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING").bind(patientId, name, print, now),
+    env.DB.prepare("UPDATE devices SET patient_id = ?1 WHERE device_id = ?2 AND patient_id IS NULL AND EXISTS (SELECT 1 FROM patients WHERE id = ?1)").bind(patientId, device.device_id),
+    env.DB.prepare("UPDATE sessions SET patient_id = ?1 WHERE device_id = ?2 AND patient_id IS NULL AND EXISTS (SELECT 1 FROM devices WHERE device_id = ?2 AND patient_id = ?1)").bind(patientId, device.device_id),
+    env.DB.prepare("DELETE FROM patients WHERE id = ?1 AND NOT EXISTS (SELECT 1 FROM devices WHERE patient_id = ?1)").bind(patientId),
   ]);
-  if (results[1].meta.changes !== 1) {
-    // Lost a race with another pairing of the same code: undo our patient row.
-    await env.DB.prepare("DELETE FROM patients WHERE id = ?").bind(patientId).run();
-    throw new HttpError(409, "already_paired", "Already paired. Ask your family for the invite link.");
-  }
-  return json(200, { familyKey, patient: { name } });
+  if (results[1].meta.changes === 1) return json(200, { familyKey, patient: { name } });
+  const first = await made();
+  if (first) return first;
+  throw new HttpError(409, "already_paired", "Already paired. Ask your family for the invite link.");
 }
 
 // ---------- family (Bearer familyKey) ----------
 
+const noPage = () => new HttpError(401, "bad_key", "This family link isn't valid any more.");
 async function family(req: Request, env: Env): Promise<PatientRow> {
   const key = bearer(req);
   if (!key) throw new HttpError(401, "no_key", "Sign in with your family link.");
   const p = await env.DB.prepare("SELECT id, name, created_at, standing, amount FROM patients WHERE key_hash = ?").bind(await sha256(key)).first<PatientRow>();
-  if (!p) throw new HttpError(401, "bad_key", "This family link isn't valid any more.");
+  if (!p) throw noPage();
   return p;
 }
 
@@ -351,7 +362,7 @@ function byDay(rows: NoticedRow[]): { day: string; kinds: string[] }[] {
 /** Sets one day to exactly what was sent, in one transaction. Sending it again changes nothing; two people saving the same
  *  day at once leaves the later set, whole. What was already there keeps the time it was first said. */
 async function putNoticed(p: PatientRow, req: Request, env: Env): Promise<Response> {
-  await enforce(env.NOTE_LIMIT, `noticed:${p.id}`);
+  await enforce(env.SESSION_LIMIT, `noticed:${p.id}`);
   const now = Date.now();
   const { day, kinds } = cleanNoticed(await readJson(req), now), list = JSON.stringify(kinds);
   await env.DB.batch([
@@ -379,18 +390,30 @@ async function deleteMySession(p: PatientRow, id: string, env: Env): Promise<Res
   return json(204, null);
 }
 
+/** How far behind ours the clock of a device is (ms), from what it says the time is: a tablet set by hand may be hours off, and then a round it
+ *  has just played would seem older than the choice it was played for. A few minutes are the line's, not the clock's. */
+function clockOff(says: unknown): number {
+  const off = typeof says === "string" ? Date.now() - Date.parse(says) : 0;
+  return Math.abs(off) > 2 * 60_000 ? off : 0;                       // not a time at all: no
+}
+
 async function postImport(p: PatientRow, req: Request, env: Env): Promise<Response> {
   const body = await readJson(req);
-  const session = validateSession(body.session);
-  const existing = await env.DB.prepare("SELECT patient_id FROM sessions WHERE id = ?").bind(session.sessionId).first<{ patient_id: string | null }>();
-  if (existing) {
-    if (existing.patient_id === p.id) return json(200, { sessionId: session.sessionId, duplicate: true });
-    throw new HttpError(409, "duplicate_id", "A session with this id already exists.");
-  }
+  const session = validateSession(body.session), id = session.sessionId, look = env.DB.prepare("SELECT patient_id, json FROM sessions WHERE id = ?").bind(id);
+  const existing = await look.first<Omit<KeptRow, "device_id">>(), there = () => json(200, { sessionId: id, duplicate: true }), taken = () => new HttpError(409, "duplicate_id", "A session with this id already exists.");
+  if (existing?.patient_id === p.id) return there();
+  // Sent once already, and on nobody's page: a first Save that was cut off half way, on a device that has opened this page since. Word
+  // for word the same round is theirs.
+  if (existing && (existing.patient_id || existing.json !== JSON.stringify(session))) throw taken();
   // A round played after the therapist chose the next one uses that choice up, like a session from the glasses. One added
   // later but played earlier leaves it waiting.
-  await env.DB.batch([insertSession(env, session, null, p.id, Date.now()), usePlan(env, p.id, session, Date.parse(session.startedAt))]);
-  return json(201, { sessionId: session.sessionId });
+  const after = await env.DB.batch([
+    existing ? env.DB.prepare("UPDATE sessions SET patient_id = ? WHERE id = ? AND patient_id IS NULL").bind(p.id, id) : insertSession(env, session, { page: p.id }, Date.now()),
+    usePlan(env, { page: p.id }, session, Date.parse(session.startedAt) + clockOff(body.now)), look,
+  ]), kept = after[2].results[0] as KeptRow | undefined;
+  if (!kept) throw noPage();                                        // deleted in this very moment
+  if (kept.patient_id !== p.id) throw taken();
+  return after[0].meta.changes === 1 ? json(201, { sessionId: id }) : there();
 }
 
 /** How long a therapist's link may work from now: a week unless the family says otherwise, three months at most. */
@@ -446,6 +469,10 @@ async function deleteMe(p: PatientRow, req: Request, env: Env): Promise<Response
 
 // ---------- doctor (Bearer share token) ----------
 
+const stopped = () => new HttpError(410, "expired", "This link has stopped working. The family can let it work again on their page, under Therapist, or send you a new one.");
+/** Whether a link works, asked in the very step that keeps something through it: the family may be stopping it at that moment, and what
+ *  a stopped link had set nobody could change any more. Takes the link's id and the time. */
+const WORKS = "EXISTS (SELECT 1 FROM shares WHERE id = ? AND revoked = 0 AND expires_at > ?)";
 async function doctor(req: Request, env: Env): Promise<{ share: { id: string; expires_at: number }; patient: PatientRow }> {
   const token = bearer(req);
   if (!token) throw new HttpError(401, "no_token", "This link is missing its key.");
@@ -455,9 +482,7 @@ async function doctor(req: Request, env: Env): Promise<{ share: { id: string; ex
   )
     .bind(await sha256(token))
     .first<PatientRow & { share_id: string; expires_at: number; revoked: number }>();
-  if (!row || row.revoked || row.expires_at <= Date.now()) {
-    throw new HttpError(410, "expired", "This link has stopped working. The family can let it work again on their page, under Therapist, or send you a new one.");
-  }
+  if (!row || row.revoked || row.expires_at <= Date.now()) throw stopped();
   return { share: { id: row.share_id, expires_at: row.expires_at }, patient: { id: row.id, name: row.name, created_at: row.created_at, standing: row.standing, amount: row.amount } };
 }
 
@@ -493,24 +518,28 @@ async function deleteDoctorNote(req: Request, id: string, env: Env): Promise<Res
     leaves(env.DB, "note", "id = ? AND share_id = ?", id, share.id),
     env.DB.prepare("DELETE FROM notes WHERE id = ? AND share_id = ?").bind(id, share.id),
   ]);
-  if (r.meta.changes !== 1) throw new HttpError(404, "not_found", "Only the link that wrote a note can take it back.");
+  // Gone already: they pressed twice, or the first answer was lost on the way.
+  if (r.meta.changes !== 1 && !(await env.DB.prepare("SELECT 1 FROM gone WHERE what = 'note' AND id = ?").bind(id).first())) throw new HttpError(404, "not_found", "Only the link that wrote a note can take it back.");
   return json(204, null);
 }
 
+/** The same words through the same link within so long are one note: its answer got lost on the way, and they pressed Send again (ms). */
+const SAME_NOTE_MS = 10 * 60_000;
 async function postDoctorNote(req: Request, env: Env): Promise<Response> {
   const { share, patient } = await doctor(req, env);
   await enforce(env.NOTE_LIMIT, `note:${share.id}`);
   const body = await readJson(req);
   const text = cleanNote(body.text);
   if (!text) throw new HttpError(400, "bad_note", "A note is 1 to 1000 characters.");
-  const count = await env.DB.prepare("SELECT COUNT(*) AS n FROM notes WHERE share_id = ?").bind(share.id).first<{ n: number }>();
-  if ((count?.n ?? 0) >= 50) throw new HttpError(429, "too_many_notes", "This link has reached its note limit.");
-  const id = newId("n");
-  const now = Date.now();
-  await env.DB.prepare("INSERT INTO notes (id, patient_id, share_id, text, created_at) VALUES (?, ?, ?, ?, ?)")
-    .bind(id, patient.id, share.id, text, now)
-    .run();
-  return json(201, { id, createdAt: new Date(now).toISOString() });
+  const now = Date.now(), same = "FROM notes WHERE share_id = ? AND text = ? AND created_at > ?", as = [share.id, text, now - SAME_NOTE_MS];
+  const before = await env.DB.prepare(`SELECT COUNT(*) AS n, EXISTS (SELECT 1 ${same}) AS there FROM notes WHERE share_id = ?`).bind(...as, share.id).first<{ n: number; there: number }>();
+  if ((before?.n ?? 0) >= 50 && !before?.there) throw new HttpError(429, "too_many_notes", "This link has reached its note limit.");
+  const [put, kept] = await env.DB.batch<{ id: string; created_at: number }>([
+    env.DB.prepare(`INSERT INTO notes (id, patient_id, share_id, text, created_at) SELECT ?, ?, ?, ?, ? WHERE ${WORKS} AND NOT EXISTS (SELECT 1 ${same})`).bind(newId("n"), patient.id, share.id, text, now, share.id, now, ...as),
+    env.DB.prepare(`SELECT id, created_at ${same} AND ${WORKS} ORDER BY created_at DESC LIMIT 1`).bind(...as, share.id, now),
+  ]), note = kept.results[0];
+  if (!note) throw stopped();
+  return json(put.meta.changes === 1 ? 201 : 200, { id: note.id, createdAt: new Date(note.created_at).toISOString() });
 }
 
 // ---------- what a therapist sets: the next round, every round, how much ----------
@@ -588,18 +617,20 @@ async function postDoctorPlan(req: Request, env: Env): Promise<Response> {
   const { stands, ...c } = cleanPlan(await readJson(req)), now = Date.now();
   if (stands) {
     const standing = JSON.stringify({ ...c, setAt: new Date(now).toISOString(), by: share.id } satisfies Kept<Choice>);
-    await env.DB.prepare("UPDATE patients SET standing = ? WHERE id = ?").bind(standing, patient.id).run();
+    const r = await env.DB.prepare(`UPDATE patients SET standing = ? WHERE id = ? AND ${WORKS}`).bind(standing, patient.id, share.id, now).run();
+    if (r.meta.changes !== 1) throw stopped();
     return json(201, await chosen(env, { id: patient.id, standing }));
   }
-  await env.DB.prepare(
-    `INSERT INTO plans (patient_id, preset, hint_delay_s, share_id, set_at, side, cue_mode, adaptive, bell_volume, feedback, check_next, follow) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  const r = await env.DB.prepare(
+    `INSERT INTO plans (patient_id, preset, hint_delay_s, share_id, set_at, side, cue_mode, adaptive, bell_volume, feedback, check_next, follow) SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE ${WORKS}
      ON CONFLICT(patient_id) DO UPDATE SET preset = excluded.preset, hint_delay_s = excluded.hint_delay_s,
        share_id = excluded.share_id, set_at = excluded.set_at, side = excluded.side,
        cue_mode = excluded.cue_mode, adaptive = excluded.adaptive, bell_volume = excluded.bell_volume, feedback = excluded.feedback,
        check_next = excluded.check_next, follow = excluded.follow, used_by = NULL`,
   )
-    .bind(patient.id, c.preset, c.hintDelayS, share.id, now, c.side, c.cueMode, c.adaptiveDelay ? 1 : 0, c.bellVolume, c.feedback, c.check ? 1 : 0, c.follow === undefined ? null : c.follow ? 1 : 0)
+    .bind(patient.id, c.preset, c.hintDelayS, share.id, now, c.side, c.cueMode, c.adaptiveDelay ? 1 : 0, c.bellVolume, c.feedback, c.check ? 1 : 0, c.follow === undefined ? null : c.follow ? 1 : 0, share.id, now)
     .run();
+  if (r.meta.changes !== 1) throw stopped();
   return json(201, await chosen(env, patient));
 }
 
@@ -617,8 +648,9 @@ async function deleteDoctorPlan(req: Request, env: Env): Promise<Response> {
 async function putAmount(req: Request, env: Env): Promise<Response> {
   const { share, patient } = await doctor(req, env);
   await enforce(env.NOTE_LIMIT, `amount:${share.id}`);
-  const amount = JSON.stringify({ ...cleanAmount(await readJson(req)), setAt: new Date().toISOString(), by: share.id });
-  await env.DB.prepare("UPDATE patients SET amount = ? WHERE id = ?").bind(amount, patient.id).run();
+  const now = Date.now(), amount = JSON.stringify({ ...cleanAmount(await readJson(req)), setAt: new Date(now).toISOString(), by: share.id });
+  const r = await env.DB.prepare(`UPDATE patients SET amount = ? WHERE id = ? AND ${WORKS}`).bind(amount, patient.id, share.id, now).run();
+  if (r.meta.changes !== 1) throw stopped();
   return json(200, { amount: amountOf({ ...patient, amount }) });
 }
 /** Purna's own suggestion again. */
@@ -797,6 +829,8 @@ export async function handleApi(req: Request, env: Env): Promise<Response> {
     const extra = isSessions ? CORS : {};
     const wait = e instanceof HttpError && (e.code === "slow_down" ? RETRY_AFTER_S : e.code === "many_wrong" ? SHUT_MS / 1000 : 0);
     if (e instanceof HttpError) return errorResponse(e, wait ? { ...extra, "retry-after": String(wait) } : extra);
+    // The page was deleted while this was on its way: the database keeps nothing for a page that isn't there.
+    if (e instanceof Error && /FOREIGN KEY constraint/i.test(e.message)) return errorResponse(path.startsWith("/api/v1/doctor") ? stopped() : noPage(), extra);
     console.error("purna-family error", e instanceof Error ? e.message : String(e));
     return errorResponse(new HttpError(500, "server_error", "Something went wrong on our side."), extra);
   }

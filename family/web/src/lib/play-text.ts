@@ -55,8 +55,9 @@ export interface PlayText {
   saveH: string; saveRound: string; saveB: string; saveName: string; keep: string; saveNameEx: string; save: string; saving: string; saveTo: (name: string) => string; saved: (name: string) => string; kept: (name: string) => string; open: string; saveFail: string;
   /** The page on this device didn't open: the server doesn't know its key. Then the same again, on the button. */
   shut: string; retry: string;
-  /** The switch that keeps the page on this device, what that means, and what to say when this browser keeps nothing. */
-  only: string; onlyB: string; onlyNo: string;
+  /** The switch that keeps the page on this device, what that means (and in Safari, how long it keeps it), and what to say when this browser
+   *  keeps nothing. */
+  only: string; onlyB: string; onlySafari: string; onlyNo: string;
   /** What Save does, and on what condition, for as long as pressing it would send anything. `goesMore`: the link to the privacy page. */
   goes: string; goesMore: string;
   /** Rounds of this visit that nobody has saved: on the first screen, and over the card that saves them when the newest one has

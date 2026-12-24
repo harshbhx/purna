@@ -2,6 +2,7 @@
 // under a pressed button, a note for each petal and a warm one when the flower is whole. Sounds come from where they happen and turn with the head.
 // Without them everything still works: each one also shows as words, or as light.
 import { AudioListener, AudioLoader, PositionalAudio, type Object3D } from "three";
+import { heard } from "@/lib/heard";
 
 export type SoundName = "bell" | "light" | "tick";
 /** A quiet scale with no wrong notes in it (semitones), for the petals. */
@@ -30,12 +31,16 @@ export class Sound {
   private play(a: PositionalAudio | null, name: SoundName, x: number, y: number, z: number, gain: number, rate = 1) {
     const b = this.buffers[name];
     if (!a || !b) return;
-    if (a.isPlaying) a.stop();
-    a.position.set(x, y, z);
-    a.setBuffer(b);
-    a.setPlaybackRate(rate);
-    a.setVolume(gain);
-    a.play();
+    const sound = () => {
+      if (a.isPlaying) a.stop();
+      a.position.set(x, y, z);
+      a.setBuffer(b);
+      a.setPlaybackRate(rate);
+      a.setVolume(gain);
+      a.play();
+    };
+    const now = heard(this.listener!.context);
+    if (now === true) sound(); else void now.then((yes) => { if (yes) sound(); });
   }
   private voice() { return this.voices.length ? this.voices[this.next++ % this.voices.length] : null; }
 

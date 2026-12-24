@@ -76,3 +76,55 @@ test("on a laptop the home page's first line stays under the top bar, with Start
     }
   }
 });
+
+// A laptop's page made four times as large, as somebody has it who sees poorly, shows as little as a phone held sideways, and it's no
+// wider than one held upright.
+for (const [width, height] of [[320, 256], [360, 225]] as const) test(`a laptop zoomed to 400 percent (${width} x ${height}): the words of a round stand clear, and Settings can be gone through by keyboard`, async ({ page, isMobile }) => {
+  test.skip(isMobile, "nobody zooms a phone that far");
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width, height });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.clock.install();
+  await keepSettings(page, { view: "drawing", level: "easy", large: true });
+  await page.goto("/play");
+  await page.locator("#play-start").click();
+  const words = () => page.evaluate(() => {
+    const box = (q: string) => document.querySelector(q)?.getBoundingClientRect(), w = box("#play-says > span")!;
+    return { whole: w.left >= 0 && w.top >= 0 && w.right <= innerWidth && w.bottom <= innerHeight, under: ["#play-pause", "#play-enough", "#look-left", "#look-right"].filter((q) => { const b = box(q); return b && b.left < w.right && b.right > w.left && b.top < w.bottom && b.bottom > w.top; }) };
+  });
+  await expect(page.locator("#play-says")).toHaveText("Light every whole lamp. Drag to look around.");
+  expect(await words()).toMatchObject({ whole: true, under: [] });
+  await page.clock.runFor(30_000);
+  await expect(page.locator("#play-says")).toHaveText("Light every whole lamp. Press Done when you’ve finished.");
+  expect(await words()).toMatchObject({ whole: true, under: [] });
+
+  await page.goto("/play");
+  await page.locator("#play-settings").click();
+  await page.clock.runFor(500);
+  const hidden: string[] = [];
+  for (let i = 0; i < 60; i++) {
+    await page.keyboard.press("Tab");
+    const at = await page.evaluate(() => {
+      const e = document.activeElement!, bar = document.querySelector("#settings-done")!.parentElement!, b = e.getBoundingClientRect(), top = bar.getBoundingClientRect().top;
+      return { last: e.id === "settings-done", bar: innerHeight - top, under: !bar.contains(e) && b.bottom > top + 1 && b.top > 60 ? (e.id || e.getAttribute("name") || e.tagName) : "" };
+    });
+    if (at.under) hidden.push(at.under);
+    if (!i) expect(at.bar).toBeLessThan(height * 0.35);
+    if (at.last) break;
+  }
+  expect(hidden).toEqual([]);
+});
+
+test("on a phone held sideways the lamps beside Done can be pressed: only the button lies over the table", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "it's about a phone");
+  await page.setViewportSize({ width: 653, height: 280 });            // a folded one: the lowest there is
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.clock.install();
+  await keepSettings(page, { view: "drawing", level: "easy" });
+  await page.goto("/play");
+  await page.locator("#play-start").click();
+  await page.clock.runFor(30_000);
+  const done = (await page.locator("#play-enough").boundingBox())!;
+  const under = (x: number) => page.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return e?.closest("#play-table") ? "the table" : e?.closest("button")?.id ?? e?.tagName; }, [x, done.y + done.height / 2]);
+  expect([await under(done.x - 20), await under(done.x + done.width / 2), await under(done.x + done.width + 20)]).toEqual(["the table", "play-enough", "the table"]);
+});

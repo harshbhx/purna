@@ -3,7 +3,7 @@
 import { env, exports } from "cloudflare:workers";
 import { describe, expect, it, vi } from "vitest";
 import { handleApi, type Env } from "../src/api";
-import { normalizePairCode, PAIR_ALPHABET, newPairCode, shownPairCode } from "../src/lib/crypto";
+import { normalizePairCode, PAIR_ALPHABET, newPairCode, newSecret, shownPairCode } from "../src/lib/crypto";
 import { call, check, deviceId, paired, session } from "./helpers";
 
 type J = Record<string, any>;
@@ -244,6 +244,24 @@ describe("pairing", () => {
     expect((await body(r)).error.message).toContain("Already paired");
   });
 
+  it("an answer that got lost can be asked for again: the same code with the same key is the same page, once", async () => {
+    const dev = deviceId(), key = newSecret(), first = session();
+    const { pairCode } = await body(await call("/api/v1/sessions", { body: { deviceId: dev, session: first } }));
+    const ask = (over: J = {}) => call("/api/v1/pair", { body: { code: pairCode, name: "Papa", key, ...over } });
+    // Two windows at the same moment, and once more with another name an hour later.
+    const answers = [...(await Promise.all([ask(), ask()])), await ask({ name: "Dad" })];
+    expect(answers.map((r) => r.status)).toEqual([200, 200, 200]);
+    for (const r of answers) expect(await body(r)).toEqual({ familyKey: key, patient: { name: "Papa" } });
+    expect((await body(await call("/api/v1/me", { auth: key }))).sessions.map((c: J) => c.id)).toEqual([first.sessionId]);
+    expect(await env.DB.prepare("SELECT COUNT(*) AS n FROM patients WHERE name IN ('Papa', 'Dad') AND id NOT IN (SELECT patient_id FROM sessions WHERE patient_id IS NOT NULL)").first("n")).toBe(0);
+    // Whoever hasn't got that key is told what they always were, and a key opens one page.
+    for (const other of [undefined, newSecret()]) expect((await ask({ key: other })).status).toBe(409);
+    const { pairCode: second } = await body(await call("/api/v1/sessions", { body: { deviceId: deviceId(), session: session() } }));
+    expect((await ask({ code: second })).status).toBe(409);
+    expect((await call("/api/v1/pair", { body: { code: second, name: "Nani" } })).status).toBe(200);
+    for (const bad of ["short", "x".repeat(44), 7, null, "ä".repeat(43)]) expect((await ask({ key: bad })).status).toBe(400);
+  });
+
   it("unknown and expired codes are 404; bad names are 400", async () => {
     for (const code of ["222 222", "PETAL-2222"]) expect((await call("/api/v1/pair", { body: { code, name: "x" } })).status).toBe(404);
     const dev = deviceId();
@@ -284,11 +302,11 @@ describe("family routes", () => {
     expect(c).not.toHaveProperty("json");
   });
 
-  it("keeps a round from a tablet whose clock is years ahead under the day it arrived", async () => {
-    const { key } = await paired(), ahead = { ...session(), startedAt: "2031-01-01T09:00:00.000Z" }, evening = { ...session(), startedAt: new Date(Date.now() + 14 * 3600e3).toISOString() };
-    for (const s of [ahead, evening]) expect((await call("/api/v1/me/import", { auth: key, body: { session: s } })).status).toBe(201);
+  it("keeps a round from a tablet whose clock is years off under the day it arrived", async () => {
+    const { key } = await paired(), ahead = { ...session(), startedAt: "2031-01-01T09:00:00.000Z" }, behind = { ...session(), startedAt: "1970-01-01T00:04:00.000Z" }, evening = { ...session(), startedAt: new Date(Date.now() + 14 * 3600e3).toISOString() };
+    for (const s of [ahead, behind, evening]) expect((await call("/api/v1/me/import", { auth: key, body: { session: s } })).status).toBe(201);
     const { sessions } = await body(await call("/api/v1/me", { auth: key })), at = (id: string) => sessions.find((c: J) => c.id === id).startedAt;
-    expect(Math.abs(Date.parse(at(ahead.sessionId)) - Date.now())).toBeLessThan(60_000);
+    for (const s of [ahead, behind]) expect(Math.abs(Date.parse(at(s.sessionId)) - Date.now())).toBeLessThan(60_000);
     expect(at(evening.sessionId)).toBe(evening.startedAt);                       // the other side of the world is less than a day ahead
     // The record says the same as the list, for the therapist and for a copy.
     expect((await body(await call(`/api/v1/me/sessions/${ahead.sessionId}`, { auth: key }))).session.startedAt).toBe(at(ahead.sessionId));
@@ -393,7 +411,8 @@ describe("doctor link", () => {
     const [a, b, c] = [await write(mine, "For somebody else, sorry."), await write(other, "From the other therapist."), await write(mine, "Two rounds on Friday.")], take = (t: string | undefined, id: string) => call(`/api/v1/doctor/notes/${id}`, { method: "DELETE", auth: t });
     expect((await body(await call("/api/v1/doctor", { auth: mine.token }))).notes.map((n: J) => [n.id, n.mine]).sort()).toEqual([[a, true], [b, undefined], [c, true]].sort());
     expect((await take(mine.token, a)).status).toBe(204);
-    for (const [t, id, status] of [[mine.token, a, 404], [mine.token, b, 404], [mine.token, "n_none", 404], [key, b, 410], [undefined, b, 401]] as const) expect((await take(t, id)).status, id).toBe(status);
+    // Taken back again, because the first answer got lost: it's done, and nobody is told that the note wasn't theirs.
+    for (const [t, id, status] of [[mine.token, a, 204], [mine.token, b, 404], [mine.token, "n_none", 404], [key, b, 410], [undefined, b, 401]] as const) expect((await take(t, id)).status, id).toBe(status);
     const me = await body(await call("/api/v1/me", { auth: key }));
     expect(me.notes.map((n: J) => n.text).sort()).toEqual(["From the other therapist.", "Two rounds on Friday."]);
     expect(me.notes[0]).not.toHaveProperty("mine");

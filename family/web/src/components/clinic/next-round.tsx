@@ -8,7 +8,7 @@ import { chippedPath } from "@/components/purna/replay";
 import { bellsPlaced } from "@/lib/findings";
 import { fmtDate } from "@/lib/format";
 import { BELL_WORDS, CUE_WORDS, patientSide } from "@/lib/session";
-import { feltLike } from "@/lib/standing";
+import { dizzyBy } from "@/lib/standing";
 import type { Plan, SessionJson, Standing } from "@/lib/types";
 import { checkItems } from "../../../../../Assets/Scripts/Core/Check";
 import { generateLayout } from "../../../../../Assets/Scripts/Core/Layout";
@@ -61,8 +61,8 @@ const RULES: ["first" | "dizzy" | "tired" | "up" | "down" | "same", string][] = 
 const setWords = (p: Plan) => chooseNext([], p).reason.replace("Set by your therapist", "Set by you").replace(/:/, p.stands ? ", for every round:" : ":");
 /** Why the one that stands isn't followed just now, and when it will be. */
 function restWords(s: Standing, plan: Plan | null, sessions: SessionJson[]): string {
-  const mine = `${LEVEL[s.preset]}, hint after ${s.hintDelayS} s`, dizzy = sessions.find((x) => feltLike(x, "dizzy"));
-  if (s.aside) return `You chose ${mine} for every round. That has stepped aside, because ${dizzy ? `the round on ${fmtDate(dizzy.startedAt)}` : "a round"} made them dizzy. It’s back once you’ve set it again.`;
+  const mine = `${LEVEL[s.preset]}, hint after ${s.hintDelayS} s`, dizzy = dizzyBy(sessions);
+  if (s.aside) return `You chose ${mine} for every round. That has stepped aside, because ${dizzy ? `the ${dizzy.was === "round" ? "" : "warm-up before the "}round on ${fmtDate(dizzy.s.startedAt)}` : "a round"} made them dizzy. It’s back once you’ve set it again.`;
   return plan?.eased ? `You chose ${mine} for every round. Something in the last 24 hours felt tired or dizzy, so for a day it’s never harder than what Purna itself would give. Then it’s yours again.` : "";
 }
 
@@ -94,7 +94,7 @@ export function NextRound({ sessions, plan, standing = null, example, ask = 0, o
     <div className="on-petal rounded-[28px] p-5 sm:p-8">
       <div className="grid gap-x-10 gap-y-7 xl:grid-cols-[minmax(0,1fr)_minmax(0,400px)]">
         <div className="min-w-0">
-          <p id="next-step" className="m-0 text-[19px] leading-snug font-semibold">{plan ? (plan.eased ? `Easier for a day: ${LEVEL[plan.preset]}, hint after ${plan.hintDelayS} s.` : `${setWords(plan)}${briefs[0]?.comfort === "dizzy" ? " Felt dizzy last time: rest first." : ""}`) : `Purna suggests: ${suggested.reason}`}</p>
+          <p id="next-step" className="m-0 text-[19px] leading-snug font-semibold">{plan ? (plan.eased ? `${standing?.aside ? "For now" : "Easier for a day"}: ${LEVEL[plan.preset]}, hint after ${plan.hintDelayS} s.` : `${setWords(plan)}${briefs[0]?.comfort === "dizzy" ? " Felt dizzy last time: rest first." : ""}`) : `Purna suggests: ${suggested.reason}`}</p>
           <p id="next-more" className="m-0 mt-1.5 max-w-[60ch] text-[16px]">{once ? "It’s waiting for their next round. The family can still play the usual one." : rest || (plan ? "It stays until you change it, or the family stops your link. They can still play the usual one on a day that calls for it." : "Leave it to Purna, or set it yourself: for their next round, or for every round.")}</p>
           {once && standing && <p id="then-step" className="m-0 mt-4 max-w-[60ch] text-[16px]">{rest ? rest : <><b className="font-semibold">After that,</b> {setWords(standing).replace(/^S/, "s")}</>}</p>}
           {!open && (

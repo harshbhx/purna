@@ -25,6 +25,8 @@
 
 /* A phone held sideways: wide enough, and hardly any height. */
 @custom-variant sideways (@media (orientation: landscape) and (max-height: 500px));
+/* A laptop zoomed to 400 percent: hardly any height either, and no wider than a phone held upright. It comes after `sideways`, so it wins. */
+@custom-variant zoomed (@media (orientation: landscape) and (max-width: 519px));
 /* A phone with the page made one and a half times as large, or twice: a table has to fit in 180 px, with the words over it. */
 @custom-variant tiny (@media (max-width: 280px));
 /* Dark mode follows the system unless the footer switch chose one (data-theme on <html>, set by public/theme.js). */
@@ -204,6 +206,9 @@
      a glide that's still running when the page is drawn again overshoots, to the very bottom. */
   @media (prefers-reduced-motion: no-preference) { html[data-glide] { scroll-behavior: smooth; } }
   body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); font-size: 18px; line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+  /* Where the whole page is night, so is what lies around it: behind an iPhone's clock and under Safari's own bar the browser paints the
+     body's colour, and two white strips would be the brightest things on the screen during a round. */
+  body:has(> #root > .on-night, > #root > [data-early] > .on-night) { background: var(--night-950); }
   h1, h2, h3 { font-family: var(--font-display); font-weight: 750; letter-spacing: -0.015em; line-height: 1.15; }
   /* Devanagari and Gujarati need more room between lines, and are never letter-spaced or upper-cased. */
   :lang(hi), :lang(gu) { line-height: 1.7; letter-spacing: 0 !important; text-transform: none !important; }
@@ -215,6 +220,12 @@
   /* A focused element is never hidden under the sticky header (WCAG 2.2, focus not obscured). */
   html { scroll-padding-top: 6rem; }
   ::selection { background: var(--marigold); color: var(--night); }
+  /* What's pressed isn't there to be copied. On a phone a long press would pick a word of it, and bring up Copy and Share instead. */
+  button, summary, label, [role="button"], a[data-slot="button"], nav a[href^="#"] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-user-drag: none; }
+  /* While a round is on (hooks/use-held-page): a drag down that begins on a button doesn't fetch the page anew, and two fingers don't
+     make it larger than the screen. */
+  html[data-held], html[data-held] body { overscroll-behavior: none; }
+  html[data-held] { touch-action: pan-x pan-y; }
   /* Until another language has loaded (public/theme.js). */
   html[data-wait] #root { visibility: hidden; }
 }
@@ -296,6 +307,8 @@
 @keyframes draw-thread { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 .order { fill: #2a1140; font-size: 2.6px; font-weight: 700; }
 .rp-text { fill: var(--muted-foreground); font-size: 2.3px; }
+/* The drawing shrinks with the screen, its words mustn't: about 15 px on a phone 390 wide. */
+@media screen and (max-width: 640px) { .rp-text { font-size: 3.9px; } .order { font-size: 3.4px; } }
 
 /* Buttons and links carry outline-none for the mouse, which in Tailwind also switches off the ring they ask for in focus. This
    gives it back to whoever goes through the page by keyboard. */
@@ -357,6 +370,7 @@
 
 /* The flat drawing of the table. */
 .diya-btn { cursor: pointer; outline: none; }
+.diya-btn :not(.takes) { pointer-events: none; }
 .diya-btn:focus-visible .hit { fill: rgb(255 255 255 / .1); stroke: #fff; stroke-width: .4; }
 @keyframes beam-pulse { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
 @keyframes beam-sweep { 0% { transform: translateX(0); } 50% { transform: translateX(30px); } 100% { transform: translateX(0); } }
@@ -655,7 +669,7 @@ a.term:hover, a.term:focus-visible { text-decoration-style: solid; text-decorati
 /* On a tall screen the plate stands in the room that's left under the words, however long they are: --d is how wide it is
    (plateOn in lib/story.ts), and its picture is 46/27 of that. */
 .story-line[data-line="0"] .story-still { --h: max(600px, 100svh); --d: min(96vw, var(--h) * 0.5, max(50vw, 100cqh / 0.65)); position: relative; z-index: -1; height: 100%; container-type: size; }
-.story-line[data-line="0"] .story-plate { position: absolute; left: 50%; top: max(100cqh - var(--h) * 0.3, var(--d) / 2); width: calc(var(--d) * 46 / 27); translate: -50% -50%; }
+.story-line[data-line="0"] .story-plate { position: absolute; left: 50%; top: max(100% - var(--h) * 0.3, var(--d) / 2); width: calc(var(--d) * 46 / 27); translate: -50% -50%; }
 @media (orientation: landscape) {
   .story-row { grid-template-columns: 1fr 1fr; }
   .story-line[data-line="0"] .story-row { grid-template-rows: none; gap: 2rem 4rem; }

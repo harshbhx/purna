@@ -50,7 +50,7 @@ describe("The page itself", () => {
 
   it("lists as much as the server does, and leaves nothing out of a copy", () => {
     startOwn("Nani");
-    for (let i = 0; i < 205; i++) add({ ...rounds[i % rounds.length], sessionId: `s_many_${i}`, startedAt: new Date(Date.UTC(2026, 0, 1, i)).toISOString() });
+    for (let i = 0; i < 205; i++) add({ ...rounds[i % rounds.length], sessionId: `s_many_${i}`, startedAt: new Date(Date.UTC(2026, 11, 1, i)).toISOString() });
     for (let i = 0; i < 103; i++) answer("POST", "/doctor/notes", { text: `Note ${i}` });
     localStorage.setItem(PAGE, JSON.stringify({ ...JSON.parse(localStorage.getItem(PAGE)!), noticed: { [today]: ["pills"], "2025-02-03": ["person"] } }));
     const all = answer("GET", "/me/all", null) as Me, sizes = (x: Me | DoctorData) => [x.sessions.length, x.total, x.notes.length, x.noticed!.map((d) => d.day)];

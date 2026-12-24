@@ -30,7 +30,7 @@ export function Replay({ session, animate = true, replayKey = 0, attention = tru
   const attnLeft = attn ? Math.round(attn.slice(0, Math.floor(attn.length / 2)).reduce((a, b) => a + b, 0) * 100) : 0;
   return (
     <svg
-      viewBox={`${-W / 2 - 2} ${-D / 2 - 2} ${W + 4} ${D + 12}`}
+      viewBox={`${-W / 2 - 2} ${-D / 2 - 2} ${W + 4} ${D + 13}`}
       role="img"
       className={cn("block h-auto w-full", className)}
       aria-label={tr.replayAria(order.length, missedL, missedR, near.fpChipLeft, near.fpChipRight) + (attnMax > 0 ? tr.attentionAria(attnLeft) : "")}
@@ -74,7 +74,7 @@ export function Replay({ session, animate = true, replayKey = 0, attention = tru
       ))}
       <text x={-W / 2 + 1} y={D / 2 + 5} className="rp-text">{tr.replayLeft}</text>
       <text x={W / 2 - 1} y={D / 2 + 5} textAnchor="end" className="rp-text">{tr.replayRight}</text>
-      <text x="0" y={D / 2 + 8.5} textAnchor="middle" className="rp-text">{tr.replaySeat}</text>
+      <text x="0" y={D / 2 + 9.6} textAnchor="middle" className="rp-text">{tr.replaySeat}</text>
     </svg>
   );
 }

@@ -28,7 +28,7 @@ export function headOf(p: Page): string {
     `<meta property="og:title" content="${esc(name)}">`, `<meta property="og:description" content="${esc(line)}">`, `<meta property="og:image" content="${card}">`,
     `<meta property="og:image:width" content="1200">`, `<meta property="og:image:height" content="630">`, `<meta property="og:image:alt" content="${esc(p.cardAlt ?? "Purna")}">`, `<meta name="twitter:card" content="summary_large_image">`);
   if (p.article) L.push(`<meta property="article:published_time" content="${p.article.published}">`, `<meta property="article:modified_time" content="${p.article.changed}">`);
-  L.push(`<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">`, `<meta name="theme-color" content="#170a26" media="(prefers-color-scheme: dark)">`,
+  L.push(...(p.night ? [`<meta name="theme-color" content="#170a26">`] : [`<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">`, `<meta name="theme-color" content="#170a26" media="(prefers-color-scheme: dark)">`]),
     `<link rel="icon" href="/favicon.svg" type="image/svg+xml">`, `<link rel="icon" href="/favicon.ico" sizes="32x32">`, `<link rel="apple-touch-icon" href="/apple-touch-icon.png">`, `<link rel="manifest" href="/manifest.webmanifest">`);
   for (const { src, widths, sizes } of p.preload ?? []) L.push(`<link rel="preload" as="image" type="image/avif" imagesrcset="${src}-s.avif ${widths[0]}w, ${src}.avif ${widths[1]}w" imagesizes="${sizes}" fetchpriority="high">`);
   if (p.data) L.push(`<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": p.data }).replace(/</g, "\\u003c")}</script>`);

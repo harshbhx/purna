@@ -154,7 +154,7 @@ Full measures (CoC, asymmetries, time by column, cue counts, far numbers) live i
 | Patient lights nothing for the whole task | Hints fire once each per spell; task times out at 90 s; report shows 0s honestly |
 | All left diyas lit first, right untouched | No hints; task times out or finishes; report shows the right-side misses |
 | Pinch lands between two diyas | SIK picks one target; colliders are the diya size, not larger |
-| Same diya pinched twice quickly | Second pinch = revisit (no double count) |
+| Same diya pinched twice | Within 0.8 s it’s the same pinch: a hand that shakes, or a double click. After that it’s a revisit (no double count) |
 | Sharing off | Send button hidden; JSON still printed to the Logger |
 | Network down / 5xx / timeout (8 s) | "Couldn't send. Saved to the Logger." No retry loop |
 | Pairing code expired | Server returns a fresh code on the next send |

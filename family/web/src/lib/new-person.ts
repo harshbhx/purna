@@ -3,6 +3,9 @@
 // The key to that page is the family's. It waits on the therapist's list only until it has been handed over (lib/clinic.ts).
 import { forgetActive } from "./active";
 import { api } from "./api";
+import { forgetFollowed } from "./follow";
+import { NEW_KEY as KEY } from "./here";
+import { isMade } from "./making";
 import { keepSettings, readSettings, USUAL } from "./play-settings";
 import { forgetAllPlayed, forgetPlayed, readPlayed } from "./session";
 import type { SessionJson } from "./types";
@@ -11,7 +14,6 @@ import { addRound, newPage } from "./unsent";
 /** Someone whose first round is about to be played, or has just been. This tab alone knows, and nothing is sent before the
  *  round is over and the button is pressed. */
 export interface Newcomer { name: string; side: "L" | "R"; /** They, or their family, said yes to keeping it. */ agreed: boolean; since: number; /** The key to their page, once there is one: what's left to do can then be done again. */ key?: string }
-const KEY = "purna.clinic.new";
 /** How long the therapist's link works, in days: the longest there is. The family can stop it at any time. */
 export const LINK_FOR = 90;
 
@@ -28,6 +30,7 @@ export function getReady(who: Pick<Newcomer, "name" | "side" | "agreed">, now = 
   const { view, theme, aloud } = readSettings();
   forgetAllPlayed();
   forgetActive();
+  forgetFollowed();
   keepSettings({ ...USUAL, view, theme, aloud, side: who.side });
   return keep({ name: who.name.trim(), side: who.side, agreed: who.agreed, since: now });
 }
@@ -44,6 +47,7 @@ export async function makeTheirPage(who: Newcomer, newestFirst: SessionJson[]): 
   for (const s of oldestFirst.slice(1)) await addRound(s, n.key);
   const { token, expiresAt } = await api<{ token: string; expiresAt: string }>("/me/shares", { method: "POST", body: { days: LINK_FOR }, auth: n.key });
   forgetPlayed(newestFirst.map((s) => s.sessionId));
+  isMade(oldestFirst[0].sessionId);
   noNewcomer();
   return { key: n.key, token, expiresAt };
 }

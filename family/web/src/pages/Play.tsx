@@ -42,13 +42,15 @@ import { useSite } from "@/components/site/site";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { useAwake } from "@/hooks/use-awake";
+import { useHeldPage } from "@/hooks/use-held-page";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { mayFinish } from "@/lib/along";
 import { ALONG } from "@/lib/along-text";
 import { useBack } from "@/lib/back";
 import { flowerOf } from "@/lib/flower";
-import { LangContext, presetName } from "@/lib/i18n";
+import { LangContext, presetName, STRINGS } from "@/lib/i18n";
 import { REACH, yawFor } from "@/lib/look";
+import { newcomer } from "@/lib/new-person";
 import { keepWorking } from "@/lib/offline";
 import { OBJECTS } from "@/lib/objects";
 import { forCheck, keepSettings, readSettings, stepAfter, withPlan, type PlaySettings } from "@/lib/play-settings";
@@ -56,8 +58,8 @@ import { nameOfItem, PLAY, sentenceOf, sentences } from "@/lib/play-text";
 import { checkBefore, tableNext } from "@/lib/checks";
 import { addActive, pastDrift, readActive, recordOf, setTable } from "@/lib/round";
 import { lesson, shapeNow, SHOW, SHOW_LIT } from "@/lib/show-table";
-import { secondFinger } from "@/lib/second-finger";
 import { isKept, readPlayed, savePlayed, toCard, unfelt, unsaved } from "@/lib/session";
+import { SITTING_MS } from "@/lib/follow";
 import { goAlong, slipBack, stillToGo, type Goes } from "@/lib/in-a-row";
 import { feelAloud, resultAloud } from "@/lib/spoken";
 import { TWICE_MS } from "@/lib/twice";
@@ -65,7 +67,7 @@ import { amountFor } from "@/lib/ten-minutes";
 import { asksForCheck } from "@/lib/start";
 import type { Plan, SessionJson } from "@/lib/types";
 import { useUnsent } from "@/lib/unsent";
-import { useFamily } from "@/lib/use-family";
+import { dizzyToday, useFamily } from "@/lib/use-family";
 import { useHead } from "@/lib/use-head";
 import { useSounds } from "@/lib/use-sounds";
 import { useVoice } from "@/lib/voice";
@@ -83,6 +85,9 @@ const NONE: ReadonlySet<number> = new Set();
 const ENDED_MS = 2600;
 /** A frame that comes this much later than the last one (s): nobody was here. As in a headset; a slow device isn't that slow. */
 const AWAY_S = 4;
+/** Only in a round's first moment can it be that slow: it's still setting the table. A frame that comes this late then (s) isn't
+ *  time to look, and the round's clock goes on from where it was. The same when the lid was closed right after Start. */
+const SETTING_S = 1;
 /** How long after the last hint there is, with nothing touched since, the round says something of its own (s). */
 const QUIET_S = 8;
 /** How long the screen stays on at the question between two rounds (ms): a rest, but not a phone somebody has put down. */
@@ -112,7 +117,7 @@ export function Play() {
   const [over, setOver] = useState(false);                       // the round has ended; the last flame is still catching
   const [enough, setEnough] = useState(false);                   // there's no more help to come, so Done stands between the arrows
   const [turned, setTurned] = useState(false);                   // they've looked along the table in this round
-  const [steady, setSteady] = useState(true);                    // the finger that set this table is off it (TWICE_MS)
+  const [steady, setSteady] = useState(true), early = useRef(false);   // the finger that set this table is off it (TWICE_MS); this press began before that
   const [sel, setSel] = useState<number | null>(null);
   const [byKeys, setByKeys] = useState(false), [told, setTold] = useState("");   // somebody plays with the keyboard; what a screen reader says of the one that's picked
   const [held, setHeld] = useState<{ id: number; p: number } | null>(null);
@@ -149,7 +154,10 @@ export function Play() {
   const before = stage === "intro" || stage === "practice" || stage === "check";
   // A check when the address or their therapist asks for one, until they pick a usual round. A plan for the other kind waits.
   const checking = picked ? picked === "check" : !!family.once?.check;
-  const waiting = useMemo(() => family.next(checking), [family.turn, checking, stage, comfort]); // eslint-disable-line react-hooks/exhaustive-deps
+  /** Feel neglect is for a daughter or a nurse, to see what it's like. That round is nobody's practice: it isn't kept or counted, no level
+   *  goes by it, and a therapist's choice goes on waiting for the person it's for. */
+  const feeling = kept.neglect !== "off" && !checking;
+  const waiting = useMemo(() => (feeling ? null : family.next(checking)), [family.turn, checking, feeling, stage, comfort]); // eslint-disable-line react-hooks/exhaustive-deps
   const own = withPlan(kept, before ? waiting : family.playing), set = checking ? forCheck(own) : own;
   const drawing = !live || set.view === "drawing", playing = stage === "practice" || stage === "task";
   // What was played stays on the result's table, whatever is picked there for the next round.
@@ -157,12 +165,15 @@ export function Play() {
   // Rounds that this tab still has and no page: after a reload, or Back from the flower, they can be seen and saved from here.
   const waits = useMemo(() => (stage === "intro" ? unsaved(!!family.page) : []), [stage, family.page]);
   /** Rounds follow each other: one question between two of them. Not after a check, or with Feel neglect on: those are for looking at. */
-  const flows = sitting && !checking && set.neglect === "off";
+  // Nor in a browser that keeps nothing: there each one is gone unless it's asked about right away.
+  const flows = sitting && !checking && !feeling && (!session || readPlayed().some((s) => s.sessionId === session.sessionId));
   // There's room for another one today. After ten minutes the page suggests a rest first, also where a therapist has set more than that.
   const goesOn = stage === "feel" && flows && stillToGo(family.page?.sessions, amountFor(family.page).minutes) && readActive() - rested.current < BREAK_AFTER_S;
+  /** Somebody a therapist is just starting with: named on their first screen, so both of them see that this is theirs. */
+  const fresh = useMemo(() => (stage === "intro" ? newcomer() : null), [stage]);
   // The side is asked every time, next to Start, because a wrong one does harm. What to do if nobody knows is only for a device where
   // nobody has practised yet.
-  const unsure = set.side === "L" && !family.page?.sessions.length;
+  const unsure = set.side === "L" && !family.page?.sessions.length && !fresh;
   const isFirst = (s: string) => [t.first, t.firstOther, t.head.first, t.head.firstOther, t.check.first].includes(s);
 
   const change = (patch: Partial<PlaySettings>) => setKept((s) => {
@@ -187,7 +198,7 @@ export function Play() {
   const aloud = (...lines: string[]) => { if (set.aloud) voice().say(...lines); };
   const after = (...lines: string[]) => { if (set.aloud) voice().then(...lines); };
   /** The warm-up, where somebody has switched it on: things that float toward the side they miss, before the first round of a sitting. */
-  const follow = useFollowing({ set, own: kept, change, lang, calm, checking, drawn: drawing, begin, play, say: aloud, hush: () => voice().hush() });
+  const follow = useFollowing({ set, own: kept, change, lang, calm, checking, dizzy: () => dizzyToday(family.page), drawn: drawing, begin, play, say: aloud, hush: () => voice().hush() });
   /** The button on the first screen: reads it out, whatever the setting. */
   const hear = () => { if (talking) { voice().hush(); return; } void unlock(); voice().say(...(checking ? [t.check.h, t.check.lede] : [t.h[set.theme], lamps ? t.lede : t.ledeOther])); };
 
@@ -240,6 +251,9 @@ export function Play() {
     setStage(stage);
   }
 
+  /** A table comes up under the finger that called for it: what that finger does next isn't a press yet (TWICE_MS). */
+  const unsteady = () => { setSteady(false); later(TWICE_MS, () => setSteady(true)); };
+
   function begin() {
     void unlock();
     window.scrollTo(0, 0);
@@ -258,7 +272,7 @@ export function Play() {
   function startRound() {
     if (!checking) change({ practice: false });
     setPicked(checking ? "check" : "practice");
-    const plan = family.take(checking);
+    const plan = family.take(checking, feeling);
     const e = checking ? setTable(set, null, undefined, { check: tableNext(readPlayed(), family.page?.sessions) }) : setTable(withPlan(kept, plan), plan, family.page?.sessions);
     if (checked) e.setSoundCheck(checked);
     follow.begins();
@@ -275,11 +289,11 @@ export function Play() {
     setPhase(pastDrift(e, 0, e.start(0).phase));
     along.round(e, "screen");
     clear(e.items("near"), "task");
-    setSteady(false);
-    later(TWICE_MS, () => setSteady(true));
+    unsteady();
     setSays(firstWords);
-    after(firstWords);
     later(7000, () => setSays((s) => (isFirst(s) ? "" : s)));
+    // They learnt the rule and left before the table came: a call, another app. It's there now, and the round waits for them.
+    if (document.visibilityState === "hidden") { e.pause(0); away.current = true; setPaused(true); } else after(firstWords);
   }
 
   /** `told`: why it's over, when it wasn't them who ended it. */
@@ -287,9 +301,9 @@ export function Play() {
     const e = engine.current;
     if (!e || settled.current) return;
     settled.current = true;
-    const s = follow.into(recordOf(e, started.current, makeSessionId(Date.now(), Math.random()), byHead.current ? "web-head" : "web"));
-    addActive(e.activeSeconds(now()));
-    savePlayed(s, false);
+    const it = recordOf(e, started.current, makeSessionId(Date.now(), Math.random()), byHead.current ? "web-head" : "web"), s = feeling ? it : follow.into(it);
+    if (!feeling) { addActive(e.activeSeconds(now())); savePlayed(s, false); }
+    if (flows) goAlong(s, goes.current, true);                     // closed at the question, it isn't lost
     if (family.playing) asked.current = { id: s.sessionId, plan: family.playing };
     setSession(s);
     setPaused(false);
@@ -364,6 +378,10 @@ export function Play() {
     else if (kind === "chipped") { play("tick", pan); setRocked((r) => ({ id: it.id, n: (r?.n ?? 0) + 1 })); }
   }
 
+  /** Only a press waits for the finger that set this table (TWICE_MS). Turning the table doesn't, and neither does a pointer that rests
+   *  on a lamp: whoever can't press lights them that way, and it may be there already. */
+  const press = (it: Item) => { if (early.current) early.current = false; else pick(it); };
+
   // The frame loop: tells the engine the time and where you're looking, and passes on its hints.
   const loop = useRef<(t: number, dt: number) => void>(() => {}), startRoundNow = useRef(startRound);
   startRoundNow.current = startRound;
@@ -415,10 +433,10 @@ export function Play() {
     let raf = 0;
     seen.current = now();
     const step = () => {
-      const t1 = now(), last = seen.current;
-      seen.current = t1;
-      // Not in a round's first moment, when a slow device may still be setting the table.
-      if (t1 - last > AWAY_S && last > 1) gone.current(last); else loop.current(t1, Math.max(0, Math.min(0.1, t1 - last)));
+      const last = seen.current;
+      if (last <= 1 && now() - last > SETTING_S) t0.current += (now() - last) * 1000;
+      const t1 = (seen.current = now());
+      if (t1 - last > AWAY_S) gone.current(last); else loop.current(t1, Math.max(0, Math.min(0.1, t1 - last)));
       raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);
@@ -431,6 +449,7 @@ export function Play() {
   }, [playing]);
 
   useAwake(playing || goesOn, playing ? undefined : RESTS_MS);
+  useHeldPage(follow.on || (stage !== "intro" && stage !== "result"));
 
   useEffect(() => {
     if (playing) table.current?.focus({ preventScroll: true });
@@ -447,7 +466,7 @@ export function Play() {
     setTheirs(false);
     setCue("none");
     if (f.paused) sayPaused();
-    else { voice().hush(); table.current?.focus(); }
+    else { voice().hush(); unsteady(); table.current?.focus(); }
   }
   /** The page was left in the middle of a round: a call, another tab, the lid closed. Nobody was searching from `at` on, so the
    *  round waits from then, and nothing counts as missed. If the last one was found just before, it's over. */
@@ -478,7 +497,7 @@ export function Play() {
     else if (sheet) setSheet(false);
     else if (card) setCard(false);
     else if (stage === "task" && !paused && !over) togglePause();
-    else if (session && (stage === "feel" || stage === "task" && over)) { timers.current.forEach(clearTimeout); aloud(...resultAloud(t, session)); setStage("result"); }
+    else if (session && (stage === "feel" || stage === "task" && over)) { timers.current.forEach(clearTimeout); if (comfort === "dizzy") { see(); return; } if (flows) slipBack(session); aloud(...resultAloud(t, session)); setStage("result"); }
     else home();
   }, () => { if (picked === "practice" && asksForCheck()) usualAddress(); });
 
@@ -502,7 +521,8 @@ export function Play() {
     const k = ev.key, done = () => ev.preventDefault();
     if (k === "p" || k === "P" || k === "Escape") { togglePause(); done(); return; }
     if (paused || over) return;
-    if (ev.repeat && (k === "Enter" || k === " ")) { done(); return; }                                // held down since the button before: not a press of its own
+    if (/^Arrow/.test(k)) setSteady(true);                                                             // whoever looks round first means what they press next
+    if ((ev.repeat || !steady) && (k === "Enter" || k === " ")) { done(); return; }                    // held down since the button before, or pressed twice by a hand that shakes
     if (/^(Arrow|Enter$| $)/.test(k)) setByKeys(true);
     if (stage === "task" && phase === "bisect") {
       if (k === "Backspace" || k === "z" || k === "Z") { undoMark(); done(); } else if (linesKeys.current?.key(ev)) done();
@@ -530,8 +550,8 @@ export function Play() {
     const e = engine.current;
     if (!e || !session) return;
     e.setComfort(c);
-    const s = follow.into(recordOf(e, started.current, session.sessionId, byHead.current ? "web-head" : "web"));
-    savePlayed(s, true);
+    const it = recordOf(e, started.current, session.sessionId, byHead.current ? "web-head" : "web"), s = feeling ? it : follow.into(it);
+    if (!feeling) savePlayed(s, true);
     setSession(s);
     setComfort(c);
     if (flows) goAlong(s, goes.current, c === "dizzy");
@@ -541,7 +561,10 @@ export function Play() {
     setStage("result");
   }
   /** Another round, from the page after one: from here on they follow each other. */
-  function again() {
+  function again(over = false) {
+    // The sitting was over, or it's a while ago: whoever goes on may be somebody else now, so it's asked about again.
+    if (over || !session || Date.now() - Date.parse(session.startedAt) > SITTING_MS) goes.current = null;
+    if (readActive() < rested.current) rested.current = 0;         // that rest was yesterday
     if (readActive() - rested.current >= BREAK_AFTER_S) rested.current = readActive();
     setSitting(true);
     setEnoughToday(false);
@@ -565,7 +588,7 @@ export function Play() {
   function slipped() {
     if (!session) return;
     if (flows) slipBack(session);
-    setSession(unfelt(session));
+    if (feeling) { const { comfort: _, ...it } = session; setSession(it); } else setSession(unfelt(session));
     setComfort(null);
     aloud(...feelAloud(t));
   }
@@ -603,7 +626,7 @@ export function Play() {
   const search = useSearch(session, stage === "result" && !!place, calm || comfort === "dizzy");
   const near = session?.near, found = near ? near.leftHits + near.rightHits : 0, whole = near ? near.leftTotal + near.rightTotal : 0;
   const simple = session?.settings.feedback === "simple";
-  const step = (stage === "result" || goesOn) && !family.once && !waiting ? stepAfter(kept.level, readPlayed(), family.page?.sessions) : null;
+  const step = (stage === "result" || goesOn) && !feeling && !family.once && !waiting ? stepAfter(kept.level, readPlayed(), family.page?.sessions) : null;
   // The check before this one, played in this tab or saved on the family's page.
   const lastCheck = checkBefore(session, [...readPlayed().map(toCard), ...(family.page?.sessions ?? [])]);
   const seenCue = set.cueMode === "sound" || cue === "centre" ? "none" : cue;
@@ -623,7 +646,7 @@ export function Play() {
     stage === "result" && session ? (simple ? null : <div id="play-replay" className="absolute inset-0 flex bg-card p-3 sm:p-5"><Replay session={session} replayKey={search.again} className="m-auto max-h-full" /></div>)
       : playing || asking ? (
         <div className={cn("absolute inset-0 flex p-2 pt-28 pb-28 transition-opacity sm:p-10 sm:pt-28 sm:pb-24", (asking || paused || ended) && "opacity-20")}>
-          <Drawing t={t} items={items} lit={lit} theme={set.theme} side={set.side} large={set.large} neglect={set.neglect} cx={cx} cue={seenCue} beam={beam} held={held?.id ?? null} dwell={held?.p ?? 0} onPick={pick} onHover={set.dwell ? onHover : undefined} />
+          <Drawing t={t} items={items} lit={lit} theme={set.theme} side={set.side} large={set.large} neglect={set.neglect} cx={cx} cue={seenCue} beam={beam} held={held?.id ?? null} dwell={held?.p ?? 0} onPick={press} onHover={set.dwell ? onHover : undefined} />
         </div>
       ) : <picture><source srcSet={`/media/table/${set.theme}.avif`} type="image/avif" /><img src={`/media/table/${set.theme}.webp`} alt="" className="absolute inset-0 size-full object-cover" /></picture>
   ) : (
@@ -633,7 +656,7 @@ export function Play() {
       <LiveTable over={stage === "intro"}
         items={items} lit={stage === "result" ? search.lit : lit} theme={shown.theme} side={shown.side} large={set.large && stage !== "intro"} neglect={playing ? set.neglect : "off"}
         cx={cx} lean={head.lean} cue={seenCue} beam={stage === "task" ? beam : 0} selected={playing && !paused && !over ? held?.id ?? sel : null} dwell={held?.p ?? 0} rocked={rocked} above={stage === "result"} dim={dim}
-        onPick={playing ? pick : undefined} onTurn={playing ? turn : undefined} onHover={playing && set.dwell ? onHover : undefined}
+        onPick={playing ? press : undefined} onTurn={playing ? turn : undefined} onHover={playing && set.dwell ? onHover : undefined}
         onOverhead={stage === "result" ? setPlace : undefined} find={lampAt} onFail={() => setLive(false)}
       >
         {stage === "result" && place && session && !simple && (
@@ -652,7 +675,8 @@ export function Play() {
       {...(playing ? { tabIndex: 0, role: "application", "aria-label": t.table } : { tabIndex: -1 })}
       data-view={drawing ? "drawing" : "table"} data-phase={phase} data-side={shown.side} data-theme={shown.theme} data-neglect={set.neglect} data-large={set.large ? "on" : "off"}
       data-paused={paused ? "true" : "false"} data-lit={lit.size} data-yaw={Math.round(yawFor(cx))} data-items={items.length}
-      className={cn("overflow-hidden outline-none", !steady && "pointer-events-none", stage === "result" ? "relative aspect-[41/29] rounded-3xl md:rounded-[40px]" : stage === "intro" ? "portrait:relative portrait:[grid-area:1/1] landscape:absolute landscape:inset-0" : "absolute inset-0 focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring")}
+      onPointerDownCapture={() => { early.current = !steady; }} onKeyDownCapture={() => { early.current = false; }}
+      className={cn("overflow-hidden outline-none", stage === "result" ? "relative aspect-[41/29] rounded-3xl md:rounded-[40px]" : stage === "intro" ? "portrait:relative portrait:[grid-area:1/1] landscape:absolute landscape:inset-0" : "absolute inset-0 focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring")}
     >
       {picture}
     </div>
@@ -699,6 +723,7 @@ export function Play() {
                       <HeadsetDoor lang={lang} check={checking} className="max-sm:w-full" />
                     </div>
                     {family.page && <WeekLine page={family.page} lang={lang} />}
+                    {fresh && <p id="play-whose" className="m-0 mt-5 max-w-full text-[21px] leading-snug font-semibold break-words">{STRINGS[lang].practiceOf(fresh.name)}</p>}
                     {!waiting && (
                       <fieldset id="play-side" aria-describedby={unsure ? "side-b" : undefined} className="m-0 mt-5 border-0 p-0 sm:mt-6">
                         <legend className="mb-1.5 p-0 text-[17px]">{t.sideH}</legend>
@@ -735,19 +760,19 @@ export function Play() {
         {playing && (
           <>
             <h1 className="sr-only">{t.h[set.theme]}</h1>
-            <p id="play-says" aria-live="assertive" className={cn("pointer-events-none absolute z-10 m-0 flex text-center", ended ? "inset-0 animate-[fade-in_.3s_ease-out] flex-col items-center justify-center gap-2 bg-[rgb(23_10_38/0.84)] px-6 tiny:px-3" : "inset-x-4 top-[78px] justify-center lg:top-5 sideways:top-5 tiny:inset-x-1.5 tiny:top-[60px]", (!words || paused) && "opacity-0")}>
-              {ended ? sentences(words).map((s) => <Fragment key={s}><span className="display text-[clamp(34px,5vw,56px)] leading-tight text-balance tiny:text-[26px]">{s}</span> </Fragment>) : words && <span className={cn("flex max-w-[34rem] items-center gap-2.5 rounded-3xl bg-[rgb(23_10_38/0.86)] px-6 py-3.5 leading-snug font-semibold text-balance lg:mx-76 sideways:mx-38 tiny:rounded-2xl tiny:px-2.5 tiny:py-1.5 tiny:leading-tight", set.large ? "text-[clamp(23px,2.6vw,31px)] tiny:text-[18px]" : "text-[clamp(19px,2vw,24px)] tiny:text-[16px]")}>{cue !== "none" && <Bell className="size-5 shrink-0 text-flame" aria-hidden="true" />}<span>{sentences(words).map((s, i) => <Fragment key={s}>{i > 0 && " "}<span className="inline-block">{s}</span></Fragment>)}</span></span>}
+            <p id="play-says" aria-live="assertive" className={cn("pointer-events-none absolute z-10 m-0 flex text-center", ended ? "inset-0 animate-[fade-in_.3s_ease-out] flex-col items-center justify-center gap-2 bg-[rgb(23_10_38/0.84)] px-6 tiny:px-3" : "inset-x-4 top-[78px] justify-center lg:top-5 sideways:top-5 zoomed:top-[72px] tiny:inset-x-1.5 tiny:top-[60px]", (!words || paused) && "opacity-0")}>
+              {ended ? sentences(words).map((s) => <Fragment key={s}><span className="display text-[clamp(34px,5vw,56px)] leading-tight text-balance tiny:text-[26px]">{s}</span> </Fragment>) : words && <span className={cn("flex max-w-[34rem] items-center gap-2.5 rounded-3xl bg-[rgb(23_10_38/0.86)] px-6 py-3.5 leading-snug font-semibold text-balance lg:mx-76 sideways:mx-38 zoomed:mx-0 zoomed:px-4 zoomed:py-1.5 zoomed:leading-tight tiny:rounded-2xl tiny:px-2.5 tiny:py-1.5 tiny:leading-tight", set.large ? "text-[clamp(23px,2.6vw,31px)] zoomed:text-[19px] tiny:text-[18px]" : "text-[clamp(19px,2vw,24px)] zoomed:text-[17px] tiny:text-[16px]")}>{cue !== "none" && <Bell className="size-5 shrink-0 text-flame" aria-hidden="true" />}<span>{sentences(words).map((s, i) => <Fragment key={s}>{i > 0 && " "}<span className="inline-block">{s}</span></Fragment>)}</span></span>}
             </p>
             <p id="play-picked" aria-live="assertive" className="sr-only">{told}</p>
             {!paused && !over && (
               <>
                 {/* Between the two arrows; where there's no room for it there, in the words' own place while nothing else is said. */}
-                {byKeys && !halving && !enough && <p id="play-keys" aria-hidden="true" className={cn("pointer-events-none absolute inset-x-4 top-[78px] z-10 m-0 flex justify-center sm:inset-x-26 sm:top-auto sm:bottom-5 sm:min-h-[72px] sm:items-center sideways:inset-x-38 sideways:top-5 sideways:bottom-auto sideways:min-h-0", words && "max-sm:hidden sideways:hidden")}><span className="rounded-3xl bg-[rgb(23_10_38/0.86)] px-5 py-2.5 text-center text-[17px] leading-snug text-balance">{sentences(t.table).slice(1).join(" ")}</span></p>}
+                {byKeys && !halving && !enough && <p id="play-keys" aria-hidden="true" className={cn("pointer-events-none absolute inset-x-4 top-[78px] z-10 m-0 flex justify-center sm:inset-x-26 sm:top-auto sm:bottom-5 sm:min-h-[72px] sm:items-center sideways:inset-x-38 sideways:top-5 sideways:bottom-auto sideways:min-h-0 zoomed:inset-x-4 zoomed:top-[72px]", words && "max-sm:hidden sideways:hidden")}><span className="rounded-3xl bg-[rgb(23_10_38/0.86)] px-5 py-2.5 text-center text-[17px] leading-snug text-balance">{sentences(t.table).slice(1).join(" ")}</span></p>}
                 {/* Pause stands alone, on the side they notice. Finishing is in there: beside it, a hand that shakes ended rounds by
                     mistake, and a round ends by itself too. A check doesn't, so there Done is the outer one, and bright. */}
                 <div className={cn("absolute top-4 z-20 flex flex-wrap gap-2 sm:top-5 tiny:top-1.5 tiny:*:min-h-12 tiny:*:px-3.5", mirrored ? "left-4 sm:left-5 tiny:left-1.5" : "right-4 flex-row-reverse sm:right-5 tiny:right-1.5", "sideways:flex-col")}>
                   {stage === "practice" ? !lit.size && <Button id="play-skip" variant="night" size="lg" className="bg-[rgb(23_10_38/0.72)]" onClick={startRound}>{t.skip}</Button>
-                    : <Button id="play-pause" variant="night" size="lg" className="bg-[rgb(23_10_38/0.72)]" aria-keyshortcuts="P" onClick={togglePause} {...secondFinger(togglePause)}><Pause className="!size-5" />{t.pause}</Button>}
+                    : <Button id="play-pause" variant="night" size="lg" className="bg-[rgb(23_10_38/0.72)]" aria-keyshortcuts="P" onClick={togglePause}><Pause className="!size-5" />{t.pause}</Button>}
                   {stage === "task" && checking && <Button id="play-done" variant="flame" size="lg" className="-order-1" onClick={finish}>{t.check.done}</Button>}
                 </div>
                 <WatchedSign own={along} lang={lang} className={cn("absolute bottom-[104px] z-20", mirrored ? "left-4 sm:left-5" : "right-4 sm:right-5")} />
@@ -756,11 +781,11 @@ export function Play() {
                     {lines.some((l) => l.mark !== null) && <Button id="bisect-undo" variant="night" size="lg" aria-keyshortcuts="Backspace" onClick={undoMark}><Undo2 />Undo last mark</Button>}
                     <Button id="bisect-skip" variant="night" size="lg" onClick={() => engine.current?.finish(now())}>Skip to the table</Button>
                   </div>
-                ) : stage === "task" && enough && <div className="absolute inset-x-[92px] bottom-5 z-20 flex h-[72px] items-center justify-center tiny:inset-x-1.5 tiny:bottom-[68px] tiny:h-12"><Button id="play-enough" size="xl" variant="flame" className="max-w-full px-7" onClick={finish} {...secondFinger(finish)}>{t.check.done}</Button></div>}
+                ) : stage === "task" && enough && <div className="pointer-events-none absolute inset-x-[92px] bottom-5 z-20 flex h-[72px] items-center justify-center tiny:inset-x-1.5 tiny:bottom-[68px] tiny:h-12"><Button id="play-enough" size="xl" variant="flame" className="pointer-events-auto max-w-full px-7" onClick={finish}>{t.check.done}</Button></div>}
                 {stage === "task" && !halving && (["L", "R"] as Side[]).map((s) => {
                   const end = s === "L" ? cx <= -REACH + 0.01 : cx >= REACH - 0.01, bright = lead === s;
                   return (
-                    <button key={s} id={`look-${s === "L" ? "left" : "right"}`} type="button" aria-label={s === "L" ? t.lookL : t.lookR} aria-disabled={end} data-bright={bright || undefined} onClick={() => turn(s === "L" ? -7 : 7)} {...secondFinger(() => turn(s === "L" ? -7 : 7))}
+                    <button key={s} id={`look-${s === "L" ? "left" : "right"}`} type="button" aria-label={s === "L" ? t.lookL : t.lookR} aria-disabled={end} data-bright={bright || undefined} onClick={() => turn(s === "L" ? -7 : 7)}
                       className={cn("absolute bottom-5 z-20 grid size-[72px] cursor-pointer place-items-center rounded-full border-2 transition-[opacity,background-color,color,border-color] duration-300 outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring tiny:bottom-1.5 tiny:size-14", bright ? "border-marigold bg-marigold text-[#2a1140]" : "border-white/38 bg-[rgb(23_10_38/0.72)] text-white hover:border-white hover:bg-[rgb(23_10_38/0.9)]", s === "L" ? "left-4 sm:left-5 tiny:left-1.5" : "right-4 sm:right-5 tiny:right-1.5", end && "opacity-35")}>
                       {s === "L" ? <ChevronLeft className="size-9" aria-hidden="true" /> : <ChevronRight className="size-9" aria-hidden="true" />}
                     </button>
@@ -812,15 +837,15 @@ export function Play() {
 
         {stage === "result" && session && (
           <Result key={session.sessionId} session={session} comfort={comfort} step={step} lang={lang} known={family.page?.patient.name} saved={family.page?.sessions} amount={amountFor(family.page)} calm={calm} onAgain={due ? home : checking ? practise : again} went={flows && !older && session && goes.current && isKept(session.sessionId) ? goes.current.name : undefined} done={enoughToday}
-            onKept={older || checking || set.neglect !== "off" ? undefined : (to) => { goes.current = to; }} checkBefore={lastCheck} older={older} due={due} onTried={tried} onSee={seeAgain}
+            trial={feeling && !older} onKept={older || checking || feeling ? undefined : (to) => { goes.current = to; }} checkBefore={lastCheck} older={older} due={due} onTried={tried} onSee={seeAgain}
             things={!checking && <TableDock title={t.onTable} value={kept.theme} onChange={(theme) => change({ theme })} className="items-start bg-transparent p-0 shadow-none" />}
             table={simple ? null : tablePicture} replay={drawing ? undefined : search.replay} missed={found < whole}
-            note={set.neglect !== "off" && (
+            note={feeling && !older && (
               <Alert variant="warn" id="neglect-explained" lang="en"><Eye aria-hidden="true" /><NeglectNote session={session} strong={set.neglect === "strong"} one={ob.one} /></Alert>
             )} />
         )}
       </main>
-      <SettingsSheet open={sheet} onOpenChange={setSheet} value={kept} onChange={change} chosen={!!waiting} live={live} onCheck={startCheck} checked={checked} onFixed={checking ? undefined : () => { setSheet(false); setPicked("check"); }} />
+      <SettingsSheet open={sheet} onOpenChange={setSheet} value={kept} onChange={change} chosen={waiting?.stands ? "every" : !!waiting} live={live} onCheck={startCheck} checked={checked} onFixed={checking ? undefined : () => { setSheet(false); setPicked("check"); }} />
     </div>
     </LangContext.Provider>
   );
@@ -832,7 +857,7 @@ function NeglectNote({ session, strong, one }: { session: SessionJson; strong: b
   return (
     <span>
       With Feel neglect on, the {sw} of what you looked at faded and your view kept sliding back to the {other}{strong ? `; the ${sw} half of each ${one} slipped away, and the bell from the ${sw} was faint` : ""}.{" "}
-      {missed > 0 ? `You left ${missed} on the ${sw}, probably without feeling that anything was missing.` : `You still found everything on the ${sw}: that took deliberate turning.`} For many people after a stroke on the {other} side of the brain, that is every day.
+      {missed > 0 ? `You left ${missed} on the ${sw}, probably without feeling that anything was missing.` : `You still found everything on the ${sw}: that took deliberate turning.`} For many people after a stroke on the {other} side of the brain, that is every day. This round isn’t kept: it was yours, not theirs.
     </span>
   );
 }
