@@ -9,6 +9,7 @@ import { KESSLER } from "@/lib/facts";
 import { dayKey, dateOf, daysFrom, noticedLately, weekOf } from "@/lib/family";
 import { flowerOf, flowerOfCard, petalFor } from "@/lib/flower";
 import { fmtDate, fmtWhen } from "@/lib/format";
+import { handOn } from "@/lib/hand-on";
 import type { Step } from "@/lib/here";
 import { foundWords, locale, presetName, useLang, useT } from "@/lib/i18n";
 import { dizzyHelp, PLAY } from "@/lib/play-text";
@@ -247,7 +248,7 @@ function FirstSteps({ className }: { className?: string }) {
           <BlockH id="steps">{t.h}</BlockH>
           <Small className="mt-1">{t.done(n, steps.length)}</Small>
         </div>
-        <button type="button" onClick={() => keep({ hidden: true })} aria-label={t.hide} title={t.hide} className="grid size-12 shrink-0 cursor-pointer place-items-center self-start rounded-full text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:outline-3 focus-visible:outline-ring"><X aria-hidden="true" className="size-6" /></button>
+        <button type="button" onClick={() => { keep({ hidden: true }); window.setTimeout(() => handOn("tab-h"), 0); }} aria-label={t.hide} title={t.hide} className="grid size-12 shrink-0 cursor-pointer place-items-center self-start rounded-full text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:outline-3 focus-visible:outline-ring"><X aria-hidden="true" className="size-6" /></button>
       </div>
       <ul className={cn("m-0 grid list-none gap-x-8 p-0 lg:gap-x-6", steps.length > 5 ? "lg:grid-cols-3" : "lg:grid-cols-5")}>
         {steps.map((s) => {

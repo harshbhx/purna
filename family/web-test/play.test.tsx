@@ -142,6 +142,7 @@ describe("a round in the browser", () => {
     await click("comfort-dizzy");
     expect(stage()).toBe("feel");
     expect(document.getElementById("dizzy-advice")!.textContent).toContain("call your local emergency number");
+    expect(document.activeElement!.id).toBe("dizzy-advice");         // the button that was pressed is gone: a screen reader goes on here
     await click("play-see");
     expect(screen.getByRole("alert").textContent).toContain("These can be signs of a stroke");
     expect(document.getElementById("play-again")).toBeNull();

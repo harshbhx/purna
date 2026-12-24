@@ -362,6 +362,21 @@ describe("the list of people", () => {
   });
 });
 
+describe("Back, with something open over the page", () => {
+  it("closes it with the page it was asked on", async () => {
+    vi.stubGlobal("fetch", async () => new Response(JSON.stringify(clinicJson), { status: 200 }));
+    wide();
+    at("#demo/jean");
+    render(<Doctor />);
+    await page("Nana Jean");
+    fireEvent.click(screen.getByRole("button", { name: "Rename or remove Nana Jean" }));
+    expect(screen.getByRole("dialog").textContent).toContain("Nana Jean");
+    act(() => { at("#demo/papa"); window.dispatchEvent(new PopStateEvent("popstate")); });
+    await page("Papa");
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+});
+
 describe("the example clinic", () => {
   let calls: string[];
   beforeEach(() => { calls = []; vi.stubGlobal("fetch", async (url: string) => { calls.push(url); return new Response(JSON.stringify(clinicJson), { status: 200 }); }); });

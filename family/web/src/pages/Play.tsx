@@ -517,6 +517,8 @@ export function Play() {
     setLines(e.bisectLines());
   }
 
+  /** A button that goes away when it's pressed gives the focus to the table, or the keys that play it would do nothing. */
+  const toTable = () => table.current?.focus({ preventScroll: true });
   function onKey(ev: KeyboardEvent<HTMLDivElement>) {
     if (!playing || ev.target !== ev.currentTarget || ev.altKey || ev.ctrlKey || ev.metaKey) return;   // Alt and the left arrow is the browser's Back
     const k = ev.key, done = () => ev.preventDefault();
@@ -779,8 +781,8 @@ export function Play() {
                 <WatchedSign own={along} lang={lang} className={cn("absolute bottom-[104px] z-20", mirrored ? "left-4 sm:left-5" : "right-4 sm:right-5")} />
                 {halving ? (
                   <div lang="en" className="absolute inset-x-4 bottom-5 z-20 flex justify-center gap-2">
-                    {lines.some((l) => l.mark !== null) && <Button id="bisect-undo" variant="night" size="lg" aria-keyshortcuts="Backspace" onClick={undoMark}><Undo2 />Undo last mark</Button>}
-                    <Button id="bisect-skip" variant="night" size="lg" onClick={() => engine.current?.finish(now())}>Skip to the table</Button>
+                    {lines.some((l) => l.mark !== null) && <Button id="bisect-undo" variant="night" size="lg" aria-keyshortcuts="Backspace" onClick={() => { undoMark(); if (lines.filter((l) => l.mark !== null).length < 2) toTable(); }}><Undo2 />Undo last mark</Button>}
+                    <Button id="bisect-skip" variant="night" size="lg" onClick={() => { engine.current?.finish(now()); toTable(); }}>Skip to the table</Button>
                   </div>
                 ) : stage === "task" && enough && <div className="pointer-events-none absolute inset-x-[92px] bottom-5 z-20 flex h-[72px] items-center justify-center tiny:inset-x-1.5 tiny:bottom-[68px] tiny:h-12"><Button id="play-enough" size="xl" variant="flame" className="pointer-events-auto max-w-full px-7" onClick={finish}>{t.check.done}</Button></div>}
                 {stage === "task" && !halving && (["L", "R"] as Side[]).map((s) => {

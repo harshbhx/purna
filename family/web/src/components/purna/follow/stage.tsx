@@ -149,7 +149,7 @@ export default function FollowStage({ side, theme, large, dwell, lang, drawn, pl
     return () => { cancelAnimationFrame(raf); document.removeEventListener("visibilitychange", hides); };
   }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
   useAwake(phase === "on");
-  useEffect(() => { document.getElementById(phase === "paused" ? "follow-on" : phase === "feel" ? "feel-h" : phase === "next" ? "follow-next" : "follow-table")?.focus({ preventScroll: true }); }, [phase]);
+  useEffect(() => { document.getElementById(phase === "paused" ? "follow-on" : phase === "feel" ? "feel-h" : phase === "next" ? (comfort === "dizzy" ? "dizzy-advice" : "follow-next") : "follow-table")?.focus({ preventScroll: true }); }, [phase]);
 
   const pause = () => { if (phase === "on" || phase === "wait") { setPhase("paused"); say(t.pausedB); } else if (phase === "paused") { hush(); setPhase("on"); } };
   const onKey = (e: KeyboardEvent) => {

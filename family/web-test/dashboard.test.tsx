@@ -131,8 +131,10 @@ describe("The therapist", () => {
     await press(tabLink("Today"));
     await press(tabLink("Therapist"));
     expect(document.querySelector("#share-new .linkbox")!.textContent).toBe(url);
+    screen.getByRole("button", { name: "Stop" }).focus();
     fireEvent.click(screen.getByRole("button", { name: "Stop" }));
     expect(await screen.findByText("Stopped. That link no longer works.")).toBeTruthy();
+    expect(document.activeElement!.id).toBe("share-msg");            // its button went with it: this is what's read next
     expect(calls.some((c) => c.method === "DELETE" && c.path === "/me/shares/sh_1")).toBe(true);
     expect(document.getElementById("share-new")).toBeNull();
     expect(localStorage.getItem("purna.here")).not.toContain(TOKEN);
