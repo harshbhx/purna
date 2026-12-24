@@ -21,7 +21,7 @@ export function downloadCsv(name: string, sessions: SessionJson[]): void {
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 
-export function TakeAway({ name, sessions, plan, noticed, copiedAt, onPrint }: { name: string; sessions: SessionJson[]; plan: Plan | null; noticed: NoticedDay[]; /** When the page was opened from a file. */ copiedAt?: string; onPrint: () => void }) {
+export function TakeAway({ name, sessions, plan, noticed, copiedAt, words, onWords, onPrint }: { name: string; sessions: SessionJson[]; plan: Plan | null; noticed: NoticedDay[]; /** When the page was opened from a file. */ copiedAt?: string; /** Their own, for the top of the printed page. */ words: string; onWords: (words: string) => void; onPrint: () => void }) {
   const [headings, setHeadings] = useState(true), written = useMemo(() => progressNote({ name, sessions, plan, noticed, headings, copiedAt }), [name, sessions, plan, noticed, headings, copiedAt]);
   const [text, setText] = useState(written), changed = text !== written;
   useEffect(() => setText(written), [written]);
@@ -40,7 +40,11 @@ export function TakeAway({ name, sessions, plan, noticed, copiedAt, onPrint }: {
         <p id="progress-note-help" className="m-0 mt-3 max-w-[64ch] text-[15.5px] text-muted-foreground">Written from the numbers. Check it and change what you like before you use it: nothing you type here is saved or sent.</p>
       </div>
       <div className="grid gap-7 sm:grid-cols-2 xl:grid-cols-1">
-        <div><h3 className="m-0 font-sans text-[18px] font-semibold tracking-normal">One page for the file</h3><p className="m-0 mt-1 mb-3.5 max-w-[46ch] text-[16px] text-muted-foreground">Results, the course over time, the latest search, the plan, and a line to sign. On A4 or Letter.</p><Button variant="outline" size="lg" onClick={onPrint}><Printer />Print the report</Button></div>
+        <div><h3 className="m-0 font-sans text-[18px] font-semibold tracking-normal">One page for the file</h3><p className="m-0 mt-1 mb-3.5 max-w-[46ch] text-[16px] text-muted-foreground">The top half takes a doctor twenty seconds. The rest is for the record. On A4 or Letter, with a line to sign.</p>
+          <Label htmlFor="sheet-words">Your words, at the top of it</Label>
+          <Textarea id="sheet-words" value={words} maxLength={280} onChange={(e) => onWords(e.target.value)} aria-describedby="sheet-words-help" className="mt-2 min-h-24 bg-background text-[16px]" />
+          <p id="sheet-words-help" className="m-0 mt-1.5 mb-3.5 max-w-[46ch] text-[15.5px] text-muted-foreground">What you’d tell their doctor in one breath. Left empty, two lines are printed to write on. It’s kept nowhere.</p>
+          <Button variant="outline" size="lg" onClick={onPrint}><Printer />Print the report</Button></div>
         <div><h3 className="m-0 font-sans text-[18px] font-semibold tracking-normal">Every number, as a file</h3><p className="m-0 mt-1 mb-3.5 max-w-[46ch] text-[16px] text-muted-foreground">One row for each round, for a spreadsheet or your own analysis.</p><Button variant="outline" size="lg" onClick={() => downloadCsv(name, sessions)}><Download />Download CSV</Button></div>
       </div>
     </div>

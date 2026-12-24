@@ -38,7 +38,7 @@ export function PersonPage({ person, data, mode, nobody = false, top, onBack, on
   const ss = data.sessions, name = callThem(person), latest = ss[0], first = ss[ss.length - 1], side = patientSide(ss), noticed = data.noticed ?? [], plan = data.plan ?? null;
   // Practice and checks are read apart: only a check can be laid beside another as it stands.
   const practice = useMemo(() => practiceOf(ss), [ss]), checks = useMemo(() => checksOf(ss), [ss]), start = practice[0] ?? latest;
-  const [show, setShow] = useState(start?.sessionId ?? ""), [compare, setCompare] = useState<string | null>(practice.length > 1 ? practice[practice.length - 1].sessionId : null), [printing, setPrinting] = useState(false), [begin, setBegin] = useState<{ id: Starter["id"]; n: number } | null>(null), [asked, setAsked] = useState(0);
+  const [show, setShow] = useState(start?.sessionId ?? ""), [compare, setCompare] = useState<string | null>(practice.length > 1 ? practice[practice.length - 1].sessionId : null), [printing, setPrinting] = useState(false), [words, setWords] = useState(""), [begin, setBegin] = useState<{ id: Starter["id"]; n: number } | null>(null), [asked, setAsked] = useState(0);
   const parts = PARTS.filter(([id]) => ss.length > 0 || id === "next" || id === "notes"), here = useHere(parts.map(([id]) => id));
   const see = useCallback((round: string, beside?: string | null) => { setShow(round); if (beside !== undefined) setCompare(beside); go("search"); }, []);
   usePrint(printing, () => setPrinting(false));
@@ -96,13 +96,13 @@ export function PersonPage({ person, data, mode, nobody = false, top, onBack, on
         <Part id="notes" title="Write to the family" lede="They see it on their page, with the date. A short note is plenty."><FamilyNotes notes={data.notes} begin={begin} from={starters(name, data)} example={mode === "example" || mode === "played"} onSend={actions.sendNote} onTakeBack={actions.takeBack} /></Part>
         {ss.length > 0 && (
           <>
-            <Part id="take" title="Take it with you"><TakeAway name={name} sessions={ss} plan={plan} noticed={noticed} copiedAt={data.copiedAt} onPrint={() => setPrinting(true)} /></Part>
+            <Part id="take" title="Take it with you"><TakeAway name={name} sessions={ss} plan={plan} noticed={noticed} copiedAt={data.copiedAt} words={words} onWords={setWords} onPrint={() => setPrinting(true)} /></Part>
             <Part id="numbers" title="Every number"><div className="flex flex-col gap-10"><Numbers sessions={ss} show={show} onSee={see} /><ReferenceCard sessions={ss} /></div></Part>
           </>
         )}
         <p className="m-0 max-w-[80ch] border-t-2 border-border pt-6 text-[16px] text-muted-foreground">Practice results, not a diagnostic test. Purna isn’t a medical device. It’s been tested so far only with simulated players, and <a href="/pilot">the first pilot</a> with people who have neglect is in preparation. <a href="/docs/therapists">Guide for therapists</a>, <a href="/docs/measures">what the numbers mean</a>, <a href="/docs/safety">safety</a>.</p>
       </div>
-      {printing && <SummarySheet name={name} sessions={ss} plan={plan} notes={data.notes} source={mode === "example" ? "a simulated player" : undefined} note={mode === "example" ? "Example: rounds by a simulated player, not a real person." : mode === "played" ? "Played in this browser, not sent to anyone." : data.copiedAt ? `Opened from a file on ${fmtDate(data.copiedAt, { day: "numeric", month: "long", year: "numeric" })}. Purna can’t tell whether anyone changed it.` : undefined} />}
+      {printing && <SummarySheet name={name} sessions={ss} plan={plan} notes={data.notes} noticed={noticed} words={words} source={mode === "example" ? "a simulated player" : undefined} note={mode === "example" ? "Example: rounds by a simulated player, not a real person." : mode === "played" ? "Played in this browser, not sent to anyone." : data.copiedAt ? `Opened from a file on ${fmtDate(data.copiedAt, { day: "numeric", month: "long", year: "numeric" })}. Purna can’t tell whether anyone changed it.` : undefined} />}
     </>
   );
 }
