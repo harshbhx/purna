@@ -4,6 +4,7 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { Kept, type Listed } from "@/components/clinic/people";
 import { clearKey, getKey, setKey } from "@/lib/api";
 import { inSafari, onSafari } from "@/lib/home-app";
 import { HERE } from "@/lib/own";
@@ -106,6 +107,16 @@ describe("The app on the home screen", () => {
     await opened();
     expect(new Set(calls.map((c) => c.auth))).toEqual(new Set([`Bearer ${"O".repeat(43)}`]));
   });
+});
+
+it("a therapist's list in Safari says how long it's kept, above all while the only key to a page is on it", () => {
+  const waits = { person: { theirs: KEY } } as Listed, words = () => document.body.textContent;
+  render(<Kept people={[waits]} onForgetAll={() => {}} />);
+  expect(words()).toMatch(/Safari clears the list after seven days without a visit, .*So does Safari, after seven days without a visit: let them scan it soon\./);
+  cleanup();
+  Reflect.deleteProperty(navigator, "userAgent");                  // any other browser
+  render(<Kept people={[waits]} onForgetAll={() => {}} />);
+  expect(words()).not.toMatch(/Safari/);
 });
 
 it("a tab of Safari without a page says nothing about an app, and knows itself by its name", () => {

@@ -93,7 +93,7 @@ Each check is drawn as a row of twenty dots, from the far left of the table to t
 
 ## Your people
 
-Everyone you start with, and every family's link you open, joins **Your people**, a list that only this browser keeps. You don't need an account.
+Everyone you start with, and every family's link you open, joins **Your people**, a list that only this browser keeps. You don't need an account. Safari clears the list after seven days of use without a visit to Purna, so keep the messages the links came in, or use another browser.
 
 **Whoever has an open reason comes first,** the most pressing at the top:
 
