@@ -41,6 +41,10 @@ export interface TableViewProps {
 
 /** Never draw more points than this, however big the screen. */
 const MAX_POINTS = 2_300_000;
+/** How far a finger may slide and still have pressed (px): a hair on the bare table; as far as a hand shakes, on the lamp it came down on. */
+const STILL = 9, SHAKES = 32;
+/** A finger that hasn't gone anywhere for this long only rests there (ms). */
+const RESTS_MS = 600;
 /** What a picture shows, to the nearest hair: two that match look the same. */
 const looks = (f: TableFrame, ...more: unknown[]) => JSON.stringify([f, ...more], (_, v: unknown) => (typeof v === "number" ? Math.round(v * 200) / 200 : v));
 
@@ -150,8 +154,9 @@ export default function TableView(props: TableViewProps) {
       }
       raf = requestAnimationFrame(frame);
 
-      // Drag to look along the table; a tap that didn't drag lights what's under it.
-      let down: { id: number; x: number; y: number; last: number; moved: boolean } | null = null, edge = 0, edgeRaf = 0, edgeT = 0;
+      // Drag to look along the table; a press lights what's under it. A hand may shake: until the finger leaves the lamp it came
+      // down on, it's a press on that lamp, and the view keeps still.
+      let down: { id: number; x: number; y: number; last: number; on?: Item; moved: boolean; at: number } | null = null, edge = 0, edgeRaf = 0, edgeT = 0;
       const under = (e: PointerEvent) => { const r = cv.getBoundingClientRect(); return s.at(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2); };
       const hover = (i: number) => {
         if (i === over) return;
@@ -167,13 +172,16 @@ export default function TableView(props: TableViewProps) {
         if (edge) latest.current.onTurn?.(edge * 22 * dt);
       };
       const onDown = (e: PointerEvent) => {
-        if (e.button !== 0 || down || !latest.current.onPick) return;
-        down = { id: e.pointerId, x: e.clientX, y: e.clientY, last: e.clientX, moved: false };
+        const p = latest.current, at = performance.now();
+        // A thumb may rest on the glass, or the palm: the finger that comes after it counts, unless the first is dragging just now.
+        if (e.button !== 0 || !p.onPick || (down?.moved && at - down.at < RESTS_MS)) return;
+        down = { id: e.pointerId, x: e.clientX, y: e.clientY, last: e.clientX, on: p.items[under(e)], moved: false, at };
         cv.setPointerCapture?.(e.pointerId);
       };
       const onMove = (e: PointerEvent) => {
         const p = latest.current;
         if (!down) {
+          if (e.pointerType === "touch") return;                       // it was resting there, and still is
           hover(under(e));
           // Look to light uses no buttons at all, so resting near an edge turns the view.
           const f = (e.clientX - cv.getBoundingClientRect().left) / cv.clientWidth;
@@ -182,18 +190,17 @@ export default function TableView(props: TableViewProps) {
           return;
         }
         if (e.pointerId !== down.id) return;
-        if (!down.moved && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 9) { down.moved = true; cv.style.cursor = "grabbing"; }
+        const far = Math.hypot(e.clientX - down.x, e.clientY - down.y);
+        if (far > STILL && (down.moved || far > SHAKES || !down.on || p.items[under(e)] !== down.on)) { Object.assign(down, { moved: true, x: e.clientX, y: e.clientY, at: performance.now() }); cv.style.cursor = "grabbing"; }
         if (down.moved) p.onTurn?.((-(e.clientX - down.last) / cv.clientWidth) * s.width());
         down.last = e.clientX;
       };
       const onUp = (e: PointerEvent) => {
         if (!down || e.pointerId !== down.id) return;
-        const tap = !down.moved && e.type === "pointerup";
+        const pressed = !down.moved && e.type === "pointerup", p = latest.current, it = down.on ?? p.items[under(e)];
         down = null;
         cv.style.cursor = "grab";
-        if (!tap) return;
-        const i = under(e), p = latest.current;
-        if (i >= 0) p.onPick?.(p.items[i]);
+        if (pressed && it && p.items.includes(it)) p.onPick?.(it);       // unless another table has come meanwhile
       };
       const onLeave = () => { edge = 0; if (!down) hover(-1); };
       const lost = (e: Event) => { e.preventDefault(); if (!dead) latest.current.onFail(); };
