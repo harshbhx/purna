@@ -38,7 +38,7 @@ If it was fine, open Purna. If they felt dizzy or sick, leave it for that day. [
 4. **Allow** what the headset asks for. It may ask about your room, so it can find the table, and about your hands, so you can pinch. Purna never sees or keeps a picture of either.
 5. **Do five small things:** read two lines, light three lamps, say whether they stand on the table, say which side a bell came from, and say how you feel.
 6. **Take it off.** The page now says what works and what doesn't, with something to try for each "no".
-7. If you're happy to, press **Send us the report**. It says what the headset can do and nothing about you: no name, no address, no round.
+7. If you're happy to, press **Send us the report**. It says what the headset can do and how those two minutes went: whether you could read the words, which lamps you lit and how fast, which side the bell came from, and how you felt. There's no name in it, no address and no round, and nothing that leads back to you.
 
 After that, press **Play a round**.
 

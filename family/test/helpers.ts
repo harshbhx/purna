@@ -5,8 +5,12 @@ import sample from "../samples/01-leftNeglect.json";
 
 export const ORIGIN = "https://purna.byharsh.cv";
 
+/** Every call comes from an address of its own, unless a test says which: the limits count by address. */
+let callers = 0;
+const address = () => { callers++; return `10.${(callers >> 16) & 255}.${(callers >> 8) & 255}.${callers & 255}`; };
+
 export function call(path: string, init: { method?: string; body?: unknown; auth?: string; raw?: string; headers?: Record<string, string> } = {}) {
-  const headers: Record<string, string> = { ...(init.headers ?? {}) };
+  const headers: Record<string, string> = { "cf-connecting-ip": address(), ...(init.headers ?? {}) };
   if (init.body !== undefined || init.raw !== undefined) headers["content-type"] ??= "application/json";
   if (init.auth) headers.authorization = "Bearer " + init.auth;
   return exports.default.fetch(

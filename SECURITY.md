@@ -11,18 +11,20 @@ The same page in plain words, for families and therapists: [purna.byharsh.cv/doc
 | | |
 |---|---|
 | **Keys** | Family keys and therapists' links are 32 random bytes. Only their SHA-256 hashes are stored, and in a link they come after a `#`, which browsers don't send |
-| **Therapists' links** | Stop after 7 days, or when the family stops them. Read the rounds, write notes, choose the next round, and nothing else |
+| **Therapists' links** | Work for a week, a month or three months, as the family chose, or until they stop them. They read the rounds, write notes and take back their own, choose the next round, and nothing else. The family can let one that ran out work again, but never one they stopped |
 | **Scripts** | A content security policy with `script-src 'self'`: no inline scripts, nothing from other sites. React draws everything people type as text |
 | **What comes in** | Every round is checked field by field and can't be larger than 64 KB (`family/src/lib/validate.ts`) |
-| **How often** | Pairing, saving, the glasses' question about the next round, notes and plans are limited per minute (`family/src/lib/limits.ts`) |
-| **The glasses** | Their question about the next round needs the 128-bit device ID, and gets back a level, a side and a hint delay, never a name or a result |
+| **The code on the glasses** | Six characters from 31, for 72 hours, and it works once. One address gets 20 tries a minute. After 300 wrong ones in ten minutes, wherever they came from, every typed code waits for an hour, except one that's less than ten minutes old |
+| **How often** | Pairing, saving, the glasses' question about the next round, notes, plans, links, downloads of the whole page, the email list and reports about headsets are limited per minute (`family/src/lib/limits.ts`). An IPv6 network counts as one caller. Where nobody can be counted, because Cloudflare isn't in front, there's no answer |
+| **What's written down** | Purna's own lines about errors, for 7 days at most. Cloudflare's log of requests, which would hold every caller's IP address, is off (`family/wrangler.toml`) |
+| **The glasses** | Their question about the next round needs the 128-bit device ID, and gets back a level, a side and a hint delay, never a name or a result. No website may read the answer |
 | **A round in the browser** | Stays in the tab until somebody presses Save, or lets someone watch along |
-| **Watching along** | Six letters from 23 open one sitting for two hours at most, with ten tries a minute from one address. Only the page that plays can send, with a key of 32 random bytes. The room (`family/src/room.ts`) checks every message, passes it on from memory and writes none of it down |
-| **Clean-up** | Rounds from glasses that were never linked go after 30 days, ended therapists' links 30 days after they end (`family/src/cleanup.ts`). Delete everything removes the rest at once |
+| **Watching along** | Six letters from 23 open one sitting for two hours at most, with ten tries a minute from one address. Only the page that plays can send, with a key of 32 random bytes. Whoever watches can ask for a pause, and end a round only from there, never a check. The room (`family/src/room.ts`) checks every message, passes it on from memory and writes none of it down |
+| **Clean-up** | Rounds from glasses that were never linked go after 30 days, a therapist's link 30 days after the day it was due to end, an address on the email list and a report about a headset after two years (`family/src/cleanup.ts`). Delete everything removes the rest at once |
 
 ## What isn't solved yet
 
-- **The code on the glasses is short:** four characters from 31, for 72 hours. Pairing allows 10 tries a minute from one address, but Cloudflare counts per location, so many addresses together could still guess one. Longer codes, or one limit for everybody, have to come before a clinic uses the glasses.
+- **Glasses are known by a number alone:** 128 random bits that they keep and send with every round. Whoever has that number can add rounds to the page those glasses are linked to, and read or use up the round a therapist chose, but never sees a name or a result. How each pair would get a key of its own is in `docs/03-ARCHITECTURE.md` §6.2. It has to come before a clinic uses the glasses.
 - **Anyone with a family's invite can open the page.** There's no second check. The way out is Delete everything and a new page. An invite also stays in the history of the browser that opened it, and we say so where somebody signs out. A link that works once would end that.
 - **Anyone with the six letters of a round can watch it,** and pause or finish it. The page that plays shows how many are watching, not who they are.
 - **Nobody from outside has audited Purna.**

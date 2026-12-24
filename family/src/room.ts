@@ -2,7 +2,7 @@
 // the first one says and keeps none of it. What it does keep, for as long as it lasts, is the fingerprint of the key that
 // opened it and two times. One Durable Object for each room, found by its letters.
 import { DurableObject } from "cloudflare:workers";
-import { asked, CLOSED, keyOf, LENGTH, LETTERS, LOST_MS, OWN, ROOM_MS, said, WATCH, WATCHERS, type Bye, type Here, type RoomSays } from "../web/src/lib/along";
+import { asked, CLOSED, keyOf, LENGTH, LETTERS, LOST_MS, mayFinish, OWN, ROOM_MS, said, WATCH, WATCHERS, type Bye, type Here, type RoomSays } from "../web/src/lib/along";
 import type { Env } from "./api";
 import { randomBytes, sha256 } from "./lib/crypto";
 
@@ -16,8 +16,9 @@ export function newRoom(): string {
   return out;
 }
 
-/** What's kept with a line while the room sleeps. `ok`: the page that plays has shown its key. */
-interface Line { own: boolean; ok: boolean }
+/** What's kept with a line while the room sleeps. `ok`: the page that plays has shown its key. `check` and `ends`: what it said
+ *  last about its round, a check or not, and whether somebody who watches may finish it now. */
+interface Line { own: boolean; ok: boolean; check?: boolean; ends?: boolean }
 const OPEN = 1;
 
 export class WatchRoom extends DurableObject<Env> {
@@ -33,6 +34,22 @@ export class WatchRoom extends DurableObject<Env> {
     kv.put("until", now + ROOM_MS);
     void this.ctx.storage.setAlarm(now + LOST_MS);               // nobody came to play in it
     return now + ROOM_MS;
+  }
+
+  /** Not a room: a count that everybody shares, for the tries at pairing codes (countTry in api.ts), under a name no room can have.
+   *  One more, please: true up to `most` of them in `ms`, and then no more for `shut`. Asked and counted in one go, so a thousand
+   *  at once can't slip through. It lives here because a class of its own couldn't be taken out of the Worker again. */
+  another(most: number, ms: number, shut: number): boolean {
+    const { kv } = this.ctx.storage, now = Date.now(), anew = (kv.get<number>("until") ?? 0) <= now, n = (anew ? 0 : kv.get<number>("n") ?? 0) + 1;
+    if (n > most) return false;
+    kv.put("n", n);
+    if (anew || n === most) {
+      const until = now + (n === most ? shut : ms);
+      kv.put("until", until);
+      void this.ctx.storage.setAlarm(until);                       // and then nothing is left of it
+    }
+    if (n === most) console.warn("purna-family: too many wrong pairing codes, typed codes wait for a while");
+    return true;
   }
 
   /** A line for the page that plays (…/own) or for one that watches. Whatever is wrong is said by closing it: a page can read
@@ -59,13 +76,19 @@ export class WatchRoom extends DurableObject<Env> {
     if (line.own) {
       const m = said(message);
       if (!m) return this.bye(ws, "bad");
+      if (m.k === "table" || m.k === "now") {
+        const check = m.k === "table" ? m.check : !!line.check;
+        ws.serializeAttachment({ ...line, check, ends: mayFinish(m.now, check) } satisfies Line);
+      }
       const text = JSON.stringify(m);
       for (const w of this.watching()) w.send(text);
       return;
     }
     const m = asked(message);
     if (!m) return this.bye(ws, "bad");
-    this.player()?.send(JSON.stringify(m));
+    const player = this.player();
+    if (m.ask === "finish" && !(player?.deserializeAttachment() as Line | undefined)?.ends) return;      // not from its pause, or a check
+    player?.send(JSON.stringify(m));
   }
 
   webSocketClose(ws: WebSocket, code: number): void {

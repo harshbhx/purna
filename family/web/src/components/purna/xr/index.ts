@@ -15,7 +15,7 @@ import { SLACK } from "../../../../../../Assets/Scripts/Core/Look";
 import type { PurnaEngine } from "../../../../../../Assets/Scripts/Core/PurnaEngine";
 import { HandWatch, LIFT_S } from "../../../../../../Assets/Scripts/Core/Unseen";
 import { DWELL_S, NEAR_FIELD, type Comfort, type Hand, type Theme, type Side } from "../../../../../../Assets/Scripts/Core/PurnaTypes";
-import type { Ask, Now } from "@/lib/along";
+import { mayFinish, type Ask, type Now } from "@/lib/along";
 import type { Own } from "@/lib/along-own";
 import type { Lang } from "@/lib/lang";
 import { alongOf } from "@/lib/look";
@@ -267,18 +267,17 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
   }
 
   // ---- how the headset sees, and how it keeps up ------------------------------------------------------------------
-  const pace = new Pace(session.frameRate ?? null), firstLook = { view: USUAL_VIEW, width: 0, height: 0, eyes: 0 };
+  const pace = new Pace(session.frameRate ?? null), firstLook = { view: USUAL_VIEW, width: 0, height: 0 };
   let known = false, lostAt = -1, losses = 0, lostFor = 0, foundAfter: number | null = null;
   /** What this headset's view is like, from the first picture it asks for. */
   function look() {
     const cams = renderer.xr.getCamera().cameras as (PerspectiveCamera & { viewport: Vector4 })[];
     if (!cams.length) return;
     known = true;
-    const [a, b] = cams;
+    const [a] = cams;
     firstLook.view = viewOf(cams.map((c) => ({ projection: c.projectionMatrix.elements, width: c.viewport.z, height: c.viewport.w })));
     firstLook.width = a.viewport.z;
     firstLook.height = a.viewport.w;
-    firstLook.eyes = b ? a.position.distanceTo(b.position) * 1000 : 0;
     stage.fit = fitOf(firstLook.view, set.large);
   }
   /** It's falling behind: less to draw, one step at a time (lib/xr-pace.ts). */
@@ -423,7 +422,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
     const did = w.along.did[a];
     if (a === "pause" && screen === "round") { go("menu"); sayPaused(did); aloud(did); }
     else if (a === "go" && screen === "paused" && !dark) { go("on"); say({ title: did }, BELL_S); }
-    else if (a === "finish" && (screen === "round" || screen === "paused" || (screen === "place" && mid()))) { byThem = true; go("finish"); say({ title: did }); aloud(did); }
+    else if (a === "finish" && mayFinish(NOW[screen] ?? (mid() ? "paused" : "ready"), set.check)) { byThem = true; go("finish"); say({ title: did }); aloud(did); }
   }
   /** Whoever wears it is told when somebody begins to watch, and can always see that somebody does. */
   function watched() {
@@ -715,7 +714,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
     try { sound = ThreeAudioContext.getContext().state; } catch { /* no Web Audio here */ }
     return {
       gpu: String(gl.getParameter(named ? named.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? ""), mode: o.mode, blend: session.environmentBlendMode ?? "", features: [...(session.enabledFeatures ?? [])], second: seen.second || plain,
-      view: { ...firstLook.view, width: firstLook.width, height: firstLook.height }, eyes: firstLook.eyes, inputs: inputs.flatMap((p) => p.seen), surface: foundAfter, sound,
+      view: { ...firstLook.view, width: firstLook.width, height: firstLook.height }, inputs: inputs.flatMap((p) => p.seen), surface: foundAfter, sound,
       pace: { rate, frames: pace.frames, middle: pace.at(0.5), slow: pace.at(0.95), longest: pace.longest, late: pace.lateShare, eased: pace.eased }, lost: { times: losses, seconds: lostFor + (lostAt >= 0 ? now() - lostAt : 0) },
       ...answers, reached: trial.reached, heard: trial.heard, held: looking.on,
     };

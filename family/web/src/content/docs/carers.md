@@ -40,7 +40,7 @@ A daughter abroad, or you in the next chair while they wear a headset: anybody c
 2. Whoever wants to watch opens [purna.byharsh.cv/along](/along) and types them.
 3. They see the table from above. It's bright where your person looks now and dark where they haven't looked yet, and a dashed ring stands round each one still to find.
 
-They can press **Pause**, and from the pause **Carry on** or **Finish**. They can't light anything or ring the bell. A sign on the screen says that somebody is watching, for as long as it's true, and **Stop sharing** ends it. [Nothing of it is kept](privacy.md#watching-along).
+They can press **Pause**, and from the pause **Carry on** or **Finish**. Only the person who plays can finish a check. They can't light anything or ring the bell. A sign on the screen says that somebody is watching, for as long as it's true, and **Stop sharing** ends it. [Nothing of it is kept](privacy.md#watching-along).
 
 - **Ask first.** Some people like the company, and some would rather not be watched.
 - **Watching isn't being there.** Someone still sits with them, as for any round.

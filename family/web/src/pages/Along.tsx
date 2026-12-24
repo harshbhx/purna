@@ -8,7 +8,7 @@ import { Logo } from "@/components/purna/logo";
 import { SiteFrame, useSite } from "@/components/site/site";
 import { Button } from "@/components/ui/button";
 import { useAwake } from "@/hooks/use-awake";
-import { roomOf, spaced } from "@/lib/along";
+import { mayFinish, roomOf, spaced } from "@/lib/along";
 import { ALONG, type AlongText } from "@/lib/along-text";
 import { NOTHING, searched, unlooked, Watching, wholeOnes, type LineIs, type Seen } from "@/lib/along-watch";
 import { flowerFrom } from "@/lib/flower";
@@ -116,12 +116,13 @@ function Watched({ seen, room, t, lang, over, onAsk, onAgain }: { seen: Seen; ro
           {flower && <div id="along-flower" className="along-flower" aria-hidden="true"><Flower blooms petals={flowerFrom(...came.sides)} ground="night" className="aspect-square" /></div>}
           {table.check && !done && <p id="along-check" className="m-0 mt-2 max-w-[36ch] text-[17px] text-night-muted sideways:mt-1 sideways:text-[14px] sideways:leading-snug">{t.check}</p>}
           {done && !over && <p id="along-well" className="m-0 mt-4 max-w-[40ch] text-[18px] leading-normal text-night-muted sideways:mt-1.5 sideways:text-[14.5px] sideways:leading-snug">{t.well}</p>}
-          {/* A round is only finished from its pause: a phone in the hand is pressed by accident, and pausing costs nobody anything. */}
+          {/* A round is only finished from its pause: a phone in the hand is pressed by accident, and pausing costs nobody anything.
+              A check isn't finished from here at all. The room and the page that plays hold to both (mayFinish). */}
           <div className="along-press">
             {over ? <Button id="along-another" size="xl" variant="flame" onClick={onAgain}>{t.another}</Button> : !searching || line !== "live" ? null : now === "paused" ? (
               <>
                 <Button id="along-go" size="xl" variant="flame" onClick={() => onAsk("go")}><PlayIcon className="!size-5" />{p.on}</Button>
-                <Button id="along-finish" size="xl" variant="night" onClick={() => onAsk("finish")}>{p.end}</Button>
+                {mayFinish(now, table.check) && <Button id="along-finish" size="xl" variant="night" onClick={() => onAsk("finish")}>{p.end}</Button>}
               </>
             ) : <Button id="along-pause" size="xl" variant="flame" onClick={() => onAsk("pause")}><Pause className="!size-5" />{p.pause}</Button>}
           </div>

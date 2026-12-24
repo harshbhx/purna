@@ -1,6 +1,6 @@
 // What a test of the headset itself comes to (/xr?test): what the browser gave, what was measured while someone went
-// through five small steps, and what they said. Nothing here is about the person's search, and nothing is sent by itself:
-// whoever did it copies it or emails it.
+// through five small steps, and what they said. How they got on is in it, but no measure of anybody's body, such as the
+// distance between their eyes, which a headset knows. Nothing is sent by itself: whoever did it presses a button for it.
 import type { Comfort, Side } from "../../../../Assets/Scripts/Core/PurnaTypes";
 import type { Eased } from "./xr-pace";
 import type { View } from "./xr-view";
@@ -22,8 +22,6 @@ export interface HeadsetReport {
   /** It opened only after being asked again for less: without the extras, or without layers. */
   second: "" | "plain" | "layers";
   view: View & { width: number; height: number };
-  /** Between the two eyes (mm). */
-  eyes: number;
   inputs: InputSeen[];
   /** Seconds until it knew of a level surface; null when it never did, or can't. */
   surface: number | null;
@@ -84,7 +82,7 @@ export function reportText(r: HeadsetReport): string {
     `Graphics: ${r.gpu || "not given"}`,
     `Opened: ${r.mode}, ${r.blend}${r.second === "plain" ? " (only without extras)" : r.second === "layers" ? " (only without layers)" : ""}; it can open ${[r.can.ar && "AR", r.can.vr && "VR"].filter(Boolean).join(" and ") || "neither"}`,
     `Features: ${r.features.join(", ") || "not given"}`,
-    `View: ${n(r.view.wide)} by ${n(r.view.tall)} degrees, ${r.view.eyes === 1 ? "one eye" : `${r.view.eyes} eyes`}, ${r.view.width} by ${r.view.height} pixels each, ${n(r.view.sharp, 1)} a degree, eyes ${n(r.eyes)} mm apart`,
+    `View: ${n(r.view.wide)} by ${n(r.view.tall)} degrees, ${r.view.eyes === 1 ? "one eye" : `${r.view.eyes} eyes`}, ${r.view.width} by ${r.view.height} pixels each, ${n(r.view.sharp, 1)} a degree`,
     `Pressed with: ${r.inputs.map((i) => `${i.way}${i.hand && i.hand !== "none" ? ` ${i.hand}` : ""}${i.joints ? " (hand)" : ""}${i.profiles[0] ? ` [${i.profiles[0]}]` : ""}`).join("; ") || "nothing seen"}${r.held ? "; look and hold" : ""}`,
     `Table: ${r.mode === "immersive-ar" ? (r.surface === null ? "no surface found" : `surface found after ${n(r.surface, 1)} s`) : "the evening room's"}`,
     `Lamps: ${r.reached.map((x) => `${x.at} in ${n(x.seconds, 1)} s, ${x.misses} missed, head at ${n(x.head)} degrees, by ${x.by}`).join("; ") || "none"}`,
@@ -93,6 +91,6 @@ export function reportText(r: HeadsetReport): string {
     `Lost the head: ${r.lost.times} times, ${n(r.lost.seconds, 1)} s`,
     `Felt: ${r.well ?? "not asked"}`,
     "",
-    "No names, no rounds and nothing about anyone's search is in this.",
+    "There are no names and no rounds in this: only the headset, and how these two minutes in it went.",
   ].join("\n");
 }

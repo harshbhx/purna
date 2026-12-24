@@ -101,6 +101,7 @@ export const EN = {
   // Rounds
   rounds: {
     h: "Rounds", since: (n: number, when: string) => (n === 1 ? "One round so far." : `${n} rounds since ${when}.`),
+    newest: (n: number, of: number, tab: string) => `These are the newest ${n} of ${of} rounds. To get them all, download the page under “${tab}”.`,
     gardenH: "Every round is a flower", gardenB: "The oldest first. Open one to watch the search.",
     next: "Next round", earlier: (n: number) => `Show ${n} earlier ${plural(n, "round", "rounds")}`,
     of4: (n: number) => `${n} of 4 rounds before Purna compares`,
@@ -252,6 +253,7 @@ export const PLAY_EN: PlayText = {
   saveTo: (n) => `Save it on ${n}’s page`, saved: (n) => `It’s on ${n}’s page.`, kept: (n) => (n ? `Kept on this device for now. It goes to ${n}’s page when you’re back online.` : "Kept on this device for now. It goes to the family’s page when you’re back online."), open: "Open the page", saveFail: "That didn’t save. Check your connection and try again.",
   shut: "The page on this device didn’t open. Try again in a moment. Or save this on a new page: this device then forgets the old one.", retry: "Try again",
   only: "Only on this device", onlyB: "Make a page on this device alone. Nothing is sent, nobody can open it anywhere else, and if this browser is cleared, it’s gone.", onlyNo: "This browser won’t keep anything. Open Purna in an ordinary window, or switch off “Only on this device”.",
+  goes: "It goes to Purna’s server, maybe in another country. Save it only if whoever played agrees.", goesMore: "Privacy",
 };
 
 /** Watching a round along. */

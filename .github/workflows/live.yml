@@ -26,11 +26,14 @@ jobs:
         run: |
           # A push to main starts a Workers Build (about 1-2 minutes). Give it time before judging.
           [ "${{ github.event_name }}" = "push" ] && sleep 150
+          # Health asks the database. "empty": it answers, and nobody's page is in it, so the site is looking at the wrong one, or
+          # everything is gone. "down": it doesn't answer, or its tables aren't there.
           for i in $(seq 1 20); do
-            if curl -fsS https://purna.byharsh.cv/api/v1/health | grep -q '"ok":true'; then echo "healthy"; exit 0; fi
+            said=$(curl -sS https://purna.byharsh.cv/api/v1/health || true)
+            if echo "$said" | grep -q '"ok":true' && echo "$said" | grep -q '"db":"ok"'; then echo "healthy"; exit 0; fi
             sleep 15
           done
-          echo "::error::https://purna.byharsh.cv/api/v1/health did not answer ok"; exit 1
+          echo "::error::https://purna.byharsh.cv/api/v1/health said: $said"; exit 1
       - name: Every page answers
         run: |
           # -L: while a saved version is live (family/versions), today's pages send people to it.

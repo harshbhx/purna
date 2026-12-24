@@ -9,6 +9,7 @@ import { PurnaEngine } from "../../Assets/Scripts/Core/PurnaEngine";
 import type { Comfort, Preset, Theme } from "../../Assets/Scripts/Core/PurnaTypes";
 import type { XrHandle, XrSet, XrStatus } from "@/components/purna/xr";
 import { STRINGS } from "@/lib/i18n";
+import type { Ask } from "@/lib/along";
 import { ALONG } from "@/lib/along-text";
 import { PLAY, sentenceOf, sentences } from "@/lib/play-text";
 import { resultAloud } from "@/lib/spoken";
@@ -45,9 +46,9 @@ afterEach(() => { handle?.end(); handle = null; });
 let handle: XrHandle | null = null, status: XrStatus | null = null;
 const t = PLAY.en, x = XR.en, none = { title: "", line: "", aloud: [], done: "" };
 /** Starts a sitting, and goes on to the next screen by its buttons, or until it says something. */
-async function sit(mode: "immersive-ar" | "immersive-vr", preset: Preset, theme: Theme = "lamps", kind = QUEST_2) {
+async function sit(mode: "immersive-ar" | "immersive-vr", preset: Preset, theme: Theme = "lamps", kind = QUEST_2, check = false) {
   wear(kind);
-  const set: XrSet = { theme, side: "L", large: false, bellVolume: "normal", dwell: false, hand: "either", learn: true, theirs: false, check: false, aloud: false };
+  const set: XrSet = { theme, side: "L", large: false, bellVolume: "normal", dwell: false, hand: "either", learn: true, theirs: false, check, aloud: false };
   let kept: SessionJson | null = null, engine: PurnaEngine | null = null;
   const { startXr } = await import("@/components/purna/xr");
   handle = await startXr({
@@ -154,5 +155,21 @@ describe("a picture in a Quest 2", () => {
     expect(heard.map(([words]) => words).join(" ")).toContain("call your local emergency number now");
     for (const [words, seconds] of heard) expect(seconds, words).toBeGreaterThan(words.split(" ").length / 2);
     expect(status!.screen).toBe("done");
+  });
+});
+
+describe("a sitting that somebody watches", () => {
+  for (const check of [false, true]) it(`isn't ended by somebody who watches along, ${check ? "paused or not, when it's a check" : "except from a pause"}`, async () => {
+    const s = await sit("immersive-ar", "easy", "lamps", QUEST_2, check), did = ALONG.en.did, ask = (a: Ask) => { handle!.ask(a); s.wait(0.2); return status!.screen; };
+    s.h.press(0, -0.3, -0.65);
+    for (let i = 0; i < 400 && status?.screen !== "choose"; i++) s.h.show();        // the table is set, however long that takes
+    s.wait(4); s.press("start"); s.says(/whole ones/); s.tried();
+    expect(ask("finish")).toBe("round");
+    expect(ask("pause")).toBe("paused");
+    expect(ask("go")).toBe("round");
+    expect(ask("finish")).toBe("round");
+    ask("pause");
+    if (check) { expect(ask("finish")).toBe("paused"); s.press("finish"); s.says(/feel/); }        // whoever wears it still can
+    else { expect(ask("finish")).toBe("feel"); expect(status!.caption).toBe(did.finish); }
   });
 });
