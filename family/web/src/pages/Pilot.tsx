@@ -61,7 +61,7 @@ export function Pilot() {
             <div className="flex flex-col gap-5">
               <People each={10} kind={Array.from({ length: N.healthy }, () => "right")} label={`${N.healthy} healthy people`} className="max-w-[440px]" />
               <h3 className={h3}>First, {N.healthy} healthy people</h3>
-              <p className="m-0 max-w-[50ch] text-[19px] text-muted-foreground">Of a similar age. They do Purna’s check twice, which shows how much a score moves when nothing has changed. They sign too, and the committee reviews their part with the rest.</p>
+              <p className="m-0 max-w-[50ch] text-[19px] text-muted-foreground">Of a similar age. They do Purna’s check twice, which shows how much a score moves when nothing has changed. They sign <a href="/print/pilot-volunteers.pdf">a paper of their own</a>, and the committee reviews it with the rest.</p>
             </div>
             <div className="flex flex-col gap-5">
               <People each={10} kind={Array.from({ length: N.start }, (_, i) => (i < N.finish ? "full" : "line"))} label={`${N.finish} to ${N.start} people with neglect`} className="max-w-[440px]" />
@@ -130,7 +130,7 @@ export function Pilot() {
             <div>
               <H2 id="consent-h">Nobody signs what they haven’t understood</H2>
               <div className="mt-8 flex max-w-[58ch] flex-col gap-5 text-[20px]">
-                <p className="m-0">Many people with neglect don’t know they have it (<Src id="aware" />). So the information sheet is read aloud, with the family there. Before anyone signs, they’re asked to say in their own words what they’d do, what isn’t known, and how to stop.</p>
+                <p className="m-0">Many people with neglect don’t know they have it (<Src id="aware" />). So the information sheet is read aloud, with the family there. Before anyone signs, they’re asked to say in their own words what they’d do, what isn’t known, and how to stop. It’s in English, <a href="#hindi">Hindi</a> and <a href="#gujarati">Gujarati</a>; the last two are drafts, for a translator to check.</p>
                 <p className="m-0">It says that nobody knows yet whether Purna helps, that their usual care won’t change, and that they can leave at any time without a reason.</p>
                 <p className="m-0">And it has a bright line down both sides. Some therapists draw one on a page, so that a reader who misses one side can find where each line of words begins. <a href="/guides/meals-pills-and-reading">Reading, when one side is missing</a></p>
               </div>

@@ -13,7 +13,7 @@ const NOTES = ["rossit", "kfnap", "kfnapPlus", "icmr", "aware", "ctri", "consort
 /** How to find each one from paper: the page has the links. */
 const FIND: Record<(typeof NOTES)[number], string> = {
   rossit: "Rossit and others, University of East Anglia: home-based visuomotor feedback training.", kfnap: "KF-NAP, kesslerfoundation.org.", kfnapPlus: "Chen, Boukrina and Rusco, 2026, doi 10.1080/23279095.2026.2729519.",
-  icmr: "Indian Council of Medical Research, National Ethical Guidelines, 2017, sections 2.6 and 5.", aware: "Kortte and Hillis, PMC3039433.", ctri: "Clinical Trials Registry of India, ctri.nic.in, questions and answers.",
+  icmr: "Indian Council of Medical Research, National Ethical Guidelines, 2017, sections 2.6, 4 and 5.", aware: "Kortte and Hillis, PMC3039433.", ctri: "Clinical Trials Registry of India, ctri.nic.in, questions and answers.",
   consort: "CONSORT extension for pilot and feasibility trials, 2016, PMC5076380.", sus: "System Usability Scale, about 500 studies, measuringu.com/sus.", zero: "Eypasch and others, BMJ, 1995, PMC2550668.",
 };
 const Note = ({ id }: { id: (typeof NOTES)[number] }) => <sup>{NOTES.indexOf(id) + 1}</sup>;
@@ -81,7 +81,7 @@ const second = (
           <p>Anything serious goes to the ethics committee within 24 hours, and a report on Purna’s part in it within 14 days.<Note id="icmr" /></p>
         </Part>
         <Part h="Consent and data">
-          <p>Many people with neglect don’t know they have it.<Note id="aware" /> So the information sheet, in Gujarati, Hindi or English, is read aloud with the family there. Before anyone signs, they say in their own words what they’d do, what isn’t known and how to stop.</p>
+          <p>Many people with neglect don’t know they have it.<Note id="aware" /> So the information sheet, in Gujarati, Hindi or English, is read aloud with the family there. Before anyone signs, they say in their own words what they’d do, what isn’t known and how to stop. The healthy people sign a paper of their own.</p>
           <p>People are known by a code, and the list of names stays in the clinic. Purna gets no names, faces, photos or places. Its server runs on Cloudflare, so coded results may be handled outside India. Keeping them on the tablet isn’t built yet. If someone leaves, their results are deleted if they ask.</p>
         </Part>
       </div>
@@ -107,7 +107,7 @@ const second = (
     <Part h="Not settled yet">
       <ul className="open">
         <li>Who signs as sponsor, and who covers harm. In a study that a doctor starts, that’s the doctor or the hospital.<Note id="icmr" /></li><li>The committee’s fee, and its next meeting.</li><li>Whether results have to stay on the tablet.</li>
-        <li>Whether the regulator has to be asked.</li><li>Still to write: a sheet for the healthy people, and the Gujarati and Hindi versions.</li>
+        <li>Whether the regulator has to be asked.</li><li>Who checks the Hindi and Gujarati papers. They’re our own drafts: a translator has to, and someone else turns them back into English.<Note id="icmr" /></li>
       </ul>
     </Part>
     <div className="end">
