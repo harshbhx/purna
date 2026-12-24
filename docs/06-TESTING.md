@@ -115,7 +115,7 @@ The rest is real: Chrome, the built site, three.js and Purna. Meta's emulator (I
 | Nobody presses | Looking and holding still does all of it, and never presses what has only just come up |
 | Clear lenses | A lamp shows whole or not at all, so none looks broken because the view ends there |
 | Things that happen | Opened by one person and worn by another, who faces another way (`web-test/xr-sitting.test.ts` has what must not turn the room); the graphics taken away in the middle of a round, for a moment or for good; the menu, a headset taken off, pictures that stop without a word, tracking lost, hands gone and back, the view brought back, the session closed |
-| Browsers that say no | No permission, no extras, layers that can't be made, hands and controllers that nobody announces, a Safari that says it can show the room and can't, files that come late or never |
+| Browsers that say no | No permission, no extras, layers that can't be made, hands and controllers that nobody announces, a Safari that says it can show the room and can't, files that come late or never. What the page then says, and that it offers the rounds once more after it was loaded again, is in `web-test/xr-page.test.tsx` and `xr-slow.test.tsx` |
 | A check, and the test of the headset itself | Forty lamps with no hint; the report says what was measured |
 
 `npm run headsets -- -g "Magic Leap 2"` plays one device. `HEADSETS_LOOK=/tmp/look npm run headsets -- -g ...` keeps a picture of every step. Time is stepped by hand, so a sitting takes seconds. A run of all of a device's tests renews its entry in `family/web/public/data/headsets.json`, with the day and the commit, for the Devices page. To add a device, add an entry to `devices.ts`.

@@ -23,6 +23,7 @@ import { useOwn } from "@/components/along/use-own";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
+import { getKey } from "@/lib/api";
 import { useBack } from "@/lib/back";
 import { LangContext, presetName } from "@/lib/i18n";
 import { checkBefore, tableNext } from "@/lib/checks";
@@ -31,6 +32,7 @@ import { PLAY } from "@/lib/play-text";
 import { addActive, readActive, recordOf, seedFromUrl, setTable } from "@/lib/round";
 import { readPlayed, savePlayed, toCard } from "@/lib/session";
 import { shapeNow, SHOW, SHOW_LIT } from "@/lib/show-table";
+import { leftOver, newSitting, playedInThere, sawSitting } from "@/lib/sitting";
 import { asksForCheck } from "@/lib/start";
 import { SITE } from "@/lib/facts";
 import type { Plan, SessionJson } from "@/lib/types";
@@ -39,7 +41,7 @@ import { useSounds } from "@/lib/use-sounds";
 import { cn } from "@/lib/utils";
 import { useVoice } from "@/lib/voice";
 import type { HeadsetReport } from "@/lib/xr-report";
-import { modelName, onPhone, saysWorn, xrSupport } from "@/lib/xr-support";
+import { inHeadset, modelName, onPhone, saysWorn, xrSupport } from "@/lib/xr-support";
 import { XR_TEST } from "@/lib/xr-test-text";
 import { XR } from "@/lib/xr-text";
 import { xrWords } from "@/lib/xr-words";
@@ -65,6 +67,8 @@ export function Xr() {
   const [phone, setPhone] = useState(onPhone), t = PLAY[lang], calm = useReducedMotion();
   const [can, setCan] = useState<{ ar: boolean; vr: boolean } | null>(null);   // what this browser can open; null while asking
   const [waited, setWaited] = useState(false);                                 // it's taking too long to say
+  const [here, setHere] = useState(false);                                     // what runs in the headset has been fetched, or can't be
+  const [inside, setInside] = useState(inHeadset);                             // this is a headset's browser, whatever it can open
   const [room, setRoom] = useState<XrMode>("immersive-ar");
   const [kept, setKept] = useState(readSettings), [sheet, setSheet] = useState(false);
   const family = useFamily(), [picked, setPicked] = useState<Picked>(() => (asksForCheck() ? "check" : null));
@@ -81,7 +85,7 @@ export function Xr() {
   const along = useOwn((a) => handle.current?.ask(a), () => handle.current?.watched());
   /** The last round played: its engine, when it began, and its record. The headset asks for the next one long after this
    *  page last drew itself, so what it needs is kept here and never read from an old render. */
-  const last = useRef<{ e: PurnaEngine; startedAt: string; session: SessionJson; comfort: Comfort | null } | null>(null);
+  const last = useRef<{ /** None when the page was loaded again since. */ e: PurnaEngine | null; startedAt: string; session: SessionJson; comfort: Comfort | null } | null>(null);
   /** The rounds before it in this sitting, newest first: nobody could press Save for them from inside. */
   const [before, setBefore] = useState<SessionJson[]>([]), sitting = useRef<SessionJson[]>([]);
   const overlay = useRef<HTMLDivElement>(null);
@@ -104,15 +108,37 @@ export function Xr() {
   useEffect(() => {
     let mine = true;
     const id = window.setTimeout(() => setWaited(true), ASK_FOR);
-    void xrSupport().then((s) => {
-      if (!mine) return;
+    // Start waits for what runs in there: a browser opens a headset only within some seconds of a press, and on a slow line the
+    // press would be long over by the time it's here. When it can't be had, Start says so.
+    const ask = () => void xrSupport().then((s) => {
+      if (!mine || handle.current) return;
       setCan(s);
       if (!s.ar && s.vr) setRoom("immersive-vr");
-      if (s.ar || s.vr) (runner.current = import("@/components/purna/xr")).then((m) => m.fetchModels(), () => { /* on a weak line it may not come: Start says so */ });
+      if ((s.ar || s.vr) && !runner.current) (runner.current = import("@/components/purna/xr")).then((m) => { void m.fetchModels(); }, () => {}).then(() => { if (mine) setHere(true); });
     });
-    void saysWorn().then((worn) => { if (mine && worn) setPhone(false); });
-    return () => { mine = false; window.clearTimeout(id); handle.current?.end(); };
+    ask();
+    // A headset was plugged into the computer, or pulled out, while the page was open.
+    const xr = navigator.xr as (XRSystem & Partial<EventTarget>) | undefined;
+    xr?.addEventListener?.("devicechange", ask);
+    void saysWorn().then((worn) => { if (mine && worn) { setPhone(false); setInside(true); } });
+    return () => { mine = false; window.clearTimeout(id); xr?.removeEventListener?.("devicechange", ask); handle.current?.end(); };
   }, []);
+  // The page was loaded again, as headsets do when their memory runs short, and there are rounds in this tab that nobody has saved.
+  // They come first. With a family page on this device it's asked for them, for a moment.
+  const offered = useRef(trying);
+  useEffect(() => {
+    if (offered.current || (getKey() && !family.page && !waited && leftOver().length)) return;
+    offered.current = true;
+    const [s, ...more] = leftOver(family.page?.sessions);
+    if (!s) return;
+    last.current = { e: null, startedAt: s.startedAt, session: s, comfort: s.comfort ?? null };
+    sitting.current = more;
+    setSession(s);
+    setBefore(more);
+    setComfort(s.comfort ?? null);
+    setStage(s.comfort && s.comfort !== "dizzy" ? "result" : "feel");
+  }, [family.page, waited]);
+  useEffect(() => { if (stage === "result") sawSitting(); }, [stage]);
   useEffect(() => { if (stage === "feel" || stage === "result" || stage === "report") document.getElementById(`${stage}-h`)?.focus({ preventScroll: true }); }, [stage]);
 
   /** The settings as they stand this moment, for the headset, which outlives many renders. */
@@ -149,14 +175,15 @@ export function Xr() {
     const s = recordOf(e, startedAt, makeSessionId(Date.now(), Math.random()), "webxr");
     addActive(e.activeSeconds(at));
     savePlayed(s, false);
+    playedInThere(s.sessionId);
     if (last.current) sitting.current = [last.current.session, ...sitting.current];
     last.current = { e, startedAt, session: s, comfort: null };
     return s;
   }
   function felt(c: Comfort): SessionJson {
     const l = last.current!;
-    l.e.setComfort(c);
-    const s = recordOf(l.e, l.startedAt, l.session.sessionId, "webxr");
+    l.e?.setComfort(c);
+    const s = l.e ? recordOf(l.e, l.startedAt, l.session.sessionId, "webxr") : { ...l.session, comfort: c };
     savePlayed(s, true);
     last.current = { ...l, session: s, comfort: c };
     return s;
@@ -172,6 +199,7 @@ export function Xr() {
     window.scrollTo(0, 0);
     last.current = null;
     sitting.current = [];
+    newSitting();
     setGone(false);
     // Whether it's held in the hand is known for sure only once it's open: people tap there, and pinch in a headset.
     const words = (held: boolean) => xrWords(lang, site.table.names, held);
@@ -205,8 +233,9 @@ export function Xr() {
       setStage("running");
     } catch (err) {
       setStage("start");
-      const { name, message } = err as Error, said = name === "NotAllowedError", shut = name === "AbortError";
-      setNote({ text: said ? x.refused : shut ? x.closed : x.failed, why: said || shut ? undefined : message, room: as === "immersive-ar" && !!can?.vr });
+      // Chrome answers a press on Block as if the headset couldn't do it, though it had said that it can.
+      const { name, message } = err as Error, said = name === "NotAllowedError", shut = name === "AbortError", block = name === "NotSupportedError" && !!(as === "immersive-ar" ? can?.ar : can?.vr);
+      setNote({ text: said ? x.refused : shut ? x.closed : block ? x.blocked : x.failed, why: said || shut ? undefined : message, room: as === "immersive-ar" && !!can?.vr });
     } finally { setOpening(false); }
   }
 
@@ -269,17 +298,17 @@ export function Xr() {
               <div id="xr-setup" className="wrap relative flex flex-col justify-start pt-[88px] pb-6 landscape:min-h-dvh landscape:justify-center landscape:pt-24 landscape:pb-10">
                 <div className="flex max-w-[34rem] flex-col items-start landscape:max-w-[min(34rem,46vw)] [&_p]:text-pretty">
                   <h1 className="display m-0 text-[clamp(44px,6vw,80px)] landscape:text-[clamp(36px,min(5.6vw,12vh),80px)]">{away ? x.awayH : trying ? test.h : checking ? t.check.h : t.h[set.theme]}</h1>
-                  <p className="m-0 mt-4 text-[clamp(18px,1.6vw,21px)] leading-normal">{away ? x.awayB : trying ? test.lede : checking ? t.check.lede : lede.join(" ")}</p>
+                  <p className="m-0 mt-4 text-[clamp(18px,1.6vw,21px)] leading-normal">{away ? (inside && !viewer ? x.awayWorn : x.awayB) : trying ? test.lede : checking ? t.check.lede : lede.join(" ")}</p>
                   {ready && !trying && <HearIt t={t} talking={talking} onHear={() => { if (talking) { voice().hush(); return; } void unlock(); voice().say(...(checking ? [t.check.h, t.check.lede] : [t.h[set.theme], ...lede])); }} />}
                   {away ? (
                     <div id="xr-none" className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
-                      <Button size="xl" variant="flame" asChild>{trying ? <a href={toQuest} target="_blank" rel="noopener" className="no-underline">{x.send}</a> : <a href="/play" className="no-underline">{x.screen}</a>}</Button>
-                      {trying ? <a href="/play" className="text-[17px]">{x.screen}</a> : <a href={toQuest} target="_blank" rel="noopener" className="text-[17px]">{x.send}</a>}
+                      <Button size="xl" variant="flame" asChild>{trying && !inside ? <a href={toQuest} target="_blank" rel="noopener" className="no-underline">{x.send}</a> : <a href="/play" className="no-underline">{x.screen}</a>}</Button>
+                      {inside ? null : trying ? <a href="/play" className="text-[17px]">{x.screen}</a> : <a href={toQuest} target="_blank" rel="noopener" className="text-[17px]">{x.send}</a>}
                       <a href="/look" className="text-[17px]">{site.devicesPage.any.look}</a>
                       <a href="/devices" className="text-[17px]">{x.devices}</a>
-                      {viewer && <button id="xr-viewer" type="button" className={cn(PLAIN, "text-[17px]")} disabled={opening} onClick={() => void start("immersive-vr")}>{x.viewer}</button>}
+                      {viewer && <button id="xr-viewer" type="button" className={cn(PLAIN, "text-[17px]")} disabled={opening || !here} onClick={() => void start("immersive-vr")}>{x.viewer}</button>}
                     </div>
-                  ) : <Button id="xr-start" size="xl" variant="flame" className="mt-7 min-w-44" disabled={opening} onClick={() => void start()}>{trying ? <Stethoscope className="!size-6" /> : camera ? <Smartphone className="!size-6" /> : <Glasses className="!size-6" />}{opening ? x.opening : trying ? test.start : x.start}</Button>}
+                  ) : <Button id="xr-start" size="xl" variant="flame" className="mt-7 min-w-44" disabled={opening || !here} onClick={() => void start()}>{trying ? <Stethoscope className="!size-6" /> : camera ? <Smartphone className="!size-6" /> : <Glasses className="!size-6" />}{opening ? x.opening : !here ? t.starting : trying ? test.start : x.start}</Button>}
                   {note && <Alert id="xr-note" variant="danger" className="mt-5 text-[16px]"><span>{note.text}{note.why && <span lang="en" className="mt-1 block text-[14px] opacity-80">{note.why}</span>}</span></Alert>}
                   {note?.anew && <Button id="xr-anew" size="lg" variant="night" className="mt-4" onClick={() => location.reload()}>{site.offline.again}</Button>}
                   {note?.room && <Button id="xr-room" size="lg" variant="night" className="mt-4" disabled={opening} onClick={() => void start("immersive-vr")}>{x.tryRoom}</Button>}
@@ -330,7 +359,7 @@ export function Xr() {
 
         {stage === "result" && session && (
           <Result session={session} comfort={comfort} step={waiting ? null : stepAfter(kept.level, readPlayed(), family.page?.sessions)} lang={lang} known={family.page?.patient.name} calm={calm} also={before} alsoSays={x.also(before.length)} checkBefore={lastCheck} note={gone && <Alert id="xr-lost">{x.lost}</Alert>}
-            onAgain={() => { setStage("start"); void start(); }} missed={missed} replay={() => setAgain((n) => n + 1)}
+            onAgain={() => { setStage("start"); if (here) void start(); }} missed={missed} replay={() => setAgain((n) => n + 1)}
             table={session.settings.feedback === "simple" ? null : <div id="xr-replay"><SearchOnTable session={session} playKey={again} className="rounded-3xl md:rounded-[40px]" /></div>} />
         )}
       </main>

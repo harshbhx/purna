@@ -2,6 +2,8 @@
 
 /** A headset's own browser, by what it calls itself: only for what has to be known before anything can be asked. */
 const WORN = /OculusBrowser|PicoBrowser|Quest|\b[VX]R\b/;
+/** Whether this is a headset's browser already, by its name: for somebody who's told to open the page in one. */
+export const inHeadset = (ua: string = typeof navigator !== "undefined" ? navigator.userAgent : ""): boolean => WORN.test(ua);
 /** A phone in the hand, not a headset: the same round over the camera's picture, but people tap instead of pinching. It's a
  *  guess, for the page's words. Once the camera or the headset is open, the session says which it is (heldInHand). */
 export function onPhone(ua: string = typeof navigator !== "undefined" ? navigator.userAgent : ""): boolean {
