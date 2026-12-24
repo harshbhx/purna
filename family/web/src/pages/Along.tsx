@@ -60,10 +60,14 @@ function Letters({ t, wrong, was, onLetters }: { t: AlongText; wrong: string; wa
   return (
     <SiteFrame plain>
       <section aria-labelledby="page-h" className="wrap grid items-center gap-x-16 gap-y-12 pt-10 pb-16 md:pt-14 md:pb-24 lg:grid-cols-[1fr_1.12fr] sideways:grid-cols-2 sideways:items-start sideways:gap-8 sideways:pt-3">
-        <div>
-          <h1 id="page-h" className="display m-0 max-w-[13ch] text-[clamp(44px,5.4vw,78px)] text-balance sideways:text-[clamp(32px,5vw,44px)]">{t.enterH}</h1>
-          <p className="m-0 mt-5 max-w-[40ch] text-[21px] leading-normal text-muted-foreground sideways:mt-3 sideways:text-[18px]">{t.enterB}</p>
-          <form id="along-form" className="mt-8 flex max-w-[31rem] flex-col gap-4 sideways:mt-4 sideways:gap-3" onSubmit={send}>
+        {/* On a phone held sideways the words stand left, the letters right, and the picture stays away: all of it fits on the screen. */}
+        <div className="sideways:contents">
+          <div>
+            <h1 id="page-h" className="display m-0 max-w-[13ch] text-[clamp(44px,5.4vw,78px)] text-balance sideways:text-[clamp(32px,5vw,44px)]">{t.enterH}</h1>
+            <p className="m-0 mt-5 max-w-[40ch] text-[21px] leading-normal text-muted-foreground sideways:mt-3 sideways:text-[18px]">{t.enterB}</p>
+            <p className="m-0 mt-2.5 max-w-[40ch] text-[18px] leading-normal text-muted-foreground sideways:text-[16px]">{t.beside}</p>
+          </div>
+          <form id="along-form" className="mt-8 flex max-w-[31rem] flex-col gap-4 sideways:mt-0 sideways:gap-3" onSubmit={send}>
             <label htmlFor="along-room" className="text-[18px] font-semibold">{t.field}</label>
             <input
               id="along-room" ref={field} value={text} autoComplete="off" autoCapitalize="characters" autoCorrect="off" spellCheck={false} maxLength={9} enterKeyHint="go" aria-invalid={!!says} aria-describedby={says ? "along-wrong" : undefined}
@@ -73,10 +77,9 @@ function Letters({ t, wrong, was, onLetters }: { t: AlongText; wrong: string; wa
             {says && <p id="along-wrong" role="alert" className="m-0 text-[18px] leading-normal">{says}</p>}
             <Button type="submit" size="xl" className="mt-1 w-fit">{t.watch}</Button>
           </form>
-          <p className="m-0 mt-7 max-w-[40ch] text-[18px] leading-normal text-muted-foreground sideways:mt-4 sideways:text-[16px]">{t.beside}</p>
         </div>
         {/* What they'll see, with what its light, its dark and its rings mean: a round leaves no time to read that. */}
-        <figure className="panel on-night m-0 px-5 pt-5 pb-7 md:px-8 md:pt-8 md:pb-9">
+        <figure className="panel on-night m-0 px-5 pt-5 pb-7 sideways:hidden md:px-8 md:pt-8 md:pb-9">
           <img src="/media/along/table.webp" width={1400} height={1091} alt="" className="h-auto w-full" />
           <figcaption><Key t={t} className="!mt-6 text-[17px] text-foreground" /></figcaption>
         </figure>

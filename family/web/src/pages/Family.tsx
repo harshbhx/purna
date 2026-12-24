@@ -198,7 +198,7 @@ export function Family() {
       }>
         <Button asChild size="xl"><a href="/play">{t.code.play}</a></Button>
         <Button asChild size="xl" variant="outline"><a href="#example">{t.code.example}</a></Button>
-        <Button size="xl" variant="link" className="px-0 font-normal sm:ml-2" onClick={() => document.getElementById("pair-code")?.focus()}>{words.exampleLeave}</Button>
+        <Button size="xl" variant="link" className="px-0 font-normal" onClick={() => document.getElementById("pair-code")?.focus()}>{words.exampleLeave}</Button>
       </PageHead>
       <Panel id="ways" labelledBy="ways-h" inner="grid gap-x-20 gap-y-11 md:gap-y-14 lg:grid-cols-[1fr_1.08fr] lg:grid-rows-[auto_1fr]">
         <div className="flex flex-col gap-11 md:gap-14">
