@@ -4,7 +4,7 @@ export { generateLayout } from "../../../Assets/Scripts/Core/Layout";
 export * from "../../../Assets/Scripts/Core/PurnaTypes";
 export { suggestNext, briefOf } from "../../../Assets/Scripts/Core/Next";
 export { camera, project, VIEW_CM } from "../../web/src/components/purna/table/camera";
-export { shape } from "../../web/src/components/purna/table/shapes";
+export { shape, outlineOf } from "../../web/src/components/purna/table/shapes";
 export { REACH, yawFor } from "../../web/src/lib/look";
 export { validateSession } from "../../src/lib/validate";
 export { TableScene } from "../../web/src/components/purna/table/scene";

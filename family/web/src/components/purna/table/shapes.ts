@@ -166,3 +166,15 @@ export function shape(theme: Theme, gap: Side | null): Shape {
   }
   return b.finish();
 }
+
+/** How wide it is at a few heights, for an object 1 cm across, from the table up: enough to tell whether a finger is on it. */
+export function outlineOf({ data }: Shape, steps = 7): Ring[] {
+  let top = 0;
+  for (let o = 0; o < data.length; o += 8) top = Math.max(top, data[o + 1]);
+  const out: Ring[] = Array.from({ length: steps }, () => [0, 0]);
+  for (let o = 0; o < data.length; o += 8) {
+    const r = Math.hypot(data[o], data[o + 2]), k = Math.min(steps - 1, Math.max(0, Math.floor((data[o + 1] / top) * steps)));
+    if (r > out[k][0]) out[k] = [r, data[o + 1]];
+  }
+  return out.filter(([r]) => r > 0);
+}

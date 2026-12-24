@@ -1,14 +1,20 @@
 // The picture against the press. Every thing on a dealt table is drawn into a small picture of who is seen where, with the page's own
 // shapes and camera; then every seen point is pressed, with the page's own way of telling what's under a finger.
-import { camera, shape, generateLayout, NEAR_FIELD, PRESETS, LARGE_SCALE, LARGE_GAP_SCALE, TableScene, THEMES } from "./core.mjs";
+import { camera, shape, generateLayout, NEAR_FIELD, PRESETS, LARGE_SCALE, LARGE_GAP_SCALE, TableScene, THEMES, project, outlineOf } from "./core.mjs";
 import { SCREENS } from "./screens.mjs";
 import { keep, say } from "./lib.mjs";
-const at = TableScene.prototype.at, SEEDS = Number(process.env.SEEDS ?? 6), part = Number(process.env.PART ?? 0), of = Number(process.env.OF ?? 1);
+/** As it was before 24 December 2026. */
+function atOld(x, y) {
+  const aspect = this.canvas.width / this.canvas.height; let best = -1, d = Infinity;
+  this.items.forEach((it, i) => { const p = project(this.cam.vp, it.x, it.sizeCm * 0.2, it.u), q = project(this.cam.vp, it.x + it.sizeCm / 2, it.sizeCm * 0.2, it.u), r = Math.abs(q.x - p.x) * aspect, e = Math.hypot((x - p.x) * aspect, y - p.y) / r; if (e < 1.25 && e < d) { d = e; best = i; } });
+  return best;
+}
+const at = process.env.OLD ? atOld : TableScene.prototype.at, shake = {}, SEEDS = Number(process.env.SEEDS ?? 6), part = Number(process.env.PART ?? 0), of = Number(process.env.OF ?? 1);
 const meshes = {};
 for (const th of THEMES) for (const g of [null, "L", "R"]) meshes[th + g] = shape(th, g);
 const rows = [];
 let n = 0;
-for (const [name, w0, h0] of SCREENS) for (const theme of THEMES) for (const preset of ["easy", "standard", "hard", "dense"]) for (const large of [false, true]) {
+for (const [name, w0, h0, , mm] of SCREENS) for (const theme of THEMES) for (const preset of ["easy", "standard", "hard", "dense"]) for (const large of [false, true]) {
   if (n++ % of !== part) continue;
   const k = Math.min(1, 700 / Math.max(w0, h0)), w = Math.round(w0 * k), h = Math.round(h0 * k), p = PRESETS[preset];
   const sum = { seen: 0, right: 0, none: 0, wrong: 0, wrongKind: 0, worst: 0, worstNone: 0, few: 0 }; let ex = "", exN = "";
@@ -34,7 +40,7 @@ for (const [name, w0, h0] of SCREENS) for (const theme of THEMES) for (const pre
         }
       }
     });
-    const scene = { canvas: { width: w0, height: h0 }, items, cam }, seen = items.map(() => [0, 0, 0]);
+    const scene = { canvas: { width: w0, height: h0 }, items, cam, outline: outlineOf(meshes[theme + null]) }, seen = items.map(() => [0, 0, 0]);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const i = who[y * w + x];
       if (i < 0) continue;
@@ -43,6 +49,19 @@ for (const [name, w0, h0] of SCREENS) for (const theme of THEMES) for (const pre
       if (got === i) sum.right++; else if (got < 0) { sum.none++; seen[i][1]++; } else { sum.wrong++; seen[i][2]++; if (items[got].kind !== items[i].kind) sum.wrongKind++; }
       sum.seen++;
     }
+    // A finger that trembles: from the middle of what's seen of each one, so many millimetres away.
+    const mid = items.map(() => [0, 0, 0]);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = who[y * w + x]; if (i >= 0) { mid[i][0] += x; mid[i][1] += y; mid[i][2]++; } }
+    items.forEach((it, i) => {
+      if (it.kind !== "whole" || mid[i][2] < 60) return;
+      const X = mid[i][0] / mid[i][2], Y = mid[i][1] / mid[i][2];
+      for (const d of [0, 3, 6, 10, 14]) for (let a = 0; a < (d ? 12 : 1); a++) {
+        const px = X + Math.cos(a * Math.PI / 6) * d * mm * k, py = Y + Math.sin(a * Math.PI / 6) * d * mm * k;
+        if (px < 0 || py < 0 || px >= w || py >= h) continue;
+        const got = at.call(scene, (px / w) * 2 - 1, 1 - (py / h) * 2), under = who[Math.floor(py) * w + Math.floor(px)], s = ((shake[`${w0 > h0 ? "wide" : "upright"}${large ? " large" : ""} ${theme} ${d} mm`] ??= { n: 0, same: 0, nothing: 0, otherSeen: 0, otherBare: 0 }));
+        s.n++; if (got === i) s.same++; else if (got < 0) s.nothing++; else if (under === got) s.otherSeen++; else s.otherBare++;
+      }
+    });
     items.forEach((it, i) => {
       const [a, no, wr] = seen[i];
       if (a < 30) return;
@@ -58,3 +77,5 @@ keep(`pixels-${part}.json`, rows);
 for (const r of rows.slice(0, 25)) say(JSON.stringify(r));
 say("most that does nothing");
 for (const r of rows.slice().sort((a, b) => b.none - a.none).slice(0, 12)) say(JSON.stringify(r));
+
+keep(`shake-${part}.json`, shake);
