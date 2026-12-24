@@ -31,6 +31,8 @@ export interface PlayText {
   feelH: string; fine: string; tired: string; dizzy: string; fineB: string; tiredB: string; dizzyB: string;
   see: string;
   result: (l: number, lt: number, r: number, rt: number) => string; all: string; none: string; simple: (n: number, all: boolean) => string;
+  /** Something on one side and nothing at all on the other: what was found comes first. `s`: the side where `n` were. */
+  oneSide: (s: Side, n: number) => string;
   /** Under the round's flower: what a petal is, and a dashed one. */
   petals: string; dashed: string;
   /** Reading aloud: the button that reads the page out, the same button while it's reading, and the switch for the whole round.
@@ -74,7 +76,8 @@ export const nameOfItem = (t: PlayText, it: Item, lit: boolean): string => (it.k
 export function sentenceOf(t: PlayText, s: SessionJson): string {
   const n = s.near, found = n.leftHits + n.rightHits, whole = n.leftTotal + n.rightTotal;
   if (s.settings.feedback === "simple") return t.simple(found, found === whole);
-  return found === whole ? t.all : found === 0 ? t.none : t.result(n.leftHits, n.leftTotal, n.rightHits, n.rightTotal);
+  if (found === whole || !found) return found ? t.all : t.none;
+  return n.leftHits && n.rightHits ? t.result(n.leftHits, n.leftTotal, n.rightHits, n.rightTotal) : t.oneSide(n.leftHits ? "L" : "R", found);
 }
 
 export const PLAY = everywhere(PLAY_EN);

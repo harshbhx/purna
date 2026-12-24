@@ -236,6 +236,7 @@ export const PLAY_EN: PlayText = {
   fineB: "Good.", tiredB: "Thanks for saying. Rest now. The next round stays at the same level.",
   dizzyB: "Stop for today, and sit or lie down until it passes. If it’s sudden or severe, or comes with weakness, numbness, trouble speaking or a drooping face, call your local emergency number now. These can be signs of a stroke.",
   result: (l, lt, r, rt) => `You found ${l} of ${lt} on the left and ${r} of ${rt} on the right.`, all: "You found them all, on both sides.", none: "Thank you for practising.",
+  oneSide: (s, n) => `You found ${n} on the ${side(s, "left", "right")}. The ${side(s, "right", "left")} is still waiting.`,
   petals: "A petal for each one found.", dashed: "The dashed ones are still waiting.",
   hear: "Read it to me", hush: "Stop reading", aloud: "Read aloud", heard: (s, n, of) => `On the ${side(s, "left", "right")}, ${n} of ${of}.`, well: "Well done.",
   see: "See how it went", simple: (n, all) => (n === 0 ? "Thank you for practising today." : all ? `You found all ${n}. Well done.` : `You found ${n} today. Well done.`),

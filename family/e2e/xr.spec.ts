@@ -162,7 +162,7 @@ test("a sitting of two rounds with a controller, never leaving the headset, then
   await says(page, "Paused");
   await until(page, "", () => point(page, GO_ON));
   await until(page, "How did that feel?", () => point(page, FINISH));
-  await until(page, whole.x < 0 ? /You found 1 of 4 on the left and 0/ : /0 of 4 on the left and 1 of 4 on the right/, () => point(page, onShelf(0, 12.6))); // Tired
+  await until(page, whole.x < 0 ? /You found 1 on the left/ : /You found 1 on the right/, () => point(page, onShelf(0, 12.6))); // Tired
 
   // Someone who's tired gets Done in the middle, and the page has nothing left to ask.
   await expect(page.locator("#xr-detail")).toHaveText("Thanks for saying. Rest now.");

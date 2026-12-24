@@ -258,6 +258,7 @@ export const play: PlayText = {
   fineB: "Que bom.", tiredB: "Que bom que você avisou. Agora descanse. A próxima rodada continua no mesmo nível.",
   dizzyB: "Pare por hoje, e sente-se ou deite-se até passar. Se a tontura veio de repente, está forte ou vem com fraqueza, dormência, boca torta ou dificuldade para falar, ligue agora para o número de emergência da sua região. Podem ser sinais de um AVC, ou derrame.",
   result: (l, lt, r, rt) => `Você encontrou ${l} de ${lt} à esquerda e ${r} de ${rt} à direita.`, all: "Você encontrou tudo, dos dois lados.", none: "Que bom que você praticou.",
+  oneSide: (s, n) => `Você encontrou ${n} à ${side(s, "esquerda", "direita")}. A ${side(s, "direita", "esquerda")} ainda espera.`,
   petals: "Uma pétala para cada coisa encontrada.", dashed: "As tracejadas ainda esperam.",
   hear: "Leia para mim", hush: "Parar a leitura", aloud: "Ler em voz alta", heard: (s, n, of) => `À ${side(s, "esquerda", "direita")}, ${n} de ${of}.`, well: "Muito bem.",
   see: "Ver como foi", simple: (n, all) => (n === 0 ? "Obrigado por praticar hoje." : all ? `Você encontrou tudo, ${n} de ${n}. Muito bem.` : `Você encontrou ${n} hoje. Muito bem.`),

@@ -58,7 +58,7 @@ test("a first round: learn the rule on three lamps, search the live table, say h
 
   await finishRound(page);
   await expect(page.locator("#result-h")).toBeFocused();
-  await expect(page.locator("#result-h")).toHaveText(/^You found \d of 4 on the left and \d of 4 on the right\.$/);
+  await expect(page.locator("#result-h")).toHaveText(/^You found \d (of 4 on the left and \d of 4 on the right|on the (left\. The right|right\. The left) is still waiting)\.$/);
   // The flower first: four petals a side, one for each whole lamp.
   await expect(page.locator("#play-result [role=group] svg").first().locator("> g")).toHaveCount(8);
   await page.locator("#see-h").scrollIntoViewIfNeeded();

@@ -55,7 +55,7 @@ test("a round without the internet, saved when it's back", async ({ page, reques
   await expect(table(page).locator("canvas")).toBeVisible();
   for (let i = 0; i < 12 && (await table(page).getAttribute("data-lit")) === "0"; i++) { await page.keyboard.press("ArrowDown"); await page.keyboard.press("Enter"); }
   await finishRound(page);
-  await expect(page.locator("#result-h")).toHaveText(/^You found \d of 4 on the left and \d of 4 on the right\.$/);
+  await expect(page.locator("#result-h")).toHaveText(/^You found \d (of 4 on the left and \d of 4 on the right|on the (left\. The right|right\. The left) is still waiting)\.$/);
   await page.locator("#save-go").click();
   await expect(page.locator("#save-kept")).toHaveText("Kept on this device for now. It goes to the family’s page when you’re back online.");
 
