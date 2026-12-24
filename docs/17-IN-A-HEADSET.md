@@ -1,6 +1,6 @@
 # 17. In a headset: what others learned, and what Purna should change
 
-Written on 23 December 2026 and brought up to date on the 24th. What's still to be looked for is in section 10.
+Written on 23 December 2026 and brought up to date on the 24th. What's still to be looked for is in section 10. What to expect of a real one, and where to look in the code, is in 11 to 13.
 
 No headset has been worn by anyone with Purna. Everything about people in this document was learned by others, with their own software. Purna in a headset has only been simulated.
 
@@ -142,3 +142,74 @@ Meta and Apple both say theirs is no medical device. None of the four names a st
 ## 10. Still to look for
 
 Hearing on the wrong side in neglect, and how common it is. Older people pinching in the air. Words on clear lenses in daylight. The Utrecht museum's design study, with clear glasses and 7 people with neglect. Trials that are open now. MindMaze, SyncVR, Neuro Rehab VR and RehAtt. What people say who used a headset at home and stopped.
+
+## 11. On a real one: what breaks first
+
+Read from the code on 24 December 2026, as the person who has to answer for it, with what makers and other developers had written by then. Nothing here has been seen on a real headset by us.
+
+| What | What Purna does | What could still go wrong | How sure |
+|---|---|---|---|
+| **Nothing to see** | Pictures go the older way, which every browser has to have. Only Meta's browser and Pico's get layers, and if no picture is asked for in six seconds, they get the older way too | [Chrome 157 on Linux with SteamVR](https://github.com/utzcoz/chromium-webxr-linux/issues/10) says it has layers and shows black; [Chrome on Windows](https://github.com/aframevr/aframe/issues/5864) hangs on them; [in Safari](https://bugs.webkit.org/show_bug.cgi?id=314556) three.js drew nothing until May 2026. Mended today: until then a Steam Frame with 157 would have stayed dark | Strong |
+| **No way in** | Start asks the browser what it can open. Until today it knew Meta's by name, and on every other headset it led to the flat page | [Android XR's Chrome calls itself a desktop](https://0xr.space/m/how/does-xreal-aura-support-webxr) | Strong |
+| **The words say the wrong thing to do** | Hands and controllers are told apart by the names they go by | [Steam Frame](https://github.com/yellkell/frameplayer/blob/main/docs/webxr/README.md) gives its controllers the joints of a hand, so people holding one were told to pinch. Mended today | Fair: one developer's notes |
+| **The table is too high or too low** | It's laid on what the headset finds where they look, at the middle one of the heights measured in the last 0.8 seconds. Where a browser finds nothing, it's laid by eye | A Quest 3 works surfaces out from depth. How far off it is, and how much it flickers, nobody has written down for a browser. If it's always too high by the same amount, no middle helps: measure it | Thin |
+| **They stand, then sit** | Their own table stays where it is. The evening one comes down to them within a second or two, before a round and in its pause, never during one | Somebody who sits down in the middle of a round has it too high until they pause | Fair |
+| **A boundary** | Nothing: [a web page can't switch it off](https://iq3connect.com/quest-3-boundaryless-ar-on-the-web/) | Quest may ask for one before the first round, and shows its fence to an arm that reaches past it. Choose the one for sitting | Fair |
+| **Too dark, or a window behind the lamps** | The guide says to put the lights on. If the head is lost, everything waits where it is | No headset tells a page how light it is. Lamps in a pale room are hardest to tell apart on clear lenses | Thin |
+| **A hand that isn't seen** | After ten seconds they're asked to lift it, and the round waits. Then looking and holding still takes its place | Snap's glasses open [their own menu when somebody looks at a closed hand](https://vr.org/articles/snap-specs-first-reviews-about-an-hour-of-ar-power-budget-2026), which is what a hand in a lap is, seen past the table's edge. The round pauses; how often, only wearing them will tell | Fair |
+| **Leaving by accident** | Nothing can stop it. What was found is kept, and the page asks how it felt | On a Quest, [a pinch with the left palm at eye level](https://developers.meta.com/vr/documentation/web/webxr-hands/) leaves the session | Strong |
+| **Off the head, asleep, a call, a battery warning** | Whenever the headset stops showing Purna, or asks for no picture for four seconds, the round pauses from the last picture there was, and only a press goes on. The sound is woken again. If the headset closes the session, the round counts as far as it got; a check doesn't count at all | A warning that only lies over the picture pauses nothing, because no page is told of it | Fair |
+| **The bell from the wrong side** | It rings 40 cm to one side of the table's middle and turns with the head. The test asks which side it was | Vision Pro may place a page's sound in the room by itself. Nobody has written down what it does during a session | Thin |
+| **Too slow** | At most 40 draws and 450,000 triangles, for both eyes. Falling behind for about three seconds, it draws the edges coarser, then everything a little softer, then asks for fewer pictures a second | Quest 3 and 3S [run a page at 72 a second](https://developers.meta.com/vr/documentation/web/webxr-frames/), Quest 2 at 90. What a lamp's flame costs their chips, a computer without a graphics card can't say | Thin |
+| **Leaving takes a while** | The page is ready at once | On a Steam Frame [nothing may show for ten seconds](https://github.com/yellkell/frameplayer/blob/main/docs/webxr/README.md) after a session | Thin |
+
+## 12. Device by device: what to look at first
+
+| Device | Look at this first | Why |
+|---|---|---|
+| **Quest 3, 3S** | Does the outline find the table without the room being set up? | Its browser finds surfaces by depth since version 40.4 [2] |
+| | Where does the ray from a low hand go? | Meta's ray is made for a panel in front of you [3], and our lamps are below it |
+| | Open and close it five times without loading the page anew | On a Quest some pages stopped after a few times |
+| **Quest 2, Pro** | Set the room up with the table in it, then without | Without it there's nothing to find [4], and the outline goes where you look |
+| | The fullest table | It has the weakest chip of all of these |
+| **Vision Pro** | It asks once, and you see your own hands | We don't ask to follow them: Safari would hide them, and every press comes from the eyes and a pinch [5] |
+| | Look at a lamp, pinch, and move the hand a little before you let go | After the pinch the ray follows the hand [6]. The lamp you looked at is the one that must light |
+| | The colours, beside the page's | They were washed out in visionOS 1 [1]; an A-Frame maintainer says visionOS 2 fixed it |
+| **Galaxy XR**, XREAL Aura | What it asks, one question at a time, and what happens after one "no" | Everything there needs the room and tracking permission [7] |
+| | On an Aura: a lamp on a pale table by day | Its lenses can only add light |
+| **Pico 4 Ultra** | Lay the outline on the table by looking up and down | Its browser has no way to say where a table is |
+| | A round to the end | The older way of drawing once broke its browser [8], so it gets layers |
+| **SPECS, Spectacles** | The first three seconds | On the 2024 glasses a notice covers them [9]. Is anything said or shown that's missed? |
+| | A hand resting closed in the lap | Section 11: it may open their menu |
+| | A lamp at the edge of the view | It should fade as a whole, and never look cut off |
+| **Magic Leap 2** | The lamps on a pale table, with the lenses clear and then dimmed | Its lenses can only add light |
+| **A PC headset** | Is there a picture at all? | Chrome takes three or four pictures a second until it knows where the head is [10]: wait half a minute before you give up |
+| **Steam Frame** | The words: "pull the trigger", and not "pinch" | Section 11 |
+| **An Android phone** | Tap a lamp near the edge of the screen, then a button | A tap on a button must not light the lamp behind it |
+| **A phone in a viewer** | Hold still on Start | Its button may not work with the phone in it |
+
+## 13. Where each thing is decided
+
+| What you saw | Where |
+|---|---|
+| Nothing to see, or only the room | `components/purna/xr/opening.ts`, `takesLayers` in `lib/xr-support.ts` |
+| Start leads to the wrong page | `lib/start.ts` |
+| Words or buttons in the wrong place | `shelfFrame` in `lib/xr-math.ts`, `components/purna/xr/layout.ts` |
+| "Pinch" to somebody with a controller, or the other way round | `bare` in `components/purna/xr/pointing.ts` |
+| Table at the wrong height or too near | `levelOf`, `placeOnSurface` and `placeByLook` in `lib/xr-math.ts`, `components/purna/xr/placing.ts` |
+| The wrong lamp lights | `Assets/Scripts/Core/Aim.ts`, `components/purna/xr/pointing.ts` |
+| Stutter | `lib/xr-pace.ts`, then the shaders |
+| Sound from the wrong side | `components/purna/xr/sound.ts` |
+
+**The numbers in brackets,** opened on 23 and 24 December 2026. A developer's word is one person's, on their own device, and not the maker's.
+
+1. [Washed out colours on Vision Pro](https://developer.apple.com/forums/thread/747588), a developer on Apple's forum, visionOS 1.0.3; [fixed in visionOS 2](https://github.com/aframevr/aframe/issues/5444), says A-Frame.
+2. [WebXR browser support in 2026](https://turbl.dev/blog/webxr-browser-support), turbl.dev.
+3. [WebXR hands](https://developers.meta.com/vr/documentation/web/webxr-hands/), Meta.
+4. [Mixed reality in the browser](https://developers.meta.com/horizon/documentation/web/webxr-mixed-reality/), Meta.
+5. [Build immersive web experiences with WebXR](https://developer.apple.com/videos/play/wwdc2024/10066/), Apple, 2024.
+6. [Natural input for WebXR in Apple Vision Pro](https://webkit.org/blog/15162/introducing-natural-input-for-webxr-in-apple-vision-pro/), WebKit.
+7. [Develop for the web on Android XR](https://developer.android.com/develop/xr/web), Google, 10 December 2026.
+8. [r172 breaks VR on Pico 4](https://github.com/mrdoob/three.js/issues/30263), three.js.
+9. [WebXR on Spectacles](https://developers.snap.com/spectacles/about-spectacles-features/webxr), Snap. It covers the 2024 glasses only.
+10. [A developer's notes on Chrome 158 for Windows](https://github.com/anima-research/eidoverse-worlds/pull/386), 28 November 2026.
