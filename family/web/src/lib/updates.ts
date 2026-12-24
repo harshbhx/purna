@@ -9,6 +9,7 @@ export const UPDATES: Update[] = [
       { t: "“More” and “less” have to be earned.", b: "Only rounds played the same way are compared, and the newest ones have to bear it out. We also corrected a number of our own on the results page." },
       { t: "Nothing gets lost by accident.", b: "Not a page, to a link or a wrong answer from the internet. Not a round, to a phone call or a reload. And one that was only a try can come off the page." },
       { t: "Kinder to a hand that shakes.", b: "A finger that slides a little still lights the lamp, Start is as wide as the phone, and Finish is inside the pause." },
+      { t: "A headset waits when something goes wrong.", b: "It sets the table only where a table can be, and you can move it. A hand that just lies there presses nothing, and lost pictures or a headset taken off never count as missed." },
       { t: "Harder to guess, and quieter about you.", b: "Longer codes on the glasses, rounds that nobody else can end, and no addresses in our log." },
     ],
     link: { href: "/docs/safety", words: "How to practise safely" },
