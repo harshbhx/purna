@@ -47,8 +47,9 @@ import { mayFinish } from "@/lib/along";
 import { ALONG } from "@/lib/along-text";
 import { useBack } from "@/lib/back";
 import { flowerOf } from "@/lib/flower";
-import { LangContext, presetName } from "@/lib/i18n";
+import { LangContext, presetName, STRINGS } from "@/lib/i18n";
 import { REACH, yawFor } from "@/lib/look";
+import { newcomer } from "@/lib/new-person";
 import { keepWorking } from "@/lib/offline";
 import { OBJECTS } from "@/lib/objects";
 import { forCheck, keepSettings, readSettings, stepAfter, withPlan, type PlaySettings } from "@/lib/play-settings";
@@ -168,9 +169,11 @@ export function Play() {
   const flows = sitting && !checking && !feeling && (!session || readPlayed().some((s) => s.sessionId === session.sessionId));
   // There's room for another one today. After ten minutes the page suggests a rest first, also where a therapist has set more than that.
   const goesOn = stage === "feel" && flows && stillToGo(family.page?.sessions, amountFor(family.page).minutes) && readActive() - rested.current < BREAK_AFTER_S;
+  /** Somebody a therapist is just starting with: named on their first screen, so both of them see that this is theirs. */
+  const fresh = useMemo(() => (stage === "intro" ? newcomer() : null), [stage]);
   // The side is asked every time, next to Start, because a wrong one does harm. What to do if nobody knows is only for a device where
   // nobody has practised yet.
-  const unsure = set.side === "L" && !family.page?.sessions.length;
+  const unsure = set.side === "L" && !family.page?.sessions.length && !fresh;
   const isFirst = (s: string) => [t.first, t.firstOther, t.head.first, t.head.firstOther, t.check.first].includes(s);
 
   const change = (patch: Partial<PlaySettings>) => setKept((s) => {
@@ -719,6 +722,7 @@ export function Play() {
                       <HeadsetDoor lang={lang} check={checking} className="max-sm:w-full" />
                     </div>
                     {family.page && <WeekLine page={family.page} lang={lang} />}
+                    {fresh && <p id="play-whose" className="m-0 mt-5 max-w-full text-[21px] leading-snug font-semibold break-words">{STRINGS[lang].practiceOf(fresh.name)}</p>}
                     {!waiting && (
                       <fieldset id="play-side" aria-describedby={unsure ? "side-b" : undefined} className="m-0 mt-5 border-0 p-0 sm:mt-6">
                         <legend className="mb-1.5 p-0 text-[17px]">{t.sideH}</legend>

@@ -37,6 +37,7 @@ Purna doesn't watch for any of these, and a result can never rule a stroke in or
 ## Before you start
 
 - **Talk to their doctor or therapist first.** Ask whether practising at home is right for them now, how often, and at which level.
+- **Only days since the stroke, or still in hospital?** Then it isn't for them yet, unless their care team says it's safe. The same goes for anyone whose condition is still changing.
 - **Seizures.** If they've ever had one, ask their doctor first, above all before a headset or glasses. Seizures are common after a stroke: in one large review, about 1 in 10 people developed epilepsy afterwards.
 - **Vision.** Missing one side can also come from a missing part of the visual field (hemianopia), and not only from neglect. Purna can't tell them apart. The therapist should know which it is before practice at home starts.
 - **Age.** Adults only, 18 and over.

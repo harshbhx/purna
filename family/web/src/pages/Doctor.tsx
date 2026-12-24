@@ -5,7 +5,7 @@
 //   /doctor#demo/<id> someone in the example      /doctor#here     the page that's kept on this device alone (lib/own.ts)
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps } from "react";
 import { Everyone } from "@/components/clinic/everyone";
-import { HandOver, KeepThem, NewPersonDialog, NextUp } from "@/components/clinic/new-person";
+import { HandedOver, HandOver, KeepThem, NewPersonDialog, NextUp } from "@/components/clinic/new-person";
 import { AddDialog, allIn, EditDialog, Kept, OpenLink, PeopleList, Rail, signalFor, type Listed } from "@/components/clinic/people";
 import type { PlanForm } from "@/components/clinic/next-round";
 import { PersonPage, Waiting, type PersonActions } from "@/components/clinic/person-page";
@@ -52,11 +52,14 @@ function useWide(): boolean {
   return wide;
 }
 
+/** Somebody whose page has just been handed over, with the key to it. Never kept: it's gone with this page. */
+interface Gave { id: string; key: string }
+
 /** The key of a family's link, taken out of the address so it never stays there. */
 const keyInAddress = () => (/^#(demo|played)/.test(location.hash) ? null : takeFragment("t"));
 
 export function Doctor() {
-  const [key, setKey] = useState(keyInAddress), [route, setRoute] = useState(readRoute);
+  const [key, setKey] = useState(keyInAddress), [route, setRoute] = useState(readRoute), [gave, setGave] = useState<Gave | null>(null);
   // Another link pasted over this address, or Back.
   useEffect(() => {
     const on = () => { const k = keyInAddress(); if (k) setKey(k); setRoute(readRoute()); };
@@ -65,10 +68,10 @@ export function Doctor() {
     return () => { window.removeEventListener("hashchange", on); window.removeEventListener("popstate", on); };
   }, []);
   // The list, the example and the rounds played here never mix: each starts from nothing.
-  return <Workspace key={route.mode} link={key} setLink={setKey} route={route} setRoute={setRoute} />;
+  return <Workspace key={route.mode} link={key} setLink={setKey} route={route} setRoute={setRoute} gave={gave} setGave={setGave} />;
 }
 
-function Workspace({ link: key, setLink: setKey, route, setRoute }: { /** A link's key, on its way to the list. */ link: string | null; setLink: (k: string | null) => void; route: Route; setRoute: (r: Route) => void }) {
+function Workspace({ link: key, setLink: setKey, route, setRoute, gave, setGave }: { /** A link's key, on its way to the list. */ link: string | null; setLink: (k: string | null) => void; route: Route; setRoute: (r: Route) => void; gave: Gave | null; setGave: (g: Gave | null) => void }) {
   const [people, setPeople] = useState<Person[]>(() => (route.mode === "clinic" ? readPeople() : []));
   const [data, setData] = useState<Record<string, DoctorData>>({}), [away, setAway] = useState<Record<string, string>>({}), [error, setError] = useState<string | null>(null);
   /** Links that said they had stopped when this visit asked. Only those count: the family may have let one work again since the last visit. */
@@ -181,6 +184,7 @@ function Workspace({ link: key, setLink: setKey, route, setRoute }: { /** A link
   const forget = (id: string | null) => {
     const gone = people.filter((p) => id === null || p.id === id);
     if (gone.some((p) => p.token && p.token === tab.get())) tab.set(null);
+    if (gone.some((p) => p.id === gave?.id)) setGave(null);
     change((list) => (id === null ? [] : list.filter((p) => p.id !== id)));
     if (gone.some((p) => p.id === route.who)) toList();
   };
@@ -198,11 +202,20 @@ function Workspace({ link: key, setLink: setKey, route, setRoute }: { /** A link
     setAddress(`#p/${r.id}`);
     window.setTimeout(() => document.getElementById("hand-over-h")?.focus(), 0);
   };
-  const handedOver = (id: string) => {
+  const handedOver = (id: string, theirs: string) => {
+    setGave({ id, key: theirs });
     if (route.mode === "clinic") { changeOne(id, { theirs: undefined }); return; }
     savePeople(readPeople().map((p) => (p.id === id ? { ...p, theirs: undefined } : p)));
     setRoute({ mode: "clinic", who: id });
     toTop();
+  };
+
+  /** Not yet, after all: the square once more. */
+  const again = () => {
+    if (!gave) return;
+    changeOne(gave.id, { theirs: gave.key });
+    setGave(null);
+    window.setTimeout(() => document.getElementById("hand-over-h")?.focus(), 0);
   };
 
   const actions = useMemo<PersonActions | null>(() => {
@@ -244,7 +257,7 @@ function Workspace({ link: key, setLink: setKey, route, setRoute }: { /** A link
           {error && <div id="out" className="px-4 pt-7 sm:px-7 xl:px-10"><Alert variant="danger">{error}</Alert></div>}
           {person && theirs && actions && !opening ? (
             <PersonPage key={person.id} person={person} data={theirs} mode={route.mode} nobody={route.mode === "played" && person.name === YOU} actions={actions}
-              top={made ? <HandOver name={made.name} familyKey={made.key} onDone={() => handedOver(made.id)} /> : person.theirs ? <HandOver name={callThem(person)} familyKey={person.theirs} onDone={() => handedOver(person.id)} /> : route.mode === "played" ? <KeepThem onMade={join} onNobody={() => setPeople((list) => list.map((p) => ({ ...p, name: YOU })))} /> : undefined} onBack={rail || alone ? undefined : toList} onEdit={alone ? undefined : () => setEditing(person.id)} />
+              top={made ? <HandOver name={made.name} familyKey={made.key} onDone={() => handedOver(made.id, made.key)} /> : person.theirs ? <HandOver name={callThem(person)} familyKey={person.theirs} onDone={() => handedOver(person.id, person.theirs!)} /> : gave?.id === person.id ? <HandedOver name={callThem(person)} onAgain={again} /> : route.mode === "played" ? <KeepThem onMade={join} onNobody={() => setPeople((list) => list.map((p) => ({ ...p, name: YOU })))} /> : undefined} onBack={rail || alone ? undefined : toList} onEdit={alone ? undefined : () => setEditing(person.id)} />
           ) : person && !opening ? (
             <Waiting name={callThem(person)} onBack={rail ? undefined : toList}>
               {person.stopped && (over[person.id] || !mayReturn(person)) ? <><Alert variant="danger">This link has stopped working.</Alert><p className="m-0 max-w-[60ch] text-[17px] text-muted-foreground">The family can let it work again on their page, under Therapist, or send you a new one. Either way {callThem(person)} stays in the same place on your list, with your name for them.</p>{mayReturn(person) && <Button variant="outline" onClick={() => setOver((x) => { const { [person.id]: _, ...rest } = x; return rest; })}>Try again</Button>}</> : away[person.id] ? <><Alert variant="danger">{away[person.id]}</Alert><Button variant="outline" onClick={() => setAway((x) => { const { [person.id]: _, ...rest } = x; return rest; })}>Try again</Button></> : <p role="status" className="m-0 text-[17px] text-muted-foreground">Opening…</p>}

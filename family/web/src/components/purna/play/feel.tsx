@@ -5,11 +5,11 @@
 // flower and its sentence, the question, and "Fine" goes on to the next one. The three answers look alike, so that none of them is the one
 // to press, not even the one a mouse happens to rest on: whether somebody is tired or dizzy is what decides if there's a next round at all.
 import { useEffect, useRef, type ReactNode } from "react";
-import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import type { PlayText } from "@/lib/play-text";
 import { cn } from "@/lib/utils";
 import type { Comfort } from "../../../../../../Assets/Scripts/Core/PurnaTypes";
+import { DizzyAdvice } from "./dizzy";
 import { Face } from "./face";
 import { Over } from "./over";
 
@@ -25,7 +25,7 @@ export function Feel({ t, comfort, onFelt, onSee, onSlip, over, next, onEnough }
   if (comfort === "dizzy") {
     return (
       <Over key="advice">
-        <Alert id="dizzy-advice" variant="danger" className="max-w-[40rem] p-6 text-left text-[19px]">{t.dizzyB}</Alert>
+        <DizzyAdvice t={t} />
         <Button id="play-see" size="lg" variant="night" onClick={onSee}>{t.see}</Button>
         <Button id="feel-slip" size="lg" variant="ghost" className="mt-2 text-night-muted" onClick={onSlip}>{t.slip}</Button>
       </Over>

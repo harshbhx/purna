@@ -6,9 +6,9 @@
 // live table of a round (table/scene.ts) would have to draw itself anew for every step.
 import { Pause, Play as PlayIcon } from "lucide-react";
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { DizzyAdvice } from "@/components/purna/play/dizzy";
 import { Feel } from "@/components/purna/play/feel";
 import { Over } from "@/components/purna/play/over";
-import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { useAwake } from "@/hooks/use-awake";
 import { getKey } from "@/lib/api";
@@ -218,7 +218,7 @@ export default function FollowStage({ side, theme, large, dwell, lang, drawn, pl
         {phase === "feel" && <Feel t={t} comfort={null} onFelt={felt} onSee={onLeave} onSlip={slipped} />}
         {phase === "next" && comfort === "dizzy" && (
           <Over>
-            <Alert id="dizzy-advice" variant="danger" className="max-w-[40rem] p-6 text-left text-[19px]">{t.dizzyB}</Alert>
+            <DizzyAdvice t={t} />
             <p id="follow-off" className="m-0 max-w-[40rem] text-[18px] text-balance">{f.off}</p>
             <Button id="follow-next" asChild size="lg" variant="night"><a href={getKey() ? "/family" : "/"}>{t.check.done}</a></Button>
             <Button id="feel-slip" size="lg" variant="ghost" className="mt-2 text-night-muted" onClick={slipped}>{t.slip}</Button>
