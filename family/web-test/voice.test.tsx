@@ -29,7 +29,7 @@ class FakeSource {
 let said: string[] = [], rung: FakeSource[] = [], now: FakeSource | null = null;
 const param = () => ({ value: 1, setValueAtTime() {}, linearRampToValueAtTime() {} });
 class FakeContext {
-  currentTime = 0; destination = {};
+  currentTime = 0; destination = {}; state = "running";
   createBufferSource() { return new FakeSource(); }
   createGain() { return { gain: param(), connect: <T,>(to: T) => to }; }
   createStereoPanner() { return { pan: param(), connect: <T,>(to: T) => to }; }
