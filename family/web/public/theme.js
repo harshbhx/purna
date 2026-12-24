@@ -8,6 +8,36 @@
   if (/^www\./.test(at.hostname)) at.replace(at.href.replace(/^https?:\/\/www\./, "https://"));
   // Opened without the lock: go to the same page with it. (Not on a computer's own address, where a copy is worked on.)
   else if (at.protocol === "http:" && /\.[a-z]+$/.test(at.hostname) && !/\.(local|localhost|test)$/.test(at.hostname)) at.replace("https:" + at.href.slice(5));
+
+  // What this tab keeps for itself (sessionStorage): a round nobody has saved yet, today's minutes, a therapist's link. A phone with little
+  // memory closes the browser behind the next app, and Chrome on Android then brings the tab back with its history, but without that. So it
+  // stands in the tab's history as well, which goes when the tab does, and is put back from there when all of it is gone.
+  var TAB = "purna.tab", soon = 0, left = false;
+  try {
+    var kept = history.state && history.state.tab;
+    if (kept && !sessionStorage.getItem(TAB)) { kept = JSON.parse(kept); for (var k in kept) sessionStorage.setItem(k, kept[k]); }
+    sessionStorage.setItem(TAB, "1");
+  } catch (e) { /* private mode */ }
+  function note() {
+    clearTimeout(soon);
+    if (left) return;                                               // another page is taking this one's place: its history isn't ours to write in
+    try {
+      var mine = {}, was = history.state, next = {}, i, k;
+      for (i = 0; i < sessionStorage.length; i++) { k = sessionStorage.key(i); if (/^purna\./.test(k) && k !== TAB) mine[k] = sessionStorage.getItem(k); }
+      mine = JSON.stringify(mine);
+      if (mine === ((was && was.tab) || "{}")) return;
+      for (k in was) next[k] = was[k];
+      next.tab = mine;
+      history.replaceState(next, "");
+    } catch (e) { /* the tab keeps what it can */ }
+  }
+  // Not only when the page is left: what's written then may come too late. A link takes this page away, so for that it's now or never.
+  function noteSoon(e) { clearTimeout(soon); if (e.type === "click" && e.target.closest && e.target.closest("a[href]")) note(); else soon = setTimeout(note, 900); }
+  ["load", "click", "keyup", "touchend", "popstate", "hashchange"].forEach(function (k) { addEventListener(k, noteSoon, true); });
+  addEventListener("purna:tab", note);
+  addEventListener("pagehide", function () { left = true; });
+  addEventListener("pageshow", function () { left = false; });
+  addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") note(); }, true);
   try {
     var t = localStorage.getItem("purna.theme"), l = /[?&]lang=(es|fr|pt|hi|gu)\b/.exec(location.search) || /^(es|fr|pt|hi|gu)$/.exec(sessionStorage.getItem("purna.lang") || localStorage.getItem("purna.lang") || "");
     if (t === "light" || t === "dark") d.setAttribute("data-theme", t);
