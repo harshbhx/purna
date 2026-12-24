@@ -101,7 +101,9 @@ It ends when you press **Stop sharing** or close the page, and after two hours a
 
 ## Where it's kept
 
-Purna runs on Cloudflare (Workers and the D1 database). Requests are handled on its worldwide network, so data may be processed in countries other than yours. Cloudflare keeps short-lived request logs for troubleshooting, and your IP address is used briefly to limit how often someone can try a code or six letters, join the email list or send a report about a headset. We don't store IP addresses with your data.
+Purna runs on Cloudflare (Workers and the D1 database). Requests are handled on its worldwide network, so data may be processed in countries other than yours. Your IP address is used for a minute at a time, to limit how often someone can try a code or six letters, save a first round, join the email list or send a report about a headset. We never write it down.
+
+Cloudflare can keep a log of every request. We've switched that off. When something goes wrong on our side, one line goes into its log: what failed, when, and at which address of the site. There's no IP address in it, no name and no round.
 
 ## How long we keep it
 
@@ -115,6 +117,7 @@ Purna runs on Cloudflare (Workers and the D1 database). Requests are handled on 
 | The fingerprint of the key to a round that somebody watches along | Until you stop sharing, or two hours |
 | An email address left on the Devices page | Until we've sent the one email you asked for, or two years, whichever comes first. **Undo** takes it off at once |
 | A report about a headset | Two years |
+| A line in the log about something that went wrong on our side | 7 days at most |
 
 A clean-up runs every night.
 

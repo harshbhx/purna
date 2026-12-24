@@ -88,6 +88,18 @@ describe("the numbers it gives", () => {
     expect(docs).toContain("1 chance in 1,280");
     expect(Math.round(31 ** 4 / (72 * Number(old)) / 10) * 10).toBe(1280);
   });
+  it("nobody's address on the internet is written down: Cloudflare's log of requests is off, and so are its traces", () => {
+    expect(toml).toMatch(/\[observability\.logs\]\nenabled = true\ninvocation_logs = false\n/);
+    expect(toml).toMatch(/\[observability\.traces\]\nenabled = false/);
+    expect(answer(/in the logs/)).toMatch(/no IP address in it, no name, no key and no round.*log of every request is switched off/);
+    expect(answer(/record who opened/)).toMatch(/log of requests is switched off/);
+    expect(THINGS.find((t) => t.id === "ip")!.rooms.cloud.says).toMatch(/writes it down nowhere/);
+    expect(read("family/web/src/content/docs/privacy.md")).toMatch(/log of every request\. We've switched that off/);
+    // Every line the server writes, and nothing in one that says who asked or what they sent.
+    const lines = ["api.ts", "room.ts", "worker.ts", "cleanup.ts"].flatMap((f) => read(`family/src/${f}`).match(/console\.\w+\(.*/g) ?? []);
+    expect(lines).toHaveLength(4);
+    for (const l of lines) expect(l).not.toMatch(/\bip\b|callerIp|headers|req\b|body|url/i);
+  });
   it("a round's limits are the engine's", () => {
     const types = read("Assets/Scripts/Core/PurnaTypes.ts"), much = ALL.find((r) => r.title === "Too much in one go")!.does.join(" ");
     expect(types).toContain("nearS: 90,");

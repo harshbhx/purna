@@ -30,7 +30,7 @@ export const ANSWERS: { h: string; list: Answer[] }[] = [
     list: [
       { q: "How do people sign in?", a: "**They don’t.** There are no accounts and no passwords. A page opens with a random key of 32 bytes that travels in a link, and we keep only its SHA-256 fingerprint. There’s no single sign-on and no second factor." },
       { q: "What can a therapist’s link do?", a: "**Read the rounds, write notes and choose the next round,** for a week, a month or three, as the family chose, or until they stop it. It can’t delete a round or open another family’s page. On a shared computer, open it in a private window: the browser’s history can keep the link." },
-      { q: "Do you record who opened a page?", a: "**No.** The only trace is Cloudflare’s log of requests, and that’s gone after 7 days at most." },
+      { q: "Do you record who opened a page?", a: "**No.** Cloudflare’s log of requests is switched off, so nothing says who opened a page, or when." },
     ],
   },
   {
@@ -41,7 +41,7 @@ export const ANSWERS: { h: string; list: Answer[] }[] = [
       { q: "How long do you keep it?", a: "**Until the family deletes it.** Rounds from glasses that nobody linked to a page go after 30 days." },
       { q: "How is it deleted?", a: `**By the family, with one button.** Every round, note, link and name leaves the database at once. Cloudflare’s [history of the database](${CLOUDFLARE.history}) still holds them until it runs out, after 30 days at most.` },
       { q: "Can we get it out?", a: "**Yes.** The family can download everything as a spreadsheet or as JSON. The therapist’s page has every number as CSV, and one page to print." },
-      { q: "What’s in the logs?", a: `**Requests, never rounds.** Cloudflare [logs each call to the API](${CLOUDFLARE.logs}): the time, the address, the result and the caller’s IP address, for 7 days at most. It blanks out the keys. What was sent and what came back aren’t in it.` },
+      { q: "What’s in the logs?", a: `**Errors, never rounds.** Purna writes a line when something fails on our side, when too many wrong codes come in, and when the nightly clean-up has run: what, when, and at which address of the site. There’s no IP address in it, no name, no key and no round. [Cloudflare keeps it](${CLOUDFLARE.logs}) for 7 days at most, and its log of every request is switched off.` },
     ],
   },
   {

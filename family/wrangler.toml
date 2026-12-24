@@ -76,5 +76,15 @@ storage = "sqlite"
 [triggers]
 crons = ["17 3 * * *"]
 
+# What's written down: Purna's own lines (an error, the nightly clean-up, too many wrong codes), for 7 days at most. Not the
+# requests: Cloudflare would note the address on our site and the caller's IP for each, and with them the six letters of every
+# round that somebody watches. web-test/trust.test.tsx holds what the pages promise to these switches.
 [observability]
 enabled = true
+
+[observability.logs]
+enabled = true
+invocation_logs = false
+
+[observability.traces]
+enabled = false

@@ -1,7 +1,8 @@
 // Purna Family API against the real Worker and a local D1 (docs/06-TESTING.md §3).
 
 import { env, exports } from "cloudflare:workers";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { handleApi, type Env } from "../src/api";
 import { normalizePairCode, PAIR_ALPHABET, newPairCode, shownPairCode } from "../src/lib/crypto";
 import { call, check, deviceId, paired, session } from "./helpers";
 
@@ -19,6 +20,16 @@ describe("health and routing", () => {
     const r = await call("/api/v1/nope");
     expect(r.status).toBe(404);
     expect((await body(r)).error.code).toBe("no_route");
+  });
+});
+
+describe("when something goes wrong on our side", () => {
+  it("says so without saying what, and writes down one line, with nothing in it of who asked or what they sent", async () => {
+    const wrote = vi.spyOn(console, "error").mockImplementation(() => {}), broken = { prepare: () => { throw new Error("D1_ERROR: no such table"); } };
+    const r = await handleApi(new Request("https://purna.byharsh.cv/api/v1/pair", { method: "POST", headers: { "content-type": "application/json", "cf-connecting-ip": "203.0.113.77" }, body: JSON.stringify({ code: "7K3 P9W", name: "Ramesh" }) }), { ...env, DB: broken } as unknown as Env);
+    expect([r.status, await body(r)]).toEqual([500, { error: { code: "server_error", message: "Something went wrong on our side." } }]);
+    expect(wrote.mock.calls).toEqual([["purna-family error", "D1_ERROR: no such table"]]);
+    wrote.mockRestore();
   });
 });
 
