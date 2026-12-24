@@ -76,7 +76,8 @@ describe("the signal beside a name", () => {
     expect(say([fresh()], { expiresAt: soon(2) })).toBe("Link stops in 2 days");
     expect(say([fresh()], { expiresAt: soon(1) })).toBe("Link stops tomorrow");
     expect(say([fresh()], { expiresAt: soon(0) })).toBe("Link stops today");
-    expect(say([fresh()], { seen: "something else" })).toBe("New round since you last looked");
+    expect(say([fresh(), { ...demo[2], startedAt: ago(2) }], { seen: mark(demo[2].sessionId) })).toBe("New round since you last looked");
+    expect(say([fresh()], { seen: "a round the family has deleted" }), "the newest one left may be older than it").toBe("Found 5 of 6 on the left last time");
     expect(say([fresh()], { seen: mark(demo[1].sessionId) })).toBe("Found 5 of 6 on the left last time");
     expect(say([fresh({ comfort: "tired" }), fresh({ comfort: "tired" }, 2)])).toBe("Felt tired the last two times");
     expect(say([{ ...demo[0], startedAt: ago(1) }])).toBe("Found everything last time");

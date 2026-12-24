@@ -58,7 +58,7 @@ Most trouble with Purna has a short answer, and it's probably here. If it isn't,
 
 **A round is missing.** Only rounds you saved are on the page. The others are still in the tab they were played in, if you haven't closed it: open [/play](/play) there, press **See how it went**, and save them.
 
-**A round is there that wasn't theirs.** A grandchild had a go, or you tried it yourself. Open that round, go to the bottom and press **Delete this round**. When Purna asks whose round it was, before it saves one, **No, I was trying it** keeps it off the page.
+**A round is there that wasn't theirs.** A grandchild had a go, or you tried it yourself. Open that round, go to the bottom and press **Delete this round**. When Purna asks whose round it was, before it saves one, **No, I was trying it** keeps it off the page. If your therapist had set the next round and somebody else played it, ask them to set it again.
 
 ## The therapist's link
 

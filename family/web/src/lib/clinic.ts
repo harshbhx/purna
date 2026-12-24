@@ -114,7 +114,8 @@ export function signalOf(sessions: SessionJson[], p: { expiresAt?: string; stopp
   if (missingMore(sessions)) return { kind: "less", text: `Missing more on the ${side} than usual`, look: true };
   if (quiet >= QUIET_DAYS) return { kind: "quiet", text: `No round for ${quiet} days`, look: true };
   if (ends <= ENDING_DAYS) return { kind: "ending", text: ends <= 0 ? "Link stops today" : ends === 1 ? "Link stops tomorrow" : `Link stops in ${ends} days`, look: true };
-  if (p.seen && p.seen !== mark(s.sessionId)) return { kind: "new", text: "New round since you last looked", look: true };
+  // Only while the round they last saw is still there. Without it, the newest may be an older one: the family can delete a round.
+  if (p.seen && p.seen !== mark(s.sessionId) && sessions.some((x) => mark(x.sessionId) === p.seen)) return { kind: "new", text: "New round since you last looked", look: true };
   if (s.comfort === "tired" && sessions[1]?.comfort === "tired") return { kind: "tired", text: "Felt tired the last two times", look: true };
   if (n.leftHits === n.leftTotal && n.rightHits === n.rightTotal) return { kind: "all", text: "Found everything last time", look: false };
   const [h, t] = side === "right" ? [n.rightHits, n.rightTotal] : [n.leftHits, n.leftTotal];

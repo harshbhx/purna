@@ -18,8 +18,8 @@ export const THINGS: Thing[] = [
   {
     id: "round", name: "A round", glyph: "round", line: "A round goes nowhere by itself. Somebody has to press Save.", doors: DOORS,
     rooms: {
-      device: { step: 0, says: "Stays in this tab until somebody presses Save. Close the tab, and it’s gone." }, cloud: { step: 1, says: "Keeps every saved round, until the family deletes the page." },
-      family: { step: 2, says: "Sees every round. Can download them all, or delete them all." }, therapist: { step: 2, says: "Sees every round, for as long as the link works." },
+      device: { step: 0, says: "Stays in this tab until somebody presses Save. Close the tab, and it’s gone." }, cloud: { step: 1, says: "Keeps every saved round, until the family deletes it." },
+      family: { step: 2, says: "Sees every round. Can download them, delete one, or delete them all." }, therapist: { step: 2, says: "Sees every round, for as long as the link works." },
     },
   },
   {
