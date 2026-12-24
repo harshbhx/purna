@@ -321,11 +321,11 @@ export function Xr() {
           <div className="relative flex min-h-dvh flex-col justify-between gap-5">
             <div className="relative landscape:min-h-dvh">
               <div className="play-shade absolute inset-x-0 top-0 -bottom-16 landscape:bottom-0" aria-hidden="true" />
-              <div id="xr-setup" className="wrap relative flex flex-col justify-start pt-[88px] pb-6 landscape:min-h-dvh landscape:justify-center landscape:pt-24 landscape:pb-10">
+              {/* A Quest's window opens 1280 by 670, and all of this has to be in it: who shouldn't wear one stands right under Start. */}
+              <div id="xr-setup" className="wrap relative flex flex-col justify-start pt-[88px] pb-6 landscape:min-h-dvh landscape:justify-center landscape:pt-[88px] landscape:pb-6">
                 <div className="flex max-w-[34rem] flex-col items-start landscape:max-w-[min(34rem,46vw)] [&_p]:text-pretty">
-                  <h1 className="display m-0 text-[clamp(44px,6vw,80px)] landscape:text-[clamp(36px,min(5.6vw,12vh),80px)]">{away ? x.awayH : trying ? test.h : checking ? t.check.h : t.h[set.theme]}</h1>
+                  <h1 className="display m-0 text-[clamp(44px,6vw,80px)] landscape:text-[clamp(36px,min(5.6vw,9.6vh),80px)]">{away ? x.awayH : trying ? test.h : checking ? t.check.h : t.h[set.theme]}</h1>
                   <p className="m-0 mt-4 text-[clamp(18px,1.6vw,21px)] leading-normal">{away ? (inside && !viewer ? x.awayWorn : x.awayB) : trying ? test.lede : checking ? t.check.lede : lede.join(" ")}</p>
-                  {ready && !trying && <HearIt t={t} talking={talking} onHear={() => { if (talking) { voice().hush(); return; } void unlock(); voice().say(...(checking ? [t.check.h, t.check.lede] : [t.h[set.theme], ...lede])); }} />}
                   {away ? (
                     <div id="xr-none" className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
                       <Button size="xl" variant="flame" asChild>{trying && !inside ? <a href={toQuest} target="_blank" rel="noopener" className="no-underline">{x.send}</a> : <a href="/play" className="no-underline">{x.screen}</a>}</Button>
@@ -335,18 +335,19 @@ export function Xr() {
                       {viewer && <button id="xr-viewer" type="button" className={cn(PLAIN, "text-[17px]")} disabled={opening || !here} onClick={() => void start("immersive-vr")}>{x.viewer}</button>}
                     </div>
                   ) : (
-                    <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+                    <div className="mt-6 flex flex-wrap items-center gap-3">
                       <Button id="xr-start" size="xl" variant="flame" className="min-w-44" disabled={opening || !here} onClick={() => void start()}>{trying ? <Stethoscope className="!size-6" /> : camera ? <Smartphone className="!size-6" /> : <Glasses className="!size-6" />}{opening ? x.opening : !here ? t.starting : trying ? test.start : x.start}</Button>
-                      {/* Start on the other pages leads here for everybody in a headset, and for some whose headset is only plugged in. */}
-                      {!trying && <a id="xr-flat" href={checking ? "/play?check" : "/play"} className="text-[17px]">{x.screen}</a>}
+                      {!trying && <HearIt t={t} talking={talking} className="" onHear={() => { if (talking) { voice().hush(); return; } void unlock(); voice().say(...(checking ? [t.check.h, t.check.lede] : [t.h[set.theme], ...lede])); }} />}
                     </div>
                   )}
                   {note && <Alert id="xr-note" variant="danger" className="mt-5 text-[16px]"><span>{note.text}{note.why && <span lang="en" className="mt-1 block text-[14px] opacity-80">{note.why}</span>}</span></Alert>}
                   {note?.anew && <Anew id="xr-anew" size="lg" variant="night" className="mt-4" />}
                   {note?.room && <Button id="xr-room" size="lg" variant="night" className="mt-4" disabled={opening} onClick={() => void start("immersive-vr")}>{x.tryRoom}</Button>}
+                  <p id="xr-care" className="m-0 mt-5 text-[17px] leading-normal">{camera ? t.care : x.notYet} <a href="/docs/safety">{t.careLink}</a></p>
+                  <p id="xr-honest" className="m-0 mt-2 text-[16px] leading-normal text-night-muted">{x.testing}</p>
                   {/* The test is for a headset nobody here has held. A phone shows by itself whether it works. */}
                   {ready && (!camera || trying) && (
-                    <p id="xr-try" className="m-0 mt-5 text-[17px] leading-normal">
+                    <p id="xr-try" className="m-0 mt-4 text-[17px] leading-normal">
                       <button type="button" className={PLAIN} onClick={() => { setTrying(!trying); setNote(null); document.getElementById("xr-start")?.focus(); }}>{trying ? test.usual : test.link}</button>
                       {!trying && <span className="text-night-muted"> {test.linkB}</span>}
                     </p>
@@ -357,11 +358,10 @@ export function Xr() {
                       <button id="play-usual" type="button" className={PLAIN} onClick={() => { if (checking) setPicked("practice"); else family.drop(); document.getElementById("xr-start")?.focus(); }}>{checking ? t.check.usual : t.usual}</button>
                     </p>
                   )}
-                  {ready && !trying && <ShareAlong own={along} lang={lang} open={card} onOpen={setCard} className="mt-5" />}
+                  {/* Start on the other pages leads here for everybody in a headset, and for some whose headset is only plugged in. */}
+                  {ready && !trying && <div className="mt-1.5 flex flex-wrap items-center gap-x-8"><ShareAlong own={along} lang={lang} open={card} onOpen={setCard} /><a id="xr-flat" href={checking ? "/play?check" : "/play"} className="inline-flex min-h-11 items-center text-[17px]">{x.screen}</a></div>}
                   {ready && !trying && checking && <p id="play-beside" className="m-0 mt-5 text-[16px] leading-normal text-night-muted">{t.check.beside}</p>}
                   {waits.length > 0 && <p id="xr-unsaved" className="m-0 mt-5 flex flex-wrap items-center gap-x-4 gap-y-2.5 text-[17px] leading-normal"><span>{t.unsaved(waits.length)}</span><Button id="xr-last" variant="night" className="h-12" onClick={() => { setGone(false); seeAgain(waits[0]); }}>{t.see}</Button></p>}
-                  <p id="xr-honest" className="m-0 mt-7 text-[16px] leading-normal text-night-muted">{x.testing}</p>
-                  <p id="xr-care" className="m-0 mt-2.5 text-[16px] leading-normal text-night-muted">{camera ? t.care : x.notYet} <a href="/docs/safety">{t.careLink}</a></p>
                 </div>
               </div>
             </div>
