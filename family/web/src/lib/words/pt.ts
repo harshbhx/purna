@@ -281,7 +281,7 @@ export const along: AlongText = {
   bell: (s) => (s === "C" ? "O sino tocou, bem à frente." : `O sino tocou, à ${side(s, "esquerda", "direita")}.`), light: (s) => `Uma luz acendeu, à ${side(s, "esquerda", "direita")}.`, broken: "Um objeto quebrado foi tocado.",
   bright: "Claro: o que está à frente agora", dark: "Escuro: ainda não foi olhado", ring: "Anel: ainda por encontrar",
   check: "Esta rodada serve para medir e não tem sino. Deixe a pessoa terminar sem ajuda.",
-  well: "A pessoa parece bem? Muita gente não diz quando se sente mal. Se estiver pálida ou suando, ou esfregando os olhos ou o pescoço, parem por hoje.",
+  well: "A pessoa parece bem? Muita gente não diz quando se sente mal. Se estiver pálida ou suando, ou esfregando os olhos ou o pescoço, parem por hoje, e alguém deve ficar com ela. Se não passar em alguns minutos, ou se ela tiver dor no peito ou parecer confusa, quem estiver ao lado dela deve ligar para o número de emergência.",
 };
 
 /** A sitting in a headset. */

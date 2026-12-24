@@ -184,6 +184,7 @@ describe("the risks", () => {
     expect(en.devicesPage.tryB).toMatch(/neglect/);
     expect(ALONG.en.beside).toMatch(/[Mm]ake sure someone is with them/);
     expect(ALONG.en.check).toMatch(/finish it on their own/);
+    expect(ALONG.en.well).toMatch(/stays with them.*a few minutes.*chest pain or seem confused.*emergency number/);
   });
   it.each<[string, string, RegExp]>([
     ["the safety page begins with the signs of a stroke", "family/web/src/content/docs/safety.md", /## Emergencies[\s\S]+## Before you start[\s\S]+seizure[\s\S]+## A safe place to practise[\s\S]+steady chair with a back[\s\S]+open flames/i],

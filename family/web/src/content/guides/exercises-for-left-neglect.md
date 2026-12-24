@@ -7,7 +7,7 @@ art: cutlery
 ground: petal
 description: What therapists use for left neglect, what's known about each, and three exercises with a tray, some tape and the cutlery drawer.
 published: 2026-12-23
-reviewed: 2026-12-23
+reviewed: 2026-12-24
 related: [practising-at-home, how-long-does-neglect-last, prism-glasses-and-eye-patches]
 keywords: exercise exercises activities worksheets left side neglect home therapy scanning visual training stroke free printable kitchen games
 ---
@@ -60,7 +60,7 @@ Leave out knives, glass and anything hot. How long, how often and when to stop i
 > [!CAUTION]
 > **Stop, and call your local emergency number**
 >
-> A drooping face, a weak arm, or sudden trouble speaking, seeing or keeping their balance can be a stroke. So can sudden dizziness. If they only feel a little dizzy, or their head or eyes hurt, stop for the day, and tell their therapist if it happens again.
+> A drooping face, a weak arm or leg, or sudden trouble speaking, seeing or keeping their balance can be a stroke. So can sudden dizziness, numbness or confusion, the worst headache they've ever had, and suddenly not noticing one side. If they only feel a little dizzy, or their head or eyes hurt, stop for the day, and tell their therapist if it happens again.
 
 ## Questions people ask
 

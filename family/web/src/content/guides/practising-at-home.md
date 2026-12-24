@@ -50,8 +50,9 @@ Tie it to something that already happens: after the morning tea, before the news
 | Sighing, slowing down, making more slips | Stop for now. Rest. Next time, the same level or an easier one |
 | Upset or cross | Stop, and do something nice. Practice should never cost you the evening |
 | Dizzy, sick, a headache, sore eyes or neck | Stop for the day. If it happens again, tell their therapist before the next time |
-| Sudden dizziness, a drooping face, a weak arm, trouble speaking or seeing | That can be a stroke. Call your local emergency number now |
-| A seizure, or losing awareness | Keep them safe, call your emergency number, and don't practise again until their doctor says so |
+| Pale or sweating | Stop and stay with them. If it hasn't passed in a few minutes, or they have chest pain or seem confused, call your emergency number |
+| Sudden dizziness, a drooping face, a weak arm or leg, numbness, confusion, trouble speaking or seeing, the worst headache they've ever had, or suddenly not noticing one side | That can be a stroke. Call your local emergency number now |
+| A seizure, or losing awareness | Call your emergency number. Help them to the floor and onto their side. Don't hold them down, and put nothing in their mouth. Don't practise again until their doctor says so |
 
 ## How to tell whether it's helping
 

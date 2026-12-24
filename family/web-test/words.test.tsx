@@ -139,6 +139,7 @@ describe.each(LANGS.filter((l) => l.code !== "en").map((l) => [l.english, l.code
     expect(text.footer.emergency.length).toBeGreaterThan(30);
     // Finding less, and no clear change on the side they miss: either can hide a new stroke.
     for (const why of ["less", "same"] as const) expect(STRINGS[l].rounds.why[why]("Ana"), why).toMatch(NUMBER[l]);
+    expect(ALONG[l].well).toMatch(NUMBER[l]);
     expect(text.people.body({ emails: 200, countries: 26, repliers: 29, changes: 19 })).toMatch(/200[\s\S]*29[\s\S]*19/);
   });
 

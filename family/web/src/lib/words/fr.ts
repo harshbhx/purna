@@ -284,7 +284,7 @@ export const along: AlongText = {
   bell: (s) => (s === "C" ? "La cloche a sonné, droit devant." : `La cloche a sonné, à ${side(s, "gauche", "droite")}.`), light: (s) => `Une lumière s’est allumée, à ${side(s, "gauche", "droite")}.`, broken: "Un objet cassé a été touché.",
   bright: "Clair : sous ses yeux", dark: "Sombre : pas encore regardé", ring: "Cercle : encore à trouver",
   check: "Cette séance sert à mesurer, et la cloche ne sonne pas. Laissez la personne finir sans aide.",
-  well: "La personne a-t-elle l’air d’aller bien ? Beaucoup de gens ne le disent pas quand ils se sentent mal. Si elle est pâle, transpire, ou se frotte les yeux ou le cou, on arrête pour aujourd’hui.",
+  well: "La personne a-t-elle l’air d’aller bien ? Beaucoup de gens ne le disent pas quand ils se sentent mal. Si elle est pâle, transpire, ou se frotte les yeux ou le cou, on arrête pour aujourd’hui, et quelqu’un reste avec elle. Si cela ne passe pas en quelques minutes, ou si elle a mal à la poitrine ou semble confuse, la personne à ses côtés doit appeler le numéro d’urgence.",
 };
 
 /** A sitting in a headset. */

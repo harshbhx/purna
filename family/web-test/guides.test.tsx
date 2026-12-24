@@ -44,6 +44,13 @@ describe("the guides", () => {
     expect(urgent.length).toBeGreaterThanOrEqual(7);
   });
 
+  it("counts one side that suddenly goes unnoticed as a sign of a stroke, wherever a family would look it up", () => {
+    expect(all(guide("what-is-spatial-neglect"))).toMatch(/new since yesterday, don’t make an appointment\. Suddenly not noticing one side can be a stroke by itself, even if they say they’re fine/);
+    expect(all(guide("eating-half-the-plate"))).toMatch(/ate the whole plate yesterday and only half today, that alone can be a stroke/);
+    for (const id of ["practising-at-home", "exercises-for-left-neglect"]) expect(all(guide(id)), id).toMatch(/worst headache they’ve ever had.*suddenly not noticing one side/);
+    expect(all(guide("practising-at-home"))).toMatch(/onto their side\. Don’t hold them down, and put nothing in their mouth/);
+  });
+
   it("puts what they may swallow first on both pages about eating, and says what to do when somebody chokes", () => {
     for (const id of ["meals-pills-and-reading", "eating-half-the-plate"]) {
       const g = guide(id), text = all(g);

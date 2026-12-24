@@ -30,7 +30,7 @@ You make Purna work: you set it up, you sit nearby, and you keep it gentle. This
 - **Stay close, and stay quiet.** Purna reads each step aloud, so you don't have to. If they get stuck, a bell rings and light comes from the side they miss. Don't point, and don't say "there's one on the left": finding it is the practice.
 - **Pause** stops everything, the clock included, and says the rule again. **Finish** ends the round whenever they've had enough, and that's fine. The phone's own Back button only pauses, so a round isn't lost by accident.
 - **Upset?** Stop. A short round that ends well is better than a long one that doesn't.
-- **Look at them, too.** At the end Purna asks how it felt, and many people don't say when they feel unwell. If they're pale or sweating, or rub their eyes or neck, stop for today, whatever the answer was.
+- **Look at them, too.** At the end Purna asks how it felt, and many people don't say when they feel unwell. If they rub their eyes or neck, stop for today, whatever the answer was. If they're pale or sweating, stop and stay with them. If it hasn't passed in a few minutes, or they have chest pain or seem confused, call your emergency number.
 
 ## Watching along
 

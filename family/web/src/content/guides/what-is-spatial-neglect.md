@@ -6,7 +6,7 @@ art: drawing
 ground: night
 description: After a stroke, a person can stop noticing one side of the world and not know it. What it looks like, why it's usually the left, and who to tell.
 published: 2026-12-23
-reviewed: 2026-12-23
+reviewed: 2026-12-24
 related: [how-long-does-neglect-last, how-to-help-at-home, neglect-or-visual-field-loss]
 keywords: neglect meaning hemispatial unilateral inattention left side ignores me ignoring one side blind half stroke brain lazy recover how long
 ---
@@ -22,7 +22,7 @@ It means a person stops noticing one side of the world after a stroke, usually t
 - They hardly ever turn their head that way.
 - When you stand on that side, they don't look at you. It hurts, and it isn't about you.
 
-One of these on its own can mean many things. Several of them, mostly on the same side, are worth a phone call.
+One of these on its own can mean many things. Several of them, mostly on the same side, are worth a phone call to their doctor. If it's new since yesterday, call your emergency number now.
 
 ## Attention is like a torch
 
@@ -63,7 +63,7 @@ What you can do today costs nothing: where you sit, what you say, where you put 
 > [!CAUTION]
 > **If it came on suddenly**
 >
-> Sudden trouble seeing, speaking or balancing, a drooping face or a weak arm can be a stroke. Call your local emergency number now.
+> If this is new since yesterday, don't make an appointment. Suddenly not noticing one side can be a stroke by itself, even if they say they're fine. So can sudden trouble seeing, speaking or balancing, a drooping face or a weak arm. Call your local emergency number now.
 
 ## Questions people ask
 

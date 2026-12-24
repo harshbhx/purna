@@ -26,6 +26,9 @@ Please read this page before the first round, and keep it where you can find it.
 | **F**ace | One side of the face droops, and the smile is uneven |
 | **A**rm | One arm is weak, or drifts down when both are raised |
 | **S**peech | Slurred, strange or no speech |
+| Head | The worst headache they've ever had, out of nowhere |
+| Body | Sudden numbness, a weak leg, or confusion |
+| Attention | They suddenly stop noticing one side |
 | **T**ime | Time to call. Note when the signs started |
 
 Purna doesn't watch for any of these, and a result can never rule a stroke in or out.
@@ -54,14 +57,16 @@ Purna doesn't watch for any of these, and a result can never rule a stroke in or
 > **Stop straight away if they feel**
 >
 > - dizzy or sick
-> - a headache, eye strain or neck pain
+> - a headache, eye strain or neck pain. The worst headache they've ever had is [an emergency](#emergencies)
 > - unusually tired, or anything else out of the ordinary
 >
 > If they're wearing a headset or glasses, take them off. Rest, and don't start again that day. If it happens again, tell the therapist before the next round.
+>
+> **Pale or sweating?** Stop and stay with them. If it hasn't passed in a few minutes, or they have chest pain or seem confused, call your emergency number.
 
 At the end, Purna asks how it felt: **Fine, Tired or Dizzy**. Dizzy shows this advice straight away, tells the therapist if the round is saved, and makes the next round an easy one. **Sudden** dizziness, especially with any of the signs above, is an emergency: call your emergency number.
 
-**If anyone has a seizure, loses awareness, or has eye or muscle twitching,** stop, keep them safe, call your emergency number, and don't use Purna again unless their doctor says it's safe.
+**If anyone has a seizure, loses awareness, or has eye or muscle twitching,** stop and call your emergency number. Help them to the floor and onto their side. Don't hold them down, and put nothing in their mouth. Don't use Purna again unless their doctor says it's safe.
 
 ## With a headset or glasses
 

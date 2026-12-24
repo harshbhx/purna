@@ -63,7 +63,7 @@ Ask his therapist which one they'd like, and at which meals. On plenty of days, 
 > [!CAUTION]
 > **If it started today**
 >
-> A sudden change in his sight, speech or balance, a drooping face or a weak arm can be a stroke. Call your local emergency number now.
+> If he ate the whole plate yesterday and only half today, that alone can be a stroke. So can a sudden change in his sight, speech or balance, a drooping face or a weak arm. Call your local emergency number now.
 
 ## Questions people ask
 
