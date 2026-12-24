@@ -103,7 +103,7 @@ They're scripts, so this shows that the arithmetic tells ways of searching apart
 
 We wrote to **200** researchers and clinicians in **26** countries and regions and asked what was wrong with Purna. **29** wrote back, and it changed **19** times because of them: [what they said, and what changed](docs/13-FEEDBACK.md). They gave feedback on a design. That isn't an endorsement, and we name people only with their written permission.
 
-Every choice also traces to published work: [40 findings, with their sources](docs/10-RESEARCH.md).
+Every choice also traces to published work: [more than 40 findings, with their sources](docs/10-RESEARCH.md).
 
 <br clear="right">
 
