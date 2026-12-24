@@ -6,7 +6,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { inflateRawSync } from "node:zlib";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { LANGS, N, PAPERS, SIDE_BY_SIDE, UNCHECKED } from "@/components/pilot/plan";
 import { EN, ICMR_ASKS, lines, sheetText, VOLUNTEERS, type Papers } from "@/components/pilot/words";
 import { GU } from "@/components/pilot/words-gu";
@@ -53,6 +53,11 @@ describe.each(WAYS)("the $name papers", ({ w, back, look, from }) => {
     expect(Object.keys(look).length).toBeGreaterThan(5);
     for (const [k, why] of Object.entries(look)) { expect(english.has(k), k).toBe(true); expect(why.length, k).toBeGreaterThan(20); }
   });
+  it("say what's kept and how to take a yes back, with the same 90 days", () => {
+    expect(w.notice.kept).toHaveLength(EN.notice.kept.length);
+    expect(w.notice.parts[3].p).toContain("90");
+    expect(w.last.then.lines).toHaveLength(10);
+  });
   it("send people to 112, and to nobody else", () => {
     for (const t of [w.sheet.parts[3].p[1], w.card.now[0]]) expect(t).toContain("112");
     for (const [k, t] of theirs) expect(t, k).not.toMatch(/\b(100|101|102|108|911|999)\b/);
@@ -60,8 +65,8 @@ describe.each(WAYS)("the $name papers", ({ w, back, look, from }) => {
 });
 
 describe("on paper, in Hindi and Gujarati", () => {
-  it("comes as the four papers people hold, in both", () => {
-    expect(translated.map((p) => p.file)).toEqual(["hi", "gu"].flatMap((l) => ["pilot-information-sheet", "pilot-consent-form", "pilot-home-card", "pilot-volunteers"].map((f) => `${f}-${l}`)));
+  it("comes as the papers people hold, in both", () => {
+    expect(translated.map((p) => p.file)).toEqual(["hi", "gu"].flatMap((l) => ["pilot-information-sheet", "pilot-consent-form", "pilot-home-card", "pilot-last-questions", "pilot-volunteers"].map((f) => `${f}-${l}`)));
   });
   it.each(translated)("$file says at the top of each page that nobody has checked it, in both languages", ({ doc, lang }) => {
     expect(doc.documentElement.lang).toBe(lang);
@@ -96,7 +101,7 @@ describe("the paper for healthy volunteers", () => {
   const text = sheetText(VOLUNTEERS), form = papers.find((p) => p.file === "pilot-volunteers")!.doc;
   it("says the ten things ICMR asks for, and the ones a healthy person needs to hear", () => {
     expect([...new Set(VOLUNTEERS.parts.flatMap((p) => p.icmr))].sort((a, b) => a - b)).toEqual(ICMR_ASKS.map((_, i) => i + 1));
-    for (const say of [/This is research/, /20 healthy people to do it two times/, /a few days apart/, /five minutes or less/, /not a test of your health/, /does not mean that something is wrong/, /something a doctor should look at, we will tell you, and help you to see one/, /will not help you yourself/, /treatment is free/, /stop at any time/, /nothing changes for you or your family/, /code, not your name/, /other countries/, /pay back your travel/, /ethics committee must say yes/, /tell you what we found/]) expect(text).toMatch(say);
+    for (const say of [/This is research/, /20 healthy people to do it two times/, /a few days apart/, /five minutes or less/, /not a test of your health/, /does not mean that something is wrong/, /something a doctor should look at, we will tell you, and help you to see one/, /will not help you yourself/, /treatment is free/, /stop at any time/, /nothing changes for you or your family/, /code, not your name/, /not use the internet/, /take your yes back/, /pay back your travel/, /ethics committee must say yes/, /tell you what we found/]) expect(text).toMatch(say);
     expect(N.healthyChecks * N.healthy).toBe(40);
   });
   it("reads as easily as the other sheet", () => {
@@ -125,43 +130,28 @@ function inside(file: string, name: string): string {
 }
 
 describe("on the page", () => {
-  afterEach(() => { location.hash = ""; });
-
-  it("lets someone pick a language, and hands over every paper there is in it", () => {
-    show();
-    const pick = within(screen.getByRole("group", { name: "Show them in" })).getAllByRole<HTMLInputElement>("radio");
-    expect(pick.map((r) => [r.value, r.checked])).toEqual([["en", true], ["hi", false], ["gu", false]]);
-    for (const { id, english } of LANGS) {
-      const list = screen.getByRole("list", { name: `The papers in ${english}` }), links = within(list).getAllByRole<HTMLAnchorElement>("link").map((a) => a.getAttribute("href")!);
-      expect(links).toEqual(papers.filter((p) => p.lang === id).map((p) => `/print/${p.file}.pdf`));
-      for (const l of links) expect(existsSync(pub(l.slice(1))), l).toBe(true);
+  it("has a link for every language a paper comes in, and each leads to its own paper", () => {
+    const main = show();
+    for (const p of PAPERS) {
+      const row = within(main as HTMLElement).getByRole("rowheader", { name: p.t }).parentElement!, links = [...row.querySelectorAll("a")];
+      expect(links.map((a) => a.getAttribute("href")), p.t).toEqual(papers.filter((x) => x.file === p.file || (p.own && x.file.startsWith(`${p.file}-`) && x.lang !== "en")).map((x) => `/print/${x.file}.pdf`));
+      for (const a of links) { expect(existsSync(pub(a.getAttribute("href")!.slice(1))), a.href).toBe(true); expect(a.textContent).toContain(p.t); }
     }
   });
-  it("calls each paper what the paper calls itself, in letters the page has", () => {
-    for (const w of [HI, GU]) {
-      const lang = w.lang as "hi" | "gu";
-      expect(PAPERS.flatMap((p) => (p.own ? [p.own[lang]] : []))).toEqual([w.names.sheet, w.names.consent, w.names.card, w.names.volunteers]);
-    }
-    expect(printed["letters-gu"], "cut the letters again: see scripts/papers/pilot/print.ts").toBe(print([LANGS[2].name, ...PAPERS.flatMap((p) => (p.own ? [p.own.gu] : []))].join(" ")));
-  });
-  it.each([["#hindi", "hi"], ["#gujarati", "gu"]])("opens %s on its own papers", (hash, lang) => {
-    location.hash = hash;
-    show();
-    expect(screen.getAllByRole<HTMLInputElement>("radio").find((r) => r.checked)!.value).toBe(lang);
-    expect(document.querySelector(hash)).toBeTruthy();
-  });
-  it("keeps the name of the chosen language readable", () => {
-    // styles.css gives every span in these buttons the page's own dark colour, so one inside another vanishes on the dark button.
-    for (const label of show().querySelectorAll("#papers fieldset label")) expect(label.querySelector("span span"), label.textContent!).toBeNull();
+  it("writes the name of each language in letters the page has", () => {
+    expect(printed["letters-gu"], "cut the letters again: see scripts/papers/pilot/print.ts").toBe(print(LANGS[2].name));
   });
   it("says that the translations are drafts before the first of them, and no longer that they're missing", () => {
     const main = show(), plan = papers.find((p) => p.file === "pilot-plan")!.doc.body.textContent!;
-    for (const lang of ["hi", "gu"]) expect(main.querySelector(`[data-papers=${lang}]`)!.textContent!.startsWith(`${UNCHECKED}.`), lang).toBe(true);
-    for (const text of [main.textContent!, plan]) { expect(text).toMatch(/our own drafts/); expect(text).not.toMatch(/[Ss]till to write|a shorter sheet for the healthy/); }
+    expect(main.querySelector("#papers")!.textContent).toContain(`In Hindi and Gujarati: ${UNCHECKED.charAt(0).toLowerCase()}${UNCHECKED.slice(1)}.`);
+    expect(main.querySelector("#papers")!.textContent).toContain("They’re our own, and every page says so.");
+    expect(plan).toMatch(/our own drafts/);
+    for (const text of [main.textContent!, plan]) { expect(text).not.toMatch(/[Ss]till to write|a shorter sheet for the healthy/); }
   });
   it.each(LANGS)("has a Word file in $english with all of its papers", ({ id }) => {
     const words = inside(pub(`print/pilot-papers${id === "en" ? "" : `-${id}`}.docx`), "word/document.xml").replace(/<\/w:p>/g, "\n").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&"), w = own[id];
-    for (const title of [w.sheet.title, w.consent.title, w.card.title, w.volunteers.title, w.sheet.parts[3].h, w.small.thumb]) expect(words).toContain(title);
+    for (const title of [w.sheet.title, w.consent.title, w.notice.title, w.card.title, w.last.title, w.volunteers.title, w.sheet.parts[3].h, w.last.then.lines[3], w.small.thumb]) expect(words).toContain(title);
+    for (const p of papers.filter((x) => x.lang === id)) expect(words, p.file).toContain(p.doc.querySelector("h1")!.textContent!);
     expect(words).toContain("112");
     if (id !== "en") expect(words).not.toMatch(/Thumbprint|Signature|phone/);
   });

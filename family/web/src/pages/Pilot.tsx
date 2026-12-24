@@ -1,13 +1,15 @@
-// The first pilot of Purna: the one question it asks, what it asks of whoever is reading, one person's four weeks, what's
-// measured and what stops it, consent and data, the steps, the questions a committee will ask, the papers, and how to say
-// yes. Everything that is a fact is in components/pilot/plan.ts, which the papers read too. In English.
-import { useRef, type ReactNode } from "react";
+// The first pilot of Purna, for the doctor who could lead it: the one question it asks, the hours and what they'd get, one
+// person's four weeks, who can join, what's measured and what stops it, consent and data, the steps, what isn't settled, and
+// the papers. Everything that is a fact is in components/pilot/plan.ts, which the papers read too. In English.
+import { useRef } from "react";
 import { Bigger } from "@/components/pilot/bigger";
 import { CheckTable } from "@/components/pilot/check-table";
+import { Decide, Reasons } from "@/components/pilot/decide";
+import { Lot } from "@/components/pilot/lot";
 import { PAPER, useAnswersOnPaper, WHOLE } from "@/components/pilot/on-paper";
 import { Papers, SheetPicture } from "@/components/pilot/papers";
 import { Marks, Name, People, Rows, Src } from "@/components/pilot/parts";
-import { ANSWERS, BESIDE, CLINIC_BRINGS, EMERGENCY, EXTRAS, GRANT_BRINGS, JOIN, LATER, LOAD, N, PURNA_BRINGS, STEPS, STOPS, TRIED, type Measure } from "@/components/pilot/plan";
+import { ANSWERS, BESIDE, EMERGENCY, JOIN, LATER, N, STEPS, STOPS, TRIED, type Measure } from "@/components/pilot/plan";
 import { ANSWERED, OPEN } from "@/components/pilot/questions";
 import { Weeks } from "@/components/pilot/weeks";
 import { H2, Lede, PageHead, Panel, Questions, Section, Still } from "@/components/site/parts";
@@ -15,18 +17,12 @@ import { PilotForm } from "@/components/site/pilot-form";
 import { SiteFrame } from "@/components/site/site";
 import { Button } from "@/components/ui/button";
 
-const YOU: { key: string; cells: ReactNode[] }[] = [
-  { key: "doctor", cells: [<Name t="A stroke doctor" />, "Lead it. You’d decide who joins, how many, what’s measured and when it stops. The plan is our first draft of those answers, and you can change every one.", <a href="#measured">What’s measured, and what stops it</a>] },
-  { key: "therapy", cells: [<Name t="A head of therapy" />, "Lend one therapist, for two sessions a person and one call a week, and one assessor who never sees Purna’s results.", <a href="#brings">What each side brings</a>] },
-  { key: "committee", cells: [<Name t="On an ethics committee" />, "Read the plan and the papers, change what’s wrong, and say yes or no. Nothing starts without your yes in writing, and anything serious comes back to you.", <><a href="#open">What isn’t settled yet</a><span className="mt-1.5 block"><a href="#papers">The papers</a></span></>] },
-  { key: "funder", cells: [<Name t="A funder" />, "Pay for the small things around it: tablets, the assessor’s fee, travel, forms and printing. The software is already free.", <a href="#bigger">What would make a bigger study worth it</a>] },
-];
 const measures = (list: Measure[]) => list.map((m) => ({ key: m.what, cells: [<Name key="n" t={m.what} more={m.more} />, m.when, m.who] }));
-const COLS = "lg:grid-cols-[1.35fr_0.8fr_1.35fr]", HEAD = ["What", "When", "Who"];
+const COLS = "lg:grid-cols-[1.35fr_0.8fr_1.35fr]", HEAD = ["What", "When", "Who"], COUNT = ["none", "one", "two", "three", "four", "five", "six"];
 const h3 = "display m-0 text-[27px] leading-[1.12] md:text-[31px]";
 const DATA = [
-  ["Stays in the clinic", "Names and phone numbers, the list that says which code is whose, the signed forms and the test sheets."],
-  ["Goes to Purna", "A code. What was found on the table, in what order and when, how far they looked to each side, the hints, and how each session felt."],
+  ["Stays in the clinic", "Names and phone numbers, the sheet that says which code is whose, the signed forms and the test sheets."],
+  ["Stays on the tablet", "A code. What was found on the table, in what order and when, how far they looked to each side, the hints, and how each round felt. The clinic copies it at the last visit, and wipes the tablet."],
   ["Never asked for", "Faces, photos, voices, addresses or medical records."],
 ];
 
@@ -39,15 +35,13 @@ export function Pilot() {
         <PageHead h="Can people with neglect use Purna safely at home?" className="!text-[clamp(44px,5.6vw,80px)] max-w-[14ch]"
           lede="After a stroke, many people stop noticing one side. It’s called neglect, and Purna is practice for it. The first pilot asks one thing: can they use it safely and comfortably at home, with their family beside them? It doesn’t ask whether Purna treats anything."
           picture={<div className="aspect-square overflow-clip rounded-3xl md:rounded-[48px] print:hidden"><Still src="story/table-s" alt="A table seen from above. A person sits at it, and someone from the family sits next to them." width={1400} height={1400} eager className="scale-[1.3]" /></div>}>
-          <Button asChild size="xl" className="print:hidden"><a href="/print/pilot-plan.pdf">Print the plan</a></Button>
+          <Button asChild size="xl" className="print:hidden"><a href="/print/pilot-for-the-doctor.pdf">Print it on one page</a></Button>
           <Button asChild size="xl" variant="outline" className="print:hidden"><a href="#yes">Talk to us about it</a></Button>
           <p className="m-0 mt-4 w-full max-w-[56ch] text-[18px] text-muted-foreground"><b className="font-semibold text-foreground">First pilot in preparation, planned for 2027.</b> No clinic has agreed yet and no ethics committee has been asked. This is our draft, for a lead doctor to change.</p>
         </PageHead>
 
-        <Panel on="petal" labelledBy="you-h">
-          <H2 id="you-h">What it asks of you</H2>
-          <Rows className="mt-10" caption="What the pilot asks of each reader" head={["If you’re", "It asks you to", "Start with"]} cols="lg:grid-cols-[0.8fr_1.7fr_1fr]" rows={YOU} />
-        </Panel>
+        <Decide />
+        <Reasons />
 
         <Weeks />
 
@@ -82,7 +76,7 @@ export function Pilot() {
           <H2 id="measured-h">What’s measured, and by whom</H2>
           <h3 className={`${h3} mt-14`}>Three things answer the question</h3>
           <Rows className="mt-6" caption="What answers the pilot’s question" head={HEAD} cols={COLS} rows={measures(ANSWERS)} />
-          <h3 className={`${h3} mt-16`}>Three more are tried out, because a bigger study would need them</h3>
+          <h3 className={`${h3} mt-16`}>{COUNT[TRIED.length].charAt(0).toUpperCase() + COUNT[TRIED.length].slice(1)} more are tried out, because a bigger study would need them</h3>
           <Rows className="mt-6" caption="What is tried out for a bigger study" head={HEAD} cols={COLS} rows={measures(TRIED)} />
           <div className="mt-20 grid items-center gap-x-16 gap-y-12 lg:grid-cols-[1fr_1.12fr]">
             <div className="flex max-w-[52ch] flex-col gap-5 text-[19px]">
@@ -95,10 +89,7 @@ export function Pilot() {
               <figcaption className="mt-5 max-w-[56ch] text-[18px] text-muted-foreground">One of the check’s four tables, used in turn: find the {N.lamps} whole lamps among {N.lamps} broken ones. No bell, no help, {N.checkMinutes} minutes at most. It’s never mixed with the practice. <a href="/docs/measures#the-check">What a check is</a>, or <a href="/play?check">try one</a></figcaption>
             </figure>
           </div>
-          <div className="mt-16 grid gap-x-16 gap-y-8 border-t-2 border-border pt-9 text-[19px] md:grid-cols-2">
-            <p className="m-0 max-w-[54ch]"><b className="font-semibold">KF-NAP</b> is scored while watching everyday things like dressing and eating, by someone trained in it (<Src id="kfnap" />). It takes 15 to 45 minutes (<Src id="kfnapTime" />).</p>
-            <p className="m-0 max-w-[54ch]"><b className="font-semibold">Experts suggested two extras,</b> and the lead doctor decides on each: {EXTRAS.join("; ")}.</p>
-          </div>
+          <p className="m-0 mt-16 max-w-[74ch] border-t-2 border-border pt-9 text-[19px]"><b className="font-semibold">Neglect in daily life</b> is scored while watching everyday things like dressing and eating. KF-NAP is for people trained in it (<Src id="kfnap" />), and takes 15 to 45 minutes (<Src id="kfnapTime" />). If nobody at the clinic is, the scale it grew out of is free and needs no course (<Src id="bergego" />).</p>
         </Panel>
 
         <Panel on="marigold" id="stops" labelledBy="stops-h">
@@ -130,7 +121,7 @@ export function Pilot() {
             <div>
               <H2 id="consent-h">Nobody signs what they haven’t understood</H2>
               <div className="mt-8 flex max-w-[58ch] flex-col gap-5 text-[20px]">
-                <p className="m-0">Many people with neglect don’t know they have it (<Src id="aware" />). So the information sheet is read aloud, with the family there. Before anyone signs, they’re asked to say in their own words what they’d do, what isn’t known, and how to stop. It’s in English, <a href="#hindi">Hindi</a> and <a href="#gujarati">Gujarati</a>; the last two are drafts, for a translator to check.</p>
+                <p className="m-0">Many people with neglect don’t know they have it (<Src id="aware" />). So the information sheet is read aloud, with the family there. Before anyone signs, they’re asked to say in their own words what they’d do, what isn’t known, and how to stop. It’s in English, Hindi and Gujarati, and <a href="#papers">the last two are drafts</a>, for a translator to check.</p>
                 <p className="m-0">It says that nobody knows yet whether Purna helps, that their usual care won’t change, and that they can leave at any time without a reason. {BESIDE}</p>
                 <p className="m-0">And it has a bright line down both sides. Some therapists draw one on a page, so that a reader who misses one side can find where each line of words begins. <a href="/guides/meals-pills-and-reading">Reading, when one side is missing</a></p>
               </div>
@@ -140,24 +131,12 @@ export function Pilot() {
           <div className="mt-20 grid gap-x-16 gap-y-8 lg:grid-cols-[1fr_1.75fr]">
             <div>
               <h3 className="display m-0 text-[clamp(32px,3.8vw,48px)] leading-[1.04]">A code, not a name</h3>
-              <p className="m-0 mt-5 max-w-[40ch] text-[19px] text-muted-foreground">Purna’s server runs on Cloudflare, so coded results may be handled outside India. If the committee wants them to stay on the tablet, they can: then nothing is sent, and they leave it only as a file.</p>
+              <p className="m-0 mt-5 max-w-[40ch] text-[19px] text-muted-foreground">The tablets never go online. So nothing is sent, nothing leaves India, and Purna can’t change between the first person and the last.</p>
+              <p className="m-0 mt-4 max-w-[40ch] text-[19px] text-muted-foreground">What’s kept, who sees it and how to take a yes back stand on a page of their own, as India’s <Src id="data">rules for personal data</Src> ask from 2027.</p>
             </div>
             <dl className="m-0">{DATA.map(([t, b]) => <div key={t} className="grid gap-x-10 gap-y-1 border-t-2 border-border py-5 last:border-b-2 md:grid-cols-[1fr_1.9fr]"><dt className="text-[21px] font-semibold">{t}</dt><dd className="m-0 text-[19px] text-muted-foreground">{b}</dd></div>)}</dl>
           </div>
         </Section>
-
-        <Panel on="petal" id="brings" labelledBy="brings-h">
-          <H2 id="brings-h">Who brings what</H2>
-          <div className="mt-12 grid gap-x-16 gap-y-12 md:grid-cols-2">
-            <div><h3 className={h3}>The clinic</h3><Lines items={CLINIC_BRINGS} /></div>
-            <div><h3 className={h3}>Purna</h3><Lines items={PURNA_BRINGS} /><h3 className="m-0 mt-9 font-sans text-[20px] font-semibold tracking-normal">And, once a small grant is in</h3><Lines items={GRANT_BRINGS} /></div>
-          </div>
-          <h3 className={`${h3} mt-16`}>For {N.start} people, over about three months</h3>
-          <dl className="m-0 mt-6 grid grid-cols-3 gap-x-6 md:gap-x-16">
-            {([[LOAD.sessions, "sessions with the therapist"], [LOAD.calls, "phone calls"], [LOAD.tests, "rounds of tests"]] as const).map(([n, t]) => <div key={t} className="flex flex-col-reverse justify-end border-t-2 border-petal-line pt-5"><dt className="mt-1.5 text-[18px] leading-tight text-muted-foreground md:text-[20px]">{t}</dt><dd className="display m-0 text-[clamp(52px,6vw,84px)] leading-[.95]">{n}</dd></div>)}
-          </dl>
-          <p className="m-0 mt-8 max-w-[60ch] text-[19px] text-muted-foreground">Three of each person’s four checks are done at these visits, and each takes {N.checkMinutes} minutes at most.</p>
-        </Panel>
 
         <Section labelledBy="steps-h">
           <div className="grid gap-x-16 gap-y-10 lg:grid-cols-[1fr_1.75fr]">
@@ -177,6 +156,7 @@ export function Pilot() {
         </Section>
 
         <Bigger />
+        <Lot />
 
         <Section labelledBy="ask-h">
           <H2 id="ask-h">What an ethics committee will ask</H2>
@@ -192,7 +172,8 @@ export function Pilot() {
             <div>
               <H2 id="yes-h">How to say yes</H2>
               <Lede className="mt-6">The next step is twenty minutes, in person or by phone. You’d be saying yes to a conversation, not to a pilot.</Lede>
-              <p className="m-0 mt-6 max-w-[50ch] text-[19px]">Tell us how many people with neglect you see, and what you’d want to find out. If something in the plan is wrong, tell us that instead. It helps just as much.</p>
+              <p className="m-0 mt-6 max-w-[50ch] text-[19px]">Tell us how many people with neglect you see in a month, and what you’d want to find out. If something in the plan is wrong, tell us that instead. It helps just as much.</p>
+              <p className="m-0 mt-6 max-w-[50ch] text-[19px]"><b className="font-semibold">Until a committee has said yes,</b> try Purna yourself, with your colleagues or with healthy relatives. Please don’t start with anyone you treat.</p>
               <p className="m-0 mt-6 max-w-[50ch] text-[19px]">Before we talk, you can <a href="/play">play a round</a>, open <a href="/doctor#demo">the example clinic</a>, and read <a href="/results">the test results</a>.</p>
             </div>
             <PilotForm />
@@ -202,5 +183,3 @@ export function Pilot() {
     </SiteFrame>
   );
 }
-
-const Lines = ({ items }: { items: string[] }) => <ul className="m-0 mt-5 list-none p-0 text-[20px] leading-[1.4]">{items.map((x) => <li key={x} className="border-t-2 border-petal-line py-3.5 last:border-b-2">{x}</li>)}</ul>;

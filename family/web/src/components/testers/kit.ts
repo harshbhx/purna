@@ -1,5 +1,5 @@
 // Twenty minutes with someone over sixty: who to ask, what to say, what to hand over and what to write down. The page
-// (/testers) and the two sheets to print (scripts/papers/testers.tsx) take their words from here, so they can't disagree.
+// (/testers) and the sheet to print (scripts/papers/testers.tsx) take their words from here, so they can't disagree.
 //
 // The method is known practice, and small on purpose: about five people, thinking aloud, tasks that don't give the answer
 // away, neutral words, and fixing things before the next five. The page says where each piece comes from (SOURCES).
@@ -11,10 +11,11 @@ export const WAIT = 30;
 
 export const ASK = [
   "A healthy person over sixty: a grandparent, or a neighbour.",
-  "Someone who calls and sends messages. Computer experts hide our mistakes.",
+  "Someone who calls and sends messages. Experts hide our mistakes.",
   "Someone who’ll say so when they don’t like a thing.",
 ];
-export const READY = ["A phone, tablet or laptop", "Their reading glasses", "The sound on", "A pen, and a sheet for each person", "Tea"];
+export const NOT = "Anyone who’s had a stroke. Purna is made for them, but that’s for the first pilot, in preparation, with a doctor in charge.", NOR = "Nor anyone who’s ever had a seizure, or isn’t well that day.";
+export const READY = ["Purna open, in their language", "The sound on", "Their reading glasses", "A pen, and a new sheet", "Tea"];
 
 /** What to say first, word for word. */
 export const SAY = [
@@ -30,16 +31,19 @@ export const SAY = [
  *  `did`: the same, afterwards. `watch`: what whoever sits beside them keeps an eye on. */
 export interface Task { id: string; say: string; did: string; watch: string }
 export const TASKS: Task[] = [
-  { id: "open", say: "Here’s an address: purna.byharsh.cv. Can you get there?", did: "Got to Purna", watch: "What do they tap first?" },
+  { id: "open", say: "Here it is. What do you think it’s for?", did: "Said what it’s for", watch: "What do they touch first?" },
   { id: "round", say: "Have a go, until you think it’s over.", did: "Did a round", watch: "How do they know what to do, and when it’s over?" },
   { id: "flower", say: "That flower at the end: what does it tell you?", did: "Said what the flower means", watch: "Their own words. There’s no right answer." },
-  { id: "other", say: "Once more, please. But not with lamps this time.", did: "Did one without lamps", watch: "Where do they look for it?" },
+  { id: "other", say: "Once more, please. But not with lamps.", did: "Did one without lamps", watch: "Where do they look for it?" },
   { id: "bigger", say: "Say it’s all a bit small, or that bell gets on your nerves. What can you do about it?", did: "Changed the size or the bell", watch: "Which words stop them?" },
-  { id: "family", say: "Your family would like to see how it went. Can you arrange that?", did: "Saved it for the family", watch: "Any name will do, but not their own. Who do they think can see it?" },
+  { id: "family", say: "Your family would like to see how it went. Can you arrange that?", did: "Saved it for the family", watch: "Any name but their own. Who do they think can see it?" },
 ];
 /** How a task went. */
 export const WENT = [{ id: "alone", word: "Alone" }, { id: "nudge", word: "With a nudge" }, { id: "not", word: "Didn’t" }] as const;
 export type Went = (typeof WENT)[number]["id"];
+
+/** For someone who does this alone: nobody else is there to take notes. */
+export const ALONE = "Tick while you watch. Write the rest in the five minutes after they’ve gone.";
 
 /** When they're stuck: first wait, then these, and only then show them. */
 export const NUDGES = ["What are you looking for?", "Where would you look for that?"];
@@ -50,7 +54,7 @@ export const INSTEAD: { dont: string; say: string }[] = [
 ];
 export const FELT = ["Tired", "Dizzy", "Sore eyes", "Annoyed"];
 /** At the end. */
-export const QUESTIONS = ["How was that for you?", "If a friend asked you what it is, what would you say?", "What would you change first?"];
+export const QUESTIONS = ["How was that for you?", "What would you tell a friend about it?", "What would you change first?"];
 
 /** Where the page says a thing was learned. Each was opened and read on 23 December 2026. */
 export const SOURCES = {

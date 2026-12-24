@@ -7,8 +7,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { flowerLine } from "@/components/pilot/line";
-import { ANSWERS, BESIDE, couldStillBe, DRAFT, EMERGENCY, JOIN, LATER, LOAD, N, PAPERS, SIDE_BY_SIDE, SOURCES, STEPS, STOPS, TRIED } from "@/components/pilot/plan";
-import { CONSENT, ICMR_ASKS, SHEET, sheetText } from "@/components/pilot/words";
+import { ANSWERS, BESIDE, CHOICES, couldStillBe, DRAFT, EMERGENCY, JOBS, JOIN, LANGS, lasts, LATER, LOAD, LOT_CALLS, MONTHS, N, PAPERS, SIDE_BY_SIDE, SOURCES, STEPS, STOPS, total, TRIED, wouldShow } from "@/components/pilot/plan";
+import { CONSENT, ICMR_ASKS, LAST, NOTICE, SHEET, sheetText } from "@/components/pilot/words";
 import { SiteProvider } from "@/components/site/site";
 import { Pilot } from "@/pages/Pilot";
 import { checkItems } from "../../Assets/Scripts/Core/Check";
@@ -105,13 +105,42 @@ describe("the page", () => {
     expect(EMERGENCY.b).toMatch(/blow to the head.*worst headache.*new stroke.*suddenly missing much more/);
   });
 
-  it("does its sums right", () => {
-    const main = show().textContent!;
+  it("does its sums right, on the page and on the lead doctor's paper", () => {
+    const main = show().textContent!, one = wordsOf(paper("pilot-for-the-doctor").body);
     expect(LOAD).toEqual({ sessions: 30, calls: 30, tests: 30, checks: 40 });
-    for (const [n, what] of [[30, "sessions with the therapist"], [30, "phone calls"], [30, "rounds of tests"]] as const) expect(within(screen.getByRole("region", { name: "Who brings what" })).getByText(what).nextElementSibling!.textContent).toBe(String(n));
+    // By hand: 4 + 3 + 2.5 + 3.25 + 4; 2 + 22.5 + 5 + 5; 30; 10.
+    expect(JOBS.map((j) => total(j.does))).toEqual([17, 35, 30, 10]);
+    const lead = screen.getByRole("region", { name: "If you lead it" });
+    expect(lead.textContent).toContain("17 hours");
+    expect(within(lead).getByRole("row", { name: /Say yes or no to each person/ }).textContent).toContain("2½ h");
+    expect(one).toMatch(/17 hours\s*of yours, over 7 to 10 months/);
+    expect(one).toMatch(/75 hours/);
+    expect([MONTHS, lasts(2), lasts(1), LOT_CALLS]).toEqual([[7, 10], 12, 19, 30]);
+    for (const text of [main, one]) expect(text).toMatch(/after 12 weeks, at one a week after 19/);
     // Nobody harmed out of 15: with a true chance of 18.1 in 100, that would still happen one time in twenty.
     expect((1 - couldStillBe(N.start)) ** N.start).toBeCloseTo(0.05, 6);
     expect(main).toContain("could still be as high as 18 in 100");
+    expect([wouldShow(0.2), wouldShow(0.1)].map((x) => Math.round(x * 100))).toEqual([96, 79]);
+    // "If 12 of 15 finish, the true share could be anywhere from 52 to 96 in 100": the exact limits, 2.5 % on either side.
+    const choose = (n: number, k: number): number => (k ? (choose(n - 1, k - 1) * n) / k : 1), sum = (p: number, from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => choose(15, from + i) * p ** (from + i) * (1 - p) ** (15 - from - i)).reduce((x, y) => x + y, 0);
+    expect(sum(0.519, 12, 15)).toBeCloseTo(0.025, 3);
+    expect(sum(0.957, 0, 12)).toBeCloseTo(0.025, 3);
+    expect(wordsOf(paper("pilot-plan").body)).toContain("if 12 of 15 finish, the true share could be anywhere from 52 to 96 in 100");
+  });
+
+  it("never lets whoever scores the tests near what Purna shows", () => {
+    const all = [show().textContent!, ...papers.filter((p) => p.lang === "en").map((p) => wordsOf(p.doc.body))].join(" ");
+    expect(all).not.toMatch(/assessor (takes|copies|opens) (the |Purna’s )?results/);
+    expect(all).toMatch(/An assessor, who never sees the Purna results/);
+  });
+
+  it("offers the start drawn by lot with its price, and says what it can't show", () => {
+    show();
+    const add = screen.getByRole("region", { name: "One thing worth adding" });
+    for (const x of [CHOICES[0].t, CHOICES[0].how!, CHOICES[0].costs, "It’s a hint and not a proof."]) expect(add.textContent).toContain(x);
+    expect(CHOICES[0].costs).toMatch(/^No more visits\. 30 more calls for 15 people/);
+    for (const c of CHOICES) for (const x of [c.t, c.gives, c.costs]) expect(wordsOf(paper("pilot-plan").body)).toContain(x);
+    expect(within(add).getByRole("img").getAttribute("aria-label")).toMatch(/Three groups of 5 people.*one week, two weeks, three weeks/);
   });
 
   it("says how long each step takes, and that it stands at the first", () => {
@@ -124,7 +153,7 @@ describe("the page", () => {
   it("names what isn't settled, and who settles it", () => {
     show();
     const open = screen.getByRole("table", { name: "What isn’t settled yet" });
-    for (const what of [/sponsor/, /harmed/, /stay on the tablet/, /registry/, /regulator/]) expect(within(open).getByRole("rowheader", { name: what })).toBeTruthy();
+    for (const what of [/regulator/, /sponsor/, /harmed/, /money/, /registry/]) expect(within(open).getByRole("rowheader", { name: what })).toBeTruthy();
     for (const row of within(open).getAllByRole("row").slice(1)) expect(within(row).getAllByRole("cell")[0].textContent!.replace("Who decides: ", "").length).toBeGreaterThan(5);
   });
 
@@ -139,7 +168,7 @@ describe("the page", () => {
       else if (href.startsWith("mailto:")) expect(href).toMatch(/^mailto:harshbhx@gmail\.com/);
       else expect(leads(href), href).toBe(true);
     }
-    for (const p of PAPERS) expect(main.querySelector(`a[href="/print/${p.file}.pdf"]`), p.file).toBeTruthy();
+    for (const p of PAPERS) for (const l of p.own ? LANGS : LANGS.slice(0, 1)) expect(main.querySelector(`#papers a[href="/print/${p.file}${l.id === "en" ? "" : `-${l.id}`}.pdf"]`), `${p.file} ${l.id}`).toBeTruthy();
     for (const img of main.querySelectorAll("img")) expect(existsSync(pub(img.getAttribute("src")!.slice(1))), img.getAttribute("src")!).toBe(true);
   });
 
@@ -183,14 +212,59 @@ describe("the papers", () => {
   });
 
   it("claims nothing it can't, and names no hospital, date or sum of money", () => {
-    for (const p of papers) for (const no of NEVER) expect(wordsOf(p.doc.body).match(no)?.[0], `${p.file} ${no}`).toBeUndefined();
+    // A journal's own address may hold a word that we don't use.
+    for (const p of papers) for (const no of NEVER) expect(wordsOf(p.doc.body).replace(/doi \S+/g, "doi").match(no)?.[0], `${p.file} ${no}`).toBeUndefined();
   });
 
   it("gives the plan the same numbers as the page", () => {
     const text = wordsOf(paper("pilot-plan").body);
     for (const m of [...ANSWERS, ...TRIED]) for (const x of [m.what, m.when, m.who]) expect(text).toContain(x);
-    for (const s of STEPS) expect(text).toContain(s.t);
+    for (const s of STEPS.slice(1)) for (const x of [s.t, s.long]) expect(text).toContain(x);
+    expect(text).toContain(`From a clinic’s yes to the results: ${MONTHS[0]} to ${MONTHS[1]} months`);
     for (const x of ["10 to 15 people", "20 healthy people", "Twice in week 1", "20 whole lamps among 20 broken ones", "could still be as high as 18 in 100", "No clinic has agreed yet".toLowerCase(), "3 people stop because they felt unwell"]) expect(text).toContain(x);
+  });
+
+  /** ICMR's box 4.4 (b), from the title page to the safeguards, and the words that show each one is there. */
+  const BOX: [string, RegExp][] = [
+    ["a face page with the investigators", /Lead investigator.*Ethics committee, and its number/], ["a summary", /1 In short/], ["why it's needed", /2 Why this study/], ["why vulnerable people", /3 Why people who may be vulnerable/],
+    ["the question and what's measured", /4 What’s measured.*These answer the question/], ["who, and how they're asked", /5 Who takes part.*How they’re asked/], ["how many, and why", /How many, and why.*96 times in 100/], ["what happens", /6 What happens at each visit/], ["how long", /How long\. If two people join a week/],
+    ["risk, and leaving", /How risky.*minor increase over minimal risk/], ["leaving", /Leaving\. Anyone can leave at any time/], ["consent", /9 Consent.*thumbprint/], ["the plan for the numbers", /12 The plan for the numbers/], ["privacy, storage and time", /11 What’s kept, and how.*years after the end/],
+    ["harm: who reports, by when", /within 24 hours.*within 14 days/], ["who pays for harm, and for other illness", /If someone is harmed by the pilot, their treatment is free.*If they fall ill for another reason/], ["publishing, good or bad", /published whatever they say/], ["signatures", /16 Signed.*Lead investigator.*Signature/],
+  ];
+  it("says everything ICMR asks a protocol to say", () => {
+    const text = wordsOf(paper("pilot-plan").body);
+    for (const [what, there] of BOX) expect(text, what).toMatch(there);
+    expect(paper("pilot-plan").querySelectorAll(".you").length).toBeGreaterThan(8);
+  });
+
+  it("asks the regulator before the committee, and has a line for the answer", () => {
+    const text = wordsOf(paper("pilot-plan").body);
+    expect(text).toMatch(/So we ask in writing, before the committee meets: is Purna, used as in this protocol, a medical device, and does this pilot need permission \(form MD-22\)\? *Asked on *The answer, and its date/);
+    expect(paper("pilot-plan").body.textContent).not.toMatch(/isn’t a medical device under|the regulator (has )?(agreed|said)/);
+  });
+
+  it("answers the committee's form from its first section to its last, and leaves blank what only the clinic knows", () => {
+    const form = paper("pilot-committee-form"), numbers = [...form.querySelectorAll(".a tr td:first-child")].map((t) => parseInt(t.textContent!, 10));
+    expect(numbers).toEqual([...numbers].sort((a, b) => a - b));
+    expect([...new Set(numbers)]).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+    expect(form.querySelectorAll(".a .blank").length).toBeGreaterThan(10);
+    // The form allows 300 words for the summary.
+    expect(wordsOf(form.querySelectorAll(".a tr td:last-child")[5]).split(/\s+/).length).toBeLessThan(300);
+  });
+
+  it("keeps names off every sheet in the folder, and lets nobody join by an unclear tick", () => {
+    for (const f of ["pilot-one-person", "pilot-visit-form", "pilot-harm-form"]) expect(wordsOf(paper(f).body), f).toContain("Write the code here, never the name.");
+    expect(wordsOf(paper("pilot-list").body)).toContain("No names:");
+    const person = wordsOf(paper("pilot-one-person").body);
+    expect(person).toContain("Only if every box can be ticked.");
+    for (const x of [...JOIN.can.map((t) => `They ${t}`), "They have never had a seizure"]) expect(person).toContain(x);
+    expect(paper("pilot-one-person").querySelectorAll(".calls tbody tr:first-child td")).toHaveLength(6);
+  });
+
+  it("asks a student and a guide for nothing before a committee has said yes", () => {
+    const text = wordsOf(paper("pilot-dissertation").body);
+    expect(text).toMatch(/Your ethics committee says yes in writing\. Only it can say what needs no review, also with healthy people\./);
+    expect(text).toMatch(/What it can’t show *Anything about neglect *Whether practice helps *Whether practice helps/);
   });
 
   it("gives the card ten sessions, the check in the middle, and the emergency number", () => {
@@ -237,7 +311,7 @@ describe("the information sheet and the consent form", () => {
   it("says the ten things ICMR asks a sheet to say", () => {
     expect([...new Set(SHEET.parts.flatMap((p) => p.icmr))].sort((a, b) => a - b)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     const text = sheetText();
-    for (const say of [/This is research/, /10 to 15 people/, /four weeks/, /may not help you/, /tired or dizzy/, /treatment is free/, /usual care stays the same/, /stop at any time/, /code, not your name/, /other countries/, /pay back your travel/, /ethics committee/, /tell you what we found/]) expect(text).toMatch(say);
+    for (const say of [/This is research/, /10 to 15 people/, /four weeks/, /may not help you/, /tired or dizzy/, /treatment is free/, /usual care stays the same/, /stop at any time/, /code, not your name/, /does not use the internet/, /nothing, even if the tablet breaks/, /pay back your travel/, /ethics committee/, /tell you what we found/]) expect(text).toMatch(say);
     expect(paper("pilot-information-sheet").querySelectorAll(".ask .blank")).toHaveLength(7);
   });
 
@@ -247,6 +321,26 @@ describe("the information sheet and the consent form", () => {
     expect(CONSENT.signs[1].as![0]).toMatch(/I agree to take part too, and I can stop at any time/);
     expect(card.querySelector(".today")!.textContent).toMatch(/After a fall.*phone the clinic.*Either of you can stop/);
     expect(card.querySelector(".now")!.textContent).toMatch(/blow to the head.*worst headache.*balance or sight.*miss much more/);
+  });
+
+  it("says on a page of its own what's kept, what for, who sees it, how to take a yes back and where to complain", () => {
+    const back = paper("pilot-consent-form").querySelectorAll(".page")[1], text = wordsOf(back);
+    expect(back.querySelector("h1")!.textContent).toBe(NOTICE.title);
+    expect(back.querySelectorAll(".kept div")).toHaveLength(4);
+    for (const [what, why] of NOTICE.kept) { expect(what.length).toBeGreaterThan(5); expect(why).toMatch(/So that|To |same reason/); }
+    for (const say of [/take your yes back at any time.*as easy as saying yes/, /we tell you at once/, /within 90 days/, /Data Protection Board of India/, /see it, and have it put right/, /does not use the internet/, /years the clinic destroys everything/]) expect(text).toMatch(say);
+    expect(back.querySelectorAll(".ask .blank")).toHaveLength(2);
+    expect(CONSENT.lines.at(-1)).toMatch(/what you keep about me/);
+    expect(text).not.toMatch(/\b\w+(n’t|’ll|’re|’ve|n't)\b/);
+  });
+
+  it("asks the person first, and has a box for every answer on the scale", () => {
+    const last = paper("pilot-last-questions");
+    expect([...last.querySelectorAll("h2")].map((h) => h.textContent)).toEqual([LAST.first.h, LAST.then.h, LAST.more.h]);
+    expect(last.querySelectorAll(".sus tbody tr")).toHaveLength(10);
+    for (const r of last.querySelectorAll(".sus tbody tr")) expect(r.querySelectorAll(".box")).toHaveLength(5);
+    // The scale turns every second line round: one is good, two is bad, and so on.
+    for (const [i, t] of LAST.then.lines.entries()) expect(/unnecessarily|need the support|inconsistency|awkward|needed to learn/.test(t), t).toBe(i % 2 === 1);
   });
 
   it("shows a committee where the sheet says each of the ten", () => {

@@ -8,14 +8,15 @@ import { SOURCES } from "./plan";
 export const Src = ({ id, children }: { id: keyof typeof SOURCES; children?: ReactNode }) => <a href={SOURCES[id].href}>{children ?? SOURCES[id].label}</a>;
 
 /** A real table, with lines and no boxes. On a phone each row stands by itself and every cell says which column it's from.
- *  The roles are written out because a table laid out as blocks would lose them. `cols`: the widths on a wide screen. */
-export function Rows({ caption, head, rows, cols, className }: { caption: string; head: string[]; rows: { key: string; cells: ReactNode[] }[]; cols: string; className?: string }) {
+ *  The roles are written out because a table laid out as blocks would lose them. `cols`: the widths on a wide screen.
+ *  `slim`: for rows that explain themselves: lower, and the names of the columns only for screen readers. */
+export function Rows({ caption, head, rows, cols, className, slim = false }: { caption: string; head: string[]; rows: { key: string; cells: ReactNode[] }[]; cols: string; className?: string; slim?: boolean }) {
   return (
     <div role="table" aria-label={caption} className={cn("w-full text-[19px]", className)}>
-      <div role="row" className={cn("sr-only gap-x-10 pb-3 text-[17px] font-semibold text-muted-foreground lg:not-sr-only lg:grid", cols)}>{head.map((h) => <span key={h} role="columnheader">{h}</span>)}</div>
+      <div role="row" className={cn("sr-only", !slim && "gap-x-10 pb-3 text-[17px] font-semibold text-muted-foreground lg:not-sr-only lg:grid", !slim && cols)}>{head.map((h) => <span key={h} role="columnheader">{h}</span>)}</div>
       {rows.map((r) => (
-        <div key={r.key} role="row" className={cn("grid gap-x-10 gap-y-1.5 border-t-2 border-border py-6 lg:py-5", cols)}>
-          {r.cells.map((c, i) => <div key={head[i]} role={i ? "cell" : "rowheader"} className={i ? "text-muted-foreground" : undefined}>{i > 0 && <span className="font-semibold text-foreground lg:hidden">{head[i]}: </span>}{c}</div>)}
+        <div key={r.key} role="row" className={cn("grid gap-x-10 gap-y-1.5 border-t-2 border-border", slim ? "py-3 lg:items-center lg:py-1.5" : "py-6 lg:py-5", cols)}>
+          {r.cells.map((c, i) => <div key={head[i]} role={i ? "cell" : "rowheader"} className={i ? "text-muted-foreground" : undefined}>{i > 0 && !slim && <span className="font-semibold text-foreground lg:hidden">{head[i]}: </span>}{c}</div>)}
         </div>
       ))}
     </div>

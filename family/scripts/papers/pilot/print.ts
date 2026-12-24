@@ -1,5 +1,5 @@
-// Prints the pilot's papers to web/public/print in English, Hindi and Gujarati, takes the pictures of them that /pilot shows,
-// and writes the same words as a Word file for each language, for a clinic or a translator to change. It stops if anything on
+// Prints the pilot's papers to web/public/print in English, Hindi and Gujarati, takes the few pictures of them that /pilot
+// shows, and writes the same words as a Word file for each language, for a clinic or a translator to change. It stops if anything on
 // a page is cut off. Needs Chrome (Playwright's, or an installed one) and Python with fontTools, brotli, uharfbuzz, Pillow,
 // lxml and python-docx. After a change to a translation, bring docs/pilot-translations.md up to date too (side-by-side.ts). In family/:
 //
@@ -11,11 +11,13 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { LANGS, PAPERS } from "@/components/pilot/plan";
+import { LANGS } from "@/components/pilot/plan";
 import { FONTS } from "./paper";
 import { pages } from "./papers";
 
 const ROOT = process.cwd(), TMP = resolve(ROOT, ".tmp/papers"), OUT = resolve(ROOT, "web/public/print"), PICS = resolve(ROOT, "web/public/media/papers"), LIST = resolve(ROOT, "scripts/papers/pilot/printed.json");
+/** The ones /pilot shows, and how wide. The information sheet is also shown large, beside the words about consent. */
+const PICTURES: Record<string, number> = { "pilot-for-the-doctor": 440, "pilot-information-sheet": 860, "pilot-information-sheet-gu": 440, "pilot-home-card": 440 };
 const only = process.argv.slice(2), py = (code: string, ...a: string[]) => execFileSync("python3", ["-c", code, ...a], { stdio: ["ignore", "inherit", "inherit"] });
 for (const d of [OUT, PICS, `${TMP}/fonts`]) mkdirSync(d, { recursive: true });
 
@@ -28,9 +30,9 @@ const FROM: Record<keyof typeof FONTS, (w: number) => string> = {
 for (const [name, weights] of Object.entries(FONTS) as [keyof typeof FONTS, readonly number[]][]) for (const w of weights)
   py("import sys\nfrom fontTools.ttLib import TTFont\nfrom fontTools.varLib.instancer import instantiateVariableFont as cut\nf=TTFont(sys.argv[1])\nf=cut(f,{'wght':float(sys.argv[2])}) if 'fvar' in f else f\nf.flavor=None;f.save(sys.argv[3])", FROM[name](w), String(w), `${TMP}/fonts/${name}-${w}.ttf`);
 
-// The Gujarati names on /pilot itself, cut from the same letters: only the shapes those names are written with, and not every
-// way their letters could ever be joined, which would be five times as much to download.
-const GUJARATI = [LANGS[2].name, ...PAPERS.flatMap((p) => (p.own ? [p.own.gu] : []))].join(" ");
+// The one Gujarati word on /pilot itself, cut from the same letters: only the shapes it's written with, and not every way its
+// letters could ever be joined, which would be five times as much to download.
+const GUJARATI = LANGS[2].name;
 py("import sys\nimport uharfbuzz as hb\nfrom fontTools import subset\nb=hb.Buffer();b.add_str(sys.argv[2]);b.guess_segment_properties();hb.shape(hb.Font(hb.Face(open(sys.argv[1],'rb').read())),b)\no=subset.Options();o.flavor='woff2';o.layout_features=['*'];o.layout_closure=False\nf=subset.load_font(sys.argv[1],o);s=subset.Subsetter(o);s.populate(text=sys.argv[2],gids=[g.codepoint for g in b.glyph_infos]);s.subset(f);subset.save_font(f,sys.argv[3],o)", `${TMP}/fonts/vaani-650.ttf`, GUJARATI, resolve(ROOT, "web/src/components/pilot/letters-gu.woff2"));
 
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: "chrome" });
@@ -61,9 +63,10 @@ for (const p of all) {
   console.log(p.file, bad.length ? "DOESN'T FIT" : "fits", cut.join("\n  "));
   wrong += bad.length;
   await page.pdf({ path: resolve(OUT, `${p.file}.pdf`), printBackground: true, preferCSSPageSize: true, tagged: true });
-  await page.locator(".page").first().screenshot({ path: `${TMP}/${p.file}.png` });
-  // The information sheet is also shown large, beside the words about consent.
-  py("import sys\nfrom PIL import Image\nw=int(sys.argv[3]);i=Image.open(sys.argv[1]).convert('RGB');i=i.resize((w,round(w*i.height/i.width)),Image.LANCZOS)\ni.save(sys.argv[2]+'.avif',quality=62,speed=5);i.save(sys.argv[2]+'.webp',quality=82,method=5)", `${TMP}/${p.file}.png`, resolve(PICS, p.file), p.file === "pilot-information-sheet" ? "860" : "440");
+  if (PICTURES[p.file]) {
+    await page.locator(".page").first().screenshot({ path: `${TMP}/${p.file}.png` });
+    py("import sys\nfrom PIL import Image\nw=int(sys.argv[3]);i=Image.open(sys.argv[1]).convert('RGB');i=i.resize((w,round(w*i.height/i.width)),Image.LANCZOS)\ni.save(sys.argv[2]+'.avif',quality=62,speed=5);i.save(sys.argv[2]+'.webp',quality=82,method=5)", `${TMP}/${p.file}.png`, resolve(PICS, p.file), String(PICTURES[p.file]));
+  }
   done[p.file] = print(p.html);
 }
 await browser.close();
