@@ -43,8 +43,7 @@ const readSaved = (): string[] => { try { return JSON.parse(sessionStorage.getIt
 export function markSaved(ids: string[], saved = true): void {
   try { sessionStorage.setItem(SAVED_KEY, JSON.stringify([...readSaved().filter((id) => !ids.includes(id)), ...(saved ? ids : [])])); } catch { /* private mode */ }
 }
-/** This round of the tab is on a page by now, or waits on this device to go there. */
-export const keptAlready = (id: string): boolean => readSaved().includes(id);
+export const isKept = (id: string): boolean => readSaved().includes(id);
 /** The newest round again, without how it felt: that was a slip of the finger. */
 export function unfelt({ comfort: _, ...s }: SessionJson): SessionJson {
   savePlayed(s, true);

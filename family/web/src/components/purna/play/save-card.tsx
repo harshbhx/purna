@@ -161,37 +161,37 @@ export function SaveCard({ session, t, h = t.saveH, when, known, also = [], also
         <h2 id="save-h" tabIndex={-1} className={cn("display m-0 text-[28px] leading-tight outline-none", tried && "sr-only")}>{h}</h2>
         {when && <p id="save-when" className="m-0 mt-1.5 text-[18px] tabular-nums">{when}</p>}
       </div>
-        <form onSubmit={save} className="flex flex-col gap-3.5">
-          {fresh && (
-            <>
-              <div aria-live="polite"><p key={String(only)} className="m-0 animate-[fade-in_260ms_ease-out] text-[18px] leading-normal">{only ? t.onlyB : t.saveB}</p></div>
-              {notice}
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="save-name">{t.saveName}</Label>
-                {/* An example inside the field looks as if somebody had filled it in already. */}
-                <p id="save-name-ex" className="m-0 text-[17px]">{t.saveNameEx}</p>
-                <Input id="save-name" name="nickname" value={typed} onChange={(e) => setTyped(e.target.value)} aria-describedby="save-name-ex" maxLength={40} required pattern=".*\S.*" autoComplete="off" className="scroll-mb-24 border-transparent" />
-              </div>
-            </>
+      <form onSubmit={save} className="flex flex-col gap-3.5">
+        {fresh && (
+          <>
+            <div aria-live="polite"><p key={String(only)} className="m-0 animate-[fade-in_260ms_ease-out] text-[18px] leading-normal">{only ? t.onlyB : t.saveB}</p></div>
+            {notice}
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="save-name">{t.saveName}</Label>
+              {/* An example inside the field looks as if somebody had filled it in already. */}
+              <p id="save-name-ex" className="m-0 text-[17px]">{t.saveNameEx}</p>
+              <Input id="save-name" name="nickname" value={typed} onChange={(e) => setTyped(e.target.value)} aria-describedby="save-name-ex" maxLength={40} required pattern=".*\S.*" autoComplete="off" className="scroll-mb-24 border-transparent" />
+            </div>
+          </>
+        )}
+        {asks && <p id="save-whose" className="m-0 text-[18px] leading-normal">{t.whose(page.name)}</p>}
+        {tried && <p id="save-out" role="status" tabIndex={-1} className="m-0 text-[18px] leading-normal outline-none">{t.leftOut(page.name)}</p>}
+        {also.length > 0 && alsoSays && <label id="save-also" className="-my-1 flex min-h-12 w-fit cursor-pointer items-center gap-3.5 text-[18px] font-semibold"><input type="checkbox" role="switch" checked={earlier} onChange={(e) => setEarlier(e.target.checked)} className={SWITCH} />{alsoSays}</label>}
+        {page.is === "shut" && <p id="save-shut" role="status" className="m-0 text-[18px] leading-normal">{t.shut}</p>}
+        {!fresh && notice}
+        {/* Right under the name, so that it's still in view above a phone's keyboard. */}
+        <div className="flex flex-wrap gap-3">
+          {failed === "part" ? <Anew size="lg" autoFocus /> : (
+            <Button id="save-go" type="submit" size="lg" className="max-sm:w-full" variant={tried ? "outline" : "default"} disabled={busy || page.is === "asking"}>
+              {busy ? t.saving : coming ? t.saveTo(coming) : page.is === "known" ? t.saveTo(page.name) : page.is === "none" ? t.keep : page.is === "shut" ? t.retry : h}
+            </Button>
           )}
-          {asks && <p id="save-whose" className="m-0 text-[18px] leading-normal">{t.whose(page.name)}</p>}
-          {tried && <p id="save-out" role="status" tabIndex={-1} className="m-0 text-[18px] leading-normal outline-none">{t.leftOut(page.name)}</p>}
-          {also.length > 0 && alsoSays && <label id="save-also" className="-my-1 flex min-h-12 w-fit cursor-pointer items-center gap-3.5 text-[18px] font-semibold"><input type="checkbox" role="switch" checked={earlier} onChange={(e) => setEarlier(e.target.checked)} className={SWITCH} />{alsoSays}</label>}
-          {page.is === "shut" && <p id="save-shut" role="status" className="m-0 text-[18px] leading-normal">{t.shut}</p>}
-          {!fresh && notice}
-          {/* Right under the name, so that it's still in view above a phone's keyboard. */}
-          <div className="flex flex-wrap gap-3">
-            {failed === "part" ? <Anew size="lg" autoFocus /> : (
-              <Button id="save-go" type="submit" size="lg" className="max-sm:w-full" variant={tried ? "outline" : "default"} disabled={busy || page.is === "asking"}>
-                {busy ? t.saving : coming ? t.saveTo(coming) : page.is === "known" ? t.saveTo(page.name) : page.is === "none" ? t.keep : page.is === "shut" ? t.retry : h}
-              </Button>
-            )}
-            {asks && <Button id="save-not" type="button" size="lg" className="max-sm:w-full" variant="outline" disabled={busy} onClick={leaveOut}>{t.trying}</Button>}
-            {page.is === "shut" && <Button id="save-new" type="button" size="lg" variant="outline" className="border-[#2a1140]/60 hover:border-[#2a1140]" disabled={busy} onClick={() => setPage({ is: "none", name: "" })}>{t.save}</Button>}
-          </div>
-          {fresh && <label className="-my-1 flex min-h-12 w-fit cursor-pointer items-center gap-3.5 text-[18px] font-semibold"><input id="save-only" type="checkbox" role="switch" checked={only} onChange={(e) => { setOnly(e.target.checked); setFailed(null); }} className={SWITCH} />{t.only}</label>}
-          {failed && <p role="alert" className="m-0 text-[17px] font-semibold">{failed === "room" ? t.onlyNo : t.saveFail}</p>}
-        </form>
+          {asks && <Button id="save-not" type="button" size="lg" className="max-sm:w-full" variant="outline" disabled={busy} onClick={leaveOut}>{t.trying}</Button>}
+          {page.is === "shut" && <Button id="save-new" type="button" size="lg" variant="outline" className="border-[#2a1140]/60 hover:border-[#2a1140]" disabled={busy} onClick={() => setPage({ is: "none", name: "" })}>{t.save}</Button>}
+        </div>
+        {fresh && <label className="-my-1 flex min-h-12 w-fit cursor-pointer items-center gap-3.5 text-[18px] font-semibold"><input id="save-only" type="checkbox" role="switch" checked={only} onChange={(e) => { setOnly(e.target.checked); setFailed(null); }} className={SWITCH} />{t.only}</label>}
+        {failed && <p role="alert" className="m-0 text-[17px] font-semibold">{failed === "room" ? t.onlyNo : t.saveFail}</p>}
+      </form>
     </section>
   );
 }

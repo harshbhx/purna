@@ -21,7 +21,7 @@ import type { Lang } from "@/lib/lang";
 import { sideWord } from "@/lib/objects";
 import { PLAY, sentenceOf, sentences } from "@/lib/play-text";
 import { readActive } from "@/lib/round";
-import { bisectWords, keptAlready, measures, readPlayed, toCard, unsaved, worthKeeping } from "@/lib/session";
+import { bisectWords, isKept, measures, readPlayed, toCard, unsaved, worthKeeping } from "@/lib/session";
 import { shareFlower } from "@/lib/share-flower";
 import { roundsToday, TEN, today } from "@/lib/ten-minutes";
 import type { SessionCard, SessionJson } from "@/lib/types";
@@ -64,7 +64,7 @@ export function Result({ session, comfort, step, lang, known, saved, calm, onAga
   const none = n.leftHits + n.rightHits === 0;
   // The rounds before it that aren't saved yet go with it. When this one has nothing to keep, or is kept already, the card is about those
   // alone, and when it was somebody else's, the page turns to the one before it: what's asked about is always what's shown, or says when it was.
-  const [there] = useState(() => went !== undefined || keptAlready(session.sessionId)), waits = there && whereIs(session.sessionId) === "here", name = went ?? known;
+  const [there] = useState(() => went !== undefined || isKept(session.sessionId)), waits = there && whereIs(session.sessionId) === "here", name = went ?? known;
   const [toKeep] = useState(() => { if (went !== undefined) return []; const before = unsaved(!!known).filter((s) => s.sessionId !== session.sessionId); return !there && worthKeeping(session, !!known) ? [session, ...before] : before; });
   const [keep, ...also] = toKeep;
   const [kept, setKept] = useState(false), [trying, setTrying] = useState(false);
