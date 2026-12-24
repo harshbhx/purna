@@ -5,7 +5,7 @@ import { isOldPairCode, newId, newPairCode, newSecret, normalizePairCode, sha256
 import { judge, ready } from "../web/src/lib/xr-report";
 import { readHeadset } from "./lib/headset";
 import { bearer, errorResponse, HttpError, json, readJson } from "./lib/http";
-import { callerIp, enforce, RETRY_AFTER_S, type RateLimiter } from "./lib/limits";
+import { callerIp, enforce, LOCAL, RETRY_AFTER_S, type RateLimiter } from "./lib/limits";
 import { petalsOf } from "./lib/petals";
 import { foundAlone, playedWith } from "./lib/round";
 import { BELLS, cleanPlan, CUES } from "./lib/plan";
@@ -16,9 +16,10 @@ import { CLOSED } from "../web/src/lib/along";
 export interface Env {
   DB: D1Database;
   ASSETS: Fetcher;
-  /** 20 pairing attempts a minute per caller IP: slows down guessing pairing codes. All callers together have a limit too (countTry). */
+  /** 20 a minute per caller IP, for each of: trying a pairing code, which slows down guessing (all callers together have a limit
+   *  too, countTry), and sending a round from glasses that belong to nobody yet. */
   PAIR_LIMIT: RateLimiter;
-  /** 20 rounds a minute per glasses (deviceId), and 20 a minute added to one family's page. */
+  /** 20 rounds a minute per glasses (deviceId), 20 questions about their next round, and 20 a minute added to one family's page. */
   SESSION_LIMIT: RateLimiter;
   /** 10 notes a minute per doctor link, on top of the 50-note cap per link; and for one family, 10 changes a minute to what
    *  they noticed and 10 new links for a therapist. */
@@ -163,6 +164,10 @@ async function postSession(req: Request, env: Env): Promise<Response> {
   let device = await env.DB.prepare("SELECT patient_id, pair_code, pair_expires_at FROM devices WHERE device_id = ?")
     .bind(deviceId)
     .first<{ patient_id: string | null; pair_code: string | null; pair_expires_at: number | null }>();
+  // Anybody can make up new glasses, a new number for every round. So what comes from glasses without a family is counted by
+  // where it comes from as well.
+  const ip = device?.patient_id ? null : callerIp(req);
+  if (ip) await enforce(env.PAIR_LIMIT, `new:${ip}`);
   if (!device) {
     await env.DB.prepare("INSERT INTO devices (device_id, created_at) VALUES (?, ?)").bind(deviceId, now).run();
     device = { patient_id: null, pair_code: null, pair_expires_at: null };
@@ -514,13 +519,14 @@ async function deleteDoctorPlan(req: Request, env: Env): Promise<Response> {
   return json(204, null);
 }
 
-/** For the glasses' setup panel: the therapist's plan for this device's patient, if one is waiting. */
+/** For the glasses' setup panel: the therapist's plan for this device's patient, if one is waiting. The Lens asks from Lens
+ *  Studio's own InternetModule, which isn't a browser, so no website needs to be let in. */
 async function getDeviceNext(deviceId: string, env: Env): Promise<Response> {
   if (!validDeviceId(deviceId)) throw new HttpError(400, "bad_device", "deviceId must be 32 hex characters.");
-  await enforce(env.SESSION_LIMIT, `session:${deviceId}`);
+  await enforce(env.SESSION_LIMIT, `next:${deviceId}`);             // its own count: asking can't use up the uploads
   const d = await env.DB.prepare("SELECT patient_id FROM devices WHERE device_id = ?").bind(deviceId).first<{ patient_id: string | null }>();
   const plan = d && d.patient_id ? await activePlan(env, d.patient_id) : null;
-  return json(200, { plan }, CORS);
+  return json(200, { plan });
 }
 
 // ---------- "tell me when it's ready" ----------
@@ -579,7 +585,6 @@ async function postAlong(req: Request, env: Env): Promise<Response> {
   throw new HttpError(503, "busy", "Couldn't make a room. Try again.");
 }
 
-const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/;
 /** A line into a room, for the page that plays (`own`) or for one that watches. */
 async function openLine(req: Request, room: string, own: boolean, env: Env): Promise<Response> {
   if (req.headers.get("upgrade")?.toLowerCase() !== "websocket") throw new HttpError(426, "not_a_socket", "This address is for a WebSocket.");
@@ -605,7 +610,7 @@ export async function handleApi(req: Request, env: Env): Promise<Response> {
   const path = url.pathname.replace(/\/+$/, "");
   const m = req.method;
   const deviceNext = /^\/api\/v1\/devices\/([^/]{1,64})\/next$/.exec(path);
-  const isSessions = path === "/api/v1/sessions" || !!deviceNext;
+  const isSessions = path === "/api/v1/sessions";
   try {
     // A key or a round never crosses the internet in the open. (A copy being worked on answers on this computer's own address.)
     if (url.protocol === "http:" && !LOCAL.test(url.hostname)) throw new HttpError(403, "https_only", "Purna only answers over HTTPS.");

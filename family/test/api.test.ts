@@ -403,7 +403,8 @@ describe("therapist sets the next session", () => {
     expect(plan).toMatchObject({ preset: "easy", hintDelayS: 4, side: "L", cueMode: "both", adaptiveDelay: true }); // left, bell and beam, adaptive unless the therapist says otherwise
 
     const glasses = await call(`/api/v1/devices/${dev}/next`);
-    expect(glasses.headers.get("access-control-allow-origin")).toBe("*");
+    expect(glasses.headers.get("access-control-allow-origin")).toBeNull();       // the glasses aren't a browser, and no website may read it
+    expect((await call(`/api/v1/devices/${dev}/next`, { method: "OPTIONS", headers: { origin: "https://elsewhere.example" } })).headers.get("access-control-allow-origin")).toBeNull();
     expect((await body(glasses)).plan).toEqual(plan);
     expect((await body(await call("/api/v1/me", { auth: key }))).plan).toEqual(plan);
     expect((await body(await call("/api/v1/doctor", { auth: sh.token }))).plan).toEqual(plan);

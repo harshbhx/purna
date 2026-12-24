@@ -16,7 +16,7 @@ The same page in plain words, for families and therapists: [purna.byharsh.cv/doc
 | **What comes in** | Every round is checked field by field and can't be larger than 64 KB (`family/src/lib/validate.ts`) |
 | **The code on the glasses** | Six characters from 31, for 72 hours, and it works once. One address gets 20 tries a minute. After 300 wrong ones in ten minutes, wherever they came from, every typed code waits for an hour, except one that's less than ten minutes old |
 | **How often** | Pairing, saving, the glasses' question about the next round, notes and plans are limited per minute (`family/src/lib/limits.ts`) |
-| **The glasses** | Their question about the next round needs the 128-bit device ID, and gets back a level, a side and a hint delay, never a name or a result |
+| **The glasses** | Their question about the next round needs the 128-bit device ID, and gets back a level, a side and a hint delay, never a name or a result. No website may read the answer |
 | **A round in the browser** | Stays in the tab until somebody presses Save, or lets someone watch along |
 | **Watching along** | Six letters from 23 open one sitting for two hours at most, with ten tries a minute from one address. Only the page that plays can send, with a key of 32 random bytes. Whoever watches can ask for a pause, and end a round only from there, never a check. The room (`family/src/room.ts`) checks every message, passes it on from memory and writes none of it down |
 | **Clean-up** | Rounds from glasses that were never linked go after 30 days, ended therapists' links 30 days after they end (`family/src/cleanup.ts`). Delete everything removes the rest at once |

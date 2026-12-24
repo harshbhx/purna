@@ -9,14 +9,20 @@ export interface RateLimiter {
 
 export const RETRY_AFTER_S = 60;
 
+/** The names a computer has for itself: a copy that's being worked on answers there. */
+export const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/;
+
 /**
  * Who is asking, for a route with no other identity. Cloudflare sets CF-Connecting-IP on every request that
  * reaches the Worker and overwrites any value a client sends, so it can't be forged in production. Without it
- * (local dev and tests that don't set it) there is no caller to count, and the IP limit doesn't apply.
+ * nobody could be counted: on this computer that's fine (null, and no limit), and anywhere else it means that
+ * Purna is being reached around Cloudflare, so it doesn't answer.
  */
 export function callerIp(req: Request): string | null {
   const ip = req.headers.get("cf-connecting-ip");
-  return ip && ip.length <= 64 ? network(ip) : null;
+  if (ip && ip.length <= 64) return network(ip);
+  if (LOCAL.test(new URL(req.url).hostname)) return null;
+  throw new HttpError(403, "no_address", "Purna only answers through Cloudflare.");
 }
 
 /** An IPv6 connection comes with a whole network of addresses (a /64, eighteen quintillion of them), and whoever has it can

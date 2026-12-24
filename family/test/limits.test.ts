@@ -2,7 +2,7 @@
 // (per link).
 // Each test uses its own IP, device or link, because the limiter's counters last the whole minute.
 import { runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
-import { env } from "cloudflare:workers";
+import { env, exports } from "cloudflare:workers";
 import { beforeEach, describe, expect, it } from "vitest";
 import wrangler from "../wrangler.toml?raw";
 import { handleApi, type Env } from "../src/api";
@@ -128,6 +128,44 @@ describe("Session limit", () => {
     await expectSlowDown(r);
     const other = await call("/api/v1/sessions", { body: { deviceId: deviceId(), session: session() } });
     expect(other.status).toBe(201);
+  });
+});
+
+describe("What glasses may ask and send", () => {
+  it("asking for the next round has a count of its own, so it can't use up the uploads", async () => {
+    const { dev } = await paired();
+    for (let i = 0; i < 20; i++) expect((await call(`/api/v1/devices/${dev}/next`)).status).toBe(200);
+    await expectSlowDown(await call(`/api/v1/devices/${dev}/next`));
+    expect((await call("/api/v1/sessions", { body: { deviceId: dev, session: session() } })).status).toBe(201);
+  });
+
+  it("new glasses are made up for free, so those without a family are counted by where they come from too", async () => {
+    const a = ip(), { dev } = await paired(), send = (deviceId: string) => call("/api/v1/sessions", { body: { deviceId, session: session() }, headers: from(a) });
+    for (let i = 0; i < 20; i++) expect((await send(deviceId())).status).toBe(201);
+    const refused = deviceId();
+    await expectSlowDown(await send(refused));
+    expect(await env.DB.prepare("SELECT 1 FROM devices WHERE device_id = ?").bind(refused).first()).toBeNull();
+    expect((await send(dev)).status).toBe(201);                     // a family's own glasses go on
+    expect((await call("/api/v1/sessions", { body: { deviceId: deviceId(), session: session() } })).status).toBe(201);
+  });
+});
+
+describe("Without Cloudflare in front", () => {
+  const upgrade = { upgrade: "websocket", connection: "Upgrade" };
+  const asks: [string, string, RequestInit][] = [
+    ["pairing", "/api/v1/pair", { method: "POST", body: JSON.stringify({ code: NOBODYS, name: "Papa" }) }],
+    ["a round from new glasses", "/api/v1/sessions", { method: "POST", body: JSON.stringify({ deviceId: "ab".repeat(16), session: session() }) }],
+    ["the email list", "/api/v1/notify", { method: "POST", body: JSON.stringify({ email: "a@example.com", device: "quest" }) }],
+    ["a report about a headset", "/api/v1/headsets", { method: "POST", body: "{}" }],
+    ["a room", "/api/v1/along", { method: "POST" }],
+    ["letters", "/api/v1/along/ABCDEF", { headers: upgrade }],
+  ];
+  it.each(asks)("nobody can be counted, so it isn't answered: %s", async (_, path, init) => {
+    const at = (origin: string) => exports.default.fetch(new Request(origin + path, { ...init, headers: { "content-type": "application/json", ...(init.headers as Record<string, string>) } }));
+    const r = await at("https://purna.example");
+    expect([r.status, ((await r.json()) as { error: { code: string } }).error.code]).toEqual([403, "no_address"]);
+    // On the computer it's being worked on there's nobody to count.
+    expect((await at("http://localhost:8799")).status).not.toBe(403);
   });
 });
 
