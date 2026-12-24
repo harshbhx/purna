@@ -319,10 +319,10 @@
 .seg { display: inline-flex; flex-wrap: wrap; gap: 2px; border-radius: 26px; padding: 4px; background: var(--muted); width: fit-content; }
 .seg label { position: relative; cursor: pointer; }
 .seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.seg span { display: flex; align-items: center; min-height: 36px; padding: 4px 16px; border-radius: 22px; font-size: 16px; line-height: 1.25; color: var(--foreground); }
+.seg span { display: flex; align-items: center; min-height: 44px; padding: 4px 17px; border-radius: 22px; font-size: 16px; line-height: 1.25; color: var(--foreground); }
 .seg input:checked + span { background: var(--primary); color: var(--primary-foreground); font-weight: 600; }
 .seg input:focus-visible + span { outline: 3px solid var(--ring); outline-offset: 2px; }
-.seg-big span { min-height: 44px; padding: 6px 20px; font-size: 17px; }
+.seg-big span { min-height: 48px; padding: 6px 20px; font-size: 17px; }
 
 /* /play. Before a round, a shade keeps the words readable: beside the lamps on a wide screen, above them on a tall one,
    where it's as tall as the words are, in any language. */

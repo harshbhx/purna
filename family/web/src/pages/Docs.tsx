@@ -42,7 +42,7 @@ export function Docs() {
             <h1 id="page-h" className="display m-0 text-[clamp(46px,7.4vw,108px)] text-balance">How can we help?</h1>
             <div id="help-search" className="mt-9 w-full max-w-[780px] text-left md:mt-11"><HelpSearch floating /></div>
             <ul aria-label="Asked most" className="m-0 mt-5 flex max-w-[1000px] list-none flex-wrap justify-center gap-2.5 p-0">
-              {OFTEN.map(([id, w]) => <li key={id}><a href={id === "privacy" ? "/docs/privacy#delete-everything" : page(id).path} className="inline-flex min-h-11 items-center rounded-full bg-[#2a1140]/9 px-5 py-2 text-[17px] text-foreground no-underline transition-colors hover:bg-[#2a1140]/17">{w}</a></li>)}
+              {OFTEN.map(([id, w]) => <li key={id}><a href={id === "privacy" ? "/docs/privacy#delete-everything" : page(id).path} className="inline-flex min-h-12 items-center rounded-full bg-[#2a1140]/9 px-5 py-2 text-[17px] text-foreground no-underline transition-colors hover:bg-[#2a1140]/17">{w}</a></li>)}
             </ul>
           </div>
         </div>
@@ -99,7 +99,7 @@ function Menu({ now, group, all = false }: { now: string; group: string; all?: b
     <nav aria-label="Help pages" className="flex flex-col gap-1">
       {HELP_GROUPS.map((g) => (
         <details key={g.id} open={all || g.id === group} className="group/shelf">
-          <summary className="-mx-3.5 flex min-h-11 cursor-pointer list-none items-center justify-between rounded-xl px-3.5 text-[17px] font-semibold outline-none hover:bg-muted focus-visible:outline-3 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">{g.title}<ChevronDown aria-hidden="true" className="size-4.5 text-muted-foreground transition-transform group-open/shelf:rotate-180" /></summary>
+          <summary className="-mx-3.5 flex min-h-12 cursor-pointer list-none items-center justify-between rounded-xl px-3.5 text-[17px] font-semibold outline-none hover:bg-muted focus-visible:outline-3 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">{g.title}<ChevronDown aria-hidden="true" className="size-4.5 text-muted-foreground transition-transform group-open/shelf:rotate-180" /></summary>
           <ul className="m-0 list-none p-0 pt-0.5 pb-4">
             {inGroup(g.id).map((p) => (
               <li key={p.id}><a href={p.path} aria-current={p.id === now ? "page" : undefined} className={cn("-mx-3.5 block rounded-xl px-3.5 py-[7px] text-[17px] leading-snug text-foreground no-underline hover:bg-muted", p.id === now ? "bg-petal font-semibold hover:bg-petal" : "text-muted-foreground")}>{p.menu}</a></li>

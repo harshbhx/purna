@@ -20,12 +20,13 @@ const buttonVariants = cva(
         link: "h-auto px-0 text-link underline underline-offset-4 hover:no-underline",
       },
       size: {
-        default: "h-11 px-5",
-        sm: "h-9 px-4 text-[15px]",
+        // 48 px is what a thumb needs (WCAG asks for 24, the phone makers for 44 to 48).
+        default: "h-12 px-5.5",
+        sm: "h-11 px-4.5 text-[16px]",
         // The two big ones wrap rather than spill: the same label can be twice as long in French.
         lg: "min-h-[52px] max-w-full shrink px-7 py-2 text-center text-[18px] leading-tight whitespace-normal",
         xl: "min-h-[62px] max-w-full shrink px-9 py-2.5 text-center text-[20px] leading-tight whitespace-normal",
-        icon: "size-11",
+        icon: "size-12",
       },
     },
     defaultVariants: { variant: "default", size: "default" },

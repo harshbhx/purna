@@ -9,7 +9,7 @@ import type { Lang } from "@/lib/lang";
 import { cn } from "@/lib/utils";
 import type { useReader } from "./reader";
 
-const ROUND = "grid size-11 shrink-0 cursor-pointer place-items-center rounded-full outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring";
+const ROUND = "grid size-12 shrink-0 cursor-pointer place-items-center rounded-full outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
 interface RowProps { x: Line; lang: Lang; mine?: string; saying: boolean; onHear: (x: Line) => void; onKeep: (x: Line, mine: string | null) => void }
 /** Memoised: eight hundred of them stand on the page, and only the one that changes is drawn again. */
