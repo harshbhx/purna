@@ -20,7 +20,8 @@ jobs:
   # A pull request runs only the suites for what it touches. Anything that reaches the shared engine
   # (Assets/Scripts/Core) runs everything that depends on it, and so does a change to this workflow. The Lens's other
   # scripts run in the core suite too, against a stand-in for Lens Studio (tools/lens).
-  # Pushes to main and manual runs always run every suite, before Workers Builds deploys.
+  # Pushes to main and manual runs always run every suite. They don't hold a deploy back: Cloudflare starts its own build at
+  # the same moment, and that one runs the types and the unit tests first (family/scripts/tests-first.ts).
   changes:
     name: What this change touches
     runs-on: ubuntu-latest
