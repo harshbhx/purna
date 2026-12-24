@@ -160,5 +160,8 @@ export class Sheet {
     this.fresh = [];
   }
 
+  /** The graphics were taken away and are back: all of it goes to them again. */
+  again() { this.texture.needsUpdate = this.sent = true; this.fresh = []; }
+
   dispose() { this.texture.dispose(); this.canvas.width = this.canvas.height = 1; }
 }

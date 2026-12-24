@@ -21,7 +21,8 @@ Open `purna.byharsh.cv/xr?test` in the headset's own browser and press **Start t
 | The time from Start to the first words | Under 5 seconds | Dark for 6 seconds and then a picture: the browser offers layers and can't use them, and Purna went back to the older way. The report says "only without layers". Dark for good: that didn't help either, so send the browser's name and version |
 | Your room, then the words | The words stand still in the room, a metre away, and never come along when you turn your head | Words that follow your head, or a second set of buttons floating somewhere: the page itself is being shown in the room (`heldInHand` in `lib/xr-support.ts`) |
 | The colours | White words, a warm yellow button, dark violet behind it, as on the page | Pale and grey: colours are turned to the screen's twice. Too dark: once too few. It has happened on Vision Pro [1] |
-| The outline on the table | It lies on the wood when you look at the middle of the table | It floats: this headset can't find the table. Look a little further down or up until it lies there, then press |
+| The outline on the table | It's dim while you read, and bright on the wood when you look at the middle of the table | It floats: this headset can't find the table. Look a little further down or up until it lies there, then press |
+| A press while you still read the words | Nothing is set, and it says "Look down at your table first." | The table hangs in the air: say how far you looked down (`placing.ts`) |
 | The three lamps | They stand on the table when you lean left and right | They slide: the height is wrong by a few centimetres. Measure by how much with a finger |
 | A press | The first press works | Count the presses that did nothing, and say what your hand was doing |
 | The bell | From the side it says | Both times the same side, or from the front: see "sound" below |
@@ -33,14 +34,16 @@ Then press **Send us the report**, and photograph it as well.
 Press **Play a round**. In this order:
 
 1. **Sit down after Start.** Choose the virtual room in Settings, press Start standing, then sit. The table should come down to you within two seconds. During a round it must never move.
-2. **Hands in the lap.** During a round, rest both hands for ten seconds. No ray, no ring on any lamp. Then light a lamp with the hand still low.
-3. **The menu.** Open the headset's own menu in the middle of a round and close it. It should say "Paused", and the bell must still ring after **Go on**. No sound after that: the headset took the sound away and didn't give it back.
-4. **Off the head.** Take it off for a minute in a round and put it on again. "Paused", with the same lamps lit.
-5. **Bring it back in front of you** with the headset's own button, once in a round and once in a pause. On your own table the lamps stay on it, and Finish stays beside them.
-6. **The fullest table.** Settings, level Dense. Light every whole lamp, then turn your head quickly from end to end. Edges that tear or trail mean it isn't keeping up. The test can't show this: it has three lamps, this has forty.
-7. **Five rounds without taking it off.** Words must stay clean and whole. Is the headset hot? Is the fifth round as smooth as the first?
-8. **By a window**, if there is one: can a whole lamp still be told from a broken one?
-9. **How do you feel?** Say it before anyone asks, and again ten minutes after.
+2. **Open it for somebody else.** With the virtual room, press Start, then put the headset on a person who faces another way. After three seconds at most the table and the words should stand in front of them. Then let them lean far back: the words should come to where they look, say that the table is lower down, and stay still there.
+3. **Hands in the lap.** During a round, rest both hands for ten seconds. No ray, no ring on any lamp. Then light a lamp with the hand still low.
+4. **The menu.** Open the headset's own menu in the middle of a round and close it. It should say "Paused", and the bell must still ring after **Go on**. No sound after that: the headset took the sound away and didn't give it back.
+5. **Off the head.** Take it off for a minute in a round and put it on again. "Paused", with the same lamps lit.
+6. **Bring it back in front of you** with the headset's own button, once in a round and once in a pause. On your own table the lamps stay on it, and Finish stays beside them.
+7. **The fullest table.** Settings, level Dense. Light every whole lamp, then turn your head quickly from end to end. Edges that tear or trail mean it isn't keeping up. The test can't show this: it has three lamps, this has forty.
+8. **Five rounds without taking it off.** Words must stay clean and whole. Is the headset hot? Is the fifth round as smooth as the first?
+9. **By a window**, if there is one: can a whole lamp still be told from a broken one?
+10. **Open and close it five times** without loading the page anew. Does it still open? On a Quest some pages stopped after a few times.
+11. **How do you feel?** Say it before anyone asks, and again ten minutes after.
 
 ## By device
 

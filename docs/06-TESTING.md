@@ -110,11 +110,12 @@ The rest is real: Chrome, the built site, three.js and Purna. Meta's emulator (I
 | Played on each | What has to hold |
 |---|---|
 | A whole sitting, with everything it can be pressed with | The table is set where theirs is. Words and buttons fit in the view, with the main one in the middle. Every whole lamp lights and no other does. The page has the same result, press by press. No picture costs more than a headset can draw |
-| Hands | A pinch on the thing itself, a fingertip on a button, and a tap on Finish, but not a hand that rests on it. The hand that isn't searching marks nothing. From the table's edge, the lamp that's meant lights and not one in front of it |
+| Hands | A pinch on the thing itself, a fingertip on a button, and a tap on Finish, but not a hand that rests on it. The hand that isn't searching marks nothing. A weak one that lies there and twitches presses nothing and isn't in the record, and with *Hand they'll use* the other hand can do nothing at all. From the table's edge, the lamp that's meant lights and not one in front of it |
+| Their own table | Twenty seconds of reading with both hands in the lap set nothing, and neither does a press while they look at somebody beside them. It can be set down again before a round and from its pause. `web-test/xr-place.test.ts` has the rule by itself |
 | Nobody presses | Looking and holding still does all of it, and never presses what has only just come up |
 | Clear lenses | A lamp shows whole or not at all, so none looks broken because the view ends there |
-| Things that happen | The menu, a headset taken off, pictures that stop without a word, tracking lost, hands gone and back, the view brought back, the session closed |
-| Browsers that say no | No permission, no extras, layers that can't be made, a Safari that says it can show the room and can't, files that come late or never |
+| Things that happen | Opened by one person and worn by another, who faces another way (`web-test/xr-sitting.test.ts` has what must not turn the room, and the words that come to somebody who leans back); the graphics taken away in the middle of a round, for a moment or for good; the menu, a headset taken off, pictures that stop without a word, tracking lost, hands gone and back, the view brought back, the session closed |
+| Browsers that say no | No permission, no extras, layers that can't be made, hands and controllers that nobody announces, a Safari that says it can show the room and can't, files that come late or never. What the page then says, and that it offers the rounds once more after it was loaded again, is in `web-test/xr-page.test.tsx` and `xr-slow.test.tsx` |
 | A check, and the test of the headset itself | Forty lamps with no hint; the report says what was measured |
 
 `npm run headsets -- -g "Magic Leap 2"` plays one device. `HEADSETS_LOOK=/tmp/look npm run headsets -- -g ...` keeps a picture of every step. Time is stepped by hand, so a sitting takes seconds. A run of all of a device's tests renews its entry in `family/web/public/data/headsets.json`, with the day and the commit, for the Devices page. To add a device, add an entry to `devices.ts`.

@@ -2,7 +2,7 @@
 // where the person's eyes are. The parts (placing, choosing, the lesson, a round, the flower) each own what they put there.
 import type { Ask } from "@/lib/along";
 import type { Vector3 } from "three";
-import type { BellVolume, Side, Theme } from "../../../../../../Assets/Scripts/Core/PurnaTypes";
+import type { BellVolume, HandChoice, Side, Theme } from "../../../../../../Assets/Scripts/Core/PurnaTypes";
 import type { SessionJson } from "@/lib/types";
 import { sized, type Fit } from "@/lib/xr-view";
 import type { Marks } from "./marks";
@@ -16,6 +16,8 @@ export interface XrSet {
   theme: Theme; side: Side; large: boolean; bellVolume: BellVolume;
   /** Look and hold, for anyone who can't pinch. */
   dwell: boolean;
+  /** The hand they use: the other one does nothing in there, however much it moves. */
+  hand: HandChoice;
   /** The rule hasn't been shown yet for what's on the table. */
   learn: boolean;
   /** Their therapist chose this round. */
@@ -29,12 +31,14 @@ export interface XrSet {
 export interface XrWords {
   /** "Where's your table?", and how to say it's there: with a hand, a trigger, or by looking. `Raise`: while the headset sees no hand. */
   place: string; placeHow: string; placePull: string; placeOutline: string; placeOutlinePull: string; placeHold: string; placeRaise: string;
+  /** They pressed before they looked at it; and the button that lets them set it down again. */ placeDown: string; move: string;
+  /** For somebody who leans back so far that they can't see it. */ below: string;
   /** The words that offer looking where the first thing to press is Start. */ startHold: string; startRaise: string;
   choose: string; theirs: string; /** Before a check: what it is, in place of "What's on the table today?", and its own word for Finish. */ check: { title: string; line: string; aloud: string[]; done: string }; start: string; miss: string; left: string; right: string; names: Record<Theme, string>;
   whole: string; broken: string; /** Under the two, until the whole one has been picked. */ tryIt: (by: By) => string; ok: string;
   find: Record<Theme, string>; how: (theme: Theme, by: By) => string;
   bell: (from: Side) => string; bellAhead: string; light: (from: Side) => string;
-  paused: string; on: string; end: string;
+  paused: string; on: string; end: string; /** In the pause after there was nothing to see for a moment. */ dark: string;
   /** Said when a round's time is up, before anything is asked. */ ended: string;
   feel: string; good: string; tired: string; dizzy: string; stop: string; stopB: string; /** The whole advice, as on a screen: when to call for help. */ dizzyB: string; rise: string; riseB: string;
   /** The one plain sentence a round comes to, and a count: "2 of 6". */

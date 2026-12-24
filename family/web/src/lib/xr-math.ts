@@ -127,6 +127,24 @@ export function shelfFrame(eye: Vector3, table: Placement | null, height: number
   return new Matrix4().makeBasis(x.multiplyScalar(k), y.multiplyScalar(k), z.multiplyScalar(k)).setPosition(foot);
 }
 
+/** The most it hangs up from level, above somebody who lies flat (radians). */
+const OVERHEAD = 1.4;
+/**
+ * The shelf for somebody who leans so far back, in bed or in a deep chair, that the far edge of the table is out of their view: a
+ * metre away, with its middle `up` from level (radians), facing their eyes. The frame is like shelfFrame's.
+ */
+export function shelfAloft(eye: Vector3, facing: number, up: number, height: number): Matrix4 {
+  const at = Math.min(OVERHEAD, up), z = new Vector3(Math.sin(facing) * Math.cos(at), -Math.sin(at), Math.cos(facing) * Math.cos(at)), x = new Vector3().crossVectors(UP, z).normalize(), y = new Vector3().crossVectors(z, x);
+  return new Matrix4().makeBasis(x, y, z).setPosition(eye.clone().addScaledVector(z, -100).addScaledVector(y, -height / 2));
+}
+/** Which way somebody faces who may be lying back: looking nearly straight up, the top of their head tells it better than their look. */
+export function facingOf(q: Quaternion): number {
+  const f = new Vector3(0, 0, -1).applyQuaternion(q);
+  if (f.y < 0.9) return headingOf(q);
+  const top = new Vector3(0, 1, 0).applyQuaternion(q);
+  return Math.atan2(top.x, top.z);
+}
+
 /** The table's own frame in room centimetres: its middle on the surface, x right, y up, z toward the person. */
 export function tableFrame(p: Placement): Matrix4 {
   return new Matrix4().compose(p.origin.clone().multiplyScalar(1 / CM), new Quaternion().setFromAxisAngle(UP, p.yaw), new Vector3(1, 1, 1))

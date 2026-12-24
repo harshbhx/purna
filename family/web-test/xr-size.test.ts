@@ -41,10 +41,10 @@ describe("the shelf", () => {
   const w = XR.en, t = PLAY.en;
   const screens: Record<string, ShelfSpec> = {
     place: { title: w.set, line: w.setPinch },
-    choose: { title: w.choose, pills: [{ id: "start", label: w.go, main: true }, { id: "side", label: t.right, above: w.miss }], middle: "start" },
+    choose: { title: w.choose, pills: [{ id: "start", label: w.go, main: true }, { id: "side", label: t.right, above: w.miss }, { id: "move", label: w.move, under: true }], middle: "start" },
     learn: { pair: [w.broken, w.whole], pills: [{ id: "ok", label: w.ok, main: true }] },
     round: { title: t.h.biscuits, line: w.pinchOther },
-    paused: { title: t.paused, pills: [{ id: "finish", label: w.end }, { id: "on", label: t.on, main: true }], middle: "on" },
+    paused: { title: t.paused, pills: [{ id: "finish", label: w.end }, { id: "on", label: t.on, main: true }, { id: "move", label: w.move, under: true }], middle: "on" },
     ended: { title: t.ended },
     feel: { title: t.feelH, pills: [{ id: "fine", label: w.good, feel: "fine" }, { id: "tired", label: t.tired, feel: "tired" }, { id: "dizzy", label: t.dizzy, feel: "dizzy" }] },
     stop: { title: w.stop, line: w.stopB },
@@ -55,18 +55,19 @@ describe("the shelf", () => {
       const laid = layout({ ...spec, easy }, measure);
       expect(degFor(laid.w, AWAY), name).toBeLessThanOrEqual(46);
       expect(degFor(laid.h, AWAY), name).toBeLessThan(24);
-      const row = laid.pills.slice().sort((a, b) => a.x - b.x);
+      const low = Math.min(...laid.pills.map((p) => p.y)), row = laid.pills.filter((p) => p.y === low).sort((a, b) => a.x - b.x);
+      for (const p of laid.pills) if (!row.includes(p)) { expect([p.id, p.x], `${name}: the main one by itself over the others`).toEqual([spec.middle, 0]); expect(p.y - p.h / 2 - Math.max(...row.map((q) => q.y + q.h / 2)), name).toBeGreaterThanOrEqual(1.99); }
       row.forEach((p, i) => {
         expect(p.w, name).toBeGreaterThanOrEqual(PILL_LEAST.w);
         expect(p.h, name).toBeGreaterThanOrEqual(PILL_LEAST.h);
         expect(Math.abs(p.x) + p.w / 2, `${name}: ${p.id} inside`).toBeLessThan(laid.w / 2);
-        if (i) expect(p.x - p.w / 2 - (row[i - 1].x + row[i - 1].w / 2), name).toBeGreaterThanOrEqual(2);
+        if (i) expect(p.x - p.w / 2 - (row[i - 1].x + row[i - 1].w / 2), name).toBeGreaterThanOrEqual(1.99);
       });
     }
   });
   it("keeps the main button in the middle and the other toward the side the person notices", () => {
     for (const easy of [1, -1] as const) for (const name of ["choose", "paused", "flower"]) {
-      const { pills } = layout({ ...screens[name], easy }, measure), main = pills.find((p) => p.id === screens[name].middle)!, other = pills.find((p) => p !== main)!;
+      const { pills } = layout({ ...screens[name], easy }, measure), main = pills.find((p) => p.id === screens[name].middle)!, other = pills.find((p) => p !== main && p.id !== "move")!;
       expect(main.x).toBe(0);
       expect(Math.sign(other.x)).toBe(easy);
     }

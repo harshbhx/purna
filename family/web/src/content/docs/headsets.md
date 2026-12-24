@@ -95,20 +95,26 @@ Write down how it's done, and who did it when. In [a test at Yale](https://www.n
 - **Clear lenses or cameras.** Clear lenses can only add light, so nothing there depends on a shadow or a dark panel.
 - **How wide the view is.** In a narrow one, words take more lines, buttons stand one above another, and the five things to choose from stand like the dots on a die.
 - **What you press with.** If nothing has been pressed after ten seconds, or there's no hand and no controller at all, you can look at something and hold still instead.
+- **Which hand is at work.** A hand that only lies there presses nothing, even if its fingers touch, until it's lifted. **Settings** can leave one hand out altogether.
 - **Whether it keeps up.** If pictures come late, it draws a little less, one step at a time.
 
 ## When something isn't right
 
 | What you see | Try this |
 |---|---|
-| The page says "Purna for headsets" and has no Start | This browser can't open a headset. Use the one in the table above, inside the headset, and update it |
-| "The headset asked for permission and didn't get it" | Press **Start** again and choose **Allow**. If it doesn't ask any more, allow this site in the browser's settings |
-| The lamps float, or sink into the table | Start again, and look at the middle of the table as you press. More light helps |
+| The page says "Purna for headsets" and has no Start | This browser can't open a headset. Use the one in the table above, inside the headset, and update it. If yours works with a computer, connect it now, and **Start** appears |
+| "The headset asked for permission and didn't get it", or "The headset didn't open. If somebody pressed Block …" | Press **Start** again and choose **Allow**. If it doesn't ask any more, allow this site in the browser's settings |
+| The page was loaded again while you were playing | A headset's browser does that by itself when its memory runs short. The rounds you finished come up once more, so you can press **Save**. The one you were in is lost |
+| Pressing does nothing at "Where's your table?" | Look down at the table first, until the outline on it is bright. Then press |
+| The lamps float, sink into the table, or stand too far to one side | Press **Move the table**, before a round or in its pause. Look at the middle of the table as you press. More light helps |
 | Pinching does nothing | Hold your hand where the headset can see it, with no sleeve over it, and with the lights on. In a round, Purna asks for a hand it hasn't seen for ten seconds, and waits. If it still can't see one, you can look at a lamp and hold still. Controllers work too |
-| Everything is in the wrong place | Hold the headset's own button to bring it back in front of you. On your own table, the lamps stay on the table |
+| Something is pressed that nobody meant | A weak hand may be closing by itself. Lay it out of the headset's sight, or choose the other one under **Hand they'll use** in **Settings** |
+| You lean back, in bed or in a soft chair, and see no table | The words come to where you look, after a moment. The table stays lower down, so look down, or sit up a little |
+| Everything is in the wrong place | Hold the headset's own button to bring it back in front of you. On your own table the lamps stay where they are, so press **Move the table** |
 | It stutters | Close everything else, and start the headset again |
 | The words are hard to read | Clean the lenses, and move the headset up or down until they're sharp |
 | There are fewer lamps than you expected (Spectacles, SPECS, Magic Leap) | Their view is smaller than the table. A lamp shows once all of it fits, so turn your head and the others appear |
+| "The picture was lost in the middle of a round" | The headset's browser ran out of memory. Close its other tabs, and press **Start** again. That round isn't counted |
 | It says "Paused" and you didn't press anything | It waits whenever the headset stops showing it: a menu, a message, or the headset off your head. Press **Go on** |
 
 ## What only a real headset can tell

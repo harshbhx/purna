@@ -22,7 +22,7 @@ import { alongOf } from "@/lib/look";
 import type { SessionJson } from "@/lib/types";
 import { Voice } from "@/lib/voice";
 import { after, type Screen, type Step } from "@/lib/xr-flow";
-import { headingOf, headYawDeg, leftBehind, placeInFront, shelfFrame, tableFrame, tableMatrix, wrap, type Placement } from "@/lib/xr-math";
+import { facingOf, headingOf, headYawDeg, leftBehind, placeInFront, shelfAloft, shelfFrame, tableFrame, tableMatrix, wrap, type Placement } from "@/lib/xr-math";
 import { Pace } from "@/lib/xr-pace";
 import type { HeadsetReport } from "@/lib/xr-report";
 import { Looking } from "@/lib/xr-looking";
@@ -46,7 +46,7 @@ import { Shelf } from "./shelf";
 import { Slabs } from "./slabs";
 import { Sound } from "./sound";
 import { noticed, type By, type Stage, type Touch, type XrSet, type XrWords } from "./stage";
-import { Table } from "./table";
+import { Table, type Mood } from "./table";
 import { Trial } from "./trial";
 
 export { fetchModels };
@@ -92,8 +92,9 @@ export interface XrOptions {
   along?: Own;
   /** It's the headset that's being tested (trial.ts), and this gets what came out of it. There are no rounds then. */
   trying?: (r: Measured) => void;
-  /** The session is over. `rounds`: how many were played and kept. `cut`: it was closed in the middle of a check. */
-  onEnd: (r: { rounds: number; cut: boolean }) => void;
+  /** The session is over. `rounds`: how many were played and kept. `cut`: it was closed in the middle of a check. `lost`: there
+   *  was nothing to see any more in the middle of a round, so that one isn't kept. */
+  onEnd: (r: { rounds: number; cut: boolean; lost?: boolean }) => void;
 }
 /** What the headset itself can say; the page adds the browser's name and what else it could have opened. */
 export type Measured = Omit<HeadsetReport, "schema" | "at" | "browser" | "model" | "can">;
@@ -116,8 +117,12 @@ const HOLD_S = 2;
 const LOOK_S = 8;
 /** The evening table settles in front of the person during their first moment, then stays put (seconds). */
 const SETTLE_S = 0.9;
-/** They sat down, or moved to another chair, since it was set for them: it comes along once they've stayed there this long (seconds). */
-const MOVED_S = 1;
+/** They sat down, or moved to another chair, since it was set for them: it comes along once they've stayed there this long
+ *  (seconds); and once they've faced away from it this long, before a round. */
+const MOVED_S = 1, TURNED_S = 3;
+/** Somebody leans back, and has looked that far up for this long, before the words come to where they look (seconds). It starts at 12
+ *  degrees up from level (radians). */
+const LEAN_S = 2.5, LEANS = 0.21;
 /** After "Dizzy" the headset closes by itself once the advice can have been read, and has been said: but never later than this, should
  *  the voice not say when it's done (seconds). */
 const STOP_S = 90;
@@ -136,6 +141,10 @@ const NOW: Partial<Record<Screen, Now>> = { learn: "learn", round: "round", paus
 const ONCE_S = 0.7;
 /** How far a look may slip off a button it's holding (cm); off a thing, by the rule the glasses have. */
 const SLIP = 2.8;
+/** The browser took the graphics away, and has this long to give them back (seconds). Then the headset closes. */
+const DARK_S = 6;
+/** So many failed searches for the table, one picture after the other, and it's laid by eye. */
+const FAILS = 24;
 /** No picture asked for in this long (seconds): it was off the head, or some menu was open that nobody told the page about. */
 const AWAY_S = 4;
 
@@ -191,7 +200,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
   spot.add(table.group);
   table.group.position.set(NEAR_FIELD.centerX, NEAR_FIELD.centerY, NEAR_FIELD.centerZ);
   scene.add(room, spot);
-  const flat = new Marks(sheet, 160, 2), slabs = new Slabs(8, 3, adds), over = new Marks(sheet, 64, 4), cursors = new Marks(sheet, 8, 9, false);
+  const flat = new Marks(sheet, 160, 2), slabs = new Slabs(10, 3, adds), over = new Marks(sheet, 64, 4), cursors = new Marks(sheet, 8, 9, false);
   table.group.add(flat.mesh);
   room.add(slabs.mesh, over.mesh, cursors.mesh);
 
@@ -224,6 +233,8 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
   ref.addEventListener("reset", onReset);
   /** The first frame after that. When the headset didn't say how far things moved, the head tells: it was in one place all along. */
   function settleAgain({ back, head: was, way }: NonNullable<typeof recentred>) {
+    placing.again();
+    if (aloft) aloft.way = facingOf(headQ);
     if (!own) bring(placeInFront(head, headQ));
     else if (placement) {
       const turn = back ? headingOf(new Quaternion().setFromRotationMatrix(back)) : wrap(headingOf(headQ) - way);
@@ -237,13 +248,22 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
     sayAgain();
   }
   /** Someone who opened the headset standing and then sat down has the evening table over their head. Between rounds, and in a
-   *  pause, it comes down to them. Nobody's search is moved about. */
+   *  pause, it comes down to them. Nobody's search is moved about.
+   *  And before a round it also turns, with its room and the words: often one person opens it and another one wears it, facing
+   *  another way, and then there's nothing in front of them but a wall. It waits until they've faced that way for a while, less
+   *  when the headset has just gone on (`worn`) or is somewhere else: people do look out of the window, and at the thing at the
+   *  end of the table, which is 33 degrees away. */
   const stayed = new Vector3();
-  let movedAt = -1;
+  let movedAt = -1, worn = false, facedAt = -1;
   function come(t: number) {
-    if (own || !settled || !placement || screen === "round" || screen === "dizzy" || screen === "done" || !leftBehind(placement, head, headQ, 0.25, 0.6)) movedAt = -1;
-    else if (movedAt < 0 || stayed.distanceTo(head) > 0.05) { movedAt = t; stayed.copy(head); }        // still on the way down
-    else if (t - movedAt > MOVED_S) { movedAt = -1; bring(placeInFront(head, headQ)); }
+    if (own || !settled || !placement || screen === "round" || screen === "dizzy" || screen === "done") { movedAt = -1; return; }
+    const first = screen === "choose" || screen === "learn" || screen === "see", moved = leftBehind(placement, head, headQ, 0.25, 0.6), soon = worn || leftBehind(placement, head, headQ, 0.3, 0.3);
+    const off = first && leftBehind(placement, head, headQ, Infinity, Infinity, worn ? 40 : 60);
+    if (!moved && !off) {
+      movedAt = -1;
+      if (worn) { if (facedAt < 0) facedAt = t; else if (t - facedAt > TURNED_S) worn = false; }        // whoever wears it has seen the table
+    } else if (movedAt < 0 || stayed.distanceTo(head) > 0.05) { movedAt = t; facedAt = -1; stayed.copy(head); }        // still on the way down
+    else if (t - movedAt > (moved || soon ? MOVED_S : TURNED_S)) { movedAt = -1; bring(placeInFront(head, headQ)); }
   }
 
   // ---- how the headset sees, and how it keeps up ------------------------------------------------------------------
@@ -273,6 +293,24 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
   const voice = new Voice(() => { try { const context = ThreeAudioContext.getContext() as AudioContext; return { context, out: context.destination }; } catch { return null; } }, o.lang);
   const aloud = (...lines: string[]) => { if (set.aloud && !trial) voice.say(...lines); };
   let spoken: ShelfSpec = {}, spokenUntil = Infinity, said = 0, strayed = -1, lastStatus = "", over_: { y: number; z: number }[] = [];
+  /** Somebody who leans back, in bed or in a deep chair, doesn't see the far edge of the table, where the words stand. For them the
+   *  words hang where they look: `aloft`, until they'd see the table's edge again. They go from one place and come in the other,
+   *  and never travel with the head. In a round they stay with its table. `low`: how far up from level the ones over the table are. */
+  let aloft: { up: number; way: number } | null = null, low = 0, offAt = -1, moving = false;
+  const lift = () => Math.asin(Math.min(1, Math.max(-1, ahead.y))), half = () => (firstLook.view.tall * Math.PI) / 360;
+  const leans = (share: number) => lift() > LEANS && lift() - low > share * half();
+  function hang(t: number) {
+    if (moving) {
+      if (shelf.seen > 0.01) return;
+      moving = false;
+      if (screen !== "place" && (spoken.title || spoken.pair || spoken.line)) say(spoken, spokenUntil - now(), over_);          // place() says its own again
+      return;
+    }
+    const off = shelf.up && screen !== "round" && (aloft ? !leans(0.42) || Math.abs(lift() - aloft.up) > 0.5 * half() || Math.abs(wrap(facingOf(headQ) - aloft.way)) > 0.7 : leans(0.55));
+    if (!off) offAt = -1;
+    else if (offAt < 0) offAt = t;
+    else if (t - offAt > LEAN_S) { offAt = -1; moving = true; shelf.hide(); }
+  }
   /** The same words again, where they belong now that something has moved. */
   const sayAgain = () => { if (shelf.up) say(spoken, spokenUntil - now(), over_); };
   /** Puts words on the shelf. `tops`: the highest edges in front of it, in the table's centimetres, for it to hang clear of. */
@@ -282,8 +320,16 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
     if (!phone) {
       const at = screen === "place" ? null : placement, high = at ? eye.y - tableNow.elements[13] : 0;
       const raise = Math.max(0, ...tops.map((p) => high - ((high - p.y) * 96.5) / (65 - p.z) - 0.4));
-      shelf.frame.copy(shelfFrame(eye, at, shelf.size(spec).h * stage.fit.big, headingOf(headQ), raise)).scale(v.setScalar(stage.fit.big));
-      shelf.show(spec);
+      const big = stage.fit.big, tall = shelf.size(spec).h * big, usual = shelfFrame(eye, at, tall, headingOf(headQ), raise);
+      v.set(0, tall / 2, 0).applyMatrix4(usual).sub(eye);
+      low = Math.atan2(v.y, Math.hypot(v.x, v.z));
+      moving = false;
+      if (screen === "round") aloft = null;
+      else if (!shelf.up && shelf.seen <= 0.01) aloft = leans(0.55) ? { up: lift(), way: facingOf(headQ) } : null;
+      // What they're asked about lies on the table: where to look for it comes before how to try it.
+      const shown = aloft && (screen === "learn" || (screen === "choose" && !spec.line)) ? { ...spec, line: w.below } : spec;
+      shelf.frame.copy(aloft ? shelfAloft(eye, aloft.way, aloft.up - 0.15 * half(), shelf.size(shown).h * big) : usual).scale(v.setScalar(big));
+      shelf.show(shown);
       over_ = tops;
     }
     gaze.fresh(now(), [spec.title, spec.line, ...(spec.pair ?? []), ...(spec.pills ?? []).flatMap((p) => [p.above, p.label])].join(" ").trim().split(/\s+/).length);
@@ -298,8 +344,11 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
     o.onStatus(s);
   }
   const sayPlace = () => { said = headingOf(headQ); strayed = -1; say({ title: w.place, line: placeLine() }); };
+  /** They pressed before they looked at it: the words say to do that first. `wasAt`: where the table of a round stood before it was moved. */
+  let early = false, wasAt: Placement | null = null;
   /** How to say where it is, with what there is to say it with just now. */
   const placeLine = () => {
+    if (early) return w.placeDown;
     if (looking.told) return looking.why === "unseen" ? w.placeRaise : w.placeHold;
     return pointing.trigger ? (hitSource ? w.placePull : w.placeOutlinePull) : hitSource ? w.placeHow : w.placeOutline;
   };
@@ -307,15 +356,19 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
   /** The word on the button that ends a round, and the sign on it while somebody watches along. */
   const end = () => (set.check ? w.check.done : w.end);
   const layEnd = () => { if (!phone) play.place(tableNow, set.side, end(), o.along?.watching ? w.along.sign(o.along.watching) : undefined); };
-  const sayPaused = (line?: string) => say({ title: w.paused, line, pills: [{ id: "on", label: w.on, main: true }, { id: "finish", label: end() }, ...(o.along?.watching ? [{ id: "alone", label: w.along.stop }] : [])], middle: "on", easy: noticed(set.side) });
+  /** Their own table can be set down again. The evening one comes along by itself (come). */
+  const move: PillSpec[] = own && !trial ? [{ id: "move", label: w.move, under: true }] : [];
+  /** A round is waiting, paused, and may have its table moved meanwhile. */
+  const mid = () => !!round && round.over < 0;
+  const sayPaused = (line?: string) => say({ title: w.paused, line, pills: [{ id: "on", label: w.on, main: true }, { id: "finish", label: end() }, ...(o.along?.watching ? [{ id: "alone", label: w.along.stop }] : []), ...move], middle: "on", easy: noticed(set.side) });
   function sayChoice() {
-    const pills: PillSpec[] = [{ id: "start", label: w.start, main: true }, ...(set.theirs ? [] : [{ id: "side", label: set.side === "R" ? w.right : w.left, above: w.miss }])];
+    const pills: PillSpec[] = [{ id: "start", label: w.start, main: true }, ...(set.theirs ? [] : [{ id: "side", label: set.side === "R" ? w.right : w.left, above: w.miss }]), ...move];
     say({ title: set.check ? w.check.title : set.theirs ? w.theirs : w.choose, line: (set.check ? w.check.line : choiceLine()) || (o.along?.watching ? w.along.watching(o.along.watching) : undefined), pills, middle: "start", easy: noticed(set.side) }, Infinity, choosing.tops);
   }
 
   // ---- from one screen to the next ----------------------------------------------------------------------------------
   function go(step: Step, t = now()) {
-    const next = after(screen, step, { learn: o.set().learn, theirs: set.theirs || set.check, trying: !!trial });
+    const next = after(screen, step, { learn: o.set().learn, theirs: set.theirs || set.check, trying: !!trial, mid: mid() });
     if (next === screen) return;
     const from = screen;
     screen = next;
@@ -328,15 +381,16 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
     if (from === "choose") choosing.hide(t);
     if (from === "learn") { lesson.hide(t); o.change({ learned: true }); }
     if (from === "flower") { flower.sink(); round = null; }
+    if (from === "place" && screen === "feel" && wasAt) setAt(wasAt);          // whoever watches along ended the round while its table was being moved
     switch (screen) {
-      case "place": sayPlace(); aloud(w.place, placeLine()); break;
+      case "place": early = false; placing.begin(); if (from !== "place") table.dress(BARE); if (mid()) { round!.away(true); wasAt = placement; } sayPlace(); aloud(w.place, placeLine()); break;
       case "choose": set = o.set(); choosing.show(t, set.theme, set.side, set.theirs || set.check); sayChoice(); aloud(...(set.check ? w.check.aloud : [set.theirs ? w.theirs : w.choose, choiceLine()].filter(Boolean))); break;
       case "learn": lesson.show(t, set.theme, set.side); sayRule(); aloud(w.whole, w.broken, w.tryIt(by())); break;
       case "round":
         watch.again();
         if (from === "paused") { round?.e.resume(t); quiet(); } else { begin(t); find(FIND_S); aloud(w.find[set.theme], w.how(set.theme, by())); }
         break;
-      case "paused": round?.e.pause(t); table.cue = "none"; voice.hush(); sayPaused(); break;
+      case "paused": round?.e.pause(t); table.cue = "none"; voice.hush(); if (from === "place") { round?.away(false); layEnd(); } sayPaused(); break;
       // The question comes a moment later, once the last lamp has caught. When the time was up they may still have been looking:
       // then it says first that the round is over, and never why.
       case "feel": endRound(t); voice.hush(); if (timeUp() && !byThem) { say({ title: w.ended }); aloud(w.ended); } else quiet(); break;
@@ -350,7 +404,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
       case "hear": trial?.ask(t); sayBell(); break;
       case "well": say({ title: w.test.well, pills: feelings() }, Infinity, [{ y: 8, z: -13 }]); break;
     }
-    o.along?.turn(NOW[screen] ?? "ready");
+    o.along?.turn(NOW[screen] ?? (mid() ? "paused" : "ready"));
   }
 
   /** What's left to say after "Dizzy", and when the words that are up can have been read. */
@@ -367,8 +421,8 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
   function ask(a: Ask) {
     const did = w.along.did[a];
     if (a === "pause" && screen === "round") { go("menu"); sayPaused(did); aloud(did); }
-    else if (a === "go" && screen === "paused") { go("on"); say({ title: did }, BELL_S); }
-    else if (a === "finish" && mayFinish(NOW[screen] ?? "ready", set.check)) { byThem = true; go("finish"); say({ title: did }); aloud(did); }
+    else if (a === "go" && screen === "paused" && !dark) { go("on"); say({ title: did }, BELL_S); }
+    else if (a === "finish" && mayFinish(NOW[screen] ?? (mid() ? "paused" : "ready"), set.check)) { byThem = true; go("finish"); say({ title: did }); aloud(did); }
   }
   /** Whoever wears it is told when somebody begins to watch, and can always see that somebody does. */
   function watched() {
@@ -440,9 +494,10 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
       if (d < hit.far && d > -8) { hit.id = "finish"; hit.far = d; hit.lying = true; }
     },
     press(id, button, hand, by = "") {
-      if (echo(id, button)) return;
+      if (dark || echo(id, button)) return;
+      if (screen === "place" && !canSet()) { tooSoon(); return; }
       if (by === "a look") looking.used(); else { gaze.done(id); if (id || screen === "place") pressed(id); }
-      if (screen === "place") { if (seenAt >= 0) setTable(); }
+      if (screen === "place") setTable();
       else if (screen === "flower" && !told) flower.hurry(now());
       else if (id) press(id, button, hand, by);
       else if (screen === "reach") trial?.miss();
@@ -464,6 +519,16 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
   /** Everything on the table that can be picked just now. */
   function reach(each: Touch) { if (screen === "choose") choosing.reach(each); else if (screen === "learn") lesson.reach(each); else if (screen === "round") round?.reach(each); else if (screen === "reach") trial?.reach(each); }
   const pointing = new Pointing(inputs, scene, room, sheet, cursors, aim);
+  /** Hands and controllers are announced by an event. Some browsers forget to send it, now and then, and when a first try at
+   *  drawing has failed it went to that one (opening.ts). So once a second the headset's own list is looked at as well, and
+   *  whatever nobody was told about is announced again. */
+  let listed = -9;
+  function sources(t: number) {
+    if (t - listed < 1) return;
+    listed = t;
+    const all = [...(session.inputSources ?? [])], added = all.filter((s) => !inputs.some((p) => p.source === s)), removed = inputs.flatMap((p) => (p.source && !all.includes(p.source) ? [p.source] : []));
+    if (added.length || removed.length) session.dispatchEvent(Object.assign(new Event("inputsourceschange"), { session, added, removed }));
+  }
   pointing.eyes ||= followsEyes();
   // Look and hold: chosen in the settings, or it comes by itself (lib/xr-looking.ts). A phone is held, so its picture says
   // nothing about where they look.
@@ -499,7 +564,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
     else if (spoken.title === w.raise) quiet();
   }
 
-  const STEPS: Record<string, Step> = { start: "start", ok: "ok", on: "on", finish: "finish", again: "again", done: "done", skip: "skip" };
+  const STEPS: Record<string, Step> = { start: "start", ok: "ok", on: "on", finish: "finish", again: "again", done: "done", skip: "skip", move: "move" };
   function press(id: string, button: boolean, hand?: Hand, by = "") {
     if (button) stage.sound.press();
     if (trial && (id === "yes" || id === "no")) { answers[screen === "see" ? "read" : "stand"] = id === "yes"; go(id); }
@@ -521,13 +586,25 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
       status();
     } else if (screen === "round" && round && placement && id.startsWith("item:")) { const got = round.pinch(id, now(), headYawDeg(headQ, placement), hand, by); if (got) o.along?.find(got.id, got.ok); status(); }
   }
-  function setTable() { if (screen === "place" && placement) { placing.open(now()); go("set"); } }
+  function setTable() { if (screen === "place" && placement) { setAt(placing.open(now(), placement, head)); go("set"); } }
+  /** A press sets the table down only where one can be, and as an answer to the words: they have to be there, in front of them. */
+  const canSet = () => seenAt >= 0 && (phone || (strayed < 0 && shelf.up && shelf.seen > 0.6)) && placing.ready(headQ);
+  function tooSoon() { if (early || seenAt < 0) return; const line = placeLine(); early = true; if (shelf.up || phone) sayPlace(); aloud(line); }
 
   // ---- each frame -------------------------------------------------------------------------------------------------
+  /** What the headset finds where they look. Where its search fails, the picture would fail with it. So one that fails time and
+   *  again isn't asked any more, and the table is laid by eye, as where there's no search at all. */
+  let failures = 0;
+  function surface(xf?: XRFrame) {
+    if (!hitSource || !xf) return undefined;
+    try { const at = xf.getHitTestResults(hitSource)[0]?.getPose(ref)?.transform.matrix; failures = 0; return at; }
+    catch { if (++failures >= FAILS) hitSource = null; return undefined; }
+  }
   function place(t: number, dt: number, xf?: XRFrame) {
-    const found = (hitSource && xf ? xf.getHitTestResults(hitSource) : [])[0]?.getPose(ref)?.transform.matrix;
+    const found = surface(xf);
     if (found && foundAfter === null) foundAfter = t - seenAt;
     setAt(placing.follow(t, dt, placement, found, head, headQ));
+    if (early && placing.ready(headQ)) early = false;
     // The words stand still. If the person turns well away from them, they go, and come back in front.
     strayed = Math.abs(wrap(headingOf(headQ) - said)) > 0.7 ? (strayed < 0 ? t : strayed) : -1;
     if (strayed >= 0 && t - strayed > 0.7 && shelf.up) shelf.hide();
@@ -538,9 +615,10 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
   function frame(time: number, xf?: XRFrame) {
     const t = now(), dt = Math.min(0.1, Math.max(0.001, t - last)), pose = xf?.getViewerPose(ref), shown = (session.visibilityState ?? "visible") === "visible", before = last;
     last = t;
+    if (dark) { pace.rest(); return; }
     // Not every headset says when it stops: Snap's menu, or one that was taken off, may simply ask for no more pictures. Nobody
     // was searching meanwhile, so the round waits from the last one there was.
-    if (t - before > AWAY_S && seenAt >= 0) { pace.rest(); gaze.again(t); placing.again(); if (screen === "round") go("menu", before); }
+    if (t - before > AWAY_S && seenAt >= 0) { pace.rest(); gaze.again(t); placing.again(); worn = true; facedAt = -1; if (screen === "round") go("menu", before); }
     renderer.info.reset();
     if (!shown) { pace.rest(); gaze.again(t); placing.again(); } else if (pace.frame(time)) ease();
     // Where the head is can be lost for a moment: a hand over the cameras, or the light going out. Everything waits where it is.
@@ -556,9 +634,10 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
       if (seenAt < 0) { seenAt = t; if (own) enter("place"); }
     }
     if (seenAt < 0) return;
+    sources(t);
     if (!settled) { setAt(placeInFront(head, headQ)); if (t - seenAt > SETTLE_S) { settled = true; since = t; enter("place"); } }
     if (recentred && pose) { const r = recentred; recentred = null; settleAgain(r); }
-    if (pose) come(t);
+    if (pose) { come(t); hang(t); }
 
     // Time passes, and what it brings.
     if (screen === "place") place(t, dt, xf);
@@ -584,13 +663,15 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
 
     // What's pointed at, then everything that moves.
     const still = screen === "dizzy" || screen === "done", going = screen === "flower" || still;
+    pointing.only = set.hand === "either" ? undefined : set.hand;
+    pointing.easy = screen === "place";
     pointing.update(eye, !phone && !still && screen !== "place", screen === "round");
     gaze.update(t, dt, eye, ahead, shown && looking.on && !still && screen !== "place");
     const { on } = pointing;
     if (gaze.on) on.add(gaze.on);
     for (let i = 0; i < shelf.pills.length; i++) shelf.pills[i].pointed(on.has(shelf.pills[i].id));
     play.finish.pointed(on.has("finish"));
-    placing.update(t, dt, screen === "place" && spot.visible, screen === "round", set.side);
+    placing.update(t, dt, screen === "place" && spot.visible, screen === "round", set.side, screen !== "place" || placing.ready(headQ));
     choosing.update(t, dt, on);
     lesson.update(t, dt, on);
     if (round && round.update(t, dt, going ? t - since : -1, screen === "round" ? on : null)) round = null;
@@ -599,7 +680,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
     trial?.update(t, dt, on);
     if (trial && o.overlay) o.overlay.dataset.rang = trial.rang ?? "";
     shelf.step(dt);
-    if (screen !== "place") { v.setFromMatrixPosition(shelf.frame).applyMatrix4(tableBack); shade.at(LIE, v.x, -v.z - 1, 0.03, shelf.w * 1.12, 15).alpha(shelf.seen * Math.max(0.16, 0.5 - v.y * 0.035)); }
+    if (screen !== "place") { v.setFromMatrixPosition(shelf.frame).applyMatrix4(tableBack); shade.at(LIE, v.x, -v.z - 1, 0.03, shelf.w * 1.12, 15).alpha(aloft ? 0 : shelf.seen * Math.max(0.16, 0.5 - v.y * 0.035)); }
     hands?.update();
     evening?.update(dt);
     if (spot.visible) table.update(t, dt, head);
@@ -613,7 +694,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
   }
 
   // ---- the session itself -----------------------------------------------------------------------------------------
-  const onVisibility = () => { if (session.visibilityState === "visible") wake(); else if (screen === "round") go("menu"); };
+  const onVisibility = () => { if (session.visibilityState === "visible") { wake(); worn = true; facedAt = -1; } else if (screen === "round") go("menu"); };
   session.addEventListener("visibilitychange", onVisibility);
   session.addEventListener("select", wake);
   // Tapping one of the page's buttons over the camera is not a pinch at whatever lies behind it.
@@ -649,6 +730,31 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
     if (o.overlay) o.overlay.dataset.drawn = `${draws} ${triangles}`;
   }
 
+  // ---- the graphics, taken away in the middle of it ---------------------------------------------------------------
+  // A browser does that when its memory runs short, or the graphics chip was reset, and gives them back a moment later, or
+  // never. Meanwhile nobody can see a thing, so nothing may count and no bell may ring: a round waits from the last picture.
+  let dark = false, patience = 0;
+  const onDark = () => {
+    if (dark || ended) return;
+    dark = true;
+    if (screen === "round") go("menu", last);
+    stage.sound.stop();
+    voice.hush();
+    patience = window.setTimeout(close, DARK_S * 1000);
+  };
+  const onLight = () => void seen.again().then(() => {
+    if (ended) return;
+    window.clearTimeout(patience);
+    renderer.xr.setReferenceSpace(ref);          // where everything stands is measured from this one
+    table.again();
+    evening?.again();
+    sheet.again();
+    dark = false;
+    if (screen === "paused") sayPaused(w.dark); else sayAgain();
+  }).catch(close);
+  renderer.domElement.addEventListener("webglcontextlost", onDark);
+  renderer.domElement.addEventListener("webglcontextrestored", onLight);
+
   // The headset's own frames and nothing else. renderer.setAnimationLoop would also start the page's, which goes on beside a
   // headset that's plugged into a computer: everything would be worked out twice, and drawn once where there's nowhere to draw.
   renderer.xr.setAnimationLoop(frame);
@@ -661,6 +767,9 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
     if (ended) return;
     ended = true;
     window.clearTimeout(unseen);
+    window.clearTimeout(patience);
+    renderer.domElement.removeEventListener("webglcontextlost", onDark);
+    renderer.domElement.removeEventListener("webglcontextrestored", onLight);
     renderer.xr.setAnimationLoop(null);
     session.removeEventListener("visibilitychange", onVisibility);
     session.removeEventListener("select", wake);
@@ -670,18 +779,21 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
     o.overlay?.style.removeProperty("visibility");
     hitSource?.cancel();
     // Closed in the middle of a round: it still counts, as far as it got. A check doesn't, because half of one can't be laid
-    // beside a whole one.
-    const during = screen === "round" || screen === "paused", cut = during && set.check;
-    if (during && !cut) endRound(now());
+    // beside a whole one. Neither does a round that nobody could see any more: it would read as if they'd missed the rest.
+    const during = mid(), lost = during && dark, cut = during && set.check;
+    // A headset that fell asleep without a word is often closed much later: the round ends with the last picture there was.
+    if (during && !cut && !lost) endRound(now() - last > AWAY_S ? last : now());
     stage.sound.stop();
     voice.hush();
     if (trial) o.trying?.(measured(trial));
     for (const x of [table, flower, flat, slabs, over, cursors, pointing, hands, evening, sheet]) x?.dispose();
     putAway();
-    o.onEnd({ rounds, cut });
+    o.onEnd({ rounds, cut, lost });
   }
   session.addEventListener("end", cleanup);
   status();
-  return { end: close, press: (id) => { if (!echo(id, true)) press(id, true); }, ask, watched, held: phone };
+  return { end: close, press: (id) => { if (!dark && !echo(id, true)) press(id, true); }, ask, watched, held: phone };
 }
 const LIE = lying(), UP = new Vector3(0, 1, 0);
+/** Nothing is laid on their own table while it's being set down. */
+const BARE: Mood = { day: 0.24, moon: 0, clear: 0, pool: [35, 22.5, 17, 0] };

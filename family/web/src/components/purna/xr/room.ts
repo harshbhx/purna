@@ -63,7 +63,7 @@ export class Room {
   private came = -1; private real = -1; private gone = false;
   private sketched: WebGLCubeRenderTarget | null = null;
 
-  constructor(scene: Object3D, private renderer: WebGLRenderer, url: string | null) {
+  constructor(scene: Object3D, private renderer: WebGLRenderer, private url: string | null) {
     const { x, floor, top, ahead, behind } = WALLS, box = new BoxGeometry(2 * x, top - floor, ahead + behind).translate(0, (top + floor) / 2, (behind - ahead) / 2);
     this.mesh = new Mesh<BufferGeometry, RawShaderMaterial>(box, new RawShaderMaterial({
       glslVersion: GLSL3, vertexShader: VS, fragmentShader: FS, side: DoubleSide,
@@ -78,9 +78,11 @@ export class Room {
     g.setAttribute("position", new BufferAttribute(new Float32Array(9), 3));
     this.quad.mesh.frustumCulled = false;
     this.quad.scene.add(this.quad.mesh);
-    this.sketch();
-    if (url) void this.fetch(url).catch(() => {});
+    this.begin();
   }
+  private begin() { this.sketch(); if (this.url) void this.fetch(this.url).catch(() => {}); }
+  /** The graphics were taken away and are back: it comes up out of the dark once more. */
+  again() { this.jobs = []; this.came = this.real = -1; this.mesh.visible = false; this.begin(); }
   private keep<T extends { dispose: () => void }>(x: T): T { this.bin.push(x); return x; }
   /** Six sides to draw on. Smaller copies are made once, when the last of them is there. */
   private cube(size: number): WebGLCubeRenderTarget {

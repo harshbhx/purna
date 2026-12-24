@@ -1,5 +1,5 @@
-// Pointing and pressing in a headset, with stand-ins for its hands: hands that go out of sight, hands that only rest, a tap on
-// the button that lies on the table, and look and hold that never presses by accident. Which thing a ray means is the engine's
+// Pointing and pressing in a headset, with stand-ins for its hands: hands that go out of sight, hands that only rest, a weak one
+// that twitches where it lies, a tap on the button that lies on the table, and look and hold that never presses by accident. Which thing a ray means is the engine's
 // rule (tools/test/aim.test.ts).
 import { Group, Quaternion, Vector3, type XRTargetRaySpace } from "three";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -38,12 +38,17 @@ describe("with hands", () => {
   };
   /** Lets time pass, a frame at a time. */
   const pass = (s: number, round = true, each?: (k: number) => void) => { const n = Math.max(1, Math.round(s * 60)); for (let i = 1; i <= n; i++) { t += s / n; each?.(i / n); pointing.update(new Vector3(), true, round); } };
+  const pinch = (h: Hand) => { h.say("selectstart"); h.say("select"); h.say("selectend"); };
   beforeEach(() => {
     t = 100; pressed = []; down = "";
     vi.spyOn(performance, "now").mockImplementation(() => t * 1000);
     left = new Hand("left"); right = new Hand("right");
     pointing = new Pointing([left.input, right.input], new Group(), new Group(), sheet, cursors, aim);
+    // Both come up from the lap.
+    left.aim(LEFT.clone().setY(-45), LAMP); right.aim(RIGHT.clone().setY(-45), OTHER);
+    pass(0.1);
     left.aim(LEFT, LAMP); right.aim(RIGHT, OTHER);
+    pass(0.1);
   });
   afterEach(() => vi.restoreAllMocks());
 
@@ -74,11 +79,78 @@ describe("with hands", () => {
     expect(pointing.on.size).toBe(0);                                                         // the right one has come to rest too
     pass(0.2, true, (k) => right.aim(RIGHT.clone().setX(RIGHT.x + 4 * k), OTHER));
     expect([...pointing.on]).toEqual(["other"]);
-    left.say("selectstart");                                                                  // a resting hand can always press, and is the one that's at it then
-    left.say("select"); left.say("selectend");
+    pinch(right);                                                                             // the hand at work can always press, however still it was
+    pass(4);
+    pinch(right);
+    left.aim(LEFT.clone().setX(LEFT.x - 5), LAMP); pass(0.05);                                 // the other one is lifted, and then it's that one's turn
+    pinch(left);
     pass(0.05);
     expect([...pointing.on]).toEqual(["lamp"]);
-    expect(pressed).toEqual(["other R a hand", "lamp L a hand"]);
+    expect(pressed).toEqual(["other R a hand", "other R a hand", "other R a hand", "lamp L a hand"]);
+  });
+
+  it("a weak hand that lies there and twitches presses nothing, however often, and the good one goes on", () => {
+    pinch(right);
+    pass(3.2, true, (k) => right.aim(RIGHT.clone().setX(RIGHT.x + 4 * k), OTHER));
+    for (let i = 0; i < 12; i++) { pinch(left); pass(2.5); }
+    expect(pressed).toEqual(["other R a hand"]);
+    expect(pointing.pressed).toBeLessThan(101);
+    pass(0.2, true, (k) => right.aim(RIGHT.clone().setX(RIGHT.x - 4 * k), OTHER));
+    pinch(right);
+    expect(pressed).toEqual(["other R a hand", "other R a hand"]);
+  });
+  it("nor when somebody has just laid it down somewhere else, or it slides a little", () => {
+    pinch(right);
+    pass(0.4, true, (k) => left.aim(LEFT.clone().setX(LEFT.x + 9 * k), LAMP));
+    pass(1.8); pinch(left);
+    for (let i = 0; i < 8; i++) { pass(2.4, true, (k) => left.aim(LEFT.clone().setX(LEFT.x + 9 + i + k), LAMP)); pinch(left); }
+    expect(pressed).toEqual(["other R a hand"]);
+  });
+  it("one that hasn't moved since it was first seen presses nothing outside a round either, but a pinch that's meant comes again at once", () => {
+    left = new Hand("left");
+    left.aim(LEFT, LAMP);
+    pointing = new Pointing([left.input], new Group(), new Group(), sheet, cursors, aim);
+    pass(1, false);
+    pinch(left); pass(2.5, false); pinch(left); pass(2.5, false);
+    expect(pressed).toEqual([]);
+    expect(pointing.on.size, "and what it can't press it doesn't point at").toBe(0);
+    pinch(left); pass(0.7, false); pinch(left);
+    expect(pressed).toEqual(["lamp L a hand"]);
+  });
+  it("while the table is being found any pinch will do, because what counts is where they look", () => {
+    left = new Hand("left");
+    left.aim(LEFT, LAMP);
+    pointing = new Pointing([left.input], new Group(), new Group(), sheet, cursors, aim);
+    pointing.easy = true;
+    pass(1, false); pinch(left);
+    expect(pressed).toHaveLength(1);
+    pointing.easy = false;
+    pass(3, false); pinch(left);
+    expect(pressed, "which doesn't make it the hand at work").toHaveLength(1);
+  });
+  it("a hand they don't use isn't there at all, whatever it does", () => {
+    pointing.only = "R";
+    pinch(left);
+    left.aim(LEFT.clone().setX(LEFT.x - 9), LAMP); pass(0.1); pinch(left);
+    expect(pressed).toEqual([]);
+    expect([...pointing.on]).toEqual(["other"]);
+    left.tip.position.set(FINISH.x, -22, FINISH.z).multiplyScalar(0.01); pass(0.1);
+    pass(0.15, true, (k) => left.tip.position.set(FINISH.x, -22 - 7 * k, FINISH.z).multiplyScalar(0.01));
+    pass(0.2, true, (k) => left.tip.position.set(FINISH.x, -29 + 7 * k, FINISH.z).multiplyScalar(0.01));
+    expect(pressed, "nor its fingertip").toEqual([]);
+    right.space.visible = false; pass(0.1);
+    expect(pointing.any, "with the other one out of sight there's nothing to press with").toBe(false);
+    right.space.visible = true; pass(0.1); pinch(right);
+    expect(pressed).toEqual(["other R a hand"]);
+  });
+  it("the hand at work is still that after it dropped out for a moment", () => {
+    pinch(right);
+    const was = right.input.source;
+    right.space.dispatchEvent({ type: "disconnected", data: was } as never); right.input.source = null;
+    pass(1);
+    right.input.source = was; right.say("connected");
+    pass(0.1); pinch(right);
+    expect(pressed).toEqual(["other R a hand", "other R a hand"]);
   });
 
   it("when that hand lies down, the other one takes over as soon as it moves", () => {
@@ -103,7 +175,7 @@ describe("with hands", () => {
     expect(only.trigger).toBe(false);
   });
 
-  it("anywhere else both hands may point, however still they are", () => {
+  it("anywhere else both hands may point once they've been lifted, however still they are then", () => {
     pass(5, false);
     expect([...pointing.on].sort()).toEqual(["lamp", "other"]);
   });

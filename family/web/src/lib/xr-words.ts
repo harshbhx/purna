@@ -22,12 +22,12 @@ export const readIn = (...words: (string | undefined)[]): number => 1.5 + 0.6 * 
 export function xrWords(lang: Lang, names: XrWords["names"], held = false): XrWords {
   const t = PLAY[lang], x = held ? { ...XR[lang], ...XR[lang].phone } : XR[lang];
   return {
-    place: x.set, placeHow: x.setPinch, placePull: x.setPull, placeOutline: x.setOutline, placeOutlinePull: x.setOutlinePull, placeHold: x.setHold, placeRaise: x.setRaise, startHold: x.startHold, startRaise: x.startRaise,
+    place: x.set, placeHow: x.setPinch, placePull: x.setPull, placeOutline: x.setOutline, placeOutlinePull: x.setOutlinePull, placeHold: x.setHold, placeRaise: x.setRaise, startHold: x.startHold, startRaise: x.startRaise, placeDown: held ? x.setPinch : x.setDown, move: x.move, below: x.below,
     choose: x.choose, theirs: x.theirs, start: x.go,
     check: { title: t.check.h, line: sentences(t.check.lede).slice(1).join(" "), aloud: [t.check.h, t.check.lede], done: t.check.done }, miss: x.miss, left: t.left, right: t.right, names,
     whole: x.whole, broken: x.broken, tryIt: (by) => ({ pinch: x.tryPinch, trigger: x.tryPull, look: x.tryHold })[by], ok: x.ok,
     find: t.h, how: (theme, by) => HOW[by][theme === "lamps" ? 0 : 1](x),
-    bell: t.bell, bellAhead: t.bellAhead, light: t.light, paused: t.paused, on: t.on, end: x.end,
+    bell: t.bell, bellAhead: t.bellAhead, light: t.light, paused: t.paused, on: t.on, end: x.end, dark: x.dark,
     ended: t.ended, feel: t.feelH, good: x.good, tired: t.tired, dizzy: t.dizzy, stop: x.stop, stopB: x.stopB, dizzyB: t.dizzyB, rise: x.rise, riseB: x.riseB,
     result: (s) => sentenceOf(t, s), resultAloud: (s) => resultAloud(t, s), count: STRINGS[lang].ofN, again: t.again, done: x.enough, thanks: x.thanks, rest: x.rest, raise: x.raise,
     along: ALONG[lang], test: XR_TEST[lang].words,

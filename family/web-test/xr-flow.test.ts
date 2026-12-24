@@ -26,6 +26,17 @@ describe("a sitting", () => {
     expect(walk("paused", ["on"])).toBe("round");
     expect(walk("paused", ["finish"])).toBe("feel");
   });
+  it("lets the table be set down again before a round and from its pause, and goes on from there", () => {
+    expect(walk("choose", ["move"])).toBe("place");
+    expect(walk("choose", ["move", "set"])).toBe("choose");
+    const mid = { learn: false, theirs: false, mid: true };
+    expect(walk("paused", ["move"], mid)).toBe("place");
+    expect(walk("paused", ["move", "set"], mid), "the round is still waiting").toBe("paused");
+    expect(walk("paused", ["move", "set", "on"], mid)).toBe("round");
+    expect(walk("paused", ["move", "finish"], mid), "somebody who watches along ends it meanwhile").toBe("feel");
+    for (const s of ["round", "learn", "feel", "flower", "dizzy", "done"] as Screen[]) expect(after(s, "move", mid), s).toBe(s);
+    expect(after("place", "finish", { learn: false, theirs: false })).toBe("place");
+  });
   it("dizzy ends it: no flower and no other round", () => {
     expect(walk("feel", ["dizzy"])).toBe("dizzy");
     expect(walk("dizzy", ["again", "start", "on", "fine", "ok"])).toBe("dizzy");

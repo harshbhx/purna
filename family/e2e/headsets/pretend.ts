@@ -24,6 +24,9 @@ export interface Told {
   bare: boolean;
   /** What it says and does when it's asked to open: see `refuse` below. */
   refuse: "" | "first" | "extras" | "ar-lie" | "layers" | "layers-dark";
+  /** How it announces hands and controllers: with the first picture, as they come and go; as soon as it's open, before anything
+   *  can be drawn (what the standard asks for); or never. They're on its own list all the time. */
+  tells?: "first" | "early" | "never";
 }
 type V3 = [number, number, number];
 /** Something flat that's drawn in the room: a button, or the pane behind the words ("pane"). Metres. */
@@ -66,6 +69,8 @@ export interface Pretend {
   stop: (seconds: number) => void;
   recentre: (says: boolean) => void;
   close: () => Promise<void>;
+  /** The browser takes the graphics away, as it does when memory is short, or gives them back. */
+  graphics: (there: boolean) => void;
   /** What can be seen and pressed, by where it's drawn, and the pane it's on. */
   buttons: () => Button[];
   panes: () => Button[];
@@ -168,6 +173,8 @@ export function pretend(d: Told): void {
     lost.head = lost.hands = false;
     openedAt = t;
     if (head) st.hasGazeTracking = true;             // IWER keeps "gaze" for eye tracking; WebXR means the head by it
+    if (d.tells === "never") { const say = session.dispatchEvent.bind(session); session.dispatchEvent = (e: any) => (e instanceof I.XRInputSourcesChangeEvent ? true : say(e)); }
+    if (d.tells === "early") setTimeout(() => st.updateActiveInputSources(), 5);
     const lists = st.updateActiveInputSources;
     st.updateActiveInputSources = () => {
       const say = (all: [string, any][]) => { for (const [type, inputSource] of all.splice(0)) session.dispatchEvent(new I.XRInputSourceEvent(type, { frame: st.activeFrame, inputSource })); };
@@ -183,6 +190,8 @@ export function pretend(d: Told): void {
     session.addEventListener("end", () => { overlay?.removeAttribute("data-pretend-overlay"); overlay = null; press = gone = null; passing.length = head ? 1 : 0; before.length = after.length = 0; go(); });
   }
   const mode = (session: any): string => session[SES].mode;
+  // Getting the graphics ready for a headset takes a moment on a real one.
+  if (d.tells === "early") { const g = WebGL2RenderingContext.prototype as any, make = g.makeXRCompatible; g.makeXRCompatible = async function () { await new Promise((ok) => setTimeout(ok, 40)); return make?.call(this); }; }
   // The page lies over the camera's picture, full screen, the way Chrome shows it.
   if (taps || d.features.includes("dom-overlay")) {
     const style = document.createElement("style");
@@ -290,7 +299,7 @@ export function pretend(d: Told): void {
     g.bindFramebuffer(g.FRAMEBUFFER, was);
     return dark ? px.fill(0) : px;
   }
-  let kept: Uint8Array | null = null;
+  let kept: Uint8Array | null = null, taken: WEBGL_lose_context | null = null;
   /** Every slab in the room: `button` for the ones people press, or the panes behind them. */
   function slabs(button: boolean): Button[][] {
     return parts(["iO", "iSize", "iNow"]).map((mesh) => {
@@ -398,6 +407,7 @@ export function pretend(d: Told): void {
       s.dispatchEvent(Object.assign(new I.XRReferenceSpaceEvent("reset", { referenceSpace: s }), transform ? { transform } : {}));
     },
     async close() { await dev.activeSession?.end(); },
+    graphics(there) { if (there) taken?.restoreContext(); else { taken = (dev.appCanvas as HTMLCanvasElement).getContext("webgl2")!.getExtension("WEBGL_lose_context"); taken!.loseContext(); } },
     buttons: named,
     panes: () => slabs(false).flat(),
     lines() {

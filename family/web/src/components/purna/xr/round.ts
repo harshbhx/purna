@@ -25,7 +25,7 @@ export class Round {
   readonly whole: number;
   /** When it ended (seconds), or -1. */
   over = -1;
-  private ids: string[]; private items; private litAt: number[]; private cueUntil = 0; private looks = 0;
+  private ids: string[]; private items; private litAt: number[]; private cueUntil = 0; private looks = 0; private gone = false;
 
   constructor(private p: Play, readonly e: PurnaEngine, readonly set: XrSet, private from: number) {
     const { s } = p;
@@ -42,6 +42,8 @@ export class Round {
   }
 
   get found() { return this.e.litIds("near").length; }
+  /** Off the table while that's being moved, and back on it. Meanwhile the round waits. */
+  away(on: boolean) { const { s } = this.p; this.gone = on; s.table.stand("round", on ? [] : this.things); if (!on) s.table.dress(moodFor(this.set.theme, s, this.set.large)); }
   reach(each: Touch) { if (this.over < 0) for (let i = 0; i < this.items.length; i++) { const it = this.items[i]; each(this.ids[i], it.x, 1.2, it.u, it.sizeCm / 2 + 1.2); } }
 
   /** A pinch on one of them, or whatever they press with. What it was, for whoever watches along. */
@@ -91,7 +93,7 @@ export class Round {
       it.over = !!pointed?.has(this.ids[i]);
       if (calm) it.seen = toward(it.seen, going < 0 ? 1 : 0, dt / 0.35);
       else it.lift = going < 0 ? -it.size * (1 - settle((t - this.from) / 0.42)) : -(it.size + 1) * smooth(going / 0.5);
-      if (!lamps && i < GLOWS) this.p.glow(i, it, going < 0 ? Math.min(1, it.lit) * 0.5 : 0, dt);
+      if (!lamps && i < GLOWS) this.p.glow(i, it, going < 0 && !this.gone ? Math.min(1, it.lit) * 0.5 : 0, dt);
     }
     if (going < 0.6) return false;
     this.p.s.table.stand("round", []);

@@ -1,4 +1,4 @@
-// The shelf: a pane of night glass standing at the far edge of the table, with a title, a line and up to three pills. It
+// The shelf: a pane of night glass standing at the far edge of the table, with a title, a line and up to four pills. It
 // stands in the room, turned once to face the person, and stays put. What it says changes in place: the old words go, the
 // pane takes its new size, the new words come.
 import { Matrix4 } from "three";
@@ -11,7 +11,7 @@ import { Pill } from "./pill";
 import type { Sheet } from "./sheet";
 import { GLASS, type Slab, type Slabs } from "./slabs";
 
-const THICK = 1, PILLS = 3;
+const THICK = 1, PILLS = 4;
 /** How long the pane takes to come, to change, and to go (seconds). */
 const COME = 0.36, CHANGE = 0.32, GO = 0.2;
 
@@ -98,7 +98,7 @@ export class Shelf {
         p.seen = p.spec ? a : 0;
         p.step(dt);
         p.draw(this.frame, rise);
-        if (leaf !== now) return;
+        if (leaf !== now || !this.slabs.over[i]) return;          // three of them throw a shadow; a fourth is there only while somebody watches along
         const b = p.place;
         this.slabs.over[i].set(b.x, b.y + rise - h / 2 - sink, p.spec ? b.w / 2 : 0, b.h / 2);
         this.slabs.held[i].set(p.lift, b.r, p.seen, 0);

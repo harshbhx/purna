@@ -1,7 +1,7 @@
 // /xr's page around a sitting in the headset: what it offers for what the browser can open, how it deals each table and keeps
 // each round while the headset runs, and what it shows when the headset comes off. The sitting itself runs in an emulated
 // headset in e2e/xr.spec.ts.
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { useLayoutEffect } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SiteProvider } from "@/components/site/site";
@@ -10,6 +10,7 @@ import { keepSettings, USUAL } from "@/lib/play-settings";
 import { LANGS, type Lang } from "@/lib/lang";
 import { loadText } from "@/lib/site-text";
 import { spokenLines } from "@/lib/spoken";
+import { toCard } from "@/lib/session";
 import type { SessionJson } from "@/lib/types";
 import { heldInHand, mayBeHeld, modelName, onPhone, xrSupport } from "@/lib/xr-support";
 import { XR } from "@/lib/xr-text";
@@ -17,11 +18,11 @@ import { Xr } from "@/pages/Xr";
 import type { PurnaEngine } from "../../Assets/Scripts/Core/PurnaEngine";
 
 // The headset view itself needs a GPU: here it's a stand-in that remembers what the page gave it, for the tests to call.
-const headset = vi.hoisted(() => ({ given: null as null | XrOptions, fail: null as null | string, pressed: [] as string[], held: false }));
+const headset = vi.hoisted(() => ({ given: null as null | XrOptions, fail: null as null | string, failAs: "Error", pressed: [] as string[], held: false }));
 vi.mock("@/components/purna/xr", () => ({
   fetchModels: () => Promise.resolve(),
   startXr: (o: XrOptions) => {
-    if (headset.fail) return Promise.reject(new Error(headset.fail));
+    if (headset.fail) return Promise.reject(Object.assign(new Error(headset.fail), { name: headset.failAs }));
     headset.given = o;
     return Promise.resolve({ end: () => o.onEnd({ rounds: 0, cut: false }), press: (id: string) => headset.pressed.push(id), held: headset.held });
   },
@@ -66,7 +67,7 @@ function play(o: XrOptions, n: number, from: number): { e: PurnaEngine; kept: Se
 }
 const played = () => JSON.parse(sessionStorage.getItem("purna.played") ?? "[]") as SessionJson[];
 
-beforeEach(() => { localStorage.clear(); sessionStorage.clear(); headset.given = null; headset.fail = null; headset.pressed = []; headset.held = false; behind.words = null; });
+beforeEach(() => { localStorage.clear(); sessionStorage.clear(); headset.given = null; headset.fail = null; headset.failAs = "Error"; headset.pressed = []; headset.held = false; behind.words = null; });
 afterEach(() => { delete (navigator as { xr?: unknown }).xr; vi.unstubAllGlobals(); });
 
 describe("xrSupport", () => {
@@ -231,6 +232,38 @@ describe("the /xr page, before a sitting", () => {
     await waitFor(() => expect(headset.given?.mode).toBe("immersive-vr"));
   });
 
+  // Chrome answers a press on Block as if the headset couldn't do it at all, and doesn't ask a second time.
+  it("says where to allow it again when somebody pressed Block, and only where the browser had said that it can", async () => {
+    fakeXr(["immersive-ar"]);
+    headset.fail = "The specified session configuration is not supported.";
+    headset.failAs = "NotSupportedError";
+    await open();
+    fireEvent.click(await start());
+    await waitFor(() => expect(document.getElementById("xr-note")?.textContent).toContain("If somebody pressed Block, allow this page in the browser’s settings"));
+    expect(document.getElementById("xr-note")!.textContent).not.toContain("own browser");
+  });
+
+  it("in a headset whose browser can't open it, doesn't send them to a headset's browser", async () => {
+    vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Mozilla/5.0 (X11; Linux x86_64; Quest 2) AppleWebKit/537.36 (KHTML, like Gecko) OculusBrowser/9.0 Chrome/138.0.0.0 VR Safari/537.36");
+    try {
+      await open();
+      expect(await screen.findByText(/^This headset’s browser can’t open it\. Update the headset, or open this page in another browser on it\./)).toBeTruthy();
+      expect(screen.getByRole("link", { name: "Play on this screen" }).getAttribute("href")).toBe("/play");
+      expect(document.querySelector('#xr-none a[href*="oculus.com"]')).toBeNull();
+    } finally { vi.restoreAllMocks(); }
+  });
+
+  it("notices a headset that's plugged in after the page was opened", async () => {
+    const modes: string[] = [], xr = Object.assign(new EventTarget(), { isSessionSupported: (m: string) => Promise.resolve(modes.includes(m)) });
+    Object.defineProperty(navigator, "xr", { configurable: true, value: xr });
+    await open();
+    await screen.findByRole("heading", { level: 1, name: "Purna for headsets" });
+    modes.push("immersive-vr");
+    act(() => { xr.dispatchEvent(new Event("devicechange")); });
+    fireEvent.click(await start());
+    await waitFor(() => expect(headset.given?.mode).toBe("immersive-vr"));
+  });
+
   it("offers only the settings a headset can use", async () => {
     fakeXr(["immersive-ar"]);
     await open();
@@ -238,6 +271,8 @@ describe("the /xr page, before a sitting", () => {
     fireEvent.click(screen.getByRole("button", { name: "Settings" }));
     const sheet = await screen.findByRole("dialog");
     expect(within(sheet).getByText(/hold still for 1.5 seconds instead of pinching/)).toBeTruthy();
+    expect(within(sheet).getByText(/In the headset the other hand then does nothing/)).toBeTruthy();
+    expect((within(sheet).getByRole("radio", { name: "Either hand" }) as HTMLInputElement).checked).toBe(true);
     for (const id of ["check-start", "opt-practice", "opt-bisect"]) expect(document.getElementById(id), id).toBeNull();
     expect(within(sheet).queryByText(/feel what it's like/)).toBeNull();
     expect(sheet.textContent).not.toContain("six bells");
@@ -262,15 +297,16 @@ describe("the /xr page, during a sitting", () => {
     fireEvent.click(await screen.findByRole("radio", { name: "Apples" }));
     fireEvent.click(screen.getByRole("radio", { name: "Right" }));
     fireEvent.click(document.getElementById("opt-dwell")!);
+    fireEvent.click(screen.getByRole("radio", { name: "Left hand" }));
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
     fireEvent.click(await start());
     await waitFor(() => expect(headset.given).toBeTruthy());
     const o = headset.given!;
-    expect(o.set()).toMatchObject({ theme: "apples", side: "R", dwell: true, learn: true, theirs: false });
+    expect(o.set()).toMatchObject({ theme: "apples", side: "R", dwell: true, hand: "L", learn: true, theirs: false });
     expect(o.words(false)).toMatchObject({ place: "Where’s your table?", placeHow: "Look at it, then pinch.", placeHold: "Look at it and hold still.", end: "Finish", feel: "How did that feel?" });
     expect([o.words(false).how("cups", "look"), o.words(false).how("cups", "pinch"), o.words(false).how("cups", "trigger")]).toEqual([XR.en.holdOther, XR.en.pinchOther, XR.en.pullOther]);
     expect(o.words(false).find.apples).toBe("Find the whole apples.");
-    expect(o.deal(true).settings).toMatchObject({ side: "R", theme: "apples", input: "dwell", drift: false, far: false, bisect: false });
+    expect(o.deal(true).settings).toMatchObject({ side: "R", theme: "apples", hand: "L", input: "dwell", drift: false, far: false, bisect: false });
   });
 
   it("keeps on this device what's chosen inside, and shows the rule again for a new thing on the table", async () => {
@@ -318,6 +354,82 @@ describe("the /xr page, when the headset comes off", () => {
     expect(s).toMatchObject({ sessionId: kept.sessionId, comfort: "tired" });
     expect(s.lensVersion).toMatch(/-webxr$/);
     expect(Number(sessionStorage.getItem("purna.activeS"))).toBe(20);
+  });
+
+  describe("and the page was loaded again before anyone pressed Save", () => {
+    const reloaded = () => vi.spyOn(performance, "getEntriesByType").mockReturnValue([{ type: "reload" }] as unknown as PerformanceEntryList);
+    afterEach(() => vi.restoreAllMocks());
+
+    it("offers the sitting once more, the last round first", async () => {
+      const o = await enter(), a = play(o, 3, 0);
+      act(() => { o.felt("fine"); });
+      const b = play(o, 4, 100);
+      act(() => { o.felt("tired"); });
+      cleanup();                                                         // the browser drops the page, with the headset still on
+      await open();
+      await waitFor(() => expect(document.getElementById("result-h")).toBe(document.activeElement));
+      const n = b.kept.near;
+      expect(document.getElementById("result-h")!.textContent).toBe(`You found ${n.leftHits} of ${n.leftTotal} on the left and ${n.rightHits} of ${n.rightTotal} on the right.`);
+      expect(document.getElementById("save-h")).toBeTruthy();
+      expect(document.getElementById("save-also")!.textContent).toBe("The round before it is saved too.");
+      expect(played().map((s) => s.sessionId)).toEqual([b.kept.sessionId, a.kept.sessionId]);
+    });
+
+    it("asks how it felt where nobody had been asked, and keeps the answer with the round", async () => {
+      const { kept } = play(await enter(), 1, 0);
+      cleanup();
+      await open();
+      expect(await screen.findByRole("heading", { name: "How did that feel?" })).toBeTruthy();
+      fireEvent.click(document.getElementById("comfort-fine")!);
+      await waitFor(() => expect(document.getElementById("result-h")).toBeTruthy());
+      expect(played().map((s) => [s.sessionId, s.comfort])).toEqual([[kept.sessionId, "fine"]]);
+    });
+
+    it("once it has been shown, only loading the page again brings it back, and the next person who opens it starts afresh", async () => {
+      const o = await enter();
+      play(o, 3, 0);
+      act(() => { o.felt("fine"); o.onEnd({ rounds: 1, cut: false }); });
+      await waitFor(() => expect(document.getElementById("result-h")).toBeTruthy());
+      cleanup();
+      await open();
+      await start();
+      cleanup();
+      reloaded();
+      await open();
+      await waitFor(() => expect(document.getElementById("result-h")).toBeTruthy());
+      // Another sitting begins: the last one is over for good.
+      headset.given = null;
+      fireEvent.click(document.getElementById("play-again")!);
+      await waitFor(() => {                                              // straight on, or by Start while what runs in there is on its way
+        const b = document.getElementById("xr-start") as HTMLButtonElement | null;
+        if (!headset.given && b && !b.disabled) fireEvent.click(b);
+        expect(headset.given).toBeTruthy();
+      });
+      cleanup();
+      await open();
+      await start();
+    });
+
+    it("leaves out what's on the family's page already", async () => {
+      const o = await enter(), a = play(o, 3, 0);
+      act(() => { o.felt("fine"); });
+      const b = play(o, 4, 100);
+      act(() => { o.felt("fine"); });
+      cleanup();
+      localStorage.setItem("purna.familyKey", "k".repeat(40));
+      const there = [b.kept].map(toCard);
+      vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ patient: { name: "Dad" }, sessions: there, shares: [], notes: [], plan: null }), { status: 200, headers: { "content-type": "application/json" } })));
+      reloaded();
+      await open();
+      await waitFor(() => expect(document.getElementById("result-h")).toBeTruthy());
+      const n = a.kept.near;
+      expect(document.getElementById("result-h")!.textContent).toBe(`You found ${n.leftHits} of ${n.leftTotal} on the left and ${n.rightHits} of ${n.rightTotal} on the right.`);
+      cleanup();
+      there.push(toCard(a.kept));
+      await open();
+      await start();
+      expect(document.getElementById("result-h")).toBeNull();
+    });
   });
 
   it("closed before anyone was asked: the page asks, once", async () => {
@@ -418,7 +530,7 @@ describe("the /xr page, when the headset comes off", () => {
   it("plays a check from /xr?check: lamps whatever is usual, the rule again, the fixed table, then usual rounds", async () => {
     history.replaceState(null, "", "/xr?check");
     try {
-      keepSettings({ ...USUAL, practice: false, theme: "cups", side: "R" });
+      keepSettings({ ...USUAL, practice: false, theme: "cups", side: "R", hand: "R" });
       fakeXr(["immersive-ar"]);
       await open();
       expect(await screen.findByRole("heading", { level: 1, name: "Time for a check." })).toBeTruthy();
@@ -431,13 +543,29 @@ describe("the /xr page, when the headset comes off", () => {
       act(() => o.change({ learned: true }));                                          // the rule comes back at every check
       expect(o.set().learn).toBe(true);
       const { e, kept } = play(o, 3, 0);
-      expect(e.settings).toMatchObject({ check: "A", side: "R", theme: "lamps" });
+      expect(e.settings).toMatchObject({ check: "A", side: "R", theme: "lamps", hand: "R" });
       expect(e.items("near")).toHaveLength(40);
       expect(kept.settings.check).toBe("A");
       expect(o.set()).toMatchObject({ check: false, theme: "cups", learn: false });
       act(() => { o.felt("fine"); o.onEnd({ rounds: 1, cut: false }); });
       expect((await screen.findByText(/The next check can be laid beside this one\./)).id).toBe("check-before");
     } finally { history.replaceState(null, "", "/"); }
+  });
+
+  it("a round nobody could see any more isn't counted, and the page says so, beside the one before it if there was one", async () => {
+    const o = await enter();
+    act(() => { o.deal(false).start(0); o.onEnd({ rounds: 0, cut: false, lost: true }); });
+    expect((await screen.findByText(XR.en.lost)).closest("[id]")!.id).toBe("xr-note");
+    expect(played()).toHaveLength(0);
+    headset.given = null;
+    fireEvent.click(await start());
+    await waitFor(() => expect(headset.given).toBeTruthy());
+    const p = headset.given!;
+    play(p, 3, 0);
+    act(() => { p.felt("fine"); p.deal(false).start(100); p.onEnd({ rounds: 1, cut: false, lost: true }); });
+    expect((await screen.findByText(XR.en.lost)).closest("#xr-lost")).toBeTruthy();
+    expect(document.getElementById("save-h")).toBeTruthy();
+    expect(played()).toHaveLength(1);
   });
 
   it("doesn't count a check that was cut short, and says so", async () => {

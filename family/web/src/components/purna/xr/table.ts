@@ -79,6 +79,7 @@ export class Table {
   /** How brightly each thing's flame shines in the kept one, and where everything stood and how far it had risen when the light was last drawn. */
   private had = new Float32Array(MAX_ITEMS * 2); private stood = NaN; private risen = NaN; private shone = NaN; private feet = false; private stale = false;
   private painted: WebGLRenderTarget | null = null; private paintedWith = new Float32Array(8);
+  private wood: { paint: RawShaderMaterial; into: WebGLRenderTarget } | null = null;
   private shine: { into: WebGLRenderTarget; paint: RawShaderMaterial; eyes: [Vector3, Vector3] } | null = null;
   private batches = new Map<string, Batch>();
   private made: Batch[] = [];
@@ -157,7 +158,8 @@ export class Table {
       return;
     }
     const boards = this.keep(new WebGLRenderTarget(2048, 1536, { colorSpace: NoColorSpace, generateMipmaps: true, minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter, wrapS: MirroredRepeatWrapping, wrapT: MirroredRepeatWrapping, anisotropy: 8, depthBuffer: false }));
-    this.pass(this.paint("boards", BOARDS), boards);
+    this.wood = { paint: this.paint("boards", BOARDS), into: boards };
+    this.pass(this.wood.paint, boards);
     this.u.uWood.value = boards.texture;
     const eyes: [Vector3, Vector3] = [new Vector3(), new Vector3()], into = this.small(SHONE);
     this.shine = { into, eyes, paint: this.paint("shine", SHINE, {}, { uEyes: { value: eyes } }) };
@@ -231,6 +233,14 @@ export class Table {
   }
   /** Changes the light, over a moment. */
   dress(m: Mood) { this.to = m; }
+  /** The graphics were taken away and are back: what's painted once, or kept, has to be painted again. */
+  again() {
+    if (this.wood) this.pass(this.wood.paint, this.wood.into);
+    this.had.fill(0);
+    this.stood = this.risen = this.shone = NaN;
+    this.loose = false;
+    this.paintedWith.fill(NaN);
+  }
 
   private pass(material: RawShaderMaterial, into: WebGLRenderTarget) {
     const { renderer } = this, was = renderer.getRenderTarget(), xr = renderer.xr.enabled;

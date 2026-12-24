@@ -1,6 +1,7 @@
 // The way through a sitting in the headset, from one screen to the next, with nothing drawn and nothing timed here:
 //   place -> choose -> (the first time: learn) -> round -> feel -> flower -> another round, or done
-// Opening the headset's menu during a round pauses it. Feeling dizzy ends the sitting.
+// Opening the headset's menu during a round pauses it. Feeling dizzy ends the sitting. Their own table can be set down again
+// before a round and from its pause, and then it goes on from there.
 // And through a test of the headset itself, which tries one part of Purna after another:
 //   place -> see -> reach -> stand -> hear -> well -> done
 
@@ -11,7 +12,7 @@ export type Trying = "see" | "reach" | "stand" | "hear" | "well";
 
 /** What moves a sitting on: a press, or something that happened. `over`: the round ended by itself. `menu`: the headset's
  *  own menu came up. */
-export type Step = "set" | "start" | "ok" | "finish" | "over" | "menu" | "on" | "fine" | "tired" | "dizzy" | "again" | "done" | "yes" | "no" | "skip";
+export type Step = "set" | "start" | "ok" | "finish" | "over" | "menu" | "on" | "fine" | "tired" | "dizzy" | "again" | "done" | "yes" | "no" | "skip" | "move";
 
 export interface Sitting {
   /** The rule (whole or broken) hasn't been shown for what's on the table. */
@@ -20,17 +21,19 @@ export interface Sitting {
   theirs: boolean;
   /** It's the headset that's being tested, and nobody is practising. */
   trying?: boolean;
+  /** A round is waiting, paused, while its table is set down again. */
+  mid?: boolean;
 }
 
 /** The screen after `now`, or the same one when a step means nothing there. */
 export function after(now: Screen, step: Step, is: Sitting): Screen {
   const begin: Screen = is.learn ? "learn" : "round";
   const ways: Record<Screen, Partial<Record<Step, Screen>>> = {
-    place: { set: is.trying ? "see" : "choose" },
-    choose: { start: begin },
+    place: { set: is.trying ? "see" : is.mid ? "paused" : "choose", finish: is.mid ? "feel" : undefined },
+    choose: { start: begin, move: "place" },
     learn: { ok: "round" },
     round: { finish: "feel", over: "feel", menu: "paused" },
-    paused: { on: "round", finish: "feel" },
+    paused: { on: "round", finish: "feel", move: "place" },
     feel: { fine: "flower", tired: "flower", dizzy: "dizzy" },
     dizzy: { over: "done" },
     flower: { again: is.theirs ? "choose" : begin, done: "done" },

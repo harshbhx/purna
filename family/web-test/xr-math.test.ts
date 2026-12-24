@@ -1,8 +1,8 @@
 // The headset view's sums: where the table and the shelf stand, which way the head points, and what a ray meets.
-import { Matrix4, Quaternion, Vector3 } from "three";
+import { Euler, Matrix4, Quaternion, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import { meetsPanel, overPanel } from "@/components/purna/xr/aim";
-import { couldBeTable, handOf, headingOf, headYawDeg, leftBehind, placeByLook, placeInFront, placeOnSurface, shelfFrame, Stillness, tableFrame, tablePoint, wrap } from "@/lib/xr-math";
+import { couldBeTable, facingOf, handOf, headingOf, headYawDeg, leftBehind, placeByLook, placeInFront, placeOnSurface, shelfAloft, shelfFrame, Stillness, tableFrame, tablePoint, wrap } from "@/lib/xr-math";
 
 const turn = (deg: number) => new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), (deg * Math.PI) / 180);
 const close = (a: Vector3, b: Vector3) => expect(a.distanceTo(b)).toBeLessThan(1e-6);
@@ -170,6 +170,17 @@ describe("the shelf", () => {
     const eye = new Vector3(0, 120, 0), f = shelfFrame(eye, null, 12, Math.PI / 2), p = new Vector3(0, 6, 0).applyMatrix4(f).sub(eye);
     expect(p.x).toBeCloseTo(-98, 0);
     expect(p.y).toBeCloseTo(-17, 0);
+  });
+  it("in bed, hangs a metre away where they look, facing them and the right way up for them, even flat on their back", () => {
+    for (const up of [15, 35, 60, 80, 90, 97]) {
+      const q = new Quaternion().setFromEuler(new Euler((up * Math.PI) / 180, 0.6, 0, "YXZ")), axis = (x: number, y: number, z: number) => new Vector3(x, y, z).applyQuaternion(q), ahead = axis(0, 0, -1);
+      const eye = new Vector3(20, 80, 5), f = shelfAloft(eye, facingOf(q), Math.asin(ahead.y), 24), mid = new Vector3(0, 12, 0).applyMatrix4(f).sub(eye);
+      expect(mid.length(), `${up}`).toBeCloseTo(100, 5);
+      expect(degrees(mid.angleTo(ahead)), `${up}`).toBeLessThan(18);
+      expect(degrees(mid.negate().angleTo(new Vector3().setFromMatrixColumn(f, 2))), `${up}`).toBeLessThan(1);
+      expect(new Vector3().setFromMatrixColumn(f, 0).dot(axis(1, 0, 0)), `${up}`).toBeGreaterThan(0.99);
+      expect(new Vector3().setFromMatrixColumn(f, 1).dot(axis(0, 1, 0)), `${up}`).toBeGreaterThan(0.94);
+    }
   });
 });
 

@@ -48,14 +48,14 @@ const t = PLAY.en, x = XR.en, none = { title: "", line: "", aloud: [], done: "" 
 /** Starts a sitting, and goes on to the next screen by its buttons, or until it says something. */
 async function sit(mode: "immersive-ar" | "immersive-vr", preset: Preset, theme: Theme = "lamps", kind = QUEST_2, check = false) {
   wear(kind);
-  const set: XrSet = { theme, side: "L", large: false, bellVolume: "normal", dwell: false, learn: true, theirs: false, check, aloud: false };
+  const set: XrSet = { theme, side: "L", large: false, bellVolume: "normal", dwell: false, hand: "either", learn: true, theirs: false, check, aloud: false };
   let kept: SessionJson | null = null, engine: PurnaEngine | null = null;
   const { startXr } = await import("@/components/purna/xr");
   handle = await startXr({
     mode, sounds: { bell: "", light: "", tick: "" }, lang: "en", set: () => set, change: (p) => { if (p.learned) set.learn = false; }, deal: () => (engine = new PurnaEngine({ seed: 4242, preset, drift: false, far: false, side: "L", theme, hintDelayS: 60 })), keep: (e, at) => (kept = recordOf(e, at, "test", "webxr")), felt: (c: Comfort) => (kept = { ...kept!, comfort: c }), restDue: () => false, onStatus: (s) => { status = s; }, onEnd: () => {},
     words: () => ({
-      place: x.set, placeHow: x.setPinch, placePull: x.setPull, placeOutline: x.setOutline, placeOutlinePull: x.setOutlinePull, placeHold: x.setHold, placeRaise: x.setRaise, startHold: x.startHold, startRaise: x.startRaise, choose: x.choose, theirs: x.theirs, start: x.go, check: none, miss: x.miss, left: t.left, right: t.right,
-      names: { lamps: "Lamps", flowers: "Daisies", cups: "Cups", apples: "Apples", biscuits: "Biscuits" }, ended: t.ended, whole: x.whole, broken: x.broken, ok: x.ok, tryIt: () => x.tryPinch, find: t.h, how: () => x.pinch, bell: t.bell, bellAhead: t.bellAhead, light: t.light, paused: t.paused, on: t.on, end: x.end, feel: t.feelH, good: x.good, tired: t.tired, dizzy: t.dizzy, stop: x.stop, stopB: x.stopB, dizzyB: t.dizzyB,
+      place: x.set, placeHow: x.setPinch, placePull: x.setPull, placeOutline: x.setOutline, placeOutlinePull: x.setOutlinePull, placeHold: x.setHold, placeRaise: x.setRaise, startHold: x.startHold, startRaise: x.startRaise, placeDown: x.setDown, move: x.move, below: x.below, choose: x.choose, theirs: x.theirs, start: x.go, check: none, miss: x.miss, left: t.left, right: t.right,
+      names: { lamps: "Lamps", flowers: "Daisies", cups: "Cups", apples: "Apples", biscuits: "Biscuits" }, ended: t.ended, whole: x.whole, broken: x.broken, ok: x.ok, tryIt: () => x.tryPinch, find: t.h, how: () => x.pinch, bell: t.bell, bellAhead: t.bellAhead, light: t.light, paused: t.paused, on: t.on, end: x.end, dark: x.dark, feel: t.feelH, good: x.good, tired: t.tired, dizzy: t.dizzy, stop: x.stop, stopB: x.stopB, dizzyB: t.dizzyB,
       result: (s) => sentenceOf(t, s), resultAloud: (s) => resultAloud(t, s), count: STRINGS.en.ofN, again: t.again, done: x.enough, thanks: x.thanks, rest: x.rest, raise: x.raise, rise: x.rise, riseB: x.riseB, along: ALONG.en, test: {} as never,
     }),
   });

@@ -128,7 +128,7 @@ for (const d of DEVICES) test.describe(d.name, () => {
     await step("there are things to choose from, with Start over them", async () => {
       await me.says(SAYS.choose);
       await me.run(0.9);
-      expect((await me.words()).pills).toEqual(["start", "side"]);
+      expect((await me.words()).pills).toEqual(["start", "side", ...(seesRoom ? ["move"] : [])]);
       if (!phone) await me.picture("choose", (await me.shelf()).at);
       await me.picture("choose-things", await me.onTable(0, 0, 0));
     });
@@ -214,6 +214,64 @@ for (const d of DEVICES) test.describe(d.name, () => {
     expect(problems).toEqual([]);
   });
 
+  if (["quest-3", "pico-4-ultra", "spectacles", "android-phone"].includes(d.id)) test(one("their own table: never set in the air, and it can be set down again"), async ({ page }, info) => {
+    const { me, problems } = await visit(page, info, d, { settings: { practice: false } }), EARLY = phone ? "Point the phone at it, then tap." : "Look down at your table first.", TO: V3 = [0.14, TABLE, -0.72];
+    const level = async (near: V3) => { const at = await me.onTable(0, 0, 0); expect(Math.abs(at[1] - TABLE), "how far above or below their table it is (m)").toBeLessThan(near[2] < -0.7 && !d.features.includes("hit-test") ? 0.1 : 0.05); expect(Math.hypot(at[0] - near[0], at[2] - near[2]), "how far from where they looked (m)").toBeLessThan(0.15); };
+    if (!phone) await step("hands in the lap, reading the words for twenty seconds: nothing is set", async () => {
+      await page.evaluate(() => window.__xr.present("both", false));
+      await me.enter();
+      const at = (await me.shelf()).at;
+      for (let s = 0; s < 20; s++) { await me.face([at[0] + 0.01 * (s % 2), at[1], at[2]], 0.2); await me.run(0.8); }
+      expect((await me.words()).screen).toBe("place");
+      await page.evaluate(() => window.__xr.present("both", true));
+      await me.run(0.4);
+      await me.press(at);
+      expect(await me.words(), "after a press on the words").toMatchObject({ screen: "place", detail: EARLY });
+    }); else await me.enter();
+    await step("nor by a press while they look at somebody beside them", async () => {
+      for (const wait of [0.1, 1.6]) { await me.run(wait); await me.press([0.9, 1.2, -0.5]); expect(await me.words()).toMatchObject({ screen: "place", detail: EARLY }); }
+    });
+    await step("looking at their table and pressing sets it there", async () => { await toChoosing(me, d); await level(AHEAD); });
+    await step("before a round it can be set down again", async () => {
+      await me.until(SAYS.place, () => me.button("move"));
+      await me.face(TO);
+      await me.run(0.8);
+      await me.until(SAYS.choose, () => me.press(TO));
+      await level(TO);
+      await me.run(0.9);
+    });
+    await step("and from the pause of one, which waits as it was", async () => {
+      await me.until(SAYS.round, () => me.button("start"));
+      await me.run(0.7);
+      await light(me, whole[0]);
+      await page.evaluate(() => window.__xr.menu("visible-blurred"));
+      await me.run(0.3);
+      await page.evaluate(() => window.__xr.menu("visible"));
+      await me.says(SAYS.paused);
+      await me.run(0.8);
+      if (!phone) await fits(me, "on");
+      await me.until(SAYS.place, () => me.button("move"));
+      await me.run(0.4);
+      expect(await standing(me), "lamps in view while the table is moved").toEqual([]);
+      await me.face(AHEAD);
+      await me.run(0.8);
+      await me.until(SAYS.paused, () => me.press(AHEAD));
+      await level(AHEAD);
+      expect(await standing(me)).toEqual(places(items));
+      await me.run(0.8);
+      await me.button("on");
+      await me.run(0.6);
+      expect(await count(me)).toBe(1);
+      await light(me, whole[1]);
+      await me.button("finish");
+      await ended(me, info);
+      const [s] = await savedRounds(page);
+      expect(s.near.events.map((e) => e.r)).toEqual(["lit", "lit"]);
+      expect(s.rest?.pauses).toBe(1);
+    });
+    expect(problems).toEqual([]);
+  });
+
   if (d.input === "hands" || d.also === "hands") test(one("with a hand on the thing itself: closed round a lamp, and a fingertip on a button"), async ({ page }, info) => {
     const { me, problems } = await toRound(page, info, d, { use: "hands" });
     await step("fingers closed round a lamp light it", async () => { for (const it of [whole[0], whole[3], whole[5]]) await light(me, it, "take"); });
@@ -271,6 +329,43 @@ for (const d of DEVICES) test.describe(d.name, () => {
         expect(await count(me)).toBe(was + 1);
       }
       await ended(me, info, true);
+    });
+    expect(problems).toEqual([]);
+  });
+
+  if (d.id === "quest-3" || d.id === "vive-focus-vision") test(one("a weak hand that lies there, half closed, and twitches"), async ({ page }, info) => {
+    const { me, problems } = await toRound(page, info, d, { use: "hands" });
+    const twitch = async (times: number) => { for (let i = 0; i < times; i++) { await me.run(1.9); for (const down of [true, false]) { await page.evaluate((v) => window.__xr.hold("left", v), down); await me.run(0.3); } } };
+    await step("on the table's edge, toward a lamp or not: seven times its fingers touch, and nothing is pressed", async () => {
+      for (const x of [-0.18, -0.1, -0.4]) {
+        await page.evaluate((at) => window.__xr.point("left", [at, 0.762, -0.68], [-0.18, 0.84, -0.3]), x);
+        await twitch(7);
+        expect((await me.words()).detail, "what they're told").not.toMatch(/hold still/);
+      }
+      expect(await count(me)).toBe(0);
+    });
+    await step("the good hand goes on meanwhile", async () => { await light(me, whole[0]); await twitch(3); await light(me, whole[1]); });
+    await step("and the record has only what that one did", async () => {
+      await me.button("finish");
+      await ended(me, info);
+      const [s] = await savedRounds(page);
+      expect(s.near.events.map((e) => [e.r, e.hand])).toEqual([["lit", "R"], ["lit", "R"]]);
+      expect(s.settings.input).toBe("pinch");
+    });
+    expect(problems).toEqual([]);
+  });
+
+  if (points && !d.oneHanded) test(one("the hand they use is chosen in Settings, and the other one does nothing"), async ({ page }, info) => {
+    const { me, problems } = await toRound(page, info, d, { settings: { practice: false, hand: "R" } });
+    await step("the left one presses no lamp, however it's meant", async () => { await me.press(await lamp(me, whole[0]), "left"); await me.press(await lamp(me, whole[1]), "left"); expect(await count(me)).toBe(0); });
+    await step("nor a button", async () => { await me.button("finish", "left"); await me.run(0.5); expect((await me.words()).screen).toBe("round"); });
+    await step("and the right one does", async () => {
+      await light(me, whole[0]);
+      await me.button("finish");
+      await ended(me, info);
+      const [s] = await savedRounds(page);
+      expect(s.near.events.map((e) => [e.r, e.hand])).toEqual([["lit", "R"]]);
+      expect((s.settings as { hand?: string }).hand).toBe("R");
     });
     expect(problems).toEqual([]);
   });
@@ -367,6 +462,43 @@ for (const d of DEVICES) test.describe(d.name, () => {
       expect(s.durationS, "seconds of practice").toBeLessThan(40);
     });
     expect(problems).toEqual([]);
+  });
+
+  if (["quest-3", "vive-focus-vision", "android-phone"].includes(d.id)) for (const back of [true, false]) test(one(back ? "the graphics are taken away for a moment, in the middle of a round" : "the graphics are taken away, and don't come back"), async ({ page }, info) => {
+    const { me, problems } = await toRound(page, info, d), DARK = "The picture went away for a moment. The round waited.";
+    await light(me, whole[0]);
+    await step("the round waits: a minute later nothing has rung, and nothing that was pressed counts", async () => {
+      await page.evaluate(() => window.__xr.graphics(false));
+      await expect(page.locator("#xr-live")).toHaveAttribute("data-screen", "paused");
+      await me.run(5);
+      await me.press(await lamp(me, whole[1]));
+      expect(await count(me)).toBe(1);
+    });
+    if (back) {
+      await step("then it's drawn again, says what happened, and waits for somebody to go on", async () => {
+        await page.evaluate(() => window.__xr.graphics(true));
+        await expect(async () => { await me.run(0.2); expect((await me.words()).detail).toBe(DARK); }).toPass({ timeout: 10_000 });
+        await me.run(1);
+        if (!phone) { await fits(me, "on"); await me.picture("back", (await me.shelf()).at); }
+      });
+      await step("the round is where it was", async () => {
+        await me.button("on");
+        await me.run(0.9);
+        await light(me, whole[1]);
+        const at = await lamp(me, whole[1], 2), s = await me.shine([[-0.03, -0.03], [0.03, 0.03]].map(([x, y]): V3 => [at[0] + x, at[1] + y, at[2]]));
+        expect(s.light, "a lit lamp").toBeGreaterThan(0.5);
+        await me.button("finish");
+        await ended(me, info);
+        const [r] = await savedRounds(page);
+        expect(r.near.events.map((e) => e.r)).toEqual(["lit", "lit"]);
+        expect(r.durationS, "seconds of practice").toBeLessThan(15);
+      });
+    } else await step("the headset closes, the page says why, and that round isn't kept", async () => {
+      await expect(page.locator("#xr-note")).toHaveText("The picture was lost in the middle of a round, so that one isn’t counted. You can start again.", { timeout: 15_000 });
+      expect(await me.open()).toBe(false);
+      expect(await savedRounds(page)).toEqual([]);
+    });
+    expect(problems.filter((p) => !/context|CONTEXT_LOST/i.test(p))).toEqual([]);
   });
 
   test(one("losing track, for two seconds"), async ({ page }, info) => {
@@ -519,6 +651,21 @@ for (const d of DEVICES) test.describe(d.name, () => {
     expect(problems).toEqual([]);
   });
 
+  if (d.id === "quest-3" || d.id === "pico-4-ultra") for (const [name, more] of [["hands and controllers that nobody announces", { tells: "never" }], ["they were announced to a first try at drawing, which failed", { tells: "early", refuse: "layers", layers: true, pixels: [360, 300], hz: 20 }]] as [string, Partial<Told>][]) test(one(name), async ({ page }, info) => {
+    const { me, problems } = await visit(page, info, d, { settings: { practice: false }, ...more });
+    await step("they're found within a second or two, and a round can be played with them", async () => {
+      await me.enter();
+      await me.run(1.2);
+      await toChoosing(me, d);
+      await me.until(SAYS.round, () => me.button("start"));
+      expect((await me.words()).detail, "what they're told").not.toMatch(/hold still/);
+      await me.run(0.7);
+      await light(me, whole[0]);
+      if (d.also) { await me.use(d.also); await me.run(1.3); await light(me, whole[1]); }
+    });
+    expect(problems).toEqual([]);
+  });
+
   if (d.layers) test(one("its pictures go through layers"), async ({ page }, info) => {
     // The emulator's layers draw every picture for real, so they're small and few.
     const { me, problems } = await toRound(page, info, d, { layers: true, pixels: [360, 300], hz: 20 });
@@ -554,6 +701,48 @@ for (const d of DEVICES) test.describe(d.name, () => {
       await light(me, whole[0]);
       await me.button("finish");
       await ended(me, info);
+    });
+    expect(problems).toEqual([]);
+  });
+
+  if (!seesRoom && !d.turnsOnly) test(one("opened by one person and worn by another, who faces another way"), async ({ page }, info) => {
+    const { me, problems } = await visit(page, info, d, { settings: { practice: false } });
+    await step("the room turns with the table and the words, so they're in front of them", async () => {
+      await me.enter();
+      await me.says(SAYS.choose);
+      await me.run(1);
+      await page.evaluate(() => window.__xr.moveHead([0.25, 1.1, 0.2]));
+      await me.face([1.25, 1, 0.4]);
+      await me.run(2);
+      const all = [...(await me.shelf()).corners, await me.onTable(0, 0, 0)];
+      expect(await me.reaches(all), "how far out in the view the words and the table are").toBeLessThan(1);
+    });
+    await step("and they can play", async () => {
+      await me.until(SAYS.round, () => me.button("start"));
+      await me.run(0.7);
+      await light(me, whole[0]);
+    });
+    expect(problems).toEqual([]);
+  });
+
+  // A wide view, a high one and the lowest there is.
+  if (["quest-3", "vision-pro", "hololens-2"].includes(d.id)) test(one("leaning back, as in bed"), async ({ page }, info) => {
+    const { me, problems } = await visit(page, info, d, { settings: { practice: false } });
+    await step("the words come to where they look, all of them in view", async () => {
+      await me.enter();
+      await toChoosing(me, d);
+      await me.face([0.1, me.seat + 1, -1.2]);
+      await me.run(1);
+      expect(await me.reaches((await me.shelf()).corners), "not at once").toBeGreaterThan(1);
+      await me.run(3);
+      expect(await me.reaches((await me.shelf()).corners), "how far out in the view the words are").toBeLessThan(1);
+    });
+    await step("and are back over the table when they look down at it, to play", async () => {
+      await me.face(await me.onTable(0, 0, 0));
+      await me.run(4);
+      await me.until(SAYS.round, () => me.button("start"));
+      await me.run(0.7);
+      await light(me, whole[0]);
     });
     expect(problems).toEqual([]);
   });

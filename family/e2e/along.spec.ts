@@ -164,6 +164,7 @@ test("a round in a headset, watched from the chair beside it", async ({ page, br
   await page.locator("#xr-start").click();
   const says = page.locator("#xr-caption"), detail = page.locator("#xr-detail");
   await expect(says).toHaveText("Where’s your table?", { timeout: 20_000 });
+  await look(at(0, -30, -65));                                                                      // it's only set where they look down at one
   await expect(async () => { await press(at(0, -29, -65)); await expect(says).toHaveText("What’s on the table today?", { timeout: 2500 }); }).toPass({ timeout: 45_000 });
   await expect(detail).toHaveText("1 person is watching.");                                         // said inside as well
   // The emulator's picture lies over the page, so the page's own button is pressed underneath it.
