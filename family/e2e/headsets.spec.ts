@@ -674,7 +674,7 @@ for (const d of DEVICES) test.describe(d.name, () => {
     });
     expect(problems).toEqual([]);
   });
-  if (tight) for (const [lang, name] of [["es", "Spanish"], ["fr", "French"], ["pt", "Portuguese"], ["hi", "Hindi"]]) test(one(`every screen fits in ${name}`), async ({ page }, info) => {
+  if (tight) for (const [lang, name] of [["es", "Spanish"], ["fr", "French"], ["pt", "Portuguese"], ["hi", "Hindi"], ["gu", "Gujarati"]]) test(one(`every screen fits in ${name}`), async ({ page }, info) => {
     const { me, problems } = await visit(page, info, d, { path: `/xr?seed=${SEED}&lang=${lang}` });
     const next = async (screen: string, act: () => Promise<unknown>) => { for (let i = 0; i < 3 && (await me.words()).screen !== screen; i++) { await act(); await me.run(0.4); } await me.on(screen); await me.run(0.9); };
     const look = async (name: string, main?: string) => { await step(name, async () => { await me.picture(`${lang}-${name}`, (await me.shelf()).at); await fits(me, main); }); };

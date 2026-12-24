@@ -55,7 +55,7 @@ Both example pages were made with simulated players.
 
 | | | |
 |---|---|---|
-| **Phone, tablet, laptop** | Ready today | [purna.byharsh.cv/play](https://purna.byharsh.cv/play). Nothing to install, no account. In English, and in Español, Français, Português and हिन्दी for whoever picks one. |
+| **Phone, tablet, laptop** | Ready today | [purna.byharsh.cv/play](https://purna.byharsh.cv/play). Nothing to install, no account. In English, and in Español, Français, Português, हिन्दी and ગુજરાતી for whoever picks one ([every word, side by side](https://purna.byharsh.cv/words)). |
 | **Meta Quest 3 and 3S** | Coming soon | Built, and works in Meta's simulator. It opens in the headset's own browser, at [purna.byharsh.cv/xr](https://purna.byharsh.cv/xr). |
 | **Samsung Galaxy XR** | Coming soon | The same version as Quest. Not tested on one yet. |
 | **Snap SPECS** | Coming soon | The first version runs in Lens Studio's Preview. The new one, below, is tested in code and waits for its first run there. [About the Lens](docs/14-LENS.md) |

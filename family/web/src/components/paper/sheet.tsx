@@ -24,6 +24,7 @@ export const TOP: Record<Lang, Record<Theme, [find: string, leave: string]>> = {
   fr: { flowers: ["Entourez toutes les fleurs entières.", "Laissez les abîmées."], cups: ["Entourez toutes les tasses entières.", "Laissez les cassées."], apples: ["Entourez toutes les pommes entières.", "Laissez les croquées."], biscuits: ["Entourez tous les sablés entiers.", "Laissez les croqués."], lamps: ["Entourez toutes les lampes entières.", "Laissez les cassées."] },
   pt: { flowers: ["Circule todas as margaridas inteiras.", "Deixe as quebradas."], cups: ["Circule todas as xícaras inteiras.", "Deixe as quebradas."], apples: ["Circule todas as maçãs inteiras.", "Deixe as mordidas."], biscuits: ["Circule todos os biscoitos inteiros.", "Deixe os mordidos."], lamps: ["Circule todas as lamparinas inteiras.", "Deixe as quebradas."] },
   hi: { flowers: ["हर साबुत फूल पर गोला बनाइए।", "टूटे हुए छोड़ दीजिए।"], cups: ["हर साबुत कप पर गोला बनाइए।", "टूटे हुए छोड़ दीजिए।"], apples: ["हर साबुत सेब पर गोला बनाइए।", "खाए हुए छोड़ दीजिए।"], biscuits: ["हर साबुत बिस्कुट पर गोला बनाइए।", "खाए हुए छोड़ दीजिए।"], lamps: ["हर साबुत दीये पर गोला बनाइए।", "टूटे हुए छोड़ दीजिए।"] },
+  gu: { flowers: ["દરેક આખા ફૂલ ફરતે ગોળ કરો.", "તૂટેલાં રહેવા દો."], cups: ["દરેક આખા કપ ફરતે ગોળ કરો.", "તૂટેલા રહેવા દો."], apples: ["દરેક આખા સફરજન ફરતે ગોળ કરો.", "ખાધેલાં રહેવા દો."], biscuits: ["દરેક આખા બિસ્કિટ ફરતે ગોળ કરો.", "ખાધેલાં રહેવા દો."], lamps: ["દરેક આખા દીવા ફરતે ગોળ કરો.", "તૂટેલા રહેવા દો."] },
 };
 export const ORDER: Theme[] = ["flowers", "cups", "apples", "biscuits", "lamps"];
 
@@ -66,7 +67,7 @@ export const Sheet = memo(({ s, paper, side, line, lang = "en", dealt = false, c
   const edge = cx + (side === "L" ? -1 : 1) * (WIDE / 2 + 7.75);
   return (
     <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label={sheetLabel({ s, side, line, lang })} className={className} style={{ display: "block", width: "100%", height: "auto", background: "#fff", color: "#000", fontVariantNumeric: "lining-nums" }}>
-      <text x={cx} y={cy - DEEP / 2 - 6.6} textAnchor="middle" fontSize="8.8" letterSpacing={lang === "hi" ? undefined : "-.12"} lang={lang} style={DISPLAY}><tspan fontWeight="800">{find}</tspan><tspan fontWeight="500" dx="2.6">{leave}</tspan></text>
+      <text x={cx} y={cy - DEEP / 2 - 6.6} textAnchor="middle" fontSize="8.8" letterSpacing={lang === "hi" || lang === "gu" ? undefined : "-.12"} lang={lang} style={DISPLAY}><tspan fontWeight="800">{find}</tspan><tspan fontWeight="500" dx="2.6">{leave}</tspan></text>
       {line && <rect x={edge - 2.25} y={cy - DEEP / 2} width="4.5" height={DEEP} rx="2.25" fill="#ffb11a" stroke="#000" strokeWidth=".35" />}
       <g transform={`translate(${cx} ${cy})`} data-things style={{ "--ink": THIN[s.step - 1] } as React.CSSProperties}>
         {(dealt ? inTurn(items) : items).map((it, i) => <g key={it.id} data-item={it.kind} data-chip={it.chip ?? undefined} transform={`translate(${+(it.x * 10).toFixed(2)} ${+(it.u * 10).toFixed(2)})`}><g className={dealt ? "dealt" : undefined} style={dealt ? ({ "--i": i, "--from-x": `${-it.x * 10}px`, "--from-y": `${DEEP / 2 + 26 - it.u * 10}px` } as React.CSSProperties) : undefined}><Thing thing={s.thing} chip={it.chip} size={size} /></g></g>)}

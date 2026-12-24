@@ -141,6 +141,26 @@ const S: Record<Lang, T> = {
     other: "Lens Studio, Mac या Windows पर चलता है", otherLine: "इस डिवाइस पर, वही इंजन अपने ब्राउज़र में आज़माएँ।", tryBrowser: "ब्राउज़र में आज़माएँ",
     notDevice: "पूर्ण एक अभ्यास का साधन है, मेडिकल डिवाइस नहीं।",
   },
+  gu: {
+    title: "Purnaને Lens Studioમાં ખોલો", lede: "એક કમાન્ડથી Lens ડાઉનલોડ થઈને Lens Studioમાં ખૂલે છે. ચશ્માંની જરૂર નથી: Preview દબાવો, એટલે આખું સેશન ચાલે છે.",
+    detected: (os) => `લાગે છે કે તમે ${os} પર છો.`, osName: { mac: "Mac", win: "Windows", other: "બીજા ડિવાઇસ" },
+    before: "ચલાવતાં પહેલાં, તે બરાબર શું કરે છે",
+    does: (os) => [
+      <>એક નાની સ્ક્રિપ્ટ, <code>{os === "mac" ? "install.sh" : "install.ps1"}</code> (2 KB), ડાઉનલોડ કરે છે, જે તમે પહેલાં વાંચી શકો છો.</>,
+      <>આ પ્રોજેક્ટની GitHub રિલીઝમાંથી <code>Purna-Lens.zip</code> ({MB}) તમારા હોમ ફોલ્ડરના <code>Purna</code> ફોલ્ડરમાં ડાઉનલોડ કરે છે.</>,
+      os === "mac" ? <>ફક્ત એ ફોલ્ડર પરથી macOSની ડાઉનલોડની ચેતવણી હટાવે છે, જેથી Lens Studio તેને કંઈ પૂછ્યા વગર ખોલે.</> : <>ફક્ત એ ફોલ્ડરની ડાઉનલોડ થયેલી ફાઇલો અનબ્લૉક કરે છે, જેથી Lens Studio તેને કંઈ પૂછ્યા વગર ખોલે.</>,
+      <>Lens Studio શોધીને તેમાં Purna ખોલે છે. Lens Studio ન હોય, તો Snapનું મફત ડાઉનલોડનું પેજ ખોલે છે: Lens Studio Snapનું છે, અમારું નહીં. તેને ઇન્સ્ટૉલ કરો, પછી કમાન્ડ ફરી ચલાવો.</>,
+      <>ઍડમિનનો પાસવર્ડ માગતું નથી, અને <code>Purna</code> ફોલ્ડરની બહાર કંઈ બદલતું નથી.</>,
+    ],
+    readScript: "સ્ક્રિપ્ટ વાંચો",
+    run: (os) => (os === "mac" ? "Terminal ખોલો (⌘ Space દબાવીને Terminal લખો), આ પેસ્ટ કરો અને Return દબાવો:" : "PowerShell ખોલો (Start મેનુમાં PowerShell લખો), આ પેસ્ટ કરો અને Enter દબાવો:"),
+    copy: "કૉપિ કરો", copied: "કૉપિ થઈ ગયું",
+    then: "પછી Preview દબાવો", thenLine: "આખું સેશન આપમેળે ચાલે છે: જમણો ભાગ, ડાબી બાજુથી ઘંટડી, માથું ફેરવવું, રીપ્લે અને રિપોર્ટ. જાતે કરવા માટે DemoDirector પસંદ કરો અને autoRunની નિશાની કાઢી નાખો.",
+    manual: "ટર્મિનલ નથી વાપરવું?", manualLine: "પ્રોજેક્ટ જાતે ડાઉનલોડ કરો, અનઝિપ કરો, અને purna.esproj ફાઇલ Lens Studio 5.25 કે તેનાથી નવામાં ખોલો.", manualButton: "zip ડાઉનલોડ કરો",
+    sure: "તમે Purna-Lens.zip ડાઉનલોડ કરવાના છો", sureLine: `${MB}, github.com/harshbhx/purna પરથી. આ Lens Studioનો પ્રોજેક્ટ છે: TypeScript સ્ક્રિપ્ટ, 3D મૉડલ અને અવાજ. કોઈ ઍપ કે ઇન્સ્ટૉલર નથી. તમારું બ્રાઉઝર ખાતરી કરવાનું પૂછી શકે.`, sureGo: "Purna-Lens.zip ડાઉનલોડ કરો", cancel: "રહેવા દો",
+    other: "Lens Studio Mac કે Windows પર ચાલે છે", otherLine: "આ ડિવાઇસ પર, તેના બદલે તમારા બ્રાઉઝરમાં કરી જુઓ.", tryBrowser: "બ્રાઉઝરમાં કરી જુઓ",
+    notDevice: "Purna પ્રેક્ટિસનું સાધન છે, મેડિકલ ડિવાઇસ નથી.",
+  },
 };
 
 function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {

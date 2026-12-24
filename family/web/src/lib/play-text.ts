@@ -1,11 +1,7 @@
 // The words of a round (/play), in the visitor's language. Short on purpose: people who play may tire quickly, or find
 // reading hard after a stroke. The settings are for therapists and stay in English, like the therapist's page.
-import type { Lang } from "./lang";
 import { PLAY_EN } from "./words/en";
-import * as es from "./words/es";
-import * as fr from "./words/fr";
-import * as hi from "./words/hi";
-import * as pt from "./words/pt";
+import { everywhere } from "./words/everywhere";
 import type { Side, Theme } from "../../../../Assets/Scripts/Core/PurnaTypes";
 import type { SessionJson } from "./types";
 
@@ -62,4 +58,4 @@ export function sentenceOf(t: PlayText, s: SessionJson): string {
   return found === whole ? t.all : found === 0 ? t.none : t.result(n.leftHits, n.leftTotal, n.rightHits, n.rightTotal);
 }
 
-export const PLAY: Record<Lang, PlayText> = { en: PLAY_EN, es: { ...PLAY_EN, ...es.play }, fr: { ...PLAY_EN, ...fr.play }, pt: { ...PLAY_EN, ...pt.play }, hi: { ...PLAY_EN, ...hi.play } };
+export const PLAY = everywhere(PLAY_EN);

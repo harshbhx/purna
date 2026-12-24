@@ -20,8 +20,8 @@ const LEAST = 48;
 const LASTS = 320;
 /** The site's letters. Atkinson slashes its zero, which looks odd in "3 of 10", so figures come from Gabarito (styles.css). */
 const FONTS = {
-  display: `"Gabarito Variable", Mukta, "Atkinson Hyperlegible Next Variable", ui-rounded, system-ui, sans-serif`,
-  text: `"Purna Digits", "Atkinson Hyperlegible Next Variable", Mukta, system-ui, sans-serif`,
+  display: `"Gabarito Variable", Mukta, "Mukta Vaani", "Atkinson Hyperlegible Next Variable", ui-rounded, system-ui, sans-serif`,
+  text: `"Purna Digits", "Atkinson Hyperlegible Next Variable", Mukta, "Mukta Vaani", system-ui, sans-serif`,
 };
 export const fontOf = (s: { face: keyof typeof FONTS; weight: number }, px: number) => `${s.weight} ${px}px ${FONTS[s.face]}`;
 

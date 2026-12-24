@@ -1,0 +1,53 @@
+/* /words: English beside the other language, a line at a time. On a phone the other language comes first and English lies
+   under it, because that's the one to read. Lines far off the screen aren't laid out until somebody gets near them. */
+.words-page { display: grid; gap: 40px; padding-block: 24px 96px; }
+.words-nav { display: flex; gap: 8px; overflow-x: auto; margin-inline: -20px; padding: 4px 20px 12px; scrollbar-width: none; }
+.words-nav a { display: flex; align-items: center; gap: 10px; min-height: 44px; padding-inline: 18px; border-radius: 999px; background: var(--muted); color: var(--foreground); font-size: 17px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.words-nav a:hover { background: var(--petal); color: var(--foreground); }
+.words-nav a span { font-weight: 400; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+.words-nav a svg { width: 18px; height: 18px; color: var(--foreground); }
+.word-part + .word-part { margin-top: 84px; }
+.word-list { list-style: none; margin: 28px 0 0; padding: 0; border-top: 2px solid var(--border); }
+.word-row { display: grid; grid-template-columns: minmax(0, 1fr) 44px 44px; align-items: start; column-gap: 8px; row-gap: 6px; padding-block: 16px; border-bottom: 2px solid var(--border); content-visibility: auto; contain-intrinsic-size: auto 96px; }
+.word-own { grid-column: 1; grid-row: 1; padding-top: 6px; font-size: 21px; line-height: 1.5; text-wrap: pretty; overflow-wrap: anywhere; }
+.word-en { grid-column: 1; grid-row: 2; margin: 0; font-size: 17px; line-height: 1.45; color: var(--muted-foreground); text-wrap: pretty; overflow-wrap: anywhere; }
+.word-hear { grid-column: 2; grid-row: 1; }
+.word-pen { grid-column: 3; grid-row: 1; }
+.word-row:has(form) .word-en { grid-column: 1 / -1; grid-row: 1; }
+.word-row:has(form) .word-own { grid-column: 1 / -1; grid-row: 2; }
+.word-row:has(form) .word-hear { display: none; }
+.word-row.is-said { background: linear-gradient(90deg, transparent, var(--petal) 12%, var(--petal) 88%, transparent); }
+.dark .word-row.is-said { background: linear-gradient(90deg, transparent, rgb(255 177 26 / .16) 12%, rgb(255 177 26 / .16) 88%, transparent); }
+.word-row del { text-decoration-thickness: 1.5px; }
+.words-print { display: none; }
+
+@media (min-width: 768px) {
+  .word-row { grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1.2fr) 44px; column-gap: 20px; padding-block: 18px; }
+  .word-en { grid-column: 1; grid-row: 1; padding-top: 10px; }
+  .word-hear { grid-column: 2; grid-row: 1; }
+  .word-own { grid-column: 3; grid-row: 1; }
+  .word-pen { grid-column: 4; grid-row: 1; }
+  .word-row:has(form) .word-en { grid-column: 1; }
+  .word-row:has(form) .word-own { grid-column: 3 / -1; grid-row: 1; }
+}
+@media (min-width: 1100px) {
+  .words-page { grid-template-columns: 232px minmax(0, 1fr); gap: 72px; padding-block: 40px 140px; }
+  .words-nav { position: sticky; top: 104px; align-self: start; flex-direction: column; gap: 2px; margin: 0; padding: 0; overflow: visible; }
+  .words-nav a { justify-content: space-between; background: none; white-space: normal; line-height: 1.25; }
+}
+
+@media print {
+  @page words { size: A4; margin: 14mm 15mm 16mm; @bottom-right { content: counter(page) " / " counter(pages); font: 9pt "Atkinson Hyperlegible Next Variable", sans-serif; } }
+  .words-paper { page: words; }
+  .words-page { display: block; padding: 0; }
+  .words-print { display: block; margin: 0 0 7mm; font-size: 10pt; line-height: 1.45; }
+  .words-print h1 { margin: 0 0 3mm; font-size: 24pt; }
+  .word-part + .word-part { margin-top: 9mm; }
+  .word-part h2 { font-size: 16pt; }
+  .word-part h2 + p { margin-top: 1mm; font-size: 10pt; color: #000; }
+  .word-list { margin-top: 3mm; border-top: 1pt solid #000; }
+  .word-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); column-gap: 8mm; padding-block: 1.6mm; border-bottom: .5pt solid #999; break-inside: avoid; content-visibility: visible; }
+  .word-row :is(.word-hear, .word-pen) { display: none; }
+  .word-en { grid-column: 1; padding: 0; font-size: 9.5pt; line-height: 1.35; color: #000; }
+  .word-own { grid-column: 2; padding: 0; font-size: 10pt; line-height: 1.4; }
+}

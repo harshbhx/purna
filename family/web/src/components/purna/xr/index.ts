@@ -159,7 +159,7 @@ export async function startXr(o: XrOptions): Promise<XrHandle> {
 
 /** Words are drawn with the letters that have arrived: wait a moment for the right ones, but never long. */
 const letters = (lang: Lang) => Promise.race([
-  Promise.all(['760 64px "Gabarito Variable"', '520 42px "Atkinson Hyperlegible Next Variable"', '500 42px "Purna Digits"', ...(lang === "hi" ? ["600 64px Mukta"] : [])].map((f) => document.fonts?.load(f, "Aa 123").catch(() => []))),
+  Promise.all(['760 64px "Gabarito Variable"', '520 42px "Atkinson Hyperlegible Next Variable"', '500 42px "Purna Digits"', ...(lang === "hi" ? ["600 64px Mukta", "500 42px Mukta"] : lang === "gu" ? ['600 64px "Mukta Vaani"', '500 42px "Mukta Vaani"'] : [])].map((f) => document.fonts?.load(f, "Aa 123 अ અ").catch(() => []))),
   new Promise((ok) => setTimeout(ok, 1500)),
 ]);
 

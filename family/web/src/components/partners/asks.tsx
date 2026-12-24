@@ -2,7 +2,7 @@
 import { H2, Lede } from "@/components/site/parts";
 import { mailto } from "@/lib/facts";
 
-export const ASKS: { who: string; ask: string; get: string; subject: string; write: string }[] = [
+export const ASKS: { who: string; ask: string; get: string; subject: string; write: string; see?: { href: string; words: string } }[] = [
   {
     who: "A clinic to lead the first pilot", subject: "Purna: leading the first pilot", write: "Write about leading it",
     ask: "A doctor who leads and decides, a therapist for two sessions a person and a call a week, someone to do the tests, and your ethics committee.",
@@ -24,8 +24,8 @@ export const ASKS: { who: string; ask: string; get: string; subject: string; wri
     get: "What worked on your device and what didn’t, written up, with the fixes in the open.",
   },
   {
-    who: "People who speak other languages", subject: "Purna: another language", write: "Write about a language",
-    ask: "Listen to a round in Spanish, French, Portuguese or Hindi and tell us what sounds wrong. Or help us add your own.",
+    who: "People who speak other languages", subject: "Purna: another language", write: "Write about a language", see: { href: "/words", words: "Hear every line" },
+    ask: "Listen to Purna in Spanish, French, Portuguese, Hindi or Gujarati, and write better whatever sounds wrong. Or help us add your own.",
     get: "Purna in your language, free for everyone who speaks it, and thanks by name if you’d like that.",
   },
   {
@@ -50,7 +50,7 @@ export function Asks() {
             <tr key={a.who} className="align-top">
               <th scope="row" className="display text-[26px] leading-[1.14] text-balance">{a.who}</th>
               <td data-h={heads[0]}>{a.ask}</td>
-              <td data-h={heads[1]}>{a.get}<span className="mt-2.5 block font-semibold"><a href={mailto(a.subject)}>{a.write}</a></span></td>
+              <td data-h={heads[1]}>{a.get}<span className="mt-2.5 flex flex-wrap gap-x-6 gap-y-1 font-semibold">{a.see && <a href={a.see.href}>{a.see.words}</a>}<a href={mailto(a.subject)}>{a.write}</a></span></td>
             </tr>
           ))}
         </tbody>

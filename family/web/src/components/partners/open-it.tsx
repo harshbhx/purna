@@ -7,7 +7,7 @@ export const WORKS: Line[] = [
   { what: "A round", b: "Find the whole ones among the broken ones. No account, nothing to install.", do: "Play one", href: "/play" },
   { what: "The family’s page", b: "A flower and one plain sentence after every round.", do: "Open the example", href: "/family#example" },
   { what: "The therapist’s page", b: "Every search played back, and the next round to set.", do: "Open the example clinic", href: "/doctor#demo" },
-  { what: "Five languages, read aloud", b: "English, Español, Français, Português and हिन्दी. A voice says each step of a round.", do: "Pick one from the globe", href: "/" },
+  { what: "Six languages, read aloud", b: "English, Español, Français, Português, हिन्दी and ગુજરાતી. A voice says each step of a round.", do: "Pick one from the globe", href: "/" },
   { what: "No internet needed", b: "Open a round once, and from then on it works offline.", do: "Play one, then go offline", href: "/play" },
   { what: "Open code", b: "All of it, under the MIT licence.", do: "Read it on GitHub", href: REPO },
   { what: "Tests on every change", b: "The engine, the server, and the site in a real browser.", do: "See the latest runs", href: `${REPO}/actions` },

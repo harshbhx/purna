@@ -19,7 +19,7 @@ for (const scheme of ["light", "dark"] as const) {
 
     test("every public page, and the phone menu", async ({ page, isMobile }) => {
       test.setTimeout(150_000);
-      for (const path of ["/", "/for-families", "/for-therapists", "/science", "/devices", "/look", "/along", "/about", "/updates", "/brand", "/results", "/pilot", "/trust", "/partners", "/paper", "/testers", "/xr", "/family", "/nowhere"]) {
+      for (const path of ["/", "/for-families", "/for-therapists", "/science", "/devices", "/look", "/along", "/about", "/updates", "/brand", "/results", "/pilot", "/trust", "/partners", "/paper", "/testers", "/words", "/xr", "/family", "/nowhere"]) {
         await page.goto(path);
         await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
         if (path === "/science") await page.getByRole("slider").click();      // with the line test answered
@@ -140,6 +140,16 @@ for (const scheme of ["light", "dark"] as const) {
         await expect(page.locator("#reference")).toBeVisible();
         await scan(page, `example clinic: ${id}`);
       }
+    });
+
+    test("a round and the example family in Gujarati", async ({ page }) => {
+      await page.goto("/play?lang=gu");
+      await expect(page.locator("html")).toHaveAttribute("lang", "gu");
+      await expect(page.locator("#play-start")).toBeVisible();
+      await scan(page, "a round in Gujarati");
+      await page.goto("/family#example");
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await scan(page, "the example in Gujarati");
     });
 
     test("the example family in Hindi", async ({ page }) => {

@@ -118,7 +118,7 @@ export function Brand() {
         <div className="mt-16 grid gap-x-14 gap-y-12 md:grid-cols-3">
           <div><p className="display m-0 text-[clamp(38px,4vw,54px)] leading-none">Gabarito</p><p className="m-0 mt-4 max-w-[32ch] text-[18px] text-muted-foreground">Names, headlines and big numbers. Round, like the petals. By Naipe Foundry.</p></div>
           <div><p className="m-0 text-[clamp(30px,3vw,40px)] leading-[1.08] font-semibold">Atkinson Hyperlegible Next</p><p className="m-0 mt-4 max-w-[32ch] text-[18px] text-muted-foreground">Everything people read. The Braille Institute drew it for people who see less well.</p></div>
-          <div><p className="font-deva m-0 text-[clamp(38px,4vw,54px)] !leading-none font-semibold">Mukta <span lang="hi">पूर्ण</span></p><p className="m-0 mt-4 max-w-[32ch] text-[18px] text-muted-foreground">Hindi. By Ek Type. All three are free, under the SIL Open Font License.</p></div>
+          <div><p className="font-deva m-0 text-[clamp(38px,4vw,54px)] !leading-none font-semibold">Mukta <span lang="hi">पूर्ण</span></p><p className="m-0 mt-4 max-w-[32ch] text-[18px] text-muted-foreground">Hindi, and its sister Mukta Vaani for Gujarati. By Ek Type. All of them are free, under the SIL Open Font License.</p></div>
         </div>
         <div className="mt-20 grid gap-x-16 gap-y-10 lg:grid-cols-[1fr_1.5fr]">
           <div><h2 id="voice-h" className="display m-0 text-[clamp(34px,4vw,52px)]">How Purna talks</h2><Lede className="mt-5">Like a kind person who knows what they’re talking about and has no time for long words.</Lede></div>

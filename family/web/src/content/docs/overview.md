@@ -66,7 +66,7 @@ Pause at any time, and the clock stops too. Purna suggests a break after 10 minu
 
 ### Which languages does it speak?
 
-It opens in English. The public pages, a round and the family's page can also be read in Español, Français, Português and हिन्दी: choose one from the language menu. The therapist's page, the guides and these help pages are in English.
+It opens in English. The public pages, a round and the family's page can also be read in Español, Français, Português, हिन्दी and ગુજરાતી: choose one from the language menu. The therapist's page, the guides and these help pages are in English.
 
 ### What does it cost?
 

@@ -51,7 +51,7 @@ export function LanguageMenu({ up = false, wordy = false, className }: { up?: bo
       <button ref={button} type="button" aria-expanded={open} aria-controls={id} aria-label={`${wordy ? "" : `${lang.toUpperCase()}, `}${t.lang.button}: ${now.name}`} onClick={() => setOpen((o) => !o)}
         className={cn("inline-flex h-11 cursor-pointer items-center gap-2 rounded-full text-[17px] text-foreground outline-none hover:bg-foreground/8 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring", wordy ? "border-2 border-input/55 px-5" : "px-3")}>
         <Globe aria-hidden="true" className="size-[21px]" />
-        <span className={cn(!wordy && "uppercase")}>{wordy ? now.name : lang}</span>
+        <span>{wordy ? now.name : lang.toUpperCase()}</span>
       </button>
       {open && (
         <div id={id} data-menu="language" className={cn("absolute right-0 z-50 w-[300px] rounded-3xl border border-border bg-card p-3 text-foreground shadow-[0_30px_70px_-24px_rgb(23_10_38/0.45)] animate-[fade-in_140ms_ease-out]", up ? "bottom-[calc(100%+10px)]" : "top-[calc(100%+10px)]")}>

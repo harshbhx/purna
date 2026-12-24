@@ -12,22 +12,24 @@ interface Site { t: SiteText; lang: Lang; setLang: (l: Lang) => void }
 const Ctx = createContext<Site>({ t: en, lang: "en", setLang: () => {} });
 export const useSite = () => useContext(Ctx);
 
-export function SiteProvider({ first, children }: { first?: { lang: Lang; text: SiteText }; children: ReactNode }) {
+/** `learn`: fetches the words of a page that isn't a public one, before it changes its language (lib/words/learn.ts). */
+type Learn = (l: Lang) => Promise<void>;
+export function SiteProvider({ first, learn, children }: { first?: { lang: Lang; text: SiteText }; learn?: Learn; children: ReactNode }) {
   const [now, setNow] = useState(first ?? { lang: "en" as Lang, text: en });
-  useEffect(() => { if (!first && getLang() !== "en") void loadText(getLang()).then(setNow); }, [first]);
+  useEffect(() => { if (!first && getLang() !== "en") void loadText(getLang(), learn).then(setNow); }, [first, learn]);
   useEffect(() => { document.documentElement.lang = now.lang; }, [now.lang]);
-  const value = useMemo<Site>(() => ({ t: now.text, lang: now.lang, setLang: (l) => { saveLang(l); void loadText(l).then(setNow); } }), [now]);
+  const value = useMemo<Site>(() => ({ t: now.text, lang: now.lang, setLang: (l) => { saveLang(l); void loadText(l, learn).then(setNow); } }), [now, learn]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
 /** Puts a page on screen in the visitor's language. A page drawn ahead of time (src/prerender.tsx) is taken over where it
  *  stands. Anything else renders as a transition, so React works in small slices and a long page never blocks a slow phone. */
-export function mountSite(page: ReactNode): void {
+export function mountSite(page: ReactNode, learn?: Learn): void {
   keepLinkLang();
   const root = document.getElementById("root")!, lang = getLang();
-  const tree = (first?: { lang: Lang; text: SiteText }) => <StrictMode><SiteProvider first={first}><Safe>{page}</Safe></SiteProvider></StrictMode>;
+  const tree = (first?: { lang: Lang; text: SiteText }) => <StrictMode><SiteProvider first={first} learn={learn}><Safe>{page}</Safe></SiteProvider></StrictMode>;
   if (lang === "en" && root.hasChildNodes()) { startTransition(() => { hydrateRoot(root, tree()); }); return; }
-  void loadText(lang).then((first) => {
+  void loadText(lang, learn).then((first) => {
     startTransition(() => createRoot(root).render(tree(first)));
     document.documentElement.removeAttribute("data-wait");           // set by public/theme.js when the drawn page isn't in their language
   });

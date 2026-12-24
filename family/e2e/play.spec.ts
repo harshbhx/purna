@@ -454,9 +454,10 @@ test("look to light: resting the pointer on a whole one lights it without a tap"
   expect((await played(page))[0].settings.input).toBe("dwell");
 });
 
-for (const [lang, seen] of [["es", /\d de 4/], ["fr", /\d sur 4/], ["pt", /\d de 4/], ["hi", /4 में से \d/]] as const) {
+for (const [lang, seen] of [["es", /\d de 4/], ["fr", /\d sur 4/], ["pt", /\d de 4/], ["hi", /4 में से \d/], ["gu", /4માંથી \d/]] as const) {
   test(`a whole round in ${lang}, once someone has asked for it`, async ({ page }) => {
-    const problems = watchConsole(page);
+    const problems = watchConsole(page), words: string[] = [];
+    page.on("request", (r) => { const m = /\/assets\/(es|fr|pt|hi|gu)-[\w-]+\.js$/.exec(r.url()); if (m) words.push(m[1]); });
     await keepSettings(page, { view: "drawing" });
     await page.goto(`/play?lang=${lang}`);
     await expect(page.locator("html")).toHaveAttribute("lang", lang);
@@ -467,6 +468,8 @@ for (const [lang, seen] of [["es", /\d de 4/], ["fr", /\d sur 4/], ["pt", /\d de
     await finishRound(page);
     await expect(page.locator("#result-h")).toHaveText(seen);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    // The page's own words and the round's come in two files, and no other language's do.
+    expect(words).toEqual([lang, lang]);
     // And the device remembers.
     await page.goto("/play");
     await expect(page.locator("html")).toHaveAttribute("lang", lang);

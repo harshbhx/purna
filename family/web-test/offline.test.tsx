@@ -9,7 +9,7 @@ import { PLAY } from "@/lib/play-text";
 import type { SessionJson } from "@/lib/types";
 import { forgetUnsent, keepUnsent, pageToBe, readUnsent, sendUnsent, whereIs } from "@/lib/unsent";
 import demoJson from "../web/public/demo/sessions.json";
-import { named, OFFLINE_PAGES, reached } from "../scripts/offline";
+import { named, OFFLINE_PAGES, ownFiles, reached } from "../scripts/offline";
 
 const t = PLAY.en, NOW = Date.now();
 const rounds = (demoJson as unknown as SessionJson[]).slice(0, 3).map((s, i) => ({ ...s, sessionId: `off_${i}`, startedAt: new Date(NOW - (3 - i) * 3_600_000).toISOString() }));
@@ -142,7 +142,7 @@ describe("what's kept for a round (sw.js)", () => {
   const SITE = "https://purna.test";
   type Handler = (e: Record<string, unknown>) => void;
   /** The service worker, in a browser made of maps. */
-  function worker(build: string, files: string[], stores = new Map<string, Map<string, Response>>()) {
+  function worker(build: string, files: string[], stores = new Map<string, Map<string, Response>>(), own: Record<string, string[]> = {}) {
     const on: Record<string, Handler> = {}, asked: string[] = [];
     let net = (path: string): Response | Promise<Response> => new Response(`net ${path}`);
     const fetcher = async (r: string | Request) => { const path = typeof r === "string" ? r : new URL(r.url).pathname; asked.push(path); return net(path); };
@@ -158,8 +158,8 @@ describe("what's kept for a round (sw.js)", () => {
       keys: async () => [...stores.keys()], delete: async (n: string) => stores.delete(n),
     };
     const self = { location: { origin: SITE }, clients: { claim: async () => {} }, addEventListener: (k: string, f: Handler) => { on[k] = f; } };
-    const say: Record<string, string> = { __BUILD__: build, __PAGES__: JSON.stringify(OFFLINE_PAGES), __FILES__: JSON.stringify(files) };
-    new Function("self", "caches", "fetch", readFileSync("web/sw.js", "utf8").replace(/__(BUILD|PAGES|FILES)__/g, (k) => say[k]))(self, caches, fetcher);
+    const say: Record<string, string> = { __BUILD__: build, __PAGES__: JSON.stringify(OFFLINE_PAGES), __FILES__: JSON.stringify(files), __OWN__: JSON.stringify(own) };
+    new Function("self", "caches", "fetch", readFileSync("web/sw.js", "utf8").replace(/__(BUILD|PAGES|FILES|OWN)__/g, (k) => say[k]))(self, caches, fetcher);
     const wait = async (k: string, e: Record<string, unknown> = {}) => { let p: Promise<unknown> = Promise.resolve(); on[k]({ ...e, waitUntil: (x: Promise<unknown>) => { p = x; } }); await p; };
     /** What the page gets: null when the worker stays out of it. */
     const get = async (path: string, mode = "no-cors", method = "GET", origin = SITE): Promise<string | null> => {
@@ -234,6 +234,26 @@ describe("what's kept for a round (sw.js)", () => {
     expect(w.asked.filter((p) => p === "/voice/en/b.mp3")).toHaveLength(1);      // what it has isn't fetched again
     w.online(gone);
     expect(await w.get("/voice/en/c.mp3", "cors")).toBe("net /voice/en/c.mp3");
+  });
+
+  it("keeps a language's words and letters only where somebody reads it, and brings them along to the next build", async () => {
+    const stores = new Map<string, Map<string, Response>>(), one = worker("one", ["/assets/play.js"], stores, { gu: ["/assets/gu1.js", "/assets/vaani.woff2"], hi: ["/assets/hi1.js"] });
+    await one.install();
+    expect([...stores.get("purna-one")!.keys()].filter((p) => p.startsWith("/assets"))).toEqual(["/assets/play.js"]);
+    await one.learn(["/voice/gu/a.mp3"]);
+    one.online(gone);
+    expect(await one.get("/assets/gu1.js")).toBe("net /assets/gu1.js");
+    expect(await one.get("/assets/vaani.woff2")).toBe("net /assets/vaani.woff2");
+    await expect(one.get("/assets/hi1.js")).rejects.toThrow();
+    const two = worker("two", ["/assets/play.js"], stores, { gu: ["/assets/gu2.js"], hi: ["/assets/hi2.js"] });
+    await two.install();
+    expect([...stores.get("purna-two")!.keys()].filter((p) => p.startsWith("/assets"))).toEqual(["/assets/play.js", "/assets/gu2.js"]);
+  });
+
+  it("knows which files belong to one language", () => {
+    const chunk = (fileName: string, ...moduleIds: string[]) => [fileName, { type: "chunk", fileName, moduleIds }] as const;
+    const bundle = Object.fromEntries([chunk("a/gu-1.js", "/x/web/src/lib/words/gu.ts"), chunk("a/gu-2.js", "/x/web/src/lib/site-text/gu.ts"), chunk("a/i18n.js", "/x/web/src/lib/i18n.ts", "/x/web/src/lib/words/en.ts"), chunk("a/two.js", "/x/web/src/lib/words/es.ts", "/x/web/src/lib/words/fr.ts")]);
+    expect(ownFiles(bundle, [...Object.keys(bundle), "a/mukta-devanagari-400.woff2", "a/mukta-vaani-gujarati-400.woff2", "a/gabarito.woff2"])).toEqual({ gu: ["a/gu-1.js", "a/gu-2.js", "a/mukta-vaani-gujarati-400.woff2"], hi: ["a/mukta-devanagari-400.woff2"] });
   });
 
   it("lists every file a page can load, now or later, but not the camera's", () => {
