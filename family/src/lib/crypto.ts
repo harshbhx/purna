@@ -28,20 +28,31 @@ export async function sha256(text: string): Promise<string> {
   return base64url(new Uint8Array(d));
 }
 
-/** PETAL-XXXX from an unambiguous alphabet (no 0/O, 1/I/L). Rejection sampling keeps it uniform. */
+/** How many letters and numbers a code has after PETAL. Until 24 December 2026 it was four. */
+const PAIR_LENGTH = 6, PAIR_LENGTH_OLD = 4;
+
+/** What's kept for a new code: PETAL- and six from an alphabet without look-alikes (no 0/O, 1/I/L), so one of 887 million.
+ *  Rejection sampling keeps it uniform. */
 export function newPairCode(): string {
   let out = "";
-  while (out.length < 4) {
+  while (out.length < PAIR_LENGTH) {
     const [b] = randomBytes(1);
     if (b < 248) out += PAIR_ALPHABET[b % 31];
   }
   return "PETAL-" + out;
 }
 
-/** Accepts "petal-7k3p", "7K3P", "PETAL 7K3P", and the older "DIYA-7K3P"; returns the canonical form or null. */
+/** The same code the way the glasses show it and people read it out: "7K3 P9W", two threes and nothing else. With PETAL in
+ *  front it would be wider than older Spectacles show, and there'd be more to read. One of the older codes, with four, stays
+ *  as it was given out. */
+export const shownPairCode = (code: string): string => code.replace(/^PETAL-(.{3})(.{3})$/, "$1 $2");
+export const isOldPairCode = (code: string): boolean => code.length === "PETAL-".length + PAIR_LENGTH_OLD;
+
+/** Accepts "7k3 p9w", "7K3P9W", "7K3-P9W", and the ones from before, "PETAL-7K3P" and "DIYA-7K3P"; returns the form that's
+ *  kept, or null. */
 export function normalizePairCode(input: string): string | null {
-  const s = input.toUpperCase().replace(/[\s-]/g, "").replace(/^(PETAL|DIYA)/, "");
-  if (s.length !== 4) return null;
+  const s = input.toUpperCase().replace(/[\s.\-–—_]/g, "").replace(/^(PETAL|DIYA)/, "");
+  if (s.length !== PAIR_LENGTH && s.length !== PAIR_LENGTH_OLD) return null;
   for (const c of s) if (!PAIR_ALPHABET.includes(c)) return null;
   return "PETAL-" + s;
 }

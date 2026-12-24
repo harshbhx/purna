@@ -85,7 +85,7 @@ It answers in the order you'd ask.
 - **Over time.** Both sides, how the ones on the missed side were found, the hints, how it felt, the Centre of Cancellation, where they faced, and the pace. The band is their usual change. You can leave out the rounds that felt tired or dizzy.
 - **Checks.** The same kind of table every time, one under the other, with the first and the latest side by side.
 - **At home.** What the family noticed on ordinary days: food left on one side, a missed sleeve, a bumped door. It's what they saw, not a measurement.
-- **Set the next round,** and **Write to the family.** They see your note on their page, with the date.
+- **Set the next round,** and **Write to the family.** They see your note on their page, with the date. Wrote it for somebody else? **Take back my last note** takes it off their page and puts its words back in the box.
 - **Take it with you.** A note to paste into your own system, one page to print, and every number as a CSV file.
 
 [What the numbers mean](measures.md) defines each number.

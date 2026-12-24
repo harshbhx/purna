@@ -148,6 +148,36 @@ describe("a round in the browser", () => {
     expect(nextRound("auto", JSON.parse(sessionStorage.getItem("purna.played")!))).toEqual({ preset: "easy", hintDelayS: 6 });
   });
 
+  it("takes Dizzy back when it was a slip of the finger, and asks again", async () => {
+    const kept = () => (JSON.parse(sessionStorage.getItem("purna.played")!) as SessionJson[]).map((s) => s.comfort);
+    await round();
+    await finish();
+    await click("comfort-dizzy");
+    expect(kept()).toEqual(["dizzy"]);
+    fireEvent.click(screen.getByRole("button", { name: "I pressed the wrong one" }));
+    expect([stage(), document.activeElement!.id, kept()]).toEqual(["feel", "feel-h", [undefined]]);
+    await click("comfort-tired");
+    expect([stage(), kept()]).toEqual(["result", ["tired"]]);
+    expect(document.getElementById("play-again")).toBeTruthy();
+  });
+
+  it("answers the keyboard: says what's picked, whole or broken, and has the keys on the screen from the first press", async () => {
+    await round();
+    const heard = () => document.getElementById("play-picked")!.textContent!, keys = () => document.getElementById("play-keys")?.textContent;
+    const press = (key: string) => { fireEvent.keyDown(table(), { key }); return heard(); }, until = (what: RegExp) => { for (let i = 0; i < 16 && !what.test(press("ArrowDown")); i++) { /* on to the next one */ } return heard().trim(); };
+    expect([heard(), keys()]).toEqual(["", undefined]);
+    const some = Array.from({ length: 6 }, () => press("ArrowDown"));
+    for (const [i, words] of some.entries()) { expect(words.trim()).toMatch(/^(Whole|Broken on the (left|right))$/); if (i) expect(words).not.toBe(some[i - 1]); }   // never the same twice, or it isn't said
+    expect(keys()).toBe("The left and right arrow keys look around, up and down pick a lamp, Enter lights it, and P pauses.");
+    expect(until(/Whole/)).toBe("Whole");
+    expect([press("Enter").trim(), table().dataset.lit]).toEqual(["Found", "1"]);
+    expect([press("ArrowUp"), press("ArrowDown").trim()][1]).toBe("Found");
+    expect(until(/Broken/)).toMatch(/^Broken on the/);
+    expect([press("Enter").trim(), table().dataset.lit]).toEqual([expect.stringMatching(/^Broken on the/), "1"]);
+    fireEvent.pointerDown(table());
+    expect(keys()).toBeUndefined();                                                    // a finger or the mouse again
+  });
+
   it("pauses from the button or the keyboard, and lights nothing while paused", async () => {
     await round();
     await click("play-pause");
@@ -170,14 +200,13 @@ describe("a round in the browser", () => {
     expect(paused().textContent).toContain("Find the whole cups. Leave the rest.");
   });
 
-  it("puts another round first after the sentence, with the five things to choose from, and keeps what was played on the table", async () => {
+  it("asks to keep it right after the sentence, then offers another round with the five things to choose from, and keeps what was played on the table", async () => {
     await round();
     fireEvent.click(within(table()).getAllByRole("button", { name: "Whole" })[0]);
-    await click("play-end");
-    await act(async () => { vi.advanceTimersByTime(300); });
+    await finish();
     await click("comfort-fine");
     const order = [...document.querySelectorAll("#result-h, #play-again, #play-things, #save, #play-share")].map((e) => e.id);
-    expect(order).toEqual(["result-h", "play-again", "play-things", "save", "play-share"]);
+    expect(order).toEqual(["result-h", "save", "play-again", "play-things", "play-share"]);
     expect(document.getElementById("petals-say")!.textContent).toBe("A petal for each one found. The dashed ones are still waiting.");
     fireEvent.click(within(document.getElementById("play-things")!).getByRole("radio", { name: "Teacups" }));
     expect(table().dataset.theme).toBe("lamps");
@@ -347,6 +376,71 @@ describe("a round in the browser", () => {
   });
 });
 
+describe("a round that somebody watches", () => {
+  /** The line to the room, with the room played by the test. */
+  class Line {
+    static last: Line;
+    readyState = 1; sent: string[] = []; onopen?: () => void; onmessage?: (e: { data: string }) => void;
+    constructor() { Line.last = this; }
+    send(t: string) { this.sent.push(t); }
+    close() { this.readyState = 3; }
+    says(m: unknown) { return act(async () => { this.onmessage?.({ data: JSON.stringify(m) }); }); }
+  }
+  const asks = (ask: string) => Line.last.says({ k: "ask", ask });
+  beforeEach(() => {
+    sessionStorage.clear();
+    localStorage.clear();
+    setReducedMotion(true);
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"] });
+    vi.stubGlobal("requestAnimationFrame", () => 0);
+    vi.stubGlobal("cancelAnimationFrame", () => {});
+    vi.stubGlobal("WebSocket", Line);
+    vi.stubGlobal("fetch", async () => Response.json({ room: "KMPRTW", key: "k".repeat(43), until: "" }, { status: 201 }));
+  });
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.restoreAllMocks(); setReducedMotion(false); history.replaceState(null, "", "/"); });
+  /** Shares the first screen, then starts; somebody watches from the first moment. */
+  async function shared(at = "/play") {
+    history.replaceState(null, "", at);
+    keepSettings({ ...USUAL, practice: false });
+    render(<SiteProvider><Play /></SiteProvider>);
+    await click("along-open");
+    await Line.last.says({ k: "here", n: 1, fresh: true });
+    await act(async () => { fireEvent.keyDown(document.getElementById("along-card")!, { key: "Escape" }); });
+    await click("play-start");
+    await act(async () => { vi.advanceTimersByTime(100); });
+  }
+
+  it("isn't ended by them in the middle, only from a pause", async () => {
+    await shared();
+    expect(stage()).toBe("task");
+    for (let i = 0; i < 3; i++) await asks("finish");
+    expect([stage(), document.getElementById("play-paused")]).toEqual(["task", null]);
+    await asks("pause");
+    expect(document.getElementById("play-resume")).toBeTruthy();
+    await asks("go");
+    await asks("finish");
+    expect(document.getElementById("play-resume")).toBeNull();
+    expect(says()).not.toContain("finished the round");
+    await asks("pause");
+    await asks("finish");
+    expect(says()).toContain("Whoever is watching finished the round.");
+    await act(async () => { vi.advanceTimersByTime(4000); });
+    expect(stage()).toBe("feel");
+  });
+  it("and a check is never ended by them, paused or not", async () => {
+    await shared("/play?check");
+    if (stage() === "practice") { await act(async () => { fireEvent.click(within(table()).getByRole("button", { name: "Whole" })); }); await act(async () => { vi.advanceTimersByTime(2000); }); }
+    expect(within(table()).getAllByRole("button")).toHaveLength(40);
+    await asks("finish");
+    await asks("pause");
+    await asks("finish");
+    expect(stage()).toBe("task");
+    expect(document.getElementById("play-resume")).toBeTruthy();
+    await asks("go");
+    expect(document.getElementById("play-resume")).toBeNull();
+  });
+});
+
 describe("the settings", () => {
   beforeEach(() => localStorage.clear());
 
@@ -489,12 +583,16 @@ describe("Save", () => {
   it("sends nothing until it's pressed, then makes a family page from a name alone", async () => {
     let sent: any = null;
     const calls = server((path, body) => {
-      if (path === "/sessions") { sent = body; return answer(201, { pairCode: "PETAL-7K3P" }); }
-      expect(body).toEqual({ code: "PETAL-7K3P", name: "Nani" });
+      if (path === "/sessions") { sent = body; return answer(201, { pairCode: "7K3 P9W" }); }
+      expect(body).toEqual({ code: "7K3 P9W", name: "Nani" });
       return answer(200, { familyKey: KEY, patient: { name: "Nani" } });
     });
     render(<SaveCard session={demo[0]} t={PLAY.en} />);
     expect(calls).toEqual([]);
+    // Before anything is sent it says where it goes, and on what condition. Reading more doesn't lose the round.
+    expect(document.getElementById("save-goes")!.textContent).toBe("It goes to Purna’s server, maybe in another country. Save it only if whoever played agrees. Privacy");
+    const more = screen.getByRole("link", { name: "Privacy" });
+    expect([more.getAttribute("href"), more.getAttribute("target")]).toEqual(["/docs/privacy", "_blank"]);
     fireEvent.change(screen.getByLabelText(PLAY.en.saveName), { target: { value: " Nani " } });
     fireEvent.submit(document.querySelector("#save form")!);
     await screen.findByText(PLAY.en.saved("Nani"));
@@ -512,7 +610,9 @@ describe("Save", () => {
       return path === "/me" ? answer(200, { patient: { name: "Nani" }, sessions: [], notes: [], shares: [] }) : answer(201, { sessionId: demo[0].sessionId });
     });
     render(<SaveCard session={demo[0]} t={PLAY.en} />);
-    fireEvent.click(await screen.findByRole("button", { name: PLAY.en.saveTo("Nani") }));
+    const save = await screen.findByRole("button", { name: PLAY.en.saveTo("Nani") });
+    expect(document.getElementById("save-goes")).toBeTruthy();      // this one is sent as well
+    fireEvent.click(save);
     await screen.findByText(PLAY.en.saved("Nani"));
     expect(calls).toEqual(["GET /me", "POST /me/import"]);
   });

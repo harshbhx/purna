@@ -41,7 +41,7 @@ export const GLOSSARY: GlossaryTerm[] = [
   { slug: "diya", name: "Diya", aliases: ["Diya", "diyas"],
     short: "A small clay oil lamp, lit in many South Asian homes. The clay lamps on Purna’s table are diyas." },
   { slug: "pairing-code", name: "Pairing code", aliases: ["pairing code", "code on the glasses"],
-    short: "The short code, like PETAL-7K3P, that glasses or a headset show the first time they send a round, so the family can link them to their page." },
+    short: "The short code, like 7K3 P9W, that glasses or a headset show the first time they send a round, so the family can link them to their page." },
   { slug: "doctor-link", name: "Therapist’s link", aliases: ["Doctor link", "therapist's link", "therapist’s link"],
     short: "A link the family makes for the therapist or doctor, to read the rounds, leave notes and choose the next one. The family chooses how long it works, from a week to three months." },
   { slug: "egocentric-asymmetry", name: "Egocentric asymmetry", aliases: ["Egocentric asymmetry"],

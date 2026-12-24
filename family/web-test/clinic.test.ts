@@ -46,7 +46,7 @@ describe("the list of people", () => {
     expect(keyIn(`Hi, here is his page: https://purna.tech/doctor#t=${KEY1} thank you`)).toBe(KEY1);
     expect(keyIn(`  ${KEY1}\n`)).toBe(KEY1);
     expect(keyIn("https://purna.byharsh.cv/doctor")).toBeNull();
-    expect(keyIn("PETAL-7K3P")).toBeNull();
+    expect(keyIn("7K3 P9W")).toBeNull();
   });
 
   it("forgets everyone when the list is empty, and survives broken or blocked storage", () => {

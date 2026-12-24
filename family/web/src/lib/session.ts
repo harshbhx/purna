@@ -7,15 +7,17 @@ import { foundAlone, playedWith, type PlayedOn } from "../../../src/lib/round";
 import { NEAR_FIELD } from "../../../../Assets/Scripts/Core/PurnaTypes";
 import { findsAfterHint, foundBeforeHint } from "../../../../Assets/Scripts/Core/Report";
 
-/** Rounds played on /play or /xr in this tab (newest first, up to 9), for /doctor#played. */
+/** Rounds played on /play or /xr in this tab, newest first: 9 for /doctor#played, and any older one that isn't saved yet. */
 export const PLAYED_KEY = "purna.played";
+/** Which of them are on a page by now, or wait on this device to go there (lib/unsent). */
+const SAVED_KEY = "purna.saved";
 
 /** Keeps a played round for the therapist view; `replaceFirst` swaps in an updated copy of the newest one. */
 export function savePlayed(s: SessionJson, replaceFirst: boolean): void {
   try {
     const prev = JSON.parse(sessionStorage.getItem(PLAYED_KEY) || "[]") as SessionJson[];
-    const rest = replaceFirst && prev[0]?.sessionId === s.sessionId ? prev.slice(1) : prev;
-    sessionStorage.setItem(PLAYED_KEY, JSON.stringify([s, ...rest].slice(0, 9)));
+    const rest = replaceFirst && prev[0]?.sessionId === s.sessionId ? prev.slice(1) : prev, saved = readSaved();
+    sessionStorage.setItem(PLAYED_KEY, JSON.stringify([s, ...rest].filter((r, i) => i < 9 || !saved.includes(r.sessionId))));
   } catch { /* private mode */ }
 }
 
@@ -34,6 +36,29 @@ export const playedOnWords = (s: SessionJson): string =>
 /** The rounds played in this tab, newest first. */
 export function readPlayed(): SessionJson[] {
   try { return JSON.parse(sessionStorage.getItem(PLAYED_KEY) || "[]") as SessionJson[]; } catch { return []; }
+}
+
+const readSaved = (): string[] => { try { return JSON.parse(sessionStorage.getItem(SAVED_KEY) || "[]") as string[]; } catch { return []; } };
+/** Notes that these are saved, or that they aren't after all. */
+export function markSaved(ids: string[], saved = true): void {
+  try { sessionStorage.setItem(SAVED_KEY, JSON.stringify([...readSaved().filter((id) => !ids.includes(id)), ...(saved ? ids : [])])); } catch { /* private mode */ }
+}
+/** The newest round again, without how it felt: that was a slip of the finger. */
+export function unfelt({ comfort: _, ...s }: SessionJson): SessionJson {
+  savePlayed(s, true);
+  return s;
+}
+/** Takes these out of the tab: somebody else only tried it, so they aren't their rounds, and the level doesn't go by them either. */
+export function forgetPlayed(ids: string[]): void {
+  try { sessionStorage.setItem(PLAYED_KEY, JSON.stringify(readPlayed().filter((s) => !ids.includes(s.sessionId)))); } catch { /* private mode */ }
+}
+/** Whether there's anything to keep. With nothing found, and stopped by themselves, there isn't, except on a page they already
+ *  have (`known`), where a therapist may want to know. */
+export const worthKeeping = (s: SessionJson, known: boolean): boolean => known || s.near.leftHits + s.near.rightHits > 0 || s.near.endedBy !== "finish";
+/** The rounds of this tab that nobody has saved yet, newest first. */
+export function unsaved(known: boolean): SessionJson[] {
+  const saved = readSaved();
+  return readPlayed().filter((s) => !saved.includes(s.sessionId) && worthKeeping(s, known));
 }
 
 /**

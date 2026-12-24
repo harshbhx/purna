@@ -1,18 +1,18 @@
 // One round, opened: the whole screen on a phone or a tablet, a wide sheet on a desktop. The flower and the sentence come first, then the
 // search played back on its table, four plain facts, and every number for the therapist folded away.
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { ChevronDown, ChevronLeft, ChevronRight, Play, Send, X } from "lucide-react";
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { ChevronDown, ChevronLeft, ChevronRight, Play, Send, Trash2, X } from "lucide-react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { RoundFlower } from "@/components/brand/round-flower";
 import { SearchOnTable } from "@/components/purna/table/search-on-table";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
 import { flowerFrom, flowerOf } from "@/lib/flower";
 import { fmtDate, fmtWhen } from "@/lib/format";
 import { foundWords, roundLines, useLang, useT } from "@/lib/i18n";
-import { therapistRows } from "@/lib/session";
+import { forgetPlayed, therapistRows } from "@/lib/session";
 import { shareFlower } from "@/lib/share-flower";
 import type { SessionCard, SessionJson } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -34,8 +34,35 @@ export function useRound(id: string | null): { session: SessionJson | null; fail
   return { session: have, failed: !!id && failed === id, again: () => setFailed(null) };
 }
 
-export function RoundSheet({ c, earlier, later, onGo, onClose, onClosed }: { c: SessionCard; earlier?: string; later?: string; onGo: (id: string) => void; onClose: () => void; /** The sheet has gone: give the focus back. */ onClosed: () => void }) {
-  const t = useT(), lang = useLang(), r = t.round, { me } = useApp(), calm = useReducedMotion();
+/** Takes one round off the page: somebody else only tried it, or the family doesn't want it there. Quiet, at the foot, and asked
+ *  about once more, because it goes for everyone and doesn't come back. */
+function DeleteRound({ id, onGone }: { id: string; onGone: () => void }) {
+  const t = useT(), r = t.round, { familyKey, full } = useApp(), [is, setIs] = useState<"" | "asked" | "going" | "failed">(""), was = useRef(is);
+  useEffect(() => { if (!is !== !was.current) document.getElementById(is ? "drop-b" : "drop-ask")?.focus(); was.current = is; }, [is]);
+  async function go() {
+    setIs("going");
+    try { await api(`/me/sessions/${id}`, { method: "DELETE", auth: familyKey }); } catch (e) {
+      if (!(e instanceof ApiError && e.status === 404)) { setIs("failed"); return; }              // 404: somebody else was quicker
+    }
+    full.delete(id);
+    forgetPlayed([id]);
+    onGone();
+  }
+  if (!is) return <Button id="drop-ask" size="lg" variant="ghost" className="-ml-3 self-start text-muted-foreground" onClick={() => setIs("asked")}><Trash2 />{r.drop}</Button>;
+  return (
+    <div role="group" aria-label={r.drop} className="flex flex-col items-start gap-4 rounded-[22px] bg-surface p-5">
+      <p id="drop-b" tabIndex={-1} className="m-0 text-[18px] leading-normal outline-none">{r.dropB}</p>
+      <div className="flex flex-wrap gap-3">
+        <Button id="drop-go" size="lg" variant="destructive" disabled={is === "going"} onClick={() => void go()}><Trash2 />{r.drop}</Button>
+        <Button size="lg" variant="outline" disabled={is === "going"} onClick={() => setIs("")}>{t.cancel}</Button>
+      </div>
+      {is === "failed" && <p role="alert" className="m-0 text-[17px] font-semibold text-danger">{r.dropNo}</p>}
+    </div>
+  );
+}
+
+export function RoundSheet({ c, earlier, later, onGo, onClose, onClosed, onGone }: { c: SessionCard; earlier?: string; later?: string; onGo: (id: string) => void; onClose: () => void; /** The sheet has gone: give the focus back. */ onClosed: () => void; /** The round isn't on the page any more. */ onGone: () => void }) {
+  const t = useT(), lang = useLang(), r = t.round, { me, demo } = useApp(), calm = useReducedMotion();
   const { session, failed, again } = useRound(c.id), [plays, setPlays] = useState(0), [saved, setSaved] = useState(false);
   useEffect(() => { setPlays(0); setSaved(false); document.getElementById("round-scroll")?.scrollTo?.({ top: 0 }); }, [c.id]);
   // Until the search itself is here, its petals are only outlines: which ones were found isn't known yet.
@@ -106,6 +133,7 @@ export function RoundSheet({ c, earlier, later, onGo, onClose, onClosed }: { c: 
                 </>
               )}
               <p className="m-0 text-[17px] text-muted-foreground">{t.notDiagnosis}</p>
+              {!demo && <DeleteRound key={c.id} id={c.id} onGone={onGone} />}
             </div>
           </div>
           <DialogPrimitive.Close aria-label={t.close} className="absolute top-4 right-4 grid size-12 cursor-pointer place-items-center rounded-full bg-white/14 text-white outline-none backdrop-blur hover:bg-white/24 focus-visible:outline-3 focus-visible:outline-ring lg:top-5 lg:right-6 lg:bg-muted lg:text-foreground lg:backdrop-blur-none lg:hover:bg-dusk-deep dark:lg:hover:bg-night-raised"><X aria-hidden="true" className="size-6" /></DialogPrimitive.Close>

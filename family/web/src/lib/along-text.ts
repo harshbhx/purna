@@ -22,6 +22,8 @@ export interface AlongText {
 
   /** On the page that watches: before there are letters. */
   enterH: string; enterB: string; field: string; watch: string;
+  /** Too few of them: whoever read them out may have missed the ones on one side. */
+  short: string;
   /** Watching isn't being there: nobody can be caught from another town. */
   beside: string;
   /** Where the line stands, when it isn't simply open. */

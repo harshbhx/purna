@@ -2,7 +2,7 @@
 // to be a real button (a screen reader, a switch). Only the part you're facing can be reached, as on the live table.
 import { TableItem } from "@/components/purna/table-items";
 import type { FeelLevel } from "@/lib/feel-neglect";
-import type { PlayText } from "@/lib/play-text";
+import { nameOfItem, type PlayText } from "@/lib/play-text";
 import type { Item, Side, Theme } from "../../../../../../Assets/Scripts/Core/PurnaTypes";
 import { VIEW_CM } from "./camera";
 
@@ -43,7 +43,7 @@ export function Drawing({ t, items, lit, theme, side, large, neglect, cx, cue, b
           const drawn = <TableItem it={{ ...it, scale: it.sizeCm / 6 }} lit={on} theme={theme} />;
           return (
             <g key={it.id} role="button" tabIndex={near ? 0 : -1} className="diya-btn"
-              aria-label={it.kind === "whole" ? (on ? t.done : t.whole) : t.broken(it.chip === "R" ? "R" : "L")} aria-pressed={it.kind === "whole" ? on : undefined}
+              aria-label={nameOfItem(t, it, on)} aria-pressed={it.kind === "whole" ? on : undefined}
               onClick={() => onPick(it)}
               onPointerEnter={onHover ? () => onHover(it.id) : undefined} onPointerLeave={onHover ? () => onHover(null) : undefined}
               onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); onPick(it); } }}>

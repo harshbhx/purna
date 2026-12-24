@@ -48,7 +48,7 @@ Most trouble with Purna has a short answer, and it's probably here. If it isn't,
 
 **I want it on another phone.** Open **Family** on the phone that has it, show the invite, and scan the code with the other one.
 
-**Nobody has the invite any more.** Then we can't open the page either, because we never had the key: only a fingerprint of it. Look for the invite in old messages first. If it's really gone, start a new page. [Write to us](mailto:harshbhx@gmail.com) if you'd like the old one deleted, and tell us the name on it and the day of a round or two, so we can be sure which one is yours.
+**Nobody has the invite any more.** Then we can't open the page either, because we never had the key: only a fingerprint of it. Look for the invite in old messages first. If it's really gone, start a new page. If you'd like the old one deleted, [write to us](mailto:harshbhx@gmail.com?subject=Privacy) with the name on it, and the day and the time of two rounds, as closely as you remember. We can't tell who's asking, so we never send anybody a copy or an invite. And we wait 14 days before we delete it: if somebody plays a round on it meanwhile, it stays.
 
 **"This device already has a page."** You opened an invite on a device that has another page. Nothing has changed yet: keep the page that's here, or open the other one. A device opens one page at a time, so to come back to the first you need its invite.
 
@@ -56,7 +56,9 @@ Most trouble with Purna has a short answer, and it's probably here. If it isn't,
 
 **"Your page didn't open."** Purna turned down the key this device has. That can be our mistake, so nothing on the device is deleted. Try again in a few minutes. If somebody in the family pressed **Delete everything**, press **Forget this page**.
 
-**A round is missing.** Only rounds you saved are on the page. The one you just played is still in its tab, if you haven't closed it.
+**A round is missing.** Only rounds you saved are on the page. The others are still in the tab they were played in, if you haven't closed it: open [/play](/play) there, press **See how it went**, and save them.
+
+**A round is there that wasn't theirs.** A grandchild had a go, or you tried it yourself. Open that round, go to the bottom and press **Delete this round**. When Purna asks whose round it was, before it saves one, **No, I was trying it** keeps it off the page.
 
 ## The therapist's link
 
@@ -66,7 +68,7 @@ Most trouble with Purna has a short answer, and it's probably here. If it isn't,
 
 ## A code from the glasses
 
-Codes look like `PETAL-7K3P`, last 72 hours and work once. "Already paired" means those glasses belong to a family's page already: ask that family for the invite. For a new code, send another round from the glasses. More in [Setting up the glasses](setup.md).
+Codes look like `7K3 P9W`, last 72 hours and work once. "Already paired" means those glasses belong to a family's page already: ask that family for the invite. "Too many wrong codes are coming in" means that somebody is trying out codes that aren't theirs, so nobody's goes in for an hour. Yours still works after that. For a new code, send another round from the glasses. More in [Setting up the glasses](setup.md).
 
 ## Still stuck?
 

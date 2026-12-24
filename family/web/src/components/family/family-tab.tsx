@@ -17,6 +17,7 @@ import { foundWords, locale, presetName, useLang, useT } from "@/lib/i18n";
 import { useInstall } from "@/lib/install";
 import { diary, everyRound, everything, fileName, saveFile } from "@/lib/my-data";
 import { applyTheme, useResolvedTheme, type Theme } from "@/lib/theme";
+import type { Me, NoticedDay } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useApp } from "./app";
 import { Block, BlockH, Small } from "./block";
@@ -136,34 +137,36 @@ function HomeScreen() {
   );
 }
 
-/** Every detail of the page as one file. It opens again as a page on one device (/family, "Open a copy"). */
+/** The whole page as one file, also what's too old to be listed on it. Every detail (JSON) opens again as a page on one device
+ *  (/family, "Open a copy"). */
 function useCopy() {
-  const t = useT().family, { me, noticed, familyKey, full } = useApp();
+  const t = useT().family, { noticed, familyKey, full } = useApp();
   const [said, setSaid] = useState<Msg>(null), [busy, setBusy] = useState(false);
-  const take = async () => {
+  const whole = async (save: (all: Me, days: NoticedDay[]) => Promise<void> | void) => {
     setBusy(true);
     try {
-      const rounds = await everyRound(me, full, familyKey, (n) => setSaid({ kind: "success", text: t.getting(n, me.sessions.length) }));
-      saveFile(fileName(me.patient.name, ".json"), "application/json", everything(me, noticed.days, rounds));
+      const all = await api<Me>("/me/all", { auth: familyKey });
+      await save(all, noticed.ever(all.noticed));
       setSaid({ kind: "success", text: t.got });
     } catch (e) { setSaid({ kind: "danger", text: (e as Error).message }); } finally { setBusy(false); }
   };
-  return { said, setSaid, busy, take };
+  const take = () => whole(async (all, days) => {
+    const rounds = await everyRound(all, full, familyKey, (n) => setSaid({ kind: "success", text: t.getting(n, all.sessions.length) }));
+    saveFile(fileName(all.patient.name, ".json"), "application/json", everything(all, days, rounds));
+  });
+  return { said, busy, whole, take };
 }
 
 function YourData() {
-  const words = useT(), t = words.family, lang = useLang(), { me, noticed, own } = useApp(), { said, setSaid, busy, take } = useCopy();
-  const csv = () => {
-    saveFile(fileName(me.patient.name, ".csv"), "text/csv;charset=utf-8", diary(me, noticed.days, {
-      ...t.diary, kind: (k) => (k === "none" ? words.noticed.none.today : words.noticed.kinds[k]), level: (p) => presetName(p, lang), felt: words.felt, found: (c) => foundWords(c, lang),
-    }));
-    setSaid({ kind: "success", text: t.got });
-  };
+  const words = useT(), t = words.family, lang = useLang(), { own } = useApp(), { said, busy, whole, take } = useCopy();
+  const csv = () => whole((all, days) => saveFile(fileName(all.patient.name, ".csv"), "text/csv;charset=utf-8", diary(all, days, {
+    ...t.diary, kind: (k) => (k === "none" ? words.noticed.none.today : words.noticed.kinds[k]), level: (p) => presetName(p, lang), felt: words.felt, found: (c) => foundWords(c, lang),
+  })));
   return (
     <Block id="data" className="gap-6 lg:col-span-6">
       <div><BlockH id="data">{t.dataH}</BlockH><Small className="mt-2.5 text-[18px]">{t.dataB}</Small></div>
       <div className="flex flex-wrap gap-3">
-        <Button size="lg" variant="outline" onClick={csv}><Download />{t.csv}</Button>
+        <Button size="lg" variant="outline" disabled={busy} onClick={() => void csv()}><Download />{t.csv}</Button>
         {/* A page that's only here has its copy at the top. */}
         {!own && <Button size="lg" variant="outline" disabled={busy} onClick={() => void take()}><Download />{t.json}</Button>}
       </div>

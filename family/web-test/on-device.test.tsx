@@ -10,6 +10,7 @@ import { answer, openCopy, startOwn } from "@/lib/on-device";
 import { HERE, ownName, PAGE } from "@/lib/own";
 import { PLAY } from "@/lib/play-text";
 import { toCard } from "@/lib/session";
+import { LISTED } from "../src/lib/round";
 import type { DoctorData, Me, Plan, SessionJson } from "@/lib/types";
 import { Doctor } from "@/pages/Doctor";
 import { Family } from "@/pages/Family";
@@ -47,6 +48,18 @@ describe("The page itself", () => {
     await expect(api("/me/shares", { method: "POST", body: { days: 7 }, auth: HERE })).rejects.toMatchObject({ status: 404 });
   });
 
+  it("lists as much as the server does, and leaves nothing out of a copy", () => {
+    startOwn("Nani");
+    for (let i = 0; i < 205; i++) add({ ...rounds[i % rounds.length], sessionId: `s_many_${i}`, startedAt: new Date(Date.UTC(2026, 0, 1, i)).toISOString() });
+    for (let i = 0; i < 103; i++) answer("POST", "/doctor/notes", { text: `Note ${i}` });
+    localStorage.setItem(PAGE, JSON.stringify({ ...JSON.parse(localStorage.getItem(PAGE)!), noticed: { [today]: ["pills"], "2025-02-03": ["person"] } }));
+    const all = answer("GET", "/me/all", null) as Me, sizes = (x: Me | DoctorData) => [x.sessions.length, x.total, x.notes.length, x.noticed!.map((d) => d.day)];
+    expect(LISTED).toEqual({ rounds: 200, notes: 100, days: 90 });
+    expect([me(), doctor(), all].map(sizes)).toEqual([[200, 205, 100, [today]], [200, 205, 100, [today]], [205, 205, 103, [today, "2025-02-03"]]]);
+    expect(all.sessions.slice(0, 200)).toEqual(me().sessions);
+    expect([me().sessions[0].id, all.sessions[204].id]).toEqual(["s_many_204", "s_many_0"]);
+  });
+
   it("takes only what the server would take", () => {
     startOwn("Nani");
     expect(refused(() => add({ ...rounds[0], schema: "other" } as unknown as SessionJson))).toEqual([400, "bad_session"]);
@@ -66,6 +79,14 @@ describe("The page itself", () => {
     expect(doctor().noticed).toEqual([{ day: yesterday, kinds: ["pills"] }]);
   });
 
+  it("lets go of one round and keeps the others", () => {
+    startOwn("Nani");
+    for (const s of rounds.slice(0, 3)) add(s);
+    expect(answer("DELETE", `/me/sessions/${rounds[1].sessionId}`, null)).toBeNull();
+    expect([me().sessions.map((c) => c.id), doctor().sessions.map((s) => s.sessionId)]).toEqual([[rounds[0].sessionId, rounds[2].sessionId], [rounds[0].sessionId, rounds[2].sessionId]]);
+    expect(refused(() => answer("DELETE", `/me/sessions/${rounds[1].sessionId}`, null))).toEqual([404, "not_found"]);
+  });
+
   it("a therapist's choice waits for a round played after it, of the same kind", () => {
     startOwn("Nani");
     const { plan } = answer("POST", "/doctor/plan", { preset: "hard", hintDelayS: 10, side: "R" }) as { plan: Plan };
@@ -78,6 +99,16 @@ describe("The page itself", () => {
     answer("POST", "/doctor/plan", { preset: "easy", hintDelayS: 4 });
     answer("DELETE", "/doctor/plan", null);
     expect(doctor().plan).toBeNull();
+  });
+
+  it("lets the therapist take a note back, as the server does", () => {
+    startOwn("Nani");
+    const { id } = answer("POST", "/doctor/notes", { text: "Not for them." }) as { id: string };
+    answer("POST", "/doctor/notes", { text: "Two rounds on Friday." });
+    expect([doctor().notes.map((n) => n.mine), me().notes.map((n) => n.mine)]).toEqual([[true, true], [undefined, undefined]]);
+    expect(answer("DELETE", `/doctor/notes/${id}`, null)).toBeNull();
+    expect(refused(() => answer("DELETE", `/doctor/notes/${id}`, null))).toEqual([404, "not_found"]);
+    expect(me().notes.map((n) => n.text)).toEqual(["Two rounds on Friday."]);
   });
 
   it("goes for good when its name is typed, and leaves nothing behind", () => {
@@ -181,8 +212,10 @@ describe("The card that saves a round", () => {
   it("says what the switch means, makes the page here, and puts the next round on it", async () => {
     const first = render(<SaveCard session={rounds[1]} t={t} />);
     expect(screen.getByText(t.saveB)).toBeTruthy();
+    expect(document.getElementById("save-goes")!.textContent).toContain("It goes to Purna’s server");
     fireEvent.click(screen.getByRole("switch", { name: "Only on this device" }));
     expect(screen.queryByText(t.saveB)).toBeNull();
+    expect(document.getElementById("save-goes")).toBeNull();        // now it goes nowhere
     expect(screen.getByText(t.onlyB).closest("[aria-live]")!.getAttribute("aria-live")).toBe("polite");
     fireEvent.change(screen.getByLabelText(t.saveName), { target: { value: "Nani" } });
     fireEvent.click(document.getElementById("save-go")!);
@@ -192,7 +225,7 @@ describe("The card that saves a round", () => {
 
     render(<SaveCard session={rounds[0]} t={t} />);
     await waitFor(() => expect(document.getElementById("save-go")!.textContent).toBe("Save it on Nani’s page"));
-    expect(screen.queryByRole("switch")).toBeNull();
+    expect([screen.queryByRole("switch"), document.getElementById("save-goes")]).toEqual([null, null]);
     fireEvent.click(document.getElementById("save-go")!);
     expect(await screen.findByText("It’s on Nani’s page.")).toBeTruthy();
     expect(me().sessions).toHaveLength(2);

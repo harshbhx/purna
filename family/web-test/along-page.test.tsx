@@ -37,6 +37,21 @@ describe("the page that watches", () => {
     expect(Line.last.url).toBe("wss://purna.byharsh.cv/api/v1/along/KMPRTW");
     expect(location.hash).toBe("#KMPRTW");                          // behind the #, where no server sees it
   });
+  it("says that some are missing when there are too few: whoever read them out may not see the ones on one side", () => {
+    show();
+    const field = screen.getByLabelText("The six letters"), type = (value: string) => fireEvent.change(field, { target: { value } }), watch = () => fireEvent.click(screen.getByRole("button", { name: "Watch" }));
+    type("rtw");
+    expect(screen.queryByRole("alert")).toBeNull();                  // not while they're still typing
+    watch();
+    expect(screen.getByRole("alert").textContent).toBe("It takes all six letters. Ask them to look on both sides.");
+    expect([document.activeElement, field.getAttribute("aria-describedby")]).toEqual([field, "along-wrong"]);
+    type("rtwk");
+    expect(screen.queryByRole("alert")).toBeNull();
+    type("RTWKOI");                                                  // six, but no room has an O or an I
+    watch();
+    expect(screen.getByRole("alert").textContent).toContain("Nobody is sharing a round with these letters.");
+    expect(Line.all).toHaveLength(0);
+  });
   it("shows the round as it goes, and asks for a pause; Finish is only there in one", () => {
     at("#KMPRTW");
     show();
@@ -73,6 +88,9 @@ describe("the page that watches", () => {
     show();
     Line.last.says({ ...TABLE, check: true });
     expect(text("along-check")).toBe("This round measures, so there’s no bell. Let them finish it on their own.");
+    Line.last.says({ k: "now", now: "paused", s: 9 });
+    expect(screen.getByRole("button", { name: "Carry on" })).toBeTruthy();
+    expect(document.getElementById("along-finish")).toBeNull();     // the page that plays wouldn't end it for them either
   });
   it("letters that lead nowhere are typed again right there", () => {
     at("#KMPRTW");

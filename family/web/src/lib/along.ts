@@ -58,6 +58,9 @@ export interface Bye { k: "bye"; why: number }
 /** All that somebody who watches can do. */
 export type Ask = "pause" | "go" | "finish";
 export interface Asks { k: "ask"; ask: Ask }
+/** Whether somebody who watches may end it. Only from its pause, because a phone in the hand is pressed by accident, and never
+ *  in a check, which measures and is theirs alone to finish. The room, the pages that play and the page that watches all ask here. */
+export const mayFinish = (now: Now, check: boolean): boolean => now === "paused" && !check;
 
 const whole = (v: unknown, lo: number, hi: number): v is number => typeof v === "number" && Number.isInteger(v) && v >= lo && v <= hi;
 const wholes = (v: unknown, most: number, lo: number, hi: number): v is number[] => Array.isArray(v) && v.length <= most && v.every((n) => whole(n, lo, hi));

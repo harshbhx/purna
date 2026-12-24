@@ -1,24 +1,43 @@
 // Purna Family API against the real Worker and a local D1 (docs/06-TESTING.md §3).
 
 import { env, exports } from "cloudflare:workers";
-import { describe, expect, it } from "vitest";
-import { normalizePairCode, PAIR_ALPHABET, newPairCode } from "../src/lib/crypto";
+import { describe, expect, it, vi } from "vitest";
+import { handleApi, type Env } from "../src/api";
+import { normalizePairCode, PAIR_ALPHABET, newPairCode, shownPairCode } from "../src/lib/crypto";
 import { call, check, deviceId, paired, session } from "./helpers";
 
 type J = Record<string, any>;
 const body = async (r: Response) => (await r.json()) as J;
 
 describe("health and routing", () => {
-  it("answers /health", async () => {
-    const r = await call("/api/v1/health");
-    expect(r.status).toBe(200);
-    expect(await body(r)).toMatchObject({ ok: true });
+  it("answers /health by asking the database: whether it's there, and whether anybody's page is in it", async () => {
+    const ask = async (more: object = {}) => { const r = await handleApi(new Request("https://purna.byharsh.cv/api/v1/health", { headers: { "cf-connecting-ip": "203.0.113.5" } }), { ...env, ...more } as unknown as Env); return [r.status, await body(r)]; };
+    const none = { DB: { prepare: () => env.DB.prepare("SELECT EXISTS (SELECT 1 FROM patients WHERE 0) AS pages") } };
+    expect(await ask(none)).toEqual([200, { ok: true, db: "empty", version: "1.0.0" }]);
+    await paired();
+    expect(await ask()).toEqual([200, { ok: true, db: "ok", version: "1.0.0" }]);
+    const wrote = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(await ask({ DB: { prepare: () => env.DB.prepare("SELECT 1 FROM no_such_table") } })).toEqual([503, { ok: false, db: "down", version: "1.0.0" }]);
+    expect(wrote).toHaveBeenCalledOnce();
+    wrote.mockRestore();
+    // It also says when nobody can be told apart, because then every limit is off.
+    expect((await exports.default.fetch(new Request("https://purna.byharsh.cv/api/v1/health"))).status).toBe(403);
   });
 
   it("404s unknown API routes with a JSON error", async () => {
     const r = await call("/api/v1/nope");
     expect(r.status).toBe(404);
     expect((await body(r)).error.code).toBe("no_route");
+  });
+});
+
+describe("when something goes wrong on our side", () => {
+  it("says so without saying what, and writes down one line, with nothing in it of who asked or what they sent", async () => {
+    const wrote = vi.spyOn(console, "error").mockImplementation(() => {}), broken = { prepare: () => { throw new Error("D1_ERROR: no such table"); } };
+    const r = await handleApi(new Request("https://purna.byharsh.cv/api/v1/pair", { method: "POST", headers: { "content-type": "application/json", "cf-connecting-ip": "203.0.113.77" }, body: JSON.stringify({ code: "7K3 P9W", name: "Ramesh" }) }), { ...env, DB: broken } as unknown as Env);
+    expect([r.status, await body(r)]).toEqual([500, { error: { code: "server_error", message: "Something went wrong on our side." } }]);
+    expect(wrote.mock.calls).toEqual([["purna-family error", "D1_ERROR: no such table"]]);
+    wrote.mockRestore();
   });
 });
 
@@ -29,7 +48,7 @@ describe("POST /sessions (from the Lens)", () => {
     expect(r.headers.get("access-control-allow-origin")).toBe("*");
     const b = await body(r);
     expect(b.linked).toBe(false);
-    expect(b.pairCode).toMatch(/^PETAL-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}$/);
+    expect(b.pairCode).toMatch(/^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{3} [23456789ABCDEFGHJKMNPQRSTUVWXYZ]{3}$/);
     const hours = (Date.parse(b.pairExpiresAt) - Date.now()) / 3600000;
     expect(hours).toBeGreaterThan(71.9);
     expect(hours).toBeLessThanOrEqual(72);
@@ -47,7 +66,7 @@ describe("POST /sessions (from the Lens)", () => {
     const a = await body(await call("/api/v1/sessions", { body: { deviceId: dev, session: session() } }));
     await env.DB.prepare("UPDATE devices SET pair_expires_at = 1 WHERE device_id = ?").bind(dev).run();
     const b = await body(await call("/api/v1/sessions", { body: { deviceId: dev, session: session() } }));
-    expect(b.pairCode).toMatch(/^PETAL-/);
+    expect(b.pairCode).toMatch(/^.{3} .{3}$/);
     expect(Date.parse(b.pairExpiresAt)).toBeGreaterThan(Date.now());
     expect(b.pairCode === a.pairCode && Date.parse(b.pairExpiresAt) <= Date.now()).toBe(false);
   });
@@ -65,7 +84,7 @@ describe("POST /sessions (from the Lens)", () => {
   });
 
   it("answers only over HTTPS, except on the computer it's being worked on", async () => {
-    const at = (origin: string) => exports.default.fetch(new Request(`${origin}/api/v1/health`));
+    const at = (origin: string) => exports.default.fetch(new Request(`${origin}/api/v1/health`, { headers: { "cf-connecting-ip": "203.0.113.5" } }));
     expect((await at("http://purna.byharsh.cv")).status).toBe(403);
     expect((await body(await at("http://purna.byharsh.cv"))).error.code).toBe("https_only");
     expect((await at("https://purna.byharsh.cv")).status).toBe(200);
@@ -109,10 +128,22 @@ describe("POST /sessions (from the Lens)", () => {
   });
 
   it("refuses a session id that belongs to another device", async () => {
-    const s = session();
-    await call("/api/v1/sessions", { body: { deviceId: deviceId(), session: s } });
-    const r = await call("/api/v1/sessions", { body: { deviceId: deviceId(), session: s } });
-    expect(r.status).toBe(409);
+    const s = session(), send = (deviceId: string, more = {}) => call("/api/v1/sessions", { body: { deviceId, session: { ...s, ...more } } });
+    await send(deviceId());
+    expect((await send(deviceId(), { summary: "Found 1 of 6." })).status).toBe(409);       // another round under the same name
+    // Once it's on somebody's page, nobody else gets it, word for word or not.
+    const { dev, key, firstSessionId } = await paired(), mine = (await body(await call(`/api/v1/me/sessions/${firstSessionId}`, { auth: key }))).session;
+    expect((await call("/api/v1/sessions", { body: { deviceId: deviceId(), session: mine } })).status).toBe(409);
+    expect((await send(dev)).status).toBe(409);
+  });
+
+  it("a browser's first save that was cut off before it paired is finished by trying again, as another device", async () => {
+    const s = session(), send = () => call("/api/v1/sessions", { body: { deviceId: deviceId(), session: s } });
+    expect((await send()).status).toBe(201);                       // and here the internet went away (lib/unsent.ts, makePage)
+    const again = await send(), { pairCode } = await body(again);
+    expect(again.status).toBe(200);
+    const { familyKey } = await body(await call("/api/v1/pair", { body: { code: pairCode, name: "Papa" } }));
+    expect((await body(await call("/api/v1/me", { auth: familyKey }))).sessions.map((c: J) => c.id)).toEqual([s.sessionId]);
   });
 
   it("answers the CORS preflight", async () => {
@@ -169,23 +200,25 @@ describe("pairing", () => {
     expect(me.sessions.map((s: J) => s.id)).toContain(firstSessionId);
   });
 
-  it("accepts the code typed loosely (lowercase, no dash)", async () => {
+  it("accepts the code typed loosely (lowercase, no space)", async () => {
     const dev = deviceId();
     const { pairCode } = await body(await call("/api/v1/sessions", { body: { deviceId: dev, session: session() } }));
-    const loose = pairCode.replace("PETAL-", "petal ").toLowerCase();
+    const loose = pairCode.replace(" ", "").toLowerCase();
     const r = await call("/api/v1/pair", { body: { code: loose, name: "  Ramesh   Bhai " } });
     expect(r.status).toBe(200);
     expect((await body(r)).patient.name).toBe("Ramesh Bhai");
   });
 
-  it("still takes a code from when they started with DIYA", async () => {
-    const dev = deviceId();
-    const { pairCode } = await body(await call("/api/v1/sessions", { body: { deviceId: dev, session: session() } }));
-    const old = pairCode.replace("PETAL-", "DIYA-");
-    await env.DB.prepare("UPDATE devices SET pair_code = ? WHERE device_id = ?").bind(old, dev).run();
-    const r = await call("/api/v1/pair", { body: { code: old, name: "Papa" } });
-    expect(r.status).toBe(200);
-    expect((await body(r)).patient.name).toBe("Papa");
+  it("still takes a code of four from before, and shows the glasses the same one until it runs out", async () => {
+    for (const old of ["DIYA-7K3P", "PETAL-9WXD"]) {
+      const dev = deviceId(), send = async () => (await body(await call("/api/v1/sessions", { body: { deviceId: dev, session: session() } }))).pairCode;
+      await send();
+      await env.DB.prepare("UPDATE devices SET pair_code = ? WHERE device_id = ?").bind(old, dev).run();
+      expect(await send()).toBe(old);
+      const r = await call("/api/v1/pair", { body: { code: old, name: "Papa" } });
+      expect(r.status).toBe(200);
+      expect((await body(r)).patient.name).toBe("Papa");
+    }
   });
 
   it("a second attempt with the same code gets 409 'Already paired'", async () => {
@@ -196,12 +229,12 @@ describe("pairing", () => {
   });
 
   it("unknown and expired codes are 404; bad names are 400", async () => {
-    expect((await call("/api/v1/pair", { body: { code: "PETAL-2222", name: "x" } })).status).toBe(404);
+    for (const code of ["222 222", "PETAL-2222"]) expect((await call("/api/v1/pair", { body: { code, name: "x" } })).status).toBe(404);
     const dev = deviceId();
     const { pairCode } = await body(await call("/api/v1/sessions", { body: { deviceId: dev, session: session() } }));
     expect((await call("/api/v1/pair", { body: { code: pairCode, name: "" } })).status).toBe(400);
     expect((await call("/api/v1/pair", { body: { code: pairCode, name: "x".repeat(41) } })).status).toBe(400);
-    expect((await call("/api/v1/pair", { body: { code: "PETAL-0000", name: "x" } })).status).toBe(400);
+    for (const code of ["000 000", "PETAL-0000", "7K3"]) expect((await call("/api/v1/pair", { body: { code, name: "x" } })).status).toBe(400);
     await env.DB.prepare("UPDATE devices SET pair_expires_at = 1 WHERE device_id = ?").bind(dev).run();
     const r = await call("/api/v1/pair", { body: { code: pairCode, name: "Papa" } });
     expect(r.status).toBe(404);
@@ -267,6 +300,45 @@ describe("family routes", () => {
     expect((await call(`/api/v1/me/sessions/${a.firstSessionId}`, { auth: b.key })).status).toBe(404);
   });
 
+  it("lists the newest 200 rounds, 100 notes and 90 days, says how many rounds there are, and leaves nothing out of the download", async () => {
+    const { key, firstSessionId } = await paired(), { token } = await body(await call("/api/v1/me/shares", { auth: key, body: {} })), numbers = (n: number) => JSON.stringify(Array.from({ length: n }, (_, i) => i + 1));
+    const { p } = (await env.DB.prepare("SELECT patient_id AS p FROM sessions WHERE id = ?").bind(firstSessionId).first<{ p: string }>())!, day = (ago: number) => new Date(Date.now() - ago * 86400000).toISOString().slice(0, 10);
+    await env.DB.batch([
+      env.DB.prepare(`INSERT INTO sessions (id, patient_id, received_at, started_at, preset, left_hits, left_total, right_hits, right_total, coc, hints, max_left_deg, ended_by, summary, json)
+        SELECT s.id || '_' || n.value, s.patient_id, s.received_at, strftime('%Y-%m-%dT%H:00:00.000Z', '2026-01-01', '+' || n.value || ' hours'), s.preset, s.left_hits, s.left_total, s.right_hits, s.right_total, s.coc, s.hints, s.max_left_deg, s.ended_by, s.summary, s.json
+        FROM sessions s, json_each(?) n WHERE s.id = ?`).bind(numbers(214), firstSessionId),
+      env.DB.prepare("INSERT INTO notes (id, patient_id, text, created_at) SELECT ? || value, ?, 'Note ' || value, value FROM json_each(?)").bind(p, p, numbers(130)),
+      env.DB.prepare("INSERT INTO noticed (patient_id, day, kind, created_at) VALUES (?, ?, 'pills', 1), (?, ?, 'plate', 1), (?, '2025-02-03', 'person', 1)").bind(p, day(1), p, day(100), p),
+    ]);
+    const sizes = (x: J) => [x.sessions.length, x.total, x.notes.length, x.noticed.map((d: J) => d.day)];
+    const me = await body(await call("/api/v1/me", { auth: key })), all = await body(await call("/api/v1/me/all", { auth: key })), doc = await body(await call("/api/v1/doctor", { auth: token }));
+    expect(sizes(me)).toEqual([200, 215, 100, [day(1)]]);
+    expect(sizes(doc)).toEqual([200, 215, 100, [day(1)]]);
+    expect(sizes(all)).toEqual([215, 215, 130, [day(1), day(100), "2025-02-03"]]);
+    // The same page otherwise, and the newest first in both.
+    expect(all.sessions.slice(0, 200)).toEqual(me.sessions);
+    expect(all.notes[129].text).toBe("Note 1");
+    expect((await call(`/api/v1/me/sessions/${all.sessions[214].id}`, { auth: key })).status).toBe(200);
+    expect((await call("/api/v1/me/all")).status).toBe(401);
+    expect((await call("/api/v1/me/all", { auth: token })).status).toBe(401);
+  });
+
+  it("deletes one round, for good and for everyone: only with the family's own key, and nothing else goes with it", async () => {
+    const a = await paired("A"), b = await paired("B"), kept = session();
+    const drop = (id: string, auth?: string) => call(`/api/v1/me/sessions/${id}`, { method: "DELETE", auth });
+    await call("/api/v1/me/import", { auth: a.key, body: { session: kept } });
+    const { token } = await body(await call("/api/v1/me/shares", { auth: a.key, body: {} }));
+    for (const key of [undefined, b.key, token]) expect((await drop(a.firstSessionId, key)).status).toBe(key === b.key ? 404 : 401);
+    expect((await body(await call("/api/v1/me", { auth: a.key }))).sessions).toHaveLength(2);
+
+    expect((await drop(a.firstSessionId, a.key)).status).toBe(204);
+    expect((await body(await call("/api/v1/me", { auth: a.key }))).sessions.map((s: J) => s.id)).toEqual([kept.sessionId]);
+    expect((await body(await call("/api/v1/doctor", { auth: token }))).sessions.map((s: J) => s.sessionId)).toEqual([kept.sessionId]);
+    expect((await call(`/api/v1/me/sessions/${a.firstSessionId}`, { auth: a.key })).status).toBe(404);
+    expect((await drop(a.firstSessionId, a.key)).status).toBe(404);
+    expect((await body(await call("/api/v1/me", { auth: b.key }))).sessions).toHaveLength(1);
+  });
+
   it("imports a Logger session; a repeat import is a no-op", async () => {
     const { key } = await paired();
     const s = session();
@@ -297,6 +369,20 @@ describe("doctor link", () => {
     const me = await body(await call("/api/v1/me", { auth: key }));
     expect(me.notes[0].text).toBe("Good effort. Try hint delay 4 s next week.");
     expect(me.shares).toHaveLength(1);
+  });
+
+  it("can take back a note it wrote, and nobody else's, for as long as it works", async () => {
+    const { key } = await paired("Papa"), link = async () => (await body(await call("/api/v1/me/shares", { auth: key, body: {} }))) as { id: string; token: string };
+    const [mine, other] = [await link(), await link()], write = async (t: { token: string }, text: string) => (await body(await call("/api/v1/doctor/notes", { auth: t.token, body: { text } }))).id as string;
+    const [a, b, c] = [await write(mine, "For somebody else, sorry."), await write(other, "From the other therapist."), await write(mine, "Two rounds on Friday.")], take = (t: string | undefined, id: string) => call(`/api/v1/doctor/notes/${id}`, { method: "DELETE", auth: t });
+    expect((await body(await call("/api/v1/doctor", { auth: mine.token }))).notes.map((n: J) => [n.id, n.mine]).sort()).toEqual([[a, true], [b, undefined], [c, true]].sort());
+    expect((await take(mine.token, a)).status).toBe(204);
+    for (const [t, id, status] of [[mine.token, a, 404], [mine.token, b, 404], [mine.token, "n_none", 404], [key, b, 410], [undefined, b, 401]] as const) expect((await take(t, id)).status, id).toBe(status);
+    const me = await body(await call("/api/v1/me", { auth: key }));
+    expect(me.notes.map((n: J) => n.text).sort()).toEqual(["From the other therapist.", "Two rounds on Friday."]);
+    expect(me.notes[0]).not.toHaveProperty("mine");
+    await call(`/api/v1/me/shares/${mine.id}`, { method: "DELETE", auth: key });
+    expect((await take(mine.token, c)).status).toBe(410);
   });
 
   it("can be stopped, and then says so and what to do", async () => {
@@ -376,7 +462,7 @@ describe("delete everything", () => {
     // The glasses can start again: a new session gets a new code.
     const again = await body(await call("/api/v1/sessions", { body: { deviceId: dev, session: session() } }));
     expect(again.linked).toBe(false);
-    expect(again.pairCode).toMatch(/^PETAL-/);
+    expect(again.pairCode).toMatch(/^.{3} .{3}$/);
   });
 });
 
@@ -384,14 +470,18 @@ describe("pair codes", () => {
   it("use only the unambiguous alphabet and normalise typed input", () => {
     for (let i = 0; i < 500; i++) {
       const c = newPairCode();
-      expect(c).toMatch(/^PETAL-.{4}$/);
+      expect(c).toMatch(/^PETAL-.{6}$/);
       for (const ch of c.slice(6)) expect(PAIR_ALPHABET).toContain(ch);
+      // As the glasses show it, and typed back the same way.
+      expect(shownPairCode(c)).toBe(`${c.slice(6, 9)} ${c.slice(9)}`);
+      expect(normalizePairCode(shownPairCode(c))).toBe(c);
     }
-    expect(normalizePairCode(" petal-7k3p ")).toBe("PETAL-7K3P");
-    expect(normalizePairCode("DIYA-7K3P")).toBe("PETAL-7K3P");       // how they started until December 2026
+    for (const typed of [" 7k3 p9w ", "7K3P9W", "7k3-p9w", "7k3–p9w", "7k3.p9w", "PETAL-7K3P9W"]) expect(normalizePairCode(typed)).toBe("PETAL-7K3P9W");
+    // Until 24 December 2026 they had four, and until that month they began with DIYA.
+    expect(normalizePairCode("DIYA-7K3P")).toBe("PETAL-7K3P");
     expect(normalizePairCode("7K3P")).toBe("PETAL-7K3P");
-    expect(normalizePairCode("PETAL-7K3O")).toBeNull();
-    expect(normalizePairCode("PETAL-7K3")).toBeNull();
+    expect(shownPairCode("PETAL-7K3P")).toBe("PETAL-7K3P");
+    for (const wrong of ["PETAL-7K3O", "PETAL-7K3", "7K3 P9", "7K3 P9WX", "7K3 P9O"]) expect(normalizePairCode(wrong)).toBeNull();
   });
 });
 
@@ -407,7 +497,8 @@ describe("therapist sets the next session", () => {
     expect(plan).toMatchObject({ preset: "easy", hintDelayS: 4, side: "L", cueMode: "both", adaptiveDelay: true }); // left, bell and beam, adaptive unless the therapist says otherwise
 
     const glasses = await call(`/api/v1/devices/${dev}/next`);
-    expect(glasses.headers.get("access-control-allow-origin")).toBe("*");
+    expect(glasses.headers.get("access-control-allow-origin")).toBeNull();       // the glasses aren't a browser, and no website may read it
+    expect((await call(`/api/v1/devices/${dev}/next`, { method: "OPTIONS", headers: { origin: "https://elsewhere.example" } })).headers.get("access-control-allow-origin")).toBeNull();
     expect((await body(glasses)).plan).toEqual(plan);
     expect((await body(await call("/api/v1/me", { auth: key }))).plan).toEqual(plan);
     expect((await body(await call("/api/v1/doctor", { auth: sh.token }))).plan).toEqual(plan);

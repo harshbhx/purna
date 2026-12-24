@@ -176,11 +176,12 @@ function Workspace({ link: key, setLink: setKey, route, setRoute }: { /** A link
       clearPlan: async () => { if (real) await api("/doctor/plan", { method: "DELETE", auth }); put((d) => ({ ...d, plan: null })); },
       sendNote: async (text) => {
         const at = new Date().toISOString();
-        if (!real) { put((d) => ({ ...d, notes: [{ id: `n${at}`, text, createdAt: at }, ...d.notes] })); return; }
+        if (!real) { put((d) => ({ ...d, notes: [{ id: `n${at}`, text, createdAt: at, mine: true }, ...d.notes] })); return; }
         await api("/doctor/notes", { method: "POST", body: { text }, auth });
         const { notes } = await api<DoctorData>("/doctor", { auth });
         put((d) => ({ ...d, notes }));
       },
+      takeBack: async (id) => { if (real) await api(`/doctor/notes/${id}`, { method: "DELETE", auth }); put((d) => ({ ...d, notes: d.notes.filter((n) => n.id !== id) })); },
     };
   }, [person?.id, person?.token, route.mode]); // eslint-disable-line react-hooks/exhaustive-deps
 

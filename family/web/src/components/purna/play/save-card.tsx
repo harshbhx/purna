@@ -11,12 +11,17 @@ import { api, ApiError, getKey, onDevice, setKey } from "@/lib/api";
 import { forgetHere } from "@/lib/here";
 import { HERE, ownName } from "@/lib/own";
 import type { PlayText } from "@/lib/play-text";
+import { forgetPlayed, markSaved } from "@/lib/session";
 import type { Me, SessionJson } from "@/lib/types";
 import { addRound as addTo, isAway, keepUnsent, makePage, pageToBe, sendUnsent, useUnsent, whereIs } from "@/lib/unsent";
 
+/** A switch on the yellow card. */
+const SWITCH = "switch [--flame:#2a1140] checked:before:!bg-white";
+
 /** `known`: the name on the family page this device has, when it's already been asked for. `also`: the rounds before this one
- *  in the same sitting, which nobody could save from inside a headset; they go with it, and `alsoSays` says so. */
-export function SaveCard({ session, t, h = t.saveH, known, also = [], alsoSays }: { session: SessionJson; t: PlayText; h?: string; known?: string; also?: SessionJson[]; alsoSays?: string }) {
+ *  that aren't saved yet; they go with it, unless the switch that `alsoSays` stands by is off. `onTried`: it wasn't a round of
+ *  the person whose page it is. A daughter tries it on her father's phone, and his page and his therapist would take it for his. */
+export function SaveCard({ session, t, h = t.saveH, known, also = [], alsoSays, onTried }: { session: SessionJson; t: PlayText; h?: string; known?: string; also?: SessionJson[]; alsoSays?: string; onTried?: () => void }) {
   // "asking": there's a page on this device and its name is on the way. "away": it couldn't be reached just now.
   // "shut": the server doesn't know this device's key. That can be its own mistake, so a new page takes the place of that one only
   // when somebody says so. `at`: what opened the page this card speaks of.
@@ -26,6 +31,9 @@ export function SaveCard({ session, t, h = t.saveH, known, also = [], alsoSays }
   const [saved, setSaved] = useState<string | null>(null);
   const [kept, setKept] = useState<string | null>(null), waiting = useUnsent();   // waiting on this device for the internet
   const coming = page.is === "none" ? pageToBe() : null;                          // a page that's made once there's internet again
+  const [earlier, setEarlier] = useState(true), [tried, setTried] = useState(false), made = useRef(false);   // made: this card made the page, so it knows whose round it is
+  const all = earlier ? [session, ...also] : [session], asks = page.is === "known" && !made.current && !failed && !tried;
+  const stays = only || getKey() === HERE || (page.is === "known" && !getKey());  // nothing is sent then
 
   async function look(): Promise<string | null> {
     try {
@@ -45,10 +53,22 @@ export function SaveCard({ session, t, h = t.saveH, known, also = [], alsoSays }
   useEffect(() => {
     if (kept === null || whereIs(session.sessionId) === "here") return;
     setKept(null);
-    if (whereIs(session.sessionId) === "refused") setFailed("no");
+    if (whereIs(session.sessionId) === "refused") { markSaved(all.map((s) => s.sessionId), false); setFailed("no"); }
     else if (kept) setSaved(kept);
     else void look().then((n) => setSaved(n ?? ""), () => setSaved(""));
   }, [kept, waiting]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /** They're on a page, or on their way there. The ones left out were somebody else's. */
+  function settled() {
+    markSaved(all.map((s) => s.sessionId));
+    if (!earlier) forgetPlayed(also.map((s) => s.sessionId));
+  }
+  function leaveOut() {
+    forgetPlayed([session.sessionId]);
+    setTried(true);
+    onTried?.();
+  }
+  useEffect(() => { if (tried) document.getElementById("save-out")?.focus({ preventScroll: true }); }, [tried]);
 
   async function save(e: FormEvent) {
     e.preventDefault();
@@ -59,6 +79,7 @@ export function SaveCard({ session, t, h = t.saveH, known, also = [], alsoSays }
     if (now !== at.current) {
       const next = goes();
       at.current = now;
+      made.current = false;
       setPage(next);
       if (next.is === "asking") await look().catch(() => {});
       setBusy(false);
@@ -73,6 +94,7 @@ export function SaveCard({ session, t, h = t.saveH, known, also = [], alsoSays }
       if (page.is === "none" && !(coming && to)) {
         if (coming) throw new ApiError(0, "offline", "");
         ({ key: to, name } = only ? { key: HERE, name: (await onDevice()).startOwn(name) } : await makePage(session, name));
+        made.current = true;
         setPage({ is: "known", name });           // if a round before it fails now, trying again must not make a second page
         if (now && getKey() === to) forgetHere(); // it took the place of the one that didn't open
         if (only) await addRound(session);
@@ -82,19 +104,20 @@ export function SaveCard({ session, t, h = t.saveH, known, also = [], alsoSays }
         name = found;
         await addRound(session);
       }
-      for (const s of also) await addRound(s);
+      for (const s of all.slice(1)) await addRound(s);
+      settled();
       setSaved(name);
     } catch (e) {
       if (page.is !== "none" && e instanceof ApiError && e.status === 401) setPage({ is: "shut", name: "" });
       // What waits here is tied to the key that's here, so it can't wait for a new page while there's an old one.
-      else if (!only && isAway(e) && (page.is !== "none" || !now) && keepUnsent([session, ...also], name, to)) setKept(name);
+      else if (!only && isAway(e) && (page.is !== "none" || !now) && keepUnsent(all, name, to)) { settled(); setKept(name); }
       else setFailed(e instanceof ApiError && e.code === "no_room" ? "room" : "no");
     } finally { at.current = here(); setBusy(false); }
   }
 
   return (
     <section id="save" aria-labelledby="save-h" className="on-marigold flex w-full flex-col gap-3.5 rounded-3xl p-6 sm:p-7">
-      <h2 id="save-h" className="display m-0 text-[28px] leading-tight">{h}</h2>
+      <h2 id="save-h" tabIndex={-1} className="display m-0 text-[28px] leading-tight outline-none">{h}</h2>
       {saved !== null ? (
         <div role="status" className="flex flex-col items-start gap-4">
           <p className="m-0 flex items-center gap-2.5 text-[19px] font-semibold"><Check className="size-6 shrink-0" aria-hidden="true" strokeWidth={2.6} />{t.saved(saved)}</p>
@@ -113,15 +136,20 @@ export function SaveCard({ session, t, h = t.saveH, known, also = [], alsoSays }
                 <p id="save-name-ex" className="m-0 text-[17px]">{t.saveNameEx}</p>
                 <Input id="save-name" name="nickname" value={typed} onChange={(e) => setTyped(e.target.value)} aria-describedby="save-name-ex" maxLength={40} required pattern=".*\S.*" autoComplete="off" className="border-transparent" />
               </div>
-              <label className="-my-1 flex min-h-12 w-fit cursor-pointer items-center gap-3.5 text-[18px] font-semibold"><input id="save-only" type="checkbox" role="switch" checked={only} onChange={(e) => { setOnly(e.target.checked); setFailed(null); }} className="switch [--flame:#2a1140] checked:before:!bg-white" />{t.only}</label>
+              <label className="-my-1 flex min-h-12 w-fit cursor-pointer items-center gap-3.5 text-[18px] font-semibold"><input id="save-only" type="checkbox" role="switch" checked={only} onChange={(e) => { setOnly(e.target.checked); setFailed(null); }} className={SWITCH} />{t.only}</label>
             </>
           )}
-          {also.length > 0 && alsoSays && <p id="save-also" className="m-0 text-[18px] leading-normal">{alsoSays}</p>}
+          {asks && <p id="save-whose" className="m-0 text-[18px] leading-normal">{t.whose(page.name)}</p>}
+          {tried && <p id="save-out" role="status" tabIndex={-1} className="m-0 text-[18px] leading-normal outline-none">{t.leftOut(page.name)}</p>}
+          {also.length > 0 && alsoSays && <label id="save-also" className="-my-1 flex min-h-12 w-fit cursor-pointer items-center gap-3.5 text-[18px] font-semibold"><input type="checkbox" role="switch" checked={earlier} onChange={(e) => setEarlier(e.target.checked)} className={SWITCH} />{alsoSays}</label>}
           {page.is === "shut" && <p id="save-shut" role="status" className="m-0 text-[18px] leading-normal">{t.shut}</p>}
+          {/* The privacy page opens beside this one: the round is only in this tab until it's saved. */}
+          {!stays && <p id="save-goes" className="m-0 text-[16px] leading-snug">{t.goes} <a href="/docs/privacy" target="_blank" rel="noopener" className="font-semibold text-inherit underline underline-offset-3">{t.goesMore}</a></p>}
           <div className="flex flex-wrap gap-3">
-            <Button id="save-go" type="submit" size="lg" disabled={busy || page.is === "asking"}>
+            <Button id="save-go" type="submit" size="lg" variant={tried ? "outline" : "default"} disabled={busy || page.is === "asking"}>
               {busy ? t.saving : coming ? t.saveTo(coming) : page.is === "known" ? t.saveTo(page.name) : page.is === "none" ? t.save : page.is === "shut" ? t.retry : h}
             </Button>
+            {asks && <Button id="save-not" type="button" size="lg" variant="outline" disabled={busy} onClick={leaveOut}>{t.trying}</Button>}
             {page.is === "shut" && <Button id="save-new" type="button" size="lg" variant="outline" className="border-[#2a1140]/60 hover:border-[#2a1140]" disabled={busy} onClick={() => setPage({ is: "none", name: "" })}>{t.save}</Button>}
           </div>
           {failed && <p role="alert" className="m-0 text-[17px] font-semibold">{failed === "room" ? t.onlyNo : t.saveFail}</p>}

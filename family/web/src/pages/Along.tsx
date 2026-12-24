@@ -8,7 +8,7 @@ import { Logo } from "@/components/purna/logo";
 import { SiteFrame, useSite } from "@/components/site/site";
 import { Button } from "@/components/ui/button";
 import { useAwake } from "@/hooks/use-awake";
-import { roomOf, spaced } from "@/lib/along";
+import { mayFinish, roomOf, spaced } from "@/lib/along";
 import { ALONG, type AlongText } from "@/lib/along-text";
 import { NOTHING, searched, unlooked, Watching, wholeOnes, type LineIs, type Seen } from "@/lib/along-watch";
 import { flowerFrom } from "@/lib/flower";
@@ -52,9 +52,11 @@ export function Along() {
 }
 
 function Letters({ t, wrong, was, onLetters }: { t: AlongText; wrong: string; was: string; onLetters: (letters: string) => void }) {
-  const [text, setText] = useState(was), room = roomOf(text), field = useRef<HTMLInputElement>(null);
+  const [text, setText] = useState(was), [asked, setAsked] = useState(false), room = roomOf(text), field = useRef<HTMLInputElement>(null);
+  // Whoever reads the letters out may leave some at one side without noticing. Six that can't be a room's are simply wrong.
+  const says = !asked || room ? wrong : text.replace(/[^A-Z]/g, "").length < 6 ? t.short : t.is.unknown;
   useEffect(() => { if (wrong) field.current?.select(); }, [wrong]);
-  const send = (e: FormEvent) => { e.preventDefault(); if (room) onLetters(room); else field.current?.focus(); };
+  const send = (e: FormEvent) => { e.preventDefault(); if (room) { onLetters(room); return; } setAsked(true); field.current?.focus(); };
   return (
     <SiteFrame plain>
       <section aria-labelledby="page-h" className="wrap pt-10 pb-24 md:pt-16 md:pb-32 sideways:grid sideways:grid-cols-2 sideways:gap-8 sideways:pt-3">
@@ -66,11 +68,11 @@ function Letters({ t, wrong, was, onLetters }: { t: AlongText; wrong: string; wa
         <form id="along-form" className="mt-9 flex max-w-[34rem] flex-col gap-4 sideways:mt-0 sideways:gap-3" onSubmit={send}>
           <label htmlFor="along-room" className="text-[18px] font-semibold">{t.field}</label>
           <input
-            id="along-room" ref={field} value={text} autoComplete="off" autoCapitalize="characters" autoCorrect="off" spellCheck={false} maxLength={9} enterKeyHint="go" aria-invalid={!!wrong} aria-describedby={wrong ? "along-wrong" : undefined}
+            id="along-room" ref={field} value={text} autoComplete="off" autoCapitalize="characters" autoCorrect="off" spellCheck={false} maxLength={9} enterKeyHint="go" aria-invalid={!!says} aria-describedby={says ? "along-wrong" : undefined}
             className="display w-full rounded-3xl border-2 border-input bg-card px-6 py-4 text-[clamp(40px,11vw,64px)] sideways:py-3 sideways:text-[36px] leading-none tracking-[.1em] uppercase outline-none placeholder:text-muted-foreground/45 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ring" placeholder="ABC DEF"
-            onChange={(e) => { const v = e.target.value.toUpperCase(), r = roomOf(v); setText(v); if (r && r !== was) onLetters(r); }}
+            onChange={(e) => { const v = e.target.value.toUpperCase(), r = roomOf(v); setText(v); setAsked(false); if (r && r !== was) onLetters(r); }}
           />
-          {wrong && <p id="along-wrong" role="alert" className="m-0 text-[18px] leading-normal">{wrong}</p>}
+          {says && <p id="along-wrong" role="alert" className="m-0 text-[18px] leading-normal">{says}</p>}
           <Button type="submit" size="xl" className="mt-1 w-fit">{t.watch}</Button>
         </form>
       </section>
@@ -116,12 +118,13 @@ function Watched({ seen, room, t, lang, over, onAsk, onAgain }: { seen: Seen; ro
           {flower && <div id="along-flower" className="along-flower" aria-hidden="true"><Flower blooms petals={flowerFrom(...came.sides)} ground="night" className="aspect-square" /></div>}
           {table.check && !done && <p id="along-check" className="m-0 mt-2 max-w-[36ch] text-[17px] text-night-muted sideways:mt-1 sideways:text-[14px] sideways:leading-snug">{t.check}</p>}
           {done && !over && <p id="along-well" className="m-0 mt-4 max-w-[40ch] text-[18px] leading-normal text-night-muted sideways:mt-1.5 sideways:text-[14.5px] sideways:leading-snug">{t.well}</p>}
-          {/* A round is only finished from its pause: a phone in the hand is pressed by accident, and pausing costs nobody anything. */}
+          {/* A round is only finished from its pause: a phone in the hand is pressed by accident, and pausing costs nobody anything.
+              A check isn't finished from here at all. The room and the page that plays hold to both (mayFinish). */}
           <div className="along-press">
             {over ? <Button id="along-another" size="xl" variant="flame" onClick={onAgain}>{t.another}</Button> : !searching || line !== "live" ? null : now === "paused" ? (
               <>
                 <Button id="along-go" size="xl" variant="flame" onClick={() => onAsk("go")}><PlayIcon className="!size-5" />{p.on}</Button>
-                <Button id="along-finish" size="xl" variant="night" onClick={() => onAsk("finish")}>{p.end}</Button>
+                {mayFinish(now, table.check) && <Button id="along-finish" size="xl" variant="night" onClick={() => onAsk("finish")}>{p.end}</Button>}
               </>
             ) : <Button id="along-pause" size="xl" variant="flame" onClick={() => onAsk("pause")}><Pause className="!size-5" />{p.pause}</Button>}
           </div>

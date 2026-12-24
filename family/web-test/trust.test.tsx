@@ -65,19 +65,51 @@ describe("the numbers it gives", () => {
     expect(api).toContain("LINK_DAYS = 7, LINK_DAYS_MAX = 90");
     expect(cleanup).toContain("NOTIFY_KEEP_DAYS = 730");
     expect(kept(/email address/)).toMatch(/two years/);
+    expect(cleanup).toContain("HEADSET_KEEP_DAYS = 730");
+    expect(kept(/test of a headset/)).toMatch(/^Two years/);
     expect(unsent).toContain("OLD = 60 * 86_400_000");
     expect(kept(/without the internet/)).toMatch(/60 days/);
-    expect(api).toContain("NOTICED_LISTED_DAYS = 90");
+    expect(read("family/src/lib/round.ts")).toContain("LISTED = { rounds: 200, notes: 100, days: 90 }");
     expect(THINGS.find((t) => t.id === "noticed")!.rooms.therapist.says).toContain("90 days");
     expect(read("family/src/lib/validate.ts")).toContain("s.length > 1000");
     expect(THINGS.find((t) => t.id === "note")!.line).toContain("1,000 characters");
+  });
+  it("the family's download is whole, and the therapist's file says how much it holds", () => {
+    expect(api).toMatch(/path === "\/api\/v1\/me\/all"/);
+    expect(answer(/get it out/)).toMatch(/family can download everything.*newest 200 rounds/);
+    expect(read("family/web/src/content/docs/privacy.md")).toMatch(/the newest 200 rounds, 100 notes and 90 days/);
   });
   it("are the server's: keys, codes and tries", () => {
     expect(read("family/src/lib/crypto.ts")).toMatch(/newSecret\(\)[^}]*randomBytes\(32\)/);
     expect(answer(/sign in/)).toMatch(/32 bytes.*SHA-256/);
     expect(api).toContain("PAIR_TTL_MS = 72 * 3600 * 1000");
-    expect(/name = "PAIR_LIMIT"[\s\S]*?limit = (\d+)/.exec(toml)![1]).toBe("10");
-    expect(plain(UNSOLVED[0].b)).toMatch(/Four letters and numbers, good for 72 hours.*ten tries a minute/);
+    // The code on the glasses, in SECURITY.md and on the security page: how long it is and lives, and how many tries there are.
+    const [each, all, old] = [/name = "PAIR_LIMIT"[\s\S]*?limit = (\d+)/.exec(toml)![1], ...(/WRONG_MOST = (\d+), WRONG_MOST_OLD = (\d+), WRONG_MS = 10 \* 60_000, SHUT_MS = 3600_000/.exec(api) ?? []).slice(1)], codes = 31 ** Number(/PAIR_LENGTH = (\d)/.exec(read("family/src/lib/crypto.ts"))![1]);
+    expect([each, all, old, codes]).toEqual(["20", "300", "10", 887_503_681]);
+    const security = read("SECURITY.md"), page = read("family/web/src/content/docs/security.md"), docs = read("docs/03-ARCHITECTURE.md");
+    expect(security).toContain(`Six characters from 31, for 72 hours, and it works once. One address gets ${each} tries a minute. After ${all} wrong ones in ten minutes`);
+    expect(page).toContain(`The code on the glasses has six letters and numbers. It lasts 72 hours and works once. After ${all} wrong ones in ten minutes`);
+    // One round of tries, then an hour shut: 72 of those while a code lives.
+    const chance = Math.floor(codes / (72 * Number(all)) / 1000);
+    for (const text of [page, docs]) expect(text).toContain(`1 chance in ${chance},000`);
+    expect(docs).toContain("1 chance in 1,280");
+    expect(Math.round(31 ** 4 / (72 * Number(old)) / 10) * 10).toBe(1280);
+  });
+  it("nobody's address on the internet is written down: Cloudflare's log of requests is off, and so are its traces", () => {
+    expect(toml).toMatch(/\[observability\.logs\]\nenabled = true\ninvocation_logs = false\n/);
+    expect(toml).toMatch(/\[observability\.traces\]\nenabled = false/);
+    expect(answer(/in the logs/)).toMatch(/no IP address in it, no name, no key and no round.*log of every request is switched off/);
+    expect(answer(/record who opened/)).toMatch(/log of requests is switched off/);
+    expect(THINGS.find((t) => t.id === "ip")!.rooms.cloud.says).toMatch(/writes it down nowhere/);
+    expect(read("family/web/src/content/docs/privacy.md")).toMatch(/log of every request\. We've switched that off/);
+    // Every line the server writes, and nothing in one that says who asked or what they sent.
+    const lines = ["api.ts", "room.ts", "worker.ts", "cleanup.ts"].flatMap((f) => read(`family/src/${f}`).match(/console\.\w+\(.*/g) ?? []);
+    expect(lines).toHaveLength(5);
+    for (const l of lines) expect(l).not.toMatch(/\bip\b|callerIp|headers|req\b|body|url/i);
+  });
+  it("when the six letters stop: at once, two minutes after a line broke, and after two hours", () => {
+    expect(read("family/web/src/lib/along.ts")).toContain("ROOM_MS = 2 * 3600_000, LOST_MS = 2 * 60_000");
+    for (const page of ["privacy", "security"]) expect(read(`family/web/src/content/docs/${page}.md`)).toMatch(/close the page, two minutes after (it|the page) crashed or lost the internet, and after two hours at the latest/);
   });
   it("a round's limits are the engine's", () => {
     const types = read("Assets/Scripts/Core/PurnaTypes.ts"), much = ALL.find((r) => r.title === "Too much in one go")!.does.join(" ");

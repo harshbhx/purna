@@ -102,6 +102,7 @@ export const family: Dict = {
   // Rounds
   rounds: {
     h: "Rodadas", since: (n, when) => (n === 1 ? "Uma rodada até agora." : `${n} rodadas desde ${when}.`),
+    newest: (n, of, tab) => `Estas são as ${n} rodadas mais recentes de ${of}. Para ter todas, baixe a página em “${tab}”.`,
     gardenH: "Cada rodada é uma flor", gardenB: "As mais antigas primeiro. Abra uma para ver a busca.",
     next: "Próxima rodada", earlier: (n) => `Ver ${n} ${plural(n, "rodada anterior", "rodadas anteriores")}`,
     of4: (n) => `${n} de 4 rodadas antes de comparar`,
@@ -133,6 +134,7 @@ export const family: Dict = {
     wentH: "Como foi", what: "O que significa cada coisa",
     send: "Enviar a flor", line: (name) => `A flor de ${name}, de uma rodada de prática.`, notTest: "Uma rodada de prática, não uma prova.", sent: "Salva como imagem.",
     details: "Detalhes para o terapeuta", earlier: "Rodada anterior", later: "Rodada seguinte",
+    drop: "Apagar esta rodada", dropB: "Ela some para todos que veem esta página, e para o terapeuta também. Não dá para desfazer.", dropNo: "Não deu para apagar. Confira sua conexão e tente de novo.",
   },
 
   // The therapist
@@ -274,6 +276,10 @@ export const play: PlayText = {
   saveTo: (n) => `Salvar na página de ${n}`, saved: (n) => `Já está na página de ${n}.`, kept: (n) => (n ? `Por enquanto, fica neste aparelho. Vai para a página de ${n} quando a conexão voltar.` : "Por enquanto, fica neste aparelho. Vai para a página da família quando a conexão voltar."), open: "Abrir a página", saveFail: "Não foi salvo. Confira sua conexão e tente de novo.",
   shut: "A página deste aparelho não abriu. Tente de novo daqui a pouco. Ou salve isto em uma página nova: aí este aparelho esquece a antiga.", retry: "Tentar de novo",
   only: "Só neste aparelho", onlyB: "Crie uma página só neste aparelho. Nada é enviado, ninguém consegue abri-la em outro lugar e, se os dados deste navegador forem apagados, ela se perde.", onlyNo: "Este navegador não guarda nada. Abra o Purna em uma janela comum ou desative “Só neste aparelho”.",
+  goes: "Vai para o servidor do Purna, que pode ficar em outro país. Salve só se quem fez a rodada concordar.", goesMore: "Privacidade",
+  unsaved: (n) => (n === 1 ? "Uma rodada ainda não foi salva." : `${n} rodadas ainda não foram salvas.`),
+  whose: (n) => `Esta rodada é de ${n}?`, trying: "Não, eu só estava testando", leftOut: (n) => `Ela não vai para a página de ${n}.`,
+  slip: "Apertei o botão errado",
 };
 
 /** Acompanhar uma rodada ao vivo. */
@@ -286,6 +292,7 @@ export const along: AlongText = {
   sign: (n) => `${n} acompanhando`,
   did: { pause: "Quem está acompanhando tocou em Pausar.", go: "Quem está acompanhando tocou em Continuar.", finish: "Quem está acompanhando terminou a rodada." },
   enterH: "Acompanhe uma rodada ao vivo", enterB: "Peça as seis letras a quem está praticando.", beside: "Não está na mesma sala? Garanta que alguém esteja com a pessoa.", field: "As seis letras", watch: "Acompanhar",
+  short: "São seis letras. Peça para olhar dos dois lados.",
   is: {
     opening: "Abrindo…", away: "A conexão de lá caiu. A rodada continua assim mesmo.", lost: "Sem conexão aqui. Tentando de novo…",
     unknown: "Ninguém está compartilhando uma rodada com estas letras. Confira, ou peça outras.", full: "Cinco pessoas já estão acompanhando.", often: "Foram muitas tentativas. Espere um minuto.", over: "Terminou. Nada ficou guardado.",

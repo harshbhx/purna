@@ -4,6 +4,7 @@
 // their names, so what belongs to one page is never taken for another's.
 import { HttpError } from "../../../src/lib/http";
 import { cleanPlan } from "../../../src/lib/plan";
+import { LISTED } from "../../../src/lib/round";
 import { cleanName, cleanNote, cleanNoticed, NOTICED, validateSession } from "../../../src/lib/validate";
 import { ApiError, getKey, setKey } from "./api";
 import { HERE, ownName, PAGE } from "./own";
@@ -57,6 +58,8 @@ function put(o: Own, all: SessionJson[] = []): void {
   } catch (e) { for (const k of wrote) localStorage.removeItem(k); throw e; }
 }
 
+/** Written on this device, so it can be taken back here. One that came with a copy wasn't. */
+const here = (n: Note) => !(n as { file?: boolean }).file;
 function routes(method: string, path: string, body: Obj): unknown {
   const o = own(), ask = `${method} ${path}`, ROUND = roundOf(o);
   switch (ask) {
@@ -93,8 +96,17 @@ function routes(method: string, path: string, body: Obj): unknown {
     }
     case "DELETE /doctor/plan": keep({ ...o, plan: null }); return null;
   }
-  const one = /^GET \/me\/sessions\/([A-Za-z0-9_-]{1,64})$/.exec(ask), round = one && localStorage.getItem(ROUND + one[1]);
-  return round ? { session: JSON.parse(round) as SessionJson } : no(404, "not_found", "Not found.");
+  const back = /^DELETE \/doctor\/notes\/(.+)$/.exec(ask);
+  if (back) {
+    if (!o.notes.some((n) => n.id === back[1] && here(n))) no(404, "not_found", "Only the link that wrote a note can take it back.");
+    keep({ ...o, notes: o.notes.filter((n) => n.id !== back[1]) });
+    return null;
+  }
+  const one = /^(GET|DELETE) \/me\/sessions\/([A-Za-z0-9_-]{1,64})$/.exec(ask), round = one && localStorage.getItem(ROUND + one[2]);
+  if (!round) return no(404, "not_found", "Not found.");
+  if (one[1] === "GET") return { session: JSON.parse(round) as SessionJson };
+  localStorage.removeItem(ROUND + one[2]);
+  return null;
 }
 
 /** What went wrong, the way the rest of the page hears it from the server. */
@@ -106,7 +118,18 @@ function said<T>(run: () => T): T {
     throw e;
   }
 }
-export const answer = (method: string, path: string, body: unknown): unknown => said(() => routes(method, path, (body ?? {}) as Obj));
+/** The newest rounds and notes, as many as the server lists, and how many rounds there are; or, for a file of the whole page
+ *  ("/me/all"), nothing left out. */
+function listed(all: boolean, r: Me | DoctorData): Me | DoctorData {
+  const total = r.sessions.length, { noticed } = own();
+  if (all) return { ...(r as Me), total, noticed: Object.keys(noticed).sort().reverse().map((day) => ({ day, kinds: noticed[day] })) };
+  const notes = r.notes.slice(0, LISTED.notes);
+  return { ...r, sessions: r.sessions.slice(0, LISTED.rounds), total, notes: "expiresAt" in r ? notes.map((n) => (here(n) ? { ...n, mine: true } : n)) : notes } as Me | DoctorData;
+}
+export const answer = (method: string, path: string, body: unknown): unknown => said(() => {
+  const all = path === "/me/all", r = routes(method, all ? "/me" : path, (body ?? {}) as Obj);
+  return method === "GET" && (all || path === "/me" || path === "/doctor") ? listed(all, r as Me | DoctorData) : r;
+});
 
 /** Makes a page on this device, with nothing on it yet, when it has none. */
 export function startOwn(name: string): string {

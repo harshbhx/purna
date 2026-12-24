@@ -21,6 +21,10 @@ export function tapOn(kinds: readonly NoticedKind[], taps: Taps, kind: NoticedKi
   return { ...taps, none: false, [kind]: !on };
 }
 
+/** Every day with something on it, with what's still waiting here, newest first. */
+const together = (server: Record<string, NoticedKind[]>, unsent: Unsent): NoticedDay[] => [...new Set([...Object.keys(server), ...Object.keys(unsent)])].sort().reverse()
+  .map((day) => ({ day, kinds: withTaps(server[day] ?? [], unsent[day]) })).filter((d) => d.kinds.length > 0);
+
 /** "kept": on this device, waiting for the server. "refused": the server said no, so it's back the way it was. */
 export type Said = "" | "saving" | "saved" | "kept" | "refused" | "example";
 const byDay = (list: NoticedDay[] = []): Record<string, NoticedKind[]> => Object.fromEntries(list.map((d) => [d.day, d.kinds]));
@@ -82,9 +86,8 @@ export function useNoticed({ list, demo, auth, here, keep, wait = 350 }: {
     at.timer = window.setTimeout(() => void send(), wait);
   }, [demo, change, send, wait]);
 
-  /** Everything noticed, with what's still waiting, newest day first. */
-  const days = useMemo<NoticedDay[]>(() => [...new Set([...Object.keys(server), ...Object.keys(unsent)])].sort().reverse()
-    .map((day) => ({ day, kinds: withTaps(server[day] ?? [], unsent[day]) })).filter((d) => d.kinds.length > 0), [server, unsent]);
+  /** What the page lists. And `ever`: the same for all of it, as the download has it from the server. */
+  const days = useMemo<NoticedDay[]>(() => together(server, unsent), [server, unsent]), ever = useCallback((all: NoticedDay[] = []) => together(byDay(all), unsent), [unsent]);
   const on = useCallback((day: string) => withTaps(server[day] ?? [], unsent[day]), [server, unsent]);
-  return { days, on, tap, said };
+  return { days, ever, on, tap, said };
 }
