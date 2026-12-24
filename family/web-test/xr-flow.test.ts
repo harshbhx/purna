@@ -1,8 +1,8 @@
 // The way through a sitting in the headset: every screen, and what leads on from it.
 import { describe, expect, it } from "vitest";
-import { after, type Screen, type Step } from "@/lib/xr-flow";
+import { after, type Screen, type Sitting, type Step } from "@/lib/xr-flow";
 
-const walk = (from: Screen, steps: Step[], is = { learn: false, theirs: false }) => steps.reduce<Screen>((s, x) => after(s, x, is), from);
+const walk = (from: Screen, steps: Step[], is: Sitting = { learn: false, theirs: false }) => steps.reduce<Screen>((s, x) => after(s, x, is), from);
 
 describe("a sitting", () => {
   it("goes from the table to the flower without leaving the headset", () => {

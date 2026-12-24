@@ -69,10 +69,11 @@ export function listen(renderer: WebGLRenderer): Input[] {
   });
 }
 
-/** A hand with nothing in it. Its joints don't tell: some controllers have them too, worked out from where the fingers lie (Steam
- *  Frame, Index), and a hand has none where nobody allowed the headset to follow it. Its name does: every hand's list of names has
- *  "generic-hand-select" on it (W3C, WebXR Hand Input). */
-const bare = (s: XRInputSource | null): boolean => !!s && (s.profiles?.length ? s.profiles.some((p) => p.includes("hand")) : !!s.hand);
+/** A hand with nothing in it, that points by itself. Its joints don't tell: some controllers have them too, worked out from where the
+ *  fingers lie (Steam Frame, Index), and a hand has none where nobody allowed the headset to follow it. Its name does: every hand's
+ *  list of names has "generic-hand-select" on it (W3C, WebXR Hand Input). So has the pinch that comes with somebody's eyes, and that
+ *  isn't a hand lying anywhere. */
+const bare = (s: XRInputSource | null): boolean => s?.targetRayMode === "tracked-pointer" && (s.profiles?.length ? s.profiles.some((p) => p.includes("hand")) : !!s.hand);
 /** How something was pressed, in a few words. */
 const wayOf = (s: XRInputSource | null): string => (!s ? "" : s.targetRayMode === "transient-pointer" ? "eyes and a pinch" : s.targetRayMode === "screen" ? "a tap" : s.targetRayMode === "gaze" ? "the head and a press" : bare(s) ? "a hand" : "a controller");
 

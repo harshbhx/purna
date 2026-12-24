@@ -139,6 +139,17 @@ describe("with hands", () => {
     pinch(left);
     expect(pressed).toEqual(["lamp L a hand"]);
   });
+  it("eyes with a pinch aren't a hand that lies there, though they go by a hand's name: the very first one counts", () => {
+    // Vision Pro: the pinch comes as a pointer of its own, called "generic-hand-select", and is gone again after it.
+    const eyes = new Hand("right", false, ["generic-hand-select"]);
+    Object.assign(eyes.input.source!, { targetRayMode: "transient-pointer" });
+    eyes.aim(new Vector3(), OTHER);
+    pointing = new Pointing([eyes.input], new Group(), new Group(), sheet, cursors, aim);
+    eyes.say("connected");
+    for (const round of [false, true]) { pass(0.1, round); pinch(eyes); }
+    expect(pressed).toEqual(["other R eyes and a pinch", "other R eyes and a pinch"]);
+    expect([pointing.eyes, pointing.trigger]).toEqual([true, false]);
+  });
   it("while the table is being found any pinch will do, because what counts is where they look", () => {
     left = new Hand("left");
     left.aim(LEFT, LAMP);
