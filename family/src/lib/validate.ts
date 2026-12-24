@@ -169,6 +169,10 @@ export function validateSession(v: unknown): SessionJson {
   if (s.drift !== null) {
     const d = obj(s.drift, "session.drift");
     for (const k of ["flickers", "hits", "misses"]) int(d, k, "session.drift", 0, 10000);
+    // Optional, from a browser (web/src/lib/follow.ts): how long it took, how it felt, and when it ended.
+    if (d.s !== undefined) int(d, "s", "session.drift", 0, 7200);
+    if (d.felt !== undefined) oneOf(d, "felt", "session.drift", ["fine", "tired", "dizzy"]);
+    if (d.at !== undefined && (typeof d.at !== "string" || Number.isNaN(Date.parse(d.at)))) bad("session.drift.at", "must be an ISO date");
   }
   const h = obj(s.head, "session.head");
   num(h, "maxLeftDeg", "session.head", 0, 180);

@@ -11,9 +11,15 @@ export const LENS_VERSION = "0.1.0";
 export const LOG_PREFIX = "PURNA_SESSION ";
 
 export interface DriftResult {
+  /** How many glowed, how many of those were touched, and presses on one that didn't glow. */
   flickers: number;
   hits: number;
   misses: number;
+  /** In a browser (family/web/src/lib/follow.ts): how long it took (s), how it felt, which is asked before the table too, and
+   *  when it ended. If they stopped there, it goes along with the next round, so that can be another day. */
+  s?: number;
+  felt?: Comfort;
+  at?: string;
 }
 
 export interface SessionJson {

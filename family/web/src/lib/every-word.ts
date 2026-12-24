@@ -67,7 +67,7 @@ const PARTS: { id: string; h: string; b: string; of: (l: Lang, site: SiteText) =
 ];
 
 /** What only a screen reader says. It comes after what everybody reads, at the end of its part. */
-const UNSEEN = /^(play\.(table|whole|done|broken)|family\.(replayAria|attentionAria|trendAria|week\.aria))\b/;
+const UNSEEN = /^(play\.(table|whole|done|broken|follow\.table)|family\.(replayAria|attentionAria|trendAria|week\.aria))\b/;
 
 /** All of it, for one language. Its words have to be there already (words/learn.ts, site-text). */
 export function everyWord(l: Lang, site: SiteText): Part[] {

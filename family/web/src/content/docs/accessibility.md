@@ -19,7 +19,7 @@ We aim for WCAG 2.1 level AA. Every change is checked automatically with axe on 
 
 - **Keyboard.** Everything works with a keyboard. Each page starts with a "Skip to the content" link, dialogs return you to what opened them, and what you're on is always outlined.
 - **Screen readers.** Charts, flowers and searches have a description in words. Numbers are written out, so colour is never the only signal.
-- **Motion.** If your device asks for reduced motion, animations stop and show their final state. During a round the view turns only when you turn it. With **Turn with your head** on, reduced motion keeps the turn and drops the small shift that comes with moving.
+- **Motion.** If your device asks for reduced motion, animations stop and show their final state. During a round the view turns only when you turn it. The [warm-up](safety.md#the-warm-up) is nothing but slow motion, so it isn't offered then. With **Turn with your head** on, reduced motion keeps the turn and drops the small shift that comes with moving.
 - **Reading.** Plain language, large text and big buttons, and no sideways scrolling from 320 px wide phones to large screens. The letters are Atkinson Hyperlegible, drawn for people with low vision.
 - **Light and dark** follow your device, or the choice at the foot of every page.
 - **Without JavaScript,** the guides and these help pages still open and read as they should. On paper, too.

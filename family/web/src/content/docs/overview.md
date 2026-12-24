@@ -33,6 +33,7 @@ Purna is practice for adults who stopped noticing one side of the world after a 
 
 | Part | What happens | Why |
 |---|---|---|
+| A warm-up, if somebody switches it on | Things float slowly toward the side that gets missed. One glows, and they follow it and touch it. About two and a half minutes, on a screen only | Small studies had people follow things that way. Nobody knows yet whether it helps with Purna, so [ask the therapist first](safety.md#the-warm-up) |
 | Line halving, if you switch it on | Mark the middle of five lines. About 30 seconds | A quick bedside check: people with left neglect usually mark too far to the right |
 | The table | Pick every whole one and leave the broken ones | It shows misses on one side of the table, and on one side of each thing |
 | How did it feel? | One tap: Fine, Tired or Dizzy | A tired day is read differently, and shapes the next round |

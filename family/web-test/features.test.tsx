@@ -41,7 +41,7 @@ describe("the next round, set by a therapist", () => {
     fireEvent.click(f().getByRole("radio", { name: "4 s" }));
     expect(meets()).toBe("What they’ll meet. 8 whole ones among 8 broken ones. After 4 seconds with nothing found, a bell rings from the left and light comes from that end of the table; from then on the wait follows their own pace. It ends with their search drawn back on the table.");
     await save("Set the next round", /^Saved\. The next round will be Easy, bell and beam, hint after 4 s adapting to their pace, left side\.$/);
-    expect(saved[0]).toEqual({ preset: "easy", hintDelayS: 4, side: "L", cueMode: "both", adaptiveDelay: true, bellVolume: "normal", feedback: "replay", check: false });
+    expect(saved[0]).toEqual({ preset: "easy", hintDelayS: 4, side: "L", cueMode: "both", adaptiveDelay: true, bellVolume: "normal", feedback: "replay", check: false, follow: false });
     expect(document.getElementById("next-step")!.textContent).toMatch(/^Set by you on 3 Dec: Easy, hint after 4 s/);
 
     fireEvent.click(f().getByRole("radio", { name: "Right" }));
@@ -62,9 +62,16 @@ describe("the next round, set by a therapist", () => {
     fireEvent.click(f().getByRole("radio", { name: "Challenge" }));
     expect((f().getByRole("radio", { name: "4 s" }) as HTMLInputElement).disabled).toBe(true);
     fireEvent.click(f().getByRole("radio", { name: "One plain line" }));
-    expect(meets()).toMatch(/First, a short warm-up with ones that drift\. .+ It ends with one plain line about what they found\.$/);
+    expect(meets()).toMatch(/^What they’ll meet\. 20 whole ones .+ It ends with one plain line about what they found\.$/);
     await save("Update the next round", /Challenge, beam only, hint after 10 s, right side, one plain line at the end\.$/);
     expect(saved[3]).toMatchObject({ preset: "challenge", hintDelayS: 10, feedback: "simple" });
+
+    // Something to follow first: it says what happens, which way, and what may go wrong.
+    fireEvent.click(f().getByRole("checkbox", { name: /^Start with something to follow/ }));
+    expect(meets()).toMatch(/First, in a browser, about two and a half minutes of things that float to the right: one glows, they follow it and touch it\. Then 20 whole ones/);
+    expect(f().getByRole("checkbox", { name: /^Start with something to follow/ }).closest("label")!.textContent).toContain("Following the wrong way may make neglect worse");
+    await save("Update the next round", /something to follow first, then Challenge/);
+    expect(saved[4]).toMatchObject({ follow: true, side: "R" });
 
     await save("Clear", /^Cleared\. Purna will suggest the next round itself\.$/);
     expect(document.getElementById("next-step")!.textContent).toMatch(/^Purna suggests: /);
@@ -96,7 +103,7 @@ describe("the next round, set by a therapist", () => {
   it("previews every level as that level really is", () => {
     for (const [preset, n] of [["easy", 8], ["standard", 12], ["hard", 16], ["dense", 20], ["challenge", 20]] as const) {
       expect(PRESETS[preset].near, preset).toBe(n);
-      expect(willMeet({ preset, hintDelayS: 6, side: "L", cueMode: "sound", adaptiveDelay: false, bellVolume: "soft", feedback: "replay", check: false }), preset).toContain(`${n} whole ones among ${n} broken ones. After 6 seconds with nothing found, a soft bell rings from the left. `);
+      expect(willMeet({ preset, hintDelayS: 6, side: "L", cueMode: "sound", adaptiveDelay: false, bellVolume: "soft", feedback: "replay", check: false, follow: false }), preset).toContain(`${n} whole ones among ${n} broken ones. After 6 seconds with nothing found, a soft bell rings from the left. `);
     }
   });
 });

@@ -232,6 +232,11 @@ export const PLAY_EN: PlayText = {
     missing: "There’s no camera to use here. The arrows work just as well.", failed: "The camera didn’t start. The arrows work just as well.",
     first: "Light every whole lamp. Turn your head to look around.", firstOther: "Tap every whole one. Turn your head to look around.",
   },
+  follow: {
+    table: "Things float across the table. When one glows, press Enter. P pauses.",
+    first: "First, a warm-up.", rule: "Follow the one that glows, and touch it.", go: "Good. Now watch where it goes.", done: "That’s the warm-up done.",
+    stop: "Stop", off: "The warm-up is switched off now. Ask the therapist before anyone switches it on again.",
+  },
   feelH: "How did that feel?", fine: "Fine", tired: "Tired", dizzy: "Dizzy",
   fineB: "Good.", tiredB: "Thanks for saying. Rest now. The next round stays at the same level.",
   dizzyB: "Stop for today, and sit or lie down until it passes. If it’s sudden or severe, or comes with weakness, numbness, trouble speaking or a drooping face, call your local emergency number now. These can be signs of a stroke.",
