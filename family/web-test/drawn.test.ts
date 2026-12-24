@@ -8,6 +8,7 @@ import { addresses, answer, headFor } from "../scripts/guides";
 import { library } from "../scripts/markdown";
 import { PAGES } from "../scripts/pages";
 import { headOf } from "../scripts/head";
+import { looksFirst } from "../scripts/site";
 
 // Radix would run its layout effects here, because the tests have a document. A real build has none.
 const loud = vi.spyOn(console, "error").mockImplementation((...x) => { if (!String(x[0]).includes("useLayoutEffect does nothing on the server")) process.stderr.write(`${x.join(" ")}\n`); });
@@ -78,4 +79,12 @@ describe("the page itself", () => {
       if (id && drawn.has(target)) expect(!!drawn.get(target)!.getElementById(id), `${path} → ${href}`).toBe(true);
     }
   });
+});
+
+it("asks for its styles before its scripts, whatever the order it was built in", () => {
+  const css = '    <link rel="stylesheet" crossorigin href="/assets/styles-1.css">\n', js = '    <script type="module" crossorigin src="/assets/play-1.js"></script>\n    <link rel="modulepreload" crossorigin href="/assets/react-1.js">\n';
+  const page = (inside: string) => `<head>\n    <script src="/theme.js"></script>\n${inside}  </head>\n<body></body>`;
+  expect(looksFirst(page(js + css))).toBe(page(css + js));
+  expect(looksFirst(page(js + css + css.replace("-1", "-2")))).toBe(page(css + css.replace("-1", "-2") + js));
+  expect([looksFirst(page(css)), looksFirst(page(css + js)), looksFirst(page(""))]).toEqual([page(css), page(css + js), page("")]);
 });
