@@ -93,6 +93,16 @@ describe("The page itself", () => {
     expect(doctor().plan).toBeNull();
   });
 
+  it("lets the therapist take a note back, as the server does", () => {
+    startOwn("Nani");
+    const { id } = answer("POST", "/doctor/notes", { text: "Not for them." }) as { id: string };
+    answer("POST", "/doctor/notes", { text: "Two rounds on Friday." });
+    expect([doctor().notes.map((n) => n.mine), me().notes.map((n) => n.mine)]).toEqual([[true, true], [undefined, undefined]]);
+    expect(answer("DELETE", `/doctor/notes/${id}`, null)).toBeNull();
+    expect(refused(() => answer("DELETE", `/doctor/notes/${id}`, null))).toEqual([404, "not_found"]);
+    expect(me().notes.map((n) => n.text)).toEqual(["Two rounds on Friday."]);
+  });
+
   it("goes for good when its name is typed, and leaves nothing behind", () => {
     startOwn("Nani");
     add(rounds[0]);

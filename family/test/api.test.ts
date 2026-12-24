@@ -345,6 +345,20 @@ describe("doctor link", () => {
     expect(me.shares).toHaveLength(1);
   });
 
+  it("can take back a note it wrote, and nobody else's, for as long as it works", async () => {
+    const { key } = await paired("Papa"), link = async () => (await body(await call("/api/v1/me/shares", { auth: key, body: {} }))) as { id: string; token: string };
+    const [mine, other] = [await link(), await link()], write = async (t: { token: string }, text: string) => (await body(await call("/api/v1/doctor/notes", { auth: t.token, body: { text } }))).id as string;
+    const [a, b, c] = [await write(mine, "For somebody else, sorry."), await write(other, "From the other therapist."), await write(mine, "Two rounds on Friday.")], take = (t: string | undefined, id: string) => call(`/api/v1/doctor/notes/${id}`, { method: "DELETE", auth: t });
+    expect((await body(await call("/api/v1/doctor", { auth: mine.token }))).notes.map((n: J) => [n.id, n.mine]).sort()).toEqual([[a, true], [b, undefined], [c, true]].sort());
+    expect((await take(mine.token, a)).status).toBe(204);
+    for (const [t, id, status] of [[mine.token, a, 404], [mine.token, b, 404], [mine.token, "n_none", 404], [key, b, 410], [undefined, b, 401]] as const) expect((await take(t, id)).status, id).toBe(status);
+    const me = await body(await call("/api/v1/me", { auth: key }));
+    expect(me.notes.map((n: J) => n.text).sort()).toEqual(["From the other therapist.", "Two rounds on Friday."]);
+    expect(me.notes[0]).not.toHaveProperty("mine");
+    await call(`/api/v1/me/shares/${mine.id}`, { method: "DELETE", auth: key });
+    expect((await take(mine.token, c)).status).toBe(410);
+  });
+
   it("can be stopped, and then says so and what to do", async () => {
     const { key } = await paired();
     const sh = await body(await call("/api/v1/me/shares", { auth: key, body: { days: 3 } }));

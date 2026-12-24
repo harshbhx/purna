@@ -43,6 +43,7 @@ export interface Share { id: string; expiresAt: string; createdAt: string }
 // What some answers carry besides (these add to the interfaces of the same name).
 export interface Me { /** How many rounds there are in all: the page lists the newest 200 (LISTED in src/lib/round.ts). */ total?: number }
 export interface DoctorData { /** As in Me. */ total?: number }
+export interface Note { /** On the therapist's page: this link wrote it, so it can take it back. */ mine?: boolean }
 
 /** The next session the therapist set from the doctor link. The next session from the glasses uses it up. */
 export interface Plan {

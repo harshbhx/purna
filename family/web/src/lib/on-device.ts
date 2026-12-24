@@ -36,6 +36,8 @@ const lately = (o: Own, now = Date.now()): NoticedDay[] =>
   Object.keys(o.noticed).filter((d) => d >= new Date(now - LISTED_DAYS * DAY).toISOString().slice(0, 10)).sort().reverse().map((day) => ({ day, kinds: o.noticed[day] }));
 function forget() { for (const k of [...roundKeys(), PAGE]) localStorage.removeItem(k); }
 
+/** Written on this device, so it can be taken back here. One that came with a copy wasn't. */
+const here = (n: Note) => !(n as { file?: boolean }).file;
 function routes(method: string, path: string, body: Obj): unknown {
   const o = own(), ask = `${method} ${path}`;
   switch (ask) {
@@ -72,6 +74,12 @@ function routes(method: string, path: string, body: Obj): unknown {
     }
     case "DELETE /doctor/plan": keep({ ...o, plan: null }); return null;
   }
+  const back = /^DELETE \/doctor\/notes\/(.+)$/.exec(ask);
+  if (back) {
+    if (!o.notes.some((n) => n.id === back[1] && here(n))) no(404, "not_found", "Only the link that wrote a note can take it back.");
+    keep({ ...o, notes: o.notes.filter((n) => n.id !== back[1]) });
+    return null;
+  }
   const one = /^GET \/me\/sessions\/([A-Za-z0-9_-]{1,64})$/.exec(ask), round = one && localStorage.getItem(ROUND + one[1]);
   return round ? { session: JSON.parse(round) as SessionJson } : no(404, "not_found", "Not found.");
 }
@@ -90,7 +98,8 @@ function said<T>(run: () => T): T {
 function listed(all: boolean, r: Me | DoctorData): Me | DoctorData {
   const total = r.sessions.length, { noticed } = own();
   if (all) return { ...(r as Me), total, noticed: Object.keys(noticed).sort().reverse().map((day) => ({ day, kinds: noticed[day] })) };
-  return { ...r, sessions: r.sessions.slice(0, LISTED.rounds), total, notes: r.notes.slice(0, LISTED.notes) } as Me | DoctorData;
+  const notes = r.notes.slice(0, LISTED.notes);
+  return { ...r, sessions: r.sessions.slice(0, LISTED.rounds), total, notes: "expiresAt" in r ? notes.map((n) => (here(n) ? { ...n, mine: true } : n)) : notes } as Me | DoctorData;
 }
 export const answer = (method: string, path: string, body: unknown): unknown => said(() => {
   const all = path === "/me/all", r = routes(method, all ? "/me" : path, (body ?? {}) as Obj);

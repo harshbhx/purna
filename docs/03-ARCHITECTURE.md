@@ -391,6 +391,7 @@ Auth: `Authorization: Bearer <familyKey>` for `/me/*`; `Bearer <shareToken>` for
 | `DELETE /me` | family | `{ confirm: <display name> }` | `204` (everything removed) |
 | `GET /doctor` | share | – | `{ patient: { name }, sessions: [full JSON], total, notes, noticed }`, as much of each as `GET /me` lists · `410` expired/revoked |
 | `POST /doctor/notes` | share | `{ text }` (1–1000 chars) | `201 { id, createdAt }` |
+| `DELETE /doctor/notes/:id` | share | – | `204`: a therapist takes a note back. Only the link that wrote it can, for as long as it works; `GET /doctor` marks those `mine: true`. `404` for any other |
 | `POST /doctor/plan` | share | `{ preset, hintDelayS, side?, cueMode?, adaptiveDelay?, bellVolume?, feedback? }` (easy/standard/hard/dense/challenge; 4, 6 or 10; side "L" or "R", default "L"; cueMode "both", "sound" or "light", default "both"; adaptiveDelay default true; bellVolume "soft", "normal" or "loud", default "normal"; feedback "replay" or "simple", default "replay") | `201 { plan: { preset, hintDelayS, setAt, side, cueMode, adaptiveDelay, bellVolume, feedback } }`; replaces any earlier plan |
 | `POST /doctor/plan`, for a check | share | `{ check: true, side?, feedback? }` | `201 { plan }` with `check: true`; the rest of the plan is what a check fixes |
 | `DELETE /doctor/plan` | share | – | `204` |

@@ -442,7 +442,7 @@ async function getDoctor(req: Request, env: Env): Promise<Response> {
   const { share, patient } = await doctor(req, env);
   const [sessions, notes, noticed, count] = await env.DB.batch([
     env.DB.prepare("SELECT json FROM sessions WHERE patient_id = ? ORDER BY started_at DESC LIMIT ?").bind(patient.id, LISTED.rounds),
-    env.DB.prepare("SELECT id, text, created_at FROM notes WHERE patient_id = ? ORDER BY created_at DESC LIMIT ?").bind(patient.id, LISTED.notes),
+    env.DB.prepare("SELECT id, text, created_at, share_id = ? AS mine FROM notes WHERE patient_id = ? ORDER BY created_at DESC LIMIT ?").bind(share.id, patient.id, LISTED.notes),
     noticedLately(env, patient.id, Date.now()),
     howMany(env, patient.id),
   ]);
@@ -453,13 +453,22 @@ async function getDoctor(req: Request, env: Env): Promise<Response> {
     expiresAt: new Date(share.expires_at).toISOString(),
     sessions: (sessions.results as { json: string }[]).map((r) => JSON.parse(r.json)),
     total: (count.results[0] as { n: number }).n,
-    notes: (notes.results as { id: string; text: string; created_at: number }[]).map((n) => ({
+    notes: (notes.results as { id: string; text: string; created_at: number; mine: number | null }[]).map((n) => ({
       id: n.id,
       text: n.text,
       createdAt: new Date(n.created_at).toISOString(),
+      ...(n.mine ? { mine: true } : {}),
     })),
     noticed: byDay(noticed.results as unknown as NoticedRow[]),
   });
+}
+
+/** Takes a note back: one that this same link wrote, for as long as the link works. The family sees it no more. */
+async function deleteDoctorNote(req: Request, id: string, env: Env): Promise<Response> {
+  const { share } = await doctor(req, env);
+  const r = await env.DB.prepare("DELETE FROM notes WHERE id = ? AND share_id = ?").bind(id, share.id).run();
+  if (r.meta.changes !== 1) throw new HttpError(404, "not_found", "Only the link that wrote a note can take it back.");
+  return json(204, null);
 }
 
 async function postDoctorNote(req: Request, env: Env): Promise<Response> {
@@ -683,6 +692,8 @@ export async function handleApi(req: Request, env: Env): Promise<Response> {
 
     if (path === "/api/v1/doctor" && m === "GET") return await getDoctor(req, env);
     if (path === "/api/v1/doctor/notes" && m === "POST") return await postDoctorNote(req, env);
+    mm = /^\/api\/v1\/doctor\/notes\/([A-Za-z0-9_-]{1,40})$/.exec(path);
+    if (mm && m === "DELETE") return await deleteDoctorNote(req, mm[1], env);
     if (path === "/api/v1/doctor/plan" && m === "POST") return await postDoctorPlan(req, env);
     if (path === "/api/v1/doctor/plan" && m === "DELETE") return await deleteDoctorPlan(req, env);
 

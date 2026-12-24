@@ -28,7 +28,7 @@ import { TakeAway } from "./take-away";
 
 const PARTS: [string, string][] = [["findings", "Findings"], ["search", "Search"], ["course", "Over time"], ["check", "Checks"], ["home", "At home"], ["next", "Next round"], ["notes", "Notes"], ["take", "Take away"], ["numbers", "Numbers"]];
 
-export interface PersonActions { savePlan: (f: PlanForm) => Promise<void>; clearPlan: () => Promise<void>; sendNote: (text: string) => Promise<void> }
+export interface PersonActions { savePlan: (f: PlanForm) => Promise<void>; clearPlan: () => Promise<void>; sendNote: (text: string) => Promise<void>; /** A note this link wrote. */ takeBack: (id: string) => Promise<void> }
 
 export function PersonPage({ person, data, mode, onBack, onEdit, actions }: {
   person: Person; data: DoctorData; mode: "clinic" | "example" | "played" | /** Kept on this device alone. */ "here"; /** To the list, on a phone. */ onBack?: () => void; onEdit?: () => void; actions: PersonActions;
@@ -88,7 +88,7 @@ export function PersonPage({ person, data, mode, onBack, onEdit, actions }: {
           </>
         )}
         <Part id="next" title="Set the next round"><NextRound sessions={ss} plan={plan} example={mode === "example" || mode === "played"} ask={asked} onSave={actions.savePlan} onClear={actions.clearPlan} /></Part>
-        <Part id="notes" title="Write to the family" lede="They see it on their page, with the date. A short note is plenty."><FamilyNotes notes={data.notes} example={mode === "example" || mode === "played"} onSend={actions.sendNote} /></Part>
+        <Part id="notes" title="Write to the family" lede="They see it on their page, with the date. A short note is plenty."><FamilyNotes notes={data.notes} example={mode === "example" || mode === "played"} onSend={actions.sendNote} onTakeBack={actions.takeBack} /></Part>
         {ss.length > 0 && (
           <>
             <Part id="take" title="Take it with you"><TakeAway name={name} sessions={ss} plan={plan} noticed={noticed} onPrint={() => setPrinting(true)} /></Part>
@@ -102,13 +102,19 @@ export function PersonPage({ person, data, mode, onBack, onEdit, actions }: {
   );
 }
 
-function FamilyNotes({ notes, example, onSend }: { notes: Note[]; example: boolean; onSend: (text: string) => Promise<void> }) {
+function FamilyNotes({ notes, example, onSend, onTakeBack }: { notes: Note[]; example: boolean; onSend: (text: string) => Promise<void>; onTakeBack: (id: string) => Promise<void> }) {
   const [text, setText] = useState(""), [msg, setMsg] = useState<{ kind: "success" | "danger"; text: string } | null>(null), [busy, setBusy] = useState(false);
   const send = async (e: FormEvent) => {
     e.preventDefault();
     if (!text.trim()) return setMsg({ kind: "danger", text: "Write a note first." });
     setBusy(true);
     try { await onSend(text.trim()); setText(""); setMsg({ kind: "success", text: example ? "Example only, not sent. The family would see it on their page." : "Saved. The family will see it on their page." }); } catch (x) { setMsg({ kind: "danger", text: (x as Error).message }); }
+    setBusy(false);
+  };
+  // Written for somebody else, or too quickly. Its words go back into the box, so nothing is lost by it.
+  const last = notes.find((n) => n.mine), takeBack = async (n: Note) => {
+    setBusy(true);
+    try { await onTakeBack(n.id); setText((t) => (t.trim() ? t : n.text)); setMsg({ kind: "success", text: `Taken back. The family doesn’t see it any more.${text.trim() ? "" : " Its words are in the box, if you want to change them."}` }); } catch (x) { setMsg({ kind: "danger", text: (x as Error).message }); }
     setBusy(false);
   };
   return (
@@ -119,6 +125,7 @@ function FamilyNotes({ notes, example, onSend }: { notes: Note[]; example: boole
         <p className="m-0 text-[15px] text-muted-foreground tabular-nums">{text.length ? `${1000 - text.length} characters left. ` : ""}Please leave out anything the family wouldn’t want on a screen at home.</p>
         {msg && <Alert variant={msg.kind}>{msg.text}</Alert>}
         <Button type="submit" size="lg" className="self-start" disabled={busy}>Save note</Button>
+        {last && <Button id="note-back" type="button" variant="link" className="self-start px-0" disabled={busy} onClick={() => void takeBack(last)}>Take back my last note, from {fmtDate(last.createdAt, { day: "numeric", month: "long" })}</Button>}
       </form>
       <div id="notes-sent" className="flex flex-col">
         {notes.length ? notes.map((n) => <div key={n.id} className="note border-t-2 border-border py-4 text-[17px] leading-normal whitespace-pre-wrap first:border-t-0 first:pt-0"><span className="mb-1 block text-[15px] text-muted-foreground">{fmtDate(n.createdAt, { day: "numeric", month: "long", year: "numeric" })}</span>{n.text}</div>) : <p className="m-0 text-[17px] text-muted-foreground">No notes yet.</p>}
