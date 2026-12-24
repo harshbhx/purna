@@ -109,7 +109,13 @@ function suggestLevel(recentNewestFirst: SessionBrief[]): NextStep {
   }
   const p = PRESET_ORDER.indexOf(last.preset);
   const d = delayIndex(last.hintDelayS);
-  // Dense is off the ladder: it is chosen on purpose for a finer measure, so keep it.
+  // Dense is off the ladder: it is chosen on purpose for a finer measure, so keep it. Unless it was too much: then it's back to the
+  // level they had before it, or to Hard when that isn't known. A therapist may have asked for it once, for somebody at Easy.
+  if (p < 0 && hard(last)) {
+    let before: { preset: Preset; hintDelayS: number } = { preset: "hard", hintDelayS: last.hintDelayS };
+    for (const b of recentNewestFirst) if (PRESET_ORDER.indexOf(b.preset) >= 0) { before = b; break; }
+    return { preset: before.preset, hintDelayS: HINT_DELAYS[delayIndex(before.hintDelayS)], change: "easier", reason: `Last time was hard work. Try ${NAME[before.preset]}.` };
+  }
   if (p < 0) return { preset: last.preset, hintDelayS: HINT_DELAYS[d], change: "same", reason: `Same as last time: ${NAME[last.preset]}, hint after ${HINT_DELAYS[d]} s.` };
   const prev = recentNewestFirst[1];
   const sameSetup = !!prev && prev.preset === last.preset && delayIndex(prev.hintDelayS) === d;

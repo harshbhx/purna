@@ -191,7 +191,7 @@ export function logLine(s: SessionJson): string;                     // "PURNA_S
 export interface SessionBrief { preset; hintDelayS; leftHits; leftTotal; rightHits; rightTotal; hints; side?; comfort? }
 export function briefOf(s: SessionJson): SessionBrief;               // keep the last 3 in persistent storage
 export function suggestNext(recentNewestFirst: SessionBrief[]): NextStep;  // { preset, hintDelayS, side, change, reason }
-// tired last time → same level; dizzy → Easy, "Felt dizzy last time. Rest first, then try Easy."
+// a hard round on Dense → the level from before it (or Hard); tired last time → same level; dizzy → Easy, "Felt dizzy last time. Rest first, then try Easy."
 // chooseNext(plan, recent): a therapist plan wins, with " Felt dizzy last time: rest first." added after a dizzy session
 // A check doesn't move the level of practice, but how it felt still counts. nextCheck(recent): the table for the next one
 
