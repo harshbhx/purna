@@ -1,4 +1,5 @@
 ---
+tab: "Ignoring one side after a stroke: what spatial neglect is"
 menu: What it is
 group: understand
 order: 2

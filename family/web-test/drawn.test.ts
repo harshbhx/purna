@@ -4,7 +4,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { draw, drawReading } from "@/prerender";
-import { addresses, headFor, questions } from "../scripts/guides";
+import { addresses, answer, headFor, questions } from "../scripts/guides";
 import { library } from "../scripts/markdown";
 import { PAGES } from "../scripts/pages";
 import { headOf } from "../scripts/head";
@@ -40,6 +40,14 @@ describe("what a search engine reads", () => {
       expect([...body.querySelectorAll("h3")].map((h) => h.textContent)).toContain(q.name);
       expect(q.acceptedAnswer.text.length).toBeGreaterThan(20);
     }
+    // In a chat: the question as the page asks it, and the start of its answer, word for word.
+    expect(meta("og:title")).toBe(p.title);
+    expect(meta("og:description")).toBe(answer(p));
+    expect(body.querySelector("h1 + p")!.textContent!.startsWith(answer(p))).toBe(true);
+  });
+
+  it("names the stroke, or the kind of neglect, in every guide's title: \"neglect\" alone is what happens to children", () => {
+    for (const p of pages.filter((x) => x.shelf === "guides")) expect(p.tab ?? p.title, p.id).toMatch(/stroke|spatial neglect|left neglect|prism/i);
   });
 
   it("gives every page a description of its own, and an entry in the sitemap", () => {

@@ -1,4 +1,5 @@
 ---
+tab: "How often to practise for neglect after a stroke"
 menu: Practising at home
 group: home
 order: 4

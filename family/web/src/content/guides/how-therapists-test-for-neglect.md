@@ -1,4 +1,5 @@
 ---
+tab: "How spatial neglect is tested after a stroke"
 menu: How it's tested
 group: clinic
 order: 1

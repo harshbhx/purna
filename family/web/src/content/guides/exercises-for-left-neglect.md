@@ -1,5 +1,5 @@
 ---
-tab: "Exercises for left neglect at home: three to try"
+tab: "Left neglect exercises at home: three to try"
 menu: Exercises at home
 group: home
 order: 5

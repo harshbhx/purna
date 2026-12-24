@@ -4,7 +4,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { PAGES } from "../scripts/pages";
-import { headOf, robots, sitemap } from "../scripts/head";
+import { headOf, robots, shared, sitemap } from "../scripts/head";
 import { SITE } from "@/lib/facts";
 
 const web = resolve(process.cwd(), "web"), open = PAGES.filter((p) => !p.hidden);
@@ -30,11 +30,35 @@ describe("every page's head", () => {
     expect(meta(d, "description").length).toBeGreaterThan(30);
     expect(meta(d, "description").length, "a search result cuts a longer one").toBeLessThanOrEqual(170);
     expect(meta(d, "og:url")).toBe(SITE + p.path);
-    expect(meta(d, "og:title")).toBe(p.title);
-    expect(meta(d, "og:description")).toBe(meta(d, "description"));
     expect(existsSync(resolve(web, "public", meta(d, "og:image").replace(`${SITE}/`, "")))).toBe(true);
     expect(meta(d, "og:image:alt")).toMatch(/\w/);
     expect(meta(d, "twitter:card")).toBe("summary_large_image");
+  });
+
+  it("says in a chat, too, what a link leads to: a name without the brand, and a line that isn't cut in the middle", () => {
+    for (const p of PAGES.filter((x) => !x.hidden || x.share)) {
+      const d = doc(headOf(p)), [name, line] = shared(p);
+      expect([meta(d, "og:title"), meta(d, "og:description")], p.path).toEqual([name, line]);
+      expect(name, p.path).not.toMatch(/\| Purna/);
+      expect(name.length, p.path).toBeLessThanOrEqual(65);
+      if (p.share) expect(line.length, `${p.path}: WhatsApp shows about eighty letters`).toBeLessThanOrEqual(80);
+    }
+  });
+
+  it("shows a card for the two links people send in private, and never an address without its key", () => {
+    for (const path of ["/join", "/doctor"]) {
+      const d = doc(headOf(PAGES.find((p) => p.path === path)!));
+      expect(meta(d, "og:title"), path).toMatch(/family/);
+      expect(existsSync(resolve(web, "public", meta(d, "og:image").replace(`${SITE}/`, ""))), path).toBe(true);
+      // The key is behind the #. An app that opened og:url, or the canonical address, would open the page without it.
+      expect(meta(d, "og:url"), path).toBe("");
+      expect(d.querySelector('link[rel="canonical"]'), path).toBeNull();
+    }
+  });
+
+  it("says about ten minutes, most days, wherever a search result gives an amount", () => {
+    for (const p of PAGES) expect(`${p.title} ${p.description ?? ""} ${(p.share ?? []).join(" ")}`, p.path).not.toMatch(/few minutes a day/i);
+    expect(PAGES[0].description).toMatch(/about ten minutes, most days/);
   });
 
   it("gives every page its own title and its own line", () => {
