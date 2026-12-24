@@ -1,5 +1,5 @@
 // What happens when things go wrong: a wrong address, a narrow screen, a server that is down, storage that is blocked.
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./test";
 import { CUT_OFF, keepSettings, watchConsole } from "./helpers";
 
 test("an unknown address gets a real 404 page with ways back", async ({ page, request }) => {

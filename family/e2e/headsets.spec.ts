@@ -56,7 +56,7 @@ async function toRound(page: Page, info: TestInfo, d: Device, more: Visit = {}) 
 }
 /** Before the first round they try it: the whole one stands on the side they notice, and once it's picked there's a button to go on. */
 async function tryIt(me: Person, side: "L" | "R" = "L", hand?: "left" | "right") {
-  const way = side === "R" ? -1 : 1, asks = async () => (await me.words()).pills.filter((id) => id !== "finish"), all = (await me.things()).filter((t) => t.seen > 0.5 && Math.abs(t.lift) < 1.5), at = async (to: 1 | -1) => { const it = all.find((t) => t.x * way * to > 4); if (!it) throw new Error(`nothing stands on ${to > 0 ? "the side they notice" : "the other side"}`); return me.onTable(it.x, 2.5, it.z); };
+  const way = side === "R" ? -1 : 1, asks = async () => (await me.words()).pills.filter((id) => id !== "finish" && id !== "move"), all = (await me.things()).filter((t) => t.seen > 0.5 && Math.abs(t.lift) < 1.5), at = async (to: 1 | -1) => { const it = all.find((t) => t.x * way * to > 4); if (!it) throw new Error(`nothing stands on ${to > 0 ? "the side they notice" : "the other side"}`); return me.onTable(it.x, 2.5, it.z); };
   await me.press(await at(-1), hand);
   await me.run(1.3);
   expect(await asks(), "after the broken one there's nothing to go on with yet").toEqual([]);
@@ -82,6 +82,14 @@ async function fits(me: Person, main?: string) {
   const x = [0, 1, 2].map((i) => on[0].corners[1][i] - on[0].corners[0][i]), y = [0, 1, 2].map((i) => on[0].corners[3][i] - on[0].corners[0][i]), along = (p: number[], a: number[]) => (p[0] * a[0] + p[1] * a[1] + p[2] * a[2]) / Math.hypot(...a);
   on.forEach((a, i) => on.slice(i + 1).forEach((b) => expect(Math.max(Math.abs(along(a.at, x) - along(b.at, x)) - (a.wide + b.wide) / 2, Math.abs(along(a.at, y) - along(b.at, y)) - (a.high + b.high) / 2), `between ${a.id} and ${b.id} (m)`).toBeGreaterThan(0.01)));
   if (main) { const words = (await me.lines()).map((l) => along(l.at, x)), b = on.find((q) => q.id === main)!; expect(Math.abs(along(b.at, x) - (Math.min(...words) + Math.max(...words)) / 2), `how far ${main} is from the middle (m)`).toBeLessThan(0.01); }
+}
+/** On a phone the page lies over the camera's picture: its words on a card at the top and its buttons at the foot, so that nothing
+ *  covers what they're about. And nothing calls it a headset. */
+async function clear(page: Page) {
+  const { height } = page.viewportSize()!, card = (await page.locator("#xr-caption").locator("..").boundingBox())!, foot = await page.locator("#xr-pills button").first().boundingBox({ timeout: 500 }).catch(() => null);
+  expect((card.y + card.height) / height, "how far down the screen the words end").toBeLessThan(0.3);
+  if (foot) expect(foot.y / height, "how far down the buttons begin").toBeGreaterThan(0.7);
+  await expect(page.getByText("In the headset now")).toBeHidden();
 }
 /** Where lamps are, to compare: "12.3 -4.5", in centimetres. */
 const places = (all: Spot[]) => all.map((i) => `${i.x.toFixed(1)} ${i.u.toFixed(1)}`).sort();
@@ -109,6 +117,8 @@ for (const d of DEVICES) test.describe(d.name, () => {
     await step("the page offers it, in words that fit the device", async () => {
       await expect(page.locator("#xr-start")).toHaveText(phone ? "Start with the camera" : "Start in the headset");
       if (phone) await expect(page.locator("#xr-setup > div > p").first()).not.toContainText(/pinch|headset/i);
+      // Who shouldn't wear one stands where nobody has to scroll for it, and in Meta's own window everything does.
+      for (const id of ["#xr-start", "#xr-care", ...(d.window[1] === 670 ? ["#xr-flat", "#play-things"] : [])]) await expect(page.locator(id), `${id}, without scrolling`).toBeInViewport({ ratio: 1 });
     });
     await step("it opens, the first time it's asked", async () => {
       await me.enter();
@@ -118,29 +128,21 @@ for (const d of DEVICES) test.describe(d.name, () => {
     if (seesRoom) await step("the table is set where theirs is", async () => {
       await me.says(SAYS.place);
       await me.picture("place-words", phone ? AHEAD : (await me.shelf()).at);
+      if (phone) await clear(page);
       await me.face(AHEAD);
       await me.run((d.findsAfter ?? 0) + 0.8);
       await me.picture("place");
-      await me.until(SAYS.choose, () => me.press(AHEAD));
+      await me.until(SAYS.learn, () => me.press(AHEAD));
       // Found by the headset, or laid by eye where it can't tell a page about surfaces: either way it's where theirs is.
       expect((await me.onTable(0, 0, 0))[1], d.features.includes("hit-test") ? "the height of the table it found (m)" : "the height of the table they looked at (m)").toBeCloseTo(TABLE, 1);
     });
-    await step("there are things to choose from, with Start over them", async () => {
-      await me.says(SAYS.choose);
+    await step("the first time, it goes straight on to the rule: a whole one and a broken one", async () => {
+      await me.says(SAYS.learn);
       await me.run(0.9);
-      const { pills } = await me.words();
-      expect(pills.filter((id) => id !== "finish")).toEqual(["start", "side", ...(seesRoom ? ["move"] : [])]);
-      if (points || phone) expect(pills.includes("finish"), "a way out before the first round: on the table, or on a phone the page's own").toBe(points);
-      if (!phone) await me.picture("choose", (await me.shelf()).at);
-      await me.picture("choose-things", await me.onTable(0, 0, 0));
-    });
-    if (!phone) await step("the words and buttons fit in what can be seen at once, with the main one in the middle", () => fits(me, "start"));
-    await step("the rule, once: a whole one and a broken one", async () => {
-      await me.until(SAYS.learn, () => me.button("start"));
-      await me.run(0.9);
+      if (points || phone) expect((await me.words()).pills.includes("finish"), "a way out before the first round: on the table, or on a phone the page's own").toBe(points);
       if (!phone) await me.picture("learn", (await me.shelf()).at);
       await me.picture("learn-things", await me.onTable(0, 0, 0));
-      if (!phone) await fits(me);
+      await (phone ? clear(page) : fits(me));
     });
     if (!phone) await step("light letters, with nothing as light between them", async () => {
       const [line] = (await me.lines()).sort((a, b) => b.wide - a.wide);
@@ -151,7 +153,9 @@ for (const d of DEVICES) test.describe(d.name, () => {
     });
     await step("they try it: the broken one stays as it is, the whole one lights", async () => {
       await tryIt(me);
-      if (!phone) { await me.picture("learnt", await me.onTable(0, 0, 0)); await fits(me, "ok"); }
+      expect((await me.words()).pills.includes("move"), "a table set down in the wrong place can be moved").toBe(seesRoom);
+      if (!phone) await me.picture("learnt", await me.onTable(0, 0, 0));
+      await (phone ? clear(page) : fits(me, "ok"));
     });
     await step("a round begins with every lamp where it was dealt", async () => {
       await me.until(SAYS.round, () => me.button("ok"));
@@ -175,14 +179,33 @@ for (const d of DEVICES) test.describe(d.name, () => {
       await ended(me, info, true);
       await me.run(0.6);
       await me.picture("feel", phone ? undefined : (await me.shelf()).at);
-      if (!phone) await fits(me);
+      await (phone ? clear(page) : fits(me));
     });
     await step("the flower opens", async () => {
       await me.button("fine");
       await me.says(SAYS.all);
       await me.run(1);
       await me.picture("flower", await me.onTable(0, 0, 0));
-      if (!phone) { await me.picture("flower-words", (await me.shelf()).at); await fits(me, "again"); }
+      if (!phone) await me.picture("flower-words", (await me.shelf()).at);
+      await (phone ? clear(page) : fits(me, "again"));
+    });
+    await step("before another round there are things to choose from, with Start over them", async () => {
+      await me.until(SAYS.choose, () => me.button("again"));
+      await me.run(0.9);
+      expect((await me.words()).pills.filter((id) => id !== "finish")).toEqual(["start", "side", ...(seesRoom ? ["move"] : [])]);
+      if (!phone) await me.picture("choose", (await me.shelf()).at);
+      await me.picture("choose-things", await me.onTable(0, 0, 0));
+    });
+    await step(phone ? "the words are over them and the buttons under them" : "the words and buttons fit in what can be seen at once, with the main one in the middle", () => (phone ? clear(page) : fits(me, "start")));
+    await step("the second round, without the rule", async () => {
+      await me.until(SAYS.round, () => me.button("start"));
+      await me.run(0.7);
+      for (const it of whole) await light(me, it);
+      await ended(me, info, true);
+      await me.run(0.6);
+      await me.button("fine");
+      await me.says(SAYS.all);
+      await me.run(1);
     });
     await step("Done says to stay sitting, then closes by itself, and the page has the same result", async () => {
       await me.button("done");
@@ -192,15 +215,55 @@ for (const d of DEVICES) test.describe(d.name, () => {
       await expect(page.locator("#save-h")).toBeVisible();
       await me.picture("result");
     });
-    await step("the round is kept, with every press in it", async () => {
+    await step("both rounds are kept, with every press in them", async () => {
       const saved = await savedRounds(page);
-      expect(saved).toHaveLength(1);
-      expect(saved[0]).toMatchObject({ schema: "purna.session.v1", comfort: "fine", settings: { seed: SEED, theme: "lamps", side: "L" } });
-      expect(saved[0].lensVersion).toMatch(/-webxr$/);
-      saved[0].near.items.forEach((i, n) => { expect(i.kind).toBe(items[n].kind); expect(Math.hypot(i.x - items[n].x, i.u - items[n].u), `lamp ${n} (cm from where it was dealt)`).toBeLessThan(0.1); });
-      expect(saved[0].near.events.map((e) => e.r)).toEqual([...whole.slice(1).map(() => "lit"), "chipped", "lit"]);
+      expect(saved).toHaveLength(2);
+      for (const s of saved) {
+        expect(s).toMatchObject({ schema: "purna.session.v1", comfort: "fine", settings: { seed: SEED, theme: "lamps", side: "L" } });
+        expect(s.lensVersion).toMatch(/-webxr$/);
+        s.near.items.forEach((i, n) => { expect(i.kind).toBe(items[n].kind); expect(Math.hypot(i.x - items[n].x, i.u - items[n].u), `lamp ${n} (cm from where it was dealt)`).toBeLessThan(0.1); });
+      }
+      expect(saved[1].near.events.map((e) => e.r)).toEqual([...whole.slice(1).map(() => "lit"), "chipped", "lit"]);
+      expect(saved[0].near.events.map((e) => e.r)).toEqual(whole.map(() => "lit"));
     });
     await step("no picture costs more than a headset can draw", () => cost(me, info));
+    expect(problems).toEqual([]);
+  });
+
+  const held = phone || d.id === "cardboard", plugged = d.id === "pc-headset";
+  test(one("the address typed by hand: Start leads the right way, and in a headset it's five presses to the first round"), async ({ page }, info) => {
+    const problems = watchConsole(page), me = await Person.wear(page, d), start = page.locator("#start").first();
+    info.annotations.push({ type: "of", description: `${has.get(d.id)}` });
+    await page.goto("/");
+    await expect(start, "without scrolling").toBeInViewport({ ratio: 1 });
+    if (held || plugged) {
+      await step("somebody who looks at a screen gets the table on it, and the headset beside it where one is plugged in", async () => {
+        await expect(start).toHaveText("Start a round");
+        await start.click();
+        await expect(page.locator("#play-start")).toBeVisible();
+        const into = page.getByRole("link", { name: "Start in the headset" });
+        if (held) { await page.waitForTimeout(500); await expect(into).toHaveCount(0); return; }
+        await into.click();
+        await expect(page.locator("#xr-start")).toBeEnabled();
+      });
+    } else {
+      await step("the first button on the home page leads into it", async () => {
+        await expect(start).toHaveText("Start in this headset");
+        await start.click();
+        await expect(page.locator("#xr-start")).toBeEnabled();
+      });
+      await step("from there it's one press on the page, the table, one lamp to try, and Got it", async () => {
+        await me.enter();
+        if (seesRoom) { await me.says(SAYS.place); await me.face(AHEAD); await me.run((d.findsAfter ?? 0) + 0.8); await me.press(AHEAD); }
+        await me.says(SAYS.learn, 6);
+        await me.run(1);
+        const it = (await me.things()).find((t) => t.seen > 0.5 && Math.abs(t.lift) < 1.5 && t.x > 4)!;
+        await me.press(await me.onTable(it.x, 2.5, it.z));
+        await me.run(1.4);
+        await me.button("ok");
+        await me.says(SAYS.round, 3);
+      });
+    }
     expect(problems).toEqual([]);
   });
 
@@ -680,8 +743,9 @@ for (const d of DEVICES) test.describe(d.name, () => {
     expect(problems).toEqual([]);
   });
 
-  if (d.id === "pc-headset" || phone) test(one("a browser that takes layers, and never shows them"), async ({ page }, info) => {
-    const { me, problems } = await toRound(page, info, d, { layers: true, refuse: "layers-dark", pixels: phone ? [180, 400] : [360, 360], hz: 20 });
+  if (["pc-headset", "steam-frame", "vision-pro"].includes(d.id) || phone) test(one("a browser that takes layers, and never shows them"), async ({ page }, info) => {
+    // Chrome 157 on Linux even says that it has them (utzcoz/chromium-webxr-linux, issue 10).
+    const { me, problems } = await toRound(page, info, d, { layers: true, refuse: "layers-dark", features: [...d.features, ...(d.id === "steam-frame" ? ["layers"] : [])], pixels: phone ? [180, 400] : [360, 360], hz: 20 });
     await step("it's drawn the older way, so there's something to see", async () => {
       await light(me, whole[0]);
       const at = await lamp(me, whole[0], 2), s = await me.shine([[-0.03, -0.03], [0.03, 0.03]].map(([x, y]): V3 => [at[0] + x, at[1] + y, at[2]]));
@@ -798,7 +862,7 @@ for (const d of DEVICES) test.describe(d.name, () => {
     let arrive = () => {};
     const line = new Promise<void>((ok) => { arrive = ok; });
     await page.route("**/models/*.glb", async (route) => { await line; await route.continue().catch(() => {}); });
-    const { me, problems } = await visit(page, info, d);
+    const { me, problems } = await visit(page, info, d, { settings: { practice: false } });
     await step("they choose among shapes made in code", async () => {
       await me.enter();
       await toChoosing(me, d);
@@ -809,11 +873,8 @@ for (const d of DEVICES) test.describe(d.name, () => {
       if (late) { const here = page.waitForResponse((r) => r.url().endsWith("/models/lamp.glb")).then((r) => r.finished()); arrive(); await here; await page.waitForTimeout(1500); await me.run(1); }
       await me.picture(late ? "late-choose" : "never-choose", await me.onTable(0, 0, 0));
     });
-    await step(late ? "from the rule on they're the real ones" : "and play with them", async () => {
-      await me.until(SAYS.learn, () => me.button("start"));
-      await me.run(0.9);
-      await tryIt(me);
-      await me.until(SAYS.round, () => me.button("ok"));
+    await step(late ? "in the round they're the real ones" : "and play with them", async () => {
+      await me.until(SAYS.round, () => me.button("start"));
       await me.run(0.7);
       expect((await me.things()).filter((t) => Math.abs(t.lift) < 1).every((t) => t.model === late)).toBe(true);
       expect(await standing(me)).toEqual(places(items));
@@ -836,12 +897,8 @@ for (const d of DEVICES) test.describe(d.name, () => {
       await me.on("place");
       await me.face(AHEAD);
       await me.run(0.8);
-      await me.until(SAYS.choose, () => me.press(AHEAD, hand));
+      await me.until(SAYS.learn, () => me.press(AHEAD, hand));
       expect((await me.onTable(0, 0, 0))[1], "the height of the table it found (m)").toBeCloseTo(TABLE, 1);
-      await me.run(0.9);
-      await me.picture(`${side}-choose`, (await me.shelf()).at);
-      await fits(me, "start");
-      await me.until(SAYS.learn, () => me.button("start", hand));
       await me.run(0.9);
       await fits(me);
       await tryIt(me, side, hand);
@@ -862,6 +919,10 @@ for (const d of DEVICES) test.describe(d.name, () => {
       await me.run(1);
       await fits(me, "again");
       await me.picture(`${side}-flower`, (await me.shelf()).at);
+      await me.until(SAYS.choose, () => me.button("again", hand));
+      await me.run(0.9);
+      await me.picture(`${side}-choose`, (await me.shelf()).at);
+      await fits(me, "start");
     });
     expect(problems).toEqual([]);
   });
@@ -875,9 +936,7 @@ for (const d of DEVICES) test.describe(d.name, () => {
     await look("place");
     await me.face(AHEAD);
     await me.run(0.8);
-    await next("choose", () => me.press(AHEAD));
-    await look("choose", "start");
-    await next("learn", () => me.button("start"));
+    await next("learn", () => me.press(AHEAD));
     await look("learn");
     await tryIt(me);
     await look("learnt", "ok");
@@ -900,6 +959,8 @@ for (const d of DEVICES) test.describe(d.name, () => {
     await me.on("flower");
     await me.run(1);
     await look("flower", "done");
+    await next("choose", () => me.button("again"));
+    await look("choose", "start");
     expect(problems).toEqual([]);
   });
 

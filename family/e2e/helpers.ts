@@ -24,7 +24,7 @@ export async function sendDemoSessions(request: APIRequestContext): Promise<stri
 const LEFT_BEHIND = /downloadable font: download failed .*status=2152398850|Failed to read data from the ReadableStream: “TypeError: Error in input stream”/;
 /** What Safari's engine writes down, or throws, when a page is left while it was still fetching one of its own files. "Access
  *  control" can't be the reason: sounds, pictures and what was made in the page all come from the same address. */
-export const CUT_OFF = /^(Fetch API cannot load https?: ?\/{1,2}localhost:\d+\/(assets|media)\/\S+|Cannot load blob: ?\S+) due to access control checks\.$/;
+export const CUT_OFF = /^(Fetch API cannot load https?: ?\/{1,2}localhost:\d+\/(assets|media|voice)\/\S+|Cannot load blob: ?\S+) due to access control checks\.$/;
 /** What Safari's engine writes down about its own player's buttons, which nobody sees, when a page plays a recording. */
 const OWN_PLAYER = /^Button failed to load, iconName = /;
 
@@ -68,6 +68,25 @@ export async function openSettings(page: Page): Promise<void> {
 }
 export async function keepSettings(page: Page, settings: Record<string, unknown>): Promise<void> {
   await page.addInitScript((s) => { if (!localStorage.getItem("purna.settings")) localStorage.setItem("purna.settings", s); }, JSON.stringify({ practice: false, ...settings }));
+}
+
+/** Whole ones on the flat drawing that are in view and still dark. */
+export const dark = (page: Page) => page.locator('#play-table [role=button][tabindex="0"][aria-label="Whole"]');
+/** One of them. Every round has a new table, and on one in a hundred there's hardly a whole one in the middle: then the view goes to
+ *  the left until there is, as somebody would who's looking. */
+export async function darkInView(page: Page) {
+  for (let i = 0; i < 6 && (await dark(page).count()) === 0; i++) await page.locator("#look-left").click();
+  return dark(page).first();
+}
+/** Lights them with the keyboard until so many are lit, and looks further to the left when there's nothing left where it looks. */
+export async function lightSome(page: Page, many: number): Promise<void> {
+  const table = page.locator("#play-table"), lit = async () => Number(await table.getAttribute("data-lit"));
+  for (let i = 1; i <= 72 && (await lit()) < many; i++) {
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    if (i % 12 === 0) for (let k = 0; k < 4; k++) await page.keyboard.press("ArrowLeft");
+  }
+  expect(await lit()).toBeGreaterThanOrEqual(many);
 }
 
 /** Finds one, if nothing has been found yet (an empty round has nothing to keep), then pauses the round, finishes it there,

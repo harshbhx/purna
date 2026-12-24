@@ -2,7 +2,7 @@
 // the page's own here (components/look/pretend.ts), and nothing is put in its place. Where the lamps are drawn is read from the
 // scene three.js announces to its developer tools; which of them are whole, from the same engine with the same seed. The rounds
 // are played in Chrome alone: a phone's Safari and Firefox open it, change the headset, and say what's wrong when something is.
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./test";
 import { LOOK_DEVICES } from "../web/src/lib/look-devices";
 import { SEED } from "./headsets/shared";
 import { dealt } from "./headsets/table";

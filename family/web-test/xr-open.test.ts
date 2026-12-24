@@ -1,5 +1,5 @@
-// Opening a headset (components/purna/xr/opening.ts): what it's asked for, and which way pictures go to it. Chrome on a PC and on
-// an Android phone offers layers it can't use, and then shows nothing at all, so this has to be right before anyone looks.
+// Opening a headset (components/purna/xr/opening.ts): what it's asked for, and which way pictures go to it. Several browsers offer
+// layers, or say that they have them, and then show nothing at all, so this has to be right before anyone looks.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { openSession, present } from "@/components/purna/xr/opening";
 import { takesLayers } from "@/lib/xr-support";
@@ -9,18 +9,16 @@ const UA = {
   phone: "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Mobile Safari/537.36",
   quest: "Mozilla/5.0 (X11; Linux x86_64; Quest 3) AppleWebKit/537.36 (KHTML, like Gecko) OculusBrowser/41.0 Chrome/138.0.0.0 VR Safari/537.36",
   pico: "Mozilla/5.0 (X11; Linux x86_64; PICO 4 Ultra OS5.20.0 like Quest) AppleWebKit/537.36 (KHTML, like Gecko) PicoBrowser/5.0.0 Chrome/125.0.6422.53 VR Safari/537.36 OculusBrowser/7.0",
+  linux: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36",
+  visionPro: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Safari/605.1.15",
 };
 
 describe("takesLayers", () => {
-  it("goes by what the session says it was given", () => {
-    expect(takesLayers(["viewer", "local", "layers"], UA.pc)).toBe(true);
-    expect(takesLayers(["viewer", "local"], UA.pc)).toBe(false);          // SteamVR, Chrome 157: no picture is ever asked for
-    expect(takesLayers(["viewer", "local", "hit-test", "dom-overlay"], UA.phone)).toBe(false);   // Chrome 156: drawn, and never shown
-    expect(takesLayers(undefined, UA.pc)).toBe(false);
-  });
-  it("except in the two browsers where layers always work", () => {
-    expect(takesLayers(["viewer", "local"], UA.quest)).toBe(true);
-    expect(takesLayers(undefined, UA.pico)).toBe(true);
+  it("only in the two browsers where they've been seen to work", () => {
+    expect([UA.quest, UA.pico].map((ua) => takesLayers(ua))).toEqual([true, true]);
+    // Chrome 157 with SteamVR: on Windows no picture is ever asked for, on Linux it says it has them and shows black. Chrome 156 on
+    // a phone: drawn, and never shown. Safari: three.js drew nothing through them until May 2026.
+    expect([UA.pc, UA.linux, UA.phone, UA.visionPro].map((ua) => takesLayers(ua))).toEqual([false, false, false, false]);
   });
 });
 
@@ -51,7 +49,13 @@ describe("showing pictures", () => {
     expect([second, older]).toEqual(["", null]);
     expect(offered()).toBe(true);
   });
+  it("nor where the session says it was given them, if that browser has shown black before", async () => {
+    vi.spyOn(navigator, "userAgent", "get").mockReturnValue(UA.linux);
+    await present(session("viewer", "local", "layers"), false);
+    expect(drew.layers).toEqual([false]);
+  });
   it("draws into layers where they work, and can go back to the older way when no picture is ever asked for", async () => {
+    vi.spyOn(navigator, "userAgent", "get").mockReturnValue(UA.quest);
     const { second, older } = await present(session("viewer", "local", "layers"), false);
     expect([drew.layers, second]).toEqual([[true], ""]);
     await older!();
@@ -59,6 +63,7 @@ describe("showing pictures", () => {
     expect(offered()).toBe(true);
   });
   it("starts over the older way when a layer can't be made, and lets go of the first try", async () => {
+    vi.spyOn(navigator, "userAgent", "get").mockReturnValue(UA.quest);
     drew.fail = 1;
     const { second, older } = await present(session("layers"), true);
     expect([drew.layers, drew.closed, second, older]).toEqual([[true, false], 1, "layers", null]);
@@ -71,11 +76,12 @@ describe("asking for a session", () => {
     const asked: [string, XRSessionInit?][] = [];
     return { asked, xr: { requestSession: async (mode: string, init?: XRSessionInit) => { asked.push([mode, init]); const a = answers.shift()!; if (a instanceof DOMException) throw a; return a; } } as unknown as XRSystem };
   };
-  it("asks for layers as well, because only then does the session say whether it has them", async () => {
-    const { asked, xr } = system(session());
-    expect((await openSession(xr, "immersive-vr")).second).toBe("");
-    expect(asked[0][1]!.optionalFeatures).toContain("layers");
-    expect(asked[0][1]!.requiredFeatures).toBeUndefined();
+  afterEach(() => vi.restoreAllMocks());
+  it("asks for layers where they're used, and for nothing it won't use anywhere else", async () => {
+    const wants = async (ua: string) => { vi.spyOn(navigator, "userAgent", "get").mockReturnValue(ua); const { asked, xr } = system(session()); expect((await openSession(xr, "immersive-vr")).second).toBe(""); expect(asked[0][1]!.requiredFeatures).toBeUndefined(); return asked[0][1]!.optionalFeatures; };
+    expect(await wants(UA.quest)).toEqual(["hit-test", "hand-tracking", "layers"]);
+    expect(await wants(UA.pc)).toEqual(["hit-test", "hand-tracking"]);
+    expect(await wants(UA.visionPro), "nor for the hands, where every press comes from the eyes").toEqual(["hit-test"]);
   });
   it("asks again for less when that's refused, but never after a no from the person", async () => {
     const less = system(new DOMException("", "NotSupportedError"), session());

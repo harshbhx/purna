@@ -5,7 +5,7 @@ import { Logo } from "@/components/brand/flower";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { getKey } from "@/lib/api";
-import { startHref } from "@/lib/start";
+import { useStart } from "@/lib/start";
 import { cn } from "@/lib/utils";
 import { MOVES } from "./home/moves";
 import { LanguageList, LanguageMenu } from "./language-menu";
@@ -17,10 +17,9 @@ export function SiteHeader({ at, film = false }: { at?: NavId; film?: boolean })
   const { t } = useSite();
   const [down, setDown] = useState(false), [open, setOpen] = useState(false);
   // Read after the page is up: the page is also drawn ahead of time, where there's no browser to ask.
-  const [paired, setPaired] = useState(false), [start, setStart] = useState("/play");
+  const [paired, setPaired] = useState(false), { href: start } = useStart();
   useEffect(() => {
     setPaired(getKey() !== null);
-    setStart(startHref());
     const from = film && window.matchMedia?.(MOVES).matches ? 140 : 8, on = () => setDown(window.scrollY > from);
     on();
     window.addEventListener("scroll", on, { passive: true });

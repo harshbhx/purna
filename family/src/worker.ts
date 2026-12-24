@@ -1,5 +1,5 @@
 // Purna Family Worker: /api/* here, everything else is static assets from ./dist (security headers for pages come from
-// public/_headers). Only the saved versions of the site pass through here on their way, for a box of their own.
+// public/_headers). Only the saved versions of the site pass through here on their way, for a box of their own, and whatever isn't there.
 
 import { handleApi, type Env } from "./api";
 import { cleanup } from "./cleanup";
@@ -21,11 +21,23 @@ function apart(page: Response, address: string): Response {
   return out;
 }
 
+/** Nothing is there (`not_found_handling` in wrangler.toml leaves that to us). For an address somebody typed, the page that says so. A
+ *  script or a picture may only not be here yet: an update takes a while to reach every server. public/_headers lets a browser keep
+ *  whatever /assets answers for a year, and Cloudflare's own "not found" goes out with that rule too, so a page that asked during an
+ *  update would never have asked again, through every reload. */
+async function missing(req: Request, env: Env, url: URL): Promise<Response> {
+  if (url.pathname.startsWith("/assets/")) return new Response("Not here.", { status: 404, headers: { "content-type": "text/plain", "cache-control": "no-store", "x-content-type-options": "nosniff" } });
+  const page = await env.ASSETS.fetch(new Request(`${url.origin}/404`, { method: req.method }));
+  return new Response(page.body, { status: 404, headers: page.headers });
+}
+
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
     if (url.pathname.startsWith("/api/")) return handleApi(req, env);
-    const page = await env.ASSETS.fetch(req), saved = SAVED.exec(url.pathname);
+    let page = await env.ASSETS.fetch(req);
+    if (page.status === 404) page = await missing(req, env, url);
+    const saved = SAVED.exec(url.pathname);
     return saved ? apart(page, `${url.origin}/${saved[1]}`) : page;
   },
 

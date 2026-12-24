@@ -36,7 +36,7 @@ const onShelf = (x: number, up: number) => cm(x, -28.8 + up, -96.5 - up * 0.15);
 const MIDDLE = onShelf(0, 7.8), FINISH = onTable(44, 18.5, 3.2);
 /** While choosing, the shelf hangs higher, clear of the chosen thing in front of it; and a little higher over the lesson's lamps.
  *  Over their own table there's a second line of buttons, to move it, so the first stands higher still. */
-const START = onShelf(0, 32.7), SIDE = onShelf(20.8, 19), GO_ON = onShelf(0, 21.5), GOT_IT = onShelf(0, 11.4), EVENING_START = onShelf(0, 17);
+const START = onShelf(0, 32.7), SIDE = onShelf(20.8, 19), GO_ON = onShelf(0, 21.5), GOT_IT = onShelf(0, 20.7), EVENING_START = onShelf(0, 17);
 /** The rule is there to be tried: the whole one on the side they notice, and the broken one across from it. */
 const TRY = onTable(17, 0, 4), LEAVE = onTable(-17, 0, 4);
 /** One of the five things to choose from: 0 is the lamp in the middle, and 2 the apple, furthest toward the side they notice. */
@@ -123,10 +123,8 @@ test("a sitting of two rounds with a controller, never leaving the headset, then
   await emulateQuest3(page);
   await page.goto(`/xr?seed=${SEED}`);
   await enter(page, "Where’s your table?");
-  await setTable(page, "What’s on the table today?", () => pull(page));
-
-  // Lamps stand in the middle, chosen already, right under Start.
-  await until(page, "Leave the broken ones. Find the whole ones.", () => point(page, START)); // the rule, before the first round only
+  // Nobody has played here before: they go straight on to trying it, and choose what's on the table after their first round.
+  await setTable(page, "Leave the broken ones. Find the whole ones.", () => pull(page));
   // It says how, and waits for them to do it. The broken one only ticks.
   await expect(page.locator("#xr-detail")).toHaveText("Try it. Point at the whole one and pull the trigger.");
   await page.waitForTimeout(800);
@@ -146,8 +144,10 @@ test("a sitting of two rounds with a controller, never leaving the headset, then
   await until(page, "Thank you for practising.", () => point(page, onShelf(-20.8, 12.6)));
   expect((await savedRounds(page))[0].comfort).toBe("fine");
 
-  // Another round, in the same session. ?seed= deals the same table again, so the lamps are where they were.
-  await until(page, "Find the whole lamps.", () => point(page, MIDDLE));
+  // Another round, in the same session. Lamps stand in the middle, chosen already, right under Start. ?seed= deals the same table
+  // again, so they're where they were.
+  await until(page, "What’s on the table today?", () => point(page, MIDDLE));
+  await until(page, "Find the whole lamps.", () => point(page, START));
   const whole = items.filter((it) => it.kind === "whole").sort((a, b) => b.u - a.u)[0], broken = items.filter((it) => it.kind === "chipped").sort((a, b) => b.u - a.u)[0]; // the nearest of each
   await point(page, onTable(whole.x, whole.u));
   await expect(page.locator("#xr-count")).toHaveText("1 of 8 found");
@@ -239,7 +239,7 @@ test("with hands: a pinch from afar chooses apples and the other side, and closi
   await expect(async () => { await aim(page, THING(2), "hands"); await pinch(page); expect(await page.evaluate(() => JSON.parse(localStorage.getItem("purna.settings")!).theme)).toBe("apples"); }).toPass({ timeout: 40_000 });
   await until(page, "Leave the broken ones. Find the whole ones.", async () => { await aim(page, START, "hands"); await pinch(page); }); // a new thing, so the rule again
   await tried(page, async () => { await aim(page, TRY, "hands"); await pinch(page); });
-  await until(page, "Find the whole apples.", async () => { await aim(page, onShelf(0, 16), "hands"); await pinch(page); }); // apples are tall
+  await until(page, "Find the whole apples.", async () => { await aim(page, onShelf(0, 25.3), "hands"); await pinch(page); }); // apples are tall
   await page.evaluate(() => void window.__iwer.activeSession.end());
   await expect(page.getByRole("heading", { name: "How did that feel?" })).toBeFocused({ timeout: 20_000 });
   await page.locator("#comfort-fine").click();
