@@ -451,6 +451,10 @@ async function deleteMe(p: PatientRow, req: Request, env: Env): Promise<Response
 
 // ---------- doctor (Bearer share token) ----------
 
+const stopped = () => new HttpError(410, "expired", "This link has stopped working. The family can let it work again on their page, under Therapist, or send you a new one.");
+/** Whether a link works, asked in the very step that keeps something through it: the family may be stopping it at that moment, and what
+ *  a stopped link had set nobody could change any more. Takes the link's id and the time. */
+const WORKS = "EXISTS (SELECT 1 FROM shares WHERE id = ? AND revoked = 0 AND expires_at > ?)";
 async function doctor(req: Request, env: Env): Promise<{ share: { id: string; expires_at: number }; patient: PatientRow }> {
   const token = bearer(req);
   if (!token) throw new HttpError(401, "no_token", "This link is missing its key.");
@@ -460,9 +464,7 @@ async function doctor(req: Request, env: Env): Promise<{ share: { id: string; ex
   )
     .bind(await sha256(token))
     .first<PatientRow & { share_id: string; expires_at: number; revoked: number }>();
-  if (!row || row.revoked || row.expires_at <= Date.now()) {
-    throw new HttpError(410, "expired", "This link has stopped working. The family can let it work again on their page, under Therapist, or send you a new one.");
-  }
+  if (!row || row.revoked || row.expires_at <= Date.now()) throw stopped();
   return { share: { id: row.share_id, expires_at: row.expires_at }, patient: { id: row.id, name: row.name, created_at: row.created_at, standing: row.standing, amount: row.amount } };
 }
 
@@ -512,9 +514,10 @@ async function postDoctorNote(req: Request, env: Env): Promise<Response> {
   if ((count?.n ?? 0) >= 50) throw new HttpError(429, "too_many_notes", "This link has reached its note limit.");
   const id = newId("n");
   const now = Date.now();
-  await env.DB.prepare("INSERT INTO notes (id, patient_id, share_id, text, created_at) VALUES (?, ?, ?, ?, ?)")
-    .bind(id, patient.id, share.id, text, now)
+  const r = await env.DB.prepare(`INSERT INTO notes (id, patient_id, share_id, text, created_at) SELECT ?, ?, ?, ?, ? WHERE ${WORKS}`)
+    .bind(id, patient.id, share.id, text, now, share.id, now)
     .run();
+  if (r.meta.changes !== 1) throw stopped();
   return json(201, { id, createdAt: new Date(now).toISOString() });
 }
 
@@ -593,18 +596,20 @@ async function postDoctorPlan(req: Request, env: Env): Promise<Response> {
   const { stands, ...c } = cleanPlan(await readJson(req)), now = Date.now();
   if (stands) {
     const standing = JSON.stringify({ ...c, setAt: new Date(now).toISOString(), by: share.id } satisfies Kept<Choice>);
-    await env.DB.prepare("UPDATE patients SET standing = ? WHERE id = ?").bind(standing, patient.id).run();
+    const r = await env.DB.prepare(`UPDATE patients SET standing = ? WHERE id = ? AND ${WORKS}`).bind(standing, patient.id, share.id, now).run();
+    if (r.meta.changes !== 1) throw stopped();
     return json(201, await chosen(env, { id: patient.id, standing }));
   }
-  await env.DB.prepare(
-    `INSERT INTO plans (patient_id, preset, hint_delay_s, share_id, set_at, side, cue_mode, adaptive, bell_volume, feedback, check_next, follow) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  const r = await env.DB.prepare(
+    `INSERT INTO plans (patient_id, preset, hint_delay_s, share_id, set_at, side, cue_mode, adaptive, bell_volume, feedback, check_next, follow) SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE ${WORKS}
      ON CONFLICT(patient_id) DO UPDATE SET preset = excluded.preset, hint_delay_s = excluded.hint_delay_s,
        share_id = excluded.share_id, set_at = excluded.set_at, side = excluded.side,
        cue_mode = excluded.cue_mode, adaptive = excluded.adaptive, bell_volume = excluded.bell_volume, feedback = excluded.feedback,
        check_next = excluded.check_next, follow = excluded.follow, used_by = NULL`,
   )
-    .bind(patient.id, c.preset, c.hintDelayS, share.id, now, c.side, c.cueMode, c.adaptiveDelay ? 1 : 0, c.bellVolume, c.feedback, c.check ? 1 : 0, c.follow === undefined ? null : c.follow ? 1 : 0)
+    .bind(patient.id, c.preset, c.hintDelayS, share.id, now, c.side, c.cueMode, c.adaptiveDelay ? 1 : 0, c.bellVolume, c.feedback, c.check ? 1 : 0, c.follow === undefined ? null : c.follow ? 1 : 0, share.id, now)
     .run();
+  if (r.meta.changes !== 1) throw stopped();
   return json(201, await chosen(env, patient));
 }
 
@@ -622,8 +627,9 @@ async function deleteDoctorPlan(req: Request, env: Env): Promise<Response> {
 async function putAmount(req: Request, env: Env): Promise<Response> {
   const { share, patient } = await doctor(req, env);
   await enforce(env.NOTE_LIMIT, `amount:${share.id}`);
-  const amount = JSON.stringify({ ...cleanAmount(await readJson(req)), setAt: new Date().toISOString(), by: share.id });
-  await env.DB.prepare("UPDATE patients SET amount = ? WHERE id = ?").bind(amount, patient.id).run();
+  const now = Date.now(), amount = JSON.stringify({ ...cleanAmount(await readJson(req)), setAt: new Date(now).toISOString(), by: share.id });
+  const r = await env.DB.prepare(`UPDATE patients SET amount = ? WHERE id = ? AND ${WORKS}`).bind(amount, patient.id, share.id, now).run();
+  if (r.meta.changes !== 1) throw stopped();
   return json(200, { amount: amountOf({ ...patient, amount }) });
 }
 /** Purna's own suggestion again. */
@@ -802,6 +808,8 @@ export async function handleApi(req: Request, env: Env): Promise<Response> {
     const extra = isSessions ? CORS : {};
     const wait = e instanceof HttpError && (e.code === "slow_down" ? RETRY_AFTER_S : e.code === "many_wrong" ? SHUT_MS / 1000 : 0);
     if (e instanceof HttpError) return errorResponse(e, wait ? { ...extra, "retry-after": String(wait) } : extra);
+    // The page was deleted while this was on its way: the database keeps nothing for a page that isn't there.
+    if (e instanceof Error && /FOREIGN KEY constraint/i.test(e.message)) return errorResponse(path.startsWith("/api/v1/doctor") ? stopped() : noPage(), extra);
     console.error("purna-family error", e instanceof Error ? e.message : String(e));
     return errorResponse(new HttpError(500, "server_error", "Something went wrong on our side."), extra);
   }

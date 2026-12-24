@@ -1,8 +1,8 @@
 // Daily clean-up (cron in wrangler.toml): keep data only as long as it's needed.
 // - Sessions from glasses that were never paired: deleted 30 days after they arrived.
 // - Unpaired glasses with no sessions left and an expired code: deleted.
-// - Doctor links that expired or were stopped: their records deleted 30 days later (notes stay with the family). What a link had set
-//   to last, a round or an amount, goes with its record: nobody could change it any more.
+// - Doctor links: their records deleted 30 days after the day they were due to end, also when they were stopped before it (notes stay
+//   with the family). What a link had set to last, a round or an amount, goes with its record: nobody could change it any more.
 // - Addresses on the "tell me when it's ready" list: deleted after two years if the device still isn't ready.
 // - Reports about a headset: deleted after two years.
 // - The random names of what was deleted (lib/gone.ts): forgotten after 30 days.

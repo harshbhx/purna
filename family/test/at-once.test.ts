@@ -7,6 +7,7 @@ import { call, deviceId, during, paired, request, session } from "./helpers";
 type J = Record<string, any>;
 const body = async (r: Response) => (r.status === 204 ? null : ((await r.json()) as J));
 const row = (sql: string, ...b: string[]) => env.DB.prepare(sql).bind(...b).first<J>();
+const link = async (key: string) => (await body(await call("/api/v1/me/shares", { auth: key, body: {} })))!;
 /** Runs `one` with `other` in the middle of it, at every place there is, each time with a page of its own. `at`: just before that question. At
  *  the first it's asked who this is, and nothing has been kept before the third. */
 async function everywhere<W>(world: () => Promise<W>, one: (w: W) => Request, other: (w: W) => Request, then: (w: W, a: Response, b: Response, where: string, at: number) => Promise<void>) {
@@ -61,6 +62,54 @@ describe("the same round, twice at the same moment", () => {
       expect((await call("/api/v1/pair", { body: { code: codes[0], name: "Dada" } })).status, where).toBe(200);
       void w;
     });
+  });
+});
+
+describe("a therapist's link that's stopped while it's used", () => {
+  const world = async () => { const p = await paired(); return { ...p, link: await link(p.key) }; };
+  type W = Awaited<ReturnType<typeof world>>;
+  const plan = { preset: "easy", hintDelayS: 4, side: "L" };
+  const uses: Record<string, (w: W) => Request> = {
+    "every round": (w) => request("/api/v1/doctor/plan", { auth: w.link.token, body: { ...plan, stands: true } }),
+    "the next round": (w) => request("/api/v1/doctor/plan", { auth: w.link.token, body: plan }),
+    "how much": (w) => request("/api/v1/doctor/amount", { method: "PUT", auth: w.link.token, body: { minutes: 15, days: 5 } }),
+    "a note": (w) => request("/api/v1/doctor/notes", { auth: w.link.token, body: { text: "Mornings are better." } }),
+  };
+  for (const [what, use] of Object.entries(uses)) it(`${what}: what it says it kept is there, and nothing that lasts outlives the link`, async () => {
+    await everywhere(world, use, (w) => request(`/api/v1/me/shares/${w.link.id}`, { method: "DELETE", auth: w.key }), async (w, used, stop, where, at) => {
+      expect(stop.status, where).toBe(204);
+      const me = (await body(await call("/api/v1/me", { auth: w.key })))!;
+      expect([me.standing, me.amount], where).toEqual([null, null]);
+      // Stopped before anything was kept: that's what the therapist hears, and nothing has been kept.
+      if (at < 3) expect([used.status, me.plan, me.notes], where).toEqual([410, null, []]);
+      else expect([200, 201, 410], where).toContain(used.status);
+    });
+  });
+});
+
+describe("a page that's deleted while something is on its way to it", () => {
+  const world = async () => { const p = await paired("Papa"); return { ...p, link: await link(p.key) }; };
+  type W = Awaited<ReturnType<typeof world>>;
+  const day = new Date().toISOString().slice(0, 10);
+  const ways: Record<string, [number, (w: W) => Request]> = {
+    "a round": [401, (w) => request("/api/v1/me/import", { auth: w.key, body: { session: session() } })],
+    "what they noticed": [401, (w) => request("/api/v1/me/noticed", { method: "PUT", auth: w.key, body: { day, kinds: ["plate"] } })],
+    "a link": [401, (w) => request("/api/v1/me/shares", { auth: w.key, body: {} })],
+    "a note": [410, (w) => request("/api/v1/doctor/notes", { auth: w.link.token, body: { text: "Hello" } })],
+    "a choice": [410, (w) => request("/api/v1/doctor/plan", { auth: w.link.token, body: { preset: "easy", hintDelayS: 4 } })],
+    "an amount": [410, (w) => request("/api/v1/doctor/amount", { method: "PUT", auth: w.link.token, body: { minutes: 10, days: 3 } })],
+  };
+  for (const [what, [status, ask]] of Object.entries(ways)) it(`${what}: says that the page is gone, and leaves nothing behind`, async () => {
+    await everywhere(world, ask, (w) => request("/api/v1/me", { method: "DELETE", auth: w.key, body: { confirm: "Papa" } }), async (_, a, gone, where, at) => {
+      expect(gone.status, where).toBe(204);
+      expect(at < 3 ? [status] : [status, 200, 201], where).toContain(a.status);           // from the third on it may have been kept, and gone with the page
+      for (const t of ["sessions", "noticed", "shares", "notes", "plans"]) expect((await row(`SELECT COUNT(*) AS n FROM ${t} WHERE patient_id NOT IN (SELECT id FROM patients)`))!.n, `${where}, ${t}`).toBe(0);
+    });
+  });
+  it("a round from its glasses: they're nobody's again, and sending it once more gives a code", async () => {
+    const s = session(), w = await world(), r = await during(2, () => request("/api/v1/sessions", { body: { deviceId: w.dev, session: s } }), () => call("/api/v1/me", { method: "DELETE", auth: w.key, body: { confirm: "Papa" } }));
+    expect([r!.first.status, r!.second.status]).toEqual([503, 204]);
+    expect(await body(await call("/api/v1/sessions", { body: { deviceId: w.dev, session: s } }))).toMatchObject({ linked: false, pairCode: expect.any(String) });
   });
 });
 
