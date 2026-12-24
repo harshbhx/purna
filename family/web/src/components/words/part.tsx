@@ -9,7 +9,7 @@ import type { Lang } from "@/lib/lang";
 import { cn } from "@/lib/utils";
 import type { useReader } from "./reader";
 
-const ROUND = "grid size-11 shrink-0 cursor-pointer place-items-center rounded-full outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring";
+const ROUND = "grid size-12 shrink-0 cursor-pointer place-items-center rounded-full outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
 interface RowProps { x: Line; lang: Lang; mine?: string; saying: boolean; onHear: (x: Line) => void; onKeep: (x: Line, mine: string | null) => void }
 /** Memoised: eight hundred of them stand on the page, and only the one that changes is drawn again. */
@@ -48,11 +48,11 @@ const Row = memo(function Row({ x, lang, mine, saying, onHear, onKeep }: RowProp
   );
 });
 
-interface PartProps { p: Words; lang: Lang; name: string; better: Record<string, { mine: string }>; done: boolean; reader: ReturnType<typeof useReader>; onHear: (x: Line) => void; onKeep: RowProps["onKeep"]; onDone: (id: string) => void }
-export function Part({ p, lang, name, better, done, reader, onHear, onKeep, onDone }: PartProps) {
+interface PartProps { p: Words; lang: Lang; name: string; better: Record<string, { mine: string }>; done: boolean; reader: ReturnType<typeof useReader>; onHear: (x: Line) => void; onKeep: RowProps["onKeep"]; onDone: (id: string) => void; /** Another part is open. On paper all of them are there. */ off: boolean; next?: { h: string; go: () => void } }
+export function Part({ p, lang, name, better, done, reader, onHear, onKeep, onDone, off, next }: PartProps) {
   const aloud = p.lines.filter((x) => x.aloud), all = reader.now?.many && p.lines.some((x) => x.id === reader.now!.id);
   return (
-    <section id={p.id} aria-labelledby={`${p.id}-h`} className={cn("word-part scroll-mt-3", p.id === "site" && "no-print")}>
+    <section id={p.id} aria-labelledby={`${p.id}-h`} data-off={off || undefined} className={cn("word-part scroll-mt-28", p.id === "site" && "no-print")}>
       <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
         <div>
           <h2 id={`${p.id}-h`} tabIndex={-1} className="display m-0 text-[clamp(32px,3.6vw,48px)] text-balance outline-none">{p.h}</h2>
@@ -67,11 +67,14 @@ export function Part({ p, lang, name, better, done, reader, onHear, onKeep, onDo
       <ul className="word-list" aria-label={`${p.h}, in English and ${name}`}>
         {p.lines.map((x) => <Row key={x.id} x={x} lang={lang} mine={better[x.id]?.mine} saying={reader.now?.id === x.id} onHear={onHear} onKeep={onKeep} />)}
       </ul>
-      <label className="no-print mt-6 inline-flex min-h-12 cursor-pointer items-center gap-3.5 text-[18px] font-semibold">
+      <div className="no-print mt-7 flex flex-wrap items-center justify-between gap-x-10 gap-y-5">
+      <label className="inline-flex min-h-12 cursor-pointer items-center gap-3.5 text-[18px] font-semibold">
         <input type="checkbox" checked={done} onChange={() => onDone(p.id)} className="peer sr-only" />
         <span aria-hidden="true" className="grid size-8 place-items-center rounded-full border-2 border-input text-transparent peer-checked:border-marigold peer-checked:bg-marigold peer-checked:text-[#2a1140] peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring"><Check strokeWidth={3} className="size-[18px]" /></span>
         I’ve gone through this part
       </label>
+      {next && <Button type="button" size="lg" variant="outline" onClick={next.go}>Next: {next.h}</Button>}
+      </div>
     </section>
   );
 }

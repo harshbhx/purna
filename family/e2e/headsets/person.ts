@@ -17,7 +17,7 @@ export function told(d: Device, more: Partial<Told> = {}): Told {
     name: d.name, ua: d.ua, modes: [d.ownRoom && "immersive-ar", d.virtual && "immersive-vr"].filter((m): m is string => !!m), features: d.features,
     blend: d.ownRoom === "clear" ? { "immersive-vr": "additive", "immersive-ar": "additive" } : { "immersive-vr": "opaque", "immersive-ar": "alpha-blend" },         // clear lenses add light whatever is opened (WebXR's AR module, 2.4)
     screenSpace: !!d.oneView, layers: false,
-    view: d.view, seen: d.seen ?? d.view, pixels: d.pixels, eyes: d.oneView ? 1 : 2, turnsOnly: !!d.turnsOnly, hz: d.hz, rates: d.rates, input: d.input, oneHanded: !!d.oneHanded, findsAfter: d.findsAfter ?? 0.3, blind: d.blind ?? 0.15, seat: SEAT, table: TABLE, bare: !!d.bare, refuse: "", ...more,
+    view: d.view, seen: d.seen ?? d.view, pixels: d.pixels, eyes: d.oneView ? 1 : 2, turnsOnly: !!d.turnsOnly, hz: d.hz, rates: d.rates, input: d.input, oneHanded: !!d.oneHanded, findsAfter: d.findsAfter ?? 0.3, blind: d.blind ?? 0.15, seat: SEAT, table: TABLE, bare: !!d.bare, fingers: !!d.fingers, forms: d.forms, refuse: "", ...more,
   };
 }
 

@@ -2,14 +2,14 @@
 menu: Guide for therapists
 group: therapists
 order: 2
-description: Start in five minutes, choose the next round, read the page the family shares, and know where the numbers stop.
+description: Start with someone at the bedside, see who needs you today, read their page, and know where the numbers stop.
 reviewed: 2026-12-24
 summary:
-  - The family's link shows whether more is being found, and every search behind it.
-  - Purna suggests the next round. You can choose it instead.
+  - Start with someone new in your own browser. The family gets their page with one code.
+  - Your list puts first whoever has a reason to look, and their page says why.
   - Published cut-offs don't carry over, and the first pilot is still in preparation.
 related: [measures, clinicians, evidence]
-keywords: watch live video call remote telehealth six letters your people list several patients forget rename therapist doctor link level hint next round plan notes csv report print cut-off limits field loss apraxia challenge dense
+keywords: new patient bedside start code QR hand over minutes dose amount adherence today reason watch live video call remote telehealth six letters your people list several patients forget rename therapist doctor link level hint next round plan notes csv report print cut-off limits field loss apraxia challenge dense
 ---
 # Guide for therapists
 
@@ -24,7 +24,16 @@ Purna is practice between your visits, for someone with spatial neglect you're a
 
 1. [Play a round](/play) yourself. In **Settings**, **Feel neglect** gives a rough idea of what someone with neglect misses.
 2. At the end, press **Show a therapist** to see your own round the way you'd see a patient's, or open the [example](/doctor#demo).
-3. With a patient, play the first round together if you can, to judge comfort, tapping and how they search. Save it to make the family's page. The family then makes you a link under **Therapist** on that page.
+3. Open [your list](/doctor). It's kept in your own browser, and starts empty.
+
+## Someone new, at the bedside
+
+1. On your list, press **Start with someone new**. Give a name, the side they miss, and tick that they agree, or that their family does. A first name is enough.
+2. Play the first round together, on your phone or your computer. It shows you their comfort, their tapping and how they search.
+3. Press **Show a therapist**, then **Make their page**. If you played a round first to show them how, leave that one out.
+4. Let the family point their phone's camera at the code. Their page opens there, with today's round on it. Then press **They have it**.
+
+Nothing is sent before **Make their page**. The code is the only key to the family's page, so it waits on your list until you say they have it, and is forgotten on your device then. What stays is your own link, for three months. The family can stop it, or let it go on. The next person starts clean: another side, the rule shown again, and none of the rounds before.
 
 ## What they do
 
@@ -45,6 +54,10 @@ You can choose instead: the level, the wait before a hint (4, 6 or 10 seconds) a
 | The end is too much. With severe neglect, that side of the picture may be missed too | **One plain line**. You still get every number |
 | Tapping is hard | **Look to pick**, in Settings: a hold of 1.5 seconds replaces the tap. With apraxia, have someone sit with them to start, pause and finish |
 | They find everything | **Dense** for a finer Centre of Cancellation, or **Challenge**: the same table, with a hint only after 10 seconds or more |
+
+## How much
+
+Purna suggests **about ten minutes, most days**. One round is about a minute, so that's several, with rests between them. No study has compared amounts. The trials that found something used 250 minutes or more in all ([the research](research.md)). So their page shows the minutes on each day beside a line at ten, and doesn't call any of it good or bad. You decide what suits them. Tiredness after a stroke is common, and **Tired** and **Dizzy** come first.
 
 ## Watching a round as it happens
 
@@ -67,9 +80,22 @@ Each check is drawn as a row of twenty dots, from the far left of the table to t
 
 ## Your people
 
-A family's link opens one person's page, for a week, a month or three months: they choose. You don't need an account. If you'll see them again after it stops, ask them to press **One more month** on their page, under **Therapist**. You keep the link you have, even when it had already run out.
+Everyone you start with, and every family's link you open, joins **Your people**, a list that only this browser keeps. You don't need an account.
 
-Every link you open joins **Your people**, a list that only this browser keeps, so several families stand side by side, each with the one thing worth knowing first: a dizzy round, a week without practice, a link that stops tomorrow. When a family sends a new link, it takes the old one's place. You can give someone another name for yourself, and only you will see it.
+**Whoever has an open reason comes first,** the most pressing at the top:
+
+| The list says | It means |
+|---|---|
+| Suddenly missing more on the *other* side too | The last three days of practice came out lower than the twelve before, on the side they usually notice. Call the family today: a sudden change can be a new stroke |
+| Felt dizzy last time, or tired the last two times | How the round ended |
+| Missing more than usual | The same rule, on the side they miss |
+| No round for so many days | From five days on |
+| Their family hasn't got the page yet | The code is still waiting on your device |
+| Link stops tomorrow | Ask the family to press **One more month** |
+
+Once you've written to them or set the next round, the list says so and they move down. Only the first reason stays at the top whatever you've written: a note isn't a call.
+
+A family's link works for a week, a month or three months: they choose. If you'll see them again after it stops, ask them to press **One more month** on their page, under **Therapist**. You keep the link you have, even when it had already run out. When a family sends a new link, it takes the old one's place. You can give someone another name for yourself, and only you will see it.
 
 **A family can also keep their page on one device,** and then there's no link. Read it there: on their page, under **Therapist**, they press **Open the therapist's page**. You see the same page, and your notes and the next round stay on that device. When the page was opened from a file, it says so: ask the family before you rely on what came with it. If you need the numbers, take them with you as CSV or on paper.
 
@@ -79,14 +105,16 @@ The list holds the links themselves. On a computer that others use, press **Forg
 
 It answers in the order you'd ask.
 
+- **Why look today?** The reasons from your list, what each may mean, and what you can do about it from there.
 - **Has it changed?** The first rounds beside the latest, as flowers, and one sentence. It only says *more* or *less* when chance alone would do that less than 1 time in 20, on two days running, and only from rounds played the same way as the latest: the same level, side, device, size of things and kind of hint. [How that's worked out](measures.md#when-purna-says-more-or-less).
+- **Practice, home and next.** The minutes on each day, what the family noticed most, and what's waiting for their next round.
 - **What the rounds show.** Each finding comes from one rule you can open and check, and leads to the search it came from. Findings about change follow the same rule as the sentence above them. None of them is a diagnosis.
 - **The search, then and now.** Two rounds on their tables, played back on one clock: the path in order, what was missed, the broken ones touched, the hints. The same is there in words.
 - **Over time.** Both sides, how the ones on the missed side were found, the hints, how it felt, the Centre of Cancellation, where they faced, and the pace. The band is their usual change. You can leave out the rounds that felt tired or dizzy.
 - **Checks.** The same kind of table every time, one under the other, with the first and the latest side by side.
 - **At home.** What the family noticed on ordinary days: food left on one side, a missed sleeve, a bumped door. It's what they saw, not a measurement.
-- **Set the next round,** and **Write to the family.** They see your note on their page, with the date. Wrote it for somebody else? **Take back my last note** takes it off their page and puts its words back in the box.
-- **Take it with you.** A note to paste into your own system, one page to print, and every number as a CSV file.
+- **Set the next round,** and **Write to the family.** They see your note on their page, with the date. **How it's going** and the others begin one from the rounds, for you to change: read it through, because it goes out in your name. Purna doesn't translate it. Wrote it for somebody else? **Take back my last note** takes it off their page and puts its words back in the box.
+- **Take it with you.** A note to paste into your own system, every number as a CSV file, and one page to print. Its top half is for a doctor with twenty seconds: your own words, what has changed, how much they practised, what the family noticed, what to watch and what's next. The rest is for the record.
 
 [What the numbers mean](measures.md) defines each number.
 

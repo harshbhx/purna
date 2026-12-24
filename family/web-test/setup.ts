@@ -11,7 +11,8 @@ await Promise.all(LANGS.map((l) => learn(l.code)));
 let reduce = false;
 export function setReducedMotion(on: boolean) { reduce = on; }
 
-Object.defineProperty(window, "matchMedia", {
+// (A test that runs in Node itself has no window: scripts that build the site.)
+if (typeof window !== "undefined") Object.defineProperty(window, "matchMedia", {
   writable: true,
   value: (query: string) => ({
     matches: query.includes("prefers-reduced-motion") ? reduce : false,
@@ -22,6 +23,6 @@ Object.defineProperty(window, "matchMedia", {
 class IO { observe() {} unobserve() {} disconnect() {} takeRecords() { return []; } root = null; rootMargin = ""; thresholds = []; }
 class RO { observe() {} unobserve() {} disconnect() {} }
 Object.assign(globalThis, { IntersectionObserver: IO, ResizeObserver: RO });
-window.scrollTo = () => {};
+if (typeof window !== "undefined") window.scrollTo = () => {};
 // No canvas in jsdom: the home page keeps its still picture, and /play its flat table.
-HTMLCanvasElement.prototype.getContext = (() => null) as unknown as HTMLCanvasElement["getContext"];
+if (typeof window !== "undefined") HTMLCanvasElement.prototype.getContext = (() => null) as unknown as HTMLCanvasElement["getContext"];

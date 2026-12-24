@@ -2,6 +2,7 @@
 // it opens to how it could happen and what Purna does. Anyone can ask for only the ones they have to watch for themselves.
 import { Check } from "lucide-react";
 import { useRef, useState } from "react";
+import { H3, Plus } from "@/components/site/parts";
 import { Button } from "@/components/ui/button";
 import { ALL, numberOf, RISKS, type Who } from "./risks";
 import { Say } from "./say";
@@ -20,7 +21,7 @@ export function Register() {
           <legend className="m-0 mb-3 p-0 text-[19px] font-semibold">Who has to watch for it?</legend>
           <div className="seg seg-big max-sm:grid! max-sm:grid-cols-2">
             {(["all", "family", "therapist", "harsh"] as const).map((w) => (
-              <label key={w}><input type="radio" name="who-watches" value={w} checked={who === w} onChange={() => setWho(w)} /><span className="min-h-12! max-sm:justify-center">{w === "all" ? `All ${ALL.length}` : WHO[w]}</span></label>
+              <label key={w}><input type="radio" name="who-watches" value={w} checked={who === w} onChange={() => setWho(w)} /><span className="max-sm:justify-center">{w === "all" ? `All ${ALL.length}` : WHO[w]}</span></label>
             ))}
           </div>
         </fieldset>
@@ -30,7 +31,7 @@ export function Register() {
       <div ref={box} id="register" className="mt-14 flex flex-col gap-16">
         {mine.map((g) => (
           <div key={g.h} className="grid gap-x-14 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.6fr)]">
-            <h3 className="display m-0 max-w-[12ch] text-[clamp(28px,2.6vw,36px)] leading-[1.08] text-balance lg:sticky lg:top-28 lg:self-start">{g.h}</h3>
+            <H3 big className="max-w-[12ch] lg:sticky lg:top-28 lg:self-start">{g.h}</H3>
             <ol className="m-0 list-none border-b-2 border-border p-0">
               {g.list.map((r) => (
                 <li key={r.title} className="border-t-2 border-border">
@@ -43,9 +44,7 @@ export function Register() {
                         <p className="m-0 mt-2.5 text-[17px] md:hidden"><span className="text-muted-foreground">Who watches: </span><b className="font-semibold">{words(r.who).replace("The", "the")}</b></p>
                       </div>
                       <p className="m-0 pt-1 text-[17px] leading-[1.35] font-semibold max-md:hidden"><span className="sr-only">Who has to watch for it: </span>{words(r.who)}</p>
-                      <span aria-hidden="true" className="relative mt-0.5 size-9 shrink-0 rounded-full bg-petal text-[#2a1140] dark:text-white">
-                        <span className="absolute top-1/2 left-1/2 h-[2.5px] w-4 -translate-1/2 rounded-full bg-current" /><span className="absolute top-1/2 left-1/2 h-4 w-[2.5px] -translate-1/2 rounded-full bg-current transition-transform duration-200 group-open:scale-y-0" />
-                      </span>
+                      <Plus className="mt-0.5" />
                     </summary>
                     <dl className="m-0 grid gap-x-10 gap-y-6 pb-9 text-[18px] leading-[1.5] md:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] md:pl-[calc(2.4rem+1.5rem)]">
                       <div>

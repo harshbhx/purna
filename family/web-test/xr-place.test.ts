@@ -68,6 +68,18 @@ describe("setting down their own table", () => {
     at = p.open(t, at!, HEAD);
     expect(middle().y).toBeCloseTo(0.75, 6);
   });
+  it("is as high as the table is, though each measure of it is off a little, and one now and then by a lot", () => {
+    // Worked out from depth, a surface comes out up to two centimetres too high or too low, and now and then a cup's rim is taken for it.
+    const off = [0.018, -0.012, 0.006, -0.02, 0.011, -0.004, 0.015, -0.017, 0.002, -0.009, 0.02, -0.013], seen = (i: number) => top(0, 0.75 + (i % 23 === 22 ? 0.11 : off[(i * 7) % off.length]), -0.65), high: number[] = [];
+    for (let i = 0; i < 90; i++) { pass(1 / 60, TABLE, seen(i)); if (i > 30) high.push(tablePoint(p.open(t, at!, HEAD), 0, -30, -65).y); }
+    expect(Math.max(...high.map((y) => Math.abs(y - 0.75))), "how far above or below it, whenever they press (m)").toBeLessThan(0.008);
+  });
+  it("but looking from one table to another, a hand's width lower, goes there at once", () => {
+    pass(2, TABLE, top(0, 0.75, -0.65));
+    pass(0.1, TABLE, top(0, 0.65, -0.65));
+    at = p.open(t, at!, HEAD);
+    expect(middle().y).toBeCloseTo(0.65, 6);
+  });
   it("can be set down again, and starts looking afresh", () => {
     pass(3, TABLE, top(0, 0.75, -0.65));
     at = p.open(t, at!, HEAD);

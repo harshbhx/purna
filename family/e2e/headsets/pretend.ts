@@ -22,6 +22,10 @@ export interface Told {
   seat: number; table: number;
   /** Its browser says nothing about its lenses, its features or its pictures a second. */
   bare: boolean;
+  /** Its controllers know where the fingers lie on them, and say so as if they were hands. */
+  fingers: boolean;
+  /** What kind of thing its browser says it runs on ("XR", "Desktop"), and nothing where it doesn't. */
+  forms?: string[];
   /** What it says and does when it's asked to open: see `refuse` below. */
   refuse: "" | "first" | "extras" | "ar-lie" | "layers" | "layers-dark";
   /** How it announces hands and controllers: with the first picture, as they come and go; as soon as it's open, before anything
@@ -132,6 +136,8 @@ export function pretend(d: Told): void {
     environmentBlendModes: d.blend, interactionMode: d.screenSpace ? "screen-space" : "world-space", userAgent: d.ua, visibilityMask: undefined,
   }, { visibilityMask: null, ipd: d.eyes === 1 ? 0 : EYES });
   dev.installRuntime({ forceInstall: true, polyfillLayers: d.layers });
+  if (d.fingers) for (const s of ["left", "right"]) Object.defineProperty(dev.controllers[s].inputSource, "hand", { configurable: true, get: () => (dev.activeSession?.enabledFeatures?.includes("hand-tracking") ? dev.hands[s].inputSource.hand : null) });
+  Object.defineProperty(w.navigator, "userAgentData", { configurable: true, value: d.forms && { mobile: false, getHighEntropyValues: async () => ({ formFactors: d.forms }) } });
   dev.position.set(0, d.seat, 0);
   dev.primaryInputMode = d.input === "hands" || d.input === "eyes" ? "hand" : "controller";
   const hands = ["left", "right"] as const, own = (s: "left" | "right") => (dev.primaryInputMode === "hand" ? dev.hands[s] : dev.controllers[s]);

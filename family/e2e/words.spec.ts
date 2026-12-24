@@ -1,5 +1,5 @@
 // /words in a real browser: a language is picked by reading it, a line is heard, written better, kept and copied, and it prints.
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 import { watchConsole } from "./helpers";
 
 test("somebody who speaks it at home hears a line, writes it better, and copies what they wrote", async ({ page, context, browserName, isMobile }) => {

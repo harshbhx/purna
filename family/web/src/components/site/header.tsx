@@ -5,7 +5,7 @@ import { Logo } from "@/components/brand/flower";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { getKey } from "@/lib/api";
-import { startHref } from "@/lib/start";
+import { useStart } from "@/lib/start";
 import { cn } from "@/lib/utils";
 import { MOVES } from "./home/moves";
 import { LanguageList, LanguageMenu } from "./language-menu";
@@ -17,10 +17,9 @@ export function SiteHeader({ at, film = false }: { at?: NavId; film?: boolean })
   const { t } = useSite();
   const [down, setDown] = useState(false), [open, setOpen] = useState(false);
   // Read after the page is up: the page is also drawn ahead of time, where there's no browser to ask.
-  const [paired, setPaired] = useState(false), [start, setStart] = useState("/play");
+  const [paired, setPaired] = useState(false), { href: start } = useStart();
   useEffect(() => {
     setPaired(getKey() !== null);
-    setStart(startHref());
     const from = film && window.matchMedia?.(MOVES).matches ? 140 : 8, on = () => setDown(window.scrollY > from);
     on();
     window.addEventListener("scroll", on, { passive: true });
@@ -48,7 +47,8 @@ export function SiteHeader({ at, film = false }: { at?: NavId; film?: boolean })
         </nav>
         <LanguageMenu className="hidden lg:block" />
         <Button asChild variant="ghost" className="hidden xl:inline-flex"><a href="/family">{page}</a></Button>
-        <Button asChild className="h-12 max-sm:h-11 max-sm:px-4 max-[359px]:px-3 max-[359px]:text-[15.5px]"><a href={start}>{t.nav.start}</a></Button>
+        {/* On a phone whose page is made half as large again there's room for the name and the menu, and Start is in there. */}
+        <Button asChild className="max-sm:px-4.5 max-[359px]:px-3 max-[359px]:text-[15.5px] tiny:hidden"><a href={start}>{t.nav.start}</a></Button>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
             <Button variant="ghost" size="icon" className="-mr-2 lg:hidden" aria-label={t.nav.menu}><Menu className="!size-7" /></Button>

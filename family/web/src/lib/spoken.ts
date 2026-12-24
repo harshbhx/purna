@@ -13,12 +13,14 @@ import { XR } from "./xr-text";
 /** How many whole ones can stand on one side of the table, at any level. */
 const SIDES = [...new Set(Object.values(PRESETS).map((p) => p.near / 2))].sort((a, b) => a - b);
 
-/** What a round came to, as it's said aloud: one side, then the other. */
+/** What a round came to, as it's said aloud: one side, then the other. Where nothing was found comes last. */
 export function resultAloud(t: PlayText, s: SessionJson): string[] {
   const n = s.near, found = n.leftHits + n.rightHits;
   if (found === n.leftTotal + n.rightTotal) return [t.all];
   if (!found) return [t.none];
-  return s.settings.feedback === "simple" ? [t.well] : [t.heard("L", n.leftHits, n.leftTotal), t.heard("R", n.rightHits, n.rightTotal)];
+  if (s.settings.feedback === "simple") return [t.well];
+  const left = t.heard("L", n.leftHits, n.leftTotal), right = t.heard("R", n.rightHits, n.rightTotal);
+  return n.leftHits ? [left, right] : [right, left];
 }
 /** How it felt: the question, then the three answers. */
 export const feelAloud = (t: PlayText, good = t.fine): string[] => [t.feelH, good, t.tired, t.dizzy];
@@ -28,6 +30,7 @@ export function spokenLines(lang: Lang): string[] {
   const t = PLAY[lang], x = XR[lang], { did } = ALONG[lang];
   const round = [
     ...THEMES.map((k) => t.h[k]), t.lede, t.ledeOther, t.ask, t.no, t.yes, t.first, t.firstOther, t.pausedB, t.leave, t.leaveOther, t.ended, t.rest,
+    t.follow.first, t.follow.rule, t.follow.go, t.follow.done,
     t.head.finding, t.head.on, t.head.lost, t.head.first, t.head.firstOther, t.check.h, t.check.lede, t.check.first,
     ...feelAloud(t), t.tiredB, t.dizzyB, t.all, t.none, t.well, did.pause, did.finish,
     ...SIDES.flatMap((of) => Array.from({ length: of + 1 }, (_, n) => [t.heard("L", n, of), t.heard("R", n, of)]).flat()),

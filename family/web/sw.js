@@ -8,8 +8,9 @@
 // it off every device, deploy a sw.js that unregisters itself (docs/03-ARCHITECTURE.md).
 const BUILD = "__BUILD__", PAGES = __PAGES__, FILES = __FILES__, OWN = __OWN__;
 const HERE = `purna-${BUILD}`, VOICE = "purna-voice";
-/** How long a page may take to arrive before the one kept here is shown (ms): a weak signal is worse than none. */
-const SLOW = 3500;
+/** How long a page may take to arrive before the one kept here is shown (ms): a weak signal is worse than none. And how long the
+ *  scripts of a new one may take after that. */
+const SLOW = 3500, SCRIPTS = 8000;
 const known = new Set([...FILES, ...Object.values(OWN).flat()]);
 
 // All of it or nothing: a page and its files always come from the same build. If one is missing, the next visit tries again.
@@ -44,12 +45,26 @@ self.addEventListener("fetch", (e) => {
   else if (u.pathname.startsWith("/voice/")) e.respondWith(file(r, u.pathname, VOICE));
 });
 
+const within = (ms, p) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("slow")), ms))]);
 async function page(r, path) {
   const c = await caches.open(HERE), kept = PAGES.includes(path) ? await c.match(path) : undefined;
   try {
-    const live = fetch(r), res = await (kept ? Promise.race([live, new Promise((_, no) => setTimeout(() => no(new Error("slow")), SLOW))]) : live);
-    return kept && res.status >= 500 ? kept : res;       // trouble at Purna's end is no reason to stop a round
+    const live = fetch(r), res = await (kept ? within(SLOW, live) : live);
+    if (kept && res.status >= 500) return kept;          // trouble at Purna's end is no reason to stop a round
+    if (kept && res.ok && !res.redirected) await within(SCRIPTS, scripts(await res.clone().text()));
+    return res;
   } catch { return kept || (await c.match("/offline")) || Response.error(); }
+}
+/** Waits for the scripts of a new build's page, when the page is empty without them: on a weak line, or while an update is still on its
+ *  way round Cloudflare's servers, its few words of HTML come and its scripts don't, and the one kept here has all of its own. They
+ *  stay in the browser's memory, so nothing is fetched twice. */
+async function scripts(html) {
+  if (!/<div id="root">(<\/div>|<div data-early>)/.test(html)) return;
+  const need = [...new Set(html.match(/\/assets\/[\w.-]+\.(?:js|css)\b/g) ?? [])].filter((p) => !known.has(p));
+  await Promise.all(need.map(async (p) => {
+    for (const how of ["default", "reload"]) { const res = await fetch(p, { cache: how }); await res.arrayBuffer(); if (res.ok) return; }      // "not there" may be only remembered
+    throw new Error(`${p} isn't there`);
+  }));
 }
 async function file(r, path, where) {
   const c = await caches.open(where), kept = await c.match(path);

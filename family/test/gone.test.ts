@@ -2,7 +2,7 @@
 import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import { cleanup } from "../src/cleanup";
-import { again, left, type Gone } from "../src/lib/gone";
+import { again, left, LIST, total, type Gone, type What } from "../src/lib/gone";
 import { call, paired, session } from "./helpers";
 
 type J = Record<string, any>;
@@ -18,7 +18,9 @@ async function minute() {
     await env.DB.prepare("DELETE FROM gone").run();
   };
 }
-const gone = async () => (await env.DB.prepare("SELECT what, id FROM gone").all<Gone>()).results;
+const gone = async () => (await env.DB.prepare(LIST).all<Gone>()).results;
+/** How many of these are there, all the lines together. */
+const counted = async (list: Gone[]) => total(await Promise.all(left(list).map(async (sql) => (await env.DB.prepare(sql).first<Record<What, number>>())!)));
 const link = async (key: string) => body(await call("/api/v1/me/shares", { auth: key, body: {} }));
 
 describe("what was deleted", () => {
@@ -55,15 +57,55 @@ describe("what was deleted", () => {
     await back();
     expect((await call("/api/v1/me", { auth: papa.key })).status).toBe(200);
     expect((await call("/api/v1/doctor", { auth: stopped.token })).status).toBe(200);
-    expect(await env.DB.prepare(left(theirs)).first()).toMatchObject({ page: 1, link: 1, note: 1, round: expect.any(Number) });
+    expect(await counted(theirs)).toMatchObject({ page: 1, link: 1, note: 1, round: expect.any(Number) });
 
     await env.DB.batch(again(theirs).map((sql) => env.DB.prepare(sql)));
-    expect(await env.DB.prepare(left(theirs)).first()).toEqual({ page: 0, round: 0, note: 0, link: 0 });
+    expect(await counted(theirs)).toEqual({ page: 0, round: 0, note: 0, link: 0 });
     expect((await call("/api/v1/me", { auth: papa.key })).status).toBe(401);
     expect((await call("/api/v1/doctor", { auth: stopped.token })).status).toBe(410);
     const me = await body(await call("/api/v1/me", { auth: nani.key })), ids = me.sessions.map((c: J) => c.id);
     expect([ids.includes(stays.sessionId), ids.includes(tried.sessionId), me.notes.map((n: J) => n.id)]).toEqual([true, false, [good.id]]);
     expect((await call("/api/v1/doctor", { auth: open.token })).status).toBe(200);
+  });
+
+  it("stays when the family put it back on the page themselves", async () => {
+    const { dev, key } = await paired("Kaka"), s = session(), named = async () => (await gone()).some((g) => g.id === s.sessionId);
+    const drop = async () => expect((await call(`/api/v1/me/sessions/${s.sessionId}`, { method: "DELETE", auth: key })).status).toBe(204);
+    await call("/api/v1/sessions", { body: { deviceId: dev, session: s } });
+    // Deleted by mistake, and added again: from a file, then from the glasses. If the database is put back now, it's theirs to keep.
+    await drop();
+    expect(await named()).toBe(true);
+    expect((await call("/api/v1/me/import", { auth: key, body: { session: s } })).status).toBe(201);
+    expect(await named()).toBe(false);
+    await drop();
+    expect((await call("/api/v1/sessions", { body: { deviceId: dev, session: s } })).status).toBe(201);
+    expect(await named()).toBe(false);
+  });
+
+  it("gives the therapist's choice back again, too, when the round that used it goes again", async () => {
+    const { dev, key } = await paired("Foi"), s = session(), { token } = await link(key), plan = async () => (await body(await call("/api/v1/me", { auth: key }))).plan;
+    await call("/api/v1/doctor/plan", { auth: token, body: { preset: "easy", hintDelayS: 4 } });
+    await call("/api/v1/sessions", { body: { deviceId: dev, session: s } });
+    const back = await minute();
+    await call(`/api/v1/me/sessions/${s.sessionId}`, { method: "DELETE", auth: key });
+    expect(await plan()).toMatchObject({ preset: "easy", hintDelayS: 4 });
+    const theirs = await gone();
+
+    await back();
+    expect(await plan()).toBeNull();
+    await env.DB.batch(again(theirs).map((sql) => env.DB.prepare(sql)));
+    expect(await plan()).toMatchObject({ preset: "easy", hintDelayS: 4 });
+  });
+
+  it("is counted in lines that Cloudflare takes, however many there are", async () => {
+    // Its longest line is 100,000 bytes. One page alone can leave thousands of names in a month.
+    const many = Array.from({ length: 5000 }, (_, i): Gone => ({ what: "round", id: `s_${String(i).padStart(60, "0")}` })), lines = left(many);
+    for (const sql of lines) expect(sql.length).toBeLessThan(100_000);
+    const { dev, key } = await paired("Mama"), s = session({ sessionId: many[4999]!.id });
+    await call("/api/v1/sessions", { body: { deviceId: dev, session: s } });
+    expect((await counted(many)).round).toBe(1);
+    await call(`/api/v1/me/sessions/${s.sessionId}`, { method: "DELETE", auth: key });
+    expect((await counted(many)).round).toBe(0);
   });
 
   it("is forgotten after 30 days, when the database can't be put back that far any more", async () => {
@@ -76,6 +118,7 @@ describe("what was deleted", () => {
   });
 
   it("never lets a name into the lines that isn't one", () => {
+    expect(() => left([{ what: "round", id: "x'); DROP TABLE patients; --" }])).toThrow("Not a name");
     expect(() => again([{ what: "round", id: "x'; DROP TABLE patients; --" }])).toThrow("Not a name");
     expect(again([{ what: "page", id: "p_1" }, { what: "link", id: "sh_1" }])[0]).toBe("UPDATE shares SET revoked = 1 WHERE id = 'sh_1'");
   });

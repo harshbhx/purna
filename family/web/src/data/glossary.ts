@@ -93,7 +93,7 @@ export const GLOSSARY: GlossaryTerm[] = [
   { slug: "right-spatial-neglect", name: "Right spatial neglect", aliases: ["Right spatial neglect", "right neglect", "right-sided neglect", "right-side neglect"],
     short: "Neglect of the right side, after a stroke on the left side of the brain. It’s less common than left neglect, usually milder, and often overlooked, because these people may have aphasia too. Purna mirrors everything for it." },
   { slug: "smooth-pursuit", name: "Smooth pursuit", aliases: ["Smooth pursuit"],
-    short: "Following a moving object with the eyes. The glasses’ warm-up only moves toward the missed side, because following that way can reduce neglect while following away from it may worsen it." },
+    short: "Following a moving object with the eyes. Purna’s optional warm-up only moves toward the missed side, because following that way can reduce neglect while following away from it may worsen it." },
   { slug: "spatial-neglect", name: "Spatial neglect", aliases: ["Spatial neglect", "hemispatial neglect", "unilateral neglect", "neglect"],
     short: "Not noticing or responding to one side of space after a brain injury, even though the eyes work. Usually the left side, after a stroke on the right of the brain; sometimes the right. Also called hemispatial neglect or unilateral neglect." },
   { slug: "spectacles", name: "Spectacles and SPECS", aliases: ["Spectacles", "Snap Spectacles", "SPECS"],

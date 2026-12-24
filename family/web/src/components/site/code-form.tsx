@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api } from "@/lib/api";
+import { H3 } from "./parts";
 import { useSite } from "./site";
 
 export function CodeForm({ onPaired }: { onPaired: (key: string) => void }) {
@@ -32,7 +33,7 @@ export function CodeForm({ onPaired }: { onPaired: (key: string) => void }) {
   return (
     <form id="pair" noValidate onSubmit={pair} aria-labelledby="pair-h" className="flex flex-col gap-5">
       <div>
-        <h2 id="pair-h" className="m-0 text-[clamp(24px,2.4vw,30px)] leading-tight">{c.codeH}</h2>
+        <H3 id="pair-h">{c.codeH}</H3>
         <p id="pair-code-ex" className="m-0 mt-2.5 text-[18px] leading-normal text-muted-foreground">{c.codeB}</p>
       </div>
       <div className="flex flex-col gap-2">

@@ -14,7 +14,7 @@ import { roundsUntil } from "./fake-family";
 vi.mock("@/lib/on-device", () => { throw new TypeError("Failed to fetch dynamically imported module"); });
 
 const PARTS = ["/assets/FamilyApp-abc.js", "/assets/csv-def.js"];
-let asked: string[], opened: number, answer: (url: string) => Promise<Response>;
+let asked: string[], opened: number, answer: (url: string, cache?: RequestCache) => Promise<Response>;
 
 beforeEach(() => {
   asked = [];
@@ -23,7 +23,7 @@ beforeEach(() => {
   for (const href of PARTS) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
   const real = window.location;
   vi.stubGlobal("location", { get href() { return real.href; }, get hash() { return real.hash; }, get pathname() { return real.pathname; }, get search() { return real.search; }, get origin() { return real.origin; }, reload: () => { opened++; } });
-  vi.stubGlobal("fetch", (url: string) => { asked.push(new URL(url, real.href).pathname); return answer(url); });
+  vi.stubGlobal("fetch", (url: string, o?: RequestInit) => { asked.push(new URL(url, real.href).pathname); return answer(url, o?.cache); });
 });
 afterEach(() => { cleanup(); localStorage.clear(); sessionStorage.clear(); document.head.querySelectorAll("link[rel=modulepreload]").forEach((l) => l.remove()); vi.unstubAllGlobals(); });
 
@@ -59,6 +59,15 @@ describe("Try again, where a part of the page didn't arrive", () => {
     await press();
     expect(opened).toBe(1);
   });
+
+  it("asks past the browser's memory for a part it was told isn't there, before it opens the page, and only for that one", async () => {
+    // During an update one of Cloudflare's servers may not have a part yet, and its "not there" is kept for a year.
+    let had = 0;
+    answer = async (url, cache) => (url.includes("FamilyApp") && cache !== "reload" ? new Response("Not found", { status: 404 }) : new Response(url.includes("FamilyApp") ? `${++had}, and opened ${opened}` : "export {}"));
+    render(<Anew />);
+    await press();
+    expect([asked, had, opened]).toEqual([[...PARTS, PARTS[0]], 1, 1]);
+  });
 });
 
 describe("A page that's only on this device, when its code didn't come", () => {
@@ -75,10 +84,10 @@ describe("A page that's only on this device, when its code didn't come", () => {
     render(<SaveCard session={roundsUntil(0)[0]} t={t} />);
     fireEvent.click(screen.getByRole("switch", { name: "Only on this device" }));
     fireEvent.change(screen.getByLabelText(t.saveName), { target: { value: "Nani" } });
-    await press(t.save);
+    await press(t.keep);
     expect((await screen.findByRole("alert")).textContent).toBe(t.saveFail);
     const again = screen.getByRole("button", { name: "Try again" });
-    expect([document.activeElement, screen.queryByRole("button", { name: t.save })]).toEqual([again, null]);
+    expect([document.activeElement, screen.queryByRole("button", { name: t.keep })]).toEqual([again, null]);
     await press("Try again");
     expect(opened).toBe(1);
   });

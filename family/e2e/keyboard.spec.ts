@@ -1,5 +1,5 @@
 // Keyboard only: the skip link, the plate, the line test and the code form. (Rounds and tabs: family.spec.ts.)
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 
 test.use({ contextOptions: { reducedMotion: "reduce" } });
 

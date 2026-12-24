@@ -1,6 +1,7 @@
 // Can someone use Purna right now? Every page a person starts from opens without an error, a round can be played to its
 // flower, and nothing is sent to Purna's server on the way. The pictures go to live-pictures/, kept for a week on GitHub.
 import { expect, test as base, type Page } from "@playwright/test";
+import { lightSome } from "../e2e/helpers";
 
 const test = base.extend<{ look: (name: string) => Promise<void> }>({
   // Every test: no error in the page, nothing missing, and no writing to the real database.
@@ -59,8 +60,7 @@ test("a round, played to its flower", async ({ page, look }) => {
   await expect(table).toBeFocused();
   for (let i = 0; i < 8 && (await lit()) < 1; i++) await press();
   await expect(page.locator("[data-stage=task]")).toBeVisible({ timeout: 15_000 });
-  for (let i = 0; i < 24 && (await lit()) < 4; i++) await press();
-  expect(await lit()).toBeGreaterThan(1);
+  await lightSome(page, 4);
   await look("play-round");
   await page.locator("#play-pause").click();
   await page.locator("#play-finish").click();

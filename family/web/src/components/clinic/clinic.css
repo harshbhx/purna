@@ -34,8 +34,18 @@
 .ce-table .cp-signal { margin-top: 0; font-size: 16px; }
 .ce-name { font-size: 23px; line-height: 1.15; text-align: left; cursor: pointer; border-radius: 6px; }
 .ce-name:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
-.ce-days { display: grid; grid-template-columns: repeat(14, 9px); gap: 3px; }
+.cp-days { display: inline-grid; flex: none; grid-auto-flow: column; grid-auto-columns: 7px; gap: 3px; }
+.cp-days i { height: 14px; border-radius: 3.5px; }
+.ce-days { display: grid; grid-auto-columns: 9px; justify-content: start; }
 .ce-days i { height: 24px; border-radius: 5px; }
+
+/* Minutes at the table, a bar for each day (minutes.tsx). */
+.cm { display: block; width: 100%; max-width: 380px; height: auto; overflow: visible; }
+.cm-bar { fill: var(--marigold); }
+.cm-none { fill: var(--input); }
+.cm-base { stroke: var(--border); stroke-width: 1.5; }
+.cm-line { stroke: var(--muted-foreground); stroke-width: 1.25; stroke-dasharray: 3 3.5; }
+.cm-word { fill: var(--muted-foreground); font: 400 13.5px var(--font-sans); font-variant-numeric: tabular-nums; }
 
 /* The row of parts, always in reach. */
 .clinic-bar { position: sticky; top: 0; z-index: 40; border-bottom: 1px solid var(--border); background: var(--background); }

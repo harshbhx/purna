@@ -125,9 +125,7 @@ describe("The therapist", () => {
     expect(document.activeElement!.textContent).toBe("Your link is ready");
     expect(calls.find((c) => c.path === "/me/shares")).toMatchObject({ method: "POST", auth: `Bearer ${KEY}`, body: { days: 7 } });
     expect(document.querySelector("#share-new [data-qr]")!.getAttribute("d")).toBe(qrPath(url).d);
-    const wa = decodeURIComponent(screen.getByRole("link", { name: "WhatsApp" }).getAttribute("href")!);
-    expect(wa).toContain("https://wa.me/?text=Here are Nani’s practice rounds with Purna.");
-    expect(wa.endsWith(url)).toBe(true);
+    // How it's sent, and that nobody else's server hears of it: key-stays.test.tsx.
     expect(screen.getByRole("link", { name: "Email" }).getAttribute("href")).toMatch(/^mailto:\?subject=Nani/);
     // Away and back: it's still there to show at the appointment.
     await press(tabLink("Today"));
