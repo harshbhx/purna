@@ -9,7 +9,7 @@ import { changeOf, compared, ENOUGH, isFair, type Change } from "@/lib/change";
 import { petalPath, sideAngles } from "@/lib/flower";
 import { fmtDate } from "@/lib/format";
 import { foundWords, presetName, useLang, useT } from "@/lib/i18n";
-import { checkHref, startHref } from "@/lib/start";
+import { useStart } from "@/lib/start";
 import type { SessionCard } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useApp } from "./app";
@@ -57,7 +57,7 @@ function Changing({ c }: { c: Change }) {
 }
 
 function Garden() {
-  const t = useT().rounds, { me } = useApp();
+  const t = useT().rounds, { me } = useApp(), start = useStart();
   const oldest = useMemo(() => practiceOf(me.sessions).reverse(), [me.sessions]), [whole, setWhole] = useState(false);
   const hidden = whole ? 0 : Math.max(0, oldest.length - BED), few = oldest.length < ENOUGH;
   return (
@@ -68,7 +68,7 @@ function Garden() {
       <ol className={cn("m-0 mt-7 grid list-none gap-x-4 gap-y-6 p-0", few ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3 sm:grid-cols-5 lg:grid-cols-10")}>
         {oldest.slice(hidden).map((c) => <li key={c.id}><Tile c={c} /></li>)}
         <li>
-          <a href={startHref()} className="group flex flex-col gap-2.5 rounded-[26px] text-center text-[17px] leading-tight text-muted-foreground no-underline outline-none focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ring">
+          <a href={start.href} className="group flex flex-col gap-2.5 rounded-[26px] text-center text-[17px] leading-tight text-muted-foreground no-underline outline-none focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ring">
             <span className="block aspect-square rounded-[26%] border-2 border-dashed border-input/70 p-[13%] transition-colors group-hover:border-foreground">
               <Flower ground="page" petals={[...sideAngles(4, "R").map((angle) => ({ angle, side: "R" as const, found: false, at: -1 })), ...sideAngles(4, "L").map((angle) => ({ angle, side: "L" as const, found: false, at: -1 }))]} className="opacity-60" />
             </span>
@@ -94,7 +94,7 @@ function Tile({ c }: { c: SessionCard }) {
 
 /** The checks: what one is, the ones they've done, and when the next is worth doing. */
 function Checks() {
-  const all = useT(), t = all.check, lang = useLang(), { me, to, demo } = useApp();
+  const all = useT(), t = all.check, lang = useLang(), { me, to, demo } = useApp(), start = useStart();
   const done = useMemo(() => checksOf(me.sessions).slice(0, 8).reverse(), [me.sessions]), due = checkDue(me.sessions), asked = !!me.plan?.check;
   const day = (at: string | Date, more: Intl.DateTimeFormatOptions = {}) => fmtDate(new Date(at).toISOString(), { day: "numeric", month: "long", ...more }, lang);
   const when = asked ? t.planned : !done.length ? t.first : due && due.getTime() > Date.now() ? t.from(day(due)) : t.due;
@@ -105,7 +105,7 @@ function Checks() {
           <BlockH id="check" className="text-[clamp(33px,3.6vw,48px)] leading-[1.03]">{t.h}</BlockH>
           <p className="m-0 max-w-[44ch] text-[18px] leading-normal text-night-muted">{t.b}</p>
           <p id="check-when" className="m-0 max-w-[44ch] text-[18px] leading-normal font-semibold text-white">{when}</p>
-          {!demo && <Button asChild size="lg" variant={asked || (done.length > 0 && when === t.due) ? "default" : "night"} className="mt-1"><a id="start-check" href={checkHref()}>{t.start}</a></Button>}
+          {!demo && <Button asChild size="lg" variant={asked || (done.length > 0 && when === t.due) ? "default" : "night"} className="mt-1"><a id="start-check" href={start.check}>{t.start}</a></Button>}
         </div>
         {done.length > 0 && (
           <div className="flex min-w-0 flex-col gap-4">

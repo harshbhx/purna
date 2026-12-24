@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { TABS, type Tab } from "@/lib/family-place";
 import { useT } from "@/lib/i18n";
-import { startHref } from "@/lib/start";
+import { useStart } from "@/lib/start";
 import { cn } from "@/lib/utils";
 import { useApp } from "./app";
 
@@ -18,7 +18,7 @@ const Petals = ({ className }: { className?: string }) => <Mark tone="plain" sma
 const ICONS: Record<Tab, ComponentType<{ className?: string }>> = { today: Sun, rounds: Petals, therapist: Stethoscope, family: UsersRound };
 
 export function Frame({ tab, news, children }: { tab: Tab; /** Something new on the therapist's tab, in words. */ news: string | null; children: ReactNode }) {
-  const t = useT(), { t: site, lang } = useSite(), { demo, to } = useApp();
+  const t = useT(), { t: site, lang } = useSite(), { demo, to } = useApp(), start = useStart();
   const [down, setDown] = useState(false);
   useEffect(() => {
     const on = () => setDown(window.scrollY > 6);
@@ -47,7 +47,7 @@ export function Frame({ tab, news, children }: { tab: Tab; /** Something new on 
             ))}
           </nav>
           <LanguageMenu className="ml-auto lg:ml-0 [&>button]:h-12" />
-          <Button asChild size="lg" className="hidden lg:inline-flex"><a href={startHref()}>{t.start}</a></Button>
+          <Button asChild size="lg" className="hidden lg:inline-flex"><a href={start.href}>{t.start}</a></Button>
         </div>
       </header>
       <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[1280px] px-3 pt-3 outline-none md:px-6 lg:pt-6">{children}</main>
