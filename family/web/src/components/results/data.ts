@@ -38,9 +38,13 @@ export interface Change {
   before: Marks<string>; now: Marks<string>;
   /** Families for whose therapist each finding about change was shown (`CHANGES` in the script), and any of them. */
   findings: Marks<number[]>; anyFinding: Marks<number>;
-  /** Rounds after which the therapist's list would say "Missing more than usual", of all those from the fifth on. */
-  low: number;
+  list: Lists;
 }
+/** "Missing more than usual" in the therapist's list, by its first rule and by the one it has now: the looks at which it was up, of
+ *  one after every round from the fifth on; families that had it at least once in 24 rounds; and at least once in the first 1, 2,
+ *  3 ... of the rounds after the twelfth. */
+export interface Listed { looks: number; ever: number; since: number[] }
+export interface Lists { before: Listed; now: Listed }
 export interface Results {
   source: string; /** Rounds in all; rows in the CSV, and its size. */ played: number; rows: number; bytes: number;
   /** Things on the table: across, along (cm, minus is left and far), and 0 whole, 1 broken on its left, 2 on its right. */
@@ -66,6 +70,8 @@ export interface Results {
   /** What the findings say about each of the five after a few rounds: the share of people shown each, and shown none of them. */
   said: { ids: string[]; players: Five<{ share: number[]; none: number }> };
   change: Change[];
+  /** Families whose reach was suddenly shorter by so much (cm) after twelve rounds, and stayed so. */
+  drops: { drop: number; level: "home" | "standard"; list: Lists }[];
 }
 
 export const DATA = raw as unknown as Results;

@@ -7,7 +7,7 @@ import { Forms, Places, Twice } from "@/components/results/check";
 import { COLUMNS } from "@/components/results/columns";
 import { DATA, type MeasureId, type PairId } from "@/components/results/data";
 import { Five, SPEED } from "@/components/results/five";
-import { CHANGED_ON, FAMILIES, GROWS_OVER, GROWTHS, LIMITS, ROUNDS, SAID_AFTER, STARS, TABLES, TIED, WOBBLE, WOBBLES, type Range } from "@/components/results/limits";
+import { CHANGED_ON, DROPS, FAMILIES, GROWS_OVER, GROWTHS, LIMITS, ROUNDS, SAID_AFTER, STARS, TABLES, TIED, WOBBLE, WOBBLES, type Range } from "@/components/results/limits";
 import { inWords, MEASURES, NAMES } from "@/components/results/names";
 import { Searched, TableDefs } from "@/components/results/searched";
 import { CAUGHT, Strips } from "@/components/results/strips";
@@ -62,7 +62,10 @@ const share = (n: number) => of100(n / FAMILIES), still = runOf(0), inRuns = run
 /** How many families in whom nothing changed were told that something had. And of those who really came to look `grow` cm further, or
  *  less far, how many in a hundred were told so. */
 const wrong = (rule: Which, at: At = 1, c = still) => { const t = told(c, rule, at); return t.more + t.less; }, noticed = (rule: Which, grow: number, at: At = 1, level: "home" | "standard" = "home") => { const t = told(runOf(grow, level), rule, at); return share(grow > 0 ? t.more : t.less); };
-const [then, now] = [told(still, "before", 1), told(still, "now", 1)], ever = (rule: Which, at: At) => share(told(still, rule, at).ever), punished = (rule: Which) => share(told(runOf(20), rule, 1).less), kept = runOf(0, "standard"), low = of100(still.low / (FAMILIES * (ROUNDS - 4)));
+const [then, now] = [told(still, "before", 1), told(still, "now", 1)], ever = (rule: Which, at: At) => share(told(still, rule, at).ever), punished = (rule: Which) => share(told(runOf(20), rule, 1).less), kept = runOf(0, "standard");
+/** "Missing more than usual" in the therapist's list: looks at which it's up, families that had it at least once, and how many in a
+ *  hundred have it within `n` rounds of a sudden drop. */
+const list = still.list, up = (rule: Which) => of100(list[rule].looks / (FAMILIES * (ROUNDS - 4))), within = (rule: Which, n: number, drop: number = DROPS[0]) => share((drop ? DATA.drops.find((d) => d.drop === drop && d.level === "home")!.list : list)[rule].since[n - 1]);
 /** The finding about change that's most often shown when nothing has. */
 const most = (Object.keys(CHANGES) as (keyof typeof CHANGES)[]).reduce((a, b) => (foundIn(still, 1, b) > foundIn(still, 1, a) ? b : a));
 const sided = (i: number) => of100(DATA.said.players[i].share[0] + DATA.said.players[i].share[1]), mildest = DATA.mild[DATA.mild.length - 1];
@@ -183,7 +186,8 @@ export function Results() {
           <p className="m-0 max-w-[58ch]"><B>“No clear change yet” doesn’t mean that nothing has changed.</B> Of those who come to look 10 cm further, {noticed("now", 10, 0)} in 100 read “more” after twelve rounds and {noticed("now", 10)} after {inWords(ROUNDS)}. By the first rule it was {noticed("before", 10, 0)} and {noticed("before", 10)}. We chose it this way round: a wrong “less” frightens a family, and a wrong “more” lets them down.</p>
           <p className="m-0 max-w-[58ch]"><B>It’s as slow the other way.</B> Of those who come to look 10 cm less far, {noticed("now", -10)} in 100 read “less” after {inWords(ROUNDS)} rounds. So Purna is no alarm. If someone suddenly misses more, <a href="/docs/safety#emergencies">don’t wait for a page to say so</a>.</p>
           <p className="m-0 max-w-[58ch]"><B>Two ways to know sooner.</B> A steady level: when a therapist keeps it on Standard, 10 cm shows {noticed("now", 10, 1, "standard")} times in 100, not {noticed("now", 10)}, and with nothing to see it’s wrong {compared(share(wrong("now", 1, kept)), share(wrong("now")))}. Or a few checks: the average of three before and three after shows the same 10 cm {of100(thrice.noticed[ten])} times in 100.</p>
-          <p className="m-0 max-w-[58ch]"><B>The therapist’s page says a little more.</B> Five of its findings speak of change, by the same rule. With nothing changed, {share(foundIn(still, 1))} pages in 100 show at least one, most often “{CHANGES[most]}”. Beside a name in the list, “Missing more on the left than usual” is about the last round alone, and with nothing changed it’s there after {low} rounds in 100.</p>
+          <p className="m-0 max-w-[58ch]"><B>The therapist’s page says a little more.</B> Five of its findings speak of change, by the same rule. With nothing changed, {share(foundIn(still, 1))} pages in 100 show at least one, most often “{CHANGES[most]}”.</p>
+          <p className="m-0 max-w-[58ch]"><B>A sudden drop has a line of its own.</B> “Missing more on the left than usual”, beside a name in the therapist’s list, went by the last round alone. With nothing changed, {share(list.before.ever)} in 100 had it at least once. Now it takes the last three days, held against the twelve before, and it’s {share(list.now.ever)}. When {DROPS[0]} cm are gone from one day to the next, {within("now", 6)} in 100 have it within six rounds, and {within("before", 6)} did before. The price is the first day: it was up for {within("before", 1)} then, and now for {within("now", 1) || "none"}.</p>
         </div>
         <details className="rr-more mt-5">
           <summary>Every run, and what we assumed</summary>
