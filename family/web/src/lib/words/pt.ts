@@ -259,6 +259,10 @@ export const play: PlayText = {
     lost: "Nenhum rosto à vista. Sente-se em frente à tela, ou use as setas.",
     denied: "A câmera está bloqueada nesta página. Permita na barra de endereço do navegador, ou use as setas.",
     missing: "Não há câmera aqui. Com as setas funciona do mesmo jeito.", failed: "A câmera não ligou. Com as setas funciona do mesmo jeito.",
+    dark: "Com esta luz a câmera não vê o seu rosto. Sente-se de frente para a lâmpada ou a janela, ou use as setas.",
+    asked: "A câmera precisa da sua permissão. Ligue de novo e toque em Permitir, ou use as setas.",
+    busy: "Outro aplicativo está usando a câmera. Feche-o e ligue de novo, ou use as setas.",
+    inside: "A câmera não funciona dentro deste aplicativo. Abra esta página no Chrome ou no Safari, ou use as setas.",
     first: "Acenda todas as lamparinas inteiras. Vire a cabeça para olhar em volta.", firstOther: "Toque em tudo que está inteiro. Vire a cabeça para olhar em volta.",
   },
   follow: {

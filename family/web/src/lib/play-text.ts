@@ -28,7 +28,7 @@ export interface PlayText {
   bell: (s: Side) => string; bellAhead: string; light: (s: Side) => string;
   /** Turning the view with the head, through the camera: the switch, what it does, and what's happening. `first`: the round's
    *  opening line when the head turns the view. */
-  head: { turn: string; about: string; starting: string; finding: string; on: string; lost: string; denied: string; missing: string; failed: string; first: string; firstOther: string };
+  head: { turn: string; about: string; starting: string; finding: string; on: string; lost: string; dark: string; denied: string; asked: string; missing: string; busy: string; inside: string; failed: string; first: string; firstOther: string };
   /** The warm-up (lib/follow), where somebody has switched it on. `rule`: all there is to know. `go`: once, after the first one they
    *  touched, so that they follow it to the end. `off`: after it made them dizzy. Nothing here says which way things float. */
   follow: { table: string; first: string; rule: string; go: string; done: string; stop: string; off: string };

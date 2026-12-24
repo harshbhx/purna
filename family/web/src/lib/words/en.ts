@@ -237,6 +237,10 @@ export const PLAY_EN: PlayText = {
     lost: "No face in view. Sit in front of the screen, or use the arrows.",
     denied: "The camera is blocked for this page. Allow it in the browser’s address bar, or use the arrows.",
     missing: "There’s no camera to use here. The arrows work just as well.", failed: "The camera didn’t start. The arrows work just as well.",
+    dark: "The camera can’t see your face in this light. Sit facing the lamp or the window, or use the arrows.",
+    asked: "The camera needs your yes. Switch this on again and press Allow, or use the arrows.",
+    busy: "Another app is using the camera. Close it and switch this on again, or use the arrows.",
+    inside: "The camera doesn’t work inside this app. Open this page in Chrome or Safari, or use the arrows.",
     first: "Light every whole lamp. Turn your head to look around.", firstOther: "Tap every whole one. Turn your head to look around.",
   },
   follow: {
