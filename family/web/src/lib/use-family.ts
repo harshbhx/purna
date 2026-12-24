@@ -3,7 +3,7 @@
 // stands is there for every round of practice, and comes after it.
 import { useCallback, useEffect, useReducer, useRef } from "react";
 import { api, getKey } from "./api";
-import { dizzySince } from "./follow";
+import { dizzySince, warmUpFelt } from "./follow";
 import { readHere } from "./here";
 import { newcomer } from "./new-person";
 import { recent } from "./play-settings";
@@ -23,8 +23,12 @@ export function standingHere(page: Me, asked: number, now = Date.now()): Plan | 
   // This device's clock may be wrong. Whatever was played after the page was asked came after the choice on it, whatever the clock says.
   const since = Math.min(Date.parse(plan.setAt), asked), at = (when?: string) => Date.parse(when ?? "") >= since;
   const dizzy = !!aside || at(readHere().dizzy) || dizzySince(new Date(since).toISOString()) || rounds.some((s) => at(s.startedAt) && feltLike(s, "dizzy"));
-  return standingNow(plan, { dizzy, unwell: !!unwell || rounds.some((s) => now - Date.parse(s.startedAt) < UNWELL_MS && feltLike(s, "tired", "dizzy")) }, recent(rounds, page.sessions));
+  return standingNow(plan, { dizzy, unwell: !!unwell || warmUpFelt("tired", "dizzy") || rounds.some((s) => now - Date.parse(s.startedAt) < UNWELL_MS && feltLike(s, "tired", "dizzy")) }, recent(rounds, page.sessions));
 }
+
+/** A round felt dizzy in the last day, here or on their page: then there's no warm-up, whoever has switched it on. */
+export const dizzyToday = (page: Me | null, now = Date.now()): boolean =>
+  [readHere().dizzy, ...[...readUnsent().map((u) => u.session), ...readPlayed(), ...(page?.sessions ?? [])].filter((s) => s.comfort === "dizzy").map((s) => s.startedAt)].some((at) => now - Date.parse(at ?? "") < UNWELL_MS);
 
 export function useFamily() {
   const [turn, draw] = useReducer((n: number) => n + 1, 0);
