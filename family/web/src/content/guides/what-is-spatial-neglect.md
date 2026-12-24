@@ -37,7 +37,7 @@ It can be about more than seeing. Some people miss sounds from that side, or [fo
 
 ## Why it's usually the left
 
-Each half of the brain looks after the opposite side of the world. Neglect follows about 4 in 10 strokes on the right side of the brain and about 2 in 10 on the left. After a stroke on the right, the left side goes missing. That kind is more common, usually stronger, and more likely to last.
+Each half of the brain looks after the opposite side of the world. Neglect follows about 4 in 10 strokes on the right side of the brain and about 2 in 10 on the left. After a stroke on the right, the left side goes missing. That kind is more common, and usually stronger.
 
 Neglect of the right side is real too. It's been studied less, above all in people who also have trouble with words after their stroke. If you see it, say so.
 
@@ -88,7 +88,7 @@ There are several, and no single one catches everybody. A good check uses more t
 - [Esposito, Shekhtman and Chen, 2021: a review of 41 studies](https://doi.org/10.1016/j.rehab.2020.10.010). How often it happens.
 - [StrokEngine](https://strokengine.ca/en/?p=3486) and [Kessler Foundation's guide for families](https://kesslerfoundation.org/guide-spatial-neglect-stroke-survivors-and-family-caregivers). The signs in daily life.
 - [Ota and others, reported in Rorden and others](https://pmc.ncbi.nlm.nih.gov/articles/PMC3358702). The two kinds: one side of space, and one side of each thing.
-- [Protocol of trial NCT04273620](https://cdn.clinicaltrials.gov/large-docs/20/NCT04273620/Prot_SAP_000.pdf). Left-sided neglect is more frequent, more severe and lasts longer.
+- [Protocol of trial NCT04273620](https://cdn.clinicaltrials.gov/large-docs/20/NCT04273620/Prot_SAP_000.pdf). Left-sided neglect is more frequent and more severe.
 - [Right neglect in people with aphasia](https://pmc.ncbi.nlm.nih.gov/articles/PMC5173432). Why it's under-studied.
 - [Kortte and Hillis](https://pmc.ncbi.nlm.nih.gov/articles/PMC3039433). Not knowing about it.
 - [NCBI Bookshelf](https://www.ncbi.nlm.nih.gov/books/NBK585577/) and the [Cochrane review](https://pmc.ncbi.nlm.nih.gov/articles/PMC8247630/). What practice does, and what isn't known.

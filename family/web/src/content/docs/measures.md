@@ -96,7 +96,7 @@ All positions are in centimetres on the table, with x negative to the left. An i
 | Egocentric asymmetry | (right hits − left hits) / (left hits + right hits); 0 if nothing was found. Positive means a right bias |
 | Broken ones touched, gap left / right | Broken items touched, counted by the side their gap is on |
 | Allocentric asymmetry | Broken ones touched with the gap on the left − those with the gap on the right. Positive means missing the left of objects |
-| Centre of Cancellation (CoC) | Mean over the whole items found of 2·(x − xmin)/(xmax − xmin) − 1, using the table's usable edges; −1 to +1, positive = found mostly on the right; empty if nothing was found. Positions are on the table surface, a flat projection, so this is the same quantity as the Mean Position of Hits. With 12 whole ones it is coarse; Hard (16) and Dense (20) give a finer value |
+| Centre of Cancellation (CoC) | Mean over the whole items found of 2·(x − xmin)/(xmax − xmin) − 1, using the table's usable edges; −1 to +1, positive = found mostly on the right; empty if nothing was found. Every table is different, so it isn't always 0 when everything is found: of the simulated rounds at Standard in which nothing was missed, 24 in 100 lie further from 0 than 0.081, the line from the Bells Test. Positions are on the table surface, a flat projection, so this is the same quantity as the Mean Position of Hits. With 12 whole ones it is coarse; Hard (16) and Dense (20) give a finer value |
 | Best r | The larger of \|Pearson r\| between the order of finding and x, and between that order and depth; empty with fewer than 3 found |
 | Crossings | Proper intersections between non-adjacent segments of the path from one find to the next |
 | Revisits | Touches on an item already found |

@@ -9,7 +9,7 @@ const SEE = [
   { t: "The search itself", b: "Every find in order, played back on the table: where they started, how they moved, where they went back." },
   { t: "Two kinds of neglect, kept apart", b: "Some things are broken on their left, some on their right. So missing the left of the table and missing the left of each thing are counted separately, as in the Ota and Apples tests." },
   { t: "What the bell changed", b: "What they found before the first hint and what they only found after one. If someone starts waiting for the bell, you’ll see it." },
-  { t: "One number you know", b: "The Centre of Cancellation, worked out the way it is for paper tests, for every round and over time." },
+  { t: "One number you know", b: "The Centre of Cancellation: how far the finds lean to one side, for every round and over time. Every table is different, so it isn’t always zero when everything is found." },
   { t: "Change you can trust", b: "Every day is set against every later one at the same level. The page only says more or less when chance would rarely do that." },
   { t: "What happens at home", b: "Food left on one side, a missed sleeve, a bumped door. The family taps what they noticed, and it sits next to the rounds." },
 ];

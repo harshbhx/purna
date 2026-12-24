@@ -14,7 +14,7 @@ import { CAUGHT } from "@/components/results/strips";
 import { CHANGES, runOf, told, type At, type Which } from "@/components/results/wrong";
 import { lowerLately } from "@/lib/change";
 import { headline } from "@/lib/findings";
-import { toCard } from "@/lib/session";
+import { COC_REFERENCE, toCard } from "@/lib/session";
 import type { SessionCard } from "@/lib/types";
 import { compared, oneIn, Results } from "@/pages/Results";
 import { library } from "../scripts/markdown";
@@ -84,6 +84,13 @@ describe("whoever downloads the file can work it out again", () => {
     const families = Array.from({ length: FAMILIES }, (_, f) => of("nothing changes").slice(f * ROUNDS, (f + 1) * ROUNDS).map((r) => ({ at: new Date(2026, 0, n(r, "round")!, 9).toISOString(), kind: r[col("level")], value: n(r, "found_left")! / n(r, "whole_left")! })));
     const up = families.map((p) => Array.from({ length: ROUNDS - 4 }, (_, i) => lowerLately(p.slice(0, i + 5)))), { looks, ever, since } = runOf(0).list.now;
     expect([up.flat().filter(Boolean).length, up.filter((u) => u.some(Boolean)).length, up.filter((u) => u.slice(8).some(Boolean)).length]).toEqual([looks, ever, since[11]]);
+  });
+
+  it("finds the Centre of Cancellation past the paper tests' line as often as the help page says, though nothing was missed", () => {
+    const whole = of("five ways").concat(of("nothing changes"), of("reach grows 10 cm")).filter((r) => r[col("level")] === "standard" && n(r, "found_left") === n(r, "whole_left") && n(r, "found_right") === n(r, "whole_right"));
+    const past = whole.filter((r) => Math.abs(n(r, "centre_of_cancellation")!) > COC_REFERENCE).length / whole.length;
+    expect(whole.length).toBeGreaterThan(3000);
+    expect(readFileSync(join(process.cwd(), "web/src/content/docs/measures.md"), "utf8")).toContain(`${Math.round(past * 100)} in 100 lie further from 0 than ${COC_REFERENCE}`);
   });
 
   it("gives as many false alarms on their other side as the help page says", { timeout: 60_000 }, () => {

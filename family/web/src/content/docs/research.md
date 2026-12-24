@@ -3,7 +3,7 @@ menu: The library
 group: research
 order: 2
 description: The question Purna asks, every source we read and what we took from it, how it compares, and the thinking behind the first pilot.
-reviewed: 2026-12-23
+reviewed: 2026-12-24
 summary:
   - Almost 12 million strokes a year, and rehabilitation is out of reach for many.
   - Every source was opened and read, with what Purna took from it.
@@ -27,10 +27,9 @@ Purna doesn't ask whether glasses treat neglect. The evidence that any neglect t
 |---|---|
 | There are almost 12 million new strokes each year; one in four people over 25 will have a stroke in their lifetime | [World Stroke Organization fact sheet 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC11786524/) |
 | An estimated 2.4 billion people live with a condition that could benefit from rehabilitation | [WHO, Rehabilitation](https://www.who.int/news-room/fact-sheets/detail/rehabilitation) |
-| In low- and middle-income countries, more than half of the people who need rehabilitation don't receive it | [WHO, Bulletin 2022](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9589387/) |
+| In some low- and middle-income countries, more than half of the people who need rehabilitation don't receive it | [WHO, Bulletin 2022](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9589387/) |
 | Neglect follows roughly 40% of right-hemisphere and 20% of left-hemisphere strokes | [Esposito et al., 2021, a review of 41 studies](https://doi.org/10.1016/j.rehab.2020.10.010) |
-| One example of the gap: in a multicentre study in India, 76% of survivors got physiotherapy but only 7.6% got occupational therapy, the discipline that usually treats neglect | [INSPIRE](https://pubmed.ncbi.nlm.nih.gov/37114983/) |
-| Another: India has about 1,000 rehabilitation physicians for a population of over a billion | [WHO STARS review](https://bvbvf1.bib-bvb.de/vufind/PrimoRecord/cdi_proquest_journals_2921226767) |
+| One example of the gap: in a multicentre study in India (people treated from 2009 to 2013), 76% of survivors got physiotherapy but only 7.6% got occupational therapy, the discipline that usually treats neglect | [INSPIRE](https://pubmed.ncbi.nlm.nih.gov/37114983/) |
 
 The pattern is the same in many countries: therapy time is scarce, clinics are far from home, and the weeks between visits are when practice happens or doesn't.
 
@@ -57,7 +56,7 @@ The pattern is the same in many countries: therapy time is scarce, clinics are f
 
 | Finding | Source | What Purna does with it |
 |---|---|---|
-| Both left- and right-sided neglect occur, but left-sided neglect is much more frequent, more severe and more often persists to the chronic stage | [NCT04273620 protocol](https://cdn.clinicaltrials.gov/large-docs/20/NCT04273620/Prot_SAP_000.pdf) | Left is the default; right is one setting away |
+| Both left- and right-sided neglect occur, but left-sided neglect is much more frequent and more severe | [NCT04273620 protocol](https://cdn.clinicaltrials.gov/large-docs/20/NCT04273620/Prot_SAP_000.pdf) | Left is the default; right is one setting away |
 | Right neglect after left-hemisphere stroke occurs much less often than left neglect on the same test battery | [Beis et al., Neurology 2004](https://hal.archives-ouvertes.fr/hal-00271980) | The same task, mirrored, rather than a separate product |
 | After acute left-hemisphere stroke, allocentric (object-centred) neglect was more frequent than egocentric | [Kleinman et al. 2007](https://pmc.ncbi.nlm.nih.gov/articles/PMC1949495) | Broken and bitten ones matter even more on right-side sessions |
 | Right neglect in left-brain stroke survivors with aphasia is under-studied; functional neglect assessments are needed for them | [Chronic left-brain stroke study](https://pmc.ncbi.nlm.nih.gov/articles/PMC5173432) | No reading or speech during the task |
@@ -75,7 +74,7 @@ The pattern is the same in many countries: therapy time is scarce, clinics are f
 | Home visuomotor training: two supervised sessions, then ten self-run | [Rossit et al. 2017](https://research-portal.uea.ac.uk/en/publications/efficacy-of-home-based-visuomotor-feedback-training-in-stroke-pat/) | The therapist can run session one; the person practises at home |
 | Prism adaptation was delivered at home with help from family | [Fortis et al. 2018](https://archive-ouverte.unige.ch/unige:114458) | The carer starts the session; the therapist designs the plan |
 | Seven stroke survivors, five of them with neglect, three carers and six clinicians liked the idea of doing exercises for neglect by themselves, at home. They tried them on a big screen with a camera that follows the body. Nobody wore a headset | [UEA end-user study](https://ueaeprints.uea.ac.uk/id/eprint/76987/1/Accepted_Manuscript.pdf) | Self-run sessions with a page for the family |
-| Home computerised neglect therapy is being trialled as telerehabilitation | [NCT04752982](https://clinicaltrials.gov/study/NCT04752982) | Home neglect practice is an active research direction |
+| Home computerised neglect therapy was tried at home in a trial, as telerehabilitation | [NCT04752982](https://clinicaltrials.gov/study/NCT04752982) | Home neglect practice is an active research direction |
 
 ### Scoring a search
 

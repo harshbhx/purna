@@ -28,7 +28,7 @@ Purna is a cancellation task that people can do at home. Things stand on a table
 
 It works today in any browser. Versions for glasses and headsets are built and being tested. There, the things sit on the person's own table, and finding the ones on the missed side takes a real turn of the head, which the device measures.
 
-Purna is free and open source, and there is nothing for sale. It's built by Harsh Bhanushali, an engineering student in India, and shaped by what clinicians and researchers told him.
+Purna is free for families and open source, and nothing is for sale today. Families never pay. The plan is that clinics pay by the month, after the pilot. It isn't settled yet. It's built by Harsh Bhanushali, an engineering student in India, and shaped by what clinicians and researchers told him.
 
 ## Try it in five minutes
 

@@ -24,7 +24,7 @@ export function Stands() {
       </ol>
       <div className="mt-14 grid items-end gap-x-16 gap-y-4 border-t-2 border-border pt-10 md:mt-16 md:pt-12 lg:grid-cols-[1.25fr_1fr]">
         <p className="m-0 max-w-[26ch] font-display text-[clamp(25px,2.9vw,40px)] leading-[1.25] font-medium tracking-[-0.012em] text-pretty">Purna is free for families, and we mean to keep it free.</p>
-        <p className="m-0 max-w-[46ch] text-[20px] text-pretty text-muted-foreground">How the work behind it will be paid for isn’t settled. When it is, we’ll say so here.</p>
+        <p className="m-0 max-w-[46ch] text-[20px] text-pretty text-muted-foreground">Families never pay. The plan is that clinics pay by the month, after the pilot. It isn’t settled yet.</p>
       </div>
     </>
   );
