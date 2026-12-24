@@ -149,6 +149,6 @@ Automatic tests can't say how any of this feels. Purna has been tested so far on
 - **Clear lenses (Spectacles, SPECS, Magic Leap 2):** whether the lamps are bright enough by day, and how steady they stay on the table.
 - **An Android phone on `/xr`:** finding the table, tapping things through the camera, and whether an arm tires.
 - **What each one adds to that** is in `family/e2e/headsets/devices.ts`, under `notes`.
-- **An iPhone in Safari:** the live table, the sound and the camera. CI has only Chrome.
+- **An iPhone in Safari:** the live table, the sound and the camera. CI has Safari's engine, and no phone.
 - **Turn with your head, with real faces:** glasses, beards, headscarves, all skin tones, a lamp behind the chair, a head that already rests to one side. It has only seen a made-up head.
 - **People:** first anyone over 65, then a therapist, then people with neglect in a pilot led by a clinic.

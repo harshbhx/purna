@@ -70,7 +70,7 @@ Hundreds of tests run before any change goes live.
 | The engine, the logic every version shares | Table layouts on 500 random seeds at every level, hint timing to the frame, the wait that follows someone's pace, bell and light, left and right sides, every measure, line halving, pauses and breaks, possible slips, Look to pick, and the choice of the next round. 99% of its lines run under test |
 | The server and database | Every route and every error, field-by-field checks on every round, rate limits, clean-up, and the therapist's choice of the next round |
 | The website's parts | Charts, the search on the table, the family's and the therapist's pages, the printed report, a round in the browser, and all five languages |
-| The website from end to end, on a phone and a desktop | Real Chrome against the real site: playing a round, saving it, sharing with a therapist, notes, choosing the next round, printing, deleting everything, a keyboard-only walk, a server that is down, blocked storage, and a 320 px screen |
+| The website from end to end, on a phone and a desktop | Chrome, Safari's engine and Firefox against the real site: playing a round, saving it, sharing with a therapist, notes, choosing the next round, printing, deleting everything, a keyboard-only walk, a server that is down, blocked storage, and a 320 px screen |
 | The guides and these help pages | Every link and every heading they point to. A link that goes nowhere stops the release |
 
 A change to the engine everything shares runs every test. The live site is checked after each release and once a day.
