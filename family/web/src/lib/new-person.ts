@@ -4,6 +4,7 @@
 import { forgetActive } from "./active";
 import { api } from "./api";
 import { forgetFollowed } from "./follow";
+import { NEW_KEY as KEY } from "./here";
 import { isMade } from "./making";
 import { keepSettings, readSettings, USUAL } from "./play-settings";
 import { forgetAllPlayed, forgetPlayed, readPlayed } from "./session";
@@ -13,7 +14,6 @@ import { addRound, newPage } from "./unsent";
 /** Someone whose first round is about to be played, or has just been. This tab alone knows, and nothing is sent before the
  *  round is over and the button is pressed. */
 export interface Newcomer { name: string; side: "L" | "R"; /** They, or their family, said yes to keeping it. */ agreed: boolean; since: number; /** The key to their page, once there is one: what's left to do can then be done again. */ key?: string }
-const KEY = "purna.clinic.new";
 /** How long the therapist's link works, in days: the longest there is. The family can stop it at any time. */
 export const LINK_FOR = 90;
 
