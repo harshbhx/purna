@@ -1,0 +1,30 @@
+name: Site for the iPhone
+# Builds the site of this branch on Linux whenever its code changes. The Mac with the phone fetches it (.try/fetch.sh).
+on:
+  push:
+    branches: ["try/iphone"]
+    paths: ["family/**", "Assets/**", ".github/workflows/try-site.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iphone-site
+  cancel-in-progress: true
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: family/.node-version
+          cache: npm
+          cache-dependency-path: family/package-lock.json
+      - run: cd family && npm ci --no-audit --no-fund && npx vite build --logLevel error
+      # Pictures, voices and models are on the Mac already.
+      - run: cd family/dist && rm -rf media models voice print og && tar czf /tmp/new.tgz . && ls -l /tmp/new.tgz
+      - uses: actions/upload-artifact@v4
+        with: { name: new-site, path: /tmp/new.tgz, retention-days: 1, compression-level: 0 }

@@ -4,6 +4,7 @@ name: iPhone
 on:
   push:
     branches: ["try/iphone"]
+    paths: [".github/workflows/try-iphone.yml"]
 
 permissions:
   contents: read
