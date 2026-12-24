@@ -28,7 +28,7 @@ import { getKey } from "@/lib/api";
 import { useBack } from "@/lib/back";
 import { LangContext, presetName } from "@/lib/i18n";
 import { checkBefore, tableNext } from "@/lib/checks";
-import { forCheck, keepSettings, readSettings, stepAfter, withPlan, type PlaySettings } from "@/lib/play-settings";
+import { forCheck, keepSettings, readSettings, sideOfTheirs, stepAfter, withPlan, type PlaySettings } from "@/lib/play-settings";
 import { PLAY } from "@/lib/play-text";
 import { addActive, readActive, recordOf, seedFromUrl, setTable } from "@/lib/round";
 import { readPlayed, savePlayed, toCard, unfelt, unsaved } from "@/lib/session";
@@ -151,6 +151,8 @@ export function Xr() {
     keepSettings(n);
     setKept(n);
   };
+
+  useEffect(() => { const side = stage === "start" ? sideOfTheirs(family.page?.sessions) : null; if (side) change({ side }); }, [family.page, stage]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** What the next round will be played with: this device's settings, with the therapist's choices for it on top. */
   function coming() {
