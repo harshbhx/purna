@@ -26,7 +26,7 @@ People with spatial neglect stop attending to one side of space, usually without
 
 Purna is a cancellation task that people can do at home. Things stand on a table: clay lamps, or daisies, cups, apples or biscuits. They pick the whole ones and leave the broken ones. If they stay on one side, a bell rings and light comes from the other. Afterwards the round becomes a flower, with a petal for each one they found, and their own search is drawn on the table. The family can send you a link to every result, and you can set the next round from there. The task uses no words, so aphasia doesn't get in the way.
 
-It works today in any browser. Versions for glasses and headsets are built and being tested. There, the things sit on the person's own table, and finding the ones on the missed side takes a real turn of the head, which the device measures.
+It works today in any browser from August 2022 or later. Versions for glasses and headsets are built and being tested. There, the things sit on the person's own table, and finding the ones on the missed side takes a real turn of the head, which the device measures.
 
 Purna is free for families and open source, and nothing is for sale today. Families never pay. The plan is that clinics pay by the month, after the pilot. It isn't settled yet. It's built by Harsh Bhanushali, an engineering student in India, and shaped by what clinicians and researchers told him.
 

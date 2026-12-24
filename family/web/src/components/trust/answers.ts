@@ -50,7 +50,7 @@ export const ANSWERS: { h: string; list: Answer[] }[] = [
       { q: "Are there backups?", a: `**Cloudflare’s, for 30 days at most.** It can [put the database back](${CLOUDFLARE.history}) to any minute of that time, and then we delete again what families had deleted since. Purna makes no other copy, so families should download what they want to be sure of. A page that’s only on one device has no backup but that.` },
       { q: "How much uptime do you promise?", a: "**None.** There’s no service agreement and no status page. A check opens the live site once a day and after every release. On a device that has played before, a round works without the internet." },
       { q: "What if there’s a breach?", a: `**We tell the people affected** as soon as we can, in plain words, and the authorities where the law asks for it. We know nobody’s address, so it stands at the top of every family’s and every therapist’s page. [The plan for such a day](${REPO}/blob/main/docs/18-IF-SOMETHING-GOES-WRONG.md) is public. One person does this, so nobody is on call at night.` },
-      { q: "What do we have to allow?", a: `**One address:** ${HOST}, over HTTPS and WebSockets, in a current browser. There’s nothing to install, there are no cookies, and nothing loads from any other site.` },
+      { q: "What do we have to allow?", a: `**One address:** ${HOST}, over HTTPS and WebSockets. Any browser from August 2022 or later will do: Chrome or Edge 104, Firefox 102, Safari 15.4. So a computer with Windows 7 or 8 can use its last Chrome (109) or Firefox (115). There’s nothing to install, there are no cookies, and nothing loads from any other site.` },
     ],
   },
   {

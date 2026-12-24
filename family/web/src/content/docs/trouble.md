@@ -3,9 +3,9 @@ menu: When something isn't working
 group: families
 order: 4
 description: No sound, no camera, a page that's gone, a link that stopped. What to try first, and how to reach us.
-reviewed: 2026-12-23
+reviewed: 2026-12-25
 related: [carers, security, report]
-keywords: help broken error sound bell camera lost page key invite link expired code offline save slow black screen reset phone new device forgot no doesn't work silent mute
+keywords: help broken error sound bell camera lost page key invite link expired code offline save slow black screen reset phone new device forgot no doesn't work silent mute old browser update windows 7 chrome safari
 ---
 # When something isn't working
 
@@ -21,6 +21,15 @@ Most trouble with Purna has a short answer, and it's probably here. If it isn't,
 | The table is a flat drawing | This device can't draw the real one, or **Simple drawing** is on in Settings. The round counts just the same |
 | It's slow or it stutters | Close other tabs and apps. An older phone may do better with **Simple drawing** |
 | It feels too hard, or too easy | Purna changes the level by itself after two rounds. You can choose it yourself in Settings, and so can the therapist |
+
+## It says the browser is too old
+
+Purna needs a browser from August 2022 or later: Chrome or Edge 104, Firefox 102, Safari 15.4 (iOS 15.4), or anything newer. An older one can't draw the table, so Purna shows a page that says so, and nothing else happens. Rounds that were saved are still on their page.
+
+- **Android:** open the Play Store, look for Chrome and press **Update**.
+- **iPhone and iPad:** **Settings**, **General**, **Software Update**.
+- **Windows 7 or 8:** Chrome 109 and Firefox 115 still run there, and Purna works in both.
+- **It can't be updated?** Open Purna, or the link you were sent, on another phone, tablet or computer. Or practise [on paper](/paper) today.
 
 ## Without the internet
 
