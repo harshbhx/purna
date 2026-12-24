@@ -3,10 +3,11 @@
 //
 // The browser's own "offline" switch doesn't reach a service worker, so this test pulls the plug itself: everything goes
 // through a small relay to the server, and the relay can stop answering.
+import { readFileSync } from "node:fs";
 import { createServer, request as ask, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { expect, test, type Page } from "@playwright/test";
-import { finishRound, keepSettings, pairFamily } from "./helpers";
+import { familyTab, finishRound, keepSettings, pairFamily } from "./helpers";
 
 test.use({ serviceWorkers: "allow" });
 
@@ -103,6 +104,52 @@ test("nothing private is kept by it, and the public pages don't ask for it", asy
   await page.goto(`${here}/family#example`);
   await page.waitForTimeout(800);
   const kept = await page.evaluate(async () => (await Promise.all((await caches.keys()).map(async (n) => (await (await caches.open(n)).keys()).map((r) => new URL(r.url).pathname)))).flat());
-  expect(kept.filter((p) => /^\/(api|doctor|join|hackathon)/.test(p))).toEqual([]);
-  expect(kept).toEqual(expect.arrayContaining(["/play", "/family", "/docs/safety", "/offline", "/theme.js"]));
+  expect(kept.filter((p) => /^\/(api|join|hackathon)/.test(p))).toEqual([]);
+  expect(kept).toEqual(expect.arrayContaining(["/play", "/family", "/doctor", "/docs/safety", "/offline", "/theme.js"]));
+});
+
+test("a page that's only on this device: made, shown to a therapist and copied without the internet, and nothing of it is sent", async ({ page }) => {
+  test.setTimeout(150_000);
+  const sent: string[] = [];
+  page.on("request", (r) => { if (new URL(r.url()).pathname.startsWith("/api/")) sent.push(`${r.method()} ${new URL(r.url()).pathname}`); });
+  await keepSettings(page, {});
+  await page.goto(`${here}/play`);
+  await ready(page);
+  down = true;
+  relay.closeAllConnections();
+  await page.goto(`${here}/play`);
+  await page.getByRole("button", { name: "Start" }).click();
+  await expect(page.locator("[data-stage=task]")).toBeVisible();
+  await finishRound(page);
+  await page.getByRole("switch", { name: "Only on this device" }).click();
+  await expect(page.locator("#save")).toContainText("Nothing is sent, nobody can open it anywhere else");
+  await page.getByLabel("What does the family call you?").fill("P-07");
+  await page.locator("#save-go").click();
+  await expect(page.locator("#save")).toContainText("It’s on P-07’s page.");
+
+  await page.getByRole("link", { name: "Open the page" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "P-07’s practice" })).toBeVisible();
+  await familyTab(page, "Therapist");
+  await page.getByRole("link", { name: "Open the therapist’s page" }).click();
+  await expect(page.locator("#here-banner")).toContainText("This page is only on this device.");
+  await page.getByLabel("Add a note for the family").fill("A round on Friday, in the morning.");
+  await page.getByRole("button", { name: "Save note" }).click();
+  await page.getByRole("link", { name: "Back to the family’s page" }).click();
+  await expect(page.locator("#notes .note")).toContainText("A round on Friday");
+
+  // The copy, everything gone, and back again from the copy.
+  await familyTab(page, "Family");
+  const file = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Take a copy" }).click();
+  const copy = await (await file).path();
+  await page.getByRole("button", { name: "Delete everything" }).click();
+  await page.locator("#delete-confirm").fill("P-07");
+  await page.locator("#delete-panel button[type=submit]").click();
+  await expect(page.locator("#flash")).toBeVisible();
+  expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => /^purna\.(own|familyKey)/.test(k)))).toEqual([]);
+  await page.locator("#copy-file").setInputFiles({ name: "purna-p-07.json", mimeType: "application/json", buffer: readFileSync(copy) });
+  await expect(page.getByRole("heading", { level: 1, name: "P-07’s practice" })).toBeVisible();
+  await familyTab(page, "Therapist");
+  await expect(page.locator("#notes .note")).toContainText("A round on Friday");
+  expect(sent).toEqual([]);
 });

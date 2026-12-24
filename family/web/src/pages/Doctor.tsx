@@ -2,7 +2,7 @@
 // (lib/clinic.ts), so a therapist with several people sees them together. The address says which one, never the link's key:
 //   /doctor#t=<key>   a link from a family       /doctor#p/<id>   someone on this browser's list
 //   /doctor#demo      an example clinic          /doctor#played   the rounds played in this tab
-//   /doctor#demo/<id> someone in the example
+//   /doctor#demo/<id> someone in the example      /doctor#here     the page that's kept on this device alone (lib/own.ts)
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Everyone } from "@/components/clinic/everyone";
 import { AddDialog, EditDialog, Kept, OpenLink, PeopleList, Rail, type Listed } from "@/components/clinic/people";
@@ -13,12 +13,13 @@ import { SkipLink } from "@/components/purna/skip-link";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { api, ApiError, takeFragment } from "@/lib/api";
+import { HERE, ownName } from "@/lib/own";
 import { callThem, canKeep, CLINIC_KEY, exampleToday, mark, mayReturn, readPeople, remember, savePeople, type ExampleClinic, type Person } from "@/lib/clinic";
 import { readPlayed } from "@/lib/session";
 import type { DoctorData, Plan } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-type Mode = "clinic" | "example" | "played";
+type Mode = "clinic" | "example" | "played" | "here";
 interface Route { mode: Mode; who: string | null }
 /** The key of the link open in this tab: what a reload falls back on when the browser won't keep a list. */
 const TOKEN_KEY = "purna.doctorToken";
@@ -27,6 +28,7 @@ const tab = { get: () => { try { return sessionStorage.getItem(TOKEN_KEY); } cat
 function readRoute(): Route {
   const h = typeof location === "undefined" ? "" : location.hash;
   if (h === "#played" && readPlayed().length) return { mode: "played", who: "you" };
+  if (h === "#here" && ownName() !== null) return { mode: "here", who: "here" };
   if (h === "#played" || /^#demo(\/|$)/.test(h)) return { mode: "example", who: /^#demo\/([a-z]+)$/.exec(h)?.[1] ?? null };
   return { mode: "clinic", who: /^#p\/([a-z0-9]{6})$/.exec(h)?.[1] ?? null };
 }
@@ -86,6 +88,8 @@ function Workspace({ link: key, setLink: setKey, route, setRoute }: { /** A link
       const sessions = readPlayed(), d: DoctorData = { patient: { name: "You" }, expiresAt: new Date(Date.now() + 7 * 864e5).toISOString(), sessions, notes: [], plan: null };
       setPeople([{ id: "you", token: "", name: "You", openedAt: "" }]);
       setData({ you: d });
+    } else if (route.mode === "here") {
+      api<DoctorData>("/doctor", { auth: HERE }).then((d) => { setPeople([{ id: "here", token: HERE, name: d.patient.name, openedAt: "" }]); setData({ here: d }); }, (e: Error) => setError(e.message));
     } else if (route.mode === "example") {
       fetch("/demo/clinic.json").then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json() as Promise<ExampleClinic>; }).then((c) => {
         const now = exampleToday(c).people;
@@ -156,7 +160,7 @@ function Workspace({ link: key, setLink: setKey, route, setRoute }: { /** A link
 
   const actions = useMemo<PersonActions | null>(() => {
     if (!person) return null;
-    const put = (change: (d: DoctorData) => DoctorData) => setData((x) => ({ ...x, [person.id]: change(x[person.id]) })), auth = person.token, real = route.mode === "clinic";
+    const put = (change: (d: DoctorData) => DoctorData) => setData((x) => ({ ...x, [person.id]: change(x[person.id]) })), auth = person.token, real = route.mode === "clinic" || route.mode === "here";
     return {
       savePlan: async (f) => { const plan = real ? (await api<{ plan: Plan }>("/doctor/plan", { method: "POST", body: f, auth })).plan : { ...f, setAt: new Date().toISOString() }; put((d) => ({ ...d, plan })); },
       clearPlan: async () => { if (real) await api("/doctor/plan", { method: "DELETE", auth }); put((d) => ({ ...d, plan: null })); },
@@ -170,8 +174,8 @@ function Workspace({ link: key, setLink: setKey, route, setRoute }: { /** A link
     };
   }, [person?.id, person?.token, route.mode]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const listed: Listed[] = people.map((p) => ({ person: { ...p, seen: seenBefore.current.get(p.id) ?? p.seen }, data: data[p.id], away: !!away[p.id] })), example = route.mode === "example", edit = route.mode === "played" ? null : people.find((p) => p.id === editing) ?? null, opening = !!key;
-  const alone = route.mode === "played", rail = wide && !alone && (people.length > 0 || example);
+  const listed: Listed[] = people.map((p) => ({ person: { ...p, seen: seenBefore.current.get(p.id) ?? p.seen }, data: data[p.id], away: !!away[p.id] })), example = route.mode === "example", alone = route.mode === "played" || route.mode === "here", edit = alone ? null : people.find((p) => p.id === editing) ?? null, opening = !!key;
+  const rail = wide && !alone && (people.length > 0 || example);
   return (
     <div className={rail ? "clinic" : "min-h-dvh"}>
       <SkipLink />

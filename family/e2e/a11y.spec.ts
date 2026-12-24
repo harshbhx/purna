@@ -1,7 +1,7 @@
 // Accessibility: axe-core (WCAG 2.1 A and AA rules) on every screen, light and dark.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { familyTab, keepSettings, pairFamily, shareAlong, therapistLink } from "./helpers";
+import { familyTab, finishRound, keepSettings, pairFamily, shareAlong, therapistLink } from "./helpers";
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 
@@ -97,6 +97,32 @@ for (const scheme of ["light", "dark"] as const) {
       await expect(doctor.getByRole("dialog")).toBeVisible();
       await scan(doctor, "therapist view: renaming someone", "[role=dialog]");
       await ctx.close();
+    });
+
+    test("a page that's only on this device: the switch, the front door, what the family sees and what the therapist does", async ({ page }) => {
+      test.setTimeout(90_000);
+      await page.goto("/family");
+      await expect(page.locator("#own")).toBeVisible();
+      await scan(page, "the front door, with a copy to open");
+      await page.locator("#copy-file").setInputFiles({ name: "x.json", mimeType: "application/json", buffer: Buffer.from("{}") });
+      await expect(page.locator("#own").getByRole("alert")).toBeVisible();
+      await scan(page, "a file that isn't a copy");
+      await keepSettings(page, { view: "drawing" });
+      await page.goto("/play");
+      await page.getByRole("button", { name: "Start" }).click();
+      await finishRound(page);
+      await page.getByRole("switch", { name: "Only on this device" }).click();
+      await scan(page, "saving it here");
+      await page.getByLabel("What does the family call you?").fill("Ba");
+      await page.locator("#save-go").click();
+      await page.getByRole("link", { name: "Open the page" }).click();
+      await familyTab(page, "Therapist");
+      await scan(page, "the therapist reads it here");
+      await familyTab(page, "Family");
+      await scan(page, "a copy instead of an invite");
+      await page.goto("/doctor#here");
+      await expect(page.locator("#here-banner")).toBeVisible();
+      await scan(page, "the therapist's view of it");
     });
 
     test("a round in the browser: every step, on the live table and on the drawing", async ({ page }) => {

@@ -12,6 +12,7 @@ import { placeHash, type Place, type Tab } from "@/lib/family-place";
 import { useHere } from "@/lib/here";
 import { LangContext, STRINGS } from "@/lib/i18n";
 import { useNoticed } from "@/lib/noticed";
+import { HERE } from "@/lib/own";
 import type { Me, SessionJson, Share } from "@/lib/types";
 
 export function FamilyApp({ me, demo, familyKey, place, go, full, onReload, onSignOut, onDeleted }: {
@@ -25,7 +26,7 @@ export function FamilyApp({ me, demo, familyKey, place, go, full, onReload, onSi
   const [shares, setShares] = useState<Share[]>(me.shares), [ended, setEnded] = useState<Share[]>(me.ended ?? []);
   useEffect(() => { setShares(me.shares); setEnded(me.ended ?? []); }, [me.shares, me.ended]);
   const app = useMemo<App>(() => ({
-    me, demo, familyKey, to: (tab, round) => placeHash({ demo, tab, round }), leaveExample: () => go(""), here, keep, noticed, shares, setShares, ended, setEnded, full, reload: onReload,
+    me, demo, familyKey, own: familyKey === HERE, to: (tab, round) => placeHash({ demo, tab, round }), leaveExample: () => go(""), here, keep, noticed, shares, setShares, ended, setEnded, full, reload: onReload,
   }), [me, demo, familyKey, go, here, keep, noticed, shares, ended, full, onReload]);
 
   // A round opens over whichever tab it was opened from. Closing it goes back there; opened from a link, there's no "back"

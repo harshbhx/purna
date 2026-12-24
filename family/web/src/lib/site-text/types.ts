@@ -58,7 +58,7 @@ export interface SiteText {
   broken: { h: string; b: string };
   /** Opening the family's page on another device. `inviteB` names the tab and the button that show the invite, in the words that
    *  page has for them. `noCode`: for a family that hasn't got a page. */
-  code: { h: string; lede: string; inviteH: string; inviteB: (family: string, show: string) => string; codeH: string; codeB: string; code: string; name: string; nameEx: string; open: string; opening: string; errCode: string; errName: string; example: string; noCode: string; play: string };
+  code: { h: string; lede: string; inviteH: string; inviteB: (family: string, show: string) => string; codeH: string; codeB: string; code: string; name: string; nameEx: string; open: string; opening: string; errCode: string; errName: string; example: string; noCode: string; /** This device's own page, and a copy of one from a file. */ own: (name: string) => string; ownOpen: string; copyH: string; copyB: string; copyOpen: string; copyBad: string; play: string };
   families: {
     h: string; lede: string; start: string; example: string;
     helpH: string; helpB: string; helpSource: string; help: { t: string; b: string }[];
