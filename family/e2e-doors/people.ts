@@ -27,9 +27,9 @@ const sleep = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 
 export interface Kit { phone?: boolean; storage?: "blocked" | "full"; settings?: Record<string, unknown>; clock?: number }
 export class Device {
-  page!: Page; problems: string[] = []; calls: string[] = [];
+  who: string; ctx: BrowserContext; page!: Page; problems: string[] = []; calls: string[] = [];
   fault: Fault = "ok"; at = /./; lateMs = 40_000; /** How many more times the fault strikes. */ times = Infinity;
-  private constructor(readonly who: string, readonly ctx: BrowserContext) {}
+  constructor(who: string, ctx: BrowserContext) { this.who = who; this.ctx = ctx; }
 
   static async make(browser: Browser, who: string, kit: Kit = {}): Promise<Device> {
     const ctx = await browser.newContext({ viewport: kit.phone ? { width: 412, height: 880 } : { width: 1280, height: 900 }, hasTouch: !!kit.phone, serviceWorkers: "block", reducedMotion: "reduce", acceptDownloads: true });

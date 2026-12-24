@@ -144,6 +144,22 @@ test("P07 a therapist's note whose answer gets lost isn't written twice", async 
   expect(notes).toHaveLength(1);
 });
 
+test("P07b a therapist's note is saved, and what the page asks after it gets lost", async ({ browser, request }) => {
+  const name = called("Gita"), key = await family(request, name, 2), { token } = await link(request, key), d = await dev(browser, "clinic");
+  await d.page.goto(`/doctor#t=${token}`);
+  await expect(d.page.locator("#who")).toHaveText(name);
+  await d.page.locator("#note").fill("One round on Sunday, please.");
+  d.line("down", /GET \/doctor$/, 1);
+  await d.page.locator("#note-form button[type=submit]").click();
+  await d.page.waitForTimeout(1200);
+  see("after the first press", await d.page.locator("#note-form [role=alert], #note-form [role=status]").first().innerText().catch(() => "nothing"));
+  if ((await d.page.locator("#note").inputValue()) !== "") await d.page.locator("#note-form button[type=submit]").click();
+  await d.page.waitForTimeout(1200);
+  const { notes } = await me(request, key);
+  see("notes on the family's page", notes);
+  expect(notes).toHaveLength(1);
+});
+
 test("P08 the therapist's page is looked at again an hour later", async ({ browser, request }) => {
   const name = called("Hansa"), key = await family(request, name, 2), { id, token } = await link(request, key), d = await dev(browser, "clinic");
   await d.page.clock.install();
