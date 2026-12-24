@@ -1,7 +1,5 @@
-# 1
-. .try/open.sh
-adb shell getprop ro.build.version.release; adb shell pm list packages | grep -iE "chrome|webview|trichrome|talkback|marvin|accessib|tts|vending|messag|dialer|gms|print|docs" | sort
-adb shell dumpsys package com.android.chrome | grep -E "versionName|versionCode" | head -3
-adb shell 'settings get system font_scale; cmd overlay list | grep -i navbar; cmd device_state print-states 2>/dev/null; wm size; wm density; free -m | head -2'
-node scripts/droid/first.mjs
-adb logcat -d -t 400 | grep -iE "chromium|cr_|lowmemory|am_kill|ActivityManager: Kill" | tail -30 | cut -c1-240
+# 2
+sudo apt-get install -y -q imagemagick > /dev/null 2>&1; which convert magick
+ps aux | grep -E "qemu|emulator" | grep -v grep | cut -c1-200 | head; free -m; dmesg 2>/dev/null | tail -5; sudo dmesg | grep -iE "oom|killed|segfault|trap" | tail -10
+tail -60 "$RUNNER_TEMP/out/start/emulator.log"; ls -la /tmp/android-runner/ 2>/dev/null | head
+adb devices -l; df -h / | tail -1
