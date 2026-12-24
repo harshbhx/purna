@@ -135,7 +135,7 @@ export function reasonsOf(sessions: SessionJson[], p: Whom, now = Date.now(), d?
     if (missingMore(sessions)) add("less", `Missing more on the ${side} than usual`, done);
     // Until it's set again, or taken back: a note doesn't bring it back, and neither does a round that felt fine. While the dizzy round is
     // the last one, and nobody has answered it, that says it already.
-    if (d?.standing?.aside && !out.some((r) => r.kind === "dizzy" && r.look)) add("aside", "Your choice for every round stepped aside");
+    if (d?.standing?.aside && !out.some((r) => r.kind === "dizzy" && r.look)) add("aside", "The choice for every round stepped aside");
     if (p.theirs) add("theirs", "Their family hasn’t got the page yet");
     if (quiet >= QUIET_DAYS) add("quiet", `No round for ${quiet} days`, done);
     if (s.comfort === "tired" && sessions[1]?.comfort === "tired") add("tired", "Felt tired the last two times", done);

@@ -574,7 +574,7 @@ test("the therapist chooses the next round; the family sees it and plays it, and
   await form.getByRole("radio", { name: "Right" }).check();
   await form.getByRole("button", { name: "Set the next round" }).click();
   await expect(form).toContainText("Saved. The next round will be Easy, bell and beam, hint after 4 s adapting to their pace, right side.");
-  await expect(doctor.locator("#next-step")).toContainText("Set by you");
+  await expect(doctor.locator("#next-step")).toContainText("Set on ");
 
   await familyTab(page, "Today");
   await page.reload();

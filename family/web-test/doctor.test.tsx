@@ -388,7 +388,7 @@ describe("the example clinic", () => {
     await page("Aunt Rosa");
     expect(text("demo-banner")).toBe("An example: rounds by a simulated player, not a real person. Nothing you do here is saved.");
     // Her therapist set the next round after she felt dizzy.
-    expect(text("next-step")).toMatch(/^Set by you on .+: Easy, /);
+    expect(text("next-step")).toMatch(/^Set on .+: Easy, /);
     const form = within(document.getElementById("plan-form")!);
     expect(form.getByText(/In the last sound check they placed 3 of 3 bells on the left and 1 of 3 on the right, and heard 2 on the wrong side\. It suggests beam only\./)).toBeTruthy();
     fireEvent.click(form.getByRole("radio", { name: "Standard" }));

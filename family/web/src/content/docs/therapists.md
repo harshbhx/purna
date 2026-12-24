@@ -102,7 +102,7 @@ Everyone you start with, and every family's link you open, joins **Your people**
 | Suddenly missing more on the *other* side too | The last three days of practice came out lower than the days before them, on the side they usually notice. Call the family today: a sudden change can be a new stroke |
 | Felt dizzy last time, or tired the last two times | How the round ended |
 | Missing more than usual | The same rule, on the side they miss |
-| Your choice for every round stepped aside | A round made them dizzy, and nobody has set it again |
+| The choice for every round stepped aside | A round made them dizzy, and nobody has set it again |
 | No round for so many days | From five days on |
 | Their family hasn't got the page yet | The code is still waiting on your device |
 | Link stops tomorrow | Ask the family to press **One more month** |

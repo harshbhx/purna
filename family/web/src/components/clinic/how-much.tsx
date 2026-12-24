@@ -32,7 +32,7 @@ export function HowMuch({ amount, example, onSave }: { amount: Amount | null; ex
       <div className="grid gap-x-10 gap-y-6 lg:grid-cols-2">
         <div className="min-w-0">
           <h3 id="amount-h" tabIndex={-1} className="display m-0 text-[23px] leading-tight outline-none">How much</h3>
-          <p id="amount-now" className="m-0 mt-2 text-[19px] leading-snug font-semibold">{amount ? `Set by you on ${fmtDate(amount.setAt)}: ${amountWords(amountFor({ amount }))}.` : `Purna suggests: ${amountWords(amountFor())}.`}</p>
+          <p id="amount-now" className="m-0 mt-2 text-[19px] leading-snug font-semibold">{amount ? `Set on ${fmtDate(amount.setAt)}: ${amountWords(amountFor({ amount }))}.` : `Purna suggests: ${amountWords(amountFor())}.`}</p>
           <p className="m-0 mt-1.5 max-w-[60ch] text-[16px]">No study has compared amounts, so you decide what suits them. The family reads yours in place of Purna’s, and that resting days are fine.</p>
           {!amount && !open && <Button id="amount-open" size="lg" className="mt-5" onClick={() => { setOpen(true); setMsg(null); }}>Set the amount</Button>}
           {msg && <Alert id="amount-said" className="mt-5" variant={msg.kind}>{msg.kind === "success" && <Check aria-hidden="true" />}{msg.text}</Alert>}

@@ -42,7 +42,7 @@ describe("the next round, set by a therapist", () => {
     expect(meets()).toBe("What they’ll meet. 8 whole ones among 8 broken ones. After 4 seconds with nothing found, a bell rings from the left and light comes from that end of the table; from then on the wait follows their own pace. It ends with their search drawn back on the table.");
     await save("Set the next round", /^Saved\. The next round will be Easy, bell and beam, hint after 4 s adapting to their pace, left side\.$/);
     expect(saved[0]).toEqual({ preset: "easy", hintDelayS: 4, side: "L", cueMode: "both", adaptiveDelay: true, bellVolume: "normal", feedback: "replay", check: false, follow: false, stands: false });
-    expect(document.getElementById("next-step")!.textContent).toMatch(/^Set by you on 3 Dec: Easy, hint after 4 s/);
+    expect(document.getElementById("next-step")!.textContent).toMatch(/^Set on 3 Dec: Easy, hint after 4 s/);
 
     fireEvent.click(f().getByRole("radio", { name: "Right" }));
     fireEvent.click(f().getByRole("radio", { name: "Loud" }));
@@ -88,7 +88,7 @@ describe("the next round, set by a therapist", () => {
     fireEvent.click(f().getByRole("radio", { name: "Right" }));
     await save("Set the next round", /a check, right side\.$/);
     expect(saved[0]).toMatchObject({ check: true, side: "R" });
-    expect(document.getElementById("next-step")!.textContent).toBe("Set by you on 3 Dec: a check, right side.");
+    expect(document.getElementById("next-step")!.textContent).toBe("Set on 3 Dec: a check, right side.");
     fireEvent.click(f().getByRole("radio", { name: "Practice" }));
     expect(f().getByRole("group", { name: "Level" })).toBeTruthy();
   });
