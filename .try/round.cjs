@@ -1,0 +1,56 @@
+// One evening in one engine: the first screen, Settings, a round to its end, the saved page, the family's rooms, the therapist's
+// view of it, and paper. A picture at every step; a step that can't be done is said, and the next one is tried.
+const { fs, path, KIND, SITE, sleep, start, open } = require("./lib.cjs"), http = require("http");
+const ask = (method, at, body, key) => new Promise((ok, no) => {
+  const u = new URL(SITE + at), data = body ? JSON.stringify(body) : "", r = http.request({ host: u.hostname, port: u.port, path: u.pathname, method, headers: Object.assign({ "content-type": "application/json", "content-length": Buffer.byteLength(data) }, key ? { authorization: "Bearer " + key } : {}) }, (a) => { let s = ""; a.on("data", (d) => (s += d)); a.on("end", () => { let j = null; try { j = JSON.parse(s); } catch (e) { /* words */ } ok({ status: a.statusCode, body: j, text: s }); }); });
+  r.on("error", no); r.end(data);
+});
+(async () => {
+  const { b, v, name, dir } = await start(), log = [];
+  console.log(name, v);
+  for (const size of (process.env.SIZES || "phone laptop").split(" ")) {
+    const { c, p, said } = await open(b, size === "phone", !!process.env.DARK); let n = 0;
+    const shot = async (what, page) => { try { await (page || p).screenshot({ path: path.join(dir, "round-" + size + "-" + String(++n).padStart(2, "0") + "-" + what + ".jpg"), type: "jpeg", quality: 60 }); } catch (e) { log.push(size + " picture " + what + ": " + String(e.message).split("\n")[0]); } };
+    const step = async (what, f) => { const at = Date.now(); try { const r = await f(); log.push(size + " ok " + what + (r ? ": " + r : "") + " (" + (Date.now() - at) + " ms)"); return true; } catch (e) { log.push(size + " STUCK " + what + ": " + String(e.message).split("\n").slice(0, 2).join(" ").slice(0, 240)); await shot("STUCK-" + what.replace(/\W+/g, "-")); return false; } };
+    const see = (sel, o) => p.waitForSelector(sel, Object.assign({ state: "visible" }, o)), gone = (sel) => p.waitForSelector(sel, { state: "hidden" });
+    const attr = (sel, a) => p.evaluate((q) => { const e = document.querySelector(q[0]); return e ? e.getAttribute(q[1]) : null; }, [sel, a]);
+    const text = (sel) => p.evaluate((q) => { const e = document.querySelector(q); return e ? e.textContent.trim() : null; }, sel);
+    await step("the first screen", async () => { await p.goto(SITE + "/play", { waitUntil: "load", timeout: 25000 }); await see("#play-start"); await sleep(1800); await shot("start"); return "canvas " + (await p.evaluate(() => !!document.querySelector("canvas"))) + ", drawing " + (await p.evaluate(() => document.querySelectorAll("#play-table [role=button]").length)); });
+    await step("Settings opens", async () => { await p.click("#play-settings"); await see("#settings"); await sleep(500); await shot("settings"); });
+    await step("Settings closes with its cross", async () => { await p.click("#settings button[aria-label=Close]"); await gone("#settings"); });
+    await step("Settings closes with Escape", async () => { await p.click("#play-settings"); await see("#settings"); await p.keyboard.press("Escape"); await gone("#settings"); });
+    await step("Start", async () => { await p.click("#play-start"); await see("#play-says"); await sleep(1200); await shot("lesson"); return await text("#play-says"); });
+    await step("the lesson", async () => { for (let i = 0; i < 9 && !(await p.$("[data-stage=task]")); i++) { await p.focus("#play-table"); await p.keyboard.press("ArrowDown"); await p.keyboard.press("Enter"); await sleep(900); } await see("[data-stage=task]", { timeout: 15000 }); await sleep(2600); await shot("table"); return (await text("#play-says")) + " | " + (await attr("#play-table", "data-items")) + " things"; });
+    await step("lights two", async () => { for (let i = 0; i < 40 && Number(await attr("#play-table", "data-lit")) < 2; i++) { await p.keyboard.press("ArrowDown"); await p.keyboard.press("Enter"); await sleep(60); } if (Number(await attr("#play-table", "data-lit")) < 2) throw new Error("lit " + (await attr("#play-table", "data-lit"))); await sleep(900); await shot("two-lit"); });
+    await step("a press with the finger", async () => { const before = Number(await attr("#play-table", "data-lit")), box = await p.evaluate(() => { const r = document.querySelector("#play-table").getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }); let k = 0; for (let y = 0.3; y < 0.75; y += 0.06) for (let x = 0.08; x < 0.95; x += 0.07) { if (Number(await attr("#play-table", "data-lit")) > before) return "lit after " + k; k++; await p.mouse.click(box[0] + box[2] * x, box[1] + box[3] * y); await sleep(330); if (await p.$("#paused")) await p.click("#play-resume"); } throw new Error("nothing lit by hand in " + k + " presses"); });
+    await step("Look left", async () => { const was = await attr("#play-table", "data-yaw"); await p.click("#look-left"); await sleep(900); await shot("look-left"); return was + " to " + (await attr("#play-table", "data-yaw")); });
+    await step("Pause", async () => { await p.click("#play-pause"); await see("#paused"); await sleep(500); await shot("paused"); });
+    await step("Carry on", async () => { await p.click("#play-resume"); await gone("#paused"); });
+    await step("Finish here", async () => { await p.click("#play-pause"); await see("#paused"); await p.click("#play-finish"); await see("#feel-h"); await sleep(700); await shot("how-was-it"); });
+    await step("the flower", async () => { await p.click("#comfort-fine"); await see("#result-h", { timeout: 15000 }); await sleep(2500); await shot("flower"); return await text("#result-h"); });
+    await step("their search", async () => { await p.evaluate(() => document.querySelector("#see-h").scrollIntoView()); await sleep(3500); await shot("search"); return "missed " + (await p.evaluate(() => document.querySelectorAll("#play-replay .missed").length)); });
+    await step("all the numbers", async () => { await p.click("#play-numbers summary"); await see("#play-measures"); await p.evaluate(() => document.querySelector("#play-numbers").scrollIntoView()); await sleep(300); await shot("numbers"); });
+    await step("Keep this", async () => { await p.evaluate(() => scrollTo(0, 0)); await p.click("#save-open"); await see("#save-h"); await p.evaluate(() => document.querySelector("#save").scrollIntoView()); await sleep(500); await shot("save"); });
+    await step("saves it", async () => { await p.fill("#save-name", "Papa"); await p.click("#save-go"); await p.waitForFunction(() => /family|page|kept|saved/i.test((document.querySelector("#save") || document.body).textContent) && !document.querySelector("#save-go"), null, { timeout: 20000 }); await sleep(900); await shot("saved"); return (await text("#save") || "").slice(0, 160); });
+    await step("the family's page of that round", async () => { await p.goto(SITE + "/family", { waitUntil: "load" }); await see("h1"); await sleep(1500); await shot("family-own"); return await text("h1"); });
+    // A family with nine rounds, and its therapist.
+    let key = "", token = "";
+    await step("a family with nine rounds", async () => {
+      const demo = JSON.parse((await ask("GET", "/demo/sessions.json")).text).sort((x, y) => x.startedAt.localeCompare(y.startedAt)), dev = Array.from({ length: 32 }, () => "0123456789abcdef"[Math.floor(Math.random() * 16)]).join(""); let code = "";
+      for (const s of demo) { const r = await ask("POST", "/api/v1/sessions", { deviceId: dev, session: Object.assign({}, s, { sessionId: s.sessionId + "_" + dev.slice(0, 6) }) }); if (r.status !== 201) throw new Error("sent: " + r.status + r.text.slice(0, 100)); code = r.body.pairCode || code; }
+      key = (await ask("POST", "/api/v1/pair", { code, name: "Papa" })).body.familyKey; token = (await ask("POST", "/api/v1/me/shares", { days: 7 }, key)).body.token;
+    });
+    await step("their page", async () => { await p.goto("about:blank"); await p.goto(SITE + "/join#k=" + key, { waitUntil: "load" }); await p.waitForSelector("#week", { state: "visible", timeout: 15000 }); await sleep(1500); await shot("family-today"); return await text("h1"); });
+    for (const tab of ["Rounds", "Therapist", "Family"]) await step("the room " + tab, async () => { await p.evaluate((t) => { const a = Array.from(document.querySelectorAll("nav a")).filter((x) => x.getBoundingClientRect().width > 0 && x.textContent.trim().startsWith(t))[0]; a.click(); }, tab); await sleep(1500); await p.evaluate(() => scrollTo(0, 0)); await sleep(200); await shot("family-" + tab.toLowerCase()); return await text("#tab-h"); });
+    await step("one round of theirs", async () => { await p.evaluate(() => Array.from(document.querySelectorAll("nav a")).filter((x) => x.getBoundingClientRect().width > 0 && x.textContent.trim().startsWith("Rounds"))[0].click()); await see("#garden .session-card"); await p.click("#garden .session-card"); await see("[role=dialog]"); await sleep(2800); await shot("round-open"); });
+    await step("closes it", async () => { await p.click("[role=dialog] button[aria-label=Close]"); await gone("[role=dialog]"); });
+    await step("the therapist opens it", async () => { await p.goto("about:blank"); await p.goto(SITE + "/doctor#t=" + token, { waitUntil: "load" }); await see("#table", { timeout: 20000 }); await sleep(2500); await shot("doctor"); await p.screenshot({ path: path.join(dir, "round-" + size + "-doctor.full.jpg"), type: "jpeg", quality: 45, fullPage: true }); return await text("h1"); });
+    await step("on paper", async () => { await p.emulateMedia({ media: "print" }); await sleep(600); await p.screenshot({ path: path.join(dir, "round-" + size + "-print.full.jpg"), type: "jpeg", quality: 45, fullPage: true }); if (KIND === "chromium") await p.pdf({ path: path.join(dir, "print-" + size + ".pdf"), printBackground: false, preferCSSPageSize: true }); await p.emulateMedia({ media: "screen" }); });
+    await step("a sheet on paper", async () => { await p.goto(SITE + "/paper", { waitUntil: "load" }); await sleep(1200); await p.emulateMedia({ media: "print" }); await sleep(600); if (KIND === "chromium") await p.pdf({ path: path.join(dir, "sheet-" + size + ".pdf"), printBackground: false, preferCSSPageSize: true }); await p.screenshot({ path: path.join(dir, "round-" + size + "-sheet.full.jpg"), type: "jpeg", quality: 45, fullPage: true }); await p.emulateMedia({ media: "screen" }); });
+    if (size === "phone") { await step("the menu of the home page", async () => { await p.goto(SITE + "/", { waitUntil: "load" }); await sleep(900); await p.click("header button[aria-haspopup=dialog]"); await see("[role=dialog]"); await sleep(500); await shot("menu"); }); await step("closes the menu", async () => { await p.click("[role=dialog] button[aria-label=Close]"); await gone("[role=dialog]"); }); }
+    for (const x of new Set(said)) log.push(size + " said " + x);
+    await c.close();
+  }
+  fs.writeFileSync(path.join(dir, "round.txt"), name + " " + v + "\n" + log.join("\n") + "\n"); console.log(log.filter((x) => / STUCK | said /.test(x)).join("\n"));
+  await b.close();
+})().catch((e) => { console.log("STOPPED", String(e.stack).slice(0, 700)); process.exit(1); });

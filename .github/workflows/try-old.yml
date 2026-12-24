@@ -1,0 +1,53 @@
+# Purna in the browsers of ten years: the engines come from Playwright's own images of those days.
+name: Old browsers (a try)
+
+on:
+  push:
+    branches: ["try/old"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: try-old
+  cancel-in-progress: true
+
+jobs:
+  old:
+    name: ${{ matrix.job }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { job: a, images: "1.6.2 1.10.0 1.14.1" }
+          - { job: b, images: "1.19.2 1.24.2 1.25.2" }
+          - { job: c, images: "1.29.2 1.36.2 1.46.1" }
+    env:
+      JOB: ${{ matrix.job }}
+      IMAGES: ${{ matrix.images }}
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: family/.node-version
+          cache: npm
+          cache-dependency-path: family/package-lock.json
+      - name: The site, the engines
+        run: bash .try/start.sh
+      - name: What it needs to send things back while it runs
+        uses: actions/github-script@v7
+        with:
+          script: |
+            for (const k of ["ACTIONS_RUNTIME_TOKEN", "ACTIONS_RESULTS_URL"]) if (process.env[k]) { if (k.endsWith("TOKEN")) core.setSecret(process.env[k]); core.exportVariable(k, process.env[k]); }
+      - name: How it started
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: start-${{ matrix.job }}
+          path: ${{ runner.temp }}/out/start
+          retention-days: 1
+      - name: Do what the branch says, until it says stop
+        run: bash .try/loop.sh
