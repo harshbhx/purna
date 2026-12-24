@@ -56,7 +56,9 @@ Most trouble with Purna has a short answer, and it's probably here. If it isn't,
 
 **"Your page didn't open."** Purna turned down the key this device has. That can be our mistake, so nothing on the device is deleted. Try again in a few minutes. If somebody in the family pressed **Delete everything**, press **Forget this page**.
 
-**A round is missing.** Only rounds you saved are on the page. The one you just played is still in its tab, if you haven't closed it.
+**A round is missing.** Only rounds you saved are on the page. The others are still in the tab they were played in, if you haven't closed it: open [/play](/play) there, press **See how it went**, and save them.
+
+**A round is there that wasn't theirs.** A grandchild had a go, or you tried it yourself. Open that round, go to the bottom and press **Delete this round**. When Purna asks whose round it was, before it saves one, **No, I was trying it** keeps it off the page.
 
 ## The therapist's link
 

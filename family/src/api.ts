@@ -352,6 +352,13 @@ async function getMySession(p: PatientRow, id: string, env: Env): Promise<Respon
   return json(200, { session: JSON.parse(r.json) });
 }
 
+/** Takes one round off the page for good: somebody else only tried it, or the family doesn't want it there. Only their key can. */
+async function deleteMySession(p: PatientRow, id: string, env: Env): Promise<Response> {
+  const r = await env.DB.prepare("DELETE FROM sessions WHERE id = ? AND patient_id = ?").bind(id, p.id).run();
+  if (r.meta.changes !== 1) throw new HttpError(404, "not_found", "No such session.");
+  return json(204, null);
+}
+
 async function postImport(p: PatientRow, req: Request, env: Env): Promise<Response> {
   const body = await readJson(req);
   const session = validateSession(body.session);
@@ -689,6 +696,7 @@ export async function handleApi(req: Request, env: Env): Promise<Response> {
     }
     mm = /^\/api\/v1\/me\/sessions\/([A-Za-z0-9_-]{1,64})$/.exec(path);
     if (mm && m === "GET") return await getMySession(await family(req, env), mm[1], env);
+    if (mm && m === "DELETE") return await deleteMySession(await family(req, env), mm[1], env);
 
     if (path === "/api/v1/doctor" && m === "GET") return await getDoctor(req, env);
     if (path === "/api/v1/doctor/notes" && m === "POST") return await postDoctorNote(req, env);

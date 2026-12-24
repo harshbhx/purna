@@ -52,9 +52,11 @@ export function Along() {
 }
 
 function Letters({ t, wrong, was, onLetters }: { t: AlongText; wrong: string; was: string; onLetters: (letters: string) => void }) {
-  const [text, setText] = useState(was), room = roomOf(text), field = useRef<HTMLInputElement>(null);
+  const [text, setText] = useState(was), [asked, setAsked] = useState(false), room = roomOf(text), field = useRef<HTMLInputElement>(null);
+  // Whoever reads the letters out may leave some at one side without noticing. Six that can't be a room's are simply wrong.
+  const says = !asked || room ? wrong : text.replace(/[^A-Z]/g, "").length < 6 ? t.short : t.is.unknown;
   useEffect(() => { if (wrong) field.current?.select(); }, [wrong]);
-  const send = (e: FormEvent) => { e.preventDefault(); if (room) onLetters(room); else field.current?.focus(); };
+  const send = (e: FormEvent) => { e.preventDefault(); if (room) { onLetters(room); return; } setAsked(true); field.current?.focus(); };
   return (
     <SiteFrame plain>
       <section aria-labelledby="page-h" className="wrap pt-10 pb-24 md:pt-16 md:pb-32 sideways:grid sideways:grid-cols-2 sideways:gap-8 sideways:pt-3">
@@ -66,11 +68,11 @@ function Letters({ t, wrong, was, onLetters }: { t: AlongText; wrong: string; wa
         <form id="along-form" className="mt-9 flex max-w-[34rem] flex-col gap-4 sideways:mt-0 sideways:gap-3" onSubmit={send}>
           <label htmlFor="along-room" className="text-[18px] font-semibold">{t.field}</label>
           <input
-            id="along-room" ref={field} value={text} autoComplete="off" autoCapitalize="characters" autoCorrect="off" spellCheck={false} maxLength={9} enterKeyHint="go" aria-invalid={!!wrong} aria-describedby={wrong ? "along-wrong" : undefined}
+            id="along-room" ref={field} value={text} autoComplete="off" autoCapitalize="characters" autoCorrect="off" spellCheck={false} maxLength={9} enterKeyHint="go" aria-invalid={!!says} aria-describedby={says ? "along-wrong" : undefined}
             className="display w-full rounded-3xl border-2 border-input bg-card px-6 py-4 text-[clamp(40px,11vw,64px)] sideways:py-3 sideways:text-[36px] leading-none tracking-[.1em] uppercase outline-none placeholder:text-muted-foreground/45 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ring" placeholder="ABC DEF"
-            onChange={(e) => { const v = e.target.value.toUpperCase(), r = roomOf(v); setText(v); if (r && r !== was) onLetters(r); }}
+            onChange={(e) => { const v = e.target.value.toUpperCase(), r = roomOf(v); setText(v); setAsked(false); if (r && r !== was) onLetters(r); }}
           />
-          {wrong && <p id="along-wrong" role="alert" className="m-0 text-[18px] leading-normal">{wrong}</p>}
+          {says && <p id="along-wrong" role="alert" className="m-0 text-[18px] leading-normal">{says}</p>}
           <Button type="submit" size="xl" className="mt-1 w-fit">{t.watch}</Button>
         </form>
       </section>

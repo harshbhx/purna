@@ -137,6 +137,36 @@ describe("a round in the browser", () => {
     expect(nextRound("auto", JSON.parse(sessionStorage.getItem("purna.played")!))).toEqual({ preset: "easy", hintDelayS: 6 });
   });
 
+  it("takes Dizzy back when it was a slip of the finger, and asks again", async () => {
+    const kept = () => (JSON.parse(sessionStorage.getItem("purna.played")!) as SessionJson[]).map((s) => s.comfort);
+    await round();
+    await finish();
+    await click("comfort-dizzy");
+    expect(kept()).toEqual(["dizzy"]);
+    fireEvent.click(screen.getByRole("button", { name: "I pressed the wrong one" }));
+    expect([stage(), document.activeElement!.id, kept()]).toEqual(["feel", "feel-h", [undefined]]);
+    await click("comfort-tired");
+    expect([stage(), kept()]).toEqual(["result", ["tired"]]);
+    expect(document.getElementById("play-again")).toBeTruthy();
+  });
+
+  it("answers the keyboard: says what's picked, whole or broken, and has the keys on the screen from the first press", async () => {
+    await round();
+    const heard = () => document.getElementById("play-picked")!.textContent!, keys = () => document.getElementById("play-keys")?.textContent;
+    const press = (key: string) => { fireEvent.keyDown(table(), { key }); return heard(); }, until = (what: RegExp) => { for (let i = 0; i < 16 && !what.test(press("ArrowDown")); i++) { /* on to the next one */ } return heard().trim(); };
+    expect([heard(), keys()]).toEqual(["", undefined]);
+    const some = Array.from({ length: 6 }, () => press("ArrowDown"));
+    for (const [i, words] of some.entries()) { expect(words.trim()).toMatch(/^(Whole|Broken on the (left|right))$/); if (i) expect(words).not.toBe(some[i - 1]); }   // never the same twice, or it isn't said
+    expect(keys()).toBe("The left and right arrow keys look around, up and down pick a lamp, Enter lights it, and P pauses.");
+    expect(until(/Whole/)).toBe("Whole");
+    expect([press("Enter").trim(), table().dataset.lit]).toEqual(["Found", "1"]);
+    expect([press("ArrowUp"), press("ArrowDown").trim()][1]).toBe("Found");
+    expect(until(/Broken/)).toMatch(/^Broken on the/);
+    expect([press("Enter").trim(), table().dataset.lit]).toEqual([expect.stringMatching(/^Broken on the/), "1"]);
+    fireEvent.pointerDown(table());
+    expect(keys()).toBeUndefined();                                                    // a finger or the mouse again
+  });
+
   it("pauses from the button or the keyboard, and lights nothing while paused", async () => {
     await round();
     await click("play-pause");
@@ -159,14 +189,13 @@ describe("a round in the browser", () => {
     expect(paused().textContent).toContain("Find the whole cups. Leave the rest.");
   });
 
-  it("puts another round first after the sentence, with the five things to choose from, and keeps what was played on the table", async () => {
+  it("asks to keep it right after the sentence, then offers another round with the five things to choose from, and keeps what was played on the table", async () => {
     await round();
     fireEvent.click(within(table()).getAllByRole("button", { name: "Whole" })[0]);
-    await click("play-end");
-    await act(async () => { vi.advanceTimersByTime(300); });
+    await finish();
     await click("comfort-fine");
     const order = [...document.querySelectorAll("#result-h, #play-again, #play-things, #save, #play-share")].map((e) => e.id);
-    expect(order).toEqual(["result-h", "play-again", "play-things", "save", "play-share"]);
+    expect(order).toEqual(["result-h", "save", "play-again", "play-things", "play-share"]);
     expect(document.getElementById("petals-say")!.textContent).toBe("A petal for each one found. The dashed ones are still waiting.");
     fireEvent.click(within(document.getElementById("play-things")!).getByRole("radio", { name: "Teacups" }));
     expect(table().dataset.theme).toBe("lamps");

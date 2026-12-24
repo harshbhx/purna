@@ -133,7 +133,7 @@ API coverage:
 | Pairing | good code → familyKey + patient; past sessions linked; expired → 404; reused → 409; name trimmed and capped |
 | Me | no/bad key → 401; cards newest first; detail returns full JSON; import works and validates |
 | Shares | create → token works on /doctor; expired → 410; revoked → 410; days clamped 1–14; notes 1–1000 chars, appear in /me |
-| Delete | DELETE /me with wrong confirm → 400; correct → 204, and every table has no rows for that patient |
+| Delete | DELETE /me with wrong confirm → 400; correct → 204, and every table has no rows for that patient. One round: another family's key → 404, a therapist's link → 401, their own → 204 and only that round is gone |
 | Static | `/api/unknown` 404 JSON (the CSP is checked end to end, since `_headers` is applied by the assets layer) |
 
 ## 5. The Lens, by hand (after each change in Lens Studio)

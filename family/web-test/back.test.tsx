@@ -16,7 +16,7 @@ const now = () => `${document.querySelector("[data-stage]")!.getAttribute("data-
 /** Waits for both: the browser goes back in its own time. */
 const at = (what: string) => waitFor(() => expect(now()).toBe(what)), focused = (i: string) => waitFor(() => expect(document.activeElement!.id).toBe(i));
 const open = async (to = "/play") => { history.pushState(null, "", to); await act(async () => { render(<SiteProvider><Play /></SiteProvider>); }); };
-const finish = async () => { await click("play-end"); await at("feel 2"); };
+const finish = async () => { await click("play-pause"); await click("play-finish"); await at("feel 2"); };
 
 beforeEach(() => {
   sessionStorage.clear(); localStorage.clear(); setReducedMotion(true); keepSettings({ ...USUAL, practice: false });
@@ -64,7 +64,7 @@ describe("Back", () => {
     for (let i = 0; i < 4; i++) {
       await click("play-pause");
       await click("play-resume");
-      await finish();
+      await finish();                                              // from another pause
       await click("comfort-fine");
       await at("result 1");
       await click("play-again");
@@ -119,20 +119,23 @@ describe("Back", () => {
 });
 
 describe("Finish", () => {
-  it("stands beside Pause in a usual round, in the headset's own word, and ends it at once", async () => {
+  it("is in the pause, and never beside Pause, where a hand that slips would end the round for good", async () => {
     await open();
     await click("play-start");
-    expect(screen.getByRole("button", { name: "Finish" }).id).toBe("play-end");
-    expect(id("play-done")).toBeNull();
-    expect(id("play-table")!.contains(id("play-end"))).toBe(false);  // never among the things on the table
+    const buttons = () => [...document.querySelectorAll("main button")].map((b) => b.id);
+    expect(buttons()).toEqual(["play-pause", "look-left", "look-right"]);
+    await click("play-pause");
+    expect(buttons()).toEqual(["play-resume", "play-finish"]);
+    expect(screen.getByRole("button", { name: "Finish here" }).id).toBe("play-finish");
+    await click("play-resume");
     await finish();
     expect(JSON.parse(sessionStorage.getItem("purna.played")!)[0].near.endedBy).toBe("finish");
   });
   it("is Done in a check, and only Skip in the lesson", async () => {
     await open("/play?check");
     await click("play-start");
-    expect([id("play-skip"), id("play-end"), id("play-done"), id("play-pause")].map(Boolean)).toEqual([true, false, false, false]);
+    expect([id("play-skip"), id("play-done"), id("play-pause")].map(Boolean)).toEqual([true, false, false]);
     await click("play-skip");
-    expect([id("play-end"), id("play-done"), id("play-pause")].map(Boolean)).toEqual([false, true, true]);
+    expect([id("play-done"), id("play-pause")].map(Boolean)).toEqual([true, true]);
   });
 });

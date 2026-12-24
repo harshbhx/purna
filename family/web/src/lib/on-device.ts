@@ -102,8 +102,11 @@ function routes(method: string, path: string, body: Obj): unknown {
     keep({ ...o, notes: o.notes.filter((n) => n.id !== back[1]) });
     return null;
   }
-  const one = /^GET \/me\/sessions\/([A-Za-z0-9_-]{1,64})$/.exec(ask), round = one && localStorage.getItem(ROUND + one[1]);
-  return round ? { session: JSON.parse(round) as SessionJson } : no(404, "not_found", "Not found.");
+  const one = /^(GET|DELETE) \/me\/sessions\/([A-Za-z0-9_-]{1,64})$/.exec(ask), round = one && localStorage.getItem(ROUND + one[2]);
+  if (!round) return no(404, "not_found", "Not found.");
+  if (one[1] === "GET") return { session: JSON.parse(round) as SessionJson };
+  localStorage.removeItem(ROUND + one[2]);
+  return null;
 }
 
 /** What went wrong, the way the rest of the page hears it from the server. */

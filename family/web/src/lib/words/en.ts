@@ -133,6 +133,7 @@ export const EN = {
     wentH: "How it went", what: "What these mean",
     send: "Send the flower", line: (name: string) => `${name}’s flower from a round of practice.`, notTest: "A round of practice, not a test.", sent: "Saved as a picture.",
     details: "Details for the therapist", earlier: "Earlier round", later: "Later round",
+    drop: "Delete this round", dropB: "It will be gone for everyone, the therapist too. This can’t be undone.", dropNo: "That didn’t work. Check your connection and try again.",
   },
 
   // The therapist
@@ -254,6 +255,9 @@ export const PLAY_EN: PlayText = {
   shut: "The page on this device didn’t open. Try again in a moment. Or save this on a new page: this device then forgets the old one.", retry: "Try again",
   only: "Only on this device", onlyB: "Make a page on this device alone. Nothing is sent, nobody can open it anywhere else, and if this browser is cleared, it’s gone.", onlyNo: "This browser won’t keep anything. Open Purna in an ordinary window, or switch off “Only on this device”.",
   goes: "It goes to Purna’s server, maybe in another country. Save it only if whoever played agrees.", goesMore: "Privacy",
+  unsaved: (n) => (n === 1 ? "One round isn’t saved yet." : `${n} rounds aren’t saved yet.`),
+  whose: (n) => `Was this ${n}’s round?`, trying: "No, I was trying it", leftOut: (n) => `It stays off ${n}’s page.`,
+  slip: "I pressed the wrong one",
 };
 
 /** Watching a round along. */
@@ -266,6 +270,7 @@ export const along: AlongText = {
   sign: (n) => `${n} watching`,
   did: { pause: "Whoever is watching pressed Pause.", go: "Whoever is watching pressed Carry on.", finish: "Whoever is watching finished the round." },
   enterH: "Watch a round as it happens", enterB: "Ask whoever plays for their six letters.", beside: "Not in the same room? Make sure someone is with them.", field: "The six letters", watch: "Watch",
+  short: "It takes all six letters. Ask them to look on both sides.",
   is: {
     opening: "Opening…", away: "Their connection dropped. The round goes on without it.", lost: "No connection here. Trying again…",
     unknown: "Nobody is sharing a round with these letters. Check them, or ask for new ones.", full: "Five people are watching already.", often: "That was a lot of tries. Wait a minute.", over: "That’s the end of it. Nothing was kept.",
