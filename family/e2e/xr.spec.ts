@@ -271,8 +271,9 @@ test("in the evening room with the head alone: look and hold does everything, an
   await says(page, "Take them off and sit back.");
   await expect(page.locator("#xr-detail")).toHaveText("Rest first.");
   await expect(page.locator("#xr-pills button")).toHaveCount(0);
-  // It closes by itself, and the page says what to do before anything else.
-  await expect(page.locator("#dizzy-advice")).toBeVisible({ timeout: 30_000 });
+  // Then when to call for help, a sentence at a time. It closes by itself once that can have been read, and the page says it all again.
+  await expect(page.locator("#xr-detail")).toContainText("call your local emergency number now", { timeout: 40_000 });
+  await expect(page.locator("#dizzy-advice")).toBeVisible({ timeout: 90_000 });
   await page.locator("#play-see").click();
   await expect(page.locator("#result-h")).toBeFocused();
   await expect(page.locator("#play-again")).toHaveCount(0);

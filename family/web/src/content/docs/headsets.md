@@ -7,7 +7,7 @@ reviewed: 2026-12-24
 summary:
   - Open purna.byharsh.cv/xr in the headset's own browser. There's nothing to install.
   - Press "Test this headset first". It takes two minutes and says what works.
-  - It's for testing. Nobody with neglect should practise in a headset with it yet.
+  - It's for testing. Nobody with neglect should wear a headset with Purna yet.
 related: [setup, safety, trouble]
 keywords: glasses pacemaker clean wipe disinfect share clinic rest break maker headset vr ar mr xr quest 2 3 3s pro meta glasses vision pro apple galaxy samsung android pico magic leap spectacles specs steam frame valve index vive pc cardboard webxr browser permission allow hands controller test report
 ---
@@ -19,10 +19,12 @@ Every kind of headset on this page has played whole rounds with Purna in a simul
 
 ## Before the very first time
 
+**Nobody with neglect should wear a headset with Purna yet,** and nobody at all with a piece of the skull missing, a shunt or an implant in the head, or a recent operation on the head or the eyes, unless their surgeon says yes.
+
 Whoever is going to try it, let them wear the headset with nothing on it first.
 
 1. **Sit down** in a steady chair, with the lights on. Are their glasses on, and do they wear a hearing aid?
-2. **Put it on for them** if an arm is weak. Tighten it only until it stays, with no strap on a hearing aid.
+2. **Help them put it on.** Tighten it only until it stays, with no strap on a hearing aid.
 3. **Look at your own room through it.** Move the headset up or down, and the lenses closer or further apart, until a word across the room is sharp.
 4. **Look around for a minute,** then take it off. Stay sitting for two minutes. How was that?
 
@@ -48,7 +50,7 @@ After that, press **Play a round**.
 |---|---|---|---|
 | **Meta Quest 3 and 3S** | Browser | Your own table, in colour. Your hands, or the controllers | It can find the table by itself |
 | **Meta Quest 2 and Pro** | Browser | Your own table. Quest 2 shows the room in grey | Set the room up first, with your table in it, in the headset's own settings. Without that, the outline goes where you look |
-| **Apple Vision Pro** | Safari | The evening room. Look at a lamp and pinch | Safari can't show a website in your own room. It asks once, before it opens. You see your own hands in there |
+| **Apple Vision Pro** | Safari | The evening room. Look at a lamp and pinch | As of 2024, Safari can't show a website in your own room. It asks once, before it opens. You see your own hands in there |
 | **Samsung Galaxy XR**, and others with Android XR | Chrome | Your own table. Your hands | It asks to map the room and to follow your hands |
 | **Pico 4 Ultra** | Browser | Your own table, in colour. Your hands, or the controllers | It doesn't tell websites where a table is. Put the outline on it yourself, then pinch |
 | **Snap SPECS and Spectacles** | The Browser Lens | Your own table, through clear lenses. A pinch | A notice covers the first three seconds, and a button on your palm leaves. There's also [a Lens of its own](setup.md) |
@@ -59,7 +61,7 @@ After that, press **Play a round**.
 | **An Android phone in a cardboard viewer** | Chrome, with **A virtual room** chosen in Settings | The evening room. Look at a lamp and hold still | It follows how your head turns, but not where it moves |
 | **iPhone and iPad** | | | No browser there can open it. [Play on the screen](/play), and switch on **Turn with your head** |
 
-Meta VR Glasses are due in spring 2027. Their view is narrower than a Quest's, and Purna already fits itself into it in the simulator.
+Meta VR Glasses are due in the first half of 2027. Their view is narrower than a Quest's, and Purna already fits itself into it in the simulator.
 
 **Not on the list?** Open the page anyway. Purna doesn't look for a headset's name. It asks what the headset can do.
 
@@ -113,7 +115,7 @@ Write down how it's done, and who did it when. In [a test at Yale](https://www.n
 
 A simulator shows that Purna opens, fits, and can be played to the end. It can't show whether the words are comfortable after ten minutes, whether a pinch is seen when the hand rests in a lap, whether the bell's side is clear, whether the lamps are bright enough by a sunny window, or whether anyone feels sick. That's what the test asks, and why your answer matters.
 
-**Until then, it's for testing only.** Please don't let anyone with neglect practise in a headset with Purna yet. They can play today on [a screen](/play). When a headset is ready, the [devices page](/devices) will say so.
+**Until then, it's for testing only, and nobody with neglect should wear a headset with Purna.** They can play today on [a screen](/play). When a headset is ready, the [devices page](/devices) will say so.
 
 ## Where this comes from
 

@@ -58,10 +58,24 @@ describe("where Purna stands", () => {
   it.each(LANGS.map((l) => [l.english, l.code] as const))("is on the label and in the first answer of the home page, in %s", async (_name, code) => {
     const { lang, text } = await loadText(code);
     expect(lang).toBe(code);
-    const PREPARING = { en: /pilot[^.]* in preparation/i, es: /prueba piloto[^.]* en preparación/i, fr: /essai pilote[^.]* en préparation/i, pt: /teste piloto[^.]* em preparação/i, hi: /पायलट स्टडी की तैयारी/, gu: /પાયલટની તૈયારી/ }[code];
+    const PREPARING = { en: /pilot[^.]* in preparation/i, es: /prueba piloto[^.]* en preparación/i, fr: /essai pilote[^.]* en préparation/i, pt: /teste piloto[^.]* em preparação/i, hi: /छोटी रिसर्च की तैयारी/, gu: /નાના સંશોધનની તૈયારી/ }[code];
     const ONLY_SIMULATED = { en: /only with simulated players/, es: /solo se ha probado con personas simuladas/, fr: /n’a été testé qu’avec des séances simulées/, pt: /só foi testado com pessoas simuladas/, hi: /सिर्फ़ कंप्यूटर के बनाए राउंड/, gu: /ફક્ત કમ્પ્યુટરે બનાવેલા રાઉન્ડ/ }[code];
     for (const s of [text.hero.honest, text.truth.next, text.faq.list[0].a]) expect(s).toMatch(PREPARING);
     expect(text.faq.list[0].a).toMatch(ONLY_SIMULATED);
+  });
+
+  it("never says as a fact that practice makes people better at looking", () => {
+    // Small trials that don't agree, and nobody has tested it with Purna. "May" is as far as it goes, or what a handbook says of weak evidence.
+    const FLAT = /\b(makes? people|people (do |will )?get) better at (looking|searching)|\bhelps? (searching|scanning)\b|\bproven (exercise|practice|therapy)/i, said = (s: string) => FLAT.test(s) && !/\bmay\b|too weak/i.test(s);
+    for (const s of ["Practice makes people better at looking.", "Because people do get better at looking.", "Practice at searching helps searching, in a clinic."]) expect(said(s), s).toBe(true);
+    expect(files.flatMap((f) => bare(read(f)).split(/(?<=[.!?])\s/).filter(said).map((s) => `${f}: ${s.slice(0, 200)}`))).toEqual([]);
+  });
+
+  it("says the same everywhere about who pays, and gives old numbers their years", () => {
+    for (const f of ["family/web/src/components/partners/stands.tsx", "family/web/src/content/docs/clinicians.md"]) expect(bare(read(f)), f).toMatch(/Families never pay\. The plan is that clinics pay by the month, after the pilot\. It isn[’']t settled yet\./);
+    expect(files.filter((f) => /nothing for sale|not for sale/i.test(bare(read(f))))).toEqual([]);
+    // The study of therapy in Indian hospitals followed people treated from 2009 to 2013.
+    for (const f of files) for (const line of read(f).split("\n").filter((l) => /INSPIRE/.test(l) && /7\.6/.test(l) || /1 in 13 had occupational/.test(l))) expect(line, f).toMatch(/2009 (to|and) 2013|\[2009, 2013\]/);
   });
 
   it("leads from every help page that speaks of the first pilot to its plan", () => {

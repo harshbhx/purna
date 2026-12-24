@@ -3,7 +3,7 @@ menu: Evidence and limits
 group: research
 order: 1
 description: Why Purna is built the way it is, what the research says, and what nobody knows yet. Every row links to its source.
-reviewed: 2026-12-23
+reviewed: 2026-12-24
 summary:
   - Every design choice traces to a published finding, linked here.
   - Whether neglect training helps daily life is uncertain, so Purna claims nothing about it.
@@ -24,7 +24,7 @@ Spatial neglect is common after a stroke on the right side of the brain: people 
 | Neglect follows roughly 40% of right-hemisphere strokes and about 20% of left-hemisphere strokes | [Esposito et al., 2021, a review of 41 studies](https://doi.org/10.1016/j.rehab.2020.10.010) |
 | Daily life breaks on the affected side: food left on the plate, words missed, the door frame bumped; families are upset when the person doesn't look at them | [StrokEngine](https://strokengine.ca/en/?p=3486) |
 | People unaware of their deficit struggle with strategy training; awareness problems and neglect often occur together | [Kortte & Hillis](https://pmc.ncbi.nlm.nih.gov/articles/PMC3039433) |
-| In a multicentre study in India, 76% of stroke survivors got physiotherapy and only 7.6% occupational therapy, the discipline that usually treats neglect | [INSPIRE](https://pubmed.ncbi.nlm.nih.gov/37114983/) |
+| In a multicentre study in India (people treated from 2009 to 2013), 76% of stroke survivors got physiotherapy and only 7.6% occupational therapy, the discipline that usually treats neglect | [INSPIRE](https://pubmed.ncbi.nlm.nih.gov/37114983/) |
 
 ## What the therapy research says
 

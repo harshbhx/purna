@@ -6,7 +6,7 @@ export const pt: SiteText = {
   lang: { button: "Idioma", h: "Ler o Purna em", note: "O Purna é escrito primeiro em inglês. Os outros idiomas são traduções.", ask: "Peça outro idioma" },
   hero: {
     lines: ["Ele deixou meio prato.", "Gire o prato, e ele come o resto.", "Não dá para girar o mundo inteiro.", "Prática para o lado que escapa."],
-    sub: "Depois de um AVC, um lado do mundo pode sumir.",
+    sub: "Depois de um AVC, ou derrame, um lado do mundo pode sumir.",
     homeSub: "A porta, os remédios, você: está tudo do lado que escapa.",
     ready: "Alguns minutos por dia, no celular, tablet ou notebook que você já tem. De graça.",
     honest: "Uma ferramenta de prática, não um dispositivo médico. Primeiro teste piloto em preparação.",
@@ -34,7 +34,7 @@ export const pt: SiteText = {
   },
   signs: {
     h: "Você vê antes que alguém dê nome a isso.",
-    lede: "O nome é negligência espacial. Os olhos funcionam. A atenção é que não chega àquele lado.",
+    lede: "O nome é negligência espacial, ou heminegligência. Os olhos funcionam. A atenção é que não chega àquele lado.",
     list: {
       plate: "Sobra metade da comida, e a pessoa diz que já terminou.",
       tea: "O chá daquele lado esfria.",
@@ -58,7 +58,7 @@ export const pt: SiteText = {
   },
   table: {
     h: "Escolha o que tem cara de casa", b: "A rodada continua a mesma. Troque quando quiser.",
-    names: { lamps: "Lamparinas de barro", flowers: "Flores", cups: "Xícaras", apples: "Maçãs", biscuits: "Biscoitos" }, alt: (name) => `A mesa com ${name.toLowerCase()}. Há peças inteiras e outras com um pedaço faltando de um lado.`,
+    names: { lamps: "Lamparinas de barro", flowers: "Flores", cups: "Xícaras", apples: "Maçãs", biscuits: "Bolachas" }, alt: (name) => `A mesa com ${name.toLowerCase()}. Há peças inteiras e outras com um pedaço faltando de um lado.`,
   },
   garden: {
     h: "Pétala por pétala.",
@@ -69,7 +69,7 @@ export const pt: SiteText = {
   },
   who: {
     familiesT: "Para quem está em casa", familiesB: "O que ajuda hoje, e a primeira rodada de vocês.", familiesL: "Para famílias",
-    therapistsT: "Para quem está na clínica", therapistsB: "Cada busca, do jeito que foi. E a próxima rodada, você escolhe.", therapistsL: "Para terapeutas",
+    therapistsT: "Para quem trabalha na clínica", therapistsB: "Cada busca, do jeito que foi. E a próxima rodada, você escolhe.", therapistsL: "Para terapeutas",
   },
   people: {
     h: "Com a ajuda de quem estuda isso",
@@ -82,7 +82,7 @@ export const pt: SiteText = {
     h: "O que sabemos e o que não sabemos", known: "Já se sabe", unknown: "Ainda não se sabe",
     knownItems: ["Funciona em qualquer navegador moderno, com uma mão só.", "Conta cada busca como fazem os testes em papel já publicados.", "Nada pisca, e nunca guarda rostos nem lugares."],
     unknownItems: ["Se ajuda no dia a dia. Um teste piloto é o primeiro passo para descobrir.", "Como é num headset de verdade. Até agora, só usamos em simuladores."],
-    next: "Até agora, o Purna foi testado com pessoas simuladas. O primeiro teste piloto com pessoas que têm negligência está em preparação.", nextLink: "Ver o plano (em inglês)",
+    next: "Até agora, o Purna foi testado com pessoas simuladas. O primeiro teste piloto com pessoas que têm negligência espacial está em preparação.", nextLink: "Ver o plano (em inglês)",
   },
   devices: {
     h: "A seguir, na sua própria mesa",
@@ -93,11 +93,11 @@ export const pt: SiteText = {
       quest: { name: "Meta Quest 3 e 3S", short: "Feito, falta o teste real", line: "As lamparinas ficam na sua própria mesa, e você as escolhe com as mãos.", state: "Feito. Falta o primeiro teste num headset de verdade.", body: "Você vê a sua sala através do headset, então a mesa está mesmo ali. Junte os dedos para escolher uma lamparina, ou mantenha o olhar nela se isso for difícil. Abre no navegador do próprio headset, sem instalar nada." },
       specs: { name: "Snap SPECS", short: "Feito, falta o teste real", line: "Óculos transparentes: ninguém fica fechado num headset.", state: "Feito para o Lens Studio, a ferramenta da Snap. Falta o primeiro teste em óculos de verdade.", body: "Com os SPECS, você continua vendo o que está à sua frente. As lamparinas são desenhadas na sua mesa de verdade, e o sino toca do lado que escapa. Você escolhe uma juntando os dedos, com a mão apoiada no colo." },
       galaxy: { name: "Samsung Galaxy XR", short: "Abre a versão do Quest", line: "Abre no navegador do próprio headset, como no Quest.", state: "Usa a versão do Quest. Ainda não foi testada num Galaxy XR.", body: "O Galaxy XR tem o próprio navegador Chrome, que deve abrir a mesma versão do Quest: a sua mesa, as suas mãos e nada para instalar." },
-      metaglasses: { name: "Meta VR Glasses", short: "À venda no primeiro semestre de 2027", line: "Leves de usar. Olhe para uma lamparina e junte os dedos para escolher.", state: "A Meta planeja vendê-los a partir do primeiro semestre de 2027. São os próximos da nossa lista.", body: "O próximo aparelho da Meta pesa cerca de 100 gramas, com uma pequena unidade para o bolso, e sabe para onde você está olhando. Você olha para uma lamparina e junta os dedos: sem nada na mão e sem esticar o braço. Isso é bom para quem tem um braço fraco." },
+      metaglasses: { name: "Meta VR Glasses", short: "À venda no primeiro semestre de 2027", line: "Leves de usar. Olhe para uma lamparina e junte os dedos para escolher.", state: "A Meta planeja vendê-los no primeiro semestre de 2027. São os próximos da nossa lista.", body: "O próximo aparelho da Meta pesa cerca de 100 gramas, com uma pequena unidade para o bolso, e sabe para onde você está olhando. Você olha para uma lamparina e junta os dedos: sem nada na mão e sem esticar o braço. Isso é bom para quem tem um braço fraco." },
     },
   },
   notify: {
-    h: "Me avise quando estiver pronto", b: "Um único e-mail, quando o Purna funcionar no seu.",
+    h: "Me avise quando estiver pronto", b: "Um único e-mail, quando o Purna funcionar no seu aparelho.",
     device: "Seu aparelho", email: "Seu e-mail", send: "Me avise", sending: "Salvando…",
     done: (d) => `Pronto. Vamos escrever uma vez, quando o Purna estiver pronto para ${d}.`, again: "Adicionar outro aparelho",
     badEmail: "Esse e-mail não parece certo. Deveria ser como nome@exemplo.com.",
@@ -107,7 +107,7 @@ export const pt: SiteText = {
   faq: {
     h: "Perguntas que nos fazem",
     list: [
-      { q: "Isso é um tratamento?", a: "Não, é prática, e ninguém sabe ainda se ajuda no dia a dia. Até agora, só foi testado com pessoas simuladas. O primeiro teste piloto com pessoas que têm negligência está em preparação. Fale com o médico ou o terapeuta antes de começar." },
+      { q: "Isso é um tratamento?", a: "Não, é prática, e ninguém sabe ainda se ajuda no dia a dia. Até agora, só foi testado com pessoas simuladas. O primeiro teste piloto com pessoas que têm negligência espacial está em preparação. Fale com o médico ou o terapeuta antes de começar." },
       { q: "Quanto custa?", a: "Nada. O Purna é de graça, e o código é aberto para qualquer pessoa ler." },
       { q: "Com que frequência devemos praticar?", a: "Pergunte ao terapeuta. Uma rodada leva uns dois minutos, e pouco já basta. Parem quando vier o cansaço, e não continuem no mesmo dia se houver tontura ou mal-estar." },
       { q: "Uma das mãos é fraca. Dá para fazer?", a: "Dá, uma mão basta. E com “Look to pick” (escolher com o olhar), em Ajustes, é só parar um instante sobre uma coisa para escolher: sem tocar e sem juntar os dedos." },
@@ -119,7 +119,7 @@ export const pt: SiteText = {
   close: { h: "Sentem-se lado a lado. Comecem com uma rodada.", b: "Leva uns dois minutos e não custa nada." },
   footer: {
     line: "O Purna é uma ferramenta de prática, não um dispositivo médico. Não diagnostica nem trata nada.",
-    emergency: "Se você acha que alguém está tendo um AVC, ligue agora para o número de emergência da sua região.",
+    emergency: "Se você acha que alguém está tendo um AVC (derrame), ligue agora para o número de emergência da sua região.",
     product: "Produto", learn: "Aprender", company: "Sobre nós", legal: "Avisos legais", theme: "Cores", light: "Claro", dark: "Escuro", rights: "Código aberto sob a licença MIT.", made: "Feito em Vadodara, na Índia",
     links: {
       start: "Começar uma rodada", devices: "Aparelhos", families: "Para famílias", therapists: "Para terapeutas", code: "Abrir sua página", guides: "Guias", science: "Ciência", help: "Central de ajuda", carers: "Guia para cuidadores", safety: "Praticar com segurança",
@@ -171,7 +171,7 @@ export const pt: SiteText = {
       { t: "Toque em Começar e deixe procurar", b: "Incentive, mas não aponte. O sino vai ajudar." },
       { t: "Parem quando vier o cansaço", b: "Alguns minutos já bastam. Se houver tontura ou mal-estar, parem por hoje." },
     ],
-    emergency: "Rosto caído, um braço fraco ou dificuldade repentina para falar ou enxergar: é uma emergência. Ligue para o número de emergência da sua região.",
+    emergency: "Se de repente a boca entorta, um braço perde a força ou fica difícil falar ou enxergar, é uma emergência. Ligue para o número de emergência da sua região.",
     safety: "Ler o guia de segurança completo (em inglês)",
     printH: "Três coisas para imprimir", printB: "Para os dias sem tela.",
     sheets: { t: "Prática no papel", b: "Uma folha nova a cada vez, para procurar com um lápis, fácil ou difícil. As respostas saem numa página à parte. A folha sai em português; a página para escolher está em inglês.", cta: "Imprimir uma folha" },
@@ -188,7 +188,7 @@ export const pt: SiteText = {
       { t: "Notebook ou computador", b: "A visão mais ampla. Olhe em volta com o mouse, ou ligue a câmera e vire a cabeça: a mesa acompanha. Com fones de ouvido, dá para ouvir melhor de onde vem o sino." },
     ],
     soonH: "Em breve", soonB: "As versões para headsets e para SPECS estão feitas, e as duas funcionam em simuladores. Só vamos dizer que cada uma está pronta depois de testá-la no aparelho de verdade.",
-    tryH: "Tem um? Teste em dois minutos", tryB: "Leia uma linha, acenda três lamparinas, ouça um sino. Depois ele diz o que funciona no seu e o que fazer com o resto, e você pode nos enviar o relatório. Ainda não use com alguém que tenha negligência.", tryCta: "Testar o seu headset",
+    tryH: "Tem um? Teste em dois minutos", tryB: "Leia uma linha, acenda três lamparinas, ouça um sino. Depois ele diz o que funciona no seu e o que fazer com o resto, e você pode nos enviar o relatório. Ainda não use com alguém que tenha negligência espacial.", tryCta: "Testar o seu headset",
     marks: "Meta Quest e Meta VR Glasses são produtos da Meta. SPECS e Spectacles são feitos pela Snap; Galaxy XR, pela Samsung; Vision Pro, pela Apple; PICO, pela ByteDance; Steam Frame, pela Valve; e Magic Leap, pela Magic Leap. O Purna não é afiliado a nenhuma delas nem tem o endosso delas.",
     views: { quest: "A versão para headset, num Meta Quest 3 simulado, sobre a foto de uma sala.", specs: "A versão para óculos, desenhada com o próprio código. Não é uma foto através dos óculos." },
     any: {
@@ -199,7 +199,7 @@ export const pt: SiteText = {
         { t: "O seu cômodo, por lentes transparentes", b: "Tudo é desenhado só com luz. Uma lamparina aparece quando cabe inteira.", which: "SPECS e Spectacles da Snap, Magic Leap" },
         { t: "Uma sala tranquila ao anoitecer", b: "Se o headset não consegue mostrar o seu cômodo, há uma mesa perto de uma janela.", which: "Apple Vision Pro, Steam Frame, headsets de PC" },
       ],
-      foot: "As três são simuladas; as duas primeiras, sobre a foto de um quarto.",
+      foot: "As três são simuladas; as duas primeiras, sobre a foto de uma sala.",
       look: "Olhe através de qualquer headset (em inglês)",
       setup: "Como preparar um headset (em inglês)",
       report: { h: "O Purna funciona neste headset.", lines: ["Dá para ler as palavras.", "Dá para apertar.", "Dá para alcançar todas as lamparinas, de uma ponta da mesa à outra.", "Dá para ouvir o sino, e do lado certo.", "A imagem é estável."], foot: "Um exemplo, de um Quest 3 simulado." },
@@ -207,7 +207,7 @@ export const pt: SiteText = {
       listB: "Sessões inteiras em cada um destes: a mesa, a escolha, a regra, todas as lamparinas e a flor. Um simulador não diz como é a sensação, se as palavras ficam fáceis de ler nem se as lamparinas param no lugar. Para isso é preciso um de verdade, numa cabeça de verdade.",
       asOf: (day) => `Simulado em ${day}.`,
       opens: { own: "O seu cômodo", clear: "O seu cômodo, em luz", room: "A sala ao anoitecer", phone: "O seu cômodo, no celular" },
-      presses: { hands: "mãos", controllers: "controles", eyes: "olhos e pinça", head: "olhar", tap: "toque" },
+      presses: { hands: "mãos", controllers: "controles", eyes: "olhar e juntar os dedos", head: "olhar", tap: "toque" },
       rounds: (n) => (n === 1 ? "1 rodada inteira" : `${n} rodadas inteiras`),
       all: (n) => `Ver todos os ${n}`,
     },

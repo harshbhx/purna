@@ -59,7 +59,7 @@ export const fr: SiteText = {
   },
   table: {
     h: "Mettez la table à votre goût", b: "La séance reste la même. Changez quand vous voulez.",
-    names: { lamps: "Lampes en argile", flowers: "Fleurs", cups: "Tasses", apples: "Pommes", biscuits: "Sablés" }, alt: (name) => `La table, avec des ${name.toLowerCase()}. Certains objets sont entiers. À d’autres, il manque un morceau d’un côté.`,
+    names: { lamps: "Lampes en argile", flowers: "Fleurs", cups: "Tasses", apples: "Pommes", biscuits: "Galettes" }, alt: (name) => `La table, avec des ${name.toLowerCase()}. Certains objets sont entiers. À d’autres, il manque un morceau d’un côté.`,
   },
   garden: {
     h: "Pétale après pétale.",
@@ -94,7 +94,7 @@ export const fr: SiteText = {
       quest: { name: "Meta Quest 3 et 3S", short: "Développé, en attente d’un vrai casque", line: "Les lampes se posent sur votre propre table, et vous les choisissez de la main.", state: "Développé. En attente d’un premier essai sur un vrai casque.", body: "Vous voyez votre pièce à travers le casque : la table est vraiment là. Pincez les doigts pour choisir une lampe, ou gardez le regard dessus si pincer est difficile. Tout s’ouvre dans le navigateur du casque, sans rien installer." },
       specs: { name: "Snap SPECS", short: "Développé, en attente de vraies lunettes", line: "Des lunettes transparentes : personne n’est enfermé dans un casque.", state: "Développé pour Lens Studio, l’outil de Snap. En attente d’un premier essai sur de vraies lunettes.", body: "On voit à travers les SPECS. Les lampes sont dessinées sur votre vraie table, et la cloche vient du côté oublié. Vous choisissez une lampe d’un pincement, la main posée sur les genoux." },
       galaxy: { name: "Samsung Galaxy XR", short: "Ouvre la version Quest", line: "S’ouvre dans le navigateur du casque, comme sur Quest.", state: "Utilise la version Quest. Pas encore essayé dessus.", body: "Le Galaxy XR a son propre navigateur Chrome, qui devrait ouvrir la même version que Quest : votre table, vos mains, rien à installer." },
-      metaglasses: { name: "Meta VR Glasses", short: "En vente dès le printemps 2027", line: "Légères à porter. Regardez une lampe et pincez pour la choisir.", state: "Meta prévoit de les vendre à partir du printemps 2027. Ce sont les prochaines sur notre liste.", body: "Le prochain appareil de Meta pèse environ 100 grammes, avec un petit boîtier à glisser dans la poche, et il sait où se posent vos yeux. Vous regardez une lampe et vous pincez : pas de manette, pas de bras à tendre. C’est plus simple quand un bras est faible." },
+      metaglasses: { name: "Meta VR Glasses", short: "En vente au premier semestre 2027", line: "Légères à porter. Regardez une lampe et pincez pour la choisir.", state: "Meta prévoit de les vendre au premier semestre 2027. Ce sont les prochaines sur notre liste.", body: "Le prochain appareil de Meta pèse environ 100 grammes, avec un petit boîtier à glisser dans la poche, et il sait où se posent vos yeux. Vous regardez une lampe et vous pincez : pas de manette, pas de bras à tendre. C’est plus simple quand un bras est faible." },
     },
   },
   notify: {
@@ -138,9 +138,9 @@ export const fr: SiteText = {
     h: "Ouvrez la page de votre famille", lede: "Il y a deux façons d’entrer. Une seule suffit, et une seule fois.",
     inviteH: "Avec une invitation", inviteB: (family, show) => `Sur un téléphone qui a déjà la page, ouvrez-la et appuyez sur « ${family} », puis sur « ${show} ». Ouvrez le lien ici, ou visez le code carré avec l’appareil photo de ce téléphone.`,
     codeH: "Avec un code du casque ou des lunettes", codeB: "Il s’affiche après la première séance. Il ressemble à PETAL-7K3P.",
-    code: "Code", name: "Comment l’appelez-vous ?", nameEx: "Par exemple : Papa", open: "Ouvrir la page", opening: "Ouverture…",
+    code: "Code", name: "Comment l’appelez-vous ?", nameEx: "Par exemple : Papa", open: "Ouvrir la page", opening: "Ouverture…",
     errCode: "Tapez d’abord le code. Il ressemble à PETAL-7K3P.", errName: "Écrivez comment vous l’appelez, par exemple Papa ou Maria.",
-    example: "Voir d’abord un exemple", noCode: "Pas encore de page ? Faites une séance ici, puis enregistrez-la. C’est ce qui crée la page.",
+    example: "Voir d’abord un exemple", noCode: "Pas encore de page ? Faites une séance ici, puis enregistrez-la. C’est ce qui crée la page.",
     own: (name) => `Sur cet appareil : la page « ${name} »`, ownOpen: "L’ouvrir", copyH: "Vous avez une copie d’une page ?", copyB: "Choisissez le fichier, et la page s’ouvre ici. Elle reste sur cet appareil.", copyOpen: "Ouvrir une copie", copyBad: "Ce n’est pas une copie d’une page Purna. Son nom finit par .json.", copyHas: "Cet appareil a maintenant une page, la copie n’a donc pas été ouverte.", play: "Commencer une séance",
   },
   families: {

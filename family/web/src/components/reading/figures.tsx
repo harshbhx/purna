@@ -69,7 +69,7 @@ function Room() {
       <Person x={84} y={218} turn={62} other /><Say x={74} y={278}>You</Say>
       <rect x="232" y="84" width="98" height="84" rx="16" className="fg-soft" />
       <Glasses x={257} y={112} /><rect x="292" y="94" width="20" height="36" rx="5" className="fg-ink" /><Glass x={262} y={146} /><circle cx="302" cy="148" r="8" className="fg-found" />
-      <Say x={281} y={192}>Glasses, phone,</Say><Say x={281} y={211}>water, call button</Say>
+      <Say x={281} y={192}>Glasses, phone,</Say><Say x={281} y={211}>drink, call button</Say>
       <Person x={184} y={268} /><Say x={184} y={316}>The person you care for</Say>
     </svg>
   );

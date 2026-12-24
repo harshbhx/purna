@@ -6,7 +6,7 @@ art: door
 ground: marigold
 description: Ten minutes, room by room, on the side they miss. What to clear, what to move, and what to ask about before they do it alone.
 published: 2026-12-23
-reviewed: 2026-12-23
+reviewed: 2026-12-24
 related: [doorways-and-wheelchairs, driving-with-neglect, how-to-help-at-home]
 keywords: fall falls falling bump bumps door doorway wheelchair brake drive driving car road cooking stove burn bathroom alone
 ---
@@ -62,6 +62,8 @@ An occupational therapist looks at a home the way an electrician looks at a fuse
 > **After a fall**
 >
 > If they hit their head, can't get up, are in a lot of pain or seem confused, don't move them, and call your emergency number. Call it too for a drooping face, a weak arm, or sudden trouble speaking or seeing. These can be signs of a stroke.
+>
+> Say if they take a blood thinner. If they get sleepy, confused or sick, or their head hurts more, in the days after, call again, even if they were sent home.
 
 ## Questions people ask
 

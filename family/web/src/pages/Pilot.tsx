@@ -7,7 +7,7 @@ import { CheckTable } from "@/components/pilot/check-table";
 import { PAPER, useAnswersOnPaper, WHOLE } from "@/components/pilot/on-paper";
 import { Papers, SheetPicture } from "@/components/pilot/papers";
 import { Marks, Name, People, Rows, Src } from "@/components/pilot/parts";
-import { ANSWERS, CLINIC_BRINGS, EMERGENCY, EXTRAS, GRANT_BRINGS, JOIN, LATER, LOAD, N, PURNA_BRINGS, STEPS, STOPS, TRIED, type Measure } from "@/components/pilot/plan";
+import { ANSWERS, BESIDE, CLINIC_BRINGS, EMERGENCY, EXTRAS, GRANT_BRINGS, JOIN, LATER, LOAD, N, PURNA_BRINGS, STEPS, STOPS, TRIED, type Measure } from "@/components/pilot/plan";
 import { ANSWERED, OPEN } from "@/components/pilot/questions";
 import { Weeks } from "@/components/pilot/weeks";
 import { H2, Lede, PageHead, Panel, Questions, Section, Still } from "@/components/site/parts";
@@ -131,7 +131,7 @@ export function Pilot() {
               <H2 id="consent-h">Nobody signs what they haven’t understood</H2>
               <div className="mt-8 flex max-w-[58ch] flex-col gap-5 text-[20px]">
                 <p className="m-0">Many people with neglect don’t know they have it (<Src id="aware" />). So the information sheet is read aloud, with the family there. Before anyone signs, they’re asked to say in their own words what they’d do, what isn’t known, and how to stop. It’s in English, <a href="#hindi">Hindi</a> and <a href="#gujarati">Gujarati</a>; the last two are drafts, for a translator to check.</p>
-                <p className="m-0">It says that nobody knows yet whether Purna helps, that their usual care won’t change, and that they can leave at any time without a reason.</p>
+                <p className="m-0">It says that nobody knows yet whether Purna helps, that their usual care won’t change, and that they can leave at any time without a reason. {BESIDE}</p>
                 <p className="m-0">And it has a bright line down both sides. Some therapists draw one on a page, so that a reader who misses one side can find where each line of words begins. <a href="/guides/meals-pills-and-reading">Reading, when one side is missing</a></p>
               </div>
             </div>

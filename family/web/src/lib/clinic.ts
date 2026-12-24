@@ -97,6 +97,11 @@ export function missingMore(all: SessionJson[]): boolean {
   const side = sessionSide(rounds[0]), of = rounds.filter((s) => sessionSide(s) === side && share(s, side) !== null);
   return lowerLately(of.map((s) => ({ at: s.startedAt, kind: taskOf(toCard(s)), value: share(s, side)! })));
 }
+/** The same question about their other side, the one they usually notice. Missing things there as well is new, and it can be a new
+ *  stroke. Each round is asked as if it had been set for that side. */
+export const missingOther = (all: SessionJson[]): boolean => missingMore(all.map((s) => ({ ...s, settings: { ...s.settings, side: sessionSide(s) === "R" ? "L" : "R" } })));
+/** What the list and their page both say then, `on` being that side. */
+export const otherToo = (on: "left" | "right") => `Suddenly missing more on the ${on} too`;
 
 /** The one signal shown beside a name: the first of these that is true. */
 export function signalOf(sessions: SessionJson[], p: { expiresAt?: string; stopped?: boolean; seen?: string }, now = Date.now()): Signal {
@@ -104,6 +109,7 @@ export function signalOf(sessions: SessionJson[], p: { expiresAt?: string; stopp
   if (p.stopped) return { kind: "stopped", text: "Link has stopped", look: true };
   if (!s) return { kind: "start", text: "No rounds yet", look: false };
   const side = sessionSide(s) === "R" ? "right" : "left", n = s.near, quiet = daysBetween(s.startedAt, now), ends = p.expiresAt ? daysBetween(now, p.expiresAt) : 99;
+  if (missingOther(sessions)) return { kind: "less", text: otherToo(side === "right" ? "left" : "right"), look: true };
   if (s.comfort === "dizzy") return { kind: "dizzy", text: "Felt dizzy last time", look: true };
   if (missingMore(sessions)) return { kind: "less", text: `Missing more on the ${side} than usual`, look: true };
   if (quiet >= QUIET_DAYS) return { kind: "quiet", text: `No round for ${quiet} days`, look: true };
