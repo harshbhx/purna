@@ -113,7 +113,7 @@ for (const scheme of ["light", "dark"] as const) {
       await finishRound(page);
       await page.getByRole("switch", { name: "Only on this device" }).click();
       await scan(page, "saving it here");
-      await page.getByLabel("What does the family call you?").fill("Ba");
+      await page.getByLabel("Who played?").fill("Ba");
       await page.locator("#save-go").click();
       await page.getByRole("link", { name: "Open the page" }).click();
       await familyTab(page, "Therapist");

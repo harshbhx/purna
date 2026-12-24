@@ -15,12 +15,15 @@ import { Fragment, Suspense, useEffect, useMemo, useRef, useState, type Keyboard
 import { ShareAlong, WatchedSign } from "@/components/along/share";
 import { useOwn } from "@/components/along/use-own";
 import { Feel } from "@/components/purna/play/feel";
+import { HeadsetDoor } from "@/components/purna/headset-door";
 import { AloudSwitch, HearIt } from "@/components/purna/play/hear-it";
 import { HeadSwitch } from "@/components/purna/play/head-switch";
 import { Over } from "@/components/purna/play/over";
 import { Result } from "@/components/purna/play/result";
 import { SettingsSheet } from "@/components/purna/play/settings-sheet";
 import { TableDock } from "@/components/purna/play/table-dock";
+import { Tongue } from "@/components/purna/play/tongue";
+import { WeekLine } from "@/components/purna/play/week-line";
 import { Logo } from "@/components/purna/logo";
 import { Replay } from "@/components/purna/replay";
 import { VIEW_CM } from "@/components/purna/table/camera";
@@ -71,6 +74,10 @@ const NONE: ReadonlySet<number> = new Set();
 const ENDED_MS = 2600;
 /** A frame that comes this much later than the last one (s): nobody was here. As in a headset; a slow device isn't that slow. */
 const AWAY_S = 4;
+/** How long after the last hint there is, with nothing touched since, the round says something of its own (s). */
+const QUIET_S = 8;
+/** Looked at from here on either side (cm), the table has been in view to that end. */
+const END_CM = 12;
 
 export function Play() {
   const { t: site, lang } = useSite();
@@ -92,6 +99,8 @@ export function Play() {
   const [says, setSays] = useState("");                          // the one line of words over the table
   const [paused, setPaused] = useState(false);
   const [over, setOver] = useState(false);                       // the round has ended; the last flame is still catching
+  const [enough, setEnough] = useState(false);                   // there's no more help to come, so Done stands between the arrows
+  const [turned, setTurned] = useState(false);                   // they've looked along the table in this round
   const [sel, setSel] = useState<number | null>(null);
   const [byKeys, setByKeys] = useState(false), [told, setTold] = useState("");   // somebody plays with the keyboard; what a screen reader says of the one that's picked
   const [held, setHeld] = useState<{ id: number; p: number } | null>(null);
@@ -114,6 +123,8 @@ export function Play() {
   const settled = useRef(false);
   const hover = useRef<{ id: number; since: number } | null>(null);
   const seen = useRef(0), away = useRef(false);                  // when somebody could last search, and whether the page is hidden in the middle of a round
+  const foundAt = useRef(0), helpedAt = useRef<number | null>(null), reminded = useRef(false);   // the last one found, and since then: the second hint, and the opening line once more
+  const looked = useRef({ l: 0, r: 0 });                         // how far along the table they've been in this round
   const table = useRef<HTMLDivElement>(null), linesKeys = useRef<LinesKeys | null>(null), lampAt = useRef<((x: number, y: number) => Item | undefined) | null>(null);
   const { unlock, play, context } = useSounds(), { voice, talking } = useVoice(context, lang);
   const now = () => (performance.now() - t0.current) / 1000;
@@ -157,17 +168,17 @@ export function Play() {
 
   /** Rings the bell from a side. Large and clear rings louder; strong Feel neglect dulls the side it's about, as neglect can. */
   const ring = (from: Side | null) => play("bell", from === null ? 0 : from === "R" ? 1 : -1, BELL_GAIN[set.bellVolume] * (set.large ? 1.7 : 1) * (set.neglect === "strong" && from === set.side ? 0.4 : 1));
-  const turnTo = (x: number) => { cxRef.current = Math.max(-REACH, Math.min(REACH, x)); setCx(cxRef.current); };
+  const turnTo = (x: number) => { cxRef.current = Math.max(-REACH, Math.min(REACH, x)); looked.current = { l: Math.min(looked.current.l, cxRef.current), r: Math.max(looked.current.r, cxRef.current) }; setCx(cxRef.current); };
   // The camera can turn the view with their head: before the round, to try it, and all through it. By hand still works meanwhile.
   const byHead = useRef(false);                                  // the head has turned the view in this round
   const head = useHead(!drawing && (playing || (stage === "intro" && !sheet)), calm, cxRef, (x, moving) => {
     if (paused || (stage === "task" && settled.current)) return;
     if (moving) touchedAt.current = now();
-    if (stage === "task") byHead.current = true;
+    if (stage === "task") { byHead.current = true; if (moving) setTurned(true); }
     if (Math.abs(x - cxRef.current) > 0.02) turnTo(x);
   });
   const slide = (dx: number) => turnTo(head.shift(dx) ?? cxRef.current + dx);
-  const turn = (dx: number) => { touchedAt.current = now(); slide(dx); };
+  const turn = (dx: number) => { touchedAt.current = now(); setTurned(true); slide(dx); };
 
   const firstWords = checking ? t.check.first : head.on && head.state !== "lost" ? (lamps ? t.head.first : t.head.firstOther) : lamps ? t.first : t.firstOther;
   // If the camera loses them during a round, the words say so, and stop saying it once they're back.
@@ -190,9 +201,15 @@ export function Play() {
     setCue("none");
     setPaused(false);
     setOver(false);
+    setEnough(false);
+    setTurned(false);
     setPlace(null);
     hover.current = null;
+    foundAt.current = 0;
+    helpedAt.current = null;
+    reminded.current = false;
     byHead.current = false;
+    looked.current = { l: 0, r: 0 };
     turnTo(head.straighten() ?? 0);
     setStage(stage);
   }
@@ -310,7 +327,7 @@ export function Play() {
     const kind = e.pinch(now(), it.id, yawFor(cxRef.current));
     if (kind === "lit" || kind === "chipped") along.find(it.id, kind === "lit");
     setSays((s) => (isFirst(s) ? "" : s));
-    if (kind === "lit") { play("light", pan); setLit(new Set(e.litIds("near"))); }
+    if (kind === "lit") { play("light", pan); setLit(new Set(e.litIds("near"))); foundAt.current = now(); helpedAt.current = null; reminded.current = false; setEnough(false); }
     else if (kind === "chipped") { play("tick", pan); setRocked((r) => ({ id: it.id, n: (r?.n ?? 0) + 1 })); }
   }
 
@@ -338,9 +355,25 @@ export function Play() {
       if (bell) ring(centre ? null : from);
       along.hint(bell ? "bell" : "light", centre ? "C" : from);
       setCue(centre ? "centre" : f.cue);
+      if (f.cue === "hint2") helpedAt.current = t1;
       setSays(centre ? t.bellAhead : bell ? t.bell(from) : t.light(from));
       later(f.cue === "hint2" ? 3000 : 1400, () => setCue("none"));
       later(4200, () => setSays((s) => (s === t.bellAhead || s === t.bell(from) || s === t.light(from) ? "" : s)));
+    }
+    // The bell and the light have come and gone, or never come, because the side they miss is done. The round would now be silent until its
+    // time is up, for a minute and more when a whole side is missed. If one end of the table hasn't been in view yet, the opening line is
+    // said once more: how to look along the table, not where. Then it says how a round ends, and has the button for it. Not sooner:
+    // whoever stops before the bell misses the practice.
+    if (!checking && !enough && f.phase === "near" && !f.paused) {
+      const more = items.some((it) => it.kind === "whole" && it.side === set.side && !lit.has(it.id)), from = more ? helpedAt.current : foundAt.current;
+      const quiet = from === null ? 0 : t1 - Math.max(from, touchedAt.current), tell = (line: string) => { setSays(line); aloud(line); later(7000, () => setSays((s) => (s === line ? "" : s))); };   // the words would cover what stands at the far edge
+      const wait = more ? QUIET_S : f.cueDelayS, all = looked.current.l <= -END_CM && looked.current.r >= END_CM;
+      if (!all && !reminded.current) { if (quiet > wait) { reminded.current = true; tell(firstWords); } }
+      else if (quiet > wait + (reminded.current ? QUIET_S : 0)) {
+        foundAt.current = helpedAt.current = Infinity;               // once, until they find another
+        setEnough(true);
+        tell(lamps ? t.check.first : t.firstOther);
+      }
     }
     if (e.phase === "replay" || e.phase === "report") endRound();
   };
@@ -521,6 +554,9 @@ export function Play() {
   const asking = stage === "feel" || stage === "check", ended = over && (says === t.ended || says === w.did.finish);
   useEffect(() => { along.turn(stage === "practice" ? "learn" : stage === "task" ? (halving ? "ready" : paused ? "paused" : "round") : stage === "feel" ? "feel" : stage === "result" ? "flower" : "ready"); }, [stage, paused, halving, along]);
   const dim = asking || paused || ended ? 0.55 : 1;
+  // Whoever is called to a side may not know how to get there. So until they've turned the table once, the arrow on the hint's side is lit
+  // for as long as the hint's words stand. Never both: a bright one on the side they notice would draw them away from the hint.
+  const lead: Side | null = turned || set.cueMode === "sound" ? null : says === t.bell("L") || says === t.light("L") ? "L" : says === t.bell("R") || says === t.light("R") ? "R" : null;
   const mirrored = set.side === "R";                             // Pause sits on the side that's easier to notice
 
   const picture = halving ? (
@@ -572,8 +608,9 @@ export function Play() {
         <header className="absolute inset-x-0 top-0 z-30">
           <div className="wrap flex h-[72px] items-center justify-between gap-4 md:h-[84px]">
             <a href="/" aria-label={site.nav.home} className="rounded-xl no-underline"><Logo tone="night" className="h-[34px] md:h-[38px] tiny:h-[26px]" /></a>
-            <div className="flex items-center gap-3">
-              <Button id="play-settings" variant="night" className="tiny:w-11 tiny:px-0" onClick={() => setSheet(true)}><SlidersHorizontal /><span className="tiny:sr-only">{t.settings}</span></Button>
+            <div className="flex items-center gap-1.5 sm:gap-3">
+              <Tongue />
+              <Button id="play-settings" variant="night" className="h-12 max-sm:w-12 max-sm:px-0" onClick={() => setSheet(true)}><SlidersHorizontal /><span className="max-sm:sr-only">{t.settings}</span></Button>
               {/* The Start by the words is on the left of a wide screen, where someone who misses the left may never see it. Only for the eye: everyone else has that one. */}
               {stage === "intro" && set.side === "L" && <Button id="play-start-too" variant="flame" className="h-12 px-7 max-sm:hidden" aria-hidden="true" tabIndex={-1} onClick={begin}>{checking ? t.check.start : t.start}</Button>}
             </div>
@@ -584,21 +621,23 @@ export function Play() {
         onClick={stage === "intro" ? (e) => { if (e.currentTarget.contains(e.target as Node) && !(e.target as Element).closest("a, button, label, input") && lampAt.current?.(e.clientX, e.clientY)) begin(); } : undefined}>
         {stage !== "result" && tablePicture}
 
-        {/* On a wide screen the words stand beside the lamps, one under the other. On a phone the first screen is the words, the
-            table and what's on it, so there's always something of the pictures to scroll to; the bell and turning with the head
-            come under that. Start is as wide as a phone, so that its word is in the middle, and pressing a lamp starts too. */}
+        {/* On a wide screen the words stand beside the lamps, one under the other. On a phone the first screen is what has to be read
+            before a round, over the lamps themselves; what's on the table shows its edge under that, and the bell, turning with the
+            head and watching along come after it. Which ones to leave is for the lesson to teach. Start is as wide as a phone, so that
+            its word is in the middle, and pressing a lamp starts too. */}
         {stage === "intro" && (
           <>
-            <div className="flex flex-col justify-between gap-3 sm:gap-5 portrait:[grid-area:1/1] portrait:min-h-dvh landscape:contents">
+            <div className="portrait:[grid-area:1/1] portrait:min-h-[calc(100dvh-14px)] landscape:contents">
               <div className="relative landscape:contents">
                 <div className="play-shade absolute inset-x-0 top-0 -bottom-16 landscape:bottom-0" aria-hidden="true" />
                 <div id="play-intro" className="wrap relative pt-20 pb-1 sm:pt-28 sm:pb-6 landscape:pt-24 landscape:pb-0 sideways:pt-[72px]">
                   <div className="flex max-w-[33rem] flex-col items-start landscape:max-w-[min(33rem,46vw)] sideways:max-w-[54vw] [&_p]:text-pretty">
                     <h1 className="display m-0 text-[clamp(38px,11.4vw,44px)] sm:text-[clamp(44px,6vw,80px)] landscape:text-[clamp(36px,min(5.6vw,12vh),80px)] sideways:text-[32px]">{checking ? t.check.h : t.h[set.theme]}</h1>
-                    <p className={cn("m-0 mt-3 leading-normal sm:mt-4 sideways:mt-2", set.large ? "text-[clamp(22px,2vw,26px)]" : "text-[clamp(18px,1.6vw,21px)]")}>{checking ? t.check.lede : lamps ? t.lede : t.ledeOther}</p>
+                    <p className={cn("m-0 mt-3 leading-normal sm:mt-4 sideways:mt-2", set.large ? "text-[clamp(22px,2vw,26px)]" : "text-[clamp(18px,1.6vw,21px)]")}>{checking ? t.check.lede : sentences(lamps ? t.lede : t.ledeOther).slice(1).join(" ")}</p>
                     <div className="mt-6 flex flex-wrap items-center gap-2.5 max-sm:w-full sm:mt-7 sm:gap-3 sideways:mt-4">
                       <Button id="play-start" size="xl" variant="flame" className="max-sm:w-full sm:min-w-44" onClick={begin}>{checking ? t.check.start : t.start}</Button>
                       <HearIt t={t} talking={talking} onHear={hear} className="max-sm:h-12 max-sm:w-full" />
+                      <HeadsetDoor lang={lang} check={checking} className="max-sm:w-full" />
                     </div>
                     {!waiting && (
                       <fieldset id="play-side" aria-describedby="side-b" className="m-0 mt-5 border-0 p-0 sm:mt-6">
@@ -618,14 +657,15 @@ export function Play() {
                       </p>
                     )}
                     {checking && <p id="play-beside" className="m-0 mt-5 text-[16px] leading-normal text-night-muted">{t.check.beside}</p>}
+                    {family.page && <WeekLine page={family.page} lang={lang} />}
                     {waits.length > 0 && <p id="play-unsaved" className="m-0 mt-5 flex flex-wrap items-center gap-x-4 gap-y-2.5 text-[17px] leading-normal"><span>{t.unsaved(waits.length)}</span><Button id="play-last" variant="night" className="h-12" onClick={() => seeAgain(waits[0])}>{t.see}</Button></p>}
                     <p id="play-care" className="m-0 mt-4 text-[16px] leading-normal text-night-muted sm:mt-5">{t.care} <a href="/docs/safety">{t.careLink}</a></p>
                   </div>
                 </div>
               </div>
-              {!checking && <TableDock title={t.onTable} value={set.theme} onChange={(theme) => change({ theme })} className="z-10 mx-auto mb-5 w-max landscape:absolute landscape:right-[4vw] landscape:bottom-7 landscape:mb-0 sideways:static sideways:ml-2 md:sideways:ml-8 portrait:relative portrait:max-w-[calc(100vw-24px)]" />}
             </div>
-            <div className="wrap relative portrait:[grid-area:2/1] portrait:pt-2 portrait:pb-10 landscape:pb-10">
+            {!checking && <TableDock title={t.onTable} value={set.theme} onChange={(theme) => change({ theme })} className="z-10 mx-auto mb-5 w-max landscape:absolute landscape:right-[4vw] landscape:bottom-7 landscape:mb-0 sideways:static sideways:ml-2 md:sideways:ml-8 portrait:relative portrait:[grid-area:2/1] portrait:max-w-[calc(100vw-24px)]" />}
+            <div className="wrap relative portrait:[grid-area:3/1] portrait:pt-2 portrait:pb-10 landscape:pb-10">
               {!checking && set.cueMode !== "light" && <p className="m-0 mt-2 flex gap-2.5 text-[16px] leading-normal text-night-muted landscape:max-w-[min(33rem,46vw)]"><Bell className="mt-0.5 size-5 shrink-0" aria-hidden="true" />{t.sound(set.side)}</p>}
               {head.can && !drawing && <HeadSwitch t={t.head} state={head.state} on={head.on} onSet={head.set} />}
               <ShareAlong own={along} lang={lang} open={card} onOpen={setCard} className="mt-6" />
@@ -643,7 +683,7 @@ export function Play() {
             {!paused && !over && (
               <>
                 {/* Between the two arrows; where there's no room for it there, in the words' own place while nothing else is said. */}
-                {byKeys && !halving && <p id="play-keys" aria-hidden="true" className={cn("pointer-events-none absolute inset-x-4 top-[78px] z-10 m-0 flex justify-center sm:inset-x-26 sm:top-auto sm:bottom-5 sm:min-h-[72px] sm:items-center sideways:inset-x-38 sideways:top-5 sideways:bottom-auto sideways:min-h-0", words && "max-sm:hidden sideways:hidden")}><span className="rounded-3xl bg-[rgb(23_10_38/0.86)] px-5 py-2.5 text-center text-[17px] leading-snug text-balance">{sentences(t.table).slice(1).join(" ")}</span></p>}
+                {byKeys && !halving && !enough && <p id="play-keys" aria-hidden="true" className={cn("pointer-events-none absolute inset-x-4 top-[78px] z-10 m-0 flex justify-center sm:inset-x-26 sm:top-auto sm:bottom-5 sm:min-h-[72px] sm:items-center sideways:inset-x-38 sideways:top-5 sideways:bottom-auto sideways:min-h-0", words && "max-sm:hidden sideways:hidden")}><span className="rounded-3xl bg-[rgb(23_10_38/0.86)] px-5 py-2.5 text-center text-[17px] leading-snug text-balance">{sentences(t.table).slice(1).join(" ")}</span></p>}
                 {/* Pause stands alone, on the side they notice. Finishing is in there: beside it, a hand that shakes ended rounds by
                     mistake, and a round ends by itself too. A check doesn't, so there Done is the outer one, and bright. */}
                 <div className={cn("absolute top-4 z-20 flex flex-wrap gap-2 sm:top-5 tiny:top-1.5 tiny:*:min-h-12 tiny:*:px-3.5", mirrored ? "left-4 sm:left-5 tiny:left-1.5" : "right-4 flex-row-reverse sm:right-5 tiny:right-1.5", "sideways:flex-col")}>
@@ -657,11 +697,12 @@ export function Play() {
                     {lines.some((l) => l.mark !== null) && <Button id="bisect-undo" variant="night" size="lg" aria-keyshortcuts="Backspace" onClick={undoMark}><Undo2 />Undo last mark</Button>}
                     <Button id="bisect-skip" variant="night" size="lg" onClick={() => engine.current?.finish(now())}>Skip to the table</Button>
                   </div>
-                ) : stage === "task" && (["L", "R"] as Side[]).map((s) => {
-                  const end = s === "L" ? cx <= -REACH + 0.01 : cx >= REACH - 0.01;
+                ) : stage === "task" && enough && <div className="absolute inset-x-[92px] bottom-5 z-20 flex h-[72px] items-center justify-center tiny:inset-x-1.5 tiny:bottom-[68px] tiny:h-12"><Button id="play-enough" size="xl" variant="flame" className="max-w-full px-7" onClick={finish} {...secondFinger(finish)}>{t.check.done}</Button></div>}
+                {stage === "task" && !halving && (["L", "R"] as Side[]).map((s) => {
+                  const end = s === "L" ? cx <= -REACH + 0.01 : cx >= REACH - 0.01, bright = lead === s;
                   return (
-                    <button key={s} id={`look-${s === "L" ? "left" : "right"}`} type="button" aria-label={s === "L" ? t.lookL : t.lookR} aria-disabled={end} onClick={() => turn(s === "L" ? -7 : 7)} {...secondFinger(() => turn(s === "L" ? -7 : 7))}
-                      className={cn("absolute bottom-5 z-20 grid size-[72px] cursor-pointer place-items-center rounded-full border-2 border-white/38 bg-[rgb(23_10_38/0.72)] text-white transition-opacity outline-none hover:border-white hover:bg-[rgb(23_10_38/0.9)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring tiny:bottom-1.5 tiny:size-14", s === "L" ? "left-4 sm:left-5 tiny:left-1.5" : "right-4 sm:right-5 tiny:right-1.5", end && "opacity-35")}>
+                    <button key={s} id={`look-${s === "L" ? "left" : "right"}`} type="button" aria-label={s === "L" ? t.lookL : t.lookR} aria-disabled={end} data-bright={bright || undefined} onClick={() => turn(s === "L" ? -7 : 7)} {...secondFinger(() => turn(s === "L" ? -7 : 7))}
+                      className={cn("absolute bottom-5 z-20 grid size-[72px] cursor-pointer place-items-center rounded-full border-2 transition-[opacity,background-color,color,border-color] duration-300 outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring tiny:bottom-1.5 tiny:size-14", bright ? "border-marigold bg-marigold text-[#2a1140]" : "border-white/38 bg-[rgb(23_10_38/0.72)] text-white hover:border-white hover:bg-[rgb(23_10_38/0.9)]", s === "L" ? "left-4 sm:left-5 tiny:left-1.5" : "right-4 sm:right-5 tiny:right-1.5", end && "opacity-35")}>
                       {s === "L" ? <ChevronLeft className="size-9" aria-hidden="true" /> : <ChevronRight className="size-9" aria-hidden="true" />}
                     </button>
                   );
@@ -704,7 +745,7 @@ export function Play() {
         )}
 
         {stage === "result" && session && (
-          <Result key={session.sessionId} session={session} comfort={comfort} step={step} lang={lang} known={family.page?.patient.name} calm={calm} onAgain={due ? home : checking ? practise : begin} checkBefore={lastCheck} older={older} due={due} onTried={tried} onSee={seeAgain}
+          <Result key={session.sessionId} session={session} comfort={comfort} step={step} lang={lang} known={family.page?.patient.name} saved={family.page?.sessions} calm={calm} onAgain={due ? home : checking ? practise : begin} checkBefore={lastCheck} older={older} due={due} onTried={tried} onSee={seeAgain}
             things={!checking && <TableDock title={t.onTable} value={kept.theme} onChange={(theme) => change({ theme })} className="items-start bg-transparent p-0 shadow-none" />}
             table={simple ? null : tablePicture} replay={drawing ? undefined : search.replay} missed={found < whole}
             note={set.neglect !== "off" && (

@@ -1,5 +1,5 @@
 ---
-tab: "Worn out from caring for someone with neglect"
+tab: "Worn out from caring for someone after a stroke"
 menu: You, who looks after them
 group: you
 order: 1

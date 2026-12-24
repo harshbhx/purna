@@ -1,8 +1,8 @@
 // The way through a sitting in the headset: every screen, and what leads on from it.
 import { describe, expect, it } from "vitest";
-import { after, type Screen, type Step } from "@/lib/xr-flow";
+import { after, type Screen, type Sitting, type Step } from "@/lib/xr-flow";
 
-const walk = (from: Screen, steps: Step[], is = { learn: false, theirs: false }) => steps.reduce<Screen>((s, x) => after(s, x, is), from);
+const walk = (from: Screen, steps: Step[], is: Sitting = { learn: false, theirs: false }) => steps.reduce<Screen>((s, x) => after(s, x, is), from);
 
 describe("a sitting", () => {
   it("goes from the table to the flower without leaving the headset", () => {
@@ -15,6 +15,14 @@ describe("a sitting", () => {
     expect(walk("choose", ["start"], { learn: true, theirs: false })).toBe("learn");
     expect(walk("learn", ["ok"])).toBe("round");
     expect(walk("flower", ["again"])).toBe("round");
+  });
+  it("the very first time it goes from the table straight to trying it, and the things to choose from come after that round", () => {
+    const first = { learn: true, theirs: false, first: true };
+    expect(walk("place", ["set"], first)).toBe("learn");
+    expect(walk("place", ["set", "ok", "over", "fine"], first)).toBe("flower");
+    expect(walk("flower", ["again"], { ...first, learn: false })).toBe("choose");
+    expect(walk("learn", ["move", "set"], first), "a table that was set down in the wrong place").toBe("learn");
+    expect(walk("place", ["set"], { ...first, trying: true }), "but a test of the headset stays a test").toBe("see");
   });
   it("another round follows at once, but after the therapist's round there's something to choose", () => {
     expect(walk("flower", ["again"], { learn: false, theirs: false })).toBe("round");
@@ -34,7 +42,7 @@ describe("a sitting", () => {
     expect(walk("paused", ["move", "set"], mid), "the round is still waiting").toBe("paused");
     expect(walk("paused", ["move", "set", "on"], mid)).toBe("round");
     expect(walk("paused", ["move", "finish"], mid), "somebody who watches along ends it meanwhile").toBe("feel");
-    for (const s of ["round", "learn", "feel", "flower", "dizzy", "done"] as Screen[]) expect(after(s, "move", mid), s).toBe(s);
+    for (const s of ["round", "feel", "flower", "dizzy", "done"] as Screen[]) expect(after(s, "move", mid), s).toBe(s);
     expect(after("place", "finish", { learn: false, theirs: false })).toBe("place");
   });
   it("whoever changes their mind before the first round can stop there too", () => {

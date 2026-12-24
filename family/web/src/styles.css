@@ -113,8 +113,8 @@
   --danger-bg: #4a1628;
   --shade: rgb(0 0 0 / 0.5);
   --edge: var(--border);
-  --petal-bg: #3a2413;
-  --petal-line: #6a4413;
+  --petal-bg: #44243b;
+  --petal-line: #6f4657;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -142,8 +142,8 @@
     --danger-bg: #4a1628;
     --shade: rgb(0 0 0 / 0.5);
     --edge: var(--border);
-    --petal-bg: #3a2413;
-    --petal-line: #6a4413;
+    --petal-bg: #44243b;
+    --petal-line: #6f4657;
   }
 }
 
@@ -319,10 +319,10 @@
 .seg { display: inline-flex; flex-wrap: wrap; gap: 2px; border-radius: 26px; padding: 4px; background: var(--muted); width: fit-content; }
 .seg label { position: relative; cursor: pointer; }
 .seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.seg span { display: flex; align-items: center; min-height: 36px; padding: 4px 16px; border-radius: 22px; font-size: 16px; line-height: 1.25; color: var(--foreground); }
+.seg span { display: flex; align-items: center; min-height: 44px; padding: 4px 17px; border-radius: 22px; font-size: 16px; line-height: 1.25; color: var(--foreground); }
 .seg input:checked + span { background: var(--primary); color: var(--primary-foreground); font-weight: 600; }
 .seg input:focus-visible + span { outline: 3px solid var(--ring); outline-offset: 2px; }
-.seg-big span { min-height: 44px; padding: 6px 20px; font-size: 17px; }
+.seg-big span { min-height: 48px; padding: 6px 20px; font-size: 17px; }
 
 /* /play. Before a round, a shade keeps the words readable: beside the lamps on a wide screen, above them on a tall one,
    where it's as tall as the words are, in any language. */
@@ -488,6 +488,11 @@ a:hover > .logo .mark-lit { animation: mark-lights 640ms ease-out both; animatio
 
 /* ---------- Reading: the guides (/guides) and the help pages (/docs). components/reading ---------- */
 .reading { max-width: 38em; font-size: 18.5px; line-height: 1.62; }
+/* What's being read aloud has a bright line down its left side (components/reading/listen.tsx): somewhere to start from, for a
+   reader who misses the beginnings of lines. */
+:is([data-aloud]:not(tr), tr[data-aloud] > :first-child) { position: relative; }
+:is([data-aloud]:not(tr), tr[data-aloud] > :first-child)::after { content: ""; position: absolute; top: .1em; bottom: .1em; left: -14px; width: 6px; border-radius: 3px; background: var(--marigold); }
+@media (min-width: 768px) { :is([data-aloud]:not(tr), tr[data-aloud] > :first-child)::after { left: -24px; } }
 .reading-large { max-width: 36em; font-size: 20px; line-height: 1.6; }
 .reading > *, .reading-box > div > * { margin: 0; }
 .reading > * + *, .reading-box > div > * + * { margin-top: 1.05em; }
@@ -549,8 +554,9 @@ a:hover > .logo .mark-lit { animation: mark-lights 640ms ease-out both; animatio
   .reading tr { padding: 18px 0; border-top: 2px solid var(--border); }
   .reading tbody :is(th, td) { padding: 0; border: 0; }
   .reading tbody th { font-size: 1.06em; line-height: 1.35; }
-  .reading td { margin-top: 8px; }
-  .reading td[data-h]::before { content: attr(data-h); display: block; color: var(--muted-foreground); font-size: 15.5px; font-weight: 600; line-height: 1.35; }
+  .reading td { margin-top: 5px; }
+  /* The column's name runs on into the cell, as somebody would say it: "Until: the tab is closed". */
+  .reading td[data-h]::before { content: attr(data-h) ": "; font-weight: 600; }
 }
 @media (min-width: 768px) {
   .reading-box { gap: 22px; border-radius: 32px; padding: 32px 36px; }

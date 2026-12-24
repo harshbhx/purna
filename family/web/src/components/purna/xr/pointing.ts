@@ -69,8 +69,13 @@ export function listen(renderer: WebGLRenderer): Input[] {
   });
 }
 
+/** A hand with nothing in it, that points by itself. Its joints don't tell: some controllers have them too, worked out from where the
+ *  fingers lie (Steam Frame, Index), and a hand has none where nobody allowed the headset to follow it. Its name does: every hand's
+ *  list of names has "generic-hand-select" on it (W3C, WebXR Hand Input). So has the pinch that comes with somebody's eyes, and that
+ *  isn't a hand lying anywhere. */
+const bare = (s: XRInputSource | null): boolean => s?.targetRayMode === "tracked-pointer" && (s.profiles?.length ? s.profiles.some((p) => p.includes("hand")) : !!s.hand);
 /** How something was pressed, in a few words. */
-const wayOf = (s: XRInputSource | null): string => (!s ? "" : s.targetRayMode === "transient-pointer" ? "eyes and a pinch" : s.targetRayMode === "screen" ? "a tap" : s.targetRayMode === "gaze" ? "the head and a press" : s.hand ? "a hand" : "a controller");
+const wayOf = (s: XRInputSource | null): string => (!s ? "" : s.targetRayMode === "transient-pointer" ? "eyes and a pinch" : s.targetRayMode === "screen" ? "a tap" : s.targetRayMode === "gaze" ? "the head and a press" : bare(s) ? "a hand" : "a controller");
 
 export class Pointing {
   /** It follows the eyes (Vision Pro): what someone looks at when they pinch is what they mean, and the browser says what
@@ -108,7 +113,7 @@ export class Pointing {
         if (p.source?.targetRayMode === "transient-pointer") this.eyes = true;
         p.up = false;
         p.lost = true;
-        if (p.source?.hand && p.source.handedness === this.left.hand && performance.now() / 1000 - this.left.at < BACK_S) this.worker = p;
+        if (bare(p.source) && p.source!.handedness === this.left.hand && performance.now() / 1000 - this.left.at < BACK_S) this.worker = p;
       });
       space.addEventListener("disconnected", (ev) => {
         p.down = false;
@@ -143,10 +148,10 @@ export class Pointing {
   private here(p: Pointer): boolean { return !!p.source && p.space.visible && this.mine(p); }
   private mine(p: Pointer): boolean { const h = handOf(p.source?.handedness); return !this.only || !h || h === this.only; }
   /** Whether it may press, and so points at things: the hand at work, or one that has been lifted since it lay down. */
-  private may(p: Pointer): boolean { return !p.source?.hand || this.easy || p === this.worker || p.up; }
+  private may(p: Pointer): boolean { return !bare(p.source) || this.easy || p === this.worker || p.up; }
   /** Whether a pinch of it is meant (LIFT_CM). */
   private meant(p: Pointer, t: number): boolean {
-    if (this.may(p) && (!this.round || !p.source?.hand || p === this.worker || t - p.moved < MEANT_S)) return true;
+    if (this.may(p) && (!this.round || !bare(p.source) || p === this.worker || t - p.moved < MEANT_S)) return true;
     const again = !this.round && t - p.tried < AGAIN_S;
     p.tried = t;
     return again;
@@ -165,7 +170,7 @@ export class Pointing {
    *  what's there while nothing has. */
   get trigger(): boolean {
     const held = (p: Pointer) => this.here(p) && p.source!.targetRayMode === "tracked-pointer", p = this.last && this.here(this.last) ? this.last : this.pointers.find(held);
-    return !!p && held(p) && !p.source!.hand;
+    return !!p && held(p) && !bare(p.source);
   }
 
   private begin(p: Pointer) {
@@ -181,7 +186,7 @@ export class Pointing {
     this.aim.down(p.began.id);
   }
   private act(p: Pointer) {
-    if (p.source?.hand && !p.down) return;                                 // that pinch wasn't meant
+    if (bare(p.source) && !p.down) return;                                 // that pinch wasn't meant
     if (this.here(p)) this.look(p, p.hit); else if (p.began.id) Object.assign(p.hit, p.began); else return;   // lost from sight in the middle of a pinch
     // A button can be let go of by moving well away from it first. A thing on the table can't: the pinch was the answer.
     const it = p.began.id ? (p.began.button && p.hit.id !== p.began.id ? null : p.began) : p.hit;
@@ -216,7 +221,7 @@ export class Pointing {
     for (let i = 0; i < this.pointers.length; i++) {
       const p = this.pointers[i], ring = this.rings[i];
       const ray = !!p.source && p.source.targetRayMode === "tracked-pointer";
-      if (!this.here(p) || (this.eyes && p.source!.hand) || !this.may(p)) { if (p.source) this.touch(p); this.rays.setMatrixAt(i, this.none); ring.alpha(0); continue; }
+      if (!this.here(p) || (this.eyes && bare(p.source)) || !this.may(p)) { if (p.source) this.touch(p); this.rays.setMatrixAt(i, this.none); ring.alpha(0); continue; }
       if (round && ray && !p.down && (p.rests || (at && at !== p))) { this.touch(p); this.rays.setMatrixAt(i, this.none); ring.alpha(0); continue; }
       this.look(p, p.hit);
       if (p.hit.id) this.on.add(p.hit.id);

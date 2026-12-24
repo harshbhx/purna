@@ -1,5 +1,5 @@
 ---
-tab: "Exercises for left neglect at home: three to try"
+tab: "Left neglect exercises at home: three to try"
 menu: Exercises at home
 group: home
 order: 5
@@ -13,7 +13,7 @@ keywords: exercise exercises activities worksheets left side neglect home therap
 ---
 # Exercises for left neglect you can do at home
 
-Look for things on a table, begin every search at a bright line on the left, and turn small jobs into practice, like laying the table. It may make people better at looking. Whether it changes daily life, nobody knows yet. Ask their therapist first, keep it to a few minutes, and stop while it's going well.
+Look for things on a table, begin every search at a bright line on the left, and turn small jobs into practice, like laying the table. It may make people better at looking. Whether it changes daily life, nobody knows yet. Ask their therapist first, keep it to about ten minutes, and stop while it's going well.
 
 If it's the right side they miss, do all of this the other way round.
 
@@ -27,7 +27,7 @@ If it's the right side they miss, do all of this the other way round.
 | Everyday tasks | Dressing, eating, washing, with the left side in mind | NICE suggests it: practise what matters to the person |
 | Picking up a rod by its middle | They lift it, see it tip, and try again | [In a British trial](https://discovery.dundee.ac.uk/en/publications/efficacy-of-home-based-visuomotor-feedback-training-in-stroke-pat/) two weeks of it, mostly at home, helped on tests and in everyday things. Twenty people took part |
 | Moving the left arm | Reaching to the left with it, if it moves | [Canada's guideline](https://www.strokebestpractices.ca/recommendations/stroke-rehabilitation-delivery/8-visual-and-visual-perceptual-impairment) says it may be tried. The trials are small |
-| Music from the left | Music that seems to travel from right to left | [In small Swiss studies](https://boris.unibe.ch/164830) people looked further to the left, for up to three hours |
+| Music from the left | Music that seems to travel from right to left | [In two small Swiss studies](https://boris.unibe.ch/164830) people searched better, in one of them for up to three hours |
 | Turning the body | Turning the trunk to the left, an hour a day | In [a trial with 60 people](https://research.polyu.edu.hk/en/publications/the-effect-of-voluntary-trunk-rotation-and-half-field-eye-patchin/) it did no better than ordinary training |
 
 ## So does any of it help?

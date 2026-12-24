@@ -6,9 +6,9 @@ export const es: SiteText = {
   lang: { button: "Idioma", h: "Leer Purna en", note: "Purna se escribe primero en inglés. Los demás idiomas son traducciones.", ask: "Pídenos otro idioma" },
   hero: {
     lines: ["Dejó medio plato.", "Le giras el plato y se come el resto.", "No puedes girarle el mundo entero.", "Práctica para el lado que se le escapa."],
-    sub: "Tras un ictus o derrame cerebral, un lado del mundo puede desaparecer.", is: "Purna es práctica para ese lado.",
+    sub: "Tras un ictus o derrame cerebral, un lado del mundo puede desaparecer.", is: "Purna es práctica para mirar hacia ese lado.",
     homeSub: "La puerta, sus pastillas, tú: todo está en el lado que se le escapa.",
-    ready: "Unos minutos al día, en el teléfono, la tableta o el portátil que ya tienes. Gratis.",
+    ready: "Unos diez minutos, la mayoría de los días, en el teléfono, la tableta o el portátil que ya tienes. Gratis.",
     honest: "Una herramienta de práctica, no un dispositivo médico. Primera prueba piloto en preparación.",
     turn: "Girar el plato", start: "Empezar", startXr: "Empezar en este visor", therapist: "Soy terapeuta",
     picture: "Un plato de comida visto desde arriba. Se ha comido la mitad derecha, justo hasta el centro. El arroz, los guisantes y las zanahorias de la mitad izquierda siguen sin tocar.",
@@ -144,7 +144,7 @@ export const es: SiteText = {
   },
   families: {
     h: "No te está dejando de lado.",
-    lede: "Cuando alguien deja de notar un lado después de un ictus o derrame cerebral, quienes están más cerca lo ven primero, y nadie les dice cómo se llama. Aquí tienes lo que ayuda en casa desde hoy, y cómo practicar a su lado.",
+    lede: "Cuando alguien deja de notar un lado después de un ictus o derrame cerebral, quienes están más cerca lo ven primero, y nadie les dice cómo se llama. Se llama negligencia espacial, o heminegligencia. Aquí tienes lo que ayuda en casa desde hoy, y cómo practicar a su lado.",
     start: "Empezar una ronda a su lado", example: "Ver una página de ejemplo",
     helpH: "Lo que ayuda desde hoy", helpB: "De la guía para familias de Kessler Foundation, con nuestras palabras.", helpSource: "Leer la guía (en inglés)",
     help: [
@@ -157,8 +157,6 @@ export const es: SiteText = {
     ],
     seeH: "Después de cada ronda, sabes cómo fue", seeB: "Una flor y una frase. Sin gráficos que leer, salvo que los quieras.",
     see: [
-      { t: "Izquierda y derecha, una junto a otra", b: "Ves qué encontró en cada lado y qué se le escapó." },
-      { t: "Las semanas en una línea", b: "Una línea sencilla muestra cómo va ese lado con el tiempo." },
       { t: "Lo que tú notas también cuenta", b: "Comida que se queda en un lado, una manga sin poner, un té que se enfrió. Toca lo que has notado hoy, y quedará junto a las rondas." },
       { t: "Un enlace para su terapeuta", b: "Lo ve todo sin crear una cuenta. Puedes desactivar el enlace cuando quieras." },
       { t: "Toda la familia puede verlo", b: "Hermanos, hermanas e hijos se unen con un solo enlace de invitación. Y quien está lejos puede seguir una ronda en directo." },

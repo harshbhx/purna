@@ -12,11 +12,13 @@
 
 </div>
 
-After a stroke, many people stop noticing one side of the world, usually the left. They leave half the plate, miss the first words of every line, catch a shoulder on the door, and most of the time they don't know it. Doctors call it **spatial neglect**. It follows about 4 in 10 strokes on the right side of the brain.
+**After a stroke, many people stop noticing one side of the world. Purna lets them practise looking there, free, on any phone.**
+
+It's usually the left. They leave half the plate, miss the first words of every line, catch a shoulder on the door, and most of the time they don't know it. It isn't paralysis and it isn't their eyes: their attention doesn't go there. Doctors call it **spatial neglect**. It follows about 4 in 10 strokes on the right side of the brain.
 
 <img src="docs/img/readme/home.webp" width="100%" alt="A whole home seen from above, with two people at a marigold table on a violet rug. The right half is in daylight. The left half, with the bedroom, the bathroom and the garden, is dark. On the dark: You can't turn the whole world round. The door, his pills, you: all on the side he misses.">
 
-Therapists practise it with paper: find every target on the sheet. **Purna** puts that search on a table, on the phone or laptop a family already has. It takes a few minutes, it's free, and the family and the therapist can both see how the search went. *Purna*, पूर्ण, means whole.
+Therapists practise it with paper: find every target on the sheet. **Purna** puts that search on a table, on the phone or laptop a family already has. A round takes a couple of minutes, and the family and the therapist can both see how the search went. *Purna*, पूर्ण, means whole.
 
 > [!IMPORTANT]
 > Purna is a practice tool, not a medical device. It doesn't diagnose or treat anything. It's been tested so far only with simulated players, and the [first pilot](https://purna.byharsh.cv/pilot) with people who have neglect is in preparation. Read the **[safety page](https://purna.byharsh.cv/docs/safety)** first. If you think someone is having a stroke, call your local emergency number now.
@@ -103,7 +105,7 @@ They're scripts, so this shows that the arithmetic tells ways of searching apart
 
 We wrote to **200** researchers and clinicians in **26** countries and regions and asked what was wrong with Purna. **29** wrote back, and it changed **19** times because of them: [what they said, and what changed](docs/13-FEEDBACK.md). They gave feedback on a design. That isn't an endorsement, and we name people only with their written permission.
 
-Every choice also traces to published work: [40 findings, with their sources](docs/10-RESEARCH.md).
+Most choices also trace to published work: [more than 40 findings, with their sources](docs/10-RESEARCH.md).
 
 <br clear="right">
 

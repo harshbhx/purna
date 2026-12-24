@@ -4,6 +4,7 @@
 import pages from "virtual:purna/pages";
 import { ChevronDown, Search } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
+import { Listen } from "@/components/reading/listen";
 import { Prose, Words } from "@/components/reading/prose";
 import { OnThisPage, PageActions, Trail } from "@/components/reading/parts";
 import { HelpSearch, SearchDialog, useSlash } from "@/components/reading/search";
@@ -41,7 +42,7 @@ export function Docs() {
             <h1 id="page-h" className="display m-0 text-[clamp(46px,7.4vw,108px)] text-balance">How can we help?</h1>
             <div id="help-search" className="mt-9 w-full max-w-[780px] text-left md:mt-11"><HelpSearch floating /></div>
             <ul aria-label="Asked most" className="m-0 mt-5 flex max-w-[1000px] list-none flex-wrap justify-center gap-2.5 p-0">
-              {OFTEN.map(([id, w]) => <li key={id}><a href={id === "privacy" ? "/docs/privacy#delete-everything" : page(id).path} className="inline-flex min-h-11 items-center rounded-full bg-[#2a1140]/9 px-5 py-2 text-[17px] text-foreground no-underline transition-colors hover:bg-[#2a1140]/17">{w}</a></li>)}
+              {OFTEN.map(([id, w]) => <li key={id}><a href={id === "privacy" ? "/docs/privacy#delete-everything" : page(id).path} className="inline-flex min-h-12 items-center rounded-full bg-[#2a1140]/9 px-5 py-2 text-[17px] text-foreground no-underline transition-colors hover:bg-[#2a1140]/17">{w}</a></li>)}
             </ul>
           </div>
         </div>
@@ -50,8 +51,8 @@ export function Docs() {
         {HELP_GROUPS.map((g) => {
           const big = g.id === "families" || g.id === "therapists", also = ALSO[g.id];
           return (
-            <section key={g.id} aria-labelledby={`${g.id}-h`} className={cn("panel flex flex-col p-7 md:p-10", DOOR[g.id])}>
-              <h2 id={`${g.id}-h`} className={cn("display m-0", big ? "text-[clamp(38px,4.4vw,64px)]" : "text-[clamp(31px,2.9vw,42px)]")}>{g.title}</h2>
+            <section key={g.id} aria-labelledby={`${g.id}-h`} className={cn("panel flex flex-col p-7 md:p-10 tiny:p-4", DOOR[g.id])}>
+              <h2 id={`${g.id}-h`} className={cn("display m-0", big ? "text-[clamp(38px,4.4vw,64px)] tiny:text-[28px]" : "text-[clamp(31px,2.9vw,42px)] tiny:text-[28px]")}>{g.title}</h2>
               <p className="m-0 mt-3 max-w-[40ch] text-[19px] text-pretty leading-[1.4] text-muted-foreground">{g.line}</p>
               <ul className={cn("m-0 mt-auto list-none p-0 pt-9", big && "md:pt-14", g.id === "families" && "grid gap-x-12 sm:grid-cols-2")}>
                 {[...inGroup(g.id).map((p): [string, string] => [p.path, p.menu]), ...(also ? [also] : [])].map(([href, w]) => (
@@ -98,7 +99,7 @@ function Menu({ now, group, all = false }: { now: string; group: string; all?: b
     <nav aria-label="Help pages" className="flex flex-col gap-1">
       {HELP_GROUPS.map((g) => (
         <details key={g.id} open={all || g.id === group} className="group/shelf">
-          <summary className="-mx-3.5 flex min-h-11 cursor-pointer list-none items-center justify-between rounded-xl px-3.5 text-[17px] font-semibold outline-none hover:bg-muted focus-visible:outline-3 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">{g.title}<ChevronDown aria-hidden="true" className="size-4.5 text-muted-foreground transition-transform group-open/shelf:rotate-180" /></summary>
+          <summary className="-mx-3.5 flex min-h-12 cursor-pointer list-none items-center justify-between rounded-xl px-3.5 text-[17px] font-semibold outline-none hover:bg-muted focus-visible:outline-3 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">{g.title}<ChevronDown aria-hidden="true" className="size-4.5 text-muted-foreground transition-transform group-open/shelf:rotate-180" /></summary>
           <ul className="m-0 list-none p-0 pt-0.5 pb-4">
             {inGroup(g.id).map((p) => (
               <li key={p.id}><a href={p.path} aria-current={p.id === now ? "page" : undefined} className={cn("-mx-3.5 block rounded-xl px-3.5 py-[7px] text-[17px] leading-snug text-foreground no-underline hover:bg-muted", p.id === now ? "bg-petal font-semibold hover:bg-petal" : "text-muted-foreground")}>{p.menu}</a></li>
@@ -145,7 +146,8 @@ export function DocPage({ page: p, glossary }: { page: Page; glossary?: Glossary
           <Trail to="/docs" name="Help" group={HELP_GROUPS.find((g) => g.id === p.group)!.title} />
           <h1 id="page-h" className="display m-0 mt-4 max-w-[16ch] text-[clamp(41px,4.9vw,68px)] leading-[1] text-balance print:mt-0 print:text-[25pt]">{p.title}</h1>
           <p className="m-0 mt-6 max-w-[703px] text-[20px] leading-[1.45] text-pretty text-muted-foreground md:text-[22px] print:mt-3 print:max-w-none print:text-[12.5pt] print:text-black"><Words of={p.lede} /></p>
-          <p className="m-0 mt-5 text-[16px] text-muted-foreground print:mt-2 print:text-[9pt]">Last reviewed {longDate(p.reviewed)}. {p.minutes} minute read.</p>
+          <p data-quiet="" className="m-0 mt-5 text-[16px] text-muted-foreground print:mt-2 print:text-[9pt]">Last reviewed {longDate(p.reviewed)}. {p.minutes} minute read.</p>
+          <div className="no-print mt-5 empty:hidden"><Listen of="#doc-body" /></div>
           {p.group === "families" && <Emergency className="mt-8 max-w-[703px]" />}
           {p.summary.length > 0 && (
             <section aria-labelledby="short-h" className="on-petal mt-9 max-w-[703px] rounded-3xl p-6 md:rounded-[32px] md:p-9 print:mt-4 print:max-w-none print:p-0">
@@ -171,7 +173,7 @@ export function DocPage({ page: p, glossary }: { page: Page; glossary?: Glossary
             </div>
           )}
           {p.sources.length > 0 && (
-            <section aria-labelledby="sources-h" className="mt-14 max-w-[703px] border-t-2 border-border pt-8 print:mt-6 print:max-w-none print:border-t print:pt-4">
+            <section data-quiet="" aria-labelledby="sources-h" className="mt-14 max-w-[703px] border-t-2 border-border pt-8 print:mt-6 print:max-w-none print:border-t print:pt-4">
               <h2 id="sources-h" className="display m-0 text-[25px] print:text-[13pt]">Sources</h2>
               <div className="reading-sources mt-4 print:mt-2"><Prose blocks={p.sources} className="!text-[17px] print:!text-[9pt]" /></div>
             </section>

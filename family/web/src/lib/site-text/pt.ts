@@ -6,9 +6,9 @@ export const pt: SiteText = {
   lang: { button: "Idioma", h: "Ler o Purna em", note: "O Purna é escrito primeiro em inglês. Os outros idiomas são traduções.", ask: "Peça outro idioma" },
   hero: {
     lines: ["Ele deixou meio prato.", "Gire o prato, e ele come o resto.", "Não dá para girar o mundo inteiro.", "Prática para o lado que escapa."],
-    sub: "Depois de um AVC, ou derrame, um lado do mundo pode sumir.", is: "Purna é prática para esse lado.",
+    sub: "Depois de um AVC, ou derrame, um lado do mundo pode sumir.", is: "Purna é prática para olhar para esse lado.",
     homeSub: "A porta, os remédios, você: está tudo do lado que escapa.",
-    ready: "Alguns minutos por dia, no celular, tablet ou notebook que você já tem. De graça.",
+    ready: "Uns dez minutos, na maioria dos dias, no celular, tablet ou notebook que você já tem. De graça.",
     honest: "Uma ferramenta de prática, não um dispositivo médico. Primeiro teste piloto em preparação.",
     turn: "Girar o prato", start: "Começar", startXr: "Começar neste headset", therapist: "Sou terapeuta",
     picture: "Um prato de comida visto de cima. A metade direita já foi comida, certinho até o meio. O arroz, as ervilhas e as cenouras da metade esquerda continuam intactos.",
@@ -144,7 +144,7 @@ export const pt: SiteText = {
   },
   families: {
     h: "Ninguém deixou você de lado.",
-    lede: "Quando alguém deixa de notar um lado depois de um AVC, quem está mais perto percebe primeiro, e ninguém conta como isso se chama. Aqui está o que ajuda em casa hoje, e como praticar juntos.",
+    lede: "Quando alguém deixa de notar um lado depois de um AVC, quem está mais perto percebe primeiro, e ninguém conta como isso se chama. O nome é negligência espacial, ou heminegligência. Aqui está o que ajuda em casa hoje, e como praticar juntos.",
     start: "Começar uma rodada juntos", example: "Ver uma página de exemplo",
     helpH: "O que ajuda hoje", helpB: "Do guia para famílias da Kessler Foundation, com as nossas palavras.", helpSource: "Ler o guia (em inglês)",
     help: [
@@ -157,8 +157,6 @@ export const pt: SiteText = {
     ],
     seeH: "Depois de cada rodada, você sabe como foi", seeB: "Uma flor e uma frase. Sem gráficos para ler, a não ser que você queira.",
     see: [
-      { t: "Esquerda e direita, lado a lado", b: "Veja o que foi encontrado de cada lado e o que escapou." },
-      { t: "As semanas numa linha", b: "Uma linha simples mostra como aquele lado vai com o tempo." },
       { t: "O que você nota também conta", b: "Comida deixada de um lado, uma manga esquecida, um chá que esfriou. Toque no que você notou hoje, e isso fica junto das rodadas." },
       { t: "Um link para o terapeuta", b: "Dá para ver tudo sem criar conta. Você pode desativar o link quando quiser." },
       { t: "A família toda pode ver", b: "Irmãos, irmãs e filhos entram com um só link de convite. E quem está longe pode acompanhar uma rodada ao vivo." },

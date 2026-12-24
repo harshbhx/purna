@@ -13,12 +13,14 @@ import { XR } from "./xr-text";
 /** How many whole ones can stand on one side of the table, at any level. */
 const SIDES = [...new Set(Object.values(PRESETS).map((p) => p.near / 2))].sort((a, b) => a - b);
 
-/** What a round came to, as it's said aloud: one side, then the other. */
+/** What a round came to, as it's said aloud: one side, then the other. Where nothing was found comes last. */
 export function resultAloud(t: PlayText, s: SessionJson): string[] {
   const n = s.near, found = n.leftHits + n.rightHits;
   if (found === n.leftTotal + n.rightTotal) return [t.all];
   if (!found) return [t.none];
-  return s.settings.feedback === "simple" ? [t.well] : [t.heard("L", n.leftHits, n.leftTotal), t.heard("R", n.rightHits, n.rightTotal)];
+  if (s.settings.feedback === "simple") return [t.well];
+  const left = t.heard("L", n.leftHits, n.leftTotal), right = t.heard("R", n.rightHits, n.rightTotal);
+  return n.leftHits ? [left, right] : [right, left];
 }
 /** How it felt: the question, then the three answers. */
 export const feelAloud = (t: PlayText, good = t.fine): string[] => [t.feelH, good, t.tired, t.dizzy];

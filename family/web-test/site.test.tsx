@@ -213,7 +213,12 @@ describe("The other public pages", () => {
     const days = UPDATES.map((u) => u.day);
     expect(days).toEqual([...days].sort().reverse());
     show(<Updates />);
-    for (const u of UPDATES) expect(screen.getByRole("heading", { level: 2, name: u.title })).toBeTruthy();
+    // The newest stands open; each day after it is said once, with its entries folded under it.
+    const [now, ...before] = UPDATES, folds = document.querySelectorAll("details");
+    expect(screen.getByRole("heading", { level: 2, name: now.title })).toBeTruthy();
+    expect([...folds].map((d) => d.querySelector("h3")!.textContent)).toEqual(before.map((u) => u.title));
+    expect(document.querySelectorAll("main time")).toHaveLength(1 + new Set(before.map((u) => u.day)).size);
+    folds.forEach((d) => { d.open = true; });
     for (const { link } of UPDATES) if (link) expect(screen.getAllByRole("link", { name: link.words }).map((a) => a.getAttribute("href"))).toContain(link.href);
   });
 

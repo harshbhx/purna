@@ -1,10 +1,13 @@
 // For the wife, the daughter, the brother. What to do today first, what Purna gives them second.
 import type { ReactNode } from "react";
 import { Device } from "@/components/site/device";
-import { H2, Lede, PageHead, Panel, Section, Still } from "@/components/site/parts";
+import { Chair, Clock, TIPS } from "@/components/family/drawn";
+import { Cut } from "@/components/site/cut";
+import { H2, H3, Lede, PageHead, Panel, Section, Still } from "@/components/site/parts";
 import { SiteFrame, useSite } from "@/components/site/site";
 import { Button } from "@/components/ui/button";
 import { KESSLER } from "@/lib/facts";
+import { cn } from "@/lib/utils";
 
 export function Families() {
   const { t } = useSite(), f = t.families;
@@ -15,28 +18,21 @@ export function Families() {
         <Button asChild size="xl"><a href="/play">{f.start}</a></Button>
         <Button asChild size="xl" variant="outline"><a href="/family#example">{f.example}</a></Button>
       </PageHead>
-      <Panel on="petal" id="today" labelledBy="help-h">
-        <H2 id="help-h">{f.helpH}</H2>
-        <p className="m-0 mt-4 text-[19px] text-muted-foreground">{f.helpB} <a href={KESSLER} className="whitespace-nowrap">{f.helpSource}</a></p>
-        <ul className="m-0 mt-12 grid list-none gap-x-14 gap-y-10 p-0 md:grid-cols-2 lg:grid-cols-3">
-          {f.help.map((x) => (
-            <li key={x.t} className="border-t-[3px] border-marigold pt-5">
-              <h3 className="display m-0 max-w-[18ch] text-[27px] leading-[1.12]">{x.t}</h3>
-              <p className="m-0 mt-2.5 max-w-[38ch] text-[19px] text-muted-foreground">{x.b}</p>
-            </li>
-          ))}
-        </ul>
-      </Panel>
+      <section id="today" aria-labelledby="help-h" className="scroll-mt-24">
+        <div className="wrap grid items-end gap-x-16 gap-y-3 pb-9 md:pb-12 lg:grid-cols-[1fr_auto]">
+          <H2 id="help-h">{f.helpH}</H2>
+          <p className="m-0 max-w-[34ch] text-[18px] text-pretty text-muted-foreground lg:pb-1.5">{f.helpB} <a href={KESSLER} className="whitespace-nowrap">{f.helpSource}</a></p>
+        </div>
+        <TwoSides tips={f.help} />
+      </section>
       <Section labelledBy="see-h">
-        <div className="grid items-center gap-x-20 gap-y-14 lg:grid-cols-[1.5fr_1fr]">
-          <div>
-            <H2 id="see-h">{f.seeH}</H2>
-            <Lede className="mt-5">{f.seeB}</Lede>
-            <dl className="m-0 mt-11 grid gap-x-12 gap-y-9 sm:grid-cols-2">
-              {f.see.map((x) => <div key={x.t}><dt className="text-[21px] font-semibold">{x.t}</dt><dd className="m-0 mt-1.5 max-w-[36ch] text-[18px] text-muted-foreground">{x.b}</dd></div>)}
-            </dl>
-          </div>
-          <Device kind="phone" src="family" alt={t.show.family.alt} className="mx-auto w-[270px] md:w-[320px]" />
+        <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-x-20 gap-y-11 lg:grid-cols-[1.3fr_1fr] lg:grid-rows-[auto_1fr]">
+          <div className="lg:self-end"><H2 id="see-h">{f.seeH}</H2><Lede className="mt-5">{f.seeB}</Lede></div>
+          {/* On a phone the flower comes first and its explanation after. */}
+          <Device kind="phone" src="family" alt={t.show.family.alt} className="mx-auto w-[250px] md:w-[320px] lg:col-start-2 lg:row-span-2 lg:row-start-1" />
+          <dl className="m-0 grid gap-x-12 gap-y-7 sm:grid-cols-2 lg:self-start">
+            {f.see.map((x) => <div key={x.t}><dt className="display text-[24px] leading-[1.14] text-balance">{x.t}</dt><dd className="m-0 mt-2 max-w-[36ch] text-[18px] text-pretty text-muted-foreground">{x.b}</dd></div>)}
+          </dl>
         </div>
       </Section>
       <Panel on="night" id="first" labelledBy="first-h">
@@ -60,13 +56,13 @@ export function Families() {
       <Section labelledBy="print-h">
         <H2 id="print-h">{f.printH}</H2>
         <Lede className="mt-4">{f.printB}</Lede>
-        <div className="mt-12 grid gap-x-12 gap-y-14 lg:grid-cols-3">
-          {[{ ...f.sheets, href: "/paper", file: undefined, art: <PracticeSheet />, wide: "w-[268px]" }, { ...f.card, href: "/print/fridge-card.pdf", file: true, art: <FridgeCard />, wide: "w-[190px]" }, { ...f.line, href: "/print/starting-line.pdf", file: true, art: <StartingLine />, wide: "w-[190px]" }].map((x) => (
-            <div key={x.href} className="grid content-start items-center gap-x-10 gap-y-7 sm:max-lg:grid-cols-[268px_1fr]">
-              <a href={x.href} download={x.file} tabIndex={-1} aria-hidden="true" className="flex max-w-full items-end lg:h-[268px]"><span className={`block max-w-full ${x.wide}`}>{x.art}</span></a>
+        <div className="mt-10 grid gap-x-12 gap-y-12 md:mt-12 md:gap-y-14 lg:grid-cols-3">
+          {[{ ...f.sheets, href: "/paper", file: undefined, art: <PracticeSheet />, wide: "sm:w-[268px]" }, { ...f.card, href: "/print/fridge-card.pdf", file: true, art: <FridgeCard />, wide: "sm:w-[190px]" }, { ...f.line, href: "/print/starting-line.pdf", file: true, art: <StartingLine />, wide: "sm:w-[190px]" }].map((x) => (
+            <div key={x.href} className="grid grid-cols-[96px_1fr] content-start gap-x-6 gap-y-7 sm:grid-cols-[268px_1fr] sm:items-center sm:gap-x-10 lg:grid-cols-1 tiny:grid-cols-[minmax(0,1fr)]">
+              <a href={x.href} download={x.file} tabIndex={-1} aria-hidden="true" className="flex max-w-full items-start max-sm:pt-1 sm:items-end lg:h-[268px]"><span className={`block w-full max-w-full ${x.wide}`}>{x.art}</span></a>
               <div>
-                <h3 className="display m-0 text-[30px]">{x.t}</h3>
-                <p className="m-0 mt-2.5 max-w-[36ch] text-[19px] text-muted-foreground">{x.b}</p>
+                <H3>{x.t}</H3>
+                <p className="m-0 mt-2.5 max-w-[36ch] text-[18px] text-pretty text-muted-foreground md:text-[19px]">{x.b}</p>
                 <Button asChild size="lg" variant="outline" className="mt-5"><a href={x.href} download={x.file}>{x.cta}</a></Button>
               </div>
             </div>
@@ -74,6 +70,32 @@ export function Families() {
         </div>
       </Section>
     </SiteFrame>
+  );
+}
+
+/** The advice as a table with two halves: what goes on the side they miss, in the dark, and what goes on the side they notice.
+ *  The things lie at the outer edges and the words between them. The numbers are the places in `families.help`. */
+const HALVES: { tips: [tip: number, wide: string][]; missed?: boolean }[] = [
+  { missed: true, tips: [[0, "w-[88px] md:w-[140px]"], [1, "w-[88px] md:w-[138px]"], [4, "w-[92px] md:w-[146px]"]] },
+  { tips: [[2, "w-[92px] md:w-[156px]"], [3, "w-[80px] md:w-[124px]"], [5, "w-[92px] md:w-[150px]"]] },
+];
+const Thing = ({ name, className }: { name: (typeof TIPS)[number]; className: string }) => (name === "chair" ? <Chair className={className} /> : name === "clock" ? <Clock className={className} /> : <Cut name={name} sizes="160px" className={className} />);
+function TwoSides({ tips }: { tips: { t: string; b: string }[] }) {
+  return (
+    <div className="px-3 md:px-4">
+      <div className="panel grid lg:grid-cols-2">
+        {HALVES.map(({ missed, tips: here }) => (
+          <ul key={String(missed)} className={cn("m-0 grid list-none gap-10 px-5 py-12 md:gap-14 md:px-10 md:py-20 lg:grid-rows-3 lg:gap-12 lg:px-[clamp(28px,3.6vw,64px)]", missed ? "on-night" : "on-petal")}>
+            {here.map(([i, wide]) => (
+              <li key={i} className={cn("grid grid-cols-[96px_minmax(0,1fr)] items-center gap-x-5 md:grid-cols-[166px_minmax(0,1fr)] md:gap-x-9", !missed && "lg:grid-cols-[minmax(0,1fr)_166px]")}>
+                <span className={cn("grid place-items-center", !missed && "lg:order-2")}><Thing name={TIPS[i]} className={wide} /></span>
+                <div><h3 className="display m-0 text-[clamp(24px,2.3vw,31px)] leading-[1.1] text-balance">{tips[i].t}</h3><p className="m-0 mt-2 max-w-[38ch] text-[18px] leading-[1.5] text-pretty text-muted-foreground md:text-[19px]">{tips[i].b}</p></div>
+              </li>
+            ))}
+          </ul>
+        ))}
+      </div>
+    </div>
   );
 }
 

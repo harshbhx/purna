@@ -12,14 +12,13 @@ import { inWords, MEASURES, NAMES } from "@/components/results/names";
 import { Searched, TableDefs } from "@/components/results/searched";
 import { CAUGHT, Strips } from "@/components/results/strips";
 import { Alarms, AllRuns, CHANGES, Findings, foundIn, runOf, told, Told, ToldKey, type At, type Which } from "@/components/results/wrong";
-import { H2, Lede, PageHead, Panel, Section } from "@/components/site/parts";
+import { H2, H3, Lede, PageHead, Panel, Section } from "@/components/site/parts";
 import { SiteFrame } from "@/components/site/site";
 import { Button } from "@/components/ui/button";
 import { REPO } from "@/lib/facts";
 import { cn } from "@/lib/utils";
 
 const B = ({ children }: { children: ReactNode }) => <b className="font-semibold text-foreground">{children}</b>;
-const H3 = ({ children, className }: { children: ReactNode; className?: string }) => <h3 className={cn("display m-0 max-w-[24ch] text-[clamp(30px,3.6vw,44px)] text-balance", className)}>{children}</h3>;
 /** A number with the dot that stands for it: told "more", or "less". */
 const Mark = ({ k, n }: { k: "m" | "l"; n: number }) => <span className="whitespace-nowrap"><span aria-hidden="true" className={`rw-key rw-key-${k}`} /><B>{n}</B></span>;
 const num = (v: number) => v.toLocaleString("en-GB"), of100 = (v: number) => Math.round(v * 100), span = ([a, b]: Range, times = 1) => `${a * times} to ${b * times}`;
@@ -73,7 +72,7 @@ const Stars = () => <a href="https://research.birmingham.ac.uk/en/publications/s
 
 export function Results() {
   return (
-    <SiteFrame english>
+    <SiteFrame english plain>
       <TableDefs />
       <PageHead h="What the simulated players show" lede={`Tested so far only with simulated players: ${num(DATA.played)} rounds, on the engine everyone uses. They show that the arithmetic works, and what our rules make of it. How people search, only people can show.`}
         picture={<figure className="m-0"><Searched items={DATA.five.items} seen={null} id="bare" label="A table seen from above, with twelve whole clay lamps and twelve broken ones on it. None is lit yet." /><figcaption className="mt-4 text-[17px] text-muted-foreground">The table, before anyone sits down. Twelve of these lamps are whole.</figcaption></figure>}>
@@ -84,7 +83,7 @@ export function Results() {
 
       <section aria-labelledby="short-h" className="wrap pb-16 md:pb-24">
         <div className="grid gap-x-16 gap-y-7 border-t-2 border-border pt-10 lg:grid-cols-[1fr_2fr] lg:pt-12">
-          <div><h2 id="short-h" className="display m-0 text-[clamp(30px,3.6vw,44px)]">In short</h2><p className="m-0 mt-3 text-[18px] text-muted-foreground">All of it simulated.</p></div>
+          <div><h2 id="short-h" className="display m-0 text-[clamp(30px,3.4vw,44px)]">In short</h2><p className="m-0 mt-3 text-[18px] text-muted-foreground">All of it simulated.</p></div>
           <ul className="rr-short">
             <li><a href="#five">Five ways to search one table</a> look different, and you can watch them side by side.</li>
             <li><a href="#measures">No measure catches everyone.</a> The {inWords(MEASURES.length)} of them together do.</li>
@@ -134,7 +133,7 @@ export function Results() {
           <p className="m-0 max-w-[56ch]"><B>No number answers every question.</B> What’s found on the left shows neglect of the left ({apart("left", "left")}), and is blind to somebody who misses the left of each thing ({apart("object", "left")}). Of the nine, only the broken ones with their gap on the left catch that ({apart("object", "gapLeft")}), and they catch nobody else.</p>
           <p className="m-0 max-w-[56ch]"><B>Neglect, or a missing part of the field?</B> Extra time on the left can hardly say ({apart("field", "extra")}). The furthest turn can ({apart("field", "turn")}), but only because we made one player turn further than the other. Whether people do is a question for people.</p>
         </div>
-        <H3 className="mt-20">The milder it is, the harder it gets</H3>
+        <H3 big className="mt-20">The milder it is, the harder it gets</H3>
         <p className="m-0 mt-4 mb-10 max-w-[62ch] text-[19px] text-muted-foreground">The first question again, for players who still look some way past the middle by themselves. When all they miss is the far edge, what’s found on the left in one round is right only {outOf100(mildest.right[0])} times in 100. In a check, with more lamps and no hints, it’s {outOf100(mildest.check)}.</p>
         <Milder />
         <p className="m-0 mt-6 text-[17px] text-muted-foreground">Simulated. About {Math.round(TABLES / 5 / 10) * 10} players in each row, against {num(TABLES)} typical searches.</p>
@@ -154,7 +153,7 @@ export function Results() {
         <div className="mt-20 grid items-start gap-x-16 gap-y-9 lg:grid-cols-[1fr_1.1fr]">
           <Twice />
           <div className="flex max-w-[60ch] flex-col gap-4 text-[19px] text-muted-foreground">
-            <H3 className="text-foreground">A difference of {inWords(middle.needs)} lamps begins to mean something</H3>
+            <H3 big className="text-foreground">A difference of {inWords(middle.needs)} lamps begins to mean something</H3>
             <p className="m-0 mt-1">No two checks come out quite alike. By chance alone, {by(1)} pairs in 100 differ by a lamp or more, and {by(middle.needs)} by {inWords(middle.needs)} or more.</p>
             <p className="m-0">That rests on how much one day differs from another. We let how far they look go up and down by about {WOBBLE} cm, because then two checks differ as much as two Star Cancellation tests do on paper, done twice within an hour by the same people with neglect: up to {STARS.more} stars more or {STARS.fewer} fewer, of {STARS.of} (<Stars />). If days differ by {WOBBLES[0]} cm it takes {inWords(check.again[0].needs)} lamps, and by {WOBBLES[2]} cm, {inWords(check.again[2].needs)}.</p>
             <p className="m-0"><B>Three checks are better than one.</B> When a player really looks 10 cm further, one check before and one after show it {of100(once.noticed[ten])} times in 100. The average of three before and three after shows it {of100(thrice.noticed[ten])} times.</p>
@@ -165,7 +164,7 @@ export function Results() {
       <Panel on="night" id="wrong" labelledBy="wrong-h">
         <H2 id="wrong-h">How often is Purna wrong?</H2>
         <Lede className="mt-6">The family’s page and the therapist’s both say when more is being found on the side they miss, or less. So we simulated {FAMILIES} families in whom nothing changes, let each play {inWords(ROUNDS)} rounds, one a day, and read what they were told.</Lede>
-        <H3 className="mt-14 max-w-[34ch]"><span className="block">{oneIn(wrong("before") / FAMILIES)} was told something changed. </span>Now it’s {oneIn(wrong("now") / FAMILIES)}</H3>
+        <H3 big className="mt-14 max-w-[34ch]"><span className="block">{oneIn(wrong("before") / FAMILIES)} was told something changed. </span>Now it’s {oneIn(wrong("now") / FAMILIES)}</H3>
         <div className="mt-9 grid gap-x-16 gap-y-12 md:grid-cols-2">
           <figure className="m-0"><Alarms rule="before" /><figcaption className="mt-5 text-[18px] leading-[1.55]"><B>Until {CHANGED_ON}.</B> <Mark k="m" n={then.more} /> read “more”, and <Mark k="l" n={then.less} /> read “less”.</figcaption></figure>
           <figure className="m-0"><Alarms rule="now" /><figcaption className="mt-5 text-[18px] leading-[1.55]"><B>Now.</B> <Mark k="m" n={now.more} /> read “more”, and <Mark k="l" n={now.less} /> read “less”.</figcaption></figure>
@@ -177,7 +176,7 @@ export function Results() {
           <p className="m-0 max-w-[58ch]"><B>It still adds up.</B> Whoever looks after every round has more chances to be told wrongly: {ever("now", 0)} in 100 have been by the twelfth round, and {ever("now", 1)} by the {inWords(ROUNDS)}th. By the first rule it was {ever("before", 0)} and {ever("before", 1)}.</p>
           <p className="m-0 max-w-[58ch]"><B>Good and bad days may come in runs.</B> In these families, one day says nothing about the next. When half of each day is left over from the one before, the rule is wrong for {share(wrong("now", 1, inRuns))} in 100, and the first one for {share(wrong("before", 1, inRuns))}. How it is for people, we don’t know yet.</p>
         </div>
-        <H3 className="mt-24">The price: a real change takes longer to show</H3>
+        <H3 big className="mt-24">The price: a real change takes longer to show</H3>
         <p className="m-0 mt-4 mb-9 max-w-[62ch] text-[19px] text-muted-foreground">Now they really do come to look further to the left, by 10 or 20 cm: a little more with each of the first {inWords(GROWS_OVER)} rounds, and then no more. 10 cm is about the width of a hand. This is what they’re told.</p>
         <ToldKey />
         <div className="mt-10"><Told /></div>
@@ -194,7 +193,7 @@ export function Results() {
           <p className="m-0 mb-5 max-w-[68ch] text-[18px] text-muted-foreground">Simulated. Everybody here misses the left, with habits drawn between the same limits as above. How far they look goes up and down from day to day by about {WOBBLE} cm: two days in three stay within that. We tried {WOBBLES[0]} and {WOBBLES[2]} cm too, and it hardly matters: with nothing changed, the rule is wrong for {[...new Set(WOBBLES.map((w) => share(wrong("now", 1, runOf(0, "home", { wobble: w })))))].join(" or ")} in 100 whichever it is. “In runs” means that half of each day is left over from the one before. All numbers are out of 100.</p>
           <AllRuns />
         </details>
-        <H3 className="mt-24">Does it know who it’s looking at?</H3>
+        <H3 big className="mt-24">Does it know who it’s looking at?</H3>
         <p className="m-0 mt-4 mb-9 max-w-[64ch] text-[19px] text-muted-foreground">Mostly. The therapist’s page also says what kind of search it sees. After {inWords(SAID_AFTER)} rounds, {sided(0)} in 100 typical searchers would be said to miss more on one side, though they don’t. For whoever can’t see the left, and knows it, it’s {sided(4)}.</p>
         <Findings />
       </Panel>
