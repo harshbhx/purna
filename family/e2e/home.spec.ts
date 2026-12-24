@@ -166,6 +166,15 @@ test("every public page opens cleanly, says what Purna isn't, and never scrolls 
   expect(problems).toEqual([]);
 });
 
+// The pages are written before anybody opens them. A date the browser would write in another way makes React throw that away and draw it all again.
+test("in Indian English, no public page is drawn twice", async ({ browser }) => {
+  test.setTimeout(120_000);
+  const c = await browser.newContext({ locale: "en-IN", timezoneId: "Asia/Kolkata", reducedMotion: "reduce" }), page = await c.newPage(), problems = watchConsole(page);
+  for (const path of PAGES) { await page.goto(path); await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1); await page.waitForTimeout(150); }
+  expect(problems).toEqual([]);
+  await c.close();
+});
+
 test("every link on the public pages leads somewhere, and every picture loads", async ({ page, request }) => {
   test.setTimeout(120_000);
   const seen = new Set<string>();
