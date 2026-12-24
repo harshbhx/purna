@@ -1,4 +1,7 @@
-// Tiny client for /api/v1. The family key lives only in localStorage and in invite-link fragments.
+// Tiny client for /api/v1. The family key lives only in localStorage and in invite-link fragments. A page that's kept on this
+// device alone (lib/own.ts) answers the same questions from here, and nothing about it is ever sent.
+import { HERE } from "./own";
+
 const KEY = "purna.familyKey";
 
 export function getKey(): string | null {
@@ -17,8 +20,13 @@ export class ApiError extends Error {
   }
 }
 
+const away = () => new ApiError(0, "offline", "Couldn't reach Purna. Check your connection and try again.");
+/** The page that's only on this device. Its code comes with the first round, and is kept for when there's no internet. */
+export const onDevice = () => import("./on-device").catch((): never => { throw away(); });
+
 export async function api<T = unknown>(path: string, opts: { method?: string; body?: unknown; auth?: string | null } = {}): Promise<T> {
   const { method = "GET", body, auth } = opts;
+  if (auth === HERE) return (await onDevice()).answer(method, path, body) as T;
   const headers: Record<string, string> = {};
   if (body !== undefined) headers["content-type"] = "application/json";
   if (auth) headers.authorization = "Bearer " + auth;
@@ -26,7 +34,7 @@ export async function api<T = unknown>(path: string, opts: { method?: string; bo
   try {
     r = await fetch("/api/v1" + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
   } catch {
-    throw new ApiError(0, "offline", "Couldn't reach Purna. Check your connection and try again.");
+    throw away();
   }
   if (r.status === 204) return null as T;
   let data: any = null;
