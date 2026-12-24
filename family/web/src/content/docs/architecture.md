@@ -62,7 +62,7 @@ Built in Lens Studio with CLAD from a design brief. A single controller feeds th
 
 ## Tests and releases
 
-Four sets of tests run on every change: the engine and the test bench; the server and database; the website's parts; and the whole site in real Chrome, on a phone and a desktop, with a keyboard-only walk and accessibility scans in light and dark. [Results so far](results.md) says what each one covers.
+Four sets of tests run on every change: the engine and the test bench; the server and database; the website's parts; and the whole site in Chrome, in Safari's engine and in Firefox, on a phone and a desktop, with a keyboard-only walk and accessibility scans in light and dark. [Results so far](results.md) says what each one covers.
 
 Every change goes through an issue and a pull request. GitHub runs the tests that change affects, and all of them when it touches the shared engine. Cloudflare then builds and deploys the site from the main branch, and a check confirms the live site after each release and once a day.
 

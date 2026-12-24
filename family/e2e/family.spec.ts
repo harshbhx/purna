@@ -85,7 +85,7 @@ test("an invite link signs a sibling in on another device", async ({ page, brows
   await sibling.context().close();
 });
 
-test("a tap made offline isn't lost: it stays on the device and goes out when the connection is back", async ({ page, context, request }) => {
+test("a tap made offline isn't lost: it stays on the device and goes out when the connection is back", async ({ page, context, request, browserName }) => {
   const key = await pairFamily(request, "Ba");
   await page.goto("/join#k=" + key);
   await expect(page.getByRole("heading", { level: 1, name: "Ba’s practice" })).toBeVisible();
@@ -94,6 +94,7 @@ test("a tap made offline isn't lost: it stays on the device and goes out when th
   await expect(page.locator("#noticed-said")).toContainText("Kept on this device for now.");
   await expect(page.getByRole("button", { name: "Missed words when reading" })).toHaveAttribute("aria-pressed", "true");
   await context.setOffline(false);
+  if (browserName === "firefox") await page.evaluate(() => { dispatchEvent(new Event("online")); });      // it says so itself, only not when a test does this
   await expect(page.locator("#noticed-said")).toHaveText("Saved.");
   const me = await (await request.get("/api/v1/me", bearer(key))).json();
   expect(me.noticed.map((d: { kinds: string[] }) => d.kinds)).toEqual([["reading"]]);
@@ -174,6 +175,7 @@ test("every tab fits a small phone: nothing spills, nothing is hard to read or t
 });
 
 test("whichever day it is, the picture of the day's small thing stands beside its words", async ({ page }) => {
+  test.setTimeout(150_000);                                                 // thirty sizes to lay out, and Safari's engine takes its time
   await page.goto("/family#example");
   await expect(page.locator("#tip")).toBeVisible();
   await page.evaluate(() => document.fonts.ready);

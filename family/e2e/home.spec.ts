@@ -50,12 +50,18 @@ const purple = async (page: Page) => {
 
 test("the film is the same with a graphics chip and without one", async ({ page }) => {
   test.setTimeout(120_000);
-  // These machines only play one, and own up to it, so the page would take the pen. The second time they keep quiet.
-  for (const by of ["pen", "chip"]) {
-    if (by === "chip") await page.addInitScript(() => { const get = WebGL2RenderingContext.prototype.getParameter; WebGL2RenderingContext.prototype.getParameter = function (k: number) { return k === 0x9246 || k === this.RENDERER ? "a chip" : get.call(this, k); }; });
+  // First as this machine does it. Most test machines only play a chip and own up to it, so the page takes the pen; a Mac has a
+  // real one. Then the other way: one that keeps quiet about playing it, or one that has none.
+  let other: "pen" | "chip" | null = null;
+  for (const turn of [1, 2]) {
+    if (other === "chip") await page.addInitScript(() => { const get = WebGL2RenderingContext.prototype.getParameter; WebGL2RenderingContext.prototype.getParameter = function (k: number) { return k === 0x9246 || k === this.RENDERER ? "a chip" : get.call(this, k); }; });
+    if (other === "pen") await page.addInitScript(() => { const get = HTMLCanvasElement.prototype.getContext as (this: HTMLCanvasElement, ...a: unknown[]) => unknown; HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...a: unknown[]) { return a[0] === "webgl2" ? null : get.apply(this, a); } as never; });
     await page.goto("/");
+    if (turn === 2 && other === "chip" && !(await page.evaluate(() => !!document.createElement("canvas").getContext("webgl2")))) break;      // nothing here plays one
     await expect(page.locator("#story")).toHaveAttribute("data-on", "true", { timeout: 20_000 });
-    await expect(page.locator(".story-film")).toHaveAttribute("data-by", by);
+    const by = (await page.locator(".story-film").getAttribute("data-by"))!;
+    if (other) expect(by).toBe(other);
+    other = by === "pen" ? "chip" : "pen";
     const before = await purple(page);                                           // a few of the words' own edges
     expect(before, by).toBeLessThan(40);
     await film(page, 0.5);
@@ -65,8 +71,8 @@ test("the film is the same with a graphics chip and without one", async ({ page 
 
 test("on a short phone the plate stands under the words, and the film starts where the still one is", async ({ page, isMobile }) => {
   test.skip(!isMobile, "one kind of screen is enough");
-  // The commonest Android phones, an iPhone 15 and an iPhone SE, with the browser's own bars in view.
-  for (const [width, height] of [[360, 680], [393, 659], [375, 553]]) {
+  // The commonest Android phones, an iPhone 15 and an iPhone SE, with the browser's own bars in view; and two held sideways.
+  for (const [width, height] of [[360, 680], [393, 659], [375, 553], [740, 330], [932, 380]]) {
     await page.setViewportSize({ width, height });
     await page.goto("/");
     await expect(page.getByRole("link", { name: "I’m a therapist" })).toBeVisible();
@@ -74,10 +80,14 @@ test("on a short phone the plate stands under the words, and the film starts whe
     const now = await page.evaluate(() => {
       const box = (q: string) => document.querySelector(q)!.getBoundingClientRect(), pin = box(".story-pin"), plate = box(".story-plate"), turn = box(".story-turn");
       const ends = [...document.querySelectorAll<HTMLElement>(".story-words")].map((x) => x.offsetTop + x.offsetHeight);
-      return { x: plate.left + plate.width / 2, y: plate.top - pin.top + plate.height / 2, wide: plate.width, ends, turn: turn.height, links: [box("#start").bottom, box("#story a[href='/for-therapists']").bottom] };
+      return { x: plate.left + plate.width / 2, y: plate.top - pin.top + plate.height / 2, wide: plate.width, ends, turn: turn.height, links: [box("#start").bottom, box("#story a[href='/for-therapists']").bottom], h1: box("#hero-h"), bar: box(".site-header").bottom };
     }), size = `${width} x ${height}`, film = shotAt(width, height, 0, height, now.ends as unknown as Ends);
     expect(Math.abs(film.x - now.x) + Math.abs(film.y - now.y) + Math.abs(film.s * SQUARE - now.wide), size).toBeLessThan(1);
-    expect(now.y - (now.wide * 27) / SQUARE / 2, size).toBeGreaterThan(Math.max(...now.links));      // the plate is 27 cm of its picture's 46
+    const half = (now.wide * 27) / SQUARE / 2;                                                      // the plate is 27 cm of its picture's 46
+    if (height > width) expect(now.y - half, size).toBeGreaterThan(Math.max(...now.links));
+    else { expect(now.x - half, size).toBeGreaterThan(now.h1.right - 60); expect(now.y - half, size).toBeGreaterThanOrEqual(now.bar - 1); }
+    expect(now.h1.top, `${size}: the first line clears the top bar`).toBeGreaterThanOrEqual(now.bar - 4);
+    expect(Math.max(...now.links), `${size}: both links in view`).toBeLessThan(height);
     expect(now.links[1], `${size}: both links side by side`).toBeLessThanOrEqual(now.links[0]);
     expect(now.turn, `${size}: the button's words on one line`).toBeLessThan(60);
   }
@@ -85,7 +95,8 @@ test("on a short phone the plate stands under the words, and the film starts whe
 
 test("what's further down the page is there before anyone scrolls to it", async ({ page }) => {
   await page.goto("/");
-  await expect.poll(() => page.$$eval("main img", (all) => all.filter((x) => !(x as HTMLImageElement).complete || (x as HTMLImageElement).loading === "lazy").length), { timeout: 60_000 }).toBe(0);
+  const missing = () => page.$$eval("main img", (all) => (all as HTMLImageElement[]).filter((x) => !x.complete || !x.naturalWidth).map((x) => x.currentSrc || x.src));
+  await expect.poll(missing, { timeout: 60_000 }).toEqual([]);
 });
 
 test("a mouse can take the plate by its edge and turn it", async ({ page, isMobile }) => {
@@ -110,6 +121,7 @@ test("one page fades into the next, and the browser may fetch it as soon as some
   const rules = await request.get("/speculation.json");
   expect(rules.headers()["content-type"]).toContain("application/speculationrules+json");
   expect((await rules.json()).prefetch).toHaveLength(1);
+  test.skip(!(await page.evaluate(() => "onpagereveal" in window)), "this browser goes from page to page without a fade");
   await page.getByRole("contentinfo").getByRole("link", { name: "Science" }).click();
   await expect(page).toHaveURL(/\/science$/);
   await expect.poll(faded).toBe(true);
@@ -173,11 +185,12 @@ test("every link on the public pages leads somewhere, and every picture loads", 
   }
 });
 
-test("links in emails sent before the new site still land in the right place", async ({ page }) => {
+test("links in emails sent before the new site still land in the right place", async ({ context }) => {
   for (const [old, now] of [["/#families", "/for-families"], ["/#therapists", "/for-therapists"], ["/#code", "/family"], ["/#get", "/devices"], ["/#feedback", "/about#feedback"], ["/#research", "/docs/research"], ["/#try", "/play"]]) {
-    await page.goto("about:blank");
+    const page = await context.newPage();                                      // each opens in a tab of its own
     await page.goto(old);
     await expect(page, old).toHaveURL(new RegExp(now.replace("/", "\\/") + "$"));
+    await page.close();
   }
 });
 

@@ -540,6 +540,10 @@ a.term:hover, a.term:focus-visible { text-decoration-style: solid; text-decorati
   .story-line[data-line="0"] .story-still { position: static; z-index: auto; height: auto; container-type: normal; }
   .story-line[data-line="0"] .story-plate { z-index: -1; left: 71.5cqw; top: 53.5cqh; width: min(146.52cqh, 85.19cqw); }
 }
+/* A phone held sideways: the plate stands under the page's top bar. */
+.story { --bar: 73px; }
+@media (min-width: 768px) { .story { --bar: 85px; } }
+@media (orientation: landscape) and (max-height: 500px) { .story-line[data-line="0"] .story-plate { top: calc((100cqh + var(--bar)) / 2); width: calc(min(100cqh - var(--bar) - 16px, 50cqw) * 46 / 27); } }
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   /* data-still: this device can't or shouldn't run the film (story.tsx), so it stays as above. */
   .story:not([data-still]) {
@@ -565,6 +569,13 @@ a.term:hover, a.term:focus-visible { text-decoration-style: solid; text-decorati
       height: 590svh;
       .story-words { align-self: center; padding-top: 0; }
       .story-turn { left: 71.5cqw; top: 93cqh; }
+    }
+    /* A phone held sideways. Where the top bar shows, at the beginning and at the end, the words stand under it. */
+    @media (orientation: landscape) and (max-height: 500px) {
+      .story-row { gap: 1rem 2rem; }
+      .story-line[data-line="3"] .story-row { grid-template-columns: 1.35fr 1fr; }
+      .story-line:is([data-line="0"], [data-line="3"]) .story-words { padding-top: calc(var(--bar) - 6px); }
+      .story-turn { top: calc(100cqh - 36px); height: 48px; }
     }
   }
   html[data-film] .site-header { translate: 0 -110%; }

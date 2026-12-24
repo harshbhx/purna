@@ -34,6 +34,7 @@ export interface XrWords {
   find: Record<Theme, string>; how: (theme: Theme, by: By) => string;
   bell: (from: Side) => string; bellAhead: string; light: (from: Side) => string;
   paused: string; on: string; end: string;
+  /** Said when a round's time is up, before anything is asked. */ ended: string;
   feel: string; good: string; tired: string; dizzy: string; stop: string; stopB: string; rise: string; riseB: string;
   /** The one plain sentence a round comes to, and a count: "2 of 6". */
   result: (s: SessionJson) => string; resultAloud: (s: SessionJson) => string[]; count: (found: number, of: number) => string;

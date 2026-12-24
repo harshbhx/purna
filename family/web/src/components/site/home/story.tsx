@@ -178,15 +178,15 @@ export function Story() {
     };
   }, []);
 
-  const cta = <Button asChild size="xl" className="max-[389px]:px-[30px]"><a id="start" href={start.href}>{start.words}</a></Button>;      // on a narrow phone, both links fit side by side
+  const cta = <Button asChild size="xl" className="max-[389px]:px-[30px] sideways:min-h-[54px] sideways:px-[30px]"><a id="start" href={start.href}>{start.words}</a></Button>;      // on a narrow phone, both links fit side by side
   return (
     <section ref={root} id="story" data-on={on || undefined} aria-labelledby="hero-h" className="story on-marigold">
       <div ref={pin} className="story-pin">
         <canvas ref={canvas} aria-hidden="true" className="story-film" />
         <Line i={0} still={<Pic name="rest" alt={h.picture} eager />} over={<button type="button" className="story-turn" onClick={() => run.current?.(AFTER_DINNER)}><RotateCw aria-hidden="true" className="size-[22px]" />{h.turn}</button>}>
-          <h1 id="hero-h" className="display m-0 text-[clamp(52px,7.7vw,108px)] leading-[0.93]">{h.lines[0]}</h1>
-          <p className="m-0 mt-5 max-w-[24ch] text-[clamp(20px,1.75vw,27px)] leading-[1.32] md:mt-7">{h.sub}</p>
-          <div className="story-links mt-6 flex flex-wrap items-center gap-x-4 gap-y-3 sm:gap-x-6 md:mt-9">{cta}<a href="/for-therapists" className="text-[18px] font-semibold text-inherit decoration-2 underline-offset-[6px]">{h.therapist}</a></div>
+          <h1 id="hero-h" className="display m-0 text-[clamp(52px,7.7vw,108px)] leading-[0.93] sideways:text-[42px]">{h.lines[0]}</h1>
+          <p className="m-0 mt-5 max-w-[24ch] text-[clamp(20px,1.75vw,27px)] leading-[1.32] md:mt-7 sideways:mt-3 sideways:text-[18px]">{h.sub}</p>
+          <div className="story-links mt-6 flex flex-wrap items-center gap-x-4 gap-y-3 sm:gap-x-6 md:mt-9 sideways:mt-4 sideways:gap-x-4 sideways:gap-y-1">{cta}<a href="/for-therapists" className="text-[18px] font-semibold text-inherit decoration-2 underline-offset-[6px]">{h.therapist}</a></div>
         </Line>
         <Line i={1} still={<Pic name="clean" alt="" />}><p className="sr-only">{h.eaten}</p><p className="display m-0 text-[clamp(44px,5.5vw,84px)] leading-[0.96]">{h.lines[1]}</p></Line>
         <Line i={2} night still={<Pic name="home" alt="" wide />}>
@@ -195,10 +195,10 @@ export function Story() {
           <p className="m-0 mt-5 max-w-[26ch] text-[clamp(20px,1.75vw,27px)] leading-[1.32] md:mt-7">{h.homeSub}</p>
         </Line>
         <Line i={3} still={<Mark tone="marigold" className="mx-auto h-auto w-full max-w-[420px]" />}>
-          <p className="display m-0 text-[clamp(46px,6.5vw,106px)] leading-[0.95]">{h.lines[3]}</p>
-          <p className="m-0 mt-5 max-w-[30ch] text-[clamp(20px,1.75vw,27px)] leading-[1.32] md:mt-7">{h.ready}</p>
-          <div className="story-links mt-6 md:mt-9"><Button asChild size="xl"><a href={start.href}>{start.words}</a></Button></div>
-          <p id="honest-label" className="m-0 mt-5 max-w-[44ch] text-[17px]">{h.honest}</p>
+          <p className="display m-0 text-[clamp(46px,6.5vw,106px)] leading-[0.95] sideways:text-[34px]">{h.lines[3]}</p>
+          <p className="m-0 mt-5 max-w-[30ch] text-[clamp(20px,1.75vw,27px)] leading-[1.32] md:mt-7 sideways:mt-2.5 sideways:max-w-none sideways:text-[17px]">{h.ready}</p>
+          <div className="story-links mt-6 md:mt-9 sideways:mt-3.5"><Button asChild size="xl" className="sideways:min-h-[50px] sideways:px-[30px]"><a href={start.href}>{start.words}</a></Button></div>
+          <p id="honest-label" className="m-0 mt-5 max-w-[44ch] text-[17px] sideways:mt-2.5 sideways:text-[16px] sideways:leading-snug">{h.honest}</p>
         </Line>
       </div>
     </section>

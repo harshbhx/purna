@@ -505,11 +505,11 @@ export function Play() {
             <div className="flex flex-col justify-between gap-5 portrait:[grid-area:1/1] portrait:min-h-dvh landscape:contents">
               <div className="relative landscape:contents">
                 <div className="play-shade absolute inset-x-0 top-0 -bottom-16 landscape:bottom-0" aria-hidden="true" />
-                <div id="play-intro" className="wrap relative pt-20 pb-6 sm:pt-28 landscape:pt-24 landscape:pb-0">
-                  <div className="flex max-w-[33rem] flex-col items-start landscape:max-w-[min(33rem,46vw)] [&_p]:text-pretty">
-                    <h1 className="display m-0 text-[clamp(38px,11.4vw,44px)] sm:text-[clamp(44px,6vw,80px)] landscape:text-[clamp(36px,min(5.6vw,12vh),80px)]">{checking ? t.check.h : t.h[set.theme]}</h1>
-                    <p className={cn("m-0 mt-3 leading-normal sm:mt-4", set.large ? "text-[clamp(22px,2vw,26px)]" : "text-[clamp(18px,1.6vw,21px)]")}>{checking ? t.check.lede : lamps ? t.lede : t.ledeOther}</p>
-                    <div className="mt-6 flex flex-wrap items-center gap-2.5 sm:mt-7 sm:gap-3">
+                <div id="play-intro" className="wrap relative pt-20 pb-6 sm:pt-28 landscape:pt-24 landscape:pb-0 sideways:pt-[72px]">
+                  <div className="flex max-w-[33rem] flex-col items-start landscape:max-w-[min(33rem,46vw)] sideways:max-w-[54vw] [&_p]:text-pretty">
+                    <h1 className="display m-0 text-[clamp(38px,11.4vw,44px)] sm:text-[clamp(44px,6vw,80px)] landscape:text-[clamp(36px,min(5.6vw,12vh),80px)] sideways:text-[32px]">{checking ? t.check.h : t.h[set.theme]}</h1>
+                    <p className={cn("m-0 mt-3 leading-normal sm:mt-4 sideways:mt-2", set.large ? "text-[clamp(22px,2vw,26px)]" : "text-[clamp(18px,1.6vw,21px)]")}>{checking ? t.check.lede : lamps ? t.lede : t.ledeOther}</p>
+                    <div className="mt-6 flex flex-wrap items-center gap-2.5 sm:mt-7 sm:gap-3 sideways:mt-4">
                       <Button id="play-start" size="xl" variant="flame" className="min-w-32 max-sm:px-5 sm:min-w-44" onClick={begin}>{checking ? t.check.start : t.start}</Button>
                       <HearIt t={t} talking={talking} onHear={hear} className="max-sm:px-4" />
                     </div>
@@ -535,7 +535,7 @@ export function Play() {
                   </div>
                 </div>
               </div>
-              {!checking && <TableDock title={t.onTable} value={set.theme} onChange={(theme) => change({ theme })} className="z-10 mx-auto mb-5 w-max landscape:absolute landscape:right-[4vw] landscape:bottom-7 landscape:mb-0 portrait:relative portrait:max-w-[calc(100vw-24px)]" />}
+              {!checking && <TableDock title={t.onTable} value={set.theme} onChange={(theme) => change({ theme })} className="z-10 mx-auto mb-5 w-max landscape:absolute landscape:right-[4vw] landscape:bottom-7 landscape:mb-0 sideways:static sideways:ml-2 md:sideways:ml-8 portrait:relative portrait:max-w-[calc(100vw-24px)]" />}
             </div>
             <div className="wrap relative portrait:[grid-area:2/1] portrait:pt-2 portrait:pb-10 landscape:pb-10">
               {!checking && set.cueMode !== "light" && <p className="m-0 mt-2 flex gap-2.5 text-[16px] leading-normal text-night-muted landscape:max-w-[min(33rem,46vw)]"><Bell className="mt-0.5 size-5 shrink-0" aria-hidden="true" />{t.sound(set.side)}</p>}

@@ -15,9 +15,10 @@ test("the footer's Safety link opens the safety page, with the emergency line on
   await expect(page.locator("#emergency")).toContainText("emergency number");
 });
 
-test("addresses from older emails lead to the same page", async ({ page }) => {
+test("addresses from older emails lead to the same page", async ({ page: first, context }) => {
+  let page = first;
   for (const [old, now, title] of [["/docs#privacy", "/docs/privacy", "Privacy"], ["/docs#carers", "/docs/carers", "Guide for carers"], ["/docs#glossary/hemianopia", "/docs/glossary#hemianopia", "Glossary"]]) {
-    await page.goto("about:blank");
+    page = await context.newPage();                                            // a link in an email opens in a tab of its own
     await page.goto(old);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
     expect(new URL(page.url()).pathname + new URL(page.url()).hash).toBe(now);
@@ -130,7 +131,8 @@ test("printing keeps the words and drops everything round them", async ({ page, 
 });
 
 test("without JavaScript the words are all there, and the menu still opens", async ({ browser, isMobile }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false, ...(isMobile ? { viewport: { width: 390, height: 844 } } : {}) }), page = await context.newPage();
+  // Without scripts, a test can't see the fade from page to page through in Safari's engine, so it asks for less motion.
+  const context = await browser.newContext({ javaScriptEnabled: false, reducedMotion: "reduce", ...(isMobile ? { viewport: { width: 390, height: 844 } } : {}) }), page = await context.newPage();
   await page.goto("/guides/eating-half-the-plate");
   await expect(page.getByText("It follows about 4 in 10 strokes on the right side of the brain")).toBeVisible();
   await expect(page).toHaveTitle("Why does he only eat half his plate after a stroke? | Purna");

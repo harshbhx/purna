@@ -56,6 +56,18 @@ describe.each([["the commonest Android phones", 360, 680], ["an iPhone 15", 393,
   it("leaves a screen with room as it was", () => { for (const pull of [0, 0.5, 1]) expect(shotAt(412, 915, pull, 915, [346, 236, 287, 430])).toEqual(shotAt(412, 915, pull)); });
 });
 
+describe.each([["a common phone", 740, 330], ["an iPhone SE", 667, 331], ["a large phone", 932, 380]] as const)("held sideways, on %s", (_n, w, h) => {
+  it("the plate and the flower stand whole under the page's top bar, beside the words", () => {
+    const near = shotAt(w, h, 0), r = 13.5 * near.s, flower = flowerAt(w, h, 1);
+    for (const [x, y, half] of [[near.x, near.y, r], [flower.x, flower.y, flower.r]]) {
+      expect(y - half).toBeGreaterThanOrEqual(w < 768 ? 73 : 85);
+      expect(y + half).toBeLessThanOrEqual(h);
+      expect(x - half).toBeGreaterThan(w * 0.5);
+      expect(x + half).toBeLessThanOrEqual(w);
+    }
+  });
+});
+
 describe.each([["a laptop", 1440, 900], ["a wide screen", 2560, 1080], ["a phone", 390, 844], ["a small phone", 320, 568], ["a tablet on its side", 1024, 768]] as const)("the camera on %s", (_n, w, h) => {
   it("shows the whole plate at the start, clear of the words", () => {
     const s = shotAt(w, h, 0), r = 13.5 * s.s;

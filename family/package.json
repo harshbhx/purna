@@ -15,6 +15,7 @@
     "test:web": "vitest run -c vitest.web.config.ts",
     "cost": "vitest run -c vitest.web.config.ts --reporter=default web-test/cost.test.ts",
     "test:e2e": "playwright test",
+    "test:browsers": "playwright test -c playwright.browsers.config.ts",
     "headsets": "playwright test -c playwright.headsets.config.ts",
     "look": "playwright test -c playwright.live.config.ts",
     "build": "vite build",

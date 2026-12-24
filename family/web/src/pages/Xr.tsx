@@ -183,7 +183,7 @@ export function Xr() {
       whole: x.whole, broken: x.broken, tryIt: (by) => ({ pinch: x.tryPinch, trigger: x.tryPull, look: x.tryHold })[by], ok: x.ok,
       find: t.h, how: (theme, by) => HOW[by][theme === "lamps" ? 0 : 1](x),
       bell: t.bell, bellAhead: t.bellAhead, light: t.light, paused: t.paused, on: t.on, end: x.end,
-      feel: t.feelH, good: x.good, tired: t.tired, dizzy: t.dizzy, stop: x.stop, stopB: x.stopB, rise: x.rise, riseB: x.riseB,
+      ended: t.ended, feel: t.feelH, good: x.good, tired: t.tired, dizzy: t.dizzy, stop: x.stop, stopB: x.stopB, rise: x.rise, riseB: x.riseB,
       result: (s) => sentenceOf(t, s), resultAloud: (s) => resultAloud(t, s), count: STRINGS[lang].ofN, again: t.again, done: x.enough, thanks: x.thanks, rest: x.rest,
       test: test.words,
     }; };
