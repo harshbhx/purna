@@ -1,6 +1,6 @@
 # 10 — Research: why we built Purna this way
 
-Every design choice in Purna traces back to a source. This file is the evidence behind the pitch, the README and the video. Keep it current (rules at the bottom).
+Most design choices in Purna trace back to a source, and where one doesn't, the row says so. This file is the evidence behind the pitch, the README and the video. Keep it current (rules at the bottom).
 
 Last updated: 24 Dec 2026.
 

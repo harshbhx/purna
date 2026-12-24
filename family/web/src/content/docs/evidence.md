@@ -5,7 +5,7 @@ order: 1
 description: Why Purna is built the way it is, what the research says, and what nobody knows yet. Every row links to its source.
 reviewed: 2026-12-24
 summary:
-  - Every design choice traces to a published finding, linked here.
+  - Most design choices trace to a published finding, linked here. Where one doesn't, like the bell, it says so.
   - Whether neglect training helps daily life is uncertain, so Purna claims nothing about it.
   - The first pilot is in preparation. It asks whether Purna is safe and comfortable at home, not whether it helps.
 related: [research, results, clinicians]
