@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 
 const ASKED: { q: string; a: ReactNode }[] = [
   { q: "Does it work?", a: <>The software does. Whether practice with Purna helps anyone in daily life, nobody knows yet. <a href="/pilot">The pilot</a> is the first step to finding out, and <a href="/science">the science page</a> says what others have learned so far.</> },
-  { q: "Is it a medical device?", a: <>No. It’s a practice tool. It doesn’t diagnose or treat anything, and no regulator has reviewed it. <a href="/trust">The trust page</a> goes into it.</> },
+  { q: "Is it a medical device?", a: <>Not as we read the rules. It’s a practice tool, and it doesn’t diagnose or treat anything. No regulator has ruled on it. <a href="/trust">The trust page</a> goes into it.</> },
   { q: "Is there a company behind it?", a: "Not yet. Purna is made and run by one person: Harsh Bhanushali, an engineering student in Vadodara, India. He isn’t a clinician, which is why he keeps asking the people who are." },
   { q: "What happens if Harsh stops?", a: "The code is open, under the MIT licence. Anyone may carry on with it." },
   { q: "Who can see people’s results?", a: <>The family, and whoever they send a link to. Nothing is kept until someone presses Save, and one button deletes it all. In a pilot, people would be known by a code, and the list of names would stay in the clinic.</> },
