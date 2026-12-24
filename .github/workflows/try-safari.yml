@@ -1,0 +1,30 @@
+name: Try Safari
+on:
+  push:
+    branches: ["try/safari-again"]
+permissions:
+  contents: read
+jobs:
+  try:
+    name: ${{ matrix.ref }}
+    runs-on: macos-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        ref: ["fix/promises", "try/safari-again"]
+    defaults:
+      run:
+        working-directory: family
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: family/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: npm run test:browsers -- --project=iphone resilience.spec.ts:44 --repeat-each=15 --retries=0 --trace=off
