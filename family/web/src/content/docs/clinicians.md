@@ -37,6 +37,8 @@ Purna is free for families and open source, and nothing is for sale today. Famil
 3. [Open the example](/doctor#demo), four people played by simulated players. For each one: what has changed, the search then and now, the weeks between, and the next round to choose.
 4. **Check the arithmetic.** [What the numbers mean](measures.md) says how each measure is worked out, and which published test it follows.
 
+**For the family in front of you,** there's [a leaflet](/logos/paper/purna-leaflet-to-fold.pdf) on one sheet to fold: what neglect is, what helps today, and when to call for help. No clinician has reviewed it yet, so please read it before you hand it out.
+
 ## What we're asking of you
 
 Any one of these helps:
