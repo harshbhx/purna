@@ -51,7 +51,7 @@ export function Testers() {
         <div className="grid items-center gap-x-16 gap-y-12 lg:grid-cols-[1.05fr_1fr]">
           <a href={KIT} aria-label="Open the page, a PDF" className="relative mx-auto block aspect-[.9] w-full max-w-[520px]">
             <Still src="papers/try-purna" alt="The sheet: who to ask, what to say, six things to ask for with room for a tick and a few words, what to do when they’re stuck, and the end." width={860} height={1216} className="absolute top-0 left-[12%] !w-[63%] -rotate-[2deg] rounded-[4px] shadow-[0_24px_50px_-20px_rgb(42_17_64/0.55)] ring-1 ring-[#2a1140]/8" />
-            <Cut name="glasses" sizes="220px" className="!absolute right-0 bottom-[3%] w-[36%] [rotate:-9deg]" />
+            <Cut name="glasses" sizes="220px" className="!absolute right-[7%] bottom-[3%] w-[36%] sm:right-0 [rotate:-9deg]" />
           </a>
           <div>
             <H2 id="kit-h">One page, and a pen</H2>
