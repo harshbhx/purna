@@ -1,4 +1,4 @@
-// Prints the kit for trying Purna with someone over sixty (testers.tsx): the PDF, a picture of each sheet for /testers, and a
+// Prints the kit for trying Purna with someone over sixty (testers.tsx): the PDF, a picture of it for /testers, and a
 // fingerprint of what's on them, so a test can say when the paper is older than its words. Run it in family/ after any
 // change to the sheets or to components/testers/kit.ts. Needs Chrome, and Python with fontTools, brotli and Pillow:
 //
@@ -27,14 +27,14 @@ await page.goto(pathToFileURL(html).href);
 await page.evaluate(async () => { await document.fonts.ready; await Promise.all([...document.images].map((i) => i.decode())); });
 // Each sheet has to hold its own words: a line too many would push the foot off the paper without anyone noticing.
 const spill = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>(".page")].map((p) => {
-  const box = p.getBoundingClientRect(), foot = p.querySelector("footer")!.getBoundingClientRect(), side = [...p.querySelectorAll<HTMLElement>("*:not(.tea *)")].some((e) => e.getBoundingClientRect().right > box.right + 1);
-  return [Math.round(foot.bottom - box.bottom + 7.5 * 3.78), Math.round(p.scrollHeight - p.clientHeight), side ? 1 : 0];
+  const box = p.getBoundingClientRect(), foot = p.querySelector("footer")!.getBoundingClientRect(), side = [...p.querySelectorAll<HTMLElement>("*")].some((e) => e.getBoundingClientRect().right > box.right + 1);
+  return [Math.round(foot.bottom - box.bottom + 6 * 3.78), Math.round(p.scrollHeight - p.clientHeight), side ? 1 : 0];
 }));
 if (spill.flat().some((x) => x > 1)) throw new Error(`Too full: ${JSON.stringify(spill)}. Take something off.`);
 await page.pdf({ path: resolve(ROOT, "web/public/print/try-purna-with-someone.pdf"), printBackground: true, preferCSSPageSize: true, tagged: true });
-for (const [i, sheet] of (await page.locator(".page").all()).entries()) {
-  await sheet.screenshot({ path: `${TMP}/testers-${i + 1}.png` });
-  py("import sys\nfrom PIL import Image\ni=Image.open(sys.argv[1]).convert('RGB').resize((860,1216),Image.LANCZOS)\ni.save(sys.argv[2]+'.avif',quality=62,speed=5);i.save(sys.argv[2]+'.webp',quality=84,method=5)", `${TMP}/testers-${i + 1}.png`, resolve(PICS, `try-purna-${i + 1}`));
+{
+  await page.locator(".page").screenshot({ path: `${TMP}/testers.png` });
+  py("import sys\nfrom PIL import Image\ni=Image.open(sys.argv[1]).convert('RGB').resize((860,1216),Image.LANCZOS)\ni.save(sys.argv[2]+'.avif',quality=62,speed=5);i.save(sys.argv[2]+'.webp',quality=84,method=5)", `${TMP}/testers.png`, resolve(PICS, "try-purna"));
 }
 await browser.close();
 writeFileSync(resolve(ROOT, "scripts/papers/testers.sum"), `${createHash("sha256").update(testersKit()).digest("hex")}\n`);

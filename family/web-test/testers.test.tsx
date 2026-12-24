@@ -1,4 +1,4 @@
-// Twenty minutes with someone over sixty: the page and the two sheets. What would hurt: a task that gives its own answer away,
+// Twenty minutes with someone over sixty: the page and the sheet. What would hurt: a task that gives its own answer away,
 // paper that says something else than the page, directions to a button that isn't there, an email that loses what somebody
 // wrote down, or somebody who's had a stroke being asked to try things out.
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { qrPath } from "@/components/family/qr";
 import { SiteProvider } from "@/components/site/site";
-import { ASK, FELT, INSTEAD, NUDGES, QUESTIONS, READY, SAY, TASKS, WAIT, WENT } from "@/components/testers/kit";
+import { ALONE, ASK, FELT, INSTEAD, NOR, NOT, NUDGES, QUESTIONS, READY, SAY, TASKS, WAIT, WENT } from "@/components/testers/kit";
 import { AGES, DEVICES, NOTHING, seenWords, SUBJECT } from "@/components/testers/tell";
 import { waited } from "@/components/testers/thirty";
 import { CONTACT, SITE } from "@/lib/facts";
@@ -36,8 +36,8 @@ describe("What to say and what to ask for", () => {
     show();
     for (const x of [...SAY, ...TASKS.map((t) => t.say), ...ASK, ...QUESTIONS, ...NUDGES, ...INSTEAD.flatMap((i) => [i.dont, i.say])]) { expect(main(), x).toContain(x); expect(paper[0], x).toContain(x); }
     for (const x of READY) { expect(main().toLowerCase(), x).toContain(x.toLowerCase()); expect(paper[0], x).toContain(x); }
-    for (const x of [...TASKS.flatMap((t) => [t.did, t.watch]), ...FELT, ...WENT.map((w) => w.word), ...QUESTIONS]) expect(paper[1], x).toContain(x);
-    for (const x of [main(), paper[1]]) expect(x).toContain("two of five people trip over gets fixed before the next five sit down");
+    for (const x of [...TASKS.map((t) => t.watch), ...FELT, ...WENT.map((w) => w.word), NOT, NOR, ALONE]) expect(paper[0], x).toContain(x);
+    for (const x of [main(), paper[0]]) expect(x).toContain("two of five people trip over gets fixed before the next five sit down");
   });
 
   it("sends nobody to a button that isn't there", () => {
@@ -45,12 +45,19 @@ describe("What to say and what to ask for", () => {
     for (const x of [main(), paper[0]]) expect(x).toMatch(new RegExp(`delete together what was saved:.* ${EN.tabs.family}, and at the very bottom ${EN.deleteAll}`));
   });
 
+  it("promises that nothing about the person is published, because no committee has been asked", () => {
+    show();
+    expect(main()).toMatch(/Nothing about the person goes with it: not their words, not their age, not how they did\./);
+    expect(main()).toMatch(/It isn’t research, and we publish nothing about the people who helped\. For that, an ethics committee would have to say yes first\./);
+    expect(main()).not.toMatch(/issue on GitHub/);
+  });
+
   it("isn't for anyone who's had a stroke, and says where to go instead", () => {
     show();
     const who = screen.getByRole("region", { name: "Ask someone honest" });
     expect(within(who).getByRole("link", { name: "the first pilot" }).getAttribute("href")).toBe("/pilot");
     expect(within(who).getByRole("link", { name: "start with what helps at home" }).getAttribute("href")).toBe("/for-families");
-    expect(paper[0]).toContain("Anyone who’s had a stroke. Purna is made for them, but to try it out with them there’s the first pilot, in preparation, with a doctor in charge.");
+    expect(paper[0]).toContain("Anyone who’s had a stroke. Purna is made for them, but that’s for the first pilot, in preparation, with a doctor in charge.");
     for (const x of [main(), ...paper]) {
       expect(x).toMatch(/no names|won’t write down your name/i);
       expect(x).not.toMatch(/\bpatients?\b|\bgames?\b|\bsubjects?\b|pilot (is |now )?(underway|running|approved)|starting soon|—|→|·|!|\+91/i);
@@ -139,17 +146,17 @@ describe("Where it leads, and the paper", () => {
   it("is the kit as it stands now: change the words, and it has to be printed again", () => {
     expect(readFileSync(join(process.cwd(), "scripts/papers/testers.sum"), "utf8").trim(), "Print it again: the command is at the top of scripts/papers/testers.print.ts").toBe(createHash("sha256").update(testersKit()).digest("hex"));
     const pdf = readFileSync(join(process.cwd(), "web/public", KIT)).toString("latin1");
-    expect(pdf.match(/\/Type\s*\/Page\b/g)).toHaveLength(2);
+    expect(pdf.match(/\/Type\s*\/Page\b/g)).toHaveLength(1);
     expect(pdf).toMatch(/\/MediaBox \[0 0 59[45](\.\d+)? 84[12](\.\d+)?\]/);
   });
 
   it("has room for a tick and for their words beside every task, thirty dots to count along, and a code that opens the form", () => {
-    expect(sheets).toHaveLength(2);
-    const rows = [...sheets[1].querySelectorAll("tbody tr")];
+    expect(sheets).toHaveLength(1);
+    const rows = [...sheets[0].querySelectorAll("tbody tr")];
     expect(rows).toHaveLength(TASKS.length);
     for (const r of rows) expect([r.querySelectorAll("td.c i").length, r.querySelectorAll("td.w div").length]).toEqual([WENT.length, 1]);
-    expect([sheets[0].querySelectorAll(".tr-dot").length, sheets[1].querySelectorAll(".wait i").length]).toEqual([WAIT, WAIT]);
-    expect(sheets[1].querySelector(".code path:last-child")!.getAttribute("d")).toBe(qrPath(`${SITE}/testers#tell`).d);
+    expect(sheets[0].querySelectorAll(".wait i")).toHaveLength(WAIT);
+    expect(sheets[0].querySelector(".code path:last-child")!.getAttribute("d")).toBe(qrPath(`${SITE}/testers#tell`).d);
     show();
     expect(document.getElementById("tell")).toBeTruthy();
   });
