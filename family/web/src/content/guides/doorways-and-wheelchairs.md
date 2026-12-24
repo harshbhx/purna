@@ -54,7 +54,7 @@ If he wheels himself, ask the therapist to watch him do it at home, through your
 ## What isn't safe alone yet
 
 - **Roads, kerbs and crowds.** In a [virtual street](https://link.springer.com/doi/10.1186/1743-0003-11-38), 8 of 12 people with neglect walked into something that came from the side they missed or from straight ahead. Nobody hit anything from the other side.
-- **The way to the toilet at night.** Falls are common: in [one American rehabilitation hospital](https://pmc.ncbi.nlm.nih.gov/articles/PMC4519421), 19 in 100 people with neglect fell during their stay, and 3 in 100 of the others.
+- **The way to the toilet at night.** Falls are common: in [one American rehabilitation hospital](https://pmc.ncbi.nlm.nih.gov/articles/PMC4519421), 14 of 74 people with neglect fell during their stay, and 1 of 34 without it.
 - **Stairs,** until his therapist has seen him on them.
 
 > [!TIP]

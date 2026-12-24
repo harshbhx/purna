@@ -35,6 +35,8 @@ export interface Env {
    *  the hour in which something is going wrong (docs/18-IF-SOMETHING-GOES-WRONG.md). */
   SHUT?: string;
 }
+/** It's typed by hand on a bad day, and a phone makes "Yes" of it. So only "no", or nothing, leaves the door open. */
+const isShut = (env: Env): boolean => !/^\s*(no\s*)?$/i.test(env.SHUT ?? "");
 
 export const API_VERSION = "1.0.0";
 const PAIR_TTL_MS = 72 * 3600 * 1000;
@@ -647,7 +649,7 @@ async function openLine(req: Request, room: string, own: boolean, env: Env): Pro
 async function health(req: Request, env: Env): Promise<Response> {
   callerIp(req);
   try {
-    const r = await env.DB.prepare("SELECT EXISTS (SELECT 1 FROM patients) AS pages").first<{ pages: number }>(), shut = env.SHUT === "yes";
+    const r = await env.DB.prepare("SELECT EXISTS (SELECT 1 FROM patients) AS pages").first<{ pages: number }>(), shut = isShut(env);
     // Shut isn't well: the daily look at the live site goes on failing until the door is open again, so nobody forgets it.
     return json(shut ? 503 : 200, { ok: !shut, db: r?.pages ? "ok" : "empty", version: API_VERSION, ...(shut && { shut }) });
   } catch (e) {
@@ -668,7 +670,7 @@ export async function handleApi(req: Request, env: Env): Promise<Response> {
     // A key or a round never crosses the internet in the open. (A copy being worked on answers on this computer's own address.)
     if (url.protocol === "http:" && !LOCAL.test(url.hostname)) throw new HttpError(403, "https_only", "Purna only answers over HTTPS.");
     if (path === "/api/v1/health" && m === "GET") return await health(req, env);
-    if (env.SHUT === "yes") throw new HttpError(503, "shut", "Purna is closed for the moment. Your rounds are safe. Please try again later.");
+    if (isShut(env)) throw new HttpError(503, "shut", "Purna is closed for the moment. Your rounds are safe. Please try again later.");
     if (isSessions && m === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
     if (isSessions && m === "POST") return await postSession(req, env);
     if (deviceNext && m === "GET") return await getDeviceNext(deviceNext[1], env);

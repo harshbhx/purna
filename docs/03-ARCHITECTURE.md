@@ -354,7 +354,7 @@ routes = [
 
 [assets]
 directory = "./public"
-run_worker_first = ["/api/*"]
+run_worker_first = ["/api/*", "/hackathon/*"]                 # saved versions run in a box of their own (src/worker.ts)
 
 [[d1_databases]]
 binding = "DB"
@@ -565,7 +565,7 @@ Fonts are bundled with the site: Gabarito for headlines and figures, Atkinson Hy
 | `/trust` | **What anyone can check**, in English: what Purna is and isn't, the risks, where the data goes, how it's tested, what isn't solved, and an IT department's questions. The words live in `components/trust`, and `web-test/trust.test.tsx` holds each one to the code it speaks of |
 | `/partners` | **One link for a clinic, a funder, a university or a company**, in English: a table to try, how big the problem is, what's real today, who shaped it, what we're looking for, and everything to take away |
 | `/testers` | **Twenty minutes with someone over sixty**, in English: who to ask, what to say, six things to ask for, two sheets to print, and an email that fills itself in. Nothing is sent from the page. Its words and the paper's live in `components/testers/kit.ts` |
-| `/guides`, `/guides/<name>` | Seventeen plain guides for the people at home, each with its sources and a picture of its own to share. The drawn pictures (`web/src/lib/guide-art.ts`) are the same on the page and on the card a shared link shows |
+| `/guides`, `/guides/<name>` | Seventeen plain guides for the people at home, each with its sources and a picture of its own to share. The drawn pictures (`web/src/lib/guide-art.ts`) are the same on the page and on the card a shared link shows. **Listen**, here and on the help pages, reads a page aloud with a voice that lives on the device (`localService`), never one that would be sent the words (`lib/aloud.ts`, `components/reading/listen.tsx`) |
 | `/family` | The code form (code + name) and **See an example**; with a key in localStorage, the family's page (below). `#example` opens the same page for a made-up family (`lib/example.ts`: the demo rounds, moved to end today, labelled); `#k=<key>` is an old invite, and works like a new one |
 | `/join#k=<key>` | Hands the key in an invite to `/family`, which opens its page or asks first (above) |
 | `/doctor#t=<token>` | The therapist's page (above). The token moves from the address to this browser's list on load; `#p/<id>` is someone already on the list |
@@ -631,6 +631,6 @@ Charts are drawn as SVG by React: left is always marigold's family and right vio
   - *A part that's fetched later* (`lib/part.ts`): something simpler stands in for it, and "Try again" asks past the browser's memory too.
 
   `e2e/update.spec.ts` plays an update under an open round and under a page that's just opening.
-- **Saved versions:** `family/versions/hackathon` is the site as it was entered in the hackathon, built once and served at `/hackathon` with a bar back to today's site. `family/versions/live` holds one word, `today` or a saved version's name; the build turns anything but `today` into redirects from every page to that version. The "Switch the live version" workflow changes that word. How to open, switch and save: [`family/versions/README.md`](../family/versions/README.md).
+- **Saved versions:** `family/versions/hackathon` is the site as it was entered in the hackathon, built once and served at `/hackathon` with a bar back to today's site. It's old code at the address where families' keys are kept, so the Worker sends it out in a box of its own (a CSP `sandbox` without `allow-same-origin`): it can't read this browser's storage or ask the API for anything. `family/versions/live` holds one word, `today` or a saved version's name; the build turns anything but `today` into redirects from every page to that version. The "Switch the live version" workflow changes that word. How to open, switch and save: [`family/versions/README.md`](../family/versions/README.md).
 
 Details: `06-TESTING.md`.

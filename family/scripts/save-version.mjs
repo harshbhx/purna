@@ -1,7 +1,7 @@
 // Saves the site as it was at one point in its history, so it opens at /<name> for good (versions/README.md):
 //   node scripts/save-version.mjs <git tag> <name> "<one sentence for the bar on top>"
 // It checks that tag out into a temporary folder, moves the site's own links under /<name>, builds it, and keeps the
-// result in versions/<name>. The server's API is shared, so a saved version shows the same family's rounds.
+// result in versions/<name>. A saved version runs in a box of its own (src/worker.ts): it can't open a family's page.
 import { execFileSync } from "node:child_process";
 import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
