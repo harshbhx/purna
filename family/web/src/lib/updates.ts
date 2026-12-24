@@ -3,6 +3,15 @@ export interface Update { day: string; when: string; title: string; items: { t: 
 
 export const UPDATES: Update[] = [
   {
+    day: "2026-12-24", when: "24 December 2026", title: "When a headset loses sight of a hand",
+    items: [
+      { t: "It asks, and the round waits.", b: "“Lift your hand, so the headset can see it.” No hint comes meanwhile and no time runs out, so nothing counts as missed because of a sleeve or a dark room." },
+      { t: "Still not there? Looking will do.", b: "They look at a lamp and hold still. The same comes to help when a hand keeps pressing on nothing." },
+      { t: "The therapist sees it.", b: "How often a hand was out of sight, and how long the round waited, stand beside the numbers." },
+    ],
+    link: { href: "/docs/headsets#when-something-isnt-right", words: "When something isn’t right with a headset" },
+  },
+  {
     day: "2026-12-24", when: "24 December 2026", title: "Purna in Gujarati",
     items: [
       { t: "A round, its voice, and the family’s page.", b: "Pick ગુજરાતી from the globe. The papers of our first pilot come in it too." },

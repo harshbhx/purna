@@ -128,6 +128,13 @@ export const RISKS: { h: string; list: Risk[] }[] = [
         does: ["In a check, the page for watching says that this round measures, and to let them finish it on their own.", "It can pause a round and finish it. It can’t light anything, ring the bell or show them where to look."],
         left: "A hint that somebody says out loud can’t be counted. Therapists should ask whether anyone helped.",
       },
+      {
+        title: "A hand the headset can’t see", level: 2, who: ["family", "therapist"],
+        how: "Cameras lose a hand under a sleeve, in poor light, or held close to the body. Someone presses, and nothing happens.",
+        worst: "Lamps they saw and couldn’t press read as lamps they missed.",
+        does: ["After ten seconds without a hand in sight they’re asked to lift it, and the round waits: no hint comes, and no time runs out.", "If it still isn’t seen, they can look at one and hold still instead.", "The therapist’s page says how often that happened, and for how long."],
+        left: "Purna can’t tell a pinch the headset overlooks from no pinch at all. This has only been tried in simulators.",
+      },
     ],
   },
   {

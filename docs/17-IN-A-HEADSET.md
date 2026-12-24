@@ -16,7 +16,7 @@ Every source was opened on 23 December for the numbers given here. Each still ne
 
 ## 1. What to change, in order
 
-**Done since:** 1, 3, 4, 5, 6, 7, 10 and 11. Their rows say how Purna was before. 2 and 9 change what a session's record holds, so they come together, in the engine, the server's check and the docs. 8 waits for healthy people to try it. 12 is how the first pilot is planned: on a screen.
+**Done since:** 1 to 7, 10 and 11. Their rows say how Purna was before. 2 waits ten seconds and not six, because a hand at rest is out of sight too, and the round stands still meanwhile, so nothing has to be left out of a comparison (`Core/Unseen.ts`). 9 is half done: whoever watches along is told to look at them once the search is over, and what they saw isn't recorded yet. 8 waits for healthy people to try it. 12 is how the first pilot is planned: on a screen.
 
 | | Change | Where | Why | How sure | Work | What the first pilot should measure |
 |---|---|---|---|---|---|---|
