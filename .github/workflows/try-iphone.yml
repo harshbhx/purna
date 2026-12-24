@@ -1,0 +1,44 @@
+name: iPhone
+# Purna in the iPhone's own Safari, on a simulated phone. The machine stays up and does what .try/cmd.sh says each time it changes.
+on:
+  push:
+    branches: ["try/iphone"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iphone
+  cancel-in-progress: true
+
+env:
+  WRANGLER_SEND_METRICS: "false"
+
+jobs:
+  bench:
+    name: An iPhone on a bench
+    runs-on: xcode-27
+    timeout-minutes: 170
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: family/.node-version
+          cache: npm
+          cache-dependency-path: family/package-lock.json
+      - name: Start everything
+        run: bash .try/start.sh 2>&1 | tail -150
+      - name: What it needs to send things back while it runs
+        uses: actions/github-script@v7
+        with:
+          script: |
+            for (const k of ["ACTIONS_RUNTIME_TOKEN", "ACTIONS_RESULTS_URL"]) if (process.env[k]) { if (k.endsWith("TOKEN")) core.setSecret(process.env[k]); core.exportVariable(k, process.env[k]); }
+      - name: How it started
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: start
+          path: ${{ runner.temp }}/out/start
+          retention-days: 1
+      - name: Do what the branch says, until it says stop
+        run: bash .try/loop.sh
