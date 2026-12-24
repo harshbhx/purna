@@ -73,27 +73,29 @@ export function SaveCard({ session, t, h = t.saveH, known, also = [], alsoSays }
       return;
     }
     if (page.is === "known" && now === HERE) setKey(HERE);        // a page of its own that isn't the one open now
-    let name = page.is === "none" ? coming ?? typed.trim() : page.name;
+    // The page the rounds go to, whatever is opened in another tab while they're on their way.
+    let name = page.is === "none" ? coming ?? typed.trim() : page.name, to = getKey();
     try {
-      if (coming) await sendUnsent();             // the page this one belongs on comes first
-      if (page.is === "none" && !(coming && getKey())) {
+      if (coming) { await sendUnsent(); to = getKey(); }           // the page this one belongs on comes first
+      if (page.is === "none" && !(coming && to)) {
         if (coming) throw new ApiError(0, "offline", "");
-        name = only ? (await onDevice()).startOwn(name) : await makePage(session, name);
+        const made = only ? { key: HERE, name: (await onDevice()).startOwn(name) } : await makePage(session, name);
+        ({ key: to, name } = made);
         setPage({ is: "known", name });           // if a round before it fails now, trying again must not make a second page
-        if (now) forgetHere();                    // it took the place of the one that didn't open
-        if (only) await addRound(session);
+        if (now && getKey() === to) forgetHere(); // it took the place of the one that didn't open
+        if (only) await addRound(session, to);
       } else {
         const found = page.is === "known" || coming ? name : await look();
         if (found === null) return;               // it says so
         name = found;
-        await addRound(session);
+        await addRound(session, to);
       }
-      for (const s of also) await addRound(s);
+      for (const s of also) await addRound(s, to);
       setSaved(name);
     } catch (e) {
       if (page.is !== "none" && e instanceof ApiError && e.status === 401) setPage({ is: "shut", name: "" });
       // What waits here is tied to the key that's here, so it can't wait for a new page while there's an old one.
-      else if (!only && isAway(e) && (page.is !== "none" || !now) && keepUnsent([session, ...also], name)) setKept(name);
+      else if (!only && isAway(e) && (page.is !== "none" || !now) && keepUnsent([session, ...also], name, to)) setKept(name);
       else setFailed(e instanceof ApiError && e.code === "no_room" ? "room" : "no");
     } finally { at.current = here(); setBusy(false); }
   }

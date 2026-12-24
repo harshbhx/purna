@@ -9,7 +9,7 @@ import { answer, startOwn } from "@/lib/on-device";
 import { HERE } from "@/lib/own";
 import { PLAY } from "@/lib/play-text";
 import type { Me } from "@/lib/types";
-import { keepUnsent, readUnsent } from "@/lib/unsent";
+import { keepUnsent, readUnsent, sendUnsent } from "@/lib/unsent";
 import { Doctor } from "@/pages/Doctor";
 import { Family } from "@/pages/Family";
 import { Join } from "@/pages/Join";
@@ -408,14 +408,28 @@ describe("a page made on a browser that keeps nothing", () => {
 });
 
 describe("a page made for rounds that waited", () => {
+  const MADE = "M".repeat(43), here = () => new Promise((ok) => setTimeout(ok, 20));
+  it("never takes the place of one that's opened while it's being made, and isn't lost either", async () => {
+    keepUnsent([rounds[0]], "Dad");
+    keepUnsent([rounds[1]], "Dad");
+    pages[MADE] = meOf([rounds[0]], { patient: { name: "Dad" } });
+    const calls = serve({ "POST /sessions": () => json({ pairCode: "PETAL-7K3P" }, 201), "POST /pair": async () => { setKey(PAPA); await here(); return json({ familyKey: MADE, patient: { name: "Dad" } }); } });
+    await sendUnsent();
+    expect([getKey(), heldInvite(), readUnsent()]).toEqual([PAPA, MADE, []]);
+    expect(calls.filter((c) => c.path === "/me/import").map((c) => c.auth)).toEqual([`Bearer ${MADE}`]);    // the second round follows the first
+    render(<Family />);
+    await asked("This device already has Papa’s page");
+    await press(button("Open Dad’s page"));
+    await opened("Dad");
+  });
+
   it("opens by itself, so nobody types another code over its only key", async () => {
     up = false;
     keepUnsent([rounds[0]], "Dad");
-    const MADE = "M".repeat(43);
     pages[MADE] = meOf([rounds[0]], { patient: { name: "Dad" } });
     serve({ "POST /sessions": () => { if (!up) throw new TypeError("offline"); return json({ pairCode: "PETAL-7K3P" }, 201); }, "POST /pair": () => json({ familyKey: MADE, patient: { name: "Dad" } }) });
     render(<Family />);
-    await act(async () => { await new Promise((ok) => setTimeout(ok, 20)); });
+    await act(here);
     expect(screen.getByLabelText("Code")).toBeTruthy();
     up = true;
     await act(async () => { window.dispatchEvent(new Event("online")); });

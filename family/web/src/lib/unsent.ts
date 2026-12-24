@@ -22,13 +22,14 @@ interface Unsent {
 }
 
 export const newDeviceId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
-/** Makes a family page with this round on it; the key stays in this browser. When the browser won't keep it, this tab does: it's the
- *  only one there is, and /family says how to save it. */
-export async function makePage(session: SessionJson, name: string): Promise<string> {
+/** Makes a family page with this round on it; the key stays in this browser. It's the only one there is. So when the browser won't
+ *  keep it, or another page was opened here while this one was being made, this tab holds it, and /family asks what to do. */
+export async function makePage(session: SessionJson, name: string): Promise<{ key: string; name: string }> {
+  const before = getKey();
   const { pairCode } = await api<{ pairCode: string }>("/sessions", { method: "POST", body: { deviceId: newDeviceId(), session } });
   const made = await api<{ familyKey: string; patient: { name: string } }>("/pair", { method: "POST", body: { code: pairCode, name } });
-  if (!setKey(made.familyKey)) holdInvite(made.familyKey);
-  return made.patient.name;
+  if (getKey() !== before || !setKey(made.familyKey)) holdInvite(made.familyKey);
+  return { key: made.familyKey, name: made.patient.name };
 }
 /** Adds a round to the page this key opens. Doing it twice is harmless: the page keeps the first. */
 export const addRound = (session: SessionJson, auth: string | null = getKey()) => api("/me/import", { method: "POST", auth, body: { session } });
@@ -55,8 +56,8 @@ export const forgetUnsent = () => { write([]); };
 export const pageToBe = (): string | null => (getKey() ? null : readUnsent().find((u) => !u.auth)?.name ?? null);
 
 /** Keeps these for later. False when this device can't: storage is blocked or full, or there are too many already. */
-export function keepUnsent(sessions: SessionJson[], name: string): boolean {
-  const have = readUnsent(), auth = getKey() ?? undefined;
+export function keepUnsent(sessions: SessionJson[], name: string, auth: string | null = getKey()): boolean {
+  const have = readUnsent();
   for (const s of sessions) refused.delete(s.sessionId);
   const add = sessions.filter((s) => !have.some((u) => u.session.sessionId === s.sessionId)).map((session) => ({ session, name, ...(auth ? { auth } : {}) }));
   return have.length + add.length <= MOST && write([...have, ...add]);
@@ -80,9 +81,9 @@ async function run(): Promise<void> {
       if (u.auth) await addRound(u.session, u.auth);
       else if (getKey() || heldInvite()) { left.add(id); continue; }   // this device opened another page meanwhile, or is about to: not ours to put it on
       else {
-        await makePage(u.session, u.name);
+        const { key } = await makePage(u.session, u.name);
         // The others that were meant for this new page now have somewhere to go.
-        write(readUnsent().map((x) => (!x.auth && x.name === u.name ? { ...x, auth: getKey() ?? undefined } : x)));
+        write(readUnsent().map((x) => (!x.auth && x.name === u.name ? { ...x, auth: key } : x)));
       }
       gone();
     } catch (e) {
