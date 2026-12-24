@@ -46,7 +46,7 @@ export async function world(): Promise<World> {
   const dev2 = deviceId(), s3 = session({ startedAt: "2026-12-22T10:00:00.000Z" }), code2 = (await ask(base, "POST", "/sessions", { body: { deviceId: dev2, session: s3 } })).body!.pairCode as string;
   const pid = (await env.DB.prepare("SELECT patient_id AS p FROM devices WHERE device_id = ?").bind(dev).first<{ p: string }>())!.p;
   const fresh = session(), other = session(), ck = check("A");
-  const names: [string, string][] = [[pid, "PAGE"], [a.id, "LINK-A"], [b.id, "LINK-B"], [note, "NOTE"], [dev, "GLASSES"], [dev2, "GLASSES-2"], [s1.sessionId as string, "S1"], [s2.sessionId as string, "S2"], [s3.sessionId as string, "S3"], [fresh.sessionId as string, "FRESH"], [other.sessionId as string, "OTHER"], [ck.sessionId, "CHECK"]];
+  const names: [string, string][] = [[pid, "PAGE"], [a.id, "LINK-A"], [b.id, "LINK-B"], [note, "NOTE"], [dev, "GLASSES"], [dev2, "GLASSES-2"], [s1.sessionId as string, "S1"], [s2.sessionId as string, "S2"], [s3.sessionId as string, "S3"], [fresh.sessionId as string, "FRESH"], [other.sessionId as string, "OTHER"], [ck.sessionId, "CHECK"], [dev2.split("").reverse().join(""), "GLASSES-3"]];
   return { dev, key, a, b, note, s1, s2, fresh, other, dev2, code2, s3, ck, pid, names };
 }
 const day = () => new Date().toISOString().slice(0, 10);

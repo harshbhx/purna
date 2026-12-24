@@ -224,9 +224,10 @@ function Workspace({ link: key, setLink: setKey, route, setRoute }: { /** A link
       sendNote: async (text) => {
         const at = new Date().toISOString();
         if (!real) { put((d) => ({ ...d, notes: [{ id: `n${at}`, text, createdAt: at, mine: true }, ...d.notes] })); return; }
-        await api("/doctor/notes", { method: "POST", body: { text }, auth });
-        const { notes } = await api<DoctorData>("/doctor", { auth });
-        put((d) => ({ ...d, notes }));
+        const made = await api<{ id: string; createdAt: string }>("/doctor/notes", { method: "POST", body: { text }, auth });
+        // The family has it now, whatever the line does next: somebody told that it wasn't sent would send it twice.
+        const notes = await api<DoctorData>("/doctor", { auth }).then((d) => d.notes, () => null);
+        put((d) => ({ ...d, notes: notes ?? [{ ...made, text, mine: true }, ...d.notes.filter((n) => n.id !== made.id)] }));
       },
       takeBack: async (id) => { if (real) await api(`/doctor/notes/${id}`, { method: "DELETE", auth }); put((d) => ({ ...d, notes: d.notes.filter((n) => n.id !== id) })); },
     };
