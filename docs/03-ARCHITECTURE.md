@@ -493,6 +493,14 @@ D1 enforces foreign keys; `DELETE /me` still deletes child rows explicitly in on
 - **What's written down:** Purna's own lines, in Cloudflare's Workers Logs, for 7 days at most (`[observability]` in `wrangler.toml`): an error's message and never what was sent, the nightly clean-up's counts, and that typed codes have to wait. Cloudflare adds the time, and for a line from a request the method and the address on the site. Its log of every request (`invocation_logs`) and its traces are off: they'd hold each caller's IP address, and the six letters of every round that's watched, which stand in the address of `GET /along/ABCDEF`. `npx wrangler tail` still shows requests as they come, to whoever runs it with Harsh's account, and keeps nothing.
 - Responses never echo raw input in HTML; the web app renders all text with `textContent`.
 
+**Pages nobody can open any more (a rule to decide on; nothing does this yet).** A family's page stays until somebody presses Delete everything. Once the last invite is lost nobody can, so what's on it stays for good, and results about somebody's health that nobody will ever read again are only a risk. A rule that would end that, in `src/cleanup.ts`:
+
+1. **After 24 months without a sign of life** a page goes, the way Delete everything takes it.
+2. **A sign of life** is a new round, a note, something noticed, or the page simply being opened by the family. For the last one `patients` needs a column, the day it was last opened, written at most once a day (a migration that only adds it). Opening counts because many families only look. So whoever still uses a page keeps it without doing anything, and nobody has to be warned on it: a warning could only be read by somebody who has just kept the page.
+3. **Pages from before the rule** count from the day it goes live, never from their last round.
+4. **It has to be known beforehand,** because we have no address to write to: on the privacy page, in the list of what's kept on `/trust`, and on the IT team's printed answers.
+5. **To decide first:** whether a therapist's link may keep a page alive (it would let somebody hold on to a page that the family has let go of), and what the pilot's own plan says about Purna's copy, because its papers come before this rule.
+
 ### 6.5 Web app (`family/web`)
 
 React 18 + Vite + Tailwind v4, built to `family/dist` and served by the same Worker (`[assets] directory = "./dist"`). Every page is its own html file and entry, so each loads only what it needs. Seven groups of components: `ui` (shadcn/ui patterns over Radix primitives), `brand` (the flower and the logo), `site` (the public pages: header, footer, language menu, pictures and the home page's parts), `reading` (guides and help), `family` (the family's page), `clinic` (the therapist's page) and `purna` (the round: table, sounds, settings, results, the headset).
