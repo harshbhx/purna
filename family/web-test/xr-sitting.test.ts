@@ -53,6 +53,43 @@ async function round(more: Partial<XrSet> = {}) {
   return s;
 }
 
+describe("somebody's very first sitting", () => {
+  const ids = (s: Awaited<ReturnType<typeof sit>>) => s.now.pills.map((p) => p.id);
+  /** Presses the whole one of the two in the lesson: it stands on the side they notice. */
+  const tried = (s: Awaited<ReturnType<typeof sit>>) => { s.wait(1); s.h.press(0.17, -0.27, -0.65); s.wait(1.6); };
+  it("begins with the lesson and not with a choice; that comes with another round", async () => {
+    const s = await sit("immersive-vr", { learn: true, first: true });
+    s.says(/whole ones/);
+    expect(s.now.screen).toBe("learn");
+    tried(s);
+    expect(ids(s), "nothing to move the evening room's table for").toEqual(["ok", "finish"]);
+    s.press("ok"); s.says(/^Find the whole lamps/); s.wait(1); s.light(0); s.press("finish"); s.wait(1);
+    s.press("fine"); s.wait(12);
+    s.press("again"); s.wait(1);
+    expect(s.now.screen).toBe("choose");
+    s.press("start"); s.wait(1);
+    expect(s.now.screen, "the rule is shown once").toBe("round");
+    s.wait(1); s.light(1); s.press("finish"); s.wait(1); s.press("fine"); s.wait(12); s.press("again"); s.wait(1);
+    expect(s.now.screen, "and the choice once in a sitting").toBe("round");
+  });
+  it("at their own table as well, and one that was set down in the wrong place can be moved from there", async () => {
+    const s = await sit("immersive-ar", { learn: true, first: true }), lay = () => { s.says(/your table/); s.wait(1.2); s.h.press(0, -0.3, -0.65); s.wait(1); };
+    lay();
+    expect(s.now.screen).toBe("learn");
+    tried(s);
+    expect(ids(s)).toEqual(["ok", "move", "finish"]);
+    s.press("move"); s.wait(1);
+    expect(s.now.screen).toBe("place");
+    lay();
+    expect(s.now.screen, "back to where they were").toBe("learn");
+  });
+  it("somebody who has played before is asked what's on the table first, as ever", async () => {
+    const s = await sit("immersive-vr", { learn: true });
+    s.says(/today/);
+    expect(s.now.screen).toBe("choose");
+  });
+});
+
 describe("hands and controllers nobody announced", () => {
   const HAND = { targetRayMode: "tracked-pointer", handedness: "right", profiles: [], hand: {} };
   type Change = { added: unknown[]; removed: unknown[] };

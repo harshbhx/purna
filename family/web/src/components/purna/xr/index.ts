@@ -1,5 +1,5 @@
-// A sitting in a headset, on /xr: one WebXR session with the whole of Purna in it. Find the table, choose what's on it, play
-// a round, say how it felt, watch its flower grow, and go again or stop, without ever taking the headset off to press a
+// A sitting in a headset, on /xr: one WebXR session with the whole of Purna in it. Find the table, choose what's on it (somebody's
+// very first time, only after a round), play a round, say how it felt, watch its flower grow, and go again or stop, without ever taking the headset off to press a
 // button on a page. The same PurnaEngine as the Lens and /play decides everything in a round, and lib/xr-flow.ts which
 // screen comes next; this opens the session, keeps the frame going and joins the parts: placing, choosing, the round, the
 // flower. The page owns the settings and keeps the rounds.
@@ -215,7 +215,9 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
   const t0 = performance.now(), now = () => (performance.now() - t0) / 1000;
   const head = new Vector3(), headQ = new Quaternion(), ahead = new Vector3(), v = new Vector3(), tableNow = lying(), tableBack = lying();
   let seenAt = -1, last = 0, placement: Placement | null = null, hitSource: XRHitTestSource | null = null, settled = own;
-  let screen: Screen = own ? "place" : trial ? "see" : "choose", since = 0, ended = false, closing = false;
+  /** Nobody has chosen anything yet, because it's the first time: the lesson comes before that (xr-flow.ts). */
+  let straight = !trial && !!set.first;
+  let screen: Screen = own ? "place" : trial ? "see" : straight ? "learn" : "choose", since = 0, ended = false, closing = false;
   let round: Round | null = null, kept: SessionJson | null = null, rounds = 0;
 
   function setAt(p: Placement) {
@@ -372,7 +374,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
 
   // ---- from one screen to the next ----------------------------------------------------------------------------------
   function go(step: Step, t = now()) {
-    const next = after(screen, step, { learn: o.set().learn, theirs: set.theirs || set.check, trying: !!trial, mid: mid() });
+    const next = after(screen, step, { learn: o.set().learn, theirs: set.theirs || set.check, first: straight, trying: !!trial, mid: mid() });
     if (next === screen) return;
     const from = screen;
     screen = next;
@@ -383,12 +385,12 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
   /** `t`: when what led here happened, which was a while ago if nobody told the page. */
   function enter(from: Screen, t = now()) {
     if (from === "choose") choosing.hide(t);
-    if (from === "learn") { lesson.hide(t); if (screen === "round") o.change({ learned: true }); }
+    if (from === "learn") { lesson.hide(t); if (screen === "round") o.change({ learned: true }); else if (screen === "place") straight = true; }        // they come back to it
     if (from === "flower") { flower.sink(); round = null; }
     if (from === "place" && screen === "feel" && wasAt) setAt(wasAt);          // whoever watches along ended the round while its table was being moved
     switch (screen) {
       case "place": early = false; placing.begin(); if (from !== "place") table.dress(BARE); if (mid()) { round!.away(true); wasAt = placement; } sayPlace(); aloud(w.place, placeLine()); break;
-      case "choose": set = o.set(); choosing.show(t, set.theme, set.side, set.theirs || set.check); layEnd(); sayChoice(); aloud(...(set.check ? w.check.aloud : [set.theirs ? w.theirs : w.choose, choiceLine()].filter(Boolean))); break;
+      case "choose": straight = false; set = o.set(); choosing.show(t, set.theme, set.side, set.theirs || set.check); layEnd(); sayChoice(); aloud(...(set.check ? w.check.aloud : [set.theirs ? w.theirs : w.choose, choiceLine()].filter(Boolean))); break;
       case "learn": lesson.show(t, set.theme, set.side); layEnd(); sayRule(); aloud(w.whole, w.broken, w.tryIt(by())); break;
       case "round":
         watch.again();
@@ -438,7 +440,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
     else if (screen === "choose") sayChoice();
   }
   /** The rule, and how to try it. The button that goes on comes once the whole one is lit, or after a while anyway. */
-  const sayRule = (on = false) => say({ pair: noticed(set.side) > 0 ? [w.broken, w.whole] : [w.whole, w.broken], line: lesson.picked < 0 ? w.tryIt(by()) : undefined, pills: on ? [{ id: "ok", label: w.ok, main: true }] : undefined }, Infinity, lesson.tops);
+  const sayRule = (on = false) => say({ pair: noticed(set.side) > 0 ? [w.broken, w.whole] : [w.whole, w.broken], line: lesson.picked < 0 ? w.tryIt(by()) : undefined, pills: on ? [{ id: "ok", label: w.ok, main: true }, ...move] : undefined }, Infinity, lesson.tops);
   const find = (forS: number) => say({ title: w.find[set.theme], line: w.how(set.theme, by()) }, forS);
   const feelings = () => ([["fine", w.good], ["tired", w.tired], ["dizzy", w.dizzy]] as const).map(([id, label]): PillSpec => ({ id, label, feel: id }));
   const sayBell = () => say({ title: w.test.hear, pills: [{ id: "bell:L", label: w.left }, { id: "bell:", label: w.test.none }, { id: "bell:R", label: w.right }] }, Infinity, [{ y: 8, z: -13 }]);

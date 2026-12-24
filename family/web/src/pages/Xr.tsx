@@ -159,7 +159,7 @@ export function Xr() {
   }
   function nextSet(): XrSet {
     const { check, plan, use } = coming();
-    return { theme: use.theme, side: use.side, large: use.large, bellVolume: use.bellVolume, dwell: use.dwell, hand: use.hand, learn: use.practice, theirs: !!plan, check, aloud: use.aloud };
+    return { theme: use.theme, side: use.side, large: use.large, bellVolume: use.bellVolume, dwell: use.dwell, hand: use.hand, learn: use.practice, first: use.practice && !plan && !check, theirs: !!plan, check, aloud: use.aloud };
   }
   function deal(hold: boolean): PurnaEngine {
     const { check, plan, use, saved } = coming(), input = hold ? "dwell" as const : "pinch" as const;

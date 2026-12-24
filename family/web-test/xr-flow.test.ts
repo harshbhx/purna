@@ -16,6 +16,14 @@ describe("a sitting", () => {
     expect(walk("learn", ["ok"])).toBe("round");
     expect(walk("flower", ["again"])).toBe("round");
   });
+  it("the very first time it goes from the table straight to trying it, and the things to choose from come after that round", () => {
+    const first = { learn: true, theirs: false, first: true };
+    expect(walk("place", ["set"], first)).toBe("learn");
+    expect(walk("place", ["set", "ok", "over", "fine"], first)).toBe("flower");
+    expect(walk("flower", ["again"], { ...first, learn: false })).toBe("choose");
+    expect(walk("learn", ["move", "set"], first), "a table that was set down in the wrong place").toBe("learn");
+    expect(walk("place", ["set"], { ...first, trying: true }), "but a test of the headset stays a test").toBe("see");
+  });
   it("another round follows at once, but after the therapist's round there's something to choose", () => {
     expect(walk("flower", ["again"], { learn: false, theirs: false })).toBe("round");
     expect(walk("flower", ["again"], { learn: false, theirs: true })).toBe("choose");
@@ -34,7 +42,7 @@ describe("a sitting", () => {
     expect(walk("paused", ["move", "set"], mid), "the round is still waiting").toBe("paused");
     expect(walk("paused", ["move", "set", "on"], mid)).toBe("round");
     expect(walk("paused", ["move", "finish"], mid), "somebody who watches along ends it meanwhile").toBe("feel");
-    for (const s of ["round", "learn", "feel", "flower", "dizzy", "done"] as Screen[]) expect(after(s, "move", mid), s).toBe(s);
+    for (const s of ["round", "feel", "flower", "dizzy", "done"] as Screen[]) expect(after(s, "move", mid), s).toBe(s);
     expect(after("place", "finish", { learn: false, theirs: false })).toBe("place");
   });
   it("whoever changes their mind before the first round can stop there too", () => {
