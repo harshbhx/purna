@@ -280,8 +280,8 @@ test("Save makes a family page from a name; the next rounds follow each other, a
   await expect(table(page)).toHaveAttribute("data-lit", "0");
   await expect(table(page)).toBeFocused();
   await finishRound(page, "enough");
-  await expect(page.locator("#went")).toContainText("It’s on Nani’s page.");
-  await expect(page.locator("#save")).toHaveCount(0);
+  await expect(page.locator("#save-done")).toHaveText("It’s on Nani’s page.");
+  await expect(page.locator("#save-go")).toHaveCount(0);         // it went by itself: there's nothing to press
   await expect(page.locator("#next-h")).toBeVisible();
   expect(calls.filter((c) => c === "POST /api/v1/me/import")).toHaveLength(2);
   await page.getByRole("link", { name: "Open the page" }).click();
