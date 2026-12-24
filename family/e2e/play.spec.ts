@@ -34,10 +34,11 @@ test("a first round: learn the rule on three lamps, search the live table, say h
   // Three lamps, one broken on each side. Up and Down pick one, Enter lights it; a broken one says why not.
   await expect(says(page)).toHaveText("One of these is whole. Tap it.");
   await expect(table(page)).toBeFocused();
-  for (let i = 0; i < 6 && (await table(page).getAttribute("data-lit")) === "0"; i++) {
+  const learnt = async () => (await said()).some((x) => x.startsWith("That’s it."));          // the round begins two seconds after that, with everything dark again
+  for (let i = 0; i < 6 && !(await learnt()); i++) {
     await page.keyboard.press("ArrowDown");
     await page.keyboard.press("Enter");
-    if ((await table(page).getAttribute("data-lit")) === "0") await expect(says(page)).toHaveText("That one has a piece missing. Try another one.");
+    if (!(await learnt())) await expect(says(page)).toHaveText("That one has a piece missing. Try another one.");
   }
   await expect.poll(said).toContain("That’s it. Now find them all.");
 
@@ -52,7 +53,7 @@ test("a first round: learn the rule on three lamps, search the live table, say h
 
   await finishRound(page);
   await expect(page.locator("#result-h")).toBeFocused();
-  await expect(page.locator("#result-h")).toHaveText(/^You found \d of 4 on the left and \d of 4 on the right\.$/);
+  await expect(page.locator("#result-h")).toHaveText(/^You found \d (of 4 on the left and \d of 4 on the right|on the (left\. The right|right\. The left) is still waiting)\.$/);
   // The flower first: four petals a side, one for each whole lamp.
   await expect(page.locator("#play-result [role=group] svg").first().locator("> g")).toHaveCount(8);
   await page.locator("#see-h").scrollIntoViewIfNeeded();
@@ -217,8 +218,8 @@ test("Save makes a family page from a name; the next round goes to the same page
   await page.getByRole("button", { name: "Start" }).click();
   await finishRound(page);
   expect(calls).toEqual([]);
-  await page.getByLabel("What does the family call you?").fill("Nani");
-  await page.getByRole("button", { name: "Save it on a new page" }).click();
+  await page.getByLabel("Who played?").fill("Nani");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.locator("#save")).toContainText("It’s on Nani’s page.");
   expect(calls).toEqual(["POST /api/v1/sessions", "POST /api/v1/pair"]);
   await page.locator("#play-again").click();
@@ -449,7 +450,8 @@ test("look to light: resting the pointer on a whole one lights it without a tap"
   expect((await played(page))[0].settings.input).toBe("dwell");
 });
 
-for (const [lang, seen] of [["es", /\d de 4/], ["fr", /\d sur 4/], ["pt", /\d de 4/], ["hi", /4 में से \d/], ["gu", /4માંથી \d/]] as const) {
+// With one found, it says where, and that the other side is still waiting.
+for (const [lang, seen] of [["es", / 1 a la (izquierda|derecha)\. \S/], ["fr", / 1 à (gauche|droite)\. \S/], ["pt", / 1 à (esquerda|direita)\. \S/], ["hi", / 1 मिला। \S/], ["gu", / 1 મળ્યું\. \S/]] as const) {
   test(`a whole round in ${lang}, once someone has asked for it`, async ({ page }) => {
     const problems = watchConsole(page), words: string[] = [];
     page.on("request", (r) => { const m = /\/assets\/(es|fr|pt|hi|gu)-[\w-]+\.js$/.exec(r.url()); if (m) words.push(m[1]); });

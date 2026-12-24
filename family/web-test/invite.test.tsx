@@ -424,7 +424,7 @@ describe("a page made on a browser that keeps nothing", () => {
     vi.spyOn(Storage.prototype, "setItem").mockImplementation(function (this: Storage, k: string, v: string) { if (this === localStorage) throw new DOMException("full", "QuotaExceededError"); set.call(this, k, v); });
     const card = render(<SaveCard session={rounds[0]} t={PLAY.en} />);
     fireEvent.change(screen.getByLabelText(PLAY.en.saveName), { target: { value: "Dad" } });
-    await press(button(PLAY.en.save));
+    await press(button(PLAY.en.keep));
     expect(await screen.findByText(PLAY.en.saved("Dad"))).toBeTruthy();
     card.unmount();
     render(<Family />);

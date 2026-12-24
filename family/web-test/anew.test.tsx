@@ -84,10 +84,10 @@ describe("A page that's only on this device, when its code didn't come", () => {
     render(<SaveCard session={roundsUntil(0)[0]} t={t} />);
     fireEvent.click(screen.getByRole("switch", { name: "Only on this device" }));
     fireEvent.change(screen.getByLabelText(t.saveName), { target: { value: "Nani" } });
-    await press(t.save);
+    await press(t.keep);
     expect((await screen.findByRole("alert")).textContent).toBe(t.saveFail);
     const again = screen.getByRole("button", { name: "Try again" });
-    expect([document.activeElement, screen.queryByRole("button", { name: t.save })]).toEqual([again, null]);
+    expect([document.activeElement, screen.queryByRole("button", { name: t.keep })]).toEqual([again, null]);
     await press("Try again");
     expect(opened).toBe(1);
   });

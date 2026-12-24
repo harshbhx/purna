@@ -68,7 +68,10 @@ describe("A key stays with the people it's for", () => {
   it("no page of ours knows a website that takes a message in its address", () => {
     const web = resolve(__dirname, "../web"), code = [...files(join(web, "src")), ...files(join(web, "public")), ...readdirSync(web).map((n) => join(web, n)), ...files(resolve(__dirname, "../src"))].filter((p) => /\.(tsx?|m?js|html|svg|webmanifest)$/.test(p));
     expect(code.length).toBeGreaterThan(200);
-    expect(code.filter((p) => TAKES_WORDS.test(readFileSync(p, "utf8"))).map((p) => p.replace(web, "web"))).toEqual([]);
+    // One does, and has no key to give: Google Calendar's form, for a reminder on Android. It gets a time, "A round with Purna" and the
+    // address of /play, and the page says so before it's pressed (web-test/first-round.test.tsx).
+    expect(code.filter((p) => TAKES_WORDS.test(readFileSync(p, "utf8"))).map((p) => p.replace(web, "web"))).toEqual(["web/src/lib/calendar.ts"]);
+    expect(code.filter((p) => /googleOnce/.test(readFileSync(p, "utf8"))).map((p) => p.replace(web, "web")).sort()).toEqual(["web/src/components/purna/play/next-one.tsx", "web/src/lib/calendar.ts"]);
   });
 
   describe.each(LINKS)("%s", (_, open) => {

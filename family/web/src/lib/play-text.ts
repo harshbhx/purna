@@ -31,6 +31,8 @@ export interface PlayText {
   feelH: string; fine: string; tired: string; dizzy: string; fineB: string; tiredB: string; dizzyB: string;
   see: string;
   result: (l: number, lt: number, r: number, rt: number) => string; all: string; none: string; simple: (n: number, all: boolean) => string;
+  /** Something on one side and nothing at all on the other: what was found comes first. `s`: the side where `n` were. */
+  oneSide: (s: Side, n: number) => string;
   /** Under the round's flower: what a petal is, and a dashed one. */
   petals: string; dashed: string;
   /** Reading aloud: the button that reads the page out, the same button while it's reading, and the switch for the whole round.
@@ -44,8 +46,9 @@ export interface PlayText {
   /** A check (Core/Check.ts): the same kind of table every time and no bell, to lay one beside the last. `beside`: for whoever
    *  is sitting with them. `before`: what the last one came to; `alone`: when there wasn't one. */
   check: { h: string; lede: string; beside: string; start: string; asked: string; usual: string; first: string; done: string; before: (day: string, l: number, lt: number, r: number, rt: number) => string; chance: string; alone: string };
-  /** Keeping it. `saveRound`: when nothing was found, and there's no flower to speak of. */
-  saveH: string; saveRound: string; saveB: string; saveName: string; saveNameEx: string; save: string; saving: string; saveTo: (name: string) => string; saved: (name: string) => string; kept: (name: string) => string; open: string; saveFail: string;
+  /** Keeping it. `saveRound`: when nothing was found, and there's no flower to speak of. `keep`: the button under the name. `save`: the
+   *  same, beside another button, when a new page takes the place of one that doesn't open. */
+  saveH: string; saveRound: string; saveB: string; saveName: string; keep: string; saveNameEx: string; save: string; saving: string; saveTo: (name: string) => string; saved: (name: string) => string; kept: (name: string) => string; open: string; saveFail: string;
   /** The page on this device didn't open: the server doesn't know its key. Then the same again, on the button. */
   shut: string; retry: string;
   /** The switch that keeps the page on this device, what that means, and what to say when this browser keeps nothing. */
@@ -55,6 +58,9 @@ export interface PlayText {
   /** Rounds of this visit that nobody has saved: on the first screen, and over the card that saves them when the newest one has
    *  nothing to keep. */
   unsaved: (n: number) => string;
+  /** After a round: how much of today's ten minutes there's been, what's said instead on a first day, and the way to stop, which asks
+   *  when the next one is. `at`: before a choice of hours. */
+  minutes: (n: number) => string; firstDay: string; enough: string; next: { h: string; at: string; other: string; /** On Android, where the times lead to Google Calendar's own form. */ google: string };
   /** Whose round it was, before it goes on somebody's page: the question, the answer that keeps it off, and what that comes to. */
   whose: (name: string) => string; trying: string; leftOut: (name: string) => string;
   /** Under what to do about feeling dizzy: takes that answer back. */
@@ -74,7 +80,8 @@ export const nameOfItem = (t: PlayText, it: Item, lit: boolean): string => (it.k
 export function sentenceOf(t: PlayText, s: SessionJson): string {
   const n = s.near, found = n.leftHits + n.rightHits, whole = n.leftTotal + n.rightTotal;
   if (s.settings.feedback === "simple") return t.simple(found, found === whole);
-  return found === whole ? t.all : found === 0 ? t.none : t.result(n.leftHits, n.leftTotal, n.rightHits, n.rightTotal);
+  if (found === whole || !found) return found ? t.all : t.none;
+  return n.leftHits && n.rightHits ? t.result(n.leftHits, n.leftTotal, n.rightHits, n.rightTotal) : t.oneSide(n.leftHits ? "L" : "R", found);
 }
 
 export const PLAY = everywhere(PLAY_EN);

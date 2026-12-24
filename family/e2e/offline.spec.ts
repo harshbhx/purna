@@ -55,7 +55,7 @@ test("a round without the internet, saved when it's back", async ({ page, reques
   await expect(table(page).locator("canvas")).toBeVisible();
   for (let i = 0; i < 12 && (await table(page).getAttribute("data-lit")) === "0"; i++) { await page.keyboard.press("ArrowDown"); await page.keyboard.press("Enter"); }
   await finishRound(page);
-  await expect(page.locator("#result-h")).toHaveText(/^You found \d of 4 on the left and \d of 4 on the right\.$/);
+  await expect(page.locator("#result-h")).toHaveText(/^You found \d (of 4 on the left and \d of 4 on the right|on the (left\. The right|right\. The left) is still waiting)\.$/);
   await page.locator("#save-go").click();
   await expect(page.locator("#save-kept")).toHaveText("Kept on this device for now. It goes to the family’s page when you’re back online.");
 
@@ -123,7 +123,7 @@ test("a page that's only on this device: made, shown to a therapist and copied w
   await finishRound(page);
   await page.getByRole("switch", { name: "Only on this device" }).click();
   await expect(page.locator("#save")).toContainText("Nothing is sent, nobody can open it anywhere else");
-  await page.getByLabel("What does the family call you?").fill("P-07");
+  await page.getByLabel("Who played?").fill("P-07");
   await page.locator("#save-go").click();
   await expect(page.locator("#save")).toContainText("It’s on P-07’s page.");
 
