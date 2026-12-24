@@ -1,0 +1,71 @@
+name: Phones on a bench
+
+on:
+  push:
+    branches: ["try/droid"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: try-droid
+  cancel-in-progress: true
+
+jobs:
+  bench:
+    name: ${{ matrix.phone }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - { phone: normal, image: "system-images;android-37.2;google_apis;x86_64", device: pixel_6, ram: 4096, cores: 3 }
+          - { phone: small, image: "system-images;android-34;google_apis;x86_64", device: pixel, wide: 720, high: 1600, dots: 320, ram: 2048, cores: 2, chrome: "yes" }
+          - { phone: fold, image: "system-images;android-37.2;google_apis;x86_64", device: pixel_fold, ram: 4096, cores: 3 }
+    env:
+      PHONE: ${{ matrix.phone }}
+      IMAGE: ${{ matrix.image }}
+      DEVICE: ${{ matrix.device }}
+      WIDE: ${{ matrix.wide }}
+      HIGH: ${{ matrix.high }}
+      DOTS: ${{ matrix.dots }}
+      RAM: ${{ matrix.ram }}
+      CORES: ${{ matrix.cores }}
+      NEW_CHROME: ${{ matrix.chrome }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: family/.node-version
+          cache: npm
+          cache-dependency-path: family/package-lock.json
+      - name: What it needs to send things back while it runs
+        uses: actions/github-script@v7
+        with:
+          script: |
+            for (const k of ["ACTIONS_RUNTIME_TOKEN", "ACTIONS_RESULTS_URL"]) if (process.env[k]) { if (k.endsWith("TOKEN")) core.setSecret(process.env[k]); core.exportVariable(k, process.env[k]); }
+      - name: So that both helpers are on this machine
+        uses: actions/upload-artifact@v4
+        with: { name: "hello-${{ matrix.phone }}", path: family/.node-version, include-hidden-files: true, retention-days: 1 }
+      - name: The other helper
+        uses: actions/download-artifact@v4
+        with: { name: "hello-${{ matrix.phone }}", path: /tmp/hello }
+      - name: Start everything
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules > /dev/null
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+          mkdir -p "$RUNNER_TEMP/out/start"
+          bash .try/site.sh > "$RUNNER_TEMP/out/start/site.log" 2>&1 &
+          bash .try/start.sh > "$RUNNER_TEMP/out/start/phone.log" 2>&1
+          tail -40 "$RUNNER_TEMP/out/start/phone.log"
+      - name: How it started
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.phone }}-start
+          path: ${{ runner.temp }}/out/start
+          retention-days: 1
+      - name: Do what the branch says, until it says stop
+        run: bash .try/loop.sh
