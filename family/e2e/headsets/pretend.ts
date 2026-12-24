@@ -24,6 +24,9 @@ export interface Told {
   bare: boolean;
   /** What it says and does when it's asked to open: see `refuse` below. */
   refuse: "" | "first" | "extras" | "ar-lie" | "layers" | "layers-dark";
+  /** How it announces hands and controllers: with the first picture, as they come and go; as soon as it's open, before anything
+   *  can be drawn (what the standard asks for); or never. They're on its own list all the time. */
+  tells?: "first" | "early" | "never";
 }
 type V3 = [number, number, number];
 /** Something flat that's drawn in the room: a button, or the pane behind the words ("pane"). Metres. */
@@ -170,6 +173,8 @@ export function pretend(d: Told): void {
     lost.head = lost.hands = false;
     openedAt = t;
     if (head) st.hasGazeTracking = true;             // IWER keeps "gaze" for eye tracking; WebXR means the head by it
+    if (d.tells === "never") { const say = session.dispatchEvent.bind(session); session.dispatchEvent = (e: any) => (e instanceof I.XRInputSourcesChangeEvent ? true : say(e)); }
+    if (d.tells === "early") setTimeout(() => st.updateActiveInputSources(), 5);
     const lists = st.updateActiveInputSources;
     st.updateActiveInputSources = () => {
       const say = (all: [string, any][]) => { for (const [type, inputSource] of all.splice(0)) session.dispatchEvent(new I.XRInputSourceEvent(type, { frame: st.activeFrame, inputSource })); };
@@ -185,6 +190,8 @@ export function pretend(d: Told): void {
     session.addEventListener("end", () => { overlay?.removeAttribute("data-pretend-overlay"); overlay = null; press = gone = null; passing.length = head ? 1 : 0; before.length = after.length = 0; go(); });
   }
   const mode = (session: any): string => session[SES].mode;
+  // Getting the graphics ready for a headset takes a moment on a real one.
+  if (d.tells === "early") { const g = WebGL2RenderingContext.prototype as any, make = g.makeXRCompatible; g.makeXRCompatible = async function () { await new Promise((ok) => setTimeout(ok, 40)); return make?.call(this); }; }
   // The page lies over the camera's picture, full screen, the way Chrome shows it.
   if (taps || d.features.includes("dom-overlay")) {
     const style = document.createElement("style");

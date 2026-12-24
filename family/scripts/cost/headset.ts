@@ -19,7 +19,7 @@ export const time = () => clock;
 
 const listeners = () => { const all = new Map<string, Set<(e: unknown) => void>>(); return { addEventListener: (t: string, f: (e: unknown) => void) => { let s = all.get(t); if (!s) all.set(t, (s = new Set())); s.add(f); }, removeEventListener: (t: string, f: (e: unknown) => void) => { all.get(t)?.delete(f); }, say: (t: string, more: object = {}) => { for (const f of [...(all.get(t) ?? [])]) f({ type: t, ...more }); }, dispatchEvent: (e: { type: string }) => { for (const f of [...(all.get(e.type) ?? [])]) f(e); return true; } }; };
 /** The session that's open, for whoever wants something to go wrong with it. */
-export interface Session { visibilityState: string; inputSources: unknown[]; say: (type: string, more?: object) => void }
+export interface Session { visibilityState: string; inputSources: unknown[]; addEventListener: (type: string, f: (e: unknown) => void) => void; say: (type: string, more?: object) => void }
 let session: Session | null = null;
 
 /** navigator.xr */
@@ -108,6 +108,8 @@ export class Renderer {
     this.cameras.forEach((c, i) => { c.quaternion.copy(this.head); c.position.set(this.cameras.length < 2 ? 0 : i ? APART : -APART, 0, 0).applyQuaternion(this.head).add(this.at); c.updateMatrixWorld(true); });
   }
   get session(): Session { return session!; }
+  /** three.js has heard of a hand or a controller, or that it's gone. */
+  heard(source: unknown, here: boolean) { this.say(here ? "connected" : "disconnected", source); }
   private say(type: string, data?: unknown) { this.held.get("space0")!.dispatchEvent({ type, data } as never); }
   /** Takes the first controller in hand, pointing at a place (metres from the eyes). */
   hold(x = 0, y = -0.3, z = -0.65) {

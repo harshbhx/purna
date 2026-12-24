@@ -467,6 +467,16 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
   /** Everything on the table that can be picked just now. */
   function reach(each: Touch) { if (screen === "choose") choosing.reach(each); else if (screen === "learn") lesson.reach(each); else if (screen === "round") round?.reach(each); else if (screen === "reach") trial?.reach(each); }
   const pointing = new Pointing(inputs, scene, room, sheet, cursors, aim);
+  /** Hands and controllers are announced by an event. Some browsers forget to send it, now and then, and when a first try at
+   *  drawing has failed it went to that one (opening.ts). So once a second the headset's own list is looked at as well, and
+   *  whatever nobody was told about is announced again. */
+  let listed = -9;
+  function sources(t: number) {
+    if (t - listed < 1) return;
+    listed = t;
+    const all = [...(session.inputSources ?? [])], added = all.filter((s) => !inputs.some((p) => p.source === s)), removed = inputs.flatMap((p) => (p.source && !all.includes(p.source) ? [p.source] : []));
+    if (added.length || removed.length) session.dispatchEvent(Object.assign(new Event("inputsourceschange"), { session, added, removed }));
+  }
   pointing.eyes ||= followsEyes();
   // Look and hold: chosen in the settings, or it comes by itself (lib/xr-looking.ts). A phone is held, so its picture says
   // nothing about where they look.
@@ -564,6 +574,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
       if (seenAt < 0) { seenAt = t; if (own) enter("place"); }
     }
     if (seenAt < 0) return;
+    sources(t);
     if (!settled) { setAt(placeInFront(head, headQ)); if (t - seenAt > SETTLE_S) { settled = true; since = t; enter("place"); } }
     if (recentred && pose) { const r = recentred; recentred = null; settleAgain(r); }
     if (pose) come(t);

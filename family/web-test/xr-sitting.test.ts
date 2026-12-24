@@ -52,6 +52,27 @@ async function round(more: Partial<XrSet> = {}) {
   return s;
 }
 
+describe("hands and controllers nobody announced", () => {
+  const HAND = { targetRayMode: "tracked-pointer", handedness: "right", profiles: [], hand: {} };
+  type Change = { added: unknown[]; removed: unknown[] };
+  it("are found on the headset's own list within a second, and announced once; and so is one that's gone", async () => {
+    const s = await sit("immersive-vr"), told: Change[] = [];
+    s.h.session.addEventListener("inputsourceschange", (e) => { const { added, removed } = e as Change; told.push({ added, removed }); for (const x of added) s.h.heard(x, true); for (const x of removed) s.h.heard(x, false); });
+    s.wait(3);
+    expect(told, "nothing there, nothing to say").toEqual([]);
+    s.h.session.inputSources = [HAND];
+    s.wait(1.2);
+    expect(told).toEqual([{ added: [HAND], removed: [] }]);
+    s.wait(5);
+    expect(told, "three.js knows it by now").toHaveLength(1);
+    s.h.session.inputSources = [];
+    s.wait(1.2);
+    expect(told[1]).toEqual({ added: [], removed: [HAND] });
+    s.wait(3);
+    expect(told).toHaveLength(2);
+  });
+});
+
 describe("the graphics are taken away in the middle of a round", () => {
   const lose = (s: Awaited<ReturnType<typeof sit>>, what: "lost" | "restored") => s.h.domElement.dispatchEvent(new Event(`webglcontext${what}`, { cancelable: true }));
   it("the round waits: no hint comes, no time runs out, and nothing that's pressed counts", async () => {

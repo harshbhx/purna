@@ -651,6 +651,21 @@ for (const d of DEVICES) test.describe(d.name, () => {
     expect(problems).toEqual([]);
   });
 
+  if (d.id === "quest-3" || d.id === "pico-4-ultra") for (const [name, more] of [["hands and controllers that nobody announces", { tells: "never" }], ["they were announced to a first try at drawing, which failed", { tells: "early", refuse: "layers", layers: true, pixels: [360, 300], hz: 20 }]] as [string, Partial<Told>][]) test(one(name), async ({ page }, info) => {
+    const { me, problems } = await visit(page, info, d, { settings: { practice: false }, ...more });
+    await step("they're found within a second or two, and a round can be played with them", async () => {
+      await me.enter();
+      await me.run(1.2);
+      await toChoosing(me, d);
+      await me.until(SAYS.round, () => me.button("start"));
+      expect((await me.words()).detail, "what they're told").not.toMatch(/hold still/);
+      await me.run(0.7);
+      await light(me, whole[0]);
+      if (d.also) { await me.use(d.also); await me.run(1.3); await light(me, whole[1]); }
+    });
+    expect(problems).toEqual([]);
+  });
+
   if (d.layers) test(one("its pictures go through layers"), async ({ page }, info) => {
     // The emulator's layers draw every picture for real, so they're small and few.
     const { me, problems } = await toRound(page, info, d, { layers: true, pixels: [360, 300], hz: 20 });
