@@ -27,17 +27,17 @@ export class Phone {
     const file = join(RT, `session-${this.udid}`);
     if (existsSync(file)) { this.id = readFileSync(file, "utf8").trim(); try { await this.s("GET", "/window/rect", undefined, 20_000); await this.s("POST", "/context", { name: "NATIVE_APP" }); return this; } catch (e) { say("a new session:", String(e).slice(0, 160)); } }
     const caps = {
-      platformName: "iOS", "appium:automationName": "XCUITest", "appium:udid": this.udid, "appium:usePreinstalledWDA": true, "appium:prebuiltWDAPath": join(RT, "wda", "WebDriverAgentRunner-Runner.app"),
-      "appium:noReset": true, "appium:autoLaunch": false, "appium:newCommandTimeout": 0, "appium:wdaLaunchTimeout": 300_000, "appium:wdaConnectionTimeout": 300_000, "appium:wdaStartupRetries": 3, "appium:waitForIdleTimeout": 0,
+      platformName: "iOS", "appium:automationName": "XCUITest", "appium:udid": this.udid, "appium:webDriverAgentUrl": "http://127.0.0.1:8100",
+      "appium:noReset": true, "appium:autoLaunch": false, "appium:newCommandTimeout": 0, "appium:waitForIdleTimeout": 0,
       "appium:webviewConnectTimeout": 40_000, "appium:additionalWebviewBundleIds": ["*"], "appium:includeSafariInWebviews": true, "appium:webkitResponseTimeout": 40_000, "appium:shouldTerminateApp": false, "appium:isInspectable": true, "appium:skipLogCapture": true, ...more,
     };
     const v = await this.ask("POST", "/session", { capabilities: { alwaysMatch: caps, firstMatch: [{}] } }, 600_000);
     this.id = v.sessionId; writeFileSync(file, this.id);
-    await this.s("POST", "/appium/settings", { settings: { snapshotMaxDepth: 62, animationCoolOffTimeout: 0, waitForIdleTimeout: 0, useFirstMatch: true } }).catch((e) => say("settings:", String(e).slice(0, 200)));
+    await this.s("POST", "/appium/settings", { settings: { pageSourceExcludedAttributes: "visible,accessible,index,placeholderValue", snapshotMaxDepth: 62, animationCoolOffTimeout: 0, waitForIdleTimeout: 0, useFirstMatch: true } }).catch((e) => say("settings:", String(e).slice(0, 200)));
     return this;
   }
   mobile(name, args = {}, ms) { return this.s("POST", "/execute/sync", { script: `mobile: ${name}`, args: [args] }, ms); }
-  open(url) { this.off = null; simctl("openurl", this.udid, url); }
+  open(url) { this.off = null; this.last = null; simctl("openurl", this.udid, url); }
   /** Opens an address in Safari and joins it; once more if Safari was still waking up. */
   async go(path, ms = 1500) {
     const url = path.startsWith("http") ? path : SITE + path, re = new RegExp(url.replace(/[#?].*$/, "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\/$/, ""));
@@ -46,19 +46,19 @@ export class Phone {
   }
   async native() { if (this.ctx !== "NATIVE_APP") { await this.s("POST", "/context", { name: "NATIVE_APP" }); this.ctx = "NATIVE_APP"; } }
   /** Joins the page whose address matches. */
-  async web(re = /localhost:8799/, tries = 12) {
+  async web(re = /localhost:879/, tries = 12) {
     let seen = [];
     for (let i = 0; i < tries; i++) {
       seen = await this.mobile("getContexts", { waitForWebviewMs: 3000 }).catch((e) => [{ id: "?", url: String(e).slice(0, 200) }]);
       const it = seen.filter((c) => c.url && re.test(c.url) && c.id !== "?").pop();
-      if (it) { if (this.ctx !== it.id) { await this.s("POST", "/context", { name: it.id }); this.ctx = it.id; } return this; }
+      if (it) { if (this.ctx !== it.id) { await this.s("POST", "/context", { name: it.id }); this.ctx = it.id; } this.last = it.id; return this; }
       await wait(1000);
     }
     throw new Error(`no page like ${re}: ${JSON.stringify(seen).slice(0, 500)}`);
   }
   /** Runs this in the page, and waits for what it promises. */
   async run(fn, ...args) {
-    if (this.ctx === "NATIVE_APP") await this.web(this.page ?? /localhost:8799/);
+    if (this.ctx === "NATIVE_APP") { if (this.last) { await this.s("POST", "/context", { name: this.last }).then(() => { this.ctx = this.last; }, () => { this.last = null; }); } if (!this.last) await this.web(/localhost:879/); }
     const v = await this.s("POST", "/execute/async", { script: `var a=[].slice.call(arguments),cb=a.pop();Promise.resolve().then(function(){return (${fn}).apply(null,a)}).then(function(v){cb({ok:v===undefined?null:v})},function(e){cb({no:String(e&&e.stack||e)})})`, args });
     if (v && v.no) throw new Error(v.no.slice(0, 600));
     return v ? v.ok : v;
@@ -69,8 +69,11 @@ export class Phone {
     const xml = await this.s("GET", "/source"), all = [];
     for (const [, type, a] of xml.matchAll(/<XCUIElementType(\w+) ([^>]*?)\/?>/g)) {
       const g = (k) => { const m = a.match(new RegExp(`(?:^| )${k}="([^"]*)"`)); return m ? plain(m[1]) : ""; };
-      all.push({ type, name: g("name"), label: g("label"), value: g("value"), on: g("enabled") !== "false", vis: g("visible") === "true", x: +g("x"), y: +g("y"), w: +g("width"), h: +g("height") });
+      all.push({ type, name: g("name"), label: g("label"), value: g("value"), on: g("enabled") !== "false", x: +g("x"), y: +g("y"), w: +g("width"), h: +g("height") });
     }
+    const { w: W, h: H } = all[0] ?? { w: 0, h: 0 };
+    for (const n of all) n.vis = n.w > 0 && n.h > 0 && n.x < W && n.y < H && n.x + n.w > 0 && n.y + n.h > 0;
+    this.glass = [W, H];
     return all;
   }
   words(all, some = 80) { return all.filter((n) => n.vis && (n.label || n.value) && n.w > 0 && !/^(Window|Application|Other)$/.test(n.type)).slice(0, some).map((n) => `${n.type} "${(n.label || n.value).slice(0, 90)}" ${n.x},${n.y} ${n.w}x${n.h}${n.on ? "" : " off"}`); }
