@@ -76,7 +76,7 @@ export class Marks {
     this.C = slot("iCut");
     this.I = slot("iInk");
     g.instanceCount = 0;
-    const m = new RawShaderMaterial({ glslVersion: GLSL3, vertexShader: VS, fragmentShader: FS, uniforms: { uSheet: { value: sheet.texture } }, transparent: true, premultipliedAlpha: true, depthWrite: false, depthTest, side: DoubleSide });
+    const m = new RawShaderMaterial({ name: "words and marks", glslVersion: GLSL3, vertexShader: VS, fragmentShader: FS, uniforms: { uSheet: { value: sheet.texture } }, transparent: true, premultipliedAlpha: true, depthWrite: false, depthTest, side: DoubleSide });
     this.mesh = new Mesh(g, m);
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = order;
@@ -94,7 +94,10 @@ export class Marks {
   flush() {
     if (!this.moved) return;
     this.moved = false;
-    for (const a of this.all) a.needsUpdate = true;
+    let any = false;
+    for (let i = 3; i < this.used * 4 && !any; i += 4) any = this.I[i] >= 0.004;
+    this.mesh.visible = any;                                                                // nothing to see is nothing to draw
+    if (any) for (const a of this.all) a.needsUpdate = true;
   }
   dispose() { this.mesh.geometry.dispose(); this.mesh.material.dispose(); }
 }

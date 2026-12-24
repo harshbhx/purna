@@ -1,17 +1,12 @@
 // /xr: a whole sitting inside an emulated Meta Quest 3 (IWER, Meta's WebXR emulator): the table, choosing, the rule, rounds,
 // how it felt and the flower, with a controller, with hands, and with the head alone. The emulator is injected by the test
-// only; the page loads nothing extra. Not a real headset: it proves the logic, not the feel.
-import { createRequire } from "node:module";
+// only; the page loads nothing extra. Not a real headset: it proves the logic, not the feel. Here time is real and every frame
+// is drawn; every other headset is in headsets.spec.ts, where time is stepped by hand.
 import { expect, test, type Page } from "@playwright/test";
+import { readdirSync, readFileSync } from "node:fs";
 import { Quaternion, Vector3 } from "three";
+import { COST, IWER, savedRounds, SEED } from "./headsets/shared";
 import { keepSettings, watchConsole } from "./helpers";
-
-const iwerPath = createRequire(import.meta.url).resolve("iwer/build/iwer.min.js");
-const SEED = 4242;
-
-type Saved = { sessionId: string; schema: string; lensVersion: string; comfort?: string; settings: { seed: number; theme: string; preset: string; side: string }; rest?: { pauses: number }; near: { items: { id: number; x: number; u: number; kind: string; chip: "L" | "R" | null }[]; events: { r: string; hand?: string }[] } };
-/** The rounds this tab has kept, newest first. */
-const savedRounds = (page: Page) => page.evaluate(() => JSON.parse(sessionStorage.getItem("purna.played") || "[]") as Saved[]);
 
 interface Device {
   quaternion: { set: (x: number, y: number, z: number, w: number) => void }; primaryInputMode: "controller" | "hand"; updateVisibilityState: (s: string) => void; activeSession: { end: () => Promise<void> };
@@ -21,10 +16,12 @@ interface Input { connected: boolean; position: { x: number; y: number; z: numbe
 declare global { interface Window { __iwer: Device } }
 
 async function emulateQuest3(page: Page) {
-  await page.addInitScript({ path: iwerPath });
+  await page.addInitScript({ path: IWER });
   await page.addInitScript(() => {
-    const w = window as unknown as { IWER: { XRDevice: new (c: unknown) => { installRuntime: (o: { forceInstall: boolean }) => void }; metaQuest3: unknown }; __iwer: unknown };
-    const d = new w.IWER.XRDevice(w.IWER.metaQuest3);
+    const w = window as unknown as { IWER: { XRDevice: new (c: unknown, o?: { fovy: number }) => { installRuntime: (o: { forceInstall: boolean }) => void }; metaQuest3: unknown }; __iwer: unknown };
+    // Seen through a narrower window than a real one, so that a degree has as many pixels as words need: in a coarser picture
+    // than any headset has today, the shelf would draw everything bigger (lib/xr-view.ts).
+    const d = new w.IWER.XRDevice(w.IWER.metaQuest3, { fovy: 1.05 });
     d.installRuntime({ forceInstall: true }); // Chrome has its own navigator.xr, with no headset behind it
     w.__iwer = d;
   });
@@ -39,6 +36,8 @@ const onShelf = (x: number, up: number) => cm(x, -28.8 + up, -96.5 - up * 0.15);
 const MIDDLE = onShelf(0, 7.8), FINISH = onTable(44, 18.5, 3.2);
 /** While choosing, the shelf hangs higher, clear of the chosen thing in front of it; and a little higher over the lesson's lamps. */
 const START = onShelf(0, 17), SIDE = onShelf(23, 17), GOT_IT = onShelf(0, 11.4);
+/** The rule is there to be tried: the whole one on the side they notice, and the broken one across from it. */
+const TRY = onTable(17, 0, 4), LEAVE = onTable(-17, 0, 4);
 /** One of the five things to choose from: 0 is the lamp in the middle, and 2 the apple, furthest toward the side they notice. */
 const THING = (slot: number) => onTable(slot * 18.8, -4 + slot * slot * 2.7, 5);
 
@@ -63,9 +62,6 @@ const look = (page: Page, to: Vector3) => page.evaluate((q) => window.__iwer.qua
 
 /** What the dearest frame so far has cost: draws and triangles, for both eyes, with the light on the table. */
 const cost = async (page: Page) => (await page.locator("#xr-live").getAttribute("data-drawn"))!.split(" ").map(Number);
-/** Well inside what Meta advises for its headsets: 200 draws, and 750,000 triangles on a Quest 2 or 1.3 million on a Quest 3
- *  (developers.meta.com, "Performance and optimization"). A browser has less to spare than an app, and a phone less again. */
-const MOST = { draws: 40, triangles: 450_000 };
 
 /** What the headset says, as the page shows it too. A pinch can land while the last screen is still leaving, so it's tried again. */
 const says = (page: Page, words: string | RegExp) => expect(page.locator("#xr-caption")).toHaveText(words, { timeout: 20_000 });
@@ -77,6 +73,8 @@ async function enter(page: Page, words: string) {
   await expect(page.locator("#xr-live")).toBeVisible();
   await says(page, words);
 }
+/** Picks the whole one in the lesson, until it's lit and the button that goes on has come. */
+const tried = (page: Page, act: () => Promise<unknown>) => expect(async () => { await act(); await expect(page.locator("#xr-ok")).toBeVisible({ timeout: 2500 }); }).toPass({ timeout: 45_000 });
 const once = (project: string) => test.skip(project === "phone", "the headset emulator runs once, at desktop size");
 
 test("without a headset, /xr says where to open it and offers the round on this screen", async ({ page }) => {
@@ -87,9 +85,27 @@ test("without a headset, /xr says where to open it and offers the round on this 
   await expect(page.locator("#xr-honest")).toContainText("waiting for its first test on a real one");
   await expect(page.locator("#xr-start")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Which headsets, and when?" })).toHaveAttribute("href", "/devices");
+  // From a laptop or a phone it can be sent into a Quest, and so can the test of one.
+  const quest = page.getByRole("link", { name: "Send it to a Meta Quest" });
+  await expect(quest).toHaveAttribute("href", "https://www.oculus.com/open_url/?url=https%3A%2F%2Fpurna.byharsh.cv%2Fxr");
+  await page.goto("/xr?test");
+  await expect(quest).toHaveAttribute("href", "https://www.oculus.com/open_url/?url=https%3A%2F%2Fpurna.byharsh.cv%2Fxr%3Ftest");
   await page.getByRole("link", { name: "Play on this screen" }).click();
   await expect(page.locator("#play-start")).toBeVisible();
   expect(problems).toEqual([]);
+});
+
+test("when what runs in the headset didn't arrive, Start says so, and the page can be opened anew", async ({ page }) => {
+  const part = readdirSync("dist/assets").find((f) => f.endsWith(".js") && readFileSync(`dist/assets/${f}`, "utf8").includes("requestSession"))!;
+  await emulateQuest3(page);
+  await page.route(`**/assets/${part}`, (r) => r.abort());
+  await page.goto("/xr");
+  await page.locator("#xr-start").click();
+  await expect(page.locator("#xr-note")).toHaveText("No internet just now.");
+  await page.unrouteAll();
+  await page.locator("#xr-anew").click();
+  await expect(page.locator("#xr-start")).toBeEnabled();
+  await expect(page.locator("#xr-note")).toHaveCount(0);
 });
 
 test("a sitting of two rounds with a controller, never leaving the headset, then the flower and Save on the page", async ({ page }, info) => {
@@ -103,7 +119,15 @@ test("a sitting of two rounds with a controller, never leaving the headset, then
 
   // Lamps stand in the middle, chosen already, right under Start.
   await until(page, "Leave the broken ones. Find the whole ones.", () => point(page, START)); // the rule, before the first round only
+  // It says how, and waits for them to do it. The broken one only ticks.
+  await expect(page.locator("#xr-detail")).toHaveText("Try it. Point at the whole one and pull the trigger.");
+  await page.waitForTimeout(800);
+  await point(page, LEAVE);
+  await page.waitForTimeout(1500);
+  await expect(page.locator("#xr-ok")).toHaveCount(0);
+  await tried(page, () => point(page, TRY));
   await until(page, "Find the whole lamps.", () => point(page, GOT_IT));
+  await expect(page.locator("#xr-detail")).toHaveText("Point at each one and pull the trigger.");
   await expect(page.locator("#xr-count")).toHaveText("0 of 8 found");
 
   // Finish at once: the round is kept, and nothing is asked twice.
@@ -134,7 +158,8 @@ test("a sitting of two rounds with a controller, never leaving the headset, then
 
   // Someone who's tired gets Done in the middle, and the page has nothing left to ask.
   await expect(page.locator("#xr-detail")).toHaveText("Thanks for saying. Rest now.");
-  await point(page, MIDDLE);
+  await until(page, "Stay sitting for two minutes.", () => point(page, onShelf(0, 17.8))); // "Another round" is too long to stand beside it, so it stands under it
+  await expect(page.locator("#xr-detail")).toHaveText("Then get up slowly.");
   await expect(page.locator("#result-h")).toHaveText(new RegExp(whole.x < 0 ? "1 of . on the left" : "1 of . on the right"), { timeout: 20_000 });
   await expect(page.getByRole("heading", { name: "How did that feel?" })).toHaveCount(0);
   await expect(page.locator("#xr-replay canvas")).toBeVisible();
@@ -167,14 +192,15 @@ test("a check: what it is, the rule again, forty lamps and no hint however long 
   await until(page, "Time for a check.", () => pull(page));
   await expect(page.locator("#xr-detail")).toHaveText("This time no bell rings. Press Done when you think you’ve found them all.");
   await until(page, "Leave the broken ones. Find the whole ones.", () => point(page, START));
+  await tried(page, () => point(page, TRY));
   await until(page, "Find the whole lamps.", () => point(page, GOT_IT));
   await expect(page.locator("#xr-count")).toHaveText("0 of 20 found");
   await expect(page.locator("#xr-finish")).toHaveText("Done");
   await page.waitForTimeout(12_000);                                           // in practice, two hints would have come by now
   await expect(page.locator("#xr-caption")).toHaveText("");
   const [draws, triangles] = await cost(page);
-  expect(draws).toBeLessThan(MOST.draws);
-  expect(triangles).toBeLessThan(MOST.triangles * 1.6);                        // twice the lamps of any other round, and still inside Meta's advice for a Quest 2
+  expect(draws).toBeLessThan(COST.draws);
+  expect(triangles).toBeLessThan(COST.triangles * 1.6);                        // twice the lamps of any other round, and still inside Meta's advice for a Quest 2
   await until(page, "How did that feel?", () => point(page, FINISH));
   await until(page, "Thank you for practising.", () => point(page, onShelf(-20.8, 12.6)));
   const [s] = (await savedRounds(page)) as unknown as { settings: Record<string, unknown>; cues: { hint1: number }; near: { items: unknown[] } }[];
@@ -203,6 +229,7 @@ test("with hands: a pinch from afar chooses apples and the other side, and closi
   await expect(page.locator("#xr-side")).toHaveText("They miss: Left");
   await expect(async () => { await aim(page, THING(2), "hands"); await pinch(page); expect(await page.evaluate(() => JSON.parse(localStorage.getItem("purna.settings")!).theme)).toBe("apples"); }).toPass({ timeout: 40_000 });
   await until(page, "Leave the broken ones. Find the whole ones.", async () => { await aim(page, START, "hands"); await pinch(page); }); // a new thing, so the rule again
+  await tried(page, async () => { await aim(page, TRY, "hands"); await pinch(page); });
   await until(page, "Find the whole apples.", async () => { await aim(page, onShelf(0, 16), "hands"); await pinch(page); }); // apples are tall
   await page.evaluate(() => void window.__iwer.activeSession.end());
   await expect(page.getByRole("heading", { name: "How did that feel?" })).toBeFocused({ timeout: 20_000 });
@@ -238,7 +265,7 @@ test("in the evening room with the head alone: look and hold does everything, an
   await says(page, "How did that feel?");
   const [round] = await savedRounds(page), [draws] = await cost(page);
   expect(round.settings).toMatchObject({ theme: "lamps" });
-  expect(draws, "with the evening room round it").toBeLessThanOrEqual(MOST.draws);
+  expect(draws, "with the evening room round it").toBeLessThanOrEqual(COST.draws);
   await look(page, onShelf(20.8, 12.6));
   await says(page, "Take them off and sit back.");
   await expect(page.locator("#xr-detail")).toHaveText("Rest first.");
@@ -264,8 +291,8 @@ test("the fullest table stays light enough for a headset: few draws, few triangl
   await expect(page.locator("#xr-count")).toHaveText("0 of 20 found");
   await frames(page, 6);
   const [draws, triangles] = await cost(page);
-  expect(draws).toBeLessThanOrEqual(MOST.draws);
-  expect(triangles).toBeLessThanOrEqual(MOST.triangles);
+  expect(draws).toBeLessThanOrEqual(COST.draws);
+  expect(triangles).toBeLessThanOrEqual(COST.triangles);
   info.annotations.push({ type: "cost", description: `${draws} draws, ${triangles} triangles` });
   console.log(`the fullest table: ${draws} draws, ${triangles} triangles`);
 });

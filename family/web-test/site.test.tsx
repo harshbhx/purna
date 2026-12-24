@@ -189,11 +189,17 @@ describe("The other public pages", () => {
     expect(within(screen.getByRole("region", { name: "The first pilot asks one thing" })).getByRole("link", { name: "See the plan" }).getAttribute("href")).toBe("/pilot");
   });
 
-  it("devices: what runs today, what's next, the early version, and whose products these are", () => {
+  it("devices: what runs today, any headset, a test of one's own, what's next, and whose products these are", () => {
     show(<Devices />);
-    expect(screen.getByRole("heading", { level: 2, name: en.devicesPage.nowH })).toBeTruthy();
-    expect(screen.getByRole("heading", { level: 2, name: en.devicesPage.soonH })).toBeTruthy();
-    expect(screen.getByRole("link", { name: en.devicesPage.tryCta }).getAttribute("href")).toBe("/xr");
+    const { nowH, soonH, tryCta, any } = en.devicesPage;
+    for (const name of [nowH, any.h, any.listH, soonH]) expect(screen.getByRole("heading", { level: 2, name })).toBeTruthy();
+    expect(screen.getByRole("link", { name: tryCta }).getAttribute("href")).toBe("/xr?test");
+    expect(screen.getByRole("link", { name: any.setup }).getAttribute("href")).toBe("/docs/headsets");
+    // Every headset on the list was played on, and the page never says more than that it was simulated.
+    const rows = within(document.querySelector<HTMLElement>("#played")!).getAllByRole("listitem");
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) expect(row.textContent).toMatch(/[1-9]\d* whole rounds?$/);
+    expect(any.listH + any.foot + any.report.foot).toMatch(/simulator.*simulated.*simulated/);
     expect(screen.getByText(/isn’t affiliated with or endorsed by any of them/)).toBeTruthy();
   });
 
