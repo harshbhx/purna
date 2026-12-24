@@ -25,14 +25,14 @@ export function SiteFooter({ plain = false }: { plain?: boolean }) {
     <>
       {!plain && <Closing />}
       <footer className="on-night no-print overflow-clip">
-        <div className="wrap grid gap-x-12 gap-y-14 pt-16 pb-14 md:pt-20 lg:grid-cols-[1.1fr_2.2fr]">
-          <div className="flex max-w-[38ch] flex-col items-start gap-6">
+        <div className="wrap grid gap-x-12 gap-y-11 pt-12 pb-10 md:gap-y-14 md:pt-20 md:pb-14 lg:grid-cols-[1.1fr_2.2fr]">
+          <div className="flex max-w-[38ch] flex-col items-start gap-5 md:gap-6">
             <a href="/" aria-label={t.nav.home} className="rounded-xl no-underline"><Logo tone="night" className="h-11" /></a>
             <p className="display m-0 text-[25px] leading-[1.15] font-bold text-balance">{t.tagline}</p>
             <p className="m-0 text-[17px] text-muted-foreground">{t.footer.line}</p>
             <p className="m-0 border-l-4 border-marigold pl-4 text-[17px] font-semibold">{t.footer.emergency}</p>
           </div>
-          <div className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4 sm:gap-x-8">
             {cols.map((c) => (
               <nav key={c.title} aria-label={c.title}>
                 <h2 className="m-0 font-sans text-[17px] font-semibold tracking-normal text-white">{c.title}</h2>
@@ -64,13 +64,13 @@ function Closing() {
   return (
     <section aria-labelledby="close-h" className="no-print px-3 pt-6 pb-3 md:px-4 md:pb-4">
       <div ref={ref} className="panel on-marigold">
-        <div className="wrap grid min-h-[520px] items-center gap-x-10 gap-y-12 py-16 md:min-h-[600px] lg:grid-cols-[1.12fr_1fr]">
+        <div className="wrap grid items-center gap-x-10 gap-y-10 py-12 md:min-h-[600px] md:py-16 lg:grid-cols-[1.12fr_1fr]">
           <div className="max-w-[34rem] lg:max-w-none">
             <h2 id="close-h" className="display m-0 max-w-[11ch] text-[clamp(46px,7vw,100px)] text-balance">{t.close.h}</h2>
-            <p className="m-0 mt-6 text-[21px]">{t.close.b}</p>
-            <Button asChild size="xl" className="mt-9"><a href={start}>{t.hero.start}</a></Button>
+            <p className="m-0 mt-5 text-[20px] md:mt-6 md:text-[21px]">{t.close.b}</p>
+            <Button asChild size="xl" className="mt-8 md:mt-9"><a href={start}>{t.hero.start}</a></Button>
           </div>
-          <div aria-hidden="true" className="pointer-events-none mx-auto w-full max-w-[420px] lg:max-w-none" style={{ "--each": "150ms", "--wait": "250ms" } as CSSProperties}>
+          <div aria-hidden="true" className="pointer-events-none mx-auto w-full max-w-[236px] md:max-w-[420px] lg:max-w-none" style={{ "--each": "150ms", "--wait": "250ms" } as CSSProperties}>
             {seen ? <Flower petals={flowerFrom(4, 4, 4, 4)} ground="marigold" blooms className="aspect-square" /> : <div className="aspect-square" />}
           </div>
         </div>
@@ -83,7 +83,7 @@ function ThemeChoice() {
   const { t } = useSite();
   const now = useResolvedTheme();
   return (
-    <fieldset className="m-0 inline-flex h-11 items-center gap-1 rounded-full border-2 border-input/55 p-[3px]">
+    <fieldset className="m-0 inline-flex h-12 items-center gap-1 rounded-full border-2 border-input/55 p-[3px]">
       <legend className="sr-only">{t.footer.theme}</legend>
       {([["light", t.footer.light], ["dark", t.footer.dark]] as [Theme, string][]).map(([v, label]) => (
         <label key={v} className={cn("flex h-full cursor-pointer items-center rounded-full px-4 text-[16px] has-focus-visible:outline-3 has-focus-visible:outline-ring", now === v ? "bg-white/16 text-white" : "text-muted-foreground hover:text-white")}>

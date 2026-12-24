@@ -4,20 +4,25 @@ import { useEffect, useRef, useState, type ReactNode, type RefObject } from "rea
 import { cn } from "@/lib/utils";
 
 export function Section({ id, labelledBy, tint, className, children }: { id?: string; labelledBy?: string; tint?: boolean; className?: string; children: ReactNode }) {
-  return <section id={id} aria-labelledby={labelledBy} className={cn(tint && "bg-surface")}><div className={cn("wrap py-20 md:py-28", className)}>{children}</div></section>;
+  return <section id={id} aria-labelledby={labelledBy} className={cn(tint && "bg-surface")}><div className={cn("wrap py-16 md:py-28", className)}>{children}</div></section>;
 }
 
 /** A big soft-cornered area of colour that runs nearly to the edges of the screen. */
 export function Panel({ id, labelledBy, on = "dusk", className, inner, children }: { id?: string; labelledBy?: string; on?: "night" | "marigold" | "dusk" | "petal"; className?: string; inner?: string; children: ReactNode }) {
   return (
     <section id={id} aria-labelledby={labelledBy} className="scroll-mt-24 px-3 py-1.5 md:px-4 md:py-2">
-      <div className={cn("panel", { night: "on-night", marigold: "on-marigold", dusk: "on-dusk", petal: "on-petal" }[on], className)}><div className={cn("wrap py-16 md:py-24", inner)}>{children}</div></div>
+      <div className={cn("panel", { night: "on-night", marigold: "on-marigold", dusk: "on-dusk", petal: "on-petal" }[on], className)}><div className={cn("wrap py-14 md:py-24", inner)}>{children}</div></div>
     </section>
   );
 }
 
 export function H2({ id, children, className }: { id: string; children: ReactNode; className?: string }) {
   return <h2 id={id} tabIndex={-1} className={cn("display m-0 max-w-[17ch] text-[clamp(38px,5.2vw,68px)] text-balance outline-none", className)}>{children}</h2>;
+}
+
+/** What stands under an H2, in two sizes and no others: `big` opens a part of a section, the other names one thing of several. */
+export function H3({ id, big = false, children, className }: { id?: string; big?: boolean; children: ReactNode; className?: string }) {
+  return <h3 id={id} className={cn("display m-0 text-balance", big ? "max-w-[24ch] text-[clamp(30px,3.4vw,44px)] leading-[1.06]" : "text-[clamp(24px,2vw,27px)] leading-[1.12]", className)}>{children}</h3>;
 }
 
 export function Lede({ children, className }: { children: ReactNode; className?: string }) {
