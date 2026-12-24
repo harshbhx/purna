@@ -171,6 +171,7 @@ test("a sitting of two rounds with a controller, never leaving the headset, then
   await expect(page.locator("#result-h")).toHaveText(whole.x < 0 ? "You found 1 on the left. The right is still waiting." : "You found 1 on the right. The left is still waiting.", { timeout: 20_000 });
   await expect(page.getByRole("heading", { name: "How did that feel?" })).toHaveCount(0);
   await expect(page.locator("#xr-replay canvas")).toBeVisible();
+  await page.getByRole("button", { name: "Keep this flower" }).click();
   await expect(page.locator("#save-h")).toBeVisible();
   await expect(page.locator("#save-also")).toHaveCount(0);        // the round before it was finished at once, with nothing found: there's nothing to keep of it
 

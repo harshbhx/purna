@@ -42,6 +42,7 @@ async function play(found: number) {
   await click(id("feel-enough") ? "feel-enough" : "comfort-fine");
 }
 async function save(name = "Ramesh") {
+  if (id("save-open")) await click("save-open");                         // the one button, before it asks anything
   if (id("save-name")) fireEvent.change(id("save-name")!, { target: { value: name } });
   await act(async () => { fireEvent.submit(document.querySelector("#save form")!); });
   await waitFor(() => expect(id("save")!.textContent).toContain(`It’s on ${name}’s page.`));
@@ -62,12 +63,13 @@ describe("rounds nobody has saved yet", () => {
     await play(2);
     await play(1);
     const [third, second, first] = played().map((s) => s.sessionId);
+    await click("save-open");
     expect(id("save-also")!.textContent).toBe("The 2 rounds before it are saved too.");
     await save();
     expect(came).toEqual([["POST /sessions", third], ["POST /pair", undefined], ["POST /me/import", second], ["POST /me/import", first]]);
     came.length = 0;
     await play(1);                                                      // and the one after it goes there by itself
-    expect([id("save"), id("went")!.textContent]).toEqual([null, "It’s on Ramesh’s page.Open the page"]);
+    expect([id("save-go"), id("save-done")!.textContent]).toEqual([null, "It’s on Ramesh’s page."]);
     await waitFor(() => expect(came.filter(([path]) => path !== "GET /me")).toEqual([["POST /me/import", played()[0].sessionId]]));
   });
 
@@ -106,6 +108,7 @@ describe("rounds nobody has saved yet", () => {
     server({ "POST /sessions": () => refusal("no") });
     await open();
     await play(1);
+    await click("save-open");
     fireEvent.change(id("save-name")!, { target: { value: "Ramesh" } });
     await act(async () => { fireEvent.submit(document.querySelector("#save form")!); });
     await waitFor(() => expect(document.querySelector("#save [role=alert]")).toBeTruthy());

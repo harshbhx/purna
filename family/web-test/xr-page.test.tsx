@@ -366,7 +366,7 @@ describe("the /xr page, when the headset comes off", () => {
     act(() => o.onEnd({ rounds: 1, cut: false }));
     await waitFor(() => expect(document.getElementById("result-h")).toBe(document.activeElement));
     expect(screen.queryByRole("heading", { name: "How did that feel?" })).toBeNull();
-    expect(document.getElementById("save-h")).toBeTruthy();
+    expect(document.getElementById("save-open")).toBeTruthy();
     expect(document.getElementById("save-also")).toBeNull();
     const [s] = played();
     expect(s).toMatchObject({ sessionId: kept.sessionId, comfort: "tired" });
@@ -605,6 +605,7 @@ describe("the /xr page, when the headset comes off", () => {
     const n = third.kept.near;
     expect(n.leftHits + n.rightHits).toBe(2);
     expect(document.getElementById("result-h")!.textContent).toBe(says(n));
+    fireEvent.click(document.getElementById("save-open")!);
     expect(document.getElementById("save-also")!.textContent).toBe("The 2 rounds before it are saved too.");
     expect(document.getElementById("xr-rise")!.textContent).toBe("Stay sitting for two minutes. Then get up slowly.");
   });
@@ -620,6 +621,7 @@ describe("the /xr page, when the headset comes off", () => {
     }));
     const o = await enter(), a = play(o, 3, 0), b = play(o, 4, 100);
     act(() => { o.felt("fine"); o.onEnd({ rounds: 2, cut: false }); });
+    fireEvent.click(await screen.findByRole("button", { name: "Keep this flower" }));
     fireEvent.change(await screen.findByLabelText("Who played?"), { target: { value: "Dad" } });
     fireEvent.click(document.getElementById("save-go")!);
     await screen.findByText(/^Kept on this device for now\. It goes to Dad’s page/);
@@ -686,7 +688,7 @@ describe("the /xr page, when the headset comes off", () => {
     play(p, 3, 0);
     act(() => { p.felt("fine"); p.deal(false).start(100); p.onEnd({ rounds: 1, cut: false, lost: true }); });
     expect((await screen.findByText(XR.en.lost)).closest("#xr-lost")).toBeTruthy();
-    expect(document.getElementById("save-h")).toBeTruthy();
+    expect(document.getElementById("save-open")).toBeTruthy();
     expect(played()).toHaveLength(1);
   });
 

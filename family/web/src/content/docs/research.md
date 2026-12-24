@@ -124,7 +124,7 @@ Purna's bet is that on glasses, finding what's on the missed side takes a real t
 
 | Question | How we'd answer it |
 |---|---|
-| Is a 4-minute session comfortable for a stroke survivor wearing glasses? | Supervised sessions with a therapist present; the built-in Fine, Tired or Dizzy question after each, plus the therapist's own rating |
+| Are ten minutes, in several rounds, comfortable for a stroke survivor wearing glasses? | Supervised sessions with a therapist present; the built-in Fine, Tired or Dizzy question after each, plus the therapist's own rating |
 | Does line halving on the table track a paper line bisection? | Run both in the same visit and compare the shift over weeks |
 | Can people with a weaker hand pinch reliably? | Count missed and accidental pinches in supervised sessions; compare the possible-slip flag with what the therapist saw; try Look to pick for those who can't |
 | Is the bell's direction clear on real glasses? | Ask after each hint; compare the next head turn with the cue side |
@@ -136,19 +136,21 @@ Purna's bet is that on glasses, finding what's on the missed side takes a real t
 
 ## The first pilot
 
-It's in preparation, and no study has started. It needs a clinic to lead it, and approval from that clinic's ethics committee. [The plan](/pilot) is the short version, and a draft for that clinic to change. This is the thinking behind it.
+It's in preparation, and no study has started. It needs a clinic to lead it, and approval from that clinic's ethics committee. [The plan](/pilot) is the short version, the protocol there is the full one, and both are drafts for that clinic to change. This is the thinking behind them.
 
 - **Who:** adults with spatial neglect after a stroke, on either side, who are already under a therapist's care, can sit at a table for ten minutes, and have no history of seizures.
 - **Design:** four weeks. Two sessions with a therapist in the first, ten at home in the next two with someone from the family beside them, and the same tests again in the last, following the pattern of [Rossit and colleagues](https://research-portal.uea.ac.uk/en/publications/efficacy-of-home-based-visuomotor-feedback-training-in-stroke-pat/).
-- **Measures:** comfort and fatigue, sessions completed, pinch or tap accuracy and Purna's own results, plus independent, validated neglect assessments before and after the training weeks: KF-NAP Plus (the extended Catherine Bergego Scale, for everyday activities) and a cancellation test, scored by a rater who doesn't know who trained how much.
+- **Measures:** comfort and fatigue, sessions completed, pinch or tap accuracy and Purna's own results, plus independent, validated neglect assessments before and after the training weeks: KF-NAP Plus (the extended Catherine Bergego Scale, for everyday activities) and a cancellation test, scored by a rater who never sees Purna's own results. Where nobody is trained in KF-NAP, the Catherine Bergego Scale takes its place: it's free and needs no course.
+- **Nothing changes while it runs.** Purna's tablets are set up on one day and stay offline, and the results come off them at the last visit. The warm-up, things to follow before a round, stays switched off: it would be a second thing tried at once.
+- **A start drawn by lot,** if the clinic wants it: people begin at home after one, two or three weeks, in an order drawn beforehand, and the family ticks one everyday thing each day. It's the cheapest way to a first hint about daily life, and it costs calls and weeks, no visits.
 - **Four checks,** two of them in the first week. How much they differ then says how much [a check](measures.md#the-check) moves by itself, before anything has had time to change. Twenty healthy people of a similar age do it twice first.
 - **People who lost part of their sight, but don't have neglect,** come first in the study after it.
 - **Before it: set the wait from data.** The wait before the bell is in effect a threshold between ordinary searching and a neglect-related delay. Set its default from a few sessions with healthy older adults and stroke survivors without neglect, not by choice.
 - **Tracked across sessions:** how many on the neglected side are found before the first hint, with the hint delay and difficulty kept the same, so a rise means the person is starting to search that side on their own. Purna reports it as "Found before the first hint".
-- **Transfer and dose:** an everyday check with no cue (finding objects on a real tray) before and after, and, later, whether shorter, more frequent sessions beat the same weekly time in fewer sittings. Four minutes is a starting point, not a dose.
+- **Transfer and amount:** finding objects on a real tray, with no bell, before and after, is something the clinic can add. Ten sessions of about ten minutes are enough to see whether practice is safe and comfortable, and too little to expect that it helps: the trials that found something used 250 minutes or more. Whether shorter, more frequent sessions beat the same weekly time in fewer sittings is a question for later.
 - **Against an everyday scale, and beyond it:** compare change in Purna's numbers with change on the Catherine Bergego Scale (inside KF-NAP Plus) over the weeks, for convergent validity. But study what the scales don't capture too, as measures in their own right: how far and how often the head turns, the search path, and where on the table omissions fall (the attention map), and how each changes during rehabilitation.
 - **Training kept apart from assessment:** Purna's own numbers are never the outcome. People who practise one task get better at that task, so a gain on Purna could be task learning rather than less neglect; only the independent assessments can show transfer to daily life.
-- **A check on learning the task:** people can learn a cancellation task, especially with no time limit. So the before-and-after tests also include a timed task that is hard to learn by heart, such as a speeded target-or-distractor detection task in the style of Starry Night, where targets and distractors appear in a pseudo-random order.
+- **A check on learning the task:** people can learn a cancellation task, especially with no time limit. So the clinic can add a timed task before and after that is hard to learn by heart, such as a speeded target-or-distractor detection task in the style of Starry Night, where targets and distractors appear in a pseudo-random order.
 - **Do things stay put?** On glasses, everything is anchored to the table by the device, so placement should repeat across sessions. Measure how far it drifts within a session, as the head moves, and after the glasses are taken off and put back on, before comparing one session with the next.
 - **What we'd learn:** whether people can use it at home, whether therapists find it useful, and how Purna's numbers relate to standard tests. Not whether it improves daily life; that needs a larger trial.
 

@@ -147,8 +147,8 @@ describe("where it stops", () => {
     await click("feel-enough");
     expect(stage()).toBe("result");
     expect(id("next-one")).toBeTruthy();
-    expect(id("went")!.textContent).toContain("It’s on Ramesh’s page.");
-    expect(id("save")).toBeNull();
+    expect(id("save-done")!.textContent).toBe("It’s on Ramesh’s page.");
+    expect([id("save-go"), id("play-stop")]).toEqual([null, null]);
     await waitFor(() => expect(came).toHaveLength(2));
     expect(came[1].comfort).toBeUndefined();
   });
@@ -235,7 +235,7 @@ describe("where its rounds go", () => {
     await through(1);
     await click("feel-enough");
     expect(came).toHaveLength(0);
-    expect(id("went")).toBeNull();
+    expect(id("save-done")).toBeNull();
     expect(id("save-whose")!.textContent).toBe("Was this Ramesh’s round?");
     expect(id("save-also")).toBeTruthy();
     await act(async () => { fireEvent.submit(document.querySelector("#save form")!); });
@@ -278,11 +278,11 @@ describe("where its rounds go", () => {
     await through(1);
     await click("feel-enough");
     expect(readUnsent()).toHaveLength(2);
-    expect(id("went")!.textContent).toContain(t.kept("Ramesh"));
+    expect(id("save-kept")!.textContent).toBe(t.kept("Ramesh"));
     off = false;
     await act(async () => { window.dispatchEvent(new Event("online")); });
     await waitFor(() => expect(came).toHaveLength(3));
-    await waitFor(() => expect(id("went")!.textContent).toContain("It’s on Ramesh’s page."));
+    await waitFor(() => expect(id("save-done")!.textContent).toBe("It’s on Ramesh’s page."));
   });
 
   it("never to another page that was opened on this device meanwhile", async () => {
@@ -308,7 +308,6 @@ describe("where its rounds go", () => {
     await through(1);
     await click("feel-enough");
     await waitFor(() => expect(came).toHaveLength(2));
-    expect(id("went")).toBeTruthy();
     expect(id("save-h")!.textContent).toBe("One round isn’t saved yet.");
   });
 

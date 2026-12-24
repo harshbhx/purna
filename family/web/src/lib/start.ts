@@ -38,9 +38,10 @@ function hear(say: () => void) {
   return () => { buttons.delete(say); };
 }
 /** The door, and where it leads: "/play" in a page that's drawn ahead of time, and the right one a moment after it's open. */
-export function useStart(): { door: Door; href: string } {
+export function useStart(): { door: Door; href: string; /** The same for a check. */ check: string } {
   const door = useSyncExternalStore<Door>(hear, () => found ?? (inHeadset() ? "headset" : "screen"), () => "screen");
-  return { door, href: door === "headset" ? "/xr" : "/play" };
+  const href = door === "headset" ? "/xr" : "/play";
+  return { door, href, check: `${href}?check` };
 }
 
 /** By the name alone: right at once on Quest, PICO, Vive and Vision Pro, and never for the others. */

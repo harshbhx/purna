@@ -9,7 +9,7 @@ import { ANSWERS, CHECKED, checkedWords, EDITION, editionOf } from "@/components
 import { CHECKS, UNSOLVED } from "@/components/trust/checks";
 import { ALL, RISKS, type Who } from "@/components/trust/risks";
 import { ALONG } from "@/lib/along-text";
-import { KEPT, ROOMS, THINGS } from "@/components/trust/rooms";
+import { KEPT, KEPT_SHORT, ROOMS, THINGS } from "@/components/trust/rooms";
 import { bits } from "@/components/trust/say";
 import { CONTACT, SITE } from "@/lib/facts";
 import { en } from "@/lib/site-text";
@@ -55,6 +55,15 @@ describe("the page", () => {
 describe("the numbers it gives", () => {
   const cleanup = read("family/src/cleanup.ts"), api = read("family/src/api.ts"), toml = read("family/wrangler.toml"), unsent = read("family/web/src/lib/unsent.ts");
   const kept = (what: RegExp) => KEPT.find((k) => what.test(k.what))!.until;
+  it("are the same in the page's four lines as in the whole list, on paper and on the privacy page", () => {
+    const line = (what: RegExp) => KEPT_SHORT.find((k) => what.test(k.what))!.until, privacy = read("family/web/src/content/docs/privacy.md"), days = (until: string) => /\d+ days|two years/i.exec(until)![0].toLowerCase();
+    for (const [short, long, there] of [[/email address/, /email address/, /email address[^|]*\|[^|]*two years/i], [/headset/, /test of a headset/, /report about a headset \| Two years/i], [/nobody linked/, /nobody linked/, /never linked to a page \| 30 days/], [/went wrong/, /went wrong/, /went wrong on our side \| 7 days/]] as const) {
+      expect(days(line(short)), String(short)).toBe(days(kept(long)));
+      expect(privacy, String(there)).toMatch(there);
+    }
+    expect([line(/noticed/), kept(/noticed/)].every((u) => /family (deletes it|presses \*\*Delete everything)/.test(u))).toBe(true);
+    expect(privacy).toContain("## How long we keep it");                    // where the page sends whoever wants every line
+  });
   it("are the server's: how long things are kept", () => {
     expect(cleanup).toContain("UNPAIRED_KEEP_DAYS = 30");
     expect(kept(/nobody linked/)).toMatch(/^30 days/);

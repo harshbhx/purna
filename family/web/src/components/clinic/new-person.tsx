@@ -51,12 +51,12 @@ function Ask({ go }: { go: (to: string) => void }) {
   const start = (e: FormEvent) => { e.preventDefault(); if (!name.trim() || !agreed) return; getReady({ name, side, agreed }); go(startHref()); };
   return (
     <form id="new-person" onSubmit={start} className="flex flex-col gap-6">
-      <DialogHeader><DialogTitle>Start with someone new</DialogTitle><DialogDescription>Play the first round together, on this device. After it, press Show a therapist: you’re back here, and their page is one button away.</DialogDescription></DialogHeader>
+      <DialogHeader><DialogTitle>Start with someone new</DialogTitle><DialogDescription>Play the first round together, on this device. After it, press To your list: you’re back here, and their page is one button away.</DialogDescription></DialogHeader>
       <Name id="new-name" value={name} set={setName} focus />
       <Choice name="new-side" legend="Which side do they miss?" value={side} options={[["L", "Left"], ["R", "Right"]]} onChange={setSide} />
       <Agreed id="new-agreed" on={agreed} set={setAgreed} />
       {left > 0 && <Alert id="new-left">{left === 1 ? "A round played in this tab isn’t kept anywhere yet, and goes when you start." : `${left} rounds played in this tab aren’t kept anywhere yet, and go when you start.`} <a href="/doctor#played">Look at {left === 1 ? "it" : "them"} first</a></Alert>}
-      {(getKey() || ownName() !== null) && <Alert id="new-other">A family’s page is open on this device too. After the round, don’t keep it there: press Show a therapist.</Alert>}
+      {(getKey() || ownName() !== null) && <Alert id="new-other">A family’s page is open on this device too. Their round doesn’t go there: after it, press To your list.</Alert>}
       <Button type="submit" size="lg" className="self-start max-sm:w-full">Play the first round</Button>
     </form>
   );

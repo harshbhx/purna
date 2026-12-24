@@ -1,7 +1,7 @@
 // /play: a round in the browser on the real engine, from the first three lamps to Save; the therapist's next-session plan;
 // and the theme switch.
 import { expect, test, type Page } from "./test";
-import { dark, darkInView, familyTab, finishRound, keepSettings, lightSome, openSettings, pairFamily, therapistLink, watchConsole } from "./helpers";
+import { dark, darkInView, familyTab, finishRound, keepIt, keepSettings, lightSome, openSettings, pairFamily, therapistLink, watchConsole } from "./helpers";
 
 type Saved = { settings: Record<string, unknown>; comfort?: string; soundCheck?: unknown; cues: { waits: number[] }; rest: { pauses: number }; bisection: { lines: { mark: number | null }[]; meanDevPct: number; corrections: number } };
 const played = (page: Page) => page.evaluate(() => JSON.parse(sessionStorage.getItem("purna.played") || "[]") as Saved[]);
@@ -220,6 +220,7 @@ test("Save makes a family page from a name; the next rounds follow each other, a
   await page.goto("/play");
   await page.getByRole("button", { name: "Start" }).click();
   await finishRound(page);
+  await keepIt(page);
   expect(calls).toEqual([]);
   await page.getByLabel("Who played?").fill("Nani");
   await page.getByRole("button", { name: "Save", exact: true }).click();

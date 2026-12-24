@@ -189,7 +189,6 @@ describe("after a round", () => {
     render(<Result session={s} comfort="fine" step={null} lang="en" calm onAgain={() => {}} table={null} missed={false} onTried={() => {}} onSee={() => {}} {...more} />);
   };
   const fresh = (over: Partial<SessionJson> = {}) => ({ ...found(4, 4), startedAt: at(0), durationS: 52, ...over }) as SessionJson;
-  const cards = (n: number, days: number, durationS: number) => Array.from({ length: n }, (_, i) => ({ id: `s_old_${days}_${i}`, startedAt: at(days), durationS }) as never);
 
   it("counts today's minutes, each round once, and nothing about other days", () => {
     const r = (id: string, days: number, durationS?: number) => ({ id, startedAt: at(days), durationS });
@@ -206,31 +205,6 @@ describe("after a round", () => {
     expect(readActive()).toBe(0);
     addActive(50);
     expect(readActive()).toBe(50);
-  });
-
-  it("lets a first day be one round, and shows how much of today's ten there's been from then on", () => {
-    show(fresh());
-    expect([id("play-today")!.textContent, id("play-stop")!.textContent]).toEqual(["For a first day, one round is plenty.", "That’s enough for today"]);
-    cleanup();
-    show(fresh(), { known: "Papa", saved: [...cards(2, 0, 70), ...cards(3, 1, 300)] });
-    expect(id("play-today")!.textContent).toBe("3 minutes today. Purna suggests about ten, on most days.");
-  });
-
-  it("asks when the next one is once they've had enough, and first of all after ten minutes or when they're tired", async () => {
-    show(fresh());
-    expect(id("next-one")).toBeNull();
-    await click("play-stop");
-    expect(document.activeElement!.id).toBe("next-h");
-    expect([!!id("play-stop"), !!id("play-again")]).toEqual([false, true]);             // stopping takes nothing away
-    cleanup();
-    show(fresh(), { comfort: "tired" });
-    expect(id("next-one")).toBeTruthy();
-    cleanup();
-    show(fresh(), { known: "Papa", saved: cards(6, 0, 100) });
-    expect([!!id("next-one"), id("break-due")!.textContent]).toEqual([true, t.rest]);
-    cleanup();
-    show(fresh(), { comfort: "dizzy" });
-    expect([id("next-one"), id("play-stop"), id("play-again")]).toEqual([null, null, null]);
   });
 
   it("puts tomorrow in their own calendar: a file made here, or on Android Google's own form, which gets a time and no name", async () => {
@@ -272,12 +246,17 @@ describe("after a round", () => {
 describe("the next day", () => {
   it("knows them again: whose page it is and how the week is going, on the way to Start", async () => {
     vi.useRealTimers();
+    history.replaceState(null, "", "/play");
+    await act(async () => { render(<SiteProvider><Play /></SiteProvider>); });
+    expect([id("side-b")!.textContent, id("play-week")]).toEqual(["Not sure? Leave it on Left.", null]);
+    cleanup();
     setKey("k".repeat(43));
     vi.stubGlobal("fetch", async () => new Response(JSON.stringify({ patient: { name: "Papa" }, sessions: [{ id: "s_1", startedAt: new Date().toISOString(), preset: "easy", leftHits: 4, leftTotal: 4, rightHits: 4, rightTotal: 4, hints: 0 }], notes: [], shares: [], plan: null }), { status: 200 }));
-    history.replaceState(null, "", "/play");
     await act(async () => { render(<SiteProvider><Play /></SiteProvider>); });
     const week = await vi.waitFor(() => { const e = id("play-week"); if (!e) throw new Error("not yet"); return e; });
     expect([week.getAttribute("href"), week.textContent]).toEqual(["/family", "Papa’s practiceThe first petal is lit."]);
     expect(week.compareDocumentPosition(id("play-start")!) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();   // Start doesn't move when it arrives
+    // The side stays next to Start, whoever is back; what to do when nobody knows it doesn't.
+    expect([within(id("play-side")!).getAllByRole("radio").length, id("play-side")!.getAttribute("aria-describedby"), id("side-b")]).toEqual([2, null, null]);
   });
 });

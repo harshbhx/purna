@@ -50,7 +50,7 @@ Purna doesn't watch for any of these, and a result can never rule a stroke in or
 
 ## During a round
 
-- A round takes a few minutes. Take breaks. After 10 minutes of practice in one sitting, Purna suggests one.
+- A round takes a couple of minutes. Take breaks. After 10 minutes of practice in one sitting, Purna suggests one.
 - **Pause at any time.** The round and its clock stop, and nothing counts against them.
 - Turn **only as far as is comfortable**. It never needs a quick or forced movement.
 

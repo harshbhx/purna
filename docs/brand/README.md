@@ -7,7 +7,7 @@ What Purna looks like and how it talks. The page to send people is [purna.byhars
 - **Name.** Purna, पूर्ण, Sanskrit and Hindi for whole. Say "poor-na". Always with a capital P in a sentence; the logo is in small letters.
 - **Tagline.** Practice for the side they miss.
 - **Sign-off,** for the end of a letter, a film or a talk: Petal by petal.
-- **In a sentence.** Purna is free home practice for people who stop noticing one side of the world after a stroke.
+- **In one line.** After a stroke, many people stop noticing one side of the world. Purna lets them practise looking there, free, on any phone. (`lib/one-line.ts`: the README, About, Partners and the press kit have the same.)
 - **Always said nearby:** a practice tool, not a medical device. First pilot in preparation.
 
 ## The flower

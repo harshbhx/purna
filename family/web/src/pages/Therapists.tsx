@@ -32,7 +32,7 @@ const ASKED = [
 export function Therapists() {
   const { t } = useSite();
   return (
-    <SiteFrame at="therapists" english>
+    <SiteFrame at="therapists" english plain>
       <PageHead h="See how they search when you’re not there." lede="Purna is home practice for spatial neglect. The person finds the whole lamps among broken ones, on both sides of a table. You get every search, step by step, on one page.">
         <Button asChild size="xl"><a href="/doctor#demo">Open the example</a></Button>
         <Button asChild size="xl" variant="outline"><a href="/play">Try a round yourself</a></Button>

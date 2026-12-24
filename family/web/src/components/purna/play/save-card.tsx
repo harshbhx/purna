@@ -2,6 +2,9 @@
 // the round goes there; without one, the page is made from a name alone, the same way a headset's code makes one. Without
 // the internet it waits on this device, and goes out by itself later (lib/unsent). With "Only on this device" switched on,
 // the page is made here and nothing is ever sent (lib/on-device).
+//
+// It's the one bright thing on the page after a round, so it takes as little of it as it can: `folded`, it's a single button until
+// somebody wants to keep the flower, and once it's kept it's one quiet line, because by then the next thing to do is another one.
 import { Check, Clock } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Anew } from "@/components/site/anew";
@@ -12,20 +15,35 @@ import { api, ApiError, getKey, onDevice, setKey } from "@/lib/api";
 import { forgetHere } from "@/lib/here";
 import { HERE, ownName } from "@/lib/own";
 import type { PlayText } from "@/lib/play-text";
-import { forgetPlayed, markSaved } from "@/lib/session";
 import { pageHere, type Goes } from "@/lib/in-a-row";
+import { forgetPlayed, markSaved } from "@/lib/session";
 import type { Me, SessionJson } from "@/lib/types";
 import { addRound as addTo, isAway, keepUnsent, letGo, makePage, pageToBe, sendUnsent, useUnsent, whereIs } from "@/lib/unsent";
+import { cn } from "@/lib/utils";
 
 /** A switch on the yellow card. */
 const SWITCH = "switch [--flame:#2a1140] checked:before:!bg-white";
+
+/** Where a round is by now, in one line: on their page, with the way there, or `waits` on this device for the internet. `then`: where the
+ *  next ones go, if there are any. */
+export function OnPage({ says, waits = false, open, then }: { says: string; waits?: boolean; open: string; then?: string }) {
+  const Icon = waits ? Clock : Check;
+  return (
+    <div id="save" className="flex w-full flex-wrap items-center gap-x-5">
+      <p id={waits ? "save-kept" : "save-done"} role="status" tabIndex={-1} className="m-0 flex min-h-12 items-center gap-2.5 text-[19px] leading-snug font-semibold outline-none"><Icon className="size-6 shrink-0 text-marigold" aria-hidden="true" strokeWidth={2.6} />{says}</p>
+      {!waits && <a href="/family" className="inline-flex min-h-12 items-center text-[18px] font-semibold">{open}</a>}
+      {then && <p id="save-next" className="m-0 basis-full text-[17px] leading-snug text-night-muted">{then}</p>}
+    </div>
+  );
+}
 
 /** `known`: the name on the family page this device has, when it's already been asked for. `also`: the rounds before this one
  *  that aren't saved yet; they go with it, unless the switch that `alsoSays` stands by is off. `onTried`: it wasn't a round of
  *  the person whose page it is. A daughter tries it on her father's phone, and his page and his therapist would take it for his.
  *  `when`: when it was played, for a round that isn't the one just over. `onSaved`: they're on a page, or wait here to go there, and
- *  which page that is. `goesOn`: a sitting can follow, and its rounds go there too (lib/in-a-row). */
-export function SaveCard({ session, t, h = t.saveH, when, known, also = [], alsoSays, onTried, onSaved, goesOn = false }: { session: SessionJson; t: PlayText; h?: string; when?: string; known?: string; also?: SessionJson[]; alsoSays?: string; onTried?: () => void; onSaved?: (to: Goes) => void; goesOn?: boolean }) {
+ *  which page that is. `goesOn`: a sitting can follow, and its rounds go there too (lib/in-a-row). `folded`: one button, where there's
+ *  no page yet, and what it asks comes when that's pressed. */
+export function SaveCard({ session, t, h = t.saveH, when, known, also = [], alsoSays, onTried, onSaved, goesOn = false, folded = false }: { session: SessionJson; t: PlayText; h?: string; when?: string; known?: string; also?: SessionJson[]; alsoSays?: string; onTried?: () => void; onSaved?: (to: Goes) => void; goesOn?: boolean; folded?: boolean }) {
   // "asking": there's a page on this device and its name is on the way. "away": it couldn't be reached just now.
   // "shut": the server doesn't know this device's key. That can be its own mistake, so a new page takes the place of that one only
   // when somebody says so. `at`: what opened the page this card speaks of.
@@ -69,7 +87,12 @@ export function SaveCard({ session, t, h = t.saveH, when, known, also = [], also
     if (!earlier) forgetPlayed(also.map((s) => s.sessionId));
   }
   const safe = saved !== null || kept !== null;
-  useEffect(() => { if (safe && went.current) onSaved?.(went.current); }, [safe]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The button that was pressed is gone by then, so the line that says it's kept takes the focus, and is read out.
+  useEffect(() => {
+    if (!safe) return;
+    if (document.activeElement === document.body) document.getElementById(kept === null ? "save-done" : "save-kept")?.focus({ preventScroll: true });
+    if (went.current) onSaved?.(went.current);
+  }, [safe]); // eslint-disable-line react-hooks/exhaustive-deps
   function leaveOut() {
     forgetPlayed([session.sessionId]);
     setTried(true);
@@ -129,56 +152,53 @@ export function SaveCard({ session, t, h = t.saveH, when, known, also = [], also
     } finally { window.removeEventListener("pagehide", leaving); at.current = pageHere(); setBusy(false); }
   }
 
-  // What Save does is said before anything is typed or pressed. (The privacy page opens beside this one: the round is only in this tab
-  // until it's saved.)
+  const [asked, ask] = useState(!folded);
+  useEffect(() => { if (folded && asked) { document.getElementById("save-h")?.focus({ preventScroll: true }); document.getElementById("save")?.scrollIntoView?.({ block: "nearest" }); } }, [asked]); // eslint-disable-line react-hooks/exhaustive-deps
+  // What Save does is said before anything is typed, and long before anything is sent. (The privacy page opens beside this one: the round
+  // is only in this tab until it's saved.)
   const fresh = page.is === "none" && !coming, notice = !stays && <p id="save-goes" className="m-0 text-[16px] leading-snug">{t.goes} <a href="/docs/privacy" target="_blank" rel="noopener" className="font-semibold text-inherit underline underline-offset-3">{t.goesMore}</a></p>;
+  const then = goesOn ? t.goAlong : undefined;
+  if (saved !== null) return <OnPage says={t.saved(saved)} open={t.open} then={then} />;
+  if (kept !== null) return <OnPage says={t.kept(kept)} waits open={t.open} then={then} />;
+  if (fresh && !asked) return <div id="save" className="w-full"><Button id="save-open" size="xl" variant="flame" className="max-sm:w-full" onClick={() => ask(true)}>{h}</Button></div>;
   return (
-    <section id="save" aria-labelledby="save-h" className="on-marigold flex w-full flex-col gap-3.5 rounded-3xl p-6 sm:p-7">
+    <section id="save" aria-labelledby="save-h" className={cn("flex w-full scroll-my-5 flex-col gap-3.5 rounded-3xl p-6 sm:p-7", tried ? "bg-night-raised" : "on-marigold")}>
       <div>
-        <h2 id="save-h" tabIndex={-1} className="display m-0 text-[28px] leading-tight outline-none">{h}</h2>
+        {/* It was somebody else's try, so the line under it is all there is to say. */}
+        <h2 id="save-h" tabIndex={-1} className={cn("display m-0 text-[28px] leading-tight outline-none", tried && "sr-only")}>{h}</h2>
         {when && <p id="save-when" className="m-0 mt-1.5 text-[18px] tabular-nums">{when}</p>}
       </div>
-      {saved !== null ? (
-        <div role="status" className="flex flex-col items-start gap-4">
-          <p className="m-0 flex items-center gap-2.5 text-[19px] font-semibold"><Check className="size-6 shrink-0" aria-hidden="true" strokeWidth={2.6} />{t.saved(saved)}</p>
-          {goesOn && <p id="save-next" className="m-0 text-[17px] leading-snug">{t.goAlong}</p>}
-          <Button asChild size="lg"><a href="/family">{t.open}</a></Button>
-        </div>
-      ) : kept !== null ? (
-        <p id="save-kept" role="status" className="m-0 flex items-start gap-3 text-[19px] leading-normal font-semibold"><Clock className="mt-0.5 size-6 shrink-0" aria-hidden="true" strokeWidth={2.4} />{t.kept(kept)}{goesOn && ` ${t.goAlong}`}</p>
-      ) : (
-        <form onSubmit={save} className="flex flex-col gap-3.5">
-          {fresh && (
-            <>
-              <div aria-live="polite"><p key={String(only)} className="m-0 animate-[fade-in_260ms_ease-out] text-[18px] leading-normal">{only ? t.onlyB : t.saveB}</p></div>
-              {notice}
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="save-name">{t.saveName}</Label>
-                {/* An example inside the field looks as if somebody had filled it in already. */}
-                <p id="save-name-ex" className="m-0 text-[17px]">{t.saveNameEx}</p>
-                <Input id="save-name" name="nickname" value={typed} onChange={(e) => setTyped(e.target.value)} aria-describedby="save-name-ex" maxLength={40} required pattern=".*\S.*" autoComplete="off" className="scroll-mb-24 border-transparent" />
-              </div>
-            </>
+      <form onSubmit={save} className="flex flex-col gap-3.5">
+        {fresh && (
+          <>
+            <div aria-live="polite"><p key={String(only)} className="m-0 animate-[fade-in_260ms_ease-out] text-[18px] leading-normal">{only ? t.onlyB : t.saveB}</p></div>
+            {notice}
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="save-name">{t.saveName}</Label>
+              {/* An example inside the field looks as if somebody had filled it in already. */}
+              <p id="save-name-ex" className="m-0 text-[17px]">{t.saveNameEx}</p>
+              <Input id="save-name" name="nickname" value={typed} onChange={(e) => setTyped(e.target.value)} aria-describedby="save-name-ex" maxLength={40} required pattern=".*\S.*" autoComplete="off" className="scroll-mb-24 border-transparent" />
+            </div>
+          </>
+        )}
+        {asks && <p id="save-whose" className="m-0 text-[18px] leading-normal">{t.whose(page.name)}</p>}
+        {tried && <p id="save-out" role="status" tabIndex={-1} className="m-0 text-[18px] leading-normal outline-none">{t.leftOut(page.name)}</p>}
+        {also.length > 0 && alsoSays && <label id="save-also" className="-my-1 flex min-h-12 w-fit cursor-pointer items-center gap-3.5 text-[18px] font-semibold"><input type="checkbox" role="switch" checked={earlier} onChange={(e) => setEarlier(e.target.checked)} className={SWITCH} />{alsoSays}</label>}
+        {page.is === "shut" && <p id="save-shut" role="status" className="m-0 text-[18px] leading-normal">{t.shut}</p>}
+        {!fresh && notice}
+        {/* Right under the name, so that it's still in view above a phone's keyboard. */}
+        <div className="flex flex-wrap gap-3">
+          {failed === "part" ? <Anew size="lg" autoFocus /> : (
+            <Button id="save-go" type="submit" size="lg" className="max-sm:w-full" variant={tried ? "outline" : "default"} disabled={busy || page.is === "asking"}>
+              {busy ? t.saving : coming ? t.saveTo(coming) : page.is === "known" ? t.saveTo(page.name) : page.is === "none" ? t.keep : page.is === "shut" ? t.retry : h}
+            </Button>
           )}
-          {asks && <p id="save-whose" className="m-0 text-[18px] leading-normal">{t.whose(page.name)}</p>}
-          {tried && <p id="save-out" role="status" tabIndex={-1} className="m-0 text-[18px] leading-normal outline-none">{t.leftOut(page.name)}</p>}
-          {also.length > 0 && alsoSays && <label id="save-also" className="-my-1 flex min-h-12 w-fit cursor-pointer items-center gap-3.5 text-[18px] font-semibold"><input type="checkbox" role="switch" checked={earlier} onChange={(e) => setEarlier(e.target.checked)} className={SWITCH} />{alsoSays}</label>}
-          {page.is === "shut" && <p id="save-shut" role="status" className="m-0 text-[18px] leading-normal">{t.shut}</p>}
-          {!fresh && notice}
-          {/* Right under the name, so that it's still in view above a phone's keyboard. */}
-          <div className="flex flex-wrap gap-3">
-            {failed === "part" ? <Anew size="lg" autoFocus /> : (
-              <Button id="save-go" type="submit" size="lg" className="max-sm:w-full" variant={tried ? "outline" : "default"} disabled={busy || page.is === "asking"}>
-                {busy ? t.saving : coming ? t.saveTo(coming) : page.is === "known" ? t.saveTo(page.name) : page.is === "none" ? t.keep : page.is === "shut" ? t.retry : h}
-              </Button>
-            )}
-            {asks && <Button id="save-not" type="button" size="lg" className="max-sm:w-full" variant="outline" disabled={busy} onClick={leaveOut}>{t.trying}</Button>}
-            {page.is === "shut" && <Button id="save-new" type="button" size="lg" variant="outline" className="border-[#2a1140]/60 hover:border-[#2a1140]" disabled={busy} onClick={() => setPage({ is: "none", name: "" })}>{t.save}</Button>}
-          </div>
-          {fresh && <label className="-my-1 flex min-h-12 w-fit cursor-pointer items-center gap-3.5 text-[18px] font-semibold"><input id="save-only" type="checkbox" role="switch" checked={only} onChange={(e) => { setOnly(e.target.checked); setFailed(null); }} className={SWITCH} />{t.only}</label>}
-          {failed && <p role="alert" className="m-0 text-[17px] font-semibold">{failed === "room" ? t.onlyNo : t.saveFail}</p>}
-        </form>
-      )}
+          {asks && <Button id="save-not" type="button" size="lg" className="max-sm:w-full" variant="outline" disabled={busy} onClick={leaveOut}>{t.trying}</Button>}
+          {page.is === "shut" && <Button id="save-new" type="button" size="lg" variant="outline" className="border-[#2a1140]/60 hover:border-[#2a1140]" disabled={busy} onClick={() => setPage({ is: "none", name: "" })}>{t.save}</Button>}
+        </div>
+        {fresh && <label className="-my-1 flex min-h-12 w-fit cursor-pointer items-center gap-3.5 text-[18px] font-semibold"><input id="save-only" type="checkbox" role="switch" checked={only} onChange={(e) => { setOnly(e.target.checked); setFailed(null); }} className={SWITCH} />{t.only}</label>}
+        {failed && <p role="alert" className="m-0 text-[17px] font-semibold">{failed === "room" ? t.onlyNo : t.saveFail}</p>}
+      </form>
     </section>
   );
 }

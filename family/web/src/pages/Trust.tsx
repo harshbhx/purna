@@ -10,7 +10,7 @@ import { useOpenOnPaper } from "@/components/trust/paper";
 import { Plan } from "@/components/trust/plan";
 import { Register } from "@/components/trust/register";
 import { ALL } from "@/components/trust/risks";
-import { KEPT } from "@/components/trust/rooms";
+import { KEPT_SHORT } from "@/components/trust/rooms";
 import { Say } from "@/components/trust/say";
 import { Button } from "@/components/ui/button";
 import { CONTACT, mailto, REPO } from "@/lib/facts";
@@ -129,18 +129,20 @@ export function Trust() {
 
       <Section id="kept" labelledBy="kept-h" className="scroll-mt-24">
         <H2 id="kept-h">What’s kept, and until when</H2>
-        <div className="reading mt-12 !max-w-none">
-          <table>
-            <thead><tr><th scope="col" className="w-[40%]">What</th><th scope="col" className="w-[26%]">Where</th><th scope="col">Until</th></tr></thead>
-            <tbody>{KEPT.map((k) => <tr key={k.what}><th scope="row">{k.what}</th><td data-h="Where">{k.where}</td><td data-h="Until"><Say>{k.until}</Say></td></tr>)}</tbody>
-          </table>
-        </div>
+        <dl id="kept-list" className="m-0 mt-10 border-b-2 border-border md:mt-12">
+          {KEPT_SHORT.map((k) => (
+            <div key={k.until} className="grid gap-x-16 gap-y-2 border-t-2 border-border py-6 md:py-7 lg:grid-cols-[1fr_1.6fr]">
+              <dt className="display text-[clamp(24px,2.3vw,31px)] leading-[1.12] text-balance">{k.until}</dt>
+              <dd className="m-0 max-w-[62ch] text-[19px] leading-[1.5]">{k.what}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="m-0 mt-6 text-[19px]"><a href="/docs/privacy#how-long-we-keep-it">Every line of it, on the privacy page</a></p>
         <div className="mt-14 grid gap-x-16 gap-y-5 lg:grid-cols-[1fr_1.6fr]">
           <H3 big className="max-w-[16ch]">When somebody presses “Delete everything”</H3>
           <div className="flex max-w-[62ch] flex-col gap-4 text-[19px]">
             <p className="m-0">Every round, note, link and name leaves the database at once, and the key opens nothing from then on.</p>
             <p className="m-0">One thing we can’t hurry. Cloudflare <a href="https://developers.cloudflare.com/d1/reference/time-travel/">keeps the database’s own history</a>, so that all of it can be put back to an earlier minute after an accident. It’s always on, and what was deleted stays in it until it runs out, after 30 days at most.</p>
-            <p className="m-0"><a href="/docs/privacy">The privacy page, in full</a></p>
           </div>
         </div>
       </Section>
