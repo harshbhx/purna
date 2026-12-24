@@ -18,7 +18,8 @@ host = "localhost"
 [assets]
 directory = "./dist"
 binding = "ASSETS"
-not_found_handling = "404-page"
+# Nothing there: src/worker.ts answers, with the page that says so, or a plain "not here" for a script that no browser may keep.
+not_found_handling = "none"
 # The saved versions as well: they get a box of their own on the way (src/worker.ts).
 run_worker_first = ["/api/*", "/hackathon/*"]
 
