@@ -17,8 +17,8 @@ const OLD = 60 * 86_400_000;
 const refused = new Set<string>();
 /** Somebody pressed "Try again": so do they. */
 export const askAgain = () => refused.clear();
-/** Rounds whose answer is still open, or may be taken back, while the page that asks is open (lib/in-a-row): they wait. Once it's closed
- *  nobody knows of that any more, and they go out the next time. */
+/** Rounds whose answer is still open, or may be taken back, while the page that asks is open (lib/in-a-row): they wait. The other windows
+ *  of this browser send what waits here too, so it's written down beside the round (`held`). */
 const held = new Set<string>();
 export const hold = (sessionId: string, on: boolean): void => { if (on) held.add(sessionId); else held.delete(sessionId); };
 /** The key of the page that was made here for a name, out of what waited: the rounds that follow go there too. */
@@ -28,7 +28,12 @@ interface Unsent {
   session: SessionJson;
   /** The key of the page it goes to; none when that page still has to be made, with this name. */
   auth?: string; name: string;
+  /** Since when (ms) it waits for an answer, in whichever window that's asked. */
+  held?: number;
 }
+/** For so long (ms). Whoever hasn't answered by then has closed the page, and it goes out as it is. */
+const HELD_MS = 5 * 60_000;
+const isHeld = (u: Unsent) => held.has(u.session.sessionId) || (u.held !== undefined && Math.abs(Date.now() - u.held) < HELD_MS);
 
 /** Makes a family page with this round on it, and gives back the only key there is to it. Nothing keeps it here, but for what it's
  *  asked with (lib/making.ts): whoever has kept the key says `isMade`. */
@@ -90,7 +95,7 @@ export function keepUnsent(sessions: SessionJson[], name: string, auth: string |
   // A newer copy takes the old one's place: it has the answer to how it felt.
   const have = readUnsent().filter((u) => !sessions.some((s) => s.sessionId === u.session.sessionId));
   for (const s of sessions) refused.delete(s.sessionId);
-  const add = sessions.map((session) => ({ session, name, ...(auth ? { auth } : {}) }));
+  const add = sessions.map((session) => ({ session, name, ...(auth ? { auth } : {}), ...(held.has(session.sessionId) ? { held: Date.now() } : {}) }));
   return have.length + add.length <= MOST && write([...have, ...add]);
 }
 
@@ -109,7 +114,7 @@ export const sendUnsent = (): Promise<void> => (going ??= run().finally(() => { 
 async function run(): Promise<void> {
   const left = new Set(refused);                                // looked at, and staying
   for (;;) {
-    const u = readUnsent().find((x) => !left.has(x.session.sessionId) && !held.has(x.session.sessionId));
+    const u = readUnsent().find((x) => !left.has(x.session.sessionId) && !isHeld(x));
     if (!u) return;
     const id = u.session.sessionId;
     // One from before there was a Purna isn't old: its device's clock was wrong when it was played, and may have been set right since.

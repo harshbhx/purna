@@ -6,6 +6,7 @@ import { SaveCard } from "@/components/purna/play/save-card";
 import { CodeForm } from "@/components/site/code-form";
 import { SiteProvider } from "@/components/site/site";
 import { api, clearKey, getKey, setKey } from "@/lib/api";
+import { goAlong } from "@/lib/in-a-row";
 import { dropInvite } from "@/lib/invite";
 import { getReady, makeTheirPage } from "@/lib/new-person";
 import { PLAY } from "@/lib/play-text";
@@ -140,6 +141,24 @@ describe("a page that was made, and the answer got lost", () => {
     const { key } = await (await import("@/lib/new-person")).makeTheirPage(who, rounds);
     expect(all()).toEqual([["Kamla", 1]]);
     expect(pages.has(key)).toBe(true);
+  });
+});
+
+describe("a round whose answer is still open", () => {
+  it("is sent by no other window of this browser, and goes out as it is once the page that asked has been closed", async () => {
+    const key = "k".repeat(43), to = { key, name: "Asha" }, { comfort: _, ...open } = round("a"), felt = () => pages.get(key)!.rounds.map((r) => r.comfort ?? "nothing");
+    setKey(key);
+    pages.set(key, { name: "Asha", rounds: [], notes: [] });
+    goAlong(open, to, true);
+    await (await window2()).sendUnsent();                                            // the family's page, opened beside it
+    expect(felt()).toEqual([]);
+    goAlong({ ...open, comfort: "tired" }, to);
+    await sendUnsent();
+    expect(felt()).toEqual(["tired"]);
+    goAlong({ ...open, sessionId: "s_b" }, to, true);
+    later(6 * 60_000);
+    await (await window2()).sendUnsent();
+    expect(felt()).toEqual(["nothing", "tired"]);
   });
 });
 
