@@ -5,7 +5,7 @@ import { HERE } from "./own";
 const KEY = "purna.familyKey";
 /** Said in this tab whenever its key is another one, or gone. (Other tabs hear "storage".) */
 export const KEY_TOLD = "purna:key";
-const told = () => { window.dispatchEvent(new Event(KEY_TOLD)); };
+const told = () => { if (typeof window !== "undefined") window.dispatchEvent(new Event(KEY_TOLD)); };
 /** For a browser that won't keep it: the page that was opened or made here, for as long as this window shows the same page. */
 let here: string | null = null;
 

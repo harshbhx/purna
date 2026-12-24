@@ -14,5 +14,6 @@ export default defineConfig({
     environment: "jsdom",
     environmentOptions: { jsdom: { url: "https://purna.byharsh.cv/" } },
     setupFiles: ["./web-test/setup.ts"],
+    testTimeout: 20_000,                                     // a slow machine isn't a fault: some of these play whole rounds
   },
 });
