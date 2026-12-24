@@ -230,6 +230,43 @@ for (const d of DEVICES) test.describe(d.name, () => {
     expect(problems).toEqual([]);
   });
 
+  const held = phone || d.id === "cardboard", plugged = d.id === "pc-headset";
+  test(one("the address typed by hand: Start leads the right way, and in a headset it's five presses to the first round"), async ({ page }, info) => {
+    const problems = watchConsole(page), me = await Person.wear(page, d), start = page.locator("#start").first();
+    info.annotations.push({ type: "of", description: `${has.get(d.id)}` });
+    await page.goto("/");
+    await expect(start, "without scrolling").toBeInViewport({ ratio: 1 });
+    if (held || plugged) {
+      await step("somebody who looks at a screen gets the table on it, and the headset beside it where one is plugged in", async () => {
+        await expect(start).toHaveText("Start a round");
+        await start.click();
+        await expect(page.locator("#play-start")).toBeVisible();
+        const into = page.getByRole("link", { name: "Start in the headset" });
+        if (held) { await page.waitForTimeout(500); await expect(into).toHaveCount(0); return; }
+        await into.click();
+        await expect(page.locator("#xr-start")).toBeEnabled();
+      });
+    } else {
+      await step("the first button on the home page leads into it", async () => {
+        await expect(start).toHaveText("Start in this headset");
+        await start.click();
+        await expect(page.locator("#xr-start")).toBeEnabled();
+      });
+      await step("from there it's one press on the page, the table, one lamp to try, and Got it", async () => {
+        await me.enter();
+        if (seesRoom) { await me.says(SAYS.place); await me.face(AHEAD); await me.run((d.findsAfter ?? 0) + 0.8); await me.press(AHEAD); }
+        await me.says(SAYS.learn, 6);
+        await me.run(1);
+        const it = (await me.things()).find((t) => t.seen > 0.5 && Math.abs(t.lift) < 1.5 && t.x > 4)!;
+        await me.press(await me.onTable(it.x, 2.5, it.z));
+        await me.run(1.4);
+        await me.button("ok");
+        await me.says(SAYS.round, 3);
+      });
+    }
+    expect(problems).toEqual([]);
+  });
+
   if (seesRoom && d.virtual && !phone) test(one("the virtual room instead, because they'd rather"), async ({ page }, info) => {
     const { me, problems } = await toRound(page, info, d, { evening: true });
     await step("the table is there already, and every whole lamp on it lights", async () => {

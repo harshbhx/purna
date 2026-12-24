@@ -15,6 +15,7 @@ import { Fragment, Suspense, useEffect, useMemo, useRef, useState, type Keyboard
 import { ShareAlong, WatchedSign } from "@/components/along/share";
 import { useOwn } from "@/components/along/use-own";
 import { Feel } from "@/components/purna/play/feel";
+import { HeadsetDoor } from "@/components/purna/headset-door";
 import { AloudSwitch, HearIt } from "@/components/purna/play/hear-it";
 import { HeadSwitch } from "@/components/purna/play/head-switch";
 import { Over } from "@/components/purna/play/over";
@@ -599,6 +600,7 @@ export function Play() {
                     <div className="mt-6 flex flex-wrap items-center gap-2.5 max-sm:w-full sm:mt-7 sm:gap-3 sideways:mt-4">
                       <Button id="play-start" size="xl" variant="flame" className="max-sm:w-full sm:min-w-44" onClick={begin}>{checking ? t.check.start : t.start}</Button>
                       <HearIt t={t} talking={talking} onHear={hear} className="max-sm:h-12 max-sm:w-full" />
+                      <HeadsetDoor lang={lang} check={checking} className="max-sm:w-full" />
                     </div>
                     {!waiting && (
                       <fieldset id="play-side" aria-describedby="side-b" className="m-0 mt-5 border-0 p-0 sm:mt-6">
