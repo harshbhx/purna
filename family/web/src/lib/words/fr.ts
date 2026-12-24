@@ -152,7 +152,7 @@ export const family: Dict = {
     howLong: "Combien de temps le lien doit-il rester valable ?", spans: ["Une semaine", "Un mois", "Trois mois"], longer: "Un mois de plus", endedH: "Les liens qui ne sont plus valables", endedOn: (when) => `N’est plus valable depuis le ${when}`, again: "Le réactiver",
     later: (until) => `Le lien est maintenant valable jusqu’au ${until}. Le thérapeute peut garder celui qu’il a.`,
     ready: "Votre lien est prêt", readyB: (until) => `Faites scanner ce code au rendez-vous, ou envoyez le lien. Il est valable jusqu’au ${until}.`,
-    qr: "Un code carré qui ouvre le lien du thérapeute", copy: "Copier le lien", whatsapp: "WhatsApp", email: "E-mail", more: "Envoyer autrement",
+    qr: "Un code carré qui ouvre le lien du thérapeute", copy: "Copier le lien", whatsapp: "WhatsApp", email: "E-mail", more: "WhatsApp et autres", paste: "Copié. Collez-le maintenant dans WhatsApp.",
     line: (name, until) => `Voici les séances d’entraînement ${de(name)} avec Purna. Le lien marche jusqu’au ${until}.`, subject: (name) => `L’entraînement ${de(name)} avec Purna`,
     linksH: "Les liens qui marchent en ce moment", until: (when) => `Valable jusqu’au ${when}`, show: "Afficher", stop: "Arrêter", another: "En créer un autre",
     stopped: "C’est arrêté. Ce lien ne marche plus.", elsewhere: "Créé sur un autre appareil",
