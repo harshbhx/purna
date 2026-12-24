@@ -112,6 +112,19 @@ describe("the voice", () => {
     expect(said.at(-1)).toBe(t.none);
   });
 
+  it("never waits for a page that a call has silenced, and has nothing to catch up on when it's heard again", async () => {
+    vi.useFakeTimers();
+    const c = Object.assign(new FakeContext(), { state: "suspended", resume: () => new Promise<void>(() => {}) }), v = new Voice(() => ({ context: c as unknown as AudioContext, out: {} as AudioNode }), "en");
+    v.say(t.ask, t.no);
+    await vi.advanceTimersByTimeAsync(3000);
+    expect([said, v.talking]).toEqual([[], false]);
+    c.state = "running";
+    v.then(t.yes);
+    await vi.advanceTimersByTimeAsync(10);
+    expect(said).toEqual([t.yes]);
+    vi.useRealTimers();
+  });
+
   it("goes on without a recording that won't come", async () => {
     vi.stubGlobal("fetch", vi.fn(async (url: string) => { if (url === voiceUrl("en", t.ask)) throw new Error("offline"); return { ok: url !== voiceUrl("en", t.no), arrayBuffer: async () => ({ of: url }) }; }));
     const v = make();
@@ -214,6 +227,35 @@ describe("a round, heard", () => {
     expect(said.at(-1)).toBe(t.ended);                             // the question waits until that has been said
     await done();
     expect(said.at(-1)).toBe(t.feelH);
+    vi.restoreAllMocks();
+  });
+
+  it("rings no bell from before: what couldn't be heard after a call stays away when a press wakes the page", async () => {
+    let frame: FrameRequestCallback = () => {}, ms = 1000, asleep = false, touch = false;
+    vi.stubGlobal("requestAnimationFrame", (f: FrameRequestCallback) => { frame = f; return 1; });
+    vi.spyOn(performance, "now").mockImplementation(() => ms);
+    // An iPhone: only a touch wakes it.
+    vi.stubGlobal("AudioContext", class extends FakeContext {
+      constructor() { super(); Object.defineProperty(this, "state", { get: () => (asleep ? "interrupted" : "running") }); }
+      async resume() { if (!touch) throw new Error("not from a touch"); asleep = false; }
+    });
+    keepSettings({ ...USUAL, practice: false, aloud: false });
+    show();
+    await click("play-start");
+    await settle();
+    const pass = (s: number) => act(async () => { for (; s > 0; s--) { ms += 1000; frame(0); } });
+    await pass(7);
+    expect(rung.map((r) => /bell/.test(r.buffer!.of))).toEqual([true]);                 // heard as always
+    asleep = true;
+    fireEvent.click(document.querySelector('#play-table [aria-label="Whole"]')!);          // its little sound isn't heard, and the next bell isn't either
+    await pass(14);
+    await wait(500);
+    expect(document.getElementById("play-says")!.textContent).toBeTruthy();               // but it's on the screen
+    expect(rung).toHaveLength(1);
+    touch = true;
+    await act(async () => { fireEvent.click(document.querySelector('#play-table [aria-label="Whole"]')!); });
+    await settle();
+    expect(rung.map((r) => /light/.test(r.buffer!.of))).toEqual([false, true]);
     vi.restoreAllMocks();
   });
 
