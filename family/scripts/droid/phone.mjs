@@ -23,7 +23,9 @@ let nth = 0;
 export function picture(name, wide = 420) {
   const file = join(out, `${String(++nth).padStart(3, "0")}-${name}`);
   try {
-    writeFileSync(`${file}.png`, execFileSync("adb", ["exec-out", "screencap", "-p"], { maxBuffer: 1 << 28, timeout: 60_000 }));
+    // (A phone with two screens writes a warning before its picture.)
+    const png = execFileSync("adb", ["exec-out", "screencap", "-p"], { maxBuffer: 1 << 28, timeout: 60_000 }), begins = png.indexOf(Buffer.from([0x89, 0x50, 0x4e, 0x47]));
+    writeFileSync(`${file}.png`, png.subarray(Math.max(0, begins)));
     execFileSync("convert", [`${file}.png`, "-resize", `${wide}x`, "-quality", "80", `${file}.jpg`]); execFileSync("rm", [`${file}.png`]);
   } catch (e) { say("no picture:", String(e).slice(0, 120)); return; }
   say(`picture ${file.split("/").pop()}`);
