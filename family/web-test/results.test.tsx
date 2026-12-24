@@ -213,8 +213,9 @@ describe("the words agree with the numbers", () => {
     expect(share(10, "now", 1)).toBeGreaterThan(share(10, "now", 0) * 1.5);                                    // and then it comes
     const seen = GROWTHS.map((g) => share(g, "now", 1));
     expect(seen).toEqual([...seen].sort((a, b) => a - b));
-    // The first rule told people who got better that they got worse. A step back is noticed no sooner than a step forward.
-    expect(share(20, "before", 1, "less")).toBeGreaterThan(0.1);
+    // The first rule told some people who got better that they got worse, and this one nobody. (It looked like 20 in 100 while the
+    // simulated players handed in Challenge empty.) A step back is noticed no sooner than a step forward.
+    expect(share(20, "before", 1, "less")).toBeGreaterThan(share(20, "now", 1, "less"));
     expect(share(20, "now", 1, "less")).toBeLessThan(0.01);
     expect(share(-10, "now", 1, "less")).toBeLessThan(share(10, "now", 1) + 0.05);
     expect(share(10, "now", 1, "more", {}, "standard")).toBeGreaterThan(share(10, "now", 1));                  // a steady level sees more
