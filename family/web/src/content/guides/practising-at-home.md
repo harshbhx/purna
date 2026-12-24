@@ -7,7 +7,7 @@ ground: dusk
 description: Nobody knows the perfect amount. What studies tried, what a good few minutes look like, and the signs that say stop.
 published: 2026-12-23
 reviewed: 2026-12-23
-related: [how-therapists-test-for-neglect, questions-for-the-therapist, how-to-help-at-home]
+related: [exercises-for-left-neglect, questions-for-the-therapist, how-therapists-test-for-neglect]
 keywords: exercise exercises training therapy how often how long minutes daily app does it work cure
 ---
 # Practising at home: how much, how often, when to stop
@@ -16,12 +16,12 @@ Nobody knows the right amount yet, so let their therapist set it, and let tiredn
 
 ## What's known, and what isn't
 
-- Practising a search makes people better at searching. That's what the studies of it find.
+- Practising a search may make people better at searching. The studies are small, and they don't agree.
 - Whether it carries over into daily life is very uncertain. The Cochrane review of the treatments couldn't say.
 - It can be done at home. In one study people did two sessions with a therapist, then ten on their own over two weeks.
 - How long and how often is an open question. Any page that gives you an exact number is guessing.
 
-That's why the first step is a question, not an exercise.
+That's why the first step is a question, not an exercise. Once you have an answer, here are [three to do in the kitchen](exercises-for-left-neglect.md).
 
 ## Before the first time
 
@@ -70,7 +70,7 @@ And look past the exercise. People get better at any task they repeat, and that 
 
 ### Does practice cure neglect?
 
-No study shows that. Practice makes people better at searching. What it does for daily life isn't known, and honest people will tell you so.
+No study shows that. Practice may make people better at searching. What it does for daily life isn't known, and honest people will tell you so.
 
 ### Can they do it alone?
 
@@ -86,7 +86,7 @@ No. Ask again tomorrow, or ask for something smaller. If it's no for a week, tel
 
 ## Sources
 
-- [NCBI Bookshelf](https://www.ncbi.nlm.nih.gov/books/NBK585577/). Practising scanning improves scanning.
+- [NCBI Bookshelf](https://www.ncbi.nlm.nih.gov/books/NBK585577/). Practising scanning improves scanning, on evidence too weak to recommend it. In the [Cochrane review](https://pmc.ncbi.nlm.nih.gov/articles/PMC8247630/), seven small trials put together showed no clear gain on tests of neglect.
 - [Cochrane review of treatments for neglect](https://pmc.ncbi.nlm.nih.gov/articles/PMC8247630/). The effect on daily life is very uncertain.
 - [Rossit and others, 2017](https://research-portal.uea.ac.uk/en/publications/efficacy-of-home-based-visuomotor-feedback-training-in-stroke-pat/). Two sessions with a therapist, then ten at home.
 - [ATTEND, The Lancet, 2017](https://researchonline.lshtm.ac.uk/4052645). Why the therapist runs the plan.

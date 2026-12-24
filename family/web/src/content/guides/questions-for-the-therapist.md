@@ -8,7 +8,7 @@ ground: night
 description: A list to print and take with you. What's going on, what to do at home, what isn't safe yet, and who to call between visits.
 published: 2026-12-23
 reviewed: 2026-12-23
-related: [how-therapists-test-for-neglect, practising-at-home, a-safer-home]
+related: [how-therapists-test-for-neglect, prism-glasses-and-eye-patches, practising-at-home]
 keywords: ask doctor appointment list print occupational therapy waiting visit
 ---
 # Questions to ask the therapist
@@ -20,7 +20,7 @@ Appointments are short, and it's easy to come home with the one question that ma
 ## What's going on
 
 - Is it neglect, a missing part of the visual field, or both? Has each been tested?
-- Which side is it? Is it the space around them, one side of each thing, or their own body as well?
+- Which side is it? Is it the space around them, one side of each thing, or [their own body](forgetting-one-side-of-the-body.md) as well?
 - Do they know about it? How should we talk about it at home?
 - Could their hearing on that side be affected too?
 
@@ -37,7 +37,7 @@ Appointments are short, and it's easy to come home with the one question that ma
 - Can they be alone? For how long?
 - The stove, the stairs, shaving, the bath: which of these need someone with them?
 - Can they cross a road alone?
-- Who decides about driving, and when will we talk about it?
+- Who decides about [driving](driving-with-neglect.md), and when will we talk about it?
 - Which of their medicines is dangerous to miss?
 
 ## Practice
@@ -45,6 +45,7 @@ Appointments are short, and it's easy to come home with the one question that ma
 - Is practising at home right for them now?
 - What exactly, on which side, how long, how often?
 - What should make us stop?
+- Would [prism glasses, a patch or a mirror](prism-glasses-and-eye-patches.md) be worth trying?
 - We've found a practice tool called Purna. Would you look at it and tell us whether it suits them? You could [see an example](/for-therapists) first.
 
 ## What comes next

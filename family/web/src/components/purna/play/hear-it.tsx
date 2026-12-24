@@ -2,10 +2,11 @@
 import { Volume2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { PlayText } from "@/lib/play-text";
+import { cn } from "@/lib/utils";
 
-export function HearIt({ t, talking, onHear }: { t: PlayText; talking: boolean; onHear: () => void }) {
+export function HearIt({ t, talking, onHear, className = "mt-5" }: { t: PlayText; talking: boolean; onHear: () => void; className?: string }) {
   return (
-    <Button id="play-hear" variant="night" className="mt-5 bg-[rgb(23_10_38/0.55)]" onClick={onHear}>
+    <Button id="play-hear" variant="night" className={cn("bg-[rgb(23_10_38/0.55)]", className)} onClick={onHear}>
       {talking ? <span className="talking" aria-hidden="true"><i /><i /><i /></span> : <Volume2 />}
       {talking ? t.hush : t.hear}
     </Button>

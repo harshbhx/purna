@@ -1,10 +1,12 @@
 // The language and words every public page shares, and the frame around them: header, main, footer.
 import { createContext, startTransition, StrictMode, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
+import { picturesAhead, whenQuiet } from "@/lib/ahead";
 import { getLang, keepLinkLang, saveLang, type Lang } from "@/lib/lang";
 import { en, loadText, type SiteText } from "@/lib/site-text";
 import { SiteFooter } from "./footer";
 import { SiteHeader, type NavId } from "./header";
+import { Safe } from "./safe";
 
 interface Site { t: SiteText; lang: Lang; setLang: (l: Lang) => void }
 const Ctx = createContext<Site>({ t: en, lang: "en", setLang: () => {} });
@@ -23,7 +25,7 @@ export function SiteProvider({ first, children }: { first?: { lang: Lang; text: 
 export function mountSite(page: ReactNode): void {
   keepLinkLang();
   const root = document.getElementById("root")!, lang = getLang();
-  const tree = (first?: { lang: Lang; text: SiteText }) => <StrictMode><SiteProvider first={first}>{page}</SiteProvider></StrictMode>;
+  const tree = (first?: { lang: Lang; text: SiteText }) => <StrictMode><SiteProvider first={first}><Safe>{page}</Safe></SiteProvider></StrictMode>;
   if (lang === "en" && root.hasChildNodes()) { startTransition(() => { hydrateRoot(root, tree()); }); return; }
   void loadText(lang).then((first) => {
     startTransition(() => createRoot(root).render(tree(first)));
@@ -52,6 +54,8 @@ function useSection() {
 export function SiteFrame({ at, plain = false, english = false, film = false, children }: { at?: NavId; plain?: boolean; english?: boolean; film?: boolean; children: ReactNode }) {
   const { t, lang } = useSite();
   useSection();
+  // The film sees to this itself, once it has everything it needs (home/story.tsx).
+  useEffect(() => { if (film) return; let stop = () => {}; const off = whenQuiet(() => { stop = picturesAhead(); }); return () => { off(); stop(); }; }, [film]);
   return (
     <div lang={lang}>
       <a href="#main" className="sr-only z-[60] rounded-full bg-primary px-6 py-3.5 font-semibold text-primary-foreground no-underline focus:not-sr-only focus:fixed focus:top-4 focus:left-4">{t.nav.skip}</a>

@@ -26,14 +26,15 @@ export const feelAloud = (t: PlayText, good = t.fine): string[] => [t.feelH, goo
 export function spokenLines(lang: Lang): string[] {
   const t = PLAY[lang], x = XR[lang];
   const round = [
-    ...THEMES.map((k) => t.h[k]), t.lede, t.ledeOther, t.ask, t.no, t.yes, t.first, t.firstOther, t.pausedB, t.rest,
+    ...THEMES.map((k) => t.h[k]), t.lede, t.ledeOther, t.ask, t.no, t.yes, t.first, t.firstOther, t.pausedB, t.leave, t.leaveOther, t.ended, t.rest,
     t.head.finding, t.head.on, t.head.lost, t.head.first, t.head.firstOther, t.check.h, t.check.lede, t.check.first,
     ...feelAloud(t), t.tiredB, t.dizzyB, t.all, t.none, t.well,
     ...SIDES.flatMap((of) => Array.from({ length: of + 1 }, (_, n) => [t.heard("L", n, of), t.heard("R", n, of)]).flat()),
   ];
   const headset = [
-    x.lede, x.ledeOther, x.phone.lede, x.phone.ledeOther, x.set, x.setPinch, x.setHold, x.setOutline, x.choose, x.theirs, x.whole, x.broken, x.pinch, x.pinchOther, x.hold, x.holdOther,
-    x.good, x.stop, x.stopB, x.thanks, x.rest, x.phone.setPinch, x.phone.pinch, x.phone.pinchOther, x.phone.stop,
+    x.onTable, x.inRoom, x.light, x.lightOther, x.set, x.setPinch, x.setPull, x.setOutline, x.setOutlinePull, x.setHold, x.setRaise, x.startHold, x.startRaise, x.choose, x.theirs, x.whole, x.broken, x.tryPinch, x.tryPull, x.tryHold, x.phone.tryPinch,
+    x.pinch, x.pinchOther, x.pull, x.pullOther, x.hold, x.holdOther,
+    x.good, x.stop, x.stopB, x.rise, x.riseB, x.thanks, x.rest, x.phone.setPinch, x.phone.pinch, x.phone.pinchOther, x.phone.stop,
   ];
   return [...new Set([...round, ...headset])];
 }

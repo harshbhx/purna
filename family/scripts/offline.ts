@@ -6,8 +6,8 @@ import { join, resolve } from "node:path";
 import type { Plugin } from "vite";
 
 /** Pages that open without the internet. The safety page is one: it says what to do when someone feels unwell. */
-export const OFFLINE_PAGES = ["/play", "/family", "/docs/safety", "/offline"];
-const ENTRIES = ["play", "family", "offline"];
+export const OFFLINE_PAGES = ["/play", "/paper", "/family", "/docs/safety", "/offline"];
+const ENTRIES = ["play", "paper", "family", "offline"];
 /** Loaded only after someone switches the camera on, and half a megabyte: "Turn with your head" works offline once it's been used online. */
 const LEAVE_OUT = /facefilter/i;
 /** Fonts for browsers from before 2016. */
@@ -40,7 +40,7 @@ export function offline(): Plugin {
     closeBundle() {
       if (!existsSync(join(out, "play.html"))) return;
       const pages = OFFLINE_PAGES.map((p) => readFileSync(join(out, `${p.slice(1)}.html`), "utf8"));
-      const table = readdirSync(join(out, "media/table")).filter((f) => f.endsWith(".avif")).map((f) => `/media/table/${f}`);
+      const table = readdirSync(join(out, "media/table")).filter((f) => f.endsWith(".avif") && !f.startsWith("show-")).map((f) => `/media/table/${f}`);    // offline, the live table is already there
       const list = [...new Set([...files.map((f) => `/${f}`), ...pages.flatMap(named), ...table])].filter((f) => !OLD.test(f) && existsSync(join(out, f))).sort();
       const code = readFileSync(resolve(root, "sw.js"), "utf8"), hash = createHash("sha256").update(code);
       for (const p of pages) hash.update(p);

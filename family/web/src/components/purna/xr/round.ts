@@ -25,7 +25,7 @@ export class Round {
   readonly whole: number;
   /** When it ended (seconds), or -1. */
   over = -1;
-  private ids: string[]; private items; private litAt: number[]; private cueUntil = 0;
+  private ids: string[]; private items; private litAt: number[]; private cueUntil = 0; private looks = 0;
 
   constructor(private p: Play, readonly e: PurnaEngine, readonly set: XrSet, private from: number) {
     const { s } = p;
@@ -37,21 +37,26 @@ export class Round {
     s.table.side = set.side;
     s.table.cue = "none";
     s.table.stand("round", this.things);
-    s.table.dress(moodFor(set.theme, s.own, set.large));
+    s.table.dress(moodFor(set.theme, s, set.large));
     pastDrift(e, from, e.start(from).phase);
   }
 
   get found() { return this.e.litIds("near").length; }
   reach(each: Touch) { if (this.over < 0) for (let i = 0; i < this.items.length; i++) { const it = this.items[i]; each(this.ids[i], it.x, 1.2, it.u, it.sizeCm / 2 + 1.2); } }
 
-  /** A pinch on one of them. */
-  pinch(id: string, t: number, yaw: number, hand?: Hand) {
+  /** A pinch on one of them, or whatever they press with. */
+  pinch(id: string, t: number, yaw: number, hand?: Hand, by = "") {
     const i = this.ids.indexOf(id), it = this.items[i];
     if (!it || this.over >= 0) return;
+    if (by === "a look") this.looks++;
     const kind = this.e.pinch(t, it.id, yaw, hand);
     if (kind === "lit") { this.litAt[i] = t; this.p.s.sound.light(it.x, it.u); if (this.set.theme !== "lamps") this.p.rise(it.x, it.u, t); }
     else if (kind === "chipped") { this.things[i].rocked = t; this.p.s.sound.tick(it.x, it.u); }
   }
+
+  /** The table was set for someone who looks and holds, and a hand took over. Before a look has pressed anything, that makes it
+   *  a round played by hand, and the record should say so. */
+  byHand() { if (!this.looks) this.e.settings.input = "pinch"; }
 
   /** Tells the engine the time and where the head points, and passes on its hints. `say` shows a line for a moment. True once
    *  the round has ended by itself. */

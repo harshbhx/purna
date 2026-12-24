@@ -7,7 +7,7 @@ ground: night
 description: After a stroke, a person can stop noticing one side of the world and not know it. What it looks like, why it's usually the left, and who to tell.
 published: 2026-12-23
 reviewed: 2026-12-23
-related: [how-to-help-at-home, neglect-or-visual-field-loss, how-therapists-test-for-neglect]
+related: [how-long-does-neglect-last, how-to-help-at-home, neglect-or-visual-field-loss]
 keywords: neglect meaning hemispatial unilateral inattention left side ignores me ignoring one side blind half stroke brain lazy recover how long
 ---
 # What is spatial neglect?
@@ -17,12 +17,12 @@ It means a person stops noticing one side of the world after a stroke, usually t
 ## What you might see
 
 - Food stays on one half of the plate.
-- They bump into the door frame, or the edge of the bed, always on the same side.
+- They [bump into the door frame](doorways-and-wheelchairs.md), or the edge of the bed, again and again.
 - They miss the first words of a line, so what they read stops making sense.
 - They hardly ever turn their head that way.
 - When you stand on that side, they don't look at you. It hurts, and it isn't about you.
 
-One of these on its own can mean many things. Several of them, always on the same side, are worth a phone call.
+One of these on its own can mean many things. Several of them, mostly on the same side, are worth a phone call.
 
 ## Attention is like a torch
 
@@ -30,7 +30,7 @@ Think of a dark room and one torch. Everything in the room is still there, but y
 
 ![A table seen from above, with someone sitting at it. A wide beam covers the right half: a bowl, a spoon, a glass and some bread. On the left half, outside the beam, a mug, a pack of pills and reading glasses are only outlines.](figure:attention "Everything is on the table. Their attention only reaches one side of it.")
 
-It can be about more than seeing. Some people miss sounds from that side, or forget about the arm and leg on it. And it comes in two kinds, which can go together:
+It can be about more than seeing. Some people miss sounds from that side, or [forget about the arm and leg on it](forgetting-one-side-of-the-body.md). And it comes in two kinds, which can go together:
 
 - **One side of the space around them.** The left of the table, the left of the room.
 - **One side of each thing.** The left of every cup and every word, wherever it is.
@@ -49,7 +49,7 @@ It also isn't the same as losing part of the field of vision, though it can look
 
 ## What can be done
 
-It can fade by itself, and it can stay. Nobody can promise you which.
+It can fade by itself, and it can stay. Nobody can promise you which, but studies have counted [how long it lasts](how-long-does-neglect-last.md).
 
 Practising how to look makes people better at looking: that's what studies of scanning practice find. Whether it changes daily life is much less certain: the Cochrane review of the treatments couldn't tell.
 

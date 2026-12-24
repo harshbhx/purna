@@ -1,9 +1,9 @@
 // The top of the home page: his plate, and what happens when you turn it. The visitor turns it, by scrolling, by dragging it
 // round, or with the button; he eats the rest; then the camera pulls straight back over the table and the whole home.
 //
-// Every picture is a photograph-like render from straight above (scripts/brand). Between two of them the plate is really
-// turned, and only the light is cross-faded, so it moves like a thing and not like a slideshow. The timeline and the camera
-// are plain maths in lib/story.ts.
+// What a frame looks like is in film.ts, who draws it in painters.ts, and the timeline and the camera are plain maths in
+// lib/story.ts. This follows the scroll. The stage is as tall as the screen ever gets, and the words stand in the part that's
+// always in view, so nothing is measured again when a phone's address bar slides away.
 //
 // Without scripts, or for people who ask for less motion, the same four lines stand under each other with a still picture
 // each (.story in styles.css). Nothing is only in the moving version.
@@ -12,131 +12,20 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Mark } from "@/components/brand/flower";
 import { useSite } from "@/components/site/site";
 import { Button } from "@/components/ui/button";
-import { MARK, MARK_ANGLES } from "@/lib/flower";
+import { dear, picturesAhead, quick, whenQuiet } from "@/lib/ahead";
 import { inHeadset, startHref } from "@/lib/start";
-import { AFTER_DINNER, clothAt, flowerAt, HANDS, HOME, homeFor, momentAt, scrollForAngle, shotAt, smooth, SQUARE, TABLE, type Moment, type Shot } from "@/lib/story";
+import { AFTER_DINNER, homeFor, momentAt, scrollForAngle, shotAt, type Ends, type Moment } from "@/lib/story";
 import { cn } from "@/lib/utils";
+import { Film, PLATES } from "./film";
 import { MOVES } from "./moves";
+import { painterFor } from "./painters";
 
-/** A picture for every 30 degrees of the turn, and for every second bite of eight. */
-const STEP = 30, BITE = 2;
-const MARIGOLD = "#ffb11a", NIGHT = "#2a1140", DIR = "/media/story/";
-
-/** Loads and draws the pictures. Anything that hasn't arrived is stood in for by its nearest neighbour. */
-class Film {
-  private pics = new Map<string, ImageBitmap | null>();
-  private plate = document.createElement("canvas");
-  private g: CanvasRenderingContext2D;
-  private petal = new Path2D(MARK);
-  constructor(private canvas: HTMLCanvasElement, readonly small: boolean, private type: "avif" | "webp", private onLoad: () => void) { this.g = canvas.getContext("2d")!; }
-
-  async load(names: string[]) {
-    for (const n of names) {
-      if (this.pics.has(n)) continue;
-      this.pics.set(n, null);
-      try {
-        const r = await fetch(`${DIR}${n}${this.small ? "-s" : ""}.${this.type}`);
-        if (r.ok) { this.pics.set(n, await createImageBitmap(await r.blob())); this.onLoad(); }
-      } catch { /* offline, or too old for this: the still picture stays */ }
-    }
-  }
-  private pic = (n: string) => this.pics.get(n) ?? null;
-  get ready() { return !!this.pic("rest"); }
-
-  /** The two pictures either side of this moment, how far each still has to be turned, and how much of the second shows. */
-  private pair(m: Moment, nudge: number): { a: ImageBitmap; ra: number; b: ImageBitmap | null; rb: number; k: number } | null {
-    const step = STEP, angle = m.angle + nudge, near = (want: number) => {
-      for (let d = 0; d <= 180; d += step) for (const x of [want - d, want + d]) {
-        const p = x === 0 ? this.pic("rest") ?? this.pic("t000") : x === 180 ? this.pic("turned") ?? this.pic("t180") : x > 0 && x < 180 ? this.pic(`t${String(x).padStart(3, "0")}`) : null;
-        if (p) return { p, at: x };
-      }
-      return null;
-    };
-    if (m.eaten > 0) {
-      const each = BITE, n = m.eaten / each, i = Math.floor(n), k = smooth(Math.min(1, (n - i) / 0.35));      // a bite, then a rest
-      const of = (j: number) => (j <= 0 ? near(180)?.p : j * each >= 8 ? this.pic("clean") ?? this.pic("e8") : this.pic(`e${j * each}`)) ?? null;
-      const a = of(i) ?? near(180)?.p ?? null;
-      return a ? { a, ra: 0, b: of(i + 1), rb: 0, k } : null;
-    }
-    const lo = Math.min(180, Math.floor(angle / step) * step), A = near(lo), B = lo < 180 ? near(lo + step) : null;
-    if (!A) return null;
-    return { a: A.p, ra: angle - A.at, b: B && B.p !== A.p ? B.p : null, rb: B ? angle - B.at : 0, k: (angle - lo) / step };
-  }
-
-  draw(m: Moment, shot: Shot, w: number, h: number, ratio: number, nudge = 0) {
-    const g = this.g, { x, y, s } = shot;
-    if (this.canvas.width !== Math.round(w * ratio) || this.canvas.height !== Math.round(h * ratio)) { this.canvas.width = Math.round(w * ratio); this.canvas.height = Math.round(h * ratio); }
-    g.setTransform(ratio, 0, 0, ratio, 0, 0);
-    g.imageSmoothingQuality = "high";
-    g.fillStyle = MARIGOLD;
-    g.fillRect(0, 0, w, h);
-    const cloth = m.bloom > 0 ? clothAt(w, h, shot, m.bloom) : null, inside = !cloth?.full;
-    if (m.pull > 0 && inside) {
-      // The tablecloth is the page's own marigold, so the table comes in without a seam. It's the sharper inset of the home.
-      const come = Math.min(1, m.pull / 0.16), shape = homeFor(w, h), home = this.pic(`home-${shape}`), table = this.pic("table"), hands = this.pic("hands");
-      const lay = (p: ImageBitmap, b: { left: number; up: number; w: number; h: number }, a: number) => { g.globalAlpha = a; g.drawImage(p, x - b.left * s, y - b.up * s, b.w * s, b.h * s); };
-      if (home) lay(home, HOME[shape], come);
-      const sharp = smooth(Math.min(1, Math.max(0, (s - 1.2) / 1.2)));      // no longer needed once it's small
-      if (table && sharp > 0) lay(table, TABLE, come * sharp);
-      if (hands && s > 3) lay(hands, HANDS, come * smooth(Math.min(1, (s - 3) / 2)));
-      g.globalAlpha = 1;
-    }
-    const pair = inside ? this.pair(m, nudge) : null;
-    if (pair) {
-      const side = Math.min(2000, Math.max(2, Math.round(SQUARE * s * ratio))), c = this.plate, q = c.getContext("2d")!;
-      if (c.width !== side) c.width = c.height = side; else q.clearRect(0, 0, side, side);
-      q.imageSmoothingQuality = "high";
-      const put = (p: ImageBitmap, turn: number, alpha: number, how: GlobalCompositeOperation) => {
-        q.setTransform(1, 0, 0, 1, side / 2, side / 2);
-        q.rotate((turn * Math.PI) / 180);
-        q.globalAlpha = alpha;
-        q.globalCompositeOperation = how;
-        q.drawImage(p, -side / 2, -side / 2, side, side);
-      };
-      // Added together in their shares, so a soft shadow in both pictures stays one shadow.
-      const k = pair.b ? pair.k : 0;
-      if (k < 1) put(pair.a, pair.ra, 1 - k, "source-over");
-      if (pair.b && k > 0) put(pair.b, pair.rb, k, "lighter");
-      q.setTransform(1, 0, 0, 1, 0, 0);
-      q.globalAlpha = 1;
-      q.globalCompositeOperation = "source-over";
-      g.drawImage(c, x - (SQUARE / 2) * s, y - (SQUARE / 2) * s, SQUARE * s, SQUARE * s);
-    }
-    if (m.veil > 0 && inside) {
-      const v = g.createLinearGradient(0, 0, x + w * 0.05, 0);
-      v.addColorStop(0, `rgb(31 14 50 / ${0.94 * m.veil})`); v.addColorStop(0.62, `rgb(31 14 50 / ${0.86 * m.veil})`); v.addColorStop(1, "rgb(31 14 50 / 0)");
-      g.fillStyle = v;
-      g.fillRect(0, 0, x + w * 0.05, h);
-      if (h > w) {                                                        // on a phone the words need the whole width
-        const t = g.createLinearGradient(0, 0, 0, h * 0.42);
-        t.addColorStop(0, `rgb(31 14 50 / ${0.94 * m.veil})`); t.addColorStop(0.7, `rgb(31 14 50 / ${0.86 * m.veil})`); t.addColorStop(1, "rgb(31 14 50 / 0)");
-        g.fillStyle = t;
-        g.fillRect(0, 0, w, h * 0.42);
-      }
-    }
-    if (cloth) {
-      g.globalAlpha = Math.min(1, m.bloom / 0.07);                         // what stood on the table goes first
-      g.fillStyle = MARIGOLD;
-      g.beginPath();
-      g.arc(cloth.x, cloth.y, cloth.r, 0, Math.PI * 2);
-      g.fill();
-      g.globalAlpha = 1;
-      const f = flowerAt(w, h, smooth(Math.min(1, m.bloom / 0.8)), cloth);
-      MARK_ANGLES.forEach((a, i) => {
-        const right = i < 4, turn = right ? i : 11 - i, k = smooth(Math.min(1, Math.max(0, (m.bloom - 0.27 - turn * 0.06) / 0.3)));      // down the right, then down the left
-        if (k <= 0) return;
-        g.save();
-        g.translate(f.x, f.y);
-        g.rotate((a * Math.PI) / 180);
-        g.scale((f.r / 50) * k, (f.r / 50) * k);
-        g.translate(-50, -50);
-        g.fillStyle = right ? NIGHT : "#ffffff";
-        g.fill(this.petal);
-        g.restore();
-      });
-    }
-  }
-}
+const DIR = "/media/story/";
+/** How closely the film follows (milliseconds to two thirds of the way): a finger is followed at once, a mouse wheel's steps
+ *  are taken out. */
+const FOLLOW = { finger: 28, wheel: 70 };
+/** A frame that takes longer than this, again and again, gets fewer dots to fill (milliseconds). */
+const SLOW = 26;
 
 export function Story() {
   const { t } = useSite(), h = t.hero;
@@ -149,44 +38,80 @@ export function Story() {
   useEffect(() => {
     const el = root.current, stage = pin.current, cv = canvas.current;
     if (!el || !stage || !cv || !window.matchMedia?.(MOVES).matches) return;
-    if (typeof createImageBitmap !== "function" || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) { el.dataset.still = ""; return; }
-    const lines = [...stage.querySelectorAll<HTMLElement>("[data-line]")], first = stage.querySelector("img");
-    let w = stage.clientWidth, H = stage.clientHeight, raf = 0, shown = -1, last = 0, seen = false, dead = false, glide = 0, rock = 0, rocked = false;
-    const small = w < 760, ratio = Math.min(2, window.devicePixelRatio || 1);
-    const film = new Film(cv, small, first?.currentSrc.endsWith(".webp") ? "webp" : "avif", () => { if (film.ready) setOn(true); wake(); });
+    const still = () => { el.dataset.still = ""; };
+    if (typeof createImageBitmap !== "function" || dear()) { still(); return; }
+    const lines = [...stage.querySelectorAll<HTMLElement>("[data-line]")].map((el) => ({ el, words: el.querySelector<HTMLElement>(".story-words")!, press: [...el.querySelectorAll(".story-links, .story-turn")], shown: -1, off: null as boolean | null })), first = stage.querySelector("img")!;
+    // `H`: as tall as the screen ever gets, which is what's painted. `h`: what's always in view of it.
+    const wordsEnd = () => lines.map(({ words }) => words.offsetTop + words.offsetHeight) as unknown as Ends;
+    let w = stage.clientWidth, H = stage.clientHeight, h = lines[0].el.clientHeight, ends = wordsEnd(), raf = 0, shown = -1, last = 0, seen = false, dead = false, glide = 0, rock = 0, rocked = false, covered: boolean | null = null;
+    let ratio = Math.min(2, window.devicePixelRatio || 1), pace = 0, counted = 0;
+    const follow = window.matchMedia("(pointer: coarse)").matches ? FOLLOW.finger : FOLLOW.wheel;
+    // The first picture at once, and the same one the page already has.
+    const plates = /-s\.\w+$/.test(first.currentSrc) ? 1 : 2;
+    const open = (): Film | null => {
+      const painter = painterFor(cv);
+      if (!painter) return null;
+      const f = new Film(painter, first.currentSrc.endsWith(".webp") ? "webp" : "avif", () => { if (f.ready) setOn(true); wake(); });
+      void f.want(["rest"], plates);
+      return f;
+    };
+    const opened = open();
+    if (!opened) { still(); return; }
+    let film = opened;
 
     const target = () => { const r = el.getBoundingClientRect(); return Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - H))); };
     const toScroll = (p: number) => el.offsetTop + p * (el.offsetHeight - H);
     function words(m: Moment) {
       lines.forEach((l, i) => {
-        const v = m.lines[i];
-        l.style.opacity = String(v);
-        l.style.setProperty("--rise", `${(1 - v) * 28}px`);
-        for (const a of l.querySelectorAll(".story-links, .story-turn")) a.toggleAttribute("inert", v < 0.05);        // what can't be seen can't be pressed
+        const v = Math.round(m.lines[i] * 250) / 250;
+        if (v === l.shown) return;
+        l.shown = v;
+        if (l.off !== v < 0.05) { l.off = v < 0.05; for (const a of l.press) a.toggleAttribute("inert", l.off); }                                    // what can't be seen can't be pressed
+        l.el.style.opacity = String(v);
+        l.words.style.translate = `0 ${(1 - v) * 28}px`;
       });
-      document.documentElement.toggleAttribute("data-film", shown > 0.03 && shown < 0.985);      // the header steps aside (styles.css)
+      const cover = shown > 0.03 && shown < 0.985;                            // the header steps aside (styles.css)
+      if (cover !== covered) { covered = cover; document.documentElement.toggleAttribute("data-film", cover); }
+    }
+    /** Keeps an eye on how long frames take while it moves, and gives a slow screen less to fill. */
+    function keepUp(gap: number) {
+      if (gap <= 0 || gap > 250) return;
+      pace = pace ? pace * 0.92 + gap * 0.08 : gap;
+      if (++counted > 40 && pace > SLOW && ratio > 1) { ratio = Math.max(1, ratio * 0.72); counted = 0; pace = 0; }
     }
     function frame(now: number) {
       raf = 0;
       if (dead) return;
-      const to = target(), dt = Math.min(60, now - (last || now));
+      const to = target(), gap = last ? now - last : 0, dt = Math.min(60, gap);
       last = now;
-      shown = shown < 0 || Math.abs(to - shown) < 0.0004 ? to : shown + (to - shown) * (1 - Math.exp(-dt / 85));                // takes the steps out of a mouse wheel
+      keepUp(gap);
+      shown = shown < 0 || Math.abs(to - shown) < 0.0004 ? to : shown + (to - shown) * (1 - Math.exp(-dt / follow));
       const m = momentAt(shown);
       let nudge = 0;
       if (rock) { const k = (now - rock) / 1500; if (k >= 1 || shown > 0.03) rock = 0; else nudge = 15 * Math.sin(Math.PI * k) ** 2; }
       words(m);
-      if (film.ready) film.draw(m, shotAt(w, H, m.pull), w, H, ratio, nudge);
+      if (film.ready) film.draw(m, shotAt(w, h, m.pull, H, ends), w, h, H, ratio, nudge, ends);
       if (shown !== to || rock) wake(); else last = 0;
     }
     function wake() { if (!raf && seen && !dead) raf = requestAnimationFrame(frame); }
 
-    // The first picture at once, the turn as soon as the page is quiet, the home when they start to move.
-    const turn = ["t030", "t060", "t090", "t120", "t150", "turned", "e2", "e4", "e6", "clean"];
-    let asked = false;
-    const home = () => film.load(["table", `home-${homeFor(w, H)}`, "hands"]);
-    const fetchAll = () => { if (asked) return; asked = true; void film.load(["rest", ...turn]).then(home); };
-    const idle = window.setTimeout(fetchAll, 700);
+    // Then the turn, then the home: a few dots of it straight away, the small pictures, and the sharp ones for a wide screen.
+    // After that, whatever is further down the page.
+    const rooms = () => [`home-${homeFor(w, H)}`, "table", "hands"];
+    const home = async () => {
+      const wide = w >= 760;
+      void film.want(rooms(), 0);
+      if (!wide || !quick()) await film.want(rooms(), 1);
+      if (wide) await film.want(rooms(), 2);
+    };
+    let asked = false, stopAhead = () => {};
+    const fetchAll = () => {
+      if (asked) return;
+      asked = true;
+      void film.want(rooms(), 0);
+      void film.want(PLATES, plates).then(home).then(() => { if (!dead) stopAhead = picturesAhead(); });
+    };
+    const callOff = whenQuiet(fetchAll);
     // Once, a small rock of the plate, to show it can be turned.
     const hint = window.setInterval(() => { if (!rocked && asked && target() < 0.01 && document.visibilityState === "visible") { rocked = true; rock = performance.now(); clearInterval(hint); wake(); } }, 2600);
 
@@ -208,7 +133,7 @@ export function Story() {
     };
     // Turning it by hand: the plate follows the finger round its middle, and the page follows the plate.
     let held: { a: number; angle: number } | null = null;
-    const round = (e: PointerEvent) => { const r = stage.getBoundingClientRect(), s = shotAt(w, H, 0); return { a: (Math.atan2(e.clientY - r.top - s.y, e.clientX - r.left - s.x) * 180) / Math.PI, d: Math.hypot(e.clientX - r.left - s.x, e.clientY - r.top - s.y) / s.s }; };
+    const round = (e: PointerEvent) => { const r = stage.getBoundingClientRect(), s = shotAt(w, h, 0, H, ends); return { a: (Math.atan2(e.clientY - r.top - s.y, e.clientX - r.left - s.x) * 180) / Math.PI, d: Math.hypot(e.clientX - r.left - s.x, e.clientY - r.top - s.y) / s.s }; };
     const down = (e: PointerEvent) => {
       const m = momentAt(target()), at = round(e);
       if (m.eaten > 0 || at.d > 15 || (e.target as Element).closest("a, button")) return;
@@ -226,25 +151,34 @@ export function Story() {
     };
     const up = () => { held = null; delete stage.dataset.held; };
 
-    const size = new ResizeObserver(() => { w = stage.clientWidth; H = stage.clientHeight; if (asked) void home(); wake(); });      // a turned phone needs the other shape
-    size.observe(stage);
-    const near = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wake(); else document.documentElement.removeAttribute("data-film"); }, { rootMargin: "20% 0px" });
+    // A turned phone needs the other shape of the home, and words in another language or in larger letters more room.
+    const size = new ResizeObserver(() => { w = stage.clientWidth; H = stage.clientHeight; h = lines[0].el.clientHeight; ends = wordsEnd(); if (asked) void home(); wake(); });
+    for (const one of [stage, ...lines.map((l) => l.words)]) size.observe(one);
+    const near = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wake(); else { covered = null; document.documentElement.removeAttribute("data-film"); } }, { rootMargin: "20% 0px" });
     near.observe(el);
     window.addEventListener("scroll", onScroll, { passive: true });
     ["wheel", "touchstart", "keydown"].forEach((k) => window.addEventListener(k, stopGlide, { passive: true }));
     stage.addEventListener("pointerdown", down); stage.addEventListener("pointermove", move); stage.addEventListener("pointerup", up); stage.addEventListener("pointercancel", up);
-    void film.load(["rest"]);
+    // A phone may take the chip away from a page that's out of sight, and give it back with nothing on it. Everything's fetched
+    // again then, from the browser's own store.
+    const lost = (e: Event) => { e.preventDefault(); setOn(false); };
+    const back = () => { film.dispose(); const f = open(); if (!f) { still(); return; } film = f; asked = false; fetchAll(); };
+    cv.addEventListener("webglcontextlost", lost);
+    cv.addEventListener("webglcontextrestored", back);
     return () => {
       dead = true;
-      cancelAnimationFrame(raf); stopGlide(); clearTimeout(idle); clearInterval(hint); size.disconnect(); near.disconnect();
+      cancelAnimationFrame(raf); stopGlide(); callOff(); stopAhead(); clearInterval(hint); size.disconnect(); near.disconnect();
       window.removeEventListener("scroll", onScroll);
       ["wheel", "touchstart", "keydown"].forEach((k) => window.removeEventListener(k, stopGlide));
       stage.removeEventListener("pointerdown", down); stage.removeEventListener("pointermove", move); stage.removeEventListener("pointerup", up); stage.removeEventListener("pointercancel", up);
+      cv.removeEventListener("webglcontextlost", lost);
+      cv.removeEventListener("webglcontextrestored", back);
+      film.dispose();
       document.documentElement.removeAttribute("data-film");
     };
   }, []);
 
-  const cta = <Button asChild size="xl"><a id="start" href={start.href}>{start.words}</a></Button>;
+  const cta = <Button asChild size="xl" className="max-[389px]:px-[30px]"><a id="start" href={start.href}>{start.words}</a></Button>;      // on a narrow phone, both links fit side by side
   return (
     <section ref={root} id="story" data-on={on || undefined} aria-labelledby="hero-h" className="story on-marigold">
       <div ref={pin} className="story-pin">
@@ -252,7 +186,7 @@ export function Story() {
         <Line i={0} still={<Pic name="rest" alt={h.picture} eager />} over={<button type="button" className="story-turn" onClick={() => run.current?.(AFTER_DINNER)}><RotateCw aria-hidden="true" className="size-[22px]" />{h.turn}</button>}>
           <h1 id="hero-h" className="display m-0 text-[clamp(52px,7.7vw,108px)] leading-[0.93]">{h.lines[0]}</h1>
           <p className="m-0 mt-5 max-w-[24ch] text-[clamp(20px,1.75vw,27px)] leading-[1.32] md:mt-7">{h.sub}</p>
-          <div className="story-links mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 md:mt-9">{cta}<a href="/for-therapists" className="text-[18px] font-semibold text-inherit decoration-2 underline-offset-[6px]">{h.therapist}</a></div>
+          <div className="story-links mt-6 flex flex-wrap items-center gap-x-4 gap-y-3 sm:gap-x-6 md:mt-9">{cta}<a href="/for-therapists" className="text-[18px] font-semibold text-inherit decoration-2 underline-offset-[6px]">{h.therapist}</a></div>
         </Line>
         <Line i={1} still={<Pic name="clean" alt="" />}><p className="sr-only">{h.eaten}</p><p className="display m-0 text-[clamp(44px,5.5vw,84px)] leading-[0.96]">{h.lines[1]}</p></Line>
         <Line i={2} night still={<Pic name="home" alt="" wide />}>

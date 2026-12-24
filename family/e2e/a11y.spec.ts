@@ -19,7 +19,7 @@ for (const scheme of ["light", "dark"] as const) {
 
     test("every public page, and the phone menu", async ({ page, isMobile }) => {
       test.setTimeout(150_000);
-      for (const path of ["/", "/for-families", "/for-therapists", "/science", "/devices", "/about", "/updates", "/brand", "/results", "/pilot", "/trust", "/partners", "/xr", "/family", "/nowhere"]) {
+      for (const path of ["/", "/for-families", "/for-therapists", "/science", "/devices", "/about", "/updates", "/brand", "/results", "/pilot", "/trust", "/partners", "/paper", "/testers", "/xr", "/family", "/nowhere"]) {
         await page.goto(path);
         await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
         if (path === "/science") await page.getByRole("slider").click();      // with the line test answered
@@ -133,7 +133,7 @@ for (const scheme of ["light", "dark"] as const) {
     test("the help pages and the guides", async ({ page }) => {
       test.setTimeout(150_000); // each one scanned
       // Every kind of page, and everything a page can hold: boxes, tables, formulas, code, the glossary, drawings, the line to try.
-      for (const path of ["/docs", "/docs/safety", "/docs/carers", "/docs/clinicians", "/docs/measures", "/docs/glossary", "/docs/privacy", "/docs/results", "/docs/architecture", "/guides", "/guides/eating-half-the-plate", "/guides/when-they-dont-know", "/guides/meals-pills-and-reading", "/guides/how-therapists-test-for-neglect"]) {
+      for (const path of ["/docs", "/docs/safety", "/docs/carers", "/docs/clinicians", "/docs/measures", "/docs/glossary", "/docs/privacy", "/docs/results", "/docs/architecture", "/guides", "/guides/eating-half-the-plate", "/guides/when-they-dont-know", "/guides/meals-pills-and-reading", "/guides/how-therapists-test-for-neglect", "/guides/exercises-for-left-neglect", "/guides/prism-glasses-and-eye-patches", "/guides/looking-after-yourself"]) {
         await page.goto(path);
         await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
         await scan(page, `help: ${path}`);

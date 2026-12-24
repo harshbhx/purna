@@ -1,0 +1,355 @@
+{
+ "date": "2026-12-23",
+ "commit": "86ac78b",
+ "how": "Simulated: Meta's WebXR emulator (IWER 2.9.2) in Chrome, told what each maker has written down",
+ "headsets": [
+  {
+   "id": "quest-3",
+   "name": "Meta Quest 3",
+   "opens": "own",
+   "presses": [
+    "hands",
+    "controllers",
+    "head"
+   ],
+   "rounds": 9,
+   "passed": 97,
+   "steps": 97,
+   "draws": 38,
+   "date": "2026-12-23",
+   "commit": "86ac78b",
+   "notes": [
+    "Whether it finds the table by itself, and how soon.",
+    "Whether a pinch is seen while the hand rests in a lap."
+   ]
+  },
+  {
+   "id": "quest-3s",
+   "name": "Meta Quest 3S",
+   "opens": "own",
+   "presses": [
+    "hands",
+    "controllers",
+    "head"
+   ],
+   "rounds": 5,
+   "passed": 83,
+   "steps": 83,
+   "draws": 38,
+   "date": "2026-12-23",
+   "commit": "86ac78b",
+   "notes": [
+    "Whether it finds the table by itself, and how soon.",
+    "Whether small words are sharp away from the middle of the view."
+   ]
+  },
+  {
+   "id": "quest-2",
+   "name": "Meta Quest 2",
+   "opens": "own",
+   "presses": [
+    "hands",
+    "controllers",
+    "head"
+   ],
+   "rounds": 5,
+   "passed": 83,
+   "steps": 83,
+   "draws": 38,
+   "date": "2026-12-23",
+   "commit": "86ac78b",
+   "notes": [
+    "Whether the lamps can be told apart on a table seen in grey.",
+    "Whether it keeps up through a whole sitting."
+   ]
+  },
+  {
+   "id": "android-phone",
+   "name": "An Android phone",
+   "opens": "phone",
+   "presses": [
+    "tap"
+   ],
+   "rounds": 1,
+   "passed": 42,
+   "steps": 42,
+   "draws": 14,
+   "date": "2026-12-23",
+   "commit": "86ac78b",
+   "notes": [
+    "Whether an arm tires of holding it up.",
+    "How soon each phone finds the table."
+   ]
+  },
+  {
+   "id": "cardboard",
+   "name": "An Android phone in a cardboard viewer",
+   "opens": "room",
+   "presses": [
+    "head"
+   ],
+   "rounds": 2,
+   "passed": 47,
+   "steps": 47,
+   "draws": 36,
+   "date": "2026-12-23",
+   "commit": "86ac78b",
+   "notes": [
+    "Whether the viewer's button works with the phone in it.",
+    "Whether anyone feels sick when the view turns with the head but doesn't move with it."
+   ]
+  },
+  {
+   "id": "vision-pro",
+   "name": "Apple Vision Pro",
+   "opens": "room",
+   "presses": [
+    "eyes",
+    "head"
+   ],
+   "rounds": 4,
+   "passed": 57,
+   "steps": 57,
+   "draws": 34,
+   "date": "2026-12-23",
+   "commit": "86ac78b",
+   "notes": [
+    "Whether a look and a pinch pick the lamp that's meant, with lamps this close together.",
+    "How wide its view is. Apple gives no figure."
+   ]
+  },
+  {
+   "id": "galaxy-xr",
+   "name": "Samsung Galaxy XR",
+   "opens": "own",
+   "presses": [
+    "hands",
+    "controllers",
+    "head"
+   ],
+   "rounds": 5,
+   "passed": 81,
+   "steps": 81,
+   "draws": 38,
+   "date": "2026-12-23",
+   "commit": "86ac78b",
+   "notes": [
+    "How it asks for the room and the hands, and whether that can be followed.",
+    "How soon it finds the table."
+   ]
+  },
+  {
+   "id": "xreal-aura",
+   "name": "XREAL Aura",
+   "opens": "clear",
+   "presses": [
+    "hands",
+    "head"
+   ],
+   "rounds": 4,
+   "passed": 66,
+   "steps": 66,
+   "draws": 38,
+   "date": "2026-12-23",
+   "commit": "86ac78b",
+   "notes": [
+    "How bright the lamps look by day, and how much dimming the lenses helps.",
+    "Whether its browser says that the lenses are clear."
+   ]
+  },
+  {
+   "id": "pico-4-ultra",
+   "name": "PICO 4 Ultra",
+   "opens": "own",
+   "presses": [
+    "hands",
+    "controllers",
+    "head"
+   ],
+   "rounds": 5,
+   "passed": 81,
+   "steps": 81,
+   "draws": 38,
+   "date": "2026-12-23",
+   "commit": "86ac78b",
+   "notes": [
+    "Whether the lamps stand right on the table: it doesn't tell websites where the table is, so the outline is set by eye."
+   ]
+  },
+  {
+   "id": "quest-pro",
+   "name": "Meta Quest Pro",
+   "opens": "own",
+   "presses": [
+    "hands",
+    "controllers",
+    "head"
+   ],
+   "rounds": 5,
+   "passed": 83,
+   "steps": 83,
+   "draws": 38,
+   "date": "2026-12-23",
+   "commit": "86ac78b",
+   "notes": [
+    "Whether it finds the table once the room has been set up by hand."
+   ]
+  },
+  {
+   "id": "pc-headset",
+   "name": "A PC headset (SteamVR, Quest Link)",
+   "opens": "room",
+   "presses": [
+    "hands",
+    "controllers",
+    "head"
+   ],
+   "rounds": 4,
+   "passed": 78,
+   "steps": 78,
+   "draws": 36,
+   "date": "2026-12-23",
+   "commit": "86ac78b",
+   "notes": [
+    "Whether the computer keeps up, and what each headset's view is like. There are many."
+   ]
+  },
+  {
+   "id": "vive-focus-vision",
+   "name": "HTC Vive Focus Vision",
+   "opens": "room",
+   "presses": [
+    "hands",
+    "controllers",
+    "head"
+   ],
+   "rounds": 4,
+   "passed": 77,
+   "steps": 77,
+   "draws": 36,
+   "date": "2026-12-23",
+   "commit": "86ac78b",
+   "notes": [
+    "Whether its browser can show your own room by now. In 2023 it couldn't.",
+    "Whether hands work in it as well as the controllers."
+   ]
+  },
+  {
+   "id": "steam-frame",
+   "name": "Steam Frame",
+   "opens": "room",
+   "presses": [
+    "controllers",
+    "head"
+   ],
+   "rounds": 3,
+   "passed": 57,
+   "steps": 57,
+   "draws": 36,
+   "date": "2026-12-23",
+   "commit": "86ac78b",
+   "notes": [
+    "Whether it can show a website in your own room. Nobody says yet.",
+    "Whether the round keeps up in its browser."
+   ]
+  },
+  {
+   "id": "specs",
+   "name": "Snap SPECS",
+   "opens": "clear",
+   "presses": [
+    "hands",
+    "head"
+   ],
+   "rounds": 3,
+   "passed": 65,
+   "steps": 65,
+   "draws": 30,
+   "date": "2026-12-23",
+   "commit": "86ac78b",
+   "notes": [
+    "The shape of its view. Only its size from corner to corner is published.",
+    "How bright the lamps look by day.",
+    "Whether its browser does what the 2024 glasses' does."
+   ]
+  },
+  {
+   "id": "spectacles",
+   "name": "Snap Spectacles (2024)",
+   "opens": "clear",
+   "presses": [
+    "hands",
+    "head"
+   ],
+   "rounds": 7,
+   "passed": 109,
+   "steps": 109,
+   "draws": 30,
+   "date": "2026-12-23",
+   "commit": "86ac78b",
+   "notes": [
+    "How bright the lamps look by day.",
+    "What the button on the palm does to a round.",
+    "Whether the outline lies on the table: finding surfaces is only imitated there."
+   ]
+  },
+  {
+   "id": "magic-leap-2",
+   "name": "Magic Leap 2",
+   "opens": "clear",
+   "presses": [
+    "hands",
+    "controllers",
+    "head"
+   ],
+   "rounds": 5,
+   "passed": 85,
+   "steps": 85,
+   "draws": 36,
+   "date": "2026-12-23",
+   "commit": "86ac78b",
+   "notes": [
+    "How bright the lamps look on a light table, and how much dimming the lenses helps."
+   ]
+  },
+  {
+   "id": "hololens-2",
+   "name": "Microsoft HoloLens 2",
+   "opens": "clear",
+   "presses": [
+    "hands",
+    "head"
+   ],
+   "rounds": 5,
+   "passed": 102,
+   "steps": 102,
+   "draws": 32,
+   "date": "2026-12-23",
+   "commit": "86ac78b",
+   "notes": [
+    "Whether the browser on it still opens a headset page. Microsoft no longer mends that part.",
+    "How bright the lamps look by day."
+   ]
+  },
+  {
+   "id": "meta-vr-glasses",
+   "name": "Meta VR Glasses",
+   "opens": "own",
+   "presses": [
+    "hands",
+    "controllers",
+    "head"
+   ],
+   "rounds": 5,
+   "passed": 83,
+   "steps": 83,
+   "draws": 38,
+   "date": "2026-12-23",
+   "commit": "86ac78b",
+   "notes": [
+    "Whether people turn far enough, in a narrower view, to find the lamps at both ends of the table.",
+    "How its own browser behaves: it isn't out yet."
+   ]
+  }
+ ]
+}

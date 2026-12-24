@@ -9,8 +9,12 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { SITE } from "../../web/src/lib/facts";
-import { flowerFrom, MARK, MARK_ANGLES, MARK_SMALL, petalFor } from "../../web/src/lib/flower";
+import { deal, STEPS } from "../../web/src/components/paper/deal";
+import { LINE, pathOf, THINGS } from "../../web/src/components/paper/things";
+import { flowerFrom, MARK_ANGLES, MARK_SMALL, petalFor } from "../../web/src/lib/flower";
+import { DRAWN } from "../../web/src/lib/guide-art";
 import { en } from "../../web/src/lib/site-text/en";
+import { CUP, OUT } from "../../web/src/components/testers/cup";
 import { library } from "../markdown";
 import { kit } from "./kit";
 import { paper } from "./paper";
@@ -50,12 +54,20 @@ async function logos() {
   }
 }
 
+/** A practice sheet from /paper, lying a little askew, `w` pixels wide: the page's own drawing and its own dealing. */
+function practice(number: number, w: number, x: number, y: number) {
+  const k = w / 297, size = STEPS[0].size * 10, items = deal(1, number).map((it) => { const d = THINGS.flowers[it.chip ? "broken" : "whole"], s = size / 100; return `<g transform="translate(${it.x * 10} ${it.u * 10}) scale(${it.chip === "R" ? -s : s} ${s})"><path d="${pathOf(d.lines)}" fill="none" stroke="#000" stroke-width="${LINE}" stroke-linecap="round" stroke-linejoin="round"/>${d.dots.map((o) => `<circle cx="${o.at[0]}" cy="${o.at[1]}" r="${o.r}"/>`).join("")}</g>`; }).join("");
+  return `<svg class="pic" viewBox="0 0 297 210" style="left:${x}px;top:${y}px;width:${w}px;height:${210 * k}px;rotate:-5deg;background:#fff;box-shadow:16px 26px 50px -14px rgb(23 10 38/.5)"><rect x="16" y="26" width="5" height="150" rx="2.5" fill="${MARIGOLD}" stroke="#000" stroke-width=".4"/><g transform="translate(148.5 101)">${items}</g></svg>`;
+}
+
 // ---- the picture a shared link shows, 1200 x 630
 async function cards(one?: string) {
   const out = resolve(PUBLIC, "og");
   mkdirSync(out, { recursive: true });
   const base = `body{width:1200px;height:630px;overflow:hidden;position:relative}.logo{position:absolute;left:64px;bottom:56px;width:236px}.logo svg{display:block;width:100%}h1{position:absolute;left:64px;top:60px;font-size:96px;max-width:620px}.pic{position:absolute}`;
   const garden = [2, 4, 6].map((l, i) => `<svg viewBox="0 0 100 100" style="width:${[190, 250, 330][i]}px">${flowerFrom(l, 6, 6, 6).map((p) => `<path d="${petalFor(12)}" transform="rotate(${p.angle} 50 50)" ${p.found ? `fill="${p.side === "L" ? MARIGOLD : WHITE}"` : 'fill="none" stroke="#a88cc8" stroke-width="1" stroke-dasharray="2.4 2"'}/>`).join("")}</svg>`).join("");
+  // A cup of tea whose middle is at x, y, with thirty dots round it: one for each second you wait before you help.
+  const tea = (r: number, x: number, y: number) => thing("mug", (616 * r) / CUP.r, x - ((CUP.x - 52) * r) / CUP.r, y - ((CUP.y - 52) * r) / CUP.r) + `<svg viewBox="-300 -300 600 600" style="position:absolute;width:600px;left:${x - 300}px;top:${y - 300}px">${Array.from({ length: 30 }, (_, i) => `<circle r="12" transform="rotate(${i * 12}) translate(0 ${-OUT * r})" ${i > 0 && i < 18 ? `fill="${NIGHT}"` : `fill="none" stroke="${NIGHT}" stroke-width="4.4"`}/>`).join("")}</svg>`;
   const C: Record<string, [string, string, string]> = {
     home: [`body{background:${MARIGOLD}}h1{font-size:104px;max-width:540px}`, en.hero.lines[0], plate("half", 521.7, 936, 315.2)],
     families: [`body{background:#fff3da}.pic{width:760px;left:640px;top:70px}`, "They aren’t ignoring you.", `<img class="pic" src="${pic("kit/mug.webp")}">`],
@@ -68,6 +80,8 @@ async function cards(one?: string) {
     pilot: [`body{background:${NIGHT};color:#fff}.pic{width:980px;left:420px;top:-160px}h1{font-size:88px;max-width:460px}`, "The first pilot needs a clinic.", `<img class="pic" src="${pic("story/table.webp")}">`],
     trust: [`body{background:#fff}h1{font-size:112px;max-width:520px}`, "Check for yourself.", thing("book", 700, 560, 74) + thing("glasses", 380, 676, 300, -14)],
     partners: [`body{background:#fff3da}.pic{width:640px;left:560px;top:-30px;height:690px;object-fit:cover;object-position:100% 50%}h1{font-size:88px;max-width:480px}`, "Help us find out if it helps.", `<img class="pic" src="${pic("scenes/hands.webp")}">`],
+    paper: [`body{background:${MARIGOLD}}h1{font-size:80px;max-width:470px}`, "Practice for the side they miss, on paper.", practice(2002, 900, 566, 66)],
+    testers: [`body{background:${MARIGOLD}}h1{font-size:88px;max-width:500px}`, "Twenty minutes, and a cup of tea.", tea(132, 862, 315)],
     play: [`body{background:#170a26;color:#fff}.pic{inset:0;width:1200px;height:630px;object-fit:cover}.shade{position:absolute;inset:0;background:linear-gradient(90deg,rgb(23 10 38/.92) 24%,rgb(23 10 38/.2) 64%,transparent)}h1{max-width:560px}`, "Find the whole ones.", `<img class="pic" src="${pic("table/lamps.webp")}"><div class="shade"></div>`],
   };
   for (const [name, [css, h, art]] of Object.entries(C)) {
@@ -83,20 +97,24 @@ async function cards(one?: string) {
   await page.screenshot({ path: resolve(ROOT, "../docs/img/social-preview.jpg"), type: "jpeg", quality: 88 });
 }
 
-// ---- the same for every guide, with its question on it
-async function guides() {
+// ---- the same for every guide, with its question on it (guides:driving-with-neglect makes that one)
+async function guides(one?: string) {
   const out = resolve(PUBLIC, "og/guides"), GROUND = { petal: ["#fff3da", NIGHT], dusk: ["#f4effa", NIGHT], marigold: [MARIGOLD, NIGHT], night: [NIGHT, WHITE] };
   mkdirSync(out, { recursive: true });
   const ART: Record<string, string> = {
     plate: thing("plate", 560, 700, 88), clock: thing("clock", 500, 676, 66), mug: thing("mug", 590, 676, 116), glasses: thing("glasses", 530, 612, 262), pills: thing("pills", 246, 824, 74), drawing: thing("drawing", 440, 700, 44), book: thing("book", 640, 660, 104),
     table: `<img class="pic" src="${pic("table/flowers.webp")}" style="left:680px;top:0;width:520px;height:630px;object-fit:cover">`,
-    "half-daisy": `<svg class="pic" viewBox="50 0 50 100" style="left:850px;top:50px;height:530px">${MARK_ANGLES.slice(0, 4).map((a) => `<path d="${MARK}" fill="${NIGHT}" transform="rotate(${a} 50 50)"/>`).join("")}</svg>`,
-    door: `<svg class="pic" viewBox="16 4 68 89" style="left:760px;top:64px;height:566px"><path d="M71 93V20.5L45 31V93Z" fill="${NIGHT}" opacity=".2"/><circle cx="50.5" cy="60" r="2.6" fill="${NIGHT}"/><path d="M50 6H67A15 15 0 0 1 82 21V93H71V22A5 5 0 0 0 66 17H50Z" fill="${NIGHT}"/><path d="M50 6H33A15 15 0 0 0 18 21V93H29V22A5 5 0 0 1 34 17H50Z" fill="#fff"/></svg>`,
+    daisy: thing("daisy", 560, 690, 74),
   };
-  for (const g of library().pages.filter((p) => p.shelf === "guides")) {
-    const [ground, ink] = GROUND[g.ground], size = g.title.length > 52 ? 68 : g.title.length > 36 ? 78 : 92;
+  // The ones that aren't photographs are drawn from the same shapes as on the page.
+  const drawn = (name: string, ink: string, lit: string) => {
+    const { box, card, shapes } = DRAWN[name], [left, top, height] = card.at;
+    return `<svg class="pic" viewBox="${(card.box ?? box).join(" ")}" style="left:${left}px;top:${top}px;height:${height}px">${shapes.map((s) => { const c = s.paint === "lit" ? lit : ink; return `<path d="${s.d}"${s.move ? ` transform="${s.move}"` : ""} ${s.line ? `fill="none" stroke="${c}" stroke-width="${s.line}" stroke-linecap="round" stroke-linejoin="round"` : `fill="${c}"${s.paint === "soft" ? ' opacity=".2"' : ""}`}/>`; }).join("")}</svg>`;
+  };
+  for (const g of library().pages.filter((p) => p.shelf === "guides" && (!one || p.id === one))) {
+    const [ground, ink] = GROUND[g.ground], lit = g.ground === "marigold" ? WHITE : MARIGOLD, size = g.title.length > 52 ? 68 : g.title.length > 36 ? 78 : 92;
     const page = await lay(doc(`body{width:1200px;height:630px;overflow:hidden;position:relative;background:${ground};color:${ink}}.pic{position:absolute}h1{position:absolute;left:64px;top:60px;max-width:560px;font-size:${size}px}.logo{position:absolute;left:64px;bottom:56px;width:236px}.logo svg{display:block;width:100%}`,
-      `${ART[g.art!]}<h1 class="d">${g.title}</h1><div class="logo">${logo(ink, g.ground === "marigold" ? WHITE : MARIGOLD)}</div>`), 1200, 630);
+      `${ART[g.art!] ?? drawn(g.art!, ink, lit)}<h1 class="d">${g.title}</h1><div class="logo">${logo(ink, lit)}</div>`), 1200, 630);
     await page.screenshot({ path: resolve(out, `${g.id}.jpg`), type: "jpeg", quality: 84 });
   }
 }

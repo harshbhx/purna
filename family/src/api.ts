@@ -2,6 +2,8 @@
 
 import type { SessionJson } from "../../Assets/Scripts/Core/Report";
 import { newId, newPairCode, newSecret, normalizePairCode, sha256 } from "./lib/crypto";
+import { judge, ready } from "../web/src/lib/xr-report";
+import { readHeadset } from "./lib/headset";
 import { bearer, errorResponse, HttpError, json, readJson } from "./lib/http";
 import { callerIp, enforce, RETRY_AFTER_S, type RateLimiter } from "./lib/limits";
 import { petalsOf } from "./lib/petals";
@@ -18,7 +20,7 @@ export interface Env {
   /** 10 notes a minute per doctor link, on top of the 50-note cap per link; and for one family, 10 changes a minute to what
    *  they noticed and 10 new links for a therapist. */
   NOTE_LIMIT: RateLimiter;
-  /** 10 changes a minute per caller IP to the "tell me when it's ready" list. */
+  /** 10 changes a minute per caller IP to the "tell me when it's ready" list, and 10 reports about a headset. */
   NOTIFY_LIMIT: RateLimiter;
 }
 
@@ -551,6 +553,15 @@ async function deleteNotify(req: Request, env: Env): Promise<Response> {
   return json(204, null);
 }
 
+/** What a test of a headset found out, sent by whoever did it: nothing about them, and nothing that leads back to them. */
+async function postHeadset(req: Request, env: Env): Promise<Response> {
+  const ip = callerIp(req);
+  if (ip) await enforce(env.NOTIFY_LIMIT, `headset:${ip}`);
+  const r = readHeadset(await readJson(req));
+  await env.DB.prepare("INSERT INTO headsets (id, created_at, model, ready, json) VALUES (?, ?, ?, ?, ?)").bind(newId("hs"), Date.now(), r.model, ready(judge(r)) ? 1 : 0, JSON.stringify(r)).run();
+  return json(201, { ok: true });
+}
+
 // ---------- router ----------
 
 export async function handleApi(req: Request, env: Env): Promise<Response> {
@@ -567,6 +578,7 @@ export async function handleApi(req: Request, env: Env): Promise<Response> {
     if (isSessions && m === "POST") return await postSession(req, env);
     if (deviceNext && m === "GET") return await getDeviceNext(deviceNext[1], env);
     if (path === "/api/v1/pair" && m === "POST") return await postPair(req, env);
+    if (path === "/api/v1/headsets" && m === "POST") return await postHeadset(req, env);
     if (path === "/api/v1/notify" && m === "POST") return await postNotify(req, env);
     if (path === "/api/v1/notify" && m === "DELETE") return await deleteNotify(req, env);
 

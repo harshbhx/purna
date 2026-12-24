@@ -1,6 +1,6 @@
 // /family: the family's own page. With a key it opens (pages/FamilyApp); #example opens the same page for a made-up family;
-// otherwise it asks for the code from the headset or glasses.
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+// otherwise it says the two ways in, an invite or the code from a headset or glasses, and asks for the code.
+import { Suspense, useCallback, useEffect, useRef, useState, type ComponentProps } from "react";
 import { Mark } from "@/components/brand/flower";
 import { CodeForm } from "@/components/site/code-form";
 import { SiteFrame, useSite } from "@/components/site/site";
@@ -11,10 +11,31 @@ import { usePlace } from "@/lib/family-place";
 import { forgetHere } from "@/lib/here";
 import { STRINGS } from "@/lib/i18n";
 import { keepWorking } from "@/lib/offline";
+import { part } from "@/lib/part";
 import type { Me, SessionJson } from "@/lib/types";
 import { forgetUnsent, sendUnsent, useUnsent } from "@/lib/unsent";
+import type { FamilyApp as App } from "@/pages/FamilyApp";
+
+/** Purna, or a part of this page, can't be reached. The rounds are safe where they are. */
+function Away({ onAgain, onSignOut }: { onAgain: () => void; onSignOut?: () => void }) {
+  const words = STRINGS[useSite().lang];
+  return (
+    <SiteFrame plain>
+      <section id="away" aria-labelledby="page-h" className="wrap flex flex-col items-start gap-6 pt-14 pb-28 md:pt-20">
+        <h1 id="page-h" className="display m-0 max-w-[14ch] text-[clamp(40px,5.6vw,68px)] leading-[1.03] text-balance">{words.away.h}</h1>
+        <p role="alert" className="m-0 max-w-[46ch] text-[19px] leading-[1.55] text-muted-foreground md:text-[21px]">{words.away.b}</p>
+        <div className="mt-2 flex flex-wrap gap-3">
+          <Button size="xl" onClick={onAgain}>{words.away.again}</Button>
+          <Button asChild size="xl" variant="outline"><a href="/play">{words.start}</a></Button>
+          {onSignOut && <Button size="xl" variant="outline" onClick={onSignOut}>{words.signOut}</Button>}
+        </div>
+      </section>
+    </SiteFrame>
+  );
+}
+const openAnew = () => location.reload();
 // The page itself loads after pairing or for the example, not with the form.
-const FamilyApp = lazy(() => import("@/pages/FamilyApp").then((m) => ({ default: m.FamilyApp })));
+const FamilyApp = part<ComponentProps<typeof App>>(() => import("@/pages/FamilyApp").then((m) => ({ default: m.FamilyApp })), (p) => <Away onAgain={openAnew} onSignOut={p.demo ? undefined : p.onSignOut} />);
 
 type View = { kind: "code" } | { kind: "loading" } | { kind: "away" } | { kind: "open"; me: Me; demo: boolean };
 
@@ -68,7 +89,7 @@ export function Family() {
         if (!mine) return;
         example.current = new Map(ex.sessions.map((s) => [s.sessionId, s]));
         setView({ kind: "open", demo: true, me: ex.me });
-      });
+      }, () => { if (mine) setView({ kind: "away" }); });
     } else if (key) { setView({ kind: "loading" }); void load(key); } else setView({ kind: "code" });
     return () => { mine = false; };
   }, [place.demo, key, load]);
@@ -82,21 +103,7 @@ export function Family() {
       </Suspense>
     );
   }
-  if (view.kind === "away") {
-    return (
-      <SiteFrame plain>
-        <section id="away" aria-labelledby="page-h" className="wrap flex flex-col items-start gap-6 pt-14 pb-28 md:pt-20">
-          <h1 id="page-h" className="display m-0 max-w-[14ch] text-[clamp(40px,5.6vw,68px)] leading-[1.03] text-balance">{words.away.h}</h1>
-          <p role="alert" className="m-0 max-w-[46ch] text-[19px] leading-[1.55] text-muted-foreground md:text-[21px]">{words.away.b}</p>
-          <div className="mt-2 flex flex-wrap gap-3">
-            <Button size="xl" onClick={() => { setView({ kind: "loading" }); void reload(); }}>{words.away.again}</Button>
-            <Button asChild size="xl" variant="outline"><a href="/play">{words.start}</a></Button>
-            <Button size="xl" variant="outline" onClick={() => leave("signedOut")}>{words.signOut}</Button>
-          </div>
-        </section>
-      </SiteFrame>
-    );
-  }
+  if (view.kind === "away") return <Away onAgain={() => { if (place.demo) openAnew(); else { setView({ kind: "loading" }); void reload(); } }} onSignOut={key ? () => leave("signedOut") : undefined} />;
   return (
     <SiteFrame plain>
       {flash && <div id="flash" className="wrap pt-6"><Alert variant={flash.kind}>{words[flash.is]}</Alert></div>}
@@ -104,9 +111,17 @@ export function Family() {
         <section aria-labelledby="page-h">
           <h1 id="page-h" className="display m-0 max-w-[14ch] text-[clamp(40px,5.6vw,68px)] leading-[1.03] text-balance">{t.code.h}</h1>
           <p className="m-0 mt-6 max-w-[46ch] text-[19px] leading-[1.55] text-muted-foreground md:text-[21px]">{t.code.lede}</p>
-          <Button asChild variant="outline" size="lg" className="mt-8"><a href="#example">{t.code.example}</a></Button>
+          <h2 id="invited-h" className="m-0 mt-10 text-[clamp(24px,2.4vw,30px)] leading-tight">{t.code.inviteH}</h2>
+          <p id="invited" className="m-0 mt-2.5 max-w-[48ch] text-[18px] leading-normal text-muted-foreground">{t.code.inviteB(words.tabs.family, words.family.show)}</p>
         </section>
         <CodeForm onPaired={(k) => { setKey(k); setFlash(null); setView({ kind: "loading" }); setFamilyKey(k); }} />
+        <section className="lg:col-span-2 lg:mt-2">
+          <p id="no-page" className="m-0 max-w-[56ch] text-[18px] leading-normal font-semibold">{t.code.noCode}</p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Button asChild variant="outline" size="lg"><a href="/play">{t.code.play}</a></Button>
+            <Button asChild variant="outline" size="lg"><a href="#example">{t.code.example}</a></Button>
+          </div>
+        </section>
       </div>
     </SiteFrame>
   );

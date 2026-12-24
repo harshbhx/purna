@@ -113,6 +113,31 @@ test("a check: the rule again, forty lamps, no hint however long it takes, and D
   expect(problems).toEqual([]);
 });
 
+test("Back undoes one step at a time, never loses a round, and leaves only from the first screen", async ({ page }) => {
+  const problems = watchConsole(page);
+  await keepSettings(page, { view: "drawing" });
+  await page.goto("/about");
+  await page.goto("/play");
+  const stage = (s: string) => expect(page.locator(`[data-stage=${s}]`)).toBeVisible();
+  await openSettings(page);
+  await page.goBack();
+  await expect(page.getByRole("dialog", { name: "Settings" })).toHaveCount(0);
+  await page.locator("#play-start").click();
+  await stage("task");
+  await page.goBack();
+  await expect(page.getByRole("dialog", { name: "Paused" })).toBeVisible();
+  await page.getByRole("button", { name: "Carry on" }).click();
+  await page.getByRole("button", { name: "Finish", exact: true }).click();
+  await expect(page.locator("#feel-h")).toBeVisible();
+  await page.goBack();
+  await stage("result");
+  await page.goBack();
+  await stage("intro");
+  await page.goBack();
+  await expect(page).toHaveURL(/\/about$/);
+  expect(problems).toEqual([]);
+});
+
 test("the live table answers a drag and a tap, on a phone and with a mouse", async ({ page, isMobile }) => {
   test.setTimeout(60_000);
   const problems = watchConsole(page);
@@ -250,6 +275,28 @@ test("feel neglect on the live table shades the whole room softly, never a black
   expect(Math.max(...alphas)).toBeLessThan(0.5);
   expect((await shade.boundingBox())!.width).toBeCloseTo((await table(page).boundingBox())!.width, 0);
   expect(problems).toEqual([]);
+});
+
+test("Done closes the settings and changes nothing, whatever lies behind it", async ({ page }) => {
+  await page.goto("/play");
+  await openSettings(page);
+  const sheet = page.getByRole("dialog", { name: "Settings" }), done = page.locator("#settings-done"), daisies = page.getByRole("radio", { name: "Daisies" });
+  await daisies.check();
+  // Every way the sheet can be scrolled, a hand's width at a time: Done is always what's under Done.
+  const covered = await sheet.evaluate((el) => {
+    const button = document.getElementById("settings-done")!, wrong: string[] = [];
+    for (let y = 0; y <= el.scrollHeight - el.clientHeight; y += 20) {
+      el.scrollTop = y;
+      const b = button.getBoundingClientRect(), hit = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2);
+      if (!hit || !button.contains(hit)) wrong.push(`${y}: ${hit?.getAttribute("aria-label") ?? hit?.tagName}`);
+    }
+    return wrong;
+  });
+  expect(covered).toEqual([]);
+  await done.click();
+  await expect(sheet).toHaveCount(0);
+  await openSettings(page);
+  await expect(daisies).toBeChecked();
 });
 
 test("the right side and apples: hints come from the right, Pause moves to the left, and the session records both", async ({ page }) => {

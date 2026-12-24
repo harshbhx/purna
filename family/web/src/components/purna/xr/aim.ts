@@ -1,12 +1,6 @@
-// What a ray meets: a pill, or a thing on the table. Plain sums in room centimetres, with nothing made anew each frame.
+// What a ray meets, and a fingertip: the pills. Which thing on the table a ray means is the engine's rule (Core/Aim). Plain sums
+// in room centimetres, with nothing made anew each frame.
 import type { Matrix4, Vector3 } from "three";
-
-/** How far along a ray (from `o`, one unit long in `d`) it meets a ball, or -1. */
-export function meetsBall(o: Vector3, d: Vector3, x: number, y: number, z: number, r: number): number {
-  const ax = x - o.x, ay = y - o.y, az = z - o.z, along = ax * d.x + ay * d.y + az * d.z;
-  const off = ax * ax + ay * ay + az * az - along * along, room = r * r - off;
-  return room < 0 || along < 0 ? -1 : Math.max(0, along - Math.sqrt(room));
-}
 
 /** How far along a ray it meets a rectangle lying in a frame (its middle at x, y, z; half its size hw, hh), or -1. */
 export function meetsPanel(o: Vector3, d: Vector3, f: Matrix4, x: number, y: number, z: number, hw: number, hh: number): number {

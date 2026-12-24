@@ -19,11 +19,12 @@ export async function sendDemoSessions(request: APIRequestContext): Promise<stri
   return code;
 }
 
-/** Fails the test on any console error or uncaught exception (CSP violations show up as console errors). */
+/** Fails the test on any console error or uncaught exception (CSP violations show up as console errors), and when the graphics
+ *  card refuses something: Chrome only warns about that, and what should have been drawn is simply missing. */
 export function watchConsole(page: Page, allow: RegExp[] = []): string[] {
   const problems: string[] = [];
   page.on("console", (m) => {
-    if (m.type() === "error" && !allow.some((re) => re.test(m.text()))) problems.push(m.text());
+    if ((m.type() === "error" || /WebGL: INVALID_/.test(m.text())) && !allow.some((re) => re.test(m.text()))) problems.push(m.text());
   });
   page.on("pageerror", (e) => problems.push(String(e)));
   return problems;
@@ -60,8 +61,11 @@ export async function keepSettings(page: Page, settings: Record<string, unknown>
   await page.addInitScript((s) => { if (!localStorage.getItem("purna.settings")) localStorage.setItem("purna.settings", s); }, JSON.stringify({ practice: false, ...settings }));
 }
 
-/** Pauses the round, finishes it there, and answers how it felt. */
+/** Finds one, if nothing has been found yet (an empty round has nothing to keep), then pauses the round, finishes it there,
+ *  and answers how it felt. */
 export async function finishRound(page: Page, felt: "fine" | "tired" | "dizzy" = "fine"): Promise<void> {
+  const table = page.locator("#play-table");
+  for (let i = 0; i < 16 && (await table.getAttribute("data-lit")) === "0"; i++) { await table.focus(); await page.keyboard.press("ArrowDown"); await page.keyboard.press("Enter"); }
   await page.locator("#play-pause").click();
   await page.locator("#play-finish").click();
   await expect(page.locator("#feel-h")).toBeFocused();

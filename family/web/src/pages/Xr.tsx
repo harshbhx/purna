@@ -2,36 +2,45 @@
 // whole sitting runs inside the headset (components/purna/xr): this page opens it, owns the settings, deals each table and
 // keeps each round, the way /play does. When the headset comes off, it shows the last round's flower, your search on the
 // table and Save. It asks how the round felt only if nobody was asked inside.
-import { Glasses, SlidersHorizontal, Smartphone, Square } from "lucide-react";
+//
+// /xr?test tries the headset itself instead of anybody's search: five small steps in there, and what they came to out here,
+// for someone who has just unpacked one, or whose headset nobody at Purna has ever held.
+import { Glasses, SlidersHorizontal, Smartphone, Square, Stethoscope } from "lucide-react";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/purna/logo";
 import { Feel } from "@/components/purna/play/feel";
+import { HeadsetResult } from "@/components/purna/play/headset-result";
 import { HearIt } from "@/components/purna/play/hear-it";
 import { Result } from "@/components/purna/play/result";
 import { SettingsSheet } from "@/components/purna/play/settings-sheet";
 import { TableDock } from "@/components/purna/play/table-dock";
+import { FirstPicture } from "@/components/purna/table/first-picture";
 import { canDraw, LiveTable, SearchOnTable } from "@/components/purna/table/search-on-table";
-import type { XrHandle, XrMode, XrSet, XrStatus, XrWords } from "@/components/purna/xr";
+import type { By, XrHandle, XrMode, XrSet, XrStatus, XrWords } from "@/components/purna/xr";
 import { useSite } from "@/components/site/site";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
+import { useBack } from "@/lib/back";
 import { LangContext, presetName, STRINGS } from "@/lib/i18n";
 import { checkBefore, tableNext } from "@/lib/checks";
 import { forCheck, keepSettings, readSettings, stepAfter, withPlan, type PlaySettings } from "@/lib/play-settings";
 import { PLAY, sentenceOf, sentences } from "@/lib/play-text";
 import { addActive, readActive, recordOf, setTable } from "@/lib/round";
 import { readPlayed, savePlayed, toCard } from "@/lib/session";
-import { SHOW, SHOW_LIT } from "@/lib/show-table";
+import { shapeNow, SHOW, SHOW_LIT } from "@/lib/show-table";
 import { resultAloud } from "@/lib/spoken";
 import { asksForCheck } from "@/lib/start";
+import { SITE } from "@/lib/facts";
 import type { Plan, SessionJson } from "@/lib/types";
 import { useFamily } from "@/lib/use-family";
 import { useSounds } from "@/lib/use-sounds";
 import { cn } from "@/lib/utils";
 import { useVoice } from "@/lib/voice";
-import { onPhone, xrSupport } from "@/lib/xr-support";
-import { XR } from "@/lib/xr-text";
+import type { HeadsetReport } from "@/lib/xr-report";
+import { modelName, onPhone, saysWorn, xrSupport } from "@/lib/xr-support";
+import { XR_TEST } from "@/lib/xr-test-text";
+import { XR, type XrText } from "@/lib/xr-text";
 import { makeSessionId, type PurnaEngine } from "../../../../Assets/Scripts/Core/PurnaEngine";
 import { BREAK_AFTER_S, type Comfort } from "../../../../Assets/Scripts/Core/PurnaTypes";
 import bellUrl from "../../../../Assets/Audio/bell.wav?url";
@@ -39,13 +48,17 @@ import lightUrl from "../../../../Assets/Audio/light.wav?url";
 import tickUrl from "../../../../Assets/Audio/tick.wav?url";
 
 type Runner = typeof import("@/components/purna/xr");
-type Stage = "start" | "running" | "feel" | "result";
+type Stage = "start" | "running" | "feel" | "result" | "report";
+/** Under "Find the whole lamps.": how, for lamps and for anything else. */
+const HOW: Record<By, [(x: XrText) => string, (x: XrText) => string]> = { pinch: [(x) => x.pinch, (x) => x.pinchOther], trigger: [(x) => x.pull, (x) => x.pullOther], look: [(x) => x.hold, (x) => x.holdOther] };
 /** How long the words wait to hear what this browser can open (ms). A late yes still brings Start. */
 const ASK_FOR = 1500;
 /** What the next one will be: what was picked here, or what the therapist asked for. A plan for the other kind waits. */
 type Picked = "check" | "practice" | null;
 const isCheck = (picked: Picked, plan: Plan | null) => (picked ? picked === "check" : !!plan?.check);
 const planFor = (check: boolean, plan: Plan | null) => (plan && !!plan.check === check ? plan : null);
+/** A button that reads as a link: another way to do the same thing. */
+const PLAIN = "cursor-pointer rounded-sm border-0 bg-transparent p-0 text-left text-link underline underline-offset-4 outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
 /** A layout can be repeated with ?seed=1234, so a therapist can give the same table again. */
 function seedFromUrl(): { seed?: number } {
@@ -55,18 +68,19 @@ function seedFromUrl(): { seed?: number } {
 
 export function Xr() {
   const { t: site, lang } = useSite();
-  const [phone] = useState(onPhone), t = PLAY[lang], calm = useReducedMotion();
+  const [phone, setPhone] = useState(onPhone), t = PLAY[lang], calm = useReducedMotion();
   const [can, setCan] = useState<{ ar: boolean; vr: boolean } | null>(null);   // what this browser can open; null while asking
   const [waited, setWaited] = useState(false);                                 // it's taking too long to say
   const [room, setRoom] = useState<XrMode>("immersive-ar");
   const [kept, setKept] = useState(readSettings), [sheet, setSheet] = useState(false);
   const family = useFamily(), [picked, setPicked] = useState<Picked>(() => (asksForCheck() ? "check" : null));
   const [stage, setStage] = useState<Stage>("start"), [opening, setOpening] = useState(false);
-  const [note, setNote] = useState<{ text: string; why?: string } | null>(null);
+  const [note, setNote] = useState<{ text: string; why?: string; room?: boolean; /** Only opening the page anew helps. */ anew?: boolean } | null>(null);
+  const [trying, setTrying] = useState(() => new URLSearchParams(location.search).has("test")), [report, setReport] = useState<HeadsetReport | null>(null);
   const [status, setStatus] = useState<XrStatus | null>(null);
   const [session, setSession] = useState<SessionJson | null>(null), [comfort, setComfort] = useState<Comfort | null>(null);
   const [again, setAgain] = useState(0), [live, setLive] = useState(canDraw);
-  const [tall] = useState(() => window.innerHeight > window.innerWidth);
+  const [shape] = useState(shapeNow);
   const handle = useRef<XrHandle | null>(null);
   /** The last round played: its engine, when it began, and its record. The headset asks for the next one long after this
    *  page last drew itself, so what it needs is kept here and never read from an old render. */
@@ -80,9 +94,15 @@ export function Xr() {
   const { unlock, context } = useSounds(), { voice, talking } = useVoice(context, lang);
   const checking = isCheck(picked, family.waiting), waiting = planFor(checking, family.waiting);
   const own = withPlan(kept, stage === "start" ? waiting : family.playing), set = checking ? forCheck(own) : own;
-  const lamps = set.theme === "lamps", ready = !!can && (can.ar || can.vr), told = !!can || waited, away = told && !ready;
+  // Every Android phone offers a virtual room, for a cardboard viewer. Where that's all it has, it's a phone without a headset,
+  // and the viewer is a link for the few who have one: to anybody else it's their screen split in two.
+  const viewer = phone && !!can && !can.ar && can.vr, lamps = set.theme === "lamps", ready = !!can && (can.ar || can.vr) && !viewer, told = !!can || waited, away = told && !ready;
+  // Meta opens a page in somebody's headset when they press this and are signed in there (developers.meta.com, "Web Launch").
+  const toQuest = `https://www.oculus.com/open_url/?url=${encodeURIComponent(`${SITE}/xr${trying ? "?test" : ""}`)}`;
   // An Android phone that can show the table through its camera says "tap" and "camera"; one that can't is told about headsets.
-  const x = phone && !away ? { ...XR[lang], ...XR[lang].phone } : XR[lang];
+  // In a cardboard viewer the same phone is a headset like any other.
+  const camera = phone && !away && room === "immersive-ar", x = camera ? { ...XR[lang], ...XR[lang].phone } : XR[lang], test = XR_TEST[lang];
+  const lede = [room === "immersive-vr" ? x.inRoom : x.onTable, lamps ? x.light : x.lightOther];
 
   useEffect(() => {
     let mine = true;
@@ -91,11 +111,12 @@ export function Xr() {
       if (!mine) return;
       setCan(s);
       if (!s.ar && s.vr) setRoom("immersive-vr");
-      if (s.ar || s.vr) (runner.current = import("@/components/purna/xr")).then((m) => m.fetchModels(), () => { /* offline: Start tries again */ });
+      if (s.ar || s.vr) (runner.current = import("@/components/purna/xr")).then((m) => m.fetchModels(), () => { /* on a weak line it may not come: Start says so */ });
     });
+    void saysWorn().then((worn) => { if (mine && worn) setPhone(false); });
     return () => { mine = false; window.clearTimeout(id); handle.current?.end(); };
   }, []);
-  useEffect(() => { if (stage === "feel" || stage === "result") document.getElementById(`${stage}-h`)?.focus({ preventScroll: true }); }, [stage]);
+  useEffect(() => { if (stage === "feel" || stage === "result" || stage === "report") document.getElementById(`${stage}-h`)?.focus({ preventScroll: true }); }, [stage]);
 
   /** The settings as they stand this moment, for the headset, which outlives many renders. */
   const latest = useRef({ kept, family, picked });
@@ -117,9 +138,9 @@ export function Xr() {
     const { check, plan, use } = coming();
     return { theme: use.theme, side: use.side, large: use.large, bellVolume: use.bellVolume, dwell: use.dwell, learn: use.practice, theirs: !!plan, check, aloud: use.aloud };
   }
-  function deal(): PurnaEngine {
-    const { check, plan, use, saved } = coming();
-    return check ? setTable(use, null, undefined, { hand: "either", check: tableNext(readPlayed(), saved) }) : setTable(use, plan, saved, { bisect: false, hand: "either", ...seedFromUrl() });
+  function deal(hold: boolean): PurnaEngine {
+    const { check, plan, use, saved } = coming(), input = hold ? "dwell" as const : "pinch" as const;
+    return check ? setTable(use, null, undefined, { hand: "either", input, check: tableNext(readPlayed(), saved) }) : setTable(use, plan, saved, { bisect: false, hand: "either", input, ...seedFromUrl() });
   }
   /** Keeps a round the moment it ends, inside the headset or with it. A round the therapist chose is used up by then. */
   function keep(e: PurnaEngine, startedAt: string, at: number): SessionJson {
@@ -144,34 +165,44 @@ export function Xr() {
     return s;
   }
 
-  async function start() {
+  /** `as`: another way in than the one that's chosen, after that one didn't open. */
+  async function start(as: XrMode = room) {
     setNote(null);
+    setRoom(as);
     setSheet(false);
     setOpening(true);
     voice().hush();
     window.scrollTo(0, 0);
     last.current = null;
     sitting.current = [];
-    const dwell = nextSet().dwell && !phone;   // a phone is held, so there's no looking and holding: people tap
-    const words: XrWords = {
-      place: x.set, placeHow: dwell ? x.setHold : x.setPinch, placeOutline: x.setOutline,
+    // Whether it's held in the hand is known for sure only once it's open: people tap there, and pinch in a headset.
+    const words = (held: boolean): XrWords => { const x = held ? { ...XR[lang], ...XR[lang].phone } : XR[lang]; return {
+      place: x.set, placeHow: x.setPinch, placePull: x.setPull, placeOutline: x.setOutline, placeOutlinePull: x.setOutlinePull, placeHold: x.setHold, placeRaise: x.setRaise, startHold: x.startHold, startRaise: x.startRaise,
       choose: x.choose, theirs: x.theirs, start: x.go,
       check: { title: t.check.h, line: sentences(t.check.lede).slice(1).join(" "), aloud: [t.check.h, t.check.lede], done: t.check.done }, miss: x.miss, left: t.left, right: t.right, names: site.table.names,
-      whole: x.whole, broken: x.broken, ok: x.ok,
-      find: t.h, how: (theme) => (theme === "lamps" ? (dwell ? x.hold : x.pinch) : dwell ? x.holdOther : x.pinchOther),
+      whole: x.whole, broken: x.broken, tryIt: (by) => ({ pinch: x.tryPinch, trigger: x.tryPull, look: x.tryHold })[by], ok: x.ok,
+      find: t.h, how: (theme, by) => HOW[by][theme === "lamps" ? 0 : 1](x),
       bell: t.bell, bellAhead: t.bellAhead, light: t.light, paused: t.paused, on: t.on, end: x.end,
-      feel: t.feelH, good: x.good, tired: t.tired, dizzy: t.dizzy, stop: x.stop, stopB: x.stopB,
+      feel: t.feelH, good: x.good, tired: t.tired, dizzy: t.dizzy, stop: x.stop, stopB: x.stopB, rise: x.rise, riseB: x.riseB,
       result: (s) => sentenceOf(t, s), resultAloud: (s) => resultAloud(t, s), count: STRINGS[lang].ofN, again: t.again, done: x.enough, thanks: x.thanks, rest: x.rest,
-    };
+      test: test.words,
+    }; };
+    const model = trying ? modelName() : null;
+    // What runs in the headset is a part of its own. Where it didn't arrive, the browser won't ask for it again until the page
+    // is opened anew.
+    const inside = await (runner.current ??= import("@/components/purna/xr")).catch(() => null);
+    if (!inside) { setStage("start"); setOpening(false); setNote({ text: site.offline.h, anew: true }); return; }
     try {
-      const { startXr } = await (runner.current ??= import("@/components/purna/xr"));
+      const { startXr } = inside;
       handle.current = await startXr({
-        mode: room, sounds: { bell: bellUrl, light: lightUrl, tick: tickUrl }, words, lang, overlay: overlay.current,
+        mode: as, sounds: { bell: bellUrl, light: lightUrl, tick: tickUrl }, words, lang, overlay: overlay.current,
         set: nextSet, change: ({ learned, ...patch }) => change({ ...patch, ...(learned && !coming().check ? { practice: false } : {}) }),   // a check shows the rule every time
         deal, keep, felt, restDue: () => readActive() >= BREAK_AFTER_S, onStatus: setStatus,
+        trying: model ? (m) => void model.then((name) => { setReport({ schema: "purna.headset.v1", at: new Date().toISOString(), browser: navigator.userAgent, model: name, can: can ?? { ar: false, vr: false }, ...m }); setStage("report"); }) : undefined,
         onEnd: ({ cut }) => {
           handle.current = null;
           setStatus(null);
+          if (model) return;
           const l = last.current;
           if (!l) { setStage("start"); setNote({ text: cut ? x.cut : x.closed }); return; }
           setSession(l.session);
@@ -181,10 +212,12 @@ export function Xr() {
           setStage(l.comfort && l.comfort !== "dizzy" ? "result" : "feel");
         },
       });
+      if (as === "immersive-ar") setPhone(handle.current.held);
       setStage("running");
     } catch (err) {
       setStage("start");
-      setNote({ text: x.failed, why: (err as Error).message });
+      const { name, message } = err as Error, said = name === "NotAllowedError", shut = name === "AbortError";
+      setNote({ text: said ? x.refused : shut ? x.closed : x.failed, why: said || shut ? undefined : message, room: as === "immersive-ar" && !!can?.vr });
     } finally { setOpening(false); }
   }
 
@@ -195,13 +228,22 @@ export function Xr() {
     if (c !== "dizzy") setStage("result");
   }
 
+  // The Back button, as on /play: it closes Settings, ends the sitting in the headset, and goes back to the first screen
+  // before it leaves. The entries it needs are added on Start, because that's when somebody presses something here.
+  useBack((stage === "start" ? (opening ? 2 : 0) : stage === "result" ? 1 : 2) + (sheet ? 1 : 0), () => {
+    if (sheet) setSheet(false);
+    else if (stage === "running") handle.current?.end();
+    else if (stage === "feel") setStage("result");
+    else if (!opening) { setStage("start"); window.scrollTo(0, 0); }
+  });
+
   const lastCheck = checkBefore(session, [...readPlayed().map(toCard), ...(family.page?.sessions ?? [])]);
   const missed = !!session && session.near.leftHits + session.near.rightHits < session.near.leftTotal + session.near.rightTotal;
   return (
     <LangContext.Provider value={lang}>
     <div lang={lang} data-stage={stage} className={cn("on-night relative flex min-h-dvh flex-col", (stage === "running" || stage === "feel") && "h-dvh overflow-hidden")}>
       <a href="#main" className="sr-only z-[60] rounded-full bg-marigold px-5 py-3 font-semibold text-[#2a1140] no-underline focus:not-sr-only focus:fixed focus:top-3 focus:left-3">{site.nav.skip}</a>
-      {(stage === "start" || stage === "result") && (
+      {(stage === "start" || stage === "result" || stage === "report") && (
         <header className="absolute inset-x-0 top-0 z-30">
           <div className="wrap flex h-[72px] items-center justify-between gap-4 md:h-[84px]">
             <a href="/" aria-label={site.nav.home} className="rounded-xl no-underline"><Logo tone="night" className="h-[34px] md:h-[38px]" /></a>
@@ -209,8 +251,8 @@ export function Xr() {
           </div>
         </header>
       )}
-      <main id="main" tabIndex={-1} className={cn("relative flex-1 outline-none", stage === "result" && "wrap pt-[88px] pb-16 md:pt-[112px]")}>
-        {stage !== "result" && (
+      <main id="main" tabIndex={-1} className={cn("relative flex-1 outline-none", (stage === "result" || stage === "report") && "wrap pt-[88px] pb-16 md:pt-[112px]")}>
+        {stage !== "result" && stage !== "report" && (
           <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
             {/* The words come first: drawing the table can keep a slow device busy for seconds. */}
             {away && stage === "start" ? (
@@ -222,9 +264,9 @@ export function Xr() {
                 <img src="/media/devices/own-wide.webp" alt="" className="absolute inset-0 size-full object-cover object-[100%_50%] portrait:top-auto portrait:h-auto portrait:[mask-image:linear-gradient(to_bottom,transparent_4%,#000_36%)]" />
               </picture>
             ) : live && stage === "start" ? told && (
-              <Suspense fallback={null}>
-                <LiveTable items={tall ? SHOW.tall : SHOW.wide} lit={SHOW_LIT} theme={set.theme} side={set.side} large={false} neglect="off" cx={0} cue="none" beam={0} selected={null} dwell={0} rocked={null} above={false} dim={1} onFail={() => setLive(false)} />
-              </Suspense>
+              <><FirstPicture theme={set.theme} /><Suspense fallback={null}>
+                <LiveTable over items={SHOW[shape]} lit={SHOW_LIT} theme={set.theme} side={set.side} large={false} neglect="off" cx={0} cue="none" beam={0} selected={null} dwell={0} rocked={null} above={false} dim={1} onFail={() => setLive(false)} />
+              </Suspense></>
             ) : <picture><source srcSet={`/media/table/${set.theme}.avif`} type="image/avif" /><img src={`/media/table/${set.theme}.webp`} alt="" className="absolute inset-0 size-full object-cover" /></picture>}
           </div>
         )}
@@ -235,29 +277,40 @@ export function Xr() {
               <div className="play-shade absolute inset-x-0 top-0 -bottom-16 landscape:bottom-0" aria-hidden="true" />
               <div id="xr-setup" className="wrap relative flex flex-col justify-start pt-[88px] pb-6 landscape:min-h-dvh landscape:justify-center landscape:pt-24 landscape:pb-10">
                 <div className="flex max-w-[34rem] flex-col items-start landscape:max-w-[min(34rem,46vw)] [&_p]:text-pretty">
-                  <h1 className="display m-0 text-[clamp(44px,6vw,80px)] landscape:text-[clamp(36px,min(5.6vw,12vh),80px)]">{away ? x.awayH : checking ? t.check.h : t.h[set.theme]}</h1>
-                  <p className="m-0 mt-4 text-[clamp(18px,1.6vw,21px)] leading-normal">{away ? x.awayB : checking ? t.check.lede : lamps ? x.lede : x.ledeOther}</p>
-                  {ready && <HearIt t={t} talking={talking} onHear={() => { if (talking) { voice().hush(); return; } void unlock(); voice().say(...(checking ? [t.check.h, t.check.lede] : [t.h[set.theme], lamps ? x.lede : x.ledeOther])); }} />}
+                  <h1 className="display m-0 text-[clamp(44px,6vw,80px)] landscape:text-[clamp(36px,min(5.6vw,12vh),80px)]">{away ? x.awayH : trying ? test.h : checking ? t.check.h : t.h[set.theme]}</h1>
+                  <p className="m-0 mt-4 text-[clamp(18px,1.6vw,21px)] leading-normal">{away ? x.awayB : trying ? test.lede : checking ? t.check.lede : lede.join(" ")}</p>
+                  {ready && !trying && <HearIt t={t} talking={talking} onHear={() => { if (talking) { voice().hush(); return; } void unlock(); voice().say(...(checking ? [t.check.h, t.check.lede] : [t.h[set.theme], ...lede])); }} />}
                   {away ? (
                     <div id="xr-none" className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
-                      <Button size="xl" variant="flame" asChild><a href="/play" className="no-underline">{x.screen}</a></Button>
+                      <Button size="xl" variant="flame" asChild>{trying ? <a href={toQuest} target="_blank" rel="noopener" className="no-underline">{x.send}</a> : <a href="/play" className="no-underline">{x.screen}</a>}</Button>
+                      {trying ? <a href="/play" className="text-[17px]">{x.screen}</a> : <a href={toQuest} target="_blank" rel="noopener" className="text-[17px]">{x.send}</a>}
                       <a href="/devices" className="text-[17px]">{x.devices}</a>
+                      {viewer && <button id="xr-viewer" type="button" className={cn(PLAIN, "text-[17px]")} disabled={opening} onClick={() => void start("immersive-vr")}>{x.viewer}</button>}
                     </div>
-                  ) : <Button id="xr-start" size="xl" variant="flame" className="mt-7 min-w-44" disabled={opening} onClick={() => void start()}>{phone ? <Smartphone className="!size-6" /> : <Glasses className="!size-6" />}{opening ? x.opening : x.start}</Button>}
+                  ) : <Button id="xr-start" size="xl" variant="flame" className="mt-7 min-w-44" disabled={opening} onClick={() => void start()}>{trying ? <Stethoscope className="!size-6" /> : camera ? <Smartphone className="!size-6" /> : <Glasses className="!size-6" />}{opening ? x.opening : trying ? test.start : x.start}</Button>}
                   {note && <Alert id="xr-note" variant="danger" className="mt-5 text-[16px]"><span>{note.text}{note.why && <span lang="en" className="mt-1 block text-[14px] opacity-80">{note.why}</span>}</span></Alert>}
-                  {ready && (waiting || checking) && (
-                    <p id="play-chosen" className="m-0 mt-5 text-[17px] leading-normal">
-                      {waiting && <>{checking ? t.check.asked : t.chosen(presetName(waiting.preset, lang), waiting.hintDelayS)}{" "}</>}
-                      <button id="play-usual" type="button" className="cursor-pointer rounded-sm border-0 bg-transparent p-0 text-link underline underline-offset-4 outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring" onClick={() => { if (checking) setPicked("practice"); else family.drop(); document.getElementById("xr-start")?.focus(); }}>{checking ? t.check.usual : t.usual}</button>
+                  {note?.anew && <Button id="xr-anew" size="lg" variant="night" className="mt-4" onClick={() => location.reload()}>{site.offline.again}</Button>}
+                  {note?.room && <Button id="xr-room" size="lg" variant="night" className="mt-4" disabled={opening} onClick={() => void start("immersive-vr")}>{x.tryRoom}</Button>}
+                  {/* The test is for a headset nobody here has held. A phone shows by itself whether it works. */}
+                  {ready && (!camera || trying) && (
+                    <p id="xr-try" className="m-0 mt-5 text-[17px] leading-normal">
+                      <button type="button" className={PLAIN} onClick={() => { setTrying(!trying); setNote(null); document.getElementById("xr-start")?.focus(); }}>{trying ? test.usual : test.link}</button>
+                      {!trying && <span className="text-night-muted"> {test.linkB}</span>}
                     </p>
                   )}
-                  {ready && checking && <p id="play-beside" className="m-0 mt-5 text-[16px] leading-normal text-night-muted">{t.check.beside}</p>}
+                  {ready && !trying && (waiting || checking) && (
+                    <p id="play-chosen" className="m-0 mt-5 text-[17px] leading-normal">
+                      {waiting && <>{checking ? t.check.asked : t.chosen(presetName(waiting.preset, lang), waiting.hintDelayS)}{" "}</>}
+                      <button id="play-usual" type="button" className={PLAIN} onClick={() => { if (checking) setPicked("practice"); else family.drop(); document.getElementById("xr-start")?.focus(); }}>{checking ? t.check.usual : t.usual}</button>
+                    </p>
+                  )}
+                  {ready && !trying && checking && <p id="play-beside" className="m-0 mt-5 text-[16px] leading-normal text-night-muted">{t.check.beside}</p>}
                   <p id="xr-honest" className="m-0 mt-7 text-[16px] leading-normal text-night-muted">{x.testing}</p>
                   <p className="m-0 mt-2.5 text-[16px] leading-normal text-night-muted">{t.care} <a href="/docs/safety">{t.careLink}</a></p>
                 </div>
               </div>
             </div>
-            {ready && !waiting && !checking && <TableDock title={t.onTable} value={set.theme} onChange={(theme) => change({ theme })} className="z-10 mx-auto mb-5 w-max landscape:absolute landscape:right-[4vw] landscape:bottom-7 landscape:mb-0 portrait:relative portrait:max-w-[calc(100vw-24px)]" />}
+            {ready && !trying && !waiting && !checking && <TableDock title={t.onTable} value={set.theme} onChange={(theme) => change({ theme })} className="z-10 mx-auto mb-5 w-max landscape:absolute landscape:right-[4vw] landscape:bottom-7 landscape:mb-0 portrait:relative portrait:max-w-[calc(100vw-24px)]" />}
           </div>
         )}
 
@@ -278,6 +331,8 @@ export function Xr() {
           </div>
         </div>
 
+        {(stage === "report" || stage === "result") && !phone && <p id="xr-rise" className="m-0 mb-9 w-max max-w-full rounded-3xl bg-[var(--night-700)] px-6 py-3.5 text-[19px]"><b>{x.rise}</b> {x.riseB}</p>}
+        {stage === "report" && report && <HeadsetResult report={report} t={test} onPlay={() => { setTrying(false); setStage("start"); }} onAgain={() => { setStage("start"); void start(); }} />}
         {stage === "feel" && <Feel t={t} comfort={comfort} onFelt={answered} onSee={() => setStage("result")} />}
 
         {stage === "result" && session && (

@@ -24,7 +24,7 @@ export function Guide({ page }: { page: Page }) {
                 <p className="m-0 mt-6 max-w-[48ch] text-[20px] leading-[1.45] text-pretty md:text-[23px] print:mt-3 print:max-w-none print:text-[12.5pt]"><Words of={page.lede} /></p>
                 <p className="m-0 mt-6 text-[17px] text-muted-foreground print:mt-2 print:text-[9pt]">{page.minutes} minute read. Checked on {checked}.</p>
               </div>
-              <Art name={page.art} eager sizes="(min-width: 1024px) 40vw, 84vw" className="no-print mx-auto mt-8 aspect-(--hung) w-[calc(var(--room)*78%)] max-w-[calc(var(--room)*440px)] max-lg:rounded-t-[36px] lg:mt-0 lg:aspect-(--whole) lg:w-[calc(var(--room)*100%)] lg:max-w-none lg:rounded-[36px]" />
+              <Art name={page.art} eager sizes="(min-width: 1024px) 40vw, 84vw" className="no-print mx-auto mt-8 aspect-(--hung) w-[calc(var(--room)*78%)] max-w-[calc(var(--room)*440px)] max-lg:rounded-t-[36px] lg:mt-0 lg:aspect-(--whole) lg:w-[calc(var(--room)*100%)] lg:max-w-none lg:rounded-[36px] lg:data-edge:-mb-14 lg:data-edge:self-end lg:data-edge:rounded-none" />
             </div>
           </div>
         </header>
@@ -32,7 +32,7 @@ export function Guide({ page }: { page: Page }) {
           <OnThisPage toc={page.toc} className="sticky top-32 hidden self-start lg:block" />
           <div className="min-w-0 max-w-[720px] print:max-w-none">
             <Prose blocks={page.blocks} size="guide" />
-            <TryRound />
+            {!page.quiet && <TryRound />}
             <section aria-labelledby="sources-h" className="mt-16 border-t-2 border-border pt-9 print:mt-6 print:border-t print:pt-4">
               <h2 id="sources-h" className="display m-0 text-[27px] print:text-[13pt]">Where this comes from</h2>
               <div className="reading reading-sources mt-5 !text-[17px] print:mt-2 print:!text-[9pt]"><Pieces list={page.sources} /></div>

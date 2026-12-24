@@ -1,71 +1,76 @@
-// The evening room as the headset paints it for itself: a plain room at dusk, a little out of focus. It's painted once, all
-// round, and then only looked at. Left and right are the same on purpose: nothing in it may pull anyone to one side.
+// The evening room as the headset paints it for itself, once, on the six sides of a cube: a sketch of the rendered one (room.ts),
+// with its walls, window, lamps, door and rug where they really are and everything small left out. It's what there is until the
+// picture arrives, and all there is if it never does. Left and right are the same: nothing in it may pull anyone to one side.
+import { Matrix3 } from "three";
 import { TONE, VS } from "@/lib/gl";
 import { NOISE } from "../table/shaders";
 
+/** The room, in metres from the eyes: how far to the side walls, the floor, the ceiling, the window's wall and the door's. The
+ *  same as in design/blender/room/room.py. */
+export const WALLS = { x: 3.5, floor: -1.05, top: 1.87, ahead: 3.7, behind: 3.3 };
+/** For each side of the cube (+x, -x, +y, -y, +z, -z): which way its points go across, down, and straight out. */
+export const SIDES = [[0, 0, -1, 0, -1, 0, 1, 0, 0], [0, 0, 1, 0, -1, 0, -1, 0, 0], [1, 0, 0, 0, 0, 1, 0, 1, 0], [1, 0, 0, 0, 0, -1, 0, -1, 0], [1, 0, 0, 0, -1, 0, 0, 0, 1], [-1, 0, 0, 0, -1, 0, 0, 0, -1]].map((m) => new Matrix3().fromArray(m));
+
 /** [vertex shader, fragment shader], without the #version line: three.js writes that itself. */
 export const EVENING = [VS.replace("#version 300 es\n", ""), `precision highp float;
-in vec2 vUv; out vec4 o;${NOISE}${TONE}
-const vec3 WARM = vec3(1.0, 0.52, 0.20);
-const float BACK = -3.0, SIDE = 2.9, TOP = 2.55, EYES = 1.05;                                 // metres; the eyes are over the middle of the floor
+in vec2 vUv; out vec4 o; uniform mat3 uSide; uniform float uAhead;${NOISE}${TONE}
+const vec3 WARM = vec3(1.0, 0.56, 0.24), DUSK = vec3(0.020, 0.018, 0.028);
+const float X = ${WALLS.x.toFixed(2)}, EYES = ${(-WALLS.floor).toFixed(2)}, TOP = ${(WALLS.top - WALLS.floor).toFixed(2)}, Z0 = -${WALLS.ahead.toFixed(2)}, Z1 = ${WALLS.behind.toFixed(2)};    // here heights are from the floor
 /** 1 inside a box, with an edge as soft as a lens out of focus leaves it. */
 float box(vec2 p, vec2 mid, vec2 half_, float e){ vec2 q = smoothstep(half_ + e, half_ - e, abs(p - mid)); return q.x * q.y; }
-vec3 sky(vec3 d){
-  float h = d.y / length(d.xz), a = atan(d.x, -d.z);
-  vec3 c = mix(vec3(0.46, 0.180, 0.110), vec3(0.125, 0.070, 0.150), smoothstep(-0.02, 0.11, h)); c = mix(c, vec3(0.016, 0.021, 0.075), smoothstep(0.05, 0.40, h));
-  float hill = 0.012 + 0.020 * sin(a * 5.1 + 1.0) * sin(a * 2.3) + 0.012 * sin(a * 13.);
-  c = mix(c, vec3(0.030, 0.018, 0.050), smoothstep(hill + 0.016, hill - 0.016, h));
-  for (int i = 0; i < 26; i++) {                                                              // windows a long way off
-    float s = float(i), x = (hash(vec2(s, 3.7)) - 0.5) * 1.15, y = -0.115 + 0.105 * hash(vec2(s, 9.1)), r = 0.010 + 0.009 * hash(vec2(s, 5.3));
-    c += mix(WARM, vec3(1.0, 0.78, 0.52), hash(vec2(s, 1.3))) * smoothstep(r + 0.004, r - 0.004, length(vec2(a - x, h - y))) * (0.10 + 0.22 * hash(vec2(s, 7.7)));
-  }
-  return c;
+/** What the two lamps give a point: most of it comes out above and below the shades, a little through the cloth. */
+float lamps(vec3 p, vec3 n){
+  float s = 0.;
+  for (int i = -1; i < 2; i += 2) { vec3 v = vec3(float(i) * 3.28, 1.33, -1.65) - p; float d2 = dot(v, v), d = sqrt(d2); s += max(dot(n, v) / d, 0.) * (0.16 + 0.84 * smoothstep(0.52, 0.74, abs(v.y) / d)) / (d2 + 0.03); }
+  return s;
 }
-/** What one lamp on the wall gives a point, by how far it is and how the wall faces it. */
-float lamp(vec3 p, vec3 n, float side){
-  vec3 v = vec3(side * 2.28, 1.62, BACK + 0.16) - p; float d2 = dot(v, v), cone = 0.55 + 0.45 * abs(v.y) / sqrt(d2 + 1e-4);
-  return max(dot(n, v) / sqrt(d2 + 1e-4), 0.) * cone * 0.15 / (d2 + 0.07);
+vec3 lit(vec3 p, vec3 n){ return DUSK * (0.75 + 0.25 * n.y) * (1. + 1.4 * smoothstep(1.5, -3., p.z)) + WARM * lamps(p, n) * 0.115; }
+vec3 plaster(vec3 p, vec2 at){
+  vec3 c = mix(vec3(0.115, 0.060, 0.165), vec3(0.78, 0.66, 0.51), smoothstep(0.985, 1.005, p.y)) * (0.90 + 0.20 * fbm(at * 1.7, 4, 0.55));
+  return mix(c, vec3(0.025, 0.010, 0.050), box(vec2(p.y, 0.), vec2(1.008, 0.), vec2(0.014, 1.), 0.006));
 }
-vec3 wall(vec3 p, vec3 n, vec2 at, vec3 base){
-  vec3 c = base * (0.88 + 0.24 * fbm(at * 1.7, 4, 0.55));
-  return c * (vec3(0.050, 0.044, 0.085) + WARM * (lamp(p, n, -1.) + lamp(p, n, 1.)));
+vec3 outside(vec3 d){
+  float h = degrees(atan(d.y, length(d.xz))), a = degrees(atan(d.x, -d.z)); h += 0.055 * abs(a);
+  vec3 c = mix(vec3(0.75, 0.30, 0.17), vec3(0.48, 0.165, 0.215), smoothstep(1.5, 5., h)); c = mix(c, vec3(0.230, 0.100, 0.280), smoothstep(5., 9.5, h)); c = mix(c, vec3(0.090, 0.055, 0.215), smoothstep(9.5, 15., h)); c = mix(c, vec3(0.032, 0.028, 0.122), smoothstep(15., 23., h));
+  h -= 0.055 * abs(a); float far_ = 2.1 + 1.0 * sin(a * 0.21 + 1.2) * sin(a * 0.093), near = 0.7 + 0.8 * sin(a * 0.17 + 4.) * sin(a * 0.31);
+  c = mix(c, vec3(0.200, 0.095, 0.185), smoothstep(0.25, -0.25, h - far_)); c = mix(c, vec3(0.078, 0.043, 0.122), smoothstep(0.25, -0.25, h - near));
+  float tree = smoothstep(14.5, 17.5, abs(a) + 3.2 * (fbm(vec2(a, h) * 0.55, 4, 0.6) - 0.5) * 2. - 0.10 * max(h, 0.)); return mix(c, vec3(0.012, 0.007, 0.030), max(tree * 0.96, smoothstep(-2.4, -3.2, h))) * 0.30;
 }
-/** The far wall: a window as wide as an arm span and a half, its curtains, and a lamp either side. */
-vec3 far(vec3 p, vec3 d){
-  vec3 c = wall(p, vec3(0., 0., 1.), p.xy, vec3(0.34, 0.245, 0.33)); float x = abs(p.x), e = 0.016;
-  float frame = box(p.xy, vec2(0., 1.32), vec2(1.30, 0.80), e), glass = box(p.xy, vec2(0., 1.32), vec2(1.22, 0.72), e);
-  glass *= smoothstep(0.018 - e, 0.018 + e, abs(x - 0.41)) * smoothstep(0.016 - e, 0.016 + e, abs(p.y - 1.62));
-  c = mix(c, vec3(0.030, 0.016, 0.018), frame);
-  c = mix(c, sky(d), glass);
-  float fold = 0.5 + 0.5 * sin(x * 62. + 0.7 * sin(p.y * 2.1 + x * 3.)), hang = box(vec2(x, p.y), vec2(1.40, 1.16), vec2(0.27, 1.14), 0.022), inner = smoothstep(1.62, 1.14, x);
-  vec3 linen = vec3(0.50, 0.40, 0.42) * (0.42 + 0.58 * fold) * (vec3(0.055, 0.046, 0.090) + vec3(0.20, 0.105, 0.125) * inner * 0.8 + WARM * lamp(p, vec3(0., 0., 1.), sign(p.x)) * 0.8);
-  c = mix(c, linen, hang);
-  c = mix(c, vec3(0.040, 0.020, 0.018), box(vec2(x, p.y), vec2(0.86, 2.315), vec2(0.90, 0.020), 0.012));        // the rail
-  vec2 q = vec2(x - 2.28, p.y - 1.62); float shade = smoothstep(0.018, -0.018, abs(q.x) - 0.075 + q.y * 0.10) * smoothstep(0.105 + e, 0.105 - e, abs(q.y));
-  c += WARM * exp(-dot(q, q) * 24.) * 0.13;
-  return mix(c, vec3(1.0, 0.60, 0.29) * (0.42 + 0.45 * exp(-q.y * q.y * 170.)), shade);
+vec3 ahead(vec3 p, vec3 d){
+  float x = abs(p.x), e = 0.014; vec3 light = lit(p, vec3(0., 0., 1.)), c = plaster(p, p.xy) * light, wood = vec3(0.150, 0.070, 0.034);
+  float frame = box(p.xy, vec2(0., 1.61), vec2(1.50, 0.79), e), pane = box(p.xy, vec2(0., 1.61), vec2(1.43, 0.72), e);
+  pane *= smoothstep(0.045 - e, 0.045 + e, abs(x - 0.50)) * smoothstep(0.035 - e, 0.035 + e, abs(p.y - 1.975));
+  c = mix(mix(c, wood * light * 0.8, frame), outside(d), pane);
+  c = mix(c, wood * light, box(p.xy, vec2(0., 0.20), vec2(1.45, 0.20), 0.02)); c = mix(c, vec3(0.150, 0.080, 0.300) * light * 1.5, box(p.xy, vec2(0., 0.44), vec2(1.45, 0.045), 0.02));
+  float fold = 0.5 + 0.5 * sin(x * 82. + 1.1 * sin(p.y * 1.7 + x * 9.)); return mix(c, vec3(0.42, 0.30, 0.41) * light * (0.35 + 0.65 * fold), box(vec2(x, p.y), vec2(1.78, 1.29), vec2(0.30, 1.29), 0.02));
+}
+vec3 beside(vec3 p, vec3 n){
+  vec2 q = vec2(p.z + 1.65, p.y); vec3 light = lit(p, n), c = plaster(p, p.zy) * light;
+  for (int i = -1; i < 2; i += 2) { vec2 m = vec2(float(i) * 0.53, 1.84); c = mix(mix(c, vec3(0.10, 0.05, 0.026) * light, box(q, m, vec2(0.23, 0.30), 0.012)), vec3(0.60, 0.50, 0.36) * light * 0.8, box(q, m, vec2(0.20, 0.27), 0.012)); }
+  c = mix(c, vec3(0.105, 0.052, 0.028) * (light + 0.012), box(q, vec2(0.05, 0.41), vec2(1.10, 0.41), 0.02));
+  float shade = smoothstep(0.014, -0.014, abs(q.x) - 0.188 + (q.y - 1.33) * 0.18) * smoothstep(0.139, 0.111, abs(q.y - 1.33)); return mix(c, vec3(1.0, 0.60, 0.27) * (0.40 + 0.95 * exp(-(q.y - 1.33) * (q.y - 1.33) * 60.)), shade);
+}
+vec3 behind(vec3 p){
+  float x = abs(p.x); vec3 light = lit(p, vec3(0., 0., -1.)) + WARM * 0.030 * smoothstep(3.6, 0.2, x), c = plaster(p, p.xy) * light;
+  vec2 cell = vec2(floor((x - 0.92) * 9.), floor(p.y / 0.39)); float thing = box(vec2(fract((x - 0.92) * 9.), fract(p.y / 0.39)), vec2(0.5, 0.33), vec2(0.40, 0.30), 0.10);
+  c = mix(c, mix(vec3(0.045, 0.024, 0.018), mix(vec3(0.20, 0.13, 0.26), vec3(0.42, 0.26, 0.17), hash(cell + 3.)), thing * 0.8) * light, box(vec2(x, p.y), vec2(2.05, 1.03), vec2(1.13, 1.03), 0.02));
+  c = mix(c, vec3(0.14, 0.066, 0.032) * light, box(p.xy, vec2(0., 1.12), vec2(0.61, 1.12), 0.012));
+  vec3 hall = mix(vec3(0.060, 0.026, 0.036), vec3(0.40, 0.235, 0.105), smoothstep(0.86, 0.92, p.y)) * (0.5 + 0.8 * exp(-dot(p.xy - vec2(0., 1.15), p.xy - vec2(0., 1.15)) * 3.)); return mix(c, hall, box(p.xy, vec2(0., 1.07), vec2(0.52, 1.07), 0.012));
+}
+vec3 above(vec3 p){
+  float b = abs(fract(p.x + 0.5) - 0.5); vec3 light = lit(p, vec3(0., -1., 0.)), c = vec3(0.60, 0.49, 0.36) * light * (0.9 + 0.2 * fbm(vec2(p.x, p.z * 5.), 3, 0.5));
+  return mix(c * smoothstep(0.03, 0.22, b), vec3(0.095, 0.044, 0.022) * light * 1.2, smoothstep(0.085, 0.065, b));
+}
+vec3 below(vec3 p){
+  vec3 light = lit(p, vec3(0., 1., 0.)), c = vec3(0.250, 0.150, 0.095) * (0.80 + 0.4 * fbm(p.xz * 1.3, 4, 0.6)) * light; vec2 q = p.xz - vec2(0., -0.565); float a = atan(q.y, q.x) / 0.7853982, r = length(q), petal = 1.68 - 0.19 * (1. - pow(abs(sin(a * 3.14159265 * 0.5 + 1.5707963)), 0.62));
+  float seam = abs(fract(a) - 0.5) * 0.7853982 * r; vec3 wool = vec3(0.120, 0.068, 0.200) * (0.85 + 0.3 * fbm(p.xz * 9., 3, 0.6)) * mix(0.35, 1., smoothstep(0.005, 0.035, max(seam, 0.75 - r)));
+  c = mix(c, wool * (light + DUSK * 0.6), smoothstep(0.015, -0.015, r - petal)); return c * (1. - 0.72 * box(p.xz, vec2(0., -0.645), vec2(0.62, 0.32), 0.24)) * (1. - 0.4 * exp(-dot(p.xz, p.xz) * 7.));
 }
 void main(){
-  float s = vUv.x * 6.2831853, th = (1. - vUv.y) * 3.14159265; vec3 d = vec3(-cos(s) * sin(th), cos(th), -sin(s) * sin(th)), eye = vec3(0., EYES, 0.);
-  vec3 to = vec3((sign(d.x) * SIDE) / d.x, ((d.y > 0. ? TOP : 0.) - EYES) / d.y, (d.z > 0. ? 2.6 : BACK) / d.z); float t = min(to.x, min(to.y, to.z)); vec3 p = eye + d * t, c;
-  if (t == to.z) c = d.z < 0. ? far(p, d) : wall(p, vec3(0., 0., -1.), p.xy, vec3(0.32, 0.23, 0.31));
-  else if (t == to.x) {
-    c = wall(p, vec3(-sign(d.x), 0., 0.), p.zy, vec3(0.32, 0.23, 0.31));
-    float frame = box(p.zy, vec2(-1.15, 1.50), vec2(0.36, 0.46), 0.014), paper = box(p.zy, vec2(-1.15, 1.50), vec2(0.32, 0.42), 0.014);
-    vec3 light = vec3(0.050, 0.044, 0.085) + WARM * lamp(p, vec3(-sign(d.x), 0., 0.), sign(d.x)) * 1.2;
-    c = mix(mix(c, vec3(0.06, 0.030, 0.022) * light * 3., frame), vec3(0.62, 0.54, 0.50) * light * (1. - 0.55 * smoothstep(0.20, 0.17, length((p.zy - vec2(-1.15, 1.50)) * vec2(1.0, 0.86)))), paper);
-  } else if (d.y > 0.) c = wall(p, vec3(0., -1., 0.), p.xz, vec3(0.26, 0.20, 0.27));
-  else {
-    float plank = fract(p.x * 6.2), n = hash(vec2(floor(p.x * 6.2), floor(p.z * 0.8 + hash(vec2(floor(p.x * 6.2), 2.)) * 7.)));
-    vec3 wood = vec3(0.175, 0.088, 0.048) * (0.65 + 0.6 * n) * (0.75 + 0.5 * fbm(vec2(p.x * 26., p.z * 1.6), 3, 0.6)) * (0.55 + 0.45 * smoothstep(0., 0.05, plank) * smoothstep(1., 0.95, plank));
-    c = wood * (vec3(0.055, 0.048, 0.095) + WARM * (lamp(p, vec3(0., 1., 0.), -1.) + lamp(p, vec3(0., 1., 0.), 1.)));
-    vec3 r = vec3(d.x, -d.y, d.z); float up_ = (BACK - p.z) / r.z; vec3 h = p + r * up_;                          // the window again, in the polish
-    if (r.z < 0.) c += sky(r) * box(h.xy, vec2(0., 1.32), vec2(1.22, 0.72), 0.22) * (0.06 + 0.5 * pow(1. - clamp(-d.y, 0., 1.), 4.));
-    float rug = length((p.xz - vec2(0., -0.75)) / vec2(1.75, 1.20)), on = smoothstep(1.02, 0.98, rug), band = smoothstep(0.03, 0.015, abs(rug - 0.88));
-    c = mix(c, (vec3(0.115, 0.045, 0.165) + vec3(0.26, 0.15, 0.05) * band) * (0.85 + 0.3 * fbm(p.xz * 40., 2, 0.5)) * (vec3(0.060, 0.050, 0.095) + WARM * (lamp(p, vec3(0., 1., 0.), -1.) + lamp(p, vec3(0., 1., 0.), 1.))), on);
-  }
-  vec3 near = vec3(SIDE - abs(p.x), min(p.y, TOP - p.y), min(p.z - BACK, 2.6 - p.z)); near += vec3(t == to.x, t == to.y, t == to.z) * 9.;  // corners gather the dark
-  c *= 1. - 0.42 * exp(-near.x * 3.2) - 0.42 * exp(-near.y * 3.2) * (1. - 0.42 * exp(-near.x * 3.2));
-  c *= 1. - 0.35 * exp(-near.z * 3.2);
-  o = vec4(toScreen(c * 0.62) + (hash(vUv * 917.) + hash(vUv * 613. + 0.3) - 1.) / 255., 1.);
+  vec2 q = vUv * 2. - 1.; vec3 d = uSide * vec3(q, 1.); if (d.z < 0.) d.z /= uAhead; d = normalize(d); vec3 eye = vec3(0., EYES, 0.);
+  vec3 to = vec3((sign(d.x) * X) / d.x, ((d.y > 0. ? TOP : 0.) - EYES) / d.y, (d.z > 0. ? Z1 : Z0) / d.z); float t = min(to.x, min(to.y, to.z)); vec3 p = eye + d * t, c;
+  if (t == to.z) c = d.z < 0. ? ahead(p, d) : behind(p); else if (t == to.x) c = beside(p, vec3(-sign(d.x), 0., 0.)); else c = d.y > 0. ? above(p) : below(p);
+  vec3 near = vec3(X - abs(p.x), min(p.y, TOP - p.y), min(p.z - Z0, Z1 - p.z)) + vec3(t == to.x, t == to.y, t == to.z) * 9.;    // corners gather the dark
+  c *= (1. - 0.40 * exp(-near.x * 3.2)) * (1. - 0.40 * exp(-near.y * 3.2)) * (1. - 0.35 * exp(-near.z * 3.2));
+  o = vec4(toScreen(c) + (hash(vUv * 917.) + hash(vUv * 613. + 0.3) - 1.) / 255., 1.);
 }`];

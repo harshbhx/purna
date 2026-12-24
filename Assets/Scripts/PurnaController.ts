@@ -7,6 +7,7 @@
 // It never decides anything about the round itself: it tells PurnaEngine the time, where the head points and what was pinched, and
 // draws what comes back. Words and buttons are in Kit.ts, everything they say in Things.ts, the table's things in ThingView.ts.
 
+import { Aiming } from "./Aiming";
 import { BeamView, TABLE_HALF_WIDTH_CM } from "./BeamView";
 import { CALM, LILAC, SHELF_CM, SHELF_DOWN_DEG, SHELF_UP_CM, ease } from "./Brand";
 import { Chooser } from "./Chooser";
@@ -198,6 +199,7 @@ export class PurnaController extends BaseScriptComponent {
   private frame: EngineFrame | null = null;
   private field: SceneObject | null = null;
   private views: ThingView[] = [];
+  private aiming: Aiming | null = null;
   private beam: BeamView | null = null;
   private replayView: ReplayView | null = null;
   /** One button lying at the table's near corner, on the side they notice: Finish in a round, Move the table while choosing. */
@@ -631,8 +633,9 @@ export class PurnaController extends BaseScriptComponent {
     this.bellX = this.beam.edgeX();
     this.beam.setVisible(this.engine.phase === "near");
     this.replayView = new ReplayView(this.field, this.diyaMaterial, this.still);
+    const aiming = (this.aiming = new Aiming(() => this.views));
     for (const item of this.engine.items("near")) {
-      const v = new ThingView(this.field, item, this.engine.settings.theme, this.getAssets(), (it, hand) => this.pinchItem(it.id, hand));
+      const v = new ThingView(this.field, item, this.engine.settings.theme, this.getAssets(), (it, hand) => this.pinchItem(it.id, hand), aiming);
       // They come up all over the table at once, in no order, so nothing about it says where to look first.
       v.appear((this.leaving.length ? 0.25 : 0) + ((item.id * 7) % 12) * 0.02);
       this.views.push(v);
@@ -869,6 +872,7 @@ export class PurnaController extends BaseScriptComponent {
     }
     if (this.replayView) this.replayView.update(dt);
     this.updateNeglect();
+    if (this.aiming) this.aiming.update();
     for (const v of this.views) v.update(dt, t);
     let gone = this.views.length > 0;
     for (const v of this.views) gone = gone && v.gone;

@@ -8,7 +8,7 @@ ground: dusk
 description: Both make people miss things on one side. One is a problem with seeing, the other with noticing, and what helps is different.
 published: 2026-12-23
 reviewed: 2026-12-23
-related: [what-is-spatial-neglect, how-therapists-test-for-neglect, questions-for-the-therapist]
+related: [what-is-spatial-neglect, how-therapists-test-for-neglect, prism-glasses-and-eye-patches]
 keywords: hemianopia blind eyes eye test optometrist vision sight loss field cut
 ---
 # Neglect or a missing visual field: what's the difference?
@@ -42,9 +42,9 @@ Ask for both. If only one has been done, you have half an answer.
 
 Someone who knows that a piece is missing has somewhere to start. They can learn to look over there on purpose.
 
-Someone with neglect often doesn't know, and studies find that people who aren't aware of a problem struggle with exactly that kind of strategy. So a therapist may begin somewhere else: with awareness, with practice, or with changes around the person.
+Someone with neglect often doesn't know, and studies find that people who aren't aware of a problem struggle with exactly that kind of strategy. So a therapist may begin somewhere else: with awareness, with practice, or with changes around the person. Even [prism glasses](prism-glasses-and-eye-patches.md) aren't the same thing for the two.
 
-It also decides what's safe. Walking near traffic, cooking and driving are questions for the doctor in both cases. Until they've answered, assume the answer is "not yet".
+It also decides what's safe. Walking near traffic, cooking and [driving](driving-with-neglect.md) are questions for the doctor in both cases. Until they've answered, assume the answer is "not yet".
 
 ## What you can write down
 

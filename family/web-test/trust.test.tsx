@@ -83,11 +83,14 @@ describe("the numbers it gives", () => {
     expect(types).toContain("BREAK_AFTER_S = 600");
     expect(much).toMatch(/90 seconds.*ten minutes/);
   });
-  it("the site still loads nothing from anyone else, and still asks browsers for HTTPS", () => {
+  it("the site still loads nothing from anyone else, and nothing travels without HTTPS", () => {
     const headers = read("family/web/public/_headers"), csp = /Content-Security-Policy: (.+)/.exec(headers)![1];
     expect(csp).not.toMatch(/https?:|\*/);
     for (const part of ["default-src 'self'", "script-src 'self'", "connect-src 'self'"]) expect(csp).toContain(part);
     expect(headers).toContain("Strict-Transport-Security: max-age=31536000");
+    expect(api).toMatch(/url\.protocol === "http:"[^\n]*throw new HttpError\(403, "https_only"/);
+    expect(read("family/web/public/theme.js")).toMatch(/at\.protocol === "http:"[^\n]*at\.replace\("https:"/);
+    expect(answer(/encrypted/)).toMatch(/HTTPS only: without it the API doesn’t answer, and a page moves itself to it/);
   });
 });
 
