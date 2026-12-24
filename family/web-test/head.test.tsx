@@ -175,6 +175,17 @@ describe("turning the view with the head", () => {
     expect(yaw()).toBeGreaterThan(0);                               // the round goes on by hand
   });
 
+  it("begins a round with what there is to do, when the first screen has already said that the camera is blocked", async () => {
+    cam.refuse = "denied";
+    await open();
+    await click("head-on");
+    await hold(null, 50);
+    expect(state()).toBe("denied");
+    await click("play-start");
+    await hold(null, 50);
+    expect(says()).toBe("Light every whole lamp. Drag to look around.");
+  });
+
   it("starts the camera again for the next round, and says so when it finds nobody", async () => {
     await open();
     await click("head-on");

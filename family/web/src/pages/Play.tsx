@@ -222,10 +222,14 @@ export function Play() {
 
   const firstWords = checking ? t.check.first : head.on && head.state !== "lost" ? (lamps ? t.head.first : t.head.firstOther) : lamps ? t.first : t.firstOther;
   // If the camera loses them during a round, or doesn't start for it, the words say so and what to do. Not for long, because they'd cover
-  // what stands at the far edge, and not once they're back.
+  // what stands at the far edge, and not once they're back. What the first screen has said already (it's blocked, there is none) isn't said
+  // once more in place of what there is to do.
+  const said = useRef<typeof head.state>("off");
   useEffect(() => {
-    if (!playing) return;
-    const { state } = head, bad = state === "off" || state === "starting" || state === "finding" || state === "on" ? "" : t.head[state], ours = (s: string) => [t.head.lost, t.head.dark].includes(s) || (!!bad && s === bad);
+    const { state } = head;
+    if (!playing) { said.current = head.on ? "off" : state; return; }
+    if (state !== said.current) said.current = "off";
+    const bad = state === "off" || state === "starting" || state === "finding" || state === "on" || state === said.current ? "" : t.head[state], ours = (s: string) => [t.head.lost, t.head.dark].includes(s) || (!!bad && s === bad);
     if (!bad) { setSays((s) => (ours(s) ? "" : s)); return; }
     setSays((s) => (!s || isFirst(s) || ours(s) ? bad : s));
     aloud(bad);
