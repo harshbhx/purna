@@ -1,6 +1,10 @@
 // Two things seen from above, drawn to stand among the ones from the kit (lib/kit.ts): the same light from the left, the same
 // soft shadow. A chair, for where to sit, and a clock, for when.
 import { useId } from "react";
+import type { KitName } from "@/lib/kit";
+
+/** What stands beside each piece of advice for families (`families.help` in lib/site-text), on /for-families and on the family's page. */
+export const TIPS: readonly (KitName | "chair" | "clock")[] = ["chair", "daisy", "glasses", "clock", "mug", "book"];
 
 const Shadow = ({ id }: { id: string }) => <filter id={id} x="-30%" y="-30%" width="180%" height="180%"><feDropShadow dx="8" dy="10" stdDeviation="8" floodColor="#1a0a2a" floodOpacity=".4" /></filter>;
 
@@ -10,14 +14,14 @@ export function Chair({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 200 200" aria-hidden="true" className={className} style={{ overflow: "visible" }}>
       <defs>
-        <linearGradient id={`${id}w`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffd98f" /><stop offset=".45" stopColor="#f3b04a" /><stop offset="1" stopColor="#b9731c" /></linearGradient>
+        <linearGradient id={`${id}w`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#d99a5b" /><stop offset=".45" stopColor="#b36c33" /><stop offset="1" stopColor="#7c431c" /></linearGradient>
         <radialGradient id={`${id}c`} cx=".38" cy=".34" r=".8"><stop offset="0" stopColor="#dccbf6" /><stop offset=".6" stopColor="#b79be3" /><stop offset="1" stopColor="#8f6dc7" /></radialGradient>
         <Shadow id={`${id}s`} />
       </defs>
       <g filter={`url(#${id}s)`}>
         <path d="M66 33C70 24 80 26 84 38M66 167C70 176 80 174 84 162" fill="none" stroke={wood} strokeWidth="9" strokeLinecap="round" />
         {/* The spindles, and the rail they hold. */}
-        {[-58, -35, -12, 12, 35, 58].map((y) => <path key={y} d={`M${30 + Math.abs(y) * 0.32} ${100 + y * 1.02}L80 ${100 + y * 0.82}`} stroke="#c9862b" strokeWidth="6.500" strokeLinecap="round" />)}
+        {[-58, -35, -12, 12, 35, 58].map((y) => <path key={y} d={`M${30 + Math.abs(y) * 0.32} ${100 + y * 1.02}L80 ${100 + y * 0.82}`} stroke="#8f5226" strokeWidth="6.500" strokeLinecap="round" />)}
         <path d="M60 24C34 40 20 68 20 100S34 160 60 176" fill="none" stroke={wood} strokeWidth="15" strokeLinecap="round" />
         <path d="M100 34H150C172 34 184 60 184 100S172 166 150 166H100C78 166 70 140 70 100S78 34 100 34Z" fill={wood} />
       </g>

@@ -1,13 +1,12 @@
 // For the wife, the daughter, the brother. What to do today first, what Purna gives them second.
 import type { ReactNode } from "react";
 import { Device } from "@/components/site/device";
-import { Chair, Clock } from "@/components/family/drawn";
+import { Chair, Clock, TIPS } from "@/components/family/drawn";
 import { Cut } from "@/components/site/cut";
 import { H2, H3, Lede, PageHead, Panel, Section, Still } from "@/components/site/parts";
 import { SiteFrame, useSite } from "@/components/site/site";
 import { Button } from "@/components/ui/button";
 import { KESSLER } from "@/lib/facts";
-import type { KitName } from "@/lib/kit";
 import { cn } from "@/lib/utils";
 
 export function Families() {
@@ -76,19 +75,20 @@ export function Families() {
 
 /** The advice as a table with two halves: what goes on the side they miss, in the dark, and what goes on the side they notice.
  *  The things lie at the outer edges and the words between them. The numbers are the places in `families.help`. */
-const HALVES: { tips: [tip: number, thing: KitName | "chair" | "clock", wide: string][]; missed?: boolean }[] = [
-  { missed: true, tips: [[0, "chair", "w-[88px] md:w-[140px]"], [1, "daisy", "w-[88px] md:w-[138px]"], [4, "mug", "w-[92px] md:w-[146px]"]] },
-  { tips: [[2, "glasses", "w-[92px] md:w-[156px]"], [3, "clock", "w-[80px] md:w-[124px]"], [5, "book", "w-[92px] md:w-[150px]"]] },
+const HALVES: { tips: [tip: number, wide: string][]; missed?: boolean }[] = [
+  { missed: true, tips: [[0, "w-[88px] md:w-[140px]"], [1, "w-[88px] md:w-[138px]"], [4, "w-[92px] md:w-[146px]"]] },
+  { tips: [[2, "w-[92px] md:w-[156px]"], [3, "w-[80px] md:w-[124px]"], [5, "w-[92px] md:w-[150px]"]] },
 ];
+const Thing = ({ name, className }: { name: (typeof TIPS)[number]; className: string }) => (name === "chair" ? <Chair className={className} /> : name === "clock" ? <Clock className={className} /> : <Cut name={name} sizes="160px" className={className} />);
 function TwoSides({ tips }: { tips: { t: string; b: string }[] }) {
   return (
     <div className="px-3 md:px-4">
       <div className="panel grid lg:grid-cols-2">
         {HALVES.map(({ missed, tips: here }) => (
           <ul key={String(missed)} className={cn("m-0 grid list-none gap-10 px-5 py-12 md:gap-14 md:px-10 md:py-20 lg:grid-rows-3 lg:gap-12 lg:px-[clamp(28px,3.6vw,64px)]", missed ? "on-night" : "on-petal")}>
-            {here.map(([i, thing, wide]) => (
+            {here.map(([i, wide]) => (
               <li key={i} className={cn("grid grid-cols-[96px_minmax(0,1fr)] items-center gap-x-5 md:grid-cols-[166px_minmax(0,1fr)] md:gap-x-9", !missed && "lg:grid-cols-[minmax(0,1fr)_166px]")}>
-                <span className={cn("grid place-items-center", !missed && "lg:order-2")}>{thing === "chair" ? <Chair className={wide} /> : thing === "clock" ? <Clock className={wide} /> : <Cut name={thing} sizes="160px" className={wide} />}</span>
+                <span className={cn("grid place-items-center", !missed && "lg:order-2")}><Thing name={TIPS[i]} className={wide} /></span>
                 <div><h3 className="display m-0 text-[clamp(24px,2.3vw,31px)] leading-[1.1] text-balance">{tips[i].t}</h3><p className="m-0 mt-2 max-w-[38ch] text-[18px] leading-[1.5] text-pretty text-muted-foreground md:text-[19px]">{tips[i].b}</p></div>
               </li>
             ))}
