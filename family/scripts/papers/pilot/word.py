@@ -16,7 +16,10 @@ from docx.shared import Mm, Pt, RGBColor
 from lxml import html
 
 NIGHT, SOFT, WIDE = RGBColor(0x2A, 0x11, 0x40), RGBColor(0x4A, 0x35, 0x60), 170
-SIZE = {"pilot-information-sheet": 14, "pilot-consent-form": 12, "pilot-home-card": 11.5, "pilot-volunteers": 11.5, "pilot-visit-form": 10.5}
+SIZE = {"pilot-information-sheet": 14, "pilot-consent-form": 12, "pilot-home-card": 11.5, "pilot-last-questions": 11.5, "pilot-volunteers": 11.5, "pilot-visit-form": 10.5, "pilot-one-person": 10.5, "pilot-harm-form": 10.5, "pilot-list": 10}
+# How wide each kind of table's columns are, in mm: by the table's own class, or else by how many columns it has.
+WIDTHS = {"hours": [140, 30], "sizes": [28, 46, 48, 48], "m": [80, 36, 54], "v": [38, 132], "c": [44, 56, 70], "k": [54, 36, 80], "does": [44, 46, 38, 42], "p": [84, 46, 40], "a": [17, 47, 106],
+          "calls": [70, 20, 20, 20, 20, 20], "sus": [120, 10, 10, 10, 10, 10], "list": [14, 17, 28, 13, 17, 16, 14, 14, 26, 11], "wrong": [18, 16, 68, 68], 3: [80, 36, 54], 4: [80, 30, 30, 30], 6: [10, 34, 15, 15, 16, 80]}
 BRIGHT = ("pilot-information-sheet", "pilot-consent-form")
 BLANK, BOX = "_" * 16, "\u2610"
 out, lang, *files = sys.argv[1:]
@@ -93,12 +96,18 @@ def pieces(el, bold=False):
     if el.text:
         yield (el.text, here, raised)
     for kid in el:
+        if kid.tag == "br" or kid.tag == "p" and kid.getprevious() is not None:
+            yield ("\n", False, False)
         # On paper a new line or a gap keeps these apart; here it takes a full stop or a few spaces.
         if kid.tag == "span" and kid.getprevious() is None and (el.text or "")[-1:].strip():
             yield ("   ", False, False)
+        elif kid.tag == "span" and kid.getprevious() is not None and not kid.getprevious().tail and ("next" in c or kid.getprevious().tag == "b"):
+            yield ("\n" if "next" in c else "  ", False, False)
         yield from pieces(kid, here)
         if kid.tail:
-            yield ((STOP if kid.tag == "b" and "before" in cls(el.getparent()) else "") + kid.tail, here, raised)
+            # "17 hours" and "of yours" are two lines on paper, and one here.
+            stop = STOP if kid.tag == "b" and "before" in cls(el.getparent()) or "d" in cls(kid) and el.tag == "th" else ": " if kid.tag == "b" and kid.tail[:1].isalnum() else ""
+            yield (stop + kid.tail, here, raised)
 
 
 def write(p, parts, size=None, to=None):
@@ -215,8 +224,10 @@ def walk(el, size):
     elif el.tag == "i":
         write(doc.add_paragraph(), [(BLANK, False, False)], size, WIDE).paragraph_format.space_before = Pt(6)
     elif el.tag == "table":
-        rows = [[[x for x in pieces(td) if x[0] != BLANK] for td in kids(tr)] for tr in el.iter("tr")]
-        table(rows, {3: [80, 36, 54], 4: [80, 30, 30, 30], 6: [10, 34, 15, 15, 16, 80]}[max(len(r) for r in rows)], min(size, 11), height=0 if len(rows[1]) == 3 else 8)
+        # A cell that holds nothing but a line to write on is empty here: the table draws the lines.
+        rows = [[[] if all(x[0] == BLANK for x in td) else td for td in ([*pieces(k)] for k in kids(tr))] for tr in el.iter("tr")]
+        most = max(len(r) for r in rows)
+        table(rows, WIDTHS[next((k for k in c if k in WIDTHS), most)], min(size, 9 if most > 6 else 10 if most > 3 else 11), height=0 if all(any(r) for r in rows) and not el.find_class("tick") else 8)
     elif "g" in c:
         grid(el, size)
     elif "call" in c:
@@ -234,11 +245,17 @@ def walk(el, size):
             ticks(li, size + (3 if "yes" in cls(li) else 0), "yes" in cls(li))
     elif "check" in c or "done" in c:
         ticks(el, size)
+    elif "ends" in c:                                            # what 1 and 5 mean, which the line above the table says too
+        return
     elif el.tag == "p" or "which" in c:
         strong = "q" in c or "under" in c
         write(doc.add_paragraph(), [(t, b or strong, r) for t, b, r in pieces(el)], size + (2 if "q" in c else 0))
     elif el.tag == "b":
         write(doc.add_paragraph(), pieces(el), size).paragraph_format.keep_with_next = True
+    elif "who" in c or "hand" in c:
+        table([[[*pieces(k)] for k in kids(d)] for d in el], [70, 100] if "who" in c else [115, 55], size, height=9 if "who" in c else 0, lines="hand" in c, after=4)
+    elif "asks" in c:
+        table([[[*pieces(k)] for k in kids(li)] for li in el], [74, 32, 32, 32], size, height=9, lines=False, after=2)
     elif "ask" in c:
         table([[[*pieces(k)] for k in kids(d)] for d in el], [58, 64, 48], size, height=11, lines=False, after=2)
     elif el.tag in ("ul", "ol"):
@@ -315,12 +332,14 @@ for n, f in enumerate(files):
         top = page.find_class("draft")[0]
         doc.sections[0].header.paragraphs[0].add_run(STOP.join([top.text, *(k.text for k in kids(top))]))
     start(n, page, name)
-    for body in page.find_class("body"):
+    for at, body in enumerate(page.find_class("body")):
         for kid in body:
+            if at and kid.tag == "h1":                               # the back of the consent form
+                doc.add_page_break()
             walk(kid, SIZE.get(name, 11) - (0.5 if lang != "en" and name != "pilot-information-sheet" else 0))
 doc.core_properties.title = "The first pilot of Purna: the papers" + {"en": ", to change", "hi": " in Hindi, for the translator", "gu": " in Gujarati, for the translator"}[lang]
 doc.core_properties.author, doc.core_properties.language = "Harsh Bhanushali", "en-GB" if lang == "en" else f"{lang}-IN"
-doc.core_properties.created = doc.core_properties.modified = datetime(2026, 12, 23)   # the day of our draft: the template says 2013
+doc.core_properties.created = doc.core_properties.modified = datetime(2026, 12, 24)   # the day of our draft: the template says 2013
 doc.core_properties.comments = ""
 doc.save(out)
 print("made", out)
