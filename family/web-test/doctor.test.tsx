@@ -23,7 +23,7 @@ function serve(links: Record<string, Link>) {
     if (!d) return json({ error: { code: "unauthorized", message: "This link isn’t right. Ask the family to send it again." } }, 401);
     if (d.stopped) return json({ error: { code: "expired", message: "This link has stopped working. The family can let it work again on their page, under Therapist, or send you a new one." } }, 410);
     if (url.endsWith("/doctor/plan")) { d.plan = method === "DELETE" ? null : { ...body, setAt: "2026-12-03T10:00:00.000Z" }; return json({ plan: d.plan, standing: null }, method === "DELETE" ? 200 : 201); }
-    if (url.endsWith("/doctor/notes")) { d.notes = [{ id: `n${calls.length}`, text: body.text, createdAt: new Date().toISOString(), mine: true }, ...(d.notes ?? [])]; return json({ id: "n", createdAt: new Date().toISOString() }, 201); }
+    if (url.endsWith("/doctor/notes")) { d.notes = [{ id: `n${calls.length}`, text: body.text, createdAt: new Date().toISOString(), mine: true }, ...(d.notes ?? [])]; return json({ id: d.notes[0].id, createdAt: d.notes[0].createdAt }, 201); }
     if (method === "DELETE") { const id = url.split("/").pop(); d.notes = d.notes?.filter((n) => n.id !== id); return new Response(null, { status: 204 }); }
     return json({ patient: { name: d.name ?? "Papa" }, expiresAt: d.expiresAt ?? inDays(6), sessions: d.sessions ?? demo, total: d.total, notes: d.notes ?? [], plan: d.plan ?? null, noticed: d.noticed });
   });

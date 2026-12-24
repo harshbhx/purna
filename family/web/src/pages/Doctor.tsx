@@ -21,7 +21,7 @@ import { HERE, ownName } from "@/lib/own";
 import { callThem, canKeep, CLINIC_KEY, exampleToday, mark, mayReturn, readPeople, remember, savePeople, type ExampleClinic, type Person } from "@/lib/clinic";
 import { readPlayed } from "@/lib/session";
 import { nextOf } from "@/lib/standing";
-import type { Amount, DoctorData, Plan, Standing } from "@/lib/types";
+import type { Amount, DoctorData, Note, Plan, Standing } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 type Mode = "clinic" | "example" | "played" | "here";
@@ -226,6 +226,9 @@ function Workspace({ link: key, setLink: setKey, route, setRoute }: { /** A link
     toTop();
   };
 
+  /** A note that was sent, and nobody knows whether it arrived. `had`: the notes there were before it. */
+  const unsure = useRef<{ id: string; text: string; had: string[] } | null>(null), notesOf = useRef(data);
+  notesOf.current = data;
   const actions = useMemo<PersonActions | null>(() => {
     if (!person) return null;
     const put = (change: (d: DoctorData) => DoctorData) => setData((x) => ({ ...x, [person.id]: change(x[person.id]) })), auth = person.token, real = route.mode === "clinic" || route.mode === "here";
@@ -243,13 +246,25 @@ function Workspace({ link: key, setLink: setKey, route, setRoute }: { /** A link
         put((d) => ({ ...d, amount }));
       },
       sendNote: async (text) => {
-        const at = new Date().toISOString();
-        if (!real) { put((d) => ({ ...d, notes: [{ id: `n${at}`, text, createdAt: at, mine: true }, ...d.notes] })); return; }
-        await api("/doctor/notes", { method: "POST", body: { text }, auth });
-        const { notes } = await api<DoctorData>("/doctor", { auth });
-        put((d) => ({ ...d, notes }));
+        const at = new Date().toISOString(), show = (n: Note) => put((d) => ({ ...d, notes: [n, ...d.notes] }));
+        if (!real) { show({ id: `n${at}`, text, createdAt: at, mine: true }); return; }
+        // The last one was sent, and no answer came. It may be there all the same, and then the family would read it twice.
+        if (unsure.current?.id === person.id) {
+          const { notes } = await api<DoctorData>("/doctor", { auth }), there = notes.some((n) => n.mine && !unsure.current!.had.includes(n.id)) && unsure.current.text === text;
+          put((d) => ({ ...d, notes }));
+          unsure.current = null;
+          if (there) return;
+        }
+        try {
+          const { id, createdAt } = await api<{ id: string; createdAt: string }>("/doctor/notes", { method: "POST", body: { text }, auth });
+          show({ id, text, createdAt, mine: true });
+        } catch (e) {
+          if (e instanceof ApiError && (e.status === 0 || e.status >= 500)) unsure.current = { id: person.id, text, had: (notesOf.current[person.id]?.notes ?? []).map((n) => n.id) };
+          throw e;
+        }
       },
-      takeBack: async (id) => { if (real) await api(`/doctor/notes/${id}`, { method: "DELETE", auth }); put((d) => ({ ...d, notes: d.notes.filter((n) => n.id !== id) })); },
+      // Not there any more: it was taken back already, and only that answer got lost.
+      takeBack: async (id) => { if (real) await api(`/doctor/notes/${id}`, { method: "DELETE", auth }).catch((e) => { if (!(e instanceof ApiError && e.status === 404)) throw e; }); put((d) => ({ ...d, notes: d.notes.filter((n) => n.id !== id) })); },
     };
   }, [person?.id, person?.token, route.mode]); // eslint-disable-line react-hooks/exhaustive-deps
 

@@ -187,4 +187,21 @@ describe("a therapist's page that has been open for a while", () => {
     await act(async () => { await vi.advanceTimersByTimeAsync(21_000); });
     expect(id("span")!.textContent).toMatch(/^1 round/);
   });
+
+  it("writes a note once, whichever answer gets lost, and the same words again when they're meant", async () => {
+    await open();
+    const write = async (text: string) => { fireEvent.change(id("note")!, { target: { value: text } }); await press(document.querySelector("#note-form button[type=submit]")!); };
+    lose = /GET \/doctor$/;                                                         // nothing asks for the whole page after a note any more
+    await write("Two rounds on Friday.");
+    await waitFor(() => expect((id("note") as HTMLTextAreaElement).value).toBe(""));
+    lose = /notes/;
+    await write("One on Sunday.");
+    expect((id("note") as HTMLTextAreaElement).value).toBe("One on Sunday.");
+    await press(document.querySelector("#note-form button[type=submit]")!);
+    await waitFor(() => expect((id("note") as HTMLTextAreaElement).value).toBe(""));
+    expect(notes()).toEqual(["One on Sunday.", "Two rounds on Friday."]);
+    await write("One on Sunday.");
+    await waitFor(() => expect(notes()).toHaveLength(3));
+    expect(document.querySelectorAll("#notes-sent .note")).toHaveLength(3);
+  });
 });
