@@ -17,8 +17,9 @@ Last gone through: 24 December 2026. Practised that day on a copy: shutting the 
 
 1. **Write down the time.** Every deadline below runs from the minute you noticed. Go on writing: what you saw, what you did, when.
 2. **If something private may be leaking, or data is being spoiled, shut the door.** In Cloudflare: Workers, `purna-family`, Settings, Variables, set `SHUT` to `yes`, and deploy. Then set it in [`family/wrangler.toml`](../family/wrangler.toml) as well, because the next push goes by the file.
+   - Any word but `no` shuts it, so a phone's "Yes" does too.
    - Nothing is read, saved or watched along any more. The site stays up, and rounds can be played.
-   - Nobody loses a round. What they save waits on their own device for up to 60 days, and is sent once the door is open.
+   - Nobody loses a round in a browser, on a phone, a computer or a headset. What they save waits on that device for up to 60 days, and is sent once the door is open. Glasses with the Lens keep theirs only until Purna is closed on them.
    - `/api/v1/health` says it isn't well, so the daily look goes on failing until the door is open again.
 3. **Was it the last release?** Go back first, and look for the reason afterwards. In Cloudflare: Workers, `purna-family`, Deployments, the one before, Rollback. It takes seconds. It can't go back to before 24 December 2026, when watching along came. The tables stay as they are, which is fine as long as every migration only adds. Then `git revert` the merge, or the next push brings the mistake back.
 4. **Did a key get out?** The one for a therapist's link: the family stops the link. A family's invite: only **Delete everything** and a new page help, so tell them. Cloudflare or GitHub: make a new one in the account's settings and delete the old one. There are no keys in this repository, and none to Cloudflare in GitHub.
