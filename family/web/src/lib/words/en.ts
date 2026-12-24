@@ -35,6 +35,8 @@ export const EN = {
   signedOut: "Signed out on this device. Use your invite link to come back. If this device isn’t yours, clear the browser’s history too: your link can still be in it.",
   deleted: "Everything is deleted. To start again, play a round and press Save.",
   keyGone: "This family link isn’t valid any more. Ask your family for a new invite link, or play a round and press Save to start a new page.",
+  copyThis: "Copy this:", copied: "Copied",
+  close: "Close",
   // A link opened on a device that has a page already, and a page that doesn't open
   invite: {
     h: (name: string) => `This device already has ${name}’s page`, hSome: "This device already has a page", hGone: "The page on this device doesn’t open any more",
@@ -49,8 +51,6 @@ export const EN = {
     gone: "Has somebody in the family deleted the page? Then let this device forget it, along with anything still waiting here to be sent.", forget: "Forget this page",
   },
   unkept: (family: string, show: string) => `This browser won’t remember this page. Before you close it, press “${family}”, then “${show}”, and send the invite to yourself.`,
-  copyThis: "Copy this:", copied: "Copied",
-  close: "Close",
 
   // Today
   week: {

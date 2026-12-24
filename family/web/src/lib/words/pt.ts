@@ -39,6 +39,8 @@ export const family: Dict = {
   signedOut: "Você saiu neste aparelho. Para voltar, use o seu link de convite. Se o aparelho não é seu, apague também o histórico do navegador: o seu link ainda pode estar lá.",
   deleted: "Tudo foi apagado. Para começar de novo, faça uma rodada e toque em Salvar.",
   keyGone: "Este link da família não vale mais. Peça à família um novo link de convite, ou faça uma rodada e toque em Salvar para começar outra página.",
+  copyThis: "Copie isto:", copied: "Copiado",
+  close: "Fechar",
   invite: {
     h: (name) => `Este aparelho já tem a página de ${name}`, hSome: "Este aparelho já tem uma página", hGone: "A página deste aparelho não abre mais",
     b: (name) => `O link que você abriu é da página de ${name}.`, bSame: (name) => `O link que você abriu é de outra página, que também se chama ${name}.`,
@@ -52,8 +54,6 @@ export const family: Dict = {
     gone: "Alguém da família apagou a página? Então deixe este aparelho esquecer dela, junto com o que ainda está aqui para enviar.", forget: "Esquecer esta página",
   },
   unkept: (family, show) => `Este navegador não vai lembrar desta página. Antes de fechá-la, toque em “${family}”, depois em “${show}”, e mande o convite para você.`,
-  copyThis: "Copie isto:", copied: "Copiado",
-  close: "Fechar",
 
   // Today
   week: {

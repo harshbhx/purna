@@ -38,6 +38,8 @@ export const family: Dict = {
   signedOut: "Sesión cerrada en este dispositivo. Para volver, usa tu enlace de invitación. Si el dispositivo no es tuyo, borra también el historial del navegador: tu enlace puede seguir ahí.",
   deleted: "Todo está borrado. Para empezar de nuevo, haz una ronda y pulsa Guardar.",
   keyGone: "Este enlace de la familia ya no es válido. Pide a tu familia un enlace de invitación nuevo, o haz una ronda y pulsa Guardar para empezar otra página.",
+  copyThis: "Copia esto:", copied: "Copiado",
+  close: "Cerrar",
   invite: {
     h: (name) => `Este dispositivo ya tiene la página de ${name}`, hSome: "Este dispositivo ya tiene una página", hGone: "La página de este dispositivo ya no se abre",
     b: (name) => `El enlace que has abierto es de la página de ${name}.`, bSame: (name) => `El enlace que has abierto es de otra página que también se llama ${name}.`,
@@ -51,8 +53,6 @@ export const family: Dict = {
     gone: "¿Alguien de la familia ha borrado la página? Entonces deja que este dispositivo la olvide, junto con lo que aún quede aquí por enviar.", forget: "Olvidar esta página",
   },
   unkept: (family, show) => `Este navegador no recordará esta página. Antes de cerrarla, pulsa “${family}”, luego “${show}”, y envíate la invitación.`,
-  copyThis: "Copia esto:", copied: "Copiado",
-  close: "Cerrar",
 
   // Today
   week: {

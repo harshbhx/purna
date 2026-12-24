@@ -44,21 +44,21 @@ export const family: Dict = {
   signedOut: "Vous avez quitté cette page sur cet appareil. Pour revenir, utilisez votre lien d’invitation. Si l’appareil n’est pas à vous, effacez aussi l’historique du navigateur : votre lien peut encore s’y trouver.",
   deleted: "Tout est effacé. Pour recommencer, faites une séance et enregistrez-la.",
   keyGone: "Ce lien de famille ne marche plus. Demandez une nouvelle invitation à votre famille, ou faites une séance et enregistrez-la pour commencer une nouvelle page.",
+  copyThis: "Copiez ceci :", copied: "Copié",
+  close: "Fermer",
   invite: {
     h: (name) => `Cet appareil a déjà la page ${de(name)}`, hSome: "Cet appareil a déjà une page", hGone: "La page de cet appareil ne s’ouvre plus",
     b: (name) => `Le lien que vous avez ouvert mène à la page ${de(name)}.`, bSame: (name) => `Le lien que vous avez ouvert mène à une autre page, qui s’appelle aussi « ${name} ».`,
     stay: (name) => `Garder la page ${de(name)}`, stayHere: "Garder la page qui est ici", notNow: "Pas maintenant", open: (name) => `Ouvrir la page ${de(name)}`, other: "Ouvrir l’autre page",
     forgets: "Si vous ouvrez l’autre page, cet appareil oublie celle qu’il a. Pour y revenir, il vous faudra son invitation.",
     keeps: "Si vous ouvrez l’autre page, celle-ci reste sur l’appareil. Pour la revoir, déconnectez-vous de l’autre.",
-    deadH: "Ce lien ne marche plus", deadB: "Demandez-en un nouveau. Rien n’a changé sur cet appareil.",
+    deadH: "Ce lien n’est plus valable", deadB: "Demandez-en un nouveau. Rien n’a changé sur cet appareil.",
   },
   shut: {
     h: "Votre page ne s’est pas ouverte", b: "La clé gardée sur cet appareil ne l’a pas ouverte. L’erreur vient peut-être de nous, alors rien n’a été effacé ici. Réessayez dans quelques minutes.",
     gone: "Quelqu’un de la famille a effacé la page ? Alors laissez cet appareil l’oublier, avec ce qui attend encore ici d’être envoyé.", forget: "Oublier cette page",
   },
   unkept: (family, show) => `Ce navigateur ne retiendra pas cette page. Avant de la fermer, appuyez sur « ${family} », puis sur « ${show} », et envoyez-vous l’invitation.`,
-  copyThis: "Copiez ceci :", copied: "Copié",
-  close: "Fermer",
 
   // Today
   week: {
