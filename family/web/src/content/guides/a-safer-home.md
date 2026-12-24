@@ -1,4 +1,5 @@
 ---
+tab: "Home safety after a stroke, on the side they miss"
 menu: A safer home
 group: home
 order: 3
