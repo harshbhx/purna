@@ -77,6 +77,24 @@ describe("a choice for every round", () => {
   });
 });
 
+describe("a choice for one round", () => {
+  it("is used up by the round it was for, also on a tablet whose clock is hours off, and waits when they played before it was set", async () => {
+    const c = await clinic(), HOUR = 3_600_000;
+    /** Played so long ago, on a device whose clock is so far behind. */
+    const played = async (ago: number, behind: number, now: unknown = new Date(Date.now() - behind).toISOString()) => expect((await call("/api/v1/me/import", { auth: c.key, body: { session: session({ startedAt: new Date(Date.now() - ago - behind).toISOString() }), now } })).status).toBe(201);
+    await c.set({ preset: "easy", hintDelayS: 4 });
+    await wait();
+    await played(2 * HOUR, 0);
+    await played(2 * HOUR, 6 * HOUR);
+    await played(HOUR, -3 * HOUR);                                             // hours ahead: it says it began in the future
+    await played(0, 6 * HOUR, "about six");
+    await played(0, 6 * HOUR, undefined);                                      // a page from before says nothing about its clock
+    expect(await c.next()).toMatchObject({ preset: "easy", hintDelayS: 4 });
+    await played(0, 6 * HOUR);
+    expect(await c.next()).toBeNull();
+  });
+});
+
 describe("a round that made them dizzy", () => {
   const ways: [string, J][] = [["in the round", { comfort: "dizzy" }], ["in the warm-up", { comfort: "fine", settings: { ...(session() as J).settings, drift: true }, drift: { flickers: 6, hits: 5, misses: 0, s: 70, felt: "dizzy", at: new Date().toISOString() } }]];
   for (const [where, how] of ways) it(`${where} puts it aside, for good, until the therapist has set it again`, async () => {

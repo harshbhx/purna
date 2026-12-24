@@ -33,7 +33,7 @@ class Crowd {
   async join(who: string, phone: boolean) { const d = await Device.make(this.b, who, { phone }); d.lateMs = 2500; this.devices.push(d); this.tabs.set(d, [d.page]); }
 
   rows(ats: string[]): Row[] {
-    return ats.length ? eye<Row>(`SELECT s.id, s.started_at, p.name, p.id AS pid, json_extract(s.json, '$.comfort') AS comfort FROM sessions s LEFT JOIN patients p ON p.id = s.patient_id WHERE s.started_at IN (${ats.map(() => "?").join(",")})`, ...ats) : [];
+    return ats.length ? eye<Row>(`SELECT s.id, s.started_at, p.name, p.id AS pid, json_extract(s.json, '$.comfort') AS comfort FROM sessions s LEFT JOIN patients p ON p.id = s.patient_id WHERE p.name LIKE ? AND s.started_at IN (${ats.map(() => "?").join(",")})`, `%${this.tag}%`, ...ats) : [];
   }
 
   /** Notes what this tab keeps and says, and whether that's so. */

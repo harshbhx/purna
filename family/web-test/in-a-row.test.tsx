@@ -335,6 +335,20 @@ describe("where its rounds go", () => {
     expect(id("save-h")!.textContent).toBe("One round isn’t saved yet.");
   });
 
+  it("says so when their page has been deleted meanwhile, and no round is said to be on its way there", async () => {
+    await sit();
+    const f = globalThis.fetch;
+    vi.stubGlobal("fetch", async (url: string, init: RequestInit = {}) => (String(url).endsWith("/me/import") ? refusal("This family link isn't valid any more.", 401, "bad_key") : f(url, init)));
+    await through(2);
+    await click("comfort-fine");
+    await through(1);
+    await click("feel-enough");
+    await waitFor(() => expect(id("save-shut")!.textContent).toBe(t.shut));
+    expect(id("save")!.textContent).not.toContain("back online");
+    expect(id("save-also")!.textContent).toBe("The round before it is saved too.");
+    expect(played().filter((s) => isKept(s.sessionId))).toHaveLength(1);                 // the one from before it was deleted
+  });
+
   it("the first screen ends the sitting: the next round there is asked about again", async () => {
     await sit();
     await click("play-pause");

@@ -3,14 +3,18 @@
 import { HERE } from "./own";
 
 const KEY = "purna.familyKey";
+/** For a browser that won't keep it: the page that was opened or made here, for as long as this window shows the same page. */
+let here: string | null = null;
 
 export function getKey(): string | null {
-  try { return localStorage.getItem(KEY); } catch { return null; }
+  try { return localStorage.getItem(KEY) ?? here; } catch { return here; }
 }
+/** False when this browser won't keep it. */
 export function setKey(k: string): boolean {
-  try { localStorage.setItem(KEY, k); return true; } catch { return false; }
+  try { localStorage.setItem(KEY, k); here = null; return true; } catch { here = k; return false; }
 }
 export function clearKey(): void {
+  here = null;
   try { localStorage.removeItem(KEY); } catch { /* private mode */ }
 }
 

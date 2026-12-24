@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api, ApiError, getKey, onDevice, setKey } from "@/lib/api";
 import { forgetHere } from "@/lib/here";
+import { wayIn } from "@/lib/invite";
 import { HERE, ownName } from "@/lib/own";
 import type { PlayText } from "@/lib/play-text";
 import { pageHere, type Goes } from "@/lib/in-a-row";
@@ -31,7 +32,7 @@ export function OnPage({ says, waits = false, open, then }: { says: string; wait
   return (
     <div id="save" className="flex w-full flex-wrap items-center gap-x-5">
       <p id={waits ? "save-kept" : "save-done"} role="status" tabIndex={-1} className="m-0 flex min-h-12 items-center gap-2.5 text-[19px] leading-snug font-semibold outline-none"><Icon className="size-6 shrink-0 text-marigold" aria-hidden="true" strokeWidth={2.6} />{says}</p>
-      {!waits && <a href="/family" className="inline-flex min-h-12 items-center text-[18px] font-semibold">{open}</a>}
+      {!waits && <a href={wayIn()} className="inline-flex min-h-12 items-center text-[18px] font-semibold">{open}</a>}
       {then && <p id="save-next" className="m-0 basis-full text-[17px] leading-snug text-night-muted">{then}</p>}
     </div>
   );

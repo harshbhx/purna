@@ -389,6 +389,13 @@ async function deleteMySession(p: PatientRow, id: string, env: Env): Promise<Res
   return json(204, null);
 }
 
+/** How far behind ours the clock of a device is (ms), from what it says the time is: a tablet set by hand may be hours off, and then a round it
+ *  has just played would seem older than the choice it was played for. A few minutes are the line's, not the clock's. */
+function clockOff(says: unknown): number {
+  const off = typeof says === "string" ? Date.now() - Date.parse(says) : 0;
+  return Math.abs(off) > 2 * 60_000 ? off : 0;                       // not a time at all: no
+}
+
 async function postImport(p: PatientRow, req: Request, env: Env): Promise<Response> {
   const body = await readJson(req);
   const session = validateSession(body.session);
@@ -399,7 +406,7 @@ async function postImport(p: PatientRow, req: Request, env: Env): Promise<Respon
   }
   // A round played after the therapist chose the next one uses that choice up, like a session from the glasses. One added
   // later but played earlier leaves it waiting.
-  await env.DB.batch([insertSession(env, session, null, p.id, Date.now()), usePlan(env, p.id, session, Date.parse(session.startedAt))]);
+  await env.DB.batch([insertSession(env, session, null, p.id, Date.now()), usePlan(env, p.id, session, Date.parse(session.startedAt) + clockOff(body.now))]);
   return json(201, { sessionId: session.sessionId });
 }
 
