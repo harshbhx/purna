@@ -9,6 +9,8 @@ import { Mark } from "@/components/brand/flower";
 import { Refused, WhichPage, type Answer, type Two } from "@/components/family/which-page";
 import { Anew } from "@/components/site/anew";
 import { CodeForm } from "@/components/site/code-form";
+import { Device } from "@/components/site/device";
+import { H3, PageHead, Panel } from "@/components/site/parts";
 import { SiteFrame, useSite } from "@/components/site/site";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -188,23 +190,27 @@ export function Family() {
   return (
     <SiteFrame plain>
       {flash && <div id="flash" className="wrap pt-6"><Alert variant={flash.kind}>{words[flash.is]}</Alert></div>}
-      <div className="wrap grid gap-x-16 gap-y-12 pt-14 pb-24 md:pt-20 md:pb-32 lg:grid-cols-[1.1fr_1fr]">
-        <section aria-labelledby="page-h">
-          <h1 id="page-h" className="display m-0 max-w-[14ch] text-[clamp(40px,5.6vw,68px)] leading-[1.03] text-balance">{t.code.h}</h1>
-          <p className="m-0 mt-6 max-w-[46ch] text-[19px] leading-[1.55] text-muted-foreground md:text-[21px]">{t.code.lede}</p>
-          <h2 id="invited-h" className="m-0 mt-10 text-[clamp(24px,2.4vw,30px)] leading-tight">{t.code.inviteH}</h2>
-          <p id="invited" className="m-0 mt-2.5 max-w-[48ch] text-[18px] leading-normal text-muted-foreground">{t.code.inviteB(words.tabs.family, words.family.show)}</p>
-        </section>
-        <CodeForm onPaired={enter} />
-        <section className="lg:col-span-2 lg:mt-2">
-          <p id="no-page" className="m-0 max-w-[56ch] text-[18px] leading-normal font-semibold">{t.code.noCode}</p>
-          <div className="mt-5 flex flex-wrap gap-3">
-            <Button asChild variant="outline" size="lg"><a href="/play">{t.code.play}</a></Button>
-            <Button asChild variant="outline" size="lg"><a href="#example">{t.code.example}</a></Button>
-          </div>
-        </section>
+      {/* Most people who come here have no page yet, and a round makes one: so that's first, with the page they'd get beside it. */}
+      <PageHead h={t.code.h} lede={t.code.noCode} picture={
+        <div className="panel on-marigold px-6 pt-10 md:px-10 md:pt-14">
+          <Device kind="phone" src="family" alt={t.show.family.alt} eager className="mx-auto -mb-[49%] w-[230px] md:w-[312px] lg:-mb-[42%]" />
+        </div>
+      }>
+        <Button asChild size="xl"><a href="/play">{t.code.play}</a></Button>
+        <Button asChild size="xl" variant="outline"><a href="#example">{t.code.example}</a></Button>
+        <Button size="xl" variant="link" className="px-0 font-normal sm:ml-2" onClick={() => document.getElementById("pair-code")?.focus()}>{words.exampleLeave}</Button>
+      </PageHead>
+      <Panel id="ways" labelledBy="ways-h" inner="grid gap-x-20 gap-y-11 md:gap-y-14 lg:grid-cols-[1fr_1.08fr] lg:grid-rows-[auto_1fr]">
+        <div className="flex flex-col gap-11 md:gap-14">
+          <h2 id="ways-h" className="display m-0 max-w-[17ch] text-[clamp(32px,3.7vw,50px)] leading-[1.04] text-balance">{t.code.lede}</h2>
+          <section aria-labelledby="invited-h">
+            <H3 id="invited-h">{t.code.inviteH}</H3>
+            <p id="invited" className="m-0 mt-2.5 max-w-[46ch] text-[18px] leading-normal text-pretty text-muted-foreground">{t.code.inviteB(words.tabs.family, words.family.show)}</p>
+          </section>
+        </div>
+        <div className="self-start rounded-3xl bg-card p-6 text-foreground md:rounded-[36px] md:p-10 lg:row-span-2"><CodeForm onPaired={enter} /></div>
         <Own onOpen={() => enter(HERE)} />
-      </div>
+      </Panel>
     </SiteFrame>
   );
 }
@@ -224,8 +230,8 @@ function Own({ onOpen }: { onOpen: () => void }) {
     }
   }
   return (
-    <section id="own" aria-labelledby="own-h" className="border-t-2 border-border pt-9 lg:col-span-2">
-      <h2 id="own-h" className="m-0 text-[clamp(24px,2.4vw,30px)] leading-tight">{name ? t.own(name) : t.copyH}</h2>
+    <section id="own" aria-labelledby="own-h">
+      <H3 id="own-h">{name ? t.own(name) : t.copyH}</H3>
       {name ? <Button size="lg" className="mt-5" onClick={onOpen}>{t.ownOpen}</Button> : (
         <>
           <p id="copy-b" className="m-0 mt-2.5 max-w-[48ch] text-[18px] leading-normal text-muted-foreground">{t.copyB}</p>
