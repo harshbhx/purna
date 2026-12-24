@@ -75,6 +75,7 @@ The site uses no cookies. Your browser keeps a few things so the page works:
 | What | Until |
 |---|---|
 | The key to your family's page, links you made here, the steps and questions you ticked, things you tapped that haven't been sent yet, and when a round that nobody saved felt dizzy, so the next one is an easy one | You press **Sign out on this device** |
+| When the last warm-up was, how it felt, and what came of it until a round takes that along | You press **Sign out on this device** |
 | The key in an invite you've just opened, while Purna asks which page you want on this device | You've chosen, or the tab is closed |
 | The key to a page that's just being made, in case the answer gets lost on a weak line | The page has opened, or you press **Sign out on this device** |
 | A page that's only on this device, with every round on it | You press **Delete everything**, or clear this site's data in your browser |

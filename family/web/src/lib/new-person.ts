@@ -3,6 +3,7 @@
 // The key to that page is the family's. It waits on the therapist's list only until it has been handed over (lib/clinic.ts).
 import { forgetActive } from "./active";
 import { api } from "./api";
+import { forgetFollowed } from "./follow";
 import { isMade } from "./making";
 import { keepSettings, readSettings, USUAL } from "./play-settings";
 import { forgetAllPlayed, forgetPlayed, readPlayed } from "./session";
@@ -29,6 +30,7 @@ export function getReady(who: Pick<Newcomer, "name" | "side" | "agreed">, now = 
   const { view, theme, aloud } = readSettings();
   forgetAllPlayed();
   forgetActive();
+  forgetFollowed();
   keepSettings({ ...USUAL, view, theme, aloud, side: who.side });
   return keep({ name: who.name.trim(), side: who.side, agreed: who.agreed, since: now });
 }
