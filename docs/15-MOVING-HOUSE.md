@@ -22,7 +22,16 @@ Open a pull request and merge it. Cloudflare builds `main` by itself and connect
 
 - Open the new address, play a round and save it.
 - **Leave the old addresses on.** `purna.byharsh.cv` and `purna.dualmindlab.tech` answer from the same Worker, so sent links, therapists' links and Lenses already installed keep working. A family's key is kept by the browser *for one address*, so sending people from the old one to the new one would lock them out of their own page. Each page tells search engines which address is the real one (`rel="canonical"`), so there is no need to.
+- **Keep paying for an address that has ever held a family's key,** and let it renew by itself. The key sits in a browser under that address, and nobody can move it.
 - Google Search Console: add the new address, send `/sitemap.xml`, and use *Change of address*.
 - GitHub: the website field and the social preview picture of the repository (`docs/img/social-preview.jpg`).
 - Email: make `hello@` on the new domain (Cloudflare Email Routing is free), then change `CONTACT` in `facts.ts`.
 - The Lens: `Assets/Scripts` has the address for new builds. Build and publish it again when it suits; the old address keeps answering.
+
+## When an address has to go
+
+Say it runs out, or it costs too much to keep. Whoever saved a page there and has no copy, no other device and no link to it loses the page, so do this while it still answers.
+
+1. Ask the people you know who use it to open their page there, invite their other phone, or take a copy (**More**, then **Take a copy**).
+2. Take the address out of `routes` in `family/wrangler.toml`, out of `connect-src` in `family/web/public/_headers`, and out of `03-ARCHITECTURE.md` §6.1, in one pull request. If the domain is gone from the Cloudflare account while its line is still there, every deploy after that fails.
+3. Lenses that still send there can't reach Purna any more. A new build has the new address.
