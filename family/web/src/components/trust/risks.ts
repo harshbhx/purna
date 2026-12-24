@@ -36,7 +36,7 @@ export const RISKS: { h: string; list: Risk[] }[] = [
         title: "Dizziness, sickness or a sore neck", level: 3, who: ["family", "harsh"],
         how: "A view that moves can make people dizzy, most of all in a headset, and a headset is a weight on the neck.",
         worst: "A fall, or a day of feeling ill.",
-        does: ["Every round ends with one question: fine, tired or dizzy. “Dizzy” says to stop for today, offers no other round, and suggests an easy one next. The therapist sees it when they open the page.", "In a headset the table and the room stand still, and nothing is fixed to the head. After “Dizzy” it says when to call for help, and waits until that can have been read.", "On a screen the arrows do it all, with no turn of the head.", "The [safety page](/docs/safety#with-a-headset-or-glasses) says who shouldn’t wear one at all, and who should ask a doctor first. The [headset page](/docs/headsets#before-the-very-first-time) has a first minute with nothing on it."],
+        does: ["Every round ends with one question: fine, tired or dizzy. “Dizzy” says to stop for today, offers no other round, and suggests an easy one next. The therapist sees it when they open the page.", "In a headset the table and the room stand still, and nothing is fixed to the head. After “Dizzy” it says when to call for help, and waits until that can have been read.", "On a screen the arrows do it all, with no turn of the head.", "The warm-up with things to follow is slow, and off until somebody switches it on. “Dizzy” switches it off again, and it never comes on a device that asks for less motion.", "The [safety page](/docs/safety#with-a-headset-or-glasses) says who shouldn’t wear one at all, and who should ask a doctor first. The [headset page](/docs/headsets#before-the-very-first-time) has a first minute with nothing on it."],
         left: "The headset and glasses versions have only been tested on a computer, so nobody knows how they feel. Until that’s tested, nobody with neglect should wear a headset with Purna.",
       },
       {
@@ -96,8 +96,8 @@ export const RISKS: { h: string; list: Risk[] }[] = [
       {
         title: "The wrong side is set", level: 2, who: ["family", "therapist"],
         how: "Left is set from the start, because [missing the left is more common](https://doi.org/10.1016/j.rehab.2020.10.010). Someone who misses the right presses Start without changing it.",
-        worst: "Weeks of hints from the side they already notice.",
-        does: ["The choice of side stands next to Start, on the first screen.", "When more is missed on the other side, the therapist’s page says that the wrong side may be set.", "The therapist can set the side for the next round."],
+        worst: "Weeks of hints from the side they already notice. With the warm-up on, following things the wrong way may make neglect worse.",
+        does: ["The choice of side stands next to Start, on the first screen.", "When more is missed on the other side, the therapist’s page says that the wrong side may be set.", "The therapist can set the side for the next round.", "The warm-up can’t be switched on without saying which side, asks for the therapist’s advice first, and doesn’t come when the round is for the other side."],
         left: "That warning needs three rounds, and a therapist who looks. The family’s page doesn’t give it.",
       },
       {
