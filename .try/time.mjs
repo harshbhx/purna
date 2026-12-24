@@ -15,6 +15,7 @@ it("lesson learnt, then the page is left before the table comes", async () => {
   await press(page);
   await page.clock.runFor(300);
   await page.evaluate(() => window.__hide());
+  await page.clock.runFor(3000);
   await page.clock.fastForward(600_000);
   const away = await state(page);
   await page.evaluate(() => window.__show());
@@ -163,6 +164,18 @@ it("hidden for an hour, with the clock looked at", async () => {
   await page.clock.fastForward(3_600_000); const f = await clock();
   await page.evaluate(() => window.__show()); await page.clock.runFor(200);
   say("  ", JSON.stringify([a, h, f, await clock()]), JSON.stringify(await state(page)));
+  await close();
+});
+it("lesson learnt, a call of 40 seconds comes at that moment", async () => {
+  const { page, close } = await start({ settings: { practice: true } });
+  await page.clock.runFor(1000); await press(page); await page.clock.runFor(300);
+  await page.evaluate(() => window.__hide());
+  await page.clock.runFor(3000); await page.clock.fastForward(37_000);
+  await page.evaluate(() => window.__show()); await page.clock.runFor(300);
+  say("  back", JSON.stringify(await state(page)));
+  await press(page); await page.clock.runFor(300);
+  await page.locator("#play-pause").click(); await page.locator("#play-finish").click(); await page.clock.runFor(3000);
+  say("  record", JSON.stringify(brief(await record(page))), JSON.stringify(await sounds(page)));
   await close();
 });
 it("Fine, and the page is left at once; and left while the round is over", async () => {
