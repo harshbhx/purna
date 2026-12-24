@@ -96,9 +96,10 @@ test("without a headset, /xr says where to open it and offers the round on this 
 });
 
 test("when what runs in the headset didn't arrive, Start says so, and the page can be opened anew", async ({ page }) => {
-  const part = readdirSync("dist/assets").find((f) => f.endsWith(".js") && readFileSync(`dist/assets/${f}`, "utf8").includes("requestSession"))!;
+  // The headset's part, and the pretend headset's on /look, which this page doesn't ask for.
+  const parts = readdirSync("dist/assets").filter((f) => f.endsWith(".js") && readFileSync(`dist/assets/${f}`, "utf8").includes("requestSession"));
   await emulateQuest3(page);
-  await page.route(`**/assets/${part}`, (r) => r.abort());
+  for (const f of parts) await page.route(`**/assets/${f}`, (r) => r.abort());
   await page.goto("/xr");
   await page.locator("#xr-start").click();
   await expect(page.locator("#xr-note")).toHaveText("No internet just now.");

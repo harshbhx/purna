@@ -67,6 +67,8 @@ We'll call each one ready once we've tested it on the real thing. [Tell me when 
 
 *The headset version, running in a simulated Meta Quest 3, over a photo of a room.*
 
+**No headset? [Look through any of sixteen](https://purna.byharsh.cv/look)** in your browser, with a mouse or a finger. It's the same round, on a pretend headset. Nobody has worn a real one yet.
+
 <img src="docs/img/lens/loop.jpg" width="100%" alt="Six moments on the glasses, over a wooden table: the flower opening under the name Purna; five things on mats to choose from; a broken lamp and a whole one, with Find the whole ones; the round, with some lamps lit; How did that feel, with the search drawn between the lamps; and the flower at the end, two of four petals lit on the left and all four on the right.">
 
 *The glasses version, drawn from its own code. Not a photo through the glasses.*

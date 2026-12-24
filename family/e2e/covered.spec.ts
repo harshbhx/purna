@@ -3,7 +3,7 @@
 // top and bottom bars cover while it scrolls doesn't count. The film on the home page has a test of its own (home.spec.ts).
 import { expect, test } from "@playwright/test";
 
-const PAGES = ["/", "/play", "/for-families", "/for-therapists", "/devices", "/science", "/results", "/pilot", "/trust", "/partners", "/about", "/guides", "/docs", "/docs/safety", "/guides/eating-half-the-plate", "/family", "/family#example", "/family#example/rounds", "/family#example/therapist", "/doctor#demo", "/doctor#demo/papa"];
+const PAGES = ["/", "/play", "/for-families", "/for-therapists", "/devices", "/look", "/science", "/results", "/pilot", "/trust", "/partners", "/about", "/guides", "/docs", "/docs/safety", "/guides/eating-half-the-plate", "/family", "/family#example", "/family#example/rounds", "/family#example/therapist", "/doctor#demo", "/doctor#demo/papa"];
 
 /** The words in view that something else covers, or that begin or end outside the screen. */
 function covered(): string[] {

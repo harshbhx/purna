@@ -200,6 +200,7 @@ export const fr: SiteText = {
         { t: "Une pièce calme au crépuscule", b: "Si le casque ne peut pas montrer la vôtre, il y a une table près d’une fenêtre.", which: "Apple Vision Pro, Steam Frame, casques pour PC" },
       ],
       foot: "Les trois images sont simulées, les deux premières devant la photo d’une pièce.",
+      look: "Regardez dans n’importe quel casque (en anglais)",
       setup: "Préparer un casque (en anglais)",
       report: { h: "Purna marche sur ce casque.", lines: ["Les mots sont lisibles.", "On peut appuyer.", "On atteint toutes les lampes, d’un bout de la table à l’autre.", "La cloche s’entend, et du bon côté.", "L’image est stable."], foot: "Un exemple, avec un Quest 3 simulé." },
       listH: "Essayé du début à la fin, dans un simulateur",

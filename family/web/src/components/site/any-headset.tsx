@@ -28,7 +28,10 @@ export function AnyHeadset() {
             </li>
           ))}
         </ul>
-        <p className="m-0 mt-12 text-[16px] text-muted-foreground">{a.foot}</p>
+        <div className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-4">
+          <Button asChild size="xl"><a href="/look">{a.look}</a></Button>
+          <p className="m-0 text-[16px] text-muted-foreground">{a.foot}</p>
+        </div>
       </Panel>
       <Section id="test" labelledBy="try-h">
         <div className="grid items-center gap-x-20 gap-y-14 lg:grid-cols-[1.05fr_1fr]">

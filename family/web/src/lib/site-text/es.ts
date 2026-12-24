@@ -199,6 +199,7 @@ export const es: SiteText = {
         { t: "Una habitación tranquila al anochecer", b: "Si el visor no puede mostrar la tuya, hay una mesa junto a una ventana.", which: "Apple Vision Pro, Steam Frame, visores de PC" },
       ],
       foot: "Las tres están simuladas; las dos primeras, sobre la foto de una habitación.",
+      look: "Mira a través de cualquier visor (en inglés)",
       setup: "Cómo preparar un visor (en inglés)",
       report: { h: "Purna funciona en este visor.", lines: ["Las palabras se leen.", "Se puede pulsar.", "Se llega a todas las lámparas, de un extremo de la mesa al otro.", "La campana se oye, y del lado correcto.", "La imagen es estable."], foot: "Un ejemplo, de un Quest 3 simulado." },
       listH: "Probado de principio a fin, en un simulador",

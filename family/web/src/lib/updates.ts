@@ -3,6 +3,15 @@ export interface Update { day: string; when: string; title: string; items: { t: 
 
 export const UPDATES: Update[] = [
   {
+    day: "2026-12-24", when: "24 December 2026", title: "Look through a headset you don’t have",
+    items: [
+      { t: "Sixteen to choose from.", b: "Meta Quest, Vision Pro, Snap’s glasses and more. Pick one, and see a round the way it shows it." },
+      { t: "It’s played, not watched.", b: "The sitting a headset runs is running there. Move the mouse to look round the table, and click what you mean." },
+      { t: "It says what it can’t tell.", b: "How a headset feels, and how bright its lamps are by day, only a real one knows. That’s written under each." },
+    ],
+    link: { href: "/look", words: "Look through one" },
+  },
+  {
     day: "2026-12-24", when: "24 December 2026", title: "Whatever headset you have",
     items: [
       { t: "Purna fits itself to the headset.", b: "Your own room, through cameras or through clear lenses, or a quiet room at dusk. Hands, controllers, eyes or a look: whichever it has." },

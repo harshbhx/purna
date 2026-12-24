@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { Replay } from "@/components/purna/replay";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
+import { canDraw } from "@/lib/can-draw";
 import { STRINGS, useLang } from "@/lib/i18n";
 import { part } from "@/lib/part";
 import type { SessionJson } from "@/lib/types";
@@ -17,9 +18,7 @@ function Missing({ onFail }: TableViewProps) {
   return null;
 }
 export const LiveTable = part<TableViewProps>(() => import("./table-view"), Missing);
-export function canDraw(): boolean {
-  try { return !!document.createElement("canvas").getContext("webgl2"); } catch { return false; }
-}
+export { canDraw };
 
 /** The lamps found, in order, and how many of them have been shown so far. `ready`: the table is in place. `still`: all at once. */
 export function useSearch(session: SessionJson | null, ready: boolean, still: boolean) {

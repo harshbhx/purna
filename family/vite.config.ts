@@ -56,6 +56,7 @@ export default defineConfig({
         docs: resolve(web, "docs.html"),
         play: resolve(web, "play.html"),
         xr: resolve(web, "xr.html"),
+        look: resolve(web, "look.html"),
         install: resolve(web, "install.html"),
         notfound: resolve(web, "404.html"),
         offline: resolve(web, "offline.html"),
@@ -66,6 +67,8 @@ export default defineConfig({
           if (!id.includes("node_modules")) return undefined;
           // The face tracker stays with the one page that asks for it, and only loads once it's switched on.
           if (/[\\/]facefilter[\\/]/.test(id)) return undefined;
+          // So does the pretend headset, with /look.
+          if (/[\\/](iwer|gl-matrix)[\\/]/.test(id)) return undefined;
           if (/[\\/](react|react-dom|scheduler)[\\/]/.test(id)) return "react";
           // three.js stays in its own chunk, fetched only when the 3D glasses view opens on /play.
           // The headset view's extras (the reflection room) only load on /xr.

@@ -16,20 +16,19 @@ import { SettingsSheet } from "@/components/purna/play/settings-sheet";
 import { TableDock } from "@/components/purna/play/table-dock";
 import { FirstPicture } from "@/components/purna/table/first-picture";
 import { canDraw, LiveTable, SearchOnTable } from "@/components/purna/table/search-on-table";
-import type { By, XrHandle, XrMode, XrSet, XrStatus, XrWords } from "@/components/purna/xr";
+import type { XrHandle, XrMode, XrSet, XrStatus } from "@/components/purna/xr";
 import { useSite } from "@/components/site/site";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { useBack } from "@/lib/back";
-import { LangContext, presetName, STRINGS } from "@/lib/i18n";
+import { LangContext, presetName } from "@/lib/i18n";
 import { checkBefore, tableNext } from "@/lib/checks";
 import { forCheck, keepSettings, readSettings, stepAfter, withPlan, type PlaySettings } from "@/lib/play-settings";
-import { PLAY, sentenceOf, sentences } from "@/lib/play-text";
-import { addActive, readActive, recordOf, setTable } from "@/lib/round";
+import { PLAY } from "@/lib/play-text";
+import { addActive, readActive, recordOf, seedFromUrl, setTable } from "@/lib/round";
 import { readPlayed, savePlayed, toCard } from "@/lib/session";
 import { shapeNow, SHOW, SHOW_LIT } from "@/lib/show-table";
-import { resultAloud } from "@/lib/spoken";
 import { asksForCheck } from "@/lib/start";
 import { SITE } from "@/lib/facts";
 import type { Plan, SessionJson } from "@/lib/types";
@@ -40,7 +39,8 @@ import { useVoice } from "@/lib/voice";
 import type { HeadsetReport } from "@/lib/xr-report";
 import { modelName, onPhone, saysWorn, xrSupport } from "@/lib/xr-support";
 import { XR_TEST } from "@/lib/xr-test-text";
-import { XR, type XrText } from "@/lib/xr-text";
+import { XR } from "@/lib/xr-text";
+import { xrWords } from "@/lib/xr-words";
 import { makeSessionId, type PurnaEngine } from "../../../../Assets/Scripts/Core/PurnaEngine";
 import { BREAK_AFTER_S, type Comfort } from "../../../../Assets/Scripts/Core/PurnaTypes";
 import bellUrl from "../../../../Assets/Audio/bell.wav?url";
@@ -49,8 +49,6 @@ import tickUrl from "../../../../Assets/Audio/tick.wav?url";
 
 type Runner = typeof import("@/components/purna/xr");
 type Stage = "start" | "running" | "feel" | "result" | "report";
-/** Under "Find the whole lamps.": how, for lamps and for anything else. */
-const HOW: Record<By, [(x: XrText) => string, (x: XrText) => string]> = { pinch: [(x) => x.pinch, (x) => x.pinchOther], trigger: [(x) => x.pull, (x) => x.pullOther], look: [(x) => x.hold, (x) => x.holdOther] };
 /** How long the words wait to hear what this browser can open (ms). A late yes still brings Start. */
 const ASK_FOR = 1500;
 /** What the next one will be: what was picked here, or what the therapist asked for. A plan for the other kind waits. */
@@ -59,12 +57,6 @@ const isCheck = (picked: Picked, plan: Plan | null) => (picked ? picked === "che
 const planFor = (check: boolean, plan: Plan | null) => (plan && !!plan.check === check ? plan : null);
 /** A button that reads as a link: another way to do the same thing. */
 const PLAIN = "cursor-pointer rounded-sm border-0 bg-transparent p-0 text-left text-link underline underline-offset-4 outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring";
-
-/** A layout can be repeated with ?seed=1234, so a therapist can give the same table again. */
-function seedFromUrl(): { seed?: number } {
-  const v = new URLSearchParams(location.search).get("seed");
-  return v !== null && /^\d{1,9}$/.test(v) ? { seed: Number(v) } : {};
-}
 
 export function Xr() {
   const { t: site, lang } = useSite();
@@ -176,17 +168,7 @@ export function Xr() {
     last.current = null;
     sitting.current = [];
     // Whether it's held in the hand is known for sure only once it's open: people tap there, and pinch in a headset.
-    const words = (held: boolean): XrWords => { const x = held ? { ...XR[lang], ...XR[lang].phone } : XR[lang]; return {
-      place: x.set, placeHow: x.setPinch, placePull: x.setPull, placeOutline: x.setOutline, placeOutlinePull: x.setOutlinePull, placeHold: x.setHold, placeRaise: x.setRaise, startHold: x.startHold, startRaise: x.startRaise,
-      choose: x.choose, theirs: x.theirs, start: x.go,
-      check: { title: t.check.h, line: sentences(t.check.lede).slice(1).join(" "), aloud: [t.check.h, t.check.lede], done: t.check.done }, miss: x.miss, left: t.left, right: t.right, names: site.table.names,
-      whole: x.whole, broken: x.broken, tryIt: (by) => ({ pinch: x.tryPinch, trigger: x.tryPull, look: x.tryHold })[by], ok: x.ok,
-      find: t.h, how: (theme, by) => HOW[by][theme === "lamps" ? 0 : 1](x),
-      bell: t.bell, bellAhead: t.bellAhead, light: t.light, paused: t.paused, on: t.on, end: x.end,
-      ended: t.ended, feel: t.feelH, good: x.good, tired: t.tired, dizzy: t.dizzy, stop: x.stop, stopB: x.stopB, rise: x.rise, riseB: x.riseB,
-      result: (s) => sentenceOf(t, s), resultAloud: (s) => resultAloud(t, s), count: STRINGS[lang].ofN, again: t.again, done: x.enough, thanks: x.thanks, rest: x.rest,
-      test: test.words,
-    }; };
+    const words = (held: boolean) => xrWords(lang, site.table.names, held);
     const model = trying ? modelName() : null;
     // What runs in the headset is a part of its own. Where it didn't arrive, the browser won't ask for it again until the page
     // is opened anew.
@@ -284,6 +266,7 @@ export function Xr() {
                     <div id="xr-none" className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
                       <Button size="xl" variant="flame" asChild>{trying ? <a href={toQuest} target="_blank" rel="noopener" className="no-underline">{x.send}</a> : <a href="/play" className="no-underline">{x.screen}</a>}</Button>
                       {trying ? <a href="/play" className="text-[17px]">{x.screen}</a> : <a href={toQuest} target="_blank" rel="noopener" className="text-[17px]">{x.send}</a>}
+                      <a href="/look" className="text-[17px]">{site.devicesPage.any.look}</a>
                       <a href="/devices" className="text-[17px]">{x.devices}</a>
                       {viewer && <button id="xr-viewer" type="button" className={cn(PLAIN, "text-[17px]")} disabled={opening} onClick={() => void start("immersive-vr")}>{x.viewer}</button>}
                     </div>
