@@ -459,7 +459,8 @@ test("look to light: resting the pointer on a whole one lights it without a tap"
   expect((await played(page))[0].settings.input).toBe("dwell");
 });
 
-for (const [lang, seen] of [["es", /\d de 4/], ["fr", /\d sur 4/], ["pt", /\d de 4/], ["hi", /4 में से \d/], ["gu", /4માંથી \d/]] as const) {
+// With one found, it says where, and that the other side is still waiting.
+for (const [lang, seen] of [["es", / 1 a la (izquierda|derecha)\. \S/], ["fr", / 1 à (gauche|droite)\. \S/], ["pt", / 1 à (esquerda|direita)\. \S/], ["hi", / 1 मिला। \S/], ["gu", / 1 મળ્યું\. \S/]] as const) {
   test(`a whole round in ${lang}, once someone has asked for it`, async ({ page }) => {
     const problems = watchConsole(page), words: string[] = [];
     page.on("request", (r) => { const m = /\/assets\/(es|fr|pt|hi|gu)-[\w-]+\.js$/.exec(r.url()); if (m) words.push(m[1]); });
