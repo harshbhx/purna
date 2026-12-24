@@ -258,6 +258,11 @@ describe("the page an invite comes through (/join)", () => {
     expect(went).not.toHaveBeenCalled();
     await waitFor(() => expect(document.querySelectorAll("#out h1")[1].textContent).toBe("This invite link is missing its key."));
   });
+  it("is there at once on a device that reads Purna in another language, and not after two seconds of an empty page", () => {
+    document.documentElement.setAttribute("data-wait", "");                                 // as public/theme.js leaves it
+    join("");
+    expect(document.documentElement.hasAttribute("data-wait")).toBe(false);
+  });
 });
 
 describe("a key the server says it doesn't know", () => {
