@@ -25,6 +25,8 @@ import { TEN, today } from "@/lib/ten-minutes";
 import type { SessionCard, SessionJson } from "@/lib/types";
 import { XR } from "@/lib/xr-text";
 import type { Comfort } from "../../../../../../Assets/Scripts/Core/PurnaTypes";
+import { BackToList } from "@/components/clinic/back-to-list";
+import { newcomer } from "@/lib/new-person";
 import { NextOne } from "./next-one";
 import { SaveCard } from "./save-card";
 
@@ -58,6 +60,9 @@ export function Result({ session, comfort, step, lang, known, saved, calm, onAga
   const tried = () => { setKept(true); onTried(keep); if (also.length) onSee(also[0]); };
   // Until the card has done its work, it's the one thing to press.
   const [kept, setKept] = useState(false), [day] = useState(() => { const d = today([...readPlayed().map(toCard), ...(saved ?? [])]); return { ...d, minutes: Math.max(d.minutes, Math.floor(readActive() / 60)) }; }), ten = day.minutes >= TEN;
+  /** Somebody a therapist has just started with: their page is made on the therapist's own, not as a page of this device, and what's
+   *  left of today, or tomorrow, isn't settled here. */
+  const [fresh, setFresh] = useState(newcomer);
   const [enough, setEnough] = useState(false), stop = enough || ten || comfort === "tired";
   const [sent, setSent] = useState(false);
   const share = async () => { setSent((await shareFlower(petals, sentence, fmtDate(session.startedAt, { weekday: "long", day: "numeric", month: "long" }, lang), STRINGS[lang].round.notTest, `${t.shareLine(known ?? null)}\n${SITE}/play`)) === "saved"); };
@@ -83,10 +88,11 @@ export function Result({ session, comfort, step, lang, known, saved, calm, onAga
           {comfort === "dizzy" && <Alert variant="danger">{t.dizzyB}</Alert>}
           {ten && comfort !== "dizzy" && <Alert id="break-due">{t.rest}</Alert>}
           {note}
-          {keep && <SaveCard key={keep.sessionId} session={keep} t={t} h={keep !== session ? t.unsaved(toKeep.length) : none ? t.saveRound : undefined} known={known} when={older || keep !== session ? fmtWhen(keep.startedAt, lang) : undefined} also={also} alsoSays={XR[lang].also(also.length)} onTried={tried} onSaved={() => setKept(true)} />}
-          {stop && comfort !== "dizzy" && <NextOne lang={lang} asked={enough} />}
-          {comfort !== "dizzy" && <Button id="play-again" size="xl" variant={stop || (keep && !kept) ? "night" : "flame"} className="max-sm:w-full" onClick={onAgain}><RotateCcw className="!size-5" />{due ? t.check.start : checkBefore !== undefined ? t.check.usual : t.again}</Button>}
-          {!stop && comfort !== "dizzy" && (
+          {fresh && <BackToList name={fresh.name} onNobody={() => setFresh(null)} />}
+          {keep && !fresh && <SaveCard key={keep.sessionId} session={keep} t={t} h={keep !== session ? t.unsaved(toKeep.length) : none ? t.saveRound : undefined} known={known} when={older || keep !== session ? fmtWhen(keep.startedAt, lang) : undefined} also={also} alsoSays={XR[lang].also(also.length)} onTried={tried} onSaved={() => setKept(true)} />}
+          {stop && !fresh && comfort !== "dizzy" && <NextOne lang={lang} asked={enough} />}
+          {comfort !== "dizzy" && <Button id="play-again" size="xl" variant={stop || fresh || (keep && !kept) ? "night" : "flame"} className="max-sm:w-full" onClick={onAgain}><RotateCcw className="!size-5" />{due ? t.check.start : checkBefore !== undefined ? t.check.usual : t.again}</Button>}
+          {!stop && !fresh && comfort !== "dizzy" && (
             <div className="flex w-full flex-col items-start gap-4">
               {day.first ? <p id="play-today" className="m-0 text-[17px] text-night-muted">{t.firstDay}</p> : day.minutes > 0 && !older && (
                 <div id="play-today" className="w-full max-w-[360px]">

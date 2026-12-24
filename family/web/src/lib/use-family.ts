@@ -2,13 +2,14 @@
 // the round their therapist chose. That choice is for one round, so it's either waiting, being played, or gone.
 import { useEffect, useState } from "react";
 import { api, getKey } from "./api";
+import { newcomer } from "./new-person";
 import type { Me, Plan } from "./types";
 
 export function useFamily() {
   const [page, setPage] = useState<Me | null>(null);
   const [chosen, setChosen] = useState<{ plan: Plan; used: boolean } | null>(null);
   useEffect(() => {
-    const auth = getKey();
+    const auth = newcomer() ? null : getKey();                     // somebody new at a therapist's isn't the family whose page is here
     if (auth) api<Me>("/me", { auth }).then((me) => { setPage(me); if (me.plan) setChosen({ plan: me.plan, used: false }); }, () => { /* offline, or the page is gone: the usual round */ });
     // Signed out in another tab, or another page opened there: a round isn't saved under this one's name any more.
     const on = () => { if (getKey() !== auth) setPage(null); };

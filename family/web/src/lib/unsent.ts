@@ -22,10 +22,9 @@ interface Unsent {
 }
 
 export const newDeviceId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
-/** Makes a family page with this round on it; the key stays in this browser. It's the only one there is. So when the browser won't
- *  keep it, or another page was opened here while this one was being made, this tab holds it, and /family asks what to do. */
-export async function makePage(session: SessionJson, name: string): Promise<{ key: string; name: string }> {
-  const before = getKey(), send = (s: SessionJson) => api<{ pairCode: string }>("/sessions", { method: "POST", body: { deviceId: newDeviceId(), session: s } });
+/** Makes a family page with this round on it, and gives back the only key there is to it. Nothing keeps it here. */
+export async function newPage(session: SessionJson, name: string): Promise<{ key: string; name: string }> {
+  const send = (s: SessionJson) => api<{ pairCode: string }>("/sessions", { method: "POST", body: { deviceId: newDeviceId(), session: s } });
   const { pairCode } = await send(session).catch((e) => {
     // Purna has this round already: it arrived, and the answer got lost on the way back. Whatever page it's on, nobody has the
     // key to it, so the round starts another one, under a number of its own.
@@ -33,8 +32,14 @@ export async function makePage(session: SessionJson, name: string): Promise<{ ke
     throw e;
   });
   const made = await api<{ familyKey: string; patient: { name: string } }>("/pair", { method: "POST", body: { code: pairCode, name } });
-  if (getKey() !== before || !setKey(made.familyKey)) holdInvite(made.familyKey);
   return { key: made.familyKey, name: made.patient.name };
+}
+/** Makes a family page here: its key stays in this browser. So when the browser won't keep it, or another page was opened here
+ *  while this one was being made, this tab holds it, and /family asks what to do. */
+export async function makePage(session: SessionJson, name: string): Promise<{ key: string; name: string }> {
+  const before = getKey(), made = await newPage(session, name);
+  if (getKey() !== before || !setKey(made.key)) holdInvite(made.key);
+  return made;
 }
 /** Adds a round to the page this key opens. Doing it twice is harmless: the page keeps the first. */
 export const addRound = (session: SessionJson, auth: string | null = getKey()) => api("/me/import", { method: "POST", auth, body: { session } });

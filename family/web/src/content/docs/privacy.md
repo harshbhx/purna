@@ -31,7 +31,7 @@ Purna is made and run by one person: Harsh Bhanushali, in Vadodara, Gujarat, Ind
 
 | What | Where it comes from | Why |
 |---|---|---|
-| The results of a round: where the things on the table were, which were found and when, hints, how far and where the person turned to look, how it felt, a one-line summary and the settings used | A round in the browser, when you press **Save**; or the glasses, when you press **Send to family** | To show the family and the therapist how practice is going |
+| The results of a round: where the things on the table were, which were found and when, hints, how far and where the person turned to look, how it felt, a one-line summary and the settings used | A round in the browser, when you press **Save**, or when a therapist sitting with you presses **Make their page**; or the glasses, when you press **Send to family** | To show the family and the therapist how practice is going |
 | A name for the page, such as "Papa" | Typed by you when you save the first round, or when you link the glasses | To label the page. It doesn't have to be a real name |
 | What you noticed at home: the day, and which of six things, such as food left on one side, or none | Tapped by you on the family's page | So the therapist sees daily life next to the rounds. There's no room for free text |
 | Notes from the therapist | Written on the therapist's link | To pass advice to the family |
@@ -80,7 +80,7 @@ The site uses no cookies. Your browser keeps a few things so the page works:
 | The rounds you've just played | The tab is closed, or you sign out or delete everything in it |
 | Rounds you pressed **Save** on without the internet | They've been sent, or you press **Sign out on this device**. After 60 days they're let go |
 | What a round needs to work without the internet: Purna's own pages, pictures and voice. Nothing about you | You clear this site's data in your browser |
-| For a therapist: the links families sent, the name each family chose, and the name the therapist gave. Never a round or a result | They press **Forget everyone on this device**, or take someone off the list |
+| For a therapist: the links families sent, the name each family chose, and the name the therapist gave. When the therapist made your page with you in the room, also the key to it, until you have it. Never a round or a result | They press **Forget everyone on this device**, or take someone off the list. The key to your page goes when they press **They have it** |
 
 **A round in the browser** (/play) runs on your device. What you play is kept for that tab only, and nothing is sent to us, unless you press **Save** or let someone watch along. When you press **Save**, that round goes to your family's page, together with any you played before it in the same tab and haven't saved yet. The page says so above the button, and you can leave those out. Without the internet it waits on this device, and goes there as soon as it can. If this device already has a family's page, /play also asks us for it, to see the name, the level reached and any round the therapist chose.
 

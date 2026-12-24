@@ -5,6 +5,7 @@ import { checksOf, practiceOf } from "./checks";
 import { ends, findings, headline } from "./findings";
 import { fix, fmtDate, titleCase } from "./format";
 import { SEEN, SEEN_KINDS, twoWeeks } from "./noticed-weeks";
+import { practiceLine, practised } from "./practice";
 import { bisectWords, BELL_WORDS, CUE_WORDS, playedOn, sessionSide, toCard } from "./session";
 import type { NoticedDay, Plan, SessionJson } from "./types";
 import { briefOf, suggestNext } from "../../../../Assets/Scripts/Core/Next";
@@ -54,6 +55,7 @@ export function progressNote({ name, sessions: every, plan, noticed = [], headin
 
   // What the rounds measured.
   const measured = [`Table search (cancellation) ${list([...new Set(sessions.map(playedOn))].map((d) => PLAYED[d]))}. Practising for the ${side} side. Level: ${list(levels.map((l) => `${titleCase(l)} (${PRESETS[l].near} targets, ${PRESETS[l].near} distractors)`))}.`];
+  measured.push(practiceLine(practised(every, now.getTime())!));
   if (pair) {
     const { k, first, now: last, at } = pair, before = [first, last].map((ss) => { const b = ss.map(foundBeforeHint); return b.every((x) => x !== null) ? `${sum(b.map((x) => x!.found))} of ${sum(b.map((x) => x!.total))}` : null; });
     measured.push(`Found on the ${side}${at}: ${hits(first, right)} in the first ${k} rounds, ${hits(last, right)} in the last ${k}. On the ${other}: ${hits(first, !right)}, then ${hits(last, !right)}.`);

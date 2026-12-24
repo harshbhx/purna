@@ -3,9 +3,10 @@
 //   /doctor#t=<key>   a link from a family       /doctor#p/<id>   someone on this browser's list
 //   /doctor#demo      an example clinic          /doctor#played   the rounds played in this tab
 //   /doctor#demo/<id> someone in the example      /doctor#here     the page that's kept on this device alone (lib/own.ts)
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps } from "react";
 import { Everyone } from "@/components/clinic/everyone";
-import { AddDialog, EditDialog, Kept, OpenLink, PeopleList, Rail, type Listed } from "@/components/clinic/people";
+import { HandOver, KeepThem, NewPersonDialog, NextUp } from "@/components/clinic/new-person";
+import { AddDialog, allIn, EditDialog, Kept, OpenLink, PeopleList, Rail, signalFor, type Listed } from "@/components/clinic/people";
 import { PersonPage, Waiting, type PersonActions } from "@/components/clinic/person-page";
 import "@/components/clinic/clinic.css";
 import { Logo } from "@/components/purna/logo";
@@ -14,6 +15,7 @@ import { TellEveryone } from "@/components/site/tell-everyone";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { api, ApiError, takeFragment } from "@/lib/api";
+import { newcomer, theirRounds } from "@/lib/new-person";
 import { HERE, ownName } from "@/lib/own";
 import { callThem, canKeep, CLINIC_KEY, exampleToday, mark, mayReturn, readPeople, remember, savePeople, type ExampleClinic, type Person } from "@/lib/clinic";
 import { readPlayed } from "@/lib/session";
@@ -21,6 +23,10 @@ import type { DoctorData, Plan } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 type Mode = "clinic" | "example" | "played" | "here";
+/** Whose rounds they are while nobody has said. */
+const YOU = "You";
+/** Links asked at the same time: a list of twelve shouldn't take twelve times as long as one. */
+const AT_ONCE = 3;
 interface Route { mode: Mode; who: string | null }
 /** The key of the link open in this tab: what a reload falls back on when the browser won't keep a list. */
 const TOKEN_KEY = "purna.doctorToken";
@@ -65,7 +71,7 @@ function Workspace({ link: key, setLink: setKey, route, setRoute }: { /** A link
   const [data, setData] = useState<Record<string, DoctorData>>({}), [away, setAway] = useState<Record<string, string>>({}), [error, setError] = useState<string | null>(null);
   /** Links that said they had stopped when this visit asked. Only those count: the family may have let one work again since the last visit. */
   const [over, setOver] = useState<Record<string, true>>({});
-  const [adding, setAdding] = useState(false), [editing, setEditing] = useState<string | null>(null), wide = useWide(), opened = useRef(false);
+  const [adding, setAdding] = useState(false), [starting, setStarting] = useState(false), [editing, setEditing] = useState<string | null>(null), wide = useWide(), opened = useRef(false);
   const latest = useRef(people), kept = useRef(route.mode === "clinic" && canKeep());
   /** The rounds each person had been seen with when the page opened: a new one stays marked until the next visit. */
   const seenBefore = useRef(new Map(people.map((p) => [p.id, p.seen])));
@@ -97,8 +103,10 @@ function Workspace({ link: key, setLink: setKey, route, setRoute }: { /** A link
   useEffect(() => {
     if (route.mode === "played") {
       const sessions = readPlayed(), d: DoctorData = { patient: { name: "You" }, expiresAt: new Date(Date.now() + 7 * 864e5).toISOString(), sessions, notes: [], plan: null };
-      setPeople([{ id: "you", token: "", name: "You", openedAt: "" }]);
-      setData({ you: d });
+      // Somebody new, whose first round a therapist has just sat through, goes by their name.
+      const who = newcomer(), theirs = who ? theirRounds(who) : [];
+      setPeople([{ id: "you", token: "", name: theirs.length ? who!.name : YOU, openedAt: "" }]);
+      setData({ you: theirs.length ? { ...d, sessions: theirs } : d });
     } else if (route.mode === "here") {
       api<DoctorData>("/doctor", { auth: HERE }).then((d) => { setPeople([{ id: "here", token: HERE, name: d.patient.name, openedAt: "" }]); setData({ here: d }); }, (e: Error) => setError(e.message));
     } else if (route.mode === "example") {
@@ -139,22 +147,27 @@ function Workspace({ link: key, setLink: setKey, route, setRoute }: { /** A link
     return () => { mine = false; };
   }, [key, route.mode]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Everyone else on the list, one at a time, the open one first: the flowers and signals need the rounds, and nothing keeps them.
-  const waiting = route.mode === "clinic" && !key ? [...people].sort((a, b) => Number(b.id === route.who) - Number(a.id === route.who)).find((p) => (!p.stopped || mayReturn(p)) && !over[p.id] && !data[p.id] && !away[p.id]) : undefined;
+  // Everyone else on the list, a few at a time, the open one first: the flowers and signals need the rounds, and nothing keeps them.
+  const asking = useRef(new Set<string>()), here = useRef(true), [answers, setAnswers] = useState(0);
+  useEffect(() => { here.current = true; return () => { here.current = false; }; }, []);
+  const due = route.mode === "clinic" && !key ? [...people].sort((a, b) => Number(b.id === route.who) - Number(a.id === route.who)).filter((p) => (!p.stopped || mayReturn(p)) && !over[p.id] && !data[p.id] && !away[p.id]).map((p) => p.id).join(" ") : "";
   useEffect(() => {
-    if (!waiting) return;
-    let mine = true;
-    api<DoctorData>("/doctor", { auth: waiting.token }).then((d) => {
-      if (!mine) return;
-      setData((x) => ({ ...x, [waiting.id]: d }));
-      changeOne(waiting.id, { name: d.patient.name, expiresAt: d.expiresAt, stopped: undefined });
-    }).catch((e: Error) => {
-      if (!mine) return;
-      if (e instanceof ApiError && e.status === 410) { changeOne(waiting.id, { stopped: true }); setOver((x) => ({ ...x, [waiting.id]: true })); }
-      else setAway((x) => ({ ...x, [waiting.id]: e.message }));
-    });
-    return () => { mine = false; };
-  }, [waiting?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+    for (const id of due ? due.split(" ") : []) {
+      const p = latest.current.find((x) => x.id === id);
+      if (asking.current.size >= AT_ONCE) return;
+      if (!p || asking.current.has(id)) continue;
+      asking.current.add(id);
+      // Only while they're still on the list with this link: a new one may have been opened meanwhile.
+      const then = (f: () => void) => { asking.current.delete(id); if (!here.current) return; setAnswers((n) => n + 1); if (latest.current.some((x) => x.id === id && x.token === p.token)) f(); };
+      api<DoctorData>("/doctor", { auth: p.token }).then((d) => then(() => {
+        setData((x) => ({ ...x, [id]: d }));
+        changeOne(id, { name: d.patient.name, expiresAt: d.expiresAt, stopped: undefined });
+      }), (e: Error) => then(() => {
+        if (e instanceof ApiError && e.status === 410) { changeOne(id, { stopped: true }); setOver((x) => ({ ...x, [id]: true })); }
+        else setAway((x) => ({ ...x, [id]: e.message }));
+      }));
+    }
+  }, [due, answers]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const person = people.find((p) => p.id === route.who) ?? null, theirs = person ? data[person.id] : undefined;
   // Opening someone counts as having seen their newest round.
@@ -168,6 +181,26 @@ function Workspace({ link: key, setLink: setKey, route, setRoute }: { /** A link
     if (gone.some((p) => p.token && p.token === tab.get())) tab.set(null);
     change((list) => (id === null ? [] : list.filter((p) => p.id !== id)));
     if (gone.some((p) => p.id === route.who)) toList();
+  };
+
+  // A page made from the rounds played in this tab. Its person joins the list at once, with the family's key beside them until it has
+  // been handed over; the address is theirs from now on, so a reload finds them.
+  const [made, setMade] = useState<{ id: string; name: string; key: string } | null>(null);
+  const join = ({ key: theirs, token, expiresAt, name, rounds }: Parameters<ComponentProps<typeof KeepThem>["onMade"]>[0]) => {
+    const r = remember(readPeople(), token, { patient: { name }, expiresAt, sessions: rounds });
+    savePeople(r.people.map((p) => (p.id === r.id ? { ...p, theirs, seen: mark(rounds[0].sessionId) } : p)));
+    tab.set(token);
+    setPeople((list) => list.map((p) => ({ ...p, name })));
+    setData((x) => ({ you: { ...x.you, sessions: rounds } }));
+    setMade({ id: r.id, name, key: theirs });
+    setAddress(`#p/${r.id}`);
+    window.setTimeout(() => document.getElementById("hand-over-h")?.focus(), 0);
+  };
+  const handedOver = (id: string) => {
+    if (route.mode === "clinic") { changeOne(id, { theirs: undefined }); return; }
+    savePeople(readPeople().map((p) => (p.id === id ? { ...p, theirs: undefined } : p)));
+    setRoute({ mode: "clinic", who: id });
+    toTop();
   };
 
   const actions = useMemo<PersonActions | null>(() => {
@@ -192,42 +225,53 @@ function Workspace({ link: key, setLink: setKey, route, setRoute }: { /** A link
   return (
     <div className={rail ? "clinic" : "min-h-dvh"}>
       <SkipLink />
-      {rail && <Rail people={listed} at={person?.id ?? null} example={example} onOpen={open} onAll={toList} onEdit={setEditing} onAdd={() => setAdding(true)} onForgetAll={() => forget(null)} />}
+      {rail && <Rail people={listed} at={person?.id ?? null} example={example} onOpen={open} onAll={toList} onEdit={setEditing} onNew={() => setStarting(true)} onAdd={() => setAdding(true)} onForgetAll={() => forget(null)} />}
       <main id="main" tabIndex={-1} className="min-w-0 outline-none">
         <TellEveryone lang="en" />
         <div>
           {error && <div id="out" className="px-4 pt-7 sm:px-7 xl:px-10"><Alert variant="danger">{error}</Alert></div>}
           {person && theirs && actions && !opening ? (
-            <PersonPage key={person.id} person={person} data={theirs} mode={route.mode} actions={actions} onBack={rail || alone ? undefined : toList} onEdit={alone ? undefined : () => setEditing(person.id)} />
+            <PersonPage key={person.id} person={person} data={theirs} mode={route.mode} nobody={route.mode === "played" && person.name === YOU} actions={actions}
+              top={made ? <HandOver name={made.name} familyKey={made.key} onDone={() => handedOver(made.id)} /> : person.theirs ? <HandOver name={callThem(person)} familyKey={person.theirs} onDone={() => handedOver(person.id)} /> : route.mode === "played" ? <KeepThem onMade={join} onNobody={() => setPeople((list) => list.map((p) => ({ ...p, name: YOU })))} /> : undefined} onBack={rail || alone ? undefined : toList} onEdit={alone ? undefined : () => setEditing(person.id)} />
           ) : person && !opening ? (
             <Waiting name={callThem(person)} onBack={rail ? undefined : toList}>
               {person.stopped && (over[person.id] || !mayReturn(person)) ? <><Alert variant="danger">This link has stopped working.</Alert><p className="m-0 max-w-[60ch] text-[17px] text-muted-foreground">The family can let it work again on their page, under Therapist, or send you a new one. Either way {callThem(person)} stays in the same place on your list, with your name for them.</p>{mayReturn(person) && <Button variant="outline" onClick={() => setOver((x) => { const { [person.id]: _, ...rest } = x; return rest; })}>Try again</Button>}</> : away[person.id] ? <><Alert variant="danger">{away[person.id]}</Alert><Button variant="outline" onClick={() => setAway((x) => { const { [person.id]: _, ...rest } = x; return rest; })}>Try again</Button></> : <p role="status" className="m-0 text-[17px] text-muted-foreground">Opening…</p>}
             </Waiting>
           ) : opening ? <Waiting><p role="status" className="m-0 text-[17px] text-muted-foreground">Opening…</p></Waiting> : (
-            <Home people={listed} example={example} wide={rail} onOpen={open} onEdit={setEditing} onKey={setKey} onForgetAll={() => forget(null)} />
+            <Home people={listed} example={example} wide={rail} onOpen={open} onEdit={setEditing} onNew={() => setStarting(true)} onKey={setKey} onForgetAll={() => forget(null)} />
           )}
         </div>
       </main>
+      <NewPersonDialog open={starting} onClose={() => setStarting(false)} />
       <AddDialog open={adding} onClose={() => setAdding(false)} onOpen={setKey} />
       <EditDialog person={edit} example={example} onClose={() => setEditing(null)} onRename={rename} onForget={forget} />
     </div>
   );
 }
 
-/** No one open: the list on a phone, everyone at a glance beside it on a wide screen, and how to open a link. */
-function Home({ people, example, wide, onOpen, onEdit, onKey, onForgetAll }: { people: Listed[]; example: boolean; wide: boolean; onOpen: (id: string) => void; onEdit: (id: string) => void; onKey: (key: string) => void; onForgetAll: () => void }) {
-  const any = people.length > 0;
+/** No one open: the list on a phone, everyone at a glance beside it on a wide screen, and the two ways to begin with someone. */
+function Home({ people, example, wide, onOpen, onEdit, onNew, onKey, onForgetAll }: { people: Listed[]; example: boolean; wide: boolean; onOpen: (id: string) => void; onEdit: (id: string) => void; onNew: () => void; onKey: (key: string) => void; onForgetAll: () => void }) {
+  const any = people.length > 0, look = people.filter((w) => signalFor(w)?.look).length, count = `${look} of ${people.length} ${look === 1 ? "has" : "have"} an open reason to look today.`;
   return (
     <div className={cn("mx-auto flex flex-col gap-8 px-4 pt-6 pb-20 sm:px-7 md:pt-10", wide && any ? "max-w-[1560px] xl:px-10" : "max-w-[760px]")}>
       {!wide && <a href="/for-therapists" aria-label="Purna, for therapists" className="self-start rounded-lg no-underline"><Logo className="h-9" /></a>}
       <div>
         <h1 id="who" tabIndex={-1} className="display m-0 text-[clamp(36px,6vw,54px)] leading-[1.05] outline-none">{example ? "Example clinic" : any ? "Your people" : "See how they search at home"}</h1>
-        <p className="m-0 mt-3 max-w-[56ch] text-[18px] text-muted-foreground">{example ? "Four simulated players, not real people. Each of them searches in a different way: open one and see." : any ? (wide ? "The ones with a reason to look come first." : "Everyone whose link you’ve opened in this browser.") : "The family of the person you treat sends you a link. Open it, and every round they play at home is here, step by step. No account, nothing to install."}</p>
+        <p id="today" aria-live="polite" className="m-0 mt-3 max-w-[56ch] text-[18px] text-muted-foreground">{!any ? (example ? "" : "Every round they play at home, search by search, on one page. No account, nothing to install.") : <>{allIn(people) ? (look ? count : "Nobody has an open reason to look today.") : `Getting everyone’s rounds: ${people.filter((w) => w.data || w.away || w.person.stopped).length} of ${people.length}.`}{example && " Four simulated players, not real people: each of them searches in a different way."}</>}</p>
       </div>
+      {!example && <NextUp />}
       {any && (wide ? <Everyone people={people} onOpen={onOpen} /> : <PeopleList people={people} at={null} big onOpen={onOpen} onEdit={onEdit} />)}
-      {!example && <div className="on-dusk w-full max-w-[704px] rounded-[28px] p-5 sm:p-7"><OpenLink onOpen={onKey} /><p className="m-0 mt-4 text-[16px] text-muted-foreground">Families make one on their own page. They choose how long it works, and can stop it at any time.</p></div>}
+      {!example && (
+        <div className="grid w-full max-w-[760px] gap-3">
+          <section aria-labelledby="new-h" className="on-marigold flex flex-wrap items-center justify-between gap-x-8 gap-y-4 rounded-[28px] p-5 sm:p-7">
+            <div className="min-w-0 flex-[1_1_300px]"><h2 id="new-h" className="display m-0 text-[25px] leading-tight">Someone new, with you now?</h2><p className="m-0 mt-1.5 text-[17px] leading-normal">Play the first round together. Their page is made here, and the family gets it with one code.</p></div>
+            <Button size="lg" onClick={onNew}>Start with someone new</Button>
+          </section>
+          <div className="on-dusk rounded-[28px] p-5 sm:p-7"><OpenLink onOpen={onKey} /><p className="m-0 mt-4 text-[16px] text-muted-foreground">A family with a page of their own makes one there, under Therapist. They choose how long it works, and can stop it at any time.</p></div>
+        </div>
+      )}
       {!example && !any && <div className="flex flex-wrap gap-3"><Button asChild size="lg" variant="outline"><a href="/doctor#demo">Open an example</a></Button><Button asChild size="lg" variant="ghost"><a href="/for-therapists">Purna for therapists</a></Button></div>}
-      {!example && any && !wide && <div className="text-[16px] text-muted-foreground"><Kept onForgetAll={onForgetAll} /></div>}
+      {!example && any && !wide && <div className="text-[16px] text-muted-foreground"><Kept people={people} onForgetAll={onForgetAll} /></div>}
       {example && !wide && <p className="m-0 text-[17px]"><a href="/pilot">The first pilot</a> with real people is in preparation.</p>}
     </div>
   );

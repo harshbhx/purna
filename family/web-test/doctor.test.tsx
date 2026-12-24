@@ -201,7 +201,7 @@ describe("the list of people", () => {
     // The list, not whoever this tab had open last.
     expect(heading()).toBe("Your people");
     const row = await screen.findByRole("button", { name: /^Aunt Rosa/ });
-    await waitFor(() => expect(row.textContent).toMatch(/2 days ago, round 8Felt dizzy last time$/));
+    await waitFor(() => expect(row.textContent).toMatch(/Practised on 3 of the last 7 days, about 3 minutes in allFelt dizzy last time$/));
     fireEvent.click(row);
     await page("Aunt Rosa");
     expect(location.hash).toBe(`#p/${readPeople()[1].id}`);
@@ -319,7 +319,7 @@ describe("the list of people", () => {
     await page("Aunt Rosa");
     const rail = screen.getByRole("complementary", { name: "People" });
     expect(within(rail).getByRole("button", { name: /^Aunt Rosa/ }).getAttribute("aria-current")).toBe("true");
-    await waitFor(() => expect(within(rail).getByRole("button", { name: /^Papa/ }).textContent).toMatch(/Today, round 10New round since you last looked$/));
+    await waitFor(() => expect(within(rail).getByRole("button", { name: /^Papa/ }).textContent).toMatch(/Practised on 7 of the last 7 days, about \d minutes in allNew round since you last looked$/));
     expect(screen.queryByRole("button", { name: "Everyone on your list" })).toBeNull();
     fireEvent.click(within(rail).getByRole("button", { name: /^Papa/ }));
     await page("Papa");
@@ -371,7 +371,9 @@ describe("the example clinic", () => {
     render(<Doctor />);
     expect(heading()).toBe("Example clinic");
     await screen.findByRole("button", { name: /^Papa/ });
-    expect(Array.from(document.querySelectorAll(".cp-signal")).map((s) => s.textContent)).toEqual(["Found 5 of 6 on the left last time", "Felt dizzy last time", "No round for 6 days", "Link stops in 2 days"]);
+    // An open reason comes first. Aunt Rosa's has been dealt with: her therapist has written since.
+    expect(Array.from(document.querySelectorAll(".cp-signal")).map((s) => s.textContent)).toEqual(["No round for 6 days", "Link stops in 2 days", "Felt dizzy last timeNote sent yesterday", "Found 5 of 6 on the left last time"]);
+    expect(text("today")).toMatch(/^2 of 4 have an open reason to look today\. Four simulated players, not real people/);
     expect(calls).toEqual(["/demo/clinic.json"]);
     expect(localStorage.getItem("purna.clinic")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /^Nana Jean/ }));
@@ -406,8 +408,8 @@ describe("the example clinic", () => {
     const rail = within(screen.getByRole("complementary", { name: "People" })), table = await screen.findByRole("table", { name: /^Everyone on your list/ });
     expect(rail.getByRole("button", { name: "Everyone at a glance" }).getAttribute("aria-current")).toBe("true");
     const rows = within(table).getAllByRole("row").slice(1).map((r) => r.textContent);
-    expect(rows.map((r) => /^(Aunt Rosa|Grandad Tom|Nana Jean|Papa)/.exec(r!)?.[0])).toEqual(["Aunt Rosa", "Grandad Tom", "Nana Jean", "Papa"]);
-    expect(rows[3]).toBe("PapaFinding more on the left: 28% in the first 3 rounds, 78% in the last 3.7 rounds and 2 checksFound 5 of 6 on the left last time");
+    expect(rows.map((r) => /^(Aunt Rosa|Grandad Tom|Nana Jean|Papa)/.exec(r!)?.[0])).toEqual(["Grandad Tom", "Nana Jean", "Aunt Rosa", "Papa"]);
+    expect(rows[3]).toBe("PapaFinding more on the left: 28% in the first 3 rounds, 78% in the last 3.9 days, about 8 minutesFound 5 of 6 on the left last time");
     fireEvent.click(within(table).getByRole("button", { name: "Grandad Tom" }));
     await page("Grandad Tom");
     expect(location.hash).toBe("#demo/tom");
@@ -453,7 +455,7 @@ describe("the example clinic", () => {
     expect(document.getElementById("summary-sheet")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Print the report" }));
     await waitFor(() => expect(printed).toHaveLength(1));
-    for (const words of ["Home practice report for spatial neglect", "Aunt Rosa", "Practising for the right side, played by a simulated player", "Example: rounds by a simulated player, not a real person.", "Misses more on the right.", "Right side found50%", "Easy level, right side, beam only, hint after 6 s, following their pace", "No round tomorrow.", "fine 6, tired 2, dizzy 1", "Practice record, not a diagnosis.", "not a medical device"]) expect(printed[0]).toContain(words);
+    for (const words of ["Home practice report for spatial neglect", "Aunt Rosa", "Practising for the right side, played by a simulated player", "Example: rounds by a simulated player, not a real person.", "Misses more on the right.", "Right side found50%", "Easy level, right side, beam only, hint after 6 s, following their pace", "fine 6, tired 2, dizzy 1", "Practised on 6 of the last 14 days", "Felt dizzy last time. Note sent yesterday.", "Missed words when reading on 5 of 9 days with a note", "a difference may be chance", "Practice record, not a diagnosis.", "not a medical device"]) expect(printed[0]).toContain(words);
     expect(printed[0]).not.toMatch(/−0(\.0+)?[%°]?(?![.\d])/);
     await waitFor(() => expect(document.getElementById("summary-sheet")).toBeNull());
     expect(document.body.classList.contains("printing-summary")).toBe(false);

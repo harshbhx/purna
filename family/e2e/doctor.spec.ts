@@ -70,7 +70,7 @@ test("two families' links make a list, kept in this browser alone, and next week
   const list = page.locator(".people");
   if (isMobile) await page.getByRole("button", { name: "Everyone on your list" }).click();
   await expect(list.getByRole("button", { name: /^(Mummy|Nana)/ })).toHaveCount(2);
-  await expect(list.getByRole("button", { name: /^Mummy/ })).toContainText("round 9");
+  await expect(list.getByRole("button", { name: /^Mummy/ })).toContainText("Practised on");
 
   await list.getByRole("button", { name: "Rename or remove Nana" }).click();
   await page.getByLabel("What you call them").fill("Mrs C, bed 4");
@@ -142,7 +142,7 @@ for (const { id, name, checks } of [{ id: "papa", name: "Papa", checks: 3 }, { i
   type Snap = { shown: boolean; rest: string; height: number; wide: number; text: string; rounds: number; checks: number; searches: number };
   await expect.poll(() => page.evaluate(() => !!(window as unknown as { snap?: Snap }).snap)).toBe(true);
   const snap = await page.evaluate(() => (window as unknown as { snap: Snap }).snap);
-  expect(snap).toMatchObject({ shown: true, rest: "none", rounds: 8, checks, searches: 1 });
+  expect(snap).toMatchObject({ shown: true, rest: "none", rounds: 6, checks, searches: 1 });
   expect(snap.height).toBeLessThanOrEqual(979);                   // 259 mm: Letter without its margins
   expect(snap.wide).toBeLessThanOrEqual(0);
   for (const words of ["Home practice report for spatial neglect", name, "How rounds felt", "Practice record, not a diagnosis."]) expect(snap.text).toContain(words);
@@ -176,7 +176,7 @@ test("the therapists page links to an example clinic that works without any link
   await expect(page).toHaveURL(/\/doctor#demo$/);
   await expect(page.locator(".people li")).toHaveCount(4);
   // On a phone the list comes first; on a computer everyone at a glance, beside it.
-  if (!isMobile) await expect(page.locator("#everyone tbody tr").first()).toContainText("Aunt Rosa");
+  if (!isMobile) await expect(page.locator("#everyone tbody tr").first()).toContainText("Grandad Tom");
   await page.locator(".people").getByRole("button", { name: /^Papa/ }).click();
   await who(page, "Papa");
   await expect(page.locator("#demo-banner")).toContainText("not a real person");

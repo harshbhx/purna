@@ -53,6 +53,11 @@ export function SideDot({ side, className }: { side: "L" | "R"; className?: stri
   return <span aria-hidden="true" className={cn("inline-block size-3 shrink-0 rounded-full", side === "L" ? "bg-side-l" : "border-[3px] border-side-r", className)} />;
 }
 
+/** The last `n` days as small marks, oldest first: one with a round is lit. The words beside it always say the same. */
+export function Days({ played, n, className }: { played: Set<number>; n: number; className?: string }) {
+  return <span aria-hidden="true" className={cn("cp-days", className)}>{Array.from({ length: n }, (_, i) => n - 1 - i).map((d) => <i key={d} className={played.has(d) ? "ch-round" : "ch-none"} />)}</span>;
+}
+
 /** How wide something is, kept up to date. */
 export function useWidth<T extends HTMLElement>(first = 640): [RefObject<T>, number] {
   const ref = useRef<T>(null), [w, setW] = useState(first);
