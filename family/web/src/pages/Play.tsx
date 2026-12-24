@@ -21,6 +21,7 @@ import { Over } from "@/components/purna/play/over";
 import { Result } from "@/components/purna/play/result";
 import { SettingsSheet } from "@/components/purna/play/settings-sheet";
 import { TableDock } from "@/components/purna/play/table-dock";
+import { Tongue } from "@/components/purna/play/tongue";
 import { Logo } from "@/components/purna/logo";
 import { Replay } from "@/components/purna/replay";
 import { VIEW_CM } from "@/components/purna/table/camera";
@@ -598,8 +599,9 @@ export function Play() {
         <header className="absolute inset-x-0 top-0 z-30">
           <div className="wrap flex h-[72px] items-center justify-between gap-4 md:h-[84px]">
             <a href="/" aria-label={site.nav.home} className="rounded-xl no-underline"><Logo tone="night" className="h-[34px] md:h-[38px] tiny:h-[26px]" /></a>
-            <div className="flex items-center gap-3">
-              <Button id="play-settings" variant="night" className="tiny:w-11 tiny:px-0" onClick={() => setSheet(true)}><SlidersHorizontal /><span className="tiny:sr-only">{t.settings}</span></Button>
+            <div className="flex items-center gap-1.5 sm:gap-3">
+              <Tongue />
+              <Button id="play-settings" variant="night" className="h-12 max-sm:w-12 max-sm:px-0" onClick={() => setSheet(true)}><SlidersHorizontal /><span className="max-sm:sr-only">{t.settings}</span></Button>
               {/* The Start by the words is on the left of a wide screen, where someone who misses the left may never see it. Only for the eye: everyone else has that one. */}
               {stage === "intro" && set.side === "L" && <Button id="play-start-too" variant="flame" className="h-12 px-7 max-sm:hidden" aria-hidden="true" tabIndex={-1} onClick={begin}>{checking ? t.check.start : t.start}</Button>}
             </div>
@@ -610,18 +612,19 @@ export function Play() {
         onClick={stage === "intro" ? (e) => { if (e.currentTarget.contains(e.target as Node) && !(e.target as Element).closest("a, button, label, input") && lampAt.current?.(e.clientX, e.clientY)) begin(); } : undefined}>
         {stage !== "result" && tablePicture}
 
-        {/* On a wide screen the words stand beside the lamps, one under the other. On a phone the first screen is the words, the
-            table and what's on it, so there's always something of the pictures to scroll to; the bell and turning with the head
-            come under that. Start is as wide as a phone, so that its word is in the middle, and pressing a lamp starts too. */}
+        {/* On a wide screen the words stand beside the lamps, one under the other. On a phone the first screen is what has to be read
+            before a round, over the lamps themselves; what's on the table shows its edge under that, and the bell, turning with the
+            head and watching along come after it. Which ones to leave is for the lesson to teach. Start is as wide as a phone, so that
+            its word is in the middle, and pressing a lamp starts too. */}
         {stage === "intro" && (
           <>
-            <div className="flex flex-col justify-between gap-3 sm:gap-5 portrait:[grid-area:1/1] portrait:min-h-dvh landscape:contents">
+            <div className="portrait:[grid-area:1/1] portrait:min-h-[calc(100dvh-14px)] landscape:contents">
               <div className="relative landscape:contents">
                 <div className="play-shade absolute inset-x-0 top-0 -bottom-16 landscape:bottom-0" aria-hidden="true" />
                 <div id="play-intro" className="wrap relative pt-20 pb-1 sm:pt-28 sm:pb-6 landscape:pt-24 landscape:pb-0 sideways:pt-[72px]">
                   <div className="flex max-w-[33rem] flex-col items-start landscape:max-w-[min(33rem,46vw)] sideways:max-w-[54vw] [&_p]:text-pretty">
                     <h1 className="display m-0 text-[clamp(38px,11.4vw,44px)] sm:text-[clamp(44px,6vw,80px)] landscape:text-[clamp(36px,min(5.6vw,12vh),80px)] sideways:text-[32px]">{checking ? t.check.h : t.h[set.theme]}</h1>
-                    <p className={cn("m-0 mt-3 leading-normal sm:mt-4 sideways:mt-2", set.large ? "text-[clamp(22px,2vw,26px)]" : "text-[clamp(18px,1.6vw,21px)]")}>{checking ? t.check.lede : lamps ? t.lede : t.ledeOther}</p>
+                    <p className={cn("m-0 mt-3 leading-normal sm:mt-4 sideways:mt-2", set.large ? "text-[clamp(22px,2vw,26px)]" : "text-[clamp(18px,1.6vw,21px)]")}>{checking ? t.check.lede : sentences(lamps ? t.lede : t.ledeOther).slice(1).join(" ")}</p>
                     <div className="mt-6 flex flex-wrap items-center gap-2.5 max-sm:w-full sm:mt-7 sm:gap-3 sideways:mt-4">
                       <Button id="play-start" size="xl" variant="flame" className="max-sm:w-full sm:min-w-44" onClick={begin}>{checking ? t.check.start : t.start}</Button>
                       <HearIt t={t} talking={talking} onHear={hear} className="max-sm:h-12 max-sm:w-full" />
@@ -649,9 +652,9 @@ export function Play() {
                   </div>
                 </div>
               </div>
-              {!checking && <TableDock title={t.onTable} value={set.theme} onChange={(theme) => change({ theme })} className="z-10 mx-auto mb-5 w-max landscape:absolute landscape:right-[4vw] landscape:bottom-7 landscape:mb-0 sideways:static sideways:ml-2 md:sideways:ml-8 portrait:relative portrait:max-w-[calc(100vw-24px)]" />}
             </div>
-            <div className="wrap relative portrait:[grid-area:2/1] portrait:pt-2 portrait:pb-10 landscape:pb-10">
+            {!checking && <TableDock title={t.onTable} value={set.theme} onChange={(theme) => change({ theme })} className="z-10 mx-auto mb-5 w-max landscape:absolute landscape:right-[4vw] landscape:bottom-7 landscape:mb-0 sideways:static sideways:ml-2 md:sideways:ml-8 portrait:relative portrait:[grid-area:2/1] portrait:max-w-[calc(100vw-24px)]" />}
+            <div className="wrap relative portrait:[grid-area:3/1] portrait:pt-2 portrait:pb-10 landscape:pb-10">
               {!checking && set.cueMode !== "light" && <p className="m-0 mt-2 flex gap-2.5 text-[16px] leading-normal text-night-muted landscape:max-w-[min(33rem,46vw)]"><Bell className="mt-0.5 size-5 shrink-0" aria-hidden="true" />{t.sound(set.side)}</p>}
               {head.can && !drawing && <HeadSwitch t={t.head} state={head.state} on={head.on} onSet={head.set} />}
               <ShareAlong own={along} lang={lang} open={card} onOpen={setCard} className="mt-6" />
