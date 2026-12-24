@@ -252,6 +252,7 @@ export const along: AlongText = {
   sign: (n) => `${n} watching`,
   did: { pause: "Whoever is watching pressed Pause.", go: "Whoever is watching pressed Carry on.", finish: "Whoever is watching finished the round." },
   enterH: "Watch a round as it happens", enterB: "Ask whoever plays for their six letters.", beside: "Not in the same room? Make sure someone is with them.", field: "The six letters", watch: "Watch",
+  short: "It takes all six letters. Ask them to look on both sides.",
   is: {
     opening: "Opening…", away: "Their connection dropped. The round goes on without it.", lost: "No connection here. Trying again…",
     unknown: "Nobody is sharing a round with these letters. Check them, or ask for new ones.", full: "Five people are watching already.", often: "That was a lot of tries. Wait a minute.", over: "That’s the end of it. Nothing was kept.",

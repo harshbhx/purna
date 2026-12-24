@@ -276,6 +276,7 @@ export const along: AlongText = {
   sign: (n) => `${n} en direct`,
   did: { pause: "La personne qui suit a appuyé sur Pause.", go: "La personne qui suit a appuyé sur Continuer.", finish: "La personne qui suit a terminé la séance." },
   enterH: "Suivez une séance en direct", enterB: "Demandez ses six lettres à la personne qui s’entraîne.", beside: "Vous n’êtes pas dans la même pièce ? Assurez-vous que quelqu’un est à ses côtés.", field: "Les six lettres", watch: "Suivre",
+  short: "Il faut les six lettres. Demandez-lui de regarder des deux côtés.",
   is: {
     opening: "Ouverture…", away: "Sa connexion s’est coupée. La séance continue quand même.", lost: "Pas de connexion ici. Nouvel essai…",
     unknown: "Personne ne partage de séance avec ces lettres. Vérifiez-les, ou demandez-en d’autres.", full: "Cinq personnes suivent déjà.", often: "Cela fait beaucoup d’essais. Attendez une minute.", over: "C’est terminé. Rien n’a été gardé.",

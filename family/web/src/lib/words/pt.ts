@@ -273,6 +273,7 @@ export const along: AlongText = {
   sign: (n) => `${n} acompanhando`,
   did: { pause: "Quem está acompanhando tocou em Pausar.", go: "Quem está acompanhando tocou em Continuar.", finish: "Quem está acompanhando terminou a rodada." },
   enterH: "Acompanhe uma rodada ao vivo", enterB: "Peça as seis letras a quem está praticando.", beside: "Não está na mesma sala? Garanta que alguém esteja com a pessoa.", field: "As seis letras", watch: "Acompanhar",
+  short: "São seis letras. Peça para olhar dos dois lados.",
   is: {
     opening: "Abrindo…", away: "A conexão de lá caiu. A rodada continua assim mesmo.", lost: "Sem conexão aqui. Tentando de novo…",
     unknown: "Ninguém está compartilhando uma rodada com estas letras. Confira, ou peça outras.", full: "Cinco pessoas já estão acompanhando.", often: "Foram muitas tentativas. Espere um minuto.", over: "Terminou. Nada ficou guardado.",
