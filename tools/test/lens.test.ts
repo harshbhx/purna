@@ -202,6 +202,62 @@ describe("what the glasses remember and are told", () => {
     expect(c.plan).toBeNull();
   });
 
+  it("plays what their therapist set for every round, after the one for the next; and its own again once a round made them dizzy, until it's set anew", async () => {
+    const at = "2026-12-20T10:00:00.000Z", every: Any = { preset: "hard", side: "R", hintDelayS: 10, cueMode: "light", stands: true, setAt: at };
+    let said: Any = { plan: { preset: "standard", side: "R", hintDelayS: 4, setAt: at }, standing: every };
+    /** Opens the Lens, as on another day: only what the glasses have kept is still there. */
+    const open = async (store: { [k: string]: string }) => {
+      const { c } = lens({}, store);
+      studio.answer = () => ({ status: 200, body: said });
+      studio.fire("OnStartEvent");
+      await until(() => studio.log.some((l) => l.includes("the therapist chose")), 3);
+      c.fixPlace(false);
+      await until(() => c.getState().screen === "choose");
+      return c;
+    };
+    /** One round, and how it felt; then the next one, unless it ended in rest. */
+    const play = async (c: Any, feel: string) => {
+      studio.run(1);
+      const title = flat(c.getState().title);
+      c.press(SAY.start);
+      await until(() => c.getState().screen === "round");
+      const s = c.engine.settings;
+      await finish(c, 2, 2);
+      c.press(feel);
+      if (feel !== SAY.dizzy) { await until(() => c.getState().flowerOpen); studio.run(2); c.press(SAY.again); await until(() => c.getState().screen === "choose"); } else await until(() => c.getState().screen === "rest");
+      return [title === SAY.therapist, s.preset, s.hintDelayS, s.side];
+    };
+    const kept = () => Object.fromEntries(Object.entries(studio.store as { [k: string]: string }).map(([k, v]) => [k.replace("purna.", ""), v]));
+    let c = await open({ side: "L", learned: "yes", sent: "yes" });
+    expect(await play(c, SAY.good)).toEqual([true, "standard", 4, "R"]);
+    expect(await play(c, SAY.good)).toEqual([true, "hard", 10, "R"]);
+    expect(await play(c, SAY.good)).toEqual([true, "hard", 10, "R"]);
+    expect(await play(c, SAY.dizzy)).toEqual([true, "hard", 10, "R"]);
+    // Nobody has sent that round, so the server still gives the same answer.
+    said = { plan: every, standing: every };
+    c = await open(kept());
+    expect((await play(c, SAY.good)).slice(0, 3)).toEqual([false, "easy", 6]);
+    const anew = { ...every, setAt: "2026-12-21T10:00:00.000Z" };
+    said = { plan: anew, standing: anew };
+    c = await open({ ...kept(), unwell: "0" });                                // set again since, and a day has passed
+    expect(await play(c, SAY.good)).toEqual([true, "hard", 10, "R"]);
+    said = { plan: null, standing: { ...anew, setAt: "2026-12-22T10:00:00.000Z", aside: true } };
+    c = await open({ ...kept(), unwell: "0" });
+    expect((await play(c, SAY.good))[0]).toBe(false);
+  });
+
+  it("isn't harder for a day after a tired round than it would be by itself", async () => {
+    const easy = { preset: "easy", hintDelayS: 6, leftHits: 2, leftTotal: 4, rightHits: 4, rightTotal: 4, hints: 1, side: "R", comfort: "tired" }, every = { preset: "hard", side: "R", hintDelayS: 10, stands: true, setAt: "2026-12-20T10:00:00.000Z" };
+    for (const [unwell, preset] of [[Date.now() - 3_600_000, "easy"], [Date.now() - 25 * 3_600_000, "hard"]] as const) {
+      const { c } = lens({}, { side: "L", learned: "yes", sent: "yes", unwell: String(unwell), rounds: JSON.stringify([easy]) });
+      studio.answer = () => ({ status: 200, body: { plan: every, standing: every } });
+      studio.fire("OnStartEvent");
+      await until(() => c.every !== null);
+      await walkTo(c, "round");
+      expect([c.engine.settings.preset, c.engine.settings.side]).toEqual([preset, "R"]);
+    }
+  });
+
   it("plays the check their therapist asked for: lamps, the rule again, the next of the four tables, no hints; then their own things are back", async () => {
     const { c } = lens({}, { side: "L", theme: "cups", learned: "yes", sent: "yes", check: "B" });
     let plan: Any = { preset: "dense", side: "R", hintDelayS: 6, check: true };

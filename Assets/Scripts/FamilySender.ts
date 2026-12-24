@@ -16,8 +16,9 @@ export interface SendResult {
   /** Why it failed, for the Logger. */
   error?: string;
 }
-/** The round a therapist chose, with the settings that go with it. */
-export interface Plan extends TherapistPlan { cueMode?: CueMode; adaptiveDelay?: boolean; bellVolume?: BellVolume; feedback?: Feedback }
+/** The round a therapist chose, with the settings that go with it. One for every round may also say how things stand: `aside`, a round has
+ *  made them dizzy since, so it waits until it's set again; `unwell`, something in the last day felt tired or dizzy. */
+export interface Plan extends TherapistPlan { cueMode?: CueMode; adaptiveDelay?: boolean; bellVolume?: BellVolume; feedback?: Feedback; aside?: boolean; unwell?: boolean }
 
 let made = "";
 /** A stable random id for this pair of glasses: 32 hex characters, kept on them. */
@@ -69,8 +70,12 @@ export class FamilySender {
     });
   }
 
-  /** The round their therapist chose, if one is waiting. Only a random id for these glasses is sent. */
-  plan(done: (p: Plan | null) => void) {
-    this.ask(SITE + "/api/v1/devices/" + deviceId() + "/next", { method: "GET", headers: {} }, (status, answer) => done(status === 200 && answer && answer.plan ? (answer.plan as Plan) : null));
+  /** What their therapist chose: the next round, if one is waiting, and every round, if they set that. Only a random id for these glasses
+   *  is sent. */
+  plan(done: (next: Plan | null, every: Plan | null) => void) {
+    this.ask(SITE + "/api/v1/devices/" + deviceId() + "/next", { method: "GET", headers: {} }, (status, answer) => {
+      const said = status === 200 && answer ? answer : {}, next = (said.plan as Plan) || null;
+      done(next && !next.stands ? next : null, (said.standing as Plan) || null);
+    });
   }
 }
