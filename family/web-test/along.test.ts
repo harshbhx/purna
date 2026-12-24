@@ -1,7 +1,7 @@
 // Watching along, as numbers and messages: what may be said, what a watcher knows after it, what the page that plays says when,
 // and where the light falls. No room and no page: the room is in test/along.test.ts, the pages in web-test/along-page.test.tsx.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { asked, byeOf, CLOSED, hereOf, keyOf, LETTERS, LOST_MS, OWN, roomOf, said, sent, spaced, STRIPS, thingsOf, type Ask, type Said, type TableSays } from "@/lib/along";
+import { asked, byeOf, CLOSED, hereOf, keyOf, LETTERS, LOST_MS, mayFinish, OWN, roomOf, said, sent, spaced, STRIPS, thingsOf, type Ask, type Now, type Said, type TableSays } from "@/lib/along";
 import { angleOf, darkAt, darkness, fromChair } from "@/lib/along-light";
 import { Own } from "@/lib/along-own";
 import { follow, NOTHING, searched, unlooked, wholeOnes, type Seen } from "@/lib/along-watch";
@@ -45,6 +45,9 @@ describe("what may be said", () => {
     expect(hereOf(JSON.stringify({ k: "here", n: 6, fresh: true }))).toBeNull();
     for (const why of Object.values(CLOSED)) expect(byeOf(JSON.stringify({ k: "bye", why }))).toBe(why);
     for (const m of [{ k: "bye" }, { k: "bye", why: 1000 }, { k: "bye", why: "4404" }, { k: "away" }]) expect(byeOf(JSON.stringify(m))).toBeNull();
+  });
+  it("somebody who watches may end a round from its pause, and nothing else", () => {
+    for (const now of ["ready", "learn", "round", "paused", "feel", "flower", "rest"] as Now[]) expect([mayFinish(now, false), mayFinish(now, true)], now).toEqual([now === "paused", false]);
   });
   it("the fullest table there is fits, with everything on it where it was", () => {
     for (const preset of Object.keys(PRESETS) as Preset[]) for (const theme of THEMES) {

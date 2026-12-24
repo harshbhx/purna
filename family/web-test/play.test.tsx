@@ -287,6 +287,71 @@ describe("a round in the browser", () => {
   });
 });
 
+describe("a round that somebody watches", () => {
+  /** The line to the room, with the room played by the test. */
+  class Line {
+    static last: Line;
+    readyState = 1; sent: string[] = []; onopen?: () => void; onmessage?: (e: { data: string }) => void;
+    constructor() { Line.last = this; }
+    send(t: string) { this.sent.push(t); }
+    close() { this.readyState = 3; }
+    says(m: unknown) { return act(async () => { this.onmessage?.({ data: JSON.stringify(m) }); }); }
+  }
+  const asks = (ask: string) => Line.last.says({ k: "ask", ask });
+  beforeEach(() => {
+    sessionStorage.clear();
+    localStorage.clear();
+    setReducedMotion(true);
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"] });
+    vi.stubGlobal("requestAnimationFrame", () => 0);
+    vi.stubGlobal("cancelAnimationFrame", () => {});
+    vi.stubGlobal("WebSocket", Line);
+    vi.stubGlobal("fetch", async () => Response.json({ room: "KMPRTW", key: "k".repeat(43), until: "" }, { status: 201 }));
+  });
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.restoreAllMocks(); setReducedMotion(false); history.replaceState(null, "", "/"); });
+  /** Shares the first screen, then starts; somebody watches from the first moment. */
+  async function shared(at = "/play") {
+    history.replaceState(null, "", at);
+    keepSettings({ ...USUAL, practice: false });
+    render(<SiteProvider><Play /></SiteProvider>);
+    await click("along-open");
+    await Line.last.says({ k: "here", n: 1, fresh: true });
+    await act(async () => { fireEvent.keyDown(document.getElementById("along-card")!, { key: "Escape" }); });
+    await click("play-start");
+    await act(async () => { vi.advanceTimersByTime(100); });
+  }
+
+  it("isn't ended by them in the middle, only from a pause", async () => {
+    await shared();
+    expect(stage()).toBe("task");
+    for (let i = 0; i < 3; i++) await asks("finish");
+    expect([stage(), document.getElementById("play-paused")]).toEqual(["task", null]);
+    await asks("pause");
+    expect(document.getElementById("play-resume")).toBeTruthy();
+    await asks("go");
+    await asks("finish");
+    expect(document.getElementById("play-resume")).toBeNull();
+    expect(says()).not.toContain("finished the round");
+    await asks("pause");
+    await asks("finish");
+    expect(says()).toContain("Whoever is watching finished the round.");
+    await act(async () => { vi.advanceTimersByTime(4000); });
+    expect(stage()).toBe("feel");
+  });
+  it("and a check is never ended by them, paused or not", async () => {
+    await shared("/play?check");
+    if (stage() === "practice") { await act(async () => { fireEvent.click(within(table()).getByRole("button", { name: "Whole" })); }); await act(async () => { vi.advanceTimersByTime(2000); }); }
+    expect(within(table()).getAllByRole("button")).toHaveLength(40);
+    await asks("finish");
+    await asks("pause");
+    await asks("finish");
+    expect(stage()).toBe("task");
+    expect(document.getElementById("play-resume")).toBeTruthy();
+    await asks("go");
+    expect(document.getElementById("play-resume")).toBeNull();
+  });
+});
+
 describe("the settings", () => {
   beforeEach(() => localStorage.clear());
 

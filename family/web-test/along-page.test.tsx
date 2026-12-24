@@ -73,6 +73,9 @@ describe("the page that watches", () => {
     show();
     Line.last.says({ ...TABLE, check: true });
     expect(text("along-check")).toBe("This round measures, so there’s no bell. Let them finish it on their own.");
+    Line.last.says({ k: "now", now: "paused", s: 9 });
+    expect(screen.getByRole("button", { name: "Carry on" })).toBeTruthy();
+    expect(document.getElementById("along-finish")).toBeNull();     // the page that plays wouldn't end it for them either
   });
   it("letters that lead nowhere are typed again right there", () => {
     at("#KMPRTW");

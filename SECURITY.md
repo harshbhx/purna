@@ -18,7 +18,7 @@ The same page in plain words, for families and therapists: [purna.byharsh.cv/doc
 | **How often** | Pairing, saving, the glasses' question about the next round, notes and plans are limited per minute (`family/src/lib/limits.ts`) |
 | **The glasses** | Their question about the next round needs the 128-bit device ID, and gets back a level, a side and a hint delay, never a name or a result |
 | **A round in the browser** | Stays in the tab until somebody presses Save, or lets someone watch along |
-| **Watching along** | Six letters from 23 open one sitting for two hours at most, with ten tries a minute from one address. Only the page that plays can send, with a key of 32 random bytes. The room (`family/src/room.ts`) checks every message, passes it on from memory and writes none of it down |
+| **Watching along** | Six letters from 23 open one sitting for two hours at most, with ten tries a minute from one address. Only the page that plays can send, with a key of 32 random bytes. Whoever watches can ask for a pause, and end a round only from there, never a check. The room (`family/src/room.ts`) checks every message, passes it on from memory and writes none of it down |
 | **Clean-up** | Rounds from glasses that were never linked go after 30 days, ended therapists' links 30 days after they end (`family/src/cleanup.ts`). Delete everything removes the rest at once |
 
 ## What isn't solved yet

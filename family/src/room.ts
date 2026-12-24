@@ -2,7 +2,7 @@
 // the first one says and keeps none of it. What it does keep, for as long as it lasts, is the fingerprint of the key that
 // opened it and two times. One Durable Object for each room, found by its letters.
 import { DurableObject } from "cloudflare:workers";
-import { asked, CLOSED, keyOf, LENGTH, LETTERS, LOST_MS, OWN, ROOM_MS, said, WATCH, WATCHERS, type Bye, type Here, type RoomSays } from "../web/src/lib/along";
+import { asked, CLOSED, keyOf, LENGTH, LETTERS, LOST_MS, mayFinish, OWN, ROOM_MS, said, WATCH, WATCHERS, type Bye, type Here, type RoomSays } from "../web/src/lib/along";
 import type { Env } from "./api";
 import { randomBytes, sha256 } from "./lib/crypto";
 
@@ -16,8 +16,9 @@ export function newRoom(): string {
   return out;
 }
 
-/** What's kept with a line while the room sleeps. `ok`: the page that plays has shown its key. */
-interface Line { own: boolean; ok: boolean }
+/** What's kept with a line while the room sleeps. `ok`: the page that plays has shown its key. `check` and `ends`: what it said
+ *  last about its round, a check or not, and whether somebody who watches may finish it now. */
+interface Line { own: boolean; ok: boolean; check?: boolean; ends?: boolean }
 const OPEN = 1;
 
 export class WatchRoom extends DurableObject<Env> {
@@ -75,13 +76,19 @@ export class WatchRoom extends DurableObject<Env> {
     if (line.own) {
       const m = said(message);
       if (!m) return this.bye(ws, "bad");
+      if (m.k === "table" || m.k === "now") {
+        const check = m.k === "table" ? m.check : !!line.check;
+        ws.serializeAttachment({ ...line, check, ends: mayFinish(m.now, check) } satisfies Line);
+      }
       const text = JSON.stringify(m);
       for (const w of this.watching()) w.send(text);
       return;
     }
     const m = asked(message);
     if (!m) return this.bye(ws, "bad");
-    this.player()?.send(JSON.stringify(m));
+    const player = this.player();
+    if (m.ask === "finish" && !(player?.deserializeAttachment() as Line | undefined)?.ends) return;      // not from its pause, or a check
+    player?.send(JSON.stringify(m));
   }
 
   webSocketClose(ws: WebSocket, code: number): void {

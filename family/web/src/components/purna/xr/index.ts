@@ -15,7 +15,7 @@ import { SLACK } from "../../../../../../Assets/Scripts/Core/Look";
 import type { PurnaEngine } from "../../../../../../Assets/Scripts/Core/PurnaEngine";
 import { HandWatch, LIFT_S } from "../../../../../../Assets/Scripts/Core/Unseen";
 import { DWELL_S, NEAR_FIELD, type Comfort, type Hand, type Theme, type Side } from "../../../../../../Assets/Scripts/Core/PurnaTypes";
-import type { Ask, Now } from "@/lib/along";
+import { mayFinish, type Ask, type Now } from "@/lib/along";
 import type { Own } from "@/lib/along-own";
 import type { Lang } from "@/lib/lang";
 import { alongOf } from "@/lib/look";
@@ -358,7 +358,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
     const did = w.along.did[a];
     if (a === "pause" && screen === "round") { go("menu"); sayPaused(did); aloud(did); }
     else if (a === "go" && screen === "paused") { go("on"); say({ title: did }, BELL_S); }
-    else if (a === "finish" && (screen === "round" || screen === "paused")) { byThem = true; go("finish"); say({ title: did }); aloud(did); }
+    else if (a === "finish" && mayFinish(NOW[screen] ?? "ready", set.check)) { byThem = true; go("finish"); say({ title: did }); aloud(did); }
   }
   /** Whoever wears it is told when somebody begins to watch, and can always see that somebody does. */
   function watched() {

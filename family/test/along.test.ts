@@ -134,6 +134,24 @@ describe("What isn't allowed", () => {
     await vi.waitFor(() => expect(p.closed.code).toBe(CLOSED.bad));
     expect(w.got.filter((g) => !["away", "back"].includes((g as { k: string }).k))).toEqual([]);
   });
+  it("nobody who watches ends a round that isn't paused, or a check, whatever page they use", async () => {
+    const m = await make(), p = await play(m), w = await watch(m), asks = () => p.got.filter((g) => (g as { k: string }).k === "ask").map((g) => (g as { ask: string }).ask);
+    const ask = async (...list: string[]) => { for (const a of list) w.say({ k: "ask", ask: a }); await new Promise((go) => setTimeout(go, 1100)); };      // four a second, at most
+    await vi.waitFor(() => expect(p.got).toHaveLength(2));
+    await ask("finish", "pause");                                   // before the page has said a word about its round
+    p.say(TABLE);
+    await ask("finish");
+    p.say({ k: "now", now: "paused", s: 20 });
+    await evictDurableObject(stub(m));                              // and a room that has slept remembers
+    await ask("finish");
+    p.say({ k: "now", now: "round", s: 20 });
+    await ask("finish");
+    p.say({ ...TABLE, check: true });
+    p.say({ k: "now", now: "paused", s: 3 });
+    await ask("finish", "go");
+    await vi.waitFor(() => expect(asks()).toEqual(["pause", "finish", "go"]));
+    expect(w.closed.code).toBe(0);
+  }, 20_000);
   it("too long a message, or too many of them, closes that line and no other", async () => {
     const m = await make(), p = await play(m), long = await watch(m), quick = await watch(m), fine = await watch(m);
     long.say(" ".repeat(WATCH.size + 1));
