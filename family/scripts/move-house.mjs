@@ -9,8 +9,8 @@ import { fileURLToPath } from "node:url";
 const ROOT = resolve(fileURLToPath(import.meta.url), "../../.."), [to] = process.argv.slice(2).filter((a) => !a.startsWith("--")), write = process.argv.includes("--write");
 const from = /SITE = "https:\/\/([^"]+)"/.exec(readFileSync(resolve(ROOT, "family/web/src/lib/facts.ts"), "utf8"))[1];
 if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(to ?? "") || to === from) { console.error(`Purna lives at ${from}. Say where to: node family/scripts/move-house.mjs purna.tech`); process.exit(1); }
-/** What was true on the day it was written stays as it was. */
-const PAST = [/^devpost\//, /^family\/versions\//, /^docs\/(08|11|12|13|15)-/, /^family\/wrangler\.toml$/, /^family\/web\/public\/_headers$/];
+/** What was true on the day it was written stays as it was, and so does every list of all the addresses. */
+const PAST = [/^devpost\//, /^family\/versions\//, /^docs\/(03|08|11|12|13|15)-/, /^family\/wrangler\.toml$/, /^family\/web\/public\/_headers$/, /^family\/web-test\/addresses\.test\.ts$/];
 const files = execFileSync("git", ["grep", "-Il", "--fixed-strings", from], { cwd: ROOT, encoding: "utf8" }).trim().split("\n").filter((f) => !PAST.some((p) => p.test(f)));
 let n = 0;
 for (const f of files) {

@@ -1,10 +1,13 @@
 name = "purna-family"
 main = "src/worker.ts"
 compatibility_date = "2026-11-01"
-# purna.byharsh.cv is the address; purna.dualmindlab.tech stays on the same Worker so sent links,
-# older Lens builds (FamilySender) and doctor links keep working.
+# purna.byharsh.cv is the address, and purna.tech the one it moves to (docs/15-MOVING-HOUSE.md). purna.dualmindlab.tech stays on
+# the same Worker so sent links, older Lens builds (FamilySender) and doctor links keep working. A deploy takes off every address
+# that isn't in this list.
 routes = [
   { pattern = "purna.byharsh.cv", custom_domain = true },
+  { pattern = "purna.tech", custom_domain = true },
+  { pattern = "www.purna.tech", custom_domain = true },
   { pattern = "purna.dualmindlab.tech", custom_domain = true },
 ]
 

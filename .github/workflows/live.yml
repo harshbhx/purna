@@ -41,6 +41,21 @@ jobs:
             code=$(curl -sL -o /dev/null -w '%{http_code}' "https://purna.byharsh.cv$p")
             echo "$p $code"; [ "$code" = 200 ] || { echo "::error::$p returned $code"; exit 1; }
           done
+      - name: Every address answers
+        run: |
+          # Each of them is somebody's page, a link that was sent, or a Lens. A deploy takes one off when it isn't in wrangler.toml, and
+          # one that wasn't paid for stops by itself.
+          for a in $(grep -o 'pattern = "[^"]*"' family/wrangler.toml | cut -d'"' -f2); do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' --retry 5 --retry-all-errors "https://$a/api/v1/health" || true)
+            echo "$a $code"; [ "$code" = 200 ] || { echo "::error::$a says $code"; exit 1; }
+          done
+      - name: Nobody else's script is on a page
+        run: |
+          # Cloudflare can count visitors, or add other companies' tools, on every page of a domain. Purna promises none, at any address.
+          for a in $(grep -o 'pattern = "[^"]*"' family/wrangler.toml | cut -d'"' -f2); do for p in / /play /family /join /doctor; do
+            added=$(curl -sS -H 'accept: text/html' -A 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36' "https://$a$p" | grep -oE 'cloudflareinsights|cdn-cgi/(zaraz|rum)' | sort -u | tr '\n' ' ' || true)
+            [ -z "$added" ] || { echo "::error::https://$a$p comes with $added. Switch it off for that address on Cloudflare"; exit 1; }
+          done; done
       - name: Installers are served as plain text and match the repo
         run: |
           # install.sh and install.ps1 are copied from setup.sh and setup.ps1 at build time. A push may still be deploying, so retry.

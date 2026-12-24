@@ -2,8 +2,8 @@
 
     python3 scripts/brand/story.py <turn folder> <home folder>
 
-The turn folder (kit.py --only turn) has turn-000.png to turn-180.png, eat-1.png to eat-8.png, and three sharp ones for when
-the plate is at rest; the home folder (home.py) has hands.png, table.png, wide.png and tall.png. Every plate picture is 46 cm square
+The turn folder (kit.py --only turn, then grain.py) has turn-030.png to turn-150.png, eat-2.png to eat-6.png and three for when
+the plate is at rest, all at the same size: when the plate starts to move it mustn't go soft; the home folder (home.py) has hands.png, table.png, wide.png and tall.png. Every plate picture is 46 cm square
 round the middle of the plate, so the page only has to turn, scale and cross-fade them. The whole home comes in two shapes,
 for a laptop and for a phone (HOME in web/src/lib/story.ts), and square, with his plate on it, for the page that stands
 still. `-s` is for phones: smaller.
@@ -30,10 +30,10 @@ def save(im, name, size, part="", q=(56, 76)):
 
 for a in range(30, 180, 30):
     im = Image.open(turn / f"turn-{a:03}.png").convert("RGBA")
-    save(im, f"t{a:03}", 1012); save(im, f"t{a:03}", 680, "-s", (52, 72))
+    save(im, f"turn{a:03}", 1700, "", (60, 80)); save(im, f"turn{a:03}", 900, "-s", (56, 76))
 for k in (2, 4, 6):
     im = Image.open(turn / f"eat-{k}.png").convert("RGBA")
-    save(im, f"e{k}", 1012); save(im, f"e{k}", 680, "-s", (52, 72))
+    save(im, f"eat{k}", 1700, "", (60, 80)); save(im, f"eat{k}", 900, "-s", (56, 76))
 for src, name in (("turn-000-full", "rest"), ("turn-180-full", "turned"), ("eat-8-full", "clean")):
     im = Image.open(turn / f"{src}.png").convert("RGBA")
     save(im, name, 1700, "", (60, 80))
