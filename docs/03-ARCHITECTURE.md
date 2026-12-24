@@ -477,7 +477,7 @@ D1 enforces foreign keys; `DELETE /me` still deletes child rows explicitly in on
 2. Send each person one email, in their language, one recipient per message.
 3. Delete them, as the form promised: `… --command "DELETE FROM notify WHERE device = 'quest'"`.
 
-**Reports about headsets** (`migrations/0011_headsets.sql`) have a table of their own, `headsets (id, created_at, model, ready, json)`, linked to nothing. One arrives when someone finishes the test at `/xr?test` and presses *Send us the report*: which browser and headset it was, what it offered, what was measured and what they answered. `src/lib/headset.ts` builds it up again from the fields it knows, so nothing else that was in the message is kept. To read them: `npx wrangler d1 execute purna --remote --command "SELECT datetime(created_at / 1000, 'unixepoch') AS day, model, ready, json FROM headsets ORDER BY created_at DESC LIMIT 20"`.
+**Reports about headsets** (`migrations/0011_headsets.sql`) have a table of their own, `headsets (id, created_at, model, ready, json)`, linked to nothing. One arrives when someone finishes the test at `/xr?test` and presses *Send us the report*: which browser and headset it was, what it offered, how steadily it ran, how they got on with three lamps and a bell, and what they answered. No measure of their body is in it: a headset also knows how far their eyes are apart, and that stays there. `src/lib/headset.ts` builds it up again from the fields it knows, so nothing else that was in the message is kept. To read them: `npx wrangler d1 execute purna --remote --command "SELECT datetime(created_at / 1000, 'unixepoch') AS day, model, ready, json FROM headsets ORDER BY created_at DESC LIMIT 20"`.
 
 ### 6.4 Validation and limits
 

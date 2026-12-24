@@ -565,7 +565,7 @@ async function deleteNotify(req: Request, env: Env): Promise<Response> {
   return json(204, null);
 }
 
-/** What a test of a headset found out, sent by whoever did it: nothing about them, and nothing that leads back to them. */
+/** What a test of a headset found out, sent by whoever did it: how it went, and nothing that leads back to them. */
 async function postHeadset(req: Request, env: Env): Promise<Response> {
   const ip = callerIp(req);
   if (ip) await enforce(env.NOTIFY_LIMIT, `headset:${ip}`);

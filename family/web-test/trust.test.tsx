@@ -65,6 +65,8 @@ describe("the numbers it gives", () => {
     expect(api).toContain("LINK_DAYS = 7, LINK_DAYS_MAX = 90");
     expect(cleanup).toContain("NOTIFY_KEEP_DAYS = 730");
     expect(kept(/email address/)).toMatch(/two years/);
+    expect(cleanup).toContain("HEADSET_KEEP_DAYS = 730");
+    expect(kept(/test of a headset/)).toMatch(/^Two years/);
     expect(unsent).toContain("OLD = 60 * 86_400_000");
     expect(kept(/without the internet/)).toMatch(/60 days/);
     expect(api).toContain("NOTICED_LISTED_DAYS = 90");

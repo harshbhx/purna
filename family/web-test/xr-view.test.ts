@@ -162,7 +162,7 @@ describe("how steadily a headset draws", () => {
 
 const good: HeadsetReport = {
   schema: "purna.headset.v1", at: "2026-12-24T10:00:00.000Z", browser: "Chrome/142 VR", model: "Quest 3", gpu: "Adreno (TM) 740", mode: "immersive-ar", can: { ar: true, vr: true }, blend: "alpha-blend", features: ["local", "hit-test", "hand-tracking"], second: "",
-  view: { wide: 80, tall: 96, sharp: 20.4, eyes: 2, width: 1680, height: 1760 }, eyes: 63, inputs: [{ way: "tracked-pointer", hand: "right", profiles: ["generic-hand"], joints: true }], surface: 1.4, sound: "running",
+  view: { wide: 80, tall: 96, sharp: 20.4, eyes: 2, width: 1680, height: 1760 }, inputs: [{ way: "tracked-pointer", hand: "right", profiles: ["generic-hand"], joints: true }], surface: 1.4, sound: "running",
   pace: { rate: 72, frames: 4000, middle: 14, slow: 14, longest: 31, late: 0.004, eased: 0 }, lost: { times: 0, seconds: 0 }, read: true,
   reached: [{ at: "middle", seconds: 2, misses: 0, head: 1, by: "a hand" }, { at: "right", seconds: 3, misses: 0, head: -24, by: "a hand" }, { at: "left", seconds: 6, misses: 1, head: 25, by: "a hand" }],
   stand: true, heard: [{ rang: "L", said: "L" }, { rang: "R", said: "R" }], held: false, well: "fine",
@@ -194,10 +194,11 @@ describe("what a test of the headset comes to", () => {
       { ...good, read: false, stand: false, reached: [], heard: [{ rang: "L", said: null }], well: "tired", lost: { times: 9, seconds: 8 }, pace: { ...good.pace, late: 0.5 } }, { ...good, read: null, reached: [], stand: null }];
     for (const { code } of LANGS) for (const r of cases) for (const l of judge(r)) if (l.is !== "skip") expect(XR_TEST[code].lines[l.id][l.is], `${code} ${l.id} ${l.is}`).toBeTruthy();
   });
-  it("writes a report that says what it measured and nothing about anybody", () => {
+  it("writes a report that says what it measured, and nothing of anybody's body", () => {
     const text = reportText(good);
     for (const has of ["Quest 3", "Adreno (TM) 740", "immersive-ar, alpha-blend", "80 by 96 degrees", "rang left, heard left", "surface found after 1.4 s", "4000", "late 0.4%"]) expect(text).toContain(has);
-    expect(text).toContain("No names, no rounds and nothing about anyone's search is in this.");
+    expect(text).toContain("There are no names and no rounds in this: only the headset, and how these two minutes in it went.");
+    expect(text).not.toMatch(/\bmm\b|apart/);                    // a headset knows how far their eyes are apart, and that's nobody's business
     expect(text).not.toMatch(/undefined|NaN|null/);
   });
 });

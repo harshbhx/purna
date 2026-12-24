@@ -88,6 +88,7 @@ export const KEPT: { what: string; where: string; until: string }[] = [
   { what: "A round from glasses nobody linked to a page", where: "The database", until: "30 days have passed" },
   { what: "A therapist’s link", where: "The database keeps its fingerprint, the therapist’s browser the link", until: "It works for a week, a month or three, as the family chose, or until they stop it. Its record goes 30 days after the day it was due to end" },
   { what: "An email address, for “tell me when it’s ready”", where: "The database, linked to nothing else", until: "The one email is sent, or two years have passed" },
+  { what: "A report from the test of a headset, if somebody sent it: what the headset can do, and how two minutes in it went", where: "The database, linked to nothing else", until: "Two years have passed" },
   { what: "A line about something that went wrong on our side, without an IP address, a name or a round", where: "Cloudflare’s log", until: "7 days have passed, at most" },
   { what: "What the database looked like before", where: "Cloudflare’s own history of it", until: "30 days have passed, at most" },
 ];
