@@ -67,6 +67,8 @@ type Cue = "none" | "hint1" | "hint2" | "centre";
 const NONE: ReadonlySet<number> = new Set();
 /** How long "That’s the end of this round" stands before the question (ms): time to read it, and to look up from the table. */
 const ENDED_MS = 2600;
+/** A frame that comes this much later than the last one (s): nobody was here. As in a headset; a slow device isn't that slow. */
+const AWAY_S = 4;
 
 export function Play() {
   const { t: site, lang } = useSite();
@@ -105,6 +107,7 @@ export function Play() {
   // come before the page has redrawn, and a round must end once.
   const settled = useRef(false);
   const hover = useRef<{ id: number; since: number } | null>(null);
+  const seen = useRef(0), away = useRef(false);                  // when somebody could last search, and whether the page is hidden in the middle of a round
   const table = useRef<HTMLDivElement>(null), linesKeys = useRef<LinesKeys | null>(null);
   const { unlock, play, context } = useSounds(), { voice, talking } = useVoice(context, lang);
   const now = () => (performance.now() - t0.current) / 1000;
@@ -207,6 +210,7 @@ export function Play() {
     if (checked) e.setSoundCheck(checked);
     engine.current = e;
     t0.current = performance.now();
+    seen.current = 0;
     started.current = new Date().toISOString();
     touchedAt.current = 0;
     setSession(null);
@@ -317,15 +321,22 @@ export function Play() {
   };
   useEffect(() => {
     if (!playing) return;
-    let raf = 0, last = now();
+    let raf = 0;
+    seen.current = now();
     const step = () => {
-      const t1 = now(), dt = Math.max(0, Math.min(0.1, t1 - last));
-      last = t1;
-      loop.current(t1, dt);
+      const t1 = now(), last = seen.current;
+      seen.current = t1;
+      // Not in a round's first moment, when a slow device may still be setting the table.
+      if (t1 - last > AWAY_S && last > 1) gone.current(last); else loop.current(t1, Math.max(0, Math.min(0.1, t1 - last)));
       raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
+    const hides = () => {
+      if (document.visibilityState === "hidden") { away.current = true; gone.current(now()); away.current = !!engine.current?.paused; }
+      else if (away.current) { away.current = false; if (engine.current?.paused) back.current(); }      // whoever watches along may have pressed Go on
+    };
+    document.addEventListener("visibilitychange", hides);
+    return () => { cancelAnimationFrame(raf); document.removeEventListener("visibilitychange", hides); };
   }, [playing]);
 
   useAwake(playing);
@@ -335,16 +346,35 @@ export function Play() {
     else if (stage !== "intro") document.getElementById(`${stage}-h`)?.focus({ preventScroll: true });
   }, [stage, playing]);
 
+  const sayPaused = () => aloud(t.pausedB, t.h[set.theme], lamps ? t.leave : t.leaveOther);
   function togglePause() {
     const e = engine.current;
     if (!e || stage !== "task" || over) return;
     const f = paused ? e.resume(now()) : e.pause(now());
+    seen.current = now();
     setPaused(f.paused);
     setTheirs(false);
     setCue("none");
-    if (f.paused) aloud(t.pausedB, t.h[set.theme], lamps ? t.leave : t.leaveOther);
+    if (f.paused) sayPaused();
     else { voice().hush(); table.current?.focus(); }
   }
+  /** The page was left in the middle of a round: a call, another tab, the lid closed. Nobody was searching from `at` on, so the
+   *  round waits from then, and nothing counts as missed. If the last one was found just before, it's over. */
+  function leave(at: number) {
+    const e = engine.current;
+    if (!e || stage !== "task" || settled.current || e.paused) return;
+    if (!e.replay().missed.length) { e.tick(at, yawFor(cxRef.current)); endRound(); return; }
+    e.pause(at);
+    hover.current = null;
+    setHeld(null);
+    setPaused(true);
+    setTheirs(false);
+    setCue("none");
+    if (away.current) voice().hush(); else sayPaused();
+  }
+  const gone = useRef(leave), back = useRef(sayPaused);
+  gone.current = leave;
+  back.current = sayPaused;
   useEffect(() => { if (paused) document.getElementById("play-resume")?.focus(); }, [paused]);
 
   // The Back button never loses a round: it closes Settings, pauses, goes from the pause to the first screen, and only from

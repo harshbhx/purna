@@ -36,6 +36,17 @@ async function finish() {
   await act(async () => { vi.advanceTimersByTime(1500); });
 }
 
+/** Frames that come when they're asked for, on a clock that moves by hand. */
+function clock() {
+  let frame: FrameRequestCallback = () => {}, ms = 1000;
+  vi.stubGlobal("requestAnimationFrame", (f: FrameRequestCallback) => { frame = f; return 1; });
+  vi.spyOn(performance, "now").mockImplementation(() => ms);
+  const one = (s: number) => { ms += s * 1000; frame(0); };
+  return { /** Time passes, and somebody is there. */ pass: (s: number) => act(async () => { for (; s > 0; s--) one(Math.min(1, s)); }), /** Nothing at all, and then one frame. */ gone: (s: number) => act(async () => one(s)) };
+}
+const seen = (state: "hidden" | "visible") => act(async () => { Object.defineProperty(document, "visibilityState", { value: state, configurable: true }); document.dispatchEvent(new Event("visibilitychange")); });
+const record = () => (JSON.parse(sessionStorage.getItem("purna.played")!) as SessionJson[])[0];
+
 describe("the first lesson", () => {
   it("shows a gap on either side, in any order, and never puts the whole one where it's hardest to notice", () => {
     for (const side of ["L", "R"] as const) {
@@ -183,12 +194,10 @@ describe("a round in the browser", () => {
     expect([document.getElementById("save"), document.getElementById("play-share")]).toEqual([null, null]);
     expect(document.getElementById("play-again")).toBeTruthy();
     cleanup();
-    let frame: FrameRequestCallback = () => {}, ms = 1000;
-    vi.stubGlobal("requestAnimationFrame", (f: FrameRequestCallback) => { frame = f; return 1; });
-    vi.spyOn(performance, "now").mockImplementation(() => ms);
+    const { pass } = clock();
     await round();
-    ms += 91_000;
-    await act(async () => { frame(0); vi.advanceTimersByTime(3000); });
+    await pass(91);
+    await act(async () => { vi.advanceTimersByTime(3000); });
     await act(async () => { vi.advanceTimersByTime(3000); });
     await click("comfort-fine");
     expect(document.getElementById("save-h")!.textContent).toBe("Keep this round");
@@ -209,16 +218,12 @@ describe("a round in the browser", () => {
   });
 
   it("says that the round is over when its time is up, for long enough to read, and only then asks how it felt", async () => {
-    let frame: FrameRequestCallback = () => {}, ms = 1000;
-    vi.stubGlobal("requestAnimationFrame", (f: FrameRequestCallback) => { frame = f; return 1; });
-    vi.spyOn(performance, "now").mockImplementation(() => ms);
+    const { pass } = clock();
     await round();
     fireEvent.click(within(table()).getAllByRole("button", { name: "Whole" })[0]);
-    ms += 89_000;
-    await act(async () => { frame(0); });
+    await pass(89);
     expect(says()).not.toContain("the end");
-    ms += 2_000;
-    await act(async () => { frame(0); frame(0); });
+    await pass(2);
     expect(says()!.trim()).toBe("That’s the end of this round. Well done.");
     expect(document.getElementById("play-pause")).toBeNull();                          // nothing left to press, and nothing lights
     fireEvent.click(within(table()).getAllByRole("button", { name: "Whole" })[0]);
@@ -228,6 +233,61 @@ describe("a round in the browser", () => {
     await act(async () => { vi.advanceTimersByTime(1000); });
     expect(stage()).toBe("feel");
     expect(JSON.parse(sessionStorage.getItem("purna.played")!)[0].near).toMatchObject({ endedBy: "timeout" });
+  });
+
+  it("waits when nobody was there: a frame that comes minutes later finds it paused, from the moment they left", async () => {
+    const { pass, gone } = clock();
+    await round();
+    fireEvent.click(within(table()).getAllByRole("button", { name: "Whole" })[0]);
+    await pass(8);
+    await gone(3);                                                                    // a slow moment isn't leaving
+    expect(document.getElementById("paused")).toBeNull();
+    await gone(2 * 3600);
+    expect(document.getElementById("paused-h")!.textContent).toBe("Paused");
+    expect([table().dataset.paused, document.activeElement?.id]).toEqual(["true", "play-resume"]);
+    await click("play-resume");
+    await pass(4);
+    expect(stage()).toBe("task");
+    await finish();
+    expect(record()).toMatchObject({ durationS: 15, rest: { pauses: 2, pausedS: 7200 }, near: { endedBy: "finish" } });       // the second pause is Finish's
+    expect(record().near.leftHits + record().near.rightHits).toBe(1);
+  });
+
+  it("waits as soon as another tab or a call hides the page", async () => {
+    const { pass, gone } = clock();
+    await round();
+    await pass(5);
+    await seen("hidden");
+    expect(document.getElementById("paused")).toBeTruthy();
+    await seen("visible");
+    await gone(120);
+    expect(document.getElementById("paused")).toBeTruthy();
+    await click("play-resume");
+    await pass(1);
+    expect(document.getElementById("paused")).toBeNull();
+    await finish();
+    expect(record()).toMatchObject({ durationS: 6, rest: { pauses: 2, pausedS: 120 } });
+    await seen("hidden");                                                              // the question can wait by itself
+    await seen("visible");
+    expect(stage()).toBe("feel");
+  });
+
+  it("is over, not paused, when the last one was found just before they left", async () => {
+    const { pass, gone } = clock();
+    await round();
+    await pass(2);
+    for (const lamp of within(table()).getAllByRole("button", { name: "Whole" })) fireEvent.click(lamp);
+    await gone(600);
+    expect(document.getElementById("paused")).toBeNull();
+    expect(record()).toMatchObject({ durationS: 2, near: { endedBy: "complete", leftHits: 4, rightHits: 4 } });
+    expect(record().rest).toBeUndefined();
+  });
+
+  it("doesn't take a slow start for somebody who left", async () => {
+    const { gone } = clock();
+    await round();
+    await gone(6);
+    expect(document.getElementById("paused")).toBeNull();
   });
 
   it("asks at once when they finish it themselves: they know it's over", async () => {

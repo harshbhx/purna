@@ -124,6 +124,46 @@ describe("PurnaEngine phases", () => {
   });
 });
 
+describe("a round nobody came back to", () => {
+  const twoHours = 7300;
+  it("never lasts longer than its own limit, however late the next frame is", () => {
+    const e = new PurnaEngine({ preset: "easy" }), w = whole(e.items("near"));
+    e.start(10);
+    e.tick(11, 0);
+    e.pinch(11, w[0].id, 0);
+    e.tick(15, 0);
+    // A press before the next frame has come is too late as well: the time was up long ago.
+    expect(e.pinch(15 + twoHours, w[1].id, 0)).toBe("ignored");
+    e.tick(15 + twoHours, 0);
+    expect(e.phase).toBe("replay");
+    const r = e.report(ISO, "s_late");
+    expect([r.near.endedBy, r.durationS, r.near.leftHits + r.near.rightHits]).toEqual(["timeout", 90, 1]);
+  });
+  it("counts the same when the last one was found just before, or when they press Finish on coming back", () => {
+    const all = new PurnaEngine({ preset: "easy" }), w = whole(all.items("near"));
+    all.start(0);
+    w.forEach((it, i) => all.pinch(i + 1, it.id, 0));
+    all.tick(twoHours, 0);
+    const some = new PurnaEngine({ check: "A" });
+    some.start(0);
+    some.finish(twoHours);
+    expect([all.report(ISO, "s_all").near.endedBy, all.report(ISO, "s_all").durationS]).toEqual(["complete", 90]);
+    expect([some.report(ISO, "s_some").near.endedBy, some.report(ISO, "s_some").durationS]).toEqual(["finish", 300]);
+  });
+  it("gives the table its whole time when it was a warm-up that was left", () => {
+    const e = new PurnaEngine({ bisect: true, preset: "easy" });
+    e.start(0);
+    e.tick(1, 0);
+    e.tick(twoHours, 0);
+    expect(e.phase).toBe("near");
+    e.tick(twoHours + 89, 0);
+    expect(e.phase).toBe("near");
+    e.tick(twoHours + 90, 0);
+    expect(e.phase).toBe("replay");
+    expect(e.report(ISO, "s_warm").durationS).toBe(40 + 90);
+  });
+});
+
 describe("session JSON", () => {
   it("matches the purna.session.v1 shape and stays small", () => {
     const e = new PurnaEngine({ preset: "hard", far: true, drift: true, seed: 9 });

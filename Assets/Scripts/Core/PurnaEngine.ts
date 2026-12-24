@@ -30,6 +30,7 @@ import {
   Settings,
   Side,
   Space,
+  clamp,
   withDefaults,
 } from "./PurnaTypes";
 import { LENS_VERSION, SESSION_SCHEMA, SessionJson, summarySentence } from "./Report";
@@ -73,12 +74,21 @@ interface FieldState {
   items: Item[];
   lit: number[]; // ids of lit whole ones, in order
   touched: { [id: number]: boolean }; // broken ones already pinched
+  again: number; // presses on ones already pressed, up to MAX_AGAIN
   events: PinchEvent[];
   endedBy: EndedBy | null;
 }
 
 /** Yaw samples are kept at most this often. */
 export const YAW_SAMPLE_S = 0.1;
+/** The most a record holds, so that Purna Family never turns a round away (family/src/lib/validate.ts). Searching gets nobody near
+ *  them: a key that's held down does, and a round that waited for days. */
+const MAX_AGAIN = 400;
+const MAX_COUNT = 1000;
+const DAY_S = 86400;
+
+/** A turn as the record keeps it: half a circle either way at most, and straight ahead when nobody knows. */
+const heading = (yawDeg: number) => (isFinite(yawDeg) ? clamp(yawDeg, -180, 180) : 0);
 
 /** Stamps the hand on a pinch when the caller knows it. */
 function withHand(ev: PinchEvent, hand?: Hand): PinchEvent {
@@ -154,7 +164,7 @@ export class PurnaEngine {
   }
 
   private makeField(field: Field, items: Item[]): FieldState {
-    return { field, items, lit: [], touched: {}, events: [], endedBy: null };
+    return { field, items, lit: [], touched: {}, again: 0, events: [], endedBy: null };
   }
 
   get phase(): Phase {
@@ -307,7 +317,9 @@ export class PurnaEngine {
   }
 
   private endTask(t: number, endedBy: EndedBy): void {
-    const p = this._phase;
+    const p = this._phase as TaskPhase;
+    // The frame that brings this can come late, by hours if the page was left. What's past the limit was never part of the round.
+    this.sessionStartT += Math.max(0, t - this.taskStartT - this.limitFor(p));
     if (p === "near" || p === "far") this.fields[p].endedBy = endedBy;
     if (this.taskIndex + 1 < this.tasks.length) {
       this.enterTask(this.taskIndex + 1, t);
@@ -342,8 +354,8 @@ export class PurnaEngine {
     this.lastT = t;
     if (!this.isTask(p)) return this.frame(false, "none");
     if (t - this.lastYawSampleT >= YAW_SAMPLE_S && isFinite(yawDeg)) {
-      this.yawSamples.push({ t, yaw: yawDeg });
-      if (p === "near") this.tableYaw.push({ yaw: yawDeg });
+      this.yawSamples.push({ t, yaw: heading(yawDeg) });
+      if (p === "near") this.tableYaw.push({ yaw: heading(yawDeg) });
       this.lastYawSampleT = t;
     }
     if (this.handGoneAt !== null) return this.frame(false, "none");
@@ -432,6 +444,7 @@ export class PurnaEngine {
     const p = this._phase;
     if (this.pausedAt !== null) return "ignored";
     this.hand(t, true);                                  // however it was pressed, there's a way
+    if (this.isTask(p) && t - this.taskStartT > this.limitFor(p)) return "ignored";      // the time was up, and no frame has come to say so
     if (p === "drift") {
       const plan = this.driftPlan;
       const w = plan ? flickerAt(plan, itemId, t - this.taskStartT) : null;
@@ -449,12 +462,12 @@ export class PurnaEngine {
     for (const it of st.items) if (it.id === itemId) item = it;
     if (!item) return "ignored";
     const tt = t - this.taskStartT;
-    const yaw = isFinite(yawDeg) ? yawDeg : 0;
+    const yaw = heading(yawDeg);
+    if (st.lit.indexOf(item.id) >= 0 || st.touched[item.id]) {
+      if (st.again++ < MAX_AGAIN) st.events.push(withHand({ t: tt, id: item.id, r: "revisit", yaw }, hand));
+      return "revisit";
+    }
     if (item.kind === "whole") {
-      if (st.lit.indexOf(item.id) >= 0) {
-        st.events.push(withHand({ t: tt, id: item.id, r: "revisit", yaw }, hand));
-        return "revisit";
-      }
       st.lit.push(item.id);
       const ev: PinchEvent = withHand({ t: tt, id: item.id, r: "lit", yaw }, hand);
       // Found after a hint in this stuck spell, or on the person's own: kept apart, so the two can be compared.
@@ -462,10 +475,6 @@ export class PurnaEngine {
       st.events.push(ev);
       this.cues.onLit(t, item.side);
       return "lit";
-    }
-    if (st.touched[item.id]) {
-      st.events.push(withHand({ t: tt, id: item.id, r: "revisit", yaw }, hand));
-      return "revisit";
     }
     st.touched[item.id] = true;
     const ev: PinchEvent = withHand({ t: tt, id: item.id, r: "chipped", yaw }, hand);
@@ -520,7 +529,7 @@ export class PurnaEngine {
       },
       near: this.result("near"),
       far: s.far ? this.result("far") : null,
-      drift: s.drift ? { flickers: this.driftPlan ? this.driftPlan.flickers.length : 0, hits: this.driftHits, misses: this.driftMisses } : null,
+      drift: s.drift ? { flickers: this.driftPlan ? this.driftPlan.flickers.length : 0, hits: this.driftHits, misses: Math.min(this.driftMisses, MAX_COUNT) } : null,
       head: this.head(),
       cues: {
         hint1: this.cues.hint1Count, hint2: this.cues.hint2Count, beamEnd: this.cues.beamLevel,
@@ -531,9 +540,9 @@ export class PurnaEngine {
     if (s.check) json.settings.check = s.check;
     json.cues.firstHintS = this.firstHintNearS;
     if (s.alertTone) json.cues.centreTones = this.cues.centreToneCount;
-    if (s.bisect) json.bisection = bisectResult(this.lines, this.corrections);
-    if (this.pauses > 0) json.rest = { pauses: this.pauses, pausedS: Math.round(this.pausedTotal * 10) / 10 };
-    if (this.handAsked > 0) json.hand = { asked: this.handAsked, waitedS: Math.round(this.handWaited * 10) / 10 };
+    if (s.bisect) json.bisection = bisectResult(this.lines, Math.min(this.corrections, MAX_COUNT));
+    if (this.pauses > 0) json.rest = { pauses: Math.min(this.pauses, MAX_COUNT), pausedS: Math.min(Math.round(this.pausedTotal * 10) / 10, DAY_S) };
+    if (this.handAsked > 0) json.hand = { asked: Math.min(this.handAsked, 100), waitedS: Math.min(Math.round(this.handWaited * 10) / 10, DAY_S) };
     if (this.comfortValue) json.comfort = this.comfortValue;
     if (this.soundCheckValue) json.soundCheck = this.soundCheckValue;
     json.summary = summarySentence(json);

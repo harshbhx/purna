@@ -36,7 +36,7 @@ Every result also says: "Practice result, not a diagnosis."
 |---|---|
 | **Line halving** | Where the middles of five lines were marked, on average, for example "Middles marked 18% to the right". 0% is the true middle |
 | **Possible slips** | Broken ones touched within a second of, and right next to, the last one found. Probably a slip of the hand, so they're marked with a ?. They still count |
-| **Pauses** | How many, and for how long. Paused time isn't part of the round |
+| **Pauses** | How many, and for how long. Paused time isn't part of the round. A round also waits by itself when the page is left, for a call or another tab |
 | **Hand out of sight** | Only in a headset or on glasses, and only when it happened: how often it couldn't see a hand and asked for one, and how long the round waited. No hint comes meanwhile and no time runs out, so nothing counts as missed because of it |
 | **Felt** | What was tapped at the end: Fine, Tired or Dizzy. A tired or dizzy round is expected to be lower |
 
