@@ -146,8 +146,10 @@ describe("After the very first round", () => {
     await waitFor(() => expect(document.querySelector("[data-step=share]")!.hasAttribute("data-done")).toBe(true));
     fireEvent.click(document.querySelector("[data-step=print] a")!);
     expect(document.getElementById("steps")!.textContent).toContain("3 of 5 done");
+    screen.getByRole("button", { name: "Put this list away" }).focus();
     fireEvent.click(screen.getByRole("button", { name: "Put this list away" }));
     expect(document.getElementById("steps")).toBeNull();
+    await waitFor(() => expect(document.activeElement!.id).toBe("tab-h"));
     unmount();
     render(<Family />);
     await opened();

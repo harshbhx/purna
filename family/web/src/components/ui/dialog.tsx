@@ -1,13 +1,13 @@
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import * as React from "react";
+import { handOn, nowhere } from "@/lib/hand-on";
 import { cn } from "@/lib/utils";
 
 export const Dialog = DialogPrimitive.Root;
 export const DialogTrigger = DialogPrimitive.Trigger;
 export const DialogClose = DialogPrimitive.Close;
 
-const nowhere = () => !document.activeElement || document.activeElement === document.body;
 /** Closing gives the focus back. Radix gives it to the button the dialog belongs to (DialogTrigger). One that's opened from anywhere else has
  *  no such button, and left nothing with the focus: the next Tab began at the top of the page, and a screen reader too. So whatever had it
  *  when the dialog came gets it back, or, when that has gone meanwhile, the page itself. */
@@ -17,7 +17,7 @@ function useGiveBack() {
     remember: () => { had.current = document.activeElement; },
     giveBack: (e: Event) => {
       if (e.defaultPrevented) return;
-      for (const to of nowhere() && had.current !== document.body ? [had.current, document.getElementById("main")] : []) { (to as HTMLElement | null)?.focus({ preventScroll: true }); if (!nowhere()) break; }
+      if (had.current !== document.body) handOn(had.current, "main");
       if (!nowhere()) e.preventDefault();                          // it's there, or somewhere new that the page chose
     },
   };

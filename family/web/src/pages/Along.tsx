@@ -12,6 +12,7 @@ import { mayFinish, roomOf, spaced } from "@/lib/along";
 import { ALONG, type AlongText } from "@/lib/along-text";
 import { NOTHING, searched, unlooked, Watching, wholeOnes, type LineIs, type Seen } from "@/lib/along-watch";
 import { flowerFrom } from "@/lib/flower";
+import { handOn } from "@/lib/hand-on";
 import { STRINGS } from "@/lib/i18n";
 import type { Lang } from "@/lib/lang";
 import { PLAY } from "@/lib/play-text";
@@ -96,6 +97,9 @@ function Watched({ seen, room, t, lang, over, onAsk, onAgain }: { seen: Seen; ro
   const came = outcome(seen, lang), flower = over || now === "flower" || now === "rest";
   const where = done ? came.words : u.left && u.right ? t.unlooked.both : u.left ? t.unlooked.left : u.right ? t.unlooked.right : t.unlooked.none;
   const state = line === "live" ? t.now[now] : t.is[line];
+  // Pause and Carry on take each other's place, once the round has heard it. Whoever pressed one goes on from the other.
+  const press = useRef<HTMLDivElement>(null), pressed = useRef(false), ask = (a: "pause" | "go" | "finish") => { pressed.current = true; onAsk(a); };
+  useEffect(() => { if (pressed.current) handOn(press.current?.querySelector("button")); pressed.current = false; }, [now]);
   return (
     <div lang={lang} data-line={line} data-now={now} className="along on-night flex min-h-dvh flex-col">
       <header className="along-bar wrap flex h-[64px] shrink-0 items-center justify-between gap-4 md:h-[84px]">
@@ -128,13 +132,13 @@ function Watched({ seen, room, t, lang, over, onAsk, onAgain }: { seen: Seen; ro
           {done && !over && <p id="along-well" className="m-0 mt-4 max-w-[40ch] text-[18px] leading-normal text-night-muted sideways:mt-1.5 sideways:text-[14.5px] sideways:leading-snug">{t.well}</p>}
           {/* A round is only finished from its pause: a phone in the hand is pressed by accident, and pausing costs nobody anything.
               A check isn't finished from here at all. The room and the page that plays hold to both (mayFinish). */}
-          <div className="along-press">
+          <div ref={press} className="along-press">
             {over ? <Button id="along-another" size="xl" variant="flame" onClick={onAgain}>{t.another}</Button> : !searching || line !== "live" ? null : now === "paused" ? (
               <>
-                <Button id="along-go" size="xl" variant="flame" onClick={() => onAsk("go")}><PlayIcon className="!size-5" />{p.on}</Button>
-                {mayFinish(now, table.check) && <Button id="along-finish" size="xl" variant="night" onClick={() => onAsk("finish")}>{p.end}</Button>}
+                <Button id="along-go" size="xl" variant="flame" onClick={() => ask("go")}><PlayIcon className="!size-5" />{p.on}</Button>
+                {mayFinish(now, table.check) && <Button id="along-finish" size="xl" variant="night" onClick={() => ask("finish")}>{p.end}</Button>}
               </>
-            ) : <Button id="along-pause" size="xl" variant="flame" onClick={() => onAsk("pause")}><Pause className="!size-5" />{p.pause}</Button>}
+            ) : <Button id="along-pause" size="xl" variant="flame" onClick={() => ask("pause")}><Pause className="!size-5" />{p.pause}</Button>}
           </div>
           {!done && <Key t={t} />}
         </div>
