@@ -128,6 +128,9 @@ export function foundBeforeHint(s: SessionJson): { found: number; total: number;
   const n = s.near;
   const first = s.cues.firstHintS;
   if (first === undefined && s.cues.hint1 + s.cues.hint2 > 0) return null;   // an older session: when the hint came wasn't recorded
+  // The first find after a hint is marked as one, so whatever was found before that came before any hint. When the hint came is only
+  // kept to a tenth of a second, too coarse for somebody who presses just as the bell rings: it's for rounds from before finds were marked.
+  const marked = !!n.cuedFinds;
   const until = typeof first === "number" ? first : Infinity;
   let total = 0;
   const onSide: { [id: number]: boolean } = {};
@@ -138,7 +141,11 @@ export function foundBeforeHint(s: SessionJson): { found: number; total: number;
     }
   }
   let found = 0;
-  for (const e of n.events) if (e.r === "lit" && onSide[e.id] && e.t < until) found++;
+  for (const e of n.events) {
+    if (e.r !== "lit") continue;
+    if (marked ? e.cued === true : e.t >= until) break;
+    if (onSide[e.id]) found++;
+  }
   return { found, total, side };
 }
 
