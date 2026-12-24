@@ -171,6 +171,23 @@ describe("a weak line", () => {
       await end;
     }
   });
+
+  it("says that everything is deleted when it is, though the first answer got lost", async () => {
+    setKey("k".repeat(43));
+    pages.set(getKey()!, { name: "Asha", rounds: [], notes: [] });
+    render(<Family />);
+    await opened("Asha");
+    await press(tabLink("Family"));
+    await press(screen.getByRole("button", { name: "Delete everything" }));
+    fireEvent.change(screen.getByLabelText("Type “Asha” to confirm"), { target: { value: "asha" } });
+    lose = /DELETE \/me$/;
+    const go = document.querySelector<HTMLElement>("#delete-panel button[type=submit]")!;
+    await press(go);
+    expect((await screen.findByRole("alert")).textContent).toMatch(/^Couldn't reach Purna/);
+    await press(go);
+    expect((await waitFor(() => id("flash")!)).textContent).toMatch(/^Everything is deleted\./);
+    expect(getKey()).toBeNull();
+  });
 });
 
 describe("a therapist's page that has been open for a while", () => {

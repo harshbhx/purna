@@ -1,6 +1,6 @@
 // The family: who else can see this page, a reminder in their own calendar, everything as a file, and the way out.
 import { CalendarPlus, Download, FileUp, LogOut, Plus, QrCode, Share, Trash2 } from "lucide-react";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { LanguageMenu } from "@/components/site/language-menu";
 import { useSite } from "@/components/site/site";
 import { Alert } from "@/components/ui/alert";
@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { api, parseImport } from "@/lib/api";
+import { api, ApiError, parseImport } from "@/lib/api";
 import { makeReminder } from "@/lib/calendar";
 import { fmtDate } from "@/lib/format";
 import type { Step } from "@/lib/here";
@@ -233,10 +233,16 @@ function ImportRound() {
 
 function DeleteAll({ onDeleted }: { onDeleted: () => void }) {
   const t = useT(), { me, familyKey, own } = useApp(), [open, setOpen] = useState(false);
-  const [confirm, setConfirm] = useState(""), [msg, setMsg] = useState<Msg>(null);
+  const [confirm, setConfirm] = useState(""), [msg, setMsg] = useState<Msg>(null), sent = useRef(false);   // sent once, and no answer came
   async function go(e: FormEvent) {
     e.preventDefault();
-    try { await api("/me", { method: "DELETE", body: { confirm }, auth: familyKey }); onDeleted(); } catch (x) { setMsg({ kind: "danger", text: (x as Error).message }); }
+    try { await api("/me", { method: "DELETE", body: { confirm }, auth: familyKey }); onDeleted(); } catch (x) {
+      const { status } = x instanceof ApiError ? x : { status: 0 };
+      // Nobody knows this key any more: so the first time it did arrive, and only the answer got lost.
+      if (sent.current && status === 401) { onDeleted(); return; }
+      sent.current ||= status === 0 || status >= 500;
+      setMsg({ kind: "danger", text: (x as Error).message });
+    }
   }
   return (
     <Popup open={open} setOpen={setOpen} button={<Button size="lg" variant="destructive-outline"><Trash2 />{t.deleteAll}</Button>} title={t.deleteTitle} help={own ? t.own.deleteHelp : t.deleteHelp} onOpen={() => { setMsg(null); setConfirm(""); }}>
