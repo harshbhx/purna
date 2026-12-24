@@ -21,7 +21,7 @@ export const family: Dict = {
   felt: (c) => (c === "fine" ? "Sentiu-se bem" : c === "tired" ? "Sentiu cansaço" : "Sentiu tontura"),
   measures: { sides: "Esquerda e direita", chipped: "Coisas quebradas que tocou", order: "Ordem da busca", head: "Virou para olhar" },
   notDiagnosis: "É o resultado de uma prática, não um diagnóstico. Compartilhe com o seu terapeuta.",
-  replayAria: (lit, mL, mR, cL, cR) => `A mesa vista de cima. Encontrou ${lit}, e os números dizem em que ordem. Sem encontrar: ${mL} à esquerda, ${mR} à direita. Coisas quebradas que tocou: ${cL} com a falha à esquerda, ${cR} com a falha à direita.`,
+  replayAria: (lit, mL, mR, cL, cR) => `A mesa vista de cima. Encontrou ${lit}, e os números dizem em que ordem. Sem encontrar: ${mL} à esquerda, ${mR} à direita. Coisas quebradas que tocou: ${cL} com o pedaço faltando à esquerda, ${cR} com o pedaço faltando à direita.`,
   replayLeft: "← Esquerda", replayRight: "Direita →", replaySeat: "a pessoa senta aqui",
   attentionAria: (leftPct) => ` A luz quente sobre a mesa mostra para onde a cabeça estava virada: ${leftPct}% do tempo, para a metade esquerda.`,
   noSessions: "Ainda não há rodadas",
@@ -138,7 +138,7 @@ export const family: Dict = {
     notesH: "Recados do terapeuta", notesNone: "Quando o terapeuta escrever um recado no seu link, ele aparece aqui.",
     askH: "Boas perguntas para a próxima consulta", askB: "Marque as que você quer fazer e copie.",
     ask: [
-      "É negligência, um problema no campo visual ou os dois?",
+      "É negligência espacial (heminegligência), um problema no campo visual ou os dois?",
       "De que lado é melhor colocar as coisas, e quando?",
       "Com que frequência devemos praticar, e por quanto tempo?",
       "É seguro andar, cozinhar ou tomar os remédios sem ninguém por perto?",
@@ -184,7 +184,7 @@ const times = (n: number) => (n === 1 ? "uma vez" : n === 2 ? "duas vezes" : `${
 export const grammar: Grammar = {
   preset: { easy: "Fácil", standard: "Normal", hard: "Difícil", dense: "Denso", challenge: "Desafio" },
   lines: (s, right) => {
-    const n = s.near, deg = turnOf(s, right), where = right ? "direita" : "esquerda", gap = (k: number, at: string) => (k ? [`${k} com a falha à ${at}`] : []);
+    const n = s.near, deg = turnOf(s, right), where = right ? "direita" : "esquerda", gap = (k: number, at: string) => (k ? [`${k} com o pedaço faltando à ${at}`] : []);
     const broken = [...gap(n.fpChipLeft, "esquerda"), ...gap(n.fpChipRight, "direita")];
     const crossed = n.crossings ? `Cruzou o próprio caminho ${times(n.crossings)}` : "", back = n.revisits ? `${crossed ? "voltou" : "Voltou"} a ${n.revisits} que já tinha encontrado` : "";
     return [
@@ -198,7 +198,7 @@ export const grammar: Grammar = {
     const n = s.near, m = family.measures, chips = n.fpChipLeft + n.fpChipRight, where = right ? "direita" : "esquerda";
     return [
       { label: m.sides, value: `Esquerda ${n.leftHits}/${n.leftTotal}, direita ${n.rightHits}/${n.rightTotal}` },
-      { label: m.chipped, value: chips === 0 ? "Nenhuma" : `Falha à esquerda: ${n.fpChipLeft}, falha à direita: ${n.fpChipRight}` },
+      { label: m.chipped, value: chips === 0 ? "Nenhuma" : `Pedaço faltando à esquerda: ${n.fpChipLeft}, à direita: ${n.fpChipRight}` },
       { label: m.order, value: n.bestR === null ? "Poucas demais para saber" : `Ordem ${n.bestR.toFixed(2)}, ${n.crossings} ${plural(n.crossings, "cruzamento", "cruzamentos")}, ${n.revisits} ${plural(n.revisits, "repetida", "repetidas")}` },
       { label: m.head, value: turnOf(s, right) > 0 ? `Até ${turnOf(s, right)}° para a ${where}` : `Não virou para a ${where}` },
     ];
@@ -215,9 +215,9 @@ export const grammar: Grammar = {
 export const play: PlayText = {
   table: "A mesa. Com as setas esquerda e direita você olha em volta, com as de cima e de baixo escolhe uma lamparina, Enter acende e P pausa.",
   whole: "Inteiro", done: "Encontrado", broken: (s) => `Falta um pedaço à ${side(s, "esquerda", "direita")}`,
-  h: { lamps: "Encontre as lamparinas inteiras.", flowers: "Encontre as margaridas inteiras.", cups: "Encontre as xícaras inteiras.", apples: "Encontre as maçãs inteiras.", biscuits: "Encontre os biscoitos inteiros." },
+  h: { lamps: "Encontre as lamparinas inteiras.", flowers: "Encontre as margaridas inteiras.", cups: "Encontre as xícaras inteiras.", apples: "Encontre as maçãs inteiras.", biscuits: "Encontre as bolachas inteiras." },
   lede: "Acenda todas as lamparinas inteiras e deixe as quebradas. Olhe dos dois lados da mesa.", ledeOther: "Toque em tudo que está inteiro e deixe o resto. Olhe dos dois lados da mesa.",
-  onTable: "Na mesa", sideH: "Que lado escapa?", sideB: "Não sabe? Deixe em Esquerda.", left: "Esquerda", right: "Direita",
+  onTable: "Na mesa", sideH: "Que lado passa despercebido?", sideB: "Não sabe? Deixe em Esquerda.", left: "Esquerda", right: "Direita",
   start: "Começar", starting: "Preparando a mesa…", sound: (s) => `Ligue o som, se puder. Se você travar, um sino toca do lado ${side(s, "esquerdo", "direito")}.`,
   care: "Vai praticar depois de um AVC? Peça para alguém ficar com você.", careLink: "Leia isto antes (em inglês)", settings: "Ajustes",
   chosen: (level, s) => `Seu terapeuta escolheu esta rodada: nível ${level.toLowerCase()}, com uma dica depois de ${s} segundos.`, usual: "Fazer a rodada de sempre",
@@ -236,9 +236,9 @@ export const play: PlayText = {
     first: "Acenda todas as lamparinas inteiras. Vire a cabeça para olhar em volta.", firstOther: "Toque em tudo que está inteiro. Vire a cabeça para olhar em volta.",
   },
   feelH: "Como você se sentiu?", fine: "Bem", tired: "Com cansaço", dizzy: "Com tontura",
-  fineB: "Que bom.", tiredB: "Obrigado por contar. Agora descanse. A próxima rodada continua no mesmo nível.",
-  dizzyB: "Pare por hoje, e sente-se ou deite-se até passar. Se começar de repente, for forte ou vier com fraqueza, dormência, dificuldade para falar ou rosto caído, ligue agora para o número de emergência da sua região. Podem ser sinais de AVC.",
-  result: (l, lt, r, rt) => `Você encontrou ${l} de ${lt} à esquerda e ${r} de ${rt} à direita.`, all: "Você encontrou tudo, dos dois lados.", none: "Obrigado por praticar.",
+  fineB: "Que bom.", tiredB: "Que bom que você avisou. Agora descanse. A próxima rodada continua no mesmo nível.",
+  dizzyB: "Pare por hoje, e sente-se ou deite-se até passar. Se a tontura veio de repente, está forte ou vem com fraqueza, dormência, boca torta ou dificuldade para falar, ligue agora para o número de emergência da sua região. Podem ser sinais de um AVC, ou derrame.",
+  result: (l, lt, r, rt) => `Você encontrou ${l} de ${lt} à esquerda e ${r} de ${rt} à direita.`, all: "Você encontrou tudo, dos dois lados.", none: "Que bom que você praticou.",
   petals: "Uma pétala para cada coisa encontrada.", dashed: "As tracejadas ainda esperam.",
   hear: "Leia para mim", hush: "Parar a leitura", aloud: "Ler em voz alta", heard: (s, n, of) => `À ${side(s, "esquerda", "direita")}, ${n} de ${of}.`, well: "Muito bem.",
   see: "Ver como foi", simple: (n, all) => (n === 0 ? "Obrigado por praticar hoje." : all ? `Você encontrou tudo, ${n} de ${n}. Muito bem.` : `Você encontrou ${n} hoje. Muito bem.`),
@@ -279,7 +279,7 @@ export const along: AlongText = {
   found: (n, of) => `${n} de ${of}`,
   unlooked: { left: "A ponta esquerda ainda não foi olhada.", right: "A ponta direita ainda não foi olhada.", both: "Nenhuma das duas pontas foi olhada ainda.", none: "A mesa inteira já foi olhada." },
   bell: (s) => (s === "C" ? "O sino tocou, bem à frente." : `O sino tocou, à ${side(s, "esquerda", "direita")}.`), light: (s) => `Uma luz acendeu, à ${side(s, "esquerda", "direita")}.`, broken: "Um objeto quebrado foi tocado.",
-  bright: "Claro: o que está à frente agora", dark: "Escuro: ainda não foi olhado", ring: "Anel: ainda por encontrar",
+  bright: "Claro: o que está à frente agora", dark: "Escuro: ainda não foi olhado", ring: "Círculo: ainda por encontrar",
   check: "Esta rodada serve para medir e não tem sino. Deixe a pessoa terminar sem ajuda.",
   well: "A pessoa parece bem? Muita gente não diz quando se sente mal. Se estiver pálida ou suando, ou esfregando os olhos ou o pescoço, parem por hoje.",
 };
@@ -292,20 +292,20 @@ export const xr: XrText = {
   awayH: "Purna para headsets", awayB: "Abra esta página no navegador do seu headset: purna.byharsh.cv/xr. Não há nada para instalar.", screen: "Jogar nesta tela", devices: "Quais headsets, e quando?", send: "Enviar para um Meta Quest",
   testing: "Ainda estamos testando esta versão. Ela funciona em headsets simulados, e falta o primeiro teste em um de verdade.",
   closed: "O headset fechou antes de a rodada começar. Toque em Começar para tentar de novo.", cut: "Essa checagem ficou pela metade, então não conta. Toque em Começar para tentar de novo.", failed: "O headset não abriu. Confira se esta página está aberta no navegador do próprio headset e tente de novo.", refused: "O headset pediu permissão e não recebeu. Toque em Começar de novo e escolha Permitir.", tryRoom: "Começar na sala virtual", viewer: "Começar em um visor de papelão",
-  set: "Onde está a sua mesa?", setPinch: "Olhe para ela e pince.", setPull: "Olhe para ela e aperte o gatilho.", setOutline: "Pince quando o contorno estiver sobre ela.", setOutlinePull: "Aperte o gatilho quando o contorno estiver sobre ela.",
+  set: "Onde está a sua mesa?", setPinch: "Olhe para ela e pince: junte o polegar e o indicador.", setPull: "Olhe para ela e aperte o gatilho.", setOutline: "Pince quando o contorno estiver sobre ela.", setOutlinePull: "Aperte o gatilho quando o contorno estiver sobre ela.",
   setHold: "Olhe para ela sem se mexer.", setRaise: "Levante a mão e pince. Ou olhe para ela sem se mexer.", startHold: "Olhe para “Começar” sem se mexer.", startRaise: "Levante a mão e pince “Começar”. Ou olhe para ele sem se mexer.",
   choose: "O que vai à mesa hoje?", theirs: "Seu terapeuta escolheu esta rodada.", go: "Começar", miss: "Lado que escapa",
-  whole: "Encontre os inteiros.", broken: "Deixe os quebrados.", ok: "Entendi",
+  whole: "Encontre as inteiras.", broken: "Deixe as quebradas.", ok: "Entendi",
   tryPinch: "Experimente: pince o que está inteiro.", tryPull: "Experimente: aponte para o que está inteiro e aperte o gatilho.", tryHold: "Experimente: olhe para o que está inteiro sem se mexer.",
-  pinch: "Pince cada uma. Deixe as quebradas.", pinchOther: "Pince cada um. Deixe os quebrados.",
-  pull: "Aponte para cada uma e aperte o gatilho.", pullOther: "Aponte para cada um e aperte o gatilho.",
-  hold: "Olhe para cada uma sem se mexer.", holdOther: "Olhe para cada um sem se mexer.", end: "Terminar",
+  pinch: "Pince cada uma. Deixe as quebradas.", pinchOther: "Pince cada uma. Deixe as quebradas.",
+  pull: "Aponte para cada uma e aperte o gatilho.", pullOther: "Aponte para cada uma e aperte o gatilho.",
+  hold: "Olhe para cada uma sem se mexer.", holdOther: "Olhe para cada uma sem se mexer.", end: "Terminar",
   good: "Bem", stop: "Tire o headset e encoste-se.", stopB: "Primeiro, descanse.", rise: "Fique na cadeira por dois minutos.", riseB: "Depois, levante-se devagar.",
-  enough: "Pronto", thanks: "Obrigado por contar. Agora descanse.", rest: "Já são dez minutos. Hora de descansar.", raise: "Levante a mão para que o headset a veja.",
+  enough: "Pronto", thanks: "Que bom que você avisou. Agora descanse.", rest: "Já são dez minutos. Hora de descansar.", raise: "Levante a mão para que o headset a veja.",
   phone: {
     tryPinch: "Experimente: toque no que está inteiro.",
     start: "Começar com a câmera", opening: "Abrindo a câmera…", testing: "Ainda estamos testando esta versão. Ela funciona em um simulador, e falta o primeiro teste em um celular de verdade.",
-    setPinch: "Aponte o celular para ela e toque.", pinch: "Toque em cada uma. Deixe as quebradas.", pinchOther: "Toque em cada um. Deixe os quebrados.",
+    setPinch: "Aponte o celular para ela e toque.", pinch: "Toque em cada uma. Deixe as quebradas.", pinchOther: "Toque em cada uma. Deixe as quebradas.",
     stop: "Deixe o celular de lado e encoste-se.",
     closed: "A câmera fechou antes de a rodada começar. Toque em Começar para tentar de novo.", failed: "A câmera não abriu. Confira se esta página tem permissão para usá-la e tente de novo.", refused: "A câmera não foi permitida. Toque em Começar de novo e escolha Permitir.",
   },
@@ -320,7 +320,7 @@ export const xrTest: XrTestText = {
   },
   link: "Testar primeiro este headset", linkB: "Leva dois minutos, e nada é enviado.",
   h: "Teste este headset.", lede: "Dois minutos, cinco passos curtos. O teste confere o que uma rodada precisa: palavras que dão para ler, apertar, as duas pontas da mesa, som do lado certo e uma imagem estável.", start: "Começar o teste", usual: "Jogar uma rodada em vez disso",
-  readyH: "O Purna funciona neste headset.", soH: "A Purna funciona aqui, com algumas coisas a saber.", notH: "Ainda não está pronto neste headset.",
+  readyH: "O Purna funciona neste headset.", soH: "O Purna funciona aqui, com algumas coisas a saber.", notH: "Ainda não está pronto neste headset.",
   lines: {
     opened: { yes: "Ele abre.", so: "Ele abre, deixando alguns extras de fora." },
     read: { yes: "Dá para ler as palavras.", no: "Não dá para ler bem as palavras. Limpe as lentes, suba ou desça um pouco o headset e teste de novo." },
