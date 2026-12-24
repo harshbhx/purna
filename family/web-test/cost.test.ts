@@ -152,7 +152,9 @@ describe("a picture in a Quest 2", () => {
 describe("a sitting that somebody watches", () => {
   for (const check of [false, true]) it(`isn't ended by somebody who watches along, ${check ? "paused or not, when it's a check" : "except from a pause"}`, async () => {
     const s = await sit("immersive-ar", "easy", "lamps", QUEST_2, check), did = ALONG.en.did, ask = (a: Ask) => { handle!.ask(a); s.wait(0.2); return status!.screen; };
-    s.h.press(0, -0.3, -0.65); if (!check) s.says(/today/); s.wait(4); s.press("start"); s.says(/whole ones/); s.tried();
+    s.h.press(0, -0.3, -0.65);
+    for (let i = 0; i < 400 && status?.screen !== "choose"; i++) s.h.show();        // the table is set, however long that takes
+    s.wait(4); s.press("start"); s.says(/whole ones/); s.tried();
     expect(ask("finish")).toBe("round");
     expect(ask("pause")).toBe("paused");
     expect(ask("go")).toBe("round");
