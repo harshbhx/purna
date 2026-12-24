@@ -12,54 +12,40 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  look:
-    name: Which images have what
+  bench:
+    name: A phone on a bench
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 75
     steps:
-      - name: What the machine is
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: family/.node-version
+          cache: npm
+          cache-dependency-path: family/package-lock.json
+      - name: Start everything in the background
+        env:
+          IMAGE: ${{ vars.ANDROID_IMAGE }}
         run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm; ls -l /dev/kvm; nproc; free -g | head -2; df -h / | tail -1
-          echo "$ANDROID_HOME"; ls "$ANDROID_HOME"; ls "$ANDROID_HOME/cmdline-tools"
-      - name: Images there are
-        run: |
-          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
-          sdkmanager --list 2>/dev/null > list.txt || true
-          grep -E "system-images;android-(3[3-9]|[4-9])" list.txt | grep -E "x86" | cut -c1-140
-          grep -E "^ *emulator" list.txt
-          sdkmanager --install emulator platform-tools > /dev/null 2>&1
-          "$ANDROID_HOME/emulator/emulator" -version | head -3
-          ls "$ANDROID_HOME/emulator/resources" "$ANDROID_HOME/emulator/resources/macros" 2>/dev/null | head -80
-      - name: Chromium that Google builds for Android
-        run: |
-          curl -s 'https://storage.googleapis.com/storage/v1/b/chromium-browser-snapshots/o?delimiter=/&fields=prefixes' | head -40
-          for p in Android AndroidDesktop_x64 AndroidDesktop_arm64 Android_Arm64; do echo "$p: $(curl -s "https://storage.googleapis.com/chromium-browser-snapshots/$p%2FLAST_CHANGE" | head -c 200)"; done
-      - name: ARCore for the emulator
-        run: |
-          curl -s 'https://api.github.com/repos/google-ar/arcore-android-sdk/releases?per_page=3' | jq -r '.[] | .tag_name, .published_at, (.assets[] | "  \(.name) \(.size) \(.browser_download_url)")'
-          url=$(curl -s 'https://api.github.com/repos/google-ar/arcore-android-sdk/releases?per_page=5' | jq -r '[.[].assets[] | select(.name | test("x86_for_emulator")) | .browser_download_url][0]')
-          curl -sL -o arcore.apk "$url"; ls -l arcore.apk; unzip -l arcore.apk | grep -E "lib/" | head -40
-          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1); "$bt/aapt" dump badging arcore.apk | grep -E "package:|sdkVersion|targetSdk|native-code|uses-feature" | head
-      - name: Chrome in each image
-        run: |
-          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
-          for v in $(grep -oE "system-images;android-[0-9.]+;google_apis(_playstore)?;x86_64" list.txt | sort -u | sort -t- -k3 -V -r | awk -F';' '{split($2,a,"-"); if (n[a[2]]++ < 1 && c++ < 4) print $0}'); do
-            echo "=================== $v"
-            t0=$SECONDS
-            yes | sdkmanager --install "$v" 2>&1 | tail -1
-            name=a$(echo "$v" | tr -dc 0-9)
-            echo no | avdmanager -s create avd -f -n "$name" -k "$v" -d pixel_6 || continue
-            emulator -avd "$name" -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back virtualscene -memory 4096 > "emu-$name.log" 2>&1 &
-            pid=$!
-            timeout 240 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done' || { echo "did not start"; tail -20 "emu-$name.log"; kill $pid; sleep 3; continue; }
-            echo "started after $((SECONDS - t0)) s"
-            adb shell 'getprop ro.build.fingerprint; getprop ro.build.type; getprop ro.build.version.sdk; getprop ro.product.cpu.abilist'
-            adb shell dumpsys package com.android.chrome | grep -E "versionName|primaryCpuAbi|versionCode" | head -4
-            for p in $(adb shell pm path com.android.chrome | tr -d '\r' | sed 's/package://'); do echo "$p"; adb pull -q "$p" c.apk > /dev/null 2>&1; unzip -l c.apk | grep -E "lib/|\.so" | awk '{print $1, $4}' | head -20; rm -f c.apk; done
-            adb shell pm list packages | grep -E "trichrome|webview|ar.core" || true
-            adb shell dumpsys media.camera | grep -E "Number of camera|Camera ID|Device [0-9]|Facing" | head
-            head -40 "emu-$name.log" | cut -c1-200
-            adb emu kill; sleep 4; kill $pid 2>/dev/null; rm -rf ~/.android/avd/"$name"*; rm -rf "$ANDROID_HOME/$(echo "$v" | tr ';' '/')"
-          done
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules > /dev/null
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+          mkdir -p "$RUNNER_TEMP/out/start"
+          (cd family && npm ci > "$RUNNER_TEMP/out/start/npm.log" 2>&1 && npx vite build --logLevel warn > "$RUNNER_TEMP/out/start/build.log" 2>&1 \
+            && npx wrangler d1 migrations apply purna --local --persist-to .tmp/android > "$RUNNER_TEMP/out/start/d1.log" 2>&1 \
+            && exec npx wrangler dev --port 8799 --persist-to .tmp/android --show-interactive-dev-session=false > "$RUNNER_TEMP/out/start/site.log" 2>&1) &
+          bash .try/start.sh > "$RUNNER_TEMP/out/start/phone.log" 2>&1
+          tail -40 "$RUNNER_TEMP/out/start/phone.log"
+      - name: What it needs to send things back while it runs
+        uses: actions/github-script@v7
+        with:
+          script: |
+            for (const k of ["ACTIONS_RUNTIME_TOKEN", "ACTIONS_RESULTS_URL"]) if (process.env[k]) { if (k.endsWith("TOKEN")) core.setSecret(process.env[k]); core.exportVariable(k, process.env[k]); }
+      - name: How it started
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: start
+          path: ${{ runner.temp }}/out/start
+          retention-days: 2
+      - name: Do what the branch says, until it says stop
+        run: bash .try/loop.sh
