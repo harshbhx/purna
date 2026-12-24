@@ -157,8 +157,6 @@ export const pt: SiteText = {
     ],
     seeH: "Depois de cada rodada, você sabe como foi", seeB: "Uma flor e uma frase. Sem gráficos para ler, a não ser que você queira.",
     see: [
-      { t: "Esquerda e direita, lado a lado", b: "Veja o que foi encontrado de cada lado e o que escapou." },
-      { t: "As semanas numa linha", b: "Uma linha simples mostra como aquele lado vai com o tempo." },
       { t: "O que você nota também conta", b: "Comida deixada de um lado, uma manga esquecida, um chá que esfriou. Toque no que você notou hoje, e isso fica junto das rodadas." },
       { t: "Um link para o terapeuta", b: "Dá para ver tudo sem criar conta. Você pode desativar o link quando quiser." },
       { t: "A família toda pode ver", b: "Irmãos, irmãs e filhos entram com um só link de convite. E quem está longe pode acompanhar uma rodada ao vivo." },

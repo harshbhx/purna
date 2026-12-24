@@ -158,8 +158,6 @@ export const fr: SiteText = {
     ],
     seeH: "Vous savez comment s’est passée chaque séance", seeB: "Une fleur et une phrase. Pas de graphiques à lire, sauf si vous en voulez.",
     see: [
-      { t: "Gauche et droite, côte à côte", b: "Voyez quel côté a été trouvé, et quel côté a été manqué." },
-      { t: "Les semaines en une ligne", b: "Une ligne toute simple montre comment va ce côté au fil du temps." },
       { t: "Ce que vous remarquez compte aussi", b: "De la nourriture laissée d’un côté, une manche oubliée, un thé froid. Touchez ce que vous avez remarqué aujourd’hui : cela s’affiche à côté des séances." },
       { t: "Un seul lien pour le thérapeute", b: "Il donne accès à tout, sans compte à créer. Vous pouvez l’arrêter à tout moment." },
       { t: "Toute la famille peut regarder", b: "Frères, sœurs et enfants vous rejoignent avec un seul lien d’invitation. Et même de loin, on peut suivre une séance en direct." },

@@ -157,8 +157,6 @@ export const es: SiteText = {
     ],
     seeH: "Después de cada ronda, sabes cómo fue", seeB: "Una flor y una frase. Sin gráficos que leer, salvo que los quieras.",
     see: [
-      { t: "Izquierda y derecha, una junto a otra", b: "Ves qué encontró en cada lado y qué se le escapó." },
-      { t: "Las semanas en una línea", b: "Una línea sencilla muestra cómo va ese lado con el tiempo." },
       { t: "Lo que tú notas también cuenta", b: "Comida que se queda en un lado, una manga sin poner, un té que se enfrió. Toca lo que has notado hoy, y quedará junto a las rondas." },
       { t: "Un enlace para su terapeuta", b: "Lo ve todo sin crear una cuenta. Puedes desactivar el enlace cuando quieras." },
       { t: "Toda la familia puede verlo", b: "Hermanos, hermanas e hijos se unen con un solo enlace de invitación. Y quien está lejos puede seguir una ronda en directo." },

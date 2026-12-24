@@ -157,8 +157,6 @@ export const en: SiteText = {
     ],
     seeH: "After each round, you know how it went", seeB: "One flower and one sentence. No charts to read, unless you want them.",
     see: [
-      { t: "Left and right, side by side", b: "See which side they found and which side they missed." },
-      { t: "The weeks in one line", b: "A simple line shows how that side is going over time." },
       { t: "What you notice counts too", b: "Food left on one side, a missed sleeve, a cold cup of tea. Tap what you noticed today, and it sits next to the rounds." },
       { t: "One link for the therapist", b: "They see everything, with no account to make. You can stop the link at any time." },
       { t: "The whole family can look", b: "Brothers, sisters and children join with one invite link. Someone far away can even watch a round as it’s played." },
