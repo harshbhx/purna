@@ -19,3 +19,8 @@ it("goes to the same page with the lock when it was opened without one", () => {
 it("stays where it is on a computer's own address, where a copy is worked on", () => {
   for (const here of ["http://127.0.0.1:8795/", "http://localhost:5173/", "http://192.168.1.20:5173/play", "http://purna.local/", "http://purna.test/"]) expect(open(here), here).toBeNull();
 });
+it("leaves www out, because a browser keeps a family's page for one address only", () => {
+  expect(open("https://www.purna.tech/join?lang=hi#k=abc")).toBe("https://purna.tech/join?lang=hi#k=abc");
+  expect(open("http://www.purna.tech/")).toBe("https://purna.tech/");
+  expect(open("https://purna.tech/play")).toBeNull();
+});

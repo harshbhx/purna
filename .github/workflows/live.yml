@@ -41,6 +41,14 @@ jobs:
             code=$(curl -sL -o /dev/null -w '%{http_code}' "https://purna.byharsh.cv$p")
             echo "$p $code"; [ "$code" = 200 ] || { echo "::error::$p returned $code"; exit 1; }
           done
+      - name: Every address answers
+        run: |
+          # Each of them is somebody's page, a link that was sent, or a Lens. A deploy takes one off when it isn't in wrangler.toml, and
+          # one that wasn't paid for stops by itself.
+          for a in $(grep -o 'pattern = "[^"]*"' family/wrangler.toml | cut -d'"' -f2); do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' --retry 5 --retry-all-errors "https://$a/api/v1/health" || true)
+            echo "$a $code"; [ "$code" = 200 ] || { echo "::error::$a says $code"; exit 1; }
+          done
       - name: Installers are served as plain text and match the repo
         run: |
           # install.sh and install.ps1 are copied from setup.sh and setup.ps1 at build time. A push may still be deploying, so retry.

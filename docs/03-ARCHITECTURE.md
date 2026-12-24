@@ -347,6 +347,8 @@ main = "src/worker.ts"
 compatibility_date = "2026-11-01"
 routes = [
   { pattern = "purna.byharsh.cv", custom_domain = true },
+  { pattern = "purna.tech", custom_domain = true },             # the next address: docs/15-MOVING-HOUSE.md
+  { pattern = "www.purna.tech", custom_domain = true },         # goes to purna.tech (web/public/theme.js)
   { pattern = "purna.dualmindlab.tech", custom_domain = true }, # the earlier address, kept for sent links and older Lens builds
 ]
 
