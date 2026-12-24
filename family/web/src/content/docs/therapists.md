@@ -53,7 +53,7 @@ You can choose instead: the level, the wait before a hint (4, 6 or 10 seconds) a
 
 - **The one for the next round goes first,** while it waits. After it, the one for every round goes on.
 - **A check is always for one round.**
-- **After a round that felt dizzy, your choice for every round steps aside,** and Purna's own easy round comes instead. A dizzy warm-up counts too. It comes back when you've set it again, never by itself. Your list and their page tell you.
+- **After a round that felt dizzy, your choice for every round steps aside,** and Purna's own easy round comes instead. A dizzy warm-up counts too. It comes back when you've set it again, never by itself. Until then no round is harder than the one you'd chosen. Your list and their page tell you.
 - **For a day after Tired or Dizzy it's never harder than Purna's own round:** no bigger table, no longer wait before a hint, and no warm-up. Their page says so.
 - **It ends with your link:** when the family stops it, or 30 days after it ran out. Nobody could change it any more.
 

@@ -1,9 +1,9 @@
 // What a therapist (or the family) can change about a round on /play. The usual settings suit a first round, so nobody
 // has to open them. They stay on this device, except Feel neglect, which is something to try once, not a way to practise.
-import { briefOf, suggestNext, type SessionBrief } from "../../../../Assets/Scripts/Core/Next";
+import { briefOf, suggestNext, UNWELL_MS, type SessionBrief } from "../../../../Assets/Scripts/Core/Next";
 import { PRESETS, THEMES, type BellVolume, type CueMode, type HandChoice, type Preset, type Side, type Theme } from "../../../../Assets/Scripts/Core/PurnaTypes";
 import type { FeelLevel } from "./feel-neglect";
-import { FOLLOWS, plannedFollow, type Follow } from "./follow";
+import { dizzySince, FOLLOWS, plannedFollow, type Follow } from "./follow";
 import type { Plan, SessionCard, SessionJson } from "./types";
 
 export type Level = "auto" | Preset;
@@ -76,8 +76,10 @@ export function recent(played: SessionJson[], saved: SessionCard[]): SessionBrie
  * family page on this device it goes on from the rounds saved there, so nobody starts over each day.
  */
 export function nextRound(level: Level, played: SessionJson[], saved: SessionCard[] = []): { preset: Preset; hintDelayS: number } {
-  if (level !== "auto") return { preset: level, hintDelayS: 6 };
   const last = recent(played, saved);
+  // After "Dizzy" it's an easy one, also when the warm-up felt so, and whatever level was picked here.
+  if (last[0]?.comfort === "dizzy" || dizzySince(new Date(Date.now() - UNWELL_MS).toISOString())) return { preset: "easy", hintDelayS: 6 };
+  if (level !== "auto") return { preset: level, hintDelayS: 6 };
   if (last.every((b) => b.check)) return { preset: "easy", hintDelayS: 6 };
   const n = suggestNext(last);
   return { preset: n.preset, hintDelayS: n.hintDelayS };
