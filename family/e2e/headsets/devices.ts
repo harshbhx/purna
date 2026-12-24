@@ -17,7 +17,7 @@ export interface Device {
   virtual: boolean;
   /** WebXR features its browser gives when they're asked for. */
   features: string[];
-  /** Pictures go to it as WebXR layers, as far as its maker says. */
+  /** Pictures go to it as WebXR layers: only Purna's way with Meta's browser and Pico's (lib/xr-support.ts, takesLayers). */
   layers?: boolean;
   /** What people press with first, and the other way that has to work too. */
   input: Input;
@@ -35,6 +35,10 @@ export interface Device {
   rates: number[];
   /** Its browser says nothing about its lenses, its features or its pictures a second. */
   bare?: boolean;
+  /** Its controllers know where the fingers lie on them, and its browser gives them the joints of a hand. */
+  fingers?: boolean;
+  /** What kind of thing its browser says it runs on, where it does. */
+  forms?: string[];
   /** A phone held in the hand shows one picture; everything else two. */
   oneView?: boolean;
   /** It knows which way the head turns, but not where it goes. */
@@ -71,22 +75,26 @@ const across = (corner: number, wide: number, high: number) => {
  *  all Purna asks is whether it's under 13 (lib/xr-view.ts), so wide views get 14 here and narrow ones 20, which this can draw. */
 const drawn = (v: View, sharp = v.left + v.right > 60 ? 14 : 20): [number, number] => { const t = (a: number) => Math.tan((a * Math.PI) / 180), k = (sharp * 180) / Math.PI; return [Math.round((t(v.left) + t(v.right)) * k), Math.round((t(v.up) + t(v.down)) * k)]; };
 const look = (view: View) => ({ view, pixels: drawn(view) });
-const quest = (token: string) => `Mozilla/5.0 (X11; Linux x86_64; ${token}) AppleWebKit/537.36 (KHTML, like Gecko) OculusBrowser/41.0 Chrome/136.0.7103.177 VR Safari/537.36`;
+const FRAMES = "https://developers.meta.com/vr/documentation/web/webxr-frames/";
+/** Meta's own example, with the number its browser has had since 14 December 2026: it's numbered like Chromium now. */
+const quest = (token: string) => `Mozilla/5.0 (X11; Linux x86_64; ${token}) AppleWebKit/537.36 (KHTML, like Gecko) OculusBrowser/158.0 Chrome/158.0.0.0 VR Safari/537.36`;
+/** What a computer's Chrome calls itself. Android XR's does the same (seen on an Aura by ZeroXR), and only its "XR" gives it away. */
+const DESKTOP = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36";
 /** Quest's window as it opens (Meta's browser page): 1280 by 670. */
 const PANEL: [number, number] = [1280, 670];
 const HEADSET = ["hand-tracking", "anchors", "plane-detection"];
 
 const QUEST = {
-  browser: "Meta Quest Browser", ownRoom: "cameras", virtual: true, features: [...HEADSET, "hit-test"], layers: true, input: "hands", also: "controllers", hz: 90, rates: [72, 80, 90, 120], opens: "immersive-ar", window: PANEL,
+  browser: "Meta Quest Browser", ownRoom: "cameras", virtual: true, features: [...HEADSET, "hit-test"], layers: true, input: "hands", also: "controllers", hz: 72, rates: [72, 80, 90, 120], opens: "immersive-ar", window: PANEL,
 } as const;
 
 /** The ones people are likeliest to own come first: the Devices page shows them in this order. */
 export const DEVICES: Device[] = [
-  { ...QUEST, id: "quest-3", name: "Meta Quest 3", ua: quest("Quest 3"), ...look(even(110, 96)), notes: ["Whether it finds the table by itself, and how soon.", "Whether a pinch is seen while the hand rests in a lap."], sources: [META_VIEW, META_BROWSER, PLAYCANVAS], features: [...QUEST.features], rates: [...QUEST.rates] },
+  { ...QUEST, id: "quest-3", name: "Meta Quest 3", ua: quest("Quest 3"), ...look(even(110, 96)), notes: ["Whether it finds the table by itself, and how soon.", "Whether a pinch is seen while the hand rests in a lap."], sources: [META_VIEW, META_BROWSER, FRAMES, PLAYCANVAS], features: [...QUEST.features], rates: [...QUEST.rates] },
   { ...QUEST, id: "quest-3s", name: "Meta Quest 3S", ua: quest("Quest 3"), ...look(even(96, 90)), notes: ["Whether it finds the table by itself, and how soon.", "Whether small words are sharp away from the middle of the view."], sources: [META_VIEW, META_BROWSER, PLAYCANVAS], features: [...QUEST.features], rates: [...QUEST.rates] },
   {
-    ...QUEST, id: "quest-2", name: "Meta Quest 2", ua: quest("Quest 2"), hz: 72, ...look(even(96, 96)), features: [...QUEST.features], rates: [...QUEST.rates],
-    notes: ["Whether the lamps can be told apart on a table seen in grey.", "Whether it keeps up through a whole sitting."], sources: ["https://roadtovr.com/quest-pro-vs-quest-2-specs-comparison/", META_BROWSER, PLAYCANVAS],
+    ...QUEST, id: "quest-2", name: "Meta Quest 2", ua: quest("Quest 2"), hz: 90, ...look(even(96, 96)), features: [...QUEST.features], rates: [...QUEST.rates],
+    notes: ["Whether the lamps can be told apart on a table seen in grey.", "Whether it keeps up through a whole sitting."], sources: ["https://roadtovr.com/quest-pro-vs-quest-2-specs-comparison/", META_BROWSER, FRAMES, PLAYCANVAS],
   },
   {
     // The picture is the camera's, cut to the screen's shape: a Pixel 8's sees 82 degrees from corner to corner of a 4 by 3 picture.
@@ -104,25 +112,26 @@ export const DEVICES: Device[] = [
   },
   {
     // Hands are listed first and only give their shape; the pinch comes as a source of its own, after them, and goes with it.
-    id: "vision-pro", name: "Apple Vision Pro", browser: "Safari", ua: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Safari/605.1.15",
+    id: "vision-pro", name: "Apple Vision Pro", browser: "Safari", ua: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Safari/605.1.15",
     ownRoom: null, virtual: true, features: ["hand-tracking"], input: "eyes", ...look(even(100, 73)), hz: 90, rates: [90, 96, 100, 120], opens: "immersive-vr", window: [1280, 720],
     unsure: ["its view: not published; 100 degrees across is iFixit's rough measure, and the height is our reading of it"],
     notes: ["Whether a look and a pinch pick the lamp that's meant, with lamps this close together.", "How wide its view is. Apple gives no figure."], sources: ["https://webkit.org/blog/15162/introducing-natural-input-for-webxr-in-apple-vision-pro/", "https://developer.apple.com/forums/thread/826845", "https://support.apple.com/en-gb/125436", "https://www.ifixit.com/News/90409/vision-pro-teardown-part-2-whats-the-display-resolution", PLAYCANVAS],
   },
   {
-    id: "galaxy-xr", name: "Samsung Galaxy XR", browser: "Chrome on Android XR", ua: "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+    id: "galaxy-xr", name: "Samsung Galaxy XR", browser: "Chrome on Android XR", ua: DESKTOP, forms: ["XR"],
     ownRoom: "cameras", virtual: true, features: ["hand-tracking", "hit-test", "anchors", "depth-sensing", "light-estimation"], input: "hands", also: "controllers", ...look(even(109, 100)), hz: 72, rates: [60, 72, 90],
-    opens: "immersive-ar", window: [1280, 800], unsure: ["how its browser names itself", "whether its browser takes layers", "how big its browser's window is"],
-    notes: ["How it asks for the room and the hands, and whether that can be followed.", "How soon it finds the table."], sources: ["https://developer.android.com/develop/xr/develop-with-webxr", "https://news.samsung.com/za/introducing-galaxy-xr-opening-new-worlds", PLAYCANVAS],
+    opens: "immersive-ar", window: [1280, 800], unsure: ["how its browser names itself: taken as the Aura's does", "how big its browser's window is"],
+    notes: ["How it asks for the room and the hands, and whether that can be followed.", "How soon it finds the table."], sources: ["https://developer.android.com/develop/xr/web", "https://news.samsung.com/za/introducing-galaxy-xr-opening-new-worlds", "https://github.com/facebook/immersive-web-sdk/issues/54", PLAYCANVAS],
   },
   {
     // Android's own pages give WebXR to "wired XR glasses" as they do to headsets, and say that their lenses only add light. 70
-    // degrees from corner to corner: 1920 by 1200 at 32 points a degree comes to the same.
-    id: "xreal-aura", name: "XREAL Aura", browser: "Chrome on Android XR", ua: "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
-    ownRoom: "clear", virtual: true, features: ["hand-tracking", "hit-test", "anchors", "depth-sensing", "light-estimation"], input: "hands", ...look(across(70, 16, 10)), hz: 90, rates: [60, 90, 120], opens: "immersive-ar", window: [1280, 800],
-    unsure: ["whether its browser says that the lenses are clear", "how many pictures a second its browser draws: the glasses show up to 120", "how its browser names itself", "how big its browser's window is"],
+    // degrees from corner to corner: 1920 by 1200 at 32 points a degree comes to the same. Out since November 2026; ZeroXR opened a
+    // page of theirs on one, in Japan, and wrote down what its browser calls itself and how many pictures a second it drew.
+    id: "xreal-aura", name: "XREAL Aura", browser: "Chrome on Android XR", ua: DESKTOP, forms: ["XR"],
+    ownRoom: "clear", virtual: true, features: ["hand-tracking", "hit-test", "anchors", "depth-sensing", "light-estimation"], input: "hands", ...look(across(70, 16, 10)), hz: 72, rates: [60, 72, 90, 120], opens: "immersive-ar", window: [1280, 800],
+    unsure: ["whether its browser says that the lenses are clear", "how many pictures a second its browser draws: 64 to 72 were seen", "how big its browser's window is"],
     notes: ["How bright the lamps look by day, and how much dimming the lenses helps.", "Whether its browser says that the lenses are clear."],
-    sources: ["https://www.roadtovr.com/google-ar-glasses-xreal-aura-release-date-price/", "https://developer.android.com/develop/xr/devices?hl=en", "https://developer.android.com/develop/xr/web"],
+    sources: ["https://www.roadtovr.com/google-ar-glasses-xreal-aura-release-date-price/", "https://developer.android.com/develop/xr/devices?hl=en", "https://developer.android.com/develop/xr/web", "https://0xr.space/m/how/does-xreal-aura-support-webxr"],
   },
   {
     // One figure, 105 degrees, with nothing about which way it was measured: taken as corner to corner. Hit testing is written down only for a later system than it runs.
@@ -149,16 +158,18 @@ export const DEVICES: Device[] = [
     sources: ["https://business.vive.com/us/product/vive-focus-vision/", "https://vale.rocks/posts/extended-reality-browsers", "https://forum.htc.com/topic/15347-vive-browser-not-reconizing-immersive-ar-as-a-valid-webxr-session/", "https://bkardell.com/blog/AFewGoodLies.html"],
   },
   {
-    id: "steam-frame", name: "Steam Frame", browser: "Chromium 157 or later", ua: "Mozilla/5.0 (X11; Linux aarch64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36",
-    ownRoom: null, virtual: true, features: [], input: "controllers", ...look(even(110, 110)), hz: 72, rates: [72, 80, 90, 120, 144], opens: "immersive-vr", window: [1280, 800],
-    unsure: ["whether it can show somebody's own room: nobody says, so taken as no"],
-    notes: ["Whether it can show a website in your own room. Nobody says yet.", "Whether the round keeps up in its browser."], sources: ["https://vr.org/articles/steamos-0-5-steam-frame-all-users-47-changes-webxr-chromium-157-2026", "https://vr.org/steam-frame-specs"],
+    // It gives a page the joints of a hand, and they come from the controllers: it doesn't follow bare hands. That and the rest was
+    // written down by somebody who built Chromium for it himself; his build shows the room too, and nobody says whether the usual one does.
+    id: "steam-frame", name: "Steam Frame", browser: "Chromium 157 or later", ua: DESKTOP, forms: ["Desktop"],
+    ownRoom: null, virtual: true, features: ["hand-tracking"], fingers: true, input: "controllers", ...look(even(110, 110)), hz: 72, rates: [72, 80, 90, 120, 144], opens: "immersive-vr", window: [1280, 800],
+    unsure: ["whether it can show somebody's own room in the usual Chromium: nobody says, so taken as no"],
+    notes: ["Whether it can show a website in your own room. Nobody says yet.", "Whether the round keeps up in its browser."], sources: ["https://vr.org/articles/steamos-0-5-steam-frame-all-users-47-changes-webxr-chromium-157-2026", "https://vr.org/steam-frame-specs", "https://steamcommunity.com/app/4165890/discussions/1/590690402783379841/", "https://github.com/yellkell/frameplayer/blob/main/docs/webxr/README.md"],
   },
   {
     id: "specs", name: "Snap SPECS", browser: "the Browser Lens", ua: "Mozilla/5.0 (Linux; Android 14; SPECS) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36",
     ownRoom: "clear", virtual: false, features: ["hand-tracking", "hit-test"], input: "hands", ...look(across(51, 53, 77)), hz: 60, rates: [60], notice: 3, opens: "immersive-ar", window: [600, 800],
-    unsure: ["the shape of its view, taken as the 2024 glasses'", "how its browser names itself", "how many pictures a second its browser draws", "whether its browser does what the 2024 glasses' does"],
-    notes: ["The shape of its view. Only its size from corner to corner is published.", "How bright the lamps look by day.", "Whether its browser does what the 2024 glasses' does."], sources: ["https://newsroom.snap.com/introducing-specs-augmented-reality-glasses", "https://developers.snap.com/spectacles/about-spectacles-features/webxr"],
+    unsure: ["the shape of its view, taken as the 2024 glasses'", "how its browser names itself", "how many pictures a second its browser draws", "whether its browser does what the 2024 glasses' does: Snap's page on that is about those only"],
+    notes: ["Whether its browser does what the 2024 glasses' does.", "Whether a look down at a closed hand in the lap brings up the glasses' own menu.", "How bright the lamps look by day."], sources: ["https://newsroom.snap.com/introducing-specs-augmented-reality-glasses", "https://developers.snap.com/spectacles/about-spectacles-features/webxr", "https://www.engadget.com/2334218/snap-specs-review/", "https://vr.org/articles/snap-specs-first-reviews-about-an-hour-of-ar-power-budget-2026"],
   },
   {
     // 53 by 77 cm at 1.1 m, and 46 degrees from corner to corner.
@@ -169,7 +180,7 @@ export const DEVICES: Device[] = [
   },
   {
     id: "magic-leap-2", name: "Magic Leap 2", browser: "Magic Leap's own browser", ua: "Mozilla/5.0 (Linux; Android 10; Magic Leap 2) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
-    ownRoom: "clear", virtual: true, features: ["hand-tracking", "hit-test", "plane-detection"], layers: true, input: "controllers", also: "hands", oneHanded: true, ...look(even(44.6, 53.6)), hz: 60, rates: [60, 120],
+    ownRoom: "clear", virtual: true, features: ["hand-tracking", "hit-test", "plane-detection"], input: "controllers", also: "hands", oneHanded: true, ...look(even(44.6, 53.6)), hz: 60, rates: [60, 120],
     opens: "immersive-ar", window: [1065, 616], unsure: ["how its browser names itself"],
     notes: ["How bright the lamps look on a light table, and how much dimming the lenses helps."], sources: ["https://developer-docs.magicleap.cloud/docs/guides/features/webxr-viewer/", "https://vale.rocks/posts/extended-reality-browsers", "https://www.magicleap.care/hc/en-us/article_attachments/33734272340493", PLAYCANVAS],
   },
@@ -183,7 +194,7 @@ export const DEVICES: Device[] = [
   {
     // Meta gives 70 by 66 degrees; what its browser draws is 74 by 68 and reaches further down than up (IWER's profile, read from
     // the glasses). On nine faces out of ten 58 by 54 of it can be seen, and Meta asks for that to be tested: how it sits in the rest isn't said, so evenly.
-    ...QUEST, id: "meta-vr-glasses", name: "Meta VR Glasses", ua: quest("Meta VR Glasses"), ...look({ left: 37, right: 37, up: 25, down: 43 }), seen: { left: 29, right: 29, up: 22, down: 32 }, features: [...QUEST.features], rates: [72, 90, 96, 100, 120],
+    ...QUEST, id: "meta-vr-glasses", name: "Meta VR Glasses", ua: quest("Meta VR Glasses"), ...look({ left: 37, right: 37, up: 25, down: 43 }), seen: { left: 29, right: 29, up: 22, down: 32 }, features: [...QUEST.features], hz: 90, rates: [72, 90, 96, 100, 120],
     unsure: ["how its browser names itself"], notes: ["Whether people turn far enough, in a narrower view, to find the lamps at both ends of the table.", "How its own browser behaves: it isn't out yet."], sources: ["https://developers.meta.com/vr/essentials/field-of-view", META_VIEW, PLAYCANVAS],
   },
 ];

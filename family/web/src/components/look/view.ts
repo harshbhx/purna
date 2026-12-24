@@ -120,10 +120,12 @@ export class View {
       this.handle = handle;
       this.hooks.now("in");
     } catch (err) {
-      console.error(err);
       if (this.on === on) { this.on = null; on.remove(); }
       over();
-      if (mine === this.turn && !this.gone) this.hooks.now("failed");
+      // They left the page, or picked another one, while this one was still opening: nothing went wrong.
+      if (mine !== this.turn || this.gone) return;
+      console.error(err);
+      this.hooks.now("failed");
     }
   }
   /** Sets the table where it is, as people do with their first pinch. */

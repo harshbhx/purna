@@ -13,8 +13,8 @@ const mark = (): unknown => new Proxy({}, { get: (_, k) => (k === "then" ? undef
 const sheet = { cut: () => ({}) } as unknown as Sheet, cursors = { take: mark } as unknown as Marks;
 class Hand {
   space = new Group() as unknown as XRTargetRaySpace; hand = new Group() as Input["hand"]; input: Input; tip = new Group();
-  constructor(handedness: "left" | "right", hand = true) {
-    this.input = { space: this.space, hand: this.hand, source: { targetRayMode: "tracked-pointer", handedness, profiles: [], ...(hand ? { hand: {} } : {}) } as unknown as XRInputSource, seen: [] };
+  constructor(handedness: "left" | "right", hand = true, profiles: string[] = []) {
+    this.input = { space: this.space, hand: this.hand, source: { targetRayMode: "tracked-pointer", handedness, profiles, ...(hand ? { hand: {} } : {}) } as unknown as XRInputSource, seen: [] };
     this.hand.joints = { "index-finger-tip": this.tip } as never;
     this.space.matrixAutoUpdate = false;
     this.space.visible = this.tip.visible = true;
@@ -116,6 +116,39 @@ describe("with hands", () => {
     expect(pointing.on.size, "and what it can't press it doesn't point at").toBe(0);
     pinch(left); pass(0.7, false); pinch(left);
     expect(pressed).toEqual(["lamp L a hand"]);
+  });
+  it("a controller that knows where the fingers lie on it is still a controller: it has a trigger, and presses without being lifted first", () => {
+    // Steam Frame and Index: "hand-tracking" is given, and the joints come from the controller.
+    right = new Hand("right", true, ["valve-frame", "oculus-touch-v3", "generic-trigger-squeeze-thumbstick"]);
+    right.aim(RIGHT, OTHER);
+    pointing = new Pointing([right.input], new Group(), new Group(), sheet, cursors, aim);
+    pass(1);
+    expect(pointing.trigger).toBe(true);
+    pinch(right);
+    expect(pressed).toEqual(["other R a controller"]);
+  });
+  it("and a hand without joints, because nobody allowed the headset to follow it, is still a hand: it pinches, and one that only lies there presses nothing", () => {
+    left = new Hand("left", false, ["generic-hand-select", "generic-trigger"]);
+    left.aim(LEFT, LAMP);
+    pointing = new Pointing([left.input], new Group(), new Group(), sheet, cursors, aim);
+    pass(1);
+    expect(pointing.trigger).toBe(false);
+    pinch(left);
+    expect(pressed).toEqual([]);
+    left.aim(LEFT.clone().setX(LEFT.x - 5), LAMP); pass(0.05);
+    pinch(left);
+    expect(pressed).toEqual(["lamp L a hand"]);
+  });
+  it("eyes with a pinch aren't a hand that lies there, though they go by a hand's name: the very first one counts", () => {
+    // Vision Pro: the pinch comes as a pointer of its own, called "generic-hand-select", and is gone again after it.
+    const eyes = new Hand("right", false, ["generic-hand-select"]);
+    Object.assign(eyes.input.source!, { targetRayMode: "transient-pointer" });
+    eyes.aim(new Vector3(), OTHER);
+    pointing = new Pointing([eyes.input], new Group(), new Group(), sheet, cursors, aim);
+    eyes.say("connected");
+    for (const round of [false, true]) { pass(0.1, round); pinch(eyes); }
+    expect(pressed).toEqual(["other R eyes and a pinch", "other R eyes and a pinch"]);
+    expect([pointing.eyes, pointing.trigger]).toEqual([true, false]);
   });
   it("while the table is being found any pinch will do, because what counts is where they look", () => {
     left = new Hand("left");

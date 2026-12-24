@@ -13,7 +13,7 @@ import { Mark } from "@/components/brand/flower";
 import { useSite } from "@/components/site/site";
 import { Button } from "@/components/ui/button";
 import { dear, picturesAhead, quick, whenQuiet } from "@/lib/ahead";
-import { inHeadset, startHref } from "@/lib/start";
+import { useStart } from "@/lib/start";
 import { AFTER_DINNER, homeFor, momentAt, scrollForAngle, shotAt, type Ends, type Moment } from "@/lib/story";
 import { cn } from "@/lib/utils";
 import { Film, PLATES } from "./film";
@@ -30,10 +30,9 @@ const SLOW = 26;
 export function Story() {
   const { t } = useSite(), h = t.hero;
   const root = useRef<HTMLElement>(null), pin = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
-  const [start, setStart] = useState({ href: "/play", words: h.start });
+  const { door, href } = useStart(), start = { href, words: door === "headset" ? h.startXr : h.start };
   const [on, setOn] = useState(false);                                    // the film has its first picture and has taken over from the still
   const run = useRef<((to: number) => void) | null>(null);
-  useEffect(() => setStart({ href: startHref(), words: inHeadset() ? h.startXr : h.start }), [h]);
 
   useEffect(() => {
     const el = root.current, stage = pin.current, cv = canvas.current;

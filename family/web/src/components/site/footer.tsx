@@ -5,7 +5,7 @@ import { Flower, Logo } from "@/components/brand/flower";
 import { Button } from "@/components/ui/button";
 import { REPO } from "@/lib/facts";
 import { flowerFrom } from "@/lib/flower";
-import { startHref } from "@/lib/start";
+import { useStart } from "@/lib/start";
 import { applyTheme, useResolvedTheme, type Theme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import { LanguageMenu } from "./language-menu";
@@ -59,8 +59,7 @@ export function SiteFooter({ plain = false }: { plain?: boolean }) {
 function Closing() {
   const { t } = useSite();
   const [ref, seen] = useSeen<HTMLDivElement>();
-  const [start, setStart] = useState("/play");
-  useEffect(() => setStart(startHref()), []);
+  const { href: start } = useStart();
   return (
     <section aria-labelledby="close-h" className="no-print px-3 pt-6 pb-3 md:px-4 md:pb-4">
       <div ref={ref} className="panel on-marigold">

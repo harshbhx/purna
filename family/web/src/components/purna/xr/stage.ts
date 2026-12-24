@@ -20,6 +20,8 @@ export interface XrSet {
   hand: HandChoice;
   /** The rule hasn't been shown yet for what's on the table. */
   learn: boolean;
+  /** Nobody has played here yet: after the table comes the lesson, and what's on the table is asked after the first round. */
+  first?: boolean;
   /** Their therapist chose this round. */
   theirs: boolean;
   /** It's a check (Core/Check.ts): always lamps, the rule shown again, no hints, and it ends when they say so. */
