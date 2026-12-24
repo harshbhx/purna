@@ -13,6 +13,9 @@ export interface PlayText {
   /** The dock that changes what's on the table, and the side the round is about: a question for anyone who's there, the
    *  person, whoever helps, or someone only trying it out. `sideB`: for whoever doesn't know. */
   onTable: string; sideH: string; sideB: string; left: string; right: string;
+  /** Beside that question, when their rounds are for one side and more is missed on the other (missedOther in lib/change.ts): `s`, the one
+   *  that's missed more. A side that's new can be a new stroke, so that's said every time. */
+  sideOther: (s: "L" | "R") => string;
   start: string; starting: string; sound: (s: Side) => string; care: string; careLink: string; settings: string;
   /** Before a round the therapist chose, and the way back to the usual one. `eased`: they chose every round, and this one has been made
    *  easier because of how the last day felt. */

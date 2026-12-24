@@ -48,6 +48,7 @@ import { mayFinish } from "@/lib/along";
 import { ALONG } from "@/lib/along-text";
 import { useBack } from "@/lib/back";
 import { flowerOf } from "@/lib/flower";
+import { missedOther } from "@/lib/change";
 import { LangContext, presetName, STRINGS } from "@/lib/i18n";
 import { REACH, yawFor } from "@/lib/look";
 import { newcomer } from "@/lib/new-person";
@@ -174,6 +175,8 @@ export function Play() {
   // The side is asked every time, next to Start, because a wrong one does harm. What to do if nobody knows is only for a device where
   // nobody has practised yet.
   const unsure = set.side === "L" && !family.page?.sessions.length && !fresh;
+  // Their rounds are for one side, and more is missed on the other: then it's asked again, for as long as the first one is chosen.
+  const more = useMemo(() => missedOther(family.page?.sessions ?? []), [family.page]), otherSide = !fresh && more !== set.side ? more : null;
   const isFirst = (s: string) => [t.first, t.firstOther, t.head.first, t.head.firstOther, t.check.first].includes(s);
 
   const change = (patch: Partial<PlaySettings>) => setKept((s) => {
@@ -728,7 +731,7 @@ export function Play() {
                     {family.page && <WeekLine page={family.page} lang={lang} />}
                     {fresh && <p id="play-whose" className="m-0 mt-5 max-w-full text-[21px] leading-snug font-semibold break-words">{STRINGS[lang].practiceOf(fresh.name)}</p>}
                     {!waiting && (
-                      <fieldset id="play-side" aria-describedby={unsure ? "side-b" : undefined} className="m-0 mt-5 border-0 p-0 sm:mt-6">
+                      <fieldset id="play-side" aria-describedby={unsure ? "side-b" : otherSide ? "side-other" : undefined} className="m-0 mt-5 border-0 p-0 sm:mt-6">
                         <legend className="mb-1.5 p-0 text-[17px]">{t.sideH}</legend>
                         <div className="flex items-center gap-3 sm:gap-4">
                           <div className="seg shrink-0">
@@ -736,6 +739,7 @@ export function Play() {
                           </div>
                           {unsure && <span id="side-b" className="min-w-0 text-[16px] leading-snug text-balance text-night-muted">{t.sideB}</span>}
                         </div>
+                        {otherSide && <p id="side-other" className="m-0 mt-3 rounded-2xl bg-night-raised px-4 py-3 text-[17px] leading-snug">{t.sideOther(otherSide)}</p>}
                       </fieldset>
                     )}
                     {(waiting || checking) && (

@@ -223,6 +223,7 @@ export const PLAY_EN: PlayText = {
   h: { lamps: "Find the whole lamps.", flowers: "Find the whole daisies.", cups: "Find the whole cups.", apples: "Find the whole apples.", biscuits: "Find the whole biscuits." },
   lede: "Light every whole lamp and leave the broken ones. Look on both sides of the table.", ledeOther: "Tap every whole one and leave the rest. Look on both sides of the table.",
   onTable: "On the table", sideH: "Which side gets missed?", sideB: "Not sure? Leave it on Left.", left: "Left", right: "Right",
+  sideOther: (s) => `Lately, more was missed on the ${s === "R" ? "right" : "left"} than on the ${s === "R" ? "left" : "right"}. Is that the side that gets missed? Then choose it here. If it came on suddenly, or anything else is new, call your local emergency number now: it can be a stroke.`,
   start: "Start", starting: "Getting the table ready…", sound: (s) => `Turn the sound on if you can. If you’re stuck, a bell rings from the ${side(s, "left", "right")}.`,
   care: "Practising after a stroke? Ask your therapist first, and your doctor if you’ve ever had a fit or a blackout. Have someone sit with you.", careLink: "Read this first", settings: "Settings",
   chosen: (level, s) => `Your therapist chose this round: ${level}, with a hint after ${s} seconds.`, eased: "You felt tired or dizzy, so this round is easier than the one your therapist chose.", usual: "Play the usual round instead",

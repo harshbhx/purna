@@ -164,6 +164,19 @@ const onTheirSide = (all: SessionCard[]) => { const newestFirst = practiceOf(all
 /** The rounds the start can be compared with now by: those on that side, without the ones that were stopped straight away. */
 export const compared = (all: SessionCard[]) => onTheirSide(all).filter((c) => !stoppedAtOnce(c));
 
+/** What it takes to say that more is missed on one side than on the other: so many rounds, of the last so many, a share of the side, and a
+ *  number of things. */
+export const LEAN = { need: 3, recent: 5, share: 0.15, more: 3 } as const;
+/** The side they miss more on, where the rounds are for the other one, or null. The wrong side may be set then, and the bell rings from the
+ *  one they notice. The therapist's page says so by the same rule (lib/findings.ts, "opposite"). In any order in. */
+export function missedOther(all: SessionCard[]): "L" | "R" | null {
+  const rounds = compared(all).slice(0, LEAN.recent), here = patientSide(rounds), there = here === "L" ? "R" : "L";
+  if (rounds.length < LEAN.need) return null;
+  const missed = (side: "L" | "R") => { const of = rounds.reduce((n, c) => n + (side === "R" ? c.rightTotal : c.leftTotal), 0), gone = of - rounds.reduce((n, c) => n + (side === "R" ? c.rightHits : c.leftHits), 0); return { gone, share: gone / Math.max(1, of) }; };
+  const a = missed(here), b = missed(there);
+  return b.share - a.share >= LEAN.share && b.gone - a.gone >= LEAN.more ? there : null;
+}
+
 /** Is more being found on the side they miss than at the start? In any order in; checks are left out. Null before there are
  *  enough rounds on that side. */
 export function changeOf(all: SessionCard[]): Change | null {

@@ -3,7 +3,7 @@
 //
 // These are observations about a search on a table, never a diagnosis. The limits below are ours: they're there so that
 // one unlucky round can't make a finding, and they aren't cut-offs from any published test.
-import { answer, changeOf, clearChange, compared, ENOUGH, isFair, soFar, waitOf, type Change } from "./change";
+import { answer, changeOf, clearChange, compared, ENOUGH, isFair, LEAN, soFar, waitOf, type Change } from "./change";
 import { practiceOf } from "./checks";
 import { missingMore, missingOther, otherToo } from "./clinic";
 import { fmtDate, titleCase } from "./format";
@@ -15,7 +15,7 @@ import { foundBeforeHint } from "../../../../Assets/Scripts/Core/Report";
 
 type Side = "L" | "R";
 /** Rounds a finding looks at: the last five. Rounds it needs: three. */
-export const RECENT = 5, NEED = 3;
+export const RECENT = LEAN.recent, NEED = LEAN.need;
 /** Rounds before the start is compared with now. */
 export const COMPARE = ENOUGH;
 /** The rule behind everything here that says something has changed (lib/change.ts). */
@@ -134,8 +134,8 @@ export function findings(every: SessionJson[]): Finding[] {
     const longer = timed.filter((s) => sec(s, slow) > sec(s, other(slow))).length, slower = timed.length >= NEED && hi >= 1.4 * lo && hi - lo >= 0.8 && longer / timed.length >= 2 / 3;
     const complete = gone + gone2 === 0;
 
-    if (rate - rate2 >= 0.15 && gone - gone2 >= 3) add({ id: "side", group: "search", title: `Misses more on the ${miss}`, numbers: tally, rule: sideRule, term: "egocentric-asymmetry", round: most(ss, (s) => total(s, side) - hits(s, side)), picture: bars });
-    else if (rate2 - rate >= 0.15 && gone2 - gone >= 3) add({ id: "opposite", group: "search", title: `Misses more on the ${good}, not on the side being practised`, numbers: tally, read: `${first}The wrong side may be set, or the search may lean too far to the ${miss} now.`, rule: sideRule, term: "egocentric-asymmetry", round: most(ss, (s) => total(s, other(side)) - hits(s, other(side))), picture: bars });
+    if (rate - rate2 >= LEAN.share && gone - gone2 >= LEAN.more) add({ id: "side", group: "search", title: `Misses more on the ${miss}`, numbers: tally, rule: sideRule, term: "egocentric-asymmetry", round: most(ss, (s) => total(s, side) - hits(s, side)), picture: bars });
+    else if (rate2 - rate >= LEAN.share && gone2 - gone >= LEAN.more) add({ id: "opposite", group: "search", title: `Misses more on the ${good}, not on the side being practised`, numbers: tally, read: `${first}The wrong side may be set, or the search may lean too far to the ${miss} now.`, rule: sideRule, term: "egocentric-asymmetry", round: most(ss, (s) => total(s, other(side)) - hits(s, other(side))), picture: bars });
     else if (gone >= 2 && gone2 >= 2) add({ id: "both", group: "search", title: "Misses some on both sides", numbers: tally, read: `${first}Missing things everywhere can also come from tiredness or attention in general, not only from one side.`, rule: "Shown when at least 2 were missed on each side and neither side stands out.", term: "egocentric-asymmetry", round: most(ss, (s) => total(s, "L") + total(s, "R") - hits(s, "L") - hits(s, "R")), picture: bars });
     else if (complete && !slower) add({ id: "everything", group: "search", title: "Finds everything, on both sides", numbers: `${found} of ${of} on the ${miss} and ${found2} of ${of2} on the ${good}, in ${last(n)}.`, read: "Scores at the top can’t show change. A harder level can.", rule: `Shown when nothing whole was missed in the last ${RECENT} rounds.`, round: newest.sessionId, picture: bars });
 
