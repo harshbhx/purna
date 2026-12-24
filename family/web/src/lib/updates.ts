@@ -3,6 +3,18 @@ export interface Update { day: string; when: string; title: string; /** Its pict
 
 export const UPDATES: Update[] = [
   {
+    day: "2026-12-25", when: "25 December 2026", title: "A hundred faults, found and mended", pic: "found",
+    items: [
+      { t: "“Turn with your head” finds you at home.", b: "Under one bulb, or with a window behind you, where it often found nobody. A small face beside the switch turns when you do. Tried so far on films of made-up people, light to dark." },
+      { t: "A phone’s camera that fails isn’t the end.", b: "Whatever goes wrong with it, the page says so in plain words, and a round on the phone’s own screen is one press away." },
+      { t: "Nothing gets lost when a phone is busy.", b: "Another app, a call, a weak line, a clock that’s wrong: the round is still there, and it goes on the right person’s page." },
+      { t: "Buttons wait for a slow finger.", b: "One that presses long, slides a little or shakes, and a second press that nobody meant. A palm that rests on the glass isn’t in the way any more." },
+      { t: "Older browsers see the whole table.", b: "In some, whole lamps weren’t drawn, and missed ones looked like found ones. Any browser from August 2022 or later will do now." },
+      { t: "A side that may be wrong is asked about again.", b: "When a few rounds miss more on the other side than on the one you chose, Purna asks you before the next one." },
+    ],
+    link: { href: "/docs/trouble", words: "When something isn’t working" },
+  },
+  {
     day: "2026-12-24", when: "24 December 2026", title: "Ten minutes that run on by themselves", pic: "sitting",
     items: [
       { t: "The next table sets itself.", b: "After a round Purna asks how it felt, and Fine brings the next one. Eight rounds take 11 presses beside the lamps. They took 24." },
