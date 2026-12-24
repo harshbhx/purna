@@ -140,7 +140,7 @@ export const es: SiteText = {
     code: "Código", name: "¿Cómo le llamas?", nameEx: "Por ejemplo, Papá", open: "Abrir la página", opening: "Abriendo…",
     errCode: "Escribe primero el código. Es parecido a 7K3 P9W.", errName: "Escribe cómo le llamas, por ejemplo Papá o María.",
     example: "Ver antes un ejemplo", noCode: "¿Aún no hay página? Haz una ronda aquí y pulsa Guardar. Así se crea.",
-    own: (name) => `La página de ${name} está en este dispositivo`, ownOpen: "Abrirla", copyH: "¿Tienes una copia de una página?", copyB: "Elige el archivo y la página se abre aquí. Se queda en este dispositivo.", copyOpen: "Abrir una copia", copyBad: "Eso no es una copia de una página de Purna. Su nombre termina en .json.", copyHas: "Ahora este dispositivo ya tiene una página, así que la copia no se ha abierto.", play: "Empezar una ronda",
+    own: (name) => `La página de ${name} está en este dispositivo`, ownOpen: "Abrirla", copyH: "¿Tienes una copia de una página?", copyB: "Elige el archivo y la página se abre aquí. Se queda en este dispositivo.", copyOpen: "Abrir una copia", copyBad: "Eso no es una copia de una página de Purna. Su nombre termina en .json.", copyHas: "Ahora este dispositivo ya tiene una página, así que la copia no se ha abierto.", appH: "¿Tu página está en Safari?", appB: "Esta app tiene su propia memoria, así que no ve una página que está en Safari. Abre allí tu página y añádela otra vez a la pantalla de inicio. El icono nuevo abre tu página, y puedes quitar este.", play: "Empezar una ronda",
   },
   families: {
     h: "No te está dejando de lado.",

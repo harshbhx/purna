@@ -4,6 +4,7 @@
 //
 // It says what to do, and what was found. It never says where to look: that would be a hint, and hints are the engine's.
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { heard } from "./heard";
 import type { Lang } from "./lang";
 
 /** The name of a line's recording: a hash of its words (cyrb53), the same in the browser and where they're recorded. */
@@ -76,7 +77,7 @@ export class Voice {
       const line = await Promise.race([this.get(words), new Promise<null>((r) => setTimeout(() => r(null), LATE))]);
       if (turn !== this.turn) return;
       const s = this.sound();
-      if (line && s) await new Promise<void>((done) => {
+      if (line && s && (await heard(s.context)) && turn === this.turn) await new Promise<void>((done) => {
         const src = s.context.createBufferSource(), vol = s.context.createGain();
         src.buffer = line;
         src.connect(vol).connect(s.out);

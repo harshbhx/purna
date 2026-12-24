@@ -23,6 +23,10 @@ export interface Here {
   dizzy?: string;
 }
 const owner = () => (getKey() ?? "").slice(0, 8);
+/** Where a therapist's first round with somebody new is noted (lib/new-person.ts). Until it's over, whoever plays in this tab isn't the
+ *  person whose page this device has. */
+export const NEW_KEY = "purna.clinic.new";
+export const someoneNew = (): boolean => { try { return sessionStorage.getItem(NEW_KEY) !== null; } catch { return false; } };
 
 export function readHere(): Here {
   try {

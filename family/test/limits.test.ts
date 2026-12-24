@@ -188,6 +188,13 @@ describe("Limits on one family's page", () => {
   });
 });
 
+describe("What a family noticed", () => {
+  it("two of them, tapping through yesterday and today and changing their mind, are never told to wait: every tap is a request", async () => {
+    const { key } = await paired("Ba"), day = (n: number) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10), kinds = ["plate", "bumped", "person", "dressing", "reading", "pills"];
+    for (const d of [day(1), day(0)]) for (const n of [1, 2, 3, 4, 5, 6, 5, 6]) expect((await call("/api/v1/me/noticed", { method: "PUT", auth: key, body: { day: d, kinds: kinds.slice(0, n) } })).status).toBe(200);
+  });
+});
+
 describe("Doctor note limit", () => {
   async function share(key: string) {
     const r = await call("/api/v1/me/shares", { body: { days: 7 }, auth: key });

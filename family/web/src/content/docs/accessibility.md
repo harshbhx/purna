@@ -28,7 +28,7 @@ We aim for WCAG 2.1 level AA. Every change is checked automatically with axe on 
 ## In a round
 
 - **Looking around with one hand, or none.** Drag, press the two big arrows or the arrow keys, or let the camera turn the view with your head. All of them work at any moment.
-- **A hand that shakes.** A press counts for as long as the finger stays on the lamp, even when it slides, and a thumb resting on the screen doesn't get in the way. Pause stands alone, so a slip never ends a round.
+- **A hand that shakes.** A press counts for as long as the finger stays on the lamp or the button, however long it's held and even when it slides a little, and a hand resting on the screen doesn't get in the way. Pause stands alone, so a slip never ends a round.
 - **A keyboard.** The arrow keys look around and pick one, Enter lights it, and P pauses. The keys are on the screen from the first press, and a screen reader says what's picked: whole, found or broken.
 - **Look to pick.** Holding still on one for 1.5 seconds picks it, for people who can't tap or pinch.
 - **Large and clear.** Everything 30% bigger, a brighter table and a louder bell, for people who see or hear less well.

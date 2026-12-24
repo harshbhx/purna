@@ -71,7 +71,7 @@ describe("a link on a device without a page", () => {
     go("#k=" + NANI);
     render(<Family />);
     await opened();
-    expect(getKey()).toBeNull();
+    expect(localStorage.getItem("purna.familyKey")).toBeNull();
     expect(document.getElementById("unkept")!.textContent).toBe("This browser won’t remember this page. Before you close it, press “Family”, then “Show the invite”, and send the invite to yourself.");
     await press(tabLink("Family"));
     fireEvent.click(button("Show the invite"));

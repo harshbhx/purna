@@ -2,7 +2,11 @@
 // itself needs WebGL2, so it runs in real Chrome in e2e/play.spec.ts.
 import { describe, expect, it } from "vitest";
 import { camera, project, VIEW_CM } from "@/components/purna/table/camera";
-import { shape } from "@/components/purna/table/shapes";
+import { reaches } from "@/components/purna/table/drawing";
+import { TableScene } from "@/components/purna/table/scene";
+import { outlineOf, shape } from "@/components/purna/table/shapes";
+import { PurnaEngine } from "../../Assets/Scripts/Core/PurnaEngine";
+import { THEMES, type Item, type Theme } from "../../Assets/Scripts/Core/PurnaTypes";
 
 const WIDE = 1440 / 860, TALL = 390 / 844, FROM_ABOVE = 41 / 29;
 const x = (aspect: number, cx: number, at: number, z = 0) => project(camera(aspect, cx).vp, at, 0, z).x;
@@ -80,5 +84,59 @@ describe("what stands on the table", () => {
       expect(l.left, theme).toBeLessThan(l.right);
       expect(r.right, theme).toBeLessThan(r.left);
     }
+  });
+});
+
+describe("a press counts where a thing is seen", () => {
+  const COLS = 240;
+  /** A small picture of the table that says who is seen where: the nearest of all that's drawn there, or -1. */
+  function picture(items: Item[], theme: Theme, vp: Float32Array, rows: number): Int16Array {
+    const who = new Int16Array(COLS * rows).fill(-1), near = new Float32Array(COLS * rows).fill(Infinity);
+    items.forEach((it, i) => {
+      const { data, index } = shape(theme, it.kind === "whole" ? null : it.chip), p: number[] = [];
+      for (let o = 0; o < data.length; o += 8) { const q = project(vp, it.x + data[o] * it.sizeCm, data[o + 1] * it.sizeCm, it.u + data[o + 2] * it.sizeCm); p.push(((q.x + 1) / 2) * COLS - 0.5, ((1 - q.y) / 2) * rows - 0.5, q.w); }
+      for (let t = 0; t < index.length; t += 3) {
+        const [a, b, c] = [index[t] * 3, index[t + 1] * 3, index[t + 2] * 3], area = (p[b] - p[a]) * (p[c + 1] - p[a + 1]) - (p[c] - p[a]) * (p[b + 1] - p[a + 1]);
+        for (let y = Math.max(0, Math.ceil(Math.min(p[a + 1], p[b + 1], p[c + 1]))); y <= Math.min(rows - 1, Math.max(p[a + 1], p[b + 1], p[c + 1])); y++) for (let x = Math.max(0, Math.ceil(Math.min(p[a], p[b], p[c]))); x <= Math.min(COLS - 1, Math.max(p[a], p[b], p[c])); x++) {
+          const e = ((p[b] - x) * (p[c + 1] - y) - (p[c] - x) * (p[b + 1] - y)) / area, f = ((p[c] - x) * (p[a + 1] - y) - (p[a] - x) * (p[c + 1] - y)) / area, w = e * p[a + 2] + f * p[b + 2] + (1 - e - f) * p[c + 2];
+          if (e >= 0 && f >= 0 && e + f <= 1 && w < near[y * COLS + x]) { near[y * COLS + x] = w; who[y * COLS + x] = i; }
+        }
+      }
+    });
+    return who;
+  }
+
+  it.each(THEMES)("%s: the one that's seen under the finger, also where a tall one stands in front of another", (theme) => {
+    let seen = 0, right = 0, nothing = 0;
+    for (const [aspect, large, cx] of [[WIDE, true, 0], [WIDE, false, -14], [TALL, true, 7]] as const) {
+      const rows = Math.round(COLS / aspect), items = new PurnaEngine({ seed: 7, preset: "dense", large }).items("near"), cam = camera(aspect, cx), who = picture(items, theme, cam.vp, rows);
+      const scene = { canvas: { width: COLS, height: rows }, items, cam, outline: outlineOf(shape(theme, null)) };
+      for (let y = 0; y < rows; y += 3) for (let x = 0; x < COLS; x += 3) {
+        const one = who[y * COLS + x];
+        if (one < 0) continue;
+        const got = TableScene.prototype.at.call(scene as never, ((x + 0.5) / COLS) * 2 - 1, 1 - ((y + 0.5) / rows) * 2);
+        seen++;
+        if (got === one) right++; else if (got < 0) nothing++;
+      }
+    }
+    expect(seen).toBeGreaterThan(1500);
+    expect(nothing).toBe(0);                                         // it was 5 to 8 in 100 of the apples, and 10 to 20 picked another one
+    expect(right / seen).toBeGreaterThan(0.97);
+  });
+});
+
+describe("the simple drawing", () => {
+  it("gives each one a place of its own to be pressed: as wide as it is at least, and never over its neighbour's", () => {
+    let narrow = 0, over = 0, wide = 0;
+    for (const preset of ["easy", "standard", "hard", "dense"] as const) for (const large of [false, true]) for (let seed = 1; seed <= 25; seed++) {
+      const items = new PurnaEngine({ seed, preset, large }).items("near"), r = reaches(items);
+      items.forEach((a, i) => {
+        if (r[i] < a.sizeCm / 2) narrow++;
+        if (r[i] > a.sizeCm / 2 + 1) wide++;                          // a finger's width more, where there's room
+        items.forEach((b, k) => { if (k > i && r[i] + r[k] > Math.hypot(a.x - b.x, a.u - b.u) + 1e-9) over++; });
+      });
+    }
+    expect([narrow, over]).toEqual([0, 0]);
+    expect(wide).toBeGreaterThan(500);
   });
 });

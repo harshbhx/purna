@@ -62,7 +62,7 @@ function ThisWeek({ className }: { className?: string }) {
   const line = never ? w.never : first ? w.first : count ? w.days(count) : before ? w.fresh : w.none;
   const theirs = me.amount && t.amount(me.amount.minutes, me.amount.days);        // what the therapist suggests, in place of Purna's own words for how much
   const more = never ? w.neverB : count ? w.each : before ? w.before(before) : theirs ? null : w.few;
-  const set = asked ? t.check.planned : me.plan ? (me.plan.eased ? t.planEased : (me.plan.stands ? t.planStands : t.planSet)(presetName(me.plan.preset, lang), me.plan.hintDelayS)) : me.standing?.aside ? t.planAside : null;
+  const set = asked ? t.check.planned : me.standing?.aside && (!me.plan || me.plan.stands) ? t.planAside : me.plan ? (me.plan.eased ? t.planEased : (me.plan.stands ? t.planStands : t.planSet)(presetName(me.plan.preset, lang), me.plan.hintDelayS)) : null;
   const short = (d: Date) => d.toLocaleDateString(locale(lang), { weekday: "short" }).replace(/\.$/, ""), long = (d: Date) => d.toLocaleDateString(locale(lang), { weekday: "long" });
   const label = w.aria(days.filter((d) => d.lit).map((d) => long(d.date)).join(", "), long(new Date()));
   return (
@@ -231,7 +231,7 @@ function FirstSteps({ className }: { className?: string }) {
     ]),
     { id: "print", h: t.print, b: t.printB, ok: done.indexOf("print") >= 0, href: "/print/fridge-card.pdf", onClick: () => mark("print"), file: true },
     { id: "remind", h: t.remind, b: t.remindB, ok: done.indexOf("remind") >= 0, href: to("family") },
-    ...(way ? [{ id: "home", h: t.home, b: t.homeB, ok: way === "on", href: to("family") }] : []),
+    ...(way ? [{ id: "home", h: t.home, b: way === "ios" ? t.homeSafari : t.homeB, ok: way === "on", href: to("family") }] : []),
   ];
   const n = steps.filter((s) => s.ok).length;
   if (here.hidden || n === steps.length) return null;

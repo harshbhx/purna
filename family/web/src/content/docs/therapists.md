@@ -53,7 +53,7 @@ You can choose instead: the level, the wait before a hint (4, 6 or 10 seconds) a
 
 - **The one for the next round goes first,** while it waits. After it, the one for every round goes on.
 - **A check is always for one round.**
-- **After a round that felt dizzy, your choice for every round steps aside,** and Purna's own easy round comes instead. A dizzy warm-up counts too. It comes back when you've set it again, never by itself. Your list and their page tell you.
+- **After a round that felt dizzy, your choice for every round steps aside,** and Purna's own easy round comes instead. A dizzy warm-up counts too. It comes back when you've set it again, never by itself. Until then no round is harder than the one you'd chosen. Your list and their page tell you.
 - **For a day after Tired or Dizzy it's never harder than Purna's own round:** no bigger table, no longer wait before a hint, and no warm-up. Their page says so.
 - **It ends with your link:** when the family stops it, or 30 days after it ran out. Nobody could change it any more.
 
@@ -93,13 +93,13 @@ Each check is drawn as a row of twenty dots, from the far left of the table to t
 
 ## Your people
 
-Everyone you start with, and every family's link you open, joins **Your people**, a list that only this browser keeps. You don't need an account.
+Everyone you start with, and every family's link you open, joins **Your people**, a list that only this browser keeps. You don't need an account. Safari clears the list after seven days of use without a visit to Purna, so keep the messages the links came in, or use another browser.
 
 **Whoever has an open reason comes first,** the most pressing at the top:
 
 | The list says | It means |
 |---|---|
-| Suddenly missing more on the *other* side too | The last three days of practice came out lower than the twelve before, on the side they usually notice. Call the family today: a sudden change can be a new stroke |
+| Suddenly missing more on the *other* side too | The last three days of practice came out lower than the days before them, on the side they usually notice. Call the family today: a sudden change can be a new stroke |
 | Felt dizzy last time, or tired the last two times | How the round ended |
 | Missing more than usual | The same rule, on the side they miss |
 | Your choice for every round stepped aside | A round made them dizzy, and nobody has set it again |

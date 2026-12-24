@@ -141,7 +141,7 @@ export const fr: SiteText = {
     code: "Code", name: "Comment l’appelez-vous ?", nameEx: "Par exemple : Papa", open: "Ouvrir la page", opening: "Ouverture…",
     errCode: "Tapez d’abord le code. Il ressemble à 7K3 P9W.", errName: "Écrivez comment vous l’appelez, par exemple Papa ou Maria.",
     example: "Voir d’abord un exemple", noCode: "Pas encore de page ? Faites une séance ici, puis enregistrez-la. C’est ce qui crée la page.",
-    own: (name) => `Sur cet appareil : la page « ${name} »`, ownOpen: "L’ouvrir", copyH: "Vous avez une copie d’une page ?", copyB: "Choisissez le fichier, et la page s’ouvre ici. Elle reste sur cet appareil.", copyOpen: "Ouvrir une copie", copyBad: "Ce n’est pas une copie d’une page Purna. Son nom finit par .json.", copyHas: "Cet appareil a maintenant une page, la copie n’a donc pas été ouverte.", play: "Commencer une séance",
+    own: (name) => `Sur cet appareil : la page « ${name} »`, ownOpen: "L’ouvrir", copyH: "Vous avez une copie d’une page ?", copyB: "Choisissez le fichier, et la page s’ouvre ici. Elle reste sur cet appareil.", copyOpen: "Ouvrir une copie", copyBad: "Ce n’est pas une copie d’une page Purna. Son nom finit par .json.", copyHas: "Cet appareil a maintenant une page, la copie n’a donc pas été ouverte.", appH: "Votre page est dans Safari ?", appB: "Cette appli a sa propre mémoire : elle ne voit pas une page qui est dans Safari. Ouvrez-y votre page et ajoutez-la encore une fois à l’écran d’accueil. La nouvelle icône ouvre votre page, et vous pouvez retirer celle-ci.", play: "Commencer une séance",
   },
   families: {
     h: "Ce n’est pas contre vous.",
