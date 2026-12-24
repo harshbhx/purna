@@ -3,7 +3,7 @@ export interface Update { day: string; when: string; title: string; items: { t: 
 
 export const UPDATES: Update[] = [
   {
-    day: "2026-12-23", when: "23 December 2026", title: "Practice on paper, for the days without a screen",
+    day: "2026-12-24", when: "24 December 2026", title: "Practice on paper, for the days without a screen",
     items: [
       { t: "A new sheet every time.", b: "Daisies, cups, apples, biscuits or clay lamps, few and big or many and small. A pencil is all it takes." },
       { t: "The answers on a page of their own.", b: "Beside the key it says what helps, and what not to say. Nobody has to remember it." },
