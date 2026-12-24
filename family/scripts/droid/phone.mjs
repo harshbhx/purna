@@ -132,7 +132,12 @@ export class Tab {
   /** Where the page itself begins on the phone's screen (under the address bar), and how many of the screen's dots one of its own is. */
   async frame() {
     const p = await this.run(() => ({ dots: devicePixelRatio, scale: visualViewport.scale, ox: visualViewport.offsetLeft, oy: visualViewport.offsetTop, w: innerWidth, h: innerHeight }));
-    if (!this.web || this.web.for !== `${p.w}x${p.h}`) { const n = nodes().filter((n) => n.cls === "android.webkit.WebView").sort((a, b) => b.w * b.h - a.w * a.h)[0]; this.web = { x: n?.x ?? 0, y: n?.y ?? 0, w: n?.w, h: n?.h, for: `${p.w}x${p.h}` }; }
+    // The page begins under Chrome's bar, or, where there's none (scrolled away, or an installed app), at the top of its own view.
+    if (!this.web || this.web.for !== `${p.w}x${p.h}`) {
+      const all = nodes(), web = all.find((n) => n.desc === "Web View") ?? all.filter((n) => n.cls === "android.webkit.WebView").sort((a, b) => b.w * b.h - a.w * a.h)[0], bar = all.filter((n) => /\/(menu_button|tab_switcher_button|home_button|url_bar|close_button|toolbar)$/.test(n.id) && n.h > 0 && n.y >= 0);
+      const top = Math.max(web?.y ?? 0, ...bar.map((n) => n.y + n.h));
+      this.web = { x: web?.x ?? 0, y: top, bottom: web ? web.y + web.h : 0, for: `${p.w}x${p.h}` };
+    }
     return { ...p, x: this.web.x, y: this.web.y };
   }
   async at(cx, cy) { const f = await this.frame(); return { x: f.x + (cx - f.ox) * f.dots * f.scale, y: f.y + (cy - f.oy) * f.dots * f.scale }; }
