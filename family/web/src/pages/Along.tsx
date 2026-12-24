@@ -59,7 +59,7 @@ function Letters({ t, wrong, was, onLetters }: { t: AlongText; wrong: string; wa
   const send = (e: FormEvent) => { e.preventDefault(); if (room) { onLetters(room); return; } setAsked(true); field.current?.focus(); };
   return (
     <SiteFrame plain>
-      <section aria-labelledby="page-h" className="wrap grid items-center gap-x-16 gap-y-12 pt-10 pb-16 md:pt-14 md:pb-24 lg:grid-cols-[1fr_1.12fr] sideways:grid-cols-2 sideways:items-start sideways:gap-8 sideways:pt-3">
+      <section aria-labelledby="page-h" className="wrap grid items-center gap-x-16 gap-y-12 pt-10 pb-16 md:pt-[clamp(16px,4vh,56px)] md:pb-24 lg:grid-cols-[1fr_1.12fr] sideways:grid-cols-2 sideways:items-start sideways:gap-8 sideways:pt-3">
         {/* On a phone held sideways the words stand left, the letters right, and the picture stays away: all of it fits on the screen. */}
         <div className="sideways:contents">
           <div>
@@ -67,7 +67,7 @@ function Letters({ t, wrong, was, onLetters }: { t: AlongText; wrong: string; wa
             <p className="m-0 mt-5 max-w-[40ch] text-[21px] leading-normal text-muted-foreground sideways:mt-3 sideways:text-[18px]">{t.enterB}</p>
             <p className="m-0 mt-2.5 max-w-[40ch] text-[18px] leading-normal text-muted-foreground sideways:text-[16px]">{t.beside}</p>
           </div>
-          <form id="along-form" className="mt-8 flex max-w-[31rem] flex-col gap-4 sideways:mt-0 sideways:gap-3" onSubmit={send}>
+          <form id="along-form" className="mt-8 flex max-w-[31rem] flex-col gap-4 md:mt-[clamp(14px,3.2vh,32px)] sideways:mt-0 sideways:gap-3" onSubmit={send}>
             <label htmlFor="along-room" className="text-[18px] font-semibold">{t.field}</label>
             <input
               id="along-room" ref={field} value={text} autoComplete="off" autoCapitalize="characters" autoCorrect="off" spellCheck={false} maxLength={9} enterKeyHint="go" aria-invalid={!!says} aria-describedby={says ? "along-wrong" : undefined}

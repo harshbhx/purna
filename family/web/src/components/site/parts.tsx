@@ -35,9 +35,9 @@ export function Lede({ children, className }: { children: ReactNode; className?:
 export function PageHead({ h, lede, bare = false, className, picture, children }: { h: string; lede: string; bare?: boolean; className?: string; picture?: ReactNode; children?: ReactNode }) {
   const words = (
     <>
-      <h1 id="page-h" className={cn("display m-0 max-w-[13ch] text-balance", picture ? "text-[clamp(46px,min(6.2vw,11.5vh),88px)]" : "text-[clamp(46px,min(7.2vw,11.5vh),96px)]", className)}>{h}</h1>
-      <Lede className="mt-7">{lede}</Lede>
-      {children && <div className="mt-9 flex flex-wrap items-center gap-3">{children}</div>}
+      <h1 id="page-h" className={cn("display m-0 max-w-[13ch] text-balance", picture ? "text-[clamp(46px,min(6.2vw,11vh),88px)]" : "text-[clamp(46px,min(7.2vw,11.5vh),96px)]", className)}>{h}</h1>
+      <Lede className="mt-7 md:mt-[clamp(16px,3.4vh,28px)]">{lede}</Lede>
+      {children && <div className="mt-9 flex md:mt-[clamp(20px,4vh,36px)] flex-wrap items-center gap-3">{children}</div>}
     </>
   );
   if (picture) return <section aria-labelledby="page-h" className="wrap grid grid-cols-[minmax(0,1fr)] items-center gap-x-14 gap-y-12 pt-12 pb-16 md:pt-[clamp(20px,6vh,64px)] md:pb-24 lg:grid-cols-[1.1fr_1fr]"><div>{words}</div>{picture}</section>;
