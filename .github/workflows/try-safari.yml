@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ref: ["try/safari-again"]
+        ref: ["main", "fix/try-again"]
     defaults:
       run:
         working-directory: family
@@ -20,6 +20,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ matrix.ref }}
+      - run: git fetch -q origin fix/try-again && git checkout FETCH_HEAD -- e2e/resilience.spec.ts
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -27,10 +28,10 @@ jobs:
           cache-dependency-path: family/package-lock.json
       - run: npm ci
       - run: npx playwright install --with-deps webkit
-      - run: npm run test:browsers -- --project=iphone resilience.spec.ts:44 --repeat-each=3 --retries=0 --trace=on
+      - run: npm run test:browsers -- --project=iphone resilience.spec.ts -g "arrive" --repeat-each=6 --retries=0 --trace=on
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: seen
+          name: seen-${{ strategy.job-index }}
           path: family/test-results
           retention-days: 2
