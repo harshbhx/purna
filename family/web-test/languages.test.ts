@@ -5,6 +5,7 @@ import { resolve } from "node:path";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { chosenLang, getLang, keepLinkLang, saveLang } from "@/lib/lang";
 import { SITE } from "@/lib/facts";
+import { loadText } from "@/lib/site-text";
 import { gu } from "@/lib/site-text/gu";
 import { hi } from "@/lib/site-text/hi";
 import { drawIn } from "@/prerender";
@@ -54,6 +55,11 @@ describe("the pages with an address in their own language", () => {
       expect(body.querySelector("div[lang]")!.getAttribute("lang")).toBe(p.lang);
     }
   });
+});
+
+it("the page for families gives them the word that nobody gave them, in every language", async () => {
+  const WORD = { en: /spatial neglect/, es: /negligencia espacial/, fr: /négligence spatiale/, pt: /negligência espacial/, hi: /नेग्लेक्ट/, gu: /નેગ્લેક્ટ/ };
+  for (const lang of Object.keys(WORD) as (keyof typeof WORD)[]) expect((await loadText(lang)).text.families.lede, lang).toMatch(WORD[lang]);
 });
 
 describe("the browser takes the language from the address", () => {

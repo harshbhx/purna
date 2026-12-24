@@ -145,7 +145,7 @@ export const fr: SiteText = {
   },
   families: {
     h: "Ce n’est pas contre vous.",
-    lede: "Quand une personne cesse de remarquer un côté après un AVC, ses proches le voient les premiers, et personne ne leur donne de mot pour le dire. Voici ce qui aide à la maison dès aujourd’hui, et comment s’entraîner ensemble.",
+    lede: "Quand une personne cesse de remarquer un côté après un AVC, ses proches le voient les premiers, et personne ne leur donne de mot pour le dire. Cela s’appelle la négligence spatiale, ou héminégligence. Voici ce qui aide à la maison dès aujourd’hui, et comment s’entraîner ensemble.",
     start: "Commencer une séance ensemble", example: "Voir une page d’exemple",
     helpH: "Ce qui aide dès aujourd’hui", helpB: "D’après le guide de la Kessler Foundation pour les familles, avec nos mots.", helpSource: "Le guide complet (en anglais)",
     help: [

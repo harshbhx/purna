@@ -144,7 +144,7 @@ export const pt: SiteText = {
   },
   families: {
     h: "Ninguém deixou você de lado.",
-    lede: "Quando alguém deixa de notar um lado depois de um AVC, quem está mais perto percebe primeiro, e ninguém conta como isso se chama. Aqui está o que ajuda em casa hoje, e como praticar juntos.",
+    lede: "Quando alguém deixa de notar um lado depois de um AVC, quem está mais perto percebe primeiro, e ninguém conta como isso se chama. O nome é negligência espacial, ou heminegligência. Aqui está o que ajuda em casa hoje, e como praticar juntos.",
     start: "Começar uma rodada juntos", example: "Ver uma página de exemplo",
     helpH: "O que ajuda hoje", helpB: "Do guia para famílias da Kessler Foundation, com as nossas palavras.", helpSource: "Ler o guia (em inglês)",
     help: [

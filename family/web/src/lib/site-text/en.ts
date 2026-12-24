@@ -144,7 +144,7 @@ export const en: SiteText = {
   },
   families: {
     h: "They aren’t ignoring you.",
-    lede: "When someone stops noticing one side after a stroke, the people closest to them see it first, and nobody hands them a word for it. Here’s what helps at home today, and how to practise together.",
+    lede: "When someone stops noticing one side after a stroke, the people closest to them see it first, and nobody hands them a word for it. It’s called spatial neglect. Here’s what helps at home today, and how to practise together.",
     start: "Start a round together", example: "See an example page",
     helpH: "What helps today", helpB: "From Kessler Foundation’s guide for families, in our words.", helpSource: "Read the full guide",
     help: [
