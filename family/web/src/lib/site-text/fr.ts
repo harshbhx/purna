@@ -137,9 +137,9 @@ export const fr: SiteText = {
   code: {
     h: "Ouvrez la page de votre famille", lede: "Il y a deux façons d’entrer. Une seule suffit, et une seule fois.",
     inviteH: "Avec une invitation", inviteB: (family, show) => `Sur un téléphone qui a déjà la page, ouvrez-la et appuyez sur « ${family} », puis sur « ${show} ». Ouvrez le lien ici, ou visez le code carré avec l’appareil photo de ce téléphone.`,
-    codeH: "Avec un code du casque ou des lunettes", codeB: "Il s’affiche après la première séance. Il ressemble à PETAL-7K3P.",
+    codeH: "Avec un code du casque ou des lunettes", codeB: "Il s’affiche après la première séance. Il ressemble à 7K3 P9W.",
     code: "Code", name: "Comment l’appelez-vous ?", nameEx: "Par exemple : Papa", open: "Ouvrir la page", opening: "Ouverture…",
-    errCode: "Tapez d’abord le code. Il ressemble à PETAL-7K3P.", errName: "Écrivez comment vous l’appelez, par exemple Papa ou Maria.",
+    errCode: "Tapez d’abord le code. Il ressemble à 7K3 P9W.", errName: "Écrivez comment vous l’appelez, par exemple Papa ou Maria.",
     example: "Voir d’abord un exemple", noCode: "Pas encore de page ? Faites une séance ici, puis enregistrez-la. C’est ce qui crée la page.",
     own: (name) => `Sur cet appareil : la page « ${name} »`, ownOpen: "L’ouvrir", copyH: "Vous avez une copie d’une page ?", copyB: "Choisissez le fichier, et la page s’ouvre ici. Elle reste sur cet appareil.", copyOpen: "Ouvrir une copie", copyBad: "Ce n’est pas une copie d’une page Purna. Son nom finit par .json.", play: "Commencer une séance",
   },

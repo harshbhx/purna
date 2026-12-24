@@ -2,7 +2,7 @@
 
 import { env, exports } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
-import { normalizePairCode, PAIR_ALPHABET, newPairCode } from "../src/lib/crypto";
+import { normalizePairCode, PAIR_ALPHABET, newPairCode, shownPairCode } from "../src/lib/crypto";
 import { call, check, deviceId, paired, session } from "./helpers";
 
 type J = Record<string, any>;
@@ -29,7 +29,7 @@ describe("POST /sessions (from the Lens)", () => {
     expect(r.headers.get("access-control-allow-origin")).toBe("*");
     const b = await body(r);
     expect(b.linked).toBe(false);
-    expect(b.pairCode).toMatch(/^PETAL-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}$/);
+    expect(b.pairCode).toMatch(/^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{3} [23456789ABCDEFGHJKMNPQRSTUVWXYZ]{3}$/);
     const hours = (Date.parse(b.pairExpiresAt) - Date.now()) / 3600000;
     expect(hours).toBeGreaterThan(71.9);
     expect(hours).toBeLessThanOrEqual(72);
@@ -47,7 +47,7 @@ describe("POST /sessions (from the Lens)", () => {
     const a = await body(await call("/api/v1/sessions", { body: { deviceId: dev, session: session() } }));
     await env.DB.prepare("UPDATE devices SET pair_expires_at = 1 WHERE device_id = ?").bind(dev).run();
     const b = await body(await call("/api/v1/sessions", { body: { deviceId: dev, session: session() } }));
-    expect(b.pairCode).toMatch(/^PETAL-/);
+    expect(b.pairCode).toMatch(/^.{3} .{3}$/);
     expect(Date.parse(b.pairExpiresAt)).toBeGreaterThan(Date.now());
     expect(b.pairCode === a.pairCode && Date.parse(b.pairExpiresAt) <= Date.now()).toBe(false);
   });
@@ -169,23 +169,25 @@ describe("pairing", () => {
     expect(me.sessions.map((s: J) => s.id)).toContain(firstSessionId);
   });
 
-  it("accepts the code typed loosely (lowercase, no dash)", async () => {
+  it("accepts the code typed loosely (lowercase, no space)", async () => {
     const dev = deviceId();
     const { pairCode } = await body(await call("/api/v1/sessions", { body: { deviceId: dev, session: session() } }));
-    const loose = pairCode.replace("PETAL-", "petal ").toLowerCase();
+    const loose = pairCode.replace(" ", "").toLowerCase();
     const r = await call("/api/v1/pair", { body: { code: loose, name: "  Ramesh   Bhai " } });
     expect(r.status).toBe(200);
     expect((await body(r)).patient.name).toBe("Ramesh Bhai");
   });
 
-  it("still takes a code from when they started with DIYA", async () => {
-    const dev = deviceId();
-    const { pairCode } = await body(await call("/api/v1/sessions", { body: { deviceId: dev, session: session() } }));
-    const old = pairCode.replace("PETAL-", "DIYA-");
-    await env.DB.prepare("UPDATE devices SET pair_code = ? WHERE device_id = ?").bind(old, dev).run();
-    const r = await call("/api/v1/pair", { body: { code: old, name: "Papa" } });
-    expect(r.status).toBe(200);
-    expect((await body(r)).patient.name).toBe("Papa");
+  it("still takes a code of four from before, and shows the glasses the same one until it runs out", async () => {
+    for (const old of ["DIYA-7K3P", "PETAL-9WXD"]) {
+      const dev = deviceId(), send = async () => (await body(await call("/api/v1/sessions", { body: { deviceId: dev, session: session() } }))).pairCode;
+      await send();
+      await env.DB.prepare("UPDATE devices SET pair_code = ? WHERE device_id = ?").bind(old, dev).run();
+      expect(await send()).toBe(old);
+      const r = await call("/api/v1/pair", { body: { code: old, name: "Papa" } });
+      expect(r.status).toBe(200);
+      expect((await body(r)).patient.name).toBe("Papa");
+    }
   });
 
   it("a second attempt with the same code gets 409 'Already paired'", async () => {
@@ -196,12 +198,12 @@ describe("pairing", () => {
   });
 
   it("unknown and expired codes are 404; bad names are 400", async () => {
-    expect((await call("/api/v1/pair", { body: { code: "PETAL-2222", name: "x" } })).status).toBe(404);
+    for (const code of ["222 222", "PETAL-2222"]) expect((await call("/api/v1/pair", { body: { code, name: "x" } })).status).toBe(404);
     const dev = deviceId();
     const { pairCode } = await body(await call("/api/v1/sessions", { body: { deviceId: dev, session: session() } }));
     expect((await call("/api/v1/pair", { body: { code: pairCode, name: "" } })).status).toBe(400);
     expect((await call("/api/v1/pair", { body: { code: pairCode, name: "x".repeat(41) } })).status).toBe(400);
-    expect((await call("/api/v1/pair", { body: { code: "PETAL-0000", name: "x" } })).status).toBe(400);
+    for (const code of ["000 000", "PETAL-0000", "7K3"]) expect((await call("/api/v1/pair", { body: { code, name: "x" } })).status).toBe(400);
     await env.DB.prepare("UPDATE devices SET pair_expires_at = 1 WHERE device_id = ?").bind(dev).run();
     const r = await call("/api/v1/pair", { body: { code: pairCode, name: "Papa" } });
     expect(r.status).toBe(404);
@@ -366,7 +368,7 @@ describe("delete everything", () => {
     // The glasses can start again: a new session gets a new code.
     const again = await body(await call("/api/v1/sessions", { body: { deviceId: dev, session: session() } }));
     expect(again.linked).toBe(false);
-    expect(again.pairCode).toMatch(/^PETAL-/);
+    expect(again.pairCode).toMatch(/^.{3} .{3}$/);
   });
 });
 
@@ -374,14 +376,18 @@ describe("pair codes", () => {
   it("use only the unambiguous alphabet and normalise typed input", () => {
     for (let i = 0; i < 500; i++) {
       const c = newPairCode();
-      expect(c).toMatch(/^PETAL-.{4}$/);
+      expect(c).toMatch(/^PETAL-.{6}$/);
       for (const ch of c.slice(6)) expect(PAIR_ALPHABET).toContain(ch);
+      // As the glasses show it, and typed back the same way.
+      expect(shownPairCode(c)).toBe(`${c.slice(6, 9)} ${c.slice(9)}`);
+      expect(normalizePairCode(shownPairCode(c))).toBe(c);
     }
-    expect(normalizePairCode(" petal-7k3p ")).toBe("PETAL-7K3P");
-    expect(normalizePairCode("DIYA-7K3P")).toBe("PETAL-7K3P");       // how they started until December 2026
+    for (const typed of [" 7k3 p9w ", "7K3P9W", "7k3-p9w", "7k3–p9w", "7k3.p9w", "PETAL-7K3P9W"]) expect(normalizePairCode(typed)).toBe("PETAL-7K3P9W");
+    // Until 24 December 2026 they had four, and until that month they began with DIYA.
+    expect(normalizePairCode("DIYA-7K3P")).toBe("PETAL-7K3P");
     expect(normalizePairCode("7K3P")).toBe("PETAL-7K3P");
-    expect(normalizePairCode("PETAL-7K3O")).toBeNull();
-    expect(normalizePairCode("PETAL-7K3")).toBeNull();
+    expect(shownPairCode("PETAL-7K3P")).toBe("PETAL-7K3P");
+    for (const wrong of ["PETAL-7K3O", "PETAL-7K3", "7K3 P9", "7K3 P9WX", "7K3 P9O"]) expect(normalizePairCode(wrong)).toBeNull();
   });
 });
 

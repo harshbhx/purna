@@ -37,7 +37,7 @@ export function CodeForm({ onPaired }: { onPaired: (key: string) => void }) {
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="pair-code">{c.code}</Label>
-        <Input id="pair-code" name="code" value={code} onChange={(e) => setCode(e.target.value)} aria-describedby="pair-code-ex" autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={12} className="h-[62px] text-[22px] tracking-[0.08em] uppercase" />
+        <Input id="pair-code" name="code" value={code} onChange={(e) => setCode(e.target.value)} aria-describedby="pair-code-ex" autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={20} className="h-[62px] text-[22px] tracking-[0.08em] uppercase" />
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="pair-name">{c.name}</Label>

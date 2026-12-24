@@ -76,8 +76,17 @@ describe("the numbers it gives", () => {
     expect(read("family/src/lib/crypto.ts")).toMatch(/newSecret\(\)[^}]*randomBytes\(32\)/);
     expect(answer(/sign in/)).toMatch(/32 bytes.*SHA-256/);
     expect(api).toContain("PAIR_TTL_MS = 72 * 3600 * 1000");
-    expect(/name = "PAIR_LIMIT"[\s\S]*?limit = (\d+)/.exec(toml)![1]).toBe("10");
-    expect(plain(UNSOLVED[0].b)).toMatch(/Four letters and numbers, good for 72 hours.*ten tries a minute/);
+    // The code on the glasses, in SECURITY.md and on the security page: how long it is and lives, and how many tries there are.
+    const [each, all, old] = [/name = "PAIR_LIMIT"[\s\S]*?limit = (\d+)/.exec(toml)![1], ...(/WRONG_MOST = (\d+), WRONG_MOST_OLD = (\d+), WRONG_MS = 10 \* 60_000, SHUT_MS = 3600_000/.exec(api) ?? []).slice(1)], codes = 31 ** Number(/PAIR_LENGTH = (\d)/.exec(read("family/src/lib/crypto.ts"))![1]);
+    expect([each, all, old, codes]).toEqual(["20", "300", "10", 887_503_681]);
+    const security = read("SECURITY.md"), page = read("family/web/src/content/docs/security.md"), docs = read("docs/03-ARCHITECTURE.md");
+    expect(security).toContain(`Six characters from 31, for 72 hours, and it works once. One address gets ${each} tries a minute. After ${all} wrong ones in ten minutes`);
+    expect(page).toContain(`The code on the glasses has six letters and numbers. It lasts 72 hours and works once. After ${all} wrong ones in ten minutes`);
+    // One round of tries, then an hour shut: 72 of those while a code lives.
+    const chance = Math.floor(codes / (72 * Number(all)) / 1000);
+    for (const text of [page, docs]) expect(text).toContain(`1 chance in ${chance},000`);
+    expect(docs).toContain("1 chance in 1,280");
+    expect(Math.round(31 ** 4 / (72 * Number(old)) / 10) * 10).toBe(1280);
   });
   it("a round's limits are the engine's", () => {
     const types = read("Assets/Scripts/Core/PurnaTypes.ts"), much = ALL.find((r) => r.title === "Too much in one go")!.does.join(" ");

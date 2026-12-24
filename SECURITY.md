@@ -14,6 +14,7 @@ The same page in plain words, for families and therapists: [purna.byharsh.cv/doc
 | **Therapists' links** | Stop after 7 days, or when the family stops them. Read the rounds, write notes, choose the next round, and nothing else |
 | **Scripts** | A content security policy with `script-src 'self'`: no inline scripts, nothing from other sites. React draws everything people type as text |
 | **What comes in** | Every round is checked field by field and can't be larger than 64 KB (`family/src/lib/validate.ts`) |
+| **The code on the glasses** | Six characters from 31, for 72 hours, and it works once. One address gets 20 tries a minute. After 300 wrong ones in ten minutes, wherever they came from, every typed code waits for an hour, except one that's less than ten minutes old |
 | **How often** | Pairing, saving, the glasses' question about the next round, notes and plans are limited per minute (`family/src/lib/limits.ts`) |
 | **The glasses** | Their question about the next round needs the 128-bit device ID, and gets back a level, a side and a hint delay, never a name or a result |
 | **A round in the browser** | Stays in the tab until somebody presses Save, or lets someone watch along |
@@ -22,7 +23,7 @@ The same page in plain words, for families and therapists: [purna.byharsh.cv/doc
 
 ## What isn't solved yet
 
-- **The code on the glasses is short:** four characters from 31, for 72 hours. Pairing allows 10 tries a minute from one address, but Cloudflare counts per location, so many addresses together could still guess one. Longer codes, or one limit for everybody, have to come before a clinic uses the glasses.
+- **Glasses are known by a number alone:** 128 random bits that they keep and send with every round. Whoever has that number can add rounds to the page those glasses are linked to, and read or use up the round a therapist chose, but never sees a name or a result. How each pair would get a key of its own is in `docs/03-ARCHITECTURE.md` §6.2. It has to come before a clinic uses the glasses.
 - **Anyone with a family's invite can open the page.** There's no second check. The way out is Delete everything and a new page.
 - **Anyone with the six letters of a round can watch it,** and pause or finish it. The page that plays shows how many are watching, not who they are.
 - **Nobody from outside has audited Purna.**

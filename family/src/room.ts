@@ -35,6 +35,22 @@ export class WatchRoom extends DurableObject<Env> {
     return now + ROOM_MS;
   }
 
+  /** Not a room: a count that everybody shares, for the tries at pairing codes (countTry in api.ts), under a name no room can have.
+   *  One more, please: true up to `most` of them in `ms`, and then no more for `shut`. Asked and counted in one go, so a thousand
+   *  at once can't slip through. It lives here because a class of its own couldn't be taken out of the Worker again. */
+  another(most: number, ms: number, shut: number): boolean {
+    const { kv } = this.ctx.storage, now = Date.now(), anew = (kv.get<number>("until") ?? 0) <= now, n = (anew ? 0 : kv.get<number>("n") ?? 0) + 1;
+    if (n > most) return false;
+    kv.put("n", n);
+    if (anew || n === most) {
+      const until = now + (n === most ? shut : ms);
+      kv.put("until", until);
+      void this.ctx.storage.setAlarm(until);                       // and then nothing is left of it
+    }
+    if (n === most) console.warn("purna-family: too many wrong pairing codes, typed codes wait for a while");
+    return true;
+  }
+
   /** A line for the page that plays (…/own) or for one that watches. Whatever is wrong is said by closing it: a page can read
    *  the number then, and it can't read why a line was refused. Wrong letters and a wrong key look the same. */
   async fetch(req: Request): Promise<Response> {

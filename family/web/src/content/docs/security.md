@@ -49,7 +49,8 @@ Only your own page can say what happens on the table: it has a key of 32 random 
 - The site runs only its own code. Nothing is loaded from other companies: no ads, no analytics, no fonts, no buttons. A strict content security policy makes the browser enforce it.
 - Every round is checked field by field before it's stored, and it can't be larger than 64 KB.
 - Whatever people type is shown as text and never as code.
-- Trying codes or letters, sending rounds and writing notes are limited per minute, so nobody can guess or flood their way in.
+- The code on the glasses has six letters and numbers. It lasts 72 hours and works once. After 300 wrong ones in ten minutes, wherever they come from, every typed code has to wait for an hour, except one that's less than ten minutes old. After that, somebody who keeps guessing for all 72 hours has 1 chance in 41,000.
+- Trying codes or letters, sending rounds and writing notes are limited per minute, so nobody can flood their way in.
 - The camera, the microphone and the location are switched off for the whole site. The one exception is the camera on /play, after you switch it on.
 - Every change is tested automatically before it goes live, and the live site is checked once a day.
 
@@ -62,7 +63,7 @@ Only your own page can say what happens on the table: it has a key of 32 random 
 We'd rather you heard this from us.
 
 - **Anyone with the invite can open the page.** There's no second check. If an invite reaches the wrong person, download what you want to keep, press **Delete everything**, and start a new page.
-- **The code on the glasses is short,** so that a person can type it: four letters and numbers after `PETAL-`. It lasts 72 hours, works once, and only a few tries a minute are allowed. A patient attacker with many computers could still guess one. We'll make it longer before the glasses are used in a clinic.
+- **Glasses are known by a number alone.** They have no key, only a random number of 32 characters. Whoever got hold of it could add rounds to the page they're linked to, and see or use up the round the therapist chose, but never a name or a result. We'll give each pair a key of its own before the glasses are used in a clinic.
 - **Anyone with the six letters can watch.** There's no second check, and the page that plays shows how many are watching, not who. Give them only to people you'd let into the room, and press **Stop sharing** when a number is there that you didn't expect.
 - **Nobody from outside has audited Purna,** and it has no security certificate. The code is open, so anyone can look: [github.com/harshbhx/purna](https://github.com/harshbhx/purna).
 

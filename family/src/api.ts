@@ -1,7 +1,7 @@
 // Purna Family API, /api/v1 (docs/03-ARCHITECTURE.md §6.2).
 
 import type { SessionJson } from "../../Assets/Scripts/Core/Report";
-import { newId, newPairCode, newSecret, normalizePairCode, sha256 } from "./lib/crypto";
+import { isOldPairCode, newId, newPairCode, newSecret, normalizePairCode, sha256, shownPairCode } from "./lib/crypto";
 import { judge, ready } from "../web/src/lib/xr-report";
 import { readHeadset } from "./lib/headset";
 import { bearer, errorResponse, HttpError, json, readJson } from "./lib/http";
@@ -16,7 +16,7 @@ import { CLOSED } from "../web/src/lib/along";
 export interface Env {
   DB: D1Database;
   ASSETS: Fetcher;
-  /** 10 pairing attempts a minute per caller IP: slows down guessing pairing codes. */
+  /** 20 pairing attempts a minute per caller IP: slows down guessing pairing codes. All callers together have a limit too (countTry). */
   PAIR_LIMIT: RateLimiter;
   /** 20 rounds a minute per glasses (deviceId), and 20 a minute added to one family's page. */
   SESSION_LIMIT: RateLimiter;
@@ -27,12 +27,18 @@ export interface Env {
   NOTIFY_LIMIT: RateLimiter;
   /** 10 a minute per caller IP, for each of: making a room to watch along in, coming back to one's own, and joining one. */
   ALONG_LIMIT: RateLimiter;
-  /** The rooms for watching a round along (room.ts), each found by its letters. */
+  /** The rooms for watching a round along (room.ts), each found by its letters. Two more hold the counts of wrong codes (countTry). */
   ROOMS: DurableObjectNamespace<WatchRoom>;
 }
 
 export const API_VERSION = "1.0.0";
 const PAIR_TTL_MS = 72 * 3600 * 1000;
+/** Codes that weren't right, everybody's together: this many in ten minutes, and typed codes wait for an hour. One address gets
+ *  200 tries in that time (PAIR_LIMIT), so nobody can shut the others out alone. The codes of four from before 24 December 2026
+ *  are easier to guess, so theirs shuts after ten; the last of them runs out on the 27th. */
+const WRONG_MOST = 300, WRONG_MOST_OLD = 10, WRONG_MS = 10 * 60_000, SHUT_MS = 3600_000;
+/** A code this young opens even then: a browser sends its own straight back, and a family types it off the glasses. */
+const FRESH_MS = 10 * 60_000;
 const DAY_MS = 24 * 3600 * 1000;
 const MAX_SESSIONS_LISTED = 200;
 const NOTICED_LISTED_DAYS = 90;
@@ -198,7 +204,7 @@ async function postSession(req: Request, env: Env): Promise<Response> {
 
   const out: Record<string, unknown> = { sessionId: session.sessionId, linked: !!device.patient_id };
   if (pairCode) {
-    out.pairCode = pairCode;
+    out.pairCode = shownPairCode(pairCode);
     out.pairExpiresAt = new Date(pairExpiresAt!).toISOString();
   }
   return json(existing ? 200 : 201, out, CORS);
@@ -206,12 +212,25 @@ async function postSession(req: Request, env: Env): Promise<Response> {
 
 // ---------- pairing ----------
 
+/** Counts one more try at a code, whoever it came from. Once there have been too many, nobody is told whether theirs is right. */
+async function countTry(env: Env, code: string): Promise<void> {
+  const old = isOldPairCode(code);
+  let open: boolean;
+  try {
+    open = await env.ROOMS.getByName(old ? "codes of four" : "codes of six").another(old ? WRONG_MOST_OLD : WRONG_MOST, WRONG_MS, SHUT_MS);
+  } catch (e) {
+    console.error("purna-family can't count tries", e instanceof Error ? e.message : String(e));
+    throw new HttpError(503, "busy", "Couldn't check that code just now. Wait a minute and try again.");
+  }
+  if (!open) throw new HttpError(429, "many_wrong", "Too many wrong codes are coming in just now, maybe not from you. Wait an hour, then type yours again. A code lasts 72 hours.");
+}
+
 async function postPair(req: Request, env: Env): Promise<Response> {
   const ip = callerIp(req);
   if (ip) await enforce(env.PAIR_LIMIT, `pair:${ip}`);
   const body = await readJson(req);
   const code = typeof body.code === "string" ? normalizePairCode(body.code) : null;
-  if (!code) throw new HttpError(400, "bad_code", "That code doesn't look right. It's like PETAL-7K3P.");
+  if (!code) throw new HttpError(400, "bad_code", "That code doesn't look right. It's like 7K3 P9W.");
   const name = cleanName(body.name);
   if (!name) throw new HttpError(400, "bad_name", "Type a name between 1 and 40 characters.");
   const now = Date.now();
@@ -220,6 +239,7 @@ async function postPair(req: Request, env: Env): Promise<Response> {
   const device = await env.DB.prepare("SELECT device_id, patient_id, pair_expires_at FROM devices WHERE pair_code IN (?, ?) ORDER BY pair_code DESC")
     .bind(code, code.replace("PETAL", "DIYA"))
     .first<{ device_id: string; patient_id: string | null; pair_expires_at: number | null }>();
+  if (!device || device.patient_id || (device.pair_expires_at ?? 0) - now < PAIR_TTL_MS - FRESH_MS) await countTry(env, code);
   if (!device) throw new HttpError(404, "unknown_code", "We couldn't find that code. Check it on the glasses.");
   // The code stays on a paired device so a second attempt gets a clear answer instead of "not found".
   if (device.patient_id) throw new HttpError(409, "already_paired", "Already paired. Ask your family for the invite link.");
@@ -634,7 +654,8 @@ export async function handleApi(req: Request, env: Env): Promise<Response> {
     throw new HttpError(404, "no_route", "Not found.");
   } catch (e) {
     const extra = isSessions ? CORS : {};
-    if (e instanceof HttpError) return errorResponse(e, e.status === 429 && e.code === "slow_down" ? { ...extra, "retry-after": String(RETRY_AFTER_S) } : extra);
+    const wait = e instanceof HttpError && (e.code === "slow_down" ? RETRY_AFTER_S : e.code === "many_wrong" ? SHUT_MS / 1000 : 0);
+    if (e instanceof HttpError) return errorResponse(e, wait ? { ...extra, "retry-after": String(wait) } : extra);
     console.error("purna-family error", e instanceof Error ? e.message : String(e));
     return errorResponse(new HttpError(500, "server_error", "Something went wrong on our side."), extra);
   }

@@ -242,7 +242,7 @@ describe("the end of a sitting", () => {
   it("sends nothing until Send to family is pressed, then every round of the sitting, and shows the code", async () => {
     const { c } = lens({}, { learned: "yes" });
     const sent: Any[] = [];
-    studio.answer = (url, body) => { if (body) sent.push(body); return body ? { status: 201, body: { pairCode: "PETAL-7K3P" } } : { status: 404, body: {} }; };
+    studio.answer = (url, body) => { if (body) sent.push(body); return body ? { status: 201, body: { pairCode: "7K3 P9W" } } : { status: 404, body: {} }; };
     await walkTo(c, "round");
     await finish(c, 3, 1);
     c.press(SAY.good);
@@ -266,7 +266,7 @@ describe("the end of a sitting", () => {
     expect(sent.map((b) => b.session.comfort)).toEqual(["fine", "tired"]);
     expect(sent.every((b) => /^[0-9a-f]{32}$/.test(b.deviceId) && b.session.schema === "purna.session.v1")).toBe(true);
     expect(studio.store["purna.sent"]).toBe("yes");
-    expect(c.getState().title).toBe("PETAL-7K3P");
+    expect(c.getState().title).toBe("7K3 P9W");
     expect(c.getState().buttons).toEqual([SAY.back]);
   });
 
@@ -519,6 +519,26 @@ describe("what's seen from the chair", () => {
     c.press(SAY.dizzy);
     studio.run(1);
     fits("rest", /^(Title|Line)/);
+  });
+
+  // As the server sends it (family/src/lib/crypto.ts), with the widest letters too, and the older kind of code.
+  for (const code of ["7K3 P9W", "WWW WWW", "PETAL-7K3P"]) it(`fits the family's code, whole and on one line: ${code}`, async () => {
+    const { c } = lens({}, { learned: "yes" });
+    studio.answer = (_url, body) => (body ? { status: 201, body: { pairCode: code } } : { status: 404, body: {} });
+    await walkTo(c, "round");
+    await finish(c, 4, 4);
+    c.press(SAY.good);
+    await until(() => c.getState().flowerOpen);
+    studio.run(2);
+    c.press(SAY.done);
+    studio.run(1);
+    c.press(SAY.send);
+    expect(await until(() => c.getState().sendStatus === "pair")).toBe(true);
+    studio.run(1);
+    expect(c.getState().title).toBe(code);
+    fits("the code", /^(Title|Line|Button|Face)/);
+    const { box } = framed((n) => n === "Title");
+    expect(box.x1 - box.x0).toBeLessThanOrEqual(27);
   });
 });
 

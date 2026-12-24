@@ -31,7 +31,7 @@ migrations_dir = "migrations"
 name = "PAIR_LIMIT"
 namespace_id = "26011"
   [ratelimits.simple]
-  limit = 10
+  limit = 20
   period = 60
 
 [[ratelimits]]

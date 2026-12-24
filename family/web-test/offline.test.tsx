@@ -19,7 +19,7 @@ let up = true, calls: string[] = [], answer: (path: string) => { status: number;
 const KEY = "k".repeat(43), MADE = "m".repeat(43);
 beforeEach(() => {
   up = true; calls = [];
-  answer = (path) => (path === "/sessions" ? { status: 201, body: { pairCode: "PETAL-7K3P" } } : path === "/pair" ? { status: 200, body: { familyKey: MADE, patient: { name: "Dad" } } } : path === "/me" ? { status: 200, body: { patient: { name: "Papa" }, sessions: [] } } : { status: 201, body: {} });
+  answer = (path) => (path === "/sessions" ? { status: 201, body: { pairCode: "7K3 P9W" } } : path === "/pair" ? { status: 200, body: { familyKey: MADE, patient: { name: "Dad" } } } : path === "/me" ? { status: 200, body: { patient: { name: "Papa" }, sessions: [] } } : { status: 201, body: {} });
   localStorage.clear();
   vi.stubGlobal("fetch", vi.fn(async (url: string, o: RequestInit) => {
     if (!up) throw new TypeError("Failed to fetch");
