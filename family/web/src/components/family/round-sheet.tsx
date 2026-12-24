@@ -136,7 +136,7 @@ export function RoundSheet({ c, earlier, later, onGo, onClose, onClosed, onGone 
               {!demo && <DeleteRound key={c.id} id={c.id} onGone={onGone} />}
             </div>
           </div>
-          <DialogPrimitive.Close aria-label={t.close} className="absolute top-4 right-4 grid size-12 cursor-pointer place-items-center rounded-full bg-white/14 text-white outline-none backdrop-blur hover:bg-white/24 focus-visible:outline-3 focus-visible:outline-ring lg:top-5 lg:right-6 lg:bg-muted lg:text-foreground lg:backdrop-blur-none lg:hover:bg-dusk-deep dark:lg:hover:bg-night-raised"><X aria-hidden="true" className="size-6" /></DialogPrimitive.Close>
+          <DialogPrimitive.Close aria-label={t.close} className="absolute top-4 right-4 grid size-12 cursor-pointer place-items-center rounded-full bg-night-line text-white outline-none hover:bg-night-raised focus-visible:outline-3 focus-visible:outline-ring lg:top-5 lg:right-6 lg:bg-muted lg:text-foreground lg:hover:bg-dusk-deep dark:lg:hover:bg-night-raised"><X aria-hidden="true" className="size-6" /></DialogPrimitive.Close>
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>
