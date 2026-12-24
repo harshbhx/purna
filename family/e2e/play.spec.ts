@@ -225,9 +225,9 @@ test("a round nobody has saved yet is still there when Android has closed the br
   await page.getByRole("button", { name: "Start" }).click();
   await finishRound(page);
   await expect(page.locator("#play-result")).toBeVisible();
-  // What's left of a tab then: its history, and nothing it had kept for itself.
-  await page.evaluate(() => sessionStorage.clear());
-  await page.reload();
+  // What's left of a tab then: its history, and nothing it had kept for itself. The page loads itself again: when the test tool does it,
+  // Firefox forgets the history's notes too, which it doesn't for anybody else.
+  await Promise.all([page.waitForEvent("load"), page.evaluate(() => { setTimeout(() => { sessionStorage.clear(); location.reload(); }, 0); })]);
   await expect(page.locator("#play-unsaved")).toContainText("One round isn’t saved yet.");
   await page.locator("#play-last").click();
   await expect(page.locator("#result-h")).toBeFocused();
