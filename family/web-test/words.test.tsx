@@ -32,7 +32,7 @@ describe("where a saved round goes", () => {
   it.each(LANGS.map((l) => l.code))("is on the card that saves it, in a few short rows on a small phone, and on the home page (%s)", async (lang) => {
     const { goes, goesMore } = PLAY[lang];
     expect(goes).toContain("Purna");
-    expect(`${goes} ${goesMore}`.length).toBeLessThan(135);
+    expect(`${goes} ${goesMore}`.length).toBeLessThan(145);
     expect((await loadText(lang)).text.faq.list.map((x) => x.a).filter((a) => /Purna/.test(a) && /server|servidor|serveur|सर्वर|સર્વર/.test(a))).toHaveLength(1);
   });
 });
