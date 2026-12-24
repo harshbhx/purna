@@ -60,6 +60,7 @@ import { secondFinger } from "@/lib/second-finger";
 import { isKept, readPlayed, savePlayed, toCard, unfelt, unsaved } from "@/lib/session";
 import { goAlong, slipBack, stillToGo, type Goes } from "@/lib/in-a-row";
 import { feelAloud, resultAloud } from "@/lib/spoken";
+import { TWICE_MS } from "@/lib/twice";
 import { asksForCheck } from "@/lib/start";
 import type { Plan, SessionJson } from "@/lib/types";
 import { useUnsent } from "@/lib/unsent";
@@ -83,6 +84,8 @@ const ENDED_MS = 2600;
 const AWAY_S = 4;
 /** How long after the last hint there is, with nothing touched since, the round says something of its own (s). */
 const QUIET_S = 8;
+/** How long the screen stays on at the question between two rounds (ms): a rest, but not a phone somebody has put down. */
+const RESTS_MS = 180_000;
 /** Looked at from here on either side (cm), the table has been in view to that end. */
 const END_CM = 12;
 
@@ -108,6 +111,7 @@ export function Play() {
   const [over, setOver] = useState(false);                       // the round has ended; the last flame is still catching
   const [enough, setEnough] = useState(false);                   // there's no more help to come, so Done stands between the arrows
   const [turned, setTurned] = useState(false);                   // they've looked along the table in this round
+  const [steady, setSteady] = useState(true);                    // the finger that set this table is off it (TWICE_MS)
   const [sel, setSel] = useState<number | null>(null);
   const [byKeys, setByKeys] = useState(false), [told, setTold] = useState("");   // somebody plays with the keyboard; what a screen reader says of the one that's picked
   const [held, setHeld] = useState<{ id: number; p: number } | null>(null);
@@ -152,6 +156,7 @@ export function Play() {
   const waits = useMemo(() => (stage === "intro" ? unsaved(!!family.page) : []), [stage, family.page]);
   /** Rounds follow each other: one question between two of them. Not after a check, or with Feel neglect on: those are for looking at. */
   const flows = sitting && !checking && set.neglect === "off";
+  const goesOn = stage === "feel" && flows && stillToGo(family.page?.sessions);           // there's room for another one today
   const isFirst = (s: string) => [t.first, t.firstOther, t.head.first, t.head.firstOther, t.check.first].includes(s);
 
   const change = (patch: Partial<PlaySettings>) => setKept((s) => {
@@ -217,6 +222,7 @@ export function Play() {
     setOver(false);
     setEnough(false);
     setTurned(false);
+    setSteady(true);
     setPlace(null);
     hover.current = null;
     foundAt.current = 0;
@@ -263,6 +269,8 @@ export function Play() {
     setPhase(pastDrift(e, 0, e.start(0).phase));
     along.round(e, "screen");
     clear(e.items("near"), "task");
+    setSteady(false);
+    later(TWICE_MS, () => setSteady(true));
     setSays(firstWords);
     after(firstWords);
     later(7000, () => setSays((s) => (isFirst(s) ? "" : s)));
@@ -416,7 +424,7 @@ export function Play() {
     return () => { cancelAnimationFrame(raf); document.removeEventListener("visibilitychange", hides); };
   }, [playing]);
 
-  useAwake(playing);
+  useAwake(playing || goesOn, playing ? undefined : RESTS_MS);
 
   useEffect(() => {
     if (playing) table.current?.focus({ preventScroll: true });
@@ -488,6 +496,7 @@ export function Play() {
     const k = ev.key, done = () => ev.preventDefault();
     if (k === "p" || k === "P" || k === "Escape") { togglePause(); done(); return; }
     if (paused || over) return;
+    if (ev.repeat && (k === "Enter" || k === " ")) { done(); return; }                                // held down since the button before: not a press of its own
     if (/^(Arrow|Enter$| $)/.test(k)) setByKeys(true);
     if (stage === "task" && phase === "bisect") {
       if (k === "Backspace" || k === "z" || k === "Z") { undoMark(); done(); } else if (linesKeys.current?.key(ev)) done();
@@ -587,7 +596,6 @@ export function Play() {
   const search = useSearch(session, stage === "result" && !!place, calm || comfort === "dizzy");
   const near = session?.near, found = near ? near.leftHits + near.rightHits : 0, whole = near ? near.leftTotal + near.rightTotal : 0;
   const simple = session?.settings.feedback === "simple";
-  const goesOn = stage === "feel" && flows && stillToGo(family.page?.sessions);           // there's room for another round today
   const step = (stage === "result" || goesOn) && !family.waiting ? stepAfter(kept.level, readPlayed(), family.page?.sessions) : null;
   // The check before this one, played in this tab or saved on the family's page.
   const lastCheck = checkBefore(session, [...readPlayed().map(toCard), ...(family.page?.sessions ?? [])]);
@@ -637,7 +645,7 @@ export function Play() {
       {...(playing ? { tabIndex: 0, role: "application", "aria-label": t.table } : { tabIndex: -1 })}
       data-view={drawing ? "drawing" : "table"} data-phase={phase} data-side={shown.side} data-theme={shown.theme} data-neglect={set.neglect} data-large={set.large ? "on" : "off"}
       data-paused={paused ? "true" : "false"} data-lit={lit.size} data-yaw={Math.round(yawFor(cx))} data-items={items.length}
-      className={cn("overflow-hidden outline-none", stage === "result" ? "relative aspect-[41/29] rounded-3xl md:rounded-[40px]" : stage === "intro" ? "portrait:relative portrait:[grid-area:1/1] landscape:absolute landscape:inset-0" : "absolute inset-0 focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring")}
+      className={cn("overflow-hidden outline-none", !steady && "pointer-events-none", stage === "result" ? "relative aspect-[41/29] rounded-3xl md:rounded-[40px]" : stage === "intro" ? "portrait:relative portrait:[grid-area:1/1] landscape:absolute landscape:inset-0" : "absolute inset-0 focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring")}
     >
       {picture}
     </div>

@@ -98,6 +98,21 @@ describe("from Another round on", () => {
     expect(look("comfort-fine")).toBe(look("comfort-dizzy"));
   });
 
+  it("takes the second press of a hand that shakes for what it is: neither a lamp nor an answer", async () => {
+    await sit();
+    const still = (e: Element) => !e.closest(".pointer-events-none"), wait = (ms: number) => act(async () => { await new Promise((r) => setTimeout(r, ms)); });
+    expect(still(id("play-table")!)).toBe(false);
+    await wait(500);
+    expect(still(id("play-table")!)).toBe(true);
+    // Enter, held down since "Fine": the table has the focus now, and lights nothing.
+    await act(async () => { fireEvent.keyDown(id("play-table")!, { key: "Enter", repeat: true }); });
+    expect(id("play-table")!.dataset.lit).toBe("0");
+    await through(1);
+    expect(still(id("comfort-fine")!)).toBe(false);
+    await wait(500);
+    expect([still(id("comfort-fine")!), still(id("feel-enough")!)]).toEqual([true, true]);
+  });
+
   it("says when the next table has more on it", async () => {
     const good = (s: SessionJson): SessionJson => ({ ...s, startedAt: new Date(Date.now() - 60_000).toISOString(), sessionId: "s_before", settings: { ...s.settings, preset: "easy", check: undefined, side: "L" }, cues: { ...s.cues, hint1: 0, hint2: 0 }, comfort: "fine",
       near: { ...s.near, leftHits: s.near.leftTotal, rightHits: s.near.rightTotal } });

@@ -4,10 +4,11 @@
 // After the first round it's asked before any result. From then on (lib/in-a-row) this is all there is between two tables: the round's
 // flower and its sentence, the question, and "Fine" goes on to the next one. The three answers look alike, so that none of them is the one
 // to press, not even the one a mouse happens to rest on: whether somebody is tired or dizzy is what decides if there's a next round at all.
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import type { PlayText } from "@/lib/play-text";
+import { TWICE_MS } from "@/lib/twice";
 import { cn } from "@/lib/utils";
 import type { Comfort } from "../../../../../../Assets/Scripts/Core/PurnaTypes";
 import { Face } from "./face";
@@ -20,7 +21,8 @@ export function Feel({ t, comfort, onFelt, onSee, onSlip, over, next, onEnough }
   /** What "Fine" leads to, when that's another round, and the way to stop instead, which needs no reason. */
   next?: string; onEnough?: () => void;
 }) {
-  const was = useRef(comfort);
+  const was = useRef(comfort), [steady, setSteady] = useState(false);
+  useEffect(() => { const id = window.setTimeout(() => setSteady(true), TWICE_MS); return () => clearTimeout(id); }, []);
   useEffect(() => { if (was.current && !comfort) document.getElementById("feel-h")?.focus({ preventScroll: true }); was.current = comfort; }, [comfort]);
   if (comfort === "dizzy") {
     return (
@@ -34,7 +36,7 @@ export function Feel({ t, comfort, onFelt, onSee, onSlip, over, next, onEnough }
   return (
     <Over id="comfort-card" tight={!!over}>
       {/* On a phone held sideways what they found stands beside the question, not over it, so that nothing has to be looked for further down. */}
-      <div className={cn("flex w-full flex-col items-center gap-4", over && "gap-3.5 sideways:flex-row sideways:justify-center sideways:gap-9")}>
+      <div className={cn("flex w-full flex-col items-center gap-4", !steady && "pointer-events-none", over && "gap-3.5 sideways:flex-row sideways:justify-center sideways:gap-9")}>
         {over && <div className="flex flex-col items-center gap-3 sideways:max-w-[17rem]">{over}</div>}
         <div className={cn("flex w-full max-w-[44rem] flex-col items-center gap-4", over && "gap-3 sideways:max-w-[30rem]")}>
           <h2 id="feel-h" tabIndex={-1} className={cn("display m-0 leading-tight text-balance outline-none", over ? "text-[clamp(26px,3vw,38px)]" : "text-[clamp(36px,5vw,60px)]")}>{t.feelH}</h2>
