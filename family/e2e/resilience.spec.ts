@@ -35,9 +35,10 @@ test("nothing spills sideways on a 320 px screen (400% zoom)", async ({ page }) 
 test("a name of forty letters in one word pushes nothing sideways, wherever it stands", async ({ page, request }) => {
   test.setTimeout(90_000);
   const name = "x".repeat(40), key = await pairFamily(request, name);
-  const share = await request.post("/api/v1/me/shares", { headers: { authorization: `Bearer ${key}` }, data: { days: 7 } });
+  const link = async (key: string) => `/doctor#t=${(await (await request.post("/api/v1/me/shares", { headers: { authorization: `Bearer ${key}` }, data: { days: 7 } })).json()).token}`;
   await page.setViewportSize({ width: 320, height: 640 });
-  const fits = (where: string) => expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth), { message: where }).toBeLessThanOrEqual(0);
+  // Measured against the screen, not against innerWidth: on a phone that grows with whatever spills, and the two are always the same.
+  const fits = (where: string) => expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), { message: where }).toBeLessThanOrEqual(320);
   await keepSettings(page, { view: "drawing" });
   await page.goto(`/join#k=${key}`);
   for (const tab of ["Rounds", "Therapist", "Family", "Today"] as const) { await familyTab(page, tab); await fits(tab); }
@@ -51,9 +52,44 @@ test("a name of forty letters in one word pushes nothing sideways, wherever it s
   await page.locator("#save-go").click();
   await expect(page.locator("#save-done")).toContainText(name);
   await fits("saved");
-  await page.goto(`/doctor#t=${(await share.json()).token}`);
+  await page.goto(await link(key));
   await expect(page.locator("#who")).toContainText(name);
   await fits("the therapist's page");
+  // On a computer everyone stands in a table, and its last column says who to look at first.
+  const other = "Y".repeat(40);
+  await page.goto("about:blank");
+  await page.goto(await link(await pairFamily(request, other)));
+  await expect(page.locator("#who")).toContainText(other);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("about:blank");
+  await page.goto("/doctor");
+  await expect(page.locator("#everyone").getByRole("button", { name: other })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), { message: "everyone at a glance" }).toBeLessThanOrEqual(1280);
+});
+
+test("nor does it on the therapist's side, from somebody new to the code their family scans", async ({ page }) => {
+  test.setTimeout(90_000);
+  const name = "x".repeat(40), fits = (where: string) => expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), { message: where }).toBeLessThanOrEqual(320);
+  await page.setViewportSize({ width: 320, height: 640 });
+  await keepSettings(page, { view: "drawing" });
+  await page.goto("/doctor");
+  await page.getByRole("button", { name: "Start with someone new" }).click();
+  await page.getByLabel("Their name").fill(name);
+  await page.locator("#new-agreed").check();
+  await page.getByRole("button", { name: "Play the first round" }).click();
+  await page.locator("#play-start").click();
+  await finishRound(page);
+  await expect(page.locator("#back-h")).toContainText(name);
+  await fits("the way back to the list");
+  await page.getByRole("link", { name: "To your list" }).click();
+  await expect(page.locator("#keep-them")).toContainText(`Was this ${name}?`);
+  await fits("their page is made");
+  await page.locator("#keep-go").click();
+  await expect(page.locator("#hand-over-h")).toContainText(name);
+  await fits("their page is handed over");
+  await page.locator("#hand-over-done").click();
+  await expect(page.locator("#handed-over-h")).toContainText(name);
+  await fits("the family has it");
 });
 
 test("a server that is down gives a plain message, never a raw error", async ({ page }) => {

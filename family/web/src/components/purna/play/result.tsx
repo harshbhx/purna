@@ -105,7 +105,8 @@ export function Result({ session, comfort, step, lang, known, saved, amount = am
         {/* What a petal is, until they've seen a few. */}
         {all.length < 4 && <p id="petals-say" className="m-0 max-w-[34ch] text-center text-[17px] leading-snug text-balance text-night-muted lg:max-w-none">{t.petals}{petals.some((p) => !p.found) && ` ${t.dashed}`}</p>}
         </div>
-        <div className="flex flex-col items-start gap-5">
+        {/* min-w-0: a name of forty letters in one word is broken inside the column, and doesn't make it wider than a phone. */}
+        <div className="flex min-w-0 flex-col items-start gap-5">
           <h1 id="result-h" tabIndex={-1} className="display m-0 text-[clamp(34px,4.1vw,56px)] leading-[1.05] text-balance outline-none">
             {simple ? <span id="play-simple">{sentence}</span> : sentence}
           </h1>
