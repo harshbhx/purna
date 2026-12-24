@@ -124,7 +124,7 @@ export const followSide = (set: { follow: Follow; side: Side; neglect: FeelLevel
 interface Kept { done?: string; dizzy?: string; waiting?: Followed }
 const KEY = "purna.follow";
 /** Rounds of one sitting follow each other within minutes. After an hour it's another one. */
-const SITTING_MS = 3_600_000;
+export const SITTING_MS = 3_600_000;
 const read = (): Kept => { try { const v = JSON.parse(localStorage.getItem(KEY) || "{}") as Kept | null; return v && typeof v === "object" ? v : {}; } catch { return {}; } };
 const write = (k: Kept) => { try { localStorage.setItem(KEY, JSON.stringify(k)); } catch { /* storage is blocked: it comes again after a reload */ } };
 

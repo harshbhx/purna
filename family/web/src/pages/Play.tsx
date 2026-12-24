@@ -58,6 +58,7 @@ import { addActive, pastDrift, readActive, recordOf, setTable } from "@/lib/roun
 import { lesson, shapeNow, SHOW, SHOW_LIT } from "@/lib/show-table";
 import { secondFinger } from "@/lib/second-finger";
 import { isKept, readPlayed, savePlayed, toCard, unfelt, unsaved } from "@/lib/session";
+import { SITTING_MS } from "@/lib/follow";
 import { goAlong, slipBack, stillToGo, type Goes } from "@/lib/in-a-row";
 import { feelAloud, resultAloud } from "@/lib/spoken";
 import { TWICE_MS } from "@/lib/twice";
@@ -545,7 +546,10 @@ export function Play() {
     setStage("result");
   }
   /** Another round, from the page after one: from here on they follow each other. */
-  function again() {
+  function again(over = false) {
+    // The sitting was over, or it's a while ago: whoever goes on may be somebody else now, so it's asked about again.
+    if (over || !session || Date.now() - Date.parse(session.startedAt) > SITTING_MS) goes.current = null;
+    if (readActive() < rested.current) rested.current = 0;         // that rest was yesterday
     if (readActive() - rested.current >= BREAK_AFTER_S) rested.current = readActive();
     setSitting(true);
     setEnoughToday(false);

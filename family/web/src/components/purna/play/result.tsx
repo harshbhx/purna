@@ -41,7 +41,7 @@ import { OnPage, SaveCard } from "./save-card";
 export function Result({ session, comfort, step, lang, known, saved, amount = amountFor(), calm, onAgain, things, checkBefore, table, replay, missed, note, onTried, onSee, onKept, older = false, due = false, went, done = false }: {
   session: SessionJson; comfort: Comfort | null; step: "more" | "fewer" | null; lang: Lang;
   /** The name on the family page this device has, and the rounds saved there. */
-  known?: string; saved?: SessionCard[]; /** How much is suggested, and by whom. */ amount?: ReturnType<typeof amountFor>; calm: boolean; onAgain: () => void;
+  known?: string; saved?: SessionCard[]; /** How much is suggested, and by whom. */ amount?: ReturnType<typeof amountFor>; calm: boolean; /** `over`: the sitting had come to its end, so this begins another one. */ onAgain: (over: boolean) => void;
   /** What the next round's table can hold, to choose from. */
   things?: ReactNode;
   /** After a check: the one before it, null when there wasn't one. */
@@ -113,12 +113,12 @@ export function Result({ session, comfort, step, lang, known, saved, amount = am
           {comfort === "dizzy" && <Alert variant="danger">{t.dizzyB}</Alert>}
           {note}
           {fresh && <BackToList name={fresh.name} onNobody={() => setFresh(null)} />}
-          {keep && !fresh && <SaveCard key={keep.sessionId} session={keep} t={t} h={keep !== session ? t.unsaved(toKeep.length) : none ? t.saveRound : undefined} known={known} when={older || keep !== session ? fmtWhen(keep.startedAt, lang) : undefined} also={also} alsoSays={XR[lang].also(also.length)} onTried={tried} goesOn={!!onKept && !rests} onSaved={(to) => { setKept(true); onKept?.(to); }} folded={keep === session && !older} />}
+          {keep && !fresh && <SaveCard key={keep.sessionId} session={keep} t={t} h={keep !== session ? t.unsaved(toKeep.length) : none ? t.saveRound : undefined} known={known} when={older || keep !== session ? fmtWhen(keep.startedAt, lang) : undefined} also={also} alsoSays={XR[lang].also(also.length)} onTried={tried} goesOn={!!onKept && !rests} onSaved={(to) => { setKept(true); if (!rests) onKept?.(to); }} folded={keep === session && !older} />}
           {ten && comfort !== "dizzy" ? <DayFlowers id="break-due" lang={lang} rounds={now === "when" ? roundsToday(all) : []} says={amount.minutes > TEN ? `${t.rest} ${minutes}` : t.rest} />
             : (now === "when" || (now === "again" && room && !older)) && (day.first || day.minutes > 0) && <DayFlowers lang={lang} rounds={roundsToday(all)} says={day.first ? t.firstDay : comfort === "tired" ? sentences(minutes)[0] : minutes} />}
           {(now === "when" || (now === "keep" && rests && comfort !== "dizzy")) && <NextOne lang={lang} bright={now === "when"} more={next} />}
           {there && !keep && <OnPage says={waits ? t.kept(name ?? "") : name ? t.saved(name) : STRINGS[lang].noticed.said.saved} waits={waits} open={t.open} />}
-          {comfort !== "dizzy" && <Button id="play-again" size="xl" variant={now === "again" ? "flame" : "night"} className="max-sm:w-full" onClick={onAgain}><RotateCcw className="!size-5" />{due ? t.check.start : checkBefore !== undefined ? t.check.usual : t.again}</Button>}
+          {comfort !== "dizzy" && <Button id="play-again" size="xl" variant={now === "again" ? "flame" : "night"} className="max-sm:w-full" onClick={() => onAgain(rests)}><RotateCcw className="!size-5" />{due ? t.check.start : checkBefore !== undefined ? t.check.usual : t.again}</Button>}
           {now === "again" && !due && things}
           {now === "again" && room && !older && <Button id="play-stop" size="lg" variant="ghost" className="-ml-3 px-3 text-night-muted" onClick={() => setEnough(true)}>{t.enough}</Button>}
           {!none && !fresh && <Button id="play-share" size="lg" variant="ghost" className="-ml-3 px-3" onClick={() => void share()}><Send />{t.share}</Button>}
