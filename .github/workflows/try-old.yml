@@ -21,9 +21,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { job: a, images: "1.6.2 1.10.0 1.14.1" }
-          - { job: b, images: "1.19.2 1.24.2 1.25.2" }
-          - { job: c, images: "1.29.2 1.36.2 1.46.1" }
+          - { job: a, images: "1.24.2 1.14.1 1.10.0" }
+          - { job: b, images: "1.29.2 1.25.2" }
+          - { job: c, images: "1.36.2" }
     env:
       JOB: ${{ matrix.job }}
       IMAGES: ${{ matrix.images }}

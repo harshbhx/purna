@@ -1,0 +1,4 @@
+// The files of a build as they are, for looking at one build beside another: node serve.cjs <folder> <port>
+const http = require("http"), fs = require("fs"), path = require("path"), [dir, port] = process.argv.slice(2);
+const T = { html: "text/html; charset=utf-8", js: "text/javascript", css: "text/css", svg: "image/svg+xml", json: "application/json", webp: "image/webp", avif: "image/avif", png: "image/png", jpg: "image/jpeg", woff2: "font/woff2", ico: "image/x-icon", wav: "audio/wav", mp3: "audio/mpeg" };
+http.createServer((q, a) => { let p = decodeURIComponent(q.url.split(/[?#]/)[0]); if (p === "/") p = "/index"; let f = path.join(dir, p); if (!path.extname(f)) f += ".html"; if (!f.startsWith(path.resolve(dir)) || !fs.existsSync(f)) { a.writeHead(404); return a.end(); } a.writeHead(200, { "content-type": T[path.extname(f).slice(1)] || "application/octet-stream" }); fs.createReadStream(f).pipe(a); }).listen(Number(port));
