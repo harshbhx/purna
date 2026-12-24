@@ -109,6 +109,8 @@ for (const d of DEVICES) test.describe(d.name, () => {
     await step("the page offers it, in words that fit the device", async () => {
       await expect(page.locator("#xr-start")).toHaveText(phone ? "Start with the camera" : "Start in the headset");
       if (phone) await expect(page.locator("#xr-setup > div > p").first()).not.toContainText(/pinch|headset/i);
+      // Who shouldn't wear one stands where nobody has to scroll for it, and in Meta's own window everything does.
+      for (const id of ["#xr-start", "#xr-care", ...(d.window[1] === 670 ? ["#xr-flat", "#play-things"] : [])]) await expect(page.locator(id), `${id}, without scrolling`).toBeInViewport({ ratio: 1 });
     });
     await step("it opens, the first time it's asked", async () => {
       await me.enter();
