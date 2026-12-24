@@ -204,7 +204,7 @@ test("on a phone a press counts however long it's held, when it slides a little,
 
   at = await open();
   const palm = { x: at.x, y: at.y + 260, id: 1, radiusX: 80, radiusY: 60 };
-  await touch("touchStart", palm); await touch("touchStart", palm, { ...at, id: 2 }); await touch("touchEnd", palm);
+  await touch("touchStart", palm); await touch("touchStart", palm, { ...at, id: 2 }); await touch("touchEnd", { ...at, id: 2 });      // the finger alone
   await expect(stage).toHaveAttribute("data-stage", "practice");
   await touch("touchEnd");
 
