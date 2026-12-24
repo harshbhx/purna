@@ -112,6 +112,7 @@ Cloudflare can keep a log of every request. We've switched that off. When someth
 |---|---|
 | Rounds from glasses that are never linked to a page | 30 days, then deleted automatically |
 | What you deleted, in Cloudflare's own history of the database | 30 days at most |
+| That something was deleted: its random number, and never what it was | 30 days, so it can be deleted again if the database ever has to be put back |
 | A family's rounds, notes and what you noticed | Until the family presses **Delete everything**, or **Delete this round** for one of them |
 | Therapist links | They stop working on the day you chose, three months away at most, or when you stop them. Their records are deleted 30 days after the day they were due to end |
 | Codes that link the glasses | 72 hours |
@@ -126,7 +127,7 @@ A clean-up runs every night.
 
 Open your family's page, go to **Family**, and press **Delete everything**. It asks you to type the name on the page, so nobody does it by accident. Every round, note, link and everything you noticed is removed, and any glasses are unlinked, at once. It can't be undone.
 
-We make no copy. There's one thing we can't hurry: Cloudflare keeps the database's own history, so that all of it can be put back to an earlier minute after an accident. What you deleted stays in that history until it runs out, after 30 days at most. We'd only ever use it to undo an accident that hit everyone, and then we'd delete your page again.
+We make no copy. There's one thing we can't hurry: Cloudflare keeps the database's own history, so that all of it can be put back to an earlier minute after an accident. What you deleted stays in that history until it runs out, after 30 days at most. We'd only ever use it to undo an accident that hit everyone, and then we'd delete your page again. So that we can, the random number it had stays for those 30 days, with nothing attached to it.
 
 If you can't get to the page any more, we can delete it for you. [What we ask, and why we never hand such a page out](trouble.md#your-familys-page)
 

@@ -77,4 +77,6 @@ If you look in good faith, use only pages you made yourself, and leave other peo
 
 ## If something happens
 
-If somebody gets at data they shouldn't have, we'll tell the people affected as soon as we can, and the authorities where the law asks for it: what happened, what it might mean, and what we're doing about it.
+If somebody gets at data they shouldn't have, we'll tell the people affected as soon as we can, and the authorities where the law asks for it: what happened, what it might mean, what we're doing about it and what you can do. We don't know your address, so it would stand at the top of every family's page, every therapist's page and this site.
+
+Until we know more, we can shut the door: nothing is read, saved or watched along any more, and the rounds you save wait on your device until it's open again. [The whole plan for such a day](https://github.com/harshbhx/purna/blob/main/docs/18-IF-SOMETHING-GOES-WRONG.md) is public.

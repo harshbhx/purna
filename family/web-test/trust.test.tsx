@@ -243,7 +243,8 @@ describe("the risks", () => {
     ["the sign of being watched stands on the side they notice", "family/web/src/pages/Play.tsx", /<WatchedSign[^\n]*mirrored \? "left-/],
     ["and in a headset on the button that ends the round", "family/web/src/components/purna/xr/index.ts", /o\.along\?\.watching \? w\.along\.sign\(o\.along\.watching\)/],
     ["the letters stop after two hours", "family/web/src/lib/along.ts", /ROOM_MS = 2 \* 3600_000/],
-    ["everything goes at once", "family/src/api.ts", /DELETE FROM notes[\s\S]+DELETE FROM shares[\s\S]+DELETE FROM sessions[\s\S]+DELETE FROM patients/],
+    ["everything goes", "family/src/lib/gone.ts", /page: \[[^\]]*DELETE FROM notes[^\]]+DELETE FROM shares[^\]]+DELETE FROM sessions[^\]]+DELETE FROM patients/],
+    ["and at once", "family/src/api.ts", /DB\.batch\(\[leaves\(env\.DB, "page"[^\n]+GOES\.page\.map/],
   ])("in the code: %s", (_, file, what) => { expect(read(file)).toMatch(what); });
 });
 

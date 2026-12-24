@@ -45,7 +45,7 @@ purna/                                  ← the Lens Studio project folder = the
 │       scripts/sounds.ts, make-sounds.ts   synthesise Assets/Audio/*.wav (npm run sounds)
 ├── family/                             ← Purna Family (Cloudflare)
 │   ├── wrangler.toml, package.json, tsconfig*.json, vitest.config.ts, vitest.web.config.ts, vite.config.ts
-│   ├── migrations/                    0001 to 0012, applied in order
+│   ├── migrations/                    0001 to 0013, applied in order
 │   ├── src/worker.ts (entry), src/api.ts (all /api/v1 routes), src/lib/   the server
 │   ├── web/     the React app (Vite root): one html file per page, and two templates for the guides and the help pages
 │   │   ├── public/   _headers (CSP), logos/, media/ (kit, story, scenes, shots, table, devices), models/, og/, print/, demo/, theme.js
@@ -403,7 +403,9 @@ Auth: `Authorization: Bearer <familyKey>` for `/me/*`; `Bearer <shareToken>` for
 | `POST /headsets` | none | a report from `/xr?test`, `purna.headset.v1` (`lib/xr-report.ts`) | `201 { ok: true }` · `400 bad_report`; 10/min per caller |
 | `POST /along` | none | – | `201 { room, key, until }`: six letters for whoever may watch, and a key only the page that plays keeps · `503` when no free letters turned up; 10/min per caller |
 | `GET /along/ABCDEF`, `GET /along/ABCDEF/own` | the letters; `/own` also shows its key in its first message | WebSocket | What's said on it is in `web/src/lib/along.ts`. Only a page from this site may open one (`Origin`); 10/min per caller for each of the two |
-| `GET /health` | none | – | `{ ok: true, db, version }`: it asks the database. `db` is `ok`, or `empty` when nobody's page is in it, which on the live site means it's the wrong one (`live.yml` fails then). `503 { ok: false, db: "down" }` when it doesn't answer or has no tables |
+| `GET /health` | none | – | `{ ok: true, db, version }`: it asks the database. `db` is `ok`, or `empty` when nobody's page is in it, which on the live site means it's the wrong one (`live.yml` fails then). `503 { ok: false, db: "down" }` when it doesn't answer or has no tables, and `503` with `shut: true` while the door is shut |
+
+**A shut door:** with the variable `SHUT` set to `yes` (`wrangler.toml`), every address but `/health` answers `503 shut`. The pages take that for a line that's down: a round somebody saves waits on their device, and goes once the door is open. **What was deleted** (a page, a round, a note, a link that was stopped) leaves its random name in `gone`, in the same transaction, for 30 days: if Cloudflare ever puts the database back to an earlier minute, `scripts/put-back.ts` deletes the same things again. When either is needed: [`18-IF-SOMETHING-GOES-WRONG.md`](18-IF-SOMETHING-GOES-WRONG.md).
 
 `SessionCard` = `{ id, startedAt, preset, hintDelayS, summary, leftHits, leftTotal, rightHits, rightTotal, leftPct, rightPct, coc, hints, maxLeftDeg, maxRightDeg, side, comfort, endedBy, petals, check, alone, on, large, adaptive, cueMode, durationS }`. `alone` is how many of those on the side they miss were found without a hint (`null` for a check and for older rounds), and `on` is where it was played (`browser`, `headset` or `glasses`); both are worked out in `src/lib/round.ts`, for the server and the pages alike. `check` is the table's letter, or `null` for a round of practice. `petals` is the round's flower as text, `"110111/111111"`: which of the whole ones were found, the left side then the right, each from the far edge of the table to the near one (`src/lib/petals.ts`, kept in `sessions.petals` since `migrations/0009_petals.sql`; `null` on rounds saved before that, whose flower is drawn from the counts). `GET /me` and `GET /doctor` also return `plan` (or `null`).
 
@@ -461,7 +463,7 @@ CREATE TABLE notes (
 );
 ```
 
-Later: `plans` (0002 to 0006, `check_next` in 0010 and `used_by` in 0012), `notify` (0007), `noticed` (0008, below), the column `sessions.petals` (0009) and `headsets` (0011).
+Later: `plans` (0002 to 0006, `check_next` in 0010 and `used_by` in 0012), `notify` (0007), `noticed` (0008, below), the column `sessions.petals` (0009), `headsets` (0011) and `gone` (0013).
 
 ```sql
 CREATE TABLE noticed (
