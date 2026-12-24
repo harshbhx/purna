@@ -89,6 +89,7 @@ Purna is for adults whose neglect has already been assessed by a clinician. Anyo
 
 - No microphone, no location. No camera either, unless someone switches on **Turn with your head**, and then the picture never leaves the device. Nothing leaves the browser until the family presses Save, or lets someone [watch along](therapists.md#watching-a-round-as-it-happens).
 - No real names needed: the family chooses the name on the page.
+- Nothing has to be sent at all. With **Only on this device** switched on, the page stays in that browser. You read it there, and it leaves only as a file.
 - Your link lets you read, write notes and set the next round. The family chooses how long it works, from a week to three months, and can stop it at any time.
 - **Delete everything** removes all of it at once. Details are on the [privacy page](privacy.md).
 

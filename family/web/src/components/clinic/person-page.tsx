@@ -31,7 +31,7 @@ const PARTS: [string, string][] = [["findings", "Findings"], ["search", "Search"
 export interface PersonActions { savePlan: (f: PlanForm) => Promise<void>; clearPlan: () => Promise<void>; sendNote: (text: string) => Promise<void> }
 
 export function PersonPage({ person, data, mode, onBack, onEdit, actions }: {
-  person: Person; data: DoctorData; mode: "clinic" | "example" | "played"; /** To the list, on a phone. */ onBack?: () => void; onEdit?: () => void; actions: PersonActions;
+  person: Person; data: DoctorData; mode: "clinic" | "example" | "played" | /** Kept on this device alone. */ "here"; /** To the list, on a phone. */ onBack?: () => void; onEdit?: () => void; actions: PersonActions;
 }) {
   const ss = data.sessions, name = callThem(person), latest = ss[0], first = ss[ss.length - 1], side = patientSide(ss), noticed = data.noticed ?? [], plan = data.plan ?? null;
   // Practice and checks are read apart: only a check can be laid beside another as it stands.
@@ -69,7 +69,8 @@ export function PersonPage({ person, data, mode, onBack, onEdit, actions }: {
             </div>
             {onEdit && <Button variant="ghost" className="no-print -mr-2 text-[16px] max-sm:w-11 max-sm:px-0" onClick={onEdit}><Pencil /><span className="max-sm:sr-only">Rename or remove</span></Button>}
           </div>
-          {mode !== "clinic" && <Alert id="demo-banner" variant="warn" className="py-3 text-[16px]">{mode === "played" ? "The rounds you played in this browser tab, the way a therapist would see them. Nothing was sent to show this." : "An example: rounds by a simulated player, not a real person. Nothing you do here is saved."}</Alert>}
+          {mode === "here" && <Alert id="here-banner" className="py-3 text-[16px]"><p className="m-0">This page is only on this device. Nothing on it is ever sent, and your notes stay here too. <a href="/family#therapist">Back to the family’s page</a></p></Alert>}
+          {(mode === "example" || mode === "played") && <Alert id="demo-banner" variant="warn" className="py-3 text-[16px]">{mode === "played" ? "The rounds you played in this browser tab, the way a therapist would see them. Nothing was sent to show this." : "An example: rounds by a simulated player, not a real person. Nothing you do here is saved."}</Alert>}
           <FirstLook sessions={practice} />
         </div>
 
@@ -85,8 +86,8 @@ export function PersonPage({ person, data, mode, onBack, onEdit, actions }: {
             <Part id="home" title="At home" lede="What the family noticed on ordinary days, over the last four weeks."><HomeNotes noticed={noticed} sessions={ss} name={name} /></Part>
           </>
         )}
-        <Part id="next" title="Set the next round"><NextRound sessions={ss} plan={plan} example={mode !== "clinic"} ask={asked} onSave={actions.savePlan} onClear={actions.clearPlan} /></Part>
-        <Part id="notes" title="Write to the family" lede="They see it on their page, with the date. A short note is plenty."><FamilyNotes notes={data.notes} example={mode !== "clinic"} onSend={actions.sendNote} /></Part>
+        <Part id="next" title="Set the next round"><NextRound sessions={ss} plan={plan} example={mode === "example" || mode === "played"} ask={asked} onSave={actions.savePlan} onClear={actions.clearPlan} /></Part>
+        <Part id="notes" title="Write to the family" lede="They see it on their page, with the date. A short note is plenty."><FamilyNotes notes={data.notes} example={mode === "example" || mode === "played"} onSend={actions.sendNote} /></Part>
         {ss.length > 0 && (
           <>
             <Part id="take" title="Take it with you"><TakeAway name={name} sessions={ss} plan={plan} noticed={noticed} onPrint={() => setPrinting(true)} /></Part>

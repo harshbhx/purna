@@ -26,7 +26,7 @@ const both = () => [["L"], ["R"]], one = (g: Given) => [[g.name]], counts = () =
 /** An example or two for each of those lines, by its place. */
 const EXAMPLES: Record<string, (g: Given) => unknown[][]> = {
   "play.broken": both, "play.sound": both, "play.bell": both, "play.light": both, "play.chosen": (g) => [[g.level, 6]], "play.result": counts, "play.heard": () => [["L", 3, 4], ["R", 4, 4]],
-  "play.simple": () => [[0, false], [7, false], [8, true]], "play.shareLine": (g) => [[g.name], [null]], "play.check.before": (g) => [[g.day, 5, 8, 8, 8]], "play.saveTo": one, "play.saved": one, "play.kept": (g) => [[g.name], [null]],
+  "play.simple": () => [[0, false], [7, false], [8, true]], "site.code.own": one, "play.shareLine": (g) => [[g.name], [null]], "play.check.before": (g) => [[g.day, 5, 8, 8, 8]], "play.saveTo": one, "play.saved": one, "play.kept": (g) => [[g.name], [null]],
   "xr.count": () => [[3, 8]], "xr.also": some,
   "family.ofN": () => [[3, 4]], "family.found": counts, "family.felt": () => [["fine"], ["tired"], ["dizzy"]], "family.replayAria": () => [[7, 1, 0, 2, 0]], "family.attentionAria": () => [[38]], "family.trendAria": () => [[4, "50%", "75%", "100%", "100%"]],
   "family.practiceOf": one, "family.week.days": () => [[1], [3], [7]], "family.week.before": some, "family.week.aria": (g) => [[g.week, g.today], ["", g.today]], "family.planSet": (g) => [[g.level, 6]], "family.noticed.days": some,
@@ -36,7 +36,7 @@ const EXAMPLES: Record<string, (g: Given) => unknown[][]> = {
   "family.round.line": one, "family.therapist.readyB": (g) => [[g.until]], "family.therapist.line": (g) => [[g.name, g.until]], "family.therapist.subject": one, "family.therapist.until": (g) => [[g.until]], "family.therapist.endedOn": (g) => [[g.until]], "family.therapist.later": (g) => [[g.until]], "family.therapist.askCopy": () => [[1], [3], [5]],
   "family.family.line": one, "family.family.getting": () => [[2, 9]], "family.family.since": (g) => [[g.name, g.day]], "family.typeToConfirm": one,
   "along.lede": () => [["purna.byharsh.cv"]], "along.letters": () => [["KMPRTW"]], "along.watching": () => [[0], [1], [2]], "along.sign": () => [[2]], "along.found": () => [[3, 8]], "along.bell": () => [["L"], ["R"], ["C"]], "along.light": both,
-  "site.people.body": () => [[{ emails: 200, countries: 26, repliers: 29, changes: 19 }]], "site.table.alt": (g) => [[g.thing]], "site.notify.done": () => [["Meta Quest 3"]], "site.code.inviteB": (g) => [[g.family, g.invite]], "site.devicesPage.any.asOf": (g) => [[g.day]], "site.devicesPage.any.rounds": some,
+  "site.people.body": () => [[{ emails: 200, countries: 26, repliers: 29, changes: 19 }]], "site.table.alt": (g) => [[g.thing]], "site.notify.done": () => [["Meta Quest 3"]], "site.code.inviteB": (g) => [[g.family, g.invite]], "site.devicesPage.any.asOf": (g) => [[g.day]], "site.devicesPage.any.rounds": some, "site.devicesPage.any.all": () => [[18]],
 };
 
 /** Every line under a place, with its examples said. */

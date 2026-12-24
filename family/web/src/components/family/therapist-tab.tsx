@@ -16,16 +16,33 @@ import { Fit } from "./pictures";
 import { SendLink, useCopy } from "./send-link";
 
 export function TherapistTab() {
-  const t = useT().therapist;
+  const t = useT().therapist, { own } = useApp();
   return (
     <>
       <TabTitle className="[&_h1]:max-w-[12ch]">{t.h}</TabTitle>
       <div className="grid gap-3 lg:grid-cols-12 lg:gap-4">
-        <LinkBlock />
+        {own ? <HereBlock /> : <LinkBlock />}
         <Notes />
         <Questions />
       </div>
     </>
+  );
+}
+
+/** A page that's only on this device has no link to send: the therapist reads it here. */
+function HereBlock() {
+  const t = useT().own;
+  return (
+    <Block on="night" id="link" className="justify-center gap-6 lg:col-span-7">
+      <div className="grid items-center gap-x-10 gap-y-7 sm:grid-cols-[1fr_170px]">
+        <div className="flex flex-col items-start gap-5">
+          <BlockH id="link" className="text-[clamp(28px,2.9vw,38px)] leading-[1.08]">{t.therapistH}</BlockH>
+          <Small className="max-w-[46ch] text-[18px]">{t.therapistB}</Small>
+          <Button asChild size="xl"><a href="/doctor#here">{t.therapist}</a></Button>
+        </div>
+        <Mark tone="night" className="size-[170px] opacity-90 max-sm:hidden" />
+      </div>
+    </Block>
   );
 }
 

@@ -25,7 +25,9 @@ export function Frame({ tab, news, children }: { tab: Tab; /** Something new on 
     window.addEventListener("scroll", on, { passive: true });
     return () => window.removeEventListener("scroll", on);
   }, []);
-  const dot = (x: Tab, where: string) => x === "therapist" && news && <span className={cn("size-3 shrink-0 rounded-full bg-danger", where)}><span className="sr-only">, {news}</span></span>;
+  // What's new is a dot to the eye, and comes after the name of the tab for a screen reader.
+  const dot = (x: Tab, where: string) => x === "therapist" && news && <span aria-hidden="true" className={cn("size-3 shrink-0 rounded-full bg-danger", where)} />;
+  const said = (x: Tab) => x === "therapist" && news && <span className="sr-only">, {news}</span>;
   return (
     <div id="dash" lang={lang} className="min-h-dvh bg-background dark:[--petal-bg:#38212f] dark:[--petal-line:#69464f]">
       <a href="#main" onClick={(e) => { e.preventDefault(); document.getElementById("main")?.focus(); }}
@@ -38,7 +40,7 @@ export function Frame({ tab, news, children }: { tab: Tab; /** Something new on 
             {TABS.map((x) => (
               <a key={x} href={to(x)} aria-current={x === tab ? "page" : undefined}
                 className={cn("flex min-h-12 items-center rounded-full px-5 text-[18px] leading-tight text-foreground no-underline outline-none transition-colors hover:bg-foreground/7 focus-visible:outline-3 focus-visible:outline-ring", x === tab && "bg-petal font-semibold")}>
-                {t.tabs[x]}{dot(x, "ml-2")}
+                {t.tabs[x]}{dot(x, "ml-2")}{said(x)}
               </a>
             ))}
           </nav>
@@ -63,7 +65,7 @@ export function Frame({ tab, news, children }: { tab: Tab; /** Something new on 
                 <a href={to(x)} aria-current={on ? "page" : undefined} data-tab={x}
                   className="flex min-h-[62px] flex-col items-center justify-center gap-[5px] rounded-2xl text-[17px] leading-none tracking-[-0.01em] text-foreground no-underline outline-none focus-visible:outline-3 focus-visible:-outline-offset-2 focus-visible:outline-ring">
                   <span className={cn("grid h-[34px] w-[62px] place-items-center rounded-full transition-colors duration-200", on ? "bg-marigold text-[#2a1140]" : "text-muted-foreground")}><span className="relative"><Icon className="size-[25px]" />{dot(x, "absolute -top-1 -right-1.5 border-2 border-background")}</span></span>
-                  <span className={cn(on && "font-bold")}>{t.tabs[x]}</span>
+                  <span className={cn(on && "font-bold")}>{t.tabs[x]}{said(x)}</span>
                 </a>
               </li>
             );

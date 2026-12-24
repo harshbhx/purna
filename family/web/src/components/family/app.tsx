@@ -10,6 +10,8 @@ export interface FamilyApp {
   /** The example family: everything works, nothing is sent. */
   demo: boolean;
   familyKey: string | null;
+  /** The page is kept on this device and nowhere else (lib/on-device.ts): there's nobody to invite and no link to send. */
+  own: boolean;
   /** The address of a tab, or of a round. */
   to: (tab: Tab, round?: string) => string;
   leaveExample: () => void;

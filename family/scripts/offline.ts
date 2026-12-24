@@ -6,8 +6,8 @@ import { join, resolve } from "node:path";
 import type { Plugin } from "vite";
 
 /** Pages that open without the internet. The safety page is one: it says what to do when someone feels unwell. */
-export const OFFLINE_PAGES = ["/play", "/paper", "/family", "/docs/safety", "/offline"];
-const ENTRIES = ["play", "paper", "family", "offline"];
+export const OFFLINE_PAGES = ["/play", "/paper", "/family", "/doctor", "/docs/safety", "/offline"];
+const ENTRIES = ["play", "paper", "family", "doctor", "offline"];
 /** Loaded only after someone switches the camera on, and half a megabyte: "Turn with your head" works offline once it's been used online. */
 const LEAVE_OUT = /facefilter/i;
 /** Fonts for browsers from before 2016. */

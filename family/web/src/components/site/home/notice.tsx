@@ -66,7 +66,7 @@ export function Notice() {
           ))}
         </div>
       </div>
-      <div className="min-h-[17rem] lg:min-h-0" aria-live="polite">
+      <div className="min-h-[8.75rem] lg:min-h-0" aria-live="polite">
         {step === "ready" && (
           <>
             <p className="display m-0 text-[clamp(30px,3.2vw,44px)]">{n.task}</p>

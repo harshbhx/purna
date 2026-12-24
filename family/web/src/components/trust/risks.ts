@@ -176,11 +176,11 @@ export const RISKS: { h: string; list: Risk[] }[] = [
         left: "The sign says how many are watching, and not who they are.",
       },
       {
-        title: "The family loses the invite", level: 1, who: ["family"],
-        how: "The phone is lost, the browser is cleared, or somebody signs out.",
-        worst: "The rounds are still there, and nobody can open them.",
-        does: ["Every phone that has the page can show the invite again.", "The first steps on a new page suggest inviting someone else.", "The whole page can be downloaded as a file."],
-        left: "We never had the key, so we can’t make a new one. If nobody has it, the family starts a new page.",
+        title: "The family loses the invite, or the only device", level: 1, who: ["family"],
+        how: "The phone is lost, the browser is cleared, or somebody signs out. Safari clears a website’s data by itself after seven days of use without a visit to it.",
+        worst: "The rounds are still there, and nobody can open them. A page that was only on that device is gone.",
+        does: ["Every phone that has the page can show the invite again.", "The first steps on a new page suggest inviting someone else.", "The whole page can be downloaded as a file.", "A page that’s only on one device says so, asks the browser not to clear it, and opens again from a copy."],
+        left: "We never had the key, so we can’t make a new one. If nobody has it, or nobody took a copy, the family starts a new page.",
       },
       {
         title: "Purna is down, or there’s no internet", level: 1, who: ["harsh"],

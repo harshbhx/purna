@@ -82,7 +82,7 @@ const second = (
         </Part>
         <Part h="Consent and data">
           <p>Many people with neglect don’t know they have it.<Note id="aware" /> So the information sheet, in Gujarati, Hindi or English, is read aloud with the family there. Before anyone signs, they say in their own words what they’d do, what isn’t known and how to stop. The healthy people sign a paper of their own.</p>
-          <p>People are known by a code, and the list of names stays in the clinic. Purna gets no names, faces, photos or places. Its server runs on Cloudflare, so coded results may be handled outside India. Keeping them on the tablet isn’t built yet. If someone leaves, their results are deleted if they ask.</p>
+          <p>People are known by a code, and the list of names stays in the clinic. Purna gets no names, faces, photos or places. Its server runs on Cloudflare, so coded results may be handled outside India. If the committee wants, they stay on the tablet and leave it only as a file. If someone leaves, their results are deleted if they ask.</p>
         </Part>
       </div>
       <div>

@@ -20,7 +20,7 @@ export const ANSWERS: { h: string; list: Answer[] }[] = [
     list: [
       { q: "Who is behind it?", a: "**One person.** Harsh Bhanushali, an engineering student in Vadodara, India, makes and runs Purna, decides what’s kept and why, and answers for it. There’s no company behind it yet." },
       { q: "Where is it hosted?", a: `**At Cloudflare:** the site, its API and one database, which sits in Cloudflare’s Asia-Pacific region. Requests are answered from a data centre near the person who asks, so data can pass through other countries.` },
-      { q: "Can the data stay in our country?", a: `**We can’t promise that.** Cloudflare can [tie a database to a place](${CLOUDFLARE.where}) such as the EU, but only when it’s made. Ours isn’t tied to one, and India isn’t on the list.` },
+      { q: "Can the data stay in our country?", a: `**On one device, yes.** With “Only on this device” switched on, nothing is sent. Online we can’t promise it: Cloudflare can [tie a database to a place](${CLOUDFLARE.where}) such as the EU, but only when it’s made. Ours isn’t tied to one, and India isn’t on the list.` },
       { q: "Which other companies handle it?", a: `**Only Cloudflare,** under [its data processing terms](${CLOUDFLARE.terms}), which say where to find its own suppliers. What you email to us goes through Gmail.` },
       { q: "Is there an agreement we can sign?", a: "**Not yet.** Purna has no data processing agreement with any hospital. A clinic that needs one should write to us before anything else." },
     ],
@@ -47,7 +47,7 @@ export const ANSWERS: { h: string; list: Answer[] }[] = [
   {
     h: "Keeping it running",
     list: [
-      { q: "Are there backups?", a: `**Cloudflare’s, for 30 days at most.** It can [put the database back](${CLOUDFLARE.history}) to any minute of that time. Purna makes no other copy, so families should download what they want to be sure of.` },
+      { q: "Are there backups?", a: `**Cloudflare’s, for 30 days at most.** It can [put the database back](${CLOUDFLARE.history}) to any minute of that time. Purna makes no other copy, so families should download what they want to be sure of. A page that’s only on one device has no backup but that.` },
       { q: "How much uptime do you promise?", a: "**None.** There’s no service agreement and no status page. A check opens the live site once a day and after every release. On a device that has played before, a round works without the internet." },
       { q: "What if there’s a breach?", a: "**We tell the people affected** as soon as we can, in plain words, and the authorities where the law asks for it. One person does this, so nobody is on call at night." },
       { q: "What do we have to allow?", a: `**One address:** ${HOST}, over HTTPS and WebSockets, in a current browser. There’s nothing to install, there are no cookies, and nothing loads from any other site.` },

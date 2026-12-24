@@ -173,6 +173,12 @@ export const family: Dict = {
   importHelp: "Pour les personnes qui testent les lunettes. Si une séance n’a pas pu être envoyée, copiez la ligne qui commence par PURNA_SESSION dans le Lens Studio Logger, et collez-la ici.",
   sessionLine: "Ligne de séance", importBtn: "Importer", imported: "Importée", alreadyHere: "Elle est déjà là. Rien n’a changé.",
   notASession: "Cela ne ressemble pas à une séance Purna. Copiez toute la ligne qui commence par PURNA_SESSION.",
+  // A page that's kept on this device and nowhere else
+  own: {
+    h: "Cette page est seulement sur cet appareil", b: "Rien de ce qu’elle contient n’a jamais été envoyé. Personne ne peut l’ouvrir ailleurs et, si les données de ce navigateur sont effacées, elle est perdue. Prenez donc une copie de temps en temps.", copy: "Prendre une copie",
+    therapistH: "Le thérapeute peut la lire ici même", therapistB: "Prêtez-lui cet appareil. Il voit chaque séance, ce qui a été manqué et ce que vous avez remarqué. Il peut vous laisser un message ou choisir la prochaine séance.", therapist: "Ouvrir la page du thérapeute",
+    deleteHelp: "Efface de cet appareil chaque séance, chaque message et tout ce que vous avez remarqué. Personne d’autre ne les a, sauf si vous avez pris une copie. C’est définitif.",
+  },
   deleteAll: "Tout effacer", deleteTitle: "Tout effacer ?",
   deleteHelp: "Efface chaque séance, chaque message, chaque lien et tout ce que vous avez remarqué, pour toute la famille. Les lunettes ou le casque sont dissociés aussi. C’est définitif.",
   typeToConfirm: (name) => `Tapez « ${name} » pour confirmer`, cancel: "Annuler",
@@ -253,6 +259,7 @@ export const play: PlayText = {
   },
   saveH: "Garder cette fleur", saveRound: "Garder cette séance", saveB: "Créez une page privée pour toute la famille. Chaque séance y est gardée. On peut l’ouvrir sur n’importe quel téléphone, sans compte.", saveName: "Comment vous appelle-t-on en famille ?", saveNameEx: "Par exemple : Papa", save: "Enregistrer et créer notre page", saving: "Enregistrement…",
   saveTo: (n) => `L’enregistrer sur la page ${de(n)}`, saved: (n) => `Elle est sur la page ${de(n)}.`, kept: (n) => (n ? `Gardé sur cet appareil pour l’instant. Ce sera sur la page ${de(n)} quand la connexion reviendra.` : "Gardé sur cet appareil pour l’instant. Ce sera sur la page de la famille quand la connexion reviendra."), open: "Ouvrir la page", saveFail: "Rien n’a été enregistré. Vérifiez votre connexion et réessayez.",
+  only: "Seulement sur cet appareil", onlyB: "Créez une page sur cet appareil et nulle part ailleurs. Rien n’est envoyé, personne ne peut l’ouvrir ailleurs et, si les données de ce navigateur sont effacées, elle est perdue.", onlyNo: "Ce navigateur ne garde rien. Ouvrez Purna dans une fenêtre ordinaire, ou désactivez « Seulement sur cet appareil ».",
 };
 
 /** Suivre une séance en direct. */

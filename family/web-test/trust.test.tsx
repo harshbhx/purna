@@ -235,10 +235,10 @@ describe("security.txt (RFC 9116)", () => {
 });
 
 describe("the printed answers", () => {
-  it("are two pages, with this edition's name on them", () => {
+  it("are three pages, with this edition's name on them", () => {
     const pdf = readFileSync(resolve(root, "family/web/public/print/it-answers.pdf")).toString("latin1"), title = `Edition ${CHECKED} ${EDITION}`;
     expect(pdf.slice(0, 5)).toBe("%PDF-");
-    expect(pdf.match(/\/Type\s*\/Page\b/g)).toHaveLength(2);
+    expect(pdf.match(/\/Type\s*\/Page\b/g)).toHaveLength(3);
     const wide = [...title].map((c) => c.charCodeAt(0).toString(16).padStart(4, "0")).join("");      // Chrome writes a title as plain letters or as UTF-16
     expect(pdf.includes(title) || pdf.toLowerCase().includes(wide), "The answers changed after the paper was printed: run scripts/papers/it-answers.ts").toBe(true);
   });

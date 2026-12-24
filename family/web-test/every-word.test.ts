@@ -18,7 +18,7 @@ describe.each(OTHERS)("every word in %s", (l) => {
     expect(new Set(all.map((x) => x.id)).size).toBe(all.length);
     for (const x of all) for (const words of [x.en, x.own]) {
       expect(words, x.id).not.toBe("");
-      expect(words, x.id).not.toMatch(/undefined|null|NaN|Invalid Date|\[object/);
+      expect(words, x.id).not.toMatch(/\b(?:undefined|null|NaN)\b|Invalid Date|\[object/);
     }
   });
 

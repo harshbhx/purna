@@ -210,15 +210,17 @@ function NewNote({ text, at, className }: { text: string; at: string; className?
 
 /** What a new page is worth setting up, ticking itself off. Each one done is a petal. */
 function FirstSteps({ className }: { className?: string }) {
-  const t = useT().steps, { me, shares, here, keep, to } = useApp(), { way } = useInstall();
+  const t = useT().steps, { me, shares, own, here, keep, to } = useApp(), { way } = useInstall();
   const done = here.steps ?? [];
   const mark = (s: Step) => { if (done.indexOf(s) < 0) keep({ steps: [...done, s] }); };
   // A link that's working says it for itself, whichever phone it was made on.
   useEffect(() => { if (shares.length || me.notes.length) mark("share"); }, [shares.length, me.notes.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const steps: { id: string; h: string; b: string; ok: boolean; href?: string; onClick?: () => void; file?: boolean }[] = [
     { id: "round", h: me.sessions.length ? t.round : t.roundYet, b: me.sessions.length ? t.roundB : t.roundYetB, ok: me.sessions.length > 0, href: startHref() },
-    { id: "share", h: t.share, b: t.shareB, ok: done.indexOf("share") >= 0, href: to("therapist") },
-    { id: "invite", h: t.invite, b: t.inviteB, ok: done.indexOf("invite") >= 0, href: to("family") },
+    ...(own ? [] : [
+      { id: "share", h: t.share, b: t.shareB, ok: done.indexOf("share") >= 0, href: to("therapist") },
+      { id: "invite", h: t.invite, b: t.inviteB, ok: done.indexOf("invite") >= 0, href: to("family") },
+    ]),
     { id: "print", h: t.print, b: t.printB, ok: done.indexOf("print") >= 0, href: "/print/fridge-card.pdf", onClick: () => mark("print"), file: true },
     { id: "remind", h: t.remind, b: t.remindB, ok: done.indexOf("remind") >= 0, href: to("family") },
     ...(way ? [{ id: "home", h: t.home, b: t.homeB, ok: way === "on", href: to("family") }] : []),

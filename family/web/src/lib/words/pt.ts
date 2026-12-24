@@ -168,6 +168,12 @@ export const family: Dict = {
   importHelp: "Para quem está testando os óculos. Se uma rodada não pôde ser enviada, copie a linha que começa com PURNA_SESSION no Lens Studio Logger e cole aqui.",
   sessionLine: "Linha da sessão", importBtn: "Importar", imported: "Importada", alreadyHere: "Já estava aqui. Nada mudou.",
   notASession: "Isso não parece uma sessão do Purna. Copie a linha inteira que começa com PURNA_SESSION.",
+  // A page that's kept on this device and nowhere else
+  own: {
+    h: "Esta página está só neste aparelho", b: "Nada do que está nela foi enviado. Ninguém consegue abri-la em outro lugar e, se os dados deste navegador forem apagados, ela se perde. Por isso, guarde uma cópia de vez em quando.", copy: "Guardar uma cópia",
+    therapistH: "O terapeuta pode ler aqui mesmo", therapistB: "Entregue este aparelho a ele. Ele vê todas as rodadas, o que ficou sem encontrar e o que você notou, e pode deixar um recado ou escolher a próxima rodada.", therapist: "Abrir a página do terapeuta",
+    deleteHelp: "Apaga deste aparelho todas as rodadas, os recados e o que você notou. Ninguém mais tem isso, a não ser que você tenha guardado uma cópia. Não dá para desfazer.",
+  },
   deleteAll: "Apagar tudo", deleteTitle: "Apagar tudo?",
   deleteHelp: "Apaga todas as rodadas, os recados, os links e o que você notou, para a família inteira. Também desvincula os óculos ou o headset. Não dá para desfazer.",
   typeToConfirm: (name) => `Digite “${name}” para confirmar`, cancel: "Cancelar",
@@ -250,6 +256,7 @@ export const play: PlayText = {
   },
   saveH: "Guarde esta flor", saveRound: "Guarde esta rodada", saveB: "Crie uma página privada para a família toda. Todas as rodadas ficam salvas lá, ela abre em qualquer celular e não precisa de conta.", saveName: "Como a família chama você?", saveNameEx: "Por exemplo, Pai", save: "Salvar e criar nossa página", saving: "Salvando…",
   saveTo: (n) => `Salvar na página de ${n}`, saved: (n) => `Já está na página de ${n}.`, kept: (n) => (n ? `Por enquanto, fica neste aparelho. Vai para a página de ${n} quando a conexão voltar.` : "Por enquanto, fica neste aparelho. Vai para a página da família quando a conexão voltar."), open: "Abrir a página", saveFail: "Não foi salvo. Confira sua conexão e tente de novo.",
+  only: "Só neste aparelho", onlyB: "Crie uma página só neste aparelho. Nada é enviado, ninguém consegue abri-la em outro lugar e, se os dados deste navegador forem apagados, ela se perde.", onlyNo: "Este navegador não guarda nada. Abra o Purna em uma janela comum ou desative “Só neste aparelho”.",
 };
 
 /** Acompanhar uma rodada ao vivo. */

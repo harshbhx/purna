@@ -37,11 +37,11 @@ export function LineTest() {
   };
   const off = at === null ? null : offBy(at);
   return (
-    <div id="line-test" className="flex flex-col">
+    <div id="line-test" className="flex h-full flex-col">
       <p className="display m-0 text-[clamp(28px,3vw,40px)]">{n.ask}</p>
       <div
         role="slider" tabIndex={0} aria-label={n.lineLabel} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((at ?? ghost) * 100)} aria-describedby="line-hint" aria-disabled={at !== null || undefined}
-        className="relative mt-4 h-28 cursor-crosshair touch-manipulation rounded-lg select-none"
+        className="relative mt-4 min-h-28 flex-1 cursor-crosshair touch-manipulation rounded-lg select-none"
         onPointerDown={(ev) => { if (at === null) setAt(place(ev)); }}
         onKeyDown={onKey} onFocus={(ev) => setFocus(ev.currentTarget.matches(":focus-visible"))} onBlur={() => setFocus(false)}
       >

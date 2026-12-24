@@ -166,6 +166,12 @@ export const EN = {
   importHelp: "For people testing the glasses. If a round couldn’t be sent, copy the line that starts with PURNA_SESSION from the Lens Studio Logger and paste it here.",
   sessionLine: "Session line", importBtn: "Import", imported: "Imported", alreadyHere: "Already here. Nothing changed.",
   notASession: "That doesn’t look like a Purna session. Copy the whole line that starts with PURNA_SESSION.",
+  // A page that's kept on this device and nowhere else
+  own: {
+    h: "This page is only on this device", b: "Nothing on it has ever been sent. Nobody can open it anywhere else, and if this browser is cleared, it’s gone. So take a copy now and then.", copy: "Take a copy",
+    therapistH: "They can read it right here", therapistB: "Hand them this device. They see every round, what was missed and what you noticed, and they can write you a note or choose the next round.", therapist: "Open the therapist’s page",
+    deleteHelp: "Removes every round and note, and what you noticed, from this device. Nobody else has them, unless you took a copy. This can’t be undone.",
+  },
   deleteAll: "Delete everything", deleteTitle: "Delete everything?",
   deleteHelp: "Removes every round, note and link, and what you noticed, for the whole family. It also unlinks any glasses or headset. This can’t be undone.",
   typeToConfirm: (name: string) => `Type “${name}” to confirm`, cancel: "Cancel",
@@ -229,6 +235,7 @@ export const PLAY_EN: PlayText = {
   },
   saveH: "Keep this flower", saveRound: "Keep this round", saveB: "Make a private page for the whole family. Every round is saved there, on any phone, and you don’t need an account.", saveName: "What does the family call you?", saveNameEx: "For example, Dad", save: "Save it on a new page", saving: "Saving…",
   saveTo: (n) => `Save it on ${n}’s page`, saved: (n) => `It’s on ${n}’s page.`, kept: (n) => (n ? `Kept on this device for now. It goes to ${n}’s page when you’re back online.` : "Kept on this device for now. It goes to the family’s page when you’re back online."), open: "Open the page", saveFail: "That didn’t save. Check your connection and try again.",
+  only: "Only on this device", onlyB: "Make a page on this device alone. Nothing is sent, nobody can open it anywhere else, and if this browser is cleared, it’s gone.", onlyNo: "This browser won’t keep anything. Open Purna in an ordinary window, or switch off “Only on this device”.",
 };
 
 /** Watching a round along. */

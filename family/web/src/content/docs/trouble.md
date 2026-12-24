@@ -42,6 +42,8 @@ Most trouble with Purna has a short answer, and it's probably here. If it isn't,
 
 **It's gone from this phone.** The page isn't lost. This browser has forgotten the way, because its data was cleared, or someone signed out, or it was opened in a private window. Open the invite again, or ask someone in the family to send it from **Family**, then **Show the invite**.
 
+**It was only on this device, and it's gone.** Then this site's data was cleared, by somebody or by the browser: Safari does it by itself after seven days of use without a visit. We never had it, so we can't bring it back. If somebody took a copy, open it on [your family's page](/family) with **Open a copy**. [Looking after such a page](carers.md#a-page-only-on-this-device)
+
 **I want it on another phone.** Open **Family** on the phone that has it, show the invite, and scan the code with the other one.
 
 **Nobody has the invite any more.** Then we can't open the page either, because we never had the key: only a fingerprint of it. Look for the invite in old messages first. If it's really gone, start a new page. [Write to us](mailto:harshbhx@gmail.com) if you'd like the old one deleted, and tell us the name on it and the day of a round or two, so we can be sure which one is yours.

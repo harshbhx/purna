@@ -1,5 +1,6 @@
 // What's known, what we measure, and what nobody knows yet. In English, with a link behind every claim (docs/10-RESEARCH.md).
 import type { ReactNode } from "react";
+import { BenchChart } from "@/components/site/bench-chart";
 import { Cut } from "@/components/site/cut";
 import { LineTest } from "@/components/site/line-test";
 import { H2, Lede, PageHead, Still, Panel, Section } from "@/components/site/parts";
@@ -96,7 +97,7 @@ export function Science() {
             <Lede className="mt-6">Each is a script with its own way of searching. Three are in the chart: one looks everywhere, one misses the left of the table, one misses the left side of each thing. The fourth misses the right, and the fifth has lost part of the visual field but has no neglect. Whenever Purna’s engine changes they play again, and each must come out the way the research says it should. That checks the arithmetic. It isn’t evidence about people.</Lede>
             <p className="m-0 mt-7 text-[19px]"><a href="/results">What all five show</a></p>
           </div>
-          <div className="rounded-3xl bg-white p-5 md:rounded-[36px] md:p-8"><img src="/img/bench.svg" alt="Bar charts for three of the simulated players, averages of 200 rounds each. Found on the left: typical 100%, left neglect 65%, object neglect 100%. Hints needed in a round: 0, 2.9, 0. Broken ones picked with the gap on their left: 0, 0, 5.6. Furthest turn of the head to the left: 27, 16 and 29 degrees." width={560} height={680} loading="lazy" className="block h-auto w-full" /></div>
+          <div className="rounded-3xl bg-white p-5 md:rounded-[36px] md:p-8"><BenchChart alt="Bar charts for three of the simulated players, averages of 200 rounds each. Found on the left: typical 100%, left neglect 65%, object neglect 100%. Hints needed in a round: 0, 2.9, 0. Broken ones picked with the gap on their left: 0, 0, 5.6. Furthest turn of the head to the left: 27, 16 and 29 degrees." /></div>
         </div>
       </Panel>
       <Section labelledBy="next-h">

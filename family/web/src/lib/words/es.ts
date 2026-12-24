@@ -167,6 +167,12 @@ export const family: Dict = {
   importHelp: "Para quienes prueban las gafas. Si una ronda no se pudo enviar, copia la línea que empieza por PURNA_SESSION en el Lens Studio Logger y pégala aquí.",
   sessionLine: "Línea de la sesión", importBtn: "Importar", imported: "Importada", alreadyHere: "Ya estaba aquí. No cambió nada.",
   notASession: "Eso no parece una sesión de Purna. Copia la línea completa que empieza por PURNA_SESSION.",
+  // A page that's kept on this device and nowhere else
+  own: {
+    h: "Esta página está solo en este dispositivo", b: "Nunca se ha enviado nada de lo que hay en ella. Nadie puede abrirla en otro lugar y, si se borran los datos de este navegador, se pierde. Por eso, guarda una copia de vez en cuando.", copy: "Guardar una copia",
+    therapistH: "Puede leerla aquí mismo", therapistB: "Déjale este dispositivo. Verá todas las rondas, lo que se quedó sin encontrar y lo que has notado, y podrá escribirte una nota o elegir la próxima ronda.", therapist: "Abrir la página del terapeuta",
+    deleteHelp: "Borra de este dispositivo todas las rondas, las notas y lo que has notado. Nadie más las tiene, salvo que hayas guardado una copia. No se puede deshacer.",
+  },
   deleteAll: "Borrar todo", deleteTitle: "¿Borrar todo?",
   deleteHelp: "Borra todas las rondas, las notas, los enlaces y lo que has notado, para toda la familia. También desvincula las gafas o el visor. No se puede deshacer.",
   typeToConfirm: (name) => `Escribe “${name}” para confirmar`, cancel: "Cancelar",
@@ -249,6 +255,7 @@ export const play: PlayText = {
   },
   saveH: "Guarda esta flor", saveRound: "Guarda esta ronda", saveB: "Crea una página privada para toda la familia. Ahí se guardan todas las rondas, se abre en cualquier teléfono y no hace falta una cuenta.", saveName: "¿Cómo te llama tu familia?", saveNameEx: "Por ejemplo, Papá", save: "Guardar y crear nuestra página", saving: "Guardando…",
   saveTo: (n) => `Guardar en la página de ${n}`, saved: (n) => `Ya está en la página de ${n}.`, kept: (n) => (n ? `Por ahora se queda en este dispositivo. Irá a la página de ${n} cuando vuelvas a tener conexión.` : "Por ahora se queda en este dispositivo. Irá a la página de la familia cuando vuelvas a tener conexión."), open: "Abrir la página", saveFail: "No se guardó. Revisa tu conexión e inténtalo de nuevo.",
+  only: "Solo en este dispositivo", onlyB: "Crea una página solo en este dispositivo. No se envía nada, nadie puede abrirla en otro lugar y, si se borran los datos de este navegador, se pierde.", onlyNo: "Este navegador no guarda nada. Abre Purna en una ventana normal o desactiva «Solo en este dispositivo».",
 };
 
 /** Seguir una ronda en directo. */

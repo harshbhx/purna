@@ -25,6 +25,7 @@ Purna is made and run by one person: Harsh Bhanushali, in Vadodara, Gujarat, Ind
 - Purna never uses the microphone or your location. It uses the camera only if you switch on **Turn with your head**, and then the picture never leaves your device. The glasses send none of these either, and nothing at all unless **Share with family** is on.
 - We **don't sell** data, show ads, use analytics trackers, or use your data to train AI models.
 - You can **delete everything** yourself, at any time, from your family's page.
+- You can keep the page [only on this device](#a-page-only-on-this-device). Then nothing is sent at all.
 
 ## What we keep, and why
 
@@ -41,6 +42,12 @@ Purna is made and run by one person: Harsh Bhanushali, in Vadodara, Gujarat, Ind
 | A report about a headset: its browser and model, what it can do, how steadily it ran, and your answers to five questions about it, such as whether the words were easy to read | The test of a headset, only when you press **Send us the report** | To make Purna work on that kind of headset. It holds no name or address and isn't linked to a round or a page |
 
 We **don't** collect phone numbers, dates of birth, medical records, photos, or anything from the camera or microphone of any device.
+
+## A page only on this device
+
+Switch on **Only on this device** when you save the first round, and the page stays in that browser: every round, what you noticed, the therapist's notes. None of it is sent to us, so we can't see it, and we can't bring it back either. A therapist reads it on the same device. It leaves only as a file, when you press **Take a copy**.
+
+If somebody clears the browser's data, or the device is lost, the page is gone. [How to look after one](carers.md#a-page-only-on-this-device)
 
 ## Why we may keep it
 
@@ -67,6 +74,7 @@ The site uses no cookies. Your browser keeps a few things so the page works:
 | What | Until |
 |---|---|
 | The key to your family's page, links you made here, the steps and questions you ticked, and things you tapped that haven't been sent yet | You press **Sign out on this device** |
+| A page that's only on this device, with every round on it | You press **Delete everything**, or clear this site's data in your browser |
 | Your language, light or dark, and the settings for a round | You clear this site's data in your browser |
 | The rounds you've just played | The tab is closed |
 | Rounds you pressed **Save** on without the internet | They've been sent, or you press **Sign out on this device**. After 60 days they're let go |

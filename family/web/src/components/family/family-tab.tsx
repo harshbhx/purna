@@ -26,12 +26,12 @@ import { SendLink } from "./send-link";
 type Msg = { kind: "success" | "danger"; text: string } | null;
 
 export function FamilyTab({ onSignOut, onDeleted }: { onSignOut: () => void; onDeleted: () => void }) {
-  const words = useT(), t = words.family, { demo } = useApp();
+  const words = useT(), t = words.family, { demo, own } = useApp();
   return (
     <>
       <TabTitle className="[&_h1]:max-w-[12ch]">{t.h}</TabTitle>
       <div className="grid gap-3 lg:grid-cols-12 lg:gap-4">
-        <Invite />
+        {own ? <OnlyHere /> : <Invite />}
         <Reminder />
         <HomeScreen />
         {!demo && <YourData />}
@@ -63,6 +63,20 @@ function Invite() {
           </DialogContent>
         </Dialog>
       )}
+    </Block>
+  );
+}
+
+/** A page that's only on this device: what that means, and a copy of it. */
+function OnlyHere() {
+  const t = useT().own, { said, busy, take } = useCopy();
+  return (
+    <Block on="marigold" id="only-here" className="justify-between gap-8 lg:col-span-6">
+      <div><BlockH id="only-here">{t.h}</BlockH><p className="m-0 mt-4 max-w-[46ch] text-[19px] leading-normal">{t.b}</p></div>
+      <div>
+        <Button size="xl" className="max-sm:w-full" disabled={busy} onClick={() => void take()}><Download className="!size-6" />{t.copy}</Button>
+        <p role="status" className="m-0 mt-3 text-[17px] font-semibold empty:hidden">{said?.text}</p>
+      </div>
     </Block>
   );
 }
@@ -122,16 +136,11 @@ function HomeScreen() {
   );
 }
 
-function YourData() {
-  const words = useT(), t = words.family, lang = useLang(), { me, noticed, familyKey, full } = useApp();
+/** Every detail of the page as one file. It opens again as a page on one device (/family, "Open a copy"). */
+function useCopy() {
+  const t = useT().family, { me, noticed, familyKey, full } = useApp();
   const [said, setSaid] = useState<Msg>(null), [busy, setBusy] = useState(false);
-  const csv = () => {
-    saveFile(fileName(me.patient.name, ".csv"), "text/csv;charset=utf-8", diary(me, noticed.days, {
-      ...t.diary, kind: (k) => (k === "none" ? words.noticed.none.today : words.noticed.kinds[k]), level: (p) => presetName(p, lang), felt: words.felt, found: (c) => foundWords(c, lang),
-    }));
-    setSaid({ kind: "success", text: t.got });
-  };
-  const json = async () => {
+  const take = async () => {
     setBusy(true);
     try {
       const rounds = await everyRound(me, full, familyKey, (n) => setSaid({ kind: "success", text: t.getting(n, me.sessions.length) }));
@@ -139,12 +148,24 @@ function YourData() {
       setSaid({ kind: "success", text: t.got });
     } catch (e) { setSaid({ kind: "danger", text: (e as Error).message }); } finally { setBusy(false); }
   };
+  return { said, setSaid, busy, take };
+}
+
+function YourData() {
+  const words = useT(), t = words.family, lang = useLang(), { me, noticed, own } = useApp(), { said, setSaid, busy, take } = useCopy();
+  const csv = () => {
+    saveFile(fileName(me.patient.name, ".csv"), "text/csv;charset=utf-8", diary(me, noticed.days, {
+      ...t.diary, kind: (k) => (k === "none" ? words.noticed.none.today : words.noticed.kinds[k]), level: (p) => presetName(p, lang), felt: words.felt, found: (c) => foundWords(c, lang),
+    }));
+    setSaid({ kind: "success", text: t.got });
+  };
   return (
     <Block id="data" className="gap-6 lg:col-span-6">
       <div><BlockH id="data">{t.dataH}</BlockH><Small className="mt-2.5 text-[18px]">{t.dataB}</Small></div>
       <div className="flex flex-wrap gap-3">
         <Button size="lg" variant="outline" onClick={csv}><Download />{t.csv}</Button>
-        <Button size="lg" variant="outline" disabled={busy} onClick={() => void json()}><Download />{t.json}</Button>
+        {/* A page that's only here has its copy at the top. */}
+        {!own && <Button size="lg" variant="outline" disabled={busy} onClick={() => void take()}><Download />{t.json}</Button>}
       </div>
       <p id="data-said" role="status" className={cn("m-0 text-[17px] empty:hidden", said?.kind === "danger" ? "font-semibold text-danger" : "text-muted-foreground")}>{said?.text}</p>
       <div className="mt-auto border-t-2 border-border pt-5"><ImportRound /></div>
@@ -153,7 +174,7 @@ function YourData() {
 }
 
 function ThisPage({ onSignOut, onDeleted }: { onSignOut: () => void; onDeleted: () => void }) {
-  const words = useT(), t = words.family, { t: site } = useSite(), lang = useLang(), { me, demo } = useApp(), theme = useResolvedTheme();
+  const words = useT(), t = words.family, { t: site } = useSite(), lang = useLang(), { me, demo, own } = useApp(), theme = useResolvedTheme();
   const from = me.patient.createdAt ?? me.sessions[me.sessions.length - 1]?.startedAt;
   const row = "flex min-h-[70px] flex-wrap items-center justify-between gap-x-5 gap-y-2 border-t-2 border-border py-3";
   return (
@@ -171,7 +192,8 @@ function ThisPage({ onSignOut, onDeleted }: { onSignOut: () => void; onDeleted: 
         </fieldset>
         {!demo && (
           <div className="flex flex-wrap gap-3 border-t-2 border-border pt-5">
-            <Button size="lg" variant="outline" onClick={onSignOut}><LogOut />{words.signOut}</Button>
+            {/* A page that's only here has no key to come back with. */}
+            {!own && <Button size="lg" variant="outline" onClick={onSignOut}><LogOut />{words.signOut}</Button>}
             <DeleteAll onDeleted={onDeleted} />
           </div>
         )}
@@ -207,14 +229,14 @@ function ImportRound() {
 }
 
 function DeleteAll({ onDeleted }: { onDeleted: () => void }) {
-  const t = useT(), { me, familyKey } = useApp(), [open, setOpen] = useState(false);
+  const t = useT(), { me, familyKey, own } = useApp(), [open, setOpen] = useState(false);
   const [confirm, setConfirm] = useState(""), [msg, setMsg] = useState<Msg>(null);
   async function go(e: FormEvent) {
     e.preventDefault();
     try { await api("/me", { method: "DELETE", body: { confirm }, auth: familyKey }); onDeleted(); } catch (x) { setMsg({ kind: "danger", text: (x as Error).message }); }
   }
   return (
-    <Popup open={open} setOpen={setOpen} button={<Button size="lg" variant="destructive-outline"><Trash2 />{t.deleteAll}</Button>} title={t.deleteTitle} help={t.deleteHelp} onOpen={() => { setMsg(null); setConfirm(""); }}>
+    <Popup open={open} setOpen={setOpen} button={<Button size="lg" variant="destructive-outline"><Trash2 />{t.deleteAll}</Button>} title={t.deleteTitle} help={own ? t.own.deleteHelp : t.deleteHelp} onOpen={() => { setMsg(null); setConfirm(""); }}>
       <form id="delete-panel" onSubmit={go} className="flex flex-col gap-4">
         <div className="flex flex-col gap-2"><Label htmlFor="delete-confirm">{t.typeToConfirm(me.patient.name)}</Label><Input id="delete-confirm" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="off" /></div>
         {msg && <Alert variant={msg.kind}>{msg.text}</Alert>}
