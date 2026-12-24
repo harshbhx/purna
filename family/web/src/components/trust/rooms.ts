@@ -64,7 +64,7 @@ export const THINGS: Thing[] = [
   {
     id: "ip", name: "An IP address", glyph: "ip", line: "Every website sees the address a request comes from. This is what happens to it here.", doors: { save: "Every request" },
     rooms: {
-      device: { step: 0, says: "Sends it along with every request, as on any website." }, cloud: { step: 1, says: "Counts tries per minute, and stands in Cloudflare’s log for 7 days at most. Never next to a round." },
+      device: { step: 0, says: "Sends it along with every request, as on any website." }, cloud: { step: 1, says: "Purna counts tries by it for a minute at a time, and writes it down nowhere." },
       family: NEVER, therapist: NEVER,
     },
   },
@@ -88,6 +88,7 @@ export const KEPT: { what: string; where: string; until: string }[] = [
   { what: "A round from glasses nobody linked to a page", where: "The database", until: "30 days have passed" },
   { what: "A therapist’s link", where: "The database keeps its fingerprint, the therapist’s browser the link", until: "It works for a week, a month or three, as the family chose, or until they stop it. Its record goes 30 days after the day it was due to end" },
   { what: "An email address, for “tell me when it’s ready”", where: "The database, linked to nothing else", until: "The one email is sent, or two years have passed" },
-  { what: "Requests to the API, with the IP address they came from", where: "Cloudflare’s log", until: "7 days have passed, at most" },
+  { what: "A report from the test of a headset, if somebody sent it: what the headset can do, and how two minutes in it went", where: "The database, linked to nothing else", until: "Two years have passed" },
+  { what: "A line about something that went wrong on our side, without an IP address, a name or a round", where: "Cloudflare’s log", until: "7 days have passed, at most" },
   { what: "What the database looked like before", where: "Cloudflare’s own history of it", until: "30 days have passed, at most" },
 ];

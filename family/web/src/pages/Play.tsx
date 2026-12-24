@@ -35,6 +35,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { useAwake } from "@/hooks/use-awake";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
+import { mayFinish } from "@/lib/along";
 import { ALONG } from "@/lib/along-text";
 import { useBack } from "@/lib/back";
 import { LangContext, presetName } from "@/lib/i18n";
@@ -135,7 +136,7 @@ export function Play() {
     if (stage !== "task" || over) return;
     if (a === "pause" && !paused) { togglePause(); setTheirs(true); aloud(w.did.pause, t.pausedB); }
     else if (a === "go" && paused) { togglePause(); setSays(w.did.go); later(3000, () => setSays((s) => (s === w.did.go ? "" : s))); }
-    else if (a === "finish") { engine.current?.finish(now()); endRound(w.did.finish); }
+    else if (a === "finish" && mayFinish(paused ? "paused" : "round", checking)) { engine.current?.finish(now()); endRound(w.did.finish); }
   });
 
   /** Reads these out instead of what's being read, or `after` it, if this device reads aloud. */

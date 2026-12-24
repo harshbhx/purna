@@ -107,6 +107,7 @@ export const family: Dict = {
   // Rounds
   rounds: {
     h: "Séances", since: (n, when) => (n === 1 ? "Une séance pour l’instant." : `${n} séances depuis le ${when}.`),
+    newest: (n, of, tab) => `Voici les ${n} séances les plus récentes, sur ${of} en tout. Pour les avoir toutes, téléchargez la page sous « ${tab} ».`,
     gardenH: "Chaque séance est une fleur", gardenB: "La plus ancienne d’abord. Ouvrez-en une pour revoir la recherche.",
     next: "Prochaine séance", earlier: (n) => `Voir ${n} ${count(n, "séance plus ancienne", "séances plus anciennes")}`,
     of4: (n) => `${n} ${count(n, "séance", "séances")} sur 4 avant de comparer`,
@@ -275,6 +276,7 @@ export const play: PlayText = {
   saveTo: (n) => `L’enregistrer sur la page ${de(n)}`, saved: (n) => `Elle est sur la page ${de(n)}.`, kept: (n) => (n ? `Gardé sur cet appareil pour l’instant. Ce sera sur la page ${de(n)} quand la connexion reviendra.` : "Gardé sur cet appareil pour l’instant. Ce sera sur la page de la famille quand la connexion reviendra."), open: "Ouvrir la page", saveFail: "Rien n’a été enregistré. Vérifiez votre connexion et réessayez.",
   shut: "La page de cet appareil ne s’est pas ouverte. Réessayez dans un instant. Ou enregistrez ceci sur une nouvelle page : cet appareil oubliera alors l’ancienne.", retry: "Réessayer",
   only: "Seulement sur cet appareil", onlyB: "Créez une page sur cet appareil et nulle part ailleurs. Rien n’est envoyé, personne ne peut l’ouvrir ailleurs et, si les données de ce navigateur sont effacées, elle est perdue.", onlyNo: "Ce navigateur ne garde rien. Ouvrez Purna dans une fenêtre ordinaire, ou désactivez « Seulement sur cet appareil ».",
+  goes: "Elle part sur le serveur de Purna, peut-être dans un autre pays. Seulement si la personne qui a fait la séance est d’accord.", goesMore: "Confidentialité",
 };
 
 /** Suivre une séance en direct. */

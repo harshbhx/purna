@@ -22,9 +22,11 @@ describe("Getting to the page", () => {
     expect(document.getElementById("invited")!.textContent).toContain(`press “${STRINGS.en.tabs.family}”, then “${STRINGS.en.family.show}”`);
     for (const name of ["Code", "What do you call them?"]) expect(screen.getByLabelText(name).getAttribute("placeholder")).toBeNull();
     expect(screen.getByLabelText("What do you call them?").getAttribute("aria-describedby")).toBe("pair-name-ex");
+    // However somebody types it, all of the code fits: "7K3 P9W", or the way they had PETAL in front before.
+    expect((screen.getByLabelText("Code") as HTMLInputElement).maxLength).toBeGreaterThanOrEqual("PETAL - 7K3 - P9W".length);
     fireEvent.click(screen.getByRole("button", { name: "Open the page" }));
     expect(screen.getByRole("alert").textContent).toMatch(/Type the code first/);
-    fireEvent.change(screen.getByLabelText("Code"), { target: { value: "PETAL-2222" } });
+    fireEvent.change(screen.getByLabelText("Code"), { target: { value: "222 222" } });
     fireEvent.click(screen.getByRole("button", { name: "Open the page" }));
     expect(screen.getByRole("alert").textContent).toMatch(/Type what you call them/);
     fireEvent.change(screen.getByLabelText("What do you call them?"), { target: { value: "Papa" } });

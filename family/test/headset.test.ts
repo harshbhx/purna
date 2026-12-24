@@ -7,7 +7,7 @@ import { call } from "./helpers";
 const DAY = 24 * 3600 * 1000;
 const report = (more: Record<string, unknown> = {}) => ({
   schema: "purna.headset.v1", at: "2026-12-24T10:00:00.000Z", browser: "OculusBrowser/41.0 Chrome/142", model: "Quest 3", gpu: "Adreno (TM) 740", mode: "immersive-ar", can: { ar: true, vr: true }, blend: "alpha-blend", features: ["hit-test", "hand-tracking"], second: "",
-  view: { wide: 80.1234567, tall: 96, sharp: 20.4, eyes: 2, width: 1680, height: 1760 }, eyes: 63, inputs: [{ way: "tracked-pointer", hand: "right", profiles: ["generic-hand"], joints: true }], surface: 1.4, sound: "running",
+  view: { wide: 80.1234567, tall: 96, sharp: 20.4, eyes: 2, width: 1680, height: 1760 }, inputs: [{ way: "tracked-pointer", hand: "right", profiles: ["generic-hand"], joints: true }], surface: 1.4, sound: "running",
   pace: { rate: 72, frames: 4000, middle: 14, slow: 14, longest: 31, late: 0.004, eased: 0 }, lost: { times: 0, seconds: 0 }, read: true, stand: true, held: false, well: "fine",
   reached: [{ at: "left", seconds: 6, misses: 1, head: 25, by: "a hand" }, { at: "middle", seconds: 2, misses: 0, head: 1, by: "a hand" }, { at: "right", seconds: 3, misses: 0, head: -24, by: "a hand" }], heard: [{ rang: "L", said: "L" }, { rang: "R", said: "R" }], ...more,
 });
@@ -15,13 +15,14 @@ const kept = async (model: string) => (await env.DB.prepare("SELECT * FROM heads
 
 describe("POST /headsets", () => {
   it("keeps the report, and nothing about who sent it", async () => {
-    const r = await call("/api/v1/headsets", { body: report({ model: "Test A", name: "Harsh", email: "someone@example.com", at: "1999-01-01T00:00:00.000Z" }), headers: { "cf-connecting-ip": "203.0.113.9", "user-agent": "Something" } });
+    const r = await call("/api/v1/headsets", { body: report({ model: "Test A", name: "Harsh", email: "someone@example.com", at: "1999-01-01T00:00:00.000Z", eyes: 63.4 }), headers: { "cf-connecting-ip": "203.0.113.9", "user-agent": "Something" } });
     expect(r.status).toBe(201);
     expect(await r.json()).toEqual({ ok: true });
     const [row] = await kept("Test A"), saved = JSON.parse(row.json);
     expect(row.ready).toBe(1);
     expect(saved).toMatchObject({ schema: "purna.headset.v1", mode: "immersive-ar", view: { wide: 80.123, eyes: 2 }, heard: [{ rang: "L", said: "L" }, { rang: "R", said: "R" }] });
     expect(row.json).not.toMatch(/Harsh|someone@|203\.0\.113|1999|Something/);          // only the fields it knows, and our own clock
+    expect([saved.eyes, row.json.includes("63.4")]).toEqual([undefined, false]);         // how far their eyes are apart, which older pages still send
     expect((await env.DB.prepare("SELECT name FROM pragma_table_info('headsets')").all<{ name: string }>()).results.map((c) => c.name).sort()).toEqual(["created_at", "id", "json", "model", "ready"]);
   });
   it("keeps one that stopped half way, as not ready", async () => {
@@ -29,7 +30,7 @@ describe("POST /headsets", () => {
     expect((await kept("Test B"))[0].ready).toBe(0);
   });
   it("turns away what isn't a report, or is too much of one", async () => {
-    for (const more of [{ schema: "purna.session.v1" }, { mode: "inline" }, { browser: "x".repeat(401) }, { features: new Array(41).fill("a") }, { reached: new Array(4).fill(report().reached[0]) }, { well: "great" }, { eyes: "63" }, { view: null }, { inputs: [null] }, { surface: -1 }, { pace: { ...report().pace, late: 2 } }]) {
+    for (const more of [{ schema: "purna.session.v1" }, { mode: "inline" }, { browser: "x".repeat(401) }, { features: new Array(41).fill("a") }, { reached: new Array(4).fill(report().reached[0]) }, { well: "great" }, { view: null }, { inputs: [null] }, { surface: -1 }, { pace: { ...report().pace, late: 2 } }]) {
       const r = await call("/api/v1/headsets", { body: report({ model: "Test C", ...more }) });
       expect(r.status, JSON.stringify(more).slice(0, 60)).toBe(400);
       expect(((await r.json()) as { error: { code: string } }).error.code).toBe("bad_report");

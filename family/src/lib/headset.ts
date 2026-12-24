@@ -1,5 +1,6 @@
 // A report from a test of a headset, checked before it's kept. It's built up again from the fields we know, so whatever else
-// was in the message is left behind, and nothing in it can be longer than it has any reason to be.
+// was in the message is left behind, and nothing in it can be longer than it has any reason to be. (Until 24 December 2026 pages
+// also sent the distance between the wearer's eyes. Some may still, and it's left behind too.)
 import type { HeadsetReport } from "../../web/src/lib/xr-report";
 import { HttpError } from "./http";
 
@@ -21,7 +22,6 @@ export function readHeadset(b: Record<string, unknown>, now = new Date()): Heads
     mode: oneOf(b.mode, ["immersive-ar", "immersive-vr"], "mode"), can: { ar: yes(can.ar, "can"), vr: yes(can.vr, "can") },
     blend: text(b.blend, 20, "blend"), features: list(b.features, 40, "features", (x) => text(x, 40, "features")), second: oneOf(b.second, ["", "plain", "layers"], "second"),
     view: { wide: num(view.wide, 0, 360, "view"), tall: num(view.tall, 0, 360, "view"), sharp: num(view.sharp, 0, 200, "view"), eyes: num(view.eyes, 0, 8, "view"), width: num(view.width, 0, 20_000, "view"), height: num(view.height, 0, 20_000, "view") },
-    eyes: num(b.eyes, 0, 500, "eyes"),
     inputs: list(b.inputs, 16, "inputs", (x) => { const i = part(x, "inputs"); return { way: text(i.way, 40, "inputs"), hand: text(i.hand, 10, "inputs"), profiles: list(i.profiles, 12, "inputs", (p) => text(p, 80, "inputs")), joints: yes(i.joints, "inputs") }; }),
     surface: maybe(b.surface, (v) => num(v, 0, 3600, "surface")), sound: text(b.sound, 20, "sound"),
     pace: { rate: maybe(pace.rate, (v) => num(v, 0, 1000, "pace")), frames: num(pace.frames, 0, 1e7, "pace"), middle: num(pace.middle, 0, 1000, "pace"), slow: num(pace.slow, 0, 1000, "pace"), longest: num(pace.longest, 0, 1e6, "pace"), late: num(pace.late, 0, 1, "pace"), eased: num(pace.eased, 0, 3, "pace") as 0 | 1 | 2 | 3 },

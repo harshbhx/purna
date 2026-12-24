@@ -9,6 +9,10 @@
 export type PlayedOn = "glasses" | "headset" | "browser";
 export const playedWith = (version: string): PlayedOn => (version.endsWith("-webxr") ? "headset" : /-web(-head)?$/.test(version) ? "browser" : "glasses");
 
+/** What a page lists by itself, the newest of each: this many rounds and notes, and what was noticed in this many days. The
+ *  download has all of it (GET /me/all). A page that's only on one device lists the same (web/src/lib/on-device.ts). */
+export const LISTED = { rounds: 200, notes: 100, days: 90 } as const;
+
 /** How many they found without a hint on the side they miss; null for a check, which gives none, and for older rounds. */
 export const foundAlone = (r: { side?: string | null; check?: unknown; leftHits: number; rightHits: number; cuedLeft?: number | null; cuedRight?: number | null }): number | null => {
   const cued = r.side === "R" ? r.cuedRight : r.cuedLeft;

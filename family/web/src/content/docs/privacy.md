@@ -22,7 +22,7 @@ Purna is made and run by one person: Harsh Bhanushali, in Vadodara, Gujarat, Ind
 ## The short version
 
 - A round stays in your browser. Nothing is sent until you press **Save**, or **Let someone watch along**.
-- Purna never uses the microphone or your location. It uses the camera only if you switch on **Turn with your head**, and then the picture never leaves your device. The glasses send none of these either, and nothing at all unless **Share with family** is on.
+- Purna never uses the microphone or your location. It uses the camera only if you switch on **Turn with your head**, and then the picture never leaves your device. The glasses send none of these either, and nothing at all until somebody presses **Send to family**.
 - We **don't sell** data, show ads, use analytics trackers, or use your data to train AI models.
 - You can **delete everything** yourself, at any time, from your family's page.
 - You can keep the page [only on this device](#a-page-only-on-this-device). Then nothing on it is sent, unless you let someone watch a round.
@@ -31,7 +31,7 @@ Purna is made and run by one person: Harsh Bhanushali, in Vadodara, Gujarat, Ind
 
 | What | Where it comes from | Why |
 |---|---|---|
-| The results of a round: where the things on the table were, which were found and when, hints, how far and where the person turned to look, how it felt, a one-line summary and the settings used | A round in the browser, when you press **Save**; or the glasses, when sharing is on | To show the family and the therapist how practice is going |
+| The results of a round: where the things on the table were, which were found and when, hints, how far and where the person turned to look, how it felt, a one-line summary and the settings used | A round in the browser, when you press **Save**; or the glasses, when you press **Send to family** | To show the family and the therapist how practice is going |
 | A name for the page, such as "Papa" | Typed by you when you save the first round, or when you link the glasses | To label the page. It doesn't have to be a real name |
 | What you noticed at home: the day, and which of six things, such as food left on one side, or none | Tapped by you on the family's page | So the therapist sees daily life next to the rounds. There's no room for free text |
 | Notes from the therapist | Written on the therapist's link | To pass advice to the family |
@@ -39,7 +39,7 @@ Purna is made and run by one person: Harsh Bhanushali, in Vadodara, Gujarat, Ind
 | A random device ID of 32 characters | The glasses; or made in your browser when you save the first round | To link rounds from the same place to the same page |
 | Family keys and therapist links | Made by our server | To let you in. We keep only a one-way fingerprint of each (a SHA-256 hash), so even a copy of the database can't open a page |
 | An email address, a device and a language, if you ask us to tell you when Purna is ready for a headset | Typed by you on the Devices page | To send you that one email. We don't ask who it's for or why, and it isn't linked to any round |
-| A report about a headset: its browser and model, what it can do, how steadily it ran, and your answers to five questions about it, such as whether the words were easy to read | The test of a headset, only when you press **Send us the report** | To make Purna work on that kind of headset. It holds no name or address and isn't linked to a round or a page |
+| A report about a headset: its browser and model, what it can do and how steadily it ran. And how the two minutes went: whether you could read the words, which of three lamps you lit, how long each took and how far you turned for it, which side you heard a bell from, and how you felt | The test of a headset, only when you press **Send us the report** | To make Purna work on that kind of headset. It holds no name or address and isn't linked to a round or a page |
 
 We **don't** collect phone numbers, dates of birth, medical records, photos, or anything from the camera or microphone of any device.
 
@@ -92,7 +92,7 @@ A reminder, a downloaded file and a picture of the flower are all made on your d
 
 Our server passes this on from its memory and writes none of it down. Nothing of it is kept on the device that watches either. All we keep, for as long as you share, is the fingerprint of the key that lets your page send, and the time when it ends.
 
-It ends when you press **Stop sharing** or close the page, and after two hours at the latest. Then the letters open nothing.
+It ends when you press **Stop sharing** or close the page, two minutes after the page crashed or lost the internet, and after two hours at the latest. Then the letters open nothing.
 
 **Ask the person who plays first.** Some people like the company, and some would rather not be watched.
 
@@ -102,7 +102,9 @@ It ends when you press **Stop sharing** or close the page, and after two hours a
 
 ## Where it's kept
 
-Purna runs on Cloudflare (Workers and the D1 database). Requests are handled on its worldwide network, so data may be processed in countries other than yours. Cloudflare keeps short-lived request logs for troubleshooting, and your IP address is used briefly to limit how often someone can try a code or six letters, join the email list or send a report about a headset. We don't store IP addresses with your data.
+Purna runs on Cloudflare (Workers and the D1 database). Requests are handled on its worldwide network, so data may be processed in countries other than yours. Your IP address is used for a minute at a time, to limit how often someone can try a code or six letters, save a first round, join the email list or send a report about a headset. We never write it down.
+
+Cloudflare can keep a log of every request. We've switched that off. When something goes wrong on our side, one line goes into its log: what failed, when, and at which address of the site. There's no IP address in it, no name and no round.
 
 ## How long we keep it
 
@@ -116,6 +118,7 @@ Purna runs on Cloudflare (Workers and the D1 database). Requests are handled on 
 | The fingerprint of the key to a round that somebody watches along | Until you stop sharing, or two hours |
 | An email address left on the Devices page | Until we've sent the one email you asked for, or two years, whichever comes first. **Undo** takes it off at once |
 | A report about a headset | Two years |
+| A line in the log about something that went wrong on our side | 7 days at most |
 
 A clean-up runs every night.
 
@@ -125,18 +128,18 @@ Open your family's page, go to **Family**, and press **Delete everything**. It a
 
 We make no copy. There's one thing we can't hurry: Cloudflare keeps the database's own history, so that all of it can be put back to an earlier minute after an accident. What you deleted stays in that history until it runs out, after 30 days at most. We'd only ever use it to undo an accident that hit everyone, and then we'd delete your page again.
 
-If you can't get to the page any more, write to us and we'll find it with you.
+If you can't get to the page any more, we can delete it for you. [What we ask, and why we never hand such a page out](trouble.md#your-familys-page)
 
 ## Your rights
 
 You have them wherever you live. In India they come from the Digital Personal Data Protection Act, in the EU and the UK from the GDPR.
 
-- **See it, and take it with you.** It's all on your family's page, and **Download the whole page** there gives you one file.
+- **See it, and take it with you.** Your family's page shows the newest 200 rounds, 100 notes and 90 days of what you noticed. The download there, under **Family**, has everything from the first day in one file.
 - **Correct it.** Ask us, or delete it and start again.
 - **Delete it.** At once, with **Delete everything**.
-- **Take back your yes.** Stop any link, turn **Share with family** off on the glasses, or delete everything. To leave the email list, press **Undo** after joining, or write to us.
+- **Take back your yes.** Stop any link, leave **Send to family** alone on the glasses, or delete everything. To leave the email list, press **Undo** after joining, or write to us.
 - **Name someone** to do this for you if you no longer can.
-- **Ask us anything,** or ask for a copy: [harshbhx@gmail.com](mailto:harshbhx@gmail.com?subject=Privacy). We'll reply within 30 days, and usually much sooner. We may need to make sure the page is yours.
+- **Ask us anything:** [harshbhx@gmail.com](mailto:harshbhx@gmail.com?subject=Privacy). We'll reply within 30 days, and usually much sooner. A copy is on your page. We never send one by email, because nothing on a page tells us whose it is.
 - **Complain** to the authority where you live: India's Data Protection Board, or your supervisory authority under the EU or UK GDPR. We'd be glad of a chance to put it right first.
 
 No computer decides anything about anyone here. The next level is suggested by a simple rule, and you or the therapist can always choose another.

@@ -22,11 +22,11 @@ import { SideChart } from "./side-chart";
 const BED = 24;
 
 export function Rounds() {
-  const t = useT().rounds, lang = useLang(), { me } = useApp(), practice = practiceOf(me.sessions), n = practice.length;
+  const words = useT(), t = words.rounds, lang = useLang(), { me } = useApp(), practice = practiceOf(me.sessions), n = practice.length, listed = me.sessions.length, total = me.total ?? listed;
   const c = useMemo(() => changeOf(me.sessions), [me.sessions]), first = practice[n - 1];
   return (
     <>
-      <TabTitle sub={first && t.since(n, fmtDate(first.startedAt, { day: "numeric", month: "long" }, lang))}>{t.h}</TabTitle>
+      <TabTitle sub={total > listed ? t.newest(listed, total, words.tabs.family) : first && t.since(n, fmtDate(first.startedAt, { day: "numeric", month: "long" }, lang))}>{t.h}</TabTitle>
       <div className="flex flex-col gap-3 lg:gap-4">
         {c && <Changing c={c} />}
         <Garden />

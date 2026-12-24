@@ -23,8 +23,9 @@ function serve(links: Record<string, Link>) {
     if (!d) return json({ error: { code: "unauthorized", message: "This link isn’t right. Ask the family to send it again." } }, 401);
     if (d.stopped) return json({ error: { code: "expired", message: "This link has stopped working. The family can let it work again on their page, under Therapist, or send you a new one." } }, 410);
     if (url.endsWith("/doctor/plan")) { d.plan = method === "DELETE" ? null : { ...body, setAt: "2026-12-03T10:00:00.000Z" }; return method === "DELETE" ? json({ cleared: true }) : json({ plan: d.plan }, 201); }
-    if (url.endsWith("/doctor/notes")) { d.notes = [{ id: `n${calls.length}`, text: body.text, createdAt: new Date().toISOString() }, ...(d.notes ?? [])]; return json({ id: "n", createdAt: new Date().toISOString() }, 201); }
-    return json({ patient: { name: d.name ?? "Papa" }, expiresAt: d.expiresAt ?? inDays(6), sessions: d.sessions ?? demo, notes: d.notes ?? [], plan: d.plan ?? null, noticed: d.noticed });
+    if (url.endsWith("/doctor/notes")) { d.notes = [{ id: `n${calls.length}`, text: body.text, createdAt: new Date().toISOString(), mine: true }, ...(d.notes ?? [])]; return json({ id: "n", createdAt: new Date().toISOString() }, 201); }
+    if (method === "DELETE") { const id = url.split("/").pop(); d.notes = d.notes?.filter((n) => n.id !== id); return new Response(null, { status: 204 }); }
+    return json({ patient: { name: d.name ?? "Papa" }, expiresAt: d.expiresAt ?? inDays(6), sessions: d.sessions ?? demo, total: d.total, notes: d.notes ?? [], plan: d.plan ?? null, noticed: d.noticed });
   });
   return calls;
 }
@@ -65,6 +66,14 @@ describe("a link from a family", () => {
     expect(within(screen.getByRole("navigation", { name: "On this page" })).getAllByRole("button").map((b) => b.textContent)).toEqual(["Findings", "Search", "Over time", "Checks", "At home", "Next round", "Notes", "Take away", "Numbers"]);
   });
 
+  it("says when there are more rounds than it lists, and who has them all", async () => {
+    at("#t=" + PAPA);
+    serve({ [PAPA]: { total: 312 } });
+    render(<Doctor />);
+    await page("Papa");
+    expect(text("span")).toContain("These are the newest 9 of 312 rounds. The family’s own download has them all.");
+  });
+
   it("sends a note and shows it with the ones before", async () => {
     at("#t=" + PAPA);
     const calls = serve({ [PAPA]: { notes: [{ id: "a", text: "Mornings are better.", createdAt: inDays(-3) }] } });
@@ -78,6 +87,23 @@ describe("a link from a family", () => {
     await waitFor(() => expect(form.getByRole("status").textContent).toBe("Saved. The family will see it on their page."));
     expect(calls.find((c) => c.url.endsWith("/notes"))!.body).toEqual({ text: "Try Hard on Friday." });
     expect(Array.from(document.querySelectorAll("#notes-sent .note")).map((n) => n.lastChild!.textContent)).toEqual(["Try Hard on Friday.", "Mornings are better."]);
+  });
+
+  it("takes back a note this link wrote, with its words in the box again, and offers that for nobody else's", async () => {
+    at("#t=" + PAPA);
+    const calls = serve({ [PAPA]: { notes: [{ id: "n0", text: "From another therapist.", createdAt: "2026-12-01T10:00:00.000Z" }] } }), box = () => document.getElementById("note") as HTMLTextAreaElement, form = () => within(document.getElementById("notes")!);
+    render(<Doctor />);
+    await page("Papa");
+    expect(document.getElementById("note-back")).toBeNull();
+    fireEvent.change(box(), { target: { value: "Meant for Rosa." } });
+    fireEvent.click(form().getByRole("button", { name: "Save note" }));
+    await waitFor(() => expect(text("notes-sent")).toContain("Meant for Rosa."));
+    expect(box().value).toBe("");
+    fireEvent.click(document.getElementById("note-back")!);
+    await waitFor(() => expect(text("notes-sent")).not.toContain("Meant for Rosa."));
+    expect(calls[calls.length - 1]).toMatchObject({ method: "DELETE", url: "/api/v1/doctor/notes/n2", auth: PAPA });
+    expect(form().getByRole("status").textContent).toBe("Taken back. The family doesn’t see it any more. Its words are in the box, if you want to change them.");
+    expect([box().value, text("notes-sent"), document.getElementById("note-back")]).toEqual(["Meant for Rosa.", expect.stringContaining("From another therapist."), null]);
   });
 
   it("says plainly when a link has stopped, or was never right, and keeps nothing", async () => {

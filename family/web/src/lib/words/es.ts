@@ -101,6 +101,7 @@ export const family: Dict = {
   // Rounds
   rounds: {
     h: "Rondas", since: (n, when) => (n === 1 ? "Una ronda por ahora." : `${n} rondas desde el ${when}.`),
+    newest: (n, of, tab) => `Estas son las ${n} rondas más recientes de ${of}. Para tenerlas todas, descarga la página en “${tab}”.`,
     gardenH: "Cada ronda es una flor", gardenB: "Las más antiguas, primero. Abre una para ver la búsqueda.",
     next: "Próxima ronda", earlier: (n) => `Ver ${n} ${plural(n, "ronda anterior", "rondas anteriores")}`,
     of4: (n) => `${n} de 4 rondas antes de comparar`,
@@ -271,6 +272,7 @@ export const play: PlayText = {
   saveTo: (n) => `Guardar en la página de ${n}`, saved: (n) => `Ya está en la página de ${n}.`, kept: (n) => (n ? `Por ahora se queda en este dispositivo. Irá a la página de ${n} cuando vuelvas a tener conexión.` : "Por ahora se queda en este dispositivo. Irá a la página de la familia cuando vuelvas a tener conexión."), open: "Abrir la página", saveFail: "No se guardó. Revisa tu conexión e inténtalo de nuevo.",
   shut: "La página de este dispositivo no se ha abierto. Vuelve a intentarlo en un momento. O guarda esto en una página nueva: entonces este dispositivo olvidará la anterior.", retry: "Volver a intentar",
   only: "Solo en este dispositivo", onlyB: "Crea una página solo en este dispositivo. No se envía nada, nadie puede abrirla en otro lugar y, si se borran los datos de este navegador, se pierde.", onlyNo: "Este navegador no guarda nada. Abre Purna en una ventana normal o desactiva «Solo en este dispositivo».",
+  goes: "Va al servidor de Purna, quizá en otro país. Guárdala solo si quien hizo la ronda está de acuerdo.", goesMore: "Privacidad",
 };
 
 /** Seguir una ronda en directo. */
