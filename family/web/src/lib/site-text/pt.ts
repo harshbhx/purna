@@ -140,7 +140,7 @@ export const pt: SiteText = {
     code: "Código", name: "Como você chama essa pessoa?", nameEx: "Por exemplo, Pai", open: "Abrir a página", opening: "Abrindo…",
     errCode: "Digite o código primeiro. Ele é parecido com PETAL-7K3P.", errName: "Digite como você chama essa pessoa, como Pai ou Maria.",
     example: "Ver um exemplo antes", noCode: "Ainda não há uma página? Faça uma rodada aqui e toque em Salvar. É assim que ela é criada.",
-    own: (name) => `A página de ${name} está neste aparelho`, ownOpen: "Abrir", copyH: "Tem uma cópia de uma página?", copyB: "Escolha o arquivo, e a página abre aqui. Ela fica só neste aparelho.", copyOpen: "Abrir uma cópia", copyBad: "Isso não é uma cópia de uma página do Purna. O nome dela termina em .json.", play: "Começar uma rodada",
+    own: (name) => `A página de ${name} está neste aparelho`, ownOpen: "Abrir", copyH: "Tem uma cópia de uma página?", copyB: "Escolha o arquivo, e a página abre aqui. Ela fica só neste aparelho.", copyOpen: "Abrir uma cópia", copyBad: "Isso não é uma cópia de uma página do Purna. O nome dela termina em .json.", copyHas: "Este aparelho agora tem uma página, então a cópia não foi aberta.", play: "Começar uma rodada",
   },
   families: {
     h: "Ninguém deixou você de lado.",

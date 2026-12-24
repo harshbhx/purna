@@ -1,5 +1,5 @@
-// CSV export for the therapist view. Every cell is quoted; text a spreadsheet would run as a formula
-// (=, +, -, @, tab, CR) gets an apostrophe in front. Plain numbers stay numbers.
+// CSV export for the therapist view. Every cell is quoted; text a spreadsheet would run as a formula (it begins with =, +, -
+// or @, also after a space, or with a tab or a new line) gets an apostrophe in front. Plain numbers stay numbers.
 import { playedOn } from "./session";
 import type { SessionJson } from "./types";
 import { absoluteCoc, wentBack } from "../../../../Assets/Scripts/Core/Metrics";
@@ -8,9 +8,13 @@ import { foundBeforeHint } from "../../../../Assets/Scripts/Core/Report";
 /** Found on the neglected side before the first hint, and how many were there; empty when unknown. (Two cells: "4/6" would open as a date.) */
 const beforeHint = (s: SessionJson): (number | string)[] => { const b = foundBeforeHint(s); return b ? [b.found, b.total] : ["", ""]; };
 
+/** A number and nothing after it: "-0.21" is one, "-1+HYPERLINK(…)" is a formula. */
+const NUMBER = /^-?\d+(\.\d+)?(e[+-]?\d+)?$/i;
+/** The wide signs are what a Japanese or Chinese keyboard types, and a spreadsheet can take them for the others. */
+const RUNS = /^[\t\r\n]|^\s*[=+\-@＝＋－＠]/;
 export function csvCell(v: unknown): string {
   const t = String(v ?? "");
-  const safe = /^[=+\-@\t\r]/.test(t) && !/^-?\d/.test(t) ? "'" + t : t;
+  const safe = RUNS.test(t) && !NUMBER.test(t) ? "'" + t : t;
   return '"' + safe.replace(/"/g, '""') + '"';
 }
 

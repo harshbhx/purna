@@ -43,11 +43,24 @@ export const family: Dict = {
   exampleB: "Papa est inventé, et ses séances aussi. Pour commencer votre propre page, faites une séance et enregistrez-la.",
   exampleLeave: "J’ai un code",
   away: { h: "Impossible de joindre Purna pour l’instant", b: "Rien n’est perdu, votre page est bien gardée. Vérifiez votre connexion, puis réessayez.", again: "Réessayer" },
-  signedOut: "Vous avez quitté cette page sur cet appareil. Pour revenir, utilisez votre lien d’invitation.",
+  signedOut: "Vous avez quitté cette page sur cet appareil. Pour revenir, utilisez votre lien d’invitation. Si l’appareil n’est pas à vous, effacez aussi l’historique du navigateur : votre lien peut encore s’y trouver.",
   deleted: "Tout est effacé. Pour recommencer, faites une séance et enregistrez-la.",
   keyGone: "Ce lien vers la page de la famille n’est plus valable. Demandez une nouvelle invitation à votre famille, ou faites une séance et enregistrez-la pour commencer une nouvelle page.",
   copyThis: "Copiez ceci :", copied: "Copié",
   close: "Fermer",
+  invite: {
+    h: (name) => `Cet appareil a déjà la page ${de(name)}`, hSome: "Cet appareil a déjà une page", hGone: "La page de cet appareil ne s’ouvre plus",
+    b: (name) => `Le lien que vous avez ouvert mène à la page ${de(name)}.`, bSame: (name) => `Le lien que vous avez ouvert mène à une autre page, qui s’appelle aussi « ${name} ».`,
+    stay: (name) => `Garder la page ${de(name)}`, stayHere: "Garder la page qui est ici", notNow: "Pas maintenant", open: (name) => `Ouvrir la page ${de(name)}`, other: "Ouvrir l’autre page",
+    forgets: "Si vous ouvrez l’autre page, cet appareil oublie celle qu’il a. Pour y revenir, il vous faudra son invitation.",
+    keeps: "Si vous ouvrez l’autre page, celle-ci reste sur l’appareil. Pour la revoir, déconnectez-vous de l’autre.",
+    deadH: "Ce lien n’est plus valable", deadB: "Demandez-en un nouveau. Rien n’a changé sur cet appareil.",
+  },
+  shut: {
+    h: "Votre page ne s’est pas ouverte", b: "La clé gardée sur cet appareil ne l’a pas ouverte. L’erreur vient peut-être de nous, alors rien n’a été effacé ici. Réessayez dans quelques minutes.",
+    gone: "Quelqu’un de la famille a effacé la page ? Alors laissez cet appareil l’oublier, avec ce qui attend encore ici d’être envoyé.", forget: "Oublier cette page",
+  },
+  unkept: (family, show) => `Ce navigateur ne retiendra pas cette page. Avant de la fermer, appuyez sur « ${family} », puis sur « ${show} », et envoyez-vous l’invitation.`,
 
   // Today
   week: {
@@ -177,9 +190,10 @@ export const family: Dict = {
   notASession: "Cela ne ressemble pas à une séance Purna. Copiez toute la ligne qui commence par PURNA_SESSION.",
   // A page that's kept on this device and nowhere else
   own: {
-    h: "Cette page est seulement sur cet appareil", b: "Rien de ce qu’elle contient n’a jamais été envoyé. Personne ne peut l’ouvrir ailleurs et, si les données de ce navigateur sont effacées, elle est perdue. Prenez donc une copie de temps en temps.", copy: "Prendre une copie",
+    h: "Cette page est seulement sur cet appareil", b: "Rien de cette page n’est envoyé, sauf si vous laissez quelqu’un suivre une séance en direct. Personne ne peut l’ouvrir ailleurs et, si les données de ce navigateur sont effacées, elle est perdue. Prenez donc une copie de temps en temps.", copy: "Prendre une copie",
     therapistH: "Le thérapeute peut la lire ici même", therapistB: "Prêtez-lui cet appareil. Il voit chaque séance, ce qui a été manqué et ce que vous avez remarqué. Il peut vous laisser un message ou choisir la prochaine séance.", therapist: "Ouvrir la page du thérapeute",
     deleteHelp: "Efface de cet appareil chaque séance, chaque message et tout ce que vous avez remarqué. Personne d’autre ne les a, sauf si vous avez pris une copie. C’est définitif.",
+    fromFile: "Vient du fichier ouvert ici.", fileAsk: "Si cela vous surprend, demandez d’abord au thérapeute.",
   },
   deleteAll: "Tout effacer", deleteTitle: "Tout effacer ?",
   deleteHelp: "Efface chaque séance, chaque message, chaque lien et tout ce que vous avez remarqué, pour toute la famille. Les lunettes ou le casque sont dissociés aussi. C’est définitif.",
@@ -261,6 +275,7 @@ export const play: PlayText = {
   },
   saveH: "Garder cette fleur", saveRound: "Garder cette séance", saveB: "Créez une page privée pour toute la famille. Chaque séance y est gardée. On peut l’ouvrir sur n’importe quel téléphone, sans compte.", saveName: "Comment vous appelle-t-on en famille ?", saveNameEx: "Par exemple : Papa", save: "Enregistrer et créer notre page", saving: "Enregistrement…",
   saveTo: (n) => `L’enregistrer sur la page ${de(n)}`, saved: (n) => `Elle est sur la page ${de(n)}.`, kept: (n) => (n ? `Gardé sur cet appareil pour l’instant. Ce sera sur la page ${de(n)} quand la connexion reviendra.` : "Gardé sur cet appareil pour l’instant. Ce sera sur la page de la famille quand la connexion reviendra."), open: "Ouvrir la page", saveFail: "Rien n’a été enregistré. Vérifiez votre connexion et réessayez.",
+  shut: "La page de cet appareil ne s’est pas ouverte. Réessayez dans un instant. Ou enregistrez ceci sur une nouvelle page : cet appareil oubliera alors l’ancienne.", retry: "Réessayer",
   only: "Seulement sur cet appareil", onlyB: "Créez une page sur cet appareil et nulle part ailleurs. Rien n’est envoyé, personne ne peut l’ouvrir ailleurs et, si les données de ce navigateur sont effacées, elle est perdue.", onlyNo: "Ce navigateur ne garde rien. Ouvrez Purna dans une fenêtre ordinaire, ou désactivez « Seulement sur cet appareil ».",
 };
 

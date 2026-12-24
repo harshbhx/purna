@@ -47,8 +47,8 @@ self.addEventListener("fetch", (e) => {
 async function page(r, path) {
   const c = await caches.open(HERE), kept = PAGES.includes(path) ? await c.match(path) : undefined;
   try {
-    const live = fetch(r);
-    return await (kept ? Promise.race([live, new Promise((_, no) => setTimeout(() => no(new Error("slow")), SLOW))]) : live);
+    const live = fetch(r), res = await (kept ? Promise.race([live, new Promise((_, no) => setTimeout(() => no(new Error("slow")), SLOW))]) : live);
+    return kept && res.status >= 500 ? kept : res;       // trouble at Purna's end is no reason to stop a round
   } catch { return kept || (await c.match("/offline")) || Response.error(); }
 }
 async function file(r, path, where) {

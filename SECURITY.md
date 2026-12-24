@@ -23,7 +23,7 @@ The same page in plain words, for families and therapists: [purna.byharsh.cv/doc
 ## What isn't solved yet
 
 - **The code on the glasses is short:** four characters from 31, for 72 hours. Pairing allows 10 tries a minute from one address, but Cloudflare counts per location, so many addresses together could still guess one. Longer codes, or one limit for everybody, have to come before a clinic uses the glasses.
-- **Anyone with a family's invite can open the page.** There's no second check. The way out is Delete everything and a new page.
+- **Anyone with a family's invite can open the page.** There's no second check. The way out is Delete everything and a new page. An invite also stays in the history of the browser that opened it, and we say so where somebody signs out. A link that works once would end that.
 - **Anyone with the six letters of a round can watch it,** and pause or finish it. The page that plays shows how many are watching, not who they are.
 - **Nobody from outside has audited Purna.**
 

@@ -38,7 +38,7 @@ export function Today() {
         {!demo && fresh && <FirstSteps className="lg:col-span-12" />}
         <Noticed className="lg:col-span-12" />
         <SmallThing className={note ? "lg:col-span-7" : "lg:col-span-12"} />
-        {note && <NewNote text={note.text} at={note.createdAt} className="lg:col-span-5" />}
+        {note && <NewNote text={note.text} at={note.createdAt} file={note.file} className="lg:col-span-5" />}
       </div>
     </>
   );
@@ -194,13 +194,14 @@ function SmallThing({ className }: { className?: string }) {
   );
 }
 
-function NewNote({ text, at, className }: { text: string; at: string; className?: string }) {
+function NewNote({ text, at, file, className }: { text: string; at: string; /** It came with a file. */ file?: boolean; className?: string }) {
   const t = useT(), lang = useLang(), { to } = useApp();
   return (
     <Block id="new-note" className={cn("justify-between gap-6", className)}>
       <div>
         <h2 id="new-note-h" className="m-0 font-sans text-[19px] font-semibold tracking-normal">{t.newNote}</h2>
         <blockquote className="m-0 mt-4 text-[20px] leading-[1.45] whitespace-pre-wrap">{text}</blockquote>
+        {file && <p id="new-note-file" className="m-0 mt-3 text-[17px] leading-snug text-muted-foreground">{t.own.fromFile} {t.own.fileAsk}</p>}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Button asChild size="lg" variant="outline"><a href={to("therapist")}>{t.allNotes}</a></Button>

@@ -19,6 +19,11 @@ export function savePlayed(s: SessionJson, replaceFirst: boolean): void {
   } catch { /* private mode */ }
 }
 
+/** They go with a page that's signed out of, or deleted. */
+export function forgetAllPlayed(): void {
+  try { sessionStorage.removeItem(PLAYED_KEY); } catch { /* private mode */ }
+}
+
 export type { PlayedOn };
 /** Where a round was played (src/lib/round.ts). */
 export const playedOn = (s: SessionJson): PlayedOn => playedWith(s.lensVersion);

@@ -46,6 +46,8 @@ export interface PlayText {
   check: { h: string; lede: string; beside: string; start: string; asked: string; usual: string; first: string; done: string; before: (day: string, l: number, lt: number, r: number, rt: number) => string; chance: string; alone: string };
   /** Keeping it. `saveRound`: when nothing was found, and there's no flower to speak of. */
   saveH: string; saveRound: string; saveB: string; saveName: string; saveNameEx: string; save: string; saving: string; saveTo: (name: string) => string; saved: (name: string) => string; kept: (name: string) => string; open: string; saveFail: string;
+  /** The page on this device didn't open: the server doesn't know its key. Then the same again, on the button. */
+  shut: string; retry: string;
   /** The switch that keeps the page on this device, what that means, and what to say when this browser keeps nothing. */
   only: string; onlyB: string; onlyNo: string;
 }
