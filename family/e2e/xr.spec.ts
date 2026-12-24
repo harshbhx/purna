@@ -84,12 +84,19 @@ async function enter(page: Page, words: string) {
 const tried = (page: Page, act: () => Promise<unknown>) => expect(async () => { await act(); await expect(page.locator("#xr-ok")).toBeVisible({ timeout: 2500 }); }).toPass({ timeout: 45_000 });
 const once = (project: string) => test.skip(project === "phone", "the headset emulator runs once, at desktop size");
 
-test("without a headset, /xr says where to open it and offers the round on this screen", async ({ page }) => {
+test("without a headset, /xr says where to open it and offers the round on this screen", async ({ page, isMobile }) => {
   const problems = watchConsole(page);
   await page.goto("/xr");
-  await expect(page.getByRole("heading", { level: 1, name: "Purna for headsets" })).toBeVisible();
-  await expect(page.locator("#xr-setup")).toContainText("purna.byharsh.cv/xr");
-  await expect(page.locator("#xr-honest")).toContainText("waiting for its first test on a real one");
+  if (isMobile) {
+    // Whoever opens it on a phone that can't show the lamps on a table came for a round, and not to read about headsets.
+    await expect(page.getByRole("heading", { level: 1, name: "Find the whole lamps." })).toBeVisible();
+    await expect(page.locator("#xr-setup")).toContainText("This phone can’t put the lamps on your own table. The same round works on its screen.");
+    await expect(page.locator("#xr-honest")).toHaveCount(0);
+  } else {
+    await expect(page.getByRole("heading", { level: 1, name: "Purna for headsets" })).toBeVisible();
+    await expect(page.locator("#xr-setup")).toContainText("purna.byharsh.cv/xr");
+    await expect(page.locator("#xr-honest")).toContainText("waiting for its first test on a real one");
+  }
   await expect(page.locator("#xr-start")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Which headsets, and when?" })).toHaveAttribute("href", "/devices");
   // From a laptop or a phone it can be sent into a Quest, and so can the test of one.
