@@ -334,6 +334,8 @@ export class Shelf {
   }
   /** A look rests on this one, by its key (or on none of them). */
   look(key: string | null) { for (const p of this.pills) p.look(key === p.key); }
+  /** A button is on its way in, and does its work in a moment: a new screen now would take the press away. */
+  get pressing(): boolean { return this.pills.some((p) => p.state === "pressed"); }
   labels(): string[] { return this.pills.map((p) => p.spec.label); }
   words(): { title: string; line: string } { return { title: this.title ? this.title.text : "", line: this.line ? this.line.text : "" }; }
   passingWords(): string { return this.passingLeft > 0 ? this.passing.text : ""; }
