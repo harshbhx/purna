@@ -27,7 +27,7 @@ export const SHELF: { why: string; things: Thing[] }[] = [
   ] },
   { why: "To check safety and data", things: [
     { name: "Trust", note: "Risks, privacy, security, and what isn’t solved", href: "/trust" },
-    { name: "Answers for your IT team", note: "PDF, two pages", href: "/print/it-answers.pdf" },
+    { name: "Answers for your IT team", note: "PDF, three pages", href: "/print/it-answers.pdf" },
     { name: "Safety", note: "What families read before the first round", href: "/docs/safety" },
     { name: "Privacy", note: "What’s kept, for how long, and how it’s deleted", href: "/docs/privacy" },
   ] },

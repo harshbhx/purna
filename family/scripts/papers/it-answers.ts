@@ -1,7 +1,7 @@
-// Prints what an IT team asks, and what's kept until when, as two pages of A4 for a hospital's file:
+// Prints what an IT team asks, and what's kept until when, as three pages of A4 for a hospital's file:
 // web/public/print/it-answers.pdf. The words are the page's own (web/src/components/trust/{answers,rooms}.ts), so run this
 // again whenever one of them changes: the edition printed on the paper changes with them, and web-test/trust.test.tsx fails
-// while the paper is an old one. It picks the largest type that still fits two pages. Needs Chrome.
+// while the paper is an old one. It picks the largest type that still fits three pages. Needs Chrome.
 //
 //   npx esbuild scripts/papers/it-answers.ts --bundle --platform=node --format=esm --packages=external --outfile=.tmp/papers/it-answers.mjs --log-level=warning && node .tmp/papers/it-answers.mjs
 import { chromium } from "@playwright/test";
@@ -19,9 +19,9 @@ const say = (text: string) => bits(text).map((x) => (typeof x === "string" ? esc
 const font = (family: string, pkg: string, file: string, weight: string, more = "") => `@font-face{font-family:"${family}";font-weight:${weight};${more}src:url("file://${ROOT}/node_modules/${pkg}/files/${file}") format("woff2")}`;
 const G = ["@fontsource-variable/gabarito", "gabarito-latin-wght-normal.woff2"] as const;
 
-/** The first page ends after "The data", and the second begins with the list of what's kept. */
+/** The list of what's kept follows "The data". */
 const section = (g: (typeof ANSWERS)[number]) => `<section><h2>${esc(g.h)}</h2><dl>${g.list.map((x) => `<div><dt>${esc(x.q)}</dt><dd>${say(x.a)}</dd></div>`).join("")}</dl></section>`;
-const kept = `<section class="next"><h2>What’s kept, and until when</h2><table><thead><tr><th scope="col">What</th><th scope="col">Where</th><th scope="col">Until</th></tr></thead><tbody>${KEPT.map((k) => `<tr><th scope="row">${esc(k.what)}</th><td>${say(k.where)}</td><td>${say(k.until)}</td></tr>`).join("")}</tbody></table></section>`;
+const kept = `<section><h2>What’s kept, and until when</h2><table><thead><tr><th scope="col">What</th><th scope="col">Where</th><th scope="col">Until</th></tr></thead><tbody>${KEPT.map((k) => `<tr><th scope="row">${esc(k.what)}</th><td>${say(k.where)}</td><td>${say(k.until)}</td></tr>`).join("")}</tbody></table></section>`;
 const cut = ANSWERS.findIndex((g) => g.h === "The data") + 1;
 
 const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Purna: answers for an IT team. Edition ${CHECKED} ${EDITION}</title><style>
@@ -33,7 +33,6 @@ h1,h2{font-family:Gabarito;font-weight:800;letter-spacing:-.025em}
 header{display:grid;grid-template-columns:1fr 62mm;gap:9mm;align-items:end;padding-bottom:4mm;border-bottom:1.1mm solid #ffb11a}
 header svg{display:block;width:31mm;margin-bottom:4mm}h1{font-size:25pt;line-height:1}header p{color:#3d2156}
 h2{margin-top:4mm;padding-bottom:1.2mm;font-size:1.4em;line-height:1.1;break-after:avoid}
-.next{break-before:page}.next h2{margin-top:0}
 dl div{display:grid;grid-template-columns:44mm 1fr;gap:6mm;padding:1.6mm 0;border-top:.25mm solid #cfc2de;break-inside:avoid}
 dt{font-weight:650}dd{color:#3d2156;text-wrap:pretty}b{font-weight:650;color:#2a1140}a{color:#5b2f8f;text-underline-offset:.6mm}
 table{width:100%;border-collapse:collapse;color:#3d2156}th,td{padding:1.2mm 5mm 1.2mm 0;border-top:.25mm solid #cfc2de;text-align:left;vertical-align:top;font-weight:400;text-wrap:pretty}
@@ -51,11 +50,11 @@ const browser = await chromium.launch(process.env.CHROME ? { executablePath: pro
 await page.goto(`file://${TMP}/it-answers.html`);
 await page.evaluate(() => document.fonts.ready);
 let done = "";
-for (let size = 100; size >= 88 && !done; size--) {                // tenths of a point, from comfortable to the least that's fair
+for (let size = 120; size >= 100 && !done; size--) {               // tenths of a point, from comfortable to the least that's fair
   await page.evaluate((pt) => document.documentElement.style.setProperty("--size", `${pt}pt`), size / 10);
   const pdf = await page.pdf({ printBackground: true, preferCSSPageSize: true, tagged: true });
-  if (pdf.toString("latin1").match(/\/Type\s*\/Page\b/g)?.length === 2) { writeFileSync(OUT, pdf); done = `${size / 10} pt, ${Math.round(pdf.length / 1024)} KB`; }
+  if (pdf.toString("latin1").match(/\/Type\s*\/Page\b/g)?.length === 3) { writeFileSync(OUT, pdf); done = `${size / 10} pt, ${Math.round(pdf.length / 1024)} KB`; }
 }
 await browser.close();
-if (!done) throw new Error("It doesn't fit on two pages: shorten an answer.");
-console.log(`${OUT}: two pages at ${done}, edition ${CHECKED} ${EDITION}`);
+if (!done) throw new Error("It doesn't fit on three pages: shorten an answer.");
+console.log(`${OUT}: three pages at ${done}, edition ${CHECKED} ${EDITION}`);

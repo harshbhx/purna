@@ -169,6 +169,9 @@ describe("Where it leads", () => {
     const all = SHELF.flatMap((g) => g.things.map((t) => t.href));
     expect(new Set(all).size).toBe(all.length);
     for (const must of [ONE_PAGE, "/print/pilot-plan.pdf", "/pilot", "/results", "/trust", "/logos/purna-brand.zip", FACTS.video, "/doctor#demo"]) expect(all).toContain(must);
+    const WORDS = { one: 1, two: 2, three: 3, four: 4 }, counted = SHELF.flatMap((g) => g.things).filter((t) => /^PDF, (one|two|three|four) /.test(t.note));
+    for (const t of counted) expect(readFileSync(join(process.cwd(), "web/public", t.href)).toString("latin1").match(/\/Type\s*\/Page\b/g), t.name).toHaveLength(WORDS[t.note.split(" ")[1] as keyof typeof WORDS]);
+    expect(counted.length).toBeGreaterThan(1);
   });
 
   it("opens one email, with the subject filled in for whoever is writing", () => {

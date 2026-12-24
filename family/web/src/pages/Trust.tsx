@@ -170,7 +170,7 @@ export function Trust() {
             <H2 id="it-h">What your IT team will ask</H2>
             <p className="m-0 mt-6 max-w-[36ch] text-[19px] text-balance text-muted-foreground">Where the honest answer is no, it says no.</p>
             <Button asChild size="lg" className="no-print mt-8"><a href={PDF} download>Take them as a PDF</a></Button>
-            <p className="m-0 mt-4 max-w-[32ch] text-[17px] text-muted-foreground">Two pages for your file, with the list of what’s kept. This is edition {EDITION}, {checkedWords}: if yours says something else, there’s a newer one.</p>
+            <p className="m-0 mt-4 max-w-[32ch] text-[17px] text-muted-foreground">Three pages for your file, with the list of what’s kept. This is edition {EDITION}, {checkedWords}: if yours says something else, there’s a newer one.</p>
           </div>
           <div className="flex flex-col gap-14">
             {ANSWERS.map((g) => (

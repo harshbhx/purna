@@ -23,6 +23,13 @@ export const THINGS: Thing[] = [
     },
   },
   {
+    id: "own", name: "A page on one device", glyph: "round", line: "With “Only on this device” switched on, the first round makes a page here, and here it stays.", doors: {},
+    rooms: {
+      device: { step: 0, says: "Keeps every round, what was noticed and the therapist’s notes, in this browser alone." }, cloud: NEVER,
+      family: { says: "Whoever holds this device can open it. It leaves only as a file, if somebody takes a copy." }, therapist: { says: "Reads it on this device, or not at all." },
+    },
+  },
+  {
     id: "along", name: "A round somebody watches", glyph: "round", line: "Only after somebody presses “Let someone watch along”, and only until the page that plays is closed.", doors: { save: "Sharing", key: "Six letters", link: "Six letters" },
     rooms: {
       device: { step: 0, says: "Says what happens on the table. No name goes with it, and no picture or sound." }, cloud: { step: 1, says: "Passes it on from memory, and writes none of it down." },
@@ -75,6 +82,7 @@ export const KEPT: { what: string; where: string; until: string }[] = [
   { what: "A round nobody has saved", where: "The browser tab it was played in", until: "The tab is closed" },
   { what: "The key to a round that’s watched", where: "Its fingerprint, at Cloudflare", until: "Sharing stops, or two hours pass" },
   { what: "A round saved without the internet", where: "That device", until: "It has been sent. After 60 days it’s let go" },
+  { what: "A page that’s only on one device", where: "That device’s browser", until: "Somebody presses **Delete everything**, or clears the browser" },
   { what: "A family’s rounds, the name on their page, what they noticed and the therapist’s notes", where: "The database", until: "The family presses **Delete everything**" },
   { what: "The next round, when the therapist chose one", where: "The database", until: "It has been played and saved" },
   { what: "A round from glasses nobody linked to a page", where: "The database", until: "30 days have passed" },
