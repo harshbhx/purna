@@ -28,8 +28,8 @@ afterEach(() => { handle?.end(); handle = null; vi.useRealTimers(); vi.restoreAl
 let handle: XrHandle | null = null;
 const w = xrWords("en", { lamps: "Lamps", flowers: "Daisies", cups: "Cups", apples: "Apples", biscuits: "Biscuits" });
 /** Opens a headset, and lets somebody do things in it. */
-async function sit(mode: "immersive-ar" | "immersive-vr", more: Partial<XrSet> = {}, down = 24) {
-  wear({ picture: { width: 1440, height: 1584 }, view: { left: 48, right: 48, up: 48, down: 48 }, down });
+async function sit(mode: "immersive-ar" | "immersive-vr", more: Partial<XrSet> = {}, down = 24, finds?: () => unknown[]) {
+  wear({ picture: { width: 1440, height: 1584 }, view: { left: 48, right: 48, up: 48, down: 48 }, down, finds });
   const set: XrSet = { theme: "lamps", side: "L", large: false, bellVolume: "normal", dwell: false, hand: "either", learn: false, theirs: false, check: false, aloud: false, ...more };
   const kept: SessionJson[] = [], over: { rounds: number; cut: boolean; lost?: boolean }[] = [];
   let status: XrStatus | null = null, engine: PurnaEngine | null = null;
@@ -158,6 +158,31 @@ describe("leaning back, in bed or in a deep chair", () => {
     expect(up(s)).toBeLessThan(0);
     s.h.press(0, -0.45, -0.65); s.wait(1);
     expect(s.now.screen).toBe("choose");
+  });
+});
+
+describe("things that seldom happen", () => {
+  it("a search for the table that fails: it's drawn all the same, and the table is laid by eye", async () => {
+    let asked = 0, fine = true;
+    const s = await sit("immersive-ar", {}, 35, () => { asked++; if (asked % 3 && fine) return []; throw new DOMException("no longer there", "InvalidStateError"); });
+    await vi.waitFor(() => { s.h.show(); expect(asked).toBeGreaterThan(0); });
+    s.wait(2);
+    expect(asked, "now and then is no reason to give up").toBeGreaterThan(40);
+    expect(s.now.detail).toBe(w.placeHow);
+    fine = false; asked = 0;
+    s.wait(1.5);
+    expect(asked).toBeLessThan(30);
+    expect(s.now.detail).toBe(w.placeOutline);
+    expect(s.h.calls).toBeGreaterThan(0);
+    s.h.press(0, -0.45, -0.65); s.wait(1);
+    expect(s.now.screen).toBe("choose");
+  });
+  it("a headset that fell asleep without a word and was closed ten minutes later: the round ends with the last picture", async () => {
+    const s = await round();
+    s.h.sleep(600);
+    handle!.end();
+    expect(s.kept).toHaveLength(1);
+    expect(s.kept[0].durationS).toBeLessThan(20);
   });
 });
 

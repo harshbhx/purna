@@ -6,7 +6,7 @@ import { Euler, Group, PerspectiveCamera, Quaternion, Vector3, type Object3D, ty
 import { count, eyeOf, fill, type Draw, type Pass, type Picture } from "./chip";
 
 export interface View { left: number; right: number; up: number; down: number }
-export interface Kind { picture: Picture; view: View; blend?: "additive" | "alpha-blend" | "opaque"; oneEye?: boolean; /** How far down the head looks (degrees). */ down?: number }
+export interface Kind { picture: Picture; view: View; blend?: "additive" | "alpha-blend" | "opaque"; oneEye?: boolean; /** How far down the head looks (degrees). */ down?: number; /** What it finds where they look, in each picture; without it, it can't search. */ finds?: () => unknown[] }
 
 let kind: Kind = { picture: { width: 1440, height: 1584 }, view: { left: 48, right: 48, up: 48, down: 48 } }, clock = 1000, screen: Renderer | null = null;
 /** Between the eyes, half of it (metres). */
@@ -30,6 +30,7 @@ export const xr = {
     return (session = Object.assign(heard, {
       environmentBlendMode: kind.blend ?? "opaque", visibilityState: "visible", inputSources: [], enabledFeatures: [], frameRate: 72, supportedFrameRates: undefined, domOverlayState: undefined,
       requestReferenceSpace: async () => space, end: async () => { heard.say("end"); }, updateTargetFrameRate: async () => {},
+      ...(kind.finds && { requestHitTestSource: async () => ({ cancel() {} }) }),
     }) as Session);
   },
 };
@@ -101,8 +102,10 @@ export class Renderer {
     this.names = [];
     this.passes = [];
     const e = this.head;
-    this.frame?.(clock, { getViewerPose: () => ({ transform: { position: { x: this.at.x, y: this.at.y, z: this.at.z }, orientation: { x: e.x, y: e.y, z: e.z, w: e.w } }, views: [] }), getHitTestResults: () => [] });
+    this.frame?.(clock, { getViewerPose: () => ({ transform: { position: { x: this.at.x, y: this.at.y, z: this.at.z }, orientation: { x: e.x, y: e.y, z: e.z, w: e.w } }, views: [] }), getHitTestResults: () => kind.finds?.() ?? [] });
   }
+  /** Time goes by, and the headset doesn't ask for a picture. */
+  sleep(seconds: number) { clock += seconds * 1000; }
   /** Turns the head to the left and tips it down (degrees), and puts it somewhere (metres from where it began). */
   face(left: number, down: number, at?: [number, number, number]) {
     this.head.setFromEuler(new Euler((-down * Math.PI) / 180, (left * Math.PI) / 180, 0, "YXZ"));

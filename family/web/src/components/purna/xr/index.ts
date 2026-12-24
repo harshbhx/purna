@@ -141,6 +141,8 @@ const ONCE_S = 0.7;
 const SLIP = 2.8;
 /** The browser took the graphics away, and has this long to give them back (seconds). Then the headset closes. */
 const DARK_S = 6;
+/** So many failed searches for the table, one picture after the other, and it's laid by eye. */
+const FAILS = 24;
 /** No picture asked for in this long (seconds): it was off the head, or some menu was open that nobody told the page about. */
 const AWAY_S = 4;
 
@@ -580,8 +582,16 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
   function tooSoon() { if (early || seenAt < 0) return; const line = placeLine(); early = true; if (shelf.up || phone) sayPlace(); aloud(line); }
 
   // ---- each frame -------------------------------------------------------------------------------------------------
+  /** What the headset finds where they look. Where its search fails, the picture would fail with it. So one that fails time and
+   *  again isn't asked any more, and the table is laid by eye, as where there's no search at all. */
+  let failures = 0;
+  function surface(xf?: XRFrame) {
+    if (!hitSource || !xf) return undefined;
+    try { const at = xf.getHitTestResults(hitSource)[0]?.getPose(ref)?.transform.matrix; failures = 0; return at; }
+    catch { if (++failures >= FAILS) hitSource = null; return undefined; }
+  }
   function place(t: number, dt: number, xf?: XRFrame) {
-    const found = (hitSource && xf ? xf.getHitTestResults(hitSource) : [])[0]?.getPose(ref)?.transform.matrix;
+    const found = surface(xf);
     if (found && foundAfter === null) foundAfter = t - seenAt;
     setAt(placing.follow(t, dt, placement, found, head, headQ));
     if (early && placing.ready(headQ)) early = false;
@@ -761,7 +771,8 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
     // Closed in the middle of a round: it still counts, as far as it got. A check doesn't, because half of one can't be laid
     // beside a whole one. Neither does a round that nobody could see any more: it would read as if they'd missed the rest.
     const during = mid(), lost = during && dark, cut = during && set.check;
-    if (during && !cut && !lost) endRound(now());
+    // A headset that fell asleep without a word is often closed much later: the round ends with the last picture there was.
+    if (during && !cut && !lost) endRound(now() - last > AWAY_S ? last : now());
     stage.sound.stop();
     voice.hush();
     if (trial) o.trying?.(measured(trial));
