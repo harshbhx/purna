@@ -38,6 +38,8 @@ export default defineConfig({
     outDir: resolve(__dirname, "dist"),
     emptyOutDir: true,
     modulePreload: { polyfill: false }, // no inline script, so the CSP can stay script-src 'self'
+    // A font is always a file of its own. Written into the CSS, as small ones are, the CSP would refuse it (font-src 'self').
+    assetsInlineLimit: (file) => (file.endsWith(".woff2") ? false : undefined),
     rollupOptions: {
       input: {
         index: resolve(web, "index.html"),

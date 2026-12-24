@@ -38,6 +38,13 @@ describe("the pages, together", () => {
     }
   });
 
+  it("no font is written into the CSS, where the site's own rules would refuse it", () => {
+    const here = (f: string) => readFileSync(resolve(__dirname, "..", f), "utf8");
+    expect(here("web/public/_headers")).toMatch(/font-src 'self';/);
+    expect(here("vite.config.ts")).toContain('assetsInlineLimit: (file) => (file.endsWith(".woff2") ? false : undefined)');
+    expect(here("web/src/components/pilot/letters-gu.css")).toContain('#papers [lang="gu"]');                  // and it's the papers' own names that use it
+  });
+
   it("the questions before somebody's first round name the button that comes after it", () => {
     render(<BackToList name="Ramesh" onNobody={() => {}} />);
     const button = screen.getByRole("link").textContent!;
