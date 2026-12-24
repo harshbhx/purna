@@ -86,7 +86,7 @@ async function fits(me: Person, main?: string) {
 /** On a phone the page lies over the camera's picture: its words on a card at the top and its buttons at the foot, so that nothing
  *  covers what they're about. And nothing calls it a headset. */
 async function clear(page: Page) {
-  const { height } = page.viewportSize()!, card = (await page.locator("#xr-caption").locator("..").boundingBox())!, foot = await page.locator("#xr-pills button").first().boundingBox({ timeout: 500 }).catch(() => null);
+  const { height } = page.viewportSize()!, card = (await page.locator("#xr-caption").locator("..").boundingBox())!, foot = await page.locator("#xr-pills :is(button, a)").first().boundingBox({ timeout: 500 }).catch(() => null);
   expect((card.y + card.height) / height, "how far down the screen the words end").toBeLessThan(0.3);
   if (foot) expect(foot.y / height, "how far down the buttons begin").toBeGreaterThan(0.7);
   await expect(page.getByText("In the headset now")).toBeHidden();
@@ -682,6 +682,7 @@ for (const d of DEVICES) test.describe(d.name, () => {
     await step("when it asks for permission and gets none, the page says what to press", async () => {
       await page.locator("#xr-start").click();
       await expect(page.locator("#xr-note")).toContainText(phone ? "choose Allow" : "permission");
+      if (phone) await expect(page.locator("#xr-instead"), "and a round on its screen is one press away").toHaveAttribute("href", "/play");
       await me.picture("refused");
     });
     await step("and it opens the second time", async () => { await me.enter(); await toChoosing(me, d); });
@@ -1000,6 +1001,41 @@ for (const d of DEVICES) test.describe(d.name, () => {
       await expect(page.getByRole("link", { name: "Play on this screen" }).first()).toBeVisible();
       await expect(page.locator("#xr-viewer")).toBeVisible();
       await expect(page.locator("#xr-start")).toHaveCount(0);
+    });
+    expect(problems).toEqual([]);
+  });
+
+  if (phone) test(one("it can't tell where it is, in a dark room"), async ({ page }, info) => {
+    const { problems } = await visit(page, info, d, { settings: { practice: false }, blind: 1e6 }), says = page.locator("#xr-caption");
+    await step("it says how to help, and after a while there's a way past the camera", async () => {
+      await page.locator("#xr-start").click();
+      await expect(says).toHaveText("Opening the camera…");
+      await expect(says).toHaveText("Move the phone slowly from side to side.", { timeout: 15_000 });
+      await expect(page.locator("#xr-out")).toBeVisible({ timeout: 20_000 });
+      await clear(page);
+    });
+    await step("which leads to a round on its screen", async () => {
+      await page.locator("#xr-out").click();
+      await expect(page.locator("#play-start")).toBeVisible();
+    });
+    expect(problems).toEqual([]);
+  });
+
+  if (phone) test(one("it loses its bearings in the middle of a round"), async ({ page }, info) => {
+    const { me, problems } = await toRound(page, info, d);
+    await light(me, whole[0]);
+    await step("the round waits, and says how to help", async () => {
+      await page.evaluate(() => window.__xr.lose("head"));
+      await me.run(3.5);
+      expect(await me.words()).toMatchObject({ screen: "paused", detail: "Move the phone slowly from side to side." });
+      await clear(page);
+    });
+    await step("and goes on from where it was", async () => {
+      await page.evaluate(() => window.__xr.lose(""));
+      await me.run(0.5);
+      await me.button("on");
+      await me.run(0.7);
+      await light(me, whole[1]);
     });
     expect(problems).toEqual([]);
   });

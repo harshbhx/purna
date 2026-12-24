@@ -59,15 +59,32 @@ export function placeByLook(head: Vector3, q: Quaternion): Placement {
   return p;
 }
 
+/** A phone is held over the table and pointed down at it, often steeply. The middle goes where it points, and this far ahead of it at the
+ *  least (m): so none of the table is behind it, and the middle is in its picture even when it points straight down. */
+const AHEAD = 0.25;
+/** How far over a table a phone is held, where it can't tell by itself; and how far ahead of it the middle may be at the most (m). */
+const OVER = 0.4, REACH = 0.9;
+/** Which way a phone faces: pointed down, the top of it tells that better than its camera does. */
+export function heldTo(q: Quaternion): number {
+  const f = new Vector3(0, 0, -1).applyQuaternion(q), top = new Vector3(0, 1, 0).applyQuaternion(q);
+  return f.y < 0 ? Math.atan2(-(f.x + top.x), -(f.z + top.z)) : headingOf(q);
+}
+/** The same as placeByLook, by a phone that found no surface: a dark room, a bare white table, a glass one. */
+export function placeByPhone(phone: Vector3, q: Quaternion): Placement {
+  const f = new Vector3(0, 0, -1).applyQuaternion(q), yaw = heldTo(q), away = Math.min(REACH, Math.max(AHEAD, (OVER * Math.hypot(f.x, f.z)) / Math.max(1e-3, -f.y))) + NEAR_FIELD.centerZ * CM;
+  return { origin: new Vector3(phone.x - Math.sin(yaw) * away, phone.y - OVER - NEAR_FIELD.centerY * CM, phone.z - Math.cos(yaw) * away), yaw };
+}
+
 /** Nothing to look at comes nearer than this (m, docs/02-DESIGN.md §9), and no table's middle nearer than an elbow. */
 const NEAREST = 0.5, ELBOW = 0.4;
 /** How far ahead the middle has to be for that, on a table so far below the eyes: the nearest things stand this side of it. */
 const farEnough = (down: number): number => Math.max(ELBOW, (NEAR_FIELD.depth / 2 - NEAR_FIELD.marginCm) * CM + Math.sqrt(Math.max(0, NEAREST ** 2 - down ** 2)));
-/** The table set on a real surface: its centre on the point found, facing the person. */
-export function placeOnSurface(hit: Vector3, head: Vector3): Placement {
+/** The table set on a real surface: its centre on the point found, facing the person. `held`: it's a phone, and this is the way it faces
+ *  (heldTo), because a point right under it doesn't say. */
+export function placeOnSurface(hit: Vector3, head: Vector3, held?: number): Placement {
   const dx = hit.x - head.x, dz = hit.z - head.z, away = Math.hypot(dx, dz);
-  const yaw = away < 1e-6 ? 0 : Math.atan2(-dx, -dz);
-  const centre = new Vector3(NEAR_FIELD.centerX, NEAR_FIELD.centerY, NEAR_FIELD.centerZ).multiplyScalar(CM).applyAxisAngle(UP, yaw), out = Math.max(0, farEnough(head.y - hit.y) - away);
+  const yaw = away < (held === undefined ? 1e-6 : AHEAD) ? held ?? 0 : Math.atan2(-dx, -dz);
+  const centre = new Vector3(NEAR_FIELD.centerX, NEAR_FIELD.centerY, NEAR_FIELD.centerZ).multiplyScalar(CM).applyAxisAngle(UP, yaw), out = Math.max(0, (held === undefined ? farEnough(head.y - hit.y) : AHEAD) - away);
   return { origin: hit.clone().add(new Vector3(-Math.sin(yaw) * out, 0, -Math.cos(yaw) * out)).sub(centre), yaw };
 }
 
@@ -106,10 +123,11 @@ export function handOf(handedness: string | undefined): "L" | "R" | undefined {
   return handedness === "left" ? "L" : handedness === "right" ? "R" : undefined;
 }
 
-/** Whether a surface could be the table in front of someone: within reach, and below their eyes but above the floor. */
-export function couldBeTable(hit: Vector3, head: Vector3): boolean {
+/** Whether a surface could be the table in front of someone: within reach, and below their eyes but above the floor. Right under
+ *  somebody's eyes is their lap. A phone is `held` over the table itself, and pointed down at it as steeply as they like. */
+export function couldBeTable(hit: Vector3, head: Vector3, held = false): boolean {
   const away = Math.hypot(hit.x - head.x, hit.z - head.z), down = head.y - hit.y;
-  return away > 0.25 && away < 1.4 && down > 0.18 && down < 0.95;
+  return away > (held ? -1 : 0.25) && away < 1.4 && down > (held ? 0.1 : 0.18) && down < 0.95;
 }
 
 /** How far away the shelf of words stands (cm), at least, and how far below straight ahead its foot may be (radians). */

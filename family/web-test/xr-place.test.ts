@@ -95,3 +95,45 @@ describe("setting down their own table", () => {
     expect(lit.corners).toEqual([1, 1, 1, 1]);
   });
 });
+
+// A phone is held over the table itself and pointed down at it, often steeply. Under somebody's eyes that would be their lap, and for a
+// while it was taken for that here too: the outline then hung half a metre under the table, and a tap set it there.
+describe("a phone held 45 cm over the table", () => {
+  let p: Placing, t: number, at: Placement | null;
+  beforeEach(() => { p = new Placing(Object.assign(stage(), { phone: true })); t = 0; at = null; p.begin(); });
+  /** Where the phone points at a table 45 cm under it, and what lies in its picture: half a tall phone's picture is about 33 degrees. */
+  const meets = (q: Quaternion, y = 0.75) => { const f = new Vector3(0, 0, -1).applyQuaternion(q), k = (y - HEAD.y) / f.y; return top(HEAD.x + f.x * k, y, HEAD.z + f.z * k); };
+  const pass = (s: number, q: Quaternion, found?: Float32Array) => { for (let i = 0; i < s * 30; i++) { t += 1 / 30; at = p.follow(t, 1 / 30, at, found, HEAD, q); } };
+  const middle = () => tablePoint(at!, 0, -30, -65), off = (q: Quaternion) => (middle().sub(HEAD).angleTo(new Vector3(0, 0, -1).applyQuaternion(q)) / rad);
+  const turned = () => Math.round((at!.yaw / rad) * 10) / 10;
+
+  it.each([30, 45, 60, 70, 80, 90])("pointed down by %d degrees: the outline lies on that table, in the picture, and nothing of it behind the phone", (down) => {
+    for (const left of [0, 40]) {
+      at = null; p.begin();
+      const q = look(down, left);
+      pass(1.5, q, meets(q));
+      expect(middle().y).toBeCloseTo(0.75, 3);
+      expect(off(q), "degrees off the middle of the picture").toBeLessThan(33);
+      expect(turned(), "it faces whoever holds the phone").toBeCloseTo(left, 0);
+      expect(Math.hypot(middle().x, middle().z)).toBeGreaterThan(0.225);
+      expect(p.ready(q)).toBe(true);
+    }
+  });
+  it("pointed almost straight down by a hand that shakes: the table doesn't spin", () => {
+    const shaky = (deg: number) => look(86).multiply(new Quaternion().setFromAxisAngle(new Vector3(0, 0, -1), deg * rad)).multiply(new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), deg * rad)), all: number[] = [];
+    for (let i = 0; i < 40; i++) { const q = shaky(3 * Math.sin(i)); pass(1 / 30, q, meets(q)); if (i > 5) all.push(turned()); }
+    expect(Math.max(...all) - Math.min(...all)).toBeLessThan(8);
+  });
+  it.each([25, 45, 60, 75, 90])("finds nothing, in the dark or on a bare white table, pointed down by %d degrees: laid by eye where a table under a phone would be", (down) => {
+    const q = look(down);
+    pass(1.5, q);
+    expect(HEAD.y - middle().y).toBeCloseTo(0.4, 2);
+    expect(off(q)).toBeLessThan(33);
+    expect(p.ready(q)).toBe(true);
+  });
+  it("the floor beside the table isn't one", () => {
+    const q = look(70), floor = meets(q, 0);
+    pass(1.5, q, floor);
+    expect(HEAD.y - middle().y, "by eye, and not on the floor").toBeCloseTo(0.4, 2);
+  });
+});

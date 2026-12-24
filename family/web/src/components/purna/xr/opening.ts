@@ -23,7 +23,10 @@ export async function openSession(xr: XRSystem, mode: XRSessionMode, overlay?: H
   try { return { session: await xr.requestSession(mode, sessionInit(overlay)), second: "" }; }
   catch (err) {
     if (FINAL.has((err as DOMException)?.name)) throw err;
-    return { session: await xr.requestSession(mode), second: "plain" };
+    // Somebody who took their time over the browser's question has pressed too long ago for a second request. Then it's the answer to
+    // the first that counts, and not that nobody pressed anything.
+    try { return { session: await xr.requestSession(mode), second: "plain" }; }
+    catch (again) { throw (again as DOMException)?.name === "SecurityError" ? err : again; }
   }
 }
 

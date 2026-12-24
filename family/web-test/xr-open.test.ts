@@ -91,4 +91,10 @@ describe("asking for a session", () => {
     await expect(openSession(no.xr, "immersive-ar")).rejects.toMatchObject({ name: "NotAllowedError" });
     expect(no.asked).toHaveLength(1);
   });
+  // Chrome says "not supported" once somebody has pressed Block. By then their press on Start is too long ago for a second request.
+  it("gives the first answer when the second request comes too late after the press", async () => {
+    const late = system(new DOMException("blocked", "NotSupportedError"), new DOMException("no press", "SecurityError"));
+    await expect(openSession(late.xr, "immersive-ar")).rejects.toMatchObject({ name: "NotSupportedError", message: "blocked" });
+    expect(late.asked).toHaveLength(2);
+  });
 });
