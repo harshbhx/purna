@@ -40,10 +40,11 @@ const PAGES: Record<string, ReactNode> = {
 };
 const html = (page: ReactNode) => renderToString(<StrictMode><SiteProvider><Safe>{page}</Safe></SiteProvider></StrictMode>);
 export const draw = (file: string): string | null => (PAGES[file] ? html(PAGES[file]) : null);
-/** A round's first screen, as somebody sees it who has never been here. It asks for the size of the window and for its own address
- *  while it's drawn, so there's a phone's to be had, and only for as long as that takes. */
+/** A round's first screen, as somebody sees it who has never been here. While it's drawn it asks for the size of the window, for its
+ *  own address and whether this device can draw a table: a phone's answers are to be had, and only for as long as that takes. */
 export function drawRound(): string {
-  const g = globalThis as Record<string, unknown>, lent = Object.entries({ window: { innerWidth: 360, innerHeight: 640 }, document: { hidden: false }, location: { origin: "", search: "", hash: "", pathname: "/play" } }).filter(([k]) => !(k in g));
+  const document = { hidden: false, createElement: () => ({ getContext: () => ({}) }) };
+  const g = globalThis as Record<string, unknown>, lent = Object.entries({ window: { innerWidth: 360, innerHeight: 640 }, document, location: { origin: "", search: "", hash: "", pathname: "/play" } }).filter(([k]) => !(k in g));
   Object.assign(g, Object.fromEntries(lent));
   try { return html(<Play />); } finally { for (const [k] of lent) delete g[k]; }
 }

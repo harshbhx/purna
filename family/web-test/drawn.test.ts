@@ -51,7 +51,8 @@ describe("what a search engine reads", () => {
 
 describe("a page that only comes alive where it runs", () => {
   it("has the round's first screen in its file, as somebody sees it who is new here", () => {
-    const d = dom(drawRound());
+    const canvas = vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({} as never), d = dom(drawRound());      // a device that can draw the table, as nearly all can
+    canvas.mockRestore();
     expect(d.querySelector("h1")!.textContent).toBe("Find the whole lamps.");
     expect(d.querySelector("#play-start")!.textContent).toBe("Start");
     expect(d.querySelector("picture img")!.getAttribute("src")).toMatch(/^\/media\/table\/show-lamps-/);
