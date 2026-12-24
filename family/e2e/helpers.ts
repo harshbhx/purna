@@ -19,11 +19,12 @@ export async function sendDemoSessions(request: APIRequestContext): Promise<stri
   return code;
 }
 
-/** Fails the test on any console error or uncaught exception (CSP violations show up as console errors). */
+/** Fails the test on any console error or uncaught exception (CSP violations show up as console errors), and when the graphics
+ *  card refuses something: Chrome only warns about that, and what should have been drawn is simply missing. */
 export function watchConsole(page: Page, allow: RegExp[] = []): string[] {
   const problems: string[] = [];
   page.on("console", (m) => {
-    if (m.type() === "error" && !allow.some((re) => re.test(m.text()))) problems.push(m.text());
+    if ((m.type() === "error" || /WebGL: INVALID_/.test(m.text())) && !allow.some((re) => re.test(m.text()))) problems.push(m.text());
   });
   page.on("pageerror", (e) => problems.push(String(e)));
   return problems;

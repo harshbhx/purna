@@ -44,7 +44,7 @@ With a camera, <b>Turn with your head</b> lets them look around the way they wou
 
 | | What they get | See it |
 |---|---|---|
-| **The person who misses a side** | A few calm minutes of looking for things, at their own table, with someone they trust | [Start a round](https://purna.byharsh.cv/play) |
+| **The person who misses a side** | A few calm minutes of looking for things, at their own table, with someone they trust. On screen, or [on paper](https://purna.byharsh.cv/paper) | [Start a round](https://purna.byharsh.cv/play) |
 | **Their family** | One flower and one plain sentence after every round, shared with whoever they choose. And [guides](https://purna.byharsh.cv/guides) for the evenings when there's nobody to ask | [An example page](https://purna.byharsh.cv/family#example) |
 | **Their therapist** | Every search played back, both kinds of neglect kept apart, what the hint changed, and the next round to set. No account | [An example page](https://purna.byharsh.cv/doctor#demo) |
 | **A clinic, a funder, an ethics committee** | The plan for the first pilot, every test result, the risks and where the data goes, and Purna on one page | [Pilot](https://purna.byharsh.cv/pilot), [results](https://purna.byharsh.cv/results), [trust](https://purna.byharsh.cv/trust), [partners](https://purna.byharsh.cv/partners) |

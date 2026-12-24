@@ -13,7 +13,9 @@
     "sample": "esbuild scripts/make-sample.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.tmp/make-sample.mjs && node .tmp/make-sample.mjs",
     "results": "esbuild scripts/results.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.tmp/results.mjs && node .tmp/results.mjs",
     "test:web": "vitest run -c vitest.web.config.ts",
+    "cost": "vitest run -c vitest.web.config.ts --reporter=default web-test/cost.test.ts",
     "test:e2e": "playwright test",
+    "headsets": "playwright test -c playwright.headsets.config.ts",
     "look": "playwright test -c playwright.live.config.ts",
     "build": "vite build",
     "dev:web": "vite",
@@ -21,6 +23,7 @@
     "save-version": "node scripts/save-version.mjs",
     "posters": "node scripts/posters.mjs",
     "voice:lines": "mkdir -p .tmp/voice && esbuild scripts/voice/lines.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.tmp/voice/lines.mjs && node .tmp/voice/lines.mjs > .tmp/voice/lines.json",
+    "smooth": "node scripts/smooth.mjs",
     "voice": "npm run --silent voice:lines && python3 scripts/voice/record.py",
     "brand": "esbuild scripts/brand/make.ts --bundle --platform=node --format=esm --packages=external --outfile=.tmp/brand/make.mjs --log-level=warning && node .tmp/brand/make.mjs"
   },
@@ -35,7 +38,7 @@
     "@types/node": "22.15.17",
     "@types/react": "18.3.32",
     "@types/react-dom": "18.3.7",
-    "@types/three": "^0.170.0",
+    "@types/three": "^0.188.0",
     "@vitejs/plugin-react": "5.2.0",
     "iwer": "2.9.2",
     "jsdom": "25.0.1",
@@ -64,7 +67,7 @@
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "tailwind-merge": "3.7.1",
-    "three": "^0.170.0",
+    "three": "^0.188.0",
     "uqr": "0.1.3"
   }
 }

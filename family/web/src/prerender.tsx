@@ -3,6 +3,7 @@
 // takes over from there (components/site/site.tsx, mountSite).
 import { StrictMode, type ReactNode } from "react";
 import { renderToString } from "react-dom/server";
+import { Safe } from "@/components/site/safe";
 import { SiteProvider } from "@/components/site/site";
 import { GLOSSARY } from "@/data/glossary";
 import type { Page } from "@/lib/reading";
@@ -16,6 +17,7 @@ import { Guides } from "@/pages/Guides";
 import { Home } from "@/pages/Home";
 import { NotFound } from "@/pages/NotFound";
 import { Offline } from "@/pages/Offline";
+import { Paper } from "@/pages/Paper";
 import { Partners } from "@/pages/Partners";
 import { Pilot } from "@/pages/Pilot";
 import { Results } from "@/pages/Results";
@@ -28,10 +30,10 @@ import { Updates } from "@/pages/Updates";
 const PAGES: Record<string, ReactNode> = {
   "index.html": <Home />, "for-families.html": <Families />, "for-therapists.html": <Therapists />, "science.html": <Science />, "devices.html": <Devices />,
   "about.html": <About />, "updates.html": <Updates />, "brand.html": <Brand />, "404.html": <NotFound />, "offline.html": <Offline />,
-  "results.html": <Results />, "pilot.html": <Pilot />, "trust.html": <Trust />, "partners.html": <Partners />, "testers.html": <Testers />,
+  "results.html": <Results />, "pilot.html": <Pilot />, "trust.html": <Trust />, "partners.html": <Partners />, "paper.html": <Paper />, "testers.html": <Testers />,
   "guides.html": <Guides />, "docs.html": <Docs />,
 };
-const html = (page: ReactNode) => renderToString(<StrictMode><SiteProvider>{page}</SiteProvider></StrictMode>);
+const html = (page: ReactNode) => renderToString(<StrictMode><SiteProvider><Safe>{page}</Safe></SiteProvider></StrictMode>);
 export const draw = (file: string): string | null => (PAGES[file] ? html(PAGES[file]) : null);
 
 const READING = import.meta.glob<Page>("./content/*/*.md", { query: "?page", import: "default", eager: true });

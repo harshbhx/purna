@@ -1,16 +1,22 @@
 // A search, played back on the table it happened on: seen from above, the lamps light again in the order they were
 // found, a numbered line joins them, and a ring marks each one still waiting. Without WebGL2 it's the flat replay.
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { Replay } from "@/components/purna/replay";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { STRINGS, useLang } from "@/lib/i18n";
+import { part } from "@/lib/part";
 import type { SessionJson } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { LARGE_SCALE, PRESETS, type Item } from "../../../../../../Assets/Scripts/Core/PurnaTypes";
 import { SearchPath } from "./search-path";
-import type { Overhead } from "./table-view";
+import type { Overhead, TableViewProps } from "./table-view";
 
-export const LiveTable = lazy(() => import("./table-view"));
+/** Where the live table didn't arrive, the page draws the flat one, as it does on a device that can't show the other. */
+function Missing({ onFail }: TableViewProps) {
+  useEffect(() => { onFail(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return null;
+}
+export const LiveTable = part<TableViewProps>(() => import("./table-view"), Missing);
 export function canDraw(): boolean {
   try { return !!document.createElement("canvas").getContext("webgl2"); } catch { return false; }
 }

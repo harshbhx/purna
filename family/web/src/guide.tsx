@@ -7,4 +7,4 @@ import "./styles.css";
 
 const guides = import.meta.glob<Page>("./content/guides/*.md", { query: "?page", import: "default" });
 const load = guides[`./content/guides/${location.pathname.split("/")[2]?.replace(/\.html$/, "")}.md`];
-if (load) void load().then((page) => mountSite(<Guide page={page} />));
+if (load) void load().then((page) => mountSite(<Guide page={page} />), () => { /* on a weak line it may not come: the page can be read all the same */ });

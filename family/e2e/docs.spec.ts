@@ -3,7 +3,7 @@
 import { expect, test } from "@playwright/test";
 import { watchConsole } from "./helpers";
 
-const HELP = ["overview", "safety", "carers", "trouble", "report", "clinicians", "therapists", "measures", "glossary", "privacy", "security", "terms", "accessibility", "evidence", "research", "results", "architecture", "setup"];
+const HELP = ["overview", "safety", "carers", "trouble", "report", "clinicians", "therapists", "measures", "glossary", "privacy", "security", "terms", "accessibility", "evidence", "research", "results", "architecture", "setup", "headsets"];
 const GUIDES = ["what-is-spatial-neglect", "eating-half-the-plate", "neglect-or-visual-field-loss", "when-they-dont-know", "how-to-help-at-home", "meals-pills-and-reading", "a-safer-home", "practising-at-home", "how-therapists-test-for-neglect", "questions-for-the-therapist"];
 
 test("the footer's Safety link opens the safety page, with the emergency line on top", async ({ page }) => {
@@ -79,6 +79,8 @@ test("the front page answers in the words people use", async ({ page }) => {
   await page.keyboard.press("Escape");
   await expect(results).toHaveCount(0);
   await page.getByRole("searchbox").fill("pilot");
+  await expect(results).toBeVisible();
+  await page.locator("#main").focus();                                         // what Safari does when a link is pressed: the answers have to stay for the press to land
   await results.getByRole("link", { name: /For clinicians/ }).first().click();
   await expect(page.getByRole("heading", { level: 1, name: "For clinicians" })).toBeVisible();
   await expect(page.locator("#doc-body")).toContainText("not a medical device");

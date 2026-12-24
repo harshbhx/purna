@@ -48,12 +48,14 @@ export interface SiteText {
     links: {
       start: string; devices: string; families: string; therapists: string; code: string; guides: string; science: string; help: string; carers: string; safety: string;
       about: string; brand: string; updates: string; contact: string; source: string; privacy: string; terms: string; security: string; access: string;
-      results: string; pilot: string; partners: string; trust: string; testers: string;
+      results: string; pilot: string; partners: string; trust: string; paper: string; testers: string;
     };
   };
   missing: { h: string; lede: string; home: string; link: string };
   /** In place of a page that can't be reached without the internet. */
   offline: { h: string; lede: string; again: string };
+  /** In place of a page that went wrong. */
+  broken: { h: string; b: string };
   /** Opening the family's page on another device. `inviteB` names the tab and the button that show the invite, in the words that
    *  page has for them. `noCode`: for a family that hasn't got a page. */
   code: { h: string; lede: string; inviteH: string; inviteB: (family: string, show: string) => string; codeH: string; codeB: string; code: string; name: string; nameEx: string; open: string; opening: string; errCode: string; errName: string; example: string; noCode: string; play: string };
@@ -62,8 +64,16 @@ export interface SiteText {
     helpH: string; helpB: string; helpSource: string; help: { t: string; b: string }[];
     seeH: string; seeB: string; see: { t: string; b: string }[];
     firstH: string; first: { t: string; b: string }[]; emergency: string; safety: string;
-    printH: string; printB: string; card: { t: string; b: string; cta: string }; line: { t: string; b: string; cta: string };
+    printH: string; printB: string; /** /paper: a new sheet every time. */ sheets: { t: string; b: string; cta: string }; card: { t: string; b: string; cta: string }; line: { t: string; b: string; cta: string };
   };
-  devicesPage: { h: string; lede: string; nowH: string; now: { t: string; b: string }[]; soonH: string; soonB: string; tryH: string; tryB: string; tryCta: string; marks: string; views: { quest: string; specs: string } };
+  devicesPage: { h: string; lede: string; nowH: string; now: { t: string; b: string }[]; soonH: string; soonB: string; tryH: string; tryB: string; tryCta: string; marks: string; views: { quest: string; specs: string }; any: AnyHeadset };
+}
+/** The part of the devices page for a headset of any kind: the three kinds there are, a test of one's own, and which have
+ *  been played on in a simulator (data/headsets.json). */
+export interface AnyHeadset {
+  h: string; lede: string; kinds: { t: string; b: string; which: string }[]; foot: string;
+  setup: string; report: { h: string; lines: string[]; foot: string };
+  listH: string; listB: string; asOf: (day: string) => string;
+  opens: { own: string; clear: string; room: string; phone: string }; presses: { hands: string; controllers: string; eyes: string; head: string; tap: string }; rounds: (n: number) => string;
 }
 interface Shown { t: string; b: string; alt: string }

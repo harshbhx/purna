@@ -61,6 +61,8 @@ Everybody's rounds go up and down: how they slept, where the lamps happened to s
 
 Until then it says "No clear change yet", even when the last few rounds went well. We tried the rule on [simulated families](/results) in whom nothing changed at all, and that page says how often it was still wrong.
 
+**A sudden drop** has a line of its own, in the therapist's list: *Missing more on the left than usual*. It holds the last three days of practice against the twelve before, at the same level, and wants them lower by a sixth of that side or more, so often that chance alone would do it less than 1 time in 50. It can't speak on the first bad day, so don't wait for it: see [Emergencies](safety.md#emergencies).
+
 **What it can't say:** whether daily life got any easier.
 
 ## The check
