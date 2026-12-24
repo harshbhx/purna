@@ -17,7 +17,7 @@ What Purna looks like and how it talks. The page to send people is [purna.byhars
   <img src="../../family/web/public/logos/purna-logo.svg" width="420" alt="Purna's logo: a flower with eight petals, the four on the left marigold, and the word purna.">
 </picture>
 
-Ask someone with left neglect to copy a daisy, and they'll often draw petals only on its right. Therapists have used that drawing for decades. Purna's flower has all eight, and the four on the left are lit.
+Ask someone with left neglect to copy a daisy, and they'll often draw petals only on its right. Therapists use drawings like this one to look for neglect. Purna's flower has all eight, and the four on the left are lit.
 
 - **Never mirror it.** The lit petals are on the left. Flipped, it says the opposite.
 - **Give it room:** one petal's length on every side.

@@ -7,7 +7,7 @@ art: patches
 ground: marigold
 description: Prism glasses, eye patches, mirrors, magnets and medicines for spatial neglect. What each one is, what trials found, and what to ask before saying yes.
 published: 2026-12-23
-reviewed: 2026-12-23
+reviewed: 2026-12-24
 related: [exercises-for-left-neglect, questions-for-the-therapist, neglect-or-visual-field-loss]
 keywords: prism prisms glasses goggles adaptation eye patch patching mirror therapy tms tdcs magnetic stimulation electric medicine drug vr virtual reality headset treatment options buy
 ---
@@ -39,7 +39,7 @@ Don't mix them up with prisms that are stuck on ordinary glasses and worn all da
 | Mirror therapy | A mirror beside the good arm, so that the other one seems to move | In [a trial with 48 people](https://www.ndorms.ox.ac.uk/publication/599548) soon after a stroke, those who used a mirror did better on three neglect tests over six months. [Canada's guideline](https://www.strokebestpractices.ca/recommendations/stroke-rehabilitation-delivery/8-visual-and-visual-perceptual-impairment) recommends it early on |
 | Magnets on the head | Short pulses through the skull, in a hospital (TMS) | [Sixteen small trials](https://pmc.ncbi.nlm.nih.gov/articles/PMC11446973/) look good on tests. Few followed people for long, and trials that failed may never have been published |
 | Medicines | Rivastigmine, and a nicotine patch | [Two trials, 30 people in all](https://www.cochrane.org/evidence/CD010882_using-pharmacological-medications-unilateral-spatial-neglect-usn-after-stroke). Nobody can say whether they work, or are safe |
-| Apps and headsets | Looking for things on a screen. Purna is one of them | Practice like this makes people better at looking. [Whether it helps in daily life isn't known](exercises-for-left-neglect.md) |
+| Apps and headsets | Looking for things on a screen. Purna is one of them | Practice like this may make people better at searching. The trials are small and don't agree, and nobody has tested that with Purna. [Whether it helps in daily life isn't known](exercises-for-left-neglect.md) |
 
 ## Even the guidelines don't agree
 

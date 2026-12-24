@@ -30,6 +30,7 @@ export interface XrText {
   raise: string;
   /** The ones that change when it's an Android phone in the hand, held up to the table: its camera opens, and people tap. */
   phone: { start: string; opening: string; testing: string; setPinch: string; pinch: string; pinchOther: string; stop: string; closed: string; failed: string; refused: string; tryPinch: string };
+  /** On the page before it opens: who shouldn't wear one yet. A phone in the hand has the words of a round (`care`). */ notYet: string;
   /** On the page meanwhile, for whoever is watching; and by its Save button, when there was more than one round. */
   inside: string; count: (found: number, whole: number) => string; also: (before: number) => string;
 }
@@ -57,6 +58,7 @@ const en: XrText = {
     stop: "Put the phone down and sit back.",
     closed: "The camera closed before the round began. Press Start to try again.", failed: "The camera didn’t open. Check that this page is allowed to use it, then try again.", refused: "The camera wasn’t allowed. Press Start again, and choose Allow.",
   },
+  notYet: "Nobody with neglect should wear a headset with Purna yet. If you’re trying it out, have someone sit with you.",
   inside: "In the headset now", count: (f, w) => `${f} of ${w} found`, also: (n) => (n === 1 ? "The round before it is saved too." : `The ${n} rounds before it are saved too.`),
 };
 export const XR = everywhere(en);

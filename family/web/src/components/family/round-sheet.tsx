@@ -41,7 +41,7 @@ export function RoundSheet({ c, earlier, later, onGo, onClose, onClosed }: { c: 
   // Until the search itself is here, its petals are only outlines: which ones were found isn't known yet.
   const petals = useMemo(() => (session ? flowerOf(session) : flowerFrom(0, c.leftTotal, 0, c.rightTotal)), [session, c]);
   const sentence = foundWords(c, lang), day = fmtDate(c.startedAt, { weekday: "long", day: "numeric", month: "long" }, lang);
-  const send = async () => { setSaved((await shareFlower(petals, sentence, day, r.line(me.patient.name)).catch(() => "closed")) === "saved"); };
+  const send = async () => { setSaved((await shareFlower(petals, sentence, day, r.notTest, r.line(me.patient.name)).catch(() => "closed")) === "saved"); };
   const turnTo = "size-12 rounded-full border-2 border-white/35 text-white hover:border-white hover:bg-white/10 disabled:opacity-30";
   return (
     <DialogPrimitive.Root open onOpenChange={(o) => { if (!o) onClose(); }}>

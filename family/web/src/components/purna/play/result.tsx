@@ -38,7 +38,7 @@ export function Result({ session, comfort, step, lang, known, calm, onAgain, thi
   // already have, where a therapist may want to know.
   const none = n.leftHits + n.rightHits === 0, keeps = !none || !!known || n.endedBy !== "finish";
   const [sent, setSent] = useState(false);
-  const share = async () => { setSent((await shareFlower(petals, sentence, fmtDate(session.startedAt, { weekday: "long", day: "numeric", month: "long" }, lang), t.shareLine(known ?? null))) === "saved"); };
+  const share = async () => { setSent((await shareFlower(petals, sentence, fmtDate(session.startedAt, { weekday: "long", day: "numeric", month: "long" }, lang), STRINGS[lang].round.notTest, t.shareLine(known ?? null))) === "saved"); };
   return (
     <div id="play-result" className="flex flex-col gap-16 md:gap-24">
       <section aria-labelledby="result-h" className="grid items-center gap-x-16 gap-y-7 lg:grid-cols-[1.08fr_1fr]">

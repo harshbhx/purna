@@ -33,12 +33,24 @@ describe("what the help pages say", () => {
   it("keeps the safety essentials: emergency numbers, the signs of a stroke, seizures, when to stop, no flames", () => {
     const s = raw("safety");
     for (const must of ["local emergency number", "911", "999", "112", "**B**alance", "**E**yes", "**F**ace", "**A**rm", "**S**peech", "**T**ime", "seizure", "Stop straight away", "keep real lamps, candles and open flames away", "three times a second", "18 and over", "can't detect a stroke"]) expect(s.includes(must), must).toBe(true);
+    // The three signs the usual list leaves out, among the others and before "Time to call".
+    const table = s.slice(s.indexOf("| Sign |"), s.indexOf("| **T**ime |"));
+    for (const must of ["The worst headache they've ever had, out of nowhere", "Sudden numbness, a weak leg, or confusion", "They suddenly stop noticing one side"]) expect(table.includes(must), must).toBe(true);
+    expect(s).not.toMatch(/tells the therapist/);
+    expect(s.includes("Purna doesn't send anybody a message.")).toBe(true);
+    for (const must of ["onto their side", "Don't hold them down, and put nothing in their mouth"]) expect(s.includes(must), must).toBe(true);
+    for (const id of ["safety", "carers"]) expect(raw(id), id).toMatch(/[Pp]ale or sweating.*[Ss]top and stay with them\. If it hasn't passed in a few minutes, or they have chest pain or seem confused, call your emergency number/);
   });
 
   it("says who should ask a doctor before wearing a headset, and what each maker asks", () => {
     const s = raw("safety"), h = raw("headsets");
     for (const must of ["Ask their doctor first", "a seizure or a blackout", "inner ear", "migraine", "a heart condition", "an eye condition", "neck", "a pregnancy", "pacemaker", "at least 15 cm", "stop if you notice any interference"]) expect(s.includes(must), must).toBe(true);
     for (const maker of ["Meta Quest 3", "Apple Vision Pro", "Samsung Galaxy XR", "Pico 4", "Snap Spectacles"]) expect(h.includes(`**[${maker}](https://`), maker).toBe(true);
+    for (const page of [s, h]) {
+      expect(page).toContain("Nobody with neglect should wear a headset with Purna yet");
+      expect(page).toMatch(/a piece of the skull missing, a shunt or an implant in the head, or a recent operation on the head or the eyes/);
+      expect(page).toMatch(/unless their surgeon says yes/);
+    }
     for (const must of ["Before the very first time", "Sit down", "One headset for several people", "for every person", "Wash your hands", "Disinfect with what the headset's maker allows"]) expect(h.includes(must), must).toBe(true);
   });
 

@@ -7,13 +7,13 @@ art: cutlery
 ground: petal
 description: What therapists use for left neglect, what's known about each, and three exercises with a tray, some tape and the cutlery drawer.
 published: 2026-12-23
-reviewed: 2026-12-23
+reviewed: 2026-12-24
 related: [practising-at-home, how-long-does-neglect-last, prism-glasses-and-eye-patches]
 keywords: exercise exercises activities worksheets left side neglect home therapy scanning visual training stroke free printable kitchen games
 ---
 # Exercises for left neglect you can do at home
 
-Look for things on a table, begin every search at a bright line on the left, and turn small jobs into practice, like laying the table. It makes people better at looking. Whether it changes daily life, nobody knows yet. Ask their therapist first, keep it to a few minutes, and stop while it's going well.
+Look for things on a table, begin every search at a bright line on the left, and turn small jobs into practice, like laying the table. It may make people better at looking. Whether it changes daily life, nobody knows yet. Ask their therapist first, keep it to a few minutes, and stop while it's going well.
 
 If it's the right side they miss, do all of this the other way round.
 
@@ -21,7 +21,7 @@ If it's the right side they miss, do all of this the other way round.
 
 | What | What it is | What's known |
 |---|---|---|
-| Looking for things | Every spoon on a tray, every bell on a page | The most used. [People get better at looking](https://www.ncbi.nlm.nih.gov/books/NBK585577/), but it takes many sessions |
+| Looking for things | Every spoon on a tray, every bell on a page | The most used. It [may make people better at looking](https://www.ncbi.nlm.nih.gov/books/NBK585577/), over many sessions. The trials are small and don't agree |
 | Following something slow | Things on a screen move slowly to the left, and the eyes go with them | The same textbook rates this one highest |
 | A line to come back to | A bright strip down the left edge: find it, then work across | [Britain's NICE suggests it](https://nice.org.uk/guidance/ng236/chapter/Recommendations). We found no study of the line alone |
 | Everyday tasks | Dressing, eating, washing, with the left side in mind | NICE suggests it: practise what matters to the person |
@@ -34,7 +34,7 @@ If it's the right side they miss, do all of this the other way round.
 
 The Cochrane review put [65 trials with 1,951 people](https://cochrane.org/CD003586/STROKE_non-drug-treatments-spatial-neglectinattention-following-stroke-or-adult-brain-injury) together and couldn't say whether any treatment helps in daily life. Its authors add that this doesn't mean they don't work: the trials were small, and few looked at what lasted.
 
-Then why practise? Because people do get better at looking, because the guidelines still ask therapists to work on it, and because a tray and some spoons cost nothing. Do it for what it is, and don't let it cost anyone the evening.
+Then why practise? Because it may make people better at looking, because the guidelines still ask therapists to work on it, and because a tray and some spoons cost nothing. Do it for what it is, and don't let it cost anyone the evening.
 
 ## Three to try in the kitchen
 
@@ -60,7 +60,7 @@ Leave out knives, glass and anything hot. How long, how often and when to stop i
 > [!CAUTION]
 > **Stop, and call your local emergency number**
 >
-> A drooping face, a weak arm, or sudden trouble speaking, seeing or keeping their balance can be a stroke. So can sudden dizziness. If they only feel a little dizzy, or their head or eyes hurt, stop for the day, and tell their therapist if it happens again.
+> A drooping face, a weak arm or leg, or sudden trouble speaking, seeing or keeping their balance can be a stroke. So can sudden dizziness, numbness or confusion, the worst headache they've ever had, and suddenly not noticing one side. If they only feel a little dizzy, or their head or eyes hurt, stop for the day, and tell their therapist if it happens again.
 
 ## Questions people ask
 
