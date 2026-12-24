@@ -198,22 +198,23 @@ function Who() {
       <a href="/for-families" className="panel on-petal group flex min-h-[420px] flex-col justify-between gap-10 p-7 text-foreground no-underline md:min-h-[540px] md:p-12">
         <div><h2 className="display m-0 max-w-[12ch] text-[clamp(36px,4.2vw,60px)]">{w.familiesT}</h2><p className="m-0 mt-5 max-w-[36ch] text-[20px]">{w.familiesB}</p></div>
         <span className="text-[21px] font-semibold underline decoration-2 underline-offset-[7px] group-hover:decoration-marigold">{w.familiesL}</span>
-        <Cut name="mug" sizes="30vw" className="!absolute right-[-3%] bottom-[-3%] -z-10 w-[46%]" />
+        <Cut name="mug" sizes="30vw" className="!absolute right-[-3%] bottom-[-3%] -z-10 w-[42%] md:w-[46%]" />
       </a>
       <a href="/for-therapists" className="panel on-night group flex min-h-[420px] flex-col justify-between gap-10 p-7 no-underline md:min-h-[540px] md:p-12">
         <div><h2 className="display m-0 max-w-[12ch] text-[clamp(36px,4.2vw,60px)] text-white">{w.therapistsT}</h2><p className="m-0 mt-5 max-w-[38ch] text-[20px] text-night-muted">{w.therapistsB}</p></div>
-        <span className="text-[21px] font-semibold text-white underline decoration-marigold decoration-2 underline-offset-[7px]">{w.therapistsL}</span>
+        <span className="text-[21px] font-semibold text-white underline decoration-marigold decoration-2 underline-offset-[7px] max-lg:order-last lg:max-w-[36%]">{w.therapistsL}</span>
         <Trail />
       </a>
     </section>
   );
 }
 
-/** A search over the table, as the therapist sees it: found in order, two still waiting on the left. */
+/** A search over the table, as the therapist sees it: found in order, two still waiting on the left. On a phone and a tablet it has a
+ *  place of its own above the link, because in most languages the link is long enough to run into it. */
 function Trail() {
   const pts = [[330, 96], [372, 178], [300, 214], [236, 120], [268, 292], [180, 236], [352, 306]], missed = [[92, 116], [64, 262]];
   return (
-    <svg viewBox="0 0 440 380" aria-hidden="true" className="absolute right-[-3%] bottom-[-7%] -z-10 w-[62%]">
+    <svg viewBox="0 0 440 380" aria-hidden="true" className="-z-10 -mt-6 -mr-10 -mb-4 w-[72%] self-end lg:absolute lg:right-[-3%] lg:bottom-[-7%] lg:m-0 lg:w-[min(62%,380px)]">
       <rect x="10" y="40" width="420" height="320" rx="34" fill="#3b1f58" />
       <polyline points={pts.map((p) => p.join(",")).join(" ")} fill="none" stroke="#fff" strokeWidth="3" strokeLinejoin="round" opacity="0.75" />
       {pts.map(([x, y], i) => <g key={i}><circle cx={x} cy={y} r="17" fill="#ffb11a" /><text x={x} y={y + 6} textAnchor="middle" fontSize="17" fontWeight="700" fill="#2a1140">{i + 1}</text></g>)}
