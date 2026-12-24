@@ -62,7 +62,7 @@ describe("line halving, played with the keyboard", () => {
     await act(async () => { fireEvent.click(document.getElementById("play-start")!); });
     const table = document.getElementById("play-table")!, press = async (id: string) => { const b = document.getElementById(id)!; b.focus(); await act(async () => { fireEvent.click(b); }); };
     await waitFor(() => expect(table.dataset.phase).toBe("bisect"));
-    await act(async () => { fireEvent.keyDown(table, { key: "ArrowRight" }); fireEvent.keyDown(table, { key: "Enter" }); });
+    for (const key of ["ArrowRight", "Enter"]) await act(async () => { fireEvent.keyDown(table, { key }); });
     await press("bisect-undo");
     expect(document.getElementById("bisect-undo")).toBeNull();
     expect(document.activeElement).toBe(table);
