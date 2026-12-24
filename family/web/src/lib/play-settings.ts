@@ -4,6 +4,7 @@ import { briefOf, suggestNext, UNWELL_MS, type SessionBrief } from "../../../../
 import { PRESETS, THEMES, type BellVolume, type CueMode, type HandChoice, type Preset, type Side, type Theme } from "../../../../Assets/Scripts/Core/PurnaTypes";
 import type { FeelLevel } from "./feel-neglect";
 import { dizzySince, FOLLOWS, plannedFollow, type Follow } from "./follow";
+import { patientSide } from "./session";
 import type { Plan, SessionCard, SessionJson } from "./types";
 
 export type Level = "auto" | Preset;
@@ -45,6 +46,13 @@ export function readSettings(): PlaySettings {
 }
 export function keepSettings(s: PlaySettings): void {
   try { localStorage.setItem(KEY, JSON.stringify({ ...s, neglect: undefined })); } catch { /* fine */ }
+}
+
+/** The side their rounds were for, on a device where nobody has set anything yet: a second phone, an app on the home screen, a browser that
+ *  was cleared. The level goes on from their page, and so does this: left, where every device starts, may be the side they notice. Null
+ *  where it's been said here, and where there's no round to go by. */
+export function sideOfTheirs(saved: SessionCard[] | undefined): Side | null {
+  try { return localStorage.getItem(KEY) === null && saved?.length ? patientSide(saved) : null; } catch { return null; }
 }
 
 /** This device's settings for a round, with the therapist's choices for it on top. */

@@ -53,7 +53,7 @@ import { REACH, yawFor } from "@/lib/look";
 import { newcomer } from "@/lib/new-person";
 import { keepWorking } from "@/lib/offline";
 import { OBJECTS } from "@/lib/objects";
-import { forCheck, keepSettings, readSettings, stepAfter, withPlan, type PlaySettings } from "@/lib/play-settings";
+import { forCheck, keepSettings, readSettings, sideOfTheirs, stepAfter, withPlan, type PlaySettings } from "@/lib/play-settings";
 import { nameOfItem, PLAY, sentenceOf, sentences } from "@/lib/play-text";
 import { checkBefore, tableNext } from "@/lib/checks";
 import { addActive, pastDrift, readActive, recordOf, setTable } from "@/lib/round";
@@ -182,6 +182,7 @@ export function Play() {
     keepSettings(n);
     return n;
   });
+  useEffect(() => { const side = stage === "intro" ? sideOfTheirs(family.page?.sessions) : null; if (side) change({ side }); }, [family.page, stage]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
   useEffect(() => keepWorking(lang), [lang]);
   useUnsent();                                                   // rounds saved without the internet go out from here too
