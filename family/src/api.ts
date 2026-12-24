@@ -519,17 +519,19 @@ interface PlanRow {
   bell_volume: string;
   feedback: string;
   check_next: number;
+  follow: number | null;
 }
 
 /** The plan still waiting for its session, or null. */
 async function activePlan(env: Env, patientId: string) {
-  const r = await env.DB.prepare("SELECT preset, hint_delay_s, set_at, side, cue_mode, adaptive, bell_volume, feedback, check_next FROM plans WHERE patient_id = ? AND used_by IS NULL").bind(patientId).first<PlanRow>();
+  const r = await env.DB.prepare("SELECT preset, hint_delay_s, set_at, side, cue_mode, adaptive, bell_volume, feedback, check_next, follow FROM plans WHERE patient_id = ? AND used_by IS NULL").bind(patientId).first<PlanRow>();
   return r
     ? {
         preset: r.preset, hintDelayS: r.hint_delay_s, setAt: new Date(r.set_at).toISOString(), side: r.side === "R" ? "R" : "L",
         cueMode: (CUES as readonly string[]).indexOf(r.cue_mode) >= 0 ? r.cue_mode : "both", adaptiveDelay: r.adaptive !== 0,
         bellVolume: (BELLS as readonly string[]).indexOf(r.bell_volume) >= 0 ? r.bell_volume : "normal",
         feedback: r.feedback === "simple" ? "simple" : "replay", check: r.check_next === 1,
+        ...(r.follow === null ? {} : { follow: r.follow === 1 }),
       }
     : null;
 }
@@ -540,13 +542,13 @@ async function postDoctorPlan(req: Request, env: Env): Promise<Response> {
   const c = cleanPlan(await readJson(req));
   const now = Date.now();
   await env.DB.prepare(
-    `INSERT INTO plans (patient_id, preset, hint_delay_s, share_id, set_at, side, cue_mode, adaptive, bell_volume, feedback, check_next) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `INSERT INTO plans (patient_id, preset, hint_delay_s, share_id, set_at, side, cue_mode, adaptive, bell_volume, feedback, check_next, follow) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT(patient_id) DO UPDATE SET preset = excluded.preset, hint_delay_s = excluded.hint_delay_s,
        share_id = excluded.share_id, set_at = excluded.set_at, side = excluded.side,
        cue_mode = excluded.cue_mode, adaptive = excluded.adaptive, bell_volume = excluded.bell_volume, feedback = excluded.feedback,
-       check_next = excluded.check_next, used_by = NULL`,
+       check_next = excluded.check_next, follow = excluded.follow, used_by = NULL`,
   )
-    .bind(patient.id, c.preset, c.hintDelayS, share.id, now, c.side, c.cueMode, c.adaptiveDelay ? 1 : 0, c.bellVolume, c.feedback, c.check ? 1 : 0)
+    .bind(patient.id, c.preset, c.hintDelayS, share.id, now, c.side, c.cueMode, c.adaptiveDelay ? 1 : 0, c.bellVolume, c.feedback, c.check ? 1 : 0, c.follow === undefined ? null : c.follow ? 1 : 0)
     .run();
   return json(201, { plan: { ...c, setAt: new Date(now).toISOString() } });
 }

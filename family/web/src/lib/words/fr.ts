@@ -289,7 +289,7 @@ export const play: PlayText = {
   goes: "Elle part sur le serveur de Purna, peut-être dans un autre pays. Seulement si la personne qui a fait la séance est d’accord.", goesMore: "Confidentialité",
   unsaved: (n) => (n === 1 ? "Une séance n’est pas encore enregistrée." : `${n} séances ne sont pas encore enregistrées.`),
   minutes: (n) => `${n} ${count(n, "minute", "minutes")} aujourd’hui. Purna en propose une dizaine, presque tous les jours.`, firstDay: "Pour un premier jour, une séance suffit.", enough: "C’est assez pour aujourd’hui",
-  next: { h: "À quand la prochaine ?", at: "Demain à", other: "Un autre jour" },
+  next: { h: "À quand la prochaine ?", at: "Demain à", other: "Un autre jour", google: "Google Agenda s’ouvre, déjà rempli. Google reçoit l’heure, jamais un nom ni un résultat." },
   whose: (n) => `C’est la séance ${de(n)} ?`, trying: "Non, c’était juste un essai", leftOut: (n) => `Elle n’ira pas sur la page ${de(n)}.`,
   slip: "J’ai appuyé au mauvais endroit",
 };

@@ -1,6 +1,7 @@
 // Starting with someone new, from the therapist's page, before any family has one: their name, the side they miss and their
 // yes; then the first round together; then their page is made with that round on it, and this therapist's link along with it.
 // The key to that page is the family's. It waits on the therapist's list only until it has been handed over (lib/clinic.ts).
+import { forgetActive } from "./active";
 import { api } from "./api";
 import { keepSettings, readSettings, USUAL } from "./play-settings";
 import { forgetAllPlayed, forgetPlayed, readPlayed } from "./session";
@@ -21,10 +22,12 @@ const keep = (n: Newcomer): Newcomer => { try { sessionStorage.setItem(KEY, JSON
 export function noNewcomer(): void { try { sessionStorage.removeItem(KEY); } catch { /* it was never there */ } }
 
 /** Makes this device ready for them. The person before leaves nothing behind: not their rounds, which would choose this one's
- *  level, and not their side, their bell or the rule they had already learnt. How the device itself is set stays. */
+ *  level, not the minutes they've sat here, and not their side, their bell or the rule they had already learnt. How the device
+ *  itself is set stays. */
 export function getReady(who: Pick<Newcomer, "name" | "side" | "agreed">, now = Date.now()): Newcomer {
   const { view, theme, aloud } = readSettings();
   forgetAllPlayed();
+  forgetActive();
   keepSettings({ ...USUAL, view, theme, aloud, side: who.side });
   return keep({ name: who.name.trim(), side: who.side, agreed: who.agreed, since: now });
 }

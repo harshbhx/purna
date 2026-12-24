@@ -71,6 +71,7 @@ describe("the signal beside a name", () => {
     expect(say([], { stopped: true })).toBe("Link has stopped");
     expect(say([])).toBe("No rounds yet");
     expect(say([fresh({ comfort: "dizzy" }, 9)])).toBe("Felt dizzy last time");
+    expect(say([fresh({ drift: { flickers: 5, hits: 2, misses: 0, felt: "dizzy" } })])).toBe("Felt dizzy in the warm-up last time");
     expect(say([fresh({}, 6)])).toBe("No round for 6 days");
     expect(say([fresh({}, 4)])).toBe("Found 5 of 6 on the left last time");
     expect(say([fresh()], { expiresAt: soon(2) })).toBe("Link stops in 2 days");

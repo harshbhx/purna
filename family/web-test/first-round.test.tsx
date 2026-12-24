@@ -253,6 +253,8 @@ describe("after a round", () => {
     cleanup();
     vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Mozilla/5.0 (Linux; Android 10; K) Chrome/153.0.0.0 Mobile");
     show(fresh(), { comfort: "tired", known: "Papa" });
+    // Whoever gets something says so before it's pressed.
+    expect(id("next-one")!.textContent).toContain("Google Calendar opens, already filled in. Google gets the time, never a name or a result.");
     const link = new URL(within(id("next-one")!).getAllByRole("link")[1].getAttribute("href")!);
     expect(link.origin + link.pathname).toBe("https://calendar.google.com/calendar/render");
     expect([...link.searchParams.keys()].sort()).toEqual(["action", "dates", "details", "text"]);

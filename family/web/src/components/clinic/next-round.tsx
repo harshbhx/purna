@@ -19,7 +19,7 @@ const LEVEL: Record<Plan["preset"], string> = { easy: "Easy", standard: "Standar
 const WORD = { L: "left", R: "right" };
 
 /** A plan in a few words, for the messages on this page. */
-export const planWords = (f: PlanForm) => f.check ? `a check, ${WORD[f.side]} side${f.feedback === "simple" ? ", one plain line at the end" : ""}` : `${LEVEL[f.preset]}, ${CUE_WORDS[f.cueMode].toLowerCase()}${f.cueMode !== "light" && f.bellVolume !== "normal" ? ` (${f.bellVolume} bell)` : ""}, hint after ${f.hintDelayS} s${f.adaptiveDelay ? " adapting to their pace" : ""}, ${WORD[f.side]} side${f.feedback === "simple" ? ", one plain line at the end" : ""}`;
+export const planWords = (f: PlanForm) => f.check ? `a check, ${WORD[f.side]} side${f.feedback === "simple" ? ", one plain line at the end" : ""}` : `${f.follow ? "something to follow first, then " : ""}${LEVEL[f.preset]}, ${CUE_WORDS[f.cueMode].toLowerCase()}${f.cueMode !== "light" && f.bellVolume !== "normal" ? ` (${f.bellVolume} bell)` : ""}, hint after ${f.hintDelayS} s${f.adaptiveDelay ? " adapting to their pace" : ""}, ${WORD[f.side]} side${f.feedback === "simple" ? ", one plain line at the end" : ""}`;
 
 /** What the person will meet, in one or two sentences. */
 export function willMeet(f: PlanForm): string {
@@ -27,7 +27,7 @@ export function willMeet(f: PlanForm): string {
   if (f.check) return `The same kind of table every time: 20 whole ones among 20 broken ones, on one of four fixed tables taken in turn. No bell, no light and no countdown. They press Done when they think they’ve found them all. ${end}`;
   const n = PRESETS[f.preset].near, side = WORD[f.side], bell = { soft: "a soft bell", normal: "a bell", loud: "a loud bell" }[f.bellVolume];
   const hint = f.cueMode === "sound" ? `${bell} rings from the ${side}` : f.cueMode === "light" ? `light comes from the ${side} end of the table` : `${bell} rings from the ${side} and light comes from that end of the table`;
-  return `${f.preset === "challenge" ? "First, a short warm-up with ones that drift. Then " : ""}${n} whole ones among ${n} broken ones. After ${f.hintDelayS} seconds with nothing found, ${hint}${f.adaptiveDelay ? "; from then on the wait follows their own pace" : ""}. ${end}`;
+  return `${f.follow ? `First, in a browser, about two and a half minutes of things that float to the ${side}: one glows, they follow it and touch it. Then ` : ""}${n} whole ones among ${n} broken ones. After ${f.hintDelayS} seconds with nothing found, ${hint}${f.adaptiveDelay ? "; from then on the wait follows their own pace" : ""}. ${end}`;
 }
 
 /** The table they'll meet: a real layout for that level and where the hint comes from, or the check's own table. */
@@ -59,8 +59,8 @@ export function NextRound({ sessions, plan, example, ask = 0, onSave, onClear }:
   const briefs = useMemo(() => sessions.map(briefOf), [sessions]), suggested = suggestNext(briefs), check = sessions.find((s) => s.soundCheck), next = chooseNext(briefs, plan);
   const applied = !briefs.length ? "first" : briefs[0]?.comfort === "dizzy" ? "dizzy" : briefs[0]?.comfort === "tired" ? "tired" : suggested.change === "harder" ? "up" : suggested.change === "easier" ? "down" : "same";
   const f: PlanForm = draft ?? (plan
-    ? { preset: plan.preset, hintDelayS: plan.hintDelayS, side: plan.side === "R" ? "R" : "L", cueMode: plan.cueMode ?? "both", adaptiveDelay: plan.adaptiveDelay !== false, bellVolume: plan.bellVolume ?? "normal", feedback: plan.feedback ?? "replay", check: plan.check === true }
-    : { preset: suggested.preset, hintDelayS: suggested.hintDelayS, side: patientSide(sessions), cueMode: check?.soundCheck?.suggested ?? "both", adaptiveDelay: true, bellVolume: "normal", feedback: "replay", check: false });
+    ? { preset: plan.preset, hintDelayS: plan.hintDelayS, side: plan.side === "R" ? "R" : "L", cueMode: plan.cueMode ?? "both", adaptiveDelay: plan.adaptiveDelay !== false, bellVolume: plan.bellVolume ?? "normal", feedback: plan.feedback ?? "replay", check: plan.check === true, follow: plan.follow === true }
+    : { preset: suggested.preset, hintDelayS: suggested.hintDelayS, side: patientSide(sessions), cueMode: check?.soundCheck?.suggested ?? "both", adaptiveDelay: true, bellVolume: "normal", feedback: "replay", check: false, follow: !!sessions[0]?.settings.drift });
   const set = (x: Partial<PlanForm>) => { setDraft({ ...f, ...x }); setMsg(null); };
   useEffect(() => { if (ask) { setChoosing(true); set({ check: true }); } }, [ask]); // eslint-disable-line react-hooks/exhaustive-deps
   const save = async (e: FormEvent) => {
@@ -97,6 +97,7 @@ export function NextRound({ sessions, plan, example, ask = 0, onSave, onClear }:
                 {(f.preset === "dense" || f.preset === "challenge") && <p className="m-0 max-w-[60ch] text-[15.5px]">{f.preset === "dense" ? "20 smaller ones of each kind, for a finer Centre of Cancellation." : "The Dense table, with a hint only after 10 s or more. For someone who finds everything on Hard."}</p>}
               </div>}
               <Choice name="plan-side" legend="Side to practise" value={f.side} options={[["L", "Left"], ["R", "Right"]]} onChange={(side) => set({ side })} />
+              {!f.check && <label className="flex max-w-[60ch] items-start gap-3.5 text-[16px] leading-normal"><input id="plan-follow" type="checkbox" className="switch mt-0.5" checked={f.follow} onChange={(e) => set({ follow: e.target.checked })} /><span><b className="font-semibold">Start with something to follow.</b> In a browser, before the first round of a sitting, things float to the {WORD[f.side]} for about two and a half minutes. It stays on until you or the family switch it off, and it switches itself off if they feel dizzy. Following the wrong way may make neglect worse, so look at the side above once more. Small studies used wide screens. Nobody knows yet whether it helps with Purna. A search right after it may go differently, so compare such rounds with care; a check never starts with it.</span></label>}
               {!f.check && <div className="flex flex-col gap-2">
                 <Choice name="plan-cue" legend="Hint given by" value={f.cueMode} options={[["both", CUE_WORDS.both], ["sound", CUE_WORDS.sound], ["light", CUE_WORDS.light]]} onChange={(cueMode) => set({ cueMode })} />
                 <p className="m-0 max-w-[60ch] text-[15.5px]">Neglect can affect hearing too, and then a bell may point the wrong way. {check?.soundCheck ? `In the last sound check they ${bellsPlaced(check.soundCheck)}. It suggests ${CUE_WORDS[check.soundCheck.suggested].toLowerCase()}.` : "The sound check in Settings suggests which to use."}</p>

@@ -129,6 +129,7 @@ export function reasonsOf(sessions: SessionJson[], p: Whom, now = Date.now(), d?
     const side = sessionSide(s) === "R" ? "right" : "left", quiet = daysBetween(s.startedAt, now);
     if (missingOther(sessions)) add("other", otherToo(side === "right" ? "left" : "right"), done);
     if (s.comfort === "dizzy") add("dizzy", "Felt dizzy last time", done);
+    else if (s.drift?.felt === "dizzy") add("dizzy", "Felt dizzy in the warm-up last time", done);
     if (missingMore(sessions)) add("less", `Missing more on the ${side} than usual`, done);
     if (p.theirs) add("theirs", "Their family hasn’t got the page yet");
     if (quiet >= QUIET_DAYS) add("quiet", `No round for ${quiet} days`, done);

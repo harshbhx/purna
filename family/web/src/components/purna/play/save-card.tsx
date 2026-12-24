@@ -14,7 +14,7 @@ import { HERE, ownName } from "@/lib/own";
 import type { PlayText } from "@/lib/play-text";
 import { forgetPlayed, markSaved } from "@/lib/session";
 import type { Me, SessionJson } from "@/lib/types";
-import { addRound as addTo, isAway, keepUnsent, makePage, pageToBe, sendUnsent, useUnsent, whereIs } from "@/lib/unsent";
+import { addRound as addTo, isAway, keepUnsent, letGo, makePage, pageToBe, sendUnsent, useUnsent, whereIs } from "@/lib/unsent";
 
 /** A switch on the yellow card. */
 const SWITCH = "switch [--flame:#2a1140] checked:before:!bg-white";
@@ -93,6 +93,10 @@ export function SaveCard({ session, t, h = t.saveH, when, known, also = [], also
     let name = page.is === "none" ? coming ?? typed.trim() : page.name, to = getKey();
     // To the page this card speaks of, whatever is opened in another tab while they're on their way.
     const addRound = (s: SessionJson) => addTo(s, to);
+    // Closed in front of "Saving…": nobody knows what has arrived, so they wait here and go out again. Twice does no harm.
+    let left = false;
+    const leaving = () => { left = !only && to !== HERE && (page.is !== "none" || !now) && keepUnsent(all, name, to); };
+    window.addEventListener("pagehide", leaving);
     try {
       if (coming) { await sendUnsent(); to = getKey(); }           // the page this one belongs on comes first
       if (page.is === "none" && !(coming && to)) {
@@ -109,6 +113,7 @@ export function SaveCard({ session, t, h = t.saveH, when, known, also = [], also
         await addRound(session);
       }
       for (const s of all.slice(1)) await addRound(s);
+      if (left) letGo(all);                      // it wasn't closed after all, only put aside
       settled();
       setSaved(name);
     } catch (e) {
@@ -117,7 +122,7 @@ export function SaveCard({ session, t, h = t.saveH, when, known, also = [], also
       else if (!only && isAway(e) && (page.is !== "none" || !now) && keepUnsent(all, name, to)) { settled(); setKept(name); }
       // A page on this device needs nothing but its own code. When that didn't come, only the page opened anew asks for it again.
       else setFailed(e instanceof ApiError && e.code === "no_room" ? "room" : (only || to === HERE) && isAway(e) ? "part" : "no");
-    } finally { at.current = here(); setBusy(false); }
+    } finally { window.removeEventListener("pagehide", leaving); at.current = here(); setBusy(false); }
   }
 
   // What Save does is said before anything is typed or pressed. (The privacy page opens beside this one: the round is only in this tab

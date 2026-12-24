@@ -61,6 +61,8 @@ export interface Plan {
   feedback?: "replay" | "simple";
   /** A check instead of a round of practice. The rest is then the check's own, except the side. */
   check?: boolean;
+  /** Start with things to follow, toward `side` (lib/follow). Missing: as the device is set. */
+  follow?: boolean;
 }
 /** What a family can say they noticed on a day, in the order it's shown; the server keeps the same list (family/src/lib/validate.ts).
  *  "none" means they looked and there was nothing, and stands alone. It's their own note, not a validated scale: never add it up. */

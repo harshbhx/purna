@@ -1,7 +1,7 @@
 // Without the internet: a round still works on a device where someone practises, Save waits for a connection, and nothing
 // that should always be fresh, or never be kept, is ever kept.
 import { readFileSync } from "node:fs";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SaveCard } from "@/components/purna/play/save-card";
 import { getKey, setKey } from "@/lib/api";
@@ -159,7 +159,7 @@ describe("Save without the internet", () => {
         if (has) setKey(KEY);
         const card = render(<SaveCard session={rounds[0]} t={t} known={has ? "Papa" : undefined} />);
         if (!has) fireEvent.change(screen.getByLabelText(t.saveName), { target: { value: "Dad" } });
-        await press(has ? "Save it on Papa’s page" : t.save);
+        await press(has ? "Save it on Papa’s page" : t.keep);
         await act(async () => { await vi.advanceTimersByTimeAsync(20_000); });
         expect(screen.getByRole("button", { name: t.saving })).toBeTruthy();
         await act(async () => { await vi.advanceTimersByTimeAsync(12_000); });
@@ -168,6 +168,28 @@ describe("Save without the internet", () => {
         card.unmount();
       }
     } finally { vi.useRealTimers(); }
+  });
+
+  it("a page that's closed in front of Saving… keeps the round, and one that was only put aside doesn't send it twice", async () => {
+    for (const has of [true, false]) {
+      localStorage.clear();
+      if (has) setKey(KEY);
+      let answer: (r: Response) => void = () => {};
+      vi.stubGlobal("fetch", vi.fn((path: string) => (path.endsWith("/pair") ? Promise.resolve(Response.json({ familyKey: "n".repeat(43), patient: { name: "Dad" } })) : new Promise<Response>((ok) => { answer = ok; }))));
+      const card = render(<SaveCard session={rounds[0]} t={t} known={has ? "Papa" : undefined} />);
+      if (!has) fireEvent.change(screen.getByLabelText(t.saveName), { target: { value: "Dad" } });
+      await press(has ? "Save it on Papa’s page" : t.keep);
+      expect(readUnsent()).toEqual([]);
+      act(() => { window.dispatchEvent(new Event("pagehide")); });
+      expect(readUnsent().map((u) => [u.session.sessionId, u.name, u.auth ?? null])).toEqual([["off_0", has ? "Papa" : "Dad", has ? KEY : null]]);
+      // They came back to it, and the answer came too.
+      await act(async () => { answer(Response.json(has ? {} : { pairCode: "PETAL-7K3P9W" })); for (let i = 0; i < 20; i++) await Promise.resolve(); });
+      await waitFor(() => expect(screen.queryByRole("button", { name: t.saving })).toBeNull());
+      expect(readUnsent(), has ? "a page that's there" : "a new page").toEqual([]);
+      act(() => { window.dispatchEvent(new Event("pagehide")); });
+      expect(readUnsent(), "and leaving later keeps nothing").toEqual([]);
+      card.unmount();
+    }
   });
 
   it("says it failed when this device can't keep it, or Purna won't take it", async () => {

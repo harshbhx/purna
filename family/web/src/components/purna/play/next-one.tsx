@@ -43,7 +43,7 @@ export function NextOne({ lang, asked = false }: { lang: Lang; /** They pressed 
         })}
         {getKey() && <a href="/family#family" className="inline-flex min-h-[52px] items-center px-1 text-[18px] font-semibold">{t.other}</a>}
       </div>
-      <p role="status" className="m-0 text-[16px] leading-snug text-night-muted">{picked !== null && !android ? f.added : sentences(f.remindB).slice(1).join(" ")}</p>
+      <p role="status" className="m-0 text-[16px] leading-snug text-night-muted">{android ? t.google : picked !== null ? f.added : sentences(f.remindB).slice(1).join(" ")}</p>
     </section>
   );
 }
