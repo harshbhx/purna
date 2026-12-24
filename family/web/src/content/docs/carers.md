@@ -77,6 +77,8 @@ It opens with **Your page** in the menu, on this device. You don't need an accou
 
 **Sign out on this device** forgets the page here and nowhere else. To come back, you need the invite, so send it to yourself first. **Delete everything** removes every round, note and link for good.
 
+**On somebody else's device, clear the browser's history too.** An invite you opened there stays in it after you sign out, and whoever finds it can open the page. A private window keeps nothing once it's closed, so open the invite in one from the start.
+
 ### A page only on this device
 
 If you'd rather send us nothing, switch on **Only on this device** when you save the first round. The page works the same way, without the internet too, and nobody can open it anywhere else. Only a round you let someone watch along goes over the internet, while you play it.

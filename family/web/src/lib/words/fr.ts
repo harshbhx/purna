@@ -41,7 +41,7 @@ export const family: Dict = {
   exampleB: "Papa est inventé, et ses séances aussi. Pour commencer votre propre page, faites une séance et enregistrez-la.",
   exampleLeave: "J’ai un code",
   away: { h: "Impossible de joindre Purna pour l’instant", b: "Rien n’est perdu, votre page est bien gardée. Vérifiez votre connexion, puis réessayez.", again: "Réessayer" },
-  signedOut: "Vous avez quitté cette page sur cet appareil. Pour revenir, utilisez votre lien d’invitation.",
+  signedOut: "Vous avez quitté cette page sur cet appareil. Pour revenir, utilisez votre lien d’invitation. Si l’appareil n’est pas à vous, effacez aussi l’historique du navigateur : votre lien peut encore s’y trouver.",
   deleted: "Tout est effacé. Pour recommencer, faites une séance et enregistrez-la.",
   keyGone: "Ce lien de famille ne marche plus. Demandez une nouvelle invitation à votre famille, ou faites une séance et enregistrez-la pour commencer une nouvelle page.",
   invite: {

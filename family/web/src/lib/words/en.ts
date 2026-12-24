@@ -32,7 +32,7 @@ export const EN = {
   exampleB: "Papa is made up, and so are his rounds. To start a page of your own, play a round and press Save.",
   exampleLeave: "I have a code",
   away: { h: "We can’t reach Purna just now", b: "Your page is safe. Check your connection, then try again.", again: "Try again" },
-  signedOut: "Signed out on this device. Use your invite link to come back.",
+  signedOut: "Signed out on this device. Use your invite link to come back. If this device isn’t yours, clear the browser’s history too: your link can still be in it.",
   deleted: "Everything is deleted. To start again, play a round and press Save.",
   keyGone: "This family link isn’t valid any more. Ask your family for a new invite link, or play a round and press Save to start a new page.",
   // A link opened on a device that has a page already, and a page that doesn't open

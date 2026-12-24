@@ -36,7 +36,7 @@ export const family: Dict = {
   exampleB: "Este pai é inventado, e as rodadas dele também. Para começar a sua própria página, faça uma rodada e toque em Salvar.",
   exampleLeave: "Tenho um código",
   away: { h: "Não conseguimos falar com o Purna agora", b: "Sua página está segura. Confira sua conexão e tente de novo.", again: "Tentar de novo" },
-  signedOut: "Você saiu neste aparelho. Para voltar, use o seu link de convite.",
+  signedOut: "Você saiu neste aparelho. Para voltar, use o seu link de convite. Se o aparelho não é seu, apague também o histórico do navegador: o seu link ainda pode estar lá.",
   deleted: "Tudo foi apagado. Para começar de novo, faça uma rodada e toque em Salvar.",
   keyGone: "Este link da família não vale mais. Peça à família um novo link de convite, ou faça uma rodada e toque em Salvar para começar outra página.",
   invite: {
