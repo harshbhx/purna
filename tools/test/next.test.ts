@@ -1,6 +1,6 @@
 // suggestNext: two clean sessions → a step harder; a hard session → a step easier; otherwise stay.
 import { describe, expect, it } from "vitest";
-import { briefOf, chooseNext, HINT_DELAYS, PRESET_ORDER, SessionBrief, suggestNext } from "../../Assets/Scripts/Core/Next";
+import { briefOf, chooseNext, HINT_DELAYS, PRESET_CHOICES, PRESET_ORDER, SessionBrief, standingNow, suggestNext, TherapistPlan } from "../../Assets/Scripts/Core/Next";
 import { runPlayer } from "./bench";
 import { PurnaEngine } from "../../Assets/Scripts/Core/PurnaEngine";
 import type { Preset } from "../../Assets/Scripts/Core/PurnaTypes";
@@ -141,5 +141,41 @@ describe("chooseNext with a therapist plan", () => {
   it("ignores a plan with an unknown level", () => {
     const n = chooseNext([], { preset: "extreme" as never, hintDelayS: 6, setAt: "2026-12-03T10:00:00.000Z" });
     expect(n.change).toBe("start");
+  });
+});
+
+describe("a therapist's choice that stands", () => {
+  const b = (more: Partial<SessionBrief> = {}): SessionBrief => ({ preset: "standard", hintDelayS: 6, leftHits: 4, leftTotal: 6, rightHits: 6, rightTotal: 6, hints: 1, side: "L", comfort: "fine", ...more });
+  const plan = (more: Partial<TherapistPlan> = {}): TherapistPlan => ({ preset: "hard", hintDelayS: 10, side: "R", setAt: "2026-12-20T10:00:00.000Z", stands: true, ...more }), well = { dizzy: false, unwell: false }, unwell = { dizzy: false, unwell: true };
+  const size = (p: Preset) => PRESET_CHOICES.indexOf(p);
+
+  it("is just what they chose, on a day like any other", () => {
+    expect(standingNow(plan(), well, [b(), b()])).toEqual(plan());
+    expect(standingNow(plan({ preset: "challenge", follow: true }), well, [])).toEqual(plan({ preset: "challenge", follow: true }));
+  });
+
+  it("steps aside after a round that made them dizzy, however easy it was", () => {
+    for (const preset of PRESET_CHOICES) expect(standingNow(plan({ preset }), { dizzy: true, unwell: true }, [b({ comfort: "dizzy" })])).toBeNull();
+    expect(standingNow(plan(), { dizzy: true, unwell: false }, [b()])).toBeNull();      // days later, and still nobody has set it again
+  });
+
+  it("is never harder than Purna itself would be, for a day after they felt tired or dizzy", () => {
+    const days: SessionBrief[][] = [
+      [], [b({ comfort: "tired" })], [b({ comfort: "dizzy" })], [b({ preset: "easy", hintDelayS: 4, comfort: "tired" })], [b(), b({ comfort: "tired" })],
+      [b({ preset: "hard", leftHits: 1, hints: 4 }), b({ comfort: "tired" })], [b({ preset: "challenge", hintDelayS: 10, comfort: "tired" })], [b({ check: "A", preset: "dense", comfort: "tired" })],
+      [b({ check: "B", preset: "dense", comfort: "dizzy" }), b({ preset: "hard" })], [b({ leftHits: 6, hints: 0 }), b({ leftHits: 6, hints: 0, comfort: "tired" })],
+    ];
+    for (const rounds of days) for (const preset of PRESET_CHOICES) for (const hintDelayS of HINT_DELAYS) {
+      const own = rounds.some((r) => !r.check) ? suggestNext(rounds) : { preset: "easy" as const, hintDelayS: 6 }, p = plan({ preset, hintDelayS, follow: true }), now = standingNow(p, unwell, rounds)!;
+      expect(size(now.preset)).toBeLessThanOrEqual(Math.min(size(own.preset), size(preset)));
+      expect(now.hintDelayS).toBeLessThanOrEqual(Math.min(own.hintDelayS, hintDelayS));
+      expect(now).toMatchObject({ side: "R", stands: true, follow: false, eased: true });
+    }
+  });
+
+  it("says so only when it has changed something", () => {
+    expect(standingNow(plan({ preset: "easy", hintDelayS: 4 }), unwell, [b({ comfort: "tired" })])).toEqual(plan({ preset: "easy", hintDelayS: 4 }));
+    expect(standingNow(plan({ follow: false }), unwell, [b({ preset: "hard", hintDelayS: 10, comfort: "tired" })])).toEqual(plan({ follow: false }));
+    expect(standingNow(plan(), unwell, [b({ comfort: "tired" })])).toEqual(plan({ preset: "standard", hintDelayS: 6, eased: true }));
   });
 });

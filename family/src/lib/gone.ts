@@ -21,7 +21,8 @@ export const GOES: Record<What, string[]> = {
   // The therapist's choice that this round used up waits again, as it did the first time (deleteMySession in api.ts).
   round: ["DELETE FROM sessions WHERE id = ?", "UPDATE plans SET used_by = NULL WHERE used_by = ?"],
   note: ["DELETE FROM notes WHERE id = ?"],
-  link: ["UPDATE shares SET revoked = 1 WHERE id = ?"],
+  // What it had set to last goes with it (deleteShare).
+  link: ["UPDATE shares SET revoked = 1 WHERE id = ?", "UPDATE patients SET standing = NULL WHERE json_extract(standing, '$.by') = ?", "UPDATE patients SET amount = NULL WHERE json_extract(amount, '$.by') = ?"],
 };
 const FROM: Record<What, string> = { page: "patients", round: "sessions", note: "notes", link: "shares" };
 

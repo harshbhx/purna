@@ -1,5 +1,6 @@
 // Purna Family API, /api/v1 (docs/03-ARCHITECTURE.md §6.2).
 
+import { standingNow, UNWELL_MS, type SessionBrief } from "../../Assets/Scripts/Core/Next";
 import type { SessionJson } from "../../Assets/Scripts/Core/Report";
 import { isOldPairCode, newId, newPairCode, newSecret, normalizePairCode, sha256, shownPairCode } from "./lib/crypto";
 import { judge, ready } from "../web/src/lib/xr-report";
@@ -9,7 +10,7 @@ import { bearer, errorResponse, HttpError, json, readJson } from "./lib/http";
 import { callerIp, enforce, LOCAL, RETRY_AFTER_S, type RateLimiter } from "./lib/limits";
 import { petalsOf } from "./lib/petals";
 import { foundAlone, LISTED, playedWith } from "./lib/round";
-import { BELLS, cleanPlan, CUES } from "./lib/plan";
+import { BELLS, cleanAmount, cleanPlan, CUES, type Choice } from "./lib/plan";
 import { cleanEmail, cleanName, cleanNote, cleanNoticed, NOTICED, validateSession, validDeviceId } from "./lib/validate";
 import { newRoom, type WatchRoom } from "./room";
 import { CLOSED } from "../web/src/lib/along";
@@ -22,7 +23,7 @@ export interface Env {
   PAIR_LIMIT: RateLimiter;
   /** 20 rounds a minute per glasses (deviceId), 20 questions about their next round, and 20 a minute added to one family's page. */
   SESSION_LIMIT: RateLimiter;
-  /** 10 notes a minute per doctor link, on top of the 50-note cap per link; and for one family, 10 changes a minute to what
+  /** 10 notes a minute per doctor link, on top of the 50-note cap per link, 10 rounds they choose and 10 amounts; and for one family, 10 changes a minute to what
    *  they noticed, 10 new links for a therapist and 10 downloads of the whole page. */
   NOTE_LIMIT: RateLimiter;
   /** 10 changes a minute per caller IP to the "tell me when it's ready" list, and 10 reports about a headset. */
@@ -59,6 +60,9 @@ interface PatientRow {
   id: string;
   name: string;
   created_at: number;
+  /** What a therapist set that lasts (migrations/0015): JSON, or nothing. */
+  standing: string | null;
+  amount: string | null;
 }
 
 interface SessionRow {
@@ -151,7 +155,7 @@ function insertSession(env: Env, s: SessionJson, deviceId: string | null, patien
   );
 }
 
-/** Uses up the plan this session was for, if one set by `at` is waiting: a check answers a plan for a check, practice one for
+/** Uses up the plan for the next round that this session was for, if one set by `at` is waiting: a check answers a plan for a check, practice one for
  *  practice. It steps aside rather than going, so it can wait again if this round is taken off the page (deleteMySession). */
 function usePlan(env: Env, patientId: string, s: SessionJson, at: number) {
   return env.DB.prepare("UPDATE plans SET used_by = ? WHERE patient_id = ? AND set_at <= ? AND check_next = ? AND used_by IS NULL").bind(s.sessionId, patientId, at, s.settings.check ? 1 : 0);
@@ -284,7 +288,7 @@ async function postPair(req: Request, env: Env): Promise<Response> {
 async function family(req: Request, env: Env): Promise<PatientRow> {
   const key = bearer(req);
   if (!key) throw new HttpError(401, "no_key", "Sign in with your family link.");
-  const p = await env.DB.prepare("SELECT id, name, created_at FROM patients WHERE key_hash = ?").bind(await sha256(key)).first<PatientRow>();
+  const p = await env.DB.prepare("SELECT id, name, created_at, standing, amount FROM patients WHERE key_hash = ?").bind(await sha256(key)).first<PatientRow>();
   if (!p) throw new HttpError(401, "bad_key", "This family link isn't valid any more.");
   return p;
 }
@@ -307,11 +311,11 @@ async function getMe(p: PatientRow, env: Env, all = false): Promise<Response> {
     noticedLately(env, p.id, now, all),
     howMany(env, p.id),
   ]);
-  const plan = await activePlan(env, p.id);
+  const { plan, standing } = await chosen(env, p);
   const links = (shares.results as { id: string; expires_at: number; created_at: number }[]).map((s) => ({ id: s.id, expiresAt: new Date(s.expires_at).toISOString(), createdAt: new Date(s.created_at).toISOString() }));
   return json(200, {
     patient: { name: p.name, createdAt: new Date(p.created_at).toISOString() },
-    plan,
+    plan, standing, amount: amountOf(p),
     sessions: (sessions.results as unknown as SessionRow[]).map(card),
     total: (count.results[0] as { n: number }).n,
     notes: (notes.results as { id: string; text: string; created_at: number }[]).map((n) => ({
@@ -419,10 +423,12 @@ async function patchShare(p: PatientRow, id: string, req: Request, env: Env): Pr
   return json(200, { id, expiresAt: new Date(expiresAt).toISOString() });
 }
 
+/** Stops a link, and with it what was set through it to last: whoever had it can't change that any more. */
 async function deleteShare(p: PatientRow, id: string, env: Env): Promise<Response> {
   const [, r] = await env.DB.batch([
     leaves(env.DB, "link", "id = ? AND patient_id = ?", id, p.id),
     env.DB.prepare("UPDATE shares SET revoked = 1 WHERE id = ? AND patient_id = ?").bind(id, p.id),
+    ...["standing", "amount"].map((what) => env.DB.prepare(`UPDATE patients SET ${what} = NULL WHERE id = ? AND json_extract(${what}, '$.by') = ?`).bind(p.id, id)),
   ]);
   if (r.meta.changes !== 1) throw new HttpError(404, "not_found", "No such link.");
   return json(204, null);
@@ -444,15 +450,15 @@ async function doctor(req: Request, env: Env): Promise<{ share: { id: string; ex
   const token = bearer(req);
   if (!token) throw new HttpError(401, "no_token", "This link is missing its key.");
   const row = await env.DB.prepare(
-    `SELECT s.id AS share_id, s.expires_at, s.revoked, p.id, p.name, p.created_at
+    `SELECT s.id AS share_id, s.expires_at, s.revoked, p.id, p.name, p.created_at, p.standing, p.amount
      FROM shares s JOIN patients p ON p.id = s.patient_id WHERE s.token_hash = ?`,
   )
     .bind(await sha256(token))
-    .first<{ share_id: string; expires_at: number; revoked: number; id: string; name: string; created_at: number }>();
+    .first<PatientRow & { share_id: string; expires_at: number; revoked: number }>();
   if (!row || row.revoked || row.expires_at <= Date.now()) {
     throw new HttpError(410, "expired", "This link has stopped working. The family can let it work again on their page, under Therapist, or send you a new one.");
   }
-  return { share: { id: row.share_id, expires_at: row.expires_at }, patient: { id: row.id, name: row.name, created_at: row.created_at } };
+  return { share: { id: row.share_id, expires_at: row.expires_at }, patient: { id: row.id, name: row.name, created_at: row.created_at, standing: row.standing, amount: row.amount } };
 }
 
 async function getDoctor(req: Request, env: Env): Promise<Response> {
@@ -463,10 +469,10 @@ async function getDoctor(req: Request, env: Env): Promise<Response> {
     noticedLately(env, patient.id, Date.now()),
     howMany(env, patient.id),
   ]);
-  const plan = await activePlan(env, patient.id);
+  const { plan, standing } = await chosen(env, patient);
   return json(200, {
     patient: { name: patient.name },
-    plan,
+    plan, standing, amount: amountOf(patient),
     expiresAt: new Date(share.expires_at).toISOString(),
     sessions: (sessions.results as { json: string }[]).map((r) => JSON.parse(r.json)),
     total: (count.results[0] as { n: number }).n,
@@ -507,10 +513,10 @@ async function postDoctorNote(req: Request, env: Env): Promise<Response> {
   return json(201, { id, createdAt: new Date(now).toISOString() });
 }
 
-// ---------- next session set by the therapist ----------
+// ---------- what a therapist sets: the next round, every round, how much ----------
 
 interface PlanRow {
-  preset: string;
+  preset: Choice["preset"];
   hint_delay_s: number;
   set_at: number;
   side: string;
@@ -521,26 +527,70 @@ interface PlanRow {
   check_next: number;
   follow: number | null;
 }
+type Kept<T> = Omit<T, "stands"> & { setAt: string; /** The link it was set with. No answer says which. */ by?: string };
 
-/** The plan still waiting for its session, or null. */
-async function activePlan(env: Env, patientId: string) {
-  const r = await env.DB.prepare("SELECT preset, hint_delay_s, set_at, side, cue_mode, adaptive, bell_volume, feedback, check_next, follow FROM plans WHERE patient_id = ? AND used_by IS NULL").bind(patientId).first<PlanRow>();
-  return r
-    ? {
-        preset: r.preset, hintDelayS: r.hint_delay_s, setAt: new Date(r.set_at).toISOString(), side: r.side === "R" ? "R" : "L",
-        cueMode: (CUES as readonly string[]).indexOf(r.cue_mode) >= 0 ? r.cue_mode : "both", adaptiveDelay: r.adaptive !== 0,
-        bellVolume: (BELLS as readonly string[]).indexOf(r.bell_volume) >= 0 ? r.bell_volume : "normal",
-        feedback: r.feedback === "simple" ? "simple" : "replay", check: r.check_next === 1,
-        ...(r.follow === null ? {} : { follow: r.follow === 1 }),
-      }
-    : null;
+const planOf = (r: PlanRow) => ({
+  preset: r.preset, hintDelayS: r.hint_delay_s, setAt: new Date(r.set_at).toISOString(), side: r.side === "R" ? "R" as const : "L" as const,
+  cueMode: (CUES as readonly string[]).indexOf(r.cue_mode) >= 0 ? r.cue_mode : "both", adaptiveDelay: r.adaptive !== 0,
+  bellVolume: (BELLS as readonly string[]).indexOf(r.bell_volume) >= 0 ? r.bell_volume : "normal",
+  feedback: r.feedback === "simple" ? "simple" : "replay", check: r.check_next === 1,
+  ...(r.follow === null ? {} : { follow: r.follow === 1 }),
+});
+/** The numbers the next level goes by, from a round's row. */
+const briefOf = (r: SessionRow): SessionBrief => ({
+  preset: r.preset as SessionBrief["preset"], hintDelayS: r.hint_delay_s ?? 6, leftHits: r.left_hits, leftTotal: r.left_total, rightHits: r.right_hits, rightTotal: r.right_total,
+  hints: r.hints, side: r.side === "R" ? "R" : "L", ...(r.comfort && { comfort: r.comfort as SessionBrief["comfort"] }), ...(r.check_form && { check: r.check_form as SessionBrief["check"] }),
+});
+/** A round, or the warm-up before it, that felt like one of these. */
+const feltLike = (...how: string[]) => ["$.comfort", "$.drift.felt"].map((at) => `json_extract(json, '${at}') IN (${how.map((h) => `'${h}'`).join(", ")})`).join(" OR ");
+const FELT = `SELECT EXISTS (SELECT 1 FROM sessions WHERE patient_id = ?1 AND received_at >= ?2 AND (${feltLike("dizzy")})) AS dizzy,
+  EXISTS (SELECT 1 FROM sessions WHERE patient_id = ?1 AND received_at >= ?3 AND (${feltLike("tired", "dizzy")})) AS unwell`;
+
+/**
+ * What a therapist chose. `plan` is what comes next: the one for their next round, while it waits, and otherwise the one that stands, as
+ * far as how they felt allows (standingNow in Core/Next.ts), or null for Purna's own suggestion. `standing` is the one that stands, as
+ * it was set, with `aside` while it's put aside and `unwell` for a day after they felt tired or dizzy.
+ * Nothing of that is kept. It's read off the rounds each time, so when the family deletes one that wasn't theirs, it's as if it had
+ * never been. And it goes by when a round came in: a tablet's clock can be wrong, and one that came in later is one the therapist
+ * hadn't seen.
+ */
+async function chosen(env: Env, p: Pick<PatientRow, "id" | "standing">) {
+  const next = env.DB.prepare("SELECT preset, hint_delay_s, set_at, side, cue_mode, adaptive, bell_volume, feedback, check_next, follow FROM plans WHERE patient_id = ? AND used_by IS NULL").bind(p.id);
+  if (!p.standing) { const r = await next.first<PlanRow>(); return { plan: r && planOf(r), standing: null }; }
+  const { by: _, ...set } = JSON.parse(p.standing) as Kept<Choice>, every = { ...set, stands: true as const };
+  const [one, how, last] = await env.DB.batch([
+    next,
+    env.DB.prepare(FELT).bind(p.id, Date.parse(every.setAt), Date.now() - UNWELL_MS),
+    env.DB.prepare(
+      `SELECT preset, left_hits, left_total, right_hits, right_total, hints, json_extract(json, '$.settings.side') AS side, json_extract(json, '$.settings.hintDelayS') AS hint_delay_s,
+         json_extract(json, '$.comfort') AS comfort, json_extract(json, '$.settings.check') AS check_form
+       FROM sessions WHERE patient_id = ? ORDER BY started_at DESC LIMIT 8`,
+    ).bind(p.id),
+  ]);
+  const { dizzy, unwell } = how.results[0] as { dizzy: number; unwell: number }, r = one.results[0] as PlanRow | undefined;
+  return {
+    plan: r ? planOf(r) : standingNow(every, { dizzy: !!dizzy, unwell: !!unwell }, (last.results as unknown as SessionRow[]).map(briefOf)),
+    standing: { ...every, ...(dizzy ? { aside: true } : {}), ...(unwell ? { unwell: true } : {}) },
+  };
 }
 
+/** How much their therapist suggests, or null for Purna's own ten minutes. */
+function amountOf(p: PatientRow) {
+  if (!p.amount) return null;
+  const { minutes, days, setAt } = JSON.parse(p.amount) as Kept<{ minutes: number; days: number }>;
+  return { minutes, days, setAt };
+}
+
+/** For the next round, or with `stands` for every round until they change it. Either leaves the other as it is. */
 async function postDoctorPlan(req: Request, env: Env): Promise<Response> {
   const { share, patient } = await doctor(req, env);
   await enforce(env.NOTE_LIMIT, `plan:${share.id}`);
-  const c = cleanPlan(await readJson(req));
-  const now = Date.now();
+  const { stands, ...c } = cleanPlan(await readJson(req)), now = Date.now();
+  if (stands) {
+    const standing = JSON.stringify({ ...c, setAt: new Date(now).toISOString(), by: share.id } satisfies Kept<Choice>);
+    await env.DB.prepare("UPDATE patients SET standing = ? WHERE id = ?").bind(standing, patient.id).run();
+    return json(201, await chosen(env, { id: patient.id, standing }));
+  }
   await env.DB.prepare(
     `INSERT INTO plans (patient_id, preset, hint_delay_s, share_id, set_at, side, cue_mode, adaptive, bell_volume, feedback, check_next, follow) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT(patient_id) DO UPDATE SET preset = excluded.preset, hint_delay_s = excluded.hint_delay_s,
@@ -550,23 +600,41 @@ async function postDoctorPlan(req: Request, env: Env): Promise<Response> {
   )
     .bind(patient.id, c.preset, c.hintDelayS, share.id, now, c.side, c.cueMode, c.adaptiveDelay ? 1 : 0, c.bellVolume, c.feedback, c.check ? 1 : 0, c.follow === undefined ? null : c.follow ? 1 : 0)
     .run();
-  return json(201, { plan: { ...c, setAt: new Date(now).toISOString() } });
+  return json(201, await chosen(env, patient));
 }
 
+/** Takes one of the two back: the one that stands, or the one for their next round. A page from before there were two doesn't say
+ *  which. It means the one it shows, and that's the one that comes next. */
 async function deleteDoctorPlan(req: Request, env: Env): Promise<Response> {
+  const { patient } = await doctor(req, env), { stands } = req.headers.get("content-type") ? await readJson(req) : {};
+  if (stands !== undefined && typeof stands !== "boolean") throw new HttpError(400, "bad_stands", "stands must be true or false.");
+  const every = env.DB.prepare("UPDATE patients SET standing = NULL WHERE id = ?1 AND (?2 OR NOT EXISTS (SELECT 1 FROM plans WHERE patient_id = ?1 AND used_by IS NULL))").bind(patient.id, stands ? 1 : 0), next = env.DB.prepare("DELETE FROM plans WHERE patient_id = ?").bind(patient.id);
+  const left = (await env.DB.batch<{ standing: string | null }>([...(stands === false ? [] : [every]), ...(stands ? [] : [next]), env.DB.prepare("SELECT standing FROM patients WHERE id = ?").bind(patient.id)])).pop()!.results[0];
+  return json(200, await chosen(env, { id: patient.id, standing: left?.standing ?? null }));
+}
+
+/** How much to practise: about so many minutes, on so many days a week. */
+async function putAmount(req: Request, env: Env): Promise<Response> {
+  const { share, patient } = await doctor(req, env);
+  await enforce(env.NOTE_LIMIT, `amount:${share.id}`);
+  const amount = JSON.stringify({ ...cleanAmount(await readJson(req)), setAt: new Date().toISOString(), by: share.id });
+  await env.DB.prepare("UPDATE patients SET amount = ? WHERE id = ?").bind(amount, patient.id).run();
+  return json(200, { amount: amountOf({ ...patient, amount }) });
+}
+/** Purna's own suggestion again. */
+async function deleteAmount(req: Request, env: Env): Promise<Response> {
   const { patient } = await doctor(req, env);
-  await env.DB.prepare("DELETE FROM plans WHERE patient_id = ?").bind(patient.id).run();
+  await env.DB.prepare("UPDATE patients SET amount = NULL WHERE id = ?").bind(patient.id).run();
   return json(204, null);
 }
 
-/** For the glasses' setup panel: the therapist's plan for this device's patient, if one is waiting. The Lens asks from Lens
+/** For the glasses' setup panel: what the therapist chose for whoever these glasses belong to. The Lens asks from Lens
  *  Studio's own InternetModule, which isn't a browser, so no website needs to be let in. */
 async function getDeviceNext(deviceId: string, env: Env): Promise<Response> {
   if (!validDeviceId(deviceId)) throw new HttpError(400, "bad_device", "deviceId must be 32 hex characters.");
   await enforce(env.SESSION_LIMIT, `next:${deviceId}`);             // its own count: asking can't use up the uploads
-  const d = await env.DB.prepare("SELECT patient_id FROM devices WHERE device_id = ?").bind(deviceId).first<{ patient_id: string | null }>();
-  const plan = d && d.patient_id ? await activePlan(env, d.patient_id) : null;
-  return json(200, { plan });
+  const p = await env.DB.prepare("SELECT p.id, p.standing FROM devices d JOIN patients p ON p.id = d.patient_id WHERE d.device_id = ?").bind(deviceId).first<Pick<PatientRow, "id" | "standing">>();
+  return json(200, p ? await chosen(env, p) : { plan: null, standing: null });
 }
 
 // ---------- "tell me when it's ready" ----------
@@ -721,6 +789,8 @@ export async function handleApi(req: Request, env: Env): Promise<Response> {
     if (mm && m === "DELETE") return await deleteDoctorNote(req, mm[1], env);
     if (path === "/api/v1/doctor/plan" && m === "POST") return await postDoctorPlan(req, env);
     if (path === "/api/v1/doctor/plan" && m === "DELETE") return await deleteDoctorPlan(req, env);
+    if (path === "/api/v1/doctor/amount" && m === "PUT") return await putAmount(req, env);
+    if (path === "/api/v1/doctor/amount" && m === "DELETE") return await deleteAmount(req, env);
 
     throw new HttpError(404, "no_route", "Not found.");
   } catch (e) {
