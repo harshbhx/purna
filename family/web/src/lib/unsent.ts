@@ -87,6 +87,9 @@ export const letGo = (sessions: SessionJson[]) => { write(readUnsent().filter((u
 /** Where a round is now: still waiting here, refused for good, or gone to its page. */
 export const whereIs = (sessionId: string): "here" | "refused" | "sent" => (readUnsent().some((u) => u.session.sessionId === sessionId) ? "here" : refused.has(sessionId) ? "refused" : "sent");
 
+/** The server didn't know the key of its page: it stays here until somebody forgets that page. */
+export const isShut = (sessionId: string): boolean => refused.has(sessionId) && whereIs(sessionId) === "here";
+
 /** Sends what's waiting, oldest first, and stops at the first one that can't go yet. */
 let going: Promise<void> | null = null;
 export const sendUnsent = (): Promise<void> => (going ??= run().finally(() => { going = null; }));

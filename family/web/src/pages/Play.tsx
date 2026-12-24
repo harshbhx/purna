@@ -158,7 +158,8 @@ export function Play() {
   // Rounds that this tab still has and no page: after a reload, or Back from the flower, they can be seen and saved from here.
   const waits = useMemo(() => (stage === "intro" ? unsaved(!!family.page) : []), [stage, family.page]);
   /** Rounds follow each other: one question between two of them. Not after a check, or with Feel neglect on: those are for looking at. */
-  const flows = sitting && !checking && set.neglect === "off";
+  // Nor in a browser that keeps nothing: there each one is gone unless it's asked about right away.
+  const flows = sitting && !checking && set.neglect === "off" && (!session || readPlayed().some((s) => s.sessionId === session.sessionId));
   // There's room for another one today. After ten minutes the page suggests a rest first, also where a therapist has set more than that.
   const goesOn = stage === "feel" && flows && stillToGo(family.page?.sessions, amountFor(family.page).minutes) && readActive() - rested.current < BREAK_AFTER_S;
   // The side is asked every time, next to Start, because a wrong one does harm. What to do if nobody knows is only for a device where
@@ -830,7 +831,7 @@ export function Play() {
             )} />
         )}
       </main>
-      <SettingsSheet open={sheet} onOpenChange={setSheet} value={kept} onChange={change} chosen={!!waiting} live={live} onCheck={startCheck} checked={checked} onFixed={checking ? undefined : () => { setSheet(false); setPicked("check"); }} />
+      <SettingsSheet open={sheet} onOpenChange={setSheet} value={kept} onChange={change} chosen={waiting?.stands ? "every" : !!waiting} live={live} onCheck={startCheck} checked={checked} onFixed={checking ? undefined : () => { setSheet(false); setPicked("check"); }} />
     </div>
     </LangContext.Provider>
   );
