@@ -264,6 +264,10 @@ export const play: PlayText = {
     lost: "Aucun visage en vue. Asseyez-vous face à l’écran, ou utilisez les flèches.",
     denied: "La caméra est bloquée pour cette page. Autorisez-la dans la barre d’adresse du navigateur, ou utilisez les flèches.",
     missing: "Il n’y a pas de caméra ici. Les flèches marchent tout aussi bien.", failed: "La caméra n’a pas démarré. Les flèches marchent tout aussi bien.",
+    dark: "Avec cette lumière, la caméra ne voit pas votre visage. Asseyez-vous face à la lampe ou à la fenêtre, ou utilisez les flèches.",
+    asked: "La caméra a besoin de votre accord. Réactivez-la et appuyez sur Autoriser, ou utilisez les flèches.",
+    busy: "Une autre application utilise la caméra. Fermez-la, puis réactivez ceci, ou utilisez les flèches.",
+    inside: "La caméra ne marche pas dans cette application. Ouvrez cette page dans Chrome ou Safari, ou utilisez les flèches.",
     first: "Allumez toutes les lampes entières. Tournez la tête pour regarder autour.", firstOther: "Touchez tout ce qui est entier. Tournez la tête pour regarder autour.",
   },
   follow: {

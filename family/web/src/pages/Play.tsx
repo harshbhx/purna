@@ -221,11 +221,15 @@ export function Play() {
   const turn = (dx: number) => { touchedAt.current = now(); setTurned(true); slide(dx); };
 
   const firstWords = checking ? t.check.first : head.on && head.state !== "lost" ? (lamps ? t.head.first : t.head.firstOther) : lamps ? t.first : t.firstOther;
-  // If the camera loses them during a round, the words say so, and stop saying it once they're back.
+  // If the camera loses them during a round, or doesn't start for it, the words say so and what to do. Not for long, because they'd cover
+  // what stands at the far edge, and not once they're back.
   useEffect(() => {
     if (!playing) return;
-    if (head.state === "lost") { setSays((s) => (!s || isFirst(s) ? t.head.lost : s)); aloud(t.head.lost); }
-    else setSays((s) => (s === t.head.lost ? "" : s));
+    const { state } = head, bad = state === "off" || state === "starting" || state === "finding" || state === "on" ? "" : t.head[state], ours = (s: string) => [t.head.lost, t.head.dark].includes(s) || (!!bad && s === bad);
+    if (!bad) { setSays((s) => (ours(s) ? "" : s)); return; }
+    setSays((s) => (!s || isFirst(s) || ours(s) ? bad : s));
+    aloud(bad);
+    later(8000, () => setSays((s) => (s === bad ? "" : s)));
   }, [head.state, playing]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function clear(next: Item[], stage: Stage) {
@@ -712,11 +716,11 @@ export function Play() {
 
         {/* On a wide screen the words stand beside the lamps, one under the other. On a phone the first screen is what has to be read
             before a round, over the lamps themselves, and whose practice it is, where this device knows; what's on the table shows its
-            edge under that, and the bell, turning with the head and watching along come after it. Which ones to leave is for the lesson to teach. Start is as wide as a phone, so that
+            edge under that, and the bell and watching along come after it. Which ones to leave is for the lesson to teach. Start is as wide as a phone, so that
             its word is in the middle, and pressing a lamp starts too. */}
         {stage === "intro" && (
           <>
-            <div className="portrait:[grid-area:1/1] portrait:min-h-[calc(100dvh-14px)] landscape:contents">
+            <div className="portrait:[grid-area:1/1] portrait:flex portrait:min-h-[calc(100dvh-14px)] portrait:flex-col landscape:contents">
               <div className="relative landscape:contents">
                 <div className="play-shade absolute inset-x-0 top-0 -bottom-16 landscape:bottom-0" aria-hidden="true" />
                 <div id="play-intro" className="wrap relative pt-20 pb-1 sm:pt-28 sm:pb-6 landscape:pt-24 landscape:pb-0 sideways:pt-[72px]">
@@ -754,11 +758,16 @@ export function Play() {
                   </div>
                 </div>
               </div>
+              {/* On a phone it stands at the foot of the first screen, under the lamps, so that they're seen to follow. */}
+              {head.can && !drawing && (
+                <div className="play-foot relative portrait:mt-auto portrait:pt-14 portrait:pb-5">
+                  <div className="wrap"><HeadSwitch t={t.head} state={head.state} on={head.on} onSet={head.set} turn={cx / REACH} className="landscape:mt-4" /></div>
+                </div>
+              )}
             </div>
             {!checking && <TableDock title={t.onTable} value={set.theme} onChange={(theme) => change({ theme })} className="z-10 mx-auto mb-5 w-max landscape:absolute landscape:right-[4vw] landscape:bottom-7 landscape:mb-0 sideways:static sideways:ml-2 md:sideways:ml-8 portrait:relative portrait:[grid-area:2/1] portrait:max-w-[calc(100vw-24px)]" />}
             <div className="wrap relative portrait:[grid-area:3/1] portrait:pt-2 portrait:pb-10 landscape:pb-10">
               {!checking && set.cueMode !== "light" && <p className="m-0 mt-2 flex gap-2.5 text-[16px] leading-normal text-night-muted landscape:max-w-[min(33rem,46vw)]"><Bell className="mt-0.5 size-5 shrink-0" aria-hidden="true" />{t.sound(set.side)}</p>}
-              {head.can && !drawing && <HeadSwitch t={t.head} state={head.state} on={head.on} onSet={head.set} />}
               <ShareAlong own={along} lang={lang} open={card} onOpen={setCard} className="mt-6" />
             </div>
           </>
@@ -810,7 +819,7 @@ export function Play() {
                   <Button id="play-finish" size="xl" variant="night" onClick={finish}>{t.finish}</Button>
                 </div>
                 <AloudSwitch t={t} on={set.aloud} onSet={(on) => { change({ aloud: on }); if (on) voice().say(t.pausedB); else voice().hush(); }} />
-                {head.can && !drawing && <HeadSwitch t={t.head} state={head.state} on={head.on} onSet={head.set} />}
+                {head.can && !drawing && <HeadSwitch t={t.head} state={head.state} on={head.on} onSet={head.set} turn={cx / REACH} className="mt-6 text-left" />}
                 {along.watching > 0 && <p id="along-paused" className="m-0 flex flex-wrap items-center justify-center gap-x-4 text-[18px]" role="status">{w.watching(along.watching)}<Button variant="ghost" size="lg" onClick={() => along.close()}><EyeOff />{w.stop}</Button></p>}
               </Over>
             )}

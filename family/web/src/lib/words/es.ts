@@ -260,6 +260,10 @@ export const play: PlayText = {
     lost: "No se ve ninguna cara. Siéntate frente a la pantalla, o usa las flechas.",
     denied: "La cámara está bloqueada en esta página. Permítela en la barra de direcciones del navegador, o usa las flechas.",
     missing: "Aquí no hay ninguna cámara. Con las flechas funciona igual de bien.", failed: "La cámara no se encendió. Con las flechas funciona igual de bien.",
+    dark: "Con esta luz la cámara no te ve la cara. Siéntate de cara a la lámpara o a la ventana, o usa las flechas.",
+    asked: "La cámara necesita tu permiso. Actívalo otra vez y pulsa Permitir, o usa las flechas.",
+    busy: "Otra aplicación está usando la cámara. Ciérrala y actívalo otra vez, o usa las flechas.",
+    inside: "La cámara no funciona dentro de esta aplicación. Abre esta página en Chrome o Safari, o usa las flechas.",
     first: "Enciende todas las lámparas enteras. Gira la cabeza para mirar alrededor.", firstOther: "Toca todas las enteras. Gira la cabeza para mirar alrededor.",
   },
   follow: {
