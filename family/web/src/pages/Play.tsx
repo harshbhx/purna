@@ -259,7 +259,6 @@ export function Play() {
     t0.current = performance.now();
     engine.current = null;
     clear(lesson(set.side), "practice");
-    unsteady();
     setSays(t.ask);
     aloud(t.ask);
   }
@@ -516,6 +515,7 @@ export function Play() {
     const k = ev.key, done = () => ev.preventDefault();
     if (k === "p" || k === "P" || k === "Escape") { togglePause(); done(); return; }
     if (paused || over) return;
+    if (/^Arrow/.test(k)) setSteady(true);                                                             // whoever looks round first means what they press next
     if ((ev.repeat || !steady) && (k === "Enter" || k === " ")) { done(); return; }                    // held down since the button before, or pressed twice by a hand that shakes
     if (/^(Arrow|Enter$| $)/.test(k)) setByKeys(true);
     if (stage === "task" && phase === "bisect") {
