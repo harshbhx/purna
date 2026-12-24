@@ -9,6 +9,10 @@
 export type PlayedOn = "glasses" | "headset" | "browser";
 export const playedWith = (version: string): PlayedOn => (version.endsWith("-webxr") ? "headset" : /-web(-head)?$/.test(version) ? "browser" : "glasses");
 
+/** Nobody played before this (ms): the first round there ever was is from November 2026. One that says it's older comes from a tablet whose
+ *  clock had begun again, at 1970 or at the year it was made, because its battery had run empty. */
+export const FIRST_ROUNDS = Date.UTC(2026, 10, 1);
+
 /** What a page lists by itself, the newest of each: this many rounds and notes, and what was noticed in this many days. The
  *  download has all of it (GET /me/all). A page that's only on one device lists the same (web/src/lib/on-device.ts). */
 export const LISTED = { rounds: 200, notes: 100, days: 90 } as const;

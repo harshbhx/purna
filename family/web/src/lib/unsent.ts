@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { api, ApiError, getKey, setKey } from "./api";
 import { heldInvite, holdInvite } from "./invite";
 import type { SessionJson } from "./types";
+import { FIRST_ROUNDS } from "../../../src/lib/round";
 
 const KEY = "purna.unsent", TOLD = "purna:unsent";
 /** Enough for a month without the internet, and small enough for a phone's storage. */
@@ -99,7 +100,9 @@ async function run(): Promise<void> {
     const u = readUnsent().find((x) => !left.has(x.session.sessionId) && !held.has(x.session.sessionId));
     if (!u) return;
     const id = u.session.sessionId;
-    if (Date.now() - Date.parse(u.session.startedAt) > OLD) { write(readUnsent().filter((x) => x.session.sessionId !== id)); continue; }
+    // One from before there was a Purna isn't old: its device's clock was wrong when it was played, and may have been set right since.
+    const at = Date.parse(u.session.startedAt);
+    if (at > FIRST_ROUNDS && Date.now() - at > OLD) { write(readUnsent().filter((x) => x.session.sessionId !== id)); continue; }
     const gone = () => write(readUnsent().filter((x) => x.session.sessionId !== id));
     try {
       if (u.auth) await addRound(u.session, u.auth);
