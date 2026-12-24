@@ -45,11 +45,11 @@ What about a bright strip on the frame? People suggest it, so we looked. In the 
 ![A wheelchair seen from above, with four places on its left side numbered: the hand near the wheel, the brake, the foot, and the door frame ahead.](figure:wheelchair "Four places to look at on the side he misses, before you push.")
 
 1. **The hand.** It can [hang into the spokes](https://strokengine.ca/en/?p=3486) without his knowing. Lay it in his lap, and ask the therapist about an arm support.
-2. **The brake.** [Both brakes on](https://www.berkshirehealthcare.nhs.uk/media/109515188/bh610-v11-jan23-using-wheelchairs-assisting-wchair-users-digital.pdf), every time, before he gets in or out. The one on the side he misses is the one he'll forget.
+2. **The brake.** [Both brakes on](https://www.worcsacute.nhs.uk/leaflets/getting-about-with-your-wheelchair/), every time, before he gets in or out. The one on the side he misses is the one he'll forget.
 3. **The foot.** On the footplate, heel back, before the chair rolls. Sleeves, scarves and blankets stay clear of the wheels.
 4. **The frame.** Tell him before you move, then go through straight and slowly.
 
-If he wheels himself, ask the therapist to watch him do it at home, through your own doors. And a powered chair isn't out of the question for ever: [two men with neglect](https://nrl.northumbria.ac.uk/id/eprint/1159) learned to drive one indoors, with practice, in a small British study.
+If he wheels himself, ask the therapist to watch him do it at home, through your own doors. And a powered chair isn't out of the question for ever: [two men with neglect](https://uhra.herts.ac.uk/id/eprint/22536/) learned to drive one indoors, with practice, in a small British study.
 
 ## What isn't safe alone yet
 
@@ -75,6 +75,6 @@ If he wheels himself, ask the therapist to watch him do it at home, through your
 - [Turton and others, 2009](https://research-information.bris.ac.uk/en/publications/walking-and-wheelchair-navigation-in-patients-with-left-visual-ne/). Drifting in a corridor, on foot and in a powered chair.
 - [Aravind and Lamontagne, 2014](https://link.springer.com/doi/10.1186/1743-0003-11-38). Things that come towards you.
 - [Chen and others, 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4519421). Falls in hospital.
-- [Dawson and Thornton, 2003](https://nrl.northumbria.ac.uk/id/eprint/1159). Two men, and a powered wheelchair.
-- [Berkshire Healthcare, NHS](https://www.berkshirehealthcare.nhs.uk/media/109515188/bh610-v11-jan23-using-wheelchairs-assisting-wchair-users-digital.pdf). Pushing a wheelchair safely. [StrokEngine](https://strokengine.ca/en/?p=3486). The hand and the spokes.
+- [Dawson and Thornton, 2003](https://uhra.herts.ac.uk/id/eprint/22536/). Two men, and a powered wheelchair. The paper itself isn't free to read.
+- [Worcestershire Acute Hospitals, NHS](https://www.worcsacute.nhs.uk/leaflets/getting-about-with-your-wheelchair/). The brakes, getting in and out. [StrokEngine](https://strokengine.ca/en/?p=3486). The hand and the spokes.
 - What to do at a door is our own plain advice.
