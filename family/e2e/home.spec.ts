@@ -269,7 +269,9 @@ test("on a phone the header folds into a menu", async ({ page, isMobile }) => {
 test("shares with a preview card and installs like an app: every file the page points to exists", async ({ page, request }) => {
   await page.goto("/");
   const meta = (sel: string) => page.locator(sel).getAttribute("content");
-  expect(await meta('meta[property="og:title"]')).toContain("Purna");
+  // A chat shows the name of the site by itself, so the title says what's there.
+  expect(await meta('meta[property="og:site_name"]')).toBe("Purna");
+  expect(await meta('meta[property="og:title"]')).toBe("Practice for the side they miss after a stroke");
   expect(await meta('meta[name="twitter:card"]')).toBe("summary_large_image");
   const og = new URL((await meta('meta[property="og:image"]'))!);
   const img = await request.get(og.pathname);
@@ -284,11 +286,14 @@ test("shares with a preview card and installs like an app: every file the page p
   expect((await request.get((await page.locator('link[rel="apple-touch-icon"]').getAttribute("href"))!)).status()).toBe(200);
 });
 
-test("the therapist and join pages stay out of search results and don't advertise themselves", async ({ page }) => {
-  for (const path of ["/doctor", "/join"]) {
+test("the therapist and join pages stay out of search results, and in a chat say what they are but not their address", async ({ page }) => {
+  for (const [path, says] of [["/doctor", "A family has shared their rounds with you"], ["/join", "You’re invited to a family’s page"]]) {
     await page.goto(path);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
-    await expect(page.locator('meta[property="og:image"]')).toHaveCount(0);
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", says);
+    // The key stands in the address, so nobody is given a tidier one to share instead.
+    await expect(page.locator('meta[property="og:url"]')).toHaveCount(0);
+    await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
   }
 });
 
