@@ -27,10 +27,11 @@ export class Phone {
     const file = join(RT, `session-${this.udid}`);
     if (existsSync(file)) { this.id = readFileSync(file, "utf8").trim(); try { await this.s("GET", "/window/rect", undefined, 20_000); await this.s("POST", "/context", { name: "NATIVE_APP" }); return this; } catch (e) { say("a new session:", String(e).slice(0, 160)); } }
     const caps = {
-      platformName: "iOS", "appium:automationName": "XCUITest", "appium:udid": this.udid, "appium:usePreinstalledWDA": true, "appium:prebuiltWDAPath": join(RT, "wda", "WebDriverAgentRunner-Runner.app"), "appium:wdaLaunchTimeout": 240_000, "appium:wdaConnectionTimeout": 240_000,
+      platformName: "iOS", "appium:automationName": "XCUITest", "appium:udid": this.udid, "appium:webDriverAgentUrl": "http://127.0.0.1:8100",
       "appium:noReset": true, "appium:autoLaunch": false, "appium:newCommandTimeout": 0, "appium:waitForIdleTimeout": 0,
       "appium:webviewConnectTimeout": 40_000, "appium:additionalWebviewBundleIds": ["*"], "appium:includeSafariInWebviews": true, "appium:webkitResponseTimeout": 40_000, "appium:shouldTerminateApp": false, "appium:isInspectable": true, "appium:skipLogCapture": true, ...more,
     };
+    await this.wake();
     // Not with fetch: Node gives up after five minutes without a word, and the first start may take longer.
     let v = {};
     for (let i = 0; i < 3 && !v.sessionId; i++) { try { v = JSON.parse(execFileSync("curl", ["-s", "-m", "900", "-H", "content-type: application/json", "-d", "@-", APPIUM + "/session"], { input: JSON.stringify({ capabilities: { alwaysMatch: caps, firstMatch: [{}] } }), encoding: "utf8", maxBuffer: 1 << 26 })).value; } catch (e) { say("no session:", String(e).slice(0, 200)); } if (!v.sessionId) say("no session yet:", JSON.stringify(v).slice(0, 300)); }
@@ -38,6 +39,15 @@ export class Phone {
     this.id = v.sessionId; writeFileSync(file, this.id);
     await this.s("POST", "/appium/settings", { settings: { pageSourceExcludedAttributes: "visible,accessible,index,placeholderValue", snapshotMaxDepth: 62, animationCoolOffTimeout: 0, waitForIdleTimeout: 0, useFirstMatch: true } }).catch((e) => say("settings:", String(e).slice(0, 200)));
     return this;
+  }
+  /** The finger's own app on the phone, started by hand: Appium's way of starting it takes five minutes on a machine this small. */
+  async wake() {
+    const ready = async () => { try { return (await (await fetch("http://127.0.0.1:8100/status", { signal: AbortSignal.timeout(4000) })).json()).value?.ready; } catch { return false; } };
+    if (await ready()) return;
+    const id = "com.facebook.WebDriverAgentRunner.xctrunner";
+    try { simctl("get_app_container", this.udid, id); } catch { say("installing the finger"); simctl("install", this.udid, join(RT, "wda", "WebDriverAgentRunner-Runner.app")); }
+    for (let i = 0; i < 3; i++) { say("waking the finger"); try { simctl("launch", "--terminate-running-process", this.udid, id); } catch (e) { say(String(e.stderr || e).slice(0, 200)); } for (let k = 0; k < 25; k++) { if (await ready()) { say("it's awake"); return; } await wait(2000); } }
+    throw new Error("the finger doesn't wake");
   }
   mobile(name, args = {}, ms) { return this.s("POST", "/execute/sync", { script: `mobile: ${name}`, args: [args] }, ms); }
   open(url) { this.off = null; this.last = null; simctl("openurl", this.udid, url); }
