@@ -1,6 +1,6 @@
 // The help centre (/docs) and the guides (/guides) in a real browser: every page opens by itself, old addresses still work,
 // the search, the menus, print, and the words that are there without JavaScript.
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 import { watchConsole } from "./helpers";
 
 const HELP = ["overview", "safety", "carers", "trouble", "report", "clinicians", "therapists", "measures", "glossary", "privacy", "security", "terms", "accessibility", "evidence", "research", "results", "architecture", "setup", "headsets"];

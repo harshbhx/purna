@@ -3,11 +3,12 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it, vi } from "vitest";
-import { draw, drawReading } from "@/prerender";
+import { draw, drawLate, drawReading } from "@/prerender";
 import { addresses, answer, headFor } from "../scripts/guides";
 import { library } from "../scripts/markdown";
 import { PAGES } from "../scripts/pages";
 import { headOf } from "../scripts/head";
+import { looksFirst } from "../scripts/site";
 
 // Radix would run its layout effects here, because the tests have a document. A real build has none.
 const loud = vi.spyOn(console, "error").mockImplementation((...x) => { if (!String(x[0]).includes("useLayoutEffect does nothing on the server")) process.stderr.write(`${x.join(" ")}\n`); });
@@ -50,6 +51,14 @@ describe("what a search engine reads", () => {
   });
 });
 
+describe("a page that only comes alive where it runs", () => {
+  it("says in every language what's going on when its scripts don't come", () => {
+    const late = dom(drawLate()).querySelector("template")!.content;
+    expect([...late.querySelectorAll("[lang]")].map((x) => x.getAttribute("lang")).sort()).toEqual(["en", "es", "fr", "gu", "hi", "pt"]);
+    for (const x of late.querySelectorAll("[lang]")) { expect(x.querySelector("h1")!.textContent).toBeTruthy(); expect(x.querySelector("[data-again]")!.getAttribute("data-again")).toBeTruthy(); expect(x.querySelector("a")!.getAttribute("href")).toBe("/"); }
+  });
+});
+
 describe("the page itself", () => {
   it("puts the emergency line on top of every help page written for families", () => {
     for (const p of pages.filter((x) => x.shelf === "docs")) {
@@ -70,4 +79,12 @@ describe("the page itself", () => {
       if (id && drawn.has(target)) expect(!!drawn.get(target)!.getElementById(id), `${path} → ${href}`).toBe(true);
     }
   });
+});
+
+it("asks for its styles before its scripts, whatever the order it was built in", () => {
+  const css = '    <link rel="stylesheet" crossorigin href="/assets/styles-1.css">\n', js = '    <script type="module" crossorigin src="/assets/play-1.js"></script>\n    <link rel="modulepreload" crossorigin href="/assets/react-1.js">\n';
+  const page = (inside: string) => `<head>\n    <script src="/theme.js"></script>\n${inside}  </head>\n<body></body>`;
+  expect(looksFirst(page(js + css))).toBe(page(css + js));
+  expect(looksFirst(page(js + css + css.replace("-1", "-2")))).toBe(page(css + css.replace("-1", "-2") + js));
+  expect([looksFirst(page(css)), looksFirst(page(css + js)), looksFirst(page(""))]).toEqual([page(css), page(css + js), page("")]);
 });

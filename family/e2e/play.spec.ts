@@ -1,7 +1,7 @@
 // /play: a round in the browser on the real engine, from the first three lamps to Save; the therapist's next-session plan;
 // and the theme switch.
-import { expect, test, type Page } from "@playwright/test";
-import { familyTab, finishRound, keepSettings, openSettings, pairFamily, therapistLink, watchConsole } from "./helpers";
+import { expect, test, type Page } from "./test";
+import { dark, darkInView, familyTab, finishRound, keepSettings, lightSome, openSettings, pairFamily, therapistLink, watchConsole } from "./helpers";
 
 type Saved = { settings: Record<string, unknown>; comfort?: string; soundCheck?: unknown; cues: { waits: number[] }; rest: { pauses: number }; bisection: { lines: { mark: number | null }[]; meanDevPct: number; corrections: number } };
 const played = (page: Page) => page.evaluate(() => JSON.parse(sessionStorage.getItem("purna.played") || "[]") as Saved[]);
@@ -13,8 +13,6 @@ function watchApi(page: Page): string[] {
 }
 const table = (page: Page) => page.locator("#play-table");
 const says = (page: Page) => page.locator("#play-says");
-/** Whole lamps on the flat drawing that are in view and still dark. */
-const dark = (page: Page) => table(page).locator('[role=button][tabindex="0"][aria-label="Whole"]');
 async function lightAllInView(page: Page) {
   while ((await dark(page).count()) > 0) { await dark(page).first().focus(); await page.keyboard.press("Enter"); }
 }
@@ -48,11 +46,7 @@ test("a first round: learn the rule on three lamps, search the live table, say h
   await expect(table(page)).toHaveAttribute("data-items", "16");
   await expect.poll(said).toContain("Light every whole lamp. Drag to look around.");
   await expect(page.locator("main")).not.toContainText(/\d/);
-  for (let i = 0; i < 20 && Number(await table(page).getAttribute("data-lit")) < 2; i++) {
-    await page.keyboard.press("ArrowDown");
-    await page.keyboard.press("Enter");
-  }
-  expect(Number(await table(page).getAttribute("data-lit"))).toBeGreaterThan(1);
+  await lightSome(page, 2);
   await page.getByRole("button", { name: "Look left" }).click();
   await expect(table(page)).toHaveAttribute("data-yaw", /^[1-9]/);
 
@@ -448,7 +442,7 @@ test("look to light: resting the pointer on a whole one lights it without a tap"
   await keepSettings(page, { view: "drawing", dwell: true });
   await page.goto("/play");
   await page.getByRole("button", { name: "Start" }).click();
-  const box = (await dark(page).first().boundingBox())!;
+  const box = (await (await darkInView(page)).boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await expect(table(page)).toHaveAttribute("data-lit", "1", { timeout: 6_000 });
   await finishRound(page);

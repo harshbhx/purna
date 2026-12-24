@@ -24,6 +24,8 @@ export function useSounds() {
   const play = useCallback((name: SoundName, pan: number, gain = 1) => {
     const c = ctx.current, b = buffers.current[name];
     if (!c || !b) return;
+    // An iPhone may keep it silent until a touch asks: after a call, or when Start was pressed before the page was awake (public/theme.js).
+    if (c.state !== "running") void c.resume?.().catch(() => { /* the next touch */ });
     const src = c.createBufferSource(), p = c.createStereoPanner(), g = c.createGain();
     src.buffer = b;
     p.pan.value = Math.max(-1, Math.min(1, pan));

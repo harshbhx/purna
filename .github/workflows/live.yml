@@ -15,6 +15,12 @@ on:
 permissions:
   contents: read
 
+# Every push starts a look of its own, so one that's overtaken by the next update stops: while an update goes round Cloudflare's
+# servers, a page can be missing a script for half a minute, and that isn't what anybody should be written to about.
+concurrency:
+  group: live
+  cancel-in-progress: true
+
 jobs:
   live:
     name: Check purna.byharsh.cv
@@ -62,9 +68,13 @@ jobs:
           done
       - name: Nobody else's script is on a page
         run: |
-          # Cloudflare can count visitors, or add other companies' tools, on every page of a domain. Purna promises none, at any address.
-          for a in $(grep -o 'pattern = "[^"]*"' family/wrangler.toml | cut -d'"' -f2); do for p in / /play /family /join /doctor; do
-            added=$(curl -sS -H 'accept: text/html' -A 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36' "https://$a$p" | grep -oE 'cloudflareinsights|cdn-cgi/(zaraz|rum)' | sort -u | tr '\n' ' ' || true)
+          # Cloudflare can count visitors, or add other companies' tools, on every page of a domain. Purna promises none, at any
+          # address. On the four pages with a key in their address, or somebody's rounds on them, it may add nothing at all
+          # ("no-transform" in public/_headers). On the others of purna.dualmindlab.tech it still adds its own look for robots, which
+          # our CSP keeps from running, so there only what counts visitors or brings in others is a fault.
+          for a in $(grep -o 'pattern = "[^"]*"' family/wrangler.toml | cut -d'"' -f2); do for p in / /play /family /join /doctor /along; do
+            case $p in /family|/join|/doctor|/along) any='cloudflareinsights|cdn-cgi/';; *) any='cloudflareinsights|cdn-cgi/(zaraz|rum)';; esac
+            added=$(curl -sS -H 'accept: text/html' -A 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36' "https://$a$p" | grep -oE "$any" | sort -u | tr '\n' ' ' || true)
             [ -z "$added" ] || { echo "::error::https://$a$p comes with $added. Switch it off for that address on Cloudflare"; exit 1; }
           done; done
       - name: Installers are served as plain text and match the repo

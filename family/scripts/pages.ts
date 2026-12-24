@@ -20,6 +20,8 @@ export interface Page {
   languages?: [lang: string, path: string][];
   /** Drawn ahead of time, so its words are in the HTML (web/src/prerender.tsx). */
   drawn?: boolean;
+  /** Its first screen is drawn ahead as well, as a picture of it: the page takes its place when it runs (public/theme.js). */
+  early?: boolean;
   /** Structured data for search engines. */
   data?: object[];
   /** For a guide: the days it was first written and last checked. */
@@ -85,7 +87,7 @@ export const PAGES: Page[] = [
     ],
   },
   { file: "testers.html", path: "/testers", title: "Try Purna with someone over sixty: two pages to print", drawn: true, card: "testers", cardAlt: "Purna. Twenty minutes, and a cup of tea. A cup of tea from above, with thirty dots round it.", share: ["Try Purna with someone over sixty", "Two pages to print: what to say, what to ask for, what to write down."], description: "Twenty minutes, a cup of tea, and nobody helps. What to say, six things to ask for, and a sheet for what you see. No names, nothing filmed. Free to print.", data: [crumbs("Try it with someone over sixty", "/testers")] },
-  { file: "play.html", path: "/play", title: "Start a round: visual scanning practice online, free | Purna", card: "play", cardAlt: "Clay lamps on a dark table. Some are lit, two are broken.", share: ["Try a round together", "A couple of minutes, on any phone, tablet or laptop. Free, no account."], description: "Find the whole lamps and leave the broken ones, on both sides of the table. Practice for people who miss one side after a stroke. A couple of minutes, free, no account." },
+  { file: "play.html", path: "/play", title: "Start a round: visual scanning practice online, free | Purna", early: true, card: "play", cardAlt: "Clay lamps on a dark table. Some are lit, two are broken.", share: ["Try a round together", "A couple of minutes, on any phone, tablet or laptop. Free, no account."], description: "Find the whole lamps and leave the broken ones, on both sides of the table. Practice for people who miss one side after a stroke. A couple of minutes, free, no account." },
   { file: "family.html", path: "/family", title: "Your family’s page: Purna", share: ["One flower after every round, for the whole family", "Open your page, or see an example first."], card: "families", cardAlt: "Purna for families. They aren’t ignoring you.", description: "One flower and one plain sentence after every round, for the whole family. Open your page with the code from your headset, or see an example." },
   { file: "guides.html", path: "/guides", title: "Spatial neglect after a stroke: plain guides for families | Purna", share: ["Plain guides to neglect after a stroke", "Why half the plate is left, what helps at home, and what to ask."], drawn: true, card: "families", cardAlt: "Purna for families. They aren’t ignoring you.", description: "Why half the plate is left, how to help at home, what to ask the therapist. Short, plain answers about spatial neglect, each with its sources.", data: [ORG, crumbs("Guides", "/guides")] },
   { file: "docs.html", path: "/docs", title: "Help centre: safety, first steps, your data | Purna", drawn: true, card: "home", cardAlt: HOME_CARD, description: "Safety first, a page for families and one for therapists, what the numbers mean, and how your data is kept and deleted.", data: [crumbs("Help", "/docs")] },

@@ -1,6 +1,6 @@
 // The therapist's side of a family's link: how long it lasts, the list it joins, the search, the printed report, bad links,
 // and the example clinic.
-import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { expect, test, type APIRequestContext, type Page } from "./test";
 import { familyTab, pairFamily, therapistLink, watchConsole } from "./helpers";
 
 /** A family with nine rounds shares its page: the therapist's link. */
@@ -76,8 +76,10 @@ test("two families' links make a list, kept in this browser alone, and next week
   await page.getByLabel("What you call them").fill("Mrs C, bed 4");
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(list.getByRole("button", { name: /^Mrs C, bed 4/ })).toBeVisible();
-  const kept = await page.evaluate(() => localStorage.getItem("purna.clinic")!);
-  for (const gone of ["sessionId", "startedAt", "Hits", "coc"]) expect(kept).not.toContain(gone);
+  // By the names of what's kept. (In the keys themselves any three letters can come up.)
+  const names = new Set<string>();
+  JSON.parse(await page.evaluate(() => localStorage.getItem("purna.clinic")!), (name: string, v: unknown) => { names.add(name); return v; });
+  for (const gone of ["sessionId", "startedAt", "Hits", "coc"]) expect([...names].filter((n) => n.includes(gone))).toEqual([]);
 
   // A reload keeps the list; another link for Nana opens the same place on it, still under the therapist's name for her.
   await page.reload();

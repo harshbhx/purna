@@ -1,7 +1,7 @@
 // "Turn with your head" on /play, with Chrome's stand-in camera showing a made-up head that turns to its left and to its
 // right (scripts/make-head.mjs: nobody's photo). The real camera code, face tracker, security headers and table.
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./test";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";

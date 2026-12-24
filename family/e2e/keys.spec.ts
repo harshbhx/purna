@@ -1,6 +1,6 @@
 // A family's key lives in one browser and may be the only one there is. What a tapped link, a second tab and the Back button do to
 // it, in a real browser: the page tests stand in for all three.
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 import { familyTab, pairFamily, watchConsole } from "./helpers";
 
 test("a link never takes the page this device has", async ({ page, request }) => {
