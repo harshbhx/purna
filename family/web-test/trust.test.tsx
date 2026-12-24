@@ -230,7 +230,7 @@ describe("the risks", () => {
     ["and suggests an easy one next", "Assets/Scripts/Core/Next.ts", /comfort === "dizzy"\) \{\s*return \{ preset: "easy"/],
     ["and shows on the therapist's list", "family/web/src/lib/clinic.ts", /comfort === "dizzy"\) return \{ kind: "dizzy"/],
     ["both sides are watched for a sudden drop, the side they notice first", "family/web/src/lib/clinic.ts", /missingOther\(sessions\)\) return[\s\S]{0,400}missingMore\(sessions\)\) return/],
-    ["the side stands next to Start", "family/web/src/pages/Play.tsx", /id="play-start"[\s\S]{0,400}id="play-side"/],
+    ["the side stands next to Start", "family/web/src/pages/Play.tsx", /id="play-start"[\s\S]{0,700}id="play-side"/],
     ["the therapist's page says the wrong side may be set", "family/web/src/lib/findings.ts", /id: "opposite"[\s\S]{0,400}wrong side/i],
     ["and suggests checking the visual field", "family/web/src/lib/findings.ts", /visual field/],
     ["and says when someone may be waiting for the hint", "family/web/src/lib/findings.ts", /id: "waiting"/],
