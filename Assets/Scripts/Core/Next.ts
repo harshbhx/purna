@@ -177,13 +177,15 @@ export const UNWELL_MS = 24 * 3600 * 1000;
  * harder than what Purna would give by itself: no bigger table, no longer a wait for help, and no warm-up.
  */
 export function standingNow<P extends TherapistPlan>(plan: P, felt: { dizzy: boolean; unwell: boolean }, recentNewestFirst: SessionBrief[]): P | null {
-  if (felt.dizzy) return null;
-  if (!felt.unwell) return plan;
+  if (!felt.dizzy && !felt.unwell) return plan;
   let played = false;
   for (const b of recentNewestFirst) if (!b.check) played = true;
   const own = played ? suggestNext(recentNewestFirst) : { preset: "easy" as Preset, hintDelayS: 6 };
-  const preset = PRESET_CHOICES.indexOf(own.preset) < PRESET_CHOICES.indexOf(plan.preset) ? own.preset : plan.preset, hintDelayS = Math.min(own.hintDelayS, plan.hintDelayS);
-  if (preset === plan.preset && hintDelayS === plan.hintDelayS && !plan.follow) return plan;
+  const more = PRESET_CHOICES.indexOf(own.preset) - PRESET_CHOICES.indexOf(plan.preset);
+  // Put aside, Purna's own comes instead. But what they chose still says how hard a round may be at most.
+  if (felt.dizzy && more <= 0 && own.hintDelayS <= plan.hintDelayS) return null;
+  const preset = more < 0 ? own.preset : plan.preset, hintDelayS = Math.min(own.hintDelayS, plan.hintDelayS);
+  if (!felt.dizzy && preset === plan.preset && hintDelayS === plan.hintDelayS && !plan.follow) return plan;
   return { ...plan, preset, hintDelayS, eased: true, ...(plan.follow ? { follow: false } : {}) };
 }
 
