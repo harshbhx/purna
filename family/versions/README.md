@@ -7,7 +7,7 @@
 
 **Just look:** open the link. A bar on top takes you back to today's site. Both use the same server, so your family's rounds show up in either one.
 
-**Show a saved version to everyone, and go back:** open [Switch the live version](https://github.com/harshbhx/purna/actions/workflows/switch-version.yml), press *Run workflow*, pick `hackathon` or `today`, and press the green button. It changes one word in `versions/live` on `main`, and the site follows about two minutes later. Nothing is deleted either way. While a saved version is live, today's pages send people to it.
+**Show a saved version to everyone, and go back:** open [Switch the live version](https://github.com/harshbhx/purna/actions/workflows/switch-version.yml), press *Run workflow*, pick `hackathon` or `today`, and press the green button. It changes one word in `versions/live` on `main`, and stays on until the site has followed: about two minutes for a saved version, and about five for today's, whose tests run first. Nothing is deleted either way. While a saved version is live, today's pages send people to it.
 
 **Go back in the code:** `git switch --detach v3.0-hackathon`, and `git switch main` to return.
 
