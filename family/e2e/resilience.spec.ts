@@ -14,7 +14,9 @@ test("crawlers are kept out of private views, and the site asks for HTTPS", asyn
   const robots = await request.get("/robots.txt");
   expect(robots.status()).toBe(200);
   const text = await robots.text();
-  for (const line of ["Disallow: /api/", "Disallow: /doctor", "Disallow: /join"]) expect(text).toContain(line);
+  expect(text).toContain("Disallow: /api/");
+  // The private pages say "don't list me" themselves (home.spec.ts). A crawler that's kept out never reads that, and may list them by a link.
+  expect(text).not.toMatch(/Disallow: \/(doctor|join|family)/);
   expect((await request.get("/sitemap.xml")).status()).toBe(200);
   expect((await request.get("/")).headers()["strict-transport-security"]).toContain("max-age=31536000");
 });
