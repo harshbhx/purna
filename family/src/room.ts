@@ -2,7 +2,7 @@
 // the first one says and keeps none of it. What it does keep, for as long as it lasts, is the fingerprint of the key that
 // opened it and two times. One Durable Object for each room, found by its letters.
 import { DurableObject } from "cloudflare:workers";
-import { asked, CLOSED, keyOf, LENGTH, LETTERS, LOST_MS, mayFinish, OWN, ROOM_MS, said, WATCH, WATCHERS, type Bye, type Here, type RoomSays } from "../web/src/lib/along";
+import { asked, CLOSED, keyOf, LENGTH, LETTERS, LOST_MS, mayFinish, OWN, PING, PONG, ROOM_MS, said, WATCH, WATCHERS, type Bye, type Here, type RoomSays } from "../web/src/lib/along";
 import type { Env } from "./api";
 import { randomBytes, sha256 } from "./lib/crypto";
 
@@ -25,6 +25,12 @@ export class WatchRoom extends DurableObject<Env> {
   /** How many messages came down each line in the second that began at `at`. Forgotten when the room sleeps, and it only sleeps
    *  when nobody says anything. */
   private often = new Map<WebSocket, { at: number; n: number }>();
+
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env);
+    // "Are you still there?" is answered on every line without waking the room, and without a word reaching it.
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(PING, PONG));
+  }
 
   /** Opens it for whoever holds the key with this fingerprint. When it ends, or null if these letters are taken. */
   open(key: string): number | null {
