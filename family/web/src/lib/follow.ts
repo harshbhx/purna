@@ -136,6 +136,8 @@ export function followedLately(now = Date.now()): boolean { const at = Date.pars
 export const dizzySince = (when: string): boolean => (read().dizzy ?? "") > when;
 /** What a therapist's choice for a round makes of it: theirs if it says so, and otherwise as this device is set. It needs a side they named. */
 export const plannedFollow = (p: Plan, own: Follow): Follow => (p.follow === undefined ? own : p.follow && p.side && !dizzySince(p.setAt) ? p.side : "off");
+/** Somebody else's from here on: what's waiting would go into their record, and they'd never have had a warm-up of their own. */
+export function forgetFollowed(): void { try { localStorage.removeItem(KEY); } catch { /* storage is blocked: nothing was kept */ } }
 /** What came of it goes along with the next round that's kept, once. A round that isn't kept gives it back. */
 export function takeFollowed(): Followed | null { const { waiting, ...rest } = read(); if (waiting) write(rest); return waiting ?? null; }
 export function giveFollowedBack(r: Followed | null): void { if (r) write({ ...read(), waiting: r }); }

@@ -21,7 +21,7 @@ import { HERE, ownName } from "@/lib/own";
 import { callThem, canKeep, CLINIC_KEY, exampleToday, mark, mayReturn, readPeople, remember, savePeople, type ExampleClinic, type Person } from "@/lib/clinic";
 import { readPlayed } from "@/lib/session";
 import { nextOf } from "@/lib/standing";
-import type { Amount, DoctorData, Plan, Standing } from "@/lib/types";
+import type { Amount, DoctorData, Note, Plan, Standing } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 type Mode = "clinic" | "example" | "played" | "here";
@@ -51,6 +51,8 @@ function useWide(): boolean {
   useEffect(() => { const m = matchMedia(q), on = () => setWide(m.matches); on(); m.addEventListener?.("change", on); return () => m.removeEventListener?.("change", on); }, []);
   return wide;
 }
+
+const without = <T,>(x: Record<string, T>, id: string): Record<string, T> => { const { [id]: _, ...rest } = x; return rest; };
 
 /** The key of a family's link, taken out of the address so it never stays there. */
 const keyInAddress = () => (/^#(demo|played)/.test(location.hash) ? null : takeFragment("t"));
@@ -101,6 +103,7 @@ function Workspace({ link: key, setLink: setKey, route, setRoute }: { /** A link
 
   useEffect(() => setError(null), [route.who]);
 
+  const readHere = () => api<DoctorData>("/doctor", { auth: HERE }).then((d) => { setPeople([{ id: "here", token: HERE, name: d.patient.name, openedAt: "" }]); setData({ here: d }); }, (e: Error) => setError(e.message));
   // The example, and the rounds played in this tab.
   useEffect(() => {
     if (route.mode === "played") {
@@ -109,9 +112,8 @@ function Workspace({ link: key, setLink: setKey, route, setRoute }: { /** A link
       const who = newcomer(), theirs = who ? theirRounds(who) : [];
       setPeople([{ id: "you", token: "", name: theirs.length ? who!.name : YOU, openedAt: "" }]);
       setData({ you: theirs.length ? { ...d, sessions: theirs } : d });
-    } else if (route.mode === "here") {
-      api<DoctorData>("/doctor", { auth: HERE }).then((d) => { setPeople([{ id: "here", token: HERE, name: d.patient.name, openedAt: "" }]); setData({ here: d }); }, (e: Error) => setError(e.message));
-    } else if (route.mode === "example") {
+    } else if (route.mode === "here") void readHere();
+    else if (route.mode === "example") {
       fetch("/demo/clinic.json").then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json() as Promise<ExampleClinic>; }).then((c) => {
         const now = exampleToday(c).people;
         setPeople(now.map((p) => ({ id: p.id, token: "", name: p.name, expiresAt: p.expiresAt, openedAt: "" })));
@@ -149,10 +151,29 @@ function Workspace({ link: key, setLink: setKey, route, setRoute }: { /** A link
     return () => { mine = false; };
   }, [key, route.mode]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Looked at again after a while, it asks again, as the family's own page does. They may have practised since. And a family that has
+  // stopped its link takes the page with it, also from a tab that has been open since last week.
+  const [old, setOld] = useState<Record<string, true>>({});
+  useEffect(() => {
+    let last = Date.now();
+    const again = () => {
+      if (document.visibilityState !== "visible" || Date.now() - last < 60_000) return;
+      last = Date.now();
+      if (route.mode === "here") void readHere();
+      if (route.mode !== "clinic") return;
+      setOld(Object.fromEntries(latest.current.map((p) => [p.id, true])));
+      setAway({});
+      setOver({});
+    };
+    document.addEventListener("visibilitychange", again);
+    window.addEventListener("focus", again);
+    return () => { document.removeEventListener("visibilitychange", again); window.removeEventListener("focus", again); };
+  }, [route.mode]);
+
   // Everyone else on the list, a few at a time, the open one first: the flowers and signals need the rounds, and nothing keeps them.
   const asking = useRef(new Set<string>()), here = useRef(true), [answers, setAnswers] = useState(0);
   useEffect(() => { here.current = true; return () => { here.current = false; }; }, []);
-  const due = route.mode === "clinic" && !key ? [...people].sort((a, b) => Number(b.id === route.who) - Number(a.id === route.who)).filter((p) => (!p.stopped || mayReturn(p)) && !over[p.id] && !data[p.id] && !away[p.id]).map((p) => p.id).join(" ") : "";
+  const due = route.mode === "clinic" && !key ? [...people].sort((a, b) => Number(b.id === route.who) - Number(a.id === route.who)).filter((p) => (!p.stopped || mayReturn(p)) && !over[p.id] && (!data[p.id] || old[p.id]) && !away[p.id]).map((p) => p.id).join(" ") : "";
   useEffect(() => {
     for (const id of due ? due.split(" ") : []) {
       const p = latest.current.find((x) => x.id === id);
@@ -160,13 +181,13 @@ function Workspace({ link: key, setLink: setKey, route, setRoute }: { /** A link
       if (!p || asking.current.has(id)) continue;
       asking.current.add(id);
       // Only while they're still on the list with this link: a new one may have been opened meanwhile.
-      const then = (f: () => void) => { asking.current.delete(id); if (!here.current) return; setAnswers((n) => n + 1); if (latest.current.some((x) => x.id === id && x.token === p.token)) f(); };
+      const then = (f: () => void) => { asking.current.delete(id); if (!here.current) return; setAnswers((n) => n + 1); setOld((x) => without(x, id)); if (latest.current.some((x) => x.id === id && x.token === p.token)) f(); };
       api<DoctorData>("/doctor", { auth: p.token }).then((d) => then(() => {
         setData((x) => ({ ...x, [id]: d }));
         changeOne(id, { name: d.patient.name, expiresAt: d.expiresAt, stopped: undefined });
       }), (e: Error) => then(() => {
-        if (e instanceof ApiError && e.status === 410) { changeOne(id, { stopped: true }); setOver((x) => ({ ...x, [id]: true })); }
-        else setAway((x) => ({ ...x, [id]: e.message }));
+        if (e instanceof ApiError && e.status === 410) { changeOne(id, { stopped: true }); setOver((x) => ({ ...x, [id]: true })); setData((x) => without(x, id)); }
+        else setAway((x) => ({ ...x, [id]: e.message }));          // what's there already stays until it can be asked again
       }));
     }
   }, [due, answers]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -205,6 +226,9 @@ function Workspace({ link: key, setLink: setKey, route, setRoute }: { /** A link
     toTop();
   };
 
+  /** A note that was sent, and nobody knows whether it arrived. `had`: the notes there were before it. */
+  const unsure = useRef<{ id: string; text: string; had: string[] } | null>(null), notesOf = useRef(data);
+  notesOf.current = data;
   const actions = useMemo<PersonActions | null>(() => {
     if (!person) return null;
     const put = (change: (d: DoctorData) => DoctorData) => setData((x) => ({ ...x, [person.id]: change(x[person.id]) })), auth = person.token, real = route.mode === "clinic" || route.mode === "here";
@@ -222,13 +246,25 @@ function Workspace({ link: key, setLink: setKey, route, setRoute }: { /** A link
         put((d) => ({ ...d, amount }));
       },
       sendNote: async (text) => {
-        const at = new Date().toISOString();
-        if (!real) { put((d) => ({ ...d, notes: [{ id: `n${at}`, text, createdAt: at, mine: true }, ...d.notes] })); return; }
-        await api("/doctor/notes", { method: "POST", body: { text }, auth });
-        const { notes } = await api<DoctorData>("/doctor", { auth });
-        put((d) => ({ ...d, notes }));
+        const at = new Date().toISOString(), show = (n: Note) => put((d) => ({ ...d, notes: [n, ...d.notes] }));
+        if (!real) { show({ id: `n${at}`, text, createdAt: at, mine: true }); return; }
+        // The last one was sent, and no answer came. It may be there all the same, and then the family would read it twice.
+        if (unsure.current?.id === person.id) {
+          const { notes } = await api<DoctorData>("/doctor", { auth }), there = notes.some((n) => n.mine && !unsure.current!.had.includes(n.id)) && unsure.current.text === text;
+          put((d) => ({ ...d, notes }));
+          unsure.current = null;
+          if (there) return;
+        }
+        try {
+          const { id, createdAt } = await api<{ id: string; createdAt: string }>("/doctor/notes", { method: "POST", body: { text }, auth });
+          show({ id, text, createdAt, mine: true });
+        } catch (e) {
+          if (e instanceof ApiError && (e.status === 0 || e.status >= 500)) unsure.current = { id: person.id, text, had: (notesOf.current[person.id]?.notes ?? []).map((n) => n.id) };
+          throw e;
+        }
       },
-      takeBack: async (id) => { if (real) await api(`/doctor/notes/${id}`, { method: "DELETE", auth }); put((d) => ({ ...d, notes: d.notes.filter((n) => n.id !== id) })); },
+      // Not there any more: it was taken back already, and only that answer got lost.
+      takeBack: async (id) => { if (real) await api(`/doctor/notes/${id}`, { method: "DELETE", auth }).catch((e) => { if (!(e instanceof ApiError && e.status === 404)) throw e; }); put((d) => ({ ...d, notes: d.notes.filter((n) => n.id !== id) })); },
     };
   }, [person?.id, person?.token, route.mode]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -247,7 +283,7 @@ function Workspace({ link: key, setLink: setKey, route, setRoute }: { /** A link
               top={made ? <HandOver name={made.name} familyKey={made.key} onDone={() => handedOver(made.id)} /> : person.theirs ? <HandOver name={callThem(person)} familyKey={person.theirs} onDone={() => handedOver(person.id)} /> : route.mode === "played" ? <KeepThem onMade={join} onNobody={() => setPeople((list) => list.map((p) => ({ ...p, name: YOU })))} /> : undefined} onBack={rail || alone ? undefined : toList} onEdit={alone ? undefined : () => setEditing(person.id)} />
           ) : person && !opening ? (
             <Waiting name={callThem(person)} onBack={rail ? undefined : toList}>
-              {person.stopped && (over[person.id] || !mayReturn(person)) ? <><Alert variant="danger">This link has stopped working.</Alert><p className="m-0 max-w-[60ch] text-[17px] text-muted-foreground">The family can let it work again on their page, under Therapist, or send you a new one. Either way {callThem(person)} stays in the same place on your list, with your name for them.</p>{mayReturn(person) && <Button variant="outline" onClick={() => setOver((x) => { const { [person.id]: _, ...rest } = x; return rest; })}>Try again</Button>}</> : away[person.id] ? <><Alert variant="danger">{away[person.id]}</Alert><Button variant="outline" onClick={() => setAway((x) => { const { [person.id]: _, ...rest } = x; return rest; })}>Try again</Button></> : <p role="status" className="m-0 text-[17px] text-muted-foreground">Opening…</p>}
+              {person.stopped && (over[person.id] || !mayReturn(person)) ? <><Alert variant="danger">This link has stopped working.</Alert><p className="m-0 max-w-[60ch] text-[17px] text-muted-foreground">The family can let it work again on their page, under Therapist, or send you a new one. Either way {callThem(person)} stays in the same place on your list, with your name for them.</p>{mayReturn(person) && <Button variant="outline" onClick={() => setOver((x) => without(x, person.id))}>Try again</Button>}</> : away[person.id] ? <><Alert variant="danger">{away[person.id]}</Alert><Button variant="outline" onClick={() => setAway((x) => without(x, person.id))}>Try again</Button></> : <p role="status" className="m-0 text-[17px] text-muted-foreground">Opening…</p>}
             </Waiting>
           ) : opening ? <Waiting><p role="status" className="m-0 text-[17px] text-muted-foreground">Opening…</p></Waiting> : (
             <Home people={listed} example={example} wide={rail} onOpen={open} onEdit={setEditing} onNew={() => setStarting(true)} onKey={setKey} onForgetAll={() => forget(null)} />

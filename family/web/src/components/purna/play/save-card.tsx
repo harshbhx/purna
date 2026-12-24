@@ -18,7 +18,7 @@ import type { PlayText } from "@/lib/play-text";
 import { pageHere, type Goes } from "@/lib/in-a-row";
 import { forgetPlayed, markSaved } from "@/lib/session";
 import type { Me, SessionJson } from "@/lib/types";
-import { addRound as addTo, isAway, keepUnsent, letGo, makePage, pageToBe, sendUnsent, useUnsent, whereIs } from "@/lib/unsent";
+import { addRound as addTo, askAgain, isAway, isShut, keepUnsent, letGo, makePage, pageToBe, sendUnsent, useUnsent, whereIs } from "@/lib/unsent";
 import { cn } from "@/lib/utils";
 
 /** A switch on the yellow card. */
@@ -51,7 +51,8 @@ export function SaveCard({ session, t, h = t.saveH, when, known, also = [], also
   const [typed, setTyped] = useState(""), [only, setOnly] = useState(false);
   const [busy, setBusy] = useState(false), [failed, setFailed] = useState<"no" | "room" | "part" | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
-  const [kept, setKept] = useState<string | null>(null), waiting = useUnsent();   // waiting on this device for the internet
+  useUnsent();
+  const [kept, setKept] = useState<string | null>(null), where = kept === null ? null : whereIs(session.sessionId);   // waiting on this device for the internet
   const coming = page.is === "none" ? pageToBe() : null;                          // a page that's made once there's internet again
   const [earlier, setEarlier] = useState(true), [tried, setTried] = useState(false), made = useRef(false);   // made: this card made the page, so it knows whose round it is
   const all = earlier ? [session, ...also] : [session], asks = page.is === "known" && !made.current && !failed && !tried;
@@ -60,6 +61,7 @@ export function SaveCard({ session, t, h = t.saveH, when, known, also = [], also
   async function look(): Promise<string | null> {
     try {
       const me = await api<Me>("/me", { auth: getKey() });
+      askAgain();                                                  // it opens after all, so what it wouldn't take may be asked about once more
       setPage({ is: "known", name: me.patient.name });
       return me.patient.name;
     } catch (e) {
@@ -71,15 +73,20 @@ export function SaveCard({ session, t, h = t.saveH, when, known, also = [], also
   }
   useEffect(() => { if (page.is === "asking") void look().catch(() => {}); /* offline: pressing Save tries again */ }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // The rounds went out while this was still on the screen.
+  // The rounds went out while this was still on the screen. Or their page is gone, and they'll never get there: that's said now, while
+  // whoever played is still here and they can go on another one.
   useEffect(() => {
-    if (kept === null || whereIs(session.sessionId) === "here") return;
+    if (kept === null || where === "here") return;
     setKept(null);
-    if (whereIs(session.sessionId) === "refused") { markSaved(all.map((s) => s.sessionId), false); setFailed("no"); return; }
+    if (where === "refused") {
+      markSaved(all.map((s) => s.sessionId), false);
+      if (isShut(getKey())) setPage({ is: "shut", name: "" }); else setFailed("no");
+      return;
+    }
     if (went.current && !went.current.key) { went.current = { ...went.current, key: pageHere() }; onSaved?.(went.current); }   // their page has been made meanwhile
     if (kept) setSaved(kept);
     else void look().then((n) => setSaved(n ?? ""), () => setSaved(""));
-  }, [kept, waiting]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [kept, where]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** They're on a page, or on their way there. The ones left out were somebody else's. */
   function settled() {
@@ -120,8 +127,7 @@ export function SaveCard({ session, t, h = t.saveH, when, known, also = [], also
     // To the page this card speaks of, whatever is opened in another tab while they're on their way.
     const addRound = (s: SessionJson) => addTo(s, to);
     // Closed in front of "Saving…": nobody knows what has arrived, so they wait here and go out again. Twice does no harm.
-    let left = false;
-    const leaving = () => { left = !only && to !== HERE && (page.is !== "none" || !now) && keepUnsent(all, name, to); };
+    const leaving = () => { if (!only && to !== HERE && (page.is !== "none" || !now)) keepUnsent(all, name, to); };
     window.addEventListener("pagehide", leaving);
     try {
       if (coming) { await sendUnsent(); to = getKey(); }           // the page this one belongs on comes first
@@ -139,7 +145,7 @@ export function SaveCard({ session, t, h = t.saveH, when, known, also = [], also
         await addRound(session);
       }
       for (const s of all.slice(1)) await addRound(s);
-      if (left) letGo(all);                      // it wasn't closed after all, only put aside
+      letGo(all);                                // it wasn't closed after all, only put aside; or they waited for a page that's gone
       settled();
       went.current = { key: to, name };
       setSaved(name);
@@ -206,5 +212,5 @@ export function SaveCard({ session, t, h = t.saveH, when, known, also = [], also
 /** Where a round goes, as far as that's known without asking. */
 function goes(known?: string): { is: "none" | "asking" | "known" | "away" | "shut"; name: string } {
   const k = pageHere(), name = known ?? (k === HERE ? ownName() : null);
-  return !k ? { is: "none", name: "" } : name ? { is: "known", name } : { is: "asking", name: "" };
+  return !k ? { is: "none", name: "" } : isShut(k) ? { is: "shut", name: "" } : name ? { is: "known", name } : { is: "asking", name: "" };
 }

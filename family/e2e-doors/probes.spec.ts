@@ -213,6 +213,24 @@ test("P11 the browser's memory is cleared while the only page with the key is op
   expect(h).toContain(name);
 });
 
+test("P11b the browser itself clears what it keeps for Purna, as its settings do", async ({ browser, request }) => {
+  const name = called("Jivi"), key = await family(request, name, 2), d = await dev(browser, "laptop");
+  await d.page.goto(`/join#k=${key}`);
+  await expect(d.page.locator("h1")).toContainText(name);
+  await d.page.evaluate(() => { (window as unknown as { heard: string[] }).heard = []; addEventListener("storage", (e) => (window as unknown as { heard: string[] }).heard.push(String(e.key))); });
+  const cdp = await d.ctx.newCDPSession(d.page);
+  await cdp.send("Storage.clearDataForOrigin", { origin: new URL(d.page.url()).origin, storageTypes: "all" });
+  await d.page.waitForTimeout(1500);
+  see("events, and what's kept", await d.page.evaluate(() => [(window as unknown as { heard?: string[] }).heard, Object.keys(localStorage)]).catch(String));
+  const text = await d.body();
+  see("the open page", `${await d.page.locator("h1").first().innerText()} // ${text.slice(0, 260)}`);
+  expect(await d.page.locator("h1").first().innerText()).toContain(name);
+  expect(text).toContain("This browser won’t remember this page.");
+  await d.page.goto("/family#family");
+  await d.page.getByRole("button", { name: "Show the invite" }).click();
+  await expect(d.page.locator("#invite-link .linkbox")).toContainText(key);
+});
+
 test("P12 a slip of the finger on Dizzy, taken back after a minute", async ({ browser, request }) => {
   const name = called("Kamla"), key = await family(request, name), d = await dev(browser, "tablet");
   await d.page.clock.install();
@@ -236,6 +254,52 @@ test("P12 a slip of the finger on Dizzy, taken back after a minute", async ({ br
   see("how they felt, on the page", Object.values(comforts));
   see("this browser still holds", (await d.unsent()).length);
   expect(Object.values(comforts)).not.toContain("dizzy");
+});
+
+test("P12b the same slip, and another window of that browser opens the family's page meanwhile", async ({ browser, request }) => {
+  const name = called("Kusum"), key = await family(request, name), d = await dev(browser, "tablet");
+  await d.page.goto(`/join#k=${key}`);
+  await expect(d.page.locator("h1")).toContainText(name);
+  await d.page.goto("/play");
+  await d.play();
+  await d.save();
+  await d.page.locator("#play-again").click();
+  await expect(d.page.locator("[data-stage=task]")).toBeVisible();
+  await d.light(2);
+  await d.stop();
+  await d.page.locator("#comfort-dizzy").click();
+  const other = await d.tab();
+  await other.goto("/family");
+  await expect(other.locator("h1")).toContainText(name);
+  await other.waitForTimeout(800);
+  expect.soft((await me(request, key)).ids).toHaveLength(2);
+  await d.page.locator("#feel-slip").click();
+  await d.page.locator("#comfort-tired").click();
+  await expect.poll(async () => (await me(request, key)).ids.length).toBe(3);
+  expect(Object.values((await me(request, key)).comforts)).not.toContain("dizzy");
+  // And when it was no slip, it goes where the others went.
+  await d.page.goto("/play");
+  await d.play({ felt: "dizzy" });
+  await d.page.waitForTimeout(500);
+  see("after See", await d.page.locator("#save").innerText().catch(() => "(no card)"));
+});
+
+test("P22 one person's warm-up doesn't go into another's record", async ({ browser, request }) => {
+  const a = called("Asmita"), b = called("Bhanu"), [ka, kb] = [await family(request, a), await family(request, b)], d = await dev(browser, "tablet");
+  await d.page.goto(`/join#k=${ka}`);
+  await expect(d.page.locator("h1")).toContainText(a);
+  await d.page.evaluate(() => localStorage.setItem("purna.follow", JSON.stringify({ done: new Date().toISOString(), dizzy: new Date().toISOString(), waiting: { flickers: 12, hits: 9, misses: 1, s: 150, felt: "dizzy", at: new Date().toISOString() } })));
+  await d.page.goto("/family#family");
+  await d.page.getByRole("button", { name: "Sign out on this device" }).click();
+  await expect(d.page.locator("#flash")).toBeVisible();
+  await d.page.goto(`/join#k=${kb}`);
+  await expect(d.page.locator("h1")).toContainText(b);
+  await d.page.goto("/play");
+  await d.play();
+  see("save", await d.save());
+  const kept = eye<{ felt: string | null }>("SELECT json_extract(s.json, '$.drift') AS felt FROM sessions s JOIN patients p ON p.id = s.patient_id WHERE p.name = ? ORDER BY s.received_at DESC LIMIT 1", b)[0];
+  see("on the other's page", kept);
+  expect(kept.felt).toBeNull();
 });
 
 for (const storage of ["blocked", "full"] as const) test(`P13 a browser that keeps nothing (${storage}): a page is made there, and can be opened`, async ({ browser }) => {
@@ -331,6 +395,7 @@ test("P17 everything about a page that was signed out of is gone, also with Back
     await d.page.waitForTimeout(700);
     expect.soft((await d.body()).includes(name), `after Back ${i + 1}: ${d.page.url()}`).toBe(false);
   }
+  await d.page.goto("/about");
   see("left in this browser", await d.page.evaluate(() => [Object.keys(localStorage), Object.keys(sessionStorage)]));
 });
 
@@ -359,7 +424,7 @@ test("P19 two people are started on one phone, one after the other, before eithe
     await d.page.goto("/doctor");
     await d.page.getByRole("button", { name: "Start with someone new" }).first().click();
     await d.page.locator("#new-name").fill(name);
-    if (i) await d.page.getByText("Right", { exact: true }).click();
+    if (i) await d.page.getByRole("radio", { name: "Right" }).check({ force: true });
     await d.page.locator("#new-agreed").check();
     await d.page.getByRole("button", { name: "Play the first round" }).click();
     await expect(d.page).toHaveURL(/\/play/);

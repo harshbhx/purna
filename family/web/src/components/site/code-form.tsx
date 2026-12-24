@@ -1,10 +1,12 @@
-// The code from a headset or glasses, typed in once: it opens the family's own page.
+// The code from a headset or glasses, typed in once: it opens the family's own page. It's used up the moment it arrives, so if the
+// answer gets lost, pressing again asks with the same key (lib/making.ts).
 import { useState, type FormEvent } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api } from "@/lib/api";
+import { codeOpened, keyFor } from "@/lib/making";
 import { H3 } from "./parts";
 import { useSite } from "./site";
 
@@ -21,9 +23,10 @@ export function CodeForm({ onPaired }: { onPaired: (key: string) => void }) {
     if (!name.trim()) return setErr(c.errName);
     setBusy(true);
     try {
-      const r = await api<{ familyKey: string }>("/pair", { method: "POST", body: { code, name } });
+      const r = await api<{ familyKey: string }>("/pair", { method: "POST", body: { code, name, key: keyFor(code) } });
       setErr("");
       onPaired(r.familyKey);
+      codeOpened(code);
     } catch (x) {
       setErr((x as Error).message);
     } finally {

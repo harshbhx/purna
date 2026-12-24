@@ -35,7 +35,7 @@ export function goAlong(s: SessionJson, to: Goes | null, held = false): boolean 
     if (held) return false;                                       // nothing goes anywhere, so it can be kept once that's settled
     addRound(s, HERE).catch(back);
   } else {
-    if (!keepUnsent([s], to.name, to.key)) return false;
+    if (!keepUnsent([s], to.name, to.key, held)) return false;
     if (!held) void sendUnsent().then(() => { if (whereIs(s.sessionId) === "refused") back(); });
   }
   markSaved([s.sessionId]);

@@ -69,8 +69,11 @@ export function Result({ session, comfort, step, lang, known, saved, amount = am
   const none = n.leftHits + n.rightHits === 0;
   // The rounds before it that aren't saved yet go with it. When this one has nothing to keep, or is kept already, the card is about those
   // alone, and when it was somebody else's, the page turns to the one before it: what's asked about is always what's shown, or says when it was.
-  const [there] = useState(() => went !== undefined || isKept(session.sessionId)), waits = there && whereIs(session.sessionId) === "here", name = went ?? known;
-  const [toKeep] = useState(() => { const before = unsaved(!!known).filter((s) => s.sessionId !== session.sessionId); return !there && worthKeeping(session, !!known) ? [session, ...before] : before; });
+  const [there, setThere] = useState(() => went !== undefined || isKept(session.sessionId)), where = there ? whereIs(session.sessionId) : null, waits = where === "here", name = went ?? known;
+  const left = (all: boolean) => { const before = unsaved(!!known).filter((s) => s.sessionId !== session.sessionId); return all && worthKeeping(session, !!known) ? [session, ...before] : before; };
+  const [toKeep, setToKeep] = useState(() => left(!there));
+  // It went along with the others, and then their page wouldn't have it: so it's asked about after all.
+  useEffect(() => { if (where === "refused") { setThere(false); setToKeep(left(true)); } }, [where]); // eslint-disable-line react-hooks/exhaustive-deps
   const [keep, ...also] = toKeep;
   const [kept, setKept] = useState(false), [trying, setTrying] = useState(false), [enough, setEnough] = useState(done);
   const tried = () => { setTrying(true); onTried(keep); if (also.length) onSee(also[0]); };
