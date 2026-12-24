@@ -50,26 +50,36 @@ void main(){
   o = vec4(sqrt(c * 3.), g * (1. - gap));
 }`;
 
-/** The table from above: how much lamplight reaches each point (r), and how open it is to the rest of the room (g). */
-export const LIGHT_MAP = HEAD + `
-in vec2 vUv; out vec4 o;
+/** How the light falls on the table from above, a point at a time. `/play` adds up every lamp whenever something changes; a
+ *  headset keeps the sum and adds only the lamp that's changing (xr/shaders.ts). */
+export const FALLS = `
 uniform int uN; uniform vec4 uLamp[${MAX_LIT}]; uniform int uM; uniform vec4 uItem[${MAX_ITEMS}];
-void main(){
-  vec2 p = MAP.xy + vUv * MAP.zw;
-  float open = 1., e = 0.;
+/** How open a point is to the rest of the room: the dark under each thing's foot. */
+float openness(vec2 p){
+  float open = 1.;
   for (int j = 0; j < ${MAX_ITEMS}; j++) { if (j >= uM) break;
     float d = max(length(p - uItem[j].xy) / uItem[j].z - 0.15, 0.) / 0.25;
     open *= 1. - uItem[j].w * 0.86 * exp(-d * d); }
-  for (int i = 0; i < ${MAX_LIT}; i++) { if (i >= uN) break;
-    vec4 L = uLamp[i]; vec2 v = p - L.xy; float h = FLAME_Y * L.w, vv = dot(v, v), d2 = vv + h * h;
-    float a = L.z * h / (d2 * sqrt(d2)) * smoothstep(0.55, 1.65, sqrt(vv) / L.w);          // the lamp's own bowl shades its foot
-    for (int j = 0; j < ${MAX_ITEMS}; j++) { if (j >= uM) break;                            // the other bowls throw long soft shadows
-      vec2 b = uItem[j].xy - L.xy; float t = dot(b, v) / max(vv, 1e-3);
-      if (dot(b, b) < 0.5 || t <= 0. || t >= 1.) continue;
-      float s = uItem[j].z, q = length(b - v * t) / s, hh = h * (1. - t) / s;
-      a *= 1. - uItem[j].w * smoothstep(0.58, 0.34, q) * smoothstep(0.40, 0.22, hh); }
-    e += a; }
-  o = vec4(e, open, 0., 1.);
+  return open;
+}
+/** What one lamp (x, z, strength, size) gives a point. */
+float lamplight(vec4 L, vec2 p){
+  vec2 v = p - L.xy; float h = FLAME_Y * L.w, vv = dot(v, v), d2 = vv + h * h;
+  float a = L.z * h / (d2 * sqrt(d2)) * smoothstep(0.55, 1.65, sqrt(vv) / L.w);            // the lamp's own bowl shades its foot
+  for (int j = 0; j < ${MAX_ITEMS}; j++) { if (j >= uM) break;                              // the other bowls throw long soft shadows
+    vec2 b = uItem[j].xy - L.xy; float t = dot(b, v) / max(vv, 1e-3);
+    if (dot(b, b) < 0.5 || t <= 0. || t >= 1.) continue;
+    float s = uItem[j].z, q = length(b - v * t) / s, hh = h * (1. - t) / s;
+    a *= 1. - uItem[j].w * smoothstep(0.58, 0.34, q) * smoothstep(0.40, 0.22, hh); }
+  return a;
+}`;
+/** The table from above: how much lamplight reaches each point (r), and how open it is to the rest of the room (g). */
+export const LIGHT_MAP = HEAD + FALLS + `
+in vec2 vUv; out vec4 o;
+void main(){
+  vec2 p = MAP.xy + vUv * MAP.zw; float e = 0.;
+  for (int i = 0; i < ${MAX_LIT}; i++) { if (i >= uN) break; e += lamplight(uLamp[i], p); }
+  o = vec4(e, openness(p), 0., 1.);
 }`;
 
 const SEE = `
@@ -90,15 +100,21 @@ float onWall(vec3 p, vec3 n){
     vec3 d = vec3(uLamp[i].x, FLAME_Y * uLamp[i].w, uLamp[i].y) - p; float dd = dot(d, d); s += uLamp[i].z * max(dot(d, n), 0.) / (dd * sqrt(dd)); }
   return s;
 }
+/** The way to a flame from p on the wood, and how much of it gets there past its own bowl. */
+vec4 flameFrom(vec4 lamp, vec3 p){
+  vec3 d = vec3(lamp.x, FLAME_Y * 1.12 * lamp.w, lamp.y) - p; float dd = dot(d, d), hide = smoothstep(0.55, 0.95, length(p.xz - lamp.xy) / lamp.w);
+  return vec4(d / sqrt(dd), lamp.z / dd * hide * 5.0);
+}
+/** How much of a flame at L the oiled wood mirrors toward V. */
+float mirrored(vec3 V, vec3 L){
+  const float ax = 0.115, az = 0.30; vec3 H = normalize(V + L);                             // the grain runs across, so highlights stretch toward you
+  float k = (H.x * H.x) / (ax * ax) + (H.z * H.z) / (az * az) + H.y * H.y, D = 1. / (3.14159 * ax * az * k * k);
+  float F = 0.045 + 0.955 * grazing(dot(V, H)), nl = max(L.y, 0.), nv = max(V.y, 0.05);
+  return D * F * nl * 0.25 / mix(nl * nv, 1., 0.12);
+}
 float onWood(vec3 p, vec3 eye){
   float s = 0.; vec3 V = normalize(eye - p);
-  for (int i = 0; i < ${MAX_LIT}; i++) { if (i >= uN) break;
-    vec3 d = vec3(uLamp[i].x, FLAME_Y * 1.12 * uLamp[i].w, uLamp[i].y) - p; float dd = dot(d, d); vec3 L = d / sqrt(dd), H = normalize(V + L);
-    const float ax = 0.115, az = 0.30;                                                      // the grain runs across, so highlights stretch toward you
-    float k = (H.x * H.x) / (ax * ax) + (H.z * H.z) / (az * az) + H.y * H.y, D = 1. / (3.14159 * ax * az * k * k);
-    float F = 0.045 + 0.955 * grazing(dot(V, H)), nl = max(L.y, 0.), nv = max(V.y, 0.05);
-    float hide = smoothstep(0.55, 0.95, length(p.xz - uLamp[i].xy) / uLamp[i].w);
-    s += uLamp[i].z / dd * D * F * nl * 0.25 / mix(nl * nv, 1., 0.12) * hide * 5.0; }
+  for (int i = 0; i < ${MAX_LIT}; i++) { if (i >= uN) break; vec4 f = flameFrom(uLamp[i], p); s += f.w * mirrored(V, f.xyz); }
   return s;
 }`;
 

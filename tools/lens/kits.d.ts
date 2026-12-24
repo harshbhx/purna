@@ -1,12 +1,22 @@
 // The parts of Snap's kits (Packages/*.lspkg) that the Lens uses, copied from their own source.
 declare module "SpectaclesInteractionKit.lspkg/Components/Interaction/Interactable/Interactable" {
+  import type { Interactor } from "SpectaclesInteractionKit.lspkg/Core/Interactor/Interactor";
   interface PublicApi<T> { add(f: (e: T) => void): () => void }
-  /** Interactor.ts: InteractorInputType.LeftHand is 1 and RightHand is 2. */
-  interface InteractorEvent { interactor: { inputType: number } }
+  interface InteractorEvent { interactor: Interactor }
   export class Interactable extends BaseScriptComponent {
     /** Added together: 1 a pinch on it, 2 a pinch from afar, 4 a fingertip. */
     targetingMode: number;
     onHoverEnter: PublicApi<InteractorEvent>; onHoverExit: PublicApi<InteractorEvent>; onTriggerStart: PublicApi<InteractorEvent>;
+  }
+}
+declare module "SpectaclesInteractionKit.lspkg/Core/Interactor/Interactor" {
+  export interface Interactor {
+    /** InteractorInputType.LeftHand is 1 and RightHand is 2. */
+    readonly inputType: number;
+    /** TargetingMode, how it reached what it's on: 1 a pinch on it, 2 a pinch from afar, 4 a fingertip. */
+    readonly activeTargetingMode: number;
+    /** Its ray, in the world: null while it has none. */
+    readonly startPoint: vec3 | null; readonly direction: vec3 | null;
   }
 }
 declare module "Leaf.lspkg/IKSolver/BodyController" {

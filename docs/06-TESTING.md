@@ -82,9 +82,33 @@ LEAF (Snap's test package) is in the project, but no scenario was ever registere
 | Engine, simulated players, sounds | `cd tools && npm test` | Layouts on every seed and level, hint timing, the adaptive wait, bell loudness, bell-only and beam-only hints, the sound check, both sides, every measure, line halving, pause, comfort, slips, large layout. 99% of the engine's lines |
 | Worker and database | `cd family && npm test` | Every API route and error against the real Worker and a local D1; the validator, field by field; keys and links; rate limits; clean-up; the round a therapist chooses, from their page to the next round and used once |
 | Website | `npm run test:web` | Pages and components in jsdom, in all five languages: a round without WebGL (the flat drawing), the headset page around a stand-in headset, the family's page, the therapist's page, the printed report, the CSV, how the table moves |
+| What a headset's picture costs | `npm run cost` | Part of the website's tests, printed: a whole sitting in both rooms on a pretend Quest 2, every shader run and counted (`scripts/cost`). `COST=all npm run cost` lists every draw. `web-test/xr-light.test.ts` checks that the light that's kept, and the few flames each thing is lit by, come to what every lamp at every point would give |
 | End to end | `npm run test:e2e` | Real Chrome, as a phone and as a computer, against the built site on `wrangler dev`: a whole round on the live table with touch, mouse and keyboard; hints from both sides; look to light; the sound check; Feel neglect; saving a round, pairing, inviting, sharing, deleting; the therapist choosing the next round and the family playing it; a whole sitting in a simulated Meta Quest 3 (IWER, injected by the test only): two rounds without leaving the headset, with a controller, with hands and with the head alone, in your own room and in the evening one, and what the fullest table costs to draw; *Turn with your head*, with a made-up head turning in front of Chrome's stand-in camera, and the camera going off with the round; five languages with nothing cut off from 320 px; the server down, storage blocked, a real 404; a whole round with the internet gone, saved when it's back; print; and axe (WCAG 2.1 A and AA) on every screen and dialog, light and dark |
+| Every headset, simulated | `npm run headsets` | A whole sitting on eighteen pretend headsets, pairs of glasses and phones, and then what goes wrong on each of them: below |
 
 In CI the phone and the computer halves of the end-to-end tests run side by side.
+
+**How evenly the home page moves** is measured on a Mac, because GitHub's Linux machines have no graphics chip (`.github/workflows/smooth.yml`, on pull requests that touch the film). Chrome scrolls through the live page and through the new one, as a phone with a processor four times slower and as a laptop, and the job's summary shows how many frames came late, how much script each one took, and which pictures weren't there yet. It only reports. To run it on your own computer: `cd family && npm run smooth -- http://localhost:4173` beside `npx vite preview --port 4173`.
+
+### Every headset, simulated (`family/e2e/headsets.spec.ts`)
+
+Nobody on the project has held one of these yet, so each is pretended, as closely as its maker describes it: Quest 3, 3S, 2 and Pro, Meta VR Glasses, Galaxy XR, XREAL Aura, Vision Pro, PICO 4 Ultra, Vive Focus Vision, Magic Leap 2, HoloLens 2, Spectacles, SPECS, Steam Frame, a headset on a PC, an Android phone, and the same phone in a cardboard viewer. `headsets/devices.ts` has the view, the frame rate, the features and the way of pressing of each, with the page every number came from, and says what isn't published and how it was read.
+
+The rest is real: Chrome, the built site, three.js and Purna. Meta's emulator (IWER) stands in for the headset, and `headsets/pretend.ts` adds what it can't do: narrow and lopsided views, clear lenses, eyes with a pinch, a phone's tap, a cardboard viewer's button, a table to find, and everything that can fail. A pretend person (`headsets/person.ts`) looks for each button and lamp where it's drawn, turns to it and presses. They never ask Purna where it is.
+
+| Played on each | What has to hold |
+|---|---|
+| A whole sitting, with everything it can be pressed with | The table is set where theirs is. Words and buttons fit in the view, with the main one in the middle. Every whole lamp lights and no other does. The page has the same result, press by press. No picture costs more than a headset can draw |
+| Hands | A pinch on the thing itself, a fingertip on a button, and a tap on Finish, but not a hand that rests on it. The hand that isn't searching marks nothing. From the table's edge, the lamp that's meant lights and not one in front of it |
+| Nobody presses | Looking and holding still does all of it, and never presses what has only just come up |
+| Clear lenses | A lamp shows whole or not at all, so none looks broken because the view ends there |
+| Things that happen | The menu, a headset taken off, pictures that stop without a word, tracking lost, hands gone and back, the view brought back, the session closed |
+| Browsers that say no | No permission, no extras, layers that can't be made, a Safari that says it can show the room and can't, files that come late or never |
+| A check, and the test of the headset itself | Forty lamps with no hint; the report says what was measured |
+
+`npm run headsets -- -g "Magic Leap 2"` plays one device. `HEADSETS_LOOK=/tmp/look npm run headsets -- -g ...` keeps a picture of every step. Time is stepped by hand, so a sitting takes seconds. A run of all of a device's tests renews its entry in `family/web/public/data/headsets.json`, with the day and the commit, for the Devices page. To add a device, add an entry to `devices.ts`.
+
+**Simulated means simulated.** It shows that Purna opens, fits and can be played to the end on what's written down about a device. It says nothing about how the words read through real lenses, whether a real camera sees the hand, or whether anyone feels sick (§6).
 
 **Only what a change affects.** CI (`.github/workflows/ci.yml`) starts with a job that reads which files a pull request changes and runs only the suites they reach: `tools/` or `Assets/` runs Core, the bench and the Lens, `family/` runs the Worker, web and end-to-end suites, and anything in `Assets/Scripts/Core/` (the engine the Lens, the server and the browser share) or the workflow itself runs everything. Docs-only and film-only changes run none. Every push to main and every manual run still runs all of them before Workers Builds deploys. The job summary lists what ran and why. Locally, `npm run test:changed` in `tools/` or `family/` asks vitest for just the test files whose imports reach a file changed since `origin/main` (for example, a change to the try-a-round widget runs 4 of the 14 web test files and no server tests).
 
@@ -116,10 +140,10 @@ The whole list is in `docs/laptop/LENS-CHECK.md`. The short one:
 
 Automatic tests can't say how any of this feels. Purna has been tested so far only with simulated players, and the first pilot with people who have neglect is in preparation. Still to check, on the real thing:
 
-- **A Meta Quest 3 or 3S:** the words' size, where the lamps sit on a real table, pinching from a chair, a fingertip on the shelf's buttons, the bell's direction, the frame rate, comfort over a few minutes.
-- **A Samsung Galaxy XR:** whether `/xr` opens at all.
-- **An Android phone on `/xr`:** finding the table, tapping things through the camera, and the page's words and buttons over it. The emulator can only stand in for a headset.
-- **Snap SPECS:** the same as Quest, and how steady the lamps stay on the table.
+- **Any headset:** `/xr`, then "Test this headset first". It takes two minutes and says what works. Then the words' size through its lenses, where the lamps sit on a real table, pinching from a chair, a fingertip on the shelf's buttons, the bell's direction, the frame rate, and comfort over ten minutes.
+- **Clear lenses (Spectacles, SPECS, Magic Leap 2):** whether the lamps are bright enough by day, and how steady they stay on the table.
+- **An Android phone on `/xr`:** finding the table, tapping things through the camera, and whether an arm tires.
+- **What each one adds to that** is in `family/e2e/headsets/devices.ts`, under `notes`.
 - **An iPhone in Safari:** the live table, the sound and the camera. CI has only Chrome.
 - **Turn with your head, with real faces:** glasses, beards, headscarves, all skin tones, a lamp behind the chair, a head that already rests to one side. It has only seen a made-up head.
 - **People:** first anyone over 65, then a therapist, then people with neglect in a pilot led by a clinic.

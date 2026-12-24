@@ -29,7 +29,7 @@ export const RISKS: { h: string; list: Risk[] }[] = [
         title: "A fall from the chair", level: 3, who: ["family", "therapist"],
         how: "Some people lean to one side without noticing, and turning to look can shift them further. In one hospital [19 in 100 people with neglect fell](https://pmc.ncbi.nlm.nih.gov/articles/PMC4519421) during their stay, and 3 in 100 without it.",
         worst: "A broken hip, or a head injury.",
-        does: ["The first screen asks that someone sits with them.", "The safety page asks for a steady chair with a back, for nobody to stand or walk, and for the therapist’s advice first if they lean.", "Nothing asks for a quick move, and on a screen nobody has to reach."],
+        does: ["The first screen asks that someone sits with them.", "The safety page asks for a steady chair with a back, for nobody to stand or walk, and for the therapist’s advice first if they lean.", "Nothing asks for a quick move, and on a screen nobody has to reach.", "After a headset people [can sway more for a minute or two](https://www.academia.edu/45111503/Altered_postural_stability_in_elderly_women_following_a_single_session_of_head_mounted_display_virtual_reality), so its last words, the page after it and the safety page all say: stay sitting for two minutes, then get up slowly."],
         left: "Purna can’t see how somebody is sitting. The right chair is for their therapist to say.",
       },
       {

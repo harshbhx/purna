@@ -38,6 +38,7 @@ Purna is made and run by one person: Harsh Bhanushali, in Vadodara, Gujarat, Ind
 | A random device ID of 32 characters | The glasses; or made in your browser when you save the first round | To link rounds from the same place to the same page |
 | Family keys and therapist links | Made by our server | To let you in. We keep only a one-way fingerprint of each (a SHA-256 hash), so even a copy of the database can't open a page |
 | An email address, a device and a language, if you ask us to tell you when Purna is ready for a headset | Typed by you on the Devices page | To send you that one email. We don't ask who it's for or why, and it isn't linked to any round |
+| A report about a headset: its browser and model, what it can do, how steadily it ran, and your answers to five questions about it, such as whether the words were easy to read | The test of a headset, only when you press **Send us the report** | To make Purna work on that kind of headset. It holds no name or address and isn't linked to a round or a page |
 
 We **don't** collect phone numbers, dates of birth, medical records, photos, or anything from the camera or microphone of any device.
 
@@ -81,7 +82,7 @@ A reminder, a downloaded file and a picture of the flower are all made on your d
 
 ## Where it's kept
 
-Purna runs on Cloudflare (Workers and the D1 database). Requests are handled on its worldwide network, so data may be processed in countries other than yours. Cloudflare keeps short-lived request logs for troubleshooting, and your IP address is used briefly to limit how often someone can try a code or join the email list. We don't store IP addresses with your data.
+Purna runs on Cloudflare (Workers and the D1 database). Requests are handled on its worldwide network, so data may be processed in countries other than yours. Cloudflare keeps short-lived request logs for troubleshooting, and your IP address is used briefly to limit how often someone can try a code, join the email list or send a report about a headset. We don't store IP addresses with your data.
 
 ## How long we keep it
 
@@ -93,6 +94,7 @@ Purna runs on Cloudflare (Workers and the D1 database). Requests are handled on 
 | Therapist links | They stop working after 7 days, or when you stop them. Their records are deleted 30 days after the day they were due to end |
 | Codes that link the glasses | 72 hours |
 | An email address left on the Devices page | Until we've sent the one email you asked for, or two years, whichever comes first. **Undo** takes it off at once |
+| A report about a headset | Two years |
 
 A clean-up runs every night.
 

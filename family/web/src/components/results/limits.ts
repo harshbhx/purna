@@ -42,5 +42,8 @@ export const STARS = { of: 54, fewer: 11, more: 15 } as const;
 export const TIED = 0.5;
 /** How much further they really come to look (cm): a little more with each of the first GROWS_OVER rounds, and then no more. */
 export const GROWTHS = [5, 10, 20] as const, GROWS_OVER = 12;
+/** Or how much less far, all at once and for good (cm), from the round after this one on. The lamps span 62 cm, so 10 cm is half of
+ *  the third furthest to the left. */
+export const DROPS = [10, 20] as const, DROPS_AFTER = 12;
 /** Rounds before the therapist's findings are read for each of the five. */
 export const SAID_AFTER = 5;

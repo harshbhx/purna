@@ -1,7 +1,8 @@
 // The therapist's own list of people. It lives in this browser and nowhere else: the link a family sent, the name they
 // gave, and the name the therapist gave. Never a round, never a result: those are fetched each time someone is opened.
+import { lowerLately, taskOf } from "./change";
 import { formOf, practiceOf } from "./checks";
-import { dayToDay, sessionSide } from "./session";
+import { sessionSide, toCard } from "./session";
 import type { DoctorData, Note, NoticedDay, Plan, SessionJson } from "./types";
 
 export interface Person {
@@ -85,18 +86,13 @@ export const QUIET_DAYS = 5, ENDING_DAYS = 2;
 
 const share = (s: SessionJson, side: "L" | "R") => { const n = s.near, [h, t] = side === "R" ? [n.rightHits, n.rightTotal] : [n.leftHits, n.leftTotal]; return t ? h / t : null; };
 
-/**
- * Is the latest round lower on the side they miss than it usually is? Only at the same level, only with four rounds
- * before it, and only when it's at least two fewer than the last three on average and more than their usual ups and downs.
- */
+/** Have they suddenly begun to miss more on that side? The last three days of practice against the twelve before, at the same
+ *  level (lib/change.ts). It's for a step back over a few days; a slow one is for the first sentence of their page. */
 export function missingMore(all: SessionJson[]): boolean {
-  const [now, ...before] = practiceOf(all);
-  if (!now || before.length < 4) return false;
-  const side = sessionSide(now), total = side === "R" ? now.near.rightTotal : now.near.leftTotal, last3 = before.slice(0, 3);
-  if (!total || last3.some((s) => s.settings.preset !== now.settings.preset || sessionSide(s) !== side)) return false;
-  const usual = dayToDay(before.slice().reverse().map((s) => share(s, side)))?.spread ?? 0;
-  const drop = last3.reduce((a, s) => a + (share(s, side) ?? 0), 0) / 3 - (share(now, side) ?? 0);
-  return drop >= 2 / total - 0.001 && drop > usual;
+  const rounds = practiceOf(all);
+  if (!rounds.length) return false;
+  const side = sessionSide(rounds[0]), of = rounds.filter((s) => sessionSide(s) === side && share(s, side) !== null);
+  return lowerLately(of.map((s) => ({ at: s.startedAt, kind: taskOf(toCard(s)), value: share(s, side)! })));
 }
 
 /** The one signal shown beside a name: the first of these that is true. */

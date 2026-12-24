@@ -1,4 +1,5 @@
 // /family: the code form until there's a key, the example, a page after its very first round, its four tabs, and a round.
+import { STRINGS } from "@/lib/i18n";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getKey, setKey } from "@/lib/api";
@@ -17,6 +18,10 @@ describe("Getting to the page", () => {
     vi.stubGlobal("fetch", async () => refusal("We couldn't find that code. Check it on the glasses.", 404, "unknown_code"));
     render(<Family />);
     expect(screen.getByRole("heading", { level: 1, name: "Open your family’s page" })).toBeTruthy();
+    // Two ways in, with the tab and the button by the names they have on the page; and no field that looks filled in already.
+    expect(document.getElementById("invited")!.textContent).toContain(`press “${STRINGS.en.tabs.family}”, then “${STRINGS.en.family.show}”`);
+    for (const name of ["Code", "What do you call them?"]) expect(screen.getByLabelText(name).getAttribute("placeholder")).toBeNull();
+    expect(screen.getByLabelText("What do you call them?").getAttribute("aria-describedby")).toBe("pair-name-ex");
     fireEvent.click(screen.getByRole("button", { name: "Open the page" }));
     expect(screen.getByRole("alert").textContent).toMatch(/Type the code first/);
     fireEvent.change(screen.getByLabelText("Code"), { target: { value: "PETAL-2222" } });

@@ -13,7 +13,7 @@ import { CHECK_FORMS, NEAR_FIELD, type CheckForm, type Preset } from "../../Asse
 import { foundBeforeHint, type SessionJson } from "../../Assets/Scripts/Core/Report";
 import { rng, type Rand } from "../../Assets/Scripts/Core/Rng";
 import { COLUMNS } from "../web/src/components/results/columns";
-import { FAMILIES, GROWS_OVER, GROWTHS, LIMITS, MARKS, PLAYERS, ROUNDS, SAID_AFTER, TABLES, TIED, WOBBLE, WOBBLES, type Range } from "../web/src/components/results/limits";
+import { DROPS, DROPS_AFTER, FAMILIES, GROWS_OVER, GROWTHS, LIMITS, MARKS, PLAYERS, ROUNDS, SAID_AFTER, TABLES, TIED, WOBBLE, WOBBLES, type Range } from "../web/src/components/results/limits";
 import type { MeasureId, PairId, Results, Seen } from "../web/src/components/results/data";
 import { changeOf, ENOUGH } from "../web/src/lib/change";
 import { missingMore } from "../web/src/lib/clinic";
@@ -138,17 +138,17 @@ export const meansSomething = (counts: number[]) => times(12, (d) => d).find((d)
 
 // ---------- 4. How often is Purna wrong? ----------
 
-export interface How { /** How much further they really come to look over the first rounds (cm). */ grow: number; wobble: number; /** How much of each day is left over from the one before. */ tie: number; /** The level Purna picks by itself, or Standard all the way. */ level: "home" | "standard" }
+export interface How { /** How much further they really come to look over the first rounds (cm). */ grow: number; /** How much less far they look (cm), all at once, after DROPS_AFTER rounds. */ drop?: number; wobble: number; /** How much of each day is left over from the one before. */ tie: number; /** The level Purna picks by itself, or Standard all the way. */ level: "home" | "standard" }
 export interface Family { /** Newest first, as everywhere. */ rounds: SessionJson[]; /** How far past the middle they'd look by themselves on each day, oldest first. */ reach: number[] }
 
 /** The rounds of one simulated person who misses the left, one a day. The tables and the days' luck are the same whatever `how` says. */
-export function family(f: number, { grow, wobble, tie, level }: How, rounds = ROUNDS, p: Player = "leftNeglect"): Family {
+export function family(f: number, { grow, drop = 0, wobble, tie, level }: How, rounds = ROUNDS, p: Player = "leftNeglect"): Family {
   const h = person(p, f + TABLES), r = rng(f * 6151 + 3), out: SessionJson[] = [], reach: number[] = [];
   let day = 0;
   for (let i = 0; i < rounds; i++) {
     const luck = bell(r);
     day = i ? tie * day + Math.sqrt(1 - tie * tie) * luck : luck;      // as wide a spread, however much is left over
-    const by = day * wobble + (grow * Math.min(i, GROWS_OVER - 1)) / (GROWS_OVER - 1), set = level === "home" ? nextRound("auto", out.slice(0, 3)) : { preset: "standard" as const, hintDelayS: 6 };
+    const by = day * wobble + (grow * Math.min(i, GROWS_OVER - 1)) / (GROWS_OVER - 1) - (i >= DROPS_AFTER ? drop : 0), set = level === "home" ? nextRound("auto", out.slice(0, 3)) : { preset: "standard" as const, hintDelayS: 6 };
     const s = round(p, 100_000 + f * 100 + i, oneSided(p) ? onDay(h, by) : h, set);
     s.startedAt = new Date(Date.UTC(2026, 0, 1 + i, 9)).toISOString();
     s.sessionId = `s_${f}_${i}`;
@@ -185,6 +185,21 @@ export function answers(rounds: SessionCard[], rule: Rule): string[] {
     if ((MARKS as readonly number[]).includes(n)) out.push(ever ? v.toUpperCase() : v);
   }
   return out;
+}
+/** What the therapist's list went by until 23 December 2026, kept only to show what the change did: the last round against the three
+ *  before it, all at one level, lower by two or more and by more than one round usually differs from the next. */
+export function firstList(rounds: SessionJson[]): boolean {
+  const [last, ...before] = rounds, three = before.slice(0, 3), of = (s: SessionJson) => s.near.leftHits / s.near.leftTotal;
+  if (before.length < 4 || three.some((s) => s.settings.preset !== last.settings.preset)) return false;
+  const each = before.slice().reverse().map(of), steps = each.slice(1).map((v, i) => Math.abs(v - each[i])).sort((a, b) => a - b), mid = steps.length >> 1, usual = steps.length % 2 ? steps[mid] : (steps[mid - 1] + steps[mid]) / 2;
+  const drop = mean(three.map(of)) - of(last);
+  return drop >= 2 / last.near.leftTotal - 0.001 && drop > usual;
+}
+/** "Missing more than usual" beside a name, looked at after every round from the fifth on: how many of those looks it's up at, how
+ *  many families had it at least once, and how many had it at least once in the first 1, 2, 3 ... rounds after DROPS_AFTER. */
+export function listed(many: Family[], rule: (rounds: SessionJson[]) => boolean): { looks: number; ever: number; since: number[] } {
+  const up = many.map((x) => times(ROUNDS + 1, (n) => n > ENOUGH && rule(x.rounds.slice(ROUNDS - n))));
+  return { looks: sum(up.map((u) => u.filter(Boolean).length)), ever: up.filter((u) => u.some(Boolean)).length, since: times(ROUNDS - DROPS_AFTER, (k) => up.filter((u) => u.slice(DROPS_AFTER + 1, DROPS_AFTER + 2 + k).some(Boolean)).length) };
 }
 /** The findings that say what kind of search it is. */
 const KINDS: [id: string, test: (f: ReturnType<typeof findings>[number]) => boolean][] = [
@@ -282,15 +297,23 @@ function play(): { results: Results; csv: string } {
     return {
       ...how, before: said(firstRule), now: said(ruleNow),
       findings: found.map((at) => CHANGES.map((id) => at.filter((f) => f.has(id)).length)) as [number[], number[]], anyFinding: found.map((at) => at.filter((f) => CHANGES.some((id) => f.has(id))).length) as [number, number],
-      low: sum(many.map((x) => times(ROUNDS - ENOUGH, (i) => i).filter((i) => missingMore(x.rounds.slice(i))).length)),
+      list: { before: listed(many, firstList), now: listed(many, missingMore) },
     };
+  });
+
+  // Or their reach is suddenly shorter: does the therapist's list notice?
+  const drops = [...DROPS.map((drop) => ({ drop, level: "home" as const })), { drop: DROPS[0], level: "standard" as const }].map((how) => {
+    const many = times(FAMILIES, (i) => family(i + 1, { grow: 0, wobble: WOBBLE, tie: 0, ...how }));
+    played += FAMILIES * ROUNDS;
+    say(`${how.level === "home" ? "at home" : "kept on Standard"}, ${how.drop} cm gone after ${DROPS_AFTER} rounds`);
+    return { ...how, list: { before: listed(many, firstList), now: listed(many, missingMore) } };
   });
 
   const items = all.healthy[table - 1].near.items.map((i): [number, number, 0 | 1 | 2] => [i.x, i.u, i.kind === "whole" ? 0 : i.chip === "L" ? 1 : 2]);
   const csv = rows.join("\n") + "\n", results: Results = {
     source: "simulated", played, rows: rows.length - 1, bytes: Buffer.byteLength(csv),
     five: { table, items, players: PLAYERS.map((p) => seen(p, table)) },
-    spread, apart, mild, check: { forms, places, again, several }, said: { ids: KINDS.map(([id]) => id), players: said }, change,
+    spread, apart, mild, check: { forms, places, again, several }, said: { ids: KINDS.map(([id]) => id), players: said }, change, drops,
   };
   return { results, csv };
 }

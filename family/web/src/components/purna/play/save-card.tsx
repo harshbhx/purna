@@ -13,7 +13,7 @@ import { addRound, isAway, keepUnsent, makePage, pageToBe, sendUnsent, useUnsent
 
 /** `known`: the name on the family page this device has, when it's already been asked for. `also`: the rounds before this one
  *  in the same sitting, which nobody could save from inside a headset; they go with it, and `alsoSays` says so. */
-export function SaveCard({ session, t, known, also = [], alsoSays }: { session: SessionJson; t: PlayText; known?: string; also?: SessionJson[]; alsoSays?: string }) {
+export function SaveCard({ session, t, h = t.saveH, known, also = [], alsoSays }: { session: SessionJson; t: PlayText; h?: string; known?: string; also?: SessionJson[]; alsoSays?: string }) {
   // "asking": there's a page on this device and its name is on the way. "away": it couldn't be reached just now.
   const [page, setPage] = useState<{ is: "none" | "asking" | "known" | "away"; name: string }>(() => (known && getKey() ? { is: "known", name: known } : { is: getKey() ? "asking" : "none", name: "" }));
   const [typed, setTyped] = useState("");
@@ -72,7 +72,7 @@ export function SaveCard({ session, t, known, also = [], alsoSays }: { session: 
 
   return (
     <section id="save" aria-labelledby="save-h" className="on-marigold flex w-full flex-col gap-3.5 rounded-3xl p-6 sm:p-7">
-      <h2 id="save-h" className="display m-0 text-[28px] leading-tight">{t.saveH}</h2>
+      <h2 id="save-h" className="display m-0 text-[28px] leading-tight">{h}</h2>
       {saved !== null ? (
         <div role="status" className="flex flex-col items-start gap-4">
           <p className="m-0 flex items-center gap-2.5 text-[19px] font-semibold"><Check className="size-6 shrink-0" aria-hidden="true" strokeWidth={2.6} />{t.saved(saved)}</p>
@@ -87,13 +87,15 @@ export function SaveCard({ session, t, known, also = [], alsoSays }: { session: 
               <p className="m-0 text-[18px] leading-normal">{t.saveB}</p>
               <div className="flex flex-col gap-2">
                 <Label htmlFor="save-name">{t.saveName}</Label>
-                <Input id="save-name" name="nickname" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={t.saveNamePh} maxLength={40} required pattern=".*\S.*" autoComplete="off" className="border-transparent" />
+                {/* An example inside the field looks as if somebody had filled it in already. */}
+                <p id="save-name-ex" className="m-0 text-[17px]">{t.saveNameEx}</p>
+                <Input id="save-name" name="nickname" value={typed} onChange={(e) => setTyped(e.target.value)} aria-describedby="save-name-ex" maxLength={40} required pattern=".*\S.*" autoComplete="off" className="border-transparent" />
               </div>
             </>
           )}
           {also.length > 0 && alsoSays && <p id="save-also" className="m-0 text-[18px] leading-normal">{alsoSays}</p>}
           <Button id="save-go" type="submit" size="lg" className="self-start" disabled={busy || page.is === "asking"}>
-            {busy ? t.saving : coming ? t.saveTo(coming) : page.is === "known" ? t.saveTo(page.name) : page.is === "none" ? t.save : t.saveH}
+            {busy ? t.saving : coming ? t.saveTo(coming) : page.is === "known" ? t.saveTo(page.name) : page.is === "none" ? t.save : h}
           </Button>
           {failed && <p role="alert" className="m-0 text-[17px] font-semibold">{t.saveFail}</p>}
         </form>

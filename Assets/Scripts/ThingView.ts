@@ -4,6 +4,7 @@
 // Whole and broken share every colour, so telling them apart takes attention to both sides of each one and not an eye for colour.
 
 import { Interactable } from "SpectaclesInteractionKit.lspkg/Components/Interaction/Interactable/Interactable";
+import type { Aiming } from "./Aiming";
 import { CALM, LILAC, MARIGOLD, ease, smooth } from "./Brand";
 import { Target } from "./Core/Look";
 import { Hand, Item, Side, Theme } from "./Core/PurnaTypes";
@@ -63,7 +64,8 @@ export class ThingView {
   private aim: Target | null = null;
   private stands: vec3 | null = null;
 
-  constructor(parent: SceneObject, readonly item: Item, readonly theme: Theme, private a: TableAssets, onPinch: ((item: Item, hand?: Hand) => void) | null) {
+  /** `aiming`: where many things stand close together, which one a hand means (Aiming.ts). */
+  constructor(parent: SceneObject, readonly item: Item, readonly theme: Theme, private a: TableAssets, onPinch: ((item: Item, hand?: Hand) => void) | null, private aiming: Aiming | null = null) {
     this.size = item.sizeCm * DRAWN;
     this.look = lookOf(item.kind === "chipped" ? item.chip : null);
     this.root = global.scene.createSceneObject("Thing " + item.id + " (" + theme + ", " + this.look + ")");
@@ -93,13 +95,13 @@ export class ThingView {
     col.fitVisual = false;
     const it = this.root.createComponent(Interactable.getTypeName()) as Interactable;
     it.targetingMode = 3;
-    it.onHoverEnter.add(() => this.point(true));
-    it.onHoverExit.add(() => this.point(false));
+    it.onHoverEnter.add((e) => { if (this.aiming) this.aiming.enter((e && e.interactor) || null, this); else this.point(true); });
+    it.onHoverExit.add((e) => { if (this.aiming) this.aiming.leave((e && e.interactor) || null, this); else this.point(false); });
     // The kit says which hand it was (1 left, 2 right); each hand can perform differently.
     it.onTriggerStart.add((e) => {
-      if (this.growing < 0) return; // it's on its way out
-      const hand = e && e.interactor ? e.interactor.inputType : 0;
-      onPinch(this.item, hand === 1 ? "L" : hand === 2 ? "R" : undefined);
+      const by = (e && e.interactor) || null, hand = by ? by.inputType : 0, it = this.aiming ? this.aiming.meant(by, this) : this;
+      if (it.growing < 0) return; // it's on its way out
+      onPinch(it.item, hand === 1 ? "L" : hand === 2 ? "R" : undefined);
     });
   }
 

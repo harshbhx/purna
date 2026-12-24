@@ -21,7 +21,7 @@ describe("what the help pages say", () => {
   it("has the pages a health tool needs, each on a shelf and with the day it was last checked", () => {
     expect(help.map((p) => p.id)).toEqual([
       "overview", "safety", "carers", "trouble", "report", "clinicians", "therapists", "measures", "glossary",
-      "privacy", "security", "terms", "accessibility", "evidence", "research", "results", "architecture", "setup",
+      "privacy", "security", "terms", "accessibility", "evidence", "research", "results", "architecture", "headsets", "setup",
     ]);
     expect(new Set(help.map((p) => p.group))).toEqual(new Set(HELP_GROUPS.map((g) => g.id)));
     for (const p of help) {

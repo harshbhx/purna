@@ -70,6 +70,19 @@ describe("the shelf", () => {
       expect(Math.sign(other.x)).toBe(easy);
     }
   });
+  // "Another round" is long, and once pushed Done out of the middle, for someone who had just said they were tired.
+  it("keeps the main button in the very middle, whatever stands beside it, and inside the panel", () => {
+    const wider = (t: string, s: StyleName) => measure(t, s) * 1.04;
+    for (const { code } of LANGS) for (const easy of [1, -1] as const) for (const [main, other] of [
+      [{ label: XR[code].go }, { label: PLAY[code].left, above: XR[code].miss }], [{ label: XR[code].go }, { label: PLAY[code].right, above: XR[code].miss }],
+      [{ label: XR[code].enough }, { label: PLAY[code].again }], [{ label: PLAY[code].again }, { label: XR[code].enough }], [{ label: PLAY[code].on }, { label: XR[code].end }],
+    ]) {
+      const all = layout({ title: XR[code].choose, pills: [{ id: "main", main: true, ...main }, { id: "other", ...other }], middle: "main", easy }, wider), at = (id: string) => all.pills.find((p) => p.id === id)!;
+      expect(at("main").x, `${code} ${main.label}`).toBe(0);
+      if (at("other").x === 0) expect(at("main").y).toBeGreaterThan(at("other").y); else expect(Math.sign(at("other").x)).toBe(easy);
+      for (const p of all.pills) expect(Math.abs(p.x) + p.w / 2, `${code} ${main.label}`).toBeLessThanOrEqual(all.w / 2);
+    }
+  });
   it("never lets words and buttons touch", () => {
     for (const [name, spec] of Object.entries(screens)) {
       const laid = layout(spec, measure), top = Math.max(0, ...laid.pills.map((p) => p.y + p.h / 2));

@@ -1,0 +1,14 @@
+/* The dots round the cup of tea on /testers: rings while you wait, and filled, one after the other, when you've pressed. */
+.tr-dot { fill: transparent; stroke: #2a1140; stroke-width: .032; transition: fill .18s linear; }
+.tr-dot[data-lit] { fill: #2a1140; }
+.tr-dot:not([data-lit]) { transition: none; }
+@media (prefers-reduced-motion: reduce) { .tr-dot { transition: none; } }
+/* How each task went: three choices beside each other, and the task above them on a phone. */
+.tr-went { display: grid; grid-template-columns: 1fr 1.55fr 1fr; gap: 6px; }
+.tr-went label, .tr-pick label { position: relative; cursor: pointer; }
+.tr-went input, .tr-pick input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.tr-went span, .tr-pick span { display: flex; align-items: center; justify-content: center; min-height: 50px; padding: 6px 10px; border: 2px solid rgb(42 17 64 / .42); border-radius: 26px; font-size: 17px; font-weight: 600; line-height: 1.2; text-align: center; }
+.tr-pick span { padding-inline: 20px; }
+.tr-went :hover > span, .tr-pick :hover > span { border-color: #2a1140; }
+.tr-went input:checked + span, .tr-pick input:checked + span { border-color: #2a1140; background: #2a1140; color: #fff; }
+.tr-went input:focus-visible + span, .tr-pick input:focus-visible + span { outline: 3px solid #2a1140; outline-offset: 3px; }
