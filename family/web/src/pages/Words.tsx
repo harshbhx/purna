@@ -1,7 +1,7 @@
 // /words: every line Purna says, in English and in one other language. Two people need it: somebody who speaks that language
 // at home and hears what we can't, and an ethics committee, which has to read what a person in a study will read and hear.
 import { Check, Printer } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PageHead } from "@/components/site/parts";
 import { SiteFrame, useSite } from "@/components/site/site";
 import { Button } from "@/components/ui/button";
@@ -23,13 +23,11 @@ const CHECKED: Partial<Record<Lang, { by: string; on: string }>> = {};
 /** An address with a letter in it is only so long in some mail programs. */
 const LONG = 1700;
 
-/** To the top of a part. How tall the lines off the screen are is only a guess (words.css), so it's aimed again as they appear. */
+/** To the top of the part that has just been opened. On a phone the row of parts slides along, so that its name is in view there. */
 function jump(id: string) {
-  const part = document.getElementById(id);
-  if (!part) return;
-  let left = 8;
-  const aim = () => { part.scrollIntoView({ block: "start", behavior: "instant" }); if (left-- > 0) requestAnimationFrame(aim); };
-  aim();
+  const row = document.querySelector<HTMLElement>(".words-nav"), name = row?.querySelector<HTMLElement>("[aria-current]");
+  if (row && name) row.scrollLeft = name.offsetLeft - row.offsetLeft - 20;
+  document.getElementById(id)?.scrollIntoView({ block: "start", behavior: "instant" });
   document.getElementById(`${id}-h`)?.focus({ preventScroll: true });
 }
 
@@ -50,8 +48,11 @@ export function EveryWord() {
     if (got === want) { setParts(everyWord(want, text)); setKept(readKept(want)); } else setFailed(true);
   }, []);
   useEffect(() => { if (lang) { setParts(null); void get(lang); } }, [lang, get]);
-  const there = parts !== null;
-  useEffect(() => { if (there && location.hash) jump(location.hash.slice(1)); }, [there]);
+  // A thousand lines are too many for one page: a part stands there at a time, the first one or the one in the address.
+  const [at, setAt] = useState(0), jumps = useRef(false), there = parts !== null;
+  useEffect(() => { const i = parts?.findIndex((p) => `#${p.id}` === location.hash) ?? -1; if (i >= 0) { jumps.current = true; setAt(i); } }, [there]); // eslint-disable-line react-hooks/exhaustive-deps
+  const go = (i: number) => { reader.hush(); jumps.current = true; setAt(i); history.replaceState(history.state, "", `#${parts![i].id}`); };
+  useEffect(() => { if (there && jumps.current) { jumps.current = false; jump(parts![at].id); } }, [there, at]); // eslint-disable-line react-hooks/exhaustive-deps
   const pick = (to: Lang) => { reader.hush(); setLang(to); history.replaceState(history.state, "", `?${KEY}=${to}${location.hash}`); };
   const { now, say, hush } = reader;
   const onHear = useCallback((x: Line) => (now?.id === x.id ? hush() : say([x])), [now, say, hush]);
@@ -92,9 +93,9 @@ export function EveryWord() {
           <div className="wrap words-page">
             <div className="words-print"><h1 className="display">Every word in Purna, in English and <span lang={l.code}>{l.name}</span></h1><p className="m-0">Printed on {fmtDate(new Date().toISOString(), { day: "numeric", month: "long", year: "numeric" })} from purna.byharsh.cv/words. All a person in a study would read or hear in the app. The names and numbers are examples. The website’s own pages aren’t in this print.{!CHECKED[l.code] && ` The ${l.english} is our own draft: nobody who speaks it at home has gone through it yet.`}</p></div>
             <nav aria-label="Parts" className="words-nav no-print">
-              {parts.map((p) => <a key={p.id} href={`#${p.id}`} onClick={(e) => { e.preventDefault(); history.replaceState(history.state, "", `#${p.id}`); jump(p.id); }}>{p.h}{kept.done.includes(p.id) ? <Check aria-label="gone through" strokeWidth={3} /> : <span>{p.lines.length}</span>}</a>)}
+              {parts.map((p, i) => <a key={p.id} href={`#${p.id}`} aria-current={i === at || undefined} onClick={(e) => { e.preventDefault(); go(i); }}>{p.h}{kept.done.includes(p.id) ? <Check aria-label="gone through" strokeWidth={3} /> : <span>{p.lines.length}</span>}</a>)}
             </nav>
-            <div>{parts.map((p) => <Part key={`${l.code} ${p.id}`} p={p} lang={l.code} name={l.english} better={kept.better} done={kept.done.includes(p.id)} reader={reader} onHear={onHear} onKeep={onKeep} onDone={onDone} />)}</div>
+            <div>{parts.map((p, i) => <Part key={`${l.code} ${p.id}`} p={p} lang={l.code} name={l.english} better={kept.better} done={kept.done.includes(p.id)} reader={reader} onHear={onHear} onKeep={onKeep} onDone={onDone} off={i !== at} next={parts[i + 1] && { h: parts[i + 1].h, go: () => go(i + 1) }} />)}</div>
           </div>
         )}
       </div>
