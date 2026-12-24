@@ -2,6 +2,7 @@
 // itself needs WebGL2, so it runs in real Chrome in e2e/play.spec.ts.
 import { describe, expect, it } from "vitest";
 import { camera, project, VIEW_CM } from "@/components/purna/table/camera";
+import { reaches } from "@/components/purna/table/drawing";
 import { TableScene } from "@/components/purna/table/scene";
 import { outlineOf, shape } from "@/components/purna/table/shapes";
 import { PurnaEngine } from "../../Assets/Scripts/Core/PurnaEngine";
@@ -121,5 +122,21 @@ describe("a press counts where a thing is seen", () => {
     expect(seen).toBeGreaterThan(1500);
     expect(nothing).toBe(0);                                         // it was 5 to 8 in 100 of the apples, and 10 to 20 picked another one
     expect(right / seen).toBeGreaterThan(0.97);
+  });
+});
+
+describe("the simple drawing", () => {
+  it("gives each one a place of its own to be pressed: as wide as it is at least, and never over its neighbour's", () => {
+    let narrow = 0, over = 0, wide = 0;
+    for (const preset of ["easy", "standard", "hard", "dense"] as const) for (const large of [false, true]) for (let seed = 1; seed <= 25; seed++) {
+      const items = new PurnaEngine({ seed, preset, large }).items("near"), r = reaches(items);
+      items.forEach((a, i) => {
+        if (r[i] < a.sizeCm / 2) narrow++;
+        if (r[i] > a.sizeCm / 2 + 1) wide++;                          // a finger's width more, where there's room
+        items.forEach((b, k) => { if (k > i && r[i] + r[k] > Math.hypot(a.x - b.x, a.u - b.u) + 1e-9) over++; });
+      });
+    }
+    expect([narrow, over]).toEqual([0, 0]);
+    expect(wide).toBeGreaterThan(500);
   });
 });
