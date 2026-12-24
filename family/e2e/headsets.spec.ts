@@ -128,7 +128,7 @@ for (const d of DEVICES) test.describe(d.name, () => {
     await step("there are things to choose from, with Start over them", async () => {
       await me.says(SAYS.choose);
       await me.run(0.9);
-      expect((await me.words()).pills).toEqual(["start", "side"]);
+      expect((await me.words()).pills).toEqual(["start", "side", ...(seesRoom ? ["move"] : [])]);
       if (!phone) await me.picture("choose", (await me.shelf()).at);
       await me.picture("choose-things", await me.onTable(0, 0, 0));
     });
@@ -211,6 +211,64 @@ for (const d of DEVICES) test.describe(d.name, () => {
       await ended(me, info, true);
     });
     await step("the room round it costs no more than a headset can draw", () => cost(me, info));
+    expect(problems).toEqual([]);
+  });
+
+  if (["quest-3", "pico-4-ultra", "spectacles", "android-phone"].includes(d.id)) test(one("their own table: never set in the air, and it can be set down again"), async ({ page }, info) => {
+    const { me, problems } = await visit(page, info, d, { settings: { practice: false } }), EARLY = phone ? "Point the phone at it, then tap." : "Look down at your table first.", TO: V3 = [0.14, TABLE, -0.72];
+    const level = async (near: V3) => { const at = await me.onTable(0, 0, 0); expect(Math.abs(at[1] - TABLE), "how far above or below their table it is (m)").toBeLessThan(near[2] < -0.7 && !d.features.includes("hit-test") ? 0.1 : 0.05); expect(Math.hypot(at[0] - near[0], at[2] - near[2]), "how far from where they looked (m)").toBeLessThan(0.15); };
+    if (!phone) await step("hands in the lap, reading the words for twenty seconds: nothing is set", async () => {
+      await page.evaluate(() => window.__xr.present("both", false));
+      await me.enter();
+      const at = (await me.shelf()).at;
+      for (let s = 0; s < 20; s++) { await me.face([at[0] + 0.01 * (s % 2), at[1], at[2]], 0.2); await me.run(0.8); }
+      expect((await me.words()).screen).toBe("place");
+      await page.evaluate(() => window.__xr.present("both", true));
+      await me.run(0.4);
+      await me.press(at);
+      expect(await me.words(), "after a press on the words").toMatchObject({ screen: "place", detail: EARLY });
+    }); else await me.enter();
+    await step("nor by a press while they look at somebody beside them", async () => {
+      for (const wait of [0.1, 1.6]) { await me.run(wait); await me.press([0.9, 1.2, -0.5]); expect(await me.words()).toMatchObject({ screen: "place", detail: EARLY }); }
+    });
+    await step("looking at their table and pressing sets it there", async () => { await toChoosing(me, d); await level(AHEAD); });
+    await step("before a round it can be set down again", async () => {
+      await me.until(SAYS.place, () => me.button("move"));
+      await me.face(TO);
+      await me.run(0.8);
+      await me.until(SAYS.choose, () => me.press(TO));
+      await level(TO);
+      await me.run(0.9);
+    });
+    await step("and from the pause of one, which waits as it was", async () => {
+      await me.until(SAYS.round, () => me.button("start"));
+      await me.run(0.7);
+      await light(me, whole[0]);
+      await page.evaluate(() => window.__xr.menu("visible-blurred"));
+      await me.run(0.3);
+      await page.evaluate(() => window.__xr.menu("visible"));
+      await me.says(SAYS.paused);
+      await me.run(0.8);
+      if (!phone) await fits(me, "on");
+      await me.until(SAYS.place, () => me.button("move"));
+      await me.run(0.4);
+      expect(await standing(me), "lamps in view while the table is moved").toEqual([]);
+      await me.face(AHEAD);
+      await me.run(0.8);
+      await me.until(SAYS.paused, () => me.press(AHEAD));
+      await level(AHEAD);
+      expect(await standing(me)).toEqual(places(items));
+      await me.run(0.8);
+      await me.button("on");
+      await me.run(0.6);
+      expect(await count(me)).toBe(1);
+      await light(me, whole[1]);
+      await me.button("finish");
+      await ended(me, info);
+      const [s] = await savedRounds(page);
+      expect(s.near.events.map((e) => e.r)).toEqual(["lit", "lit"]);
+      expect(s.rest?.pauses).toBe(1);
+    });
     expect(problems).toEqual([]);
   });
 

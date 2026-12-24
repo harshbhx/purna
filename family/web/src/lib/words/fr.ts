@@ -297,6 +297,7 @@ export const xr: XrText = {
   closed: "Le casque s’est fermé avant le début de la séance. Appuyez sur Commencer pour réessayer.", cut: "Ce contrôle n’a pas été terminé, il ne compte donc pas. Appuyez sur Commencer pour réessayer.", failed: "Le casque ne s’est pas ouvert. Vérifiez que cette page est ouverte dans le navigateur du casque, puis réessayez.", refused: "Le casque a demandé une autorisation et ne l’a pas eue. Appuyez encore sur Commencer, puis choisissez Autoriser.", tryRoom: "Commencer plutôt dans la pièce virtuelle", viewer: "Commencer dans un casque en carton",
   set: "Où est votre table ?", setPinch: "Regardez-la, puis pincez.", setPull: "Regardez-la, puis appuyez sur la gâchette.", setOutline: "Pincez quand le contour est dessus.", setOutlinePull: "Appuyez sur la gâchette quand le contour est dessus.",
   setHold: "Regardez-la sans bouger.", setRaise: "Levez une main et pincez. Ou regardez-la sans bouger.", startHold: "Regardez « Commencer » sans bouger.", startRaise: "Levez une main et pincez « Commencer ». Ou regardez-le sans bouger.",
+  setDown: "Baissez d’abord la tête vers votre table.", move: "Déplacer la table",
   choose: "Que met-on sur la table ?", theirs: "Votre thérapeute a choisi cette séance.", go: "Commencer", miss: "Côté oublié",
   whole: "Trouvez les entiers.", broken: "Laissez les abîmés.", ok: "C’est compris",
   tryPinch: "À vous : pincez celui qui est entier.", tryPull: "À vous : visez celui qui est entier et appuyez sur la gâchette.", tryHold: "À vous : regardez celui qui est entier sans bouger.",

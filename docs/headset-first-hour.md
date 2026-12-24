@@ -21,7 +21,8 @@ Open `purna.byharsh.cv/xr?test` in the headset's own browser and press **Start t
 | The time from Start to the first words | Under 5 seconds | Dark for 6 seconds and then a picture: the browser offers layers and can't use them, and Purna went back to the older way. The report says "only without layers". Dark for good: that didn't help either, so send the browser's name and version |
 | Your room, then the words | The words stand still in the room, a metre away, and never come along when you turn your head | Words that follow your head, or a second set of buttons floating somewhere: the page itself is being shown in the room (`heldInHand` in `lib/xr-support.ts`) |
 | The colours | White words, a warm yellow button, dark violet behind it, as on the page | Pale and grey: colours are turned to the screen's twice. Too dark: once too few. It has happened on Vision Pro [1] |
-| The outline on the table | It lies on the wood when you look at the middle of the table | It floats: this headset can't find the table. Look a little further down or up until it lies there, then press |
+| The outline on the table | It's dim while you read, and bright on the wood when you look at the middle of the table | It floats: this headset can't find the table. Look a little further down or up until it lies there, then press |
+| A press while you still read the words | Nothing is set, and it says "Look down at your table first." | The table hangs in the air: say how far you looked down (`placing.ts`) |
 | The three lamps | They stand on the table when you lean left and right | They slide: the height is wrong by a few centimetres. Measure by how much with a finger |
 | A press | The first press works | Count the presses that did nothing, and say what your hand was doing |
 | The bell | From the side it says | Both times the same side, or from the front: see "sound" below |

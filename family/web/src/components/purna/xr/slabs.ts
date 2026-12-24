@@ -53,20 +53,21 @@ uniform vec4 uOver[3]; uniform vec4 uHeld[3]; uniform vec3 uSun; uniform float u
 float box(vec2 p, vec2 h, float r){ vec2 q = abs(p) - h + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }
 void main(){
   float d = -box(vQ.xy, vSize.xy, vSize.w), px = fwidth(d) + 1e-4, up = vQ.y / vSize.y, across = vQ.x / vSize.x;
-  float face = smoothstep(0.55, 0.98, vL.z), sun = max(dot(normalize(vN), uSun), 0.);
+  float face = smoothstep(0.55, 0.98, vL.z), sun = face < 1. ? max(dot(normalize(vN), uSun), 0.) : 0.;       // only its round edge catches any
   vec3 c = vFill.rgb; float a = vFill.a;
   if (vNow.w < 0.5) {                                                                       // night glass
     c *= mix(0.80, 1.22, smoothstep(-1., 1., up));
     for (int i = 0; i < 3; i++) {                                                           // each button's shadow on it, longer the higher it stands
-      if (uOver[i].z <= 0.) continue;
-      float lift = uHeld[i].x, s = box(vQ.xy - uOver[i].xy - vec2(0.10, -0.45) * (0.6 + lift), uOver[i].zw, min(uOver[i].w, uHeld[i].y));
-      c *= 1. - 0.55 * uHeld[i].z * smoothstep(0.9 + 0.8 * lift, -0.7, s);
+      vec4 b = uOver[i];
+      vec2 q = vQ.xy - b.xy, far = abs(q) - b.zw;
+      if (b.z > 0. && max(far.x, far.y) < 2.) {                                             // it ends within 2 cm of the button
+        float lift = uHeld[i].x, s = box(q - vec2(0.10, -0.45) * (0.6 + lift), b.zw, min(b.w, uHeld[i].y));
+        c *= 1. - 0.55 * uHeld[i].z * smoothstep(0.9 + 0.8 * lift, -0.7, s);
+      }
     }
-    float hair = smoothstep(0.13 + px, 0.13 - px * 0.5, d) * face;
-    c = mix(c, vRim.rgb, hair * vRim.a);
-    float light = exp(-(vSize.y - vQ.y) / 1.5) * (0.62 - 0.38 * across);                    // light from the left, caught along the top
-    c += vec3(0.78, 0.64, 0.94) * light * 0.17 * face;
-    c += (1. - face) * (vec3(0.80, 0.68, 0.98) * sun * 0.42);
+    if (d < 0.13 + px) c = mix(c, vRim.rgb, smoothstep(0.13 + px, 0.13 - px * 0.5, d) * face * vRim.a);
+    if (vSize.y - vQ.y < 9.) c += vec3(0.78, 0.64, 0.94) * exp(-(vSize.y - vQ.y) / 1.5) * (0.62 - 0.38 * across) * 0.17 * face;   // light from the left, caught along the top
+    if (face < 1.) c += (1. - face) * (vec3(0.80, 0.68, 0.98) * sun * 0.42);
     a = mix(min(1., a + 0.06), a, face);
   } else {                                                                                  // a pill
     float point = vNow.x, press = vNow.y, off = vNow.z;

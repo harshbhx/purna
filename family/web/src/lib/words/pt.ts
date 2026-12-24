@@ -294,6 +294,7 @@ export const xr: XrText = {
   closed: "O headset fechou antes de a rodada começar. Toque em Começar para tentar de novo.", cut: "Essa checagem ficou pela metade, então não conta. Toque em Começar para tentar de novo.", failed: "O headset não abriu. Confira se esta página está aberta no navegador do próprio headset e tente de novo.", refused: "O headset pediu permissão e não recebeu. Toque em Começar de novo e escolha Permitir.", tryRoom: "Começar na sala virtual", viewer: "Começar em um visor de papelão",
   set: "Onde está a sua mesa?", setPinch: "Olhe para ela e pince.", setPull: "Olhe para ela e aperte o gatilho.", setOutline: "Pince quando o contorno estiver sobre ela.", setOutlinePull: "Aperte o gatilho quando o contorno estiver sobre ela.",
   setHold: "Olhe para ela sem se mexer.", setRaise: "Levante a mão e pince. Ou olhe para ela sem se mexer.", startHold: "Olhe para “Começar” sem se mexer.", startRaise: "Levante a mão e pince “Começar”. Ou olhe para ele sem se mexer.",
+  setDown: "Primeiro, olhe para baixo, para a sua mesa.", move: "Mover a mesa",
   choose: "O que vai à mesa hoje?", theirs: "Seu terapeuta escolheu esta rodada.", go: "Começar", miss: "Lado que escapa",
   whole: "Encontre os inteiros.", broken: "Deixe os quebrados.", ok: "Entendi",
   tryPinch: "Experimente: pince o que está inteiro.", tryPull: "Experimente: aponte para o que está inteiro e aperte o gatilho.", tryHold: "Experimente: olhe para o que está inteiro sem se mexer.",

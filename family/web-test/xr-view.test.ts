@@ -2,6 +2,7 @@
 // test of it comes to. The views are the makers' own numbers where they give them (docs/headsets.md has the sources).
 import { describe, expect, it } from "vitest";
 import { AWAY, layout, sizeOf, TYPE, type ShelfSpec, type StyleName } from "@/components/purna/xr/layout";
+import { ALONG } from "@/lib/along-text";
 import { LANGS } from "@/lib/lang";
 import { PLAY, sentenceOf } from "@/lib/play-text";
 import type { SessionJson } from "@/lib/types";
@@ -93,13 +94,14 @@ const round = { near: { leftHits: 18, leftTotal: 20, rightHits: 19, rightTotal: 
 /** Everything the shelf ever says, in one language. */
 function screens(lang: (typeof LANGS)[number]["code"]): Record<string, ShelfSpec> {
   const w = XR[lang], t = PLAY[lang], q = XR_TEST[lang].words, feel = (["fine", "tired", "dizzy"] as const).map((id) => ({ id, label: id === "fine" ? w.good : t[id], feel: id }));
-  const yes = [{ id: "yes", label: q.yes, main: true }, { id: "no", label: q.no }];
+  const yes = [{ id: "yes", label: q.yes, main: true }, { id: "no", label: q.no }], move = { id: "move", label: w.move, under: true };
   return {
     place: { title: w.set, line: w.setOutline }, pull: { title: w.set, line: w.setOutlinePull }, hold: { title: w.set, line: w.setHold }, raise: { title: w.set, line: w.setRaise },
-    choose: { title: w.choose, line: w.startRaise, pills: [{ id: "start", label: w.go, main: true }, { id: "side", label: t.right, above: w.miss }], middle: "start" },
+    choose: { title: w.choose, line: w.startRaise, pills: [{ id: "start", label: w.go, main: true }, { id: "side", label: t.right, above: w.miss }, move], middle: "start" },
     check: { title: t.check.h, line: t.check.lede, pills: [{ id: "start", label: w.go, main: true }], middle: "start" },
     learn: { pair: [w.broken, w.whole], pills: [{ id: "ok", label: w.ok, main: true }] }, attempt: { pair: [w.broken, w.whole], line: w.tryPull }, stuck: { pair: [w.broken, w.whole], line: w.tryPull, pills: [{ id: "ok", label: w.ok, main: true }] }, rise: { title: w.rise, line: w.riseB },
-    round: { title: t.h.biscuits, line: w.pinchOther }, trigger: { title: t.h.biscuits, line: w.pull }, paused: { title: t.paused, pills: [{ id: "on", label: t.on, main: true }, { id: "finish", label: w.end }], middle: "on" },
+    round: { title: t.h.biscuits, line: w.pinchOther }, trigger: { title: t.h.biscuits, line: w.pull }, paused: { title: t.paused, pills: [{ id: "on", label: t.on, main: true }, { id: "finish", label: w.end }, move], middle: "on" },
+    early: { title: w.set, line: w.setDown }, watched: { title: t.paused, pills: [{ id: "on", label: t.on, main: true }, { id: "finish", label: w.end }, { id: "alone", label: ALONG[lang].stop }, move], middle: "on" },
     ended: { title: t.ended }, feel: { title: t.feelH, pills: feel }, stop: { title: w.stop, line: w.stopB },
     flower: { title: sentenceOf(t, round), line: w.rest, pills: [{ id: "done", label: w.enough, main: true }, { id: "again", label: t.again }], middle: "done" },
     see: { title: q.see, line: q.seeB, pills: yes, middle: "yes" }, reach: { title: q.reach, line: q.reachB, pills: [{ id: "skip", label: q.skip }] }, stand: { title: q.stand, pills: yes, middle: "yes" },

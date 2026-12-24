@@ -101,9 +101,10 @@ Write down how it's done, and who did it when. In [a test at Yale](https://www.n
 |---|---|
 | The page says "Purna for headsets" and has no Start | This browser can't open a headset. Use the one in the table above, inside the headset, and update it |
 | "The headset asked for permission and didn't get it" | Press **Start** again and choose **Allow**. If it doesn't ask any more, allow this site in the browser's settings |
-| The lamps float, or sink into the table | Start again, and look at the middle of the table as you press. More light helps |
+| Pressing does nothing at "Where's your table?" | Look down at the table first, until the outline on it is bright. Then press |
+| The lamps float, sink into the table, or stand too far to one side | Press **Move the table**, before a round or in its pause. Look at the middle of the table as you press. More light helps |
 | Pinching does nothing | Hold your hand where the headset can see it, with no sleeve over it, and with the lights on. In a round, Purna asks for a hand it hasn't seen for ten seconds, and waits. If it still can't see one, you can look at a lamp and hold still. Controllers work too |
-| Everything is in the wrong place | Hold the headset's own button to bring it back in front of you. On your own table, the lamps stay on the table |
+| Everything is in the wrong place | Hold the headset's own button to bring it back in front of you. On your own table the lamps stay where they are, so press **Move the table** |
 | It stutters | Close everything else, and start the headset again |
 | The words are hard to read | Clean the lenses, and move the headset up or down until they're sharp |
 | There are fewer lamps than you expected (Spectacles, SPECS, Magic Leap) | Their view is smaller than the table. A lamp shows once all of it fits, so turn your head and the others appear |
