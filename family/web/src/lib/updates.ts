@@ -3,6 +3,17 @@ export interface Update { day: string; when: string; title: string; /** Its pict
 
 export const UPDATES: Update[] = [
   {
+    day: "2026-12-24", when: "24 December 2026", title: "Easier to begin, and to come back tomorrow", pic: "day",
+    items: [
+      { t: "A round says when it’s over.", b: "Once the bell and the light have come and gone, Done stands in the middle. Nobody has to sit in front of a quiet table and wonder." },
+      { t: "After it, one question at a time.", b: "Keep the flower. Then see today’s rounds side by side, and pick a time for the next one. It goes into your own calendar." },
+      { t: "Something to follow first.", b: "Lamps that float to the side they miss, before the search. It’s off until somebody switches it on, in Settings or on the therapist’s page. Ask the therapist first." },
+      { t: "Therapists: start with someone new, in the room.", b: "Play the first round together on your phone. Their page is made on your own list, and the family gets it with one code." },
+      { t: "Your list begins with whoever needs a look.", b: "With the reason beside the name, such as “Felt dizzy last time”. And there’s one page to print for their doctor, with your own words on top." },
+    ],
+    link: { href: "/docs/carers#after-a-round", words: "What to do after a round" },
+  },
+  {
     day: "2026-12-24", when: "24 December 2026", title: "What we found when we tried to break it", pic: "broken",
     items: [
       { t: "When to call for help comes first.", b: "The signs of a stroke, choking, a fit, and a sudden change on either side. Every page about them begins with what to do." },
