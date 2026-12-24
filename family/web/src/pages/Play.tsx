@@ -115,7 +115,7 @@ export function Play() {
   const [over, setOver] = useState(false);                       // the round has ended; the last flame is still catching
   const [enough, setEnough] = useState(false);                   // there's no more help to come, so Done stands between the arrows
   const [turned, setTurned] = useState(false);                   // they've looked along the table in this round
-  const [steady, setSteady] = useState(true);                    // the finger that set this table is off it (TWICE_MS)
+  const [steady, setSteady] = useState(true), early = useRef(false);   // the finger that set this table is off it (TWICE_MS); this press began before that
   const [sel, setSel] = useState<number | null>(null);
   const [byKeys, setByKeys] = useState(false), [told, setTold] = useState("");   // somebody plays with the keyboard; what a screen reader says of the one that's picked
   const [held, setHeld] = useState<{ id: number; p: number } | null>(null);
@@ -367,6 +367,10 @@ export function Play() {
     if (kind === "lit") { play("light", pan); setLit(new Set(e.litIds("near"))); foundAt.current = now(); helpedAt.current = null; reminded.current = false; setEnough(false); }
     else if (kind === "chipped") { play("tick", pan); setRocked((r) => ({ id: it.id, n: (r?.n ?? 0) + 1 })); }
   }
+
+  /** Only a press waits for the finger that set this table (TWICE_MS). Turning the table doesn't, and neither does a pointer that rests
+   *  on a lamp: whoever can't press lights them that way, and it may be there already. */
+  const press = (it: Item) => { if (early.current) early.current = false; else pick(it); };
 
   // The frame loop: tells the engine the time and where you're looking, and passes on its hints.
   const loop = useRef<(t: number, dt: number) => void>(() => {}), startRoundNow = useRef(startRound);
@@ -627,7 +631,7 @@ export function Play() {
     stage === "result" && session ? (simple ? null : <div id="play-replay" className="absolute inset-0 flex bg-card p-3 sm:p-5"><Replay session={session} replayKey={search.again} className="m-auto max-h-full" /></div>)
       : playing || asking ? (
         <div className={cn("absolute inset-0 flex p-2 pt-28 pb-28 transition-opacity sm:p-10 sm:pt-28 sm:pb-24", (asking || paused || ended) && "opacity-20")}>
-          <Drawing t={t} items={items} lit={lit} theme={set.theme} side={set.side} large={set.large} neglect={set.neglect} cx={cx} cue={seenCue} beam={beam} held={held?.id ?? null} dwell={held?.p ?? 0} onPick={pick} onHover={set.dwell ? onHover : undefined} />
+          <Drawing t={t} items={items} lit={lit} theme={set.theme} side={set.side} large={set.large} neglect={set.neglect} cx={cx} cue={seenCue} beam={beam} held={held?.id ?? null} dwell={held?.p ?? 0} onPick={press} onHover={set.dwell ? onHover : undefined} />
         </div>
       ) : <picture><source srcSet={`/media/table/${set.theme}.avif`} type="image/avif" /><img src={`/media/table/${set.theme}.webp`} alt="" className="absolute inset-0 size-full object-cover" /></picture>
   ) : (
@@ -637,7 +641,7 @@ export function Play() {
       <LiveTable over={stage === "intro"}
         items={items} lit={stage === "result" ? search.lit : lit} theme={shown.theme} side={shown.side} large={set.large && stage !== "intro"} neglect={playing ? set.neglect : "off"}
         cx={cx} lean={head.lean} cue={seenCue} beam={stage === "task" ? beam : 0} selected={playing && !paused && !over ? held?.id ?? sel : null} dwell={held?.p ?? 0} rocked={rocked} above={stage === "result"} dim={dim}
-        onPick={playing ? pick : undefined} onTurn={playing ? turn : undefined} onHover={playing && set.dwell ? onHover : undefined}
+        onPick={playing ? press : undefined} onTurn={playing ? turn : undefined} onHover={playing && set.dwell ? onHover : undefined}
         onOverhead={stage === "result" ? setPlace : undefined} find={lampAt} onFail={() => setLive(false)}
       >
         {stage === "result" && place && session && !simple && (
@@ -656,7 +660,8 @@ export function Play() {
       {...(playing ? { tabIndex: 0, role: "application", "aria-label": t.table } : { tabIndex: -1 })}
       data-view={drawing ? "drawing" : "table"} data-phase={phase} data-side={shown.side} data-theme={shown.theme} data-neglect={set.neglect} data-large={set.large ? "on" : "off"}
       data-paused={paused ? "true" : "false"} data-lit={lit.size} data-yaw={Math.round(yawFor(cx))} data-items={items.length}
-      className={cn("overflow-hidden outline-none", !steady && "pointer-events-none", stage === "result" ? "relative aspect-[41/29] rounded-3xl md:rounded-[40px]" : stage === "intro" ? "portrait:relative portrait:[grid-area:1/1] landscape:absolute landscape:inset-0" : "absolute inset-0 focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring")}
+      onPointerDownCapture={() => { early.current = !steady; }} onKeyDownCapture={() => { early.current = false; }}
+      className={cn("overflow-hidden outline-none", stage === "result" ? "relative aspect-[41/29] rounded-3xl md:rounded-[40px]" : stage === "intro" ? "portrait:relative portrait:[grid-area:1/1] landscape:absolute landscape:inset-0" : "absolute inset-0 focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring")}
     >
       {picture}
     </div>
