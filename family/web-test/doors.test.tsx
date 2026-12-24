@@ -161,6 +161,18 @@ describe("the only key there is", () => {
   });
 });
 
+describe("a weak line", () => {
+  it("ends every wait: whatever is asked, somebody hears within a minute that there was no answer", async () => {
+    vi.useFakeTimers();
+    mute = /./;
+    for (const [method, path] of [["GET", "/me"], ["POST", "/me/shares"], ["PATCH", "/me/shares/x"], ["DELETE", "/me"], ["PUT", "/me/noticed"], ["POST", "/doctor/notes"], ["POST", "/pair"]]) {
+      const end = expect(api(path, { method, auth: "k".repeat(43) }), `${method} ${path}`).rejects.toThrow(/Couldn't reach Purna/);
+      await vi.advanceTimersByTimeAsync(60_000);
+      await end;
+    }
+  });
+});
+
 describe("a therapist's page that has been open for a while", () => {
   const LINK = "L".repeat(43), notes = () => pages.get("k".repeat(43))!.notes.map((n) => n.text);
   beforeEach(() => { pages.set("k".repeat(43), { name: "Hansa", rounds: [round("a")], notes: [] }); links.set(LINK, "k".repeat(43)); history.replaceState(null, "", `/doctor#t=${LINK}`); });

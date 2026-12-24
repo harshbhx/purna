@@ -9,6 +9,7 @@ let here: string | null = null;
 export function getKey(): string | null {
   try { return localStorage.getItem(KEY) ?? here; } catch { return here; }
 }
+/** False when this browser won't keep it. */
 export function setKey(k: string): boolean {
   try { localStorage.setItem(KEY, k); here = null; return true; } catch { here = k; return false; }
 }
@@ -30,7 +31,7 @@ const away = () => new ApiError(0, "offline", "Couldn't reach Purna. Check your 
  *  they close the page and lose what they had. What was being sent may have arrived, so everything here can be sent twice: a round that's
  *  on the page stays there once, and a page that's being made has its key already (lib/making.ts). A code is used up the moment it
  *  arrives, so its answer gets as long as Safari would give it. */
-const PATIENCE = 20_000, SAVING: Record<string, number> = { "/sessions": 30_000, "/me/import": 30_000, "/pair": 60_000 };
+const PATIENCE = 20_000, SENDING = 30_000, PAIRING = 60_000;
 /** The page that's only on this device. Its code comes with the first round, and is kept for when there's no internet. */
 export const onDevice = () => import("./on-device").catch((): never => { throw away(); });
 
@@ -40,16 +41,16 @@ export async function api<T = unknown>(path: string, opts: { method?: string; bo
   const headers: Record<string, string> = {};
   if (body !== undefined) headers["content-type"] = "application/json";
   if (auth) headers.authorization = "Bearer " + auth;
-  const ms = method === "GET" ? PATIENCE : method === "POST" ? SAVING[path] : 0, patience = ms ? new AbortController() : null, late = patience && setTimeout(() => patience.abort(), ms);
+  const patience = new AbortController(), late = setTimeout(() => patience.abort(), method === "GET" ? PATIENCE : path === "/pair" ? PAIRING : SENDING);
   let r: Response, data: any = null;
   try {
-    r = await fetch("/api/v1" + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), ...(patience && { signal: patience.signal }) });
+    r = await fetch("/api/v1" + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), signal: patience.signal });
     if (r.status === 204) return null as T;
     data = await r.json().catch(() => null);                       // not JSON
   } catch {
     throw away();
   } finally {
-    if (late) clearTimeout(late);
+    clearTimeout(late);
   }
   if (!r.ok) {
     const e = data && data.error;
