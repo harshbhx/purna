@@ -280,6 +280,8 @@ export const play: PlayText = {
   only: "Só neste aparelho", onlyB: "Crie uma página só neste aparelho. Nada é enviado, ninguém consegue abri-la em outro lugar e, se os dados deste navegador forem apagados, ela se perde.", onlyNo: "Este navegador não guarda nada. Abra o Purna em uma janela comum ou desative “Só neste aparelho”.",
   goes: "Vai para o servidor do Purna, que pode ficar em outro país. Salve só se quem fez a rodada concordar.", goesMore: "Privacidade",
   unsaved: (n) => (n === 1 ? "Uma rodada ainda não foi salva." : `${n} rodadas ainda não foram salvas.`),
+  minutes: (n) => `${n} ${plural(n, "minuto", "minutos")} hoje. O Purna sugere uns dez, na maioria dos dias.`, firstDay: "Para um primeiro dia, uma rodada basta.", enough: "Por hoje está bom",
+  next: { h: "Quando é a próxima?", at: "Amanhã às", other: "Outro dia" },
   whose: (n) => `Esta rodada é de ${n}?`, trying: "Não, eu só estava testando", leftOut: (n) => `Ela não vai para a página de ${n}.`,
   slip: "Apertei o botão errado",
 };

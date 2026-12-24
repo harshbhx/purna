@@ -84,7 +84,7 @@ The site uses no cookies. Your browser keeps a few things so the page works:
 
 **A round in the browser** (/play) runs on your device. What you play is kept for that tab only, and nothing is sent to us, unless you press **Save** or let someone watch along. When you press **Save**, that round goes to your family's page, together with any you played before it in the same tab and haven't saved yet. The page says so above the button, and you can leave those out. Without the internet it waits on this device, and goes there as soon as it can. If this device already has a family's page, /play also asks us for it, to see the name, the level reached and any round the therapist chose.
 
-A reminder, a downloaded file and a picture of the flower are all made on your device. We don't know about them.
+A reminder, a downloaded file and a picture of the flower are all made on your device. We don't know about them. One exception: on an Android phone, the times offered at the end of a round open Google Calendar's own form. When you press one, Google gets that time, the words "A round with Purna" and the address of /play, and never a name or a result.
 
 ## Watching along
 

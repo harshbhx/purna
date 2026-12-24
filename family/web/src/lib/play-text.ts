@@ -58,6 +58,9 @@ export interface PlayText {
   /** Rounds of this visit that nobody has saved: on the first screen, and over the card that saves them when the newest one has
    *  nothing to keep. */
   unsaved: (n: number) => string;
+  /** After a round: how much of today's ten minutes there's been, what's said instead on a first day, and the way to stop, which asks
+   *  when the next one is. `at`: before a choice of hours. */
+  minutes: (n: number) => string; firstDay: string; enough: string; next: { h: string; at: string; other: string };
   /** Whose round it was, before it goes on somebody's page: the question, the answer that keeps it off, and what that comes to. */
   whose: (name: string) => string; trying: string; leftOut: (name: string) => string;
   /** Under what to do about feeling dizzy: takes that answer back. */

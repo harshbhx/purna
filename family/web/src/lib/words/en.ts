@@ -258,6 +258,8 @@ export const PLAY_EN: PlayText = {
   only: "Only on this device", onlyB: "Make a page on this device alone. Nothing is sent, nobody can open it anywhere else, and if this browser is cleared, it’s gone.", onlyNo: "This browser won’t keep anything. Open Purna in an ordinary window, or switch off “Only on this device”.",
   goes: "It goes to Purna’s server, maybe in another country. Save it only if whoever played agrees.", goesMore: "Privacy",
   unsaved: (n) => (n === 1 ? "One round isn’t saved yet." : `${n} rounds aren’t saved yet.`),
+  minutes: (n) => `${n} ${plural(n, "minute", "minutes")} today. Purna suggests about ten, on most days.`, firstDay: "For a first day, one round is plenty.", enough: "That’s enough for today",
+  next: { h: "When’s the next one?", at: "Tomorrow at", other: "Another day" },
   whose: (n) => `Was this ${n}’s round?`, trying: "No, I was trying it", leftOut: (n) => `It stays off ${n}’s page.`,
   slip: "I pressed the wrong one",
 };

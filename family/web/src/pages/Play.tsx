@@ -736,7 +736,7 @@ export function Play() {
         )}
 
         {stage === "result" && session && (
-          <Result key={session.sessionId} session={session} comfort={comfort} step={step} lang={lang} known={family.page?.patient.name} calm={calm} onAgain={due ? home : checking ? practise : begin} checkBefore={lastCheck} older={older} due={due} onTried={tried} onSee={seeAgain}
+          <Result key={session.sessionId} session={session} comfort={comfort} step={step} lang={lang} known={family.page?.patient.name} saved={family.page?.sessions} calm={calm} onAgain={due ? home : checking ? practise : begin} checkBefore={lastCheck} older={older} due={due} onTried={tried} onSee={seeAgain}
             things={!checking && <TableDock title={t.onTable} value={kept.theme} onChange={(theme) => change({ theme })} className="items-start bg-transparent p-0 shadow-none" />}
             table={simple ? null : tablePicture} replay={drawing ? undefined : search.replay} missed={found < whole}
             note={set.neglect !== "off" && (

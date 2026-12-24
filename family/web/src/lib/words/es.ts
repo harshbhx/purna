@@ -279,6 +279,8 @@ export const play: PlayText = {
   only: "Solo en este dispositivo", onlyB: "Crea una página solo en este dispositivo. No se envía nada, nadie puede abrirla en otro lugar y, si se borran los datos de este navegador, se pierde.", onlyNo: "Este navegador no guarda nada. Abre Purna en una ventana normal o desactiva «Solo en este dispositivo».",
   goes: "Va al servidor de Purna, quizá en otro país. Guárdala solo si quien hizo la ronda está de acuerdo.", goesMore: "Privacidad",
   unsaved: (n) => (n === 1 ? "Hay una ronda sin guardar." : `Hay ${n} rondas sin guardar.`),
+  minutes: (n) => `${n} ${plural(n, "minuto", "minutos")} hoy. Purna propone unos diez, la mayoría de los días.`, firstDay: "Para un primer día, con una ronda basta.", enough: "Por hoy es suficiente",
+  next: { h: "¿Cuándo es la próxima?", at: "Mañana a las", other: "Otro día" },
   whose: (n) => `¿Esta ronda es de ${n}?`, trying: "No, solo estaba probando", leftOut: (n) => `No se guarda en la página de ${n}.`,
   slip: "Me equivoqué de botón",
 };

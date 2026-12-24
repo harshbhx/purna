@@ -2,11 +2,16 @@
 // the table a tap away), then the search on the table and every number folded away. Keeping it comes before another round, so
 // that nobody plays on past it, and the card keeps the rounds before it too if nobody has saved those. The person who played
 // sees the flower first; the rest is for whoever sits with them.
+//
+// A sitting is a few rounds: about ten minutes, on most days. So once it's kept, another round is the thing to press, with how much of
+// today's ten there has been, and right under it the way to stop, which needs no reason and asks when the next one is. After
+// "tired", or ten minutes, that question comes first. Nothing counts days in a row, and a first day may be one round.
 import { ChevronRight, Play as PlayIcon, RotateCcw, Send, Stethoscope } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { RoundFlower } from "@/components/brand/round-flower";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { SITE } from "@/lib/facts";
 import { flowerOf } from "@/lib/flower";
 import { fmtDate, fmtWhen } from "@/lib/format";
 import { measuresIn, STRINGS } from "@/lib/i18n";
@@ -14,17 +19,19 @@ import type { Lang } from "@/lib/lang";
 import { sideWord } from "@/lib/objects";
 import { PLAY, sentenceOf } from "@/lib/play-text";
 import { readActive } from "@/lib/round";
-import { bisectWords, measures, unsaved, worthKeeping } from "@/lib/session";
+import { bisectWords, measures, readPlayed, toCard, unsaved, worthKeeping } from "@/lib/session";
 import { shareFlower } from "@/lib/share-flower";
+import { TEN, today } from "@/lib/ten-minutes";
 import type { SessionCard, SessionJson } from "@/lib/types";
 import { XR } from "@/lib/xr-text";
 import type { Comfort } from "../../../../../../Assets/Scripts/Core/PurnaTypes";
+import { NextOne } from "./next-one";
 import { SaveCard } from "./save-card";
 
-export function Result({ session, comfort, step, lang, known, calm, onAgain, things, checkBefore, table, replay, missed, note, onTried, onSee, older = false, due = false }: {
+export function Result({ session, comfort, step, lang, known, saved, calm, onAgain, things, checkBefore, table, replay, missed, note, onTried, onSee, older = false, due = false }: {
   session: SessionJson; comfort: Comfort | null; step: "more" | "fewer" | null; lang: Lang;
-  /** The name on the family page this device has. */
-  known?: string; calm: boolean; onAgain: () => void;
+  /** The name on the family page this device has, and the rounds saved there. */
+  known?: string; saved?: SessionCard[]; calm: boolean; onAgain: () => void;
   /** What the next round's table can hold, to choose from. */
   things?: ReactNode;
   /** After a check: the one before it, null when there wasn't one. */
@@ -48,9 +55,12 @@ export function Result({ session, comfort, step, lang, known, calm, onAgain, thi
   // when it was somebody else's, the page turns to the one before it: what's asked about is always what's shown, or says when it was.
   const [toKeep] = useState(() => { const before = unsaved(!!known).filter((s) => s.sessionId !== session.sessionId); return worthKeeping(session, !!known) ? [session, ...before] : before; });
   const [keep, ...also] = toKeep;
-  const tried = () => { onTried(keep); if (also.length) onSee(also[0]); };
+  const tried = () => { setKept(true); onTried(keep); if (also.length) onSee(also[0]); };
+  // Until the card has done its work, it's the one thing to press.
+  const [kept, setKept] = useState(false), [day] = useState(() => today([...readPlayed().map(toCard), ...(saved ?? [])])), ten = readActive() >= TEN * 60 || day.minutes >= TEN;
+  const [enough, setEnough] = useState(false), stop = enough || ten || comfort === "tired";
   const [sent, setSent] = useState(false);
-  const share = async () => { setSent((await shareFlower(petals, sentence, fmtDate(session.startedAt, { weekday: "long", day: "numeric", month: "long" }, lang), STRINGS[lang].round.notTest, t.shareLine(known ?? null))) === "saved"); };
+  const share = async () => { setSent((await shareFlower(petals, sentence, fmtDate(session.startedAt, { weekday: "long", day: "numeric", month: "long" }, lang), STRINGS[lang].round.notTest, `${t.shareLine(known ?? null)}\n${SITE}/play`)) === "saved"); };
   return (
     <div id="play-result" className="flex flex-col gap-16 md:gap-24">
       <section aria-labelledby="result-h" className="grid items-center gap-x-16 gap-y-7 lg:grid-cols-[1.08fr_1fr]">
@@ -71,10 +81,22 @@ export function Result({ session, comfort, step, lang, known, calm, onAgain, thi
           {comfort === "tired" && <p className="m-0 text-[19px] text-night-muted">{t.tiredB}</p>}
           {comfort === "fine" && step && <p className="m-0 text-[19px] text-night-muted">{step === "more" ? t.more : t.fewer}</p>}
           {comfort === "dizzy" && <Alert variant="danger">{t.dizzyB}</Alert>}
-          {readActive() >= 600 && comfort !== "dizzy" && <Alert id="break-due">{t.rest}</Alert>}
+          {ten && comfort !== "dizzy" && <Alert id="break-due">{t.rest}</Alert>}
           {note}
-          {keep && <SaveCard key={keep.sessionId} session={keep} t={t} h={keep !== session ? t.unsaved(toKeep.length) : none ? t.saveRound : undefined} known={known} when={older || keep !== session ? fmtWhen(keep.startedAt, lang) : undefined} also={also} alsoSays={XR[lang].also(also.length)} onTried={tried} />}
-          {comfort !== "dizzy" && <Button id="play-again" size="xl" variant="night" onClick={onAgain}><RotateCcw className="!size-5" />{due ? t.check.start : checkBefore !== undefined ? t.check.usual : t.again}</Button>}
+          {keep && <SaveCard key={keep.sessionId} session={keep} t={t} h={keep !== session ? t.unsaved(toKeep.length) : none ? t.saveRound : undefined} known={known} when={older || keep !== session ? fmtWhen(keep.startedAt, lang) : undefined} also={also} alsoSays={XR[lang].also(also.length)} onTried={tried} onSaved={() => setKept(true)} />}
+          {stop && comfort !== "dizzy" && <NextOne lang={lang} asked={enough} />}
+          {comfort !== "dizzy" && <Button id="play-again" size="xl" variant={stop || (keep && !kept) ? "night" : "flame"} className="max-sm:w-full" onClick={onAgain}><RotateCcw className="!size-5" />{due ? t.check.start : checkBefore !== undefined ? t.check.usual : t.again}</Button>}
+          {!stop && comfort !== "dizzy" && (
+            <div className="flex w-full flex-col items-start gap-4">
+              {day.first ? <p id="play-today" className="m-0 text-[17px] text-night-muted">{t.firstDay}</p> : day.minutes > 0 && !older && (
+                <div id="play-today" className="w-full max-w-[360px]">
+                  <div aria-hidden="true" className="h-2.5 overflow-hidden rounded-full bg-white/14"><div className="h-full rounded-full bg-marigold" style={{ width: `${(100 * day.minutes) / TEN}%` }} /></div>
+                  <p className="m-0 mt-2.5 text-[17px] leading-snug text-night-muted">{t.minutes(day.minutes)}</p>
+                </div>
+              )}
+              <Button id="play-stop" size="lg" variant="night" className="max-sm:w-full" onClick={() => setEnough(true)}>{t.enough}</Button>
+            </div>
+          )}
           {comfort !== "dizzy" && things}
           {!none && <Button id="play-share" size="lg" variant="night" onClick={() => void share()}><Send />{t.share}</Button>}
           <p role="status" className="m-0 text-[16px] text-night-muted empty:hidden">{sent && t.shared}</p>
