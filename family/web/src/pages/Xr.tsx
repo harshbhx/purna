@@ -132,11 +132,11 @@ export function Xr() {
   }
   function nextSet(): XrSet {
     const { check, plan, use } = coming();
-    return { theme: use.theme, side: use.side, large: use.large, bellVolume: use.bellVolume, dwell: use.dwell, learn: use.practice, theirs: !!plan, check, aloud: use.aloud };
+    return { theme: use.theme, side: use.side, large: use.large, bellVolume: use.bellVolume, dwell: use.dwell, hand: use.hand, learn: use.practice, theirs: !!plan, check, aloud: use.aloud };
   }
   function deal(hold: boolean): PurnaEngine {
     const { check, plan, use, saved } = coming(), input = hold ? "dwell" as const : "pinch" as const;
-    return check ? setTable(use, null, undefined, { hand: "either", input, check: tableNext(readPlayed(), saved) }) : setTable(use, plan, saved, { bisect: false, hand: "either", input, ...seedFromUrl() });
+    return check ? setTable(use, null, undefined, { input, check: tableNext(readPlayed(), saved) }) : setTable(use, plan, saved, { bisect: false, input, ...seedFromUrl() });
   }
   /** Keeps a round the moment it ends, inside the headset or with it. A round the therapist chose is used up by then. */
   function keep(e: PurnaEngine, startedAt: string, at: number): SessionJson {

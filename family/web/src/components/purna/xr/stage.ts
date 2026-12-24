@@ -2,7 +2,7 @@
 // where the person's eyes are. The parts (placing, choosing, the lesson, a round, the flower) each own what they put there.
 import type { Ask } from "@/lib/along";
 import type { Vector3 } from "three";
-import type { BellVolume, Side, Theme } from "../../../../../../Assets/Scripts/Core/PurnaTypes";
+import type { BellVolume, HandChoice, Side, Theme } from "../../../../../../Assets/Scripts/Core/PurnaTypes";
 import type { SessionJson } from "@/lib/types";
 import { sized, type Fit } from "@/lib/xr-view";
 import type { Marks } from "./marks";
@@ -16,6 +16,8 @@ export interface XrSet {
   theme: Theme; side: Side; large: boolean; bellVolume: BellVolume;
   /** Look and hold, for anyone who can't pinch. */
   dwell: boolean;
+  /** The hand they use: the other one does nothing in there, however much it moves. */
+  hand: HandChoice;
   /** The rule hasn't been shown yet for what's on the table. */
   learn: boolean;
   /** Their therapist chose this round. */

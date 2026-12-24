@@ -91,7 +91,7 @@ export function SettingsSheet({ open, onOpenChange, value, onChange, live = fals
             <h3 className="m-0 text-[20px]">Seeing and touching</h3>
             <Tick k="dwell" id="opt-dwell" title="Look to pick.">{headset ? <>Look at a {ob.one} and hold still for {DWELL_S} seconds instead of pinching.</> : <>Rest the pointer on a {ob.one} for {DWELL_S} seconds instead of tapping.</>} For a weak or shaky hand.</Tick>
             {live && Pick({ k: "view", title: "The picture", help: "The drawing shows the table flat, from above. Each item is a button, for a screen reader or a switch.", options: [["table", "Real table"], ["drawing", "Simple drawing"]] })}
-            {!headset && Pick({ k: "hand", title: "Hand they'll use", help: "Each hand can do differently, so the report says which one it was.", options: [["L", "Left hand"], ["R", "Right hand"], ["either", "Either hand"]] })}
+            {Pick({ k: "hand", title: "Hand they'll use", help: <>Each hand can do differently, so the report says which one it was.{headset && " In the headset the other hand then does nothing, so one that lies there and closes by itself can't press."}</>, options: [["L", "Left hand"], ["R", "Right hand"], ["either", "Either hand"]] })}
           </div>
           {!headset && <div className="flex flex-col gap-6 border-t border-border pt-7">
             <h3 className="m-0 text-[20px]">For families: feel what it's like</h3>

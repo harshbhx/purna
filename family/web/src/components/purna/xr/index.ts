@@ -588,6 +588,8 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
 
     // What's pointed at, then everything that moves.
     const still = screen === "dizzy" || screen === "done", going = screen === "flower" || still;
+    pointing.only = set.hand === "either" ? undefined : set.hand;
+    pointing.easy = screen === "place";
     pointing.update(eye, !phone && !still && screen !== "place", screen === "round");
     gaze.update(t, dt, eye, ahead, shown && looking.on && !still && screen !== "place");
     const { on } = pointing;

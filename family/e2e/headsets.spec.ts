@@ -333,6 +333,43 @@ for (const d of DEVICES) test.describe(d.name, () => {
     expect(problems).toEqual([]);
   });
 
+  if (d.id === "quest-3" || d.id === "vive-focus-vision") test(one("a weak hand that lies there, half closed, and twitches"), async ({ page }, info) => {
+    const { me, problems } = await toRound(page, info, d, { use: "hands" });
+    const twitch = async (times: number) => { for (let i = 0; i < times; i++) { await me.run(1.9); for (const down of [true, false]) { await page.evaluate((v) => window.__xr.hold("left", v), down); await me.run(0.3); } } };
+    await step("on the table's edge, toward a lamp or not: seven times its fingers touch, and nothing is pressed", async () => {
+      for (const x of [-0.18, -0.1, -0.4]) {
+        await page.evaluate((at) => window.__xr.point("left", [at, 0.762, -0.68], [-0.18, 0.84, -0.3]), x);
+        await twitch(7);
+        expect((await me.words()).detail, "what they're told").not.toMatch(/hold still/);
+      }
+      expect(await count(me)).toBe(0);
+    });
+    await step("the good hand goes on meanwhile", async () => { await light(me, whole[0]); await twitch(3); await light(me, whole[1]); });
+    await step("and the record has only what that one did", async () => {
+      await me.button("finish");
+      await ended(me, info);
+      const [s] = await savedRounds(page);
+      expect(s.near.events.map((e) => [e.r, e.hand])).toEqual([["lit", "R"], ["lit", "R"]]);
+      expect(s.settings.input).toBe("pinch");
+    });
+    expect(problems).toEqual([]);
+  });
+
+  if (points && !d.oneHanded) test(one("the hand they use is chosen in Settings, and the other one does nothing"), async ({ page }, info) => {
+    const { me, problems } = await toRound(page, info, d, { settings: { practice: false, hand: "R" } });
+    await step("the left one presses no lamp, however it's meant", async () => { await me.press(await lamp(me, whole[0]), "left"); await me.press(await lamp(me, whole[1]), "left"); expect(await count(me)).toBe(0); });
+    await step("nor a button", async () => { await me.button("finish", "left"); await me.run(0.5); expect((await me.words()).screen).toBe("round"); });
+    await step("and the right one does", async () => {
+      await light(me, whole[0]);
+      await me.button("finish");
+      await ended(me, info);
+      const [s] = await savedRounds(page);
+      expect(s.near.events.map((e) => [e.r, e.hand])).toEqual([["lit", "R"]]);
+      expect((s.settings as { hand?: string }).hand).toBe("R");
+    });
+    expect(problems).toEqual([]);
+  });
+
   if (seesRoom && d.ownRoom === "clear") test(one("a lamp at the edge of clear lenses shows whole, or not at all"), async ({ page }, info) => {
     // Clear lenses show things only in the middle of what somebody sees. A whole lamp cut off by that edge would look like a broken one.
     // Hints ring and don't shine, because the light of one would lie right where the lamp isn't.

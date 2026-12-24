@@ -94,7 +94,7 @@ export class View {
     try {
       const handle = await this.runner.startXr({
         mode: on.mode, sounds: { bell, light, tick }, words: () => this.words, lang: this.lang,
-        set: () => ({ ...this.set, large: false, bellVolume: USUAL.bellVolume, dwell: false, theirs: false, check: false, aloud: this.aloud && !!navigator.userActivation?.hasBeenActive }),
+        set: () => ({ ...this.set, large: false, bellVolume: USUAL.bellVolume, dwell: false, hand: "either", theirs: false, check: false, aloud: this.aloud && !!navigator.userActivation?.hasBeenActive }),
         change: ({ learned, ...patch }) => { this.set = { ...this.set, ...patch, learn: learned ? false : patch.theme && patch.theme !== this.set.theme ? true : this.set.learn }; },
         deal: (hold) => { this.played = true; return setTable(use(), null, undefined, { bisect: false, hand: "either", input: hold ? "dwell" : "pinch", ...seedFromUrl() }); },
         keep: (e, startedAt) => { const session = recordOf(e, startedAt, makeSessionId(Date.now(), Math.random()), "webxr"); table = { e, startedAt, session }; return session; },

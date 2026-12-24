@@ -237,6 +237,8 @@ describe("the /xr page, before a sitting", () => {
     fireEvent.click(screen.getByRole("button", { name: "Settings" }));
     const sheet = await screen.findByRole("dialog");
     expect(within(sheet).getByText(/hold still for 1.5 seconds instead of pinching/)).toBeTruthy();
+    expect(within(sheet).getByText(/In the headset the other hand then does nothing/)).toBeTruthy();
+    expect((within(sheet).getByRole("radio", { name: "Either hand" }) as HTMLInputElement).checked).toBe(true);
     for (const id of ["check-start", "opt-practice", "opt-bisect"]) expect(document.getElementById(id), id).toBeNull();
     expect(within(sheet).queryByText(/feel what it's like/)).toBeNull();
     expect(sheet.textContent).not.toContain("six bells");
@@ -261,15 +263,16 @@ describe("the /xr page, during a sitting", () => {
     fireEvent.click(await screen.findByRole("radio", { name: "Apples" }));
     fireEvent.click(screen.getByRole("radio", { name: "Right" }));
     fireEvent.click(document.getElementById("opt-dwell")!);
+    fireEvent.click(screen.getByRole("radio", { name: "Left hand" }));
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
     fireEvent.click(await start());
     await waitFor(() => expect(headset.given).toBeTruthy());
     const o = headset.given!;
-    expect(o.set()).toMatchObject({ theme: "apples", side: "R", dwell: true, learn: true, theirs: false });
+    expect(o.set()).toMatchObject({ theme: "apples", side: "R", dwell: true, hand: "L", learn: true, theirs: false });
     expect(o.words(false)).toMatchObject({ place: "Where’s your table?", placeHow: "Look at it, then pinch.", placeHold: "Look at it and hold still.", end: "Finish", feel: "How did that feel?" });
     expect([o.words(false).how("cups", "look"), o.words(false).how("cups", "pinch"), o.words(false).how("cups", "trigger")]).toEqual([XR.en.holdOther, XR.en.pinchOther, XR.en.pullOther]);
     expect(o.words(false).find.apples).toBe("Find the whole apples.");
-    expect(o.deal(true).settings).toMatchObject({ side: "R", theme: "apples", input: "dwell", drift: false, far: false, bisect: false });
+    expect(o.deal(true).settings).toMatchObject({ side: "R", theme: "apples", hand: "L", input: "dwell", drift: false, far: false, bisect: false });
   });
 
   it("keeps on this device what's chosen inside, and shows the rule again for a new thing on the table", async () => {
@@ -405,7 +408,7 @@ describe("the /xr page, when the headset comes off", () => {
   it("plays a check from /xr?check: lamps whatever is usual, the rule again, the fixed table, then usual rounds", async () => {
     history.replaceState(null, "", "/xr?check");
     try {
-      keepSettings({ ...USUAL, practice: false, theme: "cups", side: "R" });
+      keepSettings({ ...USUAL, practice: false, theme: "cups", side: "R", hand: "R" });
       fakeXr(["immersive-ar"]);
       await open();
       expect(await screen.findByRole("heading", { level: 1, name: "Time for a check." })).toBeTruthy();
@@ -418,7 +421,7 @@ describe("the /xr page, when the headset comes off", () => {
       act(() => o.change({ learned: true }));                                          // the rule comes back at every check
       expect(o.set().learn).toBe(true);
       const { e, kept } = play(o, 3, 0);
-      expect(e.settings).toMatchObject({ check: "A", side: "R", theme: "lamps" });
+      expect(e.settings).toMatchObject({ check: "A", side: "R", theme: "lamps", hand: "R" });
       expect(e.items("near")).toHaveLength(40);
       expect(kept.settings.check).toBe("A");
       expect(o.set()).toMatchObject({ check: false, theme: "cups", learn: false });

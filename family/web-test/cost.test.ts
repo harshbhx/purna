@@ -47,7 +47,7 @@ const t = PLAY.en, x = XR.en, none = { title: "", line: "", aloud: [], done: "" 
 /** Starts a sitting, and goes on to the next screen by its buttons, or until it says something. */
 async function sit(mode: "immersive-ar" | "immersive-vr", preset: Preset, theme: Theme = "lamps", kind = QUEST_2) {
   wear(kind);
-  const set: XrSet = { theme, side: "L", large: false, bellVolume: "normal", dwell: false, learn: true, theirs: false, check: false, aloud: false };
+  const set: XrSet = { theme, side: "L", large: false, bellVolume: "normal", dwell: false, hand: "either", learn: true, theirs: false, check: false, aloud: false };
   let kept: SessionJson | null = null, engine: PurnaEngine | null = null;
   const { startXr } = await import("@/components/purna/xr");
   handle = await startXr({

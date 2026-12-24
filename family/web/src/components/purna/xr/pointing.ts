@@ -38,6 +38,12 @@ export interface Aim {
 const COUNT = 4, CM = 100, ARM = 10;
 /** A hand that hasn't moved this far (cm) or turned this much for this long (seconds) is resting. */
 const REST_CM = 2, REST_COS = Math.cos((5 * Math.PI) / 180), REST_S = 3;
+/** A weak hand lies there, half closed, and its thumb and finger touch by themselves. So a hand that isn't the one at work has to
+ *  be moved this far (cm), or turned this much, before a pinch of it counts, and in a round the pinch has to come within this long
+ *  after it moved (seconds). On a button, somebody who means it and gets no answer pinches again at once, and that counts. */
+const LIFT_CM = 3, LIFT_COS = Math.cos((7 * Math.PI) / 180), MEANT_S = 1.5, AGAIN_S = 1.2;
+/** The hand at work may drop out for this long (seconds) and still be that when it's back. */
+const BACK_S = 3;
 /** A tap: through the face and out again within this long (seconds), and without sliding away (cm). */
 const TAP_S = 0.9, TAP_CM = 3;
 type Joint = Group & { jointRadius?: number };
@@ -47,7 +53,7 @@ export interface Input {
   /** Everything it has been so far. */
   seen: InputSeen[];
 }
-interface Pointer extends Input { hit: Hit; began: Hit; down: boolean; tip: number; /** Where it was when it last moved, and when that was. */ at: Vector3; way: Vector3; moved: number; rests: boolean; /** Where and when a fingertip went into a button that lies on the table. */ tapped: Vector3; tapAt: number }
+interface Pointer extends Input { hit: Hit; began: Hit; down: boolean; tip: number; /** Where it was when it last moved, and when that was. */ at: Vector3; way: Vector3; moved: number; rests: boolean; /** Where it lay when it last came to rest or into sight; whether it has been moved since; and when it last pinched for nothing. */ bed: Vector3; bedWay: Vector3; up: boolean; lost: boolean; tried: number; /** Where and when a fingertip went into a button that lies on the table. */ tapped: Vector3; tapAt: number }
 
 /** The headset says what it has only once, as the session opens, so somebody has to be listening before it does. There's room
  *  for four at a time: two hands, and beside them a phone's tap or eyes with a pinch, which come and go. */
@@ -72,14 +78,18 @@ export class Pointing {
   eyes = false;
   /** When somebody last pressed, with anything but a look (seconds, by the page's clock; -1: never). */
   pressed = -1;
+  /** The one hand they use, where that has been said: the other one points at nothing, and nothing it does counts. */
+  only: Hand | undefined;
+  /** Any pinch will do, also from a hand that only lies there: what counts is where they look (finding the table). */
+  easy = false;
   private pointers: Pointer[] = [];
   private rays: InstancedMesh;
   private rings: Mark[] = [];
   private from = new Vector3(); private way = new Vector3(); private m = new Matrix4(); private q = new Quaternion(); private one = new Vector3(1, 1, 1);
   private right = new Vector3(); private up = new Vector3();
   private none = new Matrix4().makeScale(0, 0, 0);
-  /** Whichever pressed last. */
-  private last: Pointer | null = null;
+  /** Whichever pressed last, while it can be seen; and the hand at work, wherever it is. */
+  private last: Pointer | null = null; private worker: Pointer | null = null; private left = { hand: "", at: -9 };
   /** What anything points at this frame. */
   readonly on = new Set<string>();
 
@@ -93,12 +103,21 @@ export class Pointing {
     this.rays.renderOrder = 8;
     room.add(this.rays);
     for (const input of inputs) {
-      const p: Pointer = Object.assign(input, { hit: nothing(), began: nothing(), down: false, tip: Infinity, at: new Vector3(), way: new Vector3(), moved: 0, rests: false, tapped: new Vector3(), tapAt: -9 }), { space, hand } = p;
-      space.addEventListener("connected", () => { if (p.source?.targetRayMode === "transient-pointer") this.eyes = true; });
-      space.addEventListener("disconnected", () => { p.down = false; p.hit.id = p.began.id = ""; });
+      const p: Pointer = Object.assign(input, { hit: nothing(), began: nothing(), down: false, tip: Infinity, at: new Vector3(), way: new Vector3(), moved: 0, rests: false, bed: new Vector3(), bedWay: new Vector3(), up: false, lost: true, tried: -9, tapped: new Vector3(), tapAt: -9 }), { space, hand } = p;
+      space.addEventListener("connected", () => {
+        if (p.source?.targetRayMode === "transient-pointer") this.eyes = true;
+        p.up = false;
+        p.lost = true;
+        if (p.source?.hand && p.source.handedness === this.left.hand && performance.now() / 1000 - this.left.at < BACK_S) this.worker = p;
+      });
+      space.addEventListener("disconnected", (ev) => {
+        p.down = false;
+        p.hit.id = p.began.id = "";
+        if (this.worker === p) { this.worker = null; this.left = { hand: (ev as { data?: XRInputSource }).data?.handedness ?? "", at: performance.now() / 1000 }; }
+      });
       space.addEventListener("selectstart", () => this.begin(p));
       space.addEventListener("select", () => this.act(p));
-      space.addEventListener("selectend", () => { p.down = false; this.aim.down(""); });
+      space.addEventListener("selectend", () => { if (!p.down) return; p.down = false; this.aim.down(""); });
       scene.add(space, hand);
       this.pointers.push(p);
       this.rings.push(cursors.take().cut(ring(sheet)).ink(GLASS.white));
@@ -120,8 +139,26 @@ export class Pointing {
     this.aim.find(this.from, this.way, into);
   }
   /** The headset goes on listing a hand it has lost sight of, or a controller that's out of view, only without a place. That's
-   *  no hand at all: nothing may stay pointed at, frozen where it last was. */
-  private here(p: Pointer): boolean { return !!p.source && p.space.visible; }
+   *  no hand at all: nothing may stay pointed at, frozen where it last was. Neither is the one they don't use. */
+  private here(p: Pointer): boolean { return !!p.source && p.space.visible && this.mine(p); }
+  private mine(p: Pointer): boolean { const h = handOf(p.source?.handedness); return !this.only || !h || h === this.only; }
+  /** Whether it may press, and so points at things: the hand at work, or one that has been lifted since it lay down. */
+  private may(p: Pointer): boolean { return !p.source?.hand || this.easy || p === this.worker || p.up; }
+  /** Whether a pinch of it is meant (LIFT_CM). */
+  private meant(p: Pointer, t: number): boolean {
+    if (this.may(p) && (!this.round || !p.source?.hand || p === this.worker || t - p.moved < MEANT_S)) return true;
+    const again = !this.round && t - p.tried < AGAIN_S;
+    p.tried = t;
+    return again;
+  }
+  private round = false;
+  private works(p: Pointer) {
+    if (this.easy) return;
+    this.worker = p;
+    for (const q of this.pointers) if (q !== p && q.rests) this.lie(q);
+  }
+  /** It lies where it is now. */
+  private lie(p: Pointer) { p.up = false; p.bed.copy(p.at); p.bedWay.copy(p.way); }
   /** Whether there's anything to press with just now. A pointer that comes only with the pinch isn't there before it. */
   get any(): boolean { return this.pointers.some((p) => this.here(p) && p.source!.targetRayMode !== "gaze"); }
   /** Whether what they press with has a trigger: a controller, and not a hand, eyes or a finger. What pressed last says it, or
@@ -133,8 +170,10 @@ export class Pointing {
 
   private begin(p: Pointer) {
     p.began.id = "";
-    if (!this.here(p)) return;
-    this.pressed = performance.now() / 1000;
+    const t = performance.now() / 1000;
+    if (!this.here(p) || !this.meant(p, t)) return;
+    this.works(p);
+    this.pressed = t;
     this.last = p;
     p.moved = this.pressed;
     p.down = true;
@@ -142,6 +181,7 @@ export class Pointing {
     this.aim.down(p.began.id);
   }
   private act(p: Pointer) {
+    if (p.source?.hand && !p.down) return;                                 // that pinch wasn't meant
     if (this.here(p)) this.look(p, p.hit); else if (p.began.id) Object.assign(p.hit, p.began); else return;   // lost from sight in the middle of a pinch
     // A button can be let go of by moving well away from it first. A thing on the table can't: the pinch was the answer.
     const it = p.began.id ? (p.began.button && p.hit.id !== p.began.id ? null : p.began) : p.hit;
@@ -154,8 +194,13 @@ export class Pointing {
    *  through a round, often on the side they miss. */
   private resting(p: Pointer, t: number): boolean {
     this.read(p.space);
-    if (this.from.distanceTo(p.at) > REST_CM || this.way.dot(p.way) < REST_COS) { p.at.copy(this.from); p.way.copy(this.way); p.moved = t; }
-    return t - p.moved > REST_S;
+    if (p.lost || this.from.distanceTo(p.at) > REST_CM || this.way.dot(p.way) < REST_COS) { p.at.copy(this.from); p.way.copy(this.way); p.moved = t; }
+    const rests = t - p.moved > REST_S;
+    // One that has come into sight lies there, for all we know. And once one is at work, the other lies wherever it comes to rest.
+    if ((p.lost && !p.up) || (rests && this.worker && p !== this.worker)) this.lie(p);
+    else if (!p.up && (this.from.distanceTo(p.bed) > LIFT_CM || this.way.dot(p.bedWay) < LIFT_COS)) p.up = true;
+    p.lost = false;
+    return rests;
   }
 
   /** Once a frame. `show`: whether rays and cursors may be seen; `eye` in room centimetres. `round`: things on the table are
@@ -164,13 +209,14 @@ export class Pointing {
   update(eye: Vector3, show: boolean, round = false) {
     this.on.clear();
     const t = performance.now() / 1000;
-    for (const p of this.pointers) p.rests = this.here(p) && this.resting(p, t);
+    this.round = round;
+    for (const p of this.pointers) { p.rests = this.here(p) && this.resting(p, t); if (!this.here(p)) p.lost = true; }
     if (this.last && !this.here(this.last)) this.last = null;
     const at = this.last && !this.last.rests ? this.last : null;
     for (let i = 0; i < this.pointers.length; i++) {
       const p = this.pointers[i], ring = this.rings[i];
       const ray = !!p.source && p.source.targetRayMode === "tracked-pointer";
-      if (!this.here(p) || (this.eyes && p.source!.hand)) { if (p.source) this.touch(p); this.rays.setMatrixAt(i, this.none); ring.alpha(0); continue; }
+      if (!this.here(p) || (this.eyes && p.source!.hand) || !this.may(p)) { if (p.source) this.touch(p); this.rays.setMatrixAt(i, this.none); ring.alpha(0); continue; }
       if (round && ray && !p.down && (p.rests || (at && at !== p))) { this.touch(p); this.rays.setMatrixAt(i, this.none); ring.alpha(0); continue; }
       this.look(p, p.hit);
       if (p.hit.id) this.on.add(p.hit.id);
@@ -201,7 +247,7 @@ export class Pointing {
    *  in one place. A hand that comes to rest on it stays, and a sleeve or an arm passes over. */
   private felt: Hit = nothing();
   private touch(p: Pointer) {
-    const tip = p.source?.hand ? p.hand.joints?.["index-finger-tip"] : undefined;
+    const tip = p.source?.hand && this.mine(p) && this.may(p) ? p.hand.joints?.["index-finger-tip"] : undefined;
     if (!tip?.visible) { p.tip = Infinity; p.tapAt = -9; return; }
     this.up.copy(tip.position).multiplyScalar(CM);
     this.felt.id = "";
@@ -216,7 +262,7 @@ export class Pointing {
       pressed = out && d < 6 && t - p.tapAt < TAP_S && p.tapped.distanceTo(this.up) < TAP_CM;
       if (out) { p.tapAt = -9; this.aim.down(""); }
     } else if (p.tapAt >= 0) { p.tapAt = -9; this.aim.down(""); }
-    if (pressed) { this.pressed = t; this.last = p; this.aim.press(this.felt.id, true, handOf(p.source?.handedness), "a fingertip"); }
+    if (pressed) { this.works(p); this.pressed = t; this.last = p; this.aim.press(this.felt.id, true, handOf(p.source?.handedness), "a fingertip"); }
     p.tip = d;
   }
 
