@@ -14,7 +14,9 @@ export const LANGS: { code: Lang; name: string; english: string }[] = [
 const KEY = "purna.lang";
 const known = (v: string | null): Lang | null => (LANGS.some((l) => l.code === v) ? (v as Lang) : null);
 
-const inLink = (): Lang | null => (typeof location === "undefined" ? null : known(new URLSearchParams(location.search).get("lang")));
+/** /hi and /gu/for-families are in that language (scripts/languages.ts makes them). Any other page is asked with ?lang=hi. */
+const OWN = /^\/(hi|gu)(?=\/|$)/;
+const inLink = (): Lang | null => (typeof location === "undefined" ? null : known(OWN.exec(location.pathname)?.[1] ?? new URLSearchParams(location.search).get("lang")));
 
 /** The language the visitor asked for: in this link (?lang=es), earlier in this visit, or on an earlier one. Null if they
  *  never did. */
@@ -54,7 +56,7 @@ export function saveLang(l: Lang): void {
   if (inLink()) {
     const u = new URL(location.href);
     u.searchParams.delete("lang");
-    history.replaceState(history.state, "", u.pathname + u.search + u.hash);
+    history.replaceState(history.state, "", (u.pathname.replace(OWN, "") || "/") + u.search + u.hash);
   }
   if (typeof document !== "undefined") document.documentElement.lang = l;
 }

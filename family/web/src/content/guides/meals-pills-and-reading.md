@@ -1,4 +1,5 @@
 ---
+tab: "Meals, pills and reading with neglect after a stroke"
 menu: Meals, pills and reading
 group: home
 order: 2

@@ -2,7 +2,7 @@
   "id": "/family",
   "name": "Purna",
   "short_name": "Purna",
-  "description": "A few minutes of practice a day for the side they miss after a stroke, and a page for the whole family.",
+  "description": "Practice for the side they miss after a stroke, about ten minutes, most days. And a page for the whole family.",
   "start_url": "/family",
   "scope": "/",
   "display": "standalone",
