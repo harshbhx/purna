@@ -203,10 +203,9 @@ describe("what's kept for a round (sw.js)", () => {
     expect(await w.get("/play", "navigate", "POST")).toBeNull();
     expect(await w.get("/x.js", "no-cors", "GET", "https://elsewhere.test")).toBeNull();
     expect(await w.get("/media/story/rest.webp")).toBeNull();
-    // A therapist's page and an invite are only ever fetched, never kept.
-    await w.get("/doctor", "navigate");
+    // An invite is only ever fetched, never kept. The therapist's page is kept as it comes, with nobody on it.
     await w.get("/join", "navigate");
-    expect([...w.stores.values()].flatMap((m) => [...m.keys()]).filter((p) => /doctor|join|api/.test(p))).toEqual([]);
+    expect([...w.stores.values()].flatMap((m) => [...m.keys()]).filter((p) => /doctor|join|api/.test(p))).toEqual(["/doctor"]);
   });
 
   it("takes a new build whole or not at all, and then clears out the old one", async () => {
