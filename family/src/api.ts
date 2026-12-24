@@ -30,6 +30,9 @@ export interface Env {
   ALONG_LIMIT: RateLimiter;
   /** The rooms for watching a round along (room.ts), each found by its letters. Two more hold the counts of wrong codes (countTry). */
   ROOMS: DurableObjectNamespace<WatchRoom>;
+  /** "yes" shuts Purna's door: nothing is read, saved or watched along, and rounds wait on the devices they were played on. For
+   *  the hour in which something is going wrong (docs/18-IF-SOMETHING-GOES-WRONG.md). */
+  SHUT?: string;
 }
 
 export const API_VERSION = "1.0.0";
@@ -645,8 +648,9 @@ async function openLine(req: Request, room: string, own: boolean, env: Env): Pro
 async function health(req: Request, env: Env): Promise<Response> {
   callerIp(req);
   try {
-    const r = await env.DB.prepare("SELECT EXISTS (SELECT 1 FROM patients) AS pages").first<{ pages: number }>();
-    return json(200, { ok: true, db: r?.pages ? "ok" : "empty", version: API_VERSION });
+    const r = await env.DB.prepare("SELECT EXISTS (SELECT 1 FROM patients) AS pages").first<{ pages: number }>(), shut = env.SHUT === "yes";
+    // Shut isn't well: the daily look at the live site goes on failing until the door is open again, so nobody forgets it.
+    return json(shut ? 503 : 200, { ok: !shut, db: r?.pages ? "ok" : "empty", version: API_VERSION, ...(shut && { shut }) });
   } catch (e) {
     console.error("purna-family database", e instanceof Error ? e.message : String(e));
     return json(503, { ok: false, db: "down", version: API_VERSION });
@@ -665,6 +669,7 @@ export async function handleApi(req: Request, env: Env): Promise<Response> {
     // A key or a round never crosses the internet in the open. (A copy being worked on answers on this computer's own address.)
     if (url.protocol === "http:" && !LOCAL.test(url.hostname)) throw new HttpError(403, "https_only", "Purna only answers over HTTPS.");
     if (path === "/api/v1/health" && m === "GET") return await health(req, env);
+    if (env.SHUT === "yes") throw new HttpError(503, "shut", "Purna is closed for the moment. Your rounds are safe. Please try again later.");
     if (isSessions && m === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
     if (isSessions && m === "POST") return await postSession(req, env);
     if (deviceNext && m === "GET") return await getDeviceNext(deviceNext[1], env);

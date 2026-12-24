@@ -24,6 +24,22 @@ describe("health and routing", () => {
     expect((await exports.default.fetch(new Request("https://purna.byharsh.cv/api/v1/health"))).status).toBe(403);
   });
 
+  it("shuts its door when it has to: nothing is read, saved or watched along, and /health isn't well until it's open again", async () => {
+    const { dev, key } = await paired(), shut = { ...env, SHUT: "yes" } as unknown as Env, round = session();
+    const ask = async (method: string, path: string, b?: unknown) => {
+      const r = await handleApi(new Request(`https://purna.byharsh.cv/api/v1${path}`, { method, headers: { "cf-connecting-ip": "203.0.113.5", authorization: `Bearer ${key}`, ...(b ? { "content-type": "application/json" } : {}) }, body: b ? JSON.stringify(b) : undefined }), shut);
+      return [r.status, await body(r)] as [number, J];
+    };
+    for (const [m, p, b] of [["GET", "/me"], ["GET", "/me/all"], ["GET", "/doctor"], ["GET", `/devices/${dev}/next`], ["POST", "/sessions", { deviceId: dev, session: round }], ["POST", "/me/import", { session: round }], ["POST", "/along", {}], ["DELETE", "/me", { confirm: "Papa" }]] as [string, string, unknown?][]) {
+      const [status, said] = await ask(m, p, b);
+      expect([p, status, said.error.code]).toEqual([p, 503, "shut"]);
+    }
+    expect(await ask("GET", "/health")).toEqual([503, { ok: false, db: "ok", version: "1.0.0", shut: true }]);
+    const me = await body(await call("/api/v1/me", { auth: key }));                  // open again: all still there, and nothing came in
+    expect(me.sessions.map((c: J) => c.id)).not.toContain(round.sessionId);
+    expect(me.sessions).toHaveLength(1);
+  });
+
   it("404s unknown API routes with a JSON error", async () => {
     const r = await call("/api/v1/nope");
     expect(r.status).toBe(404);
