@@ -113,8 +113,8 @@
   --danger-bg: #4a1628;
   --shade: rgb(0 0 0 / 0.5);
   --edge: var(--border);
-  --petal-bg: #38212f;
-  --petal-line: #69464f;
+  --petal-bg: #44243b;
+  --petal-line: #6f4657;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -142,8 +142,8 @@
     --danger-bg: #4a1628;
     --shade: rgb(0 0 0 / 0.5);
     --edge: var(--border);
-    --petal-bg: #38212f;
-    --petal-line: #69464f;
+    --petal-bg: #44243b;
+    --petal-line: #6f4657;
   }
 }
 
