@@ -21,8 +21,9 @@ const SWITCH = "switch [--flame:#2a1140] checked:before:!bg-white";
 
 /** `known`: the name on the family page this device has, when it's already been asked for. `also`: the rounds before this one
  *  that aren't saved yet; they go with it, unless the switch that `alsoSays` stands by is off. `onTried`: it wasn't a round of
- *  the person whose page it is. A daughter tries it on her father's phone, and his page and his therapist would take it for his. */
-export function SaveCard({ session, t, h = t.saveH, known, also = [], alsoSays, onTried }: { session: SessionJson; t: PlayText; h?: string; known?: string; also?: SessionJson[]; alsoSays?: string; onTried?: () => void }) {
+ *  the person whose page it is. A daughter tries it on her father's phone, and his page and his therapist would take it for his.
+ *  `when`: when it was played, for a round that isn't the one just over. */
+export function SaveCard({ session, t, h = t.saveH, when, known, also = [], alsoSays, onTried }: { session: SessionJson; t: PlayText; h?: string; when?: string; known?: string; also?: SessionJson[]; alsoSays?: string; onTried?: () => void }) {
   // "asking": there's a page on this device and its name is on the way. "away": it couldn't be reached just now.
   // "shut": the server doesn't know this device's key. That can be its own mistake, so a new page takes the place of that one only
   // when somebody says so. `at`: what opened the page this card speaks of.
@@ -119,7 +120,10 @@ export function SaveCard({ session, t, h = t.saveH, known, also = [], alsoSays, 
 
   return (
     <section id="save" aria-labelledby="save-h" className="on-marigold flex w-full flex-col gap-3.5 rounded-3xl p-6 sm:p-7">
-      <h2 id="save-h" tabIndex={-1} className="display m-0 text-[28px] leading-tight outline-none">{h}</h2>
+      <div>
+        <h2 id="save-h" tabIndex={-1} className="display m-0 text-[28px] leading-tight outline-none">{h}</h2>
+        {when && <p id="save-when" className="m-0 mt-1.5 text-[18px] tabular-nums">{when}</p>}
+      </div>
       {saved !== null ? (
         <div role="status" className="flex flex-col items-start gap-4">
           <p className="m-0 flex items-center gap-2.5 text-[19px] font-semibold"><Check className="size-6 shrink-0" aria-hidden="true" strokeWidth={2.6} />{t.saved(saved)}</p>
