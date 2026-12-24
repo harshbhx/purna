@@ -50,7 +50,7 @@ export function press(re, all = nodes()) {
 
 /** Chrome's own view of a page (the DevTools protocol). */
 export class Tab {
-  static async all(port = 9222) { return (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).filter((t) => t.type === "page"); }
+  static async all(port = 9222) { return (await (await fetch(`http://127.0.0.1:${port}/json`, { signal: AbortSignal.timeout(6000) })).json()).filter((t) => t.type === "page"); }
   static async open(re, port = 9222) {
     for (let i = 0; i < 40; i++) {
       try { const t = (await Tab.all(port)).find((t) => re.test(t.url)); if (t) { const tab = new Tab(); await tab.join(t.webSocketDebuggerUrl); return tab; } } catch (e) { if (i === 39) throw e; }
@@ -61,7 +61,7 @@ export class Tab {
   #n = 0; #asked = new Map();
   async join(url) {
     this.ws = new WebSocket(url);
-    await new Promise((ok, no) => { this.ws.onopen = ok; this.ws.onerror = () => no(new Error("DevTools said no")); });
+    await new Promise((ok, no) => { this.ws.onopen = ok; this.ws.onerror = () => no(new Error("DevTools said no")); setTimeout(() => no(new Error("DevTools doesn't answer")), 8000); });
     this.ws.onmessage = ({ data }) => {
       const m = JSON.parse(data);
       if (m.id) { const p = this.#asked.get(m.id); this.#asked.delete(m.id); if (m.error) p?.no(new Error(m.error.message)); else p?.ok(m.result); return; }
