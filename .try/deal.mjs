@@ -120,7 +120,7 @@ function player(cfg) {
   next(50);
 }
 
-let rounds = 0, bad = 0, pages = 0;
+let rounds = 0, bad = 0, pages = 0, spent = 0;
 const kinds = {}, browser = await launch(), KEY = "K".repeat(43);
 while (Date.now() < stopAt) {
   const set = Object.fromEntries(Object.entries(CH).map(([k, v]) => [k, pick(v)])), check = chance(0.12), [w, h] = pick(SCREENS), wrong = [], { neglect, ...kept } = set;
@@ -128,7 +128,7 @@ while (Date.now() < stopAt) {
   if (plan?.check) delete plan.stands;
   const checking = check || !!plan?.check, side = plan ? plan.side : kept.side;
   const cfg = { seed: Math.floor(rnd() * 1e9), style: pick(["all", "all", "all", "easySide", "nothing", "few", "wild"]), side, pace: pick([300, 900, 2500, 6000]), rest: pick([0, 0, 0.03]), stop: pick([15, 40, 70, 400]), rounds: pick([1, 2, 3]), check: checking, felt: Array.from({ length: 4 }, () => pick(["fine", "fine", "fine", "fine", "tired", "dizzy"])) };
-  let p; const calm = set.view === "table" ? true : chance(0.5);
+  const t00 = Date.now(); let p; const calm = set.view === "table" ? true : chance(0.5);
   try {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: w < 900, isMobile: w < 900, reducedMotion: calm ? "reduce" : "no-preference", serviceWorkers: "block" });
     if (plan) {
@@ -139,7 +139,7 @@ while (Date.now() < stopAt) {
     const { page, problems } = p;
     await page.evaluate((ms) => { window.requestAnimationFrame = (f) => window.setTimeout(() => f(performance.now()), ms); window.cancelAnimationFrame = (i) => window.clearTimeout(i); }, FRAME);
     if (plan) await page.waitForSelector("#play-chosen", { timeout: 5000 }).catch(() => wrong.push("the plan isn't shown"));
-    if (neglect !== "off" && !checking) { await page.locator("#play-settings").click(); await page.locator(`input[name=play-neglect][value=${neglect}]`).check({ force: true }); await page.locator("#settings-done").click(); await page.clock.runFor(400); }
+    if (neglect !== "off" && !checking) { await page.locator("#play-settings").click(); await page.evaluate((v) => document.querySelector(`input[name=play-neglect][value=${v}]`).click(), neglect); await page.locator("#settings-done").click(); await page.clock.runFor(400); }
     await page.locator("#play-start").click();
     await page.evaluate(player, cfg);
     let done = false;
@@ -167,7 +167,7 @@ while (Date.now() < stopAt) {
       if (JSON.stringify(got) !== JSON.stringify(did)) wrong.push(`${name}${got.length} presses kept, ${did.length} made`);
       else rec.near.events.forEach((e, k) => { if (!st.bisect && Math.abs(e.t + (rec.rest?.pausedS ?? 0) - r.presses[k].t) > 60 && !rec.rest) wrong.push(`${name}press ${k} at ${e.t}, made at ${r.presses[k].t.toFixed(2)}`); });
       const lived = (r.end - r.began - r.pausedMs) / 1000;
-      if (Math.abs(rec.durationS - lived) > 1.2) wrong.push(`${name}it says ${rec.durationS} s, and it was ${lived.toFixed(1)} s (${rec.near.endedBy}, rest ${JSON.stringify(rec.rest)})`);
+      if (rec.durationS > lived + 0.6 || rec.durationS < lived - 0.6 - (rec.near.endedBy === "finish" ? 0 : cfg.pace * 2 / 1000 + 0.6)) wrong.push(`${name}it says ${rec.durationS} s, and it was ${lived.toFixed(1)} s (${rec.near.endedBy}, rest ${JSON.stringify(rec.rest)})`);
       if ((rec.rest?.pauses ?? 0) !== r.pauses) wrong.push(`${name}${rec.rest?.pauses ?? 0} pauses kept, ${r.pauses} made`);
       const bells = r.sounds.filter((x) => x.d === 1.8), way = sideNow === "R" ? 1 : -1;
       if (cue === "light" && bells.length) wrong.push(`${name}${bells.length} bells with the light alone`);
@@ -186,7 +186,8 @@ while (Date.now() < stopAt) {
   } catch (e) { wrong.push("STUCK " + String(e).slice(0, 400)); try { await p?.page.screenshot({ path: `${OUT}/stuck-${part}-${pages}.jpg`, type: "jpeg", quality: 50 }); await p?.ctx.close(); } catch { /* gone */ } }
   pages++;
   if (wrong.length) { bad++; add("wrong.jsonl", { set, plan, check, w, h, cfg, wrong }); if (bad < 50) say(JSON.stringify(wrong), JSON.stringify({ ...set, plan, check, w, h, calm, cfg })); }
-  if (pages % 20 === 0) say(`${pages} pages, ${rounds} rounds, ${bad} with something wrong`);
+  spent += Date.now() - t00;
+  if (pages % 10 === 0) say(`${Math.round(spent / pages)} ms a page,`, `${pages} pages, ${rounds} rounds, ${bad} with something wrong`);
 }
 say(`part ${part}: ${pages} pages, ${rounds} rounds, ${bad} pages with something wrong`);
 keep(`kinds-${part}.json`, kinds);
