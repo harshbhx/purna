@@ -178,6 +178,8 @@ export function runPerson(player: Player, seed: number, h: Habits, settings?: Pa
   const e = new PurnaEngine({ seed, ...(right ? { side: "R" as const } : {}), ...settings });
   const r = rng(seed * 101 + 13), between = (a: number, b: number) => a + (b - a) * r();
   e.start(0);
+  // Challenge's drifting lamps are for glasses. In a browser, where these people play, it goes straight to the table.
+  if (e.phase === "drift") e.finish(0);
   let t = 0;
   const step = (yaw: number) => { t = Math.round((t + DT) * 10) / 10; const f = e.tick(t, yaw); watch?.(t, yaw, f.cue); return f; };
   if (e.phase === "bisect") {
