@@ -1,11 +1,13 @@
 name: iPhone
-# Purna in the iPhone's own Safari, on a simulated phone. The machine stays up and does what .try/cmd.sh says each time it changes.
+# Purna in the iPhone's own Safari, on a simulated phone. The site is built on Linux, so that the Mac has only the phone to carry; it
+# stays up and does what .try/cmd.sh says each time that changes.
 on:
   push:
     branches: ["try/iphone"]
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: iphone
@@ -15,18 +17,36 @@ env:
   WRANGLER_SEND_METRICS: "false"
 
 jobs:
-  bench:
-    name: An iPhone on a bench
-    runs-on: xcode-27
-    timeout-minutes: 170
+  site:
+    name: The site, now and before
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with:
           node-version-file: family/.node-version
           cache: npm
           cache-dependency-path: family/package-lock.json
+      - run: cd family && npm ci --no-audit --no-fund && npx vite build --logLevel error && mv dist /tmp/after
+      - run: git checkout -q "$(cat .try/before)" -- family Assets && cd family && npx vite build --logLevel error && mv dist /tmp/before
+      # What's the same in both goes along once.
+      - run: cd /tmp && rm -rf before/media before/models before/voice before/print before/og && tar czf site.tgz after before && ls -l site.tgz
+      - uses: actions/upload-artifact@v4
+        with: { name: site, path: /tmp/site.tgz, retention-days: 1, compression-level: 0 }
+  bench:
+    name: An iPhone on a bench
+    runs-on: xcode-27
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: family/.node-version
       - name: Start everything
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: bash .try/start.sh 2>&1 | tail -150
       - name: What it needs to send things back while it runs
         uses: actions/github-script@v7

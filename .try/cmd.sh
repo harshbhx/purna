@@ -1,2 +1,2 @@
 # 1
-time node .try/home.mjs
+time TAG=after- node .try/home.mjs

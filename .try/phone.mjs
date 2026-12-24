@@ -1,6 +1,6 @@
 // A simulated iPhone for the scripts beside this one: what's on its screen, a finger on it, and the page as Safari sees it.
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 export const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
@@ -27,7 +27,7 @@ export class Phone {
     const file = join(RT, `session-${this.udid}`);
     if (existsSync(file)) { this.id = readFileSync(file, "utf8").trim(); try { await this.s("GET", "/window/rect", undefined, 20_000); await this.s("POST", "/context", { name: "NATIVE_APP" }); return this; } catch (e) { say("a new session:", String(e).slice(0, 160)); } }
     const caps = {
-      platformName: "iOS", "appium:automationName": "XCUITest", "appium:udid": this.udid, "appium:webDriverAgentUrl": "http://127.0.0.1:8100",
+      platformName: "iOS", "appium:automationName": "XCUITest", "appium:udid": this.udid, "appium:usePreinstalledWDA": true, "appium:prebuiltWDAPath": join(RT, "wda", "WebDriverAgentRunner-Runner.app"), "appium:wdaLaunchTimeout": 240_000, "appium:wdaConnectionTimeout": 240_000,
       "appium:noReset": true, "appium:autoLaunch": false, "appium:newCommandTimeout": 0, "appium:waitForIdleTimeout": 0,
       "appium:webviewConnectTimeout": 40_000, "appium:additionalWebviewBundleIds": ["*"], "appium:includeSafariInWebviews": true, "appium:webkitResponseTimeout": 40_000, "appium:shouldTerminateApp": false, "appium:isInspectable": true, "appium:skipLogCapture": true, ...more,
     };
@@ -97,9 +97,10 @@ export class Phone {
     say(`nothing to press like ${re}`);
     return null;
   }
-  shot(name, wide = 900) {
+  async shot(name, wide = 900) {
     const f = join(out, `${String(++this.nth).padStart(2, "0")}-${name}`);
-    try { simctl("io", this.udid, "screenshot", "--type=png", `${f}.png`); sh("sips", "-s", "format", "jpeg", "-s", "formatOptions", "72", "-Z", String(wide), `${f}.png`, "--out", `${f}.jpg`); execFileSync("rm", ["-f", `${f}.png`]); say(`picture ${f.split("/").pop()}`); } catch (e) { say("no picture:", String(e.stderr || e).slice(0, 200)); }
+    try { await this.native(); writeFileSync(`${f}.png`, Buffer.from(await this.s("GET", "/screenshot", undefined, 60_000), "base64")); sh("sips", "-s", "format", "jpeg", "-s", "formatOptions", "72", "-Z", String(wide), `${f}.png`, "--out", `${f}.jpg`); say(`picture ${f.split("/").pop()}`); } catch (e) { say("no picture:", String(e.stderr || e).slice(0, 200)); }
+    rmSync(`${f}.png`, { force: true });
   }
   /** Where the page begins on the glass: something with words in it, as the page has it and as the phone has it. */
   async where() {
