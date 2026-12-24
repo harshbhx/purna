@@ -3,8 +3,10 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readPeople } from "@/lib/clinic";
-import { getReady, newcomer } from "@/lib/new-person";
+import { readHere } from "@/lib/here";
+import { getReady, newcomer, noNewcomer } from "@/lib/new-person";
 import { keepSettings, readSettings, USUAL } from "@/lib/play-settings";
+import { savePlayed } from "@/lib/session";
 import type { SessionJson } from "@/lib/types";
 import { NewPersonDialog } from "@/components/clinic/new-person";
 import { Result } from "@/components/purna/play/result";
@@ -183,6 +185,15 @@ describe("after the first round", () => {
     const nothing = played("none", 0);
     show({ ...nothing, near: { ...nothing.near, leftHits: 0, rightHits: 0 } });
     expect(screen.getByRole("region", { name: "Now make Ramesh’s page" })).toBeTruthy();
+  });
+  it("that made them dizzy isn't remembered for the family whose page is on the same device", () => {
+    setKey(FAMILY);
+    getReady({ name: "Kamla", side: "L", agreed: true });
+    savePlayed(played("hers", 1, { comfort: "dizzy" }), false);
+    expect(readHere().dizzy).toBeUndefined();
+    noNewcomer();
+    savePlayed(played("theirs", 0, { comfort: "dizzy" }), false);
+    expect(readHere().dizzy).toBeTruthy();
   });
   it("a family's own round is as it was", () => {
     show(played("ours", 0));
