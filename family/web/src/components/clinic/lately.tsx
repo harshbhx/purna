@@ -6,23 +6,26 @@ import { checkDue, checksOf } from "@/lib/checks";
 import { dayWords, reasonsOf, type Person, type Signal } from "@/lib/clinic";
 import { fmtDate } from "@/lib/format";
 import { SEEN, SEEN_KINDS, twoWeeks } from "@/lib/noticed-weeks";
-import { practised, spellWords, SUGGESTION } from "@/lib/practice";
+import { practised, spellWords, suggestion } from "@/lib/practice";
 import { toCard } from "@/lib/session";
-import type { DoctorData, SessionJson } from "@/lib/types";
+import { amountFor } from "@/lib/ten-minutes";
+import type { DoctorData, Plan, SessionJson } from "@/lib/types";
 import { briefOf, suggestNext } from "../../../../../Assets/Scripts/Core/Next";
 import { Minutes } from "./minutes";
-import { planWords } from "./next-round";
+import { formOf, LEVEL, planWords } from "./next-round";
 import { SIGNAL_ICON } from "./people";
 
 const NOW = "they should call the emergency number now";
+/** What was chosen, as a sentence. */
+const said = (p: Plan) => `${planWords(formOf(p)).replace(/^a check, /, "").replace(/^./, (c) => c.toUpperCase())}.`, low = (s: string) => s.replace(/^./, (c) => c.toLowerCase());
 
 /** What was seen, what it may mean, and what to ask. */
-function about(s: Signal, latest: SessionJson | undefined, p: Person): string {
+function about(s: Signal, latest: SessionJson | undefined, p: Person, d: DoctorData): string {
   const last = latest ? dayWords(latest.startedAt) : "";
   switch (s.kind) {
     case "other": return `Call the family today and ask how they are. A sudden change can be a new stroke: if anything else is new as well, ${NOW}. It can also be chance.`;
     case "less": return `The last three days of practice came out lower than the twelve before, played the same way. Ask the family how they are. If it came on suddenly, or anything else is new, it can be a stroke, and ${NOW}.`;
-    case "dizzy": return `After the round ${last}. Purna told them to stop for the day, and suggests an easy round next.`;
+    case "dizzy": return `After the round ${last}. Purna told them to stop for the day, and suggests an easy round next.${d.standing?.aside ? " What you chose for every round has stepped aside until you set it again." : ""}`;
     case "quiet": return `The last one was ${last}. Ask what gets in the way: the time of day, the screen, how it feels.`;
     case "tired": return `The last round was ${last}. Purna keeps the level where it is. You can make it easier, or ask for another time of day.`;
     case "ending": return `That’s ${fmtDate(p.expiresAt!, { weekday: "long", day: "numeric", month: "long" })}. Ask the family to press One more month on their page, under Therapist. You keep the link you have.`;
@@ -41,7 +44,7 @@ export function Reasons({ person, data, onWrite, onNext }: { person: Person; dat
         return (
           <li key={r.kind} data-kind={r.kind} className="grid grid-cols-[22px_minmax(0,1fr)] gap-x-3.5 gap-y-3 border-t border-petal-line py-4.5 first:border-t-0 lg:grid-cols-[22px_minmax(0,1fr)_auto] lg:items-center">
             <Icon aria-hidden="true" className="mt-0.5 size-[22px] self-start text-warn" />
-            <div className="min-w-0"><b className="block text-[19px] leading-snug font-semibold">{r.text}</b><span className="mt-0.5 block max-w-[78ch] text-[16.5px] leading-normal">{about(r, data.sessions[0], person)}{r.done && <> <b className="font-semibold">{r.done}.</b></>}</span></div>
+            <div className="min-w-0"><b className="block text-[19px] leading-snug font-semibold">{r.text}</b><span className="mt-0.5 block max-w-[78ch] text-[16.5px] leading-normal">{about(r, data.sessions[0], person, data)}{r.done && <> <b className="font-semibold">{r.done}.</b></>}</span></div>
             <div className="no-print col-start-2 flex flex-wrap gap-2.5 lg:col-start-3">
               {!r.done && (r.kind === "dizzy" || r.kind === "tired") && <Button variant="outline" onClick={onNext}>Set the next round</Button>}
               {!r.done && <Button variant="outline" onClick={() => onWrite(r.kind)}>Write to them</Button>}
@@ -55,21 +58,23 @@ export function Reasons({ person, data, onWrite, onNext }: { person: Person; dat
 
 /** Practice, home and next, one beside the other. */
 export function Lately({ data, onGo }: { data: DoctorData; onGo: (part: string) => void }) {
-  const ss = data.sessions, now = Date.now(), p = practised(ss, now)!, w = twoWeeks(data.noticed ?? [], new Date(now)), plan = data.plan ?? null;
-  const seen = SEEN_KINDS.map((k) => ({ k, n: w.of(k) })).filter((x) => x.n[0] > 0).sort((a, b) => b.n[0] - a.n[0]), due = checkDue(ss.map(toCard)), waits = !plan && !!due && +due <= now && ss[0].comfort !== "dizzy", never = !checksOf(ss).length;
+  const ss = data.sessions, now = Date.now(), p = practised(ss, now)!, w = twoWeeks(data.noticed ?? [], new Date(now)), plan = data.plan ?? null, standing = data.standing ?? null, once = plan && !plan.stands ? plan : null;
+  const seen = SEEN_KINDS.map((k) => ({ k, n: w.of(k) })).filter((x) => x.n[0] > 0).sort((a, b) => b.n[0] - a.n[0]), due = checkDue(ss.map(toCard)), waits = !once && !!due && +due <= now && ss[0].comfort !== "dizzy", never = !checksOf(ss).length;
   return (
     <dl id="lately" className="m-0 grid gap-x-10 gap-y-7 px-1 lg:grid-cols-3">
       <Fact title="Practice, the last 7 days" big={p.week.rounds ? spellWords(p.week).replace(/^./, (c) => c.toUpperCase()) : "None"}>
-        <Minutes practice={p} now={now} className="my-3" />
-        {p.since >= 7 && `The 7 days before: ${spellWords(p.weekBefore)}. `}{SUGGESTION} Only saved rounds are counted.
+        <Minutes practice={p} line={amountFor(data).minutes} now={now} className="my-3" />
+        {p.since >= 7 && `The 7 days before: ${spellWords(p.weekBefore)}. `}{suggestion(data.amount)} Only saved rounds are counted.{" "}
+        <More onClick={() => onGo("amount")}>{data.amount ? "Change the amount" : "Set the amount"}</More>
       </Fact>
       <Fact title="Noticed at home" big={seen.length ? SEEN[seen[0].k] : w.notes[0] ? "Nothing lately" : "No notes lately"}>
         {seen.length ? <>On {seen[0].n[0]} of the {w.notes[0]} days with a note in the last two weeks{w.notes[1] ? `, and ${seen[0].n[1]} of ${w.notes[1]} in the two before` : ""}.{seen.length > 1 && ` Also: ${seen.slice(1).map((x) => SEEN[x.k].toLowerCase()).join(", ")}.`}</> : w.notes[0] ? `They looked on ${w.notes[0]} day${w.notes[0] === 1 ? "" : "s"}.` : "The family can tick what they see each day, on their page."}{" "}
         {(data.noticed ?? []).length > 0 && <More onClick={() => onGo("home")}>Day by day</More>}
       </Fact>
-      <Fact title="Next" big={plan ? (plan.check ? "A check, set by you" : "Set by you") : waits ? "A check is due" : "Purna’s choice"}>
-        {plan ? `${planWords({ cueMode: "both", adaptiveDelay: true, bellVolume: "normal", feedback: "replay", check: false, side: "L", ...plan, follow: plan.follow === true }).replace(/^a check, /, "").replace(/^./, (c) => c.toUpperCase())}.` : waits ? (never ? "They haven’t done one yet. It’s the round that can be laid beside a later one." : `The last one was ${dayWords(checksOf(ss)[0].startedAt)}. It’s the round that can be laid beside the others.`) : suggestNext(ss.map(briefOf)).reason}{" "}
-        <More onClick={() => onGo("next")}>{plan ? "Change it" : waits ? "Ask for it" : "Set it yourself"}</More>
+      <Fact title="Next" big={once ? (once.check ? "A check, set by you" : "Set by you") : waits ? "A check is due" : plan?.eased ? "Easier for a day" : plan ? "Every round, set by you" : "Purna’s choice"}>
+        {once ? said(once) : waits ? (never ? "They haven’t done one yet. It’s the round that can be laid beside a later one." : `The last one was ${dayWords(checksOf(ss)[0].startedAt)}. It’s the round that can be laid beside the others.`) : plan ? said(plan) : suggestNext(ss.map(briefOf)).reason}{" "}
+        {standing && (standing.aside ? "What you chose for every round has stepped aside after a round that felt dizzy, until you set it again. " : plan?.eased && !waits ? `A round felt tired or dizzy. Then it’s ${LEVEL[standing.preset]} again, as you chose. ` : once || waits ? `Every round after it: ${low(said(standing))} ` : "")}
+        <More onClick={() => onGo("next")}>{once ? "Change it" : waits ? "Ask for it" : standing ? "Change it" : "Set it yourself"}</More>
       </Fact>
     </dl>
   );

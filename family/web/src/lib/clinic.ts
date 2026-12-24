@@ -112,17 +112,19 @@ export const otherToo = (on: "left" | "right") => `Suddenly missing more on the 
 /** "today", "yesterday", or "on 18 Dec". */
 export const dayWords = (iso: string, now = Date.now()) => { const d = daysBetween(iso, now); return d <= 0 ? "today" : d === 1 ? "yesterday" : `on ${fmtDate(iso)}`; };
 
-/** What went back to them after that round: a note, or a round chosen for them. A reason it answers doesn't have to be looked at
+/** What somebody has sent back to them. */
+type Sent = Pick<DoctorData, "notes" | "plan" | "standing">;
+/** What went back to them after that round: a note, or rounds chosen for them. A reason it answers doesn't have to be looked at
  *  again tomorrow. */
-function answered(d: Pick<DoctorData, "notes" | "plan"> | undefined, since: string, now: number): string | undefined {
-  const note = d?.notes.find((n) => n.createdAt > since && !n.file), plan = d?.plan && d.plan.setAt > since ? d.plan : null;
-  return note ? `Note sent ${dayWords(note.createdAt, now)}` : plan ? `Next round set ${dayWords(plan.setAt, now)}` : undefined;
+function answered(d: Sent | undefined, since: string, now: number): string | undefined {
+  const note = d?.notes.find((n) => n.createdAt > since && !n.file), [set] = [d?.plan, d?.standing].filter((p): p is Plan => !!p && p.setAt > since);
+  return note ? `Note sent ${dayWords(note.createdAt, now)}` : set ? `${set.stands ? "Every round" : "Next round"} set ${dayWords(set.setAt, now)}` : undefined;
 }
 
 type Whom = Pick<Person, "expiresAt" | "stopped" | "seen" | "theirs">;
 /** Every reason to look at someone today, the most pressing first. `d`: what has gone back to them since. Missing things on the
  *  other side as well stays a reason whatever was written: it can be a new stroke, and a note isn't a call. */
-export function reasonsOf(sessions: SessionJson[], p: Whom, now = Date.now(), d?: Pick<DoctorData, "notes" | "plan">): Signal[] {
+export function reasonsOf(sessions: SessionJson[], p: Whom, now = Date.now(), d?: Sent): Signal[] {
   const s = sessions[0], out: Signal[] = [], done = s && answered(d, s.startedAt, now), add = (kind: Signal["kind"], text: string, dealt?: string) => { out.push({ kind, text, look: !dealt || kind === "other", ...(dealt && { done: dealt }) }); };
   if (p.stopped) return [{ kind: "stopped", text: "Link has stopped", look: mayReturn(p, now) }];
   if (s) {
@@ -141,7 +143,7 @@ export function reasonsOf(sessions: SessionJson[], p: Whom, now = Date.now(), d?
 }
 
 /** The one signal shown beside a name: the most pressing reason to look, or how the last round went. */
-export function signalOf(sessions: SessionJson[], p: Whom, now = Date.now(), d?: Pick<DoctorData, "notes" | "plan">): Signal {
+export function signalOf(sessions: SessionJson[], p: Whom, now = Date.now(), d?: Sent): Signal {
   const [first] = reasonsOf(sessions, p, now, d), s = sessions[0];
   if (first && (s || first.kind === "stopped")) return first;
   if (!s) return { kind: "start", text: "No rounds yet", look: false };

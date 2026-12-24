@@ -20,6 +20,7 @@ import { CheckPart } from "./check-part";
 import { Course } from "./course";
 import { FindingsList } from "./findings-list";
 import { FirstLook } from "./first-look";
+import { HowMuch, type AmountForm } from "./how-much";
 import { HomeNotes } from "./home-notes";
 import { Lately, Reasons } from "./lately";
 import { NextRound, type PlanForm } from "./next-round";
@@ -30,12 +31,12 @@ import { TakeAway } from "./take-away";
 
 const PARTS: [string, string][] = [["findings", "Findings"], ["search", "Search"], ["course", "Over time"], ["check", "Checks"], ["home", "At home"], ["next", "Next round"], ["notes", "Notes"], ["take", "Take away"], ["numbers", "Numbers"]];
 
-export interface PersonActions { savePlan: (f: PlanForm) => Promise<void>; clearPlan: () => Promise<void>; sendNote: (text: string) => Promise<void>; /** A note this link wrote. */ takeBack: (id: string) => Promise<void> }
+export interface PersonActions { savePlan: (f: PlanForm) => Promise<void>; /** The one that stands, or the one for the next round. */ clearPlan: (stands: boolean) => Promise<void>; /** Null: Purna's own again. */ saveAmount: (a: AmountForm | null) => Promise<void>; sendNote: (text: string) => Promise<void>; /** A note this link wrote. */ takeBack: (id: string) => Promise<void> }
 
 export function PersonPage({ person, data, mode, nobody = false, top, onBack, onEdit, actions }: {
   person: Person; data: DoctorData; mode: "clinic" | "example" | "played" | /** Kept on this device alone. */ "here"; /** Rounds played in this tab, and nobody has said by whom. */ nobody?: boolean; /** What comes before anything else: a page to make, or to hand over. */ top?: ReactNode; /** To the list, on a phone. */ onBack?: () => void; onEdit?: () => void; actions: PersonActions;
 }) {
-  const ss = data.sessions, name = callThem(person), latest = ss[0], first = ss[ss.length - 1], side = patientSide(ss), noticed = data.noticed ?? [], plan = data.plan ?? null;
+  const ss = data.sessions, name = callThem(person), latest = ss[0], first = ss[ss.length - 1], side = patientSide(ss), noticed = data.noticed ?? [], plan = data.plan ?? null, standing = data.standing ?? null, amount = data.amount ?? null;
   // Practice and checks are read apart: only a check can be laid beside another as it stands.
   const practice = useMemo(() => practiceOf(ss), [ss]), checks = useMemo(() => checksOf(ss), [ss]), start = practice[0] ?? latest;
   const [show, setShow] = useState(start?.sessionId ?? ""), [compare, setCompare] = useState<string | null>(practice.length > 1 ? practice[practice.length - 1].sessionId : null), [printing, setPrinting] = useState(false), [words, setWords] = useState(""), [begin, setBegin] = useState<{ id: Starter["id"]; n: number } | null>(null), [asked, setAsked] = useState(0);
@@ -52,7 +53,7 @@ export function PersonPage({ person, data, mode, nobody = false, top, onBack, on
           <nav aria-label="On this page" className="clinic-nav">{parts.map(([id, words]) => <button key={id} type="button" aria-current={here === id || undefined} onClick={() => go(id)}>{words}</button>)}</nav>
           {ss.length > 0 && (
             <div className="ml-auto hidden shrink-0 items-center gap-2 md:flex">
-              <CopyButton text={() => progressNote({ name, sessions: ss, plan, noticed, headings: true, copiedAt: data.copiedAt })} label="Copy note" variant="outline" />
+              <CopyButton text={() => progressNote({ name, sessions: ss, plan, standing, amount, noticed, headings: true, copiedAt: data.copiedAt })} label="Copy note" variant="outline" />
               <Button id="print-summary" variant="outline" onClick={() => setPrinting(true)}><Printer />Print</Button>
             </div>
           )}
@@ -92,17 +93,22 @@ export function PersonPage({ person, data, mode, nobody = false, top, onBack, on
             <Part id="home" title="At home" lede="What the family noticed on ordinary days, over the last four weeks."><HomeNotes noticed={noticed} sessions={ss} name={name} /></Part>
           </>
         )}
-        <Part id="next" title="Set the next round"><NextRound sessions={ss} plan={plan} example={mode === "example" || mode === "played"} ask={asked} onSave={actions.savePlan} onClear={actions.clearPlan} /></Part>
+        <Part id="next" title="Set their practice">
+          <div className="flex flex-col gap-4">
+            <NextRound sessions={ss} plan={plan} standing={standing} example={mode === "example" || mode === "played"} ask={asked} onSave={actions.savePlan} onClear={actions.clearPlan} />
+            <HowMuch amount={amount} example={mode === "example" || mode === "played"} onSave={actions.saveAmount} />
+          </div>
+        </Part>
         <Part id="notes" title="Write to the family" lede="They see it on their page, with the date. A short note is plenty."><FamilyNotes notes={data.notes} begin={begin} from={starters(name, data)} example={mode === "example" || mode === "played"} onSend={actions.sendNote} onTakeBack={actions.takeBack} /></Part>
         {ss.length > 0 && (
           <>
-            <Part id="take" title="Take it with you"><TakeAway name={name} sessions={ss} plan={plan} noticed={noticed} copiedAt={data.copiedAt} words={words} onWords={setWords} onPrint={() => setPrinting(true)} /></Part>
+            <Part id="take" title="Take it with you"><TakeAway name={name} sessions={ss} plan={plan} standing={standing} amount={amount} noticed={noticed} copiedAt={data.copiedAt} words={words} onWords={setWords} onPrint={() => setPrinting(true)} /></Part>
             <Part id="numbers" title="Every number"><div className="flex flex-col gap-10"><Numbers sessions={ss} show={show} onSee={see} /><ReferenceCard sessions={ss} /></div></Part>
           </>
         )}
         <p className="m-0 max-w-[80ch] border-t-2 border-border pt-6 text-[16px] text-muted-foreground">Practice results, not a diagnostic test. Purna isn’t a medical device. It’s been tested so far only with simulated players, and <a href="/pilot">the first pilot</a> with people who have neglect is in preparation. <a href="/docs/therapists">Guide for therapists</a>, <a href="/docs/measures">what the numbers mean</a>, <a href="/docs/safety">safety</a>.</p>
       </div>
-      {printing && <SummarySheet name={name} sessions={ss} plan={plan} notes={data.notes} noticed={noticed} words={words} source={mode === "example" ? "a simulated player" : undefined} note={mode === "example" ? "Example: rounds by a simulated player, not a real person." : mode === "played" ? "Played in this browser, not sent to anyone." : data.copiedAt ? `Opened from a file on ${fmtDate(data.copiedAt, { day: "numeric", month: "long", year: "numeric" })}. Purna can’t tell whether anyone changed it.` : undefined} />}
+      {printing && <SummarySheet name={name} sessions={ss} plan={plan} standing={standing} amount={amount} notes={data.notes} noticed={noticed} words={words} source={mode === "example" ? "a simulated player" : undefined} note={mode === "example" ? "Example: rounds by a simulated player, not a real person." : mode === "played" ? "Played in this browser, not sent to anyone." : data.copiedAt ? `Opened from a file on ${fmtDate(data.copiedAt, { day: "numeric", month: "long", year: "numeric" })}. Purna can’t tell whether anyone changed it.` : undefined} />}
     </>
   );
 }

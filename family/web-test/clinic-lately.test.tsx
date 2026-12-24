@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { exampleToday, type ExampleClinic } from "@/lib/clinic";
 import { starters } from "@/lib/family-note";
-import { minuteWords, practiceLine, practised, SUGGESTION } from "@/lib/practice";
+import { minuteWords, practiceLine, practised, suggestion } from "@/lib/practice";
 import type { DoctorData, SessionJson } from "@/lib/types";
 import { Doctor } from "@/pages/Doctor";
 import clinicJson from "../web/public/demo/clinic.json";
@@ -40,7 +40,7 @@ describe("how much they practised", () => {
     await open("papa", "Papa");
     const fact = text("lately");
     expect(fact).toContain("4 days, about 4 minutes");
-    expect(fact).toContain(SUGGESTION);
+    expect(fact).toContain(suggestion());
     expect(fact).not.toMatch(/\b(good|well done|only \d|too (little|few)|goal|target|should)\b/i);
     const drawn = document.querySelector("#lately .cm")!;
     expect(drawn.getAttribute("aria-label")).toMatch(/^Minutes at the table on each of the last 14 days, beside a line at 10\. .+\d\.\d\.$/);
