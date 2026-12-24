@@ -366,7 +366,10 @@ export class PurnaController extends BaseScriptComponent {
       this.every = every || null;
       const p = this.chosen();
       if (p) print("[Purna] the therapist chose the next round: " + (p.check ? "a check" : p.preset + ", a hint after " + p.hintDelayS + " s"));
-      if (p && this.screen === "choose") { if (p.check) this.choose(); else this.sayChoose(); }
+      if (!p || this.screen !== "choose") return;
+      if (p.check) this.choose(); // another thing than what Start was pressed for, so it's read first
+      else if (this.shelf && this.shelf.pressing) this.choice.side = p.side === "R" ? "R" : "L"; // Start is going in: the round begins with what has just come
+      else this.sayChoose();
     });
     try {
       this.place();

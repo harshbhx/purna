@@ -258,6 +258,23 @@ describe("what the glasses remember and are told", () => {
     }
   });
 
+  it("keeps a press on Start when the therapist's choice arrives just as the button goes in", async () => {
+    const every = { preset: "hard", side: "R", hintDelayS: 10, stands: true, setAt: "2026-12-20T10:00:00.000Z" };
+    const { c } = lens({}, { side: "L", learned: "yes", sent: "yes" });
+    studio.answer = () => ({ status: 200, body: { plan: every, standing: every } });
+    studio.fire("OnStartEvent");
+    studio.run(1);                                                            // frames alone: the network answers only in a nap
+    c.fixPlace(false);
+    studio.run(3);
+    expect([c.getState().screen, c.every]).toEqual(["choose", null]);
+    expect(c.press(SAY.start)).toBe(true);
+    for (let i = 0; i < 50 && !c.every; i++) await nap();
+    expect(c.every).not.toBeNull();
+    studio.run(1);
+    expect(c.getState().screen).toBe("round");
+    expect([c.engine.settings.preset, c.engine.settings.side]).toEqual(["hard", "R"]);
+  });
+
   it("plays the check their therapist asked for: lamps, the rule again, the next of the four tables, no hints; then their own things are back", async () => {
     const { c } = lens({}, { side: "L", theme: "cups", learned: "yes", sent: "yes", check: "B" });
     let plan: Any = { preset: "dense", side: "R", hintDelayS: 6, check: true };
