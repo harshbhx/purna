@@ -2,7 +2,10 @@
 // itself needs WebGL2, so it runs in real Chrome in e2e/play.spec.ts.
 import { describe, expect, it } from "vitest";
 import { camera, project, VIEW_CM } from "@/components/purna/table/camera";
-import { shape } from "@/components/purna/table/shapes";
+import { TableScene } from "@/components/purna/table/scene";
+import { outlineOf, shape } from "@/components/purna/table/shapes";
+import { PurnaEngine } from "../../Assets/Scripts/Core/PurnaEngine";
+import { THEMES, type Item, type Theme } from "../../Assets/Scripts/Core/PurnaTypes";
 
 const WIDE = 1440 / 860, TALL = 390 / 844, FROM_ABOVE = 41 / 29;
 const x = (aspect: number, cx: number, at: number, z = 0) => project(camera(aspect, cx).vp, at, 0, z).x;
@@ -80,5 +83,44 @@ describe("what stands on the table", () => {
       expect(l.left, theme).toBeLessThan(l.right);
       expect(r.right, theme).toBeLessThan(r.left);
     }
+  });
+});
+
+describe("a press counts where a thing is seen", () => {
+  type P = { x: number; y: number; w: number };
+  /** Every triangle on the table as it falls on the screen, and whose it is. */
+  function drawn(items: Item[], theme: Theme, vp: Float32Array): [P, P, P, number][] {
+    return items.flatMap((it, i) => {
+      const { data, index } = shape(theme, it.kind === "whole" ? null : it.chip), at = (k: number) => project(vp, it.x + data[k * 8] * it.sizeCm, data[k * 8 + 1] * it.sizeCm, it.u + data[k * 8 + 2] * it.sizeCm);
+      return Array.from({ length: index.length / 3 }, (_, t) => [at(index[t * 3]), at(index[t * 3 + 1]), at(index[t * 3 + 2]), i] as [P, P, P, number]);
+    });
+  }
+  /** Who is seen at a point: the nearest of all that's drawn there. */
+  function seenAt(all: [P, P, P, number][], x: number, y: number): number {
+    let who = -1, near = Infinity;
+    for (const [a, b, c, i] of all) {
+      if (x < Math.min(a.x, b.x, c.x) || x > Math.max(a.x, b.x, c.x) || y < Math.min(a.y, b.y, c.y) || y > Math.max(a.y, b.y, c.y)) continue;
+      const area = (b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y), p = ((b.x - x) * (c.y - y) - (c.x - x) * (b.y - y)) / area, q = ((c.x - x) * (a.y - y) - (a.x - x) * (c.y - y)) / area, w = p * a.w + q * b.w + (1 - p - q) * c.w;
+      if (p >= 0 && q >= 0 && p + q <= 1 && w < near) { near = w; who = i; }
+    }
+    return who;
+  }
+
+  it.each(THEMES)("%s: the one that's seen under the finger, also where a tall one stands in front of another", (theme) => {
+    let seen = 0, right = 0, nothing = 0;
+    for (const [aspect, large, cx] of [[WIDE, true, 0], [WIDE, false, -14], [TALL, true, 7]] as const) {
+      const items = new PurnaEngine({ seed: 7, preset: "dense", large }).items("near"), cam = camera(aspect, cx), all = drawn(items, theme, cam.vp);
+      const scene = { canvas: { width: aspect * 1000, height: 1000 }, items, cam, outline: outlineOf(shape(theme, null)) };
+      for (let y = -0.97; y < 1; y += 0.03) for (let x = -0.97; x < 1; x += 0.03) {
+        const who = seenAt(all, x, y);
+        if (who < 0) continue;
+        const got = TableScene.prototype.at.call(scene as never, x, y);
+        seen++;
+        if (got === who) right++; else if (got < 0) nothing++;
+      }
+    }
+    expect(seen).toBeGreaterThan(800);
+    expect(nothing).toBe(0);
+    expect(right / seen).toBeGreaterThan(0.96);
   });
 });
