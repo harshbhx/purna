@@ -184,8 +184,9 @@ export function Story() {
       <div ref={pin} className="story-pin">
         <canvas ref={canvas} aria-hidden="true" className="story-film" />
         <Line i={0} still={<Pic name="rest" alt={h.picture} eager />} over={<button type="button" className="story-turn" onClick={() => run.current?.(AFTER_DINNER)}><RotateCw aria-hidden="true" className="size-[22px]" />{h.turn}</button>}>
-          <h1 id="hero-h" className="display m-0 text-[clamp(52px,7.7vw,108px)] leading-[0.93] sideways:text-[42px]">{h.lines[0]}</h1>
+          <h1 id="hero-h" className="display m-0 text-[clamp(52px,min(7.7vw,14vh),108px)] leading-[0.93] sideways:text-[42px]">{h.lines[0]}</h1>
           <p className="m-0 mt-5 max-w-[24ch] text-[clamp(20px,1.75vw,27px)] leading-[1.32] md:mt-7 sideways:mt-3 sideways:text-[18px]">{h.sub}</p>
+          <p className="m-0 mt-1.5 max-w-[34ch] text-[clamp(20px,1.75vw,27px)] leading-[1.32] font-semibold text-balance sideways:mt-1 sideways:text-[18px]">{h.is}</p>
           <div className="story-links mt-6 flex flex-wrap items-center gap-x-4 gap-y-3 sm:gap-x-6 md:mt-9 sideways:mt-4 sideways:gap-x-4 sideways:gap-y-1">{cta}<a href="/for-therapists" className="text-[18px] font-semibold text-inherit decoration-2 underline-offset-[6px]">{h.therapist}</a></div>
         </Line>
         <Line i={1} still={<Pic name="clean" alt="" />}><p className="sr-only">{h.eaten}</p><p className="display m-0 text-[clamp(44px,5.5vw,84px)] leading-[0.96]">{h.lines[1]}</p></Line>
