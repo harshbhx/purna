@@ -200,6 +200,12 @@ describe("The other public pages", () => {
     expect(rows.length).toBeGreaterThan(0);
     for (const row of rows) expect(row.textContent).toMatch(/[1-9]\d* whole rounds?$/);
     expect(any.listH + any.foot + any.report.foot).toMatch(/simulator.*simulated.*simulated/);
+    // A phone shows six and asks before it shows the rest: hidden by the width of the screen alone, so nothing else hides them.
+    expect(rows.filter((r) => r.classList.contains("max-sm:hidden"))).toHaveLength(rows.length - 6);
+    fireEvent.click(screen.getByRole("button", { name: `Show all ${rows.length}` }));
+    expect(rows.filter((r) => r.classList.contains("max-sm:hidden"))).toEqual([]);
+    expect(document.activeElement).toBe(rows[6]);
+    expect(screen.queryByRole("button", { name: /^Show all/ })).toBeNull();
     expect(screen.getByText(/isn’t affiliated with or endorsed by any of them/)).toBeTruthy();
   });
 

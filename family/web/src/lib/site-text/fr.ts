@@ -209,6 +209,7 @@ export const fr: SiteText = {
       opens: { own: "Votre pièce", clear: "Votre pièce, en lumière", room: "La pièce au crépuscule", phone: "Votre pièce, sur le téléphone" },
       presses: { hands: "mains", controllers: "manettes", eyes: "yeux et pincement", head: "regard", tap: "toucher" },
       rounds: (n) => (n === 1 ? "1 séance entière" : `${n} séances entières`),
+      all: (n) => `Voir les ${n}`,
     },
   },
 };

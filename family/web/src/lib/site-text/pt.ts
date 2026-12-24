@@ -208,6 +208,7 @@ export const pt: SiteText = {
       opens: { own: "O seu cômodo", clear: "O seu cômodo, em luz", room: "A sala ao anoitecer", phone: "O seu cômodo, no celular" },
       presses: { hands: "mãos", controllers: "controles", eyes: "olhos e pinça", head: "olhar", tap: "toque" },
       rounds: (n) => (n === 1 ? "1 rodada inteira" : `${n} rodadas inteiras`),
+      all: (n) => `Ver todos os ${n}`,
     },
   },
 };

@@ -208,6 +208,7 @@ export const en: SiteText = {
       opens: { own: "Your own room", clear: "Your own room, in light", room: "The room at dusk", phone: "Your own room, on the phone" },
       presses: { hands: "hands", controllers: "controllers", eyes: "eyes and a pinch", head: "looking", tap: "a tap" },
       rounds: (n) => (n === 1 ? "1 whole round" : `${n} whole rounds`),
+      all: (n) => `Show all ${n}`,
     },
   },
 };

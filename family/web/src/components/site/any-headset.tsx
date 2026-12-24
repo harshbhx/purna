@@ -1,9 +1,11 @@
 // Whatever headset someone has. The three kinds there are, at the same moment of the same round; a test of one's own; and the
 // ones whole sittings have been played on in a simulator (data/headsets.json, written by `npm run headsets`).
 import { Check } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import played from "@/data/headsets.json";
 import { fmtDate } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { H2, Lede, Panel, Section, Still, Ticks } from "./parts";
 import { useSite } from "./site";
 
@@ -11,9 +13,13 @@ type Opens = "own" | "clear" | "room" | "phone";
 type Press = "hands" | "controllers" | "eyes" | "head" | "tap";
 export interface PlayedOn { id: string; name: string; opens: Opens; presses: Press[]; /** Whole rounds, every lamp found. */ rounds: number }
 const KINDS = ["cameras", "clear", "room"] as const;
+/** How many of them a phone shows before somebody asks for all. */
+const FIRST = 6;
 
 export function AnyHeadset() {
   const { t, lang } = useSite(), d = t.devicesPage, a = d.any, list = played.headsets as PlayedOn[];
+  const [all, setAll] = useState(false), next = useRef<HTMLLIElement>(null);
+  useEffect(() => { if (all) next.current?.focus({ preventScroll: true }); }, [all]);
   return (
     <>
       <Panel on="night" id="any" labelledBy="any-h">
@@ -59,9 +65,10 @@ export function AnyHeadset() {
             <Lede className="mt-5">{a.listB}</Lede>
             <p className="m-0 mt-5 text-[16px] text-muted-foreground">{a.asOf(fmtDate(played.date, { day: "numeric", month: "long", year: "numeric" }, lang))}</p>
           </div>
+          <div>
           <ul id="played" className="m-0 flex list-none flex-col border-b-2 border-border p-0">
-            {list.map((h) => (
-              <li key={h.id} className="grid grid-cols-[28px_1fr] items-start gap-x-4 gap-y-1 border-t-2 border-border py-4 sm:grid-cols-[28px_1fr_auto]">
+            {list.map((h, i) => (
+              <li key={h.id} ref={i === FIRST ? next : undefined} tabIndex={i === FIRST ? -1 : undefined} className={cn("grid grid-cols-[28px_1fr] items-start gap-x-4 gap-y-1 border-t-2 border-border py-4 outline-none sm:grid-cols-[28px_1fr_auto]", !all && i >= FIRST && "max-sm:hidden")}>
                 <span aria-hidden="true" className="mt-0.5 grid size-7 place-items-center rounded-full bg-marigold text-[#2a1140]"><Check strokeWidth={3} className="size-4" /></span>
                 <div>
                   <h3 className="m-0 text-[20px] leading-snug font-semibold">{h.name}</h3>
@@ -71,6 +78,8 @@ export function AnyHeadset() {
               </li>
             ))}
           </ul>
+          {!all && <Button variant="outline" size="lg" className="mt-6 sm:hidden" aria-controls="played" onClick={() => setAll(true)}>{a.all(list.length)}</Button>}
+          </div>
         </div>
       </Section>
     </>

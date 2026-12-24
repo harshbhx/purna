@@ -74,6 +74,6 @@ export interface AnyHeadset {
   h: string; lede: string; kinds: { t: string; b: string; which: string }[]; foot: string;
   /** Leads to /look, where anybody can. */ look: string; setup: string; report: { h: string; lines: string[]; foot: string };
   listH: string; listB: string; asOf: (day: string) => string;
-  opens: { own: string; clear: string; room: string; phone: string }; presses: { hands: string; controllers: string; eyes: string; head: string; tap: string }; rounds: (n: number) => string;
+  opens: { own: string; clear: string; room: string; phone: string }; presses: { hands: string; controllers: string; eyes: string; head: string; tap: string }; rounds: (n: number) => string; /** On a phone the list begins with a few. */ all: (n: number) => string;
 }
 interface Shown { t: string; b: string; alt: string }

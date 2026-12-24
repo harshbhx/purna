@@ -209,6 +209,7 @@ export const hi: SiteText = {
       opens: { own: "आपका कमरा", clear: "आपका कमरा, रोशनी से", room: "शाम का कमरा", phone: "आपका कमरा, फ़ोन पर" },
       presses: { hands: "हाथ", controllers: "कंट्रोलर", eyes: "आँखें और चुटकी", head: "देखना", tap: "टैप" },
       rounds: (n) => `${n} पूरे राउंड`,
+      all: (n) => `सभी ${n} देखें`,
     },
   },
 };
