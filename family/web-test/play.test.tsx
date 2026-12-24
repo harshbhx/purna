@@ -121,7 +121,7 @@ describe("a round in the browser", () => {
     expect(screen.getByRole("heading", { name: "How did that feel?" })).toBeTruthy();
     await click("comfort-fine");
     expect(stage()).toBe("result");
-    expect(document.getElementById("result-h")!.textContent).toMatch(/^You found [01] of 6 on the left and [01] of 6 on the right\.$/);
+    expect(document.getElementById("result-h")!.textContent).toMatch(/^You found 1 on the (left\. The right|right\. The left) is still waiting\.$/);
     expect(document.getElementById("play-measures")!.textContent).toContain("Left vs right");
     expect(document.querySelector("#play-replay svg")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Show a therapist" }).getAttribute("href")).toBe("/doctor#played");

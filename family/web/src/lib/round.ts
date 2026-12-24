@@ -2,14 +2,16 @@
 // the round a therapist chose, and the record that's kept of it.
 import { PurnaEngine } from "../../../../Assets/Scripts/Core/PurnaEngine";
 import type { Settings } from "../../../../Assets/Scripts/Core/PurnaTypes";
+import { dayKey } from "./family";
 import { nextRound, type PlaySettings } from "./play-settings";
 import { readPlayed } from "./session";
 import type { Plan, SessionCard, SessionJson } from "./types";
 
-/** Practice in this browser tab so far (seconds), to know when a rest is due. */
-const ACTIVE_KEY = "purna.activeS";
-export const readActive = (): number => { try { return Number(sessionStorage.getItem(ACTIVE_KEY)) || 0; } catch { return 0; } };
-export const addActive = (s: number): void => { try { sessionStorage.setItem(ACTIVE_KEY, String(Math.round(readActive() + s))); } catch { /* private mode */ } };
+/** Practice in this browser tab today (seconds), to know when a rest is due. A phone keeps a tab for weeks, so the day is kept with it:
+ *  yesterday's ten minutes are no reason to rest this morning. */
+const ACTIVE_KEY = "purna.activeS", ACTIVE_DAY = "purna.activeOn";
+export const readActive = (): number => { try { return (sessionStorage.getItem(ACTIVE_DAY) ?? dayKey(new Date())) === dayKey(new Date()) ? Number(sessionStorage.getItem(ACTIVE_KEY)) || 0 : 0; } catch { return 0; } };
+export const addActive = (s: number): void => { try { const sum = Math.round(readActive() + s); sessionStorage.setItem(ACTIVE_KEY, String(sum)); sessionStorage.setItem(ACTIVE_DAY, dayKey(new Date())); } catch { /* private mode */ } };
 
 /** A layout can be repeated with ?seed=1234, so a therapist can give the same table again. */
 export function seedFromUrl(): { seed?: number } {

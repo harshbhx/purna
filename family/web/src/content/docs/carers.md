@@ -23,12 +23,12 @@ You make Purna work: you set it up, you sit nearby, and you keep it gentle. This
 4. Sit them facing the middle of the screen, in a steady chair, with the sound on.
 5. If the device has a camera, switch on **Turn with your head** and the table follows their face. It's worth trying, because turning the head is the habit to practise. The picture [never leaves the device](privacy.md#the-camera).
 6. Press **Start**. The first time, three on a small table teach the rule: pick the whole one, leave the two broken ones.
-7. When the flower has opened, type what you call them and press **Save it on a new page**. Every round you save goes there.
+7. When the flower has opened, type who played, by the name the family uses, and press **Save**. That starts a page of your own, and every round you save goes there.
 
 ## During a round
 
 - **Stay close, and stay quiet.** Purna reads each step aloud, so you don't have to. If they get stuck, a bell rings and light comes from the side they miss. Don't point, and don't say "there's one on the left": finding it is the practice.
-- **Pause** stops everything, the clock included, and says the rule again. **Finish here**, on the same screen, ends the round whenever they've had enough, and that's fine. The phone's own Back button only pauses, so a round isn't lost by accident. And when a call comes in, or another tab is opened, the round waits by itself from that moment, and nothing counts as missed.
+- **Pause** stops everything, the clock included, and says the rule again. **Finish here**, on the same screen, ends the round whenever they've had enough, and that's fine. Once the bell and the light have come and they find nothing more, **Done** stands on the table itself. The phone's own Back button only pauses, so a round isn't lost by accident. And when a call comes in, or another tab is opened, the round waits by itself from that moment, and nothing counts as missed.
 - **Upset?** Stop. A short round that ends well is better than a long one that doesn't.
 - **Look at them, too.** At the end Purna asks how it felt, and many people don't say when they feel unwell. If they rub their eyes or neck, stop for today, whatever the answer was. If they're pale or sweating, stop and stay with them. If it hasn't passed in a few minutes, or they have chest pain or seem confused, call your emergency number.
 
@@ -51,6 +51,7 @@ They can press **Pause**, and from the pause **Carry on** or **Finish**. Only th
 - Help them tap how it felt. **Tired:** rest now. The next round stays at the same level. **Dizzy:** stop for the day. Sudden dizziness, or any [sign of a stroke](safety.md#emergencies), is an emergency.
 - Look at their search together. The line is the order they looked in, and the rings are the ones still waiting. Many people don't know they miss one side, and this is a gentle way to see it.
 - Praise the trying, not the number. Some days are better than others.
+- **Another round, or enough for today?** For a first day, one round is plenty. After that Purna suggests about ten minutes, on most days, and shows how much of today's there has been. **That's enough for today** is always the right answer when they're tired. It asks when the next one is, and puts it into your own calendar.
 - **Send the flower** makes a picture for the family's chat: the flower, one sentence, the day, and that it's a round of practice and not a test. It's drawn on your device, and it goes only where you send it.
 
 ## The check, every two weeks
