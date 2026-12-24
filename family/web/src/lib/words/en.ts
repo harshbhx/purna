@@ -124,7 +124,9 @@ export const EN = {
   therapist: {
     h: "Bring the therapist in",
     b: "One link shows them every round, what was missed and what you noticed. They don’t need an account.",
-    make: "Make a link", making: "Making it…", works: "It works for 7 days. You can stop it at any time.",
+    make: "Make a link", making: "Making it…", works: "You can stop it at any time.",
+    howLong: "How long should it work?", spans: ["A week", "A month", "Three months"] as [string, string, string], longer: "One more month", endedH: "Links that have stopped", endedOn: (when: string) => `Stopped on ${when}`, again: "Let it work again",
+    later: (until: string) => `It works until ${until} now. The therapist can use the link they have.`,
     ready: "Your link is ready", readyB: (until: string) => `Let them scan this at the appointment, or send them the link. It works until ${until}.`,
     qr: "A square code that opens the therapist’s link", copy: "Copy the link", whatsapp: "WhatsApp", email: "Email", more: "More ways to send",
     line: (name: string, until: string) => `Here are ${name}’s practice rounds with Purna. The link works until ${until}.`, subject: (name: string) => `${name}’s practice with Purna`,

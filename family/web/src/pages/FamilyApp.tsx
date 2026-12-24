@@ -22,11 +22,11 @@ export function FamilyApp({ me, demo, familyKey, place, go, full, onReload, onSi
 }) {
   const { lang } = useSite();
   const [here, keep] = useHere(demo), noticed = useNoticed({ list: me.noticed, demo, auth: familyKey, here, keep });
-  const [shares, setShares] = useState<Share[]>(me.shares);
-  useEffect(() => setShares(me.shares), [me.shares]);
+  const [shares, setShares] = useState<Share[]>(me.shares), [ended, setEnded] = useState<Share[]>(me.ended ?? []);
+  useEffect(() => { setShares(me.shares); setEnded(me.ended ?? []); }, [me.shares, me.ended]);
   const app = useMemo<App>(() => ({
-    me, demo, familyKey, to: (tab, round) => placeHash({ demo, tab, round }), leaveExample: () => go(""), here, keep, noticed, shares, setShares, full, reload: onReload,
-  }), [me, demo, familyKey, go, here, keep, noticed, shares, full, onReload]);
+    me, demo, familyKey, to: (tab, round) => placeHash({ demo, tab, round }), leaveExample: () => go(""), here, keep, noticed, shares, setShares, ended, setEnded, full, reload: onReload,
+  }), [me, demo, familyKey, go, here, keep, noticed, shares, ended, full, onReload]);
 
   // A round opens over whichever tab it was opened from. Closing it goes back there; opened from a link, there's no "back"
   // on this site, so it closes onto the rounds.

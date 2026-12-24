@@ -126,7 +126,9 @@ export const family: Dict = {
   therapist: {
     h: "Inclua o terapeuta",
     b: "Com um link, o terapeuta vê todas as rodadas, o que escapou e o que você notou. Não precisa de conta.",
-    make: "Criar um link", making: "Criando…", works: "Funciona por 7 dias. Você pode desativar quando quiser.",
+    make: "Criar um link", making: "Criando…", works: "Você pode desativar quando quiser.",
+    howLong: "Por quanto tempo deve funcionar?", spans: ["Uma semana", "Um mês", "Três meses"], longer: "Mais um mês", endedH: "Links que pararam de funcionar", endedOn: (when) => `Parou em ${when}`, again: "Fazer funcionar de novo",
+    later: (until) => `Agora funciona até ${until}. O terapeuta pode usar o link que já tem.`,
     ready: "Seu link está pronto", readyB: (until) => `Deixe o terapeuta escanear isto na consulta, ou mande o link. Funciona até ${until}.`,
     qr: "Um código QR que abre o link do terapeuta", copy: "Copiar o link", whatsapp: "WhatsApp", email: "E-mail", more: "Outras formas de enviar",
     line: (name, until) => `Aqui estão as rodadas de prática de ${name} com o Purna. O link funciona até ${until}.`, subject: (name) => `A prática de ${name} com o Purna`,

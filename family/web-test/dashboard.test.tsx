@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { qrPath } from "@/components/family/qr";
 import { clearKey, setKey } from "@/lib/api";
 import { dayKey, daysFrom } from "@/lib/family";
+import { fmtDate } from "@/lib/format";
 import type { Me } from "@/lib/types";
 import { Family } from "@/pages/Family";
 import { logLine } from "../../Assets/Scripts/Core/Report";
@@ -115,12 +116,13 @@ describe("What did you notice today?", () => {
 });
 
 describe("The therapist", () => {
-  it("makes a 7-day link with a code to scan, keeps it on this device to show again, and stops it", async () => {
+  it("makes a link for a week with a code to scan, keeps it on this device to show again, and stops it", async () => {
     const calls = fakeServer(me());
     await open("#therapist");
     fireEvent.click(screen.getByRole("button", { name: "Make a link" }));
     const url = `${location.origin}/doctor#t=${TOKEN}`;
     await waitFor(() => expect(document.querySelector("#share-new .linkbox")!.textContent).toBe(url));
+    expect(document.activeElement!.textContent).toBe("Your link is ready");
     expect(calls.find((c) => c.path === "/me/shares")).toMatchObject({ method: "POST", auth: `Bearer ${KEY}`, body: { days: 7 } });
     expect(document.querySelector("#share-new [data-qr]")!.getAttribute("d")).toBe(qrPath(url).d);
     const wa = decodeURIComponent(screen.getByRole("link", { name: "WhatsApp" }).getAttribute("href")!);
@@ -144,6 +146,46 @@ describe("The therapist", () => {
     expect(document.getElementById("share-list")!.textContent).toContain("Made on another device");
     expect(document.getElementById("share-new")).toBeNull();
     expect(screen.getByRole("button", { name: "Stop" })).toBeTruthy();
+  });
+
+  it("a link works for as long as the family says, and for a month more when they say so later", async () => {
+    const calls = fakeServer(me());
+    await open("#therapist");
+    expect(screen.getAllByRole("radio").map((r) => [r.closest("label")!.textContent, (r as HTMLInputElement).checked])).toEqual([["A week", true], ["A month", false], ["Three months", false]]);
+    fireEvent.click(screen.getByRole("radio", { name: "A month" }));
+    fireEvent.click(screen.getByRole("button", { name: "Make a link" }));
+    await waitFor(() => expect(calls.find((c) => c.path === "/me/shares")!.body).toEqual({ days: 30 }));
+    // The made-up server answers with a week, whatever was asked for: a month more than that is 37 days from now.
+    const url = (await waitFor(() => { const b = document.querySelector("#share-new .linkbox"); expect(b).not.toBeNull(); return b!; })).textContent;
+    fireEvent.click(screen.getByRole("button", { name: "One more month" }));
+    const end = fmtDate(new Date(Date.now() + 37 * 86400000).toISOString(), { weekday: "long", day: "numeric", month: "long" }, "en");
+    expect(await screen.findByText(`It works until ${end} now. The therapist can use the link they have.`)).toBeTruthy();
+    expect(calls.find((c) => c.method === "PATCH")).toMatchObject({ path: "/me/shares/sh_1", body: { days: 37 }, auth: `Bearer ${KEY}` });
+    expect(document.querySelector("#share-new .linkbox")!.textContent).toBe(url);
+    expect(document.getElementById("share-list")!.querySelectorAll("li")).toHaveLength(1);
+    // Another link, for somebody else, is a quiet button until it's wanted.
+    expect(screen.queryByRole("radio")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Make another" }));
+    expect(document.activeElement).toBe(screen.getByRole("radio", { name: "A month" }));
+    expect(screen.getByRole("button", { name: "Make a link" })).toBeTruthy();
+  });
+
+  it("never offers a month more than the three a link can have", async () => {
+    const at = (days: number) => new Date(Date.now() + days * 86400000).toISOString();
+    fakeServer(me({ shares: [{ id: "long", createdAt: at(0), expiresAt: at(80) }, { id: "short", createdAt: at(0), expiresAt: at(59) }] }));
+    await open("#therapist");
+    expect([...document.querySelectorAll("#share-list li")].map((li) => [...li.querySelectorAll("button")].map((b) => b.textContent))).toEqual([["Stop"], ["One more month", "Stop"]]);
+  });
+
+  it("lets a link that ran out work again, so nobody has to send a new one", async () => {
+    const calls = fakeServer(me({ ended: [{ id: "sh_1", createdAt: new Date(Date.now() - 9 * 86400000).toISOString(), expiresAt: new Date(Date.now() - 2 * 86400000).toISOString() }] }));
+    await open("#therapist");
+    expect(document.getElementById("share-list")).toBeNull();
+    expect(document.getElementById("share-ended")!.textContent).toMatch(/^Links that have stoppedStopped on /);
+    fireEvent.click(screen.getByRole("button", { name: "Let it work again" }));
+    await waitFor(() => expect(document.getElementById("share-ended")).toBeNull());
+    expect(calls.find((c) => c.method === "PATCH")!.body).toEqual({ days: 30 });
+    expect(document.getElementById("share-list")!.textContent).toContain("Works until ");
   });
 
   it("shows the server's words when a link can't be made", async () => {

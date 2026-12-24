@@ -18,6 +18,9 @@ export interface FamilyApp {
   noticed: ReturnType<typeof useNoticed>;
   shares: Share[];
   setShares: (next: (s: Share[]) => Share[]) => void;
+  /** Links that ran out in the last 30 days and can work again. */
+  ended: Share[];
+  setEnded: (next: (s: Share[]) => Share[]) => void;
   /** Rounds already here in full. */
   full: Map<string, SessionJson>;
   reload: () => Promise<void>;
