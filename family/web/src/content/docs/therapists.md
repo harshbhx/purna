@@ -103,7 +103,7 @@ Everyone you start with, and every family's link you open, joins **Your people**
 | Felt dizzy last time, or tired the last two times | How the round ended |
 | Missing more than usual | The same rule, on the side they miss |
 | Your choice for every round stepped aside | A round made them dizzy, and nobody has set it again |
-| No round for so many days | From five days on |
+| No round saved for so many days | From five days on. You only see rounds that somebody saved, so ask first whether they've practised without saving |
 | Their family hasn't got the page yet | The code is still waiting on your device |
 | Link stops tomorrow | Ask the family to press **One more month** |
 

@@ -28,7 +28,7 @@ function about(s: Signal, latest: SessionJson | undefined, p: Person, d: DoctorD
     case "less": return `The last three days of practice came out lower than the days before them, played the same way. Ask the family how they are. If it came on suddenly, or anything else is new, it can be a stroke, and ${NOW}.`;
     case "dizzy": return `${latest?.comfort === "dizzy" ? `After the round ${last}. Purna told them to stop for the day, and suggests an easy round next.` : `In the warm-up before the round ${last}, the one where things float. Purna switched the warm-up off.`}${d.standing?.aside ? " What you chose for every round has stepped aside until you set it again." : ""}`;
     case "aside": return `A ${dizzyBy(d.sessions)?.was ?? "round"} made them dizzy, so Purna chooses their rounds again. Set yours again when you think it’s right, or clear it.`;
-    case "quiet": return `The last one was ${last}. Ask what gets in the way: the time of day, the screen, how it feels.`;
+    case "quiet": return `The last one was ${last}. They may have practised without saving it, so ask that first. Then what gets in the way: the time of day, the screen, how it feels.`;
     case "tired": return `The last round was ${last}. Purna keeps the level where it is. You can make it easier, or ask for another time of day.`;
     case "ending": return `That’s ${fmtDate(p.expiresAt!, { weekday: "long", day: "numeric", month: "long" })}. Ask the family to press One more month on their page, under Therapist. You keep the link you have.`;
     default: return "";
