@@ -22,7 +22,7 @@ Purna is made and run by one person: Harsh Bhanushali, in Vadodara, Gujarat, Ind
 ## The short version
 
 - A round stays in your browser. Nothing is sent until you press **Save**, or **Let someone watch along**.
-- Purna never uses the microphone or your location. It uses the camera only if you switch on **Turn with your head**, and then the picture never leaves your device. The glasses send none of these either, and nothing at all unless **Share with family** is on.
+- Purna never uses the microphone or your location. It uses the camera only if you switch on **Turn with your head**, and then the picture never leaves your device. The glasses send none of these either, and nothing at all until somebody presses **Send to family**.
 - We **don't sell** data, show ads, use analytics trackers, or use your data to train AI models.
 - You can **delete everything** yourself, at any time, from your family's page.
 - You can keep the page [only on this device](#a-page-only-on-this-device). Then nothing is sent at all.
@@ -31,7 +31,7 @@ Purna is made and run by one person: Harsh Bhanushali, in Vadodara, Gujarat, Ind
 
 | What | Where it comes from | Why |
 |---|---|---|
-| The results of a round: where the things on the table were, which were found and when, hints, how far and where the person turned to look, how it felt, a one-line summary and the settings used | A round in the browser, when you press **Save**; or the glasses, when sharing is on | To show the family and the therapist how practice is going |
+| The results of a round: where the things on the table were, which were found and when, hints, how far and where the person turned to look, how it felt, a one-line summary and the settings used | A round in the browser, when you press **Save**; or the glasses, when you press **Send to family** | To show the family and the therapist how practice is going |
 | A name for the page, such as "Papa" | Typed by you when you save the first round, or when you link the glasses | To label the page. It doesn't have to be a real name |
 | What you noticed at home: the day, and which of six things, such as food left on one side, or none | Tapped by you on the family's page | So the therapist sees daily life next to the rounds. There's no room for free text |
 | Notes from the therapist | Written on the therapist's link | To pass advice to the family |
@@ -127,7 +127,7 @@ Open your family's page, go to **Family**, and press **Delete everything**. It a
 
 We make no copy. There's one thing we can't hurry: Cloudflare keeps the database's own history, so that all of it can be put back to an earlier minute after an accident. What you deleted stays in that history until it runs out, after 30 days at most. We'd only ever use it to undo an accident that hit everyone, and then we'd delete your page again.
 
-If you can't get to the page any more, write to us and we'll find it with you.
+If you can't get to the page any more, we can delete it for you. [What we ask, and why we never hand such a page out](trouble.md#your-familys-page)
 
 ## Your rights
 
@@ -136,9 +136,9 @@ You have them wherever you live. In India they come from the Digital Personal Da
 - **See it, and take it with you.** Your family's page shows the newest 200 rounds, 100 notes and 90 days of what you noticed. The download there, under **Family**, has everything from the first day in one file.
 - **Correct it.** Ask us, or delete it and start again.
 - **Delete it.** At once, with **Delete everything**.
-- **Take back your yes.** Stop any link, turn **Share with family** off on the glasses, or delete everything. To leave the email list, press **Undo** after joining, or write to us.
+- **Take back your yes.** Stop any link, leave **Send to family** alone on the glasses, or delete everything. To leave the email list, press **Undo** after joining, or write to us.
 - **Name someone** to do this for you if you no longer can.
-- **Ask us anything,** or ask for a copy: [harshbhx@gmail.com](mailto:harshbhx@gmail.com?subject=Privacy). We'll reply within 30 days, and usually much sooner. We may need to make sure the page is yours.
+- **Ask us anything:** [harshbhx@gmail.com](mailto:harshbhx@gmail.com?subject=Privacy). We'll reply within 30 days, and usually much sooner. A copy is on your page. We never send one by email, because nothing on a page tells us whose it is.
 - **Complain** to the authority where you live: India's Data Protection Board, or your supervisory authority under the EU or UK GDPR. We'd be glad of a chance to put it right first.
 
 No computer decides anything about anyone here. The next level is suggested by a simple rule, and you or the therapist can always choose another.
