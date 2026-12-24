@@ -369,14 +369,16 @@ export function Xr() {
           </div>
         )}
 
-        {/* While the headset runs: what it says, for anyone watching this page, and over the camera view on a phone. */}
+        {/* While the headset runs: what it says, for anyone watching this page, and over the camera view on a phone. There the first
+            box is the card at the top, and the paragraph before it is left out (#xr-live in styles.css), so nothing goes round either. */}
         <div ref={overlay} id="xr-live" data-screen={status?.screen} hidden={stage !== "running"} className="absolute inset-0 z-20 flex flex-col items-center justify-between gap-6 bg-[rgb(23_10_38/0.84)] px-5 py-8 text-center [&[hidden]]:hidden">
-          <div className="flex flex-col items-center gap-3"><p className="m-0 text-[16px] text-night-muted">{x.inside}</p><WatchedSign own={along} lang={lang} /></div>
+          <p className="m-0 text-[16px] text-night-muted">{x.inside}</p>
           <div aria-live="polite" className="max-w-[40rem]">
             <p id="xr-caption" className="display m-0 text-[clamp(30px,4.6vw,52px)] leading-tight text-balance">{status?.caption ?? x.opening}</p>
             {status?.detail && <p id="xr-detail" className="m-0 mt-3 text-[20px] text-night-muted">{status.detail}</p>}
           </div>
           <div className="flex flex-col items-center gap-4">
+            <WatchedSign own={along} lang={lang} />
             <p id="xr-count" className="m-0 text-[17px] text-night-muted tabular-nums">{status?.whole ? x.count(status.found, status.whole) : " "}</p>
             {/* The headset's own buttons. On a phone these are the ones people press, over the camera's picture. */}
             <div id="xr-pills" className="flex flex-wrap justify-center gap-3">

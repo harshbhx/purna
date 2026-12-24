@@ -83,6 +83,14 @@ async function fits(me: Person, main?: string) {
   on.forEach((a, i) => on.slice(i + 1).forEach((b) => expect(Math.max(Math.abs(along(a.at, x) - along(b.at, x)) - (a.wide + b.wide) / 2, Math.abs(along(a.at, y) - along(b.at, y)) - (a.high + b.high) / 2), `between ${a.id} and ${b.id} (m)`).toBeGreaterThan(0.01)));
   if (main) { const words = (await me.lines()).map((l) => along(l.at, x)), b = on.find((q) => q.id === main)!; expect(Math.abs(along(b.at, x) - (Math.min(...words) + Math.max(...words)) / 2), `how far ${main} is from the middle (m)`).toBeLessThan(0.01); }
 }
+/** On a phone the page lies over the camera's picture: its words on a card at the top and its buttons at the foot, so that nothing
+ *  covers what they're about. And nothing calls it a headset. */
+async function clear(page: Page) {
+  const { height } = page.viewportSize()!, card = (await page.locator("#xr-caption").locator("..").boundingBox())!, foot = await page.locator("#xr-pills button").first().boundingBox({ timeout: 500 }).catch(() => null);
+  expect((card.y + card.height) / height, "how far down the screen the words end").toBeLessThan(0.3);
+  if (foot) expect(foot.y / height, "how far down the buttons begin").toBeGreaterThan(0.7);
+  await expect(page.getByText("In the headset now")).toBeHidden();
+}
 /** Where lamps are, to compare: "12.3 -4.5", in centimetres. */
 const places = (all: Spot[]) => all.map((i) => `${i.x.toFixed(1)} ${i.u.toFixed(1)}`).sort();
 /** The lamps that are up on the table now. */
@@ -120,6 +128,7 @@ for (const d of DEVICES) test.describe(d.name, () => {
     if (seesRoom) await step("the table is set where theirs is", async () => {
       await me.says(SAYS.place);
       await me.picture("place-words", phone ? AHEAD : (await me.shelf()).at);
+      if (phone) await clear(page);
       await me.face(AHEAD);
       await me.run((d.findsAfter ?? 0) + 0.8);
       await me.picture("place");
@@ -133,7 +142,7 @@ for (const d of DEVICES) test.describe(d.name, () => {
       if (points || phone) expect((await me.words()).pills.includes("finish"), "a way out before the first round: on the table, or on a phone the page's own").toBe(points);
       if (!phone) await me.picture("learn", (await me.shelf()).at);
       await me.picture("learn-things", await me.onTable(0, 0, 0));
-      if (!phone) await fits(me);
+      await (phone ? clear(page) : fits(me));
     });
     if (!phone) await step("light letters, with nothing as light between them", async () => {
       const [line] = (await me.lines()).sort((a, b) => b.wide - a.wide);
@@ -145,7 +154,8 @@ for (const d of DEVICES) test.describe(d.name, () => {
     await step("they try it: the broken one stays as it is, the whole one lights", async () => {
       await tryIt(me);
       expect((await me.words()).pills.includes("move"), "a table set down in the wrong place can be moved").toBe(seesRoom);
-      if (!phone) { await me.picture("learnt", await me.onTable(0, 0, 0)); await fits(me, "ok"); }
+      if (!phone) await me.picture("learnt", await me.onTable(0, 0, 0));
+      await (phone ? clear(page) : fits(me, "ok"));
     });
     await step("a round begins with every lamp where it was dealt", async () => {
       await me.until(SAYS.round, () => me.button("ok"));
@@ -169,14 +179,15 @@ for (const d of DEVICES) test.describe(d.name, () => {
       await ended(me, info, true);
       await me.run(0.6);
       await me.picture("feel", phone ? undefined : (await me.shelf()).at);
-      if (!phone) await fits(me);
+      await (phone ? clear(page) : fits(me));
     });
     await step("the flower opens", async () => {
       await me.button("fine");
       await me.says(SAYS.all);
       await me.run(1);
       await me.picture("flower", await me.onTable(0, 0, 0));
-      if (!phone) { await me.picture("flower-words", (await me.shelf()).at); await fits(me, "again"); }
+      if (!phone) await me.picture("flower-words", (await me.shelf()).at);
+      await (phone ? clear(page) : fits(me, "again"));
     });
     await step("before another round there are things to choose from, with Start over them", async () => {
       await me.until(SAYS.choose, () => me.button("again"));
@@ -185,7 +196,7 @@ for (const d of DEVICES) test.describe(d.name, () => {
       if (!phone) await me.picture("choose", (await me.shelf()).at);
       await me.picture("choose-things", await me.onTable(0, 0, 0));
     });
-    if (!phone) await step("the words and buttons fit in what can be seen at once, with the main one in the middle", () => fits(me, "start"));
+    await step(phone ? "the words are over them and the buttons under them" : "the words and buttons fit in what can be seen at once, with the main one in the middle", () => (phone ? clear(page) : fits(me, "start")));
     await step("the second round, without the rule", async () => {
       await me.until(SAYS.round, () => me.button("start"));
       await me.run(0.7);
