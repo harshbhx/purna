@@ -40,7 +40,8 @@ if (step === "before") {
   console.log(`Written down: ${say(n)} that people deleted or stopped in the last 30 days, and the ${list.length} addresses on the email list.${all.length > gone.length ? `\nLeft out, because the deleting was the accident: ${all.length - gone.length}.` : ""}${lately ? `\n${lately} of them went in the last 24 hours. If that was the accident, delete ${NOTE} and begin again with --wrong-from and the minute it began: "after" would delete them all again.` : ""}\n
 Now put the database back, from a folder outside this repository:\n
   cd ${tmpdir()} && npx wrangler d1 time-travel restore purna --timestamp=2027-03-03T10:00:00+05:30\n
-with your own minute, the last one when all was well. It prints a bookmark: write it down, because with it this can be undone. Then:\n
+with your own minute, the last one when all was well. It prints a bookmark: write it down, because with it this can be undone. If the tables have
+changed since that minute, run the last build on Cloudflare again. Then:\n
   npm run put-back -- after`);
 } else if (step === "after") {
   const { gone, list } = JSON.parse(readFileSync(NOTE, "utf8")) as { gone: Gone[]; list: Joined[] };

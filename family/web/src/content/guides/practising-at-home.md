@@ -18,8 +18,8 @@ Nobody knows the right amount yet, so let their therapist set it, and let tiredn
 
 - Practising a search may make people better at searching. The studies are small, and they don't agree.
 - Whether it carries over into daily life is very uncertain. The Cochrane review of the treatments couldn't say.
-- It can be done at home. In one study people did two sessions with a therapist, then ten on their own over two weeks.
-- How long and how often is an open question. Any page that gives you an exact number is guessing.
+- It can be done at home. In one study people did two sessions with a researcher, then ten on their own over two weeks.
+- How long and how often is an open question. The trials that found something asked for far more than a few minutes: from 5 to 39 sessions, most of them about half an hour, over one to twelve weeks ([in our library](../docs/research.md#what-therapy-does)). Nobody has shown what's enough.
 
 That's why the first step is a question, not an exercise. Once you have an answer, here are [three to do in the kitchen](exercises-for-left-neglect.md).
 
@@ -89,7 +89,7 @@ No. Ask again tomorrow, or ask for something smaller. If it's no for a week, tel
 
 - [NCBI Bookshelf](https://www.ncbi.nlm.nih.gov/books/NBK585577/). It says that practising scanning improves scanning, on evidence too weak to recommend it. In the [Cochrane review](https://pmc.ncbi.nlm.nih.gov/articles/PMC8247630/), seven small trials put together showed no clear gain on tests of neglect.
 - [Cochrane review of treatments for neglect](https://pmc.ncbi.nlm.nih.gov/articles/PMC8247630/). The effect on daily life is very uncertain.
-- [Rossit and others, 2017](https://research-portal.uea.ac.uk/en/publications/efficacy-of-home-based-visuomotor-feedback-training-in-stroke-pat/). Two sessions with a therapist, then ten at home.
+- [Rossit and others, 2017](https://research-portal.uea.ac.uk/en/publications/efficacy-of-home-based-visuomotor-feedback-training-in-stroke-pat/). Two sessions with a researcher, then ten at home.
 - [ATTEND, The Lancet, 2017](https://researchonline.lshtm.ac.uk/4052645). Why the therapist runs the plan.
 - [Seizures after a stroke](https://doaj.org/article/61eb6837ea194f9a896517436d04e9a0). About 1 in 10 people develop epilepsy.
 - [Purna's safety page](../docs/safety.md). When to stop, in full.
