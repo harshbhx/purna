@@ -286,7 +286,7 @@ export const play: PlayText = {
   goes: "Vai para o servidor do Purna, que pode ficar em outro país. Salve só se quem fez a rodada concordar.", goesMore: "Privacidade",
   unsaved: (n) => (n === 1 ? "Uma rodada ainda não foi salva." : `${n} rodadas ainda não foram salvas.`),
   minutes: (n) => `${n} ${plural(n, "minuto", "minutos")} hoje. O Purna sugere uns dez, na maioria dos dias.`, firstDay: "Para um primeiro dia, uma rodada basta.", enough: "Por hoje está bom",
-  next: { h: "Quando é a próxima?", at: "Amanhã às", other: "Outro dia" },
+  next: { h: "Quando é a próxima?", at: "Amanhã às", other: "Outro dia", google: "O Google Agenda abre já preenchido. O Google recebe o horário, nunca um nome nem um resultado." },
   whose: (n) => `Esta rodada é de ${n}?`, trying: "Não, eu só estava testando", leftOut: (n) => `Ela não vai para a página de ${n}.`,
   slip: "Apertei o botão errado",
 };

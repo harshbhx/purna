@@ -264,7 +264,7 @@ export const PLAY_EN: PlayText = {
   goes: "It goes to Purna’s server, maybe in another country. Save it only if whoever played agrees.", goesMore: "Privacy",
   unsaved: (n) => (n === 1 ? "One round isn’t saved yet." : `${n} rounds aren’t saved yet.`),
   minutes: (n) => `${n} ${plural(n, "minute", "minutes")} today. Purna suggests about ten, on most days.`, firstDay: "For a first day, one round is plenty.", enough: "That’s enough for today",
-  next: { h: "When’s the next one?", at: "Tomorrow at", other: "Another day" },
+  next: { h: "When’s the next one?", at: "Tomorrow at", other: "Another day", google: "Google Calendar opens, already filled in. Google gets the time, never a name or a result." },
   whose: (n) => `Was this ${n}’s round?`, trying: "No, I was trying it", leftOut: (n) => `It stays off ${n}’s page.`,
   slip: "I pressed the wrong one",
 };

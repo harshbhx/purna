@@ -600,7 +600,9 @@ describe("the /xr page, when the headset comes off", () => {
     act(() => o.onEnd({ rounds: 3, cut: false }));
     await waitFor(() => expect(document.getElementById("result-h")).toBeTruthy());
     const n = third.kept.near;
-    expect(document.getElementById("result-h")!.textContent).toBe(`You found ${n.leftHits} of ${n.leftTotal} on the left and ${n.rightHits} of ${n.rightTotal} on the right.`);
+    expect(n.leftHits + n.rightHits).toBe(2);
+    expect(document.getElementById("result-h")!.textContent).toBe(n.leftHits && n.rightHits ? `You found ${n.leftHits} of ${n.leftTotal} on the left and ${n.rightHits} of ${n.rightTotal} on the right.`
+      : n.leftHits ? "You found 2 on the left. The right is still waiting." : "You found 2 on the right. The left is still waiting.");
     expect(document.getElementById("save-also")!.textContent).toBe("The 2 rounds before it are saved too.");
     expect(document.getElementById("xr-rise")!.textContent).toBe("Stay sitting for two minutes. Then get up slowly.");
   });
