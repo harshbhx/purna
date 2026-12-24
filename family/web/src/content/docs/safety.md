@@ -8,8 +8,9 @@ summary:
   - Purna can't detect a stroke. Know the signs, and call your local emergency number.
   - Ask a doctor or therapist first, above all after a seizure. Adults only.
   - Sit down, with someone nearby. Stop at dizziness, a headache or anything new.
+  - Nobody with neglect should wear a headset with Purna yet.
 related: [carers, trouble, guides/practising-at-home]
-keywords: emergency stroke signs seizure epilepsy dizzy headache stop flashing danger risk age 18 pacemaker
+keywords: emergency stroke signs seizure epilepsy dizzy headache stop flashing danger risk age 18 pacemaker skull shunt implant operation surgery
 ---
 # Safety
 
@@ -72,8 +73,11 @@ At the end, Purna asks how it felt: **Fine, Tired or Dizzy**. Dizzy shows this a
 
 ## With a headset or glasses
 
-These versions are still being tested. When you use one:
+**Nobody with neglect should wear a headset with Purna yet.** These versions are still being tested, so far only in simulators. Please practise on [a screen](/play).
 
+If somebody tries one:
+
+- **No headset at all, unless their surgeon says yes,** for anyone with a piece of the skull missing, a shunt or an implant in the head, or a recent operation on the head or the eyes.
 - **Ask their doctor first** about any of these. The makers name nearly all of them themselves:
     - a seizure or a blackout, ever
     - dizzy spells, a problem of the inner ear, or trouble with balance or walking

@@ -46,6 +46,11 @@ describe("what the help pages say", () => {
     const s = raw("safety"), h = raw("headsets");
     for (const must of ["Ask their doctor first", "a seizure or a blackout", "inner ear", "migraine", "a heart condition", "an eye condition", "neck", "a pregnancy", "pacemaker", "at least 15 cm", "stop if you notice any interference"]) expect(s.includes(must), must).toBe(true);
     for (const maker of ["Meta Quest 3", "Apple Vision Pro", "Samsung Galaxy XR", "Pico 4", "Snap Spectacles"]) expect(h.includes(`**[${maker}](https://`), maker).toBe(true);
+    for (const page of [s, h]) {
+      expect(page).toContain("Nobody with neglect should wear a headset with Purna yet");
+      expect(page).toMatch(/a piece of the skull missing, a shunt or an implant in the head, or a recent operation on the head or the eyes/);
+      expect(page).toMatch(/unless their surgeon says yes/);
+    }
     for (const must of ["Before the very first time", "Sit down", "One headset for several people", "for every person", "Wash your hands", "Disinfect with what the headset's maker allows"]) expect(h.includes(must), must).toBe(true);
   });
 

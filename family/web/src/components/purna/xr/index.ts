@@ -28,6 +28,7 @@ import type { HeadsetReport } from "@/lib/xr-report";
 import { Looking } from "@/lib/xr-looking";
 import { followsEyes, heldInHand } from "@/lib/xr-support";
 import { fitOf, USUAL_FIT, USUAL_VIEW, viewOf } from "@/lib/xr-view";
+import { afterDizzy, readIn } from "@/lib/xr-words";
 import { Choosing, Lesson } from "./choosing";
 import { Flower, lying } from "./flower";
 import { Hands } from "./hands";
@@ -117,8 +118,9 @@ const LOOK_S = 8;
 const SETTLE_S = 0.9;
 /** They sat down, or moved to another chair, since it was set for them: it comes along once they've stayed there this long (seconds). */
 const MOVED_S = 1;
-/** How long the advice stays up after "Dizzy" before the headset closes by itself (seconds). */
-const STOP_S = 9;
+/** After "Dizzy" the headset closes by itself once the advice can have been read, and has been said: but never later than this, should
+ *  the voice not say when it's done (seconds). */
+const STOP_S = 90;
 /** A picture that goes to the headset as a layer has this long to be asked for (seconds). Then it's drawn the older way. */
 const UNSEEN_S = 6;
 /** In a test of the headset, how long the lamps may take before there's a way past them; and the same for the whole one in the
@@ -339,7 +341,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
       // The question comes a moment later, once the last lamp has caught. When the time was up they may still have been looking:
       // then it says first that the round is over, and never why.
       case "feel": endRound(t); voice.hush(); if (timeUp() && !byThem) { say({ title: w.ended }); aloud(w.ended); } else quiet(); break;
-      case "dizzy": say({ title: w.stop, line: w.stopB }); aloud(w.stop, w.stopB); break;
+      case "dizzy": advice = afterDizzy(w); advise(since); aloud(w.stop, w.dizzyB); break;
       case "flower": voice.hush(); quiet(); if (kept) flower.grow(kept, t + 0.45, placement ? eye.y - tableNow.elements[13] : 40); break;
       case "done": voice.hush(); if (trial) { trial.hide(t); say({ title: w.test.over }); } else if (phone) quiet(); else { say({ title: w.rise, line: w.riseB }); aloud(w.rise, w.riseB); } break;
       // The headset itself is being tested.
@@ -350,6 +352,15 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
       case "well": say({ title: w.test.well, pills: feelings() }, Infinity, [{ y: 8, z: -13 }]); break;
     }
     o.along?.turn(NOW[screen] ?? "ready");
+  }
+
+  /** What's left to say after "Dizzy", and when the words that are up can have been read. */
+  let advice: ReturnType<typeof afterDizzy> = [], readBy = 0;
+  function advise(t: number) {
+    const next = advice.shift();
+    if (!next) { go("over"); return; }
+    say(next);
+    readBy = t + readIn(next.title, next.line);
   }
 
   /** Somebody who watches along pressed something. It happens, and it's said that it was them: nothing here stops by itself. */
@@ -568,7 +579,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
     }
     if (screen !== "flower") told = false;
     else if (!told && kept && flower.ready(t)) { told = true; sentence(kept); }
-    if (screen === "dizzy" && t - since > STOP_S) go("over");
+    if (screen === "dizzy" && t > readBy && (advice.length || !voice.talking || t - since > STOP_S)) advise(t);
     if (screen === "done" && t - since > (trial ? 3.5 : phone ? 0.45 : RISE_S)) return close();   // nothing more is drawn: the session may be gone already
     if (t > spokenUntil) quiet();
 

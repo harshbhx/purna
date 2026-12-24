@@ -312,6 +312,7 @@ export const xr: XrText = {
     stop: "Posez le téléphone et adossez-vous.",
     closed: "La caméra s’est fermée avant le début de la séance. Appuyez sur Commencer pour réessayer.", failed: "La caméra ne s’est pas ouverte. Vérifiez que cette page a le droit de l’utiliser, puis réessayez.", refused: "La caméra n’a pas été autorisée. Appuyez à nouveau sur Commencer, et choisissez Autoriser.",
   },
+  notYet: "Aucune personne qui a une négligence spatiale ne devrait encore porter de casque avec Purna. Si vous l’essayez, demandez à quelqu’un de rester avec vous.",
   inside: "En ce moment, dans le casque", count: (f, w) => `${f} trouvés sur ${w}`, also: (n) => (n === 1 ? "La séance d’avant est enregistrée aussi." : `Les ${n} séances d’avant sont enregistrées aussi.`),
 };
 

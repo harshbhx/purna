@@ -191,6 +191,7 @@ describe("the risks", () => {
     ["the safety page begins with the signs of a stroke", "family/web/src/content/docs/safety.md", /## Emergencies[\s\S]+## Before you start[\s\S]+seizure[\s\S]+## A safe place to practise[\s\S]+steady chair with a back[\s\S]+open flames/i],
     ["and opens without the internet", "family/scripts/offline.ts", /OFFLINE_PAGES = \[[^\]]*"\/docs\/safety"/],
     ["a hint is one slow swell", "family/web-test/table-motion.test.ts", /never a flash/],
+    ["in a headset, too, dizzy says when to call for help", "family/web/src/lib/xr-words.ts", /afterDizzy = [\s\S]{0,300}sentences\(w\.dizzyB\)/],
     ["dizzy offers no other round", "family/web/src/components/purna/play/result.tsx", /comfort !== "dizzy" && <Button id="play-again"/],
     ["and suggests an easy one next", "Assets/Scripts/Core/Next.ts", /comfort === "dizzy"\) \{\s*return \{ preset: "easy"/],
     ["and shows on the therapist's list", "family/web/src/lib/clinic.ts", /comfort === "dizzy"\) return \{ kind: "dizzy"/],

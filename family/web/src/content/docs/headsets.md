@@ -7,7 +7,7 @@ reviewed: 2026-12-24
 summary:
   - Open purna.byharsh.cv/xr in the headset's own browser. There's nothing to install.
   - Press "Test this headset first". It takes two minutes and says what works.
-  - It's for testing. Nobody with neglect should practise in a headset with it yet.
+  - It's for testing. Nobody with neglect should wear a headset with Purna yet.
 related: [setup, safety, trouble]
 keywords: glasses pacemaker clean wipe disinfect share clinic rest break maker headset vr ar mr xr quest 2 3 3s pro meta glasses vision pro apple galaxy samsung android pico magic leap spectacles specs steam frame valve index vive pc cardboard webxr browser permission allow hands controller test report
 ---
@@ -19,10 +19,12 @@ Every kind of headset on this page has played whole rounds with Purna in a simul
 
 ## Before the very first time
 
+**Nobody with neglect should wear a headset with Purna yet,** and nobody at all with a piece of the skull missing, a shunt or an implant in the head, or a recent operation on the head or the eyes, unless their surgeon says yes.
+
 Whoever is going to try it, let them wear the headset with nothing on it first.
 
 1. **Sit down** in a steady chair, with the lights on. Are their glasses on, and do they wear a hearing aid?
-2. **Put it on for them** if an arm is weak. Tighten it only until it stays, with no strap on a hearing aid.
+2. **Help them put it on.** Tighten it only until it stays, with no strap on a hearing aid.
 3. **Look at your own room through it.** Move the headset up or down, and the lenses closer or further apart, until a word across the room is sharp.
 4. **Look around for a minute,** then take it off. Stay sitting for two minutes. How was that?
 
@@ -113,7 +115,7 @@ Write down how it's done, and who did it when. In [a test at Yale](https://www.n
 
 A simulator shows that Purna opens, fits, and can be played to the end. It can't show whether the words are comfortable after ten minutes, whether a pinch is seen when the hand rests in a lap, whether the bell's side is clear, whether the lamps are bright enough by a sunny window, or whether anyone feels sick. That's what the test asks, and why your answer matters.
 
-**Until then, it's for testing only.** Please don't let anyone with neglect practise in a headset with Purna yet. They can play today on [a screen](/play). When a headset is ready, the [devices page](/devices) will say so.
+**Until then, it's for testing only, and nobody with neglect should wear a headset with Purna.** They can play today on [a screen](/play). When a headset is ready, the [devices page](/devices) will say so.
 
 ## Where this comes from
 

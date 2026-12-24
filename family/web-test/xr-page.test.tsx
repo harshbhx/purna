@@ -166,6 +166,7 @@ describe("the /xr page, before a sitting", () => {
     expect(screen.queryByRole("button", { name: "Start in the headset" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Settings" })).toBeNull();
     expect(document.getElementById("xr-honest")!.textContent).toContain("waiting for its first test on a real one");
+    expect(document.getElementById("xr-care")!.textContent).toMatch(/^Nobody with neglect should wear a headset with Purna yet\. .*have someone sit with you\./);
   });
 
   // Drawing the table can keep a slow device busy for seconds: the words must be there by then.
