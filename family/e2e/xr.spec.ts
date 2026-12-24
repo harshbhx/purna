@@ -168,7 +168,7 @@ test("a sitting of two rounds with a controller, never leaving the headset, then
   await expect(page.locator("#xr-detail")).toHaveText("Thanks for saying. Rest now.");
   await until(page, "Stay sitting for two minutes.", () => point(page, onShelf(0, 17.8))); // "Another round" is too long to stand beside it, so it stands under it
   await expect(page.locator("#xr-detail")).toHaveText("Then get up slowly.");
-  await expect(page.locator("#result-h")).toHaveText(whole.x < 0 ? /You found 1 on the left/ : /You found 1 on the right/, { timeout: 20_000 });
+  await expect(page.locator("#result-h")).toHaveText(whole.x < 0 ? "You found 1 on the left. The right is still waiting." : "You found 1 on the right. The left is still waiting.", { timeout: 20_000 });
   await expect(page.getByRole("heading", { name: "How did that feel?" })).toHaveCount(0);
   await expect(page.locator("#xr-replay canvas")).toBeVisible();
   await page.getByRole("button", { name: "Keep this flower" }).click();
