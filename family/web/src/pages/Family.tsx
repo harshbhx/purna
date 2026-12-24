@@ -144,8 +144,16 @@ export function Family() {
   useEffect(() => { if (waiting < had.current && !place.demo) { if (key) void reload(); else setFamilyKey(getKey()); } had.current = waiting; }, [waiting, place.demo, key, reload]);
   // Somebody signed out, deleted the page or opened another one since this was drawn: in another tab, or before Back brought
   // it out of the browser's memory. It starts again with what's here now, so nobody reads what somebody thought was closed.
+  // But when the browser has cleared everything it keeps, which Purna never does, this page may have the only key that's left. So it
+  // stays open, and says how to keep it.
   useEffect(() => {
-    const on = () => { if (!kept || getKey() === now.current.key) return; if (!getKey()) { forgetAllPlayed(); dropInvite(); } location.reload(); };
+    const on = (e: Event) => {
+      const here = getKey(), { key: open } = now.current;
+      if (!kept || here === open) return;
+      if (!here && open && open !== HERE && (e as StorageEvent).key === null) { setKept(false); return; }
+      if (!here) { forgetAllPlayed(); dropInvite(); }
+      location.reload();
+    };
     window.addEventListener("storage", on);
     window.addEventListener("pageshow", on);
     return () => { window.removeEventListener("storage", on); window.removeEventListener("pageshow", on); };

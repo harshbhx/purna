@@ -132,6 +132,20 @@ describe("a page that was made, and the answer got lost", () => {
 });
 
 describe("the only key there is", () => {
+  it("stays in the open page when the browser has cleared all it keeps, and the page says how to save it", async () => {
+    const key = "k".repeat(43);
+    setKey(key);
+    pages.set(key, { name: "Asha", rounds: [round("a")], notes: [] });
+    render(<Family />);
+    await opened("Asha");
+    localStorage.clear();
+    await act(async () => { window.dispatchEvent(new StorageEvent("storage", { key: null })); });
+    expect(id("unkept")!.textContent).toMatch(/^This browser won’t remember this page\./);
+    await press(tabLink("Family"));
+    await press(screen.getByRole("button", { name: "Show the invite" }));
+    expect(document.querySelector("#invite-link .linkbox")!.textContent).toContain(`/join#k=${key}`);
+  });
+
   it("goes along to the family's page in a browser that keeps nothing, and the next round goes on the same page", async () => {
     vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new DOMException("blocked", "SecurityError"); });
     const card = render(<SaveCard session={round("a")} t={t} />);
