@@ -8,7 +8,7 @@ Last gone through: 24 December 2026. Practised that day on a copy: shutting the 
 
 | From | What it tells us |
 |---|---|
-| [The daily look at the live site](https://github.com/harshbhx/purna/actions/workflows/live.yml) | It's down or shut, a page is missing, or its database is empty. GitHub sends an email |
+| [The daily look at the live site](https://github.com/harshbhx/purna/actions/workflows/live.yml) | It's down or shut, a page is missing, its database is empty, or the last build didn't go through. GitHub sends an email |
 | The log: Cloudflare, Workers, `purna-family`, Logs | An error on our side, or too many wrong codes. It goes back 7 days at most |
 | GitHub's secret scanning | A key got into the code. It also refuses a push with a key in it |
 | Somebody who writes to us | A weakness ([what we ask them for](../SECURITY.md)), a page that isn't theirs, a round that's gone |
@@ -17,7 +17,7 @@ Last gone through: 24 December 2026. Practised that day on a copy: shutting the 
 
 1. **Write down the time.** Every deadline below runs from the minute you noticed. Go on writing: what you saw, what you did, when.
 2. **If something private may be leaking, or data is being spoiled, shut the door.** In Cloudflare: Workers, `purna-family`, Settings, Variables, set `SHUT` to `yes`, and deploy. Then set it in [`family/wrangler.toml`](../family/wrangler.toml) as well, because the next push goes by the file.
-   - Nothing is read, saved or watched along any more. The site stays up, and rounds can be played.
+   - Nothing is read, saved, deleted or watched along any more. The site stays up, and rounds can be played.
    - Nobody loses a round. What they save waits on their own device for up to 60 days, and is sent once the door is open.
    - `/api/v1/health` says it isn't well, so the daily look goes on failing until the door is open again.
 3. **Was it the last release?** Go back first, and look for the reason afterwards. In Cloudflare: Workers, `purna-family`, Deployments, the one before, Rollback. It takes seconds. It can't go back to before 24 December 2026, when watching along came. The tables stay as they are, which is fine as long as every migration only adds. Then `git revert` the merge, or the next push brings the mistake back.
@@ -34,8 +34,8 @@ Cloudflare can [put the whole database back](https://developers.cloudflare.com/d
 2. Find the last minute when all was well.
 3. In `family/`, run `npx wrangler login` and `npm run put-back -- before`. It writes down what people have deleted or stopped in the last 30 days.
 4. Run the command it shows you, with your minute in it. Write down the bookmark it prints. With that, this can be undone.
-5. Run `npm run put-back -- after`. It deletes the same pages, rounds, notes and links again, and checks that they've gone.
-6. If the tables have changed since that minute, run the last build again (Cloudflare, Workers, `purna-family`, Builds, Retry). It applies the missing migrations.
+5. If the tables have changed since that minute, run the last build again (Cloudflare, Workers, `purna-family`, Builds, Retry). It applies the missing migrations.
+6. Run `npm run put-back -- after`. It deletes the same pages, rounds, notes and links again, and checks that they've gone.
 7. Open the page of your own family, and look at `/api/v1/health`. Then open the door.
 8. Tell everybody which hours are missing.
 
