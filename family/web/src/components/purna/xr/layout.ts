@@ -110,7 +110,7 @@ export function layout(s: ShelfSpec, measure: Measure, fit: Fit = USUAL_FIT): La
   const lower = under.map((p) => ({ id: p.id, w: Math.min(room, Math.max(PILL_LEAST.w + 1, measure(p.label, "pill") + PILL.side * 2)), h: UNDER.h, r: UNDER.h / 2 }));
   let beside = box.length > 1 ? lower.pop() : undefined;
   if (beside) gap = BESIDE.gap;
-  for (const b of lower.reverse()) { out.push({ ...b, x: 0, y: y + b.h / 2 }); y += b.h + UNDER.gap; wide = Math.max(wide, b.w); }
+  for (const b of lower.reverse()) { out.push({ ...b, x: 0, y: y + b.h / 2 }); y += b.h + (box.length > 1 ? UNDER.gap : BESIDE.gap); wide = Math.max(wide, b.w); }
   if (box.length) {
     const mid = s.middle ? pills.findIndex((p) => p.id === s.middle) : -1, easy = s.easy ?? 1, rowH = Math.max(...box.map((b) => b.h));
     // The main one is always in the very middle, where they look first. So a row takes as much room on its empty side as on

@@ -440,7 +440,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
     else if (screen === "choose") sayChoice();
   }
   /** The rule, and how to try it. The button that goes on comes once the whole one is lit, or after a while anyway. */
-  const sayRule = (on = false) => say({ pair: noticed(set.side) > 0 ? [w.broken, w.whole] : [w.whole, w.broken], line: lesson.picked < 0 ? w.tryIt(by()) : undefined, pills: on ? [{ id: "ok", label: w.ok, main: true }, ...move] : undefined }, Infinity, lesson.tops);
+  const sayRule = (on = false) => say({ pair: noticed(set.side) > 0 ? [w.broken, w.whole] : [w.whole, w.broken], line: lesson.picked < 0 ? w.tryIt(by()) : undefined, pills: on ? [{ id: "ok", label: w.ok, main: true }, ...move] : undefined, middle: "ok" }, Infinity, lesson.tops);
   const find = (forS: number) => say({ title: w.find[set.theme], line: w.how(set.theme, by()) }, forS);
   const feelings = () => ([["fine", w.good], ["tired", w.tired], ["dizzy", w.dizzy]] as const).map(([id, label]): PillSpec => ({ id, label, feel: id }));
   const sayBell = () => say({ title: w.test.hear, pills: [{ id: "bell:L", label: w.left }, { id: "bell:", label: w.test.none }, { id: "bell:R", label: w.right }] }, Infinity, [{ y: 8, z: -13 }]);
