@@ -23,7 +23,7 @@ It doesn't hurt, it isn't an exam, and nobody fails.
 A page is full of small shapes: bells, stars, apples, circles. The person crosses out every one of a kind. Therapists call it a cancellation test, and it tells them a lot:
 
 - **How many were missed, and where.** Missing more on one side is the plainest sign.
-- **Where they started.** Many people begin on the left. Starting on the right can be a sign by itself, even when nothing is missed.
+- **Where they started.** Many people begin on the left. Starting on the right can be a sign by itself.
 - **Which kind of neglect it is.** Some sheets mix whole shapes with ones that have a gap on the left or on the right. Someone who misses the left side of each thing takes the broken ones for whole.
 
 ## Marking the middle of a line
