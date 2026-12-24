@@ -140,7 +140,7 @@ export function Pilot() {
           <div className="mt-20 grid gap-x-16 gap-y-8 lg:grid-cols-[1fr_1.75fr]">
             <div>
               <h3 className="display m-0 text-[clamp(32px,3.8vw,48px)] leading-[1.04]">A code, not a name</h3>
-              <p className="m-0 mt-5 max-w-[40ch] text-[19px] text-muted-foreground">Purna’s server runs on Cloudflare, so coded results may be handled outside India. If the committee wants them to stay on the tablet, that has to be built first.</p>
+              <p className="m-0 mt-5 max-w-[40ch] text-[19px] text-muted-foreground">Purna’s server runs on Cloudflare, so coded results may be handled outside India. If the committee wants them to stay on the tablet, they can: then nothing is sent, and they leave it only as a file.</p>
             </div>
             <dl className="m-0">{DATA.map(([t, b]) => <div key={t} className="grid gap-x-10 gap-y-1 border-t-2 border-border py-5 last:border-b-2 md:grid-cols-[1fr_1.9fr]"><dt className="text-[21px] font-semibold">{t}</dt><dd className="m-0 text-[19px] text-muted-foreground">{b}</dd></div>)}</dl>
           </div>
