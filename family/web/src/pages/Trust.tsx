@@ -2,7 +2,7 @@
 // isn't solved, and what a hospital's IT team asks. In English. The words and numbers live in components/trust, where
 // web-test/trust.test.tsx holds them to the code; the full texts stay in /docs.
 import type { ReactNode } from "react";
-import { H2, Lede, PageHead, Panel, Section } from "@/components/site/parts";
+import { H2, H3, Lede, PageHead, Panel, Section } from "@/components/site/parts";
 import { SiteFrame } from "@/components/site/site";
 import { ANSWERS, checkedWords, EDITION } from "@/components/trust/answers";
 import { CHECKS, UNSOLVED } from "@/components/trust/checks";
@@ -84,14 +84,14 @@ export function Trust() {
             </div>
           </div>
           <div className="self-start rounded-3xl bg-card p-6 text-foreground md:rounded-[36px] md:p-9">
-            <h3 className="display m-0 text-[27px] leading-[1.12] text-balance">Before we ever said that it assesses or treats anything</h3>
+            <H3>Before we ever said that it assesses or treats anything</H3>
             <ol className="m-0 mt-6 flex list-none flex-col gap-4 p-0 text-[18px] leading-[1.5]">
               {BEFORE.map((x, i) => <li key={x} className="flex items-start gap-4"><span aria-hidden="true" className="display grid size-9 shrink-0 place-items-center rounded-full bg-marigold text-[18px] text-[#2a1140]">{i + 1}</span><span className="pt-1"><Say>{x}</Say></span></li>)}
             </ol>
             <p className="m-0 mt-6 text-[18px] text-muted-foreground">None of these is in place. The first pilot, now in preparation, asks one thing only: can people use Purna safely and comfortably?</p>
           </div>
         </div>
-        <h3 className="display m-0 mt-16 text-[clamp(27px,2.6vw,36px)] leading-[1.1]">How three regulators look at software like this</h3>
+        <H3 big className="mt-14 max-w-none md:mt-16">How three regulators look at software like this</H3>
         <div className="reading mt-8 !max-w-none">
           <table>
             <thead><tr><th scope="col" className="w-[17%]">Where</th><th scope="col">What they look at</th><th scope="col" className="w-[31%]">Their own page</th></tr></thead>
@@ -133,7 +133,7 @@ export function Trust() {
           </table>
         </div>
         <div className="mt-14 grid gap-x-16 gap-y-5 lg:grid-cols-[1fr_1.6fr]">
-          <h3 className="display m-0 max-w-[16ch] text-[clamp(27px,2.6vw,36px)] leading-[1.1]">When somebody presses “Delete everything”</h3>
+          <H3 big className="max-w-[16ch]">When somebody presses “Delete everything”</H3>
           <div className="flex max-w-[62ch] flex-col gap-4 text-[19px]">
             <p className="m-0">Every round, note, link and name leaves the database at once, and the key opens nothing from then on.</p>
             <p className="m-0">One thing we can’t hurry. Cloudflare <a href="https://developers.cloudflare.com/d1/reference/time-travel/">keeps the database’s own history</a>, so that all of it can be put back to an earlier minute after an accident. It’s always on, and what was deleted stays in it until it runs out, after 30 days at most.</p>
@@ -159,7 +159,7 @@ export function Trust() {
       <Panel on="marigold" id="unsolved" labelledBy="unsolved-h">
         <H2 id="unsolved-h">What isn’t solved yet</H2>
         <ol className="m-0 mt-12 grid list-none gap-x-14 gap-y-12 p-0 md:grid-cols-2">
-          {UNSOLVED.map((x) => <li key={x.t} className="border-t-[3px] border-[#2a1140] pt-6"><h3 className="display m-0 max-w-[15ch] text-[clamp(29px,2.7vw,38px)] leading-[1.06] text-balance">{x.t}</h3><p className="m-0 mt-4 max-w-[40ch] text-[19px] leading-[1.5]"><Say>{x.b}</Say></p></li>)}
+          {UNSOLVED.map((x) => <li key={x.t} className="border-t-[3px] border-[#2a1140] pt-6"><H3 big className="max-w-[15ch]">{x.t}</H3><p className="m-0 mt-4 max-w-[40ch] text-[19px] leading-[1.5]"><Say>{x.b}</Say></p></li>)}
         </ol>
         <p className="m-0 mt-12 text-[19px]"><a href="/docs/security">Security, in full</a></p>
       </Panel>
@@ -175,7 +175,7 @@ export function Trust() {
           <div className="flex flex-col gap-14">
             {ANSWERS.map((g) => (
               <section key={g.h} aria-label={g.h}>
-                <h3 className="display m-0 mb-4 text-[27px]">{g.h}</h3>
+                <H3 className="mb-4">{g.h}</H3>
                 <dl className="m-0 border-b-2 border-border">
                   {g.list.map((x) => <div key={x.q} className="grid gap-x-8 gap-y-1.5 border-t-2 border-border py-5 text-[18px] leading-[1.5] md:grid-cols-[minmax(0,1fr)_minmax(0,2.1fr)]"><dt className="font-semibold">{x.q}</dt><dd className="m-0 text-muted-foreground"><Say>{x.a}</Say></dd></div>)}
                 </dl>
@@ -189,7 +189,7 @@ export function Trust() {
         <H2 id="report-h">Something wrong? Tell us.</H2>
         <Lede className="mt-6">Harsh reads every message, and you’ll have an answer within three days. If somebody’s health is at stake, call your local emergency number or their doctor first.</Lede>
         <ul className="m-0 mt-12 grid list-none gap-x-12 gap-y-10 p-0 md:grid-cols-3">
-          {REPORT.map((r) => <li key={r.t} className="flex flex-col items-start"><h3 className="display m-0 text-[27px] leading-[1.12]">{r.t}</h3><p className="m-0 mt-2.5 mb-6 max-w-[36ch] text-[18px] text-muted-foreground">{r.b}</p><Button asChild size="lg" className="no-print mt-auto"><a href={mailto(r.subject)}>{r.write}</a></Button></li>)}
+          {REPORT.map((r) => <li key={r.t} className="flex flex-col items-start"><H3>{r.t}</H3><p className="m-0 mt-2.5 mb-6 max-w-[36ch] text-[18px] text-muted-foreground">{r.b}</p><Button asChild size="lg" className="no-print mt-auto"><a href={mailto(r.subject)}>{r.write}</a></Button></li>)}
         </ul>
         <p className="m-0 mt-12 max-w-[70ch] text-[18px] text-muted-foreground">Your mail app opens, with <a href={`mailto:${CONTACT}`}>{CONTACT}</a> filled in. <a href="/docs/report">What helps us most</a> is a few lines on what happened. Programs that look for it will find <a href="/.well-known/security.txt">security.txt</a> in its usual place.</p>
       </Panel>
